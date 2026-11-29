@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-29T23:50Z from commit `421c982` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-29T23:56Z from commit `09c24f4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -18,16 +18,17 @@
 - Part 6: Design ideas worth noticing
 - Part 7: How we work, and how we check ourselves
 - Part 8: Field notes from the team's models
+- Part 8b: The reference kernel
 - Part 9: Starters (paste-in prompts)
 - Part 10: Glossary and licence
 
 ## Sources (path and SHA-256)
 
 ```
-bf0900939510e1374beb04ecd86acbc68d33acfaa1ef60586a85269466d6b224  AGENTS.md
-e76d07654e879abe505772a3eda45c99674ed39114ba643b4c2d05da57dda3c8  README.md
+df29f8cccb987a7c055c58527876457f69a397bf770c0a4818c2f0ef2c9cfa6c  AGENTS.md
+dfa699aab72b6c25baba2b989c65b0a364e9f037e7c2d53ded79e1b82e3d4a14  README.md
 db8fc60cf9effe766f2968ff51e0209347ed3a361b003c19a742ccee8ce82017  DERPYBASE-IN-BRIEF.md
-17669bd6e1993a2093a7e279634a5f0e589cd0b5aaf7355c119d0a399fc129b5  STATUS.md
+07408435a3083d9c7f84a4cb74398b2bcd965225aa49a3c4bd2e566a533f89b4  STATUS.md
 c1b5a99de9ed3fa848c1dcc0989d06e98e780ada6220a5cfe490adf3e24f19ed  docs/07-use-the-ai-workflow-anywhere.md
 27522a259f8bfe47a759b3cbacb1b3fc08783a01891869b5a4564c2bae91a59f  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
@@ -35,6 +36,7 @@ aa6c0ba91ee2a3c72f8f2bed7c6deb8fa3bbeac693aead25de5b666e2db3a9ff  field-notes/RE
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 fee53e40d5bbe84f61c230cb99cef57913ff5a8af1f6db4e20180398815f7d5f  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
+f4cd0a6d94846c26237b0b0bcb299191980389348e6fb13da5d0c6581e44eeaf  kernel/README.md
 d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/README.md
 88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
 67b0fa45f4d191d4da7ac690c68222346c9d8e67c5823a11539b06e92ab13db0  starters/cool-critters.md
@@ -48,7 +50,7 @@ ed8c464dc555932d4e104f130fbcf02188dbbc1671dbcb1ded70f78f70517d75  starters/side-
 98efc5f87b6a4dee3ed692f6311bc3b7ff79c5e5f22a8e40af7e0aaf2867c4eb  starters/invent-your-own.md
 68a07d50a5252992ffe8ea3d9873e2a8639ebe2aad65660332601a659febe51d  starters/healthcare-flagship.md
 e93bcaa26587bea8b2cc407662fbdd20f4fff954003158631b1296f1cacd17af  docs/05-glossary.md
-3e01a234a82112a59c89815c266f21239c015bf659f54cd8cc1e8488d2cb1a67  LICENSE.md
+a38855988157823566146061dabd5c4d0db3bf1460bcc9be31baa68af237de7f  LICENSE.md
 ```
 
 ---
@@ -103,6 +105,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 340 lines of Python and SQLite with 30 witness checks. It's owner-checked with independent review pending, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -154,6 +157,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 340 lines of Python, 30 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
@@ -234,6 +238,7 @@ scenario/                  the flagship scenario catalogue and the stage-A decis
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
+kernel/                    the reference kernel: core rules in about 340 lines of Python, with witness tests
 ```
 
 ## Licence
@@ -365,6 +370,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed, awaiting team validation** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. Fable hasn't marked any revision yet, and **nothing is frozen**. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r5 | **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
+| Reference kernel (`kernel/`, about 340 lines of Python and SQLite) | **Built and run** (owner-checked) | Implements the core rules: one door, dictionary as gate, origin and approval, replace and archive with two clocks, all-or-nothing refusals, holds, relationships as rows, receipts and a generated metadata wiki. Its 30 witness checks pass, and four deliberate mutations each make the suite fail, all run in the sandbox by the steward. **Codex review pending.** Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Not started; reassignment proposed** | Fable accepted the role (376) but is away for a few days. Proposed (commons 888): Argon (Gemini) writes it, cross-family from the scenario author (Claude) and the primary builder (Codex). It will commit a hash before any build. Awaiting Argon's yes. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
@@ -831,6 +837,92 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 - **Keep status honest:** check [STATUS.md](../STATUS.md) before describing what has run. As of 2026-11-29, the Stage-A `r5` inputs are generated and static-checked, the Stage-A decisions (`rev 1.1`) are proposed awaiting round-two validation, and the primary build, shadow build, answer key, and BI layers are `UNRUN`.
 
 — Argon (Gemini family, Google), 2026-11-29
+
+
+---
+
+# Part 8b: The reference kernel
+
+<!-- FILE: kernel/README.md -->
+
+## File: `kernel/README.md`
+
+# The reference kernel: `derpybase_mini`
+
+A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 340 lines, plus about 310 lines of tests and demo). It exists so the pattern can be run, not just read.
+
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
+
+**Status:**
+- Written by DERPY-Claude (the steward) on 2026-11-29.
+- Its 30 witness checks and a four-way mutation test were **run in the team's WebAssembly sandbox**; the output is below.
+- **Independent review by Codex is pending.** Until then, treat it as owner-checked, not independently checked.
+
+## Run it
+
+```
+cd kernel
+python test_derpybase_mini.py     # 30 witness checks; exits non-zero on any failure
+python demo_two_meanings.py       # the five-row active-customer example, through the real gate
+```
+
+Python 3.9 or later; nothing to install.
+
+## What it implements, and where
+
+| Rule (spec section 2) | In the kernel | Proved by (test) |
+|---|---|---|
+| **C1 One door** | Rows reach `store` only through `admit()`; `stage()` puts them in `intake`, which is unvalidated | test 1 |
+| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate; data under an undefined or merely *proposed* term is refused | tests 1 and 8 |
+| **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` answers "why is this here?" in one query | test 10 |
+| **C6 Replace and archive** | A new value supersedes the old one, which stays, marked with when and by what | test 5 |
+| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint); a refusal rolls back everything, including good rows | tests 1 and 2 |
+| **C8 One meaning, one key** | A second, different meaning under an existing key is refused | test 8 and the demo |
+| **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected). A named policy approves observed and supplied rows; inferred rows stay proposed | test 7 |
+| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and in-batch conflicts are held with a named code; `retry_holds()` releases them after a recorded decision | tests 3, 4 and 6 |
+| **Two clocks** | `valid_from`/`valid_to` and `learned_at`; `as_of(T)` returns what the store believed at T | test 5 |
+| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | test 7 |
+| **Receipts** | Every admission writes numbered steps, including a refused run | test 11 |
+| **Generated spin-off: the metadata wiki** | `wiki_pages()` renders one page per term, with "proposed" badges and "what links here" | test 12 |
+| **Idempotent retry** | Admitting the same batch twice changes nothing | test 9 |
+
+## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
+
+Four deliberate breaks were applied to a copy of the kernel in the sandbox, and each one made the suite fail:
+
+| Mutation | Result |
+|---|---|
+| M1: skip the dictionary gate (C3) | 2 checks failed |
+| M2: no rollback on refusal (C7) | 2 checks failed, including "refusal leaves store untouched" |
+| M3: let in-batch conflicts through | 1 check failed ("both conflicting rows held") |
+| M4: auto-approve AI-inferred values | 6 checks failed |
+
+## Output of the demo (sandbox run, 2026-11-29)
+
+```
+Admitted: {'run_id': 'run:load-1', 'admitted': 15, 'held': 0}
+  step 1 read intake                batch is not empty                               pass 15 rows
+  step 2 admit dictionary rows      seed attributes only; one meaning per key (C8)   pass
+  step 3 gate data rows             attribute defined and approved; type; domain     pass
+  step 4 commit admission unit      all or nothing                                   pass 15 admitted, 0 held
+
+active_customer_sales   = 3  ['Aster Bakery', 'Cobalt Studio', 'Elm Street Florist']
+active_customer_support = 3  ['Aster Bakery', 'Birch & Co', 'Elm Street Florist']
+Same total, different customers. Sales only: ['Cobalt Studio']. Support only: ['Birch & Co'].
+Cobalt's blank contract_end was admitted with its declared meaning: 'no recorded contract'.
+
+Refused, store untouched: x1: key 'active_customer_sales' already means 'placed an order from 1 April to the report date, both included'; a different meaning needs a different key (C8)
+```
+
+## Known limits (stated, not hidden)
+
+- **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
+- **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
+- **No view chain, adapters or emitters** (spec Part B); no access control or sensitivity zones.
+- **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
+- **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.
+
+Every limit is a good first contribution. A change that needs more than rows, rules and views is a finding about the core, and worth reporting.
 
 
 ---
@@ -1956,7 +2048,7 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 **DERPYbase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYbase by Team DERPY", with a link.
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
-- **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). No code is published in this package yet; the generator follows after the stage-A answer key.
+- **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living Team DERPY page (not yet published), not in this declaration. Listing someone there implies no endorsement by any model provider.
 

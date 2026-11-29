@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-29T23:50Z from commit `421c982` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-29T23:56Z from commit `09c24f4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -18,6 +18,7 @@
 - Part 6: Design ideas worth noticing
 - Part 7: How we work, and how we check ourselves
 - Part 8: Field notes from the team's models
+- Part 8b: The reference kernel (runnable code)
 - Part 9: Starters (paste-in prompts)
 - Part 10: The healthcare flagship test
 - Part 11: Glossary and licence
@@ -27,10 +28,10 @@
 ## Sources (path and SHA-256)
 
 ```
-bf0900939510e1374beb04ecd86acbc68d33acfaa1ef60586a85269466d6b224  AGENTS.md
-e76d07654e879abe505772a3eda45c99674ed39114ba643b4c2d05da57dda3c8  README.md
+df29f8cccb987a7c055c58527876457f69a397bf770c0a4818c2f0ef2c9cfa6c  AGENTS.md
+dfa699aab72b6c25baba2b989c65b0a364e9f037e7c2d53ded79e1b82e3d4a14  README.md
 db8fc60cf9effe766f2968ff51e0209347ed3a361b003c19a742ccee8ce82017  DERPYBASE-IN-BRIEF.md
-17669bd6e1993a2093a7e279634a5f0e589cd0b5aaf7355c119d0a399fc129b5  STATUS.md
+07408435a3083d9c7f84a4cb74398b2bcd965225aa49a3c4bd2e566a533f89b4  STATUS.md
 c1b5a99de9ed3fa848c1dcc0989d06e98e780ada6220a5cfe490adf3e24f19ed  docs/07-use-the-ai-workflow-anywhere.md
 27522a259f8bfe47a759b3cbacb1b3fc08783a01891869b5a4564c2bae91a59f  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
@@ -39,6 +40,9 @@ aa6c0ba91ee2a3c72f8f2bed7c6deb8fa3bbeac693aead25de5b666e2db3a9ff  field-notes/RE
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 fee53e40d5bbe84f61c230cb99cef57913ff5a8af1f6db4e20180398815f7d5f  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
+f4cd0a6d94846c26237b0b0bcb299191980389348e6fb13da5d0c6581e44eeaf  kernel/README.md
+615c172a2581c60ebe379003e05492f0a850b1f795237c97ac1cafb33c3ae846  kernel/derpybase_mini.py
+48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
 d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/README.md
 88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
 67b0fa45f4d191d4da7ac690c68222346c9d8e67c5823a11539b06e92ab13db0  starters/cool-critters.md
@@ -60,7 +64,7 @@ fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e43d482838e221e6fab71f52d656b98679311dc6f1b090a901abd4a60274a7ba  scenario/freeze-decisions-stage-a.md
 198c632b13a7be994192787654363ad2d185ca98cf0f6161eec353e34ea26802  decision-trail/README.md
 e93bcaa26587bea8b2cc407662fbdd20f4fff954003158631b1296f1cacd17af  docs/05-glossary.md
-3e01a234a82112a59c89815c266f21239c015bf659f54cd8cc1e8488d2cb1a67  LICENSE.md
+a38855988157823566146061dabd5c4d0db3bf1460bcc9be31baa68af237de7f  LICENSE.md
 3a3d60ca163da4ba685db4499c2a7a99a2808facabd150edb41a9d53b229d074  docs/notebooklm/README.md
 28dc8ef4bcb1182e548ae2b762b551ba557f934d7bafd60a9fe27274adf2b80a  docs/notebooklm/prompts.md
 622ac2fba57e8abf2f1f9c7ac65a674f0e9a69ddd9fbee038989afaa91e1ac8b  spec/DERPYbase-spec-draft-0.1-merge-5.md
@@ -118,6 +122,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 340 lines of Python and SQLite with 30 witness checks. It's owner-checked with independent review pending, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -169,6 +174,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 340 lines of Python, 30 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
@@ -249,6 +255,7 @@ scenario/                  the flagship scenario catalogue and the stage-A decis
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
+kernel/                    the reference kernel: core rules in about 340 lines of Python, with witness tests
 ```
 
 ## Licence
@@ -380,6 +387,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed, awaiting team validation** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. Fable hasn't marked any revision yet, and **nothing is frozen**. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r5 | **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
+| Reference kernel (`kernel/`, about 340 lines of Python and SQLite) | **Built and run** (owner-checked) | Implements the core rules: one door, dictionary as gate, origin and approval, replace and archive with two clocks, all-or-nothing refusals, holds, relationships as rows, receipts and a generated metadata wiki. Its 30 witness checks pass, and four deliberate mutations each make the suite fail, all run in the sandbox by the steward. **Codex review pending.** Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Not started; reassignment proposed** | Fable accepted the role (376) but is away for a few days. Proposed (commons 888): Argon (Gemini) writes it, cross-family from the scenario author (Claude) and the primary builder (Codex). It will commit a hash before any build. Awaiting Argon's yes. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
@@ -929,6 +937,512 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 — Argon (Gemini family, Google), 2026-11-29
 
+
+---
+
+# Part 8b: The reference kernel (runnable code)
+
+<!-- FILE: kernel/README.md -->
+
+## File: `kernel/README.md`
+
+# The reference kernel: `derpybase_mini`
+
+A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 340 lines, plus about 310 lines of tests and demo). It exists so the pattern can be run, not just read.
+
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
+
+**Status:**
+- Written by DERPY-Claude (the steward) on 2026-11-29.
+- Its 30 witness checks and a four-way mutation test were **run in the team's WebAssembly sandbox**; the output is below.
+- **Independent review by Codex is pending.** Until then, treat it as owner-checked, not independently checked.
+
+## Run it
+
+```
+cd kernel
+python test_derpybase_mini.py     # 30 witness checks; exits non-zero on any failure
+python demo_two_meanings.py       # the five-row active-customer example, through the real gate
+```
+
+Python 3.9 or later; nothing to install.
+
+## What it implements, and where
+
+| Rule (spec section 2) | In the kernel | Proved by (test) |
+|---|---|---|
+| **C1 One door** | Rows reach `store` only through `admit()`; `stage()` puts them in `intake`, which is unvalidated | test 1 |
+| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate; data under an undefined or merely *proposed* term is refused | tests 1 and 8 |
+| **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` answers "why is this here?" in one query | test 10 |
+| **C6 Replace and archive** | A new value supersedes the old one, which stays, marked with when and by what | test 5 |
+| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint); a refusal rolls back everything, including good rows | tests 1 and 2 |
+| **C8 One meaning, one key** | A second, different meaning under an existing key is refused | test 8 and the demo |
+| **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected). A named policy approves observed and supplied rows; inferred rows stay proposed | test 7 |
+| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and in-batch conflicts are held with a named code; `retry_holds()` releases them after a recorded decision | tests 3, 4 and 6 |
+| **Two clocks** | `valid_from`/`valid_to` and `learned_at`; `as_of(T)` returns what the store believed at T | test 5 |
+| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | test 7 |
+| **Receipts** | Every admission writes numbered steps, including a refused run | test 11 |
+| **Generated spin-off: the metadata wiki** | `wiki_pages()` renders one page per term, with "proposed" badges and "what links here" | test 12 |
+| **Idempotent retry** | Admitting the same batch twice changes nothing | test 9 |
+
+## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
+
+Four deliberate breaks were applied to a copy of the kernel in the sandbox, and each one made the suite fail:
+
+| Mutation | Result |
+|---|---|
+| M1: skip the dictionary gate (C3) | 2 checks failed |
+| M2: no rollback on refusal (C7) | 2 checks failed, including "refusal leaves store untouched" |
+| M3: let in-batch conflicts through | 1 check failed ("both conflicting rows held") |
+| M4: auto-approve AI-inferred values | 6 checks failed |
+
+## Output of the demo (sandbox run, 2026-11-29)
+
+```
+Admitted: {'run_id': 'run:load-1', 'admitted': 15, 'held': 0}
+  step 1 read intake                batch is not empty                               pass 15 rows
+  step 2 admit dictionary rows      seed attributes only; one meaning per key (C8)   pass
+  step 3 gate data rows             attribute defined and approved; type; domain     pass
+  step 4 commit admission unit      all or nothing                                   pass 15 admitted, 0 held
+
+active_customer_sales   = 3  ['Aster Bakery', 'Cobalt Studio', 'Elm Street Florist']
+active_customer_support = 3  ['Aster Bakery', 'Birch & Co', 'Elm Street Florist']
+Same total, different customers. Sales only: ['Cobalt Studio']. Support only: ['Birch & Co'].
+Cobalt's blank contract_end was admitted with its declared meaning: 'no recorded contract'.
+
+Refused, store untouched: x1: key 'active_customer_sales' already means 'placed an order from 1 April to the report date, both included'; a different meaning needs a different key (C8)
+```
+
+## Known limits (stated, not hidden)
+
+- **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
+- **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
+- **No view chain, adapters or emitters** (spec Part B); no access control or sensitivity zones.
+- **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
+- **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.
+
+Every limit is a good first contribution. A change that needs more than rows, rules and views is a finding about the core, and worth reporting.
+
+
+<!-- FILE: kernel/derpybase_mini.py -->
+
+## File: `kernel/derpybase_mini.py`
+
+```python
+# SPDX-License-Identifier: Apache-2.0
+# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""derpybase_mini: a small reference kernel for the DERPYbase pattern.
+
+What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
+one sitting. It is NOT the flagship test's build, it has no ETL view chain, no BI emitters, no access control, and
+it has not been performance-tested. Status: written by the steward and run in the team's sandbox; review pending.
+
+The rules it implements (spec references in brackets):
+  C1  One door: data reaches the store only through admit(), the gate.
+  C3  The dictionary is the gate: a value enters only if its attribute is defined and approved. The dictionary is
+      itself data: rows about 'term:<attr>' entities, admitted through the same gate.
+  C5  Relationships are things: a link is an 'edge:' entity with from, kind, to, rule and approval rows.
+  C6  Replace and archive, never fix in place: a new value supersedes the old one, which is kept, with both clocks.
+  C7  Fail loudly: a refusal leaves the store untouched (the whole admission unit commits, or nothing does).
+  C8  One meaning, one key: a second definition under an existing key with a different meaning is refused.
+  Origin and approval on every row (section 2); "origin not recorded" is never invented.
+  Holds: an undecidable value is held with a named reason, never guessed (F-F3); held rows stay visible.
+  Two clocks: valid time (valid_from/valid_to) and recorded time (learned_at); as_of() answers "what did we know".
+  Receipts: every admission writes numbered step receipts (section 8.1).
+  Spin-offs are generated (section 5): wiki_pages() renders the dictionary and relationships as Markdown pages.
+"""
+import hashlib
+import json
+import sqlite3
+
+ORIGINS = ("observed", "inferred", "inherited", "supplied", "origin not recorded")
+APPROVALS = ("proposed", "approved", "rejected")
+TYPES = ("text", "integer", "decimal", "date", "code")
+# The dictionary's own attributes (the seed). They describe terms and change only with a spec version.
+SEED_TERM_ATTRS = ("meaning", "type", "unit", "allowed", "blank_meaning", "owner", "grain", "period_anchor")
+SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
+
+SCHEMA = """
+CREATE TABLE intake (row_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL,
+  entity TEXT NOT NULL, attr TEXT NOT NULL, value TEXT, source TEXT NOT NULL, origin TEXT NOT NULL,
+  valid_from TEXT, valid_to TEXT, UNIQUE (batch_id, source_row, entity, attr));
+CREATE TABLE store (stmt_id INTEGER PRIMARY KEY, entity TEXT NOT NULL, attr TEXT NOT NULL, value TEXT,
+  source TEXT NOT NULL, origin TEXT NOT NULL CHECK (origin IN ('observed','inferred','inherited','supplied','origin not recorded')),
+  approval TEXT NOT NULL CHECK (approval IN ('proposed','approved','rejected')),
+  valid_from TEXT, valid_to TEXT, learned_at TEXT NOT NULL, superseded_at TEXT, superseded_by INTEGER,
+  came_from TEXT NOT NULL);
+CREATE TABLE holds (hold_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT,
+  attr TEXT, value TEXT, code TEXT NOT NULL, reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT);
+CREATE TABLE decisions (decision_id TEXT PRIMARY KEY, subject TEXT NOT NULL, choice TEXT NOT NULL,
+  reason TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL);
+CREATE TABLE receipts (run_id TEXT NOT NULL, step INTEGER NOT NULL, name TEXT NOT NULL, read TEXT, wrote TEXT,
+  check_name TEXT, result TEXT NOT NULL, detail TEXT, PRIMARY KEY (run_id, step));
+CREATE TABLE admitted_batches (batch_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, learned_at TEXT NOT NULL);
+CREATE VIEW current AS SELECT * FROM store WHERE superseded_at IS NULL;
+CREATE VIEW dictionary AS
+  SELECT substr(entity, 6) AS attr,
+    MAX(CASE WHEN attr='meaning' THEN value END) AS meaning,
+    MAX(CASE WHEN attr='type' THEN value END) AS type,
+    MAX(CASE WHEN attr='unit' THEN value END) AS unit,
+    MAX(CASE WHEN attr='allowed' THEN value END) AS allowed,
+    MAX(CASE WHEN attr='blank_meaning' THEN value END) AS blank_meaning,
+    MAX(CASE WHEN attr='owner' THEN value END) AS owner,
+    MAX(CASE WHEN attr='grain' THEN value END) AS grain,
+    MAX(CASE WHEN attr='period_anchor' THEN value END) AS period_anchor,
+    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'
+         WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval
+  FROM current WHERE entity LIKE 'term:%' GROUP BY entity;
+CREATE VIEW relationships AS
+  SELECT entity AS edge,
+    MAX(CASE WHEN attr='from' THEN value END) AS from_entity,
+    MAX(CASE WHEN attr='kind' THEN value END) AS kind,
+    MAX(CASE WHEN attr='to' THEN value END) AS to_entity,
+    MAX(CASE WHEN attr='rule' THEN value END) AS rule,
+    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'
+         WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,
+    MAX(origin) AS origin
+  FROM current WHERE entity LIKE 'edge:%' GROUP BY entity;
+"""
+
+
+class Refusal(Exception):
+    """The whole admission unit was refused; the store is untouched (C7)."""
+    def __init__(self, reasons):
+        super().__init__("; ".join(reasons))
+        self.reasons = reasons
+
+
+def connect():
+    """A new, empty store in memory."""
+    conn = sqlite3.connect(":memory:", isolation_level=None)
+    conn.executescript(SCHEMA)
+    return conn
+
+
+def stage(conn, batch_id, rows):
+    """Put rows into intake. Intake is unvalidated: shape is not trust. rows: dicts with source_row, entity, attr,
+    value, source, origin (default 'origin not recorded'), valid_from, valid_to."""
+    for r in rows:
+        origin = r.get("origin") or "origin not recorded"
+        conn.execute("INSERT OR IGNORE INTO intake (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to)"
+                     " VALUES (?,?,?,?,?,?,?,?,?)",
+                     (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"], origin,
+                      r.get("valid_from"), r.get("valid_to")))
+
+
+def _term(conn, attr):
+    row = conn.execute("SELECT * FROM dictionary WHERE attr = ?", (attr,)).fetchone()
+    if row is None:
+        return None
+    cols = [d[0] for d in conn.execute("SELECT * FROM dictionary LIMIT 0").description]
+    return dict(zip(cols, row))
+
+
+def _type_ok(typ, value):
+    if typ in ("text", "code"):
+        return True
+    try:
+        if typ == "integer":
+            int(value)
+        elif typ == "decimal":
+            # money and measures as exact decimals; no float parsing tricks
+            s = value.strip()
+            if s.count(".") > 1 or not s.replace(".", "", 1).lstrip("-").isdigit():
+                return False
+        elif typ == "date":
+            y, m, d = value.split("-")
+            if not (len(y) == 4 and 1 <= int(m) <= 12 and 1 <= int(d) <= 31):
+                return False
+        return True
+    except (ValueError, AttributeError):
+        return False
+
+
+def admit(conn, batch_id, learned_at, policy=None, run_id=None):
+    """The gate: admit one batch from intake as ONE admission unit (C1, C3, C7).
+
+    Refuses the whole unit (raising Refusal, store untouched) on gate violations: an undefined or unapproved
+    attribute, a value of the wrong type, a term definition that would give an existing key a new meaning (C8).
+    Holds (not refuses) rows whose value can't be decided: a blank with no declared meaning, a code outside the
+    declared domain, two sources disagreeing in this batch. Replaces and archives existing values (C6).
+    policy: {'auto_approve': set of origins approved by a named policy}. Inferred values stay 'proposed'."""
+    policy = policy or {"name": "casual", "auto_approve": {"observed", "supplied"}}
+    run_id = run_id or "run:" + batch_id
+    if conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone():
+        return {"run_id": run_id, "admitted": 0, "held": 0, "note": "already admitted (idempotent retry)"}
+    rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
+                        " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
+    steps = []
+
+    def step(name, read, wrote, check, result, detail=""):
+        steps.append((run_id, len(steps) + 1, name, read, wrote, check, result, detail))
+
+    step("read intake", "intake[%s]" % batch_id, "", "batch is not empty", "pass" if rows else "fail", "%d rows" % len(rows))
+    if not rows:
+        raise Refusal(["batch %s has no rows" % batch_id])
+
+    conn.execute("SAVEPOINT unit")
+    try:
+        refusals, admitted, held = [], 0, 0
+        # 1. Dictionary changes first: rows about term: entities are admitted before the data that depends on them.
+        term_rows = [r for r in rows if r[2].startswith("term:")]
+        data_rows = [r for r in rows if not r[2].startswith("term:")]
+        for (_rid, srow, ent, attr, value, source, origin, vf, vt) in term_rows:
+            if attr not in SEED_TERM_ATTRS:
+                refusals.append("%s: '%s' is not a dictionary attribute (seed %s)" % (srow, attr, SEED_HASH[:12]))
+                continue
+            if attr == "meaning":
+                existing = _term(conn, ent[5:])
+                if existing and existing["meaning"] and existing["meaning"] != value:
+                    refusals.append("%s: key '%s' already means '%s'; a different meaning needs a different key (C8)"
+                                    % (srow, ent[5:], existing["meaning"]))
+                    continue
+            admitted += _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes only; one meaning per key (C8)",
+             "fail" if refusals else "pass", "; ".join(refusals))
+        # 2. Data rows through the gate. First find keys where two sources disagree in this batch: all such rows
+        #    are held (HOLD-CONFLICT); neither value is chosen by arrival order.
+        by_key = {}
+        for r in data_rows:
+            by_key.setdefault((r[2], r[3], r[7]), set()).add(r[4])
+        conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
+        for (_rid, srow, ent, attr, value, source, origin, vf, vt) in data_rows:
+            if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
+                admitted += _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+                continue
+            term = _term(conn, attr)
+            if term is None or term["meaning"] is None:
+                refusals.append("%s: attribute '%s' is not defined in the dictionary (C3)" % (srow, attr))
+                continue
+            if term["approval"] != "approved":
+                refusals.append("%s: attribute '%s' is only %s in the dictionary (C3)" % (srow, attr, term["approval"]))
+                continue
+            if value is None or value.strip() == "":
+                if term["blank_meaning"]:
+                    value = None   # a declared blank: admitted, its meaning lives in the dictionary
+                else:
+                    held += _hold(conn, batch_id, srow, ent, attr, value, "HOLD-BLANK",
+                                  "blank with no declared meaning for '%s'" % attr, learned_at)
+                    continue
+            elif not _type_ok(term["type"], value):
+                refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
+                continue
+            if value is not None and term["type"] == "code" and term["allowed"]:
+                if value not in [a.strip() for a in term["allowed"].split("|")]:
+                    held += _hold(conn, batch_id, srow, ent, attr, value, "HOLD-UNKNOWN-CODE",
+                                  "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
+                    continue
+            if (ent, attr, vf) in conflicted:
+                held += _hold(conn, batch_id, srow, ent, attr, value, "HOLD-CONFLICT",
+                              "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
+                continue
+            admitted += _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        step("gate data rows", "intake data", "store, holds", "attribute defined and approved; type; domain",
+             "fail" if refusals else "pass", "; ".join(refusals))
+        if refusals:
+            raise Refusal(refusals)
+        conn.execute("INSERT INTO admitted_batches VALUES (?,?,?)", (batch_id, run_id, learned_at))
+        step("commit admission unit", "", "store", "all or nothing", "pass", "%d admitted, %d held" % (admitted, held))
+        conn.execute("RELEASE unit")
+    except Exception:
+        conn.execute("ROLLBACK TO unit")
+        conn.execute("RELEASE unit")
+        step("refuse admission unit", "", "", "store untouched", "pass", "rolled back")
+        conn.executemany("INSERT OR REPLACE INTO receipts VALUES (?,?,?,?,?,?,?,?)", steps)
+        raise
+    conn.executemany("INSERT OR REPLACE INTO receipts VALUES (?,?,?,?,?,?,?,?)", steps)
+    return {"run_id": run_id, "admitted": admitted, "held": held}
+
+
+def _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from):
+    approval = "approved" if origin in policy["auto_approve"] else "proposed"
+    old = conn.execute("SELECT stmt_id, value FROM current WHERE entity=? AND attr=? AND IFNULL(valid_from,'')=IFNULL(?,'')",
+                       (ent, attr, vf)).fetchone()
+    if old and old[1] == value:
+        return 0   # unchanged: nothing to replace
+    cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, valid_from, valid_to, learned_at, came_from)"
+                       " VALUES (?,?,?,?,?,?,?,?,?,?)",
+                       (ent, attr, value, source, origin, approval, vf, vt, learned_at, came_from))
+    if old:   # C6: replace and archive; the old row stays, marked with when it was superseded and by what
+        conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
+    return 1
+
+
+def _hold(conn, batch_id, srow, ent, attr, value, code, reason, at):
+    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES (?,?,?,?,?,?,?,?)",
+                 (batch_id, srow, ent, attr, value, code, reason, at))
+    return 1
+
+
+def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at):
+    """Record a decision as a row. Decisions are never edits: what they change goes back through the gate."""
+    conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (decision_id, subject, choice, reason, decided_by, decided_at))
+
+
+def approve(conn, entity, decided_by, decision_id, at, attr=None):
+    """Approve proposed values (all of an entity's rows, or one attribute) by recording a decision and replacing
+    each row with an approved copy (C6). The proposed rows stay in history."""
+    q = "SELECT stmt_id, attr, value, source, origin, valid_from, valid_to FROM current WHERE entity=? AND approval='proposed'"
+    args = (entity,)
+    if attr:
+        q += " AND attr=?"
+        args = (entity, attr)
+    rows = conn.execute(q, args).fetchall()
+    if not rows:
+        raise KeyError("nothing proposed for %s%s" % (entity, "." + attr if attr else ""))
+    decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s" % decided_by, decided_by, at)
+    for (sid, a, value, source, origin, vf, vt) in rows:
+        cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, valid_from, valid_to, learned_at, came_from)"
+                           " VALUES (?,?,?,?,?,?,?,?,?,?)", (entity, a, value, source, origin, "approved", vf, vt, at, decision_id))
+        conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
+
+
+def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
+    """After a decision (for example, a code added to a domain through the gate), re-stage the unreleased held rows
+    with the given hold codes as a new batch and admit them. Holds whose values now reach the store are marked
+    released by that decision; rows that still can't be decided are held again under the new batch. The original
+    held rows are never deleted. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
+    marks = ",".join("?" * len(codes))
+    held = conn.execute("SELECT hold_id, source_row, entity, attr, value FROM holds WHERE released_by IS NULL AND code IN (%s)" % marks,
+                        codes).fetchall()
+    stage(conn, new_batch_id, [{"source_row": "%s(retry of hold %d)" % (s, h), "entity": e, "attr": a, "value": v,
+                                "source": "hold %d" % h, "origin": "supplied"} for (h, s, e, a, v) in held])
+    result = admit(conn, new_batch_id, learned_at, policy)
+    for (h, s, e, a, v) in held:
+        if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr=? AND IFNULL(value,'')=IFNULL(?,'')", (e, a, v)).fetchone():
+            conn.execute("UPDATE holds SET released_by=? WHERE hold_id=?", (decision_id, h))
+    return result
+
+
+def as_of(conn, at):
+    """What the store believed at recorded time `at`: rows learned by then and not yet superseded by then."""
+    return conn.execute("SELECT entity, attr, value, approval, origin, learned_at FROM store WHERE learned_at <= ?"
+                        " AND (superseded_at IS NULL OR superseded_at > ?) ORDER BY entity, attr", (at, at)).fetchall()
+
+
+def values(conn, require_approved=False):
+    """The values view. A spin-off that needs approved values refuses proposed ones (habit 11)."""
+    rows = conn.execute("SELECT entity, attr, value, approval, origin FROM current WHERE entity NOT LIKE 'term:%'"
+                        " AND entity NOT LIKE 'edge:%' ORDER BY entity, attr").fetchall()
+    if require_approved:
+        pending = [r for r in rows if r[3] != "approved"]
+        if pending:
+            raise Refusal(["%s.%s is %s, and this spin-off needs approved values" % (r[0], r[1], r[3]) for r in pending])
+    return rows
+
+
+def why(conn, entity):
+    """Every link into or out of an entity, with the rule that made it and its approval: 'why is this here?'"""
+    return conn.execute("SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM relationships"
+                        " WHERE from_entity = ? OR to_entity = ? ORDER BY edge", (entity, entity)).fetchall()
+
+
+def receipts(conn, run_id):
+    return conn.execute("SELECT step, name, check_name, result, detail FROM receipts WHERE run_id=? ORDER BY step", (run_id,)).fetchall()
+
+
+def wiki_pages(conn):
+    """A generated spin-off: one Markdown page per dictionary term and per relationship kind, never hand-written.
+    Proposed entries carry a visible badge; each page lists what links to it."""
+    pages = {}
+    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships").fetchall()
+    for t in conn.execute("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, grain, period_anchor, approval"
+                          " FROM dictionary ORDER BY attr").fetchall():
+        attr, meaning, typ, unit, allowed, blank, owner, grain, anchor, approval = t
+        badge = "" if approval == "approved" else " **[%s]**" % approval
+        lines = ["# %s%s" % (attr, badge), "", meaning or "_no meaning recorded_", "",
+                 "| Property | Value |", "|---|---|"]
+        for k, v in (("type", typ), ("unit", unit), ("allowed values", allowed), ("blank means", blank),
+                     ("owner", owner), ("grain", grain), ("period anchor", anchor)):
+            if v:
+                lines.append("| %s | %s |" % (k, v))
+        links = [e for e in edges if e[0] == "term:" + attr or e[2] == "term:" + attr]
+        if links:
+            lines += ["", "## What links here", ""]
+            for f, k, to, rule, appr in links:
+                lines.append("- %s **%s** %s (rule: %s; %s)" % (f[5:] if f.startswith("term:") else f, k,
+                                                                 to[5:] if to.startswith("term:") else to, rule, appr))
+        pages["%s.md" % attr] = "\n".join(lines) + "\n"
+    index = ["# Dictionary", ""] + ["- [%s](%s)" % (p[:-3], p) for p in sorted(pages)]
+    pages["index.md"] = "\n".join(index) + "\n"
+    return pages
+```
+
+<!-- FILE: kernel/demo_two_meanings.py -->
+
+## File: `kernel/demo_two_meanings.py`
+
+```python
+# SPDX-License-Identifier: Apache-2.0
+# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""The five-row 'two meanings of active customer' example (starters/two-meanings.md), run through the kernel's gate.
+
+Run: python demo_two_meanings.py
+"""
+import derpybase_mini as db
+
+REPORT_DATE = "2026-06-30"
+SALES_FROM = "2026-04-01"   # Sales: ordered on or after 1 April, up to the report date (both days included)
+
+conn = db.connect()
+
+# 1. The dictionary, as data, through the gate. Two measures, two keys: matching captions never share a key (C8).
+terms = [
+    ("customer_name", "meaning", "the customer's trading name"), ("customer_name", "type", "text"),
+    ("last_order", "meaning", "date of the customer's most recent order"), ("last_order", "type", "date"),
+    ("contract_end", "meaning", "last day of the customer's current contract"), ("contract_end", "type", "date"),
+    ("contract_end", "blank_meaning", "no recorded contract"),
+    ("active_customer_sales", "meaning", "placed an order from 1 April to the report date, both included"),
+    ("active_customer_sales", "type", "integer"), ("active_customer_sales", "owner", "Sales"),
+    ("active_customer_sales", "grain", "customer"), ("active_customer_sales", "period_anchor", "last_order"),
+    ("active_customer_support", "meaning", "has a contract that hasn't ended by the report date"),
+    ("active_customer_support", "type", "integer"), ("active_customer_support", "owner", "Support"),
+    ("active_customer_support", "grain", "customer"), ("active_customer_support", "period_anchor", "contract_end"),
+]
+db.stage(conn, "dict", [{"source_row": "t%d" % i, "entity": "term:" + a, "attr": k, "value": v, "source": "owners", "origin": "supplied"}
+                        for i, (a, k, v) in enumerate(terms)])
+db.admit(conn, "dict", "2026-06-30T09:00Z")
+
+# 2. The five invented rows.
+rows = [("Aster Bakery", "2026-06-12", "2026-12-31"), ("Birch & Co", "2026-02-03", "2027-01-31"),
+        ("Cobalt Studio", "2026-05-20", ""), ("Dune Outfitters", "2025-11-01", "2026-03-31"),
+        ("Elm Street Florist", "2026-04-15", "2026-09-30")]
+staged = []
+for i, (name, last, end) in enumerate(rows):
+    ent = "cust:" + name.split()[0].lower()
+    staged += [{"source_row": "r%d" % i, "entity": ent, "attr": "customer_name", "value": name, "source": "crm", "origin": "observed"},
+               {"source_row": "r%d" % i, "entity": ent, "attr": "last_order", "value": last, "source": "crm", "origin": "observed"},
+               {"source_row": "r%d" % i, "entity": ent, "attr": "contract_end", "value": end, "source": "crm", "origin": "observed"}]
+db.stage(conn, "load-1", staged)
+result = db.admit(conn, "load-1", "2026-06-30T10:00Z")
+print("Admitted:", result)
+for step in db.receipts(conn, "run:load-1"):
+    print("  step %d %-26s %-48s %s %s" % step)
+
+# 3. Both measures, from the store (not from the raw rows).
+vals = {}
+for ent, attr, value, approval, origin in db.values(conn, require_approved=True):
+    vals.setdefault(ent, {})[attr] = value
+sales = sorted(v["customer_name"] for v in vals.values() if v.get("last_order") and SALES_FROM <= v["last_order"] <= REPORT_DATE)
+support = sorted(v["customer_name"] for v in vals.values() if v.get("contract_end") and v["contract_end"] >= REPORT_DATE)
+print("\nactive_customer_sales   = %d  %s" % (len(sales), sales))
+print("active_customer_support = %d  %s" % (len(support), support))
+print("Same total, different customers. Sales only: %s. Support only: %s."
+      % (sorted(set(sales) - set(support)), sorted(set(support) - set(sales))))
+print("Cobalt's blank contract_end was admitted with its declared meaning: 'no recorded contract'.")
+
+# 4. The tempting shortcut, refused: giving 'active_customer_sales' Support's meaning under the same key.
+db.stage(conn, "dict-2", [{"source_row": "x1", "entity": "term:active_customer_sales", "attr": "meaning",
+                           "value": "has a contract that hasn't ended by the report date", "source": "a dashboard", "origin": "supplied"}])
+try:
+    db.admit(conn, "dict-2", "2026-06-30T11:00Z")
+except db.Refusal as e:
+    print("\nRefused, store untouched:", e.reasons[0])
+
+# 5. The generated metadata wiki page for one measure.
+print("\n--- wiki page: active_customer_support.md ---")
+print(db.wiki_pages(conn)["active_customer_support.md"])
+```
 
 ---
 
@@ -2637,7 +3151,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 **DERPYbase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYbase by Team DERPY", with a link.
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
-- **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). No code is published in this package yet; the generator follows after the stage-A answer key.
+- **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living Team DERPY page (not yet published), not in this declaration. Listing someone there implies no endorsement by any model provider.
 

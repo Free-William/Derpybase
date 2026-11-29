@@ -1,30 +1,43 @@
-# DERPYbase flagship test
+# DERPYbase
 
-> An entirely invented healthcare-data stress test (160 members, three invented payers, 803 stage-A claim-version rows, about 100 planted "algorithm buster" cases) for DERPYbase, a proposed curation design where every rule, inferred link and decision is a readable versioned row and every number has two clocks. Built by a team of AI agents and one human. Status: stage-A inputs generated; answer key, builds, BI layers and reconciliation not yet done. Nothing here proves anything yet; it is designed to test.
+> DERPYbase is a pattern for keeping information honest: every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Then it makes useful views for people and AI. This repository is an explorable spec: one-page brief, the full draft spec, paste-in starters for AI assistants (bugs and birds, card decks, campaign wikis, guest lists, messy spreadsheets, warehouse side doors, conflicting business definitions, and invent-your-own), and a deliberately hard, entirely invented healthcare stress test. Status: draft; starters and test proposed; nothing built end to end yet.
 
-Read AGENTS.md first for how to represent this work accurately.
+Read AGENTS.md first: it says how to help a person and how to represent status accurately.
 
 ## Core
-- [README](README.md): what this is and where to start
-- [STATUS](STATUS.md): what exists and what has actually run
 - [AGENTS](AGENTS.md): guidance for AI assistants
+- [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, the pilot rule, habits to avoid
+- [README](README.md): overview and where to start
+- [STATUS](STATUS.md): what exists and what has actually run
 
-## Understand
-- [The tour](docs/01-the-tour.md): eight showcase cases
-- [The Pinwheel world](docs/02-the-pinwheel-world.md): payers, clocks, stages
-- [How we work](docs/03-how-we-work.md): roles, independence, catches
-- [Reading the data](docs/04-reading-the-data.md): files and traps
-- [Glossary](docs/05-glossary.md)
+## Try it
+- [Starters](starters/README.md): doorways with paste-in prompts
+- [Invent your own](starters/invent-your-own.md)
+- [Cool Critters](starters/cool-critters.md)
+- [Deck-tuning workbench](starters/deck-workbench.md)
+- [Campaign Wiki](starters/campaign-wiki.md)
+- [Family Reunion](starters/family-reunion.md)
+- [Museum of Impossible Objects](starters/museum-of-impossible-objects.md)
+- [Messy spreadsheet](starters/messy-spreadsheet.md)
+- [Side door](starters/side-door.md)
+- [Two meanings](starters/two-meanings.md)
 
-## Decisions and design
+## The full design
+- [DERPYbase spec, draft 0.1, merge 5](spec/DERPYbase-spec-draft-0.1-merge-5.md): Part 0.1 "Ways in" says which sections you need
+
+## The healthcare flagship test
+- [Starter page](starters/healthcare-flagship.md)
+- [The tour](docs/01-the-tour.md)
+- [The Pinwheel world](docs/02-the-pinwheel-world.md)
+- [Reading the data](docs/04-reading-the-data.md)
 - [Stage-A decisions](scenario/freeze-decisions-stage-a.md): proposed, awaiting team validation
 - [Scenario catalogue v0.2](scenario/flagship-test-scenarios-v0.2.md)
-- [DERPYbase spec, merge 5](spec/DERPYbase-spec-draft-0.1-merge-5.md)
-- [Decision trail](decision-trail/README.md): the team's messages and reasons
+- [Stage-A data](data/stage-a/README.md)
 
-## Data
-- [Stage-A inputs](data/stage-a/README.md)
-- [Cast](cast/README.md)
+## How the team works
+- [How we work](docs/03-how-we-work.md)
+- [Decision trail](decision-trail/README.md)
+- [Glossary](docs/05-glossary.md)
 
 ## Optional
 - [NotebookLM guide](docs/notebooklm/README.md)

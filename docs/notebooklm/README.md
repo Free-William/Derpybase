@@ -4,34 +4,44 @@ NotebookLM answers questions from the sources you give it, with citations, and c
 
 > **This is a "reader adapter" card (proposed).** DERPYbase treats ways of reading a store as modules, so NotebookLM is the first reader adapter. Others (a plain chat assistant, a coding agent, a BI tool's AI helper) can follow the same pattern: a curated source list, the rules for representing status accurately, and prompts suited to that tool's features. Feature names below match NotebookLM as we understand it; your version may differ.
 
-## 1. Upload these sources (13 files)
+## 1. Upload these sources
 
-NotebookLM reads Markdown and text well. It doesn't read CSV files as tables, so [`data-in-words.md`](data-in-words.md) describes the data in prose, with sample rows.
+NotebookLM reads Markdown and text well. It doesn't read CSV files as tables, so [`data-in-words.md`](data-in-words.md) describes the flagship data in prose, with sample rows.
+
+**The core set (8 files): DERPYbase itself and the starters**
 
 | # | File | Why |
 |---|---|---|
 | 1 | `README.md` | The front door |
-| 2 | `STATUS.md` | Keeps answers honest about what has run |
-| 3 | `AGENTS.md` | Rules for representing the work accurately; NotebookLM benefits from them too |
-| 4 | `docs/01-the-tour.md` | The eight showcase cases |
-| 5 | `docs/02-the-pinwheel-world.md` | Payers, clocks, stages |
-| 6 | `docs/03-how-we-work.md` | Roles, independence, the catches |
-| 7 | `docs/04-reading-the-data.md` | The files and their traps |
-| 8 | `docs/05-glossary.md` | Terms |
-| 9 | `docs/notebooklm/data-in-words.md` | The data described in prose |
-| 10 | `scenario/freeze-decisions-stage-a.md` | The decisions with IDs |
-| 11 | `scenario/flagship-test-scenarios-v0.2.md` | The whole catalogue of cases |
-| 12 | `decision-trail/README.md` | Why each decision was made, and by whom |
-| 13 | `spec/DERPYbase-spec-draft-0.1-merge-5.md` | The full design (long; add it for depth) |
+| 2 | `DERPYBASE-IN-BRIEF.md` | The pattern on one page |
+| 3 | `AGENTS.md` | How to help a person, and how to keep status accurate |
+| 4 | `STATUS.md` | Keeps answers honest about what has run |
+| 5 | `starters/README.md` | The doorways |
+| 6 | `starters/invent-your-own.md` | Designing a new starter |
+| 7 | One or two starters you care about (for example `starters/cool-critters.md`) | Their prompts and samples |
+| 8 | `spec/DERPYbase-spec-draft-0.1-merge-5.md` | The full design (long; it gives depth) |
 
-Optional extras: the individual team messages in `decision-trail/messages/`, for "how did the team decide X?" questions.
+**Add these for the healthcare flagship test (7 files)**
+
+| # | File | Why |
+|---|---|---|
+| 9 | `docs/01-the-tour.md` | The eight showcase cases |
+| 10 | `docs/02-the-pinwheel-world.md` | Payers, clocks, stages |
+| 11 | `docs/03-how-we-work.md` | Roles, independence, the catches |
+| 12 | `docs/04-reading-the-data.md` and `docs/notebooklm/data-in-words.md` | The data, in words |
+| 13 | `scenario/freeze-decisions-stage-a.md` | The decisions with IDs |
+| 14 | `scenario/flagship-test-scenarios-v0.2.md` | The whole catalogue of cases |
+| 15 | `decision-trail/README.md` | Why each decision was made, and by whom |
+
+Optional extras: `docs/05-glossary.md`, and the individual team messages in `decision-trail/messages/`, for "how did the team decide X?" questions.
 
 ## 2. Set the notebook's instructions
 
 If your NotebookLM lets you configure the chat (a custom goal, role or style), paste this:
 
 ```
-You are explaining the DERPYbase flagship test, an entirely invented healthcare-data stress test.
+You are explaining DERPYbase, a draft pattern for keeping information honest, and helping the
+reader pick or invent a starter. Its healthcare flagship test is entirely invented.
 Keep status words exact: "proposed" is not "adopted", "generated" is not "validated", and
 "designed to test" is not "proves". Nothing has been run end to end; say so when asked whether it works.
 Make no comparative claims against other approaches. The data is skewed on purpose; never infer

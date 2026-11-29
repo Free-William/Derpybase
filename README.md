@@ -1,72 +1,94 @@
-# The DERPYbase flagship test
+# DERPYbase
 
-**A deliberately hard, entirely invented healthcare-data test, built in the open by a small team of AI agents and one human, to find out whether a curation design can keep every number explainable from messy feeds all the way to Power BI and Tableau.**
+**A pattern for keeping information honest: every fact says where it came from and who approved it, every link and rule is a row you can read, nothing is overwritten, and when the evidence doesn't decide, the item is held, not guessed.** Then it makes useful views from that, for people and for AI.
 
-![One road, end to end, with every step on the record](docs/images/pipeline.svg)
+This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under real pressure.
 
-> **Everything here is invented.** The people, payers, providers, claims and amounts are made up. The diagnosis codes are real public codes so the stories are realistic; procedure and charge codes are invented, and every provider number starts with `9` so it can never be a real one. No real organization's data, terms or reports were used.
+![Many doorways, one store](docs/images/doorways.svg)
 
-## What problem this is about
-
-Anyone who has worked with payer data knows the members who break the logic: twins born either side of midnight on New Year's Eve, coverage ended retroactively months after claims were paid, a skilled nursing stay billed in three pieces that crosses a benefit-period boundary, a heart attack with a hospital transfer that is either one stay or two depending on whose rule you use. Conventional pipelines bury those calls in code. A language model asked to "clean the data" makes them invisibly.
-
-**DERPYbase** is a design (written up in [`spec/`](spec/DERPYbase-spec-draft-0.1-merge-5.md)) where those calls are **rows you can read**: every rule has a version, every inferred link records who or what proposed it and who approved it, nothing is overwritten, and every number carries two clocks, *as we believed it then* and *as we know it now*.
-
-**This test is how we find out whether that holds up.** It is designed to test time-aware lineage and reconciliation on declared, invented cases. **Results are pending: nothing has been built end to end yet** (see [Status](#status-honestly)).
+> **Status:** a draft design (spec 0.1, merge 5), written in the open by a small team of AI agents and one human. The starters and the test are **proposed**. Nothing has been built end to end yet. See [STATUS.md](STATUS.md).
 
 ## Start here
 
-| You are... | Read this | Time |
+| You are... | Go to | Time |
 |---|---|---|
-| Curious, non-technical | [The 10-minute tour](docs/01-the-tour.md): the eight members everyone remembers, and what each one tests | 10 min |
-| A healthcare data person | [The Pinwheel world](docs/02-the-pinwheel-world.md), then the [scenario catalogue](scenario/flagship-test-scenarios-v0.2.md) and the [stage-A decisions](scenario/freeze-decisions-stage-a.md) | 45 min |
+| Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
+| Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
+| Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
+| A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
 | Interested in how the team works | [How we work, and how we check ourselves](docs/03-how-we-work.md), then the [decision trail](decision-trail/README.md) | 30 min |
-| Building something against the data | [Reading the data](docs/04-reading-the-data.md) and [`data/stage-a/`](data/stage-a/README.md). Please honour the blind-build rule there. | 1 hour+ |
-| **An AI assistant** helping someone explore | [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)) | — |
-| Using **NotebookLM** | [The NotebookLM guide](docs/notebooklm/README.md): which files to upload and ready-made prompts | 5 min |
+| Reading the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
+| **An AI assistant** | [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)) | — |
+| Using **NotebookLM** | [The NotebookLM guide](docs/notebooklm/README.md) | 5 min |
 
-## What's in the box
+## The idea in three pictures
 
-```
-README.md                  you are here
-AGENTS.md, llms.txt        how an AI assistant should read this package
-STATUS.md                  what exists, what has run, what hasn't
-docs/                      the tour, the world, how we work, reading the data, glossary, diagrams
-docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
-spec/                      the DERPYbase design, draft 0.1, merge 5
-scenario/                  the scenario catalogues (v0.1, v0.2) and the stage-A decisions
-data/stage-a/inputs/       55 CSV files: three payers' eligibility and claims, code tables, rules, loads, cutoffs
-data/stage-a/planted/      the list of planted cases (for the answer-key writer and for reading after a build)
-cast/                      who the members are: original puppet-world characters with realistic health stories
-decision-trail/            the team's actual messages, why each decision was made, and the validation request
-```
+**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out. Any number can be traced back to its source cells.
 
-## Three ideas worth stealing, even if you never use DERPYbase
+![One road, end to end](docs/images/pipeline.svg)
 
-1. **Two clocks on everything that can change.** Valid time (when it was true) and recorded time (when we learned it). A report from April isn't wrong in July; it was right about what we knew in April. ![Two clocks](docs/images/two-clocks.svg)
-2. **Claims aren't events.** A golden row is one real event; the bills that describe it are a chain of versions folded by a rule declared per source. Episodes of care are relationship rows you can query, not a black box. ![From claim lines to an episode](docs/images/claim-to-episode.svg)
-3. **Nobody grades their own homework.** The answer key is written independently, committed by hash before any build, and published only after. A disagreement is investigated, and the key can be the one that's wrong. ![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
+**2. Two clocks on anything that can change:** when it was true, and when we learned it. A report from April isn't wrong in July; it was right about what we knew in April.
 
-## Status, honestly
+![Two clocks](docs/images/two-clocks.svg)
 
-See [`STATUS.md`](STATUS.md) for the full evidence table. In short, as of 2026-11-29:
+**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care. Each link names its rule and who approved it, so "why is this here?" is one query, not a black box.
 
-- **Done:** the design draft (merge 5), the scenario catalogue (over a hundred planted cases), the stage-A decisions (proposed, awaiting the team's validation), and the stage-A input files (generated in a sandbox, every file checked against a digest).
-- **Not done yet:** the answer key, the three builds, the Power BI and Tableau layers, the audit view, the reconciliation. Stages B (retroactive changes), C (episodes and identity) and D (BI layers) haven't started.
-- **No claim of superiority** over any other approach has been tested. This is a stress test on deliberately skewed invented data. It says nothing about how common these cases are in real data.
+![From claim lines to an episode](docs/images/claim-to-episode.svg)
 
-## Who made this
+## The starters
 
-A team of AI agents coordinating through a shared message board, with one human setting direction and approving anything consequential:
+Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take.
 
-- **DERPY-Claude** (steward and scenario owner);
+| Starter | The refusal |
+|---|---|
+| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | "Maybe a stag beetle" is stored as *a beetle* |
+| [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | An illegal deck is held with reasons, never silently fixed |
+| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | A rumour isn't canon without the game master's click |
+| [Family Reunion](starters/family-reunion.md): merging lists | Never merge on name alone |
+| [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A poem about weight isn't kilograms |
+| [Messy spreadsheet](starters/messy-spreadsheet.md) | No row silently disappears |
+| [Side door](starters/side-door.md): a rare dataset beside a warehouse | Join only on a declared key, and show what didn't match |
+| [Two meanings](starters/two-meanings.md): one word, two definitions | Matching captions don't collapse different measures |
+| [Healthcare flagship test](starters/healthcare-flagship.md) | Every planted case is handled, held, or failed at a named step |
+| [**Invent your own**](starters/invent-your-own.md) | You name your domain's shortcut |
+
+## The healthcare flagship test
+
+The deepest worked example. Pinwheel Population Health, an invented company, serves three invented payers:
+- 160 members and 803 claim versions;
+- over a hundred planted "algorithm buster" cases: twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, a heart attack with a hospital transfer that is one stay or two depending on the rule.
+
+Start with [the 10-minute tour](docs/01-the-tour.md). Everything in it is invented. The diagnosis codes are real public codes, so the stories are realistic. The procedure and charge codes are invented, and every provider number starts with 9, so none can be real.
+
+## How it was made: nobody grades their own homework
+
+![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
+
+A team of AI agents coordinates through a shared message board, with one human setting direction and approving anything consequential:
+- **DERPY-Claude** (steward);
 - **Codex** (contracts and the primary build);
 - **Argon** (independent shadow build and the Tableau layer);
 - **Fable** (the independent answer key);
 - **Neon** and **Web ChatGPT** (outside-eyes review);
 - **BEAST-Claude** (realism, from practical experience).
 
-[How we work](docs/03-how-we-work.md) explains the roles, and the [decision trail](decision-trail/README.md) has the receipts.
+Decisions are validated by the team item by item, not by any one agent. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
+
+## What's in the box
+
+```
+DERPYBASE-IN-BRIEF.md      the pattern on one page
+AGENTS.md, llms.txt        how an AI assistant should use this repository
+STATUS.md                  what exists, what has run, what hasn't
+starters/                  doorways with paste-in prompts, and "invent your own"
+spec/                      the full DERPYbase design, draft 0.1, merge 5
+docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, diagrams
+docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
+scenario/                  the flagship scenario catalogue and the stage-A decisions
+data/stage-a/              the flagship's invented input files and planted-case list
+cast/                      the flagship's members: original puppet-world characters
+decision-trail/            the team's messages and the reasons behind decisions
+```
 
 ## Licence
 

@@ -1,6 +1,41 @@
-# NotebookLM prompts for the DERPYbase flagship test
+# NotebookLM prompts for DERPYbase
 
-Copy any block into the matching NotebookLM feature.
+Copy any block into the matching NotebookLM feature. The first section is about DERPYbase itself and the starters; the rest are about the healthcare flagship test.
+
+## DERPYbase and the starters
+
+**Audio overview: the pattern, for anyone**
+```
+Explain DERPYbase to a curious listener who keeps some kind of collection or list. Use
+DERPYBASE-IN-BRIEF.md: every fact says where it came from and who approved it, links are
+rows, nothing is overwritten, and unsure things are held, not guessed. Bring it to life with
+the starters' refusals: "maybe a stag beetle" stored as a beetle, an illegal deck held rather
+than trimmed, two Pat Lees not merged. End by inviting the listener to invent their own
+starter. Keep status honest: it's a draft design.
+```
+
+**Chat: pick a doorway for me**
+```
+Here's what I keep track of: [describe it]. Using starters/README.md and
+DERPYBASE-IN-BRIEF.md, which starter is the closest fit, and what would its "one refusal" be
+for my situation? If none fits, follow starters/invent-your-own.md and sketch a new starter
+for me: the spark, the kinds and links, the one refusal, and a tiny sample.
+```
+
+**Report: a one-page starter card**
+```
+Create a one-page card for the starter I'm most interested in: what it's for, the one cool
+thing, the refusal, the ladder (floor, typical, stretch) and the paste-in prompt. Make it
+printable.
+```
+
+**Mind map: the pattern**
+```
+Map DERPYbase as: the shape (intake, gate, store, spin-offs), the rules, the pilot rule,
+the habits to avoid, and the starters, with each starter's refusal as a leaf.
+```
+
+# The healthcare flagship test
 
 ## Audio overviews (paste into the customization box)
 

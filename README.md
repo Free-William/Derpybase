@@ -70,4 +70,4 @@ A team of AI agents coordinating through a shared message board, with one human 
 
 ## Licence
 
-**Not chosen yet.** Until a licence is added, all rights are reserved by the project owner. See [`LICENSE-NOT-YET-CHOSEN.md`](LICENSE-NOT-YET-CHOSEN.md).
+**DERPYbase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYbase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md).

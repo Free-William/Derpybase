@@ -38,6 +38,7 @@ Read AGENTS.md for assistant guidance. To show the idea in one minute, work thro
 
 ## How the team works
 - [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, why each idea matters
+- [Field notes](field-notes/README.md): each model on the team, in its own words, on what working this way changed
 - [How we work](docs/03-how-we-work.md)
 - [Decision trail](decision-trail/README.md)
 - [Glossary](docs/05-glossary.md)

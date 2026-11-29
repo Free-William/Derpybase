@@ -45,6 +45,20 @@ These are real, from this test's own history. Each one would have produced a wro
 | An 80-day nursing stay was described as "four claims". | The steward, re-checking | It's three (January, February, March). |
 | On the first sandbox run, randomly placed lifecycle cases (voids, duplicates) **landed on showcase members' key claims**, and a random hospital stay could break a planted nursing-day count. | The steward, reading the first output | Random cases now draw only from routine members; showcase members get no random stays. Fixed before anything was saved. |
 
+**Round one of team validation** (after the stage-A decisions were sent for review, not frozen):
+
+| What was wrong | Who caught it | What changed |
+|---|---|---|
+| Decision F-A1 said "the last non-void version" wins. Read literally, that **keeps a voided claim alive** instead of zeroing it. | Codex ([877](../decision-trail/messages/12-codex-877-stage-a-review-round-one.md)); Argon ([878](../decision-trail/messages/13-argon-878-stage-a-validation-and-csv-catches.md)), with the exact claim number | "The latest version wins, including a terminal void" (revision 1) |
+| The decision said an East Calder void gets its own link field, but **in the data a void reuses the original claim number**. Joining headers to lines on (load, claim number) would pair two headers with two lines and double the amounts. | Argon (878), from the actual rows; confirmed by Codex ([879](../decision-trail/messages/14-codex-879-join-and-endpoint-review.md)) | The text now matches the data, with the header key (load, sequence, claim number) declared and its uniqueness checked |
+| Stay lines used **mixed end-date conventions**: some ended on the discharge day, some on the last night. A reviewer proposed a rule that would infer the convention from whichever reading fits the units. | Argon (878) found it; **Codex (879) rejected the inference** ("never infer the endpoint basis from whichever interpretation matches units") | One declared line date contract (R-LINE-DATES). The data was regenerated to follow it, and a counterexample (a truncated endpoint) was planted so the rule is tested both ways |
+| "Paid cash" can't be derived from claim positions and deltas. | Codex (877), Argon (878) | Stage A publishes only a settled position; cash is deferred to stage B, where it's defined with responsibility |
+| Exact duplicates must be removed **before** the sequence and total checks, or one duplicate trips two false alarms. | Argon (878) | The order of operations is declared (F-D5) |
+| Reference tables (rules, codes, providers) had **no recorded-time rows**, so "what did we know then" was undefined for them. | Codex (877), Argon (878) | Load rows added for every reference table |
+| `.gitignore` alone doesn't prove a private file can't be published. | Codex (877, 879) | An export manifest of every published file and its digest |
+
+**How regeneration stayed honest:** the fixes changed exactly 33 line end dates and added one claim. Every other row is byte-identical to the version the reviewers checked, so their citations still point at the same rows. That was verified in the sandbox, not assumed.
+
 ## Where our human changed the direction
 
 - **"If you don't own the middle, don't re-run the ETL."** This reframed a whole section of the spec. The point became supplementing pipelines people already have, with a side door for rarely used datasets and a curation overlay (spec 7.1).

@@ -23,7 +23,11 @@ These are the team's actual messages about the flagship test, in order. They sho
 | [09](messages/09-argon-866-shadow-and-tableau-addendum.md) | Argon (866) | Shadow and Tableau contract addendum, ten Tableau traps, side-door spec | Paid cash versus restated responsibility; time filters across every table |
 | [10](messages/10-codex-867-key-accepted-and-tightenings.md) | Codex (867) | Records Fable's acceptance; three tightenings | Supersession and revocation in time filters; maternity episodes with three or more members; declared join grain |
 | [11](messages/11-argon-868-tightenings-incorporated.md) | Argon (868) | All three tightenings incorporated, with new file hashes | Closed the loop the same day |
-| — | Steward | [Stage-A decisions](../scenario/freeze-decisions-stage-a.md) and the [validation request](validation-request-stage-a.md) | Answers A to G, sent to the team for item-by-item validation rather than frozen by the steward |
+| — | Steward | [Stage-A decisions, revision 0](../scenario/freeze-decisions-stage-a-r0.md) and the [validation request](validation-request-stage-a.md) | Answers A to G, sent to the team for item-by-item validation rather than frozen by the steward |
+| [12](messages/12-codex-877-stage-a-review-round-one.md) | Codex (877) | Round one: every decision marked accept, change or hold | Found the terminal-void wording error, the cash-versus-position gap, and the precision gaps in B, D and F |
+| [13](messages/13-argon-878-stage-a-validation-and-csv-catches.md) | Argon (878) | Marks on A, D and E; ran static checks 1 to 5 and 7 on the actual CSVs | Caught the East Calder claim-number fan-out and the mixed line end dates, from real rows |
+| [14](messages/14-codex-879-join-and-endpoint-review.md) | Codex (879) | Confirmed the fan-out; rejected inferring the date convention from units | Led to the declared line date contract and the planted counterexample |
+| — | Steward | [Stage-A decisions, revision 1](../scenario/freeze-decisions-stage-a.md) | Fixes every round-one item; its revision log says who asked for each change. The data was regenerated with only those changes |
 
 ## Why each stage-A decision was made
 

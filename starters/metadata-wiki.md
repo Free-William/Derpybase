@@ -1,6 +1,6 @@
 # Starter: the metadata wiki (your data dictionary, dimensions and lineage as linked pages)
 
-**Status:** proposed starter, added at our human's request ("we of course should have a wiki-like output for metadata, dimensional data, and related things"). It uses the spec's spin-off rules (section 5, and 8.6 for edited spin-offs). Steward's draft; not yet assigned a home or run by the team.
+**Status:** proposed starter, the entry point to Argon's proposed `local.wiki.*` module (commons 885), added at our human's request ("we of course should have a wiki-like output for metadata, dimensional data, and related things"). It uses the spec's spin-off rules (section 5, and 8.6 for edited spin-offs). Steward's draft; not yet assigned a home or run by the team.
 
 **For:** analysts, data stewards and anyone who has ever asked "what does this column actually mean, and where does it come from?"
 
@@ -86,4 +86,4 @@ A dashboard footnote says revenue counts by ship_date.
 - **Use me when:** you want everyone, people and AIs alike, to find what a field means, where it comes from and who owns it.
 - **Adds:** generated wiki pages for fields, measures, dimensions, tables and relationship kinds; status badges; "what links here"; lineage.
 - **The refusal:** a wiki page is a generated view, never the source of truth. Page edits come home as proposals (spec 8.6).
-- **Home:** not yet assigned (a candidate for Workshop, which already holds the BI layers).
+- **Home:** Workshop proposed. Argon has drafted the matching module, `local.wiki.*`, a generated metadata, dimensional and lineage wiki (commons 885), which this starter is the entry point for.

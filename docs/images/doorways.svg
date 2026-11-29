@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">Many doorways, one store</title>
+  <desc id="d">Ten starters surround one DERPYbase store: Cool Critters, the deck-tuning workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the healthcare flagship test, and invent your own. Each doorway shows its one refusal. The store in the middle keeps the same rules for all of them.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker></defs>
+  <rect width="1000" height="520" fill="#fbfaf7"/>
+  <text x="500" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Many doorways, one store</text>
+  <text x="500" y="60" text-anchor="middle" font-size="13.5" fill="#5a6472">Every starter keeps one refusal: the shortcut that domain tempts you to take</text>
+  <ellipse cx="500" cy="290" rx="150" ry="92" fill="#eef6ee" stroke="#5e9a62" stroke-width="1.5"/>
+  <text x="500" y="262" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2a37">Your DERPYbase store</text>
+  <text x="500" y="286" text-anchor="middle" font-size="12" fill="#1f2a37">rows with source and approval</text>
+  <text x="500" y="304" text-anchor="middle" font-size="12" fill="#1f2a37">links as rows · rules as rows</text>
+  <text x="500" y="322" text-anchor="middle" font-size="12" fill="#1f2a37">corrections beside originals</text>
+  <text x="500" y="340" text-anchor="middle" font-size="12" fill="#1f2a37">hold, don't guess</text>
+  <g font-size="12" fill="#1f2a37">
+    <rect x="30" y="86" width="210" height="58" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="135" y="109" text-anchor="middle" font-weight="600">Cool Critters</text>
+    <text x="135" y="128" text-anchor="middle" font-size="11" fill="#5a6472">"maybe a stag beetle" → a beetle</text>
+    <rect x="270" y="86" width="210" height="58" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="375" y="109" text-anchor="middle" font-weight="600">Deck workbench</text>
+    <text x="375" y="128" text-anchor="middle" font-size="11" fill="#5a6472">illegal deck held, never trimmed</text>
+    <rect x="520" y="86" width="210" height="58" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="625" y="109" text-anchor="middle" font-weight="600">Campaign Wiki</text>
+    <text x="625" y="128" text-anchor="middle" font-size="11" fill="#5a6472">rumour ≠ canon without the GM</text>
+    <rect x="760" y="86" width="210" height="58" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="865" y="109" text-anchor="middle" font-weight="600">Family Reunion</text>
+    <text x="865" y="128" text-anchor="middle" font-size="11" fill="#5a6472">two Pat Lees wait for a click</text>
+    <rect x="30" y="250" width="210" height="58" rx="10" fill="#f6eef6" stroke="#9a6aa0"/>
+    <text x="135" y="273" text-anchor="middle" font-weight="600">Museum of Impossible Objects</text>
+    <text x="135" y="292" text-anchor="middle" font-size="11" fill="#5a6472">a poem about weight ≠ kilograms</text>
+    <rect x="760" y="250" width="210" height="58" rx="10" fill="#f6eef6" stroke="#9a6aa0"/>
+    <text x="865" y="273" text-anchor="middle" font-weight="600">Messy spreadsheet</text>
+    <text x="865" y="292" text-anchor="middle" font-size="11" fill="#5a6472">no row silently disappears</text>
+    <rect x="30" y="420" width="210" height="58" rx="10" fill="#fff4dc" stroke="#c99a2e"/>
+    <text x="135" y="443" text-anchor="middle" font-weight="600">Side door</text>
+    <text x="135" y="462" text-anchor="middle" font-size="11" fill="#5a6472">declared key; unmatched shown</text>
+    <rect x="270" y="420" width="210" height="58" rx="10" fill="#fff4dc" stroke="#c99a2e"/>
+    <text x="375" y="443" text-anchor="middle" font-weight="600">Two meanings</text>
+    <text x="375" y="462" text-anchor="middle" font-size="11" fill="#5a6472">same caption ≠ same measure</text>
+    <rect x="520" y="420" width="210" height="58" rx="10" fill="#f6dcd2" stroke="#b5562b"/>
+    <text x="625" y="443" text-anchor="middle" font-weight="600">Healthcare flagship test</text>
+    <text x="625" y="462" text-anchor="middle" font-size="11" fill="#5a6472">handled, held, or failed at a step</text>
+    <rect x="760" y="420" width="210" height="58" rx="10" fill="#ffffff" stroke="#3d4a5c" stroke-dasharray="6 4"/>
+    <text x="865" y="443" text-anchor="middle" font-weight="600">Invent your own</text>
+    <text x="865" y="462" text-anchor="middle" font-size="11" fill="#5a6472">name your domain's shortcut</text>
+  </g>
+  <g stroke="#3d4a5c" stroke-width="1.3" marker-end="url(#a)" fill="none">
+    <line x1="160" y1="144" x2="390" y2="222"/><line x1="380" y1="144" x2="450" y2="202"/>
+    <line x1="620" y1="144" x2="550" y2="202"/><line x1="840" y1="144" x2="610" y2="222"/>
+    <line x1="240" y1="279" x2="346" y2="285"/><line x1="760" y1="279" x2="654" y2="285"/>
+    <line x1="160" y1="420" x2="390" y2="358"/><line x1="390" y1="420" x2="455" y2="380"/>
+    <line x1="610" y1="420" x2="545" y2="380"/><line x1="840" y1="420" x2="610" y2="358"/>
+  </g>
+  <text x="500" y="508" text-anchor="middle" font-size="11" fill="#7a8390">All starters proposed; prompts work in any AI assistant. Wander between doorways without starting over.</text>
+</svg>

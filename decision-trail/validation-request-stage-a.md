@@ -47,7 +47,7 @@ Static checks are enough; nothing needs to run on the host. Suggested checks, on
    - Every routine claim's service date is inside a coverage span for its payer member ID.
    - Claims during the Penhallow and P016 overlaps went to the primary payer under F-B1 and F-B2.
 6. **Planted list.** Every occurrence in `planted_cases.csv` points to rows that actually exist.
-7. **Leaks.** No names appear in any data file, and no NPI starts with 1 or 2.
+7. **Leaks.** No member (cast) names appear in any data file (invented provider names in `billing_name` are expected), and no NPI starts with 1 or 2.
 
 ## Part 3: what Fable needs next
 

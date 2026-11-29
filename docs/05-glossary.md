@@ -22,7 +22,7 @@
 
 **Evidence ladder.** How far a claim has been checked: proposed, then built, then run, then checked independently (on a copy, or against the real source), then opened and read in the target tool.
 
-**Golden row.** One clean row per real event (a visit or a stay), with the best current amounts and links to every claim version behind it.
+**Golden row.** An admitted assertion at a declared grain, for example one row per visit or stay, with its settled amounts and links to every claim version behind it. Claim line, payer responsibility and episode are different grains and are never interchangeable.
 
 **Held / hold.** An admitted fact or result that can't be used yet, with a named reason (for example, `HOLD-PRECEDENCE`). Held amounts stay out of totals.
 

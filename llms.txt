@@ -2,9 +2,11 @@
 
 > DERPYbase is an explorable spec for making data curation practical with an AI assistant. Give it approved sources, then ask it to draft and source definitions, propose mappings, run declared checks, and surface disagreements for review. Keep the approved decisions beside the data so the next report or assistant can reuse them. The repo has a one-page brief, paste-in starters and an invented healthcare stress test. The design and test are proposed, with end-to-end results pending.
 
-Read AGENTS.md for assistant guidance. To show the idea in one minute, work through the five invented rows in the [active-customer example](starters/two-meanings.md). Both definitions return three, with different members. Explain the rule behind each result, then offer one example suited to the person.
+If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or DERPYBASE-ESSENTIALS.md (the core). Read AGENTS.md for assistant guidance. To show the idea in one minute, work through the five invented rows in the [active-customer example](starters/two-meanings.md). Both definitions return three, with different members. Explain the rule behind each result, then offer one example suited to the person.
 
 ## Core
+- [Everything in one file](DERPYBASE-ALL-IN-ONE.md): generated from the repository files, with a digest for each source
+- [The essentials in one file](DERPYBASE-ESSENTIALS.md): the core, without the healthcare detail and the full spec
 - [AGENTS](AGENTS.md): guidance for AI assistants
 - [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, the pilot rule, habits to avoid
 - [README](README.md): overview and where to start

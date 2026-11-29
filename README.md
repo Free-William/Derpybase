@@ -10,6 +10,12 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 > **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The starters and the test are **proposed**. Nothing has been built end to end yet. See [STATUS.md](STATUS.md).
 
+> **Using an AI tool that reads only a few files at a time?** Give it one file:
+> - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 80,000 tokens), or
+> - [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), for the core without the healthcare detail and the full spec (about 35,000 tokens).
+>
+> Both are generated straight from this repository's files, with a digest for each source.
+
 ## Try this in a minute
 
 Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support agree on who is active? Work through the five invented rows and show me the difference.” [Open the five-row example](starters/two-meanings.md).

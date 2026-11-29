@@ -1,0 +1,19 @@
+code,description,unit_basis,reference_price
+PX-OV2,"Office visit, short (invented)",per_unit,95.00
+PX-OV3,"Office visit, standard (invented)",per_unit,135.00
+PX-OV5,"Office visit, complex (invented)",per_unit,260.00
+PX-WELL,Preventive visit (invented),per_unit,180.00
+PX-IMM,Immunization administration (invented),per_unit,35.00
+PX-LAB,Laboratory panel (invented),per_unit,42.00
+PX-XR,Plain x-ray (invented),per_unit,90.00
+PX-PT,Physical therapy session (invented),per_unit,110.00
+PX-TH,Talk therapy session (invented),per_unit,125.00
+PX-ED3,Emergency physician visit (invented),per_unit,210.00
+PX-IPD,Hospital daily physician care (invented),per_unit,115.00
+PX-SNFV,Nursing facility physician visit (invented),per_unit,98.00
+PX-DIAL,"Dialysis session, professional (invented)",per_unit,65.00
+PX-CHEMO,Chemotherapy administration (invented),per_unit,420.00
+PX-DELIV,"Delivery, professional (invented)",per_unit,2400.00
+PX-NBORN,"Newborn care, per day (invented)",per_unit,140.00
+PX-CAST,Fracture care with cast (invented),per_unit,520.00
+PX-SUTR,Wound repair (invented),per_unit,300.00

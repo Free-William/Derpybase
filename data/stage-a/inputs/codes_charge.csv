@@ -1,0 +1,11 @@
+code,description,unit_basis,reference_price
+0712,"Inpatient day, general (invented)",per_day,2450.00
+0718,"Inpatient day, neonatal intensive (invented)",per_day,4100.00
+0714,"Inpatient day, newborn nursery (invented)",per_day,980.00
+0730,Skilled nursing day (invented),per_day,620.00
+0745,"Observation, per day (invented)",per_day,1600.00
+0761,Emergency department facility (invented),per_case,1850.00
+0702,Outpatient procedure room (invented),per_case,3100.00
+0709,Delivery room (invented),per_case,5200.00
+0750,"Outpatient dialysis session, facility (invented)",per_case,380.00
+0771,"Outpatient infusion, facility (invented)",per_case,1600.00

@@ -1,0 +1,30 @@
+# DERPYbase flagship test
+
+> An entirely invented healthcare-data stress test (160 members, three invented payers, 803 stage-A claim-version rows, about 100 planted "algorithm buster" cases) for DERPYbase, a proposed curation design where every rule, inferred link and decision is a readable versioned row and every number has two clocks. Built by a team of AI agents and one human. Status: stage-A inputs generated; answer key, builds, BI layers and reconciliation not yet done. Nothing here proves anything yet; it is designed to test.
+
+Read AGENTS.md first for how to represent this work accurately.
+
+## Core
+- [README](README.md): what this is and where to start
+- [STATUS](STATUS.md): what exists and what has actually run
+- [AGENTS](AGENTS.md): guidance for AI assistants
+
+## Understand
+- [The tour](docs/01-the-tour.md): eight showcase cases
+- [The Pinwheel world](docs/02-the-pinwheel-world.md): payers, clocks, stages
+- [How we work](docs/03-how-we-work.md): roles, independence, catches
+- [Reading the data](docs/04-reading-the-data.md): files and traps
+- [Glossary](docs/05-glossary.md)
+
+## Decisions and design
+- [Stage-A decisions](scenario/freeze-decisions-stage-a.md): proposed, awaiting team validation
+- [Scenario catalogue v0.2](scenario/flagship-test-scenarios-v0.2.md)
+- [DERPYbase spec, merge 5](spec/DERPYbase-spec-draft-0.1-merge-5.md)
+- [Decision trail](decision-trail/README.md): the team's messages and reasons
+
+## Data
+- [Stage-A inputs](data/stage-a/README.md)
+- [Cast](cast/README.md)
+
+## Optional
+- [NotebookLM guide](docs/notebooklm/README.md)

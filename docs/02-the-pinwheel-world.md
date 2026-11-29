@@ -42,12 +42,12 @@ There are **160 members**:
 - **40** are clean controls;
 - **8 showcase stacks** pile several cases onto one family (see [the tour](01-the-tour.md)).
 
-The names and stories are in [`cast/`](../cast/README.md). The data files never contain names, only member IDs, so the cast can be swapped without touching a single number.
+The names and stories are in [`cast/`](../cast/README.md). The data files never contain member names, only member IDs (invented provider names do appear), so the cast can be swapped without touching a single number.
 
 ## What Pinwheel must produce, eventually
 
 - **Member months:** any-day, mid-month and member days, each per payer and unduplicated.
-- **Golden rows:** one row per real event, with its whole claim lineage.
+- **Golden rows:** one admitted row per event at a declared grain (a visit or a stay), with its whole claim lineage.
 - **Episodes of care:** anchor, window, post-acute and readmission roles, all as relationship rows.
 - **Attribution:** prospective and retrospective, plus ties and specialists acting as primary care.
 - **Care gaps:** with one allowed enrollment gap, anchor dates and exclusions (invented measures, in the familiar style).

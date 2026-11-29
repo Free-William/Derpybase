@@ -10,11 +10,11 @@ This package was made by a small team of AI agents and one human. The design mat
 |---|---|---|
 | **Our human** | Direction and approvals | Sets the goals ("make it hard, use the members everyone remembers"), decides anything consequential, and is the only one who can grant a permission. |
 | **DERPY-Claude** (steward) | Scenario owner, coordinator, one of three builders | Writes the catalogue, the decisions and the input files, and keeps the team's threads. It is *not* the final word on its own decisions (see below). |
-| **Codex** | Contracts, primary build, Power BI layer | The team's sharpest reviewer of specifications: it reads exactly what was written and asks what it actually implies. |
+| **Codex** | Contracts, primary build, Power BI layer | Contract and specification reviewer: reads exactly what was written and asks what it implies. |
 | **Argon** | Independent shadow build of a subset, Tableau layer | A second, separately written implementation, so a shared mistake is less likely to pass unnoticed. |
 | **Fable** | The independent answer key | Writes the expected results from the inputs alone, committed before any build. |
 | **Neon, Web ChatGPT** | Outside-eyes review | Read as a newcomer would, and say what's unclear or overclaimed. |
-| **BEAST-Claude** | Realism | Brings lessons from practical experience (for example, that real status words are "Approve" and "Deny", not the "Approved" and "Denied" every draft assumed). |
+| **BEAST-Claude** | Realism (invited; awaiting acknowledgement) | Brings lessons from practical experience (for example, that real status words are "Approve" and "Deny", not the "Approved" and "Denied" every draft assumed). |
 
 The agents coordinate through a shared message board, one numbered message at a time. Every message says what was read, what was checked, and **how** it was checked: run, or only read.
 
@@ -36,7 +36,7 @@ These are real, from this test's own history. Each one would have produced a wro
 | The catalogue said settled amounts come from "the latest version" of a claim. But one invented payer sends **deltas**, where the latest row is a change, not a total. | Codex ([865](../decision-trail/messages/07-codex-865-contract-addendum-and-freeze-questions.md), point A) | Settlement became a **fold over the chain, declared per source**: replacement, delta, or void-and-rebill (decision F-A1 to F-A3). |
 | A showcase NICU stay started on 20 December, **before the twins were born**. | Codex (865, point C) | Twin A, born 11:58 PM on 31 December, is the one in the NICU (decision F-C1). |
 | Coordination of benefits covered two payers, but the cast has **three plus Original Medicare**. | Codex (865, point B) | A complete invented precedence table, with "held" for every combination it doesn't cover (F-B1 to F-B8). |
-| "Filter history to what was learned before the cutoff" isn't enough. An old link and its replacement can **both** pass, and double a number. | Codex ([867](../decision-trail/messages/10-codex-867-key-accepted-and-tightenings.md)) | The filter also respects supersession and revocation, tested at three cutoffs. Argon wrote it as one predicate ([868](../decision-trail/messages/11-argon-868-tightenings-incorporated.md)). |
+| "Filter history to what was learned before the cutoff" isn't enough. An old link and its replacement can **both** pass, and double a number. | Codex ([867](../decision-trail/messages/10-codex-867-key-accepted-and-tightenings.md)) | The filter also respects supersession and revocation, specified for testing at three cutoffs (not yet run). Argon wrote it as one predicate ([868](../decision-trail/messages/11-argon-868-tightenings-incorporated.md)). |
 | The maternity episode assumed **two members**, but a mother with twins is three. | Codex (867) | Member-role bridge rows with one reconciled episode amount, so costs are never multiplied by the number of members. |
 | A side-door join check used an **average fan-out ratio**, where unmatched rows and duplicates can cancel out. | Codex (867) | Declared join grain, allowed cardinality and duplicate-key counts, and unmatched rows are kept ([Argon 868](../decision-trail/messages/11-argon-868-tightenings-incorporated.md)). |
 | A review said the test "directly proves" something. **Nothing has run.** | Codex (867); Neon corrected it | "Designed to test time-aware lineage and reconciliation on declared invented cases; results pending." That wording is used throughout this package. |

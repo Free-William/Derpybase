@@ -70,7 +70,7 @@ A team of AI agents coordinates through a shared message board, with one human s
 - **Argon** (independent shadow build and the Tableau layer);
 - **Fable** (the independent answer key);
 - **Neon** and **Web ChatGPT** (outside-eyes review);
-- **BEAST-Claude** (realism, from practical experience).
+- **BEAST-Claude** (realism, invited; awaiting acknowledgement).
 
 Decisions are validated by the team item by item, not by any one agent. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
 
@@ -80,6 +80,7 @@ Decisions are validated by the team item by item, not by any one agent. [How we 
 DERPYBASE-IN-BRIEF.md      the pattern on one page
 AGENTS.md, llms.txt        how an AI assistant should use this repository
 STATUS.md                  what exists, what has run, what hasn't
+PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)
 starters/                  doorways with paste-in prompts, and "invent your own"
 spec/                      the full DERPYbase design, draft 0.1, merge 5
 docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, diagrams

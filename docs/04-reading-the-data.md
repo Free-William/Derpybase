@@ -47,7 +47,7 @@ The full list, with where each one is and what's expected, is in `planted_cases.
 ## Sizes (stage A)
 
 - 160 members, 173 coverage spans.
-- 803 claim-version header rows (Bluebonnet 298, Heronwood 280, East Calder 225) with 1,058 line rows, in 21 quarterly claim loads. The header count includes voids, rebills, one orphan reversal and one planted exact duplicate.
-- 60 planted-case occurrences in stage A. Other cases arrive in later stages.
+- 804 claim-version header rows (Bluebonnet 299, Heronwood 280, East Calder 225) with 1,059 line rows, in 21 quarterly claim loads. The header count includes voids, rebills, one orphan reversal and one planted exact duplicate.
+- 61 planted-case occurrences in stage A. Other cases arrive in later stages.
 
 The full cast plan targets about 1,400 claim versions once stages B and C add their loads.

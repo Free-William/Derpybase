@@ -35,6 +35,7 @@ Read AGENTS.md first: it says how to help a person and how to represent status a
 - [Stage-A data](data/stage-a/README.md)
 
 ## How the team works
+- [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, why each idea matters
 - [How we work](docs/03-how-we-work.md)
 - [Decision trail](decision-trail/README.md)
 - [Glossary](docs/05-glossary.md)

@@ -5,9 +5,9 @@ This file exists because NotebookLM and similar tools read prose better than CSV
 ## Size
 
 - 160 members, 173 coverage spans across three payers.
-- 803 claim-version header rows (Bluebonnet 298, Heronwood 280, East Calder 225) and 1,058 line rows.
+- 804 claim-version header rows (Bluebonnet 299, Heronwood 280, East Calder 225) and 1,059 line rows.
 - 21 quarterly claim loads, from 2024Q1 to 2025Q3. 2025Q3 is runout only.
-- 60 planted-case occurrences in stage A.
+- 61 planted-case occurrences in stage A.
 
 ## Eligibility: three payers, three conventions
 

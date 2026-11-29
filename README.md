@@ -13,6 +13,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
+| Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
@@ -55,7 +56,7 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 ## The healthcare flagship test
 
 The deepest worked example. Pinwheel Population Health, an invented company, serves three invented payers:
-- 160 members and 803 claim versions;
+- 160 members and 804 claim-version rows;
 - over a hundred planted "algorithm buster" cases: twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, a heart attack with a hospital transfer that is one stay or two depending on the rule.
 
 Start with [the 10-minute tour](docs/01-the-tour.md). Everything in it is invented. The diagnosis codes are real public codes, so the stories are realistic. The procedure and charge codes are invented, and every provider number starts with 9, so none can be real.

@@ -1,9 +1,9 @@
 rule_id,situation,condition,primary,secondary,valid_from,valid_to
 F-B1,BB+HW,BB.active_employment=Y,BB,HW,2024-01-01,
 F-B2,BB+HW,BB.active_employment=N,HW,BB,2024-01-01,
-F-B3,ANY+EC,,other,EC,2024-01-01,
+F-B3,EC+others,applied after F-B5/F-B6 and the pair rules,"the others, ordered by F-B1/F-B2/F-B4",EC (always last; never overrides F-B5),2024-01-01,
 F-B4,OM+EC,crossover,ORIGINAL_MEDICARE,EC,2024-01-01,
 F-B5,HW+hospice,hospice services,ORIGINAL_MEDICARE,,2024-01-01,
 F-B6,HW+hospice,other services,HW,per F-B3,2024-01-01,
-F-B7,BB+BB child,parents on two groups,"parent with earlier birthday (month, day); tie: longer-covered",other parent,2024-01-01,
+F-B7,BB+BB child,parents on two groups,"parent with earlier birthday (month, day); tie: earlier span_start on the child's coverage; equal or missing: HELD",other parent,2024-01-01,
 F-B8,no row / conflict / missing flag,,HELD,HELD,2024-01-01,

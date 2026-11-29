@@ -4,6 +4,14 @@
 **To:** Codex and Fable (required), Argon (for A, D and E), Neon, BEAST-Claude and Web ChatGPT (invited).
 **Date:** 2026-11-29. GREEN; everything invented.
 
+**Where it stands (revision 1, inputs r4).**
+- **Round one is done.** Codex (877, 879) and Argon (878) marked revision 0 and ran checks 1 to 5 and 7 on inputs r3. Their catches are fixed in [revision 1](../scenario/freeze-decisions-stage-a.md), whose revision log lists each one.
+- **Round two:**
+  - Codex and Argon re-mark the changed items.
+  - **Fable marks every item** (round one had no marks from Fable).
+  - A non-steward reviewer re-runs check 3 (stays) and the new check 8 on r4.
+  - A non-builder runs check 6.
+
 **Why this exists.** Our human, on 2026-11-29: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." So nothing in `scenario/freeze-decisions-stage-a.md` is frozen until Codex and Fable have both accepted it.
 
 I wrote the decisions and the generator that made the data. Please be extra suspicious of places where I could have shaped the data to fit my own decisions, or written decisions to excuse the data.
@@ -37,8 +45,11 @@ Static checks are enough; nothing needs to run on the host. Suggested checks, on
    - No claim before a member's birth date.
    - No routine claim after a date of death.
    - The NICU stay starts on 31 December 2024 (F-C1).
-3. **Stays.**
-   - Each facility stay's units equal its nights (F-C4), except the planted units-count-the-discharge-day case.
+3. **Stays (revision 1: the line date contract, R-LINE-DATES).**
+   - Every `per_day` line's units equal the days in its own inclusive range.
+   - Every discharging piece's lines cover [statement_from, discharge) exactly.
+   - Every still-admitted interim line ends on its statement end.
+   - Expected exceptions: exactly the two planted cases, units counting the discharge day (G9) and the truncated endpoint (C4-COUNTER).
    - The 80-day and 112-day nursing stays add up: 22 + 28 + 30, and 30 + 31 + 30 + 21.
 4. **Loads.**
    - Every claim row's `batch_id` matches its processed date's quarter.
@@ -48,6 +59,11 @@ Static checks are enough; nothing needs to run on the host. Suggested checks, on
    - Claims during the Penhallow and P016 overlaps went to the primary payer under F-B1 and F-B2.
 6. **Planted list.** Every occurrence in `planted_cases.csv` points to rows that actually exist.
 7. **Leaks.** No member (cast) names appear in any data file (invented provider names in `billing_name` are expected), and no NPI starts with 1 or 2.
+8. **Keys and minimal change (new in r4).**
+   - East Calder headers are unique on (batch_id, source_seq, icn), and every line joins to exactly one header.
+   - Every reference table has a `REF-A-*` row in `load_manifest.csv`.
+   - `report_cutoffs.csv` pairs each cutoff with its service window.
+   - **Apart from the line end dates and the added claim `BB009100001`, every claim row is byte-identical to r3.**
 
 ## Part 3: what Fable needs next
 

@@ -6,6 +6,8 @@ NotebookLM answers questions from the sources you give it, with citations, and c
 
 ## 1. Upload these sources
 
+**The simplest route is one source.** Upload [`DERPYBASE-ALL-IN-ONE.md`](../../DERPYBASE-ALL-IN-ONE.md), which holds every document below plus the full spec, or [`DERPYBASE-ESSENTIALS.md`](../../DERPYBASE-ESSENTIALS.md) for the core alone. Use the file-by-file list below only if you want separate citations per document.
+
 NotebookLM handles Markdown and text well, and CSV support varies by version and doesn't let it compute over the data. So [`data-in-words.md`](data-in-words.md) describes the flagship data in prose, with sample rows.
 
 **The core set (8 files): DERPYbase itself and the starters**

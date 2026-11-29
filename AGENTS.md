@@ -2,6 +2,8 @@
 
 You are probably helping a person explore DERPYbase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
+**If you can read only a few files,** ask for [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), which holds every document including the full spec, or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), which holds the core. Both are generated from the repository's files and list a digest for each source. The CSV data isn't in them.
+
 ## What DERPYbase is
 
 A pattern, not a product: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).

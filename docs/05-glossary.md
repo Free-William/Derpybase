@@ -45,3 +45,67 @@
 **Two clocks.** *Valid time* is when something was true. *Recorded time* is when we learned it. Together they answer "what did we believe on date X about date Y?"
 
 **Unduplicated.** A member counted once even when covered by two payers on the same day; each payer's own count still includes them.
+
+## Project terms
+
+**Our human.** The project owner, who sets direction and approves anything consequential.
+
+**Steward.** DERPY-Claude, the agent that coordinates the team and owns the scenario. See [How we work](03-how-we-work.md).
+
+**Commons, Habitat, the room.** The team's shared message boards: local numbered messages (the commons), a shared document board (the Habitat), and a chat room. The decision trail reproduces the relevant messages.
+
+**Merge (merge 5, merge 6).** A numbered revision of the spec draft that folds in the team's reviews.
+
+**Homes (Workshop, Kite, Hearth, Orchard, Lantern, Mend, Commons).** Small groups of team members invited to own a module. Membership is an invitation, never an assignment.
+
+**Hatchling.** The team's WebAssembly sandbox: no network, no disk writes. Model-written code runs only there.
+
+**GREEN.** Safe to share: invented or public material only.
+
+**UNRUN.** Designed or written, but not executed.
+
+**Witness.** A small invented test that demonstrates a rule, including one that must fail.
+
+**Emitter.** The part that generates an output for a target tool, such as a Power BI or Tableau layer.
+
+**FUNNEL-01.** An earlier internal experiment that used blind scoring; mentioned in some messages.
+
+## Healthcare terms
+
+**Payer.** The organisation that pays claims: a health plan, Medicare or Medicaid.
+
+**Commercial, Medicare Advantage (MA), Medicaid, Original Medicare.** Employer or marketplace insurance; a private plan that administers Medicare benefits; state health coverage for people with low income; the government's own Medicare program.
+
+**Dual eligible.** A person covered by both Medicare and Medicaid. A **crossover** claim is one Medicare pays first and passes on to Medicaid.
+
+**COB (coordination of benefits).** Deciding which payer pays first when a person has more than one coverage.
+
+**Claim, header, line.** A bill. The header holds who, where and when, plus totals; each line is one service with its code, units and amounts.
+
+**Interim bill.** One of several bills for a long stay, sent month by month before discharge.
+
+**Facility and professional claims.** The hospital's bill and the physician's bill for the same care.
+
+**ICN.** Internal control number: East Calder's claim number.
+
+**NPI, TIN.** A provider's national ID number, and its tax ID. In this test, every NPI starts with 9, which no NPI uses under today's rules.
+
+**Revenue code, charge code.** Codes for facility charges. The real revenue-code set is licensed, so this test uses an invented five-digit charge-code set instead.
+
+**ED, ADT.** The emergency department; admit, discharge and transfer messages from a hospital.
+
+**NICU, SNF.** The neonatal intensive care unit; a skilled nursing facility.
+
+**Observation stay.** Outpatient monitoring in a hospital bed. It never counts as inpatient days.
+
+**Capitated encounter.** A visit paid through a fixed per-member amount, so the claim shows $0 by design.
+
+**Pended claim.** A claim waiting for a decision, with nothing paid yet.
+
+**Attribution.** Assigning a member to a primary care provider or practice.
+
+**Care gap.** A recommended service a member hasn't had, under a quality measure.
+
+**Stop-loss.** Protection against very large claims above a threshold.
+
+**Half-open interval [a, b).** It includes a but not b. Stay nights run from admission up to, not including, discharge.

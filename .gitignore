@@ -1,4 +1,4 @@
-# Private material: never commit or publish. (The private demo cast lives outside this folder; this line is a backstop.)
+# Local-only files: never commit or publish (backstop; nothing private is kept in this folder).
 private/
 
 # OS and editor clutter

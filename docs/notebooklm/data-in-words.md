@@ -5,9 +5,9 @@ This file exists because NotebookLM and similar tools read prose better than CSV
 ## Size
 
 - 160 members, 173 coverage spans across three payers.
-- 804 claim-version header rows (Bluebonnet 299, Heronwood 280, East Calder 225) and 1,059 line rows.
+- 805 claim-version header rows (Bluebonnet 299, Heronwood 281, East Calder 225) and 1,060 line rows.
 - 21 quarterly claim loads, from 2024Q1 to 2025Q3. 2025Q3 is runout only.
-- 61 planted-case occurrences in stage A.
+- 64 planted-case occurrences in stage A, touching 36 distinct members.
 
 ## Eligibility: three payers, three conventions
 
@@ -51,15 +51,15 @@ Every claim version has a header row (who, where, when, totals) and line rows (s
 
 **East Calder: void and rebill**
 - A correction is a `VOID` of the original plus a `REBILL` under a brand-new claim number. Sometimes the rebill's link back (`related_icn`) is blank, and it has to be linked by rule.
-- Sample: Fairweather Twin A's NICU stay, claim `4024000000031`, 31 December 2024 to 15 January 2025, 15 days. In this row the charge code is printed `718` (its leading zero stripped from `0718`) and the amounts carry dollar signs and commas: `$61,500.00` allowed, `$52,275.00` paid.
+- Sample: Fairweather Twin A's NICU stay, claim `4024000000031`, 31 December 2024 to 15 January 2025, 15 days. In this row the charge code is printed `718` (its leading zeros stripped from `00718`) and the amounts carry dollar signs and commas: `$61,500.00` allowed, `$52,275.00` paid.
 
 ## Reference files
 
-- **Providers:** invented hospitals (Copperbeech Regional, Thistledown Medical Center), nursing facilities (Halyard Point, Brackenridge), practices and doctors. Every provider number starts with 9, so none can be real.
+- **Providers:** invented hospitals (Copperbeech Regional, Thistledown Medical Center), nursing facilities (Halyard Point, Tamarind), practices and doctors. Every provider number starts with 9, which no NPI uses under today's rules.
 - **Code tables:**
   - real ICD-10-CM diagnoses, plus one invented test-only code, `Z99.T9`;
   - invented procedure codes (`PX-…`);
-  - invented four-digit facility charge codes (`07xx`).
+  - invented five-digit facility charge codes (`007xx`), a format no licensed code set uses.
 - **Status domains:** every status value per payer, with its meaning.
 - **Payer precedence:** who pays first when coverages overlap, with "held" wherever the table doesn't decide.
 - **Rules:** about thirty rule rows, such as `R-MM-ANY`, `R-ALLOC-DAY`, `R-TRANSFER-ONE`, `R-SNF-BENEFIT-PERIOD` and `R-LAG-90`.

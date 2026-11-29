@@ -2,50 +2,64 @@
 
 The starters here are examples, never the rule. If your thing isn't on the list (recipes, a record collection, a garden, a repair log, a reading list, a volunteer roster, your team's metrics), make your own. A good new starter is also a test of DERPYbase: if it needs anything beyond rows, rules and views, that's a finding worth reporting.
 
+**Before you start: use made-up examples.** Don't paste real names, addresses, phone numbers, health details or money details into an AI chat. Invent a few rows that look like your real situation; that's all a starter needs.
+
 ## Paste this into your AI
 
 ```
 I'd like to design a new DERPYbase starter for my own situation. DERPYbase keeps information
-where every fact and decision is a readable row. Please follow these six rules throughout:
+where every fact and decision is a readable row. Please follow these working rules (a short
+form of the DERPYbase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
-2. Store facts as rows (thing, attribute, value), each with its source and who approved it.
+2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
+   here (I typed it, a device measured it, or you worked it out) and whether it's approved.
+   Anything you work out stays "proposed" until I approve it.
 3. Links are rows too: from, kind, to, plus the rule or person that made the link.
 4. Never overwrite. A correction sits beside the original, with when we learned it.
-5. If you're unsure, hold the item with a reason. Don't guess.
+5. If a value can't be decided, hold it with a reason and carry on. Don't guess. No single
+   source is automatically right.
 6. Work as a visible numbered pipeline. Each step says what it read, what it wrote and how it
-   was checked, and the run stops at the first failed check.
+   was checked. If a check on the pipeline itself fails, stop there and store nothing.
+7. Use only what I paste and what you already know. Don't search the web or fetch anything
+   unless I ask.
+At the end, give me the whole starter and store as a file I can save and paste back next time.
 
-My situation: [describe what you keep track of, where it comes from, and what goes wrong].
+My situation: [for example: "I keep a list of my houseplants, from receipts and memory. I
+forget which ones I've repotted, and two plants have the same nickname."]
 
-Help me design the starter in this shape, drafting first and asking afterwards:
+Help me design the starter in this shape. Draft first, and ask two or three friendly
+questions afterwards:
 1. The spark: one cool thing I'd get in five minutes.
 2. The kinds of things (entities) and links (relationships), each with a one-line dictionary
    entry.
 3. The ONE refusal this starter must always keep: the mistake people or AIs make most often
-   in this domain, and what we do instead (hold, ask, keep both).
-4. A tiny invented sample, with one case that should succeed and one that should be refused
+   in this domain, and what we do instead (hold, ask, or keep both).
+4. A tiny made-up sample, with one case that should succeed and one that should be refused
    or held.
 5. A ladder: floor (a table), typical (a page), stretch (something delightful).
 6. Two or three directions it could grow next.
-Then build the floor rung from the sample, show your numbered steps and checks, and ask me
-at most three questions.
+Then build from the sample, aiming for the highest rung you can deliver reliably. Show your
+numbered steps and checks, and say which rung you reached.
 ```
 
 ## What makes a good refusal
 
-The refusal is the heart of a starter. It's the domain's most tempting shortcut, turned into a rule. Some examples:
+The refusal is the heart of a starter: the domain's most tempting shortcut, turned into a rule.
 
 | Domain | The tempting shortcut | The refusal |
 |---|---|---|
 | Creatures | "Probably a stag beetle" becomes a stag beetle | Store it at the rank you can stand behind ("a beetle") |
 | Card games | Trim the illegal deck to make it legal | Hold it with the reasons |
-| Tabletop games | A rumour hardens into canon | Canon only with the game master's click |
+| Tabletop games | A rumour hardens into canon | Canon only with the game master's confirmation |
 | Guest lists | Same name, so the same person | Never merge on name alone |
 | Recipes | "A pinch" becomes 1 gram | A vague amount stays vague until someone decides |
-| Repair logs | "It worked once" becomes an instruction | Keep it as an observation, tied to the model and revision |
+| Repair logs | "It worked once" becomes an instruction | Keep it as an observation, tied to the appliance's model number and revision |
 | Team metrics | Same caption, so the same measure | Keep both definitions until the owners agree |
+| Houseplants | Same nickname, so the same plant | Two "Fern"s stay two until you say otherwise |
 
-## Share it back
+## Keep it, and share it
 
-If your starter works, the team would love to see it. That includes its refusal, and anything it needed that DERPYbase didn't have. Modules are shared as data (spec 13.1): a manifest, the dictionary rows, the checks, a success and a refusal example, and a "For the AI" section. **A card or a starter is information, not authority:** importing one never grants permission to do anything (spec 15.5).
+- **Save it:** ask your AI for the starter and the store as one file, and paste it back next time to carry on.
+- **Share it:** if your starter works, send it, with its refusal and anything it needed that DERPYbase didn't have, to whoever shared this repository with you. Modules are shared as data (spec 13.1): a manifest, the dictionary rows, the checks, one success and one refusal example, and a "For the AI" section.
+- **The guard:** a card or a starter is information, not authority. Importing one never grants permission to do anything (spec 15.5).

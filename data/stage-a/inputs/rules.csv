@@ -1,34 +1,50 @@
-rule_id,version,kind,statement
-R-MM-ANY,1,member months,mm_any_day: a month counts if any day in it is covered
-R-MM-MID,1,member months,mm_mid_month: a month counts if the 15th is covered
-R-MD,1,member months,member_days: covered days; overlapping spans of one payer unioned (F-E1)
-R-ENDDATE-BB,1,dates,Bluebonnet span_end is inclusive (last covered day); blank = open
-R-ENDDATE-HW,1,dates,Heronwood span_end_exclusive is the first uncovered day; 9999-12-31 = open
-R-ENDDATE-EC,1,dates,East Calder span_end is inclusive; 12/31/2099 = open
-R-OPEN-END,1,dates,"open-end tokens: blank, 9999-12-31, 12/31/2099; months never generated past the cutoff"
-R-DATEFMT-BB,1,dates,Bluebonnet dates: ISO; fallback US M/D/YYYY; M/D/YY means 20YY
-R-DATEFMT-EC,1,dates,East Calder dates: MM/DD/YYYY
-R-AGE-ATTAIN,1,dates,age attained the day before the anniversary; 29 Feb anniversary in a non-leap year = 1 Mar (F-C3)
-R-STAY-NIGHTS,2,stays,"service nights of a stay are [admission, discharge); a same-day stay is the explicit exception and counts 1. Paid or covered days are separate: zero-paid non-covered (N) lines are service nights, not paid days (F-C4)"
-R-LINE-DATES,1,dates,"all sources, facility and professional lines: service_from and service_to are the first and last billed days, both inclusive; per_day units = days in that range. Header statement_to is the statement end and equals discharge_date when the claim discharges. Dates and units that disagree, or a line range truncated against its header, hold (HOLD-UNITS-DAYS); the basis is never inferred from the units (F-C4)"
-R-ALLOC-DAY,2,allocation,a stay line's settled amount is allocated across the days of that line's own inclusive range to months (never the whole event per bill); floor then leftover cents one each to the earliest months; negatives by absolute value with the sign reapplied
-R-ALLOC-ADMIT,1,allocation,alternative: whole stay amount to the admission month (shown for comparison)
-R-ALLOC-DISCH,1,allocation,alternative: whole stay amount to the discharge month (shown for comparison)
-R-SETTLE-BB,1,settlement,F-A1 replacement fold
-R-SETTLE-HW,1,settlement,F-A2 delta fold
-R-SETTLE-EC,1,settlement,F-A3 void and rebill
-R-DUP-EXACT,1,duplicates,rows identical in every column are exact duplicates: dropped by a recorded decision before sequencing
-R-DUP-NEAR,1,duplicates,"different claim ids, same member, billing provider, dates and lines, differing only in billing_name whitespace or received_date: proposed duplicate, held"
-R-EVENT-INTERIM,1,events,"facility claims of one member, one facility, contiguous statement periods with interim frequency kinds = one stay event"
-R-EVENT-PROF-IN-STAY,1,events,"professional claims with service dates inside a stay, same member, linked to the stay event by part_of_event edges"
-R-TRANSFER-ONE,1,events,discharge from one acute hospital and admission to another on the same day = one stay (shown)
-R-TRANSFER-TWO,1,events,"the same = two stays (shown); the default for counts is declared in the dictionary, both readings published"
-R-SNF-BENEFIT-PERIOD,1,snf,benefit period ends after 60 consecutive days with no inpatient or SNF care (modelled)
-R-SNF-QUALIFY,1,snf,"qualifying stay: at least 3 inpatient nights; observation days don't count (modelled); flag only, no re-adjudication"
-R-SNF-100,1,snf,"SNF day limit (modelled): days 101 and later in a benefit period are not covered and arrive as zero-paid N lines. How Heronwood priced days 1-100 is the source's own business and is never recomputed; the store counts covered, paid and non-covered days from the lines"
-R-LAG-90,2,completeness,"the test's ASSUMED maturity watermark, not proof of completeness: a service month may be called mature at a cutoff at least 90 days after the month ends, and only if no expected load for it is missing or refused; otherwise its measures carry incomplete (F-F1)"
-R-UTIL-DENIED,1,utilization,denied lines count as services for utilization; never in paid amounts
-R-CODE-VALIDITY,1,codes,diagnosis validity checked against the service date using codes_dx valid_from/valid_to
-R-CODE-CLEAN,1,codes,codes trimmed and upper-cased; CHG codes left-padded to 4 digits; raw value kept
-R-BLANKS-EC,1,nulls,East Calder aid_category blank variants mapped by status_domains.csv
-R-ZIP,1,nulls,ZIP codes left-padded to 5 digits; raw value kept
+rule_id,version,kind,statement,status
+R-STAY-NIGHTS,1,stays,"covered stay days are nights: admission day counts, discharge day doesn't; same-day stay = 1 (F-C4)",superseded by version 2 (decisions revision 1)
+R-ALLOC-DAY,1,allocation,stay amounts allocated per covered day to months; floor then leftover cents to earliest months; negatives by absolute value,superseded by version 2 (decisions revision 1)
+R-LAG-90,1,completeness,a service month is complete at a cutoff at least 90 days after the month ends; otherwise incomplete,superseded by version 2 (decisions revision 1)
+R-CODE-CLEAN,1,codes,codes trimmed and upper-cased; CHG codes left-padded to 4 digits; raw value kept,superseded by version 2 (inputs r5: charge codes became 5-digit)
+R-SNF-QUALIFY,1,snf,"qualifying stay: at least 3 inpatient nights; observation days don't count (modelled); flag only, no re-adjudication",superseded by version 2 (inputs r5: time window added)
+R-LINE-DATES,1,dates,"all sources, facility and professional lines: service_from and service_to are the first and last billed days, both inclusive; per_day units = days in that range; header statement_to equals discharge_date when the claim discharges",superseded by version 2 (inputs r5: per source and bill kind; non-discharging statements; same-day lines)
+R-MM-ANY,1,member months,mm_any_day: a month counts if any day in it is covered,current
+R-MM-MID,1,member months,mm_mid_month: a month counts if the 15th is covered,current
+R-MD,1,member months,member_days: covered days; overlapping spans of one payer unioned (F-E1),current
+R-ENDDATE-BB,1,dates,Bluebonnet span_end is inclusive (last covered day); blank = open,current
+R-ENDDATE-HW,1,dates,Heronwood span_end_exclusive is the first uncovered day; 9999-12-31 = open,current
+R-ENDDATE-EC,1,dates,East Calder span_end is inclusive; 12/31/2099 = open,current
+R-OPEN-END,1,dates,"open-end tokens: blank, 9999-12-31, 12/31/2099; months never generated past the cutoff",current
+R-DATEFMT-BB,1,dates,Bluebonnet dates: ISO; fallback US M/D/YYYY; M/D/YY means 20YY,current
+R-DATEFMT-EC,1,dates,East Calder dates: MM/DD/YYYY,current
+R-DATEFMT-HW,1,dates,Heronwood dates: ISO YYYY-MM-DD,current
+R-COLMAP-BB-PAID,1,dictionary,Bluebonnet lines: paid_amount (from load CLM-BB-2025Q1) is the same attribute as paid_amt (earlier loads); a renamed column with no mapping rule refuses its load,current
+R-REBILL-LINK,1,policy,a named policy (the test owner's): an East Calder unlinked rebill with exactly ONE candidate voided original under F-A3's match is approved into that chain; zero or several candidates hold (HOLD-REBILL-LINK),current
+R-RESUB-BB,1,events,"a Bluebonnet claim that matches a voided chain on member, billing provider, service dates and lines, received after the void, is a resubmission: a proposed edge, approved by this policy when exactly one voided chain matches; the visit counts once in utilization",current
+R-HDR-LINE,1,settlement,a claim version whose header total_paid differs from the sum of its line paid amounts is held whole (HOLD-HDR-LINE); neither total is admitted,current
+R-HOLD-AMOUNT,1,settlement,"held_amount_cents for a held chain = the signed sum of the paid amounts on its held rows, shown with the count of held rows; admitted totals exclude it",current
+R-UTIL-VOID,1,utilization,"lines of a voided chain (BB freq 8, EC VOID) don't count as utilization; a resubmission linked by R-RESUB-BB counts the visit once",current
+R-TRANSFER-DEFAULT,1,events,"the default for admission counts, readmissions and qualifying-stay checks is R-TRANSFER-ONE (one stay); R-TRANSFER-TWO is published alongside, labelled",current
+R-OPEN-STAY,1,stays,"observed nights of a stay not yet discharged at cutoff T = days on its per_day lines in loads learned by T, clipped to the cutoff's service window (inclusive); it stays flagged open",current
+R-EXPECTED-LOADS,1,completeness,"expected claim loads: one per source per quarter, from 2024Q1 to the quarter of the cutoff's knowledge time, minus the quarter not yet ended",current
+R-AGE-ATTAIN,1,dates,age attained the day before the anniversary; 29 Feb anniversary in a non-leap year = 1 Mar (F-C3),current
+R-STAY-NIGHTS,2,stays,"service nights of a stay are [admission, discharge); a same-day stay is the explicit exception and counts 1. Paid or covered days are separate: zero-paid non-covered (N) lines are service nights, not paid days (F-C4)",current
+R-LINE-DATES,2,dates,"declared for each source (BB, HW, EC) and each bill kind (OFFICE, ED, ED-PROF, OUTPT, OBS, INPT, INPT-PROF, SNF, SNF-PROF), with one shared contract: (1) a line's service_from and service_to are its first and last BILLED days, both inclusive, and per_day units = days in that range; (2) a header's statement_to is the last billed day, except on a discharging claim (ADMIT-DISCHARGE or INTERIM-LAST), where statement_to = discharge_date and the last line ends the day before; (3) a same-day stay's line starts and ends on its admission day; (4) dates and units that disagree, or a line range truncated against these rules, hold (HOLD-UNITS-DAYS). The basis is never inferred from the units (F-C4)",current
+R-ALLOC-DAY,2,allocation,a stay line's settled amount is allocated across the days of that line's own inclusive range to months (never the whole event per bill); floor then leftover cents one each to the earliest months; negatives by absolute value with the sign reapplied,current
+R-ALLOC-ADMIT,1,allocation,alternative: whole stay amount to the admission month (shown for comparison),current
+R-ALLOC-DISCH,1,allocation,alternative: whole stay amount to the discharge month (shown for comparison),current
+R-SETTLE-BB,1,settlement,F-A1 replacement fold,current
+R-SETTLE-HW,1,settlement,F-A2 delta fold,current
+R-SETTLE-EC,1,settlement,F-A3 void and rebill,current
+R-DUP-EXACT,1,duplicates,rows identical in every column are exact duplicates: dropped by a recorded decision before sequencing,current
+R-DUP-NEAR,1,duplicates,"different claim ids, same member, billing provider, dates and lines, differing only in billing_name whitespace or received_date: the later claim (higher source_seq) is held as a proposed duplicate of the earlier (HOLD-NEAR-DUP); the earlier is admitted",current
+R-EVENT-INTERIM,1,events,"facility claims of one member, one facility, contiguous statement periods with interim frequency kinds = one stay event",current
+R-EVENT-PROF-IN-STAY,1,events,"professional claims with service dates inside a stay, same member, linked to the stay event by part_of_event edges",current
+R-TRANSFER-ONE,1,events,discharge from one acute hospital and admission to another on the same day = one stay (shown),current
+R-TRANSFER-TWO,1,events,the same = two stays (shown); the default for counts is R-TRANSFER-DEFAULT; both readings published,current
+R-SNF-BENEFIT-PERIOD,1,snf,benefit period ends after 60 consecutive days with no inpatient or SNF care (modelled),current
+R-SNF-QUALIFY,2,snf,"qualifying stay (modelled): an SNF admission needs an inpatient stay of at least 3 nights (observation days don't count) ending within 30 days before it, OR a prior SNF discharge within 30 days before it in the same benefit period; otherwise flag QUALIFYING-NOT-MET; flag only, no re-adjudication of the source's payment",current
+R-SNF-100,1,snf,"SNF day limit (modelled): days 101 and later in a benefit period are not covered and arrive as zero-paid N lines. How Heronwood priced days 1-100 is the source's own business and is never recomputed; the store counts covered, paid and non-covered days from the lines",current
+R-LAG-90,2,completeness,"the test's ASSUMED maturity watermark, not proof of completeness: a service month may be called mature at a cutoff at least 90 days after the month ends, and only if no expected load for it is missing or refused; otherwise its measures carry incomplete (F-F1)",current
+R-UTIL-DENIED,1,utilization,denied lines count as services for utilization; never in paid amounts,current
+R-CODE-VALIDITY,1,codes,diagnosis validity is checked against the service date only where codes_dx declares validity dates; a blank date is not asserted and is treated as valid,current
+R-CODE-CLEAN,2,codes,codes trimmed and upper-cased; CHG (invented charge) codes left-padded to 5 digits; raw value kept,current
+R-BLANKS-EC,1,nulls,East Calder aid_category blank variants mapped by status_domains.csv,current
+R-ZIP,1,nulls,ZIP codes left-padded to 5 digits; raw value kept,current

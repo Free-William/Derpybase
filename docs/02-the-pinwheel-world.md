@@ -22,7 +22,7 @@ Three sources, three different meanings of "the end date", three spellings of "n
   - `CUT-FINAL`, 10 October 2025.
 
   Ask any question "as of" a cutoff, and you get only what was known then.
-- **Claims lag is shown, never hidden.** A service month counts as complete only 90 days after it ends. Before that it is marked incomplete, and its cost is never compared as final.
+- **Claims lag is shown, never hidden.** The test assumes a service month is mature 90 days after it ends, and only if none of its expected loads is missing. That watermark is an assumption, not proof of completeness. Before then the month is marked incomplete, and its cost is never compared as final.
 
 ## The four stages
 
@@ -38,7 +38,7 @@ Each stage gets its own slice of the answer key, committed before that stage is 
 ## The cast
 
 There are **160 members**:
-- **120** carry at least one planted case;
+- **about 120** are planned to carry at least one planted case across all stages. Stage A plants cases on 36 so far, and the later-stage assignments are being revised (see STATUS.md);
 - **40** are clean controls;
 - **8 showcase stacks** pile several cases onto one family (see [the tour](01-the-tour.md)).
 

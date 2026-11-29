@@ -1,4 +1,4 @@
-# Stage-A freeze decisions, revision 1
+# Stage-A freeze decisions, revision 1 (with the revision 1.1 rule additions)
 
 Editor: DERPY-Claude (steward and scenario owner). Date: 2026-11-29. Scope: GREEN, everything invented.
 
@@ -47,9 +47,9 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 | ID | Decision (r1) |
 |---|---|
 | F-C1 | The Fairweather NICU: Twin A (born 2024-12-31 at 23:58 local) is in the NICU from 2024-12-31 to discharge on 2025-01-15. Twin B (born 2025-01-01 at 00:03) has a two-night newborn stay. |
-| F-C2 | Birth times carry UTC offsets. The clock-change twins are 05:39Z and 06:10Z, 31 minutes apart. A missing offset holds the duration. **Birth order is a declared field, distinct from any order inferred from timestamps.** Birth details arrive in stage C. |
+| F-C2 | Birth times carry UTC offsets. The clock-change twins are 05:47Z and 06:18Z, 31 minutes apart. A missing offset holds the duration. **Birth order is a declared field, distinct from any order inferred from timestamps.** Birth details arrive in stage C. |
 | F-C3 | **An invented test rule:** age is attained the day before the anniversary, and a 29 February anniversary in a non-leap year is 1 March. It makes no claim about actual entitlement law. |
-| F-C4 | **The line date contract (r1; Codex 877 and 879, Argon 878).** Declared per source and bill kind in `rules.csv` (`R-LINE-DATES`) and **applied consistently in the regenerated data**: (1) a **line's** `service_from` and `service_to` are the first and last **billed days, both inclusive**; for `per_day` lines, `units` = days in that inclusive range. (2) A **header's** `statement_to` is the statement's end, equal to `discharge_date` when the claim discharges. (3) **Service nights** of a stay are the half-open interval [admission, discharge); a same-day stay is the explicit exception, counting 1. (4) **Covered or payable days are separate from service nights:** zero-paid non-covered lines (status N) are service nights but not paid days. (5) The store **never infers** the basis from whichever reading matches the units. A line whose dates and units disagree holds (`HOLD-UNITS-DAYS`), and so does a line whose range is truncated against its header. Two planted counterexamples test this. |
+| F-C4 | **The line date contract (r1; Codex 877 and 879, Argon 878).** Declared for each source and each bill kind in `rules.csv` (`R-LINE-DATES` version 2, r1.1) and **applied in the regenerated data** (the steward's sandbox self-check confirms it; an independent check is pending): (1) a **line's** `service_from` and `service_to` are the first and last **billed days, both inclusive**; for `per_day` lines, `units` = days in that inclusive range. (2) A **header's** `statement_to` is the last billed day, except on a discharging claim, where it equals `discharge_date` and the last line ends the day before. A same-day stay's line starts and ends on its admission day. (3) **Service nights** of a stay are the half-open interval [admission, discharge); a same-day stay is the explicit exception, counting 1. (4) **Covered or payable days are separate from service nights:** zero-paid non-covered lines (status N) are service nights but not paid days. (5) The store **never infers** the basis from whichever reading matches the units. A line whose dates and units disagree holds (`HOLD-UNITS-DAYS`), and so does a line whose range is truncated against these rules. Two planted counterexamples test this (OCC-028, units counting the discharge day; OCC-052, a truncated endpoint). |
 
 ## D. Time
 
@@ -58,7 +58,7 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 | F-D1 | **Valid time** is in the data. **Recorded time** is the `learned_at_utc` of the load that brought the row (`load_manifest.csv`). **r1: the reference tables have load rows too** (`REF-A-*`, learned 2024-01-01T00:00Z): rules, codes, crosswalk, precedence, providers and status domains. History filtering is therefore defined for every table. |
 | F-D2 | Stage A has one fixed eligibility load per payer, known from 2024-01-01T00:00Z. This is a declared convenience, **not** a test of two clocks; stage B does that. |
 | F-D3 | Claims arrive in seven quarterly loads per source (2024Q1 to 2025Q3), each learned on the 5th day after its quarter ends, at 06:00Z. |
-| F-D4 | **Each cutoff pairs a knowledge time with a service-period window** (r1; `report_cutoffs.csv` now has both). `CUT-2024-YE`: knowledge 2025-01-10T00:00Z, service window 2024-01-01 to 2024-12-31. `CUT-2025-H1`: knowledge 2025-07-10T00:00Z, window 2024-01-01 to 2025-06-30. `CUT-FINAL`: knowledge 2025-10-10T00:00Z, window 2024-01-01 to 2025-06-30. **All dates are calendar dates with no time zone; windows include both end dates. A load counts at a cutoff if `learned_at_utc` is earlier than or equal to the knowledge time.** The January 2025 days of the NICU stay, for example, fall outside the year-end flash's window. |
+| F-D4 | **Each cutoff pairs a knowledge time with a service-period window** (r1; `report_cutoffs.csv` now has both). `CUT-2024-YE`: knowledge 2025-01-10T00:00Z, service window 2024-01-01 to 2024-12-31. `CUT-2025-H1`: knowledge 2025-07-10T00:00Z, window 2024-01-01 to 2025-06-30. `CUT-FINAL`: knowledge 2025-10-10T00:00Z, window 2024-01-01 to 2025-06-30. **All dates are calendar dates with no time zone; windows include both end dates. A load counts at a cutoff if `learned_at_utc` is earlier than or equal to the knowledge time.** For example, the NICU stay's facility claim arrives in the 2025Q2 load, so at the year-end flash the whole stay is still unknown. At `CUT-2025-H1` and later it's known, and only its December 2024 night falls in the year-end window. |
 | F-D5 | **Order of operations (r1, Argon 878):** (1) remove exact duplicates (rows identical in every column) by recorded decision, with a receipt; (2) group lines to headers (F-A3 keys); (3) check header-to-line totals; (4) order a chain's versions by `learned_at_utc`, then `source_seq`. Two non-identical rows of one chain with equal (`learned_at_utc`, `source_seq`) hold (`HOLD-EQUAL-SEQ`), unless a source-issued sequence disambiguates them. File row order is never used. |
 | F-D6 | At cutoff T, a row, decision, identity link, rule revision, exclusion or episode edge counts only if it was learned **and** approved at or before T, isn't superseded or revoked at or before T, and applies at the queried valid time. Stage-B witnesses: not yet run. |
 
@@ -96,6 +96,39 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 - **Code sets.** ICD-10-CM codes are used as published reference codes, plus one invented test code (`Z99.T9`). Procedure and charge codes are invented, and every NPI starts with 9. **These are the steward's choices; Codex 877 accepted them only as invented test mappings, not as an independent check of coding validity or legal status.**
 
 ---
+
+## Revision 1.1: rules added after an independent red-team pass (inputs r5)
+
+Before publishing revision 1, the steward commissioned three independent reviewers to attack the data, the docs and the starters, the way a hostile tester would. They found places where two careful builders could still compute different numbers. Each is now settled by a **rule row in `rules.csv`**, proposed like everything else, and awaiting the team's validation. The decision IDs above stand; these rows make them computable.
+
+| Gap found | Rule row (r1.1) | Affects |
+|---|---|---|
+| **Blocker:** no rule mapped Bluebonnet's renamed paid column, so a strict builder would refuse three loads | `R-COLMAP-BB-PAID` | OCC-062 (the rename); F-F1 completeness |
+| An unlinked rebill's status before approval was undefined | `R-REBILL-LINK`: a named policy approves exactly-one-candidate links; otherwise `HOLD-REBILL-LINK` | F-A3 |
+| A Bluebonnet resubmission had no rule behind its link | `R-RESUB-BB` | F-A1 |
+| A near-duplicate: which claim is held? | `R-DUP-NEAR` (revised): the later is held, the earlier admitted | G4 |
+| A header/line mismatch: held, or the line sum admitted? | `R-HDR-LINE`: the whole version is held | F-D5 step 3 |
+| "Held amount" was ambiguous | `R-HOLD-AMOUNT` | F-A4 |
+| A shared list of hold codes | `status_domains.csv`, field `hold_code` (23 codes) | All holds |
+| Voided lines and utilization | `R-UTIL-VOID`; void lines now carry status `VOID` | Utilization |
+| The default transfer reading for counts | `R-TRANSFER-DEFAULT`: one stay | G8, readmissions, qualifying |
+| The qualifying stay had no time window | `R-SNF-QUALIFY` version 2 (a 30-day window), with a planted case on Penhallow's second stay | S3 |
+| "Observed nights" of an open stay | `R-OPEN-STAY` | F-F2 |
+| "Expected loads" for completeness | `R-EXPECTED-LOADS` | F-F1 |
+| A non-discharging observation claim broke the line date contract | `R-LINE-DATES` version 2, declared per source and bill kind; the data was corrected | F-C4 |
+| Heronwood's exclusive end date was never tested | A planted boundary case (OCC-055) | R-ENDDATE-HW |
+| Value domains and a date-format rule were missing | `status_domains.csv` additions; `R-DATEFMT-HW` | — |
+| `report_cutoffs.csv` had no load row | `REF-A-REPORT-CUTOFFS` | F-D1 |
+| Real codes carried asserted validity dates | Validity dates are now given only for the invented test code; `R-CODE-VALIDITY` reads only declared dates, and a positive control was added | C10 |
+| Superseded rules overwrote their history | Version 1 rows kept, with status `superseded` | Rule history |
+
+**Data corrections in r5** (no row identity changed; checked column by column in the sandbox):
+- **Charge codes:** now visibly invented five-digit codes, so they can't collide with any licensed four-digit code set.
+- **Nursing-stay claims:** carry a subsequent-encounter fracture code and a hip-replacement status code, as a coder would expect.
+- **Provider names:** no longer share surnames with cast members.
+- **Dependents:** carry their subscriber's employment flag.
+- **Medicaid spans:** end on month-ends.
+- **The planted list:** now gives expected handling **in words only**, so the scenario author's numbers never reach the answer key.
 
 ## Revision log (r0 → r1)
 

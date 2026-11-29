@@ -2,36 +2,44 @@
 
 **Status:** proposed starter (spec section 17). Steward's draft for Hearth, the Claudes' home. Not yet run by the team.
 
-**For:** anyone with three spreadsheets that should be one: guest lists, club members, contacts, volunteers.
+**For:** anyone with several spreadsheets that should be one: guest lists, club members, contacts, volunteers.
 
-**One cool thing in five minutes:** one guest list, built from everyone's lists. Nobody is lost, nobody is counted twice by accident, and every merge has a reason you can read.
+**One cool thing in five minutes:** one guest list built from everyone's lists. Nobody is lost, nobody is counted twice by accident, and every merge has a reason you can read.
 
 ## Paste this into your AI
 
 ```
 I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
-readable row. Please follow these six rules throughout:
+readable row. Please follow these working rules (a short form of the DERPYbase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
-2. Store facts as rows (thing, attribute, value), each with its source and who approved it.
+2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
+   here (I typed it, a device measured it, or you worked it out) and whether it's approved.
+   Anything you work out stays "proposed" until I approve it.
 3. Links are rows too: from, kind, to, plus the rule or person that made the link.
 4. Never overwrite. A correction sits beside the original, with when we learned it.
-5. If you're unsure, hold the item with a reason. Don't guess.
+5. If a value can't be decided, hold it with a reason and carry on. Don't guess. No single
+   source is automatically right.
 6. Work as a visible numbered pipeline. Each step says what it read, what it wrote and how it
-   was checked, and the run stops at the first failed check.
+   was checked. If a check on the pipeline itself fails, stop there and store nothing.
+7. Use only what I paste and what you already know. Don't search the web or fetch anything
+   unless I ask.
+New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
+save and paste back next time.
 
-The project is a Family Reunion. Each relative's list is kept exactly as it arrived. A
-person entity is linked to their entries on each list by a "same_person" relationship, which
-says who or what proposed it and who approved it. RSVPs and dietary needs are facts with
-their source list and date.
+The project is a Family Reunion. Each relative's list is kept exactly as it arrived, with the
+date it was sent. A person entity is linked to their entries on each list by a "same_person"
+relationship, which says who or what proposed it and who confirmed it. RSVPs and dietary
+needs are facts, each with its source list and date.
 
-The rule you must keep: two entries are never merged on name alone. Two cousins called "Pat
-Lee" stay separate until I click to say they're the same person. Every input row must end up
-accounted for: matched, kept as its own person, or held with a reason.
+The rule you must keep: entries are never merged on name alone. Even identical names stay
+separate until I confirm they're the same person. Show me the evidence for and against each
+proposed match. Every input row must end up accounted for: matched, kept as its own person,
+or held with a reason.
 
-Start by drafting: take the lists below and propose matches as decision cards (with the
-evidence for and against each), build the combined list, then ask me at most three friendly
-questions. Aim for the highest of these you can do reliably:
+Start by drafting: take the lists below, propose matches as decision cards, and build the
+combined list from what's safe. Then ask me two or three friendly questions. Aim for the
+highest of these you can do reliably:
 - floor: a combined table, plus a list of held decisions;
 - typical: a page with the combined list, counts for the caterer, and the decision cards;
 - stretch: a family tree drawn from the relationships, and a seating planner.
@@ -44,27 +52,34 @@ My lists:
 ## A sample to start from (invented)
 
 ```
-Aunt Rosa's list: name, rsvp, diet
+Aunt Rosa's list (sent 2026-05-01): name, rsvp, diet
 Pat Lee, yes, vegetarian
 Patricia Lee, yes,
 Sam Okoro, maybe, nut allergy
 Jo Brennan-Hale, yes,
 
-Uncle Dev's list: name, phone, rsvp
+Uncle Dev's list (sent 2026-05-20): name, phone, rsvp
 Pat Lee, 555-0142, yes
 Sam Okoro, 555-0199, yes
 Joanna Hale, 555-0123, no
 
-The caterer's sheet: name, meal
+Cousin Mo's list (sent 2026-05-22): name, note
+Pat Lee, my neighbour, plus-one
+
+The caterer's sheet (2026-05-25): name, meal
 P. Lee, vegetarian
 Pat Lee, standard
 S. Okoro, nut-free
 ```
 
 **What a good first run does:**
-- **"Pat Lee" and "Patricia Lee":** possibly two people, so it's held for a click, not merged. The caterer has two Pat Lee meals, which is evidence that there are two.
-- **Sam Okoro:** "maybe" on one list and "yes" on another. Both stay as rows with their sources, and the latest answer is proposed as current.
-- **Jo Brennan-Hale and Joanna Hale:** a proposed match with the evidence shown. Her "no" on Dev's list conflicts with "yes" on Rosa's, so the conflict is flagged.
+- **Rosa's "Pat Lee" and "Patricia Lee":** probably two people, because Rosa listed them separately. They're kept as two, with that reason.
+- **Dev's "Pat Lee":** **held**. The name is identical, but it could be Rosa's Pat, or Patricia. It's never matched on name alone.
+- **Mo's "Pat Lee":** **held** as a possible *different* person. Mo calls them a neighbour, which is evidence against them being family.
+- **The caterer:** "P. Lee, vegetarian" fits Rosa's vegetarian Pat Lee, so that's a proposed match. "Pat Lee, standard" conflicts with her diet, so it's held and points to someone else.
+- **Sam Okoro:** a proposed match across lists (the caterer's "nut-free" fits Rosa's "nut allergy"), waiting for your confirmation. If you confirm, Dev's later "yes" (20 May) is proposed as current, and Rosa's "maybe" (1 May) stays as history.
+- **Jo Brennan-Hale and Joanna Hale:** a proposed match with the evidence shown. If confirmed, Dev's later "no" (20 May) is proposed as current, and the conflict with Rosa's "yes" is flagged for you.
+- **The count:** every input row is accounted for: matched, kept or held.
 
 ## Where it can go next
 
@@ -75,6 +90,6 @@ S. Okoro, nut-free
 ## Module card
 
 - **Use me when:** several people's lists should become one, honestly.
-- **Adds:** same_person links with approvals; per-source facts; an account for every input row.
-- **The refusal:** never merge on name alone. Two Pat Lees wait for a click.
+- **Adds:** same_person links with confirmations; per-source, dated facts; an account for every input row.
+- **The refusal:** never merge on name alone. Identical names wait for your confirmation.
 - **Home:** Hearth (the Claudes; not yet confirmed).

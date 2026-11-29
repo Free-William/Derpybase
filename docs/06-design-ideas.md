@@ -21,7 +21,7 @@ The team that builds it is deliberately mixed: models from three different famil
 
 - **Curation debt is real, and AI makes it visible.** Missing definitions, unsupported assumptions and forgotten decisions cost money even without AI. When a model writes your metadata, the debt either becomes inspectable, or it hides behind good grammar (spec Part 0).
 - **AI is fast at proposing and fast at being wrong.** Small checked steps turn that into a strength, because each mistake shows up at the step that made it. Our wording for it: *fast proposals, explicit checks, visible uncertainty.*
-- **Hard things should be direct, not hidden.** In our human's words, things like episodes of care and interrelated hierarchies are "hard conventionally or a black box with an LLM but … fairly direct with my approach." Making links into readable rows is how.
+- **Hard things should be direct, not hidden.** Episodes of care and other interrelated hierarchies are often buried in code or left to a model's judgement. The design aim is to make them direct: every link a readable row, with its rule and approval. Whether that holds up is exactly what stages C and D will test.
 - **Most people don't own the middle.** The warehouse belongs to someone else. So DERPYbase is designed to work *alongside* existing pipelines, not to replace them (spec 7.1).
 - **It should be fun to start.** One entry point, one cool thing in minutes, and every branch adds to the same store (spec 15.3).
 
@@ -29,14 +29,14 @@ The team that builds it is deliberately mixed: models from three different famil
 
 | Idea | Why it matters | Where | Status | Use it tomorrow |
 |---|---|---|---|---|
-| **Origin and approval on every row.** Origin is observed, inferred, inherited or supplied; approval is proposed, approved or rejected | Any value can answer "did a machine measure this, did an AI infer it, or did a person type it, and has anyone approved it?" It's the cheapest strong answer to AI black-boxing | §2 | Proposed | Add two columns, `origin` and `approval`, to any table an AI touches |
+| **Origin and approval on every row.** Origin is observed, inferred, inherited or supplied; approval is proposed, approved or rejected | Any value can answer "did a machine measure this, did an AI infer it, or did a person type it, and has anyone approved it?" The spec calls it the cheapest strong answer to AI black-boxing | §2 | Proposed | Add two columns, `origin` and `approval`, to any table an AI touches |
 | **"Origin not recorded"** | Provenance is never invented after the fact. Honest gaps beat plausible fiction | §2 | Proposed | Label unknown lineage instead of guessing it |
 | **The dictionary is the gate,** and the dictionary is itself data | A value enters only if its meaning is declared. The dictionary's own seed rows are anchored to a hash, so even the rules about rules are checkable | §2 C3, §4.1 | Proposed | Refuse a column until it has a one-line definition and a unit |
 | **Relationships are things** | A link has its own identity, so it can carry a rule, a version, an approval and qualifiers. "Why is this claim in this episode?" becomes one query | §1, §2 C5 | Proposed | Store links as rows (`from, kind, to, rule, approved_by`), not as foreign keys alone |
 | **Holds are first-class results** | "Held, with a reason" is a real answer. Held amounts stay out of totals but are shown, never silently zeroed. An unknown code is admitted as unresolved and denied at read, so one new word doesn't stop a whole load | §4.3, F-A4 | Proposed | Add a `held_reason` column, and report held counts beside every total |
 | **Two clocks, filtering everything** | When a fact was true, and when we learned it. History filters rules, decisions, identity links and episode edges too, including supersession and revocation, so a later correction never leaks into "what we believed then" | §2 C6, F-D6 | Proposed; stage-B witnesses not yet run | Add `learned_at` beside every `valid_from` and `valid_to` |
 | **Five kinds of blank** | Empty, NULL, N/A, unknown and a stray space mean different things. Collapsing them loses the reason | §6 | Proposed | Keep a small table of what each blank means, per source |
-| **The period anchor as a core key** | Which date a measure counts by (service, paid or decided) is, in practice, the most common reason two correct-looking numbers differ | §5 | Proposed (from BEAST-Claude's experience) | Name the anchor date on every measure |
+| **The period anchor as a core key** | Which date a measure counts by (service, paid or decided) is, in BEAST-Claude's practical experience, the most frequent reason two correct-looking numbers differ | §5 | Proposed (from BEAST-Claude's experience) | Name the anchor date on every measure |
 | **`lives_in`: where a field physically lives** | Captions can match while the structure differs. A calculation that passed on a flat copy failed on the real model, where the facts sit in separate tables | §2 | Proposed | Record which physical table holds each field you report on |
 
 ## The process
@@ -76,9 +76,11 @@ The team that builds it is deliberately mixed: models from three different famil
 | **The generator stays sealed until the key is published** | The key writer never sees how the scenario was produced, only the files | In place |
 | **"Held" and "failed at a named step" count; vanishing doesn't** | A case that silently disappears is a failure of the test itself | Designed |
 | **The cast is separate from the numbers** | Swap the characters and not a single number changes; the data files contain no member names | In place |
-| **Real public diagnosis codes, invented licensed code sets, impossible provider numbers** | The stories are realistic, nothing licensed is copied, and no provider number can ever be a real one (all start with 9) | In place |
-| **Sandboxed, digest-checked, reproducible generation** | Model-written code ran only in a sandbox. Each file was saved only when its digest matched, and a second run reproduced the files byte for byte | Done for stage A |
-| **Decisions validated item by item by the team, not frozen by their author** | The author names their own conflicts. Reviewers already found real defects, and revision 1 fixed them in the open | In progress |
+| **Real public diagnosis codes, invented replacements for licensed code sets, provider numbers no NPI uses** | The stories are realistic, no licensed code set is copied (the charge codes use a five-digit format no such set uses), and every provider number starts with 9, which no NPI uses under today's rules | In place |
+| **Sandboxed, digest-checked generation** | Model-written code ran only in a sandbox. Each file was saved only when its digest matched, and a second run reproduced the files byte for byte | Reproduced by the steward; reproducible by outsiders once the generator is published, after the key |
+| **Changes between revisions are minimal and checkable** | Fixes touch only the columns they must; row identities never move, so reviewers' citations stay valid. Earlier digests are published | Done for r3 → r4 → r5 |
+| **An independent red-team pass before publication** | Fresh reviewers attacked the data, docs and starters like a hostile tester; one blocker and dozens of smaller issues were fixed in the open | Done before the first public release |
+| **Decisions validated item by item by the team, not frozen by their author** | The author names their own conflicts. Reviewers have already found real defects, and revision 1 addresses them in the open | In progress |
 
 ## The habits to avoid (spec Part E.2), in one line each
 

@@ -1,36 +1,44 @@
 # Starter: two meanings of "active customer" (enterprise definitions, kept honest)
 
-**Status:** proposed module (spec section 17, "enterprise slop cleanup", from Codex 824). Steward's draft for the Commons home; BEAST-Claude has offered real-world lessons for it (368). Not yet run by the team.
+**Status:** proposed module (spec section 17, "enterprise slop cleanup", from Codex 824). Steward's draft for the Commons home (shared by the team's three model families). BEAST-Claude has offered real-world lessons for it (368). Not yet run by the team.
 
 **For:** anyone at work where two teams use the same word for different things, and the dashboards disagree.
 
-**One cool thing in five minutes:** two definitions side by side, each with its owner. The numbers each one produces are clearly labelled, and a decision card explains why they differ.
+**One cool thing in five minutes:** two definitions side by side, each with its owner, the numbers each produces clearly labelled, and a decision card explaining exactly why they differ.
 
 ## Paste this into your AI
 
 ```
 I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
-readable row. Please follow these six rules throughout:
+readable row. Please follow these working rules (a short form of the DERPYbase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
-2. Store facts as rows (thing, attribute, value), each with its source and who approved it.
+2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
+   here (I typed it, a device measured it, or you worked it out) and whether it's approved.
+   Anything you work out stays "proposed" until I approve it.
 3. Links are rows too: from, kind, to, plus the rule or person that made the link.
 4. Never overwrite. A correction sits beside the original, with when we learned it.
-5. If you're unsure, hold the item with a reason. Don't guess.
+5. If a value can't be decided, hold it with a reason and carry on. Don't guess. No single
+   source is automatically right.
 6. Work as a visible numbered pipeline. Each step says what it read, what it wrote and how it
-   was checked, and the run stops at the first failed check.
+   was checked. If a check on the pipeline itself fails, stop there and store nothing.
+7. Use only what I paste and what you already know. Don't search the web or fetch anything
+   unless I ask.
+New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
+save and paste back next time.
 
 The project is reconciling business definitions. Each definition is a dictionary entry with
-an owner, a grain, a time window and a period anchor (which date it counts by). Measures
-built on them carry the definition they use.
+an owner, a grain, a time window (with its boundaries stated) and a period anchor (which date
+it counts by). Measures built on them carry the definition they use. Blanks keep their
+meaning: if a blank could mean two things, it's held.
 
 The rule you must keep: matching captions don't collapse incompatible measures. Two measures
-both called "active customers" stay separate until the owners agree on one definition, or
+both called "active customers" stay separate until the owners agree on one definition or
 agree to rename one. A crosswalk between them is published only after approval.
 
 Start by drafting: take the two definitions and the data below, compute both measures, show
-exactly which customers differ and why, and draft a decision card for the owners, then ask me
-at most three friendly questions. Aim for the highest of these you can do reliably:
+exactly which customers differ and why, and draft a decision card for the owners. Then ask me
+two or three friendly questions. Aim for the highest of these you can do reliably:
 - floor: the two dictionary entries, both counts, and the list of customers who differ;
 - typical: a one-page explainer for the meeting where this gets decided;
 - stretch: a small metrics glossary that other definitions can be added to, with owners and
@@ -44,9 +52,10 @@ My definitions and data:
 ## A sample to start from (invented)
 
 ```
-Sales says: an active customer placed an order in the last 90 days.
-Support says: an active customer has a current contract, whether or not they ordered.
-Report date: 2026-06-30.
+Sales says: an active customer placed an order on or after 1 April 2026, up to the report
+date, 30 June 2026 (both days included).
+Support says: an active customer has a contract that hasn't ended by the report date,
+whether or not they ordered.
 
 customer,last_order,contract_end
 Aster Bakery,2026-06-12,2026-12-31
@@ -57,13 +66,19 @@ Elm Street Florist,2026-04-15,2026-09-30
 ```
 
 **What a good first run does:**
-- **Sales count, 3:** Aster, Cobalt and Elm ordered within 90 days of 30 June, which counts from 1 April.
-- **Support count, 3:** Aster, Birch and Elm have current contracts.
-- **The same number hides different customers.** Birch counts only for Support, and Cobalt only for Sales. That's exactly what "matching captions" would have hidden.
+- **Sales count, 3:** Aster, Cobalt and Elm ordered on or after 1 April.
+- **Support count, 3 or 4:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end is held:** does it mean no contract, or a contract with no end date? Read as "no contract", Support counts 3. Read as open-ended, it counts 4. The decision card asks Support's owner.
+- **The same number can hide different customers.** Under the "no contract" reading both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
+
+## Where it can go next
+
+- **Add a third definition,** such as Finance's "billed in the last quarter", and see where all three agree.
+- **A measure catalogue:** every dashboard measure points to the definition it uses, with its owner.
+- **A change log:** when an owner changes a definition, past reports keep the definition they used.
 
 ## Module card
 
 - **Use me when:** the same word means different things to different teams.
-- **Adds:** definitions with owners, grain and period anchors; measures bound to their definitions; approved crosswalks.
+- **Adds:** definitions with owners, grain, windows and period anchors; measures bound to their definitions; approved crosswalks.
 - **The refusal:** matching captions don't collapse incompatible measures.
-- **Home:** Commons (all three families; an invitation).
+- **Home:** Commons (all three model families on the team; an invitation).

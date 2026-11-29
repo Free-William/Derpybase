@@ -4,7 +4,7 @@
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker></defs>
   <rect width="1000" height="520" fill="#fbfaf7"/>
   <text x="500" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Claims aren't events: the hierarchy is a set of readable rows</text>
-  <text x="500" y="60" text-anchor="middle" font-size="13.5" fill="#5a6472">Showcase stack 3: Arthur Penhallow Sr. — a heart attack, a transfer, and skilled nursing that crosses the new year</text>
+  <text x="500" y="60" text-anchor="middle" font-size="13.5" fill="#5a6472">Showcase stack 3: Arthur Penhallow Sr. — a heart attack, a transfer, and skilled nursing that crosses the new year (episode layer: proposed, stage C)</text>
   <g font-size="12" fill="#1f2a37" text-anchor="middle">
     <text x="90" y="98" font-weight="600">claim versions</text><text x="300" y="98" font-weight="600">settled chains</text>
     <text x="530" y="98" font-weight="600">events</text><text x="780" y="98" font-weight="600">episode → member</text>
@@ -44,7 +44,7 @@
   <text x="648" y="378" font-size="11" fill="#5a6472">same benefit period (45-day gap &lt; 60)</text>
   <rect x="700" y="190" width="170" height="70" rx="10" fill="#fff4dc" stroke="#c99a2e"/>
   <text x="785" y="218" text-anchor="middle" font-size="13" font-weight="600">Episode: cardiac</text>
-  <text x="785" y="238" text-anchor="middle" font-size="11.5">anchor + window rule v1</text>
+  <text x="785" y="238" text-anchor="middle" font-size="11.5">stage C rule (proposed)</text>
   <rect x="905" y="205" width="80" height="40" rx="10" fill="#ffffff" stroke="#3d4a5c"/><text x="945" y="230" text-anchor="middle" font-size="12">member</text>
   <g stroke="#3d4a5c" stroke-width="1.3" marker-end="url(#a)">
     <line x1="620" y1="153" x2="700" y2="208"/><line x1="620" y1="253" x2="700" y2="232"/>

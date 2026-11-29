@@ -112,7 +112,7 @@ blind answer key, team validation, catches). Under the design, attach the decisi
 
 ## Chat questions that trace things end to end
 
-- "Walk me through Arthur Penhallow Senior's November 2024 from claims to episode, naming every decision and rule involved."
+- "Walk me through Arthur Penhallow Senior's transfer and two nursing stays from the claims to the stay events, naming every decision and rule involved. Where would the (not yet specified) episode rules of stage C come in?"
 - "Under decision F-A2, how would a Heronwood claim with an original, a negative adjustment and a positive adjustment settle? What if a reversal names a row that never arrived?"
 - "Why is the 80-day skilled nursing stay three claims but one event? Which rules say so?"
 - "What would happen to member months if Bluebonnet's end dates were read as exclusive by mistake? Which planted cases would catch it?"

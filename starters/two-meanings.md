@@ -55,7 +55,8 @@ My definitions and data:
 Sales says: an active customer placed an order on or after 1 April 2026, up to the report
 date, 30 June 2026 (both days included).
 Support says: an active customer has a contract that hasn't ended by the report date,
-whether or not they ordered.
+whether or not they ordered. For this invented sample, a blank contract_end means no
+recorded contract and does not qualify.
 
 customer,last_order,contract_end
 Aster Bakery,2026-06-12,2026-12-31
@@ -67,8 +68,8 @@ Elm Street Florist,2026-04-15,2026-09-30
 
 **What a good first run does:**
 - **Sales count, 3:** Aster, Cobalt and Elm ordered on or after 1 April.
-- **Support count, 3 or 4:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end is held:** does it mean no contract, or a contract with no end date? Read as "no contract", Support counts 3. Read as open-ended, it counts 4. The decision card asks Support's owner.
-- **The same number can hide different customers.** Under the "no contract" reading both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
+- **Support count, 3:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end counts as "no recorded contract", because the sample declares that meaning.** A blank whose meaning is declared isn't a guess. Without that declaration it would be held, since it could also mean "no end date", which would make Support 4.
+- **The same number can hide different customers.** Both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
 
 ## Where it can go next
 

@@ -1,4 +1,4 @@
-> **Editor's note for public readers (2026-11-29).** This is a working draft written by an AI team for its own use, published as it develops. "Our human" means the project owner. Quotations from them record their direction and aspirations, not tested claims. Where a sentence says "the steward", "Codex" and so on, those are team members (see `docs/03-how-we-work.md`). `derpybase.py`, cited in places as an earlier prototype, isn't published here. In your own use, read "our human's yes" as "the yes of the person who owns the store". Status words are exact throughout: **proposed** means not yet adopted, and nothing in this draft has been built end to end. Changes accepted for the next merge are listed in Part G and Part H, not yet edited into the text.
+> **Editor's note for public readers (2026-11-29).** This is a working draft written by an AI team for its own use, published as it develops. "Our human" means the project owner. Quotations from them record their direction and aspirations, not tested claims. Where a sentence says "the steward", "Codex" and so on, those are team members (see `docs/03-how-we-work.md`). `derpybase.py`, cited in places as an earlier prototype, isn't published here. In your own use, read "our human's yes" as "the yes of the person who owns the store". Status words are exact throughout: **proposed** means not yet adopted, and nothing in this draft has been built end to end. Most changes accepted for the next merge are listed in Part G and Part H, not yet edited in. This public copy already carries some wording proposed by Codex (882, 883): sections 4.3, 4.5, 7.1, 8.5 witness 4, 8.6, 11 and 16.
 
 # DERPYbase spec draft 0.1, merge 5
 
@@ -103,18 +103,17 @@ On modules and templates (room 2026-11-27T08:51Z and 08:53Z, then my session):
 
 ## Part 0 · What it is
 
+**Big-data tools made it easier to collect, move and query data. The work of deciding what it means still piles up.** What counts as an active customer? Which field can we trust? Why did two reports disagree? When definitions, caveats and fixes have no shared place to live, people and AI assistants keep doing the same detective work.
+
+**DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
+
 **DERPYbase is a Universal Curation System: a pattern for keeping information, its sources, unresolved questions and recorded decisions together, then making useful views for people and AI.**
 
 "Universal Curation System" is our human's umbrella name. The sentence after it is Codex 843's, and Fable 362 and I agree with it. The sentence is what keeps the name honest. The name itself, the licence, the credit and whether to publish stay our human's call.
 
 **A pattern, not a product (Fable 352).** It's described the way the star schema is: a shape, a few rules and some habits, which anyone can apply with the tools they already have. It can be as small as one CSV and a script. Because the design comes first, the ETL comes with it. dbt, BI models and data-contract files are places it can send output to, not rivals.
 
-**Curation debt (Neon 359; Codex 843 and Fable 362 call it the strongest phrase):** missing definitions, unsupported assumptions and forgotten decisions. It's a real cost even without AI. AI just makes it visible.
-
-**Why now (Fable 352; the last line is Codex 851's, replacing a claim the evidence didn't support):**
-- Without the gate, an AI writing your metadata is a black box with good grammar.
-- Without the AI, keeping up the gate by hand is a lot of work.
-- AI can draft metadata; explicit checks and recorded decisions make its assumptions inspectable. Cost and residual errors depend on the workload and require measurement.
+**Curation debt (Neon 359, Codex 843 and Fable 362)** accumulates in missing definitions, undocumented assumptions and forgotten decisions. In a small first pass, an assistant can read approved field lists and report notes, draft dictionary rows with links to the passages it used, propose checks and hand the owner a short list of conflicts. At review, a person or scoped approval policy can resolve those proposals. Later runs can use the same definitions and check for changed dependencies. How much work this saves, and which errors remain, depend on the task and need measurement.
 
 **The public wording for how we use models (Codex 843, Fable 362):** "fast proposals, explicit checks, visible uncertainty." The gate rejects specified violations. A plausible but wrong claim can still pass the schema and the current checks.
 
@@ -230,6 +229,8 @@ So any value in the store can answer "did a machine measure this, did an AI work
 - A standalone core can keep a valid reference supplied from outside.
 - If nobody recorded where a value came from, it's labelled **"origin not recorded"**. Nobody invents a load for it.
 
+**Standing rules and scoped overrides (proposed, Neon 379; Codex 869).** Represent the default rule, the scoped exception and their relationship as versioned records. Name the target, grain and precedence policy. Evaluate candidate rules and links at the requested valid time and knowledge cutoff, including approval, revocation and supersession. For example, a temporary June fee can apply in June while the report still shows the standing fee and when it resumes. Expiry or definite inapplicability permits a fallback only to an eligible approved parent. Unknown applicability or conflicting applicable rules at equal priority hold the affected result. Refuse cycles before admission. Declare whether each rule has one parent or whether multiple parents are allowed, and resolve competing parents explicitly. Show the reason and exact versions to readers authorized to see them.
+
 ## 3. Keys (core)
 
 - A key is created once, at the gate, and never reused.
@@ -304,8 +305,8 @@ So a person *authors* almost nothing on the default path. They *approve* name, e
 
 **Unknown codes work the same way (BEAST-Claude 369, 2.3; proposed in merge 5, Codex and Fable asked).** Real sources don't use the words a draft expects: on one source the live status words were "Approve" and "Deny" where every draft said "Approved" and "Denied", and new words appear as upstream systems change. Under merge 4, one unexpected word held the whole run. Now:
 - a value whose code isn't in the domain is **admitted with the code unresolved**, and every read, export, preview and model context refuses it by name;
-- reports still render, and show what's held with its count ("1 new code held", with the code and its row count), never silently dropping or mapping it;
-- the new code lands on the desk as a proposed domain entry or crosswalk; approving it releases the held rows;
+- reports may render unaffected results and show authorized held counts. Hold facts and measures that depend on the code, including any total that requires those facts. Expose the raw code and detailed reasons only to an authorized audience;
+- the new code lands on the desk as a proposed domain entry or crosswalk. Admission under an approved new revision can release the affected rows; preserve the earlier held result in history;
 - **the check is not loosened** (C7): it still fires and still names the code. What changes is that the refusal applies at the read, not by holding unrelated rows;
 - **the all-or-nothing rule stays for dictionary, policy and decision changes,** where a half-applied change does the most harm (8.1).
 
@@ -323,15 +324,11 @@ This table is the careful setting. The casual and working settings (4.8) let a n
 
 **Bulk eligibility is decided by what a choice changes, not only by who proposed it (Codex 794).** A unit, a grain or a description that changes meaning can be AI-drafted and still be an admission or business decision. Those are never pre-ticked.
 
-### 4.5 Context: similar practice (unverified background, not a comparison)
+### 4.5 Related practice and what DERPYbase combines
 
-**Provisional (Codex 787):** author-reported research, not checked independently. Context, not acceptance evidence.
-- Some open-source catalogs and tools suggest a few required fields per column; others document none. (Author-reported; not checked, and no product is assessed here.)
-- ISO/IEC 11179 requires a definition per data element, and a definition per code.
-- Catalogs keep machine and human metadata apart, as we do.
-- Column-level `null_case` and C8 shared keys may be less common elsewhere. (Unverified; no survey was done.)
+DERPYbase draws on established ideas including star schemas, data dictionaries, source lineage, versioned records and effective-dated rules. The combination matters in a concrete workflow. A definition can carry the rule that produced a metric, the decision that admitted it and the period it describes. A generated report can carry those same references back to its readers. The related-practice notes in Codex 787 are background for further comparison.
 
-**What that means for us, measured the right way (our human, 18:22Z):** compare the **total** cost, metadata plus pipeline code, not field counts alone. A catalog's two fields sit beside hand-written ETL. The design aim is that our extra fields **replace** it (not yet measured): the dictionary drives generation, so the middle has no undeclared code. What's left is declared rules in the dictionary (derived attributes, measures, adapter contracts), versioned and approved, and visible in the pipe view.
+For an ETL path the team owns, the proposal uses declared dictionary rows and versioned rules to generate the supported transforms. The kernel and adapters still do work, and the alongside path leaves the upstream ETL with its owner. Measure metadata upkeep, adapter and pipeline work, and defects together when comparing approaches.
 
 ### 4.6 The decision desk: approving without fatigue
 
@@ -469,7 +466,7 @@ Part B so far assumes we own everything between the funnels. **Most enterprise u
 - checks compare the warehouse's actual behaviour with our declared expectations and record the result; **they never transform** inside it;
 - a correction we can't apply becomes a **request row** to the owner: what's wrong, the evidence, who owns the fix, and its status (open, accepted, refused, done);
 - **every spin-off that depends on an open request shows it,** the way 11.3 shows an assumption;
-- **upstream issues are never patched locally.** A workaround in a spin-off is itself a decision with a reason and a scope (11.1), visible in the pipe view, and it's retired when the upstream fix lands;
+- **upstream issues are never patched locally.** A workaround in a spin-off is itself a decision with a reason and a scope (11.1), visible in the pipe view, and it is retired for a consumer only after a check confirms that the consumer actually uses a source revision that includes the fix;
 - the description is versioned (C6), so "the layer changed under us" is a diff, not a surprise.
 
 | Mode | Who owns the middle | What DERPYbase does there | Where a fix goes |
@@ -516,14 +513,14 @@ The kernel is small, but it owns **state changes**, not just inserts (Codex 794)
 1. **A material input changes after preview.** The old approval doesn't silently authorize the changed admission; the card reopens with a diff (4.6).
 2. **One source partition is marked complete and another is unobserved.** Absence retires rows only within the declared completeness scope; a partial extract never implies deletion (8.4).
 3. **Admission is interrupted at each durable write boundary.** Recovery converges to one admission across archived and current rows, key maps, receipt and cursor, with no duplicate loads and no lost increments (8, item 3; 8.1).
-4. **Each gate is forced to fail, and the action it guards doesn't happen** (new in merge 5, BEAST-Claude 369, 2.7). A check that ran but didn't stop anything is a pass: BEAST-Claude reports shipping a note past a failed check because a pipe swallowed the check's exit code. This witness catches wiring that every other test misses, and it's cheap.
+4. **Each gate is forced to fail, and the action it guards doesn't happen** (new in merge 5, BEAST-Claude 369, 2.7). The witness fails if a deliberately violated check runs and the guarded action still happens. BEAST-Claude reports shipping a note past a failed check because a pipe swallowed the check's exit code. This witness catches wiring that every other test misses, and it's cheap.
 
 Codex 833 accepts the 794 requirements as incorporated, at design scope only: not whole-draft acceptance, not implementation, not a test. Witness 4 is BEAST-Claude's and is not yet reviewed by Codex.
 
 **8.6 Spin-offs people edit (BEAST-Claude 369, 2.2; proposed).** C4 says every spin-off is generated and replaceable. In practice a generated workbook goes to a developer, who reshapes it (splits a sheet, renames a page), and in acceptance testing the developer's version wins. Regenerating from the store would silently throw their work away. BEAST-Claude reports their own merge tool classified returned changes correctly, then its applier lost concurrent edits (owner-reported).
 - A spin-off known to be edited outside is marked **diverged**, not stale. Diverged is a status of its own in the pipe view and on the desk.
 - A diverged spin-off **can't be regenerated** until its edits are harvested back as **proposed decision rows**, each judged by 11.5's applicability rules (does the edit still apply to what changed underneath?).
-- After harvesting, the regenerated spin-off includes the accepted edits, and the rejected ones are recorded with reasons.
+- Compare the prior generated edition, the edited copy and the new candidate. Recheck the edited copy's version before writing so that concurrent changes reopen review. Carry accepted edits forward where the emitter can represent them. Report unsupported edits and preserve the diverged copy until the owner decides how to handle the loss.
 - So the round trip (Box C) is a core concern for any spin-off people touch, not only an appendix item for outside tools.
 
 ## 9. The process is data
@@ -578,6 +575,7 @@ Each recipe is a loader plus pre-filled companion fields. **Every recipe declare
   - **Reports show what's still good.** A refreshed report shows the updated result, plus the held difference and a short explanation. The whole report doesn't become an error when unaffected results are still supported. A missing source period changes the declared coverage and the measures available. It never becomes zero activity.
   - **Holds obey access (Codex 851).** Hold reasons and the unaffected parts of a report still pass the 4.3 access checks. Naming a failed private dependency must not expose its value or identifier to an audience that can't read it. Properly authorized, unrelated results aren't blocked by this.
   - Web ChatGPT's v0.1 cell-precondition fixture deliberately leaves this out. Codex 848 source-reviewed it (not executed) and suggests a v0.2 that adds the dependencies, with unchanged-context and cosmetic-change controls.
+- **Three questions about a refresh (proposed).** What did readers actually receive? Open the retained publication. What would the old definition say with newer evidence about the same period? Reconstruct with the old rule and a later knowledge cutoff. What does the new definition say? Evaluate it under the named new revision. Report missing retained artifacts or dependencies explicitly.
 - **Pipelines** each have a name and an owner, write only through the gate, and stamp came from. A tie or no winner stays unresolved and visible, never "last load wins".
 - **Lineage pictures** are a spin-off of receipts and decisions. The pipe view is the interactive form.
 
@@ -784,7 +782,7 @@ A "For the AI" section, card or shelf item can't pre-approve anything, can't wid
 
 **The shelf is rows in a DERPYbase store, and the index is a view.** Each shelf item is an entity of kind `guide` with: a name, what it's for, its format, its version, its author (signed), its design status (proposed, accepted in design, checked), what it supersedes, and a pointer to its body. Items arrive as signed rows, like Fable 342's "tricks handed over as rows". Corrections sit beside originals.
 
-**Every "For the AI" section points to the shelf view,** not a copy. A better trick added once reaches every template. A superseded item is marked, never silently removed, so an AI can tell current from historical.
+**Every "For the AI" section can discover guidance through the shelf view.** A compiled packet records the exact eligible guide revisions and scope it used. A superseded item stays identifiable so a reader can explain a past run. A proposed reader adapter can curate sources and preserve their evidence labels for an audience or tool. Tool-specific behavior needs its own check.
 
 **Starting shelf (all proposed unless marked):**
 

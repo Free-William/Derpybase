@@ -20,6 +20,7 @@ Every prompt carries seven **working rules**, a short form of the spec's eight c
 | [Messy spreadsheet](messy-spreadsheet.md) | Budgets, stock lists, logs | No row silently disappears; nothing merged without you | A recipe (spec 13.3), not yet in 17 |
 | [Side door](side-door.md) | A rare dataset next to a warehouse you don't own | Join only on a declared key; show what didn't match | Middle |
 | [Two meanings](two-meanings.md) | Teams that use one word for two things | Matching captions don't collapse different measures | Advanced |
+| [Metadata wiki](metadata-wiki.md) | Data dictionaries, dimensions, measures and lineage, as linked pages | A page is a generated view, never the source of truth | Middle (not yet in 17) |
 | [Healthcare flagship test](healthcare-flagship.md) | The hard road: payers, retro coverage, episodes | Every planted case is handled, held or failed at a named step | The spec's own flagship test (Part 0) |
 | [**Invent your own**](invent-your-own.md) | Anything else | You choose it: your domain's most tempting shortcut | Yours |
 
@@ -36,4 +37,4 @@ The healthcare flagship is the exception to this shape: its "sample" is a full d
 
 ## Status
 
-All starters are **proposed** and haven't yet been run by the team. Where a starter is in the spec's module portfolio (section 17), it names the team "home" invited to own it, and that home may rewrite it. The messy spreadsheet and the healthcare flagship aren't in section 17. If you try one, what worked and what didn't is genuinely useful.
+All starters are **proposed** and haven't yet been run by the team. Where a starter is in the spec's module portfolio (section 17), it names the team "home" invited to own it, and that home may rewrite it. The messy spreadsheet, the metadata wiki and the healthcare flagship aren't in section 17. If you try one, what worked and what didn't is genuinely useful.

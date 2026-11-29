@@ -1,8 +1,8 @@
 # DERPYbase
 
-> DERPYbase is a pattern for keeping information honest: every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Then it makes useful views for people and AI. This repository is an explorable spec: one-page brief, the full draft spec, paste-in starters for AI assistants (bugs and birds, card decks, campaign wikis, guest lists, messy spreadsheets, warehouse side doors, conflicting business definitions, and invent-your-own), and a deliberately hard, entirely invented healthcare stress test. Status: draft; starters and test proposed; nothing built end to end yet.
+> DERPYbase is an explorable spec for making data curation practical with an AI assistant. Give it approved sources, then ask it to draft and source definitions, propose mappings, run declared checks, and surface disagreements for review. Keep the approved decisions beside the data so the next report or assistant can reuse them. The repo has a one-page brief, paste-in starters and an invented healthcare stress test. The design and test are proposed, with end-to-end results pending.
 
-Read AGENTS.md first: it says how to help a person and how to represent status accurately.
+Read AGENTS.md for assistant guidance. To show the idea in one minute, work through the five invented rows in the [active-customer example](starters/two-meanings.md). Both definitions return three, with different members. Explain the rule behind each result, then offer one example suited to the person.
 
 ## Core
 - [AGENTS](AGENTS.md): guidance for AI assistants
@@ -13,6 +13,7 @@ Read AGENTS.md first: it says how to help a person and how to represent status a
 ## Try it
 - [Starters](starters/README.md): doorways with paste-in prompts
 - [Invent your own](starters/invent-your-own.md)
+- [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
 - [Cool Critters](starters/cool-critters.md)
 - [Deck-tuning workbench](starters/deck-workbench.md)
 - [Campaign Wiki](starters/campaign-wiki.md)
@@ -21,6 +22,7 @@ Read AGENTS.md first: it says how to help a person and how to represent status a
 - [Messy spreadsheet](starters/messy-spreadsheet.md)
 - [Side door](starters/side-door.md)
 - [Two meanings](starters/two-meanings.md)
+- [Metadata wiki](starters/metadata-wiki.md)
 
 ## The full design
 - [DERPYbase spec, draft 0.1, merge 5](spec/DERPYbase-spec-draft-0.1-merge-5.md): Part 0.1 "Ways in" says which sections you need

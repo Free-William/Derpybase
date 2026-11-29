@@ -1,6 +1,6 @@
 # DERPYbase in brief
 
-**DERPYbase is a Universal Curation System: a pattern for keeping information, its sources, unresolved questions and recorded decisions together, then making useful views for people and AI.**
+**DERPYbase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Curation System, a pattern for keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
 
 It's a pattern, not a product, described the way the star schema is: a shape, a few rules and some habits that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
 
@@ -20,11 +20,15 @@ It's a pattern, not a product, described the way the star schema is: a shape, a 
    views and spin-offs: tables, wiki pages, BI models, packets for AI (generated, replaceable)
 ```
 
+Intake and the store can use the same row shape in separate tables or hard partitions. Intake holds arrivals. The gate admits assertions under a named dictionary and policy. Whether a view can use or show an assertion depends on its status and the consumer's access rules.
+
+**Three layers to explore.** The architecture covers the dictionary, gate, store and receipts. The AI process applies those ideas to sources, plans and earned lessons. Modules and starters give people a place to begin, from a card deck to a semantic layer. Each layer can be explored on its own.
+
 ## The core rules (adapted from spec section 2, which numbers them C1 to C8)
 
 1. **One door.** Data reaches the store only through the gate. One refusal leaves the store untouched: the whole unit commits, or nothing does.
 2. **The dictionary is the gate.** Every attribute has a declared meaning, type and unit. Changes to the dictionary cross the gate too.
-3. **Every row says where it came from and who approved it.**
+3. **Every row carries origin and approval status.** When available, show its source and the person or scoped policy responsible for approval.
    - *Origin:* observed (a machine measured it), inferred (an AI or script worked it out), inherited (from a policy or source) or supplied (a person typed it).
    - *Approval:* proposed, approved or rejected.
    - A value whose source nobody recorded says "origin not recorded". Nobody invents one.
@@ -32,7 +36,7 @@ It's a pattern, not a product, described the way the star schema is: a shape, a 
 5. **Replace and archive, never fix in place.** A correction sits beside the original, with when it was learned.
 6. **Fail loudly.** Checks are never loosened to pass. Where the evidence doesn't decide, the item is **held** with a reason, not guessed.
 7. **Spin-offs are generated and replaceable.** A spin-off someone edits by hand is marked *diverged*, and isn't overwritten until the edits come home.
-8. **One meaning, many fields** (spec C8): where several fields share a meaning, they use one shared key, one check and one dimension.
+8. **One shared key per declared meaning** (spec C8, "one meaning, many fields"). Fields with the same declared meaning can share a key and a check. Different meanings keep separate keys even when captions match. Joining datasets still requires a declared grain, identity match and cardinality.
 
 ## Ways in: use only the part you need (spec 0.1)
 

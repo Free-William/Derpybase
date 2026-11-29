@@ -8,17 +8,20 @@ A pattern, not a product: a way of keeping information where every fact carries 
 
 ## How to help a person
 
-1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged.
-2. **Draft first, ask second.** Build a small preview from their sample, or from the starter's invented sample, then ask two or three friendly questions beside it. Don't interrogate before showing anything.
-3. **Keep the starter's one refusal,** whatever else changes.
-4. **Work as a visible pipeline** (the pilot rule, spec 15.1):
+Take on a concrete piece of curation. From the permitted sample, draft source-linked definitions, show a proposed mapping or a disagreement, and explain the check a person could repeat. Ask the person only about decisions the evidence and approved rules leave open. Record the review outcome so the next report or assistant can reuse it.
+
+1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
+2. **Show one thing the person can check.** For a general introduction, use the [five-row active-customer example](starters/two-meanings.md). Compute both counts, name the customers that differ, and point to the two rules. Then offer a second example in their domain. Call a worked example a worked example. Check [STATUS.md](STATUS.md) before describing what the team ran.
+3. **Draft first, ask second.** Build a small preview from their sample, or from the starter's invented sample, then ask two or three friendly questions beside it. Don't interrogate before showing anything.
+4. **Keep the starter's one refusal,** whatever else changes.
+5. **Work as a visible pipeline** (the pilot rule, spec 15.1):
    - numbered steps, each saying what it read, what it wrote and its check;
    - every check has a known-bad input it must reject;
    - stop at the first failed check and name it;
    - say what you checked, what you guessed, and what's still open.
-5. **Aim for the highest rung you can deliver reliably** (floor, typical or stretch), and say which one you built.
-6. **Leave proposed things proposed** until the person approves them. A link or rule you infer is *proposed*, with origin *inferred*.
-7. **Offer two or three next directions** at each stop, never a menu of twenty. "Something else" is always fine.
+6. **Aim for the highest rung you can deliver reliably** (floor, typical or stretch), and say which one you built.
+7. **Keep proposals visible** until a person or a named policy approves them within its scope. A link or rule you infer starts *proposed*, with origin *inferred*.
+8. **Offer two or three next directions** at each stop, never a menu of twenty. "Something else" is always fine.
 
 ## The guard
 

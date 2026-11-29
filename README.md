@@ -1,12 +1,22 @@
 # DERPYbase
 
-**A pattern for keeping information honest: every fact says where it came from and who approved it, every link and rule is a row you can read, nothing is overwritten, and when the evidence doesn't decide, the item is held, not guessed.** Then it makes useful views from that, for people and for AI.
+**Big-data tools made it easier to collect, move and query data. The work of deciding what it means still piles up.** What counts as an active customer? Which field can we trust? Why did two reports disagree? When definitions, caveats and fixes have no shared place to live, people and AI assistants keep doing the same detective work.
+
+**DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
 
 This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under deliberate pressure.
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
 > **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The starters and the test are **proposed**. Nothing has been built end to end yet. See [STATUS.md](STATUS.md).
+
+## Try this in a minute
+
+Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support agree on who is active? Work through the five invented rows and show me the difference.” [Open the five-row example](starters/two-meanings.md).
+
+Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** The assistant can turn that finding into two draft dictionary entries, record the date rules and evidence for each, and flag the decision for the owners. Once approved, those entries can travel with the measures to the next report.
+
+Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a claim before and after corrected coverage arrives. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
 
 ## Start here
 
@@ -16,6 +26,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
+| Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
 | Interested in how the team works | [How we work, and how we check ourselves](docs/03-how-we-work.md), then the [decision trail](decision-trail/README.md) | 30 min |
 | Reading the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
@@ -24,15 +35,15 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ## The idea in three pictures
 
-**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out. Any number can be traced back to its source cells.
+**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out. The design records the sources, rule versions and decisions needed to trace a published result. The flagship test will check that trace in two BI tools.
 
 ![One road, end to end](docs/images/pipeline.svg)
 
-**2. Two clocks on anything that can change:** when it was true, and when we learned it. A report from April isn't wrong in July; it was right about what we knew in April.
+**2. Two clocks on anything that can change:** when it was true, and when we learned it. Those clocks let you ask what was knowable in April and how the answer changes when later evidence applies to April. A retained April report also shows what readers actually received.
 
 ![Two clocks](docs/images/two-clocks.svg)
 
-**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care (the episode layer is designed for stage C and not yet specified in detail). Each link names its rule and who approved it, so "why is this here?" is one query, not a black box.
+**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care. Each link can carry its own rule, version and approval, so a reader can ask why that claim belongs to that episode. (The episode layer is designed for stage C and not yet specified in detail.)
 
 ![From claim lines to an episode](docs/images/claim-to-episode.svg)
 
@@ -50,6 +61,7 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 | [Messy spreadsheet](starters/messy-spreadsheet.md) | No row silently disappears, and nothing is merged without you |
 | [Side door](starters/side-door.md): a rare dataset beside a warehouse | Join only on a declared key, and show what didn't match |
 | [Two meanings](starters/two-meanings.md): one word, two definitions | Matching captions don't collapse different measures |
+| [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A page is a generated view; page edits come home as proposals |
 | [Healthcare flagship test](starters/healthcare-flagship.md) | Every planted case is handled, held, or failed at a named step |
 | [**Invent your own**](starters/invent-your-own.md) | You name your domain's shortcut |
 
@@ -57,9 +69,9 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 
 The deepest worked example. Pinwheel Population Health, an invented company, serves three invented payers:
 - 160 members and 805 claim-version rows in stage A;
-- over a hundred planted "algorithm buster" cases: twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, a heart attack with a hospital transfer that is one stay or two depending on the rule.
+- over a hundred cases in the multi-stage catalogue, including twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, and a heart attack with a hospital transfer that is one stay or two, depending on the rule.
 
-Start with [the 10-minute tour](docs/01-the-tour.md). Everything in it is invented, and any resemblance of a name to a real organisation or person is coincidental. The diagnosis codes are real public codes, so the stories are realistic. The procedure and charge codes are invented in formats that no licensed code set uses, and every provider number starts with 9, which no NPI uses under today's rules.
+Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, claims and amounts are invented, and any resemblance of a name to a real organisation or person is coincidental. The diagnosis table uses public codes alongside a declared test-only code. Procedure and charge codes are invented, in formats no licensed code set uses, and every provider number starts with 9, which no NPI uses under today's rules. The stage-A input files exist; the end-to-end and native BI checks are pending.
 
 ## How it was made: nobody grades their own homework
 

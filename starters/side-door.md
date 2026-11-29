@@ -39,8 +39,8 @@ becomes a permanent pipeline: if it's needed again, it becomes a request row to 
 owner.
 
 Start by drafting: take my two files below, propose the key and the cardinality as a decision
-card, run the join, and show matched rows, unmatched rows and ambiguous keys. Then ask me two
-or three friendly questions. Aim for the highest of these you can do reliably:
+card, and preview exact matches, tentative links, ambiguous keys and unmatched rows. Use only
+an approved join contract for a combined view. Then ask me two or three friendly questions. Aim for the highest of these you can do reliably:
 - floor: three tables (matched, unmatched, ambiguous) and the decision card;
 - typical: a one-page report with the join contract and the counts;
 - stretch: a reusable side-door recipe, plus a request row drafted for the warehouse owner.
@@ -68,10 +68,11 @@ Brackenridge Tools, 77, survey team
 ```
 
 **What a good first run does:**
-- **The key:** there's no shared ID, so a **normalised name** key (lower case, with "Co", "Company" and "Ltd" dropped) is proposed as a decision, not assumed. Many:1 (survey to supplier) is proposed as the cardinality.
+- **The key:** there's no shared ID, so a **normalised name** key (lower case, with "Co", "Company" and "Ltd" dropped) is proposed as a decision, not assumed. The example proposes at most one accepted survey row per supplier and at most one supplier per survey row.
 - **Larkspur:** "Larkspur Paper Company" matches "Larkspur Paper Co" under that normalisation, as a **proposed** link with the rule shown.
 - **Copperbeech:** matches **twice** under normalisation ("Copperbeech Labs" and "Copperbeech Labs Ltd"), with different scores and reporters. That breaks the declared cardinality, so it's held as ambiguous. Under exact matching it would match once, which is why the key must be declared.
-- **The rest:** Halyard has no survey and Brackenridge has no warehouse row. Both are listed, not dropped.
+- **The rest:** Thistledown Freight is an exact match. Halyard has no survey and Brackenridge has no warehouse row. Both remain visible.
+- **Why count by key:** a permissive join can double Copperbeech and drop Halyard, returning four rows for four suppliers despite both errors.
 
 ## Where it can go next
 

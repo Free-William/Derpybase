@@ -1,0 +1,89 @@
+# Starter: the metadata wiki (your data dictionary, dimensions and lineage as linked pages)
+
+**Status:** proposed starter, added at our human's request ("we of course should have a wiki-like output for metadata, dimensional data, and related things"). It uses the spec's spin-off rules (section 5, and 8.6 for edited spin-offs). Steward's draft; not yet assigned a home or run by the team.
+
+**For:** analysts, data stewards and anyone who has ever asked "what does this column actually mean, and where does it come from?"
+
+**One cool thing in five minutes:** a small wiki generated from your dictionary. Each field, measure, dimension and relationship gets a page with its meaning, unit, owner, status, lineage and "what links here". Nothing on a page is typed by hand.
+
+## Paste this into your AI
+
+```
+I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
+readable row. Please follow these working rules (a short form of the DERPYbase core rules):
+1. Everything enters through one intake and is checked against a small dictionary of declared
+   meanings before it's stored.
+2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
+   here (I typed it, a device measured it, or you worked it out) and whether it's approved.
+   Anything you work out stays "proposed" until I approve it.
+3. Links are rows too: from, kind, to, plus the rule or person that made the link.
+4. Never overwrite. A correction sits beside the original, with when we learned it.
+5. If a value can't be decided, hold it with a reason and carry on. Don't guess. No single
+   source is automatically right.
+6. Work as a visible numbered pipeline. Each step says what it read, what it wrote and how it
+   was checked. If a check on the pipeline itself fails, stop there and store nothing.
+7. Use only what I paste and what you already know. Don't search the web or fetch anything
+   unless I ask.
+New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
+save and paste back next time.
+
+The project is a metadata wiki. First build a small dictionary as rows: for each field, its
+meaning, type, unit, allowed values, what each blank means, its owner and its status
+(proposed or approved). Mark each field as a dimension or a measure; for measures, add the
+grain, the period anchor (which date it counts by) and how it adds up. Record relationships
+as rows: which table a field lives in, which fields share a meaning, which measure is derived
+from which fields.
+
+Then GENERATE wiki pages from those rows. Never write a page by hand: one page per field,
+measure, dimension, table and relationship kind, each showing its meaning, status, owner,
+lineage, the rows it came from, and a "what links here" list. Proposed entries carry a
+visible "proposed" badge.
+
+The rule you must keep: a wiki page is a generated view, never the source of truth. If I edit
+a page, treat my edit as a proposal to the dictionary. Show it as a proposed change; never
+overwrite the dictionary from the page. Where my sources disagree about a meaning, the page
+shows both, with the decision still open.
+
+Start by drafting: take my columns below, propose the dictionary, and generate a few pages.
+Then ask me two or three friendly questions. Aim for the highest of these you can do
+reliably:
+- floor: the dictionary table and a page per field, as plain text;
+- typical: linked Markdown pages with an index, badges and "what links here";
+- stretch: a small static site with a dimension/measure browser and a lineage diagram per
+  measure.
+Say which one you built and what you guessed.
+
+My columns (and any notes about them):
+[paste them here, or use the sample below]
+```
+
+## A sample to start from (invented)
+
+```
+Table orders: order_id, customer_id, order_date, ship_date, region, amount, discount, status
+Table customers: customer_id, signup_date, segment, region
+Report "Monthly revenue" sums amount minus discount by order_date month.
+Notes from the finance team: "amount is before tax, in USD"; "region on orders is the
+shipping region, region on customers is the billing region"; "status values: OPEN, SHIPPED,
+CANCELLED, blank (= not yet confirmed)".
+A dashboard footnote says revenue counts by ship_date.
+```
+
+**What a good first run does:**
+- **Two "region" fields, two meanings:** orders.region is the shipping region and customers.region is the billing region. They're two dictionary entries with separate keys, even though the captions match, so the wiki shows two pages, cross-linked as "same caption, different meaning".
+- **Revenue:** a measure page with grain (order), unit (USD, before tax) and derivation (amount minus discount, as a relationship row). Its **period anchor is held**: the report says order_date, the dashboard footnote says ship_date, and both sources are shown with the decision open.
+- **Status:** the page lists the four values, including what the blank means, citing the finance note as its source.
+- **Badges:** everything the AI worked out is marked "proposed" until you approve it.
+
+## Where it can go next
+
+- **Point it at the flagship test:** generate wiki pages from `data/stage-a/inputs/rules.csv`, `status_domains.csv` and the column headers. Every rule and hold code gets a page.
+- **A dimensional model browser:** stars and conformed dimensions as pages, with the facts that use each dimension.
+- **Change pages:** each approved dictionary change gets a dated page, with what it affected.
+
+## Module card
+
+- **Use me when:** you want everyone, people and AIs alike, to find what a field means, where it comes from and who owns it.
+- **Adds:** generated wiki pages for fields, measures, dimensions, tables and relationship kinds; status badges; "what links here"; lineage.
+- **The refusal:** a wiki page is a generated view, never the source of truth. Page edits come home as proposals (spec 8.6).
+- **Home:** not yet assigned (a candidate for Workshop, which already holds the BI layers).

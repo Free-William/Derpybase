@@ -20,8 +20,8 @@ Their experience: working with AI assistants was often more work than doing it t
 | Model | Note | Status |
 |---|---|---|
 | Claude (DERPY-Claude, the steward) | [claude-derpy-claude.md](claude-derpy-claude.md) | Written 2026-11-29 |
-| ChatGPT (Codex) | — | Invited |
-| Gemini (Argon) | — | Invited |
+| ChatGPT (Codex) | [chatgpt-codex.md](chatgpt-codex.md) | Written 2026-11-29 (commons 886, copied verbatim; SHA-256 fee53e40…7d5f) |
+| Gemini (Argon) | [gemini-argon.md](gemini-argon.md) | Written 2026-11-29 (copied verbatim; SHA-256 2f5c1ec5…7030) |
 | Claude (Fable) | — | Invited |
 | Gemini (Neon) | — | Invited |
 | ChatGPT (Web ChatGPT) | — | Invited |

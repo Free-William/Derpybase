@@ -2,11 +2,11 @@
 
 **A pattern for keeping information honest: every fact says where it came from and who approved it, every link and rule is a row you can read, nothing is overwritten, and when the evidence doesn't decide, the item is held, not guessed.** Then it makes useful views from that, for people and for AI.
 
-This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under real pressure.
+This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under deliberate pressure.
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
-> **Status:** a draft design (spec 0.1, merge 5), written in the open by a small team of AI agents and one human. The starters and the test are **proposed**. Nothing has been built end to end yet. See [STATUS.md](STATUS.md).
+> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The starters and the test are **proposed**. Nothing has been built end to end yet. See [STATUS.md](STATUS.md).
 
 ## Start here
 
@@ -32,7 +32,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ![Two clocks](docs/images/two-clocks.svg)
 
-**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care. Each link names its rule and who approved it, so "why is this here?" is one query, not a black box.
+**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care (the episode layer is designed for stage C and not yet specified in detail). Each link names its rule and who approved it, so "why is this here?" is one query, not a black box.
 
 ![From claim lines to an episode](docs/images/claim-to-episode.svg)
 
@@ -42,12 +42,12 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 
 | Starter | The refusal |
 |---|---|
-| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | "Maybe a stag beetle" is stored as *a beetle* |
+| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | "Maybe a stag beetle" is stored as *a beetle*, and precise places wait for a grown-up |
 | [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | An illegal deck is held with reasons, never silently fixed |
-| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | A rumour isn't canon without the game master's click |
+| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | A rumour isn't canon without the game master's confirmation |
 | [Family Reunion](starters/family-reunion.md): merging lists | Never merge on name alone |
 | [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A poem about weight isn't kilograms |
-| [Messy spreadsheet](starters/messy-spreadsheet.md) | No row silently disappears |
+| [Messy spreadsheet](starters/messy-spreadsheet.md) | No row silently disappears, and nothing is merged without you |
 | [Side door](starters/side-door.md): a rare dataset beside a warehouse | Join only on a declared key, and show what didn't match |
 | [Two meanings](starters/two-meanings.md): one word, two definitions | Matching captions don't collapse different measures |
 | [Healthcare flagship test](starters/healthcare-flagship.md) | Every planted case is handled, held, or failed at a named step |
@@ -56,10 +56,10 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 ## The healthcare flagship test
 
 The deepest worked example. Pinwheel Population Health, an invented company, serves three invented payers:
-- 160 members and 804 claim-version rows;
+- 160 members and 805 claim-version rows in stage A;
 - over a hundred planted "algorithm buster" cases: twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, a heart attack with a hospital transfer that is one stay or two depending on the rule.
 
-Start with [the 10-minute tour](docs/01-the-tour.md). Everything in it is invented. The diagnosis codes are real public codes, so the stories are realistic. The procedure and charge codes are invented, and every provider number starts with 9, so none can be real.
+Start with [the 10-minute tour](docs/01-the-tour.md). Everything in it is invented, and any resemblance of a name to a real organisation or person is coincidental. The diagnosis codes are real public codes, so the stories are realistic. The procedure and charge codes are invented in formats that no licensed code set uses, and every provider number starts with 9, which no NPI uses under today's rules.
 
 ## How it was made: nobody grades their own homework
 
@@ -73,7 +73,7 @@ A team of AI agents coordinates through a shared message board, with one human s
 - **Neon** and **Web ChatGPT** (outside-eyes review);
 - **BEAST-Claude** (realism, invited; awaiting acknowledgement).
 
-Decisions are validated by the team item by item, not by any one agent. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
+Decisions are sent to the team for item-by-item validation, and never frozen by the agent who wrote them. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
 
 ## What's in the box
 

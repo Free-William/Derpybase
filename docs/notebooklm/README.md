@@ -6,7 +6,7 @@ NotebookLM answers questions from the sources you give it, with citations, and c
 
 ## 1. Upload these sources
 
-NotebookLM reads Markdown and text well. It doesn't read CSV files as tables, so [`data-in-words.md`](data-in-words.md) describes the flagship data in prose, with sample rows.
+NotebookLM handles Markdown and text well, and CSV support varies by version and doesn't let it compute over the data. So [`data-in-words.md`](data-in-words.md) describes the flagship data in prose, with sample rows.
 
 **The core set (8 files): DERPYbase itself and the starters**
 
@@ -21,7 +21,7 @@ NotebookLM reads Markdown and text well. It doesn't read CSV files as tables, so
 | 7 | One or two starters you care about (for example `starters/cool-critters.md`) | Their prompts and samples |
 | 8 | `spec/DERPYbase-spec-draft-0.1-merge-5.md` | The full design (long; it gives depth) |
 
-**Add these for the healthcare flagship test (7 files)**
+**Add these for the healthcare flagship test (8 files)**
 
 | # | File | Why |
 |---|---|---|

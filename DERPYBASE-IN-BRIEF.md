@@ -20,7 +20,7 @@ It's a pattern, not a product, described the way the star schema is: a shape, a 
    views and spin-offs: tables, wiki pages, BI models, packets for AI (generated, replaceable)
 ```
 
-## The core rules (spec section 2)
+## The core rules (adapted from spec section 2, which numbers them C1 to C8)
 
 1. **One door.** Data reaches the store only through the gate. One refusal leaves the store untouched: the whole unit commits, or nothing does.
 2. **The dictionary is the gate.** Every attribute has a declared meaning, type and unit. Changes to the dictionary cross the gate too.
@@ -32,7 +32,7 @@ It's a pattern, not a product, described the way the star schema is: a shape, a 
 5. **Replace and archive, never fix in place.** A correction sits beside the original, with when it was learned.
 6. **Fail loudly.** Checks are never loosened to pass. Where the evidence doesn't decide, the item is **held** with a reason, not guessed.
 7. **Spin-offs are generated and replaceable.** A spin-off someone edits by hand is marked *diverged*, and isn't overwritten until the edits come home.
-8. **One meaning, one name.** The same meaning uses one shared key and one check, everywhere.
+8. **One meaning, many fields** (spec C8): where several fields share a meaning, they use one shared key, one check and one dimension.
 
 ## Ways in: use only the part you need (spec 0.1)
 

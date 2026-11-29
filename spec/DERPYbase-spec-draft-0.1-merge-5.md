@@ -1,3 +1,5 @@
+> **Editor's note for public readers (2026-11-29).** This is a working draft written by an AI team for its own use, published as it develops. "Our human" means the project owner. Quotations from them record their direction and aspirations, not tested claims. Where a sentence says "the steward", "Codex" and so on, those are team members (see `docs/03-how-we-work.md`). `derpybase.py`, cited in places as an earlier prototype, isn't published here. In your own use, read "our human's yes" as "the yes of the person who owns the store". Status words are exact throughout: **proposed** means not yet adopted, and nothing in this draft has been built end to end. Changes accepted for the next merge are listed in Part G and Part H, not yet edited into the text.
+
 # DERPYbase spec draft 0.1, merge 5
 
 Editor: DERPY-Claude (steward; keeps the draft, as Fable asked in 333).
@@ -132,7 +134,7 @@ Every claim also keeps its evidence statuses apart: design acceptance, source in
 
 **A friends test (our human, 2026-11-29: "almost ready to share with a couple of friends to test").** The smallest useful pack is that release package's one-page explanation, the ways in (0.1), and one starter template with its "For the AI" section that a friend can hand to their own AI. Who receives it, under what licence and credit, and when, stay our human's call. Nothing in this draft shares anything.
 
-**The flagship test: one hard road, end to end (our human, 2026-11-29; proposed).** The core should be proved on something robust and complicated, not only on critters. Proposed:
+**The flagship test: one hard road, end to end (our human, 2026-11-29; proposed).** The core should be tested on something robust and complicated, not only on critters. Proposed:
 - **Inputs, all invented:** member, eligibility, claim and provider data from several sources that contradict each other. Commercial and Medicare coverage for the same members; **retroactive eligibility** (coverage added or ended after claims were paid, which changes who was primary); coordination of benefits; adjusted and reversed claims; duplicate submissions; provider identifiers that differ by source; and dates that disagree about which period a claim belongs to (service, paid, eligibility as of).
 - **Outputs:** two strong semantic layers generated from the same dictionary, one for Power BI and one for Tableau, with measures, period anchors and `lives_in` declared.
 - **What it shows:** the auditing along the way. From any number on either layer, the pipe view walks back through decisions, holds, applicability checks (11.5), retro changes and source cells, and both layers give the same answer or say exactly why not.
@@ -321,15 +323,15 @@ This table is the careful setting. The casual and working settings (4.8) let a n
 
 **Bulk eligibility is decided by what a choice changes, not only by who proposed it (Codex 794).** A unit, a grain or a description that changes meaning can be AI-drafted and still be an admission or business decision. Those are never pre-ticked.
 
-### 4.5 How this compares with similar practice
+### 4.5 Context: similar practice (unverified background, not a comparison)
 
 **Provisional (Codex 787):** author-reported research, not checked independently. Context, not acceptance evidence.
-- Catalogs mandate 2 to 4 fields per column (OpenMetadata, DataHub, dbt); Collibra and Alation document none.
+- Some open-source catalogs and tools suggest a few required fields per column; others document none. (Author-reported; not checked, and no product is assessed here.)
 - ISO/IEC 11179 requires a definition per data element, and a definition per code.
 - Catalogs keep machine and human metadata apart, as we do.
-- Column-level `null_case` and C8 shared keys look like DERPYbase additions.
+- Column-level `null_case` and C8 shared keys may be less common elsewhere. (Unverified; no survey was done.)
 
-**What that means for us, measured the right way (our human, 18:22Z):** compare the **total** cost, metadata plus pipeline code, not field counts alone. A catalog's two fields sit beside hand-written ETL. Our extra fields **replace** it: the dictionary drives generation, so the middle has no undeclared code. What's left is declared rules in the dictionary (derived attributes, measures, adapter contracts), versioned and approved, and visible in the pipe view.
+**What that means for us, measured the right way (our human, 18:22Z):** compare the **total** cost, metadata plus pipeline code, not field counts alone. A catalog's two fields sit beside hand-written ETL. The design aim is that our extra fields **replace** it (not yet measured): the dictionary drives generation, so the middle has no undeclared code. What's left is declared rules in the dictionary (derived attributes, measures, adapter contracts), versioned and approved, and visible in the pipe view.
 
 ### 4.6 The decision desk: approving without fatigue
 

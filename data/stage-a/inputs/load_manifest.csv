@@ -4,6 +4,7 @@ REF-A-CODES-DX,ALL,reference,codes_dx.csv,2024-01-01T00:00:00Z,,
 REF-A-CODES-PROCEDURE,ALL,reference,codes_procedure.csv,2024-01-01T00:00:00Z,,
 REF-A-MEMBER-CROSSWALK,ALL,reference,member_crosswalk.csv,2024-01-01T00:00:00Z,,
 REF-A-PAYER-PRECEDENCE,ALL,reference,payer_precedence.csv,2024-01-01T00:00:00Z,,
+REF-A-REPORT-CUTOFFS,ALL,reference,report_cutoffs.csv,2024-01-01T00:00:00Z,,
 REF-A-PROVIDERS,ALL,reference,providers.csv,2024-01-01T00:00:00Z,,
 REF-A-RULES,ALL,reference,rules.csv,2024-01-01T00:00:00Z,,
 REF-A-STATUS-DOMAINS,ALL,reference,status_domains.csv,2024-01-01T00:00:00Z,,
@@ -23,7 +24,7 @@ CLM-HW-2024Q3,HW,claims,hw_claims_header_2024Q3.csv;hw_claims_lines_2024Q3.csv,2
 CLM-HW-2024Q4,HW,claims,hw_claims_header_2024Q4.csv;hw_claims_lines_2024Q4.csv,2025-01-05T06:00:00Z,41,74
 CLM-HW-2025Q1,HW,claims,hw_claims_header_2025Q1.csv;hw_claims_lines_2025Q1.csv,2025-04-05T06:00:00Z,61,104
 CLM-HW-2025Q2,HW,claims,hw_claims_header_2025Q2.csv;hw_claims_lines_2025Q2.csv,2025-07-05T06:00:00Z,48,73
-CLM-HW-2025Q3,HW,claims,hw_claims_header_2025Q3.csv;hw_claims_lines_2025Q3.csv,2025-10-05T06:00:00Z,24,35
+CLM-HW-2025Q3,HW,claims,hw_claims_header_2025Q3.csv;hw_claims_lines_2025Q3.csv,2025-10-05T06:00:00Z,25,36
 CLM-EC-2024Q1,EC,claims,ec_claims_header_2024Q1.csv;ec_claims_lines_2024Q1.csv,2024-04-05T06:00:00Z,16,16
 CLM-EC-2024Q2,EC,claims,ec_claims_header_2024Q2.csv;ec_claims_lines_2024Q2.csv,2024-07-05T06:00:00Z,47,51
 CLM-EC-2024Q3,EC,claims,ec_claims_header_2024Q3.csv;ec_claims_lines_2024Q3.csv,2024-10-05T06:00:00Z,45,47

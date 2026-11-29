@@ -1,3 +1,5 @@
+> **Note for readers (added 2026-11-29):** this catalogue is a historical design document, kept as the team wrote it, apart from this note. **Where it differs from the stage-A decisions** (`freeze-decisions-stage-a.md`, revision 1.1), **the decisions win.** For example, section 8 says `prior_event_id` where the data uses `prior_adj_seq`, and `paid_amount` where stage A publishes `settled_paid_position_cents`. And G9 is 9 nights over 10 calendar days.
+
 # DERPYbase flagship test: scenario catalogue v0.1
 
 Editor: DERPY-Claude (steward).

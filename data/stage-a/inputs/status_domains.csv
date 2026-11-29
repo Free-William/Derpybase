@@ -26,3 +26,51 @@ EC,aid_category, ,"data-entry error (single space): treat as not supplied, flag"
 ALL,open_end,,open (Bluebonnet),
 ALL,open_end,9999-12-31,open (Heronwood; also seen once in Bluebonnet),
 ALL,open_end,12/31/2099,open (East Calder),
+BB,line_status,VOID,line of a voided version (freq 8); zero paid,void (not utilization)
+HW,encounter_flag,FFS,fee for service,
+HW,encounter_flag,CAP,capitated encounter: $0 paid by design,
+BB,other_coverage,Y,member had another coverage on the service date,
+BB,other_coverage,N,no other coverage known,
+EC,crossover,Y,Medicare crossover claim (stage C),
+EC,crossover,N,not a crossover,
+EC,eligibility.status,A,active,covered
+EC,eligibility.status,S,suspended (not a termination),not covered
+ALL,claim_form,PROF,professional claim,
+ALL,claim_form,INST,facility (institutional) claim,
+ALL,bill_kind,OFFICE,office or clinic visit,
+ALL,bill_kind,ED,"emergency department, facility",
+ALL,bill_kind,ED-PROF,"emergency department, professional",
+ALL,bill_kind,OUTPT,outpatient facility,
+ALL,bill_kind,OBS,observation stay (outpatient; never inpatient days),
+ALL,bill_kind,INPT,"inpatient stay, facility",
+ALL,bill_kind,INPT-PROF,inpatient physician care,
+ALL,bill_kind,SNF,"skilled nursing stay, facility",
+ALL,bill_kind,SNF-PROF,nursing facility physician visit,
+ALL,frequency_kind,NA,not a stay bill,
+ALL,frequency_kind,ADMIT-DISCHARGE,whole stay on one bill,
+ALL,frequency_kind,INTERIM-FIRST,first interim bill; member still in,
+ALL,frequency_kind,INTERIM-CONT,continuing interim bill,
+ALL,frequency_kind,INTERIM-LAST,final interim bill; discharges,
+ALL,hold_code,HOLD-AFTER-VOID,a version after a void (F-A1),held
+ALL,hold_code,HOLD-VERSION-SEQ,gap or duplicate in version_no (F-A1),held
+ALL,hold_code,HOLD-REV-MISMATCH,REV doesn't negate its target line by line (F-A2),held
+ALL,hold_code,HOLD-REV-OF-REV,a reversal of a reversal (F-A2),held
+ALL,hold_code,HOLD-DUP-REVERSAL,two REV rows naming the same target (F-A4 branch),held
+ALL,hold_code,HOLD-BRANCH,two versions competing to succeed one parent (F-A4),held
+ALL,hold_code,HOLD-CYCLE,a cycle in a chain (F-A4),held
+ALL,hold_code,HOLD-ORPHAN,a REV or VOID whose target never arrived (F-A4),held
+ALL,hold_code,HOLD-REBILL-LINK,unlinked rebill with zero or several candidate originals (F-A3),held
+ALL,hold_code,HOLD-NEAR-DUP,later claim of a proposed near-duplicate pair (R-DUP-NEAR),held
+ALL,hold_code,HOLD-HDR-LINE,header totals differ from line sums (R-HDR-LINE),held
+ALL,hold_code,HOLD-UNITS-DAYS,"line units and dates disagree, or a line range is truncated (R-LINE-DATES)",held
+ALL,hold_code,HOLD-EQUAL-SEQ,equal source_seq in one chain (F-D5),held
+ALL,hold_code,HOLD-PRECEDENCE,precedence can't be decided (F-B8),held
+ALL,hold_code,HOLD-NO-OFFSET,local time without UTC offset (F-C2),held
+ALL,hold_code,HOLD-REVERSED-SPAN,a coverage span whose start is after its end,held
+ALL,hold_code,HOLD-DATE-ORDER,a line whose service_to is before service_from,held
+ALL,hold_code,HOLD-FUTURE-DATE,a service date after the claim's processing date,held
+ALL,hold_code,HOLD-CODE-RETIRED,a code used outside its declared validity (R-CODE-VALIDITY),held
+ALL,hold_code,HOLD-UNKNOWN-CODE,a status or code outside its declared domain,held
+ALL,hold_code,HOLD-MONEY-FORMAT,a malformed or over-precise amount (F-A6),held
+ALL,hold_code,HOLD-NO-COVERAGE,a service date outside every coverage span of the billing payer,held
+ALL,hold_code,HOLD-DOB-CONFLICT,sources disagree on date of birth,held

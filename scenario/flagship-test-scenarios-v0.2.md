@@ -1,3 +1,5 @@
+> **Note for readers (added 2026-11-29):** this catalogue is a historical design document, kept as the team wrote it, apart from two changes: the clock-change twins' times were altered so they no longer mirror a real family's news story, and this note. **Where it differs from the stage-A decisions** (`freeze-decisions-stage-a.md`, revision 1.1), **the decisions win.** For example, section 8 says `prior_event_id` where the data uses `prior_adj_seq`, and `paid_amount` where stage A publishes `settled_paid_position_cents`. And G9 is 9 nights over 10 calendar days.
+
 # DERPYbase flagship test: scenario catalogue v0.2
 
 Editor: DERPY-Claude (steward).
@@ -214,7 +216,7 @@ These are the members everyone remembers. Each is planted on purpose, listed in 
 | ID | The member | What breaks | Expected handling |
 |---|---|---|---|
 | I1 | **Twins born on different days:** 11:58 PM and 12:03 AM | DOBs differ by one day; same surname, address and phone. Looks like one person with a typo, or two people with a typo | Two members, never merged. A one-day DOB difference is not evidence of a typo |
-| I2 | **Daylight-saving twins:** the first born at 1:39 AM before the clocks go back, the second 31 minutes later, recorded as 1:10 AM | The second-born has the earlier recorded time, so "older twin" by timestamp is wrong | Birth times kept with their UTC offset. Birth order is a declared fact, not sorted from local times |
+| I2 | **Daylight-saving twins:** the first born at 1:47 AM before the clocks go back, the second 31 minutes later, recorded as 1:18 AM | The second-born has the earlier recorded time, so "older twin" by timestamp is wrong | Birth times kept with their UTC offset. Birth order is a declared fact, not sorted from local times |
 | I3 | **New Year's twins:** 31 December and 1 January | Different birth years, so different ages on the anchor date, different age bands and different measure eligibility | Ages computed per member on the anchor date; the twins land in different denominators, correctly |
 | I4 | **Twins with near-identical names:** Jaden and Jayden, same DOB | Overmatch risk. One twin's claim is keyed to the other (an overlay), then corrected | The overlay is a decision row; the corrected claim moves with lineage, and both members' measures restate |
 | I5 | **"Baby Boy A" and "Baby Girl B"** placeholder names at birth, renamed weeks later | Names change; placeholder names match every other set of twins born that month | Placeholder names are flagged as non-identifying; identity rides on the stable member key |

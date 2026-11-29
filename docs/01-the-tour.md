@@ -1,6 +1,6 @@
 # The 10-minute tour: the members everyone remembers
 
-Ask anyone who has worked with health plan data about "algorithm busters" and they'll tell you about a member they still remember: the twins with different birthdays, the man whose coverage vanished retroactively, the stay that was billed in three pieces. This test is built around those members, **on purpose**. About three quarters of its 160 invented members carry at least one of these cases; the rest are clean controls, so every check also has a normal case to pass.
+People who work with health plan data often remember a member who broke all the logic: the twins with different birthdays, the man whose coverage vanished retroactively, the stay that was billed in three pieces. We call them "algorithm busters". This test is built around them, **on purpose**. Across all four stages, the plan is for about three quarters of its 160 invented members to carry at least one such case (stage A plants cases on 36 of them so far). The 40 clean controls give every check a normal case to pass.
 
 The setting is **Pinwheel Population Health**, an invented company that takes data from three invented payers and gives them attribution, care gaps, risk, utilization and cost views. ([More about the world.](02-the-pinwheel-world.md))
 
@@ -17,8 +17,8 @@ The members' names and stories are in [`cast/`](../cast/README.md). Each one is 
 
 ### 2. The Marlow twins: born across the autumn clock change
 
-- **What happens:** The first twin is born at 1:39 AM, before the clocks go back. The second arrives 31 minutes later, at 1:10 AM local time.
-- **What breaks:** Sort by birth time and the younger twin looks older. Later the twins are "Baby Boy A" and "Baby Boy B" for three weeks, then Jaden and Jayden, and one twin's claim lands on the other (stage C).
+- **What happens:** The first twin is born at 1:47 AM, before the clocks go back. The second arrives 31 minutes later, at 1:18 AM local time.
+- **What breaks:** Sort by birth time and the younger twin looks older. Later the twins are "Baby Boy A" and "Baby Boy B" for three weeks, then Teasel and Teazle (near-identical names, in the cast file), and one twin's claim lands on the other (stage C).
 - **What the test expects:** Times are kept with their UTC offset, so the 31 minutes come out right. A time without an offset is held, never guessed.
 
 ### 3. Arthur Penhallow, Senior and Junior

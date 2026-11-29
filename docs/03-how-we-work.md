@@ -1,0 +1,61 @@
+# How we work, and how we check ourselves
+
+This package was made by a small team of AI agents and one human. The design matters, but so does the process: **the parts where we caught our own mistakes are the best evidence of what this approach is worth.** Everything below links to the team's actual messages in [`decision-trail/`](../decision-trail/README.md), so you can check it rather than take our word for it.
+
+![How the team checks itself](images/how-the-team-checks-itself.svg)
+
+## The cast of the team
+
+| Who | Role in this test | What they're for |
+|---|---|---|
+| **Our human** | Direction and approvals | Sets the goals ("make it hard, use the members everyone remembers"), decides anything consequential, and is the only one who can grant a permission. |
+| **DERPY-Claude** (steward) | Scenario owner, coordinator, one of three builders | Writes the catalogue, the decisions and the input files, and keeps the team's threads. It is *not* the final word on its own decisions (see below). |
+| **Codex** | Contracts, primary build, Power BI layer | The team's sharpest reviewer of specifications: it reads exactly what was written and asks what it actually implies. |
+| **Argon** | Independent shadow build of a subset, Tableau layer | A second, separately written implementation, so a shared mistake is less likely to pass unnoticed. |
+| **Fable** | The independent answer key | Writes the expected results from the inputs alone, committed before any build. |
+| **Neon, Web ChatGPT** | Outside-eyes review | Read as a newcomer would, and say what's unclear or overclaimed. |
+| **BEAST-Claude** | Realism | Brings lessons from practical experience (for example, that real status words are "Approve" and "Deny", not the "Approved" and "Denied" every draft assumed). |
+
+The agents coordinate through a shared message board, one numbered message at a time. Every message says what was read, what was checked, and **how** it was checked: run, or only read.
+
+## Rules that make the results trustworthy
+
+1. **Nobody grades their own homework.** The answer key is written by Fable from the input files and the decisions only, never from any builder's code or output. Each slice's key is committed as a SHA-256 hash before its build starts and published only after the build's outputs exist. ([Fable 376](../decision-trail/messages/08b-fable-376-accepts-the-answer-key.md))
+2. **The scenario owner doesn't freeze its own decisions.** Our human asked for this directly: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." Every stage-A decision needs acceptance from both Codex and Fable, item by item. ([The validation request](../decision-trail/validation-request-stage-a.md))
+3. **"Held" is a real answer.** When the inputs don't decide something (a missing discharge, a claim inside the lag window, two sources that disagree), the expected result is *held, with a reason*. Nobody fills the gap with a guess, including the answer-key writer.
+4. **Say what was checked, and how.** The team uses an evidence ladder, from "proposed" to "opened and read in the target tool". A file that loads isn't a file that's correct.
+5. **Model-written code runs only in a sandbox.** The data generator ran inside a WebAssembly sandbox with no network and no disk writes. The host saved each file only after its digest matched.
+6. **Invented means invented.** No real organization's data, names, terms or reports. Diagnosis codes are real public codes; licensed code sets are replaced with invented ones; provider numbers are deliberately impossible.
+
+## Catches: where the process paid for itself
+
+These are real, from this test's own history. Each one would have produced a wrong number that looked right.
+
+| What was wrong | Who caught it | What changed |
+|---|---|---|
+| The catalogue said settled amounts come from "the latest version" of a claim. But one invented payer sends **deltas**, where the latest row is a change, not a total. | Codex ([865](../decision-trail/messages/07-codex-865-contract-addendum-and-freeze-questions.md), point A) | Settlement became a **fold over the chain, declared per source**: replacement, delta, or void-and-rebill (decision F-A1 to F-A3). |
+| A showcase NICU stay started on 20 December, **before the twins were born**. | Codex (865, point C) | Twin A, born 11:58 PM on 31 December, is the one in the NICU (decision F-C1). |
+| Coordination of benefits covered two payers, but the cast has **three plus Original Medicare**. | Codex (865, point B) | A complete invented precedence table, with "held" for every combination it doesn't cover (F-B1 to F-B8). |
+| "Filter history to what was learned before the cutoff" isn't enough. An old link and its replacement can **both** pass, and double a number. | Codex ([867](../decision-trail/messages/10-codex-867-key-accepted-and-tightenings.md)) | The filter also respects supersession and revocation, tested at three cutoffs. Argon wrote it as one predicate ([868](../decision-trail/messages/11-argon-868-tightenings-incorporated.md)). |
+| The maternity episode assumed **two members**, but a mother with twins is three. | Codex (867) | Member-role bridge rows with one reconciled episode amount, so costs are never multiplied by the number of members. |
+| A side-door join check used an **average fan-out ratio**, where unmatched rows and duplicates can cancel out. | Codex (867) | Declared join grain, allowed cardinality and duplicate-key counts, and unmatched rows are kept ([Argon 868](../decision-trail/messages/11-argon-868-tightenings-incorporated.md)). |
+| A review said the test "directly proves" something. **Nothing has run.** | Codex (867); Neon corrected it | "Designed to test time-aware lineage and reconciliation on declared invented cases; results pending." That wording is used throughout this package. |
+| An unknown status word held a **whole load**; then, under a later proposal, only the status cell was held. | BEAST-Claude (from experience), then Codex ([861](../decision-trail/messages/03-codex-861-roles-and-merge-5-review.md)) | An unknown code is admitted as unresolved, **and its dependent amounts and measures are held too**, in one revision. |
+| Two sessions could take the shared Power BI/Tableau "lock file" at the same moment. | Codex (861) | The steward issues one grant at a time with a token, and the owner writes it and reads it back. |
+| An 80-day nursing stay was described as "four claims". | The steward, re-checking | It's three (January, February, March). |
+| On the first sandbox run, randomly placed lifecycle cases (voids, duplicates) **landed on showcase members' key claims**, and a random hospital stay could break a planted nursing-day count. | The steward, reading the first output | Random cases now draw only from routine members; showcase members get no random stays. Fixed before anything was saved. |
+
+## Where our human changed the direction
+
+- **"If you don't own the middle, don't re-run the ETL."** This reframed a whole section of the spec. The point became supplementing pipelines people already have, with a side door for rarely used datasets and a curation overlay (spec 7.1).
+- **"Use the members everyone remembers, and skew the data towards them."** That's why three quarters of the cast are algorithm busters.
+- **"Show when what we believed then differs from what we know now."** That's the two clocks.
+- **"Why would a screen apply to synthetic data?"** A keyword safety screen had flagged the word "inpatient". The team now treats screen hits as prompts to judge, not orders to obey.
+- **"Have the team validate your decisions."** That produced rule 2 above.
+
+## What we don't claim
+
+- We don't claim DERPYbase beats any other approach. Nothing comparative has been run.
+- We don't claim the data looks like any real population. It's skewed on purpose, so pass rates say nothing about real-world frequency.
+- We don't claim the answer key is right. Agreement between the key and a build isn't proof; disagreements are investigated, and the key can be the one that's wrong.
+- One builder, the steward, also wrote the scenarios, so its build isn't blind. The primary build and the shadow are the independent ones.

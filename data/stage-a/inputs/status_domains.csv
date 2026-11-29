@@ -1,0 +1,28 @@
+source,field,value,meaning,counts_as
+BB,line_status,PAID,paid,paid
+BB,line_status,DENIED,denied,denied
+BB,line_status,PEND,"pended, no payment yet",pended
+HW,line_status,P,paid,paid
+HW,line_status,D,denied,denied
+HW,line_status,C,"capitated encounter, $0 by design",encounter
+HW,line_status,N,non-covered day (SNF past day 100),noncovered
+HW,line_status,W,pended,pended
+EC,status,Approve,paid,paid
+EC,status,Deny,denied,denied
+BB,freq,1,original,
+BB,freq,7,replacement of prior version,
+BB,freq,8,void of the chain,
+HW,adj_type,ORIG,original,
+HW,adj_type,ADJ,delta adjustment,
+HW,adj_type,REV,reversal of the named adj_seq,
+EC,icn_type,ORIG,original,
+EC,icn_type,VOID,void of related_icn,
+EC,icn_type,REBILL,"replacement claim, new icn",
+EC,aid_category,,not supplied by the feed,unknown
+EC,aid_category,NULL,system null: value never captured,unknown
+EC,aid_category,N/A,not applicable to this recipient,none
+EC,aid_category,UNK,determination pending,pending
+EC,aid_category, ,"data-entry error (single space): treat as not supplied, flag",unknown
+ALL,open_end,,open (Bluebonnet),
+ALL,open_end,9999-12-31,open (Heronwood; also seen once in Bluebonnet),
+ALL,open_end,12/31/2099,open (East Calder),

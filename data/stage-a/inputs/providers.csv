@@ -1,0 +1,25 @@
+provider_id,npi,tin,name,kind,specialty,practice
+PRV001,9000104037,00-0003600,Dr. Imogen Vale,PCP,Family medicine,Larkspur Family Practice
+PRV002,9000104074,00-0003600,Dr. Tobias Wren,PCP,Family medicine,Larkspur Family Practice
+PRV003,9000104111,00-0003611,Dr. Anika Sorell,PCP,Family medicine,Hollin Street Primary Care
+PRV004,9000104148,00-0003611,Dr. Felix Amberly,PCP,Family medicine,Hollin Street Primary Care
+PRV005,9000104185,00-0003622,Dr. Priya Castellan,PCP,Family medicine,Saltmarsh Community Health
+PRV006,9000104222,00-0003622,Dr. Oren Blackwood,PCP,Family medicine,Saltmarsh Community Health
+PRV007,9000104259,00-0003633,Dr. June Halloway,PCP,Family medicine,Quillfeather Pediatrics
+PRV008,9000104296,00-0003633,Dr. Marcus Feld,PCP,Family medicine,Quillfeather Pediatrics
+PRV009,9000104333,00-0003644,Dr. Selma Corrigan,SPEC,Cardiology,Copperbeech Heart Group
+PRV010,9000104370,00-0003655,Dr. Rafael Imre,SPEC,Nephrology,Kestrel Kidney Associates
+PRV011,9000104407,00-0003666,Dr. Hana Teodor,SPEC,Oncology,Copperbeech Cancer Center
+PRV012,9000104444,00-0003677,Dr. Wes Garrow,SPEC,Orthopedics,Flintlock Orthopedics
+PRV013,9000104481,00-0003688,Dr. Lena Moravec,SPEC,Psychiatry,Stillwater Behavioral Health
+PRV014,9000104518,00-0003699,Dr. Clara Ostrander,SPEC,Obstetrics,Copperbeech Women's Health
+PRV015,9000104555,00-0003710,Dr. Ivo Brandt,SPEC,Emergency medicine,Thistledown Emergency Physicians
+PRV016,9000104592,00-0003721,Dr. Nadia Fenwick,SPEC,Hospitalist,Copperbeech Hospitalists
+PRV017,9000104629,00-0003732,Dr. Basil Okafor,SPEC,Neonatology,Copperbeech Neonatology
+PRV018,9000104666,00-0003118,Copperbeech Regional Hospital,HOSP,Acute care hospital,Copperbeech Regional Hospital
+PRV019,9000104703,00-0003119,Thistledown Medical Center,HOSP,Acute care hospital,Thistledown Medical Center
+PRV020,9000104740,00-0003120,Halyard Point Skilled Nursing,SNF,Skilled nursing facility,Halyard Point Skilled Nursing
+PRV021,9000104777,00-0003121,Brackenridge Rehabilitation and Care,SNF,Skilled nursing facility,Brackenridge Rehabilitation and Care
+PRV022,9000104814,00-0003122,Kestrel Dialysis Center,HOSP,Outpatient dialysis,Kestrel Dialysis Center
+PRV023,9000104851,00-0003743,Pinwheel Reference Laboratory,LAB,Clinical laboratory,Pinwheel Reference Laboratory
+PRV024,9000104888,00-0003754,Juniper Physical Therapy,PT,Physical therapy,Juniper Physical Therapy

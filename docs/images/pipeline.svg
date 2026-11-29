@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">DERPYbase flagship test: from messy feeds to two BI layers, with the audit trail running back</title>
+  <desc id="d">Three invented payer feeds enter through the dictionary gate into the store, which keeps entities, relationships, decisions, holds, receipts and two clocks. Spin-offs such as member months, golden rows and episodes feed a Power BI layer and a Tableau layer. An audit arrow runs from any number back to the source cells. An independent answer key and a reconciliation check the results.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5562b"/></marker>
+  </defs>
+  <rect width="1000" height="560" fill="#fbfaf7"/>
+  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">One road, end to end, with every step on the record</text>
+  <!-- feeds -->
+  <g font-size="13" fill="#1f2a37">
+    <rect x="30" y="90" width="170" height="64" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="115" y="117" text-anchor="middle" font-weight="600">Bluebonnet Mutual</text><text x="115" y="137" text-anchor="middle">commercial · replacement</text>
+    <rect x="30" y="170" width="170" height="64" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="115" y="197" text-anchor="middle" font-weight="600">Heronwood Advantage</text><text x="115" y="217" text-anchor="middle">Medicare Adv. · deltas</text>
+    <rect x="30" y="250" width="170" height="64" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
+    <text x="115" y="277" text-anchor="middle" font-weight="600">East Calder Medicaid</text><text x="115" y="297" text-anchor="middle">void and rebill</text>
+    <text x="115" y="342" text-anchor="middle" font-size="12" fill="#5a6472">eligibility + claims, quarterly loads,</text>
+    <text x="115" y="358" text-anchor="middle" font-size="12" fill="#5a6472">planted contradictions everywhere</text>
+  </g>
+  <!-- gate -->
+  <path d="M240 90 L330 150 L330 254 L240 314 Z" fill="#f4ecdc" stroke="#a88a4a"/>
+  <text x="287" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2a37">Dictionary</text>
+  <text x="287" y="214" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2a37">gate</text>
+  <text x="287" y="234" text-anchor="middle" font-size="11" fill="#5a6472">admit · hold · refuse</text>
+  <line x1="200" y1="122" x2="244" y2="150" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="200" y1="202" x2="244" y2="202" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="200" y1="282" x2="244" y2="256" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <!-- store -->
+  <rect x="370" y="80" width="250" height="250" rx="14" fill="#eef6ee" stroke="#5e9a62"/>
+  <text x="495" y="108" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2a37">The store</text>
+  <g font-size="12.5" fill="#1f2a37">
+    <text x="392" y="138">• entities and attributes</text>
+    <text x="392" y="160">• relationships (claim → event → episode)</text>
+    <text x="392" y="182">• decisions, with who approved them</text>
+    <text x="392" y="204">• holds: what's unresolved, and why</text>
+    <text x="392" y="226">• receipts for every step</text>
+    <text x="392" y="248">• two clocks: when true, when learned</text>
+    <text x="392" y="270">• rules as rows, with versions</text>
+  </g>
+  <text x="495" y="314" text-anchor="middle" font-size="11.5" fill="#5a6472">nothing is overwritten; history stays</text>
+  <line x1="330" y1="202" x2="366" y2="202" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <!-- spin-offs -->
+  <g font-size="12.5" fill="#1f2a37">
+    <rect x="660" y="80" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="107" text-anchor="middle">member months</text>
+    <rect x="660" y="134" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="161" text-anchor="middle">golden rows</text>
+    <rect x="660" y="188" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="215" text-anchor="middle">episodes of care</text>
+    <rect x="660" y="242" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="269" text-anchor="middle">restatements</text>
+  </g>
+  <text x="735" y="310" text-anchor="middle" font-size="11.5" fill="#5a6472">spin-offs, regenerated, never hand-edited</text>
+  <line x1="620" y1="205" x2="656" y2="205" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <!-- BI -->
+  <rect x="850" y="110" width="120" height="60" rx="10" fill="#fff4dc" stroke="#c99a2e"/><text x="910" y="137" text-anchor="middle" font-size="13" font-weight="600">Power BI</text><text x="910" y="155" text-anchor="middle" font-size="11" fill="#5a6472">semantic model</text>
+  <rect x="850" y="200" width="120" height="60" rx="10" fill="#fff4dc" stroke="#c99a2e"/><text x="910" y="227" text-anchor="middle" font-size="13" font-weight="600">Tableau</text><text x="910" y="245" text-anchor="middle" font-size="11" fill="#5a6472">data source</text>
+  <line x1="810" y1="170" x2="846" y2="145" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="810" y1="225" x2="846" y2="230" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <!-- audit arrow back -->
+  <path d="M910 268 C 910 420, 560 430, 115 372" fill="none" stroke="#b5562b" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#b)"/>
+  <text x="560" y="420" text-anchor="middle" font-size="14" font-weight="600" fill="#b5562b">The audit view: any number → the edges, rules, decisions, holds and both clocks → the source cells</text>
+  <!-- key and reconciliation -->
+  <rect x="250" y="462" width="230" height="66" rx="10" fill="#ffffff" stroke="#3d4a5c"/>
+  <text x="365" y="489" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2a37">Independent answer key</text>
+  <text x="365" y="509" text-anchor="middle" font-size="11.5" fill="#5a6472">written first, hash-committed, blind</text>
+  <rect x="520" y="462" width="230" height="66" rx="10" fill="#ffffff" stroke="#3d4a5c"/>
+  <text x="635" y="489" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2a37">Reconciliation</text>
+  <text x="635" y="509" text-anchor="middle" font-size="11.5" fill="#5a6472">handled · held with a reason · failed at a step</text>
+  <line x1="480" y1="495" x2="516" y2="495" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="500" y="550" text-anchor="middle" font-size="11" fill="#7a8390">Everything invented. Status: stage A inputs generated; store, BI layers and reconciliation not yet built.</text>
+</svg>

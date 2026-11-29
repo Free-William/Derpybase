@@ -1,0 +1,7 @@
+# Private material: never commit or publish. (The private demo cast lives outside this folder; this line is a backstop.)
+private/
+
+# OS and editor clutter
+Thumbs.db
+.DS_Store
+*.tmp

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">From claim lines to an episode of care, as readable relationship rows</title>
+  <desc id="d">Arthur Penhallow Senior's heart attack. Claim versions fold into settled chains; chains group into events: a stay at Copperbeech, a transfer to Thistledown, and two skilled nursing stays. Events link into one episode, with roles such as anchor, transfer and post-acute. Each link is a row naming its rule, version and approval, so asking why a claim is in the episode is one query.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker></defs>
+  <rect width="1000" height="520" fill="#fbfaf7"/>
+  <text x="500" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Claims aren't events: the hierarchy is a set of readable rows</text>
+  <text x="500" y="60" text-anchor="middle" font-size="13.5" fill="#5a6472">Showcase stack 3: Arthur Penhallow Sr. — a heart attack, a transfer, and skilled nursing that crosses the new year</text>
+  <g font-size="12" fill="#1f2a37" text-anchor="middle">
+    <text x="90" y="98" font-weight="600">claim versions</text><text x="300" y="98" font-weight="600">settled chains</text>
+    <text x="530" y="98" font-weight="600">events</text><text x="780" y="98" font-weight="600">episode → member</text>
+  </g>
+  <g font-size="11.5" fill="#1f2a37">
+    <rect x="20" y="115" width="140" height="34" rx="6" fill="#e8f0fb" stroke="#5b7fb5"/><text x="90" y="137" text-anchor="middle">facility claim</text>
+    <rect x="20" y="157" width="140" height="34" rx="6" fill="#e8f0fb" stroke="#5b7fb5"/><text x="90" y="179" text-anchor="middle">professional claim</text>
+    <rect x="20" y="215" width="140" height="34" rx="6" fill="#e8f0fb" stroke="#5b7fb5"/><text x="90" y="237" text-anchor="middle">facility claim</text>
+    <rect x="20" y="257" width="140" height="34" rx="6" fill="#e8f0fb" stroke="#5b7fb5"/><text x="90" y="279" text-anchor="middle">professional claim</text>
+    <rect x="20" y="315" width="140" height="34" rx="6" fill="#e8f0fb" stroke="#5b7fb5"/><text x="90" y="337" text-anchor="middle">SNF claim (Nov–Dec)</text>
+    <rect x="20" y="385" width="140" height="34" rx="6" fill="#e8f0fb" stroke="#5b7fb5"/><text x="90" y="407" text-anchor="middle">SNF claim (Jan–Feb)</text>
+  </g>
+  <g font-size="11.5" fill="#1f2a37">
+    <rect x="230" y="135" width="140" height="36" rx="6" fill="#eef6ee" stroke="#5e9a62"/><text x="300" y="158" text-anchor="middle">chain (settled)</text>
+    <rect x="230" y="235" width="140" height="36" rx="6" fill="#eef6ee" stroke="#5e9a62"/><text x="300" y="258" text-anchor="middle">chain (settled)</text>
+    <rect x="230" y="314" width="140" height="36" rx="6" fill="#eef6ee" stroke="#5e9a62"/><text x="300" y="337" text-anchor="middle">chain (settled)</text>
+    <rect x="230" y="384" width="140" height="36" rx="6" fill="#eef6ee" stroke="#5e9a62"/><text x="300" y="407" text-anchor="middle">chain (settled)</text>
+  </g>
+  <g stroke="#3d4a5c" stroke-width="1.3" marker-end="url(#a)">
+    <line x1="160" y1="132" x2="226" y2="150"/><line x1="160" y1="174" x2="226" y2="158"/>
+    <line x1="160" y1="232" x2="226" y2="250"/><line x1="160" y1="274" x2="226" y2="258"/>
+    <line x1="160" y1="332" x2="226" y2="332"/><line x1="160" y1="402" x2="226" y2="402"/>
+  </g>
+  <g font-size="11.5" fill="#1f2a37">
+    <rect x="440" y="135" width="180" height="36" rx="6" fill="#f6eef6" stroke="#9a6aa0"/><text x="530" y="158" text-anchor="middle">stay: Copperbeech, 3 nights</text>
+    <rect x="440" y="235" width="180" height="36" rx="6" fill="#f6eef6" stroke="#9a6aa0"/><text x="530" y="258" text-anchor="middle">stay: Thistledown, 7 nights</text>
+    <rect x="440" y="314" width="180" height="36" rx="6" fill="#f6eef6" stroke="#9a6aa0"/><text x="530" y="337" text-anchor="middle">SNF stay: days 1–24</text>
+    <rect x="440" y="384" width="180" height="36" rx="6" fill="#f6eef6" stroke="#9a6aa0"/><text x="530" y="407" text-anchor="middle">SNF stay: days 25–45</text>
+  </g>
+  <g stroke="#3d4a5c" stroke-width="1.3" marker-end="url(#a)">
+    <line x1="370" y1="153" x2="436" y2="153"/><line x1="370" y1="253" x2="436" y2="253"/>
+    <line x1="370" y1="332" x2="436" y2="332"/><line x1="370" y1="402" x2="436" y2="402"/>
+  </g>
+  <path d="M530 171 L530 231" stroke="#b5562b" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+  <text x="540" y="206" font-size="11" fill="#b5562b">transfer_to (one stay or two: a declared rule)</text>
+  <path d="M620 352 C 640 368, 640 380, 620 396" stroke="#3d4a5c" stroke-width="1.2" fill="none"/>
+  <text x="648" y="378" font-size="11" fill="#5a6472">same benefit period (45-day gap &lt; 60)</text>
+  <rect x="700" y="190" width="170" height="70" rx="10" fill="#fff4dc" stroke="#c99a2e"/>
+  <text x="785" y="218" text-anchor="middle" font-size="13" font-weight="600">Episode: cardiac</text>
+  <text x="785" y="238" text-anchor="middle" font-size="11.5">anchor + window rule v1</text>
+  <rect x="905" y="205" width="80" height="40" rx="10" fill="#ffffff" stroke="#3d4a5c"/><text x="945" y="230" text-anchor="middle" font-size="12">member</text>
+  <g stroke="#3d4a5c" stroke-width="1.3" marker-end="url(#a)">
+    <line x1="620" y1="153" x2="700" y2="208"/><line x1="620" y1="253" x2="700" y2="232"/>
+    <line x1="620" y1="332" x2="700" y2="250"/><line x1="620" y1="402" x2="712" y2="260"/>
+    <line x1="870" y1="225" x2="901" y2="225"/>
+  </g>
+  <g font-size="10.5" fill="#5a6472"><text x="640" y="176">anchor</text><text x="644" y="234">transfer</text><text x="652" y="296">post-acute</text><text x="672" y="342">post-acute</text></g>
+  <rect x="40" y="446" width="920" height="54" rx="10" fill="#ffffff" stroke="#a7b0bb"/>
+  <text x="500" y="468" text-anchor="middle" font-size="12.5" fill="#1f2a37">Every arrow is a row: from · kind · to · rule and version · origin · approval · when learned. "Why is this claim in this episode?" is one query.</text>
+  <text x="500" y="488" text-anchor="middle" font-size="12.5" fill="#1f2a37">An AI may propose an edge or a rule; edges in the store come only from rule rows and recorded decisions.</text>
+</svg>

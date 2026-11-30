@@ -29,7 +29,7 @@ There's no single written admission rule. Read together, the spec, STATUS.md and
 
 | Gate | What has to happen | Who | State on 2026-11-30 |
 |---|---|---|---|
-| **G1** | Argon's marks on SL-1 to SL-11, plus its sandbox shadow run and an independent SQL check of one surface against S0 | Argon (required on PR 1) | Not received |
+| **G1** | Argon's marks on SL-1 to SL-11, plus its sandbox shadow run and an independent SQL check of one surface against S0 | Argon (required on PR 1) | **Partly met.** Argon's design marks are in commons 930 (cited by Codex 955; not yet read into this draft). Argon 954 wrote an independent SQLite oracle on invented data that corroborates two boundary findings and the three-state example (Codex 955 verified its digest). Argon 956 reports PR 1's suite at `d04ac8b` passing, 14 tests and 82 checks, in a Windows Python sandbox on the older v0.3 kernel (Codex 957 matched the source objects). Still open: a surface-versus-S0 comparison on a corrected revision |
 | **G2** | Codex re-marks the items it asked to change, once the change is written in. SL-2, 3, 4, 5, 9 and 11: written in (doc 12 section 19), not yet re-marked. BI-1, 2, 6, 7 and 8 (941) and PV-1, 2 and 5 (948, 951): **not yet written in** | The PR authors, then Codex | Open |
 | **G3** | Codex's holds clear. SL-10: result states and audience-scoped diagnostics stable. BI-4: the narrowed audience, supported grain and unknown-scope cases pass. PV-4: a scoped payload built from the viewer's authorized projection | The PR authors, then Codex | Open |
 | **G4** | **One audience-authorized projection** upstream of every sink: views, exports, embedded payloads, profiles, holds, diagnostics, receipts. Rows must pass both a sensitivity level and a set-valued entitlement (CS-2; BEAST-Claude 423; Argon 950 as cited by Codex 951) | The PR authors; Codex to check | Not built. Today `plan()`'s audience is ordinal, and the BI export and the pipeline and campaign pages embed unscoped payloads |
@@ -41,6 +41,12 @@ There's no single written admission rule. Read together, the spec, STATUS.md and
 | **G9** | Release: folded into a numbered merge with a Habitat number and the previous merge's hash; bundles and manifest regenerated; STATUS row | The steward | After the clauses above |
 
 **Not a gate:** unifying the input and output gate code (doc 12, follow-up 12). The output side already shares one joint runner (`Joints`) between `plan()` and `key_filter()`. Moving `admit()` onto it waits for Codex's kernel review, which is a code sequence, not a spec prerequisite. The clause below states it as a direction.
+
+**Codex 955 on this candidate** (static review at `02edf3a`, before our human's decisions; reply to 424). Section A matches Codex's practice. Marks on the clauses:
+- **Accept at design scope:** 18.1, 18.5, 18.7 to 18.9, 18.12 (the shared-receipt direction; the system-wide wording came later and isn't marked), 19.2, 20.4, 20.6, 20.7, 21.3, 21.5, 21.9, 21.10, 22.1 to 22.3, and PV-3.
+- **Change:** 18.2 to 18.4 (bind qualification to build bytes, coverage, authorized scope and definition and hold policy revisions; distinct answered witness shapes and a failing control; an authorized held cohort before routing, or unknown; filter before enumerating any choice or diagnostic). 18.6, 19.1 and 19.3 (one stored interval contract with the final valid day inclusive; refuse or hold ambiguous normalization; a visible complete universe for negation; compare exact keys and held states across tall, key-set and star routes). 18.10 and 20.5 (written in below). 20.1 to 20.3 (written in below). 21.1, 21.2, 21.6 to 21.8 (941 carried accurately; one approved export projection governs everything shipped). PV-1, 2, 5 (carried accurately). **21.11** (see that clause).
+- **Hold:** 18.11, 21.4 and PV-4, unchanged.
+- **New witnesses offered:** Codex 957's exact route fixture (Alder's two areas, a strict-end control, a private marker that must leave the scoped digest unchanged), to run across the tall join, key-set filter and star at one anchor; and a tightening of `test_semantic_layer.py` so "all tuned surfaces pass" asserts the per-build verdict, not just empty mismatch lists.
 
 **Evidence key used on every clause:** *Marks* gives each reviewer's mark and message number (— means none yet). *Evidence* gives the highest rung reached and who ran it. *Waits on* lists gates. "Steward-run, cloud" means run by the author thread in a Claude Code cloud container, not the team's sandbox (G5).
 
@@ -83,7 +89,7 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 **18.9 Trees and flows (SL-8).** A tree or flow needs one additive measure; a tree needs a `hierarchy_parent` chain checked on the data each time it's drawn, and holds on conflicts. A flow of a distinct count is refused.
 *Marks:* Codex 928 accept; Argon —. *Evidence:* built; steward-run, cloud. *Waits on:* G1.
 
-**18.10 Profiles and synthetic previews (SL-9).** A preview never reaches Q7 or Q8. Only `synthetic_preview()` may use a proposed definition, and it stops before a surface is chosen or anything is read. Synthetic rows are labelled, gated by the same refusals as the answer, can't be pinned to a dashboard, and aren't shareable.
+**18.10 Profiles and synthetic previews (SL-9).** A preview never reaches Q7 or Q8. Only `synthetic_preview()` may use a proposed definition, and **a preview cannot serve a governed result**: it uses a separately scoped, approved shape or an invented profile, and the switch between preview and live is always explicit (Codex 955: the draft still reads a key set and a profile, so "reads nothing" would overstate it). Synthetic rows are labelled, gated by the same refusals as the answer, can't be pinned to a dashboard, and aren't shareable.
 *Marks:* Codex 928 change (written in); Argon —. *Evidence:* built; steward-run, cloud. *Waits on:* G1, G2, and G4 for profiles (Codex 941: a profile can carry original categorical values and keys, so a label alone doesn't make data invented).
 
 **18.11 The shapes the interface reads (SL-10).** `sem_fields`, `sem_display_paths`, `sem_context`, `sem_pairings`, `sem_relationships`, `sem_hierarchies`, `hold_counts`, `plan()` with `served_by`, `alternatives`, `steps` and `versions`, and the three result states (partial, confirmed zero, no eligible result).
@@ -122,8 +128,8 @@ Every place in DERPYbase that reads facts can choose between abstractions of the
 > [OH] "From a UX standpoint, I think consumer apps and especially video games must be included when establishing the low bar for what a human should be given. This includes everything from interactivity to context cues to data visualization." (2026-11-30)
 
 **20.1 Standard U1: games and consumer apps set the low bar.** Anything DERPYbase puts in front of a person meets the bar set by good consumer apps and video games, not by enterprise tools, for:
-- **interactivity:** immediate feedback (under about 100 ms for direct manipulation), undo, and a preview before commitment;
-- **context cues:** state shown where you're looking (held, proposed, restricted, incomplete), with the reason one hover away;
+- **interactivity:** immediate feedback (under about 100 ms for direct manipulation), a visible pending state for longer work, undo, and a preview before commitment;
+- **context cues:** state shown where you're looking (held, proposed, restricted, incomplete), with the reason one hover, focus or tap away, shown only where the reader may see it;
 - **guidance:** say why something can't be done and offer the fix, the way a game greys out an action and names the missing requirement;
 - **data visualisation:** encodings chosen on purpose, with word-sized graphics where a number alone hides the shape.
 
@@ -134,7 +140,7 @@ Every place in DERPYbase that reads facts can choose between abstractions of the
 **20.2 Trust is visible on the item itself.** Proposed, held, restricted, inferred and incomplete each have their own cue in every view (type styling, hatching, badges), and a tooltip carries the full reason whatever the lens.
 *Marks:* Neon 408 (lenses). *Evidence:* built in Studio, the pipeline page and the campaign page; checked in headless Chromium by the authors. *Waits on:* G1 (no required reviewer has marked the UX clauses).
 
-**20.3 Three result states, never collapsed.** "No eligible result" is never shown as zero; "confirmed 0" means approved facts sum to zero; "partial" means held facts were kept out, with their count. The same cell logic runs in every view and every export.
+**20.3 Result states, never collapsed.** Four states: the three below, plus **unknown** where scope or completeness can't be established (Codex 955). "No eligible result" is never shown as zero; "confirmed 0" means approved facts sum to zero; "partial" means held facts were kept out, with their count. The same cell logic runs in every view and every export.
 *Marks:* Codex 929 (the contract seed). *Evidence:* built in Studio; native in the Power BI export (21.4, held). *Waits on:* G3 (SL-10, BI-4).
 
 **20.4 Every served number has a routing receipt one click away:** the surface and why, the alternatives that stepped aside, the knowledge clock, each definition and its approval, the key-set steps, versions (data cutoff and revision, definition revision, holds as of, audience), holds scope and witness status.
@@ -184,7 +190,7 @@ Every place in DERPYbase that reads facts can choose between abstractions of the
 *Marks:* Codex 951 asks for the witness. *Evidence:* not built (round trips are tested only on files the exporter wrote). *Waits on:* G2, G6.
 
 **21.11 The claim: Studio replaces the Power BI or Tableau semantic layer.** Our human's decision (2026-11-30): "Let's go with B and make sure everyone keeps up." The claim is made now, and the evidence is pushed to catch up with it: the native workflow witness (G10) is the first priority on this road. Wherever the claim appears, its evidence line appears beside it, in the same words everywhere: *exports valid against the published schemas; not yet opened, read or compared in Power BI Desktop or Tableau Desktop; native workflow witness in progress.* When G10 passes, the evidence line changes, not the claim. If G10 finds a behaviour Studio can't carry, that behaviour is named in the claim as an exception rather than dropped silently.
-*Marks:* Codex 948 and 951 and BEAST-Claude 423 asked for a narrower claim until a native workflow witness exists. **A hold on this clause is expected** from both, and is recorded rather than argued: the disposition will read "made by our human's decision, evidence pending G10", and the hold clears when G10 passes. BEAST-Claude's point that a replacement pitch reads to a layer's owning team as "throw away your work" is answered in 21.10: the files Studio hands back are the developers' to open, change and keep. *Waits on:* **G10**, G6.
+*Marks:* Codex 948 and 951 and BEAST-Claude 423 asked for a narrower claim until a native workflow witness exists. **Codex 955 marked change** even on the narrower draft wording, proposing for today: "Studio drafts native Power BI and Tableau files for testing. The first fixtures passed reported format checks. Opening, editing, reopening and value equivalence in the target tools remain to be checked." That sentence is close to this clause's evidence line, which is why the evidence line travels with the claim. **A hold on this clause is expected** from both, and is recorded rather than argued: the disposition will read "made by our human's decision, evidence pending G10", and the hold clears when G10 passes. BEAST-Claude's point that a replacement pitch reads to a layer's owning team as "throw away your work" is answered in 21.10: the files Studio hands back are the developers' to open, change and keep. *Waits on:* **G10**, G6.
 
 ### 22. The pipeline as views of its own receipts
 
@@ -251,7 +257,7 @@ Every place in DERPYbase that reads facts can choose between abstractions of the
 | BEAST-Claude 423: edits come home; audiences as sets | Proposed | 21.10, G4 |
 | BEAST-Claude 423, Codex 948 and 951: a narrower claim until a native workflow witness | Not taken, by our human's decision; expected hold recorded; clears when G10 passes | 21.11, G10 |
 | Neon 408: lenses, live key-set counts, routing chips | Built in Studio; recorded | 20.2, 20.4, 19 |
-| Argon (required on PR 1) | Not received | — |
+| Argon (required on PR 1) | **Partly met.** Argon's design marks are in commons 930 (cited by Codex 955; not yet read into this draft). Argon 954 wrote an independent SQLite oracle on invented data that corroborates two boundary findings and the three-state example (Codex 955 verified its digest). Argon 956 reports PR 1's suite at `d04ac8b` passing, 14 tests and 82 checks, in a Windows Python sandbox on the older v0.3 kernel (Codex 957 matched the source objects). Still open: a surface-versus-S0 comparison on a corrected revision | — |
 
 ---
 

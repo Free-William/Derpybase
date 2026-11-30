@@ -81,6 +81,7 @@ FIELDS = [
     ("encounter_flag", "Encounter type", "dimension", "hwclm", "encounter_flag", "none", None, None, None, "internal", ["Claims/Claim type"]),
     ("adj_type", "Version type", "attribute", "hwclm", "adj_type", "none", None, None, None, "internal", ["Claims/Claim type/Versions"]),
     ("plan_code", "Plan", "dimension", "member", "plan_code", "none", None, None, None, "internal", ["Members/Coverage"]),
+    ("sex", "Sex (as recorded by the payer)", "dimension", "member", "sex", "none", None, None, None, "internal", ["Members/Demographics"]),
     ("zip3", "ZIP3 region", "dimension", "member", "zip3", "none", None, None, None, "internal", ["Members/Geography"]),
     ("birth_year", "Birth year", "dimension", "member", "birth_date", "year", None, None, None, "restricted",
      ["Members/Demographics/Restricted"]),
@@ -181,8 +182,11 @@ def build(conn=None):
     # Surfaces, then their witnesses.
     sl.build_surfaces(conn, "hwclm", "member", ("paid_by_service_month_form", "paid_amount", ["service_month", "claim_form"]),
                       SURFACES_AT)
+    # The hybrid: a star generated from the store (dated member dimension with surrogate keys, fact rows keyed to the
+    # member row valid on the service date). Key sets from the tall side semi-join into it like any other surface.
+    sl.build_star(conn, "hwclm", "member", "service_from", "member_key", SURFACES_AT)
     results = {}
-    for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:paid_by_service_month_form"):
+    for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:star", "surface:paid_by_service_month_form"):
         results[s] = sl.witness(conn, s, WITNESS_REQUESTS, SURFACES_AT)
     return conn, results
 
@@ -193,6 +197,18 @@ WITNESS_REQUESTS = [
     {"measures": ["paid_amount"], "dimensions": ["service_month"]},
     {"measures": ["claim_count"], "dimensions": ["plan_code", "zip3"]},
     {"measures": ["claimant_count"], "dimensions": ["claim_form"], "filters": {"zip3": "022"}},
+    {"measures": ["paid_amount"], "dimensions": ["plan_code"], "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}},
+    {"measures": ["paid_amount"], "dimensions": ["claim_form"], "keyset": {"kind": "hwclm", "expr": "adj_type in (ADJ|REV) or lacks(bill_kind)"}},
+]
+
+KEYSET_EXAMPLES = [
+    ("member", "zip3 = 022 and sex = F"),
+    ("member", "has(plan_code) and not zip3 = 022"),
+    ("member", "origin(zip3) = inferred and approval(zip3) = approved"),
+    ("hwclm", "adj_type in (ADJ|REV)"),
+    ("hwclm", "paid_delta < 0"),
+    ("hwclm", "anyattr(unit=USD) and not claim_form = INST"),
+    ("member", "birth_date < 1960-01-01"),
 ]
 
 
@@ -238,7 +254,20 @@ def main():
     _show("'Month' is role-played", sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["month"]}))
     _show("Claims by paid month", sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["paid_month"]}))
     _show("Birth year, internal audience", sl.plan(conn, {"measures": ["claimant_count"], "dimensions": ["birth_year"]}))
+    print("\n== Key sets (Boolean, tall side)")
+    for kind, e in KEYSET_EXAMPLES:
+        ks = sl.keyset(conn, e, kind)
+        print("   %-7s %-55s %s" % (kind, e, ("%d of %d keys" % (ks["count"], ks["of"])) if ks["status"] == "ok" else ks["status"]))
+    _show("Hybrid: paid by plan for women in ZIP3 022 (key set semi-joined into the star)",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"],
+                         "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}))
+    _show("Hybrid: same key set, by service month and form (the rollup has no keys, so it steps aside)",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"],
+                         "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}))
     later_batch(conn)
+    _show("After the later batch: the same hybrid question (the star predates the batch, so the planner falls back to S0)",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"],
+                         "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}))
     _show("After the invented later batch: claims by plan", sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"]}))
     _show("After the later batch: paid by bill kind, Sept 2025",
           sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["bill_kind"], "filters": {"service_month": "2025-09"}}))
@@ -254,11 +283,17 @@ def main():
                 {"measures": ["claimant_count"], "dimensions": ["birth_year"]},
                 {"measures": ["paid_amount"], "dimensions": ["claim_form", "bill_kind"], "shape": "tree"},
                 {"measures": ["paid_amount"], "dimensions": ["claim_form", "encounter_flag"], "shape": "flow"},
-                {"measures": ["paid_amount"], "dimensions": ["bill_kind"], "filters": {"service_month": "2025-09"}}]
+                {"measures": ["paid_amount"], "dimensions": ["bill_kind"], "filters": {"service_month": "2025-09"}},
+                {"measures": ["paid_amount"], "dimensions": ["plan_code"], "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"},
+                 "known_at": SURFACES_AT}]
 
         model = sl.export_model(conn, LATER_AT, reqs)
         model["synthetic_examples"] = [sl.synthetic_preview(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form", "bill_kind"]},
                                                             effort=e) for e in (0, 1, 2)]
+        model["keyset_examples"] = [dict(sl.key_filter(conn, kind, e, record=False), keys=None) for kind, e in KEYSET_EXAMPLES]
+        model["keyset_examples"].append(dict(sl.key_filter(conn, "member", [
+            {"op": "AND", "attribute": "zip3", "value": "022"}, {"op": "AND NOT", "attribute": "sex", "value": "M"},
+            {"op": "OR", "attribute": "plan_code", "value": ["HMO-ADV-PLUS"]}], record=False), keys=None))
         model["field_pages"] = {f["field"]: sl.field_page(conn, f["field"]) for f in model["fields"]}
         model["formula_examples"] = [sl.compile_formula(conn, e) for e in (
             "sum(paid_delta)", "ratio(sum(paid_delta), count_distinct(member_key))", "avg(paid_delta)", "sum(bill_kind)")]

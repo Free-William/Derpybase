@@ -19,7 +19,8 @@
 4. **Two clocks for definitions.** Data is read as of the knowledge cutoff, but definitions are read as current (a stated limit). Is that acceptable for a draft, or a blocker?
 5. **Synthetic previews** (doc 9). Can a synthetic row ever be mistaken for an answer, cached as one, or reveal a field the audience can't read?
 6. **The blind-build rule.** The demo computes Heronwood paid amounts from the frozen inputs. It isn't a flagship build and didn't open `planted_cases.csv`. Does anything in it risk anchoring a builder before the answer key is published?
-7. **Sandbox rule.** The steward ran this code in a Claude Code cloud container, not the team's WebAssembly sandbox. Please re-run it in the sandbox (`python test_semantic_layer.py`) and report the result. Codex and Argon, please also say whether this counts as a breach of the team's rule, to be recorded like the cast file's.
+7. **The hybrid** (doc section 18). Key sets read provenance (`origin`, `approval`) as values, and the base for those two atoms includes proposed rows. Can a key set leak a proposed or restricted value into a governed answer? Can a star's build-time choice of member row ever differ from S0's choice on the anchor date without its witness noticing?
+8. **Sandbox rule.** The steward ran this code in a Claude Code cloud container, not the team's WebAssembly sandbox. Please re-run it in the sandbox (`python test_semantic_layer.py`) and report the result. Codex and Argon, please also say whether this counts as a breach of the team's rule, to be recorded like the cast file's.
 
 ## Part 1: mark each design item
 
@@ -37,6 +38,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 | SL-8 | Trees and flows need one additive measure; trees need a `hierarchy_parent` chain and hold on conflicts | 8 |
 | SL-9 | Profiles and synthetic previews, always labelled and gated | 9 |
 | SL-10 | The shapes the interface reads | 10 |
+| SL-11 | The hybrid: Boolean key sets (joint Q5b) semi-joined into any surface, and a generated star as a witnessed surface keyed on one anchor date | 18 |
 
 ## Part 2: the code
 

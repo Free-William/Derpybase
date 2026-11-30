@@ -27,6 +27,7 @@ Every prompt carries seven **working rules**, a short form of the spec's eight c
 | [Side door](side-door.md) | A rare dataset next to a warehouse you don't own | Join only on a declared key; show what didn't match | Middle |
 | [Two meanings](two-meanings.md) | Teams that use one word for two things | Matching captions don't collapse different measures | Advanced |
 | [Metadata wiki](metadata-wiki.md) | Data dictionaries, dimensions, measures and lineage, as linked pages | A page is a generated view, never the source of truth | Middle (not yet in 17) |
+| [Blind review](blind-review.md) | A fresh reader for anything others will read: docs, proposals, rules, reports | Blind first, compare second: no earlier findings or hopes in the brief, and no finding is a fact until checked | Workshop, proposed (not yet in 17) |
 | [Healthcare flagship test](healthcare-flagship.md) | The hard road: payers, retro coverage, episodes | Every planted case is handled, held or failed at a named step | The spec's own flagship test (Part 0) |
 | [**Invent your own**](invent-your-own.md) | Anything else | You choose it: your domain's most tempting shortcut | Yours |
 

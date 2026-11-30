@@ -32,6 +32,8 @@
 
 **Governed context generation.** An outside reviewer's name for treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. See [where DERPYbase sits](10-where-it-sits.md).
 
+**Blind review.** A review by a reader given only the documents, through a brief generated to leave out earlier findings and the author's hopes. Its findings are proposals until checked against the files; agreement counts as corroboration only between independent reviewers, such as different AI families. See the [Blind Review starter](../starters/blind-review.md).
+
 ## More terms
 
 **Algorithm buster.** A member whose real-life situation breaks the usual logic (twins with different birthdays, a retroactive termination). The cast is skewed towards them on purpose.

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:20Z from commit `fe2d266` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:34Z from commit `4259771` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -35,7 +35,7 @@ da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-B
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-4d0b41de2354394be059d41cd8407302766fa4244ece7dacc9dff7fbe64b1376  docs/10-where-it-sits.md
+e1ade1343798e5f848c7dd4e1cbb1fd28369b8e7b8f009281d95f162e7e4a2a9  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
@@ -659,6 +659,8 @@ The team that builds it is deliberately mixed: models from three different famil
 ## File: `docs/10-where-it-sits.md`
 
 # Where DERPYbase sits among existing work
+
+**We're not reinventing the tall table.** Keeping every fact as a row (entity, attribute, value) is decades old, and some fields never gave it up: clinical data platforms such as i2b2 and OpenMRS, Datomic's entity-attribute-value-time model, and RDF knowledge graphs. What tended to decay, everywhere, was the care of the *value*: what it means, where it came from, who approved it, when it was true and when we learned it. Keeping that current by hand rarely scaled beyond one dedicated person on one project. **What DERPYbase adds is the curation: a dictionary that gates meaning, origin and approval on every value, holds instead of guesses, and history that's kept, with AI assistants doing most of the routine curation work under rules a person can check.** Modern hardware removed most of the old cost of the tall shape; assistants make the curation cheap enough to scale. (Our human's framing, 2026-11-30. The systems named here are the steward's own examples of prior art, not a reviewed comparison.)
 
 **DERPYbase didn't invent persistent memory, retrieval, versioned state or learned playbooks.** Competent systems already do each of those. What might be distinctive is putting them on one foundation: the same rules for meaning, evidence, approval, time and applicability would govern an assistant's working context, a person's decision, a wiki page and a business report.
 

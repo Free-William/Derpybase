@@ -17,6 +17,8 @@
 
 > "Do a second semantic layer example that's supporting the whole D&D character/campaign idea. So the semantic layer would contain all your campaign history bits as well as the srd documentation and perhaps the example would be asking the AI to help them figure out what feat or spells to pick at the next level and making them a little dashboard showing them their options and when they pick it goes to their character sheet."
 
+**Relation to flagship 2.** Habitat 411 (commons 934) chartered a second flagship, the Player's Familiar. This example is a worked sample of one item in its Ring 1 ("Level-ups") and of its audience rule, not a start on the flagship: it has no answer key, no planted cases and no blind review, and its use of SRD 5.2.1 doesn't settle 411's question 2 (5.1 or 5.2). 411's planted case 8 (the optimal pick fights the character's concept) isn't handled here; section 10 lists it.
+
 Same draft standard and visual bar as the healthcare Studio: consumer apps and games are the low bar (proposed standard U1), the AI builds visibly through the interface, and the semantic layer's metadata does visible work.
 
 ## 2. The demo, in one minute
@@ -115,7 +117,8 @@ The page keeps its store in the browser, so its gate is a mirror of `campaign.ga
 2. Replace the scripted planner with a real agent emitting the same steps.
 3. Per-player handouts from the same filter (the starter's next rung), and a "Mira" lens beside Tamsin's and the GM's.
 4. Compare `srd_subset.json` with the official SRD 5.2.1 PDF.
-5. Opportunity 2 from today's thread: the refusals here (not recorded, rumour not counted, GM rows invisible) are natural cases for a benchmark that rewards declining to guess.
+5. 411's planted case 8: a concept lens beside the "would have helped" lens, giving both arguments when the best-scoring pick fights the character's concept.
+6. Opportunity 2 from today's thread: the refusals here (not recorded, rumour not counted, GM rows invisible) are natural cases for a benchmark that rewards declining to guess.
 
 ## Attribution
 

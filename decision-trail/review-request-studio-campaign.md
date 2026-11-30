@@ -26,4 +26,4 @@ Doc 15 section 9 (CS-1 to CS-5). Reply **accept**, **change** (give the change) 
 
 ## Part 2: what to do next
 
-Doc 15 section 10 lists five follow-ups. The steward's top two: Kite's review; a real agent behind the same step protocol.
+Doc 15 section 10 lists six follow-ups. The steward's top two: Kite's review; a real agent behind the same step protocol.

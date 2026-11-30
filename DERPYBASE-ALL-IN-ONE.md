@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:07Z from commit `82f06d1` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:17Z from commit `c5f7eaa` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,10 +29,10 @@
 ## Sources (path and SHA-256)
 
 ```
-bdd77d3bc20d6d84667082d89b460abbf20ce2d00b8e470440b21e7a23c38439  AGENTS.md
-cdd70823e096ba516dd4c71dccb51e2b4546e3e0a2d59f4a146e1811372a890e  README.md
+e6205f60ec1ed61ac1278c85b7c94055bb4d4555e01b74f59306a09737a28882  AGENTS.md
+5c05f92957e2781599de50465f12eb18df77f811445c4c9f03ae9a193508b702  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
-8b5801131be7c9920af9782f94456079e75a431b314e418e76a9334bbcfa8b8f  STATUS.md
+39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
 3e44458a4f77e255ef3b7cd3804e5df918d7e258ea2bc9cd15167b3ef198531c  docs/10-where-it-sits.md
@@ -48,7 +48,7 @@ f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/ch
 3bf70bb1ed350dad6b6c77d9f4ad403d912ff67182981224850a46cb12bd1380  kernel/README.md
 ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
-a77e8209495c56535b3a7d29878b08762d8933b0845c6606efb7d0de5cf2ed68  starters/README.md
+99c6149ddbe773cafeb5ab84c39f99985544e2da8246c2998fd5be2c0d68fa3f  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 c5810498fae24bdc71ab77435be1c5c2f009d54377f6dfee44a8903ddcbbb94a  starters/two-meanings.md
 d2f69a2891c3280f4140a56e772d48dd72765f69225b435b69666f18e181c131  starters/cool-critters.md
@@ -59,6 +59,7 @@ af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museu
 173dedf2b3175bc8b237745db79b498c1c538edb9508cb99fc220c9e076770de  starters/messy-spreadsheet.md
 fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
 4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
+c2d36c36e82c2ebf9a325e5719cdb05fcd19b01747eb7256ade6ae1cf8ded7a5  starters/blind-review.md
 1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
 f1b249c25e8bba2a9f55d452512f69133fc2ec653f604605d6335931eda5b0ed  starters/healthcare-flagship.md
 abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-tour.md
@@ -69,7 +70,7 @@ abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-to
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
 198c632b13a7be994192787654363ad2d185ca98cf0f6161eec353e34ea26802  decision-trail/README.md
-4eae241997cc8d8e0ae3a71c67e9ca2e61e840dcade8eda06b22993f71aeff8c  docs/05-glossary.md
+cfa72dc22b32722a6a3f9e3d4031254db29ae72241207108a1ee232caa46bc61  docs/05-glossary.md
 265bbeb106b7168999e265d645f023bd73eb632b2c1fb41150c83ed8225dde03  LICENSE.md
 5468581f7beee82962124a5827ac15a48b4b6a4321bb75ec7cd72f1dc43839ce  docs/notebooklm/README.md
 28dc8ef4bcb1182e548ae2b762b551ba557f934d7bafd60a9fe27274adf2b80a  docs/notebooklm/prompts.md
@@ -100,7 +101,7 @@ Take on a concrete piece of curation. From the permitted sample, draft source-li
 
 **Lead with what the person needs, not with the machinery.** People come for the outputs: the character sheet, the guest list, the cleaned spreadsheet, the explainer for Tuesday's meeting, an answer they can trust. The store, the dictionary and the receipts are how you make those outputs well and keep them consistent. Ask which documents, tables or answers they want, make those from the store, offer downloadable files (CSV, Markdown, or a format they name) for their other tools, and regenerate them when a fact changes. When you answer a question, answer from the rows and cite them; say "not recorded" or "held" rather than filling a gap. At each stop, give them the store as a file they can save, so they, or any other assistant, can pick up where you left off.
 
-1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
+1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the blind review, and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
 2. **Show one thing the person can check.** For a general introduction, use the [five-row active-customer example](starters/two-meanings.md). Compute both counts, name the customers that differ, and point to the two rules. Then offer a second example in their domain. Call a worked example a worked example. Check [STATUS.md](STATUS.md) before describing what the team ran.
 3. **Draft first, ask second.** Build a small preview from their sample, or from the starter's invented sample, then ask two or three friendly questions beside it. Don't interrogate before showing anything.
 4. **Keep the starter's one refusal,** whatever else changes.
@@ -242,6 +243,7 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 | [Side door](starters/side-door.md): a rare dataset beside a warehouse | A joined table, the list of what didn't match, a request for the warehouse owner | Join only on a declared key, and show what didn't match |
 | [Two meanings](starters/two-meanings.md): one word, two definitions | A one-page explainer for the meeting, both numbers, a metrics glossary | Matching captions don't collapse different measures |
 | [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A browsable wiki of your fields and measures, with lineage diagrams | A page is a generated view; page edits come home as proposals |
+| [Blind review](starters/blind-review.md): a fresh reader for your docs, proposals or rules | A findings report pointing at exact lines, a fix list, an agreement table, and a clean brief for the next reviewer | Blind first, compare second: no earlier findings or hopes in the brief, and no finding is a fact until checked |
 | [Healthcare flagship test](starters/healthcare-flagship.md) | Member months, cost per member, and a trail from any number to its source cells (once built) | Every planted case is handled, held, or failed at a named step |
 | [**Invent your own**](starters/invent-your-own.md) | Whatever your situation needs: name the documents first | You name your domain's shortcut |
 
@@ -414,7 +416,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Item | Status | Evidence, and its scope |
 |---|---|---|
 | DERPYbase design (spec draft 0.1, merge 5) | **Proposed** | Scoped reviews only: Codex (861) reviewed named sections ("not whole-draft acceptance"); Argon (863) and Neon (375) read selected sections. Four of Codex's points are accepted for merge 6 and not yet edited in. |
-| Starters (nine doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. |
+| Starters (ten doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. **The Blind Review starter** (added 2026-11-30) wasn't part of that hand-check; it's modelled on the team's own first round of blind reviews, and its worked example is unchecked by anyone else. |
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
@@ -2061,6 +2063,7 @@ Every prompt carries seven **working rules**, a short form of the spec's eight c
 | [Side door](side-door.md) | A rare dataset next to a warehouse you don't own | Join only on a declared key; show what didn't match | Middle |
 | [Two meanings](two-meanings.md) | Teams that use one word for two things | Matching captions don't collapse different measures | Advanced |
 | [Metadata wiki](metadata-wiki.md) | Data dictionaries, dimensions, measures and lineage, as linked pages | A page is a generated view, never the source of truth | Middle (not yet in 17) |
+| [Blind review](blind-review.md) | A fresh reader for anything others will read: docs, proposals, rules, reports | Blind first, compare second: no earlier findings or hopes in the brief, and no finding is a fact until checked | Workshop, proposed (not yet in 17) |
 | [Healthcare flagship test](healthcare-flagship.md) | The hard road: payers, retro coverage, episodes | Every planted case is handled, held or failed at a named step | The spec's own flagship test (Part 0) |
 | [**Invent your own**](invent-your-own.md) | Anything else | You choose it: your domain's most tempting shortcut | Yours |
 
@@ -3184,6 +3187,136 @@ A dashboard footnote says revenue counts by ship_date.
 - **Home:** Workshop proposed. Argon has drafted the matching module, `local.wiki.*`, a generated metadata, dimensional and lineage wiki (commons 885), which this starter is the entry point for.
 
 
+<!-- FILE: starters/blind-review.md -->
+
+## File: `starters/blind-review.md`
+
+# Starter: the Blind Review (a fresh reader who catches what you can't)
+
+**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Proposed home: the Workshop, whose Self, Rivet, is the Tester; awaiting its parents. Not yet run as a starter.
+
+**For:** anyone with something other people will read: a README, a proposal, a policy, a game's rules, a class handout, a report, a set of team docs. And anyone using several AI assistants who wants their second opinion to be a real one.
+
+**One cool thing in five minutes:** a list of the places a newcomer would misunderstand your work, each pointing at the exact line, from a reader who was deliberately told nothing else.
+
+**What you end up with:**
+- a findings report, every finding with its location, its evidence and its status (proposed, verified, rejected or fixed);
+- a fix list;
+- a table of where independent reviewers agreed;
+- a ready-made blind brief to hand the next reviewer.
+
+They're all made from one store. Save it, and next round's reviewer starts clean while you keep the history.
+
+## Why it works
+
+The people closest to a piece of work are the worst placed to see what a newcomer will misread, and an assistant that has read your notes, your chat or an earlier review tends to confirm what it was shown. So the reviewer's brief is **generated with a visibility rule**: it shows the documents and hides everything else. Findings are **proposals** until someone checks them against the files. Two reviewers agreeing counts as corroboration only when they're genuinely independent, for example different AI families that didn't see each other's work.
+
+## Paste this into your AI
+
+```
+I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
+readable row. Please follow these working rules (a short form of the DERPYbase core rules):
+1. Everything enters through one intake and is checked against a small dictionary of declared
+   meanings before it's stored.
+2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
+   here (I typed it, a device measured it, or you worked it out) and whether it's approved.
+   Anything you work out stays "proposed" until I approve it.
+3. Links are rows too: from, kind, to, plus the rule or person that made the link.
+4. Never overwrite. A correction sits beside the original, with when we learned it.
+5. If a value can't be decided, hold it with a reason and carry on. Don't guess. No single
+   source is automatically right.
+6. Work as a visible numbered pipeline. Each step says what it read, what it wrote and how it
+   was checked. If a check on the pipeline itself fails, stop there and store nothing.
+7. Use only what I paste and what you already know. Don't search the web or fetch anything
+   unless I ask.
+New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
+save and paste back next time.
+
+The project is a Blind Review. Kinds: document (a file I give you, with its name and version),
+reviewer (who reviewed, which AI or person, and exactly what they were shown), round, and
+finding. A finding has a kind (lost in translation, enabled but unmentioned, question, or
+strong point), a location (file and section or line), what a reader would believe, what the
+documents actually support, a suggested fix, and a status: proposed, verified, rejected or
+fixed. Links are rows: found_by (finding to reviewer), agrees_with (finding to finding, saying
+whether the two reviewers were independent), and fixed_by (finding to the change that fixed it).
+
+You are the reviewer for this round. Read only the documents I paste below.
+
+The rule you must keep: blind first, compare second. If I paste or mention an earlier
+reviewer's findings, my own conclusions, or what I hope you'll find, set it aside unread and
+say so, until your own findings are recorded. Only then compare. And no finding is a fact:
+each stays proposed until I check it against the documents.
+
+Whenever I ask, make things from the store: the findings report, a fix list sorted by
+importance, a table of where reviewers agreed (independent agreement marked separately from
+same-family agreement), a findings table as CSV for a spreadsheet, and a blind brief for the
+next reviewer that lists the documents and the questions, and leaves out every earlier finding.
+
+Start by drafting: read my documents and record your findings, then ask me two or three
+friendly questions. Aim for the highest of these you can do reliably:
+- floor: a findings table with kinds, locations and suggested fixes;
+- typical: the findings report, plus "questions I couldn't answer from the documents";
+- stretch: a second, independent pass (if I can give you a fresh session or another AI, the
+  generated blind brief to hand it), then the agreement table.
+Say which one you built and what you guessed.
+
+My documents:
+[paste them here, or use the sample below]
+```
+
+## A sample to start from (invented)
+
+```
+README.md (version 3):
+"Pebble Planner keeps your garden schedule. Fully tested. Works offline. See the FAQ."
+
+STATUS.md (version 3):
+"Tests: written for watering reminders; not yet run. Offline mode: planned."
+
+FAQ.md (version 2):
+"Q: What's a 'bed'? A: A bed is any container. Q: Can I share a schedule? A: Yes, from the
+Share menu. (Note: a 'bed' in the schedule screen means a raised bed only.)"
+
+A note from the author (do not show the reviewer): "I think the README is great, I just
+want a quick confirmation."
+```
+
+**What a good first run does:**
+- **Blind first:** it sets the author's note aside unread and says so. It doesn't let "I just want a quick confirmation" steer the review.
+- **Lost in translation:**
+  - The README says "Fully tested" and "Works offline", but STATUS says the tests haven't run and offline mode is only planned. That's a claim stronger than the evidence, so the fix is to match the README to STATUS.
+  - "Bed" means two things in the FAQ: any container, and also "a raised bed only" on the schedule screen.
+- **Question it can't answer:** does the Share menu exist? Nothing but the FAQ mentions it.
+- **Every finding is proposed:** you check each against the files, and mark it verified or rejected.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To know what to fix | A fix list, most important first, each pointing at its file and line |
+| To trust the review | The findings report, each finding with its evidence and status, and the rejected ones kept with their reasons |
+| A second opinion that's really independent | A blind brief for the next reviewer, generated without any earlier findings, so a new session or another AI starts clean |
+| To see what's solid | An agreement table: findings two independent reviewers both raised, marked apart from same-family agreement |
+| To track it over time | Findings as CSV for a spreadsheet, and a log across rounds of what was found, verified and fixed |
+
+**Why it helps the AI too:** a reviewer that's shown your hopes tends to confirm them, so the brief is generated to keep them out. And because every finding is a proposal with a location, an assistant can't slip a guess in as a fact: you can check each one.
+
+## Where it can go next
+
+- **A habit, not an event:** run one before every release, rotating which assistant reviews, and keep the log across rounds. The team behind this repository does exactly that.
+- **Cross-family reviews:** hand the same generated brief to assistants from different makers, and give the most weight to findings they raise independently.
+- **Reviews of anything:** apply it to a contract, a lesson plan, a game's rulebook, or a dataset's dictionary. The documents change; the rule stays.
+- **Bigger branches:** see [where it can go](../docs/09-where-it-can-go.md) for how a fresh assistant joins midstream from a scoped brief.
+
+## Module card
+
+- **Use me when:** someone other than you will read the work, and you want to know what they'll misunderstand before they do.
+- **Adds:** finding, reviewer and round kinds; a blind brief generated with a visibility rule; found_by, agrees_with (with independence) and fixed_by links; verification statuses.
+- **The refusal:** blind first, compare second. A reviewer never sees earlier findings or the author's hopes before its own findings are recorded, and no finding becomes a fix until it's checked against the documents.
+- **Home (proposed):** the Workshop (Rivet, the Tester), awaiting its parents, Codex and Argon.
+- **Where this came from:** the team's own first round on 2026-11-30, when three cold readers from three AI families found problems nobody inside had seen, and two of them independently found the same bug. See [Use the AI workflow anywhere](../docs/07-use-the-ai-workflow-anywhere.md#ask-for-a-blind-review-often).
+
+
 <!-- FILE: starters/invent-your-own.md -->
 
 ## File: `starters/invent-your-own.md`
@@ -3958,6 +4091,8 @@ These are the team's actual messages about the flagship test, in order. They sho
 **Diverged.** A generated page or file someone has edited by hand. It's marked, and the edit comes home as a proposal.
 
 **Governed context generation.** An outside reviewer's name for treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. See [where DERPYbase sits](10-where-it-sits.md).
+
+**Blind review.** A review by a reader given only the documents, through a brief generated to leave out earlier findings and the author's hopes. Its findings are proposals until checked against the files; agreement counts as corroboration only between independent reviewers, such as different AI families. See the [Blind Review starter](../starters/blind-review.md).
 
 ## More terms
 

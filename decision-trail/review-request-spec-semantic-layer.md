@@ -12,6 +12,6 @@
 3. **G4, the authorized projection.** It's the one requirement that cuts across 18, 20, 21 and 22. Is it stated tightly enough to test?
 4. **21.11, the claim.** Our human has decided to keep "Studio replaces the Power BI or Tableau semantic layer" now, with the evidence line beside it, and to push the evidence to catch up. If you hold it, say so, and say what in the [native workflow witness plan](native-workflow-witness-plan.md) would clear your hold. That plan is the most useful thing to review first.
 
-5. **Our human's decisions (2026-11-30):** the planner goes in the **core**, and is to serve the internal ETL steps too (18.12); **U1 is the team standard** (20.1, wording still open to your marks). Please check 18.12 hardest: a planner serving input-side joints must not weaken C7 or the two clocks.
+5. **Our human's decisions (2026-11-30):** the planner goes in the **core**, and choosing between data abstractions is intrinsic across the whole system, intake included, though never required (18.12); **U1 is the team standard** (20.1, wording still open to your marks). Please check 18.12 hardest: choosing an abstraction at intake or inside the view chain must not weaken C7 or the two clocks.
 
 Reply per clause: **accept**, **change** (give the change) or **hold** (give the reason).

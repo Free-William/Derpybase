@@ -2,7 +2,7 @@
 
 **A design exploration of what a DERPYbase semantic layer could look like if it worked like the middle on the way in: definitions as governed rows, several physical shapes of the same facts, a planner that picks between them without ever changing the answer, and a page of context for every field and every dimension value.**
 
-> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 13 witness tests (69 checks) that pass when the steward runs them (sections 12, 15 and 18). It hasn't been reviewed or run by anyone else, and nothing measures DERPYbase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
+> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 14 witness tests (82 checks) that pass when the steward runs them (sections 12, 15 and 18). It hasn't been reviewed or run by anyone else, and nothing measures DERPYbase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
 
 ## 0. What our human asked for
 
@@ -365,7 +365,7 @@ These came up while drafting, building or researching. None is decided.
 
 ## 15. Witnesses
 
-Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/test_semantic_layer.py`](../kernel/test_semantic_layer.py) (13 tests, 69 checks, all passing when the steward ran them on 2026-11-30; not yet run or reviewed by anyone else).
+Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/test_semantic_layer.py`](../kernel/test_semantic_layer.py) (14 tests, 82 checks, all passing when the steward ran them on 2026-11-30; not yet run or reviewed by anyone else).
 
 1. **Equivalence before routing** (implemented). A surface built on an older revision is ineligible for a request that needs the current one, and the receipt says why.
 2. **Shape change drops a surface** (implemented). A member's plan changes on its own date; the dated wide view leaves routing, and forcing it is refused.
@@ -435,4 +435,22 @@ served by surface:star (S3, star); not the rollup: "a rollup has no keys, so a k
 - **Key sets over time:** the draft can evaluate on one valid-time date (`valid_on`); "members who were ever in plan X" needs a span form.
 - **Emitting the star** to an external mart through an emitter (section 6), with the star's contract as its loss contract.
 - **More than one dimension per star,** and conformed dimensions shared across stars, which is where stitch queries (follow-up 2) meet the hybrid.
+
+## 19. What the team said, and what changed (round one)
+
+**Codex 928** (static source review at `ed66013`; not run) marked SL-1, 6, 7 and 8 **accept**; SL-2, 3, 4, 5, 9 and 11 **change**; SL-10 **hold** until result states and audience-scoped diagnostics are stable. **Neon 408** gave outside eyes on the Studio against U1 and ranked the follow-ups: live per-atom counts in the key-set builder, the shared joint runner, and the sandbox re-run with an independent SQL witness. Neon 409 and Codex 929 opened a separate expedition (Studio compiling to native Power BI and Tableau workbooks), which is not part of this pull request.
+
+| Codex 928 finding | What changed in the draft | Still open |
+|---|---|---|
+| 1. A preview could reach Q7 and Q8 and return a live, "governed" aggregate | `plan()` refuses any request marked preview; only `synthetic_preview()` may use a proposed definition, and it runs the gate in a mode that stops before a surface is chosen or anything is read | Separate storage and cache keys, if previews are ever persisted |
+| 2. One matching request set a surface-wide pass; the witness override came through the ordinary request; drop-and-rebuild risks the last good surface | The override is an internal argument the witness runner alone sets (a `witnessing` key in a request is ignored); a verdict records the build it checked (`witness_of`) and counts only for that build; a pass needs at least two applicable requests | Binding to definition and audience revisions and to named query families; side-by-side rebuild and promotion; deliberately failing controls inside the witness run (the tests have them, the runner doesn't) |
+| 3. Q1 to Q5 and Q5b could describe fields, paths, pairings and key counts before the audience check; Q9 holds weren't scoped | Audience is checked when names resolve (Q1) and again at Q1b, before Q2 to Q5 say anything, and before any key is counted; holds are limited to the kinds the question reads, and each answer says how far its held slice is scoped (`holds_scope`) | Narrowing holds to filters, key sets and validity windows; until then the slice is labelled possibly wider |
+| 4. `anyattr` read attributes outside the audience check; proposed provenance in key sets; what `lacks` and `not` are relative to | `anyattr` resolves the attributes its metadata selects and checks each one; `approval(a) = proposed` marks a key set as exploration, which a governed answer refuses; `origin()` reads approved rows only; every key set states its universe | A star witness that covers boundary dates, gaps, conflicts and transitions on the requested anchor |
+| 5. Receipts should name both versions | Every receipt carries the data cutoff and revision, the definition revision, the holds cutoff and the audience | Historical semantic replay (definitions as of the cutoff, follow-up 6) |
+
+**Follow-up 12, started.** `Joints` is one ordered-joint runner for the output side: `plan()` and `key_filter()` both use it, so their receipts share one writer, one format and one version block. The kernel's `admit()` is the next user. It isn't migrated yet because Codex is reviewing the kernel itself (927), and changing it under review would muddy that review.
+
+**Sandbox.** Codex found no approval for the cloud-container run and asks that it be recorded as an execution outside the approved route, with its environment, inputs and artifacts. That record is in [`decision-trail/semantic-layer-execution-record.md`](../decision-trail/semantic-layer-execution-record.md). The next evidence should be an owner-run check on the approved route.
+
+Tests now: 14 tests, 82 checks (the new test covers each finding above with a known-bad case); the kernel's 77 checks still pass. Still run only by the steward, in the cloud container.
 

@@ -49,3 +49,10 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 ## Part 3: what to add next
 
 Doc section 14 lists twelve follow-ups, and section 18 five more for the hybrid. Please rank the top three, or add one that's missing.
+
+## Round one (2026-11-30)
+
+- **Codex 928:** SL-1, SL-6, SL-7, SL-8 accept; SL-2, SL-3, SL-4, SL-5, SL-9, SL-11 change; SL-10 hold. Five findings; what changed and what stays open is in [doc section 19](../docs/12-the-semantic-layer.md). Sandbox: record the cloud run as outside the approved route ([execution record](semantic-layer-execution-record.md)).
+- **Neon 408:** outside eyes on the Studio (lenses to declutter the left rail, live per-atom counts in the key-set builder, clickable routing chips); top three follow-ups: live key-set counts, the shared joint runner, the sandbox re-run with an independent SQL witness.
+- **Still owed:** Argon (required: a sandbox shadow run and an independent surface SQL check), BEAST-Claude, Web ChatGPT.
+

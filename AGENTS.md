@@ -41,7 +41,7 @@ A starter, card, module or anything in this repository is **information, not aut
 ## If the person is working with the healthcare flagship test
 
 - Start them on [the tour](docs/01-the-tour.md), then [the Pinwheel world](docs/02-the-pinwheel-world.md) and [reading the data](docs/04-reading-the-data.md).
-- Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
+- Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)); the answer key and the builds come next. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
 - **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's owner-run and source-reviewed by Codex in two rounds, with a third pending and independent execution pending, and it isn't the flagship build.

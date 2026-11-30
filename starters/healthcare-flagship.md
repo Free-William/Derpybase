@@ -1,6 +1,6 @@
 # Starter: the healthcare flagship test (the hard road)
 
-**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are at revision 1.2, a freeze candidate awaiting the last team marks. Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
+**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are frozen at revision 1.2, accepted by Codex and Argon ([freeze record](../scenario/FREEZE-stage-a.md)). Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
 
 **This starter is shaped differently from the others, on purpose.** Its "sample" is a full invented dataset in [`data/stage-a/`](../data/stage-a/README.md), not a few pasted lines. Its ladder is the four build stages (A to D) in [the Pinwheel world](../docs/02-the-pinwheel-world.md). It isn't one of the spec's section 17 modules; it's the spec's own flagship test (Part 0).
 
@@ -21,7 +21,7 @@ hospital transfer under both transfer rules, and his two skilled nursing stays u
 benefit-period and qualifying-stay rules. Name each decision (F-...) and rule (R-...)
 involved, and show your working as numbered steps. Episodes of care are stage C and not yet
 specified, so don't invent episode rules; say where they would come in. Keep status words
-exact: the decisions are proposed (revision 1.2, not yet frozen), and nothing has been built end to end. The
+exact: the decisions are frozen (revision 1.2), the answer key and builds are pending, and nothing has been built end to end. The
 rule this test must keep: every planted case ends up handled, held with a reason, or failed
 at a named step, and none silently vanishes. Use only the files I've given you; don't search
 the web.

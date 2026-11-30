@@ -96,6 +96,7 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 - **Character sheets as rows:** level-ups as dated changes, never overwrites.
 - **Alternate timelines:** "what if we'd sided with Vell?" as a branch that never contaminates canon.
 - **Player handouts** generated per character, from their own knowledge scope.
+- **Bigger branches:** a rules-research desk and a continuity desk, a playable scene built from an approved character, a shared world for several tables, a living world between sessions, and an illustrated atlas. Each lets more assistants join without drifting, and each catches one specific mistake. See [where it can go](../docs/09-where-it-can-go.md#the-campaign-five-branches-from-one-session).
 
 ## Module card
 

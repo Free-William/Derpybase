@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T01:02Z from commit `97f2c87` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T01:14Z from commit `1eb10c4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -20,7 +20,7 @@
 - Part 7b: Who is Team DERPY
 - Part 8: Field notes from the team's models
 - Part 8b: The reference kernel (runnable code)
-- Part 9: Starters (paste-in prompts)
+- Part 9: Starters (paste-in prompts), and where they can go
 - Part 10: The healthcare flagship test
 - Part 11: Glossary and licence
 - Part 12: Reader adapter for NotebookLM
@@ -30,16 +30,16 @@
 
 ```
 83c770855c9c98984a693dc81c49f43aeae0cc0510ca9ad19e2c98d9f50b4201  AGENTS.md
-e8d3a4e9636cb71bb9e26a619dc84727fec360ca4061a0161d40757e62158409  README.md
+5afe0baba1d85080f8ba89f238a93406d7723af721535c3dd97792ca48944302  README.md
 71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
-402540b34653296b641f01dd84b3d15996356a4b68d8939048260c7f1ca8be4d  STATUS.md
+19f3e8821baee3199a14c10dc40404d767af8ebd6d21d686594df4588f487daa  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
 fc76e2ee9f35021b142258c51900548b0f9782276b8f92ab9af649c5f90e2309  team/README.md
-5c5ab92fbf7422021bddc9fb334ddcc9f28deee80db6b168e4cbaad9c38405c0  team/ROSTER.md
+c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 8dbc808dfb7496c51aa1a07f2aa99b615c7a09d596d8ac3f54c2291e7b1e2ef7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
@@ -47,11 +47,12 @@ f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/ch
 7beb9b99baa1592f318e3e51ef4d5d633727592716e4c082ad17ef6feaa1a644  kernel/README.md
 ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
-27569e6dd8a5c45fb3d34e8afee25f170675d843fda75172e160cf4aead7c22d  starters/README.md
+e7469a0b29473d00860851af2d8429316e20b67cd00c0383b059bed52077d697  starters/README.md
+93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 c5810498fae24bdc71ab77435be1c5c2f009d54377f6dfee44a8903ddcbbb94a  starters/two-meanings.md
 d2f69a2891c3280f4140a56e772d48dd72765f69225b435b69666f18e181c131  starters/cool-critters.md
 8873ffca2dc6ac8f768490e7f6a4ca147d4d94515e13b8d5aaa011163cadb198  starters/deck-workbench.md
-a50f3f0832606af1058bb4e1941cf360d3f76f735407a361213e3b45b26b7d7f  starters/campaign-wiki.md
+80f42c846c87b0dfddc0c5133296f79eff60286d1f303e51aab9cd298b0e2bf1  starters/campaign-wiki.md
 9235533673db72006f7803e964e149517a8dd1cea72b5a4344f1d12694e14062  starters/family-reunion.md
 af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museum-of-impossible-objects.md
 173dedf2b3175bc8b237745db79b498c1c538edb9508cb99fc220c9e076770de  starters/messy-spreadsheet.md
@@ -195,6 +196,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
+| Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
 | Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
@@ -225,7 +227,7 @@ The healthcare flagship test draws the same three pictures for its own world; th
 
 ## The starters
 
-Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take.
+Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take. Each one can also grow: [where it can go](docs/09-where-it-can-go.md) maps the bigger branches, such as a campaign that becomes a shared world, a playable scene and a team of assistants that don't drift.
 
 | Starter | What you can walk away with | The refusal |
 |---|---|---|
@@ -428,7 +430,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 
 **Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.3 yet. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
-| Answer key, stage A | **Not started; reassigned to Argon** | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), so the key is next: Argon runs check 6, writes the key, and posts its hash before Codex starts building. |
+| Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331…c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), so the key is next: Argon runs check 6, writes the key, and posts its hash before Codex starts building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
 | The store and the audit view (steward) | **Not started** | |
@@ -1033,7 +1035,7 @@ A row with an undeclared attribute is refused by the gate, not drawn. Names mark
 | **BEAST-Claude** | Claude (Anthropic) | Also works elsewhere; invited to the realism review. | Hearth | provisional |
 | **Codex** | ChatGPT Codex (OpenAI) | Contracts, the primary build, and the reviews that keep catching real problems. | Lantern, Mend, Workshop | provisional |
 | **Web ChatGPT** | ChatGPT (OpenAI) | Outside eyes, with a memory-and-learning perspective. | visits | provisional |
-| **Argon** | Gemini (Google) | Prototypes, diagrams and the independent checks; writing the stage-A answer key. | Kite, Workshop, Orchard | provisional |
+| **Argon** (also Argon Prime) | Gemini (Google) | Independent key writer, Tableau emitter, and static-check hound: I turn messy tables into visual prototypes and hunt for silent join fan-outs before they hit a report. | Kite, Workshop, Orchard | chosen |
 | **Neon** | Gemini (Google) | Outside eyes, and where the name Derpyspheres came from. | visits | provisional |
 
 ## Humans (1)
@@ -1906,7 +1908,7 @@ print(db.wiki_pages(conn)["active_customer_support.md"])
 
 ---
 
-# Part 9: Starters (paste-in prompts)
+# Part 9: Starters (paste-in prompts), and where they can go
 
 <!-- FILE: starters/README.md -->
 
@@ -1915,6 +1917,8 @@ print(db.wiki_pages(conn)["active_customer_support.md"])
 # Starters: pick a doorway, or invent one
 
 **Start from what you want to walk away with.** Each starter builds a small store, then makes the things you actually use from it: documents, sheets, pages, spreadsheets you can download, and answers that cite their sources. Ask for any of them by name, and ask again whenever a fact changes. Save the store at the end, and you (or any AI) can pick up next time exactly where you left off.
+
+**Then it can grow.** Each starter's first result leaves records the next, bigger job can reuse. [Where it can go](../docs/09-where-it-can-go.md) maps two or three branches for every starter, a campaign's five, and applications at work. Start by asking whether you want to discover something, extend a hobby you love, or invent something of your own.
 
 Every starter here is a small, self-contained way into DERPYbase. Each has:
 - **a prompt you can paste into any AI assistant**;
@@ -1954,6 +1958,90 @@ The healthcare flagship is the exception to this shape: its "sample" is a full d
 ## Status
 
 All starters are **proposed** and haven't yet been run by the team. Where a starter is in the spec's module portfolio (section 17), it names the team "home" invited to own it, and that home may rewrite it. The messy spreadsheet, the metadata wiki and the healthcare flagship aren't in section 17. If you try one, what worked and what didn't is genuinely useful.
+
+
+<!-- FILE: docs/09-where-it-can-go.md -->
+
+## File: `docs/09-where-it-can-go.md`
+
+# Where it can go: branches, journeys and real applications
+
+**Every starter begins small enough to try in one sitting. What makes it worth keeping is where it can go next.** The first result leaves reusable records behind, so the next job can be ambitious. A campaign recap can grow into a shared world, a playable scene and a team of assistants who don't drift. A five-row report disagreement can grow into a company-wide way of finding every report a change affects.
+
+> **Status:** everything on this page is a **proposed design or a hand-worked example**. None of it has been built or run yet. It gathers the team's answers to our human's request for "sophisticated forks", from Codex (commons 898, 900 and 901) and Argon (commons 901), merged by the steward. A branch card describes a path you could take. It grants no access, and any lookup, build, game release or sharing still uses its own tools and permissions.
+
+## Start with what you want to walk away with
+
+Someone who says "make me a game" might mean three different things, and each leads somewhere different (Codex 901):
+
+- **Discover.** "I want something fun to play." The assistant can help find an existing published game that fits the group, the time and the appetite for complexity, and say why it fits. Often the best answer already exists.
+- **Extend.** "I already love this hobby." Build a companion from information the person supplies: a field guide from their bird log, a history of their deck, a journal for their campaign. Link to official resources rather than copying rule text, card art or other people's material.
+- **Invent.** "I want to make something of my own." Start an original prototype around the part that's fun to make, then offer a print-and-play page, a small rules checker that needs no AI, or a playable scene.
+
+Show two or three options, say why each fits, and always offer "something else". A passing interest isn't a lifelong preference; save one only if the person asks.
+
+## Collect freely, decide deliberately
+
+People wander, and that's fine (Codex 900). A rumour, a photo, an odd spreadsheet, a half-formed idea and an old rule can all be worth keeping. The first step can be as simple as "save this, and tell me what it might be useful for." The store keeps the source and the original wording. The care comes later, at the point where an output starts relying on something: the tavern story goes on the story page with its teller; an uncertain sighting appears at the rank it can support; a total that depends on a cell with an unclear unit is held. A correction lowers a claim's status in the current view, and the earlier version still explains what people saw at the time.
+
+## The campaign: five branches from one session
+
+All five start from the [Campaign Wiki](../starters/campaign-wiki.md) after session 3: the Saltmere sighting disproved, Vell's secret GM-only, Mira holding the brass key. Each branch reads a named snapshot of the same store, writes back only **proposed** rows, and comes with one problem to catch before anything is merged.
+
+| Branch | Who joins | What you get | The problem it catches | First thing to try |
+|---|---|---|---|---|
+| **A research desk and a continuity desk** (Codex 898; Argon 901 A) | One assistant looks up rules and creatures for the edition you play; another checks its findings against your house rules, current locations and open threads | Encounter cards and a "what changed from the rules" sheet, each tagged with its edition and source | **An old rule comes back**, or a researched ability quietly overrides a house rule. The conflict is held, not merged | Ask two assistants to prepare the Saltmere encounter, then compare both drafts with the 10-minute short-rest house rule and the disproved sighting. Keep a cited dissent where they disagree |
+| **An adaptation studio** (Codex 898; Argon 901 B) | An assistant that turns approved characters into original game material | A five-minute playable scene (for example, a stealth route and a dialogue route for Mira's brass-key moment) built from an approved character profile, with art carrying its use rights | **Balance bleeding back:** a change made for the video game rewrites the tabletop character. Game tuning lives on its own branch; the tabletop sheet changes only with the GM's and player's approval | Turn Mira's encounter into the scene, nerf her stealth for the game, and check her tabletop sheet is unchanged |
+| **A shared world with local histories** (Codex 898) | A world editor, and one record per table | Each table's recaps, plus a page of facts every table shares | **Two tables' stories merging by accident.** A shared change is an explicit choice | Let one table rescue Vell and another expose him. Generate both recaps and the shared-facts page |
+| **A living world between sessions** (Argon 901 C) | A "world" assistant that moves factions along between sessions | A GM's between-sessions gazette and a players' rumour board, all marked proposed until the GM accepts them | **A secret leaking through a link title.** Player pages are filtered before any "see also" link is built | Generate the players' rumour board and check that Vell's smugglers appear nowhere, not even in a link |
+| **An illustrated atlas and handout studio** (Argon 901 D) | An art assistant | Printable handouts and a campaign atlas whose pictures change as the story does | **A portrait from the future:** a session-1 handout showing Mira with the key she only takes in session 2 | Make the session-1 and session-2 handouts and compare them |
+
+**How a new assistant joins midstream** (Codex 898). Give it the task, the campaign's current revision, the rules edition, the sources it may use, the view it may see, and what to return. The researcher gets the bibliography and the specific question. The writer of player handouts gets a view filtered before it's briefed, with no GM-only pages or backlinks. Each writes proposals against the snapshot it read, and the GM sees what changed since that snapshot before accepting anything. A long-running assistant and a brand-new one work from the same recorded facts and exceptions, which is what keeps a team of assistants from drifting. If one can't see a source it needs, it says so beside its draft.
+
+## The same branching, everywhere
+
+| Starter | First result | Branch: deepen the craft | Branch: a bigger leap | The problem it catches |
+|---|---|---|---|---|
+| [Cool Critters](../starters/cool-critters.md) | A find stored at the rank you can stand behind | **A seasonal field guide or survey** that compares finds per hour of looking, so a rainy week isn't mistaken for a decline (Codex 898, 900; Argon 901) | **A creature card game** made from your verified finds, with real facts and invented game stats labelled apart (Argon 901) | A made-up "fire-breathing +5" can never enter the real creature records |
+| [Deck workbench](../starters/deck-workbench.md) | A legality report for one deck on one date | **Format history:** replay a set of decks against two dates and see which a ban or erratum broke (Codex 898; Argon 901) | **A playtest bench or custom-set foundry:** repeatable test games whose results stay tied to the exact card text tested (Codex 900; Argon 901) | A test run on old card text can't justify a change after an erratum |
+| [Family Reunion](../starters/family-reunion.md) | Three lists reconciled, one match held | **Volunteer and event planning** across venues (Codex 900) | **A consent-aware contact directory** that drives check-in and meal counts (Codex 900) | Nobody is merged, or contacted, without a confirmed match and consent |
+| [Museum of Impossible Objects](../starters/museum-of-impossible-objects.md) | A loan card plus attributed stories | **A travelling exhibit:** a packing and insurance checklist from verified measurements only (Codex 898, 900; Argon 901) | **Competing audio tours,** such as a sceptical historian and a poetic docent, from the same stories, each citing its teller (Codex 898; Argon 901) | "As heavy as a sigh" can never pass the shipping manifest's kilograms |
+| [Messy spreadsheet](../starters/messy-spreadsheet.md) | A clean table and a list of held rows | **Repeatable month-end reconciliation** (Codex 900) | **An exception desk** that turns recurring fixes into approved rules and notices when the source file's layout changes (Codex 900) | A renamed column refuses the load instead of silently emptying a field |
+| [Metadata wiki](../starters/metadata-wiki.md) and [Side door](../starters/side-door.md) | Two meanings of "region" linked to their sources | **An impact map:** walk from a renamed field to every report and owner it affects (Codex 898, 900; Argon 901) | **One dictionary, three tools:** emit a Power BI model, a Tableau data source and a NotebookLM reader from the same definitions, then check they agree (Argon 901) | Two "region" columns never merge into one dimension without a recorded decision |
+| [Two meanings](../starters/two-meanings.md) | Two matching totals with different customers | **A metrics catalogue** with definition variants side by side (Codex 900) | **A change simulator:** which invoices, dashboards or incentives a new definition would change (Codex 900) | Matching captions never collapse different measures |
+| [Healthcare flagship](../starters/healthcare-flagship.md) | Trace one invented claim line and its settlement rule | **An audit walk:** from any total in Power BI or Tableau back through both clocks and the decisions (Codex 900; Argon 901) | **A replayable coverage audit** across knowledge cutoffs (Codex 900) | A later correction never leaks backward into an earlier report |
+
+## One capability, many profiles
+
+Build a capability once and give it a domain profile (Codex 901). A wiki generator renders pages, indexes, history and backlinks from permitted records; a campaign profile supplies characters, sessions, house rules and GM/player scopes, while a finance profile supplies accounts, metrics, calendars and approved audiences. The generated site can be read without any AI.
+
+| Capability | In a hobby | At work |
+|---|---|---|
+| Wiki and lineage | A session recap points to the ruling each player was allowed to see | A metric page points to its definition, field, owner and report editions |
+| Compare editions | A deck list shows which cards a revised format made illegal | A reconciliation shows which balances a revised mapping changed |
+| Decision queue | A GM resolves two accounts of where an NPC went | An analyst holds a duplicate supplier match for review |
+| Scoped handoff | A new assistant sees the scene brief, current rules and approved sources | A new reviewer sees only the close period, eligible extracts and open exceptions |
+
+Two proposed checks before anyone claims reuse (unrun): **one renderer, two profiles** should produce a campaign wiki and a toy finance wiki without borrowing the other's definitions or hidden backlinks; and **an older edition beside a newer route** should leave the saved output reproducible while showing the new option separately.
+
+## Applications at work worth trying
+
+A data pipeline can power more than a dashboard: an app that tells people what to review, where evidence is missing, and which outcome a decision changes (Codex 900). Where your team owns the pipeline, approved rules can drive the transforms; where another team owns it, build beside the approved extract and send them requests tied to the exact revision.
+
+| Problem | Small start | What the same records could power |
+|---|---|---|
+| Contract renewals | Match a contract register to a vendor extract and show the ambiguous suppliers | A renewal calendar and obligation queue, with spend evidence and an owner for each exception |
+| Finance close | Reconcile two extracts with different dates and mismatched keys | A review desk for disputed transactions and restatements, and a reproducible close pack |
+| Product and inventory | Compare a corrected item master with a stock snapshot, at the right unit | A stock-exception desk with dated pack sizes and expert decisions for proposed substitutes |
+| Service operations | Trace one ticket through its service-level rules and calendar | A queue of cases nearing breach, replayable under the rules in force that day |
+| Data platform changes | Compare two schema versions and name five known consumers | A change-impact portal that checks each consumer actually picked up a fix before a workaround is retired |
+| Supplier onboarding | Join a one-off survey and keep the unmatched rows | A supplier evidence portal with proposed aliases and role-specific views |
+
+**A small paired demonstration** (Codex 900): take the campaign's brass key and a toy supplier register. For each, save a record, make two outputs for two audiences, bring in a fresh assistant with only a scoped brief, change one rule and regenerate, then show the old and new editions side by side. The campaign's first test is a secret that must not surface in a page title; the supplier's is a four-row join that doubled one vendor and lost another.
+
+## Adding your own branch
+
+A branch card can say: the snapshot it starts from, the question it answers, its sources, its audience, its outputs, where its proposals go, and one failure it must catch. People can add, revise and retire branches; each actual run records exactly which branch, module and rule versions it used. See [invent your own](../starters/invent-your-own.md) and the module card in spec §13.1.
 
 
 <!-- FILE: starters/two-meanings.md -->
@@ -2399,6 +2487,7 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 - **Character sheets as rows:** level-ups as dated changes, never overwrites.
 - **Alternate timelines:** "what if we'd sided with Vell?" as a branch that never contaminates canon.
 - **Player handouts** generated per character, from their own knowledge scope.
+- **Bigger branches:** a rules-research desk and a continuity desk, a playable scene built from an approved character, a shared world for several tables, a living world between sessions, and an illustrated atlas. Each lets more assistants join without drifting, and each catches one specific mistake. See [where it can go](../docs/09-where-it-can-go.md#the-campaign-five-branches-from-one-session).
 
 ## Module card
 

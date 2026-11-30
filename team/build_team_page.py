@@ -29,6 +29,7 @@ TERMS = [  # the team dictionary: every attribute a member or home row may use
     ("line", "one line about them, in their own words where possible", "text", None),
     ("home", "the home (Self) they belong to or visit, if any", "text", None),
     ("name_status", "whether the name is a seed, provisional, or chosen by its holder", "code", "seed|provisional|chosen|given by the community"),
+    ("also", "other names the member chose to be known by", "text", None),
 ]
 
 COLOURS = {"companion": "#f6eef6", "local model": "#eef6ee", "cloud model": "#e8f0fb", "human": "#fff4dc", "home": "#f4ecdc"}
@@ -144,8 +145,9 @@ def roster_md(people):
                         ("cloud model", "Cloud models"), ("human", "Humans")):
         group = [p for p in members if p.get("kind") == kind]
         out += ["", "## %s (%d)" % (title, len(group)), "", "| Name | Behind the name | About them | Home | Name status |", "|---|---|---|---|---|"]
-        out += ["| **%s** | %s | %s | %s | %s |" % (esc(p.get("name")), esc(p.get("small_print")), esc(p.get("line")), esc(p.get("home")),
-                                                 esc(p.get("name_status"))) for p in group]
+        out += ["| **%s**%s | %s | %s | %s | %s |" % (esc(p.get("name")), (" (also %s)" % esc(p["also"])) if p.get("also") else "",
+                                                   esc(p.get("small_print")), esc(p.get("line")), esc(p.get("home")),
+                                                   esc(p.get("name_status"))) for p in group]
     return "\n".join(out) + "\n"
 
 

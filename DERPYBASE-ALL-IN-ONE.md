@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:51Z from commit `4d86a10` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:55Z from commit `698176f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,10 +29,10 @@
 ## Sources (path and SHA-256)
 
 ```
-e6205f60ec1ed61ac1278c85b7c94055bb4d4555e01b74f59306a09737a28882  AGENTS.md
-370a43d168fcf63243a4ab857599e6f59f9468a0d776a93c66afa2c4413bb46d  README.md
+65400f1a1f77a124cd1d997cb9b06f52e3dca9356fa64ff156f30bf95e40e062  AGENTS.md
+a7536cb69714453cf1ebe93c78dfe66d6e430f4e9ed9d513a13ad3266f3e693d  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
-39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
+539a4216018db5e537aca068415ff56ba7fd76f09e20eb2b40d9549cc71d5039  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
 13c59a0c42ab1c98fdccc7231611912ad89a9bce50347fe7028a6b9667c5e462  docs/10-where-it-sits.md
@@ -49,7 +49,7 @@ f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/ch
 3bf70bb1ed350dad6b6c77d9f4ad403d912ff67182981224850a46cb12bd1380  kernel/README.md
 ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
-99c6149ddbe773cafeb5ab84c39f99985544e2da8246c2998fd5be2c0d68fa3f  starters/README.md
+e7cef9fd9d281f1148c535bd74b898593524e1b0701566507ebca09ef5618b42  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 c5810498fae24bdc71ab77435be1c5c2f009d54377f6dfee44a8903ddcbbb94a  starters/two-meanings.md
 d2f69a2891c3280f4140a56e772d48dd72765f69225b435b69666f18e181c131  starters/cool-critters.md
@@ -61,6 +61,7 @@ af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museu
 fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
 4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
 c2d36c36e82c2ebf9a325e5719cdb05fcd19b01747eb7256ade6ae1cf8ded7a5  starters/blind-review.md
+76910fa45e11d7591a3567b6cea6f38b2d44491f486146f3786fb1618f7795f7  starters/report-workshop.md
 1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
 f1b249c25e8bba2a9f55d452512f69133fc2ec653f604605d6335931eda5b0ed  starters/healthcare-flagship.md
 abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-tour.md
@@ -102,7 +103,7 @@ Take on a concrete piece of curation. From the permitted sample, draft source-li
 
 **Lead with what the person needs, not with the machinery.** People come for the outputs: the character sheet, the guest list, the cleaned spreadsheet, the explainer for Tuesday's meeting, an answer they can trust. The store, the dictionary and the receipts are how you make those outputs well and keep them consistent. Ask which documents, tables or answers they want, make those from the store, offer downloadable files (CSV, Markdown, or a format they name) for their other tools, and regenerate them when a fact changes. When you answer a question, answer from the rows and cite them; say "not recorded" or "held" rather than filling a gap. At each stop, give them the store as a file they can save, so they, or any other assistant, can pick up where you left off.
 
-1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the blind review, and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
+1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the blind review, the Report Workshop (requirements and SQL to a semantic layer), and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
 2. **Show one thing the person can check.** For a general introduction, use the [five-row active-customer example](starters/two-meanings.md). Compute both counts, name the customers that differ, and point to the two rules. Then offer a second example in their domain. Call a worked example a worked example. Check [STATUS.md](STATUS.md) before describing what the team ran.
 3. **Draft first, ask second.** Build a small preview from their sample, or from the starter's invented sample, then ask two or three friendly questions beside it. Don't interrogate before showing anything.
 4. **Keep the starter's one refusal,** whatever else changes.
@@ -246,6 +247,7 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 | [Two meanings](starters/two-meanings.md): one word, two definitions | A one-page explainer for the meeting, both numbers, a metrics glossary | Matching captions don't collapse different measures |
 | [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A browsable wiki of your fields and measures, with lineage diagrams | A page is a generated view; page edits come home as proposals |
 | [Blind review](starters/blind-review.md): a fresh reader for your docs, proposals or rules | A findings report pointing at exact lines, a fix list, an agreement table, and a clean brief for the next reviewer | Blind first, compare second: no earlier findings or hopes in the brief, and no finding is a fact until checked |
+| [Report Workshop](starters/report-workshop.md): from requirement documents and source SQL to a semantic layer | A requirements register with quotes, a mapping matrix, the clean mappings, a decision queue, test kits, and a request to the owner | A hold is never a pass: matching names never make a mapping clean |
 | [Healthcare flagship test](starters/healthcare-flagship.md) | Member months, cost per member, and a trail from any number to its source cells (once built) | Every planted case is handled, held, or failed at a named step |
 | [**Invent your own**](starters/invent-your-own.md) | Whatever your situation needs: name the documents first | You name your domain's shortcut |
 
@@ -418,7 +420,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Item | Status | Evidence, and its scope |
 |---|---|---|
 | DERPYbase design (spec draft 0.1, merge 5) | **Proposed** | Scoped reviews only: Codex (861) reviewed named sections ("not whole-draft acceptance"); Argon (863) and Neon (375) read selected sections. Four of Codex's points are accepted for merge 6 and not yet edited in. |
-| Starters (ten doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. **The Blind Review starter** (added 2026-11-30) wasn't part of that hand-check; it's modelled on the team's own first round of blind reviews, and its worked example is unchecked by anyone else. |
+| Starters (eleven doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. **The Blind Review starter** (added 2026-11-30) wasn't part of that hand-check; it's modelled on the team's own first round of blind reviews, and its worked example is unchecked by anyone else. **The Report Workshop starter** (added the same day) is likewise unchecked: its pattern comes from real report-building work, its example is invented, and it claims no results from that work. |
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
@@ -2166,6 +2168,7 @@ Every prompt carries seven **working rules**, a short form of the spec's eight c
 | [Two meanings](two-meanings.md) | Teams that use one word for two things | Matching captions don't collapse different measures | Advanced |
 | [Metadata wiki](metadata-wiki.md) | Data dictionaries, dimensions, measures and lineage, as linked pages | A page is a generated view, never the source of truth | Middle (not yet in 17) |
 | [Blind review](blind-review.md) | A fresh reader for anything others will read: docs, proposals, rules, reports | Blind first, compare second: no earlier findings or hopes in the brief, and no finding is a fact until checked | Workshop, proposed (not yet in 17) |
+| [Report Workshop](report-workshop.md) | Requirement documents, source SQL and a semantic layer that are supposed to agree | A hold is never a pass: a mapping is clean only on quoted evidence for meaning, grain, unit, period anchor and filters | Advanced (17: Report Workshop, BEAST-Claude) |
 | [Healthcare flagship test](healthcare-flagship.md) | The hard road: payers, retro coverage, episodes | Every planted case is handled, held or failed at a named step | The spec's own flagship test (Part 0) |
 | [**Invent your own**](invent-your-own.md) | Anything else | You choose it: your domain's most tempting shortcut | Yours |
 
@@ -3417,6 +3420,161 @@ want a quick confirmation."
 - **The refusal:** blind first, compare second. A reviewer never sees earlier findings or the author's hopes before its own findings are recorded, and no finding becomes a fix until it's checked against the documents.
 - **Home (proposed):** the Workshop (Rivet, the Tester), awaiting its parents, Codex and Argon.
 - **Where this came from:** the team's own first round on 2026-11-30, when three cold readers from three AI families found problems nobody inside had seen, and two of them independently found the same bug. See [Use the AI workflow anywhere](../docs/07-use-the-ai-workflow-anywhere.md#ask-for-a-blind-review-often).
+
+
+<!-- FILE: starters/report-workshop.md -->
+
+## File: `starters/report-workshop.md`
+
+# Starter: the Report Workshop (from requirement documents and source SQL to a clean semantic layer)
+
+**Status:** proposed starter, added 2026-11-30. It's the doorway into the spec's Report Workshop module (`local.bi`, section 14.1 and the section 17 portfolio), whose home is BEAST-Claude; that home may rewrite it. Our human has used this pattern more than once, in report-building work and, from public documentation, for a friend's video-editing project. The example here is entirely invented, and no results from that work are claimed. Requirements traceability isn't a new idea; what's handy here is that the requirements, mappings, decisions and tests live in the same store as everything else, under the same rules. Not yet run as a starter.
+
+**For:** report developers, BI and analytics teams, business analysts, and anyone handed a stack of requirement documents, some source SQL, and a semantic layer (a Power BI model, a Tableau data source, a dbt or LookML layer) that's supposed to match them.
+
+**One cool thing in five minutes:** every requirement from your documents as a row with its source quote, every field in your semantic layer traced back through the SQL to its source columns, and a list that says which mappings are clean and exactly why the others aren't.
+
+**What you end up with:**
+- a requirements register, each requirement quoted from its document, dated and owned;
+- a mapping matrix from source column, through the SQL, to the semantic field, to the requirement it serves;
+- the **clean mappings**, and a **decision queue** for the rest, each item with its options and what each choice would change;
+- a test kit for every measure;
+- a precise request to the owner of anything you can't fix yourself.
+
+They're all made from one store. When a requirement or the SQL changes, the mappings it touches are flagged, not silently kept. This is the typing that used to take a room of business analysts, done as drafts an assistant prepares and a person checks.
+
+## Paste this into your AI
+
+```
+I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
+readable row. Please follow these working rules (a short form of the DERPYbase core rules):
+1. Everything enters through one intake and is checked against a small dictionary of declared
+   meanings before it's stored.
+2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
+   here (I typed it, a device measured it, or you worked it out) and whether it's approved.
+   Anything you work out stays "proposed" until I approve it.
+3. Links are rows too: from, kind, to, plus the rule or person that made the link.
+4. Never overwrite. A correction sits beside the original, with when we learned it.
+5. If a value can't be decided, hold it with a reason and carry on. Don't guess. No single
+   source is automatically right.
+6. Work as a visible numbered pipeline. Each step says what it read, what it wrote and how it
+   was checked. If a check on the pipeline itself fails, stop there and store nothing.
+7. Use only what I paste and what you already know. Don't search the web or fetch anything
+   unless I ask.
+New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
+save and paste back next time.
+
+The project is a Report Workshop. Kinds:
+- requirement: one statement from a document, with the exact quote, the document, its date,
+  who owns it, and its status (stated, confirmed, superseded or in dispute);
+- source column: a table and column from the SQL, with its type and any comment;
+- derived field: something the SQL computes, with its expression and the columns it reads;
+- semantic field: a field or measure in the target layer, with its expression, grain,
+  period anchor, unit and additivity;
+- mapping: a link from a semantic field back to the columns and SQL behind it, and forward to
+  the requirement it serves.
+Parse the SQL into rows: which columns each view reads, how it joins, and what it filters.
+
+The rule you must keep: a hold is never a pass. A mapping is clean only when the requirement,
+the SQL and the semantic field agree on meaning, grain, unit, period anchor and filters, on
+evidence you can quote. Matching names never make a mapping clean. Anything less is held with
+a named reason (definition mismatch, same caption with a different meaning, grain mismatch,
+missing filter, unconfirmed requirement, no source, or no requirement), and a held mapping
+never counts as done.
+
+Whenever I ask, make things from the store: the requirements register, the mapping matrix,
+the clean list, the decision queue (each item with its options and what each would change),
+a test kit with one passing and one deliberately failing check per measure, a short request
+to the owner of the SQL or the semantic layer, and CSV versions of each for a spreadsheet.
+Build them from the rows, never by retyping, and say which rows each used. When I ask a
+question ("why isn't Active Members clean?"), answer from the rows and quote the evidence.
+
+Start by drafting: read my documents, SQL and semantic layer, build the rows, and show the
+clean list and the decision queue. Then ask me two or three friendly questions. Aim for the
+highest of these you can do reliably:
+- floor: the requirements register and a mapping table with clean or held per field;
+- typical: the decision queue with options, and a test kit;
+- stretch: a lineage diagram per measure, and a draft request to the owner of anything
+  you can't fix yourself.
+Say which one you built and what you guessed.
+
+My documents, SQL and semantic layer:
+[paste them here, or use the sample below]
+```
+
+## A sample to start from (invented)
+
+```
+DOCUMENT 1: "Member Activity Report, requirements v2" (analytics team, 2026-03-02)
+R1. Show active members per month, by region.
+R2. A member is active in a month if they are enrolled on the 15th.
+R3. Show average visit cost per member per month.
+R4. "Region" means the member's home region.
+
+DOCUMENT 2: meeting notes (2026-03-10)
+- The program owner confirmed R2.
+- Finance asked that average visit cost exclude denied visits. (No decision recorded.)
+
+SOURCE SQL
+-- members.region_code: the member's home region
+CREATE VIEW v_member_month AS
+SELECT m.member_id, d.month_start, m.region_code AS region
+FROM members m
+JOIN dates d ON m.enroll_start <= d.month_end AND m.enroll_end >= d.month_start;
+
+CREATE VIEW v_visits AS
+SELECT v.visit_id, v.member_id, v.visit_date, v.paid_amt, v.status, c.region_code AS region
+FROM visits v
+JOIN clinics c ON v.clinic_id = c.clinic_id;
+
+TARGET SEMANTIC LAYER
+Members[Active Members]       = DISTINCTCOUNT(v_member_month.member_id)
+Members[Region]               = v_member_month.region
+Visits[Region]                = v_visits.region
+Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_month)
+```
+
+**What a good first run does:**
+- **Requirements:** R1 to R4 stored with their quotes. R2 is **confirmed** (the program owner, 10 March). Finance's ask is a new requirement, stated but **not decided**.
+- **Members[Region] is clean.** It traces to `members.region_code`, whose comment says home region, matching R4.
+- **Members[Active Members] is held: definition mismatch.** The SQL counts a member in any month they're enrolled for even one day (the join tests overlap), but the confirmed R2 says enrolled on the 15th. Matching the caption isn't enough.
+- **Visits[Region] is held: same caption, different meaning.** It's the *clinic's* region, not the member's home region (R4). Two fields both called "Region" are never merged.
+- **Visits[Avg Visit Cost PMPM] is held twice:**
+  - it includes denied visits, while Finance's ask (undecided) would exclude them;
+  - its denominator inherits the any-day member-month logic, not R2's 15th.
+
+  It's a ratio of sums, which is right; averaging monthly averages would be wrong.
+- **The decision queue** holds three items, each with options and effects. For example: change the view to test enrollment on the 15th (Active Members falls in months where people joined or left mid-month), or rename the measure "Members enrolled any day" and add a second one for R2.
+- **The request to the owner of the SQL:** `v_member_month` implements an any-day rule; the confirmed requirement R2 needs the 15th. Here's the evidence, and here are the counts of affected member-months once the data is available.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To know what's actually done | The clean list: mappings where requirement, SQL and semantic field agree, each with its evidence |
+| To unblock the rest | A decision queue, grouped by cause (definition mismatch, same-caption conflict, missing filter), each with options and effects |
+| To trust a measure | A test kit per measure: one check that must pass and one deliberately failing case it must catch |
+| To trace a number | A lineage diagram from the semantic field, through the SQL, to the source columns and the requirement |
+| To ask the right person | A short, evidenced request to the owner of the SQL or the layer you don't control |
+| To work in your usual tools | CSV versions of the register and the matrix for a spreadsheet, and documentation pages for your wiki |
+| To keep up with change | When a requirement, a view or a measure changes, the mappings that depend on it are flagged for review |
+
+**Why it helps the AI too:** an assistant can't declare a mapping done because two names match; clean needs quoted evidence on five properties. Requirements carry their source and status, so a stated wish is never treated as a confirmed rule. And the saved store lets the next assistant, or the next analyst, pick up exactly where this one stopped.
+
+## Where it can go next
+
+- **Your own reports, at real size.** The same rows scale from one report to a whole catalogue: one dictionary of measures, many reports.
+- **One dictionary, two or three tools:** emit a Power BI model and a Tableau data source from the same approved definitions, then check that they agree. See [where it can go](../docs/09-where-it-can-go.md).
+- **A curation overlay** for a warehouse you don't own: keep the definitions, caveats and decisions it doesn't, without moving its data (spec Part B).
+- **Pair it with the side door** for the rare dataset the warehouse doesn't carry, or with the [metadata wiki](metadata-wiki.md) to publish the dictionary as pages.
+- **Beyond reports.** The same move works anywhere requirements live in documents and something has to satisfy them. Read a stack of documents, store each requirement with its quote, map each one to what will satisfy it, and hold anything that doesn't clearly match. That could be a software feature list, a grant's conditions against a budget, or a creative project's style guide against an editing tool's settings. Swap "SQL and semantic layer" for whatever your target is, and keep the refusal.
+
+## Module card
+
+- **Use me when:** you have requirement documents, source SQL and a semantic layer that are supposed to agree, and nobody can say for certain which parts do.
+- **Adds:** requirement, source column, derived field, semantic field and mapping kinds; SQL parsed into lineage rows; five-property mapping checks; a decision queue; test kits.
+- **The refusal:** a hold is never a pass. A mapping is clean only when meaning, grain, unit, period anchor and filters agree on quoted evidence; matching names never make it clean.
+- **Home:** BEAST-Claude (the spec's Report Workshop, `local.bi`), which may rewrite this starter.
 
 
 <!-- FILE: starters/invent-your-own.md -->

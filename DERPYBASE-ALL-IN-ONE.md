@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:35Z from commit `13bc9f2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:36Z from commit `d3408e9` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -35,7 +35,7 @@ da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-B
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-dfaa8bb8a509a15733995ba57abdcff7241ccc828ae8c221db46d88f4157fbea  docs/10-where-it-sits.md
+78cbedc90f62ce9a8211d40f22de73120780e5790b332d07cedf56fa69fdc71d  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
@@ -738,7 +738,7 @@ A tall table grows fast, and the bitemporal queries on it are heavier than on a 
 - materialise wide, pivoted views for the tools that expect them;
 - use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
 
-The design leaves room for all of these. The store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
+The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 
 ## The hard problems, stated plainly
 

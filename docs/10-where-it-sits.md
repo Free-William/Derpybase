@@ -78,7 +78,7 @@ A tall table grows fast, and the bitemporal queries on it are heavier than on a 
 - materialise wide, pivoted views for the tools that expect them;
 - use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
 
-The design leaves room for all of these. The store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
+The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 
 ## The hard problems, stated plainly
 

@@ -2,7 +2,7 @@
 
 A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
 **Status:**
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
@@ -124,6 +124,16 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 ## Known limits (stated, not hidden)
 
+**Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
+- **Edges skip the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind, without a cardinality check, and without conflict holds. Spec C5 asks for all three. Two sources disagreeing about an edge in one batch are settled by the authority order, whose tiebreak is source name, not a declared rule.
+- **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
+- **Recorded time is supplied by the caller,** with no check that it only moves forward, so a backdated admission could rewrite "what we believed".
+- **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date leaves both rows current.
+- **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
+- **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
+- **A wrong-type value refuses the whole batch.** The starters hold uncertain values and carry on, and a malformed amount such as "$1,20.00" is held there. In the kernel, a type failure is a refusal.
+
+**Other limits:**
 - **In memory only:** `connect()` opens SQLite `:memory:`. The witnesses show behaviour inside one process; persistence across a crash or restart, recovery after an interrupted external effect, and exactly-once delivery to another system are untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.

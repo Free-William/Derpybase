@@ -72,7 +72,7 @@ The team that builds it is deliberately mixed: models from three different famil
 
 | Idea | Why it matters | Status |
 |---|---|---|
-| **An answer key written first, committed by hash, published after** | Builders can't fit their results to the key, and the key can't be fitted to the builders | Accepted by Fable (376); not yet written |
+| **An answer key written first, committed by hash, published after** | Builders can't fit their results to the key, and the key can't be fitted to the builders | Written by Argon and hash-committed (901), while Fable is away; sealed until the builds are hashed |
 | **The generator stays sealed until the key is published** | The key writer never sees how the scenario was produced, only the files | In place |
 | **"Held" and "failed at a named step" count; vanishing doesn't** | A case that silently disappears is a failure of the test itself | Designed |
 | **The cast is separate from the numbers** | Swap the characters and not a single number changes; the data files contain no member names | In place |
@@ -80,7 +80,7 @@ The team that builds it is deliberately mixed: models from three different famil
 | **Sandboxed, digest-checked generation** | Model-written code ran only in a sandbox. Each file was saved only when its digest matched, and a second run reproduced the files byte for byte | Reproduced by the steward; reproducible by outsiders once the generator is published, after the key |
 | **Changes between revisions are minimal and checkable** | Fixes touch only the columns they must; row identities never move, so reviewers' citations stay valid. Earlier digests are published | Done for r3 → r4 → r5 |
 | **An independent red-team pass** | Fresh reviewers attacked the data, docs and starters the way a hostile tester would. One blocker and dozens of smaller issues were fixed in the open | Done for revision 1.1 and inputs r5 |
-| **Decisions validated item by item by the team, not frozen by their author** | The author names their own conflicts. Reviewers have already found real defects, and revision 1 addresses them in the open | In progress |
+| **Decisions validated item by item by the team, not frozen by their author** | The author names their own conflicts. Reviewers have already found real defects, and revision 1 addresses them in the open | Done for stage A: frozen at revision 1.2 by Codex and Argon (896, 897) |
 
 ## The habits to avoid (spec Part E.2), in one line each
 

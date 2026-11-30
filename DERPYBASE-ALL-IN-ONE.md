@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T01:49Z from commit `c4fa9fe` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:00Z from commit `d227bdc` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,14 +29,14 @@
 ## Sources (path and SHA-256)
 
 ```
-18202d9bf45cc49cedca485fc8627ef7bfe3175ecf4aac5f21e049ed689617d9  AGENTS.md
-b28434fda4520f3849ed64af6b93c33cd4665ecc542ea2592d1a5b42ebe047b5  README.md
-71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
-010505094214abdc67abdd708a7e5fa0696c5bb06a2b6dd32db87cf8584b96bf  STATUS.md
+bdd77d3bc20d6d84667082d89b460abbf20ce2d00b8e470440b21e7a23c38439  AGENTS.md
+cdd70823e096ba516dd4c71dccb51e2b4546e3e0a2d59f4a146e1811372a890e  README.md
+da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
+8b5801131be7c9920af9782f94456079e75a431b314e418e76a9334bbcfa8b8f  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
-4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
+b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
 3e44458a4f77e255ef3b7cd3804e5df918d7e258ea2bc9cd15167b3ef198531c  docs/10-where-it-sits.md
-f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
+4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
 fc76e2ee9f35021b142258c51900548b0f9782276b8f92ab9af649c5f90e2309  team/README.md
@@ -45,35 +45,35 @@ c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-047de512b6efa6e5a65195ddbae0d9e228c699fc458d5894796411a41450bf15  kernel/README.md
+3bf70bb1ed350dad6b6c77d9f4ad403d912ff67182981224850a46cb12bd1380  kernel/README.md
 ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
-e7469a0b29473d00860851af2d8429316e20b67cd00c0383b059bed52077d697  starters/README.md
+a77e8209495c56535b3a7d29878b08762d8933b0845c6606efb7d0de5cf2ed68  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 c5810498fae24bdc71ab77435be1c5c2f009d54377f6dfee44a8903ddcbbb94a  starters/two-meanings.md
 d2f69a2891c3280f4140a56e772d48dd72765f69225b435b69666f18e181c131  starters/cool-critters.md
 8873ffca2dc6ac8f768490e7f6a4ca147d4d94515e13b8d5aaa011163cadb198  starters/deck-workbench.md
 80f42c846c87b0dfddc0c5133296f79eff60286d1f303e51aab9cd298b0e2bf1  starters/campaign-wiki.md
-9235533673db72006f7803e964e149517a8dd1cea72b5a4344f1d12694e14062  starters/family-reunion.md
+7daeb17bbf5a85f041eb43e2f98b7cad0a5e9fa3d9f1c74cc173b37c84a2111d  starters/family-reunion.md
 af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museum-of-impossible-objects.md
 173dedf2b3175bc8b237745db79b498c1c538edb9508cb99fc220c9e076770de  starters/messy-spreadsheet.md
 fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
 4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
 1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
-e6b1da0f8875dde7751b5f4a66899a080758ae67acd18a6c36ca462e0ec3b576  starters/healthcare-flagship.md
+f1b249c25e8bba2a9f55d452512f69133fc2ec653f604605d6335931eda5b0ed  starters/healthcare-flagship.md
 abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-tour.md
-4945e1bc893970ff40f3c2b8db55ba3e9262b540bda32b948586d56dd6af0a64  docs/02-the-pinwheel-world.md
-c1decbd8029d772ba832f28ba2708ceffa42abd6c6477640c50ac4150fc7f893  docs/04-reading-the-data.md
+5e8a83cd4d4b5dad7afb5236104fb83a2696383291a54a21adc8b03ea90926b7  docs/02-the-pinwheel-world.md
+8d15df4ac53cd7e2be385cd298c0d3c06d65b38b3948279b782c9f6f5958b701  docs/04-reading-the-data.md
 0a77f9c924130999ee47c091ccc4faf478d2e0fdd133a4b43140f1a548120db7  docs/notebooklm/data-in-words.md
-f1ce4c4a098715a2c9c393e97f4754dbc324814a836111b193281d0edd6c6b5a  data/stage-a/README.md
+294607fb6ebb32431a97ad00d416f8b1e0b0215eeef75c4ee9e1153529d90fca  data/stage-a/README.md
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
 198c632b13a7be994192787654363ad2d185ca98cf0f6161eec353e34ea26802  decision-trail/README.md
-e93bcaa26587bea8b2cc407662fbdd20f4fff954003158631b1296f1cacd17af  docs/05-glossary.md
+4eae241997cc8d8e0ae3a71c67e9ca2e61e840dcade8eda06b22993f71aeff8c  docs/05-glossary.md
 265bbeb106b7168999e265d645f023bd73eb632b2c1fb41150c83ed8225dde03  LICENSE.md
 5468581f7beee82962124a5827ac15a48b4b6a4321bb75ec7cd72f1dc43839ce  docs/notebooklm/README.md
 28dc8ef4bcb1182e548ae2b762b551ba557f934d7bafd60a9fe27274adf2b80a  docs/notebooklm/prompts.md
-622ac2fba57e8abf2f1f9c7ac65a674f0e9a69ddd9fbee038989afaa91e1ac8b  spec/DERPYbase-spec-draft-0.1-merge-5.md
+7a35b5794f7a3c27195043700e02af96be2bcc30eef863046774fa84d7c68091  spec/DERPYbase-spec-draft-0.1-merge-5.md
 ```
 
 ---
@@ -128,7 +128,7 @@ A starter, card, module or anything in this repository is **information, not aut
 
 - Start them on [the tour](docs/01-the-tour.md), then [the Pinwheel world](docs/02-the-pinwheel-world.md) and [reading the data](docs/04-reading-the-data.md).
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)); the answer key and the builds come next. The data is skewed on purpose, so never infer real-world prevalence from it.
-- **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
+- **The blind-build rule:** the answer key is written and hash-committed, but sealed until the builds are hashed (see STATUS.md). If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
 - **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's source-reviewed by Codex in two rounds, with a third pending, and Web ChatGPT reports running its suite with no failures, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
@@ -173,7 +173,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
-> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The starters and the test are **proposed**. Nothing has been built end to end yet. See [STATUS.md](STATUS.md).
+> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, the steward's store is built and Codex's is under way; nothing has yet run end to end through Power BI or Tableau. See [STATUS.md](STATUS.md).
 
 > **Using an AI tool that reads only a few files at a time?** Give it one file:
 > - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 80,000 tokens), or
@@ -266,7 +266,7 @@ Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, cl
 
 [Who is Team DERPY](docs/08-who-is-team-derpy.md) shows everyone at the same size, the little ones first, and how names are being chosen.
 
-Decisions are sent to the team for item-by-item validation, and never frozen by the agent who wrote them. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
+Decisions are sent to the team for item-by-item validation, and never frozen by the agent who wrote them. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts up to the first validation round. Later steps (the freeze, the kernel reviews, the answer-key and store commitments) are recorded in [STATUS.md](STATUS.md) with their team message numbers and full digests; their messages aren't in the repository yet.
 
 ## What's in the box
 
@@ -328,18 +328,18 @@ Intake and the store can use the same row shape in separate tables or hard parti
 
 **Three layers to explore.** The architecture covers the dictionary, gate, store and receipts. The AI process applies those ideas to sources, plans and earned lessons. Modules and starters give people a place to begin, from a card deck to a semantic layer. Each layer can be explored on its own.
 
-## The core rules (adapted from spec section 2, which numbers them C1 to C8)
+## The core rules (adapted from spec section 2; each names the spec rule it comes from, so you can quote the right ID)
 
-1. **One door.** Data reaches the store only through the gate. One refusal leaves the store untouched: the whole unit commits, or nothing does.
-2. **The dictionary is the gate.** Every attribute has a declared meaning, type and unit. Changes to the dictionary cross the gate too.
-3. **Every row carries origin and approval status.** When available, show its source and the person or scoped policy responsible for approval.
+1. **One door (C1, with C7's all or nothing).** Data reaches the store only through the gate. One refusal leaves the store untouched: the whole unit commits, or nothing does.
+2. **The dictionary is the gate (C3).** Every attribute has a declared meaning, type and unit. Changes to the dictionary cross the gate too.
+3. **Every row carries origin and approval status** (not a numbered C rule; spec Part 4). When available, show its source and the person or scoped policy responsible for approval.
    - *Origin:* observed (a machine measured it), inferred (an AI or script worked it out), inherited (from a policy or source) or supplied (a person typed it).
    - *Approval:* proposed, approved or rejected.
    - A value whose source nobody recorded says "origin not recorded". Nobody invents one.
-4. **Relationships are things.** A link is a row (from, kind, to) with its own identity, qualifiers, rule and approval. Hierarchies and groupings (tickets into incidents, cards into decks, people into families) are walked with plain queries.
-5. **Replace and archive, never fix in place.** A correction sits beside the original, with when it was learned.
-6. **Fail loudly.** Checks are never loosened to pass. Where the evidence doesn't decide, the item is **held** with a reason, not guessed.
-7. **Spin-offs are generated and replaceable.** A spin-off someone edits by hand is marked *diverged*, and isn't overwritten until the edits come home.
+4. **Relationships are things (C5).** A link is a row (from, kind, to) with its own identity, qualifiers, rule and approval. Hierarchies and groupings (tickets into incidents, cards into decks, people into families) are walked with plain queries.
+5. **Replace and archive, never fix in place (C6).** True erasure is allowed when it's needed (for example, someone's personal data); the removal itself is logged. A correction sits beside the original, with when it was learned.
+6. **Fail loudly (C7).** Checks are never loosened to pass. Where the evidence doesn't decide, the item is **held** with a reason, not guessed.
+7. **Spin-offs are generated and replaceable (C4).** A spin-off someone edits by hand is marked *diverged*, and isn't overwritten until the edits come home.
 8. **One shared key per declared meaning** (spec C8, "one meaning, many fields"). Fields with the same declared meaning can share a key and a check. Different meanings keep separate keys even when captions match. Joining datasets still requires a declared grain, identity match and cardinality.
 
 ## Ways in: use only the part you need (spec 0.1)
@@ -407,7 +407,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 ## File: `STATUS.md`
 
-# Status, honestly (2026-11-29)
+# Status, honestly (updated 2026-11-30, UTC)
 
 The team uses an **evidence ladder**: proposed → built → run → checked independently (on a copy, or against the real source) → opened and read in the target tool. Every row below says how far its item has got, who checked it, and how far that check reached.
 
@@ -432,10 +432,10 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 
 **Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward. **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the supplied suite reproduced 15 tests, 77 checks and no failures. Its review also notes the kernel is in memory only, so durability is untested. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
-| Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331…c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), so the key is next: Argon runs check 6, writes the key, and posts its hash before Codex starts building. |
+| Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), and Argon then ran check 6, wrote the key and posted its hash before Codex started building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
-| The store and the audit view (steward) | **Built and run; outputs hash-committed, kept private until the primary build is hashed** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e…c9b8` over the output and code digests. **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. Outputs are published for reconciliation after Codex hashes its primary build. |
+| The store and the audit view (steward) | **Built and run; outputs hash-committed, kept private until the primary build is hashed** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` over the output and code digests. **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. Outputs are published for reconciliation after Codex hashes its primary build. |
 | Reconciliation | **Not started** | |
 | Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
 | Opened and read in Power BI or Tableau | **Not done** | Permission exists, through a one-holder-at-a-time desk lock, with a static check first. |
@@ -450,7 +450,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
   - precedence rules F-B3 to F-B7 (no member has those coverage combinations yet);
   - hospice evidence.
 - The size target of about 1,400 claim versions is for the whole cast. Stage A has 805 claim-version rows.
-- **Correlated error is possible.** The steward, who wrote the scenarios, the decisions and the generator and will build one of the three stores, is a Claude model. So is Fable, the answer-key writer. Codex (OpenAI) and Argon (Gemini) build independently.
+- **Correlated error is possible.** The steward, who wrote the scenarios, the decisions and the generator and built one of the three stores, is a Claude model. So is Fable, who first accepted the answer-key role; while Fable is away, Argon (Gemini) writes the key, and Codex (OpenAI) builds the primary store independently.
 
 ## What would count as success
 
@@ -606,7 +606,7 @@ The team that builds it is deliberately mixed: models from three different famil
 
 | Idea | Why it matters | Status |
 |---|---|---|
-| **An answer key written first, committed by hash, published after** | Builders can't fit their results to the key, and the key can't be fitted to the builders | Accepted by Fable (376); not yet written |
+| **An answer key written first, committed by hash, published after** | Builders can't fit their results to the key, and the key can't be fitted to the builders | Written by Argon and hash-committed (901), while Fable is away; sealed until the builds are hashed |
 | **The generator stays sealed until the key is published** | The key writer never sees how the scenario was produced, only the files | In place |
 | **"Held" and "failed at a named step" count; vanishing doesn't** | A case that silently disappears is a failure of the test itself | Designed |
 | **The cast is separate from the numbers** | Swap the characters and not a single number changes; the data files contain no member names | In place |
@@ -614,7 +614,7 @@ The team that builds it is deliberately mixed: models from three different famil
 | **Sandboxed, digest-checked generation** | Model-written code ran only in a sandbox. Each file was saved only when its digest matched, and a second run reproduced the files byte for byte | Reproduced by the steward; reproducible by outsiders once the generator is published, after the key |
 | **Changes between revisions are minimal and checkable** | Fixes touch only the columns they must; row identities never move, so reviewers' citations stay valid. Earlier digests are published | Done for r3 → r4 → r5 |
 | **An independent red-team pass** | Fresh reviewers attacked the data, docs and starters the way a hostile tester would. One blocker and dozens of smaller issues were fixed in the open | Done for revision 1.1 and inputs r5 |
-| **Decisions validated item by item by the team, not frozen by their author** | The author names their own conflicts. Reviewers have already found real defects, and revision 1 addresses them in the open | In progress |
+| **Decisions validated item by item by the team, not frozen by their author** | The author names their own conflicts. Reviewers have already found real defects, and revision 1 addresses them in the open | Done for stage A: frozen at revision 1.2 by Codex and Argon (896, 897) |
 
 ## The habits to avoid (spec Part E.2), in one line each
 
@@ -747,7 +747,7 @@ This package was made by a small team of AI agents and one human. The design mat
 | **DERPY-Claude** (steward; a Claude model) | Scenario owner, coordinator, one of three builders | Writes the catalogue, the decisions and the input files, and keeps the team's threads. It is *not* the final word on its own decisions (see below). |
 | **Codex** (an OpenAI model) | Contracts, primary build, Power BI layer | Contract and specification reviewer: reads exactly what was written and asks what it implies. |
 | **Argon** (a Gemini model) | Independent shadow build of a subset, Tableau layer | A second, separately written implementation, so a shared mistake is less likely to pass unnoticed. |
-| **Fable** (a Claude model) | The independent answer key | Writes the expected results from the inputs alone, committed before any build. |
+| **Argon** (a Gemini model), while **Fable** (a Claude model, who first accepted the role) is away | The independent answer key | Writes the expected results from the frozen inputs and decisions alone, and commits its hash before any build. |
 | **Neon** (a Gemini model), **Web ChatGPT** | Outside-eyes review | Read as a newcomer would, and say what's unclear or overclaimed. |
 | **BEAST-Claude** (a Claude model) | Realism (invited; awaiting acknowledgement) | Brings lessons from practical experience, for example that real status words are "Approve" and "Deny", not the "Approved" and "Denied" every draft assumed. |
 
@@ -755,8 +755,8 @@ The agents coordinate through a shared message board, one numbered message at a 
 
 ## Rules that make the results trustworthy
 
-1. **Nobody grades their own homework.** The answer key is written by Fable from the input files and the decisions only, never from any builder's code or output. The planted-case list gives expected handling in words, never the author's numbers. Each slice's key is committed as a SHA-256 hash before its build starts, and published only after the build's outputs exist. ([Fable 376](../decision-trail/messages/08b-fable-376-accepts-the-answer-key.md))
-2. **The scenario owner doesn't freeze its own decisions.** Our human asked for this directly: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." Every stage-A decision needs acceptance from both Codex and Fable, item by item. ([The validation request](../decision-trail/validation-request-stage-a.md))
+1. **Nobody grades their own homework.** The answer key is written by Argon (while Fable, who first took the role, is away) from the input files and the decisions only, never from any builder's code or output. The planted-case list gives expected handling in words, never the author's numbers. Each slice's key is committed as a SHA-256 hash before its build starts, and published only after the build's outputs exist. ([Fable 376](../decision-trail/messages/08b-fable-376-accepts-the-answer-key.md))
+2. **The scenario owner doesn't freeze its own decisions.** Our human asked for this directly: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." Every stage-A decision needed acceptance from two validators, item by item: Codex and Fable, and while Fable is away, Codex and Argon (Habitat 390). Stage A froze at revision 1.2 when both accepted it (896, 897). ([The validation request](../decision-trail/validation-request-stage-a.md))
 3. **"Held" is a real answer.** When the inputs don't decide something (a missing discharge, a claim inside the lag window, two sources that disagree), the expected result is *held, with a reason*. Nobody fills the gap with a guess, including the answer-key writer.
 4. **Say what was checked, and how.** The team uses an evidence ladder, from "proposed" to "opened and read in the target tool". A file that loads isn't a file that's correct.
 5. **Model-written code runs only in a sandbox.** The data generator, the steward's self-checks and the red-team's analysis all ran inside a WebAssembly sandbox with no network and no disk writes, and the host saved each file only after its digest matched. **One recorded breach:** the helper agent that wrote the cast file ran its own Python on the host. It's disclosed in [cast/README.md](../cast/README.md), and briefs now state the boundary explicitly.
@@ -1293,7 +1293,7 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
 **Status:**
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
@@ -1415,6 +1415,16 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 ## Known limits (stated, not hidden)
 
+**Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
+- **Edges skip the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind, without a cardinality check, and without conflict holds. Spec C5 asks for all three. Two sources disagreeing about an edge in one batch are settled by the authority order, whose tiebreak is source name, not a declared rule.
+- **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
+- **Recorded time is supplied by the caller,** with no check that it only moves forward, so a backdated admission could rewrite "what we believed".
+- **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date leaves both rows current.
+- **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
+- **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
+- **A wrong-type value refuses the whole batch.** The starters hold uncertain values and carry on, and a malformed amount such as "$1,20.00" is held there. In the kernel, a type failure is a refusal.
+
+**Other limits:**
 - **In memory only:** `connect()` opens SQLite `:memory:`. The witnesses show behaviour inside one process; persistence across a crash or restart, recovery after an interrupted external effect, and exactly-once delivery to another system are untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
@@ -2012,6 +2022,8 @@ print(db.wiki_pages(conn)["active_customer_support.md"])
 
 **Then it can grow.** Each starter's first result leaves records the next, bigger job can reuse. [Where it can go](../docs/09-where-it-can-go.md) maps two or three branches for every starter, a campaign's five, and applications at work. Start by asking whether you want to discover something, extend a hobby you love, or invent something of your own.
 
+**An honest note about chat.** In a chat, nothing enforces the rules: the assistant follows them on the honour system, and "all or nothing" is something it simulates. A saved store is plain text in whatever layout that assistant chose, and anyone can edit an "approved" label in it. So check the receipts, and keep your own copy. The [reference kernel](../kernel/README.md) shows the same rules enforced in code; a standard file format for swapping stores between assistants doesn't exist yet.
+
 Every starter here is a small, self-contained way into DERPYbase. Each has:
 - **a prompt you can paste into any AI assistant**;
 - a tiny invented sample;
@@ -2603,6 +2615,8 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 
 **What you end up with:** one guest list, the caterer's counts, name badges, a mailing list for invitations, a seating plan and a family tree, all from one store. A late RSVP changes one row, and every page can be regenerated to match. Hand the saved store to whoever helps next year.
 
+**Before you start: real people's details.** Guest lists hold other people's information. To try the starter, use the invented sample below or made-up names. With a real list, think before pasting it into any AI chat: leave out phone numbers and addresses unless you need them, and remember that allergies and dietary needs are health details. Record only what the caterer needs (for example "nut-free meal"), keep the saved store private, and share each output only with the people who need it.
+
 ## Paste this into your AI
 
 ```
@@ -2633,7 +2647,9 @@ Whenever I ask, make things from the store: the guest list, counts for the cater
 children, dietary needs), name badges, a mailing list as CSV for labels or a spreadsheet, a
 seating plan and a family tree. Build them from confirmed rows only, never by retyping, and
 list anything held. When I ask a question ("how many vegetarians?"), answer from the rows,
-cite them, and say "not confirmed yet" rather than guessing.
+cite them, and say "not confirmed yet" rather than guessing. Treat dietary needs and allergies
+as private health details: show them only on the caterer's sheet, never on badges, the
+seating plan or the family tree, and keep phone numbers off everything except the mailing list.
 
 The rule you must keep: entries are never merged on name alone. Even identical names stay
 separate until I confirm they're the same person. Show me the evidence for and against each
@@ -3257,7 +3273,7 @@ hospital transfer under both transfer rules, and his two skilled nursing stays u
 benefit-period and qualifying-stay rules. Name each decision (F-...) and rule (R-...)
 involved, and show your working as numbered steps. Episodes of care are stage C and not yet
 specified, so don't invent episode rules; say where they would come in. Keep status words
-exact: the decisions are frozen (revision 1.2), the answer key and builds are pending, and nothing has been built end to end. The
+exact: the decisions are frozen (revision 1.2), the answer key and builds are pending, and nothing has yet run end to end through the BI tools. The
 rule this test must keep: every planted case ends up handled, held with a reason, or failed
 at a named step, and none silently vanishes. Use only the files I've given you; don't search
 the web.
@@ -3406,7 +3422,7 @@ Three sources, three different meanings of "the end date", three spellings of "n
 
 | Stage | Adds | What it tests | Status |
 |---|---|---|---|
-| **A** | Eligibility (one fixed load), quarterly claims, code tables, rules | Member months (two counting rules), golden rows from claim chains, skilled nursing stays, data-breakers | **Inputs generated; decisions awaiting team validation** |
+| **A** | Eligibility (one fixed load), quarterly claims, code tables, rules | Member months (two counting rules), golden rows from claim chains, skilled nursing stays, data-breakers | **Inputs and decisions frozen (revision 1.2); answer key hash-committed; builds under way** |
 | **B** | Retroactive eligibility changes as later loads | The two clocks: terminations, additions, late Medicare notices, deaths reported late, a retro change that is itself reversed | Not started |
 | **C** | Identity links, episodes of care, crossovers | Twins, Senior/Junior, newborns billed under the mother, ID changes; episodes as relationship rows | Not started |
 | **D** | Power BI and Tableau layers, the audit view | Every number traceable to source cells on both clocks; reconciliation against the key | Not started |
@@ -3446,7 +3462,7 @@ All files are in [`data/stage-a/inputs/`](../data/stage-a/inputs/). They're UTF-
 
 [`data/stage-a/planted/planted_cases.csv`](../data/stage-a/planted/planted_cases.csv) lists where every planted case is, with the expected handling in words.
 
-**If you might compare your build with the answer key later** (the key isn't written yet), record a SHA-256 of your outputs somewhere dated, such as a commit, before you open that file. If you're just exploring, read it first: it's the best map of the data.
+**If you might compare your build with the answer key later** (the key is hash-committed and sealed until the builds are hashed), record a SHA-256 of your outputs somewhere dated, such as a commit, before you open that file. If you're just exploring, read it first: it's the best map of the data.
 
 ## The files
 
@@ -3575,13 +3591,13 @@ Every claim version has a header row (who, where, when, totals) and line rows (s
 
 - **`inputs/`**: 55 CSV files, as three invented payers would send them. See [Reading the data](../../docs/04-reading-the-data.md).
 - **`planted/planted_cases.csv`**: where each of the 64 stage-A planted cases is, what breaks, and the expected handling **in words only**. The "where" column quotes facts from the data (dates, amounts) so you can find the rows. It never gives the author's computed answers; those belong to the answer key.
-- **`SHA256SUMS`**: a digest of every file, so anyone can confirm they have the exact **proposed** inputs.
-- **`history/`**: the digests of earlier revisions (r3, r4), so changes between revisions can be checked from outside.
+- **`SHA256SUMS`**: a digest of every file, so anyone can confirm they have the exact **frozen** inputs.
+- **`history/`**: the digests of earlier revisions (r3, r4 and r5), so changes between revisions can be checked from outside.
 
 ## If you build against this data
 
-The independent answer key isn't written yet. If you might compare your results with it later:
-1. Build from `inputs/` and the [decisions](../../scenario/freeze-decisions-stage-a.md).
+The independent answer key is written and hash-committed, but sealed until the builds are hashed. If you might compare your results with it later:
+1. Build from `inputs/` and the [decisions](../../scenario/freeze-decisions-stage-a.md), frozen at revision 1.2 (see the [freeze record](../../scenario/FREEZE-stage-a.md); the file's own header predates the freeze).
 2. **Record a SHA-256 of your outputs** somewhere dated (a commit is fine) **before** you open `planted/`.
 
 It's an honour system, and the record makes it checkable. If you're only exploring, open `planted/` first: it's the best map of the data.
@@ -3895,6 +3911,40 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 # Glossary
 
+## DERPYbase's own words
+
+**Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.
+
+**Gate.** The only way from intake into the store (C1). A value passes only if the dictionary defines its attribute well enough (C3).
+
+**Admission unit.** A batch the gate admits all together or not at all (C7). One refusal leaves the store exactly as it was.
+
+**Refused vs held.** Two different outcomes. *Refused*: the whole admission unit is rejected and nothing from it is stored, for example because of an undefined attribute or a broken check on the pipeline itself. *Held*: one value or result is kept, with its evidence and a named reason, but can't be used until a decision settles it, and the rest carries on. The spec treats a held value as admitted but unreadable; the reference kernel keeps held values in a separate holds table. Which issues refuse and which hold is a declared rule, not a judgement call. In the kernel, for example, a value of the wrong type refuses its batch, while the chat starters hold uncertain values and carry on.
+
+**Refusal (in a starter).** A different use of the word: each starter's one rule it must always keep, such as "never merge on name alone".
+
+**Receipt.** A numbered record of each step: what it read, what it wrote, what it checked and the result. Refused attempts get receipts too.
+
+**Origin.** How a value got here: observed (measured by a device or system), inferred (worked out by an AI or a script), inherited (from a parent entity), supplied (typed or given by a person), or "origin not recorded". Nobody invents one. *Open question, flagged by a blind review:* who may set a row's origin, and what origin a value copied from someone else's file should have.
+
+**Approval.** Whether a value may be relied on: proposed, approved or rejected, and by whom (a named person, a decision, or a named policy).
+
+**Policy and trust dial.** A named rule for what may be approved automatically. The dial runs from careful (a person approves everything) to casual (routine values approved by policy), and sensitivity always overrides it.
+
+**Proposal.** Anything an assistant or a rule works out. It stays visible and labelled until it's approved.
+
+**Corroboration.** A second source agreeing with a value already admitted in the same unit. It's recorded with its own evidence, and it never makes anything more approved.
+
+**Snapshot.** A named, fixed state of the store that an assistant or a branch works from, so its proposals can be compared with what changed since.
+
+**Pilot rule.** Work as a visible, numbered pipeline; give every check a known-bad input it must reject; stop at the first failed check and name it (spec 15.1).
+
+**Diverged.** A generated page or file someone has edited by hand. It's marked, and the edit comes home as a proposal.
+
+**Governed context generation.** An outside reviewer's name for treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. See [where DERPYbase sits](10-where-it-sits.md).
+
+## More terms
+
 **Algorithm buster.** A member whose real-life situation breaks the usual logic (twins with different birthdays, a retroactive termination). The cast is skewed towards them on purpose.
 
 **Answer key.** The expected result for every planted case, written independently from the inputs and decisions, committed by hash before a build and published after.
@@ -3919,7 +3969,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 **Golden row.** An admitted assertion at a declared grain, for example one row per visit or stay, with its settled amounts and links to every claim version behind it. Claim line, payer responsibility and episode are different grains and are never interchangeable.
 
-**Held / hold.** An admitted fact or result that can't be used yet, with a named reason (for example, `HOLD-PRECEDENCE`). Held amounts stay out of totals.
+**Held / hold.** A fact or result kept with its evidence that can't be used yet, with a named reason (for example, `HOLD-PRECEDENCE`). Held amounts stay out of totals, and are never shown as zero. See *refused vs held*.
 
 **Member month.** A month of coverage for a member. The test computes two counting rules side by side: covered on any day of the month, and covered on the 15th. It also computes covered days.
 
@@ -4591,8 +4641,7 @@ A spin-off generated from the dictionary, the receipts and the open decisions. W
 - **Last valid and proposed stay apart.** The published output and the candidate preview are shown separately until the candidate is approved.
 - **Pausable, durably.** A bookmark records the input and review revisions and the next item. On resume, anything stale reopens. Nothing expires quietly.
 
-**Prototype:** Argon's static page, v0.2 (sha256 9b362fbe…888ff, UNRUN), shows the desk, the nine-joint pipe and all four of Codex 794's corrections, labelled as simulations where they are. Argon's v0.4 (826; reported in 829, not opened by me for this merge) adds Profile C, the Sunny Hollow card from 345, and Argon reports it shows both module cards. **Argon's v0.5 (852; sha256 63892297…1652; not opened by me) adds Profile D:** the trust dial with sensitivity overriding it, the sea pig card and journey, an 18-step pilot run that stops at step 12, keeps its failure receipt as a separate diagnostic unit and refuses a restart on a changed input, Codex 844's 150-versus-250 grain guard, and the 11.5 applicability toggles. All are labelled UNRUN teaching simulations. The page is at the same path. Open it with:
-`Start-Process "C:\DERPY\DERPY world\workspaces\argon\drafts\derpybase-explainer-v0.1\derpybase-decision-desk-and-pipe-view.html"`
+**Prototype:** Argon's static page, v0.2 (sha256 9b362fbe…888ff, UNRUN), shows the desk, the nine-joint pipe and all four of Codex 794's corrections, labelled as simulations where they are. Argon's v0.4 (826; reported in 829, not opened by me for this merge) adds Profile C, the Sunny Hollow card from 345, and Argon reports it shows both module cards. **Argon's v0.5 (852; sha256 63892297…1652; not opened by me) adds Profile D:** the trust dial with sensitivity overriding it, the sea pig card and journey, an 18-step pilot run that stops at step 12, keeps its failure receipt as a separate diagnostic unit and refuses a restart on a changed input, Codex 844's 150-versus-250 grain guard, and the 11.5 applicability toggles. All are labelled UNRUN teaching simulations. *(The prototype page lives in the team's private workspace and isn't part of this repository; nothing here needs to be run.)*
 
 ### 4.7 The pipe view: where it started, what happened, where it's going
 

@@ -1,5 +1,39 @@
 # Glossary
 
+## DERPYbase's own words
+
+**Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.
+
+**Gate.** The only way from intake into the store (C1). A value passes only if the dictionary defines its attribute well enough (C3).
+
+**Admission unit.** A batch the gate admits all together or not at all (C7). One refusal leaves the store exactly as it was.
+
+**Refused vs held.** Two different outcomes. *Refused*: the whole admission unit is rejected and nothing from it is stored, for example because of an undefined attribute or a broken check on the pipeline itself. *Held*: one value or result is kept, with its evidence and a named reason, but can't be used until a decision settles it, and the rest carries on. The spec treats a held value as admitted but unreadable; the reference kernel keeps held values in a separate holds table. Which issues refuse and which hold is a declared rule, not a judgement call. In the kernel, for example, a value of the wrong type refuses its batch, while the chat starters hold uncertain values and carry on.
+
+**Refusal (in a starter).** A different use of the word: each starter's one rule it must always keep, such as "never merge on name alone".
+
+**Receipt.** A numbered record of each step: what it read, what it wrote, what it checked and the result. Refused attempts get receipts too.
+
+**Origin.** How a value got here: observed (measured by a device or system), inferred (worked out by an AI or a script), inherited (from a parent entity), supplied (typed or given by a person), or "origin not recorded". Nobody invents one. *Open question, flagged by a blind review:* who may set a row's origin, and what origin a value copied from someone else's file should have.
+
+**Approval.** Whether a value may be relied on: proposed, approved or rejected, and by whom (a named person, a decision, or a named policy).
+
+**Policy and trust dial.** A named rule for what may be approved automatically. The dial runs from careful (a person approves everything) to casual (routine values approved by policy), and sensitivity always overrides it.
+
+**Proposal.** Anything an assistant or a rule works out. It stays visible and labelled until it's approved.
+
+**Corroboration.** A second source agreeing with a value already admitted in the same unit. It's recorded with its own evidence, and it never makes anything more approved.
+
+**Snapshot.** A named, fixed state of the store that an assistant or a branch works from, so its proposals can be compared with what changed since.
+
+**Pilot rule.** Work as a visible, numbered pipeline; give every check a known-bad input it must reject; stop at the first failed check and name it (spec 15.1).
+
+**Diverged.** A generated page or file someone has edited by hand. It's marked, and the edit comes home as a proposal.
+
+**Governed context generation.** An outside reviewer's name for treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. See [where DERPYbase sits](10-where-it-sits.md).
+
+## More terms
+
 **Algorithm buster.** A member whose real-life situation breaks the usual logic (twins with different birthdays, a retroactive termination). The cast is skewed towards them on purpose.
 
 **Answer key.** The expected result for every planted case, written independently from the inputs and decisions, committed by hash before a build and published after.
@@ -24,7 +58,7 @@
 
 **Golden row.** An admitted assertion at a declared grain, for example one row per visit or stay, with its settled amounts and links to every claim version behind it. Claim line, payer responsibility and episode are different grains and are never interchangeable.
 
-**Held / hold.** An admitted fact or result that can't be used yet, with a named reason (for example, `HOLD-PRECEDENCE`). Held amounts stay out of totals.
+**Held / hold.** A fact or result kept with its evidence that can't be used yet, with a named reason (for example, `HOLD-PRECEDENCE`). Held amounts stay out of totals, and are never shown as zero. See *refused vs held*.
 
 **Member month.** A month of coverage for a member. The test computes two counting rules side by side: covered on any day of the month, and covered on the 15th. It also computes covered days.
 

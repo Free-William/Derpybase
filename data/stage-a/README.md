@@ -2,13 +2,13 @@
 
 - **`inputs/`**: 55 CSV files, as three invented payers would send them. See [Reading the data](../../docs/04-reading-the-data.md).
 - **`planted/planted_cases.csv`**: where each of the 64 stage-A planted cases is, what breaks, and the expected handling **in words only**. The "where" column quotes facts from the data (dates, amounts) so you can find the rows. It never gives the author's computed answers; those belong to the answer key.
-- **`SHA256SUMS`**: a digest of every file, so anyone can confirm they have the exact **proposed** inputs.
-- **`history/`**: the digests of earlier revisions (r3, r4), so changes between revisions can be checked from outside.
+- **`SHA256SUMS`**: a digest of every file, so anyone can confirm they have the exact **frozen** inputs.
+- **`history/`**: the digests of earlier revisions (r3, r4 and r5), so changes between revisions can be checked from outside.
 
 ## If you build against this data
 
-The independent answer key isn't written yet. If you might compare your results with it later:
-1. Build from `inputs/` and the [decisions](../../scenario/freeze-decisions-stage-a.md).
+The independent answer key is written and hash-committed, but sealed until the builds are hashed. If you might compare your results with it later:
+1. Build from `inputs/` and the [decisions](../../scenario/freeze-decisions-stage-a.md), frozen at revision 1.2 (see the [freeze record](../../scenario/FREEZE-stage-a.md); the file's own header predates the freeze).
 2. **Record a SHA-256 of your outputs** somewhere dated (a commit is fine) **before** you open `planted/`.
 
 It's an honour system, and the record makes it checkable. If you're only exploring, open `planted/` first: it's the best map of the data.

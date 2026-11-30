@@ -6,7 +6,7 @@ All files are in [`data/stage-a/inputs/`](../data/stage-a/inputs/). They're UTF-
 
 [`data/stage-a/planted/planted_cases.csv`](../data/stage-a/planted/planted_cases.csv) lists where every planted case is, with the expected handling in words.
 
-**If you might compare your build with the answer key later** (the key isn't written yet), record a SHA-256 of your outputs somewhere dated, such as a commit, before you open that file. If you're just exploring, read it first: it's the best map of the data.
+**If you might compare your build with the answer key later** (the key is hash-committed and sealed until the builds are hashed), record a SHA-256 of your outputs somewhere dated, such as a commit, before you open that file. If you're just exploring, read it first: it's the best map of the data.
 
 ## The files
 

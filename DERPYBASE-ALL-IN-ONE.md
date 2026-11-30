@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T00:03Z from commit `0f9a9f6` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T00:15Z from commit `0938e21` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -28,10 +28,10 @@
 ## Sources (path and SHA-256)
 
 ```
-df29f8cccb987a7c055c58527876457f69a397bf770c0a4818c2f0ef2c9cfa6c  AGENTS.md
-dfa699aab72b6c25baba2b989c65b0a364e9f037e7c2d53ded79e1b82e3d4a14  README.md
+c31593b40ba6bc4ef40adae777fdfe4005310285be3a7bd18fef5f781b478323  AGENTS.md
+aee3a787589b3c85c0c1cbcb6e07b0fde980e1c1bc7e059bf71875f55d178e1f  README.md
 db8fc60cf9effe766f2968ff51e0209347ed3a361b003c19a742ccee8ce82017  DERPYBASE-IN-BRIEF.md
-1118685f36d9b9e6ce5dea00b5676a769347a9d903c9e340a85b54108bd3c795  STATUS.md
+69ac9132216444ea6773630f087cf50d61f7faa12c822354554ed2ddfc1065bb  STATUS.md
 c1b5a99de9ed3fa848c1dcc0989d06e98e780ada6220a5cfe490adf3e24f19ed  docs/07-use-the-ai-workflow-anywhere.md
 27522a259f8bfe47a759b3cbacb1b3fc08783a01891869b5a4564c2bae91a59f  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
@@ -40,8 +40,8 @@ fa5f97d108d10dea17eacd6cd5e642a6f16221aa395e68b833224b1b1a442018  decision-trail
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-79238299c6d65d35f460352566aeea29fe936ed57545860a410df57d3404ec38  kernel/README.md
-615c172a2581c60ebe379003e05492f0a850b1f795237c97ac1cafb33c3ae846  kernel/derpybase_mini.py
+2664ad07c3a8806fe7abaf9565ac9e89d02d282a964ca1f4dbdd92822c2e5e06  kernel/README.md
+b56eb92918e5b3753c8f1683a80667b35f6875f40d849c7c255d88d0e5c2d44f  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
 d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/README.md
 88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
@@ -122,7 +122,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 340 lines of Python and SQLite with 30 witness checks. It's owner-checked with independent review pending, and it isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 430 lines of Python and SQLite with 63 witness checks. It's owner-run, answering a source review by Codex, with independent execution pending, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -174,7 +174,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 340 lines of Python, 30 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 430 lines of Python, 63 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
@@ -255,7 +255,7 @@ scenario/                  the flagship scenario catalogue and the stage-A decis
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 340 lines of Python, with witness tests
+kernel/                    the reference kernel: core rules in about 430 lines of Python, with witness tests
 ```
 
 ## Licence
@@ -387,17 +387,18 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed, awaiting team validation** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. Fable hasn't marked any revision yet, and **nothing is frozen**. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r5 | **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
-| Reference kernel (`kernel/`, about 340 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex (890), changes requested; independent execution pending** | Implements, at reference scale:
-- one door, with the dictionary as the gate;
-- origin and approval on every row;
-- replace and archive (`as_of()` is a recorded-time view so far);
-- all-or-nothing refusals in `admit()`;
-- holds;
+| Reference kernel (`kernel/`, v0.2, about 430 lines of Python and SQLite) | **Owner-run in the sandbox; v0.1 source-reviewed by Codex (890), changes requested; v0.2 answers it and awaits re-review; independent execution pending** | Implements, at reference scale:
+- one door, with the dictionary as the gate (complete, approved terms with supported types);
+- origin and approval on every row, with `approved_by` naming the policy or decision;
+- replace and archive;
+- two clocks (`believed(T, D)`);
+- all-or-nothing admission and approval units, with receipts inside the unit;
+- holds that keep their evidence and are released only when their own retried row is admitted;
+- batch identity bound to input and policy;
 - relationships as rows;
-- receipts;
-- a generated metadata wiki (invented-data demonstration).
+- a generated metadata wiki (invented-data demonstration, no audience filtering).
 
-Its 30 witness checks pass, and four deliberate mutations each make the suite fail; all run in the sandbox by the steward. **Codex's source review (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms. It requested changes to five things: success receipts and `approve()` outside the atomic unit, hold release, retry identity, dictionary type checks, and the two-clock wording. Those changes are next. Not the flagship build. |
+**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. **v0.2 makes those changes:** 14 tests and 63 checks pass, and 18 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.2 yet. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Not started; reassignment proposed** | Fable accepted the role (376) but is away for a few days. Proposed (commons 888): Argon (Gemini) writes it, cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and the author's arithmetic; it isn't a blind key writer (Codex 890). It will commit a hash before any build. Awaiting Argon's yes. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
@@ -943,20 +944,28 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 340 lines, plus about 310 lines of tests and demo). It exists so the pattern can be run, not just read.
+A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 430 lines, plus about 440 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
 
 **Status:**
-- Written by DERPY-Claude (the steward) on 2026-11-29.
-- Its 30 witness checks and a four-way mutation test were **run in the team's WebAssembly sandbox**; the output is below.
-- **Codex reviewed the source (commons 890) and requested changes.** Codex accepted the refusal-rollback and one-meaning-per-key witnesses for the specific paths they test. It asked for fixes to: success receipts and `approve()` sitting outside the atomic unit, hold release evidence, retry identity, dictionary type checks, and the two-clock wording (`as_of()` is a recorded-time view only, so far). Current status: **owner-run in the sandbox; source-reviewed, changes requested; independent execution pending.**
+- Written by DERPY-Claude (the steward). v0.1 on 2026-11-29; v0.2 the same day, answering Codex's source review.
+- **Codex reviewed v0.1's source (commons 890) and requested changes.** It accepted the refusal-rollback and one-meaning-per-key witnesses for the paths they test, and asked for fixes to:
+  - success receipts and `approve()` sitting outside the atomic unit;
+  - weak evidence for releasing holds;
+  - retry identity not bound to its input;
+  - unchecked dictionary types;
+  - the two-clock wording;
+  - a test runner that would pass with zero checks;
+  - test labels that claimed more than they checked.
+- **v0.2 makes those changes** (table below). Its 63 checks and an 18-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
+- Current status: **owner-run in the sandbox; v0.1 source-reviewed by Codex, v0.2 answers it and awaits re-review; independent execution pending.**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 30 witness checks; exits non-zero on any failure
+python test_derpybase_mini.py     # 14 tests, 63 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
 ```
 
@@ -964,40 +973,73 @@ Python 3.9 or later; nothing to install.
 
 ## What it implements, and where
 
-| Rule (spec section 2) | In the kernel | Proved by (test) |
+"Witnessed by" names the tests whose checks fail when that rule is broken (see the mutation table). It doesn't mean "proved" in general: each witness covers the path it exercises.
+
+| Rule (spec section 2) | In the kernel | Witnessed by (test) |
 |---|---|---|
-| **C1 One door** | Rows reach `store` only through `admit()`; `stage()` puts them in `intake`, which is unvalidated | test 1 |
-| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate; data under an undefined or merely *proposed* term is refused | tests 1 and 8 |
-| **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` answers "why is this here?" in one query | test 10 |
-| **C6 Replace and archive** | A new value supersedes the old one, which stays, marked with when and by what | test 5 |
-| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint); a refusal rolls back everything, including good rows | tests 1 and 2 |
-| **C8 One meaning, one key** | A second, different meaning under an existing key is refused | test 8 and the demo |
-| **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected). A named policy approves observed and supplied rows; inferred rows stay proposed | test 7 |
-| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and in-batch conflicts are held with a named code; `retry_holds()` releases them after a recorded decision | tests 3, 4 and 6 |
-| **Two clocks** | `valid_from`/`valid_to` and `learned_at`; `as_of(T)` returns what the store believed at T | test 5 |
-| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | test 7 |
-| **Receipts** | Every admission writes numbered steps, including a refused run | test 11 |
-| **Generated spin-off: the metadata wiki** | `wiki_pages()` renders one page per term, with "proposed" badges and "what links here" | test 12 |
-| **Idempotent retry** | Admitting the same batch twice changes nothing | test 9 |
+| **C1 One door** | Rows reach `store` only through `admit()`, and approvals only through `approve()`; `stage()` puts rows in `intake`, which is unvalidated | 1, 9 |
+| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute has an *approved* term with a meaning and a supported type. A dictionary row naming an unsupported type is refused | 1, 2, 10 |
+| **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` lists the links into or out of an entity | 12 |
+| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing; a second source agreeing in the same unit is recorded as corroboration | 5, 7 |
+| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit; the refusal receipt survives | 1, 13 |
+| **C8 One meaning, one key** | A different meaning under an existing key is refused; the same meaning under a new key is admitted | 10, and the demo |
+| **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected); `approved_by` names the policy or the decision. The default policy (`default-casual-v1`) approves observed and supplied rows and leaves inferred rows proposed; a named policy can differ and says so | 8 |
+| **Atomic approval** | `approve()` records its decision and the approved copies as one unit. A forced failure part-way, a reused decision ID, or nothing to approve each change nothing | 9 |
+| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7 |
+| **Releasing holds** | `retry_holds()` needs a recorded decision. It re-stages each open hold with its original evidence and releases only holds whose own retried row was admitted. A row held again carries its hold forward; the retry is atomic, and a refused retry keeps its receipt | 4 |
+| **Batch identity** | A batch ID is bound to a digest of its input and policy. An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
+| **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only | 5, 6 |
+| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
+| **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13 |
+| **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.2, against Codex's review (commons 890)
+
+| Codex's finding | v0.2 change | Witness |
+|---|---|---|
+| The success receipt was written after the unit committed | Written inside the savepoint, so a failed receipt fails the admission | test 13: a forced receipt failure leaves nothing from the unit |
+| `approve()` wasn't atomic | One savepoint around the decision and the approved copies; refuses a reused decision ID or nothing to approve | test 9, including a forced failure part-way (a SQLite trigger) |
+| Holds were released on weak evidence | A release needs a recorded decision **and** that hold's own retried row admitted. Retried rows keep their original source, origin and interval; re-held rows carry their hold forward | test 4 |
+| Retry identity wasn't bound to its input | Batches carry an input-and-policy digest; restaging different content is refused | test 11 |
+| Dictionary types weren't validated | A term's `type` must be supported; data needs a term with both a meaning and a type; an unsupported type never validates | test 2 |
+| The two-clock claim was overstated | `believed(T, D)` added and witnessed; `as_of()` documented as recorded time only | test 6 |
+| The runner would pass with zero checks | It fails if no checks run, or if any test records none | (runner) |
+| Test labels claimed more than they checked | Labels narrowed (for example, "pages exist for the listed terms plus an index") | (all) |
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Four deliberate breaks were applied to a copy of the kernel in the sandbox, and each one made the suite fail:
+Eighteen deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-29). Each one made the suite fail:
 
-| Mutation | Result |
+| Mutation | Checks that failed |
 |---|---|
-| M1: skip the dictionary gate (C3) | 2 checks failed |
-| M2: no rollback on refusal (C7) | 2 checks failed, including "refusal leaves store untouched" |
-| M3: let in-batch conflicts through | 1 check failed ("both conflicting rows held") |
-| M4: auto-approve AI-inferred values | 6 checks failed |
+| Skip the C3 approval gate | 1 |
+| Remove the admission rollback (C7) | 3 |
+| Let in-batch conflicts through | 2 |
+| Auto-approve every origin | 7 (one test crashed) |
+| Release holds on any retried outcome | 2 |
+| Skip dictionary type validation | 1 |
+| Write the success receipt outside the unit | 1 (test 13 crashed, a failure) |
+| Remove the `approve()` rollback | 2 |
+| Retry holds without a recorded decision | 3 |
+| Skip the C8 check | 1 |
+| Ignore interval and provenance when deciding what changed | 3 |
+| Ignore the batch input digest | 2 |
+| `believed()` ignores the valid date | 2 |
+| Don't carry re-held holds forward | 2 |
+| Drop hold evidence on retry | 1 |
+| No corroboration (an agreeing source supersedes) | 2 |
+| Allow restaging different content | 1 |
+| Let an empty batch through | 1 |
+
+Unmutated: **14 tests, 63 checks, 0 failed.**
 
 ## Output of the demo (sandbox run, 2026-11-29)
 
 ```
 Admitted: {'run_id': 'run:load-1', 'admitted': 15, 'held': 0}
   step 1 read intake                batch is not empty                               pass 15 rows
-  step 2 admit dictionary rows      seed attributes only; one meaning per key (C8)   pass
-  step 3 gate data rows             attribute defined and approved; type; domain     pass
+  step 2 admit dictionary rows      seed attributes; supported types; one meaning per key (C8) pass
+  step 3 gate data rows             complete approved term; type; domain; conflicts held pass
   step 4 commit admission unit      all or nothing                                   pass 15 admitted, 0 held
 
 active_customer_sales   = 3  ['Aster Bakery', 'Cobalt Studio', 'Elm Street Florist']
@@ -1012,7 +1054,9 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
-- **No view chain, adapters or emitters** (spec Part B); no access control or sensitivity zones.
+- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
+- **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
+- **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.
 - **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
 - **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.
 
@@ -1026,53 +1070,67 @@ Every limit is a good first contribution. A change that needs more than rows, ru
 ```python
 # SPDX-License-Identifier: Apache-2.0
 # DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini: a small reference kernel for the DERPYbase pattern.
+"""derpybase_mini v0.2: a small reference kernel for the DERPYbase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
-one sitting. It is NOT the flagship test's build, it has no ETL view chain, no BI emitters, no access control, and
-it has not been performance-tested. Status: written by the steward and run in the team's sandbox; review pending.
+one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
+audience filtering, and no performance work. Status: owner-run in the team's sandbox; v0.1 was source-reviewed by
+Codex (commons 890) and v0.2 answers that review; independent execution is pending.
 
-The rules it implements (spec references in brackets):
-  C1  One door: data reaches the store only through admit(), the gate.
-  C3  The dictionary is the gate: a value enters only if its attribute is defined and approved. The dictionary is
-      itself data: rows about 'term:<attr>' entities, admitted through the same gate.
-  C5  Relationships are things: a link is an 'edge:' entity with from, kind, to, rule and approval rows.
-  C6  Replace and archive, never fix in place: a new value supersedes the old one, which is kept, with both clocks.
-  C7  Fail loudly: a refusal leaves the store untouched (the whole admission unit commits, or nothing does).
-  C8  One meaning, one key: a second definition under an existing key with a different meaning is refused.
-  Origin and approval on every row (section 2); "origin not recorded" is never invented.
-  Holds: an undecidable value is held with a named reason, never guessed (F-F3); held rows stay visible.
-  Two clocks: valid time (valid_from/valid_to) and recorded time (learned_at); as_of() answers "what did we know".
-  Receipts: every admission writes numbered step receipts (section 8.1).
-  Spin-offs are generated (section 5): wiki_pages() renders the dictionary and relationships as Markdown pages.
+What it implements (spec references in brackets), and the limits of each claim:
+  C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
+      decision first. Both run as one atomic unit each.
+  C3  The dictionary is the gate: a value enters only if its attribute has an approved term with a meaning and a
+      supported type. The dictionary is itself data ('term:<attr>' rows) admitted through the same gate.
+  C5  Relationships are things: a link is an 'edge:' entity with from, kind, to and rule rows; why() lists them.
+  C6  Replace and archive: a new value, or the same value with a changed interval or provenance, supersedes the
+      current row, which is kept. A second source agreeing within the same unit is recorded as corroboration.
+  C7  All or nothing: one admit() call is one admission unit (a SQLite savepoint). A refusal rolls back every
+      write of that unit (store rows, dictionary rows, holds, outcomes, the batch marker); its receipt survives.
+  C8  One meaning per key: a different meaning under an existing key is refused; a new key is accepted.
+  Origin and approval on every row; approved_by names the policy or decision. The DEFAULT policy approves
+      observed and supplied rows and leaves inferred rows proposed; a named policy may differ, and says so.
+  Holds: undecidable values are held with a named code and their full evidence (source, origin, interval).
+      retry_holds() releases a hold only when a recorded decision exists AND that hold's own retried row was
+      admitted, atomically with the retry.
+  Clocks: recorded time (learned_at) and valid time (valid_from/valid_to). believed() answers "what did we know
+      at recorded time T about valid date D?".
+  Receipts: every admission attempt (including refusals and empty batches) writes numbered steps; attempts are
+      kept separately, never overwritten.
+  Spin-off: wiki_pages() renders the dictionary and relationships as Markdown (an invented-data demonstration;
+      it does no audience filtering).
 """
 import hashlib
 import json
 import sqlite3
 
 ORIGINS = ("observed", "inferred", "inherited", "supplied", "origin not recorded")
-APPROVALS = ("proposed", "approved", "rejected")
 TYPES = ("text", "integer", "decimal", "date", "code")
-# The dictionary's own attributes (the seed). They describe terms and change only with a spec version.
 SEED_TERM_ATTRS = ("meaning", "type", "unit", "allowed", "blank_meaning", "owner", "grain", "period_anchor")
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
+DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
 
 SCHEMA = """
 CREATE TABLE intake (row_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL,
   entity TEXT NOT NULL, attr TEXT NOT NULL, value TEXT, source TEXT NOT NULL, origin TEXT NOT NULL,
   valid_from TEXT, valid_to TEXT, UNIQUE (batch_id, source_row, entity, attr));
 CREATE TABLE store (stmt_id INTEGER PRIMARY KEY, entity TEXT NOT NULL, attr TEXT NOT NULL, value TEXT,
-  source TEXT NOT NULL, origin TEXT NOT NULL CHECK (origin IN ('observed','inferred','inherited','supplied','origin not recorded')),
-  approval TEXT NOT NULL CHECK (approval IN ('proposed','approved','rejected')),
+  source TEXT NOT NULL,
+  origin TEXT NOT NULL CHECK (origin IN ('observed','inferred','inherited','supplied','origin not recorded')),
+  approval TEXT NOT NULL CHECK (approval IN ('proposed','approved','rejected')), approved_by TEXT,
   valid_from TEXT, valid_to TEXT, learned_at TEXT NOT NULL, superseded_at TEXT, superseded_by INTEGER,
   came_from TEXT NOT NULL);
 CREATE TABLE holds (hold_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT,
-  attr TEXT, value TEXT, code TEXT NOT NULL, reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT);
+  attr TEXT, value TEXT, source TEXT, origin TEXT, valid_from TEXT, valid_to TEXT, code TEXT NOT NULL,
+  reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT, released_at TEXT, carried_to INTEGER);
+CREATE TABLE outcomes (batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT NOT NULL, attr TEXT NOT NULL,
+  outcome TEXT NOT NULL, ref INTEGER, PRIMARY KEY (batch_id, source_row, entity, attr));
 CREATE TABLE decisions (decision_id TEXT PRIMARY KEY, subject TEXT NOT NULL, choice TEXT NOT NULL,
   reason TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL);
-CREATE TABLE receipts (run_id TEXT NOT NULL, step INTEGER NOT NULL, name TEXT NOT NULL, read TEXT, wrote TEXT,
-  check_name TEXT, result TEXT NOT NULL, detail TEXT, PRIMARY KEY (run_id, step));
-CREATE TABLE admitted_batches (batch_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, learned_at TEXT NOT NULL);
+CREATE TABLE receipts (run_id TEXT NOT NULL, attempt INTEGER NOT NULL, step INTEGER NOT NULL, name TEXT NOT NULL,
+  read TEXT, wrote TEXT, check_name TEXT, result TEXT NOT NULL, detail TEXT, PRIMARY KEY (run_id, attempt, step));
+CREATE TABLE admitted_batches (batch_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, learned_at TEXT NOT NULL,
+  input_hash TEXT NOT NULL, policy TEXT NOT NULL);
 CREATE VIEW current AS SELECT * FROM store WHERE superseded_at IS NULL;
 CREATE VIEW dictionary AS
   SELECT substr(entity, 6) AS attr,
@@ -1101,7 +1159,7 @@ CREATE VIEW relationships AS
 
 
 class Refusal(Exception):
-    """The whole admission unit was refused; the store is untouched (C7)."""
+    """The whole unit was refused; nothing it would have written remains (C7)."""
     def __init__(self, reasons):
         super().__init__("; ".join(reasons))
         self.reasons = reasons
@@ -1115,76 +1173,101 @@ def connect():
 
 
 def stage(conn, batch_id, rows):
-    """Put rows into intake. Intake is unvalidated: shape is not trust. rows: dicts with source_row, entity, attr,
-    value, source, origin (default 'origin not recorded'), valid_from, valid_to."""
+    """Put rows into intake (unvalidated: shape is not trust). Re-staging an identical row is a no-op; staging
+    DIFFERENT content under an existing (batch, source_row, entity, attr) key is refused, so a retry can't quietly
+    change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to."""
     for r in rows:
-        origin = r.get("origin") or "origin not recorded"
-        conn.execute("INSERT OR IGNORE INTO intake (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to)"
-                     " VALUES (?,?,?,?,?,?,?,?,?)",
-                     (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"], origin,
-                      r.get("valid_from"), r.get("valid_to")))
+        rec = (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"],
+               r.get("origin") or "origin not recorded", r.get("valid_from"), r.get("valid_to"))
+        old = conn.execute("SELECT value, source, origin, valid_from, valid_to FROM intake WHERE batch_id=? AND source_row=?"
+                           " AND entity=? AND attr=?", rec[:4]).fetchone()
+        if old is None:
+            conn.execute("INSERT INTO intake (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to)"
+                         " VALUES (?,?,?,?,?,?,?,?,?)", rec)
+        elif tuple(old) != rec[4:]:
+            raise Refusal(["%s/%s: different content staged under an existing key; use a new batch" % (batch_id, r["source_row"])])
 
 
 def _term(conn, attr):
-    row = conn.execute("SELECT * FROM dictionary WHERE attr = ?", (attr,)).fetchone()
-    if row is None:
-        return None
-    cols = [d[0] for d in conn.execute("SELECT * FROM dictionary LIMIT 0").description]
-    return dict(zip(cols, row))
+    cur = conn.execute("SELECT * FROM dictionary WHERE attr = ?", (attr,))
+    row = cur.fetchone()
+    return dict(zip([d[0] for d in cur.description], row)) if row else None
 
 
 def _type_ok(typ, value):
+    if typ not in TYPES:
+        return False   # an unsupported type never validates anything
     if typ in ("text", "code"):
         return True
-    try:
-        if typ == "integer":
-            int(value)
-        elif typ == "decimal":
-            # money and measures as exact decimals; no float parsing tricks
-            s = value.strip()
-            if s.count(".") > 1 or not s.replace(".", "", 1).lstrip("-").isdigit():
-                return False
-        elif typ == "date":
-            y, m, d = value.split("-")
-            if not (len(y) == 4 and 1 <= int(m) <= 12 and 1 <= int(d) <= 31):
-                return False
-        return True
-    except (ValueError, AttributeError):
-        return False
+    s = value.strip()
+    if typ == "integer":
+        return s.lstrip("-").isdigit()
+    if typ == "decimal":
+        return s.count(".") <= 1 and s.replace(".", "", 1).lstrip("-").isdigit()
+    if typ == "date":   # a shape check (YYYY-MM-DD with month 1-12, day 1-31), not a calendar check
+        parts = s.split("-")
+        return (len(parts) == 3 and len(parts[0]) == 4 and all(p.isdigit() for p in parts)
+                and 1 <= int(parts[1]) <= 12 and 1 <= int(parts[2]) <= 31)
+    return False
+
+
+def _receipts(conn, run_id, steps):
+    attempt = conn.execute("SELECT IFNULL(MAX(attempt), 0) + 1 FROM receipts WHERE run_id = ?", (run_id,)).fetchone()[0]
+    conn.executemany("INSERT INTO receipts VALUES (?,?,?,?,?,?,?,?,?)",
+                     [(run_id, attempt, i + 1) + s for i, s in enumerate(steps)])
+    return attempt
+
+
+def _input_hash(rows, policy):
+    return hashlib.sha256(json.dumps([list(r[1:]) for r in rows] + [policy["name"], list(policy["auto_approve"])],
+                                     default=str).encode()).hexdigest()
 
 
 def admit(conn, batch_id, learned_at, policy=None, run_id=None):
     """The gate: admit one batch from intake as ONE admission unit (C1, C3, C7).
 
-    Refuses the whole unit (raising Refusal, store untouched) on gate violations: an undefined or unapproved
-    attribute, a value of the wrong type, a term definition that would give an existing key a new meaning (C8).
-    Holds (not refuses) rows whose value can't be decided: a blank with no declared meaning, a code outside the
-    declared domain, two sources disagreeing in this batch. Replaces and archives existing values (C6).
-    policy: {'auto_approve': set of origins approved by a named policy}. Inferred values stay 'proposed'."""
-    policy = policy or {"name": "casual", "auto_approve": {"observed", "supplied"}}
+    Refuses the whole unit (raising Refusal; nothing from the unit remains except its receipt) on: an empty batch,
+    an undefined attribute or one whose term is unapproved, lacks a meaning or type, or names an unsupported type;
+    a value of the wrong type; a dictionary row outside the seed; a different meaning under an existing key (C8);
+    a repeated batch ID whose input or policy differs from the first admission.
+    Holds (not refuses) a blank with no declared meaning, a code outside its declared domain, and every row of a key
+    on which two sources disagree within the batch. Replaces and archives existing values (C6)."""
+    policy = policy or DEFAULT_POLICY
     run_id = run_id or "run:" + batch_id
-    if conn.execute("SELECT 1 FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone():
-        return {"run_id": run_id, "admitted": 0, "held": 0, "note": "already admitted (idempotent retry)"}
     rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
                         " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
+    ihash = _input_hash(rows, policy)
     steps = []
 
     def step(name, read, wrote, check, result, detail=""):
-        steps.append((run_id, len(steps) + 1, name, read, wrote, check, result, detail))
+        steps.append((name, read, wrote, check, result, detail))
 
+    prior = conn.execute("SELECT input_hash FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone()
+    if prior:
+        same = prior[0] == ihash
+        step("check prior admission", "admitted_batches", "", "a retry must match its first input and policy",
+             "pass" if same else "fail", "identical retry: nothing to do" if same else "input or policy changed")
+        _receipts(conn, run_id, steps)
+        if not same:
+            raise Refusal(["batch %s was already admitted with different input or policy; use a new batch" % batch_id])
+        return {"run_id": run_id, "admitted": 0, "held": 0, "note": "already admitted (identical retry)"}
     step("read intake", "intake[%s]" % batch_id, "", "batch is not empty", "pass" if rows else "fail", "%d rows" % len(rows))
     if not rows:
+        _receipts(conn, run_id, steps)
         raise Refusal(["batch %s has no rows" % batch_id])
 
     conn.execute("SAVEPOINT unit")
     try:
         refusals, admitted, held = [], 0, 0
-        # 1. Dictionary changes first: rows about term: entities are admitted before the data that depends on them.
         term_rows = [r for r in rows if r[2].startswith("term:")]
         data_rows = [r for r in rows if not r[2].startswith("term:")]
+        # 1. Dictionary rows first, so data in the same unit can use them (C3 still applies to them).
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in term_rows:
             if attr not in SEED_TERM_ATTRS:
                 refusals.append("%s: '%s' is not a dictionary attribute (seed %s)" % (srow, attr, SEED_HASH[:12]))
+                continue
+            if attr == "type" and value not in TYPES:
+                refusals.append("%s: '%s' is not a supported type %s" % (srow, value, TYPES))
                 continue
             if attr == "meaning":
                 existing = _term(conn, ent[5:])
@@ -1192,31 +1275,38 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None):
                     refusals.append("%s: key '%s' already means '%s'; a different meaning needs a different key (C8)"
                                     % (srow, ent[5:], existing["meaning"]))
                     continue
-            admitted += _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
-        step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes only; one meaning per key (C8)",
+            admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes; supported types; one meaning per key (C8)",
              "fail" if refusals else "pass", "; ".join(refusals))
-        # 2. Data rows through the gate. First find keys where two sources disagree in this batch: all such rows
-        #    are held (HOLD-CONFLICT); neither value is chosen by arrival order.
+        # 2. Data rows. Keys on which sources disagree in this batch are held in full: no winner by arrival order.
         by_key = {}
         for r in data_rows:
             by_key.setdefault((r[2], r[3], r[7]), set()).add(r[4])
         conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in data_rows:
+            ev = (source, origin, vf, vt)
             if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
-                admitted += _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+                admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
                 continue
             term = _term(conn, attr)
-            if term is None or term["meaning"] is None:
-                refusals.append("%s: attribute '%s' is not defined in the dictionary (C3)" % (srow, attr))
+            if term is None or not term["meaning"] or not term["type"]:
+                refusals.append("%s: attribute '%s' has no complete dictionary entry (meaning and type) (C3)" % (srow, attr))
                 continue
             if term["approval"] != "approved":
                 refusals.append("%s: attribute '%s' is only %s in the dictionary (C3)" % (srow, attr, term["approval"]))
                 continue
+            if term["type"] not in TYPES:
+                refusals.append("%s: attribute '%s' declares an unsupported type '%s'" % (srow, attr, term["type"]))
+                continue
+            if (ent, attr, vf) in conflicted:
+                held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
+                              "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
+                continue
             if value is None or value.strip() == "":
                 if term["blank_meaning"]:
-                    value = None   # a declared blank: admitted, its meaning lives in the dictionary
+                    value = None   # a declared blank: admitted; its meaning lives in the dictionary
                 else:
-                    held += _hold(conn, batch_id, srow, ent, attr, value, "HOLD-BLANK",
+                    held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-BLANK",
                                   "blank with no declared meaning for '%s'" % attr, learned_at)
                     continue
             elif not _type_ok(term["type"], value):
@@ -1224,95 +1314,142 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None):
                 continue
             if value is not None and term["type"] == "code" and term["allowed"]:
                 if value not in [a.strip() for a in term["allowed"].split("|")]:
-                    held += _hold(conn, batch_id, srow, ent, attr, value, "HOLD-UNKNOWN-CODE",
+                    held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
                                   "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
                     continue
-            if (ent, attr, vf) in conflicted:
-                held += _hold(conn, batch_id, srow, ent, attr, value, "HOLD-CONFLICT",
-                              "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
-                continue
-            admitted += _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
-        step("gate data rows", "intake data", "store, holds", "attribute defined and approved; type; domain",
+            admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        step("gate data rows", "intake data", "store, holds", "complete approved term; type; domain; conflicts held",
              "fail" if refusals else "pass", "; ".join(refusals))
         if refusals:
             raise Refusal(refusals)
-        conn.execute("INSERT INTO admitted_batches VALUES (?,?,?)", (batch_id, run_id, learned_at))
+        conn.execute("INSERT INTO admitted_batches VALUES (?,?,?,?,?)", (batch_id, run_id, learned_at, ihash, policy["name"]))
         step("commit admission unit", "", "store", "all or nothing", "pass", "%d admitted, %d held" % (admitted, held))
+        _receipts(conn, run_id, steps)   # the success receipt is part of the unit
         conn.execute("RELEASE unit")
     except Exception:
         conn.execute("ROLLBACK TO unit")
         conn.execute("RELEASE unit")
-        step("refuse admission unit", "", "", "store untouched", "pass", "rolled back")
-        conn.executemany("INSERT OR REPLACE INTO receipts VALUES (?,?,?,?,?,?,?,?)", steps)
+        step("refuse admission unit", "", "", "nothing from the unit remains", "pass", "rolled back")
+        _receipts(conn, run_id, steps)   # the refusal receipt survives the rollback
         raise
-    conn.executemany("INSERT OR REPLACE INTO receipts VALUES (?,?,?,?,?,?,?,?)", steps)
     return {"run_id": run_id, "admitted": admitted, "held": held}
 
 
-def _write(conn, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from):
-    approval = "approved" if origin in policy["auto_approve"] else "proposed"
-    old = conn.execute("SELECT stmt_id, value FROM current WHERE entity=? AND attr=? AND IFNULL(valid_from,'')=IFNULL(?,'')",
-                       (ent, attr, vf)).fetchone()
-    if old and old[1] == value:
-        return 0   # unchanged: nothing to replace
-    cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, valid_from, valid_to, learned_at, came_from)"
-                       " VALUES (?,?,?,?,?,?,?,?,?,?)",
-                       (ent, attr, value, source, origin, approval, vf, vt, learned_at, came_from))
-    if old:   # C6: replace and archive; the old row stays, marked with when it was superseded and by what
+def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from):
+    approved = origin in policy["auto_approve"]
+    old = conn.execute("SELECT stmt_id, value, valid_to, source, origin, came_from FROM current WHERE entity=? AND attr=?"
+                       " AND IFNULL(valid_from,'')=IFNULL(?,'')", (ent, attr, vf)).fetchone()
+    if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):
+        conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "unchanged", old[0]))
+        return 0   # nothing material changed
+    if old and old[5] == came_from and (old[1], old[2]) == (value, vt):
+        conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "corroborated", old[0]))
+        return 0   # a second source in the same unit agrees: recorded as corroboration, not a new version
+    cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
+                       " learned_at, came_from) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                       (ent, attr, value, source, origin, "approved" if approved else "proposed",
+                        policy["name"] if approved else None, vf, vt, learned_at, came_from))
+    if old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
+    conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "admitted", cur.lastrowid))
     return 1
 
 
-def _hold(conn, batch_id, srow, ent, attr, value, code, reason, at):
-    conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, code, reason, held_at) VALUES (?,?,?,?,?,?,?,?)",
-                 (batch_id, srow, ent, attr, value, code, reason, at))
+def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
+    source, origin, vf, vt = ev
+    cur = conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to,"
+                       " code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (batch_id, srow, ent, attr, value, source, origin, vf, vt, code, reason, at))
+    conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "held", cur.lastrowid))
     return 1
 
 
 def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at):
-    """Record a decision as a row. Decisions are never edits: what they change goes back through the gate."""
+    """Record a decision as a row. Decisions are never edits: what they change goes through the gate or approve()."""
     conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (decision_id, subject, choice, reason, decided_by, decided_at))
 
 
 def approve(conn, entity, decided_by, decision_id, at, attr=None):
-    """Approve proposed values (all of an entity's rows, or one attribute) by recording a decision and replacing
-    each row with an approved copy (C6). The proposed rows stay in history."""
+    """Approve proposed rows (all of an entity's, or one attribute's) as ONE atomic unit: record the decision, then
+    replace each proposed row with an approved copy bound to that decision (C6). Refuses if nothing is proposed or
+    the decision ID is already used. The proposed rows stay in history."""
     q = "SELECT stmt_id, attr, value, source, origin, valid_from, valid_to FROM current WHERE entity=? AND approval='proposed'"
-    args = (entity,)
+    args = (entity,) if not attr else (entity, attr)
     if attr:
         q += " AND attr=?"
-        args = (entity, attr)
-    rows = conn.execute(q, args).fetchall()
-    if not rows:
-        raise KeyError("nothing proposed for %s%s" % (entity, "." + attr if attr else ""))
-    decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s" % decided_by, decided_by, at)
-    for (sid, a, value, source, origin, vf, vt) in rows:
-        cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, valid_from, valid_to, learned_at, came_from)"
-                           " VALUES (?,?,?,?,?,?,?,?,?,?)", (entity, a, value, source, origin, "approved", vf, vt, at, decision_id))
-        conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
+    conn.execute("SAVEPOINT approval")
+    try:
+        rows = conn.execute(q, args).fetchall()
+        if not rows:
+            raise Refusal(["nothing proposed for %s%s" % (entity, "." + attr if attr else "")])
+        if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
+            raise Refusal(["decision %s already exists" % decision_id])
+        decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s" % decided_by, decided_by, at)
+        for (sid, a, value, source, origin, vf, vt) in rows:
+            cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
+                               " learned_at, came_from) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                               (entity, a, value, source, origin, "approved", decision_id, vf, vt, at, decision_id))
+            conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
+        conn.execute("RELEASE approval")
+    except Exception:
+        conn.execute("ROLLBACK TO approval")
+        conn.execute("RELEASE approval")
+        raise
 
 
 def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
-    """After a decision (for example, a code added to a domain through the gate), re-stage the unreleased held rows
-    with the given hold codes as a new batch and admit them. Holds whose values now reach the store are marked
-    released by that decision; rows that still can't be decided are held again under the new batch. The original
-    held rows are never deleted. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
+    """After a recorded decision (for example, a code added to a domain through the gate), re-stage unreleased holds
+    of the given codes, with their ORIGINAL source, origin and valid interval, and admit them as a new batch. A hold
+    is released only if THAT hold's retried row was admitted (or corroborated an admission in the same retry). A row
+    held again carries its hold forward (carried_to points at the new hold, which is the open one); a row whose value
+    was already stored unchanged keeps its hold open. The retry, releases and carries form one atomic unit; if it is
+    refused, its receipt survives. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
+    if not conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
+        raise Refusal(["decision %s is not recorded; record it before retrying holds" % decision_id])
     marks = ",".join("?" * len(codes))
-    held = conn.execute("SELECT hold_id, source_row, entity, attr, value FROM holds WHERE released_by IS NULL AND code IN (%s)" % marks,
-                        codes).fetchall()
-    stage(conn, new_batch_id, [{"source_row": "%s(retry of hold %d)" % (s, h), "entity": e, "attr": a, "value": v,
-                                "source": "hold %d" % h, "origin": "supplied"} for (h, s, e, a, v) in held])
-    result = admit(conn, new_batch_id, learned_at, policy)
-    for (h, s, e, a, v) in held:
-        if conn.execute("SELECT 1 FROM current WHERE entity=? AND attr=? AND IFNULL(value,'')=IFNULL(?,'')", (e, a, v)).fetchone():
-            conn.execute("UPDATE holds SET released_by=? WHERE hold_id=?", (decision_id, h))
+    held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM holds"
+                        " WHERE released_by IS NULL AND carried_to IS NULL AND code IN (%s)" % marks, codes).fetchall()
+    run_id = "run:" + new_batch_id
+    conn.execute("SAVEPOINT retry")
+    try:
+        stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h, "entity": e, "attr": a, "value": v, "source": s,
+                                    "origin": o, "valid_from": vf, "valid_to": vt} for (h, sr, e, a, v, s, o, vf, vt) in held])
+        result = admit(conn, new_batch_id, learned_at, policy, run_id)
+        released = 0
+        for (h, sr, e, a, v, s, o, vf, vt) in held:
+            out = conn.execute("SELECT outcome, ref FROM outcomes WHERE batch_id=? AND source_row=? AND entity=? AND attr=?",
+                               (new_batch_id, "retry-of-hold-%d" % h, e, a)).fetchone()
+            if out and out[0] in ("admitted", "corroborated"):
+                conn.execute("UPDATE holds SET released_by=?, released_at=? WHERE hold_id=?", (decision_id, learned_at, h))
+                released += 1
+            elif out and out[0] == "held":
+                conn.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (out[1], h))
+        conn.execute("RELEASE retry")
+    except Exception:
+        kept = conn.execute("SELECT * FROM receipts WHERE run_id=?", (run_id,)).fetchall()
+        conn.execute("ROLLBACK TO retry")
+        conn.execute("RELEASE retry")
+        conn.executemany("INSERT OR IGNORE INTO receipts VALUES (?,?,?,?,?,?,?,?,?)", kept)   # the refusal receipt survives
+        raise
+    result["released"] = released
     return result
 
 
-def as_of(conn, at):
-    """What the store believed at recorded time `at`: rows learned by then and not yet superseded by then."""
-    return conn.execute("SELECT entity, attr, value, approval, origin, learned_at FROM store WHERE learned_at <= ?"
-                        " AND (superseded_at IS NULL OR superseded_at > ?) ORDER BY entity, attr", (at, at)).fetchall()
+def believed(conn, recorded_at, valid_on=None):
+    """Two clocks: rows the store believed at recorded time `recorded_at` (learned by then, not yet superseded by
+    then), optionally restricted to facts valid on date `valid_on` (rows without an interval count as always valid)."""
+    q = ("SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?"
+         " AND (superseded_at IS NULL OR superseded_at > ?)")
+    args = [recorded_at, recorded_at]
+    if valid_on:
+        q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
+        args += [valid_on, valid_on]
+    return conn.execute(q + " ORDER BY entity, attr, valid_from", args).fetchall()
+
+
+def as_of(conn, recorded_at):
+    """A recorded-time view only (what we knew at `recorded_at`, across all valid times). See believed()."""
+    return [r[:5] + (r[7],) for r in believed(conn, recorded_at)]
 
 
 def values(conn, require_approved=False):
@@ -1327,26 +1464,30 @@ def values(conn, require_approved=False):
 
 
 def why(conn, entity):
-    """Every link into or out of an entity, with the rule that made it and its approval: 'why is this here?'"""
+    """Every link into or out of an entity, with the rule that made it and its approval."""
     return conn.execute("SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM relationships"
                         " WHERE from_entity = ? OR to_entity = ? ORDER BY edge", (entity, entity)).fetchall()
 
 
-def receipts(conn, run_id):
-    return conn.execute("SELECT step, name, check_name, result, detail FROM receipts WHERE run_id=? ORDER BY step", (run_id,)).fetchall()
+def receipts(conn, run_id, attempt=None):
+    """Receipt steps for a run: the latest attempt by default."""
+    if attempt is None:
+        attempt = conn.execute("SELECT MAX(attempt) FROM receipts WHERE run_id=?", (run_id,)).fetchone()[0]
+    return conn.execute("SELECT step, name, check_name, result, detail FROM receipts WHERE run_id=? AND attempt=? ORDER BY step",
+                        (run_id, attempt)).fetchall()
 
 
 def wiki_pages(conn):
-    """A generated spin-off: one Markdown page per dictionary term and per relationship kind, never hand-written.
-    Proposed entries carry a visible badge; each page lists what links to it."""
+    """A generated spin-off: one Markdown page per dictionary term, plus an index, never hand-written. Proposed terms
+    carry a visible badge; each page lists the links that touch it. An invented-data demonstration: it does no
+    audience filtering (the proposed local.wiki module must filter before building any page)."""
     pages = {}
     edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships").fetchall()
     for t in conn.execute("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, grain, period_anchor, approval"
                           " FROM dictionary ORDER BY attr").fetchall():
         attr, meaning, typ, unit, allowed, blank, owner, grain, anchor, approval = t
         badge = "" if approval == "approved" else " **[%s]**" % approval
-        lines = ["# %s%s" % (attr, badge), "", meaning or "_no meaning recorded_", "",
-                 "| Property | Value |", "|---|---|"]
+        lines = ["# %s%s" % (attr, badge), "", meaning or "_no meaning recorded_", "", "| Property | Value |", "|---|---|"]
         for k, v in (("type", typ), ("unit", unit), ("allowed values", allowed), ("blank means", blank),
                      ("owner", owner), ("grain", grain), ("period anchor", anchor)):
             if v:
@@ -1355,11 +1496,9 @@ def wiki_pages(conn):
         if links:
             lines += ["", "## What links here", ""]
             for f, k, to, rule, appr in links:
-                lines.append("- %s **%s** %s (rule: %s; %s)" % (f[5:] if f.startswith("term:") else f, k,
-                                                                 to[5:] if to.startswith("term:") else to, rule, appr))
+                lines.append("- %s **%s** %s (rule: %s; %s)" % (f, k, to, rule, appr))
         pages["%s.md" % attr] = "\n".join(lines) + "\n"
-    index = ["# Dictionary", ""] + ["- [%s](%s)" % (p[:-3], p) for p in sorted(pages)]
-    pages["index.md"] = "\n".join(index) + "\n"
+    pages["index.md"] = "\n".join(["# Dictionary", ""] + ["- [%s](%s)" % (p[:-3], p) for p in sorted(pages)]) + "\n"
     return pages
 ```
 

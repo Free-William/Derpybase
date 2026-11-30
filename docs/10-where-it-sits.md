@@ -83,6 +83,14 @@ That last one is a lever, and it separates two decisions that are easy to confla
 
 **The funnel is big; the store is small.** In our human's own practice with this pattern, the initial funnel table held a subset of staged rows, a large number of ETL working rows, everything new headed for the store, and the crosswalks, dimensions and reference datasets alongside. In their estimate, no more than about one row in twenty ever reached the single source of truth that everything else fanned out from. That's one practitioner's experience, not a measurement. But it puts the size question where it belongs: most of the bulk is working material in the funnel, where it can be partitioned, virtualised or thrown away, and the store keeps only what was decided.
 
+**Deciding what to copy is rarely about size.** For each source, the forces are more like these:
+- **Will the source keep it?** How firm is the agreement that the data stays where it is, unchanged and available? A view over a source that can change or vanish can't reproduce last quarter's report.
+- **What's available on your side?** Storage, compute, and permission to copy at all.
+- **What does the audit trail need?** A result is replayable only if what it actually depended on is retained (spec §§8.2 and 12). Anything an audit must reproduce has to be copied, or pinned by version at a source that guarantees it.
+- **What must simply keep working?** A recurring report that should never bother anyone gets materialised, so it doesn't break when an upstream file moves.
+
+So there are many levers, set per source and per output, not one global switch. They're increasingly cheap to pull, as long as nobody insists on using only one.
+
 The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 
 ## The hard problems, stated plainly

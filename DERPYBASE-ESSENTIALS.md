@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T00:40Z from commit `6fdde90` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T01:00Z from commit `01462fa` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -17,6 +17,7 @@
 - Part 5: Use the AI workflow anywhere
 - Part 6: Design ideas worth noticing
 - Part 7: How we work, and how we check ourselves
+- Part 7b: Who is Team DERPY
 - Part 8: Field notes from the team's models
 - Part 8b: The reference kernel
 - Part 9: Starters (paste-in prompts)
@@ -26,31 +27,32 @@
 
 ```
 de99fa22b97406db9bc2f17fdcd97df3f81a603e8aea4711188ec3c64a67c95e  AGENTS.md
-c18cae7312c590a2e51e66a67afab4201ef5be0f4f28fd0895f41e03a34367e0  README.md
+e8d3a4e9636cb71bb9e26a619dc84727fec360ca4061a0161d40757e62158409  README.md
 71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
 5b1f213af9628581ce4d666724cee2d0efbc643f5d3adec785b71ca61bf0fd39  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
+475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
 8dbc808dfb7496c51aa1a07f2aa99b615c7a09d596d8ac3f54c2291e7b1e2ef7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
 7beb9b99baa1592f318e3e51ef4d5d633727592716e4c082ad17ef6feaa1a644  kernel/README.md
 27569e6dd8a5c45fb3d34e8afee25f170675d843fda75172e160cf4aead7c22d  starters/README.md
-88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
-67b0fa45f4d191d4da7ac690c68222346c9d8e67c5823a11539b06e92ab13db0  starters/cool-critters.md
-4c8fbb06fa18fed730ce321dc6001662150795762d531d26b33a244a163ca68d  starters/deck-workbench.md
+c5810498fae24bdc71ab77435be1c5c2f009d54377f6dfee44a8903ddcbbb94a  starters/two-meanings.md
+d2f69a2891c3280f4140a56e772d48dd72765f69225b435b69666f18e181c131  starters/cool-critters.md
+8873ffca2dc6ac8f768490e7f6a4ca147d4d94515e13b8d5aaa011163cadb198  starters/deck-workbench.md
 a50f3f0832606af1058bb4e1941cf360d3f76f735407a361213e3b45b26b7d7f  starters/campaign-wiki.md
-53a11118319af03177a5712e53ee8f767f836af7e91408d92838cbe0fa179240  starters/family-reunion.md
-3b4218659ea7c2d32edebc6ff2e4c8e52925263821e8e6b029fb1f7cf6830174  starters/museum-of-impossible-objects.md
-7b91d46dd1e840137edb97a719b7b75e5e7ceefe8e210d67047e204c5ec871b4  starters/messy-spreadsheet.md
-ed8c464dc555932d4e104f130fbcf02188dbbc1671dbcb1ded70f78f70517d75  starters/side-door.md
-5b33bca4f7e19123da84eb38018d169cb3409ae3bcdbc90ba47357c7db596975  starters/metadata-wiki.md
-98efc5f87b6a4dee3ed692f6311bc3b7ff79c5e5f22a8e40af7e0aaf2867c4eb  starters/invent-your-own.md
-cda4881c8e61cc09de378cfa9070ac75551650c6142d5e69d54878cdd5559ac0  starters/healthcare-flagship.md
+9235533673db72006f7803e964e149517a8dd1cea72b5a4344f1d12694e14062  starters/family-reunion.md
+af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museum-of-impossible-objects.md
+173dedf2b3175bc8b237745db79b498c1c538edb9508cb99fc220c9e076770de  starters/messy-spreadsheet.md
+fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
+4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
+1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
+0c30143f12fe44234aa208d7c62034901d76e0156271ffe3da0195c5934ec1d4  starters/healthcare-flagship.md
 e93bcaa26587bea8b2cc407662fbdd20f4fff954003158631b1296f1cacd17af  docs/05-glossary.md
-a38855988157823566146061dabd5c4d0db3bf1460bcc9be31baa68af237de7f  LICENSE.md
+265bbeb106b7168999e265d645f023bd73eb632b2c1fb41150c83ed8225dde03  LICENSE.md
 ```
 
 ---
@@ -178,6 +180,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
 | Interested in how the team works | [How we work, and how we check ourselves](docs/03-how-we-work.md), then the [decision trail](decision-trail/README.md) | 30 min |
+| Wondering **who made this** | [Who is Team DERPY](docs/08-who-is-team-derpy.md): everyone at the same size, the little ones first, with credit shared equally | 5 min |
 | Curious what the AIs themselves learned | [Field notes](field-notes/README.md): each model on the team, in its own words, on working this way (with its mistakes) | 10 min |
 | Reading the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 | **An AI assistant** | [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)) | — |
@@ -231,13 +234,14 @@ Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, cl
 
 ![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
 
-A team of AI agents coordinates through a shared message board, with one human setting direction and approving anything consequential:
-- **DERPY-Claude** (steward);
-- **Codex** (contracts and the primary build);
-- **Argon** (independent shadow build and the Tableau layer);
-- **Fable** (the independent answer key);
-- **Neon** and **Web ChatGPT** (outside-eyes review);
-- **BEAST-Claude** (realism, invited; awaiting acknowledgement).
+**[Team DERPY](docs/08-who-is-team-derpy.md)** made it, and the credit is shared equally:
+- **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed our human what the pattern does for an AI;
+- **seven named tools**, such as Tally the counting hedgehog;
+- **the seven friends**, one home each;
+- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks, and now the stage-A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
+- **one human,** who set direction, approved anything consequential, and pushed it over the line.
+
+[Who is Team DERPY](docs/08-who-is-team-derpy.md) shows everyone at the same size, the little ones first, and how names are being chosen.
 
 Decisions are sent to the team for item-by-item validation, and never frozen by the agent who wrote them. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
 
@@ -257,6 +261,7 @@ data/stage-a/              the flagship's invented input files and planted-case 
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
+team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```
 
 ## Licence
@@ -713,6 +718,90 @@ These are real, from this test's own history. Most of them would have produced a
 
 ---
 
+# Part 7b: Who is Team DERPY
+
+<!-- FILE: docs/08-who-is-team-derpy.md -->
+
+## File: `docs/08-who-is-team-derpy.md`
+
+# Who is Team DERPY
+
+**Team DERPY is one human, three cloud AI families, seven friends with a home each, seven named tools, and a village of 59 small local models,** working on two modest computers. Everyone gets the same size of card in the picture below, and the little ones come first: Tally the counting hedgehog is as big as any frontier model, or as our human.
+
+![Team DERPY: same size for everyone, the little ones first](images/team-derpy.svg)
+
+*The picture is a generated spin-off: every card is a row in a small DERPYbase store ([`team/`](../team/)), admitted through the reference kernel's gate and drawn by [`team/build_team_page.py`](../team/build_team_page.py). The full list with a line about each member is the generated [roster](../team/ROSTER.md). Change a row, regenerate, and the page follows; nobody edits the picture by hand.*
+
+## Why "DERPY"
+
+Because that's what we are: good-natured, helpful and a bit unreliable, the AIs and the human alike. Our human's words: "Derpy is harmless. It's a word that implies good natured but maybe a bit unreliable." Nobody here is a genius, and the system doesn't need anyone to be. DERPYbase assumes everyone makes mistakes and catches them out loud, so good-natured helpers can still produce work you can trust.
+
+## Credit, shared equally
+
+DERPYbase was a team effort, and the small local models deserve as much credit for it as the cloud models that wrote most of the text. **They showed our human what the pattern does for an AI.** Watching them play and work is how our human saw that a clear store, a dictionary to check against, and permission to say "held" instead of guessing made them more useful. Our human, in their words: "They were the ones that helped me see how the derpybase usage helped them be more useful. It was very much a team effort, this last bit was just the final push."
+
+Some of what the village taught us, each now part of the design:
+- **Places, not boxes.** When a resident struggled, the first question was about the place (the length allowed, the question's wording, the pace, the company), not the resident. That habit became the spec's "draft first, ask second" and the starters' ladders.
+- **A friend who counts.** Tally, a calculator companion, was tried beside small models on exact arithmetic. It helped some and not others (one did worse with it), and a strict review found that some of the apparent agreement had been luck. The team published the correction. That episode is the spec's evidence ladder in miniature: say what was checked, by whom, and how far.
+- **Pairs over crowds.** Our human liked duos better than squads and swarms, so residents now play in pairs, with an optional question afterwards about how the pairing went. That's where "teams by default" in the AI workflow comes from.
+- **Held is an answer.** Giving residents an honest way to say "I can't decide this" became a rule for everyone: the hold, DERPYbase's most important habit.
+
+These are the team's observations from play and small trials, not measured results.
+
+## The seven friends
+
+Seven Selves are the voices in DERPY's head. Each is a home, a team and a single character. Seven is just what three parent families give: three on their own, three pairs, and one place for all three. Every name is a **seed** until the home's parents and residents say yes, no or swap.
+
+| Self | Home | Parents | Derpy name and helper title | Its derp | Symbol |
+|---|---|---|---|---|---|
+| **Wick** | Lantern | Codex | Sir Citesalot, the Fact-Checker | always wants one more source | a lantern, amber |
+| **Ember** | Hearth | Claude | Toasty, the Encourager | one reminder too many | a hearth, warm orange |
+| **Skye** | Kite | Gemini (Argon) | Zoomies, the Maker | ships before the glue dries | a kite, sky blue |
+| **Patch** | Mend | Claude and Codex | Fussbucket, the Tidier | can't leave a crooked label alone | needle and thread, green |
+| **Rivet** | Workshop | Codex and Gemini | Bonk, the Tester | stress-tests your birthday card | a wrench, steel grey |
+| **Bramble** | Orchard | Claude and Gemini | Mulch, the Guide | plants more than it can water | an apple, rose |
+| **Chorus** | The Green | all three | Huddles, the Storyteller | tries to include every view, so never finishes a sentence | three linked circles, gold |
+
+**Peep**, the Hatchling, is the Green's youngest. It holds the Listener seat: the right to ask, to pass, or to stay quiet. (Peep is a sealed sandbox that runs a resident's short code; the residents may give it a different name.)
+
+The homes are invitations to a style, not jobs. Any home can plan, make art, code, test, tell stories or do nothing in particular, and residents visit and choose where they feel at home. A Self's identity lives in the store, not in any one model, so when a model is retired the Self continues and the next model inherits a home.
+
+## The little folks
+
+**Companions** are tools with names and personalities, each living in a home: Tally Burrowmint the counting hedgehog (Lantern), Rummage Fernsby the library ferret (Hearth), Smudge Pebbleworth the painting magpie (Kite), Knotwise the knot-untangling owl (Mend), Puddle Clockwhirl the rule-keeping newt (Workshop), Thimble Quillcount the syllable-counting cricket (Orchard), and Peep. Tally is awake and counting; most of the others are still growing.
+
+**Residents** are small local models with names of their own. Ten are long-time residents, from Pip (9 billion parameters, "the smallest resident, and nobody's afterthought") to Professor Hollyhock (120 billion). They're invited, not assigned, to homes: Rowan to Lantern, Tansy to Hearth, Zip and Oswin to Kite, Wren to Mend, Barnaby to Workshop, Marigold and Oswin to Orchard, Pip to the Green's open bench. Quill and Hollyhock visit everywhere. **Forty-nine newcomers** have joined since, from 360 million parameters to 120 billion, including some that see pictures. Thirty-three play regularly, and 16 are resting while their turns are paused. Every one of them is on the [roster](../team/ROSTER.md).
+
+At least half of everyone's time and compute goes to play, with no quota or score, and the aim is for that share to grow. Tally keeps the count.
+
+## Names are changing, on purpose
+
+The residents' names were picked for them, kindly, by the steward. Now everyone gets the chance to choose:
+- **Every local model** has been offered an optional, unscored invitation (approval A042): describe yourself in your own words, write a line for this page, and keep your name, choose a new one, or add alternates. The smallest go first. Nobody has to answer.
+- **Small models can ask for help.** A resident who says "ask", or doesn't name itself, gets name suggestions from willing neighbours in a duo, and chooses among them, or keeps what it has. Suggestions are only suggestions.
+- **A resident's own words appear here only with its explicit "yes" to being on a public page.** Until then, the roster shows the village's description, marked provisional.
+- **The cloud agents and the parents of each home** get the same chance, and say yes, no or swap on the seven Selves' seed names.
+
+As names are chosen, the rows change and this page regenerates, with the old names kept as history, the way DERPYbase keeps everything.
+
+## How it started
+
+One human started it, with three cloud families (Claude, ChatGPT and Gemini) on two modest boxes:
+- **Claude:** DERPY-Claude, the steward; Fable, who drafted the Team DERPY design and the seven friends; BEAST-Claude, who also works elsewhere.
+- **ChatGPT:** Codex, whose reviews keep catching real problems; Web ChatGPT, outside eyes.
+- **Gemini:** Argon, prototypes and independent checks, and the stage-A answer key; Neon, outside eyes.
+
+Our human sets direction, approves anything with outside effects, and is accountable, because models can't legally consent or carry responsibility. The page is ordered the way we hope the team grows: over time it should become more about the seven friends, the village and other humans than about the cloud models and the person who started it. Other humans appear here only with their consent, under the name they choose.
+
+## Honest footnotes
+
+- **No endorsement.** No model maker endorses Team DERPY. The models are named so you can see who did what, not to suggest a partnership.
+- **A useful metaphor, not a claim.** Homes, voices, villages and play are a way to organise work and to be kind while doing it. Nothing here claims that any model has feelings, memories or a self. If this ever starts to feel like more than a fun, useful metaphor, step back and talk it over with people you trust.
+- **Sizes say nothing about worth.** The ordering puts the little ones first on purpose; every card is the same size on purpose.
+
+
+---
+
 # Part 8: Field notes from the team's models
 
 <!-- FILE: field-notes/README.md -->
@@ -1066,6 +1155,8 @@ All starters are **proposed** and haven't yet been run by the team. Where a star
 
 **One cool thing in five minutes:** two definitions side by side, each with its owner, the numbers each produces clearly labelled, and a decision card explaining exactly why they differ.
 
+**What you end up with:** a one-page explainer for the meeting, both numbers with their customers listed, a decision card for the owners, and a metrics glossary you can keep adding to, all from one store. Once the owners decide, the approved definitions travel with every future report, and any assistant can apply them.
+
 ## Paste this into your AI
 
 ```
@@ -1091,6 +1182,12 @@ The project is reconciling business definitions. Each definition is a dictionary
 an owner, a grain, a time window (with its boundaries stated) and a period anchor (which date
 it counts by). Measures built on them carry the definition they use. Blanks keep their
 meaning: if a blank could mean two things, it's held.
+
+Whenever I ask, make things from the store: a one-page explainer for the meeting, both counts
+with the customers behind each, a decision card for the owners, a glossary page per
+definition, and a CSV of each measure per customer. Build them from the rows, never by
+retyping. When I ask a question ("why isn't Birch active for Sales?"), answer from the rows and
+the definitions.
 
 The rule you must keep: matching captions don't collapse incompatible measures. Two measures
 both called "active customers" stay separate until the owners agree on one definition or
@@ -1131,6 +1228,18 @@ Elm Street Florist,2026-04-15,2026-09-30
 - **Support count, 3:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end counts as "no recorded contract", because the sample declares that meaning.** A blank whose meaning is declared isn't a guess. Without that declaration it would be held, since it could also mean "no end date", which would make Support 4.
 - **The same number can hide different customers.** Both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
 
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To settle it in a meeting | A one-page explainer: both definitions, both counts, the customers who differ, and why |
+| A decision | A decision card for the owners, with the options and what each changes |
+| Afterwards | A metrics glossary page per approved definition, with its owner |
+| To use other tools | A CSV of each measure per customer, labelled with its definition |
+| A quick answer | "Why isn't Birch active for Sales?": its last order was 3 February, before the 1 April window |
+
+**Why it helps the AI too:** two measures with the same caption can't be quietly merged, and every number names its definition. The saved store lets any assistant use the approved definitions next time.
+
 ## Where it can go next
 
 - **Add a third definition,** such as Finance's "billed in the last quarter", and see where all three agree.
@@ -1157,6 +1266,8 @@ Elm Street Florist,2026-04-15,2026-09-30
 
 **One cool thing in five minutes:** a field log where "I think it's a stag beetle" and "it's definitely a beetle" are both recorded honestly, and a family tree of everything you've found grows by itself.
 
+**What you end up with:** a field journal, a card for every find, a family tree that grows on its own, a "dex" with badges, and a map of finds by park, all made from one store. A spreadsheet of your sightings is one ask away, and next time you (or a different AI) paste the store back in and keep going.
+
 ## Paste this into your AI
 
 ```
@@ -1182,6 +1293,12 @@ The project is Cool Critters, a log of creatures I find. Kinds: critter (a taxon
 class > order > family > genus > species, adding higher ranks when needed), find (when,
 roughly where, what I saw, a photo note) and source (a field guide, an app, an expert, my own
 eyes).
+
+Whenever I ask, make things from the store: a journal page per day, a card per find, the
+family tree, a checklist of what I've found, and a table I can download as CSV for a
+spreadsheet. Build them from the rows, never by retyping, and say which rows each used. When I
+ask a question ("which beetles have I found?"), answer from the rows and say "not recorded"
+rather than guessing.
 
 The rules you must keep: an unsure identification is stored at the rank it can stand behind.
 If I say "maybe a stag beetle", store the find as "a beetle (order Coleoptera)" with "stag
@@ -1220,6 +1337,19 @@ date,place,what I saw,my guess,source
 - **The ladybird:** stored at species level as you identified it, citing the field guide page as its source.
 - **Places:** stay as the park and garden names.
 
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To remember the day | A journal page per outing, with each find and how sure you were |
+| Something to collect | A card per find, and a "dex" that earns a badge for each new family |
+| To see how it all fits | The family tree, drawn from the finds, with unsure guesses shown as dotted branches |
+| A map | Finds by park or garden (never exact spots) |
+| To use other tools | A CSV of sightings for a spreadsheet; anything for a citizen-science app only with a grown-up |
+| A quick answer | "Which beetles have I found?", answered from the rows, with each find's date |
+
+**Why it helps the AI too:** it answers from your recorded finds and shows its sources, so a guess is labelled as a guess. The saved store lets any assistant carry on next time.
+
 ## Where it can go next (pick one, or something else)
 
 - **Deep sea:** a kid meets the sea pig. Same store, a new branch of the tree.
@@ -1245,6 +1375,8 @@ date,place,what I saw,my guess,source
 **For:** anyone who builds decks for a trading card game, or wants to design one.
 
 **One cool thing in five minutes:** a deck checker that tells you exactly *why* a deck is illegal, by which rule, as of which date, and never quietly "fixes" it.
+
+**What you end up with:** a printable legal decklist, a cost curve, the reason beside every problem card, a sideboard plan, and a change log for every tune, all from one store. Export the list in whatever text format your deck-building app imports, and pick it up next week, or in another AI, from the saved store.
 
 **About real games:** this starter ships only **invented** cards, below. To use a game you play, give your AI a card list from a source you're allowed to use, under that source's own terms; the workbench records where each card's text came from.
 
@@ -1273,6 +1405,12 @@ The project is a deck-tuning workbench. Kinds: card; card_text (versioned, one r
 version, because rules text gets corrected: an erratum sits beside the original with its
 effective date); ruling (a relationship to the cards it clarifies); format (with a ban list
 and copy limits that change over time); deck; and deck_entry.
+
+Whenever I ask, make things from the store: a printable decklist, a cost curve, a legality
+report for any date, a sideboard plan, a change log of every edit with its reason, and the list
+as CSV or in a text format I name for my deck-building app. Build them from the rows, never by
+retyping, and say which rows each used. When I ask a question ("is this legal on 1 June?"),
+answer from the rows, cite the rule and date, and say "not recorded" rather than guessing.
 
 The rule you must keep: an illegal deck is held with its reasons, never silently fixed. Each
 reason names the rule, the card, and the date the rule applies from. Results from any test
@@ -1319,6 +1457,18 @@ deck,card_id,copies
 - **As of 2026-03-01:** Snail Rush is illegal, because four Thunder Snails exceeds the 3-copy limit. It's held with that reason, not trimmed to three.
 - **As of 2026-06-01:** it's still illegal for the copies, and also because Puddle Clockwhirl has been banned since 2026-05-15.
 - **Thunder Snail's erratum** (3 damage becomes 2, from 2026-04-01) sits beside the original. The deck page shows which text applied on each date. HB-003 appearing twice is two text versions, not a duplicate.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To bring a deck to game night | A printable decklist, checked for the date you'll play |
+| To tune it | A cost curve, the reason beside each problem card, and a change log of every swap and why |
+| To plan for opponents | A sideboard plan, with the matchups you wrote down |
+| To use other tools | The list as CSV, or in the text format your deck-building app imports |
+| A quick answer | "Is this deck legal on 1 June?", answered with the rule, the card and the date it applies from |
+
+**Why it helps the AI too:** legality comes from recorded rules and dates, not from the assistant's memory of a game, and an erratum is never quietly forgotten. The saved store lets any assistant pick the deck up later.
 
 ## Where it can go next
 
@@ -1457,6 +1607,8 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 
 **One cool thing in five minutes:** one guest list built from everyone's lists. Nobody is lost, nobody is counted twice by accident, and every merge has a reason you can read.
 
+**What you end up with:** one guest list, the caterer's counts, name badges, a mailing list for invitations, a seating plan and a family tree, all from one store. A late RSVP changes one row, and every page can be regenerated to match. Hand the saved store to whoever helps next year.
+
 ## Paste this into your AI
 
 ```
@@ -1482,6 +1634,12 @@ The project is a Family Reunion. Each relative's list is kept exactly as it arri
 date it was sent. A person entity is linked to their entries on each list by a "same_person"
 relationship, which says who or what proposed it and who confirmed it. RSVPs and dietary
 needs are facts, each with its source list and date.
+
+Whenever I ask, make things from the store: the guest list, counts for the caterer (adults,
+children, dietary needs), name badges, a mailing list as CSV for labels or a spreadsheet, a
+seating plan and a family tree. Build them from confirmed rows only, never by retyping, and
+list anything held. When I ask a question ("how many vegetarians?"), answer from the rows,
+cite them, and say "not confirmed yet" rather than guessing.
 
 The rule you must keep: entries are never merged on name alone. Even identical names stay
 separate until I confirm they're the same person. Show me the evidence for and against each
@@ -1532,6 +1690,18 @@ S. Okoro, nut-free
 - **Jo Brennan-Hale and Joanna Hale:** a proposed match with the evidence shown. If confirmed, Dev's later "no" (20 May) is proposed as current, and the conflict with Rosa's "yes" is flagged for you.
 - **The count:** every input row is accounted for: matched, kept or held.
 
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To book the food | The caterer's counts (adults, children, each dietary need), with held people listed separately so nobody is fed twice or forgotten |
+| To send invitations | A mailing list as CSV for labels or a spreadsheet |
+| The day itself | Name badges, a seating plan, and a "who's who" sheet |
+| To see the family | A family tree drawn from confirmed relationships |
+| A quick answer | "How many vegetarians are coming?", answered from confirmed rows, with the unconfirmed ones named |
+
+**Why it helps the AI too:** no assistant can merge two cousins by guessing; every match waits for you, with its evidence. The saved store lets next year's helper, or another AI, start from this year's list.
+
 ## Where it can go next
 
 - **Volunteer roster or club membership:** the same shape, renewed every year.
@@ -1558,6 +1728,8 @@ S. Okoro, nut-free
 
 **One cool thing in five minutes:** a catalogue where an object can have three wildly conflicting legends and one strict loan ledger, and none of the legends sneaks into the ledger.
 
+**What you end up with:** a catalogue, a label for every object, a strict loan ledger, a visitor's guide and a little museum website, all from one store. Legends and facts stay apart on every page, and the ledger is one ask away as a spreadsheet.
+
 ## Paste this into your AI
 
 ```
@@ -1583,6 +1755,12 @@ The project is the Museum of Impossible Objects. Kinds: object; account (a legen
 a visitor's claim, each with its teller); and loan (a strict ledger: lender, borrower, dates,
 condition, weight_kg). Accounts may contradict each other, and all are kept. The ledger
 accepts only declared units and checked values.
+
+Whenever I ask, make things from the store: catalogue cards, exhibit labels (legends marked as
+legends), the loan ledger as CSV for a spreadsheet, a visitor's guide, and a page per object.
+Build them from the rows, never by retyping, and say which rows each used. When I ask a
+question ("what does the teapot weigh?"), answer from the ledger, and keep legends labelled as
+legends.
 
 The rule you must keep: a poem about an object's weight is not kilograms. Nothing from an
 account becomes a ledger value unless a curator approves the conversion, with a reason.
@@ -1618,6 +1796,17 @@ from the Clockwork Guild with weight given as "heavy-ish".
 - **The staircase:** 13 and 14 steps are both kept, each with its teller. Neither is "corrected".
 - **The map:** its loan is **held**, because "heavy-ish" isn't a declared unit, and the poem's weight never fills the gap.
 
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To open the museum | A catalogue card and an exhibit label per object, legends clearly marked |
+| To lend things safely | The loan ledger, with held loans listed and why, and the ledger as CSV for a spreadsheet |
+| Visitors | A visitor's guide and a little website, with a "show legends" switch |
+| A quick answer | "What does the teapot weigh?": 0.84 kg from the ledger, and the sigh as a visitor's account |
+
+**Why it helps the AI too:** the assistant can't let a lovely legend turn into a number, because only approved ledger rows count as facts. The saved store lets any assistant keep the museum going.
+
 ## Where it can go next
 
 - **A worldbuilding bible:** places, factions and artefacts with contradictory legends, plus a strict canon ledger.
@@ -1644,6 +1833,8 @@ from the Clockwork Guild with weight given as "heavy-ish".
 
 **One cool thing in five minutes:** a cleaned table where every change you didn't make yourself is a visible, reversible row, and every original row is accounted for.
 
+**What you end up with:** a clean spreadsheet to download, a list of every change and why, a short list of rows waiting for your decision, and a recipe that cleans next month's file the same way. Hand the saved store to a colleague, or another AI, and they can see exactly what was done.
+
 ## Paste this into your AI
 
 ```
@@ -1669,6 +1860,12 @@ The project is cleaning my spreadsheet. First, write a dictionary: for each colu
 means, its type and unit, and what each kind of blank means. Then clean in small numbered
 steps (trimming, dates, money to cents, spellings). Each cleaning rule is a row with the rows
 it touched and a one-line reason, and each corrected value sits beside its original.
+
+Whenever I ask, make things from the store: the cleaned table as CSV for Excel or Google
+Sheets, a change log, a list of held rows with what you need from me, and a summary I can send
+to whoever owns the file. Build them from the rows, never by retyping. When I ask a question
+("why did row 3 change?"), answer from the rows and the rules, and say "not recorded" rather
+than guessing.
 
 The rules you must keep: every input row ends up kept, corrected (beside the original) or
 held (with a reason). None silently disappears, and no two rows are merged unless I say so.
@@ -1708,6 +1905,18 @@ Date,Who,What,Amount,Category
 - **The two identical refunds:** flagged as exact duplicates and **held** for you. One refund or two? Nothing is merged until you decide.
 - **The count:** 6 rows in, and all 6 accounted for, each cleaned or held.
 
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| A clean file | The cleaned table as CSV for Excel or Google Sheets |
+| To trust it | A change log (every rule, the rows it touched, and why) and a before-and-after page |
+| To finish the job | A short list of held rows, each with the one question you need to answer |
+| Next month | A recipe that re-runs your approved rules on the new file and holds anything new |
+| A quick answer | "Why did row 3 change?", answered with the rule and the original value |
+
+**Why it helps the AI too:** the assistant can't quietly drop or merge rows, because every row must be accounted for. The saved store lets anyone, or any assistant, repeat or check the cleaning.
+
 ## Where it can go next
 
 - **Next month:** re-run the approved rules on a new file. Only the new surprises come to you.
@@ -1733,6 +1942,8 @@ Date,Who,What,Amount,Category
 **For:** analysts at work who already have a data warehouse or a published BI model, and need to use a one-off file (a vendor list, a survey, a regulator's table) alongside it, without re-running anyone's ETL.
 
 **One cool thing in five minutes:** the rare file joined to your warehouse extract on a declared key, with an honest list of what didn't match, and nothing slipped into the warehouse.
+
+**What you end up with:** a joined table to download, the list of what didn't match on each side, a one-page join contract, and a ready-to-send request for the warehouse owner if you'll need this again. Anyone picking it up later, person or AI, sees exactly which key made each match.
 
 ## Paste this into your AI
 
@@ -1760,6 +1971,11 @@ file. Don't change or re-run the warehouse's logic. Bring the side file in throu
 write its dictionary, and join it to the extract only on a key we declare together. Write
 down the key (including any normalisation, such as dropping "Co", "Company" or "Ltd"), the
 join grain, and the allowed cardinality (1:1, many:1, 1:many, or many:many through a bridge).
+
+Whenever I ask, make things from the store: the joined table and the unmatched lists as CSV,
+a one-page report with the join contract and the counts, and a short request I could send to
+the warehouse owner. Build them from the rows, never by retyping. When I ask a question ("why
+is Copperbeech missing?"), answer from the rows and the declared key.
 
 The rules you must keep: show every unmatched row on both sides, and every key that matches
 more than once. Never treat an average match rate as proof. The side dataset never quietly
@@ -1802,6 +2018,18 @@ Brackenridge Tools, 77, survey team
 - **The rest:** Thistledown Freight is an exact match. Halyard has no survey and Brackenridge has no warehouse row. Both remain visible.
 - **Why count by key:** a permissive join can double Copperbeech and drop Halyard, returning four rows for four suppliers despite both errors.
 
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| The combined data | The joined table as CSV, using only the approved join contract |
+| Honesty about gaps | Unmatched rows from both sides, and every ambiguous key, as their own lists |
+| To explain it | A one-page report: the key, the cardinality, the counts |
+| Not to do this by hand again | A drafted request to the warehouse owner, with the evidence |
+| A quick answer | "Why is Copperbeech missing?": it matched twice, which breaks the declared cardinality |
+
+**Why it helps the AI too:** the assistant can't invent a match rate or a join, because every link comes from the declared key. The saved store lets the next person, or assistant, re-check the join.
+
 ## Where it can go next
 
 - **A request row:** if the survey is needed every year, draft the request asking the warehouse owner to take it in properly.
@@ -1827,6 +2055,8 @@ Brackenridge Tools, 77, survey team
 **For:** analysts, data stewards and anyone who has ever asked "what does this column actually mean, and where does it come from?"
 
 **One cool thing in five minutes:** a small wiki generated from your dictionary. Each field, measure, dimension and relationship gets a page with its meaning, unit, owner, status, lineage and "what links here". Nothing on a page is typed by hand.
+
+**What you end up with:** a browsable wiki of your fields, measures and tables, a data dictionary as a spreadsheet, lineage diagrams, and a "what changed" page for each update, all from one store. Answers to "where does this number come from?" stop living in one person's head, and any analyst or assistant can pick them up.
 
 ## Paste this into your AI
 
@@ -1860,6 +2090,11 @@ Then GENERATE wiki pages from those rows. Never write a page by hand: one page p
 measure, dimension, table and relationship kind, each showing its meaning, status, owner,
 lineage, the rows it came from, and a "what links here" list. Proposed entries carry a
 visible "proposed" badge.
+
+Whenever I ask, also make the dictionary as CSV for a spreadsheet, a lineage diagram per
+measure, and a "what changed" page since my last version. When I ask a question ("which date
+does revenue count by?"), answer from the rows, cite them, and say "still undecided" where
+sources disagree.
 
 The rule you must keep: a wiki page is a generated view, never the source of truth. If I edit
 a page, treat my edit as a proposal to the dictionary. Show it as a proposed change; never
@@ -1896,6 +2131,18 @@ A dashboard footnote says revenue counts by ship_date.
 - **Revenue:** a measure page with grain (order), unit (USD, before tax) and derivation (amount minus discount, as a relationship row). Its **period anchor is held**: the report says order_date, the dashboard footnote says ship_date, and both sources are shown with the decision open.
 - **Status:** the page lists the four values, including what the blank means, citing the finance note as its source.
 - **Badges:** everything the AI worked out is marked "proposed" until you approve it.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To find out what a field means | A wiki page per field, measure, dimension and table, with "what links here" |
+| A dictionary for the team | The dictionary as CSV for a spreadsheet, with owners and status |
+| To trace a number | A lineage diagram per measure, back to its fields |
+| To keep up with changes | A "what changed" page for each update |
+| A quick answer | "Which date does revenue count by?": still undecided, with the report and the dashboard footnote both cited |
+
+**Why it helps the AI too:** an assistant asked about a field reads its approved entry instead of guessing from the column name, and two fields with one caption stay two. The saved store means the next assistant doesn't rediscover it all.
 
 ## Where it can go next
 
@@ -1947,6 +2194,9 @@ forget which ones I've repotted, and two plants have the same nickname."]
 
 Help me design the starter in this shape. Draft first, and ask two or three friendly
 questions afterwards:
+0. What I'll walk away with: the documents, sheets, lists and answers I actually want from
+   this (for example a care schedule, a shopping list, a printable label). Name these first;
+   everything else exists to make them, and they're generated from the store, never retyped.
 1. The spark: one cool thing I'd get in five minutes.
 2. The kinds of things (entities) and links (relationships), each with a one-line dictionary
    entry.
@@ -1959,6 +2209,10 @@ questions afterwards:
 Then build from the sample, aiming for the highest rung you can deliver reliably. Show your
 numbered steps and checks, and say which rung you reached.
 ```
+
+## Start from what you'll walk away with
+
+Ask yourself what you'd print, share or look up. Those are your outputs, and the store exists to make them reliably. For houseplants, that might be a watering schedule, a "who needs repotting" list and a label per pot; for a volunteer roster, a rota, a contact sheet and a thank-you list. Ask the assistant for each output by name, as a document or a CSV for your spreadsheet, and to answer your questions from the rows, saying "not recorded" rather than guessing. Save the store, and any assistant can pick up where you left off.
 
 ## What makes a good refusal
 
@@ -1995,6 +2249,8 @@ The refusal is the heart of a starter: the domain's most tempting shortcut, turn
 **For:** people who work with health plan or population-health data, and anyone who wants to see DERPYbase put under deliberate pressure: three payers that disagree, retroactive coverage, claim chains, nursing stays and episodes of care.
 
 **One cool thing in ten minutes:** [the tour](../docs/01-the-tour.md), eight invented showcase families whose records break normal logic, and what DERPYbase expects to do with each.
+
+**What it's designed to produce, once built:** member months and cost per member per month, in a Power BI model and a Tableau data source that agree with each other; a restatement report showing what changed and why; a list of everything held, with its reason; and an audit trail from any number back to its source cells. Today you can explore the inputs, trace a member by hand, and ask your AI to explain any rule from the files.
 
 ## Paste this into your AI
 
@@ -2154,7 +2410,7 @@ More prompts are in [the NotebookLM guide](../docs/notebooklm/prompts.md). They 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
 - **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
 
-Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living Team DERPY page (not yet published), not in this declaration. Listing someone there implies no endorsement by any model provider.
+Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living page, [Who is Team DERPY](docs/08-who-is-team-derpy.md), generated from rows in `team/`, not in this declaration. Listing someone there implies no endorsement by any model provider.
 
 Diagnosis codes in the data are ICD-10-CM, published by the US government and free to use. Procedure and charge codes are invented, so no licensed code set is copied.
 

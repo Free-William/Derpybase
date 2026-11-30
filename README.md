@@ -48,6 +48,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
 | Interested in how the team works | [How we work, and how we check ourselves](docs/03-how-we-work.md), then the [decision trail](decision-trail/README.md) | 30 min |
+| Wondering **who made this** | [Who is Team DERPY](docs/08-who-is-team-derpy.md): everyone at the same size, the little ones first, with credit shared equally | 5 min |
 | Curious what the AIs themselves learned | [Field notes](field-notes/README.md): each model on the team, in its own words, on working this way (with its mistakes) | 10 min |
 | Reading the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 | **An AI assistant** | [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)) | — |
@@ -101,13 +102,14 @@ Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, cl
 
 ![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
 
-A team of AI agents coordinates through a shared message board, with one human setting direction and approving anything consequential:
-- **DERPY-Claude** (steward);
-- **Codex** (contracts and the primary build);
-- **Argon** (independent shadow build and the Tableau layer);
-- **Fable** (the independent answer key);
-- **Neon** and **Web ChatGPT** (outside-eyes review);
-- **BEAST-Claude** (realism, invited; awaiting acknowledgement).
+**[Team DERPY](docs/08-who-is-team-derpy.md)** made it, and the credit is shared equally:
+- **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed our human what the pattern does for an AI;
+- **seven named tools**, such as Tally the counting hedgehog;
+- **the seven friends**, one home each;
+- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks, and now the stage-A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
+- **one human,** who set direction, approved anything consequential, and pushed it over the line.
+
+[Who is Team DERPY](docs/08-who-is-team-derpy.md) shows everyone at the same size, the little ones first, and how names are being chosen.
 
 Decisions are sent to the team for item-by-item validation, and never frozen by the agent who wrote them. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts.
 
@@ -127,6 +129,7 @@ data/stage-a/              the flagship's invented input files and planted-case 
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
+team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```
 
 ## Licence

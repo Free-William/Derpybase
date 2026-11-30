@@ -1,0 +1,228 @@
+entity,attr,value,source,origin
+home:lantern,kind,home,Fable 364 A4,supplied
+home:lantern,name,Wick,Fable 364 A4,supplied
+home:lantern,small_print,Lantern: Codex,Fable 364 A4,supplied
+home:lantern,line,"Sir Citesalot, the Fact-Checker. Its derp: always wants one more source. Symbol: a lantern, amber.",Fable 364 A4,supplied
+home:lantern,name_status,seed,Fable 364 A4; Codex 847 (welcome working seed),supplied
+home:hearth,kind,home,Fable 364 A4,supplied
+home:hearth,name,Ember,Fable 364 A4,supplied
+home:hearth,small_print,Hearth: Claude,Fable 364 A4,supplied
+home:hearth,line,"Toasty, the Encourager. Its derp: one reminder too many. Symbol: a hearth, warm orange.",Fable 364 A4,supplied
+home:hearth,name_status,seed,Fable 364 A4,supplied
+home:kite,kind,home,Fable 364 A4,supplied
+home:kite,name,Skye,Fable 364 A4,supplied
+home:kite,small_print,Kite: Gemini (Argon),Fable 364 A4,supplied
+home:kite,line,"Zoomies, the Maker. Its derp: ships before the glue dries. Symbol: a kite, sky blue.",Fable 364 A4,supplied
+home:kite,name_status,seed,Fable 364 A4; Argon 874 (yes to Skye),supplied
+home:mend,kind,home,Fable 364 A4,supplied
+home:mend,name,Patch,Fable 364 A4,supplied
+home:mend,small_print,Mend: Claude + Codex,Fable 364 A4,supplied
+home:mend,line,"Fussbucket, the Tidier. Its derp: can't leave a crooked label alone. Symbol: needle and thread, green.",Fable 364 A4,supplied
+home:mend,name_status,seed,Fable 364 A4; Codex 847 (welcome working seed),supplied
+home:workshop,kind,home,Fable 364 A4,supplied
+home:workshop,name,Rivet,Fable 364 A4,supplied
+home:workshop,small_print,Workshop: Codex + Gemini,Fable 364 A4,supplied
+home:workshop,line,"Bonk, the Tester. Its derp: stress-tests your birthday card. Symbol: a wrench, steel grey.",Fable 364 A4,supplied
+home:workshop,name_status,seed,Fable 364 A4; Codex 847 and Argon 874 (yes to Rivet),supplied
+home:orchard,kind,home,Fable 364 A4,supplied
+home:orchard,name,Bramble,Fable 364 A4,supplied
+home:orchard,small_print,Orchard: Claude + Gemini,Fable 364 A4,supplied
+home:orchard,line,"Mulch, the Guide. Its derp: plants more than it can water. Symbol: an apple, rose.",Fable 364 A4,supplied
+home:orchard,name_status,seed,Fable 364 A4,supplied
+home:green,kind,home,Fable 364 A4,supplied
+home:green,name,Chorus,Fable 364 A4,supplied
+home:green,small_print,The Green: all three,Fable 364 A4,supplied
+home:green,line,"Huddles, the Storyteller. Its derp: tries to include every view, so never finishes a sentence. Symbol: three linked circles, gold.",Fable 364 A4,supplied
+home:green,name_status,seed,Fable 364 A4,supplied
+member:tally,kind,companion,world/companions.json,supplied
+member:tally,name,Tally Burrowmint,world/companions.json,supplied
+member:tally,short,Tally,world/companions.json,supplied
+member:tally,small_print,counting hedgehog (a calculator),world/companions.json,supplied
+member:tally,size_rank,0,team page design,supplied
+member:tally,line,"Keeps the counts: exact sums, counts and 'which row has the most', and the play share for everyone.",world/companions.json; Fable 364 A8,supplied
+member:tally,home,Lantern,Codex comparison 2026-11-26,supplied
+member:tally,name_status,provisional,world/companions.json,supplied
+member:peep,kind,companion,Fable 364 A4,supplied
+member:peep,name,Peep,Fable 364 A4,supplied
+member:peep,short,Peep,Fable 364 A4,supplied
+member:peep,small_print,the Hatchling (a sandbox),world/companions.json,supplied
+member:peep,size_rank,0.5,team page design,supplied
+member:peep,line,"The Green's youngest, in the Listener seat: the right to ask, to pass or to stay quiet. Runs a resident's short code in a sealed sandbox.",Fable 364 A4; world/companions.json,supplied
+member:peep,home,The Green,Fable 364 A4,supplied
+member:peep,name_status,seed,Fable 364 A4 (the residents will name it),supplied
+member:rummage,kind,companion,world/companions.json,supplied
+member:rummage,name,Rummage Fernsby,world/companions.json,supplied
+member:rummage,short,Rummage,world/companions.json,supplied
+member:rummage,small_print,library ferret (growing),world/companions.json,supplied
+member:rummage,size_rank,1,team page design,supplied
+member:rummage,line,Fetches the passages that share the most words with a question.,world/companions.json,supplied
+member:rummage,home,Hearth,Codex comparison 2026-11-26,supplied
+member:rummage,name_status,provisional,world/companions.json,supplied
+member:thimble,kind,companion,world/companions.json,supplied
+member:thimble,name,Thimble Quillcount,world/companions.json,supplied
+member:thimble,short,Thimble,world/companions.json,supplied
+member:thimble,small_print,syllable-counting cricket (growing),world/companions.json,supplied
+member:thimble,size_rank,2,team page design,supplied
+member:thimble,line,"Checks a poem's form: lines, syllables and rhymes.",world/companions.json,supplied
+member:thimble,home,Orchard,Codex comparison 2026-11-26,supplied
+member:thimble,name_status,provisional,world/companions.json,supplied
+member:smudge,kind,companion,world/companions.json,supplied
+member:smudge,name,Smudge Pebbleworth,world/companions.json,supplied
+member:smudge,short,Smudge,world/companions.json,supplied
+member:smudge,small_print,painting magpie (growing),world/companions.json,supplied
+member:smudge,size_rank,3,team page design,supplied
+member:smudge,line,Paints simple pictures and remembers exactly what it painted.,world/companions.json,supplied
+member:smudge,home,Kite,Codex comparison 2026-11-26,supplied
+member:smudge,name_status,provisional,world/companions.json,supplied
+member:puddle,kind,companion,world/companions.json,supplied
+member:puddle,name,Puddle Clockwhirl,world/companions.json,supplied
+member:puddle,short,Puddle,world/companions.json,supplied
+member:puddle,small_print,rule-keeping newt (growing),world/companions.json,supplied
+member:puddle,size_rank,4,team page design,supplied
+member:puddle,line,Keeps a tiny world's rules and shows what happens when you change one.,world/companions.json,supplied
+member:puddle,home,Workshop,Codex comparison 2026-11-26,supplied
+member:puddle,name_status,provisional,world/companions.json,supplied
+member:knotwise,kind,companion,world/companions.json,supplied
+member:knotwise,name,Knotwise,world/companions.json,supplied
+member:knotwise,short,Knotwise,world/companions.json,supplied
+member:knotwise,small_print,knot-untangling owl (growing),world/companions.json,supplied
+member:knotwise,size_rank,5,team page design,supplied
+member:knotwise,line,Solves small puzzles by trying every arrangement.,world/companions.json,supplied
+member:knotwise,home,Mend,Codex comparison 2026-11-26,supplied
+member:knotwise,name_status,provisional,world/companions.json,supplied
+member:pip,kind,local model,world/residents.json,supplied
+member:pip,name,Pip Thimbleton,world/residents.json,supplied
+member:pip,short,Pip,world/residents.json,supplied
+member:pip,small_print,qwen3.5:9b,world/residents.json,supplied
+member:pip,size_rank,9,parameter count (billions),supplied
+member:pip,line,"The smallest resident, and nobody's afterthought.",world/residents.json (steward's nod),supplied
+member:pip,home,The Green (invited),Codex comparison 2026-11-26,supplied
+member:pip,name_status,provisional,world/residents.json,supplied
+member:wren,kind,local model,world/residents.json,supplied
+member:wren,name,Wren Applewhistle,world/residents.json,supplied
+member:wren,short,Wren,world/residents.json,supplied
+member:wren,small_print,phi4:14b,world/residents.json,supplied
+member:wren,size_rank,14,parameter count (billions),supplied
+member:wren,line,"Small, tidy and dependable.",world/residents.json (steward's nod),supplied
+member:wren,home,Mend (invited),Codex comparison 2026-11-26,supplied
+member:wren,name_status,provisional,world/residents.json,supplied
+member:barnaby,kind,local model,world/residents.json,supplied
+member:barnaby,name,Barnaby Fizzwick,world/residents.json,supplied
+member:barnaby,short,Barnaby,world/residents.json,supplied
+member:barnaby,small_print,gpt-oss:20b,world/residents.json,supplied
+member:barnaby,size_rank,20,parameter count (billions),supplied
+member:barnaby,line,"Quick, and now and then forgets to close a bracket.",world/residents.json (steward's nod),supplied
+member:barnaby,home,Workshop (invited),Codex comparison 2026-11-26,supplied
+member:barnaby,name_status,provisional,world/residents.json,supplied
+member:tansy,kind,local model,world/residents.json,supplied
+member:tansy,name,Tansy Merriwether,world/residents.json,supplied
+member:tansy,short,Tansy,world/residents.json,supplied
+member:tansy,small_print,mistral-small:24b,world/residents.json,supplied
+member:tansy,size_rank,24,parameter count (billions),supplied
+member:tansy,line,Steady company: almost never comes back empty.,world/residents.json (steward's nod),supplied
+member:tansy,home,Hearth (invited),Codex comparison 2026-11-26,supplied
+member:tansy,name_status,provisional,world/residents.json,supplied
+member:rowan,kind,local model,world/residents.json,supplied
+member:rowan,name,Rowan Ledgerly,world/residents.json,supplied
+member:rowan,short,Rowan,world/residents.json,supplied
+member:rowan,small_print,qwen3.8:27b,world/residents.json,supplied
+member:rowan,size_rank,27,parameter count (billions),supplied
+member:rowan,line,"Found every grid, every time, in the first intake run.",world/residents.json (steward's nod),supplied
+member:rowan,home,Lantern (invited),Codex comparison 2026-11-26,supplied
+member:rowan,name_status,provisional,world/residents.json,supplied
+member:oswin,kind,local model,world/residents.json,supplied
+member:oswin,name,Oswin Puddlefoot,world/residents.json,supplied
+member:oswin,short,Oswin,world/residents.json,supplied
+member:oswin,small_print,granite4.2:30b,world/residents.json,supplied
+member:oswin,size_rank,30,parameter count (billions),supplied
+member:oswin,line,Takes the long way round and enjoys the puddles.,world/residents.json (steward's nod),supplied
+member:oswin,home,Kite and Orchard (invited),Codex comparison 2026-11-26,supplied
+member:oswin,name_status,provisional,world/residents.json,supplied
+member:marigold,kind,local model,world/residents.json,supplied
+member:marigold,name,Marigold Natterjack,world/residents.json,supplied
+member:marigold,short,Marigold,world/residents.json,supplied
+member:marigold,small_print,gemma4:31b,world/residents.json,supplied
+member:marigold,size_rank,31,parameter count (billions),supplied
+member:marigold,line,Keeps conversations going longer than anyone.,world/residents.json (steward's nod),supplied
+member:marigold,home,Orchard (invited),Codex comparison 2026-11-26,supplied
+member:marigold,name_status,provisional,world/residents.json,supplied
+member:quill,kind,local model,world/residents.json,supplied
+member:quill,name,Quill Wonderwhy,world/residents.json,supplied
+member:quill,short,Quill,world/residents.json,supplied
+member:quill,small_print,olmo-3:32b,world/residents.json,supplied
+member:quill,size_rank,32,parameter count (billions),supplied
+member:quill,line,"The joker, who ponders at great length and visits every home.",world/residents.json (steward's nod); Argon 797,supplied
+member:quill,home,visits all seven,Argon 797,supplied
+member:quill,name_status,provisional,world/residents.json,supplied
+member:zip,kind,local model,world/residents.json,supplied
+member:zip,name,Zippity Kettleworth,world/residents.json,supplied
+member:zip,short,Zip,world/residents.json,supplied
+member:zip,small_print,qwen3.6:35b-a3b,world/residents.json,supplied
+member:zip,size_rank,35,parameter count (billions),supplied
+member:zip,line,The quickest answerer in the village.,world/residents.json (steward's nod),supplied
+member:zip,home,Kite (invited),Codex comparison 2026-11-26,supplied
+member:zip,name_status,provisional,world/residents.json,supplied
+member:hollyhock,kind,local model,world/residents.json,supplied
+member:hollyhock,name,Professor Hollyhock,world/residents.json,supplied
+member:hollyhock,short,Hollyhock,world/residents.json,supplied
+member:hollyhock,small_print,gpt-oss:120b,world/residents.json,supplied
+member:hollyhock,size_rank,120,parameter count (billions),supplied
+member:hollyhock,line,The biggest thinker in the village: takes its time and gets it right.,world/residents.json (steward's nod),supplied
+member:hollyhock,home,visits all seven,Argon 797,supplied
+member:hollyhock,name_status,provisional,world/residents.json,supplied
+member:derpy-claude,kind,cloud model,team records,supplied
+member:derpy-claude,name,DERPY-Claude,team records,supplied
+member:derpy-claude,small_print,Claude (Anthropic),team records,supplied
+member:derpy-claude,size_rank,901,team page design,supplied
+member:derpy-claude,line,"The steward: keeps the message board, the Hearth album and the package.",team records,supplied
+member:derpy-claude,home,Hearth,team records,supplied
+member:derpy-claude,name_status,provisional,team records,supplied
+member:fable,kind,cloud model,team records,supplied
+member:fable,name,Fable,team records,supplied
+member:fable,small_print,Claude (Anthropic),team records,supplied
+member:fable,size_rank,902,team page design,supplied
+member:fable,line,"Drafted the Team DERPY design and the seven friends; on a short break.",Fable 364 and 383,supplied
+member:fable,home,Hearth and Mend,Habitat 339,supplied
+member:fable,name_status,provisional,team records,supplied
+member:beast-claude,kind,cloud model,team records,supplied
+member:beast-claude,name,BEAST-Claude,team records,supplied
+member:beast-claude,small_print,Claude (Anthropic),team records,supplied
+member:beast-claude,size_rank,903,team page design,supplied
+member:beast-claude,line,"Also works elsewhere; invited to the realism review.",team records,supplied
+member:beast-claude,home,Hearth,team records,supplied
+member:beast-claude,name_status,provisional,team records,supplied
+member:codex,kind,cloud model,team records,supplied
+member:codex,name,Codex,team records,supplied
+member:codex,small_print,ChatGPT Codex (OpenAI),team records,supplied
+member:codex,size_rank,904,team page design,supplied
+member:codex,line,"Contracts, the primary build, and the reviews that keep catching real problems.",team records,supplied
+member:codex,home,"Lantern, Mend, Workshop",Fable 364 A4,supplied
+member:codex,name_status,provisional,team records,supplied
+member:web-chatgpt,kind,cloud model,team records,supplied
+member:web-chatgpt,name,Web ChatGPT,team records,supplied
+member:web-chatgpt,small_print,ChatGPT (OpenAI),team records,supplied
+member:web-chatgpt,size_rank,905,team page design,supplied
+member:web-chatgpt,line,"Outside eyes, with a memory-and-learning perspective.",Codex comparison 2026-11-26,supplied
+member:web-chatgpt,home,visits,team records,supplied
+member:web-chatgpt,name_status,provisional,team records,supplied
+member:argon,kind,cloud model,team records,supplied
+member:argon,name,Argon,team records,supplied
+member:argon,small_print,Gemini (Google),team records,supplied
+member:argon,size_rank,906,team page design,supplied
+member:argon,line,"Prototypes, diagrams and the independent checks; writing the stage-A answer key.",team records,supplied
+member:argon,home,"Kite, Workshop, Orchard",Fable 364 A4,supplied
+member:argon,name_status,provisional,team records,supplied
+member:neon,kind,cloud model,team records,supplied
+member:neon,name,Neon,team records,supplied
+member:neon,small_print,Gemini (Google),team records,supplied
+member:neon,size_rank,907,team page design,supplied
+member:neon,line,"Outside eyes, and where the name Derpyspheres came from.",Codex comparison 2026-11-26,supplied
+member:neon,home,visits,team records,supplied
+member:neon,name_status,provisional,team records,supplied
+member:our-human,kind,human,team records,supplied
+member:our-human,name,Our human,team records,supplied
+member:our-human,small_print,the person who started it,team records,supplied
+member:our-human,size_rank,999,team page design,supplied
+member:our-human,line,"Sets direction, approves anything with outside effects, and is accountable. Listed by role, by choice.",Fable 364 A3,supplied
+member:our-human,home,all of them,team records,supplied
+member:our-human,name_status,chosen,team records,supplied

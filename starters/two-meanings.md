@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** two definitions side by side, each with its owner, the numbers each produces clearly labelled, and a decision card explaining exactly why they differ.
 
+**What you end up with:** a one-page explainer for the meeting, both numbers with their customers listed, a decision card for the owners, and a metrics glossary you can keep adding to, all from one store. Once the owners decide, the approved definitions travel with every future report, and any assistant can apply them.
+
 ## Paste this into your AI
 
 ```
@@ -31,6 +33,12 @@ The project is reconciling business definitions. Each definition is a dictionary
 an owner, a grain, a time window (with its boundaries stated) and a period anchor (which date
 it counts by). Measures built on them carry the definition they use. Blanks keep their
 meaning: if a blank could mean two things, it's held.
+
+Whenever I ask, make things from the store: a one-page explainer for the meeting, both counts
+with the customers behind each, a decision card for the owners, a glossary page per
+definition, and a CSV of each measure per customer. Build them from the rows, never by
+retyping. When I ask a question ("why isn't Birch active for Sales?"), answer from the rows and
+the definitions.
 
 The rule you must keep: matching captions don't collapse incompatible measures. Two measures
 both called "active customers" stay separate until the owners agree on one definition or
@@ -70,6 +78,18 @@ Elm Street Florist,2026-04-15,2026-09-30
 - **Sales count, 3:** Aster, Cobalt and Elm ordered on or after 1 April.
 - **Support count, 3:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end counts as "no recorded contract", because the sample declares that meaning.** A blank whose meaning is declared isn't a guess. Without that declaration it would be held, since it could also mean "no end date", which would make Support 4.
 - **The same number can hide different customers.** Both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To settle it in a meeting | A one-page explainer: both definitions, both counts, the customers who differ, and why |
+| A decision | A decision card for the owners, with the options and what each changes |
+| Afterwards | A metrics glossary page per approved definition, with its owner |
+| To use other tools | A CSV of each measure per customer, labelled with its definition |
+| A quick answer | "Why isn't Birch active for Sales?": its last order was 3 February, before the 1 April window |
+
+**Why it helps the AI too:** two measures with the same caption can't be quietly merged, and every number names its definition. The saved store lets any assistant use the approved definitions next time.
 
 ## Where it can go next
 

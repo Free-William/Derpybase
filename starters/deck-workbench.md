@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** a deck checker that tells you exactly *why* a deck is illegal, by which rule, as of which date, and never quietly "fixes" it.
 
+**What you end up with:** a printable legal decklist, a cost curve, the reason beside every problem card, a sideboard plan, and a change log for every tune, all from one store. Export the list in whatever text format your deck-building app imports, and pick it up next week, or in another AI, from the saved store.
+
 **About real games:** this starter ships only **invented** cards, below. To use a game you play, give your AI a card list from a source you're allowed to use, under that source's own terms; the workbench records where each card's text came from.
 
 ## Paste this into your AI
@@ -33,6 +35,12 @@ The project is a deck-tuning workbench. Kinds: card; card_text (versioned, one r
 version, because rules text gets corrected: an erratum sits beside the original with its
 effective date); ruling (a relationship to the cards it clarifies); format (with a ban list
 and copy limits that change over time); deck; and deck_entry.
+
+Whenever I ask, make things from the store: a printable decklist, a cost curve, a legality
+report for any date, a sideboard plan, a change log of every edit with its reason, and the list
+as CSV or in a text format I name for my deck-building app. Build them from the rows, never by
+retyping, and say which rows each used. When I ask a question ("is this legal on 1 June?"),
+answer from the rows, cite the rule and date, and say "not recorded" rather than guessing.
 
 The rule you must keep: an illegal deck is held with its reasons, never silently fixed. Each
 reason names the rule, the card, and the date the rule applies from. Results from any test
@@ -79,6 +87,18 @@ deck,card_id,copies
 - **As of 2026-03-01:** Snail Rush is illegal, because four Thunder Snails exceeds the 3-copy limit. It's held with that reason, not trimmed to three.
 - **As of 2026-06-01:** it's still illegal for the copies, and also because Puddle Clockwhirl has been banned since 2026-05-15.
 - **Thunder Snail's erratum** (3 damage becomes 2, from 2026-04-01) sits beside the original. The deck page shows which text applied on each date. HB-003 appearing twice is two text versions, not a duplicate.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To bring a deck to game night | A printable decklist, checked for the date you'll play |
+| To tune it | A cost curve, the reason beside each problem card, and a change log of every swap and why |
+| To plan for opponents | A sideboard plan, with the matchups you wrote down |
+| To use other tools | The list as CSV, or in the text format your deck-building app imports |
+| A quick answer | "Is this deck legal on 1 June?", answered with the rule, the card and the date it applies from |
+
+**Why it helps the AI too:** legality comes from recorded rules and dates, not from the assistant's memory of a game, and an erratum is never quietly forgotten. The saved store lets any assistant pick the deck up later.
 
 ## Where it can go next
 

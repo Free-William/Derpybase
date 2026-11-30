@@ -1,0 +1,393 @@
+entity,attr,value,source,origin
+member:bespoke-minicheck-7b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,name,Verity Nitpick,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,short,Verity,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,small_print,bespoke-minicheck:7b,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,line,Built to check claims against sources,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:bespoke-minicheck-7b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,name,Rivet Montgomery,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,short,Rivet,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,small_print,codestral:22b,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,size_rank,22,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,line,A builder; play only (licence),world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:codestral-22b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,name,Mabel Hithersby,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,short,Mabel,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,small_print,cogito:14b,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,size_rank,14,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:cogito-14b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,name,Cornelius Fadge,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,short,Cornelius,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,small_print,command-r7b:latest,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:command-r7b-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,name,Teodor Plumtree,world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,short,Teodor,world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,small_print,d3:27b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,size_rank,27,world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,line,"New arrival Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:d3-27b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,name,Tiddly Ashcombe,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,short,Tiddly,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,small_print,deepseek-r1:1.5b,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,size_rank,1.5,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,line,"Small, and thinks out loud anyway",world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-1-5b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,name,Agatha Brindlewood,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,short,Agatha,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,small_print,deepseek-r1:14b,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,size_rank,14,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,line,Thinks out loud before it answers,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:deepseek-r1-14b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,name,Hobnob Tally,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,short,Hobnob,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,small_print,duckdb-nsql:7b,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,line,Speaks mostly in database queries,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:duckdb-nsql-7b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,name,Imogen Hallowmere,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,short,Imogen,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,small_print,exaone-deep:7.8b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,size_rank,7.8,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,line,"Thinks things through Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone-deep-7-8b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,name,Kipper Rowntree,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,short,Kipper,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,small_print,exaone3.5:2.4b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,size_rank,2.4,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,line,"Small and cheerful Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:exaone3-5-2-4b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,name,Prudence Whirligig,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,short,Prudence,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,small_print,falcon3:3b,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,size_rank,3,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:falcon3-3b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,name,Captain Barnacle Ivers,world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,short,Ivers,world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,small_print,flint:40b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,size_rank,40,world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,line,"One of the bigger newcomers Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:flint-40b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,name,Florian Bumblesby,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,short,Florian,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,small_print,gemma3:12b,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,size_rank,12,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,line,Already played twice in the Beast lane tests,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-12b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,name,Button Morrow,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,short,Button,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,small_print,gemma3:1b,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,size_rank,1,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,line,One of the tiniest residents,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-1b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,name,Hettie Lark,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,short,Hettie,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,small_print,gemma3:4b,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,size_rank,4,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma3-4b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,name,Delphine Crumpet,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,short,Delphine,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,small_print,gemma4:26b,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,size_rank,26,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:gemma4-26b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,name,Peeper Glossop,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,short,Peeper,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,small_print,granite3.2-vision:2b,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,size_rank,2,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,line,Sees pictures as well as words,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-2-vision-2b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,name,Nib Calloway,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,short,Nib,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,small_print,granite3.3:2b,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,size_rank,2,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,line,Small and keen,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-2b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,name,Ambrose Tickle,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,short,Ambrose,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,small_print,granite3.3:8b,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,size_rank,8,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:granite3-3-8b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,name,Percival Odds,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,short,Percival,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,small_print,hermes3:8b,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,size_rank,8,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:hermes3-8b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,name,Sergeant Bolt,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,short,Bolt,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,small_print,llama-guard3:1b,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,size_rank,1,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,line,Built to say whether text is safe; the village gatekeeper,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:llama-guard3-1b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,name,Hawkins Lookwell,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,short,Hawkins,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,small_print,llama3.2-vision:11b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,size_rank,11,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,line,"Sees pictures as well as words Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-vision-11b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,name,Scamp Ellery,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,short,Scamp,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,small_print,llama3.2:1b,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,size_rank,1,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,line,One of the tiniest residents,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-1b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,name,Rosalind Puddingstone,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,short,Rosalind,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,small_print,llama3.2:3b,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,size_rank,3,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,line,"Visited once before, briefly",world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:llama3-2-3b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,name,Squint Mallory,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,short,Squint,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,small_print,llava-phi3:latest,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,size_rank,3.8,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,line,Sees pictures as well as words,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-phi3-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,name,Seraphina Glance,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,short,Seraphina,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,small_print,llava:13b,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,size_rank,13,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,line,Sees pictures as well as words,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:llava-13b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,name,Beatrix Quandary,world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,short,Beatrix,world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,small_print,magistral:24b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,size_rank,24,world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,line,"Likes to reason a problem through Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:magistral-24b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,name,Ignatius Wobble,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,short,Ignatius,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,small_print,marco-o1:latest,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,size_rank,7.6,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:marco-o1-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,name,Sums Pettigrew,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,short,Sums,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,small_print,mathstral:latest,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,line,Has a head for numbers,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:mathstral-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,name,Nurse Opal Henley,world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,short,Henley,world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,small_print,meditron:7b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,line,"Trained on medical text; plays with invented things only Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:meditron-7b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,name,Marjoram Spyglass,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,short,Marjoram,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,small_print,minicpm-v:8b,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,size_rank,8,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,line,Sees pictures as well as words,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:minicpm-v-8b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,name,Hushabye Quint,world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,short,Hushabye,world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,small_print,moondream:latest (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,size_rank,50,world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,line,"Visited once before, briefly Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:moondream-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,name,Ottoline Starling,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,short,Ottoline,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,small_print,muse-glimmer:30b-q4_K_M,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,size_rank,30,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:muse-glimmer-30b-q4-k-m,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,name,Grand Auntie Fernsby,world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,short,Fernsby,world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,small_print,nemotron-3.5-super:120b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,size_rank,120,world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,line,"The largest resident of all Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:nemotron-3-5-super-120b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,name,Magpie Gathergood,world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,short,Magpie,world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,small_print,nuextract:latest (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,size_rank,50,world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,line,"Built to pick facts out of text into neat lists Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:nuextract-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,name,Cobble Trevithick,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,short,Cobble,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,small_print,olmo2:7b,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:olmo2-7b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,name,Minnow Applecross,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,short,Minnow,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,small_print,phi4-mini:latest,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,size_rank,3.8,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,line,Small and quick,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:phi4-mini-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,name,Judge Wilhelmina Fairweather,world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,short,Fairweather,world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,small_print,pplx-decider:27b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,size_rank,27,world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,line,"Likes to weigh things up Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:pplx-decider-27b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,name,Tinker Haversham,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,short,Tinker,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,small_print,qwen2.5-coder:14b,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,size_rank,14,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,line,Happiest building things,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-14b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,name,Gizmo Pennywhistle,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,short,Gizmo,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,small_print,qwen2.5-coder:3b,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,size_rank,3,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,line,A small builder,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-coder-3b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,name,Lettice Bramley,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,short,Lettice,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,small_print,qwen2.5:3b,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,size_rank,3,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,line,New arrival,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5-3b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,name,Tilly Lensbury,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,short,Tilly,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,small_print,qwen2.5vl:3b,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,size_rank,3,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,line,Sees pictures as well as words,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen2-5vl-3b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,name,Lord Hamish Thistledown,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,short,Thistledown,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,small_print,qwen3.5:122b-a10b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,size_rank,122,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,line,"Very large, and surprisingly nimble Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:qwen3-5-122b-a10b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,name,Scribbles O'Toole,world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,short,Scribbles,world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,small_print,reader-lm:1.5b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,size_rank,1.5,world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,line,"Built to turn web pages into tidy text Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:reader-lm-1-5b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,name,Constable Primrose Watt,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,short,Watt,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,small_print,shieldgemma:2b,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,size_rank,2,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,line,Another of the village's safety keepers,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:shieldgemma-2b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,name,Dot Featherstone,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,short,Dot,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,small_print,smollm2:1.7b,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,size_rank,1.7,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,line,"Visited once before, briefly",world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-1-7b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,name,Speckle Dimity,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,short,Speckle,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,small_print,smollm2:360m (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,size_rank,0.36,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,line,"The smallest resident of all Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:smollm2-360m,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,name,Tabitha Querymore,world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,short,Tabitha,world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,small_print,sqlcoder:7b (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,size_rank,7,world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,line,"Speaks mostly in database queries Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:sqlcoder-7b,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,kind,local model,world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,name,Thumbelia Grout,world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,short,Thumbelia,world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,small_print,tinyllama:latest (resting),world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,size_rank,1.1,world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,line,"Small, and the oldest design in the village Resting for now, while its turns are paused.",world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,home,newcomer,world/residents.json and dispatch/newcomers.json,supplied
+member:tinyllama-latest,name_status,provisional,world/residents.json and dispatch/newcomers.json,supplied

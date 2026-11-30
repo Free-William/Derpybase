@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** a field log where "I think it's a stag beetle" and "it's definitely a beetle" are both recorded honestly, and a family tree of everything you've found grows by itself.
 
+**What you end up with:** a field journal, a card for every find, a family tree that grows on its own, a "dex" with badges, and a map of finds by park, all made from one store. A spreadsheet of your sightings is one ask away, and next time you (or a different AI) paste the store back in and keep going.
+
 ## Paste this into your AI
 
 ```
@@ -31,6 +33,12 @@ The project is Cool Critters, a log of creatures I find. Kinds: critter (a taxon
 class > order > family > genus > species, adding higher ranks when needed), find (when,
 roughly where, what I saw, a photo note) and source (a field guide, an app, an expert, my own
 eyes).
+
+Whenever I ask, make things from the store: a journal page per day, a card per find, the
+family tree, a checklist of what I've found, and a table I can download as CSV for a
+spreadsheet. Build them from the rows, never by retyping, and say which rows each used. When I
+ask a question ("which beetles have I found?"), answer from the rows and say "not recorded"
+rather than guessing.
 
 The rules you must keep: an unsure identification is stored at the rank it can stand behind.
 If I say "maybe a stag beetle", store the find as "a beetle (order Coleoptera)" with "stag
@@ -68,6 +76,19 @@ date,place,what I saw,my guess,source
 - **The kingfisher:** stored as *a kingfisher* (family Alcedinidae), with the app's "common kingfisher" as a proposed species at 82%. The app is a source with its confidence, not a fact.
 - **The ladybird:** stored at species level as you identified it, citing the field guide page as its source.
 - **Places:** stay as the park and garden names.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To remember the day | A journal page per outing, with each find and how sure you were |
+| Something to collect | A card per find, and a "dex" that earns a badge for each new family |
+| To see how it all fits | The family tree, drawn from the finds, with unsure guesses shown as dotted branches |
+| A map | Finds by park or garden (never exact spots) |
+| To use other tools | A CSV of sightings for a spreadsheet; anything for a citizen-science app only with a grown-up |
+| A quick answer | "Which beetles have I found?", answered from the rows, with each find's date |
+
+**Why it helps the AI too:** it answers from your recorded finds and shows its sources, so a guess is labelled as a guess. The saved store lets any assistant carry on next time.
 
 ## Where it can go next (pick one, or something else)
 

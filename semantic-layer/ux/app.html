@@ -313,6 +313,34 @@ td .stv{display:inline-block;padding:0 5px;border-radius:4px;background:repeatin
 .heat{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.08)}
 td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
 .stakes{font-size:11px;color:var(--ink2);margin:2px 0 4px}
+
+.kbd{font-family:var(--mono);font-size:10.5px;border:1px solid #3a3a48;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cfcfe0}
+.cmdk{position:fixed;inset:0;background:rgba(18,18,26,.45);backdrop-filter:blur(2px);display:none;z-index:100;align-items:flex-start;justify-content:center;padding-top:12vh}
+.cmdk.on{display:flex}
+.cmdk .box{width:640px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:pop .14s ease-out}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.cmdk .box{animation:none}}
+.cmdk input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;outline:none}
+.cmdk .list{max-height:52vh;overflow:auto;padding:6px}
+.cmdk .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.cmdk .it.on{background:var(--accent-soft)}
+.cmdk .it .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;width:64px;flex:none}
+.cmdk .it .d{margin-left:auto;color:var(--muted);font-size:12px}
+.cmdk .foot{border-top:1px solid var(--line);padding:7px 14px;font-size:11.5px;color:var(--muted);display:flex;gap:14px}
+.undo{display:flex;gap:2px}
+.undo button{border:1px solid var(--line);background:#fff;border-radius:7px;width:30px;height:28px;color:var(--ink2)}
+.undo button:disabled{opacity:.35}
+table.res td.n{cursor:zoom-in}
+table.res td.n:hover{background:#f4f3ff}
+.delta{display:block;font-size:10.5px;color:var(--ink2)}
+.delta.up::before{content:"▲ "}.delta.down::before{content:"▼ "}.delta.same{color:#bbb}
+.cmpsel{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff;font-size:12px}
+.drill table{width:100%;table-layout:auto;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.drill td,.drill th{padding:3px 4px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+.drill td.n{text-align:right}
+.drill tr.h td{background:repeating-linear-gradient(135deg,#fff 0 6px,#fdf1ef 6px 9px);color:var(--held)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1c24;color:#fff;border-radius:9px;padding:8px 14px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:120}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -329,6 +357,7 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
   <div class="sp"></div>
   <label style="font-size:12px;color:#bdbdc9">As of
     <select id="cutoff"></select></label>
+  <button class="desk" id="cmdbtn" title="Command palette">Search and run <span class="kbd">Ctrl K</span></button>
   <button class="desk" id="deskbtn" title="Proposals you made in this session">Decision desk <b id="deskn">0</b></button>
 </header>
 <div class="main">
@@ -365,7 +394,9 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
         <div class="bar">
+          <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
+          <select class="cmpsel" id="compare" title="Same question at another knowledge cutoff"><option value="">Compare with…</option></select>
           <button class="chipbtn" id="srctoggle">Show sources in wiring</button>
           <div class="route" id="route"><span class="dot"></span><span id="routetxt"></span></div>
           <span class="sp" style="flex:1"></span>
@@ -448,6 +479,8 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
 </div>
 </div>
 
+<div class="cmdk" id="cmdk"><div class="box"><input id="cmdq" placeholder="Add a field, switch a view, change the cutoff, run a preset…" autocomplete="off"><div class="list" id="cmdlist"></div><div class="foot"><span>↑↓ move</span><span>Enter run</span><span>Esc close</span><span style="margin-left:auto">Ctrl+Z undo · / search</span></div></div></div>
+<div class="toast" id="toast"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
 <script>
 'use strict';
@@ -474,7 +507,7 @@ const state = {
   lens:'folders', sort:'curated', q:'',
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
-  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'table', showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{}
+  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'table', compare:'', showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{}
 };
 
 // ------------------------------------------------------------ dimension getters per fact (the join graph, executable)
@@ -881,7 +914,27 @@ function addToCanvas(id){
   if (!state[shelf].includes(id)) state[shelf].push(id);
   state.sel = id; renderAll();
 }
+// ------------------------------------------------------------ undo / redo: every canvas change is a snapshot
+const HIST = {stack:[], i:-1, restoring:false};
+const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare'];
+function snapshot(){
+  if (HIST.restoring) return;
+  const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]])));
+  if (HIST.stack[HIST.i] === s2) return;
+  HIST.stack = HIST.stack.slice(0, HIST.i+1); HIST.stack.push(s2); HIST.i = HIST.stack.length-1;
+}
+function restore(d){
+  const j = HIST.i + d; if (j < 0 || j >= HIST.stack.length) return;
+  HIST.i = j; HIST.restoring = true; Object.assign(state, JSON.parse(HIST.stack[j]));
+  $('#cutoff').value = state.cutoff; $('#compare').value = state.compare || '';
+  $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p===state.preview)); $('#effort').value = state.effort; $('#effort').disabled = state.preview==='live';
+  renderAll(); HIST.restoring = false; toast(d<0 ? 'Undone' : 'Redone');
+}
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.toggle('on', false), 1400); }
+
 function renderBuild(){
+  snapshot();
+  $('#undo').disabled = HIST.i <= 0; $('#redo').disabled = HIST.i >= HIST.stack.length-1;
   $('#sh-rows').innerHTML = state.rows.map(id => chipHTML(id,'rows')).join('') || '<span class="hint">Drag dimensions here, or double-click them</span>';
   $('#sh-vals').innerHTML = state.vals.map(id => chipHTML(id,'vals')).join('') || '<span class="hint">Drag measures here</span>';
   $('#sh-filters').innerHTML = state.filters.map(id => chipHTML(id,'filters')).join('') || '<span class="hint">Predefined conditions</span>';
@@ -890,7 +943,9 @@ function renderBuild(){
   if (synth){ P.served_by = {surface:'profile', tier:'synthetic', form:'synthetic', label:'SYNTHETIC', why:`Values staged from the profile at effort ${state.effort}. Shaped like the data, not an answer. Switch to Live for real numbers.`}; P.alternatives = [{surface:'Live query', eligible:true, reason:'real numbers from the store'}]; }
   $('#buildpane').classList.toggle('synth', synth);
   $('#synthbanner').innerHTML = synth ? `<b>SYNTHETIC: shaped like the data, not an answer.</b> Effort ${state.effort} (${['even split','real value shares','real pair frequencies'][state.effort]}). Staged in ${Q.ms} ms from the profile; no store rows read. Refusals still apply.` : '';
-  window.__lastPlan = P;
+  window.__lastPlan = P; window.__lastQ = Q;
+  let Q2 = null;
+  if (!synth && state.compare && state.compare !== state.cutoff){ const sv = state.cutoff; state.cutoff = state.compare; Q2 = runQuery(); state.cutoff = sv; }
   // route chip
   const r = $('#route'); r.className = 'route' + (P.served_by.tier==='exploration' ? ' exploration' : '');
   r.querySelector('.dot').style.background = P.served_by.tier==='exploration' ? '#d58b00' : P.served_by.form==='materialized' ? '#2f8f5b' : '#4b3fd1';
@@ -909,6 +964,7 @@ function renderBuild(){
   for (const fid of state.filters){ const fl = FILT[fid]; const skip = Q.facts.filter(x => !fl.applies.includes(x)); if (skip.length) W.push(['info', `${FB[fid].name} doesn't apply to ${skip.join(', ')}; it was applied to the other facts only.`]); }
   for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted') W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]);
   const inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m,v]) => v==='incomplete' && m>=M.cutoffs[state.cutoff].window[0] && m<=M.cutoffs[state.cutoff].window[1]).map(([m])=>m);
+  if (Q2) W.push(['info', `Comparing knowledge clocks: each number now, at ${state.cutoff}, and what we knew at ${state.compare}. Late claims, settlements and new holds all show up as changes.${M.cutoffs[state.compare].window.join()!==M.cutoffs[state.cutoff].window.join()?` The service windows differ too (${M.cutoffs[state.compare].window.join(' to ')} against ${M.cutoffs[state.cutoff].window.join(' to ')}), so add Month to separate late-learned claims from newly covered months.`:''} Click any number to see the rows behind it.`]);
   if (inc.length && !state.filters.includes('f_mature') && Q.facts.some(f=>f!=='member_month')) W.push(['info', `${inc.length} service months are incomplete at ${state.cutoff} (${inc[0]} to ${inc[inc.length-1]}; R-LAG-90). They're shown greyed.`, 'add:f_mature', 'Mature months only']);
   $('#warns').innerHTML = W.map(([k,t,act,lab]) => `<div class="warn ${k}"><span class="ic">${k==='refuse'?'⛔':k==='caution'?'⚠':'ℹ'}</span><span>${esc(t)}</span>${act?`<button data-act="${act}">${esc(lab)}</button>`:''}</div>`).join('');
   // result table
@@ -930,7 +986,9 @@ function renderBuild(){
       if (Q.dims.some(d => DIM[d] && MEAS[m] && !dimOK(d, m))) return `<td class="na" title="${esc(whyNot(Q.dims.find(d=>!dimOK(d,m)), m))}">refused</td>`;
       const v = val(Q, m, r.k);
       const hb = factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0;
-      return `<td class="n">${fmt(m, v)}${hb ? ` <span class="badge b-held" title="${hb} held chain(s) not in this total">⏸${hb}</span>` : ''}</td>`;
+      let dl = '';
+      if (Q2){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
+      return `<td class="n" data-k="${esc(r.k)}" data-m="${m}">${fmt(m, v)}${dl}${hb ? ` <span class="badge b-held" title="${hb} held chain(s) not in this total">⏸${hb}</span>` : ''}</td>`;
     }).join('') + '</tr>';
   }
   if (meas.length && Q.rows.length){
@@ -938,7 +996,9 @@ function renderBuild(){
       const M2 = MEAS[m]; let v;
       if (M2.ratio){ const [a,b] = M2.ratio; v = (Q.sums[b]||{}).__tot ? M2.k*(Q.sums[a]||{}).__tot/(Q.sums[b]||{}).__tot : null; }
       else v = (Q.sums[m]||{}).__tot;
-      return `<td class="n" title="${M2.ratio?'Ratio of the summed numerator to the summed denominator, not the average of rows':''}">${fmt(m, v)}</td>`;
+      let dl = '';
+      if (Q2){ let v2; if (M2.ratio){ const [a,b] = M2.ratio; v2 = (Q2.sums[b]||{}).__tot ? M2.k*(Q2.sums[a]||{}).__tot/(Q2.sums[b]||{}).__tot : null; } else v2 = (Q2.sums[m]||{}).__tot; if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
+      return `<td class="n" data-k="__tot" data-m="${m}" title="${M2.ratio?'Ratio of the summed numerator to the summed denominator, not the average of rows':''}">${fmt(m, v)}${dl}</td>`;
     }).join('') + '</tr>';
     if (Q.held.length){
       const amt = Q.held.reduce((a,h)=>a+(h.held_source_amount||0),0);
@@ -1093,6 +1153,73 @@ function vizGraph(D){
   B.forEach((k,i) => { const [x,y] = P['b'+k], rr = 3+11*Math.sqrt(tot['b'+k]/mx); g += `<rect x="${x-rr}" y="${y-rr}" width="${2*rr}" height="${2*rr}" rx="3" fill="#fff" stroke="#555"><title>${esc(lab(D.dims[1],k))}: ${fmt(D.meas,tot['b'+k])}</title></rect>${B.length<=24?`<text x="${x}" y="${y+rr+11}" font-size="9.5" text-anchor="middle" fill="#555">${esc(lab(D.dims[1],k).slice(0,16))}</text>`:''}`; });
   return g + `</svg><div class="vlegend"><span>Circles: ${esc(FB[D.dims[0]].name)}. Squares: ${esc(FB[D.dims[1]].name)}. Edges are data-driven relationships weighted by ${esc(FB[D.meas].name)}.</span></div>`;
 }
+
+// ------------------------------------------------------------ drill: the rows behind any number
+function drill(k, m){
+  const Q = window.__lastQ; if (!Q || Q.synthetic){ toast('Synthetic values have no rows behind them'); return; }
+  const kv = k==='__tot' ? null : JSON.parse(k);
+  const bases = MEAS[m].ratio ? MEAS[m].ratio : (MEAS[m].bases || [m]);
+  const facts = [...new Set(bases.map(b => MEAS[b].fact))];
+  const match = (fact, r) => !kv || Q.dims.every((d,i) => !DIM[d][fact] || DIM[d][fact][1](r) === kv[i]);
+  const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return rows; };
+  let h = `<div class="wiki drill"><div class="small">The rows behind this number · answers show their working</div><h2>${esc(FB[m].name)}</h2><div class="sub">${kv ? Q.dims.map((d,i)=>`${esc(FB[d].name)} = <b>${esc(d==='payer'?SRC_NAME[kv[i]]:kv[i])}</b>`).join(' · ') : 'Total'} · ${state.cutoff}</div>`;
+  if (MEAS[m].ratio) h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(MEAS[m].ratio[0], val(Q, MEAS[m].ratio[0], k==='__tot'?null:k) ?? (Q.sums[MEAS[m].ratio[0]]||{}).__tot)} ÷ ${fmt(MEAS[m].ratio[1], val(Q, MEAS[m].ratio[1], k==='__tot'?null:k) ?? (Q.sums[MEAS[m].ratio[1]]||{}).__tot)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`;
+  for (const fact of facts){
+    const rows = filt(fact, factRows(fact)).filter(r => match(fact, r));
+    if (fact==='claim_event'){
+      const top = rows.slice().sort((a,b) => Math.abs(b.paid)-Math.abs(a.paid));
+      h += `<h3>Settled claim chains · ${rows.length}</h3><table><tr><th>Chain</th><th>Service</th><th>Rule</th><th>V</th><th>Status</th><th class="n">Paid</th></tr>${top.slice(0,60).map(r=>`<tr><td title="${esc(r.provider)} · ${esc(r.dx)} ${esc(r.dx_desc)}"><span class="sw" style="background:${SRC_COL[r.payer]}"></span>${esc(r.chain)}</td><td>${esc(r.svc)}</td><td>${esc(r.rule.split(' ')[0])}</td><td>${r.versions}</td><td>${esc(r.status)}</td><td class="n">${fmt('paid', r.paid)}</td></tr>`).join('')}</table>${rows.length>60?`<div class="small">Largest 60 of ${rows.length}.</div>`:''}`;
+      const held = filt('claim_held', factRows('claim_held')).filter(r => match('claim_held', r));
+      if (held.length) h += `<h3>Held, not in this number · ${held.length}</h3><table>${held.map(r=>`<tr class="h"><td>${esc(r.chain)}</td><td>${r.payer}</td><td>${esc(r.svc)}</td><td title="${esc(M.hold_code_meanings[r.hold]||'')}">${esc(r.hold)}</td><td class="n">${r.held_source_amount==null?'unavailable':'diag. '+fmt('paid', r.held_source_amount)}</td></tr>`).join('')}</table>`;
+    } else if (fact==='member_month'){
+      const mem = {}; rows.forEach(r => { mem[r.member_key] = mem[r.member_key] || {n:0, d:0, p:new Set()}; mem[r.member_key].n += r.mm_any; mem[r.member_key].d += r.member_days; mem[r.member_key].p.add(r.payer); });
+      const list = Object.entries(mem).sort((a,b)=>b[1].n-a[1].n);
+      h += `<h3>Member months · ${rows.length} rows, ${list.length} members</h3><table><tr><th>Member</th><th>Payers</th><th class="n">Months</th><th class="n">Days</th></tr>${list.slice(0,60).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${[...v.p].map(p=>`<span class="sw" style="background:${SRC_COL[p]}"></span>`).join('')}</td><td class="n">${v.n}</td><td class="n">${v.d}</td></tr>`).join('')}</table>`;
+    } else if (fact==='intake'){
+      h += `<h3>Raw intake rows · ${rows.length}</h3><div class="small">Exploration only: these are versions and deltas, not settled positions.</div>`;
+    } else if (fact==='claim_held'){
+      h += `<h3>Held chains · ${rows.length}</h3><table>${rows.map(r=>`<tr class="h"><td>${esc(r.chain)}</td><td>${r.payer}</td><td>${esc(r.hold)}</td></tr>`).join('')}</table>`;
+    }
+  }
+  h += `<div class="small" style="margin-top:10px">Every row carries its source load and rule, so any number traces back to source cells (spec section 1).</div></div>`;
+  $('#wiki').innerHTML = h;
+}
+
+// ------------------------------------------------------------ command palette
+const PRESETS = [
+  {n:'PMPM by payer and month', rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'], viz:'table'},
+  {n:'What settlement changed: raw rows against settled paid', rows:['payer'], vals:['raw_paid','paid'], filters:[], viz:'table'},
+  {n:'Claims flowing from payer to status (Sankey)', rows:['payer','claim_status'], vals:['claim_events'], filters:[], viz:'sankey'},
+  {n:'Cost by age band, with cost heat', rows:['age_band'], vals:['pmpm','mm_any'], filters:[], viz:'table'},
+  {n:'Paid by specialty and provider (tree)', rows:['specialty','provider'], vals:['paid'], filters:[], viz:'tree'},
+  {n:'Paid trend by payer (stacked bars)', rows:['month','payer'], vals:['paid'], filters:[], viz:'bars'},
+  {n:'What changed since the year-end flash', rows:['payer'], vals:['paid','claim_events','held_chains'], filters:[], viz:'table', compare:'CUT-2024-YE', cutoff:'CUT-FINAL'},
+];
+function commands(){
+  const out = [];
+  PRESETS.forEach(p => out.push({k:'Preset', t:p.n, run:() => { Object.assign(state, {rows:p.rows.slice(), vals:p.vals.slice(), filters:p.filters.slice(), viz:p.viz, compare:p.compare||'', preview:'live'}); if (p.cutoff){ state.cutoff = p.cutoff; $('#cutoff').value = p.cutoff; } $('#compare').value = state.compare; switchTab('build'); }}));
+  FIELDS.forEach(f => out.push({k:'Add', t:f.name, d:`${f.role}${f.status!=='built'?' · '+f.status:''}`, run:() => { addToCanvas(f.id); switchTab('build'); }}));
+  FIELDS.forEach(f => out.push({k:'Open', t:`${f.name}: field page`, run:() => { state.sel = f.id; renderTree(); renderWiki(); }}));
+  [['table','Table'],['bars','Stacked bars'],['pie','Donut'],['tree','Tree'],['sankey','Sankey'],['graph','Node graph']].forEach(([v,l]) => out.push({k:'View', t:`Show as ${l}`, run:() => { state.viz = v; switchTab('build'); }}));
+  Object.keys(M.cutoffs).forEach(c => { out.push({k:'Clock', t:`As of ${c}`, d:M.cutoffs[c].meaning, run:() => { state.cutoff = c; $('#cutoff').value = c; renderAll(); }}); out.push({k:'Clock', t:`Compare with ${c}`, run:() => { state.compare = c; $('#compare').value = c; switchTab('build'); }}); });
+  [['build','Build'],['map','Model map'],['studio','Formula studio'],['bar','Raising the bar']].forEach(([t,l]) => out.push({k:'Go', t:`Open ${l}`, run:() => switchTab(t)}));
+  out.push({k:'Toggle', t:'Synthetic preview on or off', run:() => { state.preview = state.preview==='live' ? 'synth' : 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p===state.preview)); $('#effort').disabled = state.preview==='live'; switchTab('build'); }});
+  out.push({k:'Toggle', t:'Wiring lines', run:() => $('#wiretoggle').click()});
+  out.push({k:'Do', t:'Clear the canvas', run:() => $('#clear').click()});
+  out.push({k:'Do', t:'Undo', run:() => restore(-1)}); out.push({k:'Do', t:'Redo', run:() => restore(1)});
+  return out;
+}
+const CMD = {items:[], i:0};
+function openCmd(){ $('#cmdk').classList.add('on'); $('#cmdq').value = ''; filterCmd(); $('#cmdq').focus(); }
+function closeCmd(){ $('#cmdk').classList.toggle('on', false); }
+function filterCmd(){
+  const q = $('#cmdq').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = commands();
+  CMD.items = (q.length ? all.filter(c => q.every(w => (c.k+' '+c.t+' '+(c.d||'')).toLowerCase().includes(w))) : all.filter(c => c.k==='Preset' || c.k==='Go' || c.k==='View')).slice(0, 40);
+  CMD.i = 0; drawCmd();
+}
+function drawCmd(){ $('#cmdlist').innerHTML = CMD.items.map((c,i) => `<div class="it${i===CMD.i?' on':''}" data-i="${i}"><span class="k">${c.k}</span><span>${esc(c.t)}</span>${c.d?`<span class="d">${esc(c.d)}</span>`:''}</div>`).join('') || '<div class="hint" style="padding:10px">No matches.</div>'; const on = $('#cmdlist .on'); if (on) on.scrollIntoView({block:'nearest'}); }
+function runCmd(i){ const c = CMD.items[i]; closeCmd(); if (c){ c.run(); toast(c.t); } }
 
 // ------------------------------------------------------------ wiring lane: chips -> store entities -> relationships
 function entityFor(id){
@@ -1575,6 +1702,27 @@ function init(){
       <div class="small" style="margin-top:6px">The architecture thread's plan() returns this same shape. When the data changes shape, the planner can switch surfaces without changing your fields (aggregate awareness, BusinessObjects' @Aggregate_Aware).</div>`;
     pop.classList.add('on');
   };
+  $('#undo').onclick = () => restore(-1); $('#redo').onclick = () => restore(1);
+  $('#compare').innerHTML = '<option value="">Compare with…</option>' + Object.keys(M.cutoffs).map(c => `<option value="${c}">vs ${c}</option>`).join('');
+  $('#compare').onchange = e => { state.compare = e.target.value; renderBuild(); };
+  $('#res').addEventListener('click', e => { const td = e.target.closest('td.n[data-m]'); if (td) drill(td.dataset.k, td.dataset.m); });
+  $('#cmdbtn').onclick = openCmd;
+  $('#cmdq').addEventListener('input', filterCmd);
+  $('#cmdq').addEventListener('keydown', e => {
+    if (e.key==='ArrowDown'){ e.preventDefault(); CMD.i = Math.min(CMD.items.length-1, CMD.i+1); drawCmd(); }
+    if (e.key==='ArrowUp'){ e.preventDefault(); CMD.i = Math.max(0, CMD.i-1); drawCmd(); }
+    if (e.key==='Enter'){ e.preventDefault(); runCmd(CMD.i); }
+    if (e.key==='Escape') closeCmd();
+  });
+  $('#cmdlist').addEventListener('click', e => { const it = e.target.closest('[data-i]'); if (it) runCmd(+it.dataset.i); });
+  $('#cmdk').addEventListener('click', e => { if (e.target.id==='cmdk') closeCmd(); });
+  document.addEventListener('keydown', e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openCmd(); return; }
+    if (!typing && e.key==='/'){ e.preventDefault(); openCmd(); return; }
+    if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); restore(e.shiftKey ? 1 : -1); }
+    if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); restore(1); }
+  });
   $('#vizbar').addEventListener('click', e => { const b = e.target.closest('[data-viz]'); if (b && !b.disabled){ state.viz = b.dataset.viz; renderBuild(); } });
   $('#wiretoggle').onclick = () => { state.wiring = !state.wiring; $('#wiretoggle').classList.toggle('on', state.wiring); renderBuild(); };
   $('#srctoggle').onclick = () => { state.showSrc = !state.showSrc; $('#srctoggle').classList.toggle('on', state.showSrc); renderBuild(); };

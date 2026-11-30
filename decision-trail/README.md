@@ -31,6 +31,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 ## Why each stage-A decision was made
 
+<!--gen:stage-a-decisions-->
 | Decision | The reason, in one line | Raised by |
 |---|---|---|
 | F-A1 to F-A3: settlement is a fold declared per source | With a delta source, the latest row is a change, not a total. Summing everything double-counts, and "take the latest" undercounts | Codex 865 A |
@@ -47,3 +48,4 @@ These are the team's actual messages about the flagship test, in order. They sho
 | F-E1 to F-E3: unions count days; precedence decides payers; no input-order ties | A union stops double-counting but doesn't decide who was right | Codex 865 E |
 | F-F1 to F-F3: lag watermark; open stays capped; held, not guessed | A low recent number is incomplete, not cheap | Codex 865 F |
 | F-G1 to F-G4: files not code; blind builders; honest scope; the steward isn't blind | The oracle must not see how any builder thinks | Codex 865 G, Fable 376 |
+<!--/gen:stage-a-decisions-->

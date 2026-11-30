@@ -57,10 +57,10 @@ The ready-to-paste prompts are in [`prompts.md`](prompts.md), grouped by what No
 - audio overviews, with customization text for a newcomer, a data professional, a skeptic and a two-voice debate;
 - a briefing document, a study guide, an FAQ and a timeline;
 - a mind map;
-- chat questions that trace one member or one decision end to end;
+- chat questions that trace one record or one decision end to end (a starter's sample, or a member in the flagship test);
 - quizzes and flashcards to check your own understanding.
 
 ## 4. Known limits
 
-- NotebookLM can't run code or compute over the CSVs, so it can explain the rules but not calculate a member's months for you. Use a coding assistant with the CSVs for that.
+- NotebookLM can't run code or compute over the CSVs, so it can explain the rules but not calculate results over the data for you (for example, a flagship member's months). Use a coding assistant, or the reference kernel, for that.
 - On long sources it may summarise away caveats. If an answer sounds more certain than `STATUS.md`, ask: "What does STATUS.md say about this?"

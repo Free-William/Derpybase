@@ -22,7 +22,7 @@ Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support
 
 Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** The assistant can turn that finding into two draft dictionary entries, record the date rules and evidence for each, and flag the decision for the owners. Once approved, those entries can travel with the measures to the next report.
 
-Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a claim before and after corrected coverage arrives. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
+Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a guest list before and after a cousin changes their surname. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
 
 ## Start here
 
@@ -43,7 +43,9 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 
 ## The idea in three pictures
 
-**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out. The design records the sources, rule versions and decisions needed to trace a published result. The flagship test will check that trace in two BI tools.
+All three use the invented customers from the minute above; the same shapes fit card decks, guest lists or museum catalogues.
+
+**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out: reports, wiki pages, an assistant's answers. The design records the sources, rule versions and decisions needed to trace any published number back to its source cells.
 
 ![One road, end to end](docs/images/pipeline.svg)
 
@@ -51,9 +53,11 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 
 ![Two clocks](docs/images/two-clocks.svg)
 
-**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care. Each link can carry its own rule, version and approval, so a reader can ask why that claim belongs to that episode. (The episode layer is designed for stage C and not yet specified in detail.)
+**3. Links are rows you can read.** Messages fold into tickets, and tickets into an incident. Each link can carry its own rule, version and approval, so a reader can ask why that ticket belongs to that incident, and a case the rule can't decide is held, not guessed.
 
-![From claim lines to an episode](docs/images/claim-to-episode.svg)
+![From messages to an incident](docs/images/links-as-rows.svg)
+
+The healthcare flagship test draws the same three pictures for its own world; they're in [the tour](docs/01-the-tour.md).
 
 ## The starters
 

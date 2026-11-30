@@ -4,6 +4,8 @@ People who work with health plan data often remember a member who broke all the 
 
 The setting is **Pinwheel Population Health**, an invented company that takes data from three invented payers and gives them attribution, care gaps, risk, utilization and cost views. ([More about the world.](02-the-pinwheel-world.md))
 
+![The flagship test, end to end: three payer feeds, the gate, the store, spin-offs, two BI layers, and the audit trail back](images/flagship-pipeline.svg)
+
 The members' names and stories are in [`cast/`](../cast/README.md). Each one is an original puppet-world character with a realistic, ordinary health problem. The eight below are the **showcase stacks**, where several hard cases pile onto one family the way they do in real life.
 
 ---
@@ -54,6 +56,8 @@ The members' names and stories are in [`cast/`](../cast/README.md). Each one is 
 - **What happens:** He's on a subsidized marketplace plan and stops paying premiums. In the second month of his grace period, an ED visit turns into an inpatient stay.
 - **What breaks:** Pended claims get counted as paid. Then coverage is ended retroactively and the claims are denied months later.
 - **What the test expects:** Pended claims are never counted as paid. Stage B shows the retroactive end on the second clock.
+
+![Two clocks in the flagship: coverage ended back to 1 March, learned in June](images/flagship-two-clocks.svg)
 
 ### 8. Ma Lin
 

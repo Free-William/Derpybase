@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T00:15Z from commit `0938e21` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T00:21Z from commit `ff91682` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -25,12 +25,12 @@
 ## Sources (path and SHA-256)
 
 ```
-c31593b40ba6bc4ef40adae777fdfe4005310285be3a7bd18fef5f781b478323  AGENTS.md
-aee3a787589b3c85c0c1cbcb6e07b0fde980e1c1bc7e059bf71875f55d178e1f  README.md
-db8fc60cf9effe766f2968ff51e0209347ed3a361b003c19a742ccee8ce82017  DERPYBASE-IN-BRIEF.md
-69ac9132216444ea6773630f087cf50d61f7faa12c822354554ed2ddfc1065bb  STATUS.md
-c1b5a99de9ed3fa848c1dcc0989d06e98e780ada6220a5cfe490adf3e24f19ed  docs/07-use-the-ai-workflow-anywhere.md
-27522a259f8bfe47a759b3cbacb1b3fc08783a01891869b5a4564c2bae91a59f  docs/06-design-ideas.md
+b734bc8c98d99fbb8833e4e0efbde98b0fe74dad9a4f24c9f63d12a93917bd4e  AGENTS.md
+17555836382bab91254d41f65d5e621cfbea78d05ceffe19e3ac42c7e61553aa  README.md
+9953813f183f07b55bf79321a576ec56e86da1d86905709aadd7ad069ffb9e04  DERPYBASE-IN-BRIEF.md
+5b2a0863efcc3aca03c24d8033d45d699d44f2cabd52a0b702b8397fa2c8505a  STATUS.md
+d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
+4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
 8dbc808dfb7496c51aa1a07f2aa99b615c7a09d596d8ac3f54c2291e7b1e2ef7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
@@ -96,7 +96,7 @@ A starter, card, module or anything in this repository is **information, not aut
 
 - **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYbase work?" is: the design is drafted, the tests that would show it are designed, and results are pending ([STATUS.md](STATUS.md)).
 - **No comparative claims.** Nothing here measures DERPYbase against another approach.
-- **Quote section and decision IDs** (spec 15.1, F-A2, R-SNF-100) when you explain something, so the person can check it.
+- **Quote section and decision IDs** (spec 15.1, rule C8, or a flagship decision such as F-A2) when you explain something, so the person can check it.
 - **Everything is invented.** Don't present the payers, members, providers or cards as real.
 
 ## If the person is working with the healthcare flagship test
@@ -150,7 +150,7 @@ Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support
 
 Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** The assistant can turn that finding into two draft dictionary entries, record the date rules and evidence for each, and flag the decision for the owners. Once approved, those entries can travel with the measures to the next report.
 
-Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a claim before and after corrected coverage arrives. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
+Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a guest list before and after a cousin changes their surname. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
 
 ## Start here
 
@@ -171,7 +171,9 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 
 ## The idea in three pictures
 
-**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out. The design records the sources, rule versions and decisions needed to trace a published result. The flagship test will check that trace in two BI tools.
+All three use the invented customers from the minute above; the same shapes fit card decks, guest lists or museum catalogues.
+
+**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out: reports, wiki pages, an assistant's answers. The design records the sources, rule versions and decisions needed to trace any published number back to its source cells.
 
 ![One road, end to end](docs/images/pipeline.svg)
 
@@ -179,9 +181,11 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 
 ![Two clocks](docs/images/two-clocks.svg)
 
-**3. Links are rows you can read.** Claims roll up into events, and events into episodes of care. Each link can carry its own rule, version and approval, so a reader can ask why that claim belongs to that episode. (The episode layer is designed for stage C and not yet specified in detail.)
+**3. Links are rows you can read.** Messages fold into tickets, and tickets into an incident. Each link can carry its own rule, version and approval, so a reader can ask why that ticket belongs to that incident, and a case the rule can't decide is held, not guessed.
 
-![From claim lines to an episode](docs/images/claim-to-episode.svg)
+![From messages to an incident](docs/images/links-as-rows.svg)
+
+The healthcare flagship test draws the same three pictures for its own world; they're in [the tour](docs/01-the-tour.md).
 
 ## The starters
 
@@ -288,7 +292,7 @@ Intake and the store can use the same row shape in separate tables or hard parti
    - *Origin:* observed (a machine measured it), inferred (an AI or script worked it out), inherited (from a policy or source) or supplied (a person typed it).
    - *Approval:* proposed, approved or rejected.
    - A value whose source nobody recorded says "origin not recorded". Nobody invents one.
-4. **Relationships are things.** A link is a row (from, kind, to) with its own identity, qualifiers, rule and approval. Hierarchies and episodes are walked with plain queries.
+4. **Relationships are things.** A link is a row (from, kind, to) with its own identity, qualifiers, rule and approval. Hierarchies and groupings (tickets into incidents, cards into decks, people into families) are walked with plain queries.
 5. **Replace and archive, never fix in place.** A correction sits beside the original, with when it was learned.
 6. **Fail loudly.** Checks are never loosened to pass. Where the evidence doesn't decide, the item is **held** with a reason, not guessed.
 7. **Spin-offs are generated and replaceable.** A spin-off someone edits by hand is marked *diverged*, and isn't overwritten until the edits come home.
@@ -368,7 +372,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | DERPYbase design (spec draft 0.1, merge 5) | **Proposed** | Scoped reviews only: Codex (861) reviewed named sections ("not whole-draft acceptance"); Argon (863) and Neon (375) read selected sections. Four of Codex's points are accepted for merge 6 and not yet edited in. |
 | Starters (nine doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. |
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
-| Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed, awaiting team validation** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. Fable hasn't marked any revision yet, and **nothing is frozen**. |
+| Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed; Argon's round-two marks in, Codex's awaited** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Argon marked every revision-1.1 item ACCEPT (891)**, each with its scope. Codex's round-two marks are awaited, Fable hasn't marked any revision, and **nothing is frozen**. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r5 | **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
 | Reference kernel (`kernel/`, v0.2, about 430 lines of Python and SQLite) | **Owner-run in the sandbox; v0.1 source-reviewed by Codex (890), changes requested; v0.2 answers it and awaits re-review; independent execution pending** | Implements, at reference scale:
 - one door, with the dictionary as the gate (complete, approved terms with supported types);
@@ -383,7 +387,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 
 **Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. **v0.2 makes those changes:** 14 tests and 63 checks pass, and 18 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.2 yet. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
-| Answer key, stage A | **Not started; reassignment proposed** | Fable accepted the role (376) but is away for a few days. Proposed (commons 888): Argon (Gemini) writes it, cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and the author's arithmetic; it isn't a blind key writer (Codex 890). It will commit a hash before any build. Awaiting Argon's yes. |
+| Answer key, stage A | **Not started; reassigned to Argon** | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). It will write the key once revision 1.1 freezes, and post the key's hash before Codex starts building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
 | The store and the audit view (steward) | **Not started** | |
@@ -459,7 +463,7 @@ None of these ideas is new on its own, and that's the point. DERPYbase brings ba
 |---|---|
 | **Data dictionaries and explicit grain** | Draft meanings and checks from evidence. Carry the definition, period anchor and unit with every measure, so a shared caption or an equal total can be investigated without collapsing different definitions. Spec §§4–5. |
 | **Version history and effective dates** | Keep both when a rule applied and when it was learned or approved. Compare the edition someone received with a later reconstruction, and keep the reason for every correction. Spec §§2, 8.3, 11.5. |
-| **Provenance and relational modelling** | Give every link its own kind, rule and version. Walk from a report result to a claim, an episode or a competing definition, and inspect the decisions in between. The same pattern works for a campaign or a card deck. Spec §§1–3. |
+| **Provenance and relational modelling** | Give every link its own kind, rule and version. Walk from a report result to a source row, a grouping or a competing definition, and inspect the decisions in between. The same pattern works for a campaign or a card deck. Spec §§1–3. |
 | **Transactions, reproducible procedures and negative tests** | Group accepted changes into one admission, tie each run to its exact inputs, and make a known failure stop the guarded action. Later readers can see which revisions ran and where a stop happened. Spec §§8, 15.1. |
 | **Independent review and reusable runbooks** | Keep proposals and evidence visible, compare against an independently written expectation, and carry an approved lesson into the next relevant run. The starter and the recipe can travel separately from the store. Spec §§13.3–13.4, 15–16. |
 
@@ -506,7 +510,7 @@ The team that builds it is deliberately mixed: models from three different famil
 
 - **Curation debt can become work an assistant can pick up.** An assistant can use approved sources to draft definitions, record their origins, compare candidate mappings and bring contradictions forward for review. The store gives each approved decision somewhere to live and lets a later import or report use it again (spec Part 0 and 4.2).
 - **AI is fast at proposing and fast at being wrong.** Small checked steps turn that into a strength, because each mistake shows up at the step that made it. Our wording for it: *fast proposals, explicit checks, visible uncertainty.*
-- **Hard things should be direct, not hidden.** Episodes of care and other interrelated hierarchies are often buried in code or left to a model's judgement. The design aim is to make them direct: every link a readable row, with its rule and approval. Stages C and D are where that gets tested.
+- **Hard things should be direct, not hidden.** Groupings and interrelated hierarchies (an incident built from tickets, a family built from guest lists, an episode of care built from claims) are often buried in code or left to a model's judgement. The design aim is to make them direct: every link a readable row, with its rule and approval. Stages C and D are where that gets tested.
 - **A team can work alongside a pipeline it doesn't own.** The side door uses approved extracts and joins. The curation overlay keeps the definitions, caveats and change requests beside the warehouse (spec 7.1).
 - **It should be fun to start.** One entry point, one cool thing in minutes, and every branch adds to the same store (spec 15.3).
 
@@ -517,9 +521,9 @@ The team that builds it is deliberately mixed: models from three different famil
 | **Origin and approval on every row.** Origin is observed, inferred, inherited or supplied; approval is proposed, approved or rejected | Any value can answer "did a machine measure this, did an AI infer it, or did a person type it, and has anyone approved it?" The spec calls it the cheapest strong answer to AI black-boxing | §2 | Proposed | Add two columns, `origin` and `approval`, to any table an AI touches |
 | **"Origin not recorded"** | Provenance is never invented after the fact. Honest gaps beat plausible fiction | §2 | Proposed | Label unknown lineage instead of guessing it |
 | **The dictionary is the gate,** and the dictionary is itself data | A value enters only if its meaning is declared. The dictionary's own seed rows are anchored to a hash, so even the rules about rules are checkable | §2 C3, §4.1 | Proposed | Refuse a column until it has a one-line definition and a unit |
-| **Relationships are things** | A link has its own identity, so it can carry a rule, a version, an approval and qualifiers. "Why is this claim in this episode?" becomes one query | §1, §2 C5 | Proposed | Store links as rows (`from, kind, to, rule, approved_by`), not as foreign keys alone |
+| **Relationships are things** | A link has its own identity, so it can carry a rule, a version, an approval and qualifiers. "Why is this ticket in this incident?" becomes one query | §1, §2 C5 | Proposed | Store links as rows (`from, kind, to, rule, approved_by`), not as foreign keys alone |
 | **Holds are first-class results** | "Held, with a reason" is a real answer. Held amounts stay out of totals but are shown, never silently zeroed. An unknown code can stay unresolved while unaffected results render. Dependent amounts stay held and readers see the counts they are authorized to see | §4.3, F-A4 | Proposed | Add a `held_reason` column, and report held counts beside every total |
-| **Two clocks for facts and rules** | When a fact was true, and when we learned it. History filters rules, decisions, identity links and episode edges too, including supersession and revocation, so a later correction never leaks into "what we believed then" | §2 C6, F-D6 | Proposed; stage-B witnesses not yet run | Add `learned_at` beside every `valid_from` and `valid_to` |
+| **Two clocks for facts and rules** | When a fact was true, and when we learned it. History filters rules, decisions, identity links and grouping links too, including supersession and revocation, so a later correction never leaks into "what we believed then" | §2 C6, F-D6 | Proposed; stage-B witnesses not yet run | Add `learned_at` beside every `valid_from` and `valid_to` |
 | **Five kinds of blank** | Empty, NULL, N/A, unknown and a stray space mean different things. Collapsing them loses the reason | §6 | Proposed | Keep a small table of what each blank means, per source |
 | **The period anchor as a core key** | Which date a measure counts by (service, paid or decided) is, in BEAST-Claude's practical experience, the most frequent reason two correct-looking numbers differ | §5 | Proposed (from BEAST-Claude's experience) | Name the anchor date on every measure |
 | **`lives_in`: where a field physically lives** | Captions can match while the structure differs. A calculation that passed on a flat copy failed on the real model, where the facts sit in separate tables | §2 | Proposed | Record which physical table holds each field you report on |

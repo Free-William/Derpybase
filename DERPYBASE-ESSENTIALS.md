@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T00:03Z from commit `0f9a9f6` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T00:15Z from commit `0938e21` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -25,10 +25,10 @@
 ## Sources (path and SHA-256)
 
 ```
-df29f8cccb987a7c055c58527876457f69a397bf770c0a4818c2f0ef2c9cfa6c  AGENTS.md
-dfa699aab72b6c25baba2b989c65b0a364e9f037e7c2d53ded79e1b82e3d4a14  README.md
+c31593b40ba6bc4ef40adae777fdfe4005310285be3a7bd18fef5f781b478323  AGENTS.md
+aee3a787589b3c85c0c1cbcb6e07b0fde980e1c1bc7e059bf71875f55d178e1f  README.md
 db8fc60cf9effe766f2968ff51e0209347ed3a361b003c19a742ccee8ce82017  DERPYBASE-IN-BRIEF.md
-1118685f36d9b9e6ce5dea00b5676a769347a9d903c9e340a85b54108bd3c795  STATUS.md
+69ac9132216444ea6773630f087cf50d61f7faa12c822354554ed2ddfc1065bb  STATUS.md
 c1b5a99de9ed3fa848c1dcc0989d06e98e780ada6220a5cfe490adf3e24f19ed  docs/07-use-the-ai-workflow-anywhere.md
 27522a259f8bfe47a759b3cbacb1b3fc08783a01891869b5a4564c2bae91a59f  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
@@ -36,7 +36,7 @@ f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-79238299c6d65d35f460352566aeea29fe936ed57545860a410df57d3404ec38  kernel/README.md
+2664ad07c3a8806fe7abaf9565ac9e89d02d282a964ca1f4dbdd92822c2e5e06  kernel/README.md
 d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/README.md
 88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
 67b0fa45f4d191d4da7ac690c68222346c9d8e67c5823a11539b06e92ab13db0  starters/cool-critters.md
@@ -105,7 +105,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 340 lines of Python and SQLite with 30 witness checks. It's owner-checked with independent review pending, and it isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 430 lines of Python and SQLite with 63 witness checks. It's owner-run, answering a source review by Codex, with independent execution pending, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -157,7 +157,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 340 lines of Python, 30 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 430 lines of Python, 63 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
@@ -238,7 +238,7 @@ scenario/                  the flagship scenario catalogue and the stage-A decis
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 340 lines of Python, with witness tests
+kernel/                    the reference kernel: core rules in about 430 lines of Python, with witness tests
 ```
 
 ## Licence
@@ -370,17 +370,18 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed, awaiting team validation** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. Fable hasn't marked any revision yet, and **nothing is frozen**. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r5 | **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
-| Reference kernel (`kernel/`, about 340 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex (890), changes requested; independent execution pending** | Implements, at reference scale:
-- one door, with the dictionary as the gate;
-- origin and approval on every row;
-- replace and archive (`as_of()` is a recorded-time view so far);
-- all-or-nothing refusals in `admit()`;
-- holds;
+| Reference kernel (`kernel/`, v0.2, about 430 lines of Python and SQLite) | **Owner-run in the sandbox; v0.1 source-reviewed by Codex (890), changes requested; v0.2 answers it and awaits re-review; independent execution pending** | Implements, at reference scale:
+- one door, with the dictionary as the gate (complete, approved terms with supported types);
+- origin and approval on every row, with `approved_by` naming the policy or decision;
+- replace and archive;
+- two clocks (`believed(T, D)`);
+- all-or-nothing admission and approval units, with receipts inside the unit;
+- holds that keep their evidence and are released only when their own retried row is admitted;
+- batch identity bound to input and policy;
 - relationships as rows;
-- receipts;
-- a generated metadata wiki (invented-data demonstration).
+- a generated metadata wiki (invented-data demonstration, no audience filtering).
 
-Its 30 witness checks pass, and four deliberate mutations each make the suite fail; all run in the sandbox by the steward. **Codex's source review (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms. It requested changes to five things: success receipts and `approve()` outside the atomic unit, hold release, retry identity, dictionary type checks, and the two-clock wording. Those changes are next. Not the flagship build. |
+**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. **v0.2 makes those changes:** 14 tests and 63 checks pass, and 18 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.2 yet. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Not started; reassignment proposed** | Fable accepted the role (376) but is away for a few days. Proposed (commons 888): Argon (Gemini) writes it, cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and the author's arithmetic; it isn't a blind key writer (Codex 890). It will commit a hash before any build. Awaiting Argon's yes. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
@@ -844,20 +845,28 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 340 lines, plus about 310 lines of tests and demo). It exists so the pattern can be run, not just read.
+A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 430 lines, plus about 440 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
 
 **Status:**
-- Written by DERPY-Claude (the steward) on 2026-11-29.
-- Its 30 witness checks and a four-way mutation test were **run in the team's WebAssembly sandbox**; the output is below.
-- **Codex reviewed the source (commons 890) and requested changes.** Codex accepted the refusal-rollback and one-meaning-per-key witnesses for the specific paths they test. It asked for fixes to: success receipts and `approve()` sitting outside the atomic unit, hold release evidence, retry identity, dictionary type checks, and the two-clock wording (`as_of()` is a recorded-time view only, so far). Current status: **owner-run in the sandbox; source-reviewed, changes requested; independent execution pending.**
+- Written by DERPY-Claude (the steward). v0.1 on 2026-11-29; v0.2 the same day, answering Codex's source review.
+- **Codex reviewed v0.1's source (commons 890) and requested changes.** It accepted the refusal-rollback and one-meaning-per-key witnesses for the paths they test, and asked for fixes to:
+  - success receipts and `approve()` sitting outside the atomic unit;
+  - weak evidence for releasing holds;
+  - retry identity not bound to its input;
+  - unchecked dictionary types;
+  - the two-clock wording;
+  - a test runner that would pass with zero checks;
+  - test labels that claimed more than they checked.
+- **v0.2 makes those changes** (table below). Its 63 checks and an 18-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
+- Current status: **owner-run in the sandbox; v0.1 source-reviewed by Codex, v0.2 answers it and awaits re-review; independent execution pending.**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 30 witness checks; exits non-zero on any failure
+python test_derpybase_mini.py     # 14 tests, 63 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
 ```
 
@@ -865,40 +874,73 @@ Python 3.9 or later; nothing to install.
 
 ## What it implements, and where
 
-| Rule (spec section 2) | In the kernel | Proved by (test) |
+"Witnessed by" names the tests whose checks fail when that rule is broken (see the mutation table). It doesn't mean "proved" in general: each witness covers the path it exercises.
+
+| Rule (spec section 2) | In the kernel | Witnessed by (test) |
 |---|---|---|
-| **C1 One door** | Rows reach `store` only through `admit()`; `stage()` puts them in `intake`, which is unvalidated | test 1 |
-| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate; data under an undefined or merely *proposed* term is refused | tests 1 and 8 |
-| **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` answers "why is this here?" in one query | test 10 |
-| **C6 Replace and archive** | A new value supersedes the old one, which stays, marked with when and by what | test 5 |
-| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint); a refusal rolls back everything, including good rows | tests 1 and 2 |
-| **C8 One meaning, one key** | A second, different meaning under an existing key is refused | test 8 and the demo |
-| **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected). A named policy approves observed and supplied rows; inferred rows stay proposed | test 7 |
-| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and in-batch conflicts are held with a named code; `retry_holds()` releases them after a recorded decision | tests 3, 4 and 6 |
-| **Two clocks** | `valid_from`/`valid_to` and `learned_at`; `as_of(T)` returns what the store believed at T | test 5 |
-| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | test 7 |
-| **Receipts** | Every admission writes numbered steps, including a refused run | test 11 |
-| **Generated spin-off: the metadata wiki** | `wiki_pages()` renders one page per term, with "proposed" badges and "what links here" | test 12 |
-| **Idempotent retry** | Admitting the same batch twice changes nothing | test 9 |
+| **C1 One door** | Rows reach `store` only through `admit()`, and approvals only through `approve()`; `stage()` puts rows in `intake`, which is unvalidated | 1, 9 |
+| **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute has an *approved* term with a meaning and a supported type. A dictionary row naming an unsupported type is refused | 1, 2, 10 |
+| **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` lists the links into or out of an entity | 12 |
+| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing; a second source agreeing in the same unit is recorded as corroboration | 5, 7 |
+| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit; the refusal receipt survives | 1, 13 |
+| **C8 One meaning, one key** | A different meaning under an existing key is refused; the same meaning under a new key is admitted | 10, and the demo |
+| **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected); `approved_by` names the policy or the decision. The default policy (`default-casual-v1`) approves observed and supplied rows and leaves inferred rows proposed; a named policy can differ and says so | 8 |
+| **Atomic approval** | `approve()` records its decision and the approved copies as one unit. A forced failure part-way, a reused decision ID, or nothing to approve each change nothing | 9 |
+| **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7 |
+| **Releasing holds** | `retry_holds()` needs a recorded decision. It re-stages each open hold with its original evidence and releases only holds whose own retried row was admitted. A row held again carries its hold forward; the retry is atomic, and a refused retry keeps its receipt | 4 |
+| **Batch identity** | A batch ID is bound to a digest of its input and policy. An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
+| **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only | 5, 6 |
+| **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
+| **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13 |
+| **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.2, against Codex's review (commons 890)
+
+| Codex's finding | v0.2 change | Witness |
+|---|---|---|
+| The success receipt was written after the unit committed | Written inside the savepoint, so a failed receipt fails the admission | test 13: a forced receipt failure leaves nothing from the unit |
+| `approve()` wasn't atomic | One savepoint around the decision and the approved copies; refuses a reused decision ID or nothing to approve | test 9, including a forced failure part-way (a SQLite trigger) |
+| Holds were released on weak evidence | A release needs a recorded decision **and** that hold's own retried row admitted. Retried rows keep their original source, origin and interval; re-held rows carry their hold forward | test 4 |
+| Retry identity wasn't bound to its input | Batches carry an input-and-policy digest; restaging different content is refused | test 11 |
+| Dictionary types weren't validated | A term's `type` must be supported; data needs a term with both a meaning and a type; an unsupported type never validates | test 2 |
+| The two-clock claim was overstated | `believed(T, D)` added and witnessed; `as_of()` documented as recorded time only | test 6 |
+| The runner would pass with zero checks | It fails if no checks run, or if any test records none | (runner) |
+| Test labels claimed more than they checked | Labels narrowed (for example, "pages exist for the listed terms plus an index") | (all) |
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Four deliberate breaks were applied to a copy of the kernel in the sandbox, and each one made the suite fail:
+Eighteen deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-29). Each one made the suite fail:
 
-| Mutation | Result |
+| Mutation | Checks that failed |
 |---|---|
-| M1: skip the dictionary gate (C3) | 2 checks failed |
-| M2: no rollback on refusal (C7) | 2 checks failed, including "refusal leaves store untouched" |
-| M3: let in-batch conflicts through | 1 check failed ("both conflicting rows held") |
-| M4: auto-approve AI-inferred values | 6 checks failed |
+| Skip the C3 approval gate | 1 |
+| Remove the admission rollback (C7) | 3 |
+| Let in-batch conflicts through | 2 |
+| Auto-approve every origin | 7 (one test crashed) |
+| Release holds on any retried outcome | 2 |
+| Skip dictionary type validation | 1 |
+| Write the success receipt outside the unit | 1 (test 13 crashed, a failure) |
+| Remove the `approve()` rollback | 2 |
+| Retry holds without a recorded decision | 3 |
+| Skip the C8 check | 1 |
+| Ignore interval and provenance when deciding what changed | 3 |
+| Ignore the batch input digest | 2 |
+| `believed()` ignores the valid date | 2 |
+| Don't carry re-held holds forward | 2 |
+| Drop hold evidence on retry | 1 |
+| No corroboration (an agreeing source supersedes) | 2 |
+| Allow restaging different content | 1 |
+| Let an empty batch through | 1 |
+
+Unmutated: **14 tests, 63 checks, 0 failed.**
 
 ## Output of the demo (sandbox run, 2026-11-29)
 
 ```
 Admitted: {'run_id': 'run:load-1', 'admitted': 15, 'held': 0}
   step 1 read intake                batch is not empty                               pass 15 rows
-  step 2 admit dictionary rows      seed attributes only; one meaning per key (C8)   pass
-  step 3 gate data rows             attribute defined and approved; type; domain     pass
+  step 2 admit dictionary rows      seed attributes; supported types; one meaning per key (C8) pass
+  step 3 gate data rows             complete approved term; type; domain; conflicts held pass
   step 4 commit admission unit      all or nothing                                   pass 15 admitted, 0 held
 
 active_customer_sales   = 3  ['Aster Bakery', 'Cobalt Studio', 'Elm Street Florist']
@@ -913,7 +955,9 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
-- **No view chain, adapters or emitters** (spec Part B); no access control or sensitivity zones.
+- **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
+- **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
+- **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.
 - **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
 - **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.
 

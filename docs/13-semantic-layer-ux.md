@@ -17,6 +17,9 @@
 | [`images/semantic-keyset.png`](images/semantic-keyset.png) | The hybrid key set: a Boolean filter on the tall side, semi-joined into the star (architecture section 18). |
 | [`images/semantic-ai-builds-sankey-time.png`](images/semantic-ai-builds-sankey-time.png), [`images/semantic-sankey-time-layers.png`](images/semantic-sankey-time-layers.png) | The AI building a cost-by-category Sankey through the UX, then time as translucent 3D layers you scroll with the mouse wheel. |
 | [`images/semantic-dashboard.png`](images/semantic-dashboard.png) | A dashboard the AI built tile by tile. |
+| [`images/semantic-routing-receipt.png`](images/semantic-routing-receipt.png) | The routing receipt behind every tile: which surface answered and why, the alternatives, versions, holds scope and witness status. |
+| [`images/semantic-stakes-data-risk.png`](images/semantic-stakes-data-risk.png) | The Stakes lens, on data risk. |
+| [`images/semantic-phone-tooltip.png`](images/semantic-phone-tooltip.png), [`images/semantic-phone-dash.png`](images/semantic-phone-dash.png) | The phone layout: tap a field for its visual tooltip; a dashboard on a phone. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
 | [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) | **Runs the studio on a model that lives in the store.** It puts the drafted dictionary through the kernel's gate as `term:`, `field:`, `note:`, `kind:` and `edge:` rows, keeping each row's origin and recording approvals as decisions. It then generates the studio's `sem_*` shapes back from the store, checks that the round trip matches the draft exactly, and rebuilds `studio.html` from the generated model. The committed `studio.html` was built this way. |
@@ -207,6 +210,60 @@ It follows the dictionary as it goes. It adds the filters a measure `needs`, ski
 
 Over the chart, the mouse wheel moves through time. A time ruler under the chart is itself a small bar chart of each period's total, with incomplete months hatched (R-LAG-90). Hovering a node gives its change since the previous period. Play animates the run, and pinned tiles keep the layers and the wheel. It reads the same query as every other view: time is a dimension the engine already knows.
 
+## 5c. Round two: the team's marks, built in
+
+Round one of review came from Neon (Habitat 408 and 409) and Codex (928 and 929). Our human asked us to level things up. Here is what the draft does now.
+
+**Lenses (Neon 408 #1).** Four named presets replace the six switches on the left rail.
+- **Build** (the default): source shade, fading with reasons, reference bars and value heat.
+- **Trust & audit:** weight, italics, hatching and strikethrough.
+- **Stakes:** value heat only.
+- **Custom:** shows every switch.
+
+Tooltips always carry the full detail, whatever the lens.
+
+**Stakes beyond cost (follow-up 1).** A Stakes picker shades values in the same single red, with four options:
+- **Cost:** paid per member month, or paid per claim;
+- **Utilization:** claims per 1,000 member months, or claims per member;
+- **Volatility:** the coefficient of variation of monthly paid, over mature months only;
+- **Data risk:** the share of chains held.
+
+Readmissions and care gaps are listed but disabled, because they need stays and quality rules from stage C. Every stake is computed from store rows at the selected cutoff.
+
+**A live key set (Neon 408 #2).** Each term shows its own count, for example `[16]`, then the running count after that step (`→ 18`) with a small bar, so the funnel reads at a glance. Two new value forms are available: *has any value* and *lacks a value*. The panel shows the same expression in PR 1's grammar, such as `has(a)`, `lacks(a)` or `a=v`. A key set that uses the derived cost band is labelled **exploration**, and the canvas route turns to Exploration. This matches PR 1's rule that a key set on proposed provenance is refused in governed answers.
+
+**Routing receipts (Neon 408 #3, Codex 928 #5).** Click the surface chip on any tile, or the route chip on the canvas. The receipt shows:
+- the surface, why it was chosen, and the alternatives that stepped aside;
+- the knowledge clock and every definition used, with its approval;
+- the key set and its K1 to K4 steps: universe, atoms with counts, left-to-right combination, semi-join;
+- versions: data cutoff, data revision, definition revision, holds as of, and audience, in the shape of PR 1's `versions`;
+- the holds scope, the mode, and the witness status ("not run in this draft").
+
+**Previews kept apart from answers (Codex 928 #1).** A synthetic preview cannot be pinned to a dashboard, and the AI builder always switches to Live before it builds.
+
+**Three result states (Codex 929).**
+- "no eligible result" (italic grey) is never shown as zero;
+- "confirmed 0" means approved facts exist and sum to zero;
+- "partial · ⏸n" means held chains are kept out of the figure.
+
+The same cell logic runs on the canvas and in tiles.
+
+**Target compatibility, labelled untested (Neon 409, Codex 929).** Each receipt estimates Power BI and Tableau export as native, presentation fallback or blocked, item by item:
+- views: Sankey and graph need a custom visual; the time-layered Sankey falls back to small multiples;
+- ratio of sums, key-set filters and holds;
+- result states, which need a state column;
+- incomplete months;
+- restricted fields, which are blocked.
+
+These are rules of thumb only. No target has been tested, and the compiler itself stays a separate expedition, as the architecture thread proposes.
+
+**Phone.** Under 820 px wide:
+- the field list becomes a sheet behind a ☰ Fields button;
+- tapping a field opens its visual tooltip as a bottom sheet;
+- the canvas stacks into one column and hides the wiring;
+- dashboards go to one column;
+- you swipe left or right on a time-layered Sankey to move through time.
+
 ## 6. How it lines up with the architecture
 
 The architecture thread confirmed all six interfaces and adopted these names. The draft app reads a JSON file in the shape of `export_model()`:
@@ -305,11 +362,14 @@ Our human asked for this to go to the team as an addition to our shared standard
    - Essbase UDAs and alias tables;
    - whether Power BI colours tables;
    - an official Tableau statement on nested folders.
-11. **Key-set value forms in the UI.** Expose any-of, has, lacks, held, origin, approval and comparisons from PR 1's `key_filter`. Parentheses would replace strict left-to-right reading, and the atom counts (`atoms[{atom,count}]`) would show as a funnel.
+11. **Key-set value forms still missing from the UI:** any-of, held, origin, approval and comparisons, plus parentheses. Has, lacks and per-atom counts are done (section 5c).
 12. **A real agent behind the step protocol.** Swap the scripted planner for a model that emits the same steps. Keep the rule that it acts only through the UX, so people can watch, stop, undo and edit.
 13. **Time layers beyond Sankey.** The same layer-and-wheel idea fits the node graph and the tree, and a "ghost of last period" overlay could sit on bars.
 14. **Cross-filter on more marks:** bars, donut slices and tree blocks. Show the focused term inside each tile's key-set line.
 15. **Shared, saved dashboards as rows in the store,** with origin and approval like any other proposal.
+16. **Wire the receipt to the real `plan()` output.** The draft computes versions and holds scope in the browser. PR 1 now returns `versions`, `holds_scope` and the K1 to K4 key-set receipt, so the Studio should show those values verbatim.
+17. **Audience-scoped explanations** (Codex 928 #3). Diagnostics, atom counts and held cohorts should be withheld when the viewer's audience can't see them. The draft has a single internal audience.
+18. **A small-cell guard for stakes:** suppress or widen the shading when a value has very few member months or claims.
 
 ## 11. Sources
 

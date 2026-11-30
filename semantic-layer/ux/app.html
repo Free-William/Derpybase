@@ -351,7 +351,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 @media (prefers-reduced-motion: reduce){body.drawer .right{animation:none}}
 .drawerx{position:sticky;top:0;float:right;margin:8px 8px 0 0;border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:26px;z-index:3}
 /* rich tooltips */
-.tip{position:fixed;z-index:90;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.22);padding:12px 13px;font-size:12px;display:none}
+.tip{position:fixed;z-index:280;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.22);padding:12px 13px;font-size:12px;display:none}
 .tip.on{display:block;animation:pop .12s ease-out}
 .tip h6{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
 .tip .m{color:var(--ink2);margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -438,6 +438,77 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .tile .s3t{margin:0 36px 4px}
 .tile [data-cfd]{cursor:pointer}
 .ksexpr{font-family:var(--mono);font-size:11px;color:#3b2e95;background:#f4f1ff;border-radius:6px;padding:3px 7px;margin-top:6px;display:inline-block}
+
+/* lenses */
+.lenses{display:flex;gap:4px;margin:8px 0 4px;flex-wrap:wrap}
+.lenses button{flex:1;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:5px 6px;font-size:12px;white-space:nowrap}
+.lenses button.on{background:#16161c;color:#fff;border-color:#16161c}
+.lensnote{font-size:11px;color:var(--muted);margin:2px 0 4px}
+.stakesel{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+.stakesel select{flex:1;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;background:#fff}
+#encs{display:none}
+body.lens-custom #encs{display:flex}
+/* live key set */
+.katom{font-family:var(--mono);font-size:11px;background:#f4f1ff;color:#3b2e95;border-radius:5px;padding:1px 6px}
+.krun{font-size:11.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+.krun i{display:inline-block;height:8px;border-radius:4px;background:#6b4fd8;min-width:2px}
+/* result states (Codex 929) */
+.st0{font-size:10px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
+.stnone{font-size:11px;color:#8a8478;font-style:italic}
+.stpart{font-size:10px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
+/* routing receipt */
+.rchip{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.rchip:hover{border-color:var(--accent);color:var(--accent)}
+.rpop{position:fixed;z-index:95;width:420px;max-height:80vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.25);padding:12px 14px;font-size:12px;display:none}
+.rpop.on{display:block;animation:pop .12s ease-out}
+.rpop h5,.pop h5{margin:0 0 6px;font-size:13.5px}
+.rcpt{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:6px 0}
+.rcpt dt{color:var(--muted)}
+.rcpt dd{margin:0}
+.tgt{display:grid;grid-template-columns:86px 92px 1fr;gap:3px 8px;align-items:start;margin:4px 0}
+.tg{font-size:10.5px;border-radius:5px;padding:1px 6px;text-align:center;font-weight:600}
+.tg.native{background:#e3f3e8;color:#1f6b38}.tg.fallback{background:#fdf0d8;color:#7a4b00}.tg.blocked{background:#fbe3e1;color:#8f1d16}
+.tmeter{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+/* phone */
+#fieldsbtn{display:none}
+@media (max-width: 820px){
+  header{flex-wrap:wrap;gap:6px;padding:6px 8px}
+  header .logo small,header label,#drawerbtn{display:none}
+  #tabs{order:5;width:100%;overflow-x:auto;white-space:nowrap;display:flex}
+  #tabs button{flex:none}
+  .desk{padding:4px 7px;font-size:12px}
+  .main,body.drawer .main{display:block!important}
+  .pane.left{position:fixed;inset:0 18% 0 0;z-index:250;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.3);background:var(--bg);overflow:auto}
+  body.fields .pane.left{transform:none}
+  #fieldsbtn{display:block;position:fixed;left:12px;bottom:14px;z-index:300;border:0;background:#16161c;color:#fff;border-radius:22px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  body.drawer .right{position:fixed;inset:0;z-index:260;overflow:auto;background:#fff}
+  .shelves{grid-template-columns:1fr}
+  .lane{display:none!important}
+  #wires{display:none!important}
+  #cmdbtn .kbd{display:none}
+  .desk{font-size:11.5px}
+  .s3stage{transform:perspective(1200px) rotateX(9deg) rotateY(-6deg)}
+  html,body{overflow-x:hidden}
+  .main>*,.view,.build,.dash{max-width:100vw;min-width:0;box-sizing:border-box}
+  .build .bar{flex-wrap:wrap}
+  #wiretoggle,#srctoggle{display:none}
+  .preview{flex-wrap:wrap}
+  .route{white-space:normal}
+  .reswrap,#reswrap{overflow-x:auto}
+  .tile{padding:8px}
+  .s3t span:nth-child(3n+2) {font-size:0}
+  .s3t span:nth-child(3n+3) {font-size:0}
+  .s3t span.on{font-size:9.5px}
+  .s3bar .small{display:none}
+  .tiles{grid-template-columns:1fr}
+  .s3stage{margin:12px 22px 8px;height:280px}
+  .s3t{margin:0 22px 4px}
+  .tip.on{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:16px 16px 0 0;max-height:70vh;overflow:auto}
+  .agentlog{left:6px!important;right:6px!important;width:auto;max-height:34vh}
+  .rpop{left:6px!important;right:6px;width:auto}
+  .build{padding:8px}
+  .ask{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -459,6 +530,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
   <button class="desk" id="drawerbtn" title="Field pages drawer">Field pages</button>
   <button class="desk" id="deskbtn" title="Proposals you made in this session">Decision desk <b id="deskn">0</b></button>
 </header>
+<button id="fieldsbtn">☰ Fields</button>
 <div class="main">
   <aside class="pane left">
     <div class="treehead">
@@ -474,13 +546,29 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
         <button data-s="refs">Most referenced</button>
         <button data-s="az">A–Z</button>
       </div>
+      <div class="lenses" id="lenses">
+        <button data-lens="build" class="on" title="Source shade, fading, reference bars, value heat">Build</button>
+        <button data-lens="trust" title="Trust weight, holds, proposals, fading">Trust &amp; audit</button>
+        <button data-lens="stakes" title="Value heat only, by the stakes you pick">Stakes</button>
+        <button data-lens="custom" title="Show every switch">Custom</button>
+      </div>
+      <div class="lensnote" id="lensnote"></div>
+      <div class="stakesel" id="stakesel">Stakes
+        <select id="stakekind">
+          <option value="cost">Cost: paid per member month or per claim</option>
+          <option value="util">Utilization: claims per member month or per member</option>
+          <option value="vol">Volatility: month-to-month swing in paid</option>
+          <option value="risk">Data risk: share of chains held</option>
+          <option disabled>Readmissions (needs stays, stage C)</option>
+          <option disabled>Care gaps (needs quality rules, stage C)</option>
+        </select></div>
       <div class="encs" id="encs">
         <label><input type="checkbox" data-e="shade" checked>Source shade</label>
         <label><input type="checkbox" data-e="weight" checked>Trust weight</label>
         <label><input type="checkbox" data-e="holds" checked>Holds</label>
         <label><input type="checkbox" data-e="fade" checked>Fade incompatible</label>
         <label><input type="checkbox" data-e="use" checked>Reference bars</label>
-        <label title="Colour each dimension value by what it costs, from store data"><input type="checkbox" data-e="stakes" checked>Cost heat</label>
+        <label title="Colour each dimension value by its stakes, from store data"><input type="checkbox" data-e="stakes" checked>Value heat</label>
       </div>
       <button class="legendbtn" id="legendbtn">How to read this list ▾</button>
       <div class="legend" id="legend"></div>
@@ -593,6 +681,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 <div class="toast" id="toast"></div>
 <div class="tip" id="tip"></div>
 <div class="agentlog" id="agentlog"></div>
+<div class="rpop" id="rpop"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
 <script>
 'use strict';
@@ -768,6 +857,7 @@ function plan(Q){
     {surface:'claim_event (tall, partitioned)', eligible: Q.facts.includes('claim_event'), reason:'always eligible for claim measures; slowest'},
     {surface:'wide_view v_claim_wide', eligible:false, reason:'not generated yet: the planner proposes it after repeated provider queries'},
   ];
+  if (evalKeyset() && ksExploration(state.keyset)) s = {...s, tier:'exploration', why: s.why + ' The key set uses a derived attribute (cost band) that is not approved, so this is exploration, not a governed answer.'};
   if (evalKeyset() && s.tier!=='exploration') s = {...s, surface: s.surface + ' + keyset semi-join', why: s.why + ' The key set is resolved first on the tall side (an inverted attribute index), then joined into the facts by member_key.'};
   return {served_by:s, alternatives:alts, steps:Q.steps};
 }
@@ -856,7 +946,49 @@ const treeCapable = id => !!(parentOf(id) || childrenOf(id).length);
 // ------------------------------------------------------------ stakes: value-driven cost encoding, computed from the store
 // Lightness of one red (ColorBrewer Reds), never a hue: hue stays reserved for the source.
 const STAKE_DIMS = {member_key:'pmpm', age_band:'pmpm', plan:'pmpm', sex:'pmpm', provider:'per_claim', specialty:'per_claim', dx:'per_claim', bill_kind:'per_claim', claim_status:'per_claim', settle_rule:'per_claim'};
+const STAKE_KINDS = {
+  cost:{name:'Cost', pm:'paid per member month', pc:'paid per claim'},
+  util:{name:'Utilization', pm:'claims per member month', pc:'claims per member'},
+  vol:{name:'Volatility', pm:'month-to-month swing (coefficient of variation of monthly paid)', pc:'month-to-month swing (coefficient of variation of monthly paid)'},
+  risk:{name:'Data risk', pm:'share of claim chains held', pc:'share of claim chains held'},
+};
 function stakes(dimId){
+  if (!state.stakeKind || state.stakeKind==='cost') return stakesCost(dimId);
+  const key = state.cutoff + '|' + state.stakeKind + '|' + dimId; if (stakes.cache[key]) return stakes.cache[key];
+  const kind = STAKE_DIMS[dimId]; if (!kind) return null;
+  const sk = state.stakeKind, ce = factRows('claim_event'), g = DIM[dimId].claim_event, rate = {};
+  // map members to member-level values when the dimension lives on member months
+  let memVal = null;
+  if (!g && DIM[dimId].member_month){ memVal = {}; factRows('member_month').forEach(r => { const v = DIM[dimId].member_month[1](r); (memVal[r.member_key] = memVal[r.member_key] || {})[v] = 1; }); }
+  const valsOf = r => g ? [g[1](r)] : memVal ? Object.keys(memVal[r.member_key] || {}) : [];
+  if (sk==='util'){
+    const n = {}, den = {};
+    ce.forEach(r => { if (r.status==='void') return; valsOf(r).forEach(v => n[v] = (n[v]||0) + 1); });
+    if (kind==='pmpm') factRows('member_month').forEach(r => { const v = DIM[dimId].member_month[1](r); den[v] = (den[v]||0) + r.mm_any; });
+    else { const mem = {}; ce.forEach(r => valsOf(r).forEach(v => (mem[v] = mem[v] || new Set()).add(r.member_key))); Object.keys(mem).forEach(v => den[v] = mem[v].size); }
+    Object.keys(den).forEach(v => { if (den[v]) rate[v] = (n[v]||0) / den[v]; });
+  } else if (sk==='vol'){
+    const by = {}; ce.forEach(r => valsOf(r).forEach(v => { (by[v] = by[v] || {})[r.svc_month] = (by[v][r.svc_month]||0) + r.paid; }));
+    const months = M.months.filter(x => x >= M.cutoffs[state.cutoff].window[0] && x <= M.cutoffs[state.cutoff].window[1] && maturityOf(x)==='mature');
+    Object.keys(by).forEach(v => { const xs = months.map(m => by[v][m] || 0); const mu = xs.reduce((a,b)=>a+b,0) / (xs.length||1); if (mu <= 0 || xs.filter(x=>x).length < 2) return; const sd = Math.sqrt(xs.reduce((a,b)=>a+(b-mu)*(b-mu),0) / xs.length); rate[v] = sd / mu; });
+  } else if (sk==='risk'){
+    const n = {}, h = {}; ce.forEach(r => valsOf(r).forEach(v => n[v] = (n[v]||0) + 1));
+    factRows('claim_held').forEach(r => { const gv = g ? (DIM[dimId].claim_held ? [DIM[dimId].claim_held[1](r)] : [g[1](r)]) : memVal ? Object.keys(memVal[r.member_key] || {}) : []; gv.forEach(v => { h[v] = (h[v]||0) + 1; n[v] = (n[v]||0) + 1; }); });
+    Object.keys(n).forEach(v => rate[v] = (h[v]||0) / n[v]);
+  }
+  const sorted = Object.entries(rate).sort((a,b) => a[1]-b[1]);
+  const pct = {}; sorted.forEach(([v], i) => pct[v] = sorted.length > 1 ? i/(sorted.length-1) : .5);
+  if (sk==='risk') Object.keys(rate).forEach(v => { if (!rate[v]) pct[v] = 0; });
+  return stakes.cache[key] = {kind, sk, rate, pct, top:sorted.filter(x => x[1] > 0).slice(-3).reverse()};
+}
+function stakeShort(S, r){
+  const sk = S.sk || 'cost';
+  if (sk==='cost') return S.kind==='pmpm' ? '$' + (r/100).toFixed(0) + ' PMPM' : '$' + fmtN.format(Math.round(r/100)) + '/claim';
+  if (sk==='util') return S.kind==='pmpm' ? (r*1000).toFixed(0) + '/1,000 MM' : r.toFixed(1) + ' claims/member';
+  if (sk==='vol') return 'CV ' + r.toFixed(2);
+  return (100*r).toFixed(1) + '% held';
+}
+function stakesCost(dimId){
   const key = state.cutoff + '|' + dimId; if (stakes.cache[key]) return stakes.cache[key];
   const kind = STAKE_DIMS[dimId]; if (!kind) return null;
   const paid = {}, den = {};
@@ -865,14 +997,14 @@ function stakes(dimId){
   const rate = {}; Object.keys(den).forEach(v => { if (den[v]) rate[v] = (paid[v]||0) / den[v]; });
   const sorted = Object.entries(rate).sort((a,b) => a[1]-b[1]);
   const pct = {}; sorted.forEach(([v], i) => pct[v] = sorted.length > 1 ? i/(sorted.length-1) : .5);
-  return stakes.cache[key] = {kind, rate, pct, den, top:sorted.slice(-3).reverse()};
+  return stakes.cache[key] = {kind, sk:'cost', rate, pct, den, top:sorted.slice(-3).reverse()};
 }
 stakes.cache = {};
 function heatCol(p){ // white -> #a50f15
   const a = [255,245,240], b = [165,15,21], t = Math.pow(p, 1.3);
   return `rgb(${a.map((x,i) => Math.round(x + (b[i]-x)*t)).join(',')})`;
 }
-function stakeLabel(S, v){ const r = S.rate[v]; if (r==null) return 'no cost data'; return (S.kind==='pmpm' ? '$' + (r/100).toFixed(2) + ' PMPM' : '$' + fmtN.format(Math.round(r/100)) + ' paid per claim') + ` · ${Math.round(100*S.pct[v])}th percentile`; }
+function stakeLabel(S, v){ const r = S.rate[v]; if (r==null) return 'no data for this stake'; if (S.sk && S.sk!=='cost') return `${STAKE_KINDS[S.sk].name}: ${stakeShort(S, r)} · ${Math.round(100*S.pct[v])}th percentile`; return (S.kind==='pmpm' ? '$' + (r/100).toFixed(2) + ' PMPM' : '$' + fmtN.format(Math.round(r/100)) + ' paid per claim') + ` · ${Math.round(100*S.pct[v])}th percentile`; }
 
 // ------------------------------------------------------------ hybrid key filter: Boolean sets over the tall side's attribute -> value -> keys index
 const KEY_ATTRS = {payer:'Payer', plan:'Plan or aid category', age_band:'Age band', dual:'Coverage overlap', cost_band:'Cost band (derived)', dx:'Diagnosis', bill_kind:'Bill kind', specialty:'Specialty', provider:'Billing provider', claim_status:'Claim status', hold:'Held (any reason)'};
@@ -892,11 +1024,19 @@ function keyIndex(){
   return keyIndex.cache[ck] = {idx, all};
 }
 keyIndex.cache = {};
+function atomSet(c){
+  const {idx, all} = keyIndex();
+  const has = () => new Set(Object.values(idx[c.attr]||{}).flatMap(s => [...s]));
+  if (c.value==='*any*') return has();
+  if (c.value==='*lacks*'){ const h = has(); return new Set([...all].filter(k => !h.has(k))); }
+  return (idx[c.attr]||{})[c.value] || new Set();
+}
+function ksSteps(){ const out = []; const save = state.keyset; for (let i = 0; i < save.length; i++){ state.keyset = save.slice(0, i+1); out.push({atom: atomSet(save[i]).size, run: evalKeyset().size}); } state.keyset = save; return out; }
 function evalKeyset(){
   if (!state.keyset.length) return null;
   const {idx, all} = keyIndex(); let cur = null;
   for (const c of state.keyset){
-    const set = c.value==='*any*' ? new Set(Object.values(idx[c.attr]||{}).flatMap(s => [...s])) : (idx[c.attr]||{})[c.value] || new Set();
+    const set = atomSet(c);
     if (cur === null) cur = c.op==='AND NOT' ? new Set([...all].filter(k => !set.has(k))) : new Set(set);
     else if (c.op==='AND') cur = new Set([...cur].filter(k => set.has(k)));
     else if (c.op==='OR') cur = new Set([...cur, ...set]);
@@ -904,22 +1044,113 @@ function evalKeyset(){
   }
   return cur;
 }
-function ksText(){ return state.keyset.map((c, i) => { const atom = c.value==='*any*' ? `has(${c.attr})` : c.attr==='hold' ? `held(member)` + (c.value ? '' : '') : `${c.attr}=${/^[\w.-]+$/.test(c.value) ? c.value : "'" + c.value + "'"}`; const op = i===0 ? (c.op==='AND NOT' ? 'not ' : '') : c.op==='AND' ? ' and ' : c.op==='OR' ? ' or ' : ' and not '; return op + atom; }).join(''); }
+function ksText(){ return state.keyset.map((c, i) => { const atom = c.value==='*any*' ? `has(${c.attr})` : c.value==='*lacks*' ? `lacks(${c.attr})` : c.attr==='hold' ? `held(member)` + (c.value ? '' : '') : `${c.attr}=${/^[\w.-]+$/.test(c.value) ? c.value : "'" + c.value + "'"}`; const op = i===0 ? (c.op==='AND NOT' ? 'not ' : '') : c.op==='AND' ? ' and ' : c.op==='OR' ? ' or ' : ' and not '; return op + atom; }).join(''); }
 function renderKeyset(){
   const {idx, all} = keyIndex(), set = evalKeyset();
+  const ST = ksSteps();
   const valsFor = a => Object.entries(idx[a]||{}).sort((x,y) => y[1].size - x[1].size).map(([v,s]) => [v, s.size]);
   const h = state.keyset.map((c, i) => `<div class="kcond" data-i="${i}">
       <select data-f="op" class="op">${(i===0 ? ['WHERE','WHERE NOT'] : ['AND','OR','AND NOT']).map(o => `<option${(i===0 ? (c.op==='AND NOT'?'WHERE NOT':'WHERE') : c.op)===o?' selected':''}>${o}</option>`).join('')}</select>
       <select data-f="attr">${Object.entries(KEY_ATTRS).map(([a,l]) => `<option value="${a}"${c.attr===a?' selected':''}>${l}</option>`).join('')}</select>
       <span class="small">has value</span>
-      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(any)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${n}</option>`).join('')}</select>
+      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${n}</option>`).join('')}</select>
+      <span class="katom" title="Members matching this term on its own">[${ST[i].atom}]</span>
+      <span class="krun" title="Members left after this step">→ <b>${ST[i].run}</b><i style="width:${Math.round(80*ST[i].run/all.size)}px"></i></span>
       <button class="x" data-krm="${i}" title="Remove">×</button></div>`).join('');
   const n = set ? set.size : all.size;
-  $('#keyset').innerHTML = `<h4>Key set <span class="tall">tall side · Boolean over attribute values</span><span style="flex:1"></span><button class="chipbtn" id="kadd" style="text-transform:none;letter-spacing:0">+ condition</button>${state.keyset.length?'<button class="chipbtn" id="kclear" style="text-transform:none;letter-spacing:0">Clear</button>':''}</h4>
+  $('#keyset').innerHTML = `<h4>Key set <span class="tall">tall side · Boolean over attribute values</span>${ksExploration(state.keyset) ? '<span class="pill pr" title="Uses a derived attribute (cost band); PR 1 refuses this in governed answers" style="text-transform:none;letter-spacing:0">exploration</span>' : ''}<span style="flex:1"></span><button class="chipbtn" id="kadd" style="text-transform:none;letter-spacing:0">+ condition</button>${state.keyset.length?'<button class="chipbtn" id="kclear" style="text-transform:none;letter-spacing:0">Clear</button>':''}</h4>
     ${h || '<div class="hint">No key filter. Add a condition to pick members by any attribute value (for example, cost band = top 10% AND coverage overlap = multiple payers). The key set then filters every fact on the star side.</div>'}
     ${state.keyset.length ? `<div class="ksexpr" title="The same expression in key_filter's text grammar (PR 1)">key_filter(member, "${esc(ksText())}")</div>` : ''}
     ${set ? `<div class="kres"><b>${n}</b> of ${all.size} members<span class="kb"><i style="width:${100*n/all.size}%"></i></span><span class="keys">${[...set].sort().slice(0,14).join(' ')}${n>14?' …':''}</span></div>` : ''}`;
 }
+
+const PHONE = () => window.matchMedia('(max-width: 820px)').matches;
+// ------------------------------------------------------------ lenses: named presets over the encodings (Neon 408)
+const LENSES = {
+  build:{note:'Build: source shade, fading with reasons, reference bars and value heat. Trust and holds stay in tooltips.', enc:{shade:true, weight:false, holds:false, fade:true, use:true, stakes:true}},
+  trust:{note:'Trust & audit: weight by approval, italics for proposed, hatching for holds, strike for retired.', enc:{shade:true, weight:true, holds:true, fade:true, use:false, stakes:false}},
+  stakes:{note:'Stakes: values shaded by the stake you pick, one red only, so hue still means source.', enc:{shade:false, weight:false, holds:false, fade:true, use:false, stakes:true}},
+  custom:{note:'Custom: every switch.', enc:null},
+};
+function setLens(k){
+  state.lens2 = k; const L = LENSES[k]; if (L.enc) Object.assign(state.enc, L.enc);
+  document.body.classList.toggle('lens-custom', k==='custom');
+  $$('#lenses button').forEach(b => b.classList.toggle('on', b.dataset.lens===k));
+  $$('#encs input').forEach(i => i.checked = !!state.enc[i.dataset.e]);
+  $('#lensnote').textContent = L.note; $('#stakesel').style.display = state.enc.stakes ? '' : 'none';
+}
+
+// ------------------------------------------------------------ result states (Codex 929): confirmed zero, no eligible result, partial
+function cellHTML(Q, m, k, hb){
+  const v = val(Q, m, k);
+  if (v == null) return `<span class="stnone" title="No eligible fact for this cell. Not a zero.">no eligible result</span>`;
+  let h = fmt(m, v);
+  if (v === 0 && !MEAS[m].ratio) h += `<span class="st0" title="Approved facts exist and sum to zero">confirmed 0</span>`;
+  if (hb) h += `<span class="stpart" title="${hb} held chain(s) are not in this figure, so it is a partial subtotal">partial · ⏸${hb}</span>`;
+  return h;
+}
+
+// ------------------------------------------------------------ routing receipt and target compatibility
+function targetsFor(spec, Q){
+  const viz = spec.viz, timeLayer = viz==='sankey' && Q.dims.some(d => TIME_DIMS.includes(d)) && Q.dims.length >= 3;
+  const vizRow = ({
+    table:['native','native','Table or matrix'],
+    bars:['native','native','Stacked or clustered bars'],
+    pie:['native','native','Donut'],
+    tree:['fallback','fallback','Power BI: matrix with drill or decomposition tree; Tableau: treemap'],
+    graph:['fallback','fallback','No native network view: adjacency matrix or a custom visual'],
+    sankey: timeLayer ? ['fallback','fallback','Time-layered Sankey: small multiples by period, or a custom visual with a play axis'] : ['fallback','fallback','No native Sankey: a custom visual (Power BI) or extension (Tableau), else stacked bars'],
+  })[viz] || ['native','native',''];
+  const rows = [['View', vizRow[0], vizRow[1], vizRow[2]]];
+  if (Q.meas.some(m => MEAS[m] && MEAS[m].ratio)) rows.push(['Ratio of sums', 'native', 'native', 'DIVIDE(SUM, SUM) / SUM()/SUM(); never AVG of row ratios']);
+  if ((spec.keyset||[]).length) rows.push(['Key set', 'native', 'native', 'Exported as a key table filter (TREATAS / a set). Must re-resolve on refresh, or ship as a snapshot']);
+  if (Q.held.length) rows.push(['Holds', 'fallback', 'fallback', 'Held chains go to a separate audit table; totals stay partial with a caveat']);
+  rows.push(['Result states', 'fallback', 'fallback', '“No eligible result” vs “confirmed 0” vs “partial” need a state column; a blank cell would merge them']);
+  if (Q.dims.includes('month')) rows.push(['Incomplete months', 'native', 'native', 'Maturity column drives grey styling']);
+  const used = [...Q.dims, ...Q.meas, ...(spec.filters||[])].map(id => FB[id]).filter(Boolean);
+  if (used.some(f => f.sensitivity==='restricted')) rows.push(['Restricted field', 'blocked', 'blocked', 'An audience restriction cannot be guaranteed inside an exported file']);
+  const worst = i => rows.some(r => r[i]==='blocked') ? 'blocked' : rows.some(r => r[i]==='fallback') ? 'fallback' : 'native';
+  return {rows, pbi:worst(1), tab:worst(2)};
+}
+function receiptHTML(spec, Q, P){
+  const used = [...Q.dims, ...Q.meas, ...(spec.filters||[])].map(id => FB[id]).filter(Boolean);
+  const T = targetsFor(spec, Q);
+  const tg = x => `<span class="tg ${x}">${x==='fallback'?'fallback':x}</span>`;
+  return `<h5>${P.served_by.tier==='exploration' ? 'Exploration only: not a governed answer' : 'Routing receipt'}</h5>
+    <dl class="rcpt">
+      <dt>Surface</dt><dd><b>${esc(P.served_by.surface)}</b> · ${esc(P.served_by.form)} · ${esc(P.served_by.tier)}</dd>
+      <dt>Why</dt><dd>${esc(P.served_by.why)}</dd>
+      <dt>Knowledge clock</dt><dd>${esc(spec.cutoff)} (loads learned by ${esc(M.cutoffs[spec.cutoff].as_of_utc || spec.cutoff)})</dd>
+      <dt>Definitions</dt><dd>${used.map(f => `${esc(f.caption||f.name)} <span class="small">(${f.approval}${f.status!=='built'?', '+f.status.replace('_',' '):''})</span>`).join(', ') || '—'}</dd>
+      ${(spec.keyset||[]).length ? `<dt>Key set</dt><dd><code>${esc(ksTextOf(spec.keyset))}</code>${ksExploration(spec.keyset) ? ' <span class="pill pr" style="display:inline-block">exploration</span><div class="small">Cost band is derived in this draft, not an approved attribute. PR 1 refuses such a key set in governed answers.</div>' : ''}${ksReceipt(spec.keyset)}</dd>` : ''}
+      <dt>Versions</dt><dd class="small">data cutoff ${esc(spec.cutoff)} · data rev ${DATA_REV} · definition rev ${DEF_REV} · holds as of ${esc(spec.cutoff)} · audience internal</dd>
+      <dt>Holds scope</dt><dd>${Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
+      <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned (Codex 928 #1).</dd>
+      <dt>Witness</dt><dd>Not run in this draft. PR 1's equivalence witness would compare this surface with the reference on anchor dates.</dd>
+    </dl>
+    <b>Alternatives</b>${P.alternatives.map(a=>`<div class="alt"><span class="e">${a.eligible?'✓':'·'}</span><span><b>${esc(a.surface)}</b> · ${esc(a.reason)}</span></div>`).join('')}
+    <div style="margin-top:8px"><b>Target compatibility</b> <span class="small">estimate from rules of thumb; no target tested (Codex 929 contract)</span></div>
+    <div class="tmeter">Power BI ${tg(T.pbi)} · Tableau ${tg(T.tab)}</div>
+    ${T.rows.map(r => `<div class="tgt"><span>${esc(r[0])}</span><span>${tg(r[1])} ${tg(r[2])}</span><span class="small">${esc(r[3])}</span></div>`).join('')}`;
+}
+function hash8(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0'); }
+const DEF_REV = hash8(JSON.stringify(M.sem_fields) + JSON.stringify(M.sem_context || []) + JSON.stringify(M.sem_pairings || []));
+const DATA_REV = hash8(JSON.stringify(M.build || M.receipts || M.rules || '') + M.months.join(','));
+const KS_EXPLORATION = ['cost_band'];
+function ksExploration(ks){ return (ks||[]).some(c => KS_EXPLORATION.includes(c.attr)); }
+function ksReceipt(ks){
+  if (!(ks||[]).length) return '';
+  const save = state.keyset; state.keyset = ks;
+  try {
+    const {all} = keyIndex(), ST = ksSteps();
+    return `<ol class="small" style="margin:2px 0 0 16px;padding:0">
+      <li>K1 universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
+      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${ST[i].atom}]`).join(', ')}</li>
+      <li>K3 combine left to right: ${ST.map(x => x.run).join(' → ')}</li>
+      <li>K4 semi-join on member_key into every fact that carries it</li></ol>`;
+  } finally { state.keyset = save; }
+}
+function ksTextOf(ks){ const save = state.keyset; state.keyset = ks; try { return ksText(); } finally { state.keyset = save; } }
 
 // ------------------------------------------------------------ colour helpers
 function famOf(f){ return (f.source_family||[]).length ? f.source_family : ['NONE']; }
@@ -1054,7 +1285,7 @@ function vlistHTML(id, depth){
   const col = famOf(f).length===1 ? SRC_COL[famOf(f)[0]] : '#7d7d8a';
   const restricted = f.sensitivity==='restricted';
   const S = state.enc.stakes && !restricted ? stakes(id) : null;
-  const topLine = S && S.top.length ? `<div class="stakes">Highest cost: ${S.top.map(([k,r]) => `<span class="heat" style="background:${heatCol(S.pct[k])}"></span> ${esc(k)} ${S.kind==='pmpm'?'$'+(r/100).toFixed(0)+' PMPM':'$'+fmtN.format(Math.round(r/100))+'/claim'}`).join(' · ')}</div>` : '';
+  const topLine = S && S.top.length ? `<div class="stakes">Highest ${STAKE_KINDS[S.sk||'cost'].name.toLowerCase()}: ${S.top.map(([k,r]) => `<span class="heat" style="background:${heatCol(S.pct[k])}"></span> ${esc(k)} ${stakeShort(S, r)}`).join(' · ')}</div>` : '';
   return `<div class="vlist" style="--d:${depth}">${topLine}${v.slice(0,12).map((x,i)=>`<div class="vrow${i===0?' top':''}${x.share<0.02?' rare':''}" title="${x.count} of ${pf.rows} ${pf.entity_kind} rows (${(100*x.share).toFixed(1)}%)${S?' · '+esc(stakeLabel(S, x.value)):''}">${S ? `<span class="heat" style="background:${S.rate[x.value]!=null?heatCol(S.pct[x.value]):'#f4f4f4'}"></span>` : ''}<span class="vb"><i style="width:${100*x.count/mx}%;background:${id==='payer'?SRC_COL[x.value]:col}"></i></span><span class="vn">${restricted?'•••':esc(id==='payer'?SRC_NAME[x.value]:x.value)}</span><span class="vc">${(100*x.share).toFixed(x.share<0.1?1:0)}%</span></div>`).join('')}${v.length>12?`<div class="small">+ ${v.length-12} more values</div>`:''}</div>`;
 }
 function legendHTML(){
@@ -1154,7 +1385,7 @@ function renderBuild(){
       const hb = factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0;
       let dl = '';
       if (Q2){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
-      return `<td class="n" data-k="${esc(r.k)}" data-m="${m}">${fmt(m, v)}${dl}${hb ? ` <span class="badge b-held" title="${hb} held chain(s) not in this total">⏸${hb}</span>` : ''}</td>`;
+      return `<td class="n" data-k="${esc(r.k)}" data-m="${m}">${cellHTML(Q, m, r.k, hb)}${dl}</td>`;
     }).join('') + '</tr>';
   }
   if (meas.length && Q.rows.length){
@@ -1376,10 +1607,10 @@ function tipHTML(f){
   const hc = holdCount(f.id), cav = (CTX[f.id]||[]).find(c => c.kind==='caveat');
   let body = '';
   if (DIM[f.id] && f.role!=='filter'){
-    const pf = profile().fields[f.id], v = pf.values, mx = v[0]?.count || 1, S = state.enc.stakes ? stakes(f.id) : null, restricted = f.sensitivity==='restricted';
+    const pf = profile().fields[f.id], v = pf.values, mx = v[0]?.count || 1, S = stakes(f.id), restricted = f.sensitivity==='restricted';
     const states = v.filter(x => /^\(.*\)$/.test(String(x.value)));
     body += `<div class="row2"><div><div class="kpi">${pf.distinct}</div><div class="small">distinct values</div></div><div><div class="kpi">${fmtN.format(pf.rows)}</div><div class="small">${pf.entity_kind.replace('_',' ')} rows</div></div>${states.length?`<div><div class="kpi" style="color:#6a6458">${states.reduce((a,x)=>a+x.count,0)}</div><div class="small">state cells</div></div>`:''}</div>`;
-    body += `<div class="lbl">Most common values${S?' · cost heat':''}</div>` + v.slice(0, 7).map((x, i) => `<div class="vr"><span class="heat" style="background:${S && S.rate[x.value]!=null ? heatCol(S.pct[x.value]) : 'transparent'};border-color:${S?'rgba(0,0,0,.08)':'transparent'}"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${restricted?'•••':esc(f.id==='payer'?SRC_NAME[x.value]:x.value)}</span><span class="b" style="width:${Math.max(3, 90*x.count/mx)}px;background:${f.id==='payer'?SRC_COL[x.value]:CAT[i%CAT.length]}"></span><span class="c">${(100*x.share).toFixed(x.share<.1?1:0)}%</span></div>`).join('') + (v.length>7 ? `<div class="small">+ ${v.length-7} more</div>` : '');
+    body += `<div class="lbl">Most common values${S?' · '+STAKE_KINDS[state.stakeKind||'cost'].name.toLowerCase()+' heat':''}</div>` + v.slice(0, 7).map((x, i) => `<div class="vr"><span class="heat" style="background:${S && S.rate[x.value]!=null ? heatCol(S.pct[x.value]) : 'transparent'};border-color:${S?'rgba(0,0,0,.08)':'transparent'}"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${restricted?'•••':esc(f.id==='payer'?SRC_NAME[x.value]:x.value)}</span><span class="b" style="width:${Math.max(3, 90*x.count/mx)}px;background:${f.id==='payer'?SRC_COL[x.value]:CAT[i%CAT.length]}"></span><span class="c">${(100*x.share).toFixed(x.share<.1?1:0)}%</span></div>`).join('') + (v.length>7 ? `<div class="small">+ ${v.length-7} more</div>` : '');
   } else if (MEAS[f.id] && !['deprecated','not_built'].includes(f.status)){
     const ser = monthlySeries(f.id) || (MEAS[f.id].ast ? null : null);
     let tot = null;
@@ -1446,6 +1677,7 @@ function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Ob
   if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
 function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
 function pin(title){
+  if (state.preview==='synth'){ toast('A synthetic preview can’t be pinned: it is shaped like the data, not an answer. Switch to Live first.'); return null; }
   const spec = specOf(); spec.title = title || tileTitle(spec); spec.id = Date.now() + Math.random();
   state.dash.push(spec); $('#dashn').textContent = state.dash.length; toast('Pinned: ' + spec.title); return spec;
 }
@@ -1457,16 +1689,16 @@ function tileBody(spec){
     if (spec.viz!=='table' && ok){ const D = vizData(Q); body = ({bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph})[spec.viz](D); }
     else {
       const meas = Q.meas;
-      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':fmt(m, val(Q,m,r.k))}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
+      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
     }
     const held = Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
-    return {body, meta:`${P.served_by.surface} · ${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`};
+    return {body, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
   });
 }
 function renderDash(){
   const F = state.dashFocus;
   $('#dashfocus').innerHTML = F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
-  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t); return `<div class="tile${t.fresh?' new':''}" data-ti="${i}"><div class="tb"><button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="meta">${esc(b.meta)}</div>${b.body}</div>`; }).join('') || '<div class="hint">No tiles yet.</div>';
+  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t); return `<div class="tile${t.fresh?' new':''}" data-ti="${i}"><div class="tb"><button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="meta"><button class="rchip" data-rt="${i}" title="Routing receipt and export compatibility">⛁ ${esc(b.surface)} ▾</button> ${esc(b.meta)} · <span class="small">PBI ${b.tgt.pbi} · Tableau ${b.tgt.tab}</span></div>${b.body}</div>`; }).join('') || '<div class="hint">No tiles yet.</div>';
   state.dash.forEach(t => t.fresh = false);
   $$('#tiles .s3d').forEach(s3dLayout);
 }
@@ -1539,6 +1771,7 @@ async function flyChip(fromEl, toEl, label){
 }
 async function runAgent(ask){
   if (AG.running) return; AG.running = true; AG.stop = false;
+  if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
   const plan = agentPlan(ask || 'cost and utilization overview'), steps = agentSteps(plan);
   const log = $('#agentlog'); log.classList.add('on');
   log.innerHTML = `<div class="hd"><b>AI is building “${esc(plan.title)}”</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Scripted in this draft: planned from your words plus the dictionary's pairings and refusals. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
@@ -1563,7 +1796,7 @@ async function runAgent(ask){
     else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
     else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
     else if (st.op==='set_viz'){ state.viz = st.viz; renderBuild(); $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); await sleep(700); }
-    else if (st.op==='pin'){ const sp = pin(st.title); sp.fresh = true; $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
+    else if (st.op==='pin'){ const sp = pin(st.title); if (sp) sp.fresh = true; $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
     else await sleep(500);
     const el = document.getElementById('ags'+i); el && (el.className = 'st done');
     if (st.op==='clear') state.s3cur = null;
@@ -1697,7 +1930,7 @@ function valuePage(f){
   if (!pf || f.sensitivity==='restricted') return '';
   const mx = pf.values[0]?.count || 1;
   const S = STAKE_DIMS[f.id] ? stakes(f.id) : null;
-  if (S) return `<h3>Values · how common, and what they cost</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}. Cost is ${S.kind==='pmpm'?'settled paid per member month':'settled paid per claim'}, shaded by percentile.</div><table class="vals"><tr><th>Value</th><th>Share</th><th>Cost</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(x.value)}</td><td><span class="fb" style="width:${Math.max(2,50*x.count/mx)}px"></span>${(100*x.share).toFixed(1)}%</td><td>${S.rate[x.value]!=null?`<span class="heat" style="background:${heatCol(S.pct[x.value])}"></span> ${S.kind==='pmpm'?'$'+(S.rate[x.value]/100).toFixed(2):'$'+fmtN.format(Math.round(S.rate[x.value]/100))}`:'<span class="small">none</span>'}</td></tr>`).join('')}</table>`;
+  if (S) return `<h3>Values · how common, and their stakes</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}. ${STAKE_KINDS[S.sk||'cost'].name} is ${STAKE_KINDS[S.sk||'cost'][S.kind==='pmpm'?'pm':'pc']}, shaded by percentile.</div><table class="vals"><tr><th>Value</th><th>Share</th><th>${STAKE_KINDS[S.sk||'cost'].name}</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(x.value)}</td><td><span class="fb" style="width:${Math.max(2,50*x.count/mx)}px"></span>${(100*x.share).toFixed(1)}%</td><td>${S.rate[x.value]!=null?`<span class="heat" style="background:${heatCol(S.pct[x.value])}"></span> ${stakeShort(S, S.rate[x.value])}`:'<span class="small">none</span>'}</td></tr>`).join('')}</table>`;
   return `<h3>Values · how common each is</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}</div><table class="vals"><tr><th>Value</th><th>Share</th><th>Rows</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(f.id==='payer'?SRC_NAME[x.value]:x.value)}</td><td><span class="fb" style="width:${Math.max(2,70*x.count/mx)}px;background:${f.id==='payer'?SRC_COL[x.value]:'#9c9ca8'}"></span>${(100*x.share).toFixed(1)}%</td><td>${x.count}</td></tr>`).join('')}</table>`;
 }
 function openDrawer(on=true){ state.drawer = on; document.body.classList.toggle('drawer', on); if (state.tab==='build') requestAnimationFrame(() => renderBuild()); }
@@ -2077,7 +2310,7 @@ function init(){
   tree.addEventListener('click', e => {
     const fh = e.target.closest('.fh'); if (fh){ const k = fh.parentElement.dataset.key; state.open[k] = state.open[k]===false ? true : false; fh.parentElement.classList.toggle('closed'); return; }
     const vt = e.target.closest('[data-vt]'); if (vt){ state.vopen[vt.dataset.vt] = !state.vopen[vt.dataset.vt]; renderTree(); return; }
-    const o = e.target.closest('.obj'); if (o){ state.sel = o.dataset.id; $$('#tree .obj.sel').forEach(x=>x.classList.toggle('sel', false)); $$(`#tree .obj[data-id="${o.dataset.id}"]`).forEach(x=>x.classList.add('sel')); renderWiki(); if (!state.drawer) openDrawer(true); }
+    const o = e.target.closest('.obj'); if (o){ state.sel = o.dataset.id; $$('#tree .obj.sel').forEach(x=>x.classList.toggle('sel', false)); $$(`#tree .obj[data-id="${o.dataset.id}"]`).forEach(x=>x.classList.add('sel')); renderWiki(); if (PHONE()){ showTip(o); } else if (!state.drawer) openDrawer(true); }
   });
   tree.addEventListener('dblclick', e => { const o = e.target.closest('.obj'); if (o){ addToCanvas(o.dataset.id); if (state.tab!=='build') switchTab('build'); } });
   tree.addEventListener('dragstart', e => { const o = e.target.closest('.obj'); if (o) e.dataTransfer.setData('text/plain', o.dataset.id); });
@@ -2105,11 +2338,24 @@ function init(){
     if (pop.classList.contains('on')){ pop.classList.remove('on'); return; }
     const b = $('#route').getBoundingClientRect(), host = $('#buildpane').getBoundingClientRect();
     pop.style.left = (b.left - host.left) + 'px'; pop.style.top = (b.bottom - host.top + 6) + 'px';
+    if (state.preview!=='synth'){ const Q = runQuery(); pop.innerHTML = receiptHTML(specOf(), Q, P) + `<b>Steps</b><ol>${P.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`; pop.classList.add('on'); return; }
     pop.innerHTML = `<h5>${P.served_by.tier==='exploration'?'Exploration only':'How this query runs'}</h5><div><b>${esc(P.served_by.surface)}</b> · ${esc(P.served_by.form)} · ${esc(P.served_by.tier)}</div><div style="margin:4px 0 8px">${esc(P.served_by.why)}</div>
       <b>Steps</b><ol>${P.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><b>Alternatives</b>${P.alternatives.map(a=>`<div class="alt"><span class="e">${a.eligible?'✓':'·'}</span><span><b>${esc(a.surface)}</b> · ${esc(a.reason)}</span></div>`).join('')}
       <div class="small" style="margin-top:6px">The architecture thread's plan() returns this same shape. When the data changes shape, the planner can switch surfaces without changing your fields (aggregate awareness, BusinessObjects' @Aggregate_Aware).</div>`;
     pop.classList.add('on');
   };
+  // lenses and stakes
+  $('#lenses').addEventListener('click', e => { const b = e.target.closest('[data-lens]'); if (!b) return; setLens(b.dataset.lens); renderAll(); });
+  $('#stakekind').onchange = e => { state.stakeKind = e.target.value; renderAll(); toast(STAKE_KINDS[state.stakeKind].name + ' heat: ' + STAKE_KINDS[state.stakeKind].pm); };
+  $$('#encs input').forEach(i => i.addEventListener('change', () => { $('#stakesel').style.display = state.enc.stakes ? '' : 'none'; }));
+  setLens('build');
+  // routing receipt popover
+  document.addEventListener('click', e => { const pop = $('#rpop'); if (e.target.closest('[data-rpclose]') || (pop.classList.contains('on') && !e.target.closest('#rpop') && !e.target.closest('[data-rt]'))) pop.classList.toggle('on', false); });
+  // phone: field list as a sheet, tap for the visual tooltip, swipe through time
+  $('#fieldsbtn').onclick = () => document.body.classList.toggle('fields');
+  document.addEventListener('click', e => { if (PHONE() && $('#tip').classList.contains('on') && !e.target.closest('#tip') && !e.target.closest('#tree .obj')) $('#tip').classList.toggle('on', false); });
+  document.addEventListener('touchstart', e => { const st = e.target.closest && e.target.closest('.s3stage'); if (st){ st._tx = e.touches[0].clientX; } }, {passive:true});
+  document.addEventListener('touchmove', e => { const st = e.target.closest && e.target.closest('.s3stage'); if (!st || st._tx==null) return; const dx = e.touches[0].clientX - st._tx; if (Math.abs(dx) > 36){ s3dStep(st.closest('.s3d'), dx < 0 ? 1 : -1); st._tx = e.touches[0].clientX; } }, {passive:true});
   // time-layered Sankey
   document.addEventListener('wheel', e => { const t = e.target.closest && e.target.closest('.s3d .s3stage, .s3d .s3t'); if (!t) return; e.preventDefault();
     const el = t.closest('.s3d'); el._acc = (el._acc||0) + e.deltaY; if (Math.abs(el._acc) >= 50){ s3dStep(el, Math.sign(el._acc)); el._acc = 0; } }, {passive:false});
@@ -2130,9 +2376,9 @@ function init(){
   $('#tip').addEventListener('mouseenter', () => TIP.over = true);
   $('#tip').addEventListener('mouseleave', () => { TIP.over = false; hideTip(); });
   $('#tip').addEventListener('click', e => { const b = e.target.closest('[data-ta]'); if (!b) return; const id = TIP.id; TIP.over = false; $('#tip').classList.toggle('on', false);
-    if (b.dataset.ta==='page'){ state.sel = id; renderWiki(); openDrawer(true); }
+    if (b.dataset.ta==='page'){ state.sel = id; renderWiki(); openDrawer(true); document.body.classList.toggle('fields', false); }
     if (b.dataset.ta==='rows'){ openDrawer(true); drill('__tot', id); }
-    if (b.dataset.ta==='add'){ addToCanvas(id); switchTab('build'); }
+    if (b.dataset.ta==='add'){ addToCanvas(id); switchTab('build'); document.body.classList.toggle('fields', false); }
     if (b.dataset.ta==='values'){ state.vopen[id] = true; state.sel = id; renderTree(); renderWiki(); openDrawer(true); } });
   // manual ordering: drag a field onto another field (insert before) or onto a folder header (refile)
   tree.addEventListener('dragover', e => { const o = e.target.closest('.obj'), fh = e.target.closest('.fh'); $$('.dropbefore,.dropin').forEach(x => x.classList.remove('dropbefore','dropin')); if (state.lens!=='folders') return; if (o){ e.preventDefault(); o.classList.add('dropbefore'); } else if (fh){ e.preventDefault(); fh.classList.add('dropin'); } });
@@ -2155,7 +2401,9 @@ function init(){
   $('#askbtn').onclick = () => runAgent($('#askq').value);
   $('#askq').addEventListener('keydown', e => { if (e.key==='Enter') runAgent($('#askq').value); });
   $('#dashfocus').addEventListener('click', e => { if (e.target.closest('[data-cfclear]')){ state.dashFocus = null; renderDash(); } });
-  $('#tiles').addEventListener('click', e => { const cf = e.target.closest('[data-cfd]');
+  $('#tiles').addEventListener('click', e => { const rc = e.target.closest('[data-rt]');
+    if (rc){ const t = state.dash[+rc.dataset.rt], b = tileBody(t), pop = $('#rpop'); pop.innerHTML = b.receipt + '<div style="text-align:right;margin-top:6px"><button class="chipbtn" data-rpclose>Close</button></div>'; const r = rc.getBoundingClientRect(); pop.classList.add('on'); pop.style.left = Math.min(window.innerWidth - pop.offsetWidth - 8, r.left) + 'px'; pop.style.top = Math.max(8, Math.min(window.innerHeight - pop.offsetHeight - 8, r.bottom + 6)) + 'px'; e.stopPropagation(); return; }
+    const cf = e.target.closest('[data-cfd]');
     if (cf && KEY_ATTRS[cf.dataset.cfd] && !['dx','cost_band','hold'].includes(cf.dataset.cfd)){ const F = state.dashFocus; state.dashFocus = F && F.attr===cf.dataset.cfd && F.value===cf.dataset.cfv ? null : {attr:cf.dataset.cfd, value:cf.dataset.cfv}; renderDash(); return; }
     const ed = e.target.closest('[data-tedit]'), del = e.target.closest('[data-tdel]');
     if (ed){ const t = state.dash[+ed.dataset.tedit]; Object.assign(state, {rows:t.rows.slice(), vals:t.vals.slice(), filters:t.filters.slice(), viz:t.viz, keyset:JSON.parse(JSON.stringify(t.keyset))}); if (t.cutoff!==state.cutoff){ state.cutoff = t.cutoff; $('#cutoff').value = t.cutoff; } switchTab('build'); }

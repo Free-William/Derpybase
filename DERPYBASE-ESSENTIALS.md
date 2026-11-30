@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T02:45Z from commit `4ddc432` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:47Z from commit `e6dfcc3` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -32,7 +32,7 @@ da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-B
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-acb1cbb7cb069ed89d6be4958c17b89238b359e775fa4cc3b9527245e5577541  docs/10-where-it-sits.md
+6677422a8ec5d2596ea23581699fe0851af59513f482b922669b436408132486  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
 8dbc808dfb7496c51aa1a07f2aa99b615c7a09d596d8ac3f54c2291e7b1e2ef7  field-notes/README.md
@@ -731,6 +731,8 @@ That last one is a lever, and it separates two decisions that are easy to confla
 - **What must simply keep working?** A recurring report that should never bother anyone gets materialised, so it doesn't break when an upstream file moves.
 
 So there are many levers, set per source and per output, not one global switch. They're increasingly cheap to pull, as long as nobody insists on using only one.
+
+**If you can always respin from the source, the audit trail mostly takes care of itself.** Re-running the recipes over the source reproduces every view, so the source plus the recipes *is* the trail. What a respin can't recover is time history. It rebuilds what's known *now*, not what was believed *then*, so the second clock survives only where a source keeps its own versions or where you kept a snapshot. That narrows the copy-or-not question to one: **which of my sources forget, and do I care what we believed before they changed?**
 
 The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 

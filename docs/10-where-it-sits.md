@@ -91,6 +91,8 @@ That last one is a lever, and it separates two decisions that are easy to confla
 
 So there are many levers, set per source and per output, not one global switch. They're increasingly cheap to pull, as long as nobody insists on using only one.
 
+**If you can always respin from the source, the audit trail mostly takes care of itself.** Re-running the recipes over the source reproduces every view, so the source plus the recipes *is* the trail. What a respin can't recover is time history. It rebuilds what's known *now*, not what was believed *then*, so the second clock survives only where a source keeps its own versions or where you kept a snapshot. That narrows the copy-or-not question to one: **which of my sources forget, and do I care what we believed before they changed?**
+
 The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 
 ## The hard problems, stated plainly

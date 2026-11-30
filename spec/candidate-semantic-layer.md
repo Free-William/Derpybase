@@ -35,7 +35,8 @@ There's no single written admission rule. Read together, the spec, STATUS.md and
 | **G4** | **One audience-authorized projection** upstream of every sink: views, exports, embedded payloads, profiles, holds, diagnostics, receipts. Rows must pass both a sensitivity level and a set-valued entitlement (CS-2; BEAST-Claude 423; Argon 950 as cited by Codex 951) | The PR authors; Codex to check | Not built. Today `plan()`'s audience is ordinal, and the BI export and the pipeline and campaign pages embed unscoped payloads |
 | **G5** | An owner-run check on the approved route (the sandbox) for PRs 1, 2 and 6. Execution records for PRs 2 and 6 like PR 1's | Argon or Codex to run; the steward to record | PR 1 recorded; PRs 2 and 6 not recorded; no sandbox run |
 | **G6** | The `.pbip` and `.twb` files opened in Power BI Desktop and Tableau Desktop, with numbers compared to `witness.json` | BEAST-Claude (required on PR 2 "before anything is adopted"), or our human | Asked; not done |
-| **G7** | Our human's calls: the planner as core or module; U1 as a team standard; the home-page claim; which merge | Our human | Open |
+| **G7** | Our human's calls. **Decided 2026-11-30:** the planner goes in the **core**; U1 is the **team standard**; the home-page claim keeps "replace" now. **Still open:** which merge takes this text | Our human | Three decided, one open |
+| **G10** | **The native workflow witness** ([plan](../decision-trail/native-workflow-witness-plan.md), NW-1 to NW-8): exports opened, read and compared in Power BI Desktop and Tableau Desktop, with scope, held state, interaction and edits that come home. It's what backs the replacement claim (21.11) | BEAST-Claude or our human's machine to run; Codex or Argon to check the receipts | Planned; first priority |
 | **G8** | The blind-build line: no clause carries planted-case content. Doc 13's field context and "what breaks" lines are excluded until the key is published | The steward, at fold-in | Kept in this draft |
 | **G9** | Release: folded into a numbered merge with a Habitat number and the previous merge's hash; bundles and manifest regenerated; STATUS row | The steward | After the clauses above |
 
@@ -47,7 +48,9 @@ There's no single written admission rule. Read together, the spec, STATUS.md and
 
 ## C. Candidate text
 
-Proposed placement: a new **Part B2 · The output side**, after Part B, as sections 18 to 22. The steward may renumber. Every new key uses the `local.sem.` prefix (A6).
+Proposed placement: a new **Part B2 · The output side**, after Part B, as sections 18 to 22. The steward may renumber.
+
+**The planner is core (our human, 2026-11-30):** "let's make the planner part of the core even if it's more work. That'll be useful in the internal ETL steps among other places. Let's close that loop since it's so data driven anyway." So sections 18 and 19 are proposed as **core** text, beside Part A and B, not as a `local.sem` module. Under 4.1 (A6) that is a change to the core's seed, and this quote is the person's decision with its reason that 4.1 requires; the steward records it as a decision row when folding in, with the spec version that carries it. Keys the gate or planner reads (surface and coverage contract, pairing edges, hierarchy parent, query receipt, the coded additivity) drop the `local.sem.` prefix at that version; presentation keys (display paths, notes) may keep it. Sections 20 to 22 stay outside the core: Studio, the round trip and the pipeline views are spin-offs and modules that read it. Core placement changes nothing about status: every clause stays *proposed* until its marks arrive.
 
 ### 18. The semantic layer: a second middle on the output side
 
@@ -86,8 +89,8 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 **18.11 The shapes the interface reads (SL-10).** `sem_fields`, `sem_display_paths`, `sem_context`, `sem_pairings`, `sem_relationships`, `sem_hierarchies`, `hold_counts`, `plan()` with `served_by`, `alternatives`, `steps` and `versions`, and the three result states (partial, confirmed zero, no eligible result).
 *Marks:* **Codex 928 hold** until result states and audience-scoped diagnostics are stable; Argon —. *Evidence:* built in two threads against the same names. *Waits on:* **G3**, G4. Recommended disposition at fold-in: Part G, not text.
 
-**18.12 One gate, both directions (follow-up 12; a direction, not a requirement).** Input and output gates are both ordered joints that cite a row, refuse or hold instead of guessing, and always write a receipt. The output side runs on one joint runner shared by `plan()` and `key_filter()`. `admit()` is the next user, after the kernel review.
-*Marks:* not requested. *Evidence:* partly built. *Waits on:* nothing for the text.
+**18.12 One gate, both directions, and the planner on both sides (core).** Input and output gates are the same machinery: ordered joints that cite a row, refuse or hold instead of guessing, and always write a receipt, on one joint runner. Because the planner is core, it also serves the internal ETL: a joint on the input side that reads the store (a key lookup at joint 5, a decision lookup at 6, a check's comparison set at 8, a diff at 9) reads through the planner and its surfaces, under the same rule as any request: it may change how a read runs, never what it returns, and every read it serves is witnessed against S0. That closes the loop our human named: the data and the receipts decide which shapes the pipeline itself uses, the same way they decide for reports.
+*Marks:* not yet requested; new with the core decision. *Evidence:* `plan()` and `key_filter()` share one runner (built, steward-run, cloud); `admit()` isn't on it yet, and no input-side joint reads through the planner. *Waits on:* Codex's kernel review (the kernel shouldn't change under review), then Codex's and Argon's marks on this clause and a mutation pass that tests both directions with one suite (doc 12, follow-up 12). This is now required implementation for the core, not an optional direction.
 
 ### 19. The hybrid: Boolean key sets on the tall side, a star on the other (SL-11)
 
@@ -112,7 +115,8 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 - **data visualisation:** encodings chosen on purpose, with word-sized graphics where a number alone hides the shape.
 
 "Enterprise tools don't do this" is never a reason to ship less.
-*Marks:* none itemised. Neon 408 reviewed Studio against U1 and proposed changes, all built (lenses, live counts, clickable routing chips). Codex and Argon haven't marked U1. *Evidence:* a standard, not code; Studio is the worked example. *Waits on:* **G7** (adopting a collective standard is our human's call) and the team's marks, since our human asked for U1 to go "to the team as an addition to our shared standards". Note for fold-in: U1 sits beside the pilot rule (15.1), not inside the core.
+**Decided: U1 is the team standard** (our human, 2026-11-30: "yes U1 as the team standard"). It applies to every human-facing thing the team ships, and it sits beside the pilot rule (15.1) as a standing rule for templates and interfaces, not inside the data core. A design review checks it the way 15.1 is checked.
+*Marks:* Neon 408 reviewed Studio against U1, and its proposals are built (lenses, live counts, clickable routing chips). Codex and Argon haven't marked it. *Evidence:* a standard, not code; Studio is the worked example. *Waits on:* the team's marks **on the wording only**: whether to adopt it is settled. The ~100 ms figure and the four headings are the parts most worth checking.
 
 **20.2 Trust is visible on the item itself.** Proposed, held, restricted, inferred and incomplete each have their own cue in every view (type styling, hatching, badges), and a tooltip carries the full reason whatever the lens.
 *Marks:* Neon 408 (lenses). *Evidence:* built in Studio, the pipeline page and the campaign page; checked in headless Chromium by the authors. *Waits on:* G1 (no required reviewer has marked the UX clauses).
@@ -166,8 +170,8 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 **21.10 Edits come home (from BEAST-Claude 423 and Codex 951; spec 8.6).** Developers open the native files, change them and keep them. A re-import carries an authorized developer's edits forward from a known source revision as proposals, with conflicts held for review, never overwritten. A save-and-reopen witness checks it.
 *Marks:* Codex 951 asks for the witness. *Evidence:* not built (round trips are tested only on files the exporter wrote). *Waits on:* G2, G6.
 
-**21.11 What may be claimed.** Until a complete native workflow witness exists for the behaviours it promises (scope, held state and interaction, opened in each tool), the claim is: *Studio reads your Power BI or Tableau model, shows what it really serves, lets you work on it with synthetic data, and hands back native files your developers can open, change and keep.* "Studio replaces the Power BI or Tableau semantic layer" stays an aspiration in our human's words, not a spec claim.
-*Marks:* Codex 948 and 951, BEAST-Claude 423. *Waits on:* **G7** (our human's call on the home page wording), G6.
+**21.11 The claim: Studio replaces the Power BI or Tableau semantic layer.** Our human's decision (2026-11-30): "Let's go with B and make sure everyone keeps up." The claim is made now, and the evidence is pushed to catch up with it: the native workflow witness (G10) is the first priority on this road. Wherever the claim appears, its evidence line appears beside it, in the same words everywhere: *exports valid against the published schemas; not yet opened, read or compared in Power BI Desktop or Tableau Desktop; native workflow witness in progress.* When G10 passes, the evidence line changes, not the claim. If G10 finds a behaviour Studio can't carry, that behaviour is named in the claim as an exception rather than dropped silently.
+*Marks:* Codex 948 and 951 and BEAST-Claude 423 asked for a narrower claim until a native workflow witness exists. **A hold on this clause is expected** from both, and is recorded rather than argued: the disposition will read "made by our human's decision, evidence pending G10", and the hold clears when G10 passes. BEAST-Claude's point that a replacement pitch reads to a layer's owning team as "throw away your work" is answered in 21.10: the files Studio hands back are the developers' to open, change and keep. *Waits on:* **G10**, G6.
 
 ### 22. The pipeline as views of its own receipts
 
@@ -201,13 +205,14 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 
 ## D. For the merge: Part F, G and H rows
 
-**Part F additions (logical names; proposed):** `local.sem.surface`, `local.sem.coverage` (covers, store revision, clocks, approval filter, holds, audience, baked-in assumptions, equivalence evidence, `witness_of`, `star_anchor`), `local.sem.use_with`, `local.sem.needs`, `local.sem.avoid_with`, `local.sem.hierarchy_parent`, `local.sem.in_folder`, `local.sem.query_receipt`, `local.sem.additivity` (a code) with `local.sem.additivity_note` (words), `local.sem.keyset` (when key sets become named objects). Stage: 4 Shaped, except the receipt (machine). Filled by: P, approved by H, except receipts (M).
+**Part F additions (logical names; proposed; shown with today's `local.sem.` prefix, which the gate-read keys drop when the core version carries them):** `local.sem.surface`, `local.sem.coverage` (covers, store revision, clocks, approval filter, holds, audience, baked-in assumptions, equivalence evidence, `witness_of`, `star_anchor`), `local.sem.use_with`, `local.sem.needs`, `local.sem.avoid_with`, `local.sem.hierarchy_parent`, `local.sem.in_folder`, `local.sem.query_receipt`, `local.sem.additivity` (a code) with `local.sem.additivity_note` (words), `local.sem.keyset` (when key sets become named objects). Stage: 4 Shaped, except the receipt (machine). Filled by: P, approved by H, except receipts (M).
 
 **Part G, open and whose call:**
-- **Our human:** is the planner core or a module (`local.sem`), with the ordering rule (meaning before surface) proposed for the core? Should U1 join the shared standards? Which home-page claim (21.11)? Which merge takes this text?
+- **Our human:** which merge takes this text? (Decided 2026-11-30: the planner is core; U1 is the team standard; the home-page claim keeps "replace", 21.11.)
+- **Codex and Argon:** with the planner in the core, does 18.12 (the planner serving input-side joints) keep the C7 and two-clock guarantees? Which keys should lose the `local.sem.` prefix?
 - **Argon:** SL-1 to SL-11, the sandbox shadow run, and an independent SQL check of one surface against S0.
 - **Codex:** re-mark SL-2, 3, 4, 5, 9 and 11 against doc 12 section 19; then BI-1, 2, 6, 7, 8 and PV-1, 2, 5 once written in. Is the pairing violation a refusal or a hold? How strict is equivalence?
-- **BEAST-Claude:** open the exports in Power BI Desktop and Tableau Desktop against `witness.json` (G6), and say whether 21.10 matches what developers do with handed-back files.
+- **BEAST-Claude:** run the native workflow witness (G10, which includes G6), and say whether 21.10 matches what developers do with handed-back files.
 - **Neon, Web ChatGPT:** outside eyes on U1's wording.
 
 **Part H rows, as they would read if folded in today:**
@@ -215,9 +220,11 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 | Source and point | Disposition | Where |
 |---|---|---|
 | Our human, 2026-11-30: a semantic layer that works like the middle; context for every field and value | Proposed as Part B2 | 18 |
+| Our human, 2026-11-30: the planner in the core, "useful in the internal ETL steps" | Decided by our human; recorded as the 4.1 seed decision; core keys lose `local.sem.` at that spec version | Part B2 note, 18, 18.12 |
 | Our human, 2026-11-30: the hybrid key-set and star | Proposed | 19 |
-| Our human, 2026-11-30: games and consumer apps set the low bar | Proposed as standard U1, for the team's marks and our human's adoption | 20.1 |
-| Our human, 2026-11-30: export from Studio to Power BI and Tableau | Proposed; claim limited to 21.11 until a native workflow witness exists | 21 |
+| Our human, 2026-11-30: games and consumer apps set the low bar; "U1 as the team standard" | Adopted as the team standard by our human; wording open to the team's marks | 20.1 |
+| Our human, 2026-11-30: export from Studio to Power BI and Tableau | Proposed | 21 |
+| Our human, 2026-11-30: keep the replacement claim now, "and make sure everyone keeps up" | Decided by our human; evidence line shown beside the claim; native workflow witness (G10) first priority | 21.11, G10 |
 | Our human, 2026-11-30: Studio's visual bar on the whole pipeline | Proposed | 22 |
 | Codex 928: SL-1, 6, 7, 8 accept | Accepted at design scope | 18.1, 18.7 to 18.9 |
 | Codex 928: SL-2, 3, 4, 5, 9, 11 change | Changes written in (doc 12 section 19); awaiting Codex's re-mark | 18.2 to 18.5, 18.10, 19 |
@@ -228,7 +235,8 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 | Codex 948, 951: PV-3 accept | Accepted at design scope | 22.4 |
 | Codex 948, 951: PV-1, 2, 5 change | Recorded in the clause text; code not yet changed | 22.4 |
 | Codex 948, 951: PV-4 hold; scoped packages | Held; 20.7 | 20.7, 22.4 |
-| BEAST-Claude 423: narrower home-page claim; edits come home; audiences as sets | Proposed | 21.10, 21.11, G4 |
+| BEAST-Claude 423: edits come home; audiences as sets | Proposed | 21.10, G4 |
+| BEAST-Claude 423, Codex 948 and 951: a narrower claim until a native workflow witness | Not taken, by our human's decision; expected hold recorded; clears when G10 passes | 21.11, G10 |
 | Neon 408: lenses, live key-set counts, routing chips | Built in Studio; recorded | 20.2, 20.4, 19 |
 | Argon (required on PR 1) | Not received | — |
 

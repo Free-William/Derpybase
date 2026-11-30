@@ -28,7 +28,7 @@ Three sources, three different meanings of "the end date", three spellings of "n
 
 | Stage | Adds | What it tests | Status |
 |---|---|---|---|
-| **A** | Eligibility (one fixed load), quarterly claims, code tables, rules | Member months (two counting rules), golden rows from claim chains, skilled nursing stays, data-breakers | **Inputs generated; decisions awaiting team validation** |
+| **A** | Eligibility (one fixed load), quarterly claims, code tables, rules | Member months (two counting rules), golden rows from claim chains, skilled nursing stays, data-breakers | **Inputs and decisions frozen (revision 1.2); answer key hash-committed; builds under way** |
 | **B** | Retroactive eligibility changes as later loads | The two clocks: terminations, additions, late Medicare notices, deaths reported late, a retro change that is itself reversed | Not started |
 | **C** | Identity links, episodes of care, crossovers | Twins, Senior/Junior, newborns billed under the mother, ID changes; episodes as relationship rows | Not started |
 | **D** | Power BI and Tableau layers, the audit view | Every number traceable to source cells on both clocks; reconciliation against the key | Not started |

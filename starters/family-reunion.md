@@ -8,6 +8,8 @@
 
 **What you end up with:** one guest list, the caterer's counts, name badges, a mailing list for invitations, a seating plan and a family tree, all from one store. A late RSVP changes one row, and every page can be regenerated to match. Hand the saved store to whoever helps next year.
 
+**Before you start: real people's details.** Guest lists hold other people's information. To try the starter, use the invented sample below or made-up names. With a real list, think before pasting it into any AI chat: leave out phone numbers and addresses unless you need them, and remember that allergies and dietary needs are health details. Record only what the caterer needs (for example "nut-free meal"), keep the saved store private, and share each output only with the people who need it.
+
 ## Paste this into your AI
 
 ```
@@ -38,7 +40,9 @@ Whenever I ask, make things from the store: the guest list, counts for the cater
 children, dietary needs), name badges, a mailing list as CSV for labels or a spreadsheet, a
 seating plan and a family tree. Build them from confirmed rows only, never by retyping, and
 list anything held. When I ask a question ("how many vegetarians?"), answer from the rows,
-cite them, and say "not confirmed yet" rather than guessing.
+cite them, and say "not confirmed yet" rather than guessing. Treat dietary needs and allergies
+as private health details: show them only on the caterer's sheet, never on badges, the
+seating plan or the family tree, and keep phone numbers off everything except the mailing list.
 
 The rule you must keep: entries are never merged on name alone. Even identical names stay
 separate until I confirm they're the same person. Show me the evidence for and against each

@@ -21,7 +21,7 @@ hospital transfer under both transfer rules, and his two skilled nursing stays u
 benefit-period and qualifying-stay rules. Name each decision (F-...) and rule (R-...)
 involved, and show your working as numbered steps. Episodes of care are stage C and not yet
 specified, so don't invent episode rules; say where they would come in. Keep status words
-exact: the decisions are frozen (revision 1.2), the answer key and builds are pending, and nothing has been built end to end. The
+exact: the decisions are frozen (revision 1.2), the answer key and builds are pending, and nothing has yet run end to end through the BI tools. The
 rule this test must keep: every planted case ends up handled, held with a reason, or failed
 at a named step, and none silently vanishes. Use only the files I've given you; don't search
 the web.

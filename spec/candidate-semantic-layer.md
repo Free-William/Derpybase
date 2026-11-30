@@ -50,7 +50,7 @@ There's no single written admission rule. Read together, the spec, STATUS.md and
 
 Proposed placement: a new **Part B2 · The output side**, after Part B, as sections 18 to 22. The steward may renumber.
 
-**The planner is core (our human, 2026-11-30):** "let's make the planner part of the core even if it's more work. That'll be useful in the internal ETL steps among other places. Let's close that loop since it's so data driven anyway." So sections 18 and 19 are proposed as **core** text, beside Part A and B, not as a `local.sem` module. Under 4.1 (A6) that is a change to the core's seed, and this quote is the person's decision with its reason that 4.1 requires; the steward records it as a decision row when folding in, with the spec version that carries it. Keys the gate or planner reads (surface and coverage contract, pairing edges, hierarchy parent, query receipt, the coded additivity) drop the `local.sem.` prefix at that version; presentation keys (display paths, notes) may keep it. Sections 20 to 22 stay outside the core: Studio, the round trip and the pipeline views are spin-offs and modules that read it. Core placement changes nothing about status: every clause stays *proposed* until its marks arrive.
+**The planner is core (our human, 2026-11-30):** "let's make the planner part of the core even if it's more work. That'll be useful in the internal ETL steps among other places. Let's close that loop since it's so data driven anyway." Our human then made it system-wide: the ability to choose between data abstractions is "baked in across the entire system", including intake and the core, "intrinsic functionality" that "doesn't need to always be used" (18.12). So sections 18 and 19 are proposed as **core** text, beside Part A and B, not as a `local.sem` module. Under 4.1 (A6) that is a change to the core's seed, and this quote is the person's decision with its reason that 4.1 requires; the steward records it as a decision row when folding in, with the spec version that carries it. Keys the gate or planner reads (surface and coverage contract, pairing edges, hierarchy parent, query receipt, the coded additivity) drop the `local.sem.` prefix at that version; presentation keys (display paths, notes) may keep it. Sections 20 to 22 stay outside the core: Studio, the round trip and the pipeline views are spin-offs and modules that read it. Core placement changes nothing about status: every clause stays *proposed* until its marks arrive.
 
 ### 18. The semantic layer: a second middle on the output side
 
@@ -89,8 +89,21 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 **18.11 The shapes the interface reads (SL-10).** `sem_fields`, `sem_display_paths`, `sem_context`, `sem_pairings`, `sem_relationships`, `sem_hierarchies`, `hold_counts`, `plan()` with `served_by`, `alternatives`, `steps` and `versions`, and the three result states (partial, confirmed zero, no eligible result).
 *Marks:* **Codex 928 hold** until result states and audience-scoped diagnostics are stable; Argon —. *Evidence:* built in two threads against the same names. *Waits on:* **G3**, G4. Recommended disposition at fold-in: Part G, not text.
 
-**18.12 One gate, both directions, and the planner on both sides (core).** Input and output gates are the same machinery: ordered joints that cite a row, refuse or hold instead of guessing, and always write a receipt, on one joint runner. Because the planner is core, it also serves the internal ETL: a joint on the input side that reads the store (a key lookup at joint 5, a decision lookup at 6, a check's comparison set at 8, a diff at 9) reads through the planner and its surfaces, under the same rule as any request: it may change how a read runs, never what it returns, and every read it serves is witnessed against S0. That closes the loop our human named: the data and the receipts decide which shapes the pipeline itself uses, the same way they decide for reports.
-*Marks:* not yet requested; new with the core decision. *Evidence:* `plan()` and `key_filter()` share one runner (built, steward-run, cloud); `admit()` isn't on it yet, and no input-side joint reads through the planner. *Waits on:* Codex's kernel review (the kernel shouldn't change under review), then Codex's and Argon's marks on this clause and a mutation pass that tests both directions with one suite (doc 12, follow-up 12). This is now required implementation for the core, not an optional direction.
+**18.12 Choosing an abstraction is intrinsic to the whole system (core).**
+
+> [OH] "technically during intake and the core we'll benefit from the ability to choose between the various data abstractions so we want that ability baked in across the entire system. It doesn't need to always be used, but it should be intrinsic functionality." (2026-11-30)
+
+Every place in DERPYbase that reads facts can choose between abstractions of the same facts: tall, tuned tall, wide, materialised, rolled up, external or virtual. That ability is part of the core, not a feature of the output side:
+- **Intake:** a source can be staged materialised or virtual, decided per source (the C1 virtual-staging change already accepted for merge 6), and its receipt records which abstraction was read and at what revision.
+- **The view chain and the gate:** a joint that reads the store (a key lookup at joint 5, a decision lookup at 6, a check's comparison set at 8, a diff at 9) may read through any eligible surface.
+- **The store and its spin-offs:** surfaces are registered, contracted and witnessed in one place, whoever reads them.
+- **The output side:** sections 18.2 to 18.5 and 19.
+
+**One rule everywhere:** the choice may change how a read runs, never what it returns. Meaning, holds, audience and both clocks are settled before an abstraction is chosen, and a surface earns eligibility by a witness against S0 (18.4).
+
+**Always present, never required.** The planner is available at every read, and nothing has to use it. The tall store (S0) is always eligible, so a store, a joint or a recipe that never declares another surface works exactly as it does today, and a reference implementation may serve every read from S0. Whether a read used a choice, and which, is in its receipt. That closes the loop our human named: the data and the receipts decide which shapes the pipeline itself uses, the same way they decide for reports. One joint runner carries both gates, so "the same gate, both directions" is true in code too.
+
+*Marks:* not yet requested; new with our human's decision. *Evidence:* on the output side, `plan()` and `key_filter()` share one runner (built, steward-run, cloud). Not built: `admit()` on that runner, any intake or input-side joint reading through the planner, virtual staging. *Waits on:* Codex's kernel review (the kernel shouldn't change under review); then Codex's and Argon's marks on this clause, with C7 and the two clocks the guarantees to test hardest; then a mutation pass that tests every direction with one suite (doc 12, follow-up 12). Required implementation for the core.
 
 ### 19. The hybrid: Boolean key sets on the tall side, a star on the other (SL-11)
 
@@ -209,7 +222,7 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 
 **Part G, open and whose call:**
 - **Our human:** which merge takes this text? (Decided 2026-11-30: the planner is core; U1 is the team standard; the home-page claim keeps "replace", 21.11.)
-- **Codex and Argon:** with the planner in the core, does 18.12 (the planner serving input-side joints) keep the C7 and two-clock guarantees? Which keys should lose the `local.sem.` prefix?
+- **Codex and Argon:** with the planner in the core, does 18.12 (choosing an abstraction at every read: intake, joints, store and output) keep the C7 and two-clock guarantees? Which keys should lose the `local.sem.` prefix?
 - **Argon:** SL-1 to SL-11, the sandbox shadow run, and an independent SQL check of one surface against S0.
 - **Codex:** re-mark SL-2, 3, 4, 5, 9 and 11 against doc 12 section 19; then BI-1, 2, 6, 7, 8 and PV-1, 2, 5 once written in. Is the pairing violation a refusal or a hold? How strict is equivalence?
 - **BEAST-Claude:** run the native workflow witness (G10, which includes G6), and say whether 21.10 matches what developers do with handed-back files.
@@ -220,7 +233,7 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 | Source and point | Disposition | Where |
 |---|---|---|
 | Our human, 2026-11-30: a semantic layer that works like the middle; context for every field and value | Proposed as Part B2 | 18 |
-| Our human, 2026-11-30: the planner in the core, "useful in the internal ETL steps" | Decided by our human; recorded as the 4.1 seed decision; core keys lose `local.sem.` at that spec version | Part B2 note, 18, 18.12 |
+| Our human, 2026-11-30: the planner in the core, "useful in the internal ETL steps"; choosing between abstractions "baked in across the entire system... intrinsic functionality", not always used | Decided by our human; recorded as the 4.1 seed decision; core keys lose `local.sem.` at that spec version | Part B2 note, 18, 18.12 |
 | Our human, 2026-11-30: the hybrid key-set and star | Proposed | 19 |
 | Our human, 2026-11-30: games and consumer apps set the low bar; "U1 as the team standard" | Adopted as the team standard by our human; wording open to the team's marks | 20.1 |
 | Our human, 2026-11-30: export from Studio to Power BI and Tableau | Proposed | 21 |

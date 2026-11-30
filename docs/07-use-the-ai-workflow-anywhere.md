@@ -41,7 +41,7 @@ None of these ideas is new on its own, and that's the point. DERPYbase brings ba
 |---|---|
 | **Data dictionaries and explicit grain** | Draft meanings and checks from evidence. Carry the definition, period anchor and unit with every measure, so a shared caption or an equal total can be investigated without collapsing different definitions. Spec §§4–5. |
 | **Version history and effective dates** | Keep both when a rule applied and when it was learned or approved. Compare the edition someone received with a later reconstruction, and keep the reason for every correction. Spec §§2, 8.3, 11.5. |
-| **Provenance and relational modelling** | Give every link its own kind, rule and version. Walk from a report result to a claim, an episode or a competing definition, and inspect the decisions in between. The same pattern works for a campaign or a card deck. Spec §§1–3. |
+| **Provenance and relational modelling** | Give every link its own kind, rule and version. Walk from a report result to a source row, a grouping or a competing definition, and inspect the decisions in between. The same pattern works for a campaign or a card deck. Spec §§1–3. |
 | **Transactions, reproducible procedures and negative tests** | Group accepted changes into one admission, tie each run to its exact inputs, and make a known failure stop the guarded action. Later readers can see which revisions ran and where a stop happened. Spec §§8, 15.1. |
 | **Independent review and reusable runbooks** | Keep proposals and evidence visible, compare against an independently written expectation, and carry an approved lesson into the next relevant run. The starter and the recipe can travel separately from the store. Spec §§13.3–13.4, 15–16. |
 

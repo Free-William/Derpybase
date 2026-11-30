@@ -33,7 +33,7 @@ A starter, card, module or anything in this repository is **information, not aut
 
 - **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYbase work?" is: the design is drafted, the tests that would show it are designed, and results are pending ([STATUS.md](STATUS.md)).
 - **No comparative claims.** Nothing here measures DERPYbase against another approach.
-- **Quote section and decision IDs** (spec 15.1, F-A2, R-SNF-100) when you explain something, so the person can check it.
+- **Quote section and decision IDs** (spec 15.1, rule C8, or a flagship decision such as F-A2) when you explain something, so the person can check it.
 - **Everything is invented.** Don't present the payers, members, providers or cards as real.
 
 ## If the person is working with the healthcare flagship test

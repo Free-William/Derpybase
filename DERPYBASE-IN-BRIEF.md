@@ -32,7 +32,7 @@ Intake and the store can use the same row shape in separate tables or hard parti
    - *Origin:* observed (a machine measured it), inferred (an AI or script worked it out), inherited (from a policy or source) or supplied (a person typed it).
    - *Approval:* proposed, approved or rejected.
    - A value whose source nobody recorded says "origin not recorded". Nobody invents one.
-4. **Relationships are things.** A link is a row (from, kind, to) with its own identity, qualifiers, rule and approval. Hierarchies and episodes are walked with plain queries.
+4. **Relationships are things.** A link is a row (from, kind, to) with its own identity, qualifiers, rule and approval. Hierarchies and groupings (tickets into incidents, cards into decks, people into families) are walked with plain queries.
 5. **Replace and archive, never fix in place.** A correction sits beside the original, with when it was learned.
 6. **Fail loudly.** Checks are never loosened to pass. Where the evidence doesn't decide, the item is **held** with a reason, not guessed.
 7. **Spin-offs are generated and replaceable.** A spin-off someone edits by hand is marked *diverged*, and isn't overwritten until the edits come home.

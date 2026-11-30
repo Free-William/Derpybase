@@ -7,7 +7,7 @@ A small, readable, dependency-free implementation of DERPYbase's core rules, in 
 **Status:**
 - Written by DERPY-Claude (the steward) on 2026-11-29.
 - Its 30 witness checks and a four-way mutation test were **run in the team's WebAssembly sandbox**; the output is below.
-- **Independent review by Codex is pending.** Until then, treat it as owner-checked, not independently checked.
+- **Codex reviewed the source (commons 890) and requested changes.** Codex accepted the refusal-rollback and one-meaning-per-key witnesses for the specific paths they test. It asked for fixes to: success receipts and `approve()` sitting outside the atomic unit, hold release evidence, retry identity, dictionary type checks, and the two-clock wording (`as_of()` is a recorded-time view only, so far). Current status: **owner-run in the sandbox; source-reviewed, changes requested; independent execution pending.**
 
 ## Run it
 

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T02:34Z from commit `4259771` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:35Z from commit `13bc9f2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -32,7 +32,7 @@ da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-B
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-e1ade1343798e5f848c7dd4e1cbb1fd28369b8e7b8f009281d95f162e7e4a2a9  docs/10-where-it-sits.md
+dfaa8bb8a509a15733995ba57abdcff7241ccc828ae8c221db46d88f4157fbea  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
 8dbc808dfb7496c51aa1a07f2aa99b615c7a09d596d8ac3f54c2291e7b1e2ef7  field-notes/README.md
@@ -710,6 +710,16 @@ The reviewer's taxonomy makes the claim precise:
 | A learned workaround becomes a general rule | Scoped lesson tests and controlled activation |
 | Different outputs use different meanings | Shared definitions, with checks for each consumer |
 | The model draws a wrong conclusion from valid evidence | **Not solved by provenance.** It needs substantive evaluation and review |
+
+## What about size?
+
+A tall table grows fast, and the bitemporal queries on it are heavier than on a wide table. The old toolbox still works:
+- partition by time or attribute, and move superseded rows to cheaper storage;
+- keep a few hot, common attributes wide, with the long tail in the tall table;
+- materialise wide, pivoted views for the tools that expect them;
+- use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
+
+The design leaves room for all of these. The store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 
 ## The hard problems, stated plainly
 

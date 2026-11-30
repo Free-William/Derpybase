@@ -70,6 +70,16 @@ The reviewer's taxonomy makes the claim precise:
 | Different outputs use different meanings | Shared definitions, with checks for each consumer |
 | The model draws a wrong conclusion from valid evidence | **Not solved by provenance.** It needs substantive evaluation and review |
 
+## What about size?
+
+A tall table grows fast, and the bitemporal queries on it are heavier than on a wide table. The old toolbox still works:
+- partition by time or attribute, and move superseded rows to cheaper storage;
+- keep a few hot, common attributes wide, with the long tail in the tall table;
+- materialise wide, pivoted views for the tools that expect them;
+- use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
+
+The design leaves room for all of these. The store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
+
 ## The hard problems, stated plainly
 
 - **Dependencies must be complete enough.** A system can track declared premises beautifully and still miss the decisive one.

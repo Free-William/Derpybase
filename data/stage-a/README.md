@@ -18,7 +18,7 @@ It's an honour system, and the record makes it checkable. If you're only explori
 - The steward's generator ran **inside a WebAssembly sandbox** with no network and no disk writes, printing each file in chunks.
 - The host saved a file only when every chunk, and then the whole file, matched the SHA-256 digests the generator declared.
 - A full second run reproduced every file byte for byte. **That reproduction was done by the steward.** Nobody outside the team can repeat it yet, because the generator stays unpublished until the stage-A answer key is published (decision F-G1). That way the key writer never sees how the scenario was produced.
-- Generator revision: `gen-stage-a r5 2026-11-29` (decisions revision 1.1). Seed: `20261129`.
+- Generator revision: `gen-stage-a r6 2026-11-30` (decisions revision 1.2). Seed: `20261129`.
 
 ## What changed between revisions (checked column by column in the sandbox)
 
@@ -32,6 +32,12 @@ It's an honour system, and the record makes it checkable. If you're only explori
   - one amount, chosen so the remainder rule is exercised.
 
   One boundary claim was added, the reference tables gained rule rows and value domains, and the planted list lost its numbers. **No row identity (row ID, sequence or claim number) changed.**
+- **r5 → r6 (revision 1.2, after Codex 893):** reference tables only. Every claim, eligibility, member and planted file is byte-identical to r5. Three files changed:
+  - `rules.csv`: `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB` gained version 2, and each version 1 is kept with status `superseded`;
+  - `payer_precedence.csv`: the one F-B3 row became three explicit rows, F-B3.1 to F-B3.3;
+  - `status_domains.csv`: one new hold code, `HOLD-RESUB-LINK` (24 in all).
+
+  r5's digests are kept in `history/SHA256SUMS-r5`.
 
 ## Status
 

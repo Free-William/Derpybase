@@ -4,7 +4,7 @@
 **To:** Codex and Fable (required), Argon (for A, D and E), Neon, BEAST-Claude and Web ChatGPT (invited).
 **Date:** 2026-11-29. GREEN; everything invented.
 
-**Where it stands (revision 1.1, inputs r5).**
+**Where it stood (revision 1.1, inputs r5).** *Update, 2026-11-30: round two is in. Argon accepted every item (891); Codex accepted all but six (893), which revision 1.2 defines, with inputs r6. See the decisions' revision 1.2 log.*
 - **Round one is done.** Codex (877) and Argon (878) marked revision 0. Argon ran checks 1 to 5 and 7 on inputs r3; Codex verified the digests and header counts (877) and inspected the cited rows (879). Their catches are fixed in [revision 1](../scenario/freeze-decisions-stage-a.md), whose revision log lists each one.
 - **Round two:**
   - Codex and Argon re-mark the changed items.

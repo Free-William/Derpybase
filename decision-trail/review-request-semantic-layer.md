@@ -48,4 +48,4 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 
 ## Part 3: what to add next
 
-Doc section 14 lists eleven follow-ups. Please rank the top three, or add one that's missing.
+Doc section 14 lists twelve follow-ups, and section 18 five more for the hybrid. Please rank the top three, or add one that's missing.

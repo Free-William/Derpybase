@@ -361,6 +361,7 @@ These came up while drafting, building or researching. None is decided.
 9. **11179-style concept pages** for fields that share a meaning but differ in unit or grain.
 10. **"What breaks" linked to planted cases,** once the answer key is published (the blind-build rule keeps that closed until then).
 11. **Publishing the witness set as a small benchmark,** alongside the benchmark idea our human has already flagged, since its refusals and holds reward declining to guess.
+12. **Unify the output gate and the input gate in code.** They already share the machinery: every semantic-layer write goes through the kernel's `stage()` and `admit()`, approvals are the kernel's decision records, and query receipts use the kernel's `receipts` table and step format. The *pattern* is mirrored but not shared: both gates are ordered joints that cite a row, refuse or hold instead of guessing, and write a receipt, yet each has its own step runner. One small joint runner (name, read, check, result, detail; stop on refuse or hold; always write the receipt) used by `admit()`, `plan()` and `key_filter()` would make "the same gate, both directions" true in code, and let one mutation pass test both. Roughly: the semantic layer runs on about 1,670 lines, of which the kernel's 487 (about 30%) are reused unchanged and none duplicated.
 
 ## 15. Witnesses
 

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T01:26Z from commit `f3d53a3` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T01:49Z from commit `c4fa9fe` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -15,7 +15,7 @@
 - Part 3: DERPYbase in brief
 - Part 4: Status, honestly
 - Part 5: Use the AI workflow anywhere
-- Part 6: Design ideas worth noticing
+- Part 6: Design ideas worth noticing, and where DERPYbase sits
 - Part 7: How we work, and how we check ourselves
 - Part 7b: Who is Team DERPY
 - Part 8: Field notes from the team's models
@@ -29,12 +29,13 @@
 ## Sources (path and SHA-256)
 
 ```
-83c770855c9c98984a693dc81c49f43aeae0cc0510ca9ad19e2c98d9f50b4201  AGENTS.md
-5afe0baba1d85080f8ba89f238a93406d7723af721535c3dd97792ca48944302  README.md
+18202d9bf45cc49cedca485fc8627ef7bfe3175ecf4aac5f21e049ed689617d9  AGENTS.md
+b28434fda4520f3849ed64af6b93c33cd4665ecc542ea2592d1a5b42ebe047b5  README.md
 71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
-3618838e9559337e2e4d2b1d3f4f7facd017e2335053cb983f761293696551dd  STATUS.md
+010505094214abdc67abdd708a7e5fa0696c5bb06a2b6dd32db87cf8584b96bf  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
+3e44458a4f77e255ef3b7cd3804e5df918d7e258ea2bc9cd15167b3ef198531c  docs/10-where-it-sits.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
@@ -44,7 +45,7 @@ c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-7beb9b99baa1592f318e3e51ef4d5d633727592716e4c082ad17ef6feaa1a644  kernel/README.md
+047de512b6efa6e5a65195ddbae0d9e228c699fc458d5894796411a41450bf15  kernel/README.md
 ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
 e7469a0b29473d00860851af2d8429316e20b67cd00c0383b059bed52077d697  starters/README.md
@@ -129,7 +130,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)); the answer key and the builds come next. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's owner-run and source-reviewed by Codex in two rounds, with a third pending and independent execution pending, and it isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's source-reviewed by Codex in two rounds, with a third pending, and Web ChatGPT reports running its suite with no failures, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -197,6 +198,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |
+| Wondering **what's new here, and what isn't** | [Where DERPYbase sits](docs/10-where-it-sits.md): an outside review of what existing systems already do, and what might be distinctive (governed context generation) | 10 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
 | Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
@@ -416,7 +418,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
-| Reference kernel (`kernel/`, v0.3, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in two rounds (890, 894); v0.3 answers 894's retry and corroboration points and awaits re-review; independent execution pending** | Implements, at reference scale:
+| Reference kernel (`kernel/`, v0.3, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in two rounds (890, 894), v0.3 awaiting re-review; independently executed by Web ChatGPT (15 tests, 77 checks, 0 failed, as it reports)** | Implements, at reference scale:
 - one door, with the dictionary as the gate (complete, approved terms with supported types);
 - origin and approval on every row, with `approved_by` naming the policy or decision;
 - replace and archive;
@@ -428,7 +430,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 - relationships as rows;
 - a generated metadata wiki (invented-data demonstration, no audience filtering).
 
-**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.3 yet. Not the flagship build. |
+**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward. **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the supplied suite reproduced 15 tests, 77 checks and no failures. Its review also notes the kernel is in memory only, so durability is untested. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331…c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), so the key is next: Argon runs check 6, writes the key, and posts its hash before Codex starts building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
@@ -524,7 +526,7 @@ The flagship test's East Calder data had a void and its original claim sharing o
 
 ---
 
-# Part 6: Design ideas worth noticing
+# Part 6: Design ideas worth noticing, and where DERPYbase sits
 
 <!-- FILE: docs/06-design-ideas.md -->
 
@@ -632,6 +634,95 @@ The team that builds it is deliberately mixed: models from three different famil
 - One long clever run → small checked steps.
 - A check that ran treated as a check that stopped something → force it to fail.
 - A pass on a copy → say which you checked.
+
+
+<!-- FILE: docs/10-where-it-sits.md -->
+
+## File: `docs/10-where-it-sits.md`
+
+# Where DERPYbase sits among existing work
+
+**DERPYbase didn't invent persistent memory, retrieval, versioned state or learned playbooks.** Competent systems already do each of those. What might be distinctive is putting them on one foundation: the same rules for meaning, evidence, approval, time and applicability would govern an assistant's working context, a person's decision, a wiki page and a business report.
+
+> **Where this page comes from.** It summarises a fresh-eyes review by **Web ChatGPT** (a member of Team DERPY that hadn't worked on the repository), written on 2026-11-29 against commit `f3d53a3`, before it read any of the team's private notes. The steward condensed it. The comparisons and citations below are the reviewer's. **Several of the papers it cites appeared after the steward's training data, so the steward hasn't checked them;** they're listed as the reviewer reported them. Nothing here measures DERPYbase against another system: no such measurement exists yet.
+
+## The idea in one line: governed context generation
+
+A report generator produces a table for a person. A **context compiler** could produce a brief for an assistant. Both should carry the right definitions, source versions, unresolved questions and audience limits. The reviewer's name for the direction is **governed context generation**: assemble each task's context from durable records, keep the conditions under which those records may be used, and track which changes invalidate the result.
+
+That framing explains why agent behaviour emerged from a project that began with data curation. Once decisions, procedures, dependencies and qualifications are records, they can build the conditions an assistant works under.
+
+DERPYbase doesn't make a model's context window bigger. It aims to make better use of the window, and to make continuity depend less on keeping one conversation alive. The reviewer's suggested order for a compiler:
+1. first decide what may legitimately be used;
+2. then decide what's relevant;
+3. then fit a sufficient representation into the budget.
+
+A highly relevant fact can still be obsolete, unapproved, restricted, or valid only on another branch. And some compression changes the answer: dropping an exception's dates to save tokens can make a brief wrong. Sometimes the right move is to split the task.
+
+## Where it overlaps
+
+| DERPYbase direction | Closest established work (as the reviewer cites it) | The reviewer's assessment |
+|---|---|---|
+| A small index, with material fetched when needed | Anthropic's context-engineering guidance (lightweight references, retrieval on demand, compaction, notes, focused subagents) | Strong overlap; the opportunity is in the rules for what's selected and stays valid |
+| Project memory across sessions and assistants | Letta (Git-backed memory, selective loading, shared repositories, historical reads, stale-write checks) | Persistence, versioning and shared memory already exist elsewhere |
+| Sourced facts with time qualifications | Zep and Graphiti (temporal facts linked to source episodes, contradiction handling) | Established territory |
+| Resuming a process from explicit state | LangGraph (checkpoints and durable stores) | Established |
+| Small, bounded, interchangeable model steps | DSPy (structured modules, metric-driven optimisation) | Strong overlap with recipes and "design big, run small" |
+| Turning experience into reusable lessons | Agentic Context Engineering (evolving, curated playbooks) | Direct prior art |
+| Working beyond one context window | Recursive Language Models (large inputs kept outside the window and inspected programmatically) | An active field |
+
+The reviewer also points to research from October and November 2026 on **dependency-aware memory revision**: provenance graphs that propagate invalidation, verified dependencies between stored states, and the selective repair of agent decisions after facts change. That's the closest match to DERPYbase's dependency and applicability ideas. The reviewer's reading is that the problem is a live frontier, not a solved one, and that DERPYbase is approaching it from the data-governance side.
+
+**Sources, as the reviewer gave them (not checked by the steward):**
+- [Anthropic: effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), and [the components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)
+- [Letta memory](https://docs.letta.com/agent-sdk/memory) and [repositories](https://docs.letta.com/agent-sdk/repositories)
+- [Zep: how graph creation works](https://help.getzep.com/v4/how-graph-creation-works) and [memory security](https://help.getzep.com/memory-security)
+- [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
+- [DSPy](https://dspy.ai/3.4.0/getting-started/program-dont-prompt/)
+- [Agentic Context Engineering](https://ace-agent.github.io/)
+- [Recursive Language Models](https://arxiv.org/abs/2512.24601)
+- [PACMI](https://arxiv.org/html/2610.05732v1)
+- [StateGraph](https://arxiv.org/html/2611.02912v1)
+- [Dependency-aware context graphs for agents](https://arxiv.org/abs/2611.19859v1)
+
+## Where it might take a different path
+
+The organising principle differs: **recorded meaning, decisions, dependencies and controlled use across consumers.** That makes an assistant brief, a report, a lesson and a wiki page related products. The defensible question is whether DERPYbase can offer **one practical, inspectable contract across all of them**. It could sit beside existing tools: an agent framework runs and resumes the work, a retrieval or graph system finds candidate evidence, DERPYbase's contracts decide applicability, approval and publication, and existing BI tools stay the deliverable layer. Those are possible integrations, not ones this repository supplies.
+
+The capability the reviewer found most distinctive: **one change could repair both AI behaviour and ordinary deliverables.** Change an approved definition, and the BI model, the documentation, a reviewer's explanation and an assistant's instructions all depend on the same named record, so the change can show which of them need rebuilding. Shared inputs don't guarantee equal outputs, though; each target still needs its own checks.
+
+## What "keeps assistants from drifting" can and can't mean
+
+The reviewer's taxonomy makes the claim precise:
+
+| Kind of drift | What the foundation could help control |
+|---|---|
+| A qualification disappears during summarising | Keep status and required qualifications as explicit context inputs, not wording |
+| An old rule reappears after a change | Version binding, applicability checks and invalidation |
+| A helper changes shared facts while exploring | Snapshot-based proposals and explicit acceptance |
+| A learned workaround becomes a general rule | Scoped lesson tests and controlled activation |
+| Different outputs use different meanings | Shared definitions, with checks for each consumer |
+| The model draws a wrong conclusion from valid evidence | **Not solved by provenance.** It needs substantive evaluation and review |
+
+## The hard problems, stated plainly
+
+- **Dependencies must be complete enough.** A system can track declared premises beautifully and still miss the decisive one.
+- **A label must match an enforced boundary.** "Approved", "private" or "GM-only" can't depend on the model following instructions. Filtering has to happen before briefing, with checks in the surrounding application. The reference kernel doesn't implement audience boundaries.
+- **A correct process isn't correct knowledge.** A recorded approval can approve a mistake, and a reproducible pipeline can reproduce a wrong reading.
+- **Finding what's affected isn't repairing it.** Information sufficient for a first decision may not be enough to repair it after a change: if supplier A becomes ineligible, the repair may need facts about suppliers B and C that nobody read. Finding affected outputs, deciding which claims lost support, and producing an authorised replacement are three separate operations.
+
+## The test the reviewer would prioritise
+
+One small experiment around **change, compaction and handoff**, in two domains (the campaign and a supplier register): make an assistant brief and two ordinary outputs from a snapshot; let an assistant work and compact its context; change a fact, rule or permission; make relevant an alternative source the assistant never read; then resume the original assistant and brief a fresh one. Success means both, and the regenerated human outputs, use the right revision; history stays explainable; unrelated work stays usable. Compare a competent notes-and-retrieval baseline, versioning without invalidation, and the full proposed contract, and count wrong answers and unnecessary holds together, with review effort in the cost. This is a proposed design, not a result; the team is discussing it for the next build.
+
+## Where the reviewer places the work today
+
+- **Encroaching on established territory** in selective context loading, persistent memory, modular workflows and accumulated lessons.
+- **Converging with a current research frontier** in dependency-aware memory revision and repair after change.
+- **Taking a potentially distinctive path** by giving agent context and ordinary information products the same rules for evidence, scope, time, approval and regeneration.
+- **Not yet ahead** in measured context efficiency or reliability: the repository has no such evidence.
+
+In the reviewer's words, the team "may be designing the foundation for project knowledge that remains usable as models, people, rules, and outputs change." Context management is one application of that foundation, and a revealing test of whether it works.
 
 
 ---
@@ -1214,7 +1305,7 @@ A small, readable, dependency-free implementation of DERPYbase's core rules, in 
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
 - Its 77 checks and a 25-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
-- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.2; v0.3 answers the remaining retry and corroboration points and awaits re-review; independent execution pending.**
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.2; v0.3 answers the remaining retry and corroboration points and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29).**
 
 ## Run it
 
@@ -1324,6 +1415,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 
 ## Known limits (stated, not hidden)
 
+- **In memory only:** `connect()` opens SQLite `:memory:`. The witnesses show behaviour inside one process; persistence across a crash or restart, recovery after an interrupted external effect, and exactly-once delivery to another system are untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
 - **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.

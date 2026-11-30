@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** a catalogue where an object can have three wildly conflicting legends and one strict loan ledger, and none of the legends sneaks into the ledger.
 
+**What you end up with:** a catalogue, a label for every object, a strict loan ledger, a visitor's guide and a little museum website, all from one store. Legends and facts stay apart on every page, and the ledger is one ask away as a spreadsheet.
+
 ## Paste this into your AI
 
 ```
@@ -31,6 +33,12 @@ The project is the Museum of Impossible Objects. Kinds: object; account (a legen
 a visitor's claim, each with its teller); and loan (a strict ledger: lender, borrower, dates,
 condition, weight_kg). Accounts may contradict each other, and all are kept. The ledger
 accepts only declared units and checked values.
+
+Whenever I ask, make things from the store: catalogue cards, exhibit labels (legends marked as
+legends), the loan ledger as CSV for a spreadsheet, a visitor's guide, and a page per object.
+Build them from the rows, never by retyping, and say which rows each used. When I ask a
+question ("what does the teapot weigh?"), answer from the ledger, and keep legends labelled as
+legends.
 
 The rule you must keep: a poem about an object's weight is not kilograms. Nothing from an
 account becomes a ledger value unless a curator approves the conversion, with a reason.
@@ -65,6 +73,17 @@ from the Clockwork Guild with weight given as "heavy-ish".
 - **The teapot:** 0.84 kg goes in the ledger. "About as much as a sigh" stays a visitor's account.
 - **The staircase:** 13 and 14 steps are both kept, each with its teller. Neither is "corrected".
 - **The map:** its loan is **held**, because "heavy-ish" isn't a declared unit, and the poem's weight never fills the gap.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To open the museum | A catalogue card and an exhibit label per object, legends clearly marked |
+| To lend things safely | The loan ledger, with held loans listed and why, and the ledger as CSV for a spreadsheet |
+| Visitors | A visitor's guide and a little website, with a "show legends" switch |
+| A quick answer | "What does the teapot weigh?": 0.84 kg from the ledger, and the sigh as a visitor's account |
+
+**Why it helps the AI too:** the assistant can't let a lovely legend turn into a number, because only approved ledger rows count as facts. The saved store lets any assistant keep the museum going.
 
 ## Where it can go next
 

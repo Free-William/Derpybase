@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** the rare file joined to your warehouse extract on a declared key, with an honest list of what didn't match, and nothing slipped into the warehouse.
 
+**What you end up with:** a joined table to download, the list of what didn't match on each side, a one-page join contract, and a ready-to-send request for the warehouse owner if you'll need this again. Anyone picking it up later, person or AI, sees exactly which key made each match.
+
 ## Paste this into your AI
 
 ```
@@ -32,6 +34,11 @@ file. Don't change or re-run the warehouse's logic. Bring the side file in throu
 write its dictionary, and join it to the extract only on a key we declare together. Write
 down the key (including any normalisation, such as dropping "Co", "Company" or "Ltd"), the
 join grain, and the allowed cardinality (1:1, many:1, 1:many, or many:many through a bridge).
+
+Whenever I ask, make things from the store: the joined table and the unmatched lists as CSV,
+a one-page report with the join contract and the counts, and a short request I could send to
+the warehouse owner. Build them from the rows, never by retyping. When I ask a question ("why
+is Copperbeech missing?"), answer from the rows and the declared key.
 
 The rules you must keep: show every unmatched row on both sides, and every key that matches
 more than once. Never treat an average match rate as proof. The side dataset never quietly
@@ -73,6 +80,18 @@ Brackenridge Tools, 77, survey team
 - **Copperbeech:** matches **twice** under normalisation ("Copperbeech Labs" and "Copperbeech Labs Ltd"), with different scores and reporters. That breaks the declared cardinality, so it's held as ambiguous. Under exact matching it would match once, which is why the key must be declared.
 - **The rest:** Thistledown Freight is an exact match. Halyard has no survey and Brackenridge has no warehouse row. Both remain visible.
 - **Why count by key:** a permissive join can double Copperbeech and drop Halyard, returning four rows for four suppliers despite both errors.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| The combined data | The joined table as CSV, using only the approved join contract |
+| Honesty about gaps | Unmatched rows from both sides, and every ambiguous key, as their own lists |
+| To explain it | A one-page report: the key, the cardinality, the counts |
+| Not to do this by hand again | A drafted request to the warehouse owner, with the evidence |
+| A quick answer | "Why is Copperbeech missing?": it matched twice, which breaks the declared cardinality |
+
+**Why it helps the AI too:** the assistant can't invent a match rate or a join, because every link comes from the declared key. The saved store lets the next person, or assistant, re-check the join.
 
 ## Where it can go next
 

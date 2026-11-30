@@ -30,6 +30,9 @@ forget which ones I've repotted, and two plants have the same nickname."]
 
 Help me design the starter in this shape. Draft first, and ask two or three friendly
 questions afterwards:
+0. What I'll walk away with: the documents, sheets, lists and answers I actually want from
+   this (for example a care schedule, a shopping list, a printable label). Name these first;
+   everything else exists to make them, and they're generated from the store, never retyped.
 1. The spark: one cool thing I'd get in five minutes.
 2. The kinds of things (entities) and links (relationships), each with a one-line dictionary
    entry.
@@ -42,6 +45,10 @@ questions afterwards:
 Then build from the sample, aiming for the highest rung you can deliver reliably. Show your
 numbered steps and checks, and say which rung you reached.
 ```
+
+## Start from what you'll walk away with
+
+Ask yourself what you'd print, share or look up. Those are your outputs, and the store exists to make them reliably. For houseplants, that might be a watering schedule, a "who needs repotting" list and a label per pot; for a volunteer roster, a rota, a contact sheet and a thank-you list. Ask the assistant for each output by name, as a document or a CSV for your spreadsheet, and to answer your questions from the rows, saying "not recorded" rather than guessing. Save the store, and any assistant can pick up where you left off.
 
 ## What makes a good refusal
 

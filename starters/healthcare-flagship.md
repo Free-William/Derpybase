@@ -8,6 +8,8 @@
 
 **One cool thing in ten minutes:** [the tour](../docs/01-the-tour.md), eight invented showcase families whose records break normal logic, and what DERPYbase expects to do with each.
 
+**What it's designed to produce, once built:** member months and cost per member per month, in a Power BI model and a Tableau data source that agree with each other; a restatement report showing what changed and why; a list of everything held, with its reason; and an audit trail from any number back to its source cells. Today you can explore the inputs, trace a member by hand, and ask your AI to explain any rule from the files.
+
 ## Paste this into your AI
 
 Upload the repository (on GitHub: the green **Code** button, then **Download ZIP**), or at least `AGENTS.md`, `DERPYBASE-IN-BRIEF.md`, `docs/`, `scenario/freeze-decisions-stage-a.md` and `data/stage-a/inputs/` (especially `rules.csv`).

@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** a cleaned table where every change you didn't make yourself is a visible, reversible row, and every original row is accounted for.
 
+**What you end up with:** a clean spreadsheet to download, a list of every change and why, a short list of rows waiting for your decision, and a recipe that cleans next month's file the same way. Hand the saved store to a colleague, or another AI, and they can see exactly what was done.
+
 ## Paste this into your AI
 
 ```
@@ -31,6 +33,12 @@ The project is cleaning my spreadsheet. First, write a dictionary: for each colu
 means, its type and unit, and what each kind of blank means. Then clean in small numbered
 steps (trimming, dates, money to cents, spellings). Each cleaning rule is a row with the rows
 it touched and a one-line reason, and each corrected value sits beside its original.
+
+Whenever I ask, make things from the store: the cleaned table as CSV for Excel or Google
+Sheets, a change log, a list of held rows with what you need from me, and a summary I can send
+to whoever owns the file. Build them from the rows, never by retyping. When I ask a question
+("why did row 3 change?"), answer from the rows and the rules, and say "not recorded" rather
+than guessing.
 
 The rules you must keep: every input row ends up kept, corrected (beside the original) or
 held (with a reason). None silently disappears, and no two rows are merged unless I say so.
@@ -69,6 +77,18 @@ Date,Who,What,Amount,Category
 - **Row 4:** the blank date and the blank category are both held, each with its reason.
 - **The two identical refunds:** flagged as exact duplicates and **held** for you. One refund or two? Nothing is merged until you decide.
 - **The count:** 6 rows in, and all 6 accounted for, each cleaned or held.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| A clean file | The cleaned table as CSV for Excel or Google Sheets |
+| To trust it | A change log (every rule, the rows it touched, and why) and a before-and-after page |
+| To finish the job | A short list of held rows, each with the one question you need to answer |
+| Next month | A recipe that re-runs your approved rules on the new file and holds anything new |
+| A quick answer | "Why did row 3 change?", answered with the rule and the original value |
+
+**Why it helps the AI too:** the assistant can't quietly drop or merge rows, because every row must be accounted for. The saved store lets anyone, or any assistant, repeat or check the cleaning.
 
 ## Where it can go next
 

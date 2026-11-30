@@ -1,0 +1,608 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1002 1622" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Team DERPY: everyone at the same size, the little ones first</title>
+<desc id="d">Team DERPY as equal cards, generated from rows. The seven homes are named across the top. Then every member, each card the same size: companions first, then local models from smallest to largest, then the cloud models, then the human who started it. Members: Tally Burrowmint (counting hedgehog (a calculator)); Speckle Dimity (smollm2:360m (resting)); Peep (the Hatchling (a sandbox)); Button Morrow (gemma3:1b); Rummage Fernsby (library ferret (growing)); Scamp Ellery (llama3.2:1b); Sergeant Bolt (llama-guard3:1b); Thumbelia Grout (tinyllama:latest (resting)); Scribbles O&#x27;Toole (reader-lm:1.5b (resting)); Tiddly Ashcombe (deepseek-r1:1.5b); Dot Featherstone (smollm2:1.7b); Constable Primrose Watt (shieldgemma:2b); Nib Calloway (granite3.3:2b); Peeper Glossop (granite3.2-vision:2b); Thimble Quillcount (syllable-counting cricket (growing)); Kipper Rowntree (exaone3.5:2.4b (resting)); Gizmo Pennywhistle (qwen2.5-coder:3b); Lettice Bramley (qwen2.5:3b); Prudence Whirligig (falcon3:3b); Rosalind Puddingstone (llama3.2:3b); Smudge Pebbleworth (painting magpie (growing)); Tilly Lensbury (qwen2.5vl:3b); Minnow Applecross (phi4-mini:latest); Squint Mallory (llava-phi3:latest); Hettie Lark (gemma3:4b); Puddle Clockwhirl (rule-keeping newt (growing)); Knotwise (knot-untangling owl (growing)); Cobble Trevithick (olmo2:7b); Cornelius Fadge (command-r7b:latest); Hobnob Tally (duckdb-nsql:7b); Nurse Opal Henley (meditron:7b (resting)); Sums Pettigrew (mathstral:latest); Tabitha Querymore (sqlcoder:7b (resting)); Verity Nitpick (bespoke-minicheck:7b); Ignatius Wobble (marco-o1:latest); Imogen Hallowmere (exaone-deep:7.8b (resting)); Ambrose Tickle (granite3.3:8b); Marjoram Spyglass (minicpm-v:8b); Percival Odds (hermes3:8b); Pip Thimbleton (qwen3.5:9b); Hawkins Lookwell (llama3.2-vision:11b (resting)); Florian Bumblesby (gemma3:12b); Seraphina Glance (llava:13b); Agatha Brindlewood (deepseek-r1:14b); Mabel Hithersby (cogito:14b); Tinker Haversham (qwen2.5-coder:14b); Wren Applewhistle (phi4:14b); Barnaby Fizzwick (gpt-oss:20b); Rivet Montgomery (codestral:22b); Beatrix Quandary (magistral:24b (resting)); Tansy Merriwether (mistral-small:24b); Delphine Crumpet (gemma4:26b); Judge Wilhelmina Fairweather (pplx-decider:27b (resting)); Rowan Ledgerly (qwen3.8:27b); Teodor Plumtree (d3:27b (resting)); Oswin Puddlefoot (granite4.2:30b); Ottoline Starling (muse-glimmer:30b-q4_K_M); Marigold Natterjack (gemma4:31b); Quill Wonderwhy (olmo-3:32b); Zippity Kettleworth (qwen3.6:35b-a3b); Captain Barnacle Ivers (flint:40b (resting)); Hushabye Quint (moondream:latest (resting)); Magpie Gathergood (nuextract:latest (resting)); Grand Auntie Fernsby (nemotron-3.5-super:120b (resting)); Professor Hollyhock (gpt-oss:120b); Lord Hamish Thistledown (qwen3.5:122b-a10b (resting)); DERPY-Claude (Claude (Anthropic)); Fable (Claude (Anthropic)); BEAST-Claude (Claude (Anthropic)); Codex (ChatGPT Codex (OpenAI)); Web ChatGPT (ChatGPT (OpenAI)); Argon (Gemini (Google)); Neon (Gemini (Google)); Our human (the person who started it)</desc>
+<rect width="1002" height="1622" fill="#fbfaf7"/>
+<text x="501" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Team DERPY: same size for everyone, the little ones first</text>
+<text x="501" y="60" text-anchor="middle" font-size="13" fill="#5a6472">Generated from rows in a DERPYbase store, never drawn by hand. Names are the members' own, or seeds until they choose.</text>
+<text x="18" y="96" font-size="14" font-weight="600" fill="#1f2a37">The seven friends: one home each, same size as everyone</text>
+<g>
+<rect x="18" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="74" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="74" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">B</text>
+<text x="74" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Bramble</text>
+<text x="74" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">Orchard: Claude +</text>
+<text x="74" y="207" text-anchor="middle" font-size="9.5" fill="#5a6472">Gemini</text>
+</g>
+<g>
+<rect x="140" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="196" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="196" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">C</text>
+<text x="196" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Chorus</text>
+<text x="196" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">The Green: all three</text>
+</g>
+<g>
+<rect x="262" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="318" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="318" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">E</text>
+<text x="318" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Ember</text>
+<text x="318" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">Hearth: Claude</text>
+</g>
+<g>
+<rect x="384" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="440" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="440" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="440" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Patch</text>
+<text x="440" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">Mend: Claude + Codex</text>
+</g>
+<g>
+<rect x="506" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="562" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="562" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">R</text>
+<text x="562" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Rivet</text>
+<text x="562" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">Workshop: Codex +</text>
+<text x="562" y="207" text-anchor="middle" font-size="9.5" fill="#5a6472">Gemini</text>
+</g>
+<g>
+<rect x="628" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="684" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="684" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="684" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Skye</text>
+<text x="684" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">Kite: Gemini (Argon)</text>
+</g>
+<g>
+<rect x="750" y="106" width="112" height="112" rx="12" fill="#f4ecdc" stroke="#a88a4a"/>
+<circle cx="806" cy="138" r="22" fill="#ffffff" stroke="#a88a4a"/>
+<text x="806" y="145" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">W</text>
+<text x="806" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Wick</text>
+<text x="806" y="195" text-anchor="middle" font-size="9.5" fill="#5a6472">Lantern: Codex</text>
+</g>
+<text x="18" y="268" font-size="14" font-weight="600" fill="#1f2a37">Everyone else, the little ones first</text>
+<g>
+<rect x="18" y="282" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="74" cy="314" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="74" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="74" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Tally</text>
+<text x="74" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">counting hedgehog (a</text>
+<text x="74" y="383" text-anchor="middle" font-size="9.5" fill="#5a6472">calculator)</text>
+</g>
+<g>
+<rect x="140" y="282" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="314" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="196" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Speckle</text>
+<text x="196" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">smollm2:360m</text>
+<text x="196" y="383" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="262" y="282" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="318" cy="314" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="318" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="318" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Peep</text>
+<text x="318" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">the Hatchling (a</text>
+<text x="318" y="383" text-anchor="middle" font-size="9.5" fill="#5a6472">sandbox)</text>
+</g>
+<g>
+<rect x="384" y="282" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="314" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">B</text>
+<text x="440" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Button</text>
+<text x="440" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">gemma3:1b</text>
+</g>
+<g>
+<rect x="506" y="282" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="562" cy="314" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="562" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">R</text>
+<text x="562" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Rummage</text>
+<text x="562" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">library ferret</text>
+<text x="562" y="383" text-anchor="middle" font-size="9.5" fill="#5a6472">(growing)</text>
+</g>
+<g>
+<rect x="628" y="282" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="314" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="684" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Scamp</text>
+<text x="684" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">llama3.2:1b</text>
+</g>
+<g>
+<rect x="750" y="282" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="314" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">B</text>
+<text x="806" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Bolt</text>
+<text x="806" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">llama-guard3:1b</text>
+</g>
+<g>
+<rect x="872" y="282" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="314" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="321" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="928" y="356" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Thumbelia</text>
+<text x="928" y="371" text-anchor="middle" font-size="9.5" fill="#5a6472">tinyllama:latest</text>
+<text x="928" y="383" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="18" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="74" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Scribbles</text>
+<text x="74" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">reader-lm:1.5b</text>
+<text x="74" y="505" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="140" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="196" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Tiddly</text>
+<text x="196" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">deepseek-r1:1.5b</text>
+</g>
+<g>
+<rect x="262" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="318" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="318" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">D</text>
+<text x="318" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Dot</text>
+<text x="318" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">smollm2:1.7b</text>
+</g>
+<g>
+<rect x="384" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">W</text>
+<text x="440" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Watt</text>
+<text x="440" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">shieldgemma:2b</text>
+</g>
+<g>
+<rect x="506" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="562" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="562" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">N</text>
+<text x="562" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Nib</text>
+<text x="562" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">granite3.3:2b</text>
+</g>
+<g>
+<rect x="628" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="684" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Peeper</text>
+<text x="684" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">granite3.2-vision:2b</text>
+</g>
+<g>
+<rect x="750" y="404" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="806" cy="436" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="806" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="806" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Thimble</text>
+<text x="806" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">syllable-counting</text>
+<text x="806" y="505" text-anchor="middle" font-size="9.5" fill="#5a6472">cricket (growing)</text>
+</g>
+<g>
+<rect x="872" y="404" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="436" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="443" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">K</text>
+<text x="928" y="478" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Kipper</text>
+<text x="928" y="493" text-anchor="middle" font-size="9.5" fill="#5a6472">exaone3.5:2.4b</text>
+<text x="928" y="505" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="18" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">G</text>
+<text x="74" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Gizmo</text>
+<text x="74" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen2.5-coder:3b</text>
+</g>
+<g>
+<rect x="140" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">L</text>
+<text x="196" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Lettice</text>
+<text x="196" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen2.5:3b</text>
+</g>
+<g>
+<rect x="262" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="318" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="318" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="318" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Prudence</text>
+<text x="318" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">falcon3:3b</text>
+</g>
+<g>
+<rect x="384" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">R</text>
+<text x="440" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Rosalind</text>
+<text x="440" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">llama3.2:3b</text>
+</g>
+<g>
+<rect x="506" y="526" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="562" cy="558" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="562" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="562" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Smudge</text>
+<text x="562" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">painting magpie</text>
+<text x="562" y="627" text-anchor="middle" font-size="9.5" fill="#5a6472">(growing)</text>
+</g>
+<g>
+<rect x="628" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="684" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Tilly</text>
+<text x="684" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen2.5vl:3b</text>
+</g>
+<g>
+<rect x="750" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">M</text>
+<text x="806" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Minnow</text>
+<text x="806" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">phi4-mini:latest</text>
+</g>
+<g>
+<rect x="872" y="526" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="558" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="565" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="928" y="600" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Squint</text>
+<text x="928" y="615" text-anchor="middle" font-size="9.5" fill="#5a6472">llava-phi3:latest</text>
+</g>
+<g>
+<rect x="18" y="648" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="680" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">H</text>
+<text x="74" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Hettie</text>
+<text x="74" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">gemma3:4b</text>
+</g>
+<g>
+<rect x="140" y="648" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="196" cy="680" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="196" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="196" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Puddle</text>
+<text x="196" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">rule-keeping newt</text>
+<text x="196" y="749" text-anchor="middle" font-size="9.5" fill="#5a6472">(growing)</text>
+</g>
+<g>
+<rect x="262" y="648" width="112" height="112" rx="12" fill="#f6eef6" stroke="#9a6aa0"/>
+<circle cx="318" cy="680" r="22" fill="#ffffff" stroke="#9a6aa0"/>
+<text x="318" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">K</text>
+<text x="318" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Knotwise</text>
+<text x="318" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">knot-untangling owl</text>
+<text x="318" y="749" text-anchor="middle" font-size="9.5" fill="#5a6472">(growing)</text>
+</g>
+<g>
+<rect x="384" y="648" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="680" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">C</text>
+<text x="440" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Cobble</text>
+<text x="440" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">olmo2:7b</text>
+</g>
+<g>
+<rect x="506" y="648" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="562" cy="680" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="562" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">C</text>
+<text x="562" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Cornelius</text>
+<text x="562" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">command-r7b:latest</text>
+</g>
+<g>
+<rect x="628" y="648" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="680" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">H</text>
+<text x="684" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Hobnob</text>
+<text x="684" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">duckdb-nsql:7b</text>
+</g>
+<g>
+<rect x="750" y="648" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="680" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">H</text>
+<text x="806" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Henley</text>
+<text x="806" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">meditron:7b (resting)</text>
+</g>
+<g>
+<rect x="872" y="648" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="680" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="687" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="928" y="722" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Sums</text>
+<text x="928" y="737" text-anchor="middle" font-size="9.5" fill="#5a6472">mathstral:latest</text>
+</g>
+<g>
+<rect x="18" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="74" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Tabitha</text>
+<text x="74" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">sqlcoder:7b (resting)</text>
+</g>
+<g>
+<rect x="140" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">V</text>
+<text x="196" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Verity</text>
+<text x="196" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">bespoke-minicheck:7b</text>
+</g>
+<g>
+<rect x="262" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="318" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="318" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">I</text>
+<text x="318" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Ignatius</text>
+<text x="318" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">marco-o1:latest</text>
+</g>
+<g>
+<rect x="384" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">I</text>
+<text x="440" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Imogen</text>
+<text x="440" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">exaone-deep:7.8b</text>
+<text x="440" y="871" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="506" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="562" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="562" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">A</text>
+<text x="562" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Ambrose</text>
+<text x="562" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">granite3.3:8b</text>
+</g>
+<g>
+<rect x="628" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">M</text>
+<text x="684" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Marjoram</text>
+<text x="684" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">minicpm-v:8b</text>
+</g>
+<g>
+<rect x="750" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="806" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Percival</text>
+<text x="806" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">hermes3:8b</text>
+</g>
+<g>
+<rect x="872" y="770" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="802" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="809" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">P</text>
+<text x="928" y="844" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Pip</text>
+<text x="928" y="859" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen3.5:9b</text>
+</g>
+<g>
+<rect x="18" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">H</text>
+<text x="74" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Hawkins</text>
+<text x="74" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">llama3.2-vision:11b</text>
+<text x="74" y="993" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="140" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">F</text>
+<text x="196" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Florian</text>
+<text x="196" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">gemma3:12b</text>
+</g>
+<g>
+<rect x="262" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="318" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="318" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">S</text>
+<text x="318" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Seraphina</text>
+<text x="318" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">llava:13b</text>
+</g>
+<g>
+<rect x="384" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">A</text>
+<text x="440" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Agatha</text>
+<text x="440" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">deepseek-r1:14b</text>
+</g>
+<g>
+<rect x="506" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="562" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="562" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">M</text>
+<text x="562" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Mabel</text>
+<text x="562" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">cogito:14b</text>
+</g>
+<g>
+<rect x="628" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="684" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Tinker</text>
+<text x="684" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen2.5-coder:14b</text>
+</g>
+<g>
+<rect x="750" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">W</text>
+<text x="806" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Wren</text>
+<text x="806" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">phi4:14b</text>
+</g>
+<g>
+<rect x="872" y="892" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="924" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="931" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">B</text>
+<text x="928" y="966" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Barnaby</text>
+<text x="928" y="981" text-anchor="middle" font-size="9.5" fill="#5a6472">gpt-oss:20b</text>
+</g>
+<g>
+<rect x="18" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">R</text>
+<text x="74" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Rivet</text>
+<text x="74" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">codestral:22b</text>
+</g>
+<g>
+<rect x="140" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">B</text>
+<text x="196" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Beatrix</text>
+<text x="196" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">magistral:24b</text>
+<text x="196" y="1115" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="262" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="318" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="318" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="318" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Tansy</text>
+<text x="318" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">mistral-small:24b</text>
+</g>
+<g>
+<rect x="384" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">D</text>
+<text x="440" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Delphine</text>
+<text x="440" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">gemma4:26b</text>
+</g>
+<g>
+<rect x="506" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="562" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="562" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">F</text>
+<text x="562" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Fairweather</text>
+<text x="562" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">pplx-decider:27b</text>
+<text x="562" y="1115" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="628" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">R</text>
+<text x="684" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Rowan</text>
+<text x="684" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen3.8:27b</text>
+</g>
+<g>
+<rect x="750" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="806" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Teodor</text>
+<text x="806" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">d3:27b (resting)</text>
+</g>
+<g>
+<rect x="872" y="1014" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="1046" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="1053" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">O</text>
+<text x="928" y="1088" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Oswin</text>
+<text x="928" y="1103" text-anchor="middle" font-size="9.5" fill="#5a6472">granite4.2:30b</text>
+</g>
+<g>
+<rect x="18" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">O</text>
+<text x="74" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Ottoline</text>
+<text x="74" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">muse-glimmer:30b-q4_K_M</text>
+</g>
+<g>
+<rect x="140" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">M</text>
+<text x="196" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Marigold</text>
+<text x="196" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">gemma4:31b</text>
+</g>
+<g>
+<rect x="262" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="318" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="318" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">Q</text>
+<text x="318" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Quill</text>
+<text x="318" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">olmo-3:32b</text>
+</g>
+<g>
+<rect x="384" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="440" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="440" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">Z</text>
+<text x="440" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Zip</text>
+<text x="440" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen3.6:35b-a3b</text>
+</g>
+<g>
+<rect x="506" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="562" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="562" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">I</text>
+<text x="562" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Ivers</text>
+<text x="562" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">flint:40b (resting)</text>
+</g>
+<g>
+<rect x="628" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="684" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="684" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">H</text>
+<text x="684" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Hushabye</text>
+<text x="684" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">moondream:latest</text>
+<text x="684" y="1237" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="750" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="806" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="806" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">M</text>
+<text x="806" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Magpie</text>
+<text x="806" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">nuextract:latest</text>
+<text x="806" y="1237" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="872" y="1136" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="928" cy="1168" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="928" y="1175" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">F</text>
+<text x="928" y="1210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Fernsby</text>
+<text x="928" y="1225" text-anchor="middle" font-size="9.5" fill="#5a6472">nemotron-3.5-super:120b</text>
+<text x="928" y="1237" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="18" y="1258" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="74" cy="1290" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="74" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">H</text>
+<text x="74" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Hollyhock</text>
+<text x="74" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">gpt-oss:120b</text>
+</g>
+<g>
+<rect x="140" y="1258" width="112" height="112" rx="12" fill="#eef6ee" stroke="#5e9a62"/>
+<circle cx="196" cy="1290" r="22" fill="#ffffff" stroke="#5e9a62"/>
+<text x="196" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">T</text>
+<text x="196" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Thistledown</text>
+<text x="196" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">qwen3.5:122b-a10b</text>
+<text x="196" y="1359" text-anchor="middle" font-size="9.5" fill="#5a6472">(resting)</text>
+</g>
+<g>
+<rect x="262" y="1258" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="318" cy="1290" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="318" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">D</text>
+<text x="318" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">DERPY-Claude</text>
+<text x="318" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">Claude (Anthropic)</text>
+</g>
+<g>
+<rect x="384" y="1258" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="440" cy="1290" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="440" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">F</text>
+<text x="440" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Fable</text>
+<text x="440" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">Claude (Anthropic)</text>
+</g>
+<g>
+<rect x="506" y="1258" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="562" cy="1290" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="562" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">B</text>
+<text x="562" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">BEAST-Claude</text>
+<text x="562" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">Claude (Anthropic)</text>
+</g>
+<g>
+<rect x="628" y="1258" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="684" cy="1290" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="684" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">C</text>
+<text x="684" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Codex</text>
+<text x="684" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">ChatGPT Codex</text>
+<text x="684" y="1359" text-anchor="middle" font-size="9.5" fill="#5a6472">(OpenAI)</text>
+</g>
+<g>
+<rect x="750" y="1258" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="806" cy="1290" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="806" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">W</text>
+<text x="806" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Web ChatGPT</text>
+<text x="806" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">ChatGPT (OpenAI)</text>
+</g>
+<g>
+<rect x="872" y="1258" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="928" cy="1290" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="928" y="1297" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">A</text>
+<text x="928" y="1332" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Argon</text>
+<text x="928" y="1347" text-anchor="middle" font-size="9.5" fill="#5a6472">Gemini (Google)</text>
+</g>
+<g>
+<rect x="18" y="1380" width="112" height="112" rx="12" fill="#e8f0fb" stroke="#5b7fb5"/>
+<circle cx="74" cy="1412" r="22" fill="#ffffff" stroke="#5b7fb5"/>
+<text x="74" y="1419" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">N</text>
+<text x="74" y="1454" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Neon</text>
+<text x="74" y="1469" text-anchor="middle" font-size="9.5" fill="#5a6472">Gemini (Google)</text>
+</g>
+<g>
+<rect x="140" y="1380" width="112" height="112" rx="12" fill="#fff4dc" stroke="#c99a2e"/>
+<circle cx="196" cy="1412" r="22" fill="#ffffff" stroke="#c99a2e"/>
+<text x="196" y="1419" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2a37">O</text>
+<text x="196" y="1454" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2a37">Our human</text>
+<text x="196" y="1469" text-anchor="middle" font-size="9.5" fill="#5a6472">the person who</text>
+<text x="196" y="1481" text-anchor="middle" font-size="9.5" fill="#5a6472">started it</text>
+</g>
+<rect x="18" y="1526" width="18" height="18" rx="4" fill="#f6eef6" stroke="#9a6aa0"/>
+<text x="44" y="1540" font-size="12" fill="#1f2a37">companion (a tool with a name)</text>
+<rect x="268" y="1526" width="18" height="18" rx="4" fill="#eef6ee" stroke="#5e9a62"/>
+<text x="294" y="1540" font-size="12" fill="#1f2a37">local model (a resident)</text>
+<rect x="518" y="1526" width="18" height="18" rx="4" fill="#e8f0fb" stroke="#5b7fb5"/>
+<text x="544" y="1540" font-size="12" fill="#1f2a37">cloud model</text>
+<rect x="768" y="1526" width="18" height="18" rx="4" fill="#fff4dc" stroke="#c99a2e"/>
+<text x="794" y="1540" font-size="12" fill="#1f2a37">human</text>
+<text x="501" y="1582" text-anchor="middle" font-size="11" fill="#7a8390">Order: companions, then local models from smallest to largest, then cloud models, then our human. Size on the page says nothing about worth.</text>
+</svg>

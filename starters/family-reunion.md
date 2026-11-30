@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** one guest list built from everyone's lists. Nobody is lost, nobody is counted twice by accident, and every merge has a reason you can read.
 
+**What you end up with:** one guest list, the caterer's counts, name badges, a mailing list for invitations, a seating plan and a family tree, all from one store. A late RSVP changes one row, and every page can be regenerated to match. Hand the saved store to whoever helps next year.
+
 ## Paste this into your AI
 
 ```
@@ -31,6 +33,12 @@ The project is a Family Reunion. Each relative's list is kept exactly as it arri
 date it was sent. A person entity is linked to their entries on each list by a "same_person"
 relationship, which says who or what proposed it and who confirmed it. RSVPs and dietary
 needs are facts, each with its source list and date.
+
+Whenever I ask, make things from the store: the guest list, counts for the caterer (adults,
+children, dietary needs), name badges, a mailing list as CSV for labels or a spreadsheet, a
+seating plan and a family tree. Build them from confirmed rows only, never by retyping, and
+list anything held. When I ask a question ("how many vegetarians?"), answer from the rows,
+cite them, and say "not confirmed yet" rather than guessing.
 
 The rule you must keep: entries are never merged on name alone. Even identical names stay
 separate until I confirm they're the same person. Show me the evidence for and against each
@@ -80,6 +88,18 @@ S. Okoro, nut-free
 - **Sam Okoro:** a proposed match across lists (the caterer's "nut-free" fits Rosa's "nut allergy"), waiting for your confirmation. If you confirm, Dev's later "yes" (20 May) is proposed as current, and Rosa's "maybe" (1 May) stays as history.
 - **Jo Brennan-Hale and Joanna Hale:** a proposed match with the evidence shown. If confirmed, Dev's later "no" (20 May) is proposed as current, and the conflict with Rosa's "yes" is flagged for you.
 - **The count:** every input row is accounted for: matched, kept or held.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To book the food | The caterer's counts (adults, children, each dietary need), with held people listed separately so nobody is fed twice or forgotten |
+| To send invitations | A mailing list as CSV for labels or a spreadsheet |
+| The day itself | Name badges, a seating plan, and a "who's who" sheet |
+| To see the family | A family tree drawn from confirmed relationships |
+| A quick answer | "How many vegetarians are coming?", answered from confirmed rows, with the unconfirmed ones named |
+
+**Why it helps the AI too:** no assistant can merge two cousins by guessing; every match waits for you, with its evidence. The saved store lets next year's helper, or another AI, start from this year's list.
 
 ## Where it can go next
 

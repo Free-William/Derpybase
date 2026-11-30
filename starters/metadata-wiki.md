@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** a small wiki generated from your dictionary. Each field, measure, dimension and relationship gets a page with its meaning, unit, owner, status, lineage and "what links here". Nothing on a page is typed by hand.
 
+**What you end up with:** a browsable wiki of your fields, measures and tables, a data dictionary as a spreadsheet, lineage diagrams, and a "what changed" page for each update, all from one store. Answers to "where does this number come from?" stop living in one person's head, and any analyst or assistant can pick them up.
+
 ## Paste this into your AI
 
 ```
@@ -38,6 +40,11 @@ Then GENERATE wiki pages from those rows. Never write a page by hand: one page p
 measure, dimension, table and relationship kind, each showing its meaning, status, owner,
 lineage, the rows it came from, and a "what links here" list. Proposed entries carry a
 visible "proposed" badge.
+
+Whenever I ask, also make the dictionary as CSV for a spreadsheet, a lineage diagram per
+measure, and a "what changed" page since my last version. When I ask a question ("which date
+does revenue count by?"), answer from the rows, cite them, and say "still undecided" where
+sources disagree.
 
 The rule you must keep: a wiki page is a generated view, never the source of truth. If I edit
 a page, treat my edit as a proposal to the dictionary. Show it as a proposed change; never
@@ -74,6 +81,18 @@ A dashboard footnote says revenue counts by ship_date.
 - **Revenue:** a measure page with grain (order), unit (USD, before tax) and derivation (amount minus discount, as a relationship row). Its **period anchor is held**: the report says order_date, the dashboard footnote says ship_date, and both sources are shown with the decision open.
 - **Status:** the page lists the four values, including what the blank means, citing the finance note as its source.
 - **Badges:** everything the AI worked out is marked "proposed" until you approve it.
+
+## What you can make from your store
+
+| You want | Made from the store as |
+|---|---|
+| To find out what a field means | A wiki page per field, measure, dimension and table, with "what links here" |
+| A dictionary for the team | The dictionary as CSV for a spreadsheet, with owners and status |
+| To trace a number | A lineage diagram per measure, back to its fields |
+| To keep up with changes | A "what changed" page for each update |
+| A quick answer | "Which date does revenue count by?": still undecided, with the report and the dashboard footnote both cited |
+
+**Why it helps the AI too:** an assistant asked about a field reads its approved entry instead of guessing from the column name, and two fields with one caption stay two. The saved store means the next assistant doesn't rediscover it all.
 
 ## Where it can go next
 

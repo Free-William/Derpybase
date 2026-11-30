@@ -52,7 +52,7 @@ SEM_TERMS = {
     "join_from": ("attribute on the from-kind holding the key of the to-kind", "text", None),
     "cardinality": ("cardinality of a join edge, from side to to side", "code", "many_to_one|one_to_one|one_to_many|many_to_many"),
     "tier": ("surface tier", "code", "S0|S1|S2|S3|S4|X"),
-    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|rollup|intake"),
+    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|rollup|intake"),
     "sql_object": ("SQLite table or view behind a surface", "text", None),
     "covers": ("pipe-separated attributes (or fields, for a rollup) a surface can answer", "text", None),
     "covers_kinds": ("pipe-separated entity kinds a surface holds", "text", None),
@@ -63,6 +63,7 @@ SEM_TERMS = {
     "audience": ("widest audience a surface was built for", "code", "public|internal|restricted"),
     "assumes": ("pipe-separated kind.attr pairs the surface assumes have one value per entity", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
+    "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when the star was built", "text", None),
     "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
     "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
     "deprecated_by": ("field that replaces a retired field", "text", None),
@@ -82,7 +83,7 @@ SEM_TERMS = {
     "proposed_by": ("who proposed a change", "text", None),
 }
 AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
-COST = {"rollup": 1, "materialized": 2, "wide_view": 3, "tall_partitioned": 4, "tall": 5, "intake": 9}
+COST = {"rollup": 1, "star": 2, "materialized": 3, "wide_view": 4, "tall_partitioned": 5, "tall": 6, "intake": 9}
 NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:")
 _seq = {"n": 0}
 
@@ -180,7 +181,7 @@ CREATE VIEW sem_relationships AS
        _pivot("note:", ("subject", "note_kind", "note_text", "note_link")),
        _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning")),
        _pivot("surface:", ("tier", "form", "sql_object", "covers", "covers_kinds", "built_at", "clocks",
-                           "approval_filter", "keeps_holds", "audience", "assumes", "witness")),
+                           "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor")),
        _pivot("proposal:", ("subject", "proposed_attr", "proposed_value", "proposed_by")),
        P, P, P, P, P, P, len(P) + 1, P, P, P, P)
 
@@ -356,6 +357,12 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     if broken:
         return "shape changed: " + broken
     covers = set((s["covers"] or "").split("|"))
+    if s["form"] == "star" and any(f["entity_kind"] != fields[req["measures"][0]]["entity_kind"] for f in fields.values()):
+        anchor = fields[req["measures"][0]]["period_anchor"]
+        if s.get("star_anchor") != anchor:
+            return "star picked each dimension row on %s; this measure is dated by %s" % (s.get("star_anchor"), anchor)
+    if s["form"] == "rollup" and req.get("_keyset"):
+        return "a rollup has no keys, so a key set can't filter it"
     if s["form"] == "rollup":
         m = fields[req["measures"][0]] if len(req["measures"]) == 1 else None
         need = set(req["measures"]) | set(req.get("dimensions", [])) | set(req.get("filters", {}))
@@ -451,6 +458,8 @@ def plan(conn, req, record=True):
     # Q4 path
     kinds = {f["entity_kind"] for f in fields.values()}
     fact = fields[req["measures"][0]]["entity_kind"]
+    if req.get("keyset"):
+        kinds.add(req["keyset"]["kind"])   # a key set on another kind needs the same single, non-fanning path
     joins = {}
     for kind in kinds - {fact}:
         e = _rows(conn, "SELECT * FROM sem_edges WHERE kind = ? AND from_entity = ? AND to_entity = ? AND approval = 'approved'",
@@ -478,6 +487,18 @@ def plan(conn, req, record=True):
                  "the field page's rule")
             return stop("refused: pairing")
     step("Q5 pairings", "pass", "no avoid_with or unmet needs", "sem_pairings", "the field page's rule")
+    # Q5b key set: a Boolean filter evaluated on the tall side, carried into whichever surface answers
+    if req.get("keyset"):
+        ks = keyset(conn, req["keyset"]["expr"], req["keyset"]["kind"], known_at=known_at, audience=req["audience"],
+                    valid_on=req["keyset"].get("valid_on"))
+        if ks["status"] != "ok":
+            step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
+            return stop("refused: key set (%s)" % ks["status"])
+        kind = req["keyset"]["kind"]
+        req["_keyset"] = {"kind": kind, "table": ks["table"], "via": None if kind == fact else joins[kind]}
+        out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs")}
+        out["keyset"]["applied_as"] = "keyset semi-join on %s" % ("the fact key" if kind == fact else joins[kind])
+        step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]), "store (tall)", "Boolean key filter")
     # Q6 filter (before any surface is chosen or SQL compiled)
     for n, f in fields.items():
         if f["sensitivity"] is None:
@@ -503,6 +524,7 @@ def plan(conn, req, record=True):
     best = min(pool, key=lambda a: a["cost"])
     s = _rows(conn, "SELECT * FROM sem_surfaces WHERE entity = ?", (best["surface"],))[0]
     out["served_by"] = {"surface": s["entity"], "tier": s["tier"], "form": s["form"], "built_at": s["built_at"],
+                        "keyset": out["keyset"]["applied_as"] if req.get("_keyset") else None,
                         "why": "cheapest eligible surface" + (" (forced)" if forced else ""),
                         "label": "exploration (unvalidated)" if s["form"] == "intake" else "governed"}
     out["alternatives"] = [a for a in alts if a["surface"] != s["entity"]]
@@ -646,6 +668,18 @@ def _compile(conn, s, req, fields, joins, known_at):
             val = "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
             return val, "SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a)
         ent_f = "f.entity"
+    elif s["form"] == "star":
+        ft, mt = s["sql_object"].split("|")
+        frm = "%s f" % ft
+
+        def fcol(a):
+            return 'f."%s"' % a
+
+        def kcol(kind, a):
+            val = ("(CASE WHEN f._dim_state = 'conflict' THEN '(conflict)' ELSE (SELECT d.\"%s\" FROM %s d WHERE d.dim_sk = f.dim_sk) END)"
+                   % (a, mt))
+            return val, "SELECT 1 FROM %s z WHERE z.entity = f.\"%s\" AND z.\"%s\" IS NOT NULL" % (mt, joins[kind], a)
+        ent_f = "f.entity"
     else:
         ft, mt = s["sql_object"].split("|")
         frm = "%s f" % ft
@@ -685,10 +719,246 @@ def _compile(conn, s, req, fields, joins, known_at):
         outer.append('SUM(CAST(ROUND(CAST("_m_%s" AS REAL) * 100) AS INTEGER)) AS "%s"' % (m, m) if agg == "sum"
                      else 'COUNT(DISTINCT "_m_%s") AS "%s"' % (m, m))
     where = ['"_f%d" = :f%d' % (i, i) for i in range(len(req["filters"]))]
+    if req.get("_keyset"):
+        kk = req["_keyset"]
+        inner.append('%s AS "_key"' % (ent_f if kk["via"] is None else fcol(kk["via"])))
+        where.append('"_key" IN (SELECT entity FROM %s)' % kk["table"])
     sql = "SELECT %s FROM (SELECT %s FROM %s) q%s%s ORDER BY %s" % (
         ", ".join(outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
         " GROUP BY " + ", ".join('"%s"' % d for d in dims) if dims else "", ", ".join('"%s"' % d for d in dims) or "1")
     return sql, args
+
+
+# ---------------------------------------------------------------- the hybrid: Boolean key sets and a star
+
+_TOK = re.compile(r"\s*(\(|\)|!=|<=|>=|=|<|>|\band\b|\bor\b|\bnot\b|\bin\b|[A-Za-z_][\w.:-]*\s*\((?:[^()]*)\)|[^\s()=<>!]+)")
+_ks_seq = {"n": 0}
+
+
+def _tokens(expr):
+    pos, out = 0, []
+    while pos < len(expr):
+        m = _TOK.match(expr, pos)
+        if not m or m.end() == pos:
+            raise ValueError("can't read the expression at: %r" % expr[pos:pos + 20])
+        out.append(m.group(1).strip())
+        pos = m.end()
+        while pos < len(expr) and expr[pos].isspace():
+            pos += 1
+    return out
+
+
+def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
+    """A Boolean key filter on the tall side: which `kind` keys have, or lack, values or metadata. Atoms:
+        has(attr)  lacks(attr)  held(attr)  attr = v  attr != v  attr < v (also <=, >, >=)  attr in (a|b|c)
+        origin(attr) = observed|inferred|inherited|supplied   approval(attr) = approved|proposed
+        anyattr(metakey=value)   e.g. anyattr(unit=USD): keys with any attribute whose dictionary entry says so
+    combined with and, or, not and parentheses. Evaluated as of `known_at` (and on `valid_on`, if given) with set
+    operations (INTERSECT, UNION, EXCEPT), so 'lacks' and 'not' are exact on a tall store. Every attribute an atom
+    reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
+    count for each atom, for an interface to draw."""
+    known_at = known_at or "9999-12-31T23:59:59Z"
+    asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k)"
+    if valid_on:
+        asof += " AND (valid_from IS NULL OR valid_from <= :v) AND (valid_to IS NULL OR :v < valid_to)"
+    base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity LIKE '%s:%%')" % (asof, kind)
+    any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
+    every = "SELECT DISTINCT entity FROM %s" % base
+    args = {"k": known_at, "v": valid_on}
+    attrs, atoms = set(), []
+    try:
+        toks = _tokens(expr)
+    except ValueError as e:
+        return {"status": str(e), "kind": kind, "expr": expr}
+    pos = {"i": 0}
+
+    def peek():
+        return toks[pos["i"]].lower() if pos["i"] < len(toks) else None
+
+    def take():
+        pos["i"] += 1
+        return toks[pos["i"] - 1]
+
+    def param(v):
+        name = "p%d" % len(args)
+        args[name] = v
+        return ":" + name
+
+    def typed(attr, ph):
+        t = k._term(conn, attr) or {}
+        return ("CAST(value AS REAL)", "CAST(%s AS REAL)" % ph) if t.get("type") in ("decimal", "integer") else ("value", ph)
+
+    def atom():
+        tok = take()
+        m = re.match(r"^(has|lacks|held|origin|approval|anyattr)\s*\((.*)\)$", tok, re.I)
+        if m:
+            fn, arg = m.group(1).lower(), m.group(2).strip()
+            if fn == "anyattr":
+                key, val = [x.strip() for x in arg.split("=", 1)]
+                sql = ("SELECT DISTINCT b.entity FROM %s b JOIN current t ON t.entity = 'term:' || b.attr AND t.attr = %s AND t.value = %s"
+                       % (base, param(key), param(val)))
+                atoms.append((tok, sql))
+                return sql
+            attrs.add(arg)
+            if fn == "has":
+                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IS NOT NULL" % (base, param(arg))
+            elif fn == "lacks":
+                sql = "%s EXCEPT SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IS NOT NULL" % (every, base, param(arg))
+            elif fn == "held":
+                sql = ("SELECT DISTINCT entity FROM holds WHERE attr = %s AND entity LIKE '%s:%%' AND held_at <= :k"
+                       " AND (released_at IS NULL OR released_at > :k)" % (param(arg), kind))
+            else:
+                if take() != "=":
+                    raise ValueError("%s(...) needs = value" % fn)
+                col = "origin" if fn == "origin" else "approval"
+                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s = %s" % (any_base, param(arg), col, param(take()))
+                tok = "%s %s" % (tok, toks[pos["i"] - 1])
+            atoms.append((tok, sql))
+            return sql
+        attr = tok
+        attrs.add(attr)
+        op = take().lower()
+        if op == "in":
+            if take() != "(":
+                raise ValueError("in needs (a|b|c)")
+            vals = []
+            while peek() != ")":
+                vals += [v for v in take().split("|") if v]
+            take()
+            sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IN (%s)" % (base, param(attr), ", ".join(param(v) for v in vals))
+            atoms.append(("%s in (%s)" % (attr, "|".join(vals)), sql))
+            return sql
+        if op not in ("=", "!=", "<", "<=", ">", ">="):
+            raise ValueError("unknown operator %r" % op)
+        ph = param(take())
+        c, v = typed(attr, ph)
+        sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s %s %s" % (base, param(attr), c, op, v)
+        atoms.append(("%s %s %s" % (attr, op, toks[pos["i"] - 1]), sql))
+        return sql
+
+    def factor():
+        if peek() == "not":
+            take()
+            return "%s EXCEPT SELECT * FROM (%s)" % (every, factor())
+        if peek() == "(":
+            take()
+            e = expression()
+            if take() != ")":
+                raise ValueError("missing )")
+            return "SELECT * FROM (%s)" % e
+        return atom()
+
+    def term():
+        left = factor()
+        while peek() == "and":
+            take()
+            left = "SELECT * FROM (%s) INTERSECT SELECT * FROM (%s)" % (left, factor())
+        return left
+
+    def expression():
+        left = term()
+        while peek() == "or":
+            take()
+            left = "SELECT * FROM (%s) UNION SELECT * FROM (%s)" % (left, term())
+        return left
+
+    try:
+        sql = expression()
+        if pos["i"] != len(toks):
+            raise ValueError("unexpected %r" % toks[pos["i"]])
+    except (ValueError, IndexError) as e:
+        return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
+    for a in sorted(attrs):   # audience before anything runs: every attribute an atom reads must be readable
+        fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (a, kind))
+        sens = [f["sensitivity"] for f in fl if f["sensitivity"]]
+        if not sens:
+            return {"status": "'%s' has no field with a sensitivity: deny by default" % a, "kind": kind, "expr": expr}
+        if max(AUDIENCE[x] for x in sens) > AUDIENCE[audience]:
+            return {"status": "'%s' is %s; audience is %s" % (a, max(sens, key=AUDIENCE.get), audience), "kind": kind, "expr": expr}
+    _ks_seq["n"] += 1
+    table = "temp.ks_%d" % _ks_seq["n"]
+    conn.execute("CREATE TABLE %s AS %s" % (table, sql), args)
+    n = conn.execute("SELECT COUNT(*) FROM %s" % table).fetchone()[0]
+    total = conn.execute("SELECT COUNT(*) FROM (%s)" % every, args).fetchone()[0]
+    counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in atoms]
+    sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
+    return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts, "attrs": sorted(attrs),
+            "sample": sample, "table": table, "sql": sql, "label": "governed key set (tall side)"}
+
+
+def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_on=None, record=True):
+    """The interface's form of keyset(). expr is either the text grammar or a list of steps applied left to right:
+    [{"op": "AND"|"OR"|"AND NOT", "attribute": a, "value": v}], where v may be a list (any of), None (has the
+    attribute), or a dict {"lacks": True}, {"held": True}, {"origin": o}, {"approval": p}, {"cmp": "<", "value": v}.
+    Returns {keys, count, of, atoms, expr, receipt}; the receipt is written like a query's."""
+    if isinstance(expr, list):
+        text = ""
+        for i, st in enumerate(expr):
+            a, v = st["attribute"], st.get("value")
+            if isinstance(v, dict) and v.get("lacks"):
+                atom_s = "lacks(%s)" % a
+            elif isinstance(v, dict) and v.get("held"):
+                atom_s = "held(%s)" % a
+            elif isinstance(v, dict) and ("origin" in v or "approval" in v):
+                kk = "origin" if "origin" in v else "approval"
+                atom_s = "%s(%s) = %s" % (kk, a, v[kk])
+            elif isinstance(v, dict) and "cmp" in v:
+                atom_s = "%s %s %s" % (a, v["cmp"], v["value"])
+            elif isinstance(v, list):
+                atom_s = "%s in (%s)" % (a, "|".join(str(x) for x in v))
+            elif v is None:
+                atom_s = "has(%s)" % a
+            else:
+                atom_s = "%s = %s" % (a, v)
+            op = (st.get("op") or "AND").upper()
+            if i == 0:
+                text = ("not " if op == "AND NOT" else "") + atom_s
+            else:
+                text = "(%s) %s" % (text, {"AND": "and " + atom_s, "OR": "or " + atom_s, "AND NOT": "and not " + atom_s}[op])
+        expr = text
+    ks = keyset(conn, expr, entity_kind, known_at=cutoff, audience=audience, valid_on=valid_on)
+    run_id = _next("keyset")
+    if record:
+        k._receipts(conn, run_id, [("K1 read grammar", "", "", "atoms, and/or/not", "pass" if ks["status"] == "ok" or "read" not in ks["status"] else "refused", expr),
+                                   ("K2 audience", "sem_fields", "", "every attribute readable", "pass" if ks["status"] == "ok" else "refused", ks["status"]),
+                                   ("K3 evaluate", "store (approved, as of cutoff)", ks.get("table", ""), "set operations", "pass" if ks["status"] == "ok" else "skipped",
+                                    "%s of %s keys" % (ks.get("count"), ks.get("of")))])
+    out = {"status": ks["status"], "kind": entity_kind, "expr": expr, "cutoff": cutoff, "receipt": run_id}
+    if ks["status"] == "ok":
+        out.update(keys=[r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks["table"])],
+                   count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"],
+                   plan_keyset={"kind": entity_kind, "expr": expr, "valid_on": valid_on})
+    return out
+
+
+def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, audience="internal"):
+    """Generate a star from the store: a dated dimension with surrogate keys (one row per entity and validity span),
+    and a fact table whose rows carry the surrogate of the dimension row valid on the anchor date, chosen once at
+    build. A conflict (two rows valid) or a gap (none) is recorded on the fact row, never resolved by guess."""
+    rev = data_revision(conn)
+    fa, da = _kind_attrs(conn, fact_kind), _kind_attrs(conn, dim_kind)
+    ft, dt = "star_fact_" + fact_kind, "star_dim_" + dim_kind
+    for t in (ft, dt):
+        conn.execute("DROP TABLE IF EXISTS " + t)
+    cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in da)
+    conn.execute("CREATE TABLE %s AS SELECT ROW_NUMBER() OVER (ORDER BY entity, valid_from) AS dim_sk, entity, valid_from, valid_to, %s"
+                 " FROM current WHERE entity LIKE '%s:%%' AND approval='approved' GROUP BY entity, valid_from, valid_to" % (dt, cols, dim_kind))
+    conn.execute("CREATE INDEX %s_e ON %s (entity)" % (dt, dt))
+    fcols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in fa)
+    conn.execute("CREATE TABLE %s AS SELECT entity, %s, NULL AS dim_sk, NULL AS _dim_state FROM current WHERE entity LIKE '%s:%%'"
+                 " AND approval='approved' GROUP BY entity" % (ft, fcols, fact_kind))
+    for ent, key, at in conn.execute('SELECT entity, "%s", "%s" FROM %s' % (join_attr, anchor_attr, ft)).fetchall():
+        hits = conn.execute("SELECT dim_sk FROM %s WHERE entity = ? AND (valid_from IS NULL OR valid_from <= ?) AND"
+                            " (valid_to IS NULL OR ? < valid_to)" % dt, (key, at, at)).fetchall()
+        state = "ok" if len(hits) == 1 else ("conflict" if hits else "none")
+        conn.execute("UPDATE %s SET dim_sk = ?, _dim_state = ? WHERE entity = ?" % ft, (hits[0][0] if len(hits) == 1 else None, state, ent))
+    rows = [("surface:star", kk, v) for kk, v in (
+        ("tier", "S3"), ("form", "star"), ("sql_object", "%s|%s" % (ft, dt)), ("covers", "|".join(fa + da)),
+        ("covers_kinds", "%s|%s" % (fact_kind, dim_kind)), ("built_at", str(rev)), ("clocks", "current"),
+        ("approval_filter", "approved"), ("keeps_holds", "yes"), ("audience", audience),
+        ("assumes", "%s.*|%s.~spans" % (fact_kind, dim_kind)), ("star_anchor", anchor_attr), ("witness", "proposed"))]
+    admit_rows(conn, _next("star"), rows, learned_at, origin="observed", source="star-generator")
+    return rev
 
 
 # ---------------------------------------------------------------- profile and synthetic preview
@@ -905,6 +1175,7 @@ def export_model(conn, known_at, sample_requests=()):
         "operators": {"aggregations": ["sum", "count_distinct"], "combinators": ["ratio"], "refused": ["avg", "mean"],
                       "transforms": ["none", "month", "year", "left3"], "filters": ["equals"]},
         "sample_plans": [plan(conn, r, record=False) for r in sample_requests],
+        "keyset_grammar": "has(a) lacks(a) held(a) a=v a!=v a<v a<=v a>v a>=v a in (x|y) origin(a)=o approval(a)=p anyattr(key=value); and, or, not, ( )",
     }
 
 

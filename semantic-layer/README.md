@@ -1,6 +1,6 @@
 # Semantic layer (DRAFT)
 
-Part two of the semantic-layer work: **DERPYbase Studio**, a working developer interface for a semantic layer. Part one, the architecture and its reference code, is in [`docs/12-the-semantic-layer.md`](../docs/12-the-semantic-layer.md) and [`kernel/semantic_layer.py`](../kernel/semantic_layer.py). The UX design is in [`docs/13-semantic-layer-ux.md`](../docs/13-semantic-layer-ux.md).
+Part two of the semantic-layer work: **DERPYbase Studio**, a working developer interface for a semantic layer. Part one, the architecture and its reference code, is in [`docs/12-the-semantic-layer.md`](../docs/12-the-semantic-layer.md) and [`kernel/semantic_layer.py`](../kernel/semantic_layer.py). The UX design is in [`docs/13-semantic-layer-ux.md`](../docs/13-semantic-layer-ux.md). The **Power BI · Tableau** tab (import, author, export native files with a receipt) is in [`docs/14-studio-bi-roundtrip.md`](../docs/14-studio-bi-roundtrip.md) (draft).
 
 ```
 cd semantic-layer/ux

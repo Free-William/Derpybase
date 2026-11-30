@@ -1,0 +1,7 @@
+id,audience,effect,match,reason,decided_by,sensitivity,source
+rule:deny-unrecorded,*,deny-unrecorded,,"A row with no recorded sensitivity (blank, or held because its code is unknown) is withheld from every output: deny by default",spec 4.3; semantic layer Q1b,team,this experiment
+rule:public-sealed,audience:public,exclude-sensitivity,sealed,Sealed content is never published before its condition is met,decision:blind-build,team,this experiment
+rule:codex-planted,agent:codex,exclude-sensitivity,planted-detail,"A builder's brief carries no planted-case details. STATUS.md is public, so this keeps them out of the brief, not out of reach; the blind-build rule itself still binds",decision:blind-build,team,this experiment
+rule:codex-sealed,agent:codex,exclude-sensitivity,sealed,Sealed content stays out of a builder's brief until its condition is met,decision:blind-build,team,this experiment
+rule:argon-builder,agent:argon,exclude-sensitivity,builder-output,"The key writer's brief carries no builder outputs before reconciliation opens",decision:blind-build,team,this experiment
+rule:blind-allow,audience:blind-reviewer,allow-kinds,document question,"A blind reviewer's brief shows the documents and the questions and leaves out everything else: earlier findings, status evidence, the author's conclusions and hopes",starters/blind-review.md,team,this experiment

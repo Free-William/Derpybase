@@ -1,0 +1,4 @@
+id,audience,path,title,purpose,sensitivity,source
+brief:codex,agent:codex,project/briefs/codex.md,"Codex's brief: primary builder, Power BI layer, kernel reviewer","Start a fresh session on your current work: what you own, what's open, what you're waiting on, and the decisions and rules in force",team,this experiment
+brief:argon,agent:argon,project/briefs/argon.md,"Argon's brief: answer-key writer, comparison script, Tableau layer","Start a fresh session on your current work: what you own, what's open, what you're waiting on, and the decisions and rules in force",team,this experiment
+brief:blind-reviewer,audience:blind-reviewer,project/briefs/blind-reviewer.md,A blind reviewer's brief,"Review the public documents as a newcomer would, knowing nothing else about the project",team,starters/blind-review.md

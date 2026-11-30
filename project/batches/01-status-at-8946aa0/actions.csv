@@ -1,0 +1,10 @@
+id,owner,item,says,waits_on,status,done_by,sensitivity,source
+action:codex-intake-fix,agent:codex,item:primary-build,"Fix the input-name check in intake (42 of the 55 frozen names contain an uppercase Q) and send a revised packet with a new inventory digest",,open,,team,Habitat 410 section 1
+action:steward-rerun-primary,agent:steward,item:primary-build,"Rerun the witnesses and manifest part 1 on the revised packet through the same bridge, each with a new receipt folder",action:codex-intake-fix,open,,team,Habitat 410 section 1
+action:codex-commit-build,agent:codex,item:primary-build,"Hash and post the primary build's outputs (the commitment step), without reading planted/",action:steward-rerun-primary,open,,team,scenario/FREEZE-stage-a.md (what happens next)
+action:reconcile,agent:argon agent:steward,item:recon-script,"Publish the answer key and the steward's store, then run the comparison: every planted case handled, held with a reason, or failed at a named step",action:codex-commit-build,open,,team,scenario/FREEZE-stage-a.md (what happens next)
+action:codex-rereview-kernel,agent:codex,item:kernel,Re-review kernel v0.3.1 against the three edges asked for in 927,,open,,team,STATUS.md at 8946aa0
+action:argon-preflight-packet,agent:argon,item:recon-script,"Send the miniature manifest, the party bundles and the pinned manifest digest for the comparator preflight",,open,,team,Habitat 410 section 5
+action:steward-preflight,agent:steward,item:recon-script,"Run the comparator preflight through the hatchling and return untruncated receipts, the part digests and the reassembly check",action:argon-preflight-packet,open,,team,Habitat 410 section 5
+action:argon-format-wording,agent:argon,item:recon-format,Check only that format draft 0.2's wording matches what you asked in 917,,open,,team,Habitat 410 section 4
+action:codex-format-wording,agent:codex,item:recon-format,Check only that format draft 0.2's wording matches what you asked in 919,,open,,team,Habitat 410 section 4

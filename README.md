@@ -20,7 +20,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
-> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, and the steward's store is built and hash-committed. Codex's primary build is drafted and has had its first sandbox run (its four witnesses pass; its full export is waiting on a fix). The Power BI and Tableau layers haven't started, and nothing has yet run end to end through them. See [STATUS.md](STATUS.md).
+> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. <!--gen:readme-status-->Where each piece stands, computed from the project store as believed at 2026-11-30 19:49 UTC ([STATUS.md](STATUS.md) has the evidence): the design: proposed (merge 5); the starters: proposed; the scenario catalogue: proposed (v0.2); the stage-A decisions: frozen (revision 1.2); the stage-A inputs: run by its owner (r6); the reference kernel: checked independently (v0.3.1; by BEAST-Claude, Habitat 416: owner-reported; another machine, not a blind review); the cast: built; the stage-A answer key: hash-committed; Codex's primary build: proposed (packet v2); the Power BI layer: not started; the shadow build and Tableau layer: not started; the steward's store: run by its owner (v0.1); the reconciliation format: under review (draft 0.2); the comparison script: checked independently (v0.3; by DERPY-Claude (the steward), Habitat 412 (commons 935): invented miniature input only; Codex, commons 937: receipt verification, invented input only); stages B to D: not started; opening the layers in Power BI or Tableau: not started.<!--/gen:readme-status-->
 
 > **Using an AI tool that reads only a few files at a time?** Give it one file:
 > - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 80,000 tokens), or
@@ -41,7 +41,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, <!--gen:kernel-checks-->80<!--/gen:kernel-checks--> witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |
@@ -135,6 +135,7 @@ cast/                      the flagship's members: original puppet-world charact
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
+project/                   the project itself as rows: status, decisions and agent briefs, all generated (proposed)
 ```
 
 ## Licence

@@ -63,6 +63,7 @@ SEM_TERMS = {
     "audience": ("widest audience a surface was built for", "code", "public|internal|restricted"),
     "assumes": ("pipe-separated kind.attr pairs the surface assumes have one value per entity", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
+    "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
     "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when the star was built", "text", None),
     "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
     "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
@@ -181,7 +182,7 @@ CREATE VIEW sem_relationships AS
        _pivot("note:", ("subject", "note_kind", "note_text", "note_link")),
        _pivot("dimval:", ("dim_field", "dim_value", "label", "value_meaning")),
        _pivot("surface:", ("tier", "form", "sql_object", "covers", "covers_kinds", "built_at", "clocks",
-                           "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor")),
+                           "approval_filter", "keeps_holds", "audience", "assumes", "witness", "star_anchor", "witness_of")),
        _pivot("proposal:", ("subject", "proposed_attr", "proposed_value", "proposed_by")),
        P, P, P, P, P, P, len(P) + 1, P, P, P, P)
 
@@ -205,10 +206,14 @@ def data_revision(conn, known_at=None):
     return conn.execute(q, args).fetchone()[0]
 
 
-def hold_counts(conn, known_at, valid_on=None):
-    """Open holds per attribute as known at `known_at` (and, if given, for facts valid on `valid_on`)."""
+def hold_counts(conn, known_at, valid_on=None, kinds=None):
+    """Open holds per attribute as known at `known_at` (and, if given, for facts valid on `valid_on`), limited to the
+    entity kinds a question reads when `kinds` is given."""
     q = ("SELECT attr, code, COUNT(*) AS n FROM holds WHERE held_at <= ? AND (released_at IS NULL OR released_at > ?)")
     args = [known_at, known_at]
+    if kinds:
+        q += " AND (" + " OR ".join("entity LIKE ?" for _ in kinds) + ")"
+        args += [kk + ":%" for kk in sorted(kinds)]
     if valid_on:
         q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to > ?)"
         args += [valid_on, valid_on]
@@ -283,8 +288,15 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     return rev
 
 
-def set_witness(conn, surface, result, learned_at):
-    admit_rows(conn, _next("witness"), [(surface, "witness", result)], learned_at, origin="observed", source="witness")
+MIN_WITNESS = 2   # a surface-wide verdict needs at least this many applicable requests
+
+
+def set_witness(conn, surface, result, learned_at, built_at=None, applicable=0):
+    """Record a verdict bound to the build it checked (Codex 928): a rebuilt surface's old verdict no longer counts."""
+    rows = [(surface, "witness", result)]
+    if built_at is not None:
+        rows.append((surface, "witness_of", "%s|%d" % (built_at, applicable)))
+    admit_rows(conn, _next("witness"), rows, learned_at, origin="observed", source="witness")
 
 
 def witness(conn, surface, requests, learned_at):
@@ -293,13 +305,15 @@ def witness(conn, surface, requests, learned_at):
     bad, applicable = [], 0
     for req in requests:
         a = plan(conn, dict(req, force_surface="surface:tall"), record=False)
-        b = plan(conn, dict(req, force_surface=surface, witnessing=True), record=False)
+        b = plan(conn, dict(req, force_surface=surface), record=False, _witness=True)
         if b["status"] == "refused: no eligible surface":
             continue   # outside this surface's coverage contract: not evidence either way
         applicable += 1
         if (a["status"], a.get("rows"), a.get("holds")) != (b["status"], b.get("rows"), b.get("holds")):
             bad.append({"request": req, "s0": a.get("rows"), "surface": b.get("rows") or b["status"]})
-    set_witness(conn, surface, "failed" if bad else ("passed" if applicable else "proposed"), learned_at)
+    built = _rows(conn, "SELECT built_at FROM sem_surfaces WHERE entity = ?", (surface,))[0]["built_at"]
+    verdict = "failed" if bad else ("passed" if applicable >= MIN_WITNESS else "proposed")
+    set_witness(conn, surface, verdict, learned_at, built_at=built, applicable=applicable)
     return bad
 
 
@@ -337,8 +351,15 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         return None if req.get("explore") else "intake is unvalidated: exploration only, never a governed answer"
     if req.get("explore"):
         return "exploration requests read intake only"
-    if s["witness"] != "passed" and not req.get("witnessing"):
-        return "no passing equivalence witness against S0 (witness: %s)" % s["witness"]
+    if not req.get("_witness"):
+        if s["witness"] != "passed":
+            return "no passing equivalence witness against S0 (witness: %s)" % s["witness"]
+        if s["form"] != "tall":   # S0 is the reference; every other surface's verdict must belong to this build
+            of = (s.get("witness_of") or "|0").split("|")
+            if of[0] != s["built_at"]:
+                return "its witness checked build %s, not this build (%s)" % (of[0] or "none", s["built_at"])
+            if int(of[1]) < MIN_WITNESS:
+                return "its witness had %s applicable requests; at least %d are needed" % (of[1], MIN_WITNESS)
     if AUDIENCE[req["audience"]] > AUDIENCE[s["audience"]]:
         return "built for audience '%s', narrower than '%s'" % (s["audience"], req["audience"])
     if s["keeps_holds"] != "yes":
@@ -387,7 +408,7 @@ def _resolve(conn, name):
     return hits
 
 
-def plan(conn, req, record=True):
+def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_proposed=False):
     """The output gate. req: measures, dimensions, filters {field: value}, known_at, audience, and optionally preview,
     explore, force_surface. Returns a JSON-ready dict with steps, served_by, alternatives, rows, holds and receipt."""
     req = dict(req)
@@ -396,7 +417,18 @@ def plan(conn, req, record=True):
     req.setdefault("audience", "internal")
     known_at = req.get("known_at") or "9999-12-31T23:59:59Z"
     steps = []
-    out = {"request": {k2: v for k2, v in req.items() if k2 != "witnessing"}, "steps": steps}
+    req.pop("witnessing", None)
+    req.pop("_witness", None)
+    if req.pop("preview", None):   # Codex 928: a preview is never an answer; it has its own entry point
+        out = {"request": dict(req), "steps": [{"joint": "Q2 admit", "result": "refused", "read": "", "check": "preview is not an answer",
+                                                "detail": "use synthetic_preview() for proposed definitions"}]}
+        out["status"] = "refused: previews use synthetic_preview()"
+        return _finish(conn, out, record)
+    if _witness:
+        req["_witness"] = True   # internal only: set by the witness runner, never read from a caller's request
+    out = {"request": {k2: v for k2, v in req.items() if not k2.startswith("_")}, "steps": steps}
+    if _witness:
+        out["witness_run"] = True
 
     def step(joint, result, detail, read="", check=""):
         steps.append({"joint": joint, "result": result, "detail": detail, "read": read, "check": check})
@@ -407,8 +439,16 @@ def plan(conn, req, record=True):
 
     # Q1 resolve
     resolved, notes = {}, []
+    def readable(n):
+        sens = (field(conn, n) or {}).get("sensitivity")
+        return sens is None or AUDIENCE[sens] <= AUDIENCE[req["audience"]]   # None is refused at Q1b, by name
+
     for name in req["measures"] + req["dimensions"] + list(req["filters"]):
-        hits = _resolve(conn, name)
+        allh = _resolve(conn, name)
+        hits = [h for h in allh if readable(h)]   # Codex 928: never describe a field the audience can't read
+        if allh and not hits:
+            step("Q1 resolve", "refused", "'%s' is not readable by '%s'" % (name, req["audience"]), "sem_fields", "audience before diagnostics")
+            return stop("refused: audience")
         if len(hits) != 1:
             step("Q1 resolve", "held" if hits else "refused",
                  "'%s' matches %s" % (name, " and ".join(hits) if hits else "no field"), "sem_fields", "one name, one field (C8)")
@@ -421,10 +461,16 @@ def plan(conn, req, record=True):
     fields = {n: field(conn, n) for n in req["measures"] + req["dimensions"] + list(req["filters"])}
     out["fields"] = sorted(fields)
     step("Q1 resolve", "pass", ", ".join(sorted(fields)), "sem_fields", "one name, one field (C8)")
+    # Q1b audience: before Q2 to Q5 say anything about definitions, paths or pairings (Codex 928)
+    for n, f in fields.items():
+        if f["sensitivity"] is None:
+            step("Q1b audience", "refused", "%s has no sensitivity: deny by default" % n, "sem_fields", "spec 4.3")
+            return stop("refused: unresolved sensitivity")
+    step("Q1b audience", "pass", "every field readable by '%s'" % req["audience"], "sem_fields", "audience before diagnostics")
     # Q2 admit
     for n, f in fields.items():
-        if f["approval"] != "approved" and not req.get("preview"):
-            step("Q2 admit", "refused", "%s is %s; only a labelled preview may use it" % (n, f["approval"]), "sem_fields", "approved meaning")
+        if f["approval"] != "approved" and not _allow_proposed:
+            step("Q2 admit", "refused", "%s is %s; only a labelled synthetic preview may use it" % (n, f["approval"]), "sem_fields", "approved meaning")
             return stop("refused: unapproved definition")
         if not f["meaning"]:
             step("Q2 admit", "refused", "%s has no meaning" % n, "dictionary", "approved meaning")
@@ -450,8 +496,8 @@ def plan(conn, req, record=True):
                 if fields[child]["hierarchy_parent"] != parent:
                     step("Q2 admit", "refused", "%s doesn't roll up to %s (no hierarchy_parent row)" % (child, parent), "sem_fields", "hierarchy")
                     return stop("refused: not a hierarchy")
-    step("Q2 admit", "pass" if not req.get("preview") else "preview", "definitions complete and %s" %
-         ("approved" if not req.get("preview") else "possibly proposed (labelled preview)"), "sem_fields, dictionary", "C3, spec 4.3")
+    step("Q2 admit", "pass" if not _allow_proposed else "preview", "definitions complete and %s" %
+         ("approved" if not _allow_proposed else "possibly proposed (synthetic preview only)"), "sem_fields, dictionary", "C3, spec 4.3")
     # Q3 bind time
     rev_k, rev_now = data_revision(conn, known_at), data_revision(conn)
     step("Q3 bind time", "pass", "known at %s = data revision %d (now %d)" % (known_at, rev_k, rev_now), "store", "two clocks")
@@ -495,19 +541,17 @@ def plan(conn, req, record=True):
             step("Q5b key set", "refused", ks["status"], "store", "Boolean key filter")
             return stop("refused: key set (%s)" % ks["status"])
         kind = req["keyset"]["kind"]
+        if ks.get("exploration") and not req.get("explore"):
+            step("Q5b key set", "refused", "the key set reads proposed provenance: exploration only", "store", "governed universe")
+            return stop("refused: key set is exploration only")
         req["_keyset"] = {"kind": kind, "table": ks["table"], "via": None if kind == fact else joins[kind]}
         out["keyset"] = {k2: ks[k2] for k2 in ("kind", "expr", "count", "of", "atoms", "attrs")}
         out["keyset"]["applied_as"] = "keyset semi-join on %s" % ("the fact key" if kind == fact else joins[kind])
         step("Q5b key set", "pass", "%d %s keys match %s" % (ks["count"], kind, ks["expr"]), "store (tall)", "Boolean key filter")
-    # Q6 filter (before any surface is chosen or SQL compiled)
-    for n, f in fields.items():
-        if f["sensitivity"] is None:
-            step("Q6 filter", "refused", "%s has no sensitivity: deny by default" % n, "sem_fields", "spec 4.3")
-            return stop("refused: unresolved sensitivity")
-        if AUDIENCE[f["sensitivity"]] > AUDIENCE[req["audience"]]:
-            step("Q6 filter", "refused", "%s is %s; audience is %s" % (n, f["sensitivity"], req["audience"]), "sem_fields", "audience")
-            return stop("refused: audience")
-    step("Q6 filter", "pass", "every field readable by '%s'" % req["audience"], "sem_fields", "audience before surface")
+    # Q6 filter: settled at Q1b, before any field was described, path drawn or key counted
+    step("Q6 filter", "pass", "every field readable by '%s' (checked at Q1b)" % req["audience"], "sem_fields", "audience before surface")
+    if _gate_only:
+        return stop("gate passed (no surface chosen, nothing read)")
     # Q7 choose surface
     need_attrs = {f["source_attr"] for f in fields.values()} | set(joins.values()) | {fields[req["measures"][0]]["period_anchor"]}
     alts = []
@@ -547,8 +591,10 @@ def plan(conn, req, record=True):
             step("Q8 compile and run", "held", "tree conflicts: %s" % out["graph"]["conflicts"][:3], "", "each child has one parent")
             return stop("held: hierarchy conflict")
     step("Q8 compile and run", "pass", "%d rows from %s" % (len(rows), s["sql_object"]), s["sql_object"], "typed operators only")
-    hc = [h for h in hold_counts(conn, known_at) if h["attr"] in {f["source_attr"] for f in fields.values()}]
+    hc = [h for h in hold_counts(conn, known_at, kinds=kinds) if h["attr"] in {f["source_attr"] for f in fields.values()}]
     out["holds"] = hc
+    out["holds_scope"] = ("open holds on %s for the fields asked, as known at the cutoff; not yet narrowed to filters, key sets "
+                          "or validity windows, so treat the held slice as possibly wider than this question" % ", ".join(sorted(kinds)))
     caveats = _rows(conn, "SELECT subject, kind, text FROM sem_context WHERE approval='approved' AND kind IN ('caveat','breaks')"
                           " AND subject IN (%s)" % ",".join("?" * len(fields)), ["field:" + n for n in fields])
     out["caveats"] = caveats
@@ -607,16 +653,49 @@ def model_graph(conn):
     return {"nodes": list(nodes.values()), "edges": edges}
 
 
+class Joints:
+    """The ordered-joint runner shared by the output-side gates (plan, key_filter): each joint cites what it read and
+    what it checked; a refusal or hold stops the run; the receipt is always written, in the kernel's receipts table and
+    step format, with the versions the answer depended on. Follow-up 12: the kernel's admit() is the next user, once
+    Codex's review of the kernel (927) settles; until then the two gates share the receipt writer and format only."""
+
+    def __init__(self, conn, prefix, record=True, final="Q9 receipt"):
+        self.conn, self.prefix, self.record, self.final = conn, prefix, record, final
+        self.steps = []
+
+    def step(self, joint, result, detail, read="", check=""):
+        self.steps.append({"joint": joint, "result": result, "detail": detail, "read": read, "check": check})
+        return result not in ("refused", "held")
+
+    def finish(self, out, status, versions):
+        run_id = _next(self.prefix)
+        out.update(status=status, receipt=run_id, versions=versions, steps=self.steps)
+        if self.record:
+            k._receipts(self.conn, run_id, [(st["joint"], st["read"], "", st["check"], st["result"], st["detail"]) for st in self.steps] +
+                        [(self.final, "", "receipts", "never skipped", "pass", "%s; %s" % (status, json.dumps(versions, sort_keys=True)))])
+        self.steps.append({"joint": self.final, "result": "pass" if self.record else "not recorded (internal)",
+                           "detail": status, "read": "", "check": "never skipped"})
+        return out
+
+
+def _versions(conn, known_at, audience):
+    kat = known_at or "9999-12-31T23:59:59Z"
+    return {"data_cutoff": known_at or "now", "data_revision": data_revision(conn, kat), "definition_revision": definition_revision(conn),
+            "definitions_read": "current (draft limit)", "holds_as_of": known_at or "now", "audience": audience}
+
+
+def definition_revision(conn):
+    """The newest dictionary or semantic-model row (definitions are read as current: a stated draft limit)."""
+    return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE entity LIKE 'term:%' OR entity LIKE 'field:%'"
+                        " OR entity LIKE 'edge:%' OR entity LIKE 'note:%' OR entity LIKE 'surface:%'").fetchone()[0]
+
+
 def _finish(conn, out, record):
-    run_id = _next("query")
-    out["receipt"] = run_id
+    j = Joints(conn, "query", record)
+    j.steps = out["steps"]
+    j.finish(out, out["status"], _versions(conn, out["request"].get("known_at"), out["request"].get("audience", "internal")))
     if record:
-        k._receipts(conn, run_id, [(s["joint"], s["read"], "", s["check"], s["result"], s["detail"]) for s in out["steps"]] +
-                    [("Q9 receipt", "", "receipts", "never skipped", "pass", out["status"])])
-        conn.executemany("INSERT INTO sem_usage VALUES (?,?)",
-                         [(run_id, f) for f in out.get("fields", [])])
-    out["steps"].append({"joint": "Q9 receipt", "result": "pass" if record else "not recorded (internal)",
-                         "detail": out["status"], "read": "", "check": "never skipped"})
+        conn.executemany("INSERT INTO sem_usage VALUES (?,?)", [(out["receipt"], f) for f in out.get("fields", [])])
     return out
 
 
@@ -765,7 +844,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
     any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
-    attrs, atoms = set(), []
+    attrs, atoms, flags = set(), [], {}
     try:
         toks = _tokens(expr)
     except ValueError as e:
@@ -795,6 +874,11 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
             fn, arg = m.group(1).lower(), m.group(2).strip()
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
+                # Codex 928: resolve which attributes the metadata selects, so the audience check covers them
+                attrs.update(r[0][5:] for r in conn.execute(
+                    "SELECT DISTINCT t.entity FROM current t WHERE t.entity LIKE 'term:%' AND t.attr = ? AND t.value = ?"
+                    " AND EXISTS (SELECT 1 FROM current b WHERE b.entity LIKE ? AND b.attr = substr(t.entity, 6))",
+                    (key, val, kind + ":%")))
                 sql = ("SELECT DISTINCT b.entity FROM %s b JOIN current t ON t.entity = 'term:' || b.attr AND t.attr = %s AND t.value = %s"
                        % (base, param(key), param(val)))
                 atoms.append((tok, sql))
@@ -811,7 +895,11 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
                 if take() != "=":
                     raise ValueError("%s(...) needs = value" % fn)
                 col = "origin" if fn == "origin" else "approval"
-                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s = %s" % (any_base, param(arg), col, param(take()))
+                want = take()
+                if fn == "approval" and want != "approved":
+                    flags["exploration"] = True   # Codex 928: proposed provenance is exploration, never a governed filter
+                src = base if fn == "origin" else any_base
+                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s = %s" % (src, param(arg), col, param(want))
                 tok = "%s %s" % (tok, toks[pos["i"] - 1])
             atoms.append((tok, sql))
             return sql
@@ -883,7 +971,10 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
     counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in atoms]
     sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
     return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts, "attrs": sorted(attrs),
-            "sample": sample, "table": table, "sql": sql, "label": "governed key set (tall side)"}
+            "sample": sample, "table": table, "sql": sql, "exploration": bool(flags.get("exploration")),
+            "label": "exploration key set (reads proposed provenance)" if flags.get("exploration") else "governed key set (tall side)",
+            "universe": "approved %s rows as of %s%s; 'lacks' and 'not' are relative to the keys with at least one approved row"
+                        % (kind, known_at, " valid on " + valid_on if valid_on else "")}
 
 
 def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_on=None, record=True):
@@ -917,16 +1008,20 @@ def key_filter(conn, entity_kind, expr, cutoff=None, audience="internal", valid_
                 text = "(%s) %s" % (text, {"AND": "and " + atom_s, "OR": "or " + atom_s, "AND NOT": "and not " + atom_s}[op])
         expr = text
     ks = keyset(conn, expr, entity_kind, known_at=cutoff, audience=audience, valid_on=valid_on)
-    run_id = _next("keyset")
-    if record:
-        k._receipts(conn, run_id, [("K1 read grammar", "", "", "atoms, and/or/not", "pass" if ks["status"] == "ok" or "read" not in ks["status"] else "refused", expr),
-                                   ("K2 audience", "sem_fields", "", "every attribute readable", "pass" if ks["status"] == "ok" else "refused", ks["status"]),
-                                   ("K3 evaluate", "store (approved, as of cutoff)", ks.get("table", ""), "set operations", "pass" if ks["status"] == "ok" else "skipped",
-                                    "%s of %s keys" % (ks.get("count"), ks.get("of")))])
-    out = {"status": ks["status"], "kind": entity_kind, "expr": expr, "cutoff": cutoff, "receipt": run_id}
+    j = Joints(conn, "keyset", record, final="K4 receipt")
+    bad_read = ks["status"].startswith("can't read")
+    j.step("K1 read grammar", "refused" if bad_read else "pass", ks["status"] if bad_read else expr, "", "atoms, and/or/not")
+    if not bad_read:
+        ok = j.step("K2 audience", "pass" if ks["status"] == "ok" else "refused", ks["status"] if ks["status"] != "ok" else
+                    "readable: %s" % ", ".join(ks["attrs"]), "sem_fields", "every attribute readable, before any count")
+        if ok:
+            j.step("K3 evaluate", "pass", "%s of %s keys%s" % (ks["count"], ks["of"], " (exploration)" if ks["exploration"] else ""),
+                   "store (approved, as of cutoff)", "set operations")
+    out = j.finish({"kind": entity_kind, "expr": expr, "cutoff": cutoff}, ks["status"], _versions(conn, cutoff, audience))
     if ks["status"] == "ok":
         out.update(keys=[r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity" % ks["table"])],
-                   count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"],
+                   count=ks["count"], of=ks["of"], atoms=ks["atoms"], attrs=ks["attrs"], universe=ks["universe"],
+                   exploration=ks["exploration"],
                    plan_keyset={"kind": entity_kind, "expr": expr, "valid_on": valid_on})
     return out
 
@@ -1010,8 +1105,9 @@ def synthetic_preview(conn, req, effort=1, prof=None, seed=7):
     show what the real answer would refuse."""
     import random
     rnd = random.Random(seed)
-    gate = plan(conn, dict(req, force_surface="surface:intake", explore=True, preview=req.get("preview")), record=False)
-    refused = [s for s in gate["steps"] if s["result"] in ("refused", "held") and s["joint"] < "Q7"]
+    gate = plan(conn, {k2: v for k2, v in req.items() if k2 != "preview"}, record=False, _gate_only=True,
+                _allow_proposed=bool(req.get("preview")))
+    refused = [s for s in gate["steps"] if s["result"] in ("refused", "held")]
     if refused:
         return {"status": "synthetic preview refused: " + refused[0]["detail"], "synthetic": True, "rows": []}
     prof = prof or profile(conn, req.get("audience", "internal"))

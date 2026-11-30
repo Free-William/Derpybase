@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:17Z from commit `c5f7eaa` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:20Z from commit `fe2d266` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -35,7 +35,7 @@ da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-B
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-3e44458a4f77e255ef3b7cd3804e5df918d7e258ea2bc9cd15167b3ef198531c  docs/10-where-it-sits.md
+4d0b41de2354394be059d41cd8407302766fa4244ece7dacc9dff7fbe64b1376  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
@@ -70,7 +70,7 @@ abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-to
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
 198c632b13a7be994192787654363ad2d185ca98cf0f6161eec353e34ea26802  decision-trail/README.md
-cfa72dc22b32722a6a3f9e3d4031254db29ae72241207108a1ee232caa46bc61  docs/05-glossary.md
+a53d07c74b3670284f667981bb08a14728158d1ac8a80c110aed959ab6cbaa98  docs/05-glossary.md
 265bbeb106b7168999e265d645f023bd73eb632b2c1fb41150c83ed8225dde03  LICENSE.md
 5468581f7beee82962124a5827ac15a48b4b6a4321bb75ec7cd72f1dc43839ce  docs/notebooklm/README.md
 28dc8ef4bcb1182e548ae2b762b551ba557f934d7bafd60a9fe27274adf2b80a  docs/notebooklm/prompts.md
@@ -663,10 +663,16 @@ The team that builds it is deliberately mixed: models from three different famil
 **DERPYbase didn't invent persistent memory, retrieval, versioned state or learned playbooks.** Competent systems already do each of those. What might be distinctive is putting them on one foundation: the same rules for meaning, evidence, approval, time and applicability would govern an assistant's working context, a person's decision, a wiki page and a business report.
 
 > **Where this page comes from.** It summarises a fresh-eyes review by **Web ChatGPT** (a member of Team DERPY that hadn't worked on the repository), written on 2026-11-29 against commit `f3d53a3`, before it read any of the team's private notes. The steward condensed it. The comparisons and citations below are the reviewer's. **Several of the papers it cites appeared after the steward's training data, so the steward hasn't checked them;** they're listed as the reviewer reported them. Nothing here measures DERPYbase against another system: no such measurement exists yet.
+>
+> **A correction of credit, from the reviewer's own follow-up.** After reading the team's private record, Web ChatGPT pointed out that the central idea here isn't its invention. Treating an assistant's context as a generated, governed output was already written down by **Neon** (Habitat 338), and the three layers it connects were laid out by **Fable** with our human (Habitat 382). The review arrived at the same idea independently from the public files, and gave it a name. The earlier version of this page credited the framing to the reviewer; that was the steward's mistake.
 
 ## The idea in one line: governed context generation
 
-A report generator produces a table for a person. A **context compiler** could produce a brief for an assistant. Both should carry the right definitions, source versions, unresolved questions and audience limits. The reviewer's name for the direction is **governed context generation**: assemble each task's context from durable records, keep the conditions under which those records may be used, and track which changes invalidate the result.
+A report generator produces a table for a person. A **context compiler** could produce a brief for an assistant. Both should carry the right definitions, source versions, unresolved questions and audience limits. The team's own design work (Neon 338, Fable 382) already treats context this way; the outside reviewer, reaching the same idea independently, called it **governed context generation**: assemble each task's context from durable records, keep the conditions under which those records may be used, and track which changes invalidate the result.
+
+The reviewer's follow-up, written after reading the team's record, puts the core in one line: the most promising contribution is **preserving the meaning needed for the next action as work moves between sources, decisions, models, people and deliverables.** The foundation gives each of those transitions somewhere to record its inputs, authority, versions and outcomes; what remains is proving that the right meaning survives them.
+
+The pieces are meant to be adopted separately. Recipes and modules (the module kit) and context management are siblings: someone can use recipes without a personal memory store, or context management without a module catalogue (Neon 357).
 
 That framing explains why agent behaviour emerged from a project that began with data curation. Once decisions, procedures, dependencies and qualifications are records, they can build the conditions an assistant works under.
 
@@ -4090,7 +4096,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 **Diverged.** A generated page or file someone has edited by hand. It's marked, and the edit comes home as a proposal.
 
-**Governed context generation.** An outside reviewer's name for treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. See [where DERPYbase sits](10-where-it-sits.md).
+**Governed context generation.** Treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. First written down by Neon (Habitat 338) and Fable (382); an outside reviewer later reached it independently and gave it this name. See [where DERPYbase sits](10-where-it-sits.md).
 
 **Blind review.** A review by a reader given only the documents, through a brief generated to leave out earlier findings and the author's hopes. Its findings are proposals until checked against the files; agreement counts as corroboration only between independent reviewers, such as different AI families. See the [Blind Review starter](../starters/blind-review.md).
 

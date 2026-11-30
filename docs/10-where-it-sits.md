@@ -76,7 +76,10 @@ A tall table grows fast, and the bitemporal queries on it are heavier than on a 
 - partition by time or attribute, and move superseded rows to cheaper storage;
 - keep a few hot, common attributes wide, with the long tail in the tall table;
 - materialise wide, pivoted views for the tools that expect them;
-- use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
+- use columnar engines, with indexes on (attribute, value) and (entity, attribute, time);
+- **virtualise staging:** read a sloppy spreadsheet or a source extract through a view, without copying it in.
+
+That last one is a lever, and it separates two decisions that are easy to conflate: *admitting* a value and *copying* it. The gate, the dictionary, holds and receipts all work through the view. How much of the source becomes physical rows is set separately, and can change as needs do. Often most of the data never needs to leave its source; only what's decided, keyed and approved comes home. That matches the spec's "cleanup happens in staging; the keys and decisions come home" (C2) and the [side door](../starters/side-door.md). An early ETL step can make the call per source. The spec's default of a physical intake table (C1's companion half) is under team review in this light. Decades of data-engineering practice cover each of these techniques; none of them is new here.
 
 The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 

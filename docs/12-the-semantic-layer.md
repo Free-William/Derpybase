@@ -2,7 +2,7 @@
 
 **A design exploration of what a DERPYbase semantic layer could look like if it worked like the middle on the way in: definitions as governed rows, several physical shapes of the same facts, a planner that picks between them without ever changing the answer, and a page of context for every field and every dimension value.**
 
-> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 11 witness tests (43 checks) that pass when the steward runs them (sections 12 and 15). It hasn't been reviewed or run by anyone else, and nothing measures DERPYbase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
+> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 13 witness tests (69 checks) that pass when the steward runs them (sections 12, 15 and 18). It hasn't been reviewed or run by anyone else, and nothing measures DERPYbase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
 
 ## 0. What our human asked for
 
@@ -280,6 +280,7 @@ The interface is being built as a working semantic layer, not a mockup, in a sep
 | **Edits** | `propose()`: a proposed `proposal:` record; the approved value stays current until `accept_proposal()` records a decision |
 | **Trees, flows and the model graph** | `plan(shape=tree or flow)` and `model_graph()` (section 8) |
 | **Previews** | `profile()` and `synthetic_preview()` (section 9) |
+| **Boolean key filters** (the hybrid) | `key_filter()` and `plan(keyset=...)` (section 18) |
 
 **The studio runs on store rows.** [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) puts the studio's drafted dictionary through the kernel's gate, generates the studio's `sem_*` shapes back from the store, checks that the round trip matches exactly, and rebuilds the app from that model. Its first run caught prose additivity values the gate held ([part two](13-semantic-layer-ux.md)).
 
@@ -363,7 +364,7 @@ These came up while drafting, building or researching. None is decided.
 
 ## 15. Witnesses
 
-Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/test_semantic_layer.py`](../kernel/test_semantic_layer.py) (11 tests, 43 checks, all passing when the steward ran them on 2026-11-30; not yet run or reviewed by anyone else).
+Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/test_semantic_layer.py`](../kernel/test_semantic_layer.py) (13 tests, 69 checks, all passing when the steward ran them on 2026-11-30; not yet run or reviewed by anyone else).
 
 1. **Equivalence before routing** (implemented). A surface built on an older revision is ineligible for a request that needs the current one, and the receipt says why.
 2. **Shape change drops a surface** (implemented). A member's plan changes on its own date; the dated wide view leaves routing, and forcing it is refused.
@@ -375,6 +376,9 @@ Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/t
 8. **Trees and flows add up** (implemented). Tree widths equal the table total; a flow of a distinct count is refused; a tree over a pair with no hierarchy row is refused.
 9. **Synthetic is labelled and gated** (implemented). Effort 2 uses only combinations that occur; a preview refuses what the answer would refuse.
 10. **Edits come home as proposals** (implemented). The approved label stays current until a decision accepts the change.
+11. **Key sets are exact sets** (implemented). `and` equals a hand-written intersection; `not` is the exact complement; `lacks(x)` equals `not has(x)`; a restricted attribute, an attribute no field describes, or bad grammar is refused; the interface's list form gives the same set as the text form, with a receipt.
+12. **A key set never changes how a surface answers** (implemented). The same key set gives the same rows on S0, S1, S2, S3 and the star; the rollup steps aside because it has no keys; a restricted key set refuses the whole query.
+13. **A star is exact or it doesn't serve** (implemented). A star keyed on `paid_date` is not eligible for a measure dated by `service_from`, and says so; a star with one surrogate key pointed at the wrong member row fails its witness and leaves routing.
 
 ## 16. A way to start small
 
@@ -392,3 +396,42 @@ Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/t
 - **Should a pairing violation be a refusal or a hold?** This page says refusal, with the reason. A labelled override would be a scoped decision (spec 11.1).
 - **Small-count suppression** belongs to the audience zone's rules; whether the core should name it is open.
 - **Should synthetic previews ever be shareable?** This draft says no: they're for building, not for showing.
+
+## 18. The hybrid: Boolean key sets on the tall side, a star on the other
+
+> "We also want to add our hybrid architecture where we have a Derpybase style architecture that uses the metadata from the attributes and the values themselves to filter keys... (it'll be very Boolean), and it can integrate directly with a star or datamart." (our human, 2026-11-30)
+
+The tall store is good at one question a star is bad at: *which keys have, or lack, a value or a piece of metadata?* "Members in ZIP3 022 with no recorded plan, whose ZIP3 was inferred" is three probes on a tall table and an awkward pile of nullable columns on a wide one. A star is good at the opposite: summing facts by dimension rows. The hybrid uses each for what it's good at, inside the same gate.
+
+**1. Key sets** (`keyset()`, and `key_filter()` for the interface). A small Boolean grammar, evaluated as of the knowledge cutoff over approved rows, compiled to set operations (INTERSECT, UNION, EXCEPT), so `not` and `lacks` are exact on a store where absence is a missing row:
+
+| Atom | Keys where |
+|---|---|
+| `has(a)`, `lacks(a)` | the entity has (or has no) approved value for `a` |
+| `held(a)` | a fact about `a` is held at the gate |
+| `a = v`, `a != v`, `a < v` (and `<=`, `>`, `>=`), `a in (x\|y)` | the value matches; numbers compare as numbers when the dictionary types them so |
+| `origin(a) = inferred`, `approval(a) = proposed` | the row's provenance matches: **metadata as a value** |
+| `anyattr(unit=USD)` | the entity has any attribute whose dictionary entry says so |
+
+Combined with `and`, `or`, `not` and parentheses. Every attribute an atom reads must be readable by the audience, through the fields that use it; an attribute no field describes is denied by default. The result carries the count, the count for each atom (for the interface to draw as a Venn or funnel), and, through `key_filter()`, a receipt.
+
+**2. A generated star** (`build_star()`). A dated member dimension with one surrogate key per entity and validity span, and a fact table whose rows carry the surrogate of the member row valid on the anchor date, chosen once at build. A gap or a conflict is recorded on the fact row, never resolved by guess, so the star returns the same `(none on anchor date)` and `(conflict)` labels as S0. It registers as surface `form: star` with a coverage contract that adds `star_anchor`, the date it keyed on. It's a surface like any other: proposed until its witness passes, ineligible once stale, and ineligible for any measure dated by a different attribute.
+
+**3. Joined in the planner** (`plan(req)` with `req["keyset"] = {"kind", "expr"}`). A new joint, **Q5b key set**, evaluates the key set after pairings and before the audience check and surface choice. A key set on another kind (members, for a claims measure) needs the same single, non-fanning path as a dimension (Q4). The compiler adds one semi-join (`key IN key set`) to whichever surface Q7 picks. A rollup has no keys, so it steps aside and says why. `served_by.keyset` reads `keyset semi-join on member_key`, and the plan's `keyset` block carries the expression, counts and atoms.
+
+```
+plan({"measures": ["paid_amount"], "dimensions": ["plan_code"],
+      "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}})
+Q5b key set: 1 member keys match zip3 = 022 and sex = F
+served by surface:star (S3, star); not the rollup: "a rollup has no keys, so a key set can't filter it"
+```
+
+**What the draft showed** (stage-A Heronwood rows): the same key set gives identical rows on S0, S1, S2, S3 and the star. After the invented later batch, the star predates the data and the planner falls back to S0 with the same answer. A star deliberately keyed on the paid date is refused for service-dated measures.
+
+**Worth following up**, in addition to section 14:
+- **A real inverted index** (attribute, value, key) for interactive key filtering. The draft uses the store's (entity, attr) and (attr, entity) indexes, which is fine at stage-A size and not measured beyond it.
+- **Key sets as named, governed objects** (a `keyset:` entity with an owner and approval), so a cohort used in a dashboard has a page and a history, like a field.
+- **Key sets over time:** the draft can evaluate on one valid-time date (`valid_on`); "members who were ever in plan X" needs a span form.
+- **Emitting the star** to an external mart through an emitter (section 6), with the star's contract as its loss contract.
+- **More than one dimension per star,** and conformed dimensions shared across stars, which is where stitch queries (follow-up 2) meet the hybrid.
+

@@ -28,7 +28,7 @@ Q = {"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"]}
 
 def t1_witnesses_and_equivalence():
     conn, wit = fresh()
-    check("all four tuned surfaces pass their witness", all(not bad for bad in wit.values()))
+    check("all tuned surfaces pass their witness", all(not bad for bad in wit.values()))
     base = sl.plan(conn, dict(Q, force_surface="surface:tall"), record=False)
     for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:paid_by_service_month_form"):
         r = sl.plan(conn, dict(Q, force_surface=s), record=False)
@@ -159,6 +159,72 @@ def t11_trees_and_flows():
     g = sl.model_graph(conn)
     check("model graph has folders, kinds and the join", {"folder", "entity_kind", "field"} <= {n["type"] for n in g["nodes"]}
           and any(e["kind"] == "joins" for e in g["edges"]))
+
+
+def t12_boolean_key_sets():
+    conn, _ = fresh()
+    ks = sl.keyset(conn, "zip3 = 022 and sex = F", "member")
+    by_hand = {r[0] for r in conn.execute("SELECT a.entity FROM current a JOIN current b ON a.entity = b.entity WHERE a.attr='zip3'"
+                                          " AND a.value='022' AND b.attr='sex' AND b.value='F' AND a.approval='approved'"
+                                          " AND b.approval='approved'")}
+    check("and is set intersection", set(r[0] for r in conn.execute("SELECT entity FROM " + ks["table"])) == by_hand)
+    a = sl.keyset(conn, "has(plan_code)", "member")
+    n = sl.keyset(conn, "not has(plan_code)", "member")
+    check("not is the exact complement", a["count"] + n["count"] == a["of"])
+    check("lacks(x) equals not has(x)", sl.keyset(conn, "lacks(bill_kind)", "hwclm")["count"] == sl.keyset(conn, "not has(bill_kind)", "hwclm")["count"])
+    check("each atom reports its own count", [x["atom"] for x in ks["atoms"]] == ["zip3 = 022", "sex = F"])
+    check("numbers compare as numbers", sl.keyset(conn, "paid_delta < 0", "hwclm")["count"] ==
+          conn.execute("SELECT COUNT(DISTINCT entity) FROM current WHERE attr='paid_delta' AND CAST(value AS REAL) < 0").fetchone()[0])
+    # known-bad: a restricted attribute, or one no field describes, must never filter keys for a narrower audience
+    check("restricted attribute refused", sl.keyset(conn, "birth_date < 1960-01-01", "member")["status"] != "ok")
+    check("restricted attribute allowed for restricted audience",
+          sl.keyset(conn, "birth_date < 1960-01-01", "member", audience="restricted")["status"] == "ok")
+    check("attribute without a field is denied by default", "deny" in sl.keyset(conn, "crosswalk_id = x", "member")["status"])
+    check("bad grammar refused, not guessed", sl.keyset(conn, "zip3 = 022 and (sex = F", "member")["status"] != "ok")
+    # The list form the interface sends compiles to the same set.
+    lf = sl.key_filter(conn, "member", [{"op": "AND", "attribute": "zip3", "value": "022"},
+                                        {"op": "AND NOT", "attribute": "sex", "value": "M"}])
+    tf = sl.keyset(conn, "zip3 = 022 and not sex = M", "member")
+    check("list form equals text form", lf["count"] == tf["count"] and lf["receipt"])
+    check("key_filter writes a receipt", conn.execute("SELECT COUNT(*) FROM receipts WHERE run_id = ?", (lf["receipt"],)).fetchone()[0] == 3)
+    # Into the planner: the same answer on every eligible surface, and the rollup steps aside.
+    req = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}
+    base = sl.plan(conn, dict(req, force_surface="surface:tall"), record=False)
+    for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:star"):
+        check("key set gives the same rows on %s" % s, sl.plan(conn, dict(req, force_surface=s), record=False)["rows"] == base["rows"])
+    r = sl.plan(conn, req)
+    check("rollup steps aside for a key set", r["served_by"]["form"] != "rollup" and
+          "no keys" in [x for x in r["alternatives"] if x["form"] == "rollup"][0]["reason"])
+    check("served_by names the semi-join", "semi-join" in r["served_by"]["keyset"])
+    full = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"]}, record=False)
+    check("the key set narrows the answer", sum(x["paid_amount"] for x in r["rows"]) < sum(x["paid_amount"] for x in full["rows"]))
+    check("a restricted key set refuses the whole query",
+          sl.plan(conn, dict(req, keyset={"kind": "member", "expr": "birth_date < 1960-01-01"}))["status"].startswith("refused: key set"))
+    demo.later_batch(conn)
+    check("held(attr) finds keys with a held fact", sl.keyset(conn, "held(bill_kind)", "hwclm")["count"] == 1)
+
+
+def t13_generated_star():
+    conn, _ = fresh()
+    q = {"measures": ["claim_count"], "dimensions": ["plan_code", "zip3"]}
+    r = sl.plan(conn, q)
+    check("the star serves joins when it's cheapest", r["served_by"]["surface"] == "surface:star")
+    check("star keeps the gap label", any(x["plan_code"] == "(none on anchor date)" for x in
+                                          sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"]})["rows"]))
+    # known-bad 1: a star keyed on the wrong date must not answer a measure dated by another
+    sl.build_star(conn, "hwclm", "member", "paid_date", "member_key", demo.SURFACES_AT)
+    sl.witness(conn, "surface:star", demo.WITNESS_REQUESTS, demo.SURFACES_AT)
+    r = sl.plan(conn, q)
+    check("star keyed on paid_date doesn't serve a service-dated measure", r["served_by"]["surface"] != "surface:star")
+    alt = [a for a in r["alternatives"] if a["surface"] == "surface:star"][0]
+    check("and says which date it was keyed on", "paid_date" in alt["reason"])
+    # known-bad 2: a star with one surrogate key pointed at the wrong row fails its witness
+    sl.build_star(conn, "hwclm", "member", "service_from", "member_key", demo.SURFACES_AT)
+    conn.execute("UPDATE star_fact_hwclm SET dim_sk = (SELECT MAX(dim_sk) FROM star_dim_member) WHERE entity = "
+                 "(SELECT MIN(entity) FROM star_fact_hwclm WHERE dim_sk IS NOT NULL AND dim_sk <> (SELECT MAX(dim_sk) FROM star_dim_member))")
+    bad = sl.witness(conn, "surface:star", demo.WITNESS_REQUESTS, demo.SURFACES_AT)
+    check("a wrong surrogate key fails the witness", bool(bad))
+    check("and a failed star never serves", sl.plan(conn, q)["served_by"]["surface"] != "surface:star")
 
 
 if __name__ == "__main__":

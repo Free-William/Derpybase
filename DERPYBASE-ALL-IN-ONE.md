@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T00:37Z from commit `4625036` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T00:40Z from commit `6fdde90` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -28,9 +28,9 @@
 ## Sources (path and SHA-256)
 
 ```
-8d9be7265d35129c9bdf8fe4fe3bdc4083e72449835259a232b1b3a3a6890757  AGENTS.md
-ab01eff8c09bb04c0d1d48955380bd7dc1baa597fcc446c34f6ce3c7205f3a04  README.md
-9953813f183f07b55bf79321a576ec56e86da1d86905709aadd7ad069ffb9e04  DERPYBASE-IN-BRIEF.md
+de99fa22b97406db9bc2f17fdcd97df3f81a603e8aea4711188ec3c64a67c95e  AGENTS.md
+c18cae7312c590a2e51e66a67afab4201ef5be0f4f28fd0895f41e03a34367e0  README.md
+71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
 5b1f213af9628581ce4d666724cee2d0efbc643f5d3adec785b71ca61bf0fd39  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
@@ -43,11 +43,11 @@ f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/ch
 7beb9b99baa1592f318e3e51ef4d5d633727592716e4c082ad17ef6feaa1a644  kernel/README.md
 ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
-d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/README.md
+27569e6dd8a5c45fb3d34e8afee25f170675d843fda75172e160cf4aead7c22d  starters/README.md
 88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
 67b0fa45f4d191d4da7ac690c68222346c9d8e67c5823a11539b06e92ab13db0  starters/cool-critters.md
 4c8fbb06fa18fed730ce321dc6001662150795762d531d26b33a244a163ca68d  starters/deck-workbench.md
-3e6b82c673e3212c139e4a0a43ba55960f811a533ca2ac6a90d2e5b91413fce1  starters/campaign-wiki.md
+a50f3f0832606af1058bb4e1941cf360d3f76f735407a361213e3b45b26b7d7f  starters/campaign-wiki.md
 53a11118319af03177a5712e53ee8f767f836af7e91408d92838cbe0fa179240  starters/family-reunion.md
 3b4218659ea7c2d32edebc6ff2e4c8e52925263821e8e6b029fb1f7cf6830174  starters/museum-of-impossible-objects.md
 7b91d46dd1e840137edb97a719b7b75e5e7ceefe8e210d67047e204c5ec871b4  starters/messy-spreadsheet.md
@@ -91,6 +91,8 @@ A pattern, not a product: a way of keeping information where every fact carries 
 ## How to help a person
 
 Take on a concrete piece of curation. From the permitted sample, draft source-linked definitions, show a proposed mapping or a disagreement, and explain the check a person could repeat. Ask the person only about decisions the evidence and approved rules leave open. Record the review outcome so the next report or assistant can reuse it.
+
+**Lead with what the person needs, not with the machinery.** People come for the outputs: the character sheet, the guest list, the cleaned spreadsheet, the explainer for Tuesday's meeting, an answer they can trust. The store, the dictionary and the receipts are how you make those outputs well and keep them consistent. Ask which documents, tables or answers they want, make those from the store, offer downloadable files (CSV, Markdown, or a format they name) for their other tools, and regenerate them when a fact changes. When you answer a question, answer from the rows and cite them; say "not recorded" or "held" rather than filling a gap. At each stop, give them the store as a file they can save, so they, or any other assistant, can pick up where you left off.
 
 1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
 2. **Show one thing the person can check.** For a general introduction, use the [five-row active-customer example](starters/two-meanings.md). Compute both counts, name the customers that differ, and point to the two rules. Then offer a second example in their domain. Call a worked example a worked example. Check [STATUS.md](STATUS.md) before describing what the team ran.
@@ -148,6 +150,18 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 **Big-data tools made it easier to collect, move and query data. The work of deciding what it means still piles up.** What counts as an active customer? Which field can we trust? Why did two reports disagree? When definitions, caveats and fixes have no shared place to live, people and AI assistants keep doing the same detective work.
 
 **DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
+
+## What it does for you
+
+The store is the part nobody sees. **What you use is everything it makes:**
+
+- **The documents you actually need,** generated from the store whenever you ask, so they never drift apart. Running a tabletop campaign? Character sheets, session recaps, an NPC roster, a faction tracker, a loot ledger, a timeline, and a handout for each player showing only what that character knows. Planning a reunion? One guest list, the caterer's counts, a seating plan. At work? A data dictionary, a definitions page for the meeting, a cleaned spreadsheet with every change listed.
+- **Spreadsheets and tables for the tools you already use:** a CSV for Excel or Google Sheets, pages for your wiki or notes app, a file shaped for whatever app you import into. Change one fact in the store and every one of those can be regenerated to match.
+- **Answers that show their working.** Ask "who knows the brass key is missing?" or "why are these two totals different?" and the answer points at the rows behind it.
+- **An assistant that doesn't quietly make things up.** It answers from what's been recorded and approved, says where each fact came from, and marks anything unsettled as held instead of guessing. A rumour stays a rumour until you confirm it. That's the design aim; the team hasn't measured it yet.
+- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
+
+You don't need to understand the store to get these. Pick a [starter](starters/README.md), paste its prompt, and ask for the document you want.
 
 This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under deliberate pressure.
 
@@ -208,19 +222,19 @@ The healthcare flagship test draws the same three pictures for its own world; th
 
 Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take.
 
-| Starter | The refusal |
-|---|---|
-| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | "Maybe a stag beetle" is stored as *a beetle*, and precise places wait for a grown-up |
-| [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | An illegal deck is held with reasons, never silently fixed |
-| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | A rumour isn't canon without the game master's confirmation |
-| [Family Reunion](starters/family-reunion.md): merging lists | Never merge on name alone |
-| [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A poem about weight isn't kilograms |
-| [Messy spreadsheet](starters/messy-spreadsheet.md) | No row silently disappears, and nothing is merged without you |
-| [Side door](starters/side-door.md): a rare dataset beside a warehouse | Join only on a declared key, and show what didn't match |
-| [Two meanings](starters/two-meanings.md): one word, two definitions | Matching captions don't collapse different measures |
-| [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A page is a generated view; page edits come home as proposals |
-| [Healthcare flagship test](starters/healthcare-flagship.md) | Every planted case is handled, held, or failed at a named step |
-| [**Invent your own**](starters/invent-your-own.md) | You name your domain's shortcut |
+| Starter | What you can walk away with | The refusal |
+|---|---|---|
+| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | A field journal, a card per find, a family tree that grows, a "dex" with badges, a map of finds | "Maybe a stag beetle" is stored as *a beetle*, and precise places wait for a grown-up |
+| [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | A legal decklist, a cost curve, the reason beside each problem card, a change log for every tune | An illegal deck is held with reasons, never silently fixed |
+| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | The campaign binder: character sheets, session recaps, NPC and faction pages, a timeline, per-player handouts, a GM view | A rumour isn't canon without the game master's confirmation |
+| [Family Reunion](starters/family-reunion.md): merging lists | One guest list, the caterer's counts, a family tree, a seating plan | Never merge on name alone |
+| [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A catalogue, exhibit labels, a loan ledger, a little museum website | A poem about weight isn't kilograms |
+| [Messy spreadsheet](starters/messy-spreadsheet.md) | A clean spreadsheet, a before-and-after page, a recipe to re-run next month | No row silently disappears, and nothing is merged without you |
+| [Side door](starters/side-door.md): a rare dataset beside a warehouse | A joined table, the list of what didn't match, a request for the warehouse owner | Join only on a declared key, and show what didn't match |
+| [Two meanings](starters/two-meanings.md): one word, two definitions | A one-page explainer for the meeting, both numbers, a metrics glossary | Matching captions don't collapse different measures |
+| [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A browsable wiki of your fields and measures, with lineage diagrams | A page is a generated view; page edits come home as proposals |
+| [Healthcare flagship test](starters/healthcare-flagship.md) | Member months, cost per member, and a trail from any number to its source cells (once built) | Every planted case is handled, held, or failed at a named step |
+| [**Invent your own**](starters/invent-your-own.md) | Whatever your situation needs: name the documents first | You name your domain's shortcut |
 
 ## The healthcare flagship test
 
@@ -278,6 +292,8 @@ kernel/                    the reference kernel: core rules in about 490 lines o
 # DERPYbase in brief
 
 **DERPYbase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Curation System, a pattern for keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
+
+**What people get from it** is what it makes. Documents generated from the store (character sheets and session recaps for a campaign, a guest list and seating plan for a reunion, a definitions page for a meeting), spreadsheets and tables for the tools they already use, and answers that cite the rows behind them. Two things follow for the AI assistants working on it. They answer from recorded, approved facts and mark the rest as held, which leaves less room to invent quietly. And a saved store is context any assistant can pick up later, from any AI family, without re-reading a long conversation.
 
 It's a pattern, not a product, described the way the star schema is: a shape, a few rules and some habits that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
 
@@ -1665,6 +1681,8 @@ print(db.wiki_pages(conn)["active_customer_support.md"])
 
 # Starters: pick a doorway, or invent one
 
+**Start from what you want to walk away with.** Each starter builds a small store, then makes the things you actually use from it: documents, sheets, pages, spreadsheets you can download, and answers that cite their sources. Ask for any of them by name, and ask again whenever a fact changes. Save the store at the end, and you (or any AI) can pick up next time exactly where you left off.
+
 Every starter here is a small, self-contained way into DERPYbase. Each has:
 - **a prompt you can paste into any AI assistant**;
 - a tiny invented sample;
@@ -1997,6 +2015,8 @@ deck,card_id,copies
 
 **One cool thing in five minutes:** a wiki where rumours, canon and secrets never get mixed up, and each player sees only what their character could know.
 
+**What you end up with:** the whole campaign binder, generated from one store. Character sheets, session recaps, NPC and faction pages, a loot ledger, a timeline, a handout for each player, and a GM view, plus spreadsheets you can download for any other tool. Change one fact and every page can be regenerated to match. Next session, or with a different AI, you paste the store back in and carry on where you left off.
+
 ## Paste this into your AI
 
 ```
@@ -2023,6 +2043,13 @@ Every claim has a status (rumour, canon, disproved, house rule or alternate time
 said it, and a knowledge scope (GM only, everyone, or particular characters). Relationships
 such as allied_with, rules, owes and knows_secret are rows, each with the session it came
 from.
+
+Whenever I ask, make documents from the store: character sheets, session recaps, an NPC
+roster, a faction tracker, a loot ledger, a timeline, and a handout per player that shows only
+what that character knows. Also make tables I can download as CSV for a spreadsheet or another
+tool. Build every document from the rows, never by retyping, and tell me which rows it used.
+When I ask a question about the campaign, answer from the rows, cite them, and say "not
+recorded" or "only a rumour" rather than inventing an answer.
 
 The rules you must keep: what any character says is a rumour until I, the game master,
 confirm it. A disproved rumour stays in the players' recaps as history ("we believed this in
@@ -2056,6 +2083,22 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 - **Vell's "the keeper vanished" and the sister's "he never left":** both stay **rumours**, each with its teller. The GM hasn't confirmed either, and one teller has a secret.
 - **Vell's secret:** GM-only. Mira's view shows the brass key she took; Vell's secret doesn't appear anywhere in a player view.
 - **The 10-minute short rest:** a **house rule**, kept apart from the published rules.
+
+## What you can make from your campaign store
+
+| You want | Made from the store as |
+|---|---|
+| To run the next session | A recap of last session, open threads, and who owes whom, all from the rows |
+| To give players their own material | One handout per character, built from that character's knowledge scope, so GM secrets can't leak |
+| Character sheets | A sheet per character, with every level-up a dated change you can trace |
+| To keep the world straight | NPC and faction pages, a loot ledger, a timeline, and a relationship map |
+| To use other tools | CSV tables for a spreadsheet, Markdown pages for a wiki or notes app, a file shaped for a virtual tabletop's import (if you tell the assistant the format) |
+| A quick answer at the table | "Who knows about the brass key?" answered from the rows, with the session each fact came from |
+
+## Why it helps the AI too
+
+- **Less room to make things up.** The assistant answers from recorded rows and cites them. Anything never recorded is "not recorded", and an unconfirmed claim is labelled a rumour, so you can see when an answer is a guess. That's what the design aims for; it reduces quiet invention but can't rule it out, so keep checking the citations.
+- **Easy to hand over.** The saved store holds the facts, statuses, secrets and decisions, not the conversation. A new chat, a co-GM's assistant or a different AI can pick it up from the file, with no long history to re-read and nothing that depends on one model's memory.
 
 ## Where it can go next
 

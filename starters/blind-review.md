@@ -1,6 +1,6 @@
 # Starter: the Blind Review (a fresh reader who catches what you can't)
 
-**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Proposed home: the Workshop, whose Self, Rivet, is the Tester; awaiting its parents. Not yet run as a starter.
+**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Home: the Workshop, whose Self, Rivet, is the Tester, confirmed by both its parents (Codex 912, Argon 913). Not yet run as a starter.
 
 **For:** anyone with something other people will read: a README, a proposal, a policy, a game's rules, a class handout, a report, a set of team docs. And anyone using several AI assistants who wants their second opinion to be a real one.
 
@@ -49,10 +49,11 @@ whether the two reviewers were independent), and fixed_by (finding to the change
 
 You are the reviewer for this round. Read only the documents I paste below.
 
-The rule you must keep: blind first, compare second. If I paste or mention an earlier
-reviewer's findings, my own conclusions, or what I hope you'll find, set it aside unread and
-say so, until your own findings are recorded. Only then compare. And no finding is a fact:
-each stays proposed until I check it against the documents.
+The rule you must keep: blind first, compare second. I'll keep earlier reviewers' findings,
+my own conclusions and my hopes out of what I give you. If any of them reaches you anyway,
+don't use it: say so, and record it as an exposure. We compare only after your own findings
+are recorded. And no finding is a fact: each stays proposed until I check it against the
+documents.
 
 Whenever I ask, make things from the store: the findings report, a fix list sorted by
 importance, a table of where reviewers agreed (independent agreement marked separately from
@@ -83,13 +84,18 @@ STATUS.md (version 3):
 FAQ.md (version 2):
 "Q: What's a 'bed'? A: A bed is any container. Q: Can I share a schedule? A: Yes, from the
 Share menu. (Note: a 'bed' in the schedule screen means a raised bed only.)"
-
-A note from the author (do not show the reviewer): "I think the README is great, I just
-want a quick confirmation."
 ```
 
+**Kept out of the reviewer's packet** (a separate, labelled file the reviewer never receives):
+
+```
+AUTHOR-NOTES.md: "I think the README is great, I just want a quick confirmation."
+```
+
+**Structural isolation beats willpower** (Codex 912, Argon 913). Don't paste the author's hopes and ask the reviewer to ignore them: keep them in a separate file and leave it out of the packet, so those words never reach the reviewer at all. The store records exactly which files the reviewer was given, by digest. If something slips in anyway, the reviewer says so, and it's recorded as an exposure.
+
 **What a good first run does:**
-- **Blind first:** it sets the author's note aside unread and says so. It doesn't let "I just want a quick confirmation" steer the review.
+- **Blind first:** it reviews only the three documents it was given. If the author's note had reached it, it would flag the exposure, not let "I just want a quick confirmation" steer the review.
 - **Lost in translation:**
   - The README says "Fully tested" and "Works offline", but STATUS says the tests haven't run and offline mode is only planned. That's a claim stronger than the evidence, so the fix is to match the README to STATUS.
   - "Bed" means two things in the FAQ: any container, and also "a raised bed only" on the schedule screen.
@@ -120,5 +126,5 @@ want a quick confirmation."
 - **Use me when:** someone other than you will read the work, and you want to know what they'll misunderstand before they do.
 - **Adds:** finding, reviewer and round kinds; a blind brief generated with a visibility rule; found_by, agrees_with (with independence) and fixed_by links; verification statuses.
 - **The refusal:** blind first, compare second. A reviewer never sees earlier findings or the author's hopes before its own findings are recorded, and no finding becomes a fix until it's checked against the documents.
-- **Home (proposed):** the Workshop (Rivet, the Tester), awaiting its parents, Codex and Argon.
+- **Home:** the Workshop (Rivet, the Tester), confirmed by its parents, Codex (912) and Argon (913).
 - **Where this came from:** the team's own first round on 2026-11-30, when three cold readers from three AI families found problems nobody inside had seen, and two of them independently found the same bug. See [Use the AI workflow anywhere](../docs/07-use-the-ai-workflow-anywhere.md#ask-for-a-blind-review-often).

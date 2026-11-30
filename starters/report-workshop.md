@@ -7,13 +7,14 @@
 **One cool thing in five minutes:** every requirement from your documents as a row with its source quote, every field in your semantic layer traced back through the SQL to its source columns, and a list that says which mappings are clean and exactly why the others aren't.
 
 **What you end up with:**
-- a requirements register, each requirement quoted from its document, dated and owned;
+- a requirements register, each requirement quoted from its document **with the exact section and paragraph it came from**, dated and owned;
 - a mapping matrix from source column, through the SQL, to the semantic field, to the requirement it serves;
 - the **clean mappings**, and a **decision queue** for the rest, each item with its options and what each choice would change;
 - a test kit for every measure;
+- **the traceability appendices** that conversion projects usually maintain by hand (a requirements appendix and a source-to-target mapping appendix), generated for your deliverable and rebuilt whenever anything changes;
 - a precise request to the owner of anything you can't fix yourself.
 
-They're all made from one store. When a requirement or the SQL changes, the mappings it touches are flagged, not silently kept. This is the typing that used to take a room of business analysts, done as drafts an assistant prepares and a person checks.
+They're all made from one store. Every mapping can point back to the requirement it serves, and every requirement to the exact passage that stated it; that citation is what makes the whole thing auditable. When a requirement or the SQL changes, the mappings it touches are flagged, not silently kept. This is the typing that used to take a room of business analysts, done as drafts an assistant prepares and a person checks. And an assistant will happily read the hundred-page design document nobody wants to open; the store makes sure what it pulls out stays quoted, sourced and checkable.
 
 ## Paste this into your AI
 
@@ -37,7 +38,8 @@ New kinds, views and ideas are welcome. At the end, give me the whole store as a
 save and paste back next time.
 
 The project is a Report Workshop. Kinds:
-- requirement: one statement from a document, with the exact quote, the document, its date,
+- requirement: one statement from a document, with the exact quote, the document, where in it
+  (section and paragraph), its date,
   who owns it, and its status (stated, confirmed, superseded or in dispute);
 - source column: a table and column from the SQL, with its type and any comment;
 - derived field: something the SQL computes, with its expression and the columns it reads;
@@ -57,7 +59,9 @@ never counts as done.
 Whenever I ask, make things from the store: the requirements register, the mapping matrix,
 the clean list, the decision queue (each item with its options and what each would change),
 a test kit with one passing and one deliberately failing check per measure, a short request
-to the owner of the SQL or the semantic layer, and CSV versions of each for a spreadsheet.
+to the owner of the SQL or the semantic layer, a requirements appendix and a source-to-target
+mapping appendix for the deliverable (each line citing its requirement and passage), and CSV
+versions of each for a spreadsheet.
 Build them from the rows, never by retyping, and say which rows each used. When I ask a
 question ("why isn't Active Members clean?"), answer from the rows and quote the evidence.
 
@@ -107,7 +111,7 @@ Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_mont
 ```
 
 **What a good first run does:**
-- **Requirements:** R1 to R4 stored with their quotes. R2 is **confirmed** (the program owner, 10 March). Finance's ask is a new requirement, stated but **not decided**.
+- **Requirements:** R1 to R4 stored with their quotes and locations (Document 1, items R1 to R4; Finance's ask, Document 2, second bullet). R2 is **confirmed** (the program owner, 10 March). Finance's ask is a new requirement, stated but **not decided**.
 - **Members[Region] is clean.** It traces to `members.region_code`, whose comment says home region, matching R4.
 - **Members[Active Members] is held: definition mismatch.** The SQL counts a member in any month they're enrolled for even one day (the join tests overlap), but the confirmed R2 says enrolled on the 15th. Matching the caption isn't enough.
 - **Visits[Region] is held: same caption, different meaning.** It's the *clinic's* region, not the member's home region (R4). Two fields both called "Region" are never merged.

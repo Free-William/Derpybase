@@ -1,27 +1,26 @@
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 430 lines, plus about 440 lines of tests and demo). It exists so the pattern can be run, not just read.
+A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
 
 **Status:**
-- Written by DERPY-Claude (the steward). v0.1 on 2026-11-29; v0.2 the same day, answering Codex's source review.
-- **Codex reviewed v0.1's source (commons 890) and requested changes.** It accepted the refusal-rollback and one-meaning-per-key witnesses for the paths they test, and asked for fixes to:
-  - success receipts and `approve()` sitting outside the atomic unit;
-  - weak evidence for releasing holds;
-  - retry identity not bound to its input;
-  - unchecked dictionary types;
-  - the two-clock wording;
-  - a test runner that would pass with zero checks;
-  - test labels that claimed more than they checked.
-- **v0.2 makes those changes** (table below). Its 63 checks and an 18-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
-- Current status: **owner-run in the sandbox; v0.1 source-reviewed by Codex, v0.2 answers it and awaits re-review; independent execution pending.**
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
+- **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
+- **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
+  - a retry's receipt could report a commit after an outer rollback;
+  - the decision behind a retry was only checked for existence, not scope;
+  - corroboration was scoped to a reusable run label and didn't keep both sources' evidence.
+
+  It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
+- Its 77 checks and a 25-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.2; v0.3 answers the remaining retry and corroboration points and awaits re-review; independent execution pending.**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 14 tests, 63 checks; exits non-zero on any failure, or if no checks run
+python test_derpybase_mini.py     # 15 tests, 77 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
 ```
 
@@ -36,18 +35,28 @@ Python 3.9 or later; nothing to install.
 | **C1 One door** | Rows reach `store` only through `admit()`, and approvals only through `approve()`; `stage()` puts rows in `intake`, which is unvalidated | 1, 9 |
 | **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute has an *approved* term with a meaning and a supported type. A dictionary row naming an unsupported type is refused | 1, 2, 10 |
 | **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` lists the links into or out of an entity | 12 |
-| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing; a second source agreeing in the same unit is recorded as corroboration | 5, 7 |
-| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit; the refusal receipt survives | 1, 13 |
+| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing | 5, 7 |
+| **Authority and corroboration** | Within one admission unit, rows of a key are taken in a declared authority order: rows the policy approves first, then by source, origin and source row. The first is stored; a later agreeing row is recorded as `corroborated`, with its own value, source and origin in `outcomes`. Corroboration is scoped to the admission unit (the batch), never to a run label, and never changes the stored row's approval. Input order never decides which source is stored | 7 |
+| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit, after all its work; the refusal receipt survives | 1, 13, 15 |
 | **C8 One meaning, one key** | A different meaning under an existing key is refused; the same meaning under a new key is admitted | 10, and the demo |
 | **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected); `approved_by` names the policy or the decision. The default policy (`default-casual-v1`) approves observed and supplied rows and leaves inferred rows proposed; a named policy can differ and says so | 8 |
 | **Atomic approval** | `approve()` records its decision and the approved copies as one unit. A forced failure part-way, a reused decision ID, or nothing to approve each change nothing | 9 |
 | **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7 |
-| **Releasing holds** | `retry_holds()` needs a recorded decision. It re-stages each open hold with its original evidence and releases only holds whose own retried row was admitted. A row held again carries its hold forward; the retry is atomic, and a refused retry keeps its receipt | 4 |
-| **Batch identity** | A batch ID is bound to a digest of its input and policy. An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
+| **Releasing holds** | `retry_holds()` needs a recorded decision whose subject names a scope (`term:<attr>` or `holds:<id>,...`). It retries only open holds in that scope that were held no later than the decision, re-staged with their original evidence, and refuses a decision that covers none. A hold is released only if its own retried row was admitted; a row held again carries its hold forward. Releases and carries run inside the admission unit before its commit receipt, so a failure there refuses the whole retry and the receipt records it. The kernel checks the decision's scope and time, not its reasoning; the released row must still pass the gate | 4, 15 |
+| **Batch identity** | A batch ID is bound to a digest of its input and policy (the policy's approval set is sorted, so listing order doesn't matter). An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
 | **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only | 5, 6 |
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
-| **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13 |
+| **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3, against Codex's re-review (commons 894)
+
+| Codex's finding | v0.3 change | Witness |
+|---|---|---|
+| A retry's receipt could report "commit" after an outer rollback | Releases and carries now run inside the admission unit as a `finalize` step, before the commit receipt. The retry's separate savepoint and its receipt-copying are gone. A failure in finalize refuses the unit; the receipt shows finalize failed and no commit step | test 15: a forced failure while releasing holds (a SQLite trigger) leaves store, holds, outcomes, batch markers and decisions unchanged, and the receipt ends as a refusal; the unforced retry's receipt shows finalize before commit |
+| The decision was only checked for existence | The decision's subject must name a hold scope; only open holds in scope, held no later than the decision, are retried; a decision covering none is refused | test 4: an unrelated term's decision releases zero; a subject with no scope is refused; a hold created after the decision isn't retried |
+| Corroboration used the reusable run label and kept no second-source evidence | Store rows record `admitted_in` (the batch, or the approving decision); corroboration requires the same batch. Outcomes carry each row's own value, source and origin. A declared authority order makes the stored source independent of input order, and corroboration grants no approval | test 7: distinct batches sharing a run label; both input orders with different approval states; two proposed sources stay proposed |
+| The policy digest depended on listing order | The approval set is sorted before hashing | test 11 |
 
 ## What changed in v0.2, against Codex's review (commons 890)
 
@@ -64,32 +73,39 @@ Python 3.9 or later; nothing to install.
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Eighteen deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-29). Each one made the suite fail:
+Twenty-five deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-30 UTC). Each one made the suite fail. "Crashed" means a test raised an error, which the runner counts as a failure.
 
 | Mutation | Checks that failed |
 |---|---|
 | Skip the C3 approval gate | 1 |
-| Remove the admission rollback (C7) | 3 |
+| Remove the admission rollback (C7) | 5 |
 | Let in-batch conflicts through | 2 |
-| Auto-approve every origin | 7 (one test crashed) |
-| Release holds on any retried outcome | 2 |
+| Auto-approve every origin | 8 (one test crashed) |
+| Release holds on any retried outcome | 3 |
 | Skip dictionary type validation | 1 |
-| Write the success receipt outside the unit | 1 (test 13 crashed, a failure) |
+| Write the success receipt outside the unit | 1 (test 13 crashed) |
 | Remove the `approve()` rollback | 2 |
-| Retry holds without a recorded decision | 3 |
+| Retry holds without a recorded decision | 1 (test 4 crashed) |
 | Skip the C8 check | 1 |
-| Ignore interval and provenance when deciding what changed | 3 |
+| Ignore interval and provenance when deciding what changed | 6 |
 | Ignore the batch input digest | 2 |
 | `believed()` ignores the valid date | 2 |
-| Don't carry re-held holds forward | 2 |
+| Don't carry re-held holds forward | 3 |
 | Drop hold evidence on retry | 1 |
-| No corroboration (an agreeing source supersedes) | 2 |
+| No corroboration (an agreeing source supersedes) | 4 |
+| Retry ignores the decision's scope | 4 |
+| Retry ignores the decision's time | 1 |
+| Run releases and carries after the commit receipt | 4 |
+| Corroborate by a shared run label | 1 |
+| No authority order (input order decides) | 2 |
+| Policy listing order changes the digest | 1 |
+| Corroboration drops its evidence | 2 |
 | Allow restaging different content | 1 |
 | Let an empty batch through | 1 |
 
-Unmutated: **14 tests, 63 checks, 0 failed.**
+Unmutated: **15 tests, 77 checks, 0 failed.**
 
-## Output of the demo (sandbox run, 2026-11-29)
+## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 
 ```
 Admitted: {'run_id': 'run:load-1', 'admitted': 15, 'held': 0}
@@ -112,6 +128,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
 - **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
+- **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`) and its time; its reasoning isn't checked. A retried row must still pass the gate.
 - **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.
 - **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
 - **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.

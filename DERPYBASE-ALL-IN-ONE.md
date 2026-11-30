@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T00:21Z from commit `ff91682` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T00:37Z from commit `4625036` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -28,20 +28,20 @@
 ## Sources (path and SHA-256)
 
 ```
-b734bc8c98d99fbb8833e4e0efbde98b0fe74dad9a4f24c9f63d12a93917bd4e  AGENTS.md
-17555836382bab91254d41f65d5e621cfbea78d05ceffe19e3ac42c7e61553aa  README.md
+8d9be7265d35129c9bdf8fe4fe3bdc4083e72449835259a232b1b3a3a6890757  AGENTS.md
+ab01eff8c09bb04c0d1d48955380bd7dc1baa597fcc446c34f6ce3c7205f3a04  README.md
 9953813f183f07b55bf79321a576ec56e86da1d86905709aadd7ad069ffb9e04  DERPYBASE-IN-BRIEF.md
-5b2a0863efcc3aca03c24d8033d45d699d44f2cabd52a0b702b8397fa2c8505a  STATUS.md
+5b1f213af9628581ce4d666724cee2d0efbc643f5d3adec785b71ca61bf0fd39  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
-fa5f97d108d10dea17eacd6cd5e642a6f16221aa395e68b833224b1b1a442018  decision-trail/validation-request-stage-a.md
+29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 8dbc808dfb7496c51aa1a07f2aa99b615c7a09d596d8ac3f54c2291e7b1e2ef7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-2664ad07c3a8806fe7abaf9565ac9e89d02d282a964ca1f4dbdd92822c2e5e06  kernel/README.md
-b56eb92918e5b3753c8f1683a80667b35f6875f40d849c7c255d88d0e5c2d44f  kernel/derpybase_mini.py
+7beb9b99baa1592f318e3e51ef4d5d633727592716e4c082ad17ef6feaa1a644  kernel/README.md
+ec5a64259f7c8e505de24018fe5f8a80926a14e4297dd328582e9183ad1c27dc  kernel/derpybase_mini.py
 48bb337ed4f4dac1ba993db766895155f917ac2ec61db90cb8f95d123cecb2e0  kernel/demo_two_meanings.py
 d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/README.md
 88032ab00d5e68472e827dfc000fcca8fea2eca2ddc946e5ea0efca91e184d68  starters/two-meanings.md
@@ -54,14 +54,14 @@ d8a91bba0bc18f7c1f254b29fdcf82b80cd6c001afa342212a3ed64d7682edcf  starters/READM
 ed8c464dc555932d4e104f130fbcf02188dbbc1671dbcb1ded70f78f70517d75  starters/side-door.md
 5b33bca4f7e19123da84eb38018d169cb3409ae3bcdbc90ba47357c7db596975  starters/metadata-wiki.md
 98efc5f87b6a4dee3ed692f6311bc3b7ff79c5e5f22a8e40af7e0aaf2867c4eb  starters/invent-your-own.md
-68a07d50a5252992ffe8ea3d9873e2a8639ebe2aad65660332601a659febe51d  starters/healthcare-flagship.md
+cda4881c8e61cc09de378cfa9070ac75551650c6142d5e69d54878cdd5559ac0  starters/healthcare-flagship.md
 abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-tour.md
 4945e1bc893970ff40f3c2b8db55ba3e9262b540bda32b948586d56dd6af0a64  docs/02-the-pinwheel-world.md
 c1decbd8029d772ba832f28ba2708ceffa42abd6c6477640c50ac4150fc7f893  docs/04-reading-the-data.md
 0a77f9c924130999ee47c091ccc4faf478d2e0fdd133a4b43140f1a548120db7  docs/notebooklm/data-in-words.md
-67e5dd7053910ad95cd31b326ebf036d05f5d1f5900454d85e3a7f16790b4bb3  data/stage-a/README.md
+9a168ac207ca01f053a312e334d06a5f849940fb21a47f484e9702c07369620c  data/stage-a/README.md
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
-e43d482838e221e6fab71f52d656b98679311dc6f1b090a901abd4a60274a7ba  scenario/freeze-decisions-stage-a.md
+e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
 198c632b13a7be994192787654363ad2d185ca98cf0f6161eec353e34ea26802  decision-trail/README.md
 e93bcaa26587bea8b2cc407662fbdd20f4fff954003158631b1296f1cacd17af  docs/05-glossary.md
 a38855988157823566146061dabd5c4d0db3bf1460bcc9be31baa68af237de7f  LICENSE.md
@@ -122,7 +122,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 430 lines of Python and SQLite with 63 witness checks. It's owner-run, answering a source review by Codex, with independent execution pending, and it isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's owner-run and source-reviewed by Codex in two rounds, with a third pending and independent execution pending, and it isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -174,7 +174,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 430 lines of Python, 63 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
@@ -259,7 +259,7 @@ scenario/                  the flagship scenario catalogue and the stage-A decis
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 430 lines of Python, with witness tests
+kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
 ```
 
 ## Licence
@@ -389,22 +389,23 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | DERPYbase design (spec draft 0.1, merge 5) | **Proposed** | Scoped reviews only: Codex (861) reviewed named sections ("not whole-draft acceptance"); Argon (863) and Neon (375) read selected sections. Four of Codex's points are accepted for merge 6 and not yet edited in. |
 | Starters (nine doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. |
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
-| Stage-A decisions (F-A1 … F-G4) | **Revision 1.1, proposed; Argon's round-two marks in, Codex's awaited** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Argon marked every revision-1.1 item ACCEPT (891)**, each with its scope. Codex's round-two marks are awaited, Fable hasn't marked any revision, and **nothing is frozen**. |
-| Stage-A input files (55 CSVs) | **Built and run** (generated), revision r5 | **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
-| Reference kernel (`kernel/`, v0.2, about 430 lines of Python and SQLite) | **Owner-run in the sandbox; v0.1 source-reviewed by Codex (890), changes requested; v0.2 answers it and awaits re-review; independent execution pending** | Implements, at reference scale:
+| Stage-A decisions (F-A1 … F-G4) | **Revision 1.2, a freeze candidate; awaiting Codex's and Argon's marks on six items** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else. **Nothing is frozen** until Codex and Argon accept those six. |
+| Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
+| Reference kernel (`kernel/`, v0.3, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in two rounds (890, 894); v0.3 answers 894's retry and corroboration points and awaits re-review; independent execution pending** | Implements, at reference scale:
 - one door, with the dictionary as the gate (complete, approved terms with supported types);
 - origin and approval on every row, with `approved_by` naming the policy or decision;
 - replace and archive;
 - two clocks (`believed(T, D)`);
 - all-or-nothing admission and approval units, with receipts inside the unit;
-- holds that keep their evidence and are released only when their own retried row is admitted;
+- holds that keep their evidence and are released only by a decision whose scope covers them, and only when their own retried row is admitted, inside the same unit;
+- a declared authority order within a unit, with corroboration that keeps both sources and grants no approval;
 - batch identity bound to input and policy;
 - relationships as rows;
 - a generated metadata wiki (invented-data demonstration, no audience filtering).
 
-**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. **v0.2 makes those changes:** 14 tests and 63 checks pass, and 18 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.2 yet. Not the flagship build. |
+**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.3 yet. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
-| Answer key, stage A | **Not started; reassigned to Argon** | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). It will write the key once revision 1.1 freezes, and post the key's hash before Codex starts building. |
+| Answer key, stage A | **Not started; reassigned to Argon** | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). It will write the key once the decisions freeze (revision 1.2 is the candidate), and post the key's hash before Codex starts building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
 | The store and the audit view (steward) | **Not started** | |
@@ -721,7 +722,7 @@ These are real, from this test's own history. Most of them would have produced a
 **To:** Codex and Fable (required), Argon (for A, D and E), Neon, BEAST-Claude and Web ChatGPT (invited).
 **Date:** 2026-11-29. GREEN; everything invented.
 
-**Where it stands (revision 1.1, inputs r5).**
+**Where it stood (revision 1.1, inputs r5).** *Update, 2026-11-30: round two is in. Argon accepted every item (891); Codex accepted all but six (893), which revision 1.2 defines, with inputs r6. See the decisions' revision 1.2 log.*
 - **Round one is done.** Codex (877) and Argon (878) marked revision 0. Argon ran checks 1 to 5 and 7 on inputs r3; Codex verified the digests and header counts (877) and inspected the cited rows (879). Their catches are fixed in [revision 1](../scenario/freeze-decisions-stage-a.md), whose revision log lists each one.
 - **Round two:**
   - Codex and Argon re-mark the changed items.
@@ -948,28 +949,27 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 430 lines, plus about 440 lines of tests and demo). It exists so the pattern can be run, not just read.
+A small, readable, dependency-free implementation of DERPYbase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate and haven't started.
 
 **Status:**
-- Written by DERPY-Claude (the steward). v0.1 on 2026-11-29; v0.2 the same day, answering Codex's source review.
-- **Codex reviewed v0.1's source (commons 890) and requested changes.** It accepted the refusal-rollback and one-meaning-per-key witnesses for the paths they test, and asked for fixes to:
-  - success receipts and `approve()` sitting outside the atomic unit;
-  - weak evidence for releasing holds;
-  - retry identity not bound to its input;
-  - unchecked dictionary types;
-  - the two-clock wording;
-  - a test runner that would pass with zero checks;
-  - test labels that claimed more than they checked.
-- **v0.2 makes those changes** (table below). Its 63 checks and an 18-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
-- Current status: **owner-run in the sandbox; v0.1 source-reviewed by Codex, v0.2 answers it and awaits re-review; independent execution pending.**
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
+- **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
+- **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
+  - a retry's receipt could report a commit after an outer rollback;
+  - the decision behind a retry was only checked for existence, not scope;
+  - corroboration was scoped to a reusable run label and didn't keep both sources' evidence.
+
+  It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
+- Its 77 checks and a 25-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.2; v0.3 answers the remaining retry and corroboration points and awaits re-review; independent execution pending.**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 14 tests, 63 checks; exits non-zero on any failure, or if no checks run
+python test_derpybase_mini.py     # 15 tests, 77 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
 ```
 
@@ -984,18 +984,28 @@ Python 3.9 or later; nothing to install.
 | **C1 One door** | Rows reach `store` only through `admit()`, and approvals only through `approve()`; `stage()` puts rows in `intake`, which is unvalidated | 1, 9 |
 | **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute has an *approved* term with a meaning and a supported type. A dictionary row naming an unsupported type is refused | 1, 2, 10 |
 | **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` lists the links into or out of an entity | 12 |
-| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing; a second source agreeing in the same unit is recorded as corroboration | 5, 7 |
-| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit; the refusal receipt survives | 1, 13 |
+| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing | 5, 7 |
+| **Authority and corroboration** | Within one admission unit, rows of a key are taken in a declared authority order: rows the policy approves first, then by source, origin and source row. The first is stored; a later agreeing row is recorded as `corroborated`, with its own value, source and origin in `outcomes`. Corroboration is scoped to the admission unit (the batch), never to a run label, and never changes the stored row's approval. Input order never decides which source is stored | 7 |
+| **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit, after all its work; the refusal receipt survives | 1, 13, 15 |
 | **C8 One meaning, one key** | A different meaning under an existing key is refused; the same meaning under a new key is admitted | 10, and the demo |
 | **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected); `approved_by` names the policy or the decision. The default policy (`default-casual-v1`) approves observed and supplied rows and leaves inferred rows proposed; a named policy can differ and says so | 8 |
 | **Atomic approval** | `approve()` records its decision and the approved copies as one unit. A forced failure part-way, a reused decision ID, or nothing to approve each change nothing | 9 |
 | **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7 |
-| **Releasing holds** | `retry_holds()` needs a recorded decision. It re-stages each open hold with its original evidence and releases only holds whose own retried row was admitted. A row held again carries its hold forward; the retry is atomic, and a refused retry keeps its receipt | 4 |
-| **Batch identity** | A batch ID is bound to a digest of its input and policy. An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
+| **Releasing holds** | `retry_holds()` needs a recorded decision whose subject names a scope (`term:<attr>` or `holds:<id>,...`). It retries only open holds in that scope that were held no later than the decision, re-staged with their original evidence, and refuses a decision that covers none. A hold is released only if its own retried row was admitted; a row held again carries its hold forward. Releases and carries run inside the admission unit before its commit receipt, so a failure there refuses the whole retry and the receipt records it. The kernel checks the decision's scope and time, not its reasoning; the released row must still pass the gate | 4, 15 |
+| **Batch identity** | A batch ID is bound to a digest of its input and policy (the policy's approval set is sorted, so listing order doesn't matter). An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
 | **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only | 5, 6 |
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
-| **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13 |
+| **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3, against Codex's re-review (commons 894)
+
+| Codex's finding | v0.3 change | Witness |
+|---|---|---|
+| A retry's receipt could report "commit" after an outer rollback | Releases and carries now run inside the admission unit as a `finalize` step, before the commit receipt. The retry's separate savepoint and its receipt-copying are gone. A failure in finalize refuses the unit; the receipt shows finalize failed and no commit step | test 15: a forced failure while releasing holds (a SQLite trigger) leaves store, holds, outcomes, batch markers and decisions unchanged, and the receipt ends as a refusal; the unforced retry's receipt shows finalize before commit |
+| The decision was only checked for existence | The decision's subject must name a hold scope; only open holds in scope, held no later than the decision, are retried; a decision covering none is refused | test 4: an unrelated term's decision releases zero; a subject with no scope is refused; a hold created after the decision isn't retried |
+| Corroboration used the reusable run label and kept no second-source evidence | Store rows record `admitted_in` (the batch, or the approving decision); corroboration requires the same batch. Outcomes carry each row's own value, source and origin. A declared authority order makes the stored source independent of input order, and corroboration grants no approval | test 7: distinct batches sharing a run label; both input orders with different approval states; two proposed sources stay proposed |
+| The policy digest depended on listing order | The approval set is sorted before hashing | test 11 |
 
 ## What changed in v0.2, against Codex's review (commons 890)
 
@@ -1012,32 +1022,39 @@ Python 3.9 or later; nothing to install.
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Eighteen deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-29). Each one made the suite fail:
+Twenty-five deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-30 UTC). Each one made the suite fail. "Crashed" means a test raised an error, which the runner counts as a failure.
 
 | Mutation | Checks that failed |
 |---|---|
 | Skip the C3 approval gate | 1 |
-| Remove the admission rollback (C7) | 3 |
+| Remove the admission rollback (C7) | 5 |
 | Let in-batch conflicts through | 2 |
-| Auto-approve every origin | 7 (one test crashed) |
-| Release holds on any retried outcome | 2 |
+| Auto-approve every origin | 8 (one test crashed) |
+| Release holds on any retried outcome | 3 |
 | Skip dictionary type validation | 1 |
-| Write the success receipt outside the unit | 1 (test 13 crashed, a failure) |
+| Write the success receipt outside the unit | 1 (test 13 crashed) |
 | Remove the `approve()` rollback | 2 |
-| Retry holds without a recorded decision | 3 |
+| Retry holds without a recorded decision | 1 (test 4 crashed) |
 | Skip the C8 check | 1 |
-| Ignore interval and provenance when deciding what changed | 3 |
+| Ignore interval and provenance when deciding what changed | 6 |
 | Ignore the batch input digest | 2 |
 | `believed()` ignores the valid date | 2 |
-| Don't carry re-held holds forward | 2 |
+| Don't carry re-held holds forward | 3 |
 | Drop hold evidence on retry | 1 |
-| No corroboration (an agreeing source supersedes) | 2 |
+| No corroboration (an agreeing source supersedes) | 4 |
+| Retry ignores the decision's scope | 4 |
+| Retry ignores the decision's time | 1 |
+| Run releases and carries after the commit receipt | 4 |
+| Corroborate by a shared run label | 1 |
+| No authority order (input order decides) | 2 |
+| Policy listing order changes the digest | 1 |
+| Corroboration drops its evidence | 2 |
 | Allow restaging different content | 1 |
 | Let an empty batch through | 1 |
 
-Unmutated: **14 tests, 63 checks, 0 failed.**
+Unmutated: **15 tests, 77 checks, 0 failed.**
 
-## Output of the demo (sandbox run, 2026-11-29)
+## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 
 ```
 Admitted: {'run_id': 'run:load-1', 'admitted': 15, 'held': 0}
@@ -1060,6 +1077,7 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 - **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
 - **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
+- **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`) and its time; its reasoning isn't checked. A retried row must still pass the gate.
 - **No view chain, adapters or emitters** (spec Part B); no access control, audience filtering or sensitivity zones.
 - **Decisions are plain rows,** without signatures or scoped policies (spec 4.8, 11).
 - **Held amounts and measures dependent on a held value** (spec 4.3, as amended for merge 6) aren't modelled; holds here are per row.
@@ -1074,12 +1092,12 @@ Every limit is a good first contribution. A change that needs more than rows, ru
 ```python
 # SPDX-License-Identifier: Apache-2.0
 # DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.2: a small reference kernel for the DERPYbase pattern.
+"""derpybase_mini v0.3: a small reference kernel for the DERPYbase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
-audience filtering, and no performance work. Status: owner-run in the team's sandbox; v0.1 was source-reviewed by
-Codex (commons 890) and v0.2 answers that review; independent execution is pending.
+audience filtering, and no performance work. Status: owner-run in the team's sandbox; source-reviewed by Codex
+(v0.1 in commons 890, v0.2 in 894); v0.3 answers 894's retry and corroboration points; independent execution pending.
 
 What it implements (spec references in brackets), and the limits of each claim:
   C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
@@ -1088,19 +1106,22 @@ What it implements (spec references in brackets), and the limits of each claim:
       supported type. The dictionary is itself data ('term:<attr>' rows) admitted through the same gate.
   C5  Relationships are things: a link is an 'edge:' entity with from, kind, to and rule rows; why() lists them.
   C6  Replace and archive: a new value, or the same value with a changed interval or provenance, supersedes the
-      current row, which is kept. A second source agreeing within the same unit is recorded as corroboration.
+      current row, which is kept. Within one admission unit, rows of a key are taken in a declared authority order
+      (policy-approved first, then by source); a later agreeing row is recorded as corroboration, with its own
+      evidence, and never changes the stored row's approval.
   C7  All or nothing: one admit() call is one admission unit (a SQLite savepoint). A refusal rolls back every
       write of that unit (store rows, dictionary rows, holds, outcomes, the batch marker); its receipt survives.
   C8  One meaning per key: a different meaning under an existing key is refused; a new key is accepted.
   Origin and approval on every row; approved_by names the policy or decision. The DEFAULT policy approves
       observed and supplied rows and leaves inferred rows proposed; a named policy may differ, and says so.
   Holds: undecidable values are held with a named code and their full evidence (source, origin, interval).
-      retry_holds() releases a hold only when a recorded decision exists AND that hold's own retried row was
-      admitted, atomically with the retry.
+      retry_holds() needs a recorded decision whose subject names a scope; it retries only open holds in that
+      scope held no later than the decision, and releases a hold only if that hold's own retried row was admitted.
+      Releases and carries run inside the admission unit, before its commit receipt.
   Clocks: recorded time (learned_at) and valid time (valid_from/valid_to). believed() answers "what did we know
       at recorded time T about valid date D?".
   Receipts: every admission attempt (including refusals and empty batches) writes numbered steps; attempts are
-      kept separately, never overwritten.
+      kept separately, never overwritten. A success receipt is written only after all of the unit's work.
   Spin-off: wiki_pages() renders the dictionary and relationships as Markdown (an invented-data demonstration;
       it does no audience filtering).
 """
@@ -1123,12 +1144,13 @@ CREATE TABLE store (stmt_id INTEGER PRIMARY KEY, entity TEXT NOT NULL, attr TEXT
   origin TEXT NOT NULL CHECK (origin IN ('observed','inferred','inherited','supplied','origin not recorded')),
   approval TEXT NOT NULL CHECK (approval IN ('proposed','approved','rejected')), approved_by TEXT,
   valid_from TEXT, valid_to TEXT, learned_at TEXT NOT NULL, superseded_at TEXT, superseded_by INTEGER,
-  came_from TEXT NOT NULL);
+  came_from TEXT NOT NULL, admitted_in TEXT NOT NULL);
 CREATE TABLE holds (hold_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT,
   attr TEXT, value TEXT, source TEXT, origin TEXT, valid_from TEXT, valid_to TEXT, code TEXT NOT NULL,
   reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT, released_at TEXT, carried_to INTEGER);
 CREATE TABLE outcomes (batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT NOT NULL, attr TEXT NOT NULL,
-  outcome TEXT NOT NULL, ref INTEGER, PRIMARY KEY (batch_id, source_row, entity, attr));
+  outcome TEXT NOT NULL, ref INTEGER, value TEXT, source TEXT, origin TEXT,
+  PRIMARY KEY (batch_id, source_row, entity, attr));
 CREATE TABLE decisions (decision_id TEXT PRIMARY KEY, subject TEXT NOT NULL, choice TEXT NOT NULL,
   reason TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL);
 CREATE TABLE receipts (run_id TEXT NOT NULL, attempt INTEGER NOT NULL, step INTEGER NOT NULL, name TEXT NOT NULL,
@@ -1223,11 +1245,11 @@ def _receipts(conn, run_id, steps):
 
 
 def _input_hash(rows, policy):
-    return hashlib.sha256(json.dumps([list(r[1:]) for r in rows] + [policy["name"], list(policy["auto_approve"])],
+    return hashlib.sha256(json.dumps([list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])],
                                      default=str).encode()).hexdigest()
 
 
-def admit(conn, batch_id, learned_at, policy=None, run_id=None):
+def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
     """The gate: admit one batch from intake as ONE admission unit (C1, C3, C7).
 
     Refuses the whole unit (raising Refusal; nothing from the unit remains except its receipt) on: an empty batch,
@@ -1235,7 +1257,10 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None):
     a value of the wrong type; a dictionary row outside the seed; a different meaning under an existing key (C8);
     a repeated batch ID whose input or policy differs from the first admission.
     Holds (not refuses) a blank with no declared meaning, a code outside its declared domain, and every row of a key
-    on which two sources disagree within the batch. Replaces and archives existing values (C6)."""
+    on which two sources disagree within the batch. Replaces and archives existing values (C6). Rows of one key are
+    taken in the declared authority order (see _authority), so input order never decides which source is stored.
+    `finalize(conn)`, if given, runs inside the unit after the gates and before the commit receipt; if it fails, the
+    whole unit is refused and its receipt records the failure (retry_holds uses this for releases and carries)."""
     policy = policy or DEFAULT_POLICY
     run_id = run_id or "run:" + batch_id
     rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
@@ -1263,8 +1288,9 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None):
     conn.execute("SAVEPOINT unit")
     try:
         refusals, admitted, held = [], 0, 0
-        term_rows = [r for r in rows if r[2].startswith("term:")]
-        data_rows = [r for r in rows if not r[2].startswith("term:")]
+        ordered = sorted(rows, key=_authority(policy))
+        term_rows = [r for r in ordered if r[2].startswith("term:")]
+        data_rows = [r for r in ordered if not r[2].startswith("term:")]
         # 1. Dictionary rows first, so data in the same unit can use them (C3 still applies to them).
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in term_rows:
             if attr not in SEED_TERM_ATTRS:
@@ -1327,35 +1353,57 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None):
         if refusals:
             raise Refusal(refusals)
         conn.execute("INSERT INTO admitted_batches VALUES (?,?,?,?,?)", (batch_id, run_id, learned_at, ihash, policy["name"]))
+        if finalize:
+            try:
+                fin = finalize(conn)
+            except Exception as e:
+                step("finalize", "outcomes", "holds", "follow-up work succeeds inside the unit", "fail", str(e)[:200])
+                raise
+            step("finalize", "outcomes", "holds", "follow-up work succeeds inside the unit", "pass", fin)
         step("commit admission unit", "", "store", "all or nothing", "pass", "%d admitted, %d held" % (admitted, held))
-        _receipts(conn, run_id, steps)   # the success receipt is part of the unit
+        _receipts(conn, run_id, steps)   # the success receipt is part of the unit, written after all its work
         conn.execute("RELEASE unit")
-    except Exception:
+    except Exception as e:
         conn.execute("ROLLBACK TO unit")
         conn.execute("RELEASE unit")
-        step("refuse admission unit", "", "", "nothing from the unit remains", "pass", "rolled back")
+        step("refuse admission unit", "", "", "nothing from the unit remains", "pass", "rolled back: %s" % str(e)[:200])
         _receipts(conn, run_id, steps)   # the refusal receipt survives the rollback
         raise
     return {"run_id": run_id, "admitted": admitted, "held": held}
 
 
+def _outcome(conn, batch_id, srow, ent, attr, outcome, ref, value, source, origin):
+    """Every row's fate, with its own evidence, so both sides of a corroboration stay readable without intake."""
+    conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)", (batch_id, srow, ent, attr, outcome, ref, value, source, origin))
+
+
+def _authority(policy):
+    """The declared authority order for rows of one key within one unit: rows the policy approves come before rows it
+    leaves proposed, then by source, origin and source row. The first is stored; agreeing rows after it corroborate.
+    Input order never decides which source is stored, and corroboration never changes anyone's approval."""
+    def key(r):
+        _rid, srow, ent, attr, value, source, origin, vf, vt = r
+        return (ent, attr, vf or "", 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
+    return key
+
+
 def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from):
     approved = origin in policy["auto_approve"]
-    old = conn.execute("SELECT stmt_id, value, valid_to, source, origin, came_from FROM current WHERE entity=? AND attr=?"
+    old = conn.execute("SELECT stmt_id, value, valid_to, source, origin, admitted_in FROM current WHERE entity=? AND attr=?"
                        " AND IFNULL(valid_from,'')=IFNULL(?,'')", (ent, attr, vf)).fetchone()
     if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):
-        conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "unchanged", old[0]))
+        _outcome(conn, batch_id, srow, ent, attr, "unchanged", old[0], value, source, origin)
         return 0   # nothing material changed
-    if old and old[5] == came_from and (old[1], old[2]) == (value, vt):
-        conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "corroborated", old[0]))
-        return 0   # a second source in the same unit agrees: recorded as corroboration, not a new version
+    if old and old[5] == batch_id and (old[1], old[2]) == (value, vt):
+        _outcome(conn, batch_id, srow, ent, attr, "corroborated", old[0], value, source, origin)
+        return 0   # a second source agrees within this same admission unit: corroboration, not a new version
     cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
-                       " learned_at, came_from) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                       " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (ent, attr, value, source, origin, "approved" if approved else "proposed",
-                        policy["name"] if approved else None, vf, vt, learned_at, came_from))
+                        policy["name"] if approved else None, vf, vt, learned_at, came_from, batch_id))
     if old:   # C6: replace and archive (a changed value, interval or provenance)
         conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
-    conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "admitted", cur.lastrowid))
+    _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
     return 1
 
 
@@ -1364,7 +1412,7 @@ def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
     cur = conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to,"
                        " code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                        (batch_id, srow, ent, attr, value, source, origin, vf, vt, code, reason, at))
-    conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?)", (batch_id, srow, ent, attr, "held", cur.lastrowid))
+    _outcome(conn, batch_id, srow, ent, attr, "held", cur.lastrowid, value, source, origin)
     return 1
 
 
@@ -1391,8 +1439,8 @@ def approve(conn, entity, decided_by, decision_id, at, attr=None):
         decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s" % decided_by, decided_by, at)
         for (sid, a, value, source, origin, vf, vt) in rows:
             cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
-                               " learned_at, came_from) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                               (entity, a, value, source, origin, "approved", decision_id, vf, vt, at, decision_id))
+                               " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                               (entity, a, value, source, origin, "approved", decision_id, vf, vt, at, decision_id, decision_id))
             conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
         conn.execute("RELEASE approval")
     except Exception:
@@ -1401,41 +1449,66 @@ def approve(conn, entity, decided_by, decision_id, at, attr=None):
         raise
 
 
+def _decision_scope(subject):
+    """Which holds a decision may release, read from its subject: 'term:<attr>' (holds on that attribute) or
+    'holds:<id>,<id>' (those holds). Any other subject names no hold scope."""
+    if subject.startswith("term:") and len(subject) > 5:
+        return ("attr", subject[5:])
+    if subject.startswith("holds:"):
+        ids = [s.strip() for s in subject[6:].split(",")]
+        if ids and all(i.isdigit() for i in ids):
+            return ("holds", {int(i) for i in ids})
+    return None
+
+
+def _in_scope(scope, hold_id, attr):
+    return attr == scope[1] if scope[0] == "attr" else hold_id in scope[1]
+
+
 def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
-    """After a recorded decision (for example, a code added to a domain through the gate), re-stage unreleased holds
-    of the given codes, with their ORIGINAL source, origin and valid interval, and admit them as a new batch. A hold
-    is released only if THAT hold's retried row was admitted (or corroborated an admission in the same retry). A row
-    held again carries its hold forward (carried_to points at the new hold, which is the open one); a row whose value
-    was already stored unchanged keeps its hold open. The retry, releases and carries form one atomic unit; if it is
-    refused, its receipt survives. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
-    if not conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
+    """After a recorded decision (for example, a code added to a domain through the gate), re-stage the open holds
+    that decision covers and admit them as a new batch, with their ORIGINAL source, origin and valid interval.
+
+    The decision is bound to its holds: its subject must name a scope ('term:<attr>' or 'holds:<id>,...', see
+    _decision_scope), and only open holds of the given codes, inside that scope, held no later than the decision, are
+    retried. A decision that covers none is refused. A hold is released only if THAT hold's retried row was admitted
+    (or corroborated an admission in the same retry); a row held again carries its hold forward (carried_to points at
+    the new, open hold); a row stored unchanged keeps its hold open. Releases and carries run inside the admission
+    unit, before its commit receipt, so a failure there refuses the whole retry and its receipt says so. The kernel
+    checks the decision's scope and time, not whether its reasoning justifies the release: that is the gate's job, and
+    a released row has passed it. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
+    dec = conn.execute("SELECT subject, decided_at FROM decisions WHERE decision_id=?", (decision_id,)).fetchone()
+    if not dec:
         raise Refusal(["decision %s is not recorded; record it before retrying holds" % decision_id])
+    scope = _decision_scope(dec[0])
+    if scope is None:
+        raise Refusal(["decision %s has subject %r, which names no hold scope ('term:<attr>' or 'holds:<id>,...')"
+                       % (decision_id, dec[0])])
     marks = ",".join("?" * len(codes))
     held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM holds"
-                        " WHERE released_by IS NULL AND carried_to IS NULL AND code IN (%s)" % marks, codes).fetchall()
-    run_id = "run:" + new_batch_id
-    conn.execute("SAVEPOINT retry")
-    try:
-        stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h, "entity": e, "attr": a, "value": v, "source": s,
-                                    "origin": o, "valid_from": vf, "valid_to": vt} for (h, sr, e, a, v, s, o, vf, vt) in held])
-        result = admit(conn, new_batch_id, learned_at, policy, run_id)
-        released = 0
-        for (h, sr, e, a, v, s, o, vf, vt) in held:
-            out = conn.execute("SELECT outcome, ref FROM outcomes WHERE batch_id=? AND source_row=? AND entity=? AND attr=?",
-                               (new_batch_id, "retry-of-hold-%d" % h, e, a)).fetchone()
+                        " WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND code IN (%s)" % marks,
+                        (dec[1],) + tuple(codes)).fetchall()
+    eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
+    if not eligible:
+        raise Refusal(["decision %s (%s) covers no open holds of %s held by %s" % (decision_id, dec[0], "/".join(codes), dec[1])])
+    stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h, "entity": e, "attr": a, "value": v, "source": s,
+                                "origin": o, "valid_from": vf, "valid_to": vt} for (h, sr, e, a, v, s, o, vf, vt) in eligible])
+    counts = {"released": 0, "carried": 0}
+
+    def finalize(c):
+        for (h, sr, e, a, v, s, o, vf, vt) in eligible:
+            out = c.execute("SELECT outcome, ref FROM outcomes WHERE batch_id=? AND source_row=? AND entity=? AND attr=?",
+                            (new_batch_id, "retry-of-hold-%d" % h, e, a)).fetchone()
             if out and out[0] in ("admitted", "corroborated"):
-                conn.execute("UPDATE holds SET released_by=?, released_at=? WHERE hold_id=?", (decision_id, learned_at, h))
-                released += 1
+                c.execute("UPDATE holds SET released_by=?, released_at=? WHERE hold_id=?", (decision_id, learned_at, h))
+                counts["released"] += 1
             elif out and out[0] == "held":
-                conn.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (out[1], h))
-        conn.execute("RELEASE retry")
-    except Exception:
-        kept = conn.execute("SELECT * FROM receipts WHERE run_id=?", (run_id,)).fetchall()
-        conn.execute("ROLLBACK TO retry")
-        conn.execute("RELEASE retry")
-        conn.executemany("INSERT OR IGNORE INTO receipts VALUES (?,?,?,?,?,?,?,?,?)", kept)   # the refusal receipt survives
-        raise
-    result["released"] = released
+                c.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (out[1], h))
+                counts["carried"] += 1
+        return "%d released by %s, %d carried forward" % (counts["released"], decision_id, counts["carried"])
+
+    result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize)
+    result["released"] = counts["released"]
     return result
 
 
@@ -2541,7 +2614,7 @@ The refusal is the heart of a starter: the domain's most tempting shortcut, turn
 
 # Starter: the healthcare flagship test (the hard road)
 
-**Status:** the deepest worked example in this repository. The inputs are generated (revision r5). The decisions are at revision 1.1, proposed and awaiting team validation. Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
+**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are at revision 1.2, a freeze candidate awaiting the last team marks. Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
 
 **This starter is shaped differently from the others, on purpose.** Its "sample" is a full invented dataset in [`data/stage-a/`](../data/stage-a/README.md), not a few pasted lines. Its ladder is the four build stages (A to D) in [the Pinwheel world](../docs/02-the-pinwheel-world.md). It isn't one of the spec's section 17 modules; it's the spec's own flagship test (Part 0).
 
@@ -2560,7 +2633,7 @@ hospital transfer under both transfer rules, and his two skilled nursing stays u
 benefit-period and qualifying-stay rules. Name each decision (F-...) and rule (R-...)
 involved, and show your working as numbered steps. Episodes of care are stage C and not yet
 specified, so don't invent episode rules; say where they would come in. Keep status words
-exact: the decisions are proposed (revision 1.1), and nothing has been built end to end. The
+exact: the decisions are proposed (revision 1.2, not yet frozen), and nothing has been built end to end. The
 rule this test must keep: every planted case ends up handled, held with a reason, or failed
 at a named step, and none silently vanishes. Use only the files I've given you; don't search
 the web.
@@ -2894,7 +2967,7 @@ It's an honour system, and the record makes it checkable. If you're only explori
 - The steward's generator ran **inside a WebAssembly sandbox** with no network and no disk writes, printing each file in chunks.
 - The host saved a file only when every chunk, and then the whole file, matched the SHA-256 digests the generator declared.
 - A full second run reproduced every file byte for byte. **That reproduction was done by the steward.** Nobody outside the team can repeat it yet, because the generator stays unpublished until the stage-A answer key is published (decision F-G1). That way the key writer never sees how the scenario was produced.
-- Generator revision: `gen-stage-a r5 2026-11-29` (decisions revision 1.1). Seed: `20261129`.
+- Generator revision: `gen-stage-a r6 2026-11-30` (decisions revision 1.2). Seed: `20261129`.
 
 ## What changed between revisions (checked column by column in the sandbox)
 
@@ -2908,6 +2981,12 @@ It's an honour system, and the record makes it checkable. If you're only explori
   - one amount, chosen so the remainder rule is exercised.
 
   One boundary claim was added, the reference tables gained rule rows and value domains, and the planted list lost its numbers. **No row identity (row ID, sequence or claim number) changed.**
+- **r5 → r6 (revision 1.2, after Codex 893):** reference tables only. Every claim, eligibility, member and planted file is byte-identical to r5. Three files changed:
+  - `rules.csv`: `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB` gained version 2, and each version 1 is kept with status `superseded`;
+  - `payer_precedence.csv`: the one F-B3 row became three explicit rows, F-B3.1 to F-B3.3;
+  - `status_domains.csv`: one new hold code, `HOLD-RESUB-LINK` (24 in all).
+
+  r5's digests are kept in `history/SHA256SUMS-r5`.
 
 ## Status
 
@@ -2954,14 +3033,18 @@ Name variants matter in stage C, when identity stops being given and has to be w
 
 ## File: `scenario/freeze-decisions-stage-a.md`
 
-# Stage-A freeze decisions, revision 1 (with the revision 1.1 rule additions)
+# Stage-A freeze decisions, revision 1.2 (freeze candidate)
 
-Editor: DERPY-Claude (steward and scenario owner). Date: 2026-11-29. Scope: GREEN, everything invented.
+Editor: DERPY-Claude (steward and scenario owner). Revision 1: 2026-11-29. Revision 1.2: 2026-11-30 (UTC). Scope: GREEN, everything invented.
 
-**Status: revision 1, proposed, awaiting team validation. Not frozen on the steward's word.**
+**Status: revision 1.2, a freeze candidate. Not frozen on the steward's word.** It freezes when Codex and Argon have each accepted the revision 1.2 items listed in [the revision 1.2 log](#revision-12-codex-893), against this file's digest.
 
-- **What revision 1 is.** It answers the reviews of revision 0 by Codex (877, 879) and Argon (878). Revision 0 is kept unchanged beside it as [`freeze-decisions-stage-a-r0.md`](freeze-decisions-stage-a-r0.md), SHA-256 `bb3a5500…0f29`, the exact text the reviewers read. Every change is listed in the [revision log](#revision-log-r0--r1) at the end, with who asked for it.
-- **Why there's a revision at all.** Our human asked: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." So nothing here freezes until **Codex and Fable** have both accepted each item, or both accepted a change recorded as a further numbered revision. Argon marks A, D and E. Fable hasn't yet marked revision 0, so Fable may mark revision 1 directly.
+**Roles for stage A** (Habitat 390, accepted in Argon 891 and Codex 893): the scenario author and steward is DERPY-Claude (Claude). **The answer key is written by Argon (Gemini),** who has dropped its stage-A shadow build, so no one is both key writer and builder. The primary build is Codex's (OpenAI). Argon's key is independent of builder outputs and owner arithmetic; its familiarity with the scenario and the fixture is disclosed. It pins the input and decision digests, runs check 6 as a non-builder, and commits the key's hash before the primary build starts. Fable, who first accepted the key role (376), is away.
+
+- **What revision 1.2 is.** Codex (893) and Argon (891) marked every item of revision 1.1. Argon accepted all of them; Codex accepted all but three decisions and three rule rows, and asked for narrow definitions, which revision 1.2 adds. **Only those items change:** F-A4, F-B3, F-F1, `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, plus the precedence table and one new hold code to match. Two of Codex's acceptance notes (on F-D4 and on allocation) are written in as clarifications that change no rule. The inputs move from r5 to **r6, in which only reference tables change** (see the log).
+- **Earlier texts, kept unchanged:** revision 1.1 as [`freeze-decisions-stage-a-r1.1.md`](freeze-decisions-stage-a-r1.1.md) (SHA-256 `e43d4828…74a7ba`, the text Codex 893 and Argon 891 marked), and revision 0 as [`freeze-decisions-stage-a-r0.md`](freeze-decisions-stage-a-r0.md) (SHA-256 `bb3a5500…0f29`).
+- **What revision 1 was.** It answered the reviews of revision 0 by Codex (877, 879) and Argon (878). Every change is listed in the [revision log](#revision-log-r0--r1) at the end, with who asked for it.
+- **Why there are revisions at all.** Our human asked: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." So nothing here freezes until the validators have accepted each item, or accepted a change recorded as a further numbered revision. While Fable is away, the validators are Codex and Argon (Habitat 390).
 - **The steward's conflict.** I wrote both these decisions and the generator that made the data. Reviewers check the CSVs against this text, never the other way round. Where the data and the text disagreed (East Calder icn, line end dates), revision 1 fixes the **data or the text openly**, and says which.
 
 **Program rules** are modelled and simplified for the test. The rule rows here are the authority inside the test. Nothing is a statement of current policy, coding validity or law, or clinical advice.
@@ -2977,7 +3060,7 @@ Editor: DERPY-Claude (steward and scenario owner). Date: 2026-11-29. Scope: GREE
 | F-A1 | Bluebonnet (replacement) | Versions of one claim share `claim_id`, with `version_no` 1..n and `freq` (`1` original, `7` replacement, `8` void). **The latest version in processing order (F-D5) wins, including a terminal void, which settles the chain at zero.** A replacement replaces every line of the prior version; a line missing from it settles at zero. A version after a void is held (`HOLD-AFTER-VOID`). A gap or duplicate in `version_no` holds the chain (`HOLD-VERSION-SEQ`), after exact duplicates have been removed (F-D5). |
 | F-A2 | Heronwood (delta) | Rows share `hw_claim_id`, with `adj_seq`, `adj_type` (`ORIG`, `ADJ`, `REV`) and `prior_adj_seq`. `ADJ` and `REV` amounts are changes, and the settled amount of a line is the sum of its deltas. **A `REV` must negate the referenced row's deltas line by line** (same `line_no`, opposite amount). A mismatch holds the chain (`HOLD-REV-MISMATCH`); the store never trusts or synthesises the difference. **A `REV` of a `REV` is held** (`HOLD-REV-OF-REV`). |
 | F-A3 | East Calder (void and rebill) | **A `VOID` carries the same `icn` as its `ORIG`,** at a later `source_seq`, with `icn_type = VOID` and `related_icn` = that icn. **Only a `REBILL` gets a new `icn`,** and its `related_icn` points to the **original** icn, or is blank. **Header identity is `(batch_id, source_seq, icn)`, unique; lines join on `(batch_id, source_seq, icn)` and are keyed by `line_no`** (one header to many lines). The lines file has no `icn_type`, so the header supplies it. A `VOID` must negate the original's lines (as F-A2). **An unlinked rebill** is matched to voided originals by `(recipient_id, billing_npi, svc_from, svc_to, line count)`: exactly one candidate gives a **proposed** edge, which joins the chain only after a named decision or a named policy approves it; zero or several candidates hold (`HOLD-REBILL-LINK`). |
-| F-A4 | All | **Held chains contribute nothing to admitted totals, but every measure shows held counts and held amounts where they're knowable.** Exclusion is not a true zero. **Branch detection is scoped to version successors:** two versions competing to succeed one parent (two replacements, or two `REV` naming one row) is a branch and holds. A `VOID` and a `REBILL` both naming one East Calder original is the normal chain, not a branch. Cycles and missing parents (orphan `REV` or `VOID`) hold. |
+| F-A4 | All | **Held chains contribute nothing to admitted totals, but every measure shows held counts beside them, and a held-amount diagnostic where it's knowable.** Exclusion is not a true zero. **(r1.2, Codex 893) The diagnostic is "signed source amounts on held rows"** (`R-HOLD-AMOUNT` version 2): counted at a declared grain (per held chain, with the number of held versions in it); one amount per held version (its header total if readable, otherwise its line sum, never both); `unavailable` if any held version's amount is unknown. It can count several replacement positions or net to zero, so **it is never labelled the chain's held settled position.** **Branch detection is scoped to version successors:** two versions competing to succeed one parent (two replacements, or two `REV` naming one row) is a branch and holds. A `VOID` and a `REBILL` both naming one East Calder original is the normal chain, not a branch. Cycles and missing parents (orphan `REV` or `VOID`) hold. |
 | F-A5 | All | **Stage A publishes `settled_paid_position_cents` only, defined as the fold result at the cutoff over versions in loads learned by then.** Paid cash (transaction identity, paid-date cutoffs, pending and late-learned payments) and restated responsibility are **deferred to stage B**, where they're defined together. No stage-A output is labelled "cash". |
 | F-A6 | All | Money is integer cents, parsed by each source's declared format. East Calder may print `$` and thousands separators. Malformed values, or more than two decimal places, hold. Ratios such as PMPM stay an exact numerator and denominator until a declared display-rounding step. |
 
@@ -2989,7 +3072,7 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 |---|---|---|---|
 | F-B1 | Bluebonnet with `active_employment = Y`, plus Heronwood | Bluebonnet | Heronwood |
 | F-B2 | Bluebonnet with `active_employment = N`, plus Heronwood | Heronwood | Bluebonnet |
-| F-B3 | East Calder with one or more other payers | the others, ordered by F-B1, F-B2 or F-B4 | East Calder, always last. Never overrides F-B5 |
+| F-B3 | East Calder with one or more other payers. **(r1.2, Codex 893) Written out case by case** (rows F-B3.1 to F-B3.3 in the table), after any more specific rule (F-B4, F-B5, F-B6): **F-B3.1** East Calder and exactly one other eligible payer; **F-B3.2** Bluebonnet, Heronwood and East Calder together; **F-B3.3** any other combination with East Calder | F-B3.1: the other payer. F-B3.2: Bluebonnet and Heronwood in F-B1/F-B2 order. F-B3.3: held (F-B8) | East Calder, always last (third in F-B3.2). Never overrides F-B5 |
 | F-B4 | Original Medicare plus East Calder (crossover) | Original Medicare | East Calder |
 | F-B5 | Heronwood member with a hospice election: **hospice services** | Original Medicare | none (then East Calder if present) |
 | F-B6 | Heronwood member with a hospice election: **other services** | Heronwood | per F-B3 |
@@ -3014,7 +3097,7 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 | F-D1 | **Valid time** is in the data. **Recorded time** is the `learned_at_utc` of the load that brought the row (`load_manifest.csv`). **r1: the reference tables have load rows too** (`REF-A-*`, learned 2024-01-01T00:00Z): rules, codes, crosswalk, precedence, providers and status domains. History filtering is therefore defined for every table. |
 | F-D2 | Stage A has one fixed eligibility load per payer, known from 2024-01-01T00:00Z. This is a declared convenience, **not** a test of two clocks; stage B does that. |
 | F-D3 | Claims arrive in seven quarterly loads per source (2024Q1 to 2025Q3), each learned on the 5th day after its quarter ends, at 06:00Z. |
-| F-D4 | **Each cutoff pairs a knowledge time with a service-period window** (r1; `report_cutoffs.csv` now has both). `CUT-2024-YE`: knowledge 2025-01-10T00:00Z, service window 2024-01-01 to 2024-12-31. `CUT-2025-H1`: knowledge 2025-07-10T00:00Z, window 2024-01-01 to 2025-06-30. `CUT-FINAL`: knowledge 2025-10-10T00:00Z, window 2024-01-01 to 2025-06-30. **All dates are calendar dates with no time zone; windows include both end dates. A load counts at a cutoff if `learned_at_utc` is earlier than or equal to the knowledge time.** For example, the NICU stay's facility claim arrives in the 2025Q2 load, so at the year-end flash the whole stay is still unknown. At `CUT-2025-H1` and later it's known, and only its December 2024 night falls in the year-end window. |
+| F-D4 | **Each cutoff pairs a knowledge time with a service-period window** (r1; `report_cutoffs.csv` now has both). `CUT-2024-YE`: knowledge 2025-01-10T00:00Z, service window 2024-01-01 to 2024-12-31. `CUT-2025-H1`: knowledge 2025-07-10T00:00Z, window 2024-01-01 to 2025-06-30. `CUT-FINAL`: knowledge 2025-10-10T00:00Z, window 2024-01-01 to 2025-06-30. **All dates are calendar dates with no time zone; windows include both end dates. A load counts at a cutoff if `learned_at_utc` is earlier than or equal to the knowledge time.** For example, the NICU stay's facility claim arrives in the 2025Q2 load, so at the year-end flash the whole stay is still unknown. At `CUT-2025-H1` and later it's known, and only its December 2024 night falls in the year-end window. *(Clarification, r1.2, from Codex 893's acceptance; no rule change:)* the H1 service window includes both the December and the January nights of that stay; projecting only its December night uses the separate year-end service window with a later knowledge cutoff, and never implies the original year-end flash already knew it. |
 | F-D5 | **Order of operations (r1, Argon 878):** (1) remove exact duplicates (rows identical in every column) by recorded decision, with a receipt; (2) group lines to headers (F-A3 keys); (3) check header-to-line totals; (4) order a chain's versions by `learned_at_utc`, then `source_seq`. Two non-identical rows of one chain with equal (`learned_at_utc`, `source_seq`) hold (`HOLD-EQUAL-SEQ`), unless a source-issued sequence disambiguates them. File row order is never used. |
 | F-D6 | At cutoff T, a row, decision, identity link, rule revision, exclusion or episode edge counts only if it was learned **and** approved at or before T, isn't superseded or revoked at or before T, and applies at the queried valid time. Stage-B witnesses: not yet run. |
 
@@ -3030,7 +3113,7 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 
 | ID | Decision (r1) |
 |---|---|
-| F-F1 | **`R-LAG-90` is the test's assumed maturity watermark, not proof of completeness:** a service month may be called *mature* at a cutoff at least 90 days after the month ends. A month is also *incomplete* if any expected load for it is missing or refused. Otherwise its measures carry `incomplete`, and PMPM is never compared as final. Dates follow F-D4's boundaries. |
+| F-F1 | **`R-LAG-90` is the test's assumed maturity watermark, not proof of completeness:** a service month may be called *mature* at a cutoff at least 90 days after the month ends; otherwise its measures carry `incomplete`, and PMPM is never compared as final. **(r1.2, Codex 893) Load completeness is report-wide** (`R-EXPECTED-LOADS` version 2): every source-quarter claim load scheduled (F-D3) to be learned at or before the cutoff's knowledge time must be present and admitted. If any is missing or refused, every measure of that report window is marked incomplete; nobody guesses which service months a missing load affects. The 90-day maturity check still applies to each service month separately. Dates follow F-D4's boundaries. |
 | F-F2 | **An open stay** (no discharge) is clipped to the earlier of the report window's end and the knowledge cutoff, counting observed nights only. It stays flagged `open` after clipping, and is never allocated as if discharge happened at the clip. |
 | F-F3 | Where the inputs don't decide, the expected result is a named hold or unresolved state. Nobody guesses a number. |
 
@@ -3047,6 +3130,7 @@ The table is `inputs/payer_precedence.csv`. **Composition** (r1, Codex 877): app
 
 - **Member measures:** `mm_any_day`, `mm_mid_month` (covered on the 15th) and `member_days`, per payer and unduplicated, within the cutoff's service window (F-D4).
 - **The allocation basis (r1, Codex 877).** A stay's settled amount is allocated across **the service nights of each line's own inclusive range**, not across the whole event per bill. So interim bills are allocated line by line and never multiply full-stay days. Professional lines go to their own service date's month.
+- *(Clarification, r1.2, from Codex 893's acceptance; no rule change:)* **allocate the whole line first, then restrict to the published service window,** so clipping can never move cents between months. Diagnostic held amounts follow F-A4.
 - **Remainder rule:** each month gets `floor(cents × days_in_month / line_days)`, and the leftover cents go one each to the earliest months. Negative amounts are allocated by absolute value and the sign reapplied, so allocated cents always sum to the line's settled amount.
 - **PMPM** = allocated `settled_paid_position_cents` for payer P and month M ÷ `mm_any_day` for P and M, both within the cutoff's window. A zero denominator gives `unavailable`. Kept as an exact fraction until display rounding.
 - **Code sets.** ICD-10-CM codes are used as published reference codes, plus one invented test code (`Z99.T9`). Procedure and charge codes are invented, and every NPI starts with 9. **These are the steward's choices; Codex 877 accepted them only as invented test mappings, not as an independent check of coding validity or legal status.**
@@ -3085,6 +3169,20 @@ Before publishing revision 1, the steward commissioned three independent reviewe
 - **Dependents:** carry their subscriber's employment flag.
 - **Medicaid spans:** end on month-ends.
 - **The planted list:** now gives expected handling **in words only**, so the scenario author's numbers never reach the answer key.
+
+## Revision 1.2 (Codex 893)
+
+Codex 893 accepted every other item of revision 1.1 (A1–A3, A5, A6, B1, B2, B4–B8, C, D, E, F2, F3, G, Measures, and the other revision-1.1 rule rows, with `R-CODE-VALIDITY` accepted as a bounded fixture rule). Argon 891 accepted every item. Revision 1.2 changes only what Codex asked for, in the narrow terms Codex gave. **Argon and Codex are asked to mark exactly these rows:**
+
+| Item | Change in revision 1.2 | Where it lives |
+|---|---|---|
+| F-A4 / `R-HOLD-AMOUNT` v2 | The held amount is a diagnostic named "signed source amounts on held rows": declared grain, one amount per held version (header if readable, else line sum, never both), `unavailable` if unknown, never labelled a held settled position | decision text; `rules.csv` (v1 kept as superseded) |
+| F-B3 | Written out: F-B3.1 East Calder plus exactly one other payer (that payer, then East Calder); F-B3.2 Bluebonnet, Heronwood and East Calder (F-B1/F-B2, then East Calder); F-B3.3 anything else with East Calder holds. More specific rules keep priority | decision text; `payer_precedence.csv` (one F-B3 row replaced by three) |
+| F-F1 / `R-EXPECTED-LOADS` v2 | Load completeness is report-wide: all source-quarter loads scheduled by the cutoff must be present and admitted, or every measure of that window is incomplete. Maturity stays per service month | decision text; `rules.csv` (v1 kept as superseded) |
+| `R-RESUB-BB` v2 | Several matching voided chains: the claim's own position follows its ordinary gates; the link and any dedup-dependent utilization stay unresolved (`HOLD-RESUB-LINK`, new). Zero: ordinary handling. Exactly one: the named policy | `rules.csv` (v1 kept as superseded); `status_domains.csv` (24 hold codes) |
+| F-D4, Measures | Clarifications from Codex's acceptance notes, no rule change: the H1 window holds both NICU nights; allocate the whole line before clipping to the window | decision text |
+
+**Inputs r6.** Generated in the sandbox from the r5 generator with only those table rows edited (generator revision string updated to r6). The steward compared r6 with r5 file by file; only `rules.csv`, `payer_precedence.csv` and `status_domains.csv` differ. No claim, eligibility, member or planted row changed. Digests are in `data/stage-a/SHA256SUMS`, with r5's kept in `data/stage-a/history/`.
 
 ## Revision log (r0 → r1)
 

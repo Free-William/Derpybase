@@ -74,3 +74,4 @@ ALL,hold_code,HOLD-UNKNOWN-CODE,a status or code outside its declared domain,hel
 ALL,hold_code,HOLD-MONEY-FORMAT,a malformed or over-precise amount (F-A6),held
 ALL,hold_code,HOLD-NO-COVERAGE,a service date outside every coverage span of the billing payer,held
 ALL,hold_code,HOLD-DOB-CONFLICT,sources disagree on date of birth,held
+ALL,hold_code,HOLD-RESUB-LINK,a Bluebonnet resubmission matches several voided chains; the link and dedup-dependent utilization stay unresolved (R-RESUB-BB v2),held

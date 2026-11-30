@@ -118,12 +118,26 @@ def test_unknown_code_hold_and_release():
     check("unknown codes held, known code admitted", res["admitted"] == 1 and res["held"] == 2, str(res))
     db.stage(conn, "dict-2", [row("t10b", "term:status", "allowed", "OPEN|CLOSED|SUSPENDED", "owner", "supplied")])
     db.admit(conn, "dict-2", "2026-02-02T00:00Z")
+
+    def released_count():
+        return conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NOT NULL").fetchone()[0]
     err = refused(db.retry_holds, conn, "retry-0", "2026-02-02T00:00Z", "D-1")
     check("a retry citing an unrecorded decision is refused", err and "not recorded" in err, str(err))
-    check("...and releases nothing", conn.execute("SELECT COUNT(*) FROM holds WHERE released_by IS NOT NULL").fetchone()[0] == 0)
-    db.decide(conn, "D-1", "status domain", "add SUSPENDED", "the account team confirmed the code", "owner", "2026-02-02T00:00Z")
-    res = db.retry_holds(conn, "retry-1", "2026-02-02T00:00Z", "D-1")
+    check("...and releases nothing", released_count() == 0)
+    db.decide(conn, "D-0", "term:amount", "allow negative amounts", "finance confirmed refunds", "owner", "2026-02-02T00:00Z")
+    err = refused(db.retry_holds, conn, "retry-0b", "2026-02-02T00:00Z", "D-0")
+    check("a recorded decision about an unrelated term covers no holds and is refused", err and "covers no open holds" in err, str(err))
+    check("...and releases zero", released_count() == 0)
+    db.decide(conn, "D-00", "status domain", "add SUSPENDED", "vague subject", "owner", "2026-02-02T00:00Z")
+    err = refused(db.retry_holds, conn, "retry-0c", "2026-02-02T00:00Z", "D-00")
+    check("a decision whose subject names no hold scope is refused", err and "names no hold scope" in err, str(err))
+    db.decide(conn, "D-1", "term:status", "add SUSPENDED", "the account team confirmed the code", "owner", "2026-02-02T00:00Z")
+    db.stage(conn, "b4b", [row("r1", "cust:dune", "status", "PAUSED")])
+    db.admit(conn, "b4b", "2026-02-05T00:00Z")   # held after D-1 was decided, so D-1 can't cover it
+    res = db.retry_holds(conn, "retry-1", "2026-02-06T00:00Z", "D-1")
     check("only the hold whose code is now allowed is released", res["released"] == 1, str(res))
+    paused = conn.execute("SELECT released_by, carried_to FROM holds WHERE value='PAUSED'").fetchall()
+    check("a hold created after the decision is not retried by it", paused == [(None, None)], str(paused))
     rel = conn.execute("SELECT released_by FROM holds WHERE value='SUSPENDED' AND batch_id='b4'").fetchone()[0]
     check("the released hold references the decision", rel == "D-1", str(rel))
     stored = conn.execute("SELECT source, origin, valid_from, valid_to FROM current WHERE entity='cust:aster' AND attr='status'").fetchone()
@@ -190,7 +204,33 @@ def test_conflicts_and_corroboration():
     versions = conn.execute("SELECT COUNT(*) FROM store WHERE entity='cust:elm'").fetchone()[0]
     outs = conn.execute("SELECT outcome FROM outcomes WHERE batch_id='b7b' ORDER BY source_row").fetchall()
     check("positive control: agreeing sources make one version", res["admitted"] == 1 and versions == 1, str((res, versions)))
-    check("the second source is recorded as corroboration", outs == [("admitted",), ("corroborated",)], str(outs))
+    check("the second source is recorded as corroboration", sorted(outs) == [("admitted",), ("corroborated",)], str(outs))
+    ev = conn.execute("SELECT outcome, source, value FROM outcomes WHERE batch_id='b7b' ORDER BY outcome").fetchall()
+    check("both sources stay readable in the outcomes, with their own evidence",
+          ev == [("admitted", "billing", "2026-04-15"), ("corroborated", "crm", "2026-04-15")], str(ev))
+    # Corroboration is scoped to one admission unit, not to a shared run label.
+    db.stage(conn, "s1", [row("r1", "cust:fir", "last_order", "2026-05-01", "crm")])
+    db.admit(conn, "s1", "2026-03-01T00:00Z", run_id="run:shared")
+    db.stage(conn, "s2", [row("r1", "cust:fir", "last_order", "2026-05-01", "billing")])
+    db.admit(conn, "s2", "2026-03-02T00:00Z", run_id="run:shared")
+    o = conn.execute("SELECT outcome FROM outcomes WHERE batch_id='s2'").fetchone()[0]
+    check("an agreeing source in a different batch with the same run label is a new version, not corroboration", o == "admitted", o)
+    # Input order never decides which source is stored; corroboration never lends approval.
+    stored = []
+    for order in ((("r1", "ai-draft", "inferred"), ("r2", "crm", "observed")), (("r1", "crm", "observed"), ("r2", "ai-draft", "inferred"))):
+        c2 = fresh()
+        db.stage(c2, "ord", [row(s, "cust:gale", "customer_name", "Gale Books", src, org) for (s, src, org) in order])
+        db.admit(c2, "ord", "2026-02-01T00:00Z")
+        stored.append(c2.execute("SELECT source, approval, approved_by FROM current WHERE entity='cust:gale'").fetchone()
+                      + c2.execute("SELECT origin FROM outcomes WHERE batch_id='ord' AND outcome='corroborated'").fetchone())
+    want = ("crm", "approved", db.DEFAULT_POLICY["name"], "inferred")
+    check("either input order stores the policy-approved source; the inferred one corroborates", stored == [want, want], str(stored))
+    c3 = fresh()
+    db.stage(c3, "inf", [row("r1", "cust:hazel", "customer_name", "Hazel Co", "ai-draft", "inferred"),
+                         row("r2", "cust:hazel", "customer_name", "Hazel Co", "ai-draft-2", "inferred")])
+    db.admit(c3, "inf", "2026-02-01T00:00Z")
+    h = c3.execute("SELECT approval FROM current WHERE entity='cust:hazel'").fetchone()[0]
+    check("two agreeing proposed sources stay proposed (corroboration grants no approval)", h == "proposed", h)
 
 
 # 8. Origin and approval: the default policy leaves inferred rows proposed; approved_by names the policy or decision.
@@ -278,6 +318,12 @@ def test_batch_identity():
     check("an identical retry writes nothing", snapshot(conn) == before and res["admitted"] == 0, str(res))
     attempts = conn.execute("SELECT COUNT(DISTINCT attempt) FROM receipts WHERE run_id='run:b11'").fetchone()[0]
     check("...and leaves its own receipt as attempt 2, keeping attempt 1", attempts == 2, str(attempts))
+    reordered = {"name": db.DEFAULT_POLICY["name"], "auto_approve": tuple(reversed(db.DEFAULT_POLICY["auto_approve"]))}
+    try:
+        res = db.admit(conn, "b11", "2026-02-01T00:00Z", policy=reordered)
+    except db.Refusal as e:
+        res = {"refused": str(e)}
+    check("the same policy listed in a different order is still an identical retry", res.get("note", "").startswith("already"), str(res))
     other = {"name": "trusted-drafts-v1", "auto_approve": ("observed", "supplied", "inferred")}
     err = refused(db.admit, conn, "b11", "2026-02-01T00:00Z", policy=other)
     check("the same batch under a different policy is refused", err and "different input or policy" in err, str(err))
@@ -331,6 +377,36 @@ def test_receipts():
     finally:
         db._receipts = real
     check("...and nothing from that unit remains", snapshot(conn) == before)
+
+
+# 15. A retry's releases and carries are part of its unit: a forced failure there rolls everything back, and the
+#     receipt ends as a failure with no commit step. A success receipt shows the finalize step before the commit.
+def test_retry_finalize_is_atomic():
+    conn = fresh()
+    db.stage(conn, "h1", [row("r1", "cust:aster", "status", "SUSPENDED"), row("r2", "cust:cobalt", "status", "FROZEN")])
+    db.admit(conn, "h1", "2026-02-01T00:00Z")
+    db.stage(conn, "dict-2", [row("t10b", "term:status", "allowed", "OPEN|CLOSED|SUSPENDED", "owner", "supplied")])
+    db.admit(conn, "dict-2", "2026-02-02T00:00Z")
+    db.decide(conn, "D-7", "term:status", "add SUSPENDED", "confirmed", "owner", "2026-02-02T00:00Z")
+    before = snapshot(conn)
+    conn.execute("CREATE TEMP TRIGGER boom BEFORE UPDATE ON holds BEGIN SELECT RAISE(ABORT, 'forced finalize failure'); END")
+    try:
+        db.retry_holds(conn, "retry-x", "2026-02-03T00:00Z", "D-7")
+        check("a forced failure while releasing holds fails the retry", False)
+    except Exception:
+        check("a forced failure while releasing holds fails the retry", True)
+    conn.execute("DROP TRIGGER boom")
+    check("...and leaves store, holds, outcomes, batch markers and decisions as they were", snapshot(conn) == before)
+    names = [(s[1], s[3]) for s in db.receipts(conn, "run:retry-x")]
+    check("...and its receipt ends as a refusal, with the finalize step failed and no commit step",
+          names and names[-1][0] == "refuse admission unit" and ("finalize", "fail") in names
+          and not any(n == "commit admission unit" for n, _ in names), str(names))
+    res = db.retry_holds(conn, "retry-y", "2026-02-03T00:00Z", "D-7")
+    names = [s[1] for s in db.receipts(conn, "run:retry-y")]
+    check("positive control: the same retry, unforced, releases one hold and carries one",
+          res["released"] == 1 and conn.execute("SELECT COUNT(*) FROM holds WHERE carried_to IS NOT NULL").fetchone()[0] == 1, str(res))
+    check("...and its receipt shows finalize before the commit step",
+          names[-2:] == ["finalize", "commit admission unit"], str(names))
 
 
 # 14. The generated wiki: pages for the listed terms plus an index; proposed terms badged.

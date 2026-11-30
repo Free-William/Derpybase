@@ -1,7 +1,9 @@
 rule_id,situation,condition,primary,secondary,valid_from,valid_to
 F-B1,BB+HW,BB.active_employment=Y,BB,HW,2024-01-01,
 F-B2,BB+HW,BB.active_employment=N,HW,BB,2024-01-01,
-F-B3,EC+others,applied after F-B5/F-B6 and the pair rules,"the others, ordered by F-B1/F-B2/F-B4",EC (always last; never overrides F-B5),2024-01-01,
+F-B3.1,EC+one other,"EC and exactly one other eligible payer, no more specific rule applies (r1.2)",the other payer,EC,2024-01-01,
+F-B3.2,BB+HW+EC,all three eligible (r1.2),BB and HW ordered by F-B1/F-B2,EC (third),2024-01-01,
+F-B3.3,"EC+others, otherwise",any other combination with EC that no more specific rule handles (r1.2),HELD (F-B8),HELD (F-B8),2024-01-01,
 F-B4,OM+EC,crossover,ORIGINAL_MEDICARE,EC,2024-01-01,
 F-B5,HW+hospice,hospice services,ORIGINAL_MEDICARE,,2024-01-01,
 F-B6,HW+hospice,other services,HW,per F-B3,2024-01-01,

@@ -30,7 +30,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ## See it: DERPYbase Studio, from the source file to the dashboard (draft)
 
-**Studio is a working interface for the whole road, and it can stand in for a Power BI or Tableau semantic layer.** Import an existing model (.pbip, .bim, .tds or .twb), work on it in Studio against synthetic data shaped like the real thing, then export native Power BI and Tableau files again, with a receipt for anything that doesn't translate. Because the definitions are rows in the store, admitted through the same gate as the data, Studio can show trust, holds and lineage on every field and every cell, from the source cell to the dashboard tile.
+**Studio is a working interface for the whole road, built to replace the Power BI or Tableau semantic layer.** Import an existing model (.pbip, .bim, .tds or .twb), work on it in Studio against synthetic data shaped like the real thing, then export native Power BI and Tableau files again, with a receipt for anything that doesn't translate. Because the definitions are rows in the store, admitted through the same gate as the data, Studio can show trust, holds and lineage on every field and every cell, from the source cell to the dashboard tile.
 
 | The road, replayed from the gate's own receipts | Two clocks: what we knew, and when |
 |---|---|
@@ -42,7 +42,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 Open [`semantic-layer/ux/studio.html`](semantic-layer/ux/studio.html) (the semantic layer) or [`semantic-layer/ux/pipeline.html`](semantic-layer/ux/pipeline.html) (intake, gate, store, views and wiki) in a browser: download the file and double-click it, or clone the repository. Everything runs in the page. Design notes: [the semantic layer](docs/12-the-semantic-layer.md), [Studio](docs/13-semantic-layer-ux.md), [the round trip](docs/14-studio-bi-roundtrip.md) and [the whole road](docs/16-studio-the-whole-road.md).
 
-> **Status:** drafts for team review, built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. The pipeline page shows one real run of the reference kernel over the frozen stage-A inputs, simplified for display; it is not the flagship build. The AI dashboard builder in Studio is scripted, not a live model. The exported files have been checked against public schemas only; nobody has opened them in Power BI Desktop or Tableau Desktop yet.
+> **Status:** drafts for team review, built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. The pipeline page shows one real run of the reference kernel over the frozen stage-A inputs, simplified for display; it is not the flagship build. The AI dashboard builder in Studio is scripted, not a live model. **The replacement claim is our human's decision, made ahead of its evidence:** the exported files are valid against the published schemas, but nobody has opened, read or compared them in Power BI Desktop or Tableau Desktop yet. The [native workflow witness](decision-trail/native-workflow-witness-plan.md) that would back the claim is planned and comes first; team reviewers have asked for a narrower claim until it passes.
 
 ## Try this in a minute
 

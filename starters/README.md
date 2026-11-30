@@ -1,5 +1,7 @@
 # Starters: pick a doorway, or invent one
 
+**Start from what you want to walk away with.** Each starter builds a small store, then makes the things you actually use from it: documents, sheets, pages, spreadsheets you can download, and answers that cite their sources. Ask for any of them by name, and ask again whenever a fact changes. Save the store at the end, and you (or any AI) can pick up next time exactly where you left off.
+
 Every starter here is a small, self-contained way into DERPYbase. Each has:
 - **a prompt you can paste into any AI assistant**;
 - a tiny invented sample;

@@ -6,6 +6,8 @@
 
 **One cool thing in five minutes:** a wiki where rumours, canon and secrets never get mixed up, and each player sees only what their character could know.
 
+**What you end up with:** the whole campaign binder, generated from one store. Character sheets, session recaps, NPC and faction pages, a loot ledger, a timeline, a handout for each player, and a GM view, plus spreadsheets you can download for any other tool. Change one fact and every page can be regenerated to match. Next session, or with a different AI, you paste the store back in and carry on where you left off.
+
 ## Paste this into your AI
 
 ```
@@ -32,6 +34,13 @@ Every claim has a status (rumour, canon, disproved, house rule or alternate time
 said it, and a knowledge scope (GM only, everyone, or particular characters). Relationships
 such as allied_with, rules, owes and knows_secret are rows, each with the session it came
 from.
+
+Whenever I ask, make documents from the store: character sheets, session recaps, an NPC
+roster, a faction tracker, a loot ledger, a timeline, and a handout per player that shows only
+what that character knows. Also make tables I can download as CSV for a spreadsheet or another
+tool. Build every document from the rows, never by retyping, and tell me which rows it used.
+When I ask a question about the campaign, answer from the rows, cite them, and say "not
+recorded" or "only a rumour" rather than inventing an answer.
 
 The rules you must keep: what any character says is a rumour until I, the game master,
 confirm it. A disproved rumour stays in the players' recaps as history ("we believed this in
@@ -65,6 +74,22 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 - **Vell's "the keeper vanished" and the sister's "he never left":** both stay **rumours**, each with its teller. The GM hasn't confirmed either, and one teller has a secret.
 - **Vell's secret:** GM-only. Mira's view shows the brass key she took; Vell's secret doesn't appear anywhere in a player view.
 - **The 10-minute short rest:** a **house rule**, kept apart from the published rules.
+
+## What you can make from your campaign store
+
+| You want | Made from the store as |
+|---|---|
+| To run the next session | A recap of last session, open threads, and who owes whom, all from the rows |
+| To give players their own material | One handout per character, built from that character's knowledge scope, so GM secrets can't leak |
+| Character sheets | A sheet per character, with every level-up a dated change you can trace |
+| To keep the world straight | NPC and faction pages, a loot ledger, a timeline, and a relationship map |
+| To use other tools | CSV tables for a spreadsheet, Markdown pages for a wiki or notes app, a file shaped for a virtual tabletop's import (if you tell the assistant the format) |
+| A quick answer at the table | "Who knows about the brass key?" answered from the rows, with the session each fact came from |
+
+## Why it helps the AI too
+
+- **Less room to make things up.** The assistant answers from recorded rows and cites them. Anything never recorded is "not recorded", and an unconfirmed claim is labelled a rumour, so you can see when an answer is a guess. That's what the design aims for; it reduces quiet invention but can't rule it out, so keep checking the citations.
+- **Easy to hand over.** The saved store holds the facts, statuses, secrets and decisions, not the conversation. A new chat, a co-GM's assistant or a different AI can pick it up from the file, with no long history to re-read and nothing that depends on one model's memory.
 
 ## Where it can go next
 

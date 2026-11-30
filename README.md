@@ -4,6 +4,18 @@
 
 **DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
 
+## What it does for you
+
+The store is the part nobody sees. **What you use is everything it makes:**
+
+- **The documents you actually need,** generated from the store whenever you ask, so they never drift apart. Running a tabletop campaign? Character sheets, session recaps, an NPC roster, a faction tracker, a loot ledger, a timeline, and a handout for each player showing only what that character knows. Planning a reunion? One guest list, the caterer's counts, a seating plan. At work? A data dictionary, a definitions page for the meeting, a cleaned spreadsheet with every change listed.
+- **Spreadsheets and tables for the tools you already use:** a CSV for Excel or Google Sheets, pages for your wiki or notes app, a file shaped for whatever app you import into. Change one fact in the store and every one of those can be regenerated to match.
+- **Answers that show their working.** Ask "who knows the brass key is missing?" or "why are these two totals different?" and the answer points at the rows behind it.
+- **An assistant that doesn't quietly make things up.** It answers from what's been recorded and approved, says where each fact came from, and marks anything unsettled as held instead of guessing. A rumour stays a rumour until you confirm it. That's the design aim; the team hasn't measured it yet.
+- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
+
+You don't need to understand the store to get these. Pick a [starter](starters/README.md), paste its prompt, and ask for the document you want.
+
 This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under deliberate pressure.
 
 ![Many doorways, one store](docs/images/doorways.svg)
@@ -63,19 +75,19 @@ The healthcare flagship test draws the same three pictures for its own world; th
 
 Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take.
 
-| Starter | The refusal |
-|---|---|
-| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | "Maybe a stag beetle" is stored as *a beetle*, and precise places wait for a grown-up |
-| [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | An illegal deck is held with reasons, never silently fixed |
-| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | A rumour isn't canon without the game master's confirmation |
-| [Family Reunion](starters/family-reunion.md): merging lists | Never merge on name alone |
-| [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A poem about weight isn't kilograms |
-| [Messy spreadsheet](starters/messy-spreadsheet.md) | No row silently disappears, and nothing is merged without you |
-| [Side door](starters/side-door.md): a rare dataset beside a warehouse | Join only on a declared key, and show what didn't match |
-| [Two meanings](starters/two-meanings.md): one word, two definitions | Matching captions don't collapse different measures |
-| [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A page is a generated view; page edits come home as proposals |
-| [Healthcare flagship test](starters/healthcare-flagship.md) | Every planted case is handled, held, or failed at a named step |
-| [**Invent your own**](starters/invent-your-own.md) | You name your domain's shortcut |
+| Starter | What you can walk away with | The refusal |
+|---|---|---|
+| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | A field journal, a card per find, a family tree that grows, a "dex" with badges, a map of finds | "Maybe a stag beetle" is stored as *a beetle*, and precise places wait for a grown-up |
+| [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | A legal decklist, a cost curve, the reason beside each problem card, a change log for every tune | An illegal deck is held with reasons, never silently fixed |
+| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | The campaign binder: character sheets, session recaps, NPC and faction pages, a timeline, per-player handouts, a GM view | A rumour isn't canon without the game master's confirmation |
+| [Family Reunion](starters/family-reunion.md): merging lists | One guest list, the caterer's counts, a family tree, a seating plan | Never merge on name alone |
+| [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A catalogue, exhibit labels, a loan ledger, a little museum website | A poem about weight isn't kilograms |
+| [Messy spreadsheet](starters/messy-spreadsheet.md) | A clean spreadsheet, a before-and-after page, a recipe to re-run next month | No row silently disappears, and nothing is merged without you |
+| [Side door](starters/side-door.md): a rare dataset beside a warehouse | A joined table, the list of what didn't match, a request for the warehouse owner | Join only on a declared key, and show what didn't match |
+| [Two meanings](starters/two-meanings.md): one word, two definitions | A one-page explainer for the meeting, both numbers, a metrics glossary | Matching captions don't collapse different measures |
+| [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A browsable wiki of your fields and measures, with lineage diagrams | A page is a generated view; page edits come home as proposals |
+| [Healthcare flagship test](starters/healthcare-flagship.md) | Member months, cost per member, and a trail from any number to its source cells (once built) | Every planted case is handled, held, or failed at a named step |
+| [**Invent your own**](starters/invent-your-own.md) | Whatever your situation needs: name the documents first | You name your domain's shortcut |
 
 ## The healthcare flagship test
 

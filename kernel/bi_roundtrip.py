@@ -1,0 +1,2618 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""bi_roundtrip v0.1 (DRAFT): bring an existing Power BI or Tableau semantic layer into DERPYbase Studio, and compile
+Studio's model back out to native Power BI and Tableau files.
+
+Design: docs/14-studio-bi-roundtrip.md. Status: proposed; written and run by one Claude session; not reviewed.
+Answers Neon's Habitat 409 (Studio as a native BI compiler) and follows Codex's 929 contract seed (compatibility
+receipts: native equivalent, presentation fallback, blocked; preview data kept visibly separate).
+
+The pipeline has four steps, and each one is a function here:
+
+  1. IMPORT  import_bim(), import_tmdl(), import_tableau()  ->  a neutral interchange model ("IR", a plain dict),
+     plus an inventory of what was recognized, what is opaque (kept verbatim, never rewritten) and what is
+     unresolved. Where direct access is limited, gather_pack() writes a metadata-and-profile pack the person runs
+     (DAX queries for Power BI, SQL for Tableau's sources, a Tableau Metadata API query) and ingest_profile() reads
+     the results back.
+  2. SYNTHESIZE  synthetic_rows() builds a dataset shaped like the profile (value frequencies, numeric spread,
+     referential integrity along relationships), always labelled SYNTHETIC, so Studio can be used without live data.
+  3. AUTHOR in Studio. ir_from_studio() and ir_from_semantic() turn Studio's model or the kernel's export_model()
+     into the IR, carrying the enhanced context: descriptions, caveats, how-to-use notes, pairings, value meanings,
+     folders, hierarchies, formats, sensitivity and hold counts.
+  4. EXPORT  write_tmdl() / write_pbip() / to_bim() for Power BI, to_tds() / to_twb() / write_tdsx() for Tableau.
+     Every export returns a compatibility receipt saying, per item, whether the target carries it natively, as a
+     presentation fallback, or not at all.
+
+The IR (field names are stable; everything else is optional):
+  {"name", "synthetic": bool, "audience", "origin": {...},
+   "tables": [{"name", "description", "hidden", "source": {"kind": csv|sql|m|calc|unknown, ...}, "rows": [...]?,
+               "columns": [{"name", "caption", "source_column", "datatype", "role", "description", "folder",
+                            "format", "hidden", "summarize", "sort_by", "data_category", "value_labels", "derpy",
+                            "calc": {"dialect", "text"}?}],
+               "measures": [{"name", "caption", "description", "folder", "format", "hidden", "formula",
+                             "expression": {"dax"|"tableau": text}, "derpy"}],
+               "hierarchies": [{"name", "levels", "folder"}]}],
+   "relationships": [{"from_table", "from_column", "to_table", "to_column", "cardinality", "active",
+                      "cross_filter", "role"}],
+   "holds": [{"table", "attr", "code", "reason", "keys": {column: value}}],
+   "inventory": {"recognized": [...], "opaque": [...], "unresolved": [...]}}
+
+datatype is one of string, int64, double, decimal, date, datetime, boolean. folder uses "/" between levels.
+formula is the DERPY typed-operator form: sum(T.c), count_distinct(T.c), count_rows(T), min(T.c), max(T.c),
+ratio(F, F), or [Other measure]. Standard library only (zipfile, json, xml.etree).
+"""
+import csv
+import io
+import json
+import os
+import random
+import re
+import uuid
+import zipfile
+import xml.etree.ElementTree as ET
+
+VERSION = "bi_roundtrip v0.1 (draft)"
+DATATYPES = ("string", "int64", "double", "decimal", "date", "datetime", "boolean")
+AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
+SYNTH_LABEL = "SYNTHETIC: shaped like the data, not an answer"
+
+# ------------------------------------------------------------------------------------------------ small helpers
+
+
+def _uid(*parts):
+    """Deterministic ids, so the same model always exports byte-identical files (diffable in git)."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "derpybase:" + "|".join(str(p) for p in parts)))
+
+
+def new_ir(name, **kw):
+    ir = {"name": name, "synthetic": False, "audience": "internal", "origin": {}, "tables": [], "relationships": [],
+          "holds": [], "inventory": {"recognized": [], "opaque": [], "unresolved": []}, "notes": []}
+    ir.update(kw)
+    return ir
+
+
+def table(ir, name):
+    for t in ir["tables"]:
+        if t["name"] == name:
+            return t
+    raise KeyError("no table %r" % name)
+
+
+def column(t, name):
+    for c in t["columns"]:
+        if c["name"] == name:
+            return c
+    raise KeyError("no column %r in %r" % (name, t["name"]))
+
+
+def caption(o):
+    return o.get("caption") or o["name"]
+
+
+def _all_measures(ir):
+    return [(t, m) for t in ir["tables"] for m in t.get("measures", [])]
+
+
+def _find_col(ir, ref):
+    """Resolve 'T.c', 'c' (unique across tables) or a caption. Returns (table, column) or (None, None)."""
+    if "." in ref:
+        tn, cn = ref.split(".", 1)
+        for t in ir["tables"]:
+            if t["name"] == tn:
+                for c in t["columns"]:
+                    if cn in (c["name"], caption(c)):
+                        return t, c
+    hits = [(t, c) for t in ir["tables"] for c in t["columns"] if ref in (c["name"], caption(c))]
+    return hits[0] if len(hits) == 1 else (None, None)
+
+
+def _find_measure(ir, ref):
+    for t, m in _all_measures(ir):
+        if ref in (m["name"], caption(m)):
+            return t, m
+    return None, None
+
+
+def visible_columns(ir, t):
+    """Columns the export audience may read. Hiding isn't access control: a restricted field is left out of the
+    file entirely, not shipped hidden (doc 12, section 9)."""
+    lvl = AUDIENCE[ir.get("audience", "internal")]
+    return [c for c in t["columns"] if AUDIENCE.get((c.get("derpy") or {}).get("sensitivity") or "internal", 1) <= lvl]
+
+
+def exportable(o, dialect):
+    """A measure or calculated column the target can carry: a typed formula, or an expression already written in
+    the target's own language. Anything else is blocked and left out of the file (the receipt lists it)."""
+    if o.get("calc"):
+        return o["calc"].get("dialect") == dialect
+    if "formula" in o or "expression" in o or "_dax" in o:
+        if o.get("formula"):
+            return True
+        if dialect == "dax" and o.get("_dax"):
+            return True
+        return bool((o.get("expression") or {}).get(dialect))
+    return True
+
+
+def visible_measures(ir, t):
+    lvl = AUDIENCE[ir.get("audience", "internal")]
+    return [m for m in t.get("measures", []) if AUDIENCE.get((m.get("derpy") or {}).get("sensitivity") or "internal", 1) <= lvl]
+
+
+# ------------------------------------------------------------------------------------------------ formats
+
+def fmt_to_pbi(f):
+    if not f:
+        return None
+    if isinstance(f, dict):
+        return f.get("pbi")
+    kind, _, rest = f.partition(":")
+    if kind == "currency":
+        sym = {"USD": "\\$", "EUR": "\u20ac", "GBP": "\u00a3"}.get(rest.split(":")[0], "\\$")
+        dp = int((rest.split(":") + ["2"])[1] or 2)
+        body = "#,0" + ("." + "0" * dp if dp else "")
+        return "%s%s;-%s%s;%s%s" % (sym, body, sym, body, sym, body)
+    if kind == "integer":
+        return "#,0"
+    if kind == "decimal":
+        dp = int(rest or 2)
+        return "#,0." + "0" * dp
+    if kind == "percent":
+        dp = int(rest or 1)
+        return "0" + ("." + "0" * dp if dp else "") + "%"
+    if kind == "date":
+        return "yyyy-mm-dd"
+    if kind == "month":
+        return "yyyy-mm"
+    return None
+
+
+def fmt_to_tableau(f):
+    if not f:
+        return None
+    if isinstance(f, dict):
+        return f.get("tableau")
+    kind, _, rest = f.partition(":")
+    if kind == "currency":
+        sym = {"USD": "$", "EUR": "\u20ac", "GBP": "\u00a3"}.get(rest.split(":")[0], "$")
+        dp = int((rest.split(":") + ["2"])[1] or 2)
+        body = "#,##0" + ("." + "0" * dp if dp else "")
+        return 'c"%s"%s;-"%s"%s' % (sym, body, sym, body)
+    if kind == "integer":
+        return "n#,##0;-#,##0"
+    if kind == "decimal":
+        dp = int(rest or 2)
+        return "n#,##0.%s;-#,##0.%s" % ("0" * dp, "0" * dp)
+    if kind == "percent":
+        dp = int(rest or 1)
+        return "p0%s%%" % ("." + "0" * dp if dp else "")
+    return None   # dates: Tableau formats dates with a different attribute; see the receipt
+
+
+_PBI_FMT = [(re.compile(r"^\\?\$#,0(\.(0+))?;"), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
+            (re.compile(r"^#,0$"), lambda m: "integer"),
+            (re.compile(r"^#,0\.(0+)$"), lambda m: "decimal:%d" % len(m.group(1))),
+            (re.compile(r"^0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or "")),
+            (re.compile(r"^yyyy-mm-dd$", re.I), lambda m: "date")]
+_TAB_FMT = [(re.compile(r'^c"\$"#,##0(\.(0+))?;'), lambda m: "currency:USD:%d" % len(m.group(2) or "")),
+            (re.compile(r"^n#,##0;-#,##0$"), lambda m: "integer"),
+            (re.compile(r"^n#,##0\.(0+);"), lambda m: "decimal:%d" % len(m.group(1))),
+            (re.compile(r"^p0(\.(0+))?%$"), lambda m: "percent:%d" % len(m.group(2) or ""))]
+
+
+def fmt_from(tool, s):
+    """A format string read from a file becomes a neutral token when it's recognized, otherwise it's kept verbatim
+    for the tool it came from (and reported as not portable)."""
+    if not s:
+        return None
+    for rx, fn in (_PBI_FMT if tool == "pbi" else _TAB_FMT):
+        m = rx.match(s)
+        if m:
+            return fn(m)
+    return {tool: s}
+
+
+# ------------------------------------------------------------------------------------------------ formulas
+
+_CALL = re.compile(r"^\s*([a-z_]+)\s*\((.*)\)\s*$", re.S)
+
+
+def _split_args(s):
+    depth, parts, cur, q = 0, [], "", None
+    for ch in s:
+        if q:
+            cur += ch
+            q = None if ch == q else q
+            continue
+        if ch in "'\"":
+            q = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(cur.strip())
+            cur = ""
+            continue
+        cur += ch
+    parts.append(cur.strip())
+    return parts
+
+
+def parse_formula(ir, text):
+    """Parse a DERPY typed formula into a small tree, resolving references. Raises ValueError with the reason."""
+    text = text.strip()
+    m = re.match(r"^\[(.+)\]$", text)
+    if m:
+        t, ms = _find_measure(ir, m.group(1))
+        if not ms:
+            raise ValueError("unresolved measure [%s]" % m.group(1))
+        return {"op": "measure", "table": t["name"], "measure": ms["name"]}
+    m = _CALL.match(text)
+    if not m:
+        raise ValueError("not in the vocabulary: %s" % text)
+    op, args = m.group(1), _split_args(m.group(2))
+    if op == "ratio":
+        if len(args) != 2:
+            raise ValueError("ratio takes two formulas")
+        return {"op": "ratio", "args": [parse_formula(ir, a) for a in args]}
+    if op == "count_rows":
+        t = [x for x in ir["tables"] if x["name"] == args[0]]
+        if not t:
+            raise ValueError("unresolved table %s" % args[0])
+        return {"op": "count_rows", "table": args[0]}
+    if op in ("sum", "count_distinct", "min", "max"):
+        t, c = _find_col(ir, args[0])
+        if not c:
+            raise ValueError("unresolved column %s" % args[0])
+        return {"op": op, "table": t["name"], "column": c["name"]}
+    raise ValueError("not in the vocabulary: %s(...)" % op)
+
+
+def _q(name):
+    """Quote a TMDL/DAX object name when it isn't a plain identifier."""
+    return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else "'" + name.replace("'", "''") + "'"
+
+
+def to_dax(ir, tree):
+    op = tree["op"]
+    if op == "measure":
+        return "[%s]" % caption(_find_measure(ir, tree["measure"])[1]).replace("]", "]]")
+    if op == "ratio":
+        return "DIVIDE(%s, %s)" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
+    t = table(ir, tree["table"])
+    if op == "count_rows":
+        return "COUNTROWS(%s)" % _q(t["name"])
+    c = column(t, tree["column"])
+    ref = "%s[%s]" % (_q(t["name"]), caption(c).replace("]", "]]"))
+    return {"sum": "SUM(%s)", "count_distinct": "DISTINCTCOUNT(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
+
+
+def _tab_ref(ir, tname, cname):
+    return "[%s]" % tableau_names(ir)[(tname, cname)]
+
+
+def to_tableau_calc(ir, tree):
+    op = tree["op"]
+    if op == "measure":
+        return "[%s]" % tableau_measure_name(ir, tree["table"], tree["measure"])
+    if op == "ratio":
+        # SUM over no rows is NULL and x / 0 is NULL in Tableau, as DIVIDE gives BLANK in DAX: same result states
+        return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0]), to_tableau_calc(ir, tree["args"][1]))
+    if op == "count_rows":
+        t = table(ir, tree["table"])
+        key = t["columns"][0]["name"]
+        return "COUNT(%s)" % _tab_ref(ir, t["name"], key)
+    ref = _tab_ref(ir, tree["table"], tree["column"])
+    return {"sum": "SUM(%s)", "count_distinct": "COUNTD(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
+
+
+def formula_text(tree):
+    op = tree["op"]
+    if op == "measure":
+        return "[%s]" % tree["measure"]
+    if op == "ratio":
+        return "ratio(%s, %s)" % (formula_text(tree["args"][0]), formula_text(tree["args"][1]))
+    if op == "count_rows":
+        return "count_rows(%s)" % tree["table"]
+    return "%s(%s.%s)" % (op, tree["table"], tree["column"])
+
+
+# Reverse: recognize the common shapes of DAX and Tableau calcs, keep the rest verbatim as opaque.
+_DAX_AGG = re.compile(r"^\s*(SUM|DISTINCTCOUNT|MIN|MAX)\s*\(\s*('(?:[^']|'')+'|[A-Za-z_][\w ]*?)\s*\[([^\]]+)\]\s*\)\s*$", re.I)
+_DAX_ROWS = re.compile(r"^\s*COUNTROWS\s*\(\s*('(?:[^']|'')+'|[A-Za-z_]\w*)\s*\)\s*$", re.I)
+_DAX_DIV = re.compile(r"^\s*DIVIDE\s*\((.*)\)\s*$", re.I | re.S)
+_DAX_MREF = re.compile(r"^\s*\[([^\]]+)\]\s*$")
+_TAB_AGG = re.compile(r"^\s*(SUM|COUNTD|MIN|MAX)\s*\(\s*\[([^\]]+)\]\s*\)\s*$", re.I)
+_TAB_OPAQUE = [(re.compile(r"\{\s*(FIXED|INCLUDE|EXCLUDE)", re.I), "level of detail expression"),
+               (re.compile(r"\b(WINDOW_\w+|RUNNING_\w+|LOOKUP|INDEX|RANK\w*|TOTAL|SIZE|FIRST|LAST|PREVIOUS_VALUE)\s*\(", re.I),
+                "table calculation (depends on the view's layout)"),
+               (re.compile(r"\bRAWSQL\w*\s*\(", re.I), "pass-through SQL")]
+_DAX_OPAQUE = [(re.compile(r"\bCALCULATE(TABLE)?\s*\(", re.I), "filter-context change (CALCULATE)"),
+               (re.compile(r"\b(SUMX|AVERAGEX|COUNTX|MAXX|MINX|RANKX)\s*\(", re.I), "row iterator"),
+               (re.compile(r"\b(USERELATIONSHIP|CROSSFILTER|TREATAS)\s*\(", re.I), "relationship override"),
+               (re.compile(r"\b(TOTALYTD|DATEADD|SAMEPERIODLASTYEAR|DATESYTD|PARALLELPERIOD)\s*\(", re.I), "time intelligence"),
+               (re.compile(r"\bUSERPRINCIPALNAME|USERNAME\s*\(", re.I), "user-dependent")]
+
+
+def _unq(s):
+    s = s.strip()
+    return s[1:-1].replace("''", "'") if s.startswith("'") else s
+
+
+def dax_to_formula(ir, text, seen=()):
+    """Return (formula_text or None, reason). None means opaque: it is kept verbatim and never rewritten."""
+    t = text.strip()
+    m = _DAX_AGG.match(t)
+    if m:
+        fn = {"sum": "sum", "distinctcount": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
+        tn, cn = _unq(m.group(2)), m.group(3)
+        tt, cc = _find_col(ir, tn + "." + cn)
+        if not cc:
+            return None, "unresolved column %s[%s]" % (tn, cn)
+        return "%s(%s.%s)" % (fn, tt["name"], cc["name"]), "recognized"
+    m = _DAX_ROWS.match(t)
+    if m:
+        tn = _unq(m.group(1))
+        if not any(x["name"] == tn for x in ir["tables"]):
+            return None, "unresolved table %s" % tn
+        return "count_rows(%s)" % tn, "recognized"
+    m = _DAX_MREF.match(t)
+    if m:
+        tt, mm = _find_measure(ir, m.group(1))
+        return ("[%s]" % mm["name"], "recognized") if mm else (None, "unresolved measure [%s]" % m.group(1))
+    m = _DAX_DIV.match(t)
+    if m:
+        args = _split_args(m.group(1))
+        if len(args) == 2:
+            a, ra = dax_to_formula(ir, args[0])
+            b, rb = dax_to_formula(ir, args[1])
+            if a and b:
+                return "ratio(%s, %s)" % (a, b), "recognized"
+            return None, ra if not a else rb
+    for rx, why in _DAX_OPAQUE:
+        if rx.search(t):
+            return None, "opaque: " + why
+    return None, "opaque: outside the typed vocabulary"
+
+
+def tableau_calc_to_formula(ir, text, names):
+    """names maps a Tableau field name (without brackets) to (table, column) or ('measure', name)."""
+    t = text.strip()
+    for rx, why in _TAB_OPAQUE:
+        if rx.search(t):
+            return None, "opaque: " + why
+    m = _TAB_AGG.match(t)
+    if m:
+        fn = {"sum": "sum", "countd": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
+        hit = names.get(m.group(2))
+        if not hit or hit[0] == "measure":
+            return None, "unresolved field [%s]" % m.group(2)
+        return "%s(%s.%s)" % (fn, hit[0], hit[1]), "recognized"
+    m = re.match(r"^\s*\[([^\]]+)\]\s*$", t)
+    if m:
+        hit = names.get(m.group(1))
+        if hit and hit[0] == "measure":
+            return "[%s]" % hit[1], "recognized"
+        return None, "unresolved field [%s]" % m.group(1)
+    parts = _split_top(t, "/")
+    if len(parts) == 2:
+        a, ra = tableau_calc_to_formula(ir, _strip_parens(parts[0]), names)
+        b, rb = tableau_calc_to_formula(ir, _strip_parens(parts[1]), names)
+        if a and b:
+            return "ratio(%s, %s)" % (a, b), "recognized"
+        return None, ra if not a else rb
+    return None, "opaque: outside the typed vocabulary"
+
+
+def _split_top(s, op):
+    depth, parts, cur = 0, [], ""
+    for ch in s:
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == op and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return parts + [cur]
+
+
+def _strip_parens(s):
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")") and len(_split_top(s[1:-1], "\0")) == 1:
+        inner = s[1:-1]
+        depth = 0
+        ok = True
+        for ch in inner:
+            depth += ch in "([{"
+            depth -= ch in ")]}"
+            if depth < 0:
+                ok = False
+                break
+        if not ok:
+            break
+        s = inner.strip()
+    return s
+
+
+# ------------------------------------------------------------------------------------------------ descriptions
+
+def omitted_names(ir):
+    """Captions and names of fields the export audience can't read: a description shouldn't name them either."""
+    out = set()
+    for t in ir["tables"]:
+        vis = {id(c) for c in visible_columns(ir, t)} | {id(m) for m in visible_measures(ir, t)}
+        for o in t["columns"] + t.get("measures", []):
+            if id(o) not in vis:
+                out |= {o["name"], caption(o)}
+    return out
+
+
+def _scrub(ir):
+    """A copy for writing: context that names a field the audience can't read is dropped (rows aren't copied)."""
+    omit = omitted_names(ir)
+    if not omit:
+        return ir
+    rows = {t["name"]: t.pop("rows", None) for t in ir["tables"]}
+    try:
+        out = json.loads(json.dumps(ir, default=str))
+    finally:
+        for t in ir["tables"]:
+            if rows[t["name"]] is not None:
+                t["rows"] = rows[t["name"]]
+    for t in out["tables"]:
+        for o in t["columns"] + t.get("measures", []):
+            d = o.get("derpy") or {}
+            if d.get("pairings"):
+                d["pairings"] = [p for p in d["pairings"] if p["to"] not in omit]
+    return out
+
+
+def describe(o, tool, omit=()):
+    """The enhanced context, written into the one free-text slot both tools show on hover. Structured context also
+    travels in an annotation (Power BI) or a user: attribute (Tableau), so a re-import is lossless."""
+    d = o.get("derpy") or {}
+    out = []
+    if o.get("description"):
+        out.append(o["description"].strip())
+    if d.get("unit"):
+        out.append("Unit: %s." % d["unit"])
+    for title, key in (("How to use", "how_to_use"), ("Caveat", "caveats"), ("What breaks", "breaks")):
+        for n in d.get(key) or []:
+            out.append("%s: %s" % (title, n))
+    for p in d.get("pairings") or []:
+        if p["to"] in omit:
+            continue
+        word = {"avoid_with": "Don't use with", "needs": "Needs", "use_with": "Use with"}.get(p["kind"], p["kind"])
+        out.append("%s %s: %s" % (word, p["to"], p.get("reason") or ""))
+    if d.get("holds"):
+        out.append("Held: %s value(s) are held in DERPYbase and left out of this file's numbers (partial)." % d["holds"])
+    if o.get("value_labels") and tool == "pbi":
+        vals = list(o["value_labels"].items())
+        out.append("Values: " + "; ".join("%s = %s" % kv for kv in vals[:12]) + (" ..." if len(vals) > 12 else ""))
+    if d.get("formula_note"):
+        out.append("DERPY formula: %s" % d["formula_note"])
+    if d.get("approval") and d["approval"] != "approved":
+        out.append("Status in DERPYbase: %s, not yet approved." % d["approval"])
+    return "\n".join(out)
+
+
+def _derpy_payload(o, is_measure=False):
+    d = dict(o.get("derpy") or {})
+    if is_measure and caption(o) != o["name"]:
+        d["id"] = o["name"]
+    if o.get("value_labels"):
+        d["value_labels"] = o["value_labels"]
+    if o.get("description"):
+        d["description"] = o["description"]
+    if o.get("formula"):
+        d["formula"] = o["formula"]
+    if o.get("folder"):
+        d["folder"] = o["folder"]
+    if o.get("datatype") in ("date",):
+        d["datatype"] = o["datatype"]   # Power BI has one dateTime type; keep the distinction for the trip home
+    if o.get("format"):
+        d["format"] = o["format"]
+    return d
+
+
+# ------------------------------------------------------------------------------------------------ Power BI: TMDL
+
+_TMDL_TYPE = {"string": "string", "int64": "int64", "double": "double", "decimal": "decimal", "date": "dateTime",
+              "datetime": "dateTime", "boolean": "boolean"}
+_M_TYPE = {"string": "type text", "int64": "Int64.Type", "double": "type number", "decimal": "Currency.Type",
+           "date": "type date", "datetime": "type datetime", "boolean": "type logical"}
+_SUMMARIZE = {"sum": "sum", "count": "count", "distinct_count": "distinctCount", "min": "min", "max": "max",
+              "average": "average", "none": "none"}
+
+
+def _desc_lines(text, indent):
+    return ["%s/// %s" % (indent, line) if line else "%s///" % indent for line in text.split("\n")] if text else []
+
+
+def _tmdl_prop_value(v):
+    return v.replace("\n", " ")
+
+
+def _m_source(ir, t):
+    src = t.get("source") or {}
+    cols = visible_columns(ir, t)
+    if src.get("kind") == "m" and src.get("m"):
+        return src["m"]
+    if src.get("kind") == "sql" and src.get("sql"):
+        return ('let\n    Source = Value.NativeQuery(DerpySource, "%s", null, [EnableFolding=true])\nin\n    Source'
+                % src["sql"].replace('"', '""'))
+    fname = src.get("file") or (t["name"] + ".csv")
+    types = ", ".join('{"%s", %s}' % ((c.get("source_column") or c["name"]).replace('"', '""'), _M_TYPE[c["datatype"]])
+                      for c in cols if not c.get("calc"))
+    return ("let\n"
+            "    Source = Csv.Document(File.Contents(DerpyDataFolder & \"/%s\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n"
+            "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n"
+            "    Typed = Table.TransformColumnTypes(Promoted, {%s})\n"
+            "in\n"
+            "    Typed") % (fname, types)
+
+
+def _dax_str(v):
+    return '"%s"' % str(v).replace('"', '""')
+
+
+def holds_table(ir):
+    """Codex 929's result states, carried natively: held candidates become a small calculated table related to the
+    dimensions they belong to, so a recomputing workbook can say 'partial' per cell, not just in a footnote."""
+    hs = [h for h in ir.get("holds") or []]
+    if not hs:
+        return None
+    keys = sorted({k for h in hs for k in h.get("keys", {})})
+    return {"name": "DERPY Holds", "keys": keys, "rows": hs}
+
+
+def result_state_dax(ir, t, m, ht):
+    """'partial' when a held candidate falls in the cell; 'no eligible result' when nothing eligible; 'confirmed zero'
+    when eligible facts sum to zero; else 'confirmed'. Pure DAX over the holds table and the measure."""
+    attr = (m.get("derpy") or {}).get("hold_attr")
+    held = "COUNTROWS('DERPY Holds')" if not attr else "COUNTROWS(FILTER('DERPY Holds', 'DERPY Holds'[attr] = %s))" % _dax_str(attr)
+    return ("VAR v = [%s]\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
+            "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (caption(m).replace("]", "]]"), held)
+
+
+def state_measure(ir, t, m):
+    """The companion '<measure> state' measure, only when the measure has holds and the holds table exists."""
+    attr = (m.get("derpy") or {}).get("hold_attr")
+    if not (m.get("derpy") or {}).get("holds") or not holds_table(ir) or not any(h.get("attr") == attr for h in ir["holds"]):
+        return None   # holds without rows to place them: the description says so, the cell can't
+    return {"name": caption(m) + " state", "dax": result_state_dax(ir, t, m, holds_table(ir)),
+            "description": "Result state of '%s' per cell: partial (a held candidate falls here), no eligible result, "
+                           "confirmed zero, or confirmed. From Codex 929's three states." % caption(m)}
+
+
+def tmdl_files(ir):
+    """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model)."""
+    ir = _scrub(ir)
+    files = {}
+    db = ["database %s" % _q(ir["name"]), "\tcompatibilityLevel: 1601", ""]
+    files["database.tmdl"] = "\n".join(db)
+    model = ["model Model", "\tculture: en-US", "\tdefaultPowerBIDataSourceVersion: powerBI_V3",
+             "\tsourceQueryCulture: en-US", "\tdataAccessOptions", "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
+             "\tannotation DERPY_Export = %s" % json.dumps({"by": VERSION, "synthetic": ir.get("synthetic", False),
+                                                           "audience": ir.get("audience"), "origin": ir.get("origin", {})}), ""]
+    if ir.get("synthetic"):
+        model.insert(1, "\t/// " + SYNTH_LABEL)
+    files["model.tmdl"] = "\n".join(model)
+    files["expressions.tmdl"] = ("expression DerpyDataFolder = \"C:/derpy-export/data\" meta [IsParameterQuery=true, Type=\"Text\", "
+                                 "IsParameterQueryRequired=true]\n\tannotation PBI_ResultType = Text\n")
+    for t in ir["tables"]:
+        lines = _desc_lines(describe(t, "pbi") + ("\n" + SYNTH_LABEL if ir.get("synthetic") else ""), "")
+        lines.append("table %s" % _q(t["name"]))
+        if t.get("hidden"):
+            lines.append("\tisHidden")
+        lines.append("")
+        cols = [c for c in visible_columns(ir, t) if exportable(c, "dax")]
+        for m in [m for m in visible_measures(ir, t) if exportable(m, "dax")]:
+            lines += _desc_lines(describe(m, "pbi", omitted_names(ir)), "\t")
+            expr = m.get("_dax")
+            if expr is None:
+                expr = to_dax(ir, parse_formula(ir, m["formula"])) if m.get("formula") else (m.get("expression") or {}).get("dax", "BLANK()")
+            if "\n" in expr:
+                lines.append("\tmeasure %s =" % _q(caption(m)))
+                lines += ["\t\t\t" + x for x in expr.split("\n")]
+            else:
+                lines.append("\tmeasure %s = %s" % (_q(caption(m)), expr))
+            if fmt_to_pbi(m.get("format")):
+                lines.append("\t\tformatString: %s" % fmt_to_pbi(m["format"]))
+            if m.get("folder"):
+                lines.append("\t\tdisplayFolder: %s" % m["folder"].replace("/", "\\"))
+            if m.get("hidden"):
+                lines.append("\t\tisHidden")
+            if _derpy_payload(m, True):
+                lines += ["", "\t\tannotation DERPY = %s" % json.dumps(_derpy_payload(m, True))]
+            lines.append("")
+            st = state_measure(ir, t, m)
+            if st:
+                lines += _desc_lines(st["description"], "\t")
+                lines.append("\tmeasure %s =" % _q(st["name"]))
+                lines += ["\t\t\t" + x for x in st["dax"].split("\n")]
+                if m.get("folder"):
+                    lines.append("\t\tdisplayFolder: %s" % m["folder"].replace("/", "\\"))
+                lines += ["", "\t\tannotation DERPY_State = %s" % m["name"], ""]
+        for c in cols:
+            lines += _desc_lines(describe(c, "pbi", omitted_names(ir)), "\t")
+            if c.get("calc") and c["calc"].get("dialect") == "dax":
+                lines.append("\tcolumn %s = %s" % (_q(caption(c)), c["calc"]["text"].replace("\n", " ")))
+            else:
+                lines.append("\tcolumn %s" % _q(caption(c)))
+            lines.append("\t\tdataType: %s" % _TMDL_TYPE[c["datatype"]])
+            if fmt_to_pbi(c.get("format")):
+                lines.append("\t\tformatString: %s" % fmt_to_pbi(c["format"]))
+            if c.get("hidden"):
+                lines.append("\t\tisHidden")
+            if c.get("folder"):
+                lines.append("\t\tdisplayFolder: %s" % c["folder"].replace("/", "\\"))
+            if c.get("data_category"):
+                lines.append("\t\tdataCategory: %s" % c["data_category"])
+            lines.append("\t\tsummarizeBy: %s" % _SUMMARIZE.get(c.get("summarize") or "none", "none"))
+            if not c.get("calc"):
+                lines.append("\t\tsourceColumn: %s" % (c.get("source_column") or c["name"]))
+            if c.get("sort_by"):
+                lines.append("\t\tsortByColumn: %s" % _q(caption(column(t, c["sort_by"]))))
+            if _derpy_payload(c):
+                lines += ["", "\t\tannotation DERPY = %s" % json.dumps(_derpy_payload(c))]
+            lines.append("")
+            if c.get("value_labels") and not c.get("calc"):
+                # Power BI has no value aliases: a label column is the presentation fallback (receipt says so)
+                cases = ", ".join("%s, %s" % (_dax_str(k), _dax_str(v)) for k, v in c["value_labels"].items())
+                lines.append("\tcolumn %s = SWITCH(%s[%s], %s, %s[%s])" % (
+                    _q(caption(c) + " (label)"), _q(t["name"]), caption(c), cases, _q(t["name"]), caption(c)))
+                lines.append("\t\tdataType: string")
+                if c.get("folder"):
+                    lines.append("\t\tdisplayFolder: %s" % c["folder"].replace("/", "\\"))
+                lines.append("\t\tsummarizeBy: none")
+                lines += ["", "\t\tannotation DERPY_LabelFor = %s" % c["name"], ""]
+        names = {c["name"] for c in cols}
+        for h in t.get("hierarchies", []):
+            if not all(l in names for l in h["levels"]):
+                continue
+            lines.append("\thierarchy %s" % _q(h["name"]))
+            if h.get("folder"):
+                lines.append("\t\tdisplayFolder: %s" % h["folder"].replace("/", "\\"))
+            lines.append("")
+            for lv in h["levels"]:
+                lines.append("\t\tlevel %s" % _q(caption(column(t, lv))))
+                lines.append("\t\t\tcolumn: %s" % _q(caption(column(t, lv))))
+                lines.append("")
+        src = t.get("source") or {}
+        if src.get("kind") == "calc" and src.get("dax"):
+            lines.append("\tpartition %s = calculated" % _q(t["name"]))
+            lines.append("\t\tmode: import")
+            lines.append("\t\tsource =")
+            lines += ["\t\t\t\t" + x for x in src["dax"].split("\n")]
+        else:
+            lines.append("\tpartition %s = m" % _q(t["name"]))
+            lines.append("\t\tmode: import")
+            lines.append("\t\tsource =")
+            lines += ["\t\t\t\t" + x for x in _m_source(ir, t).split("\n")]
+        lines += ["", "\tannotation DERPY = %s" % json.dumps({"source": src, "derpy": t.get("derpy") or {}}), ""]
+        files["tables/%s.tmdl" % _safe_file(t["name"])] = "\n".join(lines)
+    ht = holds_table(ir)
+    if ht:
+        cols = ["attr", "code", "reason"] + ht["keys"]
+        rows = ["{%s}" % ", ".join(_dax_str(h.get(c) if c in ("attr", "code", "reason") else h["keys"].get(c, "")) for c in cols)
+                for h in ht["rows"]]
+        dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join('"%s", STRING' % c for c in cols), ",\n        ".join(rows))
+        lines = ["/// Held candidates from DERPYbase. Their values stay out of every measure; their keys let a visual say 'partial'.",
+                 "table %s" % _q(ht["name"]), ""]
+        for c in cols:
+            lines += ["\tcolumn %s" % _q(c), "\t\tdataType: string", "\t\tsummarizeBy: none", "\t\tsourceColumn: [%s]" % c, ""]
+        lines += ["\tpartition %s = calculated" % _q(ht["name"]), "\t\tmode: import", "\t\tsource ="]
+        lines += ["\t\t\t\t" + x for x in dax.split("\n")]
+        files["tables/%s.tmdl" % _safe_file(ht["name"])] = "\n".join(lines) + "\n"
+    rels = []
+    for r in pbi_relationships(ir):
+        rels.append("relationship %s" % r["id"])
+        rels.append("\tfromColumn: %s.%s" % (_q(r["from_table"]), _q(r["from_col"])))
+        rels.append("\ttoColumn: %s.%s" % (_q(r["to_table"]), _q(r["to_col"])))
+        if r.get("cross_filter") == "both":
+            rels.append("\tcrossFilteringBehavior: bothDirections")
+        if r.get("cardinality") == "one_to_one":
+            rels.append("\tfromCardinality: one")
+        if r.get("cardinality") == "many_to_many":
+            rels.append("\ttoCardinality: many")
+        if not r.get("active", True):
+            rels.append("\tisActive: false")
+        rels.append("")
+    if rels:
+        files["relationships.tmdl"] = "\n".join(rels)
+    return files
+
+
+def pbi_relationships(ir):
+    out = []
+    for r in ir["relationships"]:
+        ft, tt = table(ir, r["from_table"]), table(ir, r["to_table"])
+        fc, tc = column(ft, r["from_column"]), column(tt, r["to_column"])
+        if fc not in visible_columns(ir, ft) or tc not in visible_columns(ir, tt):
+            continue
+        out.append(dict(r, id=_uid("rel", r["from_table"], r["from_column"], r["to_table"], r["to_column"]),
+                        from_col=caption(fc), to_col=caption(tc)))
+    ht = holds_table(ir)
+    if ht:
+        for k in ht["keys"]:
+            dims = [(t, c) for t in ir["tables"] for c in visible_columns(ir, t)
+                    if c["name"] == k and any(rr["to_table"] == t["name"] and rr["to_column"] == k for rr in ir["relationships"])]
+            if dims:
+                t, c = dims[0]
+                out.append({"id": _uid("holdrel", k), "from_table": ht["name"], "from_col": k, "to_table": t["name"],
+                            "to_col": caption(c), "cardinality": "many_to_one", "active": True})
+    return out
+
+
+def _safe_file(name):
+    return re.sub(r'[<>:"/\\|?*]', "_", name)
+
+
+def write_tmdl(ir, folder):
+    files = tmdl_files(ir)
+    for rel, text in files.items():
+        p = os.path.join(folder, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    return sorted(files)
+
+
+def write_pbip(ir, out_dir, report=None):
+    """A Power BI Project: <name>.pbip, <name>.SemanticModel (TMDL) and <name>.Report (PBIR). The report holds the
+    pages and visuals passed in `report` (see pbir_files), or one empty page."""
+    name = _safe_file(ir["name"])
+    sm, rp = name + ".SemanticModel", name + ".Report"
+    os.makedirs(out_dir, exist_ok=True)
+    _wjson(os.path.join(out_dir, name + ".pbip"), {
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
+        "version": "1.0", "artifacts": [{"report": {"path": rp}}], "settings": {"enableAutoRecovery": True}})
+    _wjson(os.path.join(out_dir, sm, "definition.pbism"), {
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
+        "version": "4.2", "settings": {}})
+    write_tmdl(ir, os.path.join(out_dir, sm, "definition"))
+    for rel, obj in pbir_files(ir, rp, sm, report).items():
+        _wjson(os.path.join(out_dir, rp, rel), obj)
+    for t in ir["tables"]:
+        if t.get("rows") is not None:
+            write_csv(ir, t, os.path.join(out_dir, "data", (t.get("source") or {}).get("file") or t["name"] + ".csv"))
+    return {"pbip": os.path.join(out_dir, name + ".pbip"), "semantic_model": os.path.join(out_dir, sm),
+            "report": os.path.join(out_dir, rp)}
+
+
+def _wjson(path, obj):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def write_csv(ir, t, path):
+    cols = [c for c in visible_columns(ir, t) if not c.get("calc")]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([c.get("source_column") or c["name"] for c in cols])
+        for r in t.get("rows") or []:
+            w.writerow([r.get(c["name"], "") if r.get(c["name"]) is not None else "" for c in cols])
+
+
+# ------------------------------------------------------------------------------------------------ Power BI: PBIR report
+
+_SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/"
+
+
+def _field_ref(ir, ref):
+    """A PBIR field expression for a measure or a column, by IR name."""
+    t, m = _find_measure(ir, ref)
+    if m:
+        return {"Measure": {"Expression": {"SourceRef": {"Entity": t["name"]}}, "Property": caption(m)}}, caption(m), t["name"]
+    if ref.endswith(" state"):
+        t, m = _find_measure(ir, ref[:-6])
+        if m and state_measure(ir, t, m):
+            nm = state_measure(ir, t, m)["name"]
+            return {"Measure": {"Expression": {"SourceRef": {"Entity": t["name"]}}, "Property": nm}}, nm, t["name"]
+    t, c = _find_col(ir, ref)
+    if c:
+        return {"Column": {"Expression": {"SourceRef": {"Entity": t["name"]}}, "Property": caption(c)}}, caption(c), t["name"]
+    raise KeyError("unresolved field %s" % ref)
+
+
+_VISUAL = {"bar": ("clusteredBarChart", "Category", "Y"), "column": ("clusteredColumnChart", "Category", "Y"),
+           "line": ("lineChart", "Category", "Y"), "table": ("tableEx", "Values", "Values"), "card": ("card", None, "Values")}
+
+
+def pbir_files(ir, report_folder, sm_folder, report=None):
+    """PBIR report files (schema-backed JSON, one file per page and per visual). report = {"pages": [{"name",
+    "visuals": [{"type": bar|column|line|table|card, "title", "category": [field...], "values": [field...],
+    "x", "y", "w", "h"}]}]}"""
+    pages = (report or {}).get("pages") or [{"name": "Overview", "visuals": []}]
+    files = {
+        "definition.pbir": {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+                            "version": "4.0", "datasetReference": {"byPath": {"path": "../" + sm_folder}}},
+        "definition/version.json": {"$schema": _SCHEMA + "versionMetadata/1.0.0/schema.json", "version": "2.0.0"},
+        "definition/report.json": {"$schema": _SCHEMA + "report/3.0.0/schema.json",
+                                   "themeCollection": {},   # no base theme: a theme reference needs its JSON shipped under StaticResources
+                                   "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True}},
+    }
+    ids = []
+    for pi, p in enumerate(pages):
+        pid = _uid("page", ir["name"], p["name"]).replace("-", "")[:20]
+        ids.append(pid)
+        files["definition/pages/%s/page.json" % pid] = {"$schema": _SCHEMA + "page/2.0.0/schema.json", "name": pid,
+                                                         "displayName": p["name"], "displayOption": "FitToPage",
+                                                         "height": 720, "width": 1280}
+        for vi, v in enumerate(p.get("visuals", [])):
+            vid = _uid("visual", pid, vi, v.get("title", "")).replace("-", "")[:20]
+            vtype, cat_role, val_role = _VISUAL[v["type"]]
+            proj = {}
+            if cat_role and v.get("category"):
+                proj[cat_role] = {"projections": [_proj(ir, f, True) for f in v["category"]]}
+            vals = [_proj(ir, f, False) for f in v.get("values", [])]
+            if val_role == cat_role and cat_role in proj:
+                proj[cat_role]["projections"] += vals
+            elif vals:
+                proj[val_role] = {"projections": vals}
+            visual = {"visualType": vtype, "query": {"queryState": proj}, "drillFilterOtherVisuals": True}
+            if v.get("title"):
+                visual["visualContainerObjects"] = {"title": [{"properties": {
+                    "show": {"expr": {"Literal": {"Value": "true"}}},
+                    "text": {"expr": {"Literal": {"Value": "'%s'" % v["title"].replace("'", "''")}}}}}]}
+            files["definition/pages/%s/visuals/%s/visual.json" % (pid, vid)] = {
+                "$schema": _SCHEMA + "visualContainer/2.4.0/schema.json", "name": vid,
+                "position": {"x": v.get("x", 40 + 620 * (vi % 2)), "y": v.get("y", 40 + 330 * (vi // 2)), "z": vi * 1000,
+                             "width": v.get("w", 600), "height": v.get("h", 310), "tabOrder": vi * 1000},
+                "visual": visual}
+    files["definition/pages/pages.json"] = {"$schema": _SCHEMA + "pagesMetadata/1.0.0/schema.json", "pageOrder": ids,
+                                            "activePageName": ids[0]}
+    return files
+
+
+def _proj(ir, ref, is_cat):
+    t, c = _find_col(ir, ref)
+    if is_cat and c and c.get("value_labels") and not c.get("calc"):
+        # show the meaning, not the code: the label column carries the value meanings in Power BI
+        prop = caption(c) + " (label)"
+        field = {"Column": {"Expression": {"SourceRef": {"Entity": t["name"]}}, "Property": prop}}
+        return {"field": field, "queryRef": "%s.%s" % (t["name"], prop), "nativeQueryRef": prop, "active": True}
+    field, prop, ent = _field_ref(ir, ref)
+    p = {"field": field, "queryRef": "%s.%s" % (ent, prop), "nativeQueryRef": prop}
+    if is_cat:
+        p["active"] = True
+    return p
+
+
+# ------------------------------------------------------------------------------------------------ Power BI: .bim (TMSL)
+
+def to_bim(ir):
+    """A model.bim (TMSL JSON), for Tabular Editor, SSAS/AAS and XMLA tooling. Built from the same pieces as TMDL."""
+    ir = _scrub(ir)
+    tables = []
+    for t in ir["tables"]:
+        tj = {"name": t["name"], "columns": [], "partitions": [], "annotations": [
+            {"name": "DERPY", "value": json.dumps({"source": t.get("source") or {}, "derpy": t.get("derpy") or {}})}]}
+        d = describe(t, "pbi")
+        if d:
+            tj["description"] = d
+        if t.get("hidden"):
+            tj["isHidden"] = True
+        for c in [c for c in visible_columns(ir, t) if exportable(c, "dax")]:
+            cj = {"name": caption(c), "dataType": _TMDL_TYPE[c["datatype"]],
+                  "summarizeBy": _SUMMARIZE.get(c.get("summarize") or "none", "none")}
+            if c.get("calc") and c["calc"].get("dialect") == "dax":
+                cj.update({"type": "calculated", "expression": c["calc"]["text"]})
+            else:
+                cj["sourceColumn"] = c.get("source_column") or c["name"]
+            for key, val in (("description", describe(c, "pbi", omitted_names(ir))), ("displayFolder", (c.get("folder") or "").replace("/", "\\")),
+                             ("formatString", fmt_to_pbi(c.get("format"))), ("dataCategory", c.get("data_category")),
+                             ("sortByColumn", caption(column(t, c["sort_by"])) if c.get("sort_by") else None)):
+                if val:
+                    cj[key] = val
+            if c.get("hidden"):
+                cj["isHidden"] = True
+            cj["annotations"] = [{"name": "DERPY", "value": json.dumps(_derpy_payload(c))}]
+            tj["columns"].append(cj)
+        ms = []
+        for m in [m for m in visible_measures(ir, t) if exportable(m, "dax")]:
+            expr = m.get("_dax") or (to_dax(ir, parse_formula(ir, m["formula"])) if m.get("formula") else (m.get("expression") or {}).get("dax", "BLANK()"))
+            mj = {"name": caption(m), "expression": expr}
+            for key, val in (("description", describe(m, "pbi", omitted_names(ir))), ("displayFolder", (m.get("folder") or "").replace("/", "\\")),
+                             ("formatString", fmt_to_pbi(m.get("format")))):
+                if val:
+                    mj[key] = val
+            if m.get("hidden"):
+                mj["isHidden"] = True
+            mj["annotations"] = [{"name": "DERPY", "value": json.dumps(_derpy_payload(m, True))}]
+            ms.append(mj)
+            st = state_measure(ir, t, m)
+            if st:
+                sj = {"name": st["name"], "expression": st["dax"], "description": st["description"],
+                      "annotations": [{"name": "DERPY_State", "value": m["name"]}]}
+                if m.get("folder"):
+                    sj["displayFolder"] = m["folder"].replace("/", "\\")
+                ms.append(sj)
+        if ms:
+            tj["measures"] = ms
+        hs = []
+        names = {c["name"] for c in visible_columns(ir, t)}
+        for h in t.get("hierarchies", []):
+            if all(l in names for l in h["levels"]):
+                hj = {"name": h["name"], "levels": [{"name": caption(column(t, l)), "ordinal": i, "column": caption(column(t, l))}
+                                                    for i, l in enumerate(h["levels"])]}
+                if h.get("folder"):
+                    hj["displayFolder"] = h["folder"].replace("/", "\\")
+                hs.append(hj)
+        if hs:
+            tj["hierarchies"] = hs
+        src = t.get("source") or {}
+        if src.get("kind") == "calc" and src.get("dax"):
+            tj["partitions"].append({"name": t["name"], "mode": "import", "source": {"type": "calculated", "expression": src["dax"]}})
+        else:
+            tj["partitions"].append({"name": t["name"], "mode": "import", "source": {"type": "m", "expression": _m_source(ir, t).split("\n")}})
+        tables.append(tj)
+    ht = holds_table(ir)
+    if ht:
+        files = tmdl_files(ir)   # reuse the DATATABLE text
+        dax = files["tables/%s.tmdl" % _safe_file(ht["name"])].split("source =\n", 1)[1]
+        dax = "\n".join(x[4:] if x.startswith("\t\t\t\t") else x for x in dax.rstrip().split("\n"))
+        cols = ["attr", "code", "reason"] + ht["keys"]
+        tables.append({"name": ht["name"], "description": "Held candidates from DERPYbase.",
+                       "columns": [{"name": c, "dataType": "string", "summarizeBy": "none", "sourceColumn": "[%s]" % c} for c in cols],
+                       "partitions": [{"name": ht["name"], "mode": "import", "source": {"type": "calculated", "expression": dax}}]})
+    rels = []
+    for r in pbi_relationships(ir):
+        rj = {"name": r["id"], "fromTable": r["from_table"], "fromColumn": r["from_col"], "toTable": r["to_table"], "toColumn": r["to_col"]}
+        if r.get("cross_filter") == "both":
+            rj["crossFilteringBehavior"] = "bothDirections"
+        if not r.get("active", True):
+            rj["isActive"] = False
+        if r.get("cardinality") == "one_to_one":
+            rj["fromCardinality"] = "one"
+        if r.get("cardinality") == "many_to_many":
+            rj["toCardinality"] = "many"
+        rels.append(rj)
+    model = {"culture": "en-US", "defaultPowerBIDataSourceVersion": "powerBI_V3", "tables": tables, "relationships": rels,
+             "expressions": [{"name": "DerpyDataFolder", "kind": "m",
+                              "expression": "\"C:/derpy-export/data\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"}],
+             "annotations": [{"name": "DERPY_Export", "value": json.dumps({"by": VERSION, "synthetic": ir.get("synthetic", False),
+                                                                          "audience": ir.get("audience"), "origin": ir.get("origin", {})})}]}
+    return {"name": ir["name"], "compatibilityLevel": 1601, "model": model}
+
+
+# ------------------------------------------------------------------------------------------------ Tableau: .tds / .twb
+
+_TAB_TYPE = {"string": "string", "int64": "integer", "double": "real", "decimal": "real", "date": "date",
+             "datetime": "datetime", "boolean": "boolean"}
+_TAB_AGG_OUT = {"sum": "Sum", "count": "Count", "distinct_count": "CountD", "min": "Min", "max": "Max", "average": "Avg"}
+
+
+def tableau_names(ir):
+    """Tableau field names are unique across the whole data source: a column whose name repeats in another logical
+    table gets ' (Table)' appended, as Tableau does itself."""
+    seen, out = {}, {}
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            seen.setdefault(c["name"], []).append(t["name"])
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            out[(t["name"], c["name"])] = c["name"] if len(seen[c["name"]]) == 1 or seen[c["name"]][0] == t["name"] \
+                else "%s (%s)" % (c["name"], t["name"])
+    return out
+
+
+def tableau_measure_name(ir, tname, mname):
+    return "Calculation_" + _uid("m", tname, mname).replace("-", "")[:16]
+
+
+def _alias_key(c, k):
+    if c["datatype"] in ("int64", "double", "decimal"):
+        return str(k)
+    if c["datatype"] == "boolean":
+        return "true" if str(k).lower() in ("1", "true", "yes") else "false"
+    return '"%s"' % str(k).replace('"', '""')
+
+
+def _desc(parent, text):
+    if not text:
+        return
+    d = ET.SubElement(parent, "desc")
+    ft = ET.SubElement(d, "formatted-text")
+    for i, line in enumerate(text.split("\n")):
+        head, sep, rest = line.partition(": ")
+        if sep and head in ("How to use", "Caveat", "What breaks", "Held", "Unit", "Use with", "Needs") or head.startswith("Don't use with"):
+            r = ET.SubElement(ft, "run", {"bold": "true"})
+            r.text = head + ": "
+            r2 = ET.SubElement(ft, "run")
+            r2.text = rest + ("\n" if i < len(text.split("\n")) - 1 else "")
+        else:
+            r = ET.SubElement(ft, "run")
+            r.text = line + ("\n" if i < len(text.split("\n")) - 1 else "")
+
+
+def tds_element(ir, ds_name=None):
+    """The <datasource> element shared by .tds, .tdsx and .twb. Logical tables are related with Tableau's object
+    model (relationships), not physical joins, so a fact at one grain never fans out over another."""
+    ir = _scrub(ir)
+    names = tableau_names(ir)
+    ds_name = ds_name or "federated." + _uid("ds", ir["name"]).replace("-", "")[:28]
+    ds = ET.Element("datasource", {"formatted-name": ds_name, "inline": "true", "source-platform": "win", "version": "18.1",
+                                   "caption": ir["name"] + (" [SYNTHETIC]" if ir.get("synthetic") else "")})
+    ds.set("xmlns:user", "http://www.tableausoftware.com/xml/user")
+    conn = ET.SubElement(ds, "connection", {"class": "federated"})
+    nc = ET.SubElement(conn, "named-connections")
+    cname = "textscan." + _uid("conn", ir["name"]).replace("-", "")[:28]
+    passthrough = (ir.get("origin") or {}).get("tableau_connection")
+    if passthrough:   # an imported connection is carried verbatim (credentials are never in a .tds)
+        n = ET.fromstring(passthrough)
+        nc.append(n)
+        cname = n.get("name")
+    else:
+        n = ET.SubElement(nc, "named-connection", {"caption": "data", "name": cname})
+        ET.SubElement(n, "connection", {"class": "textscan", "directory": "Data/derpy", "filename": "", "password": "", "server": ""})
+    coll = ET.SubElement(conn, "relation", {"type": "collection"})
+    objs = {}
+    for t in ir["tables"]:
+        oid = "%s_%s" % (re.sub(r"\W", "", t["name"]) or "t", _uid("obj", t["name"]).replace("-", "")[:12].upper())
+        objs[t["name"]] = oid
+        ET.SubElement(coll, "relation", _relation_attrs(t, cname))
+    mr = ET.SubElement(conn, "metadata-records")
+    for t in ir["tables"]:
+        for i, c in enumerate(visible_columns(ir, t)):
+            if c.get("calc"):
+                continue
+            rec = ET.SubElement(mr, "metadata-record", {"class": "column"})
+            for tag, val in (("remote-name", c.get("source_column") or c["name"]), ("remote-type", "130" if c["datatype"] == "string" else "20"),
+                             ("local-name", "[%s]" % names[(t["name"], c["name"])]), ("parent-name", "[%s]" % _rel_name(t)),
+                             ("remote-alias", c.get("source_column") or c["name"]), ("ordinal", str(i)),
+                             ("local-type", _TAB_TYPE[c["datatype"]]), ("contains-null", "true"),
+                             ("object-id", "[%s]" % objs[t["name"]])):
+                e = ET.SubElement(rec, tag)
+                e.text = val
+    ET.SubElement(ds, "aliases", {"enabled": "yes"})
+    folders = {}
+    for t in ir["tables"]:
+        for c in [c for c in visible_columns(ir, t) if exportable(c, "tableau")]:
+            nm = names[(t["name"], c["name"])]
+            measure_like = c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal")
+            attrs = {"caption": caption(c), "datatype": _TAB_TYPE[c["datatype"]], "name": "[%s]" % nm,
+                     "role": "measure" if measure_like else "dimension",
+                     "type": "quantitative" if measure_like or c["datatype"] in ("date", "datetime") else "nominal"}
+            if c["datatype"] in ("date", "datetime") and not measure_like:
+                attrs["type"] = "ordinal"
+            if measure_like:
+                attrs["aggregation"] = _TAB_AGG_OUT.get(c.get("summarize"), "Sum")
+            if fmt_to_tableau(c.get("format")):
+                attrs["default-format"] = fmt_to_tableau(c["format"])
+            if c.get("hidden"):
+                attrs["hidden"] = "true"
+            attrs["user:derpy"] = json.dumps(_derpy_payload(c), separators=(",", ":"))
+            col = ET.SubElement(ds, "column", attrs)
+            if c.get("calc") and c["calc"].get("dialect") == "tableau":
+                ET.SubElement(col, "calculation", {"class": "tableau", "formula": c["calc"]["text"]})
+            if c.get("value_labels"):
+                al = ET.SubElement(col, "aliases")
+                for k, v in c["value_labels"].items():
+                    ET.SubElement(al, "alias", {"key": _alias_key(c, k), "value": str(v)})
+            _desc(col, describe(c, "tableau", omitted_names(ir)))
+            if c.get("folder"):
+                folders.setdefault(tableau_folder(c["folder"]), []).append(nm)
+        for m in visible_measures(ir, t):
+            nm = tableau_measure_name(ir, t["name"], m["name"])
+            calc = (m.get("_tableau") or (to_tableau_calc(ir, parse_formula(ir, m["formula"])) if m.get("formula")
+                                          else (m.get("expression") or {}).get("tableau")))
+            if not calc:
+                continue
+            attrs = {"caption": caption(m), "datatype": "real", "name": "[%s]" % nm, "role": "measure", "type": "quantitative"}
+            if fmt_to_tableau(m.get("format")):
+                attrs["default-format"] = fmt_to_tableau(m["format"])
+            if m.get("hidden"):
+                attrs["hidden"] = "true"
+            attrs["user:derpy"] = json.dumps(_derpy_payload(m, True), separators=(",", ":"))
+            col = ET.SubElement(ds, "column", attrs)
+            ET.SubElement(col, "calculation", {"class": "tableau", "formula": calc})
+            _desc(col, describe(m, "tableau", omitted_names(ir)))
+            if m.get("folder"):
+                folders.setdefault(tableau_folder(m["folder"]), []).append(nm)
+    paths = []
+    used = set()
+    for t in ir["tables"]:
+        vis = {c["name"] for c in visible_columns(ir, t)}
+        for h in t.get("hierarchies", []):
+            levels = [names[(t["name"], l)] for l in h["levels"] if l in vis]
+            if len(levels) == len(h["levels"]) and not used & set(levels):
+                used |= set(levels)
+                paths.append((h["name"], levels))
+    if paths:
+        dp = ET.SubElement(ds, "drill-paths")
+        for name, levels in paths:
+            p = ET.SubElement(dp, "drill-path", {"name": name})
+            for l in levels:
+                ET.SubElement(p, "field").text = "[%s]" % l
+    if folders:
+        fc = ET.SubElement(ds, "folders-common")
+        for fname in sorted(folders):
+            f = ET.SubElement(fc, "folder", {"name": fname})
+            for nm in folders[fname]:
+                if nm not in used:   # a field in a drill path is shown under the drill path, not a folder
+                    ET.SubElement(f, "folder-item", {"name": "[%s]" % nm, "type": "field"})
+    og = ET.SubElement(ds, "object-graph")
+    objects = ET.SubElement(og, "objects")
+    for t in ir["tables"]:
+        o = ET.SubElement(objects, "object", {"caption": t["name"], "id": objs[t["name"]]})
+        pr = ET.SubElement(o, "properties", {"context": ""})
+        ET.SubElement(pr, "relation", _relation_attrs(t, cname))
+        if t.get("description"):
+            td = ET.SubElement(o, "table-description")
+            ft = ET.SubElement(td, "formatted-text")
+            ET.SubElement(ft, "run").text = t["description"]
+    rels = ET.SubElement(og, "relationships")
+    for r in ir["relationships"]:
+        if not r.get("active", True):
+            continue   # Tableau relationships have no inactive state: reported as blocked in the receipt
+        rel = ET.SubElement(rels, "relationship")
+        ex = ET.SubElement(rel, "expression", {"op": "="})
+        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["from_table"], r["from_column"])]})
+        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["to_table"], r["to_column"])]})
+        ET.SubElement(rel, "first-end-point", {"object-id": objs[r["from_table"]]})
+        ET.SubElement(rel, "second-end-point", {"object-id": objs[r["to_table"]]})
+    return ds
+
+
+def tableau_folder(path):
+    """Tableau's data pane has one level of folders (the published schema has no nested <folder>): nested paths are
+    flattened, which the receipt reports as a presentation fallback."""
+    return " / ".join(p for p in path.split("/") if p)
+
+
+def _rel_name(t):
+    src = t.get("source") or {}
+    return src.get("tableau_relation") or (src.get("file") or t["name"] + ".csv")
+
+
+def _relation_attrs(t, cname):
+    src = t.get("source") or {}
+    if src.get("kind") == "sql" and src.get("sql"):
+        return {"connection": cname, "name": t["name"], "type": "text"}
+    if src.get("tableau_table"):
+        return {"connection": cname, "name": _rel_name(t), "table": src["tableau_table"], "type": "table"}
+    f = src.get("file") or t["name"] + ".csv"
+    return {"connection": cname, "name": f, "table": "[%s]" % f.replace(".", "#"), "type": "table"}
+
+
+def _xml_text(el):
+    ET.indent(el, space="  ")
+    return "<?xml version='1.0' encoding='utf-8' ?>\n" + ET.tostring(el, encoding="unicode") + "\n"
+
+
+def is_tree(ir):
+    """Tableau's logical layer needs the related tables to form a tree (no cycles, one connected piece)."""
+    names = [t["name"] for t in ir["tables"]]
+    edges = [(r["from_table"], r["to_table"]) for r in ir["relationships"] if r.get("active", True)]
+    if len(edges) != len(names) - 1:
+        return False
+    adj = {n: set() for n in names}
+    for a, b2 in edges:
+        adj[a].add(b2)
+        adj[b2].add(a)
+    seen, todo = set(), [names[0]] if names else []
+    while todo:
+        n = todo.pop()
+        if n not in seen:
+            seen.add(n)
+            todo += list(adj[n] - seen)
+    return len(seen) == len(names)
+
+
+def tableau_split(ir):
+    """One Tableau data source per fact table when the model isn't a tree (Power BI's star with several facts
+    sharing dimensions has cycles in Tableau's terms). Each part holds one fact, the dimensions it reaches, its
+    measures, and the measures of other parts it doesn't need. A measure that reads two facts is left out of
+    every part (blocked: Tableau would need blending)."""
+    if is_tree(ir):
+        return [ir]
+    facts = [t["name"] for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
+    parts = []
+    for f in facts:
+        keep, todo = {f}, [f]
+        while todo:
+            n = todo.pop()
+            for r in ir["relationships"]:
+                if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
+                    keep.add(r["to_table"])
+                    todo.append(r["to_table"])
+        part = json.loads(json.dumps(ir, default=str))
+        part["name"] = "%s - %s" % (ir["name"], f)
+        part["tables"] = [t for t in part["tables"] if t["name"] in keep]
+        part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep]
+        part["_split_of"] = ir["name"]
+        for t in part["tables"]:
+            t["measures"] = [m for m in t.get("measures", []) if _reads_only(part, m)]
+        parts.append(part)
+    return parts
+
+
+def _reads_only(part, m):
+    if not m.get("formula"):
+        return bool((m.get("expression") or {}).get("tableau"))
+    try:
+        tree = parse_formula(part, m["formula"])
+    except ValueError:
+        return False
+    if m.get("_tableau") is None and "_tableau" in m:
+        return False
+    return True
+
+
+def to_tableau_sources(ir):
+    """{file name: .tds text} for every part of tableau_split()."""
+    return {_safe_file(p["name"]) + ".tds": to_tds(p) for p in tableau_split(ir)}
+
+
+def to_tds(ir):
+    ds = tds_element(ir)
+    for rel in ds.iter("relation"):
+        if rel.get("type") == "text" and rel.text is None:
+            src = table(ir, rel.get("name")).get("source") or {}
+            rel.text = src.get("sql")
+    return _xml_text(ds)
+
+
+def to_twb(ir, version="26.3", sheets=None):
+    """A workbook with the data source inline, one worksheet per entry in `sheets` ({"name", "rows": [field],
+    "cols": [field]}) or a single blank sheet, and the DERPY receipt as a workbook-level note."""
+    wb = ET.Element("workbook", {"original-version": version, "source-build": "0.0.0 (0000.0.0.0)", "source-platform": "win",
+                                 "version": version})
+    wb.set("xmlns:user", "http://www.tableausoftware.com/xml/user")
+    man = ET.SubElement(wb, "document-format-change-manifest")
+    ET.SubElement(man, "ManifestByVersion")
+    ET.SubElement(wb, "preferences")
+    dss = ET.SubElement(wb, "datasources")
+    for part in tableau_split(ir):
+        ds = tds_element(part)
+        ds.attrib.pop("xmlns:user", None)
+        ds.set("name", ds.get("formatted-name"))
+        del ds.attrib["formatted-name"]
+        dss.append(ds)
+    wss = ET.SubElement(wb, "worksheets")
+    for s in sheets or [{"name": "Sheet 1"}]:
+        ws = ET.SubElement(wss, "worksheet", {"name": s["name"]})
+        tl = ET.SubElement(ws, "table")
+        view = ET.SubElement(tl, "view")
+        dsr = ET.SubElement(view, "datasources")
+        ET.SubElement(dsr, "datasource", {"caption": ds.get("caption"), "name": ds.get("name")})
+        ET.SubElement(view, "aggregation", {"value": "true"})
+        ET.SubElement(tl, "style")
+        ET.SubElement(tl, "panes")
+        ET.SubElement(tl, "rows").text = s.get("rows_expr", "")
+        ET.SubElement(tl, "cols").text = s.get("cols_expr", "")
+        ET.SubElement(ws, "simple-id", {"uuid": "{%s}" % _uid("ws", ir["name"], s["name"]).upper()})
+    win = ET.SubElement(wb, "windows")
+    for s in sheets or [{"name": "Sheet 1"}]:
+        w = ET.SubElement(win, "window", {"class": "worksheet", "name": s["name"]})
+        ET.SubElement(w, "cards")
+        ET.SubElement(w, "simple-id", {"uuid": "{%s}" % _uid("win", ir["name"], s["name"]).upper()})
+    ed = ET.SubElement(wb, "explain-data", {"enabled-for-viewer": "true", "extreme-values-enabled-for-all": "true"})
+    ET.SubElement(ed, "explanation-types")
+    return _xml_text(wb)
+
+
+def write_tdsx(ir, path):
+    """Packaged data sources: each .tds plus its CSV files under Data/derpy (the folder the connection names).
+    One file per part when the model has to be split for Tableau. Returns the paths written."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    parts = tableau_split(ir)
+    out = []
+    for part in parts:
+        p = path if len(parts) == 1 else "%s - %s.tdsx" % (os.path.splitext(path)[0], _safe_file(part["name"].split(" - ")[-1]))
+        base = os.path.splitext(os.path.basename(p))[0]
+        with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr(base + ".tds", to_tds(part))
+            for t in part["tables"]:
+                if t.get("rows") is not None:
+                    buf = io.StringIO()
+                    cols = [c for c in visible_columns(part, t) if not c.get("calc")]
+                    w = csv.writer(buf)
+                    w.writerow([c.get("source_column") or c["name"] for c in cols])
+                    for r in t["rows"]:
+                        w.writerow(["" if r.get(c["name"]) is None else r.get(c["name"]) for c in cols])
+                    z.writestr("Data/derpy/" + ((t.get("source") or {}).get("file") or t["name"] + ".csv"), buf.getvalue())
+        out.append(p)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ compatibility receipt
+
+def receipt(ir, target):
+    """Codex 929: per item, native equivalent / presentation fallback / blocked, before anything is written. The
+    receipt is the honest list; it is computed from the IR and the target's known capabilities, not from opening the
+    file in the tool (nothing here has been opened in Power BI Desktop or Tableau Desktop)."""
+    items = []
+
+    def add(item, status, why):
+        items.append({"item": item, "status": status, "why": why})
+
+    pbi = target == "powerbi"
+    lvl = AUDIENCE[ir.get("audience", "internal")]
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            name = "%s.%s" % (t["name"], c["name"])
+            sens = (c.get("derpy") or {}).get("sensitivity") or "internal"
+            if AUDIENCE.get(sens, 1) > lvl:
+                add(name, "blocked", "needs the %s audience; left out of the file (hiding isn't access control)" % sens)
+                continue
+            if c.get("folder") and "/" in c["folder"] and not pbi:
+                add(name + " folder", "fallback", "Tableau folders are one level: '%s' becomes '%s'" % (c["folder"], tableau_folder(c["folder"])))
+            if c.get("value_labels"):
+                add(name + " value meanings", "fallback" if pbi else "native",
+                    "Power BI has no value aliases: a '(label)' column carries them" if pbi else "Tableau aliases")
+            if isinstance(c.get("format"), dict) and ("pbi" if pbi else "tableau") not in c["format"]:
+                add(name + " format", "fallback", "format string from the other tool isn't portable; the target's default is used")
+            if c.get("format") == "date" and not pbi:
+                add(name + " format", "fallback", "date display format left to Tableau's default")
+            d = c.get("derpy") or {}
+            if d.get("caveats") or d.get("how_to_use") or d.get("pairings"):
+                add(name + " context", "fallback", "caveats, how-to-use notes and pairings are written into the description; "
+                    "the target shows them as text, not as live cues")
+            if c.get("calc") and c["calc"].get("dialect") != ("dax" if pbi else "tableau"):
+                add(name, "blocked", "calculated column written in %s; no translation" % c["calc"]["dialect"])
+        for m in t.get("measures", []):
+            name = "%s.[%s]" % (t["name"], caption(m))
+            sens = (m.get("derpy") or {}).get("sensitivity") or "internal"
+            if AUDIENCE.get(sens, 1) > lvl:
+                add(name, "blocked", "needs the %s audience; left out" % sens)
+            elif m.get("formula"):
+                try:
+                    parse_formula(ir, m["formula"])
+                    add(name, "native", "typed formula compiles to %s" % ("DAX" if pbi else "a Tableau calculation"))
+                except ValueError as e:
+                    add(name, "blocked", str(e))
+            elif (m.get("expression") or {}).get("dax" if pbi else "tableau"):
+                if m.get("_unresolved"):
+                    add(name, "fallback", "carried verbatim (same tool), but it referred to something missing in the source: %s" % m["_unresolved"])
+                else:
+                    add(name, "native", "carried verbatim from the source file (same tool)")
+            else:
+                why = m.get("_unresolved") or m.get("_opaque") or "outside the typed vocabulary"
+                add(name, "blocked", "written in %s and not translatable (%s); left out of the file" % ("Tableau" if pbi else "DAX", why))
+            if (m.get("derpy") or {}).get("holds"):
+                if pbi:
+                    st = state_measure(ir, t, m)
+                    add(name + " result states", "native" if st else "fallback",
+                        "a held-candidates table and a '<measure> state' measure say partial / confirmed zero / no eligible result"
+                        if st else "held count written into the description only (no held rows with keys to place them)")
+                else:
+                    add(name + " result states", "fallback", "Tableau shows NULL vs 0 natively; 'partial' is in the description only")
+        for h in t.get("hierarchies", []):
+            add("%s hierarchy %s" % (t["name"], h["name"]), "native", "Power BI hierarchy" if pbi else "Tableau drill path")
+    for r in ir["relationships"]:
+        name = "%s.%s -> %s.%s" % (r["from_table"], r["from_column"], r["to_table"], r["to_column"])
+        if not r.get("active", True) and not pbi:
+            add(name, "blocked", "Tableau relationships have no inactive (role-playing) state; left out")
+        elif r.get("cross_filter") == "both" and not pbi:
+            add(name, "fallback", "Tableau relationships filter both ways by default; the direction setting has no equivalent")
+        else:
+            add(name, "native", "relationship")
+    if not pbi and not is_tree(ir):
+        parts = tableau_split(ir)
+        add("model shape", "fallback", "Tableau relationships must form a tree; the model is split into %d data sources, one per fact: %s"
+            % (len(parts), ", ".join(p["name"] for p in parts)))
+        kept = {m["name"] for p in parts for t in p["tables"] for m in t.get("measures", [])}
+        for t in ir["tables"]:
+            for m in t.get("measures", []):
+                if m["name"] not in kept and (m.get("formula") or (m.get("expression") or {}).get("tableau")):
+                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table; in Tableau that needs blending, not attempted")
+    if ir.get("synthetic"):
+        add("data", "native", "file is labelled SYNTHETIC in its caption/description and model annotation")
+    blocked = {i["item"] for i in items if i["status"] == "blocked"}
+    items = [i for i in items if i["status"] == "blocked" or i["item"] not in blocked]
+    counts = {s: sum(1 for i in items if i["status"] == s) for s in ("native", "fallback", "blocked")}
+    return {"target": target, "by": VERSION, "audience": ir.get("audience"), "synthetic": ir.get("synthetic", False),
+            "counts": counts, "items": items,
+            "tested": "static checks only: see docs/14-studio-bi-roundtrip.md section 7 for what was and wasn't run"}
+
+
+# ------------------------------------------------------------------------------------------------ import: Power BI
+
+def import_bim(text, path=None):
+    j = json.loads(text) if isinstance(text, str) else text
+    m = j.get("model", j)
+    ir = new_ir(j.get("name") or (m.get("name") if isinstance(m.get("name"), str) else None) or "Imported model",
+                origin={"kind": "bim", "path": path})
+    return _import_tom_like(ir, m)
+
+
+_FROM_TOM_TYPE = {"string": "string", "int64": "int64", "double": "double", "decimal": "decimal", "dateTime": "datetime",
+                  "boolean": "boolean", "datetime": "datetime"}
+
+
+def _annot(o):
+    a = o.get("annotations") or []
+    if isinstance(a, dict):
+        return a
+    return {x["name"]: x.get("value") for x in a}
+
+
+def _import_tom_like(ir, m):
+    """Shared by .bim and TMDL (TMDL is parsed into the same dict shape first)."""
+    for tj in m.get("tables", []):
+        if tj.get("name") == "DERPY Holds":
+            continue
+        an = _annot(tj)
+        d0 = json.loads(an["DERPY"]) if "DERPY" in an else {}
+        t = {"name": tj["name"], "description": tj.get("description"), "hidden": bool(tj.get("isHidden")),
+             "source": d0.get("source") or _tom_source(tj), "columns": [], "measures": [], "hierarchies": [],
+             "derpy": d0.get("derpy") or {}}
+        if "DERPY" in an and t["description"]:
+            t["description"] = _strip_generated(t["description"], d0.get("derpy", {}).get("description"))
+        label_cols = {}
+        for cj in tj.get("columns", []):
+            if cj.get("type") == "rowNumber":
+                continue
+            ca = _annot(cj)
+            if "DERPY_LabelFor" in ca:
+                label_cols[cj["name"]] = ca["DERPY_LabelFor"]
+                continue
+            pay = json.loads(ca["DERPY"]) if "DERPY" in ca else None
+            c = {"name": (cj.get("sourceColumn") or cj["name"]).strip("[]") if cj.get("type") != "calculated" else cj["name"],
+                 "caption": cj["name"], "source_column": cj.get("sourceColumn"),
+                 "datatype": _FROM_TOM_TYPE.get(cj.get("dataType", "string"), "string"),
+                 "folder": (cj.get("displayFolder") or "").replace("\\", "/") or None,
+                 "format": fmt_from("pbi", cj.get("formatString")), "hidden": bool(cj.get("isHidden")),
+                 "summarize": {v: k for k, v in _SUMMARIZE.items()}.get(cj.get("summarizeBy") or "default", None),
+                 "sort_by": cj.get("sortByColumn"), "data_category": cj.get("dataCategory")}
+            if cj.get("type") == "calculated" or cj.get("expression"):
+                c["calc"] = {"dialect": "dax", "text": _join(cj.get("expression"))}
+                c.pop("source_column")
+            _restore(c, pay, cj.get("description"))
+            if c["caption"] == c["name"]:
+                c.pop("caption")
+            t["columns"].append(c)
+            ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
+        by_cap = {caption(c): c["name"] for c in t["columns"]}
+        for c in t["columns"]:
+            if c.get("sort_by"):
+                c["sort_by"] = by_cap.get(c["sort_by"], c["sort_by"])
+        for hj in tj.get("hierarchies", []):
+            lv = sorted(hj.get("levels", []), key=lambda l: l.get("ordinal", 0))
+            t["hierarchies"].append({"name": hj["name"], "levels": [by_cap.get(l["column"], l["column"]) for l in lv],
+                                     "folder": (hj.get("displayFolder") or "").replace("\\", "/") or None})
+        t["_measures_raw"] = tj.get("measures", [])
+        ir["tables"].append(t)
+    for t in ir["tables"]:
+        for mj in t.pop("_measures_raw"):
+            ma = _annot(mj)
+            pay = json.loads(ma["DERPY"]) if "DERPY" in ma else None
+            if mj["name"].endswith(" state") and "DERPY_State" in ma:
+                continue
+            expr = _join(mj.get("expression"))
+            ms = {"name": mj["name"], "folder": (mj.get("displayFolder") or "").replace("\\", "/") or None,
+                  "format": fmt_from("pbi", mj.get("formatString")), "hidden": bool(mj.get("isHidden")),
+                  "expression": {"dax": expr}}
+            _restore(ms, pay, mj.get("description"))
+            t["measures"].append(ms)
+        for ms in t["measures"]:
+            if ms.get("formula"):
+                continue
+            f, why = dax_to_formula(ir, ms["expression"]["dax"])
+            if f:
+                ms["formula"] = f
+                ir["inventory"]["recognized"].append("measure %s.[%s] = %s" % (t["name"], ms["name"], f))
+            elif why.startswith("unresolved"):
+                ms["_unresolved"] = why
+                ir["inventory"]["unresolved"].append({"item": "measure %s.[%s]" % (t["name"], ms["name"]), "why": why,
+                                                      "kept": ms["expression"]["dax"]})
+            else:
+                ms["_opaque"] = why
+                ir["inventory"]["opaque"].append({"item": "measure %s.[%s]" % (t["name"], ms["name"]), "why": why,
+                                                  "kept": ms["expression"]["dax"]})
+    caps = {(t["name"], caption(c)): c["name"] for t in ir["tables"] for c in t["columns"]}
+    for rj in m.get("relationships", []):
+        if rj.get("fromTable") == "DERPY Holds":
+            continue
+        ft, fc, tt, tc = rj["fromTable"], rj["fromColumn"], rj["toTable"], rj["toColumn"]
+        if (ft, fc) not in caps or (tt, tc) not in caps:
+            ir["inventory"]["unresolved"].append({"item": "relationship %s.%s -> %s.%s" % (ft, fc, tt, tc), "why": "column not found"})
+            continue
+        card = "many_to_one"
+        if rj.get("fromCardinality") == "one":
+            card = "one_to_one"
+        if rj.get("toCardinality") == "many":
+            card = "many_to_many"
+        ir["relationships"].append({"from_table": ft, "from_column": caps[(ft, fc)], "to_table": tt, "to_column": caps[(tt, tc)],
+                                    "cardinality": card, "active": rj.get("isActive", True) not in (False, "false"),
+                                    "cross_filter": "both" if rj.get("crossFilteringBehavior") == "bothDirections" else "single"})
+    an = _annot(m)
+    if "DERPY_Export" in an:
+        meta = json.loads(an["DERPY_Export"])
+        ir["synthetic"] = bool(meta.get("synthetic"))
+        ir["audience"] = meta.get("audience") or ir["audience"]
+    _restore_holds(ir, m)
+    return ir
+
+
+def _restore_holds(ir, m):
+    for tj in m.get("tables", []):
+        if tj.get("name") != "DERPY Holds":
+            continue
+        for p in tj.get("partitions", []):
+            src = p.get("source") or {}
+            dax = _join(src.get("expression"))
+            cols = re.findall(r'"([^"]+)",\s*STRING', dax)
+            for rowtxt in re.findall(r"\{([^{}]*)\}", dax.split("{", 1)[1] if "{" in dax else ""):
+                vals = [v.replace('""', '"') for v in re.findall(r'"((?:[^"]|"")*)"', rowtxt)]
+                if len(vals) != len(cols):
+                    continue
+                row = dict(zip(cols, vals))
+                ir["holds"].append({"attr": row.pop("attr"), "code": row.pop("code"), "reason": row.pop("reason"),
+                                    "keys": {k: v for k, v in row.items()}})
+
+
+def _join(e):
+    if isinstance(e, list):
+        return "\n".join(e)
+    return e or ""
+
+
+def _tom_source(tj):
+    for p in tj.get("partitions", []):
+        s = p.get("source") or {}
+        if s.get("type") == "calculated":
+            return {"kind": "calc", "dax": _join(s.get("expression"))}
+        if s.get("type") == "m":
+            return {"kind": "m", "m": _join(s.get("expression"))}
+        if s.get("query"):
+            return {"kind": "sql", "sql": _join(s.get("query"))}
+    return {"kind": "unknown"}
+
+
+def _strip_generated(text, original):
+    return original if original is not None else text
+
+
+def _restore(o, pay, desc):
+    """Prefer the structured DERPY payload (lossless) over the generated description text."""
+    if pay:
+        o["description"] = pay.pop("description", None)
+        if "value_labels" in pay:
+            o["value_labels"] = pay.pop("value_labels")
+        if "formula" in pay:
+            o["formula"] = pay.pop("formula")
+        pay.pop("folder", None)
+        if "datatype" in pay:
+            o["datatype"] = pay.pop("datatype")
+        if "format" in pay:
+            o["format"] = pay.pop("format")
+        if "id" in pay:
+            o["caption"], o["name"] = o["name"], pay.pop("id")
+        o["derpy"] = pay
+    else:
+        o["description"] = desc
+
+
+# ---- TMDL parser (the subset Power BI writes for tables, columns, measures, hierarchies, partitions, relationships)
+
+def _tmdl_name(s):
+    s = s.strip()
+    if s.startswith("'"):
+        i, out = 1, ""
+        while i < len(s):
+            if s[i] == "'" and s[i + 1:i + 2] == "'":
+                out += "'"
+                i += 2
+            elif s[i] == "'":
+                return out, s[i + 1:]
+            else:
+                out += s[i]
+                i += 1
+        return out, ""
+    m = re.match(r"^([^\s=:]+)(.*)$", s)
+    return (m.group(1), m.group(2)) if m else (s, "")
+
+
+def parse_tmdl_folder(folder):
+    texts = []
+    for root, _dirs, files in os.walk(folder):
+        for f in sorted(files):
+            if f.endswith(".tmdl"):
+                texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+    return parse_tmdl("\n".join(texts))
+
+
+def parse_tmdl(text):
+    """Parse TMDL text into the TOM-like dict import_bim() reads. Indentation is tabs (or 4 spaces) per level."""
+    lines = text.replace("\r\n", "\n").split("\n")
+
+    def depth(l):
+        n = 0
+        while l.startswith("\t") or l.startswith("    "):
+            l = l[1:] if l.startswith("\t") else l[4:]
+            n += 1
+        return n, l
+
+    model = {"tables": [], "relationships": [], "annotations": []}
+    db_name = None
+    stack = []   # (depth, kind, obj)
+    pending_desc = []
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
+        if not raw.strip():
+            i += 1
+            continue
+        d, l = depth(raw)
+        if l.startswith("///"):
+            pending_desc.append(l[3:].lstrip(" ") if l[3:4] == " " else l[3:])
+            i += 1
+            continue
+        while stack and stack[-1][0] >= d:
+            stack.pop()
+        parent = stack[-1] if stack else None
+        word, _, rest = l.partition(" ")
+        obj_kinds = ("table", "column", "measure", "hierarchy", "level", "partition", "relationship", "database", "model",
+                     "expression", "role", "culture", "perspective", "annotation", "changedProperty", "ref", "calculationGroup",
+                     "calculationItem", "dataAccessOptions", "queryGroup", "variation")
+        if word in obj_kinds and not l.startswith(word + ":"):
+            name, after = _tmdl_name(rest) if rest else ("", "")
+            expr = None
+            m = re.match(r"^\s*=\s*(.*)$", after)
+            if m:
+                expr = m.group(1)
+                if expr.strip() in ("", "```"):
+                    expr, i = _read_block(lines, i + 1, d, fenced=expr.strip() == "```")
+                    i -= 1
+            o = {"name": name}
+            if pending_desc:
+                o["description"] = "\n".join(pending_desc)
+            pending_desc = []
+            if word == "database":
+                db_name = name
+            elif word == "table":
+                model["tables"].append(o)
+            elif word == "column" and parent and parent[1] == "table":
+                if expr is not None:
+                    o["type"], o["expression"] = "calculated", expr
+                parent[2].setdefault("columns", []).append(o)
+            elif word == "measure" and parent and parent[1] == "table":
+                o["expression"] = expr or ""
+                parent[2].setdefault("measures", []).append(o)
+            elif word == "hierarchy" and parent and parent[1] == "table":
+                o["levels"] = []
+                parent[2].setdefault("hierarchies", []).append(o)
+            elif word == "level" and parent and parent[1] == "hierarchy":
+                o["ordinal"] = len(parent[2]["levels"])
+                parent[2]["levels"].append(o)
+            elif word == "partition" and parent and parent[1] == "table":
+                o["source"] = {"type": (expr or "m").strip()}
+                parent[2].setdefault("partitions", []).append(o)
+            elif word == "relationship":
+                model["relationships"].append(o)
+            elif word == "annotation":
+                tgt = parent[2] if parent else model
+                tgt.setdefault("annotations", []).append({"name": name, "value": (expr or "").strip()})
+            elif word == "model":
+                o = model
+            stack.append((d, word, o))
+            i += 1
+            continue
+        # a property line of the current object
+        if parent:
+            key, sep, val = l.partition(":")
+            em = re.match(r"^(\w+)\s*=\s*(.*)$", l)
+            if em and (not sep or len(em.group(1)) < len(key)):
+                key, sep, val = em.group(1), "=", em.group(2).strip()
+            if not sep:
+                key, val = l.strip(), True       # flag property, e.g. isHidden
+            else:
+                val = val.strip()
+            key = key.strip()
+            o = parent[2]
+            if key == "source" and parent[1] == "partition":
+                block, i = _read_block(lines, i + 1, d, fenced=val == "```")
+                o["source"]["expression"] = block if not val or val == "```" else val
+                continue
+            if key in ("expression",) and val in ("", "```"):
+                block, i = _read_block(lines, i + 1, d, fenced=val == "```")
+                o[key] = block
+                continue
+            if parent[1] == "relationship" and key in ("fromColumn", "toColumn"):
+                tname, after = _tmdl_name(val)
+                if not val.startswith("'") and "." in tname:
+                    tname, after = tname.split(".", 1)[0], "." + val.split(".", 1)[1]
+                cname, _ = _tmdl_name(after.lstrip("."))
+                o["fromTable" if key == "fromColumn" else "toTable"] = tname
+                o[key] = cname
+            elif parent[1] == "level" and key == "column":
+                o["column"] = _tmdl_name(val)[0]
+            elif key == "sortByColumn":
+                o[key] = _tmdl_name(val)[0]
+            elif key == "isActive":
+                o[key] = val not in ("false", False)
+            else:
+                o[key] = val
+        i += 1
+    return {"name": db_name, "model": model}
+
+
+def _read_block(lines, i, d, fenced=False):
+    out = []
+    while i < len(lines):
+        l = lines[i]
+        if fenced:
+            if l.strip() == "```":
+                return _dedent(out), i + 1
+            out.append(l)
+            i += 1
+            continue
+        if l.strip() and not l.startswith("\t" * (d + 2)) and not l.startswith("    " * (d + 2)):
+            break   # TMDL indents a multi-line expression two levels past the line that opens it
+        out.append(l)
+        i += 1
+    while out and not out[-1].strip():
+        out.pop()
+    return _dedent(out), i
+
+
+def _dedent(ls):
+    ls = [l.replace("    ", "\t") if l.startswith("    ") else l for l in ls]
+    nz = [len(l) - len(l.lstrip("\t")) for l in ls if l.strip()]
+    k = min(nz) if nz else 0
+    return "\n".join(l[k:] for l in ls)
+
+
+def import_tmdl(folder):
+    j = parse_tmdl_folder(folder)
+    ir = new_ir(j.get("name") or os.path.basename(os.path.normpath(folder)), origin={"kind": "tmdl", "path": folder})
+    return _import_tom_like(ir, j["model"])
+
+
+# ------------------------------------------------------------------------------------------------ import: Tableau
+
+_FROM_TAB = {"string": "string", "integer": "int64", "real": "double", "date": "date", "datetime": "datetime", "boolean": "boolean"}
+
+
+def _unbr(s):
+    return s[1:-1] if s and s.startswith("[") and s.endswith("]") else s
+
+
+def import_tableau(path_or_text, path=None):
+    """Read a .tds, .twb or .tdsx. A workbook may hold several data sources: each is imported; the first that isn't
+    Parameters is the model (others go into the inventory)."""
+    if isinstance(path_or_text, str) and os.path.exists(path_or_text):
+        path = path_or_text
+        if path.endswith((".tdsx", ".twbx")):
+            with zipfile.ZipFile(path) as z:
+                inner = [n for n in z.namelist() if n.endswith((".tds", ".twb"))][0]
+                text = z.read(inner).decode("utf-8")
+        else:
+            text = open(path, encoding="utf-8").read()
+    else:
+        text = path_or_text
+    root = ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text)
+    sources = [root] if root.tag == "datasource" else [d for d in root.iter("datasource") if d.find("connection") is not None]
+    sources = [s for s in sources if s.get("name") != "Parameters"]
+    ds = sources[0]
+    name = ds.get("caption") or ds.get("formatted-name") or ds.get("name") or "Tableau data source"
+    ir = new_ir(name.replace(" [SYNTHETIC]", ""), origin={"kind": "tableau", "path": path})
+    ir["synthetic"] = name.endswith("[SYNTHETIC]")
+    for extra in sources[1:]:
+        ir["inventory"]["opaque"].append({"item": "data source %s" % (extra.get("caption") or extra.get("name")),
+                                          "why": "a workbook's second data source isn't merged; import it on its own"})
+    conn = ds.find("connection")
+    nc = conn.find("named-connections/named-connection") if conn is not None else None
+    if nc is not None:
+        safe = ET.fromstring(ET.tostring(nc))
+        for c in safe.iter("connection"):
+            for secret in ("password", "username", "oauth-config-id"):
+                if secret in c.attrib:
+                    c.set(secret, "")
+        ir["origin"]["tableau_connection"] = ET.tostring(safe, encoding="unicode")
+    # logical tables: object-graph objects, else the relation tree's leaves
+    objects = {}
+    og = ds.find("object-graph")
+    if og is not None:
+        for o in og.findall("objects/object"):
+            rel = o.find("properties/relation")
+            objects[o.get("id")] = {"caption": o.get("caption"), "rel": rel,
+                                    "desc": "".join(r.text or "" for r in o.iter("run")) or None}
+    tables, by_parent = {}, {}
+    if conn is not None:
+        rels = [r for r in conn.iter("relation") if r.get("type") in ("table", "text")]
+        for r in rels:
+            by_parent["[%s]" % r.get("name")] = r
+    for oid, o in objects.items():
+        r = o["rel"]
+        t = {"name": o["caption"], "description": o["desc"], "columns": [], "measures": [], "hierarchies": [],
+             "source": _tab_source(r)}
+        tables[oid] = t
+        ir["tables"].append(t)
+    names = {}
+    mr = conn.findall("metadata-records/metadata-record") if conn is not None else []
+    for rec in mr:
+        if rec.get("class") != "column":
+            continue
+        g = lambda tag: (rec.find(tag).text if rec.find(tag) is not None else None)
+        oid = _unbr(g("object-id") or "")
+        parent = g("parent-name")
+        t = tables.get(oid)
+        if t is None:
+            tname = _unbr(parent or "") or "Table"
+            t = next((x for x in ir["tables"] if x["name"] == tname), None)
+            if t is None:
+                t = {"name": tname, "columns": [], "measures": [], "hierarchies": [], "source": _tab_source(by_parent.get(parent))}
+                ir["tables"].append(t)
+                tables[tname] = t
+        local = _unbr(g("local-name"))
+        c = {"name": g("remote-name") or local, "source_column": g("remote-name"),
+             "datatype": _FROM_TAB.get(g("local-type") or "string", "string")}
+        t["columns"].append(c)
+        names[local] = (t["name"], c["name"])
+        ir["inventory"]["recognized"].append("column %s.%s" % (t["name"], c["name"]))
+    if not ir["tables"]:
+        ir["tables"].append({"name": name, "columns": [], "measures": [], "hierarchies": [], "source": {"kind": "unknown"}})
+    calcs = []
+    for col in ds.findall("column"):
+        nm = _unbr(col.get("name"))
+        pay = json.loads(col.get("{http://www.tableausoftware.com/xml/user}derpy")) if col.get("{http://www.tableausoftware.com/xml/user}derpy") else None
+        desc = "".join(r.text or "" for r in col.iter("run")) if col.find("desc") is not None else None
+        calc = col.find("calculation")
+        if nm in names:
+            t = next(x for x in ir["tables"] if x["name"] == names[nm][0])
+            c = column(t, names[nm][1])
+            c["caption"] = col.get("caption") or None
+            if col.get("role") == "measure":
+                c["summarize"] = {v.lower(): k for k, v in _TAB_AGG_OUT.items()}.get((col.get("aggregation") or "sum").lower(), "sum")
+            else:
+                c["summarize"] = "none"
+            c["format"] = fmt_from("tableau", col.get("default-format"))
+            c["hidden"] = col.get("hidden") == "true"
+            al = col.find("aliases")
+            if al is not None:
+                c["value_labels"] = {a.get("key").strip('"').replace('""', '"'): a.get("value") for a in al.findall("alias")}
+            _restore(c, pay, desc)
+            if not c.get("caption") or c["caption"] == c["name"]:
+                c.pop("caption", None)
+        elif calc is not None and calc.get("formula") is not None:
+            calcs.append((col, nm, pay, desc, calc.get("formula")))
+        elif nm.startswith(":") or nm in ("Number of Records",):
+            continue
+        else:
+            ir["inventory"]["unresolved"].append({"item": "column [%s]" % nm, "why": "declared but not in the metadata records"})
+    home = ir["tables"][0]
+    for col, nm, pay, desc, formula in calcs:
+        ms = {"name": col.get("caption") or nm, "expression": {"tableau": formula},
+              "format": fmt_from("tableau", col.get("default-format")), "hidden": col.get("hidden") == "true"}
+        _restore(ms, pay, desc)
+        names[nm] = ("measure", ms["name"])
+        if col.get("role") == "measure":
+            home["measures"].append(ms)
+        else:
+            home["columns"].append({"name": ms["name"], "datatype": _FROM_TAB.get(col.get("datatype"), "string"),
+                                    "calc": {"dialect": "tableau", "text": formula}, "description": ms.get("description"),
+                                    "derpy": ms.get("derpy") or {}})
+            ir["inventory"]["opaque"].append({"item": "calculated dimension [%s]" % ms["name"], "why": "row-level Tableau calculation, kept verbatim", "kept": formula})
+    for t in ir["tables"]:
+        for ms in t["measures"]:
+            if ms.get("formula"):
+                continue
+            f, why = tableau_calc_to_formula(ir, ms["expression"]["tableau"], names)
+            if f:
+                ms["formula"] = f
+                ir["inventory"]["recognized"].append("measure [%s] = %s" % (ms["name"], f))
+            elif why.startswith("unresolved"):
+                ms["_unresolved"] = why
+                ir["inventory"]["unresolved"].append({"item": "measure [%s]" % ms["name"], "why": why, "kept": ms["expression"]["tableau"]})
+            else:
+                ms["_opaque"] = why
+                ir["inventory"]["opaque"].append({"item": "measure [%s]" % ms["name"], "why": why, "kept": ms["expression"]["tableau"]})
+    _home_measures(ir)
+    folder_of = {}
+    for f in list(ds.findall("folders-common/folder")) + list(ds.findall("folder")):
+        for it in f.findall("folder-item"):
+            folder_of[_unbr(it.get("name"))] = f.get("name").replace(" / ", "/")
+    for nm, fname in folder_of.items():
+        hit = names.get(nm)
+        if not hit:
+            continue
+        if hit[0] == "measure":
+            for t in ir["tables"]:
+                for ms in t["measures"]:
+                    if ms["name"] == hit[1]:
+                        ms["folder"] = fname
+        else:
+            c = column(table(ir, hit[0]), hit[1])
+            c["folder"] = (c.get("derpy") or {}).get("_folder") or fname
+    for dp in ds.findall("drill-paths/drill-path"):
+        levels = [names.get(_unbr(f.text)) for f in dp.findall("field")]
+        if levels and all(l and l[0] != "measure" for l in levels) and len({l[0] for l in levels}) == 1:
+            table(ir, levels[0][0])["hierarchies"].append({"name": dp.get("name"), "levels": [l[1] for l in levels], "folder": None})
+        else:
+            ir["inventory"]["unresolved"].append({"item": "drill path %s" % dp.get("name"), "why": "levels span tables or are unresolved"})
+    # restore nested folder paths that Tableau had to flatten, when the DERPY payload remembers them
+    for t in ir["tables"]:
+        for o in t["columns"] + t["measures"]:
+            pass
+    if og is not None:
+        for r in og.findall("relationships/relationship"):
+            ex = r.find("expression")
+            ends = [e.get("op") for e in ex.findall("expression")] if ex is not None else []
+            fp, sp = r.find("first-end-point"), r.find("second-end-point")
+            if ex is None or ex.get("op") != "=" or len(ends) != 2:
+                ir["inventory"]["opaque"].append({"item": "relationship", "why": "not a single equality; kept out"})
+                continue
+            a, b = names.get(_unbr(ends[0])), names.get(_unbr(ends[1]))
+            if not a or not b:
+                ir["inventory"]["unresolved"].append({"item": "relationship %s = %s" % tuple(ends), "why": "field not found"})
+                continue
+            ir["relationships"].append({"from_table": a[0], "from_column": a[1], "to_table": b[0], "to_column": b[1],
+                                        "cardinality": "many_to_one", "active": True, "cross_filter": "single"})
+            ir["inventory"]["recognized"].append("relationship %s.%s = %s.%s (cardinality assumed many_to_one: Tableau "
+                                                 "stores it as a performance option only)" % (a + b))
+    return ir
+
+
+def _home_measures(ir):
+    """Tableau calculations aren't owned by a table: put each recognized measure on the table its first column
+    reference reads (a ratio follows its numerator)."""
+    for t in list(ir["tables"]):
+        for ms in list(t["measures"]):
+            f = ms.get("formula") or ""
+            m = re.search(r"\(([^().\[\]]+)\.", f) or re.search(r"count_rows\(([^)]+)\)", f)
+            if not m and f.startswith("ratio(["):
+                ref = re.match(r"ratio\(\[([^\]]+)\]", f).group(1)
+                home = next((x for x in ir["tables"] for y in x["measures"] if y["name"] == ref), None)
+                m = home and type("M", (), {"group": lambda self, i, n=home["name"]: n})()
+            if m and m.group(1) != t["name"] and any(x["name"] == m.group(1) for x in ir["tables"]):
+                t["measures"].remove(ms)
+                table(ir, m.group(1))["measures"].append(ms)
+
+
+def _tab_source(r):
+    if r is None:
+        return {"kind": "unknown"}
+    if r.get("type") == "text":
+        return {"kind": "sql", "sql": (r.text or "").strip(), "tableau_relation": r.get("name")}
+    return {"kind": "table", "tableau_relation": r.get("name"), "tableau_table": r.get("table"),
+            "file": r.get("name") if (r.get("name") or "").endswith(".csv") else None}
+
+
+# ------------------------------------------------------------------------------------------------ inventory report
+
+def inventory_markdown(ir):
+    inv = ir["inventory"]
+    out = ["# Import inventory: %s" % ir["name"], "",
+           "Source: %s `%s`. Nothing in the source file was rewritten; opaque items are kept verbatim." % (
+               (ir.get("origin") or {}).get("kind"), (ir.get("origin") or {}).get("path")), "",
+           "| Recognized | Opaque (kept verbatim) | Unresolved |", "|---|---|---|",
+           "| %d | %d | %d |" % (len(inv["recognized"]), len(inv["opaque"]), len(inv["unresolved"])), ""]
+    if inv["opaque"]:
+        out += ["## Opaque", ""] + ["- **%s**: %s\n  `%s`" % (o["item"], o["why"], (o.get("kept") or "").replace("\n", " ")[:160]) for o in inv["opaque"]] + [""]
+    if inv["unresolved"]:
+        out += ["## Unresolved", ""] + ["- **%s**: %s" % (o["item"], o["why"]) for o in inv["unresolved"]] + [""]
+    out += ["## Recognized", ""] + ["- " + r for r in inv["recognized"]]
+    return "\n".join(out) + "\n"
+
+
+# ------------------------------------------------------------------------------------------------ comparison (round trip)
+
+def canonical(ir):
+    """The parts of an IR a round trip must preserve, in a comparable form."""
+    out = {"tables": {}, "relationships": sorted(
+        (r["from_table"], r["from_column"], r["to_table"], r["to_column"], r.get("active", True)) for r in ir["relationships"])}
+    for t in ir["tables"]:
+        cols = {}
+        for c in t["columns"]:
+            cols[c["name"]] = {k: c.get(k) for k in ("caption", "datatype", "folder", "format", "hidden", "value_labels")}
+            cols[c["name"]]["caption"] = caption(c)
+            cols[c["name"]]["hidden"] = bool(c.get("hidden"))
+            cols[c["name"]]["description"] = c.get("description")
+            cols[c["name"]]["derpy"] = {k: v for k, v in (c.get("derpy") or {}).items() if v not in (None, [], "", {})}
+        ms = {caption(m): {"formula": m.get("formula"), "folder": m.get("folder"), "format": m.get("format"),
+                           "description": m.get("description")} for m in t.get("measures", [])}
+        hs = sorted((h["name"], tuple(h["levels"])) for h in t.get("hierarchies", []))
+        out["tables"][t["name"]] = {"columns": cols, "measures": ms, "hierarchies": hs}
+    return out
+
+
+def diff(a, b, path=""):
+    """List the differences between two canonical forms (empty list = lossless)."""
+    out = []
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b), key=str):
+            if k not in a:
+                out.append("%s/%s: only after" % (path, k))
+            elif k not in b:
+                out.append("%s/%s: lost" % (path, k))
+            else:
+                out += diff(a[k], b[k], "%s/%s" % (path, k))
+    elif a != b:
+        out.append("%s: %r -> %r" % (path, a, b))
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ gathering packs
+
+def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
+    """Write the metadata-and-profile pack a person runs where the data lives, when DERPYbase can't connect itself.
+    Every query returns the same five columns (tbl, col, metric, v, n) so one reader handles all of them.
+
+    Power BI: derpy_gather.dax (DAX query view or DAX Studio), plus derpy_gather.ps1 to run it against an open
+      Power BI Desktop file and write one CSV.
+    Tableau / any SQL source: derpy_gather.sql (one UNION ALL query per column, ANSI SQL), and
+      tableau_metadata_api.graphql for published data sources (field descriptions, folders, upstream tables).
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    dax, sql = [], []
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            if c.get("calc"):
+                continue
+            tq, cq = _q(t["name"]), caption(c).replace("]", "]]")
+            is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in ir["relationships"])
+            ctop = max(top, 500) if is_key else top   # a dimension's keys: gather them all, so synthetic facts can use them
+            ref = "%s[%s]" % (tq, cq)
+            head = '"tbl", "%s", "col", "%s"' % (t["name"].replace('"', '""'), c["name"].replace('"', '""'))
+            parts = ['ROW(%s, "metric", "rows", "v", "", "n", COUNTROWS(%s))' % (head, tq),
+                     'ROW(%s, "metric", "distinct", "v", "", "n", DISTINCTCOUNT(%s))' % (head, ref),
+                     'ROW(%s, "metric", "blank", "v", "", "n", COUNTBLANK(%s))' % (head, ref)]
+            if c["datatype"] in ("int64", "double", "decimal"):
+                for q in ("0", "0.25", "0.5", "0.75", "1"):
+                    parts.append('ROW(%s, "metric", "p%s", "v", FORMAT(PERCENTILE.INC(%s, %s), "0.########"), "n", 0)' % (head, q, ref, q))
+                parts.append('ROW(%s, "metric", "mean", "v", FORMAT(AVERAGE(%s), "0.########"), "n", 0)' % (head, ref))
+                parts.append('ROW(%s, "metric", "negative", "v", "", "n", COUNTROWS(FILTER(%s, %s < 0)))' % (head, tq, ref))
+            else:
+                parts.append('SELECTCOLUMNS(TOPN(%d, SUMMARIZECOLUMNS(%s, "__n", COUNTROWS(%s)), [__n], DESC), '
+                             '"tbl", "%s", "col", "%s", "metric", "value", "v", FORMAT(%s, ""), "n", [__n])'
+                             % (ctop, ref, tq, t["name"].replace('"', '""'), c["name"].replace('"', '""'), ref))
+            dax.append("// %s.%s\nEVALUATE\nUNION(\n    %s\n)\n" % (t["name"], c["name"], ",\n    ".join(parts)))
+            src = (t.get("source") or {})
+            tbl = src.get("tableau_table") or src.get("sql_table") or t["name"]
+            tbl = tbl if tbl.startswith("[") or tbl.startswith('"') else '"%s"' % tbl
+            col = '"%s"' % (c.get("source_column") or c["name"]).strip("[]")
+            lit = lambda s: "'%s'" % s.replace("'", "''")
+            q = ["SELECT %s AS tbl, %s AS col, 'rows' AS metric, '' AS v, COUNT(*) AS n FROM %s" % (lit(t["name"]), lit(c["name"]), tbl),
+                 "SELECT %s, %s, 'distinct', '', COUNT(DISTINCT %s) FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl),
+                 "SELECT %s, %s, 'blank', '', SUM(CASE WHEN %s IS NULL THEN 1 ELSE 0 END) FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl)]
+            if c["datatype"] in ("int64", "double", "decimal"):
+                q += ["SELECT %s, %s, 'p0', CAST(MIN(%s) AS VARCHAR(40)), 0 FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl),
+                      "SELECT %s, %s, 'p1', CAST(MAX(%s) AS VARCHAR(40)), 0 FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl),
+                      "SELECT %s, %s, 'mean', CAST(AVG(CAST(%s AS DOUBLE PRECISION)) AS VARCHAR(40)), 0 FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl),
+                      "SELECT %s, %s, 'negative', '', SUM(CASE WHEN %s < 0 THEN 1 ELSE 0 END) FROM %s" % (lit(t["name"]), lit(c["name"]), col, tbl)]
+            else:
+                lim = {"ansi": "FETCH FIRST %d ROWS ONLY", "sqlite": "LIMIT %d", "postgres": "LIMIT %d"}.get(sql_dialect, "FETCH FIRST %d ROWS ONLY") % ctop
+                q.append("SELECT * FROM (SELECT %s AS tbl, %s AS col, 'value' AS metric, CAST(%s AS VARCHAR(400)) AS v, COUNT(*) AS n "
+                         "FROM %s GROUP BY %s ORDER BY COUNT(*) DESC %s) AS top_values"
+                         % (lit(t["name"]), lit(c["name"]), col, tbl, col, lim))
+            sql.append("-- %s.%s\n%s;\n" % (t["name"], c["name"], "\nUNION ALL\n".join(q)))
+    for r in ir["relationships"]:
+        ft, fc = table(ir, r["from_table"]), column(table(ir, r["from_table"]), r["from_column"])
+        tt, tc = table(ir, r["to_table"]), column(table(ir, r["to_table"]), r["to_column"])
+        head = '"tbl", "%s", "col", "%s"' % (ft["name"], fc["name"])
+        dax.append("// relationship %s.%s -> %s.%s: orphans and duplicate keys\nEVALUATE\nUNION(\n"
+                   '    ROW(%s, "metric", "orphans->%s.%s", "v", "", "n", COUNTROWS(FILTER(%s, ISBLANK(RELATED(%s[%s]))))),\n'
+                   '    ROW(%s, "metric", "dupkeys@%s.%s", "v", "", "n", COUNTROWS(%s) - DISTINCTCOUNT(%s[%s]))\n)\n'
+                   % (ft["name"], fc["name"], tt["name"], tc["name"], head, tt["name"], tc["name"], _q(ft["name"]), _q(tt["name"]), caption(tc),
+                      head, tt["name"], tc["name"], _q(tt["name"]), _q(tt["name"]), caption(tc)))
+    header = ("// DERPYbase gathering pack for %s (%s). Read-only queries: they count and summarize, they change nothing.\n"
+              "// Run in Power BI Desktop's DAX query view or DAX Studio, or with derpy_gather.ps1. Every query returns\n"
+              "// tbl, col, metric, v, n. Save all results as one CSV with those headers and give it back to DERPYbase\n"
+              "// (bi_demo.py ingest). Value lists are capped at the top %d per column. If a column is sensitive, delete its\n"
+              "// block before running: what you send back is what DERPYbase will know.\n\n") % (ir["name"], VERSION, top)
+    meta = ("// Model metadata (Power BI 2023+ INFO functions; no admin rights needed in Desktop)\n"
+            "EVALUATE INFO.VIEW.TABLES()\nEVALUATE INFO.VIEW.COLUMNS()\nEVALUATE INFO.VIEW.MEASURES()\nEVALUATE INFO.VIEW.RELATIONSHIPS()\n\n")
+    with open(os.path.join(out_dir, "derpy_gather.dax"), "w", encoding="utf-8") as f:
+        f.write(header + meta + "\n".join(dax))
+    with open(os.path.join(out_dir, "derpy_gather.sql"), "w", encoding="utf-8") as f:
+        f.write("-- DERPYbase gathering pack for %s (%s). Read-only. Each statement returns tbl, col, metric, v, n.\n"
+                "-- Written in ANSI SQL; FETCH FIRST may need TOP or LIMIT on your database. Table names come from the\n"
+                "-- imported Tableau relations; check them before running. Save all results as one CSV.\n\n" % (ir["name"], VERSION)
+                + "\n".join(sql))
+    with open(os.path.join(out_dir, "derpy_gather.ps1"), "w", encoding="utf-8") as f:
+        f.write(PS1)
+    with open(os.path.join(out_dir, "tableau_metadata_api.graphql"), "w", encoding="utf-8") as f:
+        f.write(GRAPHQL)
+    return sorted(os.listdir(out_dir))
+
+
+PS1 = r"""# DERPYbase gathering pack runner for Power BI Desktop (DRAFT, untested on a real machine).
+# Runs derpy_gather.dax against the model of an open Power BI Desktop file and writes derpy_profile.csv.
+# Read-only: every query is an EVALUATE. Needs Windows, Power BI Desktop open, and the ADOMD.NET client
+# (installed with SSMS or DAX Studio). Usage:  powershell -ExecutionPolicy Bypass -File derpy_gather.ps1
+$port = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Power BI Desktop\AnalysisServicesWorkspaces\*\Data\msmdsrv.port.txt" |
+         Sort-Object LastWriteTime -Descending | Select-Object -First 1 | Get-Content -Encoding Unicode).Trim()
+Add-Type -AssemblyName "Microsoft.AnalysisServices.AdomdClient"
+$conn = New-Object Microsoft.AnalysisServices.AdomdClient.AdomdConnection "Data Source=localhost:$port"
+$conn.Open()
+$out = New-Object System.Collections.Generic.List[string]
+$out.Add("tbl,col,metric,v,n")
+$blocks = (Get-Content -Raw "$PSScriptRoot\derpy_gather.dax") -split "(?m)^// " | Where-Object { $_ -match "EVALUATE\s*\r?\nUNION" }
+foreach ($b in $blocks) {
+  $q = $b.Substring($b.IndexOf("EVALUATE"))
+  $cmd = $conn.CreateCommand(); $cmd.CommandText = $q
+  $r = $cmd.ExecuteReader()
+  while ($r.Read()) { $out.Add((0..4 | ForEach-Object { '"' + ([string]$r.GetValue($_)).Replace('"','""') + '"' }) -join ",") }
+  $r.Close()
+}
+$conn.Close()
+$out | Set-Content -Encoding UTF8 "$PSScriptRoot\derpy_profile.csv"
+Write-Host "Wrote derpy_profile.csv ($($out.Count - 1) rows). Review it before sharing."
+"""
+
+GRAPHQL = """# DERPYbase: Tableau Metadata API query for published data sources (DRAFT, untested against a real site).
+# Run in GraphiQL at https://<your-server>/metadata/graphiql or via the API with a personal access token.
+# Returns field names, descriptions, folders, data types, roles, calculation formulas and upstream tables:
+# the metadata half of the pack. Data profiles still come from derpy_gather.sql or VizQL Data Service.
+query DerpyGather($name: String!) {
+  publishedDatasources(filter: {name: $name}) {
+    name
+    description
+    fields {
+      name
+      description
+      folderName
+      isHidden
+      __typename
+      ... on ColumnField { dataType role aggregation upstreamColumns { name table { name } } }
+      ... on CalculatedField { formula dataType role }
+      ... on HierarchyField { fields { name } }
+    }
+    upstreamTables { name schema fullName database { name connectionType } }
+  }
+}
+"""
+
+
+def ingest_profile(path_or_rows):
+    """Read gathered results (tbl, col, metric, v, n) into a profile: per column rows, distinct, blank, top values
+    with shares, quantiles; per relationship orphan and duplicate-key counts. The same shape as
+    semantic_layer.profile(), keyed 'Table.column'."""
+    rows = path_or_rows
+    if isinstance(path_or_rows, str):
+        with open(path_or_rows, newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+    prof = {"fields": {}, "relationships": {}, "source": "gathered"}
+    for r in rows:
+        key = "%s.%s" % (r["tbl"], r["col"])
+        metric, v = r["metric"], r.get("v", "")
+        n = float(r["n"]) if r.get("n") not in (None, "") else 0
+        if metric.startswith(("orphans->", "dupkeys@")):
+            prof["relationships"].setdefault(key, {})[metric] = int(n)
+            continue
+        p = prof["fields"].setdefault(key, {"values": []})
+        if metric in ("rows", "distinct", "blank", "negative"):
+            p[metric] = int(n)
+        elif metric == "value":
+            p["values"].append({"value": v, "count": int(n)})
+        elif metric.startswith("p") or metric == "mean":
+            try:
+                p[{"p0": "min", "p0.25": "p25", "p0.5": "median", "p0.75": "p75", "p1": "max"}.get(metric, metric)] = float(v)
+            except ValueError:
+                pass
+    for p in prof["fields"].values():
+        tot = p.get("rows") or sum(x["count"] for x in p["values"]) or 1
+        for x in p["values"]:
+            x["share"] = round(x["count"] / tot, 4)
+        if not p["values"]:
+            p.pop("values")
+    return prof
+
+
+# ------------------------------------------------------------------------------------------------ synthetic dataset
+
+def synthetic_rows(ir, prof=None, rows_per_fact=500, seed=7, effort=1):
+    """Fill every table with SYNTHETIC rows shaped like the profile, so Studio works without live data.
+    effort 0: structure only (invented values, value labels used when known); 1: real value frequencies and numeric
+    spread from the gathered profile; foreign keys always point at existing dimension keys (no orphans), unless the
+    profile says orphans exist, in which case the same share of orphans is reproduced (shape, not fixed).
+    Returns a new IR with synthetic=True. The input IR is not changed."""
+    rnd = random.Random(seed)
+    out = json.loads(json.dumps(ir))
+    out["synthetic"] = True
+    out["notes"] = (out.get("notes") or []) + [SYNTH_LABEL]
+    prof = prof or {"fields": {}, "relationships": {}}
+    fk = {(r["from_table"], r["from_column"]): (r["to_table"], r["to_column"]) for r in out["relationships"]}
+    dims = {r["to_table"] for r in out["relationships"]}
+    order = sorted(out["tables"], key=lambda t: 0 if t["name"] in dims and t["name"] not in {r["from_table"] for r in out["relationships"]} else 1)
+    made = {}
+    for t in order:
+        p0 = next((prof["fields"].get("%s.%s" % (t["name"], c["name"]), {}) for c in t["columns"]), {})
+        n = p0.get("rows") or (max(3, min(50, max((len(c.get("value_labels") or {}) for c in t["columns"]), default=0) or 8))
+                                if t["name"] in dims else rows_per_fact)
+        n = min(n, 5000)
+        rows = []
+        for i in range(n):
+            r = {}
+            for c in t["columns"]:
+                if c.get("calc"):
+                    continue
+                key = "%s.%s" % (t["name"], c["name"])
+                p = prof["fields"].get(key, {})
+                if (t["name"], c["name"]) in fk and made.get(fk[(t["name"], c["name"])][0]):
+                    tt, tc = fk[(t["name"], c["name"])]
+                    pool = [x[tc] for x in made[tt]]
+                    orph = (prof["relationships"].get(key) or {}).get("orphans->%s.%s" % (tt, tc), 0)
+                    share = orph / max(1, p.get("rows") or n)
+                    r[c["name"]] = ("SYNTH-ORPHAN-%d" % i) if rnd.random() < share else rnd.choice(pool)
+                    continue
+                r[c["name"]] = _synth_value(c, p, i, n, rnd, effort, unique=(t["name"] in dims and c is t["columns"][0]))
+            rows.append(r)
+        t["rows"] = rows
+        made[t["name"]] = rows
+        t["source"] = {"kind": "csv", "file": "SYNTHETIC_%s.csv" % _safe_file(t["name"])}
+    return out
+
+
+def _synth_value(c, p, i, n, rnd, effort, unique=False):
+    if unique:
+        vals = list((c.get("value_labels") or {}).keys())
+        if effort >= 1 and p.get("values") and len(p["values"]) >= n:
+            return p["values"][i]["value"]
+        return vals[i] if i < len(vals) else "SYNTH-%s-%03d" % (re.sub(r"\W", "", c["name"])[:6].upper(), i + 1)
+    if p.get("blank") and p.get("rows") and rnd.random() < p["blank"] / p["rows"]:
+        return None
+    if c["datatype"] in ("int64", "double", "decimal"):
+        lo, hi = p.get("min"), p.get("max")
+        if effort >= 1 and lo is not None and hi is not None and "median" in p:
+            # piecewise-uniform between the gathered quantiles: keeps skew and range, invents every value
+            qs = [lo, p.get("p25", lo), p["median"], p.get("p75", hi), hi]
+            k = rnd.randrange(4)
+            v = qs[k] + (qs[k + 1] - qs[k]) * rnd.random()
+        elif effort >= 1 and lo is not None and hi is not None and p.get("mean") is not None:
+            # only min, max and mean gathered (the SQL pack): a skewed draw with that mean, clipped to the range
+            v = min(hi, lo + rnd.expovariate(1.0 / max(1e-9, p["mean"] - lo))) if p["mean"] > lo else lo
+        else:
+            v = rnd.randint(0, 1000)
+        return int(round(v)) if c["datatype"] == "int64" else round(v, 2)
+    if c["datatype"] in ("date", "datetime"):
+        return "2024-%02d-%02d" % (rnd.randint(1, 12), rnd.randint(1, 28))
+    if c["datatype"] == "boolean":
+        return rnd.random() < 0.5
+    if effort >= 1 and p.get("values"):
+        vals = p["values"]
+        x, acc = rnd.random() * sum(v["count"] for v in vals), 0
+        for v in vals:
+            acc += v["count"]
+            if x <= acc:
+                return v["value"]
+    labels = list((c.get("value_labels") or {}).keys())
+    if labels:
+        return rnd.choice(labels)
+    return "SYNTH-%s-%d" % (re.sub(r"\W", "", c["name"])[:6].upper(), rnd.randint(1, max(3, min(12, n // 10 or 3))))
+
+
+# ------------------------------------------------------------------------------------------------ Studio and kernel -> IR
+
+_STUDIO_TYPE = {"key": "string", "code": "string", "date": "date", "integer": "int64", "money": "decimal",
+                "ratio": "double", "month": "string", "": "string", None: "string"}
+
+
+def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=True):
+    """DERPYbase Studio's model (the JSON embedded in studio.html) -> IR, as a star schema for one report cutoff.
+
+    Studio answers questions in the browser from fact rows plus its DIM/MEAS mapping (a dimension reaches a fact
+    natively, via a conformed key, or as a role-playing date). This adapter mirrors that mapping in tables:
+      facts: Member month, Claim (settled), Held chain; dimensions: Payer, Calendar, Member, Provider.
+      Plan, age band and dual status live on Member month; claims carry 'Plan on service date' and 'Age band on
+      service date' precomputed with Studio's own anchor-date lookup, so a claim isn't counted under a plan it
+      wasn't in. Paid month is a role-playing (inactive) relationship to Calendar.
+    Money is converted from integer cents to dollars. Every field's meaning, folder, notes, pairings, value
+    meanings, sensitivity and hold count travel. The four held chains at the cutoff become the holds table, so
+    'Paid amount state' says partial for the payer and month a held chain falls in."""
+    by_id = {f["id"]: f for f in model["sem_fields"]}
+    paths, ctx, pairs, meanings, holds = {}, {}, {}, {}, {}
+    for p in model.get("sem_display_paths", []):
+        paths.setdefault(p["field"], "/".join(p["path"]))
+    for n in model.get("sem_context", []):
+        ctx.setdefault(n["target"], []).append(n)
+    for p in model.get("sem_pairings", []):
+        pairs.setdefault(p["from"], []).append({"kind": p["kind"], "to": (by_id.get(p["to"]) or {}).get("name", p["to"]), "reason": p.get("reason")})
+    for s_ in model.get("status_domains", []):
+        meanings.setdefault(s_["field"], {})[s_["value"]] = s_.get("meaning") or s_["value"]
+    for h in model.get("hold_counts", []):
+        if h.get("recorded_cutoff") == cutoff:
+            holds[h["field"]] = h.get("count") or 0
+    cut = model["cutoffs"][cutoff]
+    lo, hi = cut["window"]
+    mm = [r for r in model["facts"]["member_month"] if lo <= r["month"] <= hi]
+    ce = model["facts"]["claim_event"][cutoff]
+    ch = model["facts"]["claim_held"][cutoff]
+    mm_index = {}
+    for r in model["facts"]["member_month"]:
+        mm_index.setdefault(r["member_key"] + "|" + r["month"], r)
+        mm_index[r["member_key"] + "|" + r["payer"] + "|" + r["month"]] = r
+    ir = new_ir("DERPYbase Studio (%s)" % cutoff, audience=audience,
+                origin={"kind": "studio", "cutoff": cutoff, "as_of": cut.get("as_of_utc"),
+                        "data_revision": (model.get("generated_from_store") or {}).get("data_revision")})
+    ir["notes"].append("Snapshot export at report cutoff %s (known as of %s): a fixed result. Recomputing it needs "
+                       "the store, not the file." % (cutoff, cut.get("as_of_utc")))
+
+    def fld(fid, **kw):
+        f = by_id.get(fid) or {"id": fid, "name": kw.get("caption", fid), "role": "attribute"}
+        c = {"name": kw.pop("name", fid), "datatype": kw.pop("datatype", "string")}
+        _studio_ctx(c, f, paths, ctx, pairs, meanings, holds)
+        c.update(kw)
+        return c
+
+    def meas(fid, formula, fmt, **kw):
+        f = by_id[fid]
+        m = {"name": fid, "caption": f["name"], "formula": formula, "format": fmt}
+        _studio_ctx(m, f, paths, ctx, pairs, meanings, holds)
+        m["derpy"]["formula_note"] = f.get("formula")
+        m.update(kw)
+        return m
+
+    usd = lambda v: None if v is None else round(v / 100.0, 2)
+    months = sorted({r["month"] for r in mm} | {r["svc_month"] for r in ce} | {r["paid_month"] for r in ce if r.get("paid_month")}
+                    | {r["svc_month"] for r in ch})
+    payers = sorted({r["payer"] for r in mm} | {r["payer"] for r in ce} | {r["payer"] for r in ch})
+    members = {}
+    for r in model["facts"]["member_month"]:
+        members.setdefault(r["member_key"], r.get("sex"))
+    provs = {}
+    for r in ce + ch:
+        if r.get("provider"):
+            provs.setdefault(r["provider"], r.get("specialty"))
+    ir["tables"] = [
+        {"name": "Payer", "description": "One row per payer (source system).", "source": {"kind": "csv", "file": "payer.csv"},
+         "columns": [fld("payer"), fld("payer_name", caption="Payer name", datatype="string", folder=paths.get("payer"),
+                                       description="The payer's name, from the source register.")],
+         "measures": [], "hierarchies": [],
+         "rows": [{"payer": p, "payer_name": (model.get("sources", {}).get(p) or {}).get("name", p)} for p in payers]},
+        {"name": "Calendar", "description": "One row per month in the window. Maturity is as of cutoff %s." % cutoff,
+         "source": {"kind": "csv", "file": "calendar.csv"},
+         "columns": [fld("month"), fld("year", datatype="int64"), fld("maturity")],
+         "measures": [], "hierarchies": [{"name": "Year > Month", "levels": ["year", "month"], "folder": paths.get("month")}],
+         "rows": [{"month": m, "year": int(m[:4]), "maturity": cut["maturity"].get(m, "incomplete")} for m in months]},
+        {"name": "Member", "description": "One row per person (Pinwheel's own key).", "source": {"kind": "csv", "file": "member.csv"},
+         "columns": [fld("member_key"), fld("sex")], "measures": [], "hierarchies": [],
+         "rows": [{"member_key": k, "sex": v} for k, v in sorted(members.items())]},
+        {"name": "Provider", "description": "One row per rendering provider.", "source": {"kind": "csv", "file": "provider.csv"},
+         "columns": [fld("provider"), fld("specialty")], "measures": [],
+         "hierarchies": [{"name": "Specialty > Provider", "levels": ["specialty", "provider"], "folder": paths.get("provider")}],
+         "rows": [{"provider": k, "specialty": v} for k, v in sorted(provs.items())]},
+        {"name": "Member month", "description": "One row per member, payer and month of coverage.", "source": {"kind": "csv", "file": "member_month.csv"},
+         "columns": [fld("member_key", hidden=True), fld("payer", hidden=True), fld("month", hidden=True),
+                     fld("plan"), fld("age_band"), fld("dual"),
+                     {"name": "mm_any_v", "caption": "Member months, any day (row)", "datatype": "int64", "hidden": True, "summarize": "sum"},
+                     {"name": "mm_mid_v", "caption": "Member months, mid-month (row)", "datatype": "int64", "hidden": True, "summarize": "sum"},
+                     {"name": "member_days_v", "caption": "Member days (row)", "datatype": "int64", "hidden": True, "summarize": "sum"}],
+         "measures": [meas("mm_any", "sum(Member month.mm_any_v)", "integer"), meas("mm_mid", "sum(Member month.mm_mid_v)", "integer"),
+                      meas("member_days", "sum(Member month.member_days_v)", "integer")],
+         "hierarchies": [],
+         "rows": [{"member_key": r["member_key"], "payer": r["payer"], "month": r["month"], "plan": r.get("plan"), "age_band": r.get("age_band"),
+                   "dual": r.get("dual"), "mm_any_v": r.get("mm_any"), "mm_mid_v": r.get("mm_mid"), "member_days_v": r.get("member_days")} for r in mm]},
+        {"name": "Claim", "description": "One row per settled claim chain at cutoff %s." % cutoff, "source": {"kind": "csv", "file": "claim.csv"},
+         "columns": [{"name": "chain", "caption": "Claim chain", "datatype": "string", "hidden": True},
+                     fld("member_key", hidden=True), fld("payer", hidden=True), fld("provider", hidden=True),
+                     {"name": "svc_month", "caption": "Service month", "datatype": "string", "hidden": True},
+                     {"name": "paid_month", "caption": "Paid month (key)", "datatype": "string", "hidden": True},
+                     fld("bill_kind"), fld("claim_status", name="status"), fld("settle_rule", name="rule"), fld("dx"),
+                     fld("plan", name="plan_on_svc", caption="Plan on service date", folder=paths.get("plan")),
+                     fld("age_band", name="age_band_on_svc", caption="Age band on service date", folder=paths.get("age_band")),
+                     {"name": "paid_v", "caption": "Paid (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
+                     {"name": "allowed_v", "caption": "Allowed (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
+                     {"name": "billed_v", "caption": "Billed (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
+                     {"name": "counts_v", "caption": "Counts as a claim (row)", "datatype": "int64", "hidden": True, "summarize": "sum",
+                      "description": "1 unless the chain settled to void (Studio's claim count rule)."}],
+         "measures": [meas("paid", "sum(Claim.paid_v)", "currency:USD:2", ), meas("allowed", "sum(Claim.allowed_v)", "currency:USD:2"),
+                      meas("billed", "sum(Claim.billed_v)", "currency:USD:2"), meas("claim_events", "sum(Claim.counts_v)", "integer"),
+                      meas("pmpm", "ratio([paid], [mm_any])", "currency:USD:2"),
+                      meas("per_1000", "ratio([claim_events], [mm_any])", "decimal:1",
+                           _dax="DIVIDE([Claims (settled)] * 12000, [Member months (any day)])",
+                           _tableau="([%s] * 12000) / ([%s])")],
+         "hierarchies": [],
+         "rows": [{"chain": r["chain"], "member_key": r.get("member_key"), "payer": r["payer"], "provider": r.get("provider"),
+                   "svc_month": r["svc_month"], "paid_month": r.get("paid_month"), "bill_kind": r.get("bill_kind"), "status": r.get("status"),
+                   "rule": r.get("rule"), "dx": r.get("dx"),
+                   "plan_on_svc": (mm_index.get("%s|%s|%s" % (r.get("member_key"), r["payer"], r["svc_month"])) or {}).get("plan") or "(none on anchor date)",
+                   "age_band_on_svc": (mm_index.get("%s|%s" % (r.get("member_key"), r["svc_month"])) or {}).get("age_band") or "(none on anchor date)",
+                   "paid_v": usd(r.get("paid")), "allowed_v": usd(r.get("allowed")), "billed_v": usd(r.get("billed")),
+                   "counts_v": 0 if r.get("status") == "void" else 1} for r in ce]},
+        {"name": "Held chain", "description": "One row per claim chain held at cutoff %s, with the reason. Held values are never in the paid totals." % cutoff,
+         "source": {"kind": "csv", "file": "held_chain.csv"},
+         "columns": [{"name": "chain", "caption": "Held chain", "datatype": "string"},
+                     fld("payer", hidden=True), {"name": "svc_month", "caption": "Service month", "datatype": "string", "hidden": True},
+                     fld("provider", hidden=True), {"name": "hold", "caption": "Hold code", "datatype": "string",
+                                                     "value_labels": {k: v for k, v in (model.get("hold_code_meanings") or {}).items()}},
+                     {"name": "held_v", "caption": "Held source amount (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"}],
+         "measures": [meas("held_chains", "count_rows(Held chain)", "integer"), meas("held_amount", "sum(Held chain.held_v)", "currency:USD:2")],
+         "hierarchies": [],
+         "rows": [{"chain": r["chain"], "payer": r["payer"], "svc_month": r["svc_month"], "provider": r.get("provider"), "hold": r.get("hold"),
+                   "held_v": usd(r.get("held_source_amount"))} for r in ch]},
+    ]
+    claim = table(ir, "Claim")
+    pm = next(m for m in claim["measures"] if m["name"] == "per_1000")
+    pm["_tableau"] = pm["_tableau"] % (tableau_measure_name(ir, "Claim", "claim_events"), tableau_measure_name(ir, "Member month", "mm_any"))
+    for m in claim["measures"]:
+        if m["name"] in ("paid", "allowed", "billed", "claim_events", "pmpm") and m["derpy"].get("holds"):
+            m["derpy"]["hold_attr"] = "claim chain"
+    ir["holds"] = [{"attr": "claim chain", "code": r.get("hold"), "reason": (model.get("hold_code_meanings") or {}).get(r.get("hold"), ""),
+                    "keys": {"payer": r["payer"], "month": r["svc_month"]}} for r in ch]
+    R = lambda ft, fc, tt, tc, active=True, role=None: {"from_table": ft, "from_column": fc, "to_table": tt, "to_column": tc,
+                                                        "cardinality": "many_to_one", "active": active, "cross_filter": "single", "role": role}
+    ir["relationships"] = [R("Member month", "member_key", "Member", "member_key"), R("Member month", "payer", "Payer", "payer"),
+                           R("Member month", "month", "Calendar", "month", role="coverage month"),
+                           R("Claim", "member_key", "Member", "member_key"), R("Claim", "payer", "Payer", "payer"),
+                           R("Claim", "provider", "Provider", "provider"),
+                           R("Claim", "svc_month", "Calendar", "month", role="service month (period anchor)"),
+                           R("Claim", "paid_month", "Calendar", "month", active=False, role="paid month (role-playing)"),
+                           R("Held chain", "payer", "Payer", "payer"), R("Held chain", "svc_month", "Calendar", "month"),
+                           R("Held chain", "provider", "Provider", "provider")]
+    for f in model["sem_fields"]:
+        if f.get("status") != "built" or f["role"] == "filter":
+            if f["role"] == "filter":
+                ir["inventory"]["opaque"].append({"item": "filter %s" % f["id"], "why": "saved filters aren't model objects in either tool; "
+                                                  "apply it as a report or data source filter", "kept": f.get("formula")})
+            elif f.get("status") in ("exploration", "deprecated", "not_built"):
+                ir["inventory"]["opaque"].append({"item": "field %s (%s)" % (f["id"], f["status"]), "why": "not a built field; not exported"})
+    if not include_rows:
+        for t in ir["tables"]:
+            t.pop("rows", None)
+    return ir
+
+
+def _col(t, n):
+    return next(c for c in t["columns"] if c["name"] == n)
+
+
+def _studio_fmt(f):
+    if f.get("datatype") == "money":
+        return "currency:USD:0" if "cents" in (f.get("unit") or "") else "currency:USD:2"
+    if f.get("datatype") == "integer":
+        return "integer"
+    if f.get("datatype") == "ratio":
+        return "decimal:2"
+    if f.get("datatype") == "date":
+        return "date"
+    return None
+
+
+def _studio_ctx(o, f, paths, ctx, pairs, meanings, holds):
+    notes = ctx.get(f["id"], [])
+    o.setdefault("caption", f["name"])
+    o["description"] = f.get("meaning")
+    if paths.get(f["id"]):
+        o["folder"] = paths[f["id"]]
+    o["derpy"] = {"unit": f.get("unit") or None, "sensitivity": f.get("sensitivity"), "origin": f.get("origin"),
+                  "approval": f.get("approval"), "owner": f.get("owner"), "grain": f.get("grain") or None,
+                  "how_to_use": [n["text"] for n in notes if n["kind"] == "how_to_use"],
+                  "caveats": [n["text"] for n in notes if n["kind"] == "caveat"],
+                  "breaks": [n["text"] for n in notes if n["kind"] == "breaks"],
+                  "pairings": pairs.get(f["id"], []), "holds": holds.get(f["id"]) or None}
+    if meanings.get(f["id"]) and f["role"] != "measure":
+        o["value_labels"] = meanings[f["id"]]
+
+
+def ir_from_semantic(export, audience="internal"):
+    """kernel/semantic_layer.export_model() -> IR (one table per entity kind, measures from local.sem.aggregation)."""
+    ir = new_ir("DERPYbase semantic model", audience=audience, origin={"kind": "derpy", "generated_from": export.get("generated_from")})
+    kinds = {}
+    for f in export["fields"]:
+        kinds.setdefault(f["entity_kind"], []).append(f)
+    paths = {p["field"]: p["path"] for p in export.get("display_paths", [])}
+    ctx = {}
+    for n in export.get("context", []):
+        ctx.setdefault(n["subject"], []).append(n)
+    vals = {}
+    for v in export.get("dimension_values", []):
+        vals.setdefault(v["dim_field"], {})[v["dim_value"]] = v.get("value_meaning") or v.get("label")
+    pairs = {}
+    for p in export.get("pairings", []):
+        pairs.setdefault(p["from_field"], []).append({"kind": p["kind"], "to": p["to_field"], "reason": p["reason"]})
+    holds = {h.get("attr") or h.get("field"): h.get("count") for h in export.get("hold_counts", []) if isinstance(h, dict)}
+    for kind, fs in sorted(kinds.items()):
+        t = {"name": kind, "columns": [{"name": "entity", "datatype": "string", "caption": "%s key" % kind, "hidden": True}],
+             "measures": [], "hierarchies": [], "source": {"kind": "csv", "file": "%s.csv" % kind}}
+        seen = set()
+        for f in fs:
+            notes = ctx.get("field:" + f["field"], [])
+            derpy = {"unit": f.get("unit"), "sensitivity": f.get("sensitivity"), "origin": f.get("origin"), "approval": f.get("approval"),
+                     "how_to_use": [n["text"] for n in notes if n["kind"] == "how_to_use"],
+                     "caveats": [n["text"] for n in notes if n["kind"] == "caveat"],
+                     "breaks": [n["text"] for n in notes if n["kind"] == "breaks"],
+                     "pairings": pairs.get(f["field"], []), "holds": holds.get(f["source_attr"]) or None,
+                     "hold_attr": f["source_attr"]}
+            if f["role"] == "measure":
+                src = f["source_attr"]
+                if src not in seen:
+                    seen.add(src)
+                    t["columns"].append({"name": src, "datatype": "decimal" if f["aggregation"] == "sum" else "string", "hidden": True,
+                                         "summarize": "sum" if f["aggregation"] == "sum" else "none"})
+                agg = {"sum": "sum", "count_distinct": "count_distinct"}.get(f["aggregation"])
+                t["measures"].append({"name": f["field"], "caption": f["label"] or f["field"], "description": f.get("meaning"),
+                                      "folder": paths.get(f["field"]), "formula": "%s(%s.%s)" % (agg, kind, src) if agg else None,
+                                      "format": "currency:USD:2" if f.get("unit") == "USD" else "integer", "derpy": derpy})
+            else:
+                if f["source_attr"] in seen:
+                    continue
+                seen.add(f["source_attr"])
+                t["columns"].append({"name": f["field"], "source_column": f["source_attr"], "caption": f["label"] or f["field"],
+                                     "datatype": {"date": "date", "decimal": "decimal", "integer": "int64"}.get(f.get("datatype"), "string"),
+                                     "description": f.get("meaning"), "folder": paths.get(f["field"]),
+                                     "value_labels": vals.get(f["field"]), "derpy": derpy})
+        for f in fs:
+            if f.get("hierarchy_parent") and any(c["name"] == f["hierarchy_parent"] for c in t["columns"]) and any(c["name"] == f["field"] for c in t["columns"]):
+                t["hierarchies"].append({"name": "%s > %s" % (f["hierarchy_parent"], f["field"]), "levels": [f["hierarchy_parent"], f["field"]]})
+        ir["tables"].append(t)
+    for r in export.get("relationships", []):
+        if r.get("role") or r["from_kind"] not in kinds or r["to_kind"] not in kinds:
+            continue
+        ft = table(ir, r["from_kind"])
+        if not any(c["name"] == r["join_from"] or c.get("source_column") == r["join_from"] for c in ft["columns"]):
+            ft["columns"].append({"name": r["join_from"], "datatype": "string", "hidden": True})
+        fc = next(c for c in ft["columns"] if c["name"] == r["join_from"] or c.get("source_column") == r["join_from"])
+        ir["relationships"].append({"from_table": r["from_kind"], "from_column": fc["name"], "to_table": r["to_kind"],
+                                    "to_column": "entity", "cardinality": "many_to_one", "active": True, "cross_filter": "single"})
+    return ir
+
+
+# ------------------------------------------------------------------------------------------------ reference results (witness)
+
+def evaluate(ir, measure, by=None):
+    """Reference evaluator for the typed vocabulary over the IR's rows: the numbers a correct native workbook must
+    show, grouped by one dimension column ('Table.column') reached along active many-to-one relationships. Returns
+    {group value: {"value", "state"}} with Codex 929's states. Every row of the dimension table appears, so a group
+    with no eligible facts shows as 'no eligible result' rather than vanishing."""
+    t, m = _find_measure(ir, measure)
+    tree = parse_formula(ir, m["formula"])
+    groups = None
+    if by:
+        bt, bc = _find_col(ir, by)
+        groups = sorted({r.get(bc["name"]) for r in bt.get("rows") or []}, key=str)
+
+    def path_value(fact, row):
+        if not by:
+            return None
+        if fact["name"] == bt["name"]:
+            return row.get(bc["name"])
+        for r in ir["relationships"]:
+            if r["from_table"] == fact["name"] and r["to_table"] == bt["name"] and r.get("active", True):
+                key = row.get(r["from_column"])
+                hit = next((x for x in bt.get("rows") or [] if x.get(r["to_column"]) == key), None)
+                return hit.get(bc["name"]) if hit else None
+        raise ValueError("%s doesn't reach %s" % (fact["name"], by))
+
+    def calc(node, g):
+        op = node["op"]
+        if op == "measure":
+            sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == node["measure"])
+            return calc(parse_formula(ir, sub["formula"]), g)
+        if op == "ratio":
+            a, b2 = calc(node["args"][0], g), calc(node["args"][1], g)
+            return None if a is None or not b2 else a / b2
+        fact = table(ir, node["table"])
+        rows = [r for r in fact.get("rows") or [] if not by or path_value(fact, r) == g]
+        if op == "count_rows":
+            return len(rows) or None
+        vals = [r.get(node["column"]) for r in rows if r.get(node["column"]) is not None]
+        if not vals:
+            return None
+        return {"sum": lambda v: sum(v), "count_distinct": lambda v: len(set(v)), "min": min, "max": max}[op](vals)
+
+    def attrs(node, mm):
+        out_ = {(mm.get("derpy") or {}).get("hold_attr")}
+        if node["op"] == "measure":
+            sub = next(x for _t, x in _all_measures(ir) if x["name"] == node["measure"])
+            out_ |= attrs(parse_formula(ir, sub["formula"]), sub)
+        for a in node.get("args", []):
+            out_ |= attrs(a, {})
+        return out_
+    hold_attrs = attrs(tree, m) - {None}   # a ratio is partial when either side is
+    out = {}
+    for g in (groups if by else [None]):
+        v = calc(tree, g)
+        held = [h for h in ir.get("holds") or [] if h.get("attr") in hold_attrs and (not by or h["keys"].get(bc["name"]) == g)]
+        state = "partial" if held else "no eligible result" if v is None else "confirmed zero" if v == 0 else "confirmed"
+        out["(all)" if g is None else g] = {"value": v, "state": state}
+    return out
+
+
+def witness(ir, requests):
+    """Expected results to check a target against once it's opened: [{"measure", "by", "results"}]. Compare on
+    canonical values and states before formatted text (Codex 929)."""
+    return {"by": VERSION, "synthetic": ir.get("synthetic", False), "model": ir["name"],
+            "note": "Reference results from the DERPY typed formulas over the exported rows. Open the file in the target, "
+                    "build the same grouping, and compare values and states. Not yet compared against a real tool.",
+            "checks": [{"measure": m, "by": by, "results": evaluate(ir, m, by)} for m, by in requests]}

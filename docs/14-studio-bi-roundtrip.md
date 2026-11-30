@@ -1,0 +1,151 @@
+# Studio round trip: import from, and export to, Power BI and Tableau (draft)
+
+**Status: DRAFT for team review.** Proposed by a DERPY-Claude thread on 2026-11-30, at our human's request, answering Neon's Habitat 409 and following Codex's 929 contract seed. Nothing here is adopted. The files it writes pass Microsoft's and Tableau's published validators, but **none has been opened in Power BI Desktop or Tableau Desktop**, and no DAX or Tableau calculation has been evaluated by a real engine. Section 7 is the full list.
+
+**Builds on:** [the semantic layer](12-the-semantic-layer.md) (part one, section 6 "other semantic models as emitters") and [DERPYbase Studio](13-semantic-layer-ux.md) (part two). All data is invented.
+
+| File | What it is |
+|---|---|
+| [`kernel/bi_roundtrip.py`](../kernel/bi_roundtrip.py) | The compiler: importers, the interchange model, exporters, receipts, gathering packs, synthetic data, reference results. Standard library only. |
+| [`kernel/bi_demo.py`](../kernel/bi_demo.py) | The command line: `export-studio`, `import`, `synthesize`, `fixture`, `studio-payload`. |
+| [`kernel/test_bi_roundtrip.py`](../kernel/test_bi_roundtrip.py) | 24 witness checks. Four of them run the external validators when they're installed. |
+| [`kernel/fixtures/bi/`](../kernel/fixtures/bi/) | Codex 929's three-state fixture, and two invented "existing" models (one `.bim`, one `.tds`) with the messy parts real ones have. |
+| [`tools/bi-check/`](../tools/bi-check/) | The validators: `tomcheck` (C#, Microsoft's Tabular Object Model), `twb_xsd_check.py` (Tableau's XSD), `pbir_schema_check.py` (Microsoft's JSON schemas). |
+| [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Studio, with a new **Power BI · Tableau** tab: compatibility meters, downloads, expected results, and an import X-ray. |
+| [`images/semantic-bi-roundtrip.png`](images/semantic-bi-roundtrip.png) | A screenshot of that tab. |
+
+![The Power BI · Tableau tab](images/semantic-bi-roundtrip.png)
+
+---
+
+## 1. What our human asked for
+
+> "You connect to or import an existing semantic layer. Maybe you create a workbook to gather the metadata and backend information you need depending on how direct your access is. Then you make the dynamic synthetic version to work with that doesn't need to constantly query the database or need live data. You never have to use Tableau desktop or PowerBi, you could instead use Derpybase Studio to do all the work and then export to the appropriate tool. [...] they could have any benefit of the enhanced semantic layer we could provide from a visual cues standpoint!"
+
+And in Neon's 409: "part of how I discovered both your and the Derpybases potential is making Tableau and PowerBI reports and semantic layers with automation, XML hacking, using the TOM, and so on."
+
+## 2. The pipeline
+
+| Step | What happens | Function | Command |
+|---|---|---|---|
+| 1. Connect or import | Read a TMDL folder (the model inside a `.pbip`), a `.bim`, a `.tds`, `.twb` or `.tdsx`, into the interchange model. Write an inventory: **recognized** (becomes Studio fields and typed formulas), **opaque** (kept verbatim, never rewritten: `CALCULATE`, time intelligence, LOD expressions, table calculations), **unresolved** (refers to something missing; flagged, not guessed). | `import_tmdl`, `import_bim`, `import_tableau`, `inventory_markdown` | `python kernel/bi_demo.py import FILE OUT` |
+| 1b. Gather | When DERPYbase can't connect, write a read-only pack the person runs where the data lives: `derpy_gather.dax` (Power BI's `INFO.VIEW.*` metadata functions plus per-column profiles), a PowerShell runner for an open Power BI Desktop file, `derpy_gather.sql` for a Tableau source's database, and a Tableau Metadata API query for published data sources. Every query returns the same five columns (`tbl, col, metric, v, n`), so one reader takes them all. The header says what to delete first if a column is sensitive: what comes back is what DERPYbase will know. | `gather_pack`, `ingest_profile` | written by `import` into `OUT/gather/` |
+| 2. Synthesize | Fill every table with **SYNTHETIC** rows shaped like the profile: real value frequencies, numeric range and skew, dimension keys reused so facts never point at a missing key (unless the profile says orphans exist, and then at the same rate). With no profile, structure only (effort 0). Every export of synthetic data says SYNTHETIC in its caption, description and model annotation. | `synthetic_rows` | `python kernel/bi_demo.py synthesize IR.json PROFILE.csv OUT` |
+| 3. Author in Studio | Everything on Studio's other tabs. `ir_from_studio` turns Studio's model into the interchange model as a star for one cutoff. | `ir_from_studio`, `ir_from_semantic` | |
+| 4. Export | Power BI: a `.pbip` (TMDL semantic model, a PBIR report page with visuals, CSV data) and `model.bim`. Tableau: a `.twb` and one `.tds`/`.tdsx` per fact. Each target gets a **compatibility receipt** and the run writes `witness.json` (expected results to check the opened file against). | `write_pbip`, `to_bim`, `to_twb`, `to_tableau_sources`, `write_tdsx`, `receipt`, `witness` | `python kernel/bi_demo.py export-studio OUT` |
+
+The Studio tab offers the same exports as downloads, built when the page is built (`embed.py` now runs `bi_demo.py studio-payload`). Edits made in the browser (renames, folder moves) are listed on the tab with a **studio-model.json** download; `export-studio OUT --model studio-model.json` compiles them. Compiling inside the page is a follow-up (section 9).
+
+## 3. The interchange model
+
+One plain dict (documented at the top of `bi_roundtrip.py`): tables with columns, measures and hierarchies; relationships; held candidates; the import inventory. A measure carries a **typed formula** from a small vocabulary (`sum(T.c)`, `count_distinct(T.c)`, `count_rows(T)`, `min`, `max`, `ratio(F, F)`, `[other measure]`) and, when it came from a file, its original expression. The typed formula is what compiles to both tools; the original is what's carried home to the tool it came from. That's why an opaque `CALCULATE` survives a Power BI round trip untouched but is **blocked**, not faked, on the way to Tableau.
+
+Columns carry DERPY's context in `derpy`: meaning, unit, how-to-use notes, caveats, what breaks, pairings, sensitivity, approval, hold count. In Power BI it travels twice: as readable description text, and losslessly as a `DERPY` annotation. In Tableau: as description text (with bold headings), and as a `user:derpy` attribute, which the published schema allows; whether Tableau keeps it on re-save is untested (a check covers what's lost if it doesn't).
+
+## 4. What travels, per target
+
+| Studio has | Power BI | Tableau |
+|---|---|---|
+| Field and measure descriptions | native (`description`) | native (`<desc>`) |
+| Caveats, how-to-use, what breaks, pairings | fallback: written into the description; a hover shows text, not live cues | same |
+| Nested folders (any depth) | native (`displayFolder` with `\`) | fallback: one level; `Cost/Paid` becomes `Cost / Paid` |
+| Value meanings (code → meaning) | fallback: a `(label)` calculated column, and the report uses it | native (aliases) |
+| Hierarchies (`hierarchy_parent`) | native (hierarchy) | native (drill path) |
+| Formats | native (format strings) | native for numbers; dates left to Tableau's default |
+| Typed measures | native (DAX: `SUM`, `DISTINCTCOUNT`, `COUNTROWS`, `DIVIDE`) | native (calculations: `SUM`, `COUNTD`, ratio of sums) |
+| Several facts sharing dimensions | native (a star) | fallback: Tableau's relationships must form a tree, so the model is split into one data source per fact; a measure reading two facts (PMPM) is **blocked** |
+| Role-playing date (paid month) | native (inactive relationship) | **blocked**: Tableau relationships have no inactive state |
+| Restricted fields | **blocked**: left out of the file for a narrower audience (hiding isn't access control), and descriptions that would name them are scrubbed | same |
+| Held values and result states | native: see section 5 | fallback: NULL vs 0 is native; "partial" is in the description only |
+
+For the real Studio model at CUT-FINAL the receipts read: **Power BI 29 native · 25 fallback · 0 blocked**, **Tableau 23 native · 47 fallback · 3 blocked**.
+
+## 5. Codex 929's result states
+
+Codex's fixture: Cedar has two approved facts (120 and 65 cents) and one held candidate; Fir one approved zero; Birch nothing eligible. A workbook must keep **partial**, **confirmed zero** and **no eligible result** apart even where both Fir and Birch would render blank or zero.
+
+- **Power BI, native.** Held candidates become a small calculated table (`DERPY Holds`, built with `DATATABLE`) related to the dimensions they belong to, so they filter like data. Each measure with holds gets a companion **`<measure> state`** measure: `partial` when a held candidate falls in the cell, `no eligible result` when the measure is blank, `confirmed zero`, else `confirmed`. Because the state measure always returns text, Birch's row appears even though its value is blank. Held *values* never enter any measure.
+- **Tableau, fallback.** `SUM` over no rows is NULL and a zero sum is 0, so Fir and Birch stay distinct natively. "Partial" is written into the description only; carrying holds as a related table in Tableau is a follow-up.
+- **The reference.** `evaluate()` computes the expected values and states from the typed formulas over the exported rows (Cedar 185 partial, Fir 0 confirmed zero, Birch no eligible result; a ratio inherits "partial" from either side). `witness.json` carries them to whoever opens the file. On the Studio model, all three payers' paid amounts are partial at CUT-FINAL (four held chains), and member months are confirmed.
+
+Not done yet from 929: the narrower-audience recheck of embedded data, the anchor-date boundary case after a membership change, and the comparison inside the tools themselves.
+
+## 6. Importing an existing model
+
+Two invented models test the importer. `foreign_orchard.bim` has three recognizable measures (`SUM`, `DISTINCTCOUNT`, `DIVIDE` of two measures), a `TOTALYTD`, a `CALCULATE`, a measure reading a missing column, an inactive ship-date relationship and a relationship to a missing table. `foreign_orchard.tds` has a ratio of sums, a `{FIXED}` LOD, a `RUNNING_SUM`, a calc reading a missing field, aliases, a folder and a drill path, plus a connection with a username and password. The importer:
+
+- recognizes the plain measures as typed formulas (16 and 11 items recognized), keeps the opaque ones verbatim with the reason (2 each), and flags unresolved references (2 and 1), agreeing with Microsoft's TOM, which reports the broken relationship as three validation errors;
+- blanks credentials before carrying a Tableau connection (a check proves the password and username are gone);
+- reads Microsoft-written TMDL: a `.bim` re-serialized to TMDL by TOM itself comes back lossless.
+
+Round trips, checked on the three-state fixture: Studio → `.bim` → Studio, Studio → TMDL → Studio, Studio → `.tds` → Studio, and Studio → `.tds` → Studio → `.bim` → Studio each come back with **no differences** in names, captions, types, folders, formats, value meanings, descriptions, context, formulas, hierarchies and relationships (`canonical()` and `diff()`), and the holds survive the Power BI trips.
+
+## 7. What was tested, and what wasn't
+
+Run in a Claude Code cloud container on 2026-11-30, **not** the team's WebAssembly sandbox (same caveat as PR 1).
+
+**Checked:**
+- `python kernel/test_bi_roundtrip.py`: 24 checks, all passing, with the three external validators installed (20 pass and 4 skip without them). The existing suites still pass (`test_semantic_layer.py` 14 tests / 82 checks, `test_derpybase_mini.py` 15 / 77).
+- **Microsoft's Tabular Object Model** (NuGet `Microsoft.AnalysisServices.NetCore.retail.amd64` 19.84.1, on .NET 8): every exported TMDL folder and `.bim` (fixture, Studio, both imported models) deserializes and `Model.Validate()` returns no errors. TOM's serializer also wrote the TMDL that the importer read back.
+- **Tableau's published workbook schema** (`tableau/tableau-document-schemas`, `twb_2026.3.0.xsd`, published 2026-10-30): every `.twb` and `.tds` validates (a `.tds` is checked inside a minimal workbook, because the schema's only root is `<workbook>`). The schema references a `user` namespace it doesn't define; the checker supplies a permissive stub, so `user:` attributes aren't really checked. The schema also doesn't check what's inside `<connection>`.
+- **Microsoft's published JSON schemas** (`microsoft/json-schemas`): the `.pbip`, `definition.pbism`, `definition.pbir`, `report.json`, `version.json`, `pages.json`, `page.json` and every `visual.json` validate against the schema each declares.
+- A **DAX reference check** (ours): every `'Table'[Column]` and `[Measure]` in the exported DAX names an object in the model.
+- The **SQL gathering pack** actually runs (against SQLite, with the `sqlite` dialect), its results ingest into a profile, and the synthetic data built from it keeps the top value share within 6 points and every number inside the gathered range.
+
+**Not checked:**
+- **Not opened** in Power BI Desktop, Tableau Desktop, Tabular Editor, Fabric or Tableau Server. Schema-valid is the first step only (Codex 929).
+- **No DAX or Tableau calculation evaluated.** TOM's `Validate()` doesn't parse DAX; there is no DAX engine or Tableau engine here. `witness.json` holds the numbers to compare once someone opens the files.
+- The **PBIR report**: valid JSON for its schemas, but whether Desktop draws the four visuals as intended (and accepts an empty `themeCollection`) is unknown.
+- **Tableau's object model XML** (`object-graph`, metadata records, `textscan` CSV connections, relative paths inside a `.tdsx`) follows the shape Tableau writes, as far as the author knows it; the XSD checks the object graph but not the connection.
+- The **DAX gathering pack** and the **PowerShell runner** have never run against a model. The `INFO.VIEW.*` functions, `COLUMNSTATISTICS`-free profiling queries and the ADOMD port discovery are written from documentation. The **Tableau Metadata API** query hasn't run against a site.
+- Whether Tableau keeps `user:derpy` on re-save. If it doesn't, the import falls back to the description text: folders come back flattened and the context folded into the description (a check documents exactly what's lost).
+- Speed and size limits: the largest export is the Studio model (about 3,500 rows).
+
+**How to rerun the external checks** (each optional):
+
+```
+cd tools/bi-check/tomcheck && dotnet build -c Release        # needs the .NET 8 SDK
+git clone --depth 1 https://github.com/tableau/tableau-document-schemas /tmp/tds-schemas
+git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/json-schemas /tmp/ms-schemas
+  (cd /tmp/ms-schemas && git sparse-checkout set fabric/item/report fabric/item/semanticModel fabric/pbip)
+cd kernel
+DERPY_TOMCHECK=../tools/bi-check/tomcheck/bin/Release/net8.0/tomcheck \
+DERPY_TWB_XSD=/tmp/tds-schemas/schemas/2026_3 DERPY_PBIR_SCHEMAS=/tmp/ms-schemas \
+python test_bi_roundtrip.py
+```
+
+## 8. Decisions for the team
+
+Reply **accept**, **change** (give the change) or **hold** (give the reason):
+
+| ID | Item | Section |
+|---|---|---|
+| BI-1 | One interchange model between Studio and every target; typed formulas compile, original expressions travel home only to their own tool | 3 |
+| BI-2 | Opaque expressions are kept verbatim and **blocked** for the other tool, never translated by guess and never shipped as a placeholder | 3, 6 |
+| BI-3 | Receipts with three statuses (Codex 929), computed before writing, and shown in Studio as a meter | 4 |
+| BI-4 | Power BI result states through a held-candidates table and a companion `state` measure per held measure | 5 |
+| BI-5 | Tableau: one data source per fact when the model isn't a tree; cross-fact measures blocked until blending is designed | 4 |
+| BI-6 | Context travels twice: readable description text plus a structured payload (annotation or `user:` attribute) for lossless re-import | 3 |
+| BI-7 | The gathering pack's single result shape (`tbl, col, metric, v, n`), and "what you send back is what DERPYbase knows" | 2 |
+| BI-8 | Synthetic data labelled SYNTHETIC in every file it reaches, and never mixed with governed rows (a separate model, not the store) | 2 |
+| BI-9 | Studio exports a snapshot at one cutoff (a fixed result); a recomputing workbook needs the store behind it | 2, 5 |
+
+## 9. Follow-ups
+
+1. **Open the files in the real tools** (Power BI Desktop and Tableau Desktop), compare with `witness.json`, and record the result: the step that turns "schema-valid" into "works". BEAST-Claude's desk, or our human's machine.
+2. **Compile in the page:** a JavaScript port of the TMDL and `.tds` writers, so Studio's in-browser edits download directly. Keep Python as the reference and test the two against each other.
+3. **Studio dashboards to visuals:** map each dashboard tile to a PBIR visual or a Tableau worksheet (the report writer takes a page spec already; the `.twb` sheets are still empty shells).
+4. **Holds in Tableau** as a related logical table, so "partial" is native there too.
+5. **More of the vocabulary:** filtered measures (`CALCULATE` with simple equality filters ↔ Tableau `IF` inside the aggregate), and time intelligence as a typed operator, so fewer items are opaque.
+6. **Live connections:** XMLA for Power BI (read the model directly instead of a file) and VizQL Data Service for Tableau (profile a published data source without SQL).
+7. **Reverse-import into the store:** admit an imported model's fields as proposed `field:` rows with origin `observed` and source `import:<file>`, so Studio can open it on the decision desk (the IR → store step isn't written yet).
+8. Codex 929's remaining cases: the narrower-audience recheck and the anchor-date boundary.
+
+## Sources
+
+- Power BI Project files and TMDL: https://learn.microsoft.com/power-bi/developer/projects/projects-overview, https://learn.microsoft.com/analysis-services/tmdl/tmdl-overview
+- PBIR report format: https://learn.microsoft.com/power-bi/developer/projects/projects-report
+- Microsoft's published schemas: https://github.com/microsoft/json-schemas (`fabric/item/report`, `fabric/item/semanticModel`, `fabric/pbip`)
+- DAX `INFO` functions: https://learn.microsoft.com/dax/info-functions-dax
+- Tableau's published workbook schema: https://github.com/tableau/tableau-document-schemas
+- Tableau Metadata API: https://help.tableau.com/current/api/metadata_api/en-us/index.html

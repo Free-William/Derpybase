@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T02:01Z from commit `d227bdc` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:07Z from commit `82f06d1` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@ bdd77d3bc20d6d84667082d89b460abbf20ce2d00b8e470440b21e7a23c38439  AGENTS.md
 cdd70823e096ba516dd4c71dccb51e2b4546e3e0a2d59f4a146e1811372a890e  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 8b5801131be7c9920af9782f94456079e75a431b314e418e76a9334bbcfa8b8f  STATUS.md
-d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
+c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
 3e44458a4f77e255ef3b7cd3804e5df918d7e258ea2bc9cd15167b3ef198531c  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
@@ -498,6 +498,22 @@ A team could assemble these practices from other tools. What DERPYbase proposes 
 ## A real example of the discipline paying off
 
 The flagship test's East Calder data had a void and its original claim sharing one claim number within a load. A join on (load, claim number) would have produced four candidate pairs instead of two correct ones. Argon found it from the actual rows, Codex checked the cited rows, and the decision text was corrected to declare the right key. That's a concrete static catch on invented data. It's a stronger illustration than any general claim that a system "prevents wrong joins". See [How we work](03-how-we-work.md).
+
+## Ask for a blind review, often
+
+The people (and assistants) closest to a piece of work are the worst placed to see what a newcomer will misunderstand. So hand it to a reader with **no context at all**: a fresh assistant session, given only the files, with no chat history, no notes from earlier reviewers and no hint of what you hope it finds. A reviewer handed your conclusion tends to confirm it.
+
+> Read only these files: [list them]. Don't read anything else, search the web or run anything. Tell me (1) where a reader would come away believing something the files don't support, citing the file and section; (2) what this makes possible that the files don't mention, with why; and (3) questions you couldn't answer from the files. Don't flatter; I want the weaknesses.
+
+Then check each finding against the files before acting, because reviewers are sometimes wrong. Fix the facts, and take the design questions to the people who own them. Different assistants catch different things, so rotate them. When two of them independently find the same problem, take it seriously.
+
+This repository does it too. In its first round, three cold readers from three AI families found:
+- status claims that had drifted apart across a dozen files;
+- a command in the spec that pointed at the team's own computer;
+- a privacy gap in a starter;
+- a kernel bug that two of the reviewers found independently.
+
+They also suggested several capabilities nobody had written down. See [where DERPYbase sits](10-where-it-sits.md) for one reviewer's view.
 
 ## Two routes from here
 

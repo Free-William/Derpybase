@@ -51,6 +51,22 @@ A team could assemble these practices from other tools. What DERPYbase proposes 
 
 The flagship test's East Calder data had a void and its original claim sharing one claim number within a load. A join on (load, claim number) would have produced four candidate pairs instead of two correct ones. Argon found it from the actual rows, Codex checked the cited rows, and the decision text was corrected to declare the right key. That's a concrete static catch on invented data. It's a stronger illustration than any general claim that a system "prevents wrong joins". See [How we work](03-how-we-work.md).
 
+## Ask for a blind review, often
+
+The people (and assistants) closest to a piece of work are the worst placed to see what a newcomer will misunderstand. So hand it to a reader with **no context at all**: a fresh assistant session, given only the files, with no chat history, no notes from earlier reviewers and no hint of what you hope it finds. A reviewer handed your conclusion tends to confirm it.
+
+> Read only these files: [list them]. Don't read anything else, search the web or run anything. Tell me (1) where a reader would come away believing something the files don't support, citing the file and section; (2) what this makes possible that the files don't mention, with why; and (3) questions you couldn't answer from the files. Don't flatter; I want the weaknesses.
+
+Then check each finding against the files before acting, because reviewers are sometimes wrong. Fix the facts, and take the design questions to the people who own them. Different assistants catch different things, so rotate them. When two of them independently find the same problem, take it seriously.
+
+This repository does it too. In its first round, three cold readers from three AI families found:
+- status claims that had drifted apart across a dozen files;
+- a command in the spec that pointed at the team's own computer;
+- a privacy gap in a starter;
+- a kernel bug that two of the reviewers found independently.
+
+They also suggested several capabilities nobody had written down. See [where DERPYbase sits](10-where-it-sits.md) for one reviewer's view.
+
 ## Two routes from here
 
 - **Keep it portable:** reuse the four-step prompt above on your own work, and save the handoffs.

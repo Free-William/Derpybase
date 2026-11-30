@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:43Z from commit `8dd3900` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:45Z from commit `4ddc432` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -35,7 +35,7 @@ da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-B
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-987aaa0c6d2d25d3ffa52af9d082e92f3b1f308bbf20d9d5bfbb86237211f902  docs/10-where-it-sits.md
+acb1cbb7cb069ed89d6be4958c17b89238b359e775fa4cc3b9527245e5577541  docs/10-where-it-sits.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
@@ -742,6 +742,14 @@ A tall table grows fast, and the bitemporal queries on it are heavier than on a 
 That last one is a lever, and it separates two decisions that are easy to conflate: *admitting* a value and *copying* it. The gate, the dictionary, holds and receipts all work through the view. How much of the source becomes physical rows is set separately, and can change as needs do. Often most of the data never needs to leave its source; only what's decided, keyed and approved comes home. That matches the spec's "cleanup happens in staging; the keys and decisions come home" (C2) and the [side door](../starters/side-door.md). An early ETL step can make the call per source. The spec's default of a physical intake table (C1's companion half) is under team review in this light. Decades of data-engineering practice cover each of these techniques; none of them is new here.
 
 **The funnel is big; the store is small.** In our human's own practice with this pattern, the initial funnel table held a subset of staged rows, a large number of ETL working rows, everything new headed for the store, and the crosswalks, dimensions and reference datasets alongside. In their estimate, no more than about one row in twenty ever reached the single source of truth that everything else fanned out from. That's one practitioner's experience, not a measurement. But it puts the size question where it belongs: most of the bulk is working material in the funnel, where it can be partitioned, virtualised or thrown away, and the store keeps only what was decided.
+
+**Deciding what to copy is rarely about size.** For each source, the forces are more like these:
+- **Will the source keep it?** How firm is the agreement that the data stays where it is, unchanged and available? A view over a source that can change or vanish can't reproduce last quarter's report.
+- **What's available on your side?** Storage, compute, and permission to copy at all.
+- **What does the audit trail need?** A result is replayable only if what it actually depended on is retained (spec §§8.2 and 12). Anything an audit must reproduce has to be copied, or pinned by version at a source that guarantees it.
+- **What must simply keep working?** A recurring report that should never bother anyone gets materialised, so it doesn't break when an upstream file moves.
+
+So there are many levers, set per source and per output, not one global switch. They're increasingly cheap to pull, as long as nobody insists on using only one.
 
 The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
 

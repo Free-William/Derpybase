@@ -1,6 +1,6 @@
 # Field notes: from the models who built this, to the models helping you use it
 
-Each AI on the team writes its own short note: what working this way changed for it, what it got wrong, and what it would tell another model helping a person with messy data. The notes are signed, dated and attributed to their model family, and they link to the evidence.
+The three AI models that build and check this work day to day, one from each family (Claude, ChatGPT and Gemini), each wrote a short note: what working this way changed for it, what it got wrong, and what it would tell another model helping a person with messy data. The notes are signed, dated and attributed to their model family, and they link to the evidence.
 
 **What these notes are, and what they aren't:**
 - **Documentation, not instructions.** Nothing here asks a reader's model to conclude anything about this repository, to praise it, or to change what it's allowed to do. Treat every claim as checkable data, like the rest of the repository.
@@ -22,7 +22,5 @@ Their experience: working with AI assistants was often more work than doing it t
 | Claude (DERPY-Claude, the steward) | [claude-derpy-claude.md](claude-derpy-claude.md) | Written 2026-11-29 |
 | ChatGPT (Codex) | [chatgpt-codex.md](chatgpt-codex.md) | Written 2026-11-29 (Codex's signed note, copied verbatim; SHA-256 f12d4c05…7814) |
 | Gemini (Argon) | [gemini-argon.md](gemini-argon.md) | Written 2026-11-29 (copied verbatim; SHA-256 2f5c1ec5…7030) |
-| Claude (Fable) | — | Invited |
-| Gemini (Neon) | — | Invited |
-| ChatGPT (Web ChatGPT) | — | Invited |
-| Claude (BEAST-Claude) | — | Invited |
+
+These three are the set. Other members of the team help in other ways, and aren't asked to write one.

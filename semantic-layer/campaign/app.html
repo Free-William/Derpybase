@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYbase Studio · The Saltmere Light (draft)</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#fff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff;
+  --SHEET:#0072B2; --LOG:#009E73; --SRD:#D55E00; --GM:#6b4e9b; --AI:#E69F00;
+  --SHEETs:#e3eff8; --LOGs:#e0f4ee; --SRDs:#fbe8dc; --GMs:#efe9f6; --AIs:#fdf1d8;
+  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --prop-soft:#fdf1d8; --ok:#1d7a4f; --ok-soft:#e3f3ea;
+  --parch:#fbf7ee; --parch-line:#e8dcc2; --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5;border-bottom:1px solid #000;min-width:0}
+header .logo{font-weight:700;letter-spacing:.2px;white-space:nowrap}
+header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+header nav{display:flex;gap:2px;margin-left:8px;overflow:auto}
+header nav button{background:none;border:0;color:#bdbdc9;padding:6px 10px;border-radius:6px;white-space:nowrap}
+header nav button.on{background:#2c2c38;color:#fff}
+header nav button b{background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
+header .sp{flex:1}
+.lens{display:flex;align-items:center;gap:6px;color:#a8a8b8;white-space:nowrap}
+.lens select{background:#24242e;color:#eee;border:1px solid #3a3a48;border-radius:6px;padding:4px 6px}
+.lens.gm select{border-color:#b48ce0;background:#3a2a52}
+.main{display:grid;grid-template-columns:300px 1fr 370px;min-height:0}
+.pane{min-height:0;overflow:auto;background:var(--panel)}
+.left{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.right{border-left:1px solid var(--line)}
+.center{background:var(--bg);position:relative;overflow:auto}
+.view{display:none;padding:16px 18px 60px}
+.view.on{display:block}
+footer{font-size:11px;color:var(--muted);padding:5px 14px;border-top:1px solid var(--line);background:#fbfbfa;display:flex;gap:10px;align-items:center}
+footer a{color:var(--ink2)}
+footer .short{display:none}
+.small{font-size:11.5px;color:var(--muted)}
+.hint{color:var(--muted)}
+h2{font-size:20px;margin:0}
+h3{font-size:14px;margin:18px 0 8px}
+code{font-family:var(--mono);font-size:11.5px}
+a{color:var(--accent)}
+
+/* ---------- field tree ---------- */
+.treehead{padding:10px 12px 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.treehead input{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fbfbfa}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend i.AI{background:repeating-linear-gradient(135deg,var(--AI) 0 3px,#fff 3px 5px)}
+.treebody{overflow:auto;flex:1;padding:4px 0 30px}
+.fold{padding:7px 12px 3px;font-weight:600;color:var(--ink2);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.fold .n{color:var(--muted);font-weight:500;font-size:11.5px}
+.fold .car{width:10px;color:var(--muted);transition:transform .15s}
+.fold.closed .car{transform:rotate(-90deg)}
+.fold.closed + .items{display:none}
+.obj{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 18px;cursor:grab;border-left:3px solid transparent;position:relative}
+.obj:hover{background:#f5f4ff}
+.obj.sel{background:var(--accent-soft);border-left-color:var(--accent)}
+.obj.flash{animation:flash 1s}
+.obj .stripe{display:flex;flex-direction:column;width:4px;height:20px;border-radius:2px;overflow:hidden;flex:none}
+.obj .stripe span{flex:1}
+.obj .stripe span.AI{background:repeating-linear-gradient(180deg,var(--AI) 0 3px,#fff 3px 5px)!important}
+.role{width:17px;height:17px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none}
+.role.dimension{background:#3f6fd1}.role.measure{background:#1d8a5a}.role.filter{background:#a0632a}
+.obj .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj .spark{display:flex;gap:1px;align-items:flex-end;height:14px;width:34px;flex:none}
+.obj .spark i{flex:1;background:#b9b9c6;border-radius:1px 1px 0 0}
+.obj .add{opacity:0;border:0;background:#fff;border:1px solid var(--line);border-radius:5px;width:20px;height:20px;line-height:16px;padding:0;color:var(--accent)}
+.obj:hover .add{opacity:1}
+.obj.dim{opacity:.42}
+@keyframes flash{0%{background:#fff3b0}100%{background:transparent}}
+
+/* ---------- tooltip ---------- */
+#tip{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:11px 12px;width:300px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip h6{margin:0 0 3px;font-size:13px}
+#tip .def{color:var(--ink2);margin:4px 0 8px}
+#tip .bars{display:grid;grid-template-columns:auto 1fr auto;gap:3px 7px;align-items:center;font-size:11.5px}
+#tip .bars .b{height:9px;border-radius:2px;background:var(--accent)}
+#tip .cav{margin-top:7px;padding:6px 8px;border-radius:6px;background:var(--prop-soft);color:var(--prop);font-size:11.5px}
+
+/* ---------- build ---------- */
+.shelves{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}
+.shelf{background:#fff;border:1px dashed #cfccc3;border-radius:9px;padding:7px 9px;min-height:54px;transition:background .2s,border-color .2s}
+.shelf.over,.shelf.flash{background:#f5f4ff;border-color:var(--accent)}
+.shelf h6{margin:0 0 5px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 4px 3px 8px;border-radius:12px;margin:2px 3px 2px 0;font-size:12px;border:1px solid transparent}
+.chip.dimension{background:#e7eefb;color:#1f3f86}.chip.measure{background:#e2f3ea;color:#145c3c}.chip.filter{background:#f6ebde;color:#6d4116}
+.chip.locked{outline:1.5px solid var(--GM)}
+.chip button{border:0;background:none;color:inherit;opacity:.6;padding:0 4px}
+.chip.flash{animation:flash 1s}
+.vizbar{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.vizbar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px}
+.vizbar button.on{background:#16161c;color:#fff;border-color:#16161c}
+.vizbar button.flash{animation:flash 1s}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.why{background:var(--held-soft);color:var(--held);border-radius:8px;padding:9px 11px;margin:8px 0}
+.note{background:#f2f1fb;border:1px solid #dcd8fb;border-radius:9px;padding:9px 12px;color:#2e2a6b;margin:8px 0}
+.note.gm{background:var(--GMs);border-color:#d6c8ea;color:#3e2a5e}
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th{text-align:left;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--line);padding:6px 8px;position:sticky;top:0;background:#fff}
+table.t td{border-bottom:1px solid var(--line2);padding:6px 8px}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pin{margin-left:auto}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.btn.gm{background:var(--GM);border-color:var(--GM);color:#fff}
+.btn.flash{animation:flash 1s}
+.btn.small{padding:3px 8px;font-size:12px}
+
+/* ---------- heat, bars, sankey ---------- */
+.heat{display:grid;gap:2px;font-size:11px;align-items:center}
+.heat .c{height:26px;border-radius:4px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:11px;cursor:default;transition:transform .12s}
+.heat .c:hover{transform:scale(1.08)}
+.heat .c.z{background:#f2f1ec;color:transparent}
+.heat .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;color:var(--ink2)}
+.heat .cl{text-align:center;color:var(--muted)}
+.hbar{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:5px 9px;align-items:center;font-size:12px}
+.hbar .b{height:15px;border-radius:3px;background:var(--accent);transition:width .5s}
+svg text{font-family:var(--sans)}
+
+/* ---------- option cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.oc{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 12px 10px;position:relative;display:flex;flex-direction:column;gap:6px;transition:box-shadow .15s,transform .15s,border-color .15s}
+.oc:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}
+.oc.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.oc.sugg::after{content:"AI suggests";position:absolute;top:-8px;right:10px;background:var(--AI);color:#3a2600;font-size:10px;font-weight:700;padding:1px 7px;border-radius:8px}
+.oc .hd{display:flex;align-items:baseline;gap:7px}
+.oc .hd b{font-size:14px;font-family:var(--serif)}
+.oc .badges{display:flex;flex-wrap:wrap;gap:4px}
+.bdg{font-size:10.5px;padding:1px 7px;border-radius:9px;background:#f0efeb;color:var(--ink2);white-space:nowrap}
+.bdg.srd{background:var(--SRDs);color:#8a3a00}
+.bdg.conc{background:#fdeee0;color:#8a4a00}
+.bdg.rit{background:#e6f0fb;color:#1f4f86}
+.bdg.ok{background:var(--ok-soft);color:var(--ok)}
+.bdg.no{background:var(--held-soft);color:var(--held)}
+.bdg.prop{background:var(--prop-soft);color:var(--prop);border:1px dashed #d9a640}
+.bdg.gm{background:var(--GMs);color:var(--GM)}
+.oc .score{display:flex;gap:12px;align-items:center}
+.oc .score .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.oc .score .lab{font-size:10.5px;color:var(--muted);line-height:1.15}
+.oc .hits{display:flex;flex-wrap:wrap;gap:3px}
+.hit{font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--LOGs);color:#0b5e45;border:1px solid transparent;cursor:pointer}
+.hit.prop{border:1px dashed #0b8c64;background:#f3fbf8}
+.hit.cov{background:#f0efeb;color:var(--muted);text-decoration:line-through}
+.hit.gm{background:var(--GMs);color:var(--GM)}
+.hit.rum{background:#fff;border:1px dotted var(--muted);color:var(--muted)}
+.oc .tip2{font-size:11.5px;color:var(--ink2)}
+.oc .tip2.warn{color:var(--prop)}
+.oc .act{display:flex;gap:6px;margin-top:2px}
+.oc.inel{background:#fafaf8}
+.oc.inel .hd b{color:var(--muted)}
+.inelgrp summary{cursor:pointer;color:var(--muted);margin:10px 0 6px}
+.oc .delta{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:700;color:var(--GM)}
+
+/* ---------- dashboard ---------- */
+.ask{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
+.ask input{flex:1;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(120deg,#1d1b3a,#3a2f7a 55%,#6b4e9b);color:#fff;border-radius:14px;padding:16px 18px;margin:10px 0 14px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,220,140,.25),transparent 40%);pointer-events:none}
+.hero .lvl{font-family:var(--serif);font-size:44px;line-height:1;font-weight:700;display:flex;align-items:center;gap:10px}
+.hero .lvl span{opacity:.5;font-size:30px}
+.hero .gains{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hero .gains div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 9px;font-size:12px}
+.hero .gains div b{font-size:15px;margin-right:4px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0;position:relative}
+.tile.wide{grid-column:1/-1}
+.tile.new{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.97);box-shadow:0 0 0 3px var(--accent)}100%{transform:none;box-shadow:none}}
+.tile h5{margin:0 0 3px;font-size:14px}
+.tile .meta{font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.tile .tb{position:absolute;top:10px;right:10px;display:flex;gap:4px}
+.tile .tb button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;font-size:12px}
+
+/* ---------- level-up tray ---------- */
+.tray{position:sticky;bottom:0;z-index:5;margin:14px -18px -60px;padding:10px 18px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slot{border:1.5px dashed #cfccc3;border-radius:9px;padding:5px 10px;min-width:118px;font-size:12px;color:var(--muted);background:#fff;transition:all .2s}
+.slot.full{border-style:solid;border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+.slot.flash{animation:flash 1s}
+.slot small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.slot button{border:0;background:none;padding:0 0 0 5px;opacity:.6}
+
+/* ---------- agent log ---------- */
+#agentlog{position:fixed;left:16px;bottom:38px;width:430px;max-height:46vh;overflow:auto;background:#16161c;color:#eee;border-radius:12px;padding:10px 12px;font-size:12px;z-index:50;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none}
+#agentlog.on{display:block}
+#agentlog .hd{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+#agentlog .hd b{flex:1}
+#agentlog .hd button{background:#2c2c38;border:1px solid #3a3a48;color:#eee;border-radius:6px;padding:2px 8px;font-size:11.5px}
+#agentlog .st{display:flex;gap:8px;padding:4px 0;border-top:1px solid #26262f}
+#agentlog .st .n{width:20px;color:#8f8fa8;flex:none;text-align:right}
+#agentlog .st.now{color:#fff}
+#agentlog .st.done{color:#b9b9c9}
+#agentlog code{color:#9fd3ff;font-size:10.5px;word-break:break-all}
+.ghost{position:fixed;z-index:70;background:var(--accent);color:#fff;padding:4px 10px;border-radius:12px;font-size:12px;pointer-events:none;transition:left .5s cubic-bezier(.5,0,.2,1),top .5s cubic-bezier(.5,0,.2,1);box-shadow:0 6px 18px rgba(75,63,209,.4)}
+
+/* ---------- inspector ---------- */
+.insp{padding:14px 16px 40px}
+.insp h4{margin:0;font-size:17px;font-family:var(--serif)}
+.insp .kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12px;margin:10px 0}
+.insp .kv dt{color:var(--muted)}
+.insp .kv dd{margin:0}
+.srdtext{font-family:var(--serif);font-size:13.5px;line-height:1.55;background:var(--parch);border:1px solid var(--parch-line);border-radius:9px;padding:10px 12px;color:#2a2418}
+.srdtext p{margin:0 0 8px}
+.srdtext table{border-collapse:collapse;font-size:11.5px;font-family:var(--sans)}
+.srdtext td,.srdtext th{border:1px solid var(--parch-line);padding:2px 5px}
+.attr{font-size:10.5px;color:var(--muted);margin-top:6px}
+.chk{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2);align-items:flex-start}
+.chk .i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;background:#eee;color:#888}
+.chk.ok .i{background:var(--ok-soft);color:var(--ok)}
+.chk.bad .i{background:var(--held-soft);color:var(--held)}
+.chk.run .i{background:var(--accent-soft);color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rowlist{font-family:var(--mono);font-size:11px;background:#fbfbfa;border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-height:220px;overflow:auto}
+.rowlist div{white-space:nowrap}
+
+/* ---------- character sheet ---------- */
+.sheet{background:var(--parch);border:1px solid var(--parch-line);border-radius:14px;padding:18px 20px;max-width:980px;box-shadow:0 1px 0 #fff inset}
+.sheet .top{display:flex;gap:18px;align-items:flex-end;border-bottom:2px solid #2a2418;padding-bottom:10px;flex-wrap:wrap}
+.sheet .top .nm{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1}
+.sheet .top .sub{color:#6b5d40}
+.sheet .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+.ab{background:#fff;border:1px solid var(--parch-line);border-radius:10px;text-align:center;padding:7px 4px;position:relative}
+.ab small{display:block;font-size:10px;letter-spacing:.6px;color:#6b5d40;text-transform:uppercase}
+.ab .m{font-family:var(--serif);font-size:24px;font-weight:700}
+.ab .s{font-size:12px;color:#6b5d40}
+.ab.chg{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.ab.prop{border:1.5px dashed var(--prop)}
+.ab .was{position:absolute;top:3px;right:6px;font-size:10px;color:var(--muted);text-decoration:line-through}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--parch-line);border-radius:10px;padding:6px 12px;text-align:center;min-width:86px;position:relative}
+.stat b{display:block;font-family:var(--serif);font-size:20px}
+.stat small{font-size:10px;color:#6b5d40;text-transform:uppercase;letter-spacing:.5px}
+.stat.chg{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.stat.prop{border:1.5px dashed var(--prop)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.sheet h3{font-family:var(--serif);font-size:16px;border-bottom:1px solid var(--parch-line);padding-bottom:3px}
+.spl{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:13px}
+.spl .lv{width:18px;height:18px;border-radius:50%;background:#2a2418;color:#fff;display:grid;place-items:center;font-size:10px;flex:none}
+.spl .s{margin-left:auto;font-size:11px;color:#8d7d5c}
+.spl.new{background:linear-gradient(90deg,var(--accent-soft),transparent);border-radius:6px;padding-left:4px}
+.spl.prop{background:linear-gradient(90deg,var(--prop-soft),transparent);border-radius:6px;padding-left:4px;border-left:2px dashed var(--prop)}
+.hist{font-size:12px}
+.hist .h{display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:5px 0;border-bottom:1px dashed var(--parch-line)}
+.hist .h s{color:var(--muted)}
+
+/* ---------- campaign ---------- */
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.sess{position:relative;margin-bottom:12px}
+.sess::before{content:"";position:absolute;left:-19px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--LOG);border:2px solid #fff;box-shadow:0 0 0 1px var(--LOG)}
+.sess .card{padding:10px 13px}
+.sess .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sess .hd b{font-family:var(--serif);font-size:15px}
+.prob{display:flex;gap:6px;align-items:baseline;font-size:12.5px;padding:2px 0}
+.claim{font-size:12.5px;padding:2px 0}
+.claim s{color:var(--muted)}
+.gmrow{background:var(--GMs);border-radius:6px;padding:4px 7px;margin:3px 0;font-size:12.5px;color:#3e2a5e}
+
+/* ---------- desk ---------- */
+.desk .item{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:9px}
+.desk .item.levelup{border-left:4px solid var(--accent)}
+.desk .item .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.desk .item .act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+
+#burst{position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:center;pointer-events:none;background:radial-gradient(circle,rgba(29,27,58,.55),rgba(29,27,58,0) 60%);animation:bfade 2.2s forwards}
+#burst .b1{font-family:var(--serif);font-size:72px;font-weight:700;color:#fff;letter-spacing:4px;text-shadow:0 0 30px #f3c94b,0 4px 0 #6b4e9b;animation:bpop .6s cubic-bezier(.2,1.6,.4,1)}
+#burst .b2{color:#f3e6c4;font-size:15px;margin-top:6px}
+#burst i{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;background:hsl(var(--h) 90% 60%);animation:bspark 1.3s ease-out forwards;transform:rotate(var(--a)) translateX(0)}
+@keyframes bpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bspark{to{transform:rotate(var(--a)) translateX(var(--d)) scale(.4);opacity:0}}
+@keyframes bfade{0%,70%{opacity:1}100%{opacity:0}}
+#toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);background:#16161c;color:#fff;padding:7px 14px;border-radius:9px;opacity:0;transition:all .2s;z-index:80;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.mbtn{display:none}
+
+@media (max-width: 1180px){ .main{grid-template-columns:270px 1fr} .right{display:none} body.insp-on .right{display:block;position:fixed;right:0;top:46px;bottom:26px;width:min(380px,92vw);z-index:40;box-shadow:-10px 0 30px rgba(0,0,0,.15)} }
+@media (max-width: 820px){
+  header{flex-wrap:wrap;gap:6px 10px;padding:7px 10px}
+  header nav{order:3;width:100%;margin:0}
+  header .logo small{display:none}
+  .main{grid-template-columns:1fr}
+  .left{display:none}
+  body.drawer .left{display:flex;position:fixed;left:0;top:0;bottom:0;width:86vw;z-index:45;box-shadow:10px 0 30px rgba(0,0,0,.2)}
+  body.insp-on .right{top:auto;bottom:0;left:0;right:0;width:auto;height:72vh;border-radius:14px 14px 0 0}
+  .view{padding:12px 12px 70px}
+  .tiles{grid-template-columns:1fr}
+  .shelves{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;padding:14px}
+  .sheet .grid{grid-template-columns:repeat(3,1fr)}
+  .cols{grid-template-columns:1fr}
+  .mbtn{display:inline-block}
+  #agentlog{left:8px;right:8px;width:auto;bottom:30px;max-height:34vh}
+  .tray{margin:14px -12px -70px;padding:8px 12px}
+  .slot{min-width:0;flex:1 1 22%;padding:3px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot small{font-size:9px}
+  .tray .btn.pri{width:100%}
+  .tray .bdg{display:none}
+  #burst .b1{font-size:44px}
+  footer{font-size:10px;padding:4px 10px}
+  footer .short{display:inline} footer .long{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <button class="mbtn btn small" id="fieldsbtn" style="background:#24242e;color:#eee;border-color:#3a3a48">Fields</button>
+  <div class="logo">DERPYbase Studio <small>semantic layer · The Saltmere Light</small></div>
+  <span class="draft">DRAFT</span>
+  <nav id="tabs">
+    <button data-tab="level" class="on">Level up</button>
+    <button data-tab="build">Build</button>
+    <button data-tab="sheet">Character sheet</button>
+    <button data-tab="campaign">Campaign</button>
+    <button data-tab="desk">Decision desk <b id="deskn">0</b></button>
+  </nav>
+  <span class="sp"></span>
+  <label class="lens" id="lensbox">Viewing as
+    <select id="lens"><option value="tamsin">Tamsin (player)</option><option value="gm">GM (sees secrets)</option></select>
+  </label>
+</header>
+<div class="main">
+  <aside class="pane left">
+    <div class="treehead">
+      <input id="q" type="search" placeholder="Search fields, spells, feats, sessions…">
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="treebody" id="tree"></div>
+  </aside>
+  <main class="pane center" id="center">
+    <section class="view on" id="v-level"></section>
+    <section class="view" id="v-build"></section>
+    <section class="view" id="v-sheet"></section>
+    <section class="view" id="v-campaign"></section>
+    <section class="view" id="v-desk"></section>
+  </main>
+  <aside class="pane right" id="insp"></aside>
+</div>
+<footer><span id="attrib"></span></footer>
+</div>
+<div id="tip"></div>
+<div id="agentlog"></div>
+<div id="toast"></div>
+<script id="model" type="application/json">/*MODEL*/</script>
+<script>
+const M = JSON.parse(document.getElementById('model').textContent);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SRC = {SHEET:['Character sheet','#0072B2'], LOG:['Session log','#009E73'], SRD:['SRD 5.2.1','#D55E00'], GM:['GM','#6b4e9b'], AI:['AI-inferred, proposed','#E69F00']};
+const SP = Object.fromEntries(M.srd.spells.map(s => [s.key, s]));
+const FT = Object.fromEntries(M.srd.feats.map(f => [f.key, f]));
+const MON = Object.fromEntries(M.srd.monsters.map(m => [m.key, m]));
+const FIELDS = M.sem_fields; const FB = Object.fromEntries(FIELDS.map(f => [f.id, f]));
+const ENC = Object.fromEntries(M.encounters.map(e => [e.id, e]));
+const SESS = Object.fromEntries(M.sessions.map(s => [s.n, s]));
+const NAME = id => id.startsWith('feat:') ? (M.feat_options.find(f => f.id===id)||{}).label || id : (SP[id]||{}).name || id;
+const LEVEL_WORD = l => l===0 ? 'cantrip' : 'level ' + l;
+const NON_SRD = ['war caster','lucky','fey touched','fey-touched','shadow touched','sharpshooter','great weapon master','resilient','sentinel','polearm master','crossbow expert','mobile','observant','elven accuracy','telekinetic','telepathic','spell sniper','mage slayer','inspiring leader','healer','crusher','piercer','slasher','chef','metamagic adept','ritual caster','tavern brawler','elemental adept','eldritch adept','toll the dead','mind sliver','silvery barbs','absorb elements','tasha','xanathar'];
+
+const state = {tab:'level', viewer:'tamsin', rumours:false, rows:[], vals:[], filters:[], viz:'table', sel:null,
+  dash:[], picks:{feat:null, spell:[], cantrip:null}, sugg:new Set(), proposals:[], applied:[], linkAp:{}, open:{}, ran:false};
+
+// ------------------------------------------------------------ the store, seen through the lens (filter first)
+const HAVE = () => new Set([...M.cantrips, ...M.spellbook, ...M.always_prepared].map(x => x.key).concat(state.applied.filter(r => r.attr==='spellbook'||r.attr==='cantrip').map(r => r.value)).concat(['feat:magic-initiate:wizard']).concat(state.applied.filter(r => r.attr==='feat').map(r => 'feat:' + r.value)));
+const linkAp = l => state.linkAp[l.option + '>' + l.tag] || l.approval;
+const LINKS = () => M.links.filter(l => linkAp(l) !== 'rejected');
+function visibleProblems(viewer = state.viewer, rumours = state.rumours){
+  return M.problems.filter(p => (viewer==='gm' || p.scope==='party' || p.scope===viewer) && (p.status!=='rumour' || rumours));
+}
+function coveredTags(){ const have = HAVE(); return new Set(LINKS().filter(l => have.has(l.option) && linkAp(l)==='approved').map(l => l.tag)); }
+function rankOne(oid, viewer = state.viewer){
+  const vis = visibleProblems(viewer, true), cov = coveredTags(), hits = [], rum = [];
+  LINKS().filter(l => l.option===oid).forEach(l => vis.filter(p => p.tag===l.tag).forEach(p => (p.status==='rumour' ? rum : hits).push({p, l, ap:linkAp(l), covered:cov.has(l.tag)})));
+  const nw = hits.filter(h => !h.covered);
+  return {option:oid, hits, rum, helped:hits.length, new:nw.length, approved:hits.filter(h => h.ap==='approved').length, last:Math.max(0, ...hits.map(h => h.p.session||0))};
+}
+const rcmp = (a, b) => (b.new-a.new) || (b.helped-a.helped) || (b.approved-a.approved) || (b.last-a.last) || (a.option < b.option ? -1 : a.option > b.option ? 1 : 0);
+
+// options: one row per SRD feat (per spell list for Magic Initiate) or wizard spell
+const OPTS = [
+  ...M.feat_options.map(f => ({id:f.id, label:f.label, kind:'feat', level:null, school:null, conc:false, ritual:false, eligible:f.eligible, why:f.why, srd:FT[f.key], cat:f.category})),
+  ...M.spell_options.map(s => { const r = SP[s.id]; return {id:s.id, label:r.name, kind:s.pick==='cantrip'?'cantrip':'spell', level:r.level, school:r.school, conc:!!r.concentration, ritual:!!r.ritual, eligible:s.eligible, why:s.why, srd:r}; }),
+];
+const OB = Object.fromEntries(OPTS.map(o => [o.id, o]));
+const KIND_LABEL = {feat:'Feat', spell:'Spellbook spell', cantrip:'Cantrip'};
+const known = id => HAVE().has(id);
+
+// ------------------------------------------------------------ query engine over three fact grains
+const footFoe = e => { const f = (ENC[e]||{}).foes || []; return f.length ? (MON[f[0][0]]||{}).type || 'none' : 'none'; };
+function factRows(fact){
+  const vis = visibleProblems(state.viewer, true);
+  if (fact==='problem') return vis.map(p => ({_p:p, session:p.session ? 'S' + p.session : 'next arc', encounter:p.enc ? ENC[p.enc].title : '(GM prep)', tag:M.tags[p.tag], place:p.enc ? ENC[p.enc].place : '(GM prep)', foe_type:footFoe(p.enc), scope:p.scope==='party' ? 'party' : p.scope==='gm' ? 'GM only' : p.scope, status:p.status, problems:1, hp_lost:p.hp}));
+  if (fact==='option') return OPTS.map(o => ({_o:o, option:o.label, kind:KIND_LABEL[o.kind], level:o.level==null ? '(feat)' : LEVEL_WORD(o.level), school:o.school || '(feat)', conc:o.conc ? 'yes' : 'no', ritual:o.ritual ? 'yes' : 'no', eligible:o.eligible ? 'eligible' : 'not eligible', options:1}));
+  if (fact==='match'){ const cov = coveredTags(), out = [];
+    LINKS().forEach(l => { const o = OB[l.option]; if (!o) return; vis.filter(p => p.tag===l.tag).forEach(p => out.push({_o:o, _p:p, option:o.label, kind:KIND_LABEL[o.kind], level:o.level==null ? '(feat)' : LEVEL_WORD(o.level), school:o.school || '(feat)', session:p.session ? 'S' + p.session : 'next arc', encounter:p.enc ? ENC[p.enc].title : '(GM prep)', tag:M.tags[p.tag], approval:linkAp(l), status:p.status, helped:1, new_cov:cov.has(l.tag) ? 0 : 1, last:p.session||0})); });
+    return out; }
+  return [];
+}
+const FILTER_FN = {
+  f_canon: r => !r._p || r._p.status==='canon',
+  f_feat: r => !r._o || r._o.kind==='feat', f_spell: r => !r._o || r._o.kind==='spell', f_cantrip: r => !r._o || r._o.kind==='cantrip',
+  f_eligible: r => !r._o || r._o.eligible, f_unknown: r => !r._o || !known(r._o.id),
+};
+function needsCanon(){ return state.vals.some(v => M.pairings.some(p => p.from===v && p.kind==='needs' && p.to==='f_canon')); }
+function whyNot(Q){
+  const facts = [...new Set(Q.vals.map(v => FB[v].facts))];
+  for (const d of Q.rows) for (const f of facts) if (!FB[d].facts.includes(f)) {
+    const alt = FIELDS.filter(m => m.role==='measure' && FB[d].facts.includes(m.facts)).map(m => m.name);
+    return `${FB[d].name} doesn't exist at the ${f} grain that ${Q.vals.filter(v => FB[v].facts===f).map(v => FB[v].name).join(', ')} come${Q.vals.length>1?'':'s'} from: ${f==='option' ? 'an option has no session or problem of its own' : f==='problem' ? 'a problem has no spell level or school' : 'this pairing has no answer'}. Try ${alt.slice(0,2).join(' or ')} instead.`;
+  }
+  return null;
+}
+function runQuery(Q = state){
+  if (!Q.vals.length) return {empty:true};
+  const wn = whyNot(Q); if (wn) return {refused:wn};
+  const facts = [...new Set(Q.vals.map(v => FB[v].facts))], groups = new Map();
+  for (const f of facts){
+    let rows = factRows(f);
+    for (const fid of Q.filters) if (FB[fid].facts.includes(f) && FILTER_FN[fid]) rows = rows.filter(FILTER_FN[fid]);
+    for (const r of rows){
+      const k = Q.rows.map(d => r[d]).join('␟');
+      if (!groups.has(k)) groups.set(k, {key:Q.rows.map(d => r[d]), v:{}, opt:r._o, items:[]});
+      const g = groups.get(k); g.items.push(r);
+      for (const m of Q.vals.filter(v => FB[v].facts===f)) g.v[m] = m==='last' ? Math.max(g.v[m]||0, r[m]) : (g.v[m]||0) + r[m];
+    }
+  }
+  const out = [...groups.values()];
+  const m0 = Q.vals[0];
+  out.sort((a, b) => Q.vals.includes('new_cov') ? ((b.v.new_cov||0)-(a.v.new_cov||0)) || ((b.v.helped||0)-(a.v.helped||0)) : Q.rows[0]==='session' ? sessOrder(a.key[0]) - sessOrder(b.key[0]) : (b.v[m0]||0)-(a.v[m0]||0));
+  return {rows:out};
+}
+const sessOrder = s => s==='next arc' ? 99 : +String(s).slice(1);
+const fmtV = (m, v) => v==null ? '·' : m==='last' ? (v ? 'S' + v : '·') : String(v);
+
+// ------------------------------------------------------------ field tree with tooltips
+const FOLDERS = ['Level-up options','Campaign history','Knowledge','Filters'];
+function distr(f){
+  if (f.role!=='dimension') return null;
+  const fact = f.facts[0], c = {};
+  factRows(fact).forEach(r => c[r[f.id]] = (c[r[f.id]]||0) + 1);
+  return Object.entries(c).sort((a, b) => b[1]-a[1]);
+}
+function stripe(f){ return `<span class="stripe">${f.source.map(s => `<span class="${s}" style="background:${SRC[s][1]}"></span>`).join('')}</span>`; }
+function renderTree(){
+  const q = $('#q').value.trim().toLowerCase();
+  $('#legend').innerHTML = Object.entries(SRC).map(([k, [n, c]]) => `<span><i class="${k}" style="background:${c}"></i>${n}</span>`).join('');
+  let h = '';
+  for (const fo of FOLDERS){
+    const items = FIELDS.filter(f => f.folder===fo && (!q || (f.name + ' ' + f.definition).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    h += `<div class="fold${state.open[fo]===false?' closed':''}" data-fold="${fo}"><span class="car">▾</span>${fo} <span class="n">${items.length}</span></div><div class="items">`;
+    for (const f of items){
+      const d = distr(f), mx = d ? Math.max(...d.map(x => x[1])) : 0;
+      const spark = d ? `<span class="spark">${d.slice(0,8).map(x => `<i style="height:${Math.max(2, 14*x[1]/mx)}px"></i>`).join('')}</span>` : '<span class="spark"></span>';
+      const fade = state.vals.length && whyNot({rows:[...state.rows, ...(f.role==='dimension'?[f.id]:[])], vals:[...state.vals, ...(f.role==='measure'?[f.id]:[])]}) ? ' dim' : '';
+      h += `<div class="obj${state.sel===f.id?' sel':''}${fade}" draggable="true" data-id="${f.id}">${stripe(f)}<span class="role ${f.role}">${f.role==='dimension'?'D':f.role==='measure'?'Σ':'F'}</span><span class="nm">${esc(f.name)}</span>${spark}<button class="add" data-add="${f.id}" title="Add to the canvas">+</button></div>`;
+    }
+    h += '</div>';
+  }
+  if (q){
+    const hits = OPTS.filter(o => o.label.toLowerCase().includes(q)).slice(0, 12);
+    if (hits.length) h += `<div class="fold">SRD rows <span class="n">${hits.length}</span></div><div class="items">${hits.map(o => `<div class="obj" data-opt="${o.id}"><span class="stripe"><span style="background:${SRC.SRD[1]}"></span></span><span class="role dimension" style="background:#8a3a00">${o.kind==='feat'?'F':o.level}</span><span class="nm">${esc(o.label)}</span></div>`).join('')}</div>`;
+    if (NON_SRD.some(n => n.includes(q) && q.length>3)) h += `<div class="why" style="margin:8px 12px">Not recorded: “${esc(q)}” isn't in the SRD 5.2.1 rows this store holds, so Studio won't describe it from memory.</div>`;
+  }
+  $('#tree').innerHTML = h;
+}
+function tipHTML(f){
+  const d = distr(f); const mx = d ? Math.max(...d.map(x => x[1])) : 0;
+  let body = '';
+  if (d) body = `<div class="bars">${d.slice(0,7).map(([v, n]) => `<span>${esc(v)}</span><div class="b" style="width:${100*n/mx}%"></div><span>${n}</span>`).join('')}</div>${d.length>7?`<div class="small">+${d.length-7} more values</div>`:''}`;
+  else if (f.role==='measure'){
+    const Q = {rows:[f.facts==='problem'?'session':'option'], vals:[f.id], filters:f.facts==='problem'?['f_canon']:['f_canon','f_eligible','f_unknown']}; const R = runQuery(Q);
+    const top = (R.rows||[]).filter(r => r.v[f.id]).slice(0, 6), m = Math.max(1, ...top.map(r => r.v[f.id]));
+    body = `<div class="small" style="margin-bottom:3px">Top values ${f.facts==='problem'?'by session':'by option'}, through your lens</div><div class="bars">${top.map(r => `<span>${esc(r.key[0])}</span><div class="b" style="width:${100*r.v[f.id]/m}%;background:#1d8a5a"></div><span>${fmtV(f.id, r.v[f.id])}</span>`).join('')}</div>`;
+  }
+  const pr = M.pairings.filter(p => p.from===f.id).map(p => `<div class="small">${p.kind.replace('_',' ')} <b>${esc(FB[p.to].name)}</b>: ${esc(p.reason)}</div>`).join('');
+  return `<h6>${esc(f.name)} <span class="small">${f.role} · ${f.source.map(s => SRC[s][0]).join(' + ')}</span></h6><div class="def">${esc(f.definition)}</div>${body}${pr}${f.caveat?`<div class="cav">${esc(f.caveat)}</div>`:''}`;
+}
+let tipT = null;
+function showTip(el){ const f = FB[el.dataset.id]; if (!f) return; const t = $('#tip'); t.innerHTML = tipHTML(f); const r = el.getBoundingClientRect(); t.style.left = Math.min(window.innerWidth - 310, r.right + 8) + 'px'; t.style.top = Math.min(window.innerHeight - t.offsetHeight - 10, r.top - 4) + 'px'; t.classList.add('on'); }
+const hideTip = () => $('#tip').classList.toggle('on', false);
+
+// ------------------------------------------------------------ build view
+function shelfOf(id){ const r = FB[id].role; return r==='measure' ? 'vals' : r==='filter' ? 'filters' : 'rows'; }
+function addField(id){ const s = shelfOf(id); if (!state[s].includes(id)) state[s].push(id); if (FB[id].role==='measure') autoPair(id); state.sel = id; renderAll(); }
+function autoPair(id){ M.pairings.filter(p => p.from===id && p.kind==='needs' && FB[p.to].role==='filter').forEach(p => { if (!state.filters.includes(p.to)){ state.filters.push(p.to); toast(`Added ${FB[p.to].name}: ${p.reason}`); } }); }
+function removeField(id){ if (id==='f_canon' && needsCanon() && !state.rumours){ toast('Canon only stays while Would have helped is on the canvas: a rumour must not count.'); return; } ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==id)); renderAll(); }
+function chip(id, shelf){ const f = FB[id]; const lock = id==='f_canon' && needsCanon(); return `<span class="chip ${f.role}${lock?' locked':''}" data-id="${id}" title="${lock?'Locked: Would have helped needs it':''}">${esc(f.name)}${lock?' 🔒':''}<button data-rm="${id}">×</button></span>`; }
+const VIZ = [['table','Table'],['bars','Bars'],['heat','Heat grid'],['sankey','Sankey'],['cards','Option cards']];
+function renderBuild(){
+  const R = runQuery();
+  const lensNote = state.viewer==='gm' ? `<div class="note gm"><b>GM view.</b> Every row is in play, including GM prep and rows scoped to other characters. Never share this screen with a player.</div>` : `<div class="note">Viewing as <b>Tamsin</b>. Rows scoped to GM or to other characters are removed <i>before</i> any query runs, so nothing from them can reach a total, a ranking or a tooltip.</div>`;
+  $('#v-build').innerHTML = `<div style="display:flex;align-items:center;gap:10px"><h2>Build</h2><span class="small">Drag fields from the left, or click +. The AI uses the same shelves.</span><button class="btn pin" id="pinbtn"${R.rows?'':' disabled'}>Pin to Level up</button></div>
+  ${lensNote}
+  <div class="shelves">${[['rows','Rows (dimensions)'],['vals','Values (measures)'],['filters','Filters']].map(([k, n]) => `<div class="shelf" data-shelf="${k}"><h6>${n}</h6>${state[k].map(id => chip(id, k)).join('') || '<span class="small">Drop here</span>'}</div>`).join('')}</div>
+  <div class="vizbar" id="vizbar">${VIZ.map(([k, n]) => `<button data-viz="${k}" class="${state.viz===k?'on':''}">${n}</button>`).join('')}<span class="small" style="margin-left:8px">${R.rows ? R.rows.length + ' rows · ' + receiptLine(state) : ''}</span></div>
+  <div class="card" id="vizbox">${vizHTML(state, R)}</div>`;
+}
+function receiptLine(Q){ const facts = [...new Set(Q.vals.map(v => FB[v].facts))]; return `grain: ${facts.join(' + ')}${facts.length>1?' (stitched on shared rows)':''} · lens: ${state.viewer==='gm'?'GM':'Tamsin'} · ${Q.filters.includes('f_canon')?'canon only':'rumours included'}`; }
+function vizHTML(Q, R){
+  if (R.empty) return `<div class="hint">Add a measure (Σ) to see something. Try <b>Problems hit</b> with <b>Session</b> and <b>Problem</b>.</div>`;
+  if (R.refused) return `<div class="why"><b>Not built.</b> ${esc(R.refused)}</div>`;
+  if (!R.rows.length) return `<div class="hint">No rows through this lens and these filters.</div>`;
+  const v = Q.viz;
+  if (v==='cards'){ if (!Q.rows.includes('option')) return `<div class="why">Option cards need <b>Option</b> on rows.</div>`; return cardsHTML(Q, R); }
+  if (v==='heat'){ if (Q.rows.length!==2) return `<div class="why">A heat grid needs exactly two dimensions on rows.</div>`; return heatHTML(Q, R); }
+  if (v==='sankey'){ if (Q.rows.length<2) return `<div class="why">A Sankey needs two dimensions: where the flow starts and where it lands.</div>`; return sankeyHTML(Q, R); }
+  if (v==='bars') return barsHTML(Q, R);
+  return `<div style="overflow:auto;max-height:520px"><table class="t"><tr>${Q.rows.map(d => `<th>${esc(FB[d].name)}</th>`).join('')}${Q.vals.map(m => `<th class="n">${esc(FB[m].name)}</th>`).join('')}</tr>${R.rows.map(r => `<tr>${r.key.map((k, i) => `<td>${Q.rows[i]==='option' && r.opt ? `<a href="#" data-opt="${r.opt.id}">${esc(k)}</a>` : esc(k)}</td>`).join('')}${Q.vals.map(m => `<td class="n">${fmtV(m, r.v[m])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+function barsHTML(Q, R){
+  const m = Q.vals[0], mx = Math.max(1, ...R.rows.map(r => r.v[m]||0));
+  return `<div class="hbar">${R.rows.slice(0, 30).map(r => `<span>${esc(r.key.join(' · '))}</span><div><div class="b" style="width:${100*(r.v[m]||0)/mx}%"></div></div><span>${fmtV(m, r.v[m])}</span>`).join('')}</div><div class="small" style="margin-top:6px">${esc(FB[m].name)}</div>`;
+}
+function heatHTML(Q, R){
+  const m = Q.vals[0], ys = [...new Set(R.rows.map(r => r.key[1]))], xs = [...new Set(R.rows.map(r => r.key[0]))];
+  if (Q.rows[0]==='session') xs.sort((a, b) => sessOrder(a) - sessOrder(b));
+  const cell = {}; R.rows.forEach(r => cell[r.key[0] + '␟' + r.key[1]] = r);
+  const tot = y => xs.reduce((s, x) => s + ((cell[x + '␟' + y]||{v:{}}).v[m]||0), 0); ys.sort((a, b) => tot(b) - tot(a));
+  const mx = Math.max(1, ...R.rows.map(r => r.v[m]||0));
+  const col = p => { const t = .25 + .75*p, A = [252,224,210], B = [165,15,21]; return `rgb(${A.map((a, i) => Math.round(a + (B[i]-a)*t)).join(',')})`; };
+  return `<div class="heat" style="grid-template-columns:minmax(120px,190px) repeat(${xs.length},minmax(26px,1fr))"><span></span>${xs.map(x => `<span class="cl">${esc(x)}</span>`).join('')}${ys.map(y => `<span class="rl" title="${esc(y)}">${esc(y)}</span>${xs.map(x => { const c = cell[x + '␟' + y], v = c ? c.v[m]||0 : 0, any = c && Q.vals.some(mm => c.v[mm]); const det = c ? c.items.map(i => i._p ? (i._p.status==='rumour'?'[rumour] ':'') + i._p.detail : '').filter(Boolean).join('\n') : ''; return `<span class="c${any?'':' z'}" style="${v?`background:${col(v/mx)}`:any?'background:#dcd8f0;color:#4b3fd1':''}" title="${esc(x + ' · ' + y + ': ' + Q.vals.map(mm => FB[mm].name + ' ' + ((c||{v:{}}).v[mm]||0)).join(', ') + '\n' + det)}">${v||(any?'•':'')}</span>`; }).join('')}`).join('')}</div><div class="small" style="margin-top:6px">Colour = ${esc(FB[m].name)}${Q.vals[1]?` · • = ${esc(FB[Q.vals[1]].name)} with no ${esc(FB[m].name)}`:''} · darker = more. Hover a cell for the recap lines behind it.</div>`;
+}
+function sankeyHTML(Q, R){
+  const m = Q.vals[0], L = [...new Set(R.rows.map(r => r.key[0]))], Rr = [...new Set(R.rows.map(r => r.key[1]))];
+  const tot = (side, k) => R.rows.filter(r => r.key[side]===k).reduce((s, r) => s + (r.v[m]||0), 0);
+  L.sort((a, b) => tot(0, b) - tot(0, a)); Rr.sort((a, b) => tot(1, b) - tot(1, a));
+  const T = R.rows.reduce((s, r) => s + (r.v[m]||0), 0) || 1, H = Math.max(260, 22*Math.max(L.length, Rr.length)), W = 640, gap = 4, nw = 12;
+  const lay = (keys, side) => { let y = 0; const tg = gap*(keys.length-1), sc = (H - tg)/T; return Object.fromEntries(keys.map(k => { const h = tot(side, k)*sc; const o = {y, h, off:0}; y += h + gap; return [k, o]; })); };
+  const A = lay(L, 0), B = lay(Rr, 1), sc = (H - gap*(L.length-1))/T, sc2 = (H - gap*(Rr.length-1))/T;
+  const pal = ['#4b3fd1','#56B4E9','#E69F00','#009E73','#CC79A7','#0072B2','#D55E00','#6b4e9b','#2f8f5b','#b4372b','#8f8f9c','#F0E442'];
+  const ci = Object.fromEntries(L.map((k, i) => [k, pal[i % pal.length]]));
+  let paths = '';
+  R.rows.slice().sort((a, b) => L.indexOf(a.key[0]) - L.indexOf(b.key[0]) || Rr.indexOf(a.key[1]) - Rr.indexOf(b.key[1])).forEach(r => {
+    const v = r.v[m]||0; if (!v) return; const a = A[r.key[0]], b = B[r.key[1]];
+    const h1 = v*sc, h2 = v*sc2, y1 = a.y + a.off + h1/2, y2 = b.y + b.off + h2/2; a.off += h1; b.off += h2;
+    const x1 = 170 + nw, x2 = W - 190, mx = (x1 + x2)/2;
+    const prop = r.items.every(i => i.approval==='proposed');
+    paths += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${ci[r.key[0]]}" stroke-opacity="${prop?.32:.5}" stroke-width="${Math.max(1.5, (h1+h2)/2)}" fill="none"${prop?' stroke-dasharray="6 4"':''}><title>${esc(r.key[0] + ' → ' + r.key[1] + ': ' + v + (prop?' (proposed link)':''))}</title></path>`;
+  });
+  const nodes = (o, x, anchor, tx) => Object.entries(o).map(([k, n]) => `<rect x="${x}" y="${n.y}" width="${nw}" height="${Math.max(2, n.h)}" rx="2" fill="${anchor==='end'?ci[k]:'#45454d'}"/><text x="${tx}" y="${n.y + n.h/2 + 4}" font-size="11.5" text-anchor="${anchor}" fill="#1c1c21">${esc(k.length>26?k.slice(0,25)+'…':k)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H+6}" width="100%" style="max-height:${H+20}px">${paths}${nodes(A, 170, 'end', 164)}${nodes(B, W-190, 'start', W-172)}</svg><div class="small">${esc(FB[Q.rows[0]].name)} → ${esc(FB[Q.rows[1]].name)}, width = ${esc(FB[m].name)}. Dashed bands rest only on AI-proposed links the GM hasn't approved.</div>`;
+}
+
+// ------------------------------------------------------------ option cards: the heart of the level-up
+function scrollNote(o){ const l = M.loot.find(x => x.item.includes('Spell Scroll') && x.item.includes(o.label)); if (!l || o.kind!=='spell') return ''; const gp = 50*o.level, hrs = 2*o.level, have = (curSheet().gold_gp||0); return `<div class="tip2 warn">📜 You own a Spell Scroll of ${esc(o.label)} (session ${l.session}). Copying it costs ${hrs} hours and ${gp} GP (SRD, Wizard); you have ${have} GP. That saves a pick.</div>`; }
+function concNote(o){ if (!o.conc) return ''; const c = [...M.spellbook].map(s => s.key).filter(k => SP[k] && SP[k].concentration).map(k => SP[k].name); return `<div class="tip2">Concentration: competes with ${c.join(', ')}.</div>`; }
+function evoNote(o){ return o.school==='evocation' && o.kind==='spell' ? `<div class="tip2">Evocation. Note: Evocation Savant adds a free one at level 5 (new slot level), not at 4.</div>` : ''; }
+function optionCard(o, r, gmDelta){
+  const picked = isPicked(o.id), sg = state.sugg.has(o.id);
+  const hits = r ? r.hits.map(h => `<span class="hit${h.ap==='proposed'?' prop':''}${h.covered?' cov':''}${h.p.scope==='gm'?' gm':''}" data-prob="${h.p.id}" title="${esc((h.p.session?'S'+h.p.session+': ':'GM prep: ') + h.p.detail + (h.covered?' (already covered by something you have)':'') + (h.ap==='proposed'?' · link proposed by AI':' · link approved by GM'))}">${h.p.session?'S'+h.p.session:'GM'} ${esc(M.tags[h.p.tag].toLowerCase())}</span>`).join('') + r.rum.map(h => `<span class="hit rum" title="${esc('Rumour, not counted: ' + h.p.detail)}">rumour: ${esc(M.tags[h.p.tag].toLowerCase())}</span>`).join('') : '';
+  const badges = [o.kind==='feat' ? `<span class="bdg srd">${esc(o.cat)} feat</span>` : `<span class="bdg srd">${LEVEL_WORD(o.level)} · ${esc(o.school)}</span>`, o.conc?'<span class="bdg conc">concentration</span>':'', o.ritual?'<span class="bdg rit">ritual</span>':'', o.eligible?'':'<span class="bdg no">not eligible</span>'].join('');
+  return `<div class="oc${picked?' picked':''}${sg?' sugg':''}${o.eligible?'':' inel'}" data-oc="${o.id}">
+    <div class="hd"><b>${esc(o.label)}</b></div><div class="badges">${badges}${gmDelta?`<span class="bdg gm" title="Rank change caused by rows the player can't see">${gmDelta}</span>`:''}</div>
+    ${o.eligible ? `<div class="score"><div><div class="big">${r.new}</div><div class="lab">new<br>coverage</div></div><div><div class="big" style="color:var(--muted)">${r.helped}</div><div class="lab">would have<br>helped</div></div><div class="hits">${hits || '<span class="small">No recorded problem it answers. That is not a verdict on the option.</span>'}</div></div>` : `<div class="tip2" style="color:var(--held)">${esc(o.why.join('; '))}</div>`}
+    ${o.eligible ? scrollNote(o) + concNote(o) + evoNote(o) : ''}
+    <div class="act">${o.eligible ? `<button class="btn small${picked?'':' pri'}" data-pick="${o.id}">${picked?'Picked ✓':'Pick'}</button>` : `<button class="btn small" data-forcepick="${o.id}" title="Send it to the gate anyway, to watch the gate refuse it">Try it anyway</button>`}<button class="btn small" data-opt="${o.id}">Rules text</button></div></div>`;
+}
+function cardsHTML(Q, R){
+  // the option universe comes from the option grain (so options no problem points at still show), filtered by Q's option filters
+  let universe = factRows('option'); for (const fid of Q.filters) if (FB[fid].facts.includes('option') && FILTER_FN[fid]) universe = universe.filter(FILTER_FN[fid]);
+  const ranks = universe.map(r => ({o:r._o, r:rankOne(r._o.id)}));
+  const all = ranks.filter(x => x.o.eligible).sort((a, b) => rcmp(a.r, b.r)), inel = ranks.filter(x => !x.o.eligible);
+  const el = all.filter(x => x.r.helped || x.r.rum.length || isPicked(x.o.id)), quiet = all.filter(x => !el.includes(x));
+  let gmD = {};
+  if (state.viewer==='gm'){ const pl = el.map(x => ({o:x.o, r:rankOne(x.o.id, 'tamsin')})).sort((a, b) => rcmp(a.r, b.r)).map(x => x.o.id); el.forEach((x, i) => { const j = pl.indexOf(x.o.id); if (j>i) gmD[x.o.id] = `▲${j-i} vs player view`; }); }
+  return `<div class="cards">${el.map(x => optionCard(x.o, x.r, gmD[x.o.id])).join('')}</div>${quiet.length ? `<details class="inelgrp"><summary>${quiet.length} more eligible, with no recorded problem they answer (that's not a verdict on them)</summary><div class="cards">${quiet.map(x => optionCard(x.o, x.r)).join('')}</div></details>` : ''}${inel.length ? `<details class="inelgrp"><summary>${inel.length} not eligible, with the reason for each</summary><div class="cards">${inel.map(x => optionCard(x.o, null)).join('')}</div></details>` : ''}`;
+}
+const isPicked = id => state.picks.feat===id || state.picks.cantrip===id || state.picks.spell.includes(id);
+function pick(id, force){
+  const o = OB[id]; if (!o) return;
+  if (isPicked(id)){ if (state.picks.feat===id) state.picks.feat = null; if (state.picks.cantrip===id) state.picks.cantrip = null; state.picks.spell = state.picks.spell.filter(x => x!==id); renderAll(); return; }
+  if (o.kind==='feat') state.picks.feat = id; else if (o.kind==='cantrip') state.picks.cantrip = id;
+  else { state.picks.spell.push(id); if (state.picks.spell.length>2 && !force) state.picks.spell.shift(); }
+  renderAll(); const s = document.querySelector(`.slot[data-k="${o.kind}"]`); s && s.classList.add('flash');
+}
+
+// ------------------------------------------------------------ level up: dashboard + tray
+function gains(){ return {feat:1, spell:2, cantrip:M.cantrips_by_level[4] - M.cantrips_by_level[3], prepared:M.prepared_by_level[4] - M.prepared_by_level[3], slot2:M.slots['4']['2'] - M.slots['3']['2']}; }
+function renderLevel(){
+  const g = gains(), s = curSheet(), lvl = s.level;
+  const done = lvl>=4;
+  const pend = state.proposals.find(p => p.kind==='levelup' && p.status==='proposed');
+  $('#v-level').innerHTML = `<div style="display:flex;align-items:center;gap:10px"><h2>Level up</h2><span class="small">${esc(M.campaign)} · after session 9</span></div>
+  <div class="ask"><input id="ask" placeholder="Ask the AI, e.g. “help me pick my level 4 feat and spells”" value="Help me pick my level 4 feat and spells, based on what went wrong in our sessions"><button class="btn pri" id="askgo">Build it in front of me</button></div>
+  <div class="small">The AI builds every tile through the Build tab's field list and shelves, so you can watch, stop and edit. It plans from your words plus the dictionary's pairings and refusals (scripted in this draft).</div>
+  <div class="hero"><div class="lvl">${done?4:3}<span>→</span>${done?'✓':4}</div><div><b style="font-size:15px">${done ? 'Tamsin is level 4. The sheet was updated through the gate.' : 'Tamsin Reed reaches Wizard level 4'}</b><div class="small" style="color:#d9d4ff">From the SRD 5.2.1 Wizard Features table and Spellcasting feature. Nothing here comes from outside the SRD.</div>
+    <div class="gains"><div><b>${g.feat}</b>feat (Ability Score Improvement or one you qualify for)</div><div><b>${g.spell}</b>spellbook spells, level 1–2</div><div><b>+${g.cantrip}</b>cantrip</div><div><b>+${g.prepared}</b>prepared spell</div><div><b>+${g.slot2}</b>level 2 slot</div></div></div></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label class="small"><input type="checkbox" id="rumours"${state.rumours?' checked':''}> Show rumours (they never score)</label>${state.viewer==='gm'?'<span class="bdg gm">GM view: ▲ marks options that rank higher only because of rows the player can\'t see</span>':''}</div>
+  <div class="tiles" id="tiles">${state.dash.map((t, i) => tileHTML(t, i)).join('') || `<div class="tile wide"><h5>No tiles yet</h5><div class="hint">Ask the AI above, or build a view on the Build tab and pin it here.</div></div>`}</div>
+  <div class="tray">${trayHTML()}<span class="sp" style="flex:1"></span>${pend ? '<span class="bdg prop">Proposal on the GM\'s desk</span>' : ''}<button class="btn pri" id="propose"${trayFull() && !pend && !done ? '' : ' disabled'}>Propose to my character sheet</button></div>`;
+  state.dash.forEach(t => t.fresh = false);
+}
+function trayFull(){ return state.picks.feat && state.picks.cantrip && state.picks.spell.length===2; }
+function trayHTML(){
+  const sl = (k, lab, id) => `<div class="slot${id?' full':''}" data-k="${k}"><small>${lab}</small>${id ? esc(NAME(id)) + `<button data-unpick="${id}">×</button>` : 'empty'}</div>`;
+  return sl('feat', 'Feat', state.picks.feat) + sl('spell', 'Spellbook 1', state.picks.spell[0]) + sl('spell', 'Spellbook 2', state.picks.spell[1]) + sl('cantrip', 'Cantrip', state.picks.cantrip);
+}
+function tileHTML(t, i){
+  const R = runQuery(t);
+  return `<div class="tile${t.wide?' wide':''}${t.fresh?' new':''}"><div class="tb"><button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="meta">${esc(receiptLine(t))}${t.why?' · ' + esc(t.why):''}</div>${vizHTML(t, R)}</div>`;
+}
+function pin(title, extra = {}){ const sp = {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, title:title || autoTitle(), fresh:true, ...extra}; state.dash.push(sp); return sp; }
+const autoTitle = () => `${state.vals.map(v => FB[v].name).join(', ')} by ${state.rows.map(d => FB[d].name).join(' and ')}`;
+
+// ------------------------------------------------------------ the gate (mirrors campaign.py gate())
+function gate(P){
+  const checks = [], ck = (name, ok, detail) => (checks.push({name, ok, detail}), ok);
+  const sb = P.spell, ct = P.cantrip, ft = P.feat;
+  if (!ck('G1 counts', sb.length===2 && new Set(sb).size===2 && ct && ft, `level 4 gives 1 feat, 2 spellbook spells and 1 cantrip; got ${new Set(sb).size} spell(s), ${ct?1:'no'} cantrip, ${ft?1:'no'} feat`)) return checks;
+  const missing = [ft, ...sb, ct].filter(k => !OB[k]);
+  if (!ck('G2 source', !missing.length, missing.length ? `not recorded in the store: ${missing.join(', ')} (only SRD rows, or a house row the GM approved)` : 'every pick is an SRD 5.2.1 row')) return checks;
+  const fo = OB[ft]; if (!ck('G3 feat prerequisites', fo.kind==='feat' && fo.eligible, fo.why.join('; '))) return checks;
+  const bad = [...sb.map(k => [k, 'spell']), [ct, 'cantrip']].filter(([k, want]) => !OB[k].eligible || OB[k].kind!==want);
+  if (!ck('G4 spell eligibility', !bad.length, bad.length ? bad.map(([k]) => `${NAME(k)}: ${OB[k].why[0]}`).join('; ') : 'all on the Wizard list, at a level you have slots for, not already known')) return checks;
+  const vis = new Set(visibleProblems('tamsin').map(p => p.id)), leak = (P.evidence||[]).filter(e => !vis.has(e));
+  if (!ck('G5 knowledge scope', !leak.length, leak.length ? `cites ${leak.length} row(s) outside Tamsin's scope (not shown)` : 'every cited row is visible to Tamsin Reed')) return checks;
+  ck('G6 no overwrite', true, 'level-3 rows stay; level-4 rows are added beside them, dated session 10');
+  return checks;
+}
+async function runGate(P){
+  openInsp(); const box = $('#insp');
+  box.innerHTML = `<div class="insp"><h4>The gate</h4><div class="small">A level-up is a proposal. It reaches the GM's desk only if every check passes; the first failure stops it (pilot rule).</div><div id="gchecks" style="margin-top:10px"></div><div id="gres"></div></div>`;
+  const checks = gate(P);
+  for (const c of checks){ $('#gchecks').insertAdjacentHTML('beforeend', `<div class="chk run" id="gc"><span class="i">◐</span><div><b>${esc(c.name)}</b><div class="small">${esc(c.detail)}</div></div></div>`); await sleep(380); const el = $('#gc'); el.id = ''; el.className = 'chk ' + (c.ok ? 'ok' : 'bad'); el.querySelector('.i').textContent = c.ok ? '✓' : '✗'; }
+  const ok = checks.length===6 && checks.every(c => c.ok);
+  if (ok){
+    const p = {id:'LU-' + (state.proposals.length + 1), kind:'levelup', status:'proposed', picks:JSON.parse(JSON.stringify(P)), by:'Tamsin (player)', at:'after session 9', checks};
+    state.proposals.push(p);
+    $('#gres').innerHTML = `<div class="note">Passed. Proposal <b>${p.id}</b> is on the GM's desk with ${P.evidence.length} cited rows. Your sheet shows it as <i>proposed</i> until the GM approves it.</div><button class="btn" data-tab-go="desk">Open the Decision desk</button>`;
+  } else $('#gres').innerHTML = `<div class="why">Stopped at <b>${esc(checks[checks.length-1].name)}</b>. Nothing was written. Change the pick and propose again.</div>`;
+  renderAll(); return ok;
+}
+function evidenceFor(P){ return [...new Set([P.feat, ...P.spell, P.cantrip].flatMap(id => OB[id] ? rankOne(id, 'tamsin').hits.map(h => h.p.id) : []))]; }
+
+// ------------------------------------------------------------ character sheet (rows, never overwritten)
+function curSheet(){ const s = Object.fromEntries(M.sheet.map(r => [r.attr, r.value])); state.applied.filter(r => !['spellbook','cantrip','feat'].includes(r.attr)).forEach(r => s[r.attr] = r.value); return s; }
+function sheetHist(attr){ return [...M.sheet.filter(r => r.attr===attr).map(r => ({value:r.value, session:r.session})), ...state.applied.filter(r => r.attr===attr).map(r => ({value:r.value, session:r.session}))]; }
+const modOf = v => Math.floor((v - 10)/2), sgn = n => (n>=0?'+':'') + n;
+function proposedRows(){ const p = state.proposals.find(p => p.kind==='levelup' && p.status==='proposed'); return p ? applyRows(p.picks) : []; }
+function applyRows(P){
+  const s = curSheet(), rows = [['level', 4], ['feat', P.feat.slice(5)]];
+  const o = OB[P.feat];
+  if (o.srd.key==='ability-score-improvement'){ const sub = M.feat_options.find(f => f.id===P.feat).sub; sub.split('/').forEach(part => { const [ab, n] = part.split('+'); rows.push([ab, s[ab] + +n]); }); }
+  const con = (rows.find(r => r[0]==='con')||[0, s.con])[1], m = modOf(con);
+  rows.push(['hp_max', 6 + m + 3*(4 + m)]);
+  P.spell.forEach(k => rows.push(['spellbook', k])); rows.push(['cantrip', P.cantrip]);
+  return rows.map(([attr, value]) => ({attr, value, session:10}));
+}
+function renderSheet(){
+  const s = curSheet(), prop = Object.fromEntries(proposedRows().filter(r => !['spellbook','cantrip'].includes(r.attr)).map(r => [r.attr, r.value]));
+  const chg = a => state.applied.some(r => r.attr===a), was = a => { const h = sheetHist(a); return h.length>1 ? h[h.length-2].value : null; };
+  const pb = 2, intm = modOf(s.int), dc = 8 + pb + intm;
+  const pdc = prop.int ? 8 + pb + modOf(prop.int) : null;
+  const ab = ['str','dex','con','int','wis','cha'].map(a => `<div class="ab${chg(a)?' chg':''}${prop[a]!=null?' prop':''}">${chg(a)?`<span class="was">${was(a)}</span>`:''}<small>${a}</small><div class="m">${sgn(modOf(s[a]))}</div><div class="s">${s[a]}${prop[a]!=null?` → <b style="color:var(--prop)">${prop[a]}</b>`:''}</div></div>`).join('');
+  const st = (lab, v, a, pv) => `<div class="stat${a && chg(a)?' chg':''}${pv!=null?' prop':''}"><b>${v}${pv!=null?` <span style="color:var(--prop);font-size:14px">→ ${pv}</span>`:''}</b><small>${lab}</small></div>`;
+  const pend = proposedRows(), pendSp = pend.filter(r => r.attr==='spellbook').map(r => r.value), pendCt = pend.filter(r => r.attr==='cantrip').map(r => r.value);
+  const newSp = state.applied.filter(r => r.attr==='spellbook').map(r => r.value), newCt = state.applied.filter(r => r.attr==='cantrip').map(r => r.value);
+  const spl = (k, how, sess, cls) => `<div class="spl ${cls||''}"><span class="lv">${SP[k].level}</span><a href="#" data-opt="${k}">${esc(SP[k].name)}</a>${SP[k].concentration?'<span class="bdg conc">C</span>':''}${SP[k].ritual?'<span class="bdg rit">R</span>':''}<span class="s">${esc(how)} · ${sess?'S'+sess:'creation'}${cls==='prop'?' · proposed':''}</span></div>`;
+  const feats = [...M.sheet.filter(r => r.attr==='feat').map(r => ({v:r.value, s:r.session, how:'Sage background'})), ...state.applied.filter(r => r.attr==='feat').map(r => ({v:r.value, s:r.session, how:'level 4'}))];
+  const pendFeat = pend.find(r => r.attr==='feat');
+  const hist = [...state.applied.map(r => ({...r, ap:'approved'})), ...pend.map(r => ({...r, ap:'proposed'}))];
+  $('#v-sheet').innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><h2>Character sheet</h2><span class="small">Generated from the store's rows. Every value carries the session that set it; a change is a new row beside the old one.</span></div>
+  <div class="sheet"><div class="top"><div><div class="nm">${esc(s.name)}</div><div class="sub">${esc(s.species)} ${esc(s.class)} (${esc(s.subclass)}) · ${esc(s.background)} · level <b>${s.level}</b>${prop.level?` <span class="bdg prop">→ ${prop.level} proposed</span>`:''}</div></div><span class="sp" style="flex:1"></span><div class="stats">${st('HP max', s.hp_max, 'hp_max', prop.hp_max)}${st('AC', s.ac)}${st('Spell save DC', dc, 'int', pdc!=null && pdc!==dc ? pdc : null)}${st('Spell attack', sgn(pb + intm), 'int', prop.int && modOf(prop.int)!==intm ? sgn(pb + modOf(prop.int)) : null)}${st('Gold', s.gold_gp + ' GP')}</div></div>
+  <div class="grid">${ab}</div>
+  <div class="cols"><div><h3>Spellbook</h3>${M.spellbook.map(x => spl(x.key, x.how, x.session)).join('')}${newSp.map(k => spl(k, 'level 4', 10, 'new')).join('')}${pendSp.map(k => spl(k, 'level 4', 10, 'prop')).join('')}
+    <h3>Always prepared</h3>${M.always_prepared.map(x => spl(x.key, 'Magic Initiate (Wizard)', x.session)).join('')}</div>
+    <div><h3>Cantrips</h3>${M.cantrips.map(x => spl(x.key, x.how==='class'?'Wizard':'Magic Initiate (Wizard)', x.session)).join('')}${newCt.map(k => spl(k, 'level 4', 10, 'new')).join('')}${pendCt.map(k => spl(k, 'level 4', 10, 'prop')).join('')}
+    <h3>Feats</h3>${feats.map(f => `<div class="spl ${f.s===10?'new':''}"><a href="#" data-opt="feat:${f.v}">${esc(NAME('feat:' + f.v))}</a><span class="s">${f.how} · ${f.s?'S'+f.s:'creation'}</span></div>`).join('')}${pendFeat?`<div class="spl prop">${esc(NAME('feat:' + pendFeat.value))}<span class="s">level 4 · proposed</span></div>`:''}
+    <h3>Slots</h3><div class="small">Level 1: ${M.slots[String(Math.min(4, s.level))]['1']} · Level 2: ${M.slots[String(Math.min(4, s.level))]['2']}${prop.level?` → ${M.slots['4']['2']}`:''}</div>
+    <h3>Changes</h3><div class="hist">${hist.length ? hist.map(r => `<div class="h"><span>S${r.session}</span><span>${esc(r.attr)} ${r.attr==='spellbook'||r.attr==='cantrip'||r.attr==='feat' ? '+ ' + esc(NAME(r.attr==='feat'?'feat:' + r.value:r.value)) : `<s>${esc(String((sheetHist(r.attr).slice(-2)[0]||{}).value ?? curSheet()[r.attr]))}</s> → ${esc(String(r.value))}`}</span><span class="bdg ${r.ap==='approved'?'ok':'prop'}">${r.ap}</span></div>`).join('') : '<div class="small">No changes since level 3 (session 5).</div>'}</div></div></div>
+  <div class="attr" style="margin-top:12px">${esc(M.srd.attribution)}</div></div>`;
+}
+
+// ------------------------------------------------------------ campaign timeline (lens-filtered)
+function renderCampaign(){
+  const gm = state.viewer==='gm', vis = new Set(visibleProblems(state.viewer, true).map(p => p.id));
+  const tag = s => ({rumour:'<span class="bdg prop">rumour</span>', disproved:'<span class="bdg no">disproved</span>', canon:'<span class="bdg ok">canon</span>', house_rule:'<span class="bdg rit">house rule</span>'})[s];
+  let h = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h2>Campaign</h2><span class="small">The campaign history half of the store, through ${gm?'the GM\'s':'Tamsin\'s'} lens.</span></div>`;
+  h += gm ? `<div class="note gm">GM view: rows in purple are GM-only or scoped to one character. Tamsin's lens never shows them.</div>` : `<div class="note">Tamsin's lens: GM secrets and rows scoped to other characters are absent, not hidden. Titles, tooltips and links are built from the filtered rows.</div>`;
+  h += '<div class="timeline">';
+  for (const s of M.sessions){
+    const encs = M.encounters.filter(e => e.session===s.n), claims = M.claims.filter(c => c.session===s.n && (gm || c.scope==='party')), loot = M.loot.filter(l => l.session===s.n);
+    h += `<div class="sess"><div class="card"><div class="hd"><span class="small">S${s.n} · ${s.date}</span><b>${esc(s.title)}</b></div><div style="margin:3px 0 5px">${esc(s.recap)}</div>`;
+    for (const e of encs){
+      const ps = M.problems.filter(p => p.enc===e.id && vis.has(p.id));
+      h += `<div style="margin:6px 0 2px"><b>${esc(e.title)}</b> <span class="small">${esc(e.place)} · ${e.foes.map(([k, n]) => `${n}× <a href="#" data-mon="${k}">${esc(MON[k].name)}</a>`).join(', ') || 'no fight'} · ${esc(e.outcome)}${e.rounds?' · ' + e.rounds + ' rounds':''}</span></div>`;
+      h += ps.map(p => p.scope!=='party' ? `<div class="gmrow">${esc(p.scope)} only · ${esc(M.tags[p.tag])}: ${esc(p.detail)}</div>` : `<div class="prob"><span class="bdg">${esc(M.tags[p.tag])}</span>${tag(p.status)}<span>${esc(p.detail)}</span>${p.hp?`<span class="small">−${p.hp} HP</span>`:''}</div>`).join('');
+    }
+    h += claims.map(c => c.scope==='gm' ? `<div class="gmrow">GM only · ${esc(c.text)}</div>` : `<div class="claim">${tag(c.status)} ${c.status==='disproved'?`<s>${esc(c.text)}</s> <span class="small">(we believed this in session ${c.session})</span>`:esc(c.text)} <span class="small">· ${esc(c.teller)}</span></div>`).join('');
+    h += loot.filter(l => gm || l.holder==='tamsin' || true).map(l => `<div class="claim">🎒 <b>${esc(l.item)}</b> <span class="small">· ${esc(l.holder)} · ${esc(l.note)}</span></div>`).join('');
+    h += '</div></div>';
+  }
+  if (gm) h += `<div class="sess"><div class="card" style="border-color:#d6c8ea"><div class="hd"><span class="small">next arc</span><b>GM prep</b></div>${M.problems.filter(p => !p.enc).map(p => `<div class="gmrow">${esc(p.detail)}</div>`).join('')}</div></div>`;
+  $('#v-campaign').innerHTML = h + '</div>';
+}
+
+// ------------------------------------------------------------ decision desk
+function deskItems(){ return [...state.proposals.filter(p => p.status==='proposed'), ...M.links.filter(l => linkAp(l)==='proposed')]; }
+function renderDesk(){
+  const gm = state.viewer==='gm', lv = state.proposals.filter(p => p.kind==='levelup');
+  const pl = M.links.filter(l => linkAp(l)==='proposed');
+  let h = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><h2>Decision desk</h2><span class="small">Proposals wait here until a person decides. The approved value stays current until then.</span></div>`;
+  if (!gm) h += `<div class="note">You're viewing as Tamsin, so you can propose but not approve. In this demo, switch <b>Viewing as</b> to GM to play the GM.</div>`;
+  h += `<div class="desk"><h3>Level-ups</h3>${lv.map(p => `<div class="item levelup"><div class="hd"><b>${p.id}: Tamsin → level 4</b><span class="bdg ${p.status==='approved'?'ok':p.status==='returned'?'no':'prop'}">${p.status}</span><span class="small">${esc(p.by)} · ${esc(p.at)}</span></div>
+    <div style="margin-top:5px">${[p.picks.feat, ...p.picks.spell, p.picks.cantrip].map(id => `<span class="chip dimension">${esc(NAME(id))}</span>`).join('')}</div>
+    <div class="small" style="margin-top:4px">Gate: ${p.checks.map(c => (c.ok?'✓ ':'✗ ') + c.name).join(' · ')} · cites ${p.picks.evidence.length} rows</div>
+    ${p.status==='proposed' ? `<div class="act">${gm ? `<button class="btn gm" data-approve="${p.id}">Approve and write to the sheet</button><button class="btn" data-return="${p.id}">Send back</button>` : '<span class="small">Waiting for your GM.</span>'}</div>` : ''}</div>`).join('') || '<div class="small">None yet. Pick on the Level up tab and press Propose.</div>'}
+    <h3>Links the AI drafted <span class="small">(${pl.length} proposed)</span></h3><div class="small" style="margin-bottom:6px">Each says an option would have answered a problem, and quotes the SRD text it rests on. Proposed links already count (dashed); approving one can change what counts as already covered.</div>
+    ${pl.map(l => `<div class="item"><div class="hd"><b>${esc(NAME(l.option))}</b> → <span class="bdg">${esc(M.tags[l.tag])}</span><span class="bdg prop">proposed · ${esc(l.by)}</span></div><div class="small" style="margin-top:3px">SRD: “${esc(l.why)}”</div>${gm?`<div class="act"><button class="btn small gm" data-lap="${l.option}>${l.tag}">Approve</button><button class="btn small" data-lrej="${l.option}>${l.tag}">Reject</button></div>`:''}</div>`).join('')}
+    <h3>Rejected, kept beside the rows</h3>${M.rejected.map(r => `<div class="item"><div class="hd"><b>${esc(NAME(r.option))}</b> → <span class="bdg">${esc(r.tag)}</span><span class="bdg no">rejected</span></div><div class="small" style="margin-top:3px">${esc(r.why)}</div></div>`).join('')}
+  </div>`;
+  $('#v-desk').innerHTML = h;
+}
+function approve(id){
+  const p = state.proposals.find(x => x.id===id); if (!p) return;
+  const recheck = gate(p.picks); if (!recheck.every(c => c.ok)){ toast('The gate re-ran at approval and failed; nothing written.'); return; }
+  applyRows(p.picks).forEach(r => state.applied.push({...r, approval:'approved', decided_by:'GM'}));
+  p.status = 'approved'; state.picks = {feat:null, spell:[], cantrip:null}; state.sugg.clear();
+  document.body.classList.remove('insp-on'); toast('Approved. Level-4 rows written beside the level-3 rows.'); switchTab('sheet'); levelBurst();
+}
+
+function levelBurst(){
+  const d = document.createElement('div'); d.id = 'burst';
+  d.innerHTML = `<div class="b1">LEVEL 4</div><div class="b2">Tamsin Reed · Wizard (Evoker)</div>` + Array.from({length:26}, (_, i) => `<i style="--a:${i*360/26}deg;--d:${120 + (i%5)*40}px;--h:${[45,260,160,320,200][i%5]}"></i>`).join('');
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+}
+
+// ------------------------------------------------------------ inspector: field pages and SRD rows
+function md(t){
+  const lines = String(t).split('\n'); let out = '', tbl = [];
+  const inline = s => esc(s).replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+  const flush = () => { if (tbl.length){ out += '<table>' + tbl.filter(r => !/^\|\s*-/.test(r)).map(r => '<tr>' + r.split('|').slice(1, -1).map(c => `<td>${inline(c.trim())}</td>`).join('') + '</tr>').join('') + '</table>'; tbl = []; } };
+  for (const l of lines){ if (l.startsWith('|')){ tbl.push(l); continue; } flush(); if (l.trim()) out += `<p>${inline(l.replace(/^- /, '• '))}</p>`; }
+  flush(); return out;
+}
+function openInsp(){ document.body.classList.add('insp-on'); }
+function inspField(id){
+  const f = FB[id]; if (!f) return; openInsp();
+  const sample = M.rows.filter(r => (id==='tag' && r.attr==='tag') || (id==='scope' && r.scope!=='party') || (id==='status' && r.status!=='canon') || (id==='session' && r.entity.startsWith('session:')) || (id==='approval' && r.attr==='helps_with') || (id==='option' && false)).filter(r => state.viewer==='gm' || r.scope==='party' || r.scope==='tamsin').slice(0, 14);
+  $('#insp').innerHTML = `<div class="insp"><div style="display:flex;gap:8px;align-items:center"><span class="role ${f.role}">${f.role==='dimension'?'D':f.role==='measure'?'Σ':'F'}</span><h4>${esc(f.name)}</h4><button class="btn small mbtn" data-close style="margin-left:auto">Close</button></div>
+  <dl class="kv"><dt>Role</dt><dd>${f.role}</dd><dt>Grain</dt><dd>${esc(Array.isArray(f.facts)?f.facts.join(', '):f.facts)}</dd><dt>Source</dt><dd>${f.source.map(s => `<span class="bdg" style="background:${SRC[s][1]}22;color:${SRC[s][1]}">${SRC[s][0]}</span>`).join(' ')}</dd><dt>Approval</dt><dd><span class="bdg ok">${f.approval}</span></dd><dt>Folder</dt><dd>${esc(f.folder)}</dd></dl>
+  <p>${esc(f.definition)}</p>${f.how?`<p><b>How to use.</b> ${esc(f.how)}</p>`:''}${f.caveat?`<div class="cav" style="background:var(--prop-soft);color:var(--prop);padding:7px 9px;border-radius:7px">${esc(f.caveat)}</div>`:''}
+  ${M.pairings.filter(p => p.from===id || p.to===id).map(p => `<div class="small" style="margin-top:6px">${esc(FB[p.from].name)} <b>${p.kind.replace('_',' ')}</b> ${esc(FB[p.to].name)}: ${esc(p.reason)}</div>`).join('')}
+  ${f.role==='dimension' ? `<h3>Values, through your lens</h3><div class="bars" style="display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;font-size:12px">${(distr(f)||[]).map(([v, n], i, a) => `<span>${esc(v)}</span><div style="height:9px;border-radius:2px;background:var(--accent);width:${100*n/a[0][1]}%"></div><span>${n}</span>`).join('')}</div>` : ''}
+  ${sample.length ? `<h3>Store rows behind it</h3><div class="rowlist">${sample.map(r => `<div>${esc(r.entity)} · ${esc(r.attr)} = ${esc(String(r.value).slice(0, 48))} · ${esc(r.approval)} · ${esc(r.scope)}</div>`).join('')}</div>` : ''}</div>`;
+}
+function inspOption(id){
+  const o = OB[id]; if (!o){ return; } openInsp();
+  const r = rankOne(id), s = o.srd;
+  const facts = o.kind==='feat' ? [['Category', o.cat + ' feat'], ['Prerequisite', (s.prerequisites||[]).join('; ') || 'none'], ['Repeatable', s.repeatable?'yes':'no']] : [['Level', LEVEL_WORD(s.level)], ['School', s.school], ['Casting time', s.castingTime], ['Range', s.range ? s.range + ' ft' : s.rangeKind], ['Concentration', s.concentration?'yes':'no'], ['Ritual', s.ritual?'yes':'no'], ['Classes', s.classes.join(', ')]];
+  $('#insp').innerHTML = `<div class="insp"><div style="display:flex;gap:8px;align-items:center"><h4>${esc(o.label)}</h4><button class="btn small mbtn" data-close style="margin-left:auto">Close</button></div>
+  <div class="small">SRD 5.2.1 row · ${o.eligible?'<span class="bdg ok">eligible at level 4</span>':'<span class="bdg no">not eligible</span>'} ${known(id)?'<span class="bdg">already known</span>':''}</div>
+  <dl class="kv">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  <div class="small" style="margin-bottom:8px"><b>Prerequisite check:</b> ${esc(o.why.join('; '))}</div>
+  ${o.eligible && r.hits.length ? `<h3>Why it ranks: ${r.new} new, ${r.helped} would have helped</h3>${r.hits.map(h => `<div class="chk ${h.covered?'':'ok'}"><span class="i">${h.covered?'=':'✓'}</span><div><b>${h.p.session?'Session ' + h.p.session:'GM prep'}</b> · ${esc(M.tags[h.p.tag])}<div class="small">${esc(h.p.detail)}</div><div class="small">Link ${h.ap==='approved'?'approved by the GM':'proposed by the AI'} · SRD: “${esc(h.l.why)}”${h.covered?' · already covered by something you have':''}</div></div></div>`).join('')}` : ''}
+  ${r.rum.length ? `<div class="note">Also matches a rumour, not counted: ${r.rum.map(h => esc(h.p.detail) + ' (' + esc(h.p.teller) + ')').join('; ')}</div>` : ''}
+  <h3>Rules text</h3><div class="srdtext">${md(s.text)}</div><div class="attr">${esc(M.srd.attribution)}</div>
+  ${o.eligible && !known(id) ? `<div style="margin-top:10px"><button class="btn pri" data-pick="${id}">${isPicked(id)?'Picked ✓':'Pick ' + esc(o.label)}</button></div>` : ''}</div>`;
+}
+function inspMonster(k){
+  const m = MON[k]; openInsp();
+  $('#insp').innerHTML = `<div class="insp"><div style="display:flex;gap:8px;align-items:center"><h4>${esc(m.name)}</h4><button class="btn small mbtn" data-close style="margin-left:auto">Close</button></div><div class="small">SRD 5.2.1 stat block · ${esc(m.size)} ${esc(m.type)} · AC ${m.ac} · HP ${m.hp} · CR ${m.cr}</div><div class="srdtext" style="margin-top:8px">${m.traits.map(t => `<p><b><i>${esc(t.name)}.</i></b> ${md(t.text).replace(/^<p>|<\/p>$/g, '')}</p>`).join('')}</div><div class="attr">${esc(M.srd.attribution)}</div></div>`;
+}
+function inspIntro(){
+  $('#insp').innerHTML = `<div class="insp"><h4>What this is</h4><p>A second DERPYbase Studio example: a semantic layer over one tabletop campaign. It holds two halves in one store:</p>
+  <p><b>Campaign history</b> (invented): Tamsin's sheet, nine sessions, eight encounters, 18 problems the party hit, rumours, loot and GM prep, each row with its session, knowledge scope and status.</p>
+  <p><b>Rules</b>: ${M.srd.spells.length} spells, ${M.srd.feats.length} feats, ${M.srd.monsters.length} monsters and the wizard features from the SRD 5.2.1, and nothing outside it.</p>
+  <p>The semantic layer joins them: “would this option have helped?” is a measure over option-to-problem links, each quoting the SRD text it rests on.</p>
+  <h3>The refusals this keeps</h3><p>• GM secrets never reach a player's view, ranking or tooltip. The filter runs first.<br>• A rumour isn't canon, so it never scores.<br>• A feat the SRD doesn't hold is “not recorded”, not described from memory.<br>• A level-up is a proposal; the sheet changes only when the GM approves, and old values stay as history.</p>
+  <div class="attr">${esc(M.srd.attribution)}</div></div>`;
+}
+
+// ------------------------------------------------------------ the AI, step by step through the UI
+const AG = {running:false, stop:false, speed:1};
+const sleep = ms => new Promise(r => setTimeout(r, ms / AG.speed));
+function agentPlan(ask){
+  const q = ask.toLowerCase(), nonsrd = NON_SRD.filter(n => q.includes(n));
+  const wantF = /feat|asi|ability/.test(q) || nonsrd.length > 0, wantS = /spell|cantrip|book/.test(q), both = (!wantF && !wantS) || (wantF && wantS);
+  const steps = [];
+  const S = (op, say, x = {}) => steps.push({op, say, ...x});
+  S('note', `Reading Tamsin's sheet: Wizard 3, going to 4. The SRD 5.2.1 Wizard Features table says level 4 brings Ability Score Improvement (a feat), a fourth cantrip, two spellbook spells and a third level 2 slot.`);
+  S('lens', state.viewer==='gm' ? `You're viewing as the GM, so GM-only rows are in play. For a player-facing answer I'd switch to Tamsin's lens first.` : `Filter first: viewing as Tamsin, so GM prep and rows scoped to other characters are removed before anything is counted.`);
+  nonsrd.forEach(n => S('refuse', `Not recorded: “${n.replace(/\b\w/g, c => c.toUpperCase())}” isn't among the SRD 5.2.1 rows in this store, so I won't describe or rank it from memory. If your table uses it, your GM can add it as a house row with its source, and it goes through the same checks.`));
+  S('clear', 'New tile: what hurt us, session by session.');
+  S('add', 'Add Session.', {id:'session'}); S('add', 'Add Problem.', {id:'tag'}); S('add', 'Add HP lost: it colours the grid.', {id:'hp_lost'}); S('add', 'Add Problems hit, so problems that cost no HP still show.', {id:'problems'});
+  S('filter', 'Add Canon only: a rumour is not something that happened.', {id:'f_canon'});
+  S('viz', 'Show it as a heat grid.', {viz:'heat'});
+  S('pin', 'Pin it.', {title:'What hurt us, session by session', why:'canon problems from the GM recaps', wide:true});
+  if (wantF || both){
+    S('clear', 'New tile: feats you qualify for.');
+    S('add', 'Add Option.', {id:'option'}); S('add', 'Add New coverage.', {id:'new_cov'}); S('add', 'Add Would have helped. The dictionary says it needs Canon only, which comes along.', {id:'helped'});
+    S('filter', 'Filter: Feats only.', {id:'f_feat'});
+    S('note', `I'm not adding Eligible only: ${M.feat_options.filter(f => !f.eligible).length} feats fail their SRD prerequisites, and the reason is part of the answer (Grappler needs Str or Dex 13; Tamsin has 8 and 12).`);
+    S('viz', 'Show them as option cards.', {viz:'cards'});
+    S('pin', 'Pin it.', {title:'Feat (pick 1)', why:'ranked by new coverage', wide:true});
+  }
+  if (wantS || both){
+    S('clear', 'New tile: two spells for the spellbook.');
+    S('add', 'Add Option.', {id:'option'}); S('add', 'Add New coverage.', {id:'new_cov'}); S('add', 'Add Would have helped.', {id:'helped'});
+    S('filter', 'Filter: Spellbook spells only.', {id:'f_spell'}); S('filter', 'Filter: Eligible only (level 1–2, Wizard list).', {id:'f_eligible'}); S('filter', 'Filter: Not already known.', {id:'f_unknown'});
+    S('viz', 'Option cards.', {viz:'cards'});
+    S('note', `Shatter is an Evocation spell and an obvious Evoker pick, but bunched-up foes are already covered by Thunderwave and Burning Hands, so it scores no new coverage. It's still there to pick.`);
+    S('note', `Misty Step would have stopped the spy in session 2, but you already own a Spell Scroll of it (session 6). Copying it costs 4 hours and 100 GP; you have 140 GP. Cheaper than a level-up pick.`);
+    S('pin', 'Pin it.', {title:'Spellbook (pick 2, level 1–2)', why:'ranked by new coverage; scroll and concentration notes from the store', wide:true});
+    S('clear', 'New tile: one cantrip.');
+    S('add', 'Add Option.', {id:'option'}); S('add', 'Add New coverage.', {id:'new_cov'}); S('add', 'Add Would have helped.', {id:'helped'});
+    S('filter', 'Filter: Cantrips only.', {id:'f_cantrip'}); S('filter', 'Filter: Not already known.', {id:'f_unknown'});
+    S('viz', 'Option cards.', {viz:'cards'});
+    S('pin', 'Pin it.', {title:'Cantrip (pick 1)', why:'ranked by new coverage', wide:true});
+  }
+  S('clear', 'Last tile: which new options answer which problems.');
+  S('add', 'Add Problem.', {id:'tag'}); S('add', 'Add Option.', {id:'option'}); S('add', 'Add Would have helped.', {id:'helped'});
+  S('filter', 'Filter: Eligible only.', {id:'f_eligible'}); S('filter', 'Filter: Not already known.', {id:'f_unknown'});
+  S('viz', 'Show it as a Sankey. Dashed bands are links I drafted that the GM hasn\'t approved yet.', {viz:'sankey'});
+  S('pin', 'Pin it.', {title:'Problems → the new options that answer them', why:'AI-drafted links stay proposed until the GM approves', wide:true});
+  S('rumour', `One thing I left out on purpose: a fisherman says the wisps hate fire (session 9). It's a rumour, so it doesn't score. Tick “Show rumours” to see where it would point.`);
+  S('suggest', 'My suggestion, marked on the cards: Alert (you were surprised twice), See Invisibility and Hold Person for the book, Ray of Frost as the cantrip. Copy Misty Step from the scroll. The picks are yours.', {picks:{feat:'feat:alert', spell:['see-invisibility','hold-person'], cantrip:'ray-of-frost'}});
+  return {title: both ? 'level 4 feat and spells' : wantF ? 'level 4 feat' : 'level 4 spells', steps};
+}
+async function flyChip(fromEl, toEl, label){
+  if (!fromEl || !toEl) return;
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const g = document.createElement('div'); g.className = 'ghost'; g.textContent = label; g.style.left = a.left + 'px'; g.style.top = a.top + 'px'; g.style.transitionDuration = (0.5 / AG.speed) + 's';
+  document.body.appendChild(g); await sleep(30); g.style.left = (b.left + 10) + 'px'; g.style.top = (b.top + 22) + 'px'; await sleep(520); g.remove();
+}
+async function runAgent(ask){
+  if (AG.running) return; AG.running = true; AG.stop = false;
+  const plan = agentPlan(ask || ''), steps = plan.steps, log = $('#agentlog'); log.classList.add('on');
+  log.innerHTML = `<div class="hd"><b>AI is building “${esc(plan.title)}”</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Scripted in this draft: planned from your words plus the dictionary's pairings and refusals. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+  $('#agstop').onclick = () => { AG.stop = true; }; $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
+  state.dash = []; switchTab('build');
+  if (window.matchMedia('(max-width: 820px)').matches) document.body.classList.add('drawer');
+  for (let i = 0; i < steps.length && !AG.stop; i++){
+    const st = steps[i];
+    $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<br><code>${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => !['say','picks'].includes(k)))))}</code></span></div>`); log.scrollTop = log.scrollHeight;
+    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.viz = 'table'; renderAll(); await sleep(350); }
+    else if (st.op==='lens'){ $('#lensbox').animate([{boxShadow:'0 0 0 3px #f3c94b'}, {boxShadow:'0 0 0 0 transparent'}], {duration:900/AG.speed}); await sleep(900); }
+    else if (st.op==='add' || st.op==='filter'){
+      const f = FB[st.id], shelf = shelfOf(st.id);
+      if (state.open[f.folder]===false){ state.open[f.folder] = true; renderTree(); }
+      let row = document.querySelector(`#tree .obj[data-id="${st.id}"]`);
+      if (row){ row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(220); row.classList.add('flash'); }
+      await flyChip(row, document.querySelector(`.shelf[data-shelf="${shelf}"]`), f.name);
+      if (!state[shelf].includes(st.id)) state[shelf].push(st.id);
+      if (f.role==='measure') autoPair(st.id);
+      state.sel = st.id; renderAll(); const sh = document.querySelector(`.shelf[data-shelf="${shelf}"]`); sh && sh.classList.add('flash'); await sleep(260);
+    }
+    else if (st.op==='viz'){ if (window.matchMedia('(max-width: 820px)').matches) document.body.classList.remove('drawer'); state.viz = st.viz; renderAll(); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); $('#vizbox') && $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); await sleep(800); }
+    else if (st.op==='pin'){ pin(st.title, {why:st.why, wide:st.wide}); const p = $('#pinbtn'); p && p.classList.add('flash'); await sleep(500); }
+    else if (st.op==='suggest'){ state.sugg = new Set([st.picks.feat, ...st.picks.spell, st.picks.cantrip]); state.picks = JSON.parse(JSON.stringify(st.picks)); await sleep(400); }
+    else await sleep(st.op==='refuse' ? 1400 : 1100);
+    const el = document.getElementById('ags' + i); el && (el.className = 'st done');
+  }
+  AG.running = false; state.ran = true;
+  $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is pinned; edit any tile.' : 'Done. My suggestions are in the tray at the bottom. Change any of them, then press Propose: the gate checks the picks before the GM sees them.'}</span></div>`);
+  log.scrollTop = log.scrollHeight; document.body.classList.remove('drawer');
+  switchTab('level');
+  setTimeout(() => log.classList.toggle('on', false), 9000 / AG.speed);
+}
+
+// ------------------------------------------------------------ wiring
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.toggle('on', false), 2200); }
+function switchTab(t){ state.tab = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-' + t)); renderAll(); $('#center').scrollTop = 0; }
+function renderAll(){
+  renderTree();
+  ({level:renderLevel, build:renderBuild, sheet:renderSheet, campaign:renderCampaign, desk:renderDesk})[state.tab]();
+  $('#deskn').textContent = deskItems().length;
+  $('#lensbox').classList.toggle('gm', state.viewer==='gm');
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-tab-go],[data-add],[data-rm],[data-viz],[data-opt],[data-mon],[data-pick],[data-forcepick],[data-unpick],[data-tedit],[data-tdel],[data-approve],[data-return],[data-lap],[data-lrej],[data-close],[data-fold],.obj,#pinbtn,#askgo,#propose,#fieldsbtn');
+  if (!t) { if (document.body.classList.contains('drawer') && !e.target.closest('.left')) document.body.classList.remove('drawer'); return; }
+  const d = t.dataset;
+  if (d.tab) return switchTab(d.tab);
+  if (d.tabGo) return switchTab(d.tabGo);
+  if (d.fold){ state.open[d.fold] = state.open[d.fold]===false; return renderTree(); }
+  if (d.add){ e.stopPropagation(); addField(d.add); if (state.tab!=='build') switchTab('build'); return; }
+  if (d.rm) return removeField(d.rm);
+  if (d.viz){ state.viz = d.viz; return renderAll(); }
+  if (d.opt){ e.preventDefault(); return inspOption(d.opt); }
+  if (d.mon){ e.preventDefault(); return inspMonster(d.mon); }
+  if (d.pick) return pick(d.pick);
+  if (d.forcepick){ const o = OB[d.forcepick]; if (o.kind==='feat') state.picks.feat = o.id; else if (o.kind==='cantrip') state.picks.cantrip = o.id; else state.picks.spell = [o.id, ...state.picks.spell].slice(0, 2); renderAll(); return runGate({...state.picks, evidence:evidenceFor(state.picks)}); }
+  if (d.unpick) return pick(d.unpick);
+  if (d.tedit){ const sp = state.dash[+d.tedit]; Object.assign(state, {rows:sp.rows.slice(), vals:sp.vals.slice(), filters:sp.filters.slice(), viz:sp.viz}); return switchTab('build'); }
+  if (d.tdel){ state.dash.splice(+d.tdel, 1); return renderAll(); }
+  if (d.approve) return approve(d.approve);
+  if (d.return){ const p = state.proposals.find(x => x.id===d.return); p.status = 'returned'; toast('Sent back to the player. Nothing written.'); return renderAll(); }
+  if (d.lap){ state.linkAp[d.lap] = 'approved'; toast('Link approved'); return renderAll(); }
+  if (d.lrej){ state.linkAp[d.lrej] = 'rejected'; toast('Link rejected; it no longer counts'); return renderAll(); }
+  if (d.close != null){ document.body.classList.remove('insp-on'); return; }
+  if (t.id==='pinbtn'){ pin(); toast('Pinned to Level up'); return; }
+  if (t.id==='askgo') return runAgent($('#ask').value);
+  if (t.id==='propose'){ if (!trayFull()) return; return runGate({...state.picks, evidence:evidenceFor(state.picks)}); }
+  if (t.id==='fieldsbtn'){ e.stopPropagation(); document.body.classList.toggle('drawer'); return; }
+  if (t.classList.contains('obj')){ if (t.dataset.opt) return inspOption(t.dataset.opt); state.sel = t.dataset.id; renderTree(); return inspField(t.dataset.id); }
+});
+document.addEventListener('dblclick', e => { const o = e.target.closest('.obj[data-id]'); if (o){ addField(o.dataset.id); if (state.tab!=='build') switchTab('build'); } });
+document.addEventListener('change', e => {
+  if (e.target.id==='lens'){ state.viewer = e.target.value; document.body.classList.toggle('gmlens', state.viewer==='gm'); renderAll(); toast(state.viewer==='gm' ? 'GM lens: every secret is in play' : "Tamsin's lens: GM and other characters' rows filtered out first"); }
+  if (e.target.id==='rumours'){ state.rumours = e.target.checked; if (state.rumours) state.filters = state.filters; renderAll(); }
+});
+document.addEventListener('keydown', e => { if (e.target.id==='ask' && e.key==='Enter') runAgent(e.target.value); });
+$('#q').addEventListener('input', renderTree);
+// drag fields onto shelves
+document.addEventListener('dragstart', e => { const o = e.target.closest('.obj[data-id]'); if (o){ e.dataTransfer.setData('text/plain', o.dataset.id); hideTip(); } });
+document.addEventListener('dragover', e => { const s = e.target.closest('.shelf'); if (s){ e.preventDefault(); s.classList.add('over'); } });
+document.addEventListener('dragleave', e => { const s = e.target.closest('.shelf'); s && s.classList.remove('over'); });
+document.addEventListener('drop', e => { const s = e.target.closest('.shelf'); if (!s) return; e.preventDefault(); s.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (FB[id]) addField(id); });
+const HOVER = window.matchMedia('(hover: hover)').matches;
+document.addEventListener('mouseover', e => { const o = HOVER && e.target.closest('#tree .obj[data-id]'); if (o){ clearTimeout(tipT); tipT = setTimeout(() => showTip(o), 260); } });
+document.addEventListener('mouseout', e => { if (e.target.closest('#tree .obj[data-id]')){ clearTimeout(tipT); hideTip(); } });
+$('#attrib').innerHTML = `<span class="short">Rules text from the SRD 5.2.1 by Wizards of the Coast LLC, <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC-BY-4.0</a>, <a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">dndbeyond.com/srd</a>. Campaign invented. Draft.</span><span class="long">Rules text: ${esc(M.srd.attribution).replace('https://www.dndbeyond.com/srd', '<a href="https://www.dndbeyond.com/srd" target="_blank" rel="noopener">dndbeyond.com/srd</a>').replace('https://creativecommons.org/licenses/by/4.0/legalcode', '<a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC-BY-4.0</a>')} Campaign, characters and links are invented. Draft, not reviewed.</span>`;
+inspIntro(); renderAll();
+window.__studio = {state, rankOne, rcmp, OPTS, gate, runAgent, visibleProblems, AG};
+</script>
+</body>
+</html>

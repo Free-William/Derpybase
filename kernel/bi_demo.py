@@ -52,7 +52,8 @@ def receipt_md(r):
     out = ["# Compatibility receipt: %s" % {"powerbi": "Power BI", "tableau": "Tableau"}[r["target"]], "",
            "%s · audience %s%s" % (r["by"], r["audience"], " · SYNTHETIC data" if r["synthetic"] else ""), "",
            "| Native | Presentation fallback | Blocked |", "|---|---|---|",
-           "| %(native)d | %(fallback)d | %(blocked)d |" % r["counts"], "", r["tested"], ""]
+           "| %(native)d | %(fallback)d | %(blocked)d |" % r["counts"], "", r["tested"], "",
+           "Evidence ladder (BEAST-Claude 413): " + " → ".join("%s (%s)" % (e["rung"], e["status"]) for e in r.get("evidence", [])), ""]
     for status, title in (("blocked", "Blocked (left out of the file)"), ("fallback", "Presentation fallback"), ("native", "Native")):
         rows = [i for i in r["items"] if i["status"] == status]
         if rows:

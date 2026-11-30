@@ -92,6 +92,8 @@ Run in a Claude Code cloud container on 2026-11-30, **not** the team's WebAssemb
 - A **DAX reference check** (ours): every `'Table'[Column]` and `[Measure]` in the exported DAX names an object in the model.
 - The **SQL gathering pack** actually runs (against SQLite, with the `sqlite` dialect), its results ingest into a profile, and the synthetic data built from it keeps the top value share within 6 points and every number inside the gathered range.
 
+Each receipt carries BEAST-Claude 413's evidence ladder: **valid** → **opens with no dialog** → **every page draws correctly** → **the published web view draws correctly**. Only the first rung is marked *checked*; the other three say *not yet* until someone climbs them in the real tool.
+
 **Not checked:**
 - **Not opened** in Power BI Desktop, Tableau Desktop, Tabular Editor, Fabric or Tableau Server. Schema-valid is the first step only (Codex 929).
 - **No DAX or Tableau calculation evaluated.** TOM's `Validate()` doesn't parse DAX; there is no DAX engine or Tableau engine here. `witness.json` holds the numbers to compare once someone opens the files.
@@ -140,6 +142,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 6. **Live connections:** XMLA for Power BI (read the model directly instead of a file) and VizQL Data Service for Tableau (profile a published data source without SQL).
 7. **Reverse-import into the store:** admit an imported model's fields as proposed `field:` rows with origin `observed` and source `import:<file>`, so Studio can open it on the decision desk (the IR → store step isn't written yet).
 8. Codex 929's remaining cases: the narrower-audience recheck and the anchor-date boundary.
+9. **BEAST-Claude 413's ground truth** (arrived while this was being written): its Tableau traps (an all-null calc typed as true/false, the 50-column text table, field-only detail lists dropping rows on a multi-table source, list controls ignoring sort, missing manifest feature flags) belong in the exporter's own checks; its warning that shared-dimension fields use a longer tag and some physical fields are filed as measures needs a test against the `.tds` importer, which has only met files it was written alongside; and "two independently written readers must agree on counts" fits the importer as a second reader. Its locked-layer methods (field-check workbook, workbook census, layer history) are the richer gathering pack.
 
 ## Sources
 

@@ -341,6 +341,103 @@ table.res td.n:hover{background:#f4f3ff}
 .drill tr.h td{background:repeating-linear-gradient(135deg,#fff 0 6px,#fdf1ef 6px 9px);color:var(--held)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1c24;color:#fff;border-radius:9px;padding:8px 14px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:120}
 .toast.on{opacity:1}
+
+/* layout: folders left, wide canvas, field pages in a drawer */
+.main{grid-template-columns:310px 1fr 0}
+body.drawer .main{grid-template-columns:310px 1fr 390px}
+.right{display:none;position:relative}
+body.drawer .right{display:block;animation:slidein .18s ease-out}
+@keyframes slidein{from{transform:translateX(30px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){body.drawer .right{animation:none}}
+.drawerx{position:sticky;top:0;float:right;margin:8px 8px 0 0;border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:26px;z-index:3}
+/* rich tooltips */
+.tip{position:fixed;z-index:90;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.22);padding:12px 13px;font-size:12px;display:none}
+.tip.on{display:block;animation:pop .12s ease-out}
+.tip h6{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
+.tip .m{color:var(--ink2);margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tip .row2{display:flex;gap:10px;align-items:center;margin:6px 0}
+.tip .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+.tip .vr{display:grid;grid-template-columns:12px 1fr 90px 40px;gap:6px;align-items:center;margin:2px 0}
+.tip .vr .b{height:9px;border-radius:2px}
+.tip .vr .c{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.tip .stack{display:flex;height:12px;border-radius:3px;overflow:hidden;margin-top:3px}
+.tip .stack i{display:block;height:100%}
+.tip .acts{display:flex;gap:6px;margin-top:10px}
+.tip .acts button{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:3px 8px;font-size:11.5px}
+.tip .cav{border-left:3px solid #e6b34f;padding-left:7px;color:var(--ink2);margin-top:8px}
+.tip .kpi{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+/* drag reorder */
+.obj.dropbefore{box-shadow:inset 0 2px 0 var(--accent)}
+.folder>.fh.dropin{background:var(--accent-soft)}
+.cust input,.cust textarea,.cust select{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12.5px;margin-bottom:6px}
+.cust label{font-size:11px;color:var(--muted)}
+/* key set */
+.keyset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:10px}
+.keyset h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+.keyset h4 .tall{font-size:10px;text-transform:none;letter-spacing:0;background:#eee9ff;color:#3b2e95;border-radius:4px;padding:0 5px}
+.kcond{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.kcond select{border:1px solid var(--line);border-radius:6px;padding:3px 5px;font-size:12px;background:#fafaf8}
+.kcond .op{font-weight:700;color:#3b2e95;width:72px}
+.kres{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px}
+.kres .kb{flex:1;max-width:260px;height:10px;background:#f0efeb;border-radius:5px;overflow:hidden}
+.kres .kb i{display:block;height:100%;background:#6b4fd8}
+.kres .keys{color:var(--muted);font-family:var(--mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+/* dashboard + agent */
+.dash{padding:16px 18px 60px}
+.dashhead{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.dashhead h2{margin:0;font-size:20px}
+.ask{display:flex;gap:6px;flex:1;min-width:320px}
+.ask input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+.tile h5{margin:0 0 2px;font-size:13.5px}
+.tile .meta{font-size:11px;color:var(--muted);margin-bottom:6px}
+.tile .tb{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.tile .tb button{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;padding:1px 6px}
+.tile table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.tile td,.tile th{padding:3px 6px;border-bottom:1px solid var(--line2);text-align:right}
+.tile td:first-child,.tile th:first-child{text-align:left}
+.tile.new{animation:pop .3s ease-out}
+.ghost{position:fixed;z-index:110;pointer-events:none;background:#fff;border:1px solid var(--accent);border-radius:7px;padding:3px 8px;font-size:12.5px;box-shadow:0 8px 20px rgba(75,63,209,.3);transition:left .5s cubic-bezier(.3,.7,.2,1),top .5s cubic-bezier(.3,.7,.2,1)}
+.agentlog{position:fixed;left:326px;bottom:14px;width:520px;max-height:42vh;overflow:auto;background:#16161c;color:#e9e9f2;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:10px 12px;font-size:12px;z-index:105;display:none}
+.agentlog.on{display:block}
+.agentlog .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.agentlog .hd b{font-size:12.5px}
+.agentlog .hd button{margin-left:auto;background:#2c2c38;border:1px solid #3a3a48;color:#ddd;border-radius:6px;font-size:11px;padding:1px 7px}
+.agentlog .st{padding:3px 0;border-top:1px solid #2a2a35;display:flex;gap:8px}
+.agentlog .st .n{color:#8a8aa0;width:22px;flex:none}
+.agentlog .st code{color:#b9a8ff;font-size:11px}
+.agentlog .st.now{color:#fff}
+.agentlog .st.done{color:#a9a9b8}
+.flash{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px rgba(75,63,209,.7)}100%{box-shadow:0 0 0 0 rgba(75,63,209,0)}}
+
+/* time-layered Sankey: translucent 3D layers, mouse wheel moves through time */
+.s3d{position:relative;user-select:none}
+.s3bar{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.s3bar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 9px;font-size:12px}
+.s3bar .s3now{font-size:18px;color:#4b3fd1;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.s3bar input[type=range]{width:110px;vertical-align:middle}
+.s3stage{position:relative;height:400px;margin:18px 70px 10px;transform-style:preserve-3d;transform:perspective(1900px) rotateX(13deg) rotateY(-13deg);cursor:ns-resize}
+.s3l{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.7,.2,1),opacity .45s;background:rgba(255,255,255,.45);border:1px solid rgba(75,63,209,.2);border-radius:10px;padding:4px 6px}
+.s3l.front{background:#fff;box-shadow:0 22px 50px rgba(40,30,120,.2);border-color:rgba(75,63,209,.35)}
+.s3l svg{width:100%;height:100%}
+.s3l:not(.front) .lbl3{display:none}
+.s3l:not(.front) path{opacity:.55}
+.s3t{display:flex;gap:2px;align-items:flex-end;height:46px;margin:0 70px 4px}
+.s3t span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:9.5px;text-align:center;color:var(--muted);cursor:pointer}
+.s3t i{display:block;height:calc(var(--h) * .62);min-height:2px;background:#cfcfe6;border-radius:2px 2px 0 0;margin-bottom:2px}
+.s3t span.on i{background:#4b3fd1}
+.s3t span.on{color:#4b3fd1;font-weight:700}
+.s3t span.inc i{background:repeating-linear-gradient(135deg,#d8d8de 0 3px,#f2f2f5 3px 6px)}
+.s3t span.on.inc i{background:repeating-linear-gradient(135deg,#4b3fd1 0 3px,#a99ff0 3px 6px)}
+.s3stage.wheeling::after{content:'🖱 ⇅';position:absolute;right:-56px;top:46%;font-size:22px;transform:translateZ(80px);animation:pop .3s}
+.tile{overflow:hidden}
+.agentlog{left:auto!important;right:14px}
+.tile .s3stage{height:250px;margin:10px 36px 6px}
+.tile .s3t{margin:0 36px 4px}
+.tile [data-cfd]{cursor:pointer}
+.ksexpr{font-family:var(--mono);font-size:11px;color:#3b2e95;background:#f4f1ff;border-radius:6px;padding:3px 7px;margin-top:6px;display:inline-block}
 </style>
 </head>
 <body>
@@ -351,6 +448,7 @@ table.res td.n:hover{background:#f4f3ff}
   <nav id="tabs">
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
+    <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
   </nav>
@@ -358,6 +456,7 @@ table.res td.n:hover{background:#f4f3ff}
   <label style="font-size:12px;color:#bdbdc9">As of
     <select id="cutoff"></select></label>
   <button class="desk" id="cmdbtn" title="Command palette">Search and run <span class="kbd">Ctrl K</span></button>
+  <button class="desk" id="drawerbtn" title="Field pages drawer">Field pages</button>
   <button class="desk" id="deskbtn" title="Proposals you made in this session">Decision desk <b id="deskn">0</b></button>
 </header>
 <div class="main">
@@ -405,6 +504,7 @@ table.res td.n:hover{background:#f4f3ff}
             <input type="range" id="effort" min="0" max="2" step="1" value="2" disabled>
             <span class="lv small" id="effortlbl"></span>
           </div>
+          <button class="chipbtn" id="pin" title="Save this view as a dashboard tile">📌 Pin to dashboard</button>
           <button class="chipbtn" id="clear">Clear</button>
         </div>
         <div class="shelves">
@@ -412,6 +512,7 @@ table.res td.n:hover{background:#f4f3ff}
           <div class="shelf" data-shelf="vals"><h4>Values · measures</h4><div class="chips" id="sh-vals"></div></div>
           <div class="shelf" data-shelf="filters"><h4>Filters · predefined conditions</h4><div class="chips" id="sh-filters"></div></div>
         </div>
+        <div class="keyset" id="keyset"></div>
         <div class="lane on" id="lane"><div class="nodes" id="nodes"></div></div>
         <div class="synth-banner" id="synthbanner"></div>
         <div class="warns" id="warns"></div>
@@ -438,6 +539,15 @@ table.res td.n:hover{background:#f4f3ff}
         <div id="mapbody"></div>
       </div>
     </div>
+    <!-- DASHBOARD -->
+    <div class="view" id="v-dash"><div class="dash">
+      <div class="dashhead"><h2>Dashboard</h2>
+        <div class="ask"><input id="askq" placeholder="Ask the AI to build a dashboard, e.g. &quot;cost and utilization for Medicare Advantage&quot;"><button class="btn" id="askbtn">Build it in front of me</button></div>
+      </div>
+      <div class="small" id="dashnote" style="margin-bottom:10px">Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</div>
+      <div id="dashfocus"></div>
+      <div class="tiles" id="tiles"></div>
+    </div></div>
     <!-- STUDIO -->
     <div class="view" id="v-studio">
       <div class="studio">
@@ -475,12 +585,14 @@ table.res td.n:hover{background:#f4f3ff}
     <div class="view" id="v-bar"><div class="barpage" id="barpage"></div></div>
   </section>
 
-  <aside class="pane right" id="wiki"></aside>
+  <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
 </div>
 </div>
 
 <div class="cmdk" id="cmdk"><div class="box"><input id="cmdq" placeholder="Add a field, switch a view, change the cutoff, run a preset…" autocomplete="off"><div class="list" id="cmdlist"></div><div class="foot"><span>↑↓ move</span><span>Enter run</span><span>Esc close</span><span style="margin-left:auto">Ctrl+Z undo · / search</span></div></div></div>
 <div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+<div class="agentlog" id="agentlog"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
 <script>
 'use strict';
@@ -507,7 +619,7 @@ const state = {
   lens:'folders', sort:'curated', q:'',
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
-  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'table', compare:'', showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{}
+  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{}
 };
 
 // ------------------------------------------------------------ dimension getters per fact (the join graph, executable)
@@ -577,11 +689,14 @@ function runQuery(){
   const base = [...new Set(meas.flatMap(id => MEAS[id].ratio ? MEAS[id].ratio : [id]))];
   const facts = [...new Set(base.map(id => MEAS[id].fact))];
   const steps = [], sums = {}, keys = new Map(), heldBy = {};
+  const KS = evalKeyset();
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
+  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${KS.size} member keys, semi-joined into every fact that carries member_key`);
   steps.push(`Knowledge clock: loads learned by ${M.cutoffs[state.cutoff].as_of_utc.slice(0,10)} (${state.cutoff}), service window ${M.cutoffs[state.cutoff].window.join(' to ')}`);
   for (const fact of facts){
     let rows = factRows(fact), n0 = rows.length;
     for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
+    if (KS && fact!=='intake') rows = rows.filter(r => KS.has(r.member_key));
     const okDims = dims.filter(d => DIM[d][fact]);
     steps.push(`${fact}: ${n0} rows, ${rows.length} after filters, grouped by ${okDims.map(d=>FB[d].name).join(', ') || 'nothing'}`);
     for (const r of rows){
@@ -601,6 +716,7 @@ function runQuery(){
   if (claimMeas.length){
     held = factRows('claim_held');
     for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes('claim_held')) held = held.filter(r => fl.test('claim_held', r)); }
+    if (KS) held = held.filter(r => KS.has(r.member_key));
     for (const h of held){
       const kv = dims.map(d => DIM[d].claim_held ? DIM[d].claim_held[1](h) : null);
       const k = JSON.stringify(kv); heldBy[k] = (heldBy[k]||0) + 1;
@@ -652,6 +768,7 @@ function plan(Q){
     {surface:'claim_event (tall, partitioned)', eligible: Q.facts.includes('claim_event'), reason:'always eligible for claim measures; slowest'},
     {surface:'wide_view v_claim_wide', eligible:false, reason:'not generated yet: the planner proposes it after repeated provider queries'},
   ];
+  if (evalKeyset() && s.tier!=='exploration') s = {...s, surface: s.surface + ' + keyset semi-join', why: s.why + ' The key set is resolved first on the tall side (an inverted attribute index), then joined into the facts by member_key.'};
   return {served_by:s, alternatives:alts, steps:Q.steps};
 }
 
@@ -756,6 +873,53 @@ function heatCol(p){ // white -> #a50f15
   return `rgb(${a.map((x,i) => Math.round(x + (b[i]-x)*t)).join(',')})`;
 }
 function stakeLabel(S, v){ const r = S.rate[v]; if (r==null) return 'no cost data'; return (S.kind==='pmpm' ? '$' + (r/100).toFixed(2) + ' PMPM' : '$' + fmtN.format(Math.round(r/100)) + ' paid per claim') + ` · ${Math.round(100*S.pct[v])}th percentile`; }
+
+// ------------------------------------------------------------ hybrid key filter: Boolean sets over the tall side's attribute -> value -> keys index
+const KEY_ATTRS = {payer:'Payer', plan:'Plan or aid category', age_band:'Age band', dual:'Coverage overlap', cost_band:'Cost band (derived)', dx:'Diagnosis', bill_kind:'Bill kind', specialty:'Specialty', provider:'Billing provider', claim_status:'Claim status', hold:'Held (any reason)'};
+function keyIndex(){
+  const ck = state.cutoff; if (keyIndex.cache[ck]) return keyIndex.cache[ck];
+  const idx = {}; const add = (a, v, k) => { if (!k) return; ((idx[a] = idx[a] || {})[v] = idx[a][v] || new Set()).add(k); };
+  const mm = factRows('member_month'), ce = factRows('claim_event'), hd = factRows('claim_held');
+  mm.forEach(r => { add('payer', r.payer, r.member_key); add('plan', r.plan, r.member_key); add('age_band', r.age_band, r.member_key); add('dual', r.dual, r.member_key); });
+  ce.forEach(r => { add('dx', r.dx ? r.dx + ' ' + (r.dx_desc||'').slice(0,28) : '(none)', r.member_key); add('bill_kind', r.bill_kind, r.member_key); add('specialty', r.specialty, r.member_key); add('provider', r.provider, r.member_key); add('claim_status', r.status, r.member_key); });
+  hd.forEach(r => add('hold', r.hold, r.member_key));
+  (M.holds_detail.eligibility || []).forEach(h => add('hold', h.code, h.entity));
+  // derived attribute: cost band from settled paid per member month
+  const paid = {}, mmc = {}; ce.forEach(r => paid[r.member_key] = (paid[r.member_key]||0) + r.paid); mm.forEach(r => mmc[r.member_key] = (mmc[r.member_key]||0) + r.mm_any);
+  const ranked = Object.keys(mmc).map(k => [k, (paid[k]||0)/mmc[k]]).sort((a,b) => b[1]-a[1]);
+  ranked.forEach(([k, v], i) => { const q = i / ranked.length; add('cost_band', !paid[k] ? 'no paid claims' : q < .1 ? 'top 10%' : q < .25 ? 'next 15%' : q < .75 ? 'middle 50%' : 'bottom 25%', k); });
+  const all = new Set(mm.map(r => r.member_key));
+  return keyIndex.cache[ck] = {idx, all};
+}
+keyIndex.cache = {};
+function evalKeyset(){
+  if (!state.keyset.length) return null;
+  const {idx, all} = keyIndex(); let cur = null;
+  for (const c of state.keyset){
+    const set = c.value==='*any*' ? new Set(Object.values(idx[c.attr]||{}).flatMap(s => [...s])) : (idx[c.attr]||{})[c.value] || new Set();
+    if (cur === null) cur = c.op==='AND NOT' ? new Set([...all].filter(k => !set.has(k))) : new Set(set);
+    else if (c.op==='AND') cur = new Set([...cur].filter(k => set.has(k)));
+    else if (c.op==='OR') cur = new Set([...cur, ...set]);
+    else cur = new Set([...cur].filter(k => !set.has(k)));
+  }
+  return cur;
+}
+function ksText(){ return state.keyset.map((c, i) => { const atom = c.value==='*any*' ? `has(${c.attr})` : c.attr==='hold' ? `held(member)` + (c.value ? '' : '') : `${c.attr}=${/^[\w.-]+$/.test(c.value) ? c.value : "'" + c.value + "'"}`; const op = i===0 ? (c.op==='AND NOT' ? 'not ' : '') : c.op==='AND' ? ' and ' : c.op==='OR' ? ' or ' : ' and not '; return op + atom; }).join(''); }
+function renderKeyset(){
+  const {idx, all} = keyIndex(), set = evalKeyset();
+  const valsFor = a => Object.entries(idx[a]||{}).sort((x,y) => y[1].size - x[1].size).map(([v,s]) => [v, s.size]);
+  const h = state.keyset.map((c, i) => `<div class="kcond" data-i="${i}">
+      <select data-f="op" class="op">${(i===0 ? ['WHERE','WHERE NOT'] : ['AND','OR','AND NOT']).map(o => `<option${(i===0 ? (c.op==='AND NOT'?'WHERE NOT':'WHERE') : c.op)===o?' selected':''}>${o}</option>`).join('')}</select>
+      <select data-f="attr">${Object.entries(KEY_ATTRS).map(([a,l]) => `<option value="${a}"${c.attr===a?' selected':''}>${l}</option>`).join('')}</select>
+      <span class="small">has value</span>
+      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(any)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${n}</option>`).join('')}</select>
+      <button class="x" data-krm="${i}" title="Remove">×</button></div>`).join('');
+  const n = set ? set.size : all.size;
+  $('#keyset').innerHTML = `<h4>Key set <span class="tall">tall side · Boolean over attribute values</span><span style="flex:1"></span><button class="chipbtn" id="kadd" style="text-transform:none;letter-spacing:0">+ condition</button>${state.keyset.length?'<button class="chipbtn" id="kclear" style="text-transform:none;letter-spacing:0">Clear</button>':''}</h4>
+    ${h || '<div class="hint">No key filter. Add a condition to pick members by any attribute value (for example, cost band = top 10% AND coverage overlap = multiple payers). The key set then filters every fact on the star side.</div>'}
+    ${state.keyset.length ? `<div class="ksexpr" title="The same expression in key_filter's text grammar (PR 1)">key_filter(member, "${esc(ksText())}")</div>` : ''}
+    ${set ? `<div class="kres"><b>${n}</b> of ${all.size} members<span class="kb"><i style="width:${100*n/all.size}%"></i></span><span class="keys">${[...set].sort().slice(0,14).join(' ')}${n>14?' …':''}</span></div>` : ''}`;
+}
 
 // ------------------------------------------------------------ colour helpers
 function famOf(f){ return (f.source_family||[]).length ? f.source_family : ['NONE']; }
@@ -870,10 +1034,10 @@ function objHTML(f, depth){
   const hc = holdCount(f.id), c = compat(f), w = weight(f);
   const cls = ['obj', 'w'+w, 'st-'+(f.status==='built' ? f.approval : f.status), hc?'has-holds':'', !c.ok?'faded':'', state.sel===f.id?'sel':''].join(' ');
   const title = [f.meaning, !c.ok ? '\n\nFaded: ' + c.why : ''].join('');
-  return `<div class="${cls}" style="--d:${depth}" data-id="${f.id}" draggable="true" title="${esc(title)}">
+  return `<div class="${cls}" style="--d:${depth}" data-id="${f.id}" draggable="true" data-why="${esc(c.ok ? '' : c.why)}">
     <span class="sb">${stripeHTML(f)}</span>
     <span class="role r-${f.role}">${ROLE_CH[f.role]}</span>
-    <span class="nm">${esc(f.name)}</span>
+    <span class="nm">${esc(f.caption || f.name)}</span>
     ${treeCapable(f.id) ? `<span class="hier" title="Tree-capable: ${esc(parentOf(f.id) ? FB[parentOf(f.id)].name+' › '+f.name : f.name+' › '+childrenOf(f.id).map(c=>FB[c].name).join(', '))} (from the metadata relationship rows)">⑂</span>` : ''}
     ${f.sensitivity==='restricted' ? '<span class="badge b-lock" title="Restricted: refused at read without authorization">🔒</span>' : ''}
     ${hc && state.enc.holds ? `<span class="badge b-held" title="${hc} held at ${state.cutoff}">⏸ ${hc}</span>` : ''}
@@ -906,7 +1070,7 @@ function legendHTML(){
 // ------------------------------------------------------------ shelves + result
 function chipHTML(id, shelf){
   const f = FB[id]; const c = compat(f);
-  return `<span class="chip${!c.ok || ['deprecated','not_built'].includes(f.status)?' bad':''}" data-id="${id}" data-shelf="${shelf}" title="${esc(c.why||f.meaning)}"><span class="cb">${stripeHTML(f)}</span><span class="role r-${f.role}" style="width:16px;height:16px">${ROLE_CH[f.role]}</span>${esc(f.name)}<button class="x" data-rm="${id}" data-shelf="${shelf}">×</button></span>`;
+  return `<span class="chip${!c.ok || ['deprecated','not_built'].includes(f.status)?' bad':''}" data-id="${id}" data-shelf="${shelf}" title="${esc(c.why||f.meaning)}"><span class="cb">${stripeHTML(f)}</span><span class="role r-${f.role}" style="width:16px;height:16px">${ROLE_CH[f.role]}</span>${esc(f.caption || f.name)}<button class="x" data-rm="${id}" data-shelf="${shelf}">×</button></span>`;
 }
 function addToCanvas(id){
   const f = FB[id]; if (!f) return;
@@ -916,7 +1080,7 @@ function addToCanvas(id){
 }
 // ------------------------------------------------------------ undo / redo: every canvas change is a snapshot
 const HIST = {stack:[], i:-1, restoring:false};
-const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare'];
+const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset'];
 function snapshot(){
   if (HIST.restoring) return;
   const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]])));
@@ -964,6 +1128,8 @@ function renderBuild(){
   for (const fid of state.filters){ const fl = FILT[fid]; const skip = Q.facts.filter(x => !fl.applies.includes(x)); if (skip.length) W.push(['info', `${FB[fid].name} doesn't apply to ${skip.join(', ')}; it was applied to the other facts only.`]); }
   for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted') W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]);
   const inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m,v]) => v==='incomplete' && m>=M.cutoffs[state.cutoff].window[0] && m<=M.cutoffs[state.cutoff].window[1]).map(([m])=>m);
+  if (state.keyset.length && Q.facts.includes('intake')) W.push(['info', 'Raw intake rows have no member key yet, so the key set does not filter them.']);
+  if (state.keyset.length && synth) W.push(['info', 'The synthetic preview ignores the key set; switch to Live to apply it.']);
   if (Q2) W.push(['info', `Comparing knowledge clocks: each number now, at ${state.cutoff}, and what we knew at ${state.compare}. Late claims, settlements and new holds all show up as changes.${M.cutoffs[state.compare].window.join()!==M.cutoffs[state.cutoff].window.join()?` The service windows differ too (${M.cutoffs[state.compare].window.join(' to ')} against ${M.cutoffs[state.cutoff].window.join(' to ')}), so add Month to separate late-learned claims from newly covered months.`:''} Click any number to see the rows behind it.`]);
   if (inc.length && !state.filters.includes('f_mature') && Q.facts.some(f=>f!=='member_month')) W.push(['info', `${inc.length} service months are incomplete at ${state.cutoff} (${inc[0]} to ${inc[inc.length-1]}; R-LAG-90). They're shown greyed.`, 'add:f_mature', 'Mature months only']);
   $('#warns').innerHTML = W.map(([k,t,act,lab]) => `<div class="warn ${k}"><span class="ic">${k==='refuse'?'⛔':k==='caution'?'⚠':'ℹ'}</span><span>${esc(t)}</span>${act?`<button data-act="${act}">${esc(lab)}</button>`:''}</div>`).join('');
@@ -1012,6 +1178,7 @@ function renderBuild(){
     Numbers are computed live in your browser from the draft store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
   renderLane(Q);
   renderViz(Q);
+  renderKeyset();
 }
 
 // ------------------------------------------------------------ one query, many views: table, bars, pie, tree, Sankey, graph
@@ -1054,8 +1221,9 @@ function renderViz(Q){
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
   if (state.viz==='table') return;
   const D = vizData(Q);
-  const fn = {bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankey, graph:vizGraph}[state.viz];
+  const fn = {bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph}[state.viz];
   $('#vizbox').innerHTML = fn(D) + `<div class="small" style="margin-top:6px">${esc(FB[D.meas].name)}${Q.synthetic?' · SYNTHETIC':''} · ${D.dims.map(d=>FB[d].name).join(' › ')}${D.dims.length>Q.dims.length?' (hierarchy from the metadata rows)':''}</div>`;
+  $$('#vizbox .s3d').forEach(s3dLayout);
 }
 function uniq(a){ return [...new Set(a)]; }
 function vizBars(D){
@@ -1118,13 +1286,13 @@ function vizTree(D){
   draw(root, 0, 0, H, 0);
   return g + '</svg><div class="vlegend"><span>Icicle tree: each column is one level, sized by the measure. Hover any block.</span></div>';
 }
-function vizSankey(D){
-  const W = 800, H = 340, cols = D.dims.length, nw = 14, gap = 6;
+function vizSankey(D, opt={}){
+  const W = 800, H = 340, cols = D.dims.length, nw = 14, gap = 6, top = opt.title ? 30 : 0;
   const colX = i => 20 + i * (W - 160 - nw) / Math.max(1, cols-1);
-  const nodes = D.dims.map((d, i) => { const t = {}; D.rows.forEach(r => t[r.kv[i]] = (t[r.kv[i]]||0) + Math.max(0,r.v)); return Object.entries(t).sort((a,b)=> d==='month'||d==='year' ? a[0].localeCompare(b[0]) : b[1]-a[1]).map(([k,v],j)=>({k,v,j,d})); });
-  const T = D.rows.reduce((a,r)=>a+Math.max(0,r.v),0) || 1;
+  const nodes = D.dims.map((d, i) => { const t = {}; D.rows.forEach(r => t[r.kv[i]] = (t[r.kv[i]]||0) + Math.max(0,r.v)); return Object.entries(t).sort((a,b)=> opt.order ? opt.order[i].indexOf(a[0]) - opt.order[i].indexOf(b[0]) : d==='month'||d==='year' ? a[0].localeCompare(b[0]) : b[1]-a[1]).map(([k,v])=>({k,v,j: opt.order ? opt.order[i].indexOf(k) : 0,d})).map((n,j)=>(opt.order ? n : {...n, j})); });
+  const T = opt.T || D.rows.reduce((a,r)=>a+Math.max(0,r.v),0) || 1;
   const pos = nodes.map((col, i) => { const avail = H - gap*(col.length-1); let y = 0; const m = {}; col.forEach(n => { const h = Math.max(1, avail*n.v/T); m[n.k] = {y, h, out:y, in:y, n}; y += h + gap; }); return m; });
-  let g = `<svg viewBox="0 0 ${W} ${H}">`;
+  let g = `<svg viewBox="0 0 ${W} ${H+top}">` + (opt.title ? `<text x="20" y="22" font-size="20" font-weight="700" fill="#4b3fd1">${esc(opt.title)}</text><text x="${W-10}" y="22" font-size="13" text-anchor="end" fill="#555" class="lbl3">${esc(opt.total||'')}</text>` : '') + `<g transform="translate(0,${top})">`;
   for (let i = 0; i < cols-1; i++){
     const flows = {}; D.rows.forEach(r => { const k = JSON.stringify([r.kv[i], r.kv[i+1]]); flows[k] = (flows[k]||0) + Math.max(0,r.v); });
     Object.entries(flows).sort((a,b)=>b[1]-a[1]).forEach(([k, v]) => {
@@ -1135,8 +1303,42 @@ function vizSankey(D){
       A.out += h; B.in += hb;
     });
   }
-  pos.forEach((m, i) => Object.values(m).forEach(p => { g += `<rect x="${colX(i)}" y="${p.y}" width="${nw}" height="${p.h}" fill="${colorFor(p.n.d, p.n.k, p.n.j)}"><title>${esc(lab(p.n.d,p.n.k))}: ${fmt(D.meas,p.n.v)}</title></rect>`; if (p.h > 9) g += `<text x="${colX(i)+nw+5}" y="${p.y+p.h/2+4}" font-size="11">${esc(lab(p.n.d,p.n.k).slice(0,24))}</text>`; }));
-  return g + '</svg>';
+  pos.forEach((m, i) => Object.values(m).forEach(p => { const pv = opt.prev ? (opt.prev[i+'|'+p.n.k]||0) : null; const dl = pv==null ? '' : ` · ${p.n.v>=pv?'+':'−'}${fmt(D.meas, Math.abs(p.n.v-pv))} vs previous`;
+    g += `<rect x="${colX(i)}" y="${p.y}" width="${nw}" height="${p.h}" fill="${colorFor(p.n.d, p.n.k, p.n.j)}" data-cfd="${p.n.d}" data-cfv="${esc(p.n.k)}"><title>${esc(lab(p.n.d,p.n.k))}: ${fmt(D.meas,p.n.v)}${dl}</title></rect>`; if (p.h > 9) g += `<text class="lbl3" x="${colX(i)+nw+5}" y="${p.y+p.h/2+4}" font-size="11">${esc(lab(p.n.d,p.n.k).slice(0,24))}</text>`; }));
+  return g + '</g></svg>';
+}
+const TIME_DIMS = ['year','month','paid_month'];
+function vizSankeyAny(D){ const ti = D.dims.findIndex(d => TIME_DIMS.includes(d)); return ti>=0 && D.dims.length>=3 ? vizSankey3D(D, ti) : vizSankey(D); }
+function vizSankey3D(D, ti){
+  const tdim = D.dims[ti], per = uniq(D.rows.map(r => r.kv[ti])).sort();
+  const fd = D.dims.filter((_,i) => i!==ti), strip = r => ({kv:r.kv.filter((_,i) => i!==ti), v:r.v});
+  const order = fd.map((d, i) => { const t = {}; D.rows.forEach(r => { const k = strip(r).kv[i]; t[k] = (t[k]||0) + Math.max(0, r.v); }); return Object.entries(t).sort((a,b) => b[1]-a[1]).map(x => x[0]); });
+  const byP = per.map(p => D.rows.filter(r => r.kv[ti]===p).map(strip));
+  const tots = byP.map(rs => rs.reduce((a,r) => a + Math.max(0, r.v), 0)), Tmax = Math.max(...tots, 1), own = state.s3scale==='own';
+  const NT = byP.map(rs => { const m = {}; rs.forEach(r => r.kv.forEach((k,i) => m[i+'|'+k] = (m[i+'|'+k]||0) + Math.max(0, r.v))); return m; });
+  const cur = state.s3cur==null || state.s3cur >= per.length ? per.length-1 : state.s3cur, dep = state.s3depth ?? 1;
+  const inc = p => tdim==='month' && maturityOf(p)==='incomplete';
+  const tn = FB[tdim].name.toLowerCase();
+  return `<div class="s3d" data-cur="${cur}" data-depth="${dep}" data-n="${per.length}">
+    <div class="s3bar"><button data-s3="-1" title="Earlier">◀</button><b class="s3now">${esc(per[cur])}</b><button data-s3="1" title="Later">▶</button>
+      <span class="small">Scroll the mouse wheel over the chart to move through time</span><span style="flex:1"></span>
+      <button data-s3scale title="Shared scale compares size; per-period scale compares the mix">Scale: ${own ? 'each period' : 'shared'}</button><label class="small">Depth <input type="range" min="0" max="2.5" step=".1" value="${dep}" data-s3depth></label><button data-s3play>▶ Play</button></div>
+    <div class="s3stage">${per.map((p, j) => `<div class="s3l" data-p="${esc(p)}">${vizSankey({dims:fd, rows:byP[j], meas:D.meas}, {T: own ? null : Tmax, order, prev: j ? NT[j-1] : null, title: p + (inc(p) ? ' · incomplete' : ''), total: fmt(D.meas, tots[j])})}</div>`).join('')}</div>
+    <div class="s3t">${per.map((p, j) => `<span data-s3go="${j}" style="--h:${(100*tots[j]/Tmax).toFixed(0)}%" class="${inc(p)?'inc':''}" title="${esc(p)}: ${fmt(D.meas, tots[j])}${inc(p)?' (incomplete)':''}"><i></i>${esc(tdim==='month' ? p.slice(2) : p)}</span>`).join('')}</div>
+    <div class="small">${esc(FB[tdim].name)} is a layer, not a column: each period is a translucent copy of the flow${own ? ', each on its own scale, so the mix is comparable (sizes are not)' : ' on one shared scale, so growth and shrinkage read as depth'}. Hover a node in the front layer for its change since the previous period. Hatched periods are incomplete (R-LAG-90).</div></div>`;
+}
+function s3dLayout(el){
+  const cur = +el.dataset.cur, dep = +el.dataset.depth, Ls = el.querySelectorAll('.s3l');
+  Ls.forEach((L, i) => { const d = i - cur, ad = Math.abs(d);
+    L.style.transform = `translate3d(${d*30*dep}px, ${-d*20*dep}px, ${-ad*60*dep}px)`;
+    L.style.opacity = d===0 ? 1 : ad > 5 ? 0 : Math.max(.06, .34 - .055*ad);
+    L.style.zIndex = 50 - ad; L.classList.toggle('front', d===0); });
+  el.querySelectorAll('.s3t span').forEach((x, i) => x.classList.toggle('on', i===cur));
+  el.querySelector('.s3now').textContent = Ls[cur] ? Ls[cur].dataset.p : '';
+}
+function s3dStep(el, dir, abs){
+  const n = +el.dataset.n, c = Math.max(0, Math.min(n-1, abs!=null ? abs : +el.dataset.cur + dir));
+  el.dataset.cur = c; if (el.closest('#vizbox')) state.s3cur = c; s3dLayout(el);
 }
 function vizGraph(D){
   const W = 800, H = 380, cx = W/2, cy = H/2;
@@ -1153,6 +1355,59 @@ function vizGraph(D){
   B.forEach((k,i) => { const [x,y] = P['b'+k], rr = 3+11*Math.sqrt(tot['b'+k]/mx); g += `<rect x="${x-rr}" y="${y-rr}" width="${2*rr}" height="${2*rr}" rx="3" fill="#fff" stroke="#555"><title>${esc(lab(D.dims[1],k))}: ${fmt(D.meas,tot['b'+k])}</title></rect>${B.length<=24?`<text x="${x}" y="${y+rr+11}" font-size="9.5" text-anchor="middle" fill="#555">${esc(lab(D.dims[1],k).slice(0,16))}</text>`:''}`; });
   return g + `</svg><div class="vlegend"><span>Circles: ${esc(FB[D.dims[0]].name)}. Squares: ${esc(FB[D.dims[1]].name)}. Edges are data-driven relationships weighted by ${esc(FB[D.meas].name)}.</span></div>`;
 }
+
+// ------------------------------------------------------------ rich tooltips: every object's tooltip is a small visualization
+function monthlySeries(id){
+  const m = MEAS[id]; if (!m) return null;
+  const months = M.months.filter(x => x >= M.cutoffs[state.cutoff].window[0] && x <= M.cutoffs[state.cutoff].window[1]);
+  const agg = b => { const fact = MEAS[b].fact, out = {}; factRows(fact).forEach(r => { const mo = DIM.month[fact][1](r); out[mo] = (out[mo]||0) + MEAS[b].f(r); }); return out; };
+  if (m.ratio){ const A = agg(m.ratio[0]), B = agg(m.ratio[1]); const out = months.map(mo => [mo, B[mo] ? m.k*(A[mo]||0)/B[mo] : 0]);
+    const sa = months.reduce((a,mo) => a + (A[mo]||0), 0), sb = months.reduce((a,mo) => a + (B[mo]||0), 0); out.total = sb ? m.k*sa/sb : null; return out; }
+  if (!m.fact) return null;
+  const A = agg(id); return months.map(mo => [mo, A[mo]||0]);
+}
+function payerSplit(id){
+  const m = MEAS[id]; const base = m && (m.ratio ? m.ratio[0] : m.fact ? id : null); if (!base) return null;
+  const t = {}; factRows(MEAS[base].fact).forEach(r => t[r.payer] = (t[r.payer]||0) + Math.abs(MEAS[base].f(r)));
+  return PAYERS.map(p => [p, t[p]||0]);
+}
+function tipHTML(f){
+  const why = document.querySelector(`.obj[data-id="${f.id}"]`)?.dataset.why;
+  const hc = holdCount(f.id), cav = (CTX[f.id]||[]).find(c => c.kind==='caveat');
+  let body = '';
+  if (DIM[f.id] && f.role!=='filter'){
+    const pf = profile().fields[f.id], v = pf.values, mx = v[0]?.count || 1, S = state.enc.stakes ? stakes(f.id) : null, restricted = f.sensitivity==='restricted';
+    const states = v.filter(x => /^\(.*\)$/.test(String(x.value)));
+    body += `<div class="row2"><div><div class="kpi">${pf.distinct}</div><div class="small">distinct values</div></div><div><div class="kpi">${fmtN.format(pf.rows)}</div><div class="small">${pf.entity_kind.replace('_',' ')} rows</div></div>${states.length?`<div><div class="kpi" style="color:#6a6458">${states.reduce((a,x)=>a+x.count,0)}</div><div class="small">state cells</div></div>`:''}</div>`;
+    body += `<div class="lbl">Most common values${S?' · cost heat':''}</div>` + v.slice(0, 7).map((x, i) => `<div class="vr"><span class="heat" style="background:${S && S.rate[x.value]!=null ? heatCol(S.pct[x.value]) : 'transparent'};border-color:${S?'rgba(0,0,0,.08)':'transparent'}"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${restricted?'•••':esc(f.id==='payer'?SRC_NAME[x.value]:x.value)}</span><span class="b" style="width:${Math.max(3, 90*x.count/mx)}px;background:${f.id==='payer'?SRC_COL[x.value]:CAT[i%CAT.length]}"></span><span class="c">${(100*x.share).toFixed(x.share<.1?1:0)}%</span></div>`).join('') + (v.length>7 ? `<div class="small">+ ${v.length-7} more</div>` : '');
+  } else if (MEAS[f.id] && !['deprecated','not_built'].includes(f.status)){
+    const ser = monthlySeries(f.id) || (MEAS[f.id].ast ? null : null);
+    let tot = null;
+    if (ser){
+      const W = 312, H = 54, mx = Math.max(...ser.map(x => Math.abs(x[1])), 1), bw = W / ser.length;
+      tot = MEAS[f.id].ratio ? null : ser.reduce((a,x)=>a+x[1],0);
+      body += `<div class="row2"><div><div class="kpi">${fmt(f.id, tot!=null ? tot : ser.total)}</div><div class="small">${tot!=null ? 'total at '+state.cutoff : 'whole window, ratio of sums'}</div></div>${hc?`<div><div class="kpi" style="color:var(--held)">⏸ ${hc}</div><div class="small">held, not in totals</div></div>`:''}</div>`;
+      body += `<div class="lbl">By month · grey = incomplete</div><svg width="${W}" height="${H}">${ser.map(([mo,v],i) => `<rect x="${i*bw+1}" y="${H - (H-4)*Math.abs(v)/mx}" width="${Math.max(1,bw-2)}" height="${(H-4)*Math.abs(v)/mx}" rx="1.5" fill="${maturityOf(mo)==='mature' ? '#4b3fd1' : '#cfcfd8'}"><title>${mo}: ${fmt(f.id, v)}</title></rect>`).join('')}</svg>`;
+    }
+    const sp = payerSplit(f.id);
+    if (sp){ const T = sp.reduce((a,x)=>a+x[1],0)||1; body += `<div class="lbl">Share by payer</div><div class="stack">${sp.map(([p,v]) => `<i style="width:${100*v/T}%;background:${SRC_COL[p]}" title="${SRC_NAME[p]} ${(100*v/T).toFixed(0)}%"></i>`).join('')}</div><div class="small">${sp.map(([p,v]) => `${p} ${(100*v/T).toFixed(0)}%`).join(' · ')}</div>`; }
+    const pf = profile().fields[f.id];
+    if (pf && pf.rows){ body += `<div class="lbl">Per-row distribution</div><div class="small">min ${fmt(f.id,pf.min)} · p25 ${fmt(f.id,pf.p25)} · median ${fmt(f.id,pf.median)} · p75 ${fmt(f.id,pf.p75)} · max ${fmt(f.id,pf.max)}${pf.negative_share?` · ${(100*pf.negative_share).toFixed(1)}% negative`:''}</div>`; }
+  } else if (f.status==='not_built'){ body += `<div class="small">Designed, not built in this draft (${esc(f.came_from)}).</div>`; }
+  return `<h6><span class="role r-${f.role}">${ROLE_CH[f.role]}</span>${esc(f.caption || f.name)}</h6>
+    <div class="pills" style="margin:2px 0">${f.status!=='built'?`<span class="pill rj">${f.status.replace('_',' ')}</span>`:''}<span class="pill ${f.approval==='approved'?'ap':f.approval==='rejected'?'rj':'pr'}">${f.approval}</span>${famOf(f).map(x=>`<span class="pill" style="border-color:${SRC_COL[x]};color:${SRC_COL[x]}">${x}</span>`).join('')}${f.grain?`<span class="pill">${esc(f.grain)}</span>`:''}</div>
+    <div class="m">${esc(f.description || f.meaning)}</div>${body}
+    ${why ? `<div class="cav" style="border-color:var(--held)">${esc(why)}</div>` : cav ? `<div class="cav">${esc(cav.text)}</div>` : ''}
+    <div class="acts"><button data-ta="page">Field page</button>${MEAS[f.id]&&f.status==='built'?'<button data-ta="rows">Rows behind it</button>':''}<button data-ta="add">Add to canvas</button>${DIM[f.id]?'<button data-ta="values">All values</button>':''}</div>`;
+}
+const TIP = {t:null, id:null, over:false};
+function showTip(el){
+  const f = FB[el.dataset.id]; if (!f) return;
+  const tip = $('#tip'); TIP.id = f.id; tip.innerHTML = tipHTML(f);
+  const r = el.getBoundingClientRect(); tip.classList.add('on');
+  const h = tip.offsetHeight; tip.style.left = (r.right + 10) + 'px'; tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top - 20)) + 'px';
+}
+function hideTip(){ clearTimeout(TIP.t); setTimeout(() => { if (!TIP.over) $('#tip').classList.toggle('on', false); }, 120); }
 
 // ------------------------------------------------------------ drill: the rows behind any number
 function drill(k, m){
@@ -1185,6 +1440,141 @@ function drill(k, m){
   $('#wiki').innerHTML = h;
 }
 
+// ------------------------------------------------------------ dashboards: tiles are saved canvas specs, rendered by the same engine
+function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
+function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
+  if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
+function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
+function pin(title){
+  const spec = specOf(); spec.title = title || tileTitle(spec); spec.id = Date.now() + Math.random();
+  state.dash.push(spec); $('#dashn').textContent = state.dash.length; toast('Pinned: ' + spec.title); return spec;
+}
+function tileBody(spec){
+  return withSpec(spec, () => {
+    const Q = runQuery(), P = plan(Q);
+    let body = '';
+    const opts = vizOptions(Q); const ok = opts.find(o => o[0]===spec.viz && o[2]);
+    if (spec.viz!=='table' && ok){ const D = vizData(Q); body = ({bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph})[spec.viz](D); }
+    else {
+      const meas = Q.meas;
+      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':fmt(m, val(Q,m,r.k))}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
+    }
+    const held = Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
+    return {body, meta:`${P.served_by.surface} · ${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`};
+  });
+}
+function renderDash(){
+  const F = state.dashFocus;
+  $('#dashfocus').innerHTML = F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
+  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t); return `<div class="tile${t.fresh?' new':''}" data-ti="${i}"><div class="tb"><button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="meta">${esc(b.meta)}</div>${b.body}</div>`; }).join('') || '<div class="hint">No tiles yet.</div>';
+  state.dash.forEach(t => t.fresh = false);
+  $$('#tiles .s3d').forEach(s3dLayout);
+}
+
+// ------------------------------------------------------------ the AI builds dashboards through the UX, step by step
+// Scripted in this draft: plans come from keywords plus the dictionary's pairings and refusals.
+// A real agent would emit the same step protocol: add_field, set_filter, set_keyset, set_viz, pin.
+function agentPlan(ask){
+  const q = ask.toLowerCase(), plan = {title:'', tiles:[]};
+  if (/sankey|flow/.test(q) && /time|year|month|over/.test(q)) return {title:'cost by category, flowing through time', tiles:[{special:'s3d', title:'Cost by category over time', rows:['payer','bill_kind','specialty'], vals:['paid'], viz:'sankey', why:'A three-step flow: payer, then category of service, then specialty.'}]};
+  const payerF = /medicare|advantage|heronwood/.test(q) ? 'HW' : /medicaid|east calder/.test(q) ? 'EC' : /commercial|bluebonnet/.test(q) ? 'BB' : null;
+  const T = (title, rows, vals, viz, why, extra={}) => plan.tiles.push({title, rows, vals, viz, why, ...extra});
+  const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /member|enrol|population|age/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q);
+  const any = wantCost || wantUtil || wantMem || wantQ || wantHigh;
+  plan.title = (payerF ? SRC_NAME[payerF] + ': ' : '') + (any ? [wantCost&&'cost', wantUtil&&'utilization', wantMem&&'membership', wantQ&&'data quality', wantHigh&&'high-cost members'].filter(Boolean).join(', ') : 'cost and utilization overview');
+  if (wantCost || !any){ T('PMPM trend by payer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Paid and member months by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
+  if (wantUtil || !any){ T('Claims from payer to status', ['payer','claim_status'], ['claim_events'], 'sankey', 'A flow shows where volume ends up, paid or not.'); }
+  if (wantMem || !any){ T('Cost by age band', ['age_band'], ['pmpm','mm_any'], 'table', 'Age band carries cost heat, so the costly bands stand out.'); }
+  if (wantHigh){ T('High-cost members by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Key set on the tall side: cost band = top 10%.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); T('Where high-cost members get care', ['specialty','provider'], ['paid'], 'tree', 'Same key set, as a tree from the declared hierarchy.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); }
+  if (wantQ){ T('What settlement changed', ['payer'], ['raw_paid','paid'], 'table', 'Raw rows against settled positions, for reconciliation.'); T('Held chains by payer', ['payer'], ['held_chains','held_amount'], 'table', 'Held is a real answer; show it.'); }
+  if (payerF) plan.tiles.forEach(t => t.filtersExtra = payerF==='HW' ? ['f_hw'] : []);
+  if (/provider/.test(q)) plan.refusals = ['PMPM by provider was not built: member months have no provider, and attribution is stage C.'];
+  return plan;
+}
+function agentSteps(plan){
+  const steps = [];
+  for (const t of plan.tiles.filter(t => t.special==='s3d')){
+    steps.push({op:'clear', say:`New tile: ${t.title}. ${t.why}`});
+    steps.push({op:'set_scale_silent', scale:'shared', quiet:true});
+    steps.push({op:'add_field', id:'payer', say:'Add Payer: where the money comes from.'});
+    steps.push({op:'add_field', id:'bill_kind', say:'Add Bill kind: the category of service.'});
+    steps.push({op:'add_field', id:'specialty', say:'Add Specialty: where the money lands.'});
+    steps.push({op:'add_field', id:'paid', say:'Add Paid amount (settled). It is additive, so it can flow; PMPM could not.'});
+    steps.push({op:'set_viz', viz:'sankey', say:'Show it as a Sankey: payer, then category, then specialty.'});
+    steps.push({op:'add_field', id:'year', say:'Drop in Year. Time does not become another column: each year becomes a translucent layer behind the flow, on one shared scale.'});
+    steps.push({op:'note', say:'Two years is coarse, and 2025 is only half a year. Adjust: swap Year for Month.'});
+    steps.push({op:'remove_field', id:'year', say:'Remove Year.'});
+    steps.push({op:'add_field', id:'month', say:'Add Month: eighteen layers. Incomplete months are hatched on the time ruler.'});
+    steps.push({op:'set_scale', scale:'own', say:'One inpatient stay in 2024-09 dwarfs every other month on a shared scale. Adjust: give each month its own scale to compare the mix (the button flips back to compare size).'});
+    steps.push({op:'set_depth', depth:1.4, say:'Spread the layers a little so the depth reads.'});
+    for (let k = 0; k < 9; k++) steps.push({op:'scroll', dir:-1, say: k===0 ? 'Scroll back through time with the mouse wheel…' : '', quiet:k>0});
+    steps.push({op:'note', say:'2024-09: the East Calder inpatient stay makes the facility branch swell, then it shrinks back.'});
+    for (let k = 0; k < 4; k++) steps.push({op:'scroll', dir:1, say: k===0 ? '…and forward again.' : '', quiet:k>0});
+    steps.push({op:'pin', title:t.title, say:'Pin to the dashboard. The tile keeps the time layers and the wheel.'});
+  }
+  for (const t of plan.tiles.filter(t => !t.special)){
+    steps.push({op:'clear', say:`New tile: ${t.title}. ${t.why}`});
+    if (t.keyset) t.keyset.forEach(k => steps.push({op:'set_keyset', cond:k, say:`Key set on the tall side: ${KEY_ATTRS[k.attr]} = ${k.value}.`}));
+    for (const d of t.rows) steps.push({op:'add_field', id:d, say:`Add ${FB[d].name}.`});
+    for (const m of t.vals){
+      steps.push({op:'add_field', id:m, say:`Add ${FB[m].name}: ${FB[m].approval==='approved'?'approved':'proposed'}, grain ${FB[m].grain||'derived'}.`});
+      PAIRS.filter(p => p.from===m && (p.kind==='needs' || p.kind==='use_with') && FB[p.to].role==='filter').forEach(p => steps.push({op:'set_filter', id:p.to, say:`Add ${FB[p.to].name}, because the dictionary says ${FB[m].name} ${p.kind.replace('_',' ')} it: ${p.reason}`}));
+      PAIRS.filter(p => p.from===m && p.kind==='avoid_with').forEach(p => { if (t.rows.includes(p.to)) steps.push({op:'note', say:`Skipping ${FB[p.to].name}: ${p.reason}`}); });
+    }
+    (t.filtersExtra||[]).forEach(fid => steps.push({op:'set_filter', id:fid, say:`Filter: ${FB[fid].name}.`}));
+    steps.push({op:'set_viz', viz:t.viz, say:`Show it as ${({bars:'stacked bars',table:'a table',sankey:'a Sankey',tree:'a tree',pie:'a donut',graph:'a node graph'})[t.viz]}.`});
+    steps.push({op:'pin', title:t.title, say:'Pin to the dashboard.'});
+  }
+  (plan.refusals||[]).forEach(r => steps.push({op:'note', say:r}));
+  return steps;
+}
+const AG = {running:false, stop:false, speed:1};
+const sleep = ms => new Promise(r => setTimeout(r, ms / AG.speed));
+async function flyChip(fromEl, toEl, label){
+  if (!fromEl || !toEl) return;
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const g = document.createElement('div'); g.className = 'ghost'; g.textContent = label; g.style.left = a.left + 'px'; g.style.top = a.top + 'px';
+  g.style.transitionDuration = (0.5 / AG.speed) + 's';
+  document.body.appendChild(g); await sleep(30); g.style.left = (b.left + 10) + 'px'; g.style.top = (b.top + 22) + 'px'; await sleep(520); g.remove();
+}
+async function runAgent(ask){
+  if (AG.running) return; AG.running = true; AG.stop = false;
+  const plan = agentPlan(ask || 'cost and utilization overview'), steps = agentSteps(plan);
+  const log = $('#agentlog'); log.classList.add('on');
+  log.innerHTML = `<div class="hd"><b>AI is building “${esc(plan.title)}”</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Scripted in this draft: planned from your words plus the dictionary's pairings and refusals. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+  $('#agstop').onclick = () => { AG.stop = true; }; $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
+  switchTab('build');
+  const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<br><code>${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
+  for (let i = 0; i < steps.length && !AG.stop; i++){
+    const st = steps[i]; add(st, i);
+    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; renderBuild(); await sleep(350); }
+    else if (st.op==='set_keyset'){ $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
+    else if (st.op==='add_field' || st.op==='set_filter'){
+      const f = FB[st.id]; const shelf = f.role==='measure' ? 'vals' : f.role==='filter' ? 'filters' : 'rows';
+      let row = document.querySelector(`#tree .obj[data-id="${st.id}"]`);
+      if (row){ row.closest('.folder.closed') && (state.open = {}, renderTree(), row = document.querySelector(`#tree .obj[data-id="${st.id}"]`)); row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(250); row.classList.add('flash'); }
+      await flyChip(row, document.querySelector(`.shelf[data-shelf="${shelf}"]`), f.caption || f.name);
+      if (!state[shelf].includes(st.id)) state[shelf].push(st.id);
+      state.sel = st.id; renderBuild(); renderTree(); await sleep(250);
+    }
+    else if (st.op==='remove_field'){ const c = document.querySelector(`.chip[data-id="${st.id}"]`); c && c.classList.add('flash'); await sleep(400); ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==st.id)); state.s3cur = null; renderBuild(); await sleep(300); }
+    else if (st.op==='set_depth'){ const el = $('#vizbox .s3d'); const from = state.s3depth ?? 1; for (let k = 1; k <= 6; k++){ state.s3depth = from + (st.depth-from)*k/6; if (el){ el.dataset.depth = state.s3depth; const r = el.querySelector('[data-s3depth]'); r && (r.value = state.s3depth); s3dLayout(el); } await sleep(70); } await sleep(300); }
+    else if (st.op==='set_scale_silent'){ state.s3scale = st.scale; }
+    else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
+    else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
+    else if (st.op==='set_viz'){ state.viz = st.viz; renderBuild(); $('#vizbox').scrollIntoView({block:'start', behavior:'smooth'}); const b = document.querySelector(`#vizbar [data-viz="${st.viz}"]`); b && b.classList.add('flash'); await sleep(700); }
+    else if (st.op==='pin'){ const sp = pin(st.title); sp.fresh = true; $('#pin').classList.add('flash'); await sleep(600); $('#pin').classList.toggle('flash', false); }
+    else await sleep(500);
+    const el = document.getElementById('ags'+i); el && (el.className = 'st done');
+    if (st.op==='clear') state.s3cur = null;
+  }
+  AG.running = false;
+  $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
+  log.scrollTop = log.scrollHeight;
+  switchTab('dash');
+  setTimeout(() => log.classList.toggle('on', false), 6000 / AG.speed);
+}
+
 // ------------------------------------------------------------ command palette
 const PRESETS = [
   {n:'PMPM by payer and month', rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'], viz:'table'},
@@ -1197,6 +1587,12 @@ const PRESETS = [
 ];
 function commands(){
   const out = [];
+  out.push({k:'Ask AI', t:'Flex: cost-by-category Sankey, then add time as 3D layers you scroll with the mouse wheel', run:() => runAgent('cost by category sankey over time')});
+  out.push({k:'Ask AI', t:'Build a cost and utilization dashboard, step by step', run:() => runAgent('cost and utilization overview')});
+  out.push({k:'Ask AI', t:'Build a high-cost member dashboard for Medicare Advantage', run:() => runAgent('high-cost members medicare advantage cost')});
+  out.push({k:'Ask AI', t:'Build a data quality dashboard', run:() => runAgent('data quality holds reconcile')});
+  out.push({k:'Preset', t:'High-cost members with coverage overlap (key set)', run:() => { Object.assign(state, {rows:['payer'], vals:['paid','mm_any','pmpm'], filters:[], viz:'table', keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}, {op:'OR', attr:'dual', value:'multiple payers'}]}); switchTab('build'); }});
+  out.push({k:'Go', t:'Open Dashboard', run:() => switchTab('dash')});
   PRESETS.forEach(p => out.push({k:'Preset', t:p.n, run:() => { Object.assign(state, {rows:p.rows.slice(), vals:p.vals.slice(), filters:p.filters.slice(), viz:p.viz, compare:p.compare||'', preview:'live'}); if (p.cutoff){ state.cutoff = p.cutoff; $('#cutoff').value = p.cutoff; } $('#compare').value = state.compare; switchTab('build'); }}));
   FIELDS.forEach(f => out.push({k:'Add', t:f.name, d:`${f.role}${f.status!=='built'?' · '+f.status:''}`, run:() => { addToCanvas(f.id); switchTab('build'); }}));
   FIELDS.forEach(f => out.push({k:'Open', t:`${f.name}: field page`, run:() => { state.sel = f.id; renderTree(); renderWiki(); }}));
@@ -1304,6 +1700,7 @@ function valuePage(f){
   if (S) return `<h3>Values · how common, and what they cost</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}. Cost is ${S.kind==='pmpm'?'settled paid per member month':'settled paid per claim'}, shaded by percentile.</div><table class="vals"><tr><th>Value</th><th>Share</th><th>Cost</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(x.value)}</td><td><span class="fb" style="width:${Math.max(2,50*x.count/mx)}px"></span>${(100*x.share).toFixed(1)}%</td><td>${S.rate[x.value]!=null?`<span class="heat" style="background:${heatCol(S.pct[x.value])}"></span> ${S.kind==='pmpm'?'$'+(S.rate[x.value]/100).toFixed(2):'$'+fmtN.format(Math.round(S.rate[x.value]/100))}`:'<span class="small">none</span>'}</td></tr>`).join('')}</table>`;
   return `<h3>Values · how common each is</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}</div><table class="vals"><tr><th>Value</th><th>Share</th><th>Rows</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(f.id==='payer'?SRC_NAME[x.value]:x.value)}</td><td><span class="fb" style="width:${Math.max(2,70*x.count/mx)}px;background:${f.id==='payer'?SRC_COL[x.value]:'#9c9ca8'}"></span>${(100*x.share).toFixed(1)}%</td><td>${x.count}</td></tr>`).join('')}</table>`;
 }
+function openDrawer(on=true){ state.drawer = on; document.body.classList.toggle('drawer', on); if (state.tab==='build') requestAnimationFrame(() => renderBuild()); }
 function renderWiki(){
   const f = FB[state.sel]; if (!f){ $('#wiki').innerHTML=''; return; }
   const hc = M.hold_counts.filter(h => h.field===f.id && h.recorded_cutoff===state.cutoff);
@@ -1316,6 +1713,7 @@ function renderWiki(){
   const status = f.status!=='built' ? `<span class="pill rj">${({deprecated:'retired', not_built:'designed, not built', exploration:'exploration only'})[f.status]}</span>` : '';
   $('#wiki').innerHTML = `<div class="wiki">
     <div class="small">Field page · generated from the dictionary, never typed</div>
+    ${f.description ? `<div class="ctx demo" style="margin-top:6px">${esc(f.description)}<span class="cf">Advanced description · display override, proposed</span></div>` : ''}
     <h2><span class="role r-${f.role}">${ROLE_CH[f.role]}</span>${esc(f.name)}</h2>
     <div class="pills">
       ${status}
@@ -1347,6 +1745,15 @@ function renderWiki(){
     <h3>Lineage</h3>
     <div class="lineage">${lin.length ? lin.map(r=>`<span class="ln" style="border-color:${SRC_COL[ENT[r.from]?.family]||'#ccc'}">${esc(ENT[r.from]?.name||r.from)}</span><span class="arrow">→ ${esc((r.keys||[])[0]||'')} →</span>`).join('') + `<span class="ln"><b>${esc(ent.name||f.entity)}</b></span><span class="arrow">→</span><span class="ln">${esc(f.name)}</span>` : `<span class="ln">${esc(ent.name||f.entity)}</span><span class="arrow">→</span><span class="ln">${esc(f.name)}</span>`}</div>
     ${(usedBy.length||links.length)?`<h3>What links here</h3>${usedBy.map(g=>`<div>• <span class="link" data-goto="${g.id}">${esc(g.name)}</span> <span class="small">uses it in its formula</span></div>`).join('')}${links.map(p=>`<div>• <span class="link" data-goto="${p.from}">${esc(FB[p.from].name)}</span> <span class="small">${p.kind.replace('_',' ')}</span></div>`).join('')}`:''}
+    <h3>Customize this object</h3>
+    <div class="cust" data-cust="${f.id}">
+      <label>Caption</label><input data-c="caption" value="${esc(f.caption || f.name)}">
+      <label>Folder (use › or / between levels)</label><input data-c="path" value="${esc((PATHS[f.id]||[['Unfiled']])[0].join(' / '))}">
+      <label>Advanced description (shown in tooltips and here)</label><textarea data-c="description" rows="3" placeholder="When to use it, what it is not, links to demos…">${esc(f.description || '')}</textarea>
+      ${f.role==='measure' && MEAS[f.id] ? `<label>Number format</label><select data-c="fmt">${[['usd','$1,234'],['usd2','$1,234.56'],['int','1,234'],['dec1','1,234.5']].map(([k,l]) => `<option value="${k}"${MEAS[f.id].fmt===k?' selected':''}>${l}</option>`).join('')}</select>` : ''}
+      <button class="btn" data-capply="${f.id}">Apply display changes</button>
+      <div class="small" style="margin-top:4px">Captions, folders, formats and descriptions are display overrides (spec section 5, answer 5). They apply now and go to the desk as proposals; meaning, unit and grain changes still need a person.</div><div id="custnote"></div>
+    </div>
     <h3>Suggest an edit</h3>
     <div class="suggest"><textarea id="sugg" placeholder="A better meaning, a caveat you hit, a demo link…"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px"><select id="suggk"><option value="caveat">Caveat</option><option value="how_to_use">How to use</option><option value="breaks">What breaks it</option><option value="demo">Demo link</option></select><button class="btn" id="suggbtn">Send as a proposal</button></div>
@@ -1654,6 +2061,7 @@ function renderAll(){
   if (state.tab==='map') renderMap();
   if (state.tab==='studio') studioCheck();
   if (state.tab==='bar') renderBarPage();
+  if (state.tab==='dash') renderDash();
 }
 function init(){
   $('#cutoff').innerHTML = Object.values(M.cutoffs).map(c => `<option value="${c.cutoff_id}"${c.cutoff_id===state.cutoff?' selected':''}>${c.cutoff_id} · ${c.as_of_utc.slice(0,10)}</option>`).join('');
@@ -1669,7 +2077,7 @@ function init(){
   tree.addEventListener('click', e => {
     const fh = e.target.closest('.fh'); if (fh){ const k = fh.parentElement.dataset.key; state.open[k] = state.open[k]===false ? true : false; fh.parentElement.classList.toggle('closed'); return; }
     const vt = e.target.closest('[data-vt]'); if (vt){ state.vopen[vt.dataset.vt] = !state.vopen[vt.dataset.vt]; renderTree(); return; }
-    const o = e.target.closest('.obj'); if (o){ state.sel = o.dataset.id; $$('#tree .obj.sel').forEach(x=>x.classList.toggle('sel', false)); $$(`#tree .obj[data-id="${o.dataset.id}"]`).forEach(x=>x.classList.add('sel')); renderWiki(); }
+    const o = e.target.closest('.obj'); if (o){ state.sel = o.dataset.id; $$('#tree .obj.sel').forEach(x=>x.classList.toggle('sel', false)); $$(`#tree .obj[data-id="${o.dataset.id}"]`).forEach(x=>x.classList.add('sel')); renderWiki(); if (!state.drawer) openDrawer(true); }
   });
   tree.addEventListener('dblclick', e => { const o = e.target.closest('.obj'); if (o){ addToCanvas(o.dataset.id); if (state.tab!=='build') switchTab('build'); } });
   tree.addEventListener('dragstart', e => { const o = e.target.closest('.obj'); if (o) e.dataTransfer.setData('text/plain', o.dataset.id); });
@@ -1689,7 +2097,7 @@ function init(){
       if (k==='rm'){ state[a] = state[a].filter(x => x!==b); }
       if (k==='add'){ addToCanvas(a); return; }
       renderAll(); return; }
-    const ch = e.target.closest('.chip'); if (ch){ state.sel = ch.dataset.id; renderTree(); renderWiki(); return; }
+    const ch = e.target.closest('.chip'); if (ch){ state.sel = ch.dataset.id; renderTree(); renderWiki(); openDrawer(true); return; }
     const hl = e.target.closest('[data-hold]'); if (hl){ alertless(hl.dataset.hold); }
   });
   $('#route').onclick = e => {
@@ -1702,10 +2110,69 @@ function init(){
       <div class="small" style="margin-top:6px">The architecture thread's plan() returns this same shape. When the data changes shape, the planner can switch surfaces without changing your fields (aggregate awareness, BusinessObjects' @Aggregate_Aware).</div>`;
     pop.classList.add('on');
   };
+  // time-layered Sankey
+  document.addEventListener('wheel', e => { const t = e.target.closest && e.target.closest('.s3d .s3stage, .s3d .s3t'); if (!t) return; e.preventDefault();
+    const el = t.closest('.s3d'); el._acc = (el._acc||0) + e.deltaY; if (Math.abs(el._acc) >= 50){ s3dStep(el, Math.sign(el._acc)); el._acc = 0; } }, {passive:false});
+  document.addEventListener('click', e => { const el = e.target.closest('.s3d'); if (!el) return;
+    const b = e.target.closest('[data-s3]'), g = e.target.closest('[data-s3go]'), pl = e.target.closest('[data-s3play]');
+    if (e.target.closest('[data-s3scale]')){ state.s3scale = state.s3scale==='own' ? 'shared' : 'own'; if (state.tab==='dash') renderDash(); else renderBuild(); return; }
+    if (b) s3dStep(el, +b.dataset.s3); if (g) s3dStep(el, 0, +g.dataset.s3go);
+    if (pl){ if (el._play){ clearInterval(el._play); el._play = null; pl.textContent = '▶ Play'; } else { pl.textContent = '❚❚ Pause'; if (+el.dataset.cur >= +el.dataset.n - 1) s3dStep(el, 0, 0);
+      el._play = setInterval(() => { if (!el.isConnected){ clearInterval(el._play); return; } if (+el.dataset.cur >= +el.dataset.n - 1){ clearInterval(el._play); el._play = null; pl.textContent = '▶ Play'; return; } s3dStep(el, 1); }, 750); } } });
+  document.addEventListener('input', e => { if (!e.target.matches('[data-s3depth]')) return; const el = e.target.closest('.s3d'); el.dataset.depth = e.target.value; if (el.closest('#vizbox')) state.s3depth = +e.target.value; s3dLayout(el); });
+  // drawer
+  $('#drawerbtn').onclick = () => openDrawer(!state.drawer);
+  $('#drawerx').onclick = () => openDrawer(false);
+  // tooltips
+  tree.addEventListener('mouseover', e => { const o = e.target.closest('.obj'); if (!o || o.dataset.id===TIP.id && $('#tip').classList.contains('on')) return; clearTimeout(TIP.t); TIP.t = setTimeout(() => showTip(o), 280); });
+  tree.addEventListener('mouseleave', hideTip);
+  tree.addEventListener('mouseout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.obj')) { clearTimeout(TIP.t); hideTip(); } });
+  $('#tip').addEventListener('mouseenter', () => TIP.over = true);
+  $('#tip').addEventListener('mouseleave', () => { TIP.over = false; hideTip(); });
+  $('#tip').addEventListener('click', e => { const b = e.target.closest('[data-ta]'); if (!b) return; const id = TIP.id; TIP.over = false; $('#tip').classList.toggle('on', false);
+    if (b.dataset.ta==='page'){ state.sel = id; renderWiki(); openDrawer(true); }
+    if (b.dataset.ta==='rows'){ openDrawer(true); drill('__tot', id); }
+    if (b.dataset.ta==='add'){ addToCanvas(id); switchTab('build'); }
+    if (b.dataset.ta==='values'){ state.vopen[id] = true; state.sel = id; renderTree(); renderWiki(); openDrawer(true); } });
+  // manual ordering: drag a field onto another field (insert before) or onto a folder header (refile)
+  tree.addEventListener('dragover', e => { const o = e.target.closest('.obj'), fh = e.target.closest('.fh'); $$('.dropbefore,.dropin').forEach(x => x.classList.remove('dropbefore','dropin')); if (state.lens!=='folders') return; if (o){ e.preventDefault(); o.classList.add('dropbefore'); } else if (fh){ e.preventDefault(); fh.classList.add('dropin'); } });
+  tree.addEventListener('drop', e => {
+    $$('.dropbefore,.dropin').forEach(x => x.classList.remove('dropbefore','dropin'));
+    const id = e.dataTransfer.getData('text/plain'); const f = FB[id]; if (!f) return; e.preventDefault();
+    const o = e.target.closest('.obj'), fh = e.target.closest('.fh');
+    if (o && o.dataset.id!==id){ const tgt = FB[o.dataset.id]; FIELDS.splice(FIELDS.indexOf(f), 1); FIELDS.splice(FIELDS.indexOf(tgt), 0, f); PATHS[id] = [(PATHS[tgt.id]||[['Unfiled']])[0].slice()]; }
+    else if (fh){ const key = fh.parentElement.dataset.key.split(':')[1].split('/').filter(Boolean); PATHS[id] = [key]; FIELDS.splice(FIELDS.indexOf(f), 1); FIELDS.push(f); }
+    proposals.push({kind:'display override', field:f.name, text:`folder ${PATHS[id][0].join(' › ')}, manual position`}); $('#deskn').textContent = proposals.length;
+    toast(`Moved ${f.caption||f.name} to ${PATHS[id][0].join(' › ')}`); renderTree();
+  });
+  // key set events
+  $('#keyset').addEventListener('change', e => { const row = e.target.closest('.kcond'); if (!row) return; const c = state.keyset[+row.dataset.i], fld = e.target.dataset.f;
+    if (fld==='op') c.op = e.target.value.replace('WHERE NOT','AND NOT').replace('WHERE','AND'); if (fld==='attr'){ c.attr = e.target.value; c.value = '*any*'; } if (fld==='value') c.value = e.target.value; renderBuild(); });
+  $('#keyset').addEventListener('click', e => { if (e.target.id==='kadd'){ state.keyset.push({op: state.keyset.length ? 'AND' : 'AND', attr:'cost_band', value:'top 10%'}); renderBuild(); }
+    if (e.target.id==='kclear'){ state.keyset = []; renderBuild(); } const rm = e.target.closest('[data-krm]'); if (rm){ state.keyset.splice(+rm.dataset.krm, 1); renderBuild(); } });
+  // pin + dashboard
+  $('#pin').onclick = () => pin();
+  $('#askbtn').onclick = () => runAgent($('#askq').value);
+  $('#askq').addEventListener('keydown', e => { if (e.key==='Enter') runAgent($('#askq').value); });
+  $('#dashfocus').addEventListener('click', e => { if (e.target.closest('[data-cfclear]')){ state.dashFocus = null; renderDash(); } });
+  $('#tiles').addEventListener('click', e => { const cf = e.target.closest('[data-cfd]');
+    if (cf && KEY_ATTRS[cf.dataset.cfd] && !['dx','cost_band','hold'].includes(cf.dataset.cfd)){ const F = state.dashFocus; state.dashFocus = F && F.attr===cf.dataset.cfd && F.value===cf.dataset.cfv ? null : {attr:cf.dataset.cfd, value:cf.dataset.cfv}; renderDash(); return; }
+    const ed = e.target.closest('[data-tedit]'), del = e.target.closest('[data-tdel]');
+    if (ed){ const t = state.dash[+ed.dataset.tedit]; Object.assign(state, {rows:t.rows.slice(), vals:t.vals.slice(), filters:t.filters.slice(), viz:t.viz, keyset:JSON.parse(JSON.stringify(t.keyset))}); if (t.cutoff!==state.cutoff){ state.cutoff = t.cutoff; $('#cutoff').value = t.cutoff; } switchTab('build'); }
+    if (del){ state.dash.splice(+del.dataset.tdel, 1); $('#dashn').textContent = state.dash.length; renderDash(); } });
+  // customize panel
+  $('#wiki').addEventListener('click', e => { const b = e.target.closest('[data-capply]'); if (!b) return; const f = FB[b.dataset.capply], box = b.closest('.cust');
+    const v = k => box.querySelector(`[data-c="${k}"]`)?.value;
+    const cap = v('caption').trim(); if (cap && cap!==f.name) f.caption = cap; else delete f.caption;
+    const path = v('path').split(/\s*[›/]\s*/).map(x => x.trim()).filter(Boolean); if (path.length) PATHS[f.id] = [path, ...(PATHS[f.id]||[]).slice(1)];
+    const d = v('description').trim(); if (d) f.description = d; else delete f.description;
+    if (v('fmt') && MEAS[f.id]) MEAS[f.id].fmt = v('fmt');
+    proposals.push({kind:'display override', field:f.name, text:`caption "${f.caption||f.name}", folder ${PATHS[f.id][0].join(' › ')}${f.description?', new description':''}`}); $('#deskn').textContent = proposals.length;
+    renderAll(); $('#custnote').innerHTML = '<div class="note">Applied, and sent to the desk as a display-override proposal.</div>'; });
   $('#undo').onclick = () => restore(-1); $('#redo').onclick = () => restore(1);
   $('#compare').innerHTML = '<option value="">Compare with…</option>' + Object.keys(M.cutoffs).map(c => `<option value="${c}">vs ${c}</option>`).join('');
   $('#compare').onchange = e => { state.compare = e.target.value; renderBuild(); };
-  $('#res').addEventListener('click', e => { const td = e.target.closest('td.n[data-m]'); if (td) drill(td.dataset.k, td.dataset.m); });
+  $('#res').addEventListener('click', e => { const td = e.target.closest('td.n[data-m]'); if (td){ drill(td.dataset.k, td.dataset.m); openDrawer(true); } });
   $('#cmdbtn').onclick = openCmd;
   $('#cmdq').addEventListener('input', filterCmd);
   $('#cmdq').addEventListener('keydown', e => {
@@ -1736,7 +2203,7 @@ function init(){
     const s = e.target.closest('[data-studio]'); if (s){ const f = FB[s.dataset.studio]; $('#fname').value = f.name + ' (copy)'; $('#fmean').value = f.meaning; $('#expr').value = f.formula; switchTab('studio'); return; }
     if (e.target.id==='suggbtn'){ const t = $('#sugg').value.trim(); if (!t) return; proposals.push({kind:$('#suggk').value, field:FB[state.sel].name, text:t}); $('#deskn').textContent = proposals.length; $('#suggnote').innerHTML = `<div class="note">Sent to the decision desk as a proposed ${$('#suggk').value.replace('_',' ')} on ${esc(FB[state.sel].name)}. The page stays as it is until a person approves it.</div>`; $('#sugg').value=''; }
   });
-  $('#deskbtn').onclick = () => { state.sel = state.sel; const w = $('#wiki'); w.innerHTML = `<div class="wiki"><h2>Decision desk</h2><div class="sub">Proposals from this session. In the real store these are rows staged through the gate by propose(); nothing here writes directly.</div>${proposals.length ? proposals.map(p=>`<div class="ctx caveat"><b>${esc(p.kind)}</b> on ${esc(p.field)}${p.text?': '+esc(p.text):''}<span class="cf">proposed · origin supplied · waiting for a person</span></div>`).join('') : '<div class="hint">Nothing proposed yet. Suggest an edit on any field page, or propose a measure in the formula studio.</div>'}</div>`; };
+  $('#deskbtn').onclick = () => { openDrawer(true); const w = $('#wiki'); w.innerHTML = `<div class="wiki"><h2>Decision desk</h2><div class="sub">Proposals from this session. In the real store these are rows staged through the gate by propose(); nothing here writes directly.</div>${proposals.length ? proposals.map(p=>`<div class="ctx caveat"><b>${esc(p.kind)}</b> on ${esc(p.field)}${p.text?': '+esc(p.text):''}<span class="cf">proposed · origin supplied · waiting for a person</span></div>`).join('') : '<div class="hint">Nothing proposed yet. Suggest an edit on any field page, or propose a measure in the formula studio.</div>'}</div>`; };
   // map
   $$('#mapmode button').forEach(b => b.onclick = () => { state.map = b.dataset.m; $$('#mapmode button').forEach(x=>x.classList.toggle('on', x===b)); renderMap(); });
   $('#onlyused').onchange = renderMap;
@@ -1748,7 +2215,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }

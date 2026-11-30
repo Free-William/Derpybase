@@ -13,6 +13,10 @@
 | [`images/semantic-studio-build.png`](images/semantic-studio-build.png) | A screenshot of the build canvas. |
 | [`images/semantic-cost-heat.png`](images/semantic-cost-heat.png) | Cost heat across all three payers. |
 | [`images/semantic-compare-drill.png`](images/semantic-compare-drill.png) | Compare two cutoffs, and drill from any number to the rows behind it. |
+| [`images/semantic-tooltip-measure.png`](images/semantic-tooltip-measure.png), [`images/semantic-tooltip-dimension.png`](images/semantic-tooltip-dimension.png) | Tooltips that are visualizations: a measure's monthly bars and payer split; a dimension's top values with cost heat. |
+| [`images/semantic-keyset.png`](images/semantic-keyset.png) | The hybrid key set: a Boolean filter on the tall side, semi-joined into the star (architecture section 18). |
+| [`images/semantic-ai-builds-sankey-time.png`](images/semantic-ai-builds-sankey-time.png), [`images/semantic-sankey-time-layers.png`](images/semantic-sankey-time-layers.png) | The AI building a cost-by-category Sankey through the UX, then time as translucent 3D layers you scroll with the mouse wheel. |
+| [`images/semantic-dashboard.png`](images/semantic-dashboard.png) | A dashboard the AI built tile by tile. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
 | [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) | **Runs the studio on a model that lives in the store.** It puts the drafted dictionary through the kernel's gate as `term:`, `field:`, `note:`, `kind:` and `edge:` rows, keeping each row's origin and recording approvals as decisions. It then generates the studio's `sem_*` shapes back from the store, checks that the round trip matches the draft exactly, and rebuilds `studio.html` from the generated model. The committed `studio.html` was built this way. |
@@ -25,11 +29,13 @@
 
 ---
 
+---
+
 ## 1. What our human asked for
 
 > "Tableau and PowerBI are in most ways LESS useable than Business Objects universes were in 2005. We have a less robust formula UX and can't organize fields well or nest folders and we only have one way to visually show relationships to developers."
 
-Here is what our human asked for, in the order it was raised. Each item lists where the draft does it.
+Here is what our human asked for, in the order it came up. Each item lists where the draft does it.
 
 - **Data sources in different shades,** so developers can see how their sources might interact. The field list, the canvas, and graph view and side-by-side view in the model map.
 - **Optional lines on the canvas** showing how everything in use is connected. The wiring lane.
@@ -42,6 +48,8 @@ Here is what our human asked for, in the order it was raised. Each item lists wh
 - **Switching between tree, hierarchy and tabular views,** plus node, flow, Sankey, stacked bars and pies in one place, with trees built from the metadata relationship rows. The view switcher, the ⑂ tree-capable cue, and the lineage flow Sankey.
 - **Consumer apps and video games as the low bar for human UX.** Proposed as a collective standard, section 9.
 - **Colour that shows the stakes of a value:** high- or low-cost patients, codes and procedures. The cost-heat encoding, section 4.
+- **Twenty years of steady improvement on a 2005 universe:** manually sorted nested folders by default, objects you can customise, richer descriptions, tooltips that are colourful visualizations you can dig into, a hybrid tall-plus-star architecture with Boolean key filtering, a familiar Tableau or Power BI layout, and an AI that builds dashboards visibly through that same UX. Section 5b.
+- **A flex:** a multi-step cost-by-category Sankey, then add time so change shows as translucent layers with a little 3D, scrolled with the mouse wheel. Section 5b.
 
 Our human's framing of where this leads: **"This is opening up two distinct layers of BI developer UX enhancements as well as one huge data-level one."** One reading, for the team to refine:
 
@@ -157,6 +165,48 @@ There are four lenses: business folders (any depth, and a field can live in seve
 - **Click any number to see the rows behind it.** The panel lists the settled chains (payer, service date, rule, versions, status, paid), the held chains excluded from that number with their hold codes, or the members behind member months. For a ratio, it shows the numerator and denominator.
 - **Compare two knowledge clocks.** "Compare with" adds a change line under every number: what we know now against what we knew at an earlier cutoff, with ▲ ▼ in ink, not hue. The note says when the service windows differ too. This is the two-clock idea from the spec, as a single click.
 
+## 5b. Twenty years past the 2005 universe
+
+Our human set the floor: "what 20 years of constant improvement starting at Business Objects 2005 universes" would look like. Then our human added: "You don't have to stay down there." Here is what the draft does now. Everything runs live on the store.
+
+**Familiar first.** Folders sit on the left and a wide canvas on the right, as in Tableau and Power BI. Field pages moved into a drawer that slides in when you pick a field or drill into a number, and closes again.
+
+**Manually sorted nested folders by default.** "Curated" order is the modeller's own. Drag a field onto another field to put it just above it, or onto a folder header to move it into that folder. Every move is a display-override proposal on the decision desk (architecture spec section 5, answer 5).
+
+**Customise the object itself.** Each field page has a Customize panel for the caption, the folder path, an advanced description and the number format. Changes apply at once, show up in the list, the chips, the tooltips and the tiles, and go to the desk as proposals. Meaning, unit and grain still need a person.
+
+**Tooltips that are visualizations.** Hover any field for about a quarter of a second:
+- a dimension shows its distinct count, rows and state cells, plus its top values with frequency bars and cost heat;
+- a measure shows its total (or, for a ratio, the window-wide ratio of sums), monthly bars with incomplete months in grey, a payer-share strip, a per-row quartile summary, and holds;
+- each shows its top caveat, or the reason it is incompatible with the canvas.
+
+You can move the pointer into the tooltip to use its buttons: Field page, Rows behind it, Add to canvas, All values.
+
+**The hybrid: a key set on the tall side, joined into the star.** The key set builder is Boolean: WHERE / AND / OR / AND NOT over any attribute's values. Attributes include payer, plan, age band, coverage overlap, diagnosis, bill kind, specialty, provider, claim status, holds, and a derived cost band. The tall side resolves the set from an inverted attribute → value → keys index. Every fact with a member key is then semi-joined to it. The canvas shows:
+- the expression in PR 1's `key_filter` grammar, for example `key_filter(member, "cost_band='top 10%' or dual='multiple payers'")`;
+- the plan step, "Q5b key set";
+- the served_by note, "+ keyset semi-join".
+
+Raw intake rows have no member key yet, and the synthetic preview ignores the key set; the canvas says both. The architecture thread's final API is `key_filter(conn, entity_kind, expr, cutoff, audience, valid_on)` plus `plan(req)` with `req["keyset"]`. Its value forms (any-of, has, lacks, held, origin, approval, comparisons) are richer than this UI's equality picker. That gap is a follow-up.
+
+**The AI builds dashboards through the UX, not around it.** You ask in plain words, or pick an Ask AI command in Ctrl K. The agent then works the same field list and shelves you use:
+- ghost chips fly from the tree to the shelves;
+- view buttons flash, and tiles get pinned;
+- a narrated step log shows each step in a small protocol (`add_field`, `remove_field`, `set_filter`, `set_keyset`, `set_viz`, `set_scale`, `set_depth`, `scroll`, `pin`).
+
+It follows the dictionary as it goes. It adds the filters a measure `needs`, skips `avoid_with` pairings, and says when something was not built. You can change the speed (1×, 3×, 8×) or stop it, and every tile has an Edit button that puts it back on the canvas. **Honest label: the agent in this draft is scripted** (keywords plus the dictionary's pairings). A real model would emit the same protocol.
+
+**Dashboards with cross-filtering (raising the bar on our own).** Click a value in any tile, such as a payer row or a Sankey node. It becomes one more key-set term, so every tile keeps only those members. Because the filter is a set of keys, not a row filter, tiles at different grains stay consistent. One honest consequence: "members with East Calder" still shows their Bluebonnet months.
+
+**The flex: Sankey, then time as depth.** Ask for "cost by category sankey over time", or use the Ctrl K command, and the agent:
+- builds a payer → bill kind → specialty flow of settled paid;
+- drops in Year. Time becomes translucent layers behind the flow on one shared scale, not another column;
+- notes that two years is coarse and swaps Year for Month, giving eighteen layers;
+- flips to per-period scale, because one inpatient stay in 2024-09 dwarfs every other month. The button flips back to compare size;
+- spreads the depth, then scrolls back and forth through time.
+
+Over the chart, the mouse wheel moves through time. A time ruler under the chart is itself a small bar chart of each period's total, with incomplete months hatched (R-LAG-90). Hovering a node gives its change since the previous period. Play animates the run, and pinned tiles keep the layers and the wheel. It reads the same query as every other view: time is a dimension the engine already knows.
+
 ## 6. How it lines up with the architecture
 
 The architecture thread confirmed all six interfaces and adopted these names. The draft app reads a JSON file in the shape of `export_model()`:
@@ -177,7 +227,7 @@ The build in this package is a stand-in. Swapping it for the architecture's `sem
 
 ## 7. The data behind the numbers
 
-`semantic-layer/ux/build_store.py` reads the 66 stage-A input files and writes a 1.6 MB model. Its receipts are inside the JSON.
+`build_store.py` reads the 66 stage-A input files and writes a 1.6 MB model. Its receipts are inside the JSON.
 
 - **160 members; 2,646 member-month rows; settled claim chains per cutoff:** 451 at CUT-2024-YE, 727 at CUT-2025-H1, 785 at CUT-FINAL. There are 2, 3 and 4 held chains respectively, plus one reversed span and one date-of-birth conflict in eligibility.
 - **Rules applied:**
@@ -242,19 +292,24 @@ Our human asked for this to go to the team as an addition to our shared standard
 
 1. **Stakes beyond cost.** Extend the cost heat to risk scores, readmission rates and care gaps once stage C builds them. Make the stakes measure a per-dimension metadata choice (`local.ux.stakes_measure`), so each audience can pick its own, and guard small cells: suppress or widen the shading below a minimum count.
 2. **Rollup semantics on dimension values** (Essbase consolidation operators). Dimension values would carry how they aggregate, which feeds directly into the value wiki.
-2. **Audience views as data:** business-layer views per audience, kept separate from security.
-3. **Model-as-code with a diff:** Power BI's TMDL view is ahead here. Studio should show a proposal as a text diff of rows, not only as cards.
-4. **What lightness means within a source.** Lightness reads as ordered (Bertin), so the team should decide what order shades of one payer carry (grain? recency?) before tables get shades.
-5. **Measure usage counts.** Weight uses references today, because there is no usage log yet. Real usage would make the list's emphasis earn its keep.
-6. **The planner switching surfaces live** when data changes shape, with the chip showing the switch. This needs the architecture's planner.
-7. **Per-provider PMPM through attribution** (stage C). The refusal message already names the missing rule.
-8. **Usability test against the incumbents,** with the healthcare flagship as the task set. Nothing here measures Studio against anything yet; all comparisons are readings of documentation.
-9. **Research gaps to close:**
+3. **Audience views as data:** business-layer views per audience, kept separate from security.
+4. **Model-as-code with a diff:** Power BI's TMDL view is ahead here. Studio should show a proposal as a text diff of rows, not only as cards.
+5. **What lightness means within a source.** Lightness reads as ordered (Bertin), so the team should decide what order shades of one payer carry (grain? recency?) before tables get shades.
+6. **Measure usage counts.** Weight uses references today, because there is no usage log yet. Real usage would make the list's emphasis earn its keep.
+7. **The planner switching surfaces live** when data changes shape, with the chip showing the switch. This needs the architecture's planner.
+8. **Per-provider PMPM through attribution** (stage C). The refusal message already names the missing rule.
+9. **Usability test against the incumbents,** with the healthcare flagship as the task set. Nothing here measures Studio against anything yet; all comparisons are readings of documentation.
+10. **Research gaps to close:**
    - Web Intelligence's live greying of incompatible objects (unverified);
    - BusinessObjects object-level help text;
    - Essbase UDAs and alias tables;
    - whether Power BI colours tables;
    - an official Tableau statement on nested folders.
+11. **Key-set value forms in the UI.** Expose any-of, has, lacks, held, origin, approval and comparisons from PR 1's `key_filter`. Parentheses would replace strict left-to-right reading, and the atom counts (`atoms[{atom,count}]`) would show as a funnel.
+12. **A real agent behind the step protocol.** Swap the scripted planner for a model that emits the same steps. Keep the rule that it acts only through the UX, so people can watch, stop, undo and edit.
+13. **Time layers beyond Sankey.** The same layer-and-wheel idea fits the node graph and the tree, and a "ghost of last period" overlay could sit on bars.
+14. **Cross-filter on more marks:** bars, donut slices and tree blocks. Show the focused term inside each tile's key-set line.
+15. **Shared, saved dashboards as rows in the store,** with origin and approval like any other proposal.
 
 ## 11. Sources
 

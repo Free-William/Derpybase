@@ -12,6 +12,7 @@
 | [`images/semantic-raising-the-bar.png`](images/semantic-raising-the-bar.png) | The side-by-side visual: a 2005 universe, today's typical field pane, and Studio. |
 | [`images/semantic-studio-build.png`](images/semantic-studio-build.png) | A screenshot of the build canvas. |
 | [`images/semantic-cost-heat.png`](images/semantic-cost-heat.png) | Cost heat across all three payers. |
+| [`images/semantic-compare-drill.png`](images/semantic-compare-drill.png) | Compare two cutoffs, and drill from any number to the rows behind it. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
 | [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) | **Runs the studio on a model that lives in the store.** It puts the drafted dictionary through the kernel's gate as `term:`, `field:`, `note:`, `kind:` and `edge:` rows, keeping each row's origin and recording approvals as decisions. It then generates the studio's `sem_*` shapes back from the store, checks that the round trip matches the draft exactly, and rebuilds `studio.html` from the generated model. The committed `studio.html` was built this way. |
@@ -148,6 +149,13 @@ There are four lenses: business folders (any depth, and a field can live in seve
   - "Suggest an edit" sends a proposal to the desk.
 
 **All context is drafted, origin `inferred`, approval `proposed`, each row citing what it was drafted from.** That's the point our human wanted to show: an AI can write most of this context, and the store keeps it honest.
+
+**Power features, added after our human's "make it fancy and powerful; if someone breaks it, they fix it":**
+
+- **Command palette (Ctrl+K or /).** One search box for every field, view, cutoff, tab and action, plus presets. Two examples: "What settlement changed: raw rows against settled paid" and "What changed since the year-end flash".
+- **Undo and redo (Ctrl+Z, Ctrl+Shift+Z)** for every canvas change, including the cutoff, the view, the preview mode and comparisons.
+- **Click any number to see the rows behind it.** The panel lists the settled chains (payer, service date, rule, versions, status, paid), the held chains excluded from that number with their hold codes, or the members behind member months. For a ratio, it shows the numerator and denominator.
+- **Compare two knowledge clocks.** "Compare with" adds a change line under every number: what we know now against what we knew at an earlier cutoff, with ▲ ▼ in ink, not hue. The note says when the service windows differ too. This is the two-clock idea from the spec, as a single click.
 
 ## 6. How it lines up with the architecture
 

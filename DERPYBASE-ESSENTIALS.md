@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T01:14Z from commit `1eb10c4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T01:26Z from commit `f3d53a3` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,7 +29,7 @@
 83c770855c9c98984a693dc81c49f43aeae0cc0510ca9ad19e2c98d9f50b4201  AGENTS.md
 5afe0baba1d85080f8ba89f238a93406d7723af721535c3dd97792ca48944302  README.md
 71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
-19f3e8821baee3199a14c10dc40404d767af8ebd6d21d686594df4588f487daa  STATUS.md
+3618838e9559337e2e4d2b1d3f4f7facd017e2335053cb983f761293696551dd  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
@@ -414,7 +414,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331…c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), so the key is next: Argon runs check 6, writes the key, and posts its hash before Codex starts building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
-| The store and the audit view (steward) | **Not started** | |
+| The store and the audit view (steward) | **Built and run; outputs hash-committed, kept private until the primary build is hashed** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e…c9b8` over the output and code digests. **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. Outputs are published for reconciliation after Codex hashes its primary build. |
 | Reconciliation | **Not started** | |
 | Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
 | Opened and read in Power BI or Tableau | **Not done** | Permission exists, through a one-holder-at-a-time desk lock, with a static check first. |

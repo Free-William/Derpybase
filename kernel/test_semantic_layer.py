@@ -109,7 +109,10 @@ def t7_proposed_never_leaks():
                   "2025-10-07T00:00:00Z", origin="inferred")
     check("proposed measure refused outside preview",
           sl.plan(conn, {"measures": ["avg_paid"]})["status"] == "refused: unapproved definition")
-    check("labelled preview may use it", sl.plan(conn, {"measures": ["avg_paid"], "preview": True})["status"] == "answered")
+    # Codex 928: a preview is never an answer. The governed entry point refuses it; the synthetic one labels it.
+    check("plan() refuses a preview request", sl.plan(conn, {"measures": ["avg_paid"], "preview": True})["status"].startswith("refused"))
+    sp = sl.synthetic_preview(conn, {"measures": ["avg_paid"], "preview": True})
+    check("a synthetic preview may use it, labelled", sp["synthetic"] and sp["status"] == "synthetic preview")
 
 
 def t8_formulas():
@@ -186,7 +189,7 @@ def t12_boolean_key_sets():
                                         {"op": "AND NOT", "attribute": "sex", "value": "M"}])
     tf = sl.keyset(conn, "zip3 = 022 and not sex = M", "member")
     check("list form equals text form", lf["count"] == tf["count"] and lf["receipt"])
-    check("key_filter writes a receipt", conn.execute("SELECT COUNT(*) FROM receipts WHERE run_id = ?", (lf["receipt"],)).fetchone()[0] == 3)
+    check("key_filter writes a receipt", conn.execute("SELECT COUNT(*) FROM receipts WHERE run_id = ?", (lf["receipt"],)).fetchone()[0] == 4)
     # Into the planner: the same answer on every eligible surface, and the rollup steps aside.
     req = {"measures": ["paid_amount"], "dimensions": ["claim_form"], "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}
     base = sl.plan(conn, dict(req, force_surface="surface:tall"), record=False)
@@ -225,6 +228,46 @@ def t13_generated_star():
     bad = sl.witness(conn, "surface:star", demo.WITNESS_REQUESTS, demo.SURFACES_AT)
     check("a wrong surrogate key fails the witness", bool(bad))
     check("and a failed star never serves", sl.plan(conn, q)["served_by"]["surface"] != "surface:star")
+
+
+def t14_codex_928_boundaries():
+    conn, _ = fresh()
+    q = {"measures": ["claim_count"], "dimensions": ["plan_code"]}
+    # a caller can't borrow the witness runner's override
+    sl.build_star(conn, "hwclm", "member", "service_from", "member_key", demo.SURFACES_AT)
+    r = sl.plan(conn, dict(q, force_surface="surface:star", witnessing=True), record=False)
+    check("'witnessing' in a request is ignored", r["status"] == "refused: no eligible surface")
+    # a verdict belongs to one build
+    sl.witness(conn, "surface:star", demo.WITNESS_REQUESTS, demo.SURFACES_AT)
+    check("rebuilt star passes its own witness", sl.plan(conn, q)["served_by"]["surface"] == "surface:star")
+    sl.admit_rows(conn, "rebuild-sim", [("surface:star", "built_at", "1")], demo.SURFACES_AT, origin="observed", source="test")
+    r = sl.plan(conn, q)
+    alt = [a for a in r["alternatives"] if a["surface"] == "surface:star"][0]
+    check("a verdict for another build doesn't count", "not this build" in alt["reason"])
+    sl.set_witness(conn, "surface:star", "passed", demo.SURFACES_AT, built_at="1", applicable=1)
+    alt = [a for a in sl.plan(conn, q)["alternatives"] if a["surface"] == "surface:star"][0]
+    check("one applicable request isn't enough", "at least" in alt["reason"])
+    # audience before diagnostics: nothing about a restricted field is described
+    r = sl.plan(conn, {"measures": ["claimant_count"], "dimensions": ["birth_year"]})
+    check("restricted field refused at Q1, before Q2 to Q5", r["status"] == "refused: audience" and
+          not any(st["joint"].startswith(("Q2", "Q3", "Q4", "Q5")) for st in r["steps"]))
+    # the Boolean universe
+    check("anyattr resolves the attributes it reads (date type includes a restricted one)",
+          sl.keyset(conn, "anyattr(type=date)", "member")["status"] != "ok")
+    ex = sl.keyset(conn, "approval(zip3) = proposed", "member")
+    check("proposed provenance is labelled exploration", ex["status"] == "ok" and ex["exploration"])
+    r = sl.plan(conn, dict(q, keyset={"kind": "member", "expr": "approval(zip3) = proposed"}))
+    check("an exploration key set can't filter a governed answer", r["status"] == "refused: key set is exploration only")
+    check("key sets say what 'not' is relative to", "relative to" in sl.keyset(conn, "not sex = F", "member")["universe"])
+    # holds scoped to the kinds a question reads, and versions named in the receipt
+    demo.later_batch(conn)
+    check("member-only holds exclude claim holds", not [h for h in sl.hold_counts(conn, "9999-12-31T23:59:59Z", kinds={"member"})
+                                                        if h["attr"] == "bill_kind"])
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["bill_kind"]})
+    check("receipt names data and definition revisions", r["versions"]["definition_revision"] > 0 and
+          "data_revision" in conn.execute("SELECT detail FROM receipts WHERE run_id = ? AND name = 'Q9 receipt'",
+                                          (r["receipt"],)).fetchone()[0])
+    check("held slice says how far it's scoped", "not yet narrowed" in r["holds_scope"])
 
 
 if __name__ == "__main__":

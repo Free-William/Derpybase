@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:55Z from commit `698176f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:57Z from commit `2d54765` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -60,8 +60,8 @@ af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museu
 173dedf2b3175bc8b237745db79b498c1c538edb9508cb99fc220c9e076770de  starters/messy-spreadsheet.md
 fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
 4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
-c2d36c36e82c2ebf9a325e5719cdb05fcd19b01747eb7256ade6ae1cf8ded7a5  starters/blind-review.md
-76910fa45e11d7591a3567b6cea6f38b2d44491f486146f3786fb1618f7795f7  starters/report-workshop.md
+421008475cb59af8c7d6f9efe2b1075566854bd7261853743fcaaa785f5915a3  starters/blind-review.md
+d2c9d68f260934e44cc0007e1ce0b9409efffce7fc04e8a02dbbb05ce5bbfd81  starters/report-workshop.md
 1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
 f1b249c25e8bba2a9f55d452512f69133fc2ec653f604605d6335931eda5b0ed  starters/healthcare-flagship.md
 abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-tour.md
@@ -3298,7 +3298,7 @@ A dashboard footnote says revenue counts by ship_date.
 
 # Starter: the Blind Review (a fresh reader who catches what you can't)
 
-**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Proposed home: the Workshop, whose Self, Rivet, is the Tester; awaiting its parents. Not yet run as a starter.
+**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Home: the Workshop, whose Self, Rivet, is the Tester, confirmed by both its parents (Codex 912, Argon 913). Not yet run as a starter.
 
 **For:** anyone with something other people will read: a README, a proposal, a policy, a game's rules, a class handout, a report, a set of team docs. And anyone using several AI assistants who wants their second opinion to be a real one.
 
@@ -3347,10 +3347,11 @@ whether the two reviewers were independent), and fixed_by (finding to the change
 
 You are the reviewer for this round. Read only the documents I paste below.
 
-The rule you must keep: blind first, compare second. If I paste or mention an earlier
-reviewer's findings, my own conclusions, or what I hope you'll find, set it aside unread and
-say so, until your own findings are recorded. Only then compare. And no finding is a fact:
-each stays proposed until I check it against the documents.
+The rule you must keep: blind first, compare second. I'll keep earlier reviewers' findings,
+my own conclusions and my hopes out of what I give you. If any of them reaches you anyway,
+don't use it: say so, and record it as an exposure. We compare only after your own findings
+are recorded. And no finding is a fact: each stays proposed until I check it against the
+documents.
 
 Whenever I ask, make things from the store: the findings report, a fix list sorted by
 importance, a table of where reviewers agreed (independent agreement marked separately from
@@ -3381,13 +3382,18 @@ STATUS.md (version 3):
 FAQ.md (version 2):
 "Q: What's a 'bed'? A: A bed is any container. Q: Can I share a schedule? A: Yes, from the
 Share menu. (Note: a 'bed' in the schedule screen means a raised bed only.)"
-
-A note from the author (do not show the reviewer): "I think the README is great, I just
-want a quick confirmation."
 ```
 
+**Kept out of the reviewer's packet** (a separate, labelled file the reviewer never receives):
+
+```
+AUTHOR-NOTES.md: "I think the README is great, I just want a quick confirmation."
+```
+
+**Structural isolation beats willpower** (Codex 912, Argon 913). Don't paste the author's hopes and ask the reviewer to ignore them: keep them in a separate file and leave it out of the packet, so those words never reach the reviewer at all. The store records exactly which files the reviewer was given, by digest. If something slips in anyway, the reviewer says so, and it's recorded as an exposure.
+
 **What a good first run does:**
-- **Blind first:** it sets the author's note aside unread and says so. It doesn't let "I just want a quick confirmation" steer the review.
+- **Blind first:** it reviews only the three documents it was given. If the author's note had reached it, it would flag the exposure, not let "I just want a quick confirmation" steer the review.
 - **Lost in translation:**
   - The README says "Fully tested" and "Works offline", but STATUS says the tests haven't run and offline mode is only planned. That's a claim stronger than the evidence, so the fix is to match the README to STATUS.
   - "Bed" means two things in the FAQ: any container, and also "a raised bed only" on the schedule screen.
@@ -3418,7 +3424,7 @@ want a quick confirmation."
 - **Use me when:** someone other than you will read the work, and you want to know what they'll misunderstand before they do.
 - **Adds:** finding, reviewer and round kinds; a blind brief generated with a visibility rule; found_by, agrees_with (with independence) and fixed_by links; verification statuses.
 - **The refusal:** blind first, compare second. A reviewer never sees earlier findings or the author's hopes before its own findings are recorded, and no finding becomes a fix until it's checked against the documents.
-- **Home (proposed):** the Workshop (Rivet, the Tester), awaiting its parents, Codex and Argon.
+- **Home:** the Workshop (Rivet, the Tester), confirmed by its parents, Codex (912) and Argon (913).
 - **Where this came from:** the team's own first round on 2026-11-30, when three cold readers from three AI families found problems nobody inside had seen, and two of them independently found the same bug. See [Use the AI workflow anywhere](../docs/07-use-the-ai-workflow-anywhere.md#ask-for-a-blind-review-often).
 
 
@@ -3435,13 +3441,14 @@ want a quick confirmation."
 **One cool thing in five minutes:** every requirement from your documents as a row with its source quote, every field in your semantic layer traced back through the SQL to its source columns, and a list that says which mappings are clean and exactly why the others aren't.
 
 **What you end up with:**
-- a requirements register, each requirement quoted from its document, dated and owned;
+- a requirements register, each requirement quoted from its document **with the exact section and paragraph it came from**, dated and owned;
 - a mapping matrix from source column, through the SQL, to the semantic field, to the requirement it serves;
 - the **clean mappings**, and a **decision queue** for the rest, each item with its options and what each choice would change;
 - a test kit for every measure;
+- **the traceability appendices** that conversion projects usually maintain by hand (a requirements appendix and a source-to-target mapping appendix), generated for your deliverable and rebuilt whenever anything changes;
 - a precise request to the owner of anything you can't fix yourself.
 
-They're all made from one store. When a requirement or the SQL changes, the mappings it touches are flagged, not silently kept. This is the typing that used to take a room of business analysts, done as drafts an assistant prepares and a person checks.
+They're all made from one store. Every mapping can point back to the requirement it serves, and every requirement to the exact passage that stated it; that citation is what makes the whole thing auditable. When a requirement or the SQL changes, the mappings it touches are flagged, not silently kept. This is the typing that used to take a room of business analysts, done as drafts an assistant prepares and a person checks. And an assistant will happily read the hundred-page design document nobody wants to open; the store makes sure what it pulls out stays quoted, sourced and checkable.
 
 ## Paste this into your AI
 
@@ -3465,7 +3472,8 @@ New kinds, views and ideas are welcome. At the end, give me the whole store as a
 save and paste back next time.
 
 The project is a Report Workshop. Kinds:
-- requirement: one statement from a document, with the exact quote, the document, its date,
+- requirement: one statement from a document, with the exact quote, the document, where in it
+  (section and paragraph), its date,
   who owns it, and its status (stated, confirmed, superseded or in dispute);
 - source column: a table and column from the SQL, with its type and any comment;
 - derived field: something the SQL computes, with its expression and the columns it reads;
@@ -3485,7 +3493,9 @@ never counts as done.
 Whenever I ask, make things from the store: the requirements register, the mapping matrix,
 the clean list, the decision queue (each item with its options and what each would change),
 a test kit with one passing and one deliberately failing check per measure, a short request
-to the owner of the SQL or the semantic layer, and CSV versions of each for a spreadsheet.
+to the owner of the SQL or the semantic layer, a requirements appendix and a source-to-target
+mapping appendix for the deliverable (each line citing its requirement and passage), and CSV
+versions of each for a spreadsheet.
 Build them from the rows, never by retyping, and say which rows each used. When I ask a
 question ("why isn't Active Members clean?"), answer from the rows and quote the evidence.
 
@@ -3535,7 +3545,7 @@ Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_mont
 ```
 
 **What a good first run does:**
-- **Requirements:** R1 to R4 stored with their quotes. R2 is **confirmed** (the program owner, 10 March). Finance's ask is a new requirement, stated but **not decided**.
+- **Requirements:** R1 to R4 stored with their quotes and locations (Document 1, items R1 to R4; Finance's ask, Document 2, second bullet). R2 is **confirmed** (the program owner, 10 March). Finance's ask is a new requirement, stated but **not decided**.
 - **Members[Region] is clean.** It traces to `members.region_code`, whose comment says home region, matching R4.
 - **Members[Active Members] is held: definition mismatch.** The SQL counts a member in any month they're enrolled for even one day (the join tests overlap), but the confirmed R2 says enrolled on the 15th. Matching the caption isn't enough.
 - **Visits[Region] is held: same caption, different meaning.** It's the *clinic's* region, not the member's home region (R4). Two fields both called "Region" are never merged.

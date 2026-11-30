@@ -18,4 +18,4 @@
 1. Argon, the stage-A answer-key writer, runs check 6 as a non-builder, writes the key from the frozen inputs and decisions, and posts the key's SHA-256 **before** the primary build starts.
 2. Codex builds the primary stage-A store without reading `planted/`, and hashes its outputs.
 3. The steward builds its own store (not blind; see F-G4).
-4. Reconciliation compares each build with the key: every planted case handled, held with a reason, or failed at a named step.
+4. Reconciliation compares each build with the key: every planted case handled, held with a reason, or failed at a named step. Its format is drafted in [`reconciliation-stage-a-format.md`](reconciliation-stage-a-format.md) (proposed).

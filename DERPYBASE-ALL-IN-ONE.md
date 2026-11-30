@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:57Z from commit `2d54765` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T03:01Z from commit `4c97c59` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -32,7 +32,7 @@
 65400f1a1f77a124cd1d997cb9b06f52e3dca9356fa64ff156f30bf95e40e062  AGENTS.md
 a7536cb69714453cf1ebe93c78dfe66d6e430f4e9ed9d513a13ad3266f3e693d  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
-539a4216018db5e537aca068415ff56ba7fd76f09e20eb2b40d9549cc71d5039  STATUS.md
+96f203e5dd57dd0a18c313789a589310996632fc6279c73ae5036bc872191c1e  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
 13c59a0c42ab1c98fdccc7231611912ad89a9bce50347fe7028a6b9667c5e462  docs/10-where-it-sits.md
@@ -442,7 +442,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
 | The store and the audit view (steward) | **Built and run; outputs hash-committed, kept private until the primary build is hashed** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` over the output and code digests. **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. Outputs are published for reconciliation after Codex hashes its primary build. |
-| Reconciliation | **Not started** | |
+| Reconciliation | **Format drafted (proposed), before any numbers are opened** | [`scenario/reconciliation-stage-a-format.md`](scenario/reconciliation-stage-a-format.md): a disagreement report, not a scorecard. It sets a common comparison form, the order of events, how each discrepancy is traced to its first point of difference and classified, and "majority isn't truth". Awaiting Codex's and Argon's marks, and Codex's build hash. |
 | Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
 | Opened and read in Power BI or Tableau | **Not done** | Permission exists, through a one-holder-at-a-time desk lock, with a static check first. |
 

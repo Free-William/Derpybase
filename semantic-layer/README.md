@@ -1,0 +1,11 @@
+# Semantic layer (DRAFT)
+
+Part two of the semantic-layer work: **DERPYbase Studio**, a working developer interface for a semantic layer. Part one, the architecture and its reference code, is in [`docs/12-the-semantic-layer.md`](../docs/12-the-semantic-layer.md) and [`kernel/semantic_layer.py`](../kernel/semantic_layer.py). The UX design is in [`docs/13-semantic-layer-ux.md`](../docs/13-semantic-layer-ux.md).
+
+```
+cd semantic-layer/ux
+python studio_bridge.py     # dictionary -> the gate -> store rows -> sem_* shapes -> studio.html
+open studio.html            # or double-click it; everything runs in the page
+```
+
+**Status:** DRAFT, proposed. Built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. Not reviewed. The numbers come from a simplified stage-A build, not the flagship build, and haven't been compared with the sealed answer key. The field context was written after its author opened the planted-case list, so it isn't blind.

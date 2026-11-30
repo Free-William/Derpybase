@@ -1,0 +1,5 @@
+id,owner,item,says,waits_on,status,done_by,sensitivity,source
+action:codex-intake-fix,,,,,done,ev:primary-937,,commons 937
+action:steward-rerun-primary,,,"Run all five witnesses on packet v2 through the A030/A040 bridge, then request part 1 of the output manifest only if they pass; return fresh receipts and the manifest frame",,,,,commons 937
+action:codex-format-wording,,,,,done,ev:format-937,,commons 937
+action:steward-format-i3,agent:steward,item:recon-format,"Write in Codex's I3 clarification: keep I3 rows cutoff-qualified, and either bind a declared single-cutoff slice by digest or leave I3 out of the mechanical comparison",,open,,team,commons 937

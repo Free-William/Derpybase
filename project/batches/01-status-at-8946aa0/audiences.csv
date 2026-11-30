@@ -1,0 +1,3 @@
+id,name,says,sensitivity,source
+audience:public,the public repository,"Anyone reading the repository: STATUS.md, README.md, AGENTS.md and the decision trail",team,this experiment
+audience:blind-reviewer,a blind reviewer,"A fresh reader, ideally from a different AI family, given only the documents",team,starters/blind-review.md

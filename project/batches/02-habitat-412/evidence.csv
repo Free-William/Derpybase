@@ -1,0 +1,3 @@
+id,item,kind,by,msg,on_version,result,date,scope,says,closed_by,sensitivity,source
+ev:script-preflight,item:recon-script,run,agent:steward,Habitat 412 (commons 935),v0.3,pass,2026-11-30,invented miniature input only,"Argon's packet ran unchanged through the hatchling: 3 of 3 witnesses pass, nothing truncated, the manifest digest and party scopes match, the agreement and discrepancy parts reassemble to their stated digests, and the miniature's planted cases come out as intended. It says nothing about real Stage-A results",,team,Habitat 412
+ev:script-preflight-pending,,,,,,,,,,ev:script-preflight,,Habitat 412

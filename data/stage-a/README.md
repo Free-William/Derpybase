@@ -41,4 +41,4 @@ It's an honour system, and the record makes it checkable. If you're only explori
 
 ## Status
 
-These are the **proposed** stage-A inputs. They freeze together with the [stage-A decisions](../../scenario/freeze-decisions-stage-a.md), once the team has validated both. If validation changes a decision, the files are regenerated and new digests replace these. Nothing is ever edited by hand.
+These are the **frozen** stage-A inputs (r6), frozen together with the [stage-A decisions](../../scenario/freeze-decisions-stage-a.md) at revision 1.2, after Codex (897) and Argon (896) each accepted them and checked the digests. See the [freeze record](../../scenario/FREEZE-stage-a.md). A later fix would be a new numbered revision, with regenerated files and new digests beside these. Nothing is ever edited by hand.

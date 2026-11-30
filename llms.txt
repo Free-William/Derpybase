@@ -35,7 +35,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [The tour](docs/01-the-tour.md)
 - [The Pinwheel world](docs/02-the-pinwheel-world.md)
 - [Reading the data](docs/04-reading-the-data.md)
-- [Stage-A decisions](scenario/freeze-decisions-stage-a.md): proposed, awaiting team validation
+- [Stage-A decisions](scenario/freeze-decisions-stage-a.md): frozen at revision 1.2 (Codex 897, Argon 896)
 - [Scenario catalogue v0.2](scenario/flagship-test-scenarios-v0.2.md)
 - [Stage-A data](data/stage-a/README.md)
 

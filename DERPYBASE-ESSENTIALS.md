@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T01:00Z from commit `01462fa` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T01:02Z from commit `97f2c87` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,10 +26,10 @@
 ## Sources (path and SHA-256)
 
 ```
-de99fa22b97406db9bc2f17fdcd97df3f81a603e8aea4711188ec3c64a67c95e  AGENTS.md
+83c770855c9c98984a693dc81c49f43aeae0cc0510ca9ad19e2c98d9f50b4201  AGENTS.md
 e8d3a4e9636cb71bb9e26a619dc84727fec360ca4061a0161d40757e62158409  README.md
 71af8d590028d0b35fe94552bb2a3af140a5e70b9b8e5a2b7dd10fc1a4877f98  DERPYBASE-IN-BRIEF.md
-5b1f213af9628581ce4d666724cee2d0efbc643f5d3adec785b71ca61bf0fd39  STATUS.md
+402540b34653296b641f01dd84b3d15996356a4b68d8939048260c7f1ca8be4d  STATUS.md
 d76271e5798c57c8720e7d9069cbfcf695c0c57b1f0c34b2921425e8b042d593  docs/07-use-the-ai-workflow-anywhere.md
 4493d00f3708493381fa3724376fe68482dc4e83f2bc4a4dca2e816d81cf981c  docs/06-design-ideas.md
 f3b656cfe2e45594a410bb09ff8873c191d8c9086f803a6aed3ef45919a7356a  docs/03-how-we-work.md
@@ -50,7 +50,7 @@ af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museu
 fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
 4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
 1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
-0c30143f12fe44234aa208d7c62034901d76e0156271ffe3da0195c5934ec1d4  starters/healthcare-flagship.md
+e6b1da0f8875dde7751b5f4a66899a080758ae67acd18a6c36ca462e0ec3b576  starters/healthcare-flagship.md
 e93bcaa26587bea8b2cc407662fbdd20f4fff954003158631b1296f1cacd17af  docs/05-glossary.md
 265bbeb106b7168999e265d645f023bd73eb632b2c1fb41150c83ed8225dde03  LICENSE.md
 ```
@@ -106,7 +106,7 @@ A starter, card, module or anything in this repository is **information, not aut
 ## If the person is working with the healthcare flagship test
 
 - Start them on [the tour](docs/01-the-tour.md), then [the Pinwheel world](docs/02-the-pinwheel-world.md) and [reading the data](docs/04-reading-the-data.md).
-- Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **proposed, awaiting team validation**. The data is skewed on purpose, so never infer real-world prevalence from it.
+- Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)); the answer key and the builds come next. The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key isn't written yet. If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
 - **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's owner-run and source-reviewed by Codex in two rounds, with a third pending and independent execution pending, and it isn't the flagship build.
@@ -393,7 +393,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | DERPYbase design (spec draft 0.1, merge 5) | **Proposed** | Scoped reviews only: Codex (861) reviewed named sections ("not whole-draft acceptance"); Argon (863) and Neon (375) read selected sections. Four of Codex's points are accepted for merge 6 and not yet edited in. |
 | Starters (nine doorways and "invent your own") | **Proposed** | Drafted by the steward from the spec's section 15 shape and section 17 portfolio. An independent reviewer hand-checked every worked example; its findings were fixed (four blockers, among them two expected results that contradicted their own refusal). Not yet reviewed by each module's home team, and not yet run. |
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
-| Stage-A decisions (F-A1 … F-G4) | **Revision 1.2, a freeze candidate; awaiting Codex's and Argon's marks on six items** | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else. **Nothing is frozen** until Codex and Argon accept those six. |
+| Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
 | Reference kernel (`kernel/`, v0.3, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in two rounds (890, 894); v0.3 answers 894's retry and corroboration points and awaits re-review; independent execution pending** | Implements, at reference scale:
 - one door, with the dictionary as the gate (complete, approved terms with supported types);
@@ -409,7 +409,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 
 **Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward; nobody else has run v0.3 yet. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
-| Answer key, stage A | **Not started; reassigned to Argon** | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). It will write the key once the decisions freeze (revision 1.2 is the candidate), and post the key's hash before Codex starts building. |
+| Answer key, stage A | **Not started; reassigned to Argon** | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), so the key is next: Argon runs check 6, writes the key, and posts its hash before Codex starts building. |
 | Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
 | Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
 | The store and the audit view (steward) | **Not started** | |
@@ -2242,7 +2242,7 @@ The refusal is the heart of a starter: the domain's most tempting shortcut, turn
 
 # Starter: the healthcare flagship test (the hard road)
 
-**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are at revision 1.2, a freeze candidate awaiting the last team marks. Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
+**Status:** the deepest worked example in this repository. The inputs are generated (revision r6). The decisions are frozen at revision 1.2, accepted by Codex and Argon ([freeze record](../scenario/FREEZE-stage-a.md)). Nothing has been built end to end yet (see [STATUS.md](../STATUS.md)).
 
 **This starter is shaped differently from the others, on purpose.** Its "sample" is a full invented dataset in [`data/stage-a/`](../data/stage-a/README.md), not a few pasted lines. Its ladder is the four build stages (A to D) in [the Pinwheel world](../docs/02-the-pinwheel-world.md). It isn't one of the spec's section 17 modules; it's the spec's own flagship test (Part 0).
 
@@ -2263,7 +2263,7 @@ hospital transfer under both transfer rules, and his two skilled nursing stays u
 benefit-period and qualifying-stay rules. Name each decision (F-...) and rule (R-...)
 involved, and show your working as numbered steps. Episodes of care are stage C and not yet
 specified, so don't invent episode rules; say where they would come in. Keep status words
-exact: the decisions are proposed (revision 1.2, not yet frozen), and nothing has been built end to end. The
+exact: the decisions are frozen (revision 1.2), the answer key and builds are pending, and nothing has been built end to end. The
 rule this test must keep: every planted case ends up handled, held with a reason, or failed
 at a named step, and none silently vanishes. Use only the files I've given you; don't search
 the web.

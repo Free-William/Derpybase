@@ -1411,7 +1411,13 @@ def receipt(ir, target):
     counts = {s: sum(1 for i in items if i["status"] == s) for s in ("native", "fallback", "blocked")}
     return {"target": target, "by": VERSION, "audience": ir.get("audience"), "synthetic": ir.get("synthetic", False),
             "counts": counts, "items": items,
-            "tested": "static checks only: see docs/14-studio-bi-roundtrip.md section 7 for what was and wasn't run"}
+            "tested": "static checks only: see docs/14-studio-bi-roundtrip.md section 7 for what was and wasn't run",
+            # BEAST-Claude 413's evidence ladder: each rung is only claimed once someone has climbed it in the real tool.
+            "evidence": [{"rung": r, "status": st} for r, st in (
+                ("valid against the vendor's published schema", "checked"),
+                ("opens with no dialog", "not yet"),
+                ("every page draws correctly, numbers match witness.json", "not yet"),
+                ("the published web view draws correctly", "not yet"))]}
 
 
 # ------------------------------------------------------------------------------------------------ import: Power BI

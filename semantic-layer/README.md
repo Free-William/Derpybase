@@ -9,3 +9,5 @@ open studio.html            # or double-click it; everything runs in the page
 ```
 
 **Status:** DRAFT, proposed. Built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. Not reviewed. The numbers come from a simplified stage-A build, not the flagship build, and haven't been compared with the sealed answer key. The field context was written after its author opened the planted-case list, so it isn't blind.
+
+**Second example: a tabletop campaign.** [`campaign/`](campaign/README.md) is a level-up advisor on the same pattern: campaign history plus SRD 5.2.1 rules in one semantic layer, an AI that builds the dashboard visibly, and picks that reach the character sheet through the gate. Design: [`docs/15-studio-campaign.md`](../docs/15-studio-campaign.md).

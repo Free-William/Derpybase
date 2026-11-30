@@ -1,0 +1,271 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Build a semantic-layer demo store from the flagship test's stage-A inputs (Heronwood claims and eligibility only),
+then print a few plans and, optionally, write the model as JSON for an interface.
+
+Run:  python semantic_demo.py                 # prints plans and the shape-change story
+      python semantic_demo.py --json out.json  # also writes the generated model
+
+Scope, stated plainly: Heronwood (HW) only, because its claims are deltas (decision F-A2), so summing paid_delta over
+every version gives the settled amount. Bluebonnet and East Calder need their own folds and aren't loaded. Header
+paid_delta is used as given; R-HDR-LINE (header and line totals must agree) is not applied. This is a teaching build
+of the semantic layer, not the flagship build, and its numbers are not the answer key's.
+The "later" batch in later_batch() is INVENTED for the demonstration and isn't part of the frozen inputs.
+"""
+import csv
+import glob
+import os
+import sys
+
+import derpybase_mini as k
+import semantic_layer as sl
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+INPUTS = os.path.join(HERE, "..", "data", "stage-a", "inputs")
+T0 = "2024-01-01T00:00:00Z"
+MODEL_AT = "2025-10-06T00:00:00Z"
+SURFACES_AT = "2025-10-06T01:00:00Z"
+LATER_AT = "2025-11-01T00:00:00Z"
+
+
+def _csv(name):
+    with open(os.path.join(INPUTS, name), newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _domain(source, fld):
+    return [r for r in _csv("status_domains.csv") if r["source"] in (source, "ALL") and r["field"] == fld]
+
+
+DATA_TERMS = [
+    # attr, meaning, type, unit, allowed, extra
+    ("hw_claim_id", "Heronwood's claim number, shared by every version of one claim", "text", None, None, {}),
+    ("adj_type", "Heronwood version type: original, delta adjustment or reversal", "code", None, "ORIG|ADJ|REV", {}),
+    ("member_key", "the member this claim version is for (member: entity)", "text", None, None, {}),
+    ("claim_form", "professional or facility (institutional) claim", "code", None, "PROF|INST", {}),
+    ("bill_kind", "kind of bill: office, ED, outpatient, inpatient, nursing and so on", "code", None,
+     "|".join(r["value"] for r in _domain("ALL", "bill_kind")), {}),
+    ("encounter_flag", "fee for service, or capitated encounter paid $0 by design", "code", None, "FFS|CAP", {}),
+    ("service_from", "first date of service on the claim version", "date", None, None, {}),
+    ("paid_date", "date Heronwood paid this version", "date", None, None, {}),
+    ("paid_delta", "signed change in paid amount this version makes (Heronwood sends deltas, F-A2)", "decimal", "USD", None, {}),
+    ("plan_code", "Heronwood plan the member is enrolled in", "text", None, None, {}),
+    ("sex", "sex as recorded by the payer", "code", None, "M|F", {}),
+    ("zip", "member's ZIP code as recorded by the payer", "text", None, None, {}),
+    ("zip3", "first three digits of the member's ZIP code", "text", None, None, {}),
+    ("birth_date", "member's date of birth", "date", None, None, {}),
+    # semantic fields that aren't stored attributes: measures and derived dimensions
+    ("paid_amount", "Settled paid amount: the signed sum of paid_delta over every version of a claim (Heronwood's delta fold, F-A2)",
+     "decimal", "USD", None, {"grain": "claim version (sums to the settled claim)", "period_anchor": "service_from"}),
+    ("claim_count", "number of distinct Heronwood claims with at least one version", "integer", "claims", None,
+     {"grain": "claim", "period_anchor": "service_from"}),
+    ("claimant_count", "number of distinct members with at least one claim version", "integer", "members", None,
+     {"grain": "member", "period_anchor": "service_from"}),
+    ("service_month", "calendar month of the claim version's first service date", "text", None, None, {"grain": "claim version"}),
+    ("paid_month", "calendar month Heronwood paid the claim version", "text", None, None, {"grain": "claim version"}),
+    ("birth_year", "member's year of birth", "text", None, None, {"grain": "member"}),
+]
+
+FIELDS = [
+    # field, label, role, kind, source_attr, transform, aggregation, additivity, role_play, sensitivity, folders
+    ("paid_amount", "Paid amount (settled)", "measure", "hwclm", "paid_delta", "none", "sum", "additive", None, "internal",
+     ["Claims/Measures", "Finance/Cash view"]),
+    ("claim_count", "Claims", "measure", "hwclm", "hw_claim_id", "none", "count_distinct", "non_additive", None, "internal", ["Claims/Measures"]),
+    ("claimant_count", "Members with a claim", "measure", "hwclm", "member_key", "none", "count_distinct", "non_additive", None,
+     "internal", ["Claims/Measures", "Members/Measures"]),
+    ("service_month", "Service month", "dimension", "hwclm", "service_from", "month", None, None, "month", "internal", ["Claims/Dates"]),
+    ("paid_month", "Paid month", "dimension", "hwclm", "paid_date", "month", None, None, "month", "internal",
+     ["Claims/Dates", "Finance/Cash view"]),
+    ("claim_form", "Claim form", "dimension", "hwclm", "claim_form", "none", None, None, None, "internal", ["Claims/Claim type"]),
+    ("bill_kind", "Bill kind", "dimension", "hwclm", "bill_kind", "none", None, None, None, "internal", ["Claims/Claim type"]),
+    ("encounter_flag", "Encounter type", "dimension", "hwclm", "encounter_flag", "none", None, None, None, "internal", ["Claims/Claim type"]),
+    ("adj_type", "Version type", "attribute", "hwclm", "adj_type", "none", None, None, None, "internal", ["Claims/Claim type/Versions"]),
+    ("plan_code", "Plan", "dimension", "member", "plan_code", "none", None, None, None, "internal", ["Members/Coverage"]),
+    ("zip3", "ZIP3 region", "dimension", "member", "zip3", "none", None, None, None, "internal", ["Members/Geography"]),
+    ("birth_year", "Birth year", "dimension", "member", "birth_date", "year", None, None, None, "restricted",
+     ["Members/Demographics/Restricted"]),
+]
+
+NOTES = [
+    ("paid_amount", "how_to_use", "Use for cost by service month (its period anchor). For cash by the month it was paid, group by "
+     "Paid month and title the report as a cash view.", None),
+    ("paid_amount", "breaks", "Summing paid_delta is right for Heronwood only, because it sends deltas (F-A2). Bluebonnet replaces "
+     "versions (F-A1) and East Calder voids and rebills (F-A3); the same sum would double count there. This demo loads Heronwood only.",
+     "../scenario/freeze-decisions-stage-a.md"),
+    ("paid_amount", "breaks", "This demo uses the header's paid_delta and doesn't apply R-HDR-LINE (header and line totals must agree). "
+     "The flagship store holds versions where they differ.", "../data/stage-a/inputs/rules.csv"),
+    ("paid_amount", "caveat", "Capitated encounters (Encounter type CAP) are $0 paid by design. Keep them in visit counts; leave them "
+     "out of cost-per-visit denominators.", None),
+    ("claim_count", "caveat", "Don't split by Paid month: a claim's versions can be paid in different months, so the months add up to "
+     "more than the distinct count.", None),
+    ("service_month", "demo", "Paid amount by service month, served by the rollup: python semantic_demo.py", "semantic_demo.py"),
+    ("birth_year", "caveat", "Restricted: readable only by the restricted audience. Hiding the column isn't access control; the "
+     "planner refuses it before compiling.", None),
+]
+
+PAIRINGS = [
+    ("claim_count", "avoid_with", "paid_month", "A claim's versions can be paid in different months, so counting claims by paid "
+     "month counts a claim once in each month it had a payment."),
+    ("paid_amount", "use_with", "service_month", "Service month is paid_amount's period anchor."),
+]
+
+
+def build(conn=None):
+    conn = conn or k.connect()
+    sl.install(conn, T0)
+    rows = []
+    for attr, meaning, typ, unit, allowed, extra in DATA_TERMS:
+        rows += [("term:" + attr, "meaning", meaning), ("term:" + attr, "type", typ),
+                 ("term:" + attr, "owner", "claims analytics (invented)")]
+        if unit:
+            rows.append(("term:" + attr, "unit", unit))
+        if allowed:
+            rows.append(("term:" + attr, "allowed", allowed))
+        rows += [("term:" + attr, kk, v) for kk, v in extra.items()]
+    sl.admit_rows(conn, "dict-hw", rows, T0)
+    # Members, from Heronwood eligibility and the member crosswalk (both learned 2024-01-01 per load_manifest.csv).
+    xw = {r["payer_member_id"]: r["member_key"] for r in _csv("member_crosswalk.csv") if r["source"] == "HW"}
+    elig = []
+    for r in _csv("hw_eligibility.csv"):
+        m = "member:" + xw[r["hw_member_id"]]
+        span = (r["span_start"], r["span_end_exclusive"])
+        elig += [(m, "plan_code", r["plan_code"]) + span, (m, "sex", r["sex"]) + span, (m, "zip", r["zip"]) + span,
+                 (m, "birth_date", r["dob"]) + span]
+    sl.admit_rows(conn, "ELIG-A-HW", elig, T0, origin="observed", source="hw_eligibility.csv")
+    zip3 = [(m, "zip3", z[:3], vf, vt) for (m, a, z, vf, vt) in elig if a == "zip"]
+    sl.admit_rows(conn, "DERIVE-ZIP3", zip3, T0, origin="inferred", source="derive: left3(zip)")
+    for m in sorted({r[0] for r in zip3}):   # inferred rows stay proposed until a decision approves them
+        k.approve(conn, m, "steward (demo)", "D-ZIP3-" + m, T0, attr="zip3")
+    # Claims, one admission unit per quarterly load, at its recorded time.
+    manifest = {r["batch_id"]: r["learned_at_utc"] for r in _csv("load_manifest.csv")}
+    for path in sorted(glob.glob(os.path.join(INPUTS, "hw_claims_header_*.csv"))):
+        hdr = _csv(os.path.basename(path))
+        batch = hdr[0]["batch_id"]
+        out = []
+        for r in hdr:
+            e = "hwclm:%s#%s" % (r["hw_claim_id"], r["adj_seq"])
+            out += [(e, "hw_claim_id", r["hw_claim_id"]), (e, "adj_type", r["adj_type"]),
+                    (e, "member_key", "member:" + xw[r["hw_member_id"]]), (e, "claim_form", r["claim_form"]),
+                    (e, "bill_kind", r["bill_kind"]), (e, "encounter_flag", r["encounter_flag"]),
+                    (e, "service_from", r["from_dt"]), (e, "paid_date", r["paid_dt"]), (e, "paid_delta", r["paid_delta"])]
+        sl.admit_rows(conn, batch, out, manifest[batch], origin="observed", source=os.path.basename(path))
+    # The semantic model: fields, folders, joins, pairings, notes, dimension values.
+    sem = []
+    for (f, label, role, kind, src, tr, agg, add, rp, sens, folders) in FIELDS:
+        e = "field:" + f
+        sem += [(e, "label", label), (e, "role", role), (e, "entity_kind", kind), (e, "source_attr", src), (e, "transform", tr),
+                (e, "sensitivity", sens), (e, "source_family", "Heronwood (HW)")]
+        sem += [(e, kk, v) for kk, v in (("aggregation", agg), ("additivity", add), ("role_play", rp)) if v]
+        if f == "bill_kind":
+            sem.append((e, "hierarchy_parent", "claim_form"))   # every bill kind belongs to one claim form
+        for i, path in enumerate(folders):
+            edge = "edge:folder-%s-%d" % (f, i)
+            sem += [(edge, "from", e), (edge, "kind", sl.P + "in_folder"), (edge, "to", "folder:" + path), (edge, "rule", "display path")]
+    sem += [("edge:join-hwclm-member", "from", "kind:hwclm"), ("edge:join-hwclm-member", "kind", sl.P + "joins"),
+            ("edge:join-hwclm-member", "to", "kind:member"), ("edge:join-hwclm-member", "rule", "a claim version's member_key names its member"),
+            ("edge:join-hwclm-member", "join_from", "member_key"), ("edge:join-hwclm-member", "cardinality", "many_to_one")]
+    for i, (a, kind, b, reason) in enumerate(PAIRINGS):
+        edge = "edge:pair-%d" % i
+        sem += [(edge, "from", "field:" + a), (edge, "kind", sl.P + kind), (edge, "to", "field:" + b), (edge, "rule", reason)]
+    for i, (f, kind, text, link) in enumerate(NOTES):
+        n = "note:%s-%d" % (f, i)
+        sem += [(n, "subject", "field:" + f), (n, "note_kind", kind), (n, "note_text", text), (n, "note_link", link or "")]
+    for fld in ("claim_form", "bill_kind", "encounter_flag", "adj_type"):
+        for r in _domain("HW", fld):
+            d = "dimval:%s/%s" % (fld, r["value"])
+            sem += [(d, "dim_field", fld), (d, "dim_value", r["value"]), (d, "label", r["meaning"]), (d, "value_meaning", r["meaning"])]
+    sem.append(("note:dimval-cap", "subject", "dimval:encounter_flag/CAP"))
+    sem += [("note:dimval-cap", "note_kind", "caveat"), ("note:dimval-cap", "note_text", "$0 paid by design; not a denial."),
+            ("note:dimval-cap", "note_link", "")]
+    sl.admit_rows(conn, "semantic-model", sem, MODEL_AT)
+    # Surfaces, then their witnesses.
+    sl.build_surfaces(conn, "hwclm", "member", ("paid_by_service_month_form", "paid_amount", ["service_month", "claim_form"]),
+                      SURFACES_AT)
+    results = {}
+    for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:paid_by_service_month_form"):
+        results[s] = sl.witness(conn, s, WITNESS_REQUESTS, SURFACES_AT)
+    return conn, results
+
+
+WITNESS_REQUESTS = [
+    {"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"]},
+    {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_month": "2024-03"}},
+    {"measures": ["paid_amount"], "dimensions": ["service_month"]},
+    {"measures": ["claim_count"], "dimensions": ["plan_code", "zip3"]},
+    {"measures": ["claimant_count"], "dimensions": ["claim_form"], "filters": {"zip3": "022"}},
+]
+
+
+def later_batch(conn):
+    """INVENTED, for the demonstration only: member P008 moves plan mid-2025, and one new claim arrives with a bill kind
+    nobody has defined yet."""
+    sl.admit_rows(conn, "DEMO-LATER-ELIG", [("member:P008", "plan_code", "HMO-ADV", "2024-08-01", "2025-09-01"),
+                                            ("member:P008", "plan_code", "HMO-ADV-PLUS", "2025-09-01", "9999-12-31")], LATER_AT,
+                  origin="observed", source="invented demo batch")
+    e = "hwclm:HW-DEMO-1#1"
+    sl.admit_rows(conn, "DEMO-LATER-CLM", [(e, "hw_claim_id", "HW-DEMO-1"), (e, "adj_type", "ORIG"), (e, "member_key", "member:P008"),
+                                           (e, "claim_form", "PROF"), (e, "bill_kind", "TELE"), (e, "encounter_flag", "FFS"),
+                                           (e, "service_from", "2025-09-15"), (e, "paid_date", "2025-10-20"),
+                                           (e, "paid_delta", "64.00")], LATER_AT, origin="observed", source="invented demo batch")
+
+
+def _show(title, res):
+    print("\n== %s" % title)
+    print("status:", res["status"])
+    if res.get("served_by"):
+        sb = res["served_by"]
+        print("served by: %s (%s, %s), %s" % (sb["surface"], sb["tier"], sb["form"], sb["why"]))
+        for a in res["alternatives"]:
+            print("   not %s: %s" % (a["surface"], a["reason"]))
+    for s in res["steps"]:
+        if s["result"] not in ("pass",):
+            print("   %s: %s (%s)" % (s["joint"], s["result"], s["detail"]))
+    for r in (res.get("rows") or [])[:6]:
+        print("  ", r)
+    if res.get("holds"):
+        print("   holds:", res["holds"])
+
+
+def main():
+    conn, wit = build()
+    print("Witnesses:", {s: ("passed" if not bad else "FAILED %d" % len(bad)) for s, bad in wit.items()})
+    _show("Paid amount by claim form, Q1 2024 service, known now",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_month": "2024-01"}}))
+    _show("Same question, as known on 2024-04-06 (before the reversal arrived)",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"], "filters": {"service_month": "2024-01"},
+                         "known_at": "2024-04-06T00:00:00Z"}))
+    _show("Claims by plan (joins to members)", sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"]}))
+    _show("'Month' is role-played", sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["month"]}))
+    _show("Claims by paid month", sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["paid_month"]}))
+    _show("Birth year, internal audience", sl.plan(conn, {"measures": ["claimant_count"], "dimensions": ["birth_year"]}))
+    later_batch(conn)
+    _show("After the invented later batch: claims by plan", sl.plan(conn, {"measures": ["claim_count"], "dimensions": ["plan_code"]}))
+    _show("After the later batch: paid by bill kind, Sept 2025",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["bill_kind"], "filters": {"service_month": "2025-09"}}))
+    _show("After the later batch, asked as known when the surfaces were built",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"], "known_at": SURFACES_AT}))
+    print("\n" + sl.field_page(conn, "paid_amount"))
+    if "--json" in sys.argv:
+        path = sys.argv[sys.argv.index("--json") + 1]
+        reqs = [{"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"]},
+                {"measures": ["claim_count"], "dimensions": ["plan_code"]},
+                {"measures": ["paid_amount"], "dimensions": ["month"]},
+                {"measures": ["claim_count"], "dimensions": ["paid_month"]},
+                {"measures": ["claimant_count"], "dimensions": ["birth_year"]},
+                {"measures": ["paid_amount"], "dimensions": ["claim_form", "bill_kind"], "shape": "tree"},
+                {"measures": ["paid_amount"], "dimensions": ["claim_form", "encounter_flag"], "shape": "flow"},
+                {"measures": ["paid_amount"], "dimensions": ["bill_kind"], "filters": {"service_month": "2025-09"}}]
+
+        model = sl.export_model(conn, LATER_AT, reqs)
+        model["synthetic_examples"] = [sl.synthetic_preview(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form", "bill_kind"]},
+                                                            effort=e) for e in (0, 1, 2)]
+        model["field_pages"] = {f["field"]: sl.field_page(conn, f["field"]) for f in model["fields"]}
+        model["formula_examples"] = [sl.compile_formula(conn, e) for e in (
+            "sum(paid_delta)", "ratio(sum(paid_delta), count_distinct(member_key))", "avg(paid_delta)", "sum(bill_kind)")]
+        with open(path, "w") as f:
+            f.write(sl.to_json(model))
+        print("wrote", path)
+
+
+if __name__ == "__main__":
+    main()

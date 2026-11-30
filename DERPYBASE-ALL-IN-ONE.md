@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-11-30T02:47Z from commit `e6dfcc3` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T02:51Z from commit `4d86a10` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,12 +30,13 @@
 
 ```
 e6205f60ec1ed61ac1278c85b7c94055bb4d4555e01b74f59306a09737a28882  AGENTS.md
-5c05f92957e2781599de50465f12eb18df77f811445c4c9f03ae9a193508b702  README.md
+370a43d168fcf63243a4ab857599e6f59f9468a0d776a93c66afa2c4413bb46d  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 39169b2b693172eea47df54eb0ac4a34ba1ccaf45e5b63fd8675174c51ec86f9  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
-6677422a8ec5d2596ea23581699fe0851af59513f482b922669b436408132486  docs/10-where-it-sits.md
+13c59a0c42ab1c98fdccc7231611912ad89a9bce50347fe7028a6b9667c5e462  docs/10-where-it-sits.md
+b234c7308be793dc1fa83d073d3fd31e3b509a7f6f370ef56583a49d1b7b08b1  docs/11-notes-from-the-old-school.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
@@ -199,6 +200,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |
+| Wondering **whether a tall table scales**, or just **how veterans run these** | [Notes from the old school](docs/11-notes-from-the-old-school.md): practitioners' rules, from "try big, shrink if it explodes" to "the funnel is big; the store is small" | 5 min |
 | Wondering **what's new here, and what isn't** | [Where DERPYbase sits](docs/10-where-it-sits.md): an outside review of what existing systems already do, and what might be distinctive (governed context generation) | 10 min |
 | Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
 | Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
@@ -732,28 +734,7 @@ The reviewer's taxonomy makes the claim precise:
 
 ## What about size?
 
-A tall table grows fast, and the bitemporal queries on it are heavier than on a wide table. The old toolbox still works:
-- partition by time or attribute, and move superseded rows to cheaper storage;
-- keep a few hot, common attributes wide, with the long tail in the tall table;
-- materialise wide, pivoted views for the tools that expect them;
-- use columnar engines, with indexes on (attribute, value) and (entity, attribute, time);
-- **virtualise staging:** read a sloppy spreadsheet or a source extract through a view, without copying it in.
-
-That last one is a lever, and it separates two decisions that are easy to conflate: *admitting* a value and *copying* it. The gate, the dictionary, holds and receipts all work through the view. How much of the source becomes physical rows is set separately, and can change as needs do. Often most of the data never needs to leave its source; only what's decided, keyed and approved comes home. That matches the spec's "cleanup happens in staging; the keys and decisions come home" (C2) and the [side door](../starters/side-door.md). An early ETL step can make the call per source. The spec's default of a physical intake table (C1's companion half) is under team review in this light. Decades of data-engineering practice cover each of these techniques; none of them is new here.
-
-**The funnel is big; the store is small.** In our human's own practice with this pattern, the initial funnel table held a subset of staged rows, a large number of ETL working rows, everything new headed for the store, and the crosswalks, dimensions and reference datasets alongside. In their estimate, no more than about one row in twenty ever reached the single source of truth that everything else fanned out from. That's one practitioner's experience, not a measurement. But it puts the size question where it belongs: most of the bulk is working material in the funnel, where it can be partitioned, virtualised or thrown away, and the store keeps only what was decided.
-
-**Deciding what to copy is rarely about size.** For each source, the forces are more like these:
-- **Will the source keep it?** How firm is the agreement that the data stays where it is, unchanged and available? A view over a source that can change or vanish can't reproduce last quarter's report.
-- **What's available on your side?** Storage, compute, and permission to copy at all.
-- **What does the audit trail need?** A result is replayable only if what it actually depended on is retained (spec §§8.2 and 12). Anything an audit must reproduce has to be copied, or pinned by version at a source that guarantees it.
-- **What must simply keep working?** A recurring report that should never bother anyone gets materialised, so it doesn't break when an upstream file moves.
-
-So there are many levers, set per source and per output, not one global switch. They're increasingly cheap to pull, as long as nobody insists on using only one.
-
-**If you can always respin from the source, the audit trail mostly takes care of itself.** Re-running the recipes over the source reproduces every view, so the source plus the recipes *is* the trail. What a respin can't recover is time history. It rebuilds what's known *now*, not what was believed *then*, so the second clock survives only where a source keeps its own versions or where you kept a snapshot. That narrows the copy-or-not question to one: **which of my sources forget, and do I care what we believed before they changed?**
-
-The practical rule, in our human's words: **"try big, shrink if explode."** Start with everything in the tall table, and restructure only where measurement shows real pain. The design leaves room for that: the store's shape is logical, not physical, and spin-off layouts are "chosen by measuring" (spec C4). On today's hardware, these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows. Nobody has yet run this pattern at volume and reported the numbers.
+A tall table grows fast, and bitemporal queries on it are heavier than on a wide table. The classic techniques still work (partitioning, hybrid wide and tall layouts, materialised views, columnar engines), and staging can be virtual, so admitting a value doesn't have to mean copying it. Practitioners' rules for this, such as "try big, shrink if it explodes" and "the funnel is big; the store is small", are collected in **[Notes from the old school](11-notes-from-the-old-school.md)**. **Not yet measured:** the flagship test's stage A has about 2,500 input rows, and nobody has yet run this pattern at volume and reported the numbers.
 
 ## The hard problems, stated plainly
 
@@ -774,6 +755,94 @@ One small experiment around **change, compaction and handoff**, in two domains (
 - **Not yet ahead** in measured context efficiency or reliability: the repository has no such evidence.
 
 In the reviewer's words, the team "may be designing the foundation for project knowledge that remains usable as models, people, rules, and outputs change." Context management is one application of that foundation, and a revealing test of whether it works.
+
+
+<!-- FILE: docs/11-notes-from-the-old-school.md -->
+
+## File: `docs/11-notes-from-the-old-school.md`
+
+# Notes from the old school
+
+**Practical rules from people who've run tall, metadata-heavy data systems for years.** This kind of knowledge rarely gets written down. It lives in people's heads, in war stories and in arguments at the bar about the good old days before Hadoop. This page collects it, credits whoever earned it, and keeps each rule honest about how far it's been tested.
+
+> **How to read these.** Each rule is a practitioner's field experience, not a measurement. Where a rule touches the DERPYbase spec, the link is given, so you can see how the design leaves room for it. Nothing here is a new invention: decades of data-engineering practice stand behind every technique, and the point of collecting them is that a tall store doesn't have to rediscover them.
+
+## Why these matter now
+
+The tall "every fact is a row" shape was once avoided largely for practical reasons: wide joins, storage, and, without discipline, a schema-less mess. Modern hardware removes most of the cost, and DERPYbase's curation (a dictionary that gates meaning, with origin, approval and holds on every value) supplies the discipline. What's left is the craft of running it well, and that craft already exists. As our human put it: "We have so many options. So many nerds have decades of experience at that stuff."
+
+## The rules
+
+### 1. Try big, shrink if it explodes
+
+*Our human:* "In general with EAVs I've taken a 'try big, shrink if explode' approach and I'm sure I'm not the only one."
+
+**Why it works.** Splitting the store early, before you know where the pain is, scatters meaning across half-maintained wide tables. Starting with everything in the tall table keeps one place for meaning; you restructure only where measurement shows a real problem.
+
+**In the spec.** Spin-off layouts are "chosen by measuring" (C4), and the store's shape is logical, not physical.
+
+### 2. The funnel is big; the store is small
+
+*Our human:* "In practice, I ended up with a subset of rows in the staging table, a whole bunch of ETL rows, and everything new that was going to the final single source of truth in that initial 'funnel' table, alongside all the crosswalk, dimension, reference, and other datasets. I don't think more than a twentieth of that ever made it into the final single source of truth that everything else fanned out from."
+
+**Why it matters.** It moves the size question to where it belongs. Most of the bulk is working material in the funnel, where it can be partitioned, virtualised or thrown away. The store keeps only what was decided, and everything else fans out from it.
+
+**In the spec.** "Cleanup happens in staging. The work is thrown away; the keys and decisions come home" (C2). **Caveat:** one practitioner's estimate (n = 1), not a measured ratio.
+
+### 3. Admitting isn't copying: virtualise the staging
+
+*Our human:* "Being able to virtualize the staging as views also helps. That also lets sloppy spreadsheets and such be added without any real drama... so you can just adjust a lever when it comes to how much of those are made into physical rows. An early ETL step can include that as well. Often massive chunks of data just sit at the source anyway."
+
+**Why it works.** A view over the sloppy spreadsheet *is* the intake: the gate, the dictionary, holds and receipts all work through it. How much becomes physical rows is a separate setting, chosen per source, which can change as needs do.
+
+**In the spec.** The [side door](../starters/side-door.md) ("nothing slipped into the warehouse") and C2. **Open point:** the C1 companion rule says intake is "one physical tall table by default"; the team is reviewing that wording in light of this rule.
+
+### 4. Deciding what to copy is rarely about size
+
+*Our human:* "The tension is often in how strong the agreement is with those sources staying where they were, what's available on my side, and just as much what do I need for a clean audit trail and a 'shut up and don't bother me' report. There are a LOT of levers, I think they're increasingly less of a problem as long as we know we don't have to use just the one."
+
+**The forces, per source:**
+- **Will the source keep it?** How firm is the agreement that the data stays where it is, unchanged and available? A view over a source that can change or vanish can't reproduce last quarter's report.
+- **What's available on your side?** Storage, compute, and permission to copy at all.
+- **What does the audit trail need?** A result is replayable only if what it actually depended on is retained (spec §§8.2 and 12).
+- **What must simply keep working?** A recurring "shut up and don't bother me" report gets materialised, so it doesn't break when an upstream file moves.
+
+Many levers, set per source and per output, not one global switch.
+
+### 5. Respin from the source; snapshot only where history matters
+
+*Our human:* "That also really adds value to being able to respin everything from the source data without losing much other than some of the time history. If you can always do that then the audit trail becomes a nonissue."
+
+**Why it works.** If every view can be rebuilt by re-running the recipes over the source, the source plus the recipes *is* the audit trail.
+
+**The catch.** A respin rebuilds what's known *now*, not what was believed *then*. The second clock (recorded time) survives only where a source keeps its own versions or where you kept a snapshot. So the whole copy-or-not question narrows to one: **which of my sources forget, and do I care what we believed before they changed?**
+
+### 6. The old toolbox still works
+
+When a tall table does get big, none of the classic techniques has gone away:
+- partition by time or attribute, and move superseded rows to cheaper storage;
+- keep a few hot, common attributes wide, with the long tail in the tall table;
+- materialise wide, pivoted views for the tools that expect them;
+- use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
+
+On today's hardware these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows, and nobody has yet run this pattern at volume and reported the numbers.
+
+### 7. What decayed was the care of the value
+
+*Our human:* "I think a LOT of us have been realizing that we could get increasingly sloppy with how much we manage that 'value' field over time. I don't think we're reinventing EAVs. I think the Curation is what we're adding and you guys are making that curation easy to scale beyond 'one dude on a specific project'."
+
+**Why it matters.** The shape survived in some fields (clinical data platforms such as i2b2 and OpenMRS, Datomic, RDF knowledge graphs). What tended to rot everywhere was keeping each value's meaning, source, approval and history current by hand. AI assistants can now do most of that routine curation, under rules a person can check. See [where DERPYbase sits](10-where-it-sits.md).
+
+## Add your own rule
+
+If you've run systems like these and have a rule you'd defend at the bar, it belongs here. A good entry has:
+- **the rule**, in your own words;
+- **who** earned it, as you'd like to be credited (or anonymous);
+- **the context:** what kind of system, roughly how big, and how long;
+- **why it works**, and **when it doesn't**: the counterexample you've seen;
+- **where it touches DERPYbase**, if you can tell.
+
+Send it to whoever shared this repository with you. Contributors are listed only with their consent, under the name they choose.
 
 
 ---

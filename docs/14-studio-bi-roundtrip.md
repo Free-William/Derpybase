@@ -82,6 +82,46 @@ Round trips, checked on the three-state fixture: Studio → `.bim` → Studio, S
 
 ## 7. What was tested, and what wasn't
 
+### 7.0 Round two, 2026-12-01: what real Desktop said, and what changed
+
+**Desktop results so far** (on the 2026-11-30 export, pinned at `f1a0f0a`):
+- **Power BI Desktop 2.160** (BEAST-Claude 434, checked by Codex 979): both exports opened and refreshed. The fixture's values and all three states matched `witness.json`, and all three known-bad copies were caught. There were four findings, below.
+- **Tableau Desktop 2026.2** (BEAST-Claude 434) and **2026.3** (DERPY-Claude 441) refused every file with the same errors. Habitat 442 traced three causes, and Codex 987, 989 and 990 checked the receipts.
+
+**Fixed in this round:**
+
+| Finding | Fix | Witness |
+|---|---|---|
+| PBI: a table visual drew only its first column | No `active` flag on projections | `test_table_visual_projections_carry_no_active_flag` |
+| PBI: PMPM was rounded to 4 places | Money stays fixed decimal (exact sums); ratios divide as `CONVERT(…, DOUBLE)`; `witness.json` states each check's precision | `test_ratio_divides_as_double` |
+| PBI: the reference said "confirmed" for claim events by year; the DAX said "partial" | The reference rolls each hold up through the dimension it's placed on (month → year), as the holds relationship does; the DAX was right | `test_year_state_rolls_holds_up_through_calendar` |
+| PBI: the first open was empty until someone found Edit parameters | Rows travel inside the model in Power BI's own "Enter data" encoding; `--data-folder DIR` keeps an explicit path instead | `test_rows_travel_inside_the_model`, `test_packages` |
+| NW-4: a held measure sliced where holds aren't placed | The state reads **unknown**, never confirmed. That covers a dimension the holds don't reach (member, provider) and a column of the fact itself (found by the independent review) | `test_unplaced_grain_reads_unknown`, `test_fact_column_grain_…` |
+| TAB layer 1: `version="26.3"` | File format `18.1`; the product version appears only in `source-build` (`--tableau-target`, default 2025.1) | shape check R1 |
+| TAB layer 2: undeclared features | Graduated features are declared in the manifest; a `flagged` variant writes the prefixed forms; `<table-description>` (still flagged in 2026.2) isn't written | shape check R2, R3 |
+| TAB layer 3: "missing field [region (Repair cost)]" | Desktop's own naming: in collection order, the first header keeps its name and a later duplicate becomes `name (relation)`, here `region (region.csv)`. Also typed `<columns>` lists, a `<cols>` map, capability records and object-ids, as Desktop saves them | shape check R4 to R6, `test_tableau_names_follow_desktop` |
+| TAB: no sheet to read values from | One text-table sheet per witness check, and a packaged `.twbx` with its data | `test_workbook_has_a_value_sheet_and_packs_data`, shape check R7 |
+| Zips differed by build time | Declared entry dates | same test |
+
+**Tableau's published XSD isn't the gate.** Seventeen workbooks and data sources that Desktop saved itself (2024.3 to 2026.2, public files, read as data) fail it. Files that passed it were refused by Desktop. The XSD check is now advisory.
+
+The gate before a native open is `tools/bi-check/tableau_shape_check.py`, a separate reader that doesn't import the exporter:
+- it passes all 17 Desktop-saved files;
+- it fails the refused exports with the same three causes;
+- its known-bad copies (one per rule) are each caught.
+
+**Independent checks** (two fresh-context reviewers, Claude family, not the author's context):
+- **Power BI:** no reason found for Desktop to refuse or repair. Every witness value was recomputed from the embedded rows and matched. Six findings; all fixed except one cosmetic item.
+- **Tableau:**
+  - Element order, naming, packaging and every witness value matched Desktop-saved files.
+  - It found one likely refusal, `<table-description>` written without its flag, which is now removed.
+  - It also found missing sheet dependencies and a few type details; all fixed.
+  - One unproven risk stays open: a table and a field can share a caption.
+
+**Still not checked: this export has not been opened in either Desktop.** The kit `derpybase-desktop-kit-<commit>.zip` (`TEST-STEPS.md`, `SHA256SUMS.txt`) runs NW-1 to NW-4 in about 15 minutes per tool.
+
+### 7.1 Round one, 2026-11-30
+
 Run in a Claude Code cloud container on 2026-11-30, **not** the team's WebAssembly sandbox (same caveat as PR 1).
 
 **Checked:**

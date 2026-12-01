@@ -20,6 +20,8 @@
 | [`images/semantic-routing-receipt.png`](images/semantic-routing-receipt.png) | The routing receipt behind every tile: which surface answered and why, the alternatives, versions, holds scope and witness status. |
 | [`images/semantic-stakes-data-risk.png`](images/semantic-stakes-data-risk.png) | The Stakes lens, on data risk. |
 | [`images/semantic-phone-tooltip.png`](images/semantic-phone-tooltip.png), [`images/semantic-phone-dash.png`](images/semantic-phone-dash.png) | The phone layout: tap a field for its visual tooltip; a dashboard on a phone. |
+| [`images/semantic-motion-hover-links.gif`](images/semantic-motion-hover-links.gif), [`…-ai-builds.gif`](images/semantic-motion-ai-builds.gif), [`…-sankey-sheets.gif`](images/semantic-motion-sankey-sheets.gif), [`…-tooltips.gif`](images/semantic-motion-tooltips.gif) | Studio in motion (section 5d). The same clips as MP4 are in [`videos/`](videos/). |
+| [`semantic-layer/ux/record/`](../semantic-layer/ux/record/) | Rebuilds every GIF and MP4 from the live app: `node record.js [scene]`, then `./to_gif.sh scene`. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
 | [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) | **Runs the studio on a model that lives in the store.** It puts the drafted dictionary through the kernel's gate as `term:`, `field:`, `note:`, `kind:` and `edge:` rows, keeping each row's origin and recording approvals as decisions. It then generates the studio's `sem_*` shapes back from the store, checks that the round trip matches the draft exactly, and rebuilds `studio.html` from the generated model. The committed `studio.html` was built this way. |
@@ -264,6 +266,37 @@ These are rules of thumb only. No target has been tested, and the compiler itsel
 - dashboards go to one column;
 - you swipe left or right on a time-layered Sankey to move through time.
 
+## 5d. Studio in motion
+
+Our human asked for short videos and GIFs that show the interactions themselves, not only screenshots. He also asked for two new behaviours: a Sankey that settles into stacked sheets, and colour for two semantic layers in one dashboard. Every clip below is recorded from the working app by [`semantic-layer/ux/record/`](../semantic-layer/ux/record/), so anyone can re-record them after a change. The cursor is drawn by the page, only when the URL has `?cursor=1`.
+
+**Hover a field, see everywhere it goes.** On the dashboard, hovering a field in the list draws a line to every tile that uses it, in that field's layer colour. Those tiles light up and the rest dim. Hovering a field chip inside a tile draws the line back to the field list. On the Build tab the same lines run to the canvas chips. Dragging a field keeps its lines on screen while you move it. On the dashboard the tooltip waits a little longer, so the lines come first.
+
+![Hover links](images/semantic-motion-hover-links.gif)
+
+**Two semantic layers in one dashboard.** The draft splits the model into a **Finance layer** (indigo; cost, membership and settlement) and a **Care layer** (coral; claims, providers, diagnoses and status), each with its own owner. Every field carries a small layer badge. Two kinds of field show a **split pattern** (diagonal stripes of both colours):
+- the conformed dimensions both layers share (payer, month, year, member);
+- fields that **combine** both layers, such as claims per 1,000 member-years, which takes the Care layer's claims over the Finance layer's member months.
+
+Each tile's top edge takes its layer's colour, or stripes when the tile spans both. When the tiles span both layers, the dashboard shows a legend. A **Layers** lens in the field list groups fields by layer. Layer colour is kept to badges, outlines and lines, never to data marks, so payer hue still means source. In the store the layer would be one more row per field (`local.sem.layer`); in this draft it is a constant in the page.
+
+**The AI builds the dashboard in front of you.** Type a question in plain words. The agent then works the same field list, shelves and view buttons you use, narrating each step in its log. Every tile it builds remembers those steps, so **▶ Replay** on a tile plays the build again without pinning a second copy. In the clip it builds a dashboard across both layers ("Cost and care network across both layers").
+
+![The AI builds a dashboard through the UX](images/semantic-motion-ai-builds.gif)
+
+**Scroll through time, then let it settle into sheets.** At rest, the time-layered Sankey stacks every period like **sheets of translucent paper**, earliest at the back left and latest at the front right. Each sheet's left column of payer bars lines up into a staircase, so the trend shows without touching anything. The 2024-09 inpatient stay stands out. The mouse wheel (or ◀ ▶, the arrow keys, or a swipe on a phone) lifts the stack into depth, one period in front. After about 1.6 seconds without scrolling it settles back into sheets, with the period you stopped on outlined. **Rest: sheets** turns the settling off.
+
+![Scroll the Sankey, then it settles into sheets](images/semantic-motion-sankey-sheets.gif)
+
+**Tooltips you can dig into.** These were already in the draft (section 5b), shown here moving.
+
+![Visual tooltips](images/semantic-motion-tooltips.gif)
+
+Also added in this pass:
+- arrow keys step through time over a hovered Sankey;
+- a Ctrl K command, "Build a dashboard across two semantic layers";
+- a Layers lens.
+
 ## 6. How it lines up with the architecture
 
 The architecture thread confirmed all six interfaces and adopted these names. The draft app reads a JSON file in the shape of `export_model()`:
@@ -370,6 +403,10 @@ Our human asked for this to go to the team as an addition to our shared standard
 16. **Wire the receipt to the real `plan()` output.** The draft computes versions and holds scope in the browser. PR 1 now returns `versions`, `holds_scope` and the K1 to K4 key-set receipt, so the Studio should show those values verbatim.
 17. **Audience-scoped explanations** (Codex 928 #3). Diagnostics, atom counts and held cohorts should be withheld when the viewer's audience can't see them. The draft has a single internal audience.
 18. **A small-cell guard for stakes:** suppress or widen the shading when a value has very few member months or claims.
+19. **Layers as store rows.** Move the Finance/Care assignment from a page constant to `local.sem.layer` rows that go through the gate. A field combining both layers should be derived from its formula's bases, not listed by hand. Then two genuinely separate dictionaries, with their own owners and approvals, should meet in one dashboard.
+20. **Conformed versus combined.** Both currently show the same stripes. A conformed dimension (shared meaning) and a cross-layer formula (new meaning) may deserve different patterns, and a cross-layer measure may need approval from both owners.
+21. **Sheets for the other views.** The settle-into-sheets rest state could serve bars and trees over time too. A ridgeline of each sheet's total could sit along the stack's edge.
+22. **Replay as review.** A tile's recorded steps are the start of Neon's "ghost replay" (409): a change to a tile could be reviewed as a replay before its diff.
 
 ## 11. Sources
 

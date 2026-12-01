@@ -10,7 +10,7 @@ Read only these, at these versions (SHA-256 of the file as generated or committe
 
 | Document | Why | SHA-256 |
 |---|---|---|
-| `README.md` | The front door | `276a9042467e8a68…` |
+| `README.md` | The front door | `addbf554a726ba74…` |
 | `DERPYBASE-IN-BRIEF.md` | The one-page summary | `da2aa1067b3f46f3…` |
 | `STATUS.md` | What exists and what has run | `2f5f59464271f61f…` |
 | `AGENTS.md` | What an assistant is told | `7bf121db2c41a363…` |

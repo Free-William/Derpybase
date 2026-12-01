@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-01T00:54:28Z",
+ "as_of": "2026-12-01T01:04:17Z",
  "outputs": {
   "AGENTS.md#agents-flagship": {
    "audience": "audience:public",
@@ -205,7 +205,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "c117f1d1350646f69a1c3ba09648915225a3734e39fe938969a81d8a02deb330"
+   "sha256": "b92d0003406559bcd48eeda34d332ea61e39f3cfef41b48d2a39dd63bb9eaab2"
   },
   "decision-trail/README.md#stage-a-decisions": {
    "audience": "audience:public",
@@ -287,6 +287,7 @@
     "entity|decision:fg1-4",
     "entity|decision:independence",
     "entity|decision:key-writer",
+    "entity|decision:role-rotation",
     "entity|decision:sandbox",
     "entity|decision:status-words",
     "entity|decision:success",
@@ -349,7 +350,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:argon"
    ],
-   "sha256": "d3ae164644271995b8255811f1b33b12a536db96b9809a415640d11fbf661742"
+   "sha256": "0378486e17d492dd53f1b3a8dda6bb1a31c22c82bc37053b15c530e96b481f2d"
   },
   "project/briefs/blind-reviewer.md": {
    "audience": "audience:blind-reviewer",
@@ -376,7 +377,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:blind-reviewer"
    ],
-   "sha256": "19a146a89b41a255091984f14577a6c67093ba9a7495c40289ac510c62a93969"
+   "sha256": "4b2f14c6485851c264cf8ccd730ef9ad461b3929548e34a9652f930c6a63083b"
   },
   "project/briefs/codex.md": {
    "audience": "agent:codex",
@@ -411,6 +412,7 @@
     "entity|decision:fg1-4",
     "entity|decision:independence",
     "entity|decision:key-writer",
+    "entity|decision:role-rotation",
     "entity|decision:sandbox",
     "entity|decision:status-words",
     "entity|decision:success",
@@ -452,7 +454,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:codex"
    ],
-   "sha256": "b656aaea939241ad29b9ec98bfb61db1ff7172fdde98e8252824bc66e8ad71be"
+   "sha256": "38e2860852ab87c9995df7194ad5d54f5466d4ee9e0b965b2b19b3c5d20e78f1"
   },
   "project/views/decisions.md": {
    "audience": "audience:public",
@@ -474,6 +476,7 @@
     "entity|decision:fg1-4",
     "entity|decision:independence",
     "entity|decision:key-writer",
+    "entity|decision:role-rotation",
     "entity|decision:sandbox",
     "entity|decision:status-words",
     "entity|decision:success",
@@ -484,7 +487,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "41320c33819913a455f27dfaabcd79b1837a55729f188314ada90a5db13587ea"
+   "sha256": "ccc3aa4d5a01d6476cecd3a91716438fc2d6a79284e733f92d0b48615e22106c"
   },
   "project/views/status.md": {
    "audience": "audience:public",
@@ -642,7 +645,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "6c2378647254683eb150351ab6bfec748fd3545796440d5764c8ae52d57246a7"
+   "sha256": "9482a09aa529b01a721802b5571c9d344d71e64ea8a84cd02b6a029b4e31e844"
   }
  }
 }

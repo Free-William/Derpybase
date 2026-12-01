@@ -1,4 +1,4 @@
-# Status, honestly (generated from the store as believed at 2026-12-01 00:54 UTC)
+# Status, honestly (generated from the store as believed at 2026-12-01 01:04 UTC)
 
 > **This page is generated, as a pilot beside the hand-kept [STATUS.md](../../STATUS.md)** (Codex 944 holds PD-10 until the transcription, visibility and preservation checks pass). Don't edit it by hand: add a row to `project/batches/` and run `python project/build_project.py`. A hand edit is detected as *diverged* and isn't overwritten. How it works: [project/README.md](../README.md).
 

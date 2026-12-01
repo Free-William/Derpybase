@@ -27,7 +27,11 @@ readable row. Please follow these working rules (a short form of the DERPYbase c
 7. Use only what I paste and what you already know. Don't search the web or fetch anything
    unless I ask.
 New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
-save and paste back next time.
+save and paste back next time. That full file is the GM's copy: it holds every secret.
+When you make anything for a player (a handout, a recap, a page, a briefing for another
+assistant), filter first: build it only from rows whose knowledge scope includes that
+character, and check titles, citations, backlinks and "see also" links for anything from
+outside it before you show it.
 
 The project is a Campaign Wiki. Kinds: character, place, faction, item, session and claim.
 Every claim has a status (rumour, canon, disproved, house rule or alternate timeline), who
@@ -80,7 +84,7 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 | You want | Made from the store as |
 |---|---|
 | To run the next session | A recap of last session, open threads, and who owes whom, all from the rows |
-| To give players their own material | One handout per character, built from that character's knowledge scope, so GM secrets can't leak |
+| To give players their own material | One handout per character, built only from that character's knowledge scope. The filter runs before the handout is written, and the result is checked for secrets in titles, citations and links. **A player-facing assistant gets only that player's packet, never the full store.** (The reference wiki generator in `kernel/` does no audience filtering, so it isn't safe for this as it stands.) |
 | Character sheets | A sheet per character, with every level-up a dated change you can trace |
 | To keep the world straight | NPC and faction pages, a loot ledger, a timeline, and a relationship map |
 | To use other tools | CSV tables for a spreadsheet, Markdown pages for a wiki or notes app, a file shaped for a virtual tabletop's import (if you tell the assistant the format) |

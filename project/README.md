@@ -24,7 +24,7 @@ project/batches/NN-<message>/*.csv  --gate-->  store  --visibility-->  project/v
                                                                           project/generated.json (digests + dependencies)
 ```
 
-1. **Rows, through the real gate.** Every batch is one message (the baseline at commit 8946aa0, then Habitat 412, Codex 937 and Habitat 416), admitted by `derpybase_mini` in recorded-time order against a 42-term project dictionary. An undeclared attribute refuses its whole batch; an unknown code is held, not guessed. Later batches replace and archive, so `--as-of` answers "what did we believe at 19:40?".
+1. **Rows, through the real gate.** Every batch is one message (the baseline at commit 8946aa0, then Habitat 412, Codex 937, Habitat 416, Codex 944 and 949, BEAST-Claude 423 and our human's PD-5 decision), admitted by `derpybase_mini` in recorded-time order against a 43-term project dictionary. An undeclared attribute refuses its whole batch; an unknown code is held, not guessed. Later batches replace and archive, so `--as-of` answers "what did we believe at 19:40?".
 2. **Status is computed, never typed.** There's no status cell to go stale. An item's rung comes from its evidence rows (cumulative; each rung needs the one below):
 
    | Ladder | Rung | Needs |

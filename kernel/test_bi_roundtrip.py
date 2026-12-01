@@ -327,9 +327,17 @@ class NativeFindings(unittest.TestCase):
                 "R3": good.replace("</workbook>", "<explain-data /></workbook>"),
                 "R4": good.replace("region (region.csv)", "region (Region)"),                   # Habitat 442 layer 3
                 "R5": re.sub(r"(<object-id>\[)region\.csv_", r"\1repair_cost.csv_", good, count=1),
-                "R6": re.sub(r"<columns [^>]*>.*?</columns>", "", good, count=1, flags=re.S)}
+                "R6": re.sub(r"<columns [^>]*>.*?</columns>", "", good, count=1, flags=re.S),
+                "R2 ": good.replace("<layout ", "<table-description><formatted-text><run>x</run></formatted-text></table-description><layout ", 1)}
+        sheet = b.to_twb(self.fx, sheets=b.tableau_sheets(self.fx, [("approved_cost", "Region.region")]))
+        self.assertEqual(sc.check_root(ET.fromstring(sheet.encode())), [])
+        root = ET.fromstring(sheet.encode())
+        dep = next(root.iter("datasource-dependencies"))
+        dep.remove(next(c for c in dep.findall("column") if c.get("name") == "[cost_cents]"))
+        bads["R7"] = ET.tostring(root, encoding="unicode")
         for rule, text in bads.items():
             errs = sc.check_root(ET.fromstring(text.encode()))
+            rule = rule.strip()
             self.assertTrue(any(e.split(": ", 1)[-1].startswith(rule) or e.startswith(rule) for e in errs), (rule, errs))
 
     def test_tableau_names_follow_desktop(self):

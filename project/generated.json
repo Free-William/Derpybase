@@ -1,5 +1,5 @@
 {
- "as_of": "2026-11-30T19:49:57Z",
+ "as_of": "2026-12-01T00:51:37Z",
  "outputs": {
   "AGENTS.md#agents-flagship": {
    "audience": "audience:public",
@@ -196,7 +196,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "00b8bd085c512b6a10de1eceb67a42fd3ffb1095c111ec88eb1cdba08f12ce2d",
+   "sha256": "e4e0d8ca7f7a944f470b455e195ccf39ad930f40fadd9d8b5790afed762b1fa5",
    "withheld_by_rule": {}
   },
   "STATUS.md": {
@@ -346,7 +346,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "80e0a6c0a0d13a474b115b0d26da8a17edf3b2706de070f00f954e9cef398814",
+   "sha256": "6597402ccd583df40950718a34f734b64375c918d1e06775b980d009519a4182",
    "withheld_by_rule": {}
   },
   "decision-trail/README.md#stage-a-decisions": {
@@ -428,6 +428,7 @@
     "entity|decision:fe1-3",
     "entity|decision:ff1-3",
     "entity|decision:fg1-4",
+    "entity|decision:independence",
     "entity|decision:key-writer",
     "entity|decision:sandbox",
     "entity|decision:status-words",
@@ -543,7 +544,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:argon"
    ],
-   "sha256": "de8f858ecbff52ce328c737510877b146531cb6de0ada0caa0641920339e8073",
+   "sha256": "9071bb7f097a1fc5909ba0826e709c4fdedfe2a1336c43d74a703894ef7ff681",
    "withheld_by_rule": {}
   },
   "project/briefs/blind-reviewer.md": {
@@ -571,7 +572,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:blind-reviewer"
    ],
-   "sha256": "6070a7b645a066bf74baf9bd429c3cfabace6d847b4c32be3256504b4e6bd3fd",
+   "sha256": "6d18fced14f5a60703564b62d797d57e26ce1895e512ba00a2d1c003972df2ce",
    "withheld_by_rule": {}
   },
   "project/briefs/codex.md": {
@@ -607,6 +608,7 @@
     "entity|decision:fe1-3",
     "entity|decision:ff1-3",
     "entity|decision:fg1-4",
+    "entity|decision:independence",
     "entity|decision:key-writer",
     "entity|decision:sandbox",
     "entity|decision:status-words",
@@ -717,7 +719,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:codex"
    ],
-   "sha256": "8bfe15ad898246264da99407d9df305b223ce7020243c7c6376de64f93668cad",
+   "sha256": "fba271fa6b839c92739b529c6c3408971bab6401c61c6791c7c74b9edffa9f7c",
    "withheld_by_rule": {
     "rule:codex-planted": 5
    }
@@ -740,6 +742,7 @@
     "entity|decision:fe1-3",
     "entity|decision:ff1-3",
     "entity|decision:fg1-4",
+    "entity|decision:independence",
     "entity|decision:key-writer",
     "entity|decision:sandbox",
     "entity|decision:status-words",
@@ -751,10 +754,10 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "a71609582604db0c9d4a0495e72e731efdc774473211c55a6fde36f9f65f3f49",
+   "sha256": "41320c33819913a455f27dfaabcd79b1837a55729f188314ada90a5db13587ea",
    "withheld_by_rule": {}
   }
  },
- "rows_digest": "627a9e5dc37d219e2cb039c877327110218c1ce0eb41ef2454fec42cf00baef5",
- "store_revision": 1091
+ "rows_digest": "0cee6c8fa293e0c78eb12adfa98c9247b0808f33743e3efa534fd62ddf191ce8",
+ "store_revision": 1098
 }

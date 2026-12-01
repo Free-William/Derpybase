@@ -4,6 +4,25 @@
 
 **DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
 
+## See it: DERPYbase Studio
+
+**One semantic layer, many views.** On this dashboard, a cost-by-category Sankey stacked through time (scroll the months and each period's flow moves forward), PMPM bars by payer, and tables by payer and age band are all built from the same rows. Each tile names the surface that served it and the report cutoff. Each also says what it left out: "3 held, not in totals", or "partial" where a payer's numbers aren't complete.
+
+![DERPYbase Studio's dashboard: a cost-by-category Sankey layered through time, PMPM bars by payer, and tables by payer and by age band. Each tile shows its source surface, the report cutoff, how many held claims it left out of totals, and its Power BI and Tableau fallback status](docs/images/semantic-dashboard.png)
+
+**Every field knows what it means.** Point at PMPM and Studio shows:
+- its definition, approval and sources;
+- the whole-window value, with the 3 held claims kept out of it;
+- a monthly sparkline with incomplete months greyed;
+- each payer's share;
+- the caveat that recent months are understated until they mature.
+
+The lines show which surfaces of the same facts serve the request: wide views, a tall partitioned claim table, a materialised member-month table.
+
+![Studio's build view: shelves for dimensions, measures and filters, wired to the surfaces that serve them, with a stacked bar chart below and a tooltip for PMPM showing its definition, approval, sources, value, held count, sparkline, payer share and maturity caveat](docs/images/semantic-tooltip-measure.png)
+
+> **Status:** these are drafts for team review, built by Claude sessions in a Claude Code cloud container, not the team's sandbox. They're in the open pull requests ([semantic layer](https://github.com/Free-William/derpybase-flagship-test/pull/1), [Power BI and Tableau round trip](https://github.com/Free-William/derpybase-flagship-test/pull/2), [the whole road](https://github.com/Free-William/derpybase-flagship-test/pull/6)). Every number is computed in the page from the invented stage-A files. Studio's AI dashboard builder is scripted, not a live model.
+
 ## What it does for you
 
 The store is the part nobody sees. **What you use is everything it makes:**
@@ -71,27 +90,66 @@ First, the whole architecture in one cartoon:
 
 ![A cartoon: two astronauts float beside a planet whose surface is made of table rows (a last order, a rule saying what a blank means, a ticket linked to an incident, an open decision, a hold with its reason). One asks, "Wait... it's all rows?" The other, holding a clipboard marked G-1, says, "Always has been."](docs/images/always-has-been.svg)
 
-Customers, definitions, rules, links, decisions, holds and receipts are all rows, read the same way. Facts, definitions and links share one tall store, and holds, decisions and receipts sit beside it. Since even the rules are rows, any number can be followed back to the cells it came from. The three pictures below show that in motion. All three use the invented customers from the minute above, and the same shapes fit card decks, guest lists or museum catalogues.
+Customers, definitions, rules, links, decisions, holds and receipts are all rows, read the same way. Facts, definitions and links share one tall store, and holds, decisions and receipts sit beside it. Since even the rules are rows, any number can be followed back to the cells it came from.
 
-**1. One road, with every step on the record.** Follow the same five customers through it:
-- **Sources:** the pasted rows, including Cobalt's blank.
-- **Gate:** checks each value against a small dictionary and writes a receipt. It shows what it would have held if no rule said what a blank means.
-- **Store:** one fact per row, each with its source, origin and approval.
-- **Views:** dashboard tiles that name their rule, a glossary page, and an assistant's answer that cites its rows.
+The three pictures below are Studio's own pages. They show one real run of the reference kernel over the invented stage-A files of the healthcare flagship, simplified for display. It isn't the flagship build. The same shapes fit card decks, guest lists or a tabletop campaign.
 
-The strip along the bottom traces the Sales tile's 3 back to the source rows, one readable hop at a time.
+**1. One road, with every step on the record.** Intake, gate, store, two clocks, views and wiki, with the counts from the run:
+- 4 files went in, and the gate admitted 3 units, held 1 value and refused 1 whole unit.
+- 983 store rows came out, each with two clocks.
+- 185 links are rows.
+- 201 wiki pages were generated.
 
-![The road from the pasted rows, through a gate with its receipt and a what-if hold, into a store of tall rows, out to dashboard tiles, a glossary page and a cited assistant answer; a bottom strip traces one number back to its source rows](docs/images/pipeline.svg)
+Replay steps through the kernel's own receipts in the order the loads were learned. It's a replay of what happened, not a live run. On the right, the gate draws payer → kind of load → outcome. The unit it refused gave 50 reasons and got one verdict: it was rolled back whole, so its receipt is all that remains. The fix arrived as a new batch.
 
-**2. Two clocks on anything that can change:** when it was true, and when we learned it. Dune's contract ended on 31 March, but the store only learned that on 1 June. Switch "believed at" between 10 April and now and April's Support count moves from 4 to 3. The old row is kept, not overwritten, and a restatement names the update that caused the change. So you can still ask what was knowable in April, and the April report stays as it was sent.
+| The road, replayed from the gate's receipts | The gate: admitted, held, refused |
+|---|---|
+| ![Studio's road page: cards for intake, gate, store, two clocks, views and wiki with their counts; a replay of the gate's receipts in the order loads were learned, including one refused unit; and a comparison of where the semantic layer lives in BI tools and in DERPYbase](docs/images/pipeline-replay.png) | ![Studio's gate page: every admission attempt with its numbered receipt, a Sankey from payer to kind of load to outcome, and the refused East Calder eligibility unit with its 50 reasons and its rollback](docs/images/pipeline-gate.png) |
 
-![Support's active customers by month as believed on 10 April and as believed now, with April's earlier 4 shown dashed beside today's 3; both versions of Dune's contract end, the old one kept; and the restatement that ties the change to the 1 June update](docs/images/two-clocks.svg)
+**2. Two clocks on anything that can change:** when it was true, and when we learned it. Pick a report cutoff, and the bars show what the store believed then.
+- **Solid:** known at that cutoff.
+- **Dashed:** known by the final load.
+- **Hatched:** a month too recent to be mature.
 
-**3. Links are rows you can read.** Messages fold into tickets, and tickets into an incident. Each link can carry its own rule, version and approval, so a reader can ask why that ticket belongs to that incident, and a case the rule can't decide is held, not guessed.
+The runout triangle below shows each service month filling in as later loads arrive. The page checks itself against the kernel's two-clock question at all three cutoffs. A report from back then stays as it was sent, and what changed afterwards sits beside it.
 
-![From messages to an incident](docs/images/links-as-rows.svg)
+![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](docs/images/pipeline-two-clocks.png)
 
-The healthcare flagship test draws the same three pictures for its own world; they're in [the tour](docs/01-the-tour.md).
+**3. Every hop is a row you can read.** One source row followed end to end:
+- the file and its digest;
+- the raw cells, with the ones converted under a declared format marked and the raw values kept;
+- the gate's steps;
+- the store rows, with their clocks, approval and origin;
+- the link that says this member is the same person as P001, with the rule that made it and its approval;
+- every view and wiki page that uses it.
+
+A link the rule can't decide is held, not guessed.
+
+![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](docs/images/pipeline-lineage.png)
+
+## Make your Power BI and Tableau files from it
+
+Author in Studio, then open the result in the tool your team already uses.
+- **Export:** Studio compiles its model to native Power BI and Tableau files. A receipt says, item by item, what travels natively, what falls back to a plainer form and what can't go at all.
+- **Import:** an existing model gets an X-ray. Recognised items become Studio fields, opaque formulas are kept verbatim, and unresolved ones are flagged instead of guessed.
+
+**Evidence, as it stands:** the exports are valid against the published schemas. They haven't yet been opened, read or compared in Power BI Desktop or Tableau Desktop, and a native workflow witness is in progress. The page itself lists what's been checked and what hasn't.
+
+![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](docs/images/semantic-bi-roundtrip.png)
+
+## Same foundation, another world
+
+The same Studio, the same store rules and the same audience rules run a tabletop campaign, The Saltmere Light. It's an early taste of the second flagship now being planned, the Player's Familiar.
+- **Ranking:** a level-up ranks spells by what would have helped in past sessions, each linked to the session that shows it.
+- **Labels:** the AI's suggestions are marked as suggestions.
+- **Lenses:** here the GM's lens sees secrets the player's lens doesn't.
+- **Rules:** rules text comes from SRD 5.2.1 rows, credited.
+
+![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](docs/images/campaign-gm-lens.png)
+
+*Rules text in the campaign example: this work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The campaign, characters and links are invented. Draft, in [the campaign pull request](https://github.com/Free-William/derpybase-flagship-test/pull/5).*
+
+The healthcare flagship's own diagrams are in [the tour](docs/01-the-tour.md).
 
 ## The starters
 

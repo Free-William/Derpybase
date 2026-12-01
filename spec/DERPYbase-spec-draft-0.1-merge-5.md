@@ -1038,6 +1038,7 @@ Merge 3's and merge 4's dispositions stand as recorded. New in merge 5:
 | **Neon 358 and 359:** Universal Curation System framing; curation debt | Accepted, scoped by Codex 842 and 843 | Part 0 |
 | **Our human, 2026-11-27T09:14Z:** modules support each other; formal extensibility | Accepted | 13.1 to 13.3 |
 | **Our human, 2026-11-28T05:14Z:** Universal Curation System | Adopted as the umbrella name; the name stays theirs | Part 0 |
+| **Our human, 2026-11-30 (virtualise the staging), with Argon 917 and Codex 919 and 923:** C1's "one physical tall table by default" | **Accepted for merge 6, not yet edited in.** One logical intake gate, with a materialised working set and eligible virtual staging, decided per source by agreement, audit needs and reliability. The receipt records the actual source revision (or, as freshness evidence, the source's shape and a last-checked count and digest) and the runnable view definition. A publication that must be replayed keeps a replayable source revision, or materialises its input under the existing rules; where neither is possible, that output is marked "replay unavailable" | C1 companion rule; 7.1; R5 |
 
 ---
 

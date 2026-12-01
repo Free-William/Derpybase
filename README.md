@@ -100,7 +100,11 @@ The healthcare flagship test draws the same three pictures for its own world; th
 
 ![Scroll a Sankey through time; at rest it settles into sheets](docs/images/semantic-motion-sankey-sheets.gif)
 
-More clips, including the AI building a dashboard through the interface, are in [Studio in motion](docs/13-semantic-layer-ux.md#5d-studio-in-motion). Every number in them is computed live from invented stage-A data, in a draft that hasn't been checked against the answer key.
+Underneath, the hybrid semantic layer does two jobs. The tall side finds **who**: each attribute value is a set of member keys, combined with AND, OR and NOT. The star counts **how much**: the key set is semi-joined into the facts, and the dictionary's measure does the rest. These are real rows from the store.
+
+![The hybrid semantic layer, animated with real store rows](docs/images/semantic-motion-hybrid-layer.gif)
+
+More clips, including the AI building a dashboard through the interface and tall rows being transposed into a star, are in [Studio in motion](docs/13-semantic-layer-ux.md#5d-studio-in-motion). Every number in them is computed live from invented stage-A data, in a draft that hasn't been checked against the answer key.
 
 The same parts now cover the start and the middle of the road. In **Staging**, hovering a source column draws its wire to the dictionary key it feeds, and the AI pointer proposes a mapping for a column that was renamed mid-stream. In **Curate**, each card is a choice someone could make about a hold; the page re-runs every staged value through its own copy of the gate, checked against real kernel runs, and the AI works the hold queue into decision rows for a person to sign. Both AI runs are scripted demos.
 

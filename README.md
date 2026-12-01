@@ -28,6 +28,22 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 >
 > Both are generated straight from this repository's files, with a digest for each source.
 
+## See it: DERPYbase Studio, from the source file to the dashboard (draft)
+
+**Studio is a working interface for the whole road, and it can stand in for a Power BI or Tableau semantic layer.** Import an existing model (.pbip, .bim, .tds or .twb), work on it in Studio against synthetic data shaped like the real thing, then export native Power BI and Tableau files again, with a receipt for anything that doesn't translate. Because the definitions are rows in the store, admitted through the same gate as the data, Studio can show trust, holds and lineage on every field and every cell, from the source cell to the dashboard tile.
+
+| The road, replayed from the gate's own receipts | Two clocks: what we knew, and when |
+|---|---|
+| ![The road: intake, gate, store, two clocks, views and wiki, with a replay of the recorded run](docs/images/pipeline-replay.png) | ![What the store believed at each report cutoff, and the runout triangle](docs/images/pipeline-two-clocks.png) |
+| **The gate: admitted, held, refused** | **Lineage from a source cell to the views** |
+| ![Every admission attempt with its numbered receipt, a Sankey of outcomes and the hold queue](docs/images/pipeline-gate.png) | ![A source row, its converted cells, the gate receipt, the store rows, the links and the views that use it](docs/images/pipeline-lineage.png) |
+| **The semantic layer** | **Round trip to Power BI and Tableau** |
+| ![DERPYbase Studio's build view](docs/images/semantic-studio-build.png) | ![Export to native files with a compatibility receipt](docs/images/semantic-bi-roundtrip.png) |
+
+Open [`semantic-layer/ux/studio.html`](semantic-layer/ux/studio.html) (the semantic layer) or [`semantic-layer/ux/pipeline.html`](semantic-layer/ux/pipeline.html) (intake, gate, store, views and wiki) in a browser: download the file and double-click it, or clone the repository. Everything runs in the page. Design notes: [the semantic layer](docs/12-the-semantic-layer.md), [Studio](docs/13-semantic-layer-ux.md), [the round trip](docs/14-studio-bi-roundtrip.md) and [the whole road](docs/16-studio-the-whole-road.md).
+
+> **Status:** drafts for team review, built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. The pipeline page shows one real run of the reference kernel over the frozen stage-A inputs, simplified for display; it is not the flagship build. The AI dashboard builder in Studio is scripted, not a live model. The exported files have been checked against public schemas only; nobody has opened them in Power BI Desktop or Tableau Desktop yet.
+
 ## Try this in a minute
 
 Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support agree on who is active? Work through the five invented rows and show me the difference.” [Open the five-row example](starters/two-meanings.md).

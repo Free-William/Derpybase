@@ -606,6 +606,7 @@ body.lens-custom #encs{display:flex}
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
+    <a href="pipeline.html" title="The rest of the road in the same style: intake, gate, store, views and wiki" style="color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px">The whole road ↗</a>
   </nav>
   <div class="sp"></div>
   <label style="font-size:12px;color:#bdbdc9">As of
@@ -2779,7 +2780,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar','dash'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }

@@ -7,8 +7,9 @@ The XSD is published by Tableau at https://github.com/tableau/tableau-document-s
 It imports the `user` and `xml` namespaces without a schemaLocation, so this script supplies two small stubs.
 
 Run:  python twb_xsd_check.py SCHEMA_DIR_OR_XSD FILE.twb|FILE.tds [...]
-Needs lxml. A pass means "valid against the published schema", which is a static check: it doesn't prove Tableau
-opens the file or shows the right numbers.
+Needs lxml. ADVISORY ONLY. Workbooks Tableau Desktop saved itself (2024.3, 2025.1) fail this schema (no explain-data; feature-flag
+attributes), and files that passed it were refused by Desktop 2026.2 and 2026.3 (Habitat 434, 441). The gate for
+Desktop is tableau_shape_check.py plus a native open. A pass here proves neither.
 """
 import glob
 import os
@@ -48,8 +49,13 @@ def as_workbook(doc, version="26.3"):
         return doc
     wb = etree.Element("workbook", {"version": version, "source-build": "0.0.0 (0000.0.0.0)", "original-version": version},
                        nsmap={"user": "http://www.tableausoftware.com/xml/user"})
-    man = etree.SubElement(wb, "document-format-change-manifest")
-    etree.SubElement(man, "ManifestByVersion")
+    own = root.find("document-format-change-manifest")   # a Desktop-shaped .tds carries its own manifest: lift it
+    if own is not None:
+        root.remove(own)
+        wb.append(own)
+    else:
+        man = etree.SubElement(wb, "document-format-change-manifest")
+        etree.SubElement(man, "ManifestByVersion")
     ds = etree.SubElement(wb, "datasources")
     ds.append(root)
     ed = etree.SubElement(wb, "explain-data", {"enabled-for-viewer": "true", "extreme-values-enabled-for-all": "true"})

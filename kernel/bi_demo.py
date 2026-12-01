@@ -4,6 +4,7 @@
 """Studio <-> Power BI and Tableau, end to end (DRAFT). Standard library only.
 
   python bi_demo.py export-studio OUT [--model studio-model.json] [--cutoff CUT-FINAL] [--audience internal]
+                    [--tableau-target 2025.1|2026.1|2026.3] [--tableau-flavor modern|flagged] [--data-folder DIR]
       Studio's model -> OUT/powerbi (a .pbip project with a report page, plus model.bim) and OUT/tableau (.twb, one
       .tds and .tdsx per fact), compatibility receipts (receipt-*.md/json) and witness.json (reference results to
       compare once the files are opened). --model takes the studio-model.json Studio's export tab downloads, so
@@ -38,7 +39,8 @@ DASH = {"pages": [{"name": "Studio dashboard", "visuals": [
     {"type": "line", "title": "Member months by month", "category": ["Calendar.month"], "values": ["mm_any"]},
     {"type": "table", "title": "Paid, its result state and PMPM by payer", "category": ["Payer.payer"], "values": ["paid", "paid state", "pmpm"]},
     {"type": "card", "title": "Held claim chains", "values": ["held_chains"]}]}]}
-WITNESS = [("paid", "Payer.payer"), ("pmpm", "Payer.payer"), ("mm_any", "Payer.payer"), ("claim_events", "Calendar.year"), ("held_chains", "Payer.payer")]
+WITNESS = [("paid", "Payer.payer"), ("pmpm", "Payer.payer"), ("mm_any", "Payer.payer"), ("claim_events", "Calendar.year"), ("held_chains", "Payer.payer"),
+           ("paid", "Provider.provider")]   # NW-4: holds aren't placed by provider, so the state must read "unknown"
 
 
 def studio_model(path=STUDIO):
@@ -51,6 +53,8 @@ def studio_model(path=STUDIO):
 def receipt_md(r):
     out = ["# Compatibility receipt: %s" % {"powerbi": "Power BI", "tableau": "Tableau"}[r["target"]], "",
            "%s · audience %s%s" % (r["by"], r["audience"], " · SYNTHETIC data" if r["synthetic"] else ""), "",
+           ("Target: Tableau %s (file format 18.1, %s features)" % (r["tableau_target"], r["tableau_flavor"]) if r.get("tableau_target")
+            else "Data: %s" % r["pbi_data"] if r.get("pbi_data") else ""), "",
            "| Native | Presentation fallback | Blocked |", "|---|---|---|",
            "| %(native)d | %(fallback)d | %(blocked)d |" % r["counts"], "", r["tested"], "",
            "Evidence ladder (BEAST-Claude 413): " + " → ".join("%s (%s)" % (e["rung"], e["status"]) for e in r.get("evidence", [])), ""]
@@ -61,23 +65,39 @@ def receipt_md(r):
     return "\n".join(out)
 
 
-def export_all(ir, out, report=None, witness_requests=()):
-    """Both targets, receipts and witness, into OUT. Returns the receipts."""
+def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, flavor="modern", data_folder=None):
+    """Both targets, receipts and witness, into OUT. Returns the receipts. Power BI rows travel inside the model unless
+    data_folder names a folder; Tableau gets a packaged .twbx (opens with data anywhere) beside the loose files."""
     shutil.rmtree(out, ignore_errors=True)
+    if data_folder:
+        ir = dict(ir, pbi_data_folder=os.path.abspath(data_folder))
     pbi, tab = os.path.join(out, "powerbi"), os.path.join(out, "tableau")
     b.write_pbip(ir, pbi, report=report)
     with open(os.path.join(pbi, "model.bim"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(b.to_bim(ir), f, indent=1, ensure_ascii=False)
     os.makedirs(tab, exist_ok=True)
-    with open(os.path.join(tab, b._safe_file(ir["name"]) + ".twb"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(b.to_twb(ir))
-    for fn, text in b.to_tableau_sources(ir).items():
-        with open(os.path.join(tab, fn), "w", encoding="utf-8", newline="\n") as f:
+    sheets = b.tableau_sheets(ir, witness_requests) or None
+    base = os.path.join(tab, b._safe_file(ir["name"]))
+    with open(base + ".twb", "w", encoding="utf-8", newline="\n") as f:
+        f.write(b.to_twb(ir, target=tableau_target, sheets=sheets, flavor=flavor))
+    b.write_twbx(ir, base + ".twbx", target=tableau_target, sheets=sheets, flavor=flavor)
+    for part in b.tableau_split(ir):
+        with open(os.path.join(tab, b._safe_file(part["name"]) + ".tds"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(b.to_tds(part, flavor=flavor))
+    b.write_tdsx(ir, base + ".tdsx", flavor=flavor)
+    for rel, text in b.tableau_data_files(ir).items():   # loose copies, so the .twb and .tds find Data/derpy beside them
+        p = os.path.join(tab, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8", newline="") as f:
             f.write(text)
-    b.write_tdsx(ir, os.path.join(tab, b._safe_file(ir["name"]) + ".tdsx"))
     recs = {}
     for target in ("powerbi", "tableau"):
         r = b.receipt(ir, target)
+        if target == "tableau":
+            r["tableau_target"] = tableau_target or b.TABLEAU_DEFAULT_TARGET
+            r["tableau_flavor"] = flavor
+        else:
+            r["pbi_data"] = ("rows read from CSVs in " + ir["pbi_data_folder"]) if ir.get("pbi_data_folder") else "rows embedded in the model (Enter data encoding)"
         recs[target] = r
         b._wjson(os.path.join(out, "receipt-%s.json" % target), r)
         with open(os.path.join(out, "receipt-%s.md" % target), "w", encoding="utf-8") as f:
@@ -157,7 +177,8 @@ def main(argv):
     if cmd == "export-studio":
         model = studio_model(opt("--model", STUDIO))
         ir = b.ir_from_studio(model, cutoff=opt("--cutoff", "CUT-FINAL"), audience=opt("--audience", "internal"))
-        recs = export_all(ir, args[0], report=DASH, witness_requests=WITNESS)
+        recs = export_all(ir, args[0], report=DASH, witness_requests=WITNESS, tableau_target=opt("--tableau-target"),
+                          flavor=opt("--tableau-flavor", "modern"), data_folder=opt("--data-folder"))
     elif cmd == "import":
         src, out = args[0], args[1]
         if os.path.isdir(src):
@@ -183,7 +204,8 @@ def main(argv):
         ir = make_fixtures.three_state()
         recs = export_all(ir, args[0], report={"pages": [{"name": "Three states", "visuals": [
             {"type": "table", "title": "Approved cost and its state by region", "category": ["Region.region"],
-             "values": ["approved_cost", "approved_cost state"]}]}]}, witness_requests=[("approved_cost", "Region.region")])
+             "values": ["approved_cost", "approved_cost state"]}]}]}, witness_requests=[("approved_cost", "Region.region")],
+            tableau_target=opt("--tableau-target"), flavor=opt("--tableau-flavor", "modern"), data_folder=opt("--data-folder"))
     elif cmd == "studio-payload":
         embed(args[0])
         return 0

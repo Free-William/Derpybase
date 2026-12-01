@@ -5,7 +5,7 @@
 Standard library only for the core checks. Three optional checks run Microsoft's and Tableau's own validators
 when they're available (each is skipped, and says so, otherwise):
   DERPY_TOMCHECK=path/to/tomcheck(.dll)     tools/bi-check/tomcheck, built with dotnet 8 (TOM loads and validates)
-  DERPY_TWB_XSD=path/to/tableau-document-schemas/schemas   (lxml; Tableau's published workbook XSD)
+  DERPY_TWB_XSD=path/to/tableau-document-schemas/schemas   (lxml; Tableau's published XSD: advisory, not the gate)
   DERPY_PBIR_SCHEMAS=path/to/microsoft/json-schemas         (jsonschema; Power BI project and report schemas)
 None of these opens a file in Power BI Desktop or Tableau Desktop. See docs/14-studio-bi-roundtrip.md, section 7.
 """
@@ -241,9 +241,117 @@ class StudioExport(unittest.TestCase):
             out = b.write_pbip(self.ir, os.path.join(tmp, "pbi"), report={"pages": [{"name": "P", "visuals": [
                 {"type": "column", "title": "Paid by payer", "category": ["Payer.payer"], "values": ["paid", "paid state"]}]}]})
             self.assertTrue(os.path.exists(out["pbip"]))
-            self.assertTrue(os.path.exists(os.path.join(tmp, "pbi", "data", "claim.csv")))
+            self.assertFalse(os.path.exists(os.path.join(tmp, "pbi", "data")))   # rows travel inside the model
+            folder = b.write_pbip(dict(self.ir, pbi_data_folder=os.path.join(tmp, "pbi2", "data")), os.path.join(tmp, "pbi2"))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "pbi2", "data", "claim.csv")))
+            expr = open(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read()
+            self.assertIn(os.path.join(tmp, "pbi2", "data").replace("\\", "/"), expr)   # the path is explicit (Codex 989)
         finally:
             shutil.rmtree(tmp)
+
+
+class NativeFindings(unittest.TestCase):
+    """Each finding from the native Desktop runs (Habitat 434, 441, 442) as a witness that fails on the old export."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ir = b.ir_from_studio(studio_model())
+        cls.fx = mf.three_state()
+
+    def test_table_visual_projections_carry_no_active_flag(self):
+        files = b.pbir_files(self.ir, "R", "S", {"pages": [{"name": "P", "visuals": [
+            {"type": "table", "title": "T", "category": ["Payer.payer"], "values": ["paid", "paid state", "pmpm"]}]}]})
+        vis = [v for k, v in files.items() if k.endswith("visual.json")][0]
+        self.assertNotIn('"active"', json.dumps(vis))   # BEAST-Claude 434 #2: with it, only the first column drew
+
+    def test_ratio_divides_as_double(self):
+        tmdl = "\n".join(b.tmdl_files(self.ir).values())
+        self.assertIn("DIVIDE(CONVERT([Paid amount (settled)], DOUBLE), CONVERT([Member months (any day)], DOUBLE))", tmdl)
+        self.assertIn("dataType: decimal", tmdl)   # money itself stays exact (Codex 989)
+        self.assertEqual(b.dax_to_formula(self.ir, "DIVIDE(CONVERT([Paid amount (settled)], DOUBLE), CONVERT([Member months (any day)], DOUBLE))")[0],
+                         "ratio([paid], [mm_any])")
+        w = b.witness(self.ir, [("pmpm", "Payer.payer"), ("paid", "Payer.payer")])
+        self.assertIn("double", w["checks"][0]["precision"]["powerbi"])
+        self.assertIn("fixed decimal", w["checks"][1]["precision"]["powerbi"])
+
+    def test_year_state_rolls_holds_up_through_calendar(self):
+        got = b.evaluate(self.ir, "claim_events", "Calendar.year")
+        self.assertEqual({g: v["state"] for g, v in got.items()}, {2024: "partial", 2025: "partial"})   # BEAST-Claude 434 #4
+
+    def test_unplaced_grain_reads_unknown(self):
+        self.assertEqual(b.unplaced_dims(self.ir, _m(self.ir, "paid")), ["Member", "Provider"])
+        got = b.evaluate(self.ir, "paid", "Provider.provider")
+        self.assertEqual({v["state"] for v in got.values()}, {"unknown"})   # NW-4: never "confirmed"
+        tmdl = "\n".join(b.tmdl_files(self.ir).values())
+        self.assertIn('VAR u = ISFILTERED(Member) || ISFILTERED(Provider)', tmdl)
+        self.assertIn('h > 0 && u, "unknown"', tmdl)
+        self.assertEqual(b.unplaced_dims(self.fx, _m(self.fx, "approved_cost")), [])   # the fixture's holds cover its only dimension
+
+    def test_rows_travel_inside_the_model(self):
+        files = b.tmdl_files(self.ir)
+        self.assertNotIn("expressions.tmdl", files)
+        text = files["tables/Claim.tmdl"]
+        import base64, zlib
+        rows = json.loads(zlib.decompress(base64.b64decode(re.search(r'Binary.FromText\("([^"]+)"', text).group(1)), -15))
+        claim = b.table(self.ir, "Claim")
+        cols = [c for c in b.visible_columns(self.ir, claim) if not c.get("calc")]
+        self.assertEqual(len(rows), len(claim["rows"]))
+        self.assertEqual(rows[0], [None if claim["rows"][0].get(c["name"]) is None else str(claim["rows"][0][c["name"]]) for c in cols])
+
+    def test_tableau_shape_matches_desktop(self):
+        import tableau_shape_check as sc
+        for ir in (self.fx, self.ir, b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read())):
+            for flavor in ("modern", "flagged"):
+                for part in b.tableau_split(ir):
+                    self.assertEqual(sc.check_root(ET.fromstring(b.to_tds(part, flavor=flavor).encode())), [], (ir["name"], part["name"], flavor))
+                sheets = b.tableau_sheets(ir, [("approved_cost", "Region.region"), ("paid", "Payer.payer")])
+                self.assertEqual(sc.check_root(ET.fromstring(b.to_twb(ir, sheets=sheets, flavor=flavor).encode())), [], (ir["name"], flavor))
+
+    def test_tableau_shape_check_catches_each_refusal(self):
+        import tableau_shape_check as sc
+        good = b.to_twb(self.fx)
+        bads = {"R1": good.replace('version="18.1"', 'version="26.3"', 1),                      # Habitat 441: 'number' / Sort-G errors
+                "R2": re.sub(r"<ObjectModelEncapsulateLegacy />", "", good),                   # 'no declaration found for object-graph'
+                "R3": good.replace("</workbook>", "<explain-data /></workbook>"),
+                "R4": good.replace("region (region.csv)", "region (Region)"),                   # Habitat 442 layer 3
+                "R5": re.sub(r"(<object-id>\[)region\.csv_", r"\1repair_cost.csv_", good, count=1),
+                "R6": re.sub(r"<columns [^>]*>.*?</columns>", "", good, count=1, flags=re.S)}
+        for rule, text in bads.items():
+            errs = sc.check_root(ET.fromstring(text.encode()))
+            self.assertTrue(any(e.split(": ", 1)[-1].startswith(rule) or e.startswith(rule) for e in errs), (rule, errs))
+
+    def test_tableau_names_follow_desktop(self):
+        names = b.tableau_names(self.fx)
+        self.assertEqual(names[("Repair cost", "region")], "region")              # the first relation keeps the header
+        self.assertEqual(names[("Region", "region")], "region (region.csv)")      # a later duplicate gets '(relation)'
+
+    def test_workbook_has_a_value_sheet_and_packs_data(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            sheets = b.tableau_sheets(self.fx, [("approved_cost", "Region.region")])
+            p = b.write_twbx(self.fx, os.path.join(tmp, "f.twbx"), sheets=sheets)
+            with zipfile.ZipFile(p) as z:
+                names = sorted(z.namelist())
+                twb = z.read("f.twb").decode()
+            self.assertEqual(names, ["Data/derpy/region.csv", "Data/derpy/repair_cost.csv", "f.twb"])
+            self.assertIn("<text column=", twb)
+            self.assertIn("[none:region (region.csv):nk]", twb)
+            again = b.write_twbx(self.fx, os.path.join(tmp, "g.twbx"), sheets=sheets)
+            with zipfile.ZipFile(p) as z1, zipfile.ZipFile(again) as z2:
+                self.assertEqual([i.date_time for i in z1.infolist()], [i.date_time for i in z2.infolist()])   # declared dates (BEAST-Claude 434)
+            self.assertEqual(len(b.tableau_sheets(self.ir, [("paid", "Payer.payer"), ("mm_any", "Payer.payer"), ("pmpm", "Payer.payer")])), 2)   # PMPM is blocked
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_old_tableau_export_is_still_importable(self):
+        flagged = b.to_tds(self.fx, flavor="flagged")
+        back = b.import_tableau(flagged)
+        self.assertEqual(sorted(t["name"] for t in back["tables"]), ["Region", "Repair cost"])
+        self.assertEqual(len(back["relationships"]), 1)
+
+
+def _m(ir, name):
+    return b._find_measure(ir, name)[1]
 
 
 class GatherAndSynthesize(unittest.TestCase):
@@ -325,17 +433,19 @@ class External(unittest.TestCase):
         self.assertEqual(b.diff(b.canonical(ir), b.canonical(back)), [])
 
     @unittest.skipUnless(os.environ.get("DERPY_TWB_XSD"), "set DERPY_TWB_XSD to run Tableau's published schema")
-    def test_tableau_xsd(self):
+    def test_tableau_xsd_is_not_the_gate(self):
+        """Advisory only. Workbooks Desktop saved itself fail the published XSD, and files that passed it were refused
+        by Desktop 2026.2 and 2026.3 (Habitat 434, 441). What's checked here: the XSD finds nothing in our files beyond
+        the differences it also finds in Desktop's own saves (no explain-data; feature-flag attributes)."""
         import twb_xsd_check as x
         schema, _ = x.load_schema(os.environ["DERPY_TWB_XSD"])
+        desktop_too = ("explain-data )", "_.fcp.")   # what the XSD also reports on Desktop's own saves
         for name, ir in self.irs.items():
             for fn, text in list(b.to_tableau_sources(ir).items()) + [(name + ".twb", b.to_twb(ir))]:
                 p = os.path.join(self.tmp, fn)
                 open(p, "w", encoding="utf-8").write(text)
-                ok, errs = x.check(schema, p)
-                self.assertTrue(ok, "%s %s %s" % (name, fn, errs))
-        ok, errs = x.check(schema, os.path.join(FIX, "foreign_orchard.tds"))
-        self.assertTrue(ok, errs)
+                _ok, errs = x.check(schema, p)
+                self.assertEqual([e for e in errs if not any(d in e for d in desktop_too)], [], "%s %s" % (name, fn))
 
     @unittest.skipUnless(os.environ.get("DERPY_PBIR_SCHEMAS"), "set DERPY_PBIR_SCHEMAS to run Microsoft's JSON schemas")
     def test_pbir_schemas(self):

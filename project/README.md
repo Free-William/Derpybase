@@ -16,7 +16,7 @@ The team picture already did it right: [`team/build_team_page.py`](../team/build
 ## What it does
 
 ```
-project/batches/NN-<message>/*.csv  --gate-->  store  --visibility-->  STATUS.md
+project/batches/NN-<message>/*.csv  --gate-->  store  --visibility-->  project/views/status.md (a pilot beside STATUS.md)
    one batch per team message,                (two clocks)   rules        decision-trail/README.md (the table)
    wide CSVs, melted to rows                                 per          README.md, AGENTS.md, kernel/README.md (marked spans)
                                                              audience     project/views/decisions.md
@@ -30,14 +30,14 @@ project/batches/NN-<message>/*.csv  --gate-->  store  --visibility-->  STATUS.md
    | Ladder | Rung | Needs |
    |---|---|---|
    | build | Proposed | any drafted, built, run or check evidence |
-   | | Built | built evidence, or a passing run |
-   | | Run by its owner | a passing run **on the item's current version** |
-   | | Checked independently | a passing run or check by someone other than the owner, on the current version; the scope is always shown beside it |
+   | | Built | built evidence, or a passing run, on the current version |
+   | | Run by its owner (or "Run by X") | a passing run **on the item's current version**; the label names who ran it |
+   | | Checked independently | a passing run or check on the current version by someone who is neither the owner nor the operator of the run it confirms. A same-family non-owner counts (our human, 2026-12-01); the label prints who, their family against the owner's, and the scope |
    | | Opened in the target tool | opened evidence |
-   | decision | Under review → Accepted by the validators → Frozen | every required validator accepted **the current version**; then a freeze record |
+   | decision | Under review → Accepted by the validators → Frozen | every required validator accepted **the current version** (an acceptance "with changes" counts once evidence closes it); then a freeze record |
    | commitment | Role accepted → Hash-committed → Published | a commitment row with its digest |
 
-   Reviews, digest checks, history and limits are shown, but never lift a build rung. A new version starts again from "built".
+   Reviews, digest checks, history and limits are shown, but never lift a build rung. Every qualifying record is bound to the current version, so a new version starts again from "proposed" (Codex 944).
 3. **Visibility before rendering.** Each output has an audience. A `Reader` applies the rules (rows in `rules.csv`) before a generator can read anything, and records every read as a dependency. A row without a recorded sensitivity is withheld everywhere. Today's rules:
    - **Codex's brief** carries no planted-case details (the blind-build rule). STATUS.md is public, so this keeps them out of the brief, not out of reach.
    - **Argon's brief** carries no builder outputs before reconciliation opens. No row matches yet; the rule is in force for when they arrive.
@@ -51,15 +51,15 @@ project/batches/NN-<message>/*.csv  --gate-->  store  --visibility-->  STATUS.md
 python project/demo_propagation.py
 ```
 
-The fact is Habitat 416 (one evidence row). Built at 19:40 and 19:50 from the same store, it changes exactly seven outputs: STATUS.md, the README status span, the AGENTS.md and kernel/README.md kernel lines, Codex's and Argon's briefs, and the blind reviewer's brief. The dependency index recorded at 19:40 predicted all seven. The blind reviewer's brief changes only in the pinned digests of the four documents that changed, and carries none of the fact's text. The decision views, the decision-trail table, the AGENTS.md flagship line and the README check count are byte-identical.
+The fact is Habitat 416 (one evidence row). Built at 19:40 and 19:50 from the same store, it changes exactly six outputs: the generated status page, the README status span, the AGENTS.md and kernel/README.md kernel lines, Codex's brief (the kernel re-review was still one of its open actions at 19:50) and the blind reviewer's brief. The dependency index recorded at 19:40 predicted all six. The blind reviewer's brief changes only in the pinned digests of the three documents that changed, and carries none of the fact's text. Argon's brief, the decision views, the decision-trail table, the AGENTS.md flagship line and the README check count are byte-identical.
 
 ## Run it
 
 ```
 python project/build_project.py             # regenerate (refuses to overwrite a diverged output)
 python project/build_project.py --check     # exit 1 if anything is stale or diverged; writes nothing
-python project/build_project.py --as-of 2026-11-30T19:00:00Z --print STATUS.md
-python project/test_project.py              # 13 tests, 45 checks
+python project/build_project.py --as-of 2026-11-30T19:00:00Z --print project/views/status.md
+python project/test_project.py              # 14 tests, 56 checks
 python project/demo_propagation.py
 ```
 
@@ -69,26 +69,33 @@ Python 3.9 or later; standard library only. The kernel's own suite (`kernel/test
 
 ## Can the checks fail?
 
-Ten deliberate breaks, applied one at a time to a copy of `build_project.py`, each made the suite fail (2026-11-30, cloud container):
+Sixteen deliberate breaks, applied one at a time to a copy of `build_project.py`, each made the suite fail (2026-12-01, cloud container):
 
 | Mutation | Checks that failed |
 |---|---|
-| Ignore the item's version | 7 |
-| Count the owner's runs as independent | 3 |
-| Ignore exclude rules | 3 |
+| Ignore the item's version | 6 |
+| Count the owner's own check as independent | 2 |
+| Let an old build lift a new version | 1 |
+| Let an old "opened" record lift a new version | 1 |
+| Count an unclosed acceptance "with changes" | 1 |
+| Ignore exclude rules | 6 |
 | Treat a row with no sensitivity as visible | 2 |
 | Ignore allow-list rules | 1 |
-| Leak check never fires | 1 |
+| Leak check never fires | 2 |
+| Leak check skips generated spans | 1 |
 | References never checked | 3 |
 | A hand edit reads as stale | 1 |
-| Decision acceptance ignores the validators list | 3 |
+| An untracked page reads as stale | 1 |
+| The index records ids the audience can't see | 1 |
+| Decision acceptance ignores the validators list | 4 |
 | The clock dependency not recorded | 1 |
 
-The first pass found two that survived (the allow-list and the clock dependency); test 13 was added for them. The propagation test also carries its own mutation: if reads aren't recorded, it reports a hidden dependency.
+Earlier passes left survivors each time (the allow-list and the clock dependency in draft 1; the owner's own check, an old build, and the index's ids in draft 2); tests 13 and 14 were added for them. The propagation test also carries its own mutation: if reads aren't recorded, it reports a hidden dependency.
 
 ## Limits (stated, not hidden)
 
-- **Visibility is about what a brief carries, not access control.** The repository is public, and so is STATUS.md.
+- **Visibility is about what a brief carries, not access control.** The repository is public, and so are the generated status page and STATUS.md. The committed index (`project/generated.json`) leaves out the store-wide revision, withheld counts and ids an audience can't see (Codex 944); a terminal run prints them.
+- **The status page is a pilot.** Codex 944 holds PD-10, so `project/views/status.md` sits beside the hand-kept STATUS.md until the transcription, visibility and preservation checks pass.
 - **Approval here means "transcribed from the cited message", not "verified".** Rows are staged with origin `inherited`, and the named policy `project-transcribed-v1` approves inherited rows. That's the kernel's known limit (the person staging a row chooses its origin) used on purpose; a person still reviews the PR. A transcription error would be approved.
 - **The baseline was transcribed by an AI** from STATUS.md, the freeze record, the decision table and Habitat 410. Where the prose was ambiguous (which round-one data revision Codex's 877 and 879 checked), the row says "round one" and names no version, so it can't lift a rung.
 - **The ladder rules are a proposal.** One part is settled: our human decided on 2026-12-01 that a non-owner's run counts as "checked independently" even within the same family (BEAST-Claude's kernel run), with a cross-family run added if more is needed (`decision:independence`). Whether a check on invented input should count is still open (PD-5).

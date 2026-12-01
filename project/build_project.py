@@ -42,6 +42,7 @@ import derpybase_mini as db   # noqa: E402
 
 BATCHES = os.path.join(HERE, "batches")
 MANIFEST = "project/generated.json"
+STATUS_OUT = "project/views/status.md"   # a pilot beside the hand-kept STATUS.md until PD-10 is accepted (Codex 944: hold)
 POLICY = {"name": "project-transcribed-v1", "auto_approve": ("inherited", "supplied")}
 SENSITIVITY = "team|planted-detail|prior-finding|author-claim|builder-output|sealed"
 
@@ -81,6 +82,7 @@ TERMS = [  # the project dictionary: (attribute, meaning, type, allowed codes)
     ("name", "the name an agent or audience goes by", "text", None),
     ("family", "the model family behind an agent", "text", None),
     ("waits_on", "the action this one waits on, by id", "text", None),
+    ("pins", "the exact digests and receipt locations an action is bound to", "text", None),
     ("status", "whether an action is open or done", "code", "open|done"),
     ("done_by", "what closed an action: evidence id or message", "text", None),
     ("audience", "who an output or rule is for, by agent or audience id; * is everyone", "text", None),
@@ -285,12 +287,16 @@ def name_of(rd, aid):
 
 
 def rung(rd, item_id):
-    """An item's rung, computed from its evidence rows. Rules (cumulative; each rung needs the one below):
-    build:      Proposed <- any drafted/built/run/check evidence; Built <- built evidence or a passing run;
-                Run by its owner <- a passing run on the current version; Checked independently <- a passing run or
-                check by someone other than the owner, on the current version; Opened <- opened evidence.
+    """An item's rung, computed from its evidence rows. Every qualifying record is bound to the item's CURRENT
+    version (Codex 944); rules are cumulative, each rung needing the one below:
+    build:      Proposed <- any drafted/built/run/check evidence; Built <- built evidence or a passing run, on the
+                current version; Run <- a passing run on the current version (the label names who ran it);
+                Checked independently <- a passing run or check on the current version by someone other than the
+                owner AND other than the operator of a passing run it confirms (our human, 2026-12-01: a same-family
+                non-owner counts; the label prints family and scope); Opened <- opened evidence on the current version.
     decision:   Proposed <- drafted; Under review <- any review or acceptance; Accepted <- every required validator
-                accepted the current version; Frozen <- a freeze record on the current version.
+                accepted the current version (an acceptance "with changes" counts only once closed by evidence that
+                the changes were made); Frozen <- a freeze record on the current version.
     commitment: Role accepted <- role evidence; Hash-committed <- a commitment row with a digest; Published.
     Digest checks, reviews, history and limits are listed but never lift a build rung."""
     it = rd.get(item_id)
@@ -300,23 +306,25 @@ def rung(rd, item_id):
     evs = [(e, a) for e, a in evs if a.get("kind")]
     cur = lambda a: not ver or a.get("on_version") == ver   # noqa: E731
     owners = set(_agents(it.get("owner")))
-    info = {"qualifying": None, "earlier_accepts": [], "awaiting": []}
+    info = {"qualifying": None, "earlier_accepts": [], "awaiting": [], "runners": []}
     r = 0
     if ladder == "build":
         kinds = {a["kind"] for _, a in evs}
-        passing_runs = [(e, a) for e, a in evs if a["kind"] == "run" and a.get("result") == "pass" and cur(a)]
+        now = [(e, a) for e, a in evs if cur(a)]
+        passing_runs = [(e, a) for e, a in now if a["kind"] == "run" and a.get("result") == "pass"]
         if kinds & {"drafted", "built", "run", "check", "opened"}:
             r = 1
-        if r and ("built" in kinds or any(a["kind"] == "run" and a.get("result") == "pass" for _, a in evs)):
+        if r and (any(a["kind"] == "built" for _, a in now) or passing_runs):
             r = 2
         if r == 2 and passing_runs:
             r = 3
-        indep = [(e, a) for e, a in evs if a["kind"] in ("run", "check") and a.get("result") == "pass" and cur(a)
-                 and a.get("by") not in owners]
+            info["runners"] = sorted({a["by"] for _, a in passing_runs})
+        indep = [(e, a) for e, a in now if a["kind"] in ("run", "check") and a.get("result") == "pass"
+                 and a.get("by") not in owners and any(b.get("by") != a.get("by") for _, b in passing_runs)]
         if r == 3 and indep:
             r = 4
             info["qualifying"] = indep
-        if r == 4 and "opened" in kinds:
+        if r == 4 and any(a["kind"] == "opened" for _, a in now):
             r = 5
     elif ladder == "decision":
         kinds = {a["kind"] for _, a in evs}
@@ -325,7 +333,7 @@ def rung(rd, item_id):
         if kinds & {"review", "accept"}:
             r = max(r, 2)
         accepted = {a.get("by") for _, a in evs if a["kind"] == "accept" and cur(a)
-                    and a.get("result") in ("accepted", "accepted-with-changes")}
+                    and (a.get("result") == "accepted" or (a.get("result") == "accepted-with-changes" and a.get("closed_by")))}
         need = _agents(it.get("requires"))
         info["awaiting"] = [n for n in need if n not in accepted]
         if r >= 2 and need and not info["awaiting"]:
@@ -341,12 +349,23 @@ def rung(rd, item_id):
             r = 3
         if r == 3 and any(a["kind"] == "published" for _, a in evs):
             r = 4
-    return r, LADDERS[ladder][r], info
+    label = LADDERS[ladder][r]
+    if ladder == "build" and r == 3:
+        label = "Run by its owner" if set(info["runners"]) <= owners else "Run by %s" % " and ".join(
+            name_of(rd, x) for x in info["runners"])
+    return r, label, info
 
 
-def _scopes(rd, info):
-    return "; ".join("%s, %s: %s" % (name_of(rd, a["by"]), a.get("msg"), a.get("scope") or "scope not stated")
-                     for _, a in info["qualifying"])
+def _actor_facts(rd, item_id, a):
+    """Who, which family against the owner's, and the stated scope: separate facts, printed in the label."""
+    fam = rd.get(a["by"]).get("family", "family not recorded")
+    owner_fams = {rd.get(o).get("family") for o in _agents(rd.get(item_id).get("owner"))}
+    rel = "same family as the owner" if fam in owner_fams else "cross-family"
+    return "%s (%s, %s), %s %s: %s" % (name_of(rd, a["by"]), fam, rel, a["kind"], a.get("msg"), a.get("scope") or "scope not stated")
+
+
+def _scopes(rd, info, item_id):
+    return "; ".join(_actor_facts(rd, item_id, a) for _, a in info["qualifying"])
 
 
 def headline(rd, item_id):
@@ -358,7 +377,7 @@ def headline(rd, item_id):
         head += " · %s" % it["version"]
     parts = []
     if info["qualifying"]:
-        parts.append("by " + _scopes(rd, info))
+        parts.append("by " + _scopes(rd, info, item_id))
     if info["earlier_accepts"] and r < 3:
         by_ver = {}
         for v, b in info["earlier_accepts"]:
@@ -382,7 +401,7 @@ def label_only(rd, item_id):
     it = rd.get(item_id)
     extra = [it["version"]] if it.get("version") and it.get("ladder") != "commitment" and r else []
     if info["qualifying"]:
-        extra.append("by " + _scopes(rd, info))
+        extra.append("by " + _scopes(rd, info, item_id))
     return label + (" (%s)" % "; ".join(extra) if extra else "")
 
 
@@ -427,9 +446,10 @@ def render_status(state):
     rd = Reader(state, "audience:public")
     items = rd.select("item")
     L = ["# Status, honestly (generated from the store as believed at %s UTC)" % rd.clock()[:16].replace("T", " "), "",
-         "> **This page is generated.** Don't edit it by hand: add a row to `project/batches/` and run "
-         "`python project/build_project.py`. A hand edit is detected as *diverged* and isn't overwritten. "
-         "How it works: [project/README.md](project/README.md).", "",
+         "> **This page is generated, as a pilot beside the hand-kept [STATUS.md](../../STATUS.md)** (Codex 944 holds "
+         "PD-10 until the transcription, visibility and preservation checks pass). Don't edit it by hand: add a row to "
+         "`project/batches/` and run `python project/build_project.py`. A hand edit is detected as *diverged* and isn't "
+         "overwritten. How it works: [project/README.md](../README.md).", "",
          "The team uses an **evidence ladder**: proposed → built → run → checked independently (on a copy, or against the "
          "real source) → opened and read in the target tool. **Each status below is computed from the evidence rows "
          "beside it**, so a status can't claim more, or less, than its evidence: a run counts only on the item's current "
@@ -451,7 +471,7 @@ def render_status(state):
         L.append("| %s | %s | %s |" % (" and ".join(name_of(rd, o) for o in _agents(a.get("owner"))), a.get("says"),
                                        ("%s: %s" % (" and ".join(name_of(rd, o) for o in _agents(rd.get(a["waits_on"]).get("owner"))), w)) if w else ""))
     L += ["", "## The reference kernel", "",
-          "What it implements, and its limits, are listed in [kernel/README.md](kernel/README.md) (one place, so the list "
+          "What it implements, and its limits, are listed in [kernel/README.md](../../kernel/README.md) (one place, so the list "
           "can't drift here).", "", "## Known gaps in stage A (stated, not hidden)", ""]
     for g in rd.select("gap"):
         a = rd.get(g)
@@ -523,7 +543,7 @@ def span_kernel_status(state):
         if a.get("kind") == "run" and a.get("by") not in _agents(k.get("owner")):
             s += " %s, run on %s (%s, %s): %s." % (name_of(rd, a["by"]), a["on_version"], a["msg"], a.get("date"),
                                                  lc(a["says"].rstrip(".")))
-    return s + "** Computed from the project store; see STATUS.md.", rd
+    return s + "** Computed from the project store; evidence in [the generated status page](../%s)." % STATUS_OUT, rd
 
 
 def span_agents_kernel(state):
@@ -548,15 +568,15 @@ def _phrase(rd, i):
 def span_readme_status(state):
     rd = Reader(state, "audience:public")
     items = rd.select("item")
-    s = ("Where each piece stands, computed from the project store as believed at %s UTC ([STATUS.md](STATUS.md) has the evidence): "
-         % rd.clock()[:16].replace("T", " ")) + "; ".join(_phrase(rd, i) for i in items) + "."
+    s = ("Where each piece stands, computed from the project store as believed at %s UTC ([the generated status page](%s) has the evidence): "
+         % (rd.clock()[:16].replace("T", " "), STATUS_OUT)) + "; ".join(_phrase(rd, i) for i in items) + "."
     return s, rd
 
 
 def span_agents_flagship(state):
     rd = Reader(state, "audience:public")
     pick = ["item:decisions", "item:inputs", "item:answer-key", "item:store", "item:primary-build", "item:recon-script"]
-    return "Where the flagship pieces stand (computed): " + "; ".join(_phrase(rd, i) for i in pick) + ". STATUS.md has the evidence.", rd
+    return "Where the flagship pieces stand (computed): " + "; ".join(_phrase(rd, i) for i in pick) + ". [The generated status page](%s) has the evidence." % STATUS_OUT, rd
 
 
 def _owned(rd, aid):
@@ -586,7 +606,16 @@ def render_brief(state, brief_id, outputs):
         wait = ""
         if w and rd.get(w).get("status") == "open":
             wait = " *Waits on %s: %s.*" % (" and ".join(name_of(rd, o) for o in _agents(rd.get(w).get("owner"))), rd.get(w)["says"].rstrip("."))
-        L.append("- %s (about %s).%s" % (a["says"].rstrip("."), rd.get(a["item"]).get("short", a["item"]), wait))
+        L.append("- **%s** (about %s).%s" % (a["says"].rstrip("."), rd.get(a["item"]).get("short", a["item"]), wait))
+        if a.get("pins"):
+            L.append("  - Pinned: %s." % a["pins"].rstrip("."))
+        if w and rd.get(w).get("pins") and rd.get(w).get("status") == "open":
+            L.append("  - What it waits on is pinned to: %s." % rd.get(w)["pins"].rstrip("."))
+        latest = [rd.get(e) for e in rd.select("ev", item=a["item"]) if rd.get(e).get("kind") not in (None, "limit")][-2:]
+        for ev in latest:
+            L.append("  - Latest on %s: %s, %s on %s (%s)%s: %s." % (rd.get(a["item"]).get("short", a["item"]), name_of(rd, ev["by"]),
+                     ev["kind"], ev.get("on_version", "no version"), ev.get("msg"),
+                     " [%s]" % ev["result"] if ev.get("result") in ("partial", "fail") else "", lc(ev["says"].rstrip("."))))
     if not mine:
         L.append("- None recorded.")
     blocked = [x for x in rd.select("action", status="open")
@@ -596,9 +625,14 @@ def render_brief(state, brief_id, outputs):
     L += ["", "## What you own", "", "| Item | Status (computed) | Evidence |", "|---|---|---|"]
     for i in _owned(rd, aud):
         L.append("| %s | %s | %s |" % (rd.get(i)["title"], headline(rd, i), evidence_cell(rd, i)))
-    L += ["", "## The team's state, at a glance", ""]
-    for i in rd.select("item"):
-        L.append("- %s: %s" % (rd.get(i)["title"], label_only(rd, i)))
+    related = []
+    for x in mine:
+        for i in (rd.get(x).get("item"), rd.get(rd.get(x).get("waits_on") or "").get("item")):
+            if i and i not in related and i not in _owned(rd, aud):
+                related.append(i)
+    L += ["", "## Related to your actions", ""]
+    L += ["- %s: %s" % (rd.get(i)["title"], label_only(rd, i)) for i in related] or ["- Nothing else."]
+    L.append("- Everything else: [the generated status page](../views/status.md).")
     L += ["", "## Decisions and rules in force", ""]
     for d in rd.select("decision"):
         a = rd.get(d)
@@ -665,7 +699,7 @@ def render_all(state, root=ROOT):
     """Every output, in dependency order: pages first, then briefs (the blind brief pins the pages' digests)."""
     outs, readers, audiences = {}, {}, {}
     text, rd = render_status(state)
-    outs["STATUS.md"], readers["STATUS.md"] = text, rd
+    outs[STATUS_OUT], readers[STATUS_OUT] = text, rd
     text, rd = render_decision_view(state)
     outs["project/views/decisions.md"], readers["project/views/decisions.md"] = text, rd
     for path in sorted({f for f, _, _ in SPANS}):
@@ -731,8 +765,6 @@ def check_leaks(state, outs, readers, audiences):
     """No withheld row's text may appear in an output whose audience it is withheld from."""
     leaks = []
     for path, text in outs.items():
-        if "#" in path:
-            continue
         probe = Reader(state, audiences[path])
         for eid, attrs in state.ents.items():
             ok, rule = probe.visible(eid)
@@ -745,7 +777,7 @@ def check_leaks(state, outs, readers, audiences):
 
 
 def manifest_for(state, outs, readers, audiences):
-    m = {"as_of": state.as_of, "store_revision": state.revision, "rows_digest": state.digest, "outputs": {}}
+    m = {"as_of": state.as_of, "outputs": {}, "_private": {"store_revision": state.revision, "withheld_by_rule": {}}}
     for path in sorted(outs):
         if path in HOSTS:
             continue
@@ -753,10 +785,12 @@ def manifest_for(state, outs, readers, audiences):
         withheld = {}
         for eid, rule in rd.withheld.items():
             withheld[rule] = withheld.get(rule, 0) + 1
+        probe = Reader(state, audiences[path])
+        deps = [d for d in rd.deps if d[0] != "entity" or probe.visible(d[1])[0]]   # no ids the audience can't see
         m["outputs"][path] = {"sha256": _sha(outs[path]), "audience": audiences[path],
                               "depends_on": sorted("|".join([d[0], d[1], ",".join("%s=%s" % kv for kv in d[2])]) if d[0] == "select"
-                                                   else "|".join(d) for d in rd.deps),
-                              "withheld_by_rule": withheld}
+                                                   else "|".join(d) for d in deps)}
+        m["_private"]["withheld_by_rule"][path] = withheld
     return m
 
 
@@ -851,8 +885,10 @@ def compare(outs, manifest_old, root=ROOT):
         recorded = (manifest_old or {}).get("outputs", {}).get(path, {}).get("sha256")
         if on_disk == text:
             res[path] = "current"
-        elif on_disk is None or recorded is None or _sha(on_disk) == recorded:
+        elif on_disk is None or (recorded is not None and _sha(on_disk) == recorded):
             res[path] = "stale"
+        elif recorded is None:
+            res[path] = "untracked"   # a page someone wrote that we never generated: needs a baseline decision
         else:
             res[path] = "diverged"
     return res
@@ -863,6 +899,11 @@ def _read(fp):
         return None
     with open(fp, encoding="utf-8", newline="") as fh:
         return fh.read()
+
+
+def _public_manifest(manifest):
+    """The committed index leaves out the store-wide revision and withheld counts, which a withheld row could move."""
+    return json.dumps({k: v for k, v in manifest.items() if not k.startswith("_")}, indent=1, sort_keys=True) + "\n"
 
 
 def main(argv=None):
@@ -891,7 +932,7 @@ def main(argv=None):
     whole = status
     if args.check:
         bad = {p: s for p, s in whole.items() if s != "current"}
-        man_text = json.dumps(manifest, indent=1, sort_keys=True) + "\n"
+        man_text = _public_manifest(manifest)
         man_disk = open(os.path.join(ROOT, MANIFEST), encoding="utf-8").read() if old is not None else None
         if man_disk != man_text:
             bad[MANIFEST] = "stale"
@@ -903,21 +944,21 @@ def main(argv=None):
             return 1
         print("All generated outputs are current (as of %s, store revision %d)." % (state.as_of, state.revision))
         return 0
-    diverged = [p for p, s in whole.items() if s == "diverged"]
+    diverged = [p for p, s in whole.items() if s in ("diverged", "untracked")]
     diverged_hosts = {p.split("#")[0] for p in diverged if "#" in p}
     if diverged and not args.accept_diverged:
-        print("REFUSED: edited by hand since generation (diverged, spec 8.6): %s. Bring the edits home as rows, or rerun "
-              "with --accept-diverged." % ", ".join(diverged))
+        print("REFUSED: edited by hand since generation, or never generated (diverged or untracked, spec 8.6): %s. Bring "
+              "the edits home as rows, or rerun with --accept-diverged." % ", ".join(diverged))
         return 3
     for path, text in outs.items():
-        if "#" in path or (path in diverged_hosts and not args.accept_diverged):
+        if "#" in path or path in diverged or (path in diverged_hosts and not args.accept_diverged):
             continue
         fp = os.path.join(ROOT, path)
         os.makedirs(os.path.dirname(fp), exist_ok=True)
         with open(fp, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
     with open(os.path.join(ROOT, MANIFEST), "w", encoding="utf-8", newline="") as fh:
-        fh.write(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+        fh.write(_public_manifest(manifest))
     steps.append(("9 write", "", ", ".join(sorted(p for p in outs if "#" not in p)), "diverged outputs not overwritten", "pass",
                   "%d files and %s" % (len([p for p in outs if "#" not in p]), MANIFEST)))
     for s in steps:

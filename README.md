@@ -6,11 +6,11 @@
 
 Hello everyone!
 
-This all started as an attempt to get an old school EAV-like architecture modernized and properly automated and closer to the version on my head that I could never find the right partner-in-crime developer to help with.
+This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
 
-Along the way, I discovered that using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
+Along the way, I discovered that when I started using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
 
-In my opinion, this is an approach to managing information that has existed for a long time but has been neglected, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and for some problems it was always the better solution.
+In my opinion, this is an approach to managing information that has existed for a long time but started becoming less popular, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and it didn't even get to play in the Inmon-Kimball wars. 
 
 So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
 

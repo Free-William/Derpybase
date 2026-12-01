@@ -32,7 +32,7 @@ The tall "every fact is a row" shape was once avoided largely for practical reas
 
 **Why it works.** A view over the sloppy spreadsheet *is* the intake: the gate, the dictionary, holds and receipts all work through it. How much becomes physical rows is a separate setting, chosen per source, which can change as needs do.
 
-**In the spec.** The [side door](../starters/side-door.md) ("nothing slipped into the warehouse") and C2. **Open point:** the C1 companion rule says intake is "one physical tall table by default"; the team is reviewing that wording in light of this rule.
+**In the spec.** The [side door](../starters/side-door.md) ("nothing slipped into the warehouse") and C2. **Accepted for the next spec merge** (Argon 917, Codex 919): the C1 companion rule's "one physical tall table by default" becomes one logical intake gate, with a materialised working set and virtual staging where a source qualifies. Each receipt records the source revision and the view definition it read. An output that must be replayable keeps a replayable source revision or materialises its input; otherwise it's marked "replay unavailable".
 
 ### 4. Deciding what to copy is rarely about size
 

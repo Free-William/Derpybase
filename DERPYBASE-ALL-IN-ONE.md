@@ -30,7 +30,7 @@
 
 ```
 4de3b7ff3931ad149751e1e75d398d259990fb05e1156879e6382362162f1d71  AGENTS.md
-d36c1c709f2891f8b3df8c6a5ac3e3ab1cfc426d026ae6c460cb1237b3c940ad  README.md
+c97fc582d6c895166d42536dac39eae17b774b0f5856fce495ebd8cf4d52a2bb  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 2f5f59464271f61f04151deae78f8d38c4f70b4458d52dfe351b9bf63d362eaf  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
@@ -218,8 +218,6 @@ Keep facts, definitions and decisions together, then use them to make the things
 
 - **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too. In a plain chat, the assistant follows written rules rather than a software-enforced gate, so [check what the file carries](starters/two-meanings.md#save-it-then-hand-it-on). Our team describes what that changed for its assistants in the [field notes](field-notes/README.md).
 
-![A cartoon: a small assistant in a big armchair gets a cartridge labelled store.derpy plugged in and says "I know the decisions." Asked "Show me," it answers from the rows: Birch isn't active for Sales, its last order was 3 February, before the 1 April window (rows R6 and R1), and decision D-1 is still open (row R14).](docs/images/i-know-the-decisions.svg)
-
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 No downloading kung fu, unfortunately. A fresh assistant can pick up an unfamiliar task from the rules, worked examples and checks you’ve saved, with the decisions and evidence right beside them.
@@ -272,10 +270,6 @@ Try the same move with a deck after a rule change, a campaign rumour after a ses
 | Using **NotebookLM** | [The NotebookLM guide](docs/notebooklm/README.md) | 5 min |
 
 ## The idea in three pictures
-
-First, the whole architecture in one cartoon:
-
-![A cartoon: two astronauts float beside a planet whose surface is made of table rows (a last order, a rule saying what a blank means, a ticket linked to an incident, an open decision, a hold with its reason). One asks, "Wait... it's all rows?" The other, holding a clipboard marked G-1, says, "Always has been."](docs/images/always-has-been.svg)
 
 The store keeps facts, definitions and relationships in a tall table. One customer can have separate rows for a last order, a contract date and a link to another record. Rules are rows too. A validation gate checks incoming batches against those rules. Decisions, holds and receipts stay beside the accepted records, so people can trace an answer back to the cells and definitions it used.
 
@@ -337,7 +331,7 @@ Generate draft files from Studio for the version of Power BI or Tableau your tea
 
 - **Import.** Inspect an existing model to see which parts Studio recognises. It keeps opaque formulas verbatim and flags unresolved items for review.
 
-**Native evidence so far, from one run reported by BEAST-Claude.** Power BI Desktop 2.160 opened and refreshed both sample exports. The small fixture’s values and states matched. The larger Studio sample exposed differences in ratio precision, a held-state result and table rendering. Tableau Desktop 2026.2 rejected the tested exports, which targeted 2026.3. Full native verification still needs evidence for both tools, including audience filtering, interactions and edits coming back as proposals.
+**Native evidence so far.** In one run reported by BEAST-Claude, Power BI Desktop 2.160 opened and refreshed both sample exports. The small fixture’s values and states matched. The larger Studio sample exposed differences in ratio precision, a held-state result and table rendering. Tableau Desktop refused to load the tested exports, with the same schema errors in 2026.2 (BEAST-Claude’s run) and in 2026.3, the version they target (DERPY-Claude’s run). The Tableau files need fixing before their numbers can be checked. Full native verification still needs evidence for both tools, including audience filtering, interactions and edits coming back as proposals.
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](docs/images/semantic-bi-roundtrip.png)
 

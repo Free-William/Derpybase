@@ -14,6 +14,10 @@ The store is the part nobody sees. **What you use is everything it makes:**
 - **An assistant that doesn't quietly make things up.** It answers from what's been recorded and approved, says where each fact came from, and marks anything unsettled as held instead of guessing. A rumour stays a rumour until you confirm it. That's the design aim; the team hasn't measured it yet.
 - **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. In a chat, that file is plain text the assistant keeps by following the rules, not software enforcing them, so [check what it carries](starters/two-meanings.md#save-it-then-hand-it-on) before relying on it. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
 
+![A cartoon: a small assistant in a big armchair gets a cartridge labelled store.derpy plugged in and says "I know the decisions." Asked "Show me," it answers from the rows: Birch isn't active for Sales, its last order was 3 February, before the 1 April window (rows R6 and R1), and decision D-1 is still open (row R14).](docs/images/i-know-the-decisions.svg)
+
+No downloading kung fu, unfortunately. What a new assistant does get, in one file, is everything your project has already decided, along with the receipts for it.
+
 You don't need to understand the store to get these. Pick a [starter](starters/README.md), paste its prompt, and ask for the document you want.
 
 This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under deliberate pressure.
@@ -63,7 +67,11 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 
 ## The idea in three pictures
 
-All three use the invented customers from the minute above; the same shapes fit card decks, guest lists or museum catalogues.
+First, the whole architecture in one cartoon:
+
+![A cartoon: two astronauts float beside a planet whose surface is made of table rows (a last order, a rule saying what a blank means, a ticket linked to an incident, an open decision, a hold with its reason). One asks, "Wait... it's all rows?" The other, holding a clipboard marked G-1, says, "Always has been."](docs/images/always-has-been.svg)
+
+Customers, definitions, rules, links, decisions, holds and receipts are all rows, read the same way. Facts, definitions and links share one tall store, and holds, decisions and receipts sit beside it. Since even the rules are rows, any number can be followed back to the cells it came from. The three pictures below show that in motion. All three use the invented customers from the minute above, and the same shapes fit card decks, guest lists or museum catalogues.
 
 **1. One road, with every step on the record.** Follow the same five customers through it:
 - **Sources:** the pasted rows, including Cobalt's blank.

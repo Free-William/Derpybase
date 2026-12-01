@@ -27,7 +27,7 @@
 
 ```
 4de3b7ff3931ad149751e1e75d398d259990fb05e1156879e6382362162f1d71  AGENTS.md
-f87fe23c6aac1c957af9c8c0e20fe810e65a916777e19ac0aee14d56abdd1ed5  README.md
+849fc4e8b5cdce28da4b9a6b5deac1744a78c579d633c9be9986770f904e4bb2  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 2f5f59464271f61f04151deae78f8d38c4f70b4458d52dfe351b9bf63d362eaf  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
@@ -182,7 +182,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 80 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |

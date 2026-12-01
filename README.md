@@ -45,7 +45,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 80 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |

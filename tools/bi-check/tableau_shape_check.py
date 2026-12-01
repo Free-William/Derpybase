@@ -19,6 +19,9 @@ Rules:
       relation (BEAST-Claude 444).
   R6  data: a textscan connection names a directory, and every relation's file is listed in a <columns> block.
   R7  worksheets: every column a sheet's calculations read is listed in its datasource-dependencies.
+  R8  pairing: after the first (root) relation, the collection's relations come in the same order as the
+      object-graph's objects. Desktop pairs them by position, not by object-id: out of order, each table shows
+      another table's fields and its sheets fail (BEAST-Claude 447, five tables; a two-table file can't show it).
 
 Run:  python tableau_shape_check.py FILE.twb|FILE.tds|FILE.twbx|FILE.tdsx [...]
 A pass means "no known reason for Desktop to refuse it". It doesn't prove Desktop opens it: that's a native open.
@@ -126,6 +129,13 @@ def _check_ds(ds, conn):
             rel = o.find("properties/relation")
             if rel is not None:
                 obj_of[rel.get("name")] = o.get("id")
+    # R8: non-root relations in object order
+    if og is not None and coll is not None:
+        objs = [o.find("properties/relation").get("name") for o in og.iter("object") if o.find("properties/relation") is not None]
+        names = [r.get("name") for r in rels]
+        if len(names) == len(objs) and set(names) == set(objs) and names[1:] != [n for n in objs if n != names[0]]:
+            errs.append("R8 relations after the root %s are in a different order from the objects %s: Desktop pairs them by position"
+                        % (names[1:], [n for n in objs if n != names[0]]))
     # R4, R5 on metadata records
     for rec in conn.iter("metadata-record"):
         if rec.get("class") != "column":

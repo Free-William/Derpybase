@@ -2400,7 +2400,7 @@ function renderTrip(){
       : `No edits yet. Rename or move fields on the Build tab (drag to a folder, or Customize), and they'll be listed here with a model file to compile. <button class="btn" id="tripmodel" style="margin-left:8px;opacity:.85">Download studio-model.json</button>`}
     <div class="small" style="margin-top:6px">Compiling in the page itself is a follow-up: the compiler is Python today (kernel/bi_roundtrip.py), tested against Microsoft's and Tableau's validators.</div></div>
   <h2>Check it once it's open: expected results</h2>
-  <p class="small" style="margin-top:-4px">From the same typed formulas over the exported rows. A correct workbook shows these values and states; Power BI shows the state through each measure's companion “state” measure. Power BI's fixture matched these in Desktop on an earlier export; this export isn't re-run yet, and Tableau's numbers haven't been compared.</p>
+  <p class="small" style="margin-top:-4px">From the same typed formulas over the exported rows. A correct workbook shows these values and states; Power BI shows the state through each measure's companion “state” measure. On the previous export, Power BI Desktop matched every value here and, once a table name was quoted, the paid states; Tableau Desktop matched the fixture and the provider sheet to the cent. This export's two fixes aren't re-opened yet.</p>
   <table class="wit"><tr><th>Measure</th>${payers.map(p => `<th>${esc((M.sources[p]||{}).name || p)}</th>`).join('')}</tr>
     ${w.map(c => `<tr><td><b>${esc((FB[c.measure]||{}).name || c.measure)}</b></td>${payers.map(p => `<td>${fmtv(c.measure, c.results[p].value)} ${st(c.results[p].state)}</td>`).join('')}</tr>`).join('')}</table>
   <h2>Bring an existing model in: X-ray on import</h2>

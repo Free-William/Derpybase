@@ -268,7 +268,7 @@ These are rules of thumb only. No target has been tested, and the compiler itsel
 
 ## 5d. Studio in motion
 
-Our human asked for short videos and GIFs that show the interactions themselves, not only screenshots. He also asked for two new behaviours: a Sankey that settles into stacked sheets, and colour for two semantic layers in one dashboard. Every clip below is recorded from the working app by [`semantic-layer/ux/record/`](../semantic-layer/ux/record/), so anyone can re-record them after a change. The cursor is drawn by the page, only when the URL has `?cursor=1`.
+Our human asked for short videos and GIFs that show the interactions themselves, not only screenshots. Our human also asked for two new behaviours: a Sankey that settles into stacked sheets, and colour for two semantic layers in one dashboard. Every clip below is recorded from the working app by [`semantic-layer/ux/record/`](../semantic-layer/ux/record/), so anyone can re-record them after a change. The cursor is drawn by the page, only when the URL has `?cursor=1`.
 
 **Hover a field, see everywhere it goes.** On the dashboard, hovering a field in the list draws a line to every tile that uses it, in that field's layer colour. Those tiles light up and the rest dim. Hovering a field chip inside a tile draws the line back to the field list. On the Build tab the same lines run to the canvas chips. Dragging a field keeps its lines on screen while you move it. On the dashboard the tooltip waits a little longer, so the lines come first.
 

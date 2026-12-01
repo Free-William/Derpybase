@@ -1286,6 +1286,26 @@ def _relation(ir, t, cname, with_columns=True):
     return rel
 
 
+def _calc_type(ir, m):
+    """The type Desktop infers for the calculation: integer for counts and sums of integers, real otherwise."""
+    if m.get("_tableau") or not m.get("formula"):
+        return "real"
+    try:
+        tree = parse_formula(ir, m["formula"])
+    except ValueError:
+        return "real"
+    while tree["op"] == "measure":
+        sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == tree["measure"])
+        if not sub.get("formula"):
+            return "real"
+        tree = parse_formula(ir, sub["formula"])
+    if tree["op"] in ("count_rows", "count_distinct"):
+        return "integer"
+    if tree["op"] in ("sum", "min", "max") and column(table(ir, tree["table"]), tree["column"])["datatype"] == "int64":
+        return "integer"
+    return "real"
+
+
 def tds_element(ir, ds_name=None, flavor="modern"):
     """The <datasource> element shared by .tds, .tdsx and .twb, written in the shape Tableau Desktop saves: the
     relation collection with typed CSV column lists, a <cols> map, capability and column metadata records each naming
@@ -1340,7 +1360,8 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             for tag, val in (("remote-name", c.get("source_column") or c["name"]), ("remote-type", _REMOTE_TYPE[c["datatype"]]),
                              ("local-name", "[%s]" % names[(t["name"], c["name"])]), ("parent-name", "[%s]" % _rel_name(t)),
                              ("remote-alias", c.get("source_column") or c["name"]), ("ordinal", str(i)),
-                             ("local-type", _TAB_TYPE[c["datatype"]]), ("aggregation", "Sum" if numeric else "Count"),
+                             ("local-type", _TAB_TYPE[c["datatype"]]),
+                             ("aggregation", "Sum" if numeric else "Year" if c["datatype"] in ("date", "datetime") else "Count"),
                              ("contains-null", "true")):
                 ET.SubElement(rec, tag).text = val
             if c["datatype"] == "string":
@@ -1348,8 +1369,11 @@ def tds_element(ir, ds_name=None, flavor="modern"):
             ET.SubElement(rec, "object-id").text = "[%s]" % objs[t["name"]]
     ET.SubElement(ds, "aliases", {"enabled": "yes"})
     for t in sorted(order, key=lambda x: _rel_name(x)):
-        ET.SubElement(ds, "column", {"caption": t["name"], "datatype": "table", "name": "[__tableau_internal_object_id__].[%s]" % objs[t["name"]],
-                                     "role": "measure", "type": "quantitative"})
+        tc = {"caption": t["name"], "datatype": "table", "name": "[__tableau_internal_object_id__].[%s]" % objs[t["name"]],
+              "role": "measure", "type": "quantitative"}
+        if t.get("description"):   # carried here, not in <table-description>, which is still behind a flag (review finding 1)
+            tc["user:derpy"] = json.dumps({"table_description": t["description"]}, separators=(",", ":"))
+        ET.SubElement(ds, "column", tc)
     folders = {}
     for t in order:
         for c in [c for c in visible_columns(ir, t) if exportable(c, "tableau")]:
@@ -1383,7 +1407,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
                                           else (m.get("expression") or {}).get("tableau")))
             if not calc:
                 continue
-            attrs = {"caption": caption(m), "datatype": "real", "name": "[%s]" % nm, "role": "measure", "type": "quantitative"}
+            attrs = {"caption": caption(m), "datatype": _calc_type(ir, m), "name": "[%s]" % nm, "role": "measure", "type": "quantitative"}
             if fmt_to_tableau(m.get("format")):
                 attrs["default-format"] = fmt_to_tableau(m["format"])
             if m.get("hidden"):
@@ -1424,10 +1448,6 @@ def tds_element(ir, ds_name=None, flavor="modern"):
         o = ET.SubElement(objects, "object", {"caption": t["name"], "id": objs[t["name"]]})
         pr = ET.SubElement(o, "properties", {"context": ""})
         pr.append(_relation(ir, t, cname))
-        if t.get("description"):
-            td = ET.SubElement(o, "table-description")
-            ft = ET.SubElement(td, "formatted-text")
-            ET.SubElement(ft, "run").text = t["description"]
     rels = ET.SubElement(og, "relationships")
     for r in ir["relationships"]:
         if not r.get("active", True):
@@ -1515,7 +1535,17 @@ def to_twb(ir, target=None, sheets=None, flavor="modern"):
             dim = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % names[s["by"]])
             mea = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % tableau_measure_name(part, *s["measure"]))
             dep = ET.SubElement(view, "datasource-dependencies", {"datasource": ds.get("name")})
-            for col, kind in ((dim, "dim"), (mea, "measure")):
+            bycol = {c.get("name"): c for c in ds.findall("column")}
+            need, todo = [], [dim, mea]
+            while todo:   # every column a calculation reads is listed too, as Desktop does (review finding 2)
+                col = todo.pop(0)
+                if col in need:
+                    continue
+                need.append(col)
+                calc_el = col.find("calculation")
+                if calc_el is not None:
+                    todo += [bycol[r] for r in re.findall(r"\[[^\]]+\]", calc_el.get("formula") or "") if r in bycol]
+            for col in need:
                 copy = ET.SubElement(dep, "column", {k: v for k, v in col.attrib.items() if not k.startswith("user:") and "}" not in k})
                 for child in col:
                     if child.tag in ("calculation", "aliases"):
@@ -2166,8 +2196,11 @@ def import_tableau(path_or_text, path=None):
         pay = json.loads(col.get("{http://www.tableausoftware.com/xml/user}derpy")) if col.get("{http://www.tableausoftware.com/xml/user}derpy") else None
         desc = "".join(r.text or "" for r in col.iter("run")) if col.find("desc") is not None else None
         calc = col.find("calculation")
-        if col.get("datatype") == "table":
-            continue   # Desktop's per-object '[__tableau_internal_object_id__]' fields
+        if col.get("datatype") == "table":   # Desktop's per-object '[__tableau_internal_object_id__]' fields
+            oid = nm.split("].[", 1)[-1] if "].[" in nm else nm
+            if pay and pay.get("table_description") and oid in tables:
+                tables[oid]["description"] = pay["table_description"]
+            continue
         if nm in names:
             t = next(x for x in ir["tables"] if x["name"] == names[nm][0])
             c = column(t, names[nm][1])

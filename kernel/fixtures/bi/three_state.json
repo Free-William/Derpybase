@@ -26,6 +26,7 @@
       "FIR": "Fir",
       "BIR": "Birch"
      },
+     "sort_by": "region_order",
      "derpy": {
       "how_to_use": [
        "Group any cost by region."

@@ -20,7 +20,7 @@ def three_state():
             {"name": "Region", "description": "One row per maintenance region.", "source": {"kind": "csv", "file": "region.csv"},
              "columns": [
                  {"name": "region", "caption": "Region", "datatype": "string", "folder": "Places",
-                  "description": "Maintenance region.", "value_labels": {"CED": "Cedar", "FIR": "Fir", "BIR": "Birch"},
+                  "description": "Maintenance region.", "value_labels": {"CED": "Cedar", "FIR": "Fir", "BIR": "Birch"}, "sort_by": "region_order",
                   "derpy": {"how_to_use": ["Group any cost by region."], "approval": "approved"}},
                  {"name": "region_order", "caption": "Region order", "datatype": "int64", "hidden": True}],
              "measures": [], "hierarchies": [],

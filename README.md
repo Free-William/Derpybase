@@ -12,7 +12,7 @@ The store is the part nobody sees. **What you use is everything it makes:**
 - **Spreadsheets and tables for the tools you already use:** a CSV for Excel or Google Sheets, pages for your wiki or notes app, a file shaped for whatever app you import into. Change one fact in the store and every one of those can be regenerated to match.
 - **Answers that show their working.** Ask "who knows the brass key is missing?" or "why are these two totals different?" and the answer points at the rows behind it.
 - **An assistant that doesn't quietly make things up.** It answers from what's been recorded and approved, says where each fact came from, and marks anything unsettled as held instead of guessing. A rumour stays a rumour until you confirm it. That's the design aim; the team hasn't measured it yet.
-- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
+- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. In a chat, that file is plain text the assistant keeps by following the rules, not software enforcing them, so [check what it carries](starters/two-meanings.md#save-it-then-hand-it-on) before relying on it. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
 
 You don't need to understand the store to get these. Pick a [starter](starters/README.md), paste its prompt, and ask for the document you want.
 
@@ -20,7 +20,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
-> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, the steward's store is built and Codex's is under way; nothing has yet run end to end through Power BI or Tableau. See [STATUS.md](STATUS.md).
+> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, and the steward's store is built and hash-committed. Codex's primary build is drafted and has had its first sandbox run (its four witnesses pass; its full export is waiting on a fix). The Power BI and Tableau layers haven't started, and nothing has yet run end to end through them. See [STATUS.md](STATUS.md).
 
 > **Using an AI tool that reads only a few files at a time?** Give it one file:
 > - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 80,000 tokens), or

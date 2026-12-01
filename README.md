@@ -40,9 +40,9 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 | **The semantic layer** | **Round trip to Power BI and Tableau** |
 | ![DERPYbase Studio's build view](docs/images/semantic-studio-build.png) | ![Export to native files with a compatibility receipt](docs/images/semantic-bi-roundtrip.png) |
 
-Open [`semantic-layer/ux/studio.html`](semantic-layer/ux/studio.html) (the semantic layer) or [`semantic-layer/ux/pipeline.html`](semantic-layer/ux/pipeline.html) (intake, gate, store, views and wiki) in a browser: download the file and double-click it, or clone the repository. Everything runs in the page. Design notes: [the semantic layer](docs/12-the-semantic-layer.md), [Studio](docs/13-semantic-layer-ux.md), [the round trip](docs/14-studio-bi-roundtrip.md) and [the whole road](docs/16-studio-the-whole-road.md).
+Open [`semantic-layer/ux/studio.html`](semantic-layer/ux/studio.html) (the semantic layer) or [`semantic-layer/ux/pipeline.html`](semantic-layer/ux/pipeline.html) (staging, gate, curation, store, views and wiki) in a browser: download the file and double-click it, or clone the repository. Everything runs in the page. Design notes: [the semantic layer](docs/12-the-semantic-layer.md), [Studio](docs/13-semantic-layer-ux.md), [the round trip](docs/14-studio-bi-roundtrip.md) and [the whole road](docs/16-studio-the-whole-road.md).
 
-> **Status:** drafts for team review, built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. The pipeline page shows one real run of the reference kernel over the frozen stage-A inputs, simplified for display; it is not the flagship build. The AI dashboard builder in Studio is scripted, not a live model. The exported files have been checked against public schemas only; nobody has opened them in Power BI Desktop or Tableau Desktop yet.
+> **Status:** drafts for team review, built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. The pipeline page shows one real run of the reference kernel over the frozen stage-A inputs, simplified for display; it is not the flagship build. The AI dashboard builder in Studio and the AI runs on the pipeline page are scripted, not a live model. The exported files have been checked against public schemas only; nobody has opened them in Power BI Desktop or Tableau Desktop yet.
 
 ## Try this in a minute
 
@@ -101,6 +101,14 @@ The healthcare flagship test draws the same three pictures for its own world; th
 ![Scroll a Sankey through time; at rest it settles into sheets](docs/images/semantic-motion-sankey-sheets.gif)
 
 More clips, including the AI building a dashboard through the interface, are in [Studio in motion](docs/13-semantic-layer-ux.md#5d-studio-in-motion). Every number in them is computed live from invented stage-A data, in a draft that hasn't been checked against the answer key.
+
+The same parts now cover the start and the middle of the road. In **Staging**, hovering a source column draws its wire to the dictionary key it feeds, and the AI pointer proposes a mapping for a column that was renamed mid-stream. In **Curate**, each card is a choice someone could make about a hold; the page re-runs every staged value through its own copy of the gate, checked against real kernel runs, and the AI works the hold queue into decision rows for a person to sign. Both AI runs are scripted demos.
+
+![Staging: hover a column to light its wire, then the AI proposes a mapping for a drifted column](docs/images/pipeline-motion-staging-map.gif)
+
+![Curate: the AI works the hold queue, choice by choice](docs/images/pipeline-motion-curate-ai.gif)
+
+More, including dropping a file to get suggested mappings, are in [the whole road](docs/16-studio-the-whole-road.md#staging-and-curation-in-motion-second-draft-2026-12-01).
 
 ## The starters
 

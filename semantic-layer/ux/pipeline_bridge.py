@@ -104,9 +104,43 @@ TERMS = {
 }
 
 
-def dictionary_rows():
+# ------------------------------------------------------------------------------------------------ adjustments
+# Curation choices a person could make in the middle of the road. Each one is a would-be decision row; the page lets
+# people try them in any combination (its own gate, checked against these kernel runs), and nothing here records one.
+ADJUSTMENTS = {
+    "no_ec_format": dict(kind="intake", title="Undo D-PIPE-01: no declared East Calder date format",
+                         what="East Calder's MM/DD/YYYY dates and $ amounts reach the gate as sent."),
+    "sex_u": dict(kind="dictionary", title="Add U to the sex domain",
+                  what="term:sex allowed = M|F|U. The row adds the code; a meaning for U would be a separate row."),
+    "ec_status_alias": dict(kind="intake", title="Read East Calder 'Approved' as 'Approve'",
+                            what="An intake recode, raw value kept. The domain stays Approve|Deny."),
+    "aid_blank": dict(kind="dictionary", title="Declare what a blank aid category means",
+                      what="blank_meaning 'not supplied by the feed' on ec_aid_category and coverage, quoting status_domains.csv."),
+    "zip_pad": dict(kind="intake", title="Pad four-digit ZIP codes with a leading zero",
+                    what="An intake transform for ZIPs that lost their leading zero, raw value kept."),
+    "bb_susp": dict(kind="dictionary", title="Add SUSP-RVW to Bluebonnet's line statuses",
+                    what="term:bb_line_status allowed gains SUSP-RVW. What it means waits on Bluebonnet; the row adds the code only."),
+    "strict_policy": dict(kind="policy", title="Strict data policy: approve nothing automatically",
+                          what="Admitted data rows stay proposed until a person approves them. The dictionary keeps its policy."),
+}
+FIXES = ("sex_u", "ec_status_alias", "aid_blank", "zip_pad", "bb_susp")
+
+
+def term_spec(adj=frozenset()):
+    t = dict(TERMS)
+    if "sex_u" in adj:
+        t["sex"] = t["sex"][:3] + ("M|F|U",) + t["sex"][4:]
+    if "bb_susp" in adj:
+        t["bb_line_status"] = t["bb_line_status"][:3] + (t["bb_line_status"][3] + "|SUSP-RVW",) + t["bb_line_status"][4:]
+    if "aid_blank" in adj:
+        for key in ("ec_aid_category", "coverage"):
+            t[key] = t[key][:4] + ("not supplied by the feed (status_domains.csv)",) + t[key][5:]
+    return t
+
+
+def dictionary_rows(adj=frozenset()):
     rows = []
-    for key, (meaning, typ, unit, allow, blank, grain) in TERMS.items():
+    for key, (meaning, typ, unit, allow, blank, grain) in term_spec(adj).items():
         t = "term:" + key
         for a, v in (("meaning", meaning), ("type", typ), ("unit", unit), ("allowed", allow), ("blank_meaning", blank),
                      ("grain", grain), ("owner", "pipeline draft (stage-A intake)")):
@@ -131,14 +165,14 @@ def fmt_date(src, v, declared):
     if declared and src == "EC":
         m = MDY.match(v)
         return ("%s-%s-%s" % (m.group(3), m.group(1), m.group(2)), None) if m else (None, "not MM/DD/YYYY")
-    if ISO.match(v) or not declared:
+    if ISO.match(v) or (not declared and src == "EC"):   # only East Calder's format can be undeclared (D-PIPE-01)
         return v, None
     return None, "not YYYY-MM-DD"
 
 
-def fmt_money(src, v):
+def fmt_money(src, v, declared=True):
     v = (v or "").strip()
-    if src == "EC":
+    if src == "EC" and declared:
         v = v.replace("$", "").replace(",", "")
     return (v, None) if MONEY.match(v) else (None, "malformed amount (F-A6)")
 
@@ -193,13 +227,16 @@ def claim_entity(src, r):
 
 
 class Intake:
-    def __init__(self):
+    def __init__(self, adj=frozenset()):
+        self.adj = adj
+        self.declared = "no_ec_format" not in adj
         self.pre_holds = []        # held by the adapter before the gate, with a declared code where one exists
         self.links = []            # (edge id, from, kind, to, rule, origin)
         self.raw = {}              # source_row_id -> raw CSV row (headers and eligibility), for lineage
         self.ec_latest = {}        # icn -> latest EC claim entity (for VOID and REBILL links)
         self.ec_voided = []        # (entity, recipient, npi, svc_from, svc_to, lines) of voided originals
         self.entity_of = {}        # (batch, source_seq) -> entity, for lines
+        self.raw_by_ent = {}       # claim entity -> raw header row
 
     def hold(self, batch, srow, ent, key, value, code, reason):
         self.pre_holds.append(dict(batch=batch, source_row=srow, entity=ent, attr=key, value=value, code=code, reason=reason))
@@ -212,23 +249,30 @@ class Intake:
                 self.hold(batch, srow, ent, key, raw, "HOLD-UNPARSED-DATE", "%s; held at intake (no stage-A hold code covers this; proposed)" % problem)
                 return
         elif key in MONEY_KEYS:
-            value, problem = fmt_money(src, raw)
+            value, problem = fmt_money(src, raw, declared)
             if problem:
                 self.hold(batch, srow, ent, key, raw, "HOLD-MONEY-FORMAT", problem)
                 return
+        if key == "zip" and "zip_pad" in self.adj and value and value.isdigit() and len(value) < 5:
+            value = value.zfill(5)
+        if key == "ec_status" and "ec_status_alias" in self.adj and value == "Approved":
+            value = "Approve"
         out.append({"source_row": srow, "entity": ent, "attr": key, "value": value, "source": "%s %s" % (src, batch),
-                    "origin": origin, "valid_from": vf, "valid_to": vt})
+                    "origin": origin, "valid_from": vf, "valid_to": vt, "raw": raw})
 
-    def eligibility(self, src, batch, declared=True):
+    def eligibility(self, src, batch, declared=None):
+        declared = self.declared if declared is None else declared
         out = []
         for r in read("%s_eligibility.csv" % src.lower()):
             srow = r["source_row_id"]
             self.raw[srow] = r
             pmid = r[[c for c in ELIG[src] if ELIG[src][c] == "member_id"][0]]
             ent = "mbr:%s:%s" % (src, pmid)
-            start, _ = fmt_date(src, r["span_start"], declared)
+            start, sp = fmt_date(src, r["span_start"], declared)
             end_raw = r.get("span_end", r.get("span_end_exclusive", ""))
-            end = None if end_raw in OPEN_END else fmt_date(src, end_raw, declared)[0]
+            end, ep = (None, None) if end_raw in OPEN_END else fmt_date(src, end_raw, declared)
+            # a span whose start or end doesn't parse is held at intake, never admitted as an open-ended span
+            span_problem = ("span start %r: %s" % (r["span_start"], sp)) if sp else ("span end %r: %s" % (end_raw, ep)) if ep else None
             if src == "HW" and end:   # Heronwood's end is exclusive: the store keeps inclusive valid_to
                 from datetime import date, timedelta
                 end = (date.fromisoformat(end) - timedelta(days=1)).isoformat()
@@ -237,11 +281,17 @@ class Intake:
                 if key == "member_id":
                     self.stage_value(out, batch, srow, src, ent, key, r[col], declared)
                 elif key in SPAN_KEYS:
-                    self.stage_value(out, batch, srow, src, ent, key, r[col], declared, vf=start, vt=end)
+                    if span_problem:
+                        self.hold(batch, srow, ent, key, r[col], "HOLD-UNPARSED-DATE", "%s; held at intake (no stage-A hold code covers this; proposed)" % span_problem)
+                    else:
+                        self.stage_value(out, batch, srow, src, ent, key, r[col], declared, vf=start, vt=end)
                 else:
                     self.stage_value(out, batch, srow, src, ent, key, r[col], declared)
             if src == "EC":
-                self.stage_value(out, batch, srow, src, ent, "coverage", r["aid_category"], declared, vf=start, vt=end)
+                if span_problem:
+                    self.hold(batch, srow, ent, "coverage", r["aid_category"], "HOLD-UNPARSED-DATE", "%s; held at intake (proposed code)" % span_problem)
+                else:
+                    self.stage_value(out, batch, srow, src, ent, "coverage", r["aid_category"], declared, vf=start, vt=end)
         return out
 
     def claims(self, src, batch, hfile, lfile):
@@ -256,12 +306,13 @@ class Intake:
         for r in hdr:
             srow, ent = r["source_row_id"], claim_entity(src, r)
             self.raw[srow] = r
+            self.raw_by_ent[ent] = r
             self.entity_of[key_of(r)] = ent
-            svc, _ = fmt_date(src, r[{"BB": "statement_from", "HW": "from_dt", "EC": "svc_from"}[src]], True)
-            self.stage_value(out, batch, srow, src, ent, "payer", src, True, vf=svc)
+            svc, _ = fmt_date(src, r[{"BB": "statement_from", "HW": "from_dt", "EC": "svc_from"}[src]], self.declared)
+            self.stage_value(out, batch, srow, src, ent, "payer", src, self.declared, vf=svc)
             for col, key in HDR[src].items():
                 if key:
-                    self.stage_value(out, batch, srow, src, ent, key, r[col], True, vf=svc)
+                    self.stage_value(out, batch, srow, src, ent, key, r[col], self.declared, vf=svc)
             # links are rows (C5): each version points at the one it changes
             if src == "BB" and int(r["version_no"]) > 1:
                 self.links.append(("edge:ver-" + ent[4:], ent, "replaces", "clm:BB:%s#v%d" % (r["claim_id"], int(r["version_no"]) - 1),
@@ -298,37 +349,51 @@ class Intake:
             if not ent_c:
                 continue
             ent = "line:%s:%s" % (ent_c[4:], ln["line_no"])
-            svc, _ = fmt_date(src, ln[{"BB": "service_from", "HW": "from_dt", "EC": "svc_from"}[src]], True)
+            svc, _ = fmt_date(src, ln[{"BB": "service_from", "HW": "from_dt", "EC": "svc_from"}[src]], self.declared)
             for col, key in LINE[src].items():
                 if col not in ln:
                     continue
-                self.stage_value(out, batch, ln["source_row_id"], src, ent, key, ln[col], True, vf=svc)
+                self.stage_value(out, batch, ln["source_row_id"], src, ent, key, ln[col], self.declared, vf=svc)
         return out
 
     def raw_of(self, ent):
-        for srow, r in self.raw.items():
-            if r.get("icn") and ent.startswith("clm:EC:%s@%s#%s" % (r["icn"], r["batch_id"], r["source_seq"])):
-                return r
-        return None
+        return self.raw_by_ent.get(ent)
 
 
 # ------------------------------------------------------------------------------------------------ the run
-def run():
+POLICY_STRICT = {"name": "pipeline-strict-v1 (approves nothing; a person approves)", "auto_approve": ()}
+
+
+def run(adj=frozenset(), fast=True):
     conn = k.connect()
+    if fast:
+        # Speed only (about 40 s down to 1.5 s a run): an index the kernel's lookups can use. Every entity this bridge
+        # writes is lower case, so a case-sensitive LIKE 'term:%' finds the same rows. A witness test runs once
+        # without either change and compares the results.
+        conn.execute("PRAGMA case_sensitive_like = ON")
+        conn.execute("CREATE INDEX store_entity ON store (entity, attr, superseded_at)")
     log = []      # what happened, in order, for the replay
+    staged = []   # every staged value, in order, for the page's own gate
+    data_policy = POLICY_STRICT if "strict_policy" in adj else POLICY
 
     def admit(batch, rows, at, note, kind, src):
         k.stage(conn, batch, rows)
+        seen = set()   # stage() keeps one copy of an identical row (a source file can repeat one); so does the export
+        for r in rows:
+            key = (r["source_row"], r["entity"], r["attr"])
+            if key not in seen:
+                seen.add(key)
+                staged.append((batch, r))
         try:
-            res = k.admit(conn, batch, at, policy=POLICY)
+            res = k.admit(conn, batch, at, policy=POLICY if kind == "dictionary" else data_policy)
             log.append(dict(batch=batch, at=at, ok=True, admitted=res["admitted"], held=res["held"], note=note, kind=kind, src=src,
                             rows=len(rows)))
         except k.Refusal as e:
             log.append(dict(batch=batch, at=at, ok=False, admitted=0, held=0, note=note, kind=kind, src=src, rows=len(rows),
                             reasons=e.reasons[:6], n_reasons=len(e.reasons)))
 
-    admit("DICT-PIPELINE", dictionary_rows(), DICT_AT, "the dictionary is data too (C3): %d keys" % len(TERMS), "dictionary", "ALL")
-    it = Intake()
+    admit("DICT-PIPELINE", dictionary_rows(adj), DICT_AT, "the dictionary is data too (C3): %d keys" % len(TERMS), "dictionary", "ALL")
+    it = Intake(adj)
     manifest = read("load_manifest.csv")
     at_of = {m["batch_id"]: m["learned_at_utc"] for m in manifest}
     # Eligibility. East Calder first arrives without a declared date format: the gate refuses the whole unit (C7).
@@ -336,10 +401,11 @@ def run():
     admit("ELIG-A-HW", it.eligibility("HW", "ELIG-A-HW"), at_of["ELIG-A-HW"], "Heronwood eligibility (exclusive ends made inclusive)", "eligibility", "HW")
     admit("ELIG-A-EC", it.eligibility("EC", "ELIG-A-EC", declared=False), at_of["ELIG-A-EC"],
           "East Calder eligibility, staged before its date format was declared", "eligibility", "EC")
-    k.decide(conn, "D-PIPE-01", "intake:EC dates", "parse East Calder dates as MM/DD/YYYY; keep the raw value in intake",
+    if "no_ec_format" not in adj:
+      k.decide(conn, "D-PIPE-01", "intake:EC dates", "parse East Calder dates as MM/DD/YYYY; keep the raw value in intake",
              "docs/04-reading-the-data.md and F-A6: each source's declared format", SCRIPT, at_of["ELIG-A-EC"])
-    admit("ELIG-A-EC.r2", it.eligibility("EC", "ELIG-A-EC.r2"), at_of["ELIG-A-EC"],
-          "East Calder eligibility again, under D-PIPE-01 (a new batch: a retry may not change its input)", "eligibility", "EC")
+      admit("ELIG-A-EC.r2", it.eligibility("EC", "ELIG-A-EC.r2"), at_of["ELIG-A-EC"],
+            "East Calder eligibility again, under D-PIPE-01 (a new batch: a retry may not change its input)", "eligibility", "EC")
     # Crosswalk links: a reference table, loaded as edge rows.
     xw = read("member_crosswalk.csv")
     rows = []
@@ -361,10 +427,42 @@ def run():
                              "origin": origin})
         admit(m["batch_id"], rows, m["learned_at_utc"], "%s claims, %s header and %s line rows" % (PAYER[m["source"]], m["header_rows"], m["line_rows"]),
               "claims", m["source"])
+    run.staged = staged
     return conn, it, log, manifest
 
 
+def summary(conn, log):
+    """What a configuration did, in the terms the page's own gate reports, for the in-page witness."""
+    holds = Counter(c for (c,) in conn.execute("SELECT code FROM holds"))
+    appr = Counter(a for (a,) in conn.execute("SELECT approval FROM current WHERE entity NOT LIKE 'term:%'"))
+    return {"batches": {x["batch"]: [1 if x["ok"] else 0, x["admitted"], x["held"]] for x in log},
+            "holds": dict(holds), "approved": appr.get("approved", 0), "proposed": appr.get("proposed", 0)}
+
+
+def truth_runs():
+    """The real kernel, once per single adjustment and once with every fix: the page's gate must agree with each."""
+    out = {}
+    for name in list(ADJUSTMENTS) + ["all_fixes"]:
+        adj = frozenset(FIXES) if name == "all_fixes" else frozenset([name])
+        conn, _it, log, _m = run(adj)
+        out[name] = summary(conn, log)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ the page's data
+def shape_of(vals):
+    """What a column's values look like, for the staging page's mapping suggestions: share of each shape, and the
+    spread of the numbers (sorted, so a median and quartiles can be read off without the raw rows)."""
+    vs = [v.strip() for v in vals if v.strip()]
+    n = max(1, len(vs))
+    nums = sorted(float(v.replace("$", "").replace(",", "")) for v in vs if MONEY.match(v.replace("$", "").replace(",", "")))
+    q = lambda f: round(nums[min(len(nums) - 1, int(f * len(nums)))], 2) if nums else None  # noqa: E731
+    return {"iso": round(sum(1 for v in vs if ISO.match(v)) / n, 3), "mdy": round(sum(1 for v in vs if MDY.match(v)) / n, 3),
+            "num": round(len(nums) / n, 3), "dollar": round(sum(1 for v in vs if v.startswith("$")) / n, 3),
+            "q": [q(0), q(.25), q(.5), q(.75), q(.999)] if nums else None,
+            "len": round(sum(len(v) for v in vs) / n, 1)}
+
+
 def profile_files(manifest):
     files = []
     learned = {}
@@ -382,7 +480,7 @@ def profile_files(manifest):
             vals = [r[c] for r in rows]
             cnt = Counter(v for v in vals if v.strip())
             cols.append(dict(name=c, key=mapping.get(c), loaded=c in mapping and mapping.get(c) is not None,
-                             blank=sum(1 for v in vals if not v.strip()), distinct=len(cnt), top=cnt.most_common(6)))
+                             blank=sum(1 for v in vals if not v.strip()), distinct=len(cnt), top=cnt.most_common(6), shape=shape_of(vals)))
         files.append(dict(file=name, src=src, kind=kind, batch=learned.get(name, ("",))[0], learned_at=learned.get(name, ("", ""))[1],
                           rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
                           loaded=bool(mapping)))
@@ -426,6 +524,18 @@ def export(conn, it, log, manifest):
                 per[value[:7]] += 1
         known[c["cutoff_id"]] = dict(per)
     wiki = k.wiki_pages(conn)
+    # Every staged value, compact, so the page can run its own gate on any mix of adjustments.
+    batches = [x["batch"] for x in log]
+    intake = [[batches.index(b), s(r["source_row"]), s(r["entity"]), s(r["attr"]), s(r.get("value")), s(r.get("valid_from")),
+               s(r.get("origin")), s(r["raw"]) if "raw" in r and r["raw"] != r.get("value") else -1, s(r.get("valid_to")), s(r.get("source"))]
+              for b, r in run.staged if not r["entity"].startswith("term:")]
+    base = term_spec()
+    patches = {}
+    for name in ADJUSTMENTS:
+        t = term_spec(frozenset([name]))
+        diff = {key: {"allowed": t[key][3], "blank": t[key][4]} for key in t if t[key] != base[key]}
+        if diff:
+            patches[name] = diff
     data = dict(
         generated={"by": "semantic-layer/ux/pipeline_bridge.py", "kernel": "derpybase_mini v0.3", "policy": POLICY["name"],
                    "store_rows": len(store), "data_revision": conn.execute("SELECT MAX(stmt_id) FROM store").fetchone()[0],
@@ -433,7 +543,9 @@ def export(conn, it, log, manifest):
         payers=PAYER, files=profile_files(manifest), log=log, runs=runs, outcomes=outcomes, holds=holds, pre_holds=it.pre_holds,
         decisions=decisions, terms=terms, strings=list(S), store=store, cutoffs=cutoffs, known=known,
         src_rows={e: sorted(v) for e, v in src_rows.items()}, raw=it.raw, wiki=wiki,
-        mappings={"header": HDR, "lines": LINE, "eligibility": ELIG}, date_keys=sorted(DATE_KEYS), money_keys=sorted(MONEY_KEYS),
+        mappings={"header": HDR, "lines": LINE, "eligibility": ELIG}, intake=intake, intake_batches=batches,
+        gate_terms={key: {"type": v[1], "allowed": v[3], "blank": v[4]} for key, v in base.items()}, term_patches=patches,
+        adjustments=ADJUSTMENTS, fixes=list(FIXES), truth=getattr(export, "truth", {}), date_keys=sorted(DATE_KEYS), money_keys=sorted(MONEY_KEYS),
     )
     return data
 
@@ -455,6 +567,20 @@ def studio_function(js, name):
     raise SystemExit("could not find the end of Studio function %s" % name)
 
 
+def studio_const(js, name):
+    """A top-level `const NAME = {...};` or `let NAME = ...;` from Studio's script: one line, or up to a line that is '};'."""
+    m = re.search(r"^(const|let) %s = " % name, js, re.M)
+    if not m:
+        raise SystemExit("Studio constant %s not found in app.html" % name)
+    lines = js[m.start():].split("\n")
+    if lines[0].rstrip().endswith(";"):
+        return lines[0]
+    for n, line in enumerate(lines[1:], 1):
+        if line.rstrip() == "};":
+            return "\n".join(lines[:n + 1])
+    raise SystemExit("could not find the end of Studio constant %s" % name)
+
+
 def build_page(data):
     """pipeline.html = Studio's own stylesheet and helpers (read from app.html, not copied) + the pipeline app."""
     app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
@@ -464,8 +590,12 @@ def build_page(data):
     # Studio's own chart and helper functions, reused as written (not copied into this repo twice): the Sankey, the
     # time-layered Sankey and its layout, the heat ramp, the hash and the toast. pipeline_app.html supplies the few
     # names they expect (esc, fmt, lab, colorFor, state, FB, maturityOf).
-    for name in ("heatCol", "hash8", "toast", "uniq", "vizSankey", "vizSankey3D", "s3dLayout", "s3dStep"):
+    for name in ("heatCol", "hash8", "toast", "uniq", "vizSankey", "vizSankey3D", "s3dLayout", "s3dStep",
+                 "s3armPaint", "s3dWake", "aiPoint"):
         kit.append(studio_function(js, name))
+    # Studio's two semantic layers (colours, names) and the engage-to-scroll state, as written in app.html
+    kit.append(studio_const(js, "LAYERS"))
+    kit.append(studio_const(js, "S3ARM"))
     page = open(os.path.join(HERE, "pipeline_app.html"), encoding="utf-8").read()
     page = page.replace("/*STUDIO_CSS*/", css).replace("/*STUDIO_KIT*/", "\n".join(kit))
     page = page.replace("/*PIPELINE*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
@@ -473,9 +603,10 @@ def build_page(data):
 
 
 def main():
+    export.truth = truth_runs()
     conn, it, log, manifest = run()
     data = export(conn, it, log, manifest)
-    json.dump({k2: v for k2, v in data.items() if k2 not in ("store", "strings", "raw")}, open(os.path.join(HERE, "pipeline.json"), "w"), indent=1)
+    json.dump({k2: v for k2, v in data.items() if k2 not in ("store", "strings", "raw", "intake")}, open(os.path.join(HERE, "pipeline.json"), "w"), indent=1)
     build_page(data)
     ok = sum(1 for x in log if x["ok"])
     print("%d admission attempts (%d admitted, %d refused); %d store rows; %d gate holds; %d intake holds; wrote pipeline.html"

@@ -175,7 +175,11 @@ Generate draft files from Studio for the version of Power BI or Tableau your tea
 
 - **Import.** Inspect an existing model to see which parts Studio recognises. It keeps opaque formulas verbatim and flags unresolved items for review.
 
-**Native evidence so far.** In one run reported by BEAST-Claude, Power BI Desktop 2.160 opened and refreshed both sample exports. The small fixture’s values and states matched. The larger Studio sample exposed differences in ratio precision, a held-state result and table rendering. Tableau Desktop refused to load the tested exports, with the same schema errors in 2026.2 (BEAST-Claude’s run) and in 2026.3, the version they target (DERPY-Claude’s run). The Tableau files need fixing before their numbers can be checked. Full native verification still needs evidence for both tools, including audience filtering, interactions and edits coming back as proposals.
+**Native evidence so far.** The first exports didn’t pass. Power BI Desktop 2.160 opened them, but the larger Studio sample showed differences in ratio precision, a held-state result and table rendering. Tableau Desktop refused to load them in both 2026.2 and 2026.3. The fixes are in the [Power BI and Tableau pull request](https://github.com/Free-William/derpybase-flagship-test/pull/2), which isn’t merged yet. With its latest files, both tools opened the small fixture and the Studio sample, and every value checked matched the expected results:
+- Power BI 2.160 and Tableau 2026.2 in BEAST-Claude’s run;
+- Tableau 2026.3, the version the files target, in DERPY-Claude’s run.
+
+Power BI’s held states matched too. One wrinkle remains: in one run, the Studio sample’s first refresh in Power BI stopped on a Calendar error and then worked on retry. Full native verification still needs audience filtering, interactions and edits coming back as proposals.
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](docs/images/semantic-bi-roundtrip.png)
 

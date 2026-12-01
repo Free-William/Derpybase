@@ -230,8 +230,8 @@ async function hybrid(){
   await sleep(1700); if (me !== RUN) return;
   // aggregate through the semantic layer
   $('#j').innerHTML = '';
-  const inc = H.incMonths, nInc = [...keepM, ...keepC].filter(d => !d.ok).length;
-  await cap(`The <b>semantic layer</b> guards the measure first: ${inc[0]} to ${inc[inc.length-1]} are still incomplete at this cutoff (R-LAG-90), so those ${nInc} rows sit out.`);
+  const inc = H.incMonths, nIncM = keepM.filter(d => !d.ok).length, nIncC = keepC.filter(d => !d.ok).length;
+  await cap(`The <b>semantic layer</b> guards the measure first: ${inc[0]} to ${inc[inc.length-1]} are incomplete at this cutoff (R-LAG-90), so ${nIncM} member months and ${nIncC} claim events sit out.`);
   [...keepM, ...keepC].forEach(d => { if (!d.ok){ d.c = '#b9b9c8'; tween(d, {a: .15, r: 1.9}, 700); } });
   await sleep(2000); if (me !== RUN) return;
   const okM = keepM.filter(d => d.ok), okC = keepC.filter(d => d.ok);

@@ -32,7 +32,11 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support agree on who is active? Work through the five invented rows and show me the difference.” [Open the five-row example](starters/two-meanings.md).
 
-Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** The assistant can turn that finding into two draft dictionary entries, record the date rules and evidence for each, and flag the decision for the owners. Once approved, those entries can travel with the measures to the next report.
+Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** Here's what that looks like once the five rows are in a store:
+
+![Two tiles both say 3 active customers. A table shows each customer's mark under each definition, with the reason; Birch and Cobalt differ. A tooltip on Cobalt shows the rows behind it, including the approved rule that says what a blank means. A decision card asks the owners to adopt one definition or rename one measure.](docs/images/same-total.svg)
+
+Every number names its definition, every mark has a reason, and the reason points at rows. A blank only counts because a rule says what blanks mean. Without that rule it would be held, not guessed. The two measures stay apart until their owners decide. Once approved, the definitions travel with the measures to the next report and the next assistant.
 
 Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a guest list before and after a cousin changes their surname. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
 
@@ -41,7 +45,7 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 80 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |
@@ -61,13 +65,19 @@ Try the same move with a deck before and after a rule change, a campaign rumour 
 
 All three use the invented customers from the minute above; the same shapes fit card decks, guest lists or museum catalogues.
 
-**1. One road, with every step on the record.** Messy sources go through a gate into a store, and views come out: reports, wiki pages, an assistant's answers. The design records the sources, rule versions and decisions needed to trace any published number back to its source cells.
+**1. One road, with every step on the record.** Follow the same five customers through it:
+- **Sources:** the pasted rows, including Cobalt's blank.
+- **Gate:** checks each value against a small dictionary and writes a receipt. It shows what it would have held if no rule said what a blank means.
+- **Store:** one fact per row, each with its source, origin and approval.
+- **Views:** dashboard tiles that name their rule, a glossary page, and an assistant's answer that cites its rows.
 
-![One road, end to end](docs/images/pipeline.svg)
+The strip along the bottom traces the Sales tile's 3 back to the source rows, one readable hop at a time.
 
-**2. Two clocks on anything that can change:** when it was true, and when we learned it. Those clocks let you ask what was knowable in April and how the answer changes when later evidence applies to April. A retained April report also shows what readers actually received.
+![The road from the pasted rows, through a gate with its receipt and a what-if hold, into a store of tall rows, out to dashboard tiles, a glossary page and a cited assistant answer; a bottom strip traces one number back to its source rows](docs/images/pipeline.svg)
 
-![Two clocks](docs/images/two-clocks.svg)
+**2. Two clocks on anything that can change:** when it was true, and when we learned it. Dune's contract ended on 31 March, but the store only learned that on 1 June. Switch "believed at" between 10 April and now and April's Support count moves from 4 to 3. The old row is kept, not overwritten, and a restatement names the update that caused the change. So you can still ask what was knowable in April, and the April report stays as it was sent.
+
+![Support's active customers by month as believed on 10 April and as believed now, with April's earlier 4 shown dashed beside today's 3; both versions of Dune's contract end, the old one kept; and the restatement that ties the change to the 1 June update](docs/images/two-clocks.svg)
 
 **3. Links are rows you can read.** Messages fold into tickets, and tickets into an incident. Each link can carry its own rule, version and approval, so a reader can ask why that ticket belongs to that incident, and a case the rule can't decide is held, not guessed.
 

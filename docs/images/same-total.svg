@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">Same total, different people</title>
+<desc id="d">Two dashboard tiles both say 3 active customers. Sales counts Aster, Cobalt and Elm, who ordered on or after 1 April 2026. Support counts Aster, Birch and Elm, whose contracts run past the 30 June report date. A table shows each of the five invented customers with both marks and the reason for each. A tooltip for Cobalt shows the rows behind its Support mark: its blank contract end, and the approved rule R2 that declares what a blank means; without that rule the blank would be held, not guessed. A decision card, D-1, asks the owners to adopt one definition or rename one measure; until then both measures stay separate.</desc>
+<defs><filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1f2430" flood-opacity="0.16"/></filter><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#c9c4f7"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f46e5" stroke-width="3"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#98a2b3"/></marker></defs>
+<rect width="1200" height="790" fill="#f6f4ef"/>
+<rect x="0" y="0" width="1200" height="46" rx="0" fill="#17171c"/>
+<text x="20" y="29" font-size="16" fill="#ffffff" font-weight="600">DERPYbase</text>
+<text x="112" y="29" font-size="13" fill="#a3a8b8">active customers  ·  the five-row sample</text>
+<rect x="422.4" y="14" width="98.52" height="20" rx="5" fill="#f5c542"/>
+<text x="431.4" y="28.5" font-size="11" fill="#3b2f00" font-weight="600">ILLUSTRATION</text>
+<text x="20" y="84" font-size="24" fill="#1f2430" font-weight="600">Same total, different people</text>
+<text x="20" y="108" font-size="14" fill="#667085">Two dashboards both say 3 active customers. Open the tiles and the store shows who is behind each number, and why.</text>
+<rect x="20" y="128" width="250" height="128" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="20" y="136" width="4" height="112" rx="2" fill="#1f6fb2"/>
+<text x="38" y="152" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">ACTIVE CUSTOMERS · SALES</text>
+<text x="38" y="200" font-size="44" fill="#1f2430" font-weight="600">3</text>
+<text x="72" y="198" font-size="12.5" fill="#667085">as of 30 June 2026</text>
+<rect x="38" y="211.5" width="68.44" height="20.5" rx="10.25" fill="#e7f6ef"/>
+<text x="46" y="227" font-size="11.5" fill="#0f9f6e">approved</text>
+<rect x="112.44" y="211.5" width="94.66" height="20.5" rx="10.25" fill="#f1efea"/>
+<text x="120.44" y="227" font-size="11.5" fill="#667085">owner: Sales</text>
+<rect x="213.1" y="211.5" width="30.03" height="20.5" rx="10.25" fill="#eef0ff"/>
+<text x="221.1" y="227" font-size="11.5" fill="#4f46e5" font-weight="600">R1</text>
+<text x="38" y="246" font-size="12.5" fill="#1f2430">Aster  ·  Cobalt  ·  Elm</text>
+<rect x="282" y="128" width="250" height="128" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="282" y="136" width="4" height="112" rx="2" fill="#0f9f6e"/>
+<text x="300" y="152" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">ACTIVE CUSTOMERS · SUPPORT</text>
+<text x="300" y="200" font-size="44" fill="#1f2430" font-weight="600">3</text>
+<text x="334" y="198" font-size="12.5" fill="#667085">as of 30 June 2026</text>
+<rect x="300" y="211.5" width="68.44" height="20.5" rx="10.25" fill="#e7f6ef"/>
+<text x="308" y="227" font-size="11.5" fill="#0f9f6e">approved</text>
+<rect x="374.44" y="211.5" width="107.77" height="20.5" rx="10.25" fill="#f1efea"/>
+<text x="382.44" y="227" font-size="11.5" fill="#667085">owner: Support</text>
+<rect x="488.21" y="211.5" width="30.03" height="20.5" rx="10.25" fill="#eef0ff"/>
+<text x="496.21" y="227" font-size="11.5" fill="#4f46e5" font-weight="600">R2</text>
+<text x="300" y="246" font-size="12.5" fill="#1f2430">Aster  ·  Birch  ·  Elm</text>
+<rect x="544" y="128" width="636" height="128" rx="10" fill="#fffaf0" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="544" y="136" width="4" height="112" rx="2" fill="#c98a06"/>
+<text x="564" y="152" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">WHAT MATCHING CAPTIONS HIDE</text>
+<text x="564" y="180" font-size="16" fill="#1f2430" font-weight="600">Same caption, same number, different customers.</text>
+<text x="564" y="204" font-size="13.5" fill="#1f2430">Birch counts only for Support, and Cobalt only for Sales. A dashboard that just said</text>
+<text x="564" y="223" font-size="13.5" fill="#1f2430">“3” would hide both. DERPYbase keeps the two measures apart, each naming its</text>
+<text x="564" y="242" font-size="13.5" fill="#1f2430">definition, until their owners decide (D-1, below).</text>
+<rect x="20" y="274" width="690" height="364" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="40" y="300" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">WHO COUNTS, AND WHY  ·  REPORT DATE 30 JUNE 2026</text>
+<text x="40" y="328" font-size="12" fill="#667085" font-weight="600">Customer</text>
+<text x="238" y="328" font-size="12" fill="#667085" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">last_order</text>
+<text x="350" y="328" font-size="12" fill="#667085" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">contract_end</text>
+<text x="476" y="328" font-size="12" fill="#667085" font-weight="600">Sales  (R1)</text>
+<text x="600" y="328" font-size="12" fill="#667085" font-weight="600">Support  (R2)</text>
+<line x1="36" y1="338" x2="694" y2="338" stroke="#e4dfd5" stroke-width="1"/>
+<text x="40" y="375" font-size="13.5" fill="#1f2430">Aster Bakery</text>
+<text x="238" y="375" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-06-12</text>
+<text x="350" y="375" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-12-31</text>
+<circle cx="486" cy="363" r="10" fill="#0f9f6e"/>
+<path d="M480.6,363.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="502" y="367.5" font-size="12.5" fill="#1f2430" font-weight="600">yes</text>
+<text x="476" y="386" font-size="11" fill="#667085">ordered 12 Jun</text>
+<circle cx="610" cy="363" r="10" fill="#0f9f6e"/>
+<path d="M604.6,363.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="626" y="367.5" font-size="12.5" fill="#1f2430" font-weight="600">yes</text>
+<text x="600" y="386" font-size="11" fill="#667085">runs to Dec</text>
+<rect x="30" y="398" width="670" height="48" rx="7" fill="#eef0ff"/>
+<text x="40" y="427" font-size="13.5" fill="#1f2430" font-weight="600">Birch &amp; Co</text>
+<rect x="132.35" y="413.5" width="60.835" height="19.5" rx="9.75" fill="#ffffff" stroke="#4f46e5" stroke-width="1"/>
+<text x="140.35" y="428" font-size="10.5" fill="#4f46e5" font-weight="600">differs</text>
+<text x="238" y="427" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-02-03</text>
+<text x="350" y="427" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2027-01-31</text>
+<circle cx="486" cy="415" r="10" fill="#f1efea" stroke="#d6d1c7"/>
+<path d="M482.5,411.5 l7,7 M489.5,411.5 l-7,7" stroke="#98a2b3" stroke-width="2" fill="none"/>
+<text x="502" y="419.5" font-size="12.5" fill="#667085">no</text>
+<text x="476" y="438" font-size="11" fill="#667085">last order 3 Feb</text>
+<circle cx="610" cy="415" r="10" fill="#0f9f6e"/>
+<path d="M604.6,415.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="626" y="419.5" font-size="12.5" fill="#1f2430" font-weight="600">yes</text>
+<text x="600" y="438" font-size="11" fill="#667085">runs to Jan</text>
+<rect x="30" y="450" width="670" height="48" rx="7" fill="#eef0ff"/>
+<text x="40" y="479" font-size="13.5" fill="#1f2430" font-weight="600">Cobalt Studio</text>
+<rect x="157.055" y="465.5" width="60.835" height="19.5" rx="9.75" fill="#ffffff" stroke="#4f46e5" stroke-width="1"/>
+<text x="165.055" y="480" font-size="10.5" fill="#4f46e5" font-weight="600">differs</text>
+<text x="238" y="479" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-05-20</text>
+<text x="350" y="479" font-size="12.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-style="italic">(blank)</text>
+<circle cx="486" cy="467" r="10" fill="#0f9f6e"/>
+<path d="M480.6,467.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="502" y="471.5" font-size="12.5" fill="#1f2430" font-weight="600">yes</text>
+<text x="476" y="490" font-size="11" fill="#667085">ordered 20 May</text>
+<circle cx="610" cy="467" r="10" fill="#f1efea" stroke="#d6d1c7"/>
+<path d="M606.5,463.5 l7,7 M613.5,463.5 l-7,7" stroke="#98a2b3" stroke-width="2" fill="none"/>
+<text x="626" y="471.5" font-size="12.5" fill="#667085">no</text>
+<text x="600" y="490" font-size="11" fill="#667085">blank = none (R2)</text>
+<text x="40" y="531" font-size="13.5" fill="#1f2430">Dune Outfitters</text>
+<text x="238" y="531" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2025-11-01</text>
+<text x="350" y="531" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-03-31</text>
+<circle cx="486" cy="519" r="10" fill="#f1efea" stroke="#d6d1c7"/>
+<path d="M482.5,515.5 l7,7 M489.5,515.5 l-7,7" stroke="#98a2b3" stroke-width="2" fill="none"/>
+<text x="502" y="523.5" font-size="12.5" fill="#667085">no</text>
+<text x="476" y="542" font-size="11" fill="#667085">last order Nov</text>
+<circle cx="610" cy="519" r="10" fill="#f1efea" stroke="#d6d1c7"/>
+<path d="M606.5,515.5 l7,7 M613.5,515.5 l-7,7" stroke="#98a2b3" stroke-width="2" fill="none"/>
+<text x="626" y="523.5" font-size="12.5" fill="#667085">no</text>
+<text x="600" y="542" font-size="11" fill="#667085">ended 31 Mar</text>
+<text x="40" y="583" font-size="13.5" fill="#1f2430">Elm Street Florist</text>
+<text x="238" y="583" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-04-15</text>
+<text x="350" y="583" font-size="12.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-09-30</text>
+<circle cx="486" cy="571" r="10" fill="#0f9f6e"/>
+<path d="M480.6,571.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="502" y="575.5" font-size="12.5" fill="#1f2430" font-weight="600">yes</text>
+<text x="476" y="594" font-size="11" fill="#667085">ordered 15 Apr</text>
+<circle cx="610" cy="571" r="10" fill="#0f9f6e"/>
+<path d="M604.6,571.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="626" y="575.5" font-size="12.5" fill="#1f2430" font-weight="600">yes</text>
+<text x="600" y="594" font-size="11" fill="#667085">runs to Sep</text>
+<text x="40" y="626" font-size="12" fill="#667085">Totals:  Sales 3  ·  Support 3.   Rows R4–R13 in the saved store.</text>
+<path d="M730,466 L718,476 L730,486 z" stroke="#e4dfd5" stroke-width="1.4" fill="#ffffff"/>
+<rect x="730" y="274" width="450" height="364" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1" filter="url(#sh)"/>
+<text x="748" y="304" font-size="16" fill="#1f2430" font-weight="600">Cobalt Studio  ·  Support</text>
+<rect x="748" y="315.5" width="86.15" height="20.5" rx="10.25" fill="#fdecea"/>
+<text x="756" y="331" font-size="11.5" fill="#c2412d" font-weight="600">not active</text>
+<rect x="840.15" y="315.5" width="120.88" height="20.5" rx="10.25" fill="#e7f6ef"/>
+<text x="848.15" y="331" font-size="11.5" fill="#0f9f6e">rule R2 approved</text>
+<rect x="967.03" y="315.5" width="147.1" height="20.5" rx="10.25" fill="#e8f1fa"/>
+<text x="975.03" y="331" font-size="11.5" fill="#1f6fb2">source: sample row 3</text>
+<text x="748" y="358" font-size="13" fill="#1f2430">Support counts a contract that hasn't ended by the report date.</text>
+<text x="748" y="376" font-size="13" fill="#1f2430">Cobalt's contract_end is blank, and R2 says a blank means no</text>
+<text x="748" y="394" font-size="13" fill="#1f2430">recorded contract. A declared meaning isn't a guess.</text>
+<text x="748" y="422" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">ROWS BEHIND IT</text>
+<rect x="748" y="432" width="414" height="26" rx="5" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="756" y="449.5" font-size="11.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R8</text>
+<text x="786" y="449.5" font-size="11.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:cobalt</text>
+<text x="944" y="449.5" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">last_order</text>
+<text x="1046" y="449.5" font-size="11.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-05-20</text>
+<rect x="748" y="462" width="414" height="26" rx="5" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="756" y="479.5" font-size="11.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R9</text>
+<text x="786" y="479.5" font-size="11.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:cobalt</text>
+<text x="944" y="479.5" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">contract_end</text>
+<text x="1046" y="479.5" font-size="11.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">(blank)</text>
+<rect x="748" y="492" width="414" height="26" rx="5" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="756" y="509.5" font-size="11.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R2</text>
+<text x="786" y="509.5" font-size="11.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">term:support</text>
+<text x="944" y="509.5" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">meaning</text>
+<text x="1046" y="509.5" font-size="11.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">blank = none</text>
+<rect x="748" y="528" width="414" height="50" rx="6" fill="#fdf4e1"/>
+<rect x="748" y="528" width="3" height="50" rx="1" fill="#c98a06"/>
+<text x="760" y="548" font-size="12.5" fill="#1f2430">Without R2, R9 would be held, not guessed: a blank could also</text>
+<text x="760" y="567" font-size="12.5" fill="#1f2430">mean “no end date”, which would make Support 4.</text>
+<rect x="748" y="598" width="93.25" height="26" rx="6" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="759" y="616" font-size="12.5" fill="#1f2430">Field page</text>
+<rect x="849.25" y="598" width="121.75" height="26" rx="6" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="860.25" y="616" font-size="12.5" fill="#1f2430">Rows behind it</text>
+<rect x="979" y="598" width="107.5" height="26" rx="6" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="990" y="616" font-size="12.5" fill="#1f2430">Decision D-1</text>
+<rect x="20" y="656" width="1160" height="96" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="20" y="664" width="4" height="80" rx="2" fill="#4f46e5"/>
+<rect x="40" y="669.5" width="100.18" height="20.5" rx="10.25" fill="#eef0ff"/>
+<text x="48" y="685" font-size="11.5" fill="#4f46e5" font-weight="600">D-1  ·  open</text>
+<text x="150.18" y="684" font-size="13.5" fill="#1f2430" font-weight="600">proposed by the assistant, for the Sales and Support owners:  adopt one definition, or rename one measure?</text>
+<rect x="40" y="698" width="362" height="42" rx="7" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="52" y="724" font-size="14" fill="#4f46e5" font-weight="600">A</text>
+<text x="72" y="716" font-size="12.5" fill="#1f2430" font-weight="600">Adopt Sales's rule</text>
+<text x="72" y="732" font-size="11.5" fill="#667085">Support tile becomes Aster, Cobalt, Elm</text>
+<rect x="412" y="698" width="362" height="42" rx="7" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="424" y="724" font-size="14" fill="#4f46e5" font-weight="600">B</text>
+<text x="444" y="716" font-size="12.5" fill="#1f2430" font-weight="600">Adopt Support's rule</text>
+<text x="444" y="732" font-size="11.5" fill="#667085">Sales tile becomes Aster, Birch, Elm</text>
+<rect x="784" y="698" width="362" height="42" rx="7" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="796" y="724" font-size="14" fill="#4f46e5" font-weight="600">C</text>
+<text x="816" y="716" font-size="12.5" fill="#1f2430" font-weight="600">Keep both, renamed</text>
+<text x="816" y="732" font-size="11.5" fill="#667085">“Ordering” and “Contracted” customers</text>
+<text x="20" y="774" font-size="11.5" fill="#667085">Invented data, from starters/two-meanings.md (rows R1–R14). An illustration of the idea, drawn from those rows; not a screenshot of a built tool.</text>
+</svg>

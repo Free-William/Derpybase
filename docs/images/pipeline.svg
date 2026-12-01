@@ -1,66 +1,227 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <title id="t">DERPYbase: one road from messy sources to every view, with the audit trail running back</title>
-  <desc id="d">Messy sources (a CRM export, a billing spreadsheet, support tickets, notes, or anything else) enter through the dictionary gate, which admits, holds or refuses each value. The store keeps entities, relationships as rows, decisions, holds, receipts, rules as rows and two clocks, and overwrites nothing. Spin-offs are regenerated from the store: dashboard measures, golden records, a metadata wiki and restatements. They feed reports, wikis and AI assistants. An audit arrow runs from any number back to the source cells. The same road works for card decks, guest lists, museum catalogues or customer records.</desc>
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker>
-    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5562b"/></marker>
-  </defs>
-  <rect width="1000" height="540" fill="#fbfaf7"/>
-  <text x="500" y="38" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">One road, end to end, with every step on the record</text>
-  <!-- sources -->
-  <g font-size="13" fill="#1f2a37">
-    <rect x="30" y="90" width="170" height="64" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
-    <text x="115" y="117" text-anchor="middle" font-weight="600">CRM export</text><text x="115" y="137" text-anchor="middle">"active" means ordered</text>
-    <rect x="30" y="170" width="170" height="64" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
-    <text x="115" y="197" text-anchor="middle" font-weight="600">Billing spreadsheet</text><text x="115" y="217" text-anchor="middle">blanks, renamed columns</text>
-    <rect x="30" y="250" width="170" height="64" rx="10" fill="#e8f0fb" stroke="#5b7fb5"/>
-    <text x="115" y="277" text-anchor="middle" font-weight="600">Support tickets</text><text x="115" y="297" text-anchor="middle">"active" means contracted</text>
-    <text x="115" y="342" text-anchor="middle" font-size="12" fill="#5a6472">or decks, guest lists, catalogues,</text>
-    <text x="115" y="358" text-anchor="middle" font-size="12" fill="#5a6472">notes: any sources that disagree</text>
-  </g>
-  <!-- gate -->
-  <path d="M240 90 L330 150 L330 254 L240 314 Z" fill="#f4ecdc" stroke="#a88a4a"/>
-  <text x="287" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2a37">Dictionary</text>
-  <text x="287" y="214" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2a37">gate</text>
-  <text x="287" y="234" text-anchor="middle" font-size="11" fill="#5a6472">admit · hold · refuse</text>
-  <line x1="200" y1="122" x2="244" y2="150" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <line x1="200" y1="202" x2="244" y2="202" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <line x1="200" y1="282" x2="244" y2="256" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <!-- store -->
-  <rect x="370" y="80" width="250" height="250" rx="14" fill="#eef6ee" stroke="#5e9a62"/>
-  <text x="495" y="108" text-anchor="middle" font-size="16" font-weight="600" fill="#1f2a37">The store</text>
-  <g font-size="12.5" fill="#1f2a37">
-    <text x="392" y="138">• entities and attributes</text>
-    <text x="392" y="160">• relationships, each a readable row</text>
-    <text x="392" y="182">• decisions, with who approved them</text>
-    <text x="392" y="204">• holds: what's unresolved, and why</text>
-    <text x="392" y="226">• receipts for every step</text>
-    <text x="392" y="248">• two clocks: when true, when learned</text>
-    <text x="392" y="270">• rules as rows, with versions</text>
-  </g>
-  <text x="495" y="314" text-anchor="middle" font-size="11.5" fill="#5a6472">nothing is overwritten; history stays</text>
-  <line x1="330" y1="202" x2="366" y2="202" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <!-- spin-offs -->
-  <g font-size="12.5" fill="#1f2a37">
-    <rect x="660" y="80" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="107" text-anchor="middle">dashboard measures</text>
-    <rect x="660" y="134" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="161" text-anchor="middle">golden records</text>
-    <rect x="660" y="188" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="215" text-anchor="middle">metadata wiki</text>
-    <rect x="660" y="242" width="150" height="44" rx="8" fill="#f6eef6" stroke="#9a6aa0"/><text x="735" y="269" text-anchor="middle">restatements</text>
-  </g>
-  <text x="735" y="310" text-anchor="middle" font-size="11.5" fill="#5a6472">spin-offs, regenerated, never hand-edited</text>
-  <line x1="620" y1="205" x2="656" y2="205" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <!-- consumers -->
-  <rect x="850" y="90" width="120" height="56" rx="10" fill="#fff4dc" stroke="#c99a2e"/><text x="910" y="115" text-anchor="middle" font-size="13" font-weight="600">Reports</text><text x="910" y="133" text-anchor="middle" font-size="11" fill="#5a6472">BI, spreadsheets</text>
-  <rect x="850" y="160" width="120" height="56" rx="10" fill="#fff4dc" stroke="#c99a2e"/><text x="910" y="185" text-anchor="middle" font-size="13" font-weight="600">People</text><text x="910" y="203" text-anchor="middle" font-size="11" fill="#5a6472">wiki pages, docs</text>
-  <rect x="850" y="230" width="120" height="56" rx="10" fill="#fff4dc" stroke="#c99a2e"/><text x="910" y="255" text-anchor="middle" font-size="13" font-weight="600">AI assistants</text><text x="910" y="273" text-anchor="middle" font-size="11" fill="#5a6472">sourced answers</text>
-  <line x1="810" y1="140" x2="846" y2="122" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <line x1="810" y1="200" x2="846" y2="190" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <line x1="810" y1="250" x2="846" y2="256" stroke="#3d4a5c" stroke-width="1.6" marker-end="url(#a)"/>
-  <!-- audit arrow back -->
-  <path d="M910 294 C 910 430, 560 440, 115 372" fill="none" stroke="#b5562b" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#b)"/>
-  <text x="560" y="428" text-anchor="middle" font-size="14" font-weight="600" fill="#b5562b">The audit view: any number → the links, rules, decisions, holds and both clocks → the source cells</text>
-  <!-- the example -->
-  <rect x="150" y="462" width="700" height="44" rx="10" fill="#ffffff" stroke="#3d4a5c"/>
-  <text x="500" y="489" text-anchor="middle" font-size="13" fill="#1f2a37">Example: two "3 active customers" with two meanings become two keys, each traced to its rows.</text>
-  <text x="500" y="528" text-anchor="middle" font-size="11" fill="#7a8390">The pattern (proposed). A reference kernel runs its core rules; the healthcare flagship test puts it under pressure.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">One road, with every step on the record</title>
+<desc id="d">The five invented customer rows and two pasted definitions enter on the left. A gate checks each value against a small dictionary and writes a receipt: 13 rows admitted, none held, none refused; a dashed what-if card shows that without rule R2 the blank contract end would have been held. The store holds tall rows, each with its source, how it got there and its approval. Views come out on the right: two dashboard tiles that name their definitions, a glossary page, and an assistant's answer that cites its rows. A strip along the bottom traces the Sales tile's 3 back through its definition, its rows and the gate receipt to the source rows.</desc>
+<defs><filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1f2430" flood-opacity="0.16"/></filter><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#c9c4f7"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f46e5" stroke-width="3"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#98a2b3"/></marker></defs>
+<rect width="1200" height="800" fill="#f6f4ef"/>
+<rect x="0" y="0" width="1200" height="46" rx="0" fill="#17171c"/>
+<text x="20" y="29" font-size="16" fill="#ffffff" font-weight="600">DERPYbase</text>
+<text x="112" y="29" font-size="13" fill="#a3a8b8">the road  ·  sources → gate → store → views</text>
+<rect x="444.63" y="14" width="98.52" height="20" rx="5" fill="#f5c542"/>
+<text x="453.63" y="28.5" font-size="11" fill="#3b2f00" font-weight="600">ILLUSTRATION</text>
+<text x="20" y="84" font-size="24" fill="#1f2430" font-weight="600">One road, with every step on the record</text>
+<text x="20" y="108" font-size="14" fill="#667085">The same five invented customers, followed from the pasted rows to the answers. Every step says what it read, what it wrote and how it was checked.</text>
+<circle cx="32" cy="140" r="12" fill="#4f46e5"/>
+<text x="32" y="144.5" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">1</text>
+<text x="52" y="145" font-size="16" fill="#1f2430" font-weight="600">Sources</text>
+<text x="128.32" y="145" font-size="12.5" fill="#667085">what arrives, untouched</text>
+<circle cx="330" cy="140" r="12" fill="#4f46e5"/>
+<text x="330" y="144.5" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">2</text>
+<text x="350" y="145" font-size="16" fill="#1f2430" font-weight="600">Gate</text>
+<text x="397.04" y="145" font-size="12.5" fill="#667085">admit · hold · refuse</text>
+<circle cx="618" cy="140" r="12" fill="#4f46e5"/>
+<text x="618" y="144.5" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">3</text>
+<text x="638" y="145" font-size="16" fill="#1f2430" font-weight="600">Store</text>
+<text x="694.8" y="145" font-size="12.5" fill="#667085">tall rows, never overwritten</text>
+<circle cx="928" cy="140" r="12" fill="#4f46e5"/>
+<text x="928" y="144.5" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">4</text>
+<text x="948" y="145" font-size="16" fill="#1f2430" font-weight="600">Views</text>
+<text x="1004.8" y="145" font-size="12.5" fill="#667085">made from the store</text>
+<line x1="300" y1="140" x2="314" y2="140" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="588" y1="140" x2="602" y2="140" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="898" y1="140" x2="912" y2="140" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="20" y="162" width="280" height="196" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="36" y="186" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">CUSTOMERS.CSV  ·  PASTED</text>
+<text x="36" y="212" font-size="10.6" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">customer,last_order,contract_end</text>
+<text x="36" y="234" font-size="10.6" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">Aster Bakery,2026-06-12,2026-12-31</text>
+<text x="36" y="256" font-size="10.6" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">Birch &amp; Co,2026-02-03,2027-01-31</text>
+<text x="36" y="278" font-size="10.6" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">Cobalt Studio,2026-05-20,</text>
+<text x="36" y="300" font-size="10.6" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">Dune Outfitters,2025-11-01,2026-03-31</text>
+<text x="36" y="322" font-size="10.6" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">Elm Street Florist,2026-04-15,2026-09-30</text>
+<rect x="181.05" y="265" width="16" height="17" rx="3" fill="none" stroke="#c98a06" stroke-width="1.6"/>
+<text x="36" y="346" font-size="11" fill="#c98a06" font-weight="600">a blank: what does it mean?</text>
+<rect x="20" y="372" width="280" height="128" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="36" y="396" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">TWO DEFINITIONS  ·  PASTED</text>
+<text x="36" y="420" font-size="12.5" fill="#1f2430">Sales: ordered on or after 1 April,</text>
+<text x="36" y="438" font-size="12.5" fill="#1f2430">up to the report date (30 June).</text>
+<text x="36" y="464" font-size="12.5" fill="#1f2430">Support: contract not ended by the</text>
+<text x="36" y="482" font-size="12.5" fill="#1f2430">report date; a blank means none.</text>
+<rect x="318" y="162" width="270" height="196" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="334" y="186" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">DICTIONARY V1  ·  CHECKS</text>
+<circle cx="344" cy="210" r="10" fill="#0f9f6e"/>
+<path d="M338.6,210.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="362" y="214" font-size="11.5" fill="#1f2430" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">customer</text>
+<text x="424.44" y="214" font-size="12" fill="#1f2430">a known name</text>
+<circle cx="344" cy="240" r="10" fill="#0f9f6e"/>
+<path d="M338.6,240.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="362" y="244" font-size="11.5" fill="#1f2430" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">last_order</text>
+<text x="437.55" y="244" font-size="12" fill="#1f2430">a date</text>
+<circle cx="344" cy="270" r="10" fill="#0f9f6e"/>
+<path d="M338.6,270.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="362" y="274" font-size="11.5" fill="#1f2430" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">contract_end</text>
+<text x="450.66" y="274" font-size="12" fill="#1f2430">a date, or a blank</text>
+<text x="362" y="296" font-size="12" fill="#1f2430">whose meaning is declared (R2)</text>
+<circle cx="344" cy="322" r="10" fill="#0f9f6e"/>
+<path d="M338.6,322.2 l3.6,3.8 l7,-7.4" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="362" y="326" font-size="11.5" fill="#1f2430" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">pipeline</text>
+<text x="424.44" y="326" font-size="12" fill="#1f2430">its own checks pass</text>
+<rect x="318" y="372" width="270" height="128" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="318" y="380" width="4" height="112" rx="2" fill="#0f9f6e"/>
+<text x="336" y="396" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">RECEIPT G-1</text>
+<text x="336" y="428" font-size="26" fill="#1f2430" font-weight="600">13</text>
+<text x="374" y="426" font-size="13" fill="#1f2430">rows admitted</text>
+<rect x="336" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="354.5" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="373" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="391.5" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="410" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="428.5" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="447" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="465.5" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="484" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="502.5" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="521" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="539.5" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<rect x="558" y="440" width="15" height="14" rx="3" fill="#0f9f6e"/>
+<text x="336" y="476" font-size="12" fill="#667085">0 held  ·  0 refused  ·  dictionary v1</text>
+<text x="336" y="493" font-size="12" fill="#667085">rules R1, R2 approved by their owners</text>
+<rect x="318" y="514" width="270" height="106" rx="10" fill="#fffdf7" stroke="#e4dfd5" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="334" y="538" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">WHAT IF R2 DIDN'T EXIST?</text>
+<circle cx="344" cy="560" r="10" fill="#fdf4e1" stroke="#c98a06"/>
+<text x="344" y="564.5" font-size="13" fill="#c98a06" font-weight="600" text-anchor="middle">?</text>
+<text x="362" y="564" font-size="12.5" fill="#c98a06" font-weight="600">R9 held:</text>
+<text x="422" y="564" font-size="12.5" fill="#1f2430">“blank could mean no</text>
+<text x="362" y="582" font-size="12.5" fill="#1f2430">contract, or no end date”. Nothing is</text>
+<text x="362" y="600" font-size="12.5" fill="#1f2430">guessed: Support shows 3, plus 1 held.</text>
+<rect x="606" y="162" width="292" height="458" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="622" y="186" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">THE STORE  ·  ONE FACT PER ROW</text>
+<text x="622" y="210" font-size="10.5" fill="#667085" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">id</text>
+<text x="654" y="210" font-size="10.5" fill="#667085" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">thing</text>
+<text x="738" y="210" font-size="10.5" fill="#667085" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">attribute</text>
+<text x="828" y="210" font-size="10.5" fill="#667085" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">value</text>
+<line x1="618" y1="217" x2="886" y2="217" stroke="#e4dfd5" stroke-width="1"/>
+<text x="622" y="236" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R1</text>
+<text x="654" y="236" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">term:sales</text>
+<text x="738" y="236" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">meaning</text>
+<text x="828" y="236" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">≥ 1 Apr</text>
+<text x="622" y="261" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R2</text>
+<text x="654" y="261" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">term:support</text>
+<text x="738" y="261" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">meaning</text>
+<text x="828" y="261" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">not ended</text>
+<text x="622" y="286" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R4</text>
+<text x="654" y="286" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:aster</text>
+<text x="738" y="286" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">last_order</text>
+<text x="828" y="286" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-06-12</text>
+<text x="622" y="311" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R5</text>
+<text x="654" y="311" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:aster</text>
+<text x="738" y="311" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">contract_end</text>
+<text x="828" y="311" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-12-31</text>
+<text x="622" y="336" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R6</text>
+<text x="654" y="336" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:birch</text>
+<text x="738" y="336" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">last_order</text>
+<text x="828" y="336" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-02-03</text>
+<text x="622" y="361" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R7</text>
+<text x="654" y="361" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:birch</text>
+<text x="738" y="361" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">contract_end</text>
+<text x="828" y="361" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2027-01-31</text>
+<text x="622" y="386" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R8</text>
+<text x="654" y="386" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:cobalt</text>
+<text x="738" y="386" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">last_order</text>
+<text x="828" y="386" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">2026-05-20</text>
+<rect x="614" y="396" width="276" height="21" rx="4" fill="#fdf4e1"/>
+<text x="622" y="411" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R9</text>
+<text x="654" y="411" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">cust:cobalt</text>
+<text x="738" y="411" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">contract_end</text>
+<text x="828" y="411" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">(blank)</text>
+<text x="622" y="436" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">…</text>
+<text x="654" y="436" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace"></text>
+<text x="738" y="436" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace"></text>
+<text x="828" y="436" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace"></text>
+<text x="622" y="461" font-size="10.5" fill="#4f46e5" font-weight="600" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">R14</text>
+<text x="654" y="461" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">decision:D-1</text>
+<text x="738" y="461" font-size="10.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">status</text>
+<text x="828" y="461" font-size="10.5" fill="#1f2430" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">open</text>
+<line x1="618" y1="476" x2="886" y2="476" stroke="#e4dfd5" stroke-width="1"/>
+<text x="622" y="498" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">AND ON EVERY ROW</text>
+<text x="622" y="524" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">source</text>
+<rect x="694" y="510" width="91.24" height="20" rx="10" fill="#e8f1fa"/>
+<text x="702" y="525" font-size="11" fill="#1f6fb2">sample row 3</text>
+<text x="622" y="550" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">origin</text>
+<rect x="694" y="536" width="66.16" height="20" rx="10" fill="#f1efea"/>
+<text x="702" y="551" font-size="11" fill="#1f2430">supplied</text>
+<text x="622" y="576" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">approval</text>
+<rect x="694" y="562" width="66.16" height="20" rx="10" fill="#e7f6ef"/>
+<text x="702" y="577" font-size="11" fill="#0f9f6e">approved</text>
+<text x="622" y="602" font-size="11.5" fill="#667085" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace">clocks</text>
+<rect x="694" y="588" width="166.48" height="20" rx="10" fill="#eef0ff"/>
+<text x="702" y="603" font-size="11" fill="#4f46e5">true when · learned when</text>
+<text x="622" y="630" font-size="12" fill="#667085">Corrections sit beside the original.</text>
+<rect x="916" y="162" width="264" height="132" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="932" y="186" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">DASHBOARD</text>
+<rect x="932" y="198" width="110" height="82" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="932" y="206" width="3" height="66" rx="1" fill="#1f6fb2"/>
+<text x="944" y="220" font-size="11.5" fill="#667085" font-weight="600">Sales</text>
+<text x="944" y="254" font-size="28" fill="#1f2430" font-weight="600">3</text>
+<rect x="966" y="238.5" width="27.97" height="19.5" rx="9.75" fill="#eef0ff"/>
+<text x="974" y="253" font-size="10.5" fill="#4f46e5">R1</text>
+<text x="944" y="272" font-size="10.5" fill="#667085">names its rule</text>
+<rect x="1052" y="198" width="110" height="82" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="1052" y="206" width="3" height="66" rx="1" fill="#0f9f6e"/>
+<text x="1064" y="220" font-size="11.5" fill="#667085" font-weight="600">Support</text>
+<text x="1064" y="254" font-size="28" fill="#1f2430" font-weight="600">3</text>
+<rect x="1086" y="238.5" width="27.97" height="19.5" rx="9.75" fill="#eef0ff"/>
+<text x="1094" y="253" font-size="10.5" fill="#4f46e5">R2</text>
+<text x="1064" y="272" font-size="10.5" fill="#667085">names its rule</text>
+<rect x="916" y="308" width="264" height="140" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="932" y="332" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">GLOSSARY PAGE</text>
+<text x="932" y="356" font-size="13.5" fill="#1f2430" font-weight="600">Active customer (Support)</text>
+<rect x="932" y="366" width="66.16" height="20" rx="10" fill="#e7f6ef"/>
+<text x="940" y="381" font-size="11" fill="#0f9f6e">approved</text>
+<rect x="1004.16" y="366" width="103.78" height="20" rx="10" fill="#f1efea"/>
+<text x="1012.16" y="381" font-size="11" fill="#667085">owner: Support</text>
+<text x="932" y="404" font-size="12" fill="#1f2430">Contract not ended by the report</text>
+<text x="932" y="420" font-size="12" fill="#1f2430">date; a blank means none.  (R2)</text>
+<text x="932" y="438" font-size="11.5" fill="#667085">Used by: Support tile  ·  open: D-1</text>
+<rect x="916" y="462" width="264" height="158" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<text x="932" y="486" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">ASSISTANT</text>
+<rect x="976" y="496" width="190" height="30" rx="12" fill="#4f46e5"/>
+<text x="988" y="516" font-size="11.5" fill="#ffffff">Why isn't Birch active for Sales?</text>
+<rect x="930" y="536" width="236" height="72" rx="12" fill="#f1efea"/>
+<text x="942" y="556" font-size="12" fill="#1f2430">Its last order was 3 February,</text>
+<text x="942" y="573" font-size="12" fill="#1f2430">before the 1 April window.</text>
+<rect x="942" y="583.5" width="28.81" height="19.5" rx="9.75" fill="#ffffff" stroke="#4f46e5" stroke-width="1"/>
+<text x="950" y="598" font-size="10.5" fill="#4f46e5" font-weight="600">R6</text>
+<rect x="976.81" y="583.5" width="28.81" height="19.5" rx="9.75" fill="#ffffff" stroke="#4f46e5" stroke-width="1"/>
+<text x="984.81" y="598" font-size="10.5" fill="#4f46e5" font-weight="600">R1</text>
+<line x1="300" y1="262" x2="316" y2="262" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="300" y1="436" x2="316" y2="436" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="588" y1="436" x2="604" y2="436" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="588" y1="262" x2="604" y2="262" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="898" y1="228" x2="914" y2="228" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="898" y1="378" x2="914" y2="378" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<line x1="898" y1="540" x2="914" y2="540" stroke="#98a2b3" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="20" y="640" width="1160" height="112" rx="10" fill="#ffffff" stroke="#e4dfd5" stroke-width="1"/>
+<rect x="20" y="648" width="4" height="96" rx="2" fill="#4f46e5"/>
+<text x="40" y="666" font-size="11" fill="#667085" font-weight="600" letter-spacing="0.8">TRACE ONE NUMBER BACK TO ITS SOURCE CELLS</text>
+<rect x="40" y="680" width="99.55" height="54" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="54" y="700" font-size="11.5" fill="#667085">Sales tile</text>
+<text x="54" y="722" font-size="15" fill="#1f2430" font-weight="600">3</text>
+<line x1="145.55" y1="707" x2="173.55" y2="707" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="179.55" y="680" width="99.55" height="54" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="193.55" y="700" font-size="11.5" fill="#667085">definition</text>
+<text x="193.55" y="722" font-size="15" fill="#4f46e5" font-weight="600">R1</text>
+<line x1="285.1" y1="707" x2="313.1" y2="707" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="319.1" y="680" width="152.95" height="54" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="333.1" y="700" font-size="11.5" fill="#667085">rows</text>
+<text x="333.1" y="722" font-size="15" fill="#4f46e5" font-weight="600">R4 · R8 · R12</text>
+<line x1="478.05" y1="707" x2="506.05" y2="707" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="512.05" y="680" width="112.66" height="54" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="526.05" y="700" font-size="11.5" fill="#667085">gate receipt</text>
+<text x="526.05" y="722" font-size="15" fill="#0f9f6e" font-weight="600">G-1</text>
+<line x1="630.71" y1="707" x2="658.71" y2="707" stroke="#4f46e5" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="664.71" y="680" width="207.85" height="54" rx="8" fill="#faf9f6" stroke="#e4dfd5" stroke-width="1"/>
+<text x="678.71" y="700" font-size="11.5" fill="#667085">source</text>
+<text x="678.71" y="722" font-size="15" fill="#1f6fb2" font-weight="600">sample rows 1, 3, 5</text>
+<text x="896.56" y="702" font-size="13" fill="#1f2430" font-weight="600">Ask “where did this 3 come from?”</text>
+<text x="896.56" y="722" font-size="13" fill="#1f2430">and every hop is a row you can read.</text>
+<text x="20" y="784" font-size="11.5" fill="#667085">Invented data, from starters/two-meanings.md. An illustration of the pattern (proposed); the reference kernel in kernel/ runs its gate, store and receipts in code.</text>
 </svg>

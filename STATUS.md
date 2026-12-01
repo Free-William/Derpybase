@@ -1,4 +1,4 @@
-# Status, honestly (generated from the store as believed at 2026-11-30 19:49 UTC)
+# Status, honestly (generated from the store as believed at 2026-12-01 00:51 UTC)
 
 > **This page is generated.** Don't edit it by hand: add a row to `project/batches/` and run `python project/build_project.py`. A hand edit is detected as *diverged* and isn't overwritten. How it works: [project/README.md](project/README.md).
 

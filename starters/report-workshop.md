@@ -115,12 +115,13 @@ Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_mont
 - **Members[Region] is clean.** It traces to `members.region_code`, whose comment says home region, matching R4.
 - **Members[Active Members] is held: definition mismatch.** The SQL counts a member in any month they're enrolled for even one day (the join tests overlap), but the confirmed R2 says enrolled on the 15th. Matching the caption isn't enough.
 - **Visits[Region] is held: same caption, different meaning.** It's the *clinic's* region, not the member's home region (R4). Two fields both called "Region" are never merged.
-- **Visits[Avg Visit Cost PMPM] is held twice:**
-  - it includes denied visits, while Finance's ask (undecided) would exclude them;
-  - its denominator inherits the any-day member-month logic, not R2's 15th.
+- **Visits[Avg Visit Cost PMPM] is held on three counts, each with only the evidence the excerpt gives:**
+  - **The binding isn't shown.** Nothing in the excerpt relates `v_visits` to `v_member_month`, by month or by region, so which visits pair with which member-months can't be read off the model. Held as "relationship not shown", with a request for the model's relationships. If the two were joined on "Region", they'd pair the clinic's region with the member's home region.
+  - **Denied visits: applicability not established.** `v_visits` doesn't filter on `status`, so denied visits would be in the sum *if any exist*. The excerpt shows neither the status values nor whether any denied rows exist, and Finance's ask is undecided. So it's a decision item with a question attached, not a confirmed defect.
+  - **The denominator** inherits the any-day member-month logic, not R2's 15th.
 
-  It's a ratio of sums, which is right; averaging monthly averages would be wrong.
-- **The decision queue** holds three items, each with options and effects. For example: change the view to test enrollment on the 15th (Active Members falls in months where people joined or left mid-month), or rename the measure "Members enrolled any day" and add a second one for R2.
+  **The arithmetic shape is a separate check.** A ratio of sums is the right shape (averaging monthly averages would be wrong), but a right shape says nothing about whether its parts are right.
+- **The decision queue** holds three decisions (the 15th rule, the two regions, denied visits) and one question for the model's owner (the missing relationship), each with options and effects. For example: change the view to test enrollment on the 15th (Active Members falls in months where people joined or left mid-month), or rename the measure "Members enrolled any day" and add a second one for R2.
 - **The request to the owner of the SQL:** `v_member_month` implements an any-day rule; the confirmed requirement R2 needs the 15th. Here's the evidence, and here are the counts of affected member-months once the data is available.
 
 ## What you can make from your store

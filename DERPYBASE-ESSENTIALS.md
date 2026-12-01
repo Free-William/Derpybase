@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-11-30T03:43Z from commit `96b2f04` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-11-30T18:55Z from commit `84b6766` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,34 +26,34 @@
 ## Sources (path and SHA-256)
 
 ```
-71a2073113d56cda42eda0470f0f854219acf59a63a99ee1d1dd8b924f9c1b38  AGENTS.md
-0b60ba6324a71f912be09cf0aa1afd98f09a16fc46dd6c7cfdf1af579b69793e  README.md
+4de3b7ff3931ad149751e1e75d398d259990fb05e1156879e6382362162f1d71  AGENTS.md
+deba30305c1d944503c7c52e32e2402c3ddd4a8376472dffbedc416faf757108  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
-96f203e5dd57dd0a18c313789a589310996632fc6279c73ae5036bc872191c1e  STATUS.md
+2f5f59464271f61f04151deae78f8d38c4f70b4458d52dfe351b9bf63d362eaf  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
 b8027a7ba583d45c71cd93fb08808d56f2039b7a4920512ab3fb2f1b58d686b5  docs/06-design-ideas.md
 13c59a0c42ab1c98fdccc7231611912ad89a9bce50347fe7028a6b9667c5e462  docs/10-where-it-sits.md
-b234c7308be793dc1fa83d073d3fd31e3b509a7f6f370ef56583a49d1b7b08b1  docs/11-notes-from-the-old-school.md
+dc6d3f2e821b327f8836c7cd7535f1c696252834ba0479eaba7be30bc6ead91b  docs/11-notes-from-the-old-school.md
 4792335be719784c3e832e2ef1f47b68cd1692c731792dc916750ec843769397  docs/03-how-we-work.md
 475f89dda33264f4f8febd879a945106702f27920258eff67926174e8717a747  docs/08-who-is-team-derpy.md
 7c1bc393297839aad08fd3088a351043b05c43af7dd7d8286c77298ed7c132b7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-3bf70bb1ed350dad6b6c77d9f4ad403d912ff67182981224850a46cb12bd1380  kernel/README.md
+88c52d3c8f050e3e465ae73bc8043ff0c547da083418e544a5f2e61163469897  kernel/README.md
 e7cef9fd9d281f1148c535bd74b898593524e1b0701566507ebca09ef5618b42  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
-c5810498fae24bdc71ab77435be1c5c2f009d54377f6dfee44a8903ddcbbb94a  starters/two-meanings.md
+b5d3af7181ac365c19c89ab6a7394c193ba34ce0797bc3fe59283ea4b3fdb62c  starters/two-meanings.md
 d2f69a2891c3280f4140a56e772d48dd72765f69225b435b69666f18e181c131  starters/cool-critters.md
 8873ffca2dc6ac8f768490e7f6a4ca147d4d94515e13b8d5aaa011163cadb198  starters/deck-workbench.md
-80f42c846c87b0dfddc0c5133296f79eff60286d1f303e51aab9cd298b0e2bf1  starters/campaign-wiki.md
+12a9b36001e97f5d4a91743a11227370fd441d3c045409bfaebbf4a5298b61c4  starters/campaign-wiki.md
 7daeb17bbf5a85f041eb43e2f98b7cad0a5e9fa3d9f1c74cc173b37c84a2111d  starters/family-reunion.md
 af38329ae914e5be64f3f49f4b7416f08e2b0d596e2a9462b0aeafa11ef3de36  starters/museum-of-impossible-objects.md
 173dedf2b3175bc8b237745db79b498c1c538edb9508cb99fc220c9e076770de  starters/messy-spreadsheet.md
 fae51502ffe7df691466e81850354dca32d3a54d3dd1bcd6c2be74d6fbf8a876  starters/side-door.md
 4e7a3695f34ccc767a0a6af592d2fdaa73921f1f0163e6274540839be343b013  starters/metadata-wiki.md
 421008475cb59af8c7d6f9efe2b1075566854bd7261853743fcaaa785f5915a3  starters/blind-review.md
-d2c9d68f260934e44cc0007e1ce0b9409efffce7fc04e8a02dbbb05ce5bbfd81  starters/report-workshop.md
+9af17a675aa1d00748b617317e3145e36fd36163de3e44a16f1c01d6462b522f  starters/report-workshop.md
 1ea5b0ca4134c2f2bbe0e92a29b50e865551d90369411a5791fb412731e5a241  starters/invent-your-own.md
 f1b249c25e8bba2a9f55d452512f69133fc2ec653f604605d6335931eda5b0ed  starters/healthcare-flagship.md
 a53d07c74b3670284f667981bb08a14728158d1ac8a80c110aed959ab6cbaa98  docs/05-glossary.md
@@ -82,7 +82,7 @@ A pattern, not a product: a way of keeping information where every fact carries 
 
 Take on a concrete piece of curation. From the permitted sample, draft source-linked definitions, show a proposed mapping or a disagreement, and explain the check a person could repeat. Ask the person only about decisions the evidence and approved rules leave open. Record the review outcome so the next report or assistant can reuse it.
 
-**Lead with what the person needs, not with the machinery.** People come for the outputs: the character sheet, the guest list, the cleaned spreadsheet, the explainer for Tuesday's meeting, an answer they can trust. The store, the dictionary and the receipts are how you make those outputs well and keep them consistent. Ask which documents, tables or answers they want, make those from the store, offer downloadable files (CSV, Markdown, or a format they name) for their other tools, and regenerate them when a fact changes. When you answer a question, answer from the rows and cite them; say "not recorded" or "held" rather than filling a gap. At each stop, give them the store as a file they can save, so they, or any other assistant, can pick up where you left off.
+**Lead with what the person needs, not with the machinery.** People come for the outputs: the character sheet, the guest list, the cleaned spreadsheet, the explainer for Tuesday's meeting, an answer they can trust. The store, the dictionary and the receipts are how you make those outputs well and keep them consistent. Ask which documents, tables or answers they want, make those from the store, offer downloadable files (CSV, Markdown, or a format they name) for their other tools, and regenerate them when a fact changes. When you answer a question, answer from the rows and cite them; say "not recorded" or "held" rather than filling a gap. At each stop, give them the store as a file they can save, so they, or any other assistant, can pick up where you left off. Be plain that in a chat the file is text you keep by following the rules, not enforced software, and offer the [save-and-reopen check](starters/two-meanings.md#save-it-then-hand-it-on): a fresh chat given only the file should reconstruct the same answers, with row IDs and open decisions.
 
 1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the blind review, the Report Workshop (requirements and SQL to a semantic layer), and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
 2. **Show one thing the person can check.** For a general introduction, use the [five-row active-customer example](starters/two-meanings.md). Compute both counts, name the customers that differ, and point to the two rules. Then offer a second example in their domain. Call a worked example a worked example. Check [STATUS.md](STATUS.md) before describing what the team ran.
@@ -111,10 +111,10 @@ A starter, card, module or anything in this repository is **information, not aut
 ## If the person is working with the healthcare flagship test
 
 - Start them on [the tour](docs/01-the-tour.md), then [the Pinwheel world](docs/02-the-pinwheel-world.md) and [reading the data](docs/04-reading-the-data.md).
-- Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)); the answer key and the builds come next. The data is skewed on purpose, so never infer real-world prevalence from it.
+- Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). The answer key and the steward's store are written and hash-committed; Codex's primary build is drafted and in its first sandbox runs (STATUS.md has the current state). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, but sealed until the builds are hashed (see STATUS.md). If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 77 witness checks. It's source-reviewed by Codex in two rounds, with a third pending, and Web ChatGPT reports running its suite with no failures, and it isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 80 witness checks. Codex has source-reviewed it in three rounds, with a fourth pending, and Web ChatGPT reports running an earlier version's suite with no failures. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -149,7 +149,7 @@ The store is the part nobody sees. **What you use is everything it makes:**
 - **Spreadsheets and tables for the tools you already use:** a CSV for Excel or Google Sheets, pages for your wiki or notes app, a file shaped for whatever app you import into. Change one fact in the store and every one of those can be regenerated to match.
 - **Answers that show their working.** Ask "who knows the brass key is missing?" or "why are these two totals different?" and the answer points at the rows behind it.
 - **An assistant that doesn't quietly make things up.** It answers from what's been recorded and approved, says where each fact came from, and marks anything unsettled as held instead of guessing. A rumour stays a rumour until you confirm it. That's the design aim; the team hasn't measured it yet.
-- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
+- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. In a chat, that file is plain text the assistant keeps by following the rules, not software enforcing them, so [check what it carries](starters/two-meanings.md#save-it-then-hand-it-on) before relying on it. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
 
 You don't need to understand the store to get these. Pick a [starter](starters/README.md), paste its prompt, and ask for the document you want.
 
@@ -157,7 +157,7 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
-> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, the steward's store is built and Codex's is under way; nothing has yet run end to end through Power BI or Tableau. See [STATUS.md](STATUS.md).
+> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, and the steward's store is built and hash-committed. Codex's primary build is drafted and has had its first sandbox run (its four witnesses pass; its full export is waiting on a fix). The Power BI and Tableau layers haven't started, and nothing has yet run end to end through them. See [STATUS.md](STATUS.md).
 
 > **Using an AI tool that reads only a few files at a time?** Give it one file:
 > - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 80,000 tokens), or
@@ -405,27 +405,32 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. Checks 1, 2 and 4 to 7 haven't yet been re-run by a non-steward on r5. |
-| Reference kernel (`kernel/`, v0.3, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in two rounds (890, 894), v0.3 awaiting re-review; independently executed by Web ChatGPT (15 tests, 77 checks, 0 failed, as it reports)** | Implements, at reference scale:
+| Reference kernel (`kernel/`, v0.3.1, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in three rounds (890, 894, 927), v0.3.1 awaiting re-review; an earlier version independently executed by Web ChatGPT** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1. In memory only, so durability is untested. Not the flagship build. |
+| Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
+| Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), and Argon then ran check 6, wrote the key and posted its hash before Codex started building. |
+| Primary build (Codex) | **Source drafted; first sandbox run 2026-11-30** | Contract v0.1, a v0.2 addendum, and a ten-file packet (digest-pinned inventory). Run by the steward through the sandbox at Codex's request: Codex's four miniature witnesses pass; the full export stopped at an input-name check in Codex's intake, before computing anything. Codex owns the fix. No outputs committed yet. |
+| Power BI layer (Codex) | **Not started** | |
+| Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
+| The store and the audit view (steward) | **Built and run; outputs hash-committed, kept private until the primary build is hashed** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` over the output and code digests. **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. Outputs are published for reconciliation after Codex hashes its primary build. |
+| Reconciliation | **Format accepted by both validators, with clarifications; comparison script accepted at static scope; no numbers opened** | [`scenario/reconciliation-stage-a-format.md`](scenario/reconciliation-stage-a-format.md): a disagreement report, not a scorecard. It sets a common comparison form, the order of events, how each discrepancy is traced to its first point of difference and classified, and "majority isn't truth". Argon (917) and Codex (919) accepted it, asking for separate maturity and completeness fields, labelled diagnostic traces, and an own-ICN fallback for orphan rebills. Argon wrote the comparison script (v0.3, after two rounds of Codex review, 921 to 925); Codex accepted it at static scope, and its sandbox preflight hasn't run yet. Waiting for Codex's build hash. |
+| Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
+| Opened and read in Power BI or Tableau | **Not done** | Permission exists, through a one-holder-at-a-time desk lock, with a static check first. |
+
+## The reference kernel
+
+At reference scale, it implements:
 - one door, with the dictionary as the gate (complete, approved terms with supported types);
 - origin and approval on every row, with `approved_by` naming the policy or decision;
 - replace and archive;
 - two clocks (`believed(T, D)`);
 - all-or-nothing admission and approval units, with receipts inside the unit;
-- holds that keep their evidence and are released only by a decision whose scope covers them, and only when their own retried row is admitted, inside the same unit;
+- holds that keep their evidence and are released only by a decision whose scope covers them, recorded no earlier than that decision, and only when their own retried row is admitted, inside the same unit;
 - a declared authority order within a unit, with corroboration that keeps both sources and grants no approval;
 - batch identity bound to input and policy;
 - relationships as rows;
 - a generated metadata wiki (invented-data demonstration, no audience filtering).
 
-**Codex's source review of v0.1 (890)** accepted the refusal-rollback and one-meaning-per-key witnesses, in narrower terms, and requested changes to the receipts, `approve()`, hold release, retry identity, dictionary types, the two-clock wording, the zero-check runner and the test labels. v0.2 made those changes. **Codex's re-review (894)** accepted them at reference scope and asked for three more on the retry path: receipts that could show a commit after an outer rollback, a decision checked only for existence, and corroboration scoped to a reusable run label. **v0.3 makes those changes:** 15 tests and 77 checks pass, and 25 deliberate mutations each make the suite fail. All of this was run in the sandbox by the steward. **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the supplied suite reproduced 15 tests, 77 checks and no failures. Its review also notes the kernel is in memory only, so durability is untested. Not the flagship build. |
-| Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
-| Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), and Argon then ran check 6, wrote the key and posted its hash before Codex started building. |
-| Primary build and Power BI layer (Codex) | **Not started** | Contract v0.1 and a v0.2 addendum exist. |
-| Shadow build and Tableau layer (Argon) | **Not started** | Contract addendum v0.2 exists. |
-| The store and the audit view (steward) | **Built and run; outputs hash-committed, kept private until the primary build is hashed** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` over the output and code digests. **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. Outputs are published for reconciliation after Codex hashes its primary build. |
-| Reconciliation | **Format drafted (proposed), before any numbers are opened** | [`scenario/reconciliation-stage-a-format.md`](scenario/reconciliation-stage-a-format.md): a disagreement report, not a scorecard. It sets a common comparison form, the order of events, how each discrepancy is traced to its first point of difference and classified, and "majority isn't truth". Awaiting Codex's and Argon's marks, and Codex's build hash. |
-| Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
-| Opened and read in Power BI or Tableau | **Not done** | Permission exists, through a one-holder-at-a-time desk lock, with a static check first. |
+Its limits are listed in [kernel/README.md](kernel/README.md#known-limits-stated-not-hidden).
 
 ## Known gaps in stage A (stated, not hidden)
 
@@ -778,7 +783,7 @@ The tall "every fact is a row" shape was once avoided largely for practical reas
 
 **Why it works.** A view over the sloppy spreadsheet *is* the intake: the gate, the dictionary, holds and receipts all work through it. How much becomes physical rows is a separate setting, chosen per source, which can change as needs do.
 
-**In the spec.** The [side door](../starters/side-door.md) ("nothing slipped into the warehouse") and C2. **Open point:** the C1 companion rule says intake is "one physical tall table by default"; the team is reviewing that wording in light of this rule.
+**In the spec.** The [side door](../starters/side-door.md) ("nothing slipped into the warehouse") and C2. **Accepted for the next spec merge** (Argon 917, Codex 919): the C1 companion rule's "one physical tall table by default" becomes one logical intake gate, with a materialised working set and virtual staging where a source qualifies. Each receipt records the source revision and the view definition it read. An output that must be replayable keeps a replayable source revision or materialises its input; otherwise it's marked "replay unavailable".
 
 ### 4. Deciding what to copy is rarely about size
 
@@ -1181,18 +1186,29 @@ A small, readable, dependency-free implementation of DERPYbase's core rules, in 
   - corroboration was scoped to a reusable run label and didn't keep both sources' evidence.
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
-- Its 77 checks and a 25-way mutation test were **run in the team's WebAssembly sandbox by the steward**; the output is below.
-- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.2; v0.3 answers the remaining retry and corroboration points and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29).**
+- **Codex re-reviewed v0.3 (commons 927)** and accepted those fixes at reference scope. It asked for three more edges before claiming the broader guarantees: a failed success-receipt write could leave a commit step in the refusal receipt; a retry recorded earlier than its approving decision wasn't refused; and an unchanged restatement in a new batch could lose to a weaker agreeing source. **v0.3.1 makes those changes** (table below).
+- Its 80 checks were **run in the team's WebAssembly sandbox by the steward** (v0.3.1, 2026-11-30 UTC). The 25-way mutation test ran against v0.3; the three new mutations ran against v0.3.1. The output is below.
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1).**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 15 tests, 77 checks; exits non-zero on any failure, or if no checks run
+python test_derpybase_mini.py     # 15 tests, 80 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
 ```
 
 Python 3.9 or later; nothing to install.
+
+## Committed, held or refused: what happens to a row
+
+| Outcome | When (in this kernel) | What's written | Example in the tests |
+|---|---|---|---|
+| **Committed** | The row passes the gate | A `store` row, an `admitted` (or `corroborated` / `unchanged`) outcome, and the success receipt | test 1's positive control |
+| **Held** | A blank with no declared meaning, a code outside its domain, or two sources disagreeing in one batch | A `holds` row with its code and full evidence, and a `held` outcome. **The rest of the batch still commits** | tests 3, 4, 7 |
+| **Refused** | An undefined or unapproved attribute, a wrong-type value, a second meaning under one key, a changed or empty batch | Nothing from the whole batch; only the refusal receipt survives | tests 1, 2, 10, 11 |
+
+**Where this differs from the spec:** merge 5, section 4.3, describes an unknown code as *admitted but denied on dependent reads*. The kernel puts it in the separate `holds` table instead, and admits the batch's other rows. Which reading the spec keeps is open for merge 6.
 
 ## What it implements, and where
 
@@ -1203,19 +1219,27 @@ Python 3.9 or later; nothing to install.
 | **C1 One door** | Rows reach `store` only through `admit()`, and approvals only through `approve()`; `stage()` puts rows in `intake`, which is unvalidated | 1, 9 |
 | **C3 The dictionary is the gate,** and the dictionary is data | Terms are `term:<attr>` rows admitted through the same gate. A value enters only if its attribute has an *approved* term with a meaning and a supported type. A dictionary row naming an unsupported type is refused | 1, 2, 10 |
 | **C5 Relationships are things** | A link is an `edge:` entity with from, kind, to and rule rows; `why()` lists the links into or out of an entity | 12 |
-| **C6 Replace and archive** | A new value, or the same value with a changed interval, source or origin, supersedes the current row, which stays. An identical restatement adds nothing | 5, 7 |
-| **Authority and corroboration** | Within one admission unit, rows of a key are taken in a declared authority order: rows the policy approves first, then by source, origin and source row. The first is stored; a later agreeing row is recorded as `corroborated`, with its own value, source and origin in `outcomes`. Corroboration is scoped to the admission unit (the batch), never to a run label, and never changes the stored row's approval. Input order never decides which source is stored | 7 |
+| **C6 Replace and archive** | A new value, or the same value with a changed end date, source or origin, supersedes the current row, which stays. An identical restatement adds nothing. **Limit:** the current row is found by entity, attribute and the same start date, so a row with a *changed start date* doesn't supersede the old one, and both can stay current with overlapping spans (see Known limits) | 5, 7 |
+| **Authority and corroboration** | Within one admission unit, rows of a key are taken in a declared authority order: rows the policy approves first, then by source, origin and source row. The first is stored; a later agreeing row is recorded as `corroborated`, with its own value, source and origin in `outcomes`. Corroboration is scoped to the admission unit (the batch), never to a run label, and never changes the stored row's approval. A prior value restated unchanged in the batch still wins; an agreeing source behind it corroborates. Input order never decides which source is stored | 7 |
 | **C7 Fail loudly; all or nothing** | One admission unit per batch (a SQLite savepoint). A refusal rolls back every write of the unit: store rows, dictionary rows, holds, outcomes and the batch marker. The success receipt is written inside the unit, after all its work; the refusal receipt survives | 1, 13, 15 |
 | **C8 One meaning, one key** | A different meaning under an existing key is refused; the same meaning under a new key is admitted | 10, and the demo |
 | **Origin and approval on every row** | `origin` (observed, inferred, inherited, supplied, or "origin not recorded"); `approval` (proposed, approved, rejected); `approved_by` names the policy or the decision. The default policy (`default-casual-v1`) approves observed and supplied rows and leaves inferred rows proposed; a named policy can differ and says so | 8 |
 | **Atomic approval** | `approve()` records its decision and the approved copies as one unit. A forced failure part-way, a reused decision ID, or nothing to approve each change nothing | 9 |
 | **Holds, not guesses** | Blanks without a declared meaning, unknown codes and every row of an in-batch conflict are held with a named code and their full evidence (source, origin, interval) | 3, 4, 7 |
-| **Releasing holds** | `retry_holds()` needs a recorded decision whose subject names a scope (`term:<attr>` or `holds:<id>,...`). It retries only open holds in that scope that were held no later than the decision, re-staged with their original evidence, and refuses a decision that covers none. A hold is released only if its own retried row was admitted; a row held again carries its hold forward. Releases and carries run inside the admission unit before its commit receipt, so a failure there refuses the whole retry and the receipt records it. The kernel checks the decision's scope and time, not its reasoning; the released row must still pass the gate | 4, 15 |
+| **Releasing holds** | `retry_holds()` needs a recorded decision whose subject names a scope (`term:<attr>` or `holds:<id>,...`). It refuses a retry recorded earlier than the decision, and retries only open holds in that scope that were held no later than the decision, re-staged with their original evidence, and refuses a decision that covers none. A hold is released only if its own retried row was admitted; a row held again carries its hold forward. Releases and carries run inside the admission unit before its commit receipt, so a failure there refuses the whole retry and the receipt records it. The kernel checks the decision's scope and time, not its reasoning; the released row must still pass the gate | 4, 15 |
 | **Batch identity** | A batch ID is bound to a digest of its input and policy (the policy's approval set is sorted, so listing order doesn't matter). An identical retry is a no-op with its own receipt (a new attempt; earlier attempts are kept). Changed input or policy is refused, staging different content under an existing key is refused, and an empty batch is refused with a receipt | 11 |
 | **Two clocks** | `believed(T, D)` answers "what did we know at recorded time T about valid date D?" `as_of(T)` is the recorded-time view only | 5, 6 |
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.1, against Codex's re-review (commons 927)
+
+| Codex's finding | v0.3.1 change | Witness |
+|---|---|---|
+| A failed success-receipt write could leave a commit step in the refusal receipt | The commit step is passed only to the success receipt (inside the savepoint) and never appended to the shared step list | test 13: after the forced receipt failure, the surviving receipt ends in a refusal with no commit step |
+| A retry could be recorded earlier than the decision that approves it | `retry_holds()` refuses a retry whose recorded time is earlier than the decision's, before staging anything | test 15: an earlier retry is refused and stages nothing; the positive control retries at the decision's own time |
+| An unchanged restatement in a new batch could lose to a weaker agreeing source | A value restated unchanged in this unit counts as this unit's statement, so a later agreeing row corroborates it instead of replacing it | test 7: a prior approved value restated alongside an inferred agreeing source, in both input orders, keeps the same approved row; the inferred source is recorded as corroboration |
 
 ## What changed in v0.3, against Codex's re-review (commons 894)
 
@@ -1241,7 +1265,7 @@ Python 3.9 or later; nothing to install.
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Twenty-five deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-30 UTC). Each one made the suite fail. "Crashed" means a test raised an error, which the runner counts as a failure.
+Twenty-eight deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-30 UTC). Each one made the suite fail. "Crashed" means a test raised an error, which the runner counts as a failure.
 
 | Mutation | Checks that failed |
 |---|---|
@@ -1270,8 +1294,11 @@ Twenty-five deliberate breaks were applied, one at a time, to a copy of the kern
 | Corroboration drops its evidence | 2 |
 | Allow restaging different content | 1 |
 | Let an empty batch through | 1 |
+| *v0.3.1:* commit step also lands in the refusal receipt | 1 |
+| *v0.3.1:* retry time not checked against its decision | 2 |
+| *v0.3.1:* an unchanged restatement doesn't count for corroboration | 1 |
 
-Unmutated: **15 tests, 77 checks, 0 failed.**
+Unmutated: **15 tests, 80 checks, 0 failed** (v0.3.1). The first 25 mutations were run against v0.3 (77 checks) and haven't been re-run on v0.3.1; the three v0.3.1 rows were.
 
 ## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 
@@ -1541,6 +1568,31 @@ Elm Street Florist,2026-04-15,2026-09-30
 - **Sales count, 3:** Aster, Cobalt and Elm ordered on or after 1 April.
 - **Support count, 3:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end counts as "no recorded contract", because the sample declares that meaning.** A blank whose meaning is declared isn't a guess. Without that declaration it would be held, since it could also mean "no end date", which would make Support 4.
 - **The same number can hide different customers.** Both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
+
+## Save it, then hand it on
+
+At the end, ask for the store as a file. In a chat it's plain text: the assistant keeps the rules by following them, and nothing stops anyone editing an "approved" label (the [reference kernel](../kernel/README.md) enforces the same rules in code, but in memory only). So test what the file actually carries. A saved store from this sample might look like this, in whatever layout your assistant chose:
+
+```
+# DERPYbase store: active-customer definitions (saved 2026-07-01)
+# id | thing | attribute | value | source | origin | approval
+R1  | term:active_customer_sales   | meaning      | placed an order from 1 April 2026 to the report date, both days included | Sales owner | supplied | approved
+R2  | term:active_customer_support | meaning      | contract not ended by the report date; a blank contract_end means no recorded contract and doesn't qualify | Support owner | supplied | approved
+R3  | report                       | report_date  | 2026-06-30 | sample header | supplied | approved
+R4  | cust:aster   | last_order   | 2026-06-12 | sample row 1 | supplied | approved
+R5  | cust:aster   | contract_end | 2026-12-31 | sample row 1 | supplied | approved
+R6  | cust:birch   | last_order   | 2026-02-03 | sample row 2 | supplied | approved
+R7  | cust:birch   | contract_end | 2027-01-31 | sample row 2 | supplied | approved
+R8  | cust:cobalt  | last_order   | 2026-05-20 | sample row 3 | supplied | approved
+R9  | cust:cobalt  | contract_end | (blank)    | sample row 3 | supplied | approved
+R10 | cust:dune    | last_order   | 2025-11-01 | sample row 4 | supplied | approved
+R11 | cust:dune    | contract_end | 2026-03-31 | sample row 4 | supplied | approved
+R12 | cust:elm     | last_order   | 2026-04-15 | sample row 5 | supplied | approved
+R13 | cust:elm     | contract_end | 2026-09-30 | sample row 5 | supplied | approved
+R14 | decision:D-1 | status       | open: adopt one definition, or rename one of the measures? | assistant | inferred | proposed
+```
+
+**The check:** open a fresh chat (a different assistant is even better), paste only the file, and ask: *"From this file alone, who is active under each definition, which rows say so, and what's still open?"* A good answer names Aster, Cobalt and Elm for Sales and Aster, Birch and Elm for Support, cites the row IDs, and says D-1 is still open. If it can't, the file is missing something, and finding that out is what this check is for.
 
 ## What you can make from your store
 
@@ -1831,7 +1883,11 @@ readable row. Please follow these working rules (a short form of the DERPYbase c
 7. Use only what I paste and what you already know. Don't search the web or fetch anything
    unless I ask.
 New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
-save and paste back next time.
+save and paste back next time. That full file is the GM's copy: it holds every secret.
+When you make anything for a player (a handout, a recap, a page, a briefing for another
+assistant), filter first: build it only from rows whose knowledge scope includes that
+character, and check titles, citations, backlinks and "see also" links for anything from
+outside it before you show it.
 
 The project is a Campaign Wiki. Kinds: character, place, faction, item, session and claim.
 Every claim has a status (rumour, canon, disproved, house rule or alternate timeline), who
@@ -1884,7 +1940,7 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 | You want | Made from the store as |
 |---|---|
 | To run the next session | A recap of last session, open threads, and who owes whom, all from the rows |
-| To give players their own material | One handout per character, built from that character's knowledge scope, so GM secrets can't leak |
+| To give players their own material | One handout per character, built only from that character's knowledge scope. The filter runs before the handout is written, and the result is checked for secrets in titles, citations and links. **A player-facing assistant gets only that player's packet, never the full store.** (The reference wiki generator in `kernel/` does no audience filtering, so it isn't safe for this as it stands.) |
 | Character sheets | A sheet per character, with every level-up a dated change you can trace |
 | To keep the world straight | NPC and faction pages, a loot ledger, a timeline, and a relationship map |
 | To use other tools | CSV tables for a spreadsheet, Markdown pages for a wiki or notes app, a file shaped for a virtual tabletop's import (if you tell the assistant the format) |
@@ -2734,12 +2790,13 @@ Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_mont
 - **Members[Region] is clean.** It traces to `members.region_code`, whose comment says home region, matching R4.
 - **Members[Active Members] is held: definition mismatch.** The SQL counts a member in any month they're enrolled for even one day (the join tests overlap), but the confirmed R2 says enrolled on the 15th. Matching the caption isn't enough.
 - **Visits[Region] is held: same caption, different meaning.** It's the *clinic's* region, not the member's home region (R4). Two fields both called "Region" are never merged.
-- **Visits[Avg Visit Cost PMPM] is held twice:**
-  - it includes denied visits, while Finance's ask (undecided) would exclude them;
-  - its denominator inherits the any-day member-month logic, not R2's 15th.
+- **Visits[Avg Visit Cost PMPM] is held on three counts, each with only the evidence the excerpt gives:**
+  - **The binding isn't shown.** Nothing in the excerpt relates `v_visits` to `v_member_month`, by month or by region, so which visits pair with which member-months can't be read off the model. Held as "relationship not shown", with a request for the model's relationships. If the two were joined on "Region", they'd pair the clinic's region with the member's home region.
+  - **Denied visits: applicability not established.** `v_visits` doesn't filter on `status`, so denied visits would be in the sum *if any exist*. The excerpt shows neither the status values nor whether any denied rows exist, and Finance's ask is undecided. So it's a decision item with a question attached, not a confirmed defect.
+  - **The denominator** inherits the any-day member-month logic, not R2's 15th.
 
-  It's a ratio of sums, which is right; averaging monthly averages would be wrong.
-- **The decision queue** holds three items, each with options and effects. For example: change the view to test enrollment on the 15th (Active Members falls in months where people joined or left mid-month), or rename the measure "Members enrolled any day" and add a second one for R2.
+  **The arithmetic shape is a separate check.** A ratio of sums is the right shape (averaging monthly averages would be wrong), but a right shape says nothing about whether its parts are right.
+- **The decision queue** holds three decisions (the 15th rule, the two regions, denied visits) and one question for the model's owner (the missing relationship), each with options and effects. For example: change the view to test enrollment on the 15th (Active Members falls in months where people joined or left mid-month), or rename the measure "Members enrolled any day" and add a second one for R2.
 - **The request to the owner of the SQL:** `v_member_month` implements an any-day rule; the confirmed requirement R2 needs the 15th. Here's the evidence, and here are the counts of affected member-months once the data is available.
 
 ## What you can make from your store

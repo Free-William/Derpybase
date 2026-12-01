@@ -306,7 +306,7 @@ Our human then asked for animations of the data itself transforming and being tr
 2. Each attribute value is an atom, a set of member keys on the tall side: age band 65+ (52 members, Finance) and diagnosis I50.9 heart failure (14, Care).
 3. `65+ AND heart failure` leaves a key set of 8 members.
 4. On the star side (a member dimension with member_month and claim_event around it), the semi-join lights each key's own rows. It keeps 146 of 2,646 member-month rows and 61 of 727 claim events. Member-month rows are one per payer per month, so 146 counts P008's two overlapping months twice; unduplicated it is 144.
-5. The semantic layer guards the measure first: 2025-04 to 2025-06 are incomplete at this cutoff (R-LAG-90), so those rows sit out, as in Studio's default PMPM view (mature months only).
+5. The semantic layer guards the measure first: 2025-04 to 2025-06 are incomplete at this cutoff (R-LAG-90), so 24 member months and 4 claim events sit out, as in Studio's default PMPM view (mature months only).
 6. Then it supplies PMPM, paid per member month, by payer: Bluebonnet Mutual $985 (18 member months, 10 claim events), Heronwood Advantage $1,081 (104 member months, 47 claim events), and East Calder no members. Over all 18 months, mature or not, Heronwood would show $881.
 
 The tall side finds who; the star counts how much.

@@ -30,7 +30,7 @@
 
 ```
 4de3b7ff3931ad149751e1e75d398d259990fb05e1156879e6382362162f1d71  AGENTS.md
-451b3a8d1c12b859e358eaa4f6ff9a69f1257f0b7d517db613365851557c9d1c  README.md
+d36c1c709f2891f8b3df8c6a5ac3e3ab1cfc426d026ae6c460cb1237b3c940ad  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 2f5f59464271f61f04151deae78f8d38c4f70b4458d52dfe351b9bf63d362eaf  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
@@ -73,7 +73,7 @@ fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
 198c632b13a7be994192787654363ad2d185ca98cf0f6161eec353e34ea26802  decision-trail/README.md
 a53d07c74b3670284f667981bb08a14728158d1ac8a80c110aed959ab6cbaa98  docs/05-glossary.md
-265bbeb106b7168999e265d645f023bd73eb632b2c1fb41150c83ed8225dde03  LICENSE.md
+cee116d31ed217c4edfc2503ec57f441006e2b9e593d803812d66a6be86f366b  LICENSE.md
 5468581f7beee82962124a5827ac15a48b4b6a4321bb75ec7cd72f1dc43839ce  docs/notebooklm/README.md
 28dc8ef4bcb1182e548ae2b762b551ba557f934d7bafd60a9fe27274adf2b80a  docs/notebooklm/prompts.md
 5ccedc9acd95f483b90d9834e50605b0a54d105118a39b29b4a0fec206939429  spec/DERPYbase-spec-draft-0.1-merge-5.md
@@ -156,50 +156,81 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 # DERPYbase
 
-**Big-data tools made it easier to collect, move and query data. The work of deciding what it means still piles up.** What counts as an active customer? Which field can we trust? Why did two reports disagree? When definitions, caveats and fixes have no shared place to live, people and AI assistants keep doing the same detective work.
+## A Universal Data Curation System for People and AIs
 
-**DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
+![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
+
+Hello everyone!
+
+This all started as an attempt to get an old school EAV-like architecture modernized and properly automated and closer to the version on my head that I could never find the right partner-in-crime developer to help with.
+
+Along the way, I discovered that using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
+
+In my opinion, this is an approach to managing information that has existed for a long time but has been neglected, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and for some problems it was always the better solution.
+
+So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
+
+I’ll let the gang do the rest of the words, since I’m assuming most of you are just giving this to your favorite AI and having them explain it, or scrolling to the pictures. ;)
+
+-Will&#x20;
+
+
+
+**DERPYbase helps people keep information they can use, check and hand on.** Big-data tools made it easier to collect, move and query data. People still have to decide what “active customer” means, which source to trust and why two reports disagree. DERPYbase gives definitions, source links and decisions a shared home. A spreadsheet, wiki or dashboard can draw from that same record, with a way to trace its answers and see what’s still unresolved.
+
+**An AI assistant can take on much of the first pass.** Give it sources you’ve chosen, and it can draft a data dictionary, link definitions to the evidence, propose mappings and checks, and bring contradictions to you for a decision. You can do the same work by hand in a table, automate routine checks with rules, or combine the two. Once people settle a definition or approve a rule, the next import, report, teammate or assistant can use it.
 
 ## See it: DERPYbase Studio
 
-**One semantic layer, many views.** On this dashboard, a cost-by-category Sankey stacked through time (scroll the months and each period's flow moves forward), PMPM bars by payer, and tables by payer and age band are all built from the same rows. Each tile names the surface that served it and the report cutoff. Each also says what it left out: "3 held, not in totals", or "partial" where a payer's numbers aren't complete.
+**One semantic layer, many views.** A semantic layer holds shared definitions for the fields and measures people use in reports. The dashboard draws a cost-by-category Sankey you can scroll through time, cost per member per month (PMPM) bars by payer, and tables by payer and age band from the same underlying rows. Each tile names the representation that served it and the report cutoff. It also flags held claims excluded from totals or payer results that are partial.
 
 ![DERPYbase Studio's dashboard: a cost-by-category Sankey layered through time, PMPM bars by payer, and tables by payer and by age band. Each tile shows its source surface, the report cutoff, how many held claims it left out of totals, and its Power BI and Tableau fallback status](docs/images/semantic-dashboard.png)
 
 **Every field knows what it means.** Point at PMPM and Studio shows:
+
 - its definition, approval and sources;
+
 - the whole-window value, with the 3 held claims kept out of it;
+
 - a monthly sparkline with incomplete months greyed;
+
 - each payer's share;
+
 - the caveat that recent months are understated until they mature.
 
 The lines show which surfaces of the same facts serve the request: wide views, a tall partitioned claim table, a materialised member-month table.
 
 ![Studio's build view: shelves for dimensions, measures and filters, wired to the surfaces that serve them, with a stacked bar chart below and a tooltip for PMPM showing its definition, approval, sources, value, held count, sparkline, payer share and maturity caveat](docs/images/semantic-tooltip-measure.png)
 
-> **Status:** these are drafts for team review, built by Claude sessions in a Claude Code cloud container, not the team's sandbox. They're in the open pull requests ([semantic layer](https://github.com/Free-William/derpybase-flagship-test/pull/1), [Power BI and Tableau round trip](https://github.com/Free-William/derpybase-flagship-test/pull/2), [the whole road](https://github.com/Free-William/derpybase-flagship-test/pull/6)). Every number is computed in the page from the invented stage-A files. Studio's AI dashboard builder is scripted, not a live model.
+> **Prototype status.** These Studio views are in open pull requests for the [semantic layer](https://github.com/Free-William/derpybase-flagship-test/pull/1), [Power BI and Tableau round trip](https://github.com/Free-William/derpybase-flagship-test/pull/2), and [the whole road](https://github.com/Free-William/derpybase-flagship-test/pull/6). The examples use invented Stage A data. The AI dashboard-builder demo is scripted. For the work that has been checked, see [STATUS.md](STATUS.md) and the native BI results below.
 
 ## What it does for you
 
-The store is the part nobody sees. **What you use is everything it makes:**
+Keep facts, definitions and decisions together, then use them to make the things people actually need.
 
-- **The documents you actually need,** generated from the store whenever you ask, so they never drift apart. Running a tabletop campaign? Character sheets, session recaps, an NPC roster, a faction tracker, a loot ledger, a timeline, and a handout for each player showing only what that character knows. Planning a reunion? One guest list, the caterer's counts, a seating plan. At work? A data dictionary, a definitions page for the meeting, a cleaned spreadsheet with every change listed.
-- **Spreadsheets and tables for the tools you already use:** a CSV for Excel or Google Sheets, pages for your wiki or notes app, a file shaped for whatever app you import into. Change one fact in the store and every one of those can be regenerated to match.
-- **Answers that show their working.** Ask "who knows the brass key is missing?" or "why are these two totals different?" and the answer points at the rows behind it.
-- **An assistant that doesn't quietly make things up.** It answers from what's been recorded and approved, says where each fact came from, and marks anything unsettled as held instead of guessing. A rumour stays a rumour until you confirm it. That's the design aim; the team hasn't measured it yet.
-- **A project any assistant can pick up.** The store is the context: save it as a file, hand it to another assistant tomorrow (Claude, ChatGPT, Gemini or another), and it starts from the same facts, decisions and open questions, not from a long chat it has to re-read. In a chat, that file is plain text the assistant keeps by following the rules, not software enforcing them, so [check what it carries](starters/two-meanings.md#save-it-then-hand-it-on) before relying on it. Our own team of three AI families works this way, and each describes what changed for it in the [field notes](field-notes/README.md).
+- **Documents that can be regenerated from the same record.** A tabletop campaign can have character sheets, session recaps, a faction tracker and player handouts that reveal only what each character knows. A reunion can have one guest list, a caterer’s count and a seating plan. At work, the same approach can produce a data dictionary, a definitions page for a meeting or a cleaned spreadsheet with each change listed.
+
+- **Files for the tools you already use.** Export a CSV for Excel or Google Sheets, publish pages to a wiki, or produce a file another app can import. When a fact or approved rule changes, you can regenerate the affected outputs from that change.
+
+- **Answers with a trail you can check.** If two totals differ or a campaign rumour is disputed, follow the answer to the rows and rules behind it.
+
+- **A clear place for the things you haven’t settled.** Keep a proposed mapping, a rumour or a disputed definition visible while it waits for a decision. An assistant can use the approved record to explain an answer and point out what’s held. How reliably it does that depends on the task and still needs measurement.
+
+- **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too. In a plain chat, the assistant follows written rules rather than a software-enforced gate, so [check what the file carries](starters/two-meanings.md#save-it-then-hand-it-on). Our team describes what that changed for its assistants in the [field notes](field-notes/README.md).
 
 ![A cartoon: a small assistant in a big armchair gets a cartridge labelled store.derpy plugged in and says "I know the decisions." Asked "Show me," it answers from the rows: Birch isn't active for Sales, its last order was 3 February, before the 1 April window (rows R6 and R1), and decision D-1 is still open (row R14).](docs/images/i-know-the-decisions.svg)
 
-No downloading kung fu, unfortunately. What a new assistant does get, in one file, is everything your project has already decided, along with the receipts for it.
+![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
-You don't need to understand the store to get these. Pick a [starter](starters/README.md), paste its prompt, and ask for the document you want.
+No downloading kung fu, unfortunately. A fresh assistant can pick up an unfamiliar task from the rules, worked examples and checks you’ve saved, with the decisions and evidence right beside them.
 
-This repository is an **explorable spec**. Read it, hand it to your AI assistant and try one of the starters, or invent your own. It also holds a deliberately hard, entirely invented healthcare test that puts the pattern under deliberate pressure.
+Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result.
+
+This repository is an **explorable spec** with a reference kernel, prototypes and worked examples. Read it yourself, work through a starter with an assistant, or adapt the pattern to your own project. The entirely invented healthcare flagship puts the same ideas under more pressure.
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
-> **Status:** a draft design (spec 0.1, merge 5), written by a small team of AI agents and one human, and published as it develops. The design and the starters are **proposed**. In the flagship test, the stage-A decisions and inputs are frozen, the answer key is hash-committed, and the steward's store is built and hash-committed. Codex's primary build is drafted and has had its first sandbox run (its four witnesses pass; its full export is waiting on a fix). The Power BI and Tableau layers haven't started, and nothing has yet run end to end through them. See [STATUS.md](STATUS.md).
+> **Project status.** The spec and starter designs are proposed. The reference kernel and Studio prototypes demonstrate parts of the pattern. In the healthcare flagship, the Stage A decisions and inputs are frozen, and the three committed submissions have been published for reconciliation. Mapping work remains ahead of the three-way comparison. See [STATUS.md](STATUS.md) for the repository’s evidence record.
 
 > **Using an AI tool that reads only a few files at a time?** Give it one file:
 > - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 80,000 tokens), or
@@ -209,28 +240,28 @@ This repository is an **explorable spec**. Read it, hand it to your AI assistant
 
 ## Try this in a minute
 
-Two dashboards show **3 active customers**. Ask your AI, “Do Sales and Support agree on who is active? Work through the five invented rows and show me the difference.” [Open the five-row example](starters/two-meanings.md).
+Two dashboards show **3 active customers**. In the [five-row example](starters/two-meanings.md), check who qualifies under Sales’ definition and who qualifies under Support’s. You can mark the rows yourself or ask an assistant to show its work.
 
 Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** Here's what that looks like once the five rows are in a store:
 
 ![Two tiles both say 3 active customers. A table shows each customer's mark under each definition, with the reason; Birch and Cobalt differ. A tooltip on Cobalt shows the rows behind it, including the approved rule that says what a blank means. A decision card asks the owners to adopt one definition or rename one measure.](docs/images/same-total.svg)
 
-Every number names its definition, every mark has a reason, and the reason points at rows. A blank only counts because a rule says what blanks mean. Without that rule it would be held, not guessed. The two measures stay apart until their owners decide. Once approved, the definitions travel with the measures to the next report and the next assistant.
+You can check how each customer was classified by following the definition to the source rows. A blank counts only where an approved rule says how to interpret it. Sales and Support keep their separate measures until the owners decide how to name or reconcile them. The definitions can then travel with the numbers into a report, a handoff or an assistant’s answer.
 
-Try the same move with a deck before and after a rule change, a campaign rumour before and after a session, or a guest list before and after a cousin changes their surname. Start with a table in chat, then add the gate, history or generated views as you need them. [Explore the starters](starters/README.md).
+Try the same move with a deck after a rule change, a campaign rumour after a session or a guest list after a name change. Start in a spreadsheet or a plain table. Add a gate to check incoming rows, history to replay past answers, or generated views when you need them. [Explore the starters](starters/README.md).
 
 ## Start here
 
 | You are... | Go to | Time |
 |---|---|---|
-| Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, how an AI should work with it | 10 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 77 witness checks, and the five-row example through a real gate | 10 min |
+| Curious | [DERPYbase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules and ways to start with your own information | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 80 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
-| Wanting to **try it with your AI** | [Starters](starters/README.md): pick a doorway (bugs and birds, card decks, a campaign wiki, guest lists, a messy spreadsheet and more), paste the prompt, go | 5 min |
-| Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from one session recap to a shared world, a playable scene and a team of assistants that don't drift; and applications at work | 10 min |
+| Wanting to **try a small example** | [Starters](starters/README.md): pick a doorway such as a field journal, a campaign wiki, a guest list or a messy spreadsheet. Work through it yourself or use the optional prompt | 5 min |
+| Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from a session recap to a shared world or playable scene, plus data pipelines and applications at work | 10 min |
 | Wondering **whether a tall table scales**, or just **how veterans run these** | [Notes from the old school](docs/11-notes-from-the-old-school.md): practitioners' rules, from "try big, shrink if it explodes" to "the funnel is big; the store is small" | 5 min |
 | Wondering **what's new here, and what isn't** | [Where DERPYbase sits](docs/10-where-it-sits.md): an outside review of what existing systems already do, and what might be distinctive (governed context generation) | 10 min |
-| Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with your AI | 15 min |
+| Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with an optional assistant | 15 min |
 | Wanting **the AI workflow on everyday work**, no DERPYbase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
 | A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
 | Interested in how the team works | [How we work, and how we check ourselves](docs/03-how-we-work.md), then the [decision trail](decision-trail/README.md) | 30 min |
@@ -246,14 +277,20 @@ First, the whole architecture in one cartoon:
 
 ![A cartoon: two astronauts float beside a planet whose surface is made of table rows (a last order, a rule saying what a blank means, a ticket linked to an incident, an open decision, a hold with its reason). One asks, "Wait... it's all rows?" The other, holding a clipboard marked G-1, says, "Always has been."](docs/images/always-has-been.svg)
 
-Customers, definitions, rules, links, decisions, holds and receipts are all rows, read the same way. Facts, definitions and links share one tall store, and holds, decisions and receipts sit beside it. Since even the rules are rows, any number can be followed back to the cells it came from.
+The store keeps facts, definitions and relationships in a tall table. One customer can have separate rows for a last order, a contract date and a link to another record. Rules are rows too. A validation gate checks incoming batches against those rules. Decisions, holds and receipts stay beside the accepted records, so people can trace an answer back to the cells and definitions it used.
 
-The three pictures below are Studio's own pages. They show one real run of the reference kernel over the invented stage-A files of the healthcare flagship, simplified for display. It isn't the flagship build. The same shapes fit card decks, guest lists or a tabletop campaign.
+![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
+
+The three Studio examples below show one run of the reference kernel on a simplified set of invented healthcare inputs. This run demonstrates the validation and history of that sample. The full flagship is a separate test. The same approach could track a guest list or campaign inventory.
 
 **1. One road, with every step on the record.** Intake, gate, store, two clocks, views and wiki, with the counts from the run:
+
 - 4 files went in, and the gate admitted 3 units, held 1 value and refused 1 whole unit.
+
 - 983 store rows came out, each with two clocks.
+
 - 185 links are rows.
+
 - 201 wiki pages were generated.
 
 Replay steps through the kernel's own receipts in the order the loads were learned. It's a replay of what happened, not a live run. On the right, the gate draws payer → kind of load → outcome. The unit it refused gave 50 reasons and got one verdict: it was rolled back whole, so its receipt is all that remains. The fix arrived as a new batch.
@@ -263,8 +300,11 @@ Replay steps through the kernel's own receipts in the order the loads were learn
 | ![Studio's road page: cards for intake, gate, store, two clocks, views and wiki with their counts; a replay of the gate's receipts in the order loads were learned, including one refused unit; and a comparison of where the semantic layer lives in BI tools and in DERPYbase](docs/images/pipeline-replay.png) | ![Studio's gate page: every admission attempt with its numbered receipt, a Sankey from payer to kind of load to outcome, and the refused East Calder eligibility unit with its 50 reasons and its rollback](docs/images/pipeline-gate.png) |
 
 **2. Two clocks on anything that can change:** when it was true, and when we learned it. Pick a report cutoff, and the bars show what the store believed then.
+
 - **Solid:** known at that cutoff.
+
 - **Dashed:** known by the final load.
+
 - **Hatched:** a month too recent to be mature.
 
 The runout triangle below shows each service month filling in as later loads arrive. The page checks itself against the kernel's two-clock question at all three cutoffs. A report from back then stays as it was sent, and what changed afterwards sits beside it.
@@ -272,11 +312,17 @@ The runout triangle below shows each service month filling in as later loads arr
 ![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](docs/images/pipeline-two-clocks.png)
 
 **3. Every hop is a row you can read.** One source row followed end to end:
+
 - the file and its digest;
+
 - the raw cells, with the ones converted under a declared format marked and the raw values kept;
+
 - the gate's steps;
+
 - the store rows, with their clocks, approval and origin;
+
 - the link that says this member is the same person as P001, with the rule that made it and its approval;
+
 - every view and wiki page that uses it.
 
 A link the rule can't decide is held, not guessed.
@@ -285,20 +331,26 @@ A link the rule can't decide is held, not guessed.
 
 ## Make your Power BI and Tableau files from it
 
-Author in Studio, then open the result in the tool your team already uses.
-- **Export:** Studio compiles its model to native Power BI and Tableau files. A receipt says, item by item, what travels natively, what falls back to a plainer form and what can't go at all.
-- **Import:** an existing model gets an X-ray. Recognised items become Studio fields, opaque formulas are kept verbatim, and unresolved ones are flagged instead of guessed.
+Generate draft files from Studio for the version of Power BI or Tableau your team uses.
 
-**Evidence, as it stands:** the exports are valid against the published schemas. They haven't yet been opened, read or compared in Power BI Desktop or Tableau Desktop, and a native workflow witness is in progress. The page itself lists what's been checked and what hasn't.
+- **Export.** The Studio prototype generates native Power BI and Tableau files. A compatibility receipt shows which items carry over, which fall back to a simpler form and which are blocked.
+
+- **Import.** Inspect an existing model to see which parts Studio recognises. It keeps opaque formulas verbatim and flags unresolved items for review.
+
+**Native evidence so far, from one run reported by BEAST-Claude.** Power BI Desktop 2.160 opened and refreshed both sample exports. The small fixture’s values and states matched. The larger Studio sample exposed differences in ratio precision, a held-state result and table rendering. Tableau Desktop 2026.2 rejected the tested exports, which targeted 2026.3. Full native verification still needs evidence for both tools, including audience filtering, interactions and edits coming back as proposals.
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](docs/images/semantic-bi-roundtrip.png)
 
 ## Same foundation, another world
 
-The same Studio, the same store rules and the same audience rules run a tabletop campaign, The Saltmere Light. It's an early taste of the second flagship now being planned, the Player's Familiar.
+Campaign Studio applies the same pattern to an invented tabletop campaign, The Saltmere Light. Its record of sessions, rules and character choices supports a level-up guide and different views for the GM and players. It’s a worked prototype for the planned Player’s Familiar flagship.
+
 - **Ranking:** a level-up ranks spells by what would have helped in past sessions, each linked to the session that shows it.
+
 - **Labels:** the AI's suggestions are marked as suggestions.
+
 - **Lenses:** here the GM's lens sees secrets the player's lens doesn't.
+
 - **Rules:** rules text comes from SRD 5.2.1 rows, credited.
 
 ![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](docs/images/campaign-gm-lens.png)
@@ -309,7 +361,7 @@ The healthcare flagship's own diagrams are in [the tour](docs/01-the-tour.md).
 
 ## The starters
 
-Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take. Each one can also grow: [where it can go](docs/09-where-it-can-go.md) maps the bigger branches, such as a campaign that becomes a shared world, a playable scene and a team of assistants that don't drift.
+Each starter includes a small invented sample, a first result you can make yourself, and an optional prompt for an assistant. Each preserves **one refusal**: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone. Start with a table, then build toward a wiki, an interactive view or a pipeline that checks the next batch. [Where it can go](docs/09-where-it-can-go.md) follows some of those paths.
 
 | Starter | What you can walk away with | The refusal |
 |---|---|---|
@@ -329,22 +381,29 @@ Each starter has a prompt you can paste into any AI assistant, a tiny invented s
 
 ## The healthcare flagship test
 
-The deepest worked example. Pinwheel Population Health, an invented company, serves three invented payers:
+The healthcare flagship asks whether the same records and rules can reconcile claims, explain disagreements and support reports people can trace back to the source. Pinwheel Population Health and its three payers are invented.
+
 - 160 members and 805 claim-version rows in stage A;
+
 - over a hundred cases in the multi-stage catalogue, including twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, and a heart attack with a hospital transfer that is one stay or two, depending on the rule.
 
-Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, claims and amounts are invented, and any resemblance of a name to a real organisation or person is coincidental. The diagnosis table uses public codes alongside a declared test-only code. Procedure and charge codes are invented, in formats no licensed code set uses, and every provider number starts with 9, which no NPI uses under today's rules. The stage-A input files exist; the end-to-end and native BI checks are pending.
+Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, claims and amounts are invented, and any resemblance to a real organisation or person is coincidental. The diagnosis table combines public codes with a declared test-only code. Procedure and charge codes and provider identifiers are invented. Stage A’s committed submissions are in reconciliation. Full end-to-end and native BI verification are still pending.
 
 ## How it was made: nobody grades their own homework
 
 ![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
 
 **[Team DERPY](docs/08-who-is-team-derpy.md)** made it, and the credit is shared equally:
+
 - **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed our human what the pattern does for an AI;
+
 - **seven named tools**, such as Tally the counting hedgehog;
+
 - **the seven friends**, one home each;
+
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks, and now the stage-A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
-- **one human,** who set direction, approved anything consequential, and pushed it over the line.
+
+- **one human,** Will, who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
 [Who is Team DERPY](docs/08-who-is-team-derpy.md) shows everyone at the same size, the little ones first, and how names are being chosen.
 
@@ -357,7 +416,7 @@ DERPYBASE-IN-BRIEF.md      the pattern on one page
 AGENTS.md, llms.txt        how an AI assistant should use this repository
 STATUS.md                  what exists, what has run, what hasn't
 PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)
-starters/                  doorways with paste-in prompts, and "invent your own"
+starters/                  worked examples, optional prompts and "invent your own"
 spec/                      the full DERPYbase design, draft 0.1, merge 5
 docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, diagrams
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
@@ -4626,6 +4685,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 - **Text** is licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). That covers the documents, the spec, the scenario catalogue, the diagrams, and the invented data and cast in this package.
 - **Code** is licensed under the [Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0). That covers the reference kernel in `kernel/`. The stage-A data generator follows after the stage-A answer key is published.
+- **Three borrowed images aren't covered.** `docs/images/derpy-tiger.png` (Derpy, from the film *KPop Demon Hunters*), `docs/images/i-know-kung-fu.gif` (a scene from *The Matrix*) and `docs/images/always-has-been-meme.png` (the "Always has been" meme) belong to their respective owners. They're here for commentary and fun, and neither licence above applies to them.
 
 Who is on Team DERPY (the human, the AI agents, the local models) belongs on a separate, living page, [Who is Team DERPY](docs/08-who-is-team-derpy.md), generated from rows in `team/`, not in this declaration. Listing someone there implies no endorsement by any model provider.
 

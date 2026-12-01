@@ -76,6 +76,16 @@ All three use the invented customers from the minute above; the same shapes fit 
 
 The healthcare flagship test draws the same three pictures for its own world; they're in [the tour](docs/01-the-tour.md).
 
+## Studio, moving (draft)
+
+[DERPYbase Studio](docs/13-semantic-layer-ux.md) is a working semantic-layer interface on the same store. In the first clip, hovering a field draws a line to every dashboard tile it feeds, in its semantic layer's colour; striped fields span both layers. In the second, a cost Sankey scrolls through time with the mouse wheel, then settles into stacked sheets so the trend shows at rest.
+
+![Hover a field to see every tile it feeds](docs/images/semantic-motion-hover-links.gif)
+
+![Scroll a Sankey through time; at rest it settles into sheets](docs/images/semantic-motion-sankey-sheets.gif)
+
+More clips, including the AI building a dashboard through the interface, are in [Studio in motion](docs/13-semantic-layer-ux.md#5d-studio-in-motion). Every number in them is computed live from invented stage-A data, in a draft that hasn't been checked against the answer key.
+
 ## The starters
 
 Each starter has a prompt you can paste into any AI assistant, a tiny invented sample, a ladder from a plain table to something delightful, and **one refusal it always keeps**: the shortcut that domain tempts you to take. Each one can also grow: [where it can go](docs/09-where-it-can-go.md) maps the bigger branches, such as a campaign that becomes a shared world, a playable scene and a team of assistants that don't drift.

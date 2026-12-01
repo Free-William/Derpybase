@@ -283,7 +283,7 @@ class NativeFindings(unittest.TestCase):
         got = b.evaluate(self.ir, "paid", "Provider.provider")
         self.assertEqual({v["state"] for v in got.values()}, {"unknown"})   # NW-4: never "confirmed"
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
-        self.assertIn('VAR u = ISFILTERED(Member) || ISFILTERED(Provider)', tmdl)
+        self.assertIn("VAR u = ISFILTERED('Member') || ISFILTERED('Provider')", tmdl)
         self.assertIn('h > 0 && u, "unknown"', tmdl)
         self.assertEqual(b.unplaced_dims(self.fx, _m(self.fx, "approved_cost")), [])   # the fixture's holds cover its only dimension
 
@@ -291,7 +291,7 @@ class NativeFindings(unittest.TestCase):
         got = b.evaluate(self.ir, "paid", "Claim.bill_kind")   # a fact column: holds aren't placed there either
         self.assertEqual({v["state"] for v in got.values()}, {"unknown"})
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
-        self.assertIn("ISFILTERED(Claim)", tmdl)
+        self.assertIn("ISFILTERED('Claim')", tmdl)
         self.assertIn("measure 'Claims per 1,000 member-years state'", tmdl)   # reads Claims (settled), which has holds
         self.assertIn("table 'DERPY Holds'\n\tisHidden", tmdl)
         files = b.pbir_files(self.ir, "R", "S", {"pages": [{"name": "P", "visuals": [
@@ -335,10 +335,29 @@ class NativeFindings(unittest.TestCase):
         dep = next(root.iter("datasource-dependencies"))
         dep.remove(next(c for c in dep.findall("column") if c.get("name") == "[cost_cents]"))
         bads["R7"] = ET.tostring(root, encoding="unicode")
+        claim = next(p for p in b.tableau_split(self.ir) if any(t["name"] == "Claim" for t in p["tables"]))
+        root = ET.fromstring(b.to_tds(claim).encode())
+        coll = next(r for r in root.find("connection") if r.get("type") == "collection")
+        rest = list(coll)[1:]
+        for r in rest:
+            coll.remove(r)
+        for r in reversed(rest):                          # BEAST-Claude 447: model order, not object order
+            coll.append(r)
+        bads["R8"] = ET.tostring(root, encoding="unicode")
         for rule, text in bads.items():
             errs = sc.check_root(ET.fromstring(text.encode()))
             rule = rule.strip()
             self.assertTrue(any(e.split(": ", 1)[-1].startswith(rule) or e.startswith(rule) for e in errs), (rule, errs))
+
+    def test_tableau_relations_pair_with_objects_by_position(self):
+        # BEAST-Claude 447: Desktop pairs the non-root relations with the objects by position. On five tables, model
+        # order shifted Calendar, Member and Payer fields around a cycle and four of five sheets failed.
+        for part in b.tableau_split(self.ir):
+            root = ET.fromstring(b.to_tds(part).encode())
+            coll = [r.get("name") for r in next(r for r in root.find("connection") if r.get("type") == "collection")]
+            objs = [o.find("properties/relation").get("name") for o in root.iter("object")]
+            self.assertEqual(coll[1:], [n for n in objs if n != coll[0]], part["name"])
+            self.assertGreater(len(coll), 2)
 
     def test_tableau_names_follow_desktop(self):
         names = b.tableau_names(self.fx)

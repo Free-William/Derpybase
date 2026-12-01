@@ -276,6 +276,12 @@ def _q(name):
     return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else "'" + name.replace("'", "''") + "'"
 
 
+def _qt(name):
+    """A table reference inside generated DAX: always quoted. A bare name can parse as something else, e.g.
+    ISFILTERED(Member) when table Member has a column Member (BEAST-Claude 447: all six state measures errored)."""
+    return "'" + name.replace("'", "''") + "'"
+
+
 def to_dax(ir, tree):
     op = tree["op"]
     if op == "measure":
@@ -285,9 +291,9 @@ def to_dax(ir, tree):
         return "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
     t = table(ir, tree["table"])
     if op == "count_rows":
-        return "COUNTROWS(%s)" % _q(t["name"])
+        return "COUNTROWS(%s)" % _qt(t["name"])
     c = column(t, tree["column"])
-    ref = "%s[%s]" % (_q(t["name"]), caption(c).replace("]", "]]"))
+    ref = "%s[%s]" % (_qt(t["name"]), caption(c).replace("]", "]]"))
     return {"sum": "SUM(%s)", "count_distinct": "DISTINCTCOUNT(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
 
 
@@ -678,7 +684,7 @@ def result_state_dax(ir, t, m, ht):
     un = [x for x in unplaced_tables(ir, m) if not table(ir, x).get("hidden")]
     unk = ""
     if un:
-        held = held + "\nVAR u = " + " || ".join("ISFILTERED(%s)" % _q(x) for x in un)
+        held = held + "\nVAR u = " + " || ".join("ISFILTERED(%s)" % _qt(x) for x in un)
         unk = "        h > 0 && u, \"unknown\",\n"
     return ("VAR v = [%s]\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n%s        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
             "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (caption(m).replace("]", "]]"), held, unk)
@@ -771,7 +777,7 @@ def tmdl_files(ir):
                 # Power BI has no value aliases: a label column is the presentation fallback (receipt says so)
                 cases = ", ".join("%s, %s" % (_dax_str(k), _dax_str(v)) for k, v in c["value_labels"].items())
                 lines.append("\tcolumn %s = SWITCH(%s[%s], %s, %s[%s])" % (
-                    _q(caption(c) + " (label)"), _q(t["name"]), caption(c), cases, _q(t["name"]), caption(c)))
+                    _q(caption(c) + " (label)"), _qt(t["name"]), caption(c), cases, _qt(t["name"]), caption(c)))
                 lines.append("\t\tdataType: string")
                 if c.get("folder"):
                     lines.append("\t\tdisplayFolder: %s" % c["folder"].replace("/", "\\"))
@@ -1222,9 +1228,14 @@ def to_tableau_sources(ir):
 
 
 def tableau_order(ir):
-    """Tables in the order Desktop lists them: facts (tables with outgoing relationships) first, then the rest."""
+    """Tables in the order Desktop saves the relation collection: the root (the first fact, a table with outgoing
+    relationships) first, then every other table sorted by relation name, which is also the order of the objects.
+    Desktop pairs the non-root relations with the objects by position, not by object-id: with them in model order,
+    Calendar, Member and Payer each took another table's fields (BEAST-Claude 447). Desktop's own saves (Habitat 442,
+    444) always list the non-root relations sorted."""
     facts = [t for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
-    return facts + [t for t in ir["tables"] if t not in facts]
+    root = facts[:1] or ir["tables"][:1]
+    return root + sorted([t for t in ir["tables"] if t not in root], key=lambda t: _rel_name(t).lower())
 
 
 def tableau_names(ir):
@@ -1368,7 +1379,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
                 ET.SubElement(rec, "collation", {"flag": "0", "name": "LEN_RUS"})
             ET.SubElement(rec, "object-id").text = "[%s]" % objs[t["name"]]
     ET.SubElement(ds, "aliases", {"enabled": "yes"})
-    for t in sorted(order, key=lambda x: _rel_name(x)):
+    for t in sorted(order, key=lambda x: _rel_name(x).lower()):
         tc = {"caption": t["name"], "datatype": "table", "name": "[__tableau_internal_object_id__].[%s]" % objs[t["name"]],
               "role": "measure", "type": "quantitative"}
         if t.get("description"):   # carried here, not in <table-description>, which is still behind a flag (review finding 1)
@@ -1444,7 +1455,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
     ET.SubElement(ds, "layout", {"dim-ordering": "alphabetic", "measure-ordering": "alphabetic", "show-structure": "true"})
     og = ET.SubElement(ds, _tag("object-graph", flavor))
     objects = ET.SubElement(og, "objects")
-    for t in sorted(order, key=lambda x: _rel_name(x)):
+    for t in sorted(order, key=lambda x: _rel_name(x).lower()):
         o = ET.SubElement(objects, "object", {"caption": t["name"], "id": objs[t["name"]]})
         pr = ET.SubElement(o, "properties", {"context": ""})
         pr.append(_relation(ir, t, cname))
@@ -2392,7 +2403,7 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
         for c in t["columns"]:
             if c.get("calc"):
                 continue
-            tq, cq = _q(t["name"]), caption(c).replace("]", "]]")
+            tq, cq = _qt(t["name"]), caption(c).replace("]", "]]")
             is_key = any(r["to_table"] == t["name"] and r["to_column"] == c["name"] for r in ir["relationships"])
             ctop = max(top, 500) if is_key else top   # a dimension's keys: gather them all, so synthetic facts can use them
             ref = "%s[%s]" % (tq, cq)
@@ -2436,8 +2447,8 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
         dax.append("// relationship %s.%s -> %s.%s: orphans and duplicate keys\nEVALUATE\nUNION(\n"
                    '    ROW(%s, "metric", "orphans->%s.%s", "v", "", "n", COUNTROWS(FILTER(%s, ISBLANK(RELATED(%s[%s]))))),\n'
                    '    ROW(%s, "metric", "dupkeys@%s.%s", "v", "", "n", COUNTROWS(%s) - DISTINCTCOUNT(%s[%s]))\n)\n'
-                   % (ft["name"], fc["name"], tt["name"], tc["name"], head, tt["name"], tc["name"], _q(ft["name"]), _q(tt["name"]), caption(tc),
-                      head, tt["name"], tc["name"], _q(tt["name"]), _q(tt["name"]), caption(tc)))
+                   % (ft["name"], fc["name"], tt["name"], tc["name"], head, tt["name"], tc["name"], _qt(ft["name"]), _qt(tt["name"]), caption(tc),
+                      head, tt["name"], tc["name"], _qt(tt["name"]), _qt(tt["name"]), caption(tc)))
     header = ("// DERPYbase gathering pack for %s (%s). Read-only queries: they count and summarize, they change nothing.\n"
               "// Run in Power BI Desktop's DAX query view or DAX Studio, or with derpy_gather.ps1. Every query returns\n"
               "// tbl, col, metric, v, n. Save all results as one CSV with those headers and give it back to DERPYbase\n"

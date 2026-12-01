@@ -118,7 +118,24 @@ The gate before a native open is `tools/bi-check/tableau_shape_check.py`, a sepa
   - It also found missing sheet dependencies and a few type details; all fixed.
   - One unproven risk stays open: a table and a field can share a caption.
 
-**Still not checked: this export has not been opened in either Desktop.** The kit `derpybase-desktop-kit-<commit>.zip` (`TEST-STEPS.md`, `SHA256SUMS.txt`) runs NW-1 to NW-4 in about 15 minutes per tool.
+**Native run of that export** (BEAST-Claude 447, kit `3414936`, Power BI Desktop 2.160.1151.0 and Tableau Desktop 2026.2, 14:42 to 14:55 UTC, files verified against SHA256SUMS before and after, nothing saved):
+
+| Check | Power BI | Tableau 2026.2 |
+|---|---|---|
+| Fixture opens (NW-1) | yes, no repair, no parameter step, clean refresh | `.twbx`, `.tdsx`, `.twb`: no dialog |
+| Fixture numbers and states (NW-2, NW-3) | Cedar 185 partial, Fir 0 confirmed zero, Birch blank no eligible result; known-bads caught | Cedar 185, Fir 0, Birch present and blank |
+| Studio opens | yes, no repair, no parameter step | opens, then error 1B885FB3 |
+| Studio numbers | all match: paid, PMPM (to 1e-9), member months, held chains, claim events | 1 of 5 sheets draws (paid by provider, 21 of 21 to the cent); 4 fail |
+| Studio states | **all six state measures error**: `ISFILTERED(Member)` doesn't parse (table and column share the name). Quoted in a query-local measure: payer and year partial; **NW-4: 21 of 21 providers "unknown"** | not native (description only) |
+
+Fixed after it:
+
+| Finding | Cause | Fix | Witness |
+|---|---|---|---|
+| PBI state measures error | A bare table name in generated DAX | Every table reference in generated DAX is quoted (`_qt`), including the gathering pack | `test_unplaced_grain_reads_unknown` |
+| TAB: Calendar, Member and Payer show each other's fields, 4 of 5 sheets fail | Desktop pairs the non-root relations of the collection with the object-graph's objects **by position**, not by object-id. Ours were in model order, the objects sorted, so they shifted around a cycle. Two tables can't show it, which is why the fixture passed | The root relation first, then every other relation sorted by name, the same order as the objects (as every Desktop save we hold does) | shape check **R8** (fails the 447 export with exactly the cycle BEAST-Claude saw, passes all 17 Desktop saves), `test_tableau_relations_pair_with_objects_by_position` |
+
+**Still not checked:** these two fixes haven't been opened in Desktop; Tableau 2026.3 wasn't used; NW-5 to NW-8 aren't run. The kit `derpybase-desktop-kit-<commit>.zip` (`TEST-STEPS.md`, `SHA256SUMS.txt`) runs NW-1 to NW-4 in about 15 minutes per tool.
 
 ### 7.1 Round one, 2026-11-30
 

@@ -255,9 +255,14 @@ class Dax:
         cases = ", ".join('"%s", %d' % (m, j) for j, m in enumerate(sk.months))
         back = ", ".join('%d, "%s"' % (j, m) for j, m in enumerate(sk.months))
         ix = "SWITCH(%s, %s, -1)" % (self.tref, cases)
-        lastok = ("MAXX(FILTER(ALL(%s), %s[%s] <> \"incomplete\"), %s)" % (self.tq(sk.tt), self.tq(sk.tt), b.caption(mat[1]), ix)
-                  if mat[1] else "%d" % (len(sk.months) - 1))
-        self.var("_sel", "IF(ISFILTERED(%s), MAXX(VALUES(%s), %s), %s)" % (self.tq(sk.tt), self.tref, ix, lastok))
+        # a month picked (a click on the chart): the latest picked. Otherwise the latest complete month the page's
+        # filters leave (a year slicer, say), else the latest complete month of all (Power BI review, finding 4)
+        if mat[1]:
+            ok = lambda tab: 'MAXX(FILTER(%s, %s[%s] <> "incomplete"), %s)' % (tab, self.tq(sk.tt), b.caption(mat[1]), ix)
+            rest = "COALESCE(%s, %s)" % (ok("VALUES(%s)" % self.tq(sk.tt)), ok("ALL(%s)" % self.tq(sk.tt)))
+        else:
+            rest = "MAXX(VALUES(%s), %s)" % (self.tref, ix)
+        self.var("_sel", "IF(ISFILTERED(%s), MAXX(VALUES(%s), %s), %s)" % (self.tref, self.tref, ix, rest))
         self.slots = []
         for a in range(sk.spec["ghosts"] + 1):
             self.slots.append(self.var("_m%d" % a, 'IF(_sel - %d >= 0, SWITCH(_sel - %d, %s, ""), "")' % (a, a, back)))
@@ -444,7 +449,7 @@ def _parts(cx, P):
                 "<rect width='4' height='8' fill='%%23ffffff' opacity='.7'/></pattern>"
                 "<pattern id='lx' width='16' height='16' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'>"
                 "<rect width='8' height='16' fill='%s'/><rect x='8' width='8' height='16' fill='%s'/></pattern></defs>" % (col(fin), col(care)))
-            lit("<rect width='%d' height='%d' fill='%%23fbfbfe'/>" % (W, H))
+            lit("<style>g path{opacity:.42}</style><rect width='%d' height='%d' fill='%%23fbfbfe'/>" % (W, H))
         elif kind == "open":
             _k, dx, dy, op, cnd = p
             cond_open(cnd)
@@ -460,7 +465,7 @@ def _parts(cx, P):
             _k, x0, ys, hs, x1, yt, ht, color, op, cnd = p
             cond_open(cnd)
             xm = (x0 + x1) / 2
-            lit("<path fill='%s' opacity='%s' d='M%d " % (col(color), op, rnd(x0)))
+            lit("<path fill='%s' d='M%d " % (col(color), rnd(x0)))   # ribbon opacity comes from the stylesheet (g path)
             num(ys)
             lit(" C%d " % rnd(xm)); num(ys); lit(" %d " % rnd(xm)); num(yt); lit(" %d " % rnd(x1)); num(yt)
             lit(" L%d " % rnd(x1)); num(cx.add(yt, ht) if cx.dax else yt + ht)
@@ -560,6 +565,13 @@ def _parts(cx, P):
 P_SK = [None]   # the Sankey being rendered (titles read it); set by svg()/dax_measure()
 
 
+def svg_worst(sk, month):
+    """The picture's length with every conditional part drawn: an upper bound on what the measure can return."""
+    P_SK[0] = sk
+    cx = Py(sk, month)
+    return sum(len(p[1]) for p in _parts(cx, layout(sk, cx)) if p[0] == "s")
+
+
 def svg(sk, month):
     """The reference picture for one month (what the Power BI measure should return), as a data-URI-safe SVG."""
     P_SK[0] = sk
@@ -620,7 +632,8 @@ def add_powerbi(ir, spec=SPEC):
     t = b.table(ir, sk.fact)
     t.setdefault("measures", []).append({
         "name": FLEX_MEASURE, "_dax": dax_measure(sk), "data_category": "ImageUrl", "folder": "DERPY flex",
-        "description": ("Studio's time-layered Sankey of %s (%s), drawn as an image by this measure from the live model. "
+        "description": ("Studio's time-layered Sankey of %s (%s), drawn as an image by this measure. Its values come from the live model and "
+                        "follow the page's filters; its months and nodes are the ones present at export. "
                         "Select a month in the chart beside it to move through time; the two earlier months fade behind. "
                         "Rings mark keys both semantic layers share, dark stripes a held value (partial), grey stripes a "
                         "node where holds can't be placed (unknown), hatching an incomplete month. Built by DERPYbase."
@@ -634,7 +647,7 @@ def powerbi_page(ir, spec=SPEC):
         {"type": "table", "title": "%s: %s, month by month" % (b.caption(sk.m), " → ".join(b.caption(c) for _t, c in sk.steps)),
          "values": [FLEX_MEASURE], "x": 20, "y": 20, "w": 900, "h": 680, "image": (840, 466)},
         {"type": "column", "title": "Select a month: %s by %s" % (b.caption(sk.m), b.caption(sk.tc).lower()),
-         "category": [spec["time"]], "values": [spec["measure"]], "x": 940, "y": 20, "w": 320, "h": 330},
+         "category": [spec["time"]], "values": [spec["measure"]], "sort": "category", "x": 940, "y": 20, "w": 320, "h": 330},
         {"type": "table", "title": "Its result state, per payer", "category": [spec["steps"][0]],
          "values": [spec["measure"], spec["measure"] + " state"], "x": 940, "y": 370, "w": 320, "h": 330}]}
 
@@ -702,13 +715,14 @@ def tableau_geometry(sk):
         n = [0]
         def poly(kind, color, pts, label="", value="", state="", sheet=0, dx=0, dy=0):
             n[0] += 1
-            sid = "%s·%04d" % (fm, n[0])
+            sid = "%s-%02d-%04d" % (fm, _z(kind, sheet), n[0])   # shape ids sort in draw order too
+            key = "%02d|%s" % (_z(kind, sheet), color)   # the draw layer leads, so marks stack right however Tableau sorts them
             for i, (x, y) in enumerate(pts):
-                rows.append([fm, sid, kind, color, i, round(x + dx, 1), round(H - (y + dy), 1), "", value, state, sheet])
+                rows.append([fm, sid, kind, key, i, round(x + dx, 1), round(H - (y + dy), 1), "", value, state, sheet])
             return sid
         def label(text, x, y, sheet=0):
             n[0] += 1
-            rows.append([fm, "%s·%04d" % (fm, n[0]), "label", "#222222", 0, round(x, 1), round(H - y, 1), text, "", "", sheet])
+            rows.append([fm, "%s-%02d-%04d" % (fm, _z("label", 0), n[0]), "label", "%02d|#222222" % _z("label", 0), 0, round(x, 1), round(H - y, 1), text, "", "", sheet])
         live, age, dx, dy = [True], 0, 0, 0
         for p in layout(sk, cx):
             k = p[0]
@@ -804,6 +818,15 @@ def tableau_geometry(sk):
     return rows
 
 
+_ZK = {"sheet": 0, "flow": 2, "ring": 3, "node": 4}
+_ZT = {"held": 40, "unknown": 40, "bar": 50, "incomplete": 51, "marker": 52, "legend": 60, "label": 90}
+
+
+def _z(kind, sheet):
+    """Draw layer: older sheets first, then the front sheet's parts, then stripes, ruler, legend and labels."""
+    return _ZT[kind] if kind in _ZT else (2 - sheet) * 10 + _ZK[kind]
+
+
 def _fade(hexcol, age, op):
     """Pre-blend a colour with white: Tableau has one transparency per sheet, so faded sheets get lighter colours."""
     a = op * GOP[age]
@@ -861,7 +884,7 @@ def to_twb_flex(sk, target=None, flavor="modern"):
     # the labels' axis: a copy of y, so the Text marks get their own (dual) axis on the same fixed range
     last_col = max(i for i, c in enumerate(ds) if c.tag == "column")
     yl = ET.Element("column", {"caption": "y (labels)", "datatype": "real", "name": "[Calculation_y_labels]", "role": "measure", "type": "quantitative"})
-    ET.SubElement(yl, "calculation", {"class": "tableau", "formula": "[y]"})
+    ET.SubElement(yl, "calculation", {"class": "tableau", "formula": 'IIF([kind]="label",[y],NULL)'})   # only label rows get a Text mark
     ds.insert(last_col + 1, yl)
     dss.append(ds)
     dn = ds.get("name")
@@ -874,7 +897,7 @@ def to_twb_flex(sk, target=None, flavor="modern"):
     ET.SubElement(ET.SubElement(view, "datasources"), "datasource", {"caption": ds.get("caption"), "name": dn})
     dep = ET.SubElement(view, "datasource-dependencies", {"datasource": dn})
     bycol = {c.get("name"): c for c in ds.findall("column")}
-    for nm in ("[color]", "[frame]", "[label]", "[pt]", "[shape]", "[state]", "[value]", "[x]", "[y]", "[Calculation_y_labels]"):
+    for nm in ("[color]", "[frame]", "[kind]", "[label]", "[pt]", "[shape]", "[state]", "[value]", "[x]", "[y]", "[Calculation_y_labels]"):
         c = bycol[nm]
         cp = ET.SubElement(dep, "column", {k: v for k, v in c.attrib.items() if not k.startswith("user:") and "}" not in k})
         for ch in c:
@@ -892,15 +915,22 @@ def to_twb_flex(sk, target=None, flavor="modern"):
     ax = ET.SubElement(st, "style-rule", {"element": "axis"})
     ET.SubElement(ax, "encoding", {"attr": "space", "class": "0", "field": q(inst["x"]), "field-type": "quantitative", "max": str(W),
                                    "min": "0", "range-type": "fixed", "scope": "cols", "type": "space"})
-    for f in ("y", "Calculation_y_labels"):
-        ET.SubElement(ax, "encoding", {"attr": "space", "class": "0", "field": q(inst[f]), "field-type": "quantitative", "max": str(H),
-                                       "min": "0", "range-type": "fixed", "scope": "rows", "type": "space"})
+    ET.SubElement(ax, "encoding", {"attr": "space", "class": "0", "field": q(inst["y"]), "field-type": "quantitative", "max": str(H),
+                                   "min": "0", "range-type": "fixed", "scope": "rows", "type": "space"})
     ET.SubElement(ax, "encoding", {"attr": "space", "class": "0", "field": q(inst["Calculation_y_labels"]), "field-type": "quantitative",
-                                   "fold": "true", "scope": "rows", "synchronized": "true", "type": "space"})
-    mk = ET.SubElement(st, "style-rule", {"element": "mark"})
-    pal = ET.SubElement(mk, "encoding", {"attr": "color", "field": q(inst["color"]), "type": "palette"})
+                                   "fold": "true", "max": str(H), "min": "0", "range-type": "fixed", "scope": "rows", "synchronized": "true",
+                                   "type": "space"})   # one element, as Desktop writes a dual axis with a fixed range
+    # the colour map lives in the data source's own <style>, where Desktop saves it (Tableau review, finding 1)
+    dstyle = ET.Element("style")
+    pal = ET.SubElement(ET.SubElement(dstyle, "style-rule", {"element": "mark"}), "encoding",
+                        {"attr": "color", "field": "[none:color:nk]", "type": "palette"})
     for c in sorted({r[3] for r in rows}):
-        ET.SubElement(ET.SubElement(pal, "map", {"to": c}), "bucket").text = '"%s"' % c
+        ET.SubElement(ET.SubElement(pal, "map", {"to": c.split("|", 1)[1]}), "bucket").text = '"%s"' % c
+    kids = list(ds)
+    lay = next(i for i, c in enumerate(kids) if c.tag == "layout")
+    ds.insert(lay + 1, dstyle)
+    ci = ET.Element("column-instance", {"column": "[color]", "derivation": "None", "name": "[none:color:nk]", "pivot": "key", "type": "nominal"})
+    ds.insert(max(i for i, c in enumerate(list(ds)) if c.tag in ("column", "column-instance")) + 1, ci)
     panes = ET.SubElement(tl, "panes")
     for pid, axis, mark in ((None, None, "Polygon"), ("1", "y", "Polygon"), ("2", "Calculation_y_labels", "Text")):
         a = {"selection-relaxation-option": "selection-relaxation-allow"}
@@ -932,6 +962,8 @@ def to_twb_flex(sk, target=None, flavor="modern"):
     top = ET.SubElement(cards, "edge", {"name": "top"})
     for size, ct in (("2147483647", "columns"), ("2147483647", "rows"), ("31", "title")):
         ET.SubElement(ET.SubElement(top, "strip", {"size": size}), "card", {"type": ct})
+    vp = ET.SubElement(ET.SubElement(w, "viewpoint"), "current-page")   # open on the latest complete month, as Power BI does
+    ET.SubElement(ET.SubElement(vp, "multibucket"), "bucket").text = '"%s"' % [m for m in sk.months if sk.maturity.get(m) != "incomplete"][-1]
     ET.SubElement(w, "simple-id", {"uuid": "{%s}" % b._uid("win", gir["name"], name).upper()})
     return b._xml_text(wb), gir
 
@@ -949,7 +981,9 @@ def write_twbx_flex(sk, path, target=None, flavor="modern"):
 
 def witness(sk, months=None):
     """What a correct export shows, per month: the total, each node's value and its state, and the ruler."""
-    months = months or [sk.months[-1]] + [m for m in sk.months if sk.maturity.get(m) != "incomplete"][-3:]
+    if not months:   # the last month, the three latest complete ones, and the biggest
+        r0 = Py(sk, sk.months[0])
+        months = [sk.months[-1]] + [m for m in sk.months if sk.maturity.get(m) != "incomplete"][-3:] + [max(sk.months, key=r0.total_m)]
     out = {"measure": b.caption(sk.m), "steps": [b.caption(c) for _t, c in sk.steps], "time": b.caption(sk.tc),
            "default_month": [m for m in sk.months if sk.maturity.get(m) != "incomplete"][-1], "months": {}}
     for m in dict.fromkeys(months):
@@ -983,6 +1017,8 @@ def export_flex(ir, out, tableau_target=None, flavor="modern"):
     for m in wit["months"]:
         with open(os.path.join(out, "flex", "expected-%s.svg" % m), "w", encoding="utf-8") as f:
             f.write(readable_svg(svg(sk, m)))
+        with open(os.path.join(out, "flex", "reference-%s.txt" % m), "w", encoding="utf-8") as f:   # what the measure returns
+            f.write("data:image/svg+xml;utf8," + svg(sk, m))
     return {"twbx": tw, "witness": wit}
 
 
@@ -1001,7 +1037,7 @@ def tableau_look_svg(rows, frame):
             out.append("<text x='%d' y='%d' font-size='20' text-anchor='middle' fill='#333'>%s</text>"
                        % (r[5], H - r[6] + 7, str(r[7]).replace("&", "&amp;").replace("<", "&lt;")))
         else:
-            out.append("<polygon fill='%s' points='%s'/>" % (pts[0][3], " ".join("%d,%d" % (rnd(p[5]), rnd(H - p[6])) for p in pts)))
+            out.append("<polygon fill='%s' points='%s'/>" % (pts[0][3].split("|", 1)[-1], " ".join("%d,%d" % (rnd(p[5]), rnd(H - p[6])) for p in pts)))
     out.append("</svg>")
     return "".join(out)
 
@@ -1015,7 +1051,7 @@ SURVIVAL = [
      "powerbi": ("changed", "Folded into the description text; a hover shows text, not cues"),
      "tableau": ("changed", "Folded into the description text, with bold headings")},
     {"cue": "Held values (partial)", "studio": "Stripes on the value, and a partial badge",
-     "powerbi": ("kept", "A '<measure> state' measure says partial per cell; dark stripes in the Sankey picture"),
+     "powerbi": ("kept", "A '<measure> state' measure says partial per cell; dark stripes on the front sheet of the Sankey picture"),
      "tableau": ("changed", "Description text only in the main workbook; dark stripes drawn in the flex workbook")},
     {"cue": "Can't place holds here (unknown)", "studio": "Grey stripes and an unknown badge",
      "powerbi": ("kept", "The state measure reads unknown; grey stripes in the Sankey picture"),
@@ -1027,7 +1063,7 @@ SURVIVAL = [
      "powerbi": ("changed", "Hatched in the Sankey picture's ruler; native charts show them plain"),
      "tableau": ("changed", "Hatched in the flex workbook's ruler; native sheets show them plain")},
     {"cue": "Time-layered Sankey", "studio": "Sheets you scroll through with the wheel; hover a node for its change",
-     "powerbi": ("changed", "Drawn live by a DAX measure; click a month in the chart beside it to move. No hover inside the picture, no motion"),
+     "powerbi": ("changed", "Drawn by a DAX measure from live values (months and nodes fixed at export); click a month in the chart beside it to move. No hover inside the picture, no motion"),
      "tableau": ("changed", "Polygons with month on the Pages shelf: Tableau's play control steps through time. Drawn at the export's cutoff: a payer filter doesn't redraw it")},
     {"cue": "Value meanings (code to meaning)", "studio": "Meanings beside each code",
      "powerbi": ("changed", "A '(label)' column carries them, and the report uses it"), "tableau": ("kept", "Aliases")},

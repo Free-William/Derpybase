@@ -40,7 +40,8 @@ class DaxRun:
         # column (as DAX names it) -> value for a claim row
         self.colmap = {}
         for (t, c), getter in (((sk.tt, sk.tc), lambda r: r["svc_month"]),
-                               ((sk.tt, b.column(sk.tt, "maturity")), lambda r: cal[r["svc_month"]]["maturity"])):
+                               ((sk.tt, b.column(sk.tt, "maturity")), lambda r: cal[r["svc_month"]]["maturity"]),
+                               ((sk.tt, b.column(sk.tt, "year")), lambda r: cal[r["svc_month"]]["year"])):
             self.colmap["%s[%s]" % (b._qt(t["name"]), b.caption(c))] = getter
         for t, c in sk.steps:
             name = "%s[%s]" % (b._qt(t["name"]), b.caption(c))
@@ -49,7 +50,8 @@ class DaxRun:
             else:
                 self.colmap[name] = (lambda cn: lambda r: r[cn])(c["name"])
         self.cal_col = {"%s[%s]" % (b._qt(sk.tt["name"]), b.caption(sk.tc)): "month",
-                        "%s[%s]" % (b._qt(sk.tt["name"]), b.caption(b.column(sk.tt, "maturity"))): "maturity"}
+                        "%s[%s]" % (b._qt(sk.tt["name"]), b.caption(b.column(sk.tt, "maturity"))): "maturity",
+                        "%s[%s]" % (b._qt(sk.tt["name"]), b.caption(b.column(sk.tt, "year"))): "year"}
         self.meas = b.caption(sk.m)
         self.state = sk.state_name()
 
@@ -261,7 +263,13 @@ class DaxRun:
             return "" if x is BLANK else "$" + format(f.rnd(x), ",")
         if fn == "ISFILTERED":
             t = args[0][1]
-            return any(c.startswith(t + "[") for c in ctx)
+            return (t in ctx) if args[0][0] == "col" else any(c.startswith(t + "[") for c in ctx)
+        if fn == "COALESCE":
+            for a in args:
+                v = ev(a)
+                if v is not BLANK:
+                    return v
+            return BLANK
         if fn in ("MAXX",):
             tab = self.table(args[0], env, ctx, row)
             vals = [self.ev(args[1], env, ctx, dict(row, **r)) for r in tab]
@@ -289,14 +297,14 @@ class DaxRun:
         if a[0] == "tablec":
             return self.ev(a, env, ctx, row)
         fn, args = a[1], a[2]
-        if fn == "VALUES":
+        if fn == "VALUES" and args[0][0] == "col":
             c = args[0][1]
             vals = sorted({r[self.cal_col[c]] for r in self.cal_rows if self._cal_ok(r, ctx)})
             return [{c: v} for v in vals]
+        if fn in ("VALUES", "ALL") and args[0][0] == "tbl":   # the calendar's rows the context leaves (ALL: every row)
+            return [{cn: r[col] for cn, col in self.cal_col.items()} for r in self.cal_rows if fn == "ALL" or self._cal_ok(r, ctx)]
         if fn == "FILTER":
-            base = args[0]
-            assert base[0] == "call" and base[1] == "ALL"
-            rows = [{cn: r[col] for cn, col in self.cal_col.items()} for r in self.cal_rows]
+            rows = self.table(args[0], env, ctx, row)
             return [r for r in rows if self.ev(args[1], env, ctx, dict(row, **r))]
         raise ValueError(fn)
 
@@ -322,11 +330,16 @@ class SankeyFlex(unittest.TestCase):
             self.assertEqual(got, "data:image/svg+xml;utf8," + f.svg(self.sk, m), m)
         got = run.run(self.dax, {month_col: {"2024-03", "2024-04"}})   # several months: the latest of them
         self.assertEqual(got, "data:image/svg+xml;utf8," + f.svg(self.sk, "2024-04"))
+        got = run.run(self.dax, {"'Calendar'[Calendar year]": {2025}})   # a year slicer: its latest complete month, not 2025-10
+        self.assertEqual(got, "data:image/svg+xml;utf8," + f.svg(self.sk, default))
+        got = run.run(self.dax, {"'Calendar'[Calendar year]": {2024}})
+        self.assertEqual(got, "data:image/svg+xml;utf8," + f.svg(self.sk, "2024-12"))
 
     def test_picture_is_a_valid_svg_inside_a_data_uri(self):
         for m in self.sk.months:
             s = f.svg(self.sk, m)
-            self.assertLess(len(s), 32000, m)          # stays well under the size image measures are known to handle
+            self.assertLess(len(s), 32000, m)
+            self.assertLess(f.svg_worst(self.sk, m), 30000, m)   # even with every part drawn: under a 32,766-character cap, if there is one
             self.assertNotIn("#", s)                   # a raw '#' ends a data URI
             ET.fromstring(f.readable_svg(s))           # well-formed once decoded
 
@@ -366,8 +379,13 @@ class SankeyFlex(unittest.TestCase):
         self.assertEqual(ws.find("table/view/aggregation").get("value"), "false")
         rows = gir["tables"][0]["rows"]
         self.assertEqual(sorted({r["frame"] for r in rows}), self.sk.months)
-        pal = {m.get("to") for m in ws.iter("map")}
-        self.assertEqual(pal, {r["color"] for r in rows})
+        pal = {m.find("bucket").text.strip('"'): m.get("to") for m in root.iter("map") if m.get("to")}
+        self.assertEqual(set(pal), {r["color"] for r in rows})            # every colour key is mapped...
+        self.assertTrue(all(k.split("|")[1] == v for k, v in pal.items()))  # ...to the hex it carries
+        ds = root.find("datasources/datasource")
+        self.assertIsNotNone(ds.find("style/style-rule/encoding[@type='palette']"))   # in the data source, where Desktop keeps it
+        z = [int(r["color"].split("|")[0]) for r in sorted(rows, key=lambda r: (r["frame"], r["shape"])) if r["frame"] == "2025-05"]
+        self.assertEqual(z, sorted(z))   # sorting by colour or by shape gives the same stacking
         shapes = {}
         for r in rows:
             shapes.setdefault(r["shape"], []).append(r)

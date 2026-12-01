@@ -976,7 +976,7 @@ def pbir_files(ir, report_folder, sm_folder, report=None):
             elif vals:
                 proj[val_role] = {"projections": vals}
             visual = {"visualType": vtype, "query": {"queryState": proj}, "drillFilterOtherVisuals": True}
-            if v["type"] == "line" and v.get("category"):   # months in order, whatever Desktop's default (review finding 5)
+            if (v["type"] == "line" or v.get("sort") == "category") and v.get("category"):   # months in order, whatever Desktop's default (review finding 5)
                 visual["query"]["sortDefinition"] = {"sort": [{"field": proj[cat_role]["projections"][0]["field"], "direction": "Ascending"}],
                                                      "isDefaultSort": True}
             if v.get("image"):   # a table showing an image measure: the picture's size in the grid

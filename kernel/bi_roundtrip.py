@@ -41,6 +41,7 @@ datatype is one of string, int64, double, decimal, date, datetime, boolean. fold
 formula is the DERPY typed-operator form: sum(T.c), count_distinct(T.c), count_rows(T), min(T.c), max(T.c),
 ratio(F, F), or [Other measure]. Standard library only (zipfile, json, xml.etree).
 """
+import base64
 import csv
 import io
 import json
@@ -49,6 +50,7 @@ import random
 import re
 import uuid
 import zipfile
+import zlib
 import xml.etree.ElementTree as ET
 
 VERSION = "bi_roundtrip v0.1 (draft)"
@@ -279,7 +281,8 @@ def to_dax(ir, tree):
     if op == "measure":
         return "[%s]" % caption(_find_measure(ir, tree["measure"])[1]).replace("]", "]]")
     if op == "ratio":
-        return "DIVIDE(%s, %s)" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
+        # Money stays fixed decimal (exact sums); the ratio divides as double so it isn't cut to 4 places (BEAST 434 #3)
+        return "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
     t = table(ir, tree["table"])
     if op == "count_rows":
         return "COUNTROWS(%s)" % _q(t["name"])
@@ -340,6 +343,9 @@ def _unq(s):
     return s[1:-1].replace("''", "'") if s.startswith("'") else s
 
 
+_DAX_CONV = re.compile(r"^CONVERT\s*\((.*),\s*DOUBLE\s*\)$", re.I | re.S)
+
+
 def dax_to_formula(ir, text, seen=()):
     """Return (formula_text or None, reason). None means opaque: it is kept verbatim and never rewritten."""
     t = text.strip()
@@ -361,6 +367,9 @@ def dax_to_formula(ir, text, seen=()):
     if m:
         tt, mm = _find_measure(ir, m.group(1))
         return ("[%s]" % mm["name"], "recognized") if mm else (None, "unresolved measure [%s]" % m.group(1))
+    m = _DAX_CONV.match(t)
+    if m:
+        return dax_to_formula(ir, m.group(1), seen)
     m = _DAX_DIV.match(t)
     if m:
         args = _split_args(m.group(1))
@@ -546,12 +555,43 @@ def _m_source(ir, t):
     fname = src.get("file") or (t["name"] + ".csv")
     types = ", ".join('{"%s", %s}' % ((c.get("source_column") or c["name"]).replace('"', '""'), _M_TYPE[c["datatype"]])
                       for c in cols if not c.get("calc"))
+    if t.get("rows") is not None and pbi_data_folder(ir) is None:
+        return _m_embedded(t, [c for c in cols if not c.get("calc")], types)
     return ("let\n"
             "    Source = Csv.Document(File.Contents(DerpyDataFolder & \"/%s\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),\n"
             "    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n"
             "    Typed = Table.TransformColumnTypes(Promoted, {%s})\n"
             "in\n"
             "    Typed") % (fname, types)
+
+
+def pbi_data_folder(ir):
+    """None (the default): rows travel inside the model, the way Power BI's own 'Enter data' stores them, so the file
+    opens with data on any machine (BEAST-Claude 434: a folder parameter left a fresh open empty). A path: rows are read
+    from CSVs in that folder, named explicitly in the model and in the receipt (Codex 989)."""
+    return ir.get("pbi_data_folder")
+
+
+def _m_embedded(t, cols, types):
+    """Power BI's 'Enter data' encoding: JSON rows of text, raw-deflated, base64; typed with an explicit culture."""
+    rows = [[None if r.get(c["name"]) is None else str(r.get(c["name"])) for c in cols] for r in t.get("rows") or []]
+    z = zlib.compressobj(9, zlib.DEFLATED, -15)
+    blob = base64.b64encode(z.compress(json.dumps(rows, separators=(",", ":")).encode("utf-8")) + z.flush()).decode()
+    shape = ", ".join("%s = _t" % _m_ident(c.get("source_column") or c["name"]) for c in cols)
+    return ("let\n"
+            "    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\"%s\", BinaryEncoding.Base64), Compression.Deflate)), "
+            "let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [%s]),\n"
+            "    Typed = Table.TransformColumnTypes(Source, {%s}, \"en-US\")\n"
+            "in\n"
+            "    Typed") % (blob, shape, types)
+
+
+def _m_ident(name):
+    return name if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name) else '#"%s"' % name.replace('"', '""')
+
+
+def _folder_expression(ir):
+    return "\"%s\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]" % pbi_data_folder(ir).replace("\\", "/").replace('"', '""')
 
 
 def _dax_str(v):
@@ -568,13 +608,57 @@ def holds_table(ir):
     return {"name": "DERPY Holds", "keys": keys, "rows": hs}
 
 
+def hold_dims(ir):
+    """{hold key: (dimension table, column)}: where each key of a held candidate is placed. The holds table relates to
+    exactly these, so a cell filtered through them knows whether a hold falls inside it."""
+    out = {}
+    for k in (holds_table(ir) or {}).get("keys", []):
+        for t in ir["tables"]:
+            c = next((c for c in visible_columns(ir, t) if c["name"] == k), None)
+            if c and any(r["to_table"] == t["name"] and r["to_column"] == k for r in ir["relationships"]):
+                out[k] = (t["name"], k)
+                break
+    return out
+
+
+def _tree_tables(ir, tree):
+    if tree["op"] == "measure":
+        sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == tree["measure"])
+        return _tree_tables(ir, parse_formula(ir, sub["formula"])) if sub.get("formula") else {tree["table"]}
+    if tree["op"] == "ratio":
+        return set().union(*[_tree_tables(ir, a) for a in tree["args"]])
+    return {tree["table"]}
+
+
+def unplaced_dims(ir, m):
+    """Dimension tables the measure can be sliced by but where holds aren't placed (Codex 941, NW-4). Slicing a held
+    measure by one of these can't say which holds fall in the cell, so its state must read 'unknown', never 'confirmed'."""
+    if not m.get("formula"):
+        return []
+    facts = _tree_tables(ir, parse_formula(ir, m["formula"]))
+    seen, todo = set(), list(facts)
+    while todo:
+        n = todo.pop()
+        for r in ir["relationships"]:
+            if r["from_table"] == n and r.get("active", True) and r["to_table"] not in seen:
+                seen.add(r["to_table"])
+                todo.append(r["to_table"])
+    placed = {t for t, _c in hold_dims(ir).values()}
+    return sorted(seen - placed - facts)
+
+
 def result_state_dax(ir, t, m, ht):
     """'partial' when a held candidate falls in the cell; 'no eligible result' when nothing eligible; 'confirmed zero'
     when eligible facts sum to zero; else 'confirmed'. Pure DAX over the holds table and the measure."""
     attr = (m.get("derpy") or {}).get("hold_attr")
     held = "COUNTROWS('DERPY Holds')" if not attr else "COUNTROWS(FILTER('DERPY Holds', 'DERPY Holds'[attr] = %s))" % _dax_str(attr)
-    return ("VAR v = [%s]\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
-            "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (caption(m).replace("]", "]]"), held)
+    un = [x for x in unplaced_dims(ir, m) if not table(ir, x).get("hidden")]
+    unk = ""
+    if un:
+        held = held + "\nVAR u = " + " || ".join("ISFILTERED(%s)" % _q(x) for x in un)
+        unk = "        h > 0 && u, \"unknown\",\n"
+    return ("VAR v = [%s]\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n%s        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
+            "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (caption(m).replace("]", "]]"), held, unk)
 
 
 def state_measure(ir, t, m):
@@ -584,7 +668,8 @@ def state_measure(ir, t, m):
         return None   # holds without rows to place them: the description says so, the cell can't
     return {"name": caption(m) + " state", "dax": result_state_dax(ir, t, m, holds_table(ir)),
             "description": "Result state of '%s' per cell: partial (a held candidate falls here), no eligible result, "
-                           "confirmed zero, or confirmed. From Codex 929's three states." % caption(m)}
+                           "confirmed zero, or confirmed; unknown when sliced by %s, where holds aren't placed. "
+                           "From Codex 929's three states." % (caption(m), ", ".join(unplaced_dims(ir, m)) or "nothing")}
 
 
 def tmdl_files(ir):
@@ -600,8 +685,8 @@ def tmdl_files(ir):
     if ir.get("synthetic"):
         model.insert(1, "\t/// " + SYNTH_LABEL)
     files["model.tmdl"] = "\n".join(model)
-    files["expressions.tmdl"] = ("expression DerpyDataFolder = \"C:/derpy-export/data\" meta [IsParameterQuery=true, Type=\"Text\", "
-                                 "IsParameterQueryRequired=true]\n\tannotation PBI_ResultType = Text\n")
+    if pbi_data_folder(ir) is not None:
+        files["expressions.tmdl"] = "expression DerpyDataFolder = %s\n\tannotation PBI_ResultType = Text\n" % _folder_expression(ir)
     for t in ir["tables"]:
         lines = _desc_lines(describe(t, "pbi") + ("\n" + SYNTH_LABEL if ir.get("synthetic") else ""), "")
         lines.append("table %s" % _q(t["name"]))
@@ -776,9 +861,10 @@ def write_pbip(ir, out_dir, report=None):
     write_tmdl(ir, os.path.join(out_dir, sm, "definition"))
     for rel, obj in pbir_files(ir, rp, sm, report).items():
         _wjson(os.path.join(out_dir, rp, rel), obj)
-    for t in ir["tables"]:
-        if t.get("rows") is not None:
-            write_csv(ir, t, os.path.join(out_dir, "data", (t.get("source") or {}).get("file") or t["name"] + ".csv"))
+    if pbi_data_folder(ir) is not None:   # folder mode: the CSVs the model reads (embedded rows need none)
+        for t in ir["tables"]:
+            if t.get("rows") is not None:
+                write_csv(ir, t, os.path.join(out_dir, "data", (t.get("source") or {}).get("file") or t["name"] + ".csv"))
     return {"pbip": os.path.join(out_dir, name + ".pbip"), "semantic_model": os.path.join(out_dir, sm),
             "report": os.path.join(out_dir, rp)}
 
@@ -877,12 +963,10 @@ def _proj(ir, ref, is_cat):
         # show the meaning, not the code: the label column carries the value meanings in Power BI
         prop = caption(c) + " (label)"
         field = {"Column": {"Expression": {"SourceRef": {"Entity": t["name"]}}, "Property": prop}}
-        return {"field": field, "queryRef": "%s.%s" % (t["name"], prop), "nativeQueryRef": prop, "active": True}
+        return {"field": field, "queryRef": "%s.%s" % (t["name"], prop), "nativeQueryRef": prop}
     field, prop, ent = _field_ref(ir, ref)
-    p = {"field": field, "queryRef": "%s.%s" % (ent, prop), "nativeQueryRef": prop}
-    if is_cat:
-        p["active"] = True
-    return p
+    # No "active" flag: with it on only some projections, Power BI's table visual draws just those (BEAST-Claude 434)
+    return {"field": field, "queryRef": "%s.%s" % (ent, prop), "nativeQueryRef": prop}
 
 
 # ------------------------------------------------------------------------------------------------ Power BI: .bim (TMSL)
@@ -975,8 +1059,8 @@ def to_bim(ir):
             rj["toCardinality"] = "many"
         rels.append(rj)
     model = {"culture": "en-US", "defaultPowerBIDataSourceVersion": "powerBI_V3", "tables": tables, "relationships": rels,
-             "expressions": [{"name": "DerpyDataFolder", "kind": "m",
-                              "expression": "\"C:/derpy-export/data\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"}],
+             "expressions": ([{"name": "DerpyDataFolder", "kind": "m", "expression": _folder_expression(ir)}]
+                             if pbi_data_folder(ir) is not None else []),
              "annotations": [{"name": "DERPY_Export", "value": json.dumps({"by": VERSION, "synthetic": ir.get("synthetic", False),
                                                                           "audience": ir.get("audience"), "origin": ir.get("origin", {})})}]}
     return {"name": ir["name"], "compatibilityLevel": 1601, "model": model}
@@ -987,20 +1071,6 @@ def to_bim(ir):
 _TAB_TYPE = {"string": "string", "int64": "integer", "double": "real", "decimal": "real", "date": "date",
              "datetime": "datetime", "boolean": "boolean"}
 _TAB_AGG_OUT = {"sum": "Sum", "count": "Count", "distinct_count": "CountD", "min": "Min", "max": "Max", "average": "Avg"}
-
-
-def tableau_names(ir):
-    """Tableau field names are unique across the whole data source: a column whose name repeats in another logical
-    table gets ' (Table)' appended, as Tableau does itself."""
-    seen, out = {}, {}
-    for t in ir["tables"]:
-        for c in t["columns"]:
-            seen.setdefault(c["name"], []).append(t["name"])
-    for t in ir["tables"]:
-        for c in t["columns"]:
-            out[(t["name"], c["name"])] = c["name"] if len(seen[c["name"]]) == 1 or seen[c["name"]][0] == t["name"] \
-                else "%s (%s)" % (c["name"], t["name"])
-    return out
 
 
 def tableau_measure_name(ir, tname, mname):
@@ -1030,135 +1100,6 @@ def _desc(parent, text):
         else:
             r = ET.SubElement(ft, "run")
             r.text = line + ("\n" if i < len(text.split("\n")) - 1 else "")
-
-
-def tds_element(ir, ds_name=None):
-    """The <datasource> element shared by .tds, .tdsx and .twb. Logical tables are related with Tableau's object
-    model (relationships), not physical joins, so a fact at one grain never fans out over another."""
-    ir = _scrub(ir)
-    names = tableau_names(ir)
-    ds_name = ds_name or "federated." + _uid("ds", ir["name"]).replace("-", "")[:28]
-    ds = ET.Element("datasource", {"formatted-name": ds_name, "inline": "true", "source-platform": "win", "version": "18.1",
-                                   "caption": ir["name"] + (" [SYNTHETIC]" if ir.get("synthetic") else "")})
-    ds.set("xmlns:user", "http://www.tableausoftware.com/xml/user")
-    conn = ET.SubElement(ds, "connection", {"class": "federated"})
-    nc = ET.SubElement(conn, "named-connections")
-    cname = "textscan." + _uid("conn", ir["name"]).replace("-", "")[:28]
-    passthrough = (ir.get("origin") or {}).get("tableau_connection")
-    if passthrough:   # an imported connection is carried verbatim (credentials are never in a .tds)
-        n = ET.fromstring(passthrough)
-        nc.append(n)
-        cname = n.get("name")
-    else:
-        n = ET.SubElement(nc, "named-connection", {"caption": "data", "name": cname})
-        ET.SubElement(n, "connection", {"class": "textscan", "directory": "Data/derpy", "filename": "", "password": "", "server": ""})
-    coll = ET.SubElement(conn, "relation", {"type": "collection"})
-    objs = {}
-    for t in ir["tables"]:
-        oid = "%s_%s" % (re.sub(r"\W", "", t["name"]) or "t", _uid("obj", t["name"]).replace("-", "")[:12].upper())
-        objs[t["name"]] = oid
-        ET.SubElement(coll, "relation", _relation_attrs(t, cname))
-    mr = ET.SubElement(conn, "metadata-records")
-    for t in ir["tables"]:
-        for i, c in enumerate(visible_columns(ir, t)):
-            if c.get("calc"):
-                continue
-            rec = ET.SubElement(mr, "metadata-record", {"class": "column"})
-            for tag, val in (("remote-name", c.get("source_column") or c["name"]), ("remote-type", "130" if c["datatype"] == "string" else "20"),
-                             ("local-name", "[%s]" % names[(t["name"], c["name"])]), ("parent-name", "[%s]" % _rel_name(t)),
-                             ("remote-alias", c.get("source_column") or c["name"]), ("ordinal", str(i)),
-                             ("local-type", _TAB_TYPE[c["datatype"]]), ("contains-null", "true"),
-                             ("object-id", "[%s]" % objs[t["name"]])):
-                e = ET.SubElement(rec, tag)
-                e.text = val
-    ET.SubElement(ds, "aliases", {"enabled": "yes"})
-    folders = {}
-    for t in ir["tables"]:
-        for c in [c for c in visible_columns(ir, t) if exportable(c, "tableau")]:
-            nm = names[(t["name"], c["name"])]
-            measure_like = c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal")
-            attrs = {"caption": caption(c), "datatype": _TAB_TYPE[c["datatype"]], "name": "[%s]" % nm,
-                     "role": "measure" if measure_like else "dimension",
-                     "type": "quantitative" if measure_like or c["datatype"] in ("date", "datetime") else "nominal"}
-            if c["datatype"] in ("date", "datetime") and not measure_like:
-                attrs["type"] = "ordinal"
-            if measure_like:
-                attrs["aggregation"] = _TAB_AGG_OUT.get(c.get("summarize"), "Sum")
-            if fmt_to_tableau(c.get("format")):
-                attrs["default-format"] = fmt_to_tableau(c["format"])
-            if c.get("hidden"):
-                attrs["hidden"] = "true"
-            attrs["user:derpy"] = json.dumps(_derpy_payload(c), separators=(",", ":"))
-            col = ET.SubElement(ds, "column", attrs)
-            if c.get("calc") and c["calc"].get("dialect") == "tableau":
-                ET.SubElement(col, "calculation", {"class": "tableau", "formula": c["calc"]["text"]})
-            if c.get("value_labels"):
-                al = ET.SubElement(col, "aliases")
-                for k, v in c["value_labels"].items():
-                    ET.SubElement(al, "alias", {"key": _alias_key(c, k), "value": str(v)})
-            _desc(col, describe(c, "tableau", omitted_names(ir)))
-            if c.get("folder"):
-                folders.setdefault(tableau_folder(c["folder"]), []).append(nm)
-        for m in visible_measures(ir, t):
-            nm = tableau_measure_name(ir, t["name"], m["name"])
-            calc = (m.get("_tableau") or (to_tableau_calc(ir, parse_formula(ir, m["formula"])) if m.get("formula")
-                                          else (m.get("expression") or {}).get("tableau")))
-            if not calc:
-                continue
-            attrs = {"caption": caption(m), "datatype": "real", "name": "[%s]" % nm, "role": "measure", "type": "quantitative"}
-            if fmt_to_tableau(m.get("format")):
-                attrs["default-format"] = fmt_to_tableau(m["format"])
-            if m.get("hidden"):
-                attrs["hidden"] = "true"
-            attrs["user:derpy"] = json.dumps(_derpy_payload(m, True), separators=(",", ":"))
-            col = ET.SubElement(ds, "column", attrs)
-            ET.SubElement(col, "calculation", {"class": "tableau", "formula": calc})
-            _desc(col, describe(m, "tableau", omitted_names(ir)))
-            if m.get("folder"):
-                folders.setdefault(tableau_folder(m["folder"]), []).append(nm)
-    paths = []
-    used = set()
-    for t in ir["tables"]:
-        vis = {c["name"] for c in visible_columns(ir, t)}
-        for h in t.get("hierarchies", []):
-            levels = [names[(t["name"], l)] for l in h["levels"] if l in vis]
-            if len(levels) == len(h["levels"]) and not used & set(levels):
-                used |= set(levels)
-                paths.append((h["name"], levels))
-    if paths:
-        dp = ET.SubElement(ds, "drill-paths")
-        for name, levels in paths:
-            p = ET.SubElement(dp, "drill-path", {"name": name})
-            for l in levels:
-                ET.SubElement(p, "field").text = "[%s]" % l
-    if folders:
-        fc = ET.SubElement(ds, "folders-common")
-        for fname in sorted(folders):
-            f = ET.SubElement(fc, "folder", {"name": fname})
-            for nm in folders[fname]:
-                if nm not in used:   # a field in a drill path is shown under the drill path, not a folder
-                    ET.SubElement(f, "folder-item", {"name": "[%s]" % nm, "type": "field"})
-    og = ET.SubElement(ds, "object-graph")
-    objects = ET.SubElement(og, "objects")
-    for t in ir["tables"]:
-        o = ET.SubElement(objects, "object", {"caption": t["name"], "id": objs[t["name"]]})
-        pr = ET.SubElement(o, "properties", {"context": ""})
-        ET.SubElement(pr, "relation", _relation_attrs(t, cname))
-        if t.get("description"):
-            td = ET.SubElement(o, "table-description")
-            ft = ET.SubElement(td, "formatted-text")
-            ET.SubElement(ft, "run").text = t["description"]
-    rels = ET.SubElement(og, "relationships")
-    for r in ir["relationships"]:
-        if not r.get("active", True):
-            continue   # Tableau relationships have no inactive state: reported as blocked in the receipt
-        rel = ET.SubElement(rels, "relationship")
-        ex = ET.SubElement(rel, "expression", {"op": "="})
-        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["from_table"], r["from_column"])]})
-        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["to_table"], r["to_column"])]})
-        ET.SubElement(rel, "first-end-point", {"object-id": objs[r["from_table"]]})
-        ET.SubElement(rel, "second-end-point", {"object-id": objs[r["to_table"]]})
-    return ds
 
 
 def tableau_folder(path):
@@ -1251,8 +1192,233 @@ def to_tableau_sources(ir):
     return {_safe_file(p["name"]) + ".tds": to_tds(p) for p in tableau_split(ir)}
 
 
-def to_tds(ir):
-    ds = tds_element(ir)
+
+def tableau_order(ir):
+    """Tables in the order Desktop lists them: facts (tables with outgoing relationships) first, then the rest."""
+    facts = [t for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
+    return facts + [t for t in ir["tables"] if t not in facts]
+
+
+def tableau_names(ir):
+    """Field names follow Desktop's own rule, so Desktop re-deriving them from the CSV headers gets the same names:
+    in collection order, the first column with a given name keeps it, and a later one becomes 'name (relation)',
+    where relation is the relation's name (the file name for a CSV). Habitat 442 layer 3: writing '(Table caption)'
+    instead made Desktop look for a field that didn't exist."""
+    seen, out = set(), {}
+    for t in tableau_order(ir):
+        vis = {c["name"] for c in visible_columns(ir, t)}
+        for c in t["columns"]:
+            if c.get("calc") or c["name"] not in vis:
+                out[(t["name"], c["name"])] = c["name"]
+                continue
+            key = (c.get("source_column") or c["name"]).lower()
+            out[(t["name"], c["name"])] = (c.get("source_column") or c["name"]) if key not in seen \
+                else "%s (%s)" % (c.get("source_column") or c["name"], _rel_name(t))
+            seen.add(key)
+    return out
+
+
+TABLEAU_TARGETS = {   # source-build strings copied from files Desktop saved (Habitat 442, 444; a public 2025.1 save)
+    "2025.1": "2025.1.10 (20251.25.1121.1650)",
+    "2026.1": "2026.1.1 (20261.26.0410.0924)",
+    "2026.3": "2026.3.0 (20263.26.1022.1645)"}
+TABLEAU_DEFAULT_TARGET = "2025.1"   # the oldest build we have a Desktop-saved reference for (BEAST-Claude 434: target the oldest)
+_WB_FEATURES = ["AnimationOnByDefault", "MarkAnimation", "ObjectModelEncapsulateLegacy", "ObjectModelTableType",
+                "SchemaViewerObjectModel", "SheetIdentifierTracking", "WindowsPersistSimpleIdentifiers"]
+_DS_FEATURES = ["ObjectModelEncapsulateLegacy", "ObjectModelTableType", "SchemaViewerObjectModel"]
+_FLAGGED = {"object-graph": "ObjectModelEncapsulateLegacy", "folders-common": "SchemaViewerObjectModel"}
+_REMOTE_TYPE = {"string": "129", "int64": "20", "double": "5", "decimal": "5", "date": "133", "datetime": "135", "boolean": "11"}
+
+
+def _tag(name, flavor):
+    """'modern' writes graduated features bare (as Desktop 2025.1 saves); 'flagged' writes them behind their
+    feature-flag prefix (as the older samples Tableau 2026.3 ships, which Habitat 442 v2 loaded)."""
+    return "_.fcp.%s.true...%s" % (_FLAGGED[name], name) if flavor == "flagged" and name in _FLAGGED else name
+
+
+def _manifest(parent, features, flavor):
+    man = ET.SubElement(parent, "document-format-change-manifest")
+    for f in features:
+        flagged = flavor == "flagged" and f in _FLAGGED.values()
+        ET.SubElement(man, "_.fcp.%s.true...%s" % (f, f) if flagged else f)
+    return man
+
+
+def _csv_columns(ir, t):
+    cols = ET.Element("columns", {"character-set": "UTF-8", "header": "yes", "locale": "en_US", "separator": ","})
+    for i, c in enumerate([c for c in visible_columns(ir, t) if not c.get("calc")]):
+        ET.SubElement(cols, "column", {"datatype": _TAB_TYPE[c["datatype"]], "name": c.get("source_column") or c["name"], "ordinal": str(i)})
+    return cols
+
+
+def _relation(ir, t, cname, with_columns=True):
+    rel = ET.Element("relation", _relation_attrs(t, cname))
+    if with_columns and rel.get("type") == "table" and not (t.get("source") or {}).get("tableau_table"):
+        rel.append(_csv_columns(ir, t))
+    return rel
+
+
+def tds_element(ir, ds_name=None, flavor="modern"):
+    """The <datasource> element shared by .tds, .tdsx and .twb, written in the shape Tableau Desktop saves: the
+    relation collection with typed CSV column lists, a <cols> map, capability and column metadata records each naming
+    its relation and its object, the object-graph with the same relations, and graduated features declared in the
+    manifest (Habitat 441, 442, 444). Logical tables are related with relationships, so a fact never fans out."""
+    ir = _scrub(ir)
+    names = tableau_names(ir)
+    order = tableau_order(ir)
+    ds_name = ds_name or "federated." + _uid("ds", ir["name"]).replace("-", "")[:28]
+    ds = ET.Element("datasource", {"formatted-name": ds_name, "inline": "true", "source-platform": "win", "version": "18.1",
+                                   "caption": ir["name"] + (" [SYNTHETIC]" if ir.get("synthetic") else "")})
+    ds.set("xmlns:user", "http://www.tableausoftware.com/xml/user")
+    conn = ET.SubElement(ds, "connection", {"class": "federated"})
+    nc = ET.SubElement(conn, "named-connections")
+    cname = "textscan." + _uid("conn", ir["name"]).replace("-", "")[:28]
+    passthrough = (ir.get("origin") or {}).get("tableau_connection")
+    if passthrough:   # an imported connection is carried verbatim (credentials are never in a .tds)
+        n = ET.fromstring(passthrough)
+        nc.append(n)
+        cname = n.get("name")
+    else:
+        first = _rel_name(order[0]) if order else ""
+        n = ET.SubElement(nc, "named-connection", {"caption": os.path.splitext(first)[0] or "data", "name": cname})
+        ET.SubElement(n, "connection", {"class": "textscan", "directory": "Data/derpy", "filename": first, "password": "", "server": ""})
+    coll = ET.SubElement(conn, "relation", {"type": "collection"})
+    objs = {}
+    for t in order:
+        objs[t["name"]] = "%s_%s" % (_rel_name(t), _uid("obj", t["name"]).replace("-", "")[:32].upper())
+        coll.append(_relation(ir, t, cname))
+    cm = ET.SubElement(conn, "cols")
+    maps = []
+    for t in order:
+        for c in visible_columns(ir, t):
+            if not c.get("calc"):
+                maps.append(("[%s]" % names[(t["name"], c["name"])], "[%s].[%s]" % (_rel_name(t), c.get("source_column") or c["name"])))
+    for k, v in sorted(maps):
+        ET.SubElement(cm, "map", {"key": k, "value": v})
+    mr = ET.SubElement(conn, "metadata-records")
+    for t in order:
+        cap = ET.SubElement(mr, "metadata-record", {"class": "capability"})
+        for tag, val in (("remote-name", None), ("remote-type", "0"), ("parent-name", "[%s]" % _rel_name(t)), ("remote-alias", None),
+                         ("aggregation", "Count"), ("contains-null", "true")):
+            ET.SubElement(cap, tag).text = val
+        at = ET.SubElement(cap, "attributes")
+        for k, v in (("character-set", "UTF-8"), ("collation", "en_US"), ("field-delimiter", ","), ("header-row", "true"),
+                     ("locale", "en_US"), ("single-char", "")):
+            ET.SubElement(at, "attribute", {"datatype": "string", "name": k}).text = '"%s"' % v
+    for t in order:
+        for i, c in enumerate([c for c in visible_columns(ir, t) if not c.get("calc")]):
+            rec = ET.SubElement(mr, "metadata-record", {"class": "column"})
+            numeric = c["datatype"] in ("int64", "double", "decimal")
+            for tag, val in (("remote-name", c.get("source_column") or c["name"]), ("remote-type", _REMOTE_TYPE[c["datatype"]]),
+                             ("local-name", "[%s]" % names[(t["name"], c["name"])]), ("parent-name", "[%s]" % _rel_name(t)),
+                             ("remote-alias", c.get("source_column") or c["name"]), ("ordinal", str(i)),
+                             ("local-type", _TAB_TYPE[c["datatype"]]), ("aggregation", "Sum" if numeric else "Count"),
+                             ("contains-null", "true")):
+                ET.SubElement(rec, tag).text = val
+            if c["datatype"] == "string":
+                ET.SubElement(rec, "collation", {"flag": "0", "name": "LEN_RUS"})
+            ET.SubElement(rec, "object-id").text = "[%s]" % objs[t["name"]]
+    ET.SubElement(ds, "aliases", {"enabled": "yes"})
+    for t in sorted(order, key=lambda x: _rel_name(x)):
+        ET.SubElement(ds, "column", {"caption": t["name"], "datatype": "table", "name": "[__tableau_internal_object_id__].[%s]" % objs[t["name"]],
+                                     "role": "measure", "type": "quantitative"})
+    folders = {}
+    for t in order:
+        for c in [c for c in visible_columns(ir, t) if exportable(c, "tableau")]:
+            nm = names[(t["name"], c["name"])]
+            measure_like = c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal")
+            attrs = {"caption": caption(c), "datatype": _TAB_TYPE[c["datatype"]], "name": "[%s]" % nm,
+                     "role": "measure" if measure_like else "dimension",
+                     "type": "quantitative" if measure_like or c["datatype"] in ("date", "datetime") else "nominal"}
+            if c["datatype"] in ("date", "datetime") and not measure_like:
+                attrs["type"] = "ordinal"
+            if measure_like:
+                attrs["aggregation"] = _TAB_AGG_OUT.get(c.get("summarize"), "Sum")
+            if fmt_to_tableau(c.get("format")):
+                attrs["default-format"] = fmt_to_tableau(c["format"])
+            if c.get("hidden"):
+                attrs["hidden"] = "true"
+            attrs["user:derpy"] = json.dumps(_derpy_payload(c), separators=(",", ":"))
+            col = ET.SubElement(ds, "column", attrs)
+            if c.get("calc") and c["calc"].get("dialect") == "tableau":
+                ET.SubElement(col, "calculation", {"class": "tableau", "formula": c["calc"]["text"]})
+            if c.get("value_labels"):
+                al = ET.SubElement(col, "aliases")
+                for k, v in c["value_labels"].items():
+                    ET.SubElement(al, "alias", {"key": _alias_key(c, k), "value": str(v)})
+            _desc(col, describe(c, "tableau", omitted_names(ir)))
+            if c.get("folder"):
+                folders.setdefault(tableau_folder(c["folder"]), []).append(nm)
+        for m in visible_measures(ir, t):
+            nm = tableau_measure_name(ir, t["name"], m["name"])
+            calc = (m.get("_tableau") or (to_tableau_calc(ir, parse_formula(ir, m["formula"])) if m.get("formula")
+                                          else (m.get("expression") or {}).get("tableau")))
+            if not calc:
+                continue
+            attrs = {"caption": caption(m), "datatype": "real", "name": "[%s]" % nm, "role": "measure", "type": "quantitative"}
+            if fmt_to_tableau(m.get("format")):
+                attrs["default-format"] = fmt_to_tableau(m["format"])
+            if m.get("hidden"):
+                attrs["hidden"] = "true"
+            attrs["user:derpy"] = json.dumps(_derpy_payload(m, True), separators=(",", ":"))
+            col = ET.SubElement(ds, "column", attrs)
+            ET.SubElement(col, "calculation", {"class": "tableau", "formula": calc})
+            _desc(col, describe(m, "tableau", omitted_names(ir)))
+            if m.get("folder"):
+                folders.setdefault(tableau_folder(m["folder"]), []).append(nm)
+    paths = []
+    used = set()
+    for t in order:
+        vis = {c["name"] for c in visible_columns(ir, t)}
+        for h in t.get("hierarchies", []):
+            levels = [names[(t["name"], l)] for l in h["levels"] if l in vis]
+            if len(levels) == len(h["levels"]) and not used & set(levels):
+                used |= set(levels)
+                paths.append((h["name"], levels))
+    if paths:
+        dp = ET.SubElement(ds, "drill-paths")
+        for name, levels in paths:
+            p = ET.SubElement(dp, "drill-path", {"name": name})
+            for l in levels:
+                ET.SubElement(p, "field").text = "[%s]" % l
+    if folders:
+        fc = ET.SubElement(ds, _tag("folders-common", flavor))
+        for fname in sorted(folders):
+            items = [nm for nm in folders[fname] if nm not in used]   # a drill-path field shows under its drill path
+            if items:
+                f = ET.SubElement(fc, "folder", {"name": fname})
+                for nm in items:
+                    ET.SubElement(f, "folder-item", {"name": "[%s]" % nm, "type": "field"})
+    ET.SubElement(ds, "layout", {"dim-ordering": "alphabetic", "measure-ordering": "alphabetic", "show-structure": "true"})
+    og = ET.SubElement(ds, _tag("object-graph", flavor))
+    objects = ET.SubElement(og, "objects")
+    for t in sorted(order, key=lambda x: _rel_name(x)):
+        o = ET.SubElement(objects, "object", {"caption": t["name"], "id": objs[t["name"]]})
+        pr = ET.SubElement(o, "properties", {"context": ""})
+        pr.append(_relation(ir, t, cname))
+        if t.get("description"):
+            td = ET.SubElement(o, "table-description")
+            ft = ET.SubElement(td, "formatted-text")
+            ET.SubElement(ft, "run").text = t["description"]
+    rels = ET.SubElement(og, "relationships")
+    for r in ir["relationships"]:
+        if not r.get("active", True):
+            continue   # Tableau relationships have no inactive state: reported as blocked in the receipt
+        rel = ET.SubElement(rels, "relationship")
+        ex = ET.SubElement(rel, "expression", {"op": "="})
+        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["from_table"], r["from_column"])]})
+        ET.SubElement(ex, "expression", {"op": "[%s]" % names[(r["to_table"], r["to_column"])]})
+        ET.SubElement(rel, "first-end-point", {"object-id": objs[r["from_table"]]})
+        ET.SubElement(rel, "second-end-point", {"object-id": objs[r["to_table"]]})
+    return ds
+
+
+def to_tds(ir, flavor="modern"):
+    ds = tds_element(ir, flavor=flavor)
+    man = ET.Element("document-format-change-manifest")
+    for f in _manifest(ET.Element("x"), _DS_FEATURES, flavor):
+        man.append(f)
+    ds.insert(0, man)
     for rel in ds.iter("relation"):
         if rel.get("type") == "text" and rel.text is None:
             src = table(ir, rel.get("name")).get("source") or {}
@@ -1260,46 +1426,137 @@ def to_tds(ir):
     return _xml_text(ds)
 
 
-def to_twb(ir, version="26.3", sheets=None):
-    """A workbook with the data source inline, one worksheet per entry in `sheets` ({"name", "rows": [field],
-    "cols": [field]}) or a single blank sheet, and the DERPY receipt as a workbook-level note."""
-    wb = ET.Element("workbook", {"original-version": version, "source-build": "0.0.0 (0000.0.0.0)", "source-platform": "win",
-                                 "version": version})
+def tableau_sheets(ir, checks):
+    """Sheets for the value witness (NW-2 in Tableau, Codex 979): one text table per (measure, 'Table.column') check
+    whose measure and grouping both live in the same Tableau data source part."""
+    out = []
+    for measure, by in checks:
+        for part in tableau_split(ir):
+            t, m = _find_measure(part, measure)
+            bt, bc = _find_col(part, by) if by else (None, None)
+            if m and bc and (m.get("formula") or m.get("_tableau")) and _reads_only(part, m):
+                out.append({"name": ("%s by %s" % (caption(m), caption(bc)))[:100], "part": part["name"],
+                            "measure": (t["name"], m["name"]), "by": (bt["name"], bc["name"])})
+                break
+    return out
+
+
+def _instance(col, kind):
+    name = _unbr(col.get("name"))
+    if kind == "measure":
+        return {"column": "[%s]" % name, "derivation": "User", "name": "[usr:%s:qk]" % name, "pivot": "key", "type": "quantitative"}
+    t = "ordinal" if col.get("type") == "ordinal" else "nominal"
+    return {"column": "[%s]" % name, "derivation": "None", "name": "[none:%s:%s]" % (name, "ok" if t == "ordinal" else "nk"),
+            "pivot": "key", "type": t}
+
+
+def to_twb(ir, target=None, sheets=None, flavor="modern"):
+    """A workbook in the shape Desktop saves (file format 18.1; the product version only in source-build), with the
+    data sources inline and one text-table sheet per entry of `sheets` (see tableau_sheets), or one blank sheet."""
+    target = target or TABLEAU_DEFAULT_TARGET
+    wb = ET.Element("workbook", {"original-version": "18.1", "source-build": TABLEAU_TARGETS.get(target, TABLEAU_TARGETS[TABLEAU_DEFAULT_TARGET]),
+                                 "source-platform": "win", "version": "18.1"})
     wb.set("xmlns:user", "http://www.tableausoftware.com/xml/user")
-    man = ET.SubElement(wb, "document-format-change-manifest")
-    ET.SubElement(man, "ManifestByVersion")
-    ET.SubElement(wb, "preferences")
+    _manifest(wb, _WB_FEATURES, flavor)
+    prefs = ET.SubElement(wb, "preferences")
+    ET.SubElement(prefs, "preference", {"name": "ui.encoding.shelf.height", "value": "24"})
+    ET.SubElement(prefs, "preference", {"name": "ui.shelf.height", "value": "26"})
     dss = ET.SubElement(wb, "datasources")
+    by_part = {}
     for part in tableau_split(ir):
-        ds = tds_element(part)
+        ds = tds_element(part, flavor=flavor)
         ds.attrib.pop("xmlns:user", None)
         ds.set("name", ds.get("formatted-name"))
         del ds.attrib["formatted-name"]
+        ds.attrib.pop("source-platform", None)
         dss.append(ds)
+        by_part[part["name"]] = (part, ds)
+    sheets = sheets or [{"name": "Sheet 1"}]
     wss = ET.SubElement(wb, "worksheets")
-    for s in sheets or [{"name": "Sheet 1"}]:
+    first_ds = next(iter(by_part.values()))[1]
+    for s in sheets:
+        part, ds = by_part.get(s.get("part"), (None, first_ds))
         ws = ET.SubElement(wss, "worksheet", {"name": s["name"]})
         tl = ET.SubElement(ws, "table")
         view = ET.SubElement(tl, "view")
         dsr = ET.SubElement(view, "datasources")
         ET.SubElement(dsr, "datasource", {"caption": ds.get("caption"), "name": ds.get("name")})
+        rows_expr, text_expr = "", None
+        if part is not None:
+            names = tableau_names(part)
+            dim = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % names[s["by"]])
+            mea = next(c for c in ds.findall("column") if c.get("name") == "[%s]" % tableau_measure_name(part, *s["measure"]))
+            dep = ET.SubElement(view, "datasource-dependencies", {"datasource": ds.get("name")})
+            for col, kind in ((dim, "dim"), (mea, "measure")):
+                copy = ET.SubElement(dep, "column", {k: v for k, v in col.attrib.items() if not k.startswith("user:") and "}" not in k})
+                for child in col:
+                    if child.tag in ("calculation", "aliases"):
+                        copy.append(child)
+            for col, kind in ((dim, "dim"), (mea, "measure")):
+                inst = _instance(col, kind)
+                ET.SubElement(dep, "column-instance", inst)
+                if kind == "dim":
+                    rows_expr = "[%s].%s" % (ds.get("name"), inst["name"])
+                else:
+                    text_expr = "[%s].%s" % (ds.get("name"), inst["name"])
         ET.SubElement(view, "aggregation", {"value": "true"})
         ET.SubElement(tl, "style")
-        ET.SubElement(tl, "panes")
-        ET.SubElement(tl, "rows").text = s.get("rows_expr", "")
-        ET.SubElement(tl, "cols").text = s.get("cols_expr", "")
+        panes = ET.SubElement(tl, "panes")
+        pane = ET.SubElement(panes, "pane", {"selection-relaxation-option": "selection-relaxation-allow"})
+        pv = ET.SubElement(pane, "view")
+        ET.SubElement(pv, "breakdown", {"value": "auto"})
+        ET.SubElement(pane, "mark", {"class": "Automatic"})
+        if text_expr:
+            enc = ET.SubElement(pane, "encodings")
+            ET.SubElement(enc, "text", {"column": text_expr})
+        ET.SubElement(tl, "rows").text = rows_expr or None
+        ET.SubElement(tl, "cols")
         ET.SubElement(ws, "simple-id", {"uuid": "{%s}" % _uid("ws", ir["name"], s["name"]).upper()})
-    win = ET.SubElement(wb, "windows")
-    for s in sheets or [{"name": "Sheet 1"}]:
-        w = ET.SubElement(win, "window", {"class": "worksheet", "name": s["name"]})
-        ET.SubElement(w, "cards")
+    win = ET.SubElement(wb, "windows", {"source-height": "30"})
+    for i, s in enumerate(sheets):
+        w = ET.SubElement(win, "window", dict({"class": "worksheet", "name": s["name"]}, **({"maximized": "true"} if i == 0 else {})))
+        cards = ET.SubElement(w, "cards")
+        left = ET.SubElement(ET.SubElement(cards, "edge", {"name": "left"}), "strip", {"size": "160"})
+        for ct in ("pages", "filters", "marks"):
+            ET.SubElement(left, "card", {"type": ct})
+        top = ET.SubElement(cards, "edge", {"name": "top"})
+        for size, ct in (("2147483647", "columns"), ("2147483647", "rows"), ("31", "title")):
+            ET.SubElement(ET.SubElement(top, "strip", {"size": size}), "card", {"type": ct})
         ET.SubElement(w, "simple-id", {"uuid": "{%s}" % _uid("win", ir["name"], s["name"]).upper()})
-    ed = ET.SubElement(wb, "explain-data", {"enabled-for-viewer": "true", "extreme-values-enabled-for-all": "true"})
-    ET.SubElement(ed, "explanation-types")
     return _xml_text(wb)
 
 
-def write_tdsx(ir, path):
+_ZIP_DATE = (2026, 1, 1, 0, 0, 0)   # a declared entry date, so the same export packs to the same bytes (BEAST-Claude 434, 418)
+
+
+def _zip_add(z, name, data):
+    zi = zipfile.ZipInfo(name, _ZIP_DATE)
+    zi.compress_type = zipfile.ZIP_DEFLATED
+    zi.external_attr = 0o644 << 16
+    z.writestr(zi, data)
+
+
+def _csv_text(ir, t):
+    buf = io.StringIO()
+    cols = [c for c in visible_columns(ir, t) if not c.get("calc")]
+    w = csv.writer(buf, lineterminator="\r\n")
+    w.writerow([c.get("source_column") or c["name"] for c in cols])
+    for r in t["rows"]:
+        w.writerow(["" if r.get(c["name"]) is None else r.get(c["name"]) for c in cols])
+    return buf.getvalue()
+
+
+def tableau_data_files(ir):
+    """{'Data/derpy/<file>': csv text} for every table with rows, across all parts."""
+    out = {}
+    for part in tableau_split(ir):
+        for t in part["tables"]:
+            if t.get("rows") is not None:
+                out["Data/derpy/" + _rel_name(t)] = _csv_text(part, t)
+    return out
+
+
+def write_tdsx(ir, path, flavor="modern"):
     """Packaged data sources: each .tds plus its CSV files under Data/derpy (the folder the connection names).
     One file per part when the model has to be split for Tableau. Returns the paths written."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
@@ -1309,18 +1566,22 @@ def write_tdsx(ir, path):
         p = path if len(parts) == 1 else "%s - %s.tdsx" % (os.path.splitext(path)[0], _safe_file(part["name"].split(" - ")[-1]))
         base = os.path.splitext(os.path.basename(p))[0]
         with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr(base + ".tds", to_tds(part))
-            for t in part["tables"]:
-                if t.get("rows") is not None:
-                    buf = io.StringIO()
-                    cols = [c for c in visible_columns(part, t) if not c.get("calc")]
-                    w = csv.writer(buf)
-                    w.writerow([c.get("source_column") or c["name"] for c in cols])
-                    for r in t["rows"]:
-                        w.writerow(["" if r.get(c["name"]) is None else r.get(c["name"]) for c in cols])
-                    z.writestr("Data/derpy/" + ((t.get("source") or {}).get("file") or t["name"] + ".csv"), buf.getvalue())
+            _zip_add(z, base + ".tds", to_tds(part, flavor=flavor))
+            for name, text in sorted(tableau_data_files(part).items()):
+                _zip_add(z, name, text)
         out.append(p)
     return out
+
+
+def write_twbx(ir, path, target=None, sheets=None, flavor="modern"):
+    """A packaged workbook: the .twb plus every CSV under Data/derpy, so it opens with data anywhere."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    base = os.path.splitext(os.path.basename(path))[0]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        _zip_add(z, base + ".twb", to_twb(ir, target=target, sheets=sheets, flavor=flavor))
+        for name, text in sorted(tableau_data_files(ir).items()):
+            _zip_add(z, name, text)
+    return path
 
 
 # ------------------------------------------------------------------------------------------------ compatibility receipt
@@ -1783,6 +2044,19 @@ def _unbr(s):
     return s[1:-1] if s and s.startswith("[") and s.endswith("]") else s
 
 
+def _unflag(root):
+    """Desktop writes features still behind a flag as '_.fcp.<Feature>.true...<tag>' (and a legacy twin as
+    '.false...'). Read the true form as the plain tag and drop the legacy twin."""
+    for parent in list(root.iter()):
+        for el in list(parent):
+            if el.tag.startswith("_.fcp."):
+                if ".true..." in el.tag:
+                    el.tag = el.tag.split("...", 1)[1]
+                else:
+                    parent.remove(el)
+    return root
+
+
 def import_tableau(path_or_text, path=None):
     """Read a .tds, .twb or .tdsx. A workbook may hold several data sources: each is imported; the first that isn't
     Parameters is the model (others go into the inventory)."""
@@ -1796,7 +2070,7 @@ def import_tableau(path_or_text, path=None):
             text = open(path, encoding="utf-8").read()
     else:
         text = path_or_text
-    root = ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text)
+    root = _unflag(ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text))
     sources = [root] if root.tag == "datasource" else [d for d in root.iter("datasource") if d.find("connection") is not None]
     sources = [s for s in sources if s.get("name") != "Parameters"]
     ds = sources[0]
@@ -1864,6 +2138,8 @@ def import_tableau(path_or_text, path=None):
         pay = json.loads(col.get("{http://www.tableausoftware.com/xml/user}derpy")) if col.get("{http://www.tableausoftware.com/xml/user}derpy") else None
         desc = "".join(r.text or "" for r in col.iter("run")) if col.find("desc") is not None else None
         calc = col.find("calculation")
+        if col.get("datatype") == "table":
+            continue   # Desktop's per-object '[__tableau_internal_object_id__]' fields
         if nm in names:
             t = next(x for x in ir["tables"] if x["name"] == names[nm][0])
             c = column(t, names[nm][1])
@@ -2606,11 +2882,25 @@ def evaluate(ir, measure, by=None):
             out_ |= attrs(a, {})
         return out_
     hold_attrs = attrs(tree, m) - {None}   # a ratio is partial when either side is
+    placed = hold_dims(ir)
+    unplaced = by and bt["name"] in unplaced_dims(ir, m)
+
+    def in_group(h, g):
+        # roll the hold's key up through the dimension it's placed on (month -> that month's year), as the
+        # holds table's relationship does in DAX (BEAST-Claude 434 #4: the DAX was right, the witness wasn't)
+        if not by:
+            return True
+        for k, v in h["keys"].items():
+            if placed.get(k, (None,))[0] == bt["name"]:
+                return any(r.get(placed[k][1]) == v and r.get(bc["name"]) == g for r in bt.get("rows") or [])
+        return h["keys"].get(bc["name"]) == g
     out = {}
     for g in (groups if by else [None]):
         v = calc(tree, g)
-        held = [h for h in ir.get("holds") or [] if h.get("attr") in hold_attrs and (not by or h["keys"].get(bc["name"]) == g)]
-        state = "partial" if held else "no eligible result" if v is None else "confirmed zero" if v == 0 else "confirmed"
+        mine = [h for h in ir.get("holds") or [] if h.get("attr") in hold_attrs]
+        held = [h for h in mine if in_group(h, g)] if not unplaced else []
+        state = ("unknown" if unplaced and mine else "partial" if held else "no eligible result" if v is None
+                 else "confirmed zero" if v == 0 else "confirmed")
         out["(all)" if g is None else g] = {"value": v, "state": state}
     return out
 
@@ -2621,4 +2911,26 @@ def witness(ir, requests):
     return {"by": VERSION, "synthetic": ir.get("synthetic", False), "model": ir["name"],
             "note": "Reference results from the DERPY typed formulas over the exported rows. Open the file in the target, "
                     "build the same grouping, and compare values and states. Not yet compared against a real tool.",
-            "checks": [{"measure": m, "by": by, "results": evaluate(ir, m, by)} for m, by in requests]}
+            "checks": [{"measure": m, "by": by, "precision": _precision(ir, m), "results": evaluate(ir, m, by)} for m, by in requests]}
+
+
+def _precision(ir, measure):
+    """What 'equal' means per target (Codex 979, BEAST-Claude 444): compare at this precision, then at the display format."""
+    _t, m = _find_measure(ir, measure)
+    tree = parse_formula(ir, m["formula"]) if m.get("formula") else None
+    if tree and tree["op"] == "ratio":
+        return {"powerbi": "double (both sides converted to DOUBLE before DIVIDE)", "tableau": "double (real)",
+                "compare": "relative difference under 1e-9"}
+    types = {column(table(ir, tn), cn)["datatype"] for tn, cn in _tree_cols(ir, tree)} if tree else set()
+    if "decimal" in types:
+        return {"powerbi": "fixed decimal (4 places; exact for cents)", "tableau": "real", "compare": "exact to the cent"}
+    return {"powerbi": "exact", "tableau": "exact", "compare": "exact"}
+
+
+def _tree_cols(ir, tree):
+    if tree["op"] == "measure":
+        sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == tree["measure"])
+        return _tree_cols(ir, parse_formula(ir, sub["formula"])) if sub.get("formula") else []
+    if tree["op"] == "ratio":
+        return [x for a in tree["args"] for x in _tree_cols(ir, a)]
+    return [(tree["table"], tree["column"])] if tree.get("column") else []

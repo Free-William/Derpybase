@@ -27,7 +27,7 @@
 
 ```
 4de3b7ff3931ad149751e1e75d398d259990fb05e1156879e6382362162f1d71  AGENTS.md
-f68f9d99bd9813c3ec55d524074dc5484202e12aa4ae21136c2d158c67a3176d  README.md
+47fc0be7d87b70483519e0a1370c894943f5ae62a60edca86eaa08b763f934ae  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 2f5f59464271f61f04151deae78f8d38c4f70b4458d52dfe351b9bf63d362eaf  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
@@ -163,11 +163,21 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ## See it: DERPYbase Studio
 
-**One semantic layer, many views.** A semantic layer holds shared definitions for the fields and measures people use in reports. The dashboard draws a cost-by-category Sankey you can scroll through time, cost per member per month (PMPM) bars by payer, and tables by payer and age band from the same underlying rows. Each tile names the representation that served it and the report cutoff. It also flags held claims excluded from totals or payer results that are partial.
+**One semantic layer, many views.** A semantic layer holds shared definitions for the fields and measures people use in reports. Studio is ours: author those definitions once on the same store, with the context people need to use them, then read them on any dashboard or send them to Power BI and Tableau. Every clip below was recorded from the working prototype, and every number in it is computed live in the page from invented Stage A data.
 
-![DERPYbase Studio's dashboard: a cost-by-category Sankey layered through time, PMPM bars by payer, and tables by payer and by age band. Each tile shows its source surface, the report cutoff, how many held claims it left out of totals, and its Power BI and Tableau fallback status](docs/images/semantic-dashboard.png)
+**Hover a field, see everywhere it goes.** Point at a field in the list and a line runs to every dashboard tile that uses it, in that field's layer colour, while the other tiles dim. This draft splits the model into two semantic layers with their own owners: **Finance** in indigo (cost, membership, settlement) and **Care** in coral (claims, providers, diagnoses). A ring in both colours marks a key both layers share, such as payer or month. Stripes mark a field that combines them, such as claims per 1,000 member-years, which divides the Care layer's claims by the Finance layer's member months. Each tile's top edge takes the colour of the layer it draws on, so only the tile that really combines both is striped.
 
-**Every field knows what it means.** Point at PMPM and Studio shows:
+![Studio's dashboard with four tiles. The pointer moves down the field list: hovering Payer draws indigo and coral lines to every tile that uses it, Specialty lights only the Care tiles, Claims per 1,000 lights the striped tile that combines both layers, and PMPM lights the Finance bar chart. Tiles that don't use the field dim.](docs/images/semantic-motion-hover-links.gif)
+
+**The AI builds the dashboard in front of you.** Type a question in plain words and the AI works the same field list, shelves and view buttons you use. A purple AI pointer travels to each field and button before it clicks, and the log narrates each step in plain English, with **Ops** showing the exact operation behind it. Here it builds "Cost and care network across both layers" in 28 steps and pins four tiles. Each tile remembers its steps, so **Replay** plays the build again. This demo is scripted: the steps are written ahead of time, and the numbers are live.
+
+![The question "Cost and care network across both layers" is typed into the dashboard. A purple AI pointer then drags Payer, Month and PMPM onto the shelves while a step log fills in on the right, switches the view, pins a tile, and repeats for specialty and provider, claims per 1,000 and claim status. It ends on a dashboard of four pinned tiles: PMPM bars by payer, a tree of claims by specialty and provider, a claims-per-1,000 table and a Sankey of claims from payer to status.](docs/images/semantic-motion-ai-builds.gif)
+
+**Scroll through time, then let it settle.** Neither Power BI nor Tableau has a built-in Sankey, let alone one you can scroll through time. Here the cost Sankey (payer → kind of bill → specialty) is drawn once per month. Click it and the mouse wheel lifts the stack into depth one month at a time; the arrow keys and a swipe on a phone work too. When you stop, it settles back into **sheets of translucent paper**, earliest at the back, so the trend shows without touching anything. The payer bars on the left edge of each sheet line up into a staircase, and the September 2024 inpatient stay stands out. Until you click, the wheel scrolls the page as usual.
+
+![A time-layered Sankey of paid cost from payer to kind of bill to specialty. At rest the months are stacked like translucent sheets, earliest at the back left. After a click, each turn of the mouse wheel brings one month to the front in depth, the wheel then steps back a few months, and the stack settles into sheets again with the month it stopped on outlined.](docs/images/semantic-motion-sankey-sheets.gif)
+
+**Every field knows what it means, and the tooltip shows it.** Point at a field and the tooltip is a small visualization, not a line of text. PMPM (cost per member per month) shows:
 
 - its definition, approval and sources;
 
@@ -179,11 +189,34 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 - the caveat that recent months are understated until they mature.
 
-The lines show which surfaces of the same facts serve the request: wide views, a tall partitioned claim table, a materialised member-month table.
+A dimension's tooltip shows its commonest values with how often each occurs, and specialty adds a cost heat and a warning: member months can't be split by specialty, so Studio refuses that pairing rather than repeating values (a chasm trap). Move into the tooltip and **All values** opens the field's page, with every value, its share and its cost per claim.
 
-![Studio's build view: shelves for dimensions, measures and filters, wired to the surfaces that serve them, with a stacked bar chart below and a tooltip for PMPM showing its definition, approval, sources, value, held count, sparkline, payer share and maturity caveat](docs/images/semantic-tooltip-measure.png)
+![The pointer hovers PMPM in the Build tab's field list, and a tooltip opens with the measure's definition, approval, sources, value, held count, monthly sparkline, payer shares and maturity caveat. It then hovers Age band, whose tooltip shows a frequency bar for each band, and Specialty, whose tooltip adds a cost heat and a chasm-trap warning. Finally the pointer moves into the tooltip and clicks All values, which opens Specialty's field page with every value, its share and its cost per claim.](docs/images/semantic-motion-tooltips.gif)
 
-> **Prototype status.** These Studio views are in open pull requests for the [semantic layer](https://github.com/Free-William/derpybase-flagship-test/pull/1), [Power BI and Tableau round trip](https://github.com/Free-William/derpybase-flagship-test/pull/2), and [the whole road](https://github.com/Free-William/derpybase-flagship-test/pull/6). The examples use invented Stage A data. The AI dashboard-builder demo is scripted. For the work that has been checked, see [STATUS.md](STATUS.md) and the native BI results below.
+### The hybrid semantic layer, animated
+
+Underneath, the semantic layer is a hybrid. The **tall side** finds *who*: every attribute value is a set of member keys you can combine with AND, OR and NOT. The **star** counts *how much*: the key set is semi-joined into the facts, and the dictionary's measure does the rest. Both clips use real rows from the store at the CUT-2025-H1 report cutoff, pulled with Studio's own key index, so the counts match what Studio shows.
+
+**Tall to star.** Five members' tall rows (member, attribute, value: 20 rows) fold into a member dimension, one row per member, with each attribute name becoming a column. The dimension then joins its facts on the member key, one to many: member months, claims and settled paid. Finally the semantic layer names each column and shows which layer owns it. Payer and member get a ring because both layers share them, age band is Finance, and heart failure comes from claims, so it is Care. PMPM arrives with a note that it needs Month or Year to make sense.
+
+![Twenty tall rows of member, attribute and value slide together into a five-row member table with one column per attribute. The table then fans out on member_key into member-month, claim and settled-paid facts, and each column gets a semantic label with its layer colour: rings on Payer and Member, indigo on Age band, coral on Heart failure, and PMPM marked as needing Month or Year.](docs/images/semantic-motion-hybrid-transpose.gif)
+
+**The whole hybrid layer, start to finish.**
+
+1. Start with 160 members.
+2. On the tall side, age band 65+ is a set of 52 members (Finance) and diagnosis I50.9, heart failure, a set of 14 (Care).
+3. `65+ AND heart failure` leaves a key set of 8 members.
+4. On the star side, the semi-join lights each key's own rows: 146 of 2,646 member-month rows and 61 of 727 claim events.
+5. The semantic layer guards the measure first. April to June 2025 aren't mature at this cutoff, so those rows sit out, as in Studio's default PMPM view.
+6. Then it supplies PMPM by payer: **Bluebonnet Mutual $985** (18 member months) and **Heronwood Advantage $1,081** (104 member months). East Calder has no members in the set.
+
+The tall side finds who; the star counts how much.
+
+![160 member dots. Two attribute atoms light up on the tall side, 65+ with 52 members and heart failure with 14, and their AND leaves 8 keys. On the star side the semi-join lights 146 member-month rows and 61 claim events for those keys, the immature months 2025-04 to 2025-06 grey out, and PMPM bars appear by payer: Bluebonnet Mutual $985 and Heronwood Advantage $1,081.](docs/images/semantic-motion-hybrid-layer.gif)
+
+> **About these figures.** They are draft Stage A computations. They weren't checked against the sealed answer key, and the build isn't blind, because the planted-case list was open while Studio was drafted. Eight members is a small cell, so this is a demonstration, not a finding. Over all 18 months, mature or not, Heronwood would show $881.
+
+> **Prototype status.** These Studio views are in open pull requests: the [semantic layer](https://github.com/Free-William/derpybase-flagship-test/pull/1), the [Power BI and Tableau round trip](https://github.com/Free-William/derpybase-flagship-test/pull/2), [the whole road](https://github.com/Free-William/derpybase-flagship-test/pull/6), [Studio in motion](https://github.com/Free-William/derpybase-flagship-test/pull/8), the [Sankey export to Power BI and Tableau](https://github.com/Free-William/derpybase-flagship-test/pull/9) and [staging and curation](https://github.com/Free-William/derpybase-flagship-test/pull/10). The examples use invented Stage A data, and the AI demos are scripted. For the work that has been checked, see [STATUS.md](STATUS.md) and the native BI results below.
 
 ## What it does for you
 
@@ -304,6 +337,26 @@ A link the rule can't decide is held, not guessed.
 
 ![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](docs/images/pipeline-lineage.png)
 
+## Where files arrive, and where holds get decided
+
+The same parts now cover the start and the middle of the road: **Staging**, where files arrive, and **Curate**, where someone decides what a strange code or a blank means. Both use Studio's layer colours, its AI pointer and its time-layered Sankey. Both AI runs are scripted demos, and neither can record or approve anything.
+
+**Staging: every column wired to the key it feeds.** Each loaded file opens on a mapping canvas, with source columns on the left and dictionary keys on the right. Each column shows the shape of its values (a date format, an amount, a code) and a strip of how often they occur. Hover a column and its wire draws in, with what its commonest values become at intake and what the gate did with that key. On Bluebonnet's 2025 Q1 claim lines, `paid_amt` was renamed `paid_amount`. The AI pointer finds the new column and shows its evidence: the names are 67% alike, both columns are 100% amounts, and their quartiles are close. Then it draws the wire and writes a proposed mapping row for a person to confirm. Column position is never used as evidence.
+
+![Studio's Staging tab. The pointer hovers source columns of a Bluebonnet claim-lines file and each one's wire to its dictionary key lights up, with the column's value shape and a note of what intake did with it. On the 2025 Q1 file, the purple AI pointer moves to the new paid_amount column, shows the name, value-shape and quartile evidence, draws the wire to the paid key, and adds a proposed mapping row.](docs/images/pipeline-motion-staging-map.gif)
+
+**Drop a file, get suggested mappings.** Drop a CSV, or try a made-up payer file the page generates, and Studio profiles it in your browser. It suggests a key for each column with a confidence, from the column's name, the shape of its values and, for coded keys, how many values fit the domain. In this made-up file, 8 of 9 columns get a suggestion, and the claim number gets none. Nothing is staged, and nothing leaves the page.
+
+![A generated file, made_up_payer_claims.csv, opens on the mapping canvas with dashed suggested wires from its nine columns to dictionary keys, each with a match score. The pointer hovers BirthDt, Gender, AmtPaid, LineStatus and PlanCd in turn; each hover solidifies the wire and shows why it was suggested, such as "named like dob; values are dates", with the column's commonest values. ClaimNbr has no suggestion.](docs/images/pipeline-motion-drop-a-file.gif)
+
+**Curate: choices that re-run the gate.** Every Stage A hold waits on a choice, such as adding `U` to the sex domain, reading East Calder's `Approved` as `Approve`, padding four-digit ZIP codes, or declaring what a blank aid category means. Each choice is a card with a toggle. Turn on any mix and the page re-runs all 22,203 staged values through its own copy of the gate, then shows what moved. Released holds are struck through with the choice that released them, and each choice becomes a decision row for a person to sign. The page's gate is checked against real kernel runs on load, and the badge says how many agree (9 of 9 on this build). Here the AI works the hold queue from 10 holds to none: it reads each hold, opens its chain, flips the card that releases it and adds the proposal.
+
+![Studio's Curate tab. The purple AI pointer reads a hold in the queue, opens the chain from source column to intake to dictionary to gate, flips the choice card that releases the hold, and a proposed decision row appears for a person to sign. It repeats down the queue, from 10 holds to none, with each released hold struck through.](docs/images/pipeline-motion-curate-ai.gif)
+
+**One layer per choice.** The Sankey on the Curate tab has a layer for each choice, in the order they were made: as recorded, then U added, Approved read as Approve, blank aid category declared, ZIP codes padded, SUSP-RVW added. Click it and scroll to step through them; at rest they settle into sheets, so you can see how each choice changed the flow.
+
+![The Curate tab's time-layered Sankey. Each layer is one curation step, labelled from "0 · as recorded" to "5 · + SUSP-RVW added". The view steps through the layers one at a time and then settles back into a stack of translucent sheets.](docs/images/pipeline-motion-curate-sheets.gif)
+
 ## Make your Power BI and Tableau files from it
 
 Generate draft files from Studio for the version of Power BI or Tableau your team uses.
@@ -319,6 +372,15 @@ Generate draft files from Studio for the version of Power BI or Tableau your tea
 Power BI’s held states matched too. One wrinkle remains: in one run, the Studio sample’s first refresh in Power BI stopped on a Calendar error and then worked on retry. Full native verification still needs audience filtering, interactions and edits coming back as proposals.
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](docs/images/semantic-bi-roundtrip.png)
+
+**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its time-layered one with each tool's own parts, with no custom visual or extension:
+
+- **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move.
+- **Tableau:** native polygons from a geometry file, with the month on the Pages shelf.
+
+The export tab's **See what survives** panel makes the trade-offs visible. Pick Studio, Power BI or Tableau. Each of Studio's 13 cues either stays, fades and says what replaces it, or greys out and is struck through because the tool has nothing like it. Power BI changes 5 cues and loses 1; Tableau changes 7 and loses 3. A test re-reads the generated DAX and reproduces the reference picture byte for byte, which is evidence, not Power BI. Neither flex file has been opened in Desktop yet. It's a draft in [the Sankey export pull request](https://github.com/Free-William/derpybase-flagship-test/pull/9).
+
+![Studio's Power BI and Tableau tab, at "See what survives, before you export". The pointer picks Power BI: the Tableau picture fades, and the list of Studio's cues changes, with kept cues solid, changed ones dashed in amber with their replacement written underneath, and lost ones grey and struck through. It scrolls down the list to the cues lost at the bottom, then picks Tableau, where more cues change or are lost, such as the paid month's inactive relationship and hover links, and finally returns to Studio, where every cue is kept.](docs/images/flex-motion-what-survives.gif)
 
 ## Same foundation, another world
 

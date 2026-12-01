@@ -171,6 +171,8 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 | BI-7 | The gathering pack's single result shape (`tbl, col, metric, v, n`), and "what you send back is what DERPYbase knows" | 2 |
 | BI-8 | Synthetic data labelled SYNTHETIC in every file it reaches, and never mixed with governed rows (a separate model, not the store) | 2 |
 | BI-9 | Studio exports a snapshot at one cutoff (a fixed result); a recomputing workbook needs the store behind it | 2, 5 |
+| BI-10 | A file can mix real dimension rows (level D) with SYNTHETIC facts, if every table says which it is in its caption and annotation; this narrows BI-8, which keeps synthetic and governed rows apart | 10 |
+| BI-11 | The access ladder A to F, and the build order D, A, B, F | 10 |
 
 ## 9. Follow-ups
 
@@ -179,10 +181,35 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 3. **Studio dashboards to visuals:** map each dashboard tile to a PBIR visual or a Tableau worksheet (the report writer takes a page spec already; the `.twb` sheets are still empty shells).
 4. **Holds in Tableau** as a related logical table, so "partial" is native there too.
 5. **More of the vocabulary:** filtered measures (`CALCULATE` with simple equality filters ↔ Tableau `IF` inside the aggregate), and time intelligence as a typed operator, so fewer items are opaque.
-6. **Live connections:** XMLA for Power BI (read the model directly instead of a file) and VizQL Data Service for Tableau (profile a published data source without SQL).
+6. **Live connections and the other ways in:** see section 10, levels A to F.
 7. **Reverse-import into the store:** admit an imported model's fields as proposed `field:` rows with origin `observed` and source `import:<file>`, so Studio can open it on the decision desk (the IR → store step isn't written yet).
 8. Codex 929's remaining cases: the narrower-audience recheck and the anchor-date boundary.
 9. **BEAST-Claude 413's ground truth** (arrived while this was being written): its Tableau traps (an all-null calc typed as true/false, the 50-column text table, field-only detail lists dropping rows on a multi-table source, list controls ignoring sort, missing manifest feature flags) belong in the exporter's own checks; its warning that shared-dimension fields use a longer tag and some physical fields are filed as measures needs a test against the `.tds` importer, which has only met files it was written alongside; and "two independently written readers must agree on counts" fits the importer as a second reader. Its locked-layer methods (field-check workbook, workbook census, layer history) are the richer gathering pack.
+
+## 10. Getting in: a spectrum of access (plan, 2026-12-01)
+
+Our human, 2026-12-01: "connect directly to their semantic layer or load sufficient data characteristics that we can make it work synthetically with the additional visual information in the UX", and "there's also all the middle grounds (a report that extracts the dimension tables and such). But we know we can do one of the hardest versions successfully (the highly locked down MH/SA client where we aren't doing any work if at all possible) so all the easier options are very much on the table."
+
+So step 1 isn't one importer. It's a ladder: each level says what the customer runs, what leaves their walls, and what DERPYbase then knows. Every level ends in the same interchange model (section 3), and the levels stack: a client can give level A for structure and level C for values. Rule from BI-7 carries over: what comes back is all DERPYbase knows, and each fact records which level it came from.
+
+| Level | The customer runs | What leaves | DERPYbase gets | Values in Studio | Built today | To build |
+|---|---|---|---|---|---|---|
+| **A. Look only** (the locked-down MH/SA case) | Nothing new. Someone shares screenshots of existing reports that are approved to hold no PHI, captured with the Beast's PHI-safe screenshot method | Pictures of pages | Page layout, visual types, field and measure names on axes and legends, filter choices, the totals and category values the pages show | SYNTHETIC, calibrated so its totals match the shown totals | Nothing in the exporter. The capture method exists on the Beast | `ingest_screenshots`: a reader that turns a page picture into a page spec (visuals, fields, shown values) and a skeleton model; a "shown totals" profile that `synthetic_rows` fits to |
+| **B. A field-check workbook** | Opens a workbook or `.pbit` we send and saves its output (BEAST-Claude 413's field-check workbook and workbook census) | Field list, types, folders, descriptions, row and distinct counts. No row values | Full structure and the layer's own words | SYNTHETIC, shaped by counts | Part: the gather pack's metadata queries | The workbook itself (a Tableau `.twb` and a Power BI `.pbit` that run the census), read through `ingest_profile` |
+| **C. The gather pack** | Runs our read-only queries (DAX, SQL or the Tableau Metadata API) | Metadata plus per-column profiles: frequencies, quantiles, blanks, orphan rates. Sensitive columns deleted first | Structure plus how the data is shaped | SYNTHETIC, shaped by the profile | Yes: `gather_pack`, `ingest_profile`, `synthetic_rows` | Tested only on our own fixtures; needs one real layer |
+| **D. Dimension extract** (the middle ground) | Runs a report that exports the dimension tables (regions, payers, provider types, calendars), which carry no PHI | Real dimension rows. Facts stay home | Real labels, codes, hierarchies, sort orders | Real dimensions, SYNTHETIC facts against their keys | No | `synthetic_rows(..., real_tables={...})`: keep supplied dimension rows as they are, generate facts against their real keys; per-table provenance so the file says which tables are real (decision BI-10) |
+| **E. The model file** | Shares the `.pbip`, `.bim`, `.tds`, `.twb` or `.tdsx` | The semantic layer itself; connection credentials are blanked on read | Every measure, relationship, folder and description; opaque formulas kept verbatim | From C or D, or SYNTHETIC by structure | Yes: `import_tmdl`, `import_bim`, `import_tableau` | A test on one real customer file (BEAST-Claude 413 warned about shared-dimension tags) |
+| **F. Live connection** | Grants a read-only service account | Nothing is copied by hand; DERPYbase reads the model and profiles it in place | E plus C, kept current | Profiled live, still SYNTHETIC in exports unless governed rows are approved | No | Power BI: read the model over the XMLA endpoint (TOM, as `tomcheck` already does for files) and run the gather DAX there. Tableau: Metadata API for structure, VizQL Data Service for profiles without SQL |
+
+**The visual part.** Levels A and B also hand us the customer's existing pages. That's what lets the export come back looking like their report, not ours: a page spec read from a screenshot feeds the same report writer that builds the PBIR page and the Tableau sheets (follow-up 3), and Studio's context (caveats, held states, what breaks) rides on top. So the customer gets their familiar report with DERPYbase's cues added, built without anyone opening Desktop on their side.
+
+**Order I'd build in.**
+1. **D, dimension extract.** Smallest change (one option on `synthetic_rows` plus provenance), and real labels make a synthetic demo read as theirs.
+2. **A, screenshots to a page spec and a calibrated profile.** The level we already know works on the hardest client, and it carries the visual information.
+3. **B, the field-check workbook**, folding in BEAST-Claude 413's census methods.
+4. **F, live connections**, last, because they need a customer to grant an account; C and E already cover the same ground by hand.
+
+Each level gets the same gate as the exports: a witness of what it should produce, checked by a second reader.
 
 ## Sources
 

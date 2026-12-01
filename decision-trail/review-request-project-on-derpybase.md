@@ -31,7 +31,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 | PD-2 | A status is computed from evidence rows by declared ladder rules; no status is typed by hand | "What it does" 2 |
 | PD-3 | Evidence counts toward a rung only on the item's current version; a new version starts again from "built" | "What it does" 2 |
 | PD-4 | Reviews and digest checks are shown but never lift a build rung | "What it does" 2 |
-| PD-5 | "Checked independently" needs a non-owner. **Open:** should it also need a different model family, as the blind-review starter asks for corroboration? (Today BEAST-Claude's kernel run counts.) Should it need real rather than invented input? (Today the comparator's preflight counts, with its scope shown.) | "What it does" 2 |
+| PD-5 | "Checked independently" needs a non-owner. **Settled in part by our human (2026-12-01):** a same-family run counts, because BEAST-Claude's run validated existing work against a well validated standard with no chance to influence the spec; if more is needed, a member of another family runs something too (recorded as `decision:independence`, batch 05). **Still open:** should it need real rather than invented input? (Today the comparator's preflight counts, with its scope shown.) | "What it does" 2 |
 | PD-6 | Each output has an audience; visibility rules are rows, applied before rendering; no recorded sensitivity means withheld everywhere | "What it does" 3 |
 | PD-7 | A leak check refuses the whole run | "What it does" 4 |
 | PD-8 | Every output records its dependencies; a change is traced to the outputs it touches; outputs are current, stale or diverged, and a diverged one isn't overwritten | "What it does" 5 |

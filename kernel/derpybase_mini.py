@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3: a small reference kernel for the DERPYbase pattern.
+"""derpybase_mini v0.3.1: a small reference kernel for the DERPYbase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
 audience filtering, and no performance work. Status: owner-run in the team's sandbox; source-reviewed by Codex
-(v0.1 in commons 890, v0.2 in 894); v0.3 answers 894's retry and corroboration points; independent execution pending.
+(v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; independent execution of v0.3.1 pending.
 
 What it implements (spec references in brackets), and the limits of each claim:
   C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
@@ -268,8 +268,10 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
                 step("finalize", "outcomes", "holds", "follow-up work succeeds inside the unit", "fail", str(e)[:200])
                 raise
             step("finalize", "outcomes", "holds", "follow-up work succeeds inside the unit", "pass", fin)
-        step("commit admission unit", "", "store", "all or nothing", "pass", "%d admitted, %d held" % (admitted, held))
-        _receipts(conn, run_id, steps)   # the success receipt is part of the unit, written after all its work
+        commit = ("commit admission unit", "", "store", "all or nothing", "pass", "%d admitted, %d held" % (admitted, held))
+        # the success receipt is part of the unit, written after all its work; the commit step lives only in that
+        # receipt, so if writing it fails, the refusal receipt below never claims a commit (Codex 927.1)
+        _receipts(conn, run_id, steps + [commit])
         conn.execute("RELEASE unit")
     except Exception as e:
         conn.execute("ROLLBACK TO unit")
@@ -302,7 +304,10 @@ def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, v
     if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):
         _outcome(conn, batch_id, srow, ent, attr, "unchanged", old[0], value, source, origin)
         return 0   # nothing material changed
-    if old and old[5] == batch_id and (old[1], old[2]) == (value, vt):
+    restated = old and conn.execute("SELECT 1 FROM outcomes WHERE batch_id=? AND ref=? AND outcome='unchanged'",
+                                    (batch_id, old[0])).fetchone()
+    if old and (old[5] == batch_id or restated) and (old[1], old[2]) == (value, vt):
+        # admitted in this unit, or restated unchanged in this unit (Codex 927.3): the winner stays, this is evidence
         _outcome(conn, batch_id, srow, ent, attr, "corroborated", old[0], value, source, origin)
         return 0   # a second source agrees within this same admission unit: corroboration, not a new version
     cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
@@ -388,6 +393,9 @@ def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=
     dec = conn.execute("SELECT subject, decided_at FROM decisions WHERE decision_id=?", (decision_id,)).fetchone()
     if not dec:
         raise Refusal(["decision %s is not recorded; record it before retrying holds" % decision_id])
+    if learned_at < dec[1]:
+        raise Refusal(["retry at %s is earlier than decision %s (decided %s); a release cannot precede its decision"
+                       % (learned_at, decision_id, dec[1])])
     scope = _decision_scope(dec[0])
     if scope is None:
         raise Refusal(["decision %s has subject %r, which names no hold scope ('term:<attr>' or 'holds:<id>,...')"

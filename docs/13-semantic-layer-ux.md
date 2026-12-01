@@ -21,7 +21,8 @@
 | [`images/semantic-stakes-data-risk.png`](images/semantic-stakes-data-risk.png) | The Stakes lens, on data risk. |
 | [`images/semantic-phone-tooltip.png`](images/semantic-phone-tooltip.png), [`images/semantic-phone-dash.png`](images/semantic-phone-dash.png) | The phone layout: tap a field for its visual tooltip; a dashboard on a phone. |
 | [`images/semantic-motion-hover-links.gif`](images/semantic-motion-hover-links.gif), [`…-ai-builds.gif`](images/semantic-motion-ai-builds.gif), [`…-sankey-sheets.gif`](images/semantic-motion-sankey-sheets.gif), [`…-tooltips.gif`](images/semantic-motion-tooltips.gif) | Studio in motion (section 5d). The same clips as MP4 are in [`videos/`](videos/). |
-| [`semantic-layer/ux/record/`](../semantic-layer/ux/record/) | Rebuilds every GIF and MP4 from the live app: `node record.js [scene]`, then `./to_gif.sh scene`. |
+| [`semantic-layer/ux/record/`](../semantic-layer/ux/record/) | Rebuilds every GIF and MP4 from the live app: `node record.js [scene]`, then `./to_gif.sh scene`. The hybrid animations: `node extract_hybrid.js`, `node rec_hybrid.js`, then `./to_gif.sh hybrid-layer 760 8`. |
+| [`images/semantic-motion-hybrid-transpose.gif`](images/semantic-motion-hybrid-transpose.gif), [`…-hybrid-layer.gif`](images/semantic-motion-hybrid-layer.gif) | The data itself moving: tall rows transposed into a star, and the whole hybrid path (atoms, key set, semi-join, measure). Real store rows; MP4s in `videos/`. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
 | [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) | **Runs the studio on a model that lives in the store.** It puts the drafted dictionary through the kernel's gate as `term:`, `field:`, `note:`, `kind:` and `edge:` rows, keeping each row's origin and recording approvals as decisions. It then generates the studio's `sem_*` shapes back from the store, checks that the round trip matches the draft exactly, and rebuilds `studio.html` from the generated model. The committed `studio.html` was built this way. |
@@ -291,6 +292,27 @@ Each tile belongs to the layers of its own fields, ignoring shared keys. Its top
 **Tooltips you can dig into.** These were already in the draft (section 5b), shown here moving.
 
 ![Visual tooltips](images/semantic-motion-tooltips.gif)
+
+### The hybrid semantic layer, animated
+
+Our human then asked for animations of the data itself transforming and being transposed, ideally the whole hybrid semantic layer. Both clips use real rows from the store at CUT-2025-H1. `record/extract_hybrid.js` pulls those rows from `studio.html` with the Studio's own key index and key-set evaluator, so the counts are the ones Studio shows. The clips play in `record/hybrid.html`.
+
+**Tall to star.** Five members' tall rows (member × attribute → value, 20 rows) fold into a member dimension, one row per member, and each attribute name becomes a column. Nothing is added or lost. The dimension then joins its facts on member_key, 1 : N: member months, claims and settled paid. Finally the semantic layer names each column and shows which layer owns it. Payer and Member get a ring because both layers share them. Age band is Finance. Heart failure comes from claims, so it is Care. PMPM arrives with its pairing: it needs Month or Year.
+
+![Tall rows transposed into a star, then named by the semantic layer](images/semantic-motion-hybrid-transpose.gif)
+
+**The whole hybrid layer.** The steps:
+1. Start with 160 members, coloured by payer.
+2. Each attribute value is an atom, a set of member keys on the tall side: age band 65+ (52 members, Finance) and diagnosis I50.9 heart failure (14, Care).
+3. `65+ AND heart failure` leaves a key set of 8 members.
+4. On the star side, a semi-join against 2,646 member-month rows and 727 settled claims keeps 146 member months and 61 claims.
+5. The semantic layer supplies PMPM as paid ÷ member months, by payer: Bluebonnet Mutual $985 (18 member months, 10 claims), Heronwood Advantage $881 (128 member months, 51 claims), and East Calder no members.
+
+The tall side finds who; the star counts how much.
+
+![The hybrid semantic layer: key set on the tall side, semi-join and measure on the star](images/semantic-motion-hybrid-layer.gif)
+
+These figures come from the draft computation, not from a flagship build, and were not checked against the sealed answer key. Eight members is a small cell, so this is a demonstration, not a finding.
 
 Also added in this pass:
 - arrow keys step through time over a hovered Sankey;

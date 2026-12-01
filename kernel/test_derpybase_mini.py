@@ -231,6 +231,22 @@ def test_conflicts_and_corroboration():
     db.admit(c3, "inf", "2026-02-01T00:00Z")
     h = c3.execute("SELECT approval FROM current WHERE entity='cust:hazel'").fetchone()[0]
     check("two agreeing proposed sources stay proposed (corroboration grants no approval)", h == "proposed", h)
+    # A prior approved value restated unchanged in a new batch keeps winning; a weaker agreeing source in that same
+    # batch is evidence, not a replacement (Codex 927.3). Both input orders.
+    kept = []
+    for order in ((("r1", "crm", "observed"), ("r2", "ai-draft", "inferred")), (("r1", "ai-draft", "inferred"), ("r2", "crm", "observed"))):
+        c4 = fresh()
+        db.stage(c4, "p1", [row("r1", "cust:ivy", "customer_name", "Ivy Ltd", "crm", "observed")])
+        db.admit(c4, "p1", "2026-02-01T00:00Z")
+        first = c4.execute("SELECT stmt_id FROM current WHERE entity='cust:ivy'").fetchone()[0]
+        db.stage(c4, "p2", [row(s, "cust:ivy", "customer_name", "Ivy Ltd", src, org) for (s, src, org) in order])
+        db.admit(c4, "p2", "2026-03-01T00:00Z")
+        cur = c4.execute("SELECT stmt_id, source, approval FROM current WHERE entity='cust:ivy'").fetchone()
+        outs = sorted(c4.execute("SELECT outcome, source FROM outcomes WHERE batch_id='p2'").fetchall())
+        kept.append((cur == (first, "crm", "approved"), outs))
+    want = (True, [("corroborated", "ai-draft"), ("unchanged", "crm")])
+    check("a restated approved value keeps winning; the weaker agreeing source in the same batch corroborates",
+          kept == [want, want], str(kept))
 
 
 # 8. Origin and approval: the default policy leaves inferred rows proposed; approved_by names the policy or decision.
@@ -377,6 +393,9 @@ def test_receipts():
     finally:
         db._receipts = real
     check("...and nothing from that unit remains", snapshot(conn) == before)
+    names = [s[1] for s in db.receipts(conn, "run:b14")]
+    check("...and the surviving receipt is a refusal with no commit step (Codex 927.1)",
+          names and names[-1] == "refuse admission unit" and "commit admission unit" not in names, str(names))
 
 
 # 15. A retry's releases and carries are part of its unit: a forced failure there rolls everything back, and the
@@ -401,9 +420,13 @@ def test_retry_finalize_is_atomic():
     check("...and its receipt ends as a refusal, with the finalize step failed and no commit step",
           names and names[-1][0] == "refuse admission unit" and ("finalize", "fail") in names
           and not any(n == "commit admission unit" for n, _ in names), str(names))
-    res = db.retry_holds(conn, "retry-y", "2026-02-03T00:00Z", "D-7")
+    err = refused(db.retry_holds, conn, "retry-early", "2026-02-01T12:00Z", "D-7")
+    check("a retry recorded earlier than its approving decision is refused before staging (Codex 927.2)",
+          err and "earlier than decision" in err and snapshot(conn) == before
+          and not conn.execute("SELECT 1 FROM intake WHERE batch_id='retry-early'").fetchone(), str(err))
+    res = db.retry_holds(conn, "retry-y", "2026-02-02T00:00Z", "D-7")   # equal to the decision time
     names = [s[1] for s in db.receipts(conn, "run:retry-y")]
-    check("positive control: the same retry, unforced, releases one hold and carries one",
+    check("positive control: the same retry, unforced and at the decision's own time, releases one hold and carries one",
           res["released"] == 1 and conn.execute("SELECT COUNT(*) FROM holds WHERE carried_to IS NOT NULL").fetchone()[0] == 1, str(res))
     check("...and its receipt shows finalize before the commit step",
           names[-2:] == ["finalize", "commit admission unit"], str(names))

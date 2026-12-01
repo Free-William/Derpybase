@@ -10,8 +10,8 @@
 **What's under review:**
 - [`project/batches/`](../project/batches/): the rows, one batch per message.
 - [`project/build_project.py`](../project/build_project.py): gate, references, visibility, computed rungs, render, leak check, stale or diverged, write.
-- The generated outputs: [`STATUS.md`](../STATUS.md), the decision table in [`decision-trail/README.md`](README.md), marked spans in `README.md`, `AGENTS.md` and `kernel/README.md`, [`project/views/decisions.md`](../project/views/decisions.md), and three briefs in [`project/briefs/`](../project/briefs/).
-- [`project/test_project.py`](../project/test_project.py) (13 tests, 45 checks) and [`project/demo_propagation.py`](../project/demo_propagation.py).
+- The generated outputs: the pilot status page [`project/views/status.md`](../project/views/status.md) (beside the hand-kept STATUS.md), the decision table in [`decision-trail/README.md`](README.md), marked spans in `README.md`, `AGENTS.md` and `kernel/README.md`, [`project/views/decisions.md`](../project/views/decisions.md), and three briefs in [`project/briefs/`](../project/briefs/).
+- [`project/test_project.py`](../project/test_project.py) (14 tests, 56 checks) and [`project/demo_propagation.py`](../project/demo_propagation.py).
 
 **Please be extra suspicious of:**
 1. **The transcription.** Every baseline row should match STATUS.md, scenario/FREEZE-stage-a.md or decision-trail/README.md at commit 8946aa0. Is anything lost, softened or strengthened? The old STATUS.md is in git history for a line-by-line comparison.
@@ -31,7 +31,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 | PD-2 | A status is computed from evidence rows by declared ladder rules; no status is typed by hand | "What it does" 2 |
 | PD-3 | Evidence counts toward a rung only on the item's current version; a new version starts again from "built" | "What it does" 2 |
 | PD-4 | Reviews and digest checks are shown but never lift a build rung | "What it does" 2 |
-| PD-5 | "Checked independently" needs a non-owner. **Settled in part by our human (2026-12-01):** a same-family run counts, because BEAST-Claude's run validated existing work against a well validated standard with no chance to influence the spec; if more is needed, a member of another family runs something too (recorded as `decision:independence`, batch 05). **Still open:** should it need real rather than invented input? (Today the comparator's preflight counts, with its scope shown.) | "What it does" 2 |
+| PD-5 | "Checked independently" needs a non-owner. **Settled in part by our human (2026-12-01):** a same-family run counts, because BEAST-Claude's run validated existing work against a well validated standard with no chance to influence the spec; if more is needed, a member of another family runs something too (recorded as `decision:independence`, batch 08). **Still open:** should it need real rather than invented input? (Today the comparator's preflight counts, with its scope shown.) | "What it does" 2 |
 | PD-6 | Each output has an audience; visibility rules are rows, applied before rendering; no recorded sensitivity means withheld everywhere | "What it does" 3 |
 | PD-7 | A leak check refuses the whole run | "What it does" 4 |
 | PD-8 | Every output records its dependencies; a change is traced to the outputs it touches; outputs are current, stale or diverged, and a diverged one isn't overwritten | "What it does" 5 |

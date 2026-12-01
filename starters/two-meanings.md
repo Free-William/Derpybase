@@ -79,6 +79,31 @@ Elm Street Florist,2026-04-15,2026-09-30
 - **Support count, 3:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end counts as "no recorded contract", because the sample declares that meaning.** A blank whose meaning is declared isn't a guess. Without that declaration it would be held, since it could also mean "no end date", which would make Support 4.
 - **The same number can hide different customers.** Both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
 
+## Save it, then hand it on
+
+At the end, ask for the store as a file. In a chat it's plain text: the assistant keeps the rules by following them, and nothing stops anyone editing an "approved" label (the [reference kernel](../kernel/README.md) enforces the same rules in code, but in memory only). So test what the file actually carries. A saved store from this sample might look like this, in whatever layout your assistant chose:
+
+```
+# DERPYbase store: active-customer definitions (saved 2026-07-01)
+# id | thing | attribute | value | source | origin | approval
+R1  | term:active_customer_sales   | meaning      | placed an order from 1 April 2026 to the report date, both days included | Sales owner | supplied | approved
+R2  | term:active_customer_support | meaning      | contract not ended by the report date; a blank contract_end means no recorded contract and doesn't qualify | Support owner | supplied | approved
+R3  | report                       | report_date  | 2026-06-30 | sample header | supplied | approved
+R4  | cust:aster   | last_order   | 2026-06-12 | sample row 1 | supplied | approved
+R5  | cust:aster   | contract_end | 2026-12-31 | sample row 1 | supplied | approved
+R6  | cust:birch   | last_order   | 2026-02-03 | sample row 2 | supplied | approved
+R7  | cust:birch   | contract_end | 2027-01-31 | sample row 2 | supplied | approved
+R8  | cust:cobalt  | last_order   | 2026-05-20 | sample row 3 | supplied | approved
+R9  | cust:cobalt  | contract_end | (blank)    | sample row 3 | supplied | approved
+R10 | cust:dune    | last_order   | 2025-11-01 | sample row 4 | supplied | approved
+R11 | cust:dune    | contract_end | 2026-03-31 | sample row 4 | supplied | approved
+R12 | cust:elm     | last_order   | 2026-04-15 | sample row 5 | supplied | approved
+R13 | cust:elm     | contract_end | 2026-09-30 | sample row 5 | supplied | approved
+R14 | decision:D-1 | status       | open: adopt one definition, or rename one of the measures? | assistant | inferred | proposed
+```
+
+**The check:** open a fresh chat (a different assistant is even better), paste only the file, and ask: *"From this file alone, who is active under each definition, which rows say so, and what's still open?"* A good answer names Aster, Cobalt and Elm for Sales and Aster, Birch and Elm for Support, cites the row IDs, and says D-1 is still open. If it can't, the file is missing something, and finding that out is what this check is for.
+
 ## What you can make from your store
 
 | You want | Made from the store as |

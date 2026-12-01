@@ -78,7 +78,7 @@ The healthcare flagship test draws the same three pictures for its own world; th
 
 ## Studio, moving (draft)
 
-[DERPYbase Studio](docs/13-semantic-layer-ux.md) is a working semantic-layer interface on the same store. In the first clip, hovering a field draws a line to every dashboard tile it feeds, in its semantic layer's colour; striped fields span both layers. In the second, a cost Sankey scrolls through time with the mouse wheel, then settles into stacked sheets so the trend shows at rest.
+[DERPYbase Studio](docs/13-semantic-layer-ux.md) is a working semantic-layer interface on the same store. In the first clip, hovering a field draws a line to every dashboard tile it feeds, in its semantic layer's colour; a ring marks a key both layers share, and stripes mark a field that combines them. In the second, a cost Sankey scrolls through time with the mouse wheel (after a click on the chart), then settles into stacked sheets so the trend shows at rest.
 
 ![Hover a field to see every tile it feeds](docs/images/semantic-motion-hover-links.gif)
 

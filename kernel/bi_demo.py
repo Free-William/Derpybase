@@ -145,14 +145,16 @@ def studio_payload(model, tmp):
             "files": {"powerbi.zip": base64.b64encode(pbi).decode(), "tableau.zip": base64.b64encode(tab).decode(),
                       "gathering-pack.zip": base64.b64encode(gather).decode()},
             "sizes": {"powerbi.zip": len(pbi), "tableau.zip": len(tab), "gathering-pack.zip": len(gather)},
-            "validated": ["Power BI Desktop 2.160 (BEAST-Claude, an earlier export): opened, refreshed; fixture values and all three states matched; "
-                          "its four findings (table columns, PMPM precision, year state, empty first open) are fixed in this export, not yet re-run",
-                          "TMDL and .bim loaded and validated by Microsoft's Tabular Object Model (19.84.1); PBIP and PBIR valid against Microsoft's schemas",
-                          "Tableau files rewritten in the shape Desktop saves (format 18.1, declared features, Desktop's own column names); "
-                          "a separate checker passes Desktop-saved workbooks and fails the files Desktop refused"],
-            "not_tested": ["This export not yet opened in Power BI Desktop or Tableau Desktop (the earlier Tableau files were refused by 2026.2 and 2026.3)",
-                           "Tableau numbers not yet compared (witness.json holds the expected results; the workbook now has one sheet per check)",
-                           "Audience, interaction and edits-come-home checks (NW-4 to NW-8) not run in either tool"]}
+            "validated": ["Power BI Desktop 2.160 (BEAST-Claude 447, the previous export): opened with no repair or extra step; every value "
+                          "matched the witness (paid, PMPM to 1e-9, member months, held chains, claim events); the state measures errored on "
+                          "an unquoted table name, now quoted; with it quoted, the paid states matched, including 21 of 21 providers 'unknown'",
+                          "Tableau Desktop 2026.2 (BEAST-Claude 447, the previous export): the fixture opened with no dialog and matched; "
+                          "Studio's workbook opened but four of five sheets failed because Desktop pairs tables with their objects by position; "
+                          "the order is fixed and checked (rule R8); the sheet that drew matched the witness to the cent",
+                          "TMDL and .bim loaded and validated by Microsoft's Tabular Object Model (19.84.1); PBIP and PBIR valid against Microsoft's schemas"],
+            "not_tested": ["This export's two fixes (quoted DAX table names, Tableau table order) not yet re-opened in Desktop",
+                           "Tableau 2026.3 not used in round two (2026.2 only)",
+                           "Audience, interaction and edits-come-home checks (NW-5 to NW-8) not run in either tool"]}
 
 
 def embed(studio_html):

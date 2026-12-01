@@ -27,7 +27,7 @@
 
 ```
 4de3b7ff3931ad149751e1e75d398d259990fb05e1156879e6382362162f1d71  AGENTS.md
-c97fc582d6c895166d42536dac39eae17b774b0f5856fce495ebd8cf4d52a2bb  README.md
+bf9b70d92aa2688b2f068834be8e2c110606832a089c9b67b475191208b8ad98  README.md
 da2aa1067b3f46f3aa7a7f97cd62c01813608057a1871d1a9d00faf836e0e5d3  DERPYBASE-IN-BRIEF.md
 2f5f59464271f61f04151deae78f8d38c4f70b4458d52dfe351b9bf63d362eaf  STATUS.md
 c4bc80a6e8b0826b5be52a502d24a81bf26584573f14d70467c274e382486fc3  docs/07-use-the-ai-workflow-anywhere.md
@@ -143,11 +143,11 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 Hello everyone!
 
-This all started as an attempt to get an old school EAV-like architecture modernized and properly automated and closer to the version on my head that I could never find the right partner-in-crime developer to help with.
+This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
 
-Along the way, I discovered that using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
+Along the way, I discovered that when I started using that same architecture to manage how LLMs did their work they stopped doing so many maddening things and started being useful.
 
-In my opinion, this is an approach to managing information that has existed for a long time but has been neglected, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and for some problems it was always the better solution.
+In my opinion, this is an approach to managing information that has existed for a long time but started becoming less popular, alongside the concept of good curation, around the time big data started happening. It’s not complicated, just a little different and it didn't even get to play in the Inmon-Kimball wars. 
 
 So instead of being some fancy or revolutionary idea, it’s simply going back to a more complete foundation, and that makes some things that are currently difficult easy…because data never had to be this hard. We just had to be a little more responsible with it.
 

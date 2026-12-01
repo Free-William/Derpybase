@@ -8,7 +8,7 @@ const U = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '?cursor=1'
 const W = 1280, H = 800;
 const TILES = `[
  {rows:['payer','month'], vals:['pmpm'], viz:'bars', t:'PMPM by payer (Finance layer)'},
- {rows:['specialty','provider'], vals:['paid'], viz:'tree', t:'Paid by specialty and provider (Care layer)'},
+ {rows:['specialty','provider'], vals:['claim_events'], viz:'tree', t:'Claims by specialty and provider (Care layer)'},
  {rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', t:'Claims per 1,000 by payer (combines both)'},
  {rows:['payer','claim_status'], vals:['claim_events'], viz:'sankey', t:'Claims from payer to status (Care layer)'}]`;
 async function glide(p, sel, opt={}){
@@ -52,7 +52,7 @@ async function scene(name, prep, act){
     await p.waitForTimeout(300); await p.evaluate(() => { document.querySelector('#vizbox').scrollIntoView({block:'start'}); window.scrollBy(0,-8); });
   }, async p => {
     await p.waitForTimeout(1500);
-    const b = await (await p.$('#vizbox .s3stage')).boundingBox(); await p.mouse.move(b.x + b.width*0.55, b.y + b.height*0.5, {steps:20});
+    const b = await (await p.$('#vizbox .s3stage')).boundingBox(); await p.mouse.move(b.x + b.width*0.5, b.y + b.height*0.9, {steps:20}); await p.waitForTimeout(250); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(300); await p.mouse.move(b.x + b.width*0.55, b.y + b.height*0.5, {steps:12});
     for (let i = 0; i < 8; i++){ await p.mouse.wheel(0, -60); await p.waitForTimeout(380); }
     await p.waitForTimeout(700);
     for (let i = 0; i < 3; i++){ await p.mouse.wheel(0, 60); await p.waitForTimeout(380); }

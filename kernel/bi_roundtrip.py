@@ -647,12 +647,35 @@ def unplaced_dims(ir, m):
     return sorted(seen - placed - facts)
 
 
+def hold_attrs(ir, m):
+    """Hold kinds that reach a measure, through every measure its formula reads (a ratio is partial when either side is)."""
+    out = {(m.get("derpy") or {}).get("hold_attr")} if (m.get("derpy") or {}).get("holds") else set()
+
+    def walk(node):
+        if node["op"] == "measure":
+            sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == node["measure"])
+            out.update(hold_attrs(ir, sub))
+        for a in node.get("args", []):
+            walk(a)
+    if m.get("formula"):
+        walk(parse_formula(ir, m["formula"]))
+    return out - {None}
+
+
+def unplaced_tables(ir, m):
+    """unplaced_dims plus the measure's own fact tables: a filter on a fact column (bill kind, status) never reaches
+    the holds table either, so it can't say which holds fall in the cell (independent Power BI review, finding 1)."""
+    facts = _tree_tables(ir, parse_formula(ir, m["formula"])) if m.get("formula") else set()
+    return unplaced_dims(ir, m) + sorted(facts)
+
+
 def result_state_dax(ir, t, m, ht):
     """'partial' when a held candidate falls in the cell; 'no eligible result' when nothing eligible; 'confirmed zero'
     when eligible facts sum to zero; else 'confirmed'. Pure DAX over the holds table and the measure."""
-    attr = (m.get("derpy") or {}).get("hold_attr")
-    held = "COUNTROWS('DERPY Holds')" if not attr else "COUNTROWS(FILTER('DERPY Holds', 'DERPY Holds'[attr] = %s))" % _dax_str(attr)
-    un = [x for x in unplaced_dims(ir, m) if not table(ir, x).get("hidden")]
+    attrs = sorted(hold_attrs(ir, m))
+    held = ("COUNTROWS('DERPY Holds')" if not attrs else
+            "COUNTROWS(FILTER('DERPY Holds', 'DERPY Holds'[attr] IN {%s}))" % ", ".join(_dax_str(a) for a in attrs))
+    un = [x for x in unplaced_tables(ir, m) if not table(ir, x).get("hidden")]
     unk = ""
     if un:
         held = held + "\nVAR u = " + " || ".join("ISFILTERED(%s)" % _q(x) for x in un)
@@ -663,13 +686,13 @@ def result_state_dax(ir, t, m, ht):
 
 def state_measure(ir, t, m):
     """The companion '<measure> state' measure, only when the measure has holds and the holds table exists."""
-    attr = (m.get("derpy") or {}).get("hold_attr")
-    if not (m.get("derpy") or {}).get("holds") or not holds_table(ir) or not any(h.get("attr") == attr for h in ir["holds"]):
+    attrs = hold_attrs(ir, m)
+    if not attrs or not holds_table(ir) or not any(h.get("attr") in attrs for h in ir["holds"]):
         return None   # holds without rows to place them: the description says so, the cell can't
     return {"name": caption(m) + " state", "dax": result_state_dax(ir, t, m, holds_table(ir)),
             "description": "Result state of '%s' per cell: partial (a held candidate falls here), no eligible result, "
-                           "confirmed zero, or confirmed; unknown when sliced by %s, where holds aren't placed. "
-                           "From Codex 929's three states." % (caption(m), ", ".join(unplaced_dims(ir, m)) or "nothing")}
+                           "confirmed zero, or confirmed; unknown when sliced by a column of %s, where holds aren't placed. "
+                           "From Codex 929's three states." % (caption(m), ", ".join(unplaced_tables(ir, m)))}
 
 
 def tmdl_files(ir):
@@ -753,6 +776,8 @@ def tmdl_files(ir):
                 if c.get("folder"):
                     lines.append("\t\tdisplayFolder: %s" % c["folder"].replace("/", "\\"))
                 lines.append("\t\tsummarizeBy: none")
+                if c.get("sort_by"):
+                    lines.append("\t\tsortByColumn: %s" % _q(caption(column(t, c["sort_by"]))))
                 lines += ["", "\t\tannotation DERPY_LabelFor = %s" % c["name"], ""]
         names = {c["name"] for c in cols}
         for h in t.get("hierarchies", []):
@@ -786,7 +811,7 @@ def tmdl_files(ir):
                 for h in ht["rows"]]
         dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join('"%s", STRING' % c for c in cols), ",\n        ".join(rows))
         lines = ["/// Held candidates from DERPYbase. Their values stay out of every measure; their keys let a visual say 'partial'.",
-                 "table %s" % _q(ht["name"]), ""]
+                 "table %s" % _q(ht["name"]), "\tisHidden", ""]   # its columns filter nothing: only the state measures read it
         for c in cols:
             lines += ["\tcolumn %s" % _q(c), "\t\tdataType: string", "\t\tsummarizeBy: none", "\t\tsourceColumn: [%s]" % c, ""]
         lines += ["\tpartition %s = calculated" % _q(ht["name"]), "\t\tmode: import", "\t\tsource ="]
@@ -943,6 +968,9 @@ def pbir_files(ir, report_folder, sm_folder, report=None):
             elif vals:
                 proj[val_role] = {"projections": vals}
             visual = {"visualType": vtype, "query": {"queryState": proj}, "drillFilterOtherVisuals": True}
+            if v["type"] == "line" and v.get("category"):   # months in order, whatever Desktop's default (review finding 5)
+                visual["query"]["sortDefinition"] = {"sort": [{"field": proj[cat_role]["projections"][0]["field"], "direction": "Ascending"}],
+                                                     "isDefaultSort": True}
             if v.get("title"):
                 visual["visualContainerObjects"] = {"title": [{"properties": {
                     "show": {"expr": {"Literal": {"Value": "true"}}},
@@ -1043,7 +1071,7 @@ def to_bim(ir):
         dax = files["tables/%s.tmdl" % _safe_file(ht["name"])].split("source =\n", 1)[1]
         dax = "\n".join(x[4:] if x.startswith("\t\t\t\t") else x for x in dax.rstrip().split("\n"))
         cols = ["attr", "code", "reason"] + ht["keys"]
-        tables.append({"name": ht["name"], "description": "Held candidates from DERPYbase.",
+        tables.append({"name": ht["name"], "description": "Held candidates from DERPYbase.", "isHidden": True,
                        "columns": [{"name": c, "dataType": "string", "summarizeBy": "none", "sourceColumn": "[%s]" % c} for c in cols],
                        "partitions": [{"name": ht["name"], "mode": "import", "source": {"type": "calculated", "expression": dax}}]})
     rels = []
@@ -2881,9 +2909,9 @@ def evaluate(ir, measure, by=None):
         for a in node.get("args", []):
             out_ |= attrs(a, {})
         return out_
-    hold_attrs = attrs(tree, m) - {None}   # a ratio is partial when either side is
+    mine_attrs = attrs(tree, m) - {None}   # a ratio is partial when either side is
     placed = hold_dims(ir)
-    unplaced = by and bt["name"] in unplaced_dims(ir, m)
+    unplaced = by and bt["name"] in unplaced_tables(ir, m)
 
     def in_group(h, g):
         # roll the hold's key up through the dimension it's placed on (month -> that month's year), as the
@@ -2897,7 +2925,7 @@ def evaluate(ir, measure, by=None):
     out = {}
     for g in (groups if by else [None]):
         v = calc(tree, g)
-        mine = [h for h in ir.get("holds") or [] if h.get("attr") in hold_attrs]
+        mine = [h for h in ir.get("holds") or [] if h.get("attr") in mine_attrs]
         held = [h for h in mine if in_group(h, g)] if not unplaced else []
         state = ("unknown" if unplaced and mine else "partial" if held else "no eligible result" if v is None
                  else "confirmed zero" if v == 0 else "confirmed")

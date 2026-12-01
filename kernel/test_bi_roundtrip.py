@@ -287,6 +287,18 @@ class NativeFindings(unittest.TestCase):
         self.assertIn('h > 0 && u, "unknown"', tmdl)
         self.assertEqual(b.unplaced_dims(self.fx, _m(self.fx, "approved_cost")), [])   # the fixture's holds cover its only dimension
 
+    def test_fact_column_grain_reads_unknown_and_derived_measures_get_states(self):
+        got = b.evaluate(self.ir, "paid", "Claim.bill_kind")   # a fact column: holds aren't placed there either
+        self.assertEqual({v["state"] for v in got.values()}, {"unknown"})
+        tmdl = "\n".join(b.tmdl_files(self.ir).values())
+        self.assertIn("ISFILTERED(Claim)", tmdl)
+        self.assertIn("measure 'Claims per 1,000 member-years state'", tmdl)   # reads Claims (settled), which has holds
+        self.assertIn("table 'DERPY Holds'\n\tisHidden", tmdl)
+        files = b.pbir_files(self.ir, "R", "S", {"pages": [{"name": "P", "visuals": [
+            {"type": "line", "title": "L", "category": ["Calendar.month"], "values": ["mm_any"]}]}]})
+        vis = [v for k, v in files.items() if k.endswith("visual.json")][0]
+        self.assertEqual(vis["visual"]["query"]["sortDefinition"]["sort"][0]["direction"], "Ascending")
+
     def test_rows_travel_inside_the_model(self):
         files = b.tmdl_files(self.ir)
         self.assertNotIn("expressions.tmdl", files)

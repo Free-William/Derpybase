@@ -10,7 +10,7 @@ refusals and from Desktop-saved files (Habitat 442, 444). This file is written s
 
 Rules:
   R1  file-format version: version (and original-version, when present) is 18.1, never a product version like 26.3.
-  R2  features: an object-model element written bare (object-graph, folders-common) needs its feature in the
+  R2  features: an object-model element written bare (object-graph, folders-common, table-description) needs its feature in the
       document-format-change-manifest; a flagged element '_.fcp.F.true...x' needs F declared too.
   R3  no elements newer than the file-format version asks for: explain-data, worksheet-number.
   R4  column names: in collection order, Desktop names each CSV column after its header, and a later duplicate
@@ -18,6 +18,7 @@ Rules:
   R5  ownership: each column record's parent-name is its relation and its object-id is the object holding that
       relation (BEAST-Claude 444).
   R6  data: a textscan connection names a directory, and every relation's file is listed in a <columns> block.
+  R7  worksheets: every column a sheet's calculations read is listed in its datasource-dependencies.
 
 Run:  python tableau_shape_check.py FILE.twb|FILE.tds|FILE.twbx|FILE.tdsx [...]
 A pass means "no known reason for Desktop to refuse it". It doesn't prove Desktop opens it: that's a native open.
@@ -26,7 +27,8 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 
-FLAGGED = {"object-graph": "ObjectModelEncapsulateLegacy", "folders-common": "SchemaViewerObjectModel"}
+FLAGGED = {"object-graph": "ObjectModelEncapsulateLegacy", "folders-common": "SchemaViewerObjectModel",
+           "table-description": "TableDescription"}   # 2026.2 still saves this one behind its flag
 
 
 def _plain(tag):
@@ -65,6 +67,19 @@ def check_root(root, label="file"):
             errs.append("R2 <%s> written bare without %s in the manifest" % (tag, FLAGGED[tag]))
         if _plain(tag) in ("explain-data", "worksheet-number"):
             errs.append("R3 <%s>: not part of file format 18.1 as Desktop saves it" % _plain(tag))
+    ds_cols = {}
+    for ds in root.iter("datasource"):
+        if ds.find("connection") is not None:
+            ds_cols[ds.get("name")] = {c.get("name") for c in ds.findall("column")}
+    for ws in root.iter("worksheet"):
+        for dep in ws.iter("datasource-dependencies"):
+            listed = {c.get("name") for c in dep.findall("column")}
+            own = ds_cols.get(dep.get("datasource"), set())
+            for c in dep.findall("column"):
+                calc = c.find("calculation")
+                for ref in __import__("re").findall(r"\[[^\]]+\]", calc.get("formula") or "") if calc is not None else []:
+                    if ref not in listed and ref in own:
+                        errs.append("R7 sheet %s: %s reads %s, which the sheet doesn't list" % (ws.get("name"), c.get("caption"), ref))
     for ds in root.iter("datasource"):
         conn = ds.find("connection")
         if conn is None:
@@ -86,6 +101,12 @@ def _check_ds(ds, conn):
     expect = {}       # (relation name, header) -> local name Desktop derives
     seen = set()
     for r in rels:
+        if r.get("type") != "table":   # unions and custom SQL derive their own columns: they still take names first
+            for rec in conn.iter("metadata-record"):
+                pn = rec.find("parent-name")
+                if rec.get("class") == "column" and pn is not None and pn.text == "[%s]" % r.get("name"):
+                    seen.add((rec.find("remote-name").text or "").lower())
+            continue
         cols = r.find("columns")
         if textscan and cols is None:
             errs.append("R6 relation %s has no <columns> list, so Desktop re-derives the columns itself" % r.get("name"))
@@ -95,7 +116,8 @@ def _check_ds(ds, conn):
             local = h if h.lower() not in seen else "%s (%s)" % (h, r.get("name"))
             seen.add(h.lower())
             expect[(r.get("name"), h)] = local
-    locals_ = set(expect.values())
+    locals_ = set(expect.values()) | {(r.find("local-name").text or "").strip("[]") for r in conn.iter("metadata-record")
+                                      if r.get("class") == "column" and r.find("local-name") is not None}
     # objects: relation name -> object id
     og = next((c for c in ds if _plain(c.tag) == "object-graph"), None)
     obj_of = {}
@@ -112,19 +134,19 @@ def _check_ds(ds, conn):
         parent = (g("parent-name") or "").strip("[]")
         remote, local = g("remote-name"), (g("local-name") or "").strip("[]")
         want = expect.get((parent, remote))
-        if expect and want is None:
-            errs.append("R4 record %s.%s: not a column of any listed relation" % (parent, remote))
+        if want is None and any(rn == parent for rn, _h in expect):
+            errs.append("R4 record %s.%s: not a column of its relation's <columns> list" % (parent, remote))
         elif want is not None and local != want:
             errs.append("R4 record %s.%s is named [%s]; Desktop will call it [%s]" % (parent, remote, local, want))
         oid = (g("object-id") or "").strip("[]")
-        if obj_of and obj_of.get(parent) != oid:
+        if oid and obj_of and parent in obj_of and obj_of[parent] != oid:
             errs.append("R5 record %s.%s: object-id [%s] isn't the object holding relation %s (%s)" % (parent, remote, oid, parent, obj_of.get(parent)))
     # R4 on the <cols> map
     for m in conn.iter("map"):
         k, v = m.get("key", "").strip("[]"), m.get("value", "")
         rel, _, col = v.partition("].[")
         want = expect.get((rel.strip("["), col.strip("]")))
-        if expect and want != k:
+        if want is not None and want != k:
             errs.append("R4 map [%s] -> %s: Desktop will call that column [%s]" % (k, v, want))
     # R4 on relationships
     if og is not None:

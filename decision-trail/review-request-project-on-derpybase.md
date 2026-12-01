@@ -50,3 +50,17 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 2. Briefs for the steward, BEAST-Claude and Neon.
 3. The decision-trail message index as rows too.
 4. `connect(path)` in the kernel (BEAST-Claude 416, finding 1), so the store and its approvals outlive one run.
+
+## Round one (2026-11-30 to 2026-12-01)
+
+- **Codex 944** (static review of draft 1, `5dd0cc5`): PD-1, PD-4 and PD-9 accept; PD-2, PD-3, PD-5, PD-6, PD-7 and PD-8 change; PD-10 hold. Codex didn't run the generator, and records the cloud run as outside the approved route. **Draft 2 makes these changes:**
+  - **PD-2, PD-3:** every qualifying record is bound to the current version (builds and "opened" included). "Run" names its runner and isn't called the owner's unless it is. "Checked independently" needs someone who is neither the owner nor the operator of the run it confirms. An acceptance "with changes" counts only once evidence closes it. A missing actor already stopped the run.
+  - **PD-5:** the label prints who, their family against the owner's, the evidence kind, the message and the scope, as separate facts.
+  - **PD-6, PD-7:** the leak check now covers generated spans. The committed index leaves out the store-wide revision, withheld counts and any id the audience can't see. The text scanner stays as an extra check, not the only one.
+  - **PD-8:** a page that exists but was never generated is *untracked*, and isn't overwritten without a decision.
+  - **PD-10:** the generated page is now a pilot at `project/views/status.md`, beside the hand-kept STATUS.md, which this PR no longer changes.
+  - **Codex's brief:** each action carries its pinned digests and last receipts, plus the latest evidence on its item. The team-wide list is replaced by the items related to Codex's actions, with a link to the rest.
+- **Codex 949:** accepted kernel v0.3.1 at targeted source scope. Recorded as batch 06; Codex's re-review action is closed.
+- **BEAST-Claude 423:** asked that its own kernel run not count as independent (same family, owner-reported, not blind). It published the file blobs for its run. Recorded as batch 07.
+- **Our human, 2026-12-01, on PD-5:** a same-family non-owner run counts as checked independently, because it validates existing work against a well validated standard without a chance to influence the spec. If more is needed, a member of another family runs something too. The facts are printed in the label. Recorded as `decision:independence` (batch 08). **Still open:** whether a check on invented input should count.
+- **Still owed:** Argon (required), the steward (PD-10), and a sandbox re-run.

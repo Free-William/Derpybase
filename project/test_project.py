@@ -67,8 +67,14 @@ def test_02_status_is_computed_from_evidence():
 
 def test_03_a_new_version_starts_again():
     b = with_batch([("item:kernel", "version", "v0.3.2")])
-    check("a new kernel version with no runs on it drops to built: old evidence doesn't carry over",
-          label(None, "item:kernel", b) == "Built", label(None, "item:kernel", b))
+    check("a new kernel version with no evidence on it drops to proposed: old builds and runs don't carry over (Codex 944)",
+          label(None, "item:kernel", b) == "Proposed", label(None, "item:kernel", b))
+    old_open = with_batch([("ev:t-open", "item", "item:kernel"), ("ev:t-open", "kind", "opened"), ("ev:t-open", "by", "agent:codex"),
+                           ("ev:t-open", "on_version", "v0.2"), ("ev:t-open", "msg", "test"), ("ev:t-open", "says", "Opened an old one"),
+                           ("ev:t-open", "sensitivity", "team")])
+    check("an 'opened' record on an older version doesn't lift the current one", label(None, "item:kernel", old_open) == "Checked independently")
+    check("the label prints who checked, their family against the owner's, and the scope",
+          "BEAST-Claude (Claude, same family as the owner)" in bp.build()[1][bp.STATUS_OUT])
     check("positive control: on v0.3.1 it stays checked independently", label(None, "item:kernel") == "Checked independently")
 
 
@@ -84,7 +90,10 @@ def test_04_decision_ladder():
     one = with_batch(accept("argon"))
     state, outs, _ = bp.build(None, one)
     check("one validator's acceptance isn't enough", label(None, "item:recon-format", one) == "Under review")
-    check("and STATUS names who is still awaited", "awaiting acceptance of draft 0.2 from Codex" in outs["STATUS.md"])
+    check("and STATUS names who is still awaited", "awaiting acceptance of draft 0.2 from Codex" in outs[bp.STATUS_OUT])
+    wc = [(e, a, v.replace("accepted", "accepted-with-changes") if a == "result" else v) for e, a, v in accept("argon") + accept("codex")]
+    check("an acceptance 'with changes' that nothing has closed doesn't count as accepted (Codex 944)",
+          label(None, "item:recon-format", with_batch(wc)) == "Under review")
     check("both validators accepting draft 0.2 makes it accepted",
           label(None, "item:recon-format", with_batch(accept("argon") + accept("codex"))) == "Accepted by the validators")
 
@@ -94,10 +103,14 @@ def test_05_visibility_rules_bite():
     planted = state.ents["gap:planted-members"]["says"]
     check("a planted-detail row is absent from Codex's brief", planted not in outs["project/briefs/codex.md"])
     check("positive control: it is in Argon's brief and in public STATUS.md",
-          planted in outs["project/briefs/argon.md"] and planted in outs["STATUS.md"])
+          planted in outs["project/briefs/argon.md"] and planted in outs[bp.STATUS_OUT])
     check("the manifest counts what Codex's brief withheld, by rule",
-          man["outputs"]["project/briefs/codex.md"]["withheld_by_rule"].get("rule:codex-planted", 0) >= 4,
-          str(man["outputs"]["project/briefs/codex.md"]["withheld_by_rule"]))
+          man["_private"]["withheld_by_rule"]["project/briefs/codex.md"].get("rule:codex-planted", 0) >= 3,
+          str(man["_private"]))
+    pub = bp._public_manifest(man)
+    check("the committed index carries no withheld counts, no store revision and no ids the audience can't see (Codex 944)",
+          "withheld" not in pub and "store_revision" not in pub
+          and "gap:planted-members" not in str(man["outputs"]["project/briefs/codex.md"]["depends_on"]))
     b = with_batch([("rule:codex-planted", "match", "nothing-matches-this")])
     state2, outs2, _ = bp.build(None, b)
     check("changing the rule row changes the brief: rules are data too", planted in outs2["project/briefs/codex.md"])
@@ -118,6 +131,20 @@ def test_06_leak_check_can_fire():
         bp.render_brief = real
     check("a brief that carries a withheld row is refused, and nothing is written", bad and "leak check" in bad, str(bad))
     check("positive control: the unmutated build passes the leak check", stopped(bp.build) is None)
+    real_span = bp.span_agents_flagship
+
+    def leaky_span(state):
+        text, rd = real_span(state)
+        return text + " " + state.ents["gap:planted-members"]["says"], rd
+    b = with_batch([("rule:public-planted", "audience", "audience:public"), ("rule:public-planted", "effect", "exclude-sensitivity"),
+                    ("rule:public-planted", "match", "planted-detail"), ("rule:public-planted", "reason", "Test rule"),
+                    ("rule:public-planted", "sensitivity", "team")])
+    bp.SPANS[[i for i, sp in enumerate(bp.SPANS) if sp[1] == "agents-flagship"][0]] = ("AGENTS.md", "agents-flagship", leaky_span)
+    try:
+        bad = stopped(bp.build, None, b)
+    finally:
+        bp.SPANS[[i for i, sp in enumerate(bp.SPANS) if sp[1] == "agents-flagship"][0]] = ("AGENTS.md", "agents-flagship", real_span)
+    check("a generated span inside a hand-written file is leak-checked too (Codex 944)", bad and "agents-flagship" in bad, str(bad))
 
 
 def test_07_deny_by_default():
@@ -127,7 +154,7 @@ def test_07_deny_by_default():
     state, outs, _ = bp.build(None, b)
     check("an unknown sensitivity code is held by the kernel, not guessed",
           any(h[0] == "gap:t-odd" and h[3] == "HOLD-UNKNOWN-CODE" for h in state.holds), str(state.holds))
-    check("STATUS lists the hold", "`gap:t-odd`.sensitivity is held (HOLD-UNKNOWN-CODE)" in outs["STATUS.md"])
+    check("STATUS lists the hold", "`gap:t-odd`.sensitivity is held (HOLD-UNKNOWN-CODE)" in outs[bp.STATUS_OUT])
     check("the held row's text appears in no output",
           not any("must appear nowhere" in t for t in outs.values()))
     check("a row with no sensitivity at all appears in no output", not any("Nor may this one" in t for t in outs.values()))
@@ -148,14 +175,14 @@ def test_08_references_resolve():
 
 def test_09_one_fact_propagates():
     res = demo.run(verbose=False)
-    expected = {"STATUS.md", "README.md#readme-status", "AGENTS.md#agents-kernel", "kernel/README.md#kernel-status",
-                "project/briefs/codex.md", "project/briefs/argon.md", "project/briefs/blind-reviewer.md"}
+    expected = {bp.STATUS_OUT, "README.md#readme-status", "AGENTS.md#agents-kernel", "kernel/README.md#kernel-status",
+                "project/briefs/codex.md", "project/briefs/blind-reviewer.md"}
     check("Habitat 416 changes exactly the outputs that depend on the kernel's evidence", set(res["actual"]) == expected,
           str(sorted(res["actual"])))
     check("and the dependency index predicted every one of them", not res["hidden"], str(res["hidden"]))
     check("outputs that don't read the kernel's evidence are byte-identical",
           {"project/views/decisions.md", "decision-trail/README.md#stage-a-decisions", "AGENTS.md#agents-flagship",
-           "README.md#kernel-checks"} <= set(res["unchanged"]), str(res["unchanged"]))
+           "README.md#kernel-checks", "project/briefs/argon.md"} <= set(res["unchanged"]), str(res["unchanged"]))
     check("the blind brief changed only in pinned document digests, with none of the fact's text",
           res["only_digests"] and not res["leaked"])
     real = bp.Reader.select
@@ -189,18 +216,21 @@ def test_10_stale_and_diverged():
         state2, outs2, man2 = bp.build(T_AFTER_416, root=tmp)
         res = bp.compare(outs2, man, tmp)
         check("after a new fact, an untouched output that depends on it is stale, not diverged",
-              res["STATUS.md"] == "stale" and res["kernel/README.md#kernel-status"] == "stale", str(res))
+              res[bp.STATUS_OUT] == "stale" and res["kernel/README.md#kernel-status"] == "stale", str(res))
         check("an output the fact doesn't touch stays current", res["project/views/decisions.md"] == "current")
-        with open(os.path.join(tmp, "STATUS.md"), "a", encoding="utf-8") as fh:
+        with open(os.path.join(tmp, bp.STATUS_OUT), "a", encoding="utf-8") as fh:
             fh.write("\nA hand edit.\n")
         res = bp.compare(outs2, man, tmp)
-        check("a hand-edited output is diverged, and the writer won't overwrite it", res["STATUS.md"] == "diverged", str(res))
+        check("a hand-edited output is diverged, and the writer won't overwrite it", res[bp.STATUS_OUT] == "diverged", str(res))
         host = os.path.join(tmp, "README.md")
         text = open(host, encoding="utf-8", newline="").read()
         open(host, "w", encoding="utf-8", newline="").write(text.replace("The front door", "The front door, edited") + "\nprose\n")
         res = bp.compare(outs2, man, tmp)
         check("hand edits OUTSIDE a span are the author's: the span is judged on its own",
               res["README.md#kernel-checks"] == "current", str(res))
+        res = bp.compare(outs2, None, tmp)
+        check("with no prior index, an existing page that differs is untracked, and isn't overwritten without a decision",
+              res[bp.STATUS_OUT] == "untracked", str(res))
     finally:
         shutil.rmtree(tmp)
 
@@ -211,9 +241,9 @@ def test_11_two_clocks_and_reproducibility():
     check("two builds at the same recorded time are byte-identical", a == b and ma == mb)
     _, early, _ = bp.build("2026-11-30T18:56:00Z")
     check("as believed at 18:56, STATUS knows nothing of 412, 416 or 937",
-          not any(s in early["STATUS.md"] for s in ("Habitat 416", "Habitat 412", "commons 937")))
+          not any(s in early[bp.STATUS_OUT] for s in ("Habitat 416", "Habitat 412", "commons 937")))
     check("positive control: as believed at 19:50 it cites all three",
-          all(s in a["STATUS.md"] for s in ("Habitat 416", "Habitat 412", "commons 937")))
+          all(s in a[bp.STATUS_OUT] for s in ("Habitat 416", "Habitat 412", "commons 937")))
     check("as believed at 18:56, Codex's intake fix is an open action in its brief",
           "Fix the input-name check" in early["project/briefs/codex.md"]
           and "Fix the input-name check" not in a["project/briefs/codex.md"])
@@ -244,8 +274,32 @@ def test_13_reader_and_clock():
     actual = [p for p in ma["outputs"] if oa[p] != ob[p]]
     check("a fact no output reads changes only the outputs that state the time (and the blind brief, which pins their "
           "digests), and those were predicted",
-          set(actual) == {"STATUS.md", "README.md#readme-status", "project/briefs/blind-reviewer.md"} and set(actual) <= set(hit),
+          set(actual) == {bp.STATUS_OUT, "README.md#readme-status", "project/briefs/blind-reviewer.md"} and set(actual) <= set(hit),
           "%s / %s" % (actual, hit))
+
+
+def test_14_actor_version_and_index():
+    base = [("item:t", "title", "A test item"), ("item:t", "short", "the test item"), ("item:t", "owner", "agent:argon"),
+            ("item:t", "version", "v2"), ("item:t", "sensitivity", "team")]
+
+    def ev(i, kind, by, ver, result="pass"):
+        e = "ev:t-%d" % i
+        return [(e, "item", "item:t"), (e, "kind", kind), (e, "by", by), (e, "on_version", ver), (e, "result", result),
+                (e, "msg", "test"), (e, "says", "Test evidence %d" % i), (e, "sensitivity", "team")]
+    check("a build on an older version doesn't make the new version built",
+          label(None, "item:t", with_batch(base + ev(1, "built", "agent:argon", "v1"))) == "Proposed")
+    b = with_batch(base + ev(2, "run", "agent:codex", "v2") + ev(3, "check", "agent:argon", "v2"))
+    check("a non-owner's run is labelled with its runner, not as the owner's", label(None, "item:t", b) == "Run by Codex",
+          label(None, "item:t", b))
+    check("the owner's own check of someone else's run is never 'independent'", label(None, "item:t", b) != "Checked independently")
+    b2 = with_batch(base + ev(2, "run", "agent:codex", "v2") + ev(3, "check", "agent:steward", "v2"))
+    check("positive control: a third party's check of that run is", label(None, "item:t", b2) == "Checked independently")
+    state, _, _ = bp.build()
+    rd = bp.Reader(state, "agent:codex")
+    rd.get("gap:planted-members")
+    m = bp.manifest_for(state, {"x": "text"}, {"x": rd}, {"x": "agent:codex"})
+    check("the index never lists an id the output's audience can't see, even if the generator asked for it",
+          "gap:planted-members" not in str(m["outputs"]["x"]["depends_on"]), str(m["outputs"]["x"]["depends_on"]))
 
 
 def main():

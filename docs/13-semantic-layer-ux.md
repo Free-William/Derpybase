@@ -297,22 +297,23 @@ Each tile belongs to the layers of its own fields, ignoring shared keys. Its top
 
 Our human then asked for animations of the data itself transforming and being transposed, ideally the whole hybrid semantic layer. Both clips use real rows from the store at CUT-2025-H1. `record/extract_hybrid.js` pulls those rows from `studio.html` with the Studio's own key index and key-set evaluator, so the counts are the ones Studio shows. The clips play in `record/hybrid.html`.
 
-**Tall to star.** Five members' tall rows (member × attribute → value, 20 rows) fold into a member dimension, one row per member, and each attribute name becomes a column. Nothing is added or lost. The dimension then joins its facts on member_key, 1 : N: member months, claims and settled paid. Finally the semantic layer names each column and shows which layer owns it. Payer and Member get a ring because both layers share them. Age band is Finance. Heart failure comes from claims, so it is Care. PMPM arrives with its pairing: it needs Month or Year.
+**Tall to star.** Five members' tall rows (member × attribute → value, 20 rows) fold into a member dimension, one row per member, and each attribute name becomes a column. The five each have one payer, one plan and one age band in the window, so for them nothing is added or lost. A member with two payers (P008 has Bluebonnet and Heronwood months) would need two rows or a bridge, and that is exactly the case the tall side handles without fuss. The dimension then joins its facts on member_key, 1 : N: member months, claims and settled paid. Finally the semantic layer names each column and shows which layer owns it. Payer and Member get a ring because both layers share them. Age band is Finance. Heart failure comes from claims, so it is Care. PMPM arrives with its pairing: it needs Month or Year.
 
 ![Tall rows transposed into a star, then named by the semantic layer](images/semantic-motion-hybrid-transpose.gif)
 
 **The whole hybrid layer.** The steps:
-1. Start with 160 members, coloured by payer.
+1. Start with 160 members. In this clip indigo is the Finance layer and coral the Care layer; payer colours appear only in the final bars.
 2. Each attribute value is an atom, a set of member keys on the tall side: age band 65+ (52 members, Finance) and diagnosis I50.9 heart failure (14, Care).
 3. `65+ AND heart failure` leaves a key set of 8 members.
-4. On the star side, a semi-join against 2,646 member-month rows and 727 settled claims keeps 146 member months and 61 claims.
-5. The semantic layer supplies PMPM as paid ÷ member months, by payer: Bluebonnet Mutual $985 (18 member months, 10 claims), Heronwood Advantage $881 (128 member months, 51 claims), and East Calder no members.
+4. On the star side (a member dimension with member_month and claim_event around it), the semi-join lights each key's own rows. It keeps 146 of 2,646 member-month rows and 61 of 727 claim events. Member-month rows are one per payer per month, so 146 counts P008's two overlapping months twice; unduplicated it is 144.
+5. The semantic layer guards the measure first: 2025-04 to 2025-06 are incomplete at this cutoff (R-LAG-90), so those rows sit out, as in Studio's default PMPM view (mature months only).
+6. Then it supplies PMPM, paid per member month, by payer: Bluebonnet Mutual $985 (18 member months, 10 claim events), Heronwood Advantage $1,081 (104 member months, 47 claim events), and East Calder no members. Over all 18 months, mature or not, Heronwood would show $881.
 
 The tall side finds who; the star counts how much.
 
 ![The hybrid semantic layer: key set on the tall side, semi-join and measure on the star](images/semantic-motion-hybrid-layer.gif)
 
-These figures come from the draft computation, not from a flagship build, and were not checked against the sealed answer key. Eight members is a small cell, so this is a demonstration, not a finding.
+A fresh-context reviewer recomputed every figure from `store.json` with no shared code, and a second reviewed the clips against U1; their fixes are in (single-payer sample, mature months, layer colours, a palette that keeps Care coral, slower key beats, a loop). These figures come from the draft computation, not from a flagship build, and were not checked against the sealed answer key. Eight members is a small cell, so this is a demonstration, not a finding.
 
 Also added in this pass:
 - arrow keys step through time over a hovered Sankey;

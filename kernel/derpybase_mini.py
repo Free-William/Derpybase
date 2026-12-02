@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.1: a small reference kernel for the DERPYbase pattern.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""derpybase_mini v0.3.1: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or

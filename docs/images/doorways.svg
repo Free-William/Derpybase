@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title id="t">Many doorways, one store</title>
-  <desc id="d">Ten starters surround one DERPYbase store: Cool Critters, the deck-tuning workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the healthcare flagship test, and invent your own. Each doorway shows its one refusal. The store in the middle keeps the same rules for all of them.</desc>
+  <desc id="d">Ten starters surround one DERPYBase store: Cool Critters, the deck-tuning workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the healthcare flagship test, and invent your own. Each doorway shows its one refusal. The store in the middle keeps the same rules for all of them.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker></defs>
   <rect width="1000" height="520" fill="#fbfaf7"/>
   <text x="500" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Many doorways, one store</text>
   <text x="500" y="60" text-anchor="middle" font-size="13.5" fill="#5a6472">Every starter keeps one refusal: the shortcut that domain tempts you to take</text>
   <ellipse cx="500" cy="290" rx="150" ry="92" fill="#eef6ee" stroke="#5e9a62" stroke-width="1.5"/>
-  <text x="500" y="262" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2a37">Your DERPYbase store</text>
+  <text x="500" y="262" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2a37">Your DERPYBase store</text>
   <text x="500" y="286" text-anchor="middle" font-size="12" fill="#1f2a37">rows with source and approval</text>
   <text x="500" y="304" text-anchor="middle" font-size="12" fill="#1f2a37">links as rows · rules as rows</text>
   <text x="500" y="322" text-anchor="middle" font-size="12" fill="#1f2a37">corrections beside originals</text>

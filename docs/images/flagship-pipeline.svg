@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <title id="t">DERPYbase flagship test: from messy feeds to two BI layers, with the audit trail running back</title>
+  <title id="t">DERPYBase flagship test: from messy feeds to two BI layers, with the audit trail running back</title>
   <desc id="d">Three invented payer feeds enter through the dictionary gate into the store, which keeps entities, relationships, decisions, holds, receipts and two clocks. Spin-offs such as member months, golden rows and episodes feed a Power BI layer and a Tableau layer. An audit arrow runs from any number back to the source cells. An independent answer key and a reconciliation check the results.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3d4a5c"/></marker>

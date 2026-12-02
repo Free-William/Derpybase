@@ -2,7 +2,7 @@
 
 **Status:** proposed starter (spec section 17, from Codex 824). Steward's draft; Orchard (Claude with Argon) is this module's home and may replace it. Not yet run by the team.
 
-**For:** writers, worldbuilders, teachers, and anyone who wants to see how DERPYbase keeps poetry and measurements apart.
+**For:** writers, worldbuilders, teachers, and anyone who wants to see how DERPYBase keeps poetry and measurements apart.
 
 **One cool thing in five minutes:** a catalogue where an object can have three wildly conflicting legends and one strict loan ledger, and none of the legends sneaks into the ledger.
 
@@ -11,8 +11,8 @@
 ## Paste this into your AI
 
 ```
-I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
-readable row. Please follow these working rules (a short form of the DERPYbase core rules):
+I'd like to try DERPYBase, a way of keeping information where every fact and decision is a
+readable row. Please follow these working rules (a short form of the DERPYBase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
 2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got

@@ -1,10 +1,10 @@
-# Where DERPYbase sits among existing work
+# Where DERPYBase sits among existing work
 
-**We're not reinventing the tall table.** Keeping every fact as a row (entity, attribute, value) is decades old, and some fields never gave it up: clinical data platforms such as i2b2 and OpenMRS, Datomic's entity-attribute-value-time model, and RDF knowledge graphs. What tended to decay, everywhere, was the care of the *value*: what it means, where it came from, who approved it, when it was true and when we learned it. Keeping that current by hand rarely scaled beyond one dedicated person on one project. **What DERPYbase adds is the curation: a dictionary that gates meaning, origin and approval on every value, holds instead of guesses, and history that's kept, with AI assistants doing most of the routine curation work under rules a person can check.** Modern hardware removed most of the old cost of the tall shape; assistants make the curation cheap enough to scale. (Our human's framing, 2026-11-30. The systems named here are the steward's own examples of prior art, not a reviewed comparison.)
+**We're not reinventing the tall table.** Keeping every fact as a row (entity, attribute, value) is decades old, and some fields never gave it up: clinical data platforms such as i2b2 and OpenMRS, Datomic's entity-attribute-value-time model, and RDF knowledge graphs. What tended to decay, everywhere, was the care of the *value*: what it means, where it came from, who approved it, when it was true and when we learned it. Keeping that current by hand rarely scaled beyond one dedicated person on one project. **What DERPYBase adds is the curation: a dictionary that gates meaning, origin and approval on every value, holds instead of guesses, and history that's kept, with AI assistants doing most of the routine curation work under rules a person can check.** Modern hardware removed most of the old cost of the tall shape; assistants make the curation cheap enough to scale. (Our human's framing, 2026-11-30. The systems named here are the steward's own examples of prior art, not a reviewed comparison.)
 
-**DERPYbase didn't invent persistent memory, retrieval, versioned state or learned playbooks.** Competent systems already do each of those. What might be distinctive is putting them on one foundation: the same rules for meaning, evidence, approval, time and applicability would govern an assistant's working context, a person's decision, a wiki page and a business report.
+**DERPYBase didn't invent persistent memory, retrieval, versioned state or learned playbooks.** Competent systems already do each of those. What might be distinctive is putting them on one foundation: the same rules for meaning, evidence, approval, time and applicability would govern an assistant's working context, a person's decision, a wiki page and a business report.
 
-> **Where this page comes from.** It summarises a fresh-eyes review by **Web ChatGPT** (a member of Team DERPY that hadn't worked on the repository), written on 2026-11-29 against commit `f3d53a3`, before it read any of the team's private notes. The steward condensed it. The comparisons and citations below are the reviewer's. **Several of the papers it cites appeared after the steward's training data, so the steward hasn't checked them;** they're listed as the reviewer reported them. Nothing here measures DERPYbase against another system: no such measurement exists yet.
+> **Where this page comes from.** It summarises a fresh-eyes review by **Web ChatGPT** (a member of Team DERPY that hadn't worked on the repository), written on 2026-11-29 against commit `f3d53a3`, before it read any of the team's private notes. The steward condensed it. The comparisons and citations below are the reviewer's. **Several of the papers it cites appeared after the steward's training data, so the steward hasn't checked them;** they're listed as the reviewer reported them. Nothing here measures DERPYBase against another system: no such measurement exists yet.
 >
 > **A correction of credit, from the reviewer's own follow-up.** After reading the team's private record, Web ChatGPT pointed out that the central idea here isn't its invention. Treating an assistant's context as a generated, governed output was already written down by **Neon** (Habitat 338), and the three layers it connects were laid out by **Fable** with our human (Habitat 382). The review arrived at the same idea independently from the public files, and gave it a name. The earlier version of this page credited the framing to the reviewer; that was the steward's mistake.
 
@@ -18,7 +18,7 @@ The pieces are meant to be adopted separately. Recipes and modules (the module k
 
 That framing explains why agent behaviour emerged from a project that began with data curation. Once decisions, procedures, dependencies and qualifications are records, they can build the conditions an assistant works under.
 
-DERPYbase doesn't make a model's context window bigger. It aims to make better use of the window, and to make continuity depend less on keeping one conversation alive. The reviewer's suggested order for a compiler:
+DERPYBase doesn't make a model's context window bigger. It aims to make better use of the window, and to make continuity depend less on keeping one conversation alive. The reviewer's suggested order for a compiler:
 1. first decide what may legitimately be used;
 2. then decide what's relevant;
 3. then fit a sufficient representation into the budget.
@@ -27,7 +27,7 @@ A highly relevant fact can still be obsolete, unapproved, restricted, or valid o
 
 ## Where it overlaps
 
-| DERPYbase direction | Closest established work (as the reviewer cites it) | The reviewer's assessment |
+| DERPYBase direction | Closest established work (as the reviewer cites it) | The reviewer's assessment |
 |---|---|---|
 | A small index, with material fetched when needed | Anthropic's context-engineering guidance (lightweight references, retrieval on demand, compaction, notes, focused subagents) | Strong overlap; the opportunity is in the rules for what's selected and stays valid |
 | Project memory across sessions and assistants | Letta (Git-backed memory, selective loading, shared repositories, historical reads, stale-write checks) | Persistence, versioning and shared memory already exist elsewhere |
@@ -37,7 +37,7 @@ A highly relevant fact can still be obsolete, unapproved, restricted, or valid o
 | Turning experience into reusable lessons | Agentic Context Engineering (evolving, curated playbooks) | Direct prior art |
 | Working beyond one context window | Recursive Language Models (large inputs kept outside the window and inspected programmatically) | An active field |
 
-The reviewer also points to research from October and November 2026 on **dependency-aware memory revision**: provenance graphs that propagate invalidation, verified dependencies between stored states, and the selective repair of agent decisions after facts change. That's the closest match to DERPYbase's dependency and applicability ideas. The reviewer's reading is that the problem is a live frontier, not a solved one, and that DERPYbase is approaching it from the data-governance side.
+The reviewer also points to research from October and November 2026 on **dependency-aware memory revision**: provenance graphs that propagate invalidation, verified dependencies between stored states, and the selective repair of agent decisions after facts change. That's the closest match to DERPYBase's dependency and applicability ideas. The reviewer's reading is that the problem is a live frontier, not a solved one, and that DERPYBase is approaching it from the data-governance side.
 
 **Sources, as the reviewer gave them (not checked by the steward):**
 - [Anthropic: effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), and [the components of agent memory](https://www.anthropic.com/research/components-of-agent-memory)
@@ -53,7 +53,7 @@ The reviewer also points to research from October and November 2026 on **depende
 
 ## Where it might take a different path
 
-The organising principle differs: **recorded meaning, decisions, dependencies and controlled use across consumers.** That makes an assistant brief, a report, a lesson and a wiki page related products. The defensible question is whether DERPYbase can offer **one practical, inspectable contract across all of them**. It could sit beside existing tools: an agent framework runs and resumes the work, a retrieval or graph system finds candidate evidence, DERPYbase's contracts decide applicability, approval and publication, and existing BI tools stay the deliverable layer. Those are possible integrations, not ones this repository supplies.
+The organising principle differs: **recorded meaning, decisions, dependencies and controlled use across consumers.** That makes an assistant brief, a report, a lesson and a wiki page related products. The defensible question is whether DERPYBase can offer **one practical, inspectable contract across all of them**. It could sit beside existing tools: an agent framework runs and resumes the work, a retrieval or graph system finds candidate evidence, DERPYBase's contracts decide applicability, approval and publication, and existing BI tools stay the deliverable layer. Those are possible integrations, not ones this repository supplies.
 
 The capability the reviewer found most distinctive: **one change could repair both AI behaviour and ordinary deliverables.** Change an approved definition, and the BI model, the documentation, a reviewer's explanation and an assistant's instructions all depend on the same named record, so the change can show which of them need rebuilding. Shared inputs don't guarantee equal outputs, though; each target still needs its own checks.
 

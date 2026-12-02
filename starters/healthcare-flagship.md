@@ -4,9 +4,9 @@
 
 **This starter is shaped differently from the others, on purpose.** Its "sample" is a full invented dataset in [`data/stage-a/`](../data/stage-a/README.md), not a few pasted lines. Its ladder is the four build stages (A to D) in [the Pinwheel world](../docs/02-the-pinwheel-world.md). It isn't one of the spec's section 17 modules; it's the spec's own flagship test (Part 0).
 
-**For:** people who work with health plan or population-health data, and anyone who wants to see DERPYbase put under deliberate pressure: three payers that disagree, retroactive coverage, claim chains, nursing stays and episodes of care.
+**For:** people who work with health plan or population-health data, and anyone who wants to see DERPYBase put under deliberate pressure: three payers that disagree, retroactive coverage, claim chains, nursing stays and episodes of care.
 
-**One cool thing in ten minutes:** [the tour](../docs/01-the-tour.md), eight invented showcase families whose records break normal logic, and what DERPYbase expects to do with each.
+**One cool thing in ten minutes:** [the tour](../docs/01-the-tour.md), eight invented showcase families whose records break normal logic, and what DERPYBase expects to do with each.
 
 **What it's designed to produce, once built:** member months and cost per member per month, in a Power BI model and a Tableau data source that agree with each other; a restatement report showing what changed and why; a list of everything held, with its reason; and an audit trail from any number back to its source cells. Today you can explore the inputs, trace a member by hand, and ask your AI to explain any rule from the files.
 

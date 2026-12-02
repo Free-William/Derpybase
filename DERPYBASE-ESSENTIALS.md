@@ -27,8 +27,8 @@
 
 ```
 869a5071044b4897b5ea49f9d00dcae49df91846018f834c75dbf829f703d84d  AGENTS.md
-d0d64b9cf74ad6778c4ca1a99f5e3012b021deaf274b9ba299a4c5bf0b7bde14  README.md
-9c806aa3bc3632852b521045e64dc65b288c8ce0ac8b9811aa1a706b495f88ad  docs/12-studio-in-depth.md
+c8e41e501b58aaec8baebe8994312ef2728cc974fe2aefa6b6433c3c500428ae  README.md
+698484331a7d5075e994c14f40186a5e8d83b49c7b975f2d374af6aaf4a409cf  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 4e7836d4125e92aca0259786390bb66be189d39f15801e0c198dbb9309f1a7b7  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
@@ -182,7 +182,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![Patient journeys on the calendar week. Dots flow from home through four ways in (ambulance, walk-in, urgent care, clinic appointment) into the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home. The clock runs Monday to Sunday; the map darkens at night, dashed coral loops count the patients who came back, KPI tiles track the ER census, beds, returns and allowed cost, and a strip below draws the ER's daily tide. It ends on two heat strips of the week, hour by hour.](docs/images/patient-journeys-week.gif)
 
-*Synthetic data: 1,414 invented patients from one week, each followed for 30 days. The patterns come from the generator's own assumptions, so they show what the viz can surface, not facts about care. A draft in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16).*
+*Synthetic data: 1,414 invented patients from one week, each followed for 30 days. The patterns come from the generator's own assumptions, so they show what the viz can surface, not facts about care. [Open it, or read how it works](docs/18-patient-journeys.md).*
 
 ### 3. Modules: many doorways, one store
 
@@ -360,6 +360,7 @@ data/stage-a/              the flagship's invented input files and planted-case 
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
+semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its synthetic data generator, a standalone page and witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```
 
@@ -383,7 +384,7 @@ team/                      Team DERPY as rows: the generator for the team pictur
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
 
-Patient journeys, the dot-flow viz shown in the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), has its own write-up in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16) until it merges.
+Patient journeys, the dot-flow viz shown in the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), has its own write-up in [Patient journeys](18-patient-journeys.md), with a standalone page you can open.
 
 ## The road in three pictures
 

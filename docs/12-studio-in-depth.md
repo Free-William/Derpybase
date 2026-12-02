@@ -9,7 +9,7 @@
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
 
-Patient journeys, the dot-flow viz shown in the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), has its own write-up in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16) until it merges.
+Patient journeys, the dot-flow viz shown in the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), has its own write-up in [Patient journeys](18-patient-journeys.md), with a standalone page you can open.
 
 ## The road in three pictures
 

@@ -1,0 +1,6 @@
+# Recorder output (frames, video). The GIF that ships is copied to docs/images/.
+frames/
+frames.json
+out/
+frames-phone/
+frames-week/

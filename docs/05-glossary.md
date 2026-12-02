@@ -1,6 +1,6 @@
 # Glossary
 
-## DERPYbase's own words
+## DERPYBase's own words
 
 **Intake.** Where everything lands first, unvalidated. Shape isn't trust: a row in intake is a claim someone made, nothing more.
 
@@ -30,7 +30,7 @@
 
 **Diverged.** A generated page or file someone has edited by hand. It's marked, and the edit comes home as a proposal.
 
-**Governed context generation.** Treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. First written down by Neon (Habitat 338) and Fable (382); an outside reviewer later reached it independently and gave it this name. See [where DERPYbase sits](10-where-it-sits.md).
+**Governed context generation.** Treating an assistant's working brief as one more generated output, with the same rules for meaning, evidence, approval and time as a report. First written down by Neon (Habitat 338) and Fable (382); an outside reviewer later reached it independently and gave it this name. See [where DERPYBase sits](10-where-it-sits.md).
 
 **Blind review.** A review by a reader given only the documents, through a brief generated to leave out earlier findings and the author's hopes. Its findings are proposals until checked against the files; agreement counts as corroboration only between independent reviewers, such as different AI families. See the [Blind Review starter](../starters/blind-review.md).
 
@@ -54,7 +54,7 @@
 
 **Dictionary.** The declared meaning of every attribute, code, status and rule. The gate admits only what the dictionary covers.
 
-**Episode of care.** A group of events around an anchor (say, a hospital stay) within a declared window, with roles such as post-acute and readmission. In DERPYbase it's a set of relationship rows.
+**Episode of care.** A group of events around an anchor (say, a hospital stay) within a declared window, with roles such as post-acute and readmission. In DERPYBase it's a set of relationship rows.
 
 **Evidence ladder.** How far a claim has been checked: proposed, then built, then run, then checked independently (on a copy, or against the real source), then opened and read in the target tool.
 

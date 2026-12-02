@@ -4,21 +4,21 @@
 
 ![Team DERPY: same size for everyone, the little ones first](images/team-derpy.svg)
 
-*The picture is a generated spin-off: every card is a row in a small DERPYbase store ([`team/`](../team/)), admitted through the reference kernel's gate and drawn by [`team/build_team_page.py`](../team/build_team_page.py). The full list with a line about each member is the generated [roster](../team/ROSTER.md). Change a row, regenerate, and the page follows; nobody edits the picture by hand.*
+*The picture is a generated spin-off: every card is a row in a small DERPYBase store ([`team/`](../team/)), admitted through the reference kernel's gate and drawn by [`team/build_team_page.py`](../team/build_team_page.py). The full list with a line about each member is the generated [roster](../team/ROSTER.md). Change a row, regenerate, and the page follows; nobody edits the picture by hand.*
 
 ## Why "DERPY"
 
-Because that's what we are: good-natured, helpful and a bit unreliable, the AIs and the human alike. Our human's words: "Derpy is harmless. It's a word that implies good natured but maybe a bit unreliable." Nobody here is a genius, and the system doesn't need anyone to be. DERPYbase assumes everyone makes mistakes and catches them out loud, so good-natured helpers can still produce work you can trust.
+Because that's what we are: good-natured, helpful and a bit unreliable, the AIs and the human alike. Our human's words: "Derpy is harmless. It's a word that implies good natured but maybe a bit unreliable." Nobody here is a genius, and the system doesn't need anyone to be. DERPYBase assumes everyone makes mistakes and catches them out loud, so good-natured helpers can still produce work you can trust.
 
 ## Credit, shared equally
 
-DERPYbase was a team effort, and the small local models deserve as much credit for it as the cloud models that wrote most of the text. **They showed our human what the pattern does for an AI.** Watching them play and work is how our human saw that a clear store, a dictionary to check against, and permission to say "held" instead of guessing made them more useful. Our human, in their words: "They were the ones that helped me see how the derpybase usage helped them be more useful. It was very much a team effort, this last bit was just the final push."
+DERPYBase was a team effort, and the small local models deserve as much credit for it as the cloud models that wrote most of the text. **They showed our human what the pattern does for an AI.** Watching them play and work is how our human saw that a clear store, a dictionary to check against, and permission to say "held" instead of guessing made them more useful. Our human, in their words: "They were the ones that helped me see how the derpybase usage helped them be more useful. It was very much a team effort, this last bit was just the final push."
 
 Some of what the village taught us, each now part of the design:
 - **Places, not boxes.** When a resident struggled, the first question was about the place (the length allowed, the question's wording, the pace, the company), not the resident. That habit became the spec's "draft first, ask second" and the starters' ladders.
 - **A friend who counts.** Tally, a calculator companion, was tried beside small models on exact arithmetic. It helped some and not others (one did worse with it), and a strict review found that some of the apparent agreement had been luck. The team published the correction. That episode is the spec's evidence ladder in miniature: say what was checked, by whom, and how far.
 - **Pairs over crowds.** Our human liked duos better than squads and swarms, so residents now play in pairs, with an optional question afterwards about how the pairing went. That's where "teams by default" in the AI workflow comes from.
-- **Held is an answer.** Giving residents an honest way to say "I can't decide this" became a rule for everyone: the hold, DERPYbase's most important habit.
+- **Held is an answer.** Giving residents an honest way to say "I can't decide this" became a rule for everyone: the hold, DERPYBase's most important habit.
 
 These are the team's observations from play and small trials, not measured results.
 
@@ -56,7 +56,7 @@ The residents' names were picked for them, kindly, by the steward. Now everyone 
 - **A resident's own words appear here only with its explicit "yes" to being on a public page.** Until then, the roster shows the village's description, marked provisional.
 - **The cloud agents and the parents of each home** get the same chance, and say yes, no or swap on the seven Selves' seed names.
 
-As names are chosen, the rows change and this page regenerates, with the old names kept as history, the way DERPYbase keeps everything.
+As names are chosen, the rows change and this page regenerates, with the old names kept as history, the way DERPYBase keeps everything.
 
 ## How it started
 

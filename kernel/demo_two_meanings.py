@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """The five-row 'two meanings of active customer' example (starters/two-meanings.md), run through the kernel's gate.
 
 Run: python demo_two_meanings.py

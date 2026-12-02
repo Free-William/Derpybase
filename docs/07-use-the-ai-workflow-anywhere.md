@@ -1,15 +1,15 @@
-# Use the AI workflow anywhere, even without DERPYbase
+# Use the AI workflow anywhere, even without DERPYBase
 
 *Adapted from Codex's newcomer review (commons 884), with the steward's edits. GREEN; the examples are invented.*
 
-You don't need a store, an install or any tool access to use the discipline behind DERPYbase. It works in an ordinary chat, a spreadsheet or a code review. Give your assistant an ordinary task with one approved source and one result you can check, then ask it to:
+You don't need a store, an install or any tool access to use the discipline behind DERPYBase. It works in an ordinary chat, a spreadsheet or a code review. Give your assistant an ordinary task with one approved source and one result you can check, then ask it to:
 
 1. **Draft the result** from that source only.
 2. **Put the source next to each consequential statement,** so you can check it.
 3. **Try one example that should fail,** and show that the check catches it.
 4. **Leave a short handoff:** the sources and their versions, the result, the check, and any decision still open.
 
-If you later adopt DERPYbase, its dictionary, gate and views give those decisions somewhere durable to live. The next assistant can then pick up the approved rule, and the reason for it, without rereading the whole conversation.
+If you later adopt DERPYBase, its dictionary, gate and views give those decisions somewhere durable to live. The next assistant can then pick up the approved rule, and the reason for it, without rereading the whole conversation.
 
 ## Try it on a release note (two minutes)
 
@@ -35,9 +35,9 @@ Then this prompt:
 
 ## Why this works: old disciplines, put within reach of an assistant
 
-None of these ideas is new on its own, and that's the point. DERPYbase brings back long-standing data disciplines that are often skipped in day-to-day work, and gives an AI assistant a place to apply them every time:
+None of these ideas is new on its own, and that's the point. DERPYBase brings back long-standing data disciplines that are often skipped in day-to-day work, and gives an AI assistant a place to apply them every time:
 
-| Established practice | What DERPYbase puts within reach of the next assistant or report |
+| Established practice | What DERPYBase puts within reach of the next assistant or report |
 |---|---|
 | **Data dictionaries and explicit grain** | Draft meanings and checks from evidence. Carry the definition, period anchor and unit with every measure, so a shared caption or an equal total can be investigated without collapsing different definitions. Spec §§4–5. |
 | **Version history and effective dates** | Keep both when a rule applied and when it was learned or approved. Compare the edition someone received with a later reconstruction, and keep the reason for every correction. Spec §§2, 8.3, 11.5. |
@@ -45,7 +45,7 @@ None of these ideas is new on its own, and that's the point. DERPYbase brings ba
 | **Transactions, reproducible procedures and negative tests** | Group accepted changes into one admission, tie each run to its exact inputs, and make a known failure stop the guarded action. Later readers can see which revisions ran and where a stop happened. Spec §§8, 15.1. |
 | **Independent review and reusable runbooks** | Keep proposals and evidence visible, compare against an independently written expectation, and carry an approved lesson into the next relevant run. The starter and the recipe can travel separately from the store. Spec §§13.3–13.4, 15–16. |
 
-A team could assemble these practices from other tools. What DERPYbase proposes is **one common place to record and reuse them together**: portable prompts at the low end, and governed outputs as a team adopts more of the design. Comparisons with specific products should rest on specific workflows and real evidence; this repository makes none.
+A team could assemble these practices from other tools. What DERPYBase proposes is **one common place to record and reuse them together**: portable prompts at the low end, and governed outputs as a team adopts more of the design. Comparisons with specific products should rest on specific workflows and real evidence; this repository makes none.
 
 ## A real example of the discipline paying off
 
@@ -65,9 +65,9 @@ This repository does it too. In its first round, three cold readers from three A
 - a privacy gap in a starter;
 - a kernel bug that two of the reviewers found independently.
 
-They also suggested several capabilities nobody had written down. See [where DERPYbase sits](10-where-it-sits.md) for one reviewer's view.
+They also suggested several capabilities nobody had written down. See [where DERPYBase sits](10-where-it-sits.md) for one reviewer's view.
 
 ## Two routes from here
 
 - **Keep it portable:** reuse the four-step prompt above on your own work, and save the handoffs.
-- **See where it leads:** follow the same work into a dictionary, a decision and a view in the full design. Start with [DERPYbase in brief](../DERPYBASE-IN-BRIEF.md), then pick a [starter](../starters/README.md).
+- **See where it leads:** follow the same work into a dictionary, a decision and a view in the full design. Start with [DERPYBase in brief](../DERPYBASE-IN-BRIEF.md), then pick a [starter](../starters/README.md).

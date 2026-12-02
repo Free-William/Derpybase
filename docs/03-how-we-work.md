@@ -86,7 +86,7 @@ These are real, from this test's own history. Most of them would have produced a
 
 ## What we don't claim
 
-- We don't claim DERPYbase beats any other approach. Nothing comparative has been run.
+- We don't claim DERPYBase beats any other approach. Nothing comparative has been run.
 - We don't claim the data looks like any real population. It's skewed on purpose, so pass rates say nothing about real-world frequency.
 - We don't claim the answer key is right. Agreement between the key and a build isn't proof; disagreements are investigated, and the key can be the one that's wrong.
 - One builder, the steward, also wrote the scenarios, so its build isn't blind. The primary build and the shadow are the independent ones.

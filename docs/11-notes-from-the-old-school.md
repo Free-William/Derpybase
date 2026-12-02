@@ -62,7 +62,7 @@ When a tall table does get big, none of the classic techniques has gone away:
 - materialise wide, pivoted views for the tools that expect them;
 - use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
 
-On today's hardware these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows, and nobody has yet run this pattern at volume and reported the numbers.
+On today's hardware these are mostly optional tuning rather than survival tactics. Most of them belong to the database, not to DERPYBase: the tall table is an ordinary table, so a modern database, and a cloud warehouse such as Snowflake all the more, does much of this work for you. DERPYBase's own cost is the gate (checks, holds, clocks and receipts), which can run inside the database as SQL. In our human's experience the architecture runs surprisingly well on modern databases, and the levers in this note let you tune it to taste. **What's measured so far:** Stage A is small (about 2,500 input rows), and the gate's overhead on a real database hasn't been measured and reported yet; see [where DERPYBase sits](10-where-it-sits.md#what-about-size).
 
 ### 7. What decayed was the care of the value
 

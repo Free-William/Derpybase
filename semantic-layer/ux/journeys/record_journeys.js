@@ -39,16 +39,19 @@ const W = 1120, H = 720, OUT = path.join(__dirname, 'frames');
   async function click(fn, du, frames) { await setCur(cur.x, cur.y, true); await p.evaluate(fn); for (let i = 0; i < frames; i++) { await step(du); await shot(); if (i === 2) await setCur(cur.x, cur.y, false); } }
 
   // 1. everyone leaves home through five ways in; the ER fills; waits turn amber, then red
-  await run(0.0035, 112);
+  await run(0.0035, 86);
   // 2. pick a different encoding in the UI: colour by way in
   await move('[data-k="color"][data-v="channel"]', 0.0015, 12);
-  await click(() => FLOW.set({ color: 'channel' }), 0.0035, 30);
-  // 3. days pass: dots grow as cost accrues; returns draw coral loops
+  await click(() => FLOW.set({ color: 'channel' }), 0.0030, 22);
+  // 3. switch to swim-lanes: one row per way in; the dots glide to their new seats
+  await move('.dfv-lay [data-lay="lanes"]', 0.0012, 12);
+  await click(() => FLOW.set({ layout: 'lanes' }), 0.0010, 36);
+  // 4. back to status; days pass: dots grow as cost accrues; returns draw coral loops
   await move('[data-k="color"][data-v="status"]', 0.003, 10);
-  await click(() => FLOW.set({ color: 'status' }), 0.004, 40);
-  // 4. show only the early step-downs that came back, and follow one
+  await click(() => FLOW.set({ color: 'status' }), 0.004, 30);
+  // 5. show only the early step-downs that came back, and follow one
   await move('.dfv-kpi[data-f="bounce"]', 0.002, 12);
-  await click(() => FLOW.set({ focus: 'bounce' }), 0.0022, 26);
+  await click(() => FLOW.set({ focus: 'bounce' }), 0.0022, 20);
   const id = await p.evaluate(() => {
     const t = FLOW.clock.t(FLOW.state.u);
     const it = FLOW.items.find(i => i.a.ret.startsWith('Bounced') && i.path.some(z => z[0] === 'snf') && i.path.some((z, k) => k > 4 && z[0] === 'door' && z[1] > t + 30));
@@ -59,21 +62,24 @@ const W = 1120, H = 720, OUT = path.join(__dirname, 'frames');
     const target = await p.evaluate(id => { const it = FLOW.items.find(i => i.id === id), t = FLOW.clock.t(FLOW.state.u); const d = it.path.find((z, k) => k > 4 && z[0] === 'door' && z[1] > t); return FLOW.clock.u(d[1]) + 0.012; }, id);
     const u0 = await p.evaluate(() => FLOW.state.u), steps = Math.max(8, Math.round((target - u0) / 0.0028));
     await p.evaluate(id => FLOW.hoverItem(id), id);
-    const pos = await p.evaluate(id => FLOW.itemPos(id), id);
     const a = { ...cur };
     for (let i = 1; i <= steps; i++) {
       const s = Math.min(1, i / 10), q = await p.evaluate(id => FLOW.itemPos(id), id);
       await setCur(a.x + (q.x + 4 - a.x) * s, a.y + (q.y + 4 - a.y) * s, false); await step((target - u0) / steps); await shot();
     }
-    for (let i = 0; i < 24; i++) { const q = await p.evaluate(id => FLOW.itemPos(id), id); await setCur(q.x + 4, q.y + 4, false); await step(0.0004); await shot(); }
+    for (let i = 0; i < 20; i++) { const q = await p.evaluate(id => FLOW.itemPos(id), id); await setCur(q.x + 4, q.y + 4, false); await step(0.0004); await shot(); }
     await p.evaluate(() => FLOW.hoverItem(null));
+    cur = await p.evaluate(id => FLOW.itemPos(id), id);
   }
-  // 5. back to everyone, run to day 30, hold
-  await click(() => FLOW.set({ focus: 'all' }), 0.004, 2);
+  // 6. back to everyone and the map; days 10 to 30 run faster; hold on the day-30 card
+  await move('.dfv-kpi[data-f="bounce"]', 0.003, 10);
+  await click(() => FLOW.set({ focus: 'all' }), 0.003, 4);
+  await move('.dfv-lay [data-lay="map"]', 0.002, 10);
+  await click(() => FLOW.set({ layout: 'map' }), 0.0015, 26);
   await setCur(1140, 760, false);
-  const left = await p.evaluate(() => Math.max(1, Math.round((1 - FLOW.state.u) / 0.005)));
-  await run(0.005, left);
-  await run(0, 14);
+  const left = await p.evaluate(() => Math.max(1, Math.round((1 - FLOW.state.u) / 0.004)));
+  await run(0.004, left);
+  for (let i = 0; i < 40; i++) { await step(0.0001); await p.waitForTimeout(i < 8 ? 90 : 0); await shot(); }
   await b.close();
   fs.writeFileSync(path.join(__dirname, 'frames.json'), JSON.stringify({ frames: n, errs, followed: id }));
   console.log('frames', n, 'followed', id, 'errors', errs);

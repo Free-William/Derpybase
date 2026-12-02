@@ -61,11 +61,12 @@
 .dfv .dfv-q{width:100%;margin-top:8px;border:1px solid var(--dfv-line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12.5px;background:#fafaf8;color:var(--dfv-ink)}
 .dfv .dfv-q:focus{outline:2px solid #c9c6f2;border-color:var(--dfv-acc);background:#fff}
 .dfv .dfv-qn{font-size:11px;color:var(--dfv-muted);margin-top:3px;min-height:15px}
-.dfv .dfv-fin{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:390px;max-width:calc(100% - 24px);background:rgba(255,255,255,.97);border:1px solid var(--dfv-line);border-radius:14px;box-shadow:0 18px 50px rgba(20,20,40,.18);padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .5s}
+.dfv .dfv-fin{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:390px;max-width:calc(100% - 24px);max-height:calc(100% - 16px);overflow:auto;background:rgba(255,255,255,.97);border:1px solid var(--dfv-line);border-radius:14px;box-shadow:0 18px 50px rgba(20,20,40,.18);padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .5s}
 .dfv .dfv-fin.on{opacity:1;pointer-events:auto}
 .dfv .dfv-fin.off{transition:none}
 .dfv .dfv-fin .dfv-x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:16px;color:var(--dfv-muted);line-height:1}
-.dfv.dfv-thin .dfv-fin{top:auto;bottom:8px;transform:none;left:8px;right:8px;width:auto;max-width:none}
+.dfv.dfv-thin .dfv-fin{top:8px;bottom:8px;transform:none;left:8px;right:8px;width:auto;max-width:none;overflow:auto}
+.dfv .dfv-lab{font-size:10.5px;color:var(--dfv-muted);align-self:center;margin-right:-4px}
 .dfv-tip.on{display:block}
 .dfv-tip.pin{pointer-events:auto}
 .dfv-tip h5{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
@@ -79,7 +80,7 @@
 .dfv-tip .dfv-mixl s{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;text-decoration:none}
 .dfv-tip .dfv-small{font-size:11px;color:#76767f}
 .dfv.dfv-narrow{grid-template-columns:1fr}.dfv.dfv-narrow .dfv-side{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:start}
-@media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}}
+@media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}.dfv .dfv-lay button{min-height:34px}}
 `;
   function injectCSS() { if (document.getElementById('dfv-css')) return; const s = document.createElement('style'); s.id = 'dfv-css'; s.textContent = css; document.head.appendChild(s); }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -111,7 +112,7 @@
   // ---------------------------------------------------------------- mount
   function mount(el, cfg) {
     injectCSS();
-    const D = cfg.data, items = D.items, Z0 = cfg.zones, ZI0 = {}; Z0.forEach((z, i) => ZI0[z.id] = i);
+    const D = cfg.data, ALL = D.items, Z0 = cfg.zones, ZI0 = {}; Z0.forEach((z, i) => ZI0[z.id] = i);
     // Clocks. The main clock is aligned: every item's own time starts at its first event, so all items share one clock.
     // An optional wall clock (cfg.wall) puts items back on real time: each item's own time is wall time minus its offset,
     // so daily peaks and valleys show. Everything per item takes the item's own time; desire lines use the shared time.
@@ -135,20 +136,26 @@
       query: '', qset: null, finOff: false, clockMode: 'aligned',
     };
     // per-item render state
-    items.forEach(it => it._off = 0);
-    const R = items.map((it, i) => ({ it, i, off: 0, x: 0, y: 0, z: -1, from: null, fu: 0, r: 2.5, col: '#999', seen: false, k: 0, lz: null }));
+    // Which items a clock shows: cfg.inMode(item, clockId) (say, background items only on a calendar). `items` is always the
+    // shown set, and it is what the config sees as api.items; R keeps every item so dots can glide in and out.
+    const inMode = cfg.inMode || (() => true);
+    ALL.forEach(it => it._off = 0);
+    let items = ALL.filter(it => inMode(it, 'aligned'));
+    const R = ALL.map((it, i) => ({ it, i, off: 0, x: 0, y: 0, z: -1, from: null, fu: 0, r: 2.5, col: '#999', seen: false, k: 0, lz: null, out: !inMode(it, 'aligned') }));
+    let RS = R.filter(r => !r.out);
     let L = null, Z = [], ZI = {}, W0 = 1000, H0 = 560, TR = [], morph = 0, drawn = false;
     function applyLayout(animate) {
       let base = LAYOUTS.find(l => l.id === S.layout) || BASE;
       if (S.narrow && base.wideOnly) { base = BASE; S.layout = BASE.id; }
       L = S.narrow && base.narrow ? { ...base.narrow, id: base.id, label: base.label, key: base.id + ':narrow' } : { ...base, key: base.id };
-      Z = L.zones.map(z => ({ ...z })); ZI = {}; Z.forEach((z, i) => ZI[z.id] = i);
+      const old = {}; Z.forEach(z => old[z.id] = z);
+      Z = L.zones.map(z => ({ ...z, _extS: old[z.id] && old[z.id]._extS })); ZI = {}; Z.forEach((z, i) => ZI[z.id] = i);
       W0 = L.width || 1000; H0 = L.height || 560;
       const zoneOf = L.zoneOf || ((it, zid) => zid);
       R.forEach(r => { r.lz = r.it.path.map(p => ZI[zoneOf(r.it, p[0])]); r.z = -1; r.from = null; });
       // transitions (for desire lines), precomputed and sorted by time; a move inside one layout zone is not a trip
       TR = [];
-      R.forEach((r, n) => r.it.path.forEach((p, k) => { if (k && r.lz[k - 1] !== r.lz[k]) TR.push({ n, k, t: p[1] + r.off, a: r.lz[k - 1], b: r.lz[k], ret: cfg.isReturn ? cfg.isReturn(r.it, k) : false, first: cfg.isReturn ? cfg.isReturn(r.it, k) && !cfg.isReturn(r.it, k - 1) : false }); }));
+      R.forEach((r, n) => r.out || r.it.path.forEach((p, k) => { if (k && r.lz[k - 1] !== r.lz[k]) TR.push({ n, k, t: p[1] + r.off, a: r.lz[k - 1], b: r.lz[k], ret: cfg.isReturn ? cfg.isReturn(r.it, k) : false, first: cfg.isReturn ? cfg.isReturn(r.it, k) && !cfg.isReturn(r.it, k - 1) : false }); }));
       TR.sort((a, b) => a.t - b.t);
       lastU = null; morph = animate ? 40 : 0;
       if (el.firstElementChild) el.firstElementChild.classList.toggle('dfv-thin', L.key.endsWith(':narrow'));
@@ -158,7 +165,7 @@
     // ---------------- DOM
     el.innerHTML = `<div class="dfv">
       <div class="dfv-main">
-        <div class="dfv-head"><div><div class="dfv-title">${esc(cfg.title)} <span class="dfv-syn">SYNTHETIC</span></div><div class="dfv-sub">${esc(cfg.subtitle || '')}</div></div><div class="dfv-pick"><div class="dfv-lay dfv-clk" role="group" aria-label="Clock"></div><div class="dfv-lay" role="group" aria-label="Layout"></div></div></div>
+        <div class="dfv-head"><div><div class="dfv-title">${esc(cfg.title)} <span class="dfv-syn">SYNTHETIC</span></div><div class="dfv-sub">${esc(cfg.subtitle || '')}</div></div><div class="dfv-pick"><span class="dfv-lab">Clock</span><div class="dfv-lay dfv-clk" role="group" aria-label="Clock"></div><div class="dfv-lay" role="group" aria-label="Layout"></div></div></div>
         <div class="dfv-row"><div class="dfv-kpis"></div><div class="dfv-clock"><b></b><span></span></div></div>
         <div class="dfv-stage"><canvas class="dfv-map"></canvas><div class="dfv-fin" role="dialog" aria-label="End of the clock" hidden></div></div>
         <div class="dfv-time"><button class="dfv-play" title="Play or pause (space)">❚❚</button><canvas class="dfv-tl"></canvas></div>
@@ -201,16 +208,23 @@
     function set(o) {
       if (o.color && o.color !== S.color) S.hidden.clear();
       const relayout = o.layout && o.layout !== S.layout, reclock = o.clock && o.clock !== S.clockMode && MODES[o.clock];
-      if (reclock) { setClock(o.clock); delete o.clock; }
+      if (reclock) setClock(o.clock);
+      delete o.clock;
       if (o.query != null) setQuery(o.query);
       Object.assign(S, o);
       if (relayout || reclock) { applyLayout(true); resize(); renderLayouts(); }
       render(); renderSide(); renderKPIs();
     }
     // switch the shared clock; the clock position carries over, and the dots glide to where they are on the new clock
+    // a short note in the caption slot (what just changed)
+    function toast(text) { S.toast = { text, until: performance.now() + 2800 }; }
     function setClock(id) {
       MODE = MODES[id]; S.clockMode = id; clock = MODE.clock; CC = MODE.cc; BEATS = MODE.beats;
-      items.forEach((it, i) => { it._off = MODE.offset ? MODE.offset(it) : 0; R[i].off = it._off; });
+      ALL.forEach((it, i) => { const r = R[i], out = !inMode(it, id); it._off = MODE.offset ? MODE.offset(it) : 0; r.off = it._off; if (r.out && !out) r.placed = false; r.out = out; r.seen = false; });
+      if (S.pin != null && R[S.pin].out) { S.pin = null; tip.classList.remove('pin'); }
+      items = ALL.filter(it => inMode(it, id)); RS = R.filter(r => !r.out);
+      const T = $('.dfv-title'); if (T) T.firstChild.textContent = (MODE.cc.title || cfg.title) + ' ';
+      toast(MODE.cc.toast || MODE.label);
       S.u = clamp(S.u, 0, 1); S.finOff = false; buildCensus();
     }
     // find: light the items whose fields match, dim the rest (on top of the Show choice)
@@ -218,7 +232,7 @@
       S.query = q = String(q || '').trim();
       if (!q) { S.qset = null; return; }
       const ql = q.toLowerCase(), m = cfg.search || ((it, ql) => String(it.id).toLowerCase().includes(ql));
-      S.qset = new Set(); items.forEach((it, i) => { if (m(it, ql)) S.qset.add(i); });
+      S.qset = new Set(); R.forEach(r => { if (!r.out && m(r.it, ql)) S.qset.add(r.i); });
     }
     function qnText() {
       if (!S.qset) return '';
@@ -230,7 +244,7 @@
       if (MODES.wall) {
         ck.innerHTML = Object.values(MODES).map(m => `<button data-clk="${m.id}" class="${S.clockMode === m.id ? 'on' : ''}" aria-pressed="${S.clockMode === m.id}" title="${esc(m.cc.why || '')}">${esc(m.label)}</button>`).join('');
         ck.querySelectorAll('[data-clk]').forEach(b => b.onclick = () => set({ clock: b.dataset.clk, touched: true }));
-      } else ck.style.display = 'none';
+      } else { ck.style.display = 'none'; $('.dfv-lab').style.display = 'none'; }
       const shown = LAYOUTS.filter(l => !(S.narrow && l.wideOnly));
       box.style.display = shown.length < 2 ? 'none' : ''; if (shown.length < 2) return;
       box.innerHTML = LAYOUTS.map(l => (S.narrow && l.wideOnly) ? '' : `<button data-lay="${esc(l.id)}" class="${S.layout === l.id ? 'on' : ''}" aria-pressed="${S.layout === l.id}" title="${esc(l.why || '')}">${esc(l.label)}</button>`).join('');
@@ -256,7 +270,7 @@
       S.scale = (L.fitHeight ?? cfg.fitHeight) === false ? w / W0 : Math.min(w / W0, Math.max(300 / H0, avail / H0, (cfg.minFill || 0.75) * w / W0));
       CW = Math.round(W0 * S.scale); CH = Math.round(H0 * S.scale);
       cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); cv.style.height = CH + 'px'; cv.style.width = CW + 'px'; cv.style.margin = '0 auto';
-      const tw = $('.dfv-time').clientWidth - 56, th = 64; tl.width = Math.round(tw * DPR); tl.height = th * DPR; tl.style.height = th + 'px';
+      const tw = $('.dfv-time').clientWidth - 56, th = CC.stripHeight || 64; tl.width = Math.round(tw * DPR); tl.height = th * DPR; tl.style.height = th + 'px';
     }
 
     // ---------------- census strip (precomputed): how many items in each zone group over the stretched clock
@@ -274,7 +288,7 @@
     function drawTimeline() {
       const w = tl.width / DPR, h = tl.height / DPR; tx.setTransform(DPR, 0, 0, DPR, 0, 0); tx.clearRect(0, 0, w, h);
       // a clock may leave some groups out of the strip (home, on a calendar) and scale the rest to their own peak
-      const top = 4, bot = h - 16, ex = CC.censusExclude || [], gs = (CC.censusOrder ? CC.censusOrder.map(id => cfg.groups.find(g => g.id === id)) : cfg.groups).filter(g => g && g.census !== false && !ex.includes(g.id));
+      const top = CC.censusLabel ? 17 : 4, bot = h - 16, ex = CC.censusExclude || [], gs = (CC.censusOrder ? CC.censusOrder.map(id => cfg.groups.find(g => g.id === id)) : cfg.groups).filter(g => g && g.census !== false && !ex.includes(g.id));
       const n = ex.length ? 1.08 * Math.max(1, ...census.rows.map(r => gs.reduce((a, g) => a + r[g.id], 0))) : items.length;
       // stacked areas, back to front
       let base = new Array(census.N + 1).fill(0);
@@ -286,17 +300,24 @@
         base = base.map((b, i) => b + census.rows[i][g.id]);
       });
       // shaded stretches of the shared clock (nights, on a calendar)
-      if (CC.shade) { tx.fillStyle = 'rgba(40,44,90,.07)'; CC.shade.forEach(([a, b]) => { const x0 = clamp(clock.u(a), 0, 1) * w, x1 = clamp(clock.u(b), 0, 1) * w; if (x1 > x0) tx.fillRect(x0, top - 4, x1 - x0, bot - top + 4); }); tx.fillStyle = '#76767f'; }
+      if (CC.shade) { tx.fillStyle = 'rgba(40,44,90,.09)'; CC.shade.forEach(([a, b]) => { const x0 = clamp(clock.u(a), 0, 1) * w, x1 = clamp(clock.u(b), 0, 1) * w; if (x1 > x0) tx.fillRect(x0, top - 4, x1 - x0, bot - top + 4); }); tx.fillStyle = '#76767f'; }
       // one group drawn again as a line on its own scale, so its rhythm reads even when it is small next to the rest
       if (CC.censusLine) {
         const id = CC.censusLine.group, mx = Math.max(1, ...census.rows.map(r => r[id]));
         tx.beginPath(); census.rows.forEach((r, i) => { const x = i / census.N * w, y = bot - r[id] / mx * (bot - top) * 0.92; i ? tx.lineTo(x, y) : tx.moveTo(x, y); });
-        tx.strokeStyle = CC.censusLine.col; tx.lineWidth = 1.6; tx.stroke();
+        tx.strokeStyle = CC.censusLine.col; tx.lineWidth = 1.8; tx.stroke();
+        tx.font = '600 9.5px Inter,system-ui,sans-serif'; tx.textAlign = 'right'; tx.fillStyle = CC.censusLine.col;
+        tx.fillText(String(mx), w - 2, bot - (bot - top) * 0.92 + 3);
       }
-      if (CC.censusLabel && w > 360) { tx.font = '600 9.5px Inter,system-ui,sans-serif'; tx.textAlign = 'left'; tx.lineWidth = 3; tx.strokeStyle = 'rgba(255,255,255,.9)'; tx.strokeText(CC.censusLabel, 4, top + 9); tx.fillStyle = '#55555e'; tx.fillText(CC.censusLabel, 4, top + 9); }
+      if (CC.censusLabel) {   // the strip's legend sits in its own band above the plot, with a swatch for the line
+        const lab = w < 420 && CC.censusLabelShort ? CC.censusLabelShort : CC.censusLabel;
+        tx.font = '600 10px Inter,system-ui,sans-serif'; tx.textAlign = 'left';
+        if (CC.censusLine) { tx.fillStyle = CC.censusLine.col; tx.fillRect(2, 6, 14, 2.4); }
+        tx.fillStyle = '#45454d'; tx.fillText(lab, CC.censusLine ? 21 : 2, 11);
+      }
       // ticks on the stretched clock
       tx.fillStyle = '#76767f'; tx.font = '10.5px Inter,system-ui,sans-serif'; tx.textAlign = 'center';
-      let lastX = -99; CC.ticks.forEach(([t, lab]) => { const x = clock.u(t) * w; tx.fillRect(x, bot, 1, 4); const lx = clamp(x, 12, w - 14); if (lx - lastX > 26) { tx.fillText(lab, lx, h - 3); lastX = lx; } });
+      let lastX = -99; CC.ticks.forEach(([t, lab]) => { const x = clock.u(t) * w; tx.fillRect(x, bot, 1, 4); const lx = clamp(x, 12, w - 14); if (lab && lx - lastX > 22) { tx.fillText(lab, lx, h - 3); lastX = lx; } });
       // the knee: after it the clock runs at an even pace
       if (clock.knee) {
         const kx = clock.knee.u * w; tx.strokeStyle = 'rgba(28,28,33,.35)'; tx.setLineDash([2, 2]); tx.beginPath(); tx.moveTo(kx, top - 2); tx.lineTo(kx, bot); tx.stroke(); tx.setLineDash([]);
@@ -336,6 +357,7 @@
       let ext = 0;
       list.forEach(r => { const [x, y, rho] = seat(z, r.seat); r.tx = x; r.ty = y; ext = Math.max(ext, rho + r.r); });
       z._ext = Math.max((z.minR || 18) * S.scale, ext + 5 * S.scale);
+      z._extS = z._extS ? z._extS + (z._ext - z._extS) * (morph ? 0.14 : 0.35) : z._ext;   // drawn size eases, so rings never snap
     }
     function takeSeat(zi, r) { const seats = Z[zi]._seats || (Z[zi]._seats = []); let i = seats.indexOf(null); if (i < 0) i = seats.length; seats[i] = r; r.seat = i; }
     function leaveSeat(zi, r) { const seats = Z[zi] && Z[zi]._seats; if (seats && seats[r.seat] === r) seats[r.seat] = null; }
@@ -353,7 +375,7 @@
       else cy = Math.min(ay, by) - bend * 0.55;
       return fy ? { ax: ay, ay: ax, bx: by, by: bx, cx: cy, cy: cx } : { ax, ay, bx, by, cx, cy };
     }
-    const hx = z => { const m = Math.max(z.ax || 1, z.ay || 1); return [z._ext * Math.min(1, (z.ax || 1) / m + .25), z._ext * Math.min(1, (z.ay || 1) / m + .25)]; };
+    const hx = z => { const m = Math.max(z.ax || 1, z.ay || 1), e = z._extS || z._ext; return [e * Math.min(1, (z.ax || 1) / m + .25), e * Math.min(1, (z.ay || 1) / m + .25)]; };
     const qpt = (c, s) => { const m = 1 - s; return [m * m * c.ax + 2 * m * s * c.cx + s * s * c.bx, m * m * c.ay + 2 * m * s * c.cy + s * s * c.by]; };
 
     // ---------------- per-frame state
@@ -373,6 +395,7 @@
       const cm = cfg.colorModes.find(m => m.id === S.color), sm = cfg.sizeModes.find(m => m.id === S.size);
       const byZone = Z.map(() => []), b = beatNow(); effFocus = S.focus !== 'all' ? S.focus : (b && b.focus && !S.touched ? b.focus : 'all');
       R.forEach(r => {
+        if (r.out) { if (r.z >= 0) leaveSeat(r.z, r); r.z = -1; r.seen = false; return; }
         const it = r.it, t = T - r.off, k = segAt(it.path, t), zi = r.lz[k];
         r.k = k; r.seen = true;
         r.cv = cm.value(it, t, api); r.tcol = rgbOf(cm.color(r.cv, it, t, api));
@@ -383,7 +406,7 @@
         r.r = sm.radius(it, t, api) * S.scale * (Z[zi].shrink || 1);
         r.ring = cm.ring ? cm.ring(r.cv, it, t) : false;
         r.dim = !(cfg.focus(effFocus, it, t, api)) || S.hidden.has(String(r.cv)) || (S.qset != null && !S.qset.has(r.i));
-        if (jump) { r.from = null; r.snap = !morph; r.z = zi; }
+        if (jump) { r.from = null; r.snap = !morph || !r.placed; r.z = zi; }
         else if (zi !== r.z) { if (r.z >= 0) leaveSeat(r.z, r); takeSeat(zi, r); }
         if (zi !== r.z) {
           // entering a new zone: fly from where the dot is now along the link curve
@@ -398,7 +421,8 @@
       });
       if (jump) Z.forEach((z, zi) => { z._seats = []; byZone[zi].sort((a, b) => a.it.id < b.it.id ? -1 : 1).forEach(r => takeSeat(zi, r)); });
       byZone.forEach((list, zi) => zoneSlots(Z[zi], list));
-      R.forEach(r => {
+      RS.forEach(r => {
+        r.placed = true;
         if (r.snap) { r.x = r.tx; r.y = r.ty; r.snap = false; return; }
         if (r.from && S.u - r.fu < TRANSIT && S.u >= r.fu) {
           const s = ease(clamp((S.u - r.fu) / TRANSIT, 0, 1)), a = Z[r.from.z], b = Z[r.z];
@@ -426,7 +450,7 @@
       });
       // night on a calendar clock: a faint veil over the whole map
       const nv = CC.night ? CC.night(t) : 0;
-      if (nv > 0) { cx.fillStyle = `rgba(36,40,92,${(0.07 * nv).toFixed(3)})`; cx.fillRect(0, 0, CW, CH); }
+      if (nv > 0) { cx.fillStyle = `rgba(30,34,86,${(0.15 * nv).toFixed(3)})`; cx.fillRect(0, 0, CW, CH); }
       // swim-lanes: a rule between lanes and the lane's name, in its colour, at its top left
       if (L.lanes) L.lanes.forEach((ln, i) => {
         if (i) { cx.strokeStyle = 'rgba(60,60,80,.16)'; cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(X(12), Y(ln.y0)); cx.lineTo(X(W0 - 12), Y(ln.y0)); cx.stroke(); cx.setLineDash([]); }
@@ -496,10 +520,10 @@
         if (r.ring) { cx.globalAlpha = 0.9; cx.strokeStyle = r.col; cx.lineWidth = 1.3 * S.scale; cx.beginPath(); cx.arc(r.x, r.y, r.r + 2.4 * S.scale, 0, TAU); cx.stroke(); }
         if (r.mark) { cx.globalAlpha = 0.95; cx.strokeStyle = r.mark; cx.lineWidth = 1.6 * S.scale; cx.setLineDash([2 * S.scale, 1.6 * S.scale]); cx.beginPath(); cx.arc(r.x, r.y, r.r + (r.ring ? 4.6 : 2.6) * S.scale, 0, TAU); cx.stroke(); cx.setLineDash([]); }
       };
-      R.forEach(r => { if (r.dim) draw(r); });
-      R.forEach(r => { if (!r.dim) draw(r); });
+      RS.forEach(r => { if (r.dim) draw(r); });
+      RS.forEach(r => { if (!r.dim) draw(r); });
       // fresh returns: a pulse where they come back in, and the loop they just closed
-      R.forEach(r => {
+      RS.forEach(r => {
         if (r.dim) return;
         const it = r.it, p = it.path[r.k]; if (!cfg.isReturn || !cfg.isReturn(it, r.k)) return;
         const age = S.u - clock.u(p[1] + r.off); if (age < 0 || age > 0.05) return;
@@ -529,9 +553,9 @@
         cx.strokeText(sub, X(z.x), ly + fs2 + 2); cx.fillText(sub, X(z.x), ly + fs2 + 2);
       });
       if (focusR) { cx.strokeStyle = '#1c1c21'; cx.lineWidth = 2; cx.beginPath(); cx.arc(focusR.x, focusR.y, focusR.r + 3, 0, TAU); cx.stroke(); }
-      const b = beatNow();
+      const tst = S.toast && performance.now() < S.toast.until ? S.toast : null, b = tst ? { text: tst.text } : beatNow();
       if (b && S.captions !== false && !finOn) {
-        const f = Math.max(10, 13.5 * S.scale), pad = 9 * S.scale, fade = Math.min(1, (S.u - b.u0) / 0.012, (b.u1 - S.u) / 0.012);
+        const f = Math.max(10, 13.5 * S.scale), pad = 9 * S.scale, fade = tst ? Math.min(1, (tst.until - performance.now()) / 400) : Math.min(1, (S.u - b.u0) / 0.012, (b.u1 - S.u) / 0.012);
         const text = b[L.id] || b.text, at = L.captionAt || [24, H0 - 26];
         cx.font = `600 ${f}px Inter,system-ui,sans-serif`; const w = Math.min(CW - X(at[0]) - 6, cx.measureText(text).width + pad * 2), x = X(at[0]), y = Y(at[1]);
         cx.globalAlpha = 0.94 * fade; cx.fillStyle = '#1c1c21'; roundRect(cx, x, y - f - pad * 0.6, w, f + pad * 1.4, 8 * S.scale); cx.fill();
@@ -559,7 +583,7 @@
     let mouse = null;
     function nearest(mx, my) {
       let best = null, bd = 1e9;
-      R.forEach((r, i) => { if (r.dim) return; const d = Math.hypot(r.x - mx, r.y - my); if (d < bd && d < Math.max(9, r.r + 4)) { bd = d; best = i; } });
+      RS.forEach(r => { const i = r.i; if (r.dim) return; const d = Math.hypot(r.x - mx, r.y - my); if (d < bd && d < Math.max(9, r.r + 4)) { bd = d; best = i; } });
       return best;
     }
     function zoneAt(mx, my, byZone) {
@@ -637,7 +661,7 @@
       if (++sideTick % 30 === 0 && cfg.colorModes.find(m => m.id === S.color).cats) refreshCounts();
     }
     function refreshCounts() {
-      const c = {}; R.forEach(r => c[r.cv] = (c[r.cv] || 0) + 1);
+      const c = {}; RS.forEach(r => c[r.cv] = (c[r.cv] || 0) + 1);
       el.querySelectorAll('[data-hide]').forEach(b => { const u = b.querySelector('u'); if (u) u.textContent = c[b.dataset.hide] || 0; });
     }
     // Space plays or pauses, but only when nothing else has focus (so it never steals Space from a button or a field)
@@ -645,13 +669,13 @@
     document.addEventListener('keydown', onKey);
 
     const api = {
-      state: S, items, get zones() { return Z; }, get clock() { return clock; }, clockA: MODES.aligned.clock, tOf: (it, T) => T - it._off, cfg, data: D, R,
+      state: S, get items() { return items; }, get zones() { return Z; }, get clock() { return clock; }, clockA: MODES.aligned.clock, tOf: (it, T) => T - it._off, cfg, data: D, R,
       play() { S.playing = true; }, pause() { S.playing = false; },
       seek(u) { S.u = u; }, set, render,
       // frame-by-frame recording: step the clock by a fixed amount and draw once
       step(du) { S.playing = false; S.u += du; render(); },
-      hoverItem(id) { const i = items.findIndex(it => it.id === id); S.pin = i < 0 ? null : i; tip.classList.toggle('pin', i >= 0); },
-      itemPos(id) { const i = items.findIndex(it => it.id === id); const b = cv.getBoundingClientRect(); return i < 0 ? null : { x: b.left + R[i].x, y: b.top + R[i].y }; },
+      hoverItem(id) { const i = R.findIndex(r => r.it.id === id && !r.out); S.pin = i < 0 ? null : i; tip.classList.toggle('pin', i >= 0); },
+      itemPos(id) { const i = R.findIndex(r => r.it.id === id); const b = cv.getBoundingClientRect(); return i < 0 ? null : { x: b.left + R[i].x, y: b.top + R[i].y }; },
       layouts: () => LAYOUTS.map(l => l.id), layout: () => L.key,
       zonePos(zid) { const z = Z[ZI[zid]], b = cv.getBoundingClientRect(); return { x: b.left + X(z.x), y: b.top + Y(z.y) }; },
       stepAt, linAt, segAt, esc,

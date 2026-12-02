@@ -108,7 +108,7 @@ class Journeys(unittest.TestCase):
         if not shutil.which('node'): self.skipTest('node not installed')
         js = r'''
           global.window = global; require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
-          const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items, state: {focus: 'all'}};
+          const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items.filter(i => c.inMode(i, 'aligned')), state: {focus: 'all'}};
           const k = c.kpis(api, d.horizon); c.sidePanel(api);
           console.log(JSON.stringify({back: k[2].v, bounce: k[3].v, table: api._chStats.map(r => [r.ch, r.n])}));'''
         out = json.loads(subprocess.run(['node', '-e', js, HERE], check=True, capture_output=True, text=True).stdout)
@@ -121,7 +121,7 @@ class Journeys(unittest.TestCase):
         import shutil
         if not shutil.which('node'): self.skipTest('node not installed')
         js = r"""global.window = global; require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
-          const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items, state: {focus: 'all'}, clock: DotFlow.Clock(c.clock)};
+          const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items.filter(i => c.inMode(i, 'aligned')), state: {focus: 'all'}, clock: DotFlow.Clock(c.clock)};
           """ + body
         return json.loads(subprocess.run(['node', '-e', js, HERE], check=True, capture_output=True, text=True).stdout)
 
@@ -147,7 +147,7 @@ class Journeys(unittest.TestCase):
         ICU stay and no step-down to a nursing facility; a nursing-facility resident who went back to their own facility is never 'Nursing facility ... or still in';
         'Left the ER unseen' left unseen; 'Not sent to the ER' never reached the ER; 'Came back' came back."""
         out = self._node(r"""const bad = [], n = {};
-          d.items.forEach(it => {
+          api.items.forEach(it => {
             const e = TriageJourneys.endOf(it), P = it.path, home = P[0][0], last = P[P.length - 1][0], z = P.slice(1).map(p => p[0]);
             n[e] = (n[e] || 0) + 1;
             const ok = { back: it.a.returns > 0,
@@ -178,23 +178,44 @@ class Journeys(unittest.TestCase):
         self.assertEqual(out['none'], 0)
 
     def test_calendar_week(self):
-        """Every patient has a start inside the week (Monday 00:00 to Sunday 24:00), its weekday and hour agree with it,
-        clinics see no one at the weekend, and on the calendar clock nobody is anywhere but home or their facility before
-        their own start."""
-        W = 7 * 1440; names = DATA['week']['names']
+        """The week: the week's patients start Monday 00:00 to Sunday 24:00 and the lead-in week's in the 7 days before; weekday
+        and hour agree with start; clinics see no one at the weekend. On the calendar clock, the ER census, the KPI at
+        mid-week and the end card's heat strips equal a recount done here in Python from absolute times."""
+        W, names = 7 * 1440, DATA['week']['names']
         for it in DATA['items']:
-            self.assertTrue(0 <= it['start'] < W, it['id'])
-            self.assertEqual(it['a']['weekday'], names[int(it['start'] // 1440)], it['id'])
+            lo, hi = (-W, 0) if it['lead'] else (0, W)
+            self.assertTrue(lo <= it['start'] < hi, it['id'])
+            self.assertEqual(it['a']['weekday'], names[int(it['start'] // 1440) % 7], it['id'])
             self.assertEqual(it['a']['hour'], int(it['start'] % 1440 // 60), it['id'])
-            if it['a']['channel'] == 'Clinic appointment': self.assertLess(it['start'], 5 * 1440, it['id'])
-        out = self._node(r"""const bad = []; d.items.forEach(it => { const T = it.start - 1, z = it.path[DotFlow.segAt(it.path, T - it.start)][0]; if (z !== it.path[0][0]) bad.push(it.id); });
-          const wall = c.wall, k = c.kpis({...api, tOf: (it, T) => T - it.start, state: {clockMode: 'wall'}}, -1);
-          console.log(JSON.stringify({bad: bad.length, er: k[0].v, label: k[0].label, h: wall.horizon, fin: /The week, hour by hour/.test(wall.finale(api))}));""")
-        self.assertEqual(out['bad'], 0)
-        self.assertEqual(out['er'], 0)              # before Monday 00:00 the ER is empty on the calendar clock
+            if it['a']['channel'] == 'Clinic appointment': self.assertLess(it['start'] % W, 5 * 1440, it['id'])
+        ER = {'door', 'wait', 'treat', 'tests', 'board'}
+        def where(it, T):   # absolute wall time T -> zone, independent of the engine's segAt
+            z = it['path'][0][0]
+            for zz, t in it['path']:
+                if t <= T - it['start']: z = zz   # the same arithmetic as the page, so a step exactly on the sample time agrees
+            return z
+        Tm = 3 * 1440 + 14 * 60 + 30          # Thursday 14:30
+        er_mid = sum(where(it, Tm) in ER for it in DATA['items'])
+        arr = [[0] * 24 for _ in range(7)]; crowd = [[0] * 24 for _ in range(7)]
+        for it in DATA['items']:
+            for z, t in it['path']:
+                T = it['start'] + t
+                if z == 'door' and 0 <= T < W: arr[int(T // 1440)][int(T % 1440 // 60)] += 1
+            for dd in range(7):
+                for h in range(24):
+                    T = dd * 1440 + h * 60 + 30
+                    if T >= it['start'] and where(it, T) in ER: crowd[dd][h] += 1
+        out = self._node(r"""const all = d.items, wapi = {...api, items: all.filter(i => c.inMode(i, 'wall')), tOf: (it, T) => T - it.start, state: {clockMode: 'wall'}};
+          const g = TriageJourneys.weekGrids(wapi.items), k = c.kpis(wapi, %d);
+          console.log(JSON.stringify({n: wapi.items.length, er: k[0].v, label: k[0].label, arr: g.arr, crowd: g.crowd, beats: c.wall.beats.map(b => b.text)}));""" % Tm)
+        self.assertEqual(out['n'], len(DATA['items']))
+        self.assertEqual(out['er'], er_mid)
         self.assertEqual(out['label'], 'in the ER now')
-        self.assertEqual(out['h'], W)
-        self.assertTrue(out['fin'])
+        self.assertEqual(out['arr'], arr)
+        self.assertEqual(out['crowd'], crowd)
+        # the computed caption names the average day's busiest ER hour
+        avg = [sum(crowd[dd][h] for dd in range(7)) for h in range(24)]
+        self.assertIn('%02d:00' % avg.index(max(avg)), out['beats'][2])
 
 if __name__ == '__main__':
     unittest.main()

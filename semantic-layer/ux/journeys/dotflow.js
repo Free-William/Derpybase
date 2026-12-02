@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DotFlow (DRAFT): a reusable viz type for "many individuals moving between places over time".
+// DotFlow: a reusable viz type for "many individuals moving between places over time".
 // One dot per item. Items carry a path ([[zone, t_enter], ...]), static attributes and time series
 // (step series such as a status, linear series such as cost so far). Zones sit on an abstract map: not
 // geography, just where things collect. The clock can be stretched (log time) so minutes and weeks share one loop.

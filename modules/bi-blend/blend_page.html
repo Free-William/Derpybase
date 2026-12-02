@@ -159,8 +159,26 @@ header .sp{flex:1}
 svg#links{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
 svg#links path{fill:none;stroke-width:1.6}
 .foot{font-size:10.5px;color:var(--muted);padding:4px 14px;background:var(--panel);border-top:1px solid var(--line)}
-.stamp{position:absolute;left:50%;transform:translate(-50%,6px);bottom:205px;z-index:6;background:#16161c;color:#fff;border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transform:translateY(6px);transition:all .35s}
+.stamp{position:absolute;left:50%;transform:translate(-50%,6px);top:10px;z-index:6;background:#16161c;color:#fff;border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transform:translateY(6px);transition:all .35s}
 .stamp.on{opacity:1;transform:translate(-50%,0)}
+.vsw{margin-left:auto;align-self:center;margin-bottom:4px;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.vsw button{border:0!important;border-radius:0!important;font-size:11px;padding:2px 8px!important}
+.conn .vsw button{background:#fff}
+.wit td.na{white-space:nowrap}
+.ptabs .vsw button.on,.conn .vsw button.on{background:var(--accent-soft);color:var(--accent);margin-bottom:0;font-weight:600}
+@media (max-width: 900px){
+  .app{height:auto;min-height:0}
+  .main{grid-template-columns:1fr}
+  .col{max-height:none}
+  .dbcol{border-right:0;border-bottom:1px solid var(--line)}
+  .tabcol{border-left:0;border-top:1px solid var(--line)}
+  .lede{flex-direction:column;align-items:flex-start}
+  .lede .flow{white-space:normal;flex-wrap:wrap}
+  .scenes{flex-wrap:wrap}
+  header{flex-wrap:wrap}
+  svg#links{display:none}
+  .midfoot{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -189,7 +207,7 @@ svg#links path{fill:none;stroke-width:1.6}
     </section>
     <section class="col tabcol">
       <div class="hd"><div class="k"><span class="dot" style="background:var(--tab)"></span>What Tableau's data pane lists</div>
-        <div class="t" id="tabt">Published data sources (.tds)</div><div class="s">A live connection to your database. No extract, no password in the file.</div></div>
+        <div class="t" id="tabt">Published data sources (.tds)</div><div class="s">Live on your database, no extract, no password. In our order, not A to Z, with drill paths inside their folders.</div></div>
       <div class="ptabs" id="ptabs"></div>
       <div class="conn" id="conn"></div>
       <div class="pbody" id="pane"></div>
@@ -207,14 +225,15 @@ const PAYER = {BB:['Bluebonnet','var(--BB)'], EC:['East Calder','var(--EC)'], HW
 const LEDE = [
   n => `Day one, before anyone has described anything: Tableau gets <em>${n.fields} fields</em> under their database names, and <em>${n.prop} proposals</em> wait for a person.`,
   n => `With the semantic layer we already hold: <em>${n.ok} approved facts</em> reach Tableau's data pane: captions, meanings, caveats, measures, drill paths.`,
-  n => `Someone renames <em>paid_amt</em> in the warehouse. DERPYBase holds what depended on it, and <em>${n.gone} items</em> leave Tableau with the reason, instead of breaking quietly.`];
-let S = 1, part = 0, pinned = null, showHidden = false, prevScene = -1;
+  n => `Someone renames <em>paid_amt</em> in the warehouse. Tableau would flag the calculation as an error on refresh; DERPYBase sees the rename first, <em>proposes a remap</em>, and holds <em>${n.gone} items</em> that read it until a person says yes.`,
+  n => `A person approves the remap. <em>Paid amount (settled)</em> is back, reading <em>paid_amount</em>, with the same Tableau field name, so workbooks that used it keep working.`];
+let S = 1, part = 0, pinned = null, showHidden = false, prevScene = -1, paneView = 'tableau';
 
 function scene() { return D.scenes[S]; }
 function allFields(sc) { return sc.pane.parts.flatMap(p => p.tables.flatMap(t => t.fields)); }
 
 function renderScenes() {
-  const names = ['Cold start', 'Your semantic layer', 'The database changes'];
+  const names = ['Cold start', 'Your semantic layer', 'The database changes', 'A person approves'];
   $('#scenes').innerHTML = names.map((n, i) => `<button data-s="${i}" class="${i===S?'on':''}"><b>${i+1}</b>${n}</button>`).join('');
   $('#scenes').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.s));
 }
@@ -244,8 +263,8 @@ function renderDB() {
       if (fks.has(key)) { const f = t.fks.find(f => f.col === c.name); ic.push(`<span title="declared foreign key">→ ${esc(f.ref)}</span>`); }
       else if (inf.has(key)) ic.push(`<span class="inf" title="not declared in the database: inferred, proposed">→ ? ${esc(D.inferred.find(s => s.includes(key+'->')).split('->')[1].split('.')[0])}</span>`);
       if (c.comment) ic.push(`<span class="cm" title="${esc(c.comment)}">comment</span>`);
-      if (key === 'fct_claim.load_batch') ic.push('<span class="new" title="no DERPYBase metadata yet">undescribed</span>');
-      if (changed && key === 'fct_claim.paid_amt') { name = 'paid_amount'; ic.push('<span class="gone" title="renamed in the warehouse">renamed</span>'); }
+      if (['fct_claim.load_batch','fct_claim.paid_date','fct_claim.loaded_at'].includes(key)) ic.push('<span class="new" title="no DERPYBase metadata yet">undescribed</span>');
+      if (changed && key === 'fct_claim.paid_amt') { name = 'paid_amount'; ic.push(S === 3 ? '<span class="cm" title="a person approved the remap">remapped</span>' : '<span class="gone" title="renamed in the warehouse">renamed</span>'); }
       if (focusCols.includes(key)) cls += ' hl';
       return `<div class="crow${cls}" data-col="${esc(key)}"><span class="ty">${esc(tyShort(c.type))}</span>${esc(name)}<span class="ic">${ic.join('')}</span></div>`;
     }).join('');
@@ -257,7 +276,7 @@ function tyShort(t) { return {string:'text', int64:'int', decimal:'dec', double:
 
 function focusSubject() {
   if (pinned) return pinned;
-  return S === 0 ? 'column:fct_claim.paid_amt' : S === 1 ? 'measure:fct_claim.paid' : 'column:fct_claim.paid_amount';
+  return S === 0 ? 'column:fct_claim.paid_amt' : S === 2 ? 'column:fct_claim.paid_amount' : 'measure:fct_claim.paid';
 }
 function focusColumns(subj) {
   if (subj.startsWith('column:')) return [subj.slice(7)];
@@ -290,28 +309,34 @@ function renderMid() {
     + (rows.length > shown.length ? `<div class="hint">+ ${rows.length - shown.length} more rows about this ${subj.split(':')[0]}</div>` : '');
   const driftRows = drift.length ? `<div class="card drift"><div class="ch"><b>Appended by the drift check</b><span class="s">${drift.length} rows · nothing overwritten</span><span class="r">step 4</span></div><div class="ledger">${
       drift.map(r => `<div class="lrow new"><span><span class="chip ${r.status}">${r.status}</span></span><span class="a">${esc(r.subject.replace('column:',''))}</span><span class="v">${esc(r.attr === '_state' ? r.note : r.attr + ': ' + r.note)}</span><span class="o">catalog</span></div>`).join('')}</div></div>` : '';
-  const heldCard = sc.report.held.length ? `<div class="card" style="border-color:#efc9c3"><div class="ch"><b style="color:var(--held)">Held, so left out of Tableau</b><span class="s">until the warehouse or the description is fixed</span></div><div class="leftout">${
+  const heldCard = (sc.report.held.length && !sc.drift) ? `<div class="card" style="border-color:#efc9c3"><div class="ch"><b style="color:var(--held)">Held, so left out of Tableau</b><span class="s">until the warehouse or the description is fixed</span></div><div class="leftout">${
       sc.report.held.filter((h, i, a) => a.findIndex(x => x.subject === h.subject) === i).map(h => `<div><b>${esc(h.subject.replace(/^(column|measure):/, ''))}</b><span>${esc(h.why)}</span></div>`).join('')}</div></div>` : '';
   const pc = sc.pane.counts;
   const wit = sc.witness.length ? `<table class="wit"><tr><th>Payer</th>${sc.witness.map(w => `<th>${esc(shortM(w.measure))}</th>`).join('')}</tr>${
-      ['BB','EC','HW'].map(p => `<tr><td><span class="pd" style="background:${PAYER[p][1]}"></span>${PAYER[p][0]}</td>${sc.witness.map(w => { const r = w.results[p]; return r && r.value != null ? `<td>${fmtV(w.measure, r.value)}</td>` : `<td class="na">${r ? esc(r.state) : '—'}</td>`; }).join('')}</tr>`).join('')}</table>`
-    : `<div class="hint">No approved measures yet, so there's nothing to check. Approve the proposals and the witness fills in.</div>`;
+      ['BB','EC','HW'].map(p => `<tr><td><span class="pd" style="background:${PAYER[p][1]}"></span>${PAYER[p][0]}</td>${sc.witness.map(w => { const r = w.results[p]; return r && r.value != null ? `<td>${fmtV(w.measure, r.value)}</td>` : `<td class="na" title="${r ? esc(r.state) : ''}">${r ? esc(/^suppressed/.test(r.state) ? '<11' : r.state) : '—'}</td>`; }).join('')}</tr>`).join('')}</table>`
+    : `<div class="hint">No approved measures yet, so there's nothing to check. Approve the proposals and the check numbers fill in.</div>`;
   $('#mid').innerHTML = `
     <div class="counts">
       <div class="cnt ok"><div class="v" data-n="${sc.rows.approved}">${sc.rows.approved.toLocaleString()}</div><div class="l">approved: reach Tableau</div><div class="bar" style="width:${100*sc.rows.approved/tot}%"></div></div>
-      <div class="cnt pr"><div class="v">${sc.rows.proposed.toLocaleString()}</div><div class="l">proposed: wait for a person</div><div class="bar" style="width:${100*sc.rows.proposed/tot}%"></div></div>
-      <div class="cnt hd"><div class="v">${sc.rows.held.toLocaleString()}</div><div class="l">held: the database changed</div><div class="bar" style="width:${Math.max(sc.rows.held?2:0,100*sc.rows.held/tot)}%"></div></div>
+      <div class="cnt pr"><div class="v">${sc.rows.proposed.toLocaleString()}</div><div class="l">needs approval</div><div class="bar" style="width:${100*sc.rows.proposed/tot}%"></div></div>
+      <div class="cnt hd"><div class="v">${sc.rows.held.toLocaleString()}</div><div class="l">held: the database changed under them</div><div class="bar" style="width:${Math.max(sc.rows.held?2:0,100*sc.rows.held/tot)}%"></div></div>
     </div>
-    ${driftRows}
+    ${S === 3 ? approvedCard(sc) : driftRows}
     ${(sc.drift && !pinned) ? '' : `<div class="card" id="focuscard"><div class="ch"><b class="subj">${esc(subj)}</b><span class="s">${f ? esc(f.caption) : 'not published'}</span><span class="r">${pinned ? 'pinned' : 'hover a field on the right'}</span></div>
       <div class="ledger">${rows.length ? ledger : `<div class="hint">No rows publish this ${esc(subj.split(':')[0])} now.</div>`}</div></div>`}
     ${heldCard}${S === 0 ? proposalsCard(sc) : ''}`;
   $('#midfoot').innerHTML = `
-      <div class="card"><div class="ch"><b>Witness</b><span class="s">computed by your database</span></div>${wit}
-        <div class="hint" style="padding:4px 11px 6px">Plain GROUP BY queries: the numbers Tableau must show.${S===1?' Same as Studio’s, to the cent.':''}</div></div>
-      <div class="card"><div class="ch"><b>Receipt</b><span class="s">per item, in Tableau</span></div>
+      <div class="card"><div class="ch"><b>Check numbers</b><span class="s">computed by the SQLite copy for this page</span></div>${wit}
+        <div class="hint" style="padding:4px 11px 6px">Plain GROUP BY queries: what Tableau must show. The hand-off workbook has a sheet for each.${S===1?' Same as Studio’s, to the cent.':''}</div></div>
+      <div class="card"><div class="ch"><b>What travels</b><span class="s">per item, into Tableau</span></div>
         <div class="rcpt"><div class="n"><b>${pc.native}</b><span>native</span></div><div class="f"><b>${pc.fallback}</b><span>fallback</span></div><div class="x"><b>${pc.blocked}</b><span>left out</span></div></div>
         <div class="leftout">${[...sc.pane.left_out].sort((a, b) => /^(held|refused)/.test(b.why) - /^(held|refused)/.test(a.why)).slice(0, 3).map(l => `<div><b>${esc(shortItem(l.item))}</b><span>${esc(shortWhy(l.why))}</span></div>`).join('') || '<div><span>Nothing left out.</span></div>'}</div></div>`;
+}
+function approvedCard(sc) {
+  const a = sc.approved || [];
+  return `<div class="card drift"><div class="ch"><b style="color:var(--ok)">Approved by a person</b><span class="s">one row appended · blend.py approve</span><span class="r">step 3</span></div><div class="ledger">${
+    a.map(r => `<div class="lrow"><span><span class="chip approved">approved</span></span><span class="a">${esc(r.subject.replace('column:',''))}</span><span class="v">renamed_to: ${esc(r.value)}</span><span class="o">person</span></div>`).join('')}</div>
+    <div class="hint" style="padding:6px 11px 8px">Every field and measure that read <b>paid_amt</b> now reads <b>${esc((a[0]||{}).value || '')}</b>: its caption, description and folder follow it, <b>Paid amount (settled)</b> and <b>PMPM</b> come back, and the Tableau field names don't change. The drift check's other rows stay in metadata.csv as history.</div></div>`;
 }
 function proposalsCard(sc) {
   const seen = new Set(), pick = [];
@@ -342,33 +367,52 @@ function fmtV(m, v) { if (/Paid|PMPM/.test(m)) return '$' + v.toLocaleString(und
 function renderPane() {
   const sc = scene();
   if (part >= sc.pane.parts.length) part = 0;
-  $('#ptabs').innerHTML = sc.pane.parts.map((p, i) => `<button class="${i===part?'on':''}" data-p="${i}">${esc(p.name)}</button>`).join('') +
-    `<button data-h="1" style="margin-left:auto;font-size:11px;color:var(--muted)">${showHidden?'hide':'show'} hidden</button>`;
+  $('#ptabs').innerHTML = sc.pane.parts.map((p, i) => `<button class="${i===part?'on':''}" data-p="${i}">${esc(p.name)}</button>`).join('');
+  const vsw = `<span class="vsw"><button data-v="tableau" class="${paneView==='tableau'?'on':''}" title="One level of folders, as Tableau draws them">Tableau</button><button data-v="studio" class="${paneView==='studio'?'on':''}" title="Folders at any depth, as Studio draws them">Studio</button></span>`;
   $('#ptabs').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { part = +b.dataset.p; renderPane(); drawLinks(); });
-  $('#ptabs').querySelector('button[data-h]').onclick = () => { showHidden = !showHidden; renderPane(); drawLinks(); };
+  $('#conn').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => { paneView = b.dataset.v; renderPane(); drawLinks(); });
   const p = sc.pane.parts[part];
   const db = D.database;
-  $('#conn').innerHTML = `<span class="live"><i></i>live</span><span>heronwood · ${esc(p.tables.map(t => t.db).join(', '))}</span>`;
+  $('#conn').innerHTML = `<span class="live"><i></i>live</span><span class="ct">heronwood · ${p.tables.length} tables</span>${vsw}`;
   let h = '';
-  const leaving = new Set((sc.report.held || []).map(x => x.subject));
-  for (const kind of [['dimension','Dimensions'], ['measure','Measures']]) {
-    const fs = p.tables.flatMap(t => t.fields.map(f => ({...f, table: t.name}))).filter(f => (kind[0] === 'dimension' ? f.kind === 'dimension' : f.kind !== 'dimension') && (showHidden || !f.hidden));
-    if (!fs.length) continue;
-    h += `<div class="grp">${kind[1]}</div>`;
-    const byFolder = {};
-    fs.forEach(f => (byFolder[f.folder || ''] ||= []).push(f));
-    for (const [fold, list] of Object.entries(byFolder).sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0]))) {
-      if (fold) h += `<div class="fold">${esc(fold)}</div>`;
-      else if (Object.keys(byFolder).length > 1) h += `<div class="fold">${esc(kind[0] === 'dimension' ? 'Not in a folder' : 'Other')}</div>`;
-      for (const f of list.sort((a, b) => a.caption.localeCompare(b.caption))) {
-        const g = f.kind === 'calc' ? ['calc', '=#'] : f.kind === 'measure' ? ['mea', '#'] : ['dim', f.type === 'string' ? 'Abc' : f.type === 'date' ? 'Date' : '#'];
-        const badge = f.bare ? '<span class="bad ds">not described</span>' : f.labels ? `<span class="bad lb">${f.labels} aliases</span>` : '';
-        h += `<div class="fld${f.bare?' bare':''}${pinned===f.subject?' pinned':''}" data-s="${esc(f.subject)}"><span class="g ${g[0]}">${g[1]}</span><span class="c">${esc(f.bare ? f.name : f.caption)}</span>${badge}</div>`;
-      }
+  const fs = p.tables.flatMap(t => t.fields.map(f => ({...f, table: t.name}))).filter(f => showHidden || !f.hidden).sort((a, b) => a.order - b.order);
+  const drills = p.tables.flatMap(t => t.drill).sort((a, b) => a.order - b.order);
+  const inDrill = new Set(drills.flatMap(d => d.levels));
+  const fieldRow = (f, depth) => {
+    const g = f.kind === 'calc' ? ['calc', '=#'] : f.kind === 'measure' ? ['mea', '#'] : ['dim', f.type === 'string' ? 'Abc' : (f.type === 'date' || f.type === 'datetime') ? 'Date' : '#'];
+    const badge = f.bare ? '<span class="bad ds">database name only</span>' : f.labels ? `<span class="bad lb">${f.labels} aliases</span>` : '';
+    return `<div class="fld${f.bare?' bare':''}${pinned===f.subject?' pinned':''}" style="padding-left:${8 + depth*14}px" data-s="${esc(f.subject)}"><span class="g ${g[0]}">${g[1]}</span><span class="c">${esc(f.bare ? f.name : f.caption)}</span>${badge}</div>`;
+  };
+  const drillRow = (d, depth) => `<div class="drill" style="padding-left:${8 + depth*14}px"><b>⋔ ${esc(d.name)}</b></div>` +
+    d.levels.map(l => { const f = fs.find(x => x.caption === l && x.kind === 'dimension'); return f ? fieldRow(f, depth + 1) : ''; }).join('');
+  if (paneView === 'tableau') {
+    // as the file asks Tableau to show it: folders by their first field, a drill path inside its folder, then the rest
+    const groups = [];
+    const at = name => { let g = groups.find(x => x.name === name); if (!g) groups.push(g = {name, items: []}); return g; };
+    drills.forEach(d => at(d.folder).items.push({o: d.order, drill: d}));
+    fs.filter(f => !(f.kind === 'dimension' && inDrill.has(f.caption) && drills.some(d => d.levels.includes(f.caption)))).forEach(f => at(f.folder).items.push({o: f.order, f}));
+    groups.forEach(g => g.o = Math.min(...g.items.map(x => x.o)));
+    groups.sort((a, b) => (a.name === '') - (b.name === '') || a.o - b.o);
+    for (const g of groups) {
+      h += `<div class="fold">${esc(g.name || 'Not in a folder')}</div>`;
+      g.items.sort((a, b) => (!a.drill) - (!b.drill) || a.o - b.o).forEach(x => h += x.drill ? drillRow(x.drill, 1) : fieldRow(x.f, 1));
     }
+  } else {
+    // Studio: folders at any depth, in the authored order
+    const root = {kids: {}, items: [], o: 1e9};
+    const node = path => path.split('/').filter(Boolean).reduce((n, k) => (n.kids[k] ||= {name: k, kids: {}, items: [], o: 1e9}), root);
+    const place = (path, x) => { let n = root; const parts = path.split('/').filter(Boolean); n.o = Math.min(n.o, x.o); for (const k of parts) { n = n.kids[k] ||= {name: k, kids: {}, items: [], o: 1e9}; n.o = Math.min(n.o, x.o); } n.items.push(x); };
+    drills.forEach(d => place(d.path, {o: d.order, drill: d}));
+    fs.filter(f => !(f.kind === 'dimension' && drills.some(d => d.levels.includes(f.caption)))).forEach(f => place(f.path, {o: f.order, f}));
+    const walk = (n, depth) => {
+      const kids = Object.values(n.kids).map(k => ({o: k.o, k})), all = [...n.items, ...kids].sort((a, b) => a.o - b.o);
+      for (const x of all) {
+        if (x.k) { h += `<div class="fold" style="padding-left:${8 + depth*14}px">▾ ${esc(x.k.name)}</div>`; walk(x.k, depth + 1); }
+        else h += x.drill ? drillRow(x.drill, depth) : fieldRow(x.f, depth);
+      }
+    };
+    walk(root, 0);
   }
-  const drills = p.tables.flatMap(t => t.drill);
-  if (drills.length) h += `<div class="grp">Drill paths</div>` + drills.map(d => `<div class="drill"><b>${esc(d.name)}</b></div>`).join('');
   $('#pane').innerHTML = h;
   $('#pane').querySelectorAll('.fld').forEach(el => {
     el.onmouseenter = e => { if (!pinned) hover(el.dataset.s); showTip(el, e); };
@@ -421,11 +465,11 @@ function renderAll(fresh = true) {
   const fe = [...document.querySelectorAll('.fld')].find(el => el.dataset.s === (pinned || focusSubject()));
   if (fe) { const pb = $('#pane'); pb.scrollTop = Math.max(0, fe.offsetTop - pb.clientHeight / 2); }
   requestAnimationFrame(() => drawLinks());
-  $('#foot').textContent = `Built by make_page.py from real runs of ${D.by} on the invented Heronwood warehouse (demo_warehouse.py). Every name, count and number above comes from those runs; the witness is computed by the database (a SQLite copy for this page; the tests run the same checks on Postgres, which Tableau connects to). Not yet opened in Tableau Desktop.`;
+  $('#foot').textContent = `Built by make_page.py from real runs of ${D.by} on the invented Heronwood warehouse (demo_warehouse.py). Every name, count and number above comes from those runs; the witness is computed by the database (a SQLite copy for this page; the tests run the same checks on Postgres, which Tableau connects to). The .tds files pass Tableau's own 2026.3 schema; they haven't been opened in Tableau Desktop yet.`;
 }
 function go(i) {
   const was = S; S = i; pinned = null;
-  if (i === 2 && was !== 2) {
+  if (i === 2 && was < 2) {
     // let the departing fields show where they go before the new pane draws
     const gone = new Set(D.scenes[2].report.held.map(h => h.subject));
     document.querySelectorAll('.fld').forEach(el => { if (gone.has(el.dataset.s)) el.classList.add('leave'); });
@@ -433,9 +477,10 @@ function go(i) {
     return;
   }
   renderAll();
+  if (i === 3 && was !== 3) stamp('Remap approved: 1 row appended, 3 items back in Tableau');
 }
 window.addEventListener('resize', () => drawLinks());
-window.BLEND = {go, hover, pin: s => { pinned = s; renderAll(false); }, part: i => { part = i; renderPane(); drawLinks(); }, tip: s => { const el = [...document.querySelectorAll('.fld')].find(e => e.dataset.s === s); if (el) showTip(el); }, hideTip};
+window.BLEND = {view: v => { paneView = v; renderPane(); drawLinks(); }, go, hover, pin: s => { pinned = s; renderAll(false); }, part: i => { part = i; renderPane(); drawLinks(); }, tip: s => { const el = [...document.querySelectorAll('.fld')].find(e => e.dataset.s === s); if (el) showTip(el); }, hideTip};
 const q = new URLSearchParams(location.search);
 if (q.has('scene')) S = +q.get('scene');
 renderAll();

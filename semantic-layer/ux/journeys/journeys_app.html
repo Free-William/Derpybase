@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient journeys · DotFlow (synthetic data)</title>
+<style>
+html,body{margin:0;background:#f6f5f2}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5;font:13px Inter,ui-sans-serif,system-ui,sans-serif}
+.bar b{font-weight:700}.bar small{color:#a8a8b8}
+.bar .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="bar"><b>DERPYBase Studio</b><small>flex · patient journeys (a DotFlow viz)</small><span class="draft">SYNTHETIC DATA</span></div>
+<div id="flow"></div>
+<script>/*DOTFLOW*/</script>
+<script>/*TRIAGE*/</script>
+<script>window.JOURNEYS = /*DATA*/;</script>
+<script>
+  const q = new URLSearchParams(location.search);
+  window.FLOW = DotFlow.mount(document.getElementById('flow'), TriageJourneys.config(window.JOURNEYS));
+  if (q.has('paused')) FLOW.pause();
+  if (q.has('u')) FLOW.seek(+q.get('u'));
+</script>
+</body>
+</html>

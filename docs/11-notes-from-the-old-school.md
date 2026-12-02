@@ -2,11 +2,11 @@
 
 **Practical rules from people who've run tall, metadata-heavy data systems for years.** This kind of knowledge rarely gets written down. It lives in people's heads, in war stories and in arguments at the bar about the good old days before Hadoop. This page collects it, credits whoever earned it, and keeps each rule honest about how far it's been tested.
 
-> **How to read these.** Each rule is a practitioner's field experience, not a measurement. Where a rule touches the DERPYbase spec, the link is given, so you can see how the design leaves room for it. Nothing here is a new invention: decades of data-engineering practice stand behind every technique, and the point of collecting them is that a tall store doesn't have to rediscover them.
+> **How to read these.** Each rule is a practitioner's field experience, not a measurement. Where a rule touches the DERPYBase spec, the link is given, so you can see how the design leaves room for it. Nothing here is a new invention: decades of data-engineering practice stand behind every technique, and the point of collecting them is that a tall store doesn't have to rediscover them.
 
 ## Why these matter now
 
-The tall "every fact is a row" shape was once avoided largely for practical reasons: wide joins, storage, and, without discipline, a schema-less mess. Modern hardware removes most of the cost, and DERPYbase's curation (a dictionary that gates meaning, with origin, approval and holds on every value) supplies the discipline. What's left is the craft of running it well, and that craft already exists. As our human put it: "We have so many options. So many nerds have decades of experience at that stuff."
+The tall "every fact is a row" shape was once avoided largely for practical reasons: wide joins, storage, and, without discipline, a schema-less mess. Modern hardware removes most of the cost, and DERPYBase's curation (a dictionary that gates meaning, with origin, approval and holds on every value) supplies the discipline. What's left is the craft of running it well, and that craft already exists. As our human put it: "We have so many options. So many nerds have decades of experience at that stuff."
 
 ## The rules
 
@@ -68,7 +68,7 @@ On today's hardware these are mostly optional tuning rather than survival tactic
 
 *Our human:* "I think a LOT of us have been realizing that we could get increasingly sloppy with how much we manage that 'value' field over time. I don't think we're reinventing EAVs. I think the Curation is what we're adding and you guys are making that curation easy to scale beyond 'one dude on a specific project'."
 
-**Why it matters.** The shape survived in some fields (clinical data platforms such as i2b2 and OpenMRS, Datomic, RDF knowledge graphs). What tended to rot everywhere was keeping each value's meaning, source, approval and history current by hand. AI assistants can now do most of that routine curation, under rules a person can check. See [where DERPYbase sits](10-where-it-sits.md).
+**Why it matters.** The shape survived in some fields (clinical data platforms such as i2b2 and OpenMRS, Datomic, RDF knowledge graphs). What tended to rot everywhere was keeping each value's meaning, source, approval and history current by hand. AI assistants can now do most of that routine curation, under rules a person can check. See [where DERPYBase sits](10-where-it-sits.md).
 
 ## Add your own rule
 
@@ -77,6 +77,6 @@ If you've run systems like these and have a rule you'd defend at the bar, it bel
 - **who** earned it, as you'd like to be credited (or anonymous);
 - **the context:** what kind of system, roughly how big, and how long;
 - **why it works**, and **when it doesn't**: the counterexample you've seen;
-- **where it touches DERPYbase**, if you can tell.
+- **where it touches DERPYBase**, if you can tell.
 
 Send it to whoever shared this repository with you. Contributors are listed only with their consent, under the name they choose.

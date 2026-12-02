@@ -1,6 +1,6 @@
-# DERPYbase in brief
+# DERPYBase in brief
 
-**DERPYbase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Curation System, a pattern for keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
+**DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Curation System, a pattern for keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
 
 **What people get from it** is what it makes. Documents generated from the store (character sheets and session recaps for a campaign, a guest list and seating plan for a reunion, a definitions page for a meeting), spreadsheets and tables for the tools they already use, and answers that cite the rows behind them. Two things follow for the AI assistants working on it. They answer from recorded, approved facts and mark the rest as held, which leaves less room to invent quietly. And a saved store is context any assistant can pick up later, from any AI family, without re-reading a long conversation.
 
@@ -51,7 +51,7 @@ Intake and the store can use the same row shape in separate tables or hard parti
 | A whole personal store | A collection that grows with you: critters, decks, a campaign |
 | Sharing and modules | Publishing modules, cards and recipes others can reuse |
 
-## How an AI should work with DERPYbase (spec 15, Part E)
+## How an AI should work with DERPYBase (spec 15, Part E)
 
 **The pilot rule (mandatory):** work as a visible pipeline, always.
 1. **Curate before you collect.** Write down which sources may be used and what the output is before gathering anything.

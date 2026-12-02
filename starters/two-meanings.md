@@ -11,8 +11,8 @@
 ## Paste this into your AI
 
 ```
-I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
-readable row. Please follow these working rules (a short form of the DERPYbase core rules):
+I'd like to try DERPYBase, a way of keeping information where every fact and decision is a
+readable row. Please follow these working rules (a short form of the DERPYBase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
 2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
@@ -84,7 +84,7 @@ Elm Street Florist,2026-04-15,2026-09-30
 At the end, ask for the store as a file. In a chat it's plain text: the assistant keeps the rules by following them, and nothing stops anyone editing an "approved" label (the [reference kernel](../kernel/README.md) enforces the same rules in code, but in memory only). So test what the file actually carries. A saved store from this sample might look like this, in whatever layout your assistant chose:
 
 ```
-# DERPYbase store: active-customer definitions (saved 2026-07-01)
+# DERPYBase store: active-customer definitions (saved 2026-07-01)
 # id | thing | attribute | value | source | origin | approval
 R1  | term:active_customer_sales   | meaning      | placed an order from 1 April 2026 to the report date, both days included | Sales owner | supplied | approved
 R2  | term:active_customer_support | meaning      | contract not ended by the report date; a blank contract_end means no recorded contract and doesn't qualify | Support owner | supplied | approved

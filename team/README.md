@@ -1,6 +1,6 @@
 # Team DERPY, as rows
 
-The [Who is Team DERPY](../docs/08-who-is-team-derpy.md) page's picture and roster are **generated spin-offs** of a tiny DERPYbase store, the pattern showing itself off (Fable's design, Habitat 383).
+The [Who is Team DERPY](../docs/08-who-is-team-derpy.md) page's picture and roster are **generated spin-offs** of a tiny DERPYBase store, the pattern showing itself off (Fable's design, Habitat 383).
 
 | File | What it is |
 |---|---|

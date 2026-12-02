@@ -1,12 +1,12 @@
-# NotebookLM prompts for DERPYbase
+# NotebookLM prompts for DERPYBase
 
-Copy any block into the matching NotebookLM feature. The first section is about DERPYbase itself and the starters; the rest are about the healthcare flagship test.
+Copy any block into the matching NotebookLM feature. The first section is about DERPYBase itself and the starters; the rest are about the healthcare flagship test.
 
-## DERPYbase and the starters
+## DERPYBase and the starters
 
 **Audio overview: the pattern, for anyone**
 ```
-Explain DERPYbase to a curious listener who keeps some kind of collection or list. Use
+Explain DERPYBase to a curious listener who keeps some kind of collection or list. Use
 DERPYBASE-IN-BRIEF.md: every fact says where it came from and who approved it, links are
 rows, nothing is overwritten, and unsure things are held, not guessed. Bring it to life with
 the starters' refusals: "maybe a stag beetle" stored as a beetle, an illegal deck held rather
@@ -31,7 +31,7 @@ printable.
 
 **Mind map: the pattern**
 ```
-Map DERPYbase as: the shape (intake, gate, store, spin-offs), the rules, the pilot rule,
+Map DERPYBase as: the shape (intake, gate, store, spin-offs), the rules, the pilot rule,
 the habits to avoid, and the starters, with each starter's refusal as a leaf.
 ```
 

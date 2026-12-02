@@ -6,7 +6,7 @@
 
 **An honest note about chat.** In a chat, nothing enforces the rules: the assistant follows them on the honour system, and "all or nothing" is something it simulates. A saved store is plain text in whatever layout that assistant chose, and anyone can edit an "approved" label in it. So check the receipts, and keep your own copy. The [reference kernel](../kernel/README.md) shows the same rules enforced in code; a standard file format for swapping stores between assistants doesn't exist yet.
 
-Every starter here is a small, self-contained way into DERPYbase. Each has:
+Every starter here is a small, self-contained way into DERPYBase. Each has:
 - **a prompt you can paste into any AI assistant**;
 - a tiny invented sample;
 - the one refusal it must always keep;

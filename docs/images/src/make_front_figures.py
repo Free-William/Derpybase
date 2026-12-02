@@ -1,4 +1,4 @@
-"""Generates the README's front-page figures as plain SVG, in DERPYbase Studio's visual language.
+"""Generates the README's front-page figures as plain SVG, in DERPYBase Studio's visual language.
 
 Every value in these figures comes from the invented five-row sample in starters/two-meanings.md
 (rows R1 to R14) and from the reference kernel's test 5 (Dune's contract_end, learned 2026-03-01,
@@ -123,7 +123,7 @@ class Svg:
 
     def topbar(self, crumb, tag="ILLUSTRATION"):
         self.rect(0, 0, self.width, 46, fill=BAR, stroke=None, r=0)
-        self.text(20, 29, "DERPYbase", 16, "#ffffff", True)
+        self.text(20, 29, "DERPYBase", 16, "#ffffff", True)
         self.text(112, 29, crumb, 13, "#a3a8b8")
         x = 112 + w(crumb, 13) + 14
         self.rect(x, 14, w(tag, 11, True) + 18, 20, fill="#f5c542", stroke=None, r=5)
@@ -169,7 +169,7 @@ def same_total():
     s.label(564, 152, "What matching captions hide")
     s.text(564, 180, "Same caption, same number, different customers.", 16, INK, True)
     s.text(564, 204, "Birch counts only for Support, and Cobalt only for Sales. A dashboard that just said", 13.5, INK)
-    s.text(564, 223, "“3” would hide both. DERPYbase keeps the two measures apart, each naming its", 13.5, INK)
+    s.text(564, 223, "“3” would hide both. DERPYBase keeps the two measures apart, each naming its", 13.5, INK)
     s.text(564, 242, "definition, until their owners decide (D-1, below).", 13.5, INK)
 
     # the table of customers

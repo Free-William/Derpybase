@@ -1,12 +1,12 @@
 # Design ideas worth noticing, and why we're doing this
 
-This page collects the ideas in DERPYbase that are easy to miss on a first read. Each one says what it is, why it matters, where it lives in the [spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md), its honest status, and how you could use it even if you never adopt DERPYbase.
+This page collects the ideas in DERPYBase that are easy to miss on a first read. Each one says what it is, why it matters, where it lives in the [spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md), its honest status, and how you could use it even if you never adopt DERPYBase.
 
 We make no claim that nobody else does these things: we haven't surveyed the field, and the spec forbids claims we haven't checked. What we can say is that they're designed to work **together**, as one small pattern.
 
 ## Where this comes from
 
-DERPYbase doesn't start from enthusiasm for AI. It starts from data work: reporting where two correct-looking numbers disagree, warehouses nobody fully owns, and decisions that live in someone's head until they leave. AI arrived later in the design, as a fast but fallible assistant that **has to show its work**. That's why the gate, the holds and the visible pipeline come first, and the model fits inside them.
+DERPYBase doesn't start from enthusiasm for AI. It starts from data work: reporting where two correct-looking numbers disagree, warehouses nobody fully owns, and decisions that live in someone's head until they leave. AI arrived later in the design, as a fast but fallible assistant that **has to show its work**. That's why the gate, the holds and the visible pipeline come first, and the model fits inside them.
 
 That outsider's angle shows in the choices. Several core rules exist because of lessons from practical reporting work, relayed with invented examples only:
 - the period anchor (spec section 5);

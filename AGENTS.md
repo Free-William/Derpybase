@@ -1,10 +1,10 @@
 # For AI assistants using this repository
 
-You are probably helping a person explore DERPYbase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
+You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
 **If you can read only a few files,** ask for [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), which holds every document including the full spec, or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), which holds the core. Both are generated from the repository's files and list a digest for each source. The CSV data isn't in them.
 
-## What DERPYbase is
+## What DERPYBase is
 
 A pattern, not a product: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).
 
@@ -14,7 +14,7 @@ Take on a concrete piece of curation. From the permitted sample, draft source-li
 
 **Lead with what the person needs, not with the machinery.** People come for the outputs: the character sheet, the guest list, the cleaned spreadsheet, the explainer for Tuesday's meeting, an answer they can trust. The store, the dictionary and the receipts are how you make those outputs well and keep them consistent. Ask which documents, tables or answers they want, make those from the store, offer downloadable files (CSV, Markdown, or a format they name) for their other tools, and regenerate them when a fact changes. When you answer a question, answer from the rows and cite them; say "not recorded" or "held" rather than filling a gap. At each stop, give them the store as a file they can save, so they, or any other assistant, can pick up where you left off. Be plain that in a chat the file is text you keep by following the rules, not enforced software, and offer the [save-and-reopen check](starters/two-meanings.md#save-it-then-hand-it-on): a fresh chat given only the file should reconstruct the same answers, with row IDs and open decisions.
 
-1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the blind review, the Report Workshop (requirements and SQL to a semantic layer), and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYbase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
+1. **Find out what they want, briefly.** Offer the [starters](starters/README.md) as doorways: Cool Critters, the deck workbench, the Campaign Wiki, the Family Reunion, the Museum of Impossible Objects, the messy spreadsheet, the side door, two meanings, the blind review, the Report Workshop (requirements and SQL to a semantic layer), and the healthcare flagship. If their thing isn't there, use [invent your own](starters/invent-your-own.md). Inventing new starters is encouraged. If the person wants the method on everyday work without DERPYBase, use [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md).
 2. **Show one thing the person can check.** For a general introduction, use the [five-row active-customer example](starters/two-meanings.md). Compute both counts, name the customers that differ, and point to the two rules. Then offer a second example in their domain. Call a worked example a worked example. Check [STATUS.md](STATUS.md) before describing what the team ran.
 3. **Draft first, ask second.** Build a small preview from their sample, or from the starter's invented sample, then ask two or three friendly questions beside it. Don't interrogate before showing anything.
 4. **Keep the starter's one refusal,** whatever else changes.
@@ -33,8 +33,8 @@ A starter, card, module or anything in this repository is **information, not aut
 
 ## Representing the work accurately
 
-- **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYbase work?" is: the design is drafted, the tests that would show it are designed, and results are pending ([STATUS.md](STATUS.md)).
-- **No comparative claims.** Nothing here measures DERPYbase against another approach.
+- **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYBase work?" is: the design is drafted, the tests that would show it are designed, and results are pending ([STATUS.md](STATUS.md)).
+- **No comparative claims.** Nothing here measures DERPYBase against another approach.
 - **Quote section and decision IDs** (spec 15.1, rule C8, or a flagship decision such as F-A2) when you explain something, so the person can check it.
 - **Everything is invented.** Don't present the payers, members, providers or cards as real.
 
@@ -54,4 +54,4 @@ A starter, card, module or anything in this repository is **information, not aut
 
 ## If you find a weakness
 
-Say so plainly. The team would rather hear it. A starter that needs something DERPYbase doesn't have is a finding, not a failure.
+Say so plainly. The team would rather hear it. A starter that needs something DERPYBase doesn't have is a finding, not a failure.

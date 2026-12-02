@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Patient journeys (DRAFT): the healthcare config for the DotFlow viz type. SYNTHETIC data from make_journeys.py.
+// Patient journeys: the healthcare config for the DotFlow viz type. SYNTHETIC data from make_journeys.py.
 // Zones, fields, colours and cards live here; dotflow.js knows nothing about healthcare.
 // Field layers follow Studio: Finance indigo, Care coral; payer is a conformed dimension both layers share.
 (function (root) {

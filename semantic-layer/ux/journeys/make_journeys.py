@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Synthetic patient journeys for the dot-flow viz (DRAFT).
+"""Synthetic patient journeys for the dot-flow viz.
 
     python make_journeys.py            # writes journeys.json next to this file
 

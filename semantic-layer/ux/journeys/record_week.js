@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Records the calendar-week clip (DRAFT), frame by frame like record_journeys.js: switch to the calendar clock, play
+// Records the calendar-week clip, frame by frame like record_journeys.js: switch to the calendar clock, play
 // Monday to Sunday (nights darken the map; the ER's daily tide climbs and falls on the strip), hold on the week card.
 //   node record_week.js && NAME=patient-journeys-week FRAMES=frames-week ./journeys_to_gif.sh 900 12 64
 const { chromium } = require('playwright');

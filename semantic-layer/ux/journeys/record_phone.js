@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Records the phone clip (DRAFT): the portrait map that a narrow screen picks on its own, frame by frame like
+// Records the phone clip: the portrait map that a narrow screen picks on its own, frame by frame like
 // record_journeys.js. Writes frames-phone/.   node record_phone.js && NAME=patient-journeys-phone FRAMES=frames-phone ./journeys_to_gif.sh 360 12 64
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');

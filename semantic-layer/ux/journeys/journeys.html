@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Patient journeys · DotFlow (draft, synthetic)</title>
+<title>Patient journeys · DotFlow (synthetic data)</title>
 <style>
 html,body{margin:0;background:#f6f5f2}
 .bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5;font:13px Inter,ui-sans-serif,system-ui,sans-serif}
@@ -12,10 +12,10 @@ html,body{margin:0;background:#f6f5f2}
 </style>
 </head>
 <body>
-<div class="bar"><b>DERPYBase Studio</b><small>flex · patient journeys (a DotFlow viz)</small><span class="draft">DRAFT</span></div>
+<div class="bar"><b>DERPYBase Studio</b><small>flex · patient journeys (a DotFlow viz)</small><span class="draft">SYNTHETIC DATA</span></div>
 <div id="flow"></div>
 <script>// SPDX-License-Identifier: Apache-2.0
-// DotFlow (DRAFT): a reusable viz type for "many individuals moving between places over time".
+// DotFlow: a reusable viz type for "many individuals moving between places over time".
 // One dot per item. Items carry a path ([[zone, t_enter], ...]), static attributes and time series
 // (step series such as a status, linear series such as cost so far). Zones sit on an abstract map: not
 // geography, just where things collect. The clock can be stretched (log time) so minutes and weeks share one loop.
@@ -708,7 +708,7 @@ html,body{margin:0;background:#f6f5f2}
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>// SPDX-License-Identifier: Apache-2.0
-// Patient journeys (DRAFT): the healthcare config for the DotFlow viz type. SYNTHETIC data from make_journeys.py.
+// Patient journeys: the healthcare config for the DotFlow viz type. SYNTHETIC data from make_journeys.py.
 // Zones, fields, colours and cards live here; dotflow.js knows nothing about healthcare.
 // Field layers follow Studio: Finance indigo, Care coral; payer is a conformed dimension both layers share.
 (function (root) {

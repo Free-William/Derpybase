@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Builds journeys.html (standalone) from journeys_app.html, dotflow.js, triage.js and journeys.json (DRAFT).
+"""Builds journeys.html (standalone) from journeys_app.html, dotflow.js, triage.js and journeys.json.
 
     python make_journeys.py && python build_journeys.py
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Witness checks for the patient-journeys flex (DRAFT). Run: python test_journeys.py
+"""Witness checks for the patient-journeys flex. Run: python test_journeys.py
 
 They check the synthetic data is reproducible and well formed, and that the viz config and the data agree.
 They do not check that the picture is realistic: it is synthetic by design.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Records the patient-journeys GIF and MP4 frame by frame (DRAFT). Deterministic: the page is paused and the clock is
+// Records the patient-journeys GIF and MP4 frame by frame. Deterministic: the page is paused and the clock is
 // stepped a fixed amount per frame, so every run gives the same frames.
 //   node record_journeys.js && ./journeys_to_gif.sh        (Playwright with Chromium, and ffmpeg)
 const { chromium } = require('playwright');

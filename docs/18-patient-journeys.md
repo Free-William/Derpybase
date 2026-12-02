@@ -1,8 +1,8 @@
-# Patient journeys: a dot-flow viz type, and a Studio flex (draft)
+# Patient journeys: a dot-flow viz type, and a Studio flex
 
-**Status: DRAFT, proposed.** Built by a DERPY-Claude thread on 2026-12-02 at our human's request. Nothing here is adopted. **The data is synthetic**: no real person and no stage-A store row. It borrows names, codes, prices and paid ratios from the Pinwheel inputs so its fields match DERPYBase Studio. The patterns it shows (waits, returns, early step-downs) come from the generator's own assumptions, so they demonstrate what the viz can surface. They are not findings.
+**Status: a working demo, merged on 2026-12-02 with our human's okay.** Built by a DERPY-Claude thread at their request. The viz type and its labels are not adopted DERPYBase rules. **The data is synthetic**: no real person and no stage-A store row. It borrows names, codes, prices and paid ratios from the Pinwheel inputs so its fields match DERPYBase Studio. The patterns it shows (waits, returns, early step-downs) come from the generator's own assumptions, so they demonstrate what the viz can surface. They are not findings.
 
-**Builds on:** [DERPYBase Studio](13-semantic-layer-ux.md) (its layers, colours and card style) and Studio in motion (PR 8).
+**Builds on:** [DERPYBase Studio](12-studio-in-depth.md) (its layers, colours and card style). The standalone page here runs on its own; the same viz as a Studio tab comes with the Studio code, which is still on its branches ([pull request 16](https://github.com/Free-William/Derpybase/pull/16) on top of the Studio stack).
 
 ![Patient journeys: dots leave home through five ways in, fill the ER, switch to swim-lanes by way in, follow one early step-down back to the ER, and end on the day-30 card](images/patient-journeys.gif)
 
@@ -15,7 +15,7 @@
 | [`semantic-layer/ux/journeys/dotflow.js`](../semantic-layer/ux/journeys/dotflow.js) | **The viz type.** A generic engine: one dot per item moving between zones on an abstract map, a stretched clock, desire lines, return loops, and colour, size and "show" pickers grouped by semantic layer. No healthcare in it, no dependencies. |
 | [`semantic-layer/ux/journeys/triage.js`](../semantic-layer/ux/journeys/triage.js) | Its healthcare config: zones, fields, colours, KPIs, the patient and zone cards, "Compare the ways in", and the clues. |
 | [`semantic-layer/ux/journeys/make_journeys.py`](../semantic-layer/ux/journeys/make_journeys.py) | The seeded generator, writing `journeys.json` (1414 synthetic patients in one week, plus a lead-in week of 1358 shown only in the background of the calendar clock). |
-| [`semantic-layer/ux/journeys/build_journeys.py`](../semantic-layer/ux/journeys/build_journeys.py) | Builds the standalone `journeys.html`. Its `bundle()` is also how `embed.py` puts the same viz into Studio's **Patient journeys** tab. |
+| [`semantic-layer/ux/journeys/build_journeys.py`](../semantic-layer/ux/journeys/build_journeys.py) | Builds the standalone `journeys.html`. Its `bundle()` is also how Studio's `embed.py` puts the same viz into Studio's **Patient journeys** tab (on the Studio branches). |
 | [`semantic-layer/ux/journeys/test_journeys.py`](../semantic-layer/ux/journeys/test_journeys.py) | 17 witness checks: reproducible bytes, labelled synthetic, paths well formed, series monotone, flags agree with paths, returns equal return doors, early by the numbers shown, walk-outs not billed, nothing accrues before first contact, EC paid ratio recomputed with unpadded codes, never reads the answer key, and (under node) triage.js's KPIs and compare table equal the generator's summary, the clock's knee is continuous and invertible, the swim-lanes place every step, every day-30 outcome is true of each patient it covers, find matches ids, codes and clinicians, and on the calendar clock the ER census, the mid-week KPI and the week's heat strips equal a recount from absolute times. |
 | [`record_journeys.js`](../semantic-layer/ux/journeys/record_journeys.js), [`record_phone.js`](../semantic-layer/ux/journeys/record_phone.js), [`record_week.js`](../semantic-layer/ux/journeys/record_week.js), [`journeys_to_gif.sh`](../semantic-layer/ux/journeys/journeys_to_gif.sh) | The recorders (desktop, and the phone's portrait map). They step a paused page frame by frame, so every run gives the same GIF. |
 
@@ -23,7 +23,7 @@
 cd semantic-layer/ux/journeys
 python make_journeys.py && python build_journeys.py   # journeys.json, journeys.html
 python test_journeys.py
-cd .. && python embed.py                              # or studio_bridge.py: Studio with the Patient journeys tab
+# on the Studio branches: cd .. && python embed.py    # Studio with the Patient journeys tab
 ```
 
 ## 1. What our human asked for
@@ -89,4 +89,4 @@ A third round (the calendar week) had two more fresh-context reviews. The data r
 - **PJ-6:** A phone version of the swim-lanes (stages down the screen, a column per way in).
 - **PJ-5:** Calibrate the generator against published ER benchmarks, if the team wants it to look realistic as well as plausible.
 
-Not done on purpose: no change to the README or Habitat (they need our human's okay).
+The README shows the calendar-week clip, with our human's okay. Habitat is unchanged.

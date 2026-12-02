@@ -141,6 +141,11 @@ def build(url, workdir):
     s4["approved"] = [{"subject": r["subject"], "attr": r["attr"], "value": r["value"]} for r in ok]
     s4["remapped"] = blend.build_ir(warm + new + ok, cat2)[1]["remapped"]
     scenes.append(s4)
+    # T1c: every fact in one data source (Tableau 2024.2+), so PMPM travels instead of being left out
+    with blend.several_facts():
+        s5 = scene("Several facts in one data source (Tableau 2024.2 and later)", warm, cat, db)
+    s5["several_facts"] = True
+    scenes.append(s5)
     catalog_view = []
     inferred = {r["subject"] for r in cold if r["subject"].startswith("relationship:") and r["origin"] == "inferred"}
     for t in cat["tables"]:

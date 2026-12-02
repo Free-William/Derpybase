@@ -30,6 +30,7 @@ declared, approved under policy P-DB-DECLARED), profile, inferred, studio, perso
   python blend.py publish URL METADATA.csv OUT [--include-proposed] [--witness MEASURE=T.c ...]   steps 4 and 5
 """
 import argparse
+import contextlib
 import csv
 import datetime
 import json
@@ -598,6 +599,28 @@ def tableau_connection(dbfacts, server=None):
 _REMOTE_PG = {"smallint": "2", "integer": "3", "bigint": "20", "real": "4", "double precision": "5", "boolean": "11"}
 
 
+@contextlib.contextmanager
+def several_facts(on=True):
+    """T1c: one Tableau data source holding every fact table, related through the dimensions they share (Tableau
+    2024.2 and later: multi-fact relationships, "multiple base tables"). Each measure aggregates on its own fact at
+    the viz's grain before they meet, so a measure that reads two facts (PMPM: paid over member months) travels as a
+    plain calculation instead of being left out.
+
+    The round trip's writer splits a model with several facts into one data source per fact (bi_roundtrip
+    tableau_split), which is right for Tableau before 2024.2. Rather than change the kernel, this swaps the split for
+    "one part" while the writers run; a `split=` option in the kernel is the cleaner home once the semantic-layer
+    architecture work agrees (doc 19 T1c)."""
+    if not on:
+        yield
+        return
+    orig = b.tableau_split
+    b.tableau_split = lambda ir: [ir]
+    try:
+        yield
+    finally:
+        b.tableau_split = orig
+
+
 def to_live_tds(ir, cat, server=None):
     """{file name: .tds text}, one per Tableau data source part (a model with several facts is split, as the round
     trip does, doc 14 section 4). The connection is the team's database; nothing is extracted."""
@@ -805,9 +828,21 @@ def unplaced(ir):
     return [t["name"] for t in ir["tables"] if t["name"] not in kept]
 
 
-def blend_receipt(ir, rep, parts):
+def blend_receipt(ir, rep, parts, multi_fact=False):
     r = b.receipt(ir, "tableau")
     items = list(r["items"])
+    if multi_fact:
+        facts = sorted({x["from_table"] for x in ir["relationships"]})
+        items.append({"item": "data source", "status": "native", "why": "one data source with %d fact tables (%s) sharing their "
+                      "dimensions: Tableau 2024.2 or later. Earlier versions can't open it; publish without --several-facts "
+                      "for them" % (len(facts), ", ".join(facts))})
+        for t in ir["tables"]:
+            for m in t.get("measures", []):
+                avoid = [p for p in (m.get("derpy") or {}).get("pairings", []) if p.get("kind") == "avoid_with"]
+                for p in avoid:
+                    items.append({"item": "%s.[%s] by %s" % (t["name"], m.get("caption") or m["name"], p["to"]),
+                                  "status": "fallback", "why": "in one data source Tableau will draw it, but a fact with no "
+                                  "relationship to %s repeats its total on every row; the description says not to (%s)" % (p["to"], p["reason"])})
     for tn in unplaced(ir):
         items.append({"item": tn, "status": "blocked", "why": "no approved relationship links it to a fact table; approve one "
                                                              "(see review.md) and it's published"})
@@ -819,7 +854,7 @@ def blend_receipt(ir, rep, parts):
         items.append({"item": s, "status": "native", "why": "the database's own comment is kept beside DERPYBase's description"})
     r["items"] = items
     r["counts"] = {k: sum(1 for i in items if i["status"] == k) for k in ("native", "fallback", "blocked")}
-    r["blend"] = {"live_connection": True, "parts": parts, "bare_columns": rep["bare"], "proposed_left_out": len(rep["proposed"]),
+    r["blend"] = {"live_connection": True, "several_facts": bool(multi_fact), "parts": parts, "bare_columns": rep["bare"], "proposed_left_out": len(rep["proposed"]),
                   "held": len(rep["held"]), "refused": len(rep["refused"]), "rows_used": rep["used"]}
     r["tested"] = ("Written by %s. Checked by tools/bi-check/tableau_shape_check.py, not yet opened in Tableau Desktop "
                    "against a live database." % VERSION)
@@ -912,7 +947,7 @@ def cmd_drift(a):
     return new
 
 
-def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=False, tableau_server=None):
+def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=False, tableau_server=None, multi_fact=False):
     os.makedirs(out, exist_ok=True)
     db = dbc.connect(url)
     cat = dbc.catalog(db)
@@ -921,12 +956,13 @@ def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=Fa
     rows = read_rows(metadata)
     ir, rep = build_ir(rows, cat, include_proposed=include_proposed)
     ir["synthetic"] = bool(synthetic)     # invented data says so in every caption and receipt (doc 14)
-    files = to_live_tds(ir, cat, tableau_server)
-    files[b._safe_file(ir["name"]) + " - open me in Tableau.twb"] = to_live_twb(ir, cat, tableau_server, witness)
+    with several_facts(multi_fact):
+        files = to_live_tds(ir, cat, tableau_server)
+        files[b._safe_file(ir["name"]) + " - open me in Tableau.twb"] = to_live_twb(ir, cat, tableau_server, witness)
+        rec = blend_receipt(ir, rep, sorted(files), multi_fact)
     for name, text in files.items():
         with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-    rec = blend_receipt(ir, rep, sorted(files))
     with open(os.path.join(out, "receipt.json"), "w") as f:
         json.dump(rec, f, indent=1)
     with open(os.path.join(out, "review.md"), "w") as f:
@@ -940,7 +976,7 @@ def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=Fa
 
 def cmd_publish(a):
     w = [tuple(x.split("=", 1)) for x in a.witness or ()]
-    r = publish(a.url, a.metadata, a.out, a.include_proposed, w, a.synthetic, a.tableau_server)
+    r = publish(a.url, a.metadata, a.out, a.include_proposed, w, a.synthetic, a.tableau_server, a.several_facts)
     step(4, "drift", "live catalog", "%d rows appended" % len(r["drift"]), "held, not guessed")
     step(5, "publish", "approved rows", ", ".join(sorted(r["files"])) + ", receipt.json, review.md" + (", witness.json" if w else ""),
          "%d held and %d refused left out; %d proposals wait" % (len(r["report"]["held"]), len(r["report"]["refused"]),
@@ -969,6 +1005,8 @@ def main(argv=None):
     pb.add_argument("--witness", nargs="+", action="extend", help="MEASURE=Table.column (repeat the flag or list several)")
     pb.add_argument("--synthetic", action="store_true", help="the data is invented: say SYNTHETIC in every caption")
     pb.add_argument("--tableau-server", help="host[:port] Tableau should connect to, when it isn't the host in URL")
+    pb.add_argument("--several-facts", action="store_true", help="T1c: one data source with every fact table, related through "
+                    "shared dimensions (Tableau 2024.2 or later), so measures that read two facts travel")
     a = p.parse_args(argv)
     if a.cmd == "connect":
         cmd_connect(a)

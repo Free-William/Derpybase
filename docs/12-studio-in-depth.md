@@ -9,6 +9,8 @@
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
 
+Patient journeys, the dot-flow viz shown in the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), has its own write-up in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16) until it merges.
+
 ## The road in three pictures
 
 One customer can have separate rows for a last order, a contract date and a link to another record. Rules are rows too. A validation gate checks incoming batches against those rules. Decisions, holds and receipts stay beside the accepted records, so people can trace an answer back to the cells and definitions it used.

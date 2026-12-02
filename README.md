@@ -40,6 +40,12 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 *A working prototype on invented Stage A data. The AI's steps are scripted, and the numbers are computed live. [More of Studio](docs/12-studio-in-depth.md).*
 
+**It goes beyond dashboards, too.** Patient journeys is a new Studio viz type: one dot per person, moving through a process map. Here it plays a synthetic week at an emergency department on the calendar clock, with nights darkening the map and the ER's daily tide on the strip below. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots, and patients who come back after an early step-down show as dashed loops.
+
+![Patient journeys on the calendar week. Dots flow from home through four ways in (ambulance, walk-in, urgent care, clinic appointment) into the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home. The clock runs Monday to Sunday; the map darkens at night, dashed coral loops count the patients who came back, KPI tiles track the ER census, beds, returns and allowed cost, and a strip below draws the ER's daily tide. It ends on two heat strips of the week, hour by hour.](docs/images/patient-journeys-week.gif)
+
+*Synthetic data: 1,414 invented patients from one week, each followed for 30 days. The patterns come from the generator's own assumptions, so they show what the viz can surface, not facts about care. A draft in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16).*
+
 ### 3. Modules: many doorways, one store
 
 **Start with the doorway that fits what you already have.** Eleven starters each give you a small invented sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. They range from a field journal and a campaign wiki to Report Workshop, which turns requirements and source SQL into a semantic layer. Two bigger worked examples push harder: the healthcare flagship, with three payers that disagree, and Campaign Studio, for a tabletop campaign.

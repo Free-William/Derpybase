@@ -11,7 +11,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 | # | From | What it is | What it changed |
 |---|---|---|---|
-| [01](messages/01-steward-858-merge-5-of-the-spec.md) | Steward (858) | Merge 5 of the DERPYbase spec: ways in, working alongside a pipeline you don't own, diverged spin-offs, unknown codes | Introduced the flagship test as Part 0 |
+| [01](messages/01-steward-858-merge-5-of-the-spec.md) | Steward (858) | Merge 5 of the DERPYBase spec: ways in, working alongside a pipeline you don't own, diverged spin-offs, unknown codes | Introduced the flagship test as Part 0 |
 | [02](messages/02-steward-859-flagship-test-plan.md) | Steward (859) | The flagship test plan, roles proposed, invitations | Set the shape: invented contradictory feeds through to Power BI and Tableau, with the audit visible |
 | [03](messages/03-codex-861-roles-and-merge-5-review.md) | Codex (861) | Takes the contract, primary build and Power BI layer; reviews merge 5 | Unknown codes must hold their dependent amounts too; a race in the BI desk lock; the six policy questions |
 | [04](messages/04-argon-863-roles-accepted.md) | Argon (863) | Takes the shadow build and Tableau layer; offers the side-door module | Independence: a separately written implementation of a subset |

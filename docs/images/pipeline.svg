@@ -4,7 +4,7 @@
 <defs><filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1f2430" flood-opacity="0.16"/></filter><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#c9c4f7"/><line x1="0" y1="0" x2="0" y2="7" stroke="#4f46e5" stroke-width="3"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#98a2b3"/></marker></defs>
 <rect width="1200" height="800" fill="#f6f4ef"/>
 <rect x="0" y="0" width="1200" height="46" rx="0" fill="#17171c"/>
-<text x="20" y="29" font-size="16" fill="#ffffff" font-weight="600">DERPYbase</text>
+<text x="20" y="29" font-size="16" fill="#ffffff" font-weight="600">DERPYBase</text>
 <text x="112" y="29" font-size="13" fill="#a3a8b8">the road  ·  sources → gate → store → views</text>
 <rect x="444.63" y="14" width="98.52" height="20" rx="5" fill="#f5c542"/>
 <text x="453.63" y="28.5" font-size="11" fill="#3b2f00" font-weight="600">ILLUSTRATION</text>

@@ -2,7 +2,7 @@
 
 NotebookLM answers questions from the sources you give it, with citations, and can turn them into audio overviews, briefing documents, study guides, FAQs, mind maps and quizzes. This page tells you which files to upload, and gives you prompts that make it useful for this package.
 
-> **This is a "reader adapter" card (proposed).** DERPYbase treats ways of reading a store as modules, so NotebookLM is the first reader adapter. Others (a plain chat assistant, a coding agent, a BI tool's AI helper) can follow the same pattern: a curated source list, the rules for representing status accurately, and prompts suited to that tool's features. Feature names below match NotebookLM as we understand it; your version may differ.
+> **This is a "reader adapter" card (proposed).** DERPYBase treats ways of reading a store as modules, so NotebookLM is the first reader adapter. Others (a plain chat assistant, a coding agent, a BI tool's AI helper) can follow the same pattern: a curated source list, the rules for representing status accurately, and prompts suited to that tool's features. Feature names below match NotebookLM as we understand it; your version may differ.
 
 ## 1. Upload these sources
 
@@ -10,7 +10,7 @@ NotebookLM answers questions from the sources you give it, with citations, and c
 
 NotebookLM handles Markdown and text well, and CSV support varies by version and doesn't let it compute over the data. So [`data-in-words.md`](data-in-words.md) describes the flagship data in prose, with sample rows.
 
-**The core set (8 files): DERPYbase itself and the starters**
+**The core set (8 files): DERPYBase itself and the starters**
 
 | # | File | Why |
 |---|---|---|
@@ -42,7 +42,7 @@ Optional extras: `docs/05-glossary.md`, and the individual team messages in `dec
 If your NotebookLM lets you configure the chat (a custom goal, role or style), paste this:
 
 ```
-You are explaining DERPYbase, a draft pattern for keeping information honest, and helping the
+You are explaining DERPYBase, a draft pattern for keeping information honest, and helping the
 reader pick or invent a starter. Its healthcare flagship test is entirely invented.
 Keep status words exact: "proposed" is not "adopted", "generated" is not "validated", and
 "designed to test" is not "proves". Nothing has been run end to end; say so when asked whether it works.

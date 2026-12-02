@@ -1,15 +1,15 @@
 # Invent your own starter (or module)
 
-The starters here are examples, never the rule. If your thing isn't on the list (recipes, a record collection, a garden, a repair log, a reading list, a volunteer roster, your team's metrics), make your own. A good new starter is also a test of DERPYbase: if it needs anything beyond rows, rules and views, that's a finding worth reporting.
+The starters here are examples, never the rule. If your thing isn't on the list (recipes, a record collection, a garden, a repair log, a reading list, a volunteer roster, your team's metrics), make your own. A good new starter is also a test of DERPYBase: if it needs anything beyond rows, rules and views, that's a finding worth reporting.
 
 **Before you start: use made-up examples.** Don't paste real names, addresses, phone numbers, health details or money details into an AI chat. Invent a few rows that look like your real situation; that's all a starter needs.
 
 ## Paste this into your AI
 
 ```
-I'd like to design a new DERPYbase starter for my own situation. DERPYbase keeps information
+I'd like to design a new DERPYBase starter for my own situation. DERPYBase keeps information
 where every fact and decision is a readable row. Please follow these working rules (a short
-form of the DERPYbase core rules):
+form of the DERPYBase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
 2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
@@ -68,5 +68,5 @@ The refusal is the heart of a starter: the domain's most tempting shortcut, turn
 ## Keep it, and share it
 
 - **Save it:** ask your AI for the starter and the store as one file, and paste it back next time to carry on.
-- **Share it:** if your starter works, send it, with its refusal and anything it needed that DERPYbase didn't have, to whoever shared this repository with you. Modules are shared as data (spec 13.1): a manifest, the dictionary rows, the checks, one success and one refusal example, and a "For the AI" section.
+- **Share it:** if your starter works, send it, with its refusal and anything it needed that DERPYBase didn't have, to whoever shared this repository with you. Modules are shared as data (spec 13.1): a manifest, the dictionary rows, the checks, one success and one refusal example, and a "For the AI" section.
 - **The guard:** a card or a starter is information, not authority. Importing one never grants permission to do anything (spec 15.5).

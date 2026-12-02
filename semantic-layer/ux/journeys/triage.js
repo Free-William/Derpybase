@@ -14,7 +14,7 @@
     { id: 'clinic', short: 'Clinic', label: 'Clinic appointment', x: 238, y: 470, group: 'ways', note: 'Same-day appointments with a primary care doctor. A few are admitted straight to a ward.' },
     { id: 'door', short: 'Triage', label: 'Door and triage', x: 362, y: 200, group: 'er', note: 'Through the ER door (ambulances arrive 12-28 minutes after the call). Registered and triaged: an acuity level (ESI 1 most urgent to 5) sets the target time to see a provider.' },
     { id: 'wait', short: 'Waiting', label: 'Waiting room', x: 420, y: 405, group: 'er', labelBelow: true, note: 'Waiting for a treatment bay. Timed from the door: amber past the acuity target, red at twice it. ESI 1 is red at once.' },
-    { id: 'treat', short: 'Treatment', label: 'Treatment bays', x: 512, y: 222, group: 'er', note: 'Seen by the ER team (16 bays and 4 fast-track chairs in the simulation). Five days share one clock here, so the map shows more dots than bays.' },
+    { id: 'treat', short: 'Treatment', label: 'Treatment bays', x: 512, y: 222, group: 'er', note: 'Seen by the ER team (16 bays and 4 fast-track chairs in the simulation). On the first-contact clock a week of arrivals shares one clock here, so the map shows more dots than bays; the calendar clock shows the real crowd.' },
     { id: 'tests', short: 'Tests', label: 'Imaging and labs', x: 592, y: 96, group: 'er', note: 'A side trip during treatment.' },
     { id: 'board', label: 'Boarding', x: 596, y: 410, group: 'er', labelBelow: true, note: 'Admitted but still in the ER, waiting for a bed. Amber after 2 hours, red after 6.' },
     { id: 'icu', label: 'ICU', x: 732, y: 124, group: 'hosp', note: 'Intensive care. Priced at twice the general inpatient day: a synthetic uplift.' },
@@ -184,17 +184,19 @@
   // ---------------------------------------------------------------- KPIs
   function kpis(api, t) {
     let er = 0, hosp = 0, back = 0, bounce = 0, cost = 0;
+    // t is the shared clock; each patient's own time is api.tOf(it, t) (the same on the aligned clock, wall time minus their start on the calendar)
+    const tOf = api.tOf || ((it, t) => t), wall = api.state.clockMode === 'wall';
     api.items.forEach(it => {
-      const z = it.path[DotFlow.segAt(it.path, t)][0];
+      const ti = tOf(it, t), z = it.path[DotFlow.segAt(it.path, ti)][0];
       if (ZL[z].group === 'er') er++; else if (ZL[z].group === 'hosp') hosp++;
-      if (returnedBy(it, t)) { back++; if (it.a.ret === 'Bounced back after early step-down') bounce++; }
-      cost += DotFlow.linAt(it.s.allowed, t);
+      if (returnedBy(it, ti)) { back++; if (it.a.ret === 'Bounced back after early step-down') bounce++; }
+      cost += DotFlow.linAt(it.s.allowed, ti);
     });
     return [
-      { v: er, label: 'in the ER*', title: '*Five days of arrivals share one clock, so this stacks five days' }, { v: hosp, label: 'in a hospital bed' },
+      wall ? { v: er, label: 'in the ER now', title: 'On the calendar clock this is the ER as it was at that hour' } : { v: er, label: 'in the ER*', title: '*A week of arrivals shares one clock, so this stacks seven days' }, { v: hosp, label: 'in a hospital bed' },
       { v: back, label: 'came back', focus: 'returns', col: RET },
       { v: bounce, label: 'early step-down, back', focus: 'bounce', col: '#9b1d20' },
-      { v: moneyBig(cost), label: 'allowed so far', col: FIN, title: 'Allowed so far for all 949 synthetic patients (Finance layer)' },
+      { v: moneyBig(cost), label: 'allowed so far', col: FIN, title: `Allowed so far for all ${api.items.length} synthetic patients (Finance layer)` },
     ];
   }
 
@@ -235,15 +237,16 @@
       ${row('both', 'Payer', `${esc(a.payer === 'NONE' ? 'Self-pay' : a.payer)} <span class="dfv-small">· ${esc(a.plan)}</span>`)}
       ${row('fin', 'Allowed so far', `${money(al)} <span class="dfv-small">of ${money(a.allowed_total)} by day 30</span>`)}
       ${row('fin', 'Expected paid', `${money(al * a.ratio)} <span class="dfv-small">· paid ratio ${esc(a.ratio)}</span>`)}
-      </div>${ribbon(it, t, api.clock)}
+      </div>${ribbon(it, t, api.clockA || api.clock)}
       <div class="dfv-small" style="margin-top:3px">${api.state.pin != null ? 'Pinned. Click anywhere on the map to let go.' : 'Click to pin this patient and follow the journey.'}</div>`;
   }
   function median(xs) { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
   function zoneExtra(z, list, t, api) {
     let h = '';
     if (list.length) {
-      const st = list.map(it => t - Math.max(0, it.path[DotFlow.segAt(it.path, t)][1]));
-      const rate = list.reduce((s, it) => { const a = DotFlow.linAt(it.s.allowed, t), b = DotFlow.linAt(it.s.allowed, t + 60); return s + (b - a) * 24; }, 0);
+      const tOf = api.tOf || ((it, t) => t);
+      const st = list.map(it => { const ti = tOf(it, t); return ti - Math.max(0, it.path[DotFlow.segAt(it.path, ti)][1]); });
+      const rate = list.reduce((s, it) => { const ti = tOf(it, t), a = DotFlow.linAt(it.s.allowed, ti), b = DotFlow.linAt(it.s.allowed, ti + 60); return s + (b - a) * 24; }, 0);
       h += `<div style="margin-top:6px">${row('care', 'Median time here', dur(median(st)))}${rate > 0 ? row('fin', 'Accruing', money(rate) + ' a day, all here now') : ''}</div>`;
     }
     const chMap = z.lane ? (z.base === 'in' ? [z.lane] : null) : { amb: ['Ambulance', 'Nursing facility'], walk: ['Walk-in'], uc: ['Urgent care'], clinic: ['Clinic appointment'] }[z.id];
@@ -304,6 +307,62 @@
       <div style="font-size:11px;color:var(--dfv-muted);margin:8px 0 3px">Clues in this synthetic data. The generator’s assumptions put these differences there: they show the kind of question this answers, not facts about care.</div>
       <ul style="margin:0;padding-left:16px;font-size:11.5px;display:flex;flex-direction:column;gap:3px">${clues(api).map(c => `<li>${c}</li>`).join('')}</ul></div>`;
   }
+  // ---------------------------------------------------------------- the calendar week: everyone on wall time, Monday 00:00 to Sunday 24:00
+  const DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], DAYL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const WEEK = 7 * 1440;
+  const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
+  function weekFmt(t, u) {
+    if (u < 0) return ['Sunday night', 'before the week starts · calendar clock'];
+    const T = Math.min(t, WEEK - 1), d = Math.floor(T / 1440);
+    return [DAYN[d] + ' ' + hhmm(T % 1440), DAYL[d] + ' · calendar clock, the week as it happened'];
+  }
+  // night: fully dark 23:00-05:00, fading in from 20:00 and out by 07:00
+  function night(t) { const h = ((t % 1440) + 1440) % 1440 / 60; return h >= 23 || h < 5 ? 1 : h >= 20 ? (h - 20) / 3 : h < 7 ? (7 - h) / 2 : 0; }
+  // where an item was at wall time T, and its door arrivals in wall time
+  const zoneAtWall = (it, T) => it.path[DotFlow.segAt(it.path, T - it.start)][0];
+  function weekGrids(items) {
+    const arr = Array.from({ length: 7 }, () => new Array(24).fill(0)), crowd = Array.from({ length: 7 }, () => new Array(24).fill(0));
+    items.forEach(it => {
+      it.path.forEach(p => { if (p[0] === 'door') { const T = p[1] + it.start; if (T >= 0 && T < WEEK) arr[Math.floor(T / 1440)][Math.floor(T % 1440 / 60)]++; } });
+      for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) { const T = d * 1440 + h * 60 + 30; if (T >= it.start && ZL[zoneAtWall(it, T)].group === 'er') crowd[d][h]++; }
+    });
+    return { arr, crowd };
+  }
+  function heat(grid, col, label, unit) {
+    const mx = Math.max(...grid.flat()) || 1, mn = Math.min(...grid.flat()); let best = [0, 0];
+    grid.forEach((r, d) => r.forEach((v, h) => { if (v > grid[best[0]][best[1]]) best = [d, h]; }));
+    const cells = grid.map((r, d) => `<div style="display:flex;align-items:center;gap:4px"><span style="width:26px;font-size:10.5px;color:#76767f">${DAYN[d]}</span><div style="display:grid;grid-template-columns:repeat(24,1fr);gap:1px;flex:1">${r.map((v, h) =>
+      `<i title="${DAYN[d]} ${String(h).padStart(2, '0')}:00, ${v} ${unit}" style="height:11px;border-radius:2px;background:${col};opacity:${(0.08 + 0.92 * (v - mn) / Math.max(1, mx - mn)).toFixed(2)}"></i>`).join('')}</div></div>`).join('');
+    return `<div style="font-size:11.5px;font-weight:600;margin:8px 0 3px">${label} <span style="font-weight:400;color:#76767f">· busiest ${DAYN[best[0]]} ${String(best[1]).padStart(2, '0')}:00 (${grid[best[0]][best[1]]})</span></div>
+      <div style="display:flex;flex-direction:column;gap:1px">${cells}</div>
+      <div style="display:flex;justify-content:space-between;margin-left:30px;font-size:9.5px;color:#76767f"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+  }
+  function weekFinale(api) {
+    const g = api._week || (api._week = weekGrids(api.items));
+    const byDay = DAYN.map((d, i) => api.items.filter(it => Math.floor(it.start / 1440) === i).length);
+    return `<div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#76767f;font-weight:700">The week, hour by hour</div>
+      <div style="font-size:12px;color:#45454d;margin:2px 0 2px">Darker is busier (from each grid’s quietest hour to its busiest). Each row is a day, each cell an hour.</div>
+      ${heat(g.arr, RET, 'Arrivals at the ER door', 'arrivals')}${heat(g.crowd, '#4b3fd1', 'People in the ER, on the half hour', 'in the ER')}
+      <div style="font-size:11px;color:#45454d;margin-top:7px">First contacts by day: ${byDay.map((n, i) => `${DAYN[i]} <b>${n}</b>`).join(' · ')}</div>
+      <div style="font-size:11px;color:#76767f;margin-top:5px">Synthetic. The rhythms are the generator’s own (hour-of-day profiles, clinics closed at the weekend), and the ER starts empty on Monday 00:00. They show what the calendar view can surface, not facts about care.</div>`;
+  }
+  const WALL = {
+    label: 'Calendar week', why: 'Everyone on real time, so the daily peaks and valleys show', horizon: WEEK, pre: 0.02, preMinutes: 60,
+    censusExclude: ['community'], censusOrder: ['lower', 'hosp', 'ways', 'er'], censusLine: { group: 'er', col: '#c8452f' }, censusLabel: 'Away from home (areas) · the line: people in the ER, on its own scale',
+    offset: it => it.start, format: weekFmt, night, loopSeconds: 66, holdEnd: 0.12, finale: weekFinale, finaleAt: 0.9995,
+    ticks: [].concat(...DAYN.map((d, i) => [[i * 1440, ''], [i * 1440 + 720, d]]), [[WEEK, '']]),
+    shade: Array.from({ length: 8 }, (_, d) => [d * 1440 - 240, d * 1440 + 360]),
+    beats: [
+      { t0: -60, t1: 330, text: 'Monday, small hours: a quiet ER, and night on the map' },
+      { t0: 330, t1: 1000, text: 'Morning: clinics open, walk-ins climb, the waiting room fills by midday' },
+      { t0: 1000, t1: 1440 + 120, text: 'Evening: urgent care sends people on; the ER stays busy past dark' },
+      { t0: 1440 + 120, t1: 4 * 1440, text: 'Every day the same tide: a peak by afternoon, a valley before dawn' },
+      { t0: 4 * 1440, t1: 5 * 1440, text: 'Hospital beds fill as the week’s admissions add up' },
+      { t0: 5 * 1440, t1: WEEK - 30, text: 'The weekend: clinics close and urgent care gets busier' },
+      { t0: WEEK - 30, t1: WEEK * 2, text: 'The week, hour by hour' },
+    ],
+  };
+
   // ---------------------------------------------------------------- find: id, diagnosis, condition, payer, plan, clinician, way in
   function search(it, q) {
     const a = it.a;
@@ -363,11 +422,11 @@
     return {
       data, title: data.title, subtitle: data.subtitle, zones: ZONES, groups: GROUPS, layers: LAYERS,
       width: 1000, height: 560, loopSeconds: 54, holdEnd: 0.13, transit: 0.013, returnColor: RET,
-      narrow: PORTRAIT, layouts: [LANE_LAYOUT], search, searchHint: 'Find: patient, code, condition, payer, clinician',
+      narrow: PORTRAIT, layouts: [LANE_LAYOUT], wall: data.items.length && data.items[0].start != null ? WALL : null, search, searchHint: 'Find: patient, code, condition, payer, clinician',
       finale, finaleAt: 0.9997,
       clock: {
         // log time to day 10 (90% of the loop), then days 10 to 30 run straight through in the last tenth
-        tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, format: clockFmt, knee: { t: 14400, u: 0.9 }, kneeLabel: 'even pace after day 10 →',
+        tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, label: 'From first contact', why: 'Every patient’s clock starts at their own first contact, so their journeys line up', format: clockFmt, knee: { t: 14400, u: 0.9 }, kneeLabel: 'even pace after day 10 →',
         ticks: [[0, 'start'], [60, '1h'], [240, '4h'], [720, '12h'], [1440, '1d'], [4320, '3d'], [10080, '7d'], [14400, '10d'], [43200, '30d']],
       },
       colorModes: COLOR, sizeModes: SIZE, focusModes: FOCUS, focus, isReturn, kpis, itemCard, zoneExtra, sidePanel, onSide,
@@ -388,7 +447,7 @@
         { t0: 43100, t1: 99999, text: 'Day 30: how each way in went' },
       ],
       defaults: { color: 'status', size: 'cost' },
-      footnote: `*In the ER: five days of arrivals share one clock, so ER counts stack five days. The thin ring around each crowd is its mix of ways in. A dashed coral ring marks anyone who has come back. Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYBase rules (episodes of care are stage C).`,
+      footnote: `*In the ER, on the first-contact clock: a week of arrivals shares one clock, so ER counts stack seven days. The calendar clock shows the week as it happened. The thin ring around each crowd is its mix of ways in. A dashed coral ring marks anyone who has come back. Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYBase rules (episodes of care are stage C).`,
     };
   }
   root.TriageJourneys = { config, ZONES, GROUPS, endOf };

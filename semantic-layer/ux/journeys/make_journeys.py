@@ -22,7 +22,7 @@ import csv, glob, heapq, json, math, os, random, statistics
 HERE = os.path.dirname(os.path.abspath(__file__))
 INPUTS = os.path.join(HERE, '..', '..', '..', 'data', 'stage-a', 'inputs')
 SEED = 20261202
-DAYS = 5                    # arrivals over five synthetic days
+DAYS = 7                    # arrivals over one synthetic week, Monday 00:00 to Sunday 24:00
 HORIZON = 30 * 1440         # follow everyone for 30 days after their first ER arrival
 BAYS, FAST = 16, 4          # treatment bays, fast-track chairs (ESI 4-5)
 R = random.Random(SEED)
@@ -111,6 +111,10 @@ CLINIC_HOURS = [0] * 8 + [6, 8, 8, 6, 3, 6, 8, 7, 5] + [0] * 7                  
 # first contacts per day by intake channel (synthetic)
 CHANNELS = {'Walk-in': (92, HOURLY), 'Ambulance': (24, HOURLY), 'Urgent care': (46, UC_HOURS),
             'Clinic appointment': (30, CLINIC_HOURS), 'Nursing facility': (6, HOURLY)}
+WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+# weekday rhythm per way in: clinics are closed at the weekend, urgent care picks up the slack, Monday walk-ins run high
+DAY_F = {'Walk-in': (1.15, 1.04, 1, 1, .98, .92, .9), 'Ambulance': (1, 1, 1, 1, 1.04, 1.08, 1.04),
+         'Urgent care': (.92, .9, .9, .9, 1, 1.35, 1.3), 'Clinic appointment': (1.1, 1, 1, 1, .95, 0, 0), 'Nursing facility': (1,) * 7}
 # condition-group multipliers per channel: who tends to come in which door
 MULT = {
  'Walk-in': {},
@@ -151,7 +155,7 @@ def make_patient(t, channel):
     if channel in ('Urgent care', 'Clinic appointment') and esi <= 2 and R.random() < 0.55: esi += 1
     return {'start': t, 'channel': channel, 'dx': dx, 'dx_desc': DX.get(dx, dx), 'cond': grp, 'esi': esi, 'age': age,
             'age_band': band, 'sex': R.choice('FM'), 'payer': payer, 'plan': plan, 'dispo_w': dispo,
-            'exp_days': exp_days, 'spec': spec, 'weekday': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][int(t // 1440) % 5],
+            'exp_days': exp_days, 'spec': spec, 'weekday': WEEKDAYS[int(t // 1440) % 7],
             'hour': int(t % 1440 // 60), 'pcp': R.choice(PCPS) if channel == 'Clinic appointment' else ''}
 
 # ---------------------------------------------------------------- first contacts, and what happens before the ER door
@@ -159,7 +163,7 @@ pts = []
 for d in range(DAYS):
     for ch, (per_day, prof) in CHANNELS.items():
         for h in range(24):
-            lam = per_day * prof[h] / sum(prof)
+            lam = per_day * DAY_F[ch][d % 7] * prof[h] / sum(prof)
             n = sum(1 for _ in range(int(lam * 4) + 1) if R.random() < lam / (int(lam * 4) + 1))   # binomial, mean lam
             for _ in range(n): pts.append(make_patient(d * 1440 + h * 60 + R.random() * 60, ch))
 pts.sort(key=lambda p: p['start'])
@@ -403,7 +407,7 @@ for p in pts:
     first_treat = next((t for z, t in P if z == 'treat'), None)
     seen_er = door is not None
     items.append({
-        'id': p['id'], 'path': P,
+        'id': p['id'], 'path': P, 'start': math.floor(p['start'] * 10) / 10,   # minutes from Monday 00:00 of the synthetic week (rounded down: stays in its hour)
         'a': {
             'channel': p['channel'], 'referred': p.get('referred', ''), 'esi': p['esi'], 'cond': p['cond'],
             'dx': p['dx'], 'dx_desc': p['dx_desc'], 'age': p['age'], 'age_band': p['age_band'], 'sex': p['sex'],
@@ -438,8 +442,8 @@ for k, f in (('lwbs', lambda i: i['a']['outcome'].startswith('Left')), ('early',
 out = {
     'synthetic': True,
     'title': 'Thirty days from first contact',
-    'subtitle': f"{len(items)} synthetic patients from five days of first contacts around {ED}, each followed for 30 days. Every clock starts at that patient's first contact, so the five days share one clock.",
-    'seed': SEED, 'horizon': HORIZON, 'summary': summary,
+    'subtitle': f"{len(items)} synthetic patients from one week of first contacts around {ED}, each followed for 30 days. Watch them on one clock from each patient's first contact, or on the calendar week as it happened.",
+    'seed': SEED, 'horizon': HORIZON, 'week': {'days': DAYS, 'names': WEEKDAYS, 'starts': 'Monday 00:00'}, 'summary': summary,
     'rates': {k: {'desc': d, 'allowed': v} for k, (d, v) in list(CHG.items()) + list(PX.items())
               if k in ('00761', '00712', '00745', '00730', 'PX-ED3', 'PX-IPD', 'PX-OV5', 'PX-OV3')},
     'paid_ratio': RATIO, 'paid_ratio_source': RATIO_SRC, 'targets': ESI_TARGET,
@@ -447,7 +451,8 @@ out = {
         'Synthetic: no real person and no stage-A store row. Names of payers, facilities and clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel inputs so it reads like Studio.',
         'Not stage-C episode logic: "early step-down", "bounce-back" and the status colours are labels for this picture, not DERPYBase rules.',
         'Urgent care is priced as a complex office visit (PX-OV5) and a clinic visit as a standard one (PX-OV3), because the store has no urgent-care code. Ambulance rides are not priced: the store has no ambulance code.',
-        'The ER is a small simulation (16 bays, 4 fast-track chairs, priority by acuity), so waits grow on busy afternoons. Returns skip the queue and use sampled times.',
+        'The ER is a small simulation (16 bays, 4 fast-track chairs, priority by acuity), so waits grow on busy afternoons. It starts empty at Monday 00:00. Returns skip the queue and use sampled times.',
+        'Arrival rhythms are invented: hour-of-day profiles per way in, and weekday factors (clinics closed at the weekend, urgent care busier then, Monday walk-ins high).',
         'ICU days are priced at twice the general inpatient day (00712). That uplift is invented for this picture.',
         'Boarding in the ER is priced as an inpatient day on top of the ER visit. Leaving without being seen is not billed. A nursing-home resident\'s own facility days are not counted; a stay after a hospital discharge is. Transfers are billed by the other hospital and not counted here.',
         'Allowed accrues over time in each place (a visit\'s case rate is spread over the visit); expected paid = allowed x the payer\'s paid ratio on the store\'s lines for these charge codes. Self-pay shows allowed with no payer paid.',

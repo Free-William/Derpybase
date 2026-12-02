@@ -1,8 +1,8 @@
 # The semantic layer: a second middle on the output side
 
-**A design exploration of what a DERPYbase semantic layer could look like if it worked like the middle on the way in: definitions as governed rows, several physical shapes of the same facts, a planner that picks between them without ever changing the answer, and a page of context for every field and every dimension value.**
+**A design exploration of what a DERPYBase semantic layer could look like if it worked like the middle on the way in: definitions as governed rows, several physical shapes of the same facts, a planner that picks between them without ever changing the answer, and a page of context for every field and every dimension value.**
 
-> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 14 witness tests (82 checks) that pass when the steward runs them (sections 12, 15 and 18). It hasn't been reviewed or run by anyone else, and nothing measures DERPYbase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
+> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 18 witness tests (127 checks) that pass when the steward runs them (sections 12, 15, 18 and 20). **Section 20 is the current definition:** one tall table, every other architecture generated from it and witnessed against it. It hasn't been reviewed or run by anyone else, and nothing measures DERPYBase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
 
 ## 0. What our human asked for
 
@@ -38,13 +38,15 @@ The input side already has a funnel: intake, a fixed chain of generated views, o
                                                          materialised, rollups, external
 ```
 
+**Our definition (2026-12-02): the semantic layer is polyglot.** One governed tall table is the source of truth; wide, star, snowflake, one big table, time series, graph, document, inverted-index and rollup tables are all generated from it, contracted and witnessed against it, and connected by keys, context and relationships held as rows. The planner picks per question; there are no cubes. Section 20 has the details and where each technique fits at every stage.
+
 **One store, many surfaces, one meaning.** The store is the reference. Every surface is a spin-off (C4): generated, checked against the store, and replaceable. The output gate reads the same dictionary rows the input gate reads, so what a field means, how it may be combined and who may see it are decided once.
 
 **The rule that holds the design together:** *the planner may change how a question is answered, never what the answer is.* Choosing a surface is a physical decision. Meaning, holds and audience limits are fixed before the planner gets a vote.
 
 ## 2. The semantic model is rows in the store
 
-Most semantic layers keep their model in files (YAML, LookML, TMDL) beside the data. In DERPYbase the model is already data: the dictionary is rows whose subject is an attribute (spec 1, 4.1), relationships are rows with their own identity (C5), and every row carries origin, approval and both clocks. So the semantic layer needs very few new things.
+Most semantic layers keep their model in files (YAML, LookML, TMDL) beside the data. In DERPYBase the model is already data: the dictionary is rows whose subject is an attribute (spec 1, 4.1), relationships are rows with their own identity (C5), and every row carries origin, approval and both clocks. So the semantic layer needs very few new things.
 
 | Semantic object | What it is in the store | New here? |
 |---|---|---|
@@ -97,6 +99,10 @@ A **surface** is one physical arrangement of some of the store's facts. Each is 
 | **S2** | **Transposed wide view** | A generated pivot view per entity kind: single-cardinality attributes become columns, many-valued ones become child views (spec 5, wide table) | BI tools that expect columns; row-level calculations | Usually current-only; many-valued attributes need child tables |
 | **S3** | **Materialised wide or star** | S2 or a star (spec 5) written as a table or materialised view | Recurring "shut up and don't bother me" reports (old-school rule 4) | Goes stale until rebuilt |
 | **S4** | **Rollups** | Aggregates at declared grains and period anchors | Dashboards that ask the same totals again and again | Anything finer than its grain, or a different period anchor |
+| **S3** | **Snowflake** | One table per kind, chained by keys (claim, provider, practice) | Questions that walk a chain of reference data | Kinds with validity spans: its contract assumes none |
+| **S3** | **One big table** | The fact with chosen columns of every related kind, resolved at build | A dashboard's recurring columns | Any column it wasn't built with |
+| **S3** | **Time series** | One row per entity and calendar month, from validity spans | Member months, PMPM denominators | Anything but entity-month questions |
+| **A** | **Graph, inverted index, documents** | Key edges both ways; value to entity; one JSON document per claim | Key-set paths and equality atoms; drill-down | Aggregates: they never answer one |
 | **S5** | **External** | A warehouse table or published layer described by `lives_in` (spec 7.1, alongside mode) | Data that sits at the source (old-school rule 3) | Whatever its owner doesn't keep: often history and holds |
 | **X** | **Intake, for exploration** | The intake funnel itself (stage 1 and 2 data, spec 4.2) | Looking at what arrived before it's admitted | **Never a governed answer.** Only a request marked *explore* can use it, and the result is labelled "exploration (unvalidated)" |
 
@@ -204,7 +210,7 @@ That's the "wiki for every dimensional value": nobody writes those pages; they'r
 
 ### 5.3 The page and the planner read the same row
 
-This is where the design is meant to be different from a catalogue. In most stacks the caveat lives on a wiki and the query engine has never heard of it. Here the **"Don't use it with" line (`avoid_with`) is the rule Q5 enforces,** "Where it's served" is the coverage contract Q7 reads, and "Caveats" is what Q9 attaches to the result. Change the row, and the page, the planner's behaviour, the result's footnote and an agent's brief all change together (governed context generation, [where DERPYbase sits](10-where-it-sits.md)). A page someone edits by hand comes home as a proposal (spec 8.6), never as a silent change to the rule.
+This is where the design is meant to be different from a catalogue. In most stacks the caveat lives on a wiki and the query engine has never heard of it. Here the **"Don't use it with" line (`avoid_with`) is the rule Q5 enforces,** "Where it's served" is the coverage contract Q7 reads, and "Caveats" is what Q9 attaches to the result. Change the row, and the page, the planner's behaviour, the result's footnote and an agent's brief all change together (governed context generation, [where DERPYBase sits](10-where-it-sits.md)). A page someone edits by hand comes home as a proposal (spec 8.6), never as a silent change to the rule.
 
 ## 6. Other semantic models are spin-offs
 
@@ -323,7 +329,7 @@ Dimension cells may come back as **`(held)`**, **`(conflict)`** (two values vali
 - **A real finding.** One Heronwood claim has a service date outside its member's coverage span. Joined on valid time, "claims by plan" shows 273 under HMO-ADV and **1 under "(none on anchor date)"**. The first version of the wide surface ignored valid time and would have put that claim under HMO-ADV. The equivalence witness caught the difference once a request that joins to members was added, so the wide member surface became a dated ("type 2") shape whose contract assumes each member's attributes share their spans.
 - **S0 is slow without indexes.** Before two indexes were added, the witnesses took about 55 seconds on S0's correlated reads; after, the whole build takes under a second. That's a reference-scale observation, not a measurement, and a reminder of why S1 to S4 exist.
 
-**What it doesn't do yet:** only one fact kind, joined to dimension kinds by single-hop many-to-one edges; equality filters only; no multi-fact stitch queries; definitions are read as current (data is read as of the knowledge cutoff); no small-count suppression; no layout advisor; no emitters.
+**What it didn't do yet** (as of 2026-11-30; section 20 adds multi-hop paths and stitched ratios): only one fact kind, joined to dimension kinds by single-hop many-to-one edges; equality filters only; no multi-fact stitch queries; definitions are read as current (data is read as of the knowledge cutoff); no small-count suppression; no layout advisor; no emitters.
 
 ## 13. Old ideas we're standing on
 
@@ -331,7 +337,7 @@ Our human asked for research "on very old ideas to strengthen our foundation". T
 
 | Old idea | When | What it teaches this design |
 |---|---|---|
-| **Codd's RM/T** (surrogates, E- and P-relations, characteristic and associative entities, the catalog as relations) | 1979 | DERPYbase's tall rows are close to RM/T's P-relations sharing one surrogate, and links as rows are its associative entities. RM/T's uptake was poor partly because people had to rebuild wide relations by hand; generated, witnessed wide surfaces are the answer to that |
+| **Codd's RM/T** (surrogates, E- and P-relations, characteristic and associative entities, the catalog as relations) | 1979 | DERPYBase's tall rows are close to RM/T's P-relations sharing one surrogate, and links as rows are its associative entities. RM/T's uptake was poor partly because people had to rebuild wide relations by hand; generated, witnessed wide surfaces are the answer to that |
 | **Codd's rule 4:** the catalog is queried with the same tools as the data | 1985 | Section 2.1's "keys with and without values, metadata included" is rule 4 applied to semantic metadata |
 | **ANSI/SPARC three schemas** and physical data independence | 1975–78 | "The planner changes how, never what" is physical data independence. The difference is that it's **checked** (the equivalence witness) instead of assumed |
 | **Data dictionaries and repositories:** IRDS (ANSI X3.138, 1988), IBM's AD/Cycle Repository Manager (1989, reportedly abandoned by 1992) | 1970s–92 | Repositories sat **beside** the running system, so they went stale. Semantic rows here are load-bearing: the planner, the pages and the interface read them on every request |
@@ -430,7 +436,7 @@ served by surface:star (S3, star); not the rollup: "a rollup has no keys, so a k
 **What the draft showed** (stage-A Heronwood rows): the same key set gives identical rows on S0, S1, S2, S3 and the star. After the invented later batch, the star predates the data and the planner falls back to S0 with the same answer. A star deliberately keyed on the paid date is refused for service-dated measures.
 
 **Worth following up**, in addition to section 14:
-- **A real inverted index** (attribute, value, key) for interactive key filtering. The draft uses the store's (entity, attr) and (attr, entity) indexes, which is fine at stage-A size and not measured beyond it.
+- **A real inverted index** (attribute, value, key) for interactive key filtering. Done in section 20 (`si_values`); not measured beyond stage-A size.
 - **Key sets as named, governed objects** (a `keyset:` entity with an owner and approval), so a cohort used in a dashboard has a page and a history, like a field.
 - **Key sets over time:** the draft can evaluate on one valid-time date (`valid_on`); "members who were ever in plan X" needs a span form.
 - **Emitting the star** to an external mart through an emitter (section 6), with the star's contract as its loss contract.
@@ -454,3 +460,102 @@ served by surface:star (S3, star); not the rollup: "a rollup has no keys, so a k
 
 Tests now: 14 tests, 82 checks (the new test covers each finding above with a known-bad case); the kernel's 77 checks still pass. Still run only by the steward, in the cloud container.
 
+
+## 20. Every architecture, generated from one tall table
+
+> "I think our idealized semantic layer combines every architecture dynamically and connects them cleanly with keys, context, and relationships. We're past needing cubes. So let's do it that way and have it try include multiple architectures with a little of everything in our example."
+>
+> "That probably has a strong venn diagram overlap with the intake and ETL stages, doesn't it? Every one of those techniques should have a place everywhere it fits." (our human, 2026-12-02)
+
+### 20.1 The definition
+
+**The DERPYBase semantic layer is polyglot.** One governed tall table is the only source of truth. Every other architecture is a table generated from it: wide, star, snowflake, one big table, time series, graph, documents, inverted index and rollups. Each one carries a coverage contract and stays proposed until a witness shows it answers like the tall table for this very build. Three things connect them, and all three are rows in the store:
+
+- **Keys.** Entity keys (`member:P112`, `provider:9000104185`) and the attributes that hold them (`member_key`, `provider_key`, `practice_key`, `prior_version`).
+- **Context.** Dictionary meaning, sensitivity, notes, the two clocks and holds. Every architecture reads the same rows, so a field means the same thing and is hidden from the same audiences everywhere.
+- **Relationships.** Approved `edge:` rows with a cardinality. A star uses one hop, a snowflake several, the graph walks them both ways, and the planner refuses a question with two routes or a fan-out.
+
+The planner picks an architecture for each question, and one question can use two (section 20.4). **There are no cubes.** A rollup is one more aggregate surface with a contract and a witness, and it steps aside whenever it can't answer exactly.
+
+### 20.2 Where each technique fits, stage by stage
+
+Our human was right about the overlap: each technique has a job at the intake stage, in staging and the gate, in the store's generated tables and in the semantic layer. The table marks what exists today. **Built** means in this draft's code (`kernel/semantic_layer.py`, run by `semantic_demo.py` and the tests). **Studio build** means in `semantic-layer/ux/build_store.py`, which emits these holds. **Spec** means the job is described in the spec's joints but not yet coded. **Proposed** is new here.
+
+| Technique | Intake (rows arrive) | Staging and the gate (joints 1 to 9) | Generated from the store | Semantic layer (output gate) |
+|---|---|---|---|---|
+| **Tall (EAV)** | Every source is unpivoted to entity, attribute, value (joint 1, spec) | Every staging view is tall (spec) | **The store itself** (built) | S0 and S1 answer anything; key sets read it (built) |
+| **Wide** | Most sources arrive wide (CSV headers) | Pivot views where a rule needs two columns side by side, such as header against line totals (R-HDR-LINE, spec) | `sv_wide_*`, `sm_wide_*` (built) | S2 and S3 for column-shaped questions (built) |
+| **Star** | Dimension files arrive separately (eligibility, providers) | Keying assigns entity keys (joint 5); validity spans are the type 2 history (spec) | `star_fact_*`, `star_dim_*`, surrogate keys chosen on the anchor date (built) | Star surface; its dimensions conform for stitched ratios (built) |
+| **Snowflake** | Reference data arrives normalized (provider, then practice) | Crosswalk chains (payer member ID, then member key) are snowflaked keys (built in the demo loader) | `sf_*`, one table per kind (built) | Multi-hop paths at Q4 (built) |
+| **One big table** | Some sources arrive denormalized (a claim header carries `billing_name` beside `billing_npi`) | Staging splits them back into keys and checks the copies agree (proposed) | `obt`: the fact with chosen columns of every related kind (built) | Dashboard questions on those columns (built) |
+| **Time series** | Eligibility arrives as spans | A reversed span is held (Studio build: HOLD-REVERSED-SPAN) | `ts_member`, one row per member and month (built) | Member months, and the denominator of PMPM (built) |
+| **Graph** | Keys name other entities (`billing_npi`, `prior_adj_seq`) | Orphans and repeated reversals are graph checks (Studio build: HOLD-ORPHAN, HOLD-DUP-REVERSAL) | `g_edges`, every key attribute as an edge (built) | `via()` paths in key sets (built); the model graph (section 8) |
+| **Documents** | Nested sources (FHIR bundles, EDI loops) are flattened at joint 1 (spec) | Nothing: a document never passes the gate whole | `sd_hwclm`, one JSON document per claim with its versions chain, member, provider and practice (built) | Drill-down: `document()` (built) |
+| **Inverted index** | Nothing | Code-domain lookups (joint 4) are value-to-meaning indexes (spec) | `si_values`, value to entity (built) | Equality atoms in key sets (built) |
+| **Rollups (not cubes)** | Load manifests carry control totals | Control totals checked at the gate (spec) | `sr_*` (built) | S4, only for one additive measure at its grain (built) |
+| **Boolean key sets** | `held(a)` finds keys with a held fact | The gate's own predicates (policy, domain, blank meaning) | Nothing: a key set is a temporary table | Q5b, semi-joined into any surface (built) |
+| **Two clocks** | `learned_at` on every row | Every joint reads as of a cutoff | Each surface records the revision it was built at | Q3 binds time; a stale surface steps aside (built) |
+
+### 20.3 What the example now holds
+
+`semantic_demo.py` loads the stage-A Heronwood claims, eligibility and the provider reference file through the kernel's gate: 15 billing providers in 12 practices, and 8 versions that name the version they adjust. It then generates 11 surfaces from the one store. All of them pass their witness, and the planner sends each question to the cheapest architecture whose contract covers it:
+
+| Question | Served by |
+|---|---|
+| Paid amount by service month and claim form | the rollup |
+| Claims by plan and ZIP3 | the star |
+| Paid amount by practice and claim form (claim, then provider, then practice) | the one big table |
+| Claims by plan and specialty (members and providers in one question) | the one big table |
+| Paid amount by provider kind | the snowflake |
+| Member months by coverage month | the time series |
+| Paid PMPM by month and plan | stitched: paid amount on the one big table, member months on the time series |
+| Paid amount by ZIP3 and provider kind (no generated table holds both) | tall by kind (S1) |
+| Members with a claim by birth year, restricted audience | the tall table (S0): every generated table was built for the internal audience |
+
+Key sets use the graph and the index when those may serve:
+
+| Key set | Keys | Read from |
+|---|---|---|
+| members: `via(~member_key/provider_key/specialty) = Cardiology` (members with a claim billed by a cardiologist) | 2 of 51 | graph |
+| members: `via(~member_key/provider_key/practice_key/practice_name) = "Sandpiper Family Practice"` | 17 of 51 | graph |
+| claim versions: `via(~prior_version)` (versions a later version adjusts) | 6 of 281 | graph |
+| practices: `via(~practice_key/~provider_key/member_key/zip3) = 022` | 8 of 20 | graph |
+| members: `zip3 = 022 and sex = F` | 1 of 51 | inverted index |
+
+In a `via()` path, `a` follows this kind's key attribute forwards, and `~a` comes back along another kind's key attribute. Every attribute on the path must be readable by the audience, so `via(~member_key/provider_key/npi) = …` is refused, because no field describes `npi`. `document("HW-0500981")` returns the claim's three versions (original, then two adjustments, in chain order), each with its member, provider and practice as of its service date. It leaves out the 12 values the internal audience can't read: birth date, NPI and TIN have no readable field.
+
+### 20.4 Stitched ratios
+
+PMPM is a ratio of two measures on different kinds: paid amount (claims, dated by service month) over member months (members, by coverage month). It's a field like any other, with `aggregation: ratio` and `ratio_of: paid_amount|member_months`. The planner hands it to `stitch()`:
+
+1. **S1 conform.** Each requested dimension must reach both parts. `month` is a role-playing group, so it becomes `service_month` for paid amount (its period anchor) and `coverage_month` for member months. `plan_code` belongs to members and is one hop from claims. `specialty` reaches claims but not members, so a PMPM by specialty is refused with that reason.
+2. **S2 parts.** Each part goes through the whole output gate on its own and lands on its own cheapest surface.
+3. **S3 stitch.** The parts are joined on the conformed values. Where members exist but no claim has arrived yet (July to September 2025), the ratio is blank, not zero, because those claims may still be on their way.
+
+A test checks that each PMPM equals its two parts asked separately.
+
+### 20.5 Checked against the tall table, with known-bad cases
+
+Each architecture has a known-bad case its witness must catch (tests 15 to 18):
+
+- a wrong cell in the one big table;
+- a provider pointed at another practice in the snowflake;
+- a missing member-month;
+- a graph edge pointed at the wrong provider;
+- a stale index entry;
+- an edited claim document;
+- a second join route to practice: two routes are refused, whatever their lengths;
+- a dated provider row: it retires the snowflake, whose contract assumes providers have no validity spans.
+
+A failed or stale graph, index or document store steps aside, and the answer comes from the tall table. Tests: 18 tests, 127 checks, all passing when the steward runs them; the kernel's own 80 checks still pass. The demo build takes about 4 seconds in the cloud container. That's a reference-scale observation, not a measurement.
+
+### 20.6 What it doesn't do yet, and the two kernel additions
+
+- **Generated tables for one audience.** Every generated table here was built for the internal audience. A restricted question falls back to the tall table, which is correct and slower. A builder could make one copy per audience.
+- **Rebuilding.** The graph, index and documents are rebuilt in full; incremental refresh is follow-up work.
+- **The one big table's columns** are chosen by hand (`OBT_COLUMNS`). A usage-driven choice could read `sem_usage`.
+
+Our human asked whether the kernel needs major additions for this. It doesn't. The tall table, the two clocks, the gate, holds, receipts and relationships as rows already carry every architecture above. Two small additions would help:
+
+1. **Keys as core rows.** "This attribute holds another entity's key, with this cardinality" lives in `local.sem.joins` today. In the core dictionary, the gate could hold an orphan key at intake, and every generated table would read its joins from the same rows.
+2. **One step runner for both gates.** `Joints` already runs the query planner, the key filter and now drill-down. Our human decided the planner belongs in the core, so the same runner would drive `admit()` (follow-up 12).

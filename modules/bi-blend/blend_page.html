@@ -392,7 +392,7 @@ function renderPane() {
     drills.forEach(d => at(d.folder).items.push({o: d.order, drill: d}));
     fs.filter(f => !(f.kind === 'dimension' && inDrill.has(f.caption) && drills.some(d => d.levels.includes(f.caption)))).forEach(f => at(f.folder).items.push({o: f.order, f}));
     groups.forEach(g => g.o = Math.min(...g.items.map(x => x.o)));
-    groups.sort((a, b) => (a.name === '') - (b.name === '') || a.o - b.o);
+    groups.sort((a, b) => (a.name === '') - (b.name === '') || a.name.localeCompare(b.name));     // Desktop lists folders A to Z, always
     for (const g of groups) {
       h += `<div class="fold">${esc(g.name || 'Not in a folder')}</div>`;
       g.items.sort((a, b) => (!a.drill) - (!b.drill) || a.o - b.o).forEach(x => h += x.drill ? drillRow(x.drill, 1) : fieldRow(x.f, 1));

@@ -91,7 +91,7 @@ Checked against Tableau's own published XML schema (`tableau-document-schemas`, 
 | A meaningful order, not A to Z, without "01 " prefixes | `<layout dim-ordering="ordinal" measure-ordering="ordinal">` (the data pane's Sort by Data Source Order), and `<field-sort-info field-sort-order-type="custom-order">` with every field in turn (what the data source page's Sort fields > Custom writes) | Both, in the authored order (a `position` row per field). Fields nobody placed come last, in the database's order |
 | Nested folders | `<folder>` holds fields and drill paths, never another folder | Nested paths flattened to one level: "Utilization / Claims", "Utilization / Claims / Lineage" |
 | A real second level | A drill path can sit inside a folder (`folder-item type="drillpath"`) | Each drill path inside its folder, levels in order: Time > Year > Month |
-| Folder order | No order attribute | Folders written in the order of their first field. Tableau may still sort them by name; if so, flattened paths keep parents next to their children |
+| Folder order | No order attribute: Desktop lists folders A to Z | Fields are ordered inside each folder; the folders themselves sort by name, so folder names have to read well A to Z ("zz Other" was the team's workaround). Flattened paths keep parents next to their children. Both pages show Tableau's view A to Z; Studio keeps the authored order |
 | No duplicate names | Hidden fields | The many side's key is hidden, as modellers do by hand, so "Payer" appears once |
 | Captions, descriptions, value labels, formats | All native | All native; caveats and how-to-use notes ride in the description (a presentation fallback, in the receipt) |
 

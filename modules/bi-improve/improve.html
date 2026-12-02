@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Your Tableau semantic layer, improved (draft)</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#fff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff; --ok:#1d7a4f; --ok-soft:#e3f3ea; --prop:#8a5a00; --prop-soft:#fdf3dc;
+  --held:#b4372b; --held-soft:#fbe9e7; --tab:#5b4bd6; --db:#2f6f9f; --db-soft:#e6f0f7;
+  --o-derpybase:#4b3fd1; --o-inferred:#0f7a8a; --o-fill:#b4537a;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans)}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto auto auto 1fr auto;height:100vh;min-height:640px}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5}
+header .logo{font-weight:700;white-space:nowrap}
+header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1d4d3a;color:#bff0d8}
+header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+header .sp{flex:1}
+.scenes{display:flex;gap:4px;flex-wrap:wrap}
+.scenes button{background:#24242e;border:1px solid #3a3a48;color:#cfcfe0;border-radius:7px;padding:5px 10px;font-size:12px;display:flex;gap:7px;align-items:center}
+.scenes button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:#3a3a48;color:#fff;font-size:11px}
+.scenes button.on{background:#fff;color:#16161c;border-color:#fff}
+.scenes button.on b{background:var(--accent)}
+.lede{display:flex;align-items:center;gap:18px;padding:10px 16px 9px;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede h1{font-size:17px;margin:0;font-weight:650;flex:1}
+.lede h1 em{font-style:normal;color:var(--accent)}
+.main{display:grid;grid-template-columns:290px 1fr 310px;min-height:0;position:relative}
+.col{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.col>.hd{padding:10px 14px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.col>.hd .k{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;gap:6px;align-items:center}
+.col>.hd .t{font-weight:650;font-size:14px;margin-top:1px}
+.col>.hd .s{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.dot{width:8px;height:8px;border-radius:4px;display:inline-block}
+.before{background:#fbfbfa;border-right:1px solid var(--line)}
+.after{background:var(--panel);border-left:1px solid var(--line)}
+.mid{background:var(--bg)}
+.mid .bd{overflow:auto;flex:1;padding:10px 12px}
+.pbody{overflow:auto;flex:1;padding:4px 0 16px}
+.fold{padding:4px 12px 2px;font-size:12px;color:var(--ink2);font-weight:600;display:flex;gap:6px;align-items:center}
+.fold::before{content:"";width:12px;height:9px;border-radius:2px;background:#e9e6dd;display:inline-block;flex:none}
+.fold.bad{color:var(--prop)}
+.fld{display:flex;align-items:center;gap:7px;padding:2.5px 12px 2.5px 28px;position:relative;transition:background .2s}
+.fld .g{font-size:9.5px;font-weight:700;width:26px;text-align:center;border-radius:4px;padding:1px 0;flex:none}
+.g.dim{color:#2a6aa6;background:#e8f1fa} .g.mea{color:#1d7a4f;background:#e3f3ea} .g.calc{color:#6a3fc7;background:#efe9fd}
+.fld .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld .c.raw{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.fld .mk{margin-left:auto;display:flex;gap:3px;flex:none}
+.fld .mk i{width:7px;height:7px;border-radius:4px;display:block}
+.fld:hover,.fld.hl{background:var(--accent-soft)}
+.fld.chg::after{content:"";position:absolute;left:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:3px;background:var(--c,var(--accent))}
+.drill{padding:3px 12px 1px 28px;font-size:11.5px;font-weight:600;color:var(--ink)}
+.conn{display:flex;align-items:center;gap:7px;padding:6px 12px;font-size:11px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.vsw{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.vsw button{border:0;background:#fff;font-size:11px;padding:2px 8px;color:var(--ink2)}
+.vsw button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.card>.ch{display:flex;align-items:baseline;gap:8px;padding:8px 12px 6px;border-bottom:1px solid var(--line2)}
+.card>.ch b{font-size:12.5px} .card>.ch .s{font-size:11.5px;color:var(--muted)} .card>.ch .r{margin-left:auto;font-size:11px;color:var(--muted)}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tg{background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:8px 10px;text-align:left;position:relative;transition:all .2s}
+.tg .n{font-size:20px;font-weight:700;letter-spacing:-.5px;color:var(--c)}
+.tg .l{font-size:12px;font-weight:600}
+.tg .s{font-size:11px;color:var(--muted)}
+.tg .box{position:absolute;right:9px;top:9px;width:18px;height:18px;border-radius:5px;border:1.5px solid #cfccc4;display:grid;place-items:center;color:#fff;font-size:12px}
+.tg.on{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}
+.tg.on .box{background:var(--c);border-color:var(--c)}
+.cov{padding:8px 12px 10px;display:grid;gap:7px}
+.cv{display:grid;grid-template-columns:150px 1fr 92px;gap:10px;align-items:center;font-size:12px}
+.cv .bars{position:relative;height:14px;background:#f1efe9;border-radius:7px;overflow:hidden}
+.cv .bars i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.cv .bars i.b{background:#cfcac0}
+.cv .bars i.a{background:var(--ok);opacity:.85;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.cv .n{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink2);white-space:nowrap}
+.cv .n b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:10px}
+.iss{padding:4px 12px 8px;font-size:12px}
+.iss div{display:grid;grid-template-columns:1fr 34px 18px 34px;gap:4px;padding:3px 0;border-bottom:1px dashed #efece5;align-items:center}
+.iss div:last-child{border-bottom:0}
+.iss .t{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.iss .z{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.iss .z.ok{color:var(--ok)} .iss .z.no{color:var(--prop)}
+.iss .ar{color:#bbb;text-align:center}
+svg.model text{font-family:var(--sans)}
+.ledger{font-size:11.5px}
+.lrow{display:grid;grid-template-columns:76px 88px 1fr;gap:8px;padding:3px 12px;border-bottom:1px solid #f4f3ef;align-items:start}
+.lrow:last-child{border-bottom:0}
+.lrow .a{font-family:var(--mono);color:var(--ink2)}
+.lrow .v{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.chip{display:inline-block;font-size:10px;font-weight:650;padding:1px 7px;border-radius:9px;color:#fff;background:var(--c)}
+.chip.theirs{background:#e9e6dd;color:#5b584f}
+.hint{font-size:11.5px;color:var(--muted);padding:8px 12px}
+.witness{display:flex;gap:16px;align-items:center;padding:7px 16px;background:#16161c;color:#e8e8ef;font-size:12px;flex-wrap:wrap}
+.witness b{color:#fff}
+.witness .ok{color:#7ee2b0;font-weight:700}
+.witness .src{margin-left:auto;color:#9a9ab0;font-size:11px}
+.tip{position:fixed;z-index:20;max-width:330px;background:#16161c;color:#eee;border-radius:9px;padding:9px 11px;font-size:11.5px;line-height:1.45;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;white-space:pre-wrap}
+.tip b{color:#fff} .tip code{font-family:var(--mono);color:#cfc6ff}
+.loop{display:flex;align-items:stretch;gap:0;padding:7px 12px;background:#1f1f27;color:#d8d8e4;overflow-x:auto}
+.step{flex:1;min-width:128px;display:flex;gap:7px;align-items:flex-start;padding:4px 8px;border-radius:8px;position:relative;cursor:default}
+.step+.step::before{content:"→";position:absolute;left:-7px;top:6px;color:#5e5e70;font-size:12px}
+.step b.n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;font-size:10.5px;flex:none;background:#3a3a48;color:#fff}
+.step .t{font-size:11.5px;line-height:1.25;color:#f0f0f6}
+.step .st{font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-top:2px}
+.step.built .st{color:#7ee2b0} .step.part .st{color:#f3c94b} .step.plan .st{color:#a8a8b8}
+.step.here{background:#33334a} .step.here b.n{background:var(--accent)}
+.step:hover{background:#2c2c3a}
+@media (max-width:900px){
+  .app{height:auto}
+  .main{grid-template-columns:1fr}
+  .two,.toggles{grid-template-columns:1fr}
+  .lede{flex-direction:column;align-items:flex-start}
+  header{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="logo">DERPYBase Studio <small>Your Tableau semantic layer</small></span>
+    <span class="tag">T1b · BLEND</span><span class="draft">DRAFT</span>
+    <span class="sp"></span>
+    <div class="scenes" id="scenes"></div>
+  </header>
+  <div class="loop" id="loop"></div>
+  <div class="lede"><h1 id="lede"></h1></div>
+  <div class="main">
+    <section class="col before">
+      <div class="hd"><div class="k"><span class="dot" style="background:#9a968c"></span>Your data source today</div>
+        <div class="t" id="dsname"></div><div class="s">As Tableau lists it: A to Z, numbered to force an order, folders one level deep.</div></div>
+      <div class="pbody" id="today"></div>
+    </section>
+    <section class="col mid">
+      <div class="hd"><div class="k"><span class="dot" style="background:var(--accent)"></span>DERPYBase · your semantic layer as pictures</div>
+        <div class="t">What it holds, what it's missing, and who fills it in</div>
+        <div class="s">Every proposal is a row with its origin. Nothing reaches your file until a person approves it.</div></div>
+      <div class="bd" id="mid"></div>
+    </section>
+    <section class="col after">
+      <div class="hd"><div class="k"><span class="dot" style="background:var(--tab)"></span>The same data source, after</div>
+        <div class="t">Same file, same field names</div><div class="s">Workbooks built on it keep working: they refer to fields by name.</div></div>
+      <div class="conn"><span id="chgcount"></span><span class="vsw" id="vsw"><button data-v="tableau" class="on" title="One level of folders, as Tableau draws them">Tableau</button><button data-v="studio" title="Folders at any depth, as Studio draws them">Studio</button></span></div>
+      <div class="pbody" id="after"></div>
+    </section>
+  </div>
+  <div class="witness" id="witness"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script>const D={"by":"bi-improve v0.1 (draft)","name":"Claims (Heronwood) [SYNTHETIC]","fields":[{"name":"chain_id","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":null,"desc":"","table":"fct_claim","reads":"fct_claim.chain_id","labels":0,"issues":["no description","database name"],"order":0},{"name":"member_id","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":null,"desc":"","table":"fct_claim","reads":"fct_claim.member_id","labels":0,"issues":["no description","database name","key shown twice"],"order":1},{"name":"payer_code","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":null,"desc":"","table":"fct_claim","reads":"fct_claim.payer_code","labels":0,"issues":["no description","database name","key shown twice"],"order":2},{"name":"provider_name","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":null,"desc":"","table":"fct_claim","reads":"fct_claim.provider_name","labels":0,"issues":["no description","database name","key shown twice"],"order":3},{"name":"svc_month","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"2. Dates","desc":"","table":"fct_claim","reads":"fct_claim.svc_month","labels":0,"issues":["no description","database name"],"order":4},{"name":"paid_month","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"2. Dates","desc":"","table":"fct_claim","reads":"fct_claim.paid_month","labels":0,"issues":["no description","database name"],"order":5},{"name":"bill_kind","caption":"Bill Kind","kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.bill_kind","labels":0,"issues":["no description"],"order":6},{"name":"claim_status","caption":"Status","kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.claim_status","labels":0,"issues":["no description"],"order":7},{"name":"settle_rule","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.settle_rule","labels":0,"issues":["no description","database name"],"order":8},{"name":"dx_code","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.dx_code","labels":0,"issues":["no description","database name"],"order":9},{"name":"plan_on_svc","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.plan_on_svc","labels":0,"issues":["no description","database name"],"order":10},{"name":"age_band_on_svc","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.age_band_on_svc","labels":0,"issues":["no description","database name"],"order":11},{"name":"paid_amt","caption":"02 Paid Amount","kind":"column","role":"measure","datatype":"double","hidden":false,"folder":"1. Measures","desc":"paid amount","table":"fct_claim","reads":"fct_claim.paid_amt","labels":0,"issues":["number prefix","thin description"],"order":12},{"name":"allowed_amt","caption":"04 Allowed","kind":"column","role":"measure","datatype":"double","hidden":false,"folder":"1. Measures","desc":"","table":"fct_claim","reads":"fct_claim.allowed_amt","labels":0,"issues":["number prefix","no description"],"order":13},{"name":"billed_amt","caption":"05 Billed","kind":"column","role":"measure","datatype":"double","hidden":false,"folder":"1. Measures","desc":"","table":"fct_claim","reads":"fct_claim.billed_amt","labels":0,"issues":["number prefix","no description"],"order":14},{"name":"claim_count","caption":"03 Claim Count","kind":"column","role":"measure","datatype":"int64","hidden":false,"folder":"1. Measures","desc":"","table":"fct_claim","reads":"fct_claim.claim_count","labels":0,"issues":["number prefix","no description"],"order":15},{"name":"load_batch","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"zz Other","desc":"","table":"fct_claim","reads":"fct_claim.load_batch","labels":0,"issues":["no description","database name"],"order":16},{"name":"paid_date","caption":null,"kind":"column","role":"dimension","datatype":"date","hidden":false,"folder":null,"desc":"","table":"fct_claim","reads":"fct_claim.paid_date","labels":0,"issues":["no description","database name"],"order":17},{"name":"loaded_at","caption":null,"kind":"column","role":"dimension","datatype":"datetime","hidden":false,"folder":null,"desc":"","table":"fct_claim","reads":"fct_claim.loaded_at","labels":0,"issues":["no description","database name"],"order":18},{"name":"member_id (dim_member)","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":null,"desc":"","table":"dim_member","reads":"dim_member.member_id","labels":0,"issues":["no description","key shown twice"],"order":19},{"name":"sex","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":null,"desc":"","table":"dim_member","reads":"dim_member.sex","labels":0,"issues":["no description","database name"],"order":20},{"name":"month_key","caption":"Month","kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"2. Dates","desc":"","table":"dim_month","reads":"dim_month.month_key","labels":0,"issues":["no description"],"order":21},{"name":"cal_year","caption":"Year","kind":"column","role":"dimension","datatype":"int64","hidden":false,"folder":"2. Dates","desc":"","table":"dim_month","reads":"dim_month.cal_year","labels":0,"issues":["no description"],"order":22},{"name":"maturity","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"2. Dates","desc":"","table":"dim_month","reads":"dim_month.maturity","labels":0,"issues":["no description","database name"],"order":23},{"name":"payer_code (dim_payer)","caption":"01 Payer","kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"3. Payer","desc":"","table":"dim_payer","reads":"dim_payer.payer_code","labels":0,"issues":["number prefix","no description","key shown twice"],"order":24},{"name":"payer_name","caption":"01b Payer Name","kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"3. Payer","desc":"","table":"dim_payer","reads":"dim_payer.payer_name","labels":0,"issues":["number prefix","no description"],"order":25},{"name":"provider_name (dim_provider)","caption":null,"kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"4. Provider","desc":"","table":"dim_provider","reads":"dim_provider.provider_name","labels":0,"issues":["no description","key shown twice"],"order":26},{"name":"specialty","caption":"Specialty","kind":"column","role":"dimension","datatype":"string","hidden":false,"folder":"4. Provider","desc":"spec group","table":"dim_provider","reads":"dim_provider.specialty","labels":0,"issues":["thin description"],"order":27},{"name":"Calculation_1739204811","caption":"Paid per Claim","kind":"calc","role":"measure","datatype":"double","hidden":false,"folder":"1. Measures","desc":"","table":null,"reads":"SUM([paid_amt]) / SUM([claim_count])","labels":0,"issues":["no description","internal name"],"order":33},{"name":"Calculation_1739204812","caption":"Allowed Ratio","kind":"calc","role":"measure","datatype":"double","hidden":false,"folder":"1. Measures","desc":"","table":null,"reads":"[paid_amt] / [allowed_amt]","labels":0,"issues":["no description","ratio summed","internal name"],"order":34}],"props":[{"seq":67,"subject":"field:chain_id","attr":"caption","value":"Claim chain","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.chain_id"},{"seq":68,"subject":"field:chain_id","attr":"position","value":"190","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":69,"subject":"field:member_id","attr":"caption","value":"Member","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.member_id"},{"seq":70,"subject":"field:member_id","attr":"description","value":"Pinwheel's own key for a person, minted once at the gate and never reused. Each payer's member ID maps to it through the crosswalk.\nHow to use: Use it to count distinct people or to drill from a total to the members behind it. It is never a payer ID: \"42\" means nothing without its source.\nCaveat: Stage A hands the identity links over as given. Stage C takes them away, so identity becomes a decision with history, and counts by member can change.\nWhat breaks: An employer group change on 1 January looks like a new member in the Bluebonnet feed. It is the same person with a new coverage row.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":71,"subject":"field:member_id","attr":"folder","value":"Membership/Members","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":72,"subject":"field:member_id","attr":"hidden","value":true,"origin":"derpybase","note":"the semantic layer DERPYBase holds hides this copy of the key; the dimension's own field stays"},{"seq":73,"subject":"field:member_id","attr":"position","value":"200","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":74,"subject":"field:payer_code","attr":"caption","value":"Payer","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.payer_code"},{"seq":75,"subject":"field:payer_code","attr":"description","value":"Which health plan the coverage or claim belongs to: Bluebonnet Mutual (commercial), Heronwood Advantage (Medicare Advantage) or East Calder Medicaid. One shared key across every fact (rule C8).\nHow to use: Safe with every measure: member months, claims and ratios all carry it, so it is the first split to reach for.\nCaveat: A member with two payers in a month is counted once per payer. A per-payer total is not an unduplicated total; payer precedence (F-B1 to F-B8) is not built in this draft.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":76,"subject":"field:payer_code","attr":"folder","value":"Membership/Coverage","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":77,"subject":"field:payer_code","attr":"hidden","value":true,"origin":"derpybase","note":"the semantic layer DERPYBase holds hides this copy of the key; the dimension's own field stays"},{"seq":78,"subject":"field:payer_code","attr":"position","value":"210","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":79,"subject":"field:provider_name","attr":"caption","value":"Billing provider","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.provider_name"},{"seq":80,"subject":"field:provider_name","attr":"description","value":"The billing provider, from the provider table by NPI. Invented NPIs all start with 9.\nCaveat: Member months have no provider. A per-provider PMPM needs an attribution rule, which is stage C, so it is refused rather than repeating the denominator.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":81,"subject":"field:provider_name","attr":"folder","value":"Providers","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":82,"subject":"field:provider_name","attr":"hidden","value":true,"origin":"derpybase","note":"the semantic layer DERPYBase holds hides this copy of the key; the dimension's own field stays"},{"seq":83,"subject":"field:provider_name","attr":"position","value":"220","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":84,"subject":"field:svc_month","attr":"caption","value":"Service month","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.svc_month"},{"seq":85,"subject":"field:svc_month","attr":"folder","value":"Dates","origin":"inferred","note":"the folder's number only forced its place"},{"seq":86,"subject":"field:svc_month","attr":"hidden","value":true,"origin":"derpybase","note":"the semantic layer DERPYBase holds hides this copy of the key; the dimension's own field stays"},{"seq":87,"subject":"field:svc_month","attr":"position","value":"230","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":88,"subject":"field:paid_month","attr":"caption","value":"Paid month (key)","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.paid_month"},{"seq":89,"subject":"field:paid_month","attr":"folder","value":"Dates","origin":"inferred","note":"the folder's number only forced its place"},{"seq":90,"subject":"field:paid_month","attr":"position","value":"240","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":91,"subject":"field:bill_kind","attr":"caption","value":"Bill kind","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.bill_kind"},{"seq":92,"subject":"field:bill_kind","attr":"description","value":"Office, ED, outpatient, observation, inpatient, skilled nursing, and their professional counterparts.\nCaveat: Observation (OBS) is outpatient. Observation days never count as inpatient days or toward the 3-day qualifying stay.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":93,"subject":"field:bill_kind","attr":"folder","value":"Utilization/Claims","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":94,"subject":"field:bill_kind","attr":"value_labels","value":{"OFFICE":"office or clinic visit","ED":"emergency department, facility","ED-PROF":"emergency department, professional","OUTPT":"outpatient facility","OBS":"observation stay (outpatient; never inpatient days)","INPT":"inpatient stay, facility","INPT-PROF":"inpatient physician care","SNF":"skilled nursing stay, facility","SNF-PROF":"nursing facility physician visit"},"origin":"derpybase","note":"value meanings from the semantic layer DERPYBase holds"},{"seq":95,"subject":"field:bill_kind","attr":"position","value":"250","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":96,"subject":"field:claim_status","attr":"caption","value":"Claim status","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.claim_status"},{"seq":97,"subject":"field:claim_status","attr":"description","value":"What the claim's lines count as, conformed across payers: paid, denied, pended, encounter (capitated, $0 by design), noncovered, void.\nCaveat: Every payer spells it differently. East Calder sends \"Approve\" and \"Deny\", not the \"Approved\" and \"Denied\" a draft would assume. An unknown word is admitted unresolved and denied at read, never mapped by guess.\nWhat breaks: Pended claims carry zero paid and must count as neither paid nor denied.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":98,"subject":"field:claim_status","attr":"folder","value":"Utilization/Claims","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":99,"subject":"field:claim_status","attr":"position","value":"260","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":100,"subject":"field:settle_rule","attr":"caption","value":"Settlement rule","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.settle_rule"},{"seq":101,"subject":"field:settle_rule","attr":"description","value":"Which correction rule folded the chain: F-A1 replacement, F-A2 delta, F-A3 void and rebill.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":102,"subject":"field:settle_rule","attr":"folder","value":"Utilization/Claims/Lineage","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":103,"subject":"field:settle_rule","attr":"position","value":"270","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":104,"subject":"field:dx_code","attr":"caption","value":"Primary diagnosis","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.dx_code"},{"seq":105,"subject":"field:dx_code","attr":"description","value":"First diagnosis on the first settled line, with its public ICD-10-CM description.\nCaveat: One test-only code is declared in the table; validity dates are not asserted for the public codes.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":106,"subject":"field:dx_code","attr":"folder","value":"Clinical/Diagnosis","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":107,"subject":"field:dx_code","attr":"position","value":"280","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":108,"subject":"field:plan_on_svc","attr":"caption","value":"Plan on svc","origin":"inferred","note":"a readable caption for a database name"},{"seq":109,"subject":"field:plan_on_svc","attr":"folder","value":"Other","origin":"inferred","note":"the folder's number only forced its place"},{"seq":110,"subject":"field:plan_on_svc","attr":"position","value":"440","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":111,"subject":"field:age_band_on_svc","attr":"caption","value":"Age band on svc","origin":"inferred","note":"a readable caption for a database name"},{"seq":112,"subject":"field:age_band_on_svc","attr":"folder","value":"Other","origin":"inferred","note":"the folder's number only forced its place"},{"seq":113,"subject":"field:age_band_on_svc","attr":"position","value":"450","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":114,"subject":"field:paid_amt","attr":"caption","value":"Paid (row, USD)","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.paid_amt"},{"seq":115,"subject":"field:paid_amt","attr":"folder","value":"Measures","origin":"inferred","note":"the folder's number only forced its place"},{"seq":116,"subject":"field:paid_amt","attr":"position","value":"290","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":117,"subject":"field:allowed_amt","attr":"caption","value":"Allowed (row, USD)","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.allowed_amt"},{"seq":118,"subject":"field:allowed_amt","attr":"folder","value":"Measures","origin":"inferred","note":"the folder's number only forced its place"},{"seq":119,"subject":"field:allowed_amt","attr":"position","value":"300","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":120,"subject":"field:billed_amt","attr":"caption","value":"Billed (row, USD)","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.billed_amt"},{"seq":121,"subject":"field:billed_amt","attr":"folder","value":"Measures","origin":"inferred","note":"the folder's number only forced its place"},{"seq":122,"subject":"field:billed_amt","attr":"position","value":"310","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":123,"subject":"field:claim_count","attr":"caption","value":"Counts as a claim (row)","origin":"derpybase","note":"from the semantic layer DERPYBase holds for fct_claim.claim_count"},{"seq":124,"subject":"field:claim_count","attr":"description","value":"1 unless the chain settled to void (Studio's claim count rule).","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":125,"subject":"field:claim_count","attr":"folder","value":"Measures","origin":"inferred","note":"the folder's number only forced its place"},{"seq":126,"subject":"field:claim_count","attr":"position","value":"320","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":127,"subject":"field:load_batch","attr":"caption","value":"Load batch","origin":"inferred","note":"a readable caption for a database name"},{"seq":128,"subject":"field:load_batch","attr":"folder","value":"Other","origin":"inferred","note":"the folder's number only forced its place"},{"seq":129,"subject":"field:load_batch","attr":"position","value":"460","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":130,"subject":"field:paid_date","attr":"caption","value":"Paid date","origin":"inferred","note":"a readable caption for a database name"},{"seq":131,"subject":"field:paid_date","attr":"position","value":"470","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":132,"subject":"field:loaded_at","attr":"caption","value":"Loaded at","origin":"inferred","note":"a readable caption for a database name"},{"seq":133,"subject":"field:loaded_at","attr":"position","value":"480","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":134,"subject":"field:member_id (dim_member)","attr":"caption","value":"Member","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_member.member_id"},{"seq":135,"subject":"field:member_id (dim_member)","attr":"description","value":"Pinwheel's own key for a person, minted once at the gate and never reused. Each payer's member ID maps to it through the crosswalk.\nHow to use: Use it to count distinct people or to drill from a total to the members behind it. It is never a payer ID: \"42\" means nothing without its source.\nCaveat: Stage A hands the identity links over as given. Stage C takes them away, so identity becomes a decision with history, and counts by member can change.\nWhat breaks: An employer group change on 1 January looks like a new member in the Bluebonnet feed. It is the same person with a new coverage row.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":136,"subject":"field:member_id (dim_member)","attr":"folder","value":"Membership/Members","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":137,"subject":"field:member_id (dim_member)","attr":"position","value":"60","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":138,"subject":"field:sex","attr":"caption","value":"Sex","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_member.sex"},{"seq":139,"subject":"field:sex","attr":"description","value":"Sex as recorded on the payer eligibility feed.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":140,"subject":"field:sex","attr":"folder","value":"Membership/Members","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":141,"subject":"field:sex","attr":"position","value":"70","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":142,"subject":"field:month_key","attr":"description","value":"Calendar month from the calendar, never from the data. It plays the coverage month on member months and the service month (the period anchor) on claims.\nHow to use: One Month works for member months and claims together because both anchor on it: coverage month and date of service.\nCaveat: Months come from the calendar, so a stale extract cannot quietly drop the latest month.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":143,"subject":"field:month_key","attr":"folder","value":"Time","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":144,"subject":"field:month_key","attr":"position","value":"30","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":145,"subject":"field:cal_year","attr":"caption","value":"Calendar year","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_month.cal_year"},{"seq":146,"subject":"field:cal_year","attr":"description","value":"Calendar year of the month.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":147,"subject":"field:cal_year","attr":"folder","value":"Time","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":148,"subject":"field:cal_year","attr":"position","value":"40","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":149,"subject":"field:maturity","attr":"caption","value":"Month maturity","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_month.maturity"},{"seq":150,"subject":"field:maturity","attr":"description","value":"Whether a service month is mature at the chosen cutoff: at least 90 days after the month ends. An assumed watermark, not proof of completeness.\nHow to use: Never compare cost for incomplete months as final. Filter to mature months, or keep them greyed.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":151,"subject":"field:maturity","attr":"folder","value":"Time","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":152,"subject":"field:maturity","attr":"position","value":"50","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":153,"subject":"field:payer_code (dim_payer)","attr":"caption","value":"Payer","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_payer.payer_code"},{"seq":154,"subject":"field:payer_code (dim_payer)","attr":"description","value":"Which health plan the coverage or claim belongs to: Bluebonnet Mutual (commercial), Heronwood Advantage (Medicare Advantage) or East Calder Medicaid. One shared key across every fact (rule C8).\nHow to use: Safe with every measure: member months, claims and ratios all carry it, so it is the first split to reach for.\nCaveat: A member with two payers in a month is counted once per payer. A per-payer total is not an unduplicated total; payer precedence (F-B1 to F-B8) is not built in this draft.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":155,"subject":"field:payer_code (dim_payer)","attr":"folder","value":"Membership/Coverage","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":156,"subject":"field:payer_code (dim_payer)","attr":"position","value":"10","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":157,"subject":"field:payer_name","attr":"caption","value":"Payer name","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_payer.payer_name"},{"seq":158,"subject":"field:payer_name","attr":"description","value":"The payer's name, from the source register.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":159,"subject":"field:payer_name","attr":"folder","value":"Membership/Coverage","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":160,"subject":"field:payer_name","attr":"position","value":"20","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":161,"subject":"field:provider_name (dim_provider)","attr":"caption","value":"Billing provider","origin":"derpybase","note":"from the semantic layer DERPYBase holds for dim_provider.provider_name"},{"seq":162,"subject":"field:provider_name (dim_provider)","attr":"description","value":"The billing provider, from the provider table by NPI. Invented NPIs all start with 9.\nCaveat: Member months have no provider. A per-provider PMPM needs an attribution rule, which is stage C, so it is refused rather than repeating the denominator.","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":163,"subject":"field:provider_name (dim_provider)","attr":"folder","value":"Providers","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":164,"subject":"field:provider_name (dim_provider)","attr":"position","value":"80","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":165,"subject":"field:specialty","attr":"description","value":"Provider specialty.\nDatabase comment: Specialty group as billed (NUCC taxonomy group).\nTeam note: spec group","origin":"derpybase","note":"from the semantic layer DERPYBase holds; the team's own words are kept"},{"seq":166,"subject":"field:specialty","attr":"folder","value":"Providers","origin":"derpybase","note":"nested as Studio holds it; Tableau shows the path on one level"},{"seq":167,"subject":"field:specialty","attr":"position","value":"90","origin":"derpybase","note":"the place this field takes in Data Source Order"},{"seq":168,"subject":"field:Calculation_1739204811","attr":"folder","value":"Measures","origin":"inferred","note":"the folder's number only forced its place"},{"seq":169,"subject":"field:Calculation_1739204812","attr":"folder","value":"Measures","origin":"inferred","note":"the folder's number only forced its place"},{"seq":170,"subject":"field:Calculation_1739204812","attr":"description","value":"Caveat: this divides row by row, and the pane adds it up on SUM. A sum of ratios isn't a ratio: use a ratio of sums.","origin":"inferred","note":"flagged: 'Allowed Ratio' divides row by row and is added up on SUM: a sum of ratios isn't a ratio"},{"seq":171,"subject":"drill:Year > Month","attr":"levels","value":["cal_year","month_key"],"origin":"derpybase","note":"a drill path from the semantic layer DERPYBase holds"},{"seq":172,"subject":"drill:Year > Month","attr":"folder","value":"Time","origin":"derpybase","note":"sits inside its folder"},{"seq":173,"subject":"drill:Specialty > Provider","attr":"levels","value":["specialty","provider_name (dim_provider)"],"origin":"derpybase","note":"a drill path from the semantic layer DERPYBase holds"},{"seq":174,"subject":"drill:Specialty > Provider","attr":"folder","value":"Providers","origin":"derpybase","note":"sits inside its folder"},{"seq":175,"subject":"field:chain_id","attr":"description","value":"The claim chain this row settles: an original claim and every replacement or reversal folded into it. One row per chain, so count chains, not rows of the source system.","origin":"fill","note":"written in fill.csv"},{"seq":176,"subject":"field:paid_month","attr":"description","value":"The month the chain was paid, as a YYYY-MM key. Use it for cash views; for utilization use the service month. Tableau can't make it a second, inactive date relationship, so it stays a plain field.","origin":"fill","note":"written in fill.csv"},{"seq":177,"subject":"field:plan_on_svc","attr":"description","value":"The member's plan on the date of service, not today's plan. Use it to split cost by the plan that was responsible when care happened.","origin":"fill","note":"written in fill.csv"},{"seq":178,"subject":"field:age_band_on_svc","attr":"description","value":"The member's age band on the date of service. Bands, not ages, so small groups stay hidden.","origin":"fill","note":"written in fill.csv"},{"seq":179,"subject":"field:paid_amt","attr":"description","value":"Dollars paid for this claim row, after settlement. Add it up freely; divide it only by a count over the same rows (Paid per Claim) or by member months (PMPM).","origin":"fill","note":"written in fill.csv"},{"seq":180,"subject":"field:allowed_amt","attr":"description","value":"Dollars the plan allowed for this claim row, before member cost sharing. Allowed minus paid is roughly what the member owed.","origin":"fill","note":"written in fill.csv"},{"seq":181,"subject":"field:billed_amt","attr":"description","value":"Dollars the provider billed for this claim row. Billed is a list price; compare cost with allowed or paid, not billed.","origin":"fill","note":"written in fill.csv"},{"seq":182,"subject":"field:load_batch","attr":"description","value":"The warehouse load that brought this row in. For tracing a number back to a load; not for analysis.","origin":"fill","note":"written in fill.csv"},{"seq":183,"subject":"field:paid_date","attr":"description","value":"The day the chain was paid. Its month is Paid month.","origin":"fill","note":"written in fill.csv"},{"seq":184,"subject":"field:loaded_at","attr":"description","value":"When the warehouse loaded this row (date and time). For freshness checks; not for analysis.","origin":"fill","note":"written in fill.csv"},{"seq":185,"subject":"field:Calculation_1739204811","attr":"description","value":"Paid dollars per settled claim: total paid divided by the claim count over the same rows. A ratio of sums, so it stays right at any level of detail.","origin":"fill","note":"written in fill.csv"}],"drills":[],"tables":["dim_member","dim_month","dim_payer","dim_provider","fct_claim"],"relationships":[["svc_month","month_key"],["payer_code","payer_code (dim_payer)"],["member_id","member_id (dim_member)"],["provider_name","provider_name (dim_provider)"]],"issues":{"no description":28,"database name":15,"number prefix":11,"thin description":2,"internal name":2,"ratio summed":1,"key shown twice":3,"A to Z":1,"no drill paths":1},"witness":{"names":30,"of":30,"violations":[],"changed":30,"calcs":2},"ordering":"alphabetic"};</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOOP = [
+  ['Take your semantic layer', 'built', 'This page: read a published data source (.tds, .tdsx or a workbook), keep it as rows, every field name kept. Or connect to the database itself (T1).', true],
+  ['Gather what it needs', 'part', 'A read-only gathering pack the person runs where the data lives: SQL for the source database (run and tested), a Tableau Metadata API query (not yet run against a site), or a field-check workbook on locked-down sources (proven on The Beast). Every answer comes back in one five-column shape.'],
+  ['Load it into Studio', 'built', 'The round trip imports Tableau data sources into Studio\u2019s model (Desktop-verified, PR 2), and the synthetic data built from the gathered profile lets people work without live queries.'],
+  ['Work on the real layer', 'built', 'Studio: your fields in folders at any depth, in your order, with field pages, visual tooltips, holds and maturity cues, hover links between the model and the data.'],
+  ['See the risks, or let AI build', 'part', 'Built: summed ratios, held and partial values, keys shown twice, and refusals with the reason. Planned: the honest-chart checks for every chart type (doc 18 V2). AI: Studio\u2019s builder acts only through the UX, step by step; a real model behind it is the next step.'],
+  ['Save it as a Tableau workbook', 'part', 'Built: a workbook with every data source live and a sheet per check number (T1), and one exported chart (PR 9). Planned: whole dashboards with Studio\u2019s charts, laid out as you built them (the dashboard writer, doc 19 T8).'],
+  ['Pull it into Tableau', 'built', 'Open the one file on the machine with Tableau, or upload it through the web client, then publish. Tableau Desktop has opened the round trip\u2019s files; the live-database versions are with BEAST-Claude now.'],
+];
+const ORIG = {derpybase: ['Our semantic layer', 'what DERPYBase holds for this database', 'var(--o-derpybase)'],
+              inferred: ['Plain rules', 'numbers become order, keys shown once', 'var(--o-inferred)'],
+              fill: ['Filled in by an LLM', 'from fill.csv, by Claude', 'var(--o-fill)']};
+const SCENES = [
+  {name: 'Today', on: []},
+  {name: 'Our semantic layer', on: ['derpybase']},
+  {name: '+ plain rules', on: ['derpybase', 'inferred']},
+  {name: '+ an LLM fills the rest', on: ['derpybase', 'inferred', 'fill']},
+];
+const LEDE = [
+  n => `A data source like most teams have: <em>${n.issues} things</em> make its data pane harder than it needs to be. Nothing in it is wrong; Tableau just can't say more.`,
+  n => `DERPYBase already holds a semantic layer for this database: <em>${n.fields} fields</em> get captions, meanings, folders and order from it, matched by the column each one reads.`,
+  n => `Plain rules do the rest of the tidying: number prefixes become an order, flat folders lose their numbers, each key shows once.`,
+  n => `Claude fills in what nobody had written, through the same rows a person would use. ${n.left ? `<em>${n.left} issues</em> left, each one named.` : `Nothing left in the way, and <em>every field name is the same</em>.`}`];
+let S = 0, on = new Set(), view = 'tableau', hl = null;
+
+const PREFIX = /^\s*(\d{1,3})([a-z])?(?:[.)\-_:]\s*|\s+)(?=\S)/;
+const RAW = /^[a-z][a-z0-9_]*$/;
+function state(origins) {
+  const st = {}, drills = D.drills.map(d => ({...d, folder: null}));
+  D.fields.forEach(f => st[f.name] = {caption: f.caption, desc: f.desc, folder: f.folder, hidden: f.hidden, position: null, labels: f.labels, by: {}});
+  for (const p of D.props) {
+    if (!origins.has(p.origin)) continue;
+    const [kind, name] = [p.subject.split(':')[0], p.subject.slice(p.subject.indexOf(':') + 1)];
+    if (kind === 'drill') {
+      let d = drills.find(x => x.name === name); if (!d) drills.push(d = {name, levels: [], folder: null, new: true});
+      if (p.attr === 'levels') d.levels = p.value; else if (p.attr === 'folder') d.folder = p.value;
+      d.by = p.origin; continue;
+    }
+    const s = st[name]; if (!s) continue;
+    const key = {caption: 'caption', description: 'desc', folder: 'folder', hidden: 'hidden', position: 'position', value_labels: 'labels'}[p.attr];
+    s[key] = p.attr === 'value_labels' ? Object.keys(p.value).length : p.attr === 'hidden' ? (p.value === true || p.value === 'true') : p.value;
+    s.by[p.attr] = p.origin;
+  }
+  return {st, drills: drills.filter(d => d.levels.length)};
+}
+function metrics(S0, any) {
+  const vis = D.fields.filter(f => !S0.st[f.name].hidden);
+  const inDrill = new Set(S0.drills.flatMap(d => d.levels));
+  const cap = f => S0.st[f.name].caption || f.name;
+  const caps = vis.map(cap);
+  return {
+    total: vis.length,
+    readable: vis.filter(f => { const c = S0.st[f.name].caption; return c && !PREFIX.test(c) && !RAW.test(c); }).length,
+    described: vis.filter(f => (S0.st[f.name].desc || '').length >= 25).length,
+    foldered: vis.filter(f => S0.st[f.name].folder && !PREFIX.test(S0.st[f.name].folder) && !/^zz/i.test(S0.st[f.name].folder) || inDrill.has(f.name)).length,
+    placed: vis.filter(f => S0.st[f.name].position != null).length,
+    dupes: caps.length - new Set(caps).size,
+    keysTwice: D.relationships.filter(([a, b]) => !S0.st[a]?.hidden && !S0.st[b]?.hidden).length,
+  };
+}
+function issuesAfter(S0) {
+  const m = metrics(S0), vis = D.fields.filter(f => !S0.st[f.name].hidden);
+  const folders = new Set(vis.map(f => S0.st[f.name].folder).filter(Boolean));
+  return {
+    'number prefix': vis.filter(f => PREFIX.test(S0.st[f.name].caption || '')).length + [...folders].filter(x => PREFIX.test(x) || /^zz/i.test(x)).length,
+    'no description': vis.filter(f => !(S0.st[f.name].desc)).length,
+    'thin description': vis.filter(f => { const d = S0.st[f.name].desc || ''; return d && d.length < 25; }).length,
+    'database name': vis.filter(f => !S0.st[f.name].caption && RAW.test(f.name)).length,
+    'ratio summed': D.fields.filter(f => f.issues.includes('ratio summed') && !/ratio of sums/.test(S0.st[f.name].desc || '')).length,
+    'key shown twice': m.keysTwice,
+    'A to Z': m.placed ? 0 : 1,
+    'no drill paths': S0.drills.length ? 0 : 1,
+  };
+}
+const BEFORE = state(new Set());
+const ISSUE_BEFORE = issuesAfter(BEFORE);
+
+function renderScenes() {
+  $('#scenes').innerHTML = SCENES.map((s, i) => `<button data-s="${i}" class="${i===S?'on':''}"><b>${i+1}</b>${s.name}</button>`).join('');
+  $('#scenes').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.s));
+}
+
+function glyph(f) { return f.kind === 'calc' ? ['calc', '=#'] : f.role === 'measure' ? ['mea', '#'] : ['dim', f.datatype === 'string' ? 'Abc' : (f.datatype === 'date' || f.datatype === 'datetime') ? 'Date' : '#']; }
+
+function paneToday() {
+  // Tableau today: folders A to Z, fields A to Z by what they show, hidden fields not listed
+  const vis = D.fields.filter(f => !f.hidden);
+  const groups = {};
+  vis.forEach(f => (groups[f.folder || ''] ||= []).push(f));
+  let h = '';
+  for (const k of Object.keys(groups).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b))) {
+    h += `<div class="fold${PREFIX.test(k) || /^zz/i.test(k) ? ' bad' : ''}">${esc(k || 'Not in a folder')}</div>`;
+    for (const f of groups[k].sort((a, b) => (f2c(a)).localeCompare(f2c(b)))) {
+      const g = glyph(f), raw = !f.caption;
+      const marks = f.issues.filter(x => !['internal name'].includes(x)).slice(0, 3).map(x => `<i style="background:${x === 'ratio summed' || x === 'key shown twice' ? 'var(--held)' : '#d9a53a'}" title="${esc(x)}"></i>`).join('');
+      h += `<div class="fld" data-f="${esc(f.name)}"><span class="g ${g[0]}">${g[1]}</span><span class="c${raw ? ' raw' : ''}">${esc(f.caption || f.name)}</span><span class="mk">${marks}</span></div>`;
+    }
+  }
+  $('#today').innerHTML = h;
+  bindFields('#today', BEFORE);
+}
+function f2c(f) { return (f.caption || f.name).toLowerCase(); }
+
+function paneAfter(S1) {
+  const st = S1.st;
+  const vis = D.fields.filter(f => !st[f.name].hidden);
+  const anyPos = vis.some(f => st[f.name].position != null);
+  const ord = f => anyPos ? (st[f.name].position ?? 1e9 + f.order) : null;
+  const cap = f => st[f.name].caption || f.name;
+  const sorter = (a, b) => anyPos ? ord(a) - ord(b) : cap(a).toLowerCase().localeCompare(cap(b).toLowerCase());
+  const inDrill = new Set(S1.drills.flatMap(d => d.levels));
+  const row = (f, depth) => {
+    const g = glyph(f), s = st[f.name], by = Object.values(s.by)[0];
+    const raw = !s.caption;
+    return `<div class="fld${by ? ' chg' : ''}" style="padding-left:${16 + depth * 14}px;${by ? `--c:${ORIG[by][2]}` : ''}" data-f="${esc(f.name)}"><span class="g ${g[0]}">${g[1]}</span><span class="c${raw ? ' raw' : ''}">${esc(cap(f))}</span></div>`;
+  };
+  const drillRow = (d, depth) => `<div class="drill" style="padding-left:${16 + depth * 14}px">⋔ ${esc(d.name)}</div>` +
+    d.levels.map(l => D.fields.find(f => f.name === l)).filter(Boolean).map(f => row(f, depth + 1)).join('');
+  let h = '';
+  const flat = p => (p || '').split('/').filter(Boolean).join(' / ');
+  if (view === 'tableau') {
+    const groups = [];
+    const at = n => { let g = groups.find(x => x.n === n); if (!g) groups.push(g = {n, items: [], o: 1e12}); return g; };
+    S1.drills.forEach(d => { const f0 = D.fields.find(f => f.name === d.levels[0]); const g = at(flat(d.folder)); const o = f0 ? (anyPos ? ord(f0) : 0) : 0; g.items.push({d, o}); g.o = Math.min(g.o, o); });
+    vis.filter(f => !inDrill.has(f.name)).forEach(f => { const g = at(flat(st[f.name].folder)); const o = anyPos ? ord(f) : 0; g.items.push({f, o}); g.o = Math.min(g.o, o); });
+    groups.sort((a, b) => (a.n === '') - (b.n === '') || (anyPos ? a.o - b.o : a.n.localeCompare(b.n)));
+    for (const g of groups) {
+      h += `<div class="fold${PREFIX.test(g.n) || /^zz/i.test(g.n) ? ' bad' : ''}">${esc(g.n || 'Not in a folder')}</div>`;
+      g.items.sort((a, b) => (!a.d) - (!b.d) || (a.f && b.f ? sorter(a.f, b.f) : 0)).forEach(x => h += x.d ? drillRow(x.d, 1) : row(x.f, 1));
+    }
+  } else {
+    const root = {kids: {}, items: [], o: 1e12};
+    const place = (path, x) => { let n = root; n.o = Math.min(n.o, x.o); for (const k of (path || '').split('/').filter(Boolean)) { n = n.kids[k] ||= {name: k, kids: {}, items: [], o: 1e12}; n.o = Math.min(n.o, x.o); } n.items.push(x); };
+    S1.drills.forEach(d => { const f0 = D.fields.find(f => f.name === d.levels[0]); place(d.folder, {d, o: f0 ? (ord(f0) ?? 0) : 0}); });
+    vis.filter(f => !inDrill.has(f.name)).forEach(f => place(st[f.name].folder, {f, o: ord(f) ?? f.order}));
+    const walk = (n, depth) => {
+      const all = [...n.items, ...Object.values(n.kids).map(k => ({k, o: k.o}))].sort((a, b) => a.o - b.o);
+      for (const x of all) {
+        if (x.k) { h += `<div class="fold" style="padding-left:${12 + depth * 14}px">${esc(x.k.name)}</div>`; walk(x.k, depth + 1); }
+        else h += x.d ? drillRow(x.d, depth) : row(x.f, depth);
+      }
+    };
+    walk(root, 0);
+  }
+  $('#after').innerHTML = h;
+  bindFields('#after', S1);
+  const n = D.fields.filter(f => Object.keys(st[f.name].by).length).length;
+  $('#chgcount').innerHTML = n ? `<b>${n}</b>&nbsp;fields changed` : 'Nothing approved yet';
+}
+
+function bindFields(sel, S1) {
+  document.querySelectorAll(sel + ' .fld').forEach(el => {
+    el.onmouseenter = () => { hl = el.dataset.f; mark(); showTip(el, S1); renderLedger(); };
+    el.onmouseleave = () => { hideTip(); };
+  });
+}
+function mark() { document.querySelectorAll('.fld').forEach(el => el.classList.toggle('hl', el.dataset.f === hl)); }
+function showTip(el, S1) {
+  const f = D.fields.find(x => x.name === el.dataset.f), s = S1.st[f.name];
+  const r = el.getBoundingClientRect(), tip = $('#tip');
+  tip.innerHTML = `<b>${esc(s.caption || f.name)}</b>  <code>[${esc(f.name)}]</code>\n${esc((s.desc || 'Nothing shows on hover.').slice(0, 300))}\n<code>${esc(f.reads)}</code>`;
+  const left = el.closest('.before') ? r.right + 8 : r.left - 340;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - 340, left)) + 'px';
+  tip.style.top = Math.min(window.innerHeight - 160, r.top - 6) + 'px';
+  tip.style.opacity = 1;
+}
+function hideTip() { $('#tip').style.opacity = 0; }
+
+function renderMid() {
+  const S1 = state(on);
+  const b = metrics(BEFORE), a = metrics(S1);
+  const counts = {};
+  D.props.forEach(p => counts[p.origin] = (counts[p.origin] || 0) + 1);
+  const fieldsBy = o => new Set(D.props.filter(p => p.origin === o && p.subject.startsWith('field:')).map(p => p.subject)).size;
+  const toggles = Object.entries(ORIG).map(([k, [l, s, c]]) => `<button class="tg${on.has(k) ? ' on' : ''}" data-o="${k}" style="--c:${c}"><span class="box">${on.has(k) ? '✓' : ''}</span><div class="n">${fieldsBy(k)}</div><div class="l">${l}</div><div class="s">${counts[k] || 0} proposals · ${s}</div></button>`).join('');
+  const cov = [['Readable caption', 'readable'], ['Says what it is on hover', 'described'], ['In a folder that means something', 'foldered'], ['Placed in your order', 'placed']]
+    .map(([l, k]) => `<div class="cv"><span>${l}</span><span class="bars"><i class="b" style="width:${100 * b[k] / b.total}%"></i><i class="a" style="width:${100 * a[k] / a.total}%"></i></span><span class="n">${b[k]} → <b>${a[k]}</b> / ${a.total}</span></div>`).join('');
+  const IA = issuesAfter(S1);
+  const iss = Object.entries(ISSUE_BEFORE).filter(([k, v]) => v).map(([k, v]) => `<div><span>${esc(k)}</span><span class="t">${v}</span><span class="ar">→</span><span class="z ${IA[k] ? 'no' : 'ok'}">${IA[k] || '✓'}</span></div>`).join('');
+  $('#mid').innerHTML = `
+    <div class="toggles">${toggles}</div>
+    <div class="card"><div class="ch"><b>Coverage</b><span class="s">grey today, green after what's approved</span><span class="r">${a.total} fields shown · ${b.total - a.total} keys hidden</span></div><div class="cov">${cov}</div></div>
+    <div class="two">
+      <div class="card"><div class="ch"><b>The model</b><span class="s">tables and how they relate</span></div>${model(S1)}</div>
+      <div class="card"><div class="ch"><b>What's in the way</b><span class="s">today → after</span></div><div class="iss">${iss}</div></div>
+    </div>
+    <div class="card" id="ledger"></div>`;
+  $('#mid').querySelectorAll('.tg').forEach(t => t.onclick = () => { on.has(t.dataset.o) ? on.delete(t.dataset.o) : on.add(t.dataset.o); S = -1; renderAll(); });
+  renderLedger();
+}
+
+function model(S1) {
+  const W = 300, H = 170, cx = W / 2, cy = H / 2;
+  const tables = D.tables, fact = tables.find(t => /^fct|fact/i.test(t)) || tables[0];
+  const dims = tables.filter(t => t !== fact);
+  const pos = {[fact]: [cx, cy]};
+  dims.forEach((t, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / dims.length; pos[t] = [cx + Math.cos(a) * 112, cy + Math.sin(a) * 58]; });
+  const tableOf = n => (D.fields.find(f => f.name === n) || {}).table;
+  const cnt = t => D.fields.filter(f => f.table === t);
+  let s = `<svg class="model" viewBox="0 0 ${W} ${H}" width="100%" height="${H}">`;
+  for (const [x, y] of D.relationships) {
+    const [a, b] = [pos[tableOf(x)], pos[tableOf(y)]]; if (!a || !b) continue;
+    const twice = !S1.st[x].hidden && !S1.st[y].hidden;
+    s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${twice ? '#e0a49c' : '#b9b5ab'}" stroke-width="1.5" ${twice ? 'stroke-dasharray="3 3"' : ''}/>`;
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    s += `<circle cx="${m[0]}" cy="${m[1]}" r="4" fill="${twice ? 'var(--held)' : 'var(--ok)'}"><title>${twice ? 'key shown twice' : 'key shown once'}: ${esc(x)} = ${esc(y)}</title></circle>`;
+  }
+  for (const t of tables) {
+    const [x, y] = pos[t], fs = cnt(t), vis = fs.filter(f => !S1.st[f.name].hidden);
+    const desc = vis.filter(f => (S1.st[f.name].desc || '').length >= 25).length;
+    const w = t === fact ? 92 : 80, h = 30, frac = vis.length ? desc / vis.length : 0;
+    s += `<g><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="7" fill="#fff" stroke="${t === fact ? 'var(--accent)' : '#cfcac0'}" stroke-width="1.3"/>
+      <text x="${x}" y="${y - 2}" text-anchor="middle" font-size="10.5" font-weight="650" fill="#1c1c21">${esc(t)}</text>
+      <rect x="${x - w / 2 + 8}" y="${y + 5}" width="${w - 16}" height="4" rx="2" fill="#efece5"/><rect x="${x - w / 2 + 8}" y="${y + 5}" width="${(w - 16) * frac}" height="4" rx="2" fill="var(--ok)"/>
+      <title>${esc(t)}: ${vis.length} fields shown, ${desc} described</title></g>`;
+  }
+  return s + `</svg><div class="hint" style="padding:0 12px 8px">Bars: share of each table's fields that say what they are. Red dots: a key listed twice.</div>`;
+}
+
+function renderLedger() {
+  const el = $('#ledger'); if (!el) return;
+  const name = hl || 'paid_amt';
+  const f = D.fields.find(x => x.name === name);
+  const ps = D.props.filter(p => p.subject === 'field:' + name);
+  const theirs = [['caption', f.caption], ['description', f.desc], ['folder', f.folder]].filter(x => x[1]);
+  const val = v => typeof v === 'object' ? Object.entries(v).slice(0, 3).map(([k, x]) => `${k}=${x}`).join(', ') : String(v);
+  el.innerHTML = `<div class="ch"><b style="font-family:var(--mono)">[${esc(name)}]</b><span class="s">reads ${esc(f.reads)}</span><span class="r">hover any field</span></div><div class="ledger">${
+    theirs.map(([a, v]) => `<div class="lrow"><span><span class="chip theirs">yours today</span></span><span class="a">${a}</span><span class="v">${esc(v)}</span></div>`).join('') +
+    ps.map(p => `<div class="lrow" style="opacity:${on.has(p.origin) ? 1 : .55}"><span><span class="chip" style="--c:${ORIG[p.origin][2]}">${on.has(p.origin) ? 'approved' : 'proposed'}</span></span><span class="a">${esc(p.attr)}</span><span class="v" title="${esc(p.note)}">${esc(val(p.value))}</span></div>`).join('') ||
+    '<div class="hint">Nothing proposed for this field.</div>'}</div>`;
+}
+
+function renderLede() {
+  const S1 = state(on), IA = issuesAfter(S1);
+  const n = {issues: Object.values(ISSUE_BEFORE).reduce((a, b) => a + b, 0), left: Object.values(IA).reduce((a, b) => a + b, 0),
+             fields: new Set(D.props.filter(p => p.origin === 'derpybase' && p.subject.startsWith('field:')).map(p => p.subject)).size};
+  $('#lede').innerHTML = S >= 0 ? LEDE[S](n) : `Your choice of approvals: <em>${n.left} issues</em> left of ${n.issues}. Each approval is a row; nothing is overwritten.`;
+}
+
+function renderWitness() {
+  const w = D.witness;
+  $('#witness').innerHTML = `<span class="ok">${w.violations.length ? '✗' : '✓'}</span><span><b>${w.names} of ${w.of}</b> field names kept</span><span><b>${w.calcs}</b> calculations untouched</span><span>connection and relationships untouched</span><span>same file name, so republishing replaces it</span><span class="src">Written back for real by improve.py (${esc(D.by)}) with every proposal approved; ${w.changed} fields changed. Invented data.</span>`;
+}
+
+function renderLoop() {
+  const word = {built: 'built', part: 'partly built', plan: 'planned'};
+  $('#loop').innerHTML = LOOP.map(([t, st, tip, here], i) => `<div class="step ${st}${here ? ' here' : ''}" data-tip="${esc(tip)}"><b class="n">${i + 1}</b><div><div class="t">${esc(t)}</div><div class="st">${here ? 'this page · ' : ''}${word[st]}</div></div></div>`).join('');
+  $('#loop').querySelectorAll('.step').forEach(el => {
+    el.onmouseenter = () => { const r = el.getBoundingClientRect(), tip = $('#tip'); tip.innerHTML = esc(el.dataset.tip); tip.style.left = Math.min(window.innerWidth - 340, r.left) + 'px'; tip.style.top = (r.bottom + 6) + 'px'; tip.style.opacity = 1; };
+    el.onmouseleave = hideTip;
+  });
+}
+function renderAll() { renderLoop(); renderScenes(); renderLede(); paneToday(); renderMid(); paneAfter(state(on)); renderWitness(); mark(); }
+function go(i) { S = i; on = new Set(SCENES[i].on); renderAll(); }
+$('#dsname').textContent = D.name;
+$('#vsw').querySelectorAll('button').forEach(b => b.onclick = () => { view = b.dataset.v; $('#vsw').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); paneAfter(state(on)); mark(); });
+window.IMPROVE = {go, view: v => { view = v; $('#vsw').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)); paneAfter(state(on)); }, hover: n => { hl = n; mark(); renderLedger(); }};
+const q = new URLSearchParams(location.search);
+go(q.has('scene') ? +q.get('scene') : 0);
+</script>
+</body>
+</html>

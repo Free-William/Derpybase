@@ -41,21 +41,36 @@ Semantic-layer peers (dbt's semantic layer, Cube, AtScale) are a separate catego
 
 | # | Module | Blend or fill | State | What it gives a Tableau team |
 |---|---|---|---|---|
-| **T1** | **Metadata on your database** | Blend | **Built** (section 6), Desktop check pending | DERPYBase reads the warehouse Tableau already reads, read-only, keeps the semantic layer as rows bound to it, and writes data sources with a **live connection to that database**: our captions, meanings, caveats, value labels, measures, order, folders and drill paths in Tableau's data pane. When the database changes, it holds what depended on the change and proposes a fix (a rename becomes a proposed remap) instead of letting a field break |
-| **T1b** | **Your Tableau semantic layer, improved** | Blend | **Next** (recommended) | Most Tableau teams already have published data sources. DERPYBase imports theirs (`.tds`, `.tdsx`, later straight from Server or Cloud) as rows, **keeping every Tableau field name**, and Studio shows that semantic layer as pictures: the model, the folders at any depth, what's described and what isn't, which measures can be summed. A person or an LLM fills in what's missing (captions, order, folders, drill paths, descriptions, value labels, measures that know their additivity) through the rows, and they download the same data source back with the extra metadata. Field names don't change, so every workbook built on it keeps working. The round trip already imports `.tds` (doc 14); what's new is writing back onto *their* file instead of a new one |
+| **T1** | **Metadata on your database** | Blend | **Built** (section 7), Desktop check pending | DERPYBase reads the warehouse Tableau already reads, read-only, keeps the semantic layer as rows bound to it, and writes data sources with a **live connection to that database**: our captions, meanings, caveats, value labels, measures, order, folders and drill paths in Tableau's data pane. When the database changes, it holds what depended on the change and proposes a fix (a rename becomes a proposed remap) instead of letting a field break |
+| **T1b** | **Your Tableau semantic layer, improved** | Blend | **Built** (draft, `modules/bi-improve/`), Desktop check pending | Most Tableau teams already have published data sources. DERPYBase imports theirs (`.tds`, `.tdsx`, later straight from Server or Cloud) as rows, **keeping every Tableau field name**, and Studio shows that semantic layer as pictures: the model, the folders at any depth, what's described and what isn't, which measures can be summed. A person or an LLM fills in what's missing (captions, order, folders, drill paths, descriptions, value labels, measures that know their additivity) through the rows, and they download the same data source back with the extra metadata. Field names don't change, so every workbook built on it keeps working. The round trip already imports `.tds` (doc 14); what's new is writing back onto *their* file instead of a new one |
 | T1c | Several facts in one data source | Blend | Planned | Tableau 2024.2 and later can relate several fact tables that share dimensions. Writing that lets PMPM (paid per member per month, which reads two facts) travel instead of being left out |
-| T6 | Publish to Tableau Server or Cloud | Blend | Planned, moved up | Removes the last manual step (section 4): publish through Tableau's REST API, credentials embedded or prompted as the team decides, audiences mapped to Tableau's own row-level controls. Permissions are rows the gate checks, so a person who can't read a field never gets it in a file (doc 12 section 9: hiding isn't access control). Until T6, T1 and T1b are **Desktop-local**: the files are opened and published by a person |
+| T6 | Publish to Tableau Server or Cloud | Blend | Planned, moved up | Removes the last manual step (section 5): publish through Tableau's REST API, credentials embedded or prompted as the team decides, audiences mapped to Tableau's own row-level controls. Permissions are rows the gate checks, so a person who can't read a field never gets it in a file (doc 12 section 9: hiding isn't access control). Until T6, T1 and T1b are **Desktop-local**: the files are opened and published by a person |
 | T2 | Round trip | Blend | Built, Desktop-verified (PR 2, PR 9) | Import a `.tds`/`.twb`, author in Studio, export with a receipt. Owed: holds as a related table in Tableau (today "partial" travels in the description only) |
 | T3 | Charts, Wave 1 | Fill | Planned (doc 18 section 7) | Line and area with maturity hatching, quick calculations with refusals, reference lines including "prior cutoff", belief over time, CSV/PNG/SVG export, an accessibility floor |
 | T4 | Charts, Wave 2 | Fill | Planned (doc 18) | Scatter, heatmap, small multiples, KPI cards, distributions, top N, fixed-grain aggregates (the governed answer to LOD expressions), combo charts |
 | T5 | Intake connectors | Blend | Postgres and SQLite in T1; next SQL Server, Snowflake, files | Order follows what Tableau teams sit on: SQL Server, Snowflake, Postgres, Excel and CSV files, Databricks |
 | T7 | Lint your workbooks | Blend | Not started | Read a team's `.twb` files and flag what would mislead: stacked ratios, percent of total of a distinct count, year over year against an immature month, a held value drawn as zero. The V2 honest-chart set (doc 18 section 8) pointed at their own work |
+| T8 | Dashboard writer | Fill | Not started | Save what a person built in Studio as a Tableau workbook: each chart as a worksheet on the governed data source (mark type, shelves, filters, the maturity and hold cues Tableau can carry as colour, reference lines and annotations), laid out on a dashboard as it was in Studio. Today a workbook carries the data sources plus one check sheet per number (T1) and single exported charts (PR 9). Builds on T3/T4: a chart Tableau can't draw faithfully is refused with the reason, not approximated |
 
 **Why this order.** T1 is the blend our human named. T1b meets the larger group of teams where they already are: their semantic layer lives in Tableau, not in their database, and they shouldn't have to rebuild it to get ours. T1c and T6 close the two gaps the practitioner review found in T1 (a measure left out, and a manual publish). The chart waves come after, and they serve Power BI unchanged.
 
 **Tableau Catalog.** Teams with Tableau's Data Management add-on keep descriptions, certifications and data quality warnings in Tableau Catalog, on Server or Cloud. It's a metadata store, not a modelling layer: no measures, no additivity, no drill paths, no holds. T6 can write our descriptions and warnings there through Tableau's REST and Metadata APIs, so a team that uses Catalog sees the same words in both places. T1 and T1b don't need it.
 
-## 4. The hand-off: everything before Tableau happens here
+## 4. The loop people need to see
+
+Our human's seven steps, and where each stands. The T1b page (`modules/bi-improve/improve.html`) shows the same strip across its top.
+
+| # | Step | State | What does it |
+|---|---|---|---|
+| 1 | Take your existing semantic layer | Built | T1b reads a published data source (`.tds`, `.tdsx`, or a workbook's), every field name kept. Or T1 connects to the database directly |
+| 2 | Gather what our layer needs | Partly built | Read-only gathering packs (doc 14 step 1b): SQL for the source database (run and tested), a Tableau Metadata API query (not yet run against a site), a field-check workbook for locked-down sources (proven on The Beast). One five-column answer shape |
+| 3 | Load it into Studio | Built | The round trip's import (T2, Desktop-verified), plus synthetic data built from the gathered profile |
+| 4 | Work on the real layer | Built | Studio: their fields, folders at any depth, field pages, visual tooltips, holds and maturity cues |
+| 5 | See the risks, or let AI build | Partly built | Built: summed ratios, holds, keys shown twice, refusals with reasons. Planned: T7 and the doc 18 V2 honest-chart checks. Studio's builder acts only through the UX; a live model behind it is next (doc 13) |
+| 6 | Save it as a Tableau workbook | Partly built | Data sources plus check sheets (T1), single charts (PR 9). Whole dashboards are T8 |
+| 7 | Pull it into Tableau | Built | One file, opened or uploaded, then published (section 5). T6 makes it one command |
+
+## 5. The hand-off: everything before Tableau happens here
 
 This mirrors how our human already works: all the work is done without touching Tableau, then a file goes to the machine that has Tableau, gets opened, and gets published.
 
@@ -67,7 +82,7 @@ T6 turns steps 2 and 3 into one command, with no Desktop involved.
 
 **What Tableau's panes can't hold**, so Studio stays the rich view beside them: colours, our cue marks for maturity and holds, status (approved, proposed, held), the rows behind a field, and folders deeper than one level. A Tableau user still gets everything that does fit, natively.
 
-## 5. What Tableau's data pane can and can't express
+## 6. What Tableau's data pane can and can't express
 
 Checked against Tableau's own published XML schema (`tableau-document-schemas`, 2026.3). Our files validate against it.
 
@@ -82,7 +97,7 @@ Checked against Tableau's own published XML schema (`tableau-document-schemas`, 
 
 **Not yet seen in Desktop:** whether Desktop honours the ordinal layout and custom order for a live Postgres source, and how it names a drill path inside a folder (the schema allows it but has no example; we write `[Year > Month]`). Both are in the Desktop test kit; the second is one constant to flip.
 
-## 6. What "done with Tableau" means
+## 7. What "done with Tableau" means
 
 We move to Power BI when every line below has its named evidence:
 
@@ -98,7 +113,7 @@ We move to Power BI when every line below has its named evidence:
 
 Not on the list: scale (the steward's), and adoption by real teams (presence).
 
-## 7. T1 in detail: metadata on your database
+## 8. T1 in detail: metadata on your database
 
 Code: [`modules/bi-blend/`](../modules/bi-blend/README.md). Standard library only; it reuses the round trip's Tableau writer (doc 14), whose CSV-backed files Desktop has opened. The live-database variant written here hasn't been opened yet.
 
@@ -116,7 +131,7 @@ Code: [`modules/bi-blend/`](../modules/bi-blend/README.md). Standard library onl
 
 The demo warehouse is invented: Studio's Heronwood star (members, payers, providers, settled claims, member months) loaded into Postgres as a warehouse would hold it, with plain column names, six declared foreign keys and one missing (so a relationship has to be inferred), two database comments (kept, not overwritten), and three columns nobody has described, including a real date and a real timestamp.
 
-## 8. Power BI, next
+## 9. Power BI, next
 
 | # | Module | Blend or fill |
 |---|---|---|
@@ -127,4 +142,4 @@ The demo warehouse is invented: Studio's Heronwood star (members, payers, provid
 | P4 | Publish to the Power BI service or Fabric (XMLA endpoint) | Blend |
 | P5 | Lint `.pbip` reports | Blend |
 
-Power BI's display folders nest (`Cost\Paid`), so the flattening in section 5 isn't needed there. Its field list sorts by name, so the order question comes back, and gets its own check.
+Power BI's display folders nest (`Cost\Paid`), so the flattening in section 6 isn't needed there. Its field list sorts by name, so the order question comes back, and gets its own check.

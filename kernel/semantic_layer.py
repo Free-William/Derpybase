@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""semantic_layer v0.1 (DRAFT): a minimal output-side semantic layer on the reference kernel.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""semantic_layer v0.2 (DRAFT): a minimal output-side semantic layer on the reference kernel.
 
 Design: docs/12-the-semantic-layer.md. Status: proposed; written and run by the steward only; not reviewed.
 
@@ -10,9 +10,13 @@ What it is: the smallest working version of the "second middle" on the output si
     per-dimension-value context (how to use, caveats, what breaks, demos); `dimval:` entities describe code values;
     `folder:` entities give nested display paths; pairings (use_with, needs, avoid_with) and joins are `edge:` rows.
     Core meaning (meaning, type, unit, grain, period_anchor, owner) stays on the core `term:` rows (C8).
-  * Surfaces: the same facts in several physical shapes (tall store, tall copies per entity kind, a transposed
-    wide view, a materialised wide table, a rollup, and intake for exploration only), each with a coverage contract
-    stored as rows on a `surface:` entity.
+  * Surfaces: the same facts in every physical shape, all generated from the one tall store (polyglot, section 20 of
+    the design): tall copies per entity kind, a transposed wide view, a materialised wide table, a star, a snowflake,
+    one big table, a member-month time series, rollups (no cubes), and for key sets and drill-down a graph of keys, an
+    inverted index and claim documents; plus intake for exploration only. Each has a coverage contract stored as rows
+    on a `surface:` entity and serves only after a witness against S0 passes for its build.
+  * stitch(): a ratio of measures on different kinds (PMPM), each part on its own surface, joined on conformed or
+    role-played dimensions.
   * plan(): the output gate. Joints Q1-Q9 (resolve, admit, bind time, path, pairings, filter, choose surface,
     compile and run, receipt). Meaning, holds and audience are settled before a surface is chosen, so the planner can
     change HOW a question is answered, never WHAT the answer is. Every plan writes a kernel receipt.
@@ -20,8 +24,9 @@ What it is: the smallest working version of the "second middle" on the output si
   * propose() / accept_proposal(): edits from an interface come home as proposed rows on `proposal:` entities; the
     approved value stays current until a decision accepts the change.
 
-Limits (stated, not hidden): one fact kind joined to dimension kinds by single-hop many-to-one edges; equality
-filters only; no multi-fact stitch queries; no small-count suppression; integrity level 'exact' only; SQLite only.
+Limits (stated, not hidden): one fact kind per aggregate (ratios stitch two); joins are many-to-one or one-to-one
+chains, and a second route is refused; equality filters only; generated tables are rebuilt whole, for one audience;
+no small-count suppression; integrity level 'exact' only; SQLite only.
 """
 import json
 import re
@@ -36,7 +41,10 @@ SEM_TERMS = {
     "entity_kind": ("entity kind (key prefix) whose rows a field reads", "text", None),
     "source_attr": ("store attribute a field reads", "text", None),
     "transform": ("typed transform applied to source_attr for a dimension", "code", "none|month|year|left3"),
-    "aggregation": ("how a measure aggregates source_attr", "code", "sum|count_distinct"),
+    "aggregation": ("how a measure aggregates source_attr; ratio stitches two measures on their shared dimensions", "code", "sum|count_distinct|ratio"),
+    "ratio_of": ("for a ratio measure: numerator field|denominator field, each answered on its own surface, then stitched", "text", None),
+    "series_on": ("on a kind: row, the attribute whose validity span makes an entity count in a calendar month", "text", None),
+    "series_window": ("on a kind: row, the calendar window of its time series, YYYY-MM|YYYY-MM", "text", None),
     "additivity": ("how a measure adds up across dimensions", "code", "additive|semi_additive|non_additive"),
     "hierarchy_parent": ("field this field rolls up to when shown as a tree (each child value has one parent value)", "text", None),
     "role_play": ("role-playing group: fields that play one role (e.g. month) from different dates", "text", None),
@@ -51,8 +59,8 @@ SEM_TERMS = {
     "value_meaning": ("what a dimension value means", "text", None),
     "join_from": ("attribute on the from-kind holding the key of the to-kind", "text", None),
     "cardinality": ("cardinality of a join edge, from side to to side", "code", "many_to_one|one_to_one|one_to_many|many_to_many"),
-    "tier": ("surface tier", "code", "S0|S1|S2|S3|S4|X"),
-    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|rollup|intake"),
+    "tier": ("surface tier (A: auxiliary, serves key sets and drill rather than aggregates)", "code", "S0|S1|S2|S3|S4|X|A"),
+    "form": ("physical form of a surface", "code", "tall|tall_partitioned|wide_view|materialized|star|snowflake|obt|timeseries|rollup|graph|document|inverted_index|intake"),
     "sql_object": ("SQLite table or view behind a surface", "text", None),
     "covers": ("pipe-separated attributes (or fields, for a rollup) a surface can answer", "text", None),
     "covers_kinds": ("pipe-separated entity kinds a surface holds", "text", None),
@@ -61,10 +69,10 @@ SEM_TERMS = {
     "approval_filter": ("which rows a surface holds", "code", "approved|approved_and_proposed|unvalidated"),
     "keeps_holds": ("whether held facts stay visible in a surface", "code", "yes|no"),
     "audience": ("widest audience a surface was built for", "code", "public|internal|restricted"),
-    "assumes": ("pipe-separated kind.attr pairs the surface assumes have one value per entity", "text", None),
+    "assumes": ("pipe-separated shape tokens a surface baked in: kind.* (one value per entity and attribute), kind.~spans (shared validity spans), kind.undated (no validity spans)", "text", None),
     "witness": ("last equivalence witness against S0", "code", "proposed|passed|failed"),
     "witness_of": ("the build a witness verdict belongs to: built_at|applicable request count", "text", None),
-    "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when the star was built", "text", None),
+    "star_anchor": ("the fact attribute whose date chose each fact row's dimension row when a star or one big table was built", "text", None),
     "status": ("build status of a field", "code", "built|not_built|exploration|deprecated"),
     "formula": ("a field's formula as shown to people, in the typed-operator vocabulary or the interface's notation", "text", None),
     "deprecated_by": ("field that replaces a retired field", "text", None),
@@ -84,7 +92,9 @@ SEM_TERMS = {
     "proposed_by": ("who proposed a change", "text", None),
 }
 AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
-COST = {"rollup": 1, "star": 2, "materialized": 3, "wide_view": 4, "tall_partitioned": 5, "tall": 6, "intake": 9}
+COST = {"rollup": 1, "timeseries": 2, "obt": 3, "star": 4, "snowflake": 5, "materialized": 6, "wide_view": 7, "tall_partitioned": 8,
+        "tall": 9, "intake": 20, "graph": 50, "document": 50, "inverted_index": 50}
+AUX_FORMS = ("graph", "document", "inverted_index")   # generated for key sets and drill, never for an aggregate
 NON_DATA = ("surface:", "note:", "folder:", "dimval:", "proposal:")
 _seq = {"n": 0}
 
@@ -233,10 +243,14 @@ def _kind_attrs(conn, kind):
 
 def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="internal"):
     """Generate the physical surfaces and register their coverage contracts (as proposed: a witness must pass first).
-    rollup: (name, measure_field, [dimension fields])."""
+    rollup: (name, measure_field, [dimension fields]). dim_kind may be a list: every kind gets its own tall partition,
+    and the first is the one the wide surfaces pivot beside the fact."""
     rev = data_revision(conn)
+    all_dims = [dim_kind] if isinstance(dim_kind, str) else list(dim_kind)
+    dim_kind = all_dims[0]
     fa, da = _kind_attrs(conn, fact_kind), _kind_attrs(conn, dim_kind)
-    for kind in (fact_kind, dim_kind):
+    other = [a for kk in all_dims[1:] for a in _kind_attrs(conn, kk)]
+    for kind in [fact_kind] + all_dims:
         t = "sx_tall_" + kind
         conn.execute("DROP TABLE IF EXISTS " + t)
         conn.execute("CREATE TABLE %s AS SELECT * FROM store WHERE entity LIKE '%s:%%'" % (t, kind))
@@ -259,8 +273,8 @@ def build_surfaces(conn, fact_kind, dim_kind, rollup, learned_at, audience="inte
     both = "%s|%s" % (fact_kind, dim_kind)
     surf = [
         ("surface:tall", "S0", "tall", "store", "*", "*", "live", "both", "approved", "yes", "restricted", "", "passed"),
-        ("surface:tall_by_kind", "S1", "tall_partitioned", "sx_tall_%s|sx_tall_%s" % (fact_kind, dim_kind), "|".join(fa + da),
-         both, str(rev), "both", "approved", "yes", audience, "", "proposed"),
+        ("surface:tall_by_kind", "S1", "tall_partitioned", "|".join("sx_tall_" + kk for kk in [fact_kind] + all_dims),
+         "|".join(fa + da + other), "|".join([fact_kind] + all_dims), str(rev), "both", "approved", "yes", audience, "", "proposed"),
         ("surface:wide_view", "S2", "wide_view", "sv_wide_%s|sv_wide_%s" % (fact_kind, dim_kind), "|".join(fa + da), both,
          "live", "current", "approved", "yes", audience, single, "proposed"),
         ("surface:wide_table", "S3", "materialized", "sm_wide_%s|sm_wide_%s" % (fact_kind, dim_kind), "|".join(fa + da), both,
@@ -329,6 +343,11 @@ def _assumption_broken(conn, assumes):
                              " GROUP BY entity, attr HAVING COUNT(*) > 1 LIMIT 1", (kind + ":%",)).fetchone()
             if r:
                 return "assumes one %s per %s, but %s has %d" % (r[1], kind, r[0], r[2])
+        elif what == "undated":
+            r = conn.execute("SELECT entity, attr FROM current WHERE entity LIKE ? AND approval='approved'"
+                             " AND (valid_from IS NOT NULL OR valid_to IS NOT NULL) LIMIT 1", (kind + ":%",)).fetchone()
+            if r:
+                return "assumes %s rows carry no validity spans, but %s's %s now has one" % (kind, r[0], r[1])
         elif what == "~spans":
             spans = {}
             for ent, attr, vf, vt in conn.execute("SELECT entity, attr, valid_from, valid_to FROM current WHERE entity LIKE ?"
@@ -347,6 +366,8 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     """Why a surface can or can't answer this request, from its coverage contract alone (computed, never declared)."""
     if s["approval"] != "approved":
         return "contract not approved"
+    if s["form"] in AUX_FORMS:
+        return "a %s surface serves key sets and drill-down, not aggregates" % s["form"]
     if s["form"] == "intake":
         return None if req.get("explore") else "intake is unvalidated: exploration only, never a governed answer"
     if req.get("explore"):
@@ -378,12 +399,20 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
     if broken:
         return "shape changed: " + broken
     covers = set((s["covers"] or "").split("|"))
-    if s["form"] == "star" and any(f["entity_kind"] != fields[req["measures"][0]]["entity_kind"] for f in fields.values()):
-        anchor = fields[req["measures"][0]]["period_anchor"]
-        if s.get("star_anchor") != anchor:
-            return "star picked each dimension row on %s; this measure is dated by %s" % (s.get("star_anchor"), anchor)
     if s["form"] == "rollup" and req.get("_keyset"):
         return "a rollup has no keys, so a key set can't filter it"
+    series_req = any((f["source_attr"] or "").startswith("@") for f in fields.values())
+    if series_req and s["form"] not in ("tall", "tall_partitioned", "timeseries"):
+        return "not a time series: it has no entity-month rows"
+    if s["form"] == "timeseries" and not series_req:
+        return "a time-series surface answers entity-month questions only"
+    held_kinds = set((s["covers_kinds"] or "*").split("|"))
+    if "*" not in held_kinds and not req.get("_kinds", set()) <= held_kinds:
+        return "doesn't hold %s rows" % ", ".join(sorted(req["_kinds"] - held_kinds))
+    if s["form"] in ("star", "obt") and any(f["entity_kind"] != fields[req["measures"][0]]["entity_kind"] for f in fields.values()):
+        anchor = fields[req["measures"][0]]["period_anchor"]
+        if s.get("star_anchor") != anchor:
+            return "%s picked each dimension row on %s; this measure is dated by %s" % (s["form"], s.get("star_anchor"), anchor)
     if s["form"] == "rollup":
         m = fields[req["measures"][0]] if len(req["measures"]) == 1 else None
         need = set(req["measures"]) | set(req.get("dimensions", [])) | set(req.get("filters", {}))
@@ -397,6 +426,41 @@ def _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs):
         if not need <= covers:
             return "doesn't cover %s" % ", ".join(sorted(need - covers))
     return None
+
+
+def _series(conn, kind):
+    """A kind's time-series declaration on its kind: row: which attribute makes an entity count in a month, and the
+    calendar window. Read by every surface, so the tall table and a generated series agree on what a month is."""
+    r = {x["attr"][len(P):]: x["value"] for x in _rows(conn, "SELECT attr, value FROM current WHERE entity = ? AND approval = 'approved'",
+                                                        ("kind:" + kind,))}
+    if "series_on" not in r:
+        return None
+    first, last = r["series_window"].split("|")
+    return {"on": r["series_on"], "first": first, "last": last}
+
+
+def join_paths(conn, start, goal, max_hops=4):
+    """Every chain of approved join edges from one entity kind to another that visits no kind twice (a star is one
+    hop, a snowflake several). All of them, not only the shortest: a second route of any length is an ambiguity the
+    planner must refuse, never a tie it breaks by length. Each hop: from, to, join_from (the attribute on `from` that
+    names the `to` entity) and cardinality."""
+    edges = _rows(conn, "SELECT from_entity, to_entity, join_from, cardinality FROM sem_edges WHERE kind = ? AND approval = 'approved'",
+                  (P + "joins",))
+    found = []
+
+    def walk(here, pth, seen):
+        if len(pth) >= max_hops:
+            return
+        for e in edges:
+            to = e["to_entity"][5:]
+            if e["from_entity"] == "kind:" + here and to not in seen:
+                hop = {"from": here, "to": to, "join_from": e["join_from"], "cardinality": e["cardinality"]}
+                if to == goal:
+                    found.append(pth + [hop])
+                else:
+                    walk(to, pth + [hop], seen | {to})
+    walk(start, [], {start})
+    return sorted(found, key=len)
 
 
 def _resolve(conn, name):
@@ -424,6 +488,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
                                                 "detail": "use synthetic_preview() for proposed definitions"}]}
         out["status"] = "refused: previews use synthetic_preview()"
         return _finish(conn, out, record)
+    hits = _resolve(conn, req["measures"][0]) if req.get("measures") else []
+    if len(hits) == 1 and (field(conn, hits[0]) or {}).get("aggregation") == "ratio":   # a ratio across kinds: stitch its parts
+        return stitch(conn, dict(req, measures=[hits[0]] + req["measures"][1:]), record)
     if _witness:
         req["_witness"] = True   # internal only: set by the witness runner, never read from a caller's request
     out = {"request": {k2: v for k2, v in req.items() if not k2.startswith("_")}, "steps": steps}
@@ -481,6 +548,12 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
         if f["role"] != "measure" and n in req["measures"]:
             step("Q2 admit", "refused", "%s is a %s, not a measure" % (n, f["role"]), "sem_fields", "role")
             return stop("refused: not a measure")
+    m0 = fields[req["measures"][0]]
+    for n, f in fields.items():
+        if (f["source_attr"] or "").startswith("@") and not ((m0["source_attr"] or "").startswith("@") and f["entity_kind"] == m0["entity_kind"]):
+            step("Q2 admit", "refused", "%s is a calendar key of the %s time series; %s isn't a time-series measure of that kind"
+                 % (n, f["entity_kind"], m0["field"]), "sem_fields", "series keys need a series measure")
+            return stop("refused: series key without a series measure")
     shape = req.get("shape", "table")
     if shape in ("tree", "flow"):
         m = fields[req["measures"][0]]
@@ -506,20 +579,25 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     fact = fields[req["measures"][0]]["entity_kind"]
     if req.get("keyset"):
         kinds.add(req["keyset"]["kind"])   # a key set on another kind needs the same single, non-fanning path
-    joins = {}
-    for kind in kinds - {fact}:
-        e = _rows(conn, "SELECT * FROM sem_edges WHERE kind = ? AND from_entity = ? AND to_entity = ? AND approval = 'approved'",
-                  (P + "joins", "kind:" + fact, "kind:" + kind))
-        if len(e) != 1:
-            step("Q4 path", "refused", "%d approved paths from %s to %s" % (len(e), fact, kind), "sem_edges", "exactly one path")
+    joins, paths = {}, {}
+    for kind in sorted(kinds - {fact}):
+        found = join_paths(conn, fact, kind)
+        if len(found) != 1:
+            step("Q4 path", "refused", "%d approved paths from %s to %s%s" % (len(found), fact, kind, ": " + "; ".join(
+                " -> ".join("%s on %s" % (h["to"], h["join_from"]) for h in pth) for pth in found) if found else ""), "sem_edges",
+                 "exactly one path")
             return stop("refused: no single join path")
-        if e[0]["cardinality"] not in ("many_to_one", "one_to_one"):
-            step("Q4 path", "refused", "%s to %s is %s: it would fan out the measure" % (fact, kind, e[0]["cardinality"]),
+        if any(h["cardinality"] not in ("many_to_one", "one_to_one") for h in found[0]):
+            bad = [h for h in found[0] if h["cardinality"] not in ("many_to_one", "one_to_one")][0]
+            step("Q4 path", "refused", "%s to %s is %s: it would fan out the measure" % (bad["from"], bad["to"], bad["cardinality"]),
                  "sem_edges", "fan and chasm traps")
             return stop("refused: fan-out")
-        joins[kind] = e[0]["join_from"]
-    step("Q4 path", "pass", "; ".join("%s -> %s on %s (many_to_one)" % (fact, kk, v) for kk, v in joins.items()) or "one entity kind",
-         "sem_edges", "fan and chasm traps")
+        paths[kind] = found[0]
+        joins[kind] = found[0][0]["join_from"]   # the fact's own attribute that starts the path
+    req["_paths"] = paths
+    req["_kinds"] = kinds | {h["to"] for pth in paths.values() for h in pth}   # every kind a path passes through is read
+    step("Q4 path", "pass", "; ".join("%s -> %s" % (fact, " -> ".join("%s on %s" % (h["to"], h["join_from"]) for h in pth))
+                                      for pth in paths.values()) or "one entity kind", "sem_edges", "fan and chasm traps")
     # Q5 pairings
     names = set(fields)
     for p in _rows(conn, "SELECT * FROM sem_pairings WHERE approval = 'approved'"):
@@ -553,7 +631,9 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
     if _gate_only:
         return stop("gate passed (no surface chosen, nothing read)")
     # Q7 choose surface
-    need_attrs = {f["source_attr"] for f in fields.values()} | set(joins.values()) | {fields[req["measures"][0]]["period_anchor"]}
+    need_attrs = ({f["source_attr"] for f in fields.values()} | {h["join_from"] for pth in paths.values() for h in pth}
+                  | {fields[req["measures"][0]]["period_anchor"]})
+    need_attrs = {a for a in need_attrs if a and not a.startswith("@")}   # '@' sources are calendar keys, not attributes
     alts = []
     for s in _rows(conn, "SELECT * FROM sem_surfaces"):
         why = _eligible(conn, s, req, fields, rev_k, rev_now, need_attrs)
@@ -687,7 +767,8 @@ def _versions(conn, known_at, audience):
 def definition_revision(conn):
     """The newest dictionary or semantic-model row (definitions are read as current: a stated draft limit)."""
     return conn.execute("SELECT IFNULL(MAX(stmt_id), 0) FROM store WHERE entity LIKE 'term:%' OR entity LIKE 'field:%'"
-                        " OR entity LIKE 'edge:%' OR entity LIKE 'note:%' OR entity LIKE 'surface:%'").fetchone()[0]
+                        " OR entity LIKE 'edge:%' OR entity LIKE 'note:%' OR entity LIKE 'surface:%'"
+                        " OR entity LIKE 'kind:%'").fetchone()[0]
 
 
 def _finish(conn, out, record):
@@ -726,26 +807,104 @@ def _compile(conn, s, req, fields, joins, known_at):
         return sql, args
     fact = fields[meas[0]]["entity_kind"]
     anchor_attr = fields[meas[0]]["period_anchor"]
+    paths = req.get("_paths") or {kk: [{"from": fact, "to": kk, "join_from": v, "cardinality": "many_to_one"}] for kk, v in joins.items()}
+    series = _series(conn, fact) if any((fields[m]["source_attr"] or "").startswith("@") for m in meas) else None
+    special = {}   # '@' sources: the calendar month and the entity-month key of a time-series fact
     if s["form"] in ("tall", "tall_partitioned", "intake"):
         if s["form"] == "intake":
             base = "(SELECT entity, attr, value, valid_from, valid_to FROM intake)"
             fbase = mbase = base
         else:
             asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k) AND approval = 'approved'"
-            src = s["sql_object"].split("|")
-            fbase = "(SELECT * FROM %s WHERE %s)" % ("store" if s["form"] == "tall" else src[0], asof)
-            mbase = "(SELECT * FROM %s WHERE %s)" % ("store" if s["form"] == "tall" else src[1], asof)
-        frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f" % (fbase, fact)
+            if s["form"] == "tall":
+                fsrc = msrc = "store"
+            else:   # one table per kind, named sx_tall_<kind>: the fact's own, and the rest unioned for hops
+                by_kind = {t[len("sx_tall_"):]: t for t in s["sql_object"].split("|")}
+                fsrc = by_kind[fact]
+                msrc = "(%s)" % " UNION ALL ".join("SELECT * FROM %s" % t for kk, t in sorted(by_kind.items()) if kk != fact)
+            fbase = "(SELECT * FROM %s WHERE %s)" % (fsrc, asof)
+            mbase = "(SELECT * FROM %s WHERE %s)" % (msrc, asof)
+        if series:
+            # A time-series fact: one row per entity and calendar month in which it holds the series attribute.
+            cal = ("(WITH RECURSIVE cal(m) AS (SELECT '%s-01' UNION ALL SELECT date(m, '+1 month') FROM cal WHERE m < '%s-01')"
+                   " SELECT m FROM cal)" % (series["first"], series["last"]))
+            over = "(x.valid_from IS NULL OR x.valid_from < date(c.m, '+1 month')) AND (x.valid_to IS NULL OR x.valid_to > c.m)"
+            frm = ("(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f JOIN %s c ON EXISTS (SELECT 1 FROM %s x WHERE"
+                   " x.entity = f.entity AND x.attr = '%s' AND %s)" % (fbase, fact, cal, fbase, series["on"], over))
 
-        def fcol(a):
-            return "(SELECT value FROM %s x WHERE x.entity = f.entity AND x.attr = '%s')" % (fbase, a)
+            def fcol(a):
+                cond = "FROM %s x WHERE x.entity = f.entity AND x.attr = '%s' AND %s" % (fbase, a, over)
+                return "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
+            special = {"@month": "substr(c.m, 1, 7)", "@entity_month": "f.entity || '|' || substr(c.m, 1, 7)"}
+        else:
+            frm = "(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f" % (fbase, fact)
+
+            def fcol(a):
+                return "(SELECT value FROM %s x WHERE x.entity = f.entity AND x.attr = '%s')" % (fbase, a)
+
+        def hop(key, a):   # one step along a relationship, valid on the measure's anchor date; two answers are a conflict
+            at = fcol(anchor_attr) if anchor_attr and not series else None
+            when = (" AND (y.valid_from IS NULL OR y.valid_from <= %s) AND (y.valid_to IS NULL OR %s < y.valid_to)" % (at, at)) if at else ""
+            cond = "FROM %s y WHERE y.entity = %s AND y.attr = '%s'%s" % (mbase, key, a, when)
+            return "(SELECT value %s)" % cond, "(SELECT COUNT(*) %s) > 1" % cond
+
+        def key_expr(kind):
+            pth = paths[kind]
+            key, conflicts = fcol(pth[0]["join_from"]), []
+            for h in pth[1:]:
+                key, c = hop(key, h["join_from"])
+                conflicts.append(c)
+            return key, conflicts
 
         def kcol(kind, a):
-            key, at = fcol(joins[kind]), fcol(anchor_attr)
-            cond = ("FROM %s y WHERE y.entity = %s AND y.attr = '%s' AND (y.valid_from IS NULL OR y.valid_from <= %s)"
-                    " AND (y.valid_to IS NULL OR %s < y.valid_to)" % (mbase, key, a, at, at))
-            val = "(CASE WHEN (SELECT COUNT(*) %s) > 1 THEN '(conflict)' ELSE (SELECT value %s) END)" % (cond, cond)
-            return val, "SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a)
+            key, conflicts = key_expr(kind)
+            val, c = hop(key, a)
+            return ("(CASE WHEN %s THEN '(conflict)' ELSE %s END)" % (" OR ".join(conflicts + [c]), val),
+                    "SELECT 1 FROM %s z WHERE z.entity = %s AND z.attr = '%s'" % (mbase, key, a))
+        ent_f = "f.entity"
+    elif s["form"] == "timeseries":
+        frm = "%s f" % s["sql_object"]
+
+        def fcol(a):
+            return 'f."%s"' % a
+        special = {"@month": "f.month", "@entity_month": "f.entity || '|' || f.month"}
+
+        def key_expr(kind):
+            return fcol(paths[kind][0]["join_from"]), []
+
+        def kcol(kind, a):
+            raise ValueError("a time-series surface carries no joins")
+        ent_f = "f.entity"
+    elif s["form"] == "snowflake":
+        tables = dict(t.split("=") for t in s["sql_object"].split("|"))   # kind=table, the fact first
+        frm = "%s f" % tables[fact]
+
+        def fcol(a):
+            return 'f."%s"' % a
+
+        def key_expr(kind):
+            pth = paths[kind]
+            key = fcol(pth[0]["join_from"])
+            for h in pth[1:]:
+                key = '(SELECT d."%s" FROM %s d WHERE d.entity = %s)' % (h["join_from"], tables[h["from"]], key)
+            return key, []
+
+        def kcol(kind, a):
+            key = key_expr(kind)[0]
+            return ('(SELECT d."%s" FROM %s d WHERE d.entity = %s)' % (a, tables[kind], key),
+                    'SELECT 1 FROM %s z WHERE z.entity = %s AND z."%s" IS NOT NULL' % (tables[kind], key, a))
+        ent_f = "f.entity"
+    elif s["form"] == "obt":
+        frm = "%s f" % s["sql_object"]
+
+        def fcol(a):
+            return 'f."%s"' % a
+
+        def key_expr(kind):
+            return 'f."%s._key"' % kind, []
+
+        def kcol(kind, a):
+            return 'f."%s.%s"' % (kind, a), 'SELECT 1 WHERE f."_has_%s.%s" = 1' % (kind, a)
         ent_f = "f.entity"
     elif s["form"] == "star":
         ft, mt = s["sql_object"].split("|")
@@ -753,6 +912,9 @@ def _compile(conn, s, req, fields, joins, known_at):
 
         def fcol(a):
             return 'f."%s"' % a
+
+        def key_expr(kind):
+            return fcol(joins[kind]), []
 
         def kcol(kind, a):
             val = ("(CASE WHEN f._dim_state = 'conflict' THEN '(conflict)' ELSE (SELECT d.\"%s\" FROM %s d WHERE d.dim_sk = f.dim_sk) END)"
@@ -766,6 +928,9 @@ def _compile(conn, s, req, fields, joins, known_at):
         def fcol(a):
             return 'f."%s"' % a
 
+        def key_expr(kind):
+            return fcol(joins[kind]), []
+
         def kcol(kind, a):
             key, at = fcol(joins[kind]), fcol(anchor_attr)
             cond = ("FROM %s m WHERE m.entity = %s AND (m.valid_from IS NULL OR m.valid_from <= %s) AND (m.valid_to IS NULL OR %s < m.valid_to)"
@@ -777,9 +942,10 @@ def _compile(conn, s, req, fields, joins, known_at):
     def col(n):
         f = fields[n]
         if f["entity_kind"] == fact:
-            return fcol(f["source_attr"]), ent_f, None
+            src = f["source_attr"]
+            return (special[src] if src in special else fcol(src)), ent_f, None
         val, elsewhere = kcol(f["entity_kind"], f["source_attr"])
-        return val, fcol(joins[f["entity_kind"]]), elsewhere
+        return val, key_expr(f["entity_kind"])[0], elsewhere
 
     inner = []
     for d in dims:
@@ -800,7 +966,7 @@ def _compile(conn, s, req, fields, joins, known_at):
     where = ['"_f%d" = :f%d' % (i, i) for i in range(len(req["filters"]))]
     if req.get("_keyset"):
         kk = req["_keyset"]
-        inner.append('%s AS "_key"' % (ent_f if kk["via"] is None else fcol(kk["via"])))
+        inner.append('%s AS "_key"' % (ent_f if kk["kind"] == fact else key_expr(kk["kind"])[0]))
         where.append('"_key" IN (SELECT entity FROM %s)' % kk["table"])
     sql = "SELECT %s FROM (SELECT %s FROM %s) q%s%s ORDER BY %s" % (
         ", ".join(outer), ", ".join(inner), frm, " WHERE " + " AND ".join(where) if where else "",
@@ -810,7 +976,7 @@ def _compile(conn, s, req, fields, joins, known_at):
 
 # ---------------------------------------------------------------- the hybrid: Boolean key sets and a star
 
-_TOK = re.compile(r"\s*(\(|\)|!=|<=|>=|=|<|>|\band\b|\bor\b|\bnot\b|\bin\b|[A-Za-z_][\w.:-]*\s*\((?:[^()]*)\)|[^\s()=<>!]+)")
+_TOK = re.compile(r'\s*("[^"]*"|\(|\)|!=|<=|>=|=|<|>|\band\b|\bor\b|\bnot\b|\bin\b|[A-Za-z_][\w.:-]*\s*\((?:[^()]*)\)|[^\s()=<>!]+)')
 _ks_seq = {"n": 0}
 
 
@@ -820,18 +986,22 @@ def _tokens(expr):
         m = _TOK.match(expr, pos)
         if not m or m.end() == pos:
             raise ValueError("can't read the expression at: %r" % expr[pos:pos + 20])
-        out.append(m.group(1).strip())
+        t = m.group(1).strip()
+        out.append(t[1:-1] if len(t) > 1 and t[0] == t[-1] == '"' else t)   # a quoted value may hold spaces
         pos = m.end()
         while pos < len(expr) and expr[pos].isspace():
             pos += 1
     return out
 
 
-def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
+def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, _use=None):
     """A Boolean key filter on the tall side: which `kind` keys have, or lack, values or metadata. Atoms:
         has(attr)  lacks(attr)  held(attr)  attr = v  attr != v  attr < v (also <=, >, >=)  attr in (a|b|c)
         origin(attr) = observed|inferred|inherited|supplied   approval(attr) = approved|proposed
         anyattr(metakey=value)   e.g. anyattr(unit=USD): keys with any attribute whose dictionary entry says so
+        via(step/step/attr) = v   (or != < <= > >=) a path through relationships: 'a' follows this kind's key attribute a forwards, '~a'
+            follows another kind's key attribute a backwards to here; the last part is compared. Without '= v', every
+            part is a step and the atom keeps keys that reach anything, e.g. via(~prior_version): later adjusted.
     combined with and, or, not and parentheses. Evaluated as of `known_at` (and on `valid_on`, if given) with set
     operations (INTERSECT, UNION, EXCEPT), so 'lacks' and 'not' are exact on a tall store. Every attribute an atom
     reads must be readable by the audience (deny by default). Returns the key set as a temp table, its count and the
@@ -844,7 +1014,11 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
     any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
     every = "SELECT DISTINCT entity FROM %s" % base
     args = {"k": known_at, "v": valid_on}
-    attrs, atoms, flags = set(), [], {}
+    attrs, atoms, flags, path_attrs, served = set(), [], {}, [], {"tall"}
+    graph = (_use == "graph") or (_use is None and _aux(conn, "graph", known_at, audience, valid_on) is not None)
+    index = (_use == "inverted_index") or (_use is None and _aux(conn, "inverted_index", known_at, audience, valid_on) is not None)
+    if valid_on:
+        graph = index = False   # the generated graph and index hold every validity span
     try:
         toks = _tokens(expr)
     except ValueError as e:
@@ -869,9 +1043,11 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
 
     def atom():
         tok = take()
-        m = re.match(r"^(has|lacks|held|origin|approval|anyattr)\s*\((.*)\)$", tok, re.I)
+        m = re.match(r"^(has|lacks|held|origin|approval|anyattr|via)\s*\((.*)\)$", tok, re.I)
         if m:
             fn, arg = m.group(1).lower(), m.group(2).strip()
+            if fn == "via":
+                return via(tok, arg)
             if fn == "anyattr":
                 key, val = [x.strip() for x in arg.split("=", 1)]
                 # Codex 928: resolve which attributes the metadata selects, so the audience check covers them
@@ -913,15 +1089,68 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
             while peek() != ")":
                 vals += [v for v in take().split("|") if v]
             take()
-            sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IN (%s)" % (base, param(attr), ", ".join(param(v) for v in vals))
+            if index:
+                served.add("inverted_index")
+                sql = "SELECT DISTINCT entity FROM si_values WHERE kind = %s AND attr = %s AND value IN (%s)" % (
+                    param(kind), param(attr), ", ".join(param(v) for v in vals))
+            else:
+                sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND value IN (%s)" % (base, param(attr), ", ".join(param(v) for v in vals))
             atoms.append(("%s in (%s)" % (attr, "|".join(vals)), sql))
             return sql
         if op not in ("=", "!=", "<", "<=", ">", ">="):
             raise ValueError("unknown operator %r" % op)
         ph = param(take())
         c, v = typed(attr, ph)
-        sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s %s %s" % (base, param(attr), c, op, v)
+        if index and op == "=" and c == "value":
+            served.add("inverted_index")
+            sql = "SELECT DISTINCT entity FROM si_values WHERE kind = %s AND attr = %s AND value = %s" % (param(kind), param(attr), ph)
+        else:
+            sql = "SELECT DISTINCT entity FROM %s WHERE attr = %s AND %s %s %s" % (base, param(attr), c, op, v)
         atoms.append(("%s %s %s" % (attr, op, toks[pos["i"] - 1]), sql))
+        return sql
+
+    def via(tok, arg):
+        parts = [x.strip() for x in arg.split("/") if x.strip()]
+        final = want = None
+        op = "="
+        if peek() in ("=", "!=", "<", "<=", ">", ">="):
+            op = take()
+            want = take()
+            final = parts.pop()
+            tok = "%s %s %s" % (tok, op, want)
+        if not parts:
+            raise ValueError("via() needs at least one step")
+        edges = _rows(conn, "SELECT from_entity, to_entity, join_from FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",))
+        cur, hops = kind, []
+        for st in parts:
+            back, a = st.startswith("~"), st.lstrip("~")
+            hit = [e for e in edges if e["join_from"] == a and (e["to_entity"] if back else e["from_entity"]) == "kind:" + cur]
+            if len(hit) != 1:
+                raise ValueError("via: %d relationships for step %s from %s" % (len(hit), st, cur))
+            nxt = (hit[0]["from_entity"] if back else hit[0]["to_entity"])[5:]
+            path_attrs.append((a, nxt if back else cur))   # the kind that holds the key attribute
+            hops.append((back, a, cur, nxt))
+            cur = nxt
+        tall = "(SELECT * FROM store WHERE %s AND approval = 'approved')" % asof
+        if final:
+            path_attrs.append((final, cur))
+            c, v = typed(final, param(want))
+            target = "SELECT DISTINCT entity FROM %s WHERE entity LIKE %s AND attr = %s AND %s %s %s" % (
+                tall, param(cur + ":%"), param(final), c, op, v)
+        else:
+            target = None
+        if graph:
+            served.add("graph")
+        edge_src = "g_edges" if graph else "(SELECT entity AS src, attr, value AS dst FROM %s WHERE value IS NOT NULL)" % tall
+        for back, a, frm, to in reversed(hops):   # walk back from the target to this kind's keys
+            if back:   # to.a names a frm entity
+                target = "SELECT DISTINCT dst AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
+                    edge_src, param(a), param(to + ":%"), " AND src IN (%s)" % target if target else "")
+            else:      # frm.a names a to entity
+                target = "SELECT DISTINCT src AS entity FROM %s WHERE attr = %s AND src LIKE %s%s" % (
+                    edge_src, param(a), param(frm + ":%"), " AND dst IN (%s)" % target if target else "")
+        sql = "SELECT * FROM (%s) INTERSECT %s" % (target, every)
+        atoms.append((tok, sql))
         return sql
 
     def factor():
@@ -956,8 +1185,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
             raise ValueError("unexpected %r" % toks[pos["i"]])
     except (ValueError, IndexError) as e:
         return {"status": "can't read the expression: %s" % e, "kind": kind, "expr": expr}
-    for a in sorted(attrs):   # audience before anything runs: every attribute an atom reads must be readable
-        fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (a, kind))
+    for a, kk in sorted({(a, kind) for a in attrs} | set(path_attrs)):   # audience before anything runs: every attribute read
+        fl = _rows(conn, "SELECT field, sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?", (a, kk))
         sens = [f["sensitivity"] for f in fl if f["sensitivity"]]
         if not sens:
             return {"status": "'%s' has no field with a sensitivity: deny by default" % a, "kind": kind, "expr": expr}
@@ -970,7 +1199,8 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None):
     total = conn.execute("SELECT COUNT(*) FROM (%s)" % every, args).fetchone()[0]
     counts = [{"atom": a, "count": conn.execute("SELECT COUNT(*) FROM (%s)" % q, args).fetchone()[0]} for a, q in atoms]
     sample = [r[0] for r in conn.execute("SELECT entity FROM %s ORDER BY entity LIMIT 10" % table)]
-    return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts, "attrs": sorted(attrs),
+    return {"status": "ok", "kind": kind, "expr": expr, "count": n, "of": total, "atoms": counts,
+            "attrs": sorted(attrs | {a for a, _ in path_attrs}), "served_by": " + ".join(sorted(served)),
             "sample": sample, "table": table, "sql": sql, "exploration": bool(flags.get("exploration")),
             "label": "exploration key set (reads proposed provenance)" if flags.get("exploration") else "governed key set (tall side)",
             "universe": "approved %s rows as of %s%s; 'lacks' and 'not' are relative to the keys with at least one approved row"
@@ -1054,6 +1284,457 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
         ("assumes", "%s.*|%s.~spans" % (fact_kind, dim_kind)), ("star_anchor", anchor_attr), ("witness", "proposed"))]
     admit_rows(conn, _next("star"), rows, learned_at, origin="observed", source="star-generator")
     return rev
+
+
+# ---------------------------------------------------------------- polyglot: every architecture generated from the tall table
+#
+# One tall table is the source of truth. Each builder below generates one more architecture from it, registers a
+# coverage contract (proposed until a witness against S0 passes for this build) and is read by the same planner:
+#   snowflake        normalized dimensions, one table per kind, chained by keys (multi-hop paths)
+#   obt              one big table: the fact with chosen columns of every related kind resolved at build
+#   timeseries       one row per entity and calendar month (member-months), from validity spans
+#   graph            every key-valued attribute as an edge (src, attr, dst), for path atoms in key sets: via(...)
+#   inverted_index   attr -> value -> entity, for equality atoms in key sets
+#   document         one nested JSON document per claim (its versions chain, member, provider, practice), for drill
+# There is no cube: a rollup is just one more witnessed aggregate surface.
+
+def _approved(conn, kind):
+    """kind's approved current rows as entity -> attr -> [(value, valid_from, valid_to)]."""
+    out = {}
+    for e, a, v, vf, vt in conn.execute("SELECT entity, attr, value, valid_from, valid_to FROM current WHERE entity LIKE ?"
+                                        " AND approval = 'approved' ORDER BY stmt_id", (kind + ":%",)):
+        out.setdefault(e, {}).setdefault(a, []).append((v, vf, vt))
+    return out
+
+
+def _valid_on(vf, vt, at):
+    """The tall hop's test, in Python: valid_from <= at < valid_to, open ends allowed; no date means only undated rows."""
+    return (vf is None or (at is not None and vf <= at)) and (vt is None or (at is not None and at < vt))
+
+
+def _register(conn, name, contract, learned_at, source):
+    rows = [("surface:" + name, kk, v) for kk, v in contract.items()]
+    admit_rows(conn, _next(name), rows + [("surface:" + name, "witness", "proposed")], learned_at, origin="observed", source=source)
+
+
+def _pivot_table(conn, table, kind):
+    attrs = _kind_attrs(conn, kind)
+    cols = ", ".join("MAX(CASE WHEN attr='%s' THEN value END) AS \"%s\"" % (a, a) for a in attrs)
+    conn.execute("DROP TABLE IF EXISTS " + table)
+    conn.execute("CREATE TABLE %s AS SELECT entity, %s FROM current WHERE entity LIKE '%s:%%' AND approval='approved' GROUP BY entity"
+                 % (table, cols, kind))
+    conn.execute("CREATE INDEX %s_e ON %s (entity)" % (table, table))
+    return attrs
+
+
+def build_snowflake(conn, fact_kind, kinds, learned_at, audience="internal"):
+    """A snowflake: one table per kind, each dimension keyed to the next (claim -> provider -> practice). Only for kinds
+    with no validity spans, which the contract assumes (kind.undated) so a later dated row retires it."""
+    rev = data_revision(conn)
+    tables, covers = {}, []
+    for kind in [fact_kind] + list(kinds):
+        tables[kind] = "sf_" + kind
+        covers += _pivot_table(conn, tables[kind], kind)
+    _register(conn, "snowflake", {
+        "tier": "S3", "form": "snowflake", "sql_object": "|".join("%s=%s" % kv for kv in tables.items()), "covers": "|".join(covers),
+        "covers_kinds": "|".join(tables), "built_at": str(rev), "clocks": "current", "approval_filter": "approved", "keeps_holds": "yes",
+        "audience": audience, "assumes": "|".join(["%s.*" % kk for kk in tables] + ["%s.undated" % kk for kk in kinds])},
+        learned_at, "snowflake-generator")
+    return rev
+
+
+def build_obt(conn, fact_kind, columns, anchor_attr, learned_at, audience="internal", name="obt"):
+    """One big table: every fact row with the chosen attributes of each related kind already resolved along its single
+    join path, on the row valid at the anchor date (like the star, chosen once at build). columns: {kind: [attrs]}.
+    Column names: the fact's own attributes, "kind.attr", "_has_kind.attr" (the entity has it at some date) and
+    "kind._key". Two valid values are stored as '(conflict)', never one picked."""
+    rev = data_revision(conn)
+    facts = _approved(conn, fact_kind)
+    fa = _kind_attrs(conn, fact_kind)
+    paths, data = {}, {}
+    for kind in columns:
+        found = join_paths(conn, fact_kind, kind)
+        if len(found) != 1:
+            raise k.Refusal(["one big table: %d paths from %s to %s" % (len(found), fact_kind, kind)])
+        paths[kind] = found[0]
+        for h in found[0]:
+            data.setdefault(h["to"], _approved(conn, h["to"]))
+    cols = list(fa) + [c for kind, attrs in columns.items() for a in attrs for c in ("%s.%s" % (kind, a), "_has_%s.%s" % (kind, a))]
+    cols += ["%s._key" % kind for kind in columns]
+    conn.execute("DROP TABLE IF EXISTS " + name)
+    conn.execute("CREATE TABLE %s (entity TEXT, %s)" % (name, ", ".join('"%s"' % c for c in cols)))
+    out = []
+    for e, by_attr in sorted(facts.items()):
+        row = {a: by_attr[a][0][0] if a in by_attr else None for a in fa}
+        at = row.get(anchor_attr)
+        for kind, attrs in columns.items():
+            pth = paths[kind]
+            key, conflict = row.get(pth[0]["join_from"]), False
+            for h in pth[1:]:
+                vals = [v for v, vf, vt in data[h["from"]].get(key, {}).get(h["join_from"], []) if _valid_on(vf, vt, at)]
+                conflict = conflict or len(vals) > 1
+                key = vals[0] if vals else None
+            row["%s._key" % kind] = key
+            have = data[kind].get(key, {})
+            for a in attrs:
+                vals = [v for v, vf, vt in have.get(a, []) if _valid_on(vf, vt, at)]
+                row["%s.%s" % (kind, a)] = "(conflict)" if conflict or len(vals) > 1 else (vals[0] if vals else None)
+                row["_has_%s.%s" % (kind, a)] = 1 if have.get(a) else 0
+        out.append((e,) + tuple(row[c] for c in cols))
+    conn.executemany("INSERT INTO %s VALUES (%s)" % (name, ",".join("?" * (len(cols) + 1))), out)
+    covers = list(fa) + [a for attrs in columns.values() for a in attrs] + [h["join_from"] for p in paths.values() for h in p]
+    _register(conn, name, {
+        "tier": "S3", "form": "obt", "sql_object": name, "covers": "|".join(sorted(set(covers))),
+        "covers_kinds": "|".join(sorted({fact_kind} | {h["to"] for p in paths.values() for h in p})), "built_at": str(rev),
+        "clocks": "current", "approval_filter": "approved", "keeps_holds": "yes", "audience": audience, "assumes": "%s.*" % fact_kind,
+        "star_anchor": anchor_attr}, learned_at, "obt-generator")
+    return rev
+
+
+def _months(first, last):
+    y, m = int(first[:4]), int(first[5:7])
+    out = []
+    while "%04d-%02d" % (y, m) <= last:
+        out.append("%04d-%02d" % (y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def build_timeseries(conn, kind, learned_at, audience="internal"):
+    """A time series generated from validity spans: one row per entity and calendar month in which the entity holds
+    its series attribute (the kind's series_on row), with every attribute's value overlapping that month ('(conflict)'
+    when two rows overlap). Expanded in Python, independently of the SQL the tall table answers with, so the witness
+    compares two different derivations of the same months."""
+    ser = _series(conn, kind)
+    if not ser:
+        raise k.Refusal(["kind %s declares no series_on and series_window" % kind])
+    rev = data_revision(conn)
+    rows = _approved(conn, kind)
+    attrs = sorted({a for by in rows.values() for a in by})
+    t = "ts_" + kind
+    conn.execute("DROP TABLE IF EXISTS " + t)
+    conn.execute("CREATE TABLE %s (entity TEXT, month TEXT, %s)" % (t, ", ".join('"%s"' % a for a in attrs)))
+    out = []
+    months = _months(ser["first"], ser["last"])
+    for i, m in enumerate(months):
+        start = m + "-01"
+        y, mo = int(m[:4]), int(m[5:7])
+        end = "%04d-%02d-01" % ((y + 1, 1) if mo == 12 else (y, mo + 1))
+
+        def over(spans):
+            return [v for v, vf, vt in spans if (vf is None or vf < end) and (vt is None or vt > start)]
+        for e, by in sorted(rows.items()):
+            if not over(by.get(ser["on"], [])):
+                continue
+            vals = [over(by.get(a, [])) for a in attrs]
+            out.append((e, m) + tuple("(conflict)" if len(v) > 1 else (v[0] if v else None) for v in vals))
+    conn.executemany("INSERT INTO %s VALUES (%s)" % (t, ",".join("?" * (len(attrs) + 2))), out)
+    conn.execute("CREATE INDEX %s_m ON %s (month)" % (t, t))
+    _register(conn, "timeseries_" + kind, {
+        "tier": "S3", "form": "timeseries", "sql_object": t, "covers": "|".join(attrs), "covers_kinds": kind, "built_at": str(rev),
+        "clocks": "current", "approval_filter": "approved", "keeps_holds": "yes", "audience": audience, "assumes": ""},
+        learned_at, "timeseries-generator")
+    return rev
+
+
+def _key_attrs(conn):
+    return sorted({r["join_from"] for r in _rows(conn, "SELECT join_from FROM sem_edges WHERE kind = ? AND approval = 'approved'",
+                                                 (P + "joins",)) if r["join_from"]})
+
+
+def build_graph(conn, learned_at, audience="internal"):
+    """A graph: every key-valued attribute (each approved join's join_from) as an edge src -attr-> dst, indexed both
+    ways, so a key set can walk relationships forwards and backwards: via(~member_key/provider_key/specialty) = X."""
+    rev = data_revision(conn)
+    keys = _key_attrs(conn)
+    conn.execute("DROP TABLE IF EXISTS g_edges")
+    conn.execute("CREATE TABLE g_edges AS SELECT entity AS src, attr, value AS dst FROM current WHERE approval = 'approved'"
+                 " AND value IS NOT NULL AND attr IN (%s)" % ",".join("?" * len(keys)), keys)
+    conn.execute("CREATE INDEX g_edges_fwd ON g_edges (attr, src)")
+    conn.execute("CREATE INDEX g_edges_rev ON g_edges (attr, dst)")
+    kinds = sorted({r[0].split(":")[0] for r in conn.execute("SELECT DISTINCT src FROM g_edges")})
+    _register(conn, "graph", {
+        "tier": "A", "form": "graph", "sql_object": "g_edges", "covers": "|".join(keys), "covers_kinds": "|".join(kinds),
+        "built_at": str(rev), "clocks": "current", "approval_filter": "approved", "keeps_holds": "yes", "audience": audience,
+        "assumes": ""}, learned_at, "graph-generator")
+    return rev
+
+
+def build_value_index(conn, kinds, learned_at, audience="internal"):
+    """An inverted index: (kind, attr, value) -> entity, for the equality and 'in' atoms of a key set."""
+    rev = data_revision(conn)
+    conn.execute("DROP TABLE IF EXISTS si_values")
+    conn.execute("CREATE TABLE si_values (kind TEXT, attr TEXT, value TEXT, entity TEXT)")
+    for kind in kinds:
+        conn.execute("INSERT INTO si_values SELECT ?, attr, value, entity FROM current WHERE entity LIKE ? AND approval = 'approved'"
+                     " AND value IS NOT NULL", (kind, kind + ":%"))
+    conn.execute("CREATE INDEX si_values_kav ON si_values (kind, attr, value)")
+    _register(conn, "value_index", {
+        "tier": "A", "form": "inverted_index", "sql_object": "si_values", "covers": "*", "covers_kinds": "|".join(kinds),
+        "built_at": str(rev), "clocks": "current", "approval_filter": "approved", "keeps_holds": "yes", "audience": audience,
+        "assumes": ""}, learned_at, "index-generator")
+    return rev
+
+
+def _aux(conn, form, known_at, audience, valid_on):
+    """An auxiliary surface of this form that may serve now, or None: approved, witnessed for this very build, built at
+    the current revision and at the cutoff's, wide enough for the audience, and no valid-time question (they hold every
+    span)."""
+    if valid_on:
+        return None
+    rev_now, rev_k = data_revision(conn), data_revision(conn, known_at or "9999-12-31T23:59:59Z")
+    for s in _rows(conn, "SELECT * FROM sem_surfaces WHERE form = ? AND approval = 'approved'", (form,)):
+        of = (s.get("witness_of") or "|0").split("|")
+        if (s["witness"] == "passed" and of[0] == s["built_at"] and int(of[1]) >= MIN_WITNESS and s["built_at"] == str(rev_now)
+                and rev_k == rev_now and AUDIENCE[audience] <= AUDIENCE[s["audience"]]):
+            return s
+    return None
+
+
+def _readable(conn, attr, kind, audience):
+    sens = [f["sensitivity"] for f in _rows(conn, "SELECT sensitivity FROM sem_fields WHERE source_attr = ? AND entity_kind = ?",
+                                              (attr, kind)) if f["sensitivity"]]
+    return bool(sens) and max(AUDIENCE[x] for x in sens) <= AUDIENCE[audience]
+
+
+def _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at=None):
+    """One nested document from the tall table as of known_at: the group's versions in chain order, each with its own
+    attributes and, for every kind reachable by a single path, that entity's attributes valid on the anchor date."""
+    asof = ("learned_at <= ? AND (superseded_at IS NULL OR superseded_at > ?) AND approval = 'approved'")
+    kat = known_at or "9999-12-31T23:59:59Z"
+
+    def rows_of(entity):
+        by = {}
+        for a, v, vf, vt in conn.execute("SELECT attr, value, valid_from, valid_to FROM store WHERE entity = ? AND %s ORDER BY stmt_id" % asof,
+                                         (entity, kat, kat)):
+            by.setdefault(a, []).append((v, vf, vt))
+        return by
+    ents = [r[0] for r in conn.execute("SELECT DISTINCT entity FROM store WHERE entity LIKE ? AND attr = ? AND value = ? AND %s"
+                                       % asof, (kind + ":%", group_attr, group, kat, kat))]
+    if not ents:
+        return None
+    reach = {}
+    for e in _rows(conn, "SELECT DISTINCT substr(to_entity, 6) AS kk FROM sem_edges WHERE kind = ? AND approval = 'approved'", (P + "joins",)):
+        found = join_paths(conn, kind, e["kk"])
+        if len(found) == 1:
+            reach[e["kk"]] = found[0]
+    versions = {}
+    for e in ents:
+        by = rows_of(e)
+        at = by.get(anchor_attr, [(None,)])[0][0]
+        v = {"entity": e, "attrs": {a: x[0][0] for a, x in sorted(by.items())}, "related": {}}
+        for kk, pth in sorted(reach.items()):
+            key = v["attrs"].get(pth[0]["join_from"])
+            for h in pth[1:]:
+                vals = [x for x, vf, vt in rows_of(key).get(h["join_from"], []) if _valid_on(vf, vt, at)] if key else []
+                key = vals[0] if len(vals) == 1 else ("(conflict)" if vals else None)
+            if not key or key == "(conflict)":
+                v["related"][kk] = {"entity": key, "attrs": {}}
+                continue
+            rel = {}
+            for a, spans in sorted(rows_of(key).items()):
+                vals = [x for x, vf, vt in spans if _valid_on(vf, vt, at)]
+                if vals:
+                    rel[a] = vals[0] if len(vals) == 1 else "(conflict)"
+            v["related"][kk] = {"entity": key, "attrs": rel}
+        versions[e] = v
+    order, seen = [], set()
+    heads = sorted(e for e, v in versions.items() if v["attrs"].get(chain_attr) not in versions)
+    for h in heads:   # follow the chain from each head: the version whose chain_attr names this one comes next
+        cur = h
+        while cur and cur not in seen:
+            order.append(cur)
+            seen.add(cur)
+            nxt = sorted(e for e, v in versions.items() if v["attrs"].get(chain_attr) == cur and e not in seen)
+            cur = nxt[0] if nxt else None
+    order += sorted(set(versions) - seen)
+    return {"group": group, "kind": kind, "group_attr": group_attr, "chain_attr": chain_attr, "versions": [versions[e] for e in order]}
+
+
+def build_documents(conn, kind, group_attr, chain_attr, anchor_attr, learned_at, audience="internal"):
+    """Documents: one JSON document per group (a claim and all its versions, chained by chain_attr), each version
+    nesting its member, provider and practice as valid on its anchor date. For drill-down, not aggregates."""
+    rev = data_revision(conn)
+    t = "sd_" + kind
+    conn.execute("DROP TABLE IF EXISTS " + t)
+    conn.execute("CREATE TABLE %s (grp TEXT PRIMARY KEY, doc TEXT)" % t)
+    groups = [r[0] for r in conn.execute("SELECT DISTINCT value FROM current WHERE entity LIKE ? AND attr = ? AND approval = 'approved'"
+                                         " ORDER BY value", (kind + ":%", group_attr))]
+    conn.executemany("INSERT INTO %s VALUES (?, ?)" % t,
+                     [(g, json.dumps(_assemble(conn, kind, group_attr, g, chain_attr, anchor_attr), sort_keys=True)) for g in groups])
+    _register(conn, "documents", {
+        "tier": "A", "form": "document", "sql_object": "%s|%s|%s|%s|%s" % (t, kind, group_attr, chain_attr, anchor_attr),
+        "covers": "*", "covers_kinds": kind, "built_at": str(rev), "clocks": "current", "approval_filter": "approved",
+        "keeps_holds": "yes", "audience": audience, "assumes": ""}, learned_at, "document-generator")
+    return rev
+
+
+def document(conn, group, audience="internal", known_at=None, record=True, _use=None):
+    """Drill into one group (a claim): its nested document from the document surface when that may serve, else
+    assembled from the tall table. Attributes the audience can't read are left out (deny by default: an attribute
+    with no field is left out too), and only their count is reported."""
+    j = Joints(conn, "drill", record, final="D4 receipt")
+    spec = _rows(conn, "SELECT * FROM sem_surfaces WHERE form = 'document'")
+    if not spec:
+        j.step("D1 surface", "refused", "no document surface is defined", "sem_surfaces", "a document shape is declared")
+        return j.finish({"group": group}, "refused: no document shape", _versions(conn, known_at, audience))
+    t, kind, group_attr, chain_attr, anchor_attr = spec[0]["sql_object"].split("|")
+    use = _use or ("document" if _aux(conn, "document", known_at, audience, None) else "tall")
+    if use == "document":
+        r = conn.execute("SELECT doc FROM %s WHERE grp = ?" % t, (group,)).fetchone()
+        doc = json.loads(r[0]) if r else None
+    else:
+        doc = _assemble(conn, kind, group_attr, group, chain_attr, anchor_attr, known_at)
+    j.step("D1 surface", "pass", "surface:documents (%s)" % t if use == "document" else "assembled from the tall table (S0)",
+           t if use == "document" else "store", "witnessed for this build, or S0")
+    if doc is None:
+        j.step("D2 find", "refused", "no %s with %s = %s" % (kind, group_attr, group), "", "exists")
+        return j.finish({"group": group}, "refused: not found", _versions(conn, known_at, audience))
+    withheld = 0
+    for v in doc["versions"]:
+        keep = {a: x for a, x in v["attrs"].items() if _readable(conn, a, kind, audience)}
+        withheld += len(v["attrs"]) - len(keep)
+        v["attrs"] = keep
+        for kk, rel in v["related"].items():
+            keep = {a: x for a, x in rel["attrs"].items() if _readable(conn, a, kk, audience)}
+            withheld += len(rel["attrs"]) - len(keep)
+            rel["attrs"] = keep
+    j.step("D2 find", "pass", "%d versions" % len(doc["versions"]), "", "exists")
+    j.step("D3 audience", "pass", "%d attribute values left out for '%s'" % (withheld, audience), "sem_fields", "deny by default")
+    out = j.finish({"group": group, "audience": audience, "known_at": known_at}, "answered", _versions(conn, known_at, audience))
+    out.update(doc=doc, withheld=withheld, served_by="surface:documents" if use == "document" else "surface:tall")
+    return out
+
+
+def witness_aux(conn, surface, cases, learned_at, audience="restricted"):
+    """The equivalence witness for an auxiliary surface: each case answered both on S0 and on the surface must agree.
+    graph and inverted_index cases are (kind, key-set expression); document cases are group ids."""
+    s = _rows(conn, "SELECT * FROM sem_surfaces WHERE entity = ?", (surface,))[0]
+    bad, n = [], 0
+    for c in cases:
+        if s["form"] == "document":
+            a = document(conn, c, audience=audience, record=False, _use="tall")
+            b = document(conn, c, audience=audience, record=False, _use="document")
+            same = a.get("doc") == b.get("doc")
+        else:
+            a = keyset(conn, c[1], c[0], audience=audience, _use="tall")
+            b = keyset(conn, c[1], c[0], audience=audience, _use=s["form"])
+            if b["status"] != "ok" or s["form"] not in b.get("served_by", ""):
+                continue   # the surface had nothing to do with this case: not evidence
+            same = a["status"] == "ok" and (set(r[0] for r in conn.execute("SELECT entity FROM %s" % a["table"])) ==
+                                            set(r[0] for r in conn.execute("SELECT entity FROM %s" % b["table"])))
+        n += 1
+        if not same:
+            bad.append(c)
+    verdict = "failed" if bad else ("passed" if n >= MIN_WITNESS else "proposed")
+    set_witness(conn, surface, verdict, learned_at, built_at=s["built_at"], applicable=n)
+    return bad
+
+
+def stitch(conn, req, record=True):
+    """A ratio of two measures that live on different kinds (PMPM: paid amount over member months). Each part is
+    answered by the planner on its own cheapest surface; the parts are joined on conformed dimensions. A requested
+    dimension conforms to a part when it reads that part's kind (or a kind it reaches by one path), or when a field of
+    the same role-playing group does (month: service month for claims, coverage month for members)."""
+    req = dict(req)
+    req.setdefault("dimensions", [])
+    req.setdefault("filters", {})
+    req.setdefault("audience", "internal")
+    out = {"request": dict(req), "steps": []}
+
+    def step(joint, result, detail, read="", check=""):
+        out["steps"].append({"joint": joint, "result": result, "detail": detail, "read": read, "check": check})
+
+    def stop(status):
+        out["status"] = status
+        return _finish(conn, out, record)
+    ratio = field(conn, req["measures"][0])
+    if len(req["measures"]) != 1:
+        step("Q1 resolve", "refused", "a ratio is asked on its own", "sem_fields", "one stitched measure")
+        return stop("refused: a ratio is asked on its own")
+    if ratio["sensitivity"] is None or AUDIENCE[ratio["sensitivity"]] > AUDIENCE[req["audience"]]:
+        step("Q1b audience", "refused", "%s is not readable by '%s'" % (ratio["field"], req["audience"]), "sem_fields", "deny by default")
+        return stop("refused: audience")
+    if ratio["approval"] != "approved":
+        step("Q2 admit", "refused", "%s is %s" % (ratio["field"], ratio["approval"]), "sem_fields", "approved meaning")
+        return stop("refused: unapproved definition")
+    of = (_rows(conn, "SELECT value FROM current WHERE entity = ? AND attr = ? AND approval = 'approved'",
+                ("field:" + ratio["field"], P + "ratio_of")) or [{"value": ""}])[0]["value"].split("|")
+    if len(of) != 2:
+        step("Q2 admit", "refused", "%s has no numerator|denominator (ratio_of)" % ratio["field"], "sem_fields", "spec 5")
+        return stop("refused: incomplete measure")
+    step("Q1 resolve", "pass", "%s = %s / %s" % (ratio["field"], of[0], of[1]), "sem_fields", "one name, one field (C8)")
+    parts = {}
+    for p in of:
+        pf = field(conn, p)
+        mapping = {}
+        for d in req["dimensions"] + list(req["filters"]):
+            cand = [h for h in _resolve(conn, d) if _readable_field(conn, h, req["audience"])]
+            groups = {(field(conn, h) or {}).get("role_play") for h in cand} - {None} | ({d} if not cand else set())
+            pool = cand + [r["field"] for g in groups for r in _rows(conn, "SELECT field FROM sem_fields WHERE role_play = ?", (g,))]
+            fits = []
+            for h in dict.fromkeys(pool):
+                hf = field(conn, h)
+                same = hf["entity_kind"] == pf["entity_kind"]
+                if hf["role_play"] and hf["role_play"] in groups:   # a role-played dimension conforms on the part's own date
+                    if same and hf["source_attr"] in (pf["period_anchor"], "@month"):
+                        fits.append(h)
+                elif same or len(join_paths(conn, pf["entity_kind"], hf["entity_kind"])) == 1:
+                    fits.append(h)
+            if len(fits) != 1:
+                step("S1 conform", "refused", "'%s' %s for %s" % (d, "has no conforming field" if not fits else "conforms to " +
+                                                                 " and ".join(fits), p), "sem_fields, sem_edges", "conformed dimensions")
+                return stop("refused: dimension doesn't conform")
+            mapping[d] = fits[0]
+        parts[p] = mapping
+    step("S1 conform", "pass", "; ".join("%s by %s" % (p, ", ".join("%s as %s" % (m, d) for d, m in mp.items()) or "nothing")
+                                         for p, mp in parts.items()), "sem_fields, sem_edges", "conformed dimensions")
+    answers = {}
+    for p, mp in parts.items():
+        sub = {"measures": [p], "dimensions": [mp[d] for d in req["dimensions"]],
+               "filters": {mp[f]: v for f, v in req["filters"].items()}, "known_at": req.get("known_at"), "audience": req["audience"]}
+        if req.get("force_surface"):
+            sub["force_surface"] = req["force_surface"]
+        r = plan(conn, sub, record=False)
+        if r["status"] != "answered":
+            step("S2 parts", "refused", "%s: %s" % (p, r["status"]), "planner", "each part through the output gate")
+            out["parts"] = {p: {"status": r["status"], "steps": r["steps"]}}
+            return stop("refused: part %s (%s)" % (p, r["status"]))
+        answers[p] = r
+    out["parts"] = {p: {"served_by": r["served_by"], "receipt_steps": len(r["steps"]), "rows": len(r["rows"])} for p, r in answers.items()}
+    step("S2 parts", "pass", "; ".join("%s on %s (%s)" % (p, r["served_by"]["surface"], r["served_by"]["form"]) for p, r in answers.items()),
+         "planner", "each part through the output gate")
+    num, den = of
+
+    def keyed(p):
+        return {tuple(r[parts[p][d]] for d in req["dimensions"]): r[p] for r in answers[p]["rows"]}
+    a, b = keyed(num), keyed(den)
+    rows, unmatched, zeroed = [], 0, 0
+    sum_num = field(conn, num)["aggregation"] == "sum"
+    for key in sorted(set(a) | set(b), key=lambda t: tuple(str(x) for x in t)):
+        n_, d_ = a.get(key), b.get(key)
+        if n_ is None and d_ and sum_num:   # no claims known yet is not a known zero: recent months may still be arriving
+            zeroed += 1
+        if n_ is None or not d_:
+            unmatched += 1
+        row = dict(zip(req["dimensions"], key))
+        row.update({num: n_, den: d_, ratio["field"]: round(n_ / d_, 2) if n_ is not None and d_ else None})
+        rows.append(row)
+    step("S3 stitch", "pass", "%d rows; the ratio is blank, not zero, in %d with no %s rows as of the cutoff (they may not have arrived)"
+         " and %d with no %s" % (len(rows), zeroed, num, unmatched - zeroed, den),
+         "", "join on conformed dimension values")
+    out.update(rows=rows, fields=sorted({ratio["field"]} | set(of)),
+               holds=sorted({json.dumps(h, sort_keys=True) for r in answers.values() for h in r["holds"]}),
+               alternatives=[], served_by={"surface": "stitched", "form": "stitch", "tier": "+".join(r["served_by"]["tier"] for r in answers.values()),
+                          "built_at": "+".join(r["served_by"]["built_at"] for r in answers.values()), "keyset": None, "parts": {p: r["served_by"]["surface"] for p, r in answers.items()},
+                          "why": "a ratio across kinds: each part on its own cheapest eligible surface", "label": "governed"})
+    out["holds"] = [json.loads(h) for h in out["holds"]]
+    return stop("answered")
+
+
+def _readable_field(conn, name, audience):
+    sens = (field(conn, name) or {}).get("sensitivity")
+    return sens is not None and AUDIENCE[sens] <= AUDIENCE[audience]
 
 
 # ---------------------------------------------------------------- profile and synthetic preview

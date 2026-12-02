@@ -52,22 +52,22 @@ From the Postgres run: **24 native, 36 presentation fallback, 2 left out** in Ta
 - **PMPM** reads two fact tables. By default the round trip writes one Tableau data source per fact, so a measure across two facts would need blending. The database still answers it (the witness has it).
 - **Paid month** is a role-playing date. Tableau relationships have no inactive state.
 
-### Several facts in one data source (T1c, Tableau 2024.2 and later)
+### Several facts in one data source (T1c, Tableau 2024.2.1 and later)
 
-`blend.py publish ... --several-facts` writes **one** data source with every fact table (claims, member months, held chains) related through the dimensions they share. Tableau aggregates each measure on its own table at the viz's grain before they meet, so **PMPM travels** as `SUM(paid) / SUM(member months)`, and the hand-off workbook gets a PMPM sheet. Postgres says BB 126.23, EC 390.61, HW 370.24. Only paid month is left out.
+`blend.py publish ... --several-facts` writes **one** data source with every fact table (claims, member months, held chains) related through the dimensions they share. Tableau aggregates each measure on its own table at the viz's grain before they meet, so **PMPM travels** as `(SUM([paid_amt])) / (SUM([mm_any]))`, written inline because a multi-fact data source can't publish a calculation that refers to another. The hand-off workbook gets a PMPM sheet. A table no approved relationship links to a fact stays out and is named in the receipt, as in the split. Postgres says BB 126.23, EC 390.61, HW 370.24. Only paid month is left out.
 
 ![T1c: one data source, PMPM in the data pane, the database's numbers beside it](../../docs/images/bi-blend-several-facts.png)
 
-- **A dimension one fact can't reach:** member months have no provider, so in one data source Tableau repeats the member-month total on every provider row. PMPM by provider would read wrong. The receipt lists each such pairing as a fallback, and the description says not to use them together, from the semantic layer's own pairings.
-- **Older Tableau:** before 2024.2 Desktop can't open a multi-fact data source. Leave the flag off and you get the split.
+- **Fields one fact can't reach:** in a multi-fact data source, a fact repeats its total on every row of a field it has no relationship to, and a filter there doesn't reach it either (Tableau's docs). Member months have no provider; claims have no member-month plan or age band. So a measure that reads two facts gets a caveat naming the only tables it can be split by (here Calendar, Member, Payer), and the receipt lists every other table as a fallback for it.
+- **Older Tableau:** before 2024.2.1 Desktop can't open a multi-fact data source. Leave the flag off and you get the split.
 - **Not seen in Desktop yet:** whether Desktop needs a feature flag in the file's change manifest for multi-fact models. The schema leaves that list open. That's the first question in the T1c kit.
-- **How it's built:** the round trip's writer splits by fact (`bi_roundtrip.tableau_split`). Rather than change the kernel, `several_facts()` swaps the split for "one part" while the writers run, and restores it even on an error. A `split=` option in the kernel is the cleaner home, once the semantic-layer architecture work agrees.
+- **How it's built:** the round trip's writer splits by fact (`bi_roundtrip.tableau_split`). Rather than change the kernel, `several_facts()` swaps the split for `one_part()` while the writers run, under a lock, and restores it even on an error. A later publish into the same folder removes the per-fact files an earlier one wrote. A `split=` option in the kernel is the cleaner home, once the semantic-layer architecture work agrees.
 
 ## Run it
 
 ```
-python -m unittest test_blend -v      # 49 tests; the Postgres ones run when a server is reachable (DERPY_PG_URL)
-python mutate.py                      # 37 deliberate breaks, each must fail the suite
+python -m unittest test_blend -v      # 54 tests; the Postgres ones run when a server is reachable (DERPY_PG_URL)
+python mutate.py                      # 43 deliberate breaks, each must fail the suite
 python demo_warehouse.py postgres postgresql://USER@HOST:5432/DB OUT
 python blend.py publish "postgresql://USER@HOST:5432/DB?schema=heronwood" OUT/metadata.csv OUT/tableau --witness paid=dim_payer.payer_code
 python make_page.py                   # rebuilds blend.html from fresh runs

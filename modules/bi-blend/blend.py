@@ -37,6 +37,7 @@ import json
 import os
 import re
 import sys
+import threading
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -599,26 +600,103 @@ def tableau_connection(dbfacts, server=None):
 _REMOTE_PG = {"smallint": "2", "integer": "3", "bigint": "20", "real": "4", "double precision": "5", "boolean": "11"}
 
 
+_KERNEL_SPLIT = b.tableau_split
+_SPLIT_LOCK = threading.RLock()
+
+
+def _measure_facts(part, m, seen=()):
+    """The fact tables a measure reads, following measure references ([paid] -> sum(Claim.paid_amt))."""
+    cols, tabs, meas = formula_refs(m.get("formula") or "")
+    out = {t for t, _ in cols} | set(tabs)
+    for name in meas:
+        for t in part["tables"]:
+            mm = next((x for x in t.get("measures", []) if x["name"] == name), None)
+            if mm is not None and name not in seen:
+                out |= _measure_facts(part, mm, seen + (name,))
+    facts = {r["from_table"] for r in part["relationships"]}
+    return out & facts
+
+
+def _reach(part, fact):
+    """Tables a fact reaches through active relationships (itself included)."""
+    keep, todo = {fact}, [fact]
+    while todo:
+        n = todo.pop()
+        for r in part["relationships"]:
+            if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep:
+                keep.add(r["to_table"])
+                todo.append(r["to_table"])
+    return keep
+
+
+def one_part(ir):
+    """Every fact and the dimensions they reach, as one Tableau data source (multi-fact relationships). A table no
+    approved relationship links to a fact stays out (and unplaced() names it), as it does in the split. A measure that
+    reads several facts gets a caveat naming the only tables it can be split by: in a multi-fact data source a fact
+    repeats its total on every row of a dimension it can't reach (Tableau's own docs), and a filter there doesn't
+    reach it either."""
+    if b.is_tree(ir):
+        return [ir]
+    part = json.loads(json.dumps(ir, default=str))
+    facts = sorted({r["from_table"] for r in part["relationships"]})
+    keep = set().union(*(_reach(part, f) for f in facts)) if facts else set()
+    part["tables"] = [t for t in part["tables"] if t["name"] in keep]
+    part["relationships"] = [r for r in part["relationships"] if r["from_table"] in keep and r["to_table"] in keep]
+    part["_multi_fact"] = True
+    caps = {t["name"]: t["name"] for t in part["tables"]}
+    for t in part["tables"]:
+        for m in t.get("measures", []):
+            fs = _measure_facts(part, m)
+            if len(fs) < 2:
+                continue
+            shared = set.intersection(*(_reach(part, f) for f in fs)) - fs
+            m["_shared"] = sorted(shared)
+            d = m.setdefault("derpy", {})
+            d["how_to_use"] = []      # "split by ..." advice written for the split model doesn't hold here; the caveat says what does
+            d["caveats"] = [
+                "In this data source it reads %s, so split or filter it only by fields from %s. Any other field sits on "
+                "one fact only, and the other fact repeats its total on every row." % (" and ".join(sorted(fs)), ", ".join(caps[x] for x in sorted(shared)) or "none")] + list(d.get("caveats") or [])
+    return [part]
+
+
 @contextlib.contextmanager
 def several_facts(on=True):
     """T1c: one Tableau data source holding every fact table, related through the dimensions they share (Tableau
-    2024.2 and later: multi-fact relationships, "multiple base tables"). Each measure aggregates on its own fact at
+    2024.2.1 and later: multi-fact relationships, "multiple base tables"). Each measure aggregates on its own fact at
     the viz's grain before they meet, so a measure that reads two facts (PMPM: paid over member months) travels as a
     plain calculation instead of being left out.
 
     The round trip's writer splits a model with several facts into one data source per fact (bi_roundtrip
     tableau_split), which is right for Tableau before 2024.2. Rather than change the kernel, this swaps the split for
-    "one part" while the writers run; a `split=` option in the kernel is the cleaner home once the semantic-layer
-    architecture work agrees (doc 19 T1c)."""
-    if not on:
-        yield
-        return
-    orig = b.tableau_split
-    b.tableau_split = lambda ir: [ir]
-    try:
-        yield
-    finally:
-        b.tableau_split = orig
+    one_part() while the writers run, under a lock so a concurrent caller can't see the swap, and restores it even on
+    an error; several_facts(False) inside it brings the split back. A `split=` option in the kernel is the cleaner
+    home once the semantic-layer architecture work agrees (doc 19 T1c)."""
+    with _SPLIT_LOCK:
+        prev = b.tableau_split
+        b.tableau_split = one_part if on else _KERNEL_SPLIT
+        try:
+            yield
+        finally:
+            b.tableau_split = prev
+
+
+def _inline_calcs(root):
+    """A multi-fact data source can't publish nested calculations (Tableau's docs), so a calculation that refers to
+    another is written with the other's formula inline: ([Calculation_1]) / ([Calculation_2]) becomes
+    (SUM([paid_amt])) / (SUM([mm_any]))."""
+    calcs = {c.get("name"): c.find("calculation") for c in root.iter("column") if c.find("calculation") is not None}
+    def expand(f, depth=0):
+        if depth > 8:
+            return f
+        def sub(m):
+            ref = m.group(2)
+            if ref not in calcs:
+                return m.group(0)
+            inner = "(%s)" % expand(calcs[ref].get("formula"), depth + 1)
+            return inner if m.group(1) and m.group(3) else (m.group(1) or "") + inner + (m.group(3) or "")
+        return re.sub(r"(\()?(\[Calculation_[^\]]+\])(\))?", sub, f)
+    for c in calcs.values():
+        c.set("formula", expand(c.get("formula") or ""))
 
 
 def to_live_tds(ir, cat, server=None):
@@ -665,6 +743,8 @@ def _live_fixups(root, part, cat):
             code = _REMOTE_PG.get(nat) or ("131" if nat.startswith("numeric") else None)
             if code:
                 rec.find("remote-type").text = code
+    if part.get("_multi_fact"):
+        _inline_calcs(root)
     data_pane_order(root, part)
 
 
@@ -832,17 +912,22 @@ def blend_receipt(ir, rep, parts, multi_fact=False):
     r = b.receipt(ir, "tableau")
     items = list(r["items"])
     if multi_fact:
-        facts = sorted({x["from_table"] for x in ir["relationships"]})
-        items.append({"item": "data source", "status": "native", "why": "one data source with %d fact tables (%s) sharing their "
-                      "dimensions: Tableau 2024.2 or later. Earlier versions can't open it; publish without --several-facts "
-                      "for them" % (len(facts), ", ".join(facts))})
-        for t in ir["tables"]:
+        part = b.tableau_split(ir)[0]
+        items = [i for i in items if i["item"] != "model shape"]      # the kernel's split note doesn't apply
+        facts = sorted({x["from_table"] for x in part["relationships"]})
+        items.append({"item": "data source", "status": "fallback", "why": "one data source with %d fact tables (%s) related through "
+                      "the dimensions they share, written for Tableau 2024.2.1 or later (multi-fact relationships); not yet opened "
+                      "in Desktop. Earlier versions can't open it: publish without --several-facts for them" % (len(facts), ", ".join(facts))})
+        for t in part["tables"]:
             for m in t.get("measures", []):
-                avoid = [p for p in (m.get("derpy") or {}).get("pairings", []) if p.get("kind") == "avoid_with"]
-                for p in avoid:
-                    items.append({"item": "%s.[%s] by %s" % (t["name"], m.get("caption") or m["name"], p["to"]),
-                                  "status": "fallback", "why": "in one data source Tableau will draw it, but a fact with no "
-                                  "relationship to %s repeats its total on every row; the description says not to (%s)" % (p["to"], p["reason"])})
+                if "_shared" not in m:
+                    continue
+                for u in part["tables"]:
+                    if u["name"] in m["_shared"]:
+                        continue
+                    items.append({"item": "%s.[%s] by %s fields" % (t["name"], m.get("caption") or m["name"], u["name"]),
+                                  "status": "fallback", "why": "%s isn't shared by every fact this reads, so in a multi-fact data source "
+                                  "Tableau repeats one fact's total on every row; the description names what it can be split by" % u["name"]})
     for tn in unplaced(ir):
         items.append({"item": tn, "status": "blocked", "why": "no approved relationship links it to a fact table; approve one "
                                                              "(see review.md) and it's published"})
@@ -960,6 +1045,17 @@ def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=Fa
         files = to_live_tds(ir, cat, tableau_server)
         files[b._safe_file(ir["name"]) + " - open me in Tableau.twb"] = to_live_twb(ir, cat, tableau_server, witness)
         rec = blend_receipt(ir, rep, sorted(files), multi_fact)
+    try:          # files the last publish here wrote and this one doesn't (the split's per-fact files, say) go
+        with open(os.path.join(out, "receipt.json")) as f:
+            old = json.load(f).get("blend", {}).get("parts", [])
+    except (OSError, ValueError):
+        old = []
+    for name in old:
+        if name not in files and os.path.basename(name) == name and name.endswith((".tds", ".twb")):
+            try:
+                os.remove(os.path.join(out, name))
+            except OSError:
+                pass
     for name, text in files.items():
         with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)

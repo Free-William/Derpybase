@@ -34,9 +34,15 @@ M = [
  ("blend.py", 'ET.SubElement(f, "folder-item", {"name": DRILLPATH_ITEM % hn, "type": "drillpath"})', 'pass'),
  ("blend.py", '            fk["hidden"] = True', '            pass'),
  ("blend.py", 'folders = sorted(fc.findall("folder"), key=first)', 'folders = fc.findall("folder")'),
- ("blend.py", '    b.tableau_split = lambda ir: [ir]\n', '    pass\n'),
- ("blend.py", '    finally:\n        b.tableau_split = orig', '    finally:\n        pass'),
- ("blend.py", '                for p in avoid:\n                    items.append(', '                for p in avoid[:0]:\n                    items.append('),
+ ("blend.py", '        b.tableau_split = one_part if on else _KERNEL_SPLIT', '        b.tableau_split = one_part'),
+ ("blend.py", '        finally:\n            b.tableau_split = prev', '        finally:\n            pass'),
+ ("blend.py", '    part["tables"] = [t for t in part["tables"] if t["name"] in keep]', '    pass'),
+ ("blend.py", '        items = [i for i in items if i["item"] != "model shape"]', '        pass'),
+ ("blend.py", '    if part.get("_multi_fact"):\n        _inline_calcs(root)', '    if False:\n        _inline_calcs(root)'),
+ ("blend.py", '                    if u["name"] in m["_shared"]:\n                        continue', '                    if False:\n                        continue'),
+ ("blend.py", '            shared = set.intersection(*(_reach(part, f) for f in fs)) - fs', '            shared = set.union(*(_reach(part, f) for f in fs)) - fs'),
+ ("blend.py", '                if "_shared" not in m:\n                    continue', '                if False:\n                    continue'),
+ ("blend.py", '                os.remove(os.path.join(out, name))', '                pass'),
 ]
 caught = 0
 for f, old, new in M:

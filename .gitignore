@@ -5,3 +5,6 @@ private/
 Thumbs.db
 .DS_Store
 *.tmp
+
+# Python bytecode
+__pycache__/

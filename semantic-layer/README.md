@@ -10,8 +10,13 @@ open studio.html            # or double-click it; everything runs in the page
 python pipeline_bridge.py   # stage-A inputs -> the kernel's gate -> pipeline.html (staging, gate, curate, store, views, wiki)
 open pipeline.html
 python -m unittest test_pipeline_bridge
+
+python architecture_bridge.py   # both runs -> architecture.html (the whole architecture as one animated hourglass)
+python -m unittest test_architecture_bridge
 ```
 
 **The whole road** ([`docs/16-studio-the-whole-road.md`](../docs/16-studio-the-whole-road.md), draft): `pipeline.html` brings Studio's visual vocabulary to the rest of the pipeline, on one real run of the reference kernel over the stage-A inputs. It reuses Studio's stylesheet and chart functions from `app.html` at build time instead of copying them.
+
+**The whole architecture in one picture** ([`docs/17-the-whole-architecture.md`](../docs/17-the-whole-architecture.md), draft): `architecture.html` animates the shape of DERPYbase for a general audience (funnel, burst, gate, store, fan out, bloom), with every count read from the kernel run and Studio's model.
 
 **Status:** DRAFT, proposed. Built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. Not reviewed. The numbers come from a simplified stage-A build, not the flagship build, and haven't been compared with the sealed answer key. The field context was written after its author opened the planted-case list, so it isn't blind.

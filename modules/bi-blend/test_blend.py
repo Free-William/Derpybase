@@ -8,6 +8,8 @@ SQLite checks always run. Postgres checks run when a server is reachable: DERPY_
 create a schema in), else postgresql://postgres@localhost:55432/warehouse. They skip, and say so, otherwise.
 """
 import copy
+import re
+import xml.etree.ElementTree as ET
 import glob
 import json
 import os
@@ -66,8 +68,18 @@ class Step1Connect(Base):
                     "ATTACH DATABASE 'x.db' AS x", "  copy fct_claim to '/tmp/x'", "SELECT 1; SELECT 2"):
             with self.assertRaises(dbc.ReadOnlyRefused, msg=bad):
                 dbc.guard(bad)
-        # a string literal or quoted identifier can say anything
-        dbc.guard("SELECT 'please delete me; drop table x' AS note, \"update\" FROM t")
+        # review round one: stacked statements hidden by quoting the simple reader got wrong, and risky functions
+        for bad in ("SELECT $$'$$; COMMIT; SET default_transaction_read_only=off; CREATE TEMP TABLE zz(x int); SELECT $$'$$",
+                    "SELECT E'\\''; SELECT 1 AS x; --'", "SELECT 1 -- it's\n; DELETE FROM t; --'",
+                    "SELECT set_config('default_transaction_read_only','off',false)", "SELECT pg_read_file('/etc/passwd')",
+                    "SELECT * FROM dblink('host=x', 'select 1') AS t(a int)", "SELECT 'a' /* ' */ ; SELECT 2"):
+            with self.assertRaises(dbc.ReadOnlyRefused, msg=bad):
+                dbc.guard(bad)
+        # a string literal, quoted identifier or comment can say anything
+        dbc.guard("SELECT 'please delete me; drop table x' AS note, \"update\" FROM t -- it's; fine")
+        dbc.guard("SELECT 'it''s' AS a /* ; delete */ FROM t;")
+        with self.assertRaisesRegex(ValueError, "options"):
+            dbc.connect("postgresql://h/db?options=-c%20default_transaction_read_only%3Doff")
 
     def test_database_itself_refuses_writes(self):
         db = dbc.connect(self.url)
@@ -88,6 +100,20 @@ class Step1Connect(Base):
 
     def test_safe_url_drops_credentials(self):
         self.assertEqual(dbc.safe_url("postgresql://will:hunter2@db.example:5432/wh?schema=s"), "postgresql://db.example:5432/wh?schema=s")
+        self.assertEqual(dbc.safe_url("postgresql://db.example/wh?user=will&password=hunter2&schema=s&sslmode=require"),
+                         "postgresql://db.example/wh?schema=s&sslmode=require")
+
+    def test_password_in_the_query_string_stays_off_the_command_line(self):
+        pg = dbc.connect("postgresql://db.example/wh?user=will&password=hunter2&schema=s")
+        self.assertNotIn("hunter2", pg._libpq)
+        self.assertEqual(pg._env()["PGPASSWORD"], "hunter2")
+
+    def test_types_are_read_exactly(self):
+        for native, want in (("integer", "int64"), ("INTEGER", "int64"), ("integer[]", "string"), ("interval", "string"),
+                             ("int4range", "string"), ("point", "string"), ("money", "string"), ("numeric(12,2)", "decimal"),
+                             ("timestamp with time zone", "datetime"), ("date", "date"), ("double precision", "double"),
+                             ("character varying(40)", "string"), ("uuid", "string"), ("jsonb", "string")):
+            self.assertEqual(dbc._norm_type(native), want, native)
 
 
 class Step2Profile(Base):
@@ -100,8 +126,23 @@ class Step2Profile(Base):
         # identifiers are counted, never read: P014 with 79 claims says something about a person
         self.assertFalse([r for r in values if r["col"] in ("member_id", "chain_id", "payer_code")])
         self.assertTrue([r for r in prof if r["metric"] == "identifier" and r["tbl"] == "fct_claim" and r["col"] == "member_id"])
-        # a value seen fewer than SMALL_CELL times is held back as a count (dim_month has 22 months, one row each)
+        # a value seen fewer than SMALL_CELL times is held back (dim_month has 22 months, one row each)
         self.assertTrue([r for r in prof if r["metric"] == "small_cells" and r["tbl"] == "dim_month" and r["col"] == "maturity"])
+        # review round one: an undeclared foreign key is an identifier too (provider names on claims)
+        self.assertTrue([r for r in prof if r["metric"] == "identifier" and r["tbl"] == "fct_claim" and r["col"] == "provider_name"])
+        # no count from 1 to 10 is written anywhere, under any metric
+        for r in prof:
+            if r["n"] not in ("", None):
+                self.assertFalse(0 < int(r["n"]) < dbc.SMALL_CELL, r)
+        # complementary suppression: what isn't listed never adds up to a small count
+        by = {}
+        for r in prof:
+            by.setdefault((r["tbl"], r["col"]), []).append(r)
+        for (t, c), rs in by.items():
+            m = {r["metric"]: r for r in rs}
+            if "value" in m and "rows" in m and "blank" in m:
+                rest = int(m["rows"]["n"]) - int(m["blank"]["n"]) - sum(int(r["n"]) for r in rs if r["metric"] == "value")
+                self.assertFalse(0 < rest < dbc.SMALL_CELL, (t, c, rest))
         # min and max follow the same rule
         for r in prof:
             if r["metric"] in ("p0", "p1"):
@@ -154,6 +195,37 @@ class Step3Rows(Base):
         self.assertEqual(len(rows), before + 1)                      # appended, nothing overwritten
         ir, _ = blend.build_ir(rows, cat)
         self.assertIn(("fct_claim", "provider_name"), {(r["from_table"], r["from_column"]) for r in ir["relationships"]})
+
+    def test_new_foreign_key_is_published(self):
+        cat = dbc.catalog(dbc.connect(self.url))
+        cat2 = copy.deepcopy(cat)
+        rows = blend.facts_rows(cat2) + blend.propose(cat2)
+        t = next(t for t in cat2["tables"] if t["name"] == "fct_claim")
+        t["foreign_keys"].append({"columns": ["provider_name"], "ref_table": "dim_provider", "ref_columns": ["provider_name"], "name": "fk_new"})
+        rows += blend.drift(rows, cat2)
+        ir, rep = blend.build_ir(rows, cat2)
+        self.assertIn(("fct_claim", "provider_name"), {(r["from_table"], r["from_column"]) for r in ir["relationships"]})
+
+    def test_captions_stay_unique(self):
+        cat = dbc.catalog(dbc.connect(self.url))
+        cat2 = copy.deepcopy(cat)
+        cat2["tables"].append({"name": "dim_claim", "comment": None, "primary_key": ["chain_id"], "foreign_keys": [],
+                               "columns": [{"name": "chain_id", "native": "text", "datatype": "string", "nullable": False, "comment": None}]})
+        rows = blend.facts_rows(cat2) + blend.propose(cat2)
+        ir, _ = blend.build_ir(rows, cat2, include_proposed=True)
+        names = [t["name"] for t in ir["tables"]]
+        self.assertEqual(len(names), len(set(names)), names)
+
+    def test_measure_named_by_caption_and_proposed_additivity(self):
+        cat = dbc.catalog(dbc.connect(self.url))
+        rows = blend.read_rows(self.meta) + [
+            blend.row("measure:fct_claim.paid_x2", "formula", "ratio([Paid amount (settled)], [claim_events])", "person"),
+            blend.row("column:fct_claim.paid_amt", "additivity", "non-additive", "inferred", "proposed")]
+        ir, rep = blend.build_ir(rows, cat)
+        names = {m["name"] for t in ir["tables"] for m in t["measures"]}
+        self.assertIn("paid_x2", names)             # a caption is a fine way to name a measure
+        self.assertIn("paid", names)                # a proposal can't refuse an approved measure
+        self.assertEqual(b.column(b.table(ir, "Claim"), "paid_amt")["summarize"], "sum")
 
     def test_sum_of_a_non_additive_column_is_refused(self):
         db = dbc.connect(self.url)
@@ -218,6 +290,41 @@ class Step4Drift(Base):
         ir, rep = blend.build_ir(blend.read_rows(meta), cat)
         self.assertIn("paid", {m["name"] for t in ir["tables"] for m in t["measures"]})
 
+    def test_rename_is_proposed_as_a_remap_and_keeps_tableau_names(self):
+        url, meta = self.copy_db()
+        con = sqlite3.connect(url[len("sqlite:///"):])
+        con.execute("ALTER TABLE fct_claim RENAME COLUMN paid_amt TO paid_amount")
+        con.commit()
+        con.close()
+        cat = dbc.catalog(dbc.connect(url))
+        new = blend.drift(blend.read_rows(meta), cat)
+        rm = [r for r in new if r["attr"] == "renamed_to"]
+        self.assertEqual([(r["subject"], r["value"], r["status"]) for r in rm], [("column:fct_claim.paid_amt", "paid_amount", "proposed")])
+        blend.write_rows(new, meta, append=True)
+        before, _ = blend.build_ir(blend.read_rows(meta), cat)
+        self.assertNotIn("paid", {m["name"] for t in before["tables"] for m in t["measures"]})   # not until a person says so
+        blend.approve(meta, "column:fct_claim.paid_amt", "renamed_to")
+        ir, rep = blend.build_ir(blend.read_rows(meta), cat)
+        claim = b.table(ir, "Claim")
+        paid = next(m for m in claim["measures"] if m["name"] == "paid")
+        self.assertEqual(paid["formula"], "sum(Claim.paid_amount)")
+        self.assertEqual(paid["caption"], "Paid amount (settled)")
+        self.assertEqual(b.column(claim, "paid_amount")["caption"], "Paid (row, USD)")   # its old description follows it
+        self.assertIn("pmpm", {m["name"] for m in claim["measures"]})
+        self.assertNotIn("column:fct_claim.paid_amt", {h["subject"] for h in rep["held"]})
+        self.assertEqual(rep["remapped"], ["fct_claim.paid_amt -> paid_amount"])
+        # the Tableau calculation keeps its name, so a workbook that used it still finds it
+        self.assertEqual(b.tableau_measure_name(ir, "Claim", "paid"), b.tableau_measure_name(before, "Claim", "paid"))
+
+    def test_accepting_a_type_change_sticks(self):
+        url, meta = self.copy_db()
+        cat = dbc.catalog(dbc.connect(url))
+        cat2 = copy.deepcopy(cat)
+        next(c for t in cat2["tables"] if t["name"] == "fct_claim" for c in t["columns"] if c["name"] == "claim_count")["datatype"] = "double"
+        blend.write_rows(blend.drift(blend.read_rows(meta), cat2), meta, append=True)
+        blend.approve(meta, "column:fct_claim.claim_count", "_state")
+        self.assertEqual(blend.drift(blend.read_rows(meta), cat2), [])
+
     def test_type_change_is_held(self):
         cat = dbc.catalog(dbc.connect(self.url))
         cat2 = copy.deepcopy(cat)
@@ -246,19 +353,120 @@ class Step5Publish(Base):
         with self.assertRaisesRegex(ValueError, "no built-in connector for sqlite"):
             blend.to_live_tds(ir, cat)
 
+    def _pane(self):
+        """The Claim data source as Tableau would get it, with the SQLite catalog standing in for a Postgres one."""
+        cat = copy.deepcopy(dbc.catalog(dbc.connect(self.url)))
+        cat["database"] = {"kind": "postgres", "server": "warehouse.example", "port": 5432, "dbname": "warehouse",
+                           "schema": "heronwood", "sslmode": "require"}
+        ir, _ = blend.build_ir(blend.read_rows(self.meta), cat)
+        tds = blend.to_live_tds(ir, cat)
+        root = ET.fromstring(next(v for k, v in tds.items() if "Claim" in k))
+        return ir, root if root.tag == "datasource" else root.find(".//datasource")
+
+    def test_data_pane_keeps_our_order_without_number_prefixes(self):
+        ir, ds = self._pane()
+        cap = {c.get("name"): c.get("caption") for c in ds.findall("column")}
+        lay = ds.find("layout")
+        self.assertEqual((lay.get("dim-ordering"), lay.get("measure-ordering")), ("ordinal", "ordinal"))   # not alphabetic
+        fsi = ds.find("field-sort-info")
+        self.assertEqual(fsi.get("field-sort-order-type"), "custom-order")
+        listed = [cap[x.get("field")] for x in fsi]
+        # the order we authored, not A to Z: Payer before Bill kind, and the money before the count
+        self.assertLess(listed.index("Payer"), listed.index("Bill kind"))
+        self.assertLess(listed.index("Paid amount (settled)"), listed.index("Claims (settled)"))
+        self.assertNotEqual(listed, sorted(listed))
+        self.assertFalse([c for c in listed if re.match(r"\d", c)])            # no "01 " prefixes anywhere
+        # the database's undescribed columns come last, in the database's order
+        self.assertEqual(listed[-5:], ["plan_on_svc", "age_band_on_svc", "load_batch", "paid_date", "loaded_at"])
+        # folders follow their first field, so Membership / Coverage leads, as in Studio
+        fc = next(e for e in ds if e.tag.endswith("folders-common"))
+        names = [f.get("name") for f in fc]
+        self.assertEqual(names[0], "Membership / Coverage")
+        self.assertNotEqual(names, sorted(names))
+        for f in fc:     # no folder lists a dimension key twice
+            caps = [cap.get(i.get("name"), i.get("name")) for i in f]
+            self.assertEqual(len(caps), len(set(caps)), (f.get("name"), caps))
+
+    def test_drill_paths_sit_inside_their_folders(self):
+        ir, ds = self._pane()
+        fc = next(e for e in ds if e.tag.endswith("folders-common"))
+        where = {i.get("name"): f.get("name") for f in fc for i in f if i.get("type") == "drillpath"}
+        self.assertEqual(where, {"[Year > Month]": "Time", "[Specialty > Provider]": "Providers"})
+        for f in fc:     # a drill path leads its folder
+            kinds = [i.get("type") for i in f]
+            self.assertEqual(kinds, sorted(kinds, key=lambda k: k != "drillpath"))
+
+    def test_columns_follow_the_authored_order(self):
+        rows = blend.read_rows(self.meta)
+        pos = {r["subject"].split(".", 1)[1]: float(r["value"]) for r in rows
+               if r["attr"] == "position" and r["subject"].startswith("column:fct_claim.") and r["status"] == "approved"}
+        ir, _ = blend.build_ir(rows, dbc.catalog(dbc.connect(self.url)))
+        names = [c["name"] for c in b.table(ir, "Claim")["columns"]]
+        placed = [n for n in names if n in pos]
+        self.assertEqual(placed, sorted(placed, key=pos.get))
+        self.assertNotEqual(placed, sorted(placed))
+        # what nobody placed (or placed only in a proposal) goes last, in the database's order
+        self.assertEqual(names[-5:], ["plan_on_svc", "age_band_on_svc", "load_batch", "paid_date", "loaded_at"])
+
+    def test_keys_on_the_many_side_are_hidden_on_a_cold_start(self):
+        cat = dbc.catalog(dbc.connect(self.url))
+        ir, _ = blend.build_ir(blend.facts_rows(cat) + blend.propose(cat), cat)
+        fct = next(t for t in ir["tables"] if t["source"]["db_table"] == "fct_claim")
+        dim = next(t for t in ir["tables"] if t["source"]["db_table"] == "dim_payer")
+        self.assertTrue(b.column(fct, "payer_code").get("hidden"))
+        self.assertFalse(b.column(dim, "payer_code").get("hidden"))
+
+    def test_one_workbook_to_hand_off(self):
+        cat = copy.deepcopy(dbc.catalog(dbc.connect(self.url)))
+        cat["database"] = {"kind": "postgres", "server": "warehouse.example", "port": 5432, "dbname": "warehouse",
+                           "schema": "heronwood", "sslmode": ""}
+        ir, _ = blend.build_ir(blend.read_rows(self.meta), cat)
+        wb = ET.fromstring(blend.to_live_twb(ir, cat, witness=WITNESS))
+        dss = wb.find("datasources").findall("datasource")
+        self.assertEqual(len(dss), 3)                                   # every part, one file
+        for ds in dss:
+            self.assertEqual(ds.find("layout").get("dim-ordering"), "ordinal")
+            self.assertEqual(ds.find(".//connection[@class='postgres']").get("server"), "warehouse.example")
+        sheets = [w.get("name") for w in wb.iter("worksheet")]
+        # a check sheet per witness request Tableau can draw (PMPM reads two facts: the database answers it, not a sheet)
+        self.assertEqual(sheets, ["Paid amount (settled) by Payer", "Member months (any day) by Payer",
+                                  "Claims (settled) by Calendar year", "Held claim chains by Payer",
+                                  "Paid amount (settled) by Specialty"])
+
+    def test_keys_on_the_many_side_are_hidden(self):
+        ir, ds = self._pane()
+        self.assertTrue(b.column(b.table(ir, "Claim"), "payer_code").get("hidden"))
+        self.assertFalse(b.column(b.table(ir, "Payer"), "payer_code").get("hidden"))
+        shown = [c.get("caption") for c in ds.findall("column") if c.get("hidden") != "true" and c.get("datatype") != "table"]
+        self.assertEqual(len(shown), len(set(shown)), shown)
+
     def test_witness_by_sqlite_matches_studio(self):
         db = dbc.connect(self.url)
         cat = dbc.catalog(db)
         ir, _ = blend.build_ir(blend.read_rows(self.meta), cat)
         self._match(blend.db_witness(db, ir, WITNESS))
 
+    def test_witness_shows_rows_with_no_key_as_null(self):
+        url, meta = self.copy_db()
+        con = sqlite3.connect(url[len("sqlite:///"):])
+        con.execute("PRAGMA foreign_keys = OFF")
+        con.execute("UPDATE fct_claim SET payer_code = NULL WHERE rowid IN (SELECT rowid FROM fct_claim LIMIT 50)")
+        con.commit()
+        total = con.execute("SELECT SUM(paid_amt) FROM fct_claim").fetchone()[0]
+        con.close()
+        db = dbc.connect(url)
+        ir, _ = blend.build_ir(blend.read_rows(meta), dbc.catalog(db))
+        res = blend.db_witness(db, ir, [("paid", "dim_payer.payer_code")])["checks"][0]["results"]
+        self.assertIn("(null)", res)
+        self.assertAlmostEqual(sum(v["value"] for v in res.values()), total, places=2)
+
     def test_witness_keeps_no_eligible_result_apart_from_zero(self):
         url, meta = self.copy_db()
         con = sqlite3.connect(url[len("sqlite:///"):])
         con.execute("INSERT INTO dim_payer VALUES ('ZZ', 'A payer with no claims yet')")
-        # one member month with zero coverage days counted: PMPM's denominator is 0, its numerator has no rows
+        # eleven member months with zero coverage counted: PMPM's denominator is 0, its numerator has no rows
         con.execute("INSERT INTO fct_member_month SELECT member_id, 'ZZ', month_key, plan_code, age_band, dual_status, 0, 0, 0 "
-                    "FROM fct_member_month LIMIT 1")
+                    "FROM (SELECT DISTINCT member_id, month_key, plan_code, age_band, dual_status FROM fct_member_month LIMIT 11)")
         con.commit()
         con.close()
         db = dbc.connect(url)
@@ -266,7 +474,7 @@ class Step5Publish(Base):
         w = blend.db_witness(db, ir, [("pmpm", "dim_payer.payer_code"), ("paid", "dim_payer.payer_code")])
         for chk in w["checks"]:
             self.assertEqual(chk["results"]["ZZ"], {"value": None, "state": "no eligible result"}, chk["measure"])
-            self.assertEqual(chk["results"]["BB"]["state"], "confirmed")
+            self.assertEqual(chk["results"]["BB"]["state"], "value")
 
     def _match(self, wit):
         studio = dw.studio_ir()
@@ -276,6 +484,9 @@ class Step5Publish(Base):
             want = {str(k): v["value"] for k, v in ref.items()}
             self.assertEqual(set(got), set(want), (m, by))
             for k in want:
+                if chk["results"][k]["state"].startswith("suppressed"):
+                    self.assertIsNone(got[k])        # small group: the value is never written
+                    continue
                 if want[k] is None:
                     self.assertIsNone(got[k], (m, by, k))
                 else:
@@ -300,15 +511,22 @@ class PostgresLive(Step5Publish):
         out = os.path.join(self.tmp, "pub")
         secret = "s3cret-Never-Written"
         u = self.pg.replace("postgresql://postgres@", "postgresql://postgres:%s@" % secret)
-        r = blend.publish(u, self.pg_meta, out, witness=WITNESS)
+        r = blend.publish(u, self.pg_meta, out, witness=WITNESS, synthetic=True, tableau_server="warehouse.example:6432")
         tds = sorted(glob.glob(os.path.join(out, "*.tds")))
         self.assertEqual(len(tds), 3)                                  # one per fact, as the round trip splits
         p = subprocess.run([sys.executable, SHAPE] + tds, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         for f in glob.glob(os.path.join(out, "*")) + [self.pg_meta]:
-            self.assertNotIn(secret, open(f, encoding="utf-8").read(), f)
-        text = open(next(t for t in tds if "Claim" in t), encoding="utf-8").read()
+            with open(f, encoding="utf-8") as fh:
+                self.assertNotIn(secret, fh.read(), f)
+        self.assertNotIn(secret, dbc.connect(u)._libpq)          # not on psql's command line either
+        with open(next(t for t in tds if "Claim" in t), encoding="utf-8") as f:
+            text = f.read()
         self.assertIn('class="postgres"', text)
+        self.assertIn('server="warehouse.example"', text)
+        self.assertIn('port="6432"', text)
+        self.assertIn("[SYNTHETIC]", text)
+        self.assertTrue(r["receipt"]["synthetic"])
         self.assertIn('username=""', text)
         self.assertNotIn("password=", text)
         self.assertIn('table="[heronwood].[fct_claim]"', text)

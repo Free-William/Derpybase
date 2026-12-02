@@ -7,7 +7,8 @@ Studio's Heronwood star (members, payers, providers, settled claims, member mont
 bi_roundtrip.ir_from_studio) loaded the way a warehouse would hold it: plain names (fct_claim.paid_amt, not "Paid
 amount (settled)"), two schemas' worth of habits, foreign keys declared on most links but not fct_claim.provider_name
 (warehouses often skip one, so a relationship has to be inferred), two comments the owners wrote (kept, not
-overwritten), and one column DERPYBase has never described (fct_claim.load_batch).
+overwritten), and three columns DERPYBase has never described
+(fct_claim.load_batch, paid_date as a date, loaded_at as a timestamp).
 
 It also writes the semantic layer we already hold for it, as rows: Studio's descriptions, caveats, folders, value
 meanings, measures and drill paths, bound to the warehouse's names. Studio's proposed fields stay proposed.
@@ -54,7 +55,16 @@ FKS = [("fct_member_month", "member_id", "dim_member", "member_id"), ("fct_membe
        ("fct_claim", "payer_code", "dim_payer", "payer_code"), ("fct_claim", "svc_month", "dim_month", "month_key")]
 COMMENTS = [("fct_claim", None, "Settled claim chains, one row each; loaded nightly from the claims mart."),
             ("dim_provider", "specialty", "Specialty group as billed (NUCC taxonomy group).")]
-EXTRA = ("fct_claim", "load_batch", "text")      # a column nobody has described yet
+# columns nobody has described yet: a batch label, a real date and a real timestamp (so a .tds carries both types)
+EXTRA_TABLE = "fct_claim"
+EXTRA = [("load_batch", "text"), ("paid_date", "date"), ("loaded_at", "timestamp")]
+
+
+def _extra_values(r):
+    h = sum(map(ord, r["chain_id"]))
+    day = 1 + h % 28
+    return ["'B-2025-07-0%d'" % (1 + h % 3), "'%s-%02d'" % (r["paid_month"], day),
+            "'2025-07-0%d %02d:%02d:00'" % (1 + h % 3, h % 24, h % 60)]
 PG_TYPES = {"string": "text", "int64": "integer", "decimal": "numeric(12,2)", "double": "double precision", "date": "date",
             "datetime": "timestamp", "boolean": "boolean"}
 
@@ -111,19 +121,19 @@ def warehouse_sql(wir, dialect="postgres"):
         t = by[tn]
         pk = next(v[2] for v in MAP.values() if v[0] == tn)
         cols = ["  %s %s" % (c["name"], PG_TYPES[c["datatype"]]) for c in t["columns"]]
-        if tn == EXTRA[0]:
-            cols.append("  %s %s" % (EXTRA[1], EXTRA[2]))
+        if tn == EXTRA_TABLE:
+            cols += ["  %s %s" % e for e in EXTRA]
         cols.append("  PRIMARY KEY (%s)" % ", ".join(pk))
         for ft, fc, tt, tc in FKS:
             if ft == tn:
                 cols.append("  FOREIGN KEY (%s) REFERENCES %s%s (%s)" % (fc, pre, tt, tc))
         out.append("CREATE TABLE %s%s (\n%s\n);" % (pre, tn, ",\n".join(cols)))
-        names = [c["name"] for c in t["columns"]] + ([EXTRA[1]] if tn == EXTRA[0] else [])
+        names = [c["name"] for c in t["columns"]] + ([e[0] for e in EXTRA] if tn == EXTRA_TABLE else [])
         vals = []
         for r in t.get("rows") or []:
             v = [_sql_value(r.get(c["name"]), c["datatype"]) for c in t["columns"]]
-            if tn == EXTRA[0]:
-                v.append("'B-2025-07-0%d'" % (1 + sum(map(ord, r["chain_id"])) % 3))
+            if tn == EXTRA_TABLE:
+                v += _extra_values(r)
             vals.append("(%s)" % ", ".join(v))
         for i in range(0, len(vals), 500):
             out.append("INSERT INTO %s%s (%s) VALUES\n%s;" % (pre, tn, ", ".join(names), ",\n".join(vals[i:i + 500])))

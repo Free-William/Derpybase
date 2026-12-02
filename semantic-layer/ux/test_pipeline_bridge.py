@@ -131,12 +131,20 @@ const LOG = D.log, HOLDS = D.holds.map(h => ({code:h[6]}));
 eval(fs.readFileSync(dir + '/gate.js', 'utf8') + `
 const out = {recorded: sameResult(simulate([]), RECORDED)};
 Object.entries(D.truth).forEach(([n, t]) => out[n] = sameResult(simulate(n.startsWith('mix:') ? n.slice(4).split(',') : truthAdj(n)), t));
+// every staged value's own verdict (R.oc, drawn by the Every row tab) must add up to the per-unit counts above
+const rowsAddUp = sim => { const per = {}; INTAKE.forEach(r => { const o = sim.oc[r.i], x = per[r.b] = per[r.b] || [0, 0, 0, 0];
+  if (o.startsWith('admitted')) x[0]++; else if (o.startsWith('held')) x[1]++; else if (o.startsWith('refused')) x[2]++; else if (o === 'not staged') x[3]++; });
+  const why = []; Object.entries(sim.batches).forEach(([b, [ok, adm, held]]) => { const x = per[b] || [0, 0, 0, 0];
+    if (ok ? (x[0] !== adm || x[1] !== held || x[2]) : (x[0] || x[1] || x[2] !== (IBY[b] || []).length)) why.push(b + ': rows ' + x.join('/') + ', unit ' + [ok, adm, held].join('/')); });
+  return why; };
+out['rows:recorded'] = rowsAddUp(simulate([]));
+Object.keys(D.truth).forEach(n => out['rows:' + n] = rowsAddUp(simulate(n.startsWith('mix:') ? n.slice(4).split(',') : truthAdj(n))));
 console.log(JSON.stringify(out));`);
 """
             res = subprocess.run(["node", "-e", script, tmp], capture_output=True, text=True, timeout=120)
         self.assertEqual(res.returncode, 0, res.stderr)
         out = json.loads(res.stdout)
-        self.assertEqual(len(out), len(truth) + 1)
+        self.assertEqual(len(out), 2 * (len(truth) + 1))
         for name, why in out.items():
             self.assertEqual(why, [], "page gate and kernel differ for %s: %s" % (name, why[:3]))
 

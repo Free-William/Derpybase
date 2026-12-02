@@ -30,7 +30,7 @@
 
 ```
 869a5071044b4897b5ea49f9d00dcae49df91846018f834c75dbf829f703d84d  AGENTS.md
-ca57103327a74ce4887b04bc022f11f4a355d7f750bbb0cb179217cca38c8424  README.md
+ef426c4a60f0d9a7886b6fec28a4c8c4c2ef50f70d0c77159b000d8ad2b3c45b  README.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 4e7836d4125e92aca0259786390bb66be189d39f15801e0c198dbb9309f1a7b7  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
@@ -180,19 +180,19 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 1. The architecture: one tall table
 
-**Every fact, definition, rule, link and decision is a row in one tall table.** Files stack up at intake, cross one gate that checks them against the dictionary, and land in the store, where nothing is edited in place. Every row says where it came from, when it was true, when it was learned and whether a person approved it. Every table, wiki page, Power BI model and packet for an AI after that is generated from the store and can be rebuilt from it.
+**Every fact, definition, rule, link and decision is a row in one tall table.** Each row says where it came from, when it was true, when it was learned, and whether it's approved, by which person or policy. Nothing is edited in place. Every table, wiki page, Power BI model and AI packet is generated from that table and can be rebuilt.
 
-![The tower. A spreadsheet row from Bluebonnet's claims file, 24 columns about one claim, tips on its side into tall rows of which claim, which word and what value. Every file stacks up the same way into intake, 22,388 tall rows of the same shape. Three of the row's facts collect tags: where they came from and when they were true at the door, then checked, approved and dated at the gate, while odd values wait for a person. The tags become the columns of one tall table of 21,897 rows, and each report lights up the one column it reads: back to a wide table, what we knew then, approved facts only, trace a number home, and what each word means.](docs/images/tall-table-tower.gif)
+![The tower. A spreadsheet row from Bluebonnet's claims file, 24 columns about one claim, tips on its side into tall rows of which claim, which word and what value. Every file stacks up the same way into intake, 22,388 tall rows of the same shape. Three of the row's facts collect tags: where they came from and when they were true at the door, then checked, approved and dated at the gate, while odd values wait for a person. The tags become the columns of one tall table of 21,897 rows, and each report lights up the columns it reads: back to a wide table, what we knew then, approved facts only, trace a number home, and what each word means.](docs/images/tall-table-tower.gif)
 
 *The tower follows one real row through one run of the reference kernel on invented Stage A data. It's a draft, and it isn't the flagship build. More in [pull request 12](https://github.com/Free-William/Derpybase/pull/12), with two other ways to tell the same story.*
 
 ![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
 
-It really could be one table. A few parts, such as intake and the dictionary, are drawn as their own tables here only because that's easier to follow.
+It really could be one table. A few parts, such as intake, are drawn as their own tables here only because that's easier to follow.
 
 ### 2. DERPYBase Studio: one semantic layer for every tool
 
-**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. Every field knows its meaning, its sources, its caveats and who approved it, and shows them as you work. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files with a receipt of what carries over, and in tests so far both tools opened its latest files with every checked value matching.
+**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files, and in the latest test runs, from an open pull request, both tools opened them and every value checked matched.
 
 ![The question "Cost and care network across both layers" is typed into Studio's dashboard. A purple AI pointer drags Payer, Month and PMPM onto the shelves while a step log fills in on the right, switches the view, pins a tile, and repeats until four tiles are pinned: PMPM bars by payer, a tree of claims by specialty and provider, a claims-per-1,000 table and a Sankey of claims from payer to status.](docs/images/semantic-motion-ai-builds.gif)
 
@@ -200,13 +200,13 @@ It really could be one table. A few parts, such as intake and the dictionary, ar
 
 ### 3. Modules: many doorways, one store
 
-**Start with the doorway that fits what you already have.** Eleven starters each give you a small invented sample, a first result you can make yourself and an optional prompt for an assistant: a field journal, a deck-tuning workbench, a campaign wiki, a reunion guest list, a messy spreadsheet and more. Each keeps one refusal, a tempting shortcut that would give the wrong answer. Bigger worked modules put the same pattern under pressure: the healthcare flagship with three payers that disagree, Campaign Studio for a tabletop campaign, and Report Workshop for turning requirements and source SQL into a semantic layer.
+**Start with the doorway that fits what you already have.** Eleven starters each give you a small invented sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. They range from a field journal and a campaign wiki to Report Workshop, which turns requirements and source SQL into a semantic layer. Two bigger worked examples push harder: the healthcare flagship, with three payers that disagree, and Campaign Studio, for a tabletop campaign.
 
 ![Many doorways, one store](docs/images/doorways.svg)
 
 ### 4. AI process and memory
 
-**An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use before gathering anything, numbers its steps, stops at a named step when a check fails, and says what was checked, what was guessed and what's still open. Rules, worked examples, lessons and decisions are saved as rows beside the evidence. Hand a fresh assistant that record and it can pick up an unfamiliar task where the last one stopped. Once people settle a definition or approve a rule, the next import, report, teammate or assistant can use it.
+**An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
@@ -244,31 +244,11 @@ Keep facts, definitions and decisions together, then use them to make the things
 
 Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. This repository is an **explorable spec** with a reference kernel, prototypes and worked examples: read it yourself, work through a starter with an assistant, or adapt the pattern to your own project.
 
-### Where files arrive, and where holds get decided
+### The road in three pictures
 
-The same parts now cover the start and the middle of the road: **Staging**, where files arrive, and **Curate**, where someone decides what a strange code or a blank means. Both use Studio's layer colours, its AI pointer and its time-layered Sankey. Both AI runs are scripted demos, and neither can record or approve anything.
+One customer can have separate rows for a last order, a contract date and a link to another record. Rules are rows too. A validation gate checks incoming batches against those rules. Decisions, holds and receipts stay beside the accepted records, so people can trace an answer back to the cells and definitions it used.
 
-**Staging: every column wired to the key it feeds.** Each loaded file opens on a mapping canvas, with source columns on the left and dictionary keys on the right. Each column shows the shape of its values (a date format, an amount, a code) and a strip of how often they occur. Hover a column and its wire draws in, with what its commonest values become at intake and what the gate did with that key. On Bluebonnet's 2025 Q1 claim lines, `paid_amt` was renamed `paid_amount`. The AI pointer finds the new column and shows its evidence: the names are 67% alike, both columns are 100% amounts, and their quartiles are close. Then it draws the wire and writes a proposed mapping row for a person to confirm. Column position is never used as evidence.
-
-![Studio's Staging tab. The pointer hovers source columns of East Calder's eligibility file and each one's wire to its dictionary key lights up, with the column's value shape and a note of what intake did with it. Then, on Bluebonnet's 2025 Q1 claim-lines file, the purple AI pointer moves to the new paid_amount column, shows the name, value-shape and quartile evidence, draws the wire to the paid key, and adds a proposed mapping row.](docs/images/pipeline-motion-staging-map.gif)
-
-**Drop a file, get suggested mappings.** Drop a CSV, or try a made-up payer file the page generates, and Studio profiles it in your browser. It suggests a key for each column with a match score, which is a rule of thumb rather than a probability, based on the column's name, the shape of its values and, for coded keys, how many values fit the domain. In this made-up file, 8 of 9 columns get a suggestion, and the claim number gets none. Nothing is staged, and nothing leaves the page.
-
-![A generated file, made_up_payer_claims.csv, opens on the mapping canvas with dashed suggested wires from its nine columns to dictionary keys, each with a match score. The pointer hovers BirthDt, Gender, AmtPaid, LineStatus and PlanCd in turn; each hover solidifies the wire and shows why it was suggested, such as "named like dob; values are dates", with the column's commonest values. ClaimNbr has no suggestion.](docs/images/pipeline-motion-drop-a-file.gif)
-
-**Curate: choices that re-run the gate.** Every Stage A hold waits on a choice, such as adding `U` to the sex domain, reading East Calder's `Approved` as `Approve`, padding four-digit ZIP codes, or declaring what a blank aid category means. Each choice is a card with a toggle. Turn on any mix and the page re-runs all 22,203 staged values through its own copy of the gate, then shows what moved. Released holds are struck through with the choice that released them, and each choice becomes a decision row for a person to sign. The page's gate is checked against real kernel runs on load, and the badge says how many agree (9 of 9 on this build). Here the AI works the hold queue from 10 holds to none: it reads each hold, opens its chain, flips the card that releases it and adds the proposal.
-
-![Studio's Curate tab. The purple AI pointer reads a hold in the queue, opens the chain from source column to intake to dictionary to gate, flips the choice card that releases the hold, and a proposed decision row appears for a person to sign. It repeats down the queue, from 10 holds to none, with each released hold struck through.](docs/images/pipeline-motion-curate-ai.gif)
-
-**One layer per choice.** The Sankey on the Curate tab has a layer for each choice, in the order they were made: as recorded, then U added, Approved read as Approve, blank aid category declared, ZIP codes padded, SUSP-RVW added. Click it and scroll to step through them; at rest they settle into sheets, so you can see how each choice changed the flow.
-
-![The Curate tab's time-layered Sankey. Each layer is one curation step, labelled from "0 · as recorded" to "5 · + SUSP-RVW added". The view steps through the layers one at a time and then settles back into a stack of translucent sheets.](docs/images/pipeline-motion-curate-sheets.gif)
-
-### One road, every step on the record
-
-The store keeps facts, definitions and relationships in a tall table. One customer can have separate rows for a last order, a contract date and a link to another record. Rules are rows too. A validation gate checks incoming batches against those rules. Decisions, holds and receipts stay beside the accepted records, so people can trace an answer back to the cells and definitions it used.
-
-The three pictures below show one run of the reference kernel on a simplified set of invented healthcare inputs. This run demonstrates the validation and history of that sample. The full flagship is a separate test. The same approach could track a guest list or campaign inventory.
+The three pictures below show one run of the reference kernel on a simplified set of invented healthcare inputs, smaller than the full Stage A run in the tower. This run demonstrates the validation and history of that sample. The full flagship is a separate test. The same approach could track a guest list or campaign inventory.
 
 **1. One road, with every step on the record.** Intake, gate, store, two clocks, views and wiki, with the counts from the run:
 
@@ -316,6 +296,26 @@ A link the rule can't decide is held, not guessed.
 
 ![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](docs/images/pipeline-lineage.png)
 
+### Where files arrive, and where holds get decided
+
+Studio's **Staging** and **Curate** tabs cover the start and middle of the road: Staging, where files arrive, and Curate, where someone decides what a strange code or a blank means. Both use the layer colours, AI pointer and time-layered Sankey shown in Studio in depth below. Both AI runs are scripted demos, and neither can record or approve anything.
+
+**Staging: every column wired to the key it feeds.** Each loaded file opens on a mapping canvas, with source columns on the left and dictionary keys on the right. Each column shows the shape of its values (a date format, an amount, a code) and a strip of how often they occur. Hover a column and its wire draws in, with what its commonest values become at intake and what the gate did with that key. On Bluebonnet's 2025 Q1 claim lines, `paid_amt` was renamed `paid_amount`. The AI pointer finds the new column and shows its evidence: the names are 67% alike, both columns are 100% amounts, and their quartiles are close. Then it draws the wire and writes a proposed mapping row for a person to confirm. Column position is never used as evidence.
+
+![Studio's Staging tab. The pointer hovers source columns of East Calder's eligibility file and each one's wire to its dictionary key lights up, with the column's value shape and a note of what intake did with it. Then, on Bluebonnet's 2025 Q1 claim-lines file, the purple AI pointer moves to the new paid_amount column, shows the name, value-shape and quartile evidence, draws the wire to the paid key, and adds a proposed mapping row.](docs/images/pipeline-motion-staging-map.gif)
+
+**Drop a file, get suggested mappings.** Drop a CSV, or try a made-up payer file the page generates, and Studio profiles it in your browser. It suggests a key for each column with a match score, which is a rule of thumb rather than a probability, based on the column's name, the shape of its values and, for coded keys, how many values fit the domain. In this made-up file, 8 of 9 columns get a suggestion, and the claim number gets none. Nothing is staged, and nothing leaves the page.
+
+![A generated file, made_up_payer_claims.csv, opens on the mapping canvas with dashed suggested wires from its nine columns to dictionary keys, each with a match score. The pointer hovers BirthDt, Gender, AmtPaid, LineStatus and PlanCd in turn; each hover solidifies the wire and shows why it was suggested, such as "named like dob; values are dates", with the column's commonest values. ClaimNbr has no suggestion.](docs/images/pipeline-motion-drop-a-file.gif)
+
+**Curate: choices that re-run the gate.** Every Stage A hold waits on a choice, such as adding `U` to the sex domain, reading East Calder's `Approved` as `Approve`, padding four-digit ZIP codes, or declaring what a blank aid category means. Each choice is a card with a toggle. Turn on any mix and the page re-runs all 22,203 staged values through its own copy of the gate, then shows what moved. Released holds are struck through with the choice that released them, and each choice becomes a decision row for a person to sign. The page's gate is checked against real kernel runs on load, and the badge says how many agree (9 of 9 on this build). Here the AI works the hold queue from 10 holds to none: it reads each hold, opens its chain, flips the card that releases it and adds the proposal.
+
+![Studio's Curate tab. The purple AI pointer reads a hold in the queue, opens the chain from source column to intake to dictionary to gate, flips the choice card that releases the hold, and a proposed decision row appears for a person to sign. It repeats down the queue, from 10 holds to none, with each released hold struck through.](docs/images/pipeline-motion-curate-ai.gif)
+
+**One layer per choice.** The Sankey on the Curate tab has a layer for each choice, in the order they were made: as recorded, then U added, Approved read as Approve, blank aid category declared, ZIP codes padded, SUSP-RVW added. Click it and scroll to step through them; at rest they settle into sheets, so you can see how each choice changed the flow.
+
+![The Curate tab's time-layered Sankey. Each layer is one curation step, labelled from "0 · as recorded" to "5 · + SUSP-RVW added". The view steps through the layers one at a time and then settles back into a stack of translucent sheets.](docs/images/pipeline-motion-curate-sheets.gif)
+
 ### Studio in depth
 
 **One semantic layer, many views.** A semantic layer holds shared definitions for the fields and measures people use in reports. Studio is our semantic layer. You author those definitions once on the same store, with the context people need to use them, then read them on any dashboard or send them to Power BI and Tableau. Each tile names the representation that served it and the report cutoff, and flags held claims left out of totals or payer results that are partial. Every clip below was recorded from the working prototype, using invented Stage A data. Studio computes the numbers live in the page, and the two hybrid clips replay rows pulled from the same store with Studio's own key index.
@@ -323,6 +323,8 @@ A link the rule can't decide is held, not guessed.
 **Hover a field, see everywhere it goes.** Point at a field in the list and a line runs to every dashboard tile that uses it, in that field's layer colour, while the other tiles dim. This draft splits the model into two semantic layers with their own owners: **Finance** in indigo (cost, membership, settlement) and **Care** in coral (claims, providers, diagnoses). A ring in both colours marks a key both layers share, such as payer or month. Stripes mark a field that combines them, such as claims per 1,000 member-years, which divides the Care layer's claims by the Finance layer's member months. Each tile's top edge takes the colour of the layer it draws on, so only the tile that really combines both is striped.
 
 ![Studio's dashboard with four tiles. The pointer moves down the field list: hovering Payer, a key both layers share, draws lines to the three tiles that use it, Specialty lights only the specialty and provider tile, Claims per 1,000 lights the striped tile that combines both layers, and Claims (settled) draws coral lines to the three tiles that count claims. Tiles that don't use the field dim.](docs/images/semantic-motion-hover-links.gif)
+
+**The AI builds the dashboard in front of you.** Type a question in plain words and the AI works the same field list, shelves and view buttons you use. A purple AI pointer travels to each field and button before it clicks, and the log narrates each step in plain English, with **Ops** showing the exact operation behind it. In the clip under DERPYBase Studio above, it builds "Cost and care network across both layers" in 26 steps and pins four tiles. Each tile remembers its steps, so **Replay** plays the build again. This demo is scripted: the steps are written ahead of time, and the numbers are live.
 
 **Scroll through time, then let it settle.** Neither Power BI nor Tableau has a built-in Sankey, let alone one you can scroll through time. Here the cost Sankey (payer → kind of bill → specialty) is drawn once per month. Click it and the mouse wheel lifts the stack into depth one month at a time; the arrow keys and a swipe on a phone work too. When you stop, it settles back into **sheets of translucent paper**, earliest at the back, so the trend shows without touching anything. The payer bars on the left edge of each sheet line up into a staircase, and the September 2024 inpatient stay stands out. Until you click, the wheel scrolls the page as usual.
 

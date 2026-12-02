@@ -827,6 +827,43 @@ details.coldet{margin-top:12px}
 #cur3d .s3t span{max-width:180px}
 #scriptnote{position:fixed;left:50%;top:54px;transform:translate(-50%,20px);background:#1e1b3a;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;z-index:9997;pointer-events:none}
 #scriptnote.on{opacity:.95;transform:translate(-50%,0)}
+/* every row */
+.pmain.rwmain{grid-template-columns:1fr 360px}
+.rwbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.rwbar select{max-width:150px;font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff}
+.rwbar input[type=range]{width:260px;vertical-align:middle}
+.rwsep{width:1px;height:20px;background:var(--line);margin:0 4px}
+.rwcap{font-size:12.5px;color:var(--ink2);margin:2px 0 8px;max-width:1100px;min-height:34px}
+.rwstage{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}
+#rwcv{display:block;width:100%;height:calc(100vh - 300px);min-height:440px;outline:none}
+.rwcount b{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.rwcount span{font-size:12px;color:var(--muted)}
+.rwmini{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:6px 0 4px;color:var(--ink2)}
+.rwmini b{font-variant-numeric:tabular-nums}
+.kscl{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0}
+.kschip{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px;font-size:11.5px}
+.ksand{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:2px 0}
+.rwsemi{display:block;font-size:12px;margin:6px 0}
+.rwlegend{display:flex;flex-wrap:wrap;gap:3px 12px}
+.rwlg{font-size:11.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+.rwlg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.rwadj{display:flex;flex-direction:column;gap:3px;margin:4px 0}
+.rwadjb{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font-size:12px;text-align:left;color:var(--ink2)}
+.rwadjb .sw2{width:26px;height:14px;border-radius:7px;background:#d6d4cc;position:relative;flex:none;transition:background .2s}
+.rwadjb .sw2 i{position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .2s}
+.rwadjb.on{border-color:var(--accent);color:var(--accent)}.rwadjb.on .sw2{background:#4b3fd1}.rwadjb.on .sw2 i{left:14px}
+.rwjump{vertical-align:4px;margin-left:8px;font-weight:500;text-transform:none;letter-spacing:0}
+.rwmoved{position:absolute;z-index:3;left:24px;top:10px;font-size:12.5px;color:var(--accent);font-weight:600;background:rgba(255,255,255,.94);border:1px solid #d9d4fb;border-radius:999px;padding:4px 12px;opacity:0;transition:opacity .4s;pointer-events:none}.rwmoved.on{opacity:1}
+.rwstage{position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#rwcv:focus-visible{outline:2px solid #4b3fd1;outline-offset:2px}
+@media (max-width:980px){.pmain.rwmain{grid-template-columns:1fr;height:auto}.pmain.rwmain>.pane{overflow:visible}.rwmain .pane.right{border-left:0;border-top:1px solid var(--line)}#rwcv{height:70vh;min-height:380px}}
+.rwft{width:100%;border-collapse:collapse;font-size:12px}
+.rwft td{padding:2px 4px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.rwft tr{cursor:pointer}.rwft tr:hover td{background:#f6f5ff}
+.rwdot{display:inline-block;width:9px;height:9px;border-radius:2px}
+.rwtt{font-size:11.5px;border-collapse:collapse;width:100%}.rwtt td{padding:1px 4px 1px 0;vertical-align:top}.rwtt td:first-child{color:var(--muted);white-space:nowrap}
+.rwtt td.mono{word-break:break-all}
 @media (prefers-reduced-motion: reduce){.mapcv path.w.on{animation:none;stroke-dashoffset:0}}
 
 </style>
@@ -838,6 +875,7 @@ details.coldet{margin-top:12px}
   <span class="draft">DRAFT</span>
   <nav id="tabs">
     <button data-tab="road" class="on">The road</button>
+    <button data-tab="rows">Every row</button>
     <button data-tab="intake">Staging</button>
     <button data-tab="gate">Gate</button>
     <button data-tab="curate">Curate</button>
@@ -855,7 +893,7 @@ details.coldet{margin-top:12px}
   <h2 class="t">One road, every step on the record</h2>
   <div class="sub" id="roadsub"></div>
   <div class="road" id="road"></div>
-  <div class="bar" style="margin:0 0 4px"><button class="chipbtn on" id="replay">▶ Replay the recorded run</button>
+  <div class="bar" style="margin:0 0 4px"><button class="chipbtn on" id="replay">▶ Replay the recorded run</button><button class="chipbtn on" data-go="rows" data-sel="gate">Every row, drawn as itself</button>
     <span class="small">Steps through the kernel's own receipts in the order the loads were learned. It is a replay of what happened, not a live run.</span></div>
   <div class="tl" id="tl"></div>
   <div class="pitch">
@@ -864,6 +902,10 @@ details.coldet{margin-top:12px}
       <div class="small" style="margin-top:6px">“Studio” columns describe this draft, not a product. The round trip has been checked against public schemas only; nobody has opened its files in Power BI Desktop or Tableau Desktop yet.</div></div>
   </div>
 </div></div></div>
+
+<!-- ======================================================================== every row -->
+<div class="pmain pv rwmain" id="v-rows"><div class="pane center"><div class="inner" id="rowspane" style="max-width:none"></div></div>
+  <aside class="pane right"><div class="wiki" id="rwside"></div></aside></div>
 
 <!-- ======================================================================== intake -->
 <div class="pmain pv" id="v-intake">
@@ -1059,10 +1101,10 @@ let TAB = 'road';
 function switchTab(t){
   TAB = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $$('.pv').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
-  ({road:renderRoad, intake:renderIntake, gate:renderGate, curate:renderCurate, store:renderStore, views:renderViews, wiki:renderWiki})[t]();
+  ({road:renderRoad, rows:renderRows, intake:renderIntake, gate:renderGate, curate:renderCurate, store:renderStore, views:renderViews, wiki:renderWiki})[t]();
   history.replaceState(null, '', '#' + t + (SEL[t] ? ':' + encodeURIComponent(SEL[t]) : ''));
 }
-const SEL = {intake:null, gate:null, curate:null, store:null, views:null, wiki:null};
+const SEL = {rows:null, intake:null, gate:null, curate:null, store:null, views:null, wiki:null};
 function go(t, sel){ SEL[t] = sel; switchTab(t); }
 
 // ------------------------------------------------------------ the road
@@ -1264,7 +1306,7 @@ function renderGate(){
   LOG.filter(l => l.kind === 'claims').forEach(l => Object.entries(OUTC[l.batch] || {}).forEach(([k2, n]) => tlRows.push({kv:[l.batch.slice(-6), l.src, k2], v:n})));
   FB.load = {name:'Load'};
   const qh = HOLDS.map(x => `<tr class="heldrow"><td><span class="badge b-held">⏸</span> <span class="mono">${esc(x.code)}</span></td><td class="mono">${esc(x.e)}</td><td>${keychip(x.a)}</td><td class="mono">“${esc(x.v)}”</td><td>${esc(x.b)} · ${esc(x.sr)}</td><td style="white-space:normal;min-width:280px;max-width:360px" class="small">${esc(NEXT_STEP[x.code] || '')}</td></tr>`).join('');
-  $('#gatepane').innerHTML = `<h2 class="t">The gate: admitted, held, refused</h2>
+  $('#gatepane').innerHTML = `<h2 class="t">The gate: admitted, held, refused <button class="chipbtn mini rwjump" data-go="rows" data-sel="gate">See every value as a mark</button></h2>
     <div class="sub">Every value staged from intake meets the gate once per attempt. It is admitted, held with a named code and its full evidence, or the whole unit is refused and rolled back, leaving only its receipt. Payer → kind of load → outcome. Held flows are drawn at a visible minimum width; their real counts are in the queue below.</div>
     <div class="sankeybox">${vizSankey({dims:['payer','kind','outcome'], rows, meas:'values'})}</div>
     <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)">Claims loads through time · scroll the wheel over it</h3>
@@ -1331,7 +1373,7 @@ function renderStore(){
     <div class="sub">Each row keeps when it was true (valid time: here the service date or the coverage span) and when we learned it (recorded time: the load's learned_at from load_manifest.csv). So the store can answer “what did we know at the year-end flash about June?” and show how that answer changed as later loads arrived. Claim versions only; amounts are not settled in this draft (F-A5).</div>
     <div class="kpis"><div class="kpi2"><b>${fmtN.format(ROWS.length)}</b><span>store rows</span></div><div class="kpi2"><b>${fmtN.format(Object.keys(BYE).length)}</b><span>entities</span></div><div class="kpi2"><b>${EDGES.length}</b><span>links as rows</span></div><div class="kpi2"><b>${LOADS.length}</b><span>claim loads</span></div>
       <div class="kpi2"><b>${W.every(x => x[1]) ? '✓' : '✗'}</b><span>this page matches the kernel's believed() at ${W.map(x => x[0]).join(', ')}</span></div></div>
-    <div class="card"><h4>What we knew, when · recorded time</h4>
+    <div class="card"><h4>What we knew, when · recorded time <button class="chipbtn mini rwjump" data-go="rows" data-sel="clocks">Draw both clocks as rows</button></h4>
       <div class="clockbar"><b>Believed at</b> ${CUT.map((c, i) => `<button class="chipbtn ${i===ci?'on':''}" data-asof="${esc(c.as_of_utc)}" title="${esc(c.meaning)}">${esc(c.cutoff_id)}</button>`).join('')}
         <input type="range" id="asof" min="0" max="${LOADS.length}" value="${Math.max(0, LOADS.filter(a => a <= state.asOf).length)}"><b class="mono">${esc(day(state.asOf))}</b></div>
       <div class="known">${MONTHS.map(m => `<div class="k ${mature(m, state.asOf) ? '' : 'inc'}" title="${m}: ${bc[m]||0} claim versions known at ${day(state.asOf)} · ${fin[m]||0} eventually${mature(m, state.asOf) ? '' : ' · not mature (R-LAG-90): incomplete'}"><div class="f" style="height:${100*(fin[m]||0)/mx}%"></div><div class="b" style="height:${100*(bc[m]||0)/mx}%"></div><span>${m.slice(2)}</span></div>`).join('')}</div>
@@ -1511,7 +1553,7 @@ function personPage(p){
 // show what a choice would do before anyone makes it. It is checked, on load, against the kernel itself: the bridge ran
 // derpybase_mini once per single choice and once with all five fixes (D.truth), and the badge says whether they agree.
 const IB = D.intake_batches;
-const INTAKE = D.intake.map(r => ({b:IB[r[0]], sr:str(r[1]), e:str(r[2]), a:str(r[3]), v:str(r[4]), vf:str(r[5]), o:str(r[6]), raw:r[7] < 0 ? undefined : str(r[7]), vt:str(r[8]), src:str(r[9])}));
+const INTAKE = D.intake.map((r, i) => ({i, b:IB[r[0]], sr:str(r[1]), e:str(r[2]), a:str(r[3]), v:str(r[4]), vf:str(r[5]), o:str(r[6]), raw:r[7] < 0 ? undefined : str(r[7]), vt:str(r[8]), src:str(r[9])}));
 const IBY = {}; INTAKE.forEach(r => (IBY[r.b] = IBY[r.b] || []).push(r));
 const ADJ = D.adjustments, ADJ_IDS = Object.keys(ADJ);
 const ADJ_KEY = {no_ec_format:'svc_from', sex_u:'sex', ec_status_alias:'ec_status', aid_blank:'ec_aid_category', zip_pad:'zip', bb_susp:'bb_line_status', strict_policy:null};
@@ -1544,7 +1586,7 @@ function simulate(list){
   if (SIMC[ck]) return SIMC[ck];
   const T = termsFor(adj), auto = o => !adj.has('strict_policy') && o === 'supplied';
   const store = new Map(); let seq = 0;
-  const R = {adj:ck, batches:{}, holds:{}, holdList:[], out:{}, ba:{}, attr:{}, approved:0, proposed:0, store, refusedUnits:[]};
+  const R = {adj:ck, batches:{}, holds:{}, holdList:[], out:{}, ba:{}, attr:{}, approved:0, proposed:0, store, refusedUnits:[], oc:new Array(INTAKE.length).fill('not staged')};  // oc: each staged value's verdict, by INTAKE index
   const tally = (o, k2, n=1) => { o[k2] = (o[k2] || 0) + n; };
   for (const b of IB){
     if (b === 'DICT-PIPELINE') continue;                                   // the dictionary unit: compared via terms, not here
@@ -1556,7 +1598,7 @@ function simulate(list){
     const overlay = new Map(), restated = new Set(), hl = [], out = {}, ba = {}, at = [];
     let adm = 0, held = 0, refusals = 0;
     const get = k2 => overlay.has(k2) ? overlay.get(k2) : store.get(k2);
-    const mark = (r, v, o) => { tally(out, o); tally((ba[r.a] = ba[r.a] || {}), o); if (!r.e.startsWith('edge:')) at.push([r, v, o]); };
+    const mark = (r, v, o) => { R.oc[r.i] = o === 'admitted' && !auto(r.o) ? 'admitted, proposed' : o; tally(out, o); tally((ba[r.a] = ba[r.a] || {}), o); if (!r.e.startsWith('edge:')) at.push([r, v, o]); };
     for (const r of rows){
       const k2 = r.e + '|' + r.a + '|' + (r.vf || '');
       const write = v => {
@@ -1581,6 +1623,7 @@ function simulate(list){
     const po = R.out[pk] = R.out[pk] || {};
     if (refusals){
       R.batches[b] = [0, 0, 0]; R.refusedUnits.push(b); tally(po, 'refused', rows.length);
+      rows.forEach(r => R.oc[r.i] = R.oc[r.i] === 'refused' ? 'refused' : 'refused with its unit');
       at.forEach(([r, v, o]) => { const A = R.attr[r.a] = R.attr[r.a] || {}; const x = A[v ?? '∅'] = A[v ?? '∅'] || {n:0, o:{}, raw:r.raw}; x.n++; tally(x.o, o === 'refused' ? 'refused' : 'refused with its unit'); });
       continue;
     }
@@ -1913,7 +1956,7 @@ function witnessHTML(){
 function renderCurate(){
   const s = simulate(CUR.on), b = simulate([]);
   $('#adjs').innerHTML = ADJ_IDS.map(adjCard).join('');
-  $('#curpane').innerHTML = `<h2 class="t">Curate: try a choice, watch the road re-route</h2>
+  $('#curpane').innerHTML = `<h2 class="t">Curate: try a choice, watch the road re-route <button class="chipbtn mini rwjump" data-go="rows" data-sel="gate">Watch the rows walk</button></h2>
     <div class="sub">Every hold on stage A is waiting on a choice someone has to make: a code to add, a blank to declare, a transform to allow. Turn choices on and the page re-runs all ${fmtN.format(INTAKE.length)} staged values through its own copy of the gate, then shows what moves. Nothing is recorded.</div><div style="margin:4px 0 2px">${layerLegend()}</div>
     <div class="kpis" id="ckpi" aria-live="polite">${kpiTiles(s, b)}</div>
     ${CUR.on.length ? '' : '<div class="small" style="margin:-6px 0 8px">As recorded, the one refused unit is East Calder’s first eligibility load (fixed by D-PIPE-01 as a new batch). Flip a card on the left to see these tiles move.</div>'}
@@ -1951,6 +1994,431 @@ async function aiClear(){
   $('#aicur').classList.remove('on'); $('#scriptnote').classList.remove('on'); CUR.playing = false;
   document.querySelectorAll('.flash').forEach(x => x.classList.remove('flash')); toast(`${CUR.on.length} proposals ready for a person to sign. Nothing was recorded.`);
 }
+
+// ------------------------------------------------------------ every row: the store drawn as its own rows
+// One mark per staged value (all of them, refused and held included). Every arrangement on this tab is a group-by over
+// the same few columns every row carries (who sent it, what it is about, which key, which layer, when it was true, when
+// we learned it, what the gate did), so changing the view only moves marks; nothing is redrawn from a summary.
+// Outcomes come from the page's own gate (simulate, checked against the kernel on the Curate tab), so flipping a choice
+// walks the affected rows through the gate in front of you.
+const RW = (() => {
+  const n = INTAKE.length;
+  const atOf = {}; LOG.forEach(l => atOf[l.batch] = l.at);
+  const mdy = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+  const month = v => !v ? '' : mdy.test(v) ? v.replace(mdy, '$3-$1') : v.slice(0, 7);
+  const kindOf = e => ({clm:'claim version', line:'claim line', mbr:'member', edge:'link'})[e.split(':')[0]] || 'other';
+  const payer = r => { const p = (r.src || '').slice(0, 2); return /^(BB|HW|EC)$/.test(p) ? p : 'ALL'; };
+  const units = INTAKE.map((r, i) => ({i, r, p:payer(r), k:kindOf(r.e), a:r.a, L:r.e.startsWith('edge:') ? 'link' : layerOfKey(r.a),
+    vm:month(r.vf) || 'no valid time', at:atOf[r.b] || '', b:r.b}));
+  const BYENT = {}; units.forEach(u => (BYENT[u.r.e] = BYENT[u.r.e] || []).push(u.i));
+  return {n, units, BYENT};
+})();
+// the page's gate keeps each staged value's verdict (simulate fills R.oc), so the marks use the same answer the
+// Curate tab's witness checks against the kernel
+function rowOutcomes(list){ return simulate(list).oc; }
+
+const RWD = {   // the columns every row carries, as dimensions
+  outcome:{label:'What the gate did', order:['admitted', 'admitted, proposed', 'corroborated', 'unchanged', 'held HOLD-CONFLICT', 'held HOLD-BLANK', 'held HOLD-UNKNOWN-CODE', 'refused', 'refused with its unit', 'not staged'],
+           col:o => ({admitted:'#1d7a4f', 'admitted, proposed':'#8a5a00', corroborated:'#6aa889', unchanged:'#b9b9c2', refused:'#6b1d14', 'refused with its unit':'#c98d86', 'not staged':'#e4e2dc'})[o] || '#b4372b',
+           name:o => o.replace('held HOLD-', 'held · ')},
+  payer:{label:'Who sent it', order:['BB', 'HW', 'EC', 'ALL'], col:p => SRC_COL[p], name:p => D.payers[p] || 'Reference (crosswalk)'},
+  kind:{label:'What it is about', order:['claim version', 'claim line', 'member', 'link'], col:k => ({'claim version':'#4b3fd1', 'claim line':'#8a7ff0', member:'#e76f51', link:'#9a9aa3'})[k], name:k => k},
+  layer:{label:'Semantic layer', order:['fin', 'shared', 'care', 'link'], col:l => ({fin:LAYERS.fin.col, care:LAYERS.care.col, shared:'#a05bb5', link:'#9a9aa3'})[l],
+         name:l => ({fin:LAYERS.fin.name, care:LAYERS.care.name, shared:'shared key (both layers)', link:'link rows'})[l]},
+  key:{label:'Dictionary key', order:null, col:a => keyCol(a), name:a => a},
+  at:{label:'When we learned it', order:null, col:null, name:a => day(a)},
+  vm:{label:'When it was true', order:null, col:null, name:m => m},
+  b:{label:'Admission unit', order:null, col:null, name:b => b},
+};
+const RWV = {get:(u, d, oc) => d === 'outcome' ? oc[u.i] : d === 'key' ? u.a : d === 'layer' ? u.L : u[{payer:'p', kind:'k', at:'at', vm:'vm', b:'b'}[d]]};
+const RW_PRESETS = {
+  gate:{x:'outcome', y:null, c:'payer', t:'The gate', s:'every staged value, by what the gate did with it'},
+  payers:{x:'payer', y:null, c:'outcome', t:'Who sent it', s:'the same marks, regrouped by payer'},
+  keys:{x:'key', y:null, c:'layer', t:'Tall facts', s:'one mark per fact, stacked by dictionary key'},
+  clocks:{x:'vm', y:'at', c:'payer', t:'Two clocks', s:'when it was true against when we learned it'},
+  loads:{x:'b', y:null, c:'outcome', t:'Load by load', s:'admission units in the order they were learned'},
+  layers:{x:'layer', y:null, c:'kind', t:'Layers', s:'Finance and Care, the two semantic layers, over the same rows'},
+};
+const RWS = {preset:'gate', x:'outcome', y:null, c:'payer', T:null, filt:{}, ent:null, semi:false, only:false, hover:-1, oc:null, prevOc:null, flash:new Map(),
+  pos:null, from:null, t0:0, dur:900, raf:0, P:4, hit:new Map(), groups:[], playing:false, labels:[]};
+const RW_TIMES = [...new Set(RW.units.map(u => u.at))].filter(Boolean).sort();
+
+function rwDomain(d, oc){
+  const cnt = new Map(); RW.units.forEach(u => { const v = RWV.get(u, d, oc); cnt.set(v, (cnt.get(v) || 0) + 1); });
+  let vals = [...cnt.keys()];
+  if (RWD[d].order) vals = RWD[d].order.filter(v => cnt.has(v)).concat(vals.filter(v => !RWD[d].order.includes(v)));
+  else if (d === 'key'){ const lo = {fin:0, shared:1, care:2, link:3}; vals.sort((a, b) => (lo[layerOfKey(a)] - lo[layerOfKey(b)]) || (cnt.get(b) - cnt.get(a))); vals.forEach((a, j) => { if (a === 'from' || a === 'to' || a === 'kind' || a === 'rule') vals.push(vals.splice(j, 1)[0]); }); }
+  else if (d === 'b'){ vals.sort((a, b) => (atOf2(a) < atOf2(b) ? -1 : atOf2(a) > atOf2(b) ? 1 : a < b ? -1 : 1)); }
+  else vals.sort((a, b) => (a === 'no valid time') - (b === 'no valid time') || (a < b ? -1 : a > b ? 1 : 0));
+  return {vals, cnt};
+}
+function atOf2(b){ const l = LOG.find(x => x.batch === b); return l ? l.at : ''; }
+function rwColour(u){
+  const d = RWS.c, v = RWV.get(u, d, RWS.oc);
+  if (RWD[d].col) return RWD[d].col(v);
+  return '#4b3fd1';
+}
+// does a row pass the key set (OR within a column, AND across columns), and the recorded-time cut?
+function rwPass(u){
+  for (const [d, set] of Object.entries(RWS.filt)) if (set.size && !set.has(RWV.get(u, d, RWS.oc))) return false;
+  return true;
+}
+function rwLive(u){ return !RWS.T || (u.at && u.at <= RWS.T); }
+function rwMatchSet(){
+  const any = Object.values(RWS.filt).some(s => s.size);
+  const m = new Uint8Array(RW.n);
+  RW.units.forEach(u => { m[u.i] = (!any || rwPass(u)) && rwLive(u) && RWS.oc[u.i] !== 'not staged' ? 1 : 0; });
+  if (RWS.semi && any){   // semi-join: every fact of an entity that has any matching fact
+    const ents = new Set(); RW.units.forEach(u => { if (m[u.i]) ents.add(u.r.e); });
+    RW.units.forEach(u => { m[u.i] = ents.has(u.r.e) && rwLive(u) && RWS.oc[u.i] !== 'not staged' ? 1 : 0; });
+  }
+  return m;
+}
+
+// ---- layout: a bar of marks per group (unit bars), or a grid of small waffles for two columns at once
+function rwLayout(W, H){
+  const oc = RWS.oc, X = RWS.x, Y = RWS.y;
+  const keep = RWS.only ? rwMatchSet() : null;
+  const units = RW.units.filter(u => !keep || keep[u.i]);
+  const dx = rwDomain(X, oc), xs = dx.vals.filter(v => units.some(u => RWV.get(u, X, oc) === v));
+  const cOrd = (() => { const d = rwDomain(RWS.c, oc).vals; const m = new Map(d.map((v, j) => [v, j])); return u => m.get(RWV.get(u, RWS.c, oc)) ?? 99; })();
+  const sortU = arr => arr.sort((a, b) => (cOrd(a) - cOrd(b)) || (a.r.e < b.r.e ? -1 : a.r.e > b.r.e ? 1 : a.i - b.i));
+  const pos = new Float32Array(RW.n * 2).fill(NaN), groups = [], labels = [];
+  const LBL = 92, TOP = 22;
+  if (!Y){
+    const by = new Map(xs.map(v => [v, []])); units.forEach(u => { const g = by.get(RWV.get(u, X, oc)); if (g) g.push(u); });
+    const G = xs.length, ns = xs.map(v => by.get(v).length), maxN = Math.max(1, ...ns);
+    // two packings: bars of one shared width (heights compare, like a bar chart), or blocks whose area is the count
+    // (for skewed groups, where one shared width would shrink the small groups to nothing). Keep the shared width
+    // unless the blocks get marks at least 1.6 times larger.
+    const pack = shared => { let best = null;
+      for (let R = 1; R <= 3; R++){
+        const per = Math.ceil(G / R), Hr = (H - TOP - R * LBL - (R - 1) * 18) / R;
+        for (let P = 9; P >= 1.2; P -= 0.1){
+          const rowsAvail = Math.floor(Hr / P); if (rowsAvail < 4) continue;
+          const Cs = ns.map(nn => shared ? Math.max(2, Math.ceil(maxN / rowsAvail)) : Math.max(2, Math.ceil(Math.sqrt(nn)), Math.ceil(nn / rowsAvail))), gap = Math.max(14, 2 * P);
+          let ok = true; for (let r0 = 0; r0 < R && ok; r0++){ const cs = Cs.slice(r0 * per, r0 * per + per); if (cs.reduce((x, c) => x + c * P, 0) + (cs.length - 1) * gap > W - 52) ok = false; }
+          if (ok){ if (!best || P > best.P + 0.05) best = {R, per, Hr, P, Cs, gap}; break; }
+        }
+      } return best; };
+    const A = pack(true), B = pack(false);
+    const best = (!A || (B && B.P >= 1.6 * A.P)) ? B : A;
+    const {per, Hr, P, Cs, gap} = best || {per:G, Hr:H - TOP - LBL, P:1.2, Cs:ns.map(() => Math.ceil(maxN / ((H - TOP - LBL) / 1.2))), gap:6};
+    const rowW = r0 => { const cs = Cs.slice(r0 * per, r0 * per + per); return cs.reduce((x, c) => x + c * P, 0) + (cs.length - 1) * gap; };
+    let xc = 0, lastRow = -1;
+    xs.forEach((v, j) => {
+      const row = Math.floor(j / per), C = Cs[j];
+      if (row !== lastRow){ xc = 44 + (W - 52 - rowW(row)) / 2; lastRow = row; }
+      const x0 = Math.round(xc / P) * P; xc += C * P + gap;
+      const yBase = Math.round((TOP + row * (Hr + LBL + 18) + Hr) / P) * P;
+      const arr = sortU(by.get(v));
+      arr.forEach((u, q) => { pos[u.i * 2] = x0 + (q % C) * P; pos[u.i * 2 + 1] = yBase - (Math.floor(q / C) + 1) * P; });
+      const hgt = Math.ceil(arr.length / C) * P;
+      groups.push({x:X, v, x0, y0:yBase - hgt, w:C * P, h:hgt, n:arr.length, lx:x0 + C * P / 2, ly:yBase + 6, narrow:RWD[X].name(v).length * 6.6 > C * P + gap - 4});
+    });
+    // a few narrow groups: labels stay horizontal, staggered onto three lines; many: rotated
+    const nar = groups.filter(g => g.narrow);
+    if (nar.length && nar.length <= 10){ const ends = [-1e9, -1e9, -1e9, -1e9, -1e9]; const mctx = document.createElement('canvas').getContext('2d'); mctx.font = '600 12px Inter, system-ui, sans-serif';
+      groups.forEach(g => { const w = mctx.measureText(RWD[g.x].name(g.v)).width + 10, l = g.lx - w / 2; let k = ends.findIndex(e => e <= l); if (k < 0) k = ends.indexOf(Math.min(...ends)); ends[k] = g.lx + w / 2; g.stag = k; g.narrow = false; }); }
+    RWS.P = P;
+  } else {
+    const dy = rwDomain(Y, oc), ys = dy.vals.filter(v => units.some(u => RWV.get(u, Y, oc) === v));
+    const cell = new Map(); units.forEach(u => { const k = RWV.get(u, X, oc) + '\u0001' + RWV.get(u, Y, oc); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(u); });
+    const M = Math.max(1, ...[...cell.values()].map(a => a.length));
+    const LEFT = Y === 'at' ? 86 : 132, TOPG = 64, cw = (W - LEFT - 6) / xs.length, ch = (H - TOPG - 8) / ys.length;
+    let P = 1.2, C = 1;
+    for (let p = 9; p >= 0.5; p -= (p > 1.2 ? 0.1 : 0.05)){ const c = Math.floor((cw - 3) / p), r = Math.floor((ch - 3) / p); P = p; C = Math.max(1, c); if (c >= 1 && r >= 1 && c * r >= M) break; }
+    xs.forEach((xv, xi) => ys.forEach((yv, yi) => {
+      const arr = sortU(cell.get(xv + '\u0001' + yv) || []);
+      const x0 = Math.round((LEFT + xi * cw) / P) * P, yb = Math.round((TOPG + (yi + 1) * ch - 3) / P) * P;
+      arr.forEach((u, q) => { pos[u.i * 2] = x0 + (q % C) * P; pos[u.i * 2 + 1] = yb - (Math.floor(q / C) + 1) * P; });
+      groups.push({x:X, v:xv, y:Y, yv, x0, y0:TOPG + yi * ch, w:cw - 3, h:ch - 3, n:arr.length, cell:true});
+    }));
+    xs.forEach((xv, xi) => labels.push({t:RWD[X].name(xv), x:LEFT + xi * cw + cw / 2, y:TOPG - 6, rot:cw < 70, d:X, v:xv}));
+    ys.forEach((yv, yi) => labels.push({t:RWD[Y].name(yv), x:LEFT - 8, y:TOPG + yi * ch + ch / 2, al:'right', d:Y, v:yv}));
+    RWS.P = P;
+  }
+  // marks that are filtered out (only-matching mode) gather at the bottom edge, invisible
+  RWS.hid = new Uint8Array(RW.n);
+  for (let i = 0; i < RW.n; i++) if (isNaN(pos[i * 2])){ RWS.hid[i] = 1; pos[i * 2] = W / 2; pos[i * 2 + 1] = H + 20; }
+  RWS.groups = groups; RWS.labels = labels;
+  return pos;
+}
+
+function rwCanvas(){ return $('#rwcv'); }
+function rwRelayout(animate=true){
+  const cv = rwCanvas(); if (!cv) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const next = rwLayout(W, H);
+  RWS.from = RWS.pos && animate ? rwCurrent() : next;
+  RWS.pos = next; RWS.t0 = performance.now();
+  // stagger: marks leave in the order they will land, so groups pour rather than jump
+  RWS.delay = new Float32Array(RW.n); const ordr = [...Array(RW.n).keys()].sort((a, b) => (next[a * 2] - next[b * 2]) || (next[b * 2 + 1] - next[a * 2 + 1]));
+  ordr.forEach((i, j) => RWS.delay[i] = animate ? 380 * j / RW.n : 0);
+  RWS.hit = new Map(); const P = RWS.P;
+  for (let i = 0; i < RW.n; i++){ const x = next[i * 2], y = next[i * 2 + 1]; if (y < H) RWS.hit.set(Math.round(x / P) + ',' + Math.round(y / P), i); }
+  rwKick();
+  rwSide();
+}
+function rwEase(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function rwCurrent(){
+  const now = performance.now(), out = new Float32Array(RW.n * 2), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; i < RW.n; i++){
+    const t = reduce ? 1 : Math.max(0, Math.min(1, (now - RWS.t0 - RWS.delay[i]) / RWS.dur)), e = rwEase(t);
+    if (RWS.hid && RWS.hid[i]){ out[i * 2] = RWS.from[i * 2]; out[i * 2 + 1] = RWS.from[i * 2 + 1]; continue; }
+    out[i * 2] = RWS.from[i * 2] + (RWS.pos[i * 2] - RWS.from[i * 2]) * e;
+    out[i * 2 + 1] = RWS.from[i * 2 + 1] + (RWS.pos[i * 2 + 1] - RWS.from[i * 2 + 1]) * e;
+  }
+  return out;
+}
+function rwKick(){ if (!RWS.raf) RWS.raf = requestAnimationFrame(rwFrame); }
+function rwFrame(){
+  RWS.raf = 0; const cv = rwCanvas(); if (!cv || TAB !== 'rows') return;
+  const ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const cur = rwCurrent(), P = RWS.P, s = P >= 3 ? P - 1 : P, now = performance.now();
+  const moving = now - RWS.t0 < RWS.dur + 400 || RWS.flash.size;
+  const match = RWS.match || (RWS.match = rwMatchSet());
+  const ent = RWS.ent ? new Set(RW.BYENT[RWS.ent]) : null, hovE = RWS.hover >= 0 ? new Set(RW.BYENT[RW.units[RWS.hover].r.e]) : null;
+  // group frames for the grid (two columns at once), so empty cells read as "nothing yet"
+  ctx.lineWidth = 1;
+  RWS.groups.forEach(g => { if (g.cell){ ctx.fillStyle = g.n ? '#fbfaf7' : '#f6f5f1'; ctx.fillRect(g.x0 - 1, g.y0, g.w, g.h); } });
+  // marks, batched by colour
+  const buckets = new Map(), fadeA = Math.max(0, 1 - (now - RWS.t0) / 500);
+  for (let i = 0; i < RW.n; i++){
+    if (RWS.hid && RWS.hid[i] && (fadeA <= 0 || cur[i * 2 + 1] > H)) continue;
+    const u = RW.units[i]; let col;
+    if (!match[i]) col = rwLive(u) ? '#e7e5df' : '#f0efea';
+    else col = rwColour(u);
+    if (ent && !ent.has(i) && match[i]) col = col + '30';
+    if (RWS.hid && RWS.hid[i]) col = '#d9d7d0' + Math.round(fadeA * 255).toString(16).padStart(2, '0');
+    if (!buckets.has(col)) buckets.set(col, []); buckets.get(col).push(i);
+  }
+  buckets.forEach((idx, col) => { ctx.fillStyle = col; idx.forEach(i => ctx.fillRect(cur[i * 2], cur[i * 2 + 1], s, s)); });
+  // held values are hollow everywhere (a second cue beside colour), refused ones carry a dark centre dot
+  if (s >= 2.5) RW.units.forEach(u => { const o = RWS.oc[u.i]; if (!match[u.i]) return;
+    if (o.startsWith('held')){ ctx.fillStyle = '#fff'; ctx.fillRect(cur[u.i * 2] + 1, cur[u.i * 2 + 1] + 1, s - 2, s - 2); }
+    else if (o === 'refused' && s >= 4){ ctx.fillStyle = '#fff'; ctx.fillRect(cur[u.i * 2] + s / 2 - .75, cur[u.i * 2 + 1] + s / 2 - .75, 1.5, 1.5); } });
+  // rows whose verdict just changed: a ring that fades over two seconds
+  const many = RWS.flash.size > 300;
+  RWS.flash.forEach((t, i) => { const a = 1 - (now - t) / 2400; if (a <= 0){ RWS.flash.delete(i); return; } if (a > 1) return;
+    if (many){ ctx.fillStyle = `rgba(75,63,209,${.75 * a})`; ctx.fillRect(cur[i * 2], cur[i * 2 + 1], s, s); }
+    else { ctx.strokeStyle = `rgba(75,63,209,${a})`; ctx.lineWidth = 1.5; ctx.strokeRect(cur[i * 2] - 1.5, cur[i * 2 + 1] - 1.5, s + 3, s + 3); } });
+  // the focused entity and the hovered entity: every fact it owns, wherever the arrangement put it
+  const ring = (set, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; set.forEach(i => { if (cur[i * 2 + 1] < H) ctx.strokeRect(cur[i * 2] - 1, cur[i * 2 + 1] - 1, s + 2, s + 2); }); };
+  if (hovE) ring(hovE, '#1c1c21', 1);
+  if (RWS.kf != null && document.activeElement === cv){ const g = RWS.groups.filter(x => !x.cell || x.n)[RWS.kf]; if (g){ ctx.strokeStyle = '#4b3fd1'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(g.x0 - 4, g.y0 - 20, g.w + 8, g.h + 24); ctx.setLineDash([]); } }
+  if (ent){ const pts = [...ent].map(i => [cur[i * 2] + s / 2, cur[i * 2 + 1] + s / 2]).filter(q => q[1] < H).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    ctx.strokeStyle = 'rgba(75,63,209,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); pts.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+    ring(ent, '#4b3fd1', 2); }
+  // labels: counts above bars, names below; they fade in once the marks have landed
+  const la = Math.max(0, Math.min(1, (now - RWS.t0 - RWS.dur - 200) / 350));
+  ctx.globalAlpha = la; ctx.textBaseline = 'alphabetic';
+  RWS.groups.forEach(g => {
+    if (g.cell){ const c = g.n && rwCount(g); if (c && g.w > 26 && g.h > 18){ ctx.font = '10px Inter, system-ui, sans-serif'; ctx.textAlign = 'right'; const t = fmtN.format(c), w = ctx.measureText(t).width; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(g.x0 + g.w - w - 5, g.y0 + 1, w + 4, 12); ctx.fillStyle = '#45454d'; ctx.fillText(t, g.x0 + g.w - 2, g.y0 + 10); } return; }
+    const c = rwCount(g), sel = RWS.filt[g.x] && RWS.filt[g.x].has(g.v);
+    ctx.fillStyle = '#1c1c21'; ctx.font = (g.narrow ? '600 10px' : '650 12.5px') + ' Inter, system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(fmtN.format(c), g.lx, g.y0 - 5);
+    ctx.save(); ctx.translate(g.lx, g.ly); ctx.fillStyle = sel ? '#4b3fd1' : '#45454d';
+    const nm = RWD[g.x].name(g.v);
+    if (g.narrow){ ctx.rotate(-Math.PI / 4); ctx.textAlign = 'right'; ctx.font = (sel ? '700 ' : '') + '10.5px Inter, system-ui, sans-serif'; ctx.fillText(nm.length > 17 ? nm.slice(0, 16) + '…' : nm, 0, 8); }
+    else { const dy = (g.stag || 0) * 17; ctx.textAlign = 'center'; ctx.font = (sel ? '700 ' : '600 ') + '12px Inter, system-ui, sans-serif';
+      if (dy){ ctx.strokeStyle = '#c9c7d8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, dy - 1); ctx.stroke(); }
+      const w = ctx.measureText(nm).width; ctx.fillStyle = '#fff'; ctx.fillRect(-w / 2 - 3, dy, w + 6, 14); ctx.fillStyle = sel ? '#4b3fd1' : '#45454d';
+      ctx.fillText(nm, 0, dy + 10); ctx.fillStyle = sel ? '#4b3fd1' : '#c9c7d8'; ctx.fillRect(-w / 2, dy + 13, w, sel ? 2 : 1); }
+    ctx.restore();
+  });
+  RWS.labels.forEach(l => { const sel = RWS.filt[l.d] && RWS.filt[l.d].has(l.v);
+    ctx.save(); ctx.translate(l.x, l.y); ctx.fillStyle = sel ? '#4b3fd1' : '#45454d'; ctx.font = (sel ? '700 ' : '') + '10.5px Inter, system-ui, sans-serif';
+    if (l.rot){ ctx.rotate(-Math.PI / 3); ctx.textAlign = 'left'; } else ctx.textAlign = l.al || 'center';
+    ctx.textBaseline = l.al ? 'middle' : 'alphabetic'; ctx.fillText(l.t, 0, 0); ctx.restore(); });
+  ctx.globalAlpha = 1;
+  if (moving || la < 1) rwKick();
+}
+function rwCount(g){   // counts of matching marks per group, cached until the match set changes
+  const m = RWS.match || (RWS.match = rwMatchSet());
+  if (RWS.cntFor !== m){ RWS.cntFor = m; RWS.cnt = new Map();
+    RW.units.forEach(u => { if (!m[u.i]) return; const k = RWV.get(u, RWS.x, RWS.oc) + '\u0001' + (RWS.y ? RWV.get(u, RWS.y, RWS.oc) : ''); RWS.cnt.set(k, (RWS.cnt.get(k) || 0) + 1); }); }
+  if (g.cell) return RWS.cnt.get(g.v + '\u0001' + g.yv) || 0;
+  let c = 0; RWS.cnt.forEach((n, k) => { if (k.split('\u0001')[0] === String(g.v)) c += n; }); return c;
+}
+
+// ---- side panel: the numbers are counts of the marks on screen, the key set is the filter you built by clicking
+function rwSide(){
+  const m = RWS.match = rwMatchSet(), oc = RWS.oc;
+  let shown = 0, adm = 0, held = 0, ref = 0; const ents = new Set(), keys = new Set();
+  RW.units.forEach(u => { if (!m[u.i]) return; shown++; ents.add(u.r.e); keys.add(u.a); const o = oc[u.i];
+    if (o.startsWith('admitted')) adm++; else if (o.startsWith('held')) held++; else if (o.startsWith('refused')) ref++; });
+  const any = Object.values(RWS.filt).some(s => s.size);
+  let semiNote = '';
+  if (RWS.semi && any){ RWS.semi = false; const base = rwMatchSet().reduce((x, y) => x + y, 0); RWS.semi = true;
+    semiNote = shown > base ? `<span class="small" style="color:var(--accent)"> +${fmtN.format(shown - base)} rows from the same entities</span>` : '<span class="small"> (adds nothing here: these entities have no other facts outside the set)</span>'; }
+  const ks = Object.entries(RWS.filt).filter(([, s]) => s.size).map(([d, s]) =>
+    `<div class="kscl"><span class="small">${esc(RWD[d].label)}</span> ${[...s].map(v => `<button class="kschip" data-rwunf="${esc(d)}" data-rwv="${esc(v)}" title="Remove">${esc(RWD[d].name(v))} ×</button>`).join(' <span class="small">or</span> ')}</div>`).join('<div class="ksand">and</div>');
+  const legendDom = rwDomain(RWS.c, oc).vals.slice(0, 14);
+  const legend = RWD[RWS.c].col ? legendDom.map(v => `<span class="rwlg"><i style="background:${RWD[RWS.c].col(v)}${String(v).startsWith('held') ? ';box-shadow:inset 0 0 0 2px #fff;outline:1.5px solid ' + RWD[RWS.c].col(v) : ''}"></i>${esc(RWD[RWS.c].name(v))}</span>`).join('') : '';
+  const digest = hash8([...m].join(''));
+  $('#rwside').innerHTML = `
+    <div class="rwcount"><b>${fmtN.format(shown)}</b><span>values${any || RWS.T ? ' match' : ''}, of ${fmtN.format(RW.units.filter(u => oc[u.i] !== 'not staged').length)} staged under this gate mix${RW.units.some(u => oc[u.i] === 'not staged') ? ` (${fmtN.format(RW.units.filter(u => oc[u.i] === 'not staged').length)} not staged: no decision re-sent them)` : ''}</span></div>
+    <div class="rwmini"><span><b>${fmtN.format(ents.size)}</b> entities</span><span><b>${keys.size}</b> keys</span><span style="color:var(--ok)"><b>${fmtN.format(adm)}</b> admitted</span><span style="color:var(--held)"><b>${held}</b> held</span><span style="color:#6b1d14"><b>${fmtN.format(ref)}</b> refused</span></div>
+    <div class="small" style="margin:2px 0 10px">Receipt: data revision ${D.generated.data_revision} · gate mix ${CUR.on.length ? esc(CUR.on.map(a => ADJ_SHORT[a]).join(', ')) : 'as recorded'}${RWS.T ? ' · recorded by ' + day(RWS.T) : ''} · selection digest <span class="mono">${digest}</span></div>
+    <h3>Key set · click a bar's name, or a row, to build it</h3>
+    ${any ? ks + `<label class="rwsemi"><input type="checkbox" id="rwsemi" ${RWS.semi ? 'checked' : ''}> every fact of these entities <span class="small">(the semi-join Studio's key sets use)</span>${semiNote}</label>
+      <label class="rwsemi"><input type="checkbox" id="rwonly" ${RWS.only ? 'checked' : ''}> regroup only the matching rows</label>
+      <button class="chipbtn mini" id="rwclear">Clear the key set</button>` : '<div class="small">No condition yet: every row counts. Click a name under a bar to keep only that group; shift-click to add another value of the same column (or); conditions on different columns combine with and.</div>'}
+    <h3>Colour</h3><div class="rwlegend">${legend}</div><div class="small">Held values are hollow in every colouring; refused values carry a white centre.</div>
+    <h3>Flip a choice · rows walk through the gate</h3>
+    <div class="rwadj">${ADJ_IDS.map(a => `<button class="rwadjb ${CUR.on.includes(a) ? 'on' : ''}" role="switch" aria-checked="${CUR.on.includes(a)}" data-rwadj="${a}" title="${esc(ADJ[a].title || '')}"><span class="sw2"><i></i></span>${esc(ADJ_SHORT[a])}</button>`).join('')}</div>
+    <div class="small">The same choices as the Curate tab, run through the page's gate (checked against the kernel there). Changed rows get a violet ring.</div>
+    <div id="rwent">${rwEntityHTML()}</div>`;
+  $('#rwcap').innerHTML = rwCaption(shown);
+}
+function rwEntityHTML(){
+  const e = RWS.ent; if (!e) return '<h3>One entity</h3><div class="small">Click any mark to follow its entity: every fact it owns lights up, wherever the arrangement put it. That is the tall store: one entity, many rows.</div>';
+  const idx = RW.BYENT[e] || [], oc = RWS.oc, u0 = RW.units[idx[0]];
+  const rows = idx.map(i => RW.units[i]).sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.a < b.a ? -1 : 1);
+  const inStore = !!BYE[e];
+  const filt = [['payer', u0.p], ['kind', u0.k], ['b', u0.b]].map(([d, v]) => `<button class="chipbtn mini" data-rwf="${d}" data-rwv="${esc(v)}">+ ${esc(RWD[d].label.toLowerCase())}: ${esc(RWD[d].name(v))}</button>`).join(' ');
+  return `<h3>One entity · ${idx.length} facts</h3><div class="mono" style="font-size:12px;word-break:break-all">${esc(e)}</div>
+    <div class="bar" style="margin:6px 0">${inStore ? `<button class="chipbtn mini" data-lin="${esc(e)}">Follow it to its source cell</button>` : ''}<button class="chipbtn mini" id="rwentx">Let go</button></div>
+    <div class="bar" style="margin:0 0 6px;flex-wrap:wrap;gap:4px">${filt}</div>
+    <table class="rwft">${rows.map(u => { const o = oc[u.i]; return `<tr data-rwi="${u.i}"><td><i class="rwdot" style="background:${RWD.outcome.col(o)}${o.startsWith('held') ? ';box-shadow:inset 0 0 0 2px #fff' : ''}"></i></td><td>${keychip(u.a)}</td><td class="mono" title="${esc(u.r.raw !== undefined ? 'sent as ' + u.r.raw : '')}">${esc(u.r.v ?? '∅')}</td><td class="small">${esc(RWD.outcome.name(o))}</td></tr>`; }).join('')}</table>`;
+}
+function rwCaption(shown){
+  const oc = RWS.oc, cnt = o => RW.units.filter(u => (RWS.match[u.i]) && oc[u.i].startsWith(o)).length;
+  const p = RW_PRESETS[RWS.preset];
+  const head = p && p.x === RWS.x && p.y === RWS.y ? `<b>${esc(p.t)}:</b> ${esc(p.s)}. ` : `<b>${esc(RWD[RWS.x].label)}${RWS.y ? ' × ' + esc(RWD[RWS.y].label) : ''}:</b> `;
+  if (RWS.x === 'outcome') return head + `${fmtN.format(shown)} values met the gate: ${fmtN.format(cnt('admitted'))} became store rows, ${fmtN.format(cnt('corroborated') + cnt('unchanged'))} repeated something already known, ${cnt('held')} were held with a code, and ${fmtN.format(cnt('refused'))} went back with a refused unit. Each mark is one value.`;
+  if (RWS.x === 'vm' && RWS.y === 'at') return head + 'Each cell holds the values that were true in a month (across) and were learned at a recorded time (down; loads from the three payers share each date). The triangle is late claims arriving: drag the recorded-time slider and watch it fill.';
+  if (RWS.x === 'key') return head + `${fmtN.format(shown)} values, one per mark, sorted Finance, shared, Care, then links. Every key has the same shape (entity, key, value, two clocks, source), which is why one chart can hold them all.`;
+  if (RWS.x === 'b'){ const ru = simulate(CUR.on).refusedUnits; return head + (ru.length === 1 && ru[0] === 'ELIG-A-EC' && !CUR.on.length ? 'One unit went back whole (East Calder’s first eligibility load, MM/DD/YYYY dates before the format was declared) and came back as ELIG-A-EC.r2.' : ru.length ? `${ru.length} unit${ru.length > 1 ? 's' : ''} went back whole under this gate mix: ${esc(ru.join(', '))}.` : 'Every unit was admitted under this gate mix.'); }
+  return head + `${fmtN.format(shown)} rows, regrouped by ${esc(RWD[RWS.x].label.toLowerCase())}${RWS.y ? ' and ' + esc(RWD[RWS.y].label.toLowerCase()) : ''}, coloured by ${esc(RWD[RWS.c].label.toLowerCase())}.`;
+}
+function rwTimeHTML(){
+  const i = RWS.T ? RW_TIMES.indexOf(RWS.T) + 1 : RW_TIMES.length + 1;
+  return `<input type="range" id="rwt" min="1" max="${RW_TIMES.length + 1}" value="${i}" aria-label="Recorded time"><span class="mono" id="rwtl">${RWS.T ? day(RWS.T) : 'now (all loads)'}</span>
+    <button class="chipbtn mini" id="rwplay">${RWS.playing ? '❚❚' : '▶'} Play recorded time</button>`;
+}
+function renderRows(){
+  const fresh = rowOutcomes(CUR.on); if (RWS.oc && RWS.oc !== fresh){ const now = performance.now(); for (let i = 0; i < RW.n; i++) if (RWS.oc[i] !== fresh[i]) RWS.flash.set(i, now + 600); } RWS.oc = fresh;
+  const pr = SEL.rows && RW_PRESETS[SEL.rows]; if (pr && RWS.preset !== SEL.rows){ RWS.preset = SEL.rows; Object.assign(RWS, {x:pr.x, y:pr.y, c:pr.c}); }
+  const opt = (sel, none) => (none ? '<option value="">nothing</option>' : '') + Object.entries(RWD).map(([d, x]) => `<option value="${d}" ${d === sel ? 'selected' : ''}>${esc(x.label)}</option>`).join('');
+  $('#rowspane').innerHTML = `
+    <div class="rwhead"><div><h2 class="t">Every row, drawn as itself</h2>
+      <div class="sub" style="margin-bottom:6px">${fmtN.format(RW.n)} marks, one per value staged from the payers’ files, refused and held ones included. Each arrangement below is a group-by over columns every row already carries, so switching views moves the same marks. Nothing is a summary drawn separately.</div></div></div>
+    <div class="rwbar">${Object.entries(RW_PRESETS).map(([k, p]) => `<button class="chipbtn ${RWS.preset === k && p.x === RWS.x && p.y === RWS.y && p.c === RWS.c ? 'on' : ''}" data-rwp="${k}">${esc(p.t)}</button>`).join('')}
+      <span class="rwsep"></span>
+      <label class="small">Group by <select id="rwx">${opt(RWS.x)}</select></label>
+      <label class="small">then by <select id="rwy">${opt(RWS.y, true)}</select></label>
+      <label class="small">Colour <select id="rwc">${Object.entries(RWD).filter(([d, x]) => x.col && d !== 'key').map(([d, x]) => `<option value="${d}" ${d === RWS.c ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label></div>
+    <div class="rwbar"><b class="small" style="color:var(--ink)">Recorded time</b> <span id="rwtime">${rwTimeHTML()}</span><span class="small">Rows learned later fade; every count follows.</span></div>
+    <div class="rwcap" id="rwcap"></div><div class="sr" id="rwlive" aria-live="polite"></div>
+    <div class="rwstage"><div class="rwmoved" id="rwmoved"></div><canvas id="rwcv" tabindex="0" aria-label="Every staged value as a mark; the counts are in the panel on the right"></canvas></div>`;
+  RWS.match = null;
+  requestAnimationFrame(() => rwRelayout(!!RWS.pos));
+}
+function rwSetMix(){
+  const prev = RWS.oc; RWS.oc = rowOutcomes(CUR.on);
+  const now = performance.now(), mv = new Map(); if (prev) for (let i = 0; i < RW.n; i++) if (prev[i] !== RWS.oc[i]){ RWS.flash.set(i, now + 600); const k = RWD.outcome.name(prev[i]) + ' → ' + RWD.outcome.name(RWS.oc[i]); mv.set(k, (mv.get(k) || 0) + 1); }
+  RWS.match = null; rwRelayout(true);
+  const top = [...mv].sort((a, b) => b[1] - a[1]), tot = top.reduce((x, y) => x + y[1], 0);
+  RWS.moved = tot ? `${fmtN.format(tot)} rows moved: ` + top.slice(0, 3).map(([k, n]) => `${fmtN.format(n)} ${k}`).join(', ') + (top.length > 3 ? ` and ${top.length - 3} more kinds` : '') : 'No row changed its verdict.';
+  const mvEl = $('#rwmoved'); mvEl.innerHTML = esc(RWS.moved); mvEl.classList.add('on'); clearTimeout(rwSetMix.h); rwSetMix.h = setTimeout(() => mvEl.classList.remove('on'), 7000); rwAnnounce(RWS.moved);
+}
+function rwHit(e){
+  const cv = rwCanvas(), r = cv.getBoundingClientRect(), P = RWS.P, x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]){ const k = Math.floor(x / P) + dx + ',' + (Math.floor(y / P) + dy); const i = RWS.hit.get(k);
+    if (i !== undefined){ const px = RWS.pos[i * 2], py = RWS.pos[i * 2 + 1]; if (x >= px - 1 && x <= px + P + 1 && y >= py - 1 && y <= py + P + 1) return i; } }
+  return -1;
+}
+function rwGroupAt(e){   // a click on a bar's name or count, or on a grid row/column label, tested in the label's own rotated frame
+  const cv = rwCanvas(), r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, ctx = cv.getContext('2d');
+  const inRot = (ax, ay, th, x0, x1, y0, y1) => { const dx = x - ax, dy = y - ay, c = Math.cos(-th), sn = Math.sin(-th), lx = c * dx - sn * dy, ly = sn * dx + c * dy; return lx >= x0 && lx <= x1 && ly >= y0 && ly <= y1; };
+  for (const g of RWS.groups){ if (g.cell || !g.narrow) continue;
+    ctx.font = '10.5px Inter, system-ui, sans-serif'; const nm = RWD[g.x].name(g.v), w = ctx.measureText(nm.length > 17 ? nm.slice(0, 16) + '…' : nm).width;
+    if (inRot(g.lx, g.ly, -Math.PI / 4, -w - 3, 4, -2, 12)) return [g.x, g.v]; }
+  for (const g of RWS.groups){ if (g.cell) continue;
+    if (x >= g.x0 - 2 && x <= g.x0 + g.w + 2 && y >= g.y0 - 18 && y <= g.y0) return [g.x, g.v];   // the count above a bar
+    if (!g.narrow){ ctx.font = '600 12px Inter, system-ui, sans-serif'; const w = ctx.measureText(RWD[g.x].name(g.v)).width, dy = (g.stag || 0) * 17;
+      if (Math.abs(x - g.lx) <= w / 2 + 4 && y >= g.ly + dy - 2 && y <= g.ly + dy + 16) return [g.x, g.v]; } }
+  for (const l of RWS.labels){ ctx.font = '10.5px Inter, system-ui, sans-serif'; const w = ctx.measureText(l.t).width;
+    if (l.al ? (x <= l.x + 4 && x >= l.x - w - 4 && Math.abs(y - l.y) < 8) : l.rot ? inRot(l.x, l.y, -Math.PI / 3, -2, w + 3, -10, 3) : (Math.abs(x - l.x) <= w / 2 + 3 && y <= l.y + 4 && y >= l.y - 12)) return [l.d, l.v]; }
+  return null;
+}
+function rwTip(i, e){
+  const tip = $('#tip'); if (i < 0){ tip.classList.remove('on'); return; }
+  const u = RW.units[i], r = u.r, o = RWS.oc[i], st = !CUR.on.length && o.startsWith('admitted') && BYE[r.e] && BYE[r.e].find(x => x.a === r.a && (x.vf || '') === (r.vf || '') && x.b === r.b);
+  const hold = o.startsWith('held') && HOLDS.find(h => h.e === r.e && h.a === r.a && h.b === r.b && h.sr === r.sr);
+  tip.innerHTML = `<h6>${keychip(r.a)}<span class="mono" style="font-size:12.5px">${esc(r.v ?? '∅')}</span></h6>
+    ${r.raw !== undefined ? `<div class="small">sent as <span class="mono">${esc(r.raw)}</span>, parsed at intake (raw kept)</div>` : ''}
+    <div class="pills" style="margin:6px 0"><span class="pill" style="border-color:${RWD.outcome.col(o)};color:${o === 'unchanged' ? 'var(--muted)' : RWD.outcome.col(o)}">${esc(RWD.outcome.name(o))}</span>${srcPill(u.p)}<span class="pill">${esc(u.k)}</span></div>
+    <table class="rwtt"><tr><td>entity</td><td class="mono">${esc(r.e)}</td></tr><tr><td>source row</td><td class="mono">${esc(r.sr)} · ${esc(r.b)}</td></tr>
+    <tr><td>true</td><td>${r.vf ? esc(r.vf) + (r.vt ? ' → ' + esc(r.vt) : '') : 'no valid time (an attribute of the entity)'}</td></tr>
+    <tr><td>${o.startsWith('refused') ? 'staged' : o === 'unchanged' || o === 'corroborated' ? 'seen again' : 'learned'}</td><td>${esc(day(u.at))}${o.startsWith('refused') ? ' (refused, so never learned)' : o === 'unchanged' ? ' (repeats a value already in the store)' : ''}</td></tr>${st ? `<tr><td>store row</td><td class="mono">#${st.id} · ${esc(st.ap)} · ${esc(st.o)}</td></tr>` : ''}</table>
+    ${hold ? `<div class="cav" style="color:var(--held)">${esc(hold.code)}: ${esc(hold.reason)}</div>` : ''}
+    <div class="small" style="margin-top:6px">${(RW.BYENT[r.e] || []).length} staged values share this entity (outlined). Click to follow it.</div>`;
+  tip.classList.add('on'); const h = tip.offsetHeight;
+  tip.style.left = Math.min(window.innerWidth - 350, e.clientX + 16) + 'px'; tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, e.clientY - 20)) + 'px';
+}
+function rwToggleFilter(d, v, add){
+  const s = RWS.filt[d] || (RWS.filt[d] = new Set());
+  if (s.has(v)){ s.delete(v); } else { if (!add) s.clear(); s.add(v); }
+  RWS.match = null; RWS.only ? rwRelayout(true) : (rwSide(), rwKick());
+}
+async function rwPlay(){
+  if (RWS.playing){ RWS.playing = false; return; }
+  RWS.playing = true; $('#rwtime').innerHTML = rwTimeHTML();
+  for (let j = 0; j < RW_TIMES.length && RWS.playing && TAB === 'rows'; j++){ RWS.T = RW_TIMES[j]; RWS.match = null; $('#rwtime').innerHTML = rwTimeHTML(); rwSide(); rwKick(); await sleep(1100); }
+  if (RWS.playing){ RWS.T = null; RWS.match = null; }
+  RWS.playing = false; if (TAB === 'rows'){ $('#rwtime').innerHTML = rwTimeHTML(); rwSide(); rwKick(); }
+}
+document.addEventListener('click', e => {
+  if (TAB !== 'rows') return;
+  const t = e.target;
+  const p = t.closest('[data-rwp]'); if (p){ const pr = RW_PRESETS[p.dataset.rwp]; RWS.preset = p.dataset.rwp; SEL.rows = RWS.preset; Object.assign(RWS, {x:pr.x, y:pr.y, c:pr.c}); history.replaceState(null, '', '#rows:' + RWS.preset); $$('[data-rwp]').forEach(b => b.classList.toggle('on', b === p)); $('#rwx').value = pr.x; $('#rwy').value = pr.y || ''; $('#rwc').value = pr.c; RWS.match = null; return rwRelayout(true); }
+  const a = t.closest('[data-rwadj]'); if (a){ setAdjQuiet(a.dataset.rwadj); return rwSetMix(); }
+  const uf = t.closest('[data-rwunf]'); if (uf) return rwToggleFilter(uf.dataset.rwunf, uf.dataset.rwv, true);
+  const f = t.closest('[data-rwf]'); if (f) return rwToggleFilter(f.dataset.rwf, f.dataset.rwv, true);
+  if (t.closest('#rwclear')){ RWS.filt = {}; RWS.match = null; return RWS.only ? rwRelayout(true) : (rwSide(), rwKick()); }
+  if (t.closest('#rwentx')){ RWS.ent = null; rwSide(); return rwKick(); }
+  if (t.closest('#rwplay')) return rwPlay();
+  const tr = t.closest('tr[data-rwi]'); if (tr){ RWS.hover = +tr.dataset.rwi; return rwKick(); }
+  if (t.id === 'rwcv'){
+    const i = rwHit(e); if (i >= 0){ RWS.ent = RW.units[i].r.e; rwSide(); const el = $('#rwent'); if (el) el.scrollIntoView({block:'nearest', behavior:'smooth'}); rwAnnounce(`Following ${RWS.ent}: ${(RW.BYENT[RWS.ent] || []).length} facts outlined.`); return rwKick(); }
+    const g = rwGroupAt(e); if (g) return rwToggleFilter(g[0], g[1], e.shiftKey);
+  }
+});
+function rwAnnounce(t){ const el = $('#rwlive'); if (el) el.textContent = t; }
+// keyboard: arrows move between groups, Enter keeps the focused group (shift adds), Escape clears the key set and the entity
+document.addEventListener('keydown', e => {
+  if (TAB !== 'rows' || document.activeElement !== rwCanvas()) return;
+  const gs = RWS.groups.filter(g => !g.cell || g.n); if (!gs.length) return;
+  if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'].includes(e.key)){ e.preventDefault();
+    RWS.kf = Math.max(0, Math.min(gs.length - 1, (RWS.kf ?? -1) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1)));
+    const g = gs[RWS.kf]; rwAnnounce(`${RWD[g.x].name(g.v)}${g.cell ? ', ' + RWD[g.y].name(g.yv) : ''}: ${fmtN.format(rwCount(g))} rows. Enter keeps this group.`); return rwKick(); }
+  if (e.key === 'Enter' && RWS.kf != null){ const g = gs[RWS.kf]; e.preventDefault(); rwToggleFilter(g.x, g.v, e.shiftKey); rwAnnounce(`Key set: ${$('.rwcount b').textContent} rows match.`); return; }
+  if (e.key === 'Escape'){ RWS.filt = {}; RWS.ent = null; RWS.match = null; RWS.only ? rwRelayout(true) : (rwSide(), rwKick()); rwAnnounce('Key set cleared.'); }
+});
+if (window.ResizeObserver) new ResizeObserver(() => { if (TAB === 'rows' && rwCanvas() && rwCanvas().clientWidth) rwRelayout(false); }).observe(document.body);
+function setAdjQuiet(a){ const i = CUR.on.indexOf(a); if (i < 0) CUR.on.push(a); else CUR.on.splice(i, 1); }
+document.addEventListener('change', e => {
+  if (TAB !== 'rows') return;
+  const id = e.target.id;
+  if (id === 'rwx' || id === 'rwy' || id === 'rwc'){ RWS[id.slice(2)] = e.target.value || null; if (RWS.y === RWS.x) RWS.y = null; if (!RWS.c) RWS.c = 'payer'; RWS.match = null; $$('[data-rwp]').forEach(b => { const pr = RW_PRESETS[b.dataset.rwp]; b.classList.toggle('on', pr.x === RWS.x && pr.y === RWS.y && pr.c === RWS.c); }); return id === 'rwc' ? (rwSide(), rwKick(), RWS.t0 = performance.now() - RWS.dur - 600) : rwRelayout(true); }
+  if (id === 'rwsemi'){ RWS.semi = e.target.checked; RWS.match = null; return RWS.only ? rwRelayout(true) : (rwSide(), rwKick()); }
+  if (id === 'rwonly'){ RWS.only = e.target.checked; RWS.match = null; return rwRelayout(true); }
+});
+document.addEventListener('input', e => { if (e.target.id !== 'rwt') return; const i = +e.target.value; RWS.T = i > RW_TIMES.length ? null : RW_TIMES[i - 1]; RWS.match = null; $('#rwtl').textContent = RWS.T ? day(RWS.T) : 'now (all loads)'; rwSide(); rwKick(); });
+document.addEventListener('mousemove', e => {
+  if (TAB !== 'rows' || !e.target || e.target.id !== 'rwcv') return;
+  const i = rwHit(e); const g = i < 0 ? rwGroupAt(e) : null;
+  e.target.style.cursor = i >= 0 || g ? 'pointer' : 'default';
+  if (i !== RWS.hover){ RWS.hover = i; rwTip(i, e); rwKick(); } else if (i >= 0) rwTip(i, e);
+});
+document.addEventListener('mouseout', e => { if (e.target && e.target.id === 'rwcv'){ RWS.hover = -1; rwTip(-1); rwKick(); } });
+window.addEventListener('resize', () => { if (TAB === 'rows') rwRelayout(false); });
+window.addEventListener('hashchange', () => { const [t, sel] = location.hash.slice(1).split(':'); if (t === 'rows' && sel && RW_PRESETS[sel]){ SEL.rows = sel; switchTab('rows'); } });
 
 // ------------------------------------------------------------ events
 document.addEventListener('click', e => {
@@ -2041,7 +2509,7 @@ window.addEventListener('resize', () => { if (TAB === 'road') renderTimeline(); 
   const [t, s] = (location.hash.slice(1) || 'road').split(':');
   if (s) SEL[t] = decodeURIComponent(s);
   if (/[?&]cursor=1/.test(location.search)){ const c = $('#fcursor'); c.style.display = 'block'; document.addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }, true); }
-  switchTab(['road','intake','gate','curate','store','views','wiki'].includes(t) ? t : 'road');
+  switchTab(['road','rows','intake','gate','curate','store','views','wiki'].includes(t) ? t : 'road');
 })();
 </script>
 </body>

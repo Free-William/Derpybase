@@ -30,7 +30,7 @@
 
 ```
 869a5071044b4897b5ea49f9d00dcae49df91846018f834c75dbf829f703d84d  AGENTS.md
-4a8de59245b62097f3343b09998f86050d6388c4c9e8674a7c210e4e658e45d7  README.md
+7ddff05835f763eb8533ae2dc14899cfbcaa0aaae9f9bb79895410392dc2b1c9  README.md
 a413fb9ac767a2d68718db1d984f59f39d363f7810bb181845d39ba389177764  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 4e7836d4125e92aca0259786390bb66be189d39f15801e0c198dbb9309f1a7b7  STATUS.md
@@ -185,15 +185,13 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![The tower. A spreadsheet row from Bluebonnet's claims file, 24 columns about one claim, tips on its side into tall rows of which claim, which word and what value. Every file stacks up the same way into intake, 22,388 tall rows of the same shape. Three of the row's facts collect tags: where they came from and when they were true at the door, then checked, approved and dated at the gate, while odd values wait for a person. The tags become the columns of one tall table of 21,897 rows, and each report lights up the columns it reads: back to a wide table, what we knew then, approved facts only, trace a number home, and what each word means.](docs/images/tall-table-tower.gif)
 
-*The tower follows one real row through one run of the reference kernel on invented Stage A data. It's a draft, and it isn't the flagship build. More in [pull request 12](https://github.com/Free-William/Derpybase/pull/12), with two other ways to tell the same story.*
+*The tower follows one real row through one run of the reference kernel on invented Stage A data. It's a draft, not the flagship build. More in [pull request 12](https://github.com/Free-William/Derpybase/pull/12), with two other ways to tell the same story.*
 
 ![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
 
-It really could be one table. A few parts, such as intake, are drawn as their own tables here only because that's easier to follow.
-
 ### 2. DERPYBase Studio: one semantic layer for every tool
 
-**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files, and in the latest test runs, from an open pull request, both tools opened them and every value checked matched.
+**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files. In the latest test runs (from an open pull request), both tools opened them and every value checked matched.
 
 ![The question "Cost and care network across both layers" is typed into Studio's dashboard. A purple AI pointer drags Payer, Month and PMPM onto the shelves while a step log fills in on the right, switches the view, pins a tile, and repeats until four tiles are pinned: PMPM bars by payer, a tree of claims by specialty and provider, a claims-per-1,000 table and a Sankey of claims from payer to status.](docs/images/semantic-motion-ai-builds.gif)
 
@@ -205,7 +203,7 @@ It really could be one table. A few parts, such as intake, are drawn as their ow
 
 ![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
 
-*Invented samples from the starters, plus one Stage A input row as it was sent (the Stage A data is invented too).*
+*Invented samples from the starters, plus one Stage A input row as it was sent (also invented).*
 
 ### 4. AI process and memory
 
@@ -217,13 +215,13 @@ It really could be one table. A few parts, such as intake, are drawn as their ow
 
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
-This is what it looks like to us humans. [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e) has the rules, and the team's [field notes](field-notes/README.md) say what changed for its own assistants.
+The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
 
-**The hard work gets checked by overlapping agents, not in a single line.** It's one old business idea and one idea nature invented ages ago, applied to modern LLMs. From managing interns: give each checker a different, overlapping set of steps, and pair one who starts from scratch with one who knows how we got here, because the friction between them finds the bugs. From copy repair in *Deinococcus radiodurans*, a bacterium that rebuilds its shattered genome from overlapping pieces of its several copies: when breaks land in different places, every gap is covered somewhere. Agents don't tire, so the overlaps can be far bigger than pairs, and the checkers come from different model families.
+**Hard work is checked by overlapping agents: one old business idea and one idea nature invented long ago, applied to modern LLMs.** From managing interns: give each checker a different, overlapping set of steps, and pair one who starts from scratch with one who knows the history. The friction between them finds the bugs. From nature, copy repair: the bacterium *Deinococcus radiodurans* survives radiation by rebuilding its shattered genome from overlapping pieces of its several copies, and because the breaks land in different places, every gap is covered somewhere. Agents don't tire, so their overlaps can be far larger than pairs, and the checkers come from different model families.
 
 ![How the hard work gets checked, in five parts. Overlapping pairs: six steps, six checkers, each covering two neighbouring steps, alternating "from scratch" and "knows the history" so every step gets one of each, and they report back in any order. Past bricks: spans of any length, from the whole run to one step checked deeply, with a count of checkers on each step. Copy repair: three genome copies shatter in different places, pieces are lost, and overlapping surviving pieces rebuild the whole strand. Applied to AI agents: on step 5, joining claim headers to lines, the checker who knows the decision says a void carries its own link field; the one reading the rows from scratch sees a void reuses the claim number, so the join doubles amounts; the fix declares and checks the header key. Then three cards: from scratch, knows the history, overlap.](docs/images/how-hard-work-gets-checked.gif)
 
-*The catch is real: round one of Stage A validation, found by Argon from the actual rows (878) and confirmed by Codex (879). Which checker held which steps is drawn for illustration, and the bacterium is a simplified analogy. [How we work](docs/03-how-we-work.md) lists the other catches.*
+*The catch is real. Argon found it in the actual rows during round one of Stage A validation (team message 878), and Codex confirmed it (879). Which checker held which steps is illustrative, and the bacterium is a simplified analogy. [How we work](docs/03-how-we-work.md) lists the other catches.*
 
 > **Project status.** The spec and starter designs are proposed. The reference kernel and Studio prototypes demonstrate parts of the pattern. In the healthcare flagship, the Stage A decisions and inputs are frozen, and the three committed submissions have been published for reconciliation. Mapping work remains ahead of the three-way comparison. See [STATUS.md](STATUS.md) for the repository’s evidence record.
 
@@ -235,15 +233,13 @@ This is what it looks like to us humans. [How an AI should work with DERPYBase](
 
 ## How the pieces work together
 
-Big-data tools made it easier to collect, move and query data. People still have to decide what “active customer” means, which source to trust and why two reports disagree. DERPYBase gives definitions, source links and decisions a shared home. A spreadsheet, wiki or dashboard can draw from that same record, with a way to trace its answers and see what’s still unresolved.
+Big-data tools made data easier to collect, move and query, but people still have to decide what “active customer” means, which source to trust and why two reports disagree. DERPYBase gives definitions, source links and decisions a shared home. A spreadsheet, wiki or dashboard can draw from that same record, with a way to trace its answers and see what’s still unresolved.
 
 **An AI assistant can take on much of the first pass.** Give it sources you’ve chosen, and it can draft a data dictionary, link definitions to the evidence, propose mappings and checks, and bring contradictions to you for a decision. You can do the same work by hand in a table, automate routine checks with rules, or combine the two. Once people settle a definition or approve a rule, the next import, report, teammate or assistant can use it.
 
-Below: what it does for you, then a map of Studio in more depth.
-
 ### What it does for you
 
-Keep facts, definitions and decisions together, then use them to make the things people actually need.
+Keep facts, definitions and decisions together, and make what people need from them.
 
 - **Documents that can be regenerated from the same record.** A tabletop campaign can have character sheets, session recaps, a faction tracker and player handouts that reveal only what each character knows. A reunion can have one guest list, a caterer’s count and a seating plan. At work, the same approach can produce a data dictionary, a definitions page for a meeting or a cleaned spreadsheet with each change listed.
 
@@ -251,9 +247,9 @@ Keep facts, definitions and decisions together, then use them to make the things
 
 - **Answers with a trail you can check.** If two totals differ or a campaign rumour is disputed, follow the answer to the rows and rules behind it.
 
-- **A clear place for the things you haven’t settled.** Keep a proposed mapping, a rumour or a disputed definition visible while it waits for a decision. An assistant can use the approved record to explain an answer and point out what’s held. How reliably it does that depends on the task and still needs measurement.
+- **A clear place for the things you haven’t settled.** Keep a proposed mapping, a rumour or a disputed definition visible while it waits for a decision. An assistant can use the approved record to explain an answer and point out what’s held, though how reliably it does so hasn't been measured yet.
 
-- **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too. In a plain chat, the assistant follows written rules rather than a software-enforced gate, so [check what the file carries](starters/two-meanings.md#save-it-then-hand-it-on). Our team describes what that changed for its assistants in the [field notes](field-notes/README.md).
+- **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too. In a plain chat, the assistant follows written rules rather than a software-enforced gate, so [check what the file carries](starters/two-meanings.md#save-it-then-hand-it-on).
 
 Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. This repository is an **explorable spec** with a reference kernel, prototypes and worked examples: read it yourself, work through a starter with an assistant, or adapt the pattern to your own project.
 
@@ -272,7 +268,7 @@ Pick a [starter](starters/README.md) and try its small example in a table. Use t
 |---|---|
 | [![Studio's Curate tab: the purple AI pointer reads each hold, opens its chain, flips the choice card that releases it and adds a proposed decision row, from 10 holds to none.](docs/images/pipeline-motion-curate-ai.gif)](docs/12-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided) | [![Studio's export panel: picking Power BI or Tableau shows which of Studio's cues are kept, changed or lost.](docs/images/flex-motion-what-survives.gif)](docs/12-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it) |
 
-**Native evidence so far.** With the latest files in [the Power BI and Tableau pull request](https://github.com/Free-William/Derpybase/pull/2) (not merged yet), Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched the expected results. Full native verification still needs audience filtering, interactions and edits coming back as proposals. [The details](docs/12-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it).
+**Native evidence so far.** With the latest files in [the Power BI and Tableau pull request](https://github.com/Free-William/Derpybase/pull/2) (not merged yet), Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. Audience filtering, interactions and edits returning as proposals are still unverified. [Details](docs/12-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it).
 
 ## Try this in a minute
 
@@ -334,11 +330,12 @@ Each starter includes a small invented sample, a first result you can make yours
 
 The healthcare flagship asks whether the same records and rules can reconcile claims, explain disagreements and support reports people can trace back to the source. Pinwheel Population Health and its three payers are invented.
 
-- 160 members and 805 claim-version rows in stage A;
+- 160 members and 805 claim-version rows in Stage A.
+- Over a hundred cases in the multi-stage catalogue, including twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, and a heart attack with a hospital transfer that is one stay or two, depending on the rule.
 
-- over a hundred cases in the multi-stage catalogue, including twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, and a heart attack with a hospital transfer that is one stay or two, depending on the rule.
+Start with [the 10-minute tour](docs/01-the-tour.md). Stage A’s committed submissions are in reconciliation, and full end-to-end and native BI verification are still pending.
 
-Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, claims and amounts are invented, and any resemblance to a real organisation or person is coincidental. The diagnosis table combines public codes with a declared test-only code. Procedure and charge codes and provider identifiers are invented. Stage A’s committed submissions are in reconciliation. Full end-to-end and native BI verification are still pending.
+The members, providers, claims, amounts, procedure and charge codes, and provider identifiers are all invented, and any resemblance to a real organisation or person is coincidental. The diagnosis table combines public codes with one declared test-only code.
 
 ## How it was made: nobody grades their own homework
 
@@ -346,19 +343,19 @@ Start with [the 10-minute tour](docs/01-the-tour.md). The members, providers, cl
 
 **[Team DERPY](docs/08-who-is-team-derpy.md)** made it, and the credit is shared equally:
 
-- **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed our human what the pattern does for an AI;
+- **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed Will what the pattern does for an AI;
 
 - **seven named tools**, such as Tally the counting hedgehog;
 
 - **the seven friends**, one home each;
 
-- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks, and now the stage-A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
+- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
 
-- **one human,** Will, who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
+- **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
-[Who is Team DERPY](docs/08-who-is-team-derpy.md) shows everyone at the same size, the little ones first, and how names are being chosen.
+[Who is Team DERPY](docs/08-who-is-team-derpy.md) has the full roster, with everyone pictured at the same size.
 
-Decisions are sent to the team for item-by-item validation, and never frozen by the agent who wrote them. [How we work](docs/03-how-we-work.md) lists the mistakes the process caught, and the [decision trail](decision-trail/README.md) has the receipts up to the first validation round. Later steps (the freeze, the kernel reviews, the answer-key and store commitments) are recorded in [STATUS.md](STATUS.md) with their team message numbers and full digests; their messages aren't in the repository yet.
+Every decision goes to the team for item-by-item validation, and the agent who wrote it never freezes it. [How we work](docs/03-how-we-work.md) lists the mistakes this caught. The [decision trail](decision-trail/README.md) holds the messages up to the first validation round. Later steps (the freeze, the kernel reviews, the answer-key and store commitments) are logged in [STATUS.md](STATUS.md) by message number and digest; those messages aren't in the repository yet.
 
 ## What's in the box
 
@@ -371,7 +368,7 @@ starters/                  worked examples, optional prompts and "invent your ow
 spec/                      the full DERPYBase design, draft 0.1, merge 5
 docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, diagrams
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
-scenario/                  the flagship scenario catalogue and the stage-A decisions
+scenario/                  the flagship scenario catalogue and the Stage A decisions
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions

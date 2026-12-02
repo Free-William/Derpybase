@@ -8,8 +8,8 @@ suite there, and counts the failed checks. The kernel in this folder is never ch
 suite fails; the script exits non-zero if any mutation survives, or if a replacement no longer matches the source
 exactly once (the kernel changed and the list needs updating).
 
-The 28 breaks follow the README's mutation table, which the steward first applied by hand in the team's sandbox on
-2026-11-30. These are scripted reconstructions, so a count can differ from that first run.
+The first 28 breaks follow the README's mutation table, which the steward first applied by hand in the team's sandbox
+on 2026-11-30; these are scripted reconstructions, so a count can differ from that first run. The rest witness v0.3.2.
 """
 import os
 import re
@@ -85,10 +85,31 @@ MUTATIONS = [
      'if learned_at < dec[1]:', 'if False:'),
     ("v0.3.1: an unchanged restatement doesn't count for corroboration",
      '(old[5] == batch_id or restated)', '(old[5] == batch_id)'),
+    ("v0.3.2: the calendar check is skipped",
+     'datetime.date(int(parts[0]), int(parts[1]), int(parts[2]))', 'None'),
+    ("v0.3.2: connect() ignores its path (memory only)",
+     'conn = sqlite3.connect(path, isolation_level=None)', 'conn = sqlite3.connect(":memory:", isolation_level=None)'),
+    ("v0.3.2: a backdated write is let through",
+     '    if at < latest:', '    if False:'),
+    ("v0.3.2: the backdating check reads admissions only",
+     '"SELECT MAX(t) FROM (SELECT MAX(learned_at) AS t FROM store UNION ALL SELECT MAX(superseded_at)"',
+     '"SELECT MAX(t) FROM (SELECT NULL AS t FROM store UNION ALL SELECT NULL"'),
+    ("v0.3.2: a malformed recorded time is let through",
+     'if not isinstance(at, str) or not TIME_RE.fullmatch(at):', 'if False:'),
+    ("v0.3.2: one store may mix time shapes",
+     'if len(latest) != len(at):', 'if False:'),
+    ("v0.3.2: valid intervals aren't checked",
+     '            if bad:\n', '            if False:\n'),
+    ("v0.3.2: dates accept non-ASCII digits",
+     'DATE_RE = re.compile(r"\\d{4}-\\d{2}-\\d{2}", re.ASCII)', 'DATE_RE = re.compile(r"\\d{4}-\\d{2}-\\d{2}")'),
+    ("v0.3.2: connect() accepts any SQLite file",
+     'if version != 0 or conn.execute("SELECT 1 FROM sqlite_master").fetchone():', 'if False:'),
 ]
 
-# "Corroborate by a shared run label" needs the row's run label (came_from) next to admitted_in.
-EXTRA = {"Corroborate by a shared run label": [
+# Second replacements for mutations that need two edits.
+EXTRA = {"v0.3.2: the backdating check reads admissions only": [
+    ('" FROM store UNION ALL SELECT MAX(decided_at) FROM decisions UNION ALL', '" FROM store UNION ALL SELECT NULL FROM decisions UNION ALL')],
+    "Corroborate by a shared run label": [
     ('"SELECT stmt_id, value, valid_to, source, origin, admitted_in FROM current',
      '"SELECT stmt_id, value, valid_to, source, origin, admitted_in, came_from FROM current')]}
 

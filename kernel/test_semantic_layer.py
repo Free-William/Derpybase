@@ -382,6 +382,43 @@ def t18_stitched_ratio():
                                                        record=False)["status"] == "refused: audience")
 
 
+def t19_review_round_one():
+    """Known-bad cases from a fresh-context code review of the polyglot change."""
+    conn, _ = fresh()
+    # a kind is never pasted into SQL unchecked, and a key set must read at least one attribute
+    bad = "zz' UNION SELECT entity FROM store WHERE attr='birth_date' AND entity LIKE '%"
+    check("an undeclared kind is refused", "not a declared entity kind" in sl.keyset(conn, "has(sex)", bad, audience="public")["status"])
+    check("a key set that reads nothing is refused", "reads no attribute" in sl.keyset(conn, "not anyattr(unit=NOPE)", "member")["status"])
+    # drill-down says nothing to an audience that can't read the claim number, and drops unreadable links
+    check("a document is refused when its group can't be read", sl.document(conn, "HW-0500981", audience="public", record=False)["status"]
+          == "refused: audience")
+    # stitch: a key set narrows both parts; a named role-played field keeps its own date
+    ks = {"kind": "member", "expr": "zip3 = 022 and sex = F"}
+    a = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"]}, record=False)
+    b = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["plan_code"], "keyset": ks}, record=False)
+    check("a key set narrows a stitched ratio", b["status"] == "answered" and b["rows"] != a["rows"] and set(b["keyset"]) == {"paid_amount", "member_months"})
+    check("paid month is not silently read as service month", sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["paid_month"]},
+                                                                       record=False)["status"] == "refused: dimension doesn't conform")
+    # one big table covers exactly what it materialised, including keys on the path
+    q = {"measures": ["paid_amount"], "dimensions": ["practice_key"]}
+    check("one big table answers a path key it covers", sl.plan(conn, q, record=False)["rows"] ==
+          sl.plan(conn, dict(q, force_surface="surface:tall"), record=False)["rows"])
+    # the index serves only kinds it indexed
+    sl.build_value_index(conn, ["member"], demo.SURFACES_AT)
+    sl.witness_aux(conn, "surface:value_index", demo.INDEX_CASES[:1] + [("member", "sex = F")], demo.SURFACES_AT)
+    check("an index steps aside for a kind it doesn't hold", sl.keyset(conn, "provider_kind = SPEC", "provider")["served_by"] == "tall")
+    # a held-only batch moves the revision, so baked labels go stale
+    rev = sl.data_revision(conn)
+    e = "hwclm:HW-HELD-1#1"
+    try:
+        sl.admit_rows(conn, "HELD-ONLY", [(e, "claim_form", "ZZZ")], demo.LATER_AT, origin="observed", source="invented")
+    except k.Refusal:
+        pass
+    check("a held-only batch moves the data revision", sl.data_revision(conn) > rev)
+    r = sl.plan(conn, Q, record=False)
+    check("and the rollup steps aside", r["served_by"]["form"] != "rollup")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

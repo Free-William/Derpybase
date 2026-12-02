@@ -177,5 +177,24 @@ class Journeys(unittest.TestCase):
         self.assertGreaterEqual(out['att'], 1)
         self.assertEqual(out['none'], 0)
 
+    def test_calendar_week(self):
+        """Every patient has a start inside the week (Monday 00:00 to Sunday 24:00), its weekday and hour agree with it,
+        clinics see no one at the weekend, and on the calendar clock nobody is anywhere but home or their facility before
+        their own start."""
+        W = 7 * 1440; names = DATA['week']['names']
+        for it in DATA['items']:
+            self.assertTrue(0 <= it['start'] < W, it['id'])
+            self.assertEqual(it['a']['weekday'], names[int(it['start'] // 1440)], it['id'])
+            self.assertEqual(it['a']['hour'], int(it['start'] % 1440 // 60), it['id'])
+            if it['a']['channel'] == 'Clinic appointment': self.assertLess(it['start'], 5 * 1440, it['id'])
+        out = self._node(r"""const bad = []; d.items.forEach(it => { const T = it.start - 1, z = it.path[DotFlow.segAt(it.path, T - it.start)][0]; if (z !== it.path[0][0]) bad.push(it.id); });
+          const wall = c.wall, k = c.kpis({...api, tOf: (it, T) => T - it.start, state: {clockMode: 'wall'}}, -1);
+          console.log(JSON.stringify({bad: bad.length, er: k[0].v, label: k[0].label, h: wall.horizon, fin: /The week, hour by hour/.test(wall.finale(api))}));""")
+        self.assertEqual(out['bad'], 0)
+        self.assertEqual(out['er'], 0)              # before Monday 00:00 the ER is empty on the calendar clock
+        self.assertEqual(out['label'], 'in the ER now')
+        self.assertEqual(out['h'], W)
+        self.assertTrue(out['fin'])
+
 if __name__ == '__main__':
     unittest.main()

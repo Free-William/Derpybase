@@ -85,7 +85,7 @@ The kernel's own `_graph()` has the same zero-for-missing pattern (`w = r[measur
 | Custom visuals ecosystem | ✗ | ✓ AppSource, Tableau viz extensions | We won't build a marketplace (section 9) |
 | Scale of marks | unknown | used at volume | Rendering at volume is the steward's performance work; the plan only keeps the renderer replaceable |
 
-**A naming collision to know about.** Per Tableau's November 2026 release notes, **Tableau Studio** (agentic authoring with Tableau Agent and Tableau Skills) is generally available. "DERPYbase Studio" predates it in this repository, but anyone comparing the two will meet the clash, and the vendor's name may be a trademark. Section 10 asks whether to rename.
+**A naming collision to know about.** Per Tableau's November 2026 release notes, **Tableau Studio** (agentic authoring with Tableau Agent and Tableau Skills) is generally available. "DERPYbase Studio" predates it in this repository, but anyone comparing the two will meet the clash, and the vendor's name may be a trademark. Our human decided to keep the name (section 10).
 
 ## 4. What the architecture could give charts
 
@@ -256,12 +256,12 @@ A claim moves from "target" to "shown" only with evidence, under AGENTS.md's rul
 - **Forecasts as answers.** Any model-based line stays exploration until a person approves its definition.
 - **Charts that hide state.** If a chart type can't show held, partial and no-eligible cells, it doesn't ship.
 
-## 10. Decisions for our human
+## 10. Decisions (our human, 2026-12-02: "Agreed on all decisions")
 
-1. **Order.** Recommended: Wave 1 as written, so the first visible result is a line chart with "belief over time" beside it. The alternative is the kernel track first (K1 to K4), which makes every chart governed from day one but shows nothing new for longer.
-2. **Library or not.** Recommended: stay library-free, so the same layout feeds the DAX and Tableau exports as `bi_flex` does; revisit if Wave 2 stalls.
-3. **The name.** Keep "DERPYbase Studio" now that Tableau Studio is generally available, or rename while it's cheap? The BI reviewer recommends renaming before Wave 4.
-4. **Baked or live receipts (K1).** Recommended: baked at build time first, which keeps Studio a static page.
+1. **Order: Wave 1 as written.** The first visible result is a line chart with "belief over time" beside it. The kernel track runs underneath it.
+2. **No library.** The same layout code feeds the DAX and Tableau exports, as `bi_flex` does. Revisit only if Wave 2 stalls.
+3. **The name stays "DERPYbase Studio".** Our human: "Derpybase Studio is the obvious name for the human-developer interface to the tool, just like VB studio and all the other studios." Tableau Studio's GA doesn't change it.
+4. **Receipts are baked at build time first (K1).** Studio stays a static page. A live server can come later.
 
 ## 11. Seams with other work
 

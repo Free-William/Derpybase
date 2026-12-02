@@ -30,7 +30,7 @@
 
 ```
 869a5071044b4897b5ea49f9d00dcae49df91846018f834c75dbf829f703d84d  AGENTS.md
-ef426c4a60f0d9a7886b6fec28a4c8c4c2ef50f70d0c77159b000d8ad2b3c45b  README.md
+ecdae4ede254b1e77f75e033191ceecdf1c5ea7e349e8b21040e4aa7cdda9f59  README.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 4e7836d4125e92aca0259786390bb66be189d39f15801e0c198dbb9309f1a7b7  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
@@ -202,15 +202,27 @@ It really could be one table. A few parts, such as intake, are drawn as their ow
 
 **Start with the doorway that fits what you already have.** Eleven starters each give you a small invented sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. They range from a field journal and a campaign wiki to Report Workshop, which turns requirements and source SQL into a semantic layer. Two bigger worked examples push harder: the healthcare flagship, with three payers that disagree, and Campaign Studio, for a tabletop campaign.
 
-![Many doorways, one store](docs/images/doorways.svg)
+![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
+
+*Invented samples from the starters, plus one Stage A input row as it was sent (the Stage A data is invented too).*
 
 ### 4. AI process and memory
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
+![Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder's eligibility unit is refused whole with 50 reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal's receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: "I know East Calder's date format." It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person.](docs/images/ai-process-memory.gif)
+
+*An illustration: the refusal, its 50 reasons, D-PIPE-01 and the new batch come from one Stage A run of the reference kernel; the two sessions, and steps 4 and 5, are drawn to show how saved rows carry over.*
+
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 This is what it looks like to us humans. [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e) has the rules, and the team's [field notes](field-notes/README.md) say what changed for its own assistants.
+
+**The hard work gets checked by overlapping agents, not in a single line.** It's one old business idea and one idea nature invented ages ago, applied to modern LLMs. From managing interns: give each checker a different, overlapping set of steps, and pair one who starts from scratch with one who knows how we got here, because the friction between them finds the bugs. From copy repair in *Deinococcus radiodurans*, a bacterium that rebuilds its shattered genome from overlapping pieces of its several copies: when breaks land in different places, every gap is covered somewhere. Agents don't tire, so the overlaps can be far bigger than pairs, and the checkers come from different model families.
+
+![How the hard work gets checked, in five parts. Overlapping pairs: six steps, six checkers, each covering two neighbouring steps, alternating "from scratch" and "knows the history" so every step gets one of each, and they report back in any order. Past bricks: spans of any length, from the whole run to one step checked deeply, with a count of checkers on each step. Copy repair: three genome copies shatter in different places, pieces are lost, and overlapping surviving pieces rebuild the whole strand. Applied to AI agents: on step 5, joining claim headers to lines, the checker who knows the decision says a void carries its own link field; the one reading the rows from scratch sees a void reuses the claim number, so the join doubles amounts; the fix declares and checks the header key. Then three cards: from scratch, knows the history, overlap.](docs/images/how-hard-work-gets-checked.gif)
+
+*The catch is real: round one of Stage A validation, found by Argon from the actual rows (878) and confirmed by Codex (879). Which checker held which steps is drawn for illustration, and the bacterium is a simplified analogy. [How we work](docs/03-how-we-work.md) lists the other catches.*
 
 > **Project status.** The spec and starter designs are proposed. The reference kernel and Studio prototypes demonstrate parts of the pattern. In the healthcare flagship, the Stage A decisions and inputs are frozen, and the three committed submissions have been published for reconciliation. Mapping work remains ahead of the three-way comparison. See [STATUS.md](STATUS.md) for the repository’s evidence record.
 

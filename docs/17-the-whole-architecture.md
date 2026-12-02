@@ -135,5 +135,9 @@ A ledger line is copied onto cards, one fact per card, every card with the same 
 
 ## Open
 
-- **TT-1** Which metaphor should lead? The reviews and this session recommend the tower; bags and cards could stay as alternates or go.
-- **TT-2** Should the tower replace or sit beside the hourglass where the hourglass would go (AH-1)?
+- **TT-1** Decided (our human, 2026-12-02): the tower leads. Bags and cards stay on the page as alternate tabs.
+- **TT-2** Decided (our human, 2026-12-02): the tower replaces the hourglass as the lead "how it works" visual; the README restructure will place it. Ready-to-drop snippet:
+
+```markdown
+![How DERPYBase works: one tall table](docs/images/tall-table-tower.gif)
+```

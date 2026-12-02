@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness checks for semantic_layer v0.1 (draft), on the stage-A Heronwood demo store. Each test has a known-bad case
 it must catch (the pilot rule). Run: python test_semantic_layer.py   (exits non-zero on any failure or if none ran)."""
 import sys
@@ -16,6 +16,11 @@ def check(name, cond):
     if not cond:
         CHECKS["failed"].append(name)
         print("FAIL", name)
+
+
+def serves_or_eligible(r, surface):
+    return (r.get("served_by") or {}).get("surface") == surface or any(
+        a["surface"] == surface and a["eligible"] for a in r.get("alternatives", []))
 
 
 def fresh():
@@ -239,7 +244,7 @@ def t14_codex_928_boundaries():
     check("'witnessing' in a request is ignored", r["status"] == "refused: no eligible surface")
     # a verdict belongs to one build
     sl.witness(conn, "surface:star", demo.WITNESS_REQUESTS, demo.SURFACES_AT)
-    check("rebuilt star passes its own witness", sl.plan(conn, q)["served_by"]["surface"] == "surface:star")
+    check("rebuilt star passes its own witness", serves_or_eligible(sl.plan(conn, q), "surface:star"))
     sl.admit_rows(conn, "rebuild-sim", [("surface:star", "built_at", "1")], demo.SURFACES_AT, origin="observed", source="test")
     r = sl.plan(conn, q)
     alt = [a for a in r["alternatives"] if a["surface"] == "surface:star"][0]
@@ -268,6 +273,113 @@ def t14_codex_928_boundaries():
           "data_revision" in conn.execute("SELECT detail FROM receipts WHERE run_id = ? AND name = 'Q9 receipt'",
                                           (r["receipt"],)).fetchone()[0])
     check("held slice says how far it's scoped", "not yet narrowed" in r["holds_scope"])
+
+
+def t15_polyglot_every_architecture_agrees():
+    conn, wit = fresh()
+    # every generated architecture answers like the tall table on every request its contract covers
+    for name, bad in wit.items():
+        check("%s passes its witness" % name, not bad)
+    forms = {s["form"] for s in sl._rows(conn, "SELECT form FROM sem_surfaces WHERE witness = 'passed'")}
+    check("star, snowflake, one big table, time series, graph, documents and index are all live",
+          {"star", "snowflake", "obt", "timeseries", "graph", "document", "inverted_index", "rollup"} <= forms)
+    served = {r["dimensions"][0] + "/" + r["measures"][0]: sl.plan(conn, r, record=False)["served_by"]["form"] for r in demo.WITNESS_REQUESTS}
+    check("the planner routes to several architectures", len(set(served.values())) >= 5)
+    # multi-hop: claim -> provider -> practice is one path; the snowflake and one big table agree with S0 on it
+    q = {"measures": ["paid_amount"], "dimensions": ["practice_name", "claim_form"]}
+    base = sl.plan(conn, dict(q, force_surface="surface:tall"), record=False)
+    check("two-hop path is named in Q4", "practice on practice_key" in [x for x in base["steps"] if x["joint"] == "Q4 path"][0]["detail"])
+    for s in ("surface:tall_by_kind", "surface:snowflake", "surface:obt"):
+        check("practice by form on %s equals S0" % s, sl.plan(conn, dict(q, force_surface=s), record=False)["rows"] == base["rows"])
+    # known-bad: a second path to practice (say, claims also naming a practice directly) is refused, not guessed
+    sl.admit_rows(conn, "bad-path", [("edge:join-bad", "from", "kind:hwclm"), ("edge:join-bad", "kind", sl.P + "joins"),
+                                     ("edge:join-bad", "to", "kind:practice"), ("edge:join-bad", "rule", "invented"),
+                                     ("edge:join-bad", "join_from", "bill_kind"), ("edge:join-bad", "cardinality", "many_to_one")],
+                  demo.LATER_AT)
+    check("two shortest paths are refused", sl.plan(conn, q, record=False)["status"] == "refused: no single join path")
+
+
+def t16_polyglot_known_bad_builds_fail():
+    conn, _ = fresh()
+    sb, at = "surface:", demo.SURFACES_AT
+    # one big table: one wrong cell
+    conn.execute('UPDATE obt SET "provider.specialty" = \'Cardiology\' WHERE entity = (SELECT MIN(entity) FROM obt WHERE "provider.specialty" <> \'Cardiology\')')
+    check("a wrong cell in the one big table fails its witness", bool(sl.witness(conn, sb + "obt", demo.WITNESS_REQUESTS, at)))
+    # snowflake: a provider moved to another practice
+    conn.execute("UPDATE sf_provider SET practice_key = 'practice:gullwing-orthopedics' WHERE entity = (SELECT MIN(entity) FROM sf_provider)")
+    check("a wrong snowflake key fails its witness", bool(sl.witness(conn, sb + "snowflake", demo.WITNESS_REQUESTS, at)))
+    # time series: one member-month dropped
+    conn.execute("DELETE FROM ts_member WHERE rowid = (SELECT MIN(rowid) FROM ts_member)")
+    check("a missing member-month fails its witness", bool(sl.witness(conn, sb + "timeseries_member", demo.WITNESS_REQUESTS, at)))
+    # graph: one edge pointed elsewhere
+    conn.execute("UPDATE g_edges SET dst = 'provider:9000104666' WHERE attr = 'provider_key' AND dst = (SELECT MIN(dst) FROM g_edges"
+                 " WHERE attr = 'provider_key' AND dst IN (SELECT entity FROM current WHERE attr = 'specialty' AND value = 'Cardiology'))")
+    check("a wrong graph edge fails its witness", bool(sl.witness_aux(conn, sb + "graph", demo.GRAPH_CASES, at)))
+    # inverted index: one stale entry
+    conn.execute("UPDATE si_values SET value = 'M' WHERE kind = 'member' AND attr = 'sex' AND entity IN (SELECT entity FROM si_values"
+                 " WHERE attr = 'zip3' AND value = '022')")
+    check("a stale index entry fails its witness", bool(sl.witness_aux(conn, sb + "value_index", demo.INDEX_CASES, at)))
+    # documents: one edited document
+    conn.execute("UPDATE sd_hwclm SET doc = replace(doc, '141.60', '999.99') WHERE grp = 'HW-0502323'")
+    check("an edited document fails its witness", bool(sl.witness_aux(conn, sb + "documents", demo.DOC_CASES, at)))
+    # and none of them serve once failed
+    check("failed one big table never serves", not serves_or_eligible(sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["specialty"]},
+                                                                          record=False), sb + "obt"))
+    check("failed graph steps aside", "graph" not in sl.keyset(conn, demo.GRAPH_CASES[0][1], "member")["served_by"])
+    check("failed index steps aside", "inverted_index" not in sl.keyset(conn, "sex = F", "member")["served_by"])
+    check("failed documents step aside", sl.document(conn, "HW-0502323", record=False)["served_by"] == "surface:tall")
+
+
+def t17_polyglot_contracts_and_staleness():
+    conn, _ = fresh()
+    ts = {"measures": ["member_months"], "dimensions": ["coverage_month"]}
+    r = sl.plan(conn, ts, record=False)
+    check("member months are served by the time series", r["served_by"]["form"] == "timeseries")
+    star = [a for a in r["alternatives"] if a["surface"] == "surface:star"][0]
+    check("a star can't answer a member-month question", not star["eligible"])
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["claim_form"]}, record=False)
+    t = [a for a in r["alternatives"] if a["form"] == "timeseries"][0]
+    check("the time series answers entity-month questions only", "entity-month" in t["reason"])
+    # known-bad: a calendar key with a non-series measure would read nothing; it's refused at Q2
+    bad = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["coverage_month"]}, record=False)
+    check("coverage month with paid amount is refused", bad["status"] == "refused: series key without a series measure")
+    # known-bad: a provider gaining a validity span retires the snowflake (it assumed undated providers)
+    sl.admit_rows(conn, "LATER-PRV", [("provider:9000104037", "specialty", "Family medicine", "2025-01-01", "9999-12-31")], demo.LATER_AT,
+                  origin="observed", source="invented demo batch")
+    r = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["provider_kind"]}, record=False)
+    check("a dated provider row retires the snowflake", r["served_by"]["surface"] != "surface:snowflake")
+    # every generated surface predates the batch: aux surfaces step aside too, and answers fall back to S0
+    check("stale graph steps aside", sl.keyset(conn, demo.GRAPH_CASES[0][1], "member")["served_by"] == "tall")
+    check("stale documents step aside", sl.document(conn, "HW-0502323", record=False)["served_by"] == "surface:tall")
+    # audience: a path through an attribute with no readable field is refused before it runs
+    check("via() checks every attribute on the path", "deny by default" in sl.keyset(conn, "via(~member_key/provider_key/npi) = 1", "member")["status"])
+    check("restricted end of a path is refused", "restricted" in sl.keyset(conn, "via(member_key/birth_date) < 1950-01-01", "hwclm")["status"])
+    d = sl.document(conn, "HW-0502323", record=False)
+    check("documents leave out what the audience can't read",
+          d["withheld"] > 0 and all("birth_date" not in v["related"]["member"]["attrs"] for v in d["doc"]["versions"]))
+
+
+def t18_stitched_ratio():
+    conn, _ = fresh()
+    r = sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]})
+    check("PMPM is answered", r["status"] == "answered")
+    parts = r["served_by"]["parts"]
+    check("its parts come from two architectures", sl._rows(conn, "SELECT COUNT(DISTINCT form) AS n FROM sem_surfaces WHERE entity IN (?, ?)",
+                                                          tuple(parts.values()))[0]["n"] == 2)
+    check("month conforms by role: service month and coverage month", "service_month as month" in r["steps"][1]["detail"]
+          and "coverage_month as month" in r["steps"][1]["detail"])
+    row = [x for x in r["rows"] if x["month"] == "2024-03" and x["plan_code"] == "HMO-ADV"][0]
+    paid = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"], "filters": {"service_month": "2024-03"}}, record=False)
+    mm = sl.plan(conn, {"measures": ["member_months"], "dimensions": ["plan_code"], "filters": {"coverage_month": "2024-03"}}, record=False)
+    p = [x for x in paid["rows"] if x["plan_code"] == "HMO-ADV"][0]["paid_amount"]
+    m = [x for x in mm["rows"] if x["plan_code"] == "HMO-ADV"][0]["member_months"]
+    check("PMPM equals the two parts asked separately", row["pmpm"] == round(p / m, 2))
+    check("months with no claims yet are blank, not zero", all(x["pmpm"] is None for x in r["rows"] if x["paid_amount"] is None))
+    # known-bad: a dimension only one side has
+    check("a dimension that doesn't conform is refused", sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["specialty"]},
+                                                              record=False)["status"] == "refused: dimension doesn't conform")
+    check("a ratio is audience-checked first", sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month"], "audience": "public"},
+                                                       record=False)["status"] == "refused: audience")
 
 
 if __name__ == "__main__":

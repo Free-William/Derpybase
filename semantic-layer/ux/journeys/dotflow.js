@@ -53,6 +53,16 @@
 .dfv .dfv-rampl{display:flex;justify-content:space-between;font-size:11px;color:var(--dfv-muted)}
 .dfv .dfv-note{font-size:11px;color:var(--dfv-muted);margin-top:6px}
 .dfv-tip{position:fixed;z-index:400;width:330px;background:#fff;border:1px solid #e4e2dc;border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.22);padding:11px 12px;font:12px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;color:#1c1c21;pointer-events:none;display:none}
+.dfv .dfv-lay{margin-left:auto;display:inline-flex;background:#ecebe6;border-radius:9px;padding:2px;gap:2px}
+.dfv .dfv-lay button{border:0;background:none;border-radius:7px;padding:4px 10px;font-size:12px;color:var(--dfv-ink2)}
+.dfv .dfv-lay button.on{background:#fff;color:var(--dfv-ink);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.dfv .dfv-q{width:100%;margin-top:8px;border:1px solid var(--dfv-line);border-radius:8px;padding:5px 8px;font:inherit;font-size:12.5px;background:#fafaf8;color:var(--dfv-ink)}
+.dfv .dfv-q:focus{outline:2px solid #c9c6f2;border-color:var(--dfv-acc);background:#fff}
+.dfv .dfv-qn{font-size:11px;color:var(--dfv-muted);margin-top:3px;min-height:15px}
+.dfv .dfv-fin{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:390px;max-width:calc(100% - 24px);background:rgba(255,255,255,.97);border:1px solid var(--dfv-line);border-radius:14px;box-shadow:0 18px 50px rgba(20,20,40,.18);padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .5s}
+.dfv .dfv-fin.on{opacity:1;pointer-events:auto}
+.dfv .dfv-fin .dfv-x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:16px;color:var(--dfv-muted);line-height:1}
+.dfv.dfv-thin .dfv-fin{top:auto;bottom:8px;transform:none;left:8px;right:8px;width:auto;max-width:none}
 .dfv-tip.on{display:block}
 .dfv-tip.pin{pointer-events:auto}
 .dfv-tip h5{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
@@ -83,38 +93,60 @@
   function segAt(path, t) { let k = 0; for (let i = 0; i < path.length && path[i][1] <= t; i++) k = i; return k; }
 
   // ---------------------------------------------------------------- the clock: log-stretched so minutes and days share one loop
+  // With a knee ({t, u}) the log part ends at minute t, placed at clock position u, and the rest runs linearly to the
+  // horizon: the long quiet tail (days 10 to 30, say) is squeezed instead of drifting.
   function Clock(c) {
-    const tau = c.tau || 30, T = c.horizon, L = Math.log(1 + T / tau), pre = c.pre || 0.03;
+    const tau = c.tau || 30, T = c.horizon, pre = c.pre || 0.03, pm = c.preMinutes || 60, k = c.knee;
+    const ku = k ? k.u : 1, kt = k ? k.t : T, L = Math.log(1 + kt / tau) / ku;
     return {
-      pre, T,
-      t: u => u <= 0 ? u / pre * (c.preMinutes || 60) : tau * (Math.exp(u * L) - 1),   // u<0: before the first door
-      u: t => t <= 0 ? t / (c.preMinutes || 60) * pre : Math.log(1 + t / tau) / L,
+      pre, T, knee: k || null,
+      t: u => u <= 0 ? u / pre * pm : u <= ku ? tau * (Math.exp(u * L) - 1) : kt + (u - ku) / (1 - ku) * (T - kt),   // u<0: before the first door
+      u: t => t <= 0 ? t / pm * pre : t <= kt ? Math.log(1 + t / tau) / L : ku + (t - kt) / (T - kt) * (1 - ku),
     };
   }
 
   // ---------------------------------------------------------------- mount
   function mount(el, cfg) {
     injectCSS();
-    const D = cfg.data, items = D.items, Z = cfg.zones, ZI = {}; Z.forEach((z, i) => ZI[z.id] = i);
-    const clock = Clock(cfg.clock), W0 = cfg.width || 1000, H0 = cfg.height || 560;
-    const F = cfg.fields;
+    const D = cfg.data, items = D.items, Z0 = cfg.zones, ZI0 = {}; Z0.forEach((z, i) => ZI0[z.id] = i);
+    const clock = Clock(cfg.clock);
+    // Beats can be given in clock minutes (t0, t1) as well as clock positions (u0, u1).
+    const BEATS = (cfg.beats || []).map(b => ({ ...b, u0: b.t0 != null ? clock.u(b.t0) : b.u0, u1: b.t1 != null ? clock.u(b.t1) : b.u1 }));
+    // Layouts: the base map, plus any the config adds (swim-lanes, say). A layout has its own zones, bands and size, and
+    // zoneOf(item, zoneId) says which of its zones a base zone becomes for that item. A layout may carry a `narrow`
+    // variant (a portrait map) that is used on its own when the stage is narrow. Data, census and returns stay on base zones.
+    const BASE = { id: 'map', label: cfg.layoutLabel || 'Map', zones: Z0, groups: cfg.groups, width: cfg.width || 1000, height: cfg.height || 560, narrow: cfg.narrow, captionAt: cfg.captionAt };
+    const LAYOUTS = [BASE].concat(cfg.layouts || []);
     const S = {
       u: -clock.pre, playing: true, speed: 1, color: cfg.defaults.color, size: cfg.defaults.size, focus: 'all', hidden: new Set(),
-      hover: null, pin: null, hoverZone: null, last: performance.now(), scale: 1,
+      hover: null, pin: null, hoverZone: null, last: performance.now(), scale: 1, layout: cfg.defaults.layout || 'map', narrow: null,
+      query: '', qset: null, finOff: false,
     };
     // per-item render state
-    const R = items.map(it => ({ it, x: 0, y: 0, z: -1, from: null, fu: 0, r: 2.5, col: '#999', seen: false, k: 0 }));
-    // transitions (for desire lines), precomputed and sorted by time
-    const TR = [];
-    items.forEach((it, n) => it.path.forEach((p, k) => { if (k) TR.push({ n, k, t: p[1], a: it.path[k - 1][0], b: p[0], ret: cfg.isReturn ? cfg.isReturn(it, k) : false }); }));
-    TR.sort((a, b) => a.t - b.t);
+    const R = items.map((it, i) => ({ it, i, x: 0, y: 0, z: -1, from: null, fu: 0, r: 2.5, col: '#999', seen: false, k: 0, lz: null }));
+    let L = null, Z = [], ZI = {}, W0 = 1000, H0 = 560, TR = [], morph = 0;
+    function applyLayout(animate) {
+      const base = LAYOUTS.find(l => l.id === S.layout) || BASE;
+      L = S.narrow && base.narrow ? { ...base.narrow, id: base.id, label: base.label, key: base.id + ':narrow' } : { ...base, key: base.id };
+      Z = L.zones.map(z => ({ ...z })); ZI = {}; Z.forEach((z, i) => ZI[z.id] = i);
+      W0 = L.width || 1000; H0 = L.height || 560;
+      const zoneOf = L.zoneOf || ((it, zid) => zid);
+      R.forEach(r => { r.lz = r.it.path.map(p => ZI[zoneOf(r.it, p[0])]); r.z = -1; r.from = null; });
+      // transitions (for desire lines), precomputed and sorted by time; a move inside one layout zone is not a trip
+      TR = [];
+      R.forEach((r, n) => r.it.path.forEach((p, k) => { if (k && r.lz[k - 1] !== r.lz[k]) TR.push({ n, k, t: p[1], a: r.lz[k - 1], b: r.lz[k], ret: cfg.isReturn ? cfg.isReturn(r.it, k) : false, first: cfg.isReturn ? cfg.isReturn(r.it, k) && !cfg.isReturn(r.it, k - 1) : false }); }));
+      TR.sort((a, b) => a.t - b.t);
+      lastU = null; morph = animate ? 40 : 0;
+      if (el.firstElementChild) el.firstElementChild.classList.toggle('dfv-thin', L.key.endsWith(':narrow'));
+    }
+    const isBack = (a, b) => L.flow === 'y' ? b.y < a.y - 1 : b.x < a.x - 1;
 
     // ---------------- DOM
     el.innerHTML = `<div class="dfv">
       <div class="dfv-main">
-        <div class="dfv-head"><div><div class="dfv-title">${esc(cfg.title)} <span class="dfv-syn">SYNTHETIC</span></div><div class="dfv-sub">${esc(cfg.subtitle || '')}</div></div></div>
+        <div class="dfv-head"><div><div class="dfv-title">${esc(cfg.title)} <span class="dfv-syn">SYNTHETIC</span></div><div class="dfv-sub">${esc(cfg.subtitle || '')}</div></div><div class="dfv-lay" role="group" aria-label="Layout"></div></div>
         <div class="dfv-row"><div class="dfv-kpis"></div><div class="dfv-clock"><b></b><span></span></div></div>
-        <div class="dfv-stage"><canvas class="dfv-map"></canvas></div>
+        <div class="dfv-stage"><canvas class="dfv-map"></canvas><div class="dfv-fin"></div></div>
         <div class="dfv-time"><button class="dfv-play" title="Play or pause (space)">❚❚</button><canvas class="dfv-tl"></canvas></div>
       </div>
       <div class="dfv-side"></div></div>`;
@@ -138,16 +170,44 @@
       $('.dfv-side').innerHTML = `
         <div class="dfv-card"><h4>Colour by</h4>${Object.entries(groups).map(([g, ms]) => `<div style="font-size:11px;color:var(--dfv-muted);margin:6px 0 3px">${esc(g)}</div><div class="dfv-opts">${ms.map(m => opt('color', m)).join('')}</div>`).join('')}${legend}</div>
         <div class="dfv-card"><h4>Size by</h4><div class="dfv-opts">${cfg.sizeModes.map(m => opt('size', m)).join('')}</div>${sizeNote}</div>
-        <div class="dfv-card"><h4>Show</h4><div class="dfv-opts">${cfg.focusModes.map(m => `<button class="dfv-opt${S.focus === m.id ? ' on' : ''}" data-k="focus" data-v="${m.id}" title="${esc(m.why || '')}">${esc(m.label)}</button>`).join('')}</div></div>
+        <div class="dfv-card"><h4>Show</h4><div class="dfv-opts">${cfg.focusModes.map(m => `<button class="dfv-opt${S.focus === m.id ? ' on' : ''}" data-k="focus" data-v="${m.id}" title="${esc(m.why || '')}">${esc(m.label)}</button>`).join('')}</div>
+          <input class="dfv-q" type="search" placeholder="${esc(cfg.searchHint || 'Find')}" value="${esc(S.query)}" aria-label="${esc(cfg.searchHint || 'Find')}"><div class="dfv-qn">${qnText()}</div></div>
         ${cfg.sidePanel ? cfg.sidePanel(api) : ''}
         <div class="dfv-card dfv-small" style="font-size:11px;color:var(--dfv-muted)">${cfg.footnote || ''}<div style="margin-top:6px">${Object.values(cfg.layers).map(l => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:4px;height:12px;border-radius:2px;background:${l.col};display:inline-block"></i>${esc(l.name)}</span>`).join('')}</div></div>`;
       $('.dfv-side').querySelectorAll('[data-k]').forEach(b => b.onclick = () => set({ [b.dataset.k]: b.dataset.v, touched: true }));
+      const q = $('.dfv-q');
+      q.oninput = () => { setQuery(q.value); $('.dfv-qn').innerHTML = qnText(); };
+      q.onkeydown = e => {
+        if (e.key === 'Enter' && S.qset && S.qset.size) { const i = [...S.qset][0]; S.pin = i; tip.classList.add('pin'); }
+        if (e.key === 'Escape') { q.value = ''; setQuery(''); $('.dfv-qn').innerHTML = qnText(); }
+      };
       $('.dfv-side').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const v = b.dataset.hide; S.hidden.has(v) ? S.hidden.delete(v) : S.hidden.add(v); renderSide(); });
       if (cfg.onSide) cfg.onSide(api, $('.dfv-side'));
     }
     function set(o) {
       if (o.color && o.color !== S.color) S.hidden.clear();
-      Object.assign(S, o); render(); renderSide(); renderKPIs();
+      const relayout = o.layout && o.layout !== S.layout;
+      if (o.query != null) setQuery(o.query);
+      Object.assign(S, o);
+      if (relayout) { applyLayout(true); resize(); renderLayouts(); }
+      render(); renderSide(); renderKPIs();
+    }
+    // find: light the items whose fields match, dim the rest (on top of the Show choice)
+    function setQuery(q) {
+      S.query = q = String(q || '').trim();
+      if (!q) { S.qset = null; return; }
+      const ql = q.toLowerCase(), m = cfg.search || ((it, ql) => String(it.id).toLowerCase().includes(ql));
+      S.qset = new Set(); items.forEach((it, i) => { if (m(it, ql)) S.qset.add(i); });
+    }
+    function qnText() {
+      if (!S.qset) return '';
+      const n = S.qset.size;
+      return n ? `${n} match${n === 1 ? '' : 'es'} lit. <span style="color:var(--dfv-ink2)">Enter</span> follows ${n === 1 ? 'it' : 'the first'}, Esc clears.` : 'No match.';
+    }
+    function renderLayouts() {
+      const box = $('.dfv-lay'); if (LAYOUTS.length < 2) { box.style.display = 'none'; return; }
+      box.innerHTML = LAYOUTS.map(l => `<button data-lay="${esc(l.id)}" class="${S.layout === l.id ? 'on' : ''}" title="${esc(l.why || '')}">${esc(l.label)}</button>`).join('');
+      box.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => set({ layout: b.dataset.lay, touched: true }));
     }
 
     // ---------------- KPIs (config computes them; some are clickable focus shortcuts)
@@ -162,12 +222,14 @@
     function resize() {
       // fit the map to the width, but keep map + clock strip inside the window when the window is short
       const w = stage.clientWidth; DPR = Math.min(2, window.devicePixelRatio || 1);
+      const narrow = w > 0 && w < (cfg.narrowAt || 640);
+      if (narrow !== S.narrow) { S.narrow = narrow; applyLayout(L != null); }
       const top = stage.getBoundingClientRect().top + (window.scrollY || 0), avail = window.innerHeight - Math.max(0, top - (window.scrollY || 0)) - 100;
-      S.scale = cfg.fitHeight === false ? w / W0 : Math.min(w / W0, Math.max(300, avail) / H0);
+      // (never below 75% of the width, so a tall layout in a short window still reads; the page scrolls a little instead)
+      S.scale = (L.fitHeight ?? cfg.fitHeight) === false ? w / W0 : Math.min(w / W0, Math.max(300 / H0, avail / H0, (cfg.minFill || 0.75) * w / W0));
       CW = Math.round(W0 * S.scale); CH = Math.round(H0 * S.scale);
       cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); cv.style.height = CH + 'px'; cv.style.width = CW + 'px'; cv.style.margin = '0 auto';
       const tw = $('.dfv-time').clientWidth - 56, th = 64; tl.width = Math.round(tw * DPR); tl.height = th * DPR; tl.style.height = th + 'px';
-      buildCensus();
     }
 
     // ---------------- census strip (precomputed): how many items in each zone group over the stretched clock
@@ -177,7 +239,7 @@
       for (let i = 0; i <= N; i++) {
         const u = i / N, t = clock.t(u), c = {};
         groups.forEach(g => c[g] = 0);
-        items.forEach(it => { const z = Z[ZI[it.path[segAt(it.path, t)][0]]]; c[z.group] = (c[z.group] || 0) + 1; });
+        items.forEach(it => { const z = Z0[ZI0[it.path[segAt(it.path, t)][0]]]; c[z.group] = (c[z.group] || 0) + 1; });
         census.rows.push(c);
       }
     }
@@ -234,15 +296,20 @@
     function takeSeat(zi, r) { const seats = Z[zi]._seats || (Z[zi]._seats = []); let i = seats.indexOf(null); if (i < 0) i = seats.length; seats[i] = r; r.seat = i; }
     function leaveSeat(zi, r) { const seats = Z[zi] && Z[zi]._seats; if (seats && seats[r.seat] === r) seats[r.seat] = null; }
     function linkCurve(a, b, back) {
-      // forward trips arc over the top, trips back toward the left swing underneath: a round trip reads as a loop
-      const ax = X(a.x), ay = Y(a.y), bx = X(b.x), by = Y(b.y), d = Math.hypot(bx - ax, by - ay) || 1;
-      const bend = Math.min(0.3 * d, 110 * S.scale) * (cfg.bend || 1);
+      // forward trips arc over the top, trips back toward the left swing underneath: a round trip reads as a loop.
+      // A layout that flows top to bottom (portrait) is worked out transposed, so forward bows left and back bows right.
+      const fy = L.flow === 'y';
+      let ax = X(a.x), ay = Y(a.y), bx = X(b.x), by = Y(b.y);
+      if (fy) [ax, ay, bx, by] = [ay, ax, by, bx];
+      const d = Math.hypot(bx - ax, by - ay) || 1;
+      const bend = Math.min(0.3 * d, 110 * S.scale) * (L.bend ?? cfg.bend ?? 1);
       let cx = (ax + bx) / 2, cy = (ay + by) / 2;
       if (Math.abs(bx - ax) < 0.35 * Math.abs(by - ay)) cx += (by > ay ? 1 : -1) * bend * 0.7;   // mostly vertical: bow sideways
       else if (back) cy = Math.max(ay, by) + bend;
       else cy = Math.min(ay, by) - bend * 0.55;
-      return { ax, ay, bx, by, cx, cy };
+      return fy ? { ax: ay, ay: ax, bx: by, by: bx, cx: cy, cy: cx } : { ax, ay, bx, by, cx, cy };
     }
+    const hx = z => { const m = Math.max(z.ax || 1, z.ay || 1); return [z._ext * Math.min(1, (z.ax || 1) / m + .25), z._ext * Math.min(1, (z.ay || 1) / m + .25)]; };
     const qpt = (c, s) => { const m = 1 - s; return [m * m * c.ax + 2 * m * s * c.cx + s * s * c.bx, m * m * c.ay + 2 * m * s * c.cy + s * s * c.by]; };
 
     // ---------------- per-frame state
@@ -256,29 +323,29 @@
       else { m = /rgba?\(([^)]+)\)/.exec(c); v = m ? m[1].split(',').slice(0, 3).map(Number) : [150, 150, 150]; }
       return (RGB[c] = v);
     }
-    const beatNow = () => (cfg.beats || []).find(b => S.u >= b.u0 && S.u < b.u1);
+    const beatNow = () => BEATS.find(b => S.u >= b.u0 && S.u < b.u1);
     function frameState(t) {
       const jump = lastU == null || Math.abs(S.u - lastU) > TRANSIT; lastU = S.u;
       const cm = cfg.colorModes.find(m => m.id === S.color), sm = cfg.sizeModes.find(m => m.id === S.size);
       const byZone = Z.map(() => []), b = beatNow(); effFocus = S.focus !== 'all' ? S.focus : (b && b.focus && !S.touched ? b.focus : 'all');
       R.forEach(r => {
-        const it = r.it, k = segAt(it.path, t), zid = it.path[k][0], zi = ZI[zid];
+        const it = r.it, k = segAt(it.path, t), zi = r.lz[k];
         r.k = k; r.seen = true;
         r.cv = cm.value(it, t, api); r.tcol = rgbOf(cm.color(r.cv, it, t, api));
         r.rgb = !r.rgb || jump ? r.tcol.slice() : r.rgb.map((c, j) => c + (r.tcol[j] - c) * 0.25);
         r.col = `rgb(${r.rgb.map(Math.round)})`;
         r.hollow = cm.hollow ? cm.hollow(r.cv, it, t) : false;
         r.mark = cfg.mark ? cfg.mark(it, t, api) : null;
-        r.r = sm.radius(it, t, api) * S.scale * (Z[ZI[zid]].shrink || 1);
+        r.r = sm.radius(it, t, api) * S.scale * (Z[zi].shrink || 1);
         r.ring = cm.ring ? cm.ring(r.cv, it, t) : false;
-        r.dim = !(cfg.focus(effFocus, it, t, api)) || S.hidden.has(String(r.cv));
-        if (jump) { r.from = null; r.snap = true; r.z = zi; }
+        r.dim = !(cfg.focus(effFocus, it, t, api)) || S.hidden.has(String(r.cv)) || (S.qset != null && !S.qset.has(r.i));
+        if (jump) { r.from = null; r.snap = !morph; r.z = zi; }
         else if (zi !== r.z) { if (r.z >= 0) leaveSeat(r.z, r); takeSeat(zi, r); }
         if (zi !== r.z) {
           // entering a new zone: fly from where the dot is now along the link curve
           if (r.z >= 0 && Math.abs(clock.u(it.path[k][1]) - S.u) < TRANSIT * 2.5) {
             r.from = { z: r.z, x: r.x, y: r.y }; r.fu = clock.u(it.path[k][1]);
-            r.back = Z[zi].x < Z[r.z].x - 1;
+            r.back = isBack(Z[r.z], Z[zi]);
             r.retTrip = TR.length ? (cfg.isReturn ? cfg.isReturn(it, k) : false) : false;
           } else { r.from = null; r.snap = true; }
           r.z = zi;
@@ -295,9 +362,10 @@
           [r.x, r.y] = qpt(c, s); r.flying = true;
         } else {
           r.flying = false; r.from = S.u - r.fu >= TRANSIT ? null : r.from;
-          const k = S.playing ? 0.22 : 0.5; r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k;
+          const k = morph ? 0.13 : S.playing ? 0.22 : 0.5; r.x += (r.tx - r.x) * k; r.y += (r.ty - r.y) * k;
         }
       });
+      if (morph) morph--;   // a layout switch: dots glide to their new seats instead of jumping
       return byZone;
     }
 
@@ -305,27 +373,41 @@
     function drawMap(byZone, t) {
       cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, CW, CH);
       // region bands
-      cfg.groups.forEach(g => {
+      (L.groups || []).forEach(g => {
         if (g.x0 == null) return;
         const x0 = X(g.x0), x1 = X(g.x1), y0 = Y(g.y0 ?? 14), y1 = Y(g.y1 ?? H0 - 14);
         cx.fillStyle = g.tint; roundRect(cx, x0, y0, x1 - x0, y1 - y0, 14 * S.scale); cx.fill();
         cx.fillStyle = g.ink || '#76767f'; cx.font = `700 ${Math.max(7.5, 10.5 * S.scale)}px Inter,system-ui,sans-serif`; cx.textAlign = 'left';
         cx.fillText((S.scale < 0.62 && g.short ? g.short : g.label).toUpperCase(), x0 + 8 * S.scale, y0 + 17 * S.scale);
       });
+      // swim-lanes: a rule between lanes and the lane's name, in its colour, at its top left
+      if (L.lanes) L.lanes.forEach((ln, i) => {
+        if (i) { cx.strokeStyle = 'rgba(60,60,80,.16)'; cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(X(12), Y(ln.y0)); cx.lineTo(X(W0 - 12), Y(ln.y0)); cx.stroke(); cx.setLineDash([]); }
+        const f = Math.max(8.5, 11 * S.scale); cx.font = `700 ${f}px Inter,system-ui,sans-serif`; cx.textAlign = 'left';
+        cx.fillStyle = ln.col; cx.beginPath(); cx.arc(X(22), Y(ln.y0 + 13), 4 * S.scale, 0, TAU); cx.fill();
+        cx.fillText(S.scale < 0.62 && ln.short ? ln.short : ln.label, X(30), Y(ln.y0 + 13) + f * 0.35);
+        if (ln.sub) { cx.font = `${Math.max(7.5, 10 * S.scale)}px Inter,system-ui,sans-serif`; cx.fillStyle = '#76767f'; cx.fillText(ln.sub, X(30), Y(ln.y0 + 13) + f * 1.45); }
+      });
+      if (L.headers) {
+        const f = Math.max(7.5, 10.5 * S.scale); cx.font = `600 ${f}px Inter,system-ui,sans-serif`; cx.textAlign = 'center'; cx.fillStyle = '#2b2b33';
+        L.headers.forEach(h => cx.fillText(S.scale < 0.7 && h.short ? h.short : h.label, X(h.x), Y(L.headerY)));
+      }
       // desire lines: thicken with every trip so far; returns in the return colour, dashed
       const counts = new Map(), retLabels = [];
-      for (const tr of TR) { if (tr.t > t) break; const key = tr.a + '>' + tr.b + (tr.ret ? '!' : ''); counts.set(key, (counts.get(key) || 0) + 1); }
+      const firsts = new Map();
+      for (const tr of TR) { if (tr.t > t) break; const key = tr.a + '>' + tr.b + (tr.ret ? '!' : ''); counts.set(key, (counts.get(key) || 0) + 1); if (tr.first) firsts.set(key, (firsts.get(key) || 0) + 1); }
+      const thin = L.lineScale || 1;
       counts.forEach((n, key) => {
-        const ret = key.endsWith('!'), [a, b] = key.replace('!', '').split('>'), za = Z[ZI[a]], zb = Z[ZI[b]];
+        const ret = key.endsWith('!'), [a, b] = key.replace('!', '').split('>'), za = Z[+a], zb = Z[+b];
         if (!za || !zb || za.hideLinks || zb.hideLinks && !ret) return;
-        const back = zb.x < za.x - 1, c = linkCurve(za, zb, back);
+        const back = isBack(za, zb), c = linkCurve(za, zb, back);
         cx.beginPath(); cx.moveTo(c.ax, c.ay); cx.quadraticCurveTo(c.cx, c.cy, c.bx, c.by);
-        cx.lineWidth = Math.min(14, ret ? 1.6 + Math.sqrt(n) * 0.9 : 0.6 + Math.sqrt(n) * 0.55) * S.scale;
+        cx.lineWidth = Math.min(14, ret ? 1.6 + Math.sqrt(n) * 0.9 * thin : 0.6 + Math.sqrt(n) * 0.55 * thin) * S.scale;
         cx.strokeStyle = ret ? cfg.returnColor + 'cc' : 'rgba(60,60,80,.085)';
         cx.setLineDash(ret ? [5 * S.scale, 4 * S.scale] : []); cx.stroke(); cx.setLineDash([]);
-        if (ret) retLabels.push([c, n]);
+        if (ret && firsts.get(key)) retLabels.push([c, firsts.get(key)]);
       });
-      retLabels.forEach(([c, n]) => {
+      const drawRetLabels = () => retLabels.forEach(([c, n]) => {
         const [px, py] = qpt(c, 0.86), [qx, qy] = qpt(c, 0.94), ang = Math.atan2(qy - py, qx - px), h = 8 * S.scale;
         cx.fillStyle = cfg.returnColor; cx.beginPath(); cx.moveTo(qx, qy); cx.lineTo(qx - h * Math.cos(ang - .5), qy - h * Math.sin(ang - .5)); cx.lineTo(qx - h * Math.cos(ang + .5), qy - h * Math.sin(ang + .5)); cx.fill();
         const [mx, my] = qpt(c, 0.5), lab = n + ' back', f = Math.max(9, 11 * S.scale);
@@ -335,22 +417,23 @@
       });
       // zone labels and halos
       byZone.forEach((list, zi) => {
-        const z = Z[zi]; if (z.hidden) return;
-        const hot = S.hoverZone === zi;
+        const z = Z[zi]; if (z.hidden || (z.countOnly && !list.length && S.hoverZone !== zi)) return;
+        const hot = S.hoverZone === zi, [rx, ry] = hx(z);
         cx.fillStyle = hot ? 'rgba(75,63,209,.08)' : 'rgba(255,255,255,.75)';
-        cx.beginPath(); cx.ellipse(X(z.x), Y(z.y), z._ext * Math.min(1, (z.ax || 1) * 1.1), z._ext * Math.min(1, (z.ay || 1) * 1.1), 0, 0, TAU); cx.fill();
+        cx.beginPath(); cx.ellipse(X(z.x), Y(z.y), rx, ry, 0, 0, TAU); cx.fill();
         if (hot) { cx.strokeStyle = 'rgba(75,63,209,.45)'; cx.lineWidth = 1.2; cx.stroke(); }
-        const zr = cfg.zoneRing;
+        const zr = L.zoneRing === false ? null : cfg.zoneRing;
         if (zr && zr.field !== S.color && list.length) {
           const c = {}; let lit = 0; list.forEach(r => { if (!r.dim) { const v = zr.value(r.it); c[v] = (c[v] || 0) + 1; lit++; } });
           if (lit) {
-            let a0 = -Math.PI / 2; const R0 = z._ext + 2.5 * S.scale;
+            let a0 = -Math.PI / 2; const R0 = 2.5 * S.scale;
             cx.lineWidth = 3.2 * S.scale; cx.globalAlpha = 0.9;
-            zr.cats.forEach(k => { if (!c[k.v]) return; const a1 = a0 + TAU * c[k.v] / lit; cx.strokeStyle = k.col; cx.beginPath(); cx.ellipse(X(z.x), Y(z.y), R0 * Math.min(1, (z.ax || 1) * 1.1), R0 * Math.min(1, (z.ay || 1) * 1.1), 0, a0, a1); cx.stroke(); a0 = a1; });
+            zr.cats.forEach(k => { if (!c[k.v]) return; const a1 = a0 + TAU * c[k.v] / lit; cx.strokeStyle = k.col; cx.beginPath(); cx.ellipse(X(z.x), Y(z.y), rx + R0, ry + R0, 0, a0, a1); cx.stroke(); a0 = a1; });
             cx.globalAlpha = 1;
           }
         }
       });
+      drawRetLabels();
       // the hovered or pinned item's whole journey: solid where it has been, dashed where it is going
       const focusR = S.pin != null ? R[S.pin] : (S.hover != null ? R[S.hover] : null);
       if (focusR) drawJourney(focusR, t);
@@ -373,7 +456,8 @@
         const age = S.u - clock.u(p[1]); if (age < 0 || age > 0.05) return;
         const s = age / 0.05; cx.globalAlpha = 1 - s; cx.strokeStyle = cfg.returnColor; cx.lineWidth = 2 * S.scale;
         cx.beginPath(); cx.arc(r.x, r.y, r.r + (4 + 16 * s) * S.scale, 0, TAU); cx.stroke();
-        const za = Z[ZI[it.path[r.k - 1][0]]], zb = Z[r.z], c = linkCurve(za, zb, zb.x < za.x - 1);
+        const za = Z[r.lz[r.k - 1]], zb = Z[r.z]; if (za === zb) return;
+        const c = linkCurve(za, zb, isBack(za, zb));
         cx.lineWidth = 3 * S.scale; cx.beginPath(); cx.moveTo(c.ax, c.ay); cx.quadraticCurveTo(c.cx, c.cy, c.bx, c.by); cx.stroke();
       });
       cx.globalAlpha = 1;
@@ -381,7 +465,13 @@
       const small = S.scale < 0.62, fs = Math.max(small ? 8 : 9.5, 11.5 * S.scale), fs2 = Math.max(small ? 7.5 : 9, 10.5 * S.scale);
       byZone.forEach((list, zi) => {
         const z = Z[zi]; if (z.hidden) return;
-        const rr = z._ext * Math.min(1, (z.ay || 1) * 1.1), name = small && z.short ? z.short : z.label;
+        const rr = hx(z)[1], name = small && z.short ? z.short : z.label;
+        if (z.countOnly) {   // swim-lanes name their columns once, at the top; each crowd shows only its count
+          if (!list.length) return;
+          const lit = list.filter(r => !r.dim).length, sub = lit === list.length ? String(list.length) : `${lit} of ${list.length}`;
+          cx.textAlign = 'center'; cx.font = `600 ${fs2}px Inter,system-ui,sans-serif`; cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.fillStyle = '#55555e';
+          const yy = Y(z.y) + rr + fs2 + 1; cx.strokeText(sub, X(z.x), yy); cx.fillText(sub, X(z.x), yy); return;
+        }
         const ly = z.labelBelow ? Y(z.y) + rr + fs + 2 : Y(z.y) - rr - fs2 - 4;
         cx.textAlign = 'center'; cx.font = `600 ${fs}px Inter,system-ui,sans-serif`;
         cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.strokeText(name, X(z.x), ly); cx.fillStyle = '#2b2b33'; cx.fillText(name, X(z.x), ly);
@@ -393,15 +483,17 @@
       const b = beatNow();
       if (b && S.captions !== false) {
         const f = Math.max(10, 13.5 * S.scale), pad = 9 * S.scale, fade = Math.min(1, (S.u - b.u0) / 0.012, (b.u1 - S.u) / 0.012);
-        cx.font = `600 ${f}px Inter,system-ui,sans-serif`; const w = cx.measureText(b.text).width + pad * 2, x = X(cfg.captionAt ? cfg.captionAt[0] : 24), y = Y(cfg.captionAt ? cfg.captionAt[1] : H0 - 26);
+        const text = b[L.id] || b.text, at = L.captionAt || [24, H0 - 26];
+        cx.font = `600 ${f}px Inter,system-ui,sans-serif`; const w = Math.min(CW - X(at[0]) - 6, cx.measureText(text).width + pad * 2), x = X(at[0]), y = Y(at[1]);
         cx.globalAlpha = 0.94 * fade; cx.fillStyle = '#1c1c21'; roundRect(cx, x, y - f - pad * 0.6, w, f + pad * 1.4, 8 * S.scale); cx.fill();
-        cx.globalAlpha = fade; cx.fillStyle = '#fff'; cx.textAlign = 'left'; cx.fillText(b.text, x + pad, y); cx.globalAlpha = 1;
+        cx.globalAlpha = fade; cx.fillStyle = '#fff'; cx.textAlign = 'left'; cx.fillText(text, x + pad, y, w - pad * 2); cx.globalAlpha = 1;
       }
     }
     function drawJourney(r, t) {
       const P = r.it.path;
       for (let k = 1; k < P.length; k++) {
-        const za = Z[ZI[P[k - 1][0]]], zb = Z[ZI[P[k][0]]], c = linkCurve(za, zb, zb.x < za.x - 1), done = P[k][1] <= t;
+        const za = Z[r.lz[k - 1]], zb = Z[r.lz[k]]; if (za === zb) continue;
+        const c = linkCurve(za, zb, isBack(za, zb)), done = P[k][1] <= t;
         const ret = cfg.isReturn && cfg.isReturn(r.it, k);
         cx.beginPath(); cx.moveTo(c.ax, c.ay); cx.quadraticCurveTo(c.cx, c.cy, c.bx, c.by);
         cx.strokeStyle = ret ? cfg.returnColor : '#1c1c21'; cx.globalAlpha = done ? 0.85 : 0.35;
@@ -470,10 +562,18 @@
       if (!el.offsetParent) { raf = requestAnimationFrame(frame); return; }   // hidden (another tab): skip the work
       if (S.playing && !S.drag) {
         S.u += dt / (cfg.loopSeconds || 48) * S.speed;
-        if (S.u > 1 + (cfg.holdEnd || 0.05)) S.u = -clock.pre;
+        if (S.u > 1 + (cfg.holdEnd || 0.05)) { S.u = -clock.pre; S.finOff = false; }
       }
       render();
       raf = requestAnimationFrame(frame);
+    }
+    // the finale: a card the config writes once (outcomes at the end of the clock), shown while the loop holds at the end
+    const fin = $('.dfv-fin'); let finOn = false;
+    function updateFinale() {
+      if (!cfg.finale) return;
+      const on = S.u >= (cfg.finaleAt || 0.995) && !S.finOff && S.pin == null;
+      if (on && !fin.innerHTML) { fin.innerHTML = `<button class="dfv-x" title="Close">×</button>` + cfg.finale(api); fin.querySelector('.dfv-x').onclick = () => { S.finOff = true; updateFinale(); }; }
+      if (on !== finOn) { finOn = on; fin.classList.toggle('on', on); }
     }
     function render() {
       const t = clock.t(Math.min(S.u, 1));
@@ -481,6 +581,7 @@
       drawMap(byZoneLast, t); drawTimeline(); updateTip(byZoneLast, t);
       const [big, small] = cfg.clock.format(t, S.u); $('.dfv-clock b').textContent = big; $('.dfv-clock span').textContent = small;
       $('.dfv-play').textContent = S.playing ? '❚❚' : '▶';
+      updateFinale();
       if (++kpiTick % 6 === 0) renderKPIs();
       if (++sideTick % 30 === 0 && cfg.colorModes.find(m => m.id === S.color).cats) refreshCounts();
     }
@@ -500,11 +601,12 @@
       step(du) { S.playing = false; S.u += du; render(); },
       hoverItem(id) { const i = items.findIndex(it => it.id === id); S.pin = i < 0 ? null : i; tip.classList.toggle('pin', i >= 0); },
       itemPos(id) { const i = items.findIndex(it => it.id === id); const b = cv.getBoundingClientRect(); return i < 0 ? null : { x: b.left + R[i].x, y: b.top + R[i].y }; },
+      layouts: () => LAYOUTS.map(l => l.id), layout: () => L.key,
       zonePos(zid) { const z = Z[ZI[zid]], b = cv.getBoundingClientRect(); return { x: b.left + X(z.x), y: b.top + Y(z.y) }; },
       stepAt, linAt, segAt, esc,
       destroy() { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', resize); ro.disconnect(); tip.remove(); el.innerHTML = ''; },
     };
-    resize(); renderSide(); renderKPIs();
+    buildCensus(); resize(); renderLayouts(); renderSide(); renderKPIs();
     ro = new ResizeObserver(() => { const d = el.firstElementChild; if (d) d.classList.toggle('dfv-narrow', el.clientWidth < 1080); resize(); }).observe(el);
     el.firstElementChild.classList.toggle('dfv-narrow', el.clientWidth < 1080); window.addEventListener('resize', resize);
     raf = requestAnimationFrame(frame);

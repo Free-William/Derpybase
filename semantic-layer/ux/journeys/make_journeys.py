@@ -17,7 +17,7 @@ The ER part is a small discrete-event simulation (priority queue for treatment b
 department is busy). What happens after the ER is sampled per patient. Returns re-enter the ER with sampled times,
 not through the queue (a simplification, said in the output's notes).
 """
-import csv, glob, heapq, json, math, os, random
+import csv, glob, heapq, json, math, os, random, statistics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INPUTS = os.path.join(HERE, '..', '..', '..', 'data', 'stage-a', 'inputs')
@@ -47,19 +47,19 @@ def paid_ratio():
     Raw lines, not settled claim chains: reversals (negative lines) are skipped, which is good enough for a synthetic picture."""
     cols = {'bb': ('code', 'allowed_amt', ('paid_amt', 'paid_amount')), 'hw': ('code', 'allowed_delta', ('paid_delta',)),
             'ec': ('code', 'allowed', ('paid',))}
-    out = {}
+    out, n = {}, {}
+    want = {'761', '712', '745', '730'}          # R-CODE-CLEAN: charge codes may arrive without their leading zeros
     for p, (cc, ac, pcs) in cols.items():
         rs = []
         for f in sorted(glob.glob(os.path.join(INPUTS, f'{p}_claims_lines_*.csv'))):
             for r in csv.DictReader(open(f, newline='')):
-                if r.get(cc) not in ('00761', '00712', '00745', '00730'): continue
+                if (r.get(cc) or '').strip().lstrip('0') not in want: continue
                 al = money(r.get(ac)); pv = next((money(r.get(k)) for k in pcs if r.get(k) not in (None, '')), None)
                 if al and pv is not None and al > 0 and pv >= 0: rs.append(pv / al)
-        rs.sort()
-        out[p.upper()] = round(rs[len(rs) // 2], 3) if rs else None
-    return out
-RATIO = paid_ratio()
-RATIO_SRC = {k: ('store lines' if v else 'no matching store lines: assumed 0.33') for k, v in RATIO.items()}
+        out[p.upper()] = round(statistics.median(rs), 3) if rs else None; n[p.upper()] = len(rs)
+    return out, n
+RATIO, RATIO_N = paid_ratio()
+RATIO_SRC = {k: (f'store lines (median of {RATIO_N[k]} positive raw lines)' if v else 'no matching store lines: assumed 0.33') for k, v in RATIO.items()}
 RATIO = {k: (v or 0.33) for k, v in RATIO.items()}
 RATIO['NONE'] = 0.0     # self-pay: allowed is shown, expected paid by a payer is zero
 
@@ -101,7 +101,7 @@ C = [
  ('E11.9',    'Chronic',         (0, 15, 70, 15, 0),  (0, 0.5, 2, 5, 4), (70, 10, 19, 1, 0),    2.8, HOSPITALIST),
  ('N18.6',    'Chronic',         (8, 52, 40, 0, 0),   (0, 0, 1, 4, 4),   (35, 10, 45, 9, 1),    3.5, NEPH),
 ]
-ESI_TARGET = {1: 0, 2: 10, 3: 30, 4: 60, 5: 120}      # door-to-provider targets in minutes (synthetic rule rows)
+ESI_TARGET = {1: 5, 2: 10, 3: 30, 4: 60, 5: 120}      # door-to-provider targets in minutes (synthetic rule rows)
 TREAT_MED = {1: 200, 2: 210, 3: 180, 4: 75, 5: 50}    # median minutes in a bay
 AGE_BANDS = ['0', '1-17', '18-44', '45-64', '65+']
 AGE_RANGE = {'0': (0, 0), '1-17': (1, 17), '18-44': (18, 44), '45-64': (45, 64), '65+': (65, 96)}
@@ -246,10 +246,10 @@ def seg_list(p):
         z, t, outcome = p['done_pre']; add(z, t); p['outcome'] = outcome; return P, flags
     if 'direct' in p:
         p['outcome'] = 'Direct admission from the clinic'
-        return after_er(p, P, flags, 'direct', p['direct'], t0, origin, add, first=True)
+        return after_er(p, P, flags, 'direct', p['direct'], t0, origin, origin, add, first=True)
     add('door', p['arrive'])
     if p.get('lwbs'):
-        add('wait', p['triage_done']); add('home', p['lwbs']); p['outcome'] = 'Left the ER without being seen'
+        add('wait', p['triage_done']); add(origin, p['lwbs']); p['outcome'] = 'Left the ER without being seen'
         return P, flags
     if p['bay'] - p['triage_done'] > 1: add('wait', p['triage_done'])
     add('treat', p['bay'])
@@ -261,21 +261,26 @@ def seg_list(p):
     w = [a * b * c for a, b, c in zip((home, obs, ward, icu, xfer), esi_adj, age_adj)]
     d = pick(w, ['home', 'obs', 'ward', 'icu', 'xfer'])
     p['ed_dispo'] = d
-    return after_er(p, P, flags, d, t, t0, origin, add, first=True)
+    return after_er(p, P, flags, d, t, t0, origin, origin, add, first=True)
 
-def after_er(p, P, flags, d, t, t0, origin, add, first):
+def after_er(p, P, flags, d, t, t0, res, frm, add, first):
+    """res: where the patient lives (home or a nursing facility); frm: where they came in from this time."""
     exp = p['exp_days']
+    back = 'snf' if frm == 'snf' else res                 # a treat-and-release goes back where they came from
+    def settle(where, t):
+        # someone who lives at home but is staying in a nursing facility goes home after the stay
+        if where == 'snf' and res != 'snf': add('home', t + R.uniform(8, 21) * 1440)
     if d == 'home':
-        add(origin, t)
+        add(back, t)
         p.setdefault('outcome', 'Treated in the ER and released')
         if first and p['esi'] <= 3 and R.random() < 0.05:        # 72-hour return
             flags['r72'] = True
-            return bounce(p, P, flags, t + R.uniform(10, 70) * 60, t0, origin, add)
-        return P, flags
+            return bounce(p, P, flags, t + R.uniform(10, 70) * 60, t0, res, back, add)
+        settle(back, t); return P, flags
     if d == 'xfer':
         add('board', t); t += logn(150, 0.4); add('xfer', t)
         p.setdefault('outcome', 'Transferred to another hospital')
-        t += logn(4, 0.4) * 1440; add(origin, t); return P, flags
+        t += logn(4, 0.4) * 1440; add(res, t); return P, flags
     if d in ('ward', 'icu'):
         add('board', t); t += max(30, logn(200, 0.6))     # waiting in the ER for a bed
     if d == 'direct':
@@ -284,42 +289,43 @@ def after_er(p, P, flags, d, t, t0, origin, add, first):
         add('obs', t); t += logn(22, 0.25) * 60
         if R.random() < 0.15: d = 'ward'
         else:
-            add(origin, t); p.setdefault('outcome', 'Observation, then home'); return P, flags
+            add(back, t); p.setdefault('outcome', 'Observation, then home'); settle(back, t); return P, flags
     if d == 'icu':
-        add('icu', t); t += logn(2.2, 0.35) * 1440; exp += 1.5
+        add('icu', t); t += logn(2.2, 0.35) * 1440        # early is judged on the ward stay against the ward expectation
     add('ward', t)
     pressure = R.random() < 0.25                          # a full-hospital day: pushed out early
     actual = exp * (R.uniform(0.38, 0.62) if pressure else max(0.7, math.exp(R.gauss(0, 0.28))))
     t_out = t + actual * 1440
     early = actual < 0.68 * exp
     snf_p = (0.55 if p['cond'] in ('Injury', 'Heart', 'Breathing') else 0.2) if p['age'] >= 70 else 0.05
-    to = 'snf' if (origin == 'snf' or R.random() < snf_p) else 'home'
+    to = 'snf' if (res == 'snf' or R.random() < snf_p) else 'home'
     if first:
         if not p.get('outcome', '').startswith('Direct'): p['outcome'] = 'Admitted, then ' + ('nursing facility' if to == 'snf' else 'home')
         p['early'] = early; p['actual_days'] = round(actual, 1); p['to'] = to
         flags['early'] = flags['early'] or early
     if not add(to, t_out): return P, flags
-    back = (0.42 if to == 'snf' else 0.26) if early else (0.1 if to == 'snf' else 0.09)
-    if flags['returns'] < 2 and R.random() < back:
-        if early and first: flags['bounce_early'] = True
-        flags['readmit'] = True
+    if early: p.setdefault('early_out', []).append(round(t_out - t0, 1))
+    back_p = (0.42 if to == 'snf' else 0.26) if early else (0.1 if to == 'snf' else 0.09)
+    if flags['returns'] < 2 and R.random() < back_p:
         gap = (R.uniform(0.6, 6) if early else R.uniform(3, 24)) * 1440
-        return bounce(p, P, flags, t_out + gap, t0, to, add)
-    if to == 'snf' and origin != 'snf':
-        add('home', t_out + R.uniform(8, 21) * 1440)
+        if t_out + gap - t0 < HORIZON - 60:
+            if early and first: flags['bounce_early'] = True
+            flags['readmit'] = True
+            return bounce(p, P, flags, t_out + gap, t0, res, to, add)
+    settle(to, t_out)
     return P, flags
 
-def bounce(p, P, flags, t, t0, frm, add):
+def bounce(p, P, flags, t, t0, res, frm, add):
     """A return to the ER: by ambulance from a nursing facility, either way from home; quicker triage, usually admitted."""
-    flags['returns'] += 1
     via = 'amb' if frm == 'snf' or R.random() < 0.4 else 'walk'
     if not add(via, t): return P, flags
+    flags['returns'] += 1
     t += R.uniform(12, 25) if via == 'amb' else R.uniform(2, 6)
     if not add('door', t): return P, flags
     t += R.uniform(4, 12); add('wait', t); t += R.uniform(8, 60); add('treat', t)
     t += logn(180, 0.4)
     d = pick((22, 10, 58, 10), ['home', 'obs', 'ward', 'icu'])
-    return after_er(p, P, flags, d, t, t0, frm, add, first=False)
+    return after_er(p, P, flags, d, t, t0, res, frm, add, first=False)
 
 # ---------------------------------------------------------------- per-patient time series: status, allowed so far
 PX = {r['code']: (r['description'], float(r['reference_price'])) for r in rows('codes_procedure.csv')}
@@ -337,45 +343,50 @@ ACUTE = ('amb', 'walk', 'door', 'wait', 'treat', 'tests', 'board')
 def series(p, P, flags):
     status, allowed = [], [[P[0][1], 0.0]]
     def st(t, s):
-        if not status or status[-1][1] != s: status.append([round(t, 1), s])
-    total = 0.0; left_once = False; early_out = False; span = None
+        if not status or status[-1][1] != s: status.append([round(max(0, t), 1), s] if t >= 0 else [round(t, 1), s])
+    total = 0.0; left_once = False; span = None; door = None
+    early_out = set(p.get('early_out', []))
     for k, (z, t) in enumerate(P):
         nxt = min(P[k + 1][1] if k + 1 < len(P) else HORIZON, HORIZON)
+        t_acc = max(t, 0)                                         # nothing accrues before the first contact
+        if z == 'door': door = t
         if z in ZONE_VISIT:
             key = ZONE_VISIT[z]; zs, price = VISITS[key]
             if z == zs[0] or span is None or span[0] != key:     # a new visit starts: find where it ends
                 j = k
                 while j + 1 < len(P) and P[j + 1][0] in zs and P[j + 1][0] != zs[0]: j += 1
                 end = P[j + 1][1] if j + 1 < len(P) else min(t + 240, HORIZON)
+                if key == 'door' and not any(P[i][0] == 'treat' for i in range(k, j + 1)): price = 0   # left without being seen: not billed
                 span = (key, t, end, price)
             _, a, b, price = span
-            total += price * max(0, min(nxt, b) - t) / max(1, b - a)
+            total += price * max(0, min(nxt, b) - t_acc) / max(1, b - a) if nxt > t_acc else 0
         else:
-            span = None; total += RATE[z] * max(0, nxt - t)
+            span = None
+            rate = 0 if (z == 'snf' and p['origin'] == 'snf') else RATE[z]   # a resident's own nursing home is not episode cost
+            total += rate * max(0, nxt - t_acc)
         allowed.append([round(nxt, 1), round(total, 2)])
-        # status: ok (on track), watch (delayed, or stepped down early), danger
+        # status: ok (on track), watch (delayed), early (stepped down early: watch for a return), danger
         if t < 0: st(t, 'ok'); continue
         if z in ('home', 'snf'):
-            prev = P[k - 1][0] if k else None
-            if prev in ('ward', 'icu') and p.get('early'): early_out = True
-            if prev == 'wait': st(t, 'watch')                                # left without being seen
-            elif early_out: st(t, 'watch')                                 # stepped down early: watch for a bounce
+            if P[k - 1][0] == 'wait': st(t, 'watch')                        # left without being seen
+            elif t in early_out:
+                st(t, 'early')
+                if t + 7 * 1440 < nxt: st(t + 7 * 1440, 'ok')                 # a week later, no longer "just stepped down"
             else: st(t, 'ok')
             left_once = True; continue
         if left_once and z in ACUTE: st(t, 'danger'); continue           # came back
         if z == 'wait':
-            tgt = ESI_TARGET[p['esi']]
-            st(t, 'ok' if tgt > 0 else 'watch')
-            if t + tgt < nxt: st(t + tgt, 'watch' if p['esi'] > 2 else 'danger')
-            if p['esi'] > 2 and t + 2 * tgt < nxt: st(t + 2 * tgt, 'danger')
+            tgt = ESI_TARGET[p['esi']]; d0 = door if door is not None else t   # targets run from the door, as on the card
+            if p['esi'] == 1: st(t, 'danger'); continue
+            st(t, 'ok' if d0 + tgt > t else 'watch')
+            if d0 + tgt > t and d0 + tgt < nxt: st(d0 + tgt, 'watch')
+            if d0 + 2 * tgt < nxt: st(max(t, d0 + 2 * tgt), 'danger')
         elif z == 'board':
             st(t, 'ok')
             if t + 120 < nxt: st(t + 120, 'watch')
             if t + 360 < nxt: st(t + 360, 'danger')
         elif z == 'icu': st(t, 'danger')
-        elif z in ('ward', 'obs', 'xfer', 'walk', 'uc', 'clinic'): st(t, 'watch' if z in ('uc', 'clinic') and p['esi'] <= 2 else 'ok')
-        elif z in ('amb', 'door', 'treat', 'tests'):
-            st(t, 'danger' if p['esi'] == 1 else ('watch' if p['esi'] == 2 else 'ok'))
+        elif z in ('amb', 'door', 'treat', 'tests'): st(t, 'danger' if p['esi'] == 1 else 'ok')
         else: st(t, 'ok')
     return status, allowed
 
@@ -387,7 +398,7 @@ for p in pts:
     status, allowed = series(p, P, flags)
     total_allowed = allowed[-1][1]
     ret = ('Bounced back after early step-down' if flags['bounce_early'] else
-           'Readmitted' if flags['readmit'] else 'Returned within 72 h' if flags['r72'] else 'No return')
+           'Back to the ER after a stay' if flags['readmit'] else 'Returned within 72 h' if flags['r72'] else 'No return')
     door = next((t for z, t in P if z == 'door'), None)
     first_treat = next((t for z, t in P if z == 'treat'), None)
     seen_er = door is not None
@@ -401,6 +412,8 @@ for p in pts:
             'attending': p['spec'] if any(z in ('ward', 'icu', 'obs') for z, _ in P) else '',
             'seen_er': seen_er,
             'door_to_provider': round(first_treat - door) if (seen_er and first_treat is not None and first_treat > door) else None,
+            'er_hour': int(p['arrive'] % 1440 // 60) if 'arrive' in p else None,
+            'waited_until_left': round(p['lwbs'] - p['arrive']) if p.get('lwbs') else None,
             'target': ESI_TARGET[p['esi']], 'outcome': p.get('outcome', ''), 'ret': ret, 'returns': flags['returns'],
             'early': bool(p.get('early')), 'exp_days': p['exp_days'], 'actual_days': p.get('actual_days'),
             'snf_name': where_snf(P), 'xfer_name': OTHER_HOSP if any(z == 'xfer' for z, _ in P) else '',
@@ -419,23 +432,24 @@ for ch in CHANNELS:
                                  'returns': sum(i['a']['returns'] > 0 for i in I)}
 for k, f in (('lwbs', lambda i: i['a']['outcome'].startswith('Left')), ('early', lambda i: i['a']['early']),
              ('bounce_early', lambda i: i['a']['ret'].startswith('Bounced')),
-             ('readmit', lambda i: i['a']['ret'] in ('Readmitted', 'Bounced back after early step-down')),
+             ('readmit', lambda i: i['a']['ret'] in ('Back to the ER after a stay', 'Bounced back after early step-down')),
              ('r72', lambda i: i['a']['ret'] == 'Returned within 72 h')):
     summary[k] = sum(1 for i in items if f(i))
 out = {
     'synthetic': True,
-    'title': 'Thirty days from the first door',
-    'subtitle': f"{len(items)} synthetic patients from five days of first contacts around {ED}, each followed for 30 days. Every clock starts at that patient's first door, so the five days share one clock.",
+    'title': 'Thirty days from first contact',
+    'subtitle': f"{len(items)} synthetic patients from five days of first contacts around {ED}, each followed for 30 days. Every clock starts at that patient's first contact, so the five days share one clock.",
     'seed': SEED, 'horizon': HORIZON, 'summary': summary,
     'rates': {k: {'desc': d, 'allowed': v} for k, (d, v) in list(CHG.items()) + list(PX.items())
               if k in ('00761', '00712', '00745', '00730', 'PX-ED3', 'PX-IPD', 'PX-OV5', 'PX-OV3')},
     'paid_ratio': RATIO, 'paid_ratio_source': RATIO_SRC, 'targets': ESI_TARGET,
     'notes': [
         'Synthetic: no real person and no stage-A store row. Names of payers, facilities and clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel inputs so it reads like Studio.',
-        'Not stage-C episode logic: "early step-down", "bounce-back" and the status colours are labels for this picture, not DERPYbase rules.',
+        'Not stage-C episode logic: "early step-down", "bounce-back" and the status colours are labels for this picture, not DERPYBase rules.',
         'Urgent care is priced as a complex office visit (PX-OV5) and a clinic visit as a standard one (PX-OV3), because the store has no urgent-care code. Ambulance rides are not priced: the store has no ambulance code.',
         'The ER is a small simulation (16 bays, 4 fast-track chairs, priority by acuity), so waits grow on busy afternoons. Returns skip the queue and use sampled times.',
         'ICU days are priced at twice the general inpatient day (00712). That uplift is invented for this picture.',
+        'Boarding in the ER is priced as an inpatient day on top of the ER visit. Leaving without being seen is not billed. A nursing-home resident\'s own facility days are not counted; a stay after a hospital discharge is. Transfers are billed by the other hospital and not counted here.',
         'Allowed accrues over time in each place (a visit\'s case rate is spread over the visit); expected paid = allowed x the payer\'s paid ratio on the store\'s lines for these charge codes. Self-pay shows allowed with no payer paid.',
     ],
     'items': items,

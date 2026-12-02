@@ -21,8 +21,8 @@
 .dfv .dfv-title{font-size:19px;font-weight:700;letter-spacing:-.2px}
 .dfv .dfv-sub{color:var(--dfv-muted);font-size:12.5px}
 .dfv .dfv-syn{background:#fff3cf;color:#6a4b00;border:1px solid #f0d58a;border-radius:5px;font-size:10.5px;font-weight:700;padding:1px 6px;letter-spacing:.3px}
-.dfv .dfv-kpis{display:flex;gap:8px;flex-wrap:wrap}
-.dfv .dfv-kpi{background:var(--dfv-panel);border:1px solid var(--dfv-line);border-radius:10px;padding:6px 10px;min-width:104px;text-align:left;color:inherit}
+.dfv .dfv-kpis{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:0}.dfv .dfv-kpi{flex:1 1 0}
+.dfv .dfv-kpi{background:var(--dfv-panel);border:1px solid var(--dfv-line);border-radius:10px;padding:6px 10px;min-width:92px;text-align:left;color:inherit}
 .dfv .dfv-kpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.15}
 .dfv .dfv-kpi span{font-size:11px;color:var(--dfv-muted)}
 .dfv .dfv-kpi.click{cursor:pointer}.dfv .dfv-kpi.click:hover{border-color:#c9c6f2}
@@ -65,6 +65,7 @@
 .dfv-tip .dfv-mixl{display:flex;flex-wrap:wrap;gap:2px 9px;font-size:11px;color:#45454d}
 .dfv-tip .dfv-mixl s{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;text-decoration:none}
 .dfv-tip .dfv-small{font-size:11px;color:#76767f}
+.dfv.dfv-narrow{grid-template-columns:1fr}.dfv.dfv-narrow .dfv-side{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:start}
 @media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}}
 `;
   function injectCSS() { if (document.getElementById('dfv-css')) return; const s = document.createElement('style'); s.id = 'dfv-css'; s.textContent = css; document.head.appendChild(s); }
@@ -130,7 +131,7 @@
       let legend = '';
       if (cm.cats) {
         const counts = {}; R.forEach(r => { if (r.seen) counts[r.cv] = (counts[r.cv] || 0) + 1; });
-        legend = `<div class="dfv-lg">${cm.cats.map(c => `<button class="dfv-lgi${S.hidden.has(c.v) ? ' off' : ''}" data-hide="${esc(c.v)}"><s style="background:${c.col}${c.ring ? ';box-shadow:0 0 0 2px ' + c.col + '55' : ''}"></s>${esc(c.label)}<u>${counts[c.v] || 0}</u></button>`).join('')}</div><div class="dfv-note">Click a value to hide or show it. Counts are dots on the map now.</div>`;
+        legend = `<div class="dfv-lg">${cm.cats.map(c => `<button class="dfv-lgi${S.hidden.has(c.v) ? ' off' : ''}" data-hide="${esc(c.v)}"><s style="background:${c.hollow ? '#fff;border:2.5px solid ' + c.col : c.col}${c.ring ? ';box-shadow:0 0 0 2px ' + c.col + '55' : ''}"></s>${esc(c.label)}<u>${counts[c.v] || 0}</u></button>`).join('')}</div><div class="dfv-note">Click a value to hide or show it. Counts are dots on the map now.</div>`;
       } else if (cm.ramp) legend = `<div class="dfv-ramp" style="background:linear-gradient(90deg,${cm.ramp.join(',')})"></div><div class="dfv-rampl"><span>${esc(cm.rampLabels[0])}</span><span>${esc(cm.rampLabels[1])}</span></div>`;
       const sizeNote = sm.note ? `<div class="dfv-note">${esc(sm.note)}</div>` : '';
       const groups = {}; cfg.colorModes.forEach(m => (groups[m.group] = groups[m.group] || []).push(m));
@@ -140,7 +141,7 @@
         <div class="dfv-card"><h4>Show</h4><div class="dfv-opts">${cfg.focusModes.map(m => `<button class="dfv-opt${S.focus === m.id ? ' on' : ''}" data-k="focus" data-v="${m.id}" title="${esc(m.why || '')}">${esc(m.label)}</button>`).join('')}</div></div>
         ${cfg.sidePanel ? cfg.sidePanel(api) : ''}
         <div class="dfv-card dfv-small" style="font-size:11px;color:var(--dfv-muted)">${cfg.footnote || ''}<div style="margin-top:6px">${Object.values(cfg.layers).map(l => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:4px;height:12px;border-radius:2px;background:${l.col};display:inline-block"></i>${esc(l.name)}</span>`).join('')}</div></div>`;
-      $('.dfv-side').querySelectorAll('[data-k]').forEach(b => b.onclick = () => set({ [b.dataset.k]: b.dataset.v }));
+      $('.dfv-side').querySelectorAll('[data-k]').forEach(b => b.onclick = () => set({ [b.dataset.k]: b.dataset.v, touched: true }));
       $('.dfv-side').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const v = b.dataset.hide; S.hidden.has(v) ? S.hidden.delete(v) : S.hidden.add(v); renderSide(); });
       if (cfg.onSide) cfg.onSide(api, $('.dfv-side'));
     }
@@ -152,8 +153,8 @@
     // ---------------- KPIs (config computes them; some are clickable focus shortcuts)
     function renderKPIs() {
       const t = clock.t(S.u), ks = cfg.kpis(api, t);
-      $('.dfv-kpis').innerHTML = ks.map(k => `<${k.focus ? 'button' : 'div'} class="dfv-kpi${k.focus ? ' click' : ''}${k.focus && S.focus === k.focus ? ' on' : ''}" ${k.focus ? `data-f="${k.focus}" title="Show only these"` : ''}><b style="${k.col ? 'color:' + k.col : ''}">${k.v}</b><span>${esc(k.label)}</span></${k.focus ? 'button' : 'div'}>`).join('');
-      $('.dfv-kpis').querySelectorAll('[data-f]').forEach(b => b.onclick = () => set({ focus: S.focus === b.dataset.f ? 'all' : b.dataset.f }));
+      $('.dfv-kpis').innerHTML = ks.map(k => `<${k.focus ? 'button' : 'div'} class="dfv-kpi${k.focus ? ' click' : ''}${k.focus && S.focus === k.focus ? ' on' : ''}" ${k.focus ? `data-f="${k.focus}" title="Show only these"` : ''}><b style="${k.col ? 'color:' + k.col : ''}" ${k.title ? `title="${esc(k.title)}"` : ''}>${k.v}</b><span>${esc(k.label)}</span></${k.focus ? 'button' : 'div'}>`).join('');
+      $('.dfv-kpis').querySelectorAll('[data-f]').forEach(b => b.onclick = () => set({ focus: S.focus === b.dataset.f ? 'all' : b.dataset.f, touched: true }));
     }
 
     // ---------------- sizing
@@ -194,7 +195,7 @@
       });
       // ticks on the stretched clock
       tx.fillStyle = '#76767f'; tx.font = '10.5px Inter,system-ui,sans-serif'; tx.textAlign = 'center';
-      cfg.clock.ticks.forEach(([t, lab]) => { const x = clock.u(t) * w; tx.fillRect(x, bot, 1, 4); tx.fillText(lab, clamp(x, 12, w - 14), h - 3); });
+      let lastX = -99; cfg.clock.ticks.forEach(([t, lab]) => { const x = clock.u(t) * w; tx.fillRect(x, bot, 1, 4); const lx = clamp(x, 12, w - 14); if (lx - lastX > 26) { tx.fillText(lab, lx, h - 3); lastX = lx; } });
       // played part
       const px = clamp(S.u, 0, 1) * w;
       tx.fillStyle = 'rgba(246,245,242,.62)'; tx.fillRect(px, top - 4, w - px, bot - top + 4);
@@ -203,25 +204,35 @@
       // group labels at the right edge
     }
     function scrubFrom(e) { const r = tl.getBoundingClientRect(); S.u = clamp((e.clientX - r.left) / r.width, 0, 1); }
-    tl.addEventListener('pointerdown', e => { S.drag = true; S.wasPlaying = S.playing; S.playing = false; scrubFrom(e); tl.setPointerCapture(e.pointerId); });
+    tl.addEventListener('pointerdown', e => { S.touched = true; S.drag = true; S.wasPlaying = S.playing; S.playing = false; scrubFrom(e); tl.setPointerCapture(e.pointerId); });
     tl.addEventListener('pointermove', e => { if (S.drag) scrubFrom(e); });
-    tl.addEventListener('pointerup', () => { S.drag = false; S.playing = S.wasPlaying; });
+    const endDrag = () => { if (S.drag) { S.drag = false; S.playing = S.wasPlaying; } };
+    tl.addEventListener('pointerup', endDrag); tl.addEventListener('pointercancel', endDrag); tl.addEventListener('lostpointercapture', endDrag);
     $('.dfv-play').onclick = () => { S.playing = !S.playing; if (S.playing && S.u >= 1) S.u = -clock.pre; };
 
     // ---------------- geometry
     const X = x => x * S.scale, Y = y => y * S.scale;
+    // Each dot keeps its seat in a crowd from the moment it arrives until it leaves, so a crowd never reshuffles.
+    // Seats are points on a sunflower spiral; holes left by leavers are closed one seat per frame from the outside in.
+    function seat(z, i) {
+      const d = 2 * z._rm + (z.gap || 1.1) * S.scale, rho = Math.sqrt(i * 0.86 / Math.PI) * d, a = i * GOLD;
+      return [X(z.x) + Math.cos(a) * rho * (z.ax || 1), Y(z.y) + Math.sin(a) * rho * (z.ay || 1), rho * Math.max(z.ax || 1, z.ay || 1)];
+    }
     function zoneSlots(z, list) {
-      // sunflower packing; dots sorted by colour value so a crowd shows its mix as bands
-      const ax = z.ax || 1, ay = z.ay || 1, gap = (z.gap || 1.1) * S.scale;
-      let area = 0, ext = 0;
-      list.forEach((r, i) => {
-        const d = 2 * r.r + gap; area += d * d * 0.86;
-        const rho = Math.sqrt(area / Math.PI) * (i ? 1 : 0), a = i * GOLD;
-        r.tx = X(z.x) + Math.cos(a) * rho * ax; r.ty = Y(z.y) + Math.sin(a) * rho * ay;
-        ext = Math.max(ext, rho * Math.max(ax, ay) + r.r);
-      });
+      // seat spacing follows the 85th-percentile dot, so a few big dots don't blow up a whole crowd
+      const rs = list.map(r => r.r).sort((x, y) => x - y), rmax = Math.max(1.5 * S.scale, rs.length ? rs[Math.floor(rs.length * 0.85)] : 0);
+      z._rm = z._rm ? z._rm + (rmax - z._rm) * 0.12 : rmax;
+      const seats = z._seats || (z._seats = []);
+      // close one hole per frame: the outermost dot moves into the innermost empty seat
+      let hole = seats.indexOf(null), last = seats.length - 1;
+      while (last >= 0 && seats[last] == null) { seats.pop(); last--; }
+      if (hole >= 0 && hole < last) { const r = seats[last]; seats[hole] = r; seats[last] = null; r.seat = hole; seats.pop(); }
+      let ext = 0;
+      list.forEach(r => { const [x, y, rho] = seat(z, r.seat); r.tx = x; r.ty = y; ext = Math.max(ext, rho + r.r); });
       z._ext = Math.max((z.minR || 18) * S.scale, ext + 5 * S.scale);
     }
+    function takeSeat(zi, r) { const seats = Z[zi]._seats || (Z[zi]._seats = []); let i = seats.indexOf(null); if (i < 0) i = seats.length; seats[i] = r; r.seat = i; }
+    function leaveSeat(zi, r) { const seats = Z[zi] && Z[zi]._seats; if (seats && seats[r.seat] === r) seats[r.seat] = null; }
     function linkCurve(a, b, back) {
       // forward trips arc over the top, trips back toward the left swing underneath: a round trip reads as a loop
       const ax = X(a.x), ay = Y(a.y), bx = X(b.x), by = Y(b.y), d = Math.hypot(bx - ax, by - ay) || 1;
@@ -236,19 +247,33 @@
 
     // ---------------- per-frame state
     const TRANSIT = cfg.transit || 0.014;      // in clock units (0..1)
-    let lastU = null;
+    let lastU = null, effFocus = 'all';
+    const RGB = {};
+    function rgbOf(c) {
+      if (RGB[c]) return RGB[c];
+      let m = /^#([0-9a-f]{6})/i.exec(c), v;
+      if (m) v = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+      else { m = /rgba?\(([^)]+)\)/.exec(c); v = m ? m[1].split(',').slice(0, 3).map(Number) : [150, 150, 150]; }
+      return (RGB[c] = v);
+    }
+    const beatNow = () => (cfg.beats || []).find(b => S.u >= b.u0 && S.u < b.u1);
     function frameState(t) {
       const jump = lastU == null || Math.abs(S.u - lastU) > TRANSIT; lastU = S.u;
       const cm = cfg.colorModes.find(m => m.id === S.color), sm = cfg.sizeModes.find(m => m.id === S.size);
-      const byZone = Z.map(() => []);
+      const byZone = Z.map(() => []), b = beatNow(); effFocus = S.focus !== 'all' ? S.focus : (b && b.focus && !S.touched ? b.focus : 'all');
       R.forEach(r => {
         const it = r.it, k = segAt(it.path, t), zid = it.path[k][0], zi = ZI[zid];
         r.k = k; r.seen = true;
-        r.cv = cm.value(it, t, api); r.col = cm.color(r.cv, it, t, api);
+        r.cv = cm.value(it, t, api); r.tcol = rgbOf(cm.color(r.cv, it, t, api));
+        r.rgb = !r.rgb || jump ? r.tcol.slice() : r.rgb.map((c, j) => c + (r.tcol[j] - c) * 0.25);
+        r.col = `rgb(${r.rgb.map(Math.round)})`;
+        r.hollow = cm.hollow ? cm.hollow(r.cv, it, t) : false;
+        r.mark = cfg.mark ? cfg.mark(it, t, api) : null;
         r.r = sm.radius(it, t, api) * S.scale * (Z[ZI[zid]].shrink || 1);
         r.ring = cm.ring ? cm.ring(r.cv, it, t) : false;
-        r.dim = !(cfg.focus(S.focus, it, t, api)) || S.hidden.has(String(r.cv));
+        r.dim = !(cfg.focus(effFocus, it, t, api)) || S.hidden.has(String(r.cv));
         if (jump) { r.from = null; r.snap = true; r.z = zi; }
+        else if (zi !== r.z) { if (r.z >= 0) leaveSeat(r.z, r); takeSeat(zi, r); }
         if (zi !== r.z) {
           // entering a new zone: fly from where the dot is now along the link curve
           if (r.z >= 0 && Math.abs(clock.u(it.path[k][1]) - S.u) < TRANSIT * 2.5) {
@@ -260,11 +285,8 @@
         }
         byZone[zi].push(r);
       });
-      byZone.forEach((list, zi) => {
-        const z = Z[zi]; const order = cm.order || (v => v);
-        list.sort((a, b) => (order(a.cv) < order(b.cv) ? -1 : order(a.cv) > order(b.cv) ? 1 : 0) || (a.it.id < b.it.id ? -1 : 1));
-        zoneSlots(z, list);
-      });
+      if (jump) Z.forEach((z, zi) => { z._seats = []; byZone[zi].sort((a, b) => a.it.id < b.it.id ? -1 : 1).forEach(r => takeSeat(zi, r)); });
+      byZone.forEach((list, zi) => zoneSlots(Z[zi], list));
       R.forEach(r => {
         if (r.snap) { r.x = r.tx; r.y = r.ty; r.snap = false; return; }
         if (r.from && S.u - r.fu < TRANSIT && S.u >= r.fu) {
@@ -291,7 +313,7 @@
         cx.fillText((S.scale < 0.62 && g.short ? g.short : g.label).toUpperCase(), x0 + 8 * S.scale, y0 + 17 * S.scale);
       });
       // desire lines: thicken with every trip so far; returns in the return colour, dashed
-      const counts = new Map();
+      const counts = new Map(), retLabels = [];
       for (const tr of TR) { if (tr.t > t) break; const key = tr.a + '>' + tr.b + (tr.ret ? '!' : ''); counts.set(key, (counts.get(key) || 0) + 1); }
       counts.forEach((n, key) => {
         const ret = key.endsWith('!'), [a, b] = key.replace('!', '').split('>'), za = Z[ZI[a]], zb = Z[ZI[b]];
@@ -301,6 +323,15 @@
         cx.lineWidth = Math.min(14, ret ? 1.6 + Math.sqrt(n) * 0.9 : 0.6 + Math.sqrt(n) * 0.55) * S.scale;
         cx.strokeStyle = ret ? cfg.returnColor + 'cc' : 'rgba(60,60,80,.085)';
         cx.setLineDash(ret ? [5 * S.scale, 4 * S.scale] : []); cx.stroke(); cx.setLineDash([]);
+        if (ret) retLabels.push([c, n]);
+      });
+      retLabels.forEach(([c, n]) => {
+        const [px, py] = qpt(c, 0.86), [qx, qy] = qpt(c, 0.94), ang = Math.atan2(qy - py, qx - px), h = 8 * S.scale;
+        cx.fillStyle = cfg.returnColor; cx.beginPath(); cx.moveTo(qx, qy); cx.lineTo(qx - h * Math.cos(ang - .5), qy - h * Math.sin(ang - .5)); cx.lineTo(qx - h * Math.cos(ang + .5), qy - h * Math.sin(ang + .5)); cx.fill();
+        const [mx, my] = qpt(c, 0.5), lab = n + ' back', f = Math.max(9, 11 * S.scale);
+        cx.font = `700 ${f}px Inter,system-ui,sans-serif`; const w = cx.measureText(lab).width + 10 * S.scale;
+        cx.fillStyle = '#fff'; roundRect(cx, mx - w / 2, my - f * 0.8, w, f * 1.6, f * 0.8); cx.fill(); cx.strokeStyle = cfg.returnColor; cx.lineWidth = 1; cx.stroke();
+        cx.fillStyle = cfg.returnColor; cx.textAlign = 'center'; cx.fillText(lab, mx, my + f * 0.35);
       });
       // zone labels and halos
       byZone.forEach((list, zi) => {
@@ -309,15 +340,29 @@
         cx.fillStyle = hot ? 'rgba(75,63,209,.08)' : 'rgba(255,255,255,.75)';
         cx.beginPath(); cx.ellipse(X(z.x), Y(z.y), z._ext * Math.min(1, (z.ax || 1) * 1.1), z._ext * Math.min(1, (z.ay || 1) * 1.1), 0, 0, TAU); cx.fill();
         if (hot) { cx.strokeStyle = 'rgba(75,63,209,.45)'; cx.lineWidth = 1.2; cx.stroke(); }
+        const zr = cfg.zoneRing;
+        if (zr && zr.field !== S.color && list.length) {
+          const c = {}; let lit = 0; list.forEach(r => { if (!r.dim) { const v = zr.value(r.it); c[v] = (c[v] || 0) + 1; lit++; } });
+          if (lit) {
+            let a0 = -Math.PI / 2; const R0 = z._ext + 2.5 * S.scale;
+            cx.lineWidth = 3.2 * S.scale; cx.globalAlpha = 0.9;
+            zr.cats.forEach(k => { if (!c[k.v]) return; const a1 = a0 + TAU * c[k.v] / lit; cx.strokeStyle = k.col; cx.beginPath(); cx.ellipse(X(z.x), Y(z.y), R0 * Math.min(1, (z.ax || 1) * 1.1), R0 * Math.min(1, (z.ay || 1) * 1.1), 0, a0, a1); cx.stroke(); a0 = a1; });
+            cx.globalAlpha = 1;
+          }
+        }
       });
       // the hovered or pinned item's whole journey: solid where it has been, dashed where it is going
       const focusR = S.pin != null ? R[S.pin] : (S.hover != null ? R[S.hover] : null);
       if (focusR) drawJourney(focusR, t);
       // dots: dimmed first, then the rest; rings for danger
       const draw = (r) => {
-        cx.globalAlpha = r.dim ? 0.12 : (Z[r.z].fade ? Z[r.z].fade : 0.92);
-        cx.fillStyle = r.col; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, TAU); cx.fill();
-        if (r.ring && !r.dim) { cx.globalAlpha = 0.9; cx.strokeStyle = r.col; cx.lineWidth = 1.3 * S.scale; cx.beginPath(); cx.arc(r.x, r.y, r.r + 2.4 * S.scale, 0, TAU); cx.stroke(); }
+        cx.globalAlpha = r.dim ? 0.12 : (Z[r.z].fade && !r.mark && !r.ring ? Z[r.z].fade : 0.92);
+        cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, TAU);
+        if (r.hollow) { cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = r.col; cx.lineWidth = Math.max(1.2, r.r * 0.55); cx.stroke(); }
+        else { cx.fillStyle = r.col; cx.fill(); }
+        if (r.dim) return;
+        if (r.ring) { cx.globalAlpha = 0.9; cx.strokeStyle = r.col; cx.lineWidth = 1.3 * S.scale; cx.beginPath(); cx.arc(r.x, r.y, r.r + 2.4 * S.scale, 0, TAU); cx.stroke(); }
+        if (r.mark) { cx.globalAlpha = 0.95; cx.strokeStyle = r.mark; cx.lineWidth = 1.6 * S.scale; cx.setLineDash([2 * S.scale, 1.6 * S.scale]); cx.beginPath(); cx.arc(r.x, r.y, r.r + (r.ring ? 4.6 : 2.6) * S.scale, 0, TAU); cx.stroke(); cx.setLineDash([]); }
       };
       R.forEach(r => { if (r.dim) draw(r); });
       R.forEach(r => { if (!r.dim) draw(r); });
@@ -341,10 +386,17 @@
         cx.textAlign = 'center'; cx.font = `600 ${fs}px Inter,system-ui,sans-serif`;
         cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,255,255,.9)'; cx.strokeText(name, X(z.x), ly); cx.fillStyle = '#2b2b33'; cx.fillText(name, X(z.x), ly);
         cx.font = `${fs2}px Inter,system-ui,sans-serif`; cx.fillStyle = '#76767f';
-        const sub = String(list.length);
+        const lit = list.filter(r => !r.dim).length, sub = lit === list.length ? String(list.length) : `${lit} of ${list.length}`;
         cx.strokeText(sub, X(z.x), ly + fs2 + 2); cx.fillText(sub, X(z.x), ly + fs2 + 2);
       });
       if (focusR) { cx.strokeStyle = '#1c1c21'; cx.lineWidth = 2; cx.beginPath(); cx.arc(focusR.x, focusR.y, focusR.r + 3, 0, TAU); cx.stroke(); }
+      const b = beatNow();
+      if (b && S.captions !== false) {
+        const f = Math.max(10, 13.5 * S.scale), pad = 9 * S.scale, fade = Math.min(1, (S.u - b.u0) / 0.012, (b.u1 - S.u) / 0.012);
+        cx.font = `600 ${f}px Inter,system-ui,sans-serif`; const w = cx.measureText(b.text).width + pad * 2, x = X(cfg.captionAt ? cfg.captionAt[0] : 24), y = Y(cfg.captionAt ? cfg.captionAt[1] : H0 - 26);
+        cx.globalAlpha = 0.94 * fade; cx.fillStyle = '#1c1c21'; roundRect(cx, x, y - f - pad * 0.6, w, f + pad * 1.4, 8 * S.scale); cx.fill();
+        cx.globalAlpha = fade; cx.fillStyle = '#fff'; cx.textAlign = 'left'; cx.fillText(b.text, x + pad, y); cx.globalAlpha = 1;
+      }
     }
     function drawJourney(r, t) {
       const P = r.it.path;
@@ -391,7 +443,10 @@
       S.hover = S.pin == null ? i : S.hover;
       if (i != null) {
         tip.innerHTML = cfg.itemCard(R[i].it, t, api); tip.classList.add('on');
-        const r = R[i], b = cv.getBoundingClientRect(); placeTip(b.left + r.x, b.top + r.y); S.hoverZone = null; return;
+        const r = R[i], b = cv.getBoundingClientRect();
+        if (S.pin != null && b.width > 560) { tip.style.left = (b.left + 10) + 'px'; tip.style.top = Math.max(8, b.top + 10) + 'px'; }
+        else placeTip(b.left + r.x, b.top + r.y);
+        S.hoverZone = null; return;
       }
       const zi = mouse ? zoneAt(mouse.x, mouse.y, byZone) : null; S.hoverZone = zi;
       if (zi != null) { tip.innerHTML = zoneCard(Z[zi], byZone[zi], t); tip.classList.add('on'); placeTip(mouse.cx, mouse.cy); }
@@ -409,7 +464,7 @@
     }
 
     // ---------------- loop
-    let byZoneLast = Z.map(() => []), kpiTick = 0, sideTick = 0, raf = 0;
+    let byZoneLast = Z.map(() => []), kpiTick = 0, sideTick = 0, raf = 0, ro = null;
     function frame(now) {
       const dt = Math.min(0.05, (now - S.last) / 1000); S.last = now;
       if (!el.offsetParent) { raf = requestAnimationFrame(frame); return; }   // hidden (another tab): skip the work
@@ -433,7 +488,9 @@
       const c = {}; R.forEach(r => c[r.cv] = (c[r.cv] || 0) + 1);
       el.querySelectorAll('[data-hide]').forEach(b => { const u = b.querySelector('u'); if (u) u.textContent = c[b.dataset.hide] || 0; });
     }
-    document.addEventListener('keydown', e => { if (e.code === 'Space' && el.offsetParent && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); S.playing = !S.playing; } });
+    // Space plays or pauses, but only when nothing else has focus (so it never steals Space from a button or a field)
+    const onKey = e => { const a = document.activeElement; if (e.code === 'Space' && el.offsetParent && (!a || a === document.body || a === cv)) { e.preventDefault(); S.playing = !S.playing; } };
+    document.addEventListener('keydown', onKey);
 
     const api = {
       state: S, items, zones: Z, clock, cfg, data: D, R,
@@ -445,10 +502,11 @@
       itemPos(id) { const i = items.findIndex(it => it.id === id); const b = cv.getBoundingClientRect(); return i < 0 ? null : { x: b.left + R[i].x, y: b.top + R[i].y }; },
       zonePos(zid) { const z = Z[ZI[zid]], b = cv.getBoundingClientRect(); return { x: b.left + X(z.x), y: b.top + Y(z.y) }; },
       stepAt, linAt, segAt, esc,
-      destroy() { cancelAnimationFrame(raf); tip.remove(); el.innerHTML = ''; },
+      destroy() { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', resize); ro.disconnect(); tip.remove(); el.innerHTML = ''; },
     };
     resize(); renderSide(); renderKPIs();
-    new ResizeObserver(() => resize()).observe(stage); window.addEventListener('resize', resize);
+    ro = new ResizeObserver(() => { const d = el.firstElementChild; if (d) d.classList.toggle('dfv-narrow', el.clientWidth < 1080); resize(); }).observe(el);
+    el.firstElementChild.classList.toggle('dfv-narrow', el.clientWidth < 1080); window.addEventListener('resize', resize);
     raf = requestAnimationFrame(frame);
     return api;
   }

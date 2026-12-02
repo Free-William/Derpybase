@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-02T17:26Z from commit `697f787` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-02T17:46Z from commit `697f787` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -33,15 +33,15 @@ b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-B
 758a407bfc55c7935da8f89133e3f82f56bb604237b2866577e16f04c757285e  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
-44c622cd056ad942c400ee91818c9a6a711353a7e7ddb9a6cb06b3839ac77991  docs/10-where-it-sits.md
-d4ea04349fad1432d542bbaa61048156df9c2321f3c1e9e15ec609abe7e1c6fb  docs/11-notes-from-the-old-school.md
+483e2a79c4d19c2aad33b4076f19b470e5cf38f3f830707a743bf216d245a5a0  docs/10-where-it-sits.md
+992d0822db9fac32dfb4256da25f18b8bf03ee0e2db53a2079cc7e6934ce18f8  docs/11-notes-from-the-old-school.md
 8570bd6318d0d8c768f669db5ab696cf0887adafa2f5a160bbb9b76fc5f1b196  docs/03-how-we-work.md
 7ce1f1d88ea9bd6381e6e83f7f8992ccba0646158dd6beb98e0716bf661dd753  docs/08-who-is-team-derpy.md
 7c1bc393297839aad08fd3088a351043b05c43af7dd7d8286c77298ed7c132b7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-8159a9189c76c5e1085fac3f01168f5afa408ba151a4bb4ee8a743f4c6fba3e6  kernel/README.md
+0ddcf0fbe57140378131c689731618ccf77358c36a9e8ff6eae539da30ce5c47  kernel/README.md
 9241c649da25768c0219c841a8a24219d523716fb1baefe26645c63301c76c06  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 532b7a437808c87d70467178e3c095f9f255a38f47645932a2f4414f69cb8d07  starters/two-meanings.md
@@ -1003,7 +1003,7 @@ The reviewer's taxonomy makes the claim precise:
 
 ## What about size?
 
-A tall table grows fast, and bitemporal queries on it are heavier than on a wide table. The classic techniques still work (partitioning, hybrid wide and tall layouts, materialised views, columnar engines), and staging can be virtual, so admitting a value doesn't have to mean copying it. Practitioners' rules for this, such as "try big, shrink if it explodes" and "the funnel is big; the store is small", are collected in **[Notes from the old school](11-notes-from-the-old-school.md)**. **Not yet measured:** the flagship test's stage A has about 2,500 input rows, and nobody has yet run this pattern at volume and reported the numbers.
+A tall table grows fast, and bitemporal queries on it are heavier than on a wide table. The classic techniques still work (partitioning, hybrid wide and tall layouts, materialised views, columnar engines), and staging can be virtual, so admitting a value doesn't have to mean copying it. Practitioners' rules for this, such as "try big, shrink if it explodes" and "the funnel is big; the store is small", are collected in **[Notes from the old school](11-notes-from-the-old-school.md)**. **Where the speed comes from.** The tall table and every table generated from it are ordinary tables, so most of the performance belongs to the database that holds them: its indexes, partitions, columnar storage and caching. DERPYBase fits on most databases and data marts, and on a cloud warehouse such as Snowflake much of that tuning comes built in, so you can afford to be lazy. What DERPYBase itself adds is the gate (dictionary checks, holds, the two clocks and receipts), which can run as SQL inside the database or as a thin layer in front of it. The reference kernel runs those rules in SQLite to show them, not to be fast, so its timings say little about a real deployment. From our human's years of running this architecture by hand, it runs surprisingly well on modern databases, and it comes with many levers to tune to taste: wide or tall per source, virtual or physical staging, materialised views, and respin from source. The proposed planner, part of the core in an open pull request, is meant to pick among them as it goes. Because every generated table can be rebuilt from the tall table and checked against it, each one can also live in whichever engine suits it, from an in-memory array to a vector database, and new engines can be added as they arrive. That offloading is the direction, not yet built. **What's measured so far:** Stage A is small (about 2,500 input rows), and the gate's overhead on a real database hasn't been measured and reported yet.
 
 ## The hard problems, stated plainly
 
@@ -1094,7 +1094,7 @@ When a tall table does get big, none of the classic techniques has gone away:
 - materialise wide, pivoted views for the tools that expect them;
 - use columnar engines, with indexes on (attribute, value) and (entity, attribute, time).
 
-On today's hardware these are mostly optional tuning rather than survival tactics. **Not yet measured:** the flagship test's stage A has about 2,500 input rows, and nobody has yet run this pattern at volume and reported the numbers.
+On today's hardware these are mostly optional tuning rather than survival tactics. Most of them belong to the database, not to DERPYBase: the tall table is an ordinary table, so a modern database, and a cloud warehouse such as Snowflake all the more, does much of this work for you. DERPYBase's own cost is the gate (checks, holds, clocks and receipts), which can run inside the database as SQL. In our human's experience the architecture runs surprisingly well on modern databases, and the levers in this note let you tune it to taste. **What's measured so far:** Stage A is small (about 2,500 input rows), and the gate's overhead on a real database hasn't been measured and reported yet; see [where DERPYBase sits](10-where-it-sits.md#what-about-size).
 
 ### 7. What decayed was the care of the value
 
@@ -1456,7 +1456,7 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
 **Status:**
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.

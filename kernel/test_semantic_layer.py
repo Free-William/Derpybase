@@ -296,7 +296,7 @@ def t15_polyglot_every_architecture_agrees():
                                      ("edge:join-bad", "to", "kind:practice"), ("edge:join-bad", "rule", "invented"),
                                      ("edge:join-bad", "join_from", "bill_kind"), ("edge:join-bad", "cardinality", "many_to_one")],
                   demo.LATER_AT)
-    check("two shortest paths are refused", sl.plan(conn, q, record=False)["status"] == "refused: no single join path")
+    check("two routes are refused", sl.plan(conn, q, record=False)["status"] == "refused: no single join path")
 
 
 def t16_polyglot_known_bad_builds_fail():

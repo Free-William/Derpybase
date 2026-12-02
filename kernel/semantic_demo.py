@@ -369,7 +369,7 @@ def main():
     for kind, e in KEYSET_EXAMPLES:
         ks = sl.keyset(conn, e, kind)
         print("   %-7s %-55s %s" % (kind, e, ("%d of %d keys" % (ks["count"], ks["of"])) if ks["status"] == "ok" else ks["status"]))
-    _show("Hybrid: paid by plan for women in ZIP3 022 (key set semi-joined into the star)",
+    _show("Hybrid: paid by plan for women in ZIP3 022 (key set semi-joined into the cheapest surface)",
           sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"],
                          "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}))
     _show("Hybrid: same key set, by service month and form (the rollup has no keys, so it steps aside)",

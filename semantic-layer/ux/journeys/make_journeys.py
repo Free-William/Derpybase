@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INPUTS = os.path.join(HERE, '..', '..', '..', 'data', 'stage-a', 'inputs')
 SEED = 20261202
 DAYS = 7                    # arrivals over one synthetic week, Monday 00:00 to Sunday 24:00
+LEAD = 7                    # plus a lead-in week before it, so the calendar week opens on a hospital and ER already in use
 HORIZON = 30 * 1440         # follow everyone for 30 days after their first ER arrival
 BAYS, FAST = 16, 4          # treatment bays, fast-track chairs (ESI 4-5)
 R = random.Random(SEED)
@@ -160,14 +161,16 @@ def make_patient(t, channel):
 
 # ---------------------------------------------------------------- first contacts, and what happens before the ER door
 pts = []
-for d in range(DAYS):
+for d in range(-LEAD, DAYS):
     for ch, (per_day, prof) in CHANNELS.items():
         for h in range(24):
             lam = per_day * DAY_F[ch][d % 7] * prof[h] / sum(prof)
             n = sum(1 for _ in range(int(lam * 4) + 1) if R.random() < lam / (int(lam * 4) + 1))   # binomial, mean lam
             for _ in range(n): pts.append(make_patient(d * 1440 + h * 60 + R.random() * 60, ch))
 pts.sort(key=lambda p: p['start'])
-for i, p in enumerate(pts): p['id'] = f'SYN-{i+1:04d}'
+week_pts = [p for p in pts if p['start'] >= 0]
+for i, p in enumerate(week_pts): p['id'] = f'SYN-{i+1:04d}'
+for i, p in enumerate(p for p in pts if p['start'] < 0): p['id'] = f'SYN-L{i+1:04d}'   # lead-in week: background on the calendar clock
 
 for p in pts:
     ch, t = p['channel'], p['start']; pre = []
@@ -407,7 +410,7 @@ for p in pts:
     first_treat = next((t for z, t in P if z == 'treat'), None)
     seen_er = door is not None
     items.append({
-        'id': p['id'], 'path': P, 'start': math.floor(p['start'] * 10) / 10,   # minutes from Monday 00:00 of the synthetic week (rounded down: stays in its hour)
+        'id': p['id'], 'lead': p['start'] < 0, 'path': P, 'start': math.floor(p['start'] * 10) / 10,   # minutes from Monday 00:00 of the synthetic week (rounded down: stays in its hour)
         'a': {
             'channel': p['channel'], 'referred': p.get('referred', ''), 'esi': p['esi'], 'cond': p['cond'],
             'dx': p['dx'], 'dx_desc': p['dx_desc'], 'age': p['age'], 'age_band': p['age_band'], 'sex': p['sex'],
@@ -428,7 +431,8 @@ for p in pts:
     })
 
 def pct(n, d): return round(100 * n / d, 1) if d else 0
-summary = {'patients': len(items), 'by_channel': {}}
+all_items, items = items, [i for i in items if not i['lead']]   # the summary is the week's patients
+summary = {'patients': len(items), 'lead_in': len(all_items) - len(items), 'by_channel': {}}
 for ch in CHANNELS:
     I = [i for i in items if i['a']['channel'] == ch]
     summary['by_channel'][ch] = {'n': len(I), 'to_er': sum(i['a']['seen_er'] for i in I),
@@ -442,7 +446,7 @@ for k, f in (('lwbs', lambda i: i['a']['outcome'].startswith('Left')), ('early',
 out = {
     'synthetic': True,
     'title': 'Thirty days from first contact',
-    'subtitle': f"{len(items)} synthetic patients from one week of first contacts around {ED}, each followed for 30 days. Watch them on one clock from each patient's first contact, or on the calendar week as it happened.",
+    'subtitle': f"{len(items)} synthetic patients from one week of first contacts around {ED}, each followed for 30 days. Watch them on one clock from each patient's first contact, or on the calendar week as it happened (with a lead-in week of {len(all_items) - len(items)} more in the background).",
     'seed': SEED, 'horizon': HORIZON, 'week': {'days': DAYS, 'names': WEEKDAYS, 'starts': 'Monday 00:00'}, 'summary': summary,
     'rates': {k: {'desc': d, 'allowed': v} for k, (d, v) in list(CHG.items()) + list(PX.items())
               if k in ('00761', '00712', '00745', '00730', 'PX-ED3', 'PX-IPD', 'PX-OV5', 'PX-OV3')},
@@ -451,13 +455,14 @@ out = {
         'Synthetic: no real person and no stage-A store row. Names of payers, facilities and clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel inputs so it reads like Studio.',
         'Not stage-C episode logic: "early step-down", "bounce-back" and the status colours are labels for this picture, not DERPYBase rules.',
         'Urgent care is priced as a complex office visit (PX-OV5) and a clinic visit as a standard one (PX-OV3), because the store has no urgent-care code. Ambulance rides are not priced: the store has no ambulance code.',
-        'The ER is a small simulation (16 bays, 4 fast-track chairs, priority by acuity), so waits grow on busy afternoons. It starts empty at Monday 00:00. Returns skip the queue and use sampled times.',
-        'Arrival rhythms are invented: hour-of-day profiles per way in, and weekday factors (clinics closed at the weekend, urgent care busier then, Monday walk-ins high).',
+        'The ER is a small simulation (16 bays, 4 fast-track chairs, priority by acuity), so waits grow on busy afternoons. Returns skip the queue and use sampled times, so the treatment area can hold more people than it has bays.',
+        'A lead-in week of synthetic patients (ids SYN-L...) runs before Monday 00:00, so the calendar week opens on an ER and hospital already in use. They appear only on the calendar clock, as background; every count, table and clue is about the week\'s patients.',
+        'Arrival rhythms are invented: hour-of-day profiles per way in, and weekday factors (Monday walk-ins x1.15 and clinic appointments x1.1, clinics closed at the weekend, urgent care x1.3 then).',
         'ICU days are priced at twice the general inpatient day (00712). That uplift is invented for this picture.',
         'Boarding in the ER is priced as an inpatient day on top of the ER visit. Leaving without being seen is not billed. A nursing-home resident\'s own facility days are not counted; a stay after a hospital discharge is. Transfers are billed by the other hospital and not counted here.',
         'Allowed accrues over time in each place (a visit\'s case rate is spread over the visit); expected paid = allowed x the payer\'s paid ratio on the store\'s lines for these charge codes. Self-pay shows allowed with no payer paid.',
     ],
-    'items': items,
+    'items': all_items,
 }
 with open(os.environ.get('JOURNEYS_OUT') or os.path.join(HERE, 'journeys.json'), 'w') as f:
     json.dump(out, f, separators=(',', ':'))

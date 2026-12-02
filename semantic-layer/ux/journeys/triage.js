@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: Apache-2.0
+// Patient journeys (DRAFT): the healthcare config for the DotFlow viz type. SYNTHETIC data from make_journeys.py.
+// Zones, fields, colours and cards live here; dotflow.js knows nothing about healthcare.
+// Field layers follow Studio: Finance indigo, Care coral; payer is a conformed dimension both layers share.
+(function (root) {
+  'use strict';
+  const FIN = '#4b3fd1', CARE = '#e76f51', RET = '#e76f51';
+  const LAYERS = { care: { name: 'Care layer', col: CARE }, fin: { name: 'Finance layer', col: FIN } };
+  const ZONES = [
+    { id: 'home', label: 'Home', x: 88, y: 300, group: 'community', ax: .74, ay: 1.3, gap: .3, fade: .5, shrink: .55, minR: 34, note: 'Back in the community. Dots here are drawn smaller and lighter so the crowd fits.' },
+    { id: 'amb', label: 'Ambulance', x: 238, y: 108, group: 'ways', note: 'Arriving by ambulance, from home or from a nursing facility.' },
+    { id: 'walk', label: 'Walk-in', x: 238, y: 212, group: 'ways', note: 'Arriving at the ER on foot or by car, including people sent by urgent care or a clinic.' },
+    { id: 'uc', short: 'Urgent care', label: 'Urgent care', x: 238, y: 345, group: 'ways', note: 'Most are treated here and go home. Some are sent on to the ER.' },
+    { id: 'clinic', short: 'Clinic', label: 'Clinic appointment', x: 238, y: 470, group: 'ways', note: 'Same-day appointments with a primary care doctor. A few are admitted straight to a ward.' },
+    { id: 'door', short: 'Triage', label: 'Door and triage', x: 362, y: 200, group: 'er', note: 'Registered and triaged: an acuity level (ESI 1 most urgent to 5) sets the target time to see a provider.' },
+    { id: 'wait', short: 'Waiting', label: 'Waiting room', x: 420, y: 405, group: 'er', labelBelow: true, note: 'Waiting for a treatment bay. Dots turn amber past their acuity target, red at twice it (at once for ESI 1-2).' },
+    { id: 'treat', short: 'Treatment', label: 'Treatment bays', x: 512, y: 222, group: 'er', note: 'Seen by the ER team (16 bays and 4 fast-track chairs in the simulation). Five days share one clock here, so the map shows more dots than bays.' },
+    { id: 'tests', short: 'Tests', label: 'Imaging and labs', x: 512, y: 84, group: 'er', note: 'A side trip during treatment.' },
+    { id: 'board', label: 'Boarding', x: 596, y: 410, group: 'er', labelBelow: true, note: 'Admitted but still in the ER, waiting for a bed. Amber after 2 hours, red after 6.' },
+    { id: 'icu', label: 'ICU', x: 732, y: 100, group: 'hosp', note: 'Intensive care. Priced at twice the general inpatient day: a synthetic uplift.' },
+    { id: 'ward', label: 'Ward', x: 732, y: 275, group: 'hosp', note: 'An inpatient bed. Its expected length of stay depends on the condition.' },
+    { id: 'obs', short: 'Obs.', label: 'Observation', x: 732, y: 455, group: 'hosp', note: 'About a day of watching before deciding: home or admit.' },
+    { id: 'xfer', short: 'Transfer', label: 'Another hospital', x: 905, y: 118, group: 'lower', note: 'Transferred out, for example for psychiatric care.' },
+    { id: 'snf', short: 'Nursing', label: 'Nursing facility', x: 905, y: 330, group: 'lower', note: 'A lower level of care after a hospital stay, or where someone lives.' },
+  ];
+  const ZL = Object.fromEntries(ZONES.map(z => [z.id, z]));
+  const GROUPS = [
+    { id: 'community', short: 'Home', label: 'Community', x0: 12, x1: 166, tint: '#f4f3ef', fill: '#e2e0d8' },
+    { id: 'ways', short: 'Ways in', label: 'Ways in', x0: 174, x1: 302, tint: '#f3f2fb', fill: '#cfcaf2' },
+    { id: 'er', short: 'ER', label: 'Emergency department', x0: 310, x1: 646, tint: '#fdf3ef', fill: '#f2b8a6' },
+    { id: 'hosp', short: 'Hospital', label: 'Hospital', x0: 654, x1: 812, tint: '#f2f1fb', fill: '#a9a2e8' },
+    { id: 'lower', short: 'Lower care', label: 'Lower care and elsewhere', x0: 820, x1: 988, tint: '#f6f4ec', fill: '#d9cfae' },
+  ];
+  const GCOL = Object.fromEntries(GROUPS.map(g => [g.id, g.fill]));
+
+  // ---------------------------------------------------------------- formatting
+  const money = v => v >= 9950 ? '$' + (v / 1000).toFixed(v >= 99500 ? 0 : 1) + 'k' : '$' + Math.round(v).toLocaleString('en-US');
+  const moneyBig = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : money(v);
+  function dur(m) {
+    if (m < 60) return Math.max(0, Math.round(m)) + ' min';
+    if (m < 1440) { const h = Math.floor(m / 60), mm = Math.round(m % 60); return h + ' h' + (mm ? ' ' + mm + ' min' : ''); }
+    const d = Math.floor(m / 1440), h = Math.round(m % 1440 / 60); return d + ' d' + (h ? ' ' + h + ' h' : '');
+  }
+  function clockFmt(t, u) {
+    if (u < 0) return ['Before', 'everyone is at home or in a nursing facility'];
+    if (t >= 43199) return ['Day 30', 'since each patient’s first door · stretched clock'];
+    if (t < 1440) return [t < 60 ? Math.round(t) + ' min' : Math.floor(t / 60) + ' h ' + String(Math.round(t % 60)).padStart(2, '0'), 'since each patient’s first door · stretched clock'];
+    return ['Day ' + (Math.floor(t / 1440) + 1) + ' · ' + Math.floor(t % 1440 / 60) + ' h', 'since each patient’s first door · stretched clock'];
+  }
+
+  // ---------------------------------------------------------------- per-item helpers (memoised)
+  const RETURN_ZONES = new Set(['amb', 'walk', 'door']);
+  function retKs(it) {
+    if (it._rk) return it._rk;
+    const s = new Set(); let left = false;
+    it.path.forEach((p, k) => {
+      if (p[1] >= 0 && (p[0] === 'home' || p[0] === 'snf') && k > 0) left = true;
+      else if (left && RETURN_ZONES.has(p[0])) s.add(k);
+      else if (left && !RETURN_ZONES.has(p[0])) { /* inside the return visit */ }
+    });
+    return (it._rk = s);
+  }
+  const isReturn = (it, k) => retKs(it).has(k);
+  const returnedBy = (it, t) => { for (const k of retKs(it)) if (it.path[k][1] <= t) return true; return false; };
+  const waitedPast = it => it.a.door_to_provider != null && it.a.door_to_provider > it.a.target;
+  const inZones = (it, t, zs) => zs.includes(it.path[DotFlow.segAt(it.path, t)][0]);
+
+  // ---------------------------------------------------------------- colour modes, grouped by layer like Studio's field tree
+  const STATUS = [
+    { v: 'ok', label: 'On track', col: '#1f9d55' },
+    { v: 'watch', label: 'Delayed, or stepped down early', col: '#e3a008' },
+    { v: 'danger', label: 'Danger: very sick, waiting far too long, or came back', col: '#d42a3c', ring: true },
+  ];
+  const ESI = [1, 2, 3, 4, 5].map((v, i) => ({ v: String(v), label: 'ESI ' + v + ['  most urgent', '', '', '', '  least urgent'][i], col: ['#8e0c25', '#d6452f', '#f19b4c', '#6aa5cf', '#2f6aa8'][i] }));
+  const CH = [
+    { v: 'Walk-in', col: '#3a8fd6' }, { v: 'Ambulance', col: '#d1495b' }, { v: 'Urgent care', col: '#2a9d8f' },
+    { v: 'Clinic appointment', col: '#8f6bd6' }, { v: 'Nursing facility', col: '#d99a1e' }].map(c => ({ ...c, label: c.v }));
+  const COND = ['Heart', 'Breathing', 'Injury', 'Infection', 'Chest pain', 'Chronic', 'Mental health', 'Pain', 'Minor illness']
+    .map((v, i) => ({ v, label: v, col: ['#b8336a', '#3f88c5', '#e07a1f', '#7a9e3a', '#d64550', '#6d597a', '#2a9d8f', '#b58b00', '#9aa0a8'][i] }));
+  const RETC = [
+    { v: 'No return', label: 'No return in 30 days', col: '#c3c3cb' },
+    { v: 'Returned within 72 h', label: 'Back within 72 h of an ER visit', col: '#f4a261' },
+    { v: 'Readmitted', label: 'Readmitted after a stay', col: '#e76f51' },
+    { v: 'Bounced back after early step-down', label: 'Stepped down early, then back', col: '#9b1d20', ring: true },
+  ];
+  const PAYER = [{ v: 'BB', label: 'BB · commercial', col: '#0072B2' }, { v: 'HW', label: 'HW · Medicare Advantage', col: '#009E73' },
+    { v: 'EC', label: 'EC · Medicaid', col: '#D08C00' }, { v: 'NONE', label: 'Self-pay', col: '#9a9aa3' }];
+  const AGE = ['0', '1-17', '18-44', '45-64', '65+'].map((v, i) => ({ v, label: v === '0' ? 'Under 1' : v, col: ['#c7e9b4', '#7fcdbb', '#41b6c4', '#2c7fb8', '#253494'][i] }));
+  const catMode = (id, label, group, layers, cats, value, why) => {
+    const idx = Object.fromEntries(cats.map((c, i) => [c.v, i]));
+    return { id, label, group, layers, cats, value, why, order: v => idx[v] ?? 99, color: v => (cats[idx[v]] || { col: '#999' }).col, ring: v => !!(cats[idx[v]] || {}).ring };
+  };
+  function ramp(x) {   // 0..1 -> light lavender to Finance indigo to deep ink
+    const st = [[236, 235, 255], [140, 128, 235], [75, 63, 209], [29, 22, 96]], p = Math.max(0, Math.min(1, x)) * 3, i = Math.min(2, Math.floor(p)), f = p - i;
+    const c = st[i].map((a, j) => Math.round(a + (st[i + 1][j] - a) * f)); return `rgb(${c})`;
+  }
+  const costX = v => Math.log10(1 + v) / Math.log10(1 + 60000);
+  const COLOR = [
+    catMode('status', 'Status now', 'Care layer', ['care'], STATUS, (it, t) => DotFlow.stepAt(it.s.status, t), 'Changes as things happen: green on track, amber delayed, red danger. Red dots also get a ring, so the colour is not the only cue.'),
+    catMode('esi', 'Acuity (ESI)', 'Care layer', ['care'], ESI, it => String(it.a.esi), 'Emergency Severity Index from triage (urgent care and clinic patients get the same scale).'),
+    catMode('channel', 'Way in', 'Care layer', ['care'], CH, it => it.a.channel, 'How each patient first came in.'),
+    catMode('cond', 'Condition', 'Care layer', ['care'], COND, it => it.a.cond, 'Grouped from the diagnosis code.'),
+    catMode('ret', 'Came back?', 'Care layer', ['care'], RETC, it => it.a.ret, 'Whole-journey outcome within 30 days.'),
+    catMode('payer', 'Payer', 'Finance layer', ['fin', 'care'], PAYER, it => it.a.payer, 'A conformed dimension both layers share, as in Studio.'),
+    { id: 'allowed', label: 'Allowed so far', group: 'Finance layer', layers: ['fin'], value: (it, t) => DotFlow.linAt(it.s.allowed, t), color: v => ramp(costX(v)), order: v => v, ramp: [ramp(0), ramp(.33), ramp(.66), ramp(1)], rampLabels: ['$0', '$60k+ (log scale)'], why: 'Allowed amount accrued so far at store reference rates. Changes over time.' },
+    catMode('age', 'Age band', 'Finance layer', ['fin'], AGE, it => it.a.age_band, 'Same bands as Studio’s age_band.'),
+  ];
+  const SIZE = [
+    { id: 'none', label: 'Same size', layers: [], radius: () => 3.1 },
+    { id: 'cost', label: 'Allowed so far', layers: ['fin'], radius: (it, t) => Math.min(12, 2.2 + 0.042 * Math.sqrt(DotFlow.linAt(it.s.allowed, t))), note: 'Dots grow as cost accrues: an ER visit, then every inpatient, ICU or nursing day.' },
+    { id: 'paid', label: 'Expected paid so far', layers: ['fin'], radius: (it, t) => Math.min(12, 2.2 + 0.042 * Math.sqrt(DotFlow.linAt(it.s.allowed, t) * it.a.ratio)), note: 'Allowed × the payer’s paid ratio from the store’s lines. Self-pay stays small: no payer pays.' },
+    { id: 'age', label: 'Age', layers: ['fin'], radius: it => 1.8 + it.a.age / 22 },
+  ];
+  const FOCUS = [
+    { id: 'all', label: 'Everyone' },
+    { id: 'returns', label: 'Came back', why: 'Anyone who returns to an ER door within 30 days.' },
+    { id: 'bounce', label: 'Stepped down early, then back', why: 'Discharged well before the expected stay, to a nursing facility or home, then back to the ER.' },
+    { id: 'waited', label: 'Waited past target', why: 'Door to provider longer than the acuity target.' },
+    { id: 'admitted', label: 'Admitted' },
+    { id: 'skipped', label: 'Never needed the ER', why: 'Treated at urgent care or a clinic, or admitted directly from a clinic.' },
+  ];
+  function focus(f, it, t) {
+    if (f === 'all') return true;
+    if (f.startsWith('ch:')) return it.a.channel === f.slice(3);
+    if (f === 'returns') return it.a.returns > 0;
+    if (f === 'bounce') return it.a.ret === 'Bounced back after early step-down';
+    if (f === 'waited') return waitedPast(it);
+    if (f === 'admitted') return it.path.some(p => p[0] === 'ward' || p[0] === 'icu');
+    if (f === 'skipped') return !it.a.seen_er;
+    return true;
+  }
+
+  // ---------------------------------------------------------------- KPIs
+  function kpis(api, t) {
+    let er = 0, hosp = 0, back = 0, bounce = 0, cost = 0;
+    api.items.forEach(it => {
+      const z = it.path[DotFlow.segAt(it.path, t)][0];
+      if (ZL[z].group === 'er') er++; else if (ZL[z].group === 'hosp') hosp++;
+      if (returnedBy(it, t)) { back++; if (it.a.ret === 'Bounced back after early step-down') bounce++; }
+      cost += DotFlow.linAt(it.s.allowed, t);
+    });
+    return [
+      { v: er, label: 'in the ER now' }, { v: hosp, label: 'in a hospital bed' },
+      { v: back, label: 'came back so far', focus: 'returns', col: RET },
+      { v: bounce, label: 'stepped down early, then back', focus: 'bounce', col: '#9b1d20' },
+      { v: moneyBig(cost), label: 'allowed so far (Finance)', col: FIN },
+    ];
+  }
+
+  // ---------------------------------------------------------------- cards
+  const row = (layer, k, v) => `<div class="dfv-r"><i style="background:${layer === 'both' ? `linear-gradient(${FIN} 50%,${CARE} 50%)` : LAYERS[layer].col}"></i><span>${k}</span><b>${v}</b></div>`;
+  function ribbon(it, t, clock) {
+    const W = 304, H = 30, P = it.path, x = u => 2 + Math.max(0, u) * (W - 4);
+    let s = '';
+    for (let k = 0; k < P.length; k++) {
+      const a = Math.max(0, P[k][1]), b = k + 1 < P.length ? P[k + 1][1] : 43200; if (b <= 0) continue;
+      const z = ZL[P[k][0]], x0 = x(clock.u(a)), x1 = x(clock.u(b));
+      s += `<rect x="${x0.toFixed(1)}" y="8" width="${Math.max(1, x1 - x0).toFixed(1)}" height="10" fill="${GCOL[z.group]}" stroke="#fff" stroke-width=".6"><title>${z.label}</title></rect>`;
+      if (isReturn(it, k) && !isReturn(it, k - 1)) s += `<path d="M${x0.toFixed(1)} 2 l4 5 l-8 0 z" fill="${RET}"/>`;
+    }
+    const nx = x(clock.u(Math.max(0, t)));
+    s += `<line x1="${nx}" x2="${nx}" y1="4" y2="22" stroke="#1c1c21" stroke-width="1.5"/>`;
+    [[0, 'door'], [60, '1h'], [1440, '1d'], [10080, '7d'], [43200, '30d']].forEach(([tt, l]) => { const xx = x(clock.u(tt)); s += `<text x="${Math.min(W - 12, Math.max(8, xx))}" y="29" font-size="8.5" fill="#76767f" text-anchor="middle">${l}</text>`; });
+    return `<svg width="${W}" height="${H}" style="display:block;margin-top:6px">${s}</svg>`;
+  }
+  function itemCard(it, t, api) {
+    const a = it.a, esc = api.esc, k = DotFlow.segAt(it.path, t), z = ZL[it.path[k][0]], st = DotFlow.stepAt(it.s.status, t);
+    const sc = STATUS.find(s => s.v === st) || STATUS[0], al = DotFlow.linAt(it.s.allowed, t);
+    const since = t - Math.max(0, it.path[k][1]);
+    const d2p = a.door_to_provider == null ? (a.seen_er ? 'left before being seen' : 'not seen in the ER')
+      : `${a.door_to_provider} min <span style="color:${waitedPast(it) ? '#b4372b' : '#1d7a4f'};font-weight:500">${waitedPast(it) ? '· past the ' + a.target + ' min target' : '· within target'}</span>`;
+    const early = a.early ? ` · discharged after ${a.actual_days} of an expected ${a.exp_days} days` : '';
+    return `<h5>${esc(it.id)} <span class="dfv-chip" style="background:${sc.col}">${esc(sc.label.split(':')[0].split(',')[0])}</span></h5>
+      <div class="dfv-small">${a.age === 0 ? 'Under 1' : a.age} · ${a.sex === 'F' ? 'female' : 'male'} · synthetic patient</div>
+      <div style="margin-top:6px">
+      ${row('care', 'Now', `${esc(z.label)} <span class="dfv-small">for ${dur(Math.max(0, since))}</span>`)}
+      ${row('care', 'Came in via', esc(a.channel) + (a.referred ? ` <span class="dfv-small">· ${esc(a.referred.toLowerCase())}</span>` : ''))}
+      ${row('care', 'Acuity', `ESI ${a.esi}` + (a.seen_er ? ` <span class="dfv-small">· ER target ${a.target ? a.target + ' min' : 'immediate'} to a provider</span>` : ` <span class="dfv-small">· assessed at ${a.channel === 'Urgent care' ? 'urgent care' : 'the clinic'}</span>`))}
+      ${row('care', 'Condition', `${esc(a.dx)} <span class="dfv-small">${esc(a.dx_desc)}</span>`)}
+      ${row('care', 'Door to provider', d2p)}
+      ${row('care', '30-day outcome', esc(a.outcome) + `<span class="dfv-small">${esc(early)}</span>`)}
+      ${row('care', 'Came back?', `<span style="color:${a.returns ? '#b4372b' : 'inherit'}">${esc(a.ret)}</span>`)}
+      ${row('care', 'Clinicians', esc([a.pcp, a.ed_doc, a.attending].filter(Boolean).filter((v, i, s) => s.indexOf(v) === i).join(', ') || (a.channel === 'Urgent care' ? 'Urgent care team' : '—')))}
+      ${row('both', 'Payer', `${esc(a.payer === 'NONE' ? 'Self-pay' : a.payer)} <span class="dfv-small">· ${esc(a.plan)}</span>`)}
+      ${row('fin', 'Allowed so far', `${money(al)} <span class="dfv-small">of ${money(a.allowed_total)} by day 30</span>`)}
+      ${row('fin', 'Expected paid', `${money(al * a.ratio)} <span class="dfv-small">· paid ratio ${a.ratio}</span>`)}
+      </div>${ribbon(it, t, api.clock)}
+      <div class="dfv-small" style="margin-top:3px">${api.state.pin != null ? 'Pinned. Click anywhere on the map to let go.' : 'Click to pin this patient and follow the journey.'}</div>`;
+  }
+  function median(xs) { if (!xs.length) return null; const s = xs.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+  function zoneExtra(z, list, t, api) {
+    let h = '';
+    if (list.length) {
+      const st = list.map(it => t - Math.max(0, it.path[DotFlow.segAt(it.path, t)][1]));
+      const rate = list.reduce((s, it) => { const a = DotFlow.linAt(it.s.allowed, t), b = DotFlow.linAt(it.s.allowed, t + 60); return s + (b - a) * 24; }, 0);
+      h += `<div style="margin-top:6px">${row('care', 'Median time here', dur(median(st)))}${rate > 0 ? row('fin', 'Accruing', money(rate) + ' a day, all here now') : ''}</div>`;
+    }
+    const chMap = { amb: ['Ambulance', 'Nursing facility'], walk: ['Walk-in'], uc: ['Urgent care'], clinic: ['Clinic appointment'] }[z.id];
+    if (chMap) {
+      const s = channelStats(api).filter(r => chMap.includes(r.ch));
+      h += `<div class="dfv-small" style="margin-top:8px">Everyone who first came in this way, over 30 days</div>` + s.map(r =>
+        `<div style="margin-top:3px"><b>${r.ch}</b> · ${r.n} patients · ${r.erPct}% to the ER · ${r.admPct}% admitted · ${r.backPct}% came back · median ${money(r.medAllowed)}</div>`).join('');
+    }
+    return h;
+  }
+
+  // ---------------------------------------------------------------- compare the ways in, and clues
+  let STATS = null;
+  function channelStats(api) {
+    if (STATS) return STATS;
+    STATS = CH.map(c => {
+      const I = api.items.filter(it => it.a.channel === c.v), n = I.length || 1;
+      return {
+        ch: c.v, col: c.col, n: I.length,
+        erPct: Math.round(100 * I.filter(it => it.a.seen_er).length / n),
+        admPct: Math.round(100 * I.filter(it => it.path.some(p => p[0] === 'ward' || p[0] === 'icu')).length / n),
+        backPct: Math.round(100 * I.filter(it => it.a.returns > 0).length / n),
+        medAllowed: median(I.map(it => it.a.allowed_total)) || 0,
+        lowAcuity: Math.round(100 * I.filter(it => it.a.esi >= 4).length / n),
+      };
+    });
+    return STATS;
+  }
+  function clues(api) {
+    const I = api.items, pct = (a, b) => b ? Math.round(100 * a / b) : 0, out = [];
+    const amb = I.filter(it => it.a.channel === 'Ambulance'), ambLow = amb.filter(it => it.a.esi >= 4);
+    out.push(`<b>${pct(ambLow.length, amb.length)}%</b> of ambulance arrivals from home were acuity 4 or 5 (${ambLow.length} of ${amb.length}).`);
+    const uc = I.filter(it => it.a.channel === 'Urgent care'), ucHome = uc.filter(it => !it.a.seen_er);
+    out.push(`Urgent care finished <b>${pct(ucHome.length, uc.length)}%</b> of its patients without the ER.`);
+    const boardTimes = []; I.forEach(it => it.path.forEach((p, k) => { if (p[0] === 'board' && it.path[k + 1] && (it.path[k + 1][0] === 'ward' || it.path[k + 1][0] === 'icu')) boardTimes.push(it.path[k + 1][1] - p[1]); }));
+    const direct = I.filter(it => it.a.outcome.startsWith('Direct'));
+    out.push(`<b>${direct.length}</b> clinic patients were admitted directly. ER admissions spent a median <b>${dur(median(boardTimes) || 0)}</b> boarding first.`);
+    const early = I.filter(it => it.a.early), ontime = I.filter(it => it.a.actual_days != null && !it.a.early);
+    const eb = early.filter(it => it.a.returns > 0), ob = ontime.filter(it => it.a.returns > 0);
+    out.push(`Early step-downs came back <b>${pct(eb.length, early.length)}%</b> of the time (${eb.length} of ${early.length}), against <b>${pct(ob.length, ontime.length)}%</b> after on-time discharges.`);
+    const w3 = I.filter(it => it.a.esi === 3 && it.a.door_to_provider != null && it.a.channel !== 'Clinic appointment');
+    const peak = w3.filter(it => it.a.hour >= 11 && it.a.hour < 21).map(it => it.a.door_to_provider), off = w3.filter(it => it.a.hour < 11 || it.a.hour >= 21).map(it => it.a.door_to_provider);
+    out.push(`ESI 3 patients arriving 11:00–21:00 waited a median <b>${median(peak)} min</b> for a provider, against <b>${median(off)} min</b> at other hours.`);
+    return out;
+  }
+  function sidePanel(api) {
+    const S = channelStats(api), mx = k => Math.max(...S.map(r => r[k])) || 1;
+    const cell = (v, m, col) => `<td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:28px;text-align:right;font-variant-numeric:tabular-nums">${v}%</span> <i style="display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:${col};width:${Math.max(2, 26 * v / m)}px"></i></td>`;
+    const short = { 'Clinic appointment': 'Clinic', 'Nursing facility': 'Nursing fac.' };
+    return `<div class="dfv-card"><h4>Compare the ways in</h4>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+      <tr style="color:var(--dfv-muted);font-size:10.5px;text-align:left"><th style="font-weight:600">Way in</th><th style="font-weight:600;text-align:right">n</th><th style="font-weight:600;padding-left:6px">to ER</th><th style="font-weight:600">admitted</th><th style="font-weight:600">back</th></tr>
+      ${S.map(r => `<tr class="dfv-chrow" data-ch="${r.ch}" style="cursor:pointer;${api.state.focus === 'ch:' + r.ch ? 'background:#eeecff' : ''}" title="Show only ${r.ch}: ${r.n} patients, median ${money(r.medAllowed)} allowed by day 30">
+        <td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"></span>${short[r.ch] || r.ch}</td><td style="text-align:right;color:var(--dfv-muted)">${r.n}</td>
+        ${cell(r.erPct, 100, CARE)}${cell(r.admPct, mx('admPct'), CARE)}${cell(r.backPct, mx('backPct'), RET)}</tr>`).join('')}
+      </table><div class="dfv-note">Click a row to show only that way in.</div>
+      <div style="font-size:11px;color:var(--dfv-muted);margin:8px 0 3px">Clues in this synthetic data</div>
+      <ul style="margin:0;padding-left:16px;font-size:11.5px;display:flex;flex-direction:column;gap:3px">${clues(api).map(c => `<li>${c}</li>`).join('')}</ul></div>`;
+  }
+  function onSide(api, side) {
+    side.querySelectorAll('.dfv-chrow').forEach(tr => tr.onclick = () => api.set({ focus: api.state.focus === 'ch:' + tr.dataset.ch ? 'all' : 'ch:' + tr.dataset.ch }));
+  }
+
+  function config(data) {
+    return {
+      data, title: data.title, subtitle: data.subtitle, zones: ZONES, groups: GROUPS, layers: LAYERS,
+      width: 1000, height: 560, loopSeconds: 52, holdEnd: 0.06, transit: 0.013, returnColor: RET,
+      clock: {
+        tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, format: clockFmt,
+        ticks: [[0, 'door'], [60, '1h'], [240, '4h'], [720, '12h'], [1440, '1d'], [4320, '3d'], [10080, '7d'], [20160, '14d'], [43200, '30d']],
+      },
+      colorModes: COLOR, sizeModes: SIZE, focusModes: FOCUS, focus, isReturn, kpis, itemCard, zoneExtra, sidePanel, onSide,
+      defaults: { color: 'status', size: 'cost' },
+      footnote: `Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYbase rules (episodes of care are stage C).`,
+    };
+  }
+  root.TriageJourneys = { config, ZONES, GROUPS };
+})(typeof window !== 'undefined' ? window : globalThis);

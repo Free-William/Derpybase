@@ -44,7 +44,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![Patient journeys on the calendar week. Dots flow from home through four ways in (ambulance, walk-in, urgent care, clinic appointment) into the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home. The clock runs Monday to Sunday; the map darkens at night, dashed coral loops count the patients who came back, KPI tiles track the ER census, beds, returns and allowed cost, and a strip below draws the ER's daily tide. It ends on two heat strips of the week, hour by hour.](docs/images/patient-journeys-week.gif)
 
-*Synthetic data: 1,414 invented patients from one week, each followed for 30 days. The patterns come from the generator's own assumptions, so they show what the viz can surface, not facts about care. A draft in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16).*
+*Synthetic data: 1,414 invented patients from one week, each followed for 30 days. The patterns come from the generator's own assumptions, so they show what the viz can surface, not facts about care. [Open it, or read how it works](docs/18-patient-journeys.md).*
 
 ### 3. Modules: many doorways, one store
 
@@ -222,6 +222,7 @@ data/stage-a/              the flagship's invented input files and planted-case 
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
+semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its synthetic data generator, a standalone page and witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```
 

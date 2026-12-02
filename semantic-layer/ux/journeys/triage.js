@@ -7,17 +7,17 @@
   const FIN = '#4b3fd1', CARE = '#e76f51', RET = '#e76f51';
   const LAYERS = { care: { name: 'Care layer', col: CARE }, fin: { name: 'Finance layer', col: FIN } };
   const ZONES = [
-    { id: 'home', label: 'Home', x: 88, y: 300, group: 'community', ax: .74, ay: 1.3, gap: .3, fade: .5, shrink: .55, minR: 34, note: 'Back in the community. Dots here are drawn smaller and lighter so the crowd fits.' },
+    { id: 'home', label: 'Home', x: 88, y: 300, group: 'community', ax: .6, ay: 1.45, gap: .2, fade: .5, shrink: .45, minR: 34, note: 'Back in the community. Dots here are drawn smaller and lighter so the crowd fits.' },
     { id: 'amb', label: 'Ambulance', x: 238, y: 108, group: 'ways', note: 'Arriving by ambulance, from home or from a nursing facility.' },
     { id: 'walk', label: 'Walk-in', x: 238, y: 212, group: 'ways', note: 'Arriving at the ER on foot or by car, including people sent by urgent care or a clinic.' },
     { id: 'uc', short: 'Urgent care', label: 'Urgent care', x: 238, y: 345, group: 'ways', note: 'Most are treated here and go home. Some are sent on to the ER.' },
     { id: 'clinic', short: 'Clinic', label: 'Clinic appointment', x: 238, y: 470, group: 'ways', note: 'Same-day appointments with a primary care doctor. A few are admitted straight to a ward.' },
-    { id: 'door', short: 'Triage', label: 'Door and triage', x: 362, y: 200, group: 'er', note: 'Registered and triaged: an acuity level (ESI 1 most urgent to 5) sets the target time to see a provider.' },
-    { id: 'wait', short: 'Waiting', label: 'Waiting room', x: 420, y: 405, group: 'er', labelBelow: true, note: 'Waiting for a treatment bay. Dots turn amber past their acuity target, red at twice it (at once for ESI 1-2).' },
+    { id: 'door', short: 'Triage', label: 'Door and triage', x: 362, y: 200, group: 'er', note: 'Through the ER door (ambulances arrive 12-28 minutes after the call). Registered and triaged: an acuity level (ESI 1 most urgent to 5) sets the target time to see a provider.' },
+    { id: 'wait', short: 'Waiting', label: 'Waiting room', x: 420, y: 405, group: 'er', labelBelow: true, note: 'Waiting for a treatment bay. Timed from the door: amber past the acuity target, red at twice it. ESI 1 is red at once.' },
     { id: 'treat', short: 'Treatment', label: 'Treatment bays', x: 512, y: 222, group: 'er', note: 'Seen by the ER team (16 bays and 4 fast-track chairs in the simulation). Five days share one clock here, so the map shows more dots than bays.' },
-    { id: 'tests', short: 'Tests', label: 'Imaging and labs', x: 512, y: 84, group: 'er', note: 'A side trip during treatment.' },
+    { id: 'tests', short: 'Tests', label: 'Imaging and labs', x: 592, y: 96, group: 'er', note: 'A side trip during treatment.' },
     { id: 'board', label: 'Boarding', x: 596, y: 410, group: 'er', labelBelow: true, note: 'Admitted but still in the ER, waiting for a bed. Amber after 2 hours, red after 6.' },
-    { id: 'icu', label: 'ICU', x: 732, y: 100, group: 'hosp', note: 'Intensive care. Priced at twice the general inpatient day: a synthetic uplift.' },
+    { id: 'icu', label: 'ICU', x: 732, y: 124, group: 'hosp', note: 'Intensive care. Priced at twice the general inpatient day: a synthetic uplift.' },
     { id: 'ward', label: 'Ward', x: 732, y: 275, group: 'hosp', note: 'An inpatient bed. Its expected length of stay depends on the condition.' },
     { id: 'obs', short: 'Obs.', label: 'Observation', x: 732, y: 455, group: 'hosp', note: 'About a day of watching before deciding: home or admit.' },
     { id: 'xfer', short: 'Transfer', label: 'Another hospital', x: 905, y: 118, group: 'lower', note: 'Transferred out, for example for psychiatric care.' },
@@ -43,9 +43,9 @@
   }
   function clockFmt(t, u) {
     if (u < 0) return ['Before', 'everyone is at home or in a nursing facility'];
-    if (t >= 43199) return ['Day 30', 'since each patient’s first door · stretched clock'];
-    if (t < 1440) return [t < 60 ? Math.round(t) + ' min' : Math.floor(t / 60) + ' h ' + String(Math.round(t % 60)).padStart(2, '0'), 'since each patient’s first door · stretched clock'];
-    return ['Day ' + (Math.floor(t / 1440) + 1) + ' · ' + Math.floor(t % 1440 / 60) + ' h', 'since each patient’s first door · stretched clock'];
+    if (t >= 43199) return ['Day 30', 'since each patient’s first contact · stretched clock'];
+    if (t < 1440) return [t < 60 ? Math.round(t) + ' min' : Math.floor(t / 60) + ' h ' + String(Math.round(t % 60)).padStart(2, '0'), 'since each patient’s first contact · stretched clock'];
+    return ['Day ' + (Math.floor(t / 1440) + 1) + ' · ' + Math.floor(t % 1440 / 60) + ' h', 'since each patient’s first contact · stretched clock'];
   }
 
   // ---------------------------------------------------------------- per-item helpers (memoised)
@@ -62,13 +62,14 @@
   }
   const isReturn = (it, k) => retKs(it).has(k);
   const returnedBy = (it, t) => { for (const k of retKs(it)) if (it.path[k][1] <= t) return true; return false; };
-  const waitedPast = it => it.a.door_to_provider != null && it.a.door_to_provider > it.a.target;
+  const waitedPast = it => (it.a.door_to_provider != null && it.a.door_to_provider > it.a.target) || it.a.waited_until_left > it.a.target;
   const inZones = (it, t, zs) => zs.includes(it.path[DotFlow.segAt(it.path, t)][0]);
 
   // ---------------------------------------------------------------- colour modes, grouped by layer like Studio's field tree
   const STATUS = [
     { v: 'ok', label: 'On track', col: '#1f9d55' },
-    { v: 'watch', label: 'Delayed, or stepped down early', col: '#e3a008' },
+    { v: 'watch', label: 'Delayed: past a target, or left unseen', col: '#e3a008' },
+    { v: 'early', label: 'Stepped down early (first week after)', col: '#d9822b', hollow: true },
     { v: 'danger', label: 'Danger: very sick, waiting far too long, or came back', col: '#d42a3c', ring: true },
   ];
   const ESI = [1, 2, 3, 4, 5].map((v, i) => ({ v: String(v), label: 'ESI ' + v + ['  most urgent', '', '', '', '  least urgent'][i], col: ['#8e0c25', '#d6452f', '#f19b4c', '#6aa5cf', '#2f6aa8'][i] }));
@@ -80,7 +81,7 @@
   const RETC = [
     { v: 'No return', label: 'No return in 30 days', col: '#c3c3cb' },
     { v: 'Returned within 72 h', label: 'Back within 72 h of an ER visit', col: '#f4a261' },
-    { v: 'Readmitted', label: 'Readmitted after a stay', col: '#e76f51' },
+    { v: 'Back to the ER after a stay', label: 'Back to the ER after a stay', col: '#e76f51' },
     { v: 'Bounced back after early step-down', label: 'Stepped down early, then back', col: '#9b1d20', ring: true },
   ];
   const PAYER = [{ v: 'BB', label: 'BB · commercial', col: '#0072B2' }, { v: 'HW', label: 'HW · Medicare Advantage', col: '#009E73' },
@@ -88,7 +89,7 @@
   const AGE = ['0', '1-17', '18-44', '45-64', '65+'].map((v, i) => ({ v, label: v === '0' ? 'Under 1' : v, col: ['#c7e9b4', '#7fcdbb', '#41b6c4', '#2c7fb8', '#253494'][i] }));
   const catMode = (id, label, group, layers, cats, value, why) => {
     const idx = Object.fromEntries(cats.map((c, i) => [c.v, i]));
-    return { id, label, group, layers, cats, value, why, order: v => idx[v] ?? 99, color: v => (cats[idx[v]] || { col: '#999' }).col, ring: v => !!(cats[idx[v]] || {}).ring };
+    return { id, label, group, layers, cats, value, why, order: v => idx[v] ?? 99, color: v => (cats[idx[v]] || { col: '#999' }).col, ring: v => !!(cats[idx[v]] || {}).ring, hollow: v => !!(cats[idx[v]] || {}).hollow };
   };
   function ramp(x) {   // 0..1 -> light lavender to Finance indigo to deep ink
     const st = [[236, 235, 255], [140, 128, 235], [75, 63, 209], [29, 22, 96]], p = Math.max(0, Math.min(1, x)) * 3, i = Math.min(2, Math.floor(p)), f = p - i;
@@ -96,7 +97,7 @@
   }
   const costX = v => Math.log10(1 + v) / Math.log10(1 + 60000);
   const COLOR = [
-    catMode('status', 'Status now', 'Care layer', ['care'], STATUS, (it, t) => DotFlow.stepAt(it.s.status, t), 'Changes as things happen: green on track, amber delayed, red danger. Red dots also get a ring, so the colour is not the only cue.'),
+    catMode('status', 'Status now', 'Care layer', ['care'], STATUS, (it, t) => DotFlow.stepAt(it.s.status, t), 'Changes as things happen: green on track, amber delayed, a hollow dot for the week after an early step-down, red danger. Red dots also get a ring, so colour is not the only cue.'),
     catMode('esi', 'Acuity (ESI)', 'Care layer', ['care'], ESI, it => String(it.a.esi), 'Emergency Severity Index from triage (urgent care and clinic patients get the same scale).'),
     catMode('channel', 'Way in', 'Care layer', ['care'], CH, it => it.a.channel, 'How each patient first came in.'),
     catMode('cond', 'Condition', 'Care layer', ['care'], COND, it => it.a.cond, 'Grouped from the diagnosis code.'),
@@ -140,10 +141,10 @@
       cost += DotFlow.linAt(it.s.allowed, t);
     });
     return [
-      { v: er, label: 'in the ER now' }, { v: hosp, label: 'in a hospital bed' },
-      { v: back, label: 'came back so far', focus: 'returns', col: RET },
-      { v: bounce, label: 'stepped down early, then back', focus: 'bounce', col: '#9b1d20' },
-      { v: moneyBig(cost), label: 'allowed so far (Finance)', col: FIN },
+      { v: er, label: 'in the ER*', title: '*Five days of arrivals share one clock, so this stacks five days' }, { v: hosp, label: 'in a hospital bed' },
+      { v: back, label: 'came back', focus: 'returns', col: RET },
+      { v: bounce, label: 'early step-down, back', focus: 'bounce', col: '#9b1d20' },
+      { v: moneyBig(cost), label: 'allowed so far', col: FIN, title: 'Allowed so far for all 949 synthetic patients (Finance layer)' },
     ];
   }
 
@@ -160,22 +161,22 @@
     }
     const nx = x(clock.u(Math.max(0, t)));
     s += `<line x1="${nx}" x2="${nx}" y1="4" y2="22" stroke="#1c1c21" stroke-width="1.5"/>`;
-    [[0, 'door'], [60, '1h'], [1440, '1d'], [10080, '7d'], [43200, '30d']].forEach(([tt, l]) => { const xx = x(clock.u(tt)); s += `<text x="${Math.min(W - 12, Math.max(8, xx))}" y="29" font-size="8.5" fill="#76767f" text-anchor="middle">${l}</text>`; });
+    [[0, 'start'], [60, '1h'], [1440, '1d'], [10080, '7d'], [43200, '30d']].forEach(([tt, l]) => { const xx = x(clock.u(tt)); s += `<text x="${Math.min(W - 12, Math.max(8, xx))}" y="29" font-size="8.5" fill="#76767f" text-anchor="middle">${l}</text>`; });
     return `<svg width="${W}" height="${H}" style="display:block;margin-top:6px">${s}</svg>`;
   }
   function itemCard(it, t, api) {
     const a = it.a, esc = api.esc, k = DotFlow.segAt(it.path, t), z = ZL[it.path[k][0]], st = DotFlow.stepAt(it.s.status, t);
     const sc = STATUS.find(s => s.v === st) || STATUS[0], al = DotFlow.linAt(it.s.allowed, t);
     const since = t - Math.max(0, it.path[k][1]);
-    const d2p = a.door_to_provider == null ? (a.seen_er ? 'left before being seen' : 'not seen in the ER')
-      : `${a.door_to_provider} min <span style="color:${waitedPast(it) ? '#b4372b' : '#1d7a4f'};font-weight:500">${waitedPast(it) ? '· past the ' + a.target + ' min target' : '· within target'}</span>`;
-    const early = a.early ? ` · discharged after ${a.actual_days} of an expected ${a.exp_days} days` : '';
+    const d2p = a.door_to_provider == null ? (a.seen_er ? (a.waited_until_left != null ? `left unseen after ${esc(a.waited_until_left)} min` : 'not recorded') : 'not seen in the ER')
+      : `${esc(a.door_to_provider)} min <span style="color:${waitedPast(it) ? '#b4372b' : '#1d7a4f'};font-weight:500">${waitedPast(it) ? '· past the ' + esc(a.target) + ' min target' : '· within target'}</span>`;
+    const early = a.early ? ` · first ward stay ${esc(a.actual_days)} of an expected ${esc(a.exp_days)} days` : '';
     return `<h5>${esc(it.id)} <span class="dfv-chip" style="background:${sc.col}">${esc(sc.label.split(':')[0].split(',')[0])}</span></h5>
-      <div class="dfv-small">${a.age === 0 ? 'Under 1' : a.age} · ${a.sex === 'F' ? 'female' : 'male'} · synthetic patient</div>
+      <div class="dfv-small">${a.age === 0 ? 'Under 1' : esc(a.age)} · ${a.sex === 'F' ? 'female' : 'male'} · synthetic patient</div>
       <div style="margin-top:6px">
       ${row('care', 'Now', `${esc(z.label)} <span class="dfv-small">for ${dur(Math.max(0, since))}</span>`)}
       ${row('care', 'Came in via', esc(a.channel) + (a.referred ? ` <span class="dfv-small">· ${esc(a.referred.toLowerCase())}</span>` : ''))}
-      ${row('care', 'Acuity', `ESI ${a.esi}` + (a.seen_er ? ` <span class="dfv-small">· ER target ${a.target ? a.target + ' min' : 'immediate'} to a provider</span>` : ` <span class="dfv-small">· assessed at ${a.channel === 'Urgent care' ? 'urgent care' : 'the clinic'}</span>`))}
+      ${row('care', 'Acuity', `ESI ${esc(a.esi)}` + (a.seen_er ? ` <span class="dfv-small">· ER target ${esc(a.target)} min to a provider</span>` : ` <span class="dfv-small">· assessed at ${a.channel === 'Urgent care' ? 'urgent care' : 'the clinic'}</span>`))}
       ${row('care', 'Condition', `${esc(a.dx)} <span class="dfv-small">${esc(a.dx_desc)}</span>`)}
       ${row('care', 'Door to provider', d2p)}
       ${row('care', '30-day outcome', esc(a.outcome) + `<span class="dfv-small">${esc(early)}</span>`)}
@@ -183,7 +184,7 @@
       ${row('care', 'Clinicians', esc([a.pcp, a.ed_doc, a.attending].filter(Boolean).filter((v, i, s) => s.indexOf(v) === i).join(', ') || (a.channel === 'Urgent care' ? 'Urgent care team' : '—')))}
       ${row('both', 'Payer', `${esc(a.payer === 'NONE' ? 'Self-pay' : a.payer)} <span class="dfv-small">· ${esc(a.plan)}</span>`)}
       ${row('fin', 'Allowed so far', `${money(al)} <span class="dfv-small">of ${money(a.allowed_total)} by day 30</span>`)}
-      ${row('fin', 'Expected paid', `${money(al * a.ratio)} <span class="dfv-small">· paid ratio ${a.ratio}</span>`)}
+      ${row('fin', 'Expected paid', `${money(al * a.ratio)} <span class="dfv-small">· paid ratio ${esc(a.ratio)}</span>`)}
       </div>${ribbon(it, t, api.clock)}
       <div class="dfv-small" style="margin-top:3px">${api.state.pin != null ? 'Pinned. Click anywhere on the map to let go.' : 'Click to pin this patient and follow the journey.'}</div>`;
   }
@@ -205,10 +206,9 @@
   }
 
   // ---------------------------------------------------------------- compare the ways in, and clues
-  let STATS = null;
   function channelStats(api) {
-    if (STATS) return STATS;
-    STATS = CH.map(c => {
+    if (api._chStats) return api._chStats;
+    api._chStats = CH.map(c => {
       const I = api.items.filter(it => it.a.channel === c.v), n = I.length || 1;
       return {
         ch: c.v, col: c.col, n: I.length,
@@ -219,12 +219,12 @@
         lowAcuity: Math.round(100 * I.filter(it => it.a.esi >= 4).length / n),
       };
     });
-    return STATS;
+    return api._chStats;
   }
   function clues(api) {
     const I = api.items, pct = (a, b) => b ? Math.round(100 * a / b) : 0, out = [];
     const amb = I.filter(it => it.a.channel === 'Ambulance'), ambLow = amb.filter(it => it.a.esi >= 4);
-    out.push(`<b>${pct(ambLow.length, amb.length)}%</b> of ambulance arrivals from home were acuity 4 or 5 (${ambLow.length} of ${amb.length}).`);
+    out.push(`<b>${pct(ambLow.length, amb.length)}%</b> of patients who first came by ambulance from home were acuity 4 or 5 (${ambLow.length} of ${amb.length}).`);
     const uc = I.filter(it => it.a.channel === 'Urgent care'), ucHome = uc.filter(it => !it.a.seen_er);
     out.push(`Urgent care finished <b>${pct(ucHome.length, uc.length)}%</b> of its patients without the ER.`);
     const boardTimes = []; I.forEach(it => it.path.forEach((p, k) => { if (p[0] === 'board' && it.path[k + 1] && (it.path[k + 1][0] === 'ward' || it.path[k + 1][0] === 'icu')) boardTimes.push(it.path[k + 1][1] - p[1]); }));
@@ -233,14 +233,16 @@
     const early = I.filter(it => it.a.early), ontime = I.filter(it => it.a.actual_days != null && !it.a.early);
     const eb = early.filter(it => it.a.returns > 0), ob = ontime.filter(it => it.a.returns > 0);
     out.push(`Early step-downs came back <b>${pct(eb.length, early.length)}%</b> of the time (${eb.length} of ${early.length}), against <b>${pct(ob.length, ontime.length)}%</b> after on-time discharges.`);
-    const w3 = I.filter(it => it.a.esi === 3 && it.a.door_to_provider != null && it.a.channel !== 'Clinic appointment');
-    const peak = w3.filter(it => it.a.hour >= 11 && it.a.hour < 21).map(it => it.a.door_to_provider), off = w3.filter(it => it.a.hour < 11 || it.a.hour >= 21).map(it => it.a.door_to_provider);
-    out.push(`ESI 3 patients arriving 11:00–21:00 waited a median <b>${median(peak)} min</b> for a provider, against <b>${median(off)} min</b> at other hours.`);
+    // first ER visit only, by ER arrival hour; anyone who left unseen counts as waiting until they left
+    const wt = it => it.a.door_to_provider != null ? it.a.door_to_provider : it.a.waited_until_left;
+    const w3 = I.filter(it => it.a.esi === 3 && it.a.er_hour != null && wt(it) != null);
+    const peak = w3.filter(it => it.a.er_hour >= 11 && it.a.er_hour < 21).map(wt), off = w3.filter(it => it.a.er_hour < 11 || it.a.er_hour >= 21).map(wt);
+    out.push(`ESI 3 patients reaching the ER 11:00–21:00 waited a median <b>${median(peak)} min</b> for a provider, against <b>${median(off)} min</b> at other hours (anyone who left unseen counts as waiting until they left).`);
     return out;
   }
   function sidePanel(api) {
     const S = channelStats(api), mx = k => Math.max(...S.map(r => r[k])) || 1;
-    const cell = (v, m, col) => `<td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:28px;text-align:right;font-variant-numeric:tabular-nums">${v}%</span> <i style="display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:${col};width:${Math.max(2, 26 * v / m)}px"></i></td>`;
+    const cell = (v, m, col) => `<td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:28px;text-align:right;font-variant-numeric:tabular-nums">${v}%</span> <i style="display:inline-block;vertical-align:middle;height:6px;border-radius:3px;background:${col};width:${Math.max(2, 18 * v / m)}px"></i></td>`;
     const short = { 'Clinic appointment': 'Clinic', 'Nursing facility': 'Nursing fac.' };
     return `<div class="dfv-card"><h4>Compare the ways in</h4>
       <table style="width:100%;border-collapse:collapse;font-size:11.5px">
@@ -249,7 +251,7 @@
         <td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"></span>${short[r.ch] || r.ch}</td><td style="text-align:right;color:var(--dfv-muted)">${r.n}</td>
         ${cell(r.erPct, 100, CARE)}${cell(r.admPct, mx('admPct'), CARE)}${cell(r.backPct, mx('backPct'), RET)}</tr>`).join('')}
       </table><div class="dfv-note">Click a row to show only that way in.</div>
-      <div style="font-size:11px;color:var(--dfv-muted);margin:8px 0 3px">Clues in this synthetic data</div>
+      <div style="font-size:11px;color:var(--dfv-muted);margin:8px 0 3px">Clues in this synthetic data. The generator’s assumptions put these differences there: they show the kind of question this answers, not facts about care.</div>
       <ul style="margin:0;padding-left:16px;font-size:11.5px;display:flex;flex-direction:column;gap:3px">${clues(api).map(c => `<li>${c}</li>`).join('')}</ul></div>`;
   }
   function onSide(api, side) {
@@ -262,11 +264,25 @@
       width: 1000, height: 560, loopSeconds: 52, holdEnd: 0.06, transit: 0.013, returnColor: RET,
       clock: {
         tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, format: clockFmt,
-        ticks: [[0, 'door'], [60, '1h'], [240, '4h'], [720, '12h'], [1440, '1d'], [4320, '3d'], [10080, '7d'], [20160, '14d'], [43200, '30d']],
+        ticks: [[0, 'start'], [60, '1h'], [240, '4h'], [720, '12h'], [1440, '1d'], [4320, '3d'], [10080, '7d'], [20160, '14d'], [43200, '30d']],
       },
       colorModes: COLOR, sizeModes: SIZE, focusModes: FOCUS, focus, isReturn, kpis, itemCard, zoneExtra, sidePanel, onSide,
+      // anyone who has come back keeps a dashed coral ring for the rest of the month
+      mark: (it, t) => returnedBy(it, t) ? RET : null,
+      // a thin ring around every crowd shows its mix of ways in, so the intakes stay visible all month
+      zoneRing: { field: 'channel', value: it => it.a.channel, cats: CH },
+      captionAt: [24, 534],
+      beats: [
+        { u0: -0.035, u1: 0.03, text: 'Everyone starts at home, or in a nursing facility' },
+        { u0: 0.03, u1: 0.17, text: 'Five ways in. The ring around each crowd shows its mix of ways in' },
+        { u0: 0.17, u1: 0.36, text: 'Triage sorts by acuity. Waits turn amber past target, red at twice it' },
+        { u0: 0.36, u1: 0.55, text: 'Admissions board, then go up. Dots grow as cost accrues' },
+        { u0: 0.55, u1: 0.66, text: 'Early step-downs go to nursing facilities or home: hollow dots' },
+        { u0: 0.66, u1: 0.86, text: 'Some come back: coral loops, and a dashed ring that stays', focus: 'returns' },
+        { u0: 0.86, u1: 1.06, text: 'Day 30: who came back, and what it cost' },
+      ],
       defaults: { color: 'status', size: 'cost' },
-      footnote: `Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYbase rules (episodes of care are stage C).`,
+      footnote: `*In the ER: five days of arrivals share one clock, so ER counts stack five days. The thin ring around each crowd is its mix of ways in. A dashed coral ring marks anyone who has come back. Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYBase rules (episodes of care are stage C).`,
     };
   }
   root.TriageJourneys = { config, ZONES, GROUPS };

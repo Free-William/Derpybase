@@ -32,6 +32,10 @@ def pane(ir, rep, rows, cat):
     """What Tableau's data pane would list, per data source part: folders (one level, as Tableau flattens them),
     fields with caption, type and description, measures with their calculation, drill paths, and what's left out."""
     cur = blend.current(rows)
+    rank = {tuple(k): i for i, k in enumerate(ir["origin"].get("field_order", []))}
+
+    def order(tn, kind, nm):
+        return rank.get((tn, kind, nm), 10 ** 6)
     parts = []
     names_all = {}
     for part in b.tableau_split(ir):
@@ -46,6 +50,7 @@ def pane(ir, rep, rows, cat):
                 fields.append({"kind": "measure" if c.get("summarize") not in (None, "none") and c["datatype"] in dbc.NUMERIC else "dimension",
                                "caption": b.caption(c), "name": names[(t["name"], c["name"])], "db": "%s.%s" % (db_t, c["name"]),
                                "type": c["datatype"], "folder": b.tableau_folder(c["folder"]) if c.get("folder") else "",
+                               "path": c.get("folder") or "", "order": order(t["name"], "c", c["name"]),
                                "hidden": bool(c.get("hidden")), "desc": b.describe(c, "tableau", b.omitted_names(part)) or "",
                                "labels": len(c.get("value_labels") or {}), "subject": subj,
                                "statuses": _statuses(cur.get(subj, {})), "bare": subj in rep["bare"]})
@@ -59,10 +64,13 @@ def pane(ir, rep, rows, cat):
                 subj = "measure:%s.%s" % (db_t, m["name"])
                 fields.append({"kind": "calc", "caption": b.caption(m), "name": m["name"], "db": m["formula"], "type": "calc",
                                "folder": b.tableau_folder(m["folder"]) if m.get("folder") else "", "hidden": bool(m.get("hidden")),
+                               "path": m.get("folder") or "", "order": order(t["name"], "m", m["name"]),
                                "desc": b.describe(m, "tableau", b.omitted_names(part)) or "", "calc": calc, "subject": subj,
                                "statuses": _statuses(cur.get(subj, {})), "reads": _reads(m["formula"], part)})
             tables.append({"name": t["name"], "db": db_t, "fields": fields,
-                           "drill": [{"name": h["name"], "levels": h["levels"]} for h in t.get("hierarchies", [])],
+                           "drill": [{"name": h["name"], "levels": [b.caption(b.column(t, l)) for l in h["levels"]],
+                                      "folder": b.tableau_folder(h["folder"]) if h.get("folder") else "", "path": h.get("folder") or "",
+                                      "order": min(order(t["name"], "c", l) for l in h["levels"])} for h in t.get("hierarchies", [])],
                            "desc": t.get("description") or ""})
         parts.append({"name": part["name"].split(" - ")[-1], "tables": tables})
     rec = blend.blend_receipt(ir, rep, [])
@@ -85,8 +93,11 @@ def _statuses(attrs):
 def scene(title, rows, cat, db, include_proposed=False):
     ir, rep = blend.build_ir(rows, cat, include_proposed)
     counts = {"approved": 0, "proposed": 0, "held": 0}
+    remapped = {"column:" + x.split(" -> ")[0] for x in rep.get("remapped", [])}
     for s, attrs in blend.current(rows).items():
         for a, r in attrs.items():
+            if s in remapped and a == "_state":
+                continue        # an approved remap settles the hold on the old name
             counts[r["status"]] += 1
     wit = None
     try:
@@ -122,6 +133,14 @@ def build(url, workdir):
     s3 = scene("The database changes: fct_claim.paid_amt is renamed", warm + new, cat2, db2)
     s3["drift"] = [{"subject": r["subject"], "attr": r["attr"], "status": r["status"], "note": r["note"]} for r in new]
     scenes.append(s3)
+    # a person approves the remap the drift check proposed: every field and measure that read paid_amt reads paid_amount
+    ok = [blend.row(r["subject"], r["attr"], r["value"], "person", "approved", "approved by a person", "2026-12-02T18:05:00Z")
+          for r in new if r["attr"] == "renamed_to"]
+    s4 = scene("A person approves the remap", warm + new + ok, cat2, db2)
+    s4["drift"] = s3["drift"]
+    s4["approved"] = [{"subject": r["subject"], "attr": r["attr"], "value": r["value"]} for r in ok]
+    s4["remapped"] = blend.build_ir(warm + new + ok, cat2)[1]["remapped"]
+    scenes.append(s4)
     catalog_view = []
     inferred = {r["subject"] for r in cold if r["subject"].startswith("relationship:") and r["origin"] == "inferred"}
     for t in cat["tables"]:

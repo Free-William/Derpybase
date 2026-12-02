@@ -107,6 +107,13 @@ def is_held(attrs):
     return bool(s and s["status"] == "held")
 
 
+def _position(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return float("inf")       # sorted() is stable: unplaced items keep the database's order, after placed ones
+
+
 def usable(r, include_proposed):
     return r["status"] == "approved" or (include_proposed and r["status"] == "proposed")
 
@@ -162,9 +169,9 @@ def propose(cat, prof_rows=(), db=None, learned_at=None):
                     out.append(row(s, "summarize", "none", "inferred", "proposed", "not additive", t0))
                 elif ADDITIVE.search(c["name"]) and is_fact:
                     p = prof["fields"].get("%s.%s" % (t["name"], c["name"]), {})
-                    neg = p.get("negative", 0)
+                    neg = p.get("negative", 0) or any(x.get("value", "").startswith("negative") for x in p.get("values", []))
                     out.append(row(s, "additivity", "additive", "inferred", "proposed",
-                                   "an amount or count on a fact table" + ("; %d negative values (adjustments?)" % neg if neg else ""), t0))
+                                   "an amount or count on a fact table" + ("; some negative values (adjustments?)" if neg else ""), t0))
                     out.append(row(s, "summarize", "sum", "inferred", "proposed", "additive", t0))
                     m = "measure:%s.%s_total" % (t["name"], c["name"])
                     out.append(row(m, "formula", "sum(%s.%s)" % (t["name"], c["name"]), "inferred", "proposed", "sum of an additive column", t0))
@@ -185,7 +192,7 @@ def propose(cat, prof_rows=(), db=None, learned_at=None):
                 note = "inferred: %s.%s has the name of %s's key" % (t["name"], c["name"], u["name"])
                 if db is not None:
                     o = dbc.orphans(db, t["name"], c["name"], u["name"], c["name"])
-                    note += "; %d orphan row%s (checked in the database)" % (o, "" if o == 1 else "s")
+                    note += "; %s orphan rows (checked in the database)" % dbc._guarded(o)
                 s = "relationship:%s.%s->%s.%s" % (t["name"], c["name"], u["name"], c["name"])
                 out.append(row(s, "cardinality", "many_to_one", "inferred", "proposed", note, t0))
     return out
@@ -201,6 +208,7 @@ def ir_rows(ir, origin="studio", learned_at=None, relation_of=None):
     def status(o):
         a = (o.get("derpy") or {}).get("approval")
         return "proposed" if a in ("proposed", "exploration", "draft") else "approved"
+    pos = iter(range(10, 100000, 10))     # the authored order, as rows: Tableau sorts by name unless told otherwise
     for t in ir["tables"]:
         tn = rel(t)
         s = "table:" + tn
@@ -214,6 +222,7 @@ def ir_rows(ir, origin="studio", learned_at=None, relation_of=None):
                 v = c.get(k)
                 if v not in (None, "", [], {}) and not (k == "format" and not isinstance(v, str)):
                     out.append(row(s, k, v, origin, st, learned_at=t0))
+            out.append(row(s, "position", next(pos), origin, st, learned_at=t0))
             if c.get("summarize") == "sum":
                 out.append(row(s, "additivity", "additive", origin, st, learned_at=t0))
             for k, v in (c.get("derpy") or {}).items():
@@ -228,6 +237,7 @@ def ir_rows(ir, origin="studio", learned_at=None, relation_of=None):
                 v = m.get(k)
                 if v not in (None, "", [], {}) and not (k == "format" and not isinstance(v, str)):
                     out.append(row(s, k, v, origin, st, learned_at=t0))
+            out.append(row(s, "position", next(pos), origin, st, learned_at=t0))
             for k, v in (m.get("derpy") or {}).items():
                 if v not in (None, "", [], {}):
                     out.append(row(s, "derpy." + k, v, origin, st, learned_at=t0))
@@ -322,6 +332,24 @@ def drift(rows, cat, learned_at=None):
                 s = "relationship:%s.%s->%s.%s" % (t["name"], fk["columns"][0], fk["ref_table"], fk["ref_columns"][0])
                 if "declared_fk" not in cur.get(s, {}):
                     out.append(row(s, "declared_fk", fk["name"], "db_fk", "approved", POLICY_DECLARED, t0))
+                card = cur.get(s, {}).get("cardinality")
+                if not card or card["status"] != "approved":
+                    out.append(row(s, "cardinality", "many_to_one", "db_fk", "approved", POLICY_DECLARED, t0))
+    # a rename looks like one described column gone and one new column of the same type in the same table: propose
+    # the remap, so a person can keep every field and measure that read it (Tableau's own field names stay put)
+    for t in cat["tables"]:
+        tn = t["name"]
+        gone = [s for s, a in cur.items() if s.startswith("column:%s." % tn) and s.split(".", 1)[1] not in live[tn]
+                and "renamed_to" not in a]
+        new = [c for c in t["columns"] if "column:%s.%s" % (tn, c["name"]) not in cur]
+        for s in gone:
+            dt = (cur[s].get("datatype") or {}).get("value")
+            same = [c for c in new if c["datatype"] == dt]
+            olds = [g for g in gone if (cur[g].get("datatype") or {}).get("value") == dt]
+            if dt and len(same) == 1 and len(olds) == 1:
+                out.append(row(s, "renamed_to", same[0]["name"], "inferred", "proposed",
+                               "same table, same type, and the only such pair: approve to keep every field and measure that read %s"
+                               % s.split(":", 1)[1], t0))
     return out
 
 
@@ -351,26 +379,40 @@ def build_ir(rows, cat, include_proposed=False):
             rep["held"].append({"subject": subject, "why": cur[subject]["_state"]["note"]})
             return True
         return False
+    live_cols = {(t["name"], c["name"]) for t in cat["tables"] for c in t["columns"]}
+    remap = {}          # (table, new column) -> old column, from approved renamed_to rows
+    for s, attrs in cur.items():
+        r = attrs.get("renamed_to")
+        if s.startswith("column:") and r and r["status"] == "approved":
+            tn, old = s.split(":", 1)[1].split(".", 1)
+            if (tn, r["value"]) in live_cols and (tn, old) not in live_cols:
+                remap[(tn, r["value"])] = old
+    old_to_new = {(tn, old): new for (tn, new), old in remap.items()}
     caption_of = {}
     ir = b.new_ir(cat["database"].get("dbname") or cat["database"].get("file") or "database",
                   origin={"kind": "blend", "database": cat["database"], "by": VERSION})
     tables_in = []
+    order_of = {}
     for t in cat["tables"]:
         s = "table:" + t["name"]
         if held(s):
             continue
         cap = val(s, "caption") or t["name"]
+        if cap in caption_of.values():          # two tables may not share a caption: the model names tables by it
+            cap = "%s (%s)" % (cap, t["name"])
         caption_of[t["name"]] = cap
         desc = val(s, "description")
         if t.get("comment"):
             rep["db_comments"].append(s)
             desc = (desc + "\n" if desc else "") + "Database comment: " + t["comment"]
         it = {"name": cap, "description": desc, "columns": [], "measures": [], "hierarchies": [],
-              "source": {"kind": "db", "tableau_relation": t["name"], "tableau_table": "[%s].[%s]" % (cat["database"].get("schema") or "public", t["name"]),
+              "source": {"kind": "db", "tableau_relation": t["name"], "tableau_table": "[%s].[%s]" % ((cat["database"].get("schema") or "public").replace("]", "]]"), t["name"].replace("]", "]]")),
                          "db_table": t["name"]}}
         for c in t["columns"]:
             s = "column:%s.%s" % (t["name"], c["name"])
-            if held(s):
+            if (t["name"], c["name"]) in remap:   # renamed in the database, remap approved: its old rows describe it
+                s = "column:%s.%s" % (t["name"], remap[(t["name"], c["name"])])
+            elif held(s):
                 continue
             col = {"name": c["name"], "source_column": c["name"], "datatype": c["datatype"]}
             described = False
@@ -398,11 +440,17 @@ def build_ir(rows, cat, include_proposed=False):
             if not described:
                 rep["bare"].append(s)
             it["columns"].append(col)
+            order_of[(t["name"], "c", c["name"])] = _position(val(s, "position"))
         tables_in.append((t, it))
         ir["tables"].append(it)
     # measures: approved formulas whose every column exists, isn't held, and is additive where the formula sums it
     held_cols = {(s.split(":", 1)[1].split(".", 1)[0], s.split(":", 1)[1].split(".", 1)[1])
-                 for s, a in cur.items() if s.startswith("column:") and is_held(a)}
+                 for s, a in cur.items() if s.startswith("column:") and is_held(a)} - set(old_to_new)
+
+    def remapped(f):
+        for (tn, old), new in old_to_new.items():
+            f = re.sub(r"\b%s\.%s(\s*\))" % (re.escape(tn), re.escape(old)), "%s.%s\\1" % (tn, new), f)
+        return f
     have = {(t["name"], c["name"]) for t, it in tables_in for c in it["columns"]}
     measures = {}
     for s, attrs in cur.items():
@@ -414,6 +462,10 @@ def build_ir(rows, cat, include_proposed=False):
         f = val(s, "formula")
         if f is None:
             continue
+        if tn not in caption_of:
+            rep["held"].append({"subject": s, "why": "its table %s isn't published" % tn})
+            continue
+        f = remapped(f)
         cols, tabs, _meas = formula_refs(f)
         gone = [c for c in cols if c in held_cols or c not in have] + [t for t in tabs if t not in caption_of]
         if gone:
@@ -421,14 +473,18 @@ def build_ir(rows, cat, include_proposed=False):
             rep["held"].append({"subject": s, "why": "reads %s, which is %s" % (".".join(g) if isinstance(g, tuple) else g,
                                                                                 "held" if g in held_cols else "not in the database")})
             continue
-        bad = [c for c in cols if re.search(r"\bsum\(\s*%s\.%s\s*\)" % (re.escape(c[0]), re.escape(c[1])), f)
-               and (cur.get("column:%s.%s" % c, {}).get("additivity") or {}).get("value") == "non-additive"]
+        def non_additive(c):
+            r = cur.get("column:%s.%s" % (c[0], remap.get(c, c[1])), {}).get("additivity")
+            return bool(r and usable(r, include_proposed) and r["value"] == "non-additive")
+        bad = [c for c in cols if re.search(r"\bsum\(\s*%s\.%s\s*\)" % (re.escape(c[0]), re.escape(c[1])), f) and non_additive(c)]
         if bad:
             rep["refused"].append({"subject": s, "why": "sums %s.%s, which is non-additive" % bad[0]})
             continue
         measures[(tn, mn)] = f
     # a measure that reads a held or refused measure is held too, until nothing changes
-    names = {mn for (_t, mn) in measures}
+    cap_of_m = {k: (lambda r: decode("caption", r["value"]) if r and usable(r, include_proposed) else None)(
+        cur["measure:%s.%s" % k].get("caption")) for k in measures}
+    names = {mn for (_t, mn) in measures} | {c for c in cap_of_m.values() if c}
     changed = True
     while changed:
         changed = False
@@ -438,6 +494,7 @@ def build_ir(rows, cat, include_proposed=False):
                 rep["held"].append({"subject": "measure:%s.%s" % k, "why": "reads [%s], which isn't published" % missing[0]})
                 del measures[k]
                 names.discard(k[1])
+                names.discard(cap_of_m.get(k))
                 changed = True
     by_table = {t["name"]: it for t, it in tables_in}
     for (tn, mn), f in sorted(measures.items()):
@@ -453,12 +510,24 @@ def build_ir(rows, cat, include_proposed=False):
         if derpy:
             m["derpy"] = derpy
         by_table[tn]["measures"].append(m)
+        order_of[(tn, "m", mn)] = _position(val(s, "position"))
+    # the authored order (position rows), then the database's order for anything nobody placed
+    for tn, it in by_table.items():
+        it["columns"].sort(key=lambda c, tn=tn: order_of[(tn, "c", c["name"])])
+        it["measures"].sort(key=lambda m, tn=tn: order_of[(tn, "m", m["name"])])
+    seq = sorted(order_of, key=lambda k: order_of[k])      # stable: unplaced items keep catalog order
+    ir["origin"]["field_order"] = [[caption_of[tn], kind, nm] for tn, kind, nm in seq if tn in by_table]
     for s, attrs in cur.items():
         if s.startswith("hierarchy:") and not held(s):
             tn, hn = s.split(":", 1)[1].split(".", 1)
             lv = val(s, "levels")
-            if lv and tn in by_table and all(l in {c["name"] for c in by_table[tn]["columns"]} for l in lv):
+            if not lv:
+                continue
+            lv = [old_to_new.get((tn, l), l) for l in lv]
+            if tn in by_table and all(l in {c["name"] for c in by_table[tn]["columns"]} for l in lv):
                 by_table[tn]["hierarchies"].append({"name": hn, "levels": lv, "folder": val(s, "folder")})
+            else:
+                rep["held"].append({"subject": s, "why": "a level or its table isn't published"})
     for s, attrs in cur.items():
         p = _parse_rel(s) if s.startswith("relationship:") else None
         if not p or held(s):
@@ -466,6 +535,7 @@ def build_ir(rows, cat, include_proposed=False):
         card = val(s, "cardinality")
         if card is None:
             continue
+        p = (p[0], old_to_new.get((p[0], p[1]), p[1]), p[2], old_to_new.get((p[2], p[3]), p[3]))
         if (p[0], p[1]) not in have or (p[2], p[3]) not in have:
             rep["held"].append({"subject": s, "why": "an end isn't published"})
             continue
@@ -473,8 +543,14 @@ def build_ir(rows, cat, include_proposed=False):
         ir["relationships"].append({"from_table": caption_of[p[0]], "from_column": p[1], "to_table": caption_of[p[2]],
                                     "to_column": p[3], "cardinality": card, "active": active, "cross_filter": "single",
                                     "role": val(s, "role")})
+        # the many side's key is hidden, as Tableau modellers do by hand: the dimension's own field is the one to use,
+        # so the pane doesn't list "Payer" twice (unless a row says otherwise)
+        fk = next((c for c in by_table[p[0]]["columns"] if c["name"] == p[1]), None)
+        if fk is not None and val("column:%s.%s" % (p[0], p[1]), "hidden") is None:
+            fk["hidden"] = True
+    remapped_subjects = {"column:%s.%s" % k for k in old_to_new}
     for s, attrs in cur.items():          # held subjects the database no longer has never reached a loop above
-        if is_held(attrs):
+        if is_held(attrs) and s not in remapped_subjects:
             rep["held"].append({"subject": s, "why": attrs["_state"]["note"]})
     # dedupe report entries (val() can be asked twice for the same row)
     for k in ("proposed", "held", "refused"):
@@ -486,6 +562,7 @@ def build_ir(rows, cat, include_proposed=False):
                 keep.append(x)
         rep[k] = keep
     rep["db_comments"] = sorted(set(rep["db_comments"]))
+    rep["remapped"] = ["%s.%s -> %s" % (tn, old, new) for (tn, old), new in sorted(old_to_new.items())]
     return ir, rep
 
 
@@ -499,46 +576,145 @@ def _rename(formula, caption_of):
 TABLEAU_CLASS = {"postgres": "postgres"}
 
 
-def tableau_connection(dbfacts):
+def tableau_connection(dbfacts, server=None):
     """The named connection Tableau Desktop saves for a live database source, without username or password:
     Desktop asks for them on open. SQLite has no built-in Tableau connector, so it's refused with the reason."""
     kind = dbfacts.get("kind")
     if kind not in TABLEAU_CLASS:
         raise ValueError("Tableau has no built-in connector for %s; publish from Postgres (SQL Server and Snowflake are next, "
                          "doc 19 T5), or use the CSV round trip (doc 14)" % kind)
-    name = "postgres." + b._uid("blend", dbfacts["server"], dbfacts["dbname"]).replace("-", "")[:28]
-    nc = ET.Element("named-connection", {"caption": dbfacts["server"], "name": name})
+    host, port = dbfacts["server"], dbfacts["port"]
+    if server:          # where Tableau should connect, when that isn't where DERPYBase read (a replica, a tunnel)
+        host, _, p = server.partition(":")
+        port = int(p) if p else 5432
+    name = "postgres." + b._uid("blend", host, dbfacts["dbname"]).replace("-", "")[:28]
+    nc = ET.Element("named-connection", {"caption": host, "name": name})
     ET.SubElement(nc, "connection", {"authentication": "username-password", "class": "postgres", "dbname": dbfacts["dbname"],
-                                     "odbc-native-protocol": "", "one-time-sql": "", "port": str(dbfacts["port"]),
-                                     "server": dbfacts["server"], "sslmode": "", "username": ""})
+                                     "odbc-native-protocol": "", "one-time-sql": "", "port": str(port),
+                                     "server": host, "sslmode": dbfacts.get("sslmode") or "", "username": ""})
     return ET.tostring(nc, encoding="unicode")
 
 
-_REMOTE_PG = {"smallint": "2", "integer": "3", "bigint": "20", "real": "4", "double precision": "5", "boolean": "11",
-              "date": "7", "text": "129"}
+_REMOTE_PG = {"smallint": "2", "integer": "3", "bigint": "20", "real": "4", "double precision": "5", "boolean": "11"}
 
 
-def to_live_tds(ir, cat):
+def to_live_tds(ir, cat, server=None):
     """{file name: .tds text}, one per Tableau data source part (a model with several facts is split, as the round
     trip does, doc 14 section 4). The connection is the team's database; nothing is extracted."""
-    ir = dict(ir, origin=dict(ir["origin"], tableau_connection=tableau_connection(cat["database"])))
-    native = {(t["name"], c["name"]): c["native"] for t in cat["tables"] for c in t["columns"]}
+    ir = dict(ir, origin=dict(ir["origin"], tableau_connection=tableau_connection(cat["database"], server)))
     out = {}
     for part in b.tableau_split(ir):
-        text = b.to_tds(part)
-        root = ET.fromstring(text)
-        for rec in root.iter("metadata-record"):
-            if rec.get("class") == "capability":      # the CSV reader's attributes don't belong on a database source
-                for at in rec.findall("attributes"):
-                    rec.remove(at)
-            elif rec.get("class") == "column":
-                parent = (rec.findtext("parent-name") or "").strip("[]")
-                nat = native.get((parent, rec.findtext("remote-name")), "")
-                code = _REMOTE_PG.get(nat) or ("131" if nat.startswith("numeric") else "129" if "char" in nat else None)
-                if code:
-                    rec.find("remote-type").text = code
+        root = ET.fromstring(b.to_tds(part))
+        _live_fixups(root, part, cat)
         out[b._safe_file(part["name"]) + ".tds"] = b._xml_text(root)
     return out
+
+
+def to_live_twb(ir, cat, server=None, witness=()):
+    """The hand-off: one workbook holding every data source part, live on the team's database, with one check sheet
+    per witness request. On the machine with Tableau: open it, compare the sheets with witness.json, then
+    Server > Publish Workbook (or Publish Data Source for each), or upload it through the web client. Nothing is
+    done in Tableau before that; everything before it happened here."""
+    ir = dict(ir, origin=dict(ir["origin"], tableau_connection=tableau_connection(cat["database"], server)))
+    cap = {t["source"]["db_table"]: t["name"] for t in ir["tables"]}
+    checks = []
+    for m, by in witness:
+        tn, _, cn = by.partition(".")
+        checks.append((m, "%s.%s" % (cap.get(tn, tn), cn)))
+    sheets = b.tableau_sheets(ir, checks) if checks else None
+    root = ET.fromstring(b.to_twb(ir, sheets=sheets))
+    for part, ds in zip(b.tableau_split(ir), root.find("datasources").findall("datasource")):
+        _live_fixups(ds, part, cat)
+    return b._xml_text(root)
+
+
+def _live_fixups(root, part, cat):
+    """What a live database source needs beyond the round trip's writer: no CSV reader attributes, Postgres remote
+    types, and the data pane in our order."""
+    native = {(t["name"], c["name"]): c["native"] for t in cat["tables"] for c in t["columns"]}
+    for rec in root.iter("metadata-record"):
+        if rec.get("class") == "capability":      # the CSV reader's attributes don't belong on a database source
+            for at in rec.findall("attributes"):
+                rec.remove(at)
+        elif rec.get("class") == "column":
+            parent = (rec.findtext("parent-name") or "").strip("[]")
+            nat = native.get((parent, rec.findtext("remote-name")), "")
+            code = _REMOTE_PG.get(nat) or ("131" if nat.startswith("numeric") else None)
+            if code:
+                rec.find("remote-type").text = code
+    data_pane_order(root, part)
+
+
+# How a drill path is named inside a folder: Tableau's schema allows type="drillpath" but publishes no example, so this
+# is the one guess in the data pane; BEAST-Claude's native check (TEST-STEPS BL-2) confirms or flips it.
+DRILLPATH_ITEM = "[%s]"
+
+
+def data_pane_order(ds, part):
+    """Tableau's data pane, in our order and as nested as its format allows (twb schema 2026.3):
+    - order: <layout dim-ordering="ordinal" measure-ordering="ordinal"> (Data Source Order instead of alphabetic) and a
+      custom <field-sort-info> listing every field in the authored order, so nobody types "01 " in front of a name;
+    - nesting: <folder> has no child folders, so a nested path reads "Cost / Paid"; a drill path can sit *inside* a
+      folder (folder-item type="drillpath"), which gives one real second level with its levels in order;
+    - folders are written in the order of their first field, for the Tableau versions that honour document order."""
+    names = b.tableau_names(part)
+    want_order = []
+    for tn, kind, nm in (part.get("origin") or {}).get("field_order", []):
+        if not any(t["name"] == tn for t in part["tables"]):
+            continue
+        want_order.append("[%s]" % (names.get((tn, nm)) if kind == "c" else b.tableau_measure_name(part, tn, nm)))
+    shown = {c.get("name"): c for c in ds.findall("column")
+             if c.get("caption") and c.get("hidden") != "true" and c.get("datatype") != "table"}
+    rank = {n: i for i, n in enumerate([n for n in want_order if n in shown] + [n for n in shown if n not in want_order])}
+    cols = sorted(shown.values(), key=lambda c: rank[c.get("name")])
+    lay = ds.find("layout")
+    if lay is not None:
+        lay.set("dim-ordering", "ordinal")
+        lay.set("measure-ordering", "ordinal")
+        fsi = ET.Element("field-sort-info", {"field-sort-order-type": "custom-order", "field-sort-order": "ascending"})
+        for c in cols:
+            ET.SubElement(fsi, "field-sort-custom-order", {"field": c.get("name")})
+        kids = list(ds)
+        ds.insert(kids.index(lay) + 1, fsi)
+    fc = next((e for e in ds if e.tag.endswith("folders-common")), None)
+    dp = ds.find("drill-paths")
+    paths = {p.get("name"): [f.text for f in p.findall("field")] for p in (dp if dp is not None else [])}
+    want = {}
+    for t in part["tables"]:
+        for h in t.get("hierarchies", []):
+            if h.get("folder") and h["name"] in paths:
+                want[h["name"]] = b.tableau_folder(h["folder"])
+    if want and fc is None:
+        fc = ET.Element(next((e.tag for e in ds if e.tag.endswith("drill-paths")), "drill-paths").replace("drill-paths", "folders-common"))
+        ds.insert(list(ds).index(dp) + 1, fc)
+    if fc is None:
+        return
+    for hn, fname in want.items():
+        f = next((f for f in fc.findall("folder") if f.get("name") == fname), None)
+        if f is None:
+            f = ET.SubElement(fc, "folder", {"name": fname})
+        ET.SubElement(f, "folder-item", {"name": DRILLPATH_ITEM % hn, "type": "drillpath"})
+
+    def first(f):
+        rs = [rank.get(it.get("name"), 1e9) if it.get("type") == "field" else
+              min([rank.get(x, 1e9) for x in paths.get(it.get("name")[1:-1] if DRILLPATH_ITEM == "[%s]" else it.get("name"), [])] or [1e9])
+              for it in f.findall("folder-item")]
+        return (min(rs or [1e9]), f.get("name"))
+    for f in fc.findall("folder"):
+        items = f.findall("folder-item")
+        for it in items:
+            f.remove(it)
+        items = [it for it in items if it.get("type") != "field" or it.get("name") in shown]   # hidden fields stay out
+        if not items:
+            fc.remove(f)
+            continue
+        for it in sorted(items, key=lambda it: (it.get("type") != "drillpath", rank.get(it.get("name"), 1e9))):
+            f.append(it)
+    folders = sorted(fc.findall("folder"), key=first)
+    for f in folders:
+        fc.remove(f)
+    for f in folders:
+        fc.append(f)
 
 
 # ------------------------------------------------------------------------------------------------ witness: by the database
@@ -554,7 +730,10 @@ def _measure(ir, name):
 def db_witness(db, ir, requests):
     """Expected results computed by the team's database, for each (measure, 'Table.column'): what a correct Tableau
     sheet must show. Every value of the grouping column appears, so a group with no eligible rows reads 'no eligible
-    result' rather than vanishing (Codex 929's states, minus 'partial': a plain warehouse has no holds)."""
+    result' rather than vanishing, and fact rows whose key is NULL or matches nothing appear as '(null)', as Tableau's
+    relationships show them. States: 'value', 'zero', 'no eligible result'; there's no 'partial', because a plain
+    warehouse carries no holds. Small-cell guard: a group built from fewer than SMALL_CELL fact rows is written as
+    'suppressed', never as its value."""
     dbname = {t["name"]: t["source"]["db_table"] for t in ir["tables"]}
     checks = []
     for mname, by in requests:
@@ -579,7 +758,9 @@ def db_witness(db, ir, requests):
                    "max": "MAX(f.%s)"}[node["op"]]
             if "%s" in agg:
                 agg = agg % dbc.qi(node["column"])
-            rows = db.query("SELECT %s AS g, %s AS v FROM %s f%s GROUP BY %s" % (key, agg, frel, join, key))
+            rows = db.query("SELECT %s AS g, %s AS v, COUNT(*) AS n FROM %s f%s GROUP BY %s" % (key, agg, frel, join, key))
+            for r in rows:
+                sizes[r["g"]] = min(sizes.get(r["g"], 10 ** 12), int(r["n"]))
             return {r["g"]: (None if r["v"] in (None, "") else float(r["v"])) for r in rows}
 
         def calc(node):
@@ -589,14 +770,21 @@ def db_witness(db, ir, requests):
                 a, c = calc(node["args"][0]), calc(node["args"][1])
                 return {g: (None if a.get(g) is None or not c.get(g) else a[g] / c[g]) for g in set(a) | set(c)}
             return leaf(node)
+        sizes = {}
         vals = calc(b.parse_formula(ir, m["formula"]))
+        if None in vals or None in sizes:
+            groups = list(groups) + [None]
         res = {}
-        for g in sorted(groups, key=lambda x: (x is None, str(x))):
+        for g in sorted(set(groups), key=lambda x: (x is None, str(x))):
             v = vals.get(g)
+            label = "(null)" if g is None else str(g)
+            if 0 < sizes.get(g, 0) < dbc.SMALL_CELL:
+                res[label] = {"value": None, "state": "suppressed (fewer than %d rows)" % dbc.SMALL_CELL}
+                continue
             if v is not None and node_is_count(m["formula"]):
                 v = int(v)
-            res[str(g)] = {"value": None if v is None else round(v, 10), "state": "no eligible result" if v is None
-                           else "confirmed zero" if v == 0 else "confirmed"}
+            res[label] = {"value": None if v is None else round(v, 10), "state": "no eligible result" if v is None
+                          else "zero" if v == 0 else "value"}
         checks.append({"measure": m.get("caption") or m["name"], "by": by, "results": res,
                        "sql_dialect": db.dialect})
     return {"by": VERSION, "database": dbc.safe_url(getattr(db, "_libpq", "")) if db.dialect == "postgres" else db.facts(),
@@ -683,6 +871,9 @@ def approve(path, subject, attr=None, who="person"):
     for a, r in cur.items():
         if (attr is None or a == attr) and r["status"] in ("proposed", "held"):
             new.append(dict(r, status="approved", origin=who, note="approved by %s" % who, learned_at=now()))
+            m = re.match(r"type changed from (\w+) to (\w+)$", r["note"]) if a == "_state" else None
+            if m:      # accepting a held type change accepts the new type, or the next drift check would hold it again
+                new.append(row(subject, "datatype", m.group(2), "catalog", "approved", "new type accepted by %s" % who))
     write_rows(new, path, append=True)
     return new
 
@@ -721,7 +912,7 @@ def cmd_drift(a):
     return new
 
 
-def publish(url, metadata, out, include_proposed=False, witness=()):
+def publish(url, metadata, out, include_proposed=False, witness=(), synthetic=False, tableau_server=None):
     os.makedirs(out, exist_ok=True)
     db = dbc.connect(url)
     cat = dbc.catalog(db)
@@ -729,21 +920,27 @@ def publish(url, metadata, out, include_proposed=False, witness=()):
     write_rows(new, metadata, append=True)
     rows = read_rows(metadata)
     ir, rep = build_ir(rows, cat, include_proposed=include_proposed)
-    files = to_live_tds(ir, cat)
+    ir["synthetic"] = bool(synthetic)     # invented data says so in every caption and receipt (doc 14)
+    files = to_live_tds(ir, cat, tableau_server)
+    files[b._safe_file(ir["name"]) + " - open me in Tableau.twb"] = to_live_twb(ir, cat, tableau_server, witness)
     for name, text in files.items():
-        open(os.path.join(out, name), "w", encoding="utf-8", newline="\n").write(text)
+        with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
     rec = blend_receipt(ir, rep, sorted(files))
-    json.dump(rec, open(os.path.join(out, "receipt.json"), "w"), indent=1)
-    open(os.path.join(out, "review.md"), "w").write(review_md(rows, rep, cat))
+    with open(os.path.join(out, "receipt.json"), "w") as f:
+        json.dump(rec, f, indent=1)
+    with open(os.path.join(out, "review.md"), "w") as f:
+        f.write(review_md(rows, rep, cat))
     wit = db_witness(db, ir, witness) if witness else None
     if wit:
-        json.dump(wit, open(os.path.join(out, "witness.json"), "w"), indent=1, default=str)
+        with open(os.path.join(out, "witness.json"), "w") as f:
+            json.dump(wit, f, indent=1, default=str)
     return {"ir": ir, "report": rep, "files": files, "receipt": rec, "witness": wit, "drift": new, "catalog": cat}
 
 
 def cmd_publish(a):
     w = [tuple(x.split("=", 1)) for x in a.witness or ()]
-    r = publish(a.url, a.metadata, a.out, a.include_proposed, w)
+    r = publish(a.url, a.metadata, a.out, a.include_proposed, w, a.synthetic, a.tableau_server)
     step(4, "drift", "live catalog", "%d rows appended" % len(r["drift"]), "held, not guessed")
     step(5, "publish", "approved rows", ", ".join(sorted(r["files"])) + ", receipt.json, review.md" + (", witness.json" if w else ""),
          "%d held and %d refused left out; %d proposals wait" % (len(r["report"]["held"]), len(r["report"]["refused"]),
@@ -769,7 +966,9 @@ def main(argv=None):
     pb.add_argument("metadata")
     pb.add_argument("out")
     pb.add_argument("--include-proposed", action="store_true")
-    pb.add_argument("--witness", nargs="*", help="MEASURE=Table.column")
+    pb.add_argument("--witness", nargs="+", action="extend", help="MEASURE=Table.column (repeat the flag or list several)")
+    pb.add_argument("--synthetic", action="store_true", help="the data is invented: say SYNTHETIC in every caption")
+    pb.add_argument("--tableau-server", help="host[:port] Tableau should connect to, when it isn't the host in URL")
     a = p.parse_args(argv)
     if a.cmd == "connect":
         cmd_connect(a)

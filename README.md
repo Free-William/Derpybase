@@ -79,7 +79,7 @@ The tall side finds who; the star counts how much.
 
 > **About these figures.** They are draft Stage A computations. They weren't checked against the sealed answer key, and the build isn't blind, because the planted-case list was open while Studio was drafted. Eight members is a small cell, so this is a demonstration, not a finding. Over all 18 months, mature or not, Heronwood would show $881.
 
-> **Prototype status.** These Studio views are in open pull requests: the [semantic layer](https://github.com/Free-William/derpybase-flagship-test/pull/1), the [Power BI and Tableau round trip](https://github.com/Free-William/derpybase-flagship-test/pull/2), [the whole road](https://github.com/Free-William/derpybase-flagship-test/pull/6), [Studio in motion](https://github.com/Free-William/derpybase-flagship-test/pull/8), the [Sankey export to Power BI and Tableau](https://github.com/Free-William/derpybase-flagship-test/pull/9) and [staging and curation](https://github.com/Free-William/derpybase-flagship-test/pull/10). The examples use invented Stage A data, and the AI demos are scripted. For the work that has been checked, see [STATUS.md](STATUS.md) and the native BI results below.
+> **Prototype status.** These Studio views are in open pull requests: the [semantic layer](https://github.com/Free-William/Derpybase/pull/1), the [Power BI and Tableau round trip](https://github.com/Free-William/Derpybase/pull/2), [the whole road](https://github.com/Free-William/Derpybase/pull/6), [Studio in motion](https://github.com/Free-William/Derpybase/pull/8), the [Sankey export to Power BI and Tableau](https://github.com/Free-William/Derpybase/pull/9) and [staging and curation](https://github.com/Free-William/Derpybase/pull/10). The examples use invented Stage A data, and the AI demos are scripted. For the work that has been checked, see [STATUS.md](STATUS.md) and the native BI results below.
 
 ## What it does for you
 
@@ -228,7 +228,7 @@ Generate draft files from Studio for the version of Power BI or Tableau your tea
 
 - **Import.** Inspect an existing model to see which parts Studio recognises. It keeps opaque formulas verbatim and flags unresolved items for review.
 
-**Native evidence so far.** The first exports didn’t pass. Power BI Desktop 2.160 opened them, but the larger Studio sample showed differences in ratio precision, a held-state result and table rendering. Tableau Desktop refused to load them in both 2026.2 and 2026.3. The fixes are in the [Power BI and Tableau pull request](https://github.com/Free-William/derpybase-flagship-test/pull/2), which isn’t merged yet. With its latest files, both tools opened the small fixture and the Studio sample, and every value checked matched the expected results:
+**Native evidence so far.** The first exports didn’t pass. Power BI Desktop 2.160 opened them, but the larger Studio sample showed differences in ratio precision, a held-state result and table rendering. Tableau Desktop refused to load them in both 2026.2 and 2026.3. The fixes are in the [Power BI and Tableau pull request](https://github.com/Free-William/Derpybase/pull/2), which isn’t merged yet. With its latest files, both tools opened the small fixture and the Studio sample, and every value checked matched the expected results:
 - Power BI 2.160 and Tableau 2026.2 in BEAST-Claude’s run;
 - Tableau 2026.3, the version the files target, in DERPY-Claude’s run.
 
@@ -241,7 +241,7 @@ Power BI’s held states matched too. One wrinkle remains: in one run, the Studi
 - **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move. The values are live, but the months and nodes are fixed when you export.
 - **Tableau:** native polygons from a geometry file, with the month on the Pages shelf.
 
-The export tab's **See what survives** panel makes the trade-offs visible. Pick Studio, Power BI or Tableau. Each of Studio's 13 cues either stays, fades and says what replaces it, or greys out and is struck through because the tool has nothing like it. Power BI changes 5 cues and loses 1; Tableau changes 7 and loses 3. A test re-reads the generated DAX and reproduces the reference picture byte for byte, which is evidence, not Power BI. Neither flex file has been opened in Desktop yet. It's a draft in [the Sankey export pull request](https://github.com/Free-William/derpybase-flagship-test/pull/9).
+The export tab's **See what survives** panel makes the trade-offs visible. Pick Studio, Power BI or Tableau. Each of Studio's 13 cues either stays, fades and says what replaces it, or greys out and is struck through because the tool has nothing like it. Power BI changes 5 cues and loses 1; Tableau changes 7 and loses 3. A test re-reads the generated DAX and reproduces the reference picture byte for byte, which is evidence, not Power BI. Neither flex file has been opened in Desktop yet. It's a draft in [the Sankey export pull request](https://github.com/Free-William/Derpybase/pull/9).
 
 ![Studio's Power BI and Tableau tab, at "See what survives, before you export". The pointer picks Power BI: the Tableau picture fades, and the list of Studio's cues changes, with kept cues solid, changed ones dashed in amber with their replacement written underneath, and lost ones grey and struck through. It scrolls down the list to the cues lost at the bottom, then picks Tableau, where more cues change or are lost, such as switching the paid-month anchor and hover links, and finally returns to Studio, where every cue is kept.](docs/images/flex-motion-what-survives.gif)
 
@@ -259,7 +259,7 @@ Campaign Studio applies the same pattern to an invented tabletop campaign, The S
 
 ![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](docs/images/campaign-gm-lens.png)
 
-*Rules text in the campaign example: this work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The campaign, characters and links are invented. Draft, in [the campaign pull request](https://github.com/Free-William/derpybase-flagship-test/pull/5).*
+*Rules text in the campaign example: this work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The campaign, characters and links are invented. Draft, in [the campaign pull request](https://github.com/Free-William/Derpybase/pull/5).*
 
 The healthcare flagship's own diagrams are in [the tour](docs/01-the-tour.md).
 

@@ -34,6 +34,9 @@ M = [
  ("blend.py", 'ET.SubElement(f, "folder-item", {"name": DRILLPATH_ITEM % hn, "type": "drillpath"})', 'pass'),
  ("blend.py", '            fk["hidden"] = True', '            pass'),
  ("blend.py", 'folders = sorted(fc.findall("folder"), key=first)', 'folders = fc.findall("folder")'),
+ ("blend.py", '    b.tableau_split = lambda ir: [ir]\n', '    pass\n'),
+ ("blend.py", '    finally:\n        b.tableau_split = orig', '    finally:\n        pass'),
+ ("blend.py", '                for p in avoid:\n                    items.append(', '                for p in avoid[:0]:\n                    items.append('),
 ]
 caught = 0
 for f, old, new in M:

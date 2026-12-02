@@ -6,5 +6,5 @@ Every module reads and writes rows, goes through the gate the kernel already has
 
 | Module | Kind | Blend or fill | Status |
 |---|---|---|---|
-| [bi-blend](bi-blend/README.md): T1, metadata on your database | metadata + target | Blend | Draft; 45 tests pass in a cloud container, files valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
+| [bi-blend](bi-blend/README.md): T1 and T1c, metadata on your database, several facts in one data source | metadata + target | Blend | Draft; 49 tests pass in a cloud container, files valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
 | [bi-improve](bi-improve/README.md): T1b, your Tableau semantic layer, improved | intake + metadata + target | Blend | Draft; 15 tests and 16 of 16 deliberate breaks caught in a cloud container, written file valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |

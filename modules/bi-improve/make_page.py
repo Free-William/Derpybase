@@ -40,9 +40,9 @@ def build():
     for i, r in enumerate(rows):
         if r["status"] == "proposed" and r["origin"] in ORIGINS:
             props.append({"seq": i, "subject": r["subject"], "attr": r["attr"], "value": blend.decode(r["attr"], r["value"]),
-                          "origin": r["origin"], "note": r["note"]})
+                          "origin": r["origin"], "note": r["note"], "kind": I.KINDS.get(r["attr"])})
     # the write-back, for real: everything approved, then the promise checked
-    I.approve_all(rp)
+    I.approve_all(rp, kinds=("captions", "descriptions", "pane", "hides"))     # the page shows hides too, marked
     out = os.path.join(tmp, "out")
     dest, rep = I.publish(tds, rp, out)
     with open(tds, encoding="utf-8") as f:

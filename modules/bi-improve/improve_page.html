@@ -85,7 +85,7 @@ header .sp{flex:1}
 .iss div:last-child{border-bottom:0}
 .iss .t{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .iss .z{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.iss .z.ok{color:var(--ok)} .iss .z.no{color:var(--prop)}
+.iss .z.ok{color:var(--ok)} .iss .z.no{color:var(--prop)} .iss .z.fl{color:#b7791f;font-size:10.5px;font-weight:700}
 .iss .ar{color:#bbb;text-align:center}
 svg.model text{font-family:var(--sans)}
 .ledger{font-size:11.5px}
@@ -166,7 +166,7 @@ const LOOP = [
   ['Pull it into Tableau', 'built', 'Open the one file on the machine with Tableau, or upload it through the web client, then publish. Tableau Desktop has opened the round trip\u2019s files; the live-database versions are with BEAST-Claude now.'],
 ];
 const ORIG = {derpybase: ['Our semantic layer', 'what DERPYBase holds for this database', 'var(--o-derpybase)'],
-              inferred: ['Plain rules', 'numbers become order, keys shown once', 'var(--o-inferred)'],
+              inferred: ['Plain rules', 'numbers become order, keys told apart', 'var(--o-inferred)'],
               fill: ['Filled in by an LLM', 'from fill.csv, by Claude', 'var(--o-fill)']};
 const SCENES = [
   {name: 'Today', on: []},
@@ -175,13 +175,14 @@ const SCENES = [
   {name: '+ an LLM fills the rest', on: ['derpybase', 'inferred', 'fill']},
 ];
 const LEDE = [
-  n => `A data source like most teams have: <em>${n.issues} things</em> make its data pane harder than it needs to be. Nothing in it is wrong; Tableau just can't say more.`,
+  n => `A data source like most teams have: <em>${n.issues} things</em> make its data pane harder than it needs to be. Most are what Tableau's format pushes teams into; one calculation adds up a ratio.`,
   n => `DERPYBase already holds a semantic layer for this database: <em>${n.fields} fields</em> get captions, meanings, folders and order from it, matched by the column each one reads.`,
-  n => `Plain rules do the rest of the tidying: number prefixes become an order, flat folders lose their numbers, each key shows once.`,
-  n => `Claude fills in what nobody had written, through the same rows a person would use. ${n.left ? `<em>${n.left} issues</em> left, each one named.` : `Nothing left in the way, and <em>every field name is the same</em>.`}`];
+  n => `Plain rules tidy the rest: number prefixes become an order, folders lose their numbers, a key listed twice is told apart.`,
+  n => `Claude writes what nobody had, through the same rows a person uses. ${n.left ? `<em>${n.left} ${n.left === 1 ? 'issue' : 'issues'}</em> left, each one named.` : (ISSUE_BEFORE['ratio summed'] ? `Left: one summed ratio, flagged on hover. ` : `Nothing left in the way. `) + `<em>Every field name is the same</em>.`}`];
 let S = 0, on = new Set(), view = 'tableau', hl = null;
 
-const PREFIX = /^\s*(\d{1,3})([a-z])?(?:[.)\-_:]\s*|\s+)(?=\S)/;
+// the same rule as improve.py: zero-padded ("01 Payer", "01b") or numbered like a list ("1. Measures"); "30 Day Readmits" is a name
+const PREFIX = /^\s*(?:0\d{0,2}[a-z]?(?:[.)\-_:]\s*|\s+)|\d{1,3}[a-z]?[.)]\s*)(?=\S)/;
 const RAW = /^[a-z][a-z0-9_]*$/;
 function state(origins) {
   const st = {}, drills = D.drills.map(d => ({...d, folder: null}));
@@ -213,9 +214,11 @@ function metrics(S0, any) {
     foldered: vis.filter(f => S0.st[f.name].folder && !PREFIX.test(S0.st[f.name].folder) && !/^zz/i.test(S0.st[f.name].folder) || inDrill.has(f.name)).length,
     placed: vis.filter(f => S0.st[f.name].position != null).length,
     dupes: caps.length - new Set(caps).size,
-    keysTwice: D.relationships.filter(([a, b]) => !S0.st[a]?.hidden && !S0.st[b]?.hidden).length,
+    keysTwice: D.relationships.filter(([a, b]) => !S0.st[a]?.hidden && !S0.st[b]?.hidden && col(a) === col(b) && cap(byName(a)) === cap(byName(b))).length,
   };
 }
+const byName = n => D.fields.find(f => f.name === n) || {name: n};
+const col = n => (byName(n).reads || '').split('.').pop();
 function issuesAfter(S0) {
   const m = metrics(S0), vis = D.fields.filter(f => !S0.st[f.name].hidden);
   const folders = new Set(vis.map(f => S0.st[f.name].folder).filter(Boolean));
@@ -231,7 +234,7 @@ function issuesAfter(S0) {
   };
 }
 const BEFORE = state(new Set());
-const ISSUE_BEFORE = issuesAfter(BEFORE);
+const ISSUE_BEFORE = D.issues;      // counted by improve.py itself
 
 function renderScenes() {
   $('#scenes').innerHTML = SCENES.map((s, i) => `<button data-s="${i}" class="${i===S?'on':''}"><b>${i+1}</b>${s.name}</button>`).join('');
@@ -270,7 +273,7 @@ function paneAfter(S1) {
   const row = (f, depth) => {
     const g = glyph(f), s = st[f.name], by = Object.values(s.by)[0];
     const raw = !s.caption;
-    return `<div class="fld${by ? ' chg' : ''}" style="padding-left:${16 + depth * 14}px;${by ? `--c:${ORIG[by][2]}` : ''}" data-f="${esc(f.name)}"><span class="g ${g[0]}">${g[1]}</span><span class="c${raw ? ' raw' : ''}">${esc(cap(f))}</span></div>`;
+    return `<div class="fld${by ? ' chg' : ''}" style="padding-left:${Math.max(30, 16 + depth * 14)}px;${by ? `--c:${ORIG[by][2]}` : ''}" data-f="${esc(f.name)}"><span class="g ${g[0]}">${g[1]}</span><span class="c${raw ? ' raw' : ''}">${esc(cap(f))}</span></div>`;
   };
   const drillRow = (d, depth) => `<div class="drill" style="padding-left:${16 + depth * 14}px">⋔ ${esc(d.name)}</div>` +
     d.levels.map(l => D.fields.find(f => f.name === l)).filter(Boolean).map(f => row(f, depth + 1)).join('');
@@ -281,7 +284,7 @@ function paneAfter(S1) {
     const at = n => { let g = groups.find(x => x.n === n); if (!g) groups.push(g = {n, items: [], o: 1e12}); return g; };
     S1.drills.forEach(d => { const f0 = D.fields.find(f => f.name === d.levels[0]); const g = at(flat(d.folder)); const o = f0 ? (anyPos ? ord(f0) : 0) : 0; g.items.push({d, o}); g.o = Math.min(g.o, o); });
     vis.filter(f => !inDrill.has(f.name)).forEach(f => { const g = at(flat(st[f.name].folder)); const o = anyPos ? ord(f) : 0; g.items.push({f, o}); g.o = Math.min(g.o, o); });
-    groups.sort((a, b) => (a.n === '') - (b.n === '') || (anyPos ? a.o - b.o : a.n.localeCompare(b.n)));
+    groups.sort((a, b) => (a.n === '') - (b.n === '') || a.n.localeCompare(b.n));     // Desktop lists folders A to Z, always
     for (const g of groups) {
       h += `<div class="fold${PREFIX.test(g.n) || /^zz/i.test(g.n) ? ' bad' : ''}">${esc(g.n || 'Not in a folder')}</div>`;
       g.items.sort((a, b) => (!a.d) - (!b.d) || (a.f && b.f ? sorter(a.f, b.f) : 0)).forEach(x => h += x.d ? drillRow(x.d, 1) : row(x.f, 1));
@@ -330,11 +333,11 @@ function renderMid() {
   const counts = {};
   D.props.forEach(p => counts[p.origin] = (counts[p.origin] || 0) + 1);
   const fieldsBy = o => new Set(D.props.filter(p => p.origin === o && p.subject.startsWith('field:')).map(p => p.subject)).size;
-  const toggles = Object.entries(ORIG).map(([k, [l, s, c]]) => `<button class="tg${on.has(k) ? ' on' : ''}" data-o="${k}" style="--c:${c}"><span class="box">${on.has(k) ? '✓' : ''}</span><div class="n">${fieldsBy(k)}</div><div class="l">${l}</div><div class="s">${counts[k] || 0} proposals · ${s}</div></button>`).join('');
-  const cov = [['Readable caption', 'readable'], ['Says what it is on hover', 'described'], ['In a folder that means something', 'foldered'], ['Placed in your order', 'placed']]
+  const toggles = Object.entries(ORIG).map(([k, [l, s, c]]) => `<button class="tg${on.has(k) ? ' on' : ''}" data-o="${k}" style="--c:${c}"><span class="box">${on.has(k) ? '✓' : ''}</span><div class="n">${fieldsBy(k)}</div><div class="l">${l}</div><div class="s">${fieldsBy(k) === 1 ? 'field' : 'fields'} · ${counts[k] || 0} proposals · ${s}</div></button>`).join('');
+  const cov = [['Readable caption', 'readable'], ['Says what it is on hover', 'described'], ['In a folder that means something', 'foldered'], ['Placed in your order (in each folder)', 'placed']]
     .map(([l, k]) => `<div class="cv"><span>${l}</span><span class="bars"><i class="b" style="width:${100 * b[k] / b.total}%"></i><i class="a" style="width:${100 * a[k] / a.total}%"></i></span><span class="n">${b[k]} → <b>${a[k]}</b> / ${a.total}</span></div>`).join('');
   const IA = issuesAfter(S1);
-  const iss = Object.entries(ISSUE_BEFORE).filter(([k, v]) => v).map(([k, v]) => `<div><span>${esc(k)}</span><span class="t">${v}</span><span class="ar">→</span><span class="z ${IA[k] ? 'no' : 'ok'}">${IA[k] || '✓'}</span></div>`).join('');
+  const iss = Object.entries(ISSUE_BEFORE).filter(([k, v]) => v).map(([k, v]) => `<div><span>${esc(k)}</span><span class="t">${v}</span><span class="ar">→</span>${k === 'ratio summed' && !IA[k] ? '<span class="z fl" title="a caveat in its description; changing the formula is the team\'s call">flagged</span>' : `<span class="z ${IA[k] ? 'no' : 'ok'}">${IA[k] || '✓'}</span>`}</div>`).join('');
   $('#mid').innerHTML = `
     <div class="toggles">${toggles}</div>
     <div class="card"><div class="ch"><b>Coverage</b><span class="s">grey today, green after what's approved</span><span class="r">${a.total} fields shown · ${b.total - a.total} keys hidden</span></div><div class="cov">${cov}</div></div>
@@ -358,7 +361,7 @@ function model(S1) {
   let s = `<svg class="model" viewBox="0 0 ${W} ${H}" width="100%" height="${H}">`;
   for (const [x, y] of D.relationships) {
     const [a, b] = [pos[tableOf(x)], pos[tableOf(y)]]; if (!a || !b) continue;
-    const twice = !S1.st[x].hidden && !S1.st[y].hidden;
+    const twice = !S1.st[x].hidden && !S1.st[y].hidden && col(x) === col(y) && (S1.st[x].caption || x) === (S1.st[y].caption || y);
     s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${twice ? '#e0a49c' : '#b9b5ab'}" stroke-width="1.5" ${twice ? 'stroke-dasharray="3 3"' : ''}/>`;
     const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     s += `<circle cx="${m[0]}" cy="${m[1]}" r="4" fill="${twice ? 'var(--held)' : 'var(--ok)'}"><title>${twice ? 'key shown twice' : 'key shown once'}: ${esc(x)} = ${esc(y)}</title></circle>`;
@@ -381,10 +384,12 @@ function renderLedger() {
   const f = D.fields.find(x => x.name === name);
   const ps = D.props.filter(p => p.subject === 'field:' + name);
   const theirs = [['caption', f.caption], ['description', f.desc], ['folder', f.folder]].filter(x => x[1]);
-  const val = v => typeof v === 'object' ? Object.entries(v).slice(0, 3).map(([k, x]) => `${k}=${x}`).join(', ') : String(v);
+  const ranks = D.props.filter(p => p.attr === 'position').map(p => +p.value).sort((a, b) => a - b);
+  const nth = n => { const i = ranks.indexOf(+n) + 1, s = (i % 100 >= 11 && i % 100 <= 13) ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[i % 10] || 'th'); return `${i}${s} in the data pane`; };
+  const val = (v, a) => a === 'position' ? nth(v) : a === 'hidden' ? 'hidden, once no workbook uses it' : typeof v === 'object' ? Object.entries(v).slice(0, 3).map(([k, x]) => `${k}=${x}`).join(', ') : String(v);
   el.innerHTML = `<div class="ch"><b style="font-family:var(--mono)">[${esc(name)}]</b><span class="s">reads ${esc(f.reads)}</span><span class="r">hover any field</span></div><div class="ledger">${
     theirs.map(([a, v]) => `<div class="lrow"><span><span class="chip theirs">yours today</span></span><span class="a">${a}</span><span class="v">${esc(v)}</span></div>`).join('') +
-    ps.map(p => `<div class="lrow" style="opacity:${on.has(p.origin) ? 1 : .55}"><span><span class="chip" style="--c:${ORIG[p.origin][2]}">${on.has(p.origin) ? 'approved' : 'proposed'}</span></span><span class="a">${esc(p.attr)}</span><span class="v" title="${esc(p.note)}">${esc(val(p.value))}</span></div>`).join('') ||
+    ps.map(p => `<div class="lrow" style="opacity:${on.has(p.origin) ? 1 : .55}"><span><span class="chip" style="--c:${ORIG[p.origin][2]}">${on.has(p.origin) ? 'approved' : 'proposed'}</span></span><span class="a">${esc(p.attr)}</span><span class="v" title="${esc(p.note)}">${esc(val(p.value, p.attr))}</span></div>`).join('') ||
     '<div class="hint">Nothing proposed for this field.</div>'}</div>`;
 }
 
@@ -397,7 +402,7 @@ function renderLede() {
 
 function renderWitness() {
   const w = D.witness;
-  $('#witness').innerHTML = `<span class="ok">${w.violations.length ? '✗' : '✓'}</span><span><b>${w.names} of ${w.of}</b> field names kept</span><span><b>${w.calcs}</b> calculations untouched</span><span>connection and relationships untouched</span><span>same file name, so republishing replaces it</span><span class="src">Written back for real by improve.py (${esc(D.by)}) with every proposal approved; ${w.changed} fields changed. Invented data.</span>`;
+  $('#witness').innerHTML = `<span class="ok">${w.violations.length ? '✗' : '✓'}</span><span><b>${w.names} of ${w.of}</b> field names kept</span><span><b>${w.calcs}</b> calculations untouched</span><span>connection and relationships untouched</span><span>publish under the same data source name, Overwrite on; Server keeps the old revision</span><span class="src">Written back for real by improve.py (${esc(D.by)}) with every proposal approved, hides included (the change note asks for a workbook check first); ${w.changed} fields changed. Invented data.</span>`;
 }
 
 function renderLoop() {

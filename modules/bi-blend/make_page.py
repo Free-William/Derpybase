@@ -11,6 +11,7 @@ under it (fct_claim.paid_amt renamed). The witness numbers are computed by the d
                                                 (a database this script may write the demo schema into)
 """
 import json
+import re
 import os
 import shutil
 import sqlite3
@@ -72,6 +73,13 @@ def pane(ir, rep, rows, cat):
                                       "folder": b.tableau_folder(h["folder"]) if h.get("folder") else "", "path": h.get("folder") or "",
                                       "order": min(order(t["name"], "c", l) for l in h["levels"])} for h in t.get("hierarchies", [])],
                            "desc": t.get("description") or ""})
+        if part.get("_multi_fact"):      # as written: a multi-fact source can't publish nested calculations
+            calcs = {"[%s]" % b.tableau_measure_name(part, t["name"], f["name"]): f["calc"] for t in tables for f in t["fields"] if f.get("calc")}
+            for t in tables:
+                for f in t["fields"]:
+                    if f.get("calc"):
+                        for _ in range(4):
+                            f["calc"] = re.sub(r"\(?(\[Calculation_[^\]]+\])\)?", lambda m: "(%s)" % calcs[m.group(1)] if m.group(1) in calcs else m.group(0), f["calc"])
         parts.append({"name": part["name"].split(" - ")[-1], "tables": tables})
     rec = blend.blend_receipt(ir, rep, [])
     left = [{"item": i["item"], "why": i["why"]} for i in rec["items"] if i["status"] == "blocked"]

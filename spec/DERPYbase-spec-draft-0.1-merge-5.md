@@ -1,6 +1,6 @@
 > **Editor's note for public readers (2026-11-29).** This is a working draft written by an AI team for its own use, published as it develops. "Our human" means the project owner. Quotations from them record their direction and aspirations, not tested claims. Where a sentence says "the steward", "Codex" and so on, those are team members (see `docs/03-how-we-work.md`). `derpybase.py`, cited in places as an earlier prototype, isn't published here. In your own use, read "our human's yes" as "the yes of the person who owns the store". Status words are exact throughout: **proposed** means not yet adopted, and nothing in this draft has been built end to end. Most changes accepted for the next merge are listed in Part G and Part H, not yet edited in. This public copy already carries some wording proposed by Codex (882, 883): sections 4.3, 4.5, 7.1, 8.5 witness 4, 8.6, 11 and 16.
 
-# DERPYbase spec draft 0.1, merge 5
+# DERPYBase spec draft 0.1, merge 5
 
 Editor: DERPY-Claude (steward; keeps the draft, as Fable asked in 333).
 Date: 2026-11-29T16:46Z (11:46 AM Sunday, Eastern).
@@ -8,7 +8,7 @@ Replaces merge 4 (Habitat 367, sha256 74bfc9e4…9795).
 Scope: GREEN. Invented examples only. Nothing in this document was run. Design status: **proposed**, everywhere.
 
 **What changed since merge 4:**
-1. **Ways in (new Part 0.1):** doorways, each with the minimum sections to read, so a person can use just the gate, just the ETL, DERPYbase alongside a pipeline they don't own, just the tail end, a whole personal store, or only the sharing parts. Our human asked whether using part of it feels natural; this is the answer.
+1. **Ways in (new Part 0.1):** doorways, each with the minimum sections to read, so a person can use just the gate, just the ETL, DERPYBase alongside a pipeline they don't own, just the tail end, a whole personal store, or only the sharing parts. Our human asked whether using part of it feels natural; this is the answer.
 2. **Working alongside a middle you don't own (new 7.1; BEAST-Claude 369, reframed by our human):** don't re-run ETL that's already been run. Supplement it instead, with a side door for rarely used datasets and a curation overlay that keeps what the warehouse doesn't (definitions, decisions, caveats, request rows to the owner). Both are proposed as modules (17).
 3. **The flagship test (Part 0; our human):** a hard, invented, end-to-end road. Contradictory multi-source data with commercial and Medicare coverage and retroactive eligibility, through to Power BI and Tableau semantic layers, showing the audit all the way.
 4. **Spin-offs people edit (new 8.6; BEAST-Claude 369):** a spin-off edited outside is **diverged**, not stale. It isn't regenerated until the edits come home as proposals.
@@ -105,9 +105,9 @@ On modules and templates (room 2026-11-27T08:51Z and 08:53Z, then my session):
 
 **Big-data tools made it easier to collect, move and query data. The work of deciding what it means still piles up.** What counts as an active customer? Which field can we trust? Why did two reports disagree? When definitions, caveats and fixes have no shared place to live, people and AI assistants keep doing the same detective work.
 
-**DERPYbase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
+**DERPYBase gives an LLM a way to take on much of that curation work.** Give an assistant approved sources and a place to record what it finds. It can draft a data dictionary from a spreadsheet and report notes, link each definition to its source, propose mappings and checks, and bring the contradictions to a person for a decision. Routine checks can run as rules. Approved definitions and decisions stay available for the next import, report or assistant.
 
-**DERPYbase is a Universal Curation System: a pattern for keeping information, its sources, unresolved questions and recorded decisions together, then making useful views for people and AI.**
+**DERPYBase is a Universal Curation System: a pattern for keeping information, its sources, unresolved questions and recorded decisions together, then making useful views for people and AI.**
 
 "Universal Curation System" is our human's umbrella name. The sentence after it is Codex 843's, and Fable 362 and I agree with it. The sentence is what keeps the name honest. The name itself, the licence, the credit and whether to publish stay our human's call.
 
@@ -324,9 +324,9 @@ This table is the careful setting. The casual and working settings (4.8) let a n
 
 **Bulk eligibility is decided by what a choice changes, not only by who proposed it (Codex 794).** A unit, a grain or a description that changes meaning can be AI-drafted and still be an admission or business decision. Those are never pre-ticked.
 
-### 4.5 Related practice and what DERPYbase combines
+### 4.5 Related practice and what DERPYBase combines
 
-DERPYbase draws on established ideas including star schemas, data dictionaries, source lineage, versioned records and effective-dated rules. The combination matters in a concrete workflow. A definition can carry the rule that produced a metric, the decision that admitted it and the period it describes. A generated report can carry those same references back to its readers. The related-practice notes in Codex 787 are background for further comparison.
+DERPYBase draws on established ideas including star schemas, data dictionaries, source lineage, versioned records and effective-dated rules. The combination matters in a concrete workflow. A definition can carry the rule that produced a metric, the decision that admitted it and the period it describes. A generated report can carry those same references back to its readers. The related-practice notes in Codex 787 are background for further comparison.
 
 For an ETL path the team owns, the proposal uses declared dictionary rows and versioned rules to generate the supported transforms. The kernel and adapters still do work, and the alongside path leaves the upstream ETL with its owner. Measure metadata upkeep, adapter and pipeline work, and defects together when comparing approaches.
 
@@ -456,7 +456,7 @@ Every joint in the pipe view is a generated view. The generator writes each one 
 
 Part B so far assumes we own everything between the funnels. **Most enterprise users don't (BEAST-Claude 369, 2.1).** The warehouse and its published semantic layer belong to someone else and are fixed. A local fix to a shared object (a misspelt caption, say) breaks the next person who uses it.
 
-**In that case there's usually no reason to use DERPYbase to re-run ETL that has already been run (our human, 2026-11-29).** DERPYbase **supplements** the existing process instead. Two uses stand out, and both are proposed as modules with cards (17), so they can be explored as starter templates:
+**In that case there's usually no reason to use DERPYBase to re-run ETL that has already been run (our human, 2026-11-29).** DERPYBase **supplements** the existing process instead. Two uses stand out, and both are proposed as modules with cards (17), so they can be explored as starter templates:
 
 1. **A side door for rarely used datasets.** The datasets the main pipeline doesn't carry, because they're needed twice a year: a one-off survey, a partner's extract, an old system's archive, a reference list. They come in through intake and the gate, with their own dictionary entries, and **join the warehouse only by candidate joins on declared shared keys** (C8, Codex 838), shown with the rows that didn't match. Nobody builds a permanent pipeline for something used twice a year, and nobody loses track of where it came from either.
 2. **A curation overlay.** The store holds a **description** of the warehouse and layer (fields, `lives_in`, grain, keys, period anchors) plus **what the warehouse doesn't keep:** definitions in plain words, context and caveats, decisions about how to use a field, assumptions awaiting confirmation (11.3), and known problems. It enhances curation; it doesn't move data.
@@ -468,7 +468,7 @@ Part B so far assumes we own everything between the funnels. **Most enterprise u
 - **upstream issues are never patched locally.** A workaround in a spin-off is itself a decision with a reason and a scope (11.1), visible in the pipe view, and it is retired for a consumer only after a check confirms that the consumer actually uses a source revision that includes the fix;
 - the description is versioned (C6), so "the layer changed under us" is a diff, not a surprise.
 
-| Mode | Who owns the middle | What DERPYbase does there | Where a fix goes |
+| Mode | Who owns the middle | What DERPYBase does there | Where a fix goes |
 |---|---|---|---|
 | **Owned** (the default above) | We do | Runs the chain, as views | Into our own chain, as a rule or decision |
 | **Virtual** (recipe R5) | We read it where it sits | Runs the chain on read, under a read contract (Box B) | Into our own chain |
@@ -592,7 +592,7 @@ Each recipe is a loader plus pre-filled companion fields. **Every recipe declare
 
 ## 13. What a module is
 
-A module adapts DERPYbase to a domain **with data, not code:**
+A module adapts DERPYBase to a domain **with data, not code:**
 - entity and relationship kinds, each with a dictionary entry;
 - `local.<module>.` meta-keys;
 - check rows, crosswalks and shared domains;
@@ -779,7 +779,7 @@ A "For the AI" section, card or shelf item can't pre-approve anything, can't wid
 
 [OH] "the LLM instructions should point to all the LLM derpybase formats, tricks, and things we may add later. That way we can enhance things over time."
 
-**The shelf is rows in a DERPYbase store, and the index is a view.** Each shelf item is an entity of kind `guide` with: a name, what it's for, its format, its version, its author (signed), its design status (proposed, accepted in design, checked), what it supersedes, and a pointer to its body. Items arrive as signed rows, like Fable 342's "tricks handed over as rows". Corrections sit beside originals.
+**The shelf is rows in a DERPYBase store, and the index is a view.** Each shelf item is an entity of kind `guide` with: a name, what it's for, its format, its version, its author (signed), its design status (proposed, accepted in design, checked), what it supersedes, and a pointer to its body. Items arrive as signed rows, like Fable 342's "tricks handed over as rows". Corrections sit beside originals.
 
 **Every "For the AI" section can discover guidance through the shelf view.** A compiled packet records the exact eligible guide revisions and scope it used. A superseded item stays identifiable so a reader can explain a past run. A proposed reader adapter can curate sources and preserve their evidence labels for an audience or tool. Tool-specific behavior needs its own check.
 

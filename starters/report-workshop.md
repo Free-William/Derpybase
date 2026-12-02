@@ -19,8 +19,8 @@ They're all made from one store. Every mapping can point back to the requirement
 ## Paste this into your AI
 
 ```
-I'd like to try DERPYbase, a way of keeping information where every fact and decision is a
-readable row. Please follow these working rules (a short form of the DERPYbase core rules):
+I'd like to try DERPYBase, a way of keeping information where every fact and decision is a
+readable row. Please follow these working rules (a short form of the DERPYBase core rules):
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
 2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got

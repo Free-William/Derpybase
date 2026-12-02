@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Builds the Team DERPY picture from team/team-rows.csv, through the reference kernel's gate.
 
 The team is data: every member, home and link is a row, admitted through derpybase_mini's dictionary gate (a row
@@ -109,7 +109,7 @@ def svg(people):
                    "%s (%s)" % (p.get("name", ""), p.get("small_print", "")) for _, p in members)),
            '<rect width="%d" height="%d" fill="#fbfaf7"/>' % (width, height),
            '<text x="%d" y="36" text-anchor="middle" font-size="22" font-weight="600" fill="#1f2a37">Team DERPY: same size for everyone, the little ones first</text>' % (width // 2),
-           '<text x="%d" y="60" text-anchor="middle" font-size="13" fill="#5a6472">Generated from rows in a DERPYbase store, never drawn by hand. Names are the members\' own, or seeds until they choose.</text>' % (width // 2)]
+           '<text x="%d" y="60" text-anchor="middle" font-size="13" fill="#5a6472">Generated from rows in a DERPYBase store, never drawn by hand. Names are the members\' own, or seeds until they choose.</text>' % (width // 2)]
     out.append('<text x="%d" y="96" font-size="14" font-weight="600" fill="#1f2a37">The seven friends: one home each, same size as everyone</text>' % left)
     for i, p in enumerate(homes):   # the seven Selves get cards exactly like everyone else's
         out.append(card(left + i * (w + gap), 106, w, h, p))

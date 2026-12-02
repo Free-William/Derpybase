@@ -1,4 +1,6 @@
-# Status, honestly (updated 2026-11-30, UTC)
+# Status, honestly (updated 2026-12-01, UTC)
+
+**Version 0.5**, 2026-12-01: the repository as published on `master` that day, tagged `v0.5`. Work still in open pull requests isn’t part of it. The rows below are unchanged from 2026-11-30.
 
 The team uses an **evidence ladder**: proposed → built → run → checked independently (on a copy, or against the real source) → opened and read in the target tool. Every row below says how far its item has got, who checked it, and how far that check reached.
 

@@ -28,8 +28,9 @@
 .dfv .dfv-kpi.click{cursor:pointer}.dfv .dfv-kpi.click:hover{border-color:#c9c6f2}
 .dfv .dfv-kpi.on{border-color:var(--dfv-acc);box-shadow:0 0 0 2px #e3e0ff}
 .dfv .dfv-stage{position:relative;background:var(--dfv-panel);border:1px solid var(--dfv-line);border-radius:14px;overflow:hidden;touch-action:pan-y}
-.dfv canvas{display:block;width:100%}
-.dfv .dfv-row{display:flex;gap:10px;align-items:flex-end}.dfv .dfv-clock{margin-left:auto;text-align:right;min-width:150px;flex:none}
+.dfv canvas{display:block;width:100%;max-width:100%}
+.dfv{min-width:0;max-width:100%}
+.dfv .dfv-row{display:flex;gap:10px;align-items:flex-end}.dfv .dfv-clock{margin-left:auto;text-align:right;min-width:150px;max-width:205px;flex:none}
 .dfv .dfv-clock b{display:block;font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .dfv .dfv-clock span{font-size:11px;color:var(--dfv-muted)}
 .dfv .dfv-time{position:relative;background:var(--dfv-panel);border:1px solid var(--dfv-line);border-radius:12px;padding:6px 10px 4px 46px;user-select:none}
@@ -61,6 +62,7 @@
 .dfv .dfv-qn{font-size:11px;color:var(--dfv-muted);margin-top:3px;min-height:15px}
 .dfv .dfv-fin{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:390px;max-width:calc(100% - 24px);background:rgba(255,255,255,.97);border:1px solid var(--dfv-line);border-radius:14px;box-shadow:0 18px 50px rgba(20,20,40,.18);padding:12px 14px;opacity:0;pointer-events:none;transition:opacity .5s}
 .dfv .dfv-fin.on{opacity:1;pointer-events:auto}
+.dfv .dfv-fin.off{transition:none}
 .dfv .dfv-fin .dfv-x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:16px;color:var(--dfv-muted);line-height:1}
 .dfv.dfv-thin .dfv-fin{top:auto;bottom:8px;transform:none;left:8px;right:8px;width:auto;max-width:none}
 .dfv-tip.on{display:block}
@@ -124,9 +126,10 @@
     };
     // per-item render state
     const R = items.map((it, i) => ({ it, i, x: 0, y: 0, z: -1, from: null, fu: 0, r: 2.5, col: '#999', seen: false, k: 0, lz: null }));
-    let L = null, Z = [], ZI = {}, W0 = 1000, H0 = 560, TR = [], morph = 0;
+    let L = null, Z = [], ZI = {}, W0 = 1000, H0 = 560, TR = [], morph = 0, drawn = false;
     function applyLayout(animate) {
-      const base = LAYOUTS.find(l => l.id === S.layout) || BASE;
+      let base = LAYOUTS.find(l => l.id === S.layout) || BASE;
+      if (S.narrow && base.wideOnly) { base = BASE; S.layout = BASE.id; }
       L = S.narrow && base.narrow ? { ...base.narrow, id: base.id, label: base.label, key: base.id + ':narrow' } : { ...base, key: base.id };
       Z = L.zones.map(z => ({ ...z })); ZI = {}; Z.forEach((z, i) => ZI[z.id] = i);
       W0 = L.width || 1000; H0 = L.height || 560;
@@ -146,7 +149,7 @@
       <div class="dfv-main">
         <div class="dfv-head"><div><div class="dfv-title">${esc(cfg.title)} <span class="dfv-syn">SYNTHETIC</span></div><div class="dfv-sub">${esc(cfg.subtitle || '')}</div></div><div class="dfv-lay" role="group" aria-label="Layout"></div></div>
         <div class="dfv-row"><div class="dfv-kpis"></div><div class="dfv-clock"><b></b><span></span></div></div>
-        <div class="dfv-stage"><canvas class="dfv-map"></canvas><div class="dfv-fin"></div></div>
+        <div class="dfv-stage"><canvas class="dfv-map"></canvas><div class="dfv-fin" role="dialog" aria-label="End of the clock" hidden></div></div>
         <div class="dfv-time"><button class="dfv-play" title="Play or pause (space)">❚❚</button><canvas class="dfv-tl"></canvas></div>
       </div>
       <div class="dfv-side"></div></div>`;
@@ -158,12 +161,12 @@
     // ---------------- side panel: encodings as selectable controls, grouped by semantic layer
     const layerBar = ls => `<i>${(ls || []).map(l => `<em style="background:${cfg.layers[l].col}"></em>`).join('')}</i>`;
     function renderSide() {
-      const opt = (kind, m) => `<button class="dfv-opt${S[kind] === m.id ? ' on' : ''}" data-k="${kind}" data-v="${m.id}" title="${esc(m.why || '')}">${layerBar(m.layers)}${esc(m.label)}</button>`;
+      const opt = (kind, m) => `<button class="dfv-opt${S[kind] === m.id ? ' on' : ''}" aria-pressed="${S[kind] === m.id}" data-k="${kind}" data-v="${m.id}" title="${esc(m.why || '')}">${layerBar(m.layers)}${esc(m.label)}</button>`;
       const cm = cfg.colorModes.find(m => m.id === S.color), sm = cfg.sizeModes.find(m => m.id === S.size);
       let legend = '';
       if (cm.cats) {
         const counts = {}; R.forEach(r => { if (r.seen) counts[r.cv] = (counts[r.cv] || 0) + 1; });
-        legend = `<div class="dfv-lg">${cm.cats.map(c => `<button class="dfv-lgi${S.hidden.has(c.v) ? ' off' : ''}" data-hide="${esc(c.v)}"><s style="background:${c.hollow ? '#fff;border:2.5px solid ' + c.col : c.col}${c.ring ? ';box-shadow:0 0 0 2px ' + c.col + '55' : ''}"></s>${esc(c.label)}<u>${counts[c.v] || 0}</u></button>`).join('')}</div><div class="dfv-note">Click a value to hide or show it. Counts are dots on the map now.</div>`;
+        legend = `<div class="dfv-lg">${cm.cats.map(c => `<button class="dfv-lgi${S.hidden.has(c.v) ? ' off' : ''}" data-hide="${esc(c.v)}" aria-pressed="${!S.hidden.has(c.v)}"><s style="background:${c.hollow ? '#fff;border:2.5px solid ' + c.col : c.col}${c.ring ? ';box-shadow:0 0 0 2px ' + c.col + '55' : ''}"></s>${esc(c.label)}<u>${counts[c.v] || 0}</u></button>`).join('')}</div><div class="dfv-note">Click a value to hide or show it. Counts are dots on the map now.</div>`;
       } else if (cm.ramp) legend = `<div class="dfv-ramp" style="background:linear-gradient(90deg,${cm.ramp.join(',')})"></div><div class="dfv-rampl"><span>${esc(cm.rampLabels[0])}</span><span>${esc(cm.rampLabels[1])}</span></div>`;
       const sizeNote = sm.note ? `<div class="dfv-note">${esc(sm.note)}</div>` : '';
       const groups = {}; cfg.colorModes.forEach(m => (groups[m.group] = groups[m.group] || []).push(m));
@@ -171,15 +174,15 @@
         <div class="dfv-card"><h4>Colour by</h4>${Object.entries(groups).map(([g, ms]) => `<div style="font-size:11px;color:var(--dfv-muted);margin:6px 0 3px">${esc(g)}</div><div class="dfv-opts">${ms.map(m => opt('color', m)).join('')}</div>`).join('')}${legend}</div>
         <div class="dfv-card"><h4>Size by</h4><div class="dfv-opts">${cfg.sizeModes.map(m => opt('size', m)).join('')}</div>${sizeNote}</div>
         <div class="dfv-card"><h4>Show</h4><div class="dfv-opts">${cfg.focusModes.map(m => `<button class="dfv-opt${S.focus === m.id ? ' on' : ''}" data-k="focus" data-v="${m.id}" title="${esc(m.why || '')}">${esc(m.label)}</button>`).join('')}</div>
-          <input class="dfv-q" type="search" placeholder="${esc(cfg.searchHint || 'Find')}" value="${esc(S.query)}" aria-label="${esc(cfg.searchHint || 'Find')}"><div class="dfv-qn">${qnText()}</div></div>
+          <input class="dfv-q" type="search" placeholder="${esc(cfg.searchHint || 'Find')}" value="${esc(S.query)}" aria-label="${esc(cfg.searchHint || 'Find')}"><div class="dfv-qn" aria-live="polite">${qnText()}</div></div>
         ${cfg.sidePanel ? cfg.sidePanel(api) : ''}
         <div class="dfv-card dfv-small" style="font-size:11px;color:var(--dfv-muted)">${cfg.footnote || ''}<div style="margin-top:6px">${Object.values(cfg.layers).map(l => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:4px;height:12px;border-radius:2px;background:${l.col};display:inline-block"></i>${esc(l.name)}</span>`).join('')}</div></div>`;
       $('.dfv-side').querySelectorAll('[data-k]').forEach(b => b.onclick = () => set({ [b.dataset.k]: b.dataset.v, touched: true }));
       const q = $('.dfv-q');
       q.oninput = () => { setQuery(q.value); $('.dfv-qn').innerHTML = qnText(); };
       q.onkeydown = e => {
-        if (e.key === 'Enter' && S.qset && S.qset.size) { const i = [...S.qset][0]; S.pin = i; tip.classList.add('pin'); }
-        if (e.key === 'Escape') { q.value = ''; setQuery(''); $('.dfv-qn').innerHTML = qnText(); }
+        if (e.key === 'Enter' && S.qset && S.qset.size) { const i = [...S.qset].find(i => !R[i].dim); if (i != null) { S.pin = i; tip.classList.add('pin'); } }
+        if (e.key === 'Escape') { q.value = ''; setQuery(''); S.pin = null; tip.classList.remove('pin'); $('.dfv-qn').innerHTML = qnText(); }
       };
       $('.dfv-side').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const v = b.dataset.hide; S.hidden.has(v) ? S.hidden.delete(v) : S.hidden.add(v); renderSide(); });
       if (cfg.onSide) cfg.onSide(api, $('.dfv-side'));
@@ -206,7 +209,7 @@
     }
     function renderLayouts() {
       const box = $('.dfv-lay'); if (LAYOUTS.length < 2) { box.style.display = 'none'; return; }
-      box.innerHTML = LAYOUTS.map(l => `<button data-lay="${esc(l.id)}" class="${S.layout === l.id ? 'on' : ''}" title="${esc(l.why || '')}">${esc(l.label)}</button>`).join('');
+      box.innerHTML = LAYOUTS.map(l => (S.narrow && l.wideOnly) ? '' : `<button data-lay="${esc(l.id)}" class="${S.layout === l.id ? 'on' : ''}" aria-pressed="${S.layout === l.id}" title="${esc(l.why || '')}">${esc(l.label)}</button>`).join('');
       box.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => set({ layout: b.dataset.lay, touched: true }));
     }
 
@@ -223,7 +226,7 @@
       // fit the map to the width, but keep map + clock strip inside the window when the window is short
       const w = stage.clientWidth; DPR = Math.min(2, window.devicePixelRatio || 1);
       const narrow = w > 0 && w < (cfg.narrowAt || 640);
-      if (narrow !== S.narrow) { S.narrow = narrow; applyLayout(L != null); }
+      if (narrow !== S.narrow) { S.narrow = narrow; applyLayout(L != null && drawn); renderLayouts(); }
       const top = stage.getBoundingClientRect().top + (window.scrollY || 0), avail = window.innerHeight - Math.max(0, top - (window.scrollY || 0)) - 100;
       // (never below 75% of the width, so a tall layout in a short window still reads; the page scrolls a little instead)
       S.scale = (L.fitHeight ?? cfg.fitHeight) === false ? w / W0 : Math.min(w / W0, Math.max(300 / H0, avail / H0, (cfg.minFill || 0.75) * w / W0));
@@ -258,6 +261,11 @@
       // ticks on the stretched clock
       tx.fillStyle = '#76767f'; tx.font = '10.5px Inter,system-ui,sans-serif'; tx.textAlign = 'center';
       let lastX = -99; cfg.clock.ticks.forEach(([t, lab]) => { const x = clock.u(t) * w; tx.fillRect(x, bot, 1, 4); const lx = clamp(x, 12, w - 14); if (lx - lastX > 26) { tx.fillText(lab, lx, h - 3); lastX = lx; } });
+      // the knee: after it the clock runs at an even pace
+      if (clock.knee) {
+        const kx = clock.knee.u * w; tx.strokeStyle = 'rgba(28,28,33,.35)'; tx.setLineDash([2, 2]); tx.beginPath(); tx.moveTo(kx, top - 2); tx.lineTo(kx, bot); tx.stroke(); tx.setLineDash([]);
+        if (cfg.clock.kneeLabel && w > 420) { tx.font = '9.5px Inter,system-ui,sans-serif'; tx.textAlign = 'right'; tx.fillStyle = '#55555e'; tx.fillText(cfg.clock.kneeLabel, kx - 4, top + 9); }
+      }
       // played part
       const px = clamp(S.u, 0, 1) * w;
       tx.fillStyle = 'rgba(246,245,242,.62)'; tx.fillRect(px, top - 4, w - px, bot - top + 4);
@@ -270,7 +278,7 @@
     tl.addEventListener('pointermove', e => { if (S.drag) scrubFrom(e); });
     const endDrag = () => { if (S.drag) { S.drag = false; S.playing = S.wasPlaying; } };
     tl.addEventListener('pointerup', endDrag); tl.addEventListener('pointercancel', endDrag); tl.addEventListener('lostpointercapture', endDrag);
-    $('.dfv-play').onclick = () => { S.playing = !S.playing; if (S.playing && S.u >= 1) S.u = -clock.pre; };
+    $('.dfv-play').onclick = () => { S.playing = !S.playing; if (S.playing && S.u >= 1) { S.u = -clock.pre; S.finOff = false; } };
 
     // ---------------- geometry
     const X = x => x * S.scale, Y = y => y * S.scale;
@@ -389,7 +397,7 @@
         if (ln.sub) { cx.font = `${Math.max(7.5, 10 * S.scale)}px Inter,system-ui,sans-serif`; cx.fillStyle = '#76767f'; cx.fillText(ln.sub, X(30), Y(ln.y0 + 13) + f * 1.45); }
       });
       if (L.headers) {
-        const f = Math.max(7.5, 10.5 * S.scale); cx.font = `600 ${f}px Inter,system-ui,sans-serif`; cx.textAlign = 'center'; cx.fillStyle = '#2b2b33';
+        const f = Math.max(9, 10.5 * S.scale); cx.font = `600 ${f}px Inter,system-ui,sans-serif`; cx.textAlign = 'center'; cx.fillStyle = '#2b2b33';
         L.headers.forEach(h => cx.fillText(S.scale < 0.7 && h.short ? h.short : h.label, X(h.x), Y(L.headerY)));
       }
       // desire lines: thicken with every trip so far; returns in the return colour, dashed
@@ -439,11 +447,13 @@
       if (focusR) drawJourney(focusR, t);
       // dots: dimmed first, then the rest; rings for danger
       const draw = (r) => {
-        cx.globalAlpha = r.dim ? 0.12 : (Z[r.z].fade && !r.mark && !r.ring ? Z[r.z].fade : 0.92);
+        const found = S.qset != null && !r.dim;
+        cx.globalAlpha = r.dim ? (S.qset ? 0.07 : 0.12) : (Z[r.z].fade && !r.mark && !r.ring && !found ? Z[r.z].fade : 0.92);
         cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, TAU);
         if (r.hollow) { cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = r.col; cx.lineWidth = Math.max(1.2, r.r * 0.55); cx.stroke(); }
         else { cx.fillStyle = r.col; cx.fill(); }
         if (r.dim) return;
+        if (found) { cx.globalAlpha = 1; cx.strokeStyle = '#1c1c21'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(r.x, r.y, r.r + 1.6 * S.scale, 0, TAU); cx.stroke(); }
         if (r.ring) { cx.globalAlpha = 0.9; cx.strokeStyle = r.col; cx.lineWidth = 1.3 * S.scale; cx.beginPath(); cx.arc(r.x, r.y, r.r + 2.4 * S.scale, 0, TAU); cx.stroke(); }
         if (r.mark) { cx.globalAlpha = 0.95; cx.strokeStyle = r.mark; cx.lineWidth = 1.6 * S.scale; cx.setLineDash([2 * S.scale, 1.6 * S.scale]); cx.beginPath(); cx.arc(r.x, r.y, r.r + (r.ring ? 4.6 : 2.6) * S.scale, 0, TAU); cx.stroke(); cx.setLineDash([]); }
       };
@@ -481,7 +491,7 @@
       });
       if (focusR) { cx.strokeStyle = '#1c1c21'; cx.lineWidth = 2; cx.beginPath(); cx.arc(focusR.x, focusR.y, focusR.r + 3, 0, TAU); cx.stroke(); }
       const b = beatNow();
-      if (b && S.captions !== false) {
+      if (b && S.captions !== false && !finOn) {
         const f = Math.max(10, 13.5 * S.scale), pad = 9 * S.scale, fade = Math.min(1, (S.u - b.u0) / 0.012, (b.u1 - S.u) / 0.012);
         const text = b[L.id] || b.text, at = L.captionAt || [24, H0 - 26];
         cx.font = `600 ${f}px Inter,system-ui,sans-serif`; const w = Math.min(CW - X(at[0]) - 6, cx.measureText(text).width + pad * 2), x = X(at[0]), y = Y(at[1]);
@@ -572,13 +582,16 @@
     function updateFinale() {
       if (!cfg.finale) return;
       const on = S.u >= (cfg.finaleAt || 0.995) && !S.finOff && S.pin == null;
-      if (on && !fin.innerHTML) { fin.innerHTML = `<button class="dfv-x" title="Close">×</button>` + cfg.finale(api); fin.querySelector('.dfv-x').onclick = () => { S.finOff = true; updateFinale(); }; }
-      if (on !== finOn) { finOn = on; fin.classList.toggle('on', on); }
+      if (on && !fin.innerHTML) { fin.innerHTML = `<button class="dfv-x" title="Close" aria-label="Close">×</button>` + cfg.finale(api); fin.querySelector('.dfv-x').onclick = () => { S.finOff = true; updateFinale(); }; }
+      if (on !== finOn) {
+        finOn = on; fin.hidden = !on; fin.classList.toggle('off', !on);
+        if (on) requestAnimationFrame(() => fin.classList.add('on')); else fin.classList.remove('on');
+      }
     }
     function render() {
       const t = clock.t(Math.min(S.u, 1));
       byZoneLast = frameState(t);
-      drawMap(byZoneLast, t); drawTimeline(); updateTip(byZoneLast, t);
+      drawMap(byZoneLast, t); drawTimeline(); updateTip(byZoneLast, t); drawn = true;
       const [big, small] = cfg.clock.format(t, S.u); $('.dfv-clock b').textContent = big; $('.dfv-clock span').textContent = small;
       $('.dfv-play').textContent = S.playing ? '❚❚' : '▶';
       updateFinale();
@@ -594,7 +607,7 @@
     document.addEventListener('keydown', onKey);
 
     const api = {
-      state: S, items, zones: Z, clock, cfg, data: D, R,
+      state: S, items, get zones() { return Z; }, clock, cfg, data: D, R,
       play() { S.playing = true; }, pause() { S.playing = false; },
       seek(u) { S.u = u; }, set, render,
       // frame-by-frame recording: step the clock by a fixed amount and draw once
@@ -606,9 +619,10 @@
       stepAt, linAt, segAt, esc,
       destroy() { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); window.removeEventListener('resize', resize); ro.disconnect(); tip.remove(); el.innerHTML = ''; },
     };
+    el.firstElementChild.classList.toggle('dfv-narrow', el.clientWidth < 1080);
     buildCensus(); resize(); renderLayouts(); renderSide(); renderKPIs();
-    ro = new ResizeObserver(() => { const d = el.firstElementChild; if (d) d.classList.toggle('dfv-narrow', el.clientWidth < 1080); resize(); }).observe(el);
-    el.firstElementChild.classList.toggle('dfv-narrow', el.clientWidth < 1080); window.addEventListener('resize', resize);
+    ro = new ResizeObserver(() => { const d = el.firstElementChild; if (d) d.classList.toggle('dfv-narrow', el.clientWidth < 1080); resize(); }); ro.observe(el);
+    window.addEventListener('resize', resize);
     raf = requestAnimationFrame(frame);
     return api;
   }

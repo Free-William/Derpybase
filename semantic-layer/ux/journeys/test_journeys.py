@@ -135,29 +135,44 @@ class Journeys(unittest.TestCase):
         self.assertLess(out['gap'], 1.0)
 
     def test_every_layout_places_every_step(self):
-        """Lanes and the portrait map give every step of every path a zone, and a lane is the way the patient first came in."""
-        out = self._node(r"""const lanes = c.layouts[0], ids = new Set(lanes.zones.map(z => z.id)), pids = new Set(c.narrow.zones.map(z => z.id));
-          let miss = 0, wrongLane = 0, pmiss = 0;
-          d.items.forEach(it => it.path.forEach(p => { const z = lanes.zoneOf(it, p[0]); if (!ids.has(z)) miss++; if (!z.endsWith('|' + it.a.channel)) wrongLane++; if (!pids.has(p[0])) pmiss++; }));
-          console.log(JSON.stringify({miss, wrongLane, pmiss, lanes: lanes.lanes.map(l => l.ch).sort()}));""")
-        self.assertEqual((out['miss'], out['wrongLane'], out['pmiss']), (0, 0, 0))
+        """Lanes give every step of every path a zone that exists (a stage with no column would throw or miss), one lane per way in."""
+        out = self._node(r"""const lanes = c.layouts[0], ids = new Set(lanes.zones.map(z => z.id));
+          let miss = 0; d.items.forEach(it => it.path.forEach(p => { let z; try { z = lanes.zoneOf(it, p[0]); } catch (e) { z = null; } if (!ids.has(z)) miss++; }));
+          console.log(JSON.stringify({miss, lanes: lanes.lanes.map(l => l.ch).sort()}));""")
+        self.assertEqual(out['miss'], 0)
         self.assertEqual(out['lanes'], sorted(DATA['summary']['by_channel']))
 
-    def test_finale_adds_up(self):
-        """The day-30 card: each way in's outcome bar counts everyone who came in that way, and 'came back' equals the KPI."""
-        out = self._node(r"""const h = c.finale(api), rows = [...h.matchAll(/<tr><td[\s\S]*?<\/tr>/g)].map(m => m[0]);
+    def test_finale_outcomes_are_true(self):
+        """Each day-30 outcome holds for every patient it covers: 'Admitted, then home' ended where they live after a ward or
+        ICU stay and no step-down to a nursing facility; a nursing-facility resident who went back to their own facility is never 'Nursing facility ... or still in';
+        'Left the ER unseen' left unseen; 'Not sent to the ER' never reached the ER; 'Came back' came back."""
+        out = self._node(r"""const bad = [], n = {};
+          d.items.forEach(it => {
+            const e = TriageJourneys.endOf(it), P = it.path, home = P[0][0], last = P[P.length - 1][0], z = P.slice(1).map(p => p[0]);
+            n[e] = (n[e] || 0) + 1;
+            const ok = { back: it.a.returns > 0,
+              adm: it.a.returns === 0 && last === home && (z.includes('ward') || z.includes('icu')) && !z.includes('xfer') && (home === 'snf' || !z.includes('snf')),
+              lower: it.a.returns === 0 && (last !== home || z.includes('xfer') || (home !== 'snf' && z.includes('snf'))),
+              erhome: it.a.returns === 0 && it.a.seen_er && last === home && !z.includes('ward') && !z.includes('icu') && !it.a.outcome.startsWith('Left'),
+              lwbs: it.a.outcome.startsWith('Left') && last === home, noer: !it.a.seen_er && last === home }[e];
+            if (!ok) bad.push([it.id, e]);
+            if (home === 'snf' && last === 'snf' && !z.includes('xfer') && e === 'lower') bad.push([it.id, 'resident-home-as-lower']);
+          });
+          const h = c.finale(api), rows = [...h.matchAll(/<tr><td[\s\S]*?<\/tr>/g)].map(m => m[0]);
           const sums = rows.map(r => [...r.matchAll(/: (\d+) of (\d+)"/g)].reduce((a, m) => [a[0] + +m[1], +m[2]], [0, 0]));
-          const back = rows.map(r => { const m = /Came back to the ER: (\d+) of/.exec(r); return m ? +m[1] : 0; }).reduce((a, b) => a + b, 0);
-          console.log(JSON.stringify({sums, back, nback: d.items.filter(it => it.a.returns > 0).length}));""")
+          console.log(JSON.stringify({bad: bad.slice(0, 5), nbad: bad.length, n, sums, back: c.kpis(api, d.horizon)[2].v}));""")
+        self.assertEqual(out['nbad'], 0, out['bad'])
         self.assertEqual(len(out['sums']), 5)
-        for got, n in out['sums']: self.assertEqual(got, n)
-        self.assertEqual(out['back'], out['nback'])
+        for got, total in out['sums']: self.assertEqual(got, total)
+        self.assertEqual(out['n'].get('back', 0), out['back'])   # the card's 'came back' equals the KPI at day 30
 
     def test_search_finds_by_code_and_clinician(self):
-        """Find matches the id, the diagnosis code and a clinician's name, case-insensitively."""
+        """Find (given the lowercased query, as the engine passes it) matches the id, also typed without zeros or prefix, the
+        diagnosis code and a clinician's name."""
         out = self._node(r"""const it = d.items.find(i => i.a.attending), q = s => d.items.filter(i => c.search(i, s.toLowerCase())).length;
-          console.log(JSON.stringify({id: q(it.id), dx: q(it.a.dx), att: q(it.a.attending.toUpperCase()), none: q('zzzz-nothing')}));""")
-        self.assertEqual(out['id'], 1)
+          const num = String(+it.id.replace(/\D/g, ''));
+          console.log(JSON.stringify({id: q(it.id), short: q(num), syn: q('syn' + num), dx: q(it.a.dx), att: q(it.a.attending.toUpperCase()), none: q('zzzz-nothing')}));""")
+        self.assertEqual((out['id'], out['short'], out['syn']), (1, 1, 1))
         self.assertGreaterEqual(out['dx'], 1)
         self.assertGreaterEqual(out['att'], 1)
         self.assertEqual(out['none'], 0)

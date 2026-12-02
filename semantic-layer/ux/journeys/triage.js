@@ -8,7 +8,7 @@
   const LAYERS = { care: { name: 'Care layer', col: CARE }, fin: { name: 'Finance layer', col: FIN } };
   const ZONES = [
     { id: 'home', label: 'Home', x: 88, y: 300, group: 'community', ax: .6, ay: 1.45, gap: .2, fade: .5, shrink: .45, minR: 34, note: 'Back in the community. Dots here are drawn smaller and lighter so the crowd fits.' },
-    { id: 'amb', label: 'Ambulance', x: 238, y: 108, group: 'ways', note: 'Arriving by ambulance, from home or from a nursing facility.' },
+    { id: 'amb', label: 'Ambulance', x: 238, y: 108, group: 'ways', note: 'Arriving by ambulance, from home or from a nursing facility, so it counts more people than the 115 whose first way in was an ambulance from home.' },
     { id: 'walk', label: 'Walk-in', x: 238, y: 212, group: 'ways', note: 'Arriving at the ER on foot or by car, including people sent by urgent care or a clinic.' },
     { id: 'uc', short: 'Urgent care', label: 'Urgent care', x: 238, y: 345, group: 'ways', note: 'Most are treated here and go home. Some are sent on to the ER.' },
     { id: 'clinic', short: 'Clinic', label: 'Clinic appointment', x: 238, y: 470, group: 'ways', note: 'Same-day appointments with a primary care doctor. A few are admitted straight to a ward.' },
@@ -37,15 +37,15 @@
   // ---------------------------------------------------------------- portrait: the same map turned so it flows top to bottom (phones)
   const PORTRAIT = {
     width: 560, height: 1000, flow: 'y', fitHeight: false, captionAt: [16, 988],
-    zones: ZONES.map(z => ({ ...z, x: z.y, y: z.x, ax: z.ay, ay: z.ax, labelBelow: false })),
-    groups: GROUPS.map(g => ({ ...g, x0: 12, x1: 548, y0: g.x0, y1: g.x1 })),
+    zones: ZONES.map(z => ({ ...z, x: z.y, y: z.x, ax: z.ay, ay: z.ax, labelBelow: false, ...(z.id === 'home' ? { y: 96, ax: 1.75, ay: .48 } : {}) })),
+    groups: GROUPS.map(g => ({ ...g, label: g.short, x0: 12, x1: 548, y0: g.x0, y1: g.x1 })),
   };
 
   // ---------------------------------------------------------------- swim-lanes: one row per way in, the same stages as columns
   // A lane is the way the patient FIRST came in, so a walk-in who later comes back by ambulance stays in the walk-in row.
   const LANE_W = [['Ambulance', 1], ['Walk-in', 1.5], ['Urgent care', 1.1], ['Clinic appointment', 1], ['Nursing facility', .72]];
   const COLS = [
-    { id: 'home', x: 66, label: 'Home', of: ['home'], ax: 1.45, ay: .6, shrink: .45, gap: .2, fade: .5, minR: 12 },
+    { id: 'home', x: 66, label: 'Home', of: ['home'], ax: 1.45, ay: .6, shrink: .36, gap: .2, fade: .5, minR: 12 },
     { id: 'in', x: 170, label: 'Way in', of: ['amb', 'walk', 'uc', 'clinic'] },
     { id: 'door', x: 252, label: 'Triage', of: ['door'] },
     { id: 'wait', x: 330, label: 'Waiting', of: ['wait'] },
@@ -80,7 +80,7 @@
     width: 1000, height: 680, zones: LANE_ZONES, groups: LANE_GROUPS, lanes: LANES, headerY: 50,
     headers: COLS.map(c => ({ x: c.x, label: c.label, short: c.short })),
     zoneOf: (it, zid) => COL_OF[zid].id + '|' + it.a.channel,
-    zoneRing: false, bend: .32, lineScale: .7, quietReturns: false, captionAt: [128, 671],
+    zoneRing: false, wideOnly: true, bend: .32, lineScale: .7, captionAt: [128, 671],
   };
 
   // ---------------------------------------------------------------- formatting
@@ -93,9 +93,9 @@
   }
   function clockFmt(t, u) {
     if (u < 0) return ['Before', 'everyone is at home or in a nursing facility'];
-    if (t >= 43199) return ['Day 30', 'since each patient’s first contact · stretched clock'];
+    if (t >= 43199) return ['Day 30', 'since each patient’s first contact · even pace after day 10'];
     if (t < 1440) return [t < 60 ? Math.round(t) + ' min' : Math.floor(t / 60) + ' h ' + String(Math.round(t % 60)).padStart(2, '0'), 'since each patient’s first contact · stretched clock'];
-    return ['Day ' + (Math.floor(t / 1440) + 1) + ' · ' + Math.floor(t % 1440 / 60) + ' h', 'since each patient’s first contact · stretched clock'];
+    return ['Day ' + (Math.floor(t / 1440) + 1) + ' · ' + Math.floor(t % 1440 / 60) + ' h', 'since each patient’s first contact · ' + (t >= 14400 ? 'even pace after day 10' : 'stretched clock')];
   }
 
   // ---------------------------------------------------------------- per-item helpers (memoised)
@@ -168,7 +168,7 @@
     { id: 'bounce', label: 'Stepped down early, then back', why: 'Discharged well before the expected stay, to a nursing facility or home, then back to the ER.' },
     { id: 'waited', label: 'Waited past target', why: 'Door to provider longer than the acuity target.' },
     { id: 'admitted', label: 'Admitted' },
-    { id: 'skipped', label: 'Never needed the ER', why: 'Treated at urgent care or a clinic, or admitted directly from a clinic.' },
+    { id: 'skipped', label: 'Not sent to the ER', why: 'Treated at urgent care or a clinic, or admitted directly from a clinic.' },
   ];
   function focus(f, it, t) {
     if (f === 'all') return true;
@@ -230,7 +230,7 @@
       ${row('care', 'Condition', `${esc(a.dx)} <span class="dfv-small">${esc(a.dx_desc)}</span>`)}
       ${row('care', 'Door to provider', d2p)}
       ${row('care', '30-day outcome', esc(a.outcome) + `<span class="dfv-small">${esc(early)}</span>`)}
-      ${row('care', 'Came back?', `<span style="color:${a.returns ? '#b4372b' : 'inherit'}">${esc(a.ret)}</span>`)}
+      ${row('care', 'Came back by day 30?', `<span style="color:${a.returns ? '#b4372b' : 'inherit'}">${esc(a.ret)}</span>`)}
       ${row('care', 'Clinicians', esc([a.pcp, a.ed_doc, a.attending].filter(Boolean).filter((v, i, s) => s.indexOf(v) === i).join(', ') || (a.channel === 'Urgent care' ? 'Urgent care team' : '—')))}
       ${row('both', 'Payer', `${esc(a.payer === 'NONE' ? 'Self-pay' : a.payer)} <span class="dfv-small">· ${esc(a.plan)}</span>`)}
       ${row('fin', 'Allowed so far', `${money(al)} <span class="dfv-small">of ${money(a.allowed_total)} by day 30</span>`)}
@@ -296,7 +296,7 @@
     const short = { 'Clinic appointment': 'Clinic', 'Nursing facility': 'Nursing fac.' };
     return `<div class="dfv-card"><h4>Compare the ways in</h4>
       <table style="width:100%;border-collapse:collapse;font-size:11.5px">
-      <tr style="color:var(--dfv-muted);font-size:10.5px;text-align:left"><th style="font-weight:600">Way in</th><th style="font-weight:600;text-align:right">n</th><th style="font-weight:600;padding-left:6px">to ER</th><th style="font-weight:600">admitted</th><th style="font-weight:600">back</th></tr>
+      <tr style="color:var(--dfv-muted);font-size:10.5px;text-align:left"><th style="font-weight:600">First way in</th><th style="font-weight:600;text-align:right">n</th><th style="font-weight:600;padding-left:6px">to ER</th><th style="font-weight:600">admitted</th><th style="font-weight:600">back</th></tr>
       ${S.map(r => `<tr class="dfv-chrow" data-ch="${r.ch}" style="cursor:pointer;${api.state.focus === 'ch:' + r.ch ? 'background:#eeecff' : ''}" title="Show only ${r.ch}: ${r.n} patients, median ${money(r.medAllowed)} allowed by day 30">
         <td style="padding:3px 2px;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"></span>${short[r.ch] || r.ch}</td><td style="text-align:right;color:var(--dfv-muted)">${r.n}</td>
         ${cell(r.erPct, 100, CARE)}${cell(r.admPct, mx('admPct'), CARE)}${cell(r.backPct, mx('backPct'), RET)}</tr>`).join('')}
@@ -309,6 +309,8 @@
     const a = it.a;
     if (!it._q) it._q = [it.id, a.dx, a.dx_desc, a.cond, a.payer === 'NONE' ? 'self-pay' : a.payer, a.plan, a.pcp, a.ed_doc, a.attending, a.channel, a.snf_name, a.xfer_name, a.facility]
       .filter(Boolean).join(' · ').toLowerCase();
+    const m = /^(?:syn-?)?0*(\d{1,4})$/.exec(q.replace(/\s+/g, ''));
+    if (m) return +it.id.replace(/\D/g, '') === +m[1];
     return it._q.includes(q);
   }
 
@@ -316,16 +318,19 @@
   // One outcome per patient, the most serious first, so each row's bar adds up to everyone who came in that way.
   const END = [
     { id: 'back', label: 'Came back to the ER', col: RET },
-    { id: 'lower', label: 'Nursing facility or another hospital after', col: '#d9b860' },
+    { id: 'lower', label: 'Stepped down to a nursing facility, transferred, or still in', col: '#d9b860' },
     { id: 'adm', label: 'Admitted, then home', col: '#a9a2e8' },
-    { id: 'erhome', label: 'ER, then home', col: '#f2b8a6' },
-    { id: 'noer', label: 'Never needed the ER', col: '#9fcfc6' },
+    { id: 'erhome', label: 'ER or observation, then home', col: '#f2b8a6' },
+    { id: 'lwbs', label: 'Left the ER unseen', col: '#c9c6bb' },
+    { id: 'noer', label: 'Not sent to the ER', col: '#9fcfc6' },
   ];
+  // "Home" is where the patient lives: a nursing facility's residents go back to it, and that counts as home.
   function endOf(it) {
     if (it.a.returns > 0) return 'back';
-    const after = it.path.slice(1), stayed = after.some(p => p[0] === 'ward' || p[0] === 'icu' || p[0] === 'obs');
-    if (after.some(p => p[0] === 'xfer') || (stayed && after.some(p => p[0] === 'snf'))) return 'lower';
-    if (after.some(p => p[0] === 'ward' || p[0] === 'icu')) return 'adm';
+    const P = it.path, origin = P[0][0], last = P[P.length - 1][0], after = P.slice(1).map(p => p[0]);
+    if (last !== origin || after.includes('xfer') || (origin !== 'snf' && after.includes('snf'))) return 'lower';
+    if (after.includes('ward') || after.includes('icu')) return 'adm';
+    if (it.a.outcome.startsWith('Left')) return 'lwbs';
     return it.a.seen_er ? 'erhome' : 'noer';
   }
   function finale(api) {
@@ -335,16 +340,17 @@
       return { ...r, c, sum: I.reduce((s, it) => s + it.a.allowed_total, 0) };
     });
     const total = rows.reduce((s, r) => s + r.sum, 0);
-    const bar = r => `<div style="display:flex;height:11px;border-radius:5px;overflow:hidden;background:#eee;min-width:90px">${END.filter(e => r.c[e.id]).map(e => `<i title="${e.label}: ${r.c[e.id]} of ${r.n}" style="flex:${r.c[e.id]};background:${e.col}"></i>`).join('')}</div>`;
+    // counts are written in the segments wide enough to hold them (and in each segment's title), so touch screens get them too
+    const bar = r => `<div style="display:flex;height:15px;border-radius:5px;overflow:hidden;background:#eee;min-width:90px">${END.filter(e => r.c[e.id]).map(e => `<i title="${e.label}: ${r.c[e.id]} of ${r.n}" style="flex:${r.c[e.id]};background:${e.col};font:600 9.5px/15px Inter,system-ui,sans-serif;font-style:normal;color:#1c1c21cc;text-align:center;overflow:hidden">${r.c[e.id] / r.n >= 0.09 ? r.c[e.id] : ''}</i>`).join('')}</div>`;
     return `<div style="font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#76767f;font-weight:700">Day 30: how each way in went</div>
-      <div style="font-size:12px;color:#45454d;margin:2px 0 8px">One outcome per patient, the most serious first. Hover a bar for counts.</div>
+      <div style="font-size:12px;color:#45454d;margin:2px 0 8px">One outcome per patient, the most serious first. Numbers are patients.</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px">
-      <tr style="color:#76767f;font-size:10.5px;text-align:left"><th style="font-weight:600">Way in</th><th style="font-weight:600">30-day journeys</th><th style="font-weight:600;text-align:right">median</th><th style="font-weight:600;text-align:right">all</th></tr>
+      <tr style="color:#76767f;font-size:10.5px;text-align:left"><th style="font-weight:600">First way in</th><th style="font-weight:600">30-day journeys</th><th style="font-weight:600;text-align:right">median</th><th style="font-weight:600;text-align:right">all</th></tr>
       ${rows.map(r => `<tr><td style="padding:3px 6px 3px 0;white-space:nowrap"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.col};margin-right:4px"></span>${r.ch === 'Clinic appointment' ? 'Clinic' : r.ch} <span style="color:#76767f">${r.n}</span></td>
         <td style="width:100%;padding:3px 0">${bar(r)}</td><td style="text-align:right;padding-left:6px;white-space:nowrap">${money(r.medAllowed)}</td><td style="text-align:right;padding-left:6px;white-space:nowrap;color:${FIN};font-weight:600">${moneyBig(r.sum)}</td></tr>`).join('')}
       </table>
       <div style="display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:#45454d;margin-top:7px">${END.map(e => `<span><s style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${e.col};margin-right:3px;text-decoration:none"></s>${e.label}</span>`).join('')}</div>
-      <div style="font-size:11px;color:#76767f;margin-top:6px">Allowed by day 30: ${moneyBig(total)} for ${api.items.length} synthetic patients. The generator’s assumptions put these differences there.</div>`;
+      <div style="font-size:11px;color:#76767f;margin-top:6px">“Home” is where the patient lives: residents of a nursing facility go back to it. A median of ${money(2060)} is one ER visit at the store’s reference rates. Allowed by day 30: ${moneyBig(total)} for ${api.items.length} synthetic patients. The generator’s assumptions put these differences there.</div>`;
   }
 
   function onSide(api, side) {
@@ -358,10 +364,10 @@
       data, title: data.title, subtitle: data.subtitle, zones: ZONES, groups: GROUPS, layers: LAYERS,
       width: 1000, height: 560, loopSeconds: 54, holdEnd: 0.13, transit: 0.013, returnColor: RET,
       narrow: PORTRAIT, layouts: [LANE_LAYOUT], search, searchHint: 'Find: patient, code, condition, payer, clinician',
-      finale, finaleAt: 0.993,
+      finale, finaleAt: 0.9997,
       clock: {
         // log time to day 10 (90% of the loop), then days 10 to 30 run straight through in the last tenth
-        tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, format: clockFmt, knee: { t: 14400, u: 0.9 },
+        tau: 30, horizon: data.horizon, pre: 0.035, preMinutes: 60, format: clockFmt, knee: { t: 14400, u: 0.9 }, kneeLabel: 'even pace after day 10 →',
         ticks: [[0, 'start'], [60, '1h'], [240, '4h'], [720, '12h'], [1440, '1d'], [4320, '3d'], [10080, '7d'], [14400, '10d'], [43200, '30d']],
       },
       colorModes: COLOR, sizeModes: SIZE, focusModes: FOCUS, focus, isReturn, kpis, itemCard, zoneExtra, sidePanel, onSide,
@@ -385,5 +391,5 @@
       footnote: `*In the ER: five days of arrivals share one clock, so ER counts stack five days. The thin ring around each crowd is its mix of ways in. A dashed coral ring marks anyone who has come back. Synthetic: ${data.items.length} invented patients. Payers, facilities, clinicians, diagnosis codes, charge rates and paid ratios come from the Pinwheel stage-A inputs so the fields match Studio. Waits come from a small ER simulation. “Early step-down” and “came back” are labels for this picture, not DERPYBase rules (episodes of care are stage C).`,
     };
   }
-  root.TriageJourneys = { config, ZONES, GROUPS };
+  root.TriageJourneys = { config, ZONES, GROUPS, endOf };
 })(typeof window !== 'undefined' ? window : globalThis);

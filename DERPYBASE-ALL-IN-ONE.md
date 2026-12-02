@@ -30,8 +30,8 @@
 
 ```
 869a5071044b4897b5ea49f9d00dcae49df91846018f834c75dbf829f703d84d  AGENTS.md
-7ddff05835f763eb8533ae2dc14899cfbcaa0aaae9f9bb79895410392dc2b1c9  README.md
-a413fb9ac767a2d68718db1d984f59f39d363f7810bb181845d39ba389177764  docs/12-studio-in-depth.md
+d0d64b9cf74ad6778c4ca1a99f5e3012b021deaf274b9ba299a4c5bf0b7bde14  README.md
+9c806aa3bc3632852b521045e64dc65b288c8ce0ac8b9811aa1a706b495f88ad  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 4e7836d4125e92aca0259786390bb66be189d39f15801e0c198dbb9309f1a7b7  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
@@ -196,6 +196,12 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 ![The question "Cost and care network across both layers" is typed into Studio's dashboard. A purple AI pointer drags Payer, Month and PMPM onto the shelves while a step log fills in on the right, switches the view, pins a tile, and repeats until four tiles are pinned: PMPM bars by payer, a tree of claims by specialty and provider, a claims-per-1,000 table and a Sankey of claims from payer to status.](docs/images/semantic-motion-ai-builds.gif)
 
 *A working prototype on invented Stage A data. The AI's steps are scripted, and the numbers are computed live. [More of Studio](docs/12-studio-in-depth.md).*
+
+**It goes beyond dashboards, too.** Patient journeys is a new Studio viz type: one dot per person, moving through a process map. Here it plays a synthetic week at an emergency department on the calendar clock, with nights darkening the map and the ER's daily tide on the strip below. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots, and patients who come back after an early step-down show as dashed loops.
+
+![Patient journeys on the calendar week. Dots flow from home through four ways in (ambulance, walk-in, urgent care, clinic appointment) into the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home. The clock runs Monday to Sunday; the map darkens at night, dashed coral loops count the patients who came back, KPI tiles track the ER census, beds, returns and allowed cost, and a strip below draws the ER's daily tide. It ends on two heat strips of the week, hour by hour.](docs/images/patient-journeys-week.gif)
+
+*Synthetic data: 1,414 invented patients from one week, each followed for 30 days. The patterns come from the generator's own assumptions, so they show what the viz can surface, not facts about care. A draft in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16).*
 
 ### 3. Modules: many doorways, one store
 
@@ -395,6 +401,8 @@ team/                      Team DERPY as rows: the generator for the team pictur
 - [The hybrid semantic layer, animated](#the-hybrid-semantic-layer-animated): the tall side finds who, the star counts how much
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
+
+Patient journeys, the dot-flow viz shown in the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), has its own write-up in [the patient journeys pull request](https://github.com/Free-William/Derpybase/pull/16) until it merges.
 
 ## The road in three pictures
 

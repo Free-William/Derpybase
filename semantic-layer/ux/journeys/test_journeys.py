@@ -10,6 +10,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, 'journeys.json')))
 ZONES = set(re.findall(r"\{ id: '([a-z]+)', (?:short: '[^']*', )?label:", open(os.path.join(HERE, 'triage.js')).read()))
 
+def DotAt(series, t):
+    """Linear interpolation, as dotflow.js linAt does."""
+    if t <= series[0][0]: return series[0][1]
+    for (ta, va), (tb, vb) in zip(series, series[1:]):
+        if tb >= t: return va + (vb - va) * (t - ta) / max(1e-9, tb - ta)
+    return series[-1][1]
+
 class Journeys(unittest.TestCase):
     def test_reproducible(self):
         """Same seed, same bytes: the committed journeys.json is what make_journeys.py writes."""
@@ -25,9 +32,10 @@ class Journeys(unittest.TestCase):
         self.assertTrue(any('Synthetic' in n for n in DATA['notes']))
 
     def test_never_reads_the_answer_key(self):
+        """Only data/stage-a/inputs/ is opened (a source check: every open() goes through rows() or INPUTS)."""
         src = open(os.path.join(HERE, 'make_journeys.py')).read()
         self.assertNotIn('planted_cases', src)
-        self.assertNotIn("'planted'", src)
+        self.assertEqual(re.findall(r"os\.path\.join\(HERE, '\.\.', '\.\.', '\.\.', 'data', '([^']+)', '([^']+)'\)", src), [('stage-a', 'inputs')])
 
     def test_paths_well_formed(self):
         ids = set()
@@ -44,7 +52,7 @@ class Journeys(unittest.TestCase):
         for it in DATA['items']:
             al = it['s']['allowed']
             self.assertTrue(all(b[1] >= a[1] - 1e-6 and b[0] >= a[0] for a, b in zip(al, al[1:])), it['id'])
-            self.assertTrue(all(s in ('ok', 'watch', 'danger') for _, s in it['s']['status']))
+            self.assertTrue(all(s in ('ok', 'watch', 'early', 'danger') for _, s in it['s']['status']))
             self.assertAlmostEqual(it['a']['allowed_total'], round(al[-1][1]), delta=1)
 
     def test_flags_agree_with_paths(self):
@@ -58,8 +66,56 @@ class Journeys(unittest.TestCase):
 
     def test_paid_ratios_from_store(self):
         for p in ('BB', 'HW', 'EC'):
-            self.assertEqual(DATA['paid_ratio_source'][p], 'store lines')
+            self.assertTrue(DATA['paid_ratio_source'][p].startswith('store lines (median of '))
         self.assertEqual(DATA['paid_ratio']['NONE'], 0.0)
+        # EC writes some charge codes without leading zeros (761 for 00761): they must count too
+        import csv, glob, statistics
+        rs = []
+        for f in glob.glob(os.path.join(HERE, '..', '..', '..', 'data', 'stage-a', 'inputs', 'ec_claims_lines_*.csv')):
+            for r in csv.DictReader(open(f)):
+                code = r['code'].strip().lstrip('0')
+                try: al, pd = float(r['allowed'].replace('$', '').replace(',', '')), float(r['paid'].replace('$', '').replace(',', ''))
+                except ValueError: continue
+                if code in ('761', '712', '745', '730') and al > 0 and pd >= 0: rs.append(pd / al)
+        self.assertGreater(len(rs), 4)
+        self.assertEqual(DATA['paid_ratio']['EC'], round(statistics.median(rs), 3))
+
+    def test_returns_match_return_doors(self):
+        for it in DATA['items']:
+            left, n = False, 0
+            for k, (z, t) in enumerate(it['path']):
+                if k and t >= 0 and z in ('home', 'snf'): left = True
+                elif left and z == 'door': n += 1
+            self.assertEqual(n, it['a']['returns'], it['id'])
+
+    def test_early_by_the_numbers_shown(self):
+        for it in DATA['items']:
+            a = it['a']
+            if a['early']: self.assertLess(a['actual_days'], 0.68 * a['exp_days'], it['id'])
+
+    def test_left_unseen_not_billed(self):
+        for it in DATA['items']:
+            # only an earlier urgent-care or clinic visit (at most $260) can be billed: the ER visit itself is not
+            if it['a']['outcome'].startswith('Left'): self.assertLessEqual(it['a']['allowed_total'], 260, it['id'])
+
+    def test_nothing_accrues_before_first_contact(self):
+        for it in DATA['items']:
+            self.assertEqual(DotAt(it['s']['allowed'], 0), 0, it['id'])
+
+    def test_viz_numbers_match_summary(self):
+        """Run triage.js under node: its KPIs at day 30 and its compare table agree with the generator's summary."""
+        import shutil
+        if not shutil.which('node'): self.skipTest('node not installed')
+        js = r'''
+          global.window = global; require(process.argv[1] + '/dotflow.js'); require(process.argv[1] + '/triage.js');
+          const d = require(process.argv[1] + '/journeys.json'), c = TriageJourneys.config(d), api = {items: d.items, state: {focus: 'all'}};
+          const k = c.kpis(api, d.horizon); c.sidePanel(api);
+          console.log(JSON.stringify({back: k[2].v, bounce: k[3].v, table: api._chStats.map(r => [r.ch, r.n])}));'''
+        out = json.loads(subprocess.run(['node', '-e', js, HERE], check=True, capture_output=True, text=True).stdout)
+        S = DATA['summary']
+        self.assertEqual(out['back'], S['readmit'] + S['r72'])
+        self.assertEqual(out['bounce'], S['bounce_early'])
+        self.assertEqual({ch: n for ch, n in out['table']}, {ch: v['n'] for ch, v in S['by_channel'].items()})
 
 if __name__ == '__main__':
     unittest.main()

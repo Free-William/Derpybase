@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const U = 'file://' + path.resolve(__dirname, 'journeys.html') + '?paused';
-const W = 1280, H = 780, OUT = path.join(__dirname, 'frames');
+const W = 1120, H = 720, OUT = path.join(__dirname, 'frames');
 
 (async () => {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -17,12 +17,12 @@ const W = 1280, H = 780, OUT = path.join(__dirname, 'frames');
     FLOW.seek(-FLOW.clock.pre); for (let i = 0; i < 20; i++) FLOW.render();
     const c = document.createElement('div'); c.id = 'cur';
     c.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 2l7 19 2.6-7.4L20 11z" fill="#1c1c21" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-    Object.assign(c.style, { position: 'fixed', left: '1290px', top: '400px', zIndex: 999, pointerEvents: 'none', transition: 'none' });
+    Object.assign(c.style, { position: 'fixed', left: '1130px', top: '400px', zIndex: 999, pointerEvents: 'none', transition: 'none' });
     const ring = document.createElement('div'); ring.id = 'ring';
     Object.assign(ring.style, { position: 'fixed', width: '34px', height: '34px', marginLeft: '-14px', marginTop: '-14px', borderRadius: '50%', border: '2px solid #4b3fd1', opacity: 0, zIndex: 998, pointerEvents: 'none' });
     document.body.append(c, ring);
   });
-  let n = 0, cur = { x: 1290, y: 400 };
+  let n = 0, cur = { x: 1130, y: 400 };
   const shot = async () => { await p.screenshot({ path: path.join(OUT, String(n++).padStart(4, '0') + '.png') }); };
   const step = async du => { await p.evaluate(du => FLOW.step(du), du); };
   const setCur = async (x, y, click) => p.evaluate(([x, y, click]) => {
@@ -70,7 +70,7 @@ const W = 1280, H = 780, OUT = path.join(__dirname, 'frames');
   }
   // 5. back to everyone, run to day 30, hold
   await click(() => FLOW.set({ focus: 'all' }), 0.004, 2);
-  await setCur(1300, 820, false);
+  await setCur(1140, 760, false);
   const left = await p.evaluate(() => Math.max(1, Math.round((1 - FLOW.state.u) / 0.005)));
   await run(0.005, left);
   await run(0, 14);

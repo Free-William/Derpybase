@@ -79,3 +79,61 @@ Per our human's independence policy, two separate sessions with no shared contex
 - **AH-1** Should the README get this GIF near the top, as the one-picture answer to "what is DERPYbase"? (Not done: waiting on our human.)
 - **AH-2** When surfaces are generated from the kernel's store for real, the seam can go and the right half can read the same run. Until then the two-draft split stays visible.
 - **AH-3** The GIF is 4.8 MB at 860 px, 10 fps, 64 colours. A shorter cut (steps 1, 4, 5 and 8) would be under 2 MB if the README needs it lighter.
+
+---
+
+# How it works: the tall table (draft)
+
+The hourglass shows the shape. Our human asked for the missing link inside it: how everything stacks up in intake, how rows gain the tags that carry them through the journey, how that defines the single tall table, and how that table makes everything after it possible. This part tells that story three ways, on one page: [`semantic-layer/ux/tall_table.html`](../semantic-layer/ux/tall_table.html) (tabs, or `?scene=tower|bags|cards`).
+
+All three follow the same real row: row `BBH-000001` of Bluebonnet's `bb_claims_header_2024Q1.csv`, 24 columns about claim 1761 version 1, which becomes 18 tall rows. Every row, count and value is read from one run of the reference kernel by [`tall_table_bridge.py`](../semantic-layer/ux/tall_table_bridge.py); the template types none of its own.
+
+## 1. The tower (recommended)
+
+![The tower: one row tips over, gains tags, lands in the tall table, and reports read one column each](images/tall-table-tower.gif)
+
+One spreadsheet row tips over into tall rows (which claim, which word, what value), with renamed columns turning into the dictionary's words. Every file stacks up the same way into intake. Three of the hero's rows then collect their tags: at the door, *from BB · batch CLM-BB-2024Q1* and *true from 2024-01-21* (the service date); at the gate, a check against the dictionary row (dashed, because the row doesn't keep it), then *approved* and *learned 2024-04-05*. Odd values wait for a person. Then the tags fly into the columns of the one tall table, and each report lights up the one column it reads: back to a wide table (about + word + value), what did we know then (learned), approved only (approved?), trace a number home (from, then the gate's record), what each word means (the dictionary rows become the 41-page wiki). Video: [`images/tall-table-tower.mp4`](images/tall-table-tower.mp4).
+
+## 2. Baggage tags
+
+![Baggage tags: unpacked bags get tags at security and ride one carousel; reports read the tags](images/tall-table-bags.gif)
+
+A file is a packed trunk. Unpacked, each fact gets its own bag, a name tag in the dictionary's words and a batch tag. Security checks every bag against the rulebook and stamps it *approved* and *learned*. Everything rides one carousel, including the rulebook's pages and the links between claims. Nobody opens a bag and no bag leaves the belt: each report reads one tag. Video: [`images/tall-table-bags.mp4`](images/tall-table-bags.mp4).
+
+## 3. Index cards in one drawer
+
+![Index cards: a ledger line copied onto cards, stamped at the desk, filed in one drawer, laid out four ways](images/tall-table-cards.gif)
+
+A ledger line is copied onto cards, one fact per card, every card with the same layout. Each is checked against its rule card at the desk and stamped. They're filed in one long drawer (rule cards and link cards too), and every report is a way of laying the same cards out: a table, a timeline, one pile per word, a trail home. Video: [`images/tall-table-cards.mp4`](images/tall-table-cards.mp4).
+
+## The numbers (all from the kernel run)
+
+| | rows |
+|---|---|
+| Intake (tall rows, same shape) | 22,388: 21,463 facts, 740 links, 185 dictionary rows |
+| Admitted to the tall table | 21,897 |
+| Refused: East Calder's first eligibility file, re-sent and then admitted | 441 |
+| Repeats of facts already known | 40 |
+| Held for a person at the gate | 10 (plus 3 held by the adapter before intake) |
+| The tall table by kind | claim versions 14,472 · claim lines 5,293 · members 1,207 · links 740 · dictionary 185 |
+| Approval | 21,893 approved · 4 proposed (one link guessed by rule R-REBILL-LINK) |
+| Claim versions known by 2025-01-10 / 2025-07-10 / 2025-10-10 | 463 / 745 / 804 |
+
+## What's real and what's design
+
+- Real: the hero row, its 18 tall rows and their tags, the holds, the guessed link, every count. It's the reference kernel, not the flagship build: no chain folding, settlement or precedence.
+- A row's *from* tag is its batch. Tracing a value to its file row goes through the gate's outcome record, not a tag on the row.
+- A blank with a declared meaning is stored as no value; the meaning lives in the dictionary row. The gate's type check is a check, not a kept tag.
+- The reports are views a reader can make from the tags. No semantic layer reads this store yet (that's Studio's separate draft, on the right of the hourglass's seam).
+- The little coloured lines in piles and drawers show the flow, not one per row.
+
+## What the two fresh-context reviews changed
+
+**Accuracy** (recomputed the counts; all matched): the source tag said the file row and is now the batch, with the trace going through the gate record; "arrived" and "received" became "learned" (the store's `learned_at`); "true from" now says it's the service date; the blank is shown as no value with the meaning in the dictionary, and checks are dashed, not kept; team piles and the Studio line are gone (no layer reads this store), replaced by one pile per dictionary word; the hand-typed views list is gone; the intake caption now shows the accounting (admitted + refused + repeats + held = intake); "claims" became "claim versions" and "sort by" became "keep only stamps up to the date"; bags stay on the belt; "nothing is guessed" is gone (a rule's guess stays proposed); hold reasons say "value not allowed" and "two answers in one batch".
+
+**Clarity** (ranked tower, cards, bags): the tower's tags now visibly fly into the table's columns, and each report visibly pulls rows from its one column with a "uses: …" label; plain headers (about, word, value, from, true from, learned, approved?) and "claim 1761 v1" instead of ids; the tags step got more time and a shorter caption; overlaps fixed (security drawn behind the bags, card stamps moved off the values).
+
+## Open
+
+- **TT-1** Which metaphor should lead? The reviews and this session recommend the tower; bags and cards could stay as alternates or go.
+- **TT-2** Should the tower replace or sit beside the hourglass where the hourglass would go (AH-1)?

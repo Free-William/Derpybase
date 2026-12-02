@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DERPYBase · AI process and memory (draft)</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. The refusal (ELIG-A-EC, 50 reasons), D-PIPE-01 and the new batch ELIG-A-EC.r2 come from pipeline_bridge.py's stage-A kernel run (PR 10); the two sessions are an illustration. -->
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c21;--ink2:#45454d;--muted:#76767f;--line:#e4e2dc;--accent:#4b3fd1;--held:#b4372b;--prop:#8a5a00;--ok:#1d7a4f;
+--sans:Inter,ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 auto}
+header{position:absolute;left:32px;top:18px;right:32px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.kicker b{color:var(--accent)}
+#title{font-size:34px;font-weight:750;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.1}
+#sub{font-size:19px;color:var(--ink2)}
+.panel{position:absolute;top:122px;height:506px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(28,28,33,.06)}
+.ph{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;margin-bottom:10px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.ph small{font-weight:600;color:var(--muted);font-size:13.5px}
+.sec{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 2px}
+.src{font-size:14.5px;margin:1px 0;display:flex;gap:8px;align-items:center}
+.ok{color:var(--ok);font-weight:800}.no{color:var(--held);font-weight:800}
+.step{display:grid;grid-template-columns:24px 1fr 22px;gap:6px;align-items:start;font-size:16px;line-height:1.25;margin:2px 0;padding:3px 6px;border-radius:8px}
+.step .n{font-family:var(--mono);font-size:13.5px;color:var(--muted);padding-top:1px}
+.step .c{display:block;font-size:13px;color:var(--muted)}
+.step .r{font-weight:800;text-align:center}
+.step.fail{background:#fdf3f2}.step.pass .r{color:var(--ok)}.step.fail .r{color:var(--held)}.step.skip{opacity:.4}
+.banner{border-radius:10px;padding:7px 10px;font-size:14.5px;font-weight:650;line-height:1.3;margin-top:6px}
+.banner.bad{background:#fdf3f2;color:var(--held);border:1.5px solid var(--held)}
+.banner.good{background:#effaf4;color:var(--ok);border:1.5px solid var(--ok)}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:13px;border-radius:999px;padding:3px 10px;font-weight:650;background:#f3f2ee}
+.mrow{position:absolute;left:14px;right:14px;height:66px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;font-size:14px;line-height:1.3}
+.mrow .k{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.mrow .s{position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;border-radius:999px;padding:1px 7px}
+.s.approved{background:#e2f3ea;color:var(--ok)}.s.proposed{background:#fdf0d3;color:var(--prop)}.s.kept,.s.recorded{background:#ecebf9;color:var(--accent)}
+.fly{position:absolute;z-index:9;width:292px;box-shadow:0 8px 22px rgba(28,28,33,.14)}
+#know{position:absolute;left:846px;top:336px;width:384px;text-align:center;font-size:34px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:var(--accent)}
+#load{position:absolute;left:848px;top:250px;width:380px}
+#load .bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}#load .bar u{display:block;height:100%;background:var(--accent)}
+#load div.t{font-size:14px;color:var(--ink2);margin-bottom:6px;text-align:center}
+#chaps{position:absolute;left:32px;right:32px;bottom:14px;display:flex;gap:8px}
+#chaps div{flex:1;font-size:13px;font-weight:600;color:var(--muted)}#chaps div i{display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:5px;overflow:hidden}
+#chaps div i u{display:block;height:100%;background:var(--accent)}#chaps div.cur{color:var(--ink)}
+#note{position:absolute;left:32px;right:32px;top:636px;font-size:13px;color:var(--muted);text-align:center}
+svg{position:absolute;inset:0;pointer-events:none;z-index:8}
+</style></head><body>
+<div id="stage">
+<header><div class="kicker"><b>DERPYBase</b> · AI process and memory · draft</div><div id="title"></div><div id="sub"></div></header>
+
+<div class="panel" id="p1" style="left:32px;width:420px">
+  <div class="ph"><span class="av" style="background:#1c1c21">A</span>Session 1 <small>an assistant</small></div>
+  <div id="cur"><div class="sec">1 · Sources it may use</div>
+    <div class="src" data-i="0"><span class="ok">✓</span>East Calder eligibility file</div>
+    <div class="src" data-i="1"><span class="ok">✓</span>Bluebonnet and Heronwood eligibility</div>
+    <div class="src" data-i="2"><span class="no">✗</span>the web <span style="color:var(--muted);font-size:13.5px">(not asked for)</span></div>
+    <div class="src" data-i="3" style="color:var(--ink2)">Output: member months by payer</div></div>
+  <div id="plan1"><div class="sec">2 · The plan, then the run</div></div>
+  <div id="end1"></div>
+</div>
+
+<div class="panel" id="mem" style="left:480px;width:320px;background:#fbfaf7">
+  <div class="ph"><span class="av" style="background:var(--accent)">▤</span>Memory <small>rows in the store</small></div>
+</div>
+
+<div class="panel" id="p2" style="left:828px;width:420px">
+  <div class="ph"><span class="av" style="background:#0e7490">B</span>Session 2 <small>a fresh assistant</small></div>
+  <div id="fresh" style="font-size:15px;color:var(--muted)">Knows nothing about this project yet.</div>
+  <div id="src2" style="font-size:14.5px;margin:2px 0 4px"><div class="sec">1 · Sources it may use</div><span class="ok">✓</span> the same three eligibility files <span class="ok">✓</span> 6 memory rows</div><div id="plan2"><div class="sec">2 · The plan, then the run</div></div><div id="end2"></div>
+</div>
+<div id="load"><div class="t" id="loadt"></div><div class="bar"><u id="loadu"></u></div></div>
+<div id="know">I know East Calder’s<br>date format.</div>
+<svg id="arcs" width="1280" height="720"></svg>
+<div id="note">Illustration. The refusal, its 50 reasons, D-PIPE-01 and the new batch come from one stage-A kernel run; the sessions and steps 4 and 5 are drawn.</div>
+<div id="chaps"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s), cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, seg=(t,a,b)=>ease((t-a)/(b-a));
+const C=[[0,'Curate before you collect','It writes down which sources it may use, and what it will make, before it gathers anything.'],
+ [4,'Plan, then run','Every step names its check. Each check has a known-bad input it must reject.'],
+ [9.5,'Stop at a named step','A check fails, so it stops there. Nothing from that unit is admitted, and it says what is still open.'],
+ [13.5,'Save it as rows','The refusal’s receipt, the decision that settles it, and a lesson for next time.'],
+ [17.5,'Hand it on','A fresh assistant reads the same rows before it starts.'],
+ [26,'Pick up where it stopped','Same plan, same checks. The format is now declared, so a new batch gets through.']];
+const T=35; window.__T=T;
+const P1=[['Read the three eligibility files','check: a digest for each file'],['Map each column to the dictionary','check: every column mapped or held'],['Gate East Calder’s eligibility','check: every date parses under a declared format'],['Count member months by payer','check: each one traces to an admitted row'],['Report by payer','check: totals match the store']];
+const P2=[P1[0],P1[1],['Gate East Calder’s eligibility','check: every date parses under a declared format<br><b style="color:var(--accent)">changed: new batch ELIG-A-EC.r2</b>'],P1[3],P1[4]];
+const mk=(id,P)=>{const box=$(id); return P.map((p,i)=>{const d=document.createElement('div'); d.className='step'; d.innerHTML=`<span class="n">${i+1}</span><span>${p[0]}<span class="c">${p[1]}</span></span><span class="r"></span>`; box.appendChild(d); return d;});};
+const s1=mk('#plan1',P1), s2=mk('#plan2',P2);
+$('#end1').innerHTML=`<div class="banner bad" id="b1">Stopped at step 3 of 5. East Calder’s unit was refused whole: 50 reasons, nothing admitted.</div>
+<div class="chips" id="ch1"><span class="chip">Checked: steps 1 and 2</span><span class="chip">Guessed: nothing</span><span class="chip" id="q1" style="background:#fdf0d3;color:var(--prop)">Open: are these dates MM/DD/YYYY?</span></div>`;
+$('#end2').innerHTML=`<div class="banner good" id="b2">Done. The new batch was admitted. The refused unit’s receipt stays.</div><div class="chips" id="ch2"><span class="chip">Checked: steps 1 to 5</span><span class="chip">Guessed: nothing</span><span class="chip" style="background:#fdf0d3;color:var(--prop)">Open: the lesson waits for a person</span></div>`;
+// memory rows
+const MR=[
+ {k:'Rule',c:'var(--ink2)',t:'Fail loudly: refuse the whole unit, never loosen a check (C7)',s:'approved',pre:1},
+ {k:'Rule',c:'var(--ink2)',t:'One door: data enters only through the gate (C1)',s:'approved',pre:1},
+ {k:'Rule',c:'var(--ink2)',t:'Curate before you collect; plan, then run',s:'approved',pre:1},
+ {k:'Receipt',c:'var(--held)',t:'ELIG-A-EC refused whole: 50 reasons, nothing stored',s:'kept',at:14},
+ {k:'D-PIPE-01 · scripted rule',c:'var(--accent)',t:'East Calder dates are MM/DD/YYYY (rule R-DATEFMT-EC); raw value kept',s:'recorded',at:15.2},
+ {k:'Lesson',c:'var(--prop)',t:'Check each source’s declared date format before staging',s:'proposed',at:16.4}];
+const mem=$('#mem'); const rowsEl=MR.map((m,i)=>{const d=document.createElement('div'); d.className='mrow'; d.style.top=(52+i*74)+'px';
+  d.innerHTML=`<div class="k" style="color:${m.c}">${m.k}</div><div>${m.t}</div><span class="s ${m.s}">${m.s}</span>`; mem.appendChild(d); return d;});
+const flies=MR.map(m=>{if(m.pre) return null; const d=document.createElement('div'); d.className='mrow fly'; d.innerHTML=rowsEl[MR.indexOf(m)].innerHTML; document.getElementById('stage').appendChild(d); return d;});
+const arcs=$('#arcs'); const arcEls=MR.map((m,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('fill','none'); p.setAttribute('stroke','#4b3fd1'); p.setAttribute('stroke-width','2'); arcs.appendChild(p);
+  const y=122+52+i*74+33; p.setAttribute('d',`M800,${y} C830,${y} 832,302 848,302`); return p;});
+const ch=$('#chaps'); C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
+let last=-1;
+window.__seek=function(t){
+  t=((t%T)+T)%T;
+  let ci=0; C.forEach((c,i)=>{if(t>=c[0]) ci=i;}); if(ci!==last){$('#title').textContent=C[ci][1]; $('#sub').textContent=C[ci][2]; last=ci;}
+  // sources
+  document.querySelectorAll('.src').forEach((e,i)=>e.style.opacity=seg(t,.5+i*.6,1+i*.6));
+  // plan 1
+  s1.forEach((e,i)=>{e.style.opacity=seg(t,4.2+i*.35,4.6+i*.35); const r=e.querySelector('.r'); const ta=6.4+i*.9;
+    e.classList.remove('pass','fail','skip'); r.textContent='';
+    if(i<2&&t>=ta){e.classList.add('pass'); r.textContent='✓';}
+    if(i===2&&t>=ta){e.classList.add('fail'); r.textContent='✗';}
+    if(i>2&&t>=8.6){e.classList.add('skip'); r.textContent='–';}});
+  $('#b1').style.opacity=seg(t,9.6,10.1); $('#ch1').style.opacity=seg(t,10.8,11.3);
+  const dim=seg(t,17.5,18.3); $('#q1').textContent=t>=15.6?'Answered: rule R-DATEFMT-EC says MM/DD/YYYY':'Open: are these dates MM/DD/YYYY?'; $('#q1').style.background=t>=15.6?'#e2f3ea':'#fdf0d3'; $('#q1').style.color=t>=15.6?'var(--ok)':'var(--prop)'; $('#p1').style.opacity=1-.55*dim;
+  // memory
+  rowsEl.forEach((e,i)=>{const m=MR[i]; if(m.pre){e.style.opacity=.55+.45*seg(t,1,2);} else {e.style.opacity=t>=m.at+.9?1:0;}});
+  flies.forEach((f,i)=>{if(!f) return; const m=MR[i]; const a=seg(t,m.at,m.at+.9); const on=t>=m.at-.2&&t<m.at+.9;
+    f.style.display=on?'block':'none'; const sx=60,sy=520, ex=494, ey=122+52+i*74; f.style.left=(sx+(ex-sx)*a)+'px'; f.style.top=(sy+(ey-sy)*a)+'px'; f.style.opacity=seg(t,m.at-.2,m.at+.1);});
+  // session 2
+  const p2=seg(t,17.7,18.4); $('#p2').style.opacity=.35+.65*p2;
+  $('#fresh').style.display=t<25.9?'block':'none'; $('#fresh').style.opacity=1-seg(t,21.1,21.5); $('#src2').style.display=t<25.9?'none':'block'; $('#src2').style.opacity=seg(t,25.9,26.3);
+  arcEls.forEach((p,i)=>{const L=p.getTotalLength(); const a=seg(t,18.3+i*.4,19+i*.4); p.style.strokeDasharray=L; p.style.strokeDashoffset=L*(1-a); p.style.opacity=t<25.7?(t>18.3+i*.4?.8:0):.8*(1-seg(t,25.7,26.3));});
+  const lo=seg(t,18.3,20.9); $('#load').style.opacity=t<25.7?seg(t,18.2,18.5):1-seg(t,25.7,26.1);
+  $('#loadu').style.width=(lo*100)+'%';
+  const n=Math.round(lo*6); $('#loadt').innerHTML=`Reading the memory: <b>${n} of 6 rows</b><br>`+(n===6?'3 rules, 1 receipt, 1 decision, 1 lesson':'&nbsp;');
+  $('#know').style.opacity=t<25.7?seg(t,21.1,21.6):1-seg(t,25.7,26.1); $('#know').style.transform=`scale(${.9+.1*seg(t,21.1,21.6)})`;
+  $('#plan2').style.opacity=seg(t,26.1,26.5);
+  s2.forEach((e,i)=>{e.style.opacity=seg(t,26.2+i*.3,26.6+i*.3); const r=e.querySelector('.r'); e.classList.remove('pass'); r.textContent=''; if(t>=27.9+i*.6){e.classList.add('pass'); r.textContent='✓';}});
+  $('#b2').style.opacity=seg(t,30.9,31.4); $('#ch2').style.opacity=seg(t,31.7,32.2);
+  [...ch.children].forEach((d,i)=>{const a=C[i][0], b=i+1<C.length?C[i+1][0]:T; d.querySelector('u').style.width=(cl((t-a)/(b-a))*100)+'%'; d.className=i===ci?'cur':'';});
+};
+const q=new URLSearchParams(location.search);
+if(q.has('t')) __seek(+q.get('t')); else {const t0=performance.now(); (function loop(){__seek((performance.now()-t0)/1000); requestAnimationFrame(loop);})();}
+}
+</script></body></html>

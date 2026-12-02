@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DERPYBase · how the hard work gets checked (draft)</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. The catch in part 3 is real: round one of stage-A validation, Argon 878 (from the actual rows), confirmed by Codex 879; see docs/03-how-we-work.md. Which checker held which pair of steps is drawn for illustration. The bacterium is an analogy, simplified. -->
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c21;--ink2:#45454d;--muted:#76767f;--line:#e4e2dc;--accent:#4b3fd1;--fresh:#0e7490;--held:#b4372b;--prop:#8a5a00;--ok:#1d7a4f;
+--sans:Inter,ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 auto}
+header{position:absolute;left:32px;top:18px;right:32px;z-index:5}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.kicker b{color:var(--accent)}
+#title{font-size:38px;font-weight:750;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.1}
+#sub{font-size:20px;color:var(--ink2)}
+.step{position:absolute;top:196px;width:170px;height:64px;background:#fff;border:2px solid var(--ink);border-radius:12px;display:grid;place-items:center;text-align:center;font-size:19px;font-weight:650;line-height:1.15;padding:0 8px;z-index:3}
+.step small{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.chk{position:absolute;height:30px;border-radius:999px;font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;padding:0 12px;white-space:nowrap;transform:translateX(-50%);z-index:4}
+.chk .tk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;font-size:12px;font-weight:900}
+svg{position:absolute;inset:0;pointer-events:none}
+.cov{position:absolute;top:380px;width:170px;text-align:center;font-size:14px;color:var(--ink2)}
+.cov span{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 3px 4px;vertical-align:middle}
+.say{position:absolute;left:90px;width:1100px;text-align:center;font-size:23px;line-height:1.35;color:var(--ink)}
+.say b.f{color:var(--fresh)}.say b.i{color:var(--accent)}
+.seg{position:absolute;height:34px;border:1.5px solid rgba(28,28,33,.25);font-family:var(--mono);font-size:13px;font-weight:700;color:rgba(255,255,255,.95);display:grid;place-items:center}
+.clab{position:absolute;left:60px;font-size:15px;font-weight:700;color:var(--ink2);width:140px;text-align:right}
+.card{position:absolute;top:400px;width:530px;background:#fff;border:2px solid;border-radius:14px;padding:12px 16px;font-size:24px;line-height:1.35;z-index:3}
+.card .h{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.card .v{position:absolute;right:14px;top:10px;font-size:22px;font-weight:900}
+#fix{position:absolute;left:90px;width:1100px;top:556px;border-radius:12px;background:#effaf4;border:2px solid var(--ok);color:var(--ok);font-size:23px;font-weight:700;padding:12px 18px;line-height:1.3;z-index:3}
+#spark{position:absolute;left:612px;top:436px;width:56px;height:56px;border-radius:50%;background:#fdf0d3;border:2px solid var(--prop);color:var(--prop);display:grid;place-items:center;font-size:26px;font-weight:900;z-index:4}
+.big{position:absolute;top:186px;width:350px;height:180px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(28,28,33,.06)}
+.big .h{font-size:22px;font-weight:750;margin-bottom:8px;line-height:1.2}
+.big p{font-size:18px;line-height:1.4;color:var(--ink2);margin:0}
+.big i{display:block;height:6px;width:56px;border-radius:3px;margin-bottom:12px}
+#note{position:absolute;left:32px;right:32px;top:640px;font-size:13px;color:var(--muted);text-align:center}
+#chaps{position:absolute;left:32px;right:32px;bottom:14px;display:flex;gap:8px}
+#chaps div{flex:1;font-size:14px;font-weight:600;color:var(--muted)}#chaps div i{display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:5px;overflow:hidden}
+#chaps div i u{display:block;height:100%;background:var(--accent)}#chaps div.cur{color:var(--ink)}
+</style></head><body>
+<div id="stage">
+<header><div class="kicker"><b>DERPYBase</b> · how the hard work gets checked · draft</div><div id="title"></div><div id="sub"></div></header>
+<svg id="br" width="1280" height="720"></svg>
+<div id="g1"></div>
+<div id="g2"></div>
+<div id="g3">
+  <div class="card" id="cI" style="left:62px;border-color:var(--accent)"><div class="h" style="color:var(--accent)">Checker 4 · knows how we got here</div><span class="v" style="color:var(--ok)">✓</span>The decision: a void carries its own link field.</div>
+  <div class="card" id="cF" style="left:688px;border-color:var(--fresh)"><div class="h" style="color:var(--fresh)">Checker 5 · starts from scratch, reads the rows</div><span class="v" style="color:var(--held)">✗</span>The rows: a void reuses the claim number, so the join doubles amounts.</div>
+  <div id="spark">⚡</div>
+  <div id="fix">Fixed: the text now matches the data, and the header key is declared and checked.</div>
+</div>
+<div id="g4"></div>
+<div id="note"></div>
+<div id="chaps"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s), cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, seg=(t,a,b)=>ease((t-a)/(b-a));
+const C=[[0,'An old business idea: overlapping pairs','Give each checker two neighbouring steps, and let the pairs overlap.'],
+ [9.5,'Agents go way past bricks','Overlaps can be huge, and each agent can take a different number of steps.'],
+ [18.5,'An idea nature invented: copy repair','Deinococcus radiodurans survives radiation that shatters its genome. It rebuilds from overlapping pieces of its several copies.'],
+ [28.5,'Applied to AI agents: friction finds the bug','Two checkers share step 5. One knows the decision; the other only reads the rows.'],
+ [39.5,'One old business idea, one idea from nature','Applied to modern LLMs, for the hard parts of the work.']];
+const T=46; window.__T=T;
+const NOTES=['Checkers work on their own clocks and report when they are done. Nobody waits in line.',
+ 'Agents don’t tire or lose patience, so one can check the whole run while another goes deep on a single step.',
+ 'Analogy, simplified. Several genome copies break in different places, so every lost piece survives in an overlap somewhere.',
+ 'A real catch from round one of stage-A validation: Argon 878, from the actual rows; confirmed by Codex 879. Which checker held which pair is drawn for illustration.',
+ 'The checkers also come from different model families (OpenAI, Gemini, Claude), so a shared blind spot is less likely. See docs/03-how-we-work.md.'];
+const X0=90, W=170, GAP=186, cx=k=>X0+k*GAP+W/2;
+const g1=$('#g1'), g2=$('#g2'), g4=$('#g4'), br=$('#br');
+const GEN=['Step 1','Step 2','Step 3','Step 4','Step 5','Step 6'];
+const REAL=['Read the files','Map the columns','Gate each unit','Fold each claim chain','Join headers to lines','Count and report'];
+const steps=GEN.map((n,k)=>{const d=document.createElement('div'); d.className='step'; d.style.left=(X0+k*GAP)+'px'; g1.appendChild(d); return d;});
+// checkers: j=0..5 spans steps j and j+1 (j=5 spans 6 and 1)
+const CK=[0,1,2,3,4,5].map(j=>{const fresh=j%2===0; const a=j, b=(j+1)%6; const col=fresh?'var(--fresh)':'var(--accent)';
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('fill','none'); p.setAttribute('stroke',fresh?'#0e7490':'#4b3fd1'); p.setAttribute('stroke-width','3'); br.appendChild(p);
+  let d, chipX, chipY;
+  if(j===5){d=`M${cx(5)},262 V346 H${cx(0)} V262`; chipX=(cx(0)+cx(5))/2; chipY=331;}
+  else if(j%2===0){d=`M${cx(a)},194 V172 H${cx(b)} V194`; chipX=(cx(a)+cx(b))/2; chipY=128;}
+  else {d=`M${cx(a)},262 V284 H${cx(b)} V262`; chipX=(cx(a)+cx(b))/2; chipY=292;}
+  p.setAttribute('d',d);
+  const c=document.createElement('div'); c.className='chk'; c.style.background=col; c.style.left=chipX+'px'; c.style.top=chipY+'px';
+  c.innerHTML=`<span>C${j+1} · ${j===5?'end against start · ':''}${fresh?'from scratch':'knows the history'}</span><span class="tk" style="color:${fresh?'#0e7490':'#4b3fd1'}">✓</span>`;
+  g1.appendChild(c); return {p,c,fresh,j};});
+// checker 6 chip sits on its line; give it a backing
+const covs=GEN.map((n,k)=>{const d=document.createElement('div'); d.className='cov'; d.style.left=(X0+k*GAP)+'px'; d.innerHTML='<span style="background:var(--fresh)"></span><span style="background:var(--accent)"></span><br>one of each'; g1.appendChild(d); return d;});
+const say1=document.createElement('div'); say1.className='say'; say1.style.top='452px';
+say1.innerHTML='Neighbours alternate, so every step gets one checker who <b class="f">starts from scratch</b><br>and one who <b class="i">knows how we got here</b>. The friction between them is the point.'; g1.appendChild(say1);
+const RET=[3,0,5,1,4,2]; // order the checkers report back
+// --- part 2: copy repair
+const COLS=['#2f8f5b','#4b9a3c','#8a9a2a','#b08a1e','#c2410c','#b4372b','#a8326e','#7c3aed','#4b3fd1','#2563eb','#0e7490','#0f766e'];
+const SW=64, GX=280, cy=[214,276,338], RY=470;
+const COPIES=[{breaks:[4,8],lost:[4,5,6,7]},{breaks:[2,5,9],lost:[9,10,11]},{breaks:[3,7],lost:[0,1,2]}];
+const HL=[[0,3],[3,7],[6,11]];
+const segs=[];
+COPIES.forEach((cp,ci)=>{const lab=document.createElement('div'); lab.className='clab'; lab.style.top=(cy[ci]+8)+'px'; lab.textContent='genome copy '+(ci+1); g2.appendChild(lab);
+  for(let s=0;s<12;s++){const e=document.createElement('div'); e.className='seg'; e.style.width=SW+'px'; e.style.background=COLS[s]; e.textContent=s+1; g2.appendChild(e);
+    const frag=cp.breaks.filter(b=>b<=s).length; segs.push({e,ci,s,frag,lost:cp.lost.includes(s)});}});
+const rlab=document.createElement('div'); rlab.className='clab'; rlab.style.top=(RY+8)+'px'; rlab.innerHTML='<b style="color:var(--ok)">rebuilt</b>'; g2.appendChild(rlab);
+const rebuilt=[]; for(let s=0;s<12;s++){const e=document.createElement('div'); e.className='seg'; e.style.width=SW+'px'; e.style.left=(GX+s*SW)+'px'; e.style.top=RY+'px'; e.style.background=COLS[s]; e.textContent=s+1; g2.appendChild(e); rebuilt.push(e);}
+const src=s=>[0,1,2].find(ci=>s>=HL[ci][0]&&s<=HL[ci][1]);
+const say2=document.createElement('div'); say2.className='say'; say2.style.top='538px';
+say2.innerHTML='Each copy breaks in different places, so every missing piece survives in another copy.<br>Overlapping checks work the same way: one checker’s blind spot is another’s overlap.'; g2.appendChild(say2);
+// --- part 4: three cards
+const B=[['var(--fresh)','From scratch','Doesn’t inherit our assumptions. Reads what is actually there, like the rows.'],
+ ['var(--accent)','Knows the history','Knows why it was built this way, and which decision a change would break.'],
+ ['var(--ok)','Overlap','Every step gets two pairs of eyes, and no checker grades their own homework.']];
+const bigs=B.map((b,i)=>{const d=document.createElement('div'); d.className='big'; d.style.left=(90+i*375)+'px'; d.innerHTML=`<i style="background:${b[0]}"></i><div class="h">${b[1]}</div><p>${b[2]}</p>`; g4.appendChild(d); return d;});
+const say4=document.createElement('div'); say4.className='say'; say4.style.top="410px";
+say4.innerHTML='Half of it comes from managing interns, half from how life repairs its DNA.'; g4.appendChild(say4);
+
+// --- part B: past bricks. Spans of any length; every step still gets at least one of each kind.
+const gB=document.createElement('div'); gB.id='gB'; document.getElementById('stage').insertBefore(gB,document.getElementById('note'));
+const SP=[[0,5,1,'the whole run'],[0,1,0,'the start'],[1,3,0,'three steps'],[3,3,0,'one, deep'],[0,2,1,'the first half'],[2,5,0,'the back half'],[3,4,1,'a pair'],[1,5,1,'most of it, another model family'],[5,5,0,'the report']];
+const stB=GEN.map((n,k)=>{const d=document.createElement('div'); d.className='step'; d.style.left=(X0+k*GAP)+'px'; d.style.top='150px'; gB.appendChild(d); return d;});
+const bars=SP.map((sp,i)=>{const [a,b,fr,lab]=sp; const d=document.createElement('div'); const col=fr?'var(--fresh)':'var(--accent)';
+  d.style.cssText=`position:absolute;left:${X0+a*GAP+6}px;top:${238+i*36}px;width:${(b-a)*GAP+W-12}px;height:30px;border-radius:8px;background:${col};color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;transform-origin:left center`;
+  d.innerHTML=lab; gB.appendChild(d); return d;});
+const sayB=document.createElement('div'); sayB.className='say'; sayB.style.top='572px'; sayB.style.fontSize='21px';
+sayB.innerHTML='Bricks come in pairs. Agents don’t have to: every step still gets at least one checker who <b class="f">starts from scratch</b> and one who <b class="i">knows the history</b>.'; gB.appendChild(sayB);
+function seekB(t){
+  const o=seg(t,9.6,10.1)*(1-seg(t,18.0,18.5)); gB.style.opacity=o; gB.style.display=o>0?'block':'none';
+  const cnt=[0,0,0,0,0,0];
+  bars.forEach((d,i)=>{const a=seg(t,10.2+i*.55,10.7+i*.55); d.style.opacity=a; d.style.transform=`scaleX(${.3+.7*a})`; if(t>=10.5+i*.55){for(let k=SP[i][0];k<=SP[i][1];k++) cnt[k]++;}});
+  stB.forEach((d,k)=>{d.innerHTML=`<span>Step ${k+1}<small style="margin-top:2px">${cnt[k]} checker${cnt[k]===1?'':'s'}</small></span>`;});
+  sayB.style.opacity=seg(t,15.3,15.8);
+}
+const ch=$('#chaps'); C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
+let last=-1;
+window.__seek=function(tr){
+  tr=((tr%T)+T)%T;
+  const t=tr<9.5?tr:(tr<18.5?9.5:tr-9);
+  seekB(tr);
+  let ci=0; C.forEach((c,i)=>{if(tr>=c[0]) ci=i;});
+  if(ci!==last){$('#title').textContent=C[ci][1]; $('#sub').textContent=C[ci][2]; $('#note').textContent=NOTES[ci]; last=ci;}
+  // group visibility
+  const in1=t<9.5?1-seg(t,9.0,9.5):seg(t,19.5,20.2)*(1-seg(t,30.2,30.7));
+  g1.style.opacity=in1; br.style.opacity=in1;
+  g2.style.opacity=seg(t,9.6,10.2)*(1-seg(t,19.0,19.5));
+  const g3o=seg(t,20.6,21.0)*(1-seg(t,30.2,30.7)); $('#g3').style.opacity=t>20?1:0;
+  g4.style.opacity=seg(t,30.7,31.3);
+  const p3=t>=19.5;
+  // part 1 / 3 steps
+  steps.forEach((s,k)=>{const lab=p3?REAL[k]:GEN[k]; s.innerHTML=p3?`<span><small>step ${k+1}</small>${lab}</span>`:lab;
+    s.style.opacity=p3?(t<20.8?1:(k===4?1:.35+.65*(1-seg(t,20.6,21.0)))):1;
+    s.style.borderColor=p3&&k===4&&t>20.6?'var(--prop)':'var(--ink)'; s.style.fontSize=p3?'17px':'19px';});
+  CK.forEach((c,i)=>{const L=c.p.getTotalLength(); const a=p3?1:seg(t,1.4+i*.5,1.9+i*.5); c.p.style.strokeDasharray=L; c.p.style.strokeDashoffset=L*(1-a);
+    const focus=p3&&t>20.6?(i===3||i===4?1:.25):1; c.p.style.opacity=focus; c.c.style.opacity=(p3?1:seg(t,1.7+i*.5,2.1+i*.5))*focus;
+    const r=RET.indexOf(i); const back=p3?(t>=20.2+r*.12):(t>=6.4+r*.38); c.c.querySelector('.tk').style.visibility=back&&!(p3&&(i===3||i===4))?'visible':'hidden';
+    c.c.style.transform=`translateX(-50%) scale(${(!p3&&t>=6.4+r*.38&&t<6.7+r*.38)?1.08:1})`;});
+  covs.forEach((d,k)=>d.style.opacity=p3?0:seg(t,4.6+k*.1,5.0+k*.1));
+  say1.style.opacity=p3?0:seg(t,5.2,5.7);
+  // part 2
+  const sh=seg(t,11.0,11.6), lo=seg(t,12.2,12.8), al=seg(t,13.4,14.6);
+  segs.forEach(o=>{const jitterX=(o.frag-1.5)*18*sh*(1-al), jitterY=((o.frag%2)?-6:6)*sh*(1-al);
+    o.e.style.left=(GX+o.s*SW+jitterX)+'px'; o.e.style.top=(cy[o.ci]+jitterY)+'px';
+    let op=seg(t,9.8+o.ci*.2,10.3+o.ci*.2); if(o.lost) op*=1-.88*lo; o.e.style.opacity=op;
+    const used=o.s>=HL[o.ci][0]&&o.s<=HL[o.ci][1]; o.e.style.outline=(t>14.8&&used&&!o.lost)?'3px solid #1c1c21':'none'; o.e.style.zIndex=used?2:1;});
+  rebuilt.forEach((e,s)=>{const a=seg(t,14.8+s*.12,15.2+s*.12); e.style.opacity=a; e.style.transform=`translateY(${(1-a)*-(RY-cy[src(s)])}px)`;});
+  rlab.style.opacity=seg(t,14.8,15.2);
+  say2.style.opacity=seg(t,16.4,16.9);
+  // part 3
+  $('#cI').style.opacity=seg(t,21.2,21.7); $('#cF').style.opacity=seg(t,22.8,23.3);
+  $('#spark').style.opacity=seg(t,24.6,25.0); $('#spark').style.transform=`scale(${1+.25*Math.sin(cl((t-24.6)/1.2)*Math.PI)})`;
+  $('#fix').style.opacity=seg(t,26.2,26.7);
+  $('#g3').style.opacity=g3o;
+  // part 4
+  bigs.forEach((b,i)=>{const a=seg(t,31+i*.5,31.5+i*.5); b.style.opacity=a; b.style.transform=`translateY(${(1-a)*16}px)`;});
+  say4.style.opacity=seg(t,32.8,33.3);
+  [...ch.children].forEach((d,i)=>{const a=C[i][0], b=i+1<C.length?C[i+1][0]:T; d.querySelector('u').style.width=(cl((tr-a)/(b-a))*100)+'%'; d.className=i===ci?'cur':'';});
+};
+const q=new URLSearchParams(location.search);
+if(q.has('t')) __seek(+q.get('t')); else {const t0=performance.now(); (function loop(){__seek((performance.now()-t0)/1000); requestAnimationFrame(loop);})();}
+}
+</script></body></html>

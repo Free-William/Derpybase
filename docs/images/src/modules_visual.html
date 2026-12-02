@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DERPYBase · modules: many worlds, one row shape (draft)</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. Samples are the starters' own invented examples; the claim row is BBH-000001 from the stage-A inputs. -->
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c21;--ink2:#45454d;--muted:#76767f;--line:#e4e2dc;--accent:#4b3fd1;--held:#b4372b;--prop:#8a5a00;--ok:#1d7a4f;
+--sans:Inter,ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 auto}
+header{position:absolute;left:32px;top:18px;right:32px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.kicker b{color:var(--accent)}
+#title{font-size:40px;font-weight:750;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.1}
+#sub{font-size:22px;color:var(--ink2)}
+.lbl{position:absolute;font-size:15px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+#card{position:absolute;left:32px;top:158px;width:420px;height:452px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(28,28,33,.07);padding:18px 20px}
+#card .badge{display:inline-block;font-size:19px;font-weight:700;color:#fff;border-radius:999px;padding:4px 12px}
+#card .kind{font-size:17px;color:var(--muted);margin:8px 0 6px}
+#raw{font-size:21px;line-height:1.45;border-radius:10px;padding:12px 14px;background:#f3f2ee;color:var(--ink)}
+#raw.mono{font-family:var(--mono);font-size:19px}
+#raw.note{font-family:Georgia,serif;font-style:italic;font-size:22px}
+#stamp{position:absolute;left:20px;right:20px;bottom:18px;border:2.5px solid;border-radius:12px;padding:12px 14px;font-size:22px;font-weight:750;line-height:1.25;transform-origin:30% 50%}
+#stamp small{display:block;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+#table{position:absolute;left:472px;top:158px;width:560px;height:330px;background:#fff;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.thead,.tr{display:grid;grid-template-columns:150px 150px 150px 98px;align-items:center}
+.thead{height:42px;background:#f3f2ee;border-bottom:1px solid var(--line);font-size:17px;font-weight:700;color:var(--ink2);padding-left:12px}
+.tr{position:absolute;left:0;width:560px;height:46px;font-size:19px;padding-left:12px;border-bottom:1px solid #f0eee9}
+.tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.tr .w{font-family:var(--mono);font-size:17px}
+.tr i{position:absolute;left:0;top:4px;bottom:4px;width:5px;border-radius:0 3px 3px 0}
+.st{font-size:15px;font-weight:700;border-radius:999px;padding:2px 8px;justify-self:start}
+.st.approved{background:#e2f3ea;color:var(--ok)}.st.proposed{background:#fdf0d3;color:var(--prop)}.st.held{background:#f7e1df;color:var(--held)}
+.fly{position:absolute;width:560px;z-index:8;transform-origin:0 0;background:#fff;box-shadow:0 6px 18px rgba(28,28,33,.12);border-radius:8px}
+#tfoot{position:absolute;left:472px;top:496px;width:560px;font-size:18px;color:var(--ink2);text-align:center}
+.out{position:absolute;z-index:6;left:1064px;top:158px;width:184px;height:196px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 14px;font-size:18px;line-height:1.3}
+.out b{display:block;font-size:20px;margin-bottom:8px;line-height:1.15}
+.out .m{font-size:16px;color:var(--ink2);margin-top:4px}
+#made{position:absolute;left:1064px;top:372px;width:190px;font-size:16px;line-height:1.25}
+#made .h{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+#made div.it{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+#made div.it span{width:11px;height:11px;border-radius:50%;flex:none}
+.thead{position:relative;z-index:2}
+svg#wires{position:absolute;inset:0;pointer-events:none;z-index:4}
+#chaps{position:absolute;left:32px;right:32px;bottom:14px;display:flex;gap:8px}
+#chaps div{flex:1;font-size:14px;font-weight:600;color:var(--muted)}#chaps div i{display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:5px;overflow:hidden}
+#chaps div i u{display:block;height:100%;background:var(--accent)}#chaps div.cur{color:var(--ink)}
+#draft{position:absolute;right:32px;top:24px;font-size:14px;color:var(--muted);text-align:right;line-height:1.4}
+</style></head><body>
+<div id="stage">
+<header><div class="kicker"><b>DERPYBase</b> · modules · draft</div><div id="title"></div><div id="sub"></div></header>
+<div id="draft">Invented samples from the starters,<br>and one stage-A input row, as sent</div>
+<div class="lbl" style="left:34px;top:132px">A world</div>
+<div class="lbl" style="left:474px;top:132px">The same row shape</div>
+<div class="lbl" style="left:1066px;top:132px">What it makes</div>
+<div id="card"><span class="badge" id="badge"></span><div class="kind" id="kind"></div><div id="raw"></div><div id="stamp"><small id="stampk"></small><span id="stampt"></span></div></div>
+<div id="table"><div class="thead"><span>about</span><span>word</span><span>value</span><span>status</span></div></div>
+<div id="tfoot"></div>
+<div id="roster" style="position:absolute;left:32px;top:166px;width:400px;opacity:0"></div>
+<div id="made"><div class="h">Made so far</div></div>
+<svg id="wires" width="1280" height="720"></svg>
+<div id="chaps"></div>
+</div>
+<script>
+{
+const M=[
+ {n:'Cool Critters',k:'Starter · a field journal',c:'#2f8f5b',raw:'2026-06-14, Riverside Park,\nbig shiny black beetle with jaws\nlike antlers, stag beetle?',cls:'mono',
+  rows:[['find 1','identified as','a beetle','approved'],['find 1','refinement','stag beetle?','proposed']],
+  sk:'Refusal kept',st:'“Maybe a stag beetle” is stored as a beetle',sc:'prop',out:['Dex card','a beetle (order)','a card per find']},
+ {n:'Deck workbench',k:'Starter · any card game',c:'#c2410c',raw:'deck "Snail Rush"\nHB-003 Thunder Snail × 4\nOpen Meadow: max 3 copies',cls:'mono',
+  rows:[['Open Meadow','max copies','3','approved'],['Snail Rush','legal on 1 Mar?','no: 4 copies','held']],
+  sk:'Refusal kept',st:'An illegal deck is held with its reason, never trimmed',sc:'held',out:['Decklist','Snail Rush: held','4 copies, limit 3']},
+ {n:'Campaign wiki',k:'Starter · tabletop games',c:'#7c3aed',raw:'Session 2: A fisherman claims\nthe keeper was seen in Saltmere.',cls:'note',
+  rows:[['Saltmere sighting','told by','the fisherman','approved'],['Saltmere sighting','canon?','rumour','proposed']],
+  sk:'Refusal kept',st:'A rumour isn’t canon until the GM confirms it',sc:'prop',out:['Mira’s handout','what she knows','no GM secrets']},
+ {n:'Family reunion',k:'Starter · merging lists',c:'#0e7490',raw:'Uncle Dev’s list:\nPat Lee, 555-0142, yes',cls:'mono',
+  rows:[['Dev’s Pat Lee','rsvp','yes','approved'],['Dev’s Pat Lee','same person as','Rosa’s Pat Lee?','held']],
+  sk:'Refusal kept',st:'Never merge two people on name alone',sc:'held',out:['Caterer’s counts','3 Pat Lees held','nobody fed twice']},
+ {n:'Messy spreadsheet',k:'Starter · a spreadsheet',c:'#a16207',raw:'3/4/26, Ana, bus pass,\n"$1,20.00", Transport',cls:'mono',
+  rows:[['row 3','date','2026-03-04?','proposed'],['row 3','amount','"$1,20.00"','held']],
+  sk:'Refusal kept',st:'No row silently disappears: 6 in, 6 accounted for',sc:'held',out:['Clean sheet','6 rows in','6 accounted for']},
+ {n:'Healthcare flagship',k:'Worked example · three payers',c:'#4b3fd1',raw:'bb_claims_header_2024Q1.csv\nclaim 1761 v1, OFFICE,\n2024-01-21, $73.50, $28.00,\nadmit_date (blank)',cls:'mono',
+  rows:[['claim 1761 v1','paid_total','$28.00','approved'],['claim 1761 v1','admit_date','no value','approved']],
+  sk:'Refusal kept',st:'Every planted case is handled, held or failed at a named step',sc:'ok',out:['PMPM by payer','designed: cost per member','traced to source cells']}
+];
+const T0=1.2, D=5.4, TOUT=T0+M.length*D, T=TOUT+5.4;
+window.__T=T;
+const $=s=>document.querySelector(s), stage=$('#stage'), table=$('#table');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, seg=(t,a,b)=>ease((t-a)/(b-a));
+const ROWH=46, rowY=j=>42+j*ROWH;
+// table rows and flying copies
+const trs=[],flies=[];
+M.forEach((m,i)=>m.rows.forEach((r,k)=>{
+  const html=`<i style="background:${m.c}"></i><span>${r[0]}</span><span class="w">${r[1]}</span><span>${r[2]}</span><span class="st ${r[3]}">${r[3]}</span>`;
+  const e=document.createElement('div'); e.className='tr'; e.innerHTML=html; e.style.top=rowY(i*2+k)+'px'; table.appendChild(e); trs.push(e);
+  const f=document.createElement('div'); f.className='tr fly'; f.innerHTML=html; stage.appendChild(f); flies.push(f);
+}));
+// outputs
+const made=$('#made'); const mades=M.map(m=>{const d=document.createElement('div'); d.className='it'; d.innerHTML=`<span style="background:${m.c}"></span>${m.out[0]}`; made.appendChild(d); return d;});
+const outs=M.map((m,i)=>{const e=document.createElement('div'); e.className='out'; const x=1064, y=158;
+  e.innerHTML=`<b>${m.out[0]}</b><div style="height:5px;width:44px;border-radius:3px;background:${m.c};margin-bottom:8px"></div><div>${m.out[1]}</div><div class="m">${m.out[2]}</div>`;
+  stage.appendChild(e); e._x=x; e._y=y; return e;});
+const wires=$('#wires'); const paths=M.map((m,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('fill','none'); p.setAttribute('stroke',m.c); p.setAttribute('stroke-width','2.5'); wires.appendChild(p); return p;});
+const ch=$('#chaps'); const names=[...M.map(m=>m.n),'One shape']; names.forEach(n=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+n; ch.appendChild(d);});
+const card=$('#card');
+const ros=$('#roster'); ros.innerHTML=M.map(m=>`<div style="display:flex;align-items:center;gap:10px;margin:0 0 12px"><span style="width:12px;height:12px;border-radius:50%;background:${m.c}"></span><span style="font-size:19px;font-weight:650">${m.n}</span><span style="font-size:14px;color:var(--muted)">${m.k.split(' · ')[0]}</span></div>`).join('')+
+`<div style="margin-top:18px;font-size:17px;line-height:1.45;color:var(--ink2)">Also: Museum of Impossible Objects, Side door, Two meanings, Metadata wiki, Blind review, Report Workshop, Campaign Studio, and <b>invent your own</b>.</div>`;
+function title(t){
+  if(t<T0) return ['Every module is a different world','Six of them, from a beetle in the park to a claim from a payer.'];
+  if(t<TOUT){const m=M[Math.min(M.length-1,Math.floor((t-T0)/D))]; return [m.n+': the same rows, a different world','Its information lands as about · word · value · status, and its one refusal is kept.'];}
+  return ['Many worlds, one row shape','Eleven starters, two bigger worked examples, and “invent your own”. Each keeps one refusal.'];
+}
+let last='';
+window.__seek=function(t){
+  t=((t%T)+T)%T;
+  const [ti,su]=title(t); if(ti!==last){$('#title').textContent=ti;$('#sub').textContent=su;last=ti;}
+  const i=Math.min(M.length-1,Math.floor((t-T0)/D)), s=T0+i*D, inMod=t>=T0&&t<TOUT;
+  // card
+  if(inMod){const m=M[i];
+    $('#badge').textContent=m.n; $('#badge').style.background=m.c; $('#kind').textContent=m.k;
+    const r=$('#raw'); r.className=m.cls; r.innerHTML=m.raw.replace(/\n/g,'<br>');
+    const a=seg(t,s,s+.45)-seg(t,s+D-.4,s+D);
+    card.style.opacity=a; card.style.transform=`translateX(${(1-seg(t,s,s+.45))*-40+seg(t,s+D-.4,s+D)*40}px)`;
+    const sa=seg(t,s+2.3,s+2.7); const stp=$('#stamp'); const col=m.sc==='held'?'var(--held)':m.sc==='prop'?'var(--prop)':'var(--ok)';
+    stp.style.color=col; stp.style.borderColor=col; stp.style.background=m.sc==='held'?'#fdf3f2':m.sc==='prop'?'#fff9ec':'#effaf4';
+    stp.style.opacity=sa; stp.style.transform=`scale(${1.25-.25*sa}) rotate(${-2*(1-sa)}deg)`;
+    $('#stampk').textContent=m.sk; $('#stampt').textContent=m.st;
+  } else card.style.opacity=0;
+  // rows: the table shows the latest six; it scrolls two rows per world after the third
+  let scr=0; M.forEach((m,mi)=>{if(mi>=3) scr+=2*seg(t,T0+mi*D+1.15,T0+mi*D+1.5);});
+  let n=0;
+  M.forEach((m,mi)=>m.rows.forEach((r,k)=>{
+    const idx=mi*2+k, ms=T0+mi*D, f=flies[idx], e=trs[idx];
+    const appear=seg(t,ms+.6+k*.25,ms+1.0+k*.25), fly=seg(t,ms+1.5+k*.15,ms+2.2+k*.15);
+    const landed=t>=ms+2.2+k*.15 && t<T;
+    // start: under the card's raw text; end: table slot
+    const sx=52, sy=330+k*50, ex=474, ey=160+rowY(idx)-Math.max(0,mi-2)*2*ROWH;
+    if(t>=ms+.6 && !landed && t<TOUT+1){ f.style.display='grid'; f.style.opacity=appear; f.style.left=(sx+(ex-sx)*fly)+'px'; f.style.top=(sy+(ey-sy)*fly)+'px';
+      f.style.transform=`scale(${.76+.24*fly})`; }
+    else f.style.display='none';
+    e.style.top=(rowY(idx)-scr*ROWH)+'px'; e.style.opacity=landed?1:0; if(landed) n++;
+  }));
+  $('#tfoot').innerHTML=n?`<b>${n}</b> rows from <b>${Math.ceil(n/2)}</b> world${n>2?'s':''}, one shape`:'';
+  // outputs and wires
+  outs.forEach((o,oi)=>{const ms=T0+oi*D; const on=seg(t,ms+2.9,ms+3.4)-seg(t,ms+D-.35,ms+D);
+    o.style.borderColor=M[oi].c; o.style.opacity=on; o.style.transform=`translateY(${(1-seg(t,ms+2.9,ms+3.4))*12}px)`;
+    mades[oi].style.opacity=t>=ms+D-.2?1:0;
+    const p=paths[oi]; const x1=1034, y1=160+rowY(oi*2+1)-Math.max(0,oi-2)*2*ROWH+23, x2=1064, y2=256;
+    p.setAttribute('d',`M${x1},${y1} C${x1+20},${y1} ${x2-20},${y2} ${x2},${y2}`);
+    const L=p.getTotalLength(); const dr=seg(t,ms+2.75,ms+3.25); p.style.strokeDasharray=L; p.style.strokeDashoffset=L*(1-dr); p.style.opacity=t>ms+2.75&&t<ms+D-.2?1:0;});
+  ros.style.opacity=seg(t,TOUT-.02,TOUT+.5); made.style.top=(372-206*seg(t,TOUT,TOUT+.6))+'px'; made.firstChild.style.opacity=1-seg(t,TOUT,TOUT+.4);
+  // chapters
+  const cur=t<T0?-1:(inMod?i:M.length);
+  [...ch.children].forEach((d,di)=>{let f=0; if(di<M.length){f=cl((t-(T0+di*D))/D);} else f=cl((t-TOUT)/(T-TOUT)); d.querySelector('u').style.width=(f*100)+'%'; d.className=di===cur?'cur':'';});
+};
+const q=new URLSearchParams(location.search);
+if(q.has('t')) __seek(+q.get('t')); else {const t0=performance.now(); (function loop(){__seek((performance.now()-t0)/1000); requestAnimationFrame(loop);})();}
+}
+</script></body></html>

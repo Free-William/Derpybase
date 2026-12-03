@@ -53,10 +53,10 @@ footer{font-size:12.5px;color:var(--muted);margin-top:18px;max-width:100ch}
 <div class="clock"><label for="asof">What the team had recorded by</label><input type="range" id="asof" min="0" max="0" step="1"><b id="asofLabel"></b><button id="play">▶ Build it in front of me</button></div>
 <div id="says"></div></header>
 <main>
-<div class="tabs" role="tablist"><button role="tab" data-tab="ladder">The ladder</button><button role="tab" data-tab="who">Who checked whose work</button></div>
-<div id="view"></div>
+<div class="tabs" role="tablist"><button role="tab" id="tab-ladder" aria-controls="view" data-tab="ladder">The ladder</button><button role="tab" id="tab-who" aria-controls="view" data-tab="who">Who checked whose work</button></div>
+<div id="view" role="tabpanel"></div>
 <div id="detail"></div>
-<footer>Generated from the project's own rows through the reference kernel's gate, with the public visibility rules applied before anything is drawn. A rung is computed by the same function that writes the status page; this page only places the marks. The rows are a pilot beside the hand-kept STATUS.md.</footer>
+<footer>Generated from the project's own rows through the reference kernel's gate, with the public visibility rules applied before anything is drawn. A rung is computed by the same function that writes the status page; this page only places the marks. Dragging the clock back shows the rows as they were recorded then, judged by today's ladder rules (the rules themselves aren't versioned yet), and only rows still public now. The rows are a pilot beside the hand-kept STATUS.md.</footer>
 </main>
 <div id="tip" role="tooltip"></div>
 <script>
@@ -68,16 +68,17 @@ const FAM={claude:'Claude',openai:'OpenAI',gemini:'Gemini',human:'Human'};
 const famKey=f=>{const k=String(f||'').toLowerCase();return FAM[k]?k:'other'},famName=f=>FAM[famKey(f)]||'Not recorded';
 const famCol=f=>`var(--f-${famKey(f)})`;
 const ORDER=['claude','openai','gemini','human','other'];
+const cut=(t,n)=>t.length>n?t.slice(0,Math.max(1,n-1))+'…':t;
 const LNAME={build:'Things built',decision:'Decisions',commitment:'Commitments'};
-const KIND={drafted:'made',built:'made',role:'made','hash-committed':'made',run:'ran',check:'checked',opened:'checked',review:'reviewed',accept:'reviewed',freeze:'reviewed',published:'made'};
+const KIND={drafted:'made',built:'made',role:'made','hash-committed':'made',run:'ran',check:'checked',opened:'checked',review:'reviewed',accept:'reviewed',freeze:'reviewed',published:'made',digest:'checked'};
 let NEWN=0,PREV={};let I=DATA.snaps.length-1,TAB=location.hash=='#who'?'who':'ladder',SEL=null,SEEN=null;
 const snap=()=>DATA.snaps[I],agent=(s,a)=>s.agents[a]||{name:a||'not recorded',family:'not recorded'};
 const tAt=t=>t.slice(0,16).replace('T',' ')+' UTC';
 /* one mark: hue = family, square = the owner's own, circle = someone else's, filled = it holds a rung */
-const stanceMark=(m,x,y,c)=>m.stance=='fresh'?`<circle cx="${x}" cy="${y}" r="8.2" fill="none" stroke="${c}" stroke-width="1"/>`:m.stance=='informed'?`<path d="M${x-5},${y+8}h10" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`:'';
+const stanceMark=(m,x,y,c)=>m.stance=='fresh'?`<circle cx="${x}" cy="${y}" r="7.4" fill="none" stroke="${c}" stroke-width="1"/>`:m.stance=='informed'?`<path d="M${x-5},${y+8}h10" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`:'';
 const stanceSay=m=>m.stance=='fresh'?'\nCame to it fresh, without the history of how it was built.':m.stance=='informed'?'\nCame to it informed, knowing how it got there.':'';
 function mark(s,m,x,y,r=5){const c=famCol(agent(s,m.by).family),a=agent(s,m.by),neu=SEEN&&!SEEN.has(m.id);
- const tip=`${a.name} (${famName(a.family)}${m.own?', the owner':''})\n${m.kind}${m.on?' on '+m.on:''}${m.result?': '+m.result:''}${m.msg?' · '+m.msg:''}\n${m.says}${m.scope?'\nScope: '+m.scope:''}${stanceSay(m)}\n${m.counts?'Holds this rung.':m.lane?(m.current?'On record here, but it does not hold the rung.':'On an earlier version, so it no longer counts.'):'On record; this kind never lifts a rung.'}`;
+ const tip=`${[m.by,...(m.with||[])].map(x=>agent(s,x).name+' ('+famName(agent(s,x).family)+')').join(' and ')}${m.own?', with the owner':''}\n${m.kind}${m.on?' on '+m.on:''}${m.result?': '+m.result:''}${m.msg?' · '+m.msg:''}\n${m.says}${m.scope?'\nScope: '+m.scope:''}${stanceSay(m)}\n${m.counts?'Holds this rung.':m.lane?(m.current?'On record here, but it does not hold the rung.':'On an earlier version, so it no longer counts.'):'On record; this kind never lifts a rung.'}`;
  const st=`fill="${m.counts?c:'var(--panel)'}" stroke="${c}"`,cls=`class="m${neu?' new':''}" style="transform-origin:${x}px ${y}px${neu?`;animation-delay:${Math.min(1100,(NEWN++)*45)}ms`:''}"`;
  return `<g data-tip="${esc(tip)}">${m.own?`<rect ${cls} x="${x-r+.5}" y="${y-r+.5}" width="${2*r-1}" height="${2*r-1}" rx="1.5" ${st}/>`:`<circle ${cls} cx="${x}" cy="${y}" r="${r}" ${st}/>`}${m.result=='fail'||m.result=='partial'?`<path d="M${x-3},${y-3}l6,6M${x+3},${y-3}l-6,6" stroke="var(--held)" stroke-width="1.6"/>`:''}${stanceMark(m,x,y,c)}</g>`}
 function cluster(s,ms,x0,w,cy){const per=Math.max(1,Math.floor((w-10)/13)),rows=Math.ceil(ms.length/per);
@@ -86,13 +87,16 @@ const sortMarks=ms=>ms.slice().sort((a,b)=>(b.counts-a.counts)||(a.own-b.own)||a
 function legend(){return `<div class="legend"><span>Colour is the model family:</span>${ORDER.map(k=>`<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--f-${k})"/></svg>${k=='other'?'Not recorded':FAM[k]}</span>`).join('')}
  <span><svg width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="var(--muted)"/></svg>the owner's own work</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>someone else's</span>
  <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="var(--muted)" stroke-width="1.6"/></svg>on record, holds no rung</span></div>`}
-function independence(s){let other=0,same=0,none=0;const fam=a=>famKey(agent(s,a).family);
- for(const it of s.items.filter(i=>i.ladder=='build'&&i.rung>=1)){const own=new Set(it.owners.map(fam)),chk=s.marks.filter(m=>m.item==it.id&&m.counts&&!m.own&&m.lane>=3);
-  if(!chk.length)none++;else if(chk.some(m=>!own.has(fam(m.by))&&fam(m.by)!='other'))other++;else same++}
- return{other,same,none}}
+/* a family is "other" only when both sides are recorded and differ; an unrecorded owner or checker can't make a check cross-family */
+const crossFam=(s,it,a)=>{const own=it.owners.map(o=>famKey(agent(s,o).family)),f=famKey(agent(s,a).family);return f!='other'&&own.length>0&&!own.includes('other')&&!own.includes(f)};
+const PASSING=m=>m.current&&['run','check','digest','opened'].includes(m.kind)&&m.result=='pass';
+function independence(s){let other=0,same=0,owner=0,none=0;
+ for(const it of s.items.filter(i=>i.ladder=='build'&&i.rung>=1)){const ms=s.marks.filter(m=>m.item==it.id&&PASSING(m)),theirs=ms.filter(m=>!m.own);
+  if(theirs.some(m=>crossFam(s,it,m.by)))other++;else if(theirs.length)same++;else if(ms.length)owner++;else none++}
+ return{other,same,owner,none}}
 function ladderView(s){const W=Math.max(980,($('view').clientWidth||1200)-22),L=Math.min(330,W*.27),SIDE=Math.min(200,W*.16),rh=38;let out='';
  const ind=independence(s),nb=s.items.filter(i=>i.ladder=='build'&&i.rung>=1).length;
- out+=`<p class="say">Of ${nb} built things with any evidence, <b>${ind.other}</b> ${ind.other==1?'has':'have'} a passing run or check from another model family than the owner's, <b>${ind.same}</b> only from the owner's own family or an unrecorded one, and <b>${ind.none}</b> from nobody but the owner.</p>${legend()}`;
+ out+=`<p class="say">Of ${nb} things on the build ladder with any evidence, <b>${ind.other}</b> ${ind.other==1?'has':'have'} a passing run, check or digest check on the current version by another model family than the owner's, <b>${ind.same}</b> only by the owner's own family or one not recorded, <b>${ind.owner}</b> only by the owner, and <b>${ind.none}</b> no passing run or check yet. A check counts here even where it holds no rung.</p>${legend()}`;
  for(const lad of Object.keys(DATA.ladders)){const items=s.items.filter(i=>i.ladder==lad);if(!items.length)continue;const rungs=DATA.ladders[lad],n=rungs.length-1,tw=W-L-SIDE-8,cw=tw/n,HT=44,H=HT+items.length*rh+6,fit=Math.floor((cw-10)/6.3);
   const two=t=>{if(t.length<=fit)return[t];const k=t.lastIndexOf(' ',fit);return k<1?[t.slice(0,fit)]:[t.slice(0,k),t.slice(k+1,k+1+fit)]};
   const count=rungs.map((_,k)=>items.filter(i=>i.rung==k).length);
@@ -101,43 +105,45 @@ function ladderView(s){const W=Math.max(980,($('view').clientWidth||1200)-22),L=
   v+=`<text class="h" x="6" y="18">${esc(LNAME[lad])}</text>`+rungs.slice(1).map((r,k)=>two(`${k+1}. ${r}`).map((t,q)=>`<text class="h" x="${L+k*cw+6}" y="${18+q*14}">${esc(t)}</text>`).join('')).join('')+`<text class="h" x="${W-SIDE+4}" y="18">Also on record</text>`;
   items.forEach((it,j)=>{const y=HT+j*rh,cy=y+rh/2,ms=s.marks.filter(m=>m.item==it.id);
    v+=`<g class="row${SEL==it.id?' sel':''}" data-item="${esc(it.id)}" tabindex="0" role="button" aria-label="${esc(it.title)}: ${esc(it.label)}"><rect class="hit" x="0" y="${y}" width="${W}" height="${rh}" rx="6"/>`+
-    `<text x="6" y="${cy-2}" font-weight="600">${esc(it.short?it.short[0].toUpperCase()+it.short.slice(1):it.title).slice(0,Math.floor(L/7))}</text><text class="s" x="6" y="${cy+12}">${esc((it.label+(it.version?' · '+it.version:'')).slice(0,Math.floor(L/6)))}</text>`+
+    `<text x="6" y="${cy-2}" font-weight="600">${esc(cut(it.short?it.short[0].toUpperCase()+it.short.slice(1):it.title,Math.floor(L/7)))}</text><text class="s" x="6" y="${cy+12}">${esc(cut(it.label+(it.version?' · '+it.version:''),Math.floor(L/6)))}</text>`+
     (it.rung?`<rect class="reach${SEEN&&it.rung>(PREV[it.id]||0)?' grew':''}" style="--cut:${Math.round(100*(1-(PREV[it.id]||0)/it.rung))}%" x="${L}" y="${y+5}" width="${it.rung*cw-4}" height="${rh-10}" rx="${(rh-10)/2}"/>`:'')+
     Array.from({length:n},(_,k)=>`<rect class="${k+1==it.rung?'at':'stop'}" x="${L+(k+1)*cw-6}" y="${cy-(k+1==it.rung?7:3)}" width="2.5" height="${k+1==it.rung?14:6}" rx="1.2"/>`).join('');
    for(let k=1;k<=n;k++)v+=cluster(s,sortMarks(ms.filter(m=>m.lane==k)),L+(k-1)*cw,cw-8,cy);
    v+=cluster(s,sortMarks(ms.filter(m=>!m.lane)),W-SIDE,SIDE,cy)+`<line x1="0" x2="${W}" y1="${y+rh}" y2="${y+rh}" stroke="var(--line)" stroke-width=".6"/></g>`});
   out+=`<div class="viz">${v}</svg></div>`}
  return out}
+const GOOD=m=>m.current&&['ran','checked','reviewed'].includes(KIND[m.kind])&&!['fail','partial'].includes(m.result);
 function whoView(s){const ag=Object.keys(s.agents).sort((a,b)=>ORDER.indexOf(famKey(s.agents[a].family))-ORDER.indexOf(famKey(s.agents[b].family))||s.agents[a].name.localeCompare(s.agents[b].name));
- const items=s.items.filter(i=>i.rung>0),L=300,cw=Math.max(54,Math.min(92,(Math.max(980,($('view').clientWidth||1200)-22)-L-150)/ag.length)),rh=30,top=124,W=L+cw*ag.length+150,H=top+items.length*rh+8;
+ const items=s.items.filter(i=>i.rung>0),L=Math.round(Math.min(300,Math.max(170,(($('view').clientWidth||1200)-22)*.2))),cw=Math.max(54,Math.min(92,(Math.max(980,($('view').clientWidth||1200)-22)-L-150)/ag.length)),rh=30,top=124,W=L+cw*ag.length+150,H=top+items.length*rh+8;
  const shape=(cls,x,y,c,fill)=>{const st=`fill="${fill?c:'var(--panel)'}" stroke="${c}" stroke-width="1.6"`;return cls=='made'?`<rect x="${x-4.5}" y="${y-4.5}" width="9" height="9" rx="1.5" ${st}/>`:cls=='ran'?`<path d="M${x-4},${y-5}l9,5l-9,5z" ${st}/>`:cls=='checked'?`<circle cx="${x}" cy="${y}" r="5" ${st}/>`:`<path d="M${x},${y-6}l6,6l-6,6l-6,-6z" ${st}/>`};
  let covered=0;let v=`<svg width="${W}" height="${H}" role="img" aria-label="Who made, ran, checked and reviewed each item">`;
- ag.forEach((a,k)=>{const x=L+k*cw+cw/2,f=s.agents[a].family;v+=`<rect x="${L+k*cw+3}" y="${top-8}" width="${cw-6}" height="4" rx="2" fill="${famCol(f)}"/><text transform="translate(${x-2},${top-14}) rotate(-38)" class="h">${esc(s.agents[a].name.replace(/^DERPY-Claude \(|\)$/g,'').slice(0,26))}</text>`});
+ ag.forEach((a,k)=>{const x=L+k*cw+cw/2,f=s.agents[a].family;v+=`<rect x="${L+k*cw+3}" y="${top-8}" width="${cw-6}" height="4" rx="2" fill="${famCol(f)}"/><text transform="translate(${x-2},${top-14}) rotate(-38)" class="h">${esc(cut(s.agents[a].name.replace(/^DERPY-Claude \(|\)$/g,''),20))}</text>`});
  v+=`<text class="h" x="${W-142}" y="${top-14}">Other families</text><text class="s" x="${W-142}" y="${top-1}">that ran, checked or reviewed</text>`;
  items.forEach((it,j)=>{const y=top+j*rh,cy=y+rh/2,ms=s.marks.filter(m=>m.item==it.id),own=new Set(it.owners.map(o=>famKey(agent(s,o).family)));
-  v+=`<g class="row${SEL==it.id?' sel':''}" data-item="${esc(it.id)}" tabindex="0" role="button" aria-label="${esc(it.title)}"><rect class="hit" x="0" y="${y}" width="${W}" height="${rh}" rx="6"/><text x="6" y="${cy+4}" font-weight="600">${esc((it.short?it.short[0].toUpperCase()+it.short.slice(1):it.title).slice(0,40))}</text>`;
-  ag.forEach((a,k)=>{const mine=ms.filter(m=>m.by==a);if(it.owners.includes(a))v+=`<rect class="own" x="${L+k*cw+3}" y="${y+3}" width="${cw-6}" height="${rh-6}" rx="5"/>`;
+  v+=`<g class="row${SEL==it.id?' sel':''}" data-item="${esc(it.id)}" tabindex="0" role="button" aria-label="${esc(it.title)}"><rect class="hit" x="0" y="${y}" width="${W}" height="${rh}" rx="6"/><text x="6" y="${cy+4}" font-weight="600">${esc(cut(it.short?it.short[0].toUpperCase()+it.short.slice(1):it.title,40))}</text>`;
+  ag.forEach((a,k)=>{const mine=ms.filter(m=>m.by==a||(m.with||[]).includes(a));if(it.owners.includes(a))v+=`<rect class="own" x="${L+k*cw+3}" y="${y+3}" width="${cw-6}" height="${rh-6}" rx="5"/>`;
    const cl=['made','ran','checked','reviewed'].filter(c=>mine.some(m=>KIND[m.kind]==c));
    cl.forEach((c,q)=>{const mm=mine.filter(m=>KIND[m.kind]==c),x=L+k*cw+cw/2+(q-(cl.length-1)/2)*13;
     v+=`<g data-tip="${esc(`${s.agents[a].name} (${famName(s.agents[a].family)})${it.owners.includes(a)?', the owner':''}\n`+mm.map(m=>`${m.kind}${m.on?' on '+m.on:''}${m.result?': '+m.result:''}${m.msg?' · '+m.msg:''}${m.current?'':' (earlier version)'}${m.stance?', came to it '+m.stance:''}`).join('\n'))}"><g class="${SEEN&&mm.some(m=>!SEEN.has(m.id))?'m new':''}" style="transform-origin:${x}px ${cy}px;animation-delay:${SEEN&&mm.some(m=>!SEEN.has(m.id))?Math.min(1100,(NEWN++)*45):0}ms">${shape(c,x,cy,famCol(s.agents[a].family),mm.some(m=>m.current))}${stanceMark(mm.find(m=>m.stance)||{},x,cy,famCol(s.agents[a].family))}</g></g>`})});
-  const fams=[...new Set(ms.filter(m=>m.current&&!m.own&&['ran','checked','reviewed'].includes(KIND[m.kind])).map(m=>famKey(agent(s,m.by).family)))].filter(f=>!own.has(f)&&f!='other');if(fams.length)covered++;
+  const fams=[...new Set(ms.filter(m=>GOOD(m)&&!m.own&&crossFam(s,it,m.by)).map(m=>famKey(agent(s,m.by).family)))];if(fams.length)covered++;
   v+=fams.map((f,q)=>`<circle cx="${W-134+q*16}" cy="${cy}" r="6" fill="var(--f-${f})" data-tip="${esc(FAM[f])}"/>`).join('')+(fams.length?'':`<text class="s" x="${W-140}" y="${cy+4}">none yet</text>`)+`<line x1="0" x2="${W}" y1="${y+rh}" y2="${y+rh}" stroke="var(--line)" stroke-width=".6"/></g>`});
- const oth=s.marks.filter(m=>!m.own&&['ran','checked','reviewed'].includes(KIND[m.kind])),nf=oth.filter(m=>m.stance=='fresh').length,ni=oth.filter(m=>m.stance=='informed').length;
- return `<p class="say">The record of who did what, on the current version of each thing. <b>${covered} of ${items.length}</b> items have been run, checked or reviewed by a model family other than their owner's. A shaded cell is the owner. Of the ${oth.length} runs, checks and reviews by someone other than the owner, <b>${nf+ni}</b> say how the checker came to the work: ${nf} fresh, ${ni} informed. The rest were recorded before that was asked.</p>
+ const oth=s.marks.filter(m=>m.current&&!m.own&&['ran','checked','reviewed'].includes(KIND[m.kind])),nf=oth.filter(m=>m.stance=='fresh').length,ni=oth.filter(m=>m.stance=='informed').length;
+ return `<p class="say">The record of who did what, on the current version of each thing. <b>${covered} of ${items.length}</b> items have a passing run, check or review on their current version by a model family other than their owner's (partial and failed results don't count). A shaded cell is the owner. Of the ${oth.length} runs, checks and reviews of current versions by someone other than the owner, <b>${nf+ni}</b> say how the checker came to the work: ${nf} fresh, ${ni} informed. The rest don't say.</p>
  <div class="legend"><span><svg width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="var(--muted)"/></svg>made or committed it</span><span><svg width="12" height="12"><path d="M2,1l9,5l-9,5z" fill="var(--muted)"/></svg>ran it</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--muted)"/></svg>checked or opened it</span><span><svg width="14" height="14"><path d="M7,1l6,6l-6,6l-6,-6z" fill="var(--muted)"/></svg>reviewed or accepted it</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4.4" fill="none" stroke="var(--muted)" stroke-width="1.6"/></svg>only on an earlier version</span><span><svg width="18" height="18"><circle cx="9" cy="9" r="4" fill="var(--muted)"/><circle cx="9" cy="9" r="7.6" fill="none" stroke="var(--muted)"/></svg>came to it fresh</span><span><svg width="14" height="16"><circle cx="7" cy="6" r="4" fill="var(--muted)"/><path d="M2,14h10" stroke="var(--muted)" stroke-width="1.6"/></svg>came to it informed</span><span>Column colour is the model family.</span></div>
  <div class="viz">${v}</svg></div>`}
 function detail(s){const it=s.items.find(i=>i.id==SEL);if(!it)return'';const ms=sortMarks(s.marks.filter(m=>m.item==it.id));
  return `<div class="detail"><h2>${esc(it.title)}</h2><p><b>${esc(it.label)}</b>${it.version?' · '+esc(it.version):''}${it.qualifier?' · '+esc(it.qualifier):''} · owner: ${esc(it.owners.map(o=>agent(s,o).name).join(', ')||'not recorded')}${it.awaiting.length?' · awaiting '+esc(it.awaiting.map(o=>agent(s,o).name).join(' and ')):''}</p><p>${esc(it.note)}</p>
  <div style="overflow-x:auto"><table><thead><tr><th>Evidence</th><th>By</th><th>On</th><th>Result</th><th>Came to it</th><th>Source</th><th>Holds a rung</th><th>Says</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${esc(m.kind)}</td><td>${esc(agent(s,m.by).name)} <span class="pill">${esc(famName(agent(s,m.by).family))}</span></td><td>${esc(m.on)}</td><td>${esc(m.result)}</td><td>${esc(m.stance||'')}</td><td>${esc(m.msg)}</td><td>${m.counts?'yes':'no'}</td><td>${esc(m.says)}${m.scope?' <i>Scope: '+esc(m.scope)+'</i>':''}</td></tr>`).join('')}</tbody></table></div></div>`}
-function render(){const s=snap();NEWN=0;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab==TAB);b.setAttribute('aria-selected',b.dataset.tab==TAB)});
+function render(){const s=snap();NEWN=0;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab==TAB);b.setAttribute('aria-selected',b.dataset.tab==TAB);b.tabIndex=b.dataset.tab==TAB?0:-1});$('view').setAttribute('aria-labelledby','tab-'+TAB);
  $('asofLabel').textContent=tAt(s.t)+(I==DATA.snaps.length-1?' (latest)':'');$('says').textContent=s.says;
  $('view').innerHTML=TAB=='who'?whoView(s):ladderView(s);$('detail').innerHTML=detail(s);SEEN=new Set(s.marks.map(m=>m.id));PREV=Object.fromEntries(s.items.map(i=>[i.id,i.rung]))}
 window.ladderDrawn=()=>({t:snap().t,items:snap().items.map(i=>[i.id,i.rung,i.label]),marks:document.querySelectorAll('#view .m').length,rows:document.querySelectorAll('#view .row').length,independence:independence(snap())});
 const sl=$('asof');sl.max=DATA.snaps.length-1;sl.value=I;sl.oninput=()=>{I=+sl.value;if(SEEN===null)SEEN=new Set(snap().marks.map(m=>m.id));render()};
 let PLAY=null;const stop=()=>{clearInterval(PLAY);PLAY=null;$('play').textContent='▶ Build it in front of me'};
 $('play').onclick=()=>{if(PLAY)return stop();if(I>=DATA.snaps.length-1){I=0;SEEN=new Set();PREV={}}else I++;sl.value=I;render();$('play').textContent='❚❚ Pause';PLAY=setInterval(()=>{if(I>=DATA.snaps.length-1)return stop();I++;sl.value=I;render()},2200)};
+document.querySelector('.tabs').onkeydown=e=>{if(e.key!='ArrowLeft'&&e.key!='ArrowRight')return;TAB=TAB=='who'?'ladder':'who';try{location.hash=TAB}catch(_){}SEEN=null;render();$('tab-'+TAB).focus()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){TAB=b.dataset.tab;try{location.hash=TAB}catch(_){}SEEN=null;render()}};
-const pick=e=>{const r=e.target.closest('[data-item]');if(r){SEL=SEL==r.dataset.item?null:r.dataset.item;SEEN=null;render();if(SEL)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})}};
+const pick=e=>{const r=e.target.closest('[data-item]');if(r){const id=r.dataset.item,kb=document.activeElement==r;SEL=SEL==id?null:id;SEEN=null;render();if(kb){const n=[...document.querySelectorAll('#view [data-item]')].find(x=>x.dataset.item==id);if(n)n.focus()}if(SEL)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'})}};
 $('view').addEventListener('click',pick);$('view').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
 const tip=$('tip');document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
  tip.textContent=t.dataset.tip;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(e.clientX+14,innerWidth-w-6))+'px';tip.style.top=(e.clientY+18+h>innerHeight?e.clientY-h-10:e.clientY+18)+'px'});

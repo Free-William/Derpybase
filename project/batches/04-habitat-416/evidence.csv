@@ -1,2 +1,2 @@
-id,item,kind,by,msg,on_version,result,date,scope,stance,says,sensitivity,source
-ev:kernel-416,item:kernel,run,agent:beast-claude,Habitat 416,v0.3.1,pass,2026-11-30,"owner-reported; another machine, not a blind review",informed,"Ran the kernel's own suite, unchanged, from commit 8946aa0 on another machine (Python 3.12, Windows 11): 15 tests, 80 checks, 0 failed. Every line was read before the run",team,Habitat 416
+id,item,kind,by,msg,on_version,result,date,scope,says,sensitivity,source
+ev:kernel-416,item:kernel,run,agent:beast-claude,Habitat 416,v0.3.1,pass,2026-11-30,"owner-reported; another machine, not a blind review","Ran the kernel's own suite, unchanged, from commit 8946aa0 on another machine (Python 3.12, Windows 11): 15 tests, 80 checks, 0 failed. Every line was read before the run",team,Habitat 416

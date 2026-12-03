@@ -4899,6 +4899,7 @@ function renderNext(){
 // ------------------------------------------------------------ after every Build render
 const baseRender = renderBuild;
 renderBuild = function(){
+  if (typeof syncMode==='function' && $('#snapmode')) syncMode(); // the fidelity picker re-renders Build only
   baseRender.apply(this, arguments);
   if (!SNAP.on) return;
   const fresh = SNAP.fresh; SNAP.fresh = null;
@@ -5134,8 +5135,16 @@ let setMode = function(on, persist){
   renderAll();
 };
 // native Tableau / Power BI fidelity shows only what the tool does, so it gets the classic shelves; advanced gets snap pieces
+function syncMode(){
+  const nat = nativeTool(), want = store.get('derpy-snap-mode')!=='classic' && !nat, m = $('#snapmode');
+  if (m){ m.disabled = nat; m.title = nat ? 'Native Tableau or Power BI fidelity shows only what the tool does, so it uses the classic shelves. Switch the target to Advanced for snap pieces.' : 'Switch between snap pieces and the classic Tableau-style shelves'; }
+  if (want===SNAP.on) return;
+  SNAP.on = want; document.body.classList.toggle('snap', want);
+  if (m){ m.textContent = want ? 'Classic shelves' : 'Snap pieces'; m.classList.toggle('on', !want); }
+  $('#snapreplay') && ($('#snapreplay').style.display = want ? '' : 'none'); $('#snapsound') && ($('#snapsound').style.display = want ? '' : 'none');
+}
 const baseAll = renderAll;
-renderAll = function(){ const want = store.get('derpy-snap-mode')!=='classic' && !nativeTool(); if (want!==SNAP.on){ SNAP.on = want; document.body.classList.toggle('snap', want); const m = $('#snapmode'); if (m){ m.textContent = want ? 'Classic shelves' : 'Snap pieces'; m.classList.toggle('on', !want); } $('#snapreplay') && ($('#snapreplay').style.display = want ? '' : 'none'); $('#snapsound') && ($('#snapsound').style.display = want ? '' : 'none'); } return baseAll.apply(this, arguments); };
+renderAll = function(){ syncMode(); return baseAll.apply(this, arguments); };
 // The teeth and the plate already show how the view joins, so the wiring lane (store entities and their relationships)
 // starts folded away under snap pieces and is one click back with "Wiring lines". Classic shelves keep it on.
 function setWiring(on){ state.wiring = on; const w = $('#wiretoggle'); w && w.classList.toggle('on', on); }

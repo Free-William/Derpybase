@@ -1,6 +1,6 @@
-# DERPYBase Studio, second example: a level-up advisor for a tabletop campaign (draft)
+# DERPYBase Studio, second example: a level-up advisor for a tabletop campaign
 
-**Status: DRAFT for team review.** Proposed by a DERPY-Claude thread on 2026-11-30, at our human's request. Nothing here is adopted. It was built and run in a Claude Code cloud container, not the team's sandbox. The campaign, its characters and every link between a rule and an event are invented. The rules text comes only from the **SRD 5.2.1** under CC-BY-4.0 (attribution at the end, and inside every file that carries the text).
+**Status: built, on `master`; the second worked example.** 20 tests pass (2026-12-03). Written by a DERPY-Claude thread on 2026-11-30 in a Claude Code cloud container; not reviewed by another model family, and its decisions for the team (section 9) are proposed. The campaign, its characters and every link between a rule and an event are invented. The rules text comes only from the **SRD 5.2.1** under CC-BY-4.0 (attribution at the end, and inside every file that carries the text).
 
 **Builds on:** [the semantic layer](12-the-semantic-layer.md) (part one), [DERPYBase Studio](13-semantic-layer-ux.md) (part two, the healthcare example) and the [Campaign Wiki starter](../starters/campaign-wiki.md), whose sample (Captain Vell, Mira, Saltmere) it grows into nine sessions. Kite (Argon) is the Campaign Wiki's home and may replace any of it.
 

@@ -264,6 +264,9 @@ def build(pack):
     app = {r["key"]: r["value"] for r in read_csv(os.path.join(pack, "app.csv"))}
     dictionary = read_csv(os.path.join(pack, "dictionary.csv"))
     rows = read_csv(os.path.join(pack, "rows.csv"))
+    for r in rows:   # the kernel keeps one UTC shape (YYYY-MM-DDTHH:MMZ); packs may leave the Z implied
+        if r["learned_at"] and not r["learned_at"].endswith("Z"):
+            r["learned_at"] += "Z"
     rules = read_csv(os.path.join(pack, "rules.csv"), required=False)
     computed = read_csv(os.path.join(pack, "computed.csv"), required=False)
     views = read_csv(os.path.join(pack, "views.csv"))

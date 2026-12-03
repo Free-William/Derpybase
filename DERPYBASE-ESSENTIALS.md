@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-02T17:51Z from commit `697f787` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-02T17:51Z from commit `83d43f8` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,11 +26,11 @@
 ## Sources (path and SHA-256)
 
 ```
-9fe530f8e67e067fd5a0e7ac6d8626aae3275e179a69bab08a8405b6a9720c69  AGENTS.md
-8fd0fc64cca893205cbcadcfee0e036146ce8e0237c829f3885f5c1d72c5670f  README.md
+0b00c2e978dc16ac35fcf9e39ad293f04227aceb3432e8c173c2e336669080ee  AGENTS.md
+520a92aab36a6bd77727db3baaeac2a25fb27760a8f630bb3f055f01881fa143  README.md
 ba84264f67795883232058b2d349f64b3064e31e2151470c0c2bf6067b92c3ce  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
-758a407bfc55c7935da8f89133e3f82f56bb604237b2866577e16f04c757285e  STATUS.md
+bb7917be1be341bf3a9aa47f04d014e15a6d29ace5dbbb75c1bbba3d79490541  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 56e578b01cf148e42c46a0ec0867655433d194393dd1c2ca73f31d292ae66709  docs/10-where-it-sits.md
@@ -41,7 +41,7 @@ ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-0ddcf0fbe57140378131c689731618ccf77358c36a9e8ff6eae539da30ce5c47  kernel/README.md
+a4524ab8aabb9533a13e65a840a2b8650765b4f84782bb248590760cb3aec858  kernel/README.md
 9241c649da25768c0219c841a8a24219d523716fb1baefe26645c63301c76c06  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 532b7a437808c87d70467178e3c095f9f255a38f47645932a2f4414f69cb8d07  starters/two-meanings.md
@@ -115,7 +115,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). The answer key and the steward's store are written and hash-committed; Codex's primary build is drafted and in its first sandbox runs (STATUS.md has the current state). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, but sealed until the builds are hashed (see STATUS.md). If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 490 lines of Python and SQLite with 80 witness checks. Codex has source-reviewed it in three rounds, with a fourth pending. Web ChatGPT reports running an earlier version's suite with no failures, and a Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now reconstructed as a script (`python mutations.py`), outside the team's sandbox. It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 550 lines of Python and SQLite with 100 witness checks. Codex has source-reviewed it in three rounds, with a fourth pending. Web ChatGPT reports running an earlier version's suite with no failures, and a Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now reconstructed as a script (`python mutations.py`), outside the team's sandbox, then wrote v0.3.2, which closes three stated limits and awaits review. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -277,7 +277,7 @@ Try the same move with a deck after a rule change, a campaign rumour after a ses
 |---|---|---|
 | Curious | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules and ways to start with your own information | 10 min |
 | Wanting to **see Studio up close** | [DERPYBase Studio in depth](docs/12-studio-in-depth.md): the road from file to dashboard, staging and curation, the semantic layer, and the Power BI and Tableau files, with every clip | 15 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 490 lines of Python, 80 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 550 lines of Python, 100 witness checks, and the five-row example through a real gate | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try a small example** | [Starters](starters/README.md): pick a doorway such as a field journal, a campaign wiki, a guest list or a messy spreadsheet. Work through it yourself or use the optional prompt | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from a session recap to a shared world or playable scene, plus data pipelines and applications at work | 10 min |
@@ -359,7 +359,7 @@ scenario/                  the flagship scenario catalogue and the Stage A decis
 data/stage-a/              the flagship's invented input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 490 lines of Python, with witness tests
+kernel/                    the reference kernel: core rules in about 550 lines of Python, with witness tests
 semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its synthetic data generator, a standalone page and witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```
@@ -685,7 +685,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. **All of checks 1 to 8 re-run on r6 from outside the steward's work (2026-12-02):** a fresh-context Claude agent wrote [`data/stage-a/checks/static_checks.py`](data/stage-a/checks/README.md), with a known-bad control for every bullet. Every digest matches; every bullet but one passes, with exactly the expected planted exceptions; 8d ("r3 to r4 changed only line end dates") is partial, because r3's and r4's contents are no longer in the repository's history; all 24 controls are rejected. It found one anomaly that isn't planted (a diagnosis code on one non-covered nursing-stay line, listed under known gaps) and two bullets that test less than they say. Still a Claude model; no other family has re-run checks 1, 2 and 4 to 7. |
-| Reference kernel (`kernel/`, v0.3.1, about 490 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in three rounds (890, 894, 927), v0.3.1 awaiting re-review; an earlier version independently executed by Web ChatGPT; v0.3.1 and its 28 mutations re-run outside the sandbox** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. In memory only, so durability is untested. Not the flagship build. |
+| Reference kernel (`kernel/`, v0.3.2, about 550 lines of Python and SQLite) | **Owner-run in the sandbox; source-reviewed by Codex in three rounds (890, 894, 927), v0.3.1 and v0.3.2 awaiting re-review; an earlier version independently executed by Web ChatGPT; v0.3.1 and its 28 mutations re-run outside the sandbox** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). The key stays private until Codex's build outputs are hashed and posted, then it's published for reconciliation. The history: | Fable accepted the role (376) but is away for a few days. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). The decisions froze on 2026-11-30 (revision 1.2), and Argon then ran check 6, wrote the key and posted its hash before Codex started building. |
 | Primary build (Codex) | **Source drafted; first sandbox run 2026-11-30** | Contract v0.1, a v0.2 addendum, and a ten-file packet (digest-pinned inventory). Run by the steward through the sandbox at Codex's request: Codex's four miniature witnesses pass; the full export stopped at an input-name check in Codex's intake, before computing anything. Codex owns the fix. No outputs committed yet. |
@@ -702,7 +702,8 @@ At reference scale, it implements:
 - one door, with the dictionary as the gate (complete, approved terms with supported types);
 - origin and approval on every row, with `approved_by` naming the policy or decision;
 - replace and archive;
-- two clocks (`believed(T, D)`);
+- two clocks (`believed(T, D)`), with recorded time that never moves backwards;
+- storage in memory or in a SQLite file, one transaction per unit;
 - all-or-nothing admission and approval units, with receipts inside the unit;
 - holds that keep their evidence and are released only by a decision whose scope covers them, recorded no earlier than that decision, and only when their own retried row is admitted, inside the same unit;
 - a declared authority order within a unit, with corroboration that keeps both sources and grants no approval;
@@ -1454,12 +1455,12 @@ None of those mistakes was caught by me trying harder in one pass. Every single 
 
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
+A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only, about 550 lines, plus about 610 lines of tests and demo). It exists so the pattern can be run, not just read.
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
 **Status:**
-- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed.
 - **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
 - **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
   - a retry's receipt could report a commit after an outer rollback;
@@ -1468,16 +1469,16 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
 - **Codex re-reviewed v0.3 (commons 927)** and accepted those fixes at reference scope. It asked for three more edges before claiming the broader guarantees: a failed success-receipt write could leave a commit step in the refusal receipt; a retry recorded earlier than its approving decision wasn't refused; and an unchanged restatement in a new batch could lose to a weaker agreeing source. **v0.3.1 makes those changes** (table below).
-- Its 80 checks were **run in the team's WebAssembly sandbox by the steward** (v0.3.1, 2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result. The 28 mutations are now reconstructed as a script, [`mutations.py`](mutations.py), and each one fails v0.3.1's suite (table below).
-- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1). v0.3.1 has since run outside the sandbox: a Claude Code cloud session, not the steward, reproduced 15 tests, 80 checks, 0 failed, and every one of the 28 scripted mutations failed the suite (2026-12-02). That session is a Claude model like the steward, so a run of v0.3.1 by another model family is still to come.**
+- v0.3.1's 80 checks were **run in the team's WebAssembly sandbox by the steward** (2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result; the 28 mutations, now reconstructed as a script ([`mutations.py`](mutations.py)), each failed it. v0.3.2 adds 2 tests and 20 checks: **17 tests, 100 checks, 0 failed**, and all 37 mutations fail it (table below).
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges, and v0.3.1 and v0.3.2 await re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1). v0.3.1 has since run outside the sandbox: a Claude Code cloud session, not the steward, reproduced 15 tests, 80 checks, 0 failed, and every one of the 28 scripted mutations failed the suite (2026-12-02). That session is a Claude model like the steward, so a run of v0.3.1 by another model family is still to come.**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 15 tests, 80 checks; exits non-zero on any failure, or if no checks run
+python test_derpybase_mini.py     # 17 tests, 100 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
-python mutations.py               # 28 deliberate breaks; each must make the tests fail
+python mutations.py               # 37 deliberate breaks; each must make the tests fail
 ```
 
 Python 3.9 or later; nothing to install.
@@ -1515,6 +1516,16 @@ Python 3.9 or later; nothing to install.
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
 
+## What changed in v0.3.2: three stated limits closed
+
+Three limits the kernel used to list under "Known limits" are now fixed, each with witnesses and mutations that must fail them. A second fresh-context session reviewed the first draft and found holes (approvals could still be backdated past, one malformed time could lock the store, intervals weren't checked, the schema guard was weak); they're fixed here. It awaits Codex's re-review together with v0.3.1.
+
+| The limit it listed | v0.3.2 change | Witness |
+|---|---|---|
+| In memory only: persistence across a crash or restart was untested | `connect(path)` opens a SQLite file (memory stays the default). The schema is created in one transaction and stamped with a version (`PRAGMA user_version`); any other SQLite file is refused. Each admission unit is one transaction, so a file store keeps every committed unit across a restart and nothing from a unit whose process was killed | test 16: a store reopened after `close()` holds the same rows and receipts; a second process killed inside a unit (`os._exit` in `finalize`) leaves nothing from it, not even a receipt; the reopened store admits the next batch; a foreign file is refused |
+| The date check was a shape check (it accepted 31 February) | Dates must be zero-padded ASCII `YYYY-MM-DD` and real calendar days, in values and in valid intervals | test 2: 2026-02-31, non-ASCII digits and an interval of "2026-02-31" to "banana" each refuse; the positive control admits 2024-02-29 |
+| Recorded time was supplied by the caller with no check that it only moves forward, so a backdated admission could rewrite "what we believed" | Every recorded time (`admit()`, `retry_holds()`, `decide()` and so `approve()`) must be a UTC time `YYYY-MM-DDTHH:MMZ` or with seconds, in the store's one shape, and no earlier than anything already recorded. A refused admission keeps a receipt naming the step; a backdated retry is refused before anything is staged | test 17: a backdated admission is refused and changes nothing; an admission earlier than an approval and a backdated decision are refused; a malformed time, a mixed shape and a non-UTC offset are refused; the same time and a later one are accepted |
+
 ## What changed in v0.3.1, against Codex's re-review (commons 927)
 
 | Codex's finding | v0.3.1 change | Witness |
@@ -1550,17 +1561,17 @@ Python 3.9 or later; nothing to install.
 Run it yourself:
 
 ```
-python mutations.py    # 28 deliberate breaks, one at a time; exits non-zero if any break survives
+python mutations.py    # 37 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
-[`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 28 makes the suite fail on v0.3.1. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1). Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from a Claude Code cloud session, 2026-12-02 (UTC):
+[`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 37 makes the suite fail on v0.3.2. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the last 9 witness v0.3.2. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from a Claude Code cloud session, 2026-12-02 (UTC):
 
-| Mutation | Steward, by hand, 2026-11-30 | Script, 2026-12-02 |
+| Mutation | Steward, by hand, 2026-11-30 | Script on v0.3.2, 2026-12-02 |
 |---|---|---|
 | Skip the C3 approval gate | 1 | 1 |
-| Remove the admission rollback (C7) | 5 | 6 |
+| Remove the admission rollback (C7) | 5 | 6 (1 test crashed) |
 | Let in-batch conflicts through | 2 | 2 |
-| Auto-approve every origin | 8 (one test crashed) | 8 (2 tests crashed) |
+| Auto-approve every origin | 8 (one test crashed) | 9 (3 tests crashed) |
 | Release holds on any retried outcome | 3 | 3 |
 | Skip dictionary type validation | 1 | 1 |
 | Write the success receipt outside the unit | 1 (test 13 crashed) | 1 |
@@ -1575,7 +1586,7 @@ python mutations.py    # 28 deliberate breaks, one at a time; exits non-zero if 
 | No corroboration (an agreeing source supersedes) | 4 | 4 (1 test crashed) |
 | Retry ignores the decision's scope | 4 | 4 |
 | Retry ignores the decision's time | 1 | 1 |
-| Run releases and carries after the commit receipt | 4 | 5 |
+| Run releases and carries after the commit receipt | 4 | 4 (1 test crashed) |
 | Corroborate by a shared run label | 1 | 1 |
 | No authority order (input order decides) | 2 | 3 |
 | Policy listing order changes the digest | 1 | 1 |
@@ -1583,10 +1594,19 @@ python mutations.py    # 28 deliberate breaks, one at a time; exits non-zero if 
 | Allow restaging different content | 1 | 1 |
 | Let an empty batch through | 1 | 1 |
 | v0.3.1: commit step also lands in the refusal receipt | 1 | 1 |
-| v0.3.1: retry time not checked against its decision | 2 | 2 |
+| v0.3.1: retry time not checked against its decision | 2 | 1 |
 | v0.3.1: an unchanged restatement doesn't count for corroboration | 1 | 1 |
+| v0.3.2: the calendar check is skipped | (new in v0.3.2) | 1 |
+| v0.3.2: connect() ignores its path (memory only) | (new in v0.3.2) | 2 (1 test crashed) |
+| v0.3.2: a backdated write is let through | (new in v0.3.2) | 6 |
+| v0.3.2: the backdating check reads admissions only | (new in v0.3.2) | 2 |
+| v0.3.2: a malformed recorded time is let through | (new in v0.3.2) | 2 |
+| v0.3.2: one store may mix time shapes | (new in v0.3.2) | 2 |
+| v0.3.2: valid intervals aren't checked | (new in v0.3.2) | 1 |
+| v0.3.2: dates accept non-ASCII digits | (new in v0.3.2) | 1 |
+| v0.3.2: connect() accepts any SQLite file | (new in v0.3.2) | 1 (1 test crashed) |
 
-Unmutated: **15 tests, 80 checks, 0 failed** (v0.3.1).
+Unmutated: **17 tests, 100 checks, 0 failed** (v0.3.2). On v0.3.1 the same 28 reconstructed breaks each failed its 15 tests and 80 checks.
 
 ## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 
@@ -1610,16 +1630,16 @@ Refused, store untouched: x1: key 'active_customer_sales' already means 'placed 
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
 - **Edges skip the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind, without a cardinality check, and without conflict holds. Spec C5 asks for all three. Two sources disagreeing about an edge in one batch are settled by the authority order, whose tiebreak is source name, not a declared rule.
 - **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
-- **Recorded time is supplied by the caller,** with no check that it only moves forward, so a backdated admission could rewrite "what we believed".
+- **Recorded time is still supplied by the caller,** but since v0.3.2 it must be a UTC time in the store's one shape and can't be earlier than anything already recorded (admissions, approvals, supersessions, decisions). Nothing checks it against a real clock, and the checks run in one process: two processes sharing a file could race.
 - **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date leaves both rows current.
 - **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
 - **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
 - **A wrong-type value refuses the whole batch.** The starters hold uncertain values and carry on, and a malformed amount such as "$1,20.00" is held there. In the kernel, a type failure is a refusal.
 
 **Other limits:**
-- **In memory only:** `connect()` opens SQLite `:memory:`. The witnesses show behaviour inside one process; persistence across a crash or restart, recovery after an interrupted external effect, and exactly-once delivery to another system are untested (Web ChatGPT's review, 2026-11-29).
+- **One process, one store file.** `connect(path)` keeps a file store across a restart and drops a unit interrupted by a killed process (v0.3.2, test 16). An operating-system or power failure isn't witnessed, a unit is one transaction only when the caller has none open, and recovery after an interrupted *external* effect and exactly-once delivery to another system are still untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
-- **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
+- **The decimal check doesn't enforce precision.** Since v0.3.2, date values and valid intervals must be zero-padded ASCII `YYYY-MM-DD` calendar days; a date that used to pass loosely, such as `2026-6-1`, now refuses its whole batch.
 - **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
 - **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`) and its time; its reasoning isn't checked. A retried row must still pass the gate.

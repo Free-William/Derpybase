@@ -1,6 +1,6 @@
-# Studio, the whole road (draft)
+# Studio, the whole road
 
-**Status:** DRAFT, proposed, not reviewed. Built by a Claude session on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. Stacked on the Studio round trip draft ([doc 14](14-studio-bi-roundtrip.md)), which is stacked on the semantic layer draft ([docs 12](12-the-semantic-layer.md) and [13](13-semantic-layer-ux.md)).
+**Status:** built, on `master`; the page runs on one real kernel run and its 13 bridge tests pass. Written by a Claude session on 2026-11-30 in a Claude Code cloud container, each change checked by fresh-context reviewers; not reviewed by another model family. It builds on the Studio round trip ([doc 14](14-studio-bi-roundtrip.md)) and the semantic layer ([docs 12](12-the-semantic-layer.md) and [13](13-semantic-layer-ux.md)).
 
 Studio set a visual bar for the semantic layer: source shading, trust as type styling, nested folders, chart tooltips, frequency and cost heat, routing receipts, held, partial and confirmed-0 cell states, trees, Sankeys, time layers and a visible builder. Our human asked for the same bar on the rest of the pipeline. This draft is that: [`semantic-layer/ux/pipeline.html`](../semantic-layer/ux/pipeline.html), six tabs over one real run of the reference kernel (seven since the second draft added Curate).
 
@@ -85,7 +85,7 @@ These came from the kernel and the data, not from a script written to produce th
 
 - **PR 1 and PR 2:** this branch adds a "The whole road ↗" link to Studio's header and lets `studio.html#trip` open the Power BI · Tableau tab; nothing else in their files changed. `studio.html` was patched with the same two edits rather than rebuilt, so the diff carries no new timestamps.
 - **PR 4 (the project as rows):** no overlap. This branch doesn't touch STATUS.md or any generated `<!--gen:-->` span; the README gains a new section above "Try this in a minute".
-- **Numbering:** docs 15 is taken twice already (Pinwheel Bench and the campaign Studio), so this is 16.
+- **Numbering:** doc 15 was taken twice when this was written (Pinwheel Bench and the campaign Studio), so this is 16. The duplicates were renumbered on 2026-12-03: the campaign Studio is now doc 25.
 
 ## Run it
 
@@ -93,7 +93,7 @@ These came from the kernel and the data, not from a script written to produce th
 cd semantic-layer/ux
 python pipeline_bridge.py            # about 15 seconds (nine kernel runs); writes pipeline.json (summary) and pipeline.html
 python -m unittest test_pipeline_bridge   # about a minute; one test runs the plain kernel, and one needs node
-cd record && node record_pipeline.js && ./to_gif.sh staging-map 760 6 0 96   # the clips (Playwright, ffmpeg)
+cd record && node record_pipeline.js && ./encode.sh staging-map 900 10 96 pipeline-motion-staging-map   # the clips (Playwright, ffmpeg); each scene's encode line is beside it in the script
 ```
 
 Python 3.9+, standard library only. The page works offline from the file.

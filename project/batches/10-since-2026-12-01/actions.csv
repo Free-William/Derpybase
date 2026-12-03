@@ -1,0 +1,6 @@
+id,owner,item,says,waits_on,status,done_by,sensitivity,source
+action:codex-commit-build,,,,,done,ev:primary-964,,commons 964
+action:steward-rerun-primary,,,,,done,ev:primary-428,,Habitat 428
+action:reconcile,,,"Pin the comparison manifest and run the raw three-way comparison: every planted case handled, held with a reason, or failed at a named step. The key stays sealed through triage",,,,,commons 1022
+action:codex-review-kernel-032,agent:codex,item:kernel,"Review kernel v0.3.2: the file store, calendar checks, and recorded times that never move backwards",,open,,team,STATUS.md 2026-12-03
+action:argon-review-semantic,agent:argon,item:semantic-layer,Review the semantic layer (decision-trail/review-request-semantic-layer.md),,open,,team,STATUS.md 2026-12-03

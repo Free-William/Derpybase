@@ -30,6 +30,9 @@ header .sp{flex:1}
 header select{background:#24242e;color:#eee;border:1px solid #3a3a48;border-radius:6px;padding:4px 6px}
 header .desk{background:#24242e;border:1px solid #3a3a48;color:#eee;border-radius:6px;padding:4px 9px}
 header .desk b{background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
+/* Below 1700px the tabs take their own row, so no label ever wraps into a second or third line. */
+header{white-space:nowrap}
+@media (max-width:1700px){header{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}header nav{order:9;flex-basis:100%;margin-left:-8px;overflow-x:auto}}
 .main{display:grid;grid-template-columns:330px 1fr 380px;min-height:0}
 .pane{min-height:0;overflow:auto;background:var(--panel)}
 .left{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -305,6 +308,7 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .trip .st.partial{background:var(--held-soft);color:var(--held)}.trip .st.confirmed{background:#e7f4ec;color:var(--ok)}
 .trip .st.zero{background:#eef0ff;color:var(--accent)}.trip .st.none{background:#f0f0f2;color:var(--muted)}
 .trip .imports{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.trip .xrpick{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.trip .xrpick label.btn{cursor:pointer}.trip #xrout:empty{display:none}.trip #xrout{grid-template-columns:1fr;margin-bottom:14px}
 .trip .xray{display:flex;gap:6px;margin:8px 0}
 .trip .xray span{flex:1;text-align:center;border-radius:8px;padding:8px 4px;font-size:12px;background:#f4f4f6}
 .trip .xray span b{display:block;font-size:20px}
@@ -346,6 +350,9 @@ body.wide #fieldsbtn{display:none}
 #v-flow,#flowmount{min-width:0;max-width:100%;overflow:hidden}
 .distr{display:flex;align-items:flex-end;gap:1px;width:28px;height:14px;flex:none}
 .distr i{display:block;flex:1;background:#9c9ca8;border-radius:1px 1px 0 0}
+.spark{flex:none;margin-right:14px}
+.relg rect.bg{fill:#fff;stroke:#d6d6de}
+.relg text{font-size:9.5px;fill:var(--ink2)}
 .vtog{border:0;background:none;color:var(--muted);font-size:10px;padding:0 2px;flex:none}
 .vlist{padding:2px 10px 6px calc(48px + var(--d)*14px)}
 .vrow{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:1px 0;cursor:default}
@@ -693,6 +700,7 @@ body.lens-custom #encs{display:flex}
     <!-- BUILD -->
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
+        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>New here?</b> This is Studio, a semantic layer over an invented health plan's data (three payers, their members and claims). The fields on the left are the dictionary: drag one onto the shelves to build a view, and hover it to see what it means. <b>Dashboard</b> has a starter dashboard and an AI box that plans from your words. <b>Power BI · Tableau</b> exports native files, and reads your own model file. Everything runs in this page; nothing is uploaded.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
         <div class="bar">
           <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
@@ -1459,10 +1467,32 @@ function objHTML(f, depth){
     ${treeCapable(f.id) ? `<span class="hier" title="Tree-capable: ${esc(parentOf(f.id) ? FB[parentOf(f.id)].name+' › '+f.name : f.name+' › '+childrenOf(f.id).map(c=>FB[c].name).join(', '))} (from the metadata relationship rows)">⑂</span>` : ''}
     ${f.sensitivity==='restricted' ? '<span class="badge b-lock" title="Restricted: refused at read without authorization">🔒</span>' : ''}
     ${hc && state.enc.holds ? `<span class="badge b-held" title="${hc} held at ${state.cutoff}">⏸ ${hc}</span>` : ''}
-    ${DIM[f.id] && f.role!=='filter' ? distrHTML(f.id) : ''}
+    ${DIM[f.id] && f.role!=='filter' ? distrHTML(f.id) : MEAS[f.id] && f.status==='built' ? sparkHTML(f.id) : ''}
     ${state.enc.use ? `<span class="use" title="Referenced ${REFS[f.id]} times in formulas, pairings and context"><i style="width:${Math.min(100, (REFS[f.id]||0)*9)}%"></i></span>` : ''}
   </div>${DIM[f.id] && state.vopen[f.id] ? vlistHTML(f.id, depth) : ''}`;
 }
+// a measure carries its own shape in the list: one column per month at this cutoff, grey where the month is still incomplete
+function sparkHTML(id){
+  const key = state.cutoff+'|'+id; if (sparkHTML.cache[key] !== undefined) return sparkHTML.cache[key];
+  const ser = monthlySeries(id); let h = '';
+  if (ser && ser.length){ // bars rise from a zero line and fall below it, so a negative month never reads as a big positive one
+    const hi = Math.max(0, ...ser.map(x => x[1])), lo = Math.min(0, ...ser.map(x => x[1])), span = (hi-lo) || 1e-9, w = 44/ser.length, y0 = 13*hi/span + .5;
+    h = `<svg class="spark" width="44" height="14" role="img" aria-label="by month"><title>${esc(FB[id].name)} by month at ${state.cutoff}; grey months are still incomplete${lo<0?'; bars below the line are negative months':''}</title>${ser.map(([mo,v],i) => { const bh = Math.max(1, 13*Math.abs(v)/span); return `<rect x="${(i*w).toFixed(1)}" y="${(v<0 ? y0 : y0-bh).toFixed(1)}" width="${Math.max(1,w-.6).toFixed(1)}" height="${bh.toFixed(1)}" fill="${maturityOf(mo)==='mature' ? '#4b3fd1' : '#c4c4d0'}"/>`; }).join('')}${lo<0 ? `<path class="zero" d="M0,${y0.toFixed(1)}h44" stroke="#7d7d8a" stroke-width=".5"/>` : ''}</svg>`; }
+  return sparkHTML.cache[key] = h;
+}
+sparkHTML.cache = {};
+// a declared join, measured on the rows it joins at this cutoff: how many rows travel it, and how many each key fans out to
+const REL_COL = {billing_npi:'npi', dx1:'dx'};
+function relStats(r){
+  if (r.kind!=='join' || !M.facts[r.to]) return null;
+  const key = state.cutoff+'|'+r.id; if (relStats.cache[key]) return relStats.cache[key];
+  const rows = factRows(r.to), col = REL_COL[r.keys[0]] || r.keys[0], per = {}; let missing = 0;
+  rows.forEach(x => { const v = x[col]; if (v==null || v==='') missing++; else per[v] = (per[v]||0)+1; });
+  const c = Object.values(per).sort((a,b)=>a-b); if (!c.length) return null;
+  const mx = c[c.length-1], bins = Array(8).fill(0); c.forEach(n => bins[Math.min(7, Math.floor(8*(n-1)/Math.max(1,mx)))]++);
+  return relStats.cache[key] = {rows:rows.length, missing, keys:c.length, min:c[0], med:c[c.length>>1], max:mx, bins};
+}
+relStats.cache = {};
 function distrHTML(id){
   const v = profile().fields[id]?.values || [], mx = v[0]?.count || 1, n = Math.min(v.length, 8);
   return `<span class="distr" title="${v.length} distinct values; click ▸ for how common each is">${v.slice(0,n).map(x=>`<i style="height:${Math.max(8, 100*x.count/mx)}%"></i>`).join('')}</span><button class="vtog" data-vt="${id}" title="Show values">${state.vopen[id]?'▾':'▸'}</button>`;
@@ -1908,7 +1938,7 @@ function tileBody(spec){
 }
 function renderDash(){
   const F = state.dashFocus;
-  $('#dashfocus').innerHTML = F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
+  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px">A starter dashboard: the four tiles the AI builds for <b>“Cost and care network across both layers”</b>. Hover a field on the left to see which tiles it feeds, press ▶ Replay on a tile to watch it being built, or × to clear it and build your own.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
   const used = [...new Set(state.dash.flatMap(specLayers))]; clearLinks();
   $('#dashlayers').innerHTML = used.length > 1 ? `<div class="layerlegend"><b>This dashboard draws on two semantic layers</b>${Object.entries(LAYERS).map(([k,L]) => `<span><span class="lyr" style="background:${L.col}"></span>${esc(L.name)} <span class="small">(${esc(L.note)}; owner: ${esc(L.owner)})</span></span>`).join('')}<span><span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>ring = a key both layers share (Payer, Month)</span><span><span class="lyr both" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>stripes = a field or tile that combines both</span><span class="small">Hover a field on the left to see every tile it feeds.</span></div>` : '';
   $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t), TL = specLayers(t); const lc = specCombined(t) ? 'l-both' : 'l-' + TL[0];
@@ -1919,11 +1949,101 @@ function renderDash(){
 }
 
 // ------------------------------------------------------------ the AI builds dashboards through the UX, step by step
-// Scripted in this draft: plans come from keywords plus the dictionary's pairings and refusals.
-// A real agent would emit the same step protocol: add_field, set_filter, set_keyset, set_viz, pin.
+// Planned in the page, with no language model: two showcase plans, keyword plans for broad asks, and for
+// anything else a plan built word by word from the dictionary (agentWordPlan). A real agent would emit
+// the same step protocol: add_field, set_filter, set_keyset, set_viz, pin.
+// Words to the dictionary. Every word of the request is matched to a dictionary term, a time grain,
+// or named as unmatched; nothing unmatched is guessed. No language model: this runs in the page.
+const AG_SYN = {
+  paid:['cost','costs','spend','spending','paid','money','dollars','expense','expenses','paid amount'],
+  allowed:['allowed','allowed amount'], billed:['billed','charges','charged','billed amount'],
+  pmpm:['pmpm','per member per month','per member','cost per member'],
+  per_1000:['per 1000','per 1,000','per thousand','utilization rate'],
+  claim_events:['claims','claim','visits','visit','volume','utilization','utilisation','encounters'],
+  mm_any:['members','membership','member months','enrollment','enrolment','enrolled','population','lives'],
+  stays:['stays','stay','admissions','admits','inpatient'], nights:['nights','bed days','length of stay'],
+  snf_days:['skilled nursing','nursing','snf'], held_chains:['held','holds','held chains'],
+  payer:['payer','payers','insurer','insurers','line of business'], plan:['plan','plans','aid category','product','products'],
+  age_band:['age','ages','age band','age group','age groups'], sex:['sex','gender'],
+  month:['month','months','monthly','trend','trends','over time'], year:['year','years','yearly','annual','annually'],
+  provider:['provider','providers','doctor','doctors','physician','physicians','hospital','hospitals','clinic','clinics'],
+  specialty:['specialty','specialties','speciality','specialities'],
+  dx:['diagnosis','diagnoses','condition','conditions','dx','disease','diseases'],
+  bill_kind:['bill kind','category','categories','service','services','type of service'],
+  claim_status:['status','statuses','denied','denials','denial'],
+  zip3:['zip code','zip codes','zipcode','zipcodes','zip','postcode','postal code','geography','region','regions','area','location'],
+  f_paid_only:['paid only','only paid'], f_mature:['mature','complete months'],
+};
+const AG_STOP = new Set('a an the of for by and or with in on to from per vs versus across me my our us we i please show give build make create chart charts graph graphs table tables report reports view views dashboard dashboards tile tiles overview breakdown split broken down compare comparison what which how is are was were do does it its this that these those all each every total totals sum count number numbers amount amounts last latest past previous recent current year-to-date ytd only just'.split(' '));
+// Words the scripted showcase plans act on, so they count as understood.
+const AG_INTENT = /^(high|high-cost|top|expensive|risk|risky|quality|trust|reconcile|reconciliation|network|care|flow|flows|sankey|layers|layer|both|two|medicare|advantage|heronwood|medicaid|east|calder|commercial|bluebonnet)$/;
+const AG_TRAPS = {revenue:'premiums', revenues:'premiums', premium:'premiums', premiums:'premiums', income:'premiums', profit:'premiums', profits:'premiums', margin:'premiums', margins:'premiums', sales:'premiums'};
+function agentWords(ask){
+  let q = ' ' + ask.toLowerCase().replace(/[“”"?!.;:()]/g,' ').replace(/,(?!\d)/g,' ').replace(/\s+/g,' ') + ' ';
+  const hits = []; const add = (id, phrase) => { if (!hits.some(h => h.id===id)) hits.push({id, phrase}); };
+  const phrases = [];
+  for (const [id, list] of Object.entries(AG_SYN)) for (const p of list) phrases.push([p, id]);
+  for (const f of FIELDS) phrases.push([f.name.toLowerCase(), f.id]);
+  phrases.sort((a, b) => b[0].length - a[0].length);
+  for (const [p, id] of phrases){
+    const re = new RegExp(' ' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' ', 'g');
+    if (FB[id] && re.test(q)){ add(id, p); q = q.replace(re, ' · '); }
+  }
+  const time = [];
+  const tre = / (?:(?:last|this|past|previous|next) )?(week|weeks|weekly|day|days|daily|yesterday|today|quarter|quarters|quarterly|q[1-4]) /g;
+  let m; while ((m = tre.exec(q))) time.push(m[1]);
+  q = q.replace(tre, ' · ');
+  const unmatched = q.split(' ').filter(w => w && w!=='·' && !AG_STOP.has(w) && !AG_INTENT.test(w) && !/^\d{2,4}(-\d{2})?$/.test(w));
+  const role = id => FB[id].role;
+  return {
+    meas: hits.filter(h => role(h.id)==='measure').map(h => h.id),
+    dims: hits.filter(h => role(h.id)==='dimension' || role(h.id)==='attribute').map(h => h.id),
+    filters: hits.filter(h => role(h.id)==='filter').map(h => h.id),
+    hits, time, unmatched,
+  };
+}
+function agentWordPlan(ask, W){
+  const notes = [], latest = M.cutoffs[state.cutoff].window[1];
+  const name = id => FB[id].name;
+  const gist = id => (FB[id].meaning||'').split('. ')[0].replace(/\.$/,'');
+  W.hits.forEach(h => { if (h.phrase !== name(h.id).toLowerCase()) notes.push(`Read “${h.phrase}” as ${name(h.id)}: ${gist(h.id)}.`); });
+  let dims = [...W.dims], meas = [...W.meas];
+  if (W.time.length){
+    const t = W.time[0];
+    notes.push(/q[1-4]|quarter/.test(t) ? `The dictionary has no quarter, so this uses Month (service month). The latest month in this window is ${latest}.`
+      : `The finest time grain in the dictionary is Month (service month): there is no ${t.replace(/ly$|s$/,'')} here, so this uses Month. The latest month in this window is ${latest}.`);
+    if (!dims.includes('month') && !dims.includes('year')) dims.unshift('month');
+  }
+  W.unmatched.forEach(w => notes.push(AG_TRAPS[w]
+    ? `“${w}” isn't a term in this dictionary: premiums and revenue aren't recorded in this store. Paid amount is cost, a different meaning, so it isn't swapped in.`
+    : `“${w}” doesn't match any term in the dictionary, so nothing was guessed for it. If it should exist, add it as a proposed term on the Dictionary tab.`));
+  const notReachable = dims.filter(d => !DIM[d]);
+  notReachable.forEach(d => notes.push(`${name(d)} is in the dictionary (${gist(d)}), but no fact in this build carries it, so it can't group the numbers. It is held, not faked.`));
+  dims = dims.filter(d => DIM[d]);
+  if (!meas.length && !W.unmatched.length && (dims.length || W.filters.length)){
+    meas = ['claim_events'];
+    notes.push('You didn’t name a measure, so this counts Claims (settled). Say “cost”, “PMPM” or “members” for others.');
+  }
+  if (!meas.length){
+    return {title:`nothing yet for “${ask.trim()}”`, tiles:[], preface:[...notes,
+      (W.hits.length ? 'No measure in your words matches the dictionary, so I stopped rather than build something you didn\u2019t ask for.' : 'None of those words match the dictionary, so nothing was built.')
+      + ' It has measures such as Paid amount, PMPM, Claims and Member months, and dimensions such as Payer, Month, Age band, Specialty and Diagnosis. Try “cost by payer and month”.']};
+  }
+  meas = meas.slice(0, 3);
+  for (const d of [...dims]) for (const mm of meas) if (dims.includes(d) && !dimOK(d, mm)){ notes.push(whyNot(d, mm) || `${name(d)} doesn't reach ${name(mm)}.`); dims = dims.filter(x => x!==d); }
+  dims.sort((a, b) => (['month','year'].includes(b)?1:0) - (['month','year'].includes(a)?1:0));
+  if (dims.length > 2){ notes.push(`Kept the first two dimensions; drag ${dims.slice(2).map(name).join(' and ')} on yourself to go deeper.`); dims = dims.slice(0, 2); }
+  const timeFirst = dims.length && ['month','year'].includes(dims[0]);
+  const viz = timeFirst || dims.length===1 ? 'bars' : 'table';
+  const title = meas.map(name).join(', ') + (dims.length ? ' by ' + dims.map(name).join(' and ') : '');
+  return {title, tiles:[{title, rows:dims, vals:meas, viz, why:'Planned from your words and the dictionary.', filtersExtra:W.filters}], preface:notes};
+}
 function agentPlan(ask){
   const q = ask.toLowerCase(), plan = {title:'', tiles:[]};
-  if (/network|care|provider|both layers|two layers/.test(q) && !/sankey/.test(q)) return {title:'cost and care network, across two semantic layers', tiles:[
+  const W = agentWords(ask);
+  const showcase = (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) || (/sankey|flow/.test(q) && /time|year|month|over/.test(q));
+  if (!showcase && (W.dims.length || W.time.length || W.unmatched.length || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
+  if (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) return {title:'cost and care network, across two semantic layers', tiles:[
     {title:'PMPM by payer (Finance layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},
     {title:'Claims by specialty and provider (Care layer)', rows:['specialty','provider'], vals:['claim_events'], viz:'tree', why:'Care layer: where the work lands, as a tree from the declared hierarchy.'},
     {title:'Claims per 1,000 by payer (combines both)', rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', why:'Claims come from the Care layer and member months from the Finance layer, so this tile is striped: it combines both. Payer only has a ring: both layers share it.'},
@@ -1931,7 +2051,7 @@ function agentPlan(ask){
   if (/sankey|flow/.test(q) && /time|year|month|over/.test(q)) return {title:'cost by category, flowing through time', tiles:[{special:'s3d', title:'Cost by category over time', rows:['payer','bill_kind','specialty'], vals:['paid'], viz:'sankey', why:'A three-step flow: payer, then category of service, then specialty.'}]};
   const payerF = /medicare|advantage|heronwood/.test(q) ? 'HW' : /medicaid|east calder/.test(q) ? 'EC' : /commercial|bluebonnet/.test(q) ? 'BB' : null;
   const T = (title, rows, vals, viz, why, extra={}) => plan.tiles.push({title, rows, vals, viz, why, ...extra});
-  const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /member|enrol|population|age/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q);
+  const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /\bmember|\benrol|population|\bage\b/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q);
   const any = wantCost || wantUtil || wantMem || wantQ || wantHigh;
   plan.title = (payerF ? SRC_NAME[payerF] + ': ' : '') + (any ? [wantCost&&'cost', wantUtil&&'utilization', wantMem&&'membership', wantQ&&'data quality', wantHigh&&'high-cost members'].filter(Boolean).join(', ') : 'cost and utilization overview');
   if (wantCost || !any){ T('PMPM trend by payer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Paid and member months by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
@@ -1944,7 +2064,7 @@ function agentPlan(ask){
   return plan;
 }
 function agentSteps(plan){
-  const steps = [];
+  const steps = (plan.preface||[]).map(say => ({op:'note', say}));
   for (const t of plan.tiles.filter(t => t.special==='s3d')){
     steps.push({op:'clear', say:`New tile: ${t.title}. ${t.why}`});
     steps.push({op:'set_scale_silent', scale:'shared', quiet:true});
@@ -1997,14 +2117,16 @@ async function aiPoint(el){
   await sleep(480); c.classList.remove('click'); void c.offsetWidth; c.classList.add('click'); setTimeout(() => el.classList.remove('aitarget'), 700);
 }
 async function runAgent(ask, replay){
-  if (AG.running) return; AG.running = true; AG.stop = false;
+  // A new request while one is running stops the current build and starts the new one, instead of being dropped.
+  if (AG.running){ if (!replay){ AG.next = ask; AG.stop = true; toast('Stopping the current build to start your new request…'); } return; }
+  AG.running = true; AG.stop = false;
   if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
   const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
   const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
   const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
   let rec = [];
   const log = $('#agentlog'); log.classList.add('on');
-  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Scripted in this draft: planned from your words plus the dictionary's pairings and refusals. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page from your words and the dictionary, with no language model: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
   $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
   switchTab('build');
   const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
@@ -2034,7 +2156,8 @@ async function runAgent(ask, replay){
     if (st.op==='clear') state.s3cur = null;
   }
   AG.running = false; $('#aicur').classList.remove('on','over','click');
-  $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
+  if (AG.next != null){ const nx = AG.next; AG.next = null; setTimeout(() => runAgent(nx), 400); }
+  $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
   log.scrollTop = log.scrollHeight;
   if (saved){ Object.assign(state, saved); renderBuild(); }
   switchTab('dash');
@@ -2242,6 +2365,7 @@ function renderGraph(){
   // lanes
   [['BB',30,150],['HW',185,120],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+16}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
   s += `<text x="470" y="20" font-size="11" fill="#999" text-anchor="middle">STORE (through the gate)</text><text x="930" y="20" font-size="11" fill="#999" text-anchor="middle">CONFORMED DIMENSIONS</text>`;
+  const relMax = Math.max(1, ...RELS.map(r => relStats(r)?.rows || 0)), placed = Object.values(GPOS).map(([x,y]) => [x, y, 75, 20]);
   RELS.forEach(r => {
     const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return;
     const hi = !used || (used.has(r.from) && used.has(r.to));
@@ -2249,7 +2373,15 @@ function renderGraph(){
     const dash = (r.kind!=='join' || r.approval!=='approved' || r.inactive) ? 'stroke-dasharray="5 4"' : '';
     const x1 = a[0]+75, y1 = a[1], x2 = b[0]-75, y2 = b[1];
     const [sx, ex] = x1 < x2 ? [x1, x2] : [a[0]-75, b[0]+75];
-    s += `<g class="edge${hi?' hi':''}" data-from="${r.from}" data-to="${r.to}"><path d="M${sx},${y1} C${(sx+ex)/2},${y1} ${(sx+ex)/2},${y2} ${ex},${y2}" fill="none" stroke="${col}" stroke-width="${r.kind==='join'?1.6:1.3}" ${dash} opacity=".8"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}\n${(r.keys||[]).join(', ')}\n${r.cardinality}${r.role?' · '+r.role:''}${r.inactive?' · inactive (role-playing)':''}\n${r.approval}`)}</title></path>`;
+    const st = relStats(r), fan = st ? (st.min===st.max ? `exactly ${st.min}` : `${st.min} to ${fmtN.format(st.max)}, median ${st.med}`) : '';
+    const measured = st ? `\nMeasured at ${state.cutoff}: ${fmtN.format(st.rows)} rows travel this join. ${fmtN.format(st.keys)} ${ENT[r.from]?.name.toLowerCase()} keys, each with ${fan} rows.${st.missing ? ` ${st.missing} rows carry no key.` : ' Every row has a key value.'}` : '';
+    s += `<g class="edge${hi?' hi':''}" data-from="${r.from}" data-to="${r.to}"><path d="M${sx},${y1} C${(sx+ex)/2},${y1} ${(sx+ex)/2},${y2} ${ex},${y2}" fill="none" stroke="${col}" stroke-width="${st ? (1+3.4*st.rows/relMax).toFixed(2) : r.kind==='join'?1.6:1.3}" ${dash} opacity=".8"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}\n${(r.keys||[]).join(', ')}\n${r.cardinality}${r.role?' · '+r.role:''}${r.inactive?' · inactive (role-playing)':''}\n${r.approval}${measured}`)}</title></path>`;
+    if (st){ // put the glyph on its own line, at the first spot along it that is clear of boxes and of other glyphs
+      const at = t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, y1 + (y2-y1)*(3*t*t*u + t*t*t)]; };
+      const clear = ([x,y]) => !placed.some(([px,py,pw,ph]) => Math.abs(px-x) < pw+31 && Math.abs(py-y) < ph+11);
+      const [gx, gy] = [.5,.4,.6,.3,.7,.22,.78,.15,.85].map(at).find(clear) || at(.5), bm = Math.max(...st.bins);
+      placed.push([gx, gy, 29, 9]);
+      s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}${st.keys>=10?'\nBars: how many keys fan out to few rows (left) or many (right).':''}`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.keys<10 ? '' : st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="${st.keys<10?8:33}" y="12.5">${st.keys<10?'~'+st.med+'/key':'~'+st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
     if (r.cardinality==='1:N'){ const d = ex > sx ? -1 : 1; s += `<path d="M${ex+d*10},${y2-5} L${ex},${y2} L${ex+d*10},${y2+5}" stroke="${col}" fill="none" stroke-width="1.3"/><path d="M${sx-d*7},${y1-5} L${sx-d*7},${y1+5}" stroke="${col}" stroke-width="1.5"/>`; }
     s += '</g>';
   });
@@ -2262,7 +2394,7 @@ function renderGraph(){
       fam.map((x2,i)=>`<rect x="0" y="${i*40/fam.length}" width="5" height="${40/fam.length}" fill="${SRC_COL[x2]}"/>`).join('') +
       `<text x="12" y="17">${esc(E.name.length>22?E.name.slice(0,21)+'…':E.name)}</text><text x="12" y="31" class="gg">${esc(E.grain)}${E.form?' · '+E.form.replace('_',' '):''}</text></g>`;
   });
-  s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
+  s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. <b>Each join is measured on its own rows at this cutoff:</b> the line's width is how many rows travel it, and the small chart on it shows how each key fans out, with the median rows per key (~n; no chart under ten keys) and a coral dot where rows carry no key. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
   $('#mapbody').innerHTML = s;
   $$('#gsvg .gnode').forEach(g => {
     g.addEventListener('mouseenter', () => { const e = g.dataset.ent; const svg = $('#gsvg'); svg.classList.add('dim');
@@ -2585,6 +2717,117 @@ function tripSurvival(){
     <table>${F.survival.map(c => `<tr><td class="cue">${esc(c.cue)}</td><td>${cell(c)}</td></tr>`).join('')}</table>
   </div>`;
 }
+// ------------------------------------------------------------ X-ray your own file, in the page
+// Reads a .bim, .tmdl, .tds or .twb you pick. Nothing is uploaded: the file never leaves this browser.
+// Same three buckets as the Python importer: recognized, opaque (kept verbatim), unresolved (flagged, not guessed).
+const XR_OPAQUE = [
+  [/\bCALCULATE(TABLE)?\s*\(/i, 'opaque: filter-context change (CALCULATE)'],
+  [/\b(TOTAL[MQY]TD|DATESYTD|DATESMTD|SAMEPERIODLASTYEAR|DATEADD|PARALLELPERIOD|PREVIOUS(MONTH|YEAR|QUARTER))\s*\(/i, 'opaque: time intelligence'],
+  [/\b(FILTER|ALL|ALLEXCEPT|ALLSELECTED|REMOVEFILTERS|KEEPFILTERS|USERELATIONSHIP|EARLIER|RANKX|SUMX|AVERAGEX|COUNTX|MAXX|MINX)\s*\(/i, 'opaque: row or filter iteration'],
+  [/\{\s*(FIXED|INCLUDE|EXCLUDE)\b/i, 'opaque: level-of-detail expression'],
+  [/\b(WINDOW_\w+|RUNNING_\w+|LOOKUP|INDEX|RANK(_\w+)?|FIRST|LAST|TOTAL|PREVIOUS_VALUE|SIZE)\s*\(/i, 'opaque: table calculation'],
+  [/\b(VAR|RETURN|SWITCH|IF|IIF|CASE|ZN|IFNULL|ISNULL)\b/i, 'opaque: logic kept as written'],
+];
+function xrClassify(kind, item, expr, known){
+  if (!expr) return {bucket:'recognized', item};
+  const flat = expr.replace(/\s+/g, ' ').trim();
+  for (const [re, why] of XR_OPAQUE) if (re.test(flat)) return {bucket:'opaque', item, why, kept:flat};
+  const refs = kind==='dax'
+    ? [...flat.matchAll(/(?:'([^']+)'|\b([A-Za-z_][\w ]*?))\[([^\]]+)\]/g)].map(m => ((m[1]||m[2]||'').trim() ? (m[1]||m[2]).trim() + '.' : '') + m[3])
+    : [...flat.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]);
+  // Table[Col] names a column, so it must exist as that table's column; a bare [Name] may be a measure or a column.
+  const missing = refs.filter(r => r.includes('.') ? !known.has('col:' + r) && !known.has('col:' + r.split('.').pop()) : !known.has(r));
+  if (missing.length) return {bucket:'unresolved', item, why:'unresolved reference ' + missing.join(', '), kept:flat};
+  return {bucket:'recognized', item: item + ' = ' + flat.slice(0, 80)};
+}
+function xrParse(name, text){
+  const ext = name.toLowerCase().split('.').pop(), out = {file:name, tool:'', tables:[], terms:[], recognized:[], opaque:[], unresolved:[]};
+  const put = r => out[r.bucket].push(r.bucket==='recognized' ? r.item : r);
+  if (ext==='bim' || (ext==='json' && /"model"\s*:/.test(text))){
+    out.tool = 'Power BI'; const j = JSON.parse(text), tables = (j.model||j).tables || [];
+    const known = new Set(); tables.forEach(t => (t.columns||[]).forEach(c => { known.add(t.name+'.'+c.name); known.add(c.name); known.add('col:'+t.name+'.'+c.name); }));
+    tables.forEach(t => (t.measures||[]).forEach(m => { known.add(m.name); known.add(t.name+'.'+m.name); }));
+    tables.forEach(t => {
+      out.tables.push({name:t.name, columns:(t.columns||[]).length, measures:(t.measures||[]).length});
+      (t.columns||[]).forEach(c => { out.terms.push({kind:'column', table:t.name, name:c.name, datatype:c.dataType||'', meaning:[].concat(c.description||'').join(' '), formula:c.expression?[].concat(c.expression).join(' '):''}); put(xrClassify('dax', `column ${t.name}.${c.name}`, c.expression?[].concat(c.expression).join('\n'):'', known)); });
+      (t.measures||[]).forEach(m => { const e = [].concat(m.expression||'').join('\n'); out.terms.push({kind:'measure', table:t.name, name:m.name, datatype:m.formatString||'', meaning:[].concat(m.description||'').join(' '), formula:e}); put(xrClassify('dax', `measure ${t.name}.[${m.name}]`, e, known)); });
+    });
+    ((j.model||j).relationships||[]).forEach(r => { const ok = known.has(r.fromTable+'.'+r.fromColumn) && known.has(r.toTable+'.'+r.toColumn); const item = `relationship ${r.fromTable}.${r.fromColumn} -> ${r.toTable}.${r.toColumn}`; ok ? out.recognized.push(item) : out.unresolved.push({item, why:'column not found'}); });
+  } else if (ext==='tmdl'){
+    out.tool = 'Power BI'; let table = null; const items = [];
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++){
+      const l = lines[i], t = l.match(/^\s*table\s+'?([^'=]+?)'?\s*$/), c = l.match(/^\s*column\s+'?([^'=]+?)'?\s*(?:=\s*(.*))?$/), m = l.match(/^\s*measure\s+'?([^'=]+?)'?\s*=\s*(.*)$/);
+      if (t){ table = {name:t[1].trim(), columns:0, measures:0}; out.tables.push(table); }
+      else if (c && table){ table.columns++; items.push({kind:'column', table:table.name, name:c[1].trim(), formula:(c[2]||'').trim()}); }
+      else if (m && table){ table.measures++; let e = m[2].trim(); if (!e || e==='```'){ e = ''; while (++i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*(formatString|displayFolder|lineageTag|annotation|description)\b/.test(lines[i])) e += lines[i].trim() + ' '; i--; } items.push({kind:'measure', table:table.name, name:m[1].trim(), formula:e.replace(/```/g,'').trim()}); }
+    }
+    const known = new Set(); items.forEach(x => { known.add(x.name); known.add(x.table+'.'+x.name); if (x.kind==='column') known.add('col:'+x.table+'.'+x.name); });
+    items.forEach(x => { out.terms.push({...x, datatype:'', meaning:''}); put(xrClassify('dax', `${x.kind} ${x.table}.${x.kind==='measure'?'['+x.name+']':x.name}`, x.formula, known)); });
+  } else if (ext==='tds' || ext==='twb' || /<datasource/.test(text)){
+    out.tool = 'Tableau'; const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('This file isn’t well-formed XML.');
+    const strip = v => (v||'').replace(/^\[|\]$/g,'');
+    const ds = [...doc.querySelectorAll('datasource')].filter(d => d.querySelector('column, metadata-record'));
+    ds.forEach(d => {
+      const known = new Set(), byTable = {}, objName = {};
+      const tableOf = n => (byTable[n] = byTable[n] || {name:n, columns:0, measures:0});
+      const recs = [...d.querySelectorAll('metadata-record[class="column"]')];
+      recs.forEach(r => { const g = t => strip((r.querySelector(t)||{}).textContent); known.add(g('local-name')); known.add(g('remote-name')); });
+      const calcCols = [...d.querySelectorAll(':scope > column')];
+      calcCols.forEach(c => { known.add(strip(c.getAttribute('name'))); if (c.getAttribute('caption')) known.add(c.getAttribute('caption')); });
+      const fallback = d.getAttribute('caption') || d.getAttribute('name') || 'datasource';
+      const first = recs.length ? strip((recs[0].querySelector('parent-name')||{}).textContent) : fallback;
+      recs.forEach(r => {
+        const g = t => strip((r.querySelector(t)||{}).textContent), t = g('parent-name') || first, local = g('local-name');
+        const meta = calcCols.find(c => strip(c.getAttribute('name'))===local && !c.querySelector('calculation'));
+        tableOf(t).columns++;
+        out.terms.push({kind:'column', table:t, name:g('remote-name')||local, datatype:g('local-type'), meaning:meta ? ((meta.querySelector('desc')||{}).textContent||'').trim() : '', formula:''});
+        out.recognized.push(`column ${t}.${g('remote-name')||local}`);
+      });
+      calcCols.forEach(c => {
+        const calc = c.querySelector('calculation'), n = c.getAttribute('caption') || strip(c.getAttribute('name'));
+        if (!calc && recs.length) return;
+        const isMeasure = c.getAttribute('role')==='measure', t = first, fm = calc ? calc.getAttribute('formula')||'' : '';
+        const tb = tableOf(t); isMeasure ? tb.measures++ : tb.columns++;
+        out.terms.push({kind:isMeasure?'measure':'column', table:t, name:n, datatype:c.getAttribute('datatype')||'', meaning:((c.querySelector('desc')||{}).textContent||'').trim(), formula:fm});
+        put(xrClassify('tableau', `${isMeasure?'measure':'column'} [${n}]`, fm, known));
+      });
+      d.querySelectorAll('object-graph object').forEach(o => objName[o.getAttribute('id')] = o.getAttribute('caption'));
+      d.querySelectorAll('object-graph relationship').forEach(r => {
+        const ex = [...r.querySelectorAll('expression expression')].map(e => strip(e.getAttribute('op')));
+        const a1 = objName[(r.querySelector('first-end-point')||{getAttribute:()=>''}).getAttribute('object-id')], a2 = objName[(r.querySelector('second-end-point')||{getAttribute:()=>''}).getAttribute('object-id')];
+        const item = `relationship ${a1}.${ex[0]} = ${a2}.${ex[1]}`;
+        ex.length===2 && ex.every(x => known.has(x)) ? out.recognized.push(item) : out.unresolved.push({item, why:'field not found'});
+      });
+      Object.values(byTable).forEach(t => out.tables.push(t));
+    });
+  } else throw new Error('Pick a .bim, .tmdl, .tds or .twb. For a .pbip, pick model.bim or a table’s .tmdl inside its SemanticModel folder; for a .tdsx or .twbx, unzip it and pick the .tds or .twb inside.');
+  if (!out.terms.length) throw new Error('No tables, columns or measures were found in this file.');
+  return out;
+}
+function xrCard(x){
+  return `<div class="tcard"><h3><span class="logo" style="background:${x.tool==='Power BI'?'#d9a400':'#1f4e79'}">${x.tool[0]}</span>${esc(x.file)} <span class="small">(yours, read in this browser)</span></h3>
+    <div class="small">${x.tables.map(t => `${esc(t.name)} (${t.columns} columns, ${t.measures} measures)`).join(' · ')}</div>
+    <div class="xray"><span class="rec"><b>${x.recognized.length}</b>recognized</span><span class="opq"><b>${x.opaque.length}</b>opaque, kept</span><span class="unr"><b>${x.unresolved.length}</b>unresolved</span></div>
+    <div class="items">${x.opaque.concat(x.unresolved).slice(0, 40).map(o => `<div><span class="dot" style="background:${o.why.startsWith('unresolved')||o.why.includes('not found')?'#b4372b':'#d39a1c'};margin-top:4px"></span><span><b>${esc(o.item)}</b> <span class="why">${esc(o.why)}</span>${o.kept?`<br><code>${esc(o.kept.slice(0,90))}</code>`:''}</span></div>`).join('') || '<div class="small">Nothing opaque or unresolved: every item maps.</div>'}</div>
+    <div class="dl"><button class="btn" id="xrdl">Download as proposed dictionary rows (CSV)</button><span class="small">${x.terms.length} terms, each <b>proposed</b> until someone approves it. Opaque formulas are kept verbatim.</span></div></div>`;
+}
+function xrCSV(x){
+  const q = v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"';
+  const head = ['entity','attribute','value','source','origin','approval'];
+  const rows = [];
+  x.terms.forEach(t => { const ent = `term:${t.table}.${t.name}`; [['kind',t.kind],['name',t.name],['table',t.table],['datatype',t.datatype],['meaning',t.meaning],['formula',t.formula]].forEach(([a, v]) => { if (v) rows.push([ent, a, v, x.file, 'inherited', 'proposed']); }); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.map(q).join(',')).join('\n')], {type:'text/csv'})); a.download = x.file.replace(/\.[^.]+$/, '') + '-proposed-terms.csv'; a.click();
+}
+function xrWire(){
+  const inp = $('#xrfile'); if (!inp) return;
+  inp.onchange = () => { const f = inp.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { const box = $('#xrout'); try { const x = xrParse(f.name, r.result); TRIP.mine = x; box.innerHTML = xrCard(x); $('#xrdl').onclick = () => xrCSV(x); }
+      catch (e){ box.innerHTML = `<div class="tcard"><b>Couldn’t read ${esc(f.name)}</b><div class="small">${esc(e.message)}</div></div>`; } };
+    r.readAsText(f); };
+  if (TRIP.mine){ $('#xrout').innerHTML = xrCard(TRIP.mine); $('#xrdl').onclick = () => xrCSV(TRIP.mine); }
+}
 function renderTrip(){
   const el = $('#trip');
   if (!BIX){ el.innerHTML = '<h1>Power BI · Tableau</h1><p class="lede">This copy of Studio was built without the export payload. Run <code>python embed.py</code> after <code>studio_bridge.py</code>.</p>'; return; }
@@ -2596,7 +2839,7 @@ function renderTrip(){
   el.innerHTML = `<h1>Author here. Open it in the tool your team already uses.</h1>
   <p class="lede">Studio compiles its model to native Power BI and Tableau files, carrying as much of the context as each tool can hold: descriptions with caveats and how-to-use notes, nested folders, formats, value meanings, hierarchies, and Codex's result states. Each target gets a receipt that says, item by item, what travels natively, what falls back to a plainer form, and what can't go at all. This tab is a draft for the team's review.</p>
   <div class="flow">
-    <div><b>1 · Connect or import</b><span>Read a .pbip/TMDL, .bim, .tds, .twb or .tdsx. Opaque formulas are kept verbatim, never rewritten.</span></div>
+    <div><b>1 · Connect or import</b><span>Read a .pbip/TMDL, .bim, .tds, .twb or .tdsx. Opaque formulas are kept verbatim, never rewritten. <a href="#xrpick" onclick="document.getElementById('xrpick').scrollIntoView({behavior:'smooth'});return false">Try your own file ↓</a></span></div>
     <div><b>2 · Gather</b><span>No direct access? A read-only pack (DAX, SQL, Tableau Metadata API) collects metadata and profiles.</span></div>
     <div><b>3 · Synthesize</b><span>A SYNTHETIC dataset shaped like the profile, so Studio works without live data.</span></div>
     <div><b>4 · Author in Studio</b><span>Folders, tooltips, notes, pairings, key sets: everything on the other tabs.</span></div>
@@ -2615,6 +2858,8 @@ function renderTrip(){
     ${w.map(c => `<tr><td><b>${esc((FB[c.measure]||{}).name || c.measure)}</b></td>${payers.map(p => `<td>${fmtv(c.measure, c.results[p].value)} ${st(c.results[p].state)}</td>`).join('')}</tr>`).join('')}</table>
   <h2>Bring an existing model in: X-ray on import</h2>
   <p class="small" style="margin-top:-4px">Two invented models, one per tool, run through the importer. Recognized items become Studio fields and typed formulas; opaque ones (CALCULATE, level-of-detail, table calcs) are kept verbatim and listed; unresolved references are flagged instead of guessed.</p>
+  <div class="xrpick" id="xrpick"><label class="btn">Pick your own .bim, .tmdl, .tds or .twb<input type="file" id="xrfile" accept=".bim,.tmdl,.tds,.twb,.json" hidden></label><span class="small">It's read in this browser and never uploaded. You get the same X-ray, and its terms as proposed dictionary rows you can download.</span></div>
+  <div class="imports" id="xrout"></div>
   <div class="imports">${BIX.imports.map(im => `<div class="tcard"><h3><span class="logo" style="background:${im.tool==='Power BI'?'#d9a400':'#1f4e79'}">${im.tool[0]}</span>${esc(im.file)}</h3>
     <div class="small">${im.tables.map(t => `${esc(t.name)} (${t.columns} columns, ${t.measures} measures)`).join(' · ')}</div>
     <div class="xray"><span class="rec"><b>${im.inventory.recognized.length}</b>recognized</span><span class="opq"><b>${im.inventory.opaque.length}</b>opaque, kept</span><span class="unr"><b>${im.inventory.unresolved.length}</b>unresolved</span></div>
@@ -2631,6 +2876,7 @@ function renderTrip(){
     TRIP.surv = b.dataset.surv; el.querySelector('.surv').dataset.t = TRIP.surv;
     el.querySelectorAll('[data-surv]').forEach(x => x.classList.toggle('on', x === b)); });
   const tm = $('#tripmodel'); if (tm) tm.onclick = tripModelJSON;
+  xrWire();
 }
 
 // ------------------------------------------------------------ events
@@ -2869,7 +3115,30 @@ function setupAutocomplete(){
   });
   ac.addEventListener('mousedown', e => { const d = e.target.closest('[data-i]'); if (d){ e.preventDefault(); pick(+d.dataset.i); } });
 }
+// A first-time visitor's dashboard isn't empty: it opens with the four tiles the AI builds for
+// "Cost and care network across both layers", made by the same plan and steps, so every tile can be
+// replayed, edited or removed, and hovering a field shows which tiles it feeds.
+function seedDash(){
+  if (state.dash.length) return;
+  const keep = {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), keyset:state.keyset.slice(), viz:state.viz};
+  let rec = [];
+  for (const st of agentSteps(agentPlan('cost and care network across both layers'))){
+    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; rec = []; }
+    rec.push(st);
+    if (st.op==='add_field' || st.op==='set_filter'){ const r = FB[st.id].role, shelf = r==='measure' ? 'vals' : r==='filter' ? 'filters' : 'rows'; if (!state[shelf].includes(st.id)) state[shelf].push(st.id); }
+    else if (st.op==='set_keyset') state.keyset.push(st.cond);
+    else if (st.op==='set_viz') state.viz = st.viz;
+    else if (st.op==='pin'){ const sp = specOf(); sp.title = st.title; sp.id = Date.now() + Math.random(); sp.steps = rec.slice(); sp.seeded = true; state.dash.push(sp); }
+  }
+  Object.assign(state, keep);
+  $('#dashn').textContent = state.dash.length;
+}
 init();
+seedDash();
+try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
+$('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
+// a plain #name opens that tab, so a page that embeds Studio can point at one view
+if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
 </script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>

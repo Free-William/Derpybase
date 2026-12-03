@@ -1,10 +1,10 @@
 # DERPYBase in brief
 
-**DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Curation System, a pattern for keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
+**DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Data Curation System for people and AIs: a way of keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
 
 **What people get from it** is what it makes. Documents generated from the store (character sheets and session recaps for a campaign, a guest list and seating plan for a reunion, a definitions page for a meeting), spreadsheets and tables for the tools they already use, and answers that cite the rows behind them. Two things follow for the AI assistants working on it. They answer from recorded, approved facts and mark the rest as held, which leaves less room to invent quietly. And a saved store is context any assistant can pick up later, from any AI family, without re-reading a long conversation.
 
-It's a pattern, not a product, described the way the star schema is: a shape, a few rules and some habits that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
+Its core is a shape, a few rules and some habits, described the way the star schema is, that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
 
 **Our wording for how it uses AI:** fast proposals, explicit checks, visible uncertainty.
 
@@ -87,11 +87,12 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 |---|---|
 | "designed to catch specified errors before they reach a report; coverage and remaining failures need testing" | "eliminates silent bugs" |
 | a positive description of the design | what most practitioners do |
-| an emitter (Power BI, Tableau, dbt) as a **proposed** application | any emitter as implemented, without an artifact and a run receipt |
+| the Power BI and Tableau emitters as **built and opened in the desktop tools on invented data**, every checked value matching ([STATUS.md](STATUS.md)); a dbt emitter as **proposed** | any emitter as implemented without an artifact and a run receipt, or as verified past what its receipt covers (audience filtering, interactions and edits coming back aren't yet) |
 
 ## Where to go next
 
 - **Try it:** [`starters/`](starters/README.md). Pick a doorway or invent one.
+- **See what's built on it:** [DERPYBase Studio in depth](docs/24-studio-in-depth.md), the [Tableau modules](modules/README.md), [apps made of rows](apps/rowapp/README.md) and the [reference kernel](kernel/README.md). [STATUS.md](STATUS.md) has the evidence for each.
 - **See it under pressure:** [the healthcare flagship test](starters/healthcare-flagship.md).
 - **Read the whole design:** [the spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Part 0.1 tells you which sections you need.
 - **See how the team works:** [docs/03-how-we-work.md](docs/03-how-we-work.md).

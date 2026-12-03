@@ -1,0 +1,8 @@
+option,pip,module,license,use,registry_id,why,note
+everything,duckdb,duckdb,MIT,import,duckdb-files,"Parquet without pyarrow, and dlt's local warehouse",
+everything,pyarrow,pyarrow,Apache-2.0,import,arrow-pyarrow,Parquet and Arrow in and out,
+everything,openpyxl,openpyxl,MIT,import,xlsx-openpyxl,Excel in and out,
+everything,dlt[duckdb],dlt,Apache-2.0,import,dlt,"dlt pipelines in, any dlt destination out",dlt's DuckDB destination is registry row dlt-duckdb (MIT)
+everything,singer-sdk,singer_sdk,Apache-2.0,protocol,singer-sdk,The demo's provider-directory tap (it runs as its own process),
+postgres,pgserver,pgserver,Apache-2.0,import,,"A private PostgreSQL 16 with no admin rights: derpy uses its initdb, pg_ctl and psql","Ships PostgreSQL itself (PostgreSQL License, permissive). Wheels for Python 3.9-3.12, so the installer pins Python 3.12"
+postgres,psycopg2-binary,psycopg2,LGPL-3.0-or-later,import,psycopg2,"dlt's Postgres driver, for the demo's dlt -> Postgres target","Weak copyleft: installed on your computer from PyPI, unmodified, only when you pick the Postgres option"

@@ -47,15 +47,8 @@ def check(ok, what):
 
 def python_computed(conn, data):
     ents, incoming, outgoing = rowapp.state(conn)
-    ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing}
-    out = {}
-    for cf in data["computed"]:
-        ex = rowapp.Expr(cf["expr"])
-        for e in ents.values():
-            if e.get("kind") == cf["kind"]:
-                e[cf["name"]] = ex(e, ctx)
-                out[(e["id"], cf["name"])] = e[cf["name"]]
-    return out
+    return rowapp.compute(ents, {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing},
+                          data["computed"])
 
 
 def same(a, b):
@@ -90,7 +83,7 @@ const out=await p.evaluate(([bad,exprs])=>{const S=window.rowappState();const va
  for(const e of Object.values(S.ents))for(const k of Object.keys(e))if(k!='_meta')vals[e.id+'|'+k]=e[k];
  const gates=bad.map(x=>window.rowappGate(x[0],x[1],x[2]));
  const ex=exprs.map(x=>{try{return window.rowappEval(x,{id:'none'},S)}catch(err){return 'ERROR'}});
- return{vals,gates,exprs:ex,pwn:window.PWN===undefined?null:window.PWN}},[JSON.parse(process.argv[2]),JSON.parse(process.argv[3])]);
+ return{vals,gates,exprs:ex,drawn:window.rowappDrawn(),marks:[...document.querySelectorAll('nav button')].map(b=>b.dataset.v).filter(v=>['_flow','_feed','_dict'].includes(v)).map(v=>{location.hash=v.slice(1);document.querySelector(`nav button[data-v="${v}"]`).click();return[v,document.querySelectorAll('#main svg').length]}),pwn:window.PWN===undefined?null:window.PWN}},[JSON.parse(process.argv[2]),JSON.parse(process.argv[3])]);
 console.log(JSON.stringify({...out,errs}));await b.close()})();
 """
 BAD = {   # (entity, attr, value, expected code) proposals the page's gate must hold
@@ -127,6 +120,32 @@ for pack in sorted(PLANTED):
     check(not diffs, "%s: browser and Python agree on %d computed values %s" % (pack, len(py), diffs[:2]))
     for (e, a, v, code), g in zip(BAD.get(pack, []), got["gates"]):
         check(g.get("code") == code, "%s: page gate on %s=%r: expected %s, got %s" % (pack, a, v, code or "pass", g.get("code") or "pass"))
+    # 3a. the drawn views: what "Rules, drawn" shows must be the store's own history, recounted here from the rows
+    ruled = {r["attr"] for r in data["rules"]}
+    hist, now = {}, {}
+    for r in data["store"]:
+        if r["attr"] in ruled and not r["entity"].startswith("edge:"):
+            hist.setdefault((r["attr"], r["entity"]), []).append(r["value"])
+            if r["superseded_at"] is None:
+                now[(r["attr"], r["entity"])] = r["value"]
+    want = {}
+    for (a, _), vs in hist.items():
+        for x, y in zip(vs, vs[1:]):
+            if x != y:
+                want[(a, x, y)] = want.get((a, x, y), 0) + 1
+    drawn = {(w["attr"], f, t): n for w in got["drawn"] for f, t, n, _, _ in w["arcs"] if n}
+    check(drawn == want, "%s: every change of a ruled field is drawn once on its rule (%d changes) %s"
+          % (pack, sum(want.values()), sorted(set(drawn.items()) ^ set(want.items()))[:2]))
+    check(all(ok for w in got["drawn"] for _, _, n, _, ok in w["arcs"] if n), "%s: no drawn change lacks a rule" % pack)
+    held_drawn = sum(h for w in got["drawn"] for _, _, _, h, _ in w["arcs"]) + sum(w["stubs"] for w in got["drawn"])
+    held_want = sum(1 for h in data["holds"] if h["attr"] in ruled)
+    check(held_drawn == held_want, "%s: every held change of a ruled field is drawn (%d) got %d" % (pack, held_want, held_drawn))
+    here = {(w["attr"], s): n for w in got["drawn"] for s, n in w["here"].items() if n}
+    want_here = {}
+    for (a, _), v in now.items():
+        want_here[(a, v)] = want_here.get((a, v), 0) + 1
+    check(here == want_here, "%s: the dots in each state match the store now %s" % (pack, sorted(set(here.items()) ^ set(want_here.items()))[:2]))
+    check(all(n > 0 for _, n in got["marks"]) and len(got["marks"]) == 3, "%s: rules, changes and fields each draw charts %s" % (pack, got["marks"]))
 
 # 3b. tricky expressions: the browser and Python must agree
 TRICKY = ["1 < 3 < 2", "num('12abc')", "num('2026-01-05')", "num(' 7 ')", "concat(4 / 2)", "concat(True)",
@@ -165,6 +184,57 @@ def adversarial():
         check(not got["errs"] and got["exprs"] == [2], "adversarial: a '<!--<script>' value doesn't stop the page %s" % got["errs"][:1])
         check(got.get("pwn") is None, "adversarial: pack text can't run script in the page")
 
+
+def extensions():
+    """Engine extensions folded in from the blend test: guard rules, (new) rules, param(), and rules that read
+    computed fields of the state after the change. Python and the page's gate must agree."""
+    tmp = tempfile.mkdtemp()
+    wt = os.path.join(tmp, "wt")
+    shutil.copytree(os.path.join(HERE, "packs", "work-tracking"), wt, ignore=shutil.ignore_patterns("out"))
+    rules = open(os.path.join(wt, "rules.csv")).read().strip().splitlines()
+    rules = [rules[0] + ",mode"] + [r + "," for r in rules[1:]] + [
+        "status,(new),*,created != '' and created < '2026-11-20',,", "status,(new),To do,,,", "status,(new),Backlog,,,",
+        "status,(new),In progress,age >= 1,new work can start in progress only after a day,",
+        "status,To do,In progress,points <= param('max_points'),too big to start: split it first,guard"]
+    open(os.path.join(wt, "rules.csv"), "w").write("\n".join(rules) + "\n")
+    with open(os.path.join(wt, "app.csv"), "a") as f:
+        f.write("max_points,5\n")
+    rows = []
+    for i, (st, pts, created) in {"T1": ("Done", 1, "2026-11-24"), "T2": ("To do", 8, "2026-11-24"),
+                                  "T3": ("In progress", 2, "2026-11-22"), "T4": ("In progress", 2, "2026-11-24"),
+                                  "T5": ("To do", 3, "2026-11-24")}.items():
+        for a, v in (("kind", "issue"), ("title", "Ext " + i), ("status", st), ("points", pts), ("created", created),
+                     ("assignee", "person:ana")):
+            rows.append("92-ext,2026-11-24T10:00,issue:LAN-%s,%s,%s,test,observed," % (i, a, v))
+    rows += ["93-ext,2026-11-24T11:00,issue:LAN-T2,status,In progress,test,observed,",
+             "93-ext,2026-11-24T11:00,issue:LAN-T5,status,In progress,test,observed,"]
+    with open(os.path.join(wt, "rows.csv"), "a", newline="") as f:
+        f.write("\n".join(rows) + "\n")
+    conn, data = rowapp.build(wt)
+    held = {(h["entity"], h["attr"]): h["reason"] for h in data["holds"] if h["batch"] in ("92-ext", "93-ext")}
+    check("can't start" in held.get(("issue:LAN-T1", "status"), ""), "extensions: a new record can't be born Done")
+    check(("issue:LAN-T3", "status") not in held, "extensions: a (new) rule can read a computed field (age 2)")
+    check(("issue:LAN-T4", "status") in held, "extensions: the same rule holds age 0")
+    check(held.get(("issue:LAN-T2", "status")) == "too big to start: split it first",
+          "extensions: a guard holds with its own message, reading param() from app.csv")
+    check(("issue:LAN-T5", "status") not in held, "extensions: the guard passes a small story")
+    if BROWSER:
+        ents, incoming, outgoing = rowapp.state(conn)
+        ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing, "app": data["app"]}
+        ex = ["abs(-3.5)", "param('max_points') + 1", "concat(me())"]
+        got = run_page(rowapp.write_page(wt, data), [("issue:LAN-T2", "status", "In progress", "HOLD-TRANSITION"),
+                                                     ("issue:LAN-NEW", "status", "Done", "HOLD-TRANSITION"),
+                                                     ("issue:LAN-NEW", "status", "To do", None)], ex)
+        check(not got["errs"], "extensions: page runs %s" % got["errs"][:1])
+        g = got["gates"]
+        check(g[0].get("why") == "too big to start: split it first", "extensions: page gate holds the guard with its message")
+        check(g[1].get("code") == "HOLD-TRANSITION" and g[2].get("ok"), "extensions: page gate applies (new) rules")
+        for src, js in zip(ex, got["exprs"]):
+            py = rowapp.Expr(src)({"id": "none"}, ctx)
+            check(same(py, js), "extensions: expression parity %s -> python %r, browser %r" % (src, py, js))
+
+
+extensions()
 
 adversarial()
 if BROWSER:

@@ -1,0 +1,16 @@
+attr,from,to,requires,message
+status,Saved,Applied,applied_on != '',record the date you applied in the same change
+status,Applied,Screen,,
+status,Applied,Interview,,
+status,Applied,Rejected,,
+status,Applied,No reply,"days(applied_on, today()) >= 14",give it two weeks before calling it no reply
+status,Screen,Interview,,
+status,Screen,Rejected,,
+status,Interview,Offer,,
+status,Interview,Rejected,,
+status,Offer,Accepted,pay != '',record the offer's pay before accepting
+status,No reply,Screen,,
+status,No reply,Rejected,,
+status,*,Withdrawn,,
+stage,Spark,Sketched,,
+stage,Sketched,Built,,

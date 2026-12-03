@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 300 300">
+        <defs>
+          <radialGradient id="fur" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#ffb35c"/><stop offset=".7" stop-color="#f28c28"/><stop offset="1" stop-color="#d9681a"/></radialGradient>
+          <radialGradient id="cheek" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7d9a" stop-opacity=".7"/><stop offset="1" stop-color="#ff7d9a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="ears">
+          <path d="M62 92 L52 26 L118 64 Z" fill="url(#fur)"/><path d="M70 82 L66 44 L104 66 Z" fill="#ffd9b0"/>
+          <path d="M238 92 L248 26 L182 64 Z" fill="url(#fur)"/><path d="M230 82 L234 44 L196 66 Z" fill="#ffd9b0"/>
+        </g>
+        <ellipse cx="150" cy="160" rx="112" ry="104" fill="url(#fur)"/>
+        <g fill="#2a2230">
+          <path d="M150 58 q-10 18 0 36 q10 -18 0 -36z"/>
+          <path d="M122 62 q-4 16 8 28 q2 -16 -8 -28z"/><path d="M178 62 q4 16 -8 28 q-2 -16 8 -28z"/>
+          <path d="M100 74 q-2 14 10 22 q0 -14 -10 -22z"/><path d="M200 74 q2 14 -10 22 q0 -14 10 -22z"/>
+          <path d="M38 124 q24 -4 38 10 q-24 0 -38 -10z"/><path d="M262 124 q-24 -4 -38 10 q24 0 38 -10z"/>
+          <path d="M40 150 q22 -6 40 6 q-22 4 -40 -6z"/><path d="M44 182 q20 -4 34 8 q-20 2 -34 -8z"/>
+          <path d="M260 150 q-22 -6 -40 6 q22 4 40 -6z"/><path d="M256 182 q-20 -4 -34 8 q20 2 34 -8z"/>
+        </g>
+        <ellipse cx="150" cy="206" rx="62" ry="44" fill="#fff4e6"/>
+        <ellipse cx="88" cy="196" rx="20" ry="13" fill="url(#cheek)"/><ellipse cx="212" cy="196" rx="20" ry="13" fill="url(#cheek)"/>
+        <g id="eyeL"><ellipse cx="106" cy="146" rx="27" ry="29" fill="#fff"/><circle id="pL" cx="110" cy="150" r="11" fill="#1c1c21"/><circle id="gL" cx="114" cy="145" r="3.5" fill="#fff"/></g>
+        <g id="eyeR"><ellipse cx="196" cy="140" rx="34" ry="36" fill="#fff"/><circle id="pR" cx="190" cy="134" r="15" fill="#1c1c21"/><circle id="gR" cx="196" cy="127" r="4.5" fill="#fff"/></g>
+        <path d="M140 186 q10 -8 20 0 q-10 12 -20 0z" fill="#ff6f8e"/>
+        <path id="mouth" d="M128 206 q11 12 22 0 q11 12 22 0" stroke="#2a2230" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path id="tongue" d="M146 212 q4 14 10 0z" fill="#ff6f8e"/>
+        <g stroke="#2a2230" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M96 208 l-46 -6M96 216 l-44 6M204 208 l46 -6M204 216 l44 6"/></g>
+      </svg>

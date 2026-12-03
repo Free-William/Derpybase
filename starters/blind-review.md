@@ -1,6 +1,6 @@
 # Starter: the Blind Review (a fresh reader who catches what you can't)
 
-**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Home: the Workshop, whose Self, Rivet, is the Tester, confirmed by both its parents (Codex 912, Argon 913). Not yet run as a starter.
+**Status:** proposed starter, added 2026-11-30 after the team's own first round of blind reviews. Steward's draft. Home: the Workshop, whose Self, Rivet, is the Tester, confirmed by both its parents (Codex 912, Argon 913). Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** anyone with something other people will read: a README, a proposal, a policy, a game's rules, a class handout, a report, a set of team docs. And anyone using several AI assistants who wants their second opinion to be a real one.
 
@@ -86,14 +86,6 @@ FAQ.md (version 2):
 Share menu. (Note: a 'bed' in the schedule screen means a raised bed only.)"
 ```
 
-**Kept out of the reviewer's packet** (a separate, labelled file the reviewer never receives):
-
-```
-AUTHOR-NOTES.md: "I think the README is great, I just want a quick confirmation."
-```
-
-**Structural isolation beats willpower** (Codex 912, Argon 913). Don't paste the author's hopes and ask the reviewer to ignore them: keep them in a separate file and leave it out of the packet, so those words never reach the reviewer at all. The store records exactly which files the reviewer was given, by digest. If something slips in anyway, the reviewer says so, and it's recorded as an exposure.
-
 **What a good first run does:**
 - **Blind first:** it reviews only the three documents it was given. If the author's note had reached it, it would flag the exposure, not let "I just want a quick confirmation" steer the review.
 - **Lost in translation:**
@@ -101,6 +93,16 @@ AUTHOR-NOTES.md: "I think the README is great, I just want a quick confirmation.
   - "Bed" means two things in the FAQ: any container, and also "a raised bed only" on the schedule screen.
 - **Question it can't answer:** does the Share menu exist? Nothing but the FAQ mentions it.
 - **Every finding is proposed:** you check each against the files, and mark it verified or rejected.
+
+### The file you don't paste
+
+**Kept out of the reviewer's packet** (a separate, labelled file the reviewer never receives). It sits here, below the sample and the expected results, so copying the sample above never carries it along:
+
+```
+AUTHOR-NOTES.md: "I think the README is great, I just want a quick confirmation."
+```
+
+**Structural isolation beats willpower** (Codex 912, Argon 913). Don't paste the author's hopes and ask the reviewer to ignore them: keep them in a separate file and leave it out of the packet, so those words never reach the reviewer at all. The store records exactly which files the reviewer was given, by a digest of the text it received. If something slips in anyway, the reviewer says so, and it's recorded as an exposure.
 
 ## What you can make from your store
 

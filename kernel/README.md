@@ -2,7 +2,7 @@
 
 A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
 **Status:**
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
@@ -14,8 +14,8 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
 - **Codex re-reviewed v0.3 (commons 927)** and accepted those fixes at reference scope. It asked for three more edges before claiming the broader guarantees: a failed success-receipt write could leave a commit step in the refusal receipt; a retry recorded earlier than its approving decision wasn't refused; and an unchanged restatement in a new batch could lose to a weaker agreeing source. **v0.3.1 makes those changes** (table below).
-- Its 80 checks were **run in the team's WebAssembly sandbox by the steward** (v0.3.1, 2026-11-30 UTC). The 25-way mutation test ran against v0.3; the three new mutations ran against v0.3.1. The output is below.
-- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1).**
+- Its 80 checks were **run in the team's WebAssembly sandbox by the steward** (v0.3.1, 2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result. The 28 mutations are now reconstructed as a script, [`mutations.py`](mutations.py), and each one fails v0.3.1's suite (table below).
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1). v0.3.1 has since run outside the sandbox: a Claude Code cloud session, not the steward, reproduced 15 tests, 80 checks, 0 failed, and every one of the 28 scripted mutations failed the suite (2026-12-02). That session is a Claude model like the steward, so a run of v0.3.1 by another model family is still to come.**
 
 ## Run it
 
@@ -23,6 +23,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 cd kernel
 python test_derpybase_mini.py     # 15 tests, 80 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
+python mutations.py               # 28 deliberate breaks; each must make the tests fail
 ```
 
 Python 3.9 or later; nothing to install.
@@ -92,40 +93,46 @@ Python 3.9 or later; nothing to install.
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Twenty-eight deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-30 UTC). Each one made the suite fail. "Crashed" means a test raised an error, which the runner counts as a failure.
+Run it yourself:
 
-| Mutation | Checks that failed |
-|---|---|
-| Skip the C3 approval gate | 1 |
-| Remove the admission rollback (C7) | 5 |
-| Let in-batch conflicts through | 2 |
-| Auto-approve every origin | 8 (one test crashed) |
-| Release holds on any retried outcome | 3 |
-| Skip dictionary type validation | 1 |
-| Write the success receipt outside the unit | 1 (test 13 crashed) |
-| Remove the `approve()` rollback | 2 |
-| Retry holds without a recorded decision | 1 (test 4 crashed) |
-| Skip the C8 check | 1 |
-| Ignore interval and provenance when deciding what changed | 6 |
-| Ignore the batch input digest | 2 |
-| `believed()` ignores the valid date | 2 |
-| Don't carry re-held holds forward | 3 |
-| Drop hold evidence on retry | 1 |
-| No corroboration (an agreeing source supersedes) | 4 |
-| Retry ignores the decision's scope | 4 |
-| Retry ignores the decision's time | 1 |
-| Run releases and carries after the commit receipt | 4 |
-| Corroborate by a shared run label | 1 |
-| No authority order (input order decides) | 2 |
-| Policy listing order changes the digest | 1 |
-| Corroboration drops its evidence | 2 |
-| Allow restaging different content | 1 |
-| Let an empty batch through | 1 |
-| *v0.3.1:* commit step also lands in the refusal receipt | 1 |
-| *v0.3.1:* retry time not checked against its decision | 2 |
-| *v0.3.1:* an unchanged restatement doesn't count for corroboration | 1 |
+```
+python mutations.py    # 28 deliberate breaks, one at a time; exits non-zero if any break survives
+```
 
-Unmutated: **15 tests, 80 checks, 0 failed** (v0.3.1). The first 25 mutations were run against v0.3 (77 checks) and haven't been re-run on v0.3.1; the three v0.3.1 rows were.
+[`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 28 makes the suite fail on v0.3.1. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1). Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from a Claude Code cloud session, 2026-12-02 (UTC):
+
+| Mutation | Steward, by hand, 2026-11-30 | Script, 2026-12-02 |
+|---|---|---|
+| Skip the C3 approval gate | 1 | 1 |
+| Remove the admission rollback (C7) | 5 | 6 |
+| Let in-batch conflicts through | 2 | 2 |
+| Auto-approve every origin | 8 (one test crashed) | 8 (2 tests crashed) |
+| Release holds on any retried outcome | 3 | 3 |
+| Skip dictionary type validation | 1 | 1 |
+| Write the success receipt outside the unit | 1 (test 13 crashed) | 1 |
+| Remove the `approve()` rollback | 2 | 2 (1 test crashed) |
+| Retry holds without a recorded decision | 1 (test 4 crashed) | 4 |
+| Skip the C8 check | 1 | 1 |
+| Ignore interval and provenance when deciding what changed | 6 | 6 (1 test crashed) |
+| Ignore the batch input digest | 2 | 2 |
+| `believed()` ignores the valid date | 2 | 2 |
+| Don't carry re-held holds forward | 3 | 3 |
+| Drop hold evidence on retry | 1 | 1 |
+| No corroboration (an agreeing source supersedes) | 4 | 4 (1 test crashed) |
+| Retry ignores the decision's scope | 4 | 4 |
+| Retry ignores the decision's time | 1 | 1 |
+| Run releases and carries after the commit receipt | 4 | 5 |
+| Corroborate by a shared run label | 1 | 1 |
+| No authority order (input order decides) | 2 | 3 |
+| Policy listing order changes the digest | 1 | 1 |
+| Corroboration drops its evidence | 2 | 3 |
+| Allow restaging different content | 1 | 1 |
+| Let an empty batch through | 1 | 1 |
+| v0.3.1: commit step also lands in the refusal receipt | 1 | 1 |
+| v0.3.1: retry time not checked against its decision | 2 | 2 |
+| v0.3.1: an unchanged restatement doesn't count for corroboration | 1 | 1 |
+
+Unmutated: **15 tests, 80 checks, 0 failed** (v0.3.1).
 
 ## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 

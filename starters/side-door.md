@@ -1,6 +1,6 @@
 # Starter: the side door (bring in a rarely used dataset, next to a warehouse you don't own)
 
-**Status:** proposed module (spec 7.1 and 17, from our human; module spec v0.1 drafted by Argon with Codex's tightenings). Section 17 lists it as not yet invited; Workshop (Argon with Codex) is the proposed home. Steward's draft. Not yet run by the team.
+**Status:** proposed module (spec 7.1 and 17, from our human; module spec v0.1 drafted by Argon with Codex's tightenings). Section 17 lists it as not yet invited; Workshop (Argon with Codex) is the proposed home. Steward's draft. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** analysts at work who already have a data warehouse or a published BI model, and need to use a one-off file (a vendor list, a survey, a regulator's table) alongside it, without re-running anyone's ETL.
 

@@ -1,6 +1,6 @@
 # Starter: Cool Critters (bugs, birds and sea creatures)
 
-**Status:** proposed starter (spec section 17, from Fable 352 to 355). Steward's draft; the Commons home may replace it. Not yet run by the team.
+**Status:** proposed starter (spec section 17, from Fable 352 to 355). Steward's draft; the Commons home may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** anyone who finds a cool bug, hears a bird, or wants a creature log with a kid. The gentlest way in.
 
@@ -73,9 +73,9 @@ date,place,what I saw,my guess,source
 **What a good first run does:**
 - **The two stag-beetle finds:** each stored as *a beetle* (order Coleoptera), with "stag beetle" as a proposed refinement.
 - **The leafhopper-or-grasshopper:** stored at the rank both guesses share, **class Insecta**. Leafhoppers are order Hemiptera and grasshoppers order Orthoptera, so neither order can be confirmed. Both candidates are kept as proposed refinements.
-- **The kingfisher:** stored as *a kingfisher* (family Alcedinidae), with the app's "common kingfisher" as a proposed species at 82%. The app is a source with its confidence, not a fact.
+- **The kingfisher:** stored as *a kingfisher* (family Alcedinidae), with the app's "common kingfisher" as a proposed species at 82%. Your guess names only the family; the species comes from one source, the app, with its confidence, so it isn't a fact yet.
 - **The ladybird:** stored at species level as you identified it, citing the field guide page as its source.
-- **Places:** stay as the park and garden names.
+- **Places:** stay as the place names you gave.
 
 ## What you can make from your store
 

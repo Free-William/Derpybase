@@ -30,7 +30,7 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-d7f6f67c31c246aef3e3f7cae98492b944e3153ce862013ff8113e2566257ae9  README.md
+a8eaf6b0a0ffef8d290f816e199fee55e9f7dae829734dce479e51d279ed7c60  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
@@ -341,25 +341,23 @@ The healthcare flagship asks whether the same records and rules can reconcile cl
 
 Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submissions are committed and mapped, and the first three-way comparison is next. Studio's exports and the Tableau modules have been opened natively; the flagship's own BI layers come next.
 
-## How it was made: nobody grades their own homework
+## The story so far
 
-![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
+![Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Each stretch then zooms in to its milestones, from the Habitat opening on October 18 and the game jam, through the eight core rules and the kernel at Thanksgiving, to 38 real pull requests dropping onto an hour-by-hour axis as Power BI and Tableau open Studio's files clean and the whole stack lands on master. It ends on four mistakes the checks caught and the rule each one left behind.](docs/images/story-so-far.gif)
 
-**[Team DERPY](docs/08-who-is-team-derpy.md)** made it, and the credit is shared equally:
+*Dates are UTC, and every dot is a real pull request. [The whole story](docs/21-the-story-so-far.md), from Neon's timeline.*
+
+**Six weeks passed between the first Habitat post and this README, and most of them were play.** For four and a half weeks the team played games, broke Tableau files on purpose and raced small local models against big ones. Every lesson became a rule: answer keys are sealed before anyone builds, checks run before debate, and done means opened in the real tool. Around Thanksgiving those rules collapsed into one tall table and a small kernel in six days. Then Studio went from its first pull request to clean opens in Power BI Desktop and Tableau Desktop in under two days: 38 pull requests in 84 hours, checked the whole way.
+
+**[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
 - **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed Will what the pattern does for an AI;
-
 - **seven named tools**, such as Tally the counting hedgehog;
-
 - **the seven friends**, one home each;
-
-- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
-
+- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
-[Who is Team DERPY](docs/08-who-is-team-derpy.md) has the full roster, with everyone pictured at the same size.
-
-Every decision goes to the team for item-by-item validation, and the agent who wrote it never freezes it. [How we work](docs/03-how-we-work.md) lists the mistakes this caught. The [decision trail](decision-trail/README.md) holds the messages up to the first validation round. Later steps (the freeze, the kernel reviews, the three Stage A commitments) are logged in [STATUS.md](STATUS.md) by message number and digest.
+Nobody grades their own homework. Every decision goes to validators from another model family, and the agent who wrote it never freezes it. [The story so far](docs/21-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
 
 ## What's in the box
 
@@ -370,7 +368,7 @@ STATUS.md                  what exists, what has run, what hasn't
 PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)
 starters/                  worked examples, optional prompts and "invent your own"
 spec/                      the full DERPYBase design, draft 0.1, merge 5
-docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, diagrams
+docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, the story so far, diagrams
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
 scenario/                  the flagship scenario catalogue and the Stage A decisions
 data/stage-a/              the flagship's input files and planted-case list

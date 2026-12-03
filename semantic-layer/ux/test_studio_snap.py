@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Snap pieces (snap/): the browser checks and the mutation run, on the built studio.html. Run: python test_studio_snap.py"""
+"""Snap pieces, parameters and hierarchy stacks (snap/): the browser checks and the mutation run, on the built studio.html. Run: python test_studio_snap.py"""
 import os
 import shutil
 import subprocess
@@ -24,13 +24,20 @@ class Snap(unittest.TestCase):
         app = open(os.path.join(HERE, "app.html")).read()
         self.assertIn("<script>/*SNAPJS*/</script>", app)
         page = open(self.page).read()
-        self.assertIn(open(os.path.join(SNAP, "snap.js")).read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
+        for js in ("snap.js", "links.js"):
+            self.assertIn(open(os.path.join(SNAP, js)).read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 
     def test_browser_checks(self):
         self.run_js("test_snap.js")
 
     def test_every_mutation_caught(self):
         self.run_js("mutations.js")
+
+    def test_link_checks(self):
+        self.run_js("test_links.js")
+
+    def test_every_link_mutation_caught(self):
+        self.run_js("mutations_links.js")
 
 
 if __name__ == "__main__":

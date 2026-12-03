@@ -333,7 +333,7 @@ class Dax:
         return '(%s = "%s")' % (a, lit)
 
     def num(self, a):
-        return "ROUND(%s, 0)" % a
+        return "ROUND(%s + 0, 0)" % a   # + 0: a BLANK becomes 0 before it joins the SVG text (Habitat 457)
 
     def money(self, a):
         return 'FORMAT(%s, "$#,0", "en-US")' % a
@@ -702,7 +702,7 @@ def _stripes(x, y, w, h, step=9, width=4, sign=1):
     return out
 
 
-GEOM_COLS = ["frame", "shape", "kind", "color", "pt", "x", "y", "label", "value", "state", "sheet"]
+GEOM_COLS = ["frame", "shape", "kind", "color", "pt", "x", "y", "label", "value", "mark_state", "sheet"]   # not "state": Tableau gives that name a geographic role (Habitat 457)
 
 
 def tableau_geometry(sk):
@@ -851,7 +851,7 @@ def geometry_csv(rows):
 
 def geometry_ir(sk, rows):
     cols = [("frame", "string"), ("shape", "string"), ("kind", "string"), ("color", "string"), ("pt", "int64"), ("x", "double"),
-            ("y", "double"), ("label", "string"), ("value", "string"), ("state", "string"), ("sheet", "int64")]
+            ("y", "double"), ("label", "string"), ("value", "string"), ("mark_state", "string"), ("sheet", "int64")]
     t = {"name": "Sankey geometry", "source": {"kind": "csv", "file": "sankey_geometry.csv"}, "derpy": {},
          "description": "Polygons drawn by DERPYBase: Studio's time-layered Sankey of %s, one frame per %s." % (b.caption(sk.m), b.caption(sk.tc).lower()),
          "columns": [dict({"name": n, "datatype": d, "derpy": {}}, **({"summarize": "sum"} if n in ("x", "y", "pt") else {}))
@@ -897,7 +897,7 @@ def to_twb_flex(sk, target=None, flavor="modern"):
     ET.SubElement(ET.SubElement(view, "datasources"), "datasource", {"caption": ds.get("caption"), "name": dn})
     dep = ET.SubElement(view, "datasource-dependencies", {"datasource": dn})
     bycol = {c.get("name"): c for c in ds.findall("column")}
-    for nm in ("[color]", "[frame]", "[kind]", "[label]", "[pt]", "[shape]", "[state]", "[value]", "[x]", "[y]", "[Calculation_y_labels]"):
+    for nm in ("[color]", "[frame]", "[kind]", "[label]", "[pt]", "[shape]", "[mark_state]", "[value]", "[x]", "[y]", "[Calculation_y_labels]"):
         c = bycol[nm]
         cp = ET.SubElement(dep, "column", {k: v for k, v in c.attrib.items() if not k.startswith("user:") and "}" not in k})
         for ch in c:
@@ -905,7 +905,7 @@ def to_twb_flex(sk, target=None, flavor="modern"):
                 cp.append(ch)
     inst = {}
     for nm, der, typ in (("color", "None", "nominal"), ("frame", "None", "nominal"), ("label", "None", "nominal"), ("shape", "None", "nominal"),
-                         ("state", "None", "nominal"), ("value", "None", "nominal"), ("pt", "Sum", "quantitative"), ("x", "Sum", "quantitative"),
+                         ("mark_state", "None", "nominal"), ("value", "None", "nominal"), ("pt", "Sum", "quantitative"), ("x", "Sum", "quantitative"),
                          ("y", "Sum", "quantitative"), ("Calculation_y_labels", "Sum", "quantitative")):
         iname = "[%s:%s:%s]" % ("none" if der == "None" else "sum", nm, "nk" if der == "None" else "qk")
         inst[nm] = iname
@@ -944,7 +944,7 @@ def to_twb_flex(sk, target=None, flavor="modern"):
         ET.SubElement(enc, "lod", {"column": q(inst["shape"])})
         if mark == "Polygon":
             ET.SubElement(enc, "path", {"column": q(inst["pt"])})
-            for f in ("value", "state"):
+            for f in ("value", "mark_state"):
                 ET.SubElement(enc, "tooltip", {"column": q(inst[f])})
         else:
             ET.SubElement(enc, "text", {"column": q(inst["label"])})
@@ -962,6 +962,8 @@ def to_twb_flex(sk, target=None, flavor="modern"):
     top = ET.SubElement(cards, "edge", {"name": "top"})
     for size, ct in (("2147483647", "columns"), ("2147483647", "rows"), ("31", "title")):
         ET.SubElement(ET.SubElement(top, "strip", {"size": size}), "card", {"type": ct})
+    right = ET.SubElement(ET.SubElement(cards, "edge", {"name": "right"}), "strip", {"size": "160"})
+    ET.SubElement(right, "card", {"type": "currpage"})   # the page player: Desktop's own card type for it (Habitat 457 found it off)
     vp = ET.SubElement(ET.SubElement(w, "viewpoint"), "current-page")   # open on the latest complete month, as Power BI does
     ET.SubElement(ET.SubElement(vp, "multibucket"), "bucket").text = '"%s"' % [m for m in sk.months if sk.maturity.get(m) != "incomplete"][-1]
     ET.SubElement(w, "simple-id", {"uuid": "{%s}" % b._uid("win", gir["name"], name).upper()})
@@ -977,6 +979,75 @@ def write_twbx_flex(sk, path, target=None, flavor="modern"):
         for name, data in sorted(b.tableau_data_files(gir).items()):
             b._zip_add(z, name, data)
     return path, text, gir
+
+
+# One switch each, so a Desktop run can say which part keeps the sheet blank (Habitat 457 asked for exactly this).
+DIAGNOSTIC_VARIANTS = {
+    "a-as-exported": (),
+    "b-no-label-axis": ("nolabels",),
+    "c-no-pages": ("nopages",),
+    "d-discrete-path": ("discretepath",),
+    "e-free-axes": ("freeaxes",),
+    "f-minimal": ("nolabels", "nopages", "discretepath", "freeaxes"),
+}
+
+
+def flex_variant(text, switches):
+    """The flex workbook with parts taken away. Each variant is still a whole workbook over the same CSV."""
+    root = ET.fromstring(text.encode())
+    ws = root.find("worksheets/worksheet")
+    tl = ws.find("table")
+    win = root.find("windows/window")
+    if "nolabels" in switches:
+        panes = tl.find("panes")
+        for pn in list(panes):
+            if pn.get("id") == "2":
+                panes.remove(pn)
+        rows = tl.find("rows")
+        rows.text = rows.text.strip("()").split(" + ")[0]
+        ax = tl.find("style/style-rule")
+        for e in list(ax):
+            if "Calculation_y_labels" in e.get("field", ""):
+                ax.remove(e)
+    if "nopages" in switches:
+        tl.remove(tl.find("pages"))
+        for edge in win.find("cards"):
+            for strip in edge:
+                for c in list(strip):
+                    if c.get("type") == "currpage":
+                        strip.remove(c)
+        vp = win.find("viewpoint")
+        if vp is not None:
+            win.remove(vp)
+    if "discretepath" in switches:
+        for el in root.iter():
+            for k, v in list(el.attrib.items()):
+                if "[sum:pt:qk]" in v:
+                    el.set(k, v.replace("[sum:pt:qk]", "[sum:pt:ok]"))
+            if el.tag == "column-instance" and el.get("name") == "[sum:pt:ok]":
+                el.set("type", "ordinal")
+    if "freeaxes" in switches:
+        ax = tl.find("style/style-rule")
+        for e in ax:
+            for k in ("min", "max", "range-type"):
+                e.attrib.pop(k, None)
+    return b._xml_text(root)
+
+
+def write_diagnostic_kit(sk, folder, target=None, flavor="modern"):
+    """One .twbx per variant, all over the same geometry CSV, for a Desktop run that isolates the blank sheet."""
+    os.makedirs(folder, exist_ok=True)
+    text, gir = to_twb_flex(sk, target, flavor)
+    data = sorted(b.tableau_data_files(gir).items())
+    out = []
+    for name, switches in DIAGNOSTIC_VARIANTS.items():
+        path = os.path.join(folder, "flex-%s.twbx" % name)
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            b._zip_add(z, "flex-%s.twb" % name, flex_variant(text, switches))
+            for dn, dd in data:
+                b._zip_add(z, dn, dd)
+        out.append(path)
+    return out
 
 
 def witness(sk, months=None):

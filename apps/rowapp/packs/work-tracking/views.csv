@@ -1,0 +1,9 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+board,Sprint 2 board,board,issue,status,title|type|priority|points|assignee|overdue,sprint == 'sprint:S2',,wip=In progress:4,In review:3
+issues,All issues,table,issue,,title|type|status|priority|points|assignee|epic|sprint|age|cycle|due|overdue,,status,
+epics,Epics,tree,epic,status,total_points|done_points,,,link=in_epic;progress=progress
+roadmap,Due dates,timeline,issue,,,due != '' and started != '',,start=started;end=due;late=overdue != ''
+burndown,Sprint 2 burndown,trend,issue,,,sprint == 'sprint:S2' and status != 'Done',,measure=points;from=2026-11-16
+load,Open points by person,bars,issue,assignee,,status != 'Done' and status != 'Backlog',,measure=points
+sprints,Sprints,table,sprint,,name|goal|start|end|issues|committed|done|remaining,,start,
+bugs,Bugs by component,bars,issue,component,,type == 'Bug',,

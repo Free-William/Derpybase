@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rowapp</title>
+<!-- rowapp shell: one generic page. Every view below is drawn from the store rows embedded at build time.
+     Nothing in this file knows the domain; the pack's dictionary, rules, computed fields and views decide it. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#141311);--panel:light-dark(#fff,#1e1c19);--ink:light-dark(#1a1816,#ece7e0);
+--soft:light-dark(#6a645c,#a49c92);--rule:light-dark(#e2ddd5,#34302b);--chip:light-dark(#f0ece6,#2a2723);--acc:#0a78a8;--warn:#b3261e;--ok:#2e7d4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--rule)}
+header h1{font-size:20px;margin:0;line-height:1.1}header p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.clock{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+.clock input[type=range]{width:min(260px,60vw);accent-color:var(--acc)}
+.clock b{font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 64px)}
+nav{border-right:1px solid var(--rule);padding:12px 8px;background:var(--panel)}
+nav button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:6px;cursor:pointer;min-height:40px;align-items:center}
+nav button:hover{background:var(--chip)}nav button.on{background:var(--acc);color:#fff}
+nav .sep{height:1px;background:var(--rule);margin:8px 4px}
+nav small{font-size:12px;opacity:.8}
+main{padding:18px 20px 60px;overflow:auto}
+main h2{margin:0 0 4px;font-size:18px}.sub{color:var(--soft);font-size:13px;margin:0 0 14px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--chip);border-radius:8px;padding:8px;min-height:200px}
+.col.over{outline:2px dashed var(--acc)}
+.col h3{font-size:13px;margin:4px 6px 8px;display:flex;justify-content:space-between}
+.col h3 .wip{color:var(--warn)}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:9px 10px;margin-bottom:8px;cursor:pointer}
+.card:hover,.card:focus-visible{border-color:var(--acc);outline:none}
+.card b{display:block;font-size:14px;margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12px;color:var(--soft)}
+.pill{display:inline-block;padding:0 6px;border-radius:9px;background:var(--chip);font-size:12px;white-space:nowrap}
+.pill.prop{background:none;border:1px dashed var(--soft)}.pill.pend{background:none;border:1px dashed var(--acc);color:var(--acc)}
+.pill.held{background:var(--warn);color:#fff}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--soft);cursor:pointer;white-space:nowrap;user-select:none}
+tr.click{cursor:pointer}tr.click:hover{background:var(--chip)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.tools input{padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);min-width:220px}
+.tl{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px;overflow-x:auto}
+.tlrow{display:grid;grid-template-columns:200px 1fr;align-items:center;min-height:30px;border-bottom:1px solid var(--rule)}
+.tlrow span:first-child{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;cursor:pointer}
+.tltrack{position:relative;height:30px}
+.tlbar{position:absolute;top:7px;height:16px;border-radius:4px;background:var(--acc);opacity:.85}
+.tlbar.late{background:var(--warn)}
+.tltoday{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.4}
+.tree .node{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px;margin-bottom:10px}
+.prog{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--ok)}
+.kids{margin:6px 0 0;padding:0;list-style:none;font-size:13px}.kids li{padding:3px 0;cursor:pointer}
+.fig{position:relative;height:300px;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;display:none;white-space:nowrap}
+.bars div{display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bars i{display:block;height:18px;background:var(--acc);border-radius:0 4px 4px 0}
+.feed li{padding:8px 0;border-bottom:1px solid var(--rule);list-style:none;font-size:14px}.feed{padding:0;margin:0}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .2s;overflow:auto;padding:18px 20px;z-index:10}
+.drawer.open{transform:none}
+.drawer .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;width:40px;height:40px}
+.fields{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:14px;margin:12px 0}
+.fields dt{color:var(--soft)}.fields dd{margin:0}
+.hist{font-size:13px;border-left:2px solid var(--rule);margin:8px 0;padding-left:12px}
+.hist div{margin:0 0 8px}.hist .old{color:var(--soft);text-decoration:line-through}
+form.prop{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:8px 0}
+form.prop select,form.prop input{padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
+.btn{padding:8px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;min-height:38px}
+.btn.ghost{background:none;color:var(--acc)}
+.verdict{font-size:13px;padding:8px 10px;border-radius:6px;margin:6px 0;background:var(--chip)}
+.verdict.bad{background:color-mix(in srgb,var(--warn) 15%,transparent)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:14px;display:none;z-index:20;max-width:90vw}
+.pending{position:fixed;left:16px;bottom:16px;background:var(--panel);border:1px solid var(--acc);border-radius:8px;padding:10px 12px;font-size:13px;display:none;z-index:9;max-width:340px}
+pre{white-space:pre-wrap;font-size:12px;background:var(--chip);padding:8px;border-radius:6px;max-height:160px;overflow:auto}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:6px}nav button{width:auto;flex:none;gap:8px}nav .sep{display:none}.tlrow{grid-template-columns:110px 1fr}.clock{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+</head>
+<body>
+<header><div><h1 id="title"></h1><p id="subtitle"></p></div>
+<div class="clock"><label for="asof">What we knew on</label><input type="range" id="asof" min="0" max="0" step="1"><b id="asofLabel"></b></div></header>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<aside class="drawer" id="drawer" aria-hidden="true"><button class="x" id="closeD" aria-label="Close">×</button><div id="dbody"></div></aside>
+<div class="pending" id="pending"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const DATA=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const APP=DATA.app, DIC=Object.fromEntries(DATA.dictionary.map(d=>[d.attr,d]));
+if(APP.accent)document.documentElement.style.setProperty('--acc',APP.accent);
+$('title').textContent=APP.title||'rowapp';$('subtitle').textContent=APP.subtitle||'';
+
+/* ---- the expression language (mirrors rowapp.py Expr) ---- */
+function lex(s){const t=[];let i=0;while(i<s.length){const c=s[i];
+ if(/\s/.test(c)){i++;continue}
+ if(c=="'"||c=='"'){let j=i+1;while(j<s.length&&s[j]!=c)j++;t.push({k:'s',v:s.slice(i+1,j)});i=j+1;continue}
+ if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;t.push({k:'n',v:+s.slice(i,j)});i=j;continue}
+ if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/\w/.test(s[j]))j++;const w=s.slice(i,j);t.push(['and','or','not'].includes(w)?{k:'o',v:w}:w=='True'?{k:'n',v:true}:w=='False'?{k:'n',v:false}:{k:'id',v:w});i=j;continue}
+ const two=s.slice(i,i+2);if(['==','!=','<=','>='].includes(two)){t.push({k:'o',v:two});i+=2;continue}
+ if('<>+-*/(),'.includes(c)){t.push({k:'o',v:c});i++;continue}
+ throw Error('bad character in '+s)}return t}
+const PREC={or:1,and:2,'==':4,'!=':4,'<':4,'<=':4,'>':4,'>=':4,'+':5,'-':5,'*':6,'/':6};
+function parse(src){const t=lex(src);let p=0;const peek=()=>t[p],next=()=>t[p++];
+ function prim(){const x=next();if(!x)throw Error('unexpected end in '+src);
+  if(x.k=='n'||x.k=='s')return{c:x.v};
+  if(x.k=='o'&&x.v=='not')return{u:'not',a:expr(3)};
+  if(x.k=='o'&&x.v=='-')return{u:'-',a:expr(7)};
+  if(x.k=='o'&&x.v=='('){const e=expr(0);next();return e}
+  if(x.k=='id'){if(peek()&&peek().v=='('){next();const args=[];while(peek()&&peek().v!=')'){args.push(expr(0));if(peek().v==',')next()}next();return{f:x.v,args}}return{n:x.v}}
+  throw Error('unexpected '+x.v+' in '+src)}
+ function expr(min){let l=prim();while(peek()&&peek().k=='o'&&PREC[peek().v]>=min&&PREC[peek().v]>min-1&&PREC[peek().v]){const op=next().v;const pr=PREC[op];
+   if(pr==4){const r=expr(pr+1);l={b:op,l,r};continue}
+   const r=expr(pr+1);l={b:op,l,r}}return l}
+ const e=expr(0);if(p<t.length)throw Error('trailing tokens in '+src);return e}
+const num=v=>typeof v=='boolean'?+v:typeof v=='number'?v:(isNaN(parseFloat(v))?0:parseFloat(v));
+const days=(a,b)=>{const x=Date.parse(String(a).slice(0,10)+'T00:00:00Z'),y=Date.parse(String(b).slice(0,10)+'T00:00:00Z');return isNaN(x)||isNaN(y)?'':Math.round((y-x)/864e5)};
+function cmp(op,a,b){if(typeof a=='number'||typeof b=='number'){a=num(a);b=num(b)}else{a=String(a);b=String(b)}
+ return op=='=='?a==b:op=='!='?a!=b:op=='<'?a<b:op=='<='?a<=b:op=='>'?a>b:a>=b}
+function ev(n,e,c){if('c' in n)return n.c;if(n.n)return e[n.n]??'';
+ if(n.u)return n.u=='not'?!ev(n.a,e,c):-num(ev(n.a,e,c));
+ if(n.b){if(n.b=='and')return ev(n.l,e,c)&&ev(n.r,e,c)?true:false;if(n.b=='or')return ev(n.l,e,c)||ev(n.r,e,c)?true:false;
+  const a=ev(n.l,e,c),b=ev(n.r,e,c);if(PREC[n.b]==4)return cmp(n.b,a,b);
+  const x=num(a),y=num(b);return n.b=='+'?x+y:n.b=='-'?x-y:n.b=='*'?x*y:(y?x/y:0)}
+ const a=n.args.map(x=>ev(x,e,c));
+ switch(n.f){case'today':return c.today;case'days':return days(a[0],a[1]);case'coalesce':return a.find(x=>x!==''&&x!=null)??'';
+  case'iff':return a[0]?a[1]:a[2];case'num':return num(a[0]);case'hours':{const f=v=>Date.parse((String(v).includes('T')?String(v).slice(0,16):String(v).slice(0,10)+'T00:00')+':00Z');const x=f(a[0]),y=f(a[1]);return isNaN(x)||isNaN(y)?'':Math.round((y-x)/36e5*10)/10}
+  case'concat':return a.join('');case'get':return(c.ents[a[0]]||{})[a[1]]??'';case'since':return(e._meta&&e._meta[a[0]]&&e._meta[a[0]].learned_at)||'';case'out':return((c.outgoing[e.id]||[]).find(l=>l.kind==a[0])||{}).to??''}
+ const kids=(c.incoming[e.id+'|'+a[0]]||[]).map(s=>c.ents[s]).filter(Boolean);
+ if(n.f=='incoming')return kids.length;
+ if(n.f=='count_in')return kids.filter(x=>a.length<3||String(x[a[1]]??'')==String(a[2])).length;
+ if(n.f=='sum_in')return kids.filter(x=>a.length<4||String(x[a[2]]??'')==String(a[3])).reduce((s,x)=>s+num(x[a[1]]),0);
+ throw Error('unknown function '+n.f)}
+const PARSED={};const X=src=>PARSED[src]||(PARSED[src]=parse(src));
+window.rowappEval=(src,ent,ctx)=>ev(X(src),ent,ctx);
+
+/* ---- state at a recorded time ---- */
+const TIMES=[...new Set(DATA.store.map(r=>r.learned_at))].sort();
+let T=TIMES[TIMES.length-1];const PENDING=[];
+function stateAt(t,withPending=true){const ents={},edges={};
+ for(const r of DATA.store){if(r.learned_at>t||(r.superseded_at&&r.superseded_at<=t))continue;
+  if(r.entity.startsWith('edge:'))(edges[r.entity]??={})[r.attr]=r.value;
+  else{(ents[r.entity]??={id:r.entity,_meta:{}})[r.attr]=r.value??'';ents[r.entity]._meta[r.attr]=r}}
+ if(withPending&&t==TIMES[TIMES.length-1])for(const p of PENDING){const e=ents[p.entity];if(e){e[p.attr]=p.value;e._meta[p.attr]={...p,pending:true}}}
+ const incoming={},outgoing={};for(const[id,ed]of Object.entries(edges)){(incoming[ed.to+'|'+ed.kind]??=[]).push(ed.from);(outgoing[ed.from]??=[]).push({...ed,id})}
+ const ctx={today:DATA.today,ents,incoming,outgoing,edges};
+ for(const cf of DATA.computed)for(const e of Object.values(ents))if(e.kind==cf.kind){try{e[cf.name]=ev(X(cf.expr),e,ctx)}catch(err){e[cf.name]=''}}
+ return ctx}
+let S=stateAt(T);
+const label=a=>(DATA.computed.find(c=>c.name==a)||{}).label||(DIC[a]?.meaning?a.replace(/_/g,' '):a.replace(/_/g,' '));
+const nameOf=id=>{const e=S.ents[id];return e?(e.title||e.name||id):id};
+const show=(a,v)=>{if(v===''||v==null)return'';if(typeof v=='number')return Number.isInteger(v)?v:v.toFixed(2);const e=S.ents[v];return e?(e.title||e.name||v):v};
+const allowed=a=>(DIC[a]?.allowed||'').split('|').map(s=>s.trim()).filter(Boolean);
+const ofKind=(v)=>Object.values(S.ents).filter(e=>e.kind==v.entity_kind&&(!v.filter||ev(X(v.filter),e,S)));
+const opt=(v,key)=>Object.fromEntries((v.extra||'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)]}))[key];
+
+/* ---- the gate, client side: dictionary, domain, transition rules ---- */
+function gate(entity,attr,value){const d=DIC[attr];
+ if(!d)return{ok:false,code:'REFUSED',why:`'${attr}' has no dictionary entry, so the gate refuses it (C3)`};
+ if(value===''&&!d.blank_meaning)return{ok:false,code:'HOLD-BLANK',why:`a blank '${attr}' has no declared meaning`};
+ if(value!==''){if(d.type=='integer'&&!/^-?\d+$/.test(value))return{ok:false,code:'REFUSED',why:`'${value}' is not an integer`};
+  if(d.type=='decimal'&&!/^-?\d+(\.\d+)?$/.test(value))return{ok:false,code:'REFUSED',why:`'${value}' is not a decimal`};
+  if(d.type=='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(value))return{ok:false,code:'REFUSED',why:`'${value}' is not a date (YYYY-MM-DD)`};
+  if(d.type=='code'&&d.allowed&&!allowed(attr).includes(value))return{ok:false,code:'HOLD-UNKNOWN-CODE',why:`'${value}' is outside the declared domain of '${attr}'`}}
+ const e=S.ents[entity],rules=DATA.rules.filter(r=>r.attr==attr);
+ if(e&&rules.length&&e[attr]!==undefined&&e[attr]!==value){const old=e[attr];const after={...e,[attr]:value};
+  const m=rules.filter(r=>(r.from==old||r.from=='*')&&(r.to==value||r.to=='*'));
+  if(!m.length)return{ok:false,code:'HOLD-TRANSITION',why:`no rule allows ${attr} from '${old}' to '${value}'`};
+  const fail=m.filter(r=>r.requires&&!ev(X(r.requires),after,S));if(fail.length==m.length)return{ok:false,code:'HOLD-TRANSITION',why:fail[0].message||'requires '+fail[0].requires}}
+ return{ok:true,why:'passes the dictionary and the rules: it would be admitted, origin supplied'}}
+function propose(entity,attr,value){const g=gate(entity,attr,value);
+ if(g.ok){PENDING.push({entity,attr,value,source:'this page',origin:'supplied',approval:'pending'});renderPending();rerender()}
+ return g}
+function renderPending(){const el=$('pending');if(!PENDING.length){el.style.display='none';return}
+ const csv=PENDING.map(p=>['pending',DATA.today+'T23:59',p.entity,p.attr,p.value,'this page','supplied',''].map(v=>/[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',')).join('\n');
+ el.style.display='block';el.innerHTML=`<b>${PENDING.length} change${PENDING.length>1?'s':''} pass the gate</b><br><span style="color:var(--soft)">A page can't write the store. Copy these rows into rows.csv as a new batch and rebuild.</span><pre>${esc(csv)}</pre><button class="btn" id="cp">Copy rows</button> <button class="btn ghost" id="undo">Undo last</button>`;
+ $('cp').onclick=()=>navigator.clipboard?.writeText(csv).then(()=>toast('Copied'),()=>toast('Copy was blocked; select the text instead'));
+ $('undo').onclick=()=>{PENDING.pop();renderPending();rerender()}}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3800)}
+
+/* ---- views ---- */
+let VIEW=DATA.views[0].id,SORT={};
+const builtins=[{id:'_feed',label:'Recent changes'},{id:'_holds',label:'Held'},{id:'_dict',label:'Dictionary'},{id:'_receipts',label:'Gate receipts'}];
+function nav(){const heldN=DATA.holds.filter(h=>h.held_at<=T).length;
+ $('nav').innerHTML=DATA.views.map(v=>`<button data-v="${esc(v.id)}" class="${v.id==VIEW?'on':''}">${esc(v.label)}</button>`).join('')+'<div class="sep"></div>'+
+ builtins.map(v=>`<button data-v="${v.id}" class="${v.id==VIEW?'on':''}">${v.label}${v.id=='_holds'?` <small>${heldN}</small>`:''}</button>`).join('')}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;try{location.hash=VIEW.replace(/^_/,'')}catch(_){};rerender()};
+function card(e,v){const cols=(v.columns||'title').split('|');const meta=e._meta;
+ return `<div class="card" tabindex="0" draggable="true" data-e="${esc(e.id)}"><b>${esc(show(cols[0],e[cols[0]]))}</b><div class="meta">${cols.slice(1).map(c=>e[c]!==''&&e[c]!=null?`<span class="pill ${meta[c]?.pending?'pend':meta[c]?.approval=='proposed'?'prop':''}" title="${esc(label(c))}">${esc(show(c,e[c]))}</span>`:'').join('')}<span>${esc(e.id.split(':').pop())}</span></div></div>`}
+const R={
+board(v){const g=v.group_by,cols=allowed(g),items=ofKind(v),wip=Object.fromEntries((opt(v,'wip')||'').split(',').filter(Boolean).map(s=>s.split(':')));
+ return `<div class="board">${cols.map(c=>{const its=items.filter(e=>e[g]==c);const over=wip[c]&&its.length>+wip[c];
+  return `<div class="col" data-col="${esc(c)}"><h3><span>${esc(c)}</span><span class="${over?'wip':''}">${its.length}${wip[c]?' / '+wip[c]:''}</span></h3>${its.map(e=>card(e,v)).join('')}</div>`}).join('')}</div>
+  <p class="sub" style="margin-top:8px">Drag a card to another column to propose the change; it runs the same gate as a build.</p>`},
+table(v){const cols=(v.columns||'title').split('|');const q=(SORT.q||'').toLowerCase();let items=ofKind(v).filter(e=>!q||cols.some(c=>String(show(c,e[c])).toLowerCase().includes(q)));
+ const s=SORT[v.id]||{c:(v.sort||'').replace('-',''),d:(v.sort||'').startsWith('-')?-1:1};
+ if(s.c)items.sort((a,b)=>{const x=a[s.c],y=b[s.c];return(typeof x=='number'||typeof y=='number'?num(x)-num(y):String(x??'').localeCompare(String(y??'')))*s.d});
+ return `<div class="tools"><input id="q" placeholder="Search ${items.length} rows" value="${esc(SORT.q||'')}" aria-label="Search"></div><div style="overflow-x:auto"><table><thead><tr>${cols.map(c=>`<th data-sort="${esc(c)}">${esc(label(c))}${s.c==c?(s.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${items.map(e=>`<tr class="click" data-e="${esc(e.id)}">${cols.map(c=>`<td class="${typeof e[c]=='number'||DIC[c]?.type=='integer'||DIC[c]?.type=='decimal'?'n':''}">${esc(show(c,e[c]))}${e._meta[c]?.approval=='proposed'?' <span class="pill prop">proposed</span>':''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`},
+timeline(v){const a=opt(v,'start'),b=opt(v,'end');const items=ofKind(v).filter(e=>e[a]&&e[b]).sort((x,y)=>String(x[a]).localeCompare(y[a]));if(!items.length)return'<p class="sub">Nothing with both dates yet at this point in time.</p>';
+ const t0=Math.min(...items.map(e=>Date.parse(e[a]))),t1=Math.max(...items.map(e=>Date.parse(e[b])),Date.parse(DATA.today));const pct=d=>(Date.parse(d)-t0)/(t1-t0||1)*100;
+ return `<div class="tl">${items.map(e=>{const late=opt(v,'late')&&ev(X(opt(v,'late')),e,S);return `<div class="tlrow"><span data-e="${esc(e.id)}" title="${esc(nameOf(e.id))}">${esc(nameOf(e.id))}</span><div class="tltrack"><div class="tlbar ${late?'late':''}" style="left:${pct(e[a])}%;width:${Math.max(1,pct(e[b])-pct(e[a]))}%" title="${esc(e[a])} to ${esc(e[b])}${late?' (late)':''}"></div><div class="tltoday" style="left:${pct(DATA.today)}%"></div></div></div>`}).join('')}</div><p class="sub" style="margin-top:6px">Bars run ${esc(label(a))} to ${esc(label(b))}; the line is today; red is late by the pack's rule.</p>`},
+tree(v){const link=opt(v,'link'),cols=(v.columns||'').split('|').filter(Boolean),prog=opt(v,'progress');
+ return `<div class="tree">${ofKind(v).map(p=>{const kids=(S.incoming[p.id+'|'+link]||[]).map(id=>S.ents[id]).filter(Boolean);const pv=prog?num(p[prog]):null;
+  return `<div class="node"><b data-e="${esc(p.id)}" style="cursor:pointer">${esc(nameOf(p.id))}</b><div class="meta">${cols.map(c=>`<span class="pill">${esc(label(c))}: ${esc(show(c,p[c]))}</span>`).join('')}</div>${pv!=null?`<div class="prog"><i style="width:${Math.min(100,pv)}%"></i></div>`:''}<ul class="kids">${kids.map(k=>`<li data-e="${esc(k.id)}">${esc(nameOf(k.id))} <span class="pill">${esc(k[v.group_by]||'')}</span></li>`).join('')}</ul></div>`}).join('')}</div>`},
+bars(v){const g=v.group_by,m=opt(v,'measure');const items=ofKind(v);const keys=allowed(g).length?allowed(g):[...new Set(items.map(e=>e[g]))];
+ const val=k=>items.filter(e=>e[g]==k).reduce((s,e)=>s+(m?num(e[m]):1),0);const max=Math.max(1,...keys.map(val));
+ return `<div class="bars">${keys.map(k=>`<div><span>${esc(show(g,k)||'(blank)')}</span><i style="width:${val(k)/max*100}%"></i><span class="n">${Number.isInteger(val(k))?val(k):val(k).toFixed(1)}</span></div>`).join('')}</div><p class="sub">${esc(m?'Sum of '+label(m):'Count')} by ${esc(label(g))}.</p>`},
+trend(v){return `<div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div><p class="sub" style="margin-top:6px">${esc(opt(v,'measure')?'Sum of '+label(opt(v,'measure')):'Count')} at each recorded time, recomputed from the rows as they stood then. The dot is the time on the slider.</p>`}
+};
+function trendData(v){const m=opt(v,'measure'),from=opt(v,'from')||'';return TIMES.filter(t=>t>=from).map(t=>{const c=stateAt(t,false);const it=Object.values(c.ents).filter(e=>e.kind==v.entity_kind&&(!v.filter||ev(X(v.filter),e,c)));return{t,y:it.reduce((s,e)=>s+(m?num(e[m]):1),0)}})}
+function drawTrend(v){const s=$('svg');if(!s)return;const pts=trendData(v);const draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=44,B=28,Tp=14,Rt=16;const ymax=Math.max(1,...pts.map(p=>p.y))*1.1;
+ const x=i=>L+(W-L-Rt)*(pts.length<2?0.5:i/(pts.length-1)),y=v=>H-B-(H-B-Tp)*v/ymax;const ticks=[0,.25,.5,.75,1].map(f=>Math.round(ymax*f));
+ const cur=pts.findIndex(p=>p.t==T);
+ s.innerHTML=ticks.map(t=>`<line x1="${L}" x2="${W-Rt}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${t}</text>`).join('')+
+ `<path d="${pts.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.y)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2"/>`+
+ pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.y)}" r="${i==cur?6:3}" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/><rect x="${x(i)-14}" y="0" width="28" height="${H}" fill="transparent" data-i="${i}"/>`).join('')+
+ (W>520?pts.map((p,i)=>i%Math.ceil(pts.length/6)==0?`<text x="${x(i)}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${p.t.slice(5,10)}</text>`:'').join(''):'');
+ s.onmousemove=e=>{const i=e.target.dataset?.i;const tip=$('tip');if(i==null){tip.style.display='none';return}tip.style.display='block';tip.textContent=pts[i].t.replace('T',' ')+': '+pts[i].y;tip.style.left=Math.min(x(+i)+8,W-140)+'px';tip.style.top=y(pts[i].y)-30+'px'};
+ s.onmouseleave=()=>$('tip').style.display='none'};draw();new ResizeObserver(draw).observe(s)}
+const B={
+_feed(){const rows=DATA.store.filter(r=>r.learned_at<=T&&!r.entity.startsWith('edge:')).sort((a,b)=>b.learned_at.localeCompare(a.learned_at)||b.id-a.id).slice(0,80);
+ return `<ul class="feed">${rows.map(r=>`<li><b data-e="${esc(r.entity)}" style="cursor:pointer">${esc(nameOf(r.entity))}</b>: ${esc(label(r.attr))} → ${esc(show(r.attr,r.value))} <span class="meta" style="display:inline-flex"><span class="pill">${esc(r.source)}</span><span class="pill">${esc(r.origin)}</span>${r.approval=='proposed'?'<span class="pill prop">proposed</span>':''}<span>${esc(r.learned_at.replace('T',' '))}</span></span></li>`).join('')}</ul>`},
+_holds(){const hs=DATA.holds.filter(h=>h.held_at<=T);if(!hs.length)return'<p class="sub">Nothing held at this point in time.</p>';
+ return `<p class="sub">Held rows never reached the store. Each waits for a decision, with its reason and source row.</p><table><thead><tr><th>Code</th><th>Item</th><th>Field</th><th>Value</th><th>Reason</th><th>Source row</th></tr></thead><tbody>${hs.map(h=>`<tr class="click" data-e="${esc(h.entity)}"><td><span class="pill held">${esc(h.code)}</span></td><td>${esc(nameOf(h.entity))}</td><td>${esc(label(h.attr))}</td><td>${esc(h.value)}</td><td>${esc(h.reason)}</td><td>${esc(h.source_row)}</td></tr>`).join('')}</tbody></table>`},
+_dict(){return `<p class="sub">The gate. A value enters only if its field is defined here. Generated from dictionary.csv.</p><table><thead><tr><th>Field</th><th>Meaning</th><th>Type</th><th>Allowed</th><th>Owner</th></tr></thead><tbody>${DATA.dictionary.map(d=>`<tr><td><b>${esc(d.attr)}</b></td><td>${esc(d.meaning)}</td><td>${esc(d.type)}${d.unit?' ('+esc(d.unit)+')':''}</td><td>${esc((d.allowed||'').split('|').join(', '))}</td><td>${esc(d.owner)}</td></tr>`).join('')}</tbody></table>
+ <h2 style="margin-top:18px">Rules</h2><table><thead><tr><th>Field</th><th>From</th><th>To</th><th>Requires</th></tr></thead><tbody>${DATA.rules.map(r=>`<tr><td>${esc(r.attr)}</td><td>${esc(r.from)}</td><td>${esc(r.to)}</td><td>${esc(r.message||r.requires)}</td></tr>`).join('')}</tbody></table>
+ <h2 style="margin-top:18px">Computed fields</h2><table><thead><tr><th>On</th><th>Field</th><th>Expression</th></tr></thead><tbody>${DATA.computed.map(c=>`<tr><td>${esc(c.kind)}</td><td>${esc(c.label)}</td><td><code>${esc(c.expr)}</code></td></tr>`).join('')}</tbody></table>`},
+_receipts(){return `<p class="sub">Every batch crossed the kernel's gate as one all-or-nothing unit. ${DATA.batches.length} batches.</p><table><thead><tr><th>Batch</th><th>Learned</th><th class="n">Admitted</th><th class="n">Held</th></tr></thead><tbody>${DATA.batches.map(b=>`<tr><td>${esc(b.batch)}</td><td>${esc(b.learned_at.replace('T',' '))}</td><td class="n">${b.admitted}</td><td class="n">${b.held}</td></tr>`).join('')}</tbody></table>`}
+};
+function rerender(){S=stateAt(T);nav();const v=DATA.views.find(x=>x.id==VIEW);const m=$('main');
+ if(v){m.innerHTML=`<h2>${esc(v.label)}</h2>`+(R[v.kind]?R[v.kind](v):`<p>Unknown view kind ${esc(v.kind)}</p>`);if(v.kind=='trend')drawTrend(v)}
+ else{const b=builtins.find(x=>x.id==VIEW);m.innerHTML=`<h2>${b.label}</h2>`+B[VIEW]()}
+ const q=$('q');if(q){q.oninput=()=>{SORT.q=q.value;const pos=q.selectionStart;rerender();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}}
+ if($('drawer').classList.contains('open'))openD($('drawer').dataset.e)}
+$('main').addEventListener('click',e=>{const th=e.target.closest('th[data-sort]');if(th){const c=th.dataset.sort,cur=SORT[VIEW];SORT[VIEW]={c,d:cur&&cur.c==c?-cur.d:1};rerender();return}
+ const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)});
+$('main').addEventListener('keydown',e=>{if(e.key=='Enter'){const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)}});
+let DRAG=null;$('main').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){DRAG=c.dataset.e;e.dataTransfer.setData('text/plain',DRAG)}});
+$('main').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&DRAG){e.preventDefault();c.classList.add('over')}});
+$('main').addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c)c.classList.remove('over')});
+$('main').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!DRAG)return;e.preventDefault();const v=DATA.views.find(x=>x.id==VIEW);
+ if(T!=TIMES[TIMES.length-1]){toast('Move the clock to now to propose changes');DRAG=null;return}
+ const g=propose(DRAG,v.group_by,c.dataset.col);toast(g.ok?'Proposed: '+g.why:'Held ('+g.code+'): '+g.why);DRAG=null});
+
+/* ---- detail drawer: every value with its origin, approval, source and history ---- */
+function openD(id){const e=S.ents[id];const d=$('drawer');d.dataset.e=id;const hist=DATA.store.filter(r=>r.entity==id&&r.learned_at<=T).sort((a,b)=>a.learned_at.localeCompare(b.learned_at)||a.id-b.id);
+ const out=(S.outgoing[id]||[]),inc=Object.entries(S.incoming).filter(([k,v])=>v.includes(id)).length;const ins=[];for(const[k,v]of Object.entries(S.incoming)){const[to,kind]=k.split('|');if(to==id)ins.push(...v.map(f=>({f,kind})))}
+ const holds=DATA.holds.filter(h=>h.entity==id&&h.held_at<=T);const comp=DATA.computed.filter(c=>e&&c.kind==e.kind);
+ $('dbody').innerHTML=!e?`<h2>${esc(id)}</h2><p class="sub">Not in the store at this point in time.</p>`:`<p class="sub">${esc(e.kind||'')} · ${esc(id)}</p><h2>${esc(nameOf(id))}</h2>
+ <dl class="fields">${Object.keys(e).filter(k=>k!='id'&&k!='_meta'&&!comp.some(c=>c.name==k)).map(k=>{const m=e._meta[k]||{};return`<dt>${esc(label(k))}</dt><dd>${e[k]===''?`<span style="color:var(--soft)">${esc(DIC[k]?.blank_meaning||'blank')}</span>`:esc(show(k,e[k]))} ${m.pending?'<span class="pill pend">pending</span>':m.approval=='proposed'?'<span class="pill prop">proposed</span>':''}<span class="pill" title="source">${esc(m.source||'')}</span></dd>`}).join('')}
+ ${comp.map(c=>`<dt>${esc(c.label)}</dt><dd>${esc(show(c.name,e[c.name]))} <span class="pill" title="${esc(c.expr)}">computed</span></dd>`).join('')}</dl>
+ ${out.length||ins.length?`<h3>Links</h3><ul class="kids">${out.map(l=>`<li data-e="${esc(l.to)}">→ ${esc(l.kind)}: ${esc(nameOf(l.to))}</li>`).join('')}${ins.map(l=>`<li data-e="${esc(l.f)}">← ${esc(l.kind)}: ${esc(nameOf(l.f))}</li>`).join('')}</ul>`:''}
+ ${holds.length?`<h3>Held</h3>${holds.map(h=>`<div class="verdict bad"><b>${esc(h.code)}</b> ${esc(label(h.attr))} → ${esc(h.value)}: ${esc(h.reason)}</div>`).join('')}`:''}
+ <h3>Propose a change</h3>${T!=TIMES[TIMES.length-1]?'<p class="sub">Move the clock to now to propose changes.</p>':`<form class="prop" id="pf"><select id="pa" aria-label="Field">${DATA.dictionary.filter(d=>d.attr!='kind').map(d=>`<option>${esc(d.attr)}</option>`).join('')}</select><span id="pvw"></span><button class="btn">Check</button></form><div id="pv"></div>`}
+ <h3>History</h3><div class="hist">${hist.map(r=>`<div class="${r.superseded_at&&r.superseded_at<=T?'old':''}"><b>${esc(label(r.attr))}</b> = ${esc(show(r.attr,r.value))}<br><span class="meta" style="display:inline-flex"><span>${esc(r.learned_at.replace('T',' '))}</span><span class="pill">${esc(r.source)}</span><span class="pill">${esc(r.origin)}</span><span class="pill ${r.approval=='proposed'?'prop':''}">${esc(r.approval)}</span></span></div>`).join('')}</div>`;
+ d.classList.add('open');d.setAttribute('aria-hidden','false');
+ const pa=$('pa');if(pa){const field=()=>{const a=pa.value,al=allowed(a);$('pvw').innerHTML=al.length?`<select id="pval" aria-label="Value">${al.map(x=>`<option ${x==e[a]?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="pval" aria-label="Value" value="${esc(e[a]??'')}">`};pa.onchange=field;field();
+  $('pf').onsubmit=ev2=>{ev2.preventDefault();const g=propose(id,pa.value,$('pval').value);$('pv').innerHTML=`<div class="verdict ${g.ok?'':'bad'}">${g.ok?'Passes':'<b>'+esc(g.code)+'</b>'}: ${esc(g.why)}</div>`}}}
+$('closeD').onclick=()=>{$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true')};
+$('dbody').addEventListener('click',e=>{const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('closeD').click()});
+
+/* ---- the clock ---- */
+const sl=$('asof');sl.max=TIMES.length-1;sl.value=TIMES.length-1;
+const setT=()=>{T=TIMES[+sl.value];$('asofLabel').textContent=T.replace('T',' ')+(+sl.value==TIMES.length-1?' (now)':'');rerender()};
+sl.oninput=setT;
+const h=location.hash.slice(1);if(h){const m=DATA.views.find(v=>v.id==h)||builtins.find(b=>b.id=='_'+h);if(m)VIEW=m.id}
+setT();
+}
+</script>
+</body>
+</html>

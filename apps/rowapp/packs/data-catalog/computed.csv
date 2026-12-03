@@ -1,0 +1,13 @@
+kind,name,label,expr
+dataset,domain,Domain,out('in_domain')
+dataset,columns,Columns,incoming('column_of')
+dataset,undocumented,Undocumented columns,"count_in('column_of', 'description', '')"
+dataset,reports,Reports using it,incoming('uses')
+dataset,downstream,Feeds,incoming('fed_by')
+dataset,source,Fed by,out('fed_by')
+dataset,stale,Freshness,"iff(refreshed == '', 'never', iff(days(refreshed, today()) > 2, 'stale', ''))"
+column,dataset,Dataset,out('column_of')
+column,term,Means,out('means')
+term,columns,Columns that mean it,incoming('means')
+report,dataset,Dataset,out('uses')
+domain,datasets,Datasets,incoming('in_domain')

@@ -28,6 +28,7 @@ import ast
 import csv
 import datetime as dt
 import json
+import math
 import os
 import sys
 
@@ -132,7 +133,7 @@ def days(a, b):
 def hours(a, b):
     try:
         x, y = (dt.datetime.fromisoformat(str(v)[:16] if "T" in str(v) else str(v)[:10] + "T00:00") for v in (a, b))
-        return round((y - x).total_seconds() / 3600, 1)
+        return math.floor((y - x).total_seconds() / 360 + 0.5) / 10   # half up, as the browser rounds
     except ValueError:
         return ""
 
@@ -222,11 +223,12 @@ def transition_gate(conn, staged, rules, today, domains=None):
             held.append((r, failing[0]["message"] or "requires %s" % failing[0]["requires"]))
             continue
         keep.append(r)
-    # a change is one unit per entity: if any part of it is held, the rest of that entity's change waits with it
-    blocked = {r["entity"]: why for r, why in held}
-    for r in [r for r in keep if r["entity"] in blocked]:
+    # one source's change to one entity is one unit: if any part of it is held, the rest of it waits too
+    # (rows from other sources about the same entity are separate changes and go ahead)
+    blocked = {(r["entity"], r["source"]): why for r, why in held}
+    for r in [r for r in keep if (r["entity"], r["source"]) in blocked]:
         keep.remove(r)
-        held.append((r, "waits with this entity's held change: " + blocked[r["entity"]]))
+        held.append((r, "waits with this entity's held change: " + blocked[(r["entity"], r["source"])]))
     return keep, held
 
 

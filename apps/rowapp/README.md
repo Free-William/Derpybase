@@ -1,0 +1,52 @@
+# rowapp: apps made of rows (first passes)
+
+**Status: a draft experiment, 3 December 2026.** One generic engine plus six apps, each defined by about 50 lines of CSV. Every app uses invented sample data. Nothing here has had real users, more than one person editing at once, or production volume. Two fresh-context checks are owed before anyone calls it done: an engine review (started) and a second plain-prompt baseline (not started).
+
+**The question.** Will asked which apps would mostly stop needing code if you built them on the DERPYBase architecture. The test he set: give each category a quick first pass. If that pass gets disproportionately far compared with a plain "make an app like this" prompt, the category becomes a real target.
+
+## What's here
+
+| Part | Size | What it does |
+|---|---|---|
+| [`rowapp.py`](rowapp.py) | 322 lines | Builds an app from a pack folder. It stages every batch through the [reference kernel](../../kernel/README.md), which provides one door, the dictionary as the gate, holds, replace-and-archive and two clocks. It adds one gate of its own: a state change must match a row in `rules.csv`, and that row's `requires` must hold, or the change is held as `HOLD-TRANSITION`. It then writes one self-contained page. |
+| [`shell.html`](shell.html) | 280 lines | The one generic page every app uses. It has these view kinds: board, table, tree, timeline, bars and trend. It also has a detail drawer showing each value's source, origin, approval and history, an as-of clock over recorded time, a held queue, the dictionary and the gate receipts. "Propose a change" (or dragging a card) runs the same gate in the browser. |
+| [`test_rowapp.py`](test_rowapp.py) | 113 lines | Builds every pack and checks each planted bad change is held for its own reason. It checks that the browser and Python agree on every computed value (1,290 values across six packs), that the page's gate holds bad proposals, and that the expression language refuses anything outside its whitelist. |
+| `packs/<app>/` | about 50 lines of CSV each | `app.csv`, `dictionary.csv`, `rules.csv`, `computed.csv` and `views.csv`. That's the whole app. `make_sample.py` and `rows.csv` are invented sample data, not app code. |
+
+```
+python apps/rowapp/rowapp.py apps/rowapp/packs/work-tracking   # writes packs/work-tracking/out/app.html
+python apps/rowapp/test_rowapp.py                               # all packs; browser checks need node + Playwright
+```
+
+## The six passes
+
+| Pack | Stands in for | App definition | What its rules enforce (all held in the sample data) |
+|---|---|---|---|
+| [work-tracking](packs/work-tracking) | Jira | 57 lines | The workflow order. Starting work needs an assignee. Review needs a reviewer who isn't the assignee. Done needs a resolved date. Priority must be in its domain. |
+| [crm](packs/crm) | Salesforce | 55 lines | A proposal needs a sized deal. A lost deal needs a reason and a won deal a close date. When two sources disagree about one email in the same load, it's held. Days in stage come from the store's own clock (`since(stage)`), with no extra field. |
+| [service-desk](packs/service-desk) | ServiceNow | 46 lines | The SLA policy is rows, so its tightening on 16 November replays on the clock. Resolving needs a resolution. A closed ticket can't be silently reopened. Two sources assigning one ticket are held. |
+| [finance-close](packs/finance-close) | BlackLine | 52 lines | Segregation of duties: the preparer can't review, the approver must be a third person, and whoever drafts a journal can't post it. Balances must tie or the difference must be explained. A late bank statement restates a balance after sign-off, and the clock shows both versions. |
+| [prior-auth](packs/prior-auth) | Utilization management tools | 51 lines | Only a physician reviewer can deny. An approval must record its units. An AI criteria checker's suggestions stay *proposed* and never decide. Expedited (72 hours) and standard (7 days) clocks are modelled on the US federal timeframes; check current rules before relying on them. |
+| [data-catalog](packs/data-catalog) | Collibra, Alation | 43 lines | Certification needs an owner, a description and a sensitivity class. Lineage and glossary come from link rows. AI-drafted column descriptions stay proposed. Two scanners disagreeing about a column type are held. |
+
+**Building the passes found three real design questions** (all fixed in the engine or noted):
+- One batch is one recorded moment. A ticket opened and assigned in the same load is held as a conflict, so arrivals and updates need separate batches.
+- A held change should hold the rest of *that source's* change to the entity, not other sources' rows.
+- Python rounds halves to even and browsers round them up. The parity test caught it.
+
+## Against the plain-prompt baseline (work tracking only)
+
+A fresh-context agent (the same model family) got only "Make an app like Jira", with a 30 to 45 minute budget. Its result is in [`baseline/jira-plain-prompt/`](baseline/jira-plain-prompt/index.html): one HTML file of 1,332 lines (127 KB), passing its own 44 Playwright checks.
+
+| | Plain prompt | rowapp work-tracking pack |
+|---|---|---|
+| Size of the app | 1,332 lines of app code | 57 lines of CSV, on a 602-line engine shared by all six apps (plus the 495-line kernel) |
+| Jira look and feel | **Much richer:** JQL-style search, sprint lifecycle with velocity, comments, sub-tasks, timeline drag, bulk edit, undo, keyboard shortcuts, saved in the browser | Board, tables, epics tree, due-date timeline, burndown, workload. No comments, search language, sprint lifecycle or undo |
+| Workflow rules | None: "any status can move to any other" (its own report) | Enforced from `rules.csv`, with reasons; bad changes are held, not lost |
+| Who said what, and when | A field history log | Every value carries source, origin and approval; the page time-travels to any recorded moment |
+| AI-suggested values | Not modelled | Stay *proposed* until approved |
+| The next app | Start again | About 50 more lines of CSV; five more were built the same way |
+
+**Verdict, honestly:** for Jira on its own, the first pass did **not** get disproportionately far. The plain prompt built a much better Jira to look at and click through. Where the row pass gets disproportionately far is somewhere else: rules, audit and time travel come free, and each extra app costs a pack instead of a rewrite. That points at the categories where **the rules are the product**: finance close (segregation of duties, tie-out), prior authorization (who may deny, turnaround clocks) and the data catalog (certification). Those are the ones to baseline next. Each needs a plain-prompt build, given the same budget, compared on whether it enforces the rules at all.
+
+**What the engine needs to close the gap with the baseline:** comments as rows, a search language over rows (the expression language is most of one already), saved filters, a writable store behind the page (today the page can only hand you CSV rows to paste into a new batch), and the polish of a dedicated UI. Those are engine work, done once for every pack.

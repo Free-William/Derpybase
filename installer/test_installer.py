@@ -128,6 +128,40 @@ class Launcher(unittest.TestCase):
         with self.assertRaises(ValueError):
             derpy.export_steps("csv")
 
+    def test_config_with_a_bom_reads(self):
+        derpy.HOME.mkdir(parents=True, exist_ok=True)
+        derpy.CONFIG.write_bytes(b"\xef\xbb\xbf" + json.dumps({"ref": "master", "postgres": {"port": 1}}).encode())
+        self.assertEqual(derpy.load_config()["postgres"]["port"], 1)
+
+    def test_unreadable_config_is_kept_aside_not_overwritten(self):
+        derpy.HOME.mkdir(parents=True, exist_ok=True)
+        derpy.CONFIG.write_text('{"postgres": {"password": "s3cret"', "utf-8")     # cut off mid-write
+        self.assertEqual(derpy.load_config(), {})
+        kept = list(derpy.HOME.glob("config.unreadable-*.json"))
+        self.assertTrue(kept and "s3cret" in kept[0].read_text("utf-8"))
+        for k in kept:
+            k.unlink()
+
+    def test_database_lives_in_the_workspace(self):
+        # so a plain uninstall (which removes HOME) keeps it
+        self.assertEqual(derpy.PGDATA.parent, derpy.WORK)
+        self.assertFalse(str(derpy.PGDATA).startswith(str(derpy.HOME) + os.sep))
+
+    def test_a_folder_named_app_is_not_mistaken_for_an_install(self):
+        self.assertTrue(derpy.MARKER.name.startswith("."))
+        src = (HERE / "derpy.py").read_text("utf-8")
+        self.assertIn('REPO.name == "app" and (REPO.parent / ".derpybase-home").exists()', src)
+        self.assertIn("if not MARKER.exists():", src)
+
+    def test_scan_reads_long_licence_texts(self):
+        class M(dict):
+            def get_all(self, k):
+                return None
+
+        class D:
+            metadata = M({"Name": "x", "License": "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n" + "x" * 500})
+        self.assertEqual(extras.classify(D())[0], "refused")
+
     def test_installers_parse(self):
         if shutil.which("sh"):
             subprocess.run(["sh", "-n", str(HERE / "install.sh")], check=True)
@@ -229,6 +263,19 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(s, 200)
         s, d = self.req("POST", "/api/export", {"format": "airtable"})
         self.assertEqual(s, 400)
+
+    def test_workspace_html_is_never_run_on_homes_origin(self):
+        (derpy.WORK / "drop-files-here").mkdir(parents=True, exist_ok=True)
+        (derpy.WORK / "drop-files-here" / "evil.html").write_text("<script>fetch('/')</script>", "utf-8")
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", "/work/drop-files-here/evil.html", headers={"Host": "127.0.0.1:%d" % self.port,
+                                                                    "Cookie": "derpy_t=" + derpy.Home.token})
+        r = c.getresponse()
+        r.read()
+        self.assertEqual(r.status, 200)
+        self.assertEqual(r.getheader("Content-Security-Policy"), "sandbox")
+        self.assertTrue(r.getheader("Content-Type").startswith("text/plain"))
+        self.assertIn("attachment", r.getheader("Content-Disposition"))
 
     def test_upload_lands_in_the_drop_folder_only(self):
         body = b"id,colour\n1,red\n2,blue\n"

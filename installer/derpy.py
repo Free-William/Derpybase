@@ -60,7 +60,7 @@ for _stream in (sys.stdout, sys.stderr):
 def _default_home():
     if os.environ.get("DERPY_HOME"):
         return Path(os.environ["DERPY_HOME"]).expanduser()
-    if REPO.name == "app":                      # the installer's layout: <home>/app/installer/derpy.py
+    if REPO.name == "app" and (REPO.parent / ".derpybase-home").exists():   # <home>/app/installer/derpy.py
         return REPO.parent
     if WINDOWS and os.environ.get("LOCALAPPDATA"):
         return Path(os.environ["LOCALAPPDATA"]) / "DERPYBase"
@@ -68,9 +68,20 @@ def _default_home():
 
 
 HOME = _default_home()
-WORK = Path(os.environ.get("DERPY_WORK") or (Path.home() / "DERPYBase")).expanduser()
 CONFIG = HOME / "config.json"
-PGDATA = HOME / "postgres"
+MARKER = HOME / ".derpybase-home"            # written by the installers; uninstall deletes only a folder that has it
+
+
+def _configured_work():
+    try:
+        return json.loads(CONFIG.read_text("utf-8-sig")).get("work")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+WORK = Path(os.environ.get("DERPY_WORK") or _configured_work() or (Path.home() / "DERPYBase")).expanduser()
+# Your database is your data, so it lives in the workspace and survives an uninstall (unless --everything).
+PGDATA = WORK / "postgres-data"
 
 # Every piece the launcher knows. A piece shows up only when its files exist in this copy, so the
 # launcher keeps working as pull requests land on master or move things.
@@ -150,8 +161,19 @@ def note(text):
 
 def load_config():
     try:
-        return json.loads(CONFIG.read_text("utf-8-sig"))   # PowerShell 5.1 writes a BOM
-    except (OSError, ValueError):
+        text = CONFIG.read_text("utf-8-sig")              # PowerShell 5.1 writes a BOM
+    except OSError:
+        return {}
+    try:
+        return json.loads(text)
+    except ValueError:
+        # Never save over a file we couldn't read: it may hold the database password. Keep it aside.
+        aside = CONFIG.with_name("config.unreadable-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+        try:
+            os.replace(CONFIG, aside)
+            sys.stderr.write("derpy: config.json couldn't be read; kept it as %s\n" % aside.name)
+        except OSError:
+            pass
         return {}
 
 
@@ -251,6 +273,10 @@ class Job:
                 rc = run_streaming(argv, cwd, self.log)
                 if rc != 0:
                     self.log("✗ stopped at step %d: %s (exit %d)" % (i, label, rc))
+                    missing = sorted(set(re.findall(r"No module named '([A-Za-z0-9_]+)", "\n".join(self.lines))))
+                    if missing:
+                        self.log("✗ in plain words: this needs %s, which comes with the data tools. Run the "
+                                 "installer again and say yes to them." % ", ".join(missing))
                     self.state = "failed"
                     return
                 self.log("✓ %s" % label)
@@ -524,7 +550,18 @@ def pg_stop(log=print):
 BLEND = REPO / "modules" / "bi-blend"
 
 
+DEMO_NEEDS = {"io": ("dlt", "pyarrow", "openpyxl"), "blend": ()}
+
+
+def demo_missing(which):
+    return [m for m in DEMO_NEEDS.get(which, ()) if not has_module(m)]
+
+
 def demo_steps(which):
+    missing = demo_missing(which)
+    if missing:
+        raise ValueError("this demo needs the data tools (%s). Run the installer again and say yes to them"
+                         % ", ".join(missing))
     if which == "io":
         out = WORK / "demos" / "data-in-and-out"
         argv = [sys.executable, str(IO / "demo.py"), str(out)]
@@ -575,6 +612,15 @@ def doctor_checks():
 # --------------------------------------------------------------------------------------------- Home server
 
 HOME_PAGE = HERE / "home" / "index.html"
+STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
+color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
+padding:24px}h1{font-size:26px;letter-spacing:-.02em;margin:12px 0 6px}code{background:#efede8;padding:2px 7px;
+border-radius:6px}p{color:#45454d}@media(prefers-color-scheme:dark){body{background:#141318;color:#f1f0f4}
+p{color:#c9c8d0}code{background:#25232c}}</style><div><div style="font-size:56px">😴</div>
+<h1>This Derpy Home has closed</h1><p>Each start gets a fresh, private address. To open it again, double-click
+<b>DERPYBase</b> (Windows desktop, Linux apps menu, Mac Applications folder) or type <code>derpy</code> in a terminal.
+</p></div></html>"""
 
 
 class Home(http.server.BaseHTTPRequestHandler):
@@ -629,7 +675,12 @@ class Home(http.server.BaseHTTPRequestHandler):
                  ".twb": "application/xml", ".xlsx": "application/octet-stream"}.get(p.suffix.lower(),
                                                                                   "application/octet-stream")
         extra = {}
-        if ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
+        if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
+            # Files in the workspace may have come from anywhere: never run them on Home's origin.
+            ctype = "text/plain; charset=utf-8"
+            extra["Content-Security-Policy"] = "sandbox"
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+        elif ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
             extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
         return self._send(200, p.read_bytes(), ctype, extra)
 
@@ -642,8 +693,7 @@ class Home(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         q = urllib.parse.parse_qs(u.query)
         if not self._authed(q):
-            return self._send(401, "<h1>Open Derpy Home from your terminal: <code>derpy</code></h1>",
-                              "text/html; charset=utf-8")
+            return self._send(401, STOPPED_PAGE, "text/html; charset=utf-8")
         cookie = {"Set-Cookie": "derpy_t=%s; Path=/; HttpOnly; SameSite=Strict" % self.token}
         if u.path in ("/", "/index.html"):
             page = HOME_PAGE.read_text("utf-8").replace("__DERPY_TOKEN__", self.token)
@@ -708,6 +758,7 @@ def status():
             "postgres": {"installed": pg_bin_dir() is not None, "running": pg_running(cfg),
                          "port": (cfg.get("postgres") or {}).get("port"),
                          "external": bool(os.environ.get("DERPY_PG_URL"))},
+            "demo_missing": {w: demo_missing(w) for w in DEMO_NEEDS},
             "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
             "first_run": not cfg.get("home_seen"), "samples": samples()}
 
@@ -774,7 +825,7 @@ def post(path, raw, headers):
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
         p.relative_to(WORK.resolve())
-        return {"ok": open_path(p)}
+        return {"ok": open_path(p if p.is_dir() else p.parent)}     # a folder, never a file someone dropped
     raise ValueError("unknown action")
 
 
@@ -864,7 +915,7 @@ def uninstall(everything=False):
                         "$n=($p -split ';' | Where-Object { $_ -and $_ -notlike '*DERPYBase*' }) -join ';';"
                         "[Environment]::SetEnvironmentVariable('Path',$n,'User')"], check=False)
         for lnk in (Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/DERPYBase.lnk",
-                    Path.home() / "Desktop" / "DERPYBase.lnk"):
+                    Path.home() / "Desktop" / "DERPYBase.lnk", Path.home() / "OneDrive" / "Desktop" / "DERPYBase.lnk"):
             if lnk.exists():
                 lnk.unlink()
     for rc in (".zshrc", ".bashrc", ".bash_profile", ".profile"):      # the PATH line install.sh added, if any
@@ -877,28 +928,38 @@ def uninstall(everything=False):
         if cleaned != text:
             f.write_text(cleaned, "utf-8")
             ok("removed the PATH line from ~/%s" % rc)
+    mac = Path.home() / "Applications" / "DERPYBase.command"
+    if mac.exists() and "DERPYBase" in mac.read_text("utf-8", "replace"):
+        mac.unlink()
     desktop = Path.home() / ".local/share/applications/derpybase.desktop"
     if desktop.exists():
         desktop.unlink()
     if everything and WORK.exists():
         shutil.rmtree(WORK)
         ok("removed your workspace %s" % WORK)
+    if not MARKER.exists():
+        bad("%s has no installer marker, so derpy won't delete it. Remove it yourself if it's DERPYBase's" % HOME)
+        return
     # The running interpreter lives inside HOME, so on Windows the folder is removed after we exit.
+    # (ping waits even without a console; timeout doesn't.)
     if WINDOWS:
-        subprocess.Popen(["cmd", "/c", "timeout /t 2 >nul & rmdir /s /q \"%s\"" % HOME],
+        subprocess.Popen(["cmd", "/c", "ping -n 4 127.0.0.1 >nul & rmdir /s /q \"%s\"" % HOME],
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     else:
         shutil.rmtree(HOME, ignore_errors=True)
     ok("removed DERPYBase from %s" % HOME)
     if not everything:
-        note("your workspace is still at %s (derpy uninstall --everything removes it too)" % WORK)
+        note("your workspace (and your Postgres data, if any) is still at %s; "
+             "derpy uninstall --everything removes it too" % WORK)
     say("  {o}the tiger waves goodbye{x} (=^･ω･^)ﾉ")
 
 
 def update():
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
-    ref = cfg.get("ref", "master")
+    ref = cfg.get("ref") or "master"
+    if not re.match(r"^[A-Za-z0-9._/-]+$", ref):      # "local copy": a zip or folder install updates from master
+        ref = "master"
     say("  updating DERPYBase from %s ..." % ref)
     if WINDOWS:
         cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(installer), "-Ref", ref, "-Yes",

@@ -42,9 +42,10 @@ EXTRA = {"macOS": "\n   The first time, macOS may say it can't check the develop
 ALSO = {"macOS": "", "Windows": " or double-click DERPYBase on your desktop", "Linux": " or pick DERPYBase in your apps menu"}
 
 
-def files():
+def files(skip=()):
+    skip = {os.path.abspath(x) for x in skip}
     for root, dirs, names in os.walk(REPO):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and os.path.abspath(os.path.join(root, d)) not in skip)
         for n in sorted(names):
             if n.endswith(".pyc"):
                 continue
@@ -73,7 +74,7 @@ def build(out_dir):
     for osname, launcher in LAUNCHERS.items():
         path = os.path.join(out_dir, "DERPYBase-%s.zip" % osname)
         with zipfile.ZipFile(path, "w") as z:
-            for full, rel in files():
+            for full, rel in files(skip=[out_dir]):     # never zip the zips
                 add(z, full, "DERPYBase/DERPYBase/" + rel, executable=rel.endswith(".sh"))
             if commit:
                 c = zipfile.ZipInfo("DERPYBase/DERPYBase/installer/COMMIT")
@@ -92,6 +93,7 @@ def build(out_dir):
             assert "DERPYBase/DERPYBase/kernel/derpybase_mini.py" in names
             assert "DERPYBase/DERPYBase/installer/derpy.py" in names
             assert not any("/.git/" in n for n in names)
+            assert not any(n.endswith(".zip") and "DERPYBase-" in n for n in names), "a bundle inside a bundle"
             if osname != "Windows":
                 mode = z.getinfo("DERPYBase/" + launcher).external_attr >> 16
                 assert mode & stat.S_IXUSR, "launcher must be executable"

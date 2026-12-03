@@ -16,9 +16,9 @@ curl -fsSL https://raw.githubusercontent.com/Free-William/Derpybase/master/insta
 irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.ps1 | iex
 ```
 
-**Rather download something?** Grab the zip for your computer from the [latest release](https://github.com/Free-William/Derpybase/releases) (or the `DERPYBase-installers` artifact of the newest [installer run](https://github.com/Free-William/Derpybase/actions/workflows/installer.yml)), unzip it, and double-click **Install DERPYBase** inside. The first time, macOS wants a right-click and **Open**, and Windows SmartScreen wants **More info**, then **Run anyway**, because the launchers aren't signed yet.
+**Rather download something?** Grab the zip for your computer from the [latest release](https://github.com/Free-William/Derpybase/releases) (or the `DERPYBase-installers` artifact of the newest [installer run](https://github.com/Free-William/Derpybase/actions/workflows/installer.yml)), unzip it, and double-click **Install DERPYBase** inside. The launchers aren't signed yet, so the first time: on Windows, SmartScreen wants **More info**, then **Run anyway**; on a Mac, macOS 15 and later say it can't check the file, so open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** (older macOS: right-click, **Open**). On a Mac the one-line command above skips all of that.
 
-It asks two questions (both have sensible defaults, so pressing Return all the way is fine), then opens **Derpy Home** in your browser. Next time, type `derpy` in a terminal, or double-click DERPYBase on your desktop (Windows) or in your apps menu (Linux).
+It asks two questions (both have sensible defaults, so pressing Return all the way is fine), then opens **Derpy Home** in your browser. Next time, type `derpy` in a terminal, or double-click DERPYBase: on your desktop and Start menu (Windows), in the Applications folder inside your home folder (Mac), or in your apps menu (Linux). If you close the window that runs it, the page says so and how to reopen it.
 
 ![Derpy Home: tiles for every piece, a drop zone for your own files, demos, badges](../docs/images/installer-derpy-home.png)
 
@@ -26,10 +26,10 @@ It asks two questions (both have sensible defaults, so pressing Return all the w
 
 | | |
 |---|---|
-| **Explore** | A tile for every piece this copy has: Studio, the whole road, the whole architecture, the tower, patient journeys, the BI modules, data in and out, apps made of rows. Each opens in its own tab and runs in your browser. Studio, the pipeline and the architecture have **Rebuild from rows**, which regenerates the page from the kernel. |
+| **Explore** | A tile for every piece this copy has (a piece appears as soon as it's on master): Studio, the whole road, the whole architecture, the tower, patient journeys, the BI modules, data in and out, apps made of rows. Each opens in its own tab and runs in your browser. Studio, the pipeline and the architecture have **Rebuild from rows**, which regenerates the page from the kernel. |
 | **Your data** | Drop a CSV, Excel, Parquet, JSON lines or SQLite file. Derpy drafts a meaning for every column and marks each one *proposed*. Edit the meanings, tick the columns you approve, and load: the kernel's gate admits what fits and holds what doesn't (a blank, a code it hasn't seen) with its reason. Then send your store out to Excel, CSV with CSVW sidecars, Parquet, SQLite or Postgres. Every export is read back and its totals checked. |
 | **Demos and BI** | Start your private Postgres, run the whole data road (five invented sources, one gate, every target read back), or build a Tableau workbook from rows (the invented Heronwood warehouse with folders, drill paths and meanings in order; open the `.twb` with Tableau Desktop). |
-| **Badges** | Eight of them. Purely for bragging rights. |
+| **Badges** | Nine of them. Purely for bragging rights. |
 
 ![Your data: every column proposed until you approve it, the blank held, the export read back](../docs/images/installer-your-data.png)
 
@@ -67,11 +67,11 @@ The downloadable zips hold this repository and a launcher script, nothing else, 
 
 | | Mac and Linux | Windows |
 |---|---|---|
-| DERPYBase, its Python and packages, your Postgres data | `~/.derpybase` | `%LOCALAPPDATA%\DERPYBase` |
-| Your workspace: drop folder, intake plans, your store, exports, demos | `~/DERPYBase` | `%USERPROFILE%\DERPYBase` |
+| DERPYBase, its Python and packages | `~/.derpybase` | `%LOCALAPPDATA%\DERPYBase` |
+| Your workspace: drop folder, intake plans, your store, exports, demos, your Postgres data | `~/DERPYBase` | `%USERPROFILE%\DERPYBase` |
 | The `derpy` command | `~/.local/bin/derpy` (added to your PATH) | `%LOCALAPPDATA%\DERPYBase\bin\derpy.cmd` (added to your user PATH) |
 
-Change them with `DERPY_HOME`, `DERPY_WORK` and `DERPY_BIN` before installing.
+Change them with `DERPY_HOME` and `DERPY_WORK` before installing (and `DERPY_BIN` on Mac and Linux). Besides these, the installer adds one PATH line (your shell's startup file on Mac and Linux, your user PATH on Windows) and the shortcuts above. `derpy uninstall` removes all of it and keeps your workspace, including your database.
 
 ## Everything Home does is also a command
 
@@ -110,13 +110,14 @@ Already run Postgres? `DERPY_PG_URL=postgresql://user:password@host:5432/db derp
 ## How it's checked
 
 - [`test_installer.py`](test_installer.py), standard library only: the licence gate (with GPL, ELv2, AGPL, proprietary and mismatched-licence rows that must be refused), the launcher importing only the standard library, Home's guards (no token, a cookie without the header, another host name, paths that climb out, an upload name that climbs out), the whole flow through Home's API (plan, approve with an edited meaning, load with the blank held as `HOLD-BLANK`, export read back), the private Postgres (listens on 127.0.0.1 only), and the bundles.
-- [`.github/workflows/installer.yml`](../.github/workflows/installer.yml) installs for real on macOS, Ubuntu, Windows PowerShell 5.1 and PowerShell 7, then drives `derpy` through bring in, approve, load, every export, the private Postgres, the Tableau demo, a rebuild, the licence scan, the tests and an uninstall. Another job runs the actual one-line command against the branch on GitHub. A tag attaches the three zips to a release.
+- [`.github/workflows/installer.yml`](../.github/workflows/installer.yml) installs for real on macOS, Ubuntu, Windows PowerShell 5.1 and PowerShell 7 (the last into a folder whose name has a space and an accent), then drives `derpy` through bring in, approve, load, every export, the private Postgres, the Tableau demo, the data road, a rebuild, the licence scan, the tests and an uninstall that must keep the workspace and the database. Another job runs the actual `curl | sh` against the branch on GitHub. A tag attaches the three zips to a release. Not covered by CI: `irm | iex` itself, the double-click launchers, and `derpy update`.
+- Both installers also run the licence scan on your computer right after installing, so a package that picked up a refused licence in a new release stops the install instead of being used.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| [`install.sh`](install.sh), [`install.ps1`](install.ps1) | The installers: five visible steps, each with its check; nothing outside the two folders is touched except one PATH line and the shortcuts |
+| [`install.sh`](install.sh), [`install.ps1`](install.ps1) | The installers: five visible steps, each with its check. If one stops, fix what it says and run it again |
 | [`derpy.py`](derpy.py) | The launcher and Home's local server (standard library only) |
 | [`home/index.html`](home/index.html) | Derpy Home |
 | [`packages.csv`](packages.csv), [`extras.py`](extras.py) | What each option installs, and the licence gate |

@@ -266,7 +266,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:codex"
    ],
-   "sha256": "b32789b5f0dd8a4cf0a010b70c2970f23aaff46a4c3b877f1490dbb43bc6fa46"
+   "sha256": "330c9dbac9a1bc6e85db3bbc28bb7414204625b09c5fdb403b0f677ab875b016"
   },
   "project/views/decisions.md": {
    "audience": "audience:public",
@@ -486,7 +486,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "09886c32f5e9cbe90893203853eece375c3dabfc24891c1e7485c24fd982aad9"
+   "sha256": "6c9a6ef20a8c5cfcf65c3009ed2f85e2b1425056e5dcc79fb1620ad3380a0f51"
   },
   "project/views/status.md": {
    "audience": "audience:public",
@@ -689,7 +689,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "4dcb1d14e47bb6595a4b5f413edf806483229f296e038277905066a321c25421"
+   "sha256": "8277eee2796fadfefaeade10847b9fd91f1419135d850e3c555051e6188612b9"
   }
  }
 }

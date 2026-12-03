@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""The project itself on DERPYbase: status, evidence, decisions and agent briefs as rows, every page generated.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""The project itself on DERPYBase: status, evidence, decisions and agent briefs as rows, every page generated.
 
 STATUS.md, the stage-A decision table, the status lines in README.md, AGENTS.md and kernel/README.md, and each
 agent's working brief used to be written by hand. Here they are generated from rows in project/batches/, admitted
@@ -157,7 +157,7 @@ def load(batches=None, steps=None):
     if steps is not None:
         steps.append(("1 dictionary", "TERMS", "store term:*", "every attribute is a declared, approved term (C3)", "pass",
                       "%d terms" % len(TERMS)))
-    for b in batches:
+    for b in sorted(batches, key=lambda b: (b["learned_at"], b["id"])):   # the kernel refuses a backdated write (v0.3.2)
         db.stage(conn, b["id"], b["rows"])
         try:
             res = db.admit(conn, b["id"], b["learned_at"], policy=POLICY)
@@ -286,6 +286,12 @@ def name_of(rd, aid):
     return rd.get(aid).get("name", aid)
 
 
+def _still_private(commit):
+    """A later batch can't blank a cell (blank means 'not stated'), so a released commitment says 'not private: ...'."""
+    v = commit.get("private_until", "")
+    return bool(v) and not v.startswith("not private")
+
+
 def rung(rd, item_id):
     """An item's rung, computed from its evidence rows. Every qualifying record is bound to the item's CURRENT
     version (Codex 944); rules are cumulative, each rung needing the one below:
@@ -389,7 +395,7 @@ def headline(rd, item_id):
         ca = rd.get(c)
         if ca.get("sha256"):
             parts.append("SHA-256 `%s…%s` (%s)" % (ca["sha256"][:8], ca["sha256"][-7:], ca.get("msg")) +
-                         (", private until %s" % ca["private_until"] if ca.get("private_until") else ""))
+                         (", private until %s" % ca["private_until"] if _still_private(ca) else ""))
     if it.get("qualifier"):
         parts.append("*%s*" % it["qualifier"])
     return head + "".join("; " + p for p in parts)
@@ -516,69 +522,6 @@ def render_decision_view(state):
     return "\n".join(L), rd
 
 
-def _kernel_facts(rd):
-    k = rd.get("item:kernel")
-    return k, rung(rd, "item:kernel")
-
-
-def span_kernel_checks(state):
-    rd = Reader(state, "audience:public")
-    return rd.get("item:kernel").get("checks", "?"), rd
-
-
-def span_kernel_status(state):
-    """kernel/README.md's one-line current status."""
-    rd = Reader(state, "audience:public")
-    k, (r, label, info) = _kernel_facts(rd)
-    runs = [rd.get(e) for e in rd.select("ev", item="item:kernel")]
-    reviews = [a for a in runs if a.get("kind") == "review"]
-    s = "**%s: %s tests, %s checks." % (label_only(rd, "item:kernel"), k.get("tests"), k.get("checks"))
-    if reviews:
-        last = reviews[-1]
-        s += " Source-reviewed by %s through %s (%s)" % (name_of(rd, last["by"]), last["on_version"], last["msg"])
-        if last["on_version"] != k.get("version"):
-            s += "; %s awaits re-review" % k.get("version")
-        s += "."
-    for a in runs:
-        if a.get("kind") == "run" and a.get("by") not in _agents(k.get("owner")):
-            s += " %s, run on %s (%s, %s): %s." % (name_of(rd, a["by"]), a["on_version"], a["msg"], a.get("date"),
-                                                 lc(a["says"].rstrip(".")))
-    return s + "** Computed from the project store; evidence in [the generated status page](../%s)." % STATUS_OUT, rd
-
-
-def span_agents_kernel(state):
-    rd = Reader(state, "audience:public")
-    k, (r, label, info) = _kernel_facts(rd)
-    runs = [rd.get(e) for e in rd.select("ev", item="item:kernel")]
-    reviews = [a for a in runs if a.get("kind") == "review"]
-    others = [a for a in runs if a.get("kind") == "run" and a.get("by") not in _agents(k.get("owner"))]
-    s = ("To run the core rules for real, use the [reference kernel](kernel/README.md): about %s lines of Python and SQLite "
-         "with %s witness checks. Its status, computed from its evidence: **%s**." % (k.get("lines"), k.get("checks"), lc(label_only(rd, "item:kernel"))))
-    if reviews:
-        s += " %s has source-reviewed it in %d rounds, through %s." % (name_of(rd, reviews[-1]["by"]), len(reviews), reviews[-1]["on_version"])
-    if others:
-        s += " " + " ".join("%s, run on %s (%s): %s." % (name_of(rd, a["by"]), a["on_version"], a["msg"], lc(a["says"].rstrip("."))) for a in others)
-    return s + " It isn't the flagship build.", rd
-
-
-def _phrase(rd, i):
-    return "%s: %s" % (rd.get(i).get("short", i), lc(label_only(rd, i)))
-
-
-def span_readme_status(state):
-    rd = Reader(state, "audience:public")
-    items = rd.select("item")
-    s = ("Where each piece stands, computed from the project store as believed at %s UTC ([the generated status page](%s) has the evidence): "
-         % (rd.clock()[:16].replace("T", " "), STATUS_OUT)) + "; ".join(_phrase(rd, i) for i in items) + "."
-    return s, rd
-
-
-def span_agents_flagship(state):
-    rd = Reader(state, "audience:public")
-    pick = ["item:decisions", "item:inputs", "item:answer-key", "item:store", "item:primary-build", "item:recon-script"]
-    return "Where the flagship pieces stand (computed): " + "; ".join(_phrase(rd, i) for i in pick) + ". [The generated status page](%s) has the evidence." % STATUS_OUT, rd
-
-
 def _owned(rd, aid):
     return [i for i in rd.select("item") if aid in _agents(rd.get(i).get("owner"))]
 
@@ -642,7 +585,7 @@ def render_brief(state, brief_id, outputs):
     L += ["", "## Hash commitments you can rely on", ""]
     for c in rd.select("commit"):
         a = rd.get(c)
-        L.append("- %s: `%s`%s" % (a["what"], a["sha256"], "; private until %s" % a["private_until"].rstrip(".") if a.get("private_until") else ""))
+        L.append("- %s: `%s`%s" % (a["what"], a["sha256"], "; private until %s" % a["private_until"].rstrip(".") if _still_private(a) else ""))
     L += ["", "## What this brief leaves out", ""]
     applied = [r for r in rd.rules if state.ents[r].get("effect") != "allow-kinds"]
     for r in applied:
@@ -683,12 +626,8 @@ def _render_blind(state, rd, brief_id, outputs):
     return "\n".join(L), rd
 
 
-SPANS = [  # (file, span id, renderer): a span is the text between <!--gen:ID--> and <!--/gen:ID--> in a hand-written file
-    ("README.md", "readme-status", span_readme_status),
-    ("README.md", "kernel-checks", span_kernel_checks),
-    ("AGENTS.md", "agents-flagship", span_agents_flagship),
-    ("AGENTS.md", "agents-kernel", span_agents_kernel),
-    ("kernel/README.md", "kernel-status", span_kernel_status),
+SPANS = [  # (file, span id, renderer): a span is the text between <!--gen:ID--> and <!--/gen:ID--> in a hand-written file.
+    # README.md, AGENTS.md and kernel/README.md are hand-kept (Will's letter and its links); the generator doesn't write into them.
     ("decision-trail/README.md", "stage-a-decisions", render_decision_table),
 ]
 SPAN_RE = "<!--gen:%s-->(.*?)<!--/gen:%s-->"

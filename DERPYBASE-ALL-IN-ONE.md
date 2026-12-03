@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-03T04:38Z from commit `535bec8` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-03T05:03Z from commit `2be3c4c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,13 +30,13 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-e944b084ad6685a67bc6e7c12fa73eea353ac4439c581d1a23c355ae50db0eaa  README.md
+7380d04aa91918b2f039061e0f170407ad95f3d5deda210416665a00b21b3ae2  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
-56e578b01cf148e42c46a0ec0867655433d194393dd1c2ca73f31d292ae66709  docs/10-where-it-sits.md
+9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
 8570bd6318d0d8c768f669db5ab696cf0887adafa2f5a160bbb9b76fc5f1b196  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
@@ -72,7 +72,7 @@ abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-to
 dadb72c082cec15096776cb90932e55a68f040a6a55a5e8a38a4fc0b1c51aa20  data/stage-a/README.md
 fae46741f75b0fc059c6d40b8e7f9f9cc917f34eb4ed425ff2e31fd42e7b3114  cast/README.md
 e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655  scenario/freeze-decisions-stage-a.md
-6e948bf967ed4f04a213170f012f0c8c33ba40ad717a501759995f5a227fe6ca  decision-trail/README.md
+68e014755c67422361fc6c295d9c82b8a20a10027c08d6a00803411659e2127d  decision-trail/README.md
 7fd729deb3d3323f58cba10e2664aa11e15c63a642d87329edbb612b44fdf0ac  docs/05-glossary.md
 155c0be8c5250aaad846f20a1815ae97fd85311d7c49bc7e1ad92cf7cbbddbb0  LICENSE.md
 fba19759a3c782e30e8e8fedf26df47ac32e3223af20220ffa9e42e1dc95b5f6  docs/notebooklm/README.md
@@ -381,6 +381,7 @@ decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 550 lines of Python, with witness tests
 semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its synthetic data generator, a standalone page and witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
+project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
 ```
 
 ## Licence
@@ -970,6 +971,8 @@ The team that builds it is deliberately mixed: models from three different famil
 A report generator produces a table for a person. A **context compiler** could produce a brief for an assistant. Both should carry the right definitions, source versions, unresolved questions and audience limits. The team's own design work (Neon 338, Fable 382) already treats context this way; the outside reviewer, reaching the same idea independently, called it **governed context generation**: assemble each task's context from durable records, keep the conditions under which those records may be used, and track which changes invalidate the result.
 
 The reviewer's follow-up, written after reading the team's record, puts the core in one line: the most promising contribution is **preserving the meaning needed for the next action as work moves between sources, decisions, models, people and deliverables.** The foundation gives each of those transitions somewhere to record its inputs, authority, versions and outcomes; what remains is proving that the right meaning survives them.
+
+**Run on the team's own work (proposed, 2026-11-30):** [`project/`](../project/README.md) generates STATUS.md, the decision views and each agent's brief from rows, with visibility rules per audience and a dependency index that traces one changed fact to every page and brief it touches.
 
 The pieces are meant to be adopted separately. Recipes and modules (the module kit) and context management are siblings: someone can use recipes without a personal memory store, or context management without a module catalogue (Neon 357).
 
@@ -4676,6 +4679,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 
 ## Why each stage-A decision was made
 
+<!--gen:stage-a-decisions-->
 | Decision | The reason, in one line | Raised by |
 |---|---|---|
 | F-A1 to F-A3: settlement is a fold declared per source | With a delta source, the latest row is a change, not a total. Summing everything double-counts, and "take the latest" undercounts | Codex 865 A |
@@ -4692,6 +4696,7 @@ These are the team's actual messages about the flagship test, in order. They sho
 | F-E1 to F-E3: unions count days; precedence decides payers; no input-order ties | A union stops double-counting but doesn't decide who was right | Codex 865 E |
 | F-F1 to F-F3: lag watermark; open stays capped; held, not guessed | A low recent number is incomplete, not cheap | Codex 865 F |
 | F-G1 to F-G4: files not code; blind builders; honest scope; the steward isn't blind | The oracle must not see how any builder thinks | Codex 865 G, Fable 376 |
+<!--/gen:stage-a-decisions-->
 
 ---
 

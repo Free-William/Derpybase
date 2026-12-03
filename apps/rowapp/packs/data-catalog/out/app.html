@@ -82,27 +82,29 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chip);padding:8px;borde
 .viz svg{display:block}.viz svg text{fill:var(--ink);font-size:12px}.viz svg text.s{fill:var(--soft);font-size:11px}.viz svg text{paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}.node text{stroke:none!important}
 .viz h3{font-size:14px;margin:2px 0 6px}.viz h3::first-letter{text-transform:uppercase}
 .node rect{fill:var(--chip);stroke:var(--rule)}.node.sel rect{stroke:var(--acc);stroke-width:2}
-.dot{fill:var(--acc);stroke:var(--panel);stroke-width:1;cursor:pointer}.dot.h{stroke:var(--warn);stroke-width:2}.dot:hover{stroke:var(--ink);stroke-width:2}
-.arc{fill:none;stroke:var(--acc);opacity:.75}.arc.unused{stroke:var(--soft);stroke-dasharray:3 4;opacity:.7}.arc.heldA{stroke:var(--warn);stroke-dasharray:6 4;opacity:1}
+body{--mk:color-mix(in srgb,var(--ink) 70%,var(--panel))}
+.dot{fill:var(--mk);stroke:var(--panel);stroke-width:1;cursor:pointer}.dot.h{stroke:var(--warn);stroke-width:2}.dot:hover{stroke:var(--ink);stroke-width:2}
+.arc{fill:none;stroke:var(--mk);opacity:.8}.arc.unused{stroke:var(--soft);stroke-dasharray:3 4;opacity:.7}.arc.heldA{stroke:var(--warn);stroke-dasharray:6 4;opacity:1}
 .hit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}g.a:hover .arc,g.a.sel .arc{opacity:1;stroke-width:calc(var(--w)*1px + 1.5px)}
 .lock{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}.xm{stroke:var(--warn);stroke-width:2.5;stroke-linecap:round}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--soft);margin:6px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .legend svg{vertical-align:-3px;margin-right:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips .pill{cursor:pointer;padding:2px 8px}.chips .pill:hover{outline:1px solid var(--acc)}
 table.glyph td{vertical-align:middle}table.glyph svg{display:block}table.glyph td small{color:var(--soft);font-size:12px;display:block}
-.g-bar{fill:var(--acc)}.g-zero{fill:var(--soft);opacity:.45}.g-held{fill:var(--warn)}.g-bg{fill:var(--chip)}
-.cell{cursor:pointer}.cell:hover rect.c{stroke:var(--ink);stroke-width:1.5}.cell.sel rect.c{stroke:var(--ink);stroke-width:2}.fut{opacity:.22}
-.now{fill:var(--acc);opacity:.1}
+.g-bar{fill:var(--mk)}.g-zero{fill:var(--soft);opacity:.45}.g-held{fill:var(--warn)}.g-bg{fill:var(--chip)}
+.cell{cursor:pointer}.cell.fut{cursor:default}.cell:hover rect.c{stroke:var(--ink);stroke-width:1.5}.cell.sel rect.c{stroke:var(--ink);stroke-width:2}.fut{opacity:.22}
+.now{fill:var(--ink);opacity:.09}
 #ftip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.35;padding:6px 9px;border-radius:5px;display:none;z-index:30;max-width:300px;white-space:pre-line}
-.playb{border:1px solid var(--rule);background:none;border-radius:6px;width:34px;height:30px;cursor:pointer}
-.life text{font-size:11px}.life .seg{fill:var(--acc)}.life .lane{fill:var(--chip)}
+.viz [tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.playb{border:1px solid var(--rule);background:none;border-radius:6px;min-width:34px;height:30px;padding:0 10px;cursor:pointer;font:inherit;font-size:13px;color:inherit;white-space:nowrap}
+.life text{font-size:11px}.life .seg{fill:var(--mk)}.life .lane{fill:var(--chip)}
 @media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:6px}nav button{width:auto;flex:none;gap:8px}nav .sep{display:none}.tlrow{grid-template-columns:110px 1fr}.clock{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 </style>
 </head>
 <body>
 <header><div><h1 id="title"></h1><p id="subtitle"></p></div>
-<div class="clock"><label for="asof">What we knew on</label><input type="range" id="asof" min="0" max="0" step="1"><b id="asofLabel"></b><button class="playb" id="play" title="Replay recorded time" aria-label="Replay recorded time">▶</button></div></header>
+<div class="clock"><label for="asof">What we knew on</label><input type="range" id="asof" min="0" max="0" step="1"><b id="asofLabel"></b><button class="playb" id="play" title="Replay recorded time from the first load">▶ Build it in front of me</button></div></header>
 <div class="layout"><nav id="nav"></nav><main id="main"></main></div>
 <aside class="drawer" id="drawer" aria-hidden="true"><button class="x" id="closeD" aria-label="Close">×</button><div id="dbody"></div></aside>
 <div class="pending" id="pending"></div>
@@ -234,15 +236,19 @@ const FLOWS=[...new Set(DATA.rules.map(r=>r.attr))].flatMap(workflows);
 let FSEL=null,CSEL=null;const DOTPOS={};
 function flowModel(w,i){const inW=s=>w.states.includes(s);
  const cross=crossings(w.attr,T).filter(c=>inW(c.from)&&inW(c.to));
- const held=DATA.holds.filter(h=>h.attr==w.attr&&h.held_at<=T&&h.code!='HOLD-CONFLICT').map(h=>({...h,from:valAt(h.entity,w.attr,h.held_at),to:h.value})).filter(h=>inW(h.from));
+ /* every hold on this field belongs to exactly one map: its from-state's, else its to-state's, else the field's first */
+ const sibs=FLOWS.filter(f=>f.attr==w.attr),home=h=>sibs.find(f=>f.states.includes(h.from))||sibs.find(f=>f.states.includes(h.to))||sibs[0];
+ const held=DATA.holds.filter(h=>h.attr==w.attr&&h.held_at<=T).map(h=>({...h,from:valAt(h.entity,w.attr,h.held_at),to:h.value})).filter(h=>home(h)==w);
  const arcs={};const arc=(f,t)=>arcs[f+'→'+t]??={from:f,to:t,n:[],held:[],rule:null};
  for(const r of w.rules)if(r.from!='*'&&r.to!='*')arc(r.from,r.to).rule=r;
  for(const c of cross){const a=arc(c.from,c.to);a.n.push(c);a.rule??=w.rules.find(r=>(r.from=='*'||r.from==c.from)&&(r.to=='*'||r.to==c.to))||null}
- const stubs=[];for(const h of held){if(inW(h.to)){const a=arc(h.from,h.to);a.held.push(h);a.rule??=w.rules.find(r=>(r.from=='*'||r.from==h.from)&&(r.to=='*'||r.to==h.to))||null}else stubs.push(h)}
+ /* only a change the rules themselves bounced is drawn on its arc; every other hold is a stub with its own reason */
+ const stubs=[];for(const h of held){if(h.code=='HOLD-TRANSITION'&&!/^waits with/.test(h.reason)&&inW(h.from)&&inW(h.to)&&h.from!=h.to){const a=arc(h.from,h.to);a.held.push(h);a.rule??=w.rules.find(r=>(r.from=='*'||r.from==h.from)&&(r.to=='*'||r.to==h.to))||null}else stubs.push({...h,at:inW(h.from)?h.from:inW(h.to)?h.to:w.states[0]})}
  const here=Object.fromEntries(w.states.map(s=>[s,[]]));for(const e of Object.values(S.ents))if(here[e[w.attr]]&&!e.id.startsWith('term:'))here[e[w.attr]].push(e);
- const heldIds=new Set(held.map(h=>h.entity));
+ const heldIds=new Set(held.filter(h=>!DATA.store.some(r=>r.entity==h.entity&&r.attr==w.attr&&r.learned_at>h.held_at&&r.learned_at<=T)).map(h=>h.entity));
+ const named=new Set(sibs.flatMap(f=>f.states)),lost=sibs[0]==w?Object.values(S.ents).filter(e=>!e.id.startsWith('term:')&&e[w.attr]!=null&&e[w.attr]!==''&&!named.has(e[w.attr])):[];
  const kinds=[...new Set(DATA.store.filter(r=>r.attr==w.attr&&plain(r)&&inW(r.value)).map(r=>(S.ents[r.entity]||{}).kind).filter(Boolean))];
- return{i,w,kinds,arcs:Object.values(arcs),stubs,here,heldIds,wild:w.rules.filter(r=>r.from=='*'),nCross:cross.length,nHeld:held.length}}
+ return{i,w,kinds,arcs:Object.values(arcs),stubs,here,heldIds,lost,wild:w.rules.filter(r=>r.from=='*'&&r.to!='*'),toAny:w.rules.filter(r=>r.to=='*'&&r.from!='*'),nCross:cross.length,nHeld:held.length}}
 function flowSVG(m,W){const st=m.w.states,n=st.length,pad=14,gap=(W-2*pad)/n,bw=Math.min(180,gap-16),cols=Math.max(3,Math.floor((bw-14)/11));
  const fit=Math.floor((bw-40)/6.9),wrap=s=>{if(s.length<=fit)return[s];const k=s.lastIndexOf(' ',fit);return k<1?[s.slice(0,fit-1)+'…']:[s.slice(0,k),s.length-k-1>fit?s.slice(k+1,k+fit)+'…':s.slice(k+1)]};
  const names=Object.fromEntries(st.map(s=>[s,wrap(s)])),hh=st.some(s=>names[s].length>1)?44:30;
@@ -258,19 +264,21 @@ function flowSVG(m,W){const st=m.w.states,n=st.length,pad=14,gap=(W-2*pad)/n,bw=
  for(const a of drawn){const f=isF(a),x1=slot(a,0),x2=slot(a,1),y=f?y0:y1,sg=f?-1:1,ky=y+sg*lift(a)*2,mx=(x1+x2)/2,my=(y+ky)/2,k=a.from+'→'+a.to;
   const w=a.n.length?1.5+6*Math.sqrt(a.n.length/maxN):1.2,sel=FSEL&&FSEL.i==m.i&&FSEL.k==k,cls=a.n.length?'':' unused',real=a.rule||a.n.length;
   const tip=`${a.from} → ${a.to}\n${a.n.length} change${a.n.length==1?'':'s'} so far`+(a.rule?(a.rule.requires?`\nNeeds: ${a.rule.message||a.rule.requires}`:'\nAllowed, no conditions'):'\nNo rule allows this')+(a.held.length?`\n${a.held.length} held at the gate`:'');
-  s+=`<g class="a${sel?' sel':''}" data-arc="${m.i}|${esc(k)}" data-tip="${esc(tip)}" style="--w:${w}">`;
-  if(real)s+=`<path class="arc${cls}" d="M${x1},${y}Q${mx},${ky} ${x2},${y+sg*5}" stroke-width="${w}"/><path d="M${x2-5},${y+sg*8}h10L${x2},${y}z" fill="${a.n.length?'var(--acc)':'var(--soft)'}"/>`;
-  if(a.held.length){const t=real?.3:.5,hx1=x1+(real?(x1<x2?-7:7):0),px=(1-t)*(1-t)*hx1+2*t*(1-t)*mx+t*t*x2,py=(1-t)*(1-t)*y+2*t*(1-t)*ky+t*t*y,qx=hx1+(mx-hx1)*t,qy=y+(ky-y)*t,lx=x1<x2?px-9:px+9;
-   s+=`<path class="arc heldA" d="M${hx1},${y}Q${qx},${qy} ${px},${py}" stroke-width="2"/><path class="xm" d="M${px-5},${py-5}l10,10M${px+5},${py-5}l-10,10"/><text x="${lx}" y="${py+4}" text-anchor="${x1<x2?'end':'start'}">${a.held.length} held</text>`}
+  s+=`<g class="a${sel?' sel':''}" tabindex="0" role="button" aria-label="${esc(tip)}" data-arc="${m.i}|${esc(k)}" data-tip="${esc(tip)}" style="--w:${w}">`;
+  if(real)s+=`<path class="arc${cls}" d="M${x1},${y}Q${mx},${ky} ${x2},${y+sg*5}" stroke-width="${w}"/><path d="M${x2-5},${y+sg*8}h10L${x2},${y}z" fill="${a.n.length?'var(--mk)':'var(--soft)'}"/>`;
+  if(a.held.length){const t=real?.3:.5,hx1=x1+(real?(x1<x2?-7:7):0),px=(1-t)*(1-t)*hx1+2*t*(1-t)*mx+t*t*x2,py=(1-t)*(1-t)*y+2*t*(1-t)*ky+t*t*y,qx=hx1+(mx-hx1)*t,qy=y+(ky-y)*t,lx=x1<x2?px+9:px-9;
+   s+=`<path class="arc heldA" d="M${hx1},${y}Q${qx},${qy} ${px},${py}" stroke-width="2"/><path class="xm" d="M${px-5},${py-5}l10,10M${px+5},${py-5}l-10,10"/><text x="${lx}" y="${py+4}" text-anchor="${x1<x2?'start':'end'}">${a.held.length} held</text>`}
   if(real){if(a.rule&&a.rule.requires)s+=`<path class="lock" d="M${mx},${my-6}l6,6l-6,6l-6,-6z"/>`;
    if(a.n.length)s+=`<text x="${mx}" y="${f?my-11:my+21}" text-anchor="middle">${a.n.length}</text>`}
   s+=`<path class="hit" d="M${x1},${y}Q${mx},${ky} ${x2},${y}"/></g>`}
- m.stubs.forEach((h,j)=>{const x=cx(h.from)-bw*.3+j*14,y=y0;s+=`<g data-tip="${esc(`${nameOf(h.entity)}: ${h.from} → ${h.value}\nHeld (${h.code}): ${h.reason}`)}" data-e="${esc(h.entity)}" style="cursor:pointer"><path class="arc heldA" d="M${x},${y}l-8,-26" stroke-width="2"/><path class="xm" d="M${x-13},${y-31}l10,10M${x-3},${y-31}l-10,10"/><text x="${x+2}" y="${y-30}" class="s">${esc(h.value)}</text></g>`});
+ const sj={};m.stubs.forEach(h=>{const j=sj[h.at]=(sj[h.at]??-1)+1,x=cx(h.at)-bw*.3+j*14,y=y0;s+=`<g tabindex="0" role="button" data-tip="${esc(`${nameOf(h.entity)}: ${h.from===undefined?'(first value)':h.from} → ${h.value}\nHeld (${h.code}): ${h.reason}`)}" data-e="${esc(h.entity)}" style="cursor:pointer"><path class="arc heldA" d="M${x},${y}l-8,-26" stroke-width="2"/><path class="xm" d="M${x-13},${y-31}l10,10M${x-3},${y-31}l-10,10"/><text x="${x+2}" y="${y-30}" class="s">${esc(h.value)}</text></g>`});
  for(const w0 of m.wild){const x=cx(w0.to)+bw*.38,n0=m.arcs.filter(a=>a.to==w0.to&&a.rule==w0).reduce((t,a)=>t+a.n.length,0);
   s+=`<g data-tip="${esc(`Any state → ${w0.to}`+(w0.requires?`\nNeeds: ${w0.message||w0.requires}`:'\nAllowed, no conditions')+`\n${n0} change${n0==1?'':'s'} so far`)}"><path class="arc unused" d="M${x},${y0-18}v18" stroke-width="1.2"/><text x="${x}" y="${y0-22}" text-anchor="middle" class="s">from any</text></g>`}
+ for(const w0 of m.toAny){const x=cx(w0.from)-bw*.38,n0=m.arcs.filter(a=>a.from==w0.from&&a.rule==w0).reduce((t,a)=>t+a.n.length,0);
+  s+=`<g data-tip="${esc(`${w0.from} → any state`+(w0.requires?`\nNeeds: ${w0.message||w0.requires}`:'\nAllowed, no conditions')+`\n${n0} change${n0==1?'':'s'} so far`)}"><path class="arc unused" d="M${x},${y0-18}v18" stroke-width="1.2"/><text x="${x}" y="${y0-22}" text-anchor="middle" class="s">to any</text></g>`}
  for(const name of st){const x=cx(name)-bw/2,es=m.here[name];
   s+=`<g class="node" data-tip="${esc(`${name}: ${es.length} here on ${tAt(T)}`)}"><rect x="${x}" y="${y0}" width="${bw}" height="${nh}" rx="8"/>${names[name].map((l,k)=>`<text x="${x+10}" y="${y0+19+k*14}" font-weight="600">${esc(l)}</text>`).join('')}<text x="${x+bw-10}" y="${y0+19}" text-anchor="end" class="s">${es.length}</text></g>`;
-  es.forEach((e,j)=>{const dx=x+13+(j%cols)*11,dy=y0+hh+8+Math.floor(j/cols)*11;s+=`<circle class="dot${m.heldIds.has(e.id)?' h':''}" r="4.2" cx="${dx}" cy="${dy}" data-e="${esc(e.id)}" data-k="${m.i}|${esc(e.id)}" data-tip="${esc(nameOf(e.id)+(m.heldIds.has(e.id)?'\nhas a change held at the gate':''))}"/>`})}
+  es.forEach((e,j)=>{const dx=x+13+(j%cols)*11,dy=y0+hh+8+Math.floor(j/cols)*11;s+=`<circle class="dot${m.heldIds.has(e.id)?' h':''}" r="4.2" cx="${dx}" cy="${dy}" data-e="${esc(e.id)}" data-k="${m.i}|${esc(e.id)}" data-tip="${esc(nameOf(e.id)+(m.heldIds.has(e.id)?'\nhas a change held at the gate, still waiting':''))}" tabindex="0" role="button" aria-label="${esc(nameOf(e.id))}"/>`})}
  return s+'</svg>'}
 function flowDetail(m){if(!FSEL||FSEL.i!=m.i)return'';const a=m.arcs.find(x=>x.from+'→'+x.to==FSEL.k);if(!a)return'';
  return `<div class="verdict"><b>${esc(a.from)} → ${esc(a.to)}</b>: ${a.rule?(a.rule.requires?'allowed when '+esc(a.rule.message||a.rule.requires)+` <code>${esc(a.rule.requires)}</code>`:'allowed, no conditions'):'no rule allows this'}
@@ -285,7 +293,7 @@ function fieldGlyph(d,ents){const W=190,H=30,vals=ents.map(e=>e[d.attr]).filter(
  const dom=allowed(d.attr);
  if(d.type=='code'&&dom.length){const out=DATA.holds.filter(h=>h.attr==d.attr&&h.code=='HOLD-UNKNOWN-CODE'&&h.held_at<=T);const used=dom.filter(v=>vals.includes(v)).length;
   return bars([...dom.map(v=>({l:v,n:vals.filter(x=>x==v).length})),...[...new Set(out.map(h=>h.value))].map(v=>({l:`'${v}' (outside the domain, held)`,n:out.filter(h=>h.value==v).length,held:1}))],`${used} of ${dom.length} allowed values in use`)}
- const nums=d.type=='date'?vals.map(v=>realDate(v)).filter(v=>!isNaN(v)):['integer','decimal'].includes(d.type)?vals.map(Number).filter(v=>!isNaN(v)):null;
+ const nums=d.type=='date'?vals.map(v=>realDate(v)).filter(v=>!isNaN(v)):['integer','decimal'].includes(d.type)?vals.map(Number).filter(isFinite):null;
  if(nums&&nums.length){const lo=Math.min(...nums),hi=Math.max(...nums),k=12,f=v=>d.type=='date'?new Date(v).toISOString().slice(0,10):fmt(Math.round(v*100)/100);
   if(lo==hi)return{svg:'',note:`always ${f(lo)}`};const bins=Array.from({length:k},(_,i)=>({l:f(lo+(hi-lo)*i/k)+' to '+f(lo+(hi-lo)*(i+1)/k),n:0}));
   for(const v of nums)bins[Math.min(k-1,Math.floor((v-lo)/(hi-lo)*k))].n++;return bars(bins,`${f(lo)} to ${f(hi)}`)}
@@ -299,10 +307,10 @@ function fieldRows(){const ents=Object.values(S.ents),live=DATA.store.filter(r=>
   const ch=TIMES.map(()=>0);let n=0;for(const r of live)if(r.attr==d.attr){ch[tix[r.learned_at]]++;n++}
   const g=fieldGlyph(d,of),mxc=Math.max(1,...ch.slice(1)),cw=Math.max(2,Math.min(6,120/TIMES.length));
   return `<tr><td><b>${esc(d.attr)}</b><small>${esc(d.meaning)}</small></td><td>${esc(d.type)}${d.unit?' ('+esc(d.unit)+')':''}<small>${esc(d.owner||'')}</small></td>
-  <td>${g.svg}<small>${esc(g.note)}</small></td>
+  <td>${g.svg}<small>${esc(g.note)}${d.type=='code'&&allowed(d.attr).length?': '+esc(allowed(d.attr).join(', ')):''}</small></td>
   <td>${of.length?`<svg width="70" height="10" role="img" aria-label="${has.length} of ${of.length} filled" data-tip="${has.length} of ${of.length} ${esc([...kinds].join(', '))} rows have it${d.blank_meaning?'\nA blank means: '+esc(d.blank_meaning):''}"><rect class="g-bg" width="70" height="6" y="2" rx="3"/><rect class="g-bar" width="${70*has.length/of.length}" height="6" y="2" rx="3"/></svg><small>${has.length} of ${of.length}</small>`:''}</td>
   <td>${cur.length?`<svg width="90" height="10" role="img" aria-label="sources">${(()=>{let x=0;return Object.entries(mix).sort((a,b)=>b[1]-a[1]).map(([f,c])=>{const w=90*c/cur.length,r=`<rect x="${x}" y="2" width="${Math.max(1,w-1)}" height="6" rx="1.5" fill="${f=='Other sources'?'#8f8f9c':FAMCOL[f]}" data-tip="${esc(f)}: ${c}"/>`;x+=w;return r}).join('')})()}</svg>`:''}${prop?`<small><span class="pill prop">${prop} proposed</span></small>`:''}</td>
-  <td><svg width="${cw*TIMES.length}" height="22" role="img" aria-label="${n} recorded values" data-tip="${n} values recorded so far, ${ch[0]} in the first load\nBars: changes at each later recorded time">${ch.map((c,i)=>i&&c&&i<=nowI?`<rect class="g-bar" x="${i*cw}" y="${22-Math.max(2,20*c/mxc)}" width="${cw-1}" height="${Math.max(2,20*c/mxc)}"/>`:'').join('')}<rect class="g-zero" x="0" y="21" width="${cw*TIMES.length}" height="1"/></svg></td>
+  <td><svg width="${cw*TIMES.length}" height="22" role="img" aria-label="${n} recorded values" data-tip="${n} values recorded so far, ${ch[0]} in the first load\nBars: values recorded at each later time, scaled to this field's busiest">${ch.map((c,i)=>i&&c&&i<=nowI?`<rect class="g-bar" x="${i*cw}" y="${22-Math.max(2,20*c/mxc)}" width="${cw-1}" height="${Math.max(2,20*c/mxc)}"/>`:'').join('')}<rect class="g-zero" x="0" y="21" width="${cw*TIMES.length}" height="1"/></svg></td>
   <td>${held?`<span class="pill held">${held} held</span>`:''}</td></tr>`}).join('')}
 /* every recorded change as a mark: fields down, recorded time across */
 function changeMatrix(){const rows=DATA.store.filter(plain),links=DATA.store.filter(r=>!plain(r)&&r.attr=='kind'),tix=Object.fromEntries(TIMES.map((t,i)=>[t,i]));
@@ -317,8 +325,8 @@ function changeMatrix(){const rows=DATA.store.filter(plain),links=DATA.store.fil
  lanes.forEach((a,j)=>{const y=top+j*chh;s+=`<text x="${L-8}" y="${y+13}" text-anchor="end" ${CSEL&&CSEL.a==a?'font-weight="700"':''}>${esc(a.length>18?a.slice(0,17)+'…':a)}</text><line x1="${L}" x2="${W-8}" y1="${y+chh}" y2="${y+chh}" stroke="var(--rule)" stroke-width=".5"/>`;
   TIMES.forEach((t,i)=>{const c=cell[a+'|'+t],h=hold[a+'|'+t];if(!c&&!h)return;const x=L+i*cw+cw/2,cy=y+chh/2,sel=CSEL&&CSEL.a==a&&CSEL.t==t;
    const f=c?Object.entries(c.f).sort((p,q)=>q[1]-p[1])[0][0]:'',side=c?Math.max(4,Math.min(chh-4,cw-4)*Math.sqrt(Math.min(1,c.n/mx))):0;
-   s+=`<g class="cell${i>nowI?' fut':''}${sel?' sel':''}" data-cell="${esc(a)}|${esc(t)}" data-tip="${esc(`${a}, ${tAt(t)}\n`+(c?`${c.n} value${c.n==1?'':'s'} recorded`+Object.entries(c.f).map(([k,v])=>`\n  ${k}: ${v}`).join('')+(c.p?`\n  ${c.p} proposed, waiting for a person`:''):'')+(h?`\n${h.length} held at the gate`:''))}"><rect x="${L+i*cw}" y="${y}" width="${cw}" height="${chh}" fill="transparent"/>`+
-    (c?`<rect class="c" x="${x-side/2}" y="${cy-side/2}" width="${side}" height="${side}" rx="2" fill="${f=='Other sources'?'#8f8f9c':FAMCOL[f]}" ${c.p==c.n?'fill-opacity=".25" stroke="'+(FAMCOL[f]||'#8f8f9c')+'" stroke-dasharray="2 2"':''}/>`:'')+
+   s+=`<g class="cell${i>nowI?' fut':''}${sel?' sel':''}" ${i>nowI?'':'tabindex="0" role="button"'} data-cell="${esc(a)}|${esc(t)}" data-tip="${esc(`${a}, ${tAt(t)}\n`+(c?`${c.n} value${c.n==1?'':'s'} recorded`+Object.entries(c.f).map(([k,v])=>`\n  ${k}: ${v}`).join('')+(c.p?`\n  ${c.p} proposed, waiting for a person`:''):'')+(h?`\n${h.length} held at the gate`:''))}"><rect x="${L+i*cw}" y="${y}" width="${cw}" height="${chh}" fill="transparent"/>`+
+    (c?`<rect class="c" x="${x-side/2}" y="${cy-side/2}" width="${side}" height="${side}" rx="2" fill="${f=='Other sources'?'#8f8f9c':FAMCOL[f]}" ${c.p==c.n?'fill-opacity=".25" stroke="'+(FAMCOL[f]||'#8f8f9c')+'" stroke-dasharray="2 2"':c.p?'stroke="var(--ink)" stroke-dasharray="2 2"':''}/>${i==0&&c.n>mx?`<path d="M${x+side/2-1},${cy-side/2-3}v6M${x+side/2-4},${cy-side/2}h6" stroke="var(--ink)" stroke-width="1.5"/>`:''}`:'')+
     (h?`<path class="xm" stroke-width="2" d="M${x-4},${cy-4}l8,8M${x+4},${cy-4}l-8,8"/>`:'')+'</g>'})});
  return s+'</svg>'}
 /* one item's life: a lane per field that changed, segments across recorded time */
@@ -328,7 +336,7 @@ function lifeStrip(id){const rs=DATA.store.filter(r=>r.entity==id&&r.learned_at<
  let s=`<svg class="life" width="100%" viewBox="0 0 ${W} ${lanes.length*lh+18}" role="img" aria-label="How this item changed over recorded time">`;
  lanes.forEach((a,j)=>{const y=j*lh;s+=`<text x="${L-6}" y="${y+14}" text-anchor="end" class="s">${esc(label(a).slice(0,14))}</text><rect class="lane" x="${L}" y="${y+3}" width="${W-L-4}" height="${lh-6}" rx="3"/>`;
   (by[a]||[]).forEach((r,k,arr)=>{const a0=x(TIMES.indexOf(r.learned_at)),a1=x(k+1<arr.length?TIMES.indexOf(arr[k+1].learned_at):i1),w=Math.max(2,a1-a0-2),v=String(show(a,r.value));
-   s+=`<g data-tip="${esc(`${label(a)} = ${v}\nfrom ${tAt(r.learned_at)}\n${r.source} (${r.origin}, ${r.approval})`)}"><rect class="seg" x="${a0}" y="${y+3}" width="${w}" height="${lh-6}" rx="3" fill-opacity="${r.approval=='proposed'?.3:k%2?.55:.85}"/>${v.length*6.4<w-6?`<text x="${a0+5}" y="${y+15}" style="fill:#fff">${esc(v)}</text>`:''}</g>`});
+   s+=`<g data-tip="${esc(`${label(a)} = ${v}\nfrom ${tAt(r.learned_at)}\n${r.source} (${r.origin}, ${r.approval})`)}"><rect class="seg" x="${a0}" y="${y+3}" width="${w}" height="${lh-6}" rx="3" fill-opacity="${r.approval=='proposed'?.3:.85}"/>${v.length*6.4<w-6?`<text x="${a0+5}" y="${y+15}" style="fill:#fff">${esc(v)}</text>`:''}</g>`});
   hs.filter(h=>h.attr==a).forEach(h=>{const hx=x(TIMES.indexOf(h.held_at)+.5),hy=y+lh/2;s+=`<g data-tip="${esc(`Held: ${label(a)} → ${h.value}\n${h.reason}`)}"><circle cx="${hx}" cy="${hy}" r="8" fill="var(--panel)"/><path class="xm" d="M${hx-4},${hy-4}l8,8M${hx+4},${hy-4}l-8,8"/></g>`})});
  return s+`<text class="s" x="${L}" y="${lanes.length*lh+13}">${esc(TIMES[i0].slice(5,10))}</text><text class="s" x="${W-4}" y="${lanes.length*lh+13}" text-anchor="end">${esc(T.slice(5,10))}</text></svg>`}
 const ftip=$('ftip');document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){ftip.style.display='none';return}
@@ -376,19 +384,19 @@ function drawTrend(v){const s=$('svg');if(!s)return;const pts=trendData(v);const
 const B={
 _flow(){const W=Math.max(640,($('main').clientWidth||900)-60);
  return `<p class="sub">Drawn from rules.csv and the store, nothing else. Each box is a state and each dot is one item in it now. A line is a rule; its width is how many changes have followed it. Drag the clock, or press ▶, and the dots move.</p>
- <div class="legend"><span><svg width="26" height="10"><path class="arc" d="M1,5h24" stroke-width="4"/></svg>rule in use</span><span><svg width="26" height="10"><path class="arc unused" d="M1,5h24" stroke-width="1.2"/></svg>allowed, not used yet</span><span><svg width="14" height="14"><path class="lock" d="M7,1l6,6l-6,6l-6,-6z"/></svg>has a condition</span><span><svg width="34" height="12"><path class="arc heldA" d="M1,6h18" stroke-width="2"/><path class="xm" d="M23,2l8,8M31,2l-8,8"/></svg>held at the gate</span><span><svg width="12" height="12"><circle class="dot h" r="4.2" cx="6" cy="6"/></svg>item with a held change</span></div>`+
- FLOWS.map((w,i)=>{const m=flowModel(w,i);return `<div class="viz"><h3>${esc(m.kinds.join(', '))} ${esc(label(w.attr))}: ${esc(w.states[0])} to ${esc(w.states[w.states.length-1])} <span class="sub" style="font-weight:400">· ${m.nCross} change${m.nCross==1?'':'s'} followed the rules${m.nHeld?`, ${m.nHeld} held`:''}</span></h3>${flowSVG(m,W)}${flowDetail(m)}</div>
+ <div class="legend"><span><svg width="26" height="10"><path class="arc" d="M1,5h24" stroke-width="4"/></svg>rule in use</span><span><svg width="26" height="10"><path class="arc unused" d="M1,5h24" stroke-width="1.2"/></svg>allowed, not used yet</span><span><svg width="14" height="14"><path class="lock" d="M7,1l6,6l-6,6l-6,-6z"/></svg>has a condition</span><span><svg width="34" height="12"><path class="arc heldA" d="M1,6h18" stroke-width="2"/><path class="xm" d="M23,2l8,8M31,2l-8,8"/></svg>held at the gate</span><span><svg width="12" height="12"><circle class="dot h" r="4.2" cx="6" cy="6"/></svg>item with a change still held</span></div>`+
+ FLOWS.map((w,i)=>{const m=flowModel(w,i);return `<div class="viz"><h3>${esc(m.kinds.join(', '))} ${esc(label(w.attr))}: ${w.states.length} states <span class="sub" style="font-weight:400">· ${m.nCross} change${m.nCross==1?'':'s'} followed the rules${m.nHeld?`, ${m.nHeld} held`:''}</span></h3>${flowSVG(m,W)}${m.lost.length?`<p class="sub">${m.lost.length} item${m.lost.length==1?' is':'s are'} in a state no rule names (${esc([...new Set(m.lost.map(e=>e[w.attr]))].join(', '))}), so ${m.lost.length==1?'it has':'they have'} no box here.</p>`:''}${flowDetail(m)}</div>
  <details><summary class="sub" style="cursor:pointer">The same rules as a table</summary><table><thead><tr><th>From</th><th>To</th><th>Needs</th><th class="n">Changes</th><th class="n">Held</th></tr></thead><tbody>${m.arcs.map(a=>`<tr><td>${esc(a.from)}</td><td>${esc(a.to)}</td><td>${esc(a.rule?(a.rule.message||a.rule.requires||''):'no rule')}</td><td class="n">${a.n.length}</td><td class="n">${a.held.length||''}</td></tr>`).join('')}</tbody></table></details>`}).join('')},
-_feed(){const all=DATA.store.filter(r=>r.learned_at<=T&&!r.entity.startsWith('edge:')).sort((a,b)=>b.learned_at.localeCompare(a.learned_at)||b.id-a.id);
+_feed(){if(CSEL&&CSEL.t>T)CSEL=null;const all=DATA.store.filter(r=>r.learned_at<=T&&!r.entity.startsWith('edge:')).sort((a,b)=>b.learned_at.localeCompare(a.learned_at)||b.id-a.id);
  const pick=CSEL?DATA.store.filter(r=>r.learned_at==CSEL.t&&(CSEL.a=='links'?!plain(r)&&r.attr=='kind':plain(r)&&r.attr==CSEL.a)):null,rows=(pick||all).slice(0,80);
- return `<p class="sub">Every value the store has recorded, as a mark: fields down, recorded time across. A square's size is how many values arrived and its colour is where most came from; a dashed square is still only proposed; a red cross was held at the gate. Click a mark for its rows.</p><div class="viz">${changeMatrix()}${famLegend()}</div>
+ return `<p class="sub">Every value the store has recorded, as a mark: fields down, recorded time across. A square's size is how many values arrived and its colour is where most came from; a dashed square is still only proposed (a dashed outline: partly); the first load is drawn at the largest size and marked + where it is bigger than every later batch; a red cross was held at the gate. Click a mark for its rows.</p><div class="viz">${changeMatrix()}${famLegend()}</div>
  <h3 style="font-size:14px">${pick?`${esc(CSEL.a)} on ${esc(tAt(CSEL.t))}: ${pick.length} value${pick.length==1?'':'s'} <button class="btn ghost" id="cclear" style="min-height:0;padding:2px 8px;margin-left:8px">Show all</button>`:`Latest ${rows.length} of ${all.length}`}</h3>`+
  (pick?DATA.holds.filter(h=>h.attr==CSEL.a&&h.held_at==CSEL.t).map(h=>`<div class="verdict bad" data-e="${esc(h.entity)}" style="cursor:pointer"><b>Held</b> ${esc(nameOf(h.entity))} → ${esc(h.value)}: ${esc(h.reason)}</div>`).join(''):'')+
  `<ul class="feed">${rows.map(r=>`<li><b data-e="${esc(plain(r)?r.entity:valAt(r.entity,'from',T))}" style="cursor:pointer">${esc(plain(r)?nameOf(r.entity):nameOf(valAt(r.entity,'from',T)))}</b>: ${plain(r)?esc(label(r.attr))+' → '+esc(show(r.attr,r.value)):esc(r.value)+' → '+esc(nameOf(valAt(r.entity,'to',T)))} <span class="meta" style="display:inline-flex"><span class="pill"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:${famCol(r.source)}"></i>${esc(r.source)}</span><span class="pill">${esc(r.origin)}</span>${r.approval=='proposed'?'<span class="pill prop">proposed</span>':''}<span>${esc(r.learned_at.replace('T',' '))}</span></span></li>`).join('')}</ul>`},
 _holds(){const hs=DATA.holds.filter(h=>h.held_at<=T);if(!hs.length)return'<p class="sub">Nothing held at this point in time.</p>';
  return `<p class="sub">Held rows never reached the store. Each waits for a decision, with its reason and source row.</p><table><thead><tr><th>Code</th><th>Item</th><th>Field</th><th>Value</th><th>Reason</th><th>Source row</th></tr></thead><tbody>${hs.map(h=>`<tr class="click" data-e="${esc(h.entity)}"><td><span class="pill held">${esc(h.code)}</span></td><td>${esc(nameOf(h.entity))}</td><td>${esc(label(h.attr))}</td><td>${esc(h.value)}</td><td>${esc(h.reason)}</td><td>${esc(h.source_row)}</td></tr>`).join('')}</tbody></table>`},
 _dict(){return `<p class="sub">The gate. A value enters only if its field is defined here. Each field is drawn from its own rows as they stood on ${esc(tAt(T))}: what its values look like, how complete it is, where it comes from and when it changes.</p>
- <div style="overflow-x:auto"><table class="glyph"><thead><tr><th>Field</th><th>Type, owner</th><th>Values</th><th>Filled</th><th>Sources</th><th>Changes over time</th><th></th></tr></thead><tbody>${fieldRows()}</tbody></table></div>${famLegend()}
+ <div style="overflow-x:auto"><table class="glyph"><thead><tr><th>Field</th><th>Type, owner</th><th>Values</th><th>Filled</th><th>Sources</th><th>Values recorded over time</th><th></th></tr></thead><tbody>${fieldRows()}</tbody></table></div>${famLegend()}
  ${FLOWS.length?`<p class="sub" style="margin-top:14px">The rules are drawn as a map under <a href="#flow" id="toflow">Rules, drawn</a>.</p>`:''}
  <h2 style="margin-top:18px">Computed fields</h2><table><thead><tr><th>On</th><th>Field</th><th>Expression</th></tr></thead><tbody>${DATA.computed.map(c=>`<tr><td>${esc(c.kind)}</td><td>${esc(c.label)}</td><td><code>${esc(c.expr)}</code></td></tr>`).join('')}</tbody></table>`},
 _receipts(){return `<p class="sub">Every batch crossed the kernel's gate as one all-or-nothing unit. ${DATA.batches.length} batches.</p><table><thead><tr><th>Batch</th><th>Learned</th><th class="n">Admitted</th><th class="n">Held</th></tr></thead><tbody>${DATA.batches.map(b=>`<tr><td>${esc(b.batch)}</td><td>${esc(b.learned_at.replace('T',' '))}</td><td class="n">${b.admitted}</td><td class="n">${b.held}</td></tr>`).join('')}</tbody></table>`}
@@ -399,10 +407,12 @@ function rerender(){S=stateAt(T);nav();const v=DATA.views.find(x=>x.id==VIEW);co
  const q=$('q');if(q){q.oninput=()=>{SORT.q=q.value;const pos=q.selectionStart;rerender();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}}
  if($('drawer').classList.contains('open'))openD($('drawer').dataset.e)}
 $('main').addEventListener('click',e=>{const ar=e.target.closest('[data-arc]');if(ar){const[i,k]=ar.dataset.arc.split('|');FSEL=FSEL&&FSEL.i==+i&&FSEL.k==k?null:{i:+i,k};rerender();return}
- const ce=e.target.closest('[data-cell]');if(ce){const[a,t]=ce.dataset.cell.split('|');CSEL=CSEL&&CSEL.a==a&&CSEL.t==t?null:{a,t};rerender();return}
+ const ce=e.target.closest('[data-cell]:not(.fut)');if(ce){const[a,t]=ce.dataset.cell.split('|');CSEL=CSEL&&CSEL.a==a&&CSEL.t==t?null:{a,t};rerender();return}
  const th=e.target.closest('th[data-sort]');if(th){const c=th.dataset.sort,cur=SORT[VIEW];SORT[VIEW]={c,d:cur&&cur.c==c?-cur.d:1};rerender();return}
  const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)});
-$('main').addEventListener('keydown',e=>{if(e.key=='Enter'){const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)}});
+$('main').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){const t=e.target.closest('[data-arc],[data-cell],[data-e]');if(t){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return;const b=t.getBoundingClientRect();ftip.textContent=t.dataset.tip;ftip.style.display='block';ftip.style.left=Math.max(4,Math.min(b.left,innerWidth-ftip.offsetWidth-6))+'px';ftip.style.top=Math.min(b.bottom+8,innerHeight-ftip.offsetHeight-6)+'px'});document.addEventListener('focusout',()=>ftip.style.display='none');
+document.addEventListener('touchstart',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){ftip.style.display='none';return}const b=t.getBoundingClientRect();ftip.textContent=t.dataset.tip;ftip.style.display='block';ftip.style.left=Math.max(4,Math.min(b.left,innerWidth-ftip.offsetWidth-6))+'px';ftip.style.top=Math.min(b.bottom+8,innerHeight-ftip.offsetHeight-6)+'px'},{passive:true});
 let DRAG=null;$('main').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){DRAG=c.dataset.e;e.dataTransfer.setData('text/plain',DRAG)}});
 $('main').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&DRAG){e.preventDefault();c.classList.add('over')}});
 $('main').addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c)c.classList.remove('over')});
@@ -433,8 +443,8 @@ window.rowappState=()=>S;window.rowappDrawn=()=>FLOWS.map((w,i)=>{const m=flowMo
 const sl=$('asof');sl.max=TIMES.length-1;sl.value=TIMES.length-1;
 const setT=()=>{T=TIMES[+sl.value];$('asofLabel').textContent=T.replace('T',' ')+(+sl.value==TIMES.length-1?' (now)':'');rerender()};
 sl.oninput=setT;
-let PLAY=null;const stop=()=>{clearInterval(PLAY);PLAY=null;$('play').textContent='▶'};
-$('play').onclick=()=>{if(PLAY)return stop();if(+sl.value>=TIMES.length-1)sl.value=0;else sl.value=+sl.value+1;setT();$('play').textContent='❚❚';
+let PLAY=null;const stop=()=>{clearInterval(PLAY);PLAY=null;$('play').textContent='▶ Build it in front of me'};
+$('play').onclick=()=>{if(PLAY)return stop();if(+sl.value>=TIMES.length-1)sl.value=0;else sl.value=+sl.value+1;setT();$('play').textContent='❚❚ Pause';
  PLAY=setInterval(()=>{if(+sl.value>=TIMES.length-1)return stop();sl.value=+sl.value+1;setT()},TIMES.length>20?450:800)};
 const h=location.hash.slice(1);if(h){const m=DATA.views.find(v=>v.id==h)||builtins.find(b=>b.id=='_'+h);if(m)VIEW=m.id}
 setT();

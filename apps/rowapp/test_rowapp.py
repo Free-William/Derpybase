@@ -145,7 +145,7 @@ for pack in sorted(PLANTED):
           % (pack, sum(want.values()), sorted(set(drawn.items()) ^ set(want.items()))[:2]))
     check(all(ok for w in got["drawn"] for _, _, n, _, ok in w["arcs"] if n), "%s: no drawn change lacks a rule" % pack)
     held_drawn = sum(h for w in got["drawn"] for _, _, _, h, _ in w["arcs"]) + sum(w["stubs"] for w in got["drawn"])
-    held_want = sum(1 for h in data["holds"] if h["attr"] in ruled and h["code"] != "HOLD-CONFLICT")
+    held_want = sum(1 for h in data["holds"] if h["attr"] in ruled)
     check(held_drawn == held_want, "%s: every held change of a ruled field is drawn (%d) got %d" % (pack, held_want, held_drawn))
     here = {(w["attr"], s): n for w in got["drawn"] for s, n in w["here"].items() if n}
     want_here = {}

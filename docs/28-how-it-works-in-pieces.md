@@ -11,7 +11,7 @@ All of it runs on one small kit, [`snap/kit.js`](../semantic-layer/ux/snap/kit.j
 
 ![Pivot and unpivot as snap pieces: the as-of comes out and Paid total needs two values in one cell; the fix puts it back; one row per member is refused; the board rebuilds itself](images/explain-reshape.gif)
 
-One member's claims, as the store keeps them (one tall row per fact) and as people usually read them (one wide row per something). Snapping a column in is a pivot. Taking it out is an unpivot. **Turn it sideways** transposes the table, and hovering a wide cell lights the tall row it came from.
+One member's claims, as the store keeps them (one tall row per fact) and as people usually read them (one wide row per something). Snapping a column in is a pivot. Taking it out is an unpivot. **Turn it sideways** transposes the table, flying each cell to its new place, and hovering a wide cell lights the tall row it came from.
 
 Words differ between tools, so the page says which is which. Here, pivot is tall to wide, which is Power Query's Pivot Column; Tableau's Pivot is this page's unpivot. A column's tabs say what its value really changes with, **measured over every claim version in the store**, not declared. Birth date changes per member, service date per claim, and paid total per version, because claims get re-sent. One row per claim has no Version socket, so Paid total won't fit, unless you snap in an **as of** date. As of picks, for each claim, the version DERPYBase believed on that day, by following the store's own `replaces` links. As of July 2024, the member's only claim shows its third version. By April 2025 it has three claims, and one of them was re-sent with $0.00 paid.
 
@@ -29,7 +29,7 @@ A staged value's sockets are the checks it passed in the real kernel run: it par
 
 ## The two clocks
 
-Snap in a cutoff and the chart shows claim versions per service month as known on that date. The counts are the kernel's own, from `believed()`. The rows don't change; only the learned-at clock moves, and recent months fill in later.
+Snap in a cutoff, or drag the red cutoff line along the months, and the chart shows claim versions per service month as known on that date. The counts are the kernel's own, from `believed()`. The rows don't change; only the learned-at clock moves, and recent months fill in later.
 
 ## Staging and Curate
 
@@ -39,8 +39,8 @@ On **Curate**, the choices are pieces whose tabs are the kinds of hold they rele
 
 ## Evidence
 
-- `node semantic-layer/ux/snap/test_kit.js`: 69 checks in Chromium on both pages, with real drag and drop.
-- `node semantic-layer/ux/snap/mutations_kit.js`: 29 known-bad versions, one broken rule each. Every one is caught.
+- `node semantic-layer/ux/snap/test_kit.js`: 72 checks in Chromium on both pages, with real drag and drop.
+- `node semantic-layer/ux/snap/mutations_kit.js`: 32 known-bad versions, one broken rule each. Every one is caught.
 - `python semantic-layer/ux/test_snap_kit.py`: the bridge's data checks plus both of the above. The existing pipeline, tall-table and architecture tests still pass.
 - Three fresh reviews ran on different models: a code review, an expert walkthrough (Tableau and Power BI practitioner, and gamer), and a cold first-timer. Every in-scope finding is fixed and has a test. The list is in the [snap README](../semantic-layer/ux/snap/README.md#the-kit-on-other-pages).
 

@@ -16,7 +16,12 @@ const M = [
   ['Delete does nothing', "if (e.key==='Delete' || e.key==='Backspace'){", "if (false){"],
   ['double-click skips the fit check', 'if (!SNAP.on) return baseAdd(id);', 'return baseAdd(id);'],
   ['a drop lands at the end, not where it was dropped', "arr.splice(idx==null ? arr.length : Math.min(idx, arr.length), 0, id);", 'arr.push(id);'],
-  ['the plate never shows a lock', "const st = !need.length ? 'idle' : miss.length ? 'clash' : state.rows.length ? 'lock' : 'need';", "const st = !need.length ? 'idle' : miss.length ? 'clash' : 'need';"],
+  ['the plate never shows a lock', "const st = !need.length ? 'idle' : miss.length ? 'clash' : state.rows.some(d => DIM[d]) ? 'lock' : 'need';", "const st = !need.length ? 'idle' : miss.length ? 'clash' : 'need';"],
+  ['Stop doesn\'t stop the replay', "if (SNAP.busy){ SNAP.stop = true; return; }", "if (SNAP.busy){ return; }"],
+  ['a clashing board offers no fix on the plate', "${p.st==='clash' ? `<button class=\"snapfix\"", "${false ? `<button class=\"snapfix\""],
+  ['the piece swallows its x button\'s keys', "if (!c || !SNAP.on || e.target!==c) return;", 'if (!c || !SNAP.on) return;'],
+  ['reading order left as the old shelves', 'if (on){ board.insertBefore(v, board.firstChild);', 'if (false){'],
+  ['the replay records every piece in undo', "HIST.restoring = true; // the replay", "HIST.restoring = false; // the replay"],
 ];
 let caught = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapmut-'));

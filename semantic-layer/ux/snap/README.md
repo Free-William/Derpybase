@@ -25,15 +25,19 @@ Hue still means source only. Fit uses shape and the accent ink. A clash uses the
 |---|---|
 | Pick up a field | Its home rail glows if it fits, or turns red with a lock if it doesn't. The pieces it can't sit with shake, and their clashing teeth and the plate rows turn red. A forecast line says what letting go will do, for example "Snaps in · 3 × 18 = 54 cells", or "Won't fit · Member months can't sit with it". |
 | Drop a piece that fits | It snaps in where you dropped it. The rail opens a gap at that spot as you hover, the piece lands with a small bounce, and the plate's locked lines pulse. Dropping anywhere on the board finds the piece's own rail. |
-| Drop a piece that doesn't fit | Nothing on the board changes. A note at the drop point gives the store's reason (the chasm trap, a retired field, a restricted field) and the fix as a button: **Swap** (take out the clashing pieces), **Use the successor**, or **Use Age band**. |
+| Drop a piece that doesn't fit | Nothing on the board changes. A note at the drop point leads with one plain sentence ("Member months is counted from member months, and those rows don't record a billing provider…"). The store's own wording (the chasm trap) is folded underneath. The fix is a button: **Swap** (take out the clashing pieces), **Use the successor**, or **Use Age band**. |
 | Double-click a field, or use any other "add" path | The same fit check. Before this change, double-click added a clashing field and only refused it in the results. |
 | Drag a piece along its rail, or off the board | Reorders it, or takes it out. |
-| Keyboard | Every piece is a tab stop with a name that lists its teeth. Delete takes it out, Alt+Left or Alt+Right moves it, and Enter opens its field page. Snaps and refusals are announced in a live region. |
+| Keyboard | Every piece is a tab stop with a name that lists its teeth, and tab order follows the sentence. Delete takes it out, Alt+Left or Alt+Right moves it, and Enter opens its field page. In the field list, Enter snaps a field in, and so does Enter in the search box (top match). ArrowDown moves from search into the list. Snaps and refusals are announced in a live region. |
+| Hover a piece | The plate rows its teeth belong to light up. |
+| A board that already clashes (built in classic shelves, say) | The plate shows the clash in red, with a "take out …" button. |
 | "fits next" | At the open end of each rail, one or two pieces that would snap in now, from the dictionary's `needs` pairings and reference counts. Every suggestion passes the same fit check. |
 | The chart piece | It ends the sentence ("as Bars"), with a dashed "Line?" piece when the engine suggests something else. You can drag a view card from the picker onto it. A view the picker greys out is refused with the picker's own reason. |
-| ▶ Snap it together | The "build it in front of me" replay for the sentence. It clears the board, flies each piece in from the field list, snaps them in order, then draws the chart in recorded time with the chart engine's own replay. You end up with exactly the sentence you started with. |
+| ▶ Snap it together | The "build it in front of me" replay for the sentence. The button turns into Stop while it runs, and the whole replay counts as one undo step. It clears the board, flies each piece in from the field list, snaps them in order, then draws the chart in recorded time with the chart engine's own replay. You end up with exactly the sentence you started with. |
 | Sound button | A soft click on a snap and a low buzz on a refusal. It's off by default. |
 | Classic shelves | The old three shelves, one click away. Your choice is remembered. When PR 50's fidelity setting (`toolOf(state.vz)`) is native Tableau or native Power BI, Studio shows the classic shelves, because native fidelity shows only what the tool does. |
+
+When a snap rules out the chosen view (a donut once there are two dimensions, say), the chart piece keeps it waiting beside the table with its reason. It offers the view back when it fits again. The key set panel shrinks to one line until it's used, so the chart sits higher.
 
 The wiring lane (store entities and their relationship lines) starts folded away under snap pieces, because the teeth and the plate already show the joins. **Wiring lines** brings it back, and the classic shelves keep it on.
 
@@ -43,7 +47,21 @@ Nothing here computes a number. The store, the browser planner, the refusals, an
 
 ## Tests
 
-- `node test_snap.js [studio.html]`: 41 checks in Chromium on the real draft store, with real drag and drop. They cover the picture against the rule for every measure and dimension pair, a known-bad faked socket, a drop at the right index, refusals that leave the board unchanged and offer the fix, the swap, a retired field's successor, double-click, the keyboard, reordering and dragging off the board, "fits next", the chart piece, the replay giving back the same sentence, and the classic shelves round trip.
-- `node mutations.js [studio.html]`: breaks one rule at a time in a copy of the page (every piece fits, teeth drawn by hand, no swap offered, the replay loses the chart, Delete does nothing, double-click skips the check, a drop lands at the end, the plate never locks). Every mutation must be caught. Today 8 of 8 are caught.
+- `node test_snap.js [studio.html]`: 60 checks in Chromium on the real draft store, with real drag and drop. They cover the picture against the rule for every measure and dimension pair, a known-bad faked socket, a drop at the right index, refusals that leave the board unchanged and offer the fix, the swap, a retired field's successor, double-click, the keyboard, reordering and dragging off the board, "fits next", the chart piece, the replay giving back the same sentence, and the classic shelves round trip.
+- `node mutations.js [studio.html]`: breaks one rule at a time in a copy of the page (every piece fits, teeth drawn by hand, no swap offered, the replay loses the chart, Delete does nothing, double-click skips the check, a drop lands at the end, the plate never locks). It also covers the review fixes: pieces swallowing their × button's keys, sentence reading order, the replay's undo step, Stop, and the plate's fix for a clashing board. Every mutation must be caught. Today 13 of 13 are caught.
 - `python ../test_studio_snap.py` runs both.
 - `../record/record_snap.js` records the GIF above from the real page. The screencast can't see the operating system's drag image, so the recorder fires the browser's own drag events and draws the held piece itself.
+
+## Reviews
+
+Three fresh-context reviews ran on 2026-12-03, each on a different Claude model: a code review, an expert usability walkthrough (Tableau and Power BI practitioner plus gamer), and a cold first-timer. Every finding that was in scope is fixed and has a test.
+- **Code review:** the keyboard on × buttons, moving retired pieces already on the board, refusals raised from another tab, reading order, wiring on a fidelity flip, the replay's undo step and lock, the swap re-check, and stale animation flags.
+- **Usability walkthroughs:** plain-language refusals, a "?" explainer on the plate, the view that waits, the hover card closing on drag, a forecast when a piece is held over the wrong rail, Stop on the replay, keyboard adding from the field list, the plate's fix for a clashing board, the one-line key set, and bigger × targets.
+
+Still open:
+- The teeth read small at 100% zoom; the plate highlight on hover is the stopgap.
+- The chart gallery sits between the sentence and the chart. That belongs to PR 50.
+- Line is allowed across categories. Also PR 50's.
+- A first-run animated hint.
+
+A check from another model family was asked for in Habitat 498.

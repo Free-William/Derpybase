@@ -37,7 +37,8 @@ const nameOf = id => FB[id] ? (FB[id].caption || FB[id].name) : id;
 function fit(id, from){
   const f = FB[id]; if (!f) return {ok:false, why:'Not a field in this dictionary.'};
   const sh = home(id);
-  if (from!=='board' && state[sh].includes(id)) return {ok:true, dup:true, why:`${nameOf(id)} is already in the sentence.`};
+  if (from==='board') return {ok:true}; // moving a piece that's already there is never gated; only new pieces are
+  if (state[sh].includes(id)) return {ok:true, dup:true, why:`${nameOf(id)} is already in the sentence.`};
   if (f.status==='deprecated') return {ok:false, why:`${f.name} is retired.${(CTX[id]||[])[0] ? ' ' + CTX[id][0].text : ''}`, swapTo:f.deprecated_by};
   if (f.status==='not_built') return {ok:false, why:`${f.name} is designed but not built in this draft${f.came_from ? ' (' + f.came_from + ')' : ''}.`};
   if (f.sensitivity==='restricted') return {ok:false, why:`${f.name} is restricted: the read layer refuses it without authorization.`, alt: FB.age_band && id!=='age_band' ? 'age_band' : null};
@@ -45,14 +46,18 @@ function fit(id, from){
   if (sh==='vals' && MEAS[id]){
     const cl = state.rows.filter(d => DIM[d] && !dimOK(d, id));
     cl.forEach(d => missing[d] = factsOf(id).filter(x => !DIM[d][x]));
-    if (cl.length) return {ok:false, why:whyNot(cl[0], id), clashes:cl, missing};
+    if (cl.length) return {ok:false, why:whyNot(cl[0], id), plain:plainWhy(id, cl[0], missing[cl[0]]), clashes:cl, missing};
   }
   if (sh==='rows' && DIM[id]){
     const cl = state.vals.filter(m => MEAS[m] && !dimOK(id, m));
     cl.forEach(m => missing[m] = factsOf(m).filter(x => !DIM[id][x]));
-    if (cl.length) return {ok:false, why:whyNot(id, cl[0]), clashes:cl, missing};
+    if (cl.length) return {ok:false, why:whyNot(id, cl[0]), plain:plainWhy(cl[0], id, missing[cl[0]]), clashes:cl, missing};
   }
   return {ok:true};
+}
+// one plain sentence for people who don't speak star schema; the store's own wording follows it
+function plainWhy(m, d, facts){
+  return `${nameOf(m)} is counted from ${(facts||[]).map(f => FNAME[f]).join(' and ')}, and those rows don't record a ${nameOf(d).toLowerCase()}. Putting them together would repeat the same numbers on every ${nameOf(d).toLowerCase()}, so Studio won't.`;
 }
 SNAP.fit = fit; SNAP.teethOf = teethOf;
 
@@ -80,8 +85,8 @@ chipHTML = function(id, shelf){
   const k = kindOf(id), f = FB[id];
   const what = k==='meas' ? 'measure' : k==='filt' ? 'filter' : 'dimension';
   const teeth = teethOf(id).map(x => FNAME[x]).join(', ') || 'nothing yet';
-  const aria = `${nameOf(id)}, ${what}, ${k==='meas' ? 'needs' : 'reaches'} ${teeth}. Delete removes it, Alt and an arrow key moves it.`;
-  return h.replace('<span class="chip', `<span draggable="true" tabindex="0" role="button" aria-label="${esc(aria)}" data-kind="${k}" class="chip`)
+  const aria = `${nameOf(id)}, ${what}, ${k==='meas' ? 'needs' : k==='filt' ? 'applies to' : 'reaches'} ${teeth}. Enter opens its page, Delete removes it, Alt and an arrow key moves it.`;
+  return h.replace('<span class="chip', `<span draggable="true" tabindex="0" role="group" aria-label="${esc(aria)}" data-kind="${k}" class="chip`)
           .replace(/<\/span>$/, keySVG(id) + '</span>');
 };
 
@@ -89,9 +94,9 @@ function plateRows(){
   return FACTS.map(([f, short, long]) => {
     const need = state.vals.filter(m => MEAS[m] && factsOf(m).includes(f));
     const miss = state.rows.filter(d => DIM[d] && !DIM[d][f]);
-    const st = !need.length ? 'idle' : miss.length ? 'clash' : state.rows.length ? 'lock' : 'need';
+    const st = !need.length ? 'idle' : miss.length ? 'clash' : state.rows.some(d => DIM[d]) ? 'lock' : 'need';
     const tip = !need.length ? `No measure here reads ${long}.` :
-      `${need.map(nameOf).join(', ')} ${need.length>1?'read':'reads'} ${long}. ` + (miss.length ? `${miss.map(nameOf).join(', ')} ${miss.length>1?'have':'has'} no path to them, so they're refused rather than repeated.` : state.rows.length ? `Every dimension here reaches them.` : 'Add a dimension to split them.');
+      `${need.map(nameOf).join(', ')} ${need.length>1?'read':'reads'} ${long}. ` + (miss.length ? `${miss.map(nameOf).join(', ')} ${miss.length>1?'have':'has'} no path to them, so they're refused rather than repeated.` : state.rows.some(d => DIM[d]) ? `Every dimension here reaches them.` : 'Add a dimension to split them.');
     return {f, short, st, tip, miss};
   });
 }
@@ -101,8 +106,9 @@ function renderPlate(click){
   const P = plateRows(), any = P.some(p => p.st!=='idle');
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', 'Facts this view stitches together: ' + (any ? P.filter(p => p.st!=='idle').map(p => `${FNAME[p.f]} ${p.st==='lock' ? 'locked in' : p.st==='clash' ? 'refused by ' + p.miss.map(nameOf).join(', ') : 'waiting for a dimension'}`).join('; ') : 'none yet'));
-  el.innerHTML = `<div class="ph" title="Each row is a fact table. A tab on the left means a measure needs it; a filled socket on the right means every dimension reaches it.">facts it stitches</div>` +
-    P.map(p => `<div class="pr ${p.st}" data-f="${p.f}" title="${esc(p.tip)}"><svg viewBox="0 0 30 11" aria-hidden="true"><line class="ln" x1="7" y1="5.5" x2="23" y2="5.5"/><circle class="bt" cx="4" cy="5.5" r="3.4"/><circle class="sk" cx="26" cy="5.5" r="3.4"/></svg><span>${p.short}${p.st==='clash' ? ' · ' + esc(p.miss.map(nameOf).join(', ')) + ' can’t reach' : ''}</span></div>`).join('');
+  el.innerHTML = `<div class="ph">what it joins <button class="snaphelp" data-snaphelp aria-expanded="${!!SNAP.help}" title="How pieces fit">?</button></div>` +
+    (SNAP.help ? `<div class="snaphelpbox" role="note"><b>How pieces fit.</b> Each bump is a table of facts: Members (member months), Claims, Held claims, Intake rows. A measure has a <b>tab</b> for each table it's counted from. A dimension has a <b>socket</b> for each table that records it. A piece snaps in when every tab finds a socket. This box shows the tables your measures need: a solid line means every dimension reaches that table, a red dashed one means one doesn't.</div>` : '') +
+    P.map(p => `<div class="pr ${p.st}${p.st==='clash' ? ' fixable' : ''}" data-f="${p.f}" title="${esc(p.tip)}"><svg viewBox="0 0 30 11" aria-hidden="true"><line class="ln" x1="7" y1="5.5" x2="23" y2="5.5"/><circle class="bt" cx="4" cy="5.5" r="3.4"/><circle class="sk" cx="26" cy="5.5" r="3.4"/></svg><span>${({member_month:'Members',claim_event:'Claims',claim_held:'Held claims',intake:'Intake rows'})[p.f]}${p.st==='clash' ? ' · ' + esc(p.miss.map(nameOf).join(', ')) + ' can’t reach' : ''}</span>${p.st==='clash' ? `<button class="snapfix" data-snapout="${esc(p.miss.join(','))}">take out ${esc(p.miss.map(nameOf).join(', '))}</button>` : ''}</div>`).join('');
   if (click && !reduced()){ el.classList.remove('click'); void el.offsetWidth; el.classList.add('click'); }
 }
 function ensureAs(){
@@ -113,9 +119,16 @@ function ensureAs(){
 }
 function renderAs(fresh){
   ensureAs();
-  const cur = state.viz, card = $(`#vizbar .vcard[data-viz="${cur}"]`), sug = $('#vizbar .vcard.sug');
+  const cur = state.viz, card = $(`#vizbar .vcard[data-viz="${cur}"]`);
+  let sug = $('#vizbar .vcard.sug');
+  const want = SNAP.wantViz && SNAP.wantViz!==cur ? $(`#vizbar .vcard[data-viz="${SNAP.wantViz}"]`) : null;
+  if (SNAP.wantViz===cur) SNAP.wantViz = null;
   const th = card ? card.querySelector('.th').innerHTML : '';
   let h = `<button class="vpiece${fresh ? ' snapin' : ''}" data-snapviz="${cur}" title="The view at the end of the sentence. Click to pick another below, or drag one up here.">${th ? `<span class="th">${th}</span>` : ''}${esc((VIZ_META[cur]||[cur])[0])}</button>`;
+  if (want && want.getAttribute('aria-disabled')==='true'){
+    const why = (want.title || '').split(': ').slice(1).join(': ');
+    h += `<span class="vpiece ghostp waiting" title="${esc(why)}">${esc((VIZ_META[SNAP.wantViz]||[SNAP.wantViz])[0])} \u00b7 ${esc(why.split(':')[0].split('.')[0] || 'not with these pieces')}</span>`; sug = null;
+  } else if (want){ sug = want; }
   if (sug && sug.dataset.viz!==cur){ const t2 = sug.querySelector('.th').innerHTML; h += `<button class="vpiece ghostp" data-snapviz-try="${sug.dataset.viz}" title="Suggested from what the fields mean. Click to snap it in.">${t2 ? `<span class="th">${t2}</span>` : ''}${esc((VIZ_META[sug.dataset.viz]||[sug.dataset.viz])[0])}?</button>`; }
   $('#sh-viz').innerHTML = h;
   $$('#vizbar .vcard').forEach(b => b.setAttribute('draggable', 'true'));
@@ -157,18 +170,17 @@ function renderNext(){
 const baseRender = renderBuild;
 renderBuild = function(){
   if (typeof syncMode==='function' && $('#snapmode')) syncMode(); // the fidelity picker re-renders Build only
+  const fresh = SNAP.fresh, refocus = SNAP.refocus; SNAP.fresh = null; SNAP.refocus = false;
   baseRender.apply(this, arguments);
   if (!SNAP.on) return;
-  const fresh = SNAP.fresh; SNAP.fresh = null;
   renderPlate(!!fresh && fresh!=='__viz');
   renderAs(fresh==='__viz');
   renderNext();
   if (fresh && fresh!=='__viz'){
     const c = $(`#buildpane .shelves .chip[data-id="${fresh}"]`);
     if (c && !reduced()) c.classList.add('snapin');
-    if (SNAP.refocus && c) c.focus();
+    if (refocus && c) c.focus();
   }
-  SNAP.refocus = false;
 };
 
 // ------------------------------------------------------------ feedback: sound (off by default), live region, forecast
@@ -209,6 +221,8 @@ function dragImage(id){
 }
 function begin(id, from, e){
   if (!FB[id]) return;
+  if (SNAP.busy){ e.preventDefault(); return; }
+  if (typeof hideTip==='function'){ TIP.over = false; hideTip(); $('#tip') && $('#tip').classList.remove('on'); }
   const F = fit(id, from);
   SNAP.drag = {id, from, fit:F, idx:null, shelf:home(id)};
   try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setDragImage(dragImage(id), 14, 17); } catch (err) {}
@@ -239,6 +253,9 @@ function over(e){
   if (D.from==='viz') { $('#snapas').classList.add('over'); return; }
   const t = $(`.shelf[data-shelf="${D.shelf}"]`); if (!t) return;
   t.classList.add('over');
+  const overShelf = e.target.closest && e.target.closest('.shelf');
+  const away = !!overShelf && overShelf!==t && D.fit.ok && !D.fit.dup;
+  if (away!==!!D.away){ D.away = away; cast.innerHTML = away ? `<b>Snaps into ${({vals:'Show', rows:'by', filters:'only'})[D.shelf]}</b> · ${({vals:'measures', rows:'dimensions', filters:'filters'})[D.shelf]} live there` : forecast(D.id, D.fit); }
   if (!D.fit.ok || (D.fit.dup && D.from!=='board')) return;
   const chips = t.querySelector('.chips');
   const inside = e.target.closest && e.target.closest('.shelf')===t;
@@ -251,6 +268,7 @@ function over(e){
   requestAnimationFrame(() => gap && gap.classList.add('open'));
 }
 function snapIn(id, idx){
+  if (state.viz!=='table') SNAP.wantViz = state.viz;
   const sh = home(id), arr = state[sh].filter(x => x!==id);
   arr.splice(idx==null ? arr.length : Math.min(idx, arr.length), 0, id);
   state[sh] = arr; state.sel = id; SNAP.fresh = id;
@@ -260,20 +278,20 @@ function snapIn(id, idx){
 function refuse(id, F, x, y){
   tick(false);
   const pane = $('#buildpane'), host = pane.getBoundingClientRect();
-  $$('.snappop').forEach(p => p.remove());
+  const from = document.activeElement; closePop(false); SNAP.popFrom = from && from!==document.body ? from : null;
   const pop = document.createElement('div'); pop.className = 'snappop'; pop.setAttribute('role', 'alertdialog'); pop.setAttribute('aria-label', 'This piece won’t fit');
   const acts = [];
   if (F.clashes) acts.push(`<button class="go" data-snapswap="${id}">Swap: take out ${esc(F.clashes.map(nameOf).join(', '))}, snap in ${esc(nameOf(id))}</button>`);
   if (F.swapTo && FB[F.swapTo]) acts.push(`<button class="go" data-snapuse="${F.swapTo}">Use ${esc(nameOf(F.swapTo))} instead</button>`);
   if (F.alt && FB[F.alt]) acts.push(`<button class="go" data-snapuse="${F.alt}">Use ${esc(nameOf(F.alt))} instead</button>`);
   acts.push('<button data-snapclose>Leave it out</button>');
-  pop.innerHTML = `<b>⛔ ${esc(nameOf(id))} won’t fit${F.clashes ? ' with ' + esc(F.clashes.map(nameOf).join(', ')) : ''}</b>${esc(F.why)}<div class="acts">${acts.join('')}</div>`;
+  pop.innerHTML = `<b>⛔ ${esc(nameOf(id))} won’t fit${F.clashes ? ' with ' + esc(F.clashes.map(nameOf).join(', ')) : ''}</b>${F.plain ? `<p>${esc(F.plain)}</p><details><summary>In the store's words</summary>${esc(F.why)}</details>` : esc(F.why)}<div class="acts">${acts.join('')}</div>`;
   pane.appendChild(pop);
   const w = pop.offsetWidth;
   pop.style.left = Math.max(8, Math.min(host.width - w - 8, x - host.left - w/2)) + 'px';
   pop.style.top = (y - host.top + pane.scrollTop + 14) + 'px';
   pop.querySelector('button').focus();
-  say(`${nameOf(id)} won't fit. ${F.why}`);
+  say(`${nameOf(id)} won't fit. ${F.plain || F.why}`);
   (F.clashes || []).forEach(c => { const ch = $(`#buildpane .shelves .chip[data-id="${c}"]`); if (ch && !reduced()){ ch.classList.remove('clash'); void ch.offsetWidth; ch.classList.add('clash'); setTimeout(() => ch.classList.remove('clash'), 900); } });
 }
 function drop(e){
@@ -289,7 +307,7 @@ function drop(e){
 function snapViz(v, x, y){
   const card = $(`#vizbar .vcard[data-viz="${v}"]`); if (!card) return;
   if (card.getAttribute('aria-disabled')==='true'){ const why = (card.title || '').split(': ').slice(1).join(': ') || 'This view would mislead with these pieces.'; return refuse(v, {ok:false, why}, x, y); }
-  state.viz = v; SNAP.fresh = '__viz'; renderAll(); tick(true); say(`Shown as ${(VIZ_META[v]||[v])[0]}.`);
+  state.viz = v; SNAP.wantViz = null; SNAP.fresh = '__viz'; renderAll(); tick(true); say(`Shown as ${(VIZ_META[v]||[v])[0]}.`);
 }
 function sentence(){
   const n = a => a.map(nameOf).join(', ');
@@ -302,7 +320,7 @@ $('#tree').addEventListener('dragstart', e => { if (!SNAP.on) return; const o = 
 board.addEventListener('dragstart', e => { if (!SNAP.on) return; const c = e.target.closest('.chip'); if (c) begin(c.dataset.id, 'board', e); });
 $('#vizbar').addEventListener('dragstart', e => { if (!SNAP.on) return; const b = e.target.closest('.vcard'); if (!b) return; SNAP.drag = {id:b.dataset.viz, from:'viz', fit:{ok:true}}; try { e.dataTransfer.setData('text/plain', b.dataset.viz); } catch (err) {} board.classList.add('dragging'); $('#snapas').classList.add('target','fits'); cast.innerHTML = b.getAttribute('aria-disabled')==='true' ? `<b>Won’t fit</b> · ${esc((b.title||'').split(': ').slice(1).join(': '))}` : `<b>Snaps in</b> · show it as ${esc(b.textContent.replace('suggested','').trim())}`; cast.classList.toggle('no', b.getAttribute('aria-disabled')==='true'); cast.classList.add('on'); });
 board.addEventListener('dragover', over);
-board.addEventListener('dragleave', e => { if (!board.contains(e.relatedTarget)){ $$('.snapboard .shelf').forEach(s => s.classList.remove('over')); if (gap){ gap.remove(); gap = null; } if (SNAP.drag) SNAP.drag.idx = null; } });
+board.addEventListener('dragleave', e => { const r = board.getBoundingClientRect(); if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom){ $$('.snapboard .shelf').forEach(s => s.classList.remove('over')); if (gap){ gap.remove(); gap = null; } if (SNAP.drag) SNAP.drag.idx = null; } });
 board.addEventListener('drop', drop);
 document.addEventListener('dragover', e => { if (SNAP.drag && SNAP.drag.from==='board' && !board.contains(e.target)) e.preventDefault(); });
 document.addEventListener('drop', e => {
@@ -318,61 +336,94 @@ $('#buildpane').addEventListener('click', e => {
   const a = e.target.closest('[data-snapadd]'); if (a){ snapIn(a.dataset.snapadd, null); return; }
   const v = e.target.closest('[data-snapviz]'); if (v){ $('#vizbar').scrollIntoView({block:'nearest', behavior: reduced() ? 'auto' : 'smooth'}); const c = $(`#vizbar .vcard[data-viz="${v.dataset.snapviz}"]`); c && (c.classList.remove('flash'), void c.offsetWidth, c.classList.add('flash')); return; }
   const t = e.target.closest('[data-snapviz-try]'); if (t){ snapViz(t.dataset.snapvizTry, 0, 0); return; }
-  const sw = e.target.closest('[data-snapswap]'); if (sw){ const id = sw.dataset.snapswap, F = fit(id); (F.clashes||[]).forEach(c => { const s = home(c); state[s] = state[s].filter(x => x!==c); }); $$('.snappop').forEach(p => p.remove()); snapIn(id, null); return; }
-  const u = e.target.closest('[data-snapuse]'); if (u){ $$('.snappop').forEach(p => p.remove()); const F = fit(u.dataset.snapuse); if (F.ok) snapIn(u.dataset.snapuse, null); else refuse(u.dataset.snapuse, F, innerWidth/2, 200); return; }
-  if (e.target.closest('[data-snapclose]') || !e.target.closest('.snappop')) $$('.snappop').forEach(p => p.remove());
+  const sw = e.target.closest('[data-snapswap]'); if (sw){ const id = sw.dataset.snapswap, F = fit(id); (F.clashes||[]).forEach(c => { const s = home(c); state[s] = state[s].filter(x => x!==c); }); closePop(false); const F2 = fit(id); if (F2.ok && !F2.dup) snapIn(id, null); else if (!F2.ok) refuse(id, F2, innerWidth/2, 200); else renderAll(); return; }
+  const so = e.target.closest('[data-snapout]'); if (so){ const ids = so.dataset.snapout.split(','); state.rows = state.rows.filter(x => !ids.includes(x)); renderAll(); say(`${ids.map(nameOf).join(', ')} taken out. ${sentence()}`); return; }
+  const hb = e.target.closest('[data-snaphelp]'); if (hb){ SNAP.help = !SNAP.help; renderPlate(false); const b = $('[data-snaphelp]'); b && b.focus(); return; }
+  const u = e.target.closest('[data-snapuse]'); if (u){ closePop(false); const F = fit(u.dataset.snapuse); if (F.ok) snapIn(u.dataset.snapuse, null); else refuse(u.dataset.snapuse, F, innerWidth/2, 200); return; }
+  if (e.target.closest('[data-snapclose]')) closePop(true); else if (!e.target.closest('.snappop')) closePop(false);
 }, true);
-document.addEventListener('keydown', e => { if (e.key==='Escape') $$('.snappop').forEach(p => p.remove()); });
+document.addEventListener('keydown', e => { if (e.key==='Escape' && $('.snappop')) closePop(true); });
+function closePop(restore){ const had = $$('.snappop'); had.forEach(p => p.remove()); if (restore && had.length && SNAP.popFrom && document.contains(SNAP.popFrom)) SNAP.popFrom.focus(); SNAP.popFrom = null; }
+
+// hovering or focusing a piece lights the plate rows its teeth belong to
+const litPlate = id => { $$('#snapplate .pr').forEach(r => r.classList.toggle('hl', !!id && teethOf(id).includes(r.dataset.f))); };
+board.addEventListener('mouseover', e => { const c = e.target.closest && e.target.closest('.chip'); litPlate(c && SNAP.on && !SNAP.drag ? c.dataset.id : null); });
+board.addEventListener('mouseleave', () => litPlate(null));
+board.addEventListener('focusin', e => { const c = e.target.closest && e.target.closest('.chip'); litPlate(c ? c.dataset.id : null); });
+board.addEventListener('focusout', () => litPlate(null));
 
 // keyboard: Delete takes a focused piece out, Alt+arrow moves it along its rail
 board.addEventListener('keydown', e => {
-  const c = e.target.closest && e.target.closest('.chip'); if (!c || !SNAP.on) return;
+  const c = e.target.closest && e.target.closest('.chip'); if (!c || !SNAP.on || e.target!==c) return; // the x button keeps its own keys
   const id = c.dataset.id, sh = c.dataset.shelf, arr = state[sh]; if (!arr) return;
   if (e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); const i = arr.indexOf(id); state[sh] = arr.filter(x => x!==id); renderAll(); say(`${nameOf(id)} taken out. ${sentence()}`); const nx = $$(`#buildpane .shelves .chip[data-shelf="${sh}"]`)[Math.max(0, i-1)]; nx && nx.focus(); return; }
   if (e.altKey && (e.key==='ArrowLeft' || e.key==='ArrowRight')){
     e.preventDefault(); const i = arr.indexOf(id), j = i + (e.key==='ArrowLeft' ? -1 : 1); if (j < 0 || j >= arr.length) return;
     const b = arr.slice(); [b[i], b[j]] = [b[j], b[i]]; state[sh] = b; SNAP.fresh = id; SNAP.refocus = true; renderAll(); say(`${nameOf(id)} moved. ${sentence()}`);
   }
-  if (e.key==='Enter' || e.key===' '){ e.preventDefault(); c.click(); }
+  if (e.key==='Enter'){ e.preventDefault(); SNAP.refocus = true; SNAP.fresh = null; c.click(); requestAnimationFrame(() => { const n = $(`#buildpane .shelves .chip[data-id="${id}"]`); n && n.focus(); }); }
+});
+
+const visibleObjs = () => $$('#tree .obj').filter(o => o.offsetParent);
+$('#q').addEventListener('keydown', e => {
+  if (!SNAP.on) return;
+  if (e.key==='ArrowDown'){ const o = visibleObjs()[0]; if (o){ e.preventDefault(); o.tabIndex = 0; o.focus(); } }
+  if (e.key==='Enter' && state.q.trim()){ const o = visibleObjs()[0]; if (o){ e.preventDefault(); addToCanvas(o.dataset.id); } }
+});
+$('#tree').addEventListener('keydown', e => {
+  const o = e.target.closest && e.target.closest('.obj'); if (!o || !SNAP.on) return;
+  if (e.key==='Enter'){ e.preventDefault(); addToCanvas(o.dataset.id); return; }
+  if (e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); const L = visibleObjs(), i = L.indexOf(o), n = L[i + (e.key==='ArrowDown' ? 1 : -1)]; if (n){ o.tabIndex = -1; n.tabIndex = 0; n.focus(); } else if (e.key==='ArrowUp') $('#q').focus(); }
 });
 
 // double-click and every "add" path snap in, so a piece that won't fit says so instead of landing broken
 const baseAdd = addToCanvas;
 addToCanvas = function(id){
   if (!SNAP.on) return baseAdd(id);
+  if (SNAP.busy){ SNAP.stop = true; toast('Replay stopped. Add it again once the board settles.'); return; }
   const F = fit(id);
   if (F.dup){ state.sel = id; renderAll(); return; }
-  if (!F.ok){ const r = ($('#buildpane .shelves') || document.body).getBoundingClientRect(); return refuse(id, F, r.left + r.width/2, r.bottom - 10); }
+  if (!F.ok){ if (state.tab!=='build') switchTab('build'); const r = ($('#buildpane .shelves') || document.body).getBoundingClientRect(); return refuse(id, F, r.left + r.width/2, r.bottom - 10); }
   snapIn(id, null);
 };
 
 // ------------------------------------------------------------ build it in front of me: the sentence, snapped together from empty
 const wait = ms => new Promise(r => setTimeout(r, reduced() ? Math.min(ms, 60) : ms));
 async function fly(id){
+  let g = null;
+  try {
   const f = FB[id], to = $(`.shelf[data-shelf="${home(id)}"] .chips`); if (!to) return;
   const row = $(`#tree .obj[data-id="${id}"]`);
   const from = row && row.offsetParent ? row.getBoundingClientRect() : $('#tree').getBoundingClientRect();
   const b = to.getBoundingClientRect(), last = to.querySelector('.chip:last-of-type');
   const tx = last ? last.getBoundingClientRect().right + 14 : b.left + 4, ty = b.top + 2;
   if (reduced()) return;
-  const g = document.createElement('div'); g.className = 'snapfly'; g.innerHTML = `<span class="role r-${f.role}" style="display:inline-grid;width:16px;height:16px;margin-right:6px">${ROLE_CH[f.role]}</span>${esc(nameOf(id))}`;
+  g = document.createElement('div'); g.className = 'snapfly'; g.innerHTML = `<span class="role r-${f.role}" style="display:inline-grid;width:16px;height:16px;margin-right:6px">${ROLE_CH[f.role]}</span>${esc(nameOf(id))}`;
   g.style.left = from.left + 12 + 'px'; g.style.top = from.top + 'px'; document.body.appendChild(g);
-  await wait(20); g.style.left = tx + 'px'; g.style.top = ty + 'px'; await wait(440); g.remove();
+  await wait(20); g.style.left = tx + 'px'; g.style.top = ty + 'px'; await wait(440);
+  } finally { g && g.remove(); }
 }
 async function replay(){
-  if (SNAP.busy || !SNAP.on) return; SNAP.busy = true;
-  const btn = $('#snapreplay'); btn && (btn.disabled = true);
-  const saved = {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz};
+  if (SNAP.busy){ SNAP.stop = true; return; } // the same button stops it
+  if (!SNAP.on) return; SNAP.busy = true; SNAP.stop = false;
+  const btn = $('#snapreplay'); btn && (btn.textContent = '\u25a0 Stop', btn.setAttribute('aria-pressed', 'true'));
+  const saved = {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, sel:state.sel};
+  board.classList.add('busy'); board.setAttribute('aria-busy', 'true'); HIST.restoring = true; // the replay is one step for undo, not one per piece
   try {
     state.rows = []; state.vals = []; state.filters = []; state.viz = 'table'; renderAll(); say('Building the sentence from empty.');
     await wait(450);
     for (const [sh, ids] of [['vals', saved.vals], ['rows', saved.rows], ['filters', saved.filters]]){
-      for (const id of ids){ await fly(id); state[sh].push(id); state.sel = id; SNAP.fresh = id; renderAll(); tick(true); await wait(330); }
+      for (const id of ids){ if (SNAP.stop) throw new Error('stopped'); await fly(id); state[sh].push(id); state.sel = id; SNAP.fresh = id; renderAll(); tick(true); await wait(330); }
     }
+    if (SNAP.stop) throw new Error('stopped');
     if (saved.viz!=='table'){ await wait(150); state.viz = saved.viz; state.vzReplay = true; SNAP.fresh = '__viz'; renderAll(); tick(true); }
+    state.sel = saved.sel;
     say(`Done. ${sentence()}`);
-  } catch (err) { Object.assign(state, saved); renderAll(); }
-  SNAP.busy = false; btn && (btn.disabled = false);
+  } catch (err) { Object.assign(state, saved); renderAll(); say(`Stopped. ${sentence()}`); }
+  finally {
+    HIST.restoring = false; board.classList.remove('busy'); board.removeAttribute('aria-busy');
+    SNAP.busy = false; SNAP.stop = false; btn && (btn.textContent = '\u25b6 Snap it together', btn.setAttribute('aria-pressed', 'false')); renderBuild();
+  }
 }
 SNAP.replay = replay;
 
@@ -383,10 +434,16 @@ const pinBtn = $('#pin'); pinBtn && pinBtn.parentElement.insertBefore(tools, pin
 $('#snapreplay').onclick = replay;
 $('#snapsound').onclick = e => { SNAP.sound = !SNAP.sound; store.set('derpy-snap-sound', SNAP.sound ? 'on' : 'off'); e.target.textContent = SNAP.sound ? '\u{1F50A}' : '\u{1F507}'; e.target.setAttribute('aria-pressed', SNAP.sound); tick(true); };
 const nativeTool = () => typeof toolOf==='function' && state.vz && toolOf(state.vz)!=='advanced';
+// reading and tab order follow the sentence (Show, plate, by, only, as) under snap pieces, and the classic order otherwise
+function domOrder(on){
+  const v = $('.shelf[data-shelf="vals"]'), r = $('.shelf[data-shelf="rows"]'), f = $('.shelf[data-shelf="filters"]'), pl = $('#snapplate');
+  if (!v || !r || !f) return;
+  if (on){ board.insertBefore(v, board.firstChild); if (pl) board.insertBefore(pl, r); }
+  else board.insertBefore(r, v);
+}
 let setMode = function(on, persist){
-  SNAP.on = on; document.body.classList.toggle('snap', on);
-  $('#snapmode').textContent = on ? 'Classic shelves' : 'Snap pieces';
-  $('#snapmode').classList.toggle('on', !on);
+  SNAP.on = on; document.body.classList.toggle('snap', on); domOrder(on);
+  $('#snapmode').classList.toggle('on', !on); $('#snapmode').setAttribute('aria-pressed', String(!on));
   $('#snapreplay').style.display = on ? '' : 'none'; $('#snapsound').style.display = on ? '' : 'none';
   if (persist) store.set('derpy-snap-mode', on ? 'snap' : 'classic');
   renderAll();
@@ -396,8 +453,8 @@ function syncMode(){
   const nat = nativeTool(), want = store.get('derpy-snap-mode')!=='classic' && !nat, m = $('#snapmode');
   if (m){ m.disabled = nat; m.title = nat ? 'Native Tableau or Power BI fidelity shows only what the tool does, so it uses the classic shelves. Switch the target to Advanced for snap pieces.' : 'Switch between snap pieces and the classic Tableau-style shelves'; }
   if (want===SNAP.on) return;
-  SNAP.on = want; document.body.classList.toggle('snap', want);
-  if (m){ m.textContent = want ? 'Classic shelves' : 'Snap pieces'; m.classList.toggle('on', !want); }
+  SNAP.on = want; document.body.classList.toggle('snap', want); domOrder(want); setWiring(!want);
+  if (m){ m.classList.toggle('on', !want); m.setAttribute('aria-pressed', String(!want)); }
   $('#snapreplay') && ($('#snapreplay').style.display = want ? '' : 'none'); $('#snapsound') && ($('#snapsound').style.display = want ? '' : 'none');
 }
 const baseAll = renderAll;

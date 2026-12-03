@@ -110,7 +110,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('focus stays on the moved piece', await p.evaluate(() => document.activeElement && document.activeElement.dataset.id === 'month'));
   await p.keyboard.press('Delete');
   check('Delete takes the focused piece out', (await board()).rows.join() === 'payer');
-  check('every piece has an accessible name with its teeth', await p.evaluate(() => [...document.querySelectorAll('#buildpane .shelves .chip')].every(c => /reaches|needs/.test(c.getAttribute('aria-label') || ''))));
+  check('every piece has an accessible name with its teeth', await p.evaluate(() => [...document.querySelectorAll('#buildpane .shelves .chip')].every(c => /reaches|needs|applies to/.test(c.getAttribute('aria-label') || ''))));
 
   // 6. dragging a piece off the board takes it out; dragging within its rail reorders it
   await setB({rows: ['payer', 'month'], vals: ['paid']});
@@ -159,6 +159,64 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const nat = await p.evaluate(() => { const b = document.querySelector('#vizbar [data-vztool="tableau"]'); if (!b) return null; b.click(); const r = {on: SNAP.on, dis: document.getElementById('snapmode').disabled}; document.querySelector('#vizbar [data-vztool="advanced"]').click(); return Object.assign(r, {back: SNAP.on}); });
   if (nat) { check('native Tableau fidelity switches to the classic shelves', nat.on === false && nat.dis === true, nat); check('Advanced brings the snap pieces back', nat.back === true, nat); }
   else check('the fidelity picker is on the page', false);
+  // 12. from the fresh code review
+  await setB({rows: ['payer'], vals: ['paid', 'allowed']});
+  const dep2 = await p.evaluate(() => { const f = FIELDS.find(f => f.status === 'deprecated' && MEAS[f.id]); if (!f) return null; state.vals = [f.id, 'paid', 'allowed']; renderAll(); return f.id; });
+  if (dep2) { await p.dragAndDrop(`#sh-vals .chip[data-id="${dep2}"]`, '#sh-vals .chip[data-id="allowed"]', {targetPosition: {x: 4, y: 10}});
+    const r = await board(); check('a retired piece already on the board can still be reordered, with no refusal', r.vals.join() === `paid,${dep2},allowed` && await p.evaluate(() => !document.querySelector('.snappop')), r); }
+  await setB({rows: ['payer'], vals: ['paid', 'allowed']});
+  await p.focus('#sh-vals .chip[data-id="allowed"] .x'); await p.keyboard.press('Enter');
+  check('Enter on a piece\'s x button removes it (the piece doesn\'t swallow the key)', (await board()).vals.join() === 'paid');
+  check('pieces are groups, not buttons wrapping buttons', await p.evaluate(() => [...document.querySelectorAll('#buildpane .shelves .chip')].every(c => c.getAttribute('role') !== 'button')));
+  check('reading order follows the sentence: Show, the plate, by, only, as', await p.evaluate(() => [...document.querySelector('.shelves').children].filter(e => e.matches('.shelf,.snapplate')).map(e => e.id === 'snapplate' ? 'plate' : e.dataset.shelf).join() === 'vals,plate,rows,filters,viz'));
+  await setB({rows: ['provider'], vals: ['paid']});
+  const away = await p.evaluate(() => { switchTab('map'); addToCanvas('mm_any'); const pop = document.querySelector('.snappop'), r = pop && pop.getBoundingClientRect(), sh = document.querySelector('.shelves').getBoundingClientRect(); return {tab: state.tab, pop: !!pop, near: r && r.top > sh.top && r.top < sh.bottom + 200, focus: document.activeElement && document.activeElement.closest('.snappop') !== null}; });
+  check('a refusal raised from another tab opens Build and sits by the board, with focus', away.tab === 'build' && away.pop && away.near && away.focus, away);
+  await p.keyboard.press('Escape');
+  const plain = await p.evaluate(() => { addToCanvas('mm_any'); const e = document.querySelector('.snappop p'); const t = e && e.textContent; document.querySelector('.snappop [data-snapclose]').click(); return t; });
+  check('the refusal leads with a plain sentence, with no jargon in it', plain && /don't record a billing provider/i.test(plain) && !/chasm/i.test(plain), plain);
+  const fid = await p.evaluate(() => { const t = document.querySelector('#vizbar [data-vztool="tableau"]'); t.click(); const a = state.wiring; document.querySelector('#vizbar [data-vztool="advanced"]').click(); return {classic: a, snap: state.wiring}; });
+  check('switching fidelity to native brings the wiring back, and Advanced folds it again', fid.classic === true && fid.snap === false, fid);
+  await setB({rows: ['payer'], vals: ['paid'], viz: 'bars'});
+  const h0 = await p.evaluate(() => { snapshot(); return HIST.i; });
+  await p.click('#snapreplay'); await p.waitForFunction(() => !SNAP.busy, null, {timeout: 20000});
+  const h1 = await p.evaluate(() => HIST.i);
+  check('the replay adds at most one undo step', h1 - h0 <= 1, {h0, h1});
+  await setB({rows: ['payer'], vals: ['paid'], viz: 'pie'});
+  await reveal('month'); await p.dblclick('#tree .obj[data-id="month"]');
+  const wv = await p.evaluate(() => ({viz: state.viz, ghost: (document.querySelector('#sh-viz .waiting') || {}).textContent || ''}));
+  check('when a snap knocks the chart back, the chosen view waits beside it with its reason', wv.viz !== 'pie' && /Donut/.test(wv.ghost) && /dimension/.test(wv.ghost), wv);
+  await p.focus('#sh-rows .chip[data-id="month"]'); await p.keyboard.press('Delete');
+  check('taking the extra piece out offers the waiting view back', await p.evaluate(() => !!document.querySelector('#sh-viz [data-snapviz-try="pie"]')));
+  // 13. from the usability walkthroughs
+  await setB({rows: ['payer'], vals: ['paid']});
+  await p.fill('#q', 'allowed'); await p.focus('#q'); await p.keyboard.press('Enter');
+  check('Enter in the field search snaps in the top match', (await board()).vals.join() === 'paid,allowed');
+  await p.fill('#q', 'sex'); await p.focus('#q'); await p.keyboard.press('ArrowDown');
+  const fo = await p.evaluate(() => document.activeElement && document.activeElement.dataset.id);
+  await p.keyboard.press('Enter');
+  check('ArrowDown from search reaches the list, and Enter on a field snaps it in', fo === 'sex' && (await board()).rows.includes('sex'), fo);
+  await p.fill('#q', ''); await p.evaluate(() => { state.q = ''; renderTree(); });
+  await p.click('#snapmode'); await setB({rows: ['payer'], vals: ['mm_any', 'paid']}); await p.evaluate(() => addToCanvas('provider')); await p.click('#snapmode');
+  const fx = await p.evaluate(() => { const b = document.querySelector('#snapplate [data-snapout]'); return b && b.dataset.snapout; });
+  check('a clashing board built in classic shelves shows the clash on the plate with a fix', fx === 'provider', fx);
+  if (fx) { await p.click('#snapplate [data-snapout]'); check('the plate\'s fix takes the clashing piece out', !(await board()).rows.includes('provider')); }
+  await setB({rows: ['payer', 'month'], vals: ['paid'], filters: ['f_mature'], viz: 'bars'});
+  const before2 = await board();
+  await p.emulateMedia({reducedMotion: 'no-preference'});
+  await p.click('#snapreplay'); await p.waitForTimeout(500);
+  check('while it runs, the replay button says Stop', /Stop/.test(await p.textContent('#snapreplay')));
+  const t0 = Date.now(); await p.click('#snapreplay');
+  const quick = await p.waitForFunction(() => !SNAP.busy, null, {timeout: 1500}).then(() => true, () => false);
+  await p.waitForFunction(() => !SNAP.busy, null, {timeout: 20000});
+  check('Stop ends the replay at once (within the current piece)', quick, Date.now() - t0);
+  check('after Stop the sentence is as it was', JSON.stringify(await board()) === JSON.stringify(before2), await board());
+  await p.emulateMedia({reducedMotion: 'reduce'});
+  await setB({rows: ['payer'], vals: ['paid']}); await reveal('sex');
+  await p.hover('#tree .obj[data-id="sex"]'); await p.waitForTimeout(700);
+  const tipBefore = await p.evaluate(() => document.getElementById('tip').classList.contains('on'));
+  await p.dragAndDrop('#tree .obj[data-id="sex"]', '#sh-rows');
+  check('the hover card closes when a piece is picked up', await p.evaluate(() => !document.getElementById('tip').classList.contains('on')), {tipBefore});
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} snap checks passed`);

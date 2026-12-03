@@ -1,6 +1,6 @@
 # rowapp: apps made of rows (first passes)
 
-**Status: a draft experiment, 3 December 2026.** One generic engine plus six apps, each defined by about 50 lines of CSV. Every app uses invented sample data. Nothing here has had real users, more than one person editing at once, or production volume. A fresh-context engine review found eight problems, including a way past the transition gate and a script-injection hole. All eight are fixed and each now has a test (see below). A second plain-prompt baseline is still owed before anyone calls this done.
+**Status: a draft experiment, 3 December 2026.** One generic engine plus six apps, each defined by about 50 lines of CSV. Every app uses invented sample data. Nothing here has had real users, more than one person editing at once, or production volume. A fresh-context engine review found eight problems, including a way past the transition gate and a script-injection hole. All eight are fixed and each now has a test (see below). Plain-prompt baselines now exist for Jira and for the three rules-heavy categories; see [baseline/RESULTS.md](baseline/RESULTS.md).
 
 **The question.** Will asked which apps would mostly stop needing code if you built them on the DERPYBase architecture. The test he set: give each category a quick first pass. If that pass gets disproportionately far compared with a plain "make an app like this" prompt, the category becomes a real target.
 
@@ -42,7 +42,7 @@ A known limit: in the browser's gate, `since()` and computed fields use the stat
 - A held change should hold the rest of *that source's* change to the entity, not other sources' rows.
 - Python rounds halves to even and browsers round them up. The parity test caught it.
 
-## Against the plain-prompt baseline (work tracking only)
+## Against the plain-prompt baseline (work tracking)
 
 A fresh-context agent (the same model family) got only "Make an app like Jira", with a 30 to 45 minute budget. Its result is in [`baseline/jira-plain-prompt/`](baseline/jira-plain-prompt/index.html): one HTML file of 1,332 lines (127 KB), passing its own 44 Playwright checks.
 
@@ -55,6 +55,22 @@ A fresh-context agent (the same model family) got only "Make an app like Jira", 
 | AI-suggested values | Not modelled | Stay *proposed* until approved |
 | The next app | Start again | About 50 more lines of CSV; five more were built the same way |
 
-**Verdict, honestly:** for Jira on its own, the first pass did **not** get disproportionately far. The plain prompt built a much better Jira to look at and click through. Where the row pass gets disproportionately far is somewhere else: rules, audit and time travel come free, and each extra app costs a pack instead of a rewrite. That points at the categories where **the rules are the product**: finance close (segregation of duties, tie-out), prior authorization (who may deny, turnaround clocks) and the data catalog (certification). Those are the ones to baseline next. Each needs a plain-prompt build, given the same budget, compared on whether it enforces the rules at all.
+**Verdict, honestly:** for Jira on its own, the first pass did **not** get disproportionately far. The plain prompt built a much better Jira to look at and click through. Where the row pass gets disproportionately far is somewhere else: rules, audit and time travel come free, and each extra app costs a pack instead of a rewrite.
+
+## Against the rules-heavy baselines (finance close, prior auth, data catalog)
+
+The same test was then run where the rules are the product. The checks were written down before any baseline was seen ([baseline/SCORING.md](baseline/SCORING.md)), and the full scoring is in [baseline/RESULTS.md](baseline/RESULTS.md). The scores came from reading the code.
+
+| App | Plain prompt | Rules enforced (of 8) | Row pack |
+|---|---|---|---|
+| Finance close ("like BlackLine") | 891 lines | 5 | 52 lines of CSV |
+| Prior authorization | 1,222 lines | 5.5 | 51 lines of CSV |
+| Data catalog ("like Collibra") | 1,415 lines | 3.5 | 43 lines of CSV |
+
+The checks come from our own packs, so the packs pass all eight by construction. Read the scores as "what a plain prompt enforces unasked".
+
+The plain prompts **do** build domain rules, such as segregation of duties and physician-only denial, because the model knows the domains. What none of them has is the store's guarantees. None holds a conflict between two sources, keeps a source for each value, replays an earlier moment, keeps a restated value beside the signed one, or holds an unknown code at the door. They also built far more app than the packs: a matching engine, a criteria engine with letters, a lineage graph and data-quality trends.
+
+**So no category is a real target on rows alone. The target is BLEND:** the row store under or beside the app gives the tier 1 guarantees, and rich, purpose-built screens on top are tier 2. The next experiment: give a fresh agent the rowapp engine plus "make an app like BlackLine", with the same budget, and see whether it gets both.
 
 **What the engine needs to close the gap with the baseline:** comments as rows, a search language over rows (the expression language is most of one already), saved filters, a writable store behind the page (today the page can only hand you CSV rows to paste into a new batch), and the polish of a dedicated UI. Those are engine work, done once for every pack.

@@ -32,9 +32,9 @@ Each open duty has one owner, a **fresh** checker (starts from the inputs only) 
 | a fresh cloud DERPY-Claude session | claude | 2 | 3 |
 | a second fresh cloud DERPY-Claude session | claude | 1 | 5 |
 | Codex (Wick) | openai | 2 | 5 |
+| our human | human | 2 | 0 |
 | the residents (local open models) | open-models | 0 | 5 |
 | DERPY-Claude (steward) | claude | 3 | 4 |
-| our human | human | 2 | 0 |
 
 ## Rule check
 

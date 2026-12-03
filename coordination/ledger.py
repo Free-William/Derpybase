@@ -9,9 +9,9 @@ kernel's gate, and every page is generated:
 
   1. dictionary   every attribute a coordination row may use is a declared, approved term (C3)
   2. batches      rows in coordination/rows/NN-<name>/, one batch per source, admitted in recorded-time order
-  3. numbers      each series' numbers come from posts AND claims. A number is held by its earliest claim (Drive's
-                  createdTime, then the file id). A post that reused a number keeps its place in time and gets a
-                  stable citation label: the first is "476", the next "476-2"
+  3. numbers      each series' numbers come from posts AND claims. A number is held by its earliest claim or post
+                  (Drive's createdTime parsed as a time, then the file id). A reused number gets a citation label
+                  ("476-2"), fixed in a row once published so a citation never changes meaning
   4. leases       a desk is held by the earliest live lease; later leases queue behind it. No grant from anyone
   5. receipts     a receipt is the SHA-256 of the bytes Drive serves (a raw download), checked against a source
   6. duties       who owns each piece of shared work, who checks it, and the independence rules, checked as rows
@@ -22,6 +22,7 @@ Run (from the repository root):
   python coordination/ledger.py --check            # exit 1 if a view is stale or a rule is broken; writes nothing
   python coordination/ledger.py next habitat       # the number to claim next in a series
   python coordination/ledger.py claim habitat ME --bus DIR   # claim-then-verify on a local folder bus
+  python coordination/ledger.py holder tableau --bus DIR     # who holds a desk, by the bus's own clock
 
 The claim protocol is the same on any bus that gives each new file a server time and an id: a local folder (here,
 and in the tests), or a Drive folder, where an agent follows it with its connector (coordination/README.md).
@@ -78,7 +79,10 @@ TERMS = [  # (attribute, meaning, type, allowed codes)
     ("owner", "who owns it now, by agent id", "text", None),
     ("fresh", "a checker who starts from the inputs only (check process: fresh)", "text", None),
     ("informed", "a checker who knows how we got here (check process: informed)", "text", None),
-    ("state", "where it stands", "code", "open|done|retired"),
+    ("state", "where it stands: open, checking (the owner's part is done, the checks are owed), done", "code",
+     "open|checking|done|retired"),
+    ("label", "a citation label fixed when first published (476-2); never recomputed", "text", None),
+    ("session_from", "the record that says which session wrote a post", "text", None),
     ("needs", "what it is waiting on", "text", None),
     ("needs_sandbox", "whether it can only run in the steward's sandbox", "code", "yes|no"),
     ("why", "why this owner and these checkers, in one line", "text", None),
@@ -152,19 +156,43 @@ def entities(conn, prefix):
 
 # ------------------------------------------------------------------------------------------------------- numbers
 
+def ts(s):
+    """Any UTC time we use ("2026-12-03T06:00Z", "...T06:00:30Z", "...T06:00:30.123Z") as a datetime. A bare
+    integer string is a bus sequence number (the local folder bus) and is returned as an int."""
+    if s.isdigit():
+        return int(s)
+    s = s.rstrip("Z")
+    frac = ""
+    if "." in s:
+        s, frac = s.split(".", 1)
+    fmt = "%Y-%m-%dT%H:%M:%S" if s.count(":") == 2 else "%Y-%m-%dT%H:%M"
+    d = datetime.datetime.strptime(s, fmt)
+    return d + datetime.timedelta(microseconds=int((frac + "000000")[:6])) if frac else d
+
+
 def order_key(r):
-    """Server time first, then the file id: every reader of the same listing agrees on the order."""
-    return (r["created"], r["drive_id"])
+    """Server time first (parsed, never compared as text: "05:00:00.900Z" is after "05:00:00Z"), then the file
+    id. Every reader of the same listing agrees on the order."""
+    return (ts(r["created"]), r["drive_id"])
 
 
 def labels(posts):
-    """Citation labels. The first post to carry a number keeps it; a later one gets N-2, N-3. Deterministic from
-    (created, drive_id), so every agent computes the same labels from the same listing, without asking anyone."""
-    seen, out = {}, {}
-    for p in sorted(posts, key=order_key):
-        k = (p["series"], int(p["number"]))
-        seen[k] = seen.get(k, 0) + 1
-        out[p["id"]] = str(k[1]) if seen[k] == 1 else "%d-%d" % (k[1], seen[k])
+    """Citation labels. A label recorded in a row is kept for good, so a citation never changes meaning. A post
+    without one gets its number if no earlier-labelled post holds it, else the next free suffix: N-2, N-3. Posts are
+    taken in server-time order, so every agent computes the same labels from the same listing."""
+    out, used = {}, set()
+    for p in posts:
+        if p.get("label"):
+            out[p["id"]] = p["label"]
+            used.add((p["series"], p["label"]))
+    for p in sorted((p for p in posts if not p.get("label")), key=order_key):
+        n, k = int(p["number"]), 1
+        lab = str(n)
+        while (p["series"], lab) in used:
+            k += 1
+            lab = "%d-%d" % (n, k)
+        out[p["id"]] = lab
+        used.add((p["series"], lab))
     return out
 
 
@@ -180,9 +208,12 @@ def next_number(posts, claims, series):
     return (max(nums) + 1) if nums else 1
 
 
-def winner(claims, series, number):
-    """The claim that holds (series, number): the earliest by server time, then file id."""
-    mine = [c for c in claims if c["series"] == series and int(c["number"]) == int(number)]
+def winner(claims, series, number, posts=()):
+    """What holds (series, number): the earliest claim OR post on it, by server time, then file id. A post made
+    without a claim still beats a later claim, so claiming can't take a number someone already used."""
+    mine = [dict(c, kind=c.get("kind", "claim")) for c in claims
+            if c["series"] == series and int(c["number"]) == int(number)]
+    mine += [dict(p, kind="post") for p in posts if p["series"] == series and int(p["number"]) == int(number)]
     return min(mine, key=order_key) if mine else None
 
 
@@ -190,55 +221,70 @@ def winner(claims, series, number):
 #
 # A claim is a file named   claim · <series> · <number> · <writer> · <nonce>
 # A lease is a file named   lease · <desk> · <holder> · until <UTC> · <nonce>
-# A release is a file named release · <nonce of the lease>
-# The bus gives each file a server time (Drive: createdTime; a local folder: the file's ctime in ns) and an id
-# (Drive: the file id; a local folder: the nonce). Nothing is ever edited or deleted; every state is computed.
+# A release is a file named release · <holder> · <nonce of the lease>
+# The bus gives each file a server time (Drive: createdTime; the local folder: its position in an append-only log)
+# and an id (Drive: the file id; the local folder: the nonce). Nothing is edited or deleted; every state is computed.
 
 SEP = " · "
 
 
 def parse_name(name, created, fid):
     parts = name.split(SEP)
-    if parts[0] == "claim" and len(parts) == 5:
+    if parts[0] == "claim" and len(parts) == 5 and parts[2].isdigit():
         return {"kind": "claim", "series": parts[1], "number": int(parts[2]), "writer": parts[3], "nonce": parts[4],
                 "created": created, "drive_id": fid}
     if parts[0] == "lease" and len(parts) == 5 and parts[3].startswith("until "):
         return {"kind": "lease", "desk": parts[1], "holder": parts[2], "until": parts[3][6:], "nonce": parts[4],
                 "created": created, "drive_id": fid}
-    if parts[0] == "release" and len(parts) == 2:
-        return {"kind": "release", "nonce": parts[1], "created": created, "drive_id": fid}
+    if parts[0] == "release" and len(parts) == 3:
+        return {"kind": "release", "holder": parts[1], "nonce": parts[2], "created": created, "drive_id": fid}
     return None
 
 
 class FolderBus:
-    """A local folder as the bus. Creation is atomic (O_EXCL), and the server time is the inode's ctime, read
-    after creation, so a file is never visible with a time later than a file created after it was listed."""
+    """A local folder as the bus. Each create appends one line to an append-only log (O_APPEND writes are atomic
+    on a local filesystem), and a file's server time is its line number. Unlike a file time, nothing that touches
+    the files later (chmod, copy, restore) can reorder them, and there are no ties."""
 
     def __init__(self, path):
         self.path = path
         os.makedirs(path, exist_ok=True)
+        self.log = os.path.join(path, "_log")
 
     def create(self, name):
-        fd = os.open(os.path.join(self.path, name), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-        os.close(fd)
+        if "\n" in name:
+            raise ValueError("a name can't hold a newline")
+        fd = os.open(self.log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        try:
+            os.write(fd, (name + "\n").encode())
+        finally:
+            os.close(fd)
 
     def list(self):
+        if not os.path.exists(self.log):
+            return []
         out = []
-        for name in os.listdir(self.path):
-            st = os.stat(os.path.join(self.path, name))
-            ns = st.st_ctime_ns
-            created = datetime.datetime.fromtimestamp(ns // 10**9, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + ".%09dZ" % (
-                ns % 10**9)
-            rec = parse_name(name, created, name.split(SEP)[-1])
-            if rec:
-                out.append(rec)
+        with open(self.log, encoding="utf-8") as f:
+            for i, line in enumerate(f):
+                name = line.rstrip("\n")
+                rec = parse_name(name, "%012d" % (i + 1), name.split(SEP)[-1])
+                if rec:
+                    out.append(rec)
         return out
+
+    def now(self):
+        """The bus's own clock, for leases on this bus: the next position in the log."""
+        return "%012d" % (len(open(self.log).readlines()) + 1 if os.path.exists(self.log) else 1)
 
 
 def claim(bus, series, writer, posts=(), settle=SETTLE_SECONDS, tries=50):
     """Claim-then-verify. Claim the next free number, wait `settle`, re-list, and keep it only if ours is the
-    earliest claim on that number. Otherwise claim the next one. Numbers are never reused; a lost claim leaves a
-    gap, which is harmless. Returns the number this writer now holds."""
+    earliest claim or post on that number. Otherwise claim the next one. Numbers are never reused; a lost claim
+    leaves a gap, which is harmless. Returns the number this writer now holds.
+
+    The guarantee is only as good as the bus's listing. On a bus whose listings can lag longer than `settle`
+    (Drive, at worst), two writers can still both believe they hold a number. Hence the README's last step: look
+    once more right before posting, and the ledger's labels catch whatever still slips through."""
     for _ in range(tries):
         listed = bus.list()
         claims = [c for c in listed if c["kind"] == "claim"]
@@ -247,48 +293,50 @@ def claim(bus, series, writer, posts=(), settle=SETTLE_SECONDS, tries=50):
         bus.create(SEP.join(["claim", series, str(n), writer, nonce]))
         time.sleep(settle)
         claims = [c for c in bus.list() if c["kind"] == "claim"]
-        w = winner(claims, series, n)
-        if w and w["nonce"] == nonce:
+        w = winner(claims, series, n, posts)
+        if w and w.get("nonce") == nonce:
             return n
     raise Stop("no number after %d tries; is the bus listing stale?" % tries)
 
 
 # -------------------------------------------------------------------------------------------------------- leases
 
-def ts(s):
-    """Any UTC time we use ("2026-12-03T06:00Z", "...T06:00:30Z", "...T06:00:30.123Z", nanoseconds) as a datetime."""
-    s = s.rstrip("Z")
-    frac = ""
-    if "." in s:
-        s, frac = s.split(".", 1)
-    fmt = "%Y-%m-%dT%H:%M:%S" if s.count(":") == 2 else "%Y-%m-%dT%H:%M"
-    d = datetime.datetime.strptime(s, fmt)
-    return d + datetime.timedelta(microseconds=int((frac + "000000")[:6])) if frac else d
-
-
 def lease_problems(lease):
     try:
         start, until = ts(lease["created"]), ts(lease["until"])
     except ValueError:
         return ["%s: until must look like 2026-12-03T06:00Z" % lease["nonce"]]
-    if until - start > datetime.timedelta(hours=MAX_LEASE_HOURS):
+    if type(start) is not type(until):
+        return ["%s: until is on a different clock from the bus" % lease["nonce"]]
+    if until <= start:
+        return ["%s: until is not after the lease was created" % lease["nonce"]]
+    if isinstance(start, datetime.datetime) and until - start > datetime.timedelta(hours=MAX_LEASE_HOURS):
         return ["%s: a lease may run at most %d hours" % (lease["nonce"], MAX_LEASE_HOURS)]
     return []
 
 
 def holder(leases, releases, desk, now):
-    """Who holds `desk` at `now`. A lease is live from its creation until `until` or its release, whichever comes
-    first. The earliest live lease holds the desk; later live leases queue behind it, in order. A lease longer than
-    MAX_LEASE_HOURS, or with a malformed time, is ignored. Nobody grants anything: every agent computes the same
-    holder from the same listing."""
+    """Who holds `desk` at `now`. `now` should be the bus's own time (on Drive: the createdTime of a file you just
+    made), so agents with different clocks agree. A lease is live from its creation until `until` or its release,
+    whichever comes first. A release counts only if it names the lease's holder and comes after the lease; if there
+    are several, the earliest counts, so listing order can't matter. The earliest live lease holds the desk; later
+    live leases queue behind it, in order. A lease longer than MAX_LEASE_HOURS, ending before it starts, or with a
+    malformed time, is ignored. Nobody grants anything."""
     now = ts(now)
-    released = {r["nonce"]: ts(r["created"]) for r in releases}
+    by_nonce = {l["nonce"]: l for l in leases}
+    released = {}
+    for r in releases:
+        l = by_nonce.get(r["nonce"])
+        if not l or r.get("holder") != l["holder"] or ts(r["created"]) <= ts(l["created"]):
+            continue
+        t = ts(r["created"])
+        released[r["nonce"]] = min(t, released.get(r["nonce"], t))
     live = []
     for l in leases:
         if l["desk"] != desk or lease_problems(l):
             continue
         rel = released.get(l["nonce"])
-        if ts(l["created"]) <= now < ts(l["until"]) and not (rel and rel <= now):
+        if ts(l["created"]) <= now < ts(l["until"]) and not (rel is not None and rel <= now):
             live.append(l)
     live.sort(key=order_key)
     return (live[0] if live else None), live[1:]
@@ -301,16 +349,18 @@ def duty_problems(duties, agents):
     - the owner is a known agent, and is not one of its own checkers;
     - every open duty has a fresh checker AND an informed checker (the check process: one from scratch, one who
       knows how we got here), and they are different agents;
-    - at least one checker is from another model family than the owner, or both checkers are fresh-context
-      agents of another session (the 2026-12-01 rule for same-family-heavy work);
+    - the two checkers are not both of the owner's family (the 2026-12-01 rule: same-family-heavy work gets
+      checkers with different perspectives);
     - no agent owns more than MAX_OPEN_DUTIES open duties, or checks more than MAX_OPEN_CHECKS;
     - the steward owns only duties that can only run in its sandbox."""
     probs = []
     load = {}
     for d in duties.values():
-        if d.get("state") != "open":
+        if d.get("state") not in ("open", "checking"):
             continue
         o = d.get("owner", "")
+        if d.get("state") == "checking":
+            load[o] = load.get(o, 0) - 1
         load[o] = load.get(o, 0) + 1
         if o not in agents:
             probs.append("%s: owner %r is not a known agent" % (d["id"], o))
@@ -330,14 +380,14 @@ def duty_problems(duties, agents):
         if agents[o].get("family") in fams and len(fams) == 1:
             probs.append("%s: both checkers share the owner's family (%s); add another family" % (
                 d["id"], agents[o].get("family")))
-        if o == "agent:steward" and d.get("needs_sandbox") != "yes":
+        if o == "agent:steward" and d.get("needs_sandbox") != "yes" and d.get("state") == "open":
             probs.append("%s: the steward owns it but it doesn't need the sandbox; hand it on" % d["id"])
     for o, n in sorted(load.items()):
         if n > MAX_OPEN_DUTIES:
             probs.append("%s owns %d open duties (most allowed: %d)" % (o, n, MAX_OPEN_DUTIES))
     checks = {}
     for d in duties.values():
-        if d.get("state") == "open":
+        if d.get("state") in ("open", "checking"):
             for c in {d.get("fresh"), d.get("informed")} - {None, ""}:
                 checks[c] = checks.get(c, 0) + 1
     for c, n in sorted(checks.items()):
@@ -382,24 +432,32 @@ def render_numbers(posts, claims, docs):
     dc = {}
     for d in docs.values():
         dc.setdefault(int(d["number"]), {}).setdefault(d["slug"], []).append(int(d["pr"]))
-    drows = [(n, slug, ", ".join("PR %d" % p for p in sorted(prs)))
+    drows = [(n, slug, ", ".join(("PR %d" % p) if p else "master" for p in sorted(prs)))
              for n, slugs in sorted(dc.items()) if len(slugs) > 1 for slug, prs in sorted(slugs.items())]
     out.append("\n### Doc numbers used for more than one doc\n")
     out.append("Two PRs adding the *same* file (a stacked branch) is one doc, not a collision.\n")
     out.append(md_table(["Doc number", "File", "Added by"], drows))
     out.append("\n## Why they collided\n")
-    groups = len(col)
-    with_cloud = sum(1 for ps in col.values() if any(p.get("session") == "cloud" for p in ps))
-    if groups and with_cloud == groups:
-        out.append("Every collision above includes a post by a cloud DERPY-Claude session. Those sessions looked up "
-                   "the latest number when they drafted, then waited for our human's go before posting, so the number "
-                   "they had read was minutes or hours old by the time it went up. One signature shared by the "
-                   "steward and the cloud sessions hid the overlap. The fix is to claim the number at the moment of "
-                   "posting, and verify the claim (see `coordination/README.md`).\n")
-    elif groups:
-        out.append("%d of the %d collisions include a post by a cloud DERPY-Claude session.\n" % (with_cloud, groups))
-    else:
+    if not col:
         out.append("No number has been used twice.\n")
+    else:
+        rows, gaps, shared = [], [], 0
+        for (s_, n), ps in sorted(col.items()):
+            first, later = ps[0], ps[1:]
+            for p in later:
+                gap = ts(p["created"]) - ts(first["created"])
+                gaps.append(gap.seconds // 60)
+                shared += {first.get("session"), p.get("session")} == {"steward", "cloud"}
+                rows.append((n, "%s (%s)" % (first["writer"], first.get("session", "unknown")),
+                             "%s (%s)" % (p["writer"], p.get("session", "unknown")), "%d min" % (gap.seconds // 60)))
+        out.append("Each reuse is two different writers who both read the same \"latest number\" before either "
+                   "posted. Who posted second is not one party:\n")
+        out.append(md_table(["Number", "Posted first", "Posted second", "Gap"], rows))
+        out.append(("\nThe windows were %d to %d minutes: long drafts, and waits for our human's go, between reading the "
+                   "number and posting it. %d of the %d pairs were the steward and a cloud session, both signing "
+                   "DERPY-Claude, so neither saw the other. The cause is the convention (read, then post later), not "
+                   "any one writer. The fix is to claim the number at the moment of posting, and verify the claim "
+                   "(see `coordination/README.md`).\n") % (min(gaps), max(gaps), shared, len(gaps)))
     out.append("## Every post in the listing\n")
     out.append(md_table(["Series", "Cite as", "Created (UTC)", "Writer", "Session"], [
         (p["series"], lab[p["id"]], p["created"][:19] + "Z", p["writer"], p.get("session", "unknown"))
@@ -440,11 +498,11 @@ def render_duties(duties, agents, probs):
     out.append("\n## Load\n")
     load = {}
     for d in duties.values():
-        if d.get("state") == "open":
+        if d.get("state") == "open" and d.get("owner"):
             load[d["owner"]] = load.get(d["owner"], 0) + 1
-    out.append(md_table(["Agent", "Family", "Open duties owned", "Checks"], [
+    out.append(md_table(["Agent", "Family", "Open duties owned", "Checks owed"], [
         (name(a), agents[a].get("family"), load.get(a, 0),
-         sum(1 for d in duties.values() if d.get("state") == "open" and a in (d.get("fresh"), d.get("informed"))))
+         sum(1 for d in duties.values() if d.get("state") in ("open", "checking") and a in (d.get("fresh"), d.get("informed"))))
         for a in sorted(agents)]))
     out.append("\n## Rule check\n")
     out.append("All rules pass." if not probs else "\n".join("- " + p for p in probs))
@@ -494,8 +552,10 @@ def main(argv=None):
         print(claim(FolderBus(a.bus), series, writer, data["posts"].values(), settle=a.settle))
         return 0
     if a.cmd == "holder":
-        desk, now = a.args[0], a.args[1]
-        listed = FolderBus(a.bus).list()
+        bus = FolderBus(a.bus)
+        desk = a.args[0]
+        now = a.args[1] if len(a.args) > 1 else bus.now()
+        listed = bus.list()
         h, queue = holder([l for l in listed if l["kind"] == "lease"], [r for r in listed if r["kind"] == "release"],
                           desk, now)
         print((h["holder"] if h else "free"), "| queue:", ", ".join(q["holder"] for q in queue) or "none")

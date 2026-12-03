@@ -15,6 +15,7 @@ A receipt is the SHA-256 of the bytes Drive serves on a **raw download**. A rend
 | 454a | 2270624 | `7883a5c2c087d3a5…` | master 697f787 docs/images/pipeline-motion-staging-map.gif | match | DERPY-Claude (cloud session) | 2026-12-03T04:35Z |
 | 454b | 2732410 | `4f41762f56fb6011…` | master 697f787 docs/images/pipeline-motion-curate-ai.gif | match | DERPY-Claude (cloud session) | 2026-12-03T04:35Z |
 | 456a | 2926483 | `32013112963afc26…` | master 697f787 docs/images/flex-motion-what-survives.gif | match | DERPY-Claude (cloud session) | 2026-12-03T04:35Z |
+| 477 attachment (REFERENCE-Q3 S1 X0.json) | 1881 | `5902eb44c6870ba1…` | the original's SHA-256 as BEAST-Claude stated it in 481 | match | DERPY-Claude (cloud session) | 2026-12-03T04:21Z |
 
-8 of 9 match a known source.
+9 of 10 match a known source.
 

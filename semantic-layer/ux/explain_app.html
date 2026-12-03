@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase · how it works, in pieces (draft)</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. Built by explain_bridge.py from explain_app.html,
+     Studio's stylesheet (read from app.html), snap/snap.css and the snap kit. Never edit explain.html by hand. -->
+<style>
+/*STUDIO_CSS*/
+</style>
+<style>
+/*SNAPCSS*/
+</style>
+<style>
+/*KITCSS*/
+</style>
+<style>
+html,body{height:auto;overflow:auto}
+.app{display:block;height:auto}
+header a.out{color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12.5px}
+header a.out:hover{background:#2c2c38;color:#fff}
+header nav a{color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12.5px}
+header nav a.on,header nav a:hover{background:#2c2c38;color:#fff}
+header{position:sticky;top:0;z-index:50}
+.ex{max-width:1240px;margin:0 auto;padding:18px 22px 80px}
+.ex h1{font-size:27px;letter-spacing:-.4px;margin:6px 0 4px}
+.ex .lede{font-size:14.5px;color:var(--ink2);max-width:900px;line-height:1.5;margin:0 0 6px}
+.ex .lede b{color:var(--ink)}
+.ex section{margin:30px 0 0;scroll-margin-top:56px}
+.ex h2{font-size:20px;margin:0 0 3px;display:flex;align-items:baseline;gap:10px}
+.ex h2 .n{font-size:12px;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;font-weight:700}
+.ex .say{font-size:13px;color:var(--ink2);max-width:960px;margin:0 0 6px;line-height:1.5}
+.ex .say code{font-size:12px}
+.ex .how{font-size:12px;color:var(--muted);margin:0 0 4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:6px 0 2px}
+.legend svg{vertical-align:-2px;margin-right:3px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+@media (max-width: 980px){.cols2{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow:auto}
+.panel h3{font-size:12.5px;margin:0 0 6px;color:var(--ink2);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.panel h3 .small{font-weight:400}
+.eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin:4px 0 10px}
+.eq b{font-size:18px;font-variant-numeric:tabular-nums}
+.eq .op{color:var(--muted)}
+.tall td.e{color:var(--muted);font-family:var(--mono);font-size:11px}
+.tall td.a{font-weight:600}
+.tall tr.used td{background:#faf9ff}
+.tall tr.off td{color:#b5b5bf;text-decoration:line-through;text-decoration-color:#d8d8e0}
+.tall tr.off td.why{text-decoration:none;font-style:italic}
+.tall tr.hl td{background:var(--accent-soft)!important;color:var(--ink)}
+.tall td.mk{width:12px;padding:0 3px}
+.tall td.mk i{display:block;width:8px;height:8px;border-radius:2px}
+.wide td.cell{cursor:default}
+.wide td.cell:hover,.wide td.cell.hl{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.wide td.clash{background:var(--held-soft);color:var(--held);font-weight:600}
+.wide th.k{background:#efeefa}
+.banner{border:1px solid #e7a79f;border-left:4px solid var(--held);background:#fff;border-radius:9px;padding:7px 10px;font-size:12.5px;margin:6px 0}
+.banner button{margin-left:6px}
+.banner.ok{border-color:#b9dccb;border-left-color:var(--ok)}
+.gatebars .gb{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin:3px 0}
+.gatebars .gb i{display:block;height:10px;border-radius:5px;background:var(--held)}
+.gatebars .gb i.ok{background:var(--ok)}
+.receipt{font-size:12px;border-left:3px solid var(--held);padding:3px 8px;margin:4px 0;background:#fdf6f5}
+.receipt.ok{border-left-color:var(--ok);background:#f4faf7}
+.receipt .mono{font-size:11px}
+body.snap .skit .chip .skit-lab{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.teeth .s.miss.clash{fill:var(--held);height:3px}
+.starsvg text{font:12px var(--sans);fill:var(--ink)}
+.starsvg .box{fill:#fff;stroke:#c9c9d6}
+.starsvg .fact{fill:#faf9ff;stroke:var(--accent);stroke-width:1.5}
+.starsvg .ed{stroke:#9c9cb0;stroke-width:1.5;fill:none}
+.starsvg .ed.bad{stroke:var(--held);stroke-dasharray:4 3}
+.starsvg .lab{font-size:10.5px;fill:var(--muted)}
+.clockchart text{font:11px var(--sans);fill:var(--muted)}
+.clockchart .bar{fill:var(--accent)}
+.clockchart .ghost{fill:none;stroke:#b9b9c8;stroke-dasharray:3 2}
+.clockchart .fill{fill:#f3c94b}
+.clockchart .out{fill:#ececf2}
+.foot{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:10px;max-width:960px}
+</style>
+</head>
+<body class="snap">
+<div class="app">
+<header>
+  <div class="logo">DERPYBase<small>how it works, in pieces</small></div>
+  <span class="draft">DRAFT</span>
+  <nav>
+    <a href="#reshape">Tall ⇄ wide</a><a href="#shape">Star or one table</a><a href="#gate">The gate</a><a href="#clocks">Two clocks</a>
+  </nav>
+  <div class="sp"></div>
+  <a class="out" href="tall_table.html" title="The tall table, animated: the tower">The tower ↗</a>
+  <a class="out" href="pipeline.html" title="The whole road: staging, gate, Curate, store">The whole road ↗</a>
+  <a class="out" href="studio.html" title="The semantic layer and its snap pieces">Studio ↗</a>
+</header>
+<main class="ex">
+  <h1>How DERPYBase works, in pieces you can snap</h1>
+  <p class="lede">Every fact DERPYBase keeps is <b>one tall row</b>: what it's about, which attribute, the value, who sent it, when it was true, when we learned it, and whether a person approved it. The <a href="tall_table.html">tower</a> shows those rows stacking up. This page lets you take them apart. Each board below is made of the same snap pieces as Studio's Build tab. The <b>teeth on a piece are read from the store's rows</b>, so a piece that won't fit is refused for the same reason the store would refuse it. The fix is a button.</p>
+  <div class="legend" aria-hidden="true">
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#e4e4ee" stroke="#44445a" stroke-width="1.4"/></svg>a tab: what a piece needs</span>
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#fff" stroke="#44445a" stroke-width="1.4"/></svg>a socket: what a piece has</span>
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#4b3fd1" stroke="#4b3fd1"/></svg>locked in</span>
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#b4372b" stroke="#b4372b"/></svg>won't fit</span>
+    <span>Drag pieces, click them, or Tab to one and press Enter. Delete takes one out. ▶ Snap it together rebuilds a board in front of you.</span>
+  </div>
+
+  <section id="reshape">
+    <h2><span class="n">1</span>Tall rows and wide tables are the same facts</h2>
+    <p class="say">Below is one member's claims as the store keeps them, one tall row per fact, and as people usually want to read them, one wide row per something. Snapping a column in is a <b>pivot</b>. Taking it out is an <b>unpivot</b>: its cells fold back into rows. A column's tabs say what its value really changes with, measured over every claim version in the store. Paid total changes when a claim is re-sent, so it needs a <b>Version</b> socket. One row per member or per claim doesn't have one, unless you snap in an <b>as of</b> date, which picks the version DERPYBase believed on that day.</p>
+    <div id="b-reshape"></div>
+    <div class="skit-out" id="o-reshape"></div>
+  </section>
+
+  <section id="shape">
+    <h2><span class="n">2</span>Star or one big table: what a join repeats</h2>
+    <p class="say">A star keeps each thing once and joins by key. One big table copies every joined value onto every row. Both are fine when the join is many-to-one, and the totals agree, which the board checks by computing them two different ways. Claim lines are one-to-many: a claim version has two lines, so joining lines in raw would repeat its paid total on both. The board refuses that join before it's drawn, and offers to roll the lines up first or make lines the fact.</p>
+    <div id="b-shape"></div>
+    <div class="skit-out" id="o-shape"></div>
+  </section>
+
+  <section id="gate">
+    <h2><span class="n">3</span>The gate: four checks, and a hold when one fails</h2>
+    <p class="say">Every staged value has to pass four checks before it joins the store: it <b>parses</b> as its type, it's <b>in its domain</b>, a <b>blank has a declared meaning</b>, and the <b>sources agree</b>. A value's sockets are the checks it passed in the real kernel run. A value with a missing socket can't snap into the store. DERPYBase doesn't guess; it holds the value with a code and a reason. A decision on the record, the same choices the Curate tab re-runs, can fill that socket. Take the decision out and its values walk back to the holds.</p>
+    <div id="b-gate"></div>
+    <div class="skit-out" id="o-gate"></div>
+  </section>
+
+  <section id="clocks">
+    <h2><span class="n">4</span>Two clocks: when it was true, and when we knew it</h2>
+    <p class="say">Every row carries the date it was true (the service month) and the date DERPYBase learned it. Snap in a cutoff and the chart shows only what was known by then. The rows don't change; only the second clock moves. Recent months fill in later, because claims arrive after the service. The counts are the reference kernel's own, from <code>believed()</code> at each cutoff.</p>
+    <div id="b-clocks"></div>
+    <div class="skit-out" id="o-clocks"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+</div>
+<script>/*KITJS*/</script>
+<script>
+'use strict';
+const D = /*DATA*/null;
+const {esc} = SnapKit;
+const $ = s => document.querySelector(s);
+const money = v => v == null || v === '' ? '' : '$' + Number(v).toFixed(2);
+const day = s => s ? String(s).slice(0, 10) : '';
+const claimOf = e => e.split('#')[0];
+const shortEnt = e => e.replace(/^clm:BB:/, '').replace(/^mbr:BB:/, 'member ').replace(/^line:BB:/, 'line ');
+const HUE = {member: '#2f7d8c', claim: '#7a5cc7', version: '#c06a2b', line: '#4d8a3a', payer: '#9c6b9e', asof: '#b38600', shape: '#5f5f72', dec: '#1d7a4f'};
+const PRETTY = {payer: 'Payer', sex: 'Sex', dob: 'Birth date', zip: 'ZIP', coverage: 'Coverage', svc_from: 'Service date', bill_kind: 'Bill kind', billing_name: 'Billing provider',
+  billed_total: 'Billed total', paid_total: 'Paid total', paid_date: 'Paid date', line_code: 'Line code', line_paid_total: 'Line paid'};
+const MONEY = new Set(['billed_total', 'paid_total', 'line_paid_total']);
+const fmtV = (a, v) => v == null ? '—' : MONEY.has(a) ? money(v) : String(v);
+const BOARDS = window.BOARDS = {};
+
+// ======================================================================= 1. tall ⇄ wide
+(function(){
+  const R = D.reshape, LV = ['member', 'claim', 'version'], LNAME = {member: 'member', claim: 'claim', version: 'claim version'};
+  const replacedBy = {}; R.replaces.forEach(([from, to]) => replacedBy[to] = from);
+  const verNo = e => +(e.split('#v')[1] || 0);
+  const pieces = {
+    g_member: {label: 'member', rail: 'grain', hue: HUE.member, tip: 'One row per member'},
+    g_claim: {label: 'claim', rail: 'grain', hue: HUE.claim, tip: 'One row per claim (all its versions share a row)'},
+    g_version: {label: 'claim version', rail: 'grain', hue: HUE.version, tip: 'One row per claim version (every re-send is its own row)'},
+  };
+  const base = {g_member: ['member'], g_claim: ['member', 'claim'], g_version: ['member', 'claim', 'version']};
+  const asofOf = st => st.asof[0] ? pieces[st.asof[0]].date : null;
+  Object.keys(base).forEach(g => pieces[g].teeth = st => base[g].concat(asofOf(st) && !base[g].includes('version') ? ['version'] : []));
+  R.learned.forEach(d => pieces['a_' + day(d)] = {label: 'as of ' + day(d), rail: 'asof', hue: HUE.asof, date: d, tip: 'Only what DERPYBase had learned by ' + day(d) + ', and for each claim the version it believed then'});
+  Object.keys(R.teeth).forEach(a => pieces['c_' + a] = {label: PRETTY[a] || a, rail: 'cols', hue: HUE[R.teeth[a][R.teeth[a].length - 1]], teeth: R.teeth[a], attr: a,
+    tip: `${R.names[a]}. Changes with the ${LNAME[R.teeth[a][R.teeth[a].length - 1]]} (measured over every claim version in the store).`});
+
+  // which tall rows are visible at a cutoff, and which version of each claim is believed then
+  function visible(st){
+    const d = asofOf(st), known = new Set(R.versions.filter(v => !d || R.rows.some(r => r.entity === v && r.learned_at <= d)));
+    const believed = new Set([...known].filter(v => !(replacedBy[v] && known.has(replacedBy[v]))));
+    return R.rows.map(r => {
+      if (r.entity === R.member) return {r, on: !d || r.learned_at <= d};
+      if (!known.has(r.entity)) return {r, on: false, why: 'not learned yet'};
+      if (d && !believed.has(r.entity)) return {r, on: false, why: 'replaced by v' + verNo(replacedBy[r.entity])};
+      return {r, on: true};
+    });
+  }
+  const keyAt = (e, g) => e === R.member ? 'm' : g === 'g_member' ? 'm' : g === 'g_claim' ? claimOf(e) : e;
+  // an example of the collision a missing tooth would cause, read from the rows
+  function collision(a, g, st){
+    const groups = {};
+    visible(st).filter(x => x.on && x.r.attr === a).forEach(({r}) => (groups[keyAt(r.entity, g)] = groups[keyAt(r.entity, g)] || []).push(r));
+    const hit = Object.entries(groups).find(([, rs]) => new Set(rs.map(r => r.value)).size > 1);
+    return hit ? {key: hit[0], rows: hit[1]} : null;
+  }
+  const fixGrain = (g, keepAsof) => ({label: `One row per ${pieces[g].label}`, apply: st => { st.grain = [g]; if (!keepAsof) {} }});
+  function fit(id, rail, st){
+    const P = pieces[id];
+    if (rail === 'cols'){
+      const g = st.grain[0];
+      if (!g) return {ok: false, plain: 'Pick what one row is first: a member, a claim, or a claim version. A wide table needs to know what each row stands for.',
+        fixes: ['g_version', 'g_claim', 'g_member'].map(x => ({label: `One row per ${pieces[x].label}`, go: x === 'g_version', apply: s => { s.grain = [x]; s.cols.push(id); }}))};
+      const have = new Set(SnapKit.teethOf(spec, g, st)), miss = P.teeth.filter(t => !have.has(t));
+      if (!miss.length){ const n = rowsOf(st).length; return {ok: true, forecast: `${n} row${n > 1 ? 's' : ''} × ${st.cols.length + 1} column${st.cols.length ? 's' : ''}`}; }
+      const c = collision(P.attr, g, st) || collision(P.attr, g, {asof: [], grain: [g]});
+      const ex = c ? c.rows.map(r => `${fmtV(P.attr, r.value)} on ${shortEnt(r.entity)}`).join(', ') : '';
+      const fixes = [];
+      const finest = P.teeth[P.teeth.length - 1] === 'version' ? 'g_version' : 'g_claim';
+      if (miss.length === 1 && miss[0] === 'version' && !st.asof.length) fixes.push({label: `Snap in as of ${day(R.learned[R.learned.length - 1])}`, apply: s => { s.asof = ['a_' + day(R.learned[R.learned.length - 1])]; s.cols.push(id); }});
+      fixes.push({label: `One row per ${pieces[finest].label}`, go: fixes.length === 0, apply: s => { s.grain = [finest]; s.cols.push(id); }});
+      return {ok: false, clashes: [g], plain: `${P.label} can differ between the ${miss.map(m => LNAME[m] + 's').join(' and ')} of one ${pieces[g].label}${ex ? ': ' + ex : ''}. A wide cell holds one value, so this pivot would have to pick one or add them up, and DERPYBase won't do either without saying so.`,
+        why: `${P.attr} varies by ${P.teeth.join(' › ')}; one row per ${pieces[g].label} has ${[...have].join(', ')}.`, fixes};
+    }
+    if (rail === 'grain'){
+      const have = new Set(SnapKit.teethOf(spec, id, st)), cl = st.cols.filter(c => pieces[c].teeth.some(t => !have.has(t)));
+      if (!cl.length) return {ok: true, forecast: `one row per ${P.label}`};
+      return {ok: false, clashes: cl, plain: `One row per ${P.label} can't hold ${cl.map(c => pieces[c].label).join(', ')}: ${cl.length > 1 ? 'they change' : 'it changes'} within one ${P.label}.`,
+        fixes: [{label: `Take out ${cl.map(c => pieces[c].label).join(', ')}`, apply: s => { s.cols = s.cols.filter(c => !cl.includes(c)); s.grain = [id]; }}]};
+    }
+    return {ok: true, forecast: 'shows only what was known then'};
+  }
+  function tooth(id, slot, st){
+    const P = pieces[id];
+    if (P.rail === 'cols' && st.cols.includes(id) && st.grain[0]) return SnapKit.teethOf(spec, st.grain[0], st).includes(slot) ? 'lock' : 'clash';
+    if (P.rail === 'grain' && st.grain.includes(id) && st.cols.some(c => pieces[c].teeth.includes(slot))) return 'plug';
+    return '';
+  }
+  function rowsOf(st){
+    const g = st.grain[0]; if (!g) return [];
+    const keys = []; visible(st).filter(x => x.on && x.r.entity !== R.member).forEach(({r}) => { const k = keyAt(r.entity, g); if (!keys.includes(k)) keys.push(k); });
+    return g === 'g_member' ? ['m'] : keys;
+  }
+  const spec = {name: 'Tall and wide board', slots: LV.map(l => ({id: l, label: l === 'version' ? 'Version' : l[0].toUpperCase() + l.slice(1)})),
+    rails: [{id: 'grain', kw: 'One row per', kind: 'socket', max: 1, flex: '0 1 190px', empty: 'what a row stands for'},
+            {id: 'asof', kw: 'as of', what: '(optional)', kind: 'plain', max: 1, flex: '0 1 210px', empty: 'everything ever recorded'},
+            {id: 'cols', kw: 'columns', kind: 'tab', flex: '3 1 360px', empty: 'snap a column in to pivot it'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Pieces from the store',
+    state: {grain: ['g_claim'], asof: ['a_' + day(R.learned[R.learned.length - 1])], cols: ['c_svc_from', 'c_paid_total']},
+    fit, tooth, onChange: draw};
+
+  function draw(st){
+    const g = st.grain[0], V = visible(st), rows = rowsOf(st), cols = st.cols.map(c => pieces[c].attr);
+    const colour = {}; rows.forEach((k, i) => colour[k] = ['#4b3fd1', '#c06a2b', '#2f7d8c', '#7a5cc7', '#4d8a3a', '#9c6b9e'][i % 6]);
+    // a wide cell = the tall row(s) it came from
+    const cell = (k, a) => V.filter(x => x.on && x.r.attr === a && (x.r.entity === R.member || keyAt(x.r.entity, g) === k)).map(x => x.r);
+    const clash = cols.filter(a => rows.some(k => new Set(cell(k, a).map(r => r.value)).size > 1));
+    const used = new Set(); rows.forEach(k => cols.forEach(a => cell(k, a).forEach(r => used.add(r.stmt))));
+    const rowOfStmt = {}; rows.forEach(k => cols.forEach(a => cell(k, a).forEach(r => rowOfStmt[r.stmt] = rowOfStmt[r.stmt] || k)));
+    const keyLabel = k => k === 'm' ? R.member_id : shortEnt(k);
+    const turned = BOARDS.reshape && BOARDS.reshape.turned;
+    let w = '';
+    if (!g) w = '<div class="banner">Snap in what one row stands for, and the wide table draws itself.</div>';
+    else if (clash.length) w = `<div class="banner">${clash.map(a => esc(PRETTY[a])).join(', ')} now ${clash.length > 1 ? 'have' : 'has'} two values in one cell (red). That's what the missing tooth meant. <button class="chipbtn" data-rfix="${esc(clash.join(','))}">Snap in as of ${day(R.learned[R.learned.length - 1])}</button></div>`;
+    if (g){
+      const head = turned ? ['', ...rows.map(keyLabel)] : [pieces[g].label, ...cols.map(a => PRETTY[a])];
+      const body = turned ? cols.map(a => [PRETTY[a], ...rows.map(k => [k, a])]) : rows.map(k => [keyLabel(k), ...cols.map(a => [k, a])]);
+      w += `<table class="wide"><tr>${head.map((h, i) => `<th class="${i === 0 ? 'k' : ''}">${esc(h)}</th>`).join('')}</tr>` + body.map(r => `<tr>${r.map((c, i) => {
+        if (i === 0) return `<th class="k" style="border-left:4px solid ${turned ? '#c9c9d6' : colour[rows[body.indexOf(r)]] || '#c9c9d6'}">${esc(c)}</th>`;
+        const src = cell(c[0], c[1]), vals = [...new Set(src.map(x => x.value))];
+        return `<td class="cell ${vals.length > 1 ? 'clash' : ''} ${MONEY.has(c[1]) ? 'num' : ''}" data-stmts="${src.map(x => x.stmt).join(',')}" title="${esc(src.length ? 'From tall row' + (src.length > 1 ? 's' : '') + ' ' + src.map(x => '#' + x.stmt + ' (' + shortEnt(x.entity) + ', learned ' + day(x.learned_at) + ')').join(', ') : 'No row: blank')}">${vals.length ? vals.map(v => esc(fmtV(c[1], v))).join(' / ') : '<span class="small">—</span>'}</td>`; }).join('')}</tr>`).join('') + '</table>';
+    }
+    const nCells = rows.length * cols.length, nUsed = used.size;
+    const tall = V.filter(x => cols.includes(x.r.attr) || !cols.length);
+    $('#o-reshape').innerHTML = `<div class="eq" aria-live="polite"><span><b>${nUsed}</b> tall rows</span><span class="op">⇄</span><span><b>${rows.length}</b> row${rows.length === 1 ? '' : 's'} × <b>${cols.length}</b> column${cols.length === 1 ? '' : 's'}</span><span class="op">=</span><span><b>${nCells}</b> cells</span>
+        <span class="small">${nUsed === nCells ? 'One tall row per wide cell: nothing added, nothing lost.' : nUsed > nCells ? 'More rows than cells: some cells would need two values.' : 'Fewer rows than cells: a blank cell is a fact that was never sent.'}</span></div>
+      <div class="cols2"><div class="panel"><h3>As the store keeps it <span class="small">${tall.length} tall rows for ${esc(R.member_id)}${cols.length ? ' and these columns' : ''}; a struck row isn't in the view</span></h3>
+        <table class="tall"><tr><th></th><th>about</th><th>attribute</th><th>value</th><th>learned</th><th></th></tr>${tall.map(({r, on, why}) => `<tr class="${on ? (used.has(r.stmt) ? 'used' : '') : 'off'}" data-stmt="${r.stmt}"><td class="mk">${used.has(r.stmt) ? `<i style="background:${colour[rowOfStmt[r.stmt]] || '#c9c9d6'}"></i>` : ''}</td><td class="e">${esc(shortEnt(r.entity))}</td><td class="a">${esc(r.attr)}</td><td class="${MONEY.has(r.attr) ? 'num' : ''}">${esc(fmtV(r.attr, r.value))}</td><td class="e">${day(r.learned_at)}</td><td class="why small">${on ? '' : esc(why || '')}</td></tr>`).join('')}</table></div>
+      <div class="panel"><h3>As you asked for it <button class="chipbtn mini" id="turn" ${g ? '' : 'disabled'}>${turned ? '↺ Turn it back' : '↻ Turn it sideways'}</button><span class="small">Hover a cell to see the tall row it came from.</span></h3>${w}</div></div>`;
+  }
+  const B = BOARDS.reshape = SnapKit.board($('#b-reshape'), spec);
+  B.collision = collision; B.rowsOf = rowsOf; B.visible = visible;
+  const out = $('#o-reshape');
+  out.addEventListener('mouseover', e => { const c = e.target.closest('td.cell'); out.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); if (!c) return; c.classList.add('hl'); (c.dataset.stmts || '').split(',').forEach(s => { const r = out.querySelector(`tr[data-stmt="${s}"]`); r && r.classList.add('hl'); }); });
+  out.addEventListener('click', e => {
+    if (e.target.closest('#turn')){ B.turned = !B.turned; draw(B.state); return; }
+    if (e.target.closest('[data-rfix]')){ const s = JSON.parse(JSON.stringify(B.state)); s.asof = ['a_' + day(R.learned[R.learned.length - 1])]; B.set(s); }
+  });
+})();
+
+// ======================================================================= 2. star or one big table
+(function(){
+  const S = D.shape, rows = S.rows, lines = S.lines;
+  const val = (e, a) => { const r = rows.find(x => x.entity === e && x.attr === a); return r ? r.value : null; };
+  const lineIds = [...new Set(lines.map(l => l.entity))];
+  const lval = (e, a) => { const r = lines.find(x => x.entity === e && x.attr === a); return r ? r.value : null; };
+  const linesOf = v => lineIds.filter(l => lines.find(x => x.entity === l).version === v);
+  const maxLines = Math.max(...S.versions.map(v => linesOf(v).length));
+  const pieces = {
+    f_versions: {label: 'Claim versions', rail: 'fact', hue: HUE.version, teeth: ['payer', 'member', 'version'], tip: `${S.versions.length} rows: one per claim version`},
+    f_lines: {label: 'Claim lines', rail: 'fact', hue: HUE.line, teeth: ['payer', 'member', 'version', 'line'], tip: `${lineIds.length} rows: one per line, each carrying its claim version's header`},
+    j_member: {label: 'Member', rail: 'join', hue: HUE.member, teeth: ['member'], tip: 'Sex, birth date, ZIP, coverage. One row per member: many claims to one member'},
+    j_payer: {label: 'Payer name', rail: 'join', hue: HUE.payer, teeth: ['payer'], tip: 'One row per payer: many claims to one payer'},
+    j_lines: {label: 'Claim lines', rail: 'join', hue: HUE.line, teeth: ['version', 'line'], tip: `One row per line: up to ${maxLines} lines to one claim version`},
+    j_rolled: {label: 'Lines, rolled up', rail: 'join', hue: HUE.line, teeth: ['version'], tip: 'Line count and line paid, summed per claim version first: one row per version'},
+    s_star: {label: 'Star', rail: 'as', hue: HUE.shape, tip: 'Each thing kept once, joined by key'},
+    s_obt: {label: 'One big table', rail: 'as', hue: HUE.shape, tip: 'Every joined value copied onto every row'},
+  };
+  function fit(id, rail, st){
+    const P = pieces[id];
+    if (rail === 'join'){
+      const f = st.fact[0];
+      if (!f) return {ok: false, plain: 'Snap in a fact first: the rows everything else joins onto.', fixes: [{label: 'Use claim versions', apply: s => { s.fact = ['f_versions']; s.join.push(id); }}]};
+      const have = new Set(pieces[f].teeth), miss = P.teeth.filter(t => !have.has(t));
+      if (!miss.length) return {ok: true, forecast: `${factRows(f).length} rows stay ${factRows(f).length} rows`};
+      const v = S.versions.find(x => linesOf(x).length > 1), n = linesOf(v).length, pt = val(v, 'paid_total');
+      return {ok: false, clashes: [f], plain: `Claim version ${shortEnt(v)} has ${n} lines. Joining lines in raw would copy its paid total (${money(pt)}) onto all ${n}, so a sum would say ${money(pt * n)}.`,
+        why: 'Fan-out: the join key (claim version) is not unique on the lines side; one row per version has no Line socket.',
+        fixes: [{label: 'Roll lines up per version first', apply: s => { s.join.push('j_rolled'); }},
+                {label: 'Make lines the fact', go: false, apply: s => { s.fact = ['f_lines']; }}]};
+    }
+    if (rail === 'fact'){
+      const have = new Set(P.teeth), cl = st.join.filter(j => pieces[j].teeth.some(t => !have.has(t)));
+      if (!cl.length) return {ok: true, forecast: P.tip};
+      return {ok: false, clashes: cl, plain: `${P.label} can't take ${cl.map(c => pieces[c].label).join(', ')}: each of its rows would repeat.`, fixes: [{label: `Take out ${cl.map(c => pieces[c].label).join(', ')}`, apply: s => { s.join = s.join.filter(j => !cl.includes(j)); s.fact = [id]; }}]};
+    }
+    return {ok: true};
+  }
+  function tooth(id, slot, st){
+    const P = pieces[id], f = st.fact[0];
+    if (P.rail === 'join' && st.join.includes(id) && f) return pieces[f].teeth.includes(slot) ? 'lock' : 'clash';
+    if (P.rail === 'fact' && st.fact.includes(id) && st.join.some(j => pieces[j].teeth.includes(slot))) return 'plug';
+    return '';
+  }
+  const factRows = f => f === 'f_lines' ? lineIds.map(l => ({line: l, version: lines.find(x => x.entity === l).version})) : S.versions.map(v => ({version: v}));
+  // the columns each piece brings, and the grain each column belongs to
+  const COLS = {
+    f_versions: [['version', 'version', r => shortEnt(r.version)], ['svc_from', 'version', r => val(r.version, 'svc_from')], ['paid_total', 'version', r => val(r.version, 'paid_total'), true]],
+    f_lines: [['line', 'line', r => shortEnt(r.line)], ['line_code', 'line', r => lval(r.line, 'line_code')], ['line_paid_total', 'line', r => lval(r.line, 'line_paid_total'), true], ['version', 'version', r => shortEnt(r.version)], ['paid_total', 'version', r => val(r.version, 'paid_total'), true]],
+    j_member: [['sex', 'member', () => val(S.member, 'sex')], ['dob', 'member', () => val(S.member, 'dob')], ['zip', 'member', () => val(S.member, 'zip')], ['coverage', 'member', () => val(S.member, 'coverage')]],
+    j_payer: [['payer name', 'payer', r => D.payers[val(r.version, 'payer')]]],
+    j_rolled: [['lines', 'version', r => linesOf(r.version).length], ['Σ line paid', 'version', r => linesOf(r.version).reduce((a, l) => a + Number(lval(l, 'line_paid_total') || 0), 0).toFixed(2), true]],
+  };
+  const spec = {name: 'Star or one big table board', slots: [{id: 'payer', label: 'Payer'}, {id: 'member', label: 'Member'}, {id: 'version', label: 'Claim version'}, {id: 'line', label: 'Line'}],
+    rails: [{id: 'fact', kw: 'Rows of', kind: 'socket', max: 1, flex: '0 1 200px', empty: 'the fact'}, {id: 'join', kw: 'joined to', kind: 'tab', flex: '3 1 340px', empty: 'snap in what to join'}, {id: 'as', kw: 'drawn as', kind: 'plain', max: 1, flex: '0 1 190px', empty: 'a shape'}],
+    pieces, tray: ['f_versions', 'f_lines', 'j_member', 'j_payer', 'j_lines', 's_star', 's_obt'], trayLabel: 'Pieces from the store',
+    state: {fact: ['f_versions'], join: ['j_member', 'j_payer'], as: ['s_obt']}, fit, tooth, onChange: draw};
+
+  // two independent ways to the same total: star (fact rows, then look up) and one big table (flatten, then sum)
+  function totals(st){
+    const f = st.fact[0]; if (!f) return null;
+    const R = factRows(f);
+    const starPaid = S.versions.reduce((a, v) => a + Number(val(v, 'paid_total') || 0), 0);      // each version counted once, from its own row
+    const flat = R.map(r => Object.fromEntries([f, ...st.join].flatMap(p => (COLS[p] || []).map(([n, , get]) => [n, get(r)]))));
+    const obtPaid = flat.reduce((a, r) => a + Number(r.paid_total || 0), 0);
+    return {rows: R.length, flat, starPaid, obtPaid};
+  }
+  function draw(st){
+    const f = st.fact[0], shape = st.as[0] || 's_obt', T = totals(st);
+    if (!f){ $('#o-shape').innerHTML = '<div class="banner">Snap in a fact: the rows everything else joins onto.</div>'; return; }
+    const cols = [f, ...st.join].flatMap(p => (COLS[p] || []).map(c => ({piece: p, name: c[0], grain: c[1], get: c[2], money: c[3]})));
+    const factGrain = f === 'f_lines' ? 'line' : 'version';
+    const R = factRows(f);
+    const repeated = cols.filter(c => c.grain !== factGrain);
+    const copies = repeated.reduce((a, c) => a + R.length - new Set(R.map(r => c.grain === 'version' ? r.version : c.grain)).size, 0);
+    const bad = cols.filter(c => c.money && c.grain !== factGrain);
+    const same = Math.abs(T.starPaid - T.obtPaid) < 0.005;
+    const kpis = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi"><b>${T.rows}</b><span>rows, both shapes</span></div><div class="skit-kpi"><b>${cols.length}</b><span>columns in one big table</span></div>
+      <div class="skit-kpi ${copies ? '' : 'good'}"><b>${copies}</b><span>copied cells (what one big table costs)</span></div>
+      <div class="skit-kpi ${same ? 'good' : 'bad'}"><b>${money(T.obtPaid)}</b><span>Σ paid total, one big table</span></div><div class="skit-kpi good"><b>${money(T.starPaid)}</b><span>Σ paid total, star (each version once)</span></div></div>
+      ${same ? `<div class="banner ok">Same total both ways ✓ (the star adds each version's own row; one big table adds every row it drew).</div>` : `<div class="banner">One big table says ${money(T.obtPaid)}, the star says ${money(T.starPaid)}. Paid total belongs to the claim version, and this table has one row per line, so each version's total appears on each of its lines. Don't sum it at this grain: sum Line paid, or roll lines up and keep versions as the fact.</div>`}`;
+    let body;
+    if (shape === 's_obt'){
+      body = `<table class="wide"><tr>${cols.map(c => `<th class="${c.piece === f ? 'k' : ''}">${esc(PRETTY[c.name] || c.name)}</th>`).join('')}</tr>` + R.map((r, i) => `<tr>${cols.map(c => {
+        const v = c.get(r), first = c.grain === factGrain || R.findIndex(x => (c.grain === 'version' ? x.version === r.version : true)) === i;
+        return `<td class="${c.money ? 'num' : ''} ${!first ? (c.money ? 'rep' : 'new') : ''}" title="${!first ? (c.money ? 'A copy of a total that belongs to the ' + c.grain + ': summing it here counts it again' : 'A copy: one big table repeats this value on every row') : ''}">${esc(c.money ? money(v) : v == null ? '—' : v)}</td>`; }).join('')}</tr>`).join('') + '</table>' +
+        `<div class="small" style="margin-top:6px"><span style="background:var(--accent-soft);padding:0 5px">copied</span> a value repeated on every row. <span style="background:var(--held-soft);color:var(--held);padding:0 5px">copied total</span> a total repeated at a finer grain, so a sum would count it again.</div>`;
+    } else body = starSVG(f, st.join, R.length);
+    $('#o-shape').innerHTML = kpis + `<div class="panel"><h3>${shape === 's_obt' ? 'One big table' : 'Star'} <span class="small">${shape === 's_obt' ? 'every joined value on every row' : 'each thing kept once; lines show the key and how many to how many'}</span></h3>${body}</div>`;
+    BOARDS.shapeLast = {cols: cols.map(c => c.name), copies, same, rows: T.rows, obt: T.obtPaid, star: T.starPaid, bad: bad.map(c => c.name)};
+  }
+  function starSVG(f, joins, n){
+    const W = 760, H = 250, cx = W / 2, cy = H / 2;
+    const fl = f === 'f_lines' ? ['Claim lines', `${n} rows · line, version, paid`] : ['Claim versions', `${n} rows · svc date, paid total`];
+    const dims = joins.map(j => ({id: j, name: pieces[j].label, key: j === 'j_member' ? 'member_id' : j === 'j_payer' ? 'payer' : 'claim version', card: j === 'j_member' ? '1 member' : j === 'j_payer' ? '1 payer' : `1 row per version`}));
+    const pos = dims.map((d, i) => { const a = -Math.PI / 2 + (i + .5) * (2 * Math.PI / Math.max(1, dims.length)) - Math.PI / 2 * 0; return [cx + Math.cos(a) * 270, cy + Math.sin(a) * 85]; });
+    return `<svg class="starsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Star: ${esc(fl[0])} in the middle, joined to ${esc(dims.map(d => d.name).join(', ') || 'nothing yet')}">` +
+      dims.map((d, i) => `<path class="ed" d="M${cx},${cy} L${pos[i][0]},${pos[i][1]}"/><text class="lab" x="${(cx + pos[i][0]) / 2}" y="${(cy + pos[i][1]) / 2 - 5}" text-anchor="middle">${esc(d.key)} · many → ${esc(d.card)}</text>`).join('') +
+      `<rect class="box fact" x="${cx - 95}" y="${cy - 26}" width="190" height="52" rx="10"/><text x="${cx}" y="${cy - 5}" text-anchor="middle" font-weight="700">${esc(fl[0])}</text><text class="lab" x="${cx}" y="${cy + 13}" text-anchor="middle">${esc(fl[1])}</text>` +
+      dims.map((d, i) => `<rect class="box" x="${pos[i][0] - 70}" y="${pos[i][1] - 17}" width="140" height="34" rx="8"/><text x="${pos[i][0]}" y="${pos[i][1] + 4}" text-anchor="middle">${esc(d.name)}</text>`).join('') + '</svg>';
+  }
+  BOARDS.shape = SnapKit.board($('#b-shape'), spec);
+  BOARDS.shape.totals = totals;
+})();
+
+// ======================================================================= 3. the gate
+(function(){
+  const G = D.gate, CHECKS = [['parses', 'Parses'], ['domain', 'In its domain'], ['blank', 'Blank has a meaning'], ['agree', 'Sources agree']];
+  const values = [...G.holds.map(h => ({...h, held: true})), ...G.pre.map(h => ({...h, held: true, intake: true})), ...G.admitted.map(a => ({...a, held: false}))];
+  const pieces = {};
+  values.forEach((v, i) => {
+    const shown = v.value == null || String(v.value).trim() === '' ? '(blank)' : `“${v.value}”`;
+    pieces['v' + i] = {label: `${v.attr} ${shown}`, rail: 'store', hue: v.held ? '#b4372b' : '#1d7a4f', value: v, note: v.entity.split(':')[1],
+      tip: `${v.entity} · ${v.batch} row ${v.source_row}${v.held ? ' · held: ' + v.code : ' · admitted'}`};
+    pieces['v' + i].teeth = st => CHECKS.map(c => c[0]).filter(c => !v.held || c !== v.check || (v.release && st.dec.includes('d_' + v.release)));
+  });
+  const decs = [...new Set(values.map(v => v.release).filter(Boolean))];
+  decs.forEach(d => pieces['d_' + d] = {label: G.adjustments[d], rail: 'dec', hue: HUE.dec, tip: 'A decision on the record: ' + G.adjustments[d]});
+  const passes = (id, st) => SnapKit.teethOf(spec, id, st).length === 4;
+  const humane = v => ({
+    'HOLD-UNKNOWN-CODE': `“${v.value}” isn't one of the values ${v.attr} is allowed to take (${(G.terms[v.attr] || {}).allowed || 'declared domain'}).`,
+    'HOLD-BLANK': `${v.attr} came in blank, and nobody has said what a blank means for it.`,
+    'HOLD-CONFLICT': `Two rows in one batch say different things about the same member's ${v.attr}.`,
+    'HOLD-UNPARSED-DATE': `A date that isn't in the declared format reached intake.`,
+  })[v.code] || v.reason;
+  function fit(id, rail, st){
+    const P = pieces[id];
+    if (rail !== 'store') return {ok: true};
+    if (passes(id, st)) return {ok: true, forecast: 'passes all four checks'};
+    const v = P.value, fixes = [];
+    if (v.release) fixes.push({label: `Snap in the decision: ${G.adjustments[v.release]}`, apply: s => { if (!s.dec.includes('d_' + v.release)) s.dec.push('d_' + v.release); s.store.push(id); }});
+    fixes.push({label: `Hold it (${v.code})`, go: !v.release, apply: s => { s.held.push(id); }});
+    return {ok: false, plain: `${humane(v)} The gate doesn't guess, so the value is held with ${v.code}${v.intake ? ' (held at intake; the code is proposed, no stage-A code covers it yet)' : ''}${v.release ? '. One decision on the record would release it.' : '.'}`, why: v.reason, fixes};
+  }
+  function tooth(id, slot, st){
+    const P = pieces[id]; if (P.rail !== 'store') return '';
+    const has = SnapKit.teethOf(spec, id, st).includes(slot);
+    if (st.store.includes(id)) return has ? 'plug' : 'clash';
+    if (st.held.includes(id)) return has ? '' : 'clash';
+    return '';
+  }
+  const spec = {name: 'Gate board', slots: CHECKS.map(([id, label]) => ({id, label})),
+    rails: [{id: 'store', kw: 'Into the store', kind: 'socket', empty: 'values that pass all four checks'},
+            {id: 'held', kw: 'Held', what: 'with a code and a reason', kind: 'socket', empty: 'nothing held'},
+            {id: 'dec', kw: 'Decisions', what: 'on the record', kind: 'plain', flex: '1 1 100%', empty: 'none yet: snap one in to release its holds'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Staged values and decisions',
+    // starts with the admitted values in the store; the held ones wait in the tray for you to try
+    state: {store: Object.keys(pieces).filter(id => pieces[id].rail === 'store' && !pieces[id].value.held), held: [], dec: []},
+    fit, tooth, onChange: draw,
+    // take a decision out and the values it let in walk back to the holds; a decision in releases its held values
+    after(st, ev){
+      if (ev.type !== 'unsnap' || !String(ev.id).startsWith('d_')) return;
+      const back = st.store.filter(id => !passes(id, st)); st.store = st.store.filter(id => !back.includes(id)); st.held.push(...back);
+    }};
+  function draw(st, ev){
+    if (ev && ev.type === 'snap' && String(ev.id).startsWith('d_')){
+      const go = st.held.filter(id => passes(id, st)); if (go.length){ st.held = st.held.filter(id => !go.includes(id)); st.store.push(...go); setTimeout(() => B.render(), 0); }
+    }
+    const inStore = st.store.length, held = st.held.length, all = values.length;
+    const fail = CHECKS.map(([c, l]) => [l, st.held.filter(id => !SnapKit.teethOf(spec, id, st).includes(c)).length]);
+    $('#o-gate').innerHTML = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi good"><b>${inStore}</b><span>in the store</span></div><div class="skit-kpi ${held ? 'bad' : 'good'}"><b>${held}</b><span>held, each with a reason</span></div><div class="skit-kpi"><b>${all - inStore - held}</b><span>still in the tray</span></div><div class="skit-kpi"><b>${st.dec.length}</b><span>decisions on the record</span></div></div>
+      <div class="cols2"><div class="panel gatebars"><h3>Which check holds them</h3>${fail.map(([l, n]) => `<div class="gb"><span>${esc(l)}</span><span><i style="width:${n ? Math.max(4, 100 * n / Math.max(1, held)) : 0}%"></i></span><span class="num">${n}</span></div>`).join('')}
+        <div class="small" style="margin-top:6px">These are the ${G.holds.length} holds and ${G.pre.length} intake holds from the real kernel run, with one admitted neighbour per held key. <a href="pipeline.html#curate">The Curate tab</a> re-runs all staged values with the same decisions.</div></div>
+      <div class="panel"><h3>Receipts</h3>${st.held.map(id => { const v = pieces[id].value; return `<div class="receipt"><span class="mono">${esc(v.code)}</span> ${esc(v.attr)} on ${esc(v.entity)} <div class="small">${esc(v.reason)}</div></div>`; }).join('')}
+        ${st.store.filter(id => pieces[id].value.held).map(id => { const v = pieces[id].value; return `<div class="receipt ok"><span class="mono">released</span> ${esc(v.attr)} “${esc(v.value)}” on ${esc(v.entity)} <div class="small">by the decision “${esc(G.adjustments[v.release])}”</div></div>`; }).join('') || ''}</div></div>`;
+  }
+  const B = BOARDS.gate = SnapKit.board($('#b-gate'), spec);
+  B.passes = id => passes(id, B.state);
+})();
+
+// ======================================================================= 4. two clocks
+(function(){
+  const C = D.clocks, cuts = C.cutoffs, last = cuts[cuts.length - 1].cutoff_id;
+  const months = [...new Set(Object.values(C.known).flatMap(o => Object.keys(o)))].sort();
+  const pieces = {};
+  cuts.forEach(c => pieces['k_' + c.cutoff_id] = {label: 'as of ' + day(c.as_of_utc), rail: 'asof', hue: HUE.asof, cut: c, tip: c.meaning, note: c.cutoff_id.replace('CUT-', '')});
+  const spec = {name: 'Two clocks board', slots: [], rails: [{id: 'asof', kw: 'What we knew', what: 'as of a cutoff', kind: 'plain', max: 1, empty: 'snap a cutoff in'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Cutoffs', state: {asof: ['k_' + cuts[0].cutoff_id]}, fit: () => ({ok: true, forecast: 'moves the learned-at clock'}), onChange: draw};
+  function draw(st){
+    const id = st.asof[0], c = id && pieces[id].cut, K = c ? C.known[c.cutoff_id] : {}, L = C.known[last];
+    const W = 980, H = 220, pad = 28, bw = (W - pad * 2) / months.length, mx = Math.max(...months.map(m => L[m] || 0), 1);
+    const y = v => H - 30 - (H - 60) * v / mx;
+    const total = Object.values(K).reduce((a, b) => a + b, 0), filling = months.filter(m => K[m] && K[m] < (L[m] || 0)).length;
+    $('#o-clocks').innerHTML = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi"><b>${total}</b><span>claim versions known${c ? ' on ' + day(c.as_of_utc) : ''}</span></div><div class="skit-kpi"><b>${filling}</b><span>months still filling in (fewer than the latest cutoff knows)</span></div><div class="skit-kpi"><b>${months.filter(m => !K[m]).length}</b><span>months not known yet</span></div></div>
+      <div class="panel"><h3>Claim versions per service month <span class="small">bars: known at this cutoff · dashed: known at the latest cutoff (${esc(last)}) · gold: still to arrive</span></h3>
+      <svg class="clockchart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Claim versions per service month as of ${esc(c ? day(c.as_of_utc) : 'no cutoff')}">${months.map((m, i) => {
+        const x = pad + i * bw, k = K[m] || 0, l = L[m] || 0;
+        return `<g><title>${m}: ${k} known${c ? ' on ' + day(c.as_of_utc) : ''}, ${l} at the latest cutoff</title>${l ? `<rect class="ghost" x="${x + 2}" y="${y(l)}" width="${bw - 4}" height="${H - 30 - y(l)}"/>` : ''}${k && k < l ? `<rect class="fill" x="${x + 2}" y="${y(l)}" width="${bw - 4}" height="${y(k) - y(l)}" opacity=".45"/>` : ''}${k ? `<rect class="bar" x="${x + 2}" y="${y(k)}" width="${bw - 4}" height="${H - 30 - y(k)}"/>` : `<rect class="out" x="${x + 2}" y="${H - 34}" width="${bw - 4}" height="4"/>`}${i % 3 === 0 ? `<text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle">${m}</text>` : ''}</g>`; }).join('')}</svg>
+      <div class="small">${c ? esc(c.meaning) : ''}</div></div>`;
+  }
+  BOARDS.clocks = SnapKit.board($('#b-clocks'), spec);
+})();
+
+$('#foot').innerHTML = `Built by <code>${esc(D.made_by)}</code> from one run of the reference kernel (${esc(D.kernel)}) on the frozen stage-A inputs: ${D.store_rows.toLocaleString()} store rows. Nothing on this page is typed in by hand, and nothing on it computes a number a new way: the boards only rearrange rows the kernel wrote. This is the reference kernel, not the flagship build.`;
+</script>
+</body>
+</html>

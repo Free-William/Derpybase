@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase · how it works, in pieces (draft)</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. Built by explain_bridge.py from explain_app.html,
+     Studio's stylesheet (read from app.html), snap/snap.css and the snap kit. Never edit explain.html by hand. -->
+<style>
+
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff;
+  --BB:#0072B2; --HW:#009E73; --EC:#D08C00; --RF:#CC79A7; --NONE:#9a9aa3;
+  --BBs:#e3eff8; --HWs:#e0f4ee; --ECs:#fbf0db; --RFs:#f8e9f1;
+  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --ok:#1d7a4f;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#16161c;color:#f2f2f5;border-bottom:1px solid #000}
+header .logo{font-weight:700;letter-spacing:.2px}
+header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+header nav{display:flex;gap:2px;margin-left:10px}
+header nav button{background:none;border:0;color:#bdbdc9;padding:6px 10px;border-radius:6px}
+header nav button.on{background:#2c2c38;color:#fff}
+header .sp{flex:1}
+header select{background:#24242e;color:#eee;border:1px solid #3a3a48;border-radius:6px;padding:4px 6px}
+header .desk{background:#24242e;border:1px solid #3a3a48;color:#eee;border-radius:6px;padding:4px 9px}
+header .desk b{background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
+/* Below 1700px the tabs take their own row, so no label ever wraps into a second or third line. */
+header{white-space:nowrap}
+@media (max-width:1700px){header{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}header nav{order:9;flex-basis:100%;margin-left:-8px;overflow-x:auto}}
+.main{display:grid;grid-template-columns:330px 1fr 380px;min-height:0}
+.pane{min-height:0;overflow:auto;background:var(--panel)}
+.left{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.right{border-left:1px solid var(--line)}
+.center{background:var(--bg);position:relative}
+.view{display:none;height:100%}
+.view.on{display:block}
+
+/* ---------- object tree ---------- */
+.treehead{padding:10px 12px 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.treehead input[type=search]{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fbfbfa}
+.seg{display:flex;background:#f0efeb;border-radius:7px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:4px 2px;border-radius:5px;color:var(--ink2);font-size:12px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.encs{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--ink2)}
+.encs label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.treebody{overflow:auto;flex:1;padding:4px 0 30px}
+.folder>.fh{display:flex;align-items:center;gap:6px;padding:4px 10px 4px calc(10px + var(--d)*14px);cursor:pointer;color:var(--ink2);font-weight:600;font-size:12px;user-select:none}
+.folder>.fh:hover{background:#f6f5f2}
+.folder>.fh .car{width:10px;color:var(--muted);transition:transform .12s}
+.folder.closed>.fh .car{transform:rotate(-90deg)}
+.folder.closed>.fb{display:none}
+.folder>.fh .cnt{color:var(--muted);font-weight:500;font-size:11px}
+.mix{margin-left:auto;display:flex;width:42px;height:5px;border-radius:3px;overflow:hidden;background:#eee}
+.mix i{display:block;height:100%}
+.obj{display:flex;align-items:center;gap:6px;padding:3px 10px 3px calc(12px + var(--d)*14px);cursor:pointer;position:relative;border-left:3px solid transparent}
+.obj:hover{background:#f4f3ff}
+.obj.sel{background:var(--accent-soft);border-left-color:var(--accent)}
+.obj .sb{width:5px;height:18px;border-radius:2px;flex:none;display:flex;flex-direction:column;overflow:hidden;background:#ddd}
+.obj .sb i{display:block;width:100%}
+.role{flex:none;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff}
+.r-dimension{background:#3d6cb3}.r-attribute{background:#8aa4c8}.r-measure{background:#2f8f5b}.r-filter{background:#9a6b2f}
+.obj .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enc-weight .obj.w3 .nm{font-weight:700}
+.enc-weight .obj.w2 .nm{font-weight:560}
+.enc-weight .obj.w1 .nm{font-weight:400}
+.enc-weight .obj.w0 .nm{font-weight:350;color:var(--ink2)}
+.obj.st-proposed .nm{font-style:italic}
+.obj.st-proposed .nm::after{content:" ·p";font-style:normal;color:var(--prop);font-size:10px}
+.obj.st-deprecated .nm{text-decoration:line-through;color:var(--muted)}
+.obj.st-not_built{opacity:.55}
+.obj.st-not_built .nm::after{content:" (not built)";color:var(--muted);font-size:10.5px}
+.obj.st-exploration .nm{color:#7a4a00}
+.obj.st-exploration .role{background:repeating-linear-gradient(45deg,#c58a2a,#c58a2a 3px,#e3b45d 3px,#e3b45d 6px)}
+.badge{font-size:10px;border-radius:9px;padding:0 5px;line-height:15px;flex:none}
+.b-held{background:var(--held-soft);color:var(--held);border:1px solid #f0c4be}
+.enc-holds .obj.has-holds{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(180,55,43,.06) 6px 9px)}
+.b-lock{color:#6b4e9b}
+.use{width:30px;height:4px;background:#efeee9;border-radius:2px;flex:none;overflow:hidden}
+.use i{display:block;height:100%;background:#9c9ca8}
+.enc-fade .obj.faded{opacity:.28}
+.enc-fade .obj.faded:hover{opacity:.7}
+.obj.pair{box-shadow:inset 0 0 0 1.5px #2f8f5b}
+.obj.clash{box-shadow:inset 0 0 0 1.5px var(--held)}
+.legendbtn{font-size:11.5px;color:var(--accent);background:none;border:0;padding:0;text-align:left}
+.legend{font-size:11.5px;color:var(--ink2);background:#fbfbfa;border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:none;line-height:1.55}
+.legend.on{display:block}
+.legend b{color:var(--ink)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:3px}
+
+/* ---------- build view ---------- */
+.build{padding:14px 16px 40px;max-width:1200px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.chipbtn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 9px;font-size:12px;color:var(--ink2)}
+.chipbtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.route{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:18px;padding:4px 11px 4px 6px;font-size:12px;cursor:pointer}
+.route .dot{width:9px;height:9px;border-radius:50%}
+.route.exploration{border-color:#e3b45d;background:#fff8ea}
+.route b{font-weight:600}
+.shelves{display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:10px}
+.shelf{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:66px}
+.shelf.drop{border-color:var(--accent);background:#faf9ff}
+.shelf h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:7px;padding:3px 4px 3px 0;background:#f4f4f6;border:1px solid #e3e3e8;font-size:12.5px;cursor:pointer;overflow:hidden}
+.chip .cb{align-self:stretch;width:5px;display:flex;flex-direction:column}
+.chip .cb i{flex:1}
+.chip .x{border:0;background:none;color:var(--muted);padding:0 3px;font-size:13px}
+.chip.bad{border-color:#f0c4be;background:var(--held-soft)}
+.hint{color:var(--muted);font-size:12px;padding:6px 0}
+.lane{position:relative;margin:18px 0 8px;min-height:0}
+.lane.on{min-height:120px}
+.lane .nodes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:42px 0 26px}
+.lane:not(.on) .nodes{display:none}
+.enode{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px 6px 12px;font-size:12px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:110px}
+.enode .g{color:var(--muted);font-size:10.5px}
+.enode .stripe{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:9px 0 0 9px;display:flex;flex-direction:column;overflow:hidden}
+.enode .stripe i{flex:1}
+.enode .form{display:block;font-size:9.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-top:1px}
+.enode.src{border-style:dashed}
+svg.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.warns{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.warn{border-radius:8px;padding:7px 10px;font-size:12.5px;display:flex;gap:8px;align-items:flex-start}
+.warn.refuse{background:var(--held-soft);border:1px solid #f0c4be;color:#6b1d14}
+.warn.caution{background:#fff6e2;border:1px solid #f1d79a;color:#5a3d00}
+.warn.info{background:#eef3fb;border:1px solid #cfdcf1;color:#1f3a63}
+.warn .ic{font-weight:700}
+.warn button{margin-left:auto;border:1px solid currentColor;background:#fff;border-radius:6px;padding:1px 7px;font-size:11.5px;color:inherit}
+table.res{border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%;font-variant-numeric:tabular-nums}
+table.res th{position:sticky;top:0;background:#fafaf8;text-align:left;font-weight:600;font-size:12px;padding:7px 10px;border-bottom:1px solid var(--line);white-space:normal;max-width:150px;vertical-align:bottom}
+table.res th .u{display:block;height:3px;border-radius:2px;margin-top:4px}
+table.res td{padding:5px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+table.res td.n{text-align:right}
+table.res tr.inc td{color:#9a9aa3;font-style:italic}
+table.res tr.tot td{font-weight:700;background:#fafaf8;border-top:1px solid var(--line)}
+table.res tr.heldrow td{background:repeating-linear-gradient(135deg,#fff 0 7px,#fdf1ef 7px 10px);color:var(--held)}
+td.na{color:#c3c3ca;text-align:center!important}
+.tag{display:inline-block;font-size:10px;border-radius:4px;padding:0 4px;margin-left:5px;font-style:normal;background:#efefef;color:#777}
+.payer{display:inline-flex;align-items:center;gap:5px}
+.foot{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.5}
+.resultwrap{max-height:56vh;overflow:auto;border-radius:10px}
+.pop{position:absolute;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:12px 14px;width:440px;font-size:12.5px;display:none}
+.pop.on{display:block}
+.pop h5{margin:0 0 6px;font-size:13px}
+.pop ol{margin:6px 0;padding-left:20px}
+.pop li{margin:2px 0}
+.alt{display:flex;gap:6px;margin:3px 0}
+.alt .e{width:16px;text-align:center}
+
+/* ---------- wiki ---------- */
+.wiki{padding:14px 16px 40px}
+.wiki h2{margin:4px 0 2px;font-size:18px;display:flex;align-items:center;gap:8px}
+.wiki .sub{color:var(--muted);font-size:12px;margin-bottom:8px}
+.wiki h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 6px;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.pill{font-size:11px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);background:#fafaf8;color:var(--ink2)}
+.pill.ap{background:#e8f5ee;border-color:#bfe3cf;color:var(--ok)}
+.pill.pr{background:#fff3dc;border-color:#f0d49a;color:var(--prop)}
+.pill.rj{background:var(--held-soft);border-color:#f0c4be;color:var(--held)}
+.pill.rs{background:#f1ebfa;border-color:#d9c9f1;color:#5b3d91}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:12.5px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.ctx{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:6px 0;font-size:12.5px}
+.ctx .cf{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.ctx.caveat{border-color:#e6b34f}
+.ctx.breaks{border-color:var(--held)}
+.ctx.how_to_use{border-color:#2f8f5b}
+.ctx.demo,.ctx.template{border-color:var(--accent)}
+.prs{display:flex;flex-direction:column;gap:4px}
+.pr{display:flex;gap:6px;align-items:baseline;font-size:12.5px}
+.pr .k{font-size:10.5px;border-radius:4px;padding:0 5px;flex:none}
+.k-use_with{background:#e8f5ee;color:var(--ok)}.k-needs{background:#eef3fb;color:#1f3a63}.k-avoid_with{background:var(--held-soft);color:var(--held)}
+.link{color:var(--accent);cursor:pointer;text-decoration:none}
+.link:hover{text-decoration:underline}
+.formula{font-family:var(--mono);font-size:12px;background:#f7f7f9;border:1px solid var(--line);border-radius:7px;padding:7px 9px;white-space:pre-wrap;word-break:break-word}
+.lineage{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px}
+.lineage .ln{border:1px solid var(--line);border-radius:6px;padding:3px 7px;background:#fff}
+.lineage .arrow{color:var(--muted)}
+.vals{width:100%;border-collapse:collapse;font-size:12px}
+.vals td,.vals th{padding:3px 5px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+.vals th{color:var(--muted);font-weight:500;font-size:11px}
+.code{font-family:var(--mono);font-size:11px;border-radius:4px;padding:0 4px;color:#fff;display:inline-block;margin:1px 2px 1px 0}
+.suggest textarea{width:100%;min-height:60px;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:7px;padding:5px 11px;font-size:12px}
+.btn.ghost{background:#fff;color:var(--accent)}
+.note{font-size:12px;color:var(--ok);margin-top:6px}
+
+/* ---------- model map ---------- */
+.mapwrap{padding:14px 16px 40px}
+.maptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
+.gnode{cursor:pointer}
+.gnode text{font-size:12px;fill:var(--ink)}
+.gnode .gg{font-size:10px;fill:var(--muted)}
+.edge{transition:opacity .15s}
+.dim .edge:not(.hi){opacity:.12}
+.dim .gnode:not(.hi){opacity:.35}
+table.bus{border-collapse:separate;border-spacing:3px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
+table.bus th{font-size:11.5px;font-weight:600;color:var(--ink2);padding:4px 6px;cursor:pointer;white-space:nowrap}
+table.bus th.rot{height:120px;vertical-align:bottom}
+table.bus th.rot div{writing-mode:vertical-rl;transform:rotate(180deg)}
+table.bus td{width:34px;height:30px;text-align:center;border-radius:5px;font-size:13px;cursor:pointer}
+.c-native{background:#3d6cb3;color:#fff}.c-via{background:#a9bfe0;color:#16325e}.c-no{background:repeating-linear-gradient(135deg,#f6f6f6 0 5px,#ececec 5px 8px);color:#bbb}.c-role{background:#d8d3f5;color:#3b2e95}
+.busnote{margin-top:10px;font-size:12.5px;color:var(--ink2);max-width:760px}
+.multiples{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-top:4px solid var(--c)}
+.mcard h4{margin:0 0 2px;font-size:14px}
+.mcard .k{color:var(--muted);font-size:11.5px}
+.mcard .st{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px;margin-top:8px}
+.mcard .st b{font-variant-numeric:tabular-nums}
+.spark{display:block;margin-top:8px}
+
+/* ---------- formula studio ---------- */
+.studio{display:grid;grid-template-columns:1fr 310px;gap:14px;padding:14px 16px 40px}.studio>.tplcard{grid-column:1/-1}#tpls{display:flex;flex-wrap:wrap;gap:6px}#tpls .tpl{width:auto;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.tpl{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:12.5px}
+.tpl small{display:block;color:var(--muted)}
+.studio label.f{display:block;font-size:11.5px;color:var(--muted);margin:8px 0 3px}
+.studio input.t,.studio textarea.t{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
+.edwrap{position:relative}
+textarea#expr{font-family:var(--mono);font-size:13px;min-height:96px;line-height:1.5}
+.ac{position:absolute;z-index:30;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:240px;overflow:auto;width:340px;display:none}
+.ac.on{display:block}
+.ac div{padding:4px 8px;display:flex;gap:6px;align-items:center;cursor:pointer;font-size:12.5px}
+.ac div.on,.ac div:hover{background:var(--accent-soft)}
+.toks{margin-top:8px;line-height:2;font-family:var(--mono);font-size:12px}
+.tk{border-radius:5px;padding:1px 5px;margin:0 1px}
+.tk-fn{background:#eee9ff;color:#3b2e95}.tk-bad{background:var(--held-soft);color:var(--held);text-decoration:underline wavy}
+.tk-ref{color:#fff}
+.ops{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ops button{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:2px 6px;font-family:var(--mono);font-size:11px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.ck{display:flex;gap:8px;font-size:12.5px;align-items:flex-start}
+.ck .i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex:none;color:#fff}
+.ck.ok .i{background:var(--ok)}.ck.warn .i{background:#c98a12}.ck.bad .i{background:var(--held)}.ck.info .i{background:#5b7fb8}
+.prev{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:6px}
+.prev td,.prev th{padding:3px 6px;border-bottom:1px solid var(--line2);text-align:right}
+.prev th:first-child,.prev td:first-child{text-align:left}
+pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;max-height:200px;overflow:auto}
+
+/* ---------- raising the bar ---------- */
+.barpage{padding:26px 30px 60px;max-width:1280px;margin:0 auto}
+.barpage h1{font-size:30px;margin:0 0 4px;letter-spacing:-.4px}
+.barpage .lede{font-size:15px;color:var(--ink2);max-width:860px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:22px;align-items:start}
+.era{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.era .eh{padding:12px 14px;border-bottom:1px solid var(--line)}
+.era .eh b{font-size:14px}
+.era .eh span{display:block;color:var(--muted);font-size:12px}
+.era .eb{padding:10px 12px;font-size:12.5px}
+.era.ours{border:2px solid var(--accent);box-shadow:0 18px 40px rgba(75,63,209,.12)}
+.mock .row{display:flex;align-items:center;gap:6px;padding:2px 4px}
+.mock .ico{width:14px;height:14px;border-radius:3px;flex:none}
+.mock .fold{font-weight:600;color:var(--ink2)}
+.mock.grey .row{color:#555}
+.callouts{margin:10px 0 0;padding:0 0 0 18px;color:var(--ink2);font-size:12px}
+.callouts li{margin:3px 0}
+.ladder{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ladder table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ladder th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:center;padding:6px}
+.ladder th:first-child{text-align:left}
+.ladder td{padding:6px;border-top:1px solid var(--line2);text-align:center}
+.ladder td:first-child{text-align:left}
+.dotm{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #b8b8c2}
+.dotm.full{background:#2a2a33;border-color:#2a2a33}
+.dotm.half{background:linear-gradient(90deg,#2a2a33 50%,#fff 50%);border-color:#2a2a33}
+.dotm.ours{background:var(--accent);border-color:var(--accent)}
+.ladder .src{font-size:10.5px;color:var(--muted)}
+.slope{margin-top:22px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}
+.slope p{font-size:14px;color:var(--ink2)}
+.small{font-size:11.5px;color:var(--muted)}
+/* Power BI · Tableau round trip (bi_roundtrip, draft) */
+.trip .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 22px}
+.trip .flow div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
+.trip .flow div b{display:block;font-size:13px;margin-bottom:2px}
+.trip .flow div span{font-size:11.5px;color:var(--muted)}
+.trip .flow div:not(:last-child):after{content:"\2192";position:absolute;right:-12px;top:38%;color:var(--muted);font-size:14px}
+.trip .flow .here{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.trip .targets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.trip .tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.trip .tcard h3{margin:0 0 2px;font-size:17px;display:flex;align-items:center;gap:8px}
+.trip .tcard h3 .logo{width:22px;height:22px;border-radius:5px;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.trip .meter{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 6px;background:#eee}
+.trip .meter i{display:block;height:100%}
+.trip .m-native{background:#1d7a4f}.trip .m-fallback{background:#d39a1c}.trip .m-blocked{background:#b4372b}
+.trip .legend{display:flex;gap:12px;font-size:12px;color:var(--ink2);margin-bottom:8px}
+.trip .legend button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer}
+.trip .legend button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.trip .legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.trip .items{max-height:250px;overflow:auto;border-top:1px solid var(--line2);margin-top:6px}
+.trip .items div{display:grid;grid-template-columns:14px 1fr;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px solid var(--line2)}
+.trip .items .dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.trip .items b{font-weight:600}
+.trip .items .why{color:var(--ink2)}
+.trip .dl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.trip .dl .small{flex:1}
+.trip h2{font-size:18px;margin:26px 0 8px}
+.trip table.wit{border-collapse:collapse;font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.trip table.wit td,.trip table.wit th{padding:6px 12px;border-bottom:1px solid var(--line2);text-align:left}
+.trip .st{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600}
+.trip .st.partial{background:var(--held-soft);color:var(--held)}.trip .st.confirmed{background:#e7f4ec;color:var(--ok)}
+.trip .st.zero{background:#eef0ff;color:var(--accent)}.trip .st.none{background:#f0f0f2;color:var(--muted)}
+.trip .imports{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.trip .xrpick{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.trip .xrpick label.btn{cursor:pointer}.trip #xrout:empty{display:none}.trip #xrout{grid-template-columns:1fr;margin-bottom:14px}
+.trip .xray{display:flex;gap:6px;margin:8px 0}
+.trip .xray span{flex:1;text-align:center;border-radius:8px;padding:8px 4px;font-size:12px;background:#f4f4f6}
+.trip .xray span b{display:block;font-size:20px}
+.trip .xray .rec b{color:var(--ok)}.trip .xray .opq b{color:#a8740a}.trip .xray .unr b{color:var(--held)}
+.trip .edits{background:var(--accent-soft);border:1px solid #d9d5ff;border-radius:12px;padding:12px 16px}
+.trip code{font-family:var(--mono);font-size:11.5px;background:#f0eff9;border-radius:4px;padding:1px 5px}
+.trip .honest{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12.5px}
+.trip .honest ul{margin:4px 0 0 18px;padding:0}
+/* what survives an export: see it fade, then read it */
+.trip .surv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 22px}
+.trip .surv .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 12px}
+.trip .surv .seg button{border:0;background:#fff;padding:5px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+.trip .surv .seg button.on{background:#4b3fd1;color:#fff}
+.trip .surv table{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:13px}
+.trip .surv td{vertical-align:top;padding:2px 6px}
+.trip .surv td.cue{width:22%;font-weight:600}
+.trip .surv .sv{display:block;border-radius:8px;padding:6px 9px;border:1.5px solid #c9c4f3;background:#f4f2ff;transition:opacity .6s,filter .6s,border-color .6s,background .6s}
+.trip .surv .sv .was{transition:opacity .6s}
+.trip .surv .sv .now{display:none;color:#5a5a6e;margin-top:3px;animation:survin .5s}
+@keyframes survin{from{opacity:0;transform:translateY(-3px)}to{opacity:1}}
+.trip .surv[data-t="powerbi"] .sv .now.powerbi,.trip .surv[data-t="tableau"] .sv .now.tableau{display:block}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="changed"],.trip .surv[data-t="tableau"] .sv[data-tableau="changed"]{border-style:dashed;border-color:#d39a1c;background:#fff8e8}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="changed"] .was,.trip .surv[data-t="tableau"] .sv[data-tableau="changed"] .was{opacity:.45}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="lost"],.trip .surv[data-t="tableau"] .sv[data-tableau="lost"]{border-color:#d9d9e0;background:repeating-linear-gradient(135deg,#f3f3f6 0 6px,#fafafc 6px 12px);filter:grayscale(1)}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="lost"] .was,.trip .surv[data-t="tableau"] .sv[data-tableau="lost"] .was{opacity:.35;text-decoration:line-through}
+.trip .surv[data-t="powerbi"] .pics .tableau img,.trip .surv[data-t="tableau"] .pics .powerbi img{opacity:.25}
+.trip .surv .tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-right:6px}
+.trip .surv .tag.kept{background:#e2f3ea;color:#1d7a4f}.trip .surv .tag.changed{background:#fdf0d3;color:#8a5d00}.trip .surv .tag.lost{background:#f7e1df;color:#b4372b}
+.trip .surv .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+.trip .surv .pics figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.trip .surv .pics img{width:100%;display:block;border-radius:6px;transition:opacity .4s}
+.trip .surv .pics figcaption{font-size:12px;color:#555;margin-top:6px}
+@media (max-width:900px){.trip .flow{grid-template-columns:1fr 1fr}.trip .targets,.trip .imports,.trip .honest{grid-template-columns:1fr}.trip .flow div:after{display:none}}
+
+
+body.wide .main{grid-template-columns:1fr}
+body.wide .left,body.wide .right{display:none}
+body.wide #fieldsbtn{display:none}
+#v-flow,#flowmount{min-width:0;max-width:100%;overflow:hidden}
+.distr{display:flex;align-items:flex-end;gap:1px;width:28px;height:14px;flex:none}
+.distr i{display:block;flex:1;background:#9c9ca8;border-radius:1px 1px 0 0}
+.spark{flex:none;margin-right:14px}
+.relg rect.bg{fill:#fff;stroke:#d6d6de}
+.relg text{font-size:9.5px;fill:var(--ink2)}
+.vtog{border:0;background:none;color:var(--muted);font-size:10px;padding:0 2px;flex:none}
+.vlist{padding:2px 10px 6px calc(48px + var(--d)*14px)}
+.vrow{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:1px 0;cursor:default}
+.vrow .vb{flex:none;width:70px;height:8px;background:#f1f0ec;border-radius:2px;overflow:hidden}
+.vrow .vb i{display:block;height:100%}
+.vrow .vn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow .vc{color:var(--muted);font-variant-numeric:tabular-nums;font-size:10.5px}
+.vrow.rare{opacity:.5}
+.vrow.top .vn{font-weight:650}
+.preview{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 8px;font-size:12px}
+.preview .seg{width:150px}
+.preview input[type=range]{width:110px;accent-color:#8a5cf6}
+.preview .lv{min-width:150px;color:var(--ink2)}
+.synth-banner{display:none;background:repeating-linear-gradient(135deg,#f4efff 0 10px,#ebe3ff 10px 20px);border:1px solid #d6c8fb;color:#4a2f9c;border-radius:9px;padding:7px 11px;font-size:12.5px;margin:10px 0}
+.synth .synth-banner{display:block}
+td .stv{display:inline-block;padding:0 5px;border-radius:4px;background:repeating-linear-gradient(135deg,#fff 0 4px,#f1eee8 4px 7px);border:1px dashed #cfcac0;color:#6a6458;font-size:11.5px}
+.synth table.res td.n{font-style:italic;color:#5a3fb0}
+.synth table.res{background:repeating-linear-gradient(135deg,#fff 0 14px,#fbf9ff 14px 28px)}
+.vals .fb{display:inline-block;height:7px;border-radius:2px;background:#9c9ca8;vertical-align:middle;margin-right:5px}
+
+.vizbar{display:flex;gap:4px;align-items:center;margin:8px 0}
+.vizbar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;color:var(--ink2);display:flex;gap:5px;align-items:center}
+.vizbar button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.vizbar button:disabled{opacity:.4;cursor:not-allowed}
+.vizbar .why{font-size:11.5px;color:var(--muted);margin-left:8px}
+.vizbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:none}
+.vizbox.on{display:block}
+.vizbox svg{width:100%;height:auto;display:block}
+.vizbox text{font-family:var(--sans)}
+.vlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink2);margin-top:6px}
+.hier{font-size:10px;color:#3b2e95;background:#eee9ff;border-radius:4px;padding:0 4px;flex:none}
+
+.heat{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.08)}
+td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.stakes{font-size:11px;color:var(--ink2);margin:2px 0 4px}
+
+.kbd{font-family:var(--mono);font-size:10.5px;border:1px solid #3a3a48;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cfcfe0}
+.cmdk{position:fixed;inset:0;background:rgba(18,18,26,.45);backdrop-filter:blur(2px);display:none;z-index:100;align-items:flex-start;justify-content:center;padding-top:12vh}
+.cmdk.on{display:flex}
+.cmdk .box{width:640px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:pop .14s ease-out}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.cmdk .box{animation:none}}
+.cmdk input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;outline:none}
+.cmdk .list{max-height:52vh;overflow:auto;padding:6px}
+.cmdk .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.cmdk .it.on{background:var(--accent-soft)}
+.cmdk .it .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;width:64px;flex:none}
+.cmdk .it .d{margin-left:auto;color:var(--muted);font-size:12px}
+.cmdk .foot{border-top:1px solid var(--line);padding:7px 14px;font-size:11.5px;color:var(--muted);display:flex;gap:14px}
+.undo{display:flex;gap:2px}
+.undo button{border:1px solid var(--line);background:#fff;border-radius:7px;width:30px;height:28px;color:var(--ink2)}
+.undo button:disabled{opacity:.35}
+table.res td.n{cursor:zoom-in}
+table.res td.n:hover{background:#f4f3ff}
+.delta{display:block;font-size:10.5px;color:var(--ink2)}
+.delta.up::before{content:"▲ "}.delta.down::before{content:"▼ "}.delta.same{color:#bbb}
+.cmpsel{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff;font-size:12px}
+.drill table{width:100%;table-layout:auto;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.drill td,.drill th{padding:3px 4px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+.drill td.n{text-align:right}
+.drill tr.h td{background:repeating-linear-gradient(135deg,#fff 0 6px,#fdf1ef 6px 9px);color:var(--held)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1c24;color:#fff;border-radius:9px;padding:8px 14px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:120}
+.toast.on{opacity:1}
+
+/* layout: folders left, wide canvas, field pages in a drawer */
+.main{grid-template-columns:310px 1fr 0}
+body.drawer .main{grid-template-columns:310px 1fr 390px}
+.right{display:none;position:relative}
+body.drawer .right{display:block;animation:slidein .18s ease-out}
+@keyframes slidein{from{transform:translateX(30px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){body.drawer .right{animation:none}}
+.drawerx{position:sticky;top:0;float:right;margin:8px 8px 0 0;border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:26px;z-index:3}
+/* rich tooltips */
+.tip{position:fixed;z-index:280;width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.22);padding:12px 13px;font-size:12px;display:none}
+.tip.on{display:block;animation:pop .12s ease-out}
+.tip h6{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
+.tip .m{color:var(--ink2);margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tip .row2{display:flex;gap:10px;align-items:center;margin:6px 0}
+.tip .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+.tip .vr{display:grid;grid-template-columns:12px 1fr 90px 40px;gap:6px;align-items:center;margin:2px 0}
+.tip .vr .b{height:9px;border-radius:2px}
+.tip .vr .c{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.tip .stack{display:flex;height:12px;border-radius:3px;overflow:hidden;margin-top:3px}
+.tip .stack i{display:block;height:100%}
+.tip .acts{display:flex;gap:6px;margin-top:10px}
+.tip .acts button{border:1px solid var(--line);background:#fafaf8;border-radius:7px;padding:3px 8px;font-size:11.5px}
+.tip .cav{border-left:3px solid #e6b34f;padding-left:7px;color:var(--ink2);margin-top:8px}
+.tip .kpi{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+/* drag reorder */
+.obj.dropbefore{box-shadow:inset 0 2px 0 var(--accent)}
+.folder>.fh.dropin{background:var(--accent-soft)}
+.cust input,.cust textarea,.cust select{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12.5px;margin-bottom:6px}
+.cust label{font-size:11px;color:var(--muted)}
+/* key set */
+.keyset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:10px}
+.keyset h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
+.keyset h4 .tall{font-size:10px;text-transform:none;letter-spacing:0;background:#eee9ff;color:#3b2e95;border-radius:4px;padding:0 5px}
+.kcond{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.kcond select{border:1px solid var(--line);border-radius:6px;padding:3px 5px;font-size:12px;background:#fafaf8}
+.kcond .op{font-weight:700;color:#3b2e95;width:72px}
+.kres{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px}
+.kres .kb{flex:1;max-width:260px;height:10px;background:#f0efeb;border-radius:5px;overflow:hidden}
+.kres .kb i{display:block;height:100%;background:#6b4fd8}
+.kres .keys{color:var(--muted);font-family:var(--mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+/* dashboard + agent */
+.dash{padding:16px 18px 60px}
+.dashhead{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.dashhead h2{margin:0;font-size:20px}
+.ask{display:flex;gap:6px;flex:1;min-width:320px}
+.ask input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
+.tile h5{margin:0 0 2px;font-size:13.5px}
+.tile .meta{font-size:11px;color:var(--muted);margin-bottom:6px}
+.tile .tb{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.tile .tb button{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;padding:1px 6px}
+.tile table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.tile td,.tile th{padding:3px 6px;border-bottom:1px solid var(--line2);text-align:right}
+.tile td:first-child,.tile th:first-child{text-align:left}
+.tile.new{animation:pop .3s ease-out}
+.ghost{position:fixed;z-index:110;pointer-events:none;background:#fff;border:1px solid var(--accent);border-radius:7px;padding:3px 8px;font-size:12.5px;box-shadow:0 8px 20px rgba(75,63,209,.3);transition:left .5s cubic-bezier(.3,.7,.2,1),top .5s cubic-bezier(.3,.7,.2,1)}
+.agentlog{position:fixed;left:326px;bottom:14px;width:520px;max-height:42vh;overflow:auto;background:#16161c;color:#e9e9f2;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);padding:10px 12px;font-size:12px;z-index:105;display:none}
+.agentlog.on{display:block}
+.agentlog .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.agentlog .hd b{font-size:12.5px}
+.agentlog .hd button{margin-left:auto;background:#2c2c38;border:1px solid #3a3a48;color:#ddd;border-radius:6px;font-size:11px;padding:1px 7px}
+.agentlog .st{padding:3px 0;border-top:1px solid #2a2a35;display:flex;gap:8px}
+.agentlog .st .n{color:#8a8aa0;width:22px;flex:none}
+.agentlog .st code{color:#b9a8ff;font-size:11px}
+.agentlog .st.now{color:#fff}
+.agentlog .st.done{color:#a9a9b8}
+.flash{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px rgba(75,63,209,.7)}100%{box-shadow:0 0 0 0 rgba(75,63,209,0)}}
+
+/* time-layered Sankey: translucent 3D layers, mouse wheel moves through time */
+.s3d{position:relative;user-select:none}
+.s3d .s3stage{cursor:pointer}.s3d.armed .s3stage{cursor:ns-resize}
+.s3d::after{content:'Click the chart, then scroll to move through time (or hold Shift)';position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) scale(.96);background:rgba(20,20,40,.86);color:#fff;font-size:12.5px;padding:7px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap}
+.s3d.needarm::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.s3d.armed{box-shadow:0 0 0 2px rgba(75,63,209,.25);border-radius:10px}
+.s3bar{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.s3bar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 9px;font-size:12px}
+.s3bar .s3now{font-size:18px;color:#4b3fd1;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.s3bar input[type=range]{width:110px;vertical-align:middle}
+.s3stage{position:relative;height:400px;margin:18px 70px 10px;transform-style:preserve-3d;transform:perspective(1900px) rotateX(13deg) rotateY(-13deg);cursor:ns-resize}
+.s3l{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.7,.2,1),opacity .45s;background:rgba(255,255,255,.45);border:1px solid rgba(75,63,209,.2);border-radius:10px;padding:4px 6px}
+.s3l.front{background:#fff;box-shadow:0 22px 50px rgba(40,30,120,.2);border-color:rgba(75,63,209,.35)}
+.s3l svg{width:100%;height:100%}
+.s3l:not(.front) .lbl3{display:none}
+.s3l:not(.front) path{opacity:.55}
+.s3t{display:flex;gap:2px;align-items:flex-end;height:46px;margin:0 70px 4px}
+.s3t span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:9.5px;text-align:center;color:var(--muted);cursor:pointer}
+.s3t i{display:block;height:calc(var(--h) * .62);min-height:2px;background:#cfcfe6;border-radius:2px 2px 0 0;margin-bottom:2px}
+.s3t span.on i{background:#4b3fd1}
+.s3t span.on{color:#4b3fd1;font-weight:700}
+.s3t span.inc i{background:repeating-linear-gradient(135deg,#d8d8de 0 3px,#f2f2f5 3px 6px)}
+.s3t span.on.inc i{background:repeating-linear-gradient(135deg,#4b3fd1 0 3px,#a99ff0 3px 6px)}
+.s3stage.wheeling::after{content:'🖱 ⇅';position:absolute;right:-56px;top:46%;font-size:22px;transform:translateZ(80px);animation:pop .3s}
+.tile{overflow:hidden}
+.agentlog{left:auto!important;right:14px}
+.tile .s3stage{height:250px;margin:10px 36px 6px}
+.tile .s3t{margin:0 36px 4px}
+.tile [data-cfd]{cursor:pointer}
+.ksexpr{font-family:var(--mono);font-size:11px;color:#3b2e95;background:#f4f1ff;border-radius:6px;padding:3px 7px;margin-top:6px;display:inline-block}
+
+/* lenses */
+.lenses{display:flex;gap:4px;margin:8px 0 4px;flex-wrap:wrap}
+.lenses button{flex:1;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:5px 6px;font-size:12px;white-space:nowrap}
+.lenses button.on{background:#16161c;color:#fff;border-color:#16161c}
+.lensnote{font-size:11px;color:var(--muted);margin:2px 0 4px}
+.stakesel{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+.stakesel select{flex:1;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;background:#fff}
+#encs{display:none}
+body.lens-custom #encs{display:flex}
+/* live key set */
+.katom{font-family:var(--mono);font-size:11px;background:#f4f1ff;color:#3b2e95;border-radius:5px;padding:1px 6px}
+.krun{font-size:11.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+.krun i{display:inline-block;height:8px;border-radius:4px;background:#6b4fd8;min-width:2px}
+/* result states (Codex 929) */
+.st0{font-size:10px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
+.stnone{font-size:11px;color:#8a8478;font-style:italic}
+.stpart{font-size:10px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
+/* routing receipt */
+.rchip{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.rchip:hover{border-color:var(--accent);color:var(--accent)}
+.rpop{position:fixed;z-index:95;width:420px;max-height:80vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(20,20,40,.25);padding:12px 14px;font-size:12px;display:none}
+.rpop.on{display:block;animation:pop .12s ease-out}
+.rpop h5,.pop h5{margin:0 0 6px;font-size:13.5px}
+.rcpt{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:6px 0}
+.rcpt dt{color:var(--muted)}
+.rcpt dd{margin:0}
+.tgt{display:grid;grid-template-columns:86px 92px 1fr;gap:3px 8px;align-items:start;margin:4px 0}
+.tg{font-size:10.5px;border-radius:5px;padding:1px 6px;text-align:center;font-weight:600}
+.tg.native{background:#e3f3e8;color:#1f6b38}.tg.fallback{background:#fdf0d8;color:#7a4b00}.tg.blocked{background:#fbe3e1;color:#8f1d16}
+.tmeter{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+/* phone */
+#fieldsbtn{display:none}
+@media (max-width: 820px){
+  header{flex-wrap:wrap;gap:6px;padding:6px 8px}
+  header .logo small,header label,#drawerbtn{display:none}
+  #tabs{order:5;width:100%;overflow-x:auto;white-space:nowrap;display:flex}
+  #tabs button{flex:none}
+  .desk{padding:4px 7px;font-size:12px}
+  .main,body.drawer .main{display:block!important}
+  .pane.left{position:fixed;inset:0 18% 0 0;z-index:250;transform:translateX(-102%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.3);background:var(--bg);overflow:auto}
+  body.fields .pane.left{transform:none}
+  #fieldsbtn{display:block;position:fixed;left:12px;bottom:14px;z-index:300;border:0;background:#16161c;color:#fff;border-radius:22px;padding:10px 16px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  body.drawer .right{position:fixed;inset:0;z-index:260;overflow:auto;background:#fff}
+  .shelves{grid-template-columns:1fr}
+  .lane{display:none!important}
+  #wires{display:none!important}
+  #cmdbtn .kbd{display:none}
+  .desk{font-size:11.5px}
+  .s3stage{transform:perspective(1200px) rotateX(9deg) rotateY(-6deg)}
+  html,body{overflow-x:hidden}
+  .main>*,.view,.build,.dash{max-width:100vw;min-width:0;box-sizing:border-box}
+  .build .bar{flex-wrap:wrap}
+  #wiretoggle,#srctoggle{display:none}
+  .preview{flex-wrap:wrap}
+  .route{white-space:normal}
+  .reswrap,#reswrap{overflow-x:auto}
+  .tile{padding:8px}
+  .s3t span:nth-child(3n+2) {font-size:0}
+  .s3t span:nth-child(3n+3) {font-size:0}
+  .s3t span.on{font-size:9.5px}
+  .s3bar .small{display:none}
+  .tiles{grid-template-columns:1fr}
+  .s3stage{margin:12px 22px 8px;height:280px}
+  .s3t{margin:0 22px 4px}
+  .tip.on{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:16px 16px 0 0;max-height:70vh;overflow:auto}
+  .agentlog{left:6px!important;right:6px!important;width:auto;max-height:34vh}
+  .rpop{left:6px!important;right:6px;width:auto}
+  .build{padding:8px}
+  .ask{min-width:0}
+}
+
+/* two semantic layers: colour per layer; a split pattern for fields that belong to or combine both */
+.lyr{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none;vertical-align:-1px;margin-left:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.lyr.both{background:repeating-linear-gradient(135deg,var(--la) 0 3px,var(--lb) 3px 6px)!important}
+.lyr.key{background:#fff!important;border-radius:50%;box-shadow:none;border:2.5px solid;border-color:var(--la) var(--lb) var(--lb) var(--la);width:9px;height:9px;transform:rotate(45deg)}
+.tile.l-fin{border-top:3px solid #4b3fd1}.tile.l-care{border-top:3px solid #e76f51}
+.tile.l-both{border-top:3px solid transparent;border-image:repeating-linear-gradient(90deg,#4b3fd1 0 10px,#e76f51 10px 20px) 3}
+.uses{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px}
+.uchip{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:6px;padding:0 6px 0 4px;font-size:11px;background:#fff;cursor:default}
+.uchip.lit,.chip.lit{box-shadow:0 0 0 2px var(--lc,#4b3fd1)}
+.tile.dim{opacity:.35;transition:opacity .2s}.tile.lit{box-shadow:0 0 0 2px var(--lc,#4b3fd1),0 10px 30px rgba(40,30,120,.15);transition:box-shadow .2s}
+.layerlegend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin-bottom:10px}
+.layerlegend .lyr{width:14px;height:14px;margin:0 5px 0 0;vertical-align:-3px}
+#links{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:270}
+#links path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:drawl .45s ease-out forwards}
+#links circle{animation:pop .3s ease-out}
+@keyframes drawl{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){#links path{animation:none;stroke-dashoffset:0}}
+/* sheets of paper: the time-layered Sankey at rest */
+.s3d.sheets .s3l{background:rgba(255,255,255,.18);box-shadow:0 2px 8px rgba(30,30,60,.06);border-color:rgba(60,60,90,.16)}
+.s3d.sheets .s3l path{opacity:.55}
+.s3d.sheets .s3l svg>text{opacity:.0}
+.s3d.sheets .s3l .lbl3{display:none}
+.s3d.sheets .s3l.cur{border-color:#4b3fd1;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(75,63,209,.45)}
+.s3d.sheets .s3l.cur svg>text{opacity:1}
+.s3d.sheets .s3l.cur path{opacity:.9}
+.s3d.sheets .s3l.cur .lbl3{display:block}
+.s3hint{font-size:11px;color:var(--muted)}
+/* fake cursor for recordings */
+#aicur{position:fixed;z-index:9998;left:-60px;top:-60px;pointer-events:none;transition:left .45s cubic-bezier(.3,.7,.2,1),top .45s cubic-bezier(.3,.7,.2,1),opacity .3s;opacity:0;display:flex;align-items:flex-start;gap:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+#aicur.on{opacity:1}
+#aicur span{background:#4b3fd1;color:#fff;font:700 10px/1 system-ui,sans-serif;padding:3px 5px;border-radius:6px;margin-top:14px}
+#aicur.click::before{content:'';position:absolute;left:-12px;top:-12px;width:28px;height:28px;border-radius:50%;border:2px solid #4b3fd1;animation:aiclk .45s ease-out forwards}
+@keyframes aiclk{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.aitarget{outline:2px solid #4b3fd1!important;outline-offset:2px;border-radius:6px}
+#agentlog code.op{display:none}#agentlog.ops code.op{display:block;margin-top:2px}
+#fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
+/*VIZCSS*/
+/* SPDX-License-Identifier: Apache-2.0
+   DERPYBase Studio · Snap: the Build tab's shelves as a sentence of pieces that snap together.
+   Shapes carry meaning: the teeth on a piece are the facts it needs (a measure) or reaches (a dimension, a filter).
+   Hue still means source only; fit is shape plus the accent ink; a clash uses the refusal colours the page already uses. */
+body.snap .shelves{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;row-gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 10px;position:relative}
+body.snap .shelf{background:none;border:0;border-radius:10px;padding:4px 6px 6px;min-height:0;display:flex;flex-direction:column;transition:background .15s,box-shadow .15s,opacity .15s}
+body.snap .shelf[data-shelf="vals"]{order:1;flex:1 1 100%;border-bottom:1px dashed var(--line);border-radius:0;padding-bottom:8px}
+body.snap .snapplate{order:2}
+body.snap .shelf[data-shelf="rows"]{order:3;flex:2 1 240px}
+body.snap .shelf[data-shelf="filters"]{order:4;flex:1 1 170px}
+body.snap .shelf.snapas{order:5;flex:0 1 auto}
+body.snap .shelf h4{display:flex;align-items:baseline;gap:6px;text-transform:none;letter-spacing:0;font-size:12px;margin:0 0 5px}
+body.snap .shelf h4 .kw{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.1px}
+body.snap .shelf h4 .what{font-weight:500;color:var(--muted)}
+body.snap .chips{gap:8px 12px;align-items:center;align-content:flex-start;min-height:36px;flex:1}
+body:not(.snap) .snapplate,body:not(.snap) .snapas,body:not(.snap) .snapcast,body:not(.snap) .snapnext,body:not(.snap) .chip .teeth,body:not(.snap) .shelf h4 .kw{display:none}
+
+/* a piece: taller than a chip so its teeth read, with a lift on hover and when picked up */
+body.snap .chip{position:relative;overflow:visible;height:40px;white-space:nowrap;padding:0 6px 0 0;border-radius:8px;background:#f6f6f9;border:1px solid #d9d9e2;box-shadow:0 1px 0 #d9d9e2;cursor:grab;transition:transform .12s,box-shadow .12s;user-select:none}
+body.snap .chip:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,30,60,.12),0 1px 0 #d9d9e2}
+body.snap .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.snap .chip.lifted{opacity:.35}
+body.snap .chip .cb{width:5px;border-radius:7px 0 0 7px;overflow:hidden}
+body.snap .chip{min-width:112px}
+body.snap .chip[data-kind="meas"]{margin-bottom:9px}
+body.snap .chip.bad{border-color:#e7a79f}
+/* the teeth: an SVG on the piece's edge. Tabs stick out of a measure; sockets cut into a dimension or a filter */
+.chip .teeth{position:absolute;left:30px;width:74px;height:9px;pointer-events:none;overflow:visible}
+.chip[data-kind="meas"] .teeth{bottom:-9px}
+.chip[data-kind="dim"] .teeth,.chip[data-kind="filt"] .teeth{top:-1px}
+.teeth .t{fill:#f6f6f9;stroke:#55556a;stroke-width:1.4}
+.snapplate .pr.hl{color:var(--accent);font-weight:700}
+.snapplate .pr.hl .ln{stroke-width:3.4}
+.snapplate .pr .snapfix{margin-left:4px;border:1px solid var(--held);background:#fff;color:var(--held);border-radius:6px;font-size:10.5px;padding:0 5px;line-height:15px}
+body.snap #keyset > .hint{display:none}
+body.snap #keyset{padding:5px 10px}
+body.snap #keyset h4{margin:0}
+body.snap .chip .x{min-width:22px;min-height:22px;font-size:15px}
+#tree .obj:focus-visible,#q:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.teeth .s{fill:#fff;stroke:#55556a;stroke-width:1.4}
+.teeth .t.need{fill:#e4e4ee;stroke:#44445a;stroke-width:1.4}
+.teeth .s.reach{fill:#fff;stroke:#44445a;stroke-width:1.4}
+.teeth .s.miss{fill:none;stroke:none}
+.teeth .t.need.lock{fill:var(--accent);stroke:var(--accent)}
+.teeth .t.need.clash{fill:var(--held);stroke:var(--held)}
+.teeth .s.reach.plug{fill:var(--accent);stroke:var(--accent);stroke-width:1.4}
+.chip.clash .teeth .t.need.x,.chip.clash .teeth .s.x{fill:var(--held);stroke:var(--held)}
+.chip.clash .teeth .s.miss.x{fill:var(--held)}
+body.snap .chip.clash{animation:snapShake .42s ease 2;border-color:var(--held)}
+
+/* the "by" plate between measures and dimensions: which facts the measures need, and whether every dimension reaches them */
+.snapplate{display:flex;flex-direction:column;justify-content:center;align-items:stretch;margin:0 6px 0 0;padding:3px 10px 3px 4px;border-right:1px dashed var(--line);min-width:112px}
+.snapplate .ph{font-size:10.5px;color:var(--muted);margin-bottom:2px;white-space:nowrap}
+.snapplate .pr{display:grid;grid-template-columns:30px auto;align-items:center;gap:5px;font-size:11.5px;line-height:14px;color:#8a8a96;white-space:nowrap}
+.snapplate .pr.fixable{grid-template-columns:30px auto auto}
+.snapplate .pr svg{width:30px;height:11px;overflow:visible}
+.snapplate .pr .ln{stroke:#d5d5df;stroke-width:1.5}
+.snapplate .pr .bt{fill:#e5e5ec}
+.snapplate .pr .sk{fill:#fff;stroke:#d5d5df}
+.snapplate .pr.need{color:var(--ink2)}
+.snapplate .pr.need .bt{fill:#55556a}
+.snapplate .pr.lock{color:var(--ink)}
+.snapplate .pr.lock .ln{stroke:var(--accent);stroke-width:2.2}
+.snapplate .pr.lock .bt{fill:var(--accent)}
+.snapplate .pr.lock .sk{fill:var(--accent-soft);stroke:var(--accent)}
+.snapplate .pr.clash{color:var(--held);font-weight:600}
+.snapplate .pr.clash .ln{stroke:var(--held);stroke-dasharray:3 2}
+.snapplate .pr.clash .bt{fill:var(--held)}
+.snapplate .pr.clash .sk{fill:var(--held-soft);stroke:var(--held)}
+.snapplate.click .pr.lock .ln{animation:snapClick .5s ease}
+.snapplate .pr.flash{color:var(--held);font-weight:600}
+.snapplate .pr.flash .ln{stroke:var(--held);stroke-dasharray:3 2}
+.snapplate .pr.flash .sk{fill:var(--held-soft);stroke:var(--held)}
+.snapplate .pr.flash .bt{fill:var(--held)}
+
+/* the chart piece at the end of the sentence */
+.snapas .chips{flex-wrap:nowrap}
+.snapas .vpiece{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 4px;border-radius:8px;border:1px solid #d9d9e2;background:#f6f6f9;box-shadow:0 1px 0 #d9d9e2;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.snapas .vpiece .th{width:38px;height:24px;display:grid;place-items:center;color:var(--accent)}
+.snapas .vpiece .th svg{width:38px;height:24px}
+.snapas .vpiece.ghostp{border-style:dashed;background:#fff;box-shadow:none;color:var(--muted)}
+.snapas .vpiece.ghostp .th{opacity:.6}
+
+/* "fits next": dashed ghost pieces at the open end of a rail */
+.snapnext{display:inline-flex;gap:6px;align-items:center}
+.snapnext button{white-space:nowrap;height:28px;border:1px dashed #b9b9c8;background:#fff;border-radius:8px;padding:0 9px;font-size:12px;color:var(--ink2);cursor:pointer;transition:border-color .12s,background .12s}
+.snapnext button:hover,.snapnext button:focus-visible{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.snapnext .lab{font-size:11px;color:var(--muted)}
+.snapboard.dragging .snapnext{visibility:hidden}
+
+/* while a piece is held: its home rail glows (fits) or shows a lock (won't fit); the other rails step back */
+.snapboard.dragging .shelf:not(.target) h4,.snapboard.dragging .shelf:not(.target) .chip:not(.clash),.snapboard.dragging .shelf:not(.target) .vpiece,.snapboard.dragging .snapplate .pr:not(.flash){opacity:.5}
+.snapboard.dragging .shelf.target.fits{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.snapboard.dragging .shelf.target.locked{background:var(--held-soft);box-shadow:inset 0 0 0 2px #e7a79f}
+.snapboard.dragging .shelf.target.over.fits{box-shadow:inset 0 0 0 3px var(--accent)}
+.chips .gap{display:inline-block;height:40px;width:0;border-radius:8px;transition:width .14s;background:repeating-linear-gradient(135deg,#dcd8ff 0 5px,#eeecff 5px 10px);border:1.5px dashed var(--accent)}
+.chips .gap.open{width:96px}
+
+/* forecast line: what the held piece would do, before you let go */
+.snapcast{position:absolute;right:12px;top:-11px;background:#16161c;color:#f2f2f5;font-size:11.5px;padding:3px 9px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
+.snapcast.on{opacity:1;transform:none}
+.snapcast.no{background:var(--held)}
+.snapcast b{font-weight:700}
+
+/* the snap itself */
+body.snap .chip.snapin{animation:snapIn .38s cubic-bezier(.2,1.6,.4,1)}
+body.snap .chip.snapin::after{content:"";position:absolute;inset:-4px;border-radius:11px;border:2px solid var(--accent);animation:snapRing .5s ease-out forwards;pointer-events:none}
+.snappoof{position:fixed;z-index:60;pointer-events:none;font-size:12px;background:#f6f6f9;border:1px solid #d9d9e2;border-radius:8px;padding:6px 10px;animation:snapPoof .45s ease-in forwards}
+.snapfly{position:fixed;z-index:60;pointer-events:none;font-size:12.5px;background:#f6f6f9;border:1px solid var(--accent);border-radius:8px;padding:7px 11px;box-shadow:0 8px 22px rgba(40,30,120,.22);transition:left .42s cubic-bezier(.3,.7,.3,1),top .42s cubic-bezier(.3,.7,.3,1),transform .42s}
+.snapdragimg{position:fixed;left:-1000px;top:-1000px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:8px;background:#fff;border:1.5px solid var(--accent);font:600 12.5px var(--sans);color:var(--ink);box-shadow:0 8px 22px rgba(40,30,120,.25)}
+.snapdragimg .role{width:16px;height:16px}
+
+/* a refusal, said where the piece was dropped, with the fix one click away */
+.snappop{position:absolute;z-index:40;max-width:380px;background:#fff;border:1px solid #e7a79f;border-left:4px solid var(--held);border-radius:10px;box-shadow:0 10px 28px rgba(30,30,60,.18);padding:10px 12px;font-size:12.5px;animation:snapIn .3s ease}
+.snappop b{display:block;margin-bottom:3px}
+.snappop p{margin:0 0 4px}
+.snappop details{color:var(--muted);font-size:11.5px}
+.snappop summary{cursor:pointer}
+.snaphelp{border:1px solid var(--line);background:#fff;border-radius:50%;width:16px;height:16px;padding:0;font-size:10px;line-height:14px;color:var(--muted);margin-left:3px}
+.snaphelpbox{font-size:11px;line-height:1.35;color:var(--ink2);background:#faf9ff;border:1px solid var(--accent-soft);border-radius:7px;padding:6px 7px;margin:3px 0 5px;max-width:220px;white-space:normal}
+.snapas .vpiece.waiting{cursor:default;font-size:11.5px;max-width:260px;white-space:normal;line-height:1.2;height:auto;min-height:34px;padding:4px 10px}
+.snapboard.busy .shelf,.snapboard.busy .snapplate{pointer-events:none}
+.snappop .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.snappop .acts button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px}
+.snappop .acts button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.snaptools{display:inline-flex;gap:6px;align-items:center}
+.snapsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@keyframes snapIn{0%{transform:scale(.6) translateY(-8px);opacity:.2}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes snapRing{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes snapShake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes snapClick{0%{stroke-width:2.2}35%{stroke-width:4.5}100%{stroke-width:2.2}}
+@keyframes snapPoof{to{transform:scale(.4) rotate(-8deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  body.snap .chip,body.snap .chip.snapin,body.snap .chip.clash,.snapfly,.snappoof,.snappop,.snapplate.click .pr.lock .ln{animation:none!important;transition:none!important}
+  body.snap .chip.snapin::after{display:none}
+}
+@media (max-width: 820px){ .snapplate{min-width:0;flex-direction:row;flex-wrap:wrap;gap:4px 10px;border:0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:2px 0;width:100%} .snapplate .ph{width:100%} }
+
+
+</style>
+<style>
+/* SPDX-License-Identifier: Apache-2.0
+   DERPYBase Studio · Snap: the Build tab's shelves as a sentence of pieces that snap together.
+   Shapes carry meaning: the teeth on a piece are the facts it needs (a measure) or reaches (a dimension, a filter).
+   Hue still means source only; fit is shape plus the accent ink; a clash uses the refusal colours the page already uses. */
+body.snap .shelves{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;row-gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 10px;position:relative}
+body.snap .shelf{background:none;border:0;border-radius:10px;padding:4px 6px 6px;min-height:0;display:flex;flex-direction:column;transition:background .15s,box-shadow .15s,opacity .15s}
+body.snap .shelf[data-shelf="vals"]{order:1;flex:1 1 100%;border-bottom:1px dashed var(--line);border-radius:0;padding-bottom:8px}
+body.snap .snapplate{order:2}
+body.snap .shelf[data-shelf="rows"]{order:3;flex:2 1 240px}
+body.snap .shelf[data-shelf="filters"]{order:4;flex:1 1 170px}
+body.snap .shelf.snapas{order:5;flex:0 1 auto}
+body.snap .shelf h4{display:flex;align-items:baseline;gap:6px;text-transform:none;letter-spacing:0;font-size:12px;margin:0 0 5px}
+body.snap .shelf h4 .kw{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.1px}
+body.snap .shelf h4 .what{font-weight:500;color:var(--muted)}
+body.snap .chips{gap:8px 12px;align-items:center;align-content:flex-start;min-height:36px;flex:1}
+body:not(.snap) .snapplate,body:not(.snap) .snapas,body:not(.snap) .snapcast,body:not(.snap) .snapnext,body:not(.snap) .chip .teeth,body:not(.snap) .shelf h4 .kw{display:none}
+
+/* a piece: taller than a chip so its teeth read, with a lift on hover and when picked up */
+body.snap .chip{position:relative;overflow:visible;height:40px;white-space:nowrap;padding:0 6px 0 0;border-radius:8px;background:#f6f6f9;border:1px solid #d9d9e2;box-shadow:0 1px 0 #d9d9e2;cursor:grab;transition:transform .12s,box-shadow .12s;user-select:none}
+body.snap .chip:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,30,60,.12),0 1px 0 #d9d9e2}
+body.snap .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.snap .chip.lifted{opacity:.35}
+body.snap .chip .cb{width:5px;border-radius:7px 0 0 7px;overflow:hidden}
+body.snap .chip{min-width:112px}
+body.snap .chip[data-kind="meas"]{margin-bottom:9px}
+body.snap .chip.bad{border-color:#e7a79f}
+/* the teeth: an SVG on the piece's edge. Tabs stick out of a measure; sockets cut into a dimension or a filter */
+.chip .teeth{position:absolute;left:30px;width:74px;height:9px;pointer-events:none;overflow:visible}
+.chip[data-kind="meas"] .teeth{bottom:-9px}
+.chip[data-kind="dim"] .teeth,.chip[data-kind="filt"] .teeth{top:-1px}
+.teeth .t{fill:#f6f6f9;stroke:#55556a;stroke-width:1.4}
+.snapplate .pr.hl{color:var(--accent);font-weight:700}
+.snapplate .pr.hl .ln{stroke-width:3.4}
+.snapplate .pr .snapfix{margin-left:4px;border:1px solid var(--held);background:#fff;color:var(--held);border-radius:6px;font-size:10.5px;padding:0 5px;line-height:15px}
+body.snap #keyset > .hint{display:none}
+body.snap #keyset{padding:5px 10px}
+body.snap #keyset h4{margin:0}
+body.snap .chip .x{min-width:22px;min-height:22px;font-size:15px}
+#tree .obj:focus-visible,#q:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.teeth .s{fill:#fff;stroke:#55556a;stroke-width:1.4}
+.teeth .t.need{fill:#e4e4ee;stroke:#44445a;stroke-width:1.4}
+.teeth .s.reach{fill:#fff;stroke:#44445a;stroke-width:1.4}
+.teeth .s.miss{fill:none;stroke:none}
+.teeth .t.need.lock{fill:var(--accent);stroke:var(--accent)}
+.teeth .t.need.clash{fill:var(--held);stroke:var(--held)}
+.teeth .s.reach.plug{fill:var(--accent);stroke:var(--accent);stroke-width:1.4}
+.chip.clash .teeth .t.need.x,.chip.clash .teeth .s.x{fill:var(--held);stroke:var(--held)}
+.chip.clash .teeth .s.miss.x{fill:var(--held)}
+body.snap .chip.clash{animation:snapShake .42s ease 2;border-color:var(--held)}
+
+/* the "by" plate between measures and dimensions: which facts the measures need, and whether every dimension reaches them */
+.snapplate{display:flex;flex-direction:column;justify-content:center;align-items:stretch;margin:0 6px 0 0;padding:3px 10px 3px 4px;border-right:1px dashed var(--line);min-width:112px}
+.snapplate .ph{font-size:10.5px;color:var(--muted);margin-bottom:2px;white-space:nowrap}
+.snapplate .pr{display:grid;grid-template-columns:30px auto;align-items:center;gap:5px;font-size:11.5px;line-height:14px;color:#8a8a96;white-space:nowrap}
+.snapplate .pr.fixable{grid-template-columns:30px auto auto}
+.snapplate .pr svg{width:30px;height:11px;overflow:visible}
+.snapplate .pr .ln{stroke:#d5d5df;stroke-width:1.5}
+.snapplate .pr .bt{fill:#e5e5ec}
+.snapplate .pr .sk{fill:#fff;stroke:#d5d5df}
+.snapplate .pr.need{color:var(--ink2)}
+.snapplate .pr.need .bt{fill:#55556a}
+.snapplate .pr.lock{color:var(--ink)}
+.snapplate .pr.lock .ln{stroke:var(--accent);stroke-width:2.2}
+.snapplate .pr.lock .bt{fill:var(--accent)}
+.snapplate .pr.lock .sk{fill:var(--accent-soft);stroke:var(--accent)}
+.snapplate .pr.clash{color:var(--held);font-weight:600}
+.snapplate .pr.clash .ln{stroke:var(--held);stroke-dasharray:3 2}
+.snapplate .pr.clash .bt{fill:var(--held)}
+.snapplate .pr.clash .sk{fill:var(--held-soft);stroke:var(--held)}
+.snapplate.click .pr.lock .ln{animation:snapClick .5s ease}
+.snapplate .pr.flash{color:var(--held);font-weight:600}
+.snapplate .pr.flash .ln{stroke:var(--held);stroke-dasharray:3 2}
+.snapplate .pr.flash .sk{fill:var(--held-soft);stroke:var(--held)}
+.snapplate .pr.flash .bt{fill:var(--held)}
+
+/* the chart piece at the end of the sentence */
+.snapas .chips{flex-wrap:nowrap}
+.snapas .vpiece{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 4px;border-radius:8px;border:1px solid #d9d9e2;background:#f6f6f9;box-shadow:0 1px 0 #d9d9e2;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.snapas .vpiece .th{width:38px;height:24px;display:grid;place-items:center;color:var(--accent)}
+.snapas .vpiece .th svg{width:38px;height:24px}
+.snapas .vpiece.ghostp{border-style:dashed;background:#fff;box-shadow:none;color:var(--muted)}
+.snapas .vpiece.ghostp .th{opacity:.6}
+
+/* "fits next": dashed ghost pieces at the open end of a rail */
+.snapnext{display:inline-flex;gap:6px;align-items:center}
+.snapnext button{white-space:nowrap;height:28px;border:1px dashed #b9b9c8;background:#fff;border-radius:8px;padding:0 9px;font-size:12px;color:var(--ink2);cursor:pointer;transition:border-color .12s,background .12s}
+.snapnext button:hover,.snapnext button:focus-visible{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.snapnext .lab{font-size:11px;color:var(--muted)}
+.snapboard.dragging .snapnext{visibility:hidden}
+
+/* while a piece is held: its home rail glows (fits) or shows a lock (won't fit); the other rails step back */
+.snapboard.dragging .shelf:not(.target) h4,.snapboard.dragging .shelf:not(.target) .chip:not(.clash),.snapboard.dragging .shelf:not(.target) .vpiece,.snapboard.dragging .snapplate .pr:not(.flash){opacity:.5}
+.snapboard.dragging .shelf.target.fits{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.snapboard.dragging .shelf.target.locked{background:var(--held-soft);box-shadow:inset 0 0 0 2px #e7a79f}
+.snapboard.dragging .shelf.target.over.fits{box-shadow:inset 0 0 0 3px var(--accent)}
+.chips .gap{display:inline-block;height:40px;width:0;border-radius:8px;transition:width .14s;background:repeating-linear-gradient(135deg,#dcd8ff 0 5px,#eeecff 5px 10px);border:1.5px dashed var(--accent)}
+.chips .gap.open{width:96px}
+
+/* forecast line: what the held piece would do, before you let go */
+.snapcast{position:absolute;right:12px;top:-11px;background:#16161c;color:#f2f2f5;font-size:11.5px;padding:3px 9px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;pointer-events:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
+.snapcast.on{opacity:1;transform:none}
+.snapcast.no{background:var(--held)}
+.snapcast b{font-weight:700}
+
+/* the snap itself */
+body.snap .chip.snapin{animation:snapIn .38s cubic-bezier(.2,1.6,.4,1)}
+body.snap .chip.snapin::after{content:"";position:absolute;inset:-4px;border-radius:11px;border:2px solid var(--accent);animation:snapRing .5s ease-out forwards;pointer-events:none}
+.snappoof{position:fixed;z-index:60;pointer-events:none;font-size:12px;background:#f6f6f9;border:1px solid #d9d9e2;border-radius:8px;padding:6px 10px;animation:snapPoof .45s ease-in forwards}
+.snapfly{position:fixed;z-index:60;pointer-events:none;font-size:12.5px;background:#f6f6f9;border:1px solid var(--accent);border-radius:8px;padding:7px 11px;box-shadow:0 8px 22px rgba(40,30,120,.22);transition:left .42s cubic-bezier(.3,.7,.3,1),top .42s cubic-bezier(.3,.7,.3,1),transform .42s}
+.snapdragimg{position:fixed;left:-1000px;top:-1000px;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:8px;background:#fff;border:1.5px solid var(--accent);font:600 12.5px var(--sans);color:var(--ink);box-shadow:0 8px 22px rgba(40,30,120,.25)}
+.snapdragimg .role{width:16px;height:16px}
+
+/* a refusal, said where the piece was dropped, with the fix one click away */
+.snappop{position:absolute;z-index:40;max-width:380px;background:#fff;border:1px solid #e7a79f;border-left:4px solid var(--held);border-radius:10px;box-shadow:0 10px 28px rgba(30,30,60,.18);padding:10px 12px;font-size:12.5px;animation:snapIn .3s ease}
+.snappop b{display:block;margin-bottom:3px}
+.snappop p{margin:0 0 4px}
+.snappop details{color:var(--muted);font-size:11.5px}
+.snappop summary{cursor:pointer}
+.snaphelp{border:1px solid var(--line);background:#fff;border-radius:50%;width:16px;height:16px;padding:0;font-size:10px;line-height:14px;color:var(--muted);margin-left:3px}
+.snaphelpbox{font-size:11px;line-height:1.35;color:var(--ink2);background:#faf9ff;border:1px solid var(--accent-soft);border-radius:7px;padding:6px 7px;margin:3px 0 5px;max-width:220px;white-space:normal}
+.snapas .vpiece.waiting{cursor:default;font-size:11.5px;max-width:260px;white-space:normal;line-height:1.2;height:auto;min-height:34px;padding:4px 10px}
+.snapboard.busy .shelf,.snapboard.busy .snapplate{pointer-events:none}
+.snappop .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.snappop .acts button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px}
+.snappop .acts button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.snaptools{display:inline-flex;gap:6px;align-items:center}
+.snapsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@keyframes snapIn{0%{transform:scale(.6) translateY(-8px);opacity:.2}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes snapRing{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes snapShake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes snapClick{0%{stroke-width:2.2}35%{stroke-width:4.5}100%{stroke-width:2.2}}
+@keyframes snapPoof{to{transform:scale(.4) rotate(-8deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  body.snap .chip,body.snap .chip.snapin,body.snap .chip.clash,.snapfly,.snappoof,.snappop,.snapplate.click .pr.lock .ln{animation:none!important;transition:none!important}
+  body.snap .chip.snapin::after{display:none}
+}
+@media (max-width: 820px){ .snapplate{min-width:0;flex-direction:row;flex-wrap:wrap;gap:4px 10px;border:0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);margin:2px 0;width:100%} .snapplate .ph{width:100%} }
+
+</style>
+<style>
+/* SPDX-License-Identifier: Apache-2.0
+   SnapKit layout: what a page without Studio's Build shelves needs around snap.css (which it loads as-is).
+   Pieces, teeth, refusals, the forecast line, the gap and the snap animations all come from snap.css. */
+.skit{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px;margin:6px 0 10px}
+.skit .skit-sentence{display:flex;flex-wrap:wrap;gap:0;row-gap:6px;align-items:stretch}
+.skit .skit-rail{flex:1 1 220px;min-width:180px;padding:4px 8px 8px;border-radius:10px}
+.skit .skit-rail + .skit-rail{border-left:1px dashed var(--line)}
+.skit .skit-rail[data-wide]{flex-basis:100%}
+.skit .chips{min-height:44px;padding-top:2px}
+.skit .skit-empty{font-size:11.5px;color:var(--muted);font-style:italic;align-self:center}
+.skit .skit-tray{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px dashed var(--line);padding:9px 2px 4px;margin-top:4px}
+.skit .skit-traylab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
+.skit .skit-tools{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+.skit .chip{max-width:100%}
+.skit .chip .skit-lab{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.skit .skit-note{font-size:10.5px;color:var(--muted);margin-left:-2px}
+body.snap .skit .chip[data-kind="plain"]{min-width:0;padding-right:8px}
+body.snap .skit .chip[data-kind="meas"]{margin-bottom:11px}
+body.snap .skit .chip[data-kind="dim"]{margin-top:2px}
+body.snap .skit .chip.skit-in-tray{cursor:grab}
+body.snap .skit .chip.skit-nofit{opacity:.62;border-style:dashed}
+body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:10px}
+.skit .chip .teeth{left:26px}
+.skit .snapcast{top:-12px}
+.skit.busy .skit-tray,.skit.busy .skit-sentence{pointer-events:none}
+/* a result drawn under a board: every part of it is itself a small data picture */
+.skit-out{margin:4px 0 14px}
+.skit-out table{border-collapse:collapse;font-size:12px}
+.skit-out th,.skit-out td{border:1px solid var(--line);padding:3px 7px;text-align:left;white-space:nowrap}
+.skit-out th{background:#f6f6f9;font-weight:600}
+.skit-out td.num{text-align:right;font-variant-numeric:tabular-nums}
+.skit-out td.rep{background:var(--held-soft);color:var(--held)}
+.skit-out td.new{background:var(--accent-soft)}
+.skit-out .skit-kpis{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.skit-out .skit-kpi{border:1px solid var(--line);border-radius:9px;padding:5px 10px;min-width:96px;background:#fff}
+.skit-out .skit-kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.skit-out .skit-kpi span{font-size:11px;color:var(--muted)}
+.skit-out .skit-kpi.bad b{color:var(--held)}
+.skit-out .skit-kpi.good b{color:var(--ok)}
+@media (prefers-reduced-motion: reduce){ .skit *{transition:none!important;animation:none!important} }
+
+</style>
+<style>
+html,body{height:auto;overflow:auto}
+.app{display:block;height:auto}
+header a.out{color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12.5px}
+header a.out:hover{background:#2c2c38;color:#fff}
+header nav a{color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12.5px}
+header nav a.on,header nav a:hover{background:#2c2c38;color:#fff}
+header{position:sticky;top:0;z-index:50}
+.ex{max-width:1240px;margin:0 auto;padding:18px 22px 80px}
+.ex h1{font-size:27px;letter-spacing:-.4px;margin:6px 0 4px}
+.ex .lede{font-size:14.5px;color:var(--ink2);max-width:900px;line-height:1.5;margin:0 0 6px}
+.ex .lede b{color:var(--ink)}
+.ex section{margin:30px 0 0;scroll-margin-top:56px}
+.ex h2{font-size:20px;margin:0 0 3px;display:flex;align-items:baseline;gap:10px}
+.ex h2 .n{font-size:12px;color:#fff;background:var(--accent);border-radius:999px;padding:1px 8px;font-weight:700}
+.ex .say{font-size:13px;color:var(--ink2);max-width:960px;margin:0 0 6px;line-height:1.5}
+.ex .say code{font-size:12px}
+.ex .how{font-size:12px;color:var(--muted);margin:0 0 4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:6px 0 2px}
+.legend svg{vertical-align:-2px;margin-right:3px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+@media (max-width: 980px){.cols2{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow:auto}
+.panel h3{font-size:12.5px;margin:0 0 6px;color:var(--ink2);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.panel h3 .small{font-weight:400}
+.eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin:4px 0 10px}
+.eq b{font-size:18px;font-variant-numeric:tabular-nums}
+.eq .op{color:var(--muted)}
+.tall td.e{color:var(--muted);font-family:var(--mono);font-size:11px}
+.tall td.a{font-weight:600}
+.tall tr.used td{background:#faf9ff}
+.tall tr.off td{color:#b5b5bf;text-decoration:line-through;text-decoration-color:#d8d8e0}
+.tall tr.off td.why{text-decoration:none;font-style:italic}
+.tall tr.hl td{background:var(--accent-soft)!important;color:var(--ink)}
+.tall td.mk{width:12px;padding:0 3px}
+.tall td.mk i{display:block;width:8px;height:8px;border-radius:2px}
+.wide td.cell{cursor:default}
+.wide td.cell:hover,.wide td.cell.hl{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.wide td.clash{background:var(--held-soft);color:var(--held);font-weight:600}
+.wide th.k{background:#efeefa}
+.banner{border:1px solid #e7a79f;border-left:4px solid var(--held);background:#fff;border-radius:9px;padding:7px 10px;font-size:12.5px;margin:6px 0}
+.banner button{margin-left:6px}
+.banner.ok{border-color:#b9dccb;border-left-color:var(--ok)}
+.gatebars .gb{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:12px;margin:3px 0}
+.gatebars .gb i{display:block;height:10px;border-radius:5px;background:var(--held)}
+.gatebars .gb i.ok{background:var(--ok)}
+.receipt{font-size:12px;border-left:3px solid var(--held);padding:3px 8px;margin:4px 0;background:#fdf6f5}
+.receipt.ok{border-left-color:var(--ok);background:#f4faf7}
+.receipt .mono{font-size:11px}
+body.snap .skit .chip .skit-lab{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.teeth .s.miss.clash{fill:var(--held);height:3px}
+.starsvg text{font:12px var(--sans);fill:var(--ink)}
+.starsvg .box{fill:#fff;stroke:#c9c9d6}
+.starsvg .fact{fill:#faf9ff;stroke:var(--accent);stroke-width:1.5}
+.starsvg .ed{stroke:#9c9cb0;stroke-width:1.5;fill:none}
+.starsvg .ed.bad{stroke:var(--held);stroke-dasharray:4 3}
+.starsvg .lab{font-size:10.5px;fill:var(--muted)}
+.clockchart text{font:11px var(--sans);fill:var(--muted)}
+.clockchart .bar{fill:var(--accent)}
+.clockchart .ghost{fill:none;stroke:#b9b9c8;stroke-dasharray:3 2}
+.clockchart .fill{fill:#f3c94b}
+.clockchart .out{fill:#ececf2}
+.foot{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:10px;max-width:960px}
+</style>
+</head>
+<body class="snap">
+<div class="app">
+<header>
+  <div class="logo">DERPYBase<small>how it works, in pieces</small></div>
+  <span class="draft">DRAFT</span>
+  <nav>
+    <a href="#reshape">Tall ⇄ wide</a><a href="#shape">Star or one table</a><a href="#gate">The gate</a><a href="#clocks">Two clocks</a>
+  </nav>
+  <div class="sp"></div>
+  <a class="out" href="tall_table.html" title="The tall table, animated: the tower">The tower ↗</a>
+  <a class="out" href="pipeline.html" title="The whole road: staging, gate, Curate, store">The whole road ↗</a>
+  <a class="out" href="studio.html" title="The semantic layer and its snap pieces">Studio ↗</a>
+</header>
+<main class="ex">
+  <h1>How DERPYBase works, in pieces you can snap</h1>
+  <p class="lede">Every fact DERPYBase keeps is <b>one tall row</b>: what it's about, which attribute, the value, who sent it, when it was true, when we learned it, and whether a person approved it. The <a href="tall_table.html">tower</a> shows those rows stacking up. This page lets you take them apart. Each board below is made of the same snap pieces as Studio's Build tab. The <b>teeth on a piece are read from the store's rows</b>, so a piece that won't fit is refused for the same reason the store would refuse it. The fix is a button.</p>
+  <div class="legend" aria-hidden="true">
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#e4e4ee" stroke="#44445a" stroke-width="1.4"/></svg>a tab: what a piece needs</span>
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#fff" stroke="#44445a" stroke-width="1.4"/></svg>a socket: what a piece has</span>
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#4b3fd1" stroke="#4b3fd1"/></svg>locked in</span>
+    <span><svg width="16" height="9"><path d="M1,0 V3 Q1,8 6,8 H10 Q15,8 15,3 V0" fill="#b4372b" stroke="#b4372b"/></svg>won't fit</span>
+    <span>Drag pieces, click them, or Tab to one and press Enter. Delete takes one out. ▶ Snap it together rebuilds a board in front of you.</span>
+  </div>
+
+  <section id="reshape">
+    <h2><span class="n">1</span>Tall rows and wide tables are the same facts</h2>
+    <p class="say">Below is one member's claims as the store keeps them, one tall row per fact, and as people usually want to read them, one wide row per something. Snapping a column in is a <b>pivot</b>. Taking it out is an <b>unpivot</b>: its cells fold back into rows. A column's tabs say what its value really changes with, measured over every claim version in the store. Paid total changes when a claim is re-sent, so it needs a <b>Version</b> socket. One row per member or per claim doesn't have one, unless you snap in an <b>as of</b> date, which picks the version DERPYBase believed on that day.</p>
+    <div id="b-reshape"></div>
+    <div class="skit-out" id="o-reshape"></div>
+  </section>
+
+  <section id="shape">
+    <h2><span class="n">2</span>Star or one big table: what a join repeats</h2>
+    <p class="say">A star keeps each thing once and joins by key. One big table copies every joined value onto every row. Both are fine when the join is many-to-one, and the totals agree, which the board checks by computing them two different ways. Claim lines are one-to-many: a claim version has two lines, so joining lines in raw would repeat its paid total on both. The board refuses that join before it's drawn, and offers to roll the lines up first or make lines the fact.</p>
+    <div id="b-shape"></div>
+    <div class="skit-out" id="o-shape"></div>
+  </section>
+
+  <section id="gate">
+    <h2><span class="n">3</span>The gate: four checks, and a hold when one fails</h2>
+    <p class="say">Every staged value has to pass four checks before it joins the store: it <b>parses</b> as its type, it's <b>in its domain</b>, a <b>blank has a declared meaning</b>, and the <b>sources agree</b>. A value's sockets are the checks it passed in the real kernel run. A value with a missing socket can't snap into the store. DERPYBase doesn't guess; it holds the value with a code and a reason. A decision on the record, the same choices the Curate tab re-runs, can fill that socket. Take the decision out and its values walk back to the holds.</p>
+    <div id="b-gate"></div>
+    <div class="skit-out" id="o-gate"></div>
+  </section>
+
+  <section id="clocks">
+    <h2><span class="n">4</span>Two clocks: when it was true, and when we knew it</h2>
+    <p class="say">Every row carries the date it was true (the service month) and the date DERPYBase learned it. Snap in a cutoff and the chart shows only what was known by then. The rows don't change; only the second clock moves. Recent months fill in later, because claims arrive after the service. The counts are the reference kernel's own, from <code>believed()</code> at each cutoff.</p>
+    <div id="b-clocks"></div>
+    <div class="skit-out" id="o-clocks"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+</div>
+<script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// SnapKit: Studio's snap pieces (snap.js, draft PR 52) as a small kit any DERPYBase page can use, so intake, staging,
+// Curate and the "how it works" explainers speak the same language as the Build tab instead of a fork of it.
+//
+// What is shared with snap.js, on purpose:
+//  - the look: the same .chip / .teeth / .snappop / .snapcast / .gap / .snapin / .clash / .snapfly classes, styled by
+//    snap.css itself (kit.css adds only the board layout a page without Build's shelves needs);
+//  - the tooth geometry: four-ish slots 18px apart, 14px wide, 8px deep, tabs hanging under a "tab" piece and sockets cut
+//    into the top of a "socket" piece (SnapKit.cup is the same path snap.js keySVG draws; test_kit.js checks they match);
+//  - the rule that the picture is the refusal: a page gives the kit the rows a piece's teeth are read from and one
+//    fit(id, rail, state) function; the kit draws the teeth from the same rows and refuses with fit()'s words, so the
+//    two can't disagree; a refusal leaves the board exactly as it was and offers the fix as a button;
+//  - the "build it in front of me" replay: clear the board, fly each piece in from the tray, snap them in order, and
+//    end with exactly the board you started with.
+//
+// Nothing here computes a number. A page draws its own result from board.state in onChange.
+//
+// SnapKit.board(root, spec) -> board
+//   spec.slots   [{id, label}]                       tooth positions, left to right
+//   spec.rails   [{id, kw, what, kind:'tab'|'socket'|'plain', max, empty, flex}]   the sentence, in reading order
+//   spec.pieces  {id: {label, rail, teeth:[slotId], hue, tip, note}}    every piece the board knows
+//   spec.tray    [pieceId]                            pieces offered to snap in (the rest only arrive by a fix)
+//   spec.state   {railId: [pieceId]}                  starting board
+//   spec.fit(id, railId, state) -> {ok, plain, why, fixes:[{label, go:true|false, apply(state)}], forecast}
+//   spec.tooth(id, slotId, state) -> 'lock'|'clash'|'plug'|''           optional: is this tooth plugged in now
+//   spec.onChange(state, ev)                          draw the result; ev = {type:'snap'|'unsnap'|'move'|'fix'|'set'|'replay', id}
+//   spec.name                                         used in announcements ("Reshape board")
+(function(){
+'use strict';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduced() ? 0 : ms));
+const clone = s => JSON.parse(JSON.stringify(s));
+// the tooth: identical to snap.js keySVG's cup (x = 2 + i*18; 14 wide; 8 deep)
+const cup = x => `M${x},0 V3 Q${x},8 ${x+5},8 H${x+9} Q${x+14},8 ${x+14},3 V0`;
+
+function teethSVG(spec, id, st){
+  const P = spec.pieces[id], rail = railOf(spec, P.rail), kind = rail ? rail.kind : 'plain';
+  if (kind === 'plain' || !spec.slots.length) return '';
+  const have = new Set(teethOf(spec, id, st)), w = 2 + spec.slots.length * 18;
+  const parts = spec.slots.map((s, i) => {
+    const x = 2 + i*18, t = spec.tooth ? (spec.tooth(id, s.id, st) || '') : '';
+    if (kind === 'tab') return have.has(s.id) ? `<path class="t need${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>` : '';
+    return have.has(s.id) ? `<path class="s reach${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>`
+      : `<rect class="s miss${t ? ' ' + t : ''}" data-f="${esc(s.id)}" x="${x+3}" y="0" width="8" height="2.5"/>`;
+  }).join('');
+  const list = spec.slots.filter(s => have.has(s.id)).map(s => s.label).join(', ') || 'none';
+  return `<svg class="teeth" viewBox="0 0 ${w} 9" width="${w}" height="9" style="width:${w}px" aria-hidden="true"><title>${esc(P.label)} ${kind === 'tab' ? 'needs' : 'has'}: ${esc(list)}</title>${parts}</svg>`;
+}
+const railOf = (spec, r) => spec.rails.find(x => x.id === r);
+// a piece's teeth: a list, or a function of the board (an "as of" piece can add a socket to the grain, say)
+const teethOf = (spec, id, st) => { const t = spec.pieces[id].teeth; return (typeof t === 'function' ? t(st) : t) || []; };
+
+function board(root, spec){
+  const B = {spec, state: clone(spec.state || {}), busy: false, history: []};
+  spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; });
+  root.classList.add('skit', 'snapboard');
+  root.innerHTML = `<div class="skit-sentence" role="group" aria-label="${esc(spec.name || 'Snap board')}"></div>
+    <div class="skit-tray" aria-label="Pieces you can snap in"></div>
+    <div class="skit-tools"><button class="chipbtn skit-replay" type="button">▶ Snap it together</button><button class="chipbtn skit-undo" type="button" disabled>Undo</button></div>
+    <div class="snapcast"></div><div class="snapsr" aria-live="polite"></div>`;
+  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+  const cast = $('.snapcast'), live = $('.snapsr');
+  const say = t => { live.textContent = ''; setTimeout(() => live.textContent = t, 30); };
+  const where = id => spec.rails.find(r => B.state[r.id].includes(id));
+  const onBoard = id => !!where(id);
+
+  function pieceHTML(id, inTray){
+    const P = spec.pieces[id], rail = railOf(spec, P.rail), kind = rail ? rail.kind : 'plain';
+    const dk = kind === 'tab' ? 'meas' : kind === 'socket' ? 'dim' : 'plain';
+    const F = inTray ? spec.fit(id, P.rail, B.state) : {ok: true};
+    const aria = `${P.label}${P.tip ? ', ' + P.tip : ''}. ${inTray ? (F.ok ? 'Enter snaps it in.' : 'Won’t fit: ' + (F.plain || F.why)) : 'Delete takes it out, Alt and an arrow key moves it.'}`;
+    return `<span class="chip${inTray ? ' skit-in-tray' : ''}${inTray && !F.ok ? ' skit-nofit' : ''}" draggable="true" tabindex="0" role="group" aria-label="${esc(aria)}" data-kind="${dk}" data-id="${esc(id)}" title="${esc(P.tip || '')}">` +
+      `<span class="cb"><i style="background:${esc(P.hue || '#9c9ca8')}"></i></span><span class="skit-lab">${esc(P.label)}</span>${P.note ? `<span class="skit-note">${esc(P.note)}</span>` : ''}` +
+      (inTray ? '' : `<button class="x" type="button" data-out="${esc(id)}" aria-label="Take out ${esc(P.label)}">×</button>`) + teethSVG(spec, id, B.state) + '</span>';
+  }
+  function render(fresh){
+    $('.skit-sentence').innerHTML = spec.rails.map(r => `<div class="shelf skit-rail" data-rail="${esc(r.id)}"${r.flex ? ` style="flex:${esc(r.flex)}"` : ''}><h4><span class="kw">${esc(r.kw)}</span><span class="what">${esc(r.what || '')}</span></h4><div class="chips">${B.state[r.id].map(id => pieceHTML(id)).join('') || `<span class="skit-empty">${esc(r.empty || 'drop a piece here')}</span>`}</div></div>`).join('');
+    const tray = (spec.tray || []).filter(id => !onBoard(id));
+    $('.skit-tray').innerHTML = tray.length ? `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span>` + tray.map(id => pieceHTML(id, true)).join('') : `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span><span class="skit-empty">every piece is on the board</span>`;
+    if (fresh){ const c = $(`.skit-sentence .chip[data-id="${CSS.escape(fresh)}"]`); if (c && !reduced()) c.classList.add('snapin'); }
+    $('.skit-undo').disabled = !B.history.length;
+  }
+  function changed(ev){ render(ev && (ev.type === 'snap' || ev.type === 'fix') ? ev.id : null); if (spec.onChange) spec.onChange(B.state, ev || {type: 'set'}); }
+  function push(){ B.history.push(clone(B.state)); if (B.history.length > 60) B.history.shift(); }
+
+  // ------------------------------------------------------------ the three moves: snap, refuse, unsnap
+  function snap(id, idx){
+    const P = spec.pieces[id]; if (!P) return {ok: false, why: 'Not a piece on this board.'};
+    if (onBoard(id)) return {ok: true, dup: true};
+    const F = spec.fit(id, P.rail, B.state);
+    if (!F.ok) return F;
+    push();
+    const r = B.state[P.rail]; const rail = railOf(spec, P.rail);
+    if (rail.max && r.length >= rail.max) r.splice(0, r.length - rail.max + 1); // a one-piece rail swaps its piece
+    r.splice(idx == null ? r.length : Math.max(0, Math.min(idx, r.length)), 0, id);
+    changed({type: 'snap', id}); tick(true); say(`${P.label} snapped in. ${F.forecast || ''}`);
+    return F;
+  }
+  function unsnap(id){
+    const w = where(id); if (!w) return false;
+    push(); B.state[w.id] = B.state[w.id].filter(x => x !== id);
+    if (spec.after) spec.after(B.state, {type: 'unsnap', id});
+    changed({type: 'unsnap', id}); say(`${spec.pieces[id].label} taken out.`);
+    return true;
+  }
+  function move(id, d){
+    const w = where(id); if (!w) return; const a = B.state[w.id], i = a.indexOf(id), j = i + d;
+    if (j < 0 || j >= a.length) return; push(); a.splice(i, 1); a.splice(j, 0, id); changed({type: 'move', id});
+    const c = $(`.skit-sentence .chip[data-id="${CSS.escape(id)}"]`); c && c.focus();
+  }
+  function refuse(id, F, x, y){
+    closePop();
+    const P = spec.pieces[id];
+    $$('.skit-sentence .chip').forEach(c => c.classList.toggle('clash', (F.clashes || []).includes(c.dataset.id)));
+    const pop = document.createElement('div'); pop.className = 'snappop'; pop.setAttribute('role', 'alertdialog'); pop.setAttribute('aria-label', `${P.label} won’t fit`);
+    pop.innerHTML = `<b>${esc(P.label)} won’t fit</b><p>${esc(F.plain || F.why)}</p>${F.plain && F.why && F.why !== F.plain ? `<details><summary>In the store’s words</summary>${esc(F.why)}</details>` : ''}` +
+      `<div class="acts">${(F.fixes || []).map((f, i) => `<button type="button" class="${f.go === false ? '' : 'go'}" data-fix="${i}">${esc(f.label)}</button>`).join('')}<button type="button" data-close>Leave it</button></div>`;
+    const r = root.getBoundingClientRect();
+    pop.style.left = Math.max(4, Math.min((x == null ? r.width / 3 : x - r.left), r.width - 390)) + 'px';
+    pop.style.top = Math.max(4, (y == null ? 40 : y - r.top) + 8) + 'px';
+    root.appendChild(pop);
+    pop.addEventListener('click', e => {
+      const fb = e.target.closest('[data-fix]');
+      if (fb){ const f = F.fixes[+fb.dataset.fix]; push(); f.apply(B.state); closePop(); changed({type: 'fix', id}); tick(true); say(`${f.label}. Done.`); return; }
+      if (e.target.closest('[data-close]')) closePop(true);
+    });
+    B.popFrom = document.activeElement;
+    const first = pop.querySelector('button'); first && first.focus();
+    tick(false); say(`${P.label} won’t fit. ${F.plain || F.why}`);
+    if (spec.onRefuse) spec.onRefuse(id, F);
+  }
+  function closePop(restore){ const had = $$('.snappop'); had.forEach(p => p.remove()); $$('.chip.clash').forEach(c => c.classList.remove('clash')); if (restore && had.length && B.popFrom && document.contains(B.popFrom)) B.popFrom.focus(); }
+  function tick(ok){
+    if (!B.sound) return;
+    try { const C = B.ac || (B.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain();
+      o.frequency.value = ok ? 880 : 140; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.05, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + (ok ? .07 : .2));
+      o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + .25); } catch (e) {}
+  }
+  function attempt(id, idx, x, y){
+    const F = snap(id, idx);
+    if (!F.ok) refuse(id, F, x, y);
+    return F;
+  }
+
+  // ------------------------------------------------------------ drag and drop (same feel as Build: gap, forecast, glow)
+  let gap = null;
+  function indexAt(chips, x, y, skip){
+    const cs = [...chips.querySelectorAll('.chip')].filter(c => c.dataset.id !== skip);
+    let i = 0; for (const c of cs){ const r = c.getBoundingClientRect(); if (y > r.bottom + 4) { i++; continue; } if (y >= r.top - 6 && x > r.left + r.width / 2) i++; }
+    return i;
+  }
+  root.addEventListener('dragstart', e => {
+    const c = e.target.closest('.chip'); if (!c || B.busy) return;
+    const id = c.dataset.id, from = c.classList.contains('skit-in-tray') ? 'tray' : 'board';
+    const F = from === 'board' ? {ok: true} : spec.fit(id, spec.pieces[id].rail, B.state);
+    B.drag = {id, from, F};
+    try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+    root.classList.add('dragging'); c.classList.add('lifted');
+    const rail = $(`.skit-rail[data-rail="${CSS.escape(spec.pieces[id].rail)}"]`); rail && rail.classList.add('target', F.ok ? 'fits' : 'locked');
+    cast.innerHTML = from === 'board' ? '<b>Move it</b> · or drop it off the board to take it out' : F.ok ? `<b>Snaps in</b>${F.forecast ? ' · ' + esc(F.forecast) : ''}` : `<b>Won’t fit</b> · ${esc(F.plain || F.why)}`;
+    cast.classList.toggle('no', !F.ok); cast.classList.add('on');
+  });
+  root.addEventListener('dragover', e => {
+    if (!B.drag) return; e.preventDefault();
+    const rail = e.target.closest('.skit-rail'), home = spec.pieces[B.drag.id].rail;
+    $$('.skit-rail').forEach(r => r.classList.toggle('over', r === rail));
+    if (rail && rail.dataset.rail === home && B.drag.F.ok){
+      const chips = rail.querySelector('.chips'), i = indexAt(chips, e.clientX, e.clientY, B.drag.id);
+      if (B.drag.idx !== i || !gap){ gap && gap.remove(); gap = document.createElement('span'); gap.className = 'gap';
+        const cs = [...chips.querySelectorAll('.chip')].filter(c => c.dataset.id !== B.drag.id); chips.insertBefore(gap, cs[i] || null); requestAnimationFrame(() => gap && gap.classList.add('open')); B.drag.idx = i; }
+    }
+  });
+  root.addEventListener('drop', e => {
+    if (!B.drag) return; e.preventDefault();
+    const {id, from, idx} = B.drag; const inSentence = e.target.closest('.skit-sentence');
+    cleanup();
+    if (from === 'board'){
+      if (!inSentence) { unsnap(id); return; }
+      const w = where(id), a = B.state[w.id], i = a.indexOf(id); const j = idx == null ? i : idx;
+      if (j !== i){ push(); a.splice(i, 1); a.splice(Math.min(j, a.length), 0, id); changed({type: 'move', id}); }
+      return;
+    }
+    if (inSentence || e.target.closest('.skit-tray') === null) attempt(id, idx, e.clientX, e.clientY);
+  });
+  // a page can redraw a board's container (Staging does, per file): a detached board ignores the document from then on
+  document.addEventListener('dragover', e => { if (!document.contains(root)) return; if (B.drag && B.drag.from === 'board' && !root.contains(e.target)) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (!document.contains(root)) return; if (B.drag && B.drag.from === 'board' && !root.contains(e.target)){ e.preventDefault(); const id = B.drag.id; cleanup(); unsnap(id); } });
+  document.addEventListener('dragend', () => { if (B.drag) cleanup(); });
+  function cleanup(){ B.drag = null; root.classList.remove('dragging'); cast.classList.remove('on'); gap && gap.remove(); gap = null; $$('.skit-rail').forEach(r => r.classList.remove('target', 'fits', 'locked', 'over')); $$('.lifted').forEach(c => c.classList.remove('lifted')); }
+
+  // ------------------------------------------------------------ clicks and keys (every move works without a mouse)
+  root.addEventListener('click', e => {
+    const out = e.target.closest('[data-out]'); if (out){ unsnap(out.dataset.out); return; }
+    if (e.target.closest('.skit-replay')){ B.busy ? B.stop = true : replay(); return; }
+    if (e.target.closest('.skit-undo')){ undo(); return; }
+    const t = e.target.closest('.skit-in-tray'); if (t && !B.busy){ const r = t.getBoundingClientRect(); attempt(t.dataset.id, null, r.left, r.bottom); }
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && root.querySelector('.snappop')){ closePop(true); return; }
+    const c = e.target.classList && e.target.classList.contains('chip') ? e.target : null; if (!c || B.busy) return;
+    const id = c.dataset.id;
+    if (c.classList.contains('skit-in-tray') && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); const r = c.getBoundingClientRect(); const F = attempt(id, null, r.left, r.bottom);
+      if (F.ok){ const n = root.querySelector(`.skit-sentence .chip[data-id="${CSS.escape(id)}"]`); n && n.focus(); } return; }
+    if (!c.classList.contains('skit-in-tray')){
+      if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); unsnap(id); const n = root.querySelector('.skit-sentence .chip') || root.querySelector('.skit-tray .chip'); n && n.focus(); }
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); move(id, e.key === 'ArrowLeft' ? -1 : 1); }
+    }
+  });
+  function undo(){ if (!B.history.length) return; B.state = B.history.pop(); closePop(); changed({type: 'set'}); say('Undone.'); }
+
+  // ------------------------------------------------------------ build it in front of me
+  async function fly(id, rid){
+    const src = root.querySelector(`.skit-tray .chip[data-id="${CSS.escape(id)}"]`) || root.querySelector('.skit-tray');
+    const rail = root.querySelector(`.skit-rail[data-rail="${CSS.escape(rid || spec.pieces[id].rail)}"] .chips`);
+    if (!src || !rail || reduced()) return;
+    const a = src.getBoundingClientRect(), b = rail.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'snapfly'; f.textContent = spec.pieces[id].label;
+    f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; document.body.appendChild(f);
+    await sleep(20); f.style.left = (b.left + Math.min(b.width - 80, rail.querySelectorAll('.chip').length * 130)) + 'px'; f.style.top = b.top + 'px';
+    await sleep(440); f.remove();
+  }
+  async function replay(){
+    if (B.busy) return; closePop();
+    const target = clone(B.state), order = spec.rails.flatMap(r => target[r.id].map(id => [r.id, id]));
+    const before = clone(B.state); B.busy = true; B.stop = false; root.classList.add('busy');
+    const btn = $('.skit-replay'); btn.textContent = '■ Stop';
+    spec.rails.forEach(r => B.state[r.id] = []); changed({type: 'replay'});
+    for (const [rid, id] of order){
+      if (B.stop) break;
+      await sleep(160); await fly(id, rid);
+      B.state[rid].push(id); // back on the rail it was on (a fix can park a piece off its home rail, say in holds)
+      changed({type: 'snap', id}); tick(true); await sleep(spec.replayPause || 380);
+    }
+    if (B.stop){ B.state = target; changed({type: 'set'}); }
+    B.history.push(before); B.busy = false; root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
+    if (spec.onChange) spec.onChange(B.state, {type: 'replayed'});
+    say('Snapped together.');
+    return B.state;
+  }
+
+  Object.assign(B, {snap, unsnap, attempt, refuse, move, undo, replay, render, closePop, where, onBoard,
+    set(st){ push(); B.state = clone(st); spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; }); changed({type: 'set'}); },
+    fitOf: id => spec.fit(id, spec.pieces[id].rail, B.state), sound: false});
+  render(); if (spec.onChange) spec.onChange(B.state, {type: 'set'});
+  return B;
+}
+
+window.SnapKit = {board, cup, teethSVG, teethOf, esc};
+})();
+</script>
+<script>
+'use strict';
+const D = {"made_by":"semantic-layer/ux/explain_bridge.py","kernel":"derpybase_mini v0.3","store_rows":21897,"payers":{"BB":"Bluebonnet Mutual","HW":"Heronwood Advantage","EC":"East Calder Medicaid"},"reshape":{"member":"mbr:BB:BBM001112-01","member_id":"BBM001112-01","versions":["clm:BB:BB002400830#v1","clm:BB:BB002400830#v2","clm:BB:BB002400830#v3","clm:BB:BB002400836#v1","clm:BB:BB002400836#v2","clm:BB:BB002403172#v1"],"rows":[{"entity":"mbr:BB:BBM001112-01","attr":"dob","value":"1966-07-22","learned_at":"2024-01-01T00:00:00Z","origin":"supplied","approval":"approved","stmt":315},{"entity":"mbr:BB:BBM001112-01","attr":"payer","value":"BB","learned_at":"2024-01-01T00:00:00Z","origin":"supplied","approval":"approved","stmt":317},{"entity":"mbr:BB:BBM001112-01","attr":"sex","value":"M","learned_at":"2024-01-01T00:00:00Z","origin":"supplied","approval":"approved","stmt":319},{"entity":"mbr:BB:BBM001112-01","attr":"zip","value":"01199","learned_at":"2024-01-01T00:00:00Z","origin":"supplied","approval":"approved","stmt":320},{"entity":"clm:BB:BB002400830#v1","attr":"bill_kind","value":"OFFICE","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3877},{"entity":"clm:BB:BB002400830#v1","attr":"billed_total","value":"199.50","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3878},{"entity":"clm:BB:BB002400830#v1","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3879},{"entity":"clm:BB:BB002400830#v1","attr":"paid_date","value":"2024-04-15","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3885},{"entity":"clm:BB:BB002400830#v1","attr":"paid_total","value":"76.00","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3886},{"entity":"clm:BB:BB002400830#v1","attr":"payer","value":"BB","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3887},{"entity":"clm:BB:BB002400830#v1","attr":"svc_from","value":"2024-03-08","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3890},{"entity":"clm:BB:BB002400830#v2","attr":"bill_kind","value":"OFFICE","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3895},{"entity":"clm:BB:BB002400830#v2","attr":"billed_total","value":"199.50","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3896},{"entity":"clm:BB:BB002400830#v2","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3897},{"entity":"clm:BB:BB002400830#v2","attr":"paid_date","value":"2024-05-25","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3903},{"entity":"clm:BB:BB002400830#v2","attr":"paid_total","value":"61.00","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3904},{"entity":"clm:BB:BB002400830#v2","attr":"payer","value":"BB","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3905},{"entity":"clm:BB:BB002400830#v2","attr":"svc_from","value":"2024-03-08","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3908},{"entity":"clm:BB:BB002400830#v3","attr":"bill_kind","value":"OFFICE","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3913},{"entity":"clm:BB:BB002400830#v3","attr":"billed_total","value":"199.50","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3914},{"entity":"clm:BB:BB002400830#v3","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3915},{"entity":"clm:BB:BB002400830#v3","attr":"paid_date","value":"2024-06-24","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3921},{"entity":"clm:BB:BB002400830#v3","attr":"paid_total","value":"68.00","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3922},{"entity":"clm:BB:BB002400830#v3","attr":"payer","value":"BB","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3923},{"entity":"clm:BB:BB002400830#v3","attr":"svc_from","value":"2024-03-08","learned_at":"2024-07-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":3926},{"entity":"clm:BB:BB002400836#v1","attr":"bill_kind","value":"OFFICE","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10716},{"entity":"clm:BB:BB002400836#v1","attr":"billed_total","value":"378.00","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10717},{"entity":"clm:BB:BB002400836#v1","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10718},{"entity":"clm:BB:BB002400836#v1","attr":"paid_date","value":"2024-12-27","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10724},{"entity":"clm:BB:BB002400836#v1","attr":"paid_total","value":"144.00","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10725},{"entity":"clm:BB:BB002400836#v1","attr":"payer","value":"BB","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10726},{"entity":"clm:BB:BB002400836#v1","attr":"svc_from","value":"2024-11-27","learned_at":"2025-01-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":10729},{"entity":"clm:BB:BB002400836#v2","attr":"bill_kind","value":"OFFICE","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13659},{"entity":"clm:BB:BB002400836#v2","attr":"billed_total","value":"378.00","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13660},{"entity":"clm:BB:BB002400836#v2","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13661},{"entity":"clm:BB:BB002400836#v2","attr":"paid_date","value":"2025-01-11","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13667},{"entity":"clm:BB:BB002400836#v2","attr":"paid_total","value":"0.00","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13668},{"entity":"clm:BB:BB002400836#v2","attr":"payer","value":"BB","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13669},{"entity":"clm:BB:BB002400836#v2","attr":"svc_from","value":"2024-11-27","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":13672},{"entity":"clm:BB:BB002403172#v1","attr":"bill_kind","value":"OFFICE","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14379},{"entity":"clm:BB:BB002403172#v1","attr":"billed_total","value":"378.00","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14380},{"entity":"clm:BB:BB002403172#v1","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14381},{"entity":"clm:BB:BB002403172#v1","attr":"paid_date","value":"2025-01-17","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14387},{"entity":"clm:BB:BB002403172#v1","attr":"paid_total","value":"147.00","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14388},{"entity":"clm:BB:BB002403172#v1","attr":"payer","value":"BB","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14389},{"entity":"clm:BB:BB002403172#v1","attr":"svc_from","value":"2024-11-27","learned_at":"2025-04-05T06:00:00Z","origin":"supplied","approval":"approved","stmt":14392}],"teeth":{"payer":["member"],"sex":["member"],"dob":["member"],"zip":["member"],"svc_from":["member","claim"],"bill_kind":["member","claim"],"billing_name":["member","claim"],"billed_total":["member","claim","version"],"paid_total":["member","claim","version"],"paid_date":["member","claim","version"]},"replaces":[["clm:BB:BB002400830#v2","clm:BB:BB002400830#v1"],["clm:BB:BB002400830#v3","clm:BB:BB002400830#v2"],["clm:BB:BB002400836#v2","clm:BB:BB002400836#v1"]],"learned":["2024-07-05T06:00:00Z","2025-01-05T06:00:00Z","2025-04-05T06:00:00Z"],"names":{"payer":"The payer that sent the row","sex":"Sex, as the payer has it","dob":"Date of birth, as the payer has it","zip":"Five-digit ZIP code, as sent","svc_from":"First billed day on the claim header","bill_kind":"Kind of bill (office, ED, inpatient, ...)","billing_name":"Billing provider name, as sent","billed_total":"Billed amount of this version, as a full total","paid_total":"Paid amount of this version, as a full total (not settled; F-A5)","paid_date":"Day the payer paid (or zero-paid) this version"},"types":{"payer":"code","sex":"code","dob":"date","zip":"text","svc_from":"date","bill_kind":"code","billing_name":"text","billed_total":"decimal","paid_total":"decimal","paid_date":"date"}},"shape":{"member":"mbr:BB:BBM001049-01","member_id":"BBM001049-01","versions":["clm:BB:BB002400447#v1","clm:BB:BB002400447#v2","clm:BB:BB002400447#v3"],"rows":[{"entity":"mbr:BB:BBM001049-01","attr":"coverage","value":"PPO","learned_at":"2024-01-01T00:00:00Z"},{"entity":"mbr:BB:BBM001049-01","attr":"dob","value":"1959-11-01","learned_at":"2024-01-01T00:00:00Z"},{"entity":"mbr:BB:BBM001049-01","attr":"payer","value":"BB","learned_at":"2024-01-01T00:00:00Z"},{"entity":"mbr:BB:BBM001049-01","attr":"sex","value":"F","learned_at":"2024-01-01T00:00:00Z"},{"entity":"mbr:BB:BBM001049-01","attr":"zip","value":"01145","learned_at":"2024-01-01T00:00:00Z"},{"entity":"clm:BB:BB002400447#v1","attr":"billed_total","value":"371.70","learned_at":"2024-07-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v1","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2024-07-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v1","attr":"paid_total","value":"141.60","learned_at":"2024-07-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v1","attr":"payer","value":"BB","learned_at":"2024-07-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v1","attr":"svc_from","value":"2024-05-11","learned_at":"2024-07-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v2","attr":"billed_total","value":"371.70","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v2","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v2","attr":"paid_total","value":"111.60","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v2","attr":"payer","value":"BB","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v2","attr":"svc_from","value":"2024-05-11","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v3","attr":"billed_total","value":"371.70","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v3","attr":"billing_name","value":"Dr. Felix Amberly","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v3","attr":"paid_total","value":"125.60","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v3","attr":"payer","value":"BB","learned_at":"2024-10-05T06:00:00Z"},{"entity":"clm:BB:BB002400447#v3","attr":"svc_from","value":"2024-05-11","learned_at":"2024-10-05T06:00:00Z"}],"lines":[{"entity":"line:BB:BB002400447#v1:1","version":"clm:BB:BB002400447#v1","attr":"line_code","value":"PX-OV3"},{"entity":"line:BB:BB002400447#v1:1","version":"clm:BB:BB002400447#v1","attr":"line_paid_total","value":"108.00"},{"entity":"line:BB:BB002400447#v1:2","version":"clm:BB:BB002400447#v1","attr":"line_code","value":"PX-LAB"},{"entity":"line:BB:BB002400447#v1:2","version":"clm:BB:BB002400447#v1","attr":"line_paid_total","value":"33.60"},{"entity":"line:BB:BB002400447#v2:1","version":"clm:BB:BB002400447#v2","attr":"line_code","value":"PX-OV3"},{"entity":"line:BB:BB002400447#v2:1","version":"clm:BB:BB002400447#v2","attr":"line_paid_total","value":"93.00"},{"entity":"line:BB:BB002400447#v2:2","version":"clm:BB:BB002400447#v2","attr":"line_code","value":"PX-LAB"},{"entity":"line:BB:BB002400447#v2:2","version":"clm:BB:BB002400447#v2","attr":"line_paid_total","value":"18.60"},{"entity":"line:BB:BB002400447#v3:1","version":"clm:BB:BB002400447#v3","attr":"line_code","value":"PX-OV3"},{"entity":"line:BB:BB002400447#v3:1","version":"clm:BB:BB002400447#v3","attr":"line_paid_total","value":"100.00"},{"entity":"line:BB:BB002400447#v3:2","version":"clm:BB:BB002400447#v3","attr":"line_code","value":"PX-LAB"},{"entity":"line:BB:BB002400447#v3:2","version":"clm:BB:BB002400447#v3","attr":"line_paid_total","value":"25.60"}],"replaces":[["clm:BB:BB002400447#v2","clm:BB:BB002400447#v1"],["clm:BB:BB002400447#v3","clm:BB:BB002400447#v2"]]},"gate":{"holds":[{"batch":"ELIG-A-BB","source_row":"BBE-00008","entity":"mbr:BB:BBM001035-01","attr":"sex","value":"U","code":"HOLD-UNKNOWN-CODE","reason":"'U' is outside the declared domain of 'sex'","check":"domain","release":"sex_u","release_title":"Add U to the sex domain"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00007","entity":"mbr:EC:EC00021539","attr":"zip","value":"1090","code":"HOLD-CONFLICT","reason":"sources disagree in one batch about mbr:EC:EC00021539.zip; this one (EC ELIG-A-EC.r2) says '1090'","check":"agree","release":"zip_pad","release_title":"Pad four-digit ZIP codes with a leading zero"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00008","entity":"mbr:EC:EC00021539","attr":"zip","value":"01090","code":"HOLD-CONFLICT","reason":"sources disagree in one batch about mbr:EC:EC00021539.zip; this one (EC ELIG-A-EC.r2) says '01090'","check":"agree","release":"zip_pad","release_title":"Pad four-digit ZIP codes with a leading zero"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00009","entity":"mbr:EC:EC00021539","attr":"zip","value":"01090","code":"HOLD-CONFLICT","reason":"sources disagree in one batch about mbr:EC:EC00021539.zip; this one (EC ELIG-A-EC.r2) says '01090'","check":"agree","release":"zip_pad","release_title":"Pad four-digit ZIP codes with a leading zero"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00013","entity":"mbr:EC:EC00021693","attr":"coverage","value":"","code":"HOLD-BLANK","reason":"blank with no declared meaning for 'coverage'","check":"blank","release":"aid_blank","release_title":"Declare what a blank aid category means"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00013","entity":"mbr:EC:EC00021693","attr":"ec_aid_category","value":"","code":"HOLD-BLANK","reason":"blank with no declared meaning for 'ec_aid_category'","check":"blank","release":"aid_blank","release_title":"Declare what a blank aid category means"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00049","entity":"mbr:EC:EC00024465","attr":"coverage","value":" ","code":"HOLD-BLANK","reason":"blank with no declared meaning for 'coverage'","check":"blank","release":"aid_blank","release_title":"Declare what a blank aid category means"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00049","entity":"mbr:EC:EC00024465","attr":"ec_aid_category","value":" ","code":"HOLD-BLANK","reason":"blank with no declared meaning for 'ec_aid_category'","check":"blank","release":"aid_blank","release_title":"Declare what a blank aid category means"},{"batch":"CLM-EC-2024Q2","source_row":"ECL-000047-1","entity":"line:EC:4024000001243@CLM-EC-2024Q2#47:1","attr":"ec_status","value":"Approved","code":"HOLD-UNKNOWN-CODE","reason":"'Approved' is outside the declared domain of 'ec_status'","check":"domain","release":"ec_status_alias","release_title":"Read East Calder 'Approved' as 'Approve'"},{"batch":"CLM-BB-2025Q1","source_row":"BBL-000194-1","entity":"line:BB:BB002400885#v1:1","attr":"bb_line_status","value":"SUSP-RVW","code":"HOLD-UNKNOWN-CODE","reason":"'SUSP-RVW' is outside the declared domain of 'bb_line_status'","check":"domain","release":"bb_susp","release_title":"Add SUSP-RVW to Bluebonnet's line statuses"}],"pre":[{"batch":"ELIG-A-BB","source_row":"BBE-00025","entity":"mbr:BB:BBM001112-04","attr":"coverage","value":"PPO","code":"HOLD-UNPARSED-DATE","reason":"span start '01/01/2024': not YYYY-MM-DD; held at intake (no stage-A hold code covers this; proposed)","check":"parses","release":null,"release_title":null},{"batch":"ELIG-A-BB","source_row":"BBE-00029","entity":"mbr:BB:BBM001126-01","attr":"coverage","value":"PPO","code":"HOLD-UNPARSED-DATE","reason":"span start '1/1/24': not YYYY-MM-DD; held at intake (no stage-A hold code covers this; proposed)","check":"parses","release":null,"release_title":null},{"batch":"ELIG-A-BB","source_row":"BBE-00033","entity":"mbr:BB:BBM001140-02","attr":"coverage","value":"PPO","code":"HOLD-UNPARSED-DATE","reason":"span start '03/04/2024': not YYYY-MM-DD; held at intake (no stage-A hold code covers this; proposed)","check":"parses","release":null,"release_title":null}],"admitted":[{"batch":"ELIG-A-BB","source_row":"BBE-00001","entity":"mbr:BB:BBM001007-01","attr":"sex","value":"M"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00001","entity":"mbr:EC:EC00021077","attr":"zip","value":"01005"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00001","entity":"mbr:EC:EC00021077","attr":"coverage","value":"PREG"},{"batch":"ELIG-A-EC.r2","source_row":"ECE-00001","entity":"mbr:EC:EC00021077","attr":"ec_aid_category","value":"PREG"},{"batch":"CLM-EC-2024Q2","source_row":"ECL-000017-1","entity":"line:EC:4024000000114@CLM-EC-2024Q2#17:1","attr":"ec_status","value":"Approve"},{"batch":"CLM-BB-2025Q1","source_row":"BBL-000179-1","entity":"line:BB:BB002401703#v1:1","attr":"bb_line_status","value":"PAID"}],"terms":{"coverage":{"type":"text","allowed":"","blank":""},"sex":{"type":"code","allowed":"M|F","blank":""},"ec_aid_category":{"type":"code","allowed":"","blank":""},"ec_status":{"type":"code","allowed":"Approve|Deny","blank":""},"bb_line_status":{"type":"code","allowed":"PAID|DENIED|PEND|VOID","blank":""},"zip":{"type":"text","allowed":"","blank":""}},"patches":{"sex_u":{"sex":{"allowed":"M|F|U","blank":""}},"aid_blank":{"coverage":{"allowed":"","blank":"not supplied by the feed (status_domains.csv)"},"ec_aid_category":{"allowed":"","blank":"not supplied by the feed (status_domains.csv)"}},"bb_susp":{"bb_line_status":{"allowed":"PAID|DENIED|PEND|VOID|SUSP-RVW","blank":""}}},"adjustments":{"no_ec_format":"Undo D-PIPE-01: no declared East Calder date format","sex_u":"Add U to the sex domain","ec_status_alias":"Read East Calder 'Approved' as 'Approve'","aid_blank":"Declare what a blank aid category means","zip_pad":"Pad four-digit ZIP codes with a leading zero","bb_susp":"Add SUSP-RVW to Bluebonnet's line statuses","strict_policy":"Strict data policy: approve nothing automatically"}},"clocks":{"cutoffs":[{"cutoff_id":"CUT-2024-YE","as_of_utc":"2025-01-10T00:00:00Z","service_window_start":"2024-01-01","service_window_end":"2024-12-31","meaning":"year-end flash; 2024Q4 claims just in; recent months not mature"},{"cutoff_id":"CUT-2025-H1","as_of_utc":"2025-07-10T00:00:00Z","service_window_start":"2024-01-01","service_window_end":"2025-06-30","meaning":"first half 2025; Apr-Jun 2025 not mature"},{"cutoff_id":"CUT-FINAL","as_of_utc":"2025-10-10T00:00:00Z","service_window_start":"2024-01-01","service_window_end":"2025-06-30","meaning":"three months of runout after the window"}],"known":{"CUT-2024-YE":{"2024-02":49,"2024-05":44,"2024-08":40,"2024-11":34,"2024-06":41,"2024-09":39,"2024-03":55,"2024-10":38,"2024-07":36,"2024-01":47,"2024-04":39,"2024-12":1},"CUT-2025-H1":{"2025-01":45,"2025-02":43,"2025-03":53,"2024-02":49,"2024-05":44,"2024-08":41,"2024-11":57,"2024-06":41,"2024-09":43,"2024-03":55,"2024-10":45,"2024-07":37,"2024-01":47,"2025-04":32,"2024-04":39,"2024-12":50,"2025-06":4,"2025-05":20},"CUT-FINAL":{"2025-01":47,"2025-02":47,"2025-03":53,"2024-02":49,"2024-05":44,"2024-08":41,"2024-11":57,"2024-06":42,"2024-09":43,"2024-03":55,"2024-10":45,"2024-07":37,"2025-06":38,"2024-01":47,"2025-04":37,"2024-04":39,"2024-12":50,"2025-05":33}}}};
+const {esc} = SnapKit;
+const $ = s => document.querySelector(s);
+const money = v => v == null || v === '' ? '' : '$' + Number(v).toFixed(2);
+const day = s => s ? String(s).slice(0, 10) : '';
+const claimOf = e => e.split('#')[0];
+const shortEnt = e => e.replace(/^clm:BB:/, '').replace(/^mbr:BB:/, 'member ').replace(/^line:BB:/, 'line ');
+const HUE = {member: '#2f7d8c', claim: '#7a5cc7', version: '#c06a2b', line: '#4d8a3a', payer: '#9c6b9e', asof: '#b38600', shape: '#5f5f72', dec: '#1d7a4f'};
+const PRETTY = {payer: 'Payer', sex: 'Sex', dob: 'Birth date', zip: 'ZIP', coverage: 'Coverage', svc_from: 'Service date', bill_kind: 'Bill kind', billing_name: 'Billing provider',
+  billed_total: 'Billed total', paid_total: 'Paid total', paid_date: 'Paid date', line_code: 'Line code', line_paid_total: 'Line paid'};
+const MONEY = new Set(['billed_total', 'paid_total', 'line_paid_total']);
+const fmtV = (a, v) => v == null ? '—' : MONEY.has(a) ? money(v) : String(v);
+const BOARDS = window.BOARDS = {};
+
+// ======================================================================= 1. tall ⇄ wide
+(function(){
+  const R = D.reshape, LV = ['member', 'claim', 'version'], LNAME = {member: 'member', claim: 'claim', version: 'claim version'};
+  const replacedBy = {}; R.replaces.forEach(([from, to]) => replacedBy[to] = from);
+  const verNo = e => +(e.split('#v')[1] || 0);
+  const pieces = {
+    g_member: {label: 'member', rail: 'grain', hue: HUE.member, tip: 'One row per member'},
+    g_claim: {label: 'claim', rail: 'grain', hue: HUE.claim, tip: 'One row per claim (all its versions share a row)'},
+    g_version: {label: 'claim version', rail: 'grain', hue: HUE.version, tip: 'One row per claim version (every re-send is its own row)'},
+  };
+  const base = {g_member: ['member'], g_claim: ['member', 'claim'], g_version: ['member', 'claim', 'version']};
+  const asofOf = st => st.asof[0] ? pieces[st.asof[0]].date : null;
+  Object.keys(base).forEach(g => pieces[g].teeth = st => base[g].concat(asofOf(st) && !base[g].includes('version') ? ['version'] : []));
+  R.learned.forEach(d => pieces['a_' + day(d)] = {label: 'as of ' + day(d), rail: 'asof', hue: HUE.asof, date: d, tip: 'Only what DERPYBase had learned by ' + day(d) + ', and for each claim the version it believed then'});
+  Object.keys(R.teeth).forEach(a => pieces['c_' + a] = {label: PRETTY[a] || a, rail: 'cols', hue: HUE[R.teeth[a][R.teeth[a].length - 1]], teeth: R.teeth[a], attr: a,
+    tip: `${R.names[a]}. Changes with the ${LNAME[R.teeth[a][R.teeth[a].length - 1]]} (measured over every claim version in the store).`});
+
+  // which tall rows are visible at a cutoff, and which version of each claim is believed then
+  function visible(st){
+    const d = asofOf(st), known = new Set(R.versions.filter(v => !d || R.rows.some(r => r.entity === v && r.learned_at <= d)));
+    const believed = new Set([...known].filter(v => !(replacedBy[v] && known.has(replacedBy[v]))));
+    return R.rows.map(r => {
+      if (r.entity === R.member) return {r, on: !d || r.learned_at <= d};
+      if (!known.has(r.entity)) return {r, on: false, why: 'not learned yet'};
+      if (d && !believed.has(r.entity)) return {r, on: false, why: 'replaced by v' + verNo(replacedBy[r.entity])};
+      return {r, on: true};
+    });
+  }
+  const keyAt = (e, g) => e === R.member ? 'm' : g === 'g_member' ? 'm' : g === 'g_claim' ? claimOf(e) : e;
+  // an example of the collision a missing tooth would cause, read from the rows
+  function collision(a, g, st){
+    const groups = {};
+    visible(st).filter(x => x.on && x.r.attr === a).forEach(({r}) => (groups[keyAt(r.entity, g)] = groups[keyAt(r.entity, g)] || []).push(r));
+    const hit = Object.entries(groups).find(([, rs]) => new Set(rs.map(r => r.value)).size > 1);
+    return hit ? {key: hit[0], rows: hit[1]} : null;
+  }
+  const fixGrain = (g, keepAsof) => ({label: `One row per ${pieces[g].label}`, apply: st => { st.grain = [g]; if (!keepAsof) {} }});
+  function fit(id, rail, st){
+    const P = pieces[id];
+    if (rail === 'cols'){
+      const g = st.grain[0];
+      if (!g) return {ok: false, plain: 'Pick what one row is first: a member, a claim, or a claim version. A wide table needs to know what each row stands for.',
+        fixes: ['g_version', 'g_claim', 'g_member'].map(x => ({label: `One row per ${pieces[x].label}`, go: x === 'g_version', apply: s => { s.grain = [x]; s.cols.push(id); }}))};
+      const have = new Set(SnapKit.teethOf(spec, g, st)), miss = P.teeth.filter(t => !have.has(t));
+      if (!miss.length){ const n = rowsOf(st).length; return {ok: true, forecast: `${n} row${n > 1 ? 's' : ''} × ${st.cols.length + 1} column${st.cols.length ? 's' : ''}`}; }
+      const c = collision(P.attr, g, st) || collision(P.attr, g, {asof: [], grain: [g]});
+      const ex = c ? c.rows.map(r => `${fmtV(P.attr, r.value)} on ${shortEnt(r.entity)}`).join(', ') : '';
+      const fixes = [];
+      const finest = P.teeth[P.teeth.length - 1] === 'version' ? 'g_version' : 'g_claim';
+      if (miss.length === 1 && miss[0] === 'version' && !st.asof.length) fixes.push({label: `Snap in as of ${day(R.learned[R.learned.length - 1])}`, apply: s => { s.asof = ['a_' + day(R.learned[R.learned.length - 1])]; s.cols.push(id); }});
+      fixes.push({label: `One row per ${pieces[finest].label}`, go: fixes.length === 0, apply: s => { s.grain = [finest]; s.cols.push(id); }});
+      return {ok: false, clashes: [g], plain: `${P.label} can differ between the ${miss.map(m => LNAME[m] + 's').join(' and ')} of one ${pieces[g].label}${ex ? ': ' + ex : ''}. A wide cell holds one value, so this pivot would have to pick one or add them up, and DERPYBase won't do either without saying so.`,
+        why: `${P.attr} varies by ${P.teeth.join(' › ')}; one row per ${pieces[g].label} has ${[...have].join(', ')}.`, fixes};
+    }
+    if (rail === 'grain'){
+      const have = new Set(SnapKit.teethOf(spec, id, st)), cl = st.cols.filter(c => pieces[c].teeth.some(t => !have.has(t)));
+      if (!cl.length) return {ok: true, forecast: `one row per ${P.label}`};
+      return {ok: false, clashes: cl, plain: `One row per ${P.label} can't hold ${cl.map(c => pieces[c].label).join(', ')}: ${cl.length > 1 ? 'they change' : 'it changes'} within one ${P.label}.`,
+        fixes: [{label: `Take out ${cl.map(c => pieces[c].label).join(', ')}`, apply: s => { s.cols = s.cols.filter(c => !cl.includes(c)); s.grain = [id]; }}]};
+    }
+    return {ok: true, forecast: 'shows only what was known then'};
+  }
+  function tooth(id, slot, st){
+    const P = pieces[id];
+    if (P.rail === 'cols' && st.cols.includes(id) && st.grain[0]) return SnapKit.teethOf(spec, st.grain[0], st).includes(slot) ? 'lock' : 'clash';
+    if (P.rail === 'grain' && st.grain.includes(id) && st.cols.some(c => pieces[c].teeth.includes(slot))) return 'plug';
+    return '';
+  }
+  function rowsOf(st){
+    const g = st.grain[0]; if (!g) return [];
+    const keys = []; visible(st).filter(x => x.on && x.r.entity !== R.member).forEach(({r}) => { const k = keyAt(r.entity, g); if (!keys.includes(k)) keys.push(k); });
+    return g === 'g_member' ? ['m'] : keys;
+  }
+  const spec = {name: 'Tall and wide board', slots: LV.map(l => ({id: l, label: l === 'version' ? 'Version' : l[0].toUpperCase() + l.slice(1)})),
+    rails: [{id: 'grain', kw: 'One row per', kind: 'socket', max: 1, flex: '0 1 190px', empty: 'what a row stands for'},
+            {id: 'asof', kw: 'as of', what: '(optional)', kind: 'plain', max: 1, flex: '0 1 210px', empty: 'everything ever recorded'},
+            {id: 'cols', kw: 'columns', kind: 'tab', flex: '3 1 360px', empty: 'snap a column in to pivot it'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Pieces from the store',
+    state: {grain: ['g_claim'], asof: ['a_' + day(R.learned[R.learned.length - 1])], cols: ['c_svc_from', 'c_paid_total']},
+    fit, tooth, onChange: draw};
+
+  function draw(st){
+    const g = st.grain[0], V = visible(st), rows = rowsOf(st), cols = st.cols.map(c => pieces[c].attr);
+    const colour = {}; rows.forEach((k, i) => colour[k] = ['#4b3fd1', '#c06a2b', '#2f7d8c', '#7a5cc7', '#4d8a3a', '#9c6b9e'][i % 6]);
+    // a wide cell = the tall row(s) it came from
+    const cell = (k, a) => V.filter(x => x.on && x.r.attr === a && (x.r.entity === R.member || keyAt(x.r.entity, g) === k)).map(x => x.r);
+    const clash = cols.filter(a => rows.some(k => new Set(cell(k, a).map(r => r.value)).size > 1));
+    const used = new Set(); rows.forEach(k => cols.forEach(a => cell(k, a).forEach(r => used.add(r.stmt))));
+    const rowOfStmt = {}; rows.forEach(k => cols.forEach(a => cell(k, a).forEach(r => rowOfStmt[r.stmt] = rowOfStmt[r.stmt] || k)));
+    const keyLabel = k => k === 'm' ? R.member_id : shortEnt(k);
+    const turned = BOARDS.reshape && BOARDS.reshape.turned;
+    let w = '';
+    if (!g) w = '<div class="banner">Snap in what one row stands for, and the wide table draws itself.</div>';
+    else if (clash.length) w = `<div class="banner">${clash.map(a => esc(PRETTY[a])).join(', ')} now ${clash.length > 1 ? 'have' : 'has'} two values in one cell (red). That's what the missing tooth meant. <button class="chipbtn" data-rfix="${esc(clash.join(','))}">Snap in as of ${day(R.learned[R.learned.length - 1])}</button></div>`;
+    if (g){
+      const head = turned ? ['', ...rows.map(keyLabel)] : [pieces[g].label, ...cols.map(a => PRETTY[a])];
+      const body = turned ? cols.map(a => [PRETTY[a], ...rows.map(k => [k, a])]) : rows.map(k => [keyLabel(k), ...cols.map(a => [k, a])]);
+      w += `<table class="wide"><tr>${head.map((h, i) => `<th class="${i === 0 ? 'k' : ''}">${esc(h)}</th>`).join('')}</tr>` + body.map(r => `<tr>${r.map((c, i) => {
+        if (i === 0) return `<th class="k" style="border-left:4px solid ${turned ? '#c9c9d6' : colour[rows[body.indexOf(r)]] || '#c9c9d6'}">${esc(c)}</th>`;
+        const src = cell(c[0], c[1]), vals = [...new Set(src.map(x => x.value))];
+        return `<td class="cell ${vals.length > 1 ? 'clash' : ''} ${MONEY.has(c[1]) ? 'num' : ''}" data-stmts="${src.map(x => x.stmt).join(',')}" title="${esc(src.length ? 'From tall row' + (src.length > 1 ? 's' : '') + ' ' + src.map(x => '#' + x.stmt + ' (' + shortEnt(x.entity) + ', learned ' + day(x.learned_at) + ')').join(', ') : 'No row: blank')}">${vals.length ? vals.map(v => esc(fmtV(c[1], v))).join(' / ') : '<span class="small">—</span>'}</td>`; }).join('')}</tr>`).join('') + '</table>';
+    }
+    const nCells = rows.length * cols.length, nUsed = used.size;
+    const tall = V.filter(x => cols.includes(x.r.attr) || !cols.length);
+    $('#o-reshape').innerHTML = `<div class="eq" aria-live="polite"><span><b>${nUsed}</b> tall rows</span><span class="op">⇄</span><span><b>${rows.length}</b> row${rows.length === 1 ? '' : 's'} × <b>${cols.length}</b> column${cols.length === 1 ? '' : 's'}</span><span class="op">=</span><span><b>${nCells}</b> cells</span>
+        <span class="small">${nUsed === nCells ? 'One tall row per wide cell: nothing added, nothing lost.' : nUsed > nCells ? 'More rows than cells: some cells would need two values.' : 'Fewer rows than cells: a blank cell is a fact that was never sent.'}</span></div>
+      <div class="cols2"><div class="panel"><h3>As the store keeps it <span class="small">${tall.length} tall rows for ${esc(R.member_id)}${cols.length ? ' and these columns' : ''}; a struck row isn't in the view</span></h3>
+        <table class="tall"><tr><th></th><th>about</th><th>attribute</th><th>value</th><th>learned</th><th></th></tr>${tall.map(({r, on, why}) => `<tr class="${on ? (used.has(r.stmt) ? 'used' : '') : 'off'}" data-stmt="${r.stmt}"><td class="mk">${used.has(r.stmt) ? `<i style="background:${colour[rowOfStmt[r.stmt]] || '#c9c9d6'}"></i>` : ''}</td><td class="e">${esc(shortEnt(r.entity))}</td><td class="a">${esc(r.attr)}</td><td class="${MONEY.has(r.attr) ? 'num' : ''}">${esc(fmtV(r.attr, r.value))}</td><td class="e">${day(r.learned_at)}</td><td class="why small">${on ? '' : esc(why || '')}</td></tr>`).join('')}</table></div>
+      <div class="panel"><h3>As you asked for it <button class="chipbtn mini" id="turn" ${g ? '' : 'disabled'}>${turned ? '↺ Turn it back' : '↻ Turn it sideways'}</button><span class="small">Hover a cell to see the tall row it came from.</span></h3>${w}</div></div>`;
+  }
+  const B = BOARDS.reshape = SnapKit.board($('#b-reshape'), spec);
+  B.collision = collision; B.rowsOf = rowsOf; B.visible = visible;
+  const out = $('#o-reshape');
+  out.addEventListener('mouseover', e => { const c = e.target.closest('td.cell'); out.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); if (!c) return; c.classList.add('hl'); (c.dataset.stmts || '').split(',').forEach(s => { const r = out.querySelector(`tr[data-stmt="${s}"]`); r && r.classList.add('hl'); }); });
+  out.addEventListener('click', e => {
+    if (e.target.closest('#turn')){ B.turned = !B.turned; draw(B.state); return; }
+    if (e.target.closest('[data-rfix]')){ const s = JSON.parse(JSON.stringify(B.state)); s.asof = ['a_' + day(R.learned[R.learned.length - 1])]; B.set(s); }
+  });
+})();
+
+// ======================================================================= 2. star or one big table
+(function(){
+  const S = D.shape, rows = S.rows, lines = S.lines;
+  const val = (e, a) => { const r = rows.find(x => x.entity === e && x.attr === a); return r ? r.value : null; };
+  const lineIds = [...new Set(lines.map(l => l.entity))];
+  const lval = (e, a) => { const r = lines.find(x => x.entity === e && x.attr === a); return r ? r.value : null; };
+  const linesOf = v => lineIds.filter(l => lines.find(x => x.entity === l).version === v);
+  const maxLines = Math.max(...S.versions.map(v => linesOf(v).length));
+  const pieces = {
+    f_versions: {label: 'Claim versions', rail: 'fact', hue: HUE.version, teeth: ['payer', 'member', 'version'], tip: `${S.versions.length} rows: one per claim version`},
+    f_lines: {label: 'Claim lines', rail: 'fact', hue: HUE.line, teeth: ['payer', 'member', 'version', 'line'], tip: `${lineIds.length} rows: one per line, each carrying its claim version's header`},
+    j_member: {label: 'Member', rail: 'join', hue: HUE.member, teeth: ['member'], tip: 'Sex, birth date, ZIP, coverage. One row per member: many claims to one member'},
+    j_payer: {label: 'Payer name', rail: 'join', hue: HUE.payer, teeth: ['payer'], tip: 'One row per payer: many claims to one payer'},
+    j_lines: {label: 'Claim lines', rail: 'join', hue: HUE.line, teeth: ['version', 'line'], tip: `One row per line: up to ${maxLines} lines to one claim version`},
+    j_rolled: {label: 'Lines, rolled up', rail: 'join', hue: HUE.line, teeth: ['version'], tip: 'Line count and line paid, summed per claim version first: one row per version'},
+    s_star: {label: 'Star', rail: 'as', hue: HUE.shape, tip: 'Each thing kept once, joined by key'},
+    s_obt: {label: 'One big table', rail: 'as', hue: HUE.shape, tip: 'Every joined value copied onto every row'},
+  };
+  function fit(id, rail, st){
+    const P = pieces[id];
+    if (rail === 'join'){
+      const f = st.fact[0];
+      if (!f) return {ok: false, plain: 'Snap in a fact first: the rows everything else joins onto.', fixes: [{label: 'Use claim versions', apply: s => { s.fact = ['f_versions']; s.join.push(id); }}]};
+      const have = new Set(pieces[f].teeth), miss = P.teeth.filter(t => !have.has(t));
+      if (!miss.length) return {ok: true, forecast: `${factRows(f).length} rows stay ${factRows(f).length} rows`};
+      const v = S.versions.find(x => linesOf(x).length > 1), n = linesOf(v).length, pt = val(v, 'paid_total');
+      return {ok: false, clashes: [f], plain: `Claim version ${shortEnt(v)} has ${n} lines. Joining lines in raw would copy its paid total (${money(pt)}) onto all ${n}, so a sum would say ${money(pt * n)}.`,
+        why: 'Fan-out: the join key (claim version) is not unique on the lines side; one row per version has no Line socket.',
+        fixes: [{label: 'Roll lines up per version first', apply: s => { s.join.push('j_rolled'); }},
+                {label: 'Make lines the fact', go: false, apply: s => { s.fact = ['f_lines']; }}]};
+    }
+    if (rail === 'fact'){
+      const have = new Set(P.teeth), cl = st.join.filter(j => pieces[j].teeth.some(t => !have.has(t)));
+      if (!cl.length) return {ok: true, forecast: P.tip};
+      return {ok: false, clashes: cl, plain: `${P.label} can't take ${cl.map(c => pieces[c].label).join(', ')}: each of its rows would repeat.`, fixes: [{label: `Take out ${cl.map(c => pieces[c].label).join(', ')}`, apply: s => { s.join = s.join.filter(j => !cl.includes(j)); s.fact = [id]; }}]};
+    }
+    return {ok: true};
+  }
+  function tooth(id, slot, st){
+    const P = pieces[id], f = st.fact[0];
+    if (P.rail === 'join' && st.join.includes(id) && f) return pieces[f].teeth.includes(slot) ? 'lock' : 'clash';
+    if (P.rail === 'fact' && st.fact.includes(id) && st.join.some(j => pieces[j].teeth.includes(slot))) return 'plug';
+    return '';
+  }
+  const factRows = f => f === 'f_lines' ? lineIds.map(l => ({line: l, version: lines.find(x => x.entity === l).version})) : S.versions.map(v => ({version: v}));
+  // the columns each piece brings, and the grain each column belongs to
+  const COLS = {
+    f_versions: [['version', 'version', r => shortEnt(r.version)], ['svc_from', 'version', r => val(r.version, 'svc_from')], ['paid_total', 'version', r => val(r.version, 'paid_total'), true]],
+    f_lines: [['line', 'line', r => shortEnt(r.line)], ['line_code', 'line', r => lval(r.line, 'line_code')], ['line_paid_total', 'line', r => lval(r.line, 'line_paid_total'), true], ['version', 'version', r => shortEnt(r.version)], ['paid_total', 'version', r => val(r.version, 'paid_total'), true]],
+    j_member: [['sex', 'member', () => val(S.member, 'sex')], ['dob', 'member', () => val(S.member, 'dob')], ['zip', 'member', () => val(S.member, 'zip')], ['coverage', 'member', () => val(S.member, 'coverage')]],
+    j_payer: [['payer name', 'payer', r => D.payers[val(r.version, 'payer')]]],
+    j_rolled: [['lines', 'version', r => linesOf(r.version).length], ['Σ line paid', 'version', r => linesOf(r.version).reduce((a, l) => a + Number(lval(l, 'line_paid_total') || 0), 0).toFixed(2), true]],
+  };
+  const spec = {name: 'Star or one big table board', slots: [{id: 'payer', label: 'Payer'}, {id: 'member', label: 'Member'}, {id: 'version', label: 'Claim version'}, {id: 'line', label: 'Line'}],
+    rails: [{id: 'fact', kw: 'Rows of', kind: 'socket', max: 1, flex: '0 1 200px', empty: 'the fact'}, {id: 'join', kw: 'joined to', kind: 'tab', flex: '3 1 340px', empty: 'snap in what to join'}, {id: 'as', kw: 'drawn as', kind: 'plain', max: 1, flex: '0 1 190px', empty: 'a shape'}],
+    pieces, tray: ['f_versions', 'f_lines', 'j_member', 'j_payer', 'j_lines', 's_star', 's_obt'], trayLabel: 'Pieces from the store',
+    state: {fact: ['f_versions'], join: ['j_member', 'j_payer'], as: ['s_obt']}, fit, tooth, onChange: draw};
+
+  // two independent ways to the same total: star (fact rows, then look up) and one big table (flatten, then sum)
+  function totals(st){
+    const f = st.fact[0]; if (!f) return null;
+    const R = factRows(f);
+    const starPaid = S.versions.reduce((a, v) => a + Number(val(v, 'paid_total') || 0), 0);      // each version counted once, from its own row
+    const flat = R.map(r => Object.fromEntries([f, ...st.join].flatMap(p => (COLS[p] || []).map(([n, , get]) => [n, get(r)]))));
+    const obtPaid = flat.reduce((a, r) => a + Number(r.paid_total || 0), 0);
+    return {rows: R.length, flat, starPaid, obtPaid};
+  }
+  function draw(st){
+    const f = st.fact[0], shape = st.as[0] || 's_obt', T = totals(st);
+    if (!f){ $('#o-shape').innerHTML = '<div class="banner">Snap in a fact: the rows everything else joins onto.</div>'; return; }
+    const cols = [f, ...st.join].flatMap(p => (COLS[p] || []).map(c => ({piece: p, name: c[0], grain: c[1], get: c[2], money: c[3]})));
+    const factGrain = f === 'f_lines' ? 'line' : 'version';
+    const R = factRows(f);
+    const repeated = cols.filter(c => c.grain !== factGrain);
+    const copies = repeated.reduce((a, c) => a + R.length - new Set(R.map(r => c.grain === 'version' ? r.version : c.grain)).size, 0);
+    const bad = cols.filter(c => c.money && c.grain !== factGrain);
+    const same = Math.abs(T.starPaid - T.obtPaid) < 0.005;
+    const kpis = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi"><b>${T.rows}</b><span>rows, both shapes</span></div><div class="skit-kpi"><b>${cols.length}</b><span>columns in one big table</span></div>
+      <div class="skit-kpi ${copies ? '' : 'good'}"><b>${copies}</b><span>copied cells (what one big table costs)</span></div>
+      <div class="skit-kpi ${same ? 'good' : 'bad'}"><b>${money(T.obtPaid)}</b><span>Σ paid total, one big table</span></div><div class="skit-kpi good"><b>${money(T.starPaid)}</b><span>Σ paid total, star (each version once)</span></div></div>
+      ${same ? `<div class="banner ok">Same total both ways ✓ (the star adds each version's own row; one big table adds every row it drew).</div>` : `<div class="banner">One big table says ${money(T.obtPaid)}, the star says ${money(T.starPaid)}. Paid total belongs to the claim version, and this table has one row per line, so each version's total appears on each of its lines. Don't sum it at this grain: sum Line paid, or roll lines up and keep versions as the fact.</div>`}`;
+    let body;
+    if (shape === 's_obt'){
+      body = `<table class="wide"><tr>${cols.map(c => `<th class="${c.piece === f ? 'k' : ''}">${esc(PRETTY[c.name] || c.name)}</th>`).join('')}</tr>` + R.map((r, i) => `<tr>${cols.map(c => {
+        const v = c.get(r), first = c.grain === factGrain || R.findIndex(x => (c.grain === 'version' ? x.version === r.version : true)) === i;
+        return `<td class="${c.money ? 'num' : ''} ${!first ? (c.money ? 'rep' : 'new') : ''}" title="${!first ? (c.money ? 'A copy of a total that belongs to the ' + c.grain + ': summing it here counts it again' : 'A copy: one big table repeats this value on every row') : ''}">${esc(c.money ? money(v) : v == null ? '—' : v)}</td>`; }).join('')}</tr>`).join('') + '</table>' +
+        `<div class="small" style="margin-top:6px"><span style="background:var(--accent-soft);padding:0 5px">copied</span> a value repeated on every row. <span style="background:var(--held-soft);color:var(--held);padding:0 5px">copied total</span> a total repeated at a finer grain, so a sum would count it again.</div>`;
+    } else body = starSVG(f, st.join, R.length);
+    $('#o-shape').innerHTML = kpis + `<div class="panel"><h3>${shape === 's_obt' ? 'One big table' : 'Star'} <span class="small">${shape === 's_obt' ? 'every joined value on every row' : 'each thing kept once; lines show the key and how many to how many'}</span></h3>${body}</div>`;
+    BOARDS.shapeLast = {cols: cols.map(c => c.name), copies, same, rows: T.rows, obt: T.obtPaid, star: T.starPaid, bad: bad.map(c => c.name)};
+  }
+  function starSVG(f, joins, n){
+    const W = 760, H = 250, cx = W / 2, cy = H / 2;
+    const fl = f === 'f_lines' ? ['Claim lines', `${n} rows · line, version, paid`] : ['Claim versions', `${n} rows · svc date, paid total`];
+    const dims = joins.map(j => ({id: j, name: pieces[j].label, key: j === 'j_member' ? 'member_id' : j === 'j_payer' ? 'payer' : 'claim version', card: j === 'j_member' ? '1 member' : j === 'j_payer' ? '1 payer' : `1 row per version`}));
+    const pos = dims.map((d, i) => { const a = -Math.PI / 2 + (i + .5) * (2 * Math.PI / Math.max(1, dims.length)) - Math.PI / 2 * 0; return [cx + Math.cos(a) * 270, cy + Math.sin(a) * 85]; });
+    return `<svg class="starsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Star: ${esc(fl[0])} in the middle, joined to ${esc(dims.map(d => d.name).join(', ') || 'nothing yet')}">` +
+      dims.map((d, i) => `<path class="ed" d="M${cx},${cy} L${pos[i][0]},${pos[i][1]}"/><text class="lab" x="${(cx + pos[i][0]) / 2}" y="${(cy + pos[i][1]) / 2 - 5}" text-anchor="middle">${esc(d.key)} · many → ${esc(d.card)}</text>`).join('') +
+      `<rect class="box fact" x="${cx - 95}" y="${cy - 26}" width="190" height="52" rx="10"/><text x="${cx}" y="${cy - 5}" text-anchor="middle" font-weight="700">${esc(fl[0])}</text><text class="lab" x="${cx}" y="${cy + 13}" text-anchor="middle">${esc(fl[1])}</text>` +
+      dims.map((d, i) => `<rect class="box" x="${pos[i][0] - 70}" y="${pos[i][1] - 17}" width="140" height="34" rx="8"/><text x="${pos[i][0]}" y="${pos[i][1] + 4}" text-anchor="middle">${esc(d.name)}</text>`).join('') + '</svg>';
+  }
+  BOARDS.shape = SnapKit.board($('#b-shape'), spec);
+  BOARDS.shape.totals = totals;
+})();
+
+// ======================================================================= 3. the gate
+(function(){
+  const G = D.gate, CHECKS = [['parses', 'Parses'], ['domain', 'In its domain'], ['blank', 'Blank has a meaning'], ['agree', 'Sources agree']];
+  const values = [...G.holds.map(h => ({...h, held: true})), ...G.pre.map(h => ({...h, held: true, intake: true})), ...G.admitted.map(a => ({...a, held: false}))];
+  const pieces = {};
+  values.forEach((v, i) => {
+    const shown = v.value == null || String(v.value).trim() === '' ? '(blank)' : `“${v.value}”`;
+    pieces['v' + i] = {label: `${v.attr} ${shown}`, rail: 'store', hue: v.held ? '#b4372b' : '#1d7a4f', value: v, note: v.entity.split(':')[1],
+      tip: `${v.entity} · ${v.batch} row ${v.source_row}${v.held ? ' · held: ' + v.code : ' · admitted'}`};
+    pieces['v' + i].teeth = st => CHECKS.map(c => c[0]).filter(c => !v.held || c !== v.check || (v.release && st.dec.includes('d_' + v.release)));
+  });
+  const decs = [...new Set(values.map(v => v.release).filter(Boolean))];
+  decs.forEach(d => pieces['d_' + d] = {label: G.adjustments[d], rail: 'dec', hue: HUE.dec, tip: 'A decision on the record: ' + G.adjustments[d]});
+  const passes = (id, st) => SnapKit.teethOf(spec, id, st).length === 4;
+  const humane = v => ({
+    'HOLD-UNKNOWN-CODE': `“${v.value}” isn't one of the values ${v.attr} is allowed to take (${(G.terms[v.attr] || {}).allowed || 'declared domain'}).`,
+    'HOLD-BLANK': `${v.attr} came in blank, and nobody has said what a blank means for it.`,
+    'HOLD-CONFLICT': `Two rows in one batch say different things about the same member's ${v.attr}.`,
+    'HOLD-UNPARSED-DATE': `A date that isn't in the declared format reached intake.`,
+  })[v.code] || v.reason;
+  function fit(id, rail, st){
+    const P = pieces[id];
+    if (rail !== 'store') return {ok: true};
+    if (passes(id, st)) return {ok: true, forecast: 'passes all four checks'};
+    const v = P.value, fixes = [];
+    if (v.release) fixes.push({label: `Snap in the decision: ${G.adjustments[v.release]}`, apply: s => { if (!s.dec.includes('d_' + v.release)) s.dec.push('d_' + v.release); s.store.push(id); }});
+    fixes.push({label: `Hold it (${v.code})`, go: !v.release, apply: s => { s.held.push(id); }});
+    return {ok: false, plain: `${humane(v)} The gate doesn't guess, so the value is held with ${v.code}${v.intake ? ' (held at intake; the code is proposed, no stage-A code covers it yet)' : ''}${v.release ? '. One decision on the record would release it.' : '.'}`, why: v.reason, fixes};
+  }
+  function tooth(id, slot, st){
+    const P = pieces[id]; if (P.rail !== 'store') return '';
+    const has = SnapKit.teethOf(spec, id, st).includes(slot);
+    if (st.store.includes(id)) return has ? 'plug' : 'clash';
+    if (st.held.includes(id)) return has ? '' : 'clash';
+    return '';
+  }
+  const spec = {name: 'Gate board', slots: CHECKS.map(([id, label]) => ({id, label})),
+    rails: [{id: 'store', kw: 'Into the store', kind: 'socket', empty: 'values that pass all four checks'},
+            {id: 'held', kw: 'Held', what: 'with a code and a reason', kind: 'socket', empty: 'nothing held'},
+            {id: 'dec', kw: 'Decisions', what: 'on the record', kind: 'plain', flex: '1 1 100%', empty: 'none yet: snap one in to release its holds'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Staged values and decisions',
+    // starts with the admitted values in the store; the held ones wait in the tray for you to try
+    state: {store: Object.keys(pieces).filter(id => pieces[id].rail === 'store' && !pieces[id].value.held), held: [], dec: []},
+    fit, tooth, onChange: draw,
+    // take a decision out and the values it let in walk back to the holds; a decision in releases its held values
+    after(st, ev){
+      if (ev.type !== 'unsnap' || !String(ev.id).startsWith('d_')) return;
+      const back = st.store.filter(id => !passes(id, st)); st.store = st.store.filter(id => !back.includes(id)); st.held.push(...back);
+    }};
+  function draw(st, ev){
+    if (ev && ev.type === 'snap' && String(ev.id).startsWith('d_')){
+      const go = st.held.filter(id => passes(id, st)); if (go.length){ st.held = st.held.filter(id => !go.includes(id)); st.store.push(...go); setTimeout(() => B.render(), 0); }
+    }
+    const inStore = st.store.length, held = st.held.length, all = values.length;
+    const fail = CHECKS.map(([c, l]) => [l, st.held.filter(id => !SnapKit.teethOf(spec, id, st).includes(c)).length]);
+    $('#o-gate').innerHTML = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi good"><b>${inStore}</b><span>in the store</span></div><div class="skit-kpi ${held ? 'bad' : 'good'}"><b>${held}</b><span>held, each with a reason</span></div><div class="skit-kpi"><b>${all - inStore - held}</b><span>still in the tray</span></div><div class="skit-kpi"><b>${st.dec.length}</b><span>decisions on the record</span></div></div>
+      <div class="cols2"><div class="panel gatebars"><h3>Which check holds them</h3>${fail.map(([l, n]) => `<div class="gb"><span>${esc(l)}</span><span><i style="width:${n ? Math.max(4, 100 * n / Math.max(1, held)) : 0}%"></i></span><span class="num">${n}</span></div>`).join('')}
+        <div class="small" style="margin-top:6px">These are the ${G.holds.length} holds and ${G.pre.length} intake holds from the real kernel run, with one admitted neighbour per held key. <a href="pipeline.html#curate">The Curate tab</a> re-runs all staged values with the same decisions.</div></div>
+      <div class="panel"><h3>Receipts</h3>${st.held.map(id => { const v = pieces[id].value; return `<div class="receipt"><span class="mono">${esc(v.code)}</span> ${esc(v.attr)} on ${esc(v.entity)} <div class="small">${esc(v.reason)}</div></div>`; }).join('')}
+        ${st.store.filter(id => pieces[id].value.held).map(id => { const v = pieces[id].value; return `<div class="receipt ok"><span class="mono">released</span> ${esc(v.attr)} “${esc(v.value)}” on ${esc(v.entity)} <div class="small">by the decision “${esc(G.adjustments[v.release])}”</div></div>`; }).join('') || ''}</div></div>`;
+  }
+  const B = BOARDS.gate = SnapKit.board($('#b-gate'), spec);
+  B.passes = id => passes(id, B.state);
+})();
+
+// ======================================================================= 4. two clocks
+(function(){
+  const C = D.clocks, cuts = C.cutoffs, last = cuts[cuts.length - 1].cutoff_id;
+  const months = [...new Set(Object.values(C.known).flatMap(o => Object.keys(o)))].sort();
+  const pieces = {};
+  cuts.forEach(c => pieces['k_' + c.cutoff_id] = {label: 'as of ' + day(c.as_of_utc), rail: 'asof', hue: HUE.asof, cut: c, tip: c.meaning, note: c.cutoff_id.replace('CUT-', '')});
+  const spec = {name: 'Two clocks board', slots: [], rails: [{id: 'asof', kw: 'What we knew', what: 'as of a cutoff', kind: 'plain', max: 1, empty: 'snap a cutoff in'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Cutoffs', state: {asof: ['k_' + cuts[0].cutoff_id]}, fit: () => ({ok: true, forecast: 'moves the learned-at clock'}), onChange: draw};
+  function draw(st){
+    const id = st.asof[0], c = id && pieces[id].cut, K = c ? C.known[c.cutoff_id] : {}, L = C.known[last];
+    const W = 980, H = 220, pad = 28, bw = (W - pad * 2) / months.length, mx = Math.max(...months.map(m => L[m] || 0), 1);
+    const y = v => H - 30 - (H - 60) * v / mx;
+    const total = Object.values(K).reduce((a, b) => a + b, 0), filling = months.filter(m => K[m] && K[m] < (L[m] || 0)).length;
+    $('#o-clocks').innerHTML = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi"><b>${total}</b><span>claim versions known${c ? ' on ' + day(c.as_of_utc) : ''}</span></div><div class="skit-kpi"><b>${filling}</b><span>months still filling in (fewer than the latest cutoff knows)</span></div><div class="skit-kpi"><b>${months.filter(m => !K[m]).length}</b><span>months not known yet</span></div></div>
+      <div class="panel"><h3>Claim versions per service month <span class="small">bars: known at this cutoff · dashed: known at the latest cutoff (${esc(last)}) · gold: still to arrive</span></h3>
+      <svg class="clockchart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Claim versions per service month as of ${esc(c ? day(c.as_of_utc) : 'no cutoff')}">${months.map((m, i) => {
+        const x = pad + i * bw, k = K[m] || 0, l = L[m] || 0;
+        return `<g><title>${m}: ${k} known${c ? ' on ' + day(c.as_of_utc) : ''}, ${l} at the latest cutoff</title>${l ? `<rect class="ghost" x="${x + 2}" y="${y(l)}" width="${bw - 4}" height="${H - 30 - y(l)}"/>` : ''}${k && k < l ? `<rect class="fill" x="${x + 2}" y="${y(l)}" width="${bw - 4}" height="${y(k) - y(l)}" opacity=".45"/>` : ''}${k ? `<rect class="bar" x="${x + 2}" y="${y(k)}" width="${bw - 4}" height="${H - 30 - y(k)}"/>` : `<rect class="out" x="${x + 2}" y="${H - 34}" width="${bw - 4}" height="4"/>`}${i % 3 === 0 ? `<text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle">${m}</text>` : ''}</g>`; }).join('')}</svg>
+      <div class="small">${c ? esc(c.meaning) : ''}</div></div>`;
+  }
+  BOARDS.clocks = SnapKit.board($('#b-clocks'), spec);
+})();
+
+$('#foot').innerHTML = `Built by <code>${esc(D.made_by)}</code> from one run of the reference kernel (${esc(D.kernel)}) on the frozen stage-A inputs: ${D.store_rows.toLocaleString()} store rows. Nothing on this page is typed in by hand, and nothing on it computes a number a new way: the boards only rearrange rows the kernel wrote. This is the reference kernel, not the flagship build.`;
+</script>
+</body>
+</html>

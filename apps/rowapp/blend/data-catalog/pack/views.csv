@@ -1,0 +1,8 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All assets,table,asset,,,asset_type != 'Column',name,
+certified,Certified,table,asset,,,status == 'Certified',name,
+mine,My assets,table,asset,,,owner == me() or steward == me(),name,
+pii,Holds PII,table,asset,,,pii == 'Yes' or pii_cols > 0,name,
+gaps,Documentation gaps,table,asset,,,asset_type != 'Column' and completeness < 100,completeness,
+risk,Certification at risk,table,asset,,,cert_at_risk != '' or review_overdue != '',name,
+unowned,Unowned,table,asset,,,owner == '' and asset_type != 'Column',name,

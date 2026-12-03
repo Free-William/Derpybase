@@ -1,0 +1,22 @@
+key,value
+title,Clearpath UM
+subtitle,Prior authorization and utilization management review
+plan_name,Bayview Community Health Plan (invented)
+accent,#2457a6
+today,2026-12-04
+now,2026-12-04T12:00
+tat_Standard_Commercial,360
+tat_Expedited_Commercial,72
+tat_Standard_Medicare Advantage,168
+tat_Expedited_Medicare Advantage,72
+tat_Standard_Medicaid,168
+tat_Expedited_Medicaid,72
+at_risk_hours,24
+auth_days,90
+tat_note,"Turnaround hours are illustrative, loosely modelled on US federal timeframes (72 h expedited; 7 or 15 days standard). Check current regulation, contract and state law before relying on them."
+reason_DN-MN,Not medically necessary under the criteria set applied
+reason_DN-INFO,Information needed to decide was not provided
+reason_DN-EXP,Experimental or investigational for this indication
+reason_DN-BEN,Not a covered benefit under the member's plan
+reason_DN-ALT,An equally effective in-network alternative is available
+appeal_days,60

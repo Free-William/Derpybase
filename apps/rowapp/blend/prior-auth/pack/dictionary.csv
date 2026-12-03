@@ -1,0 +1,54 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|member|provider|service|request|crit|note,,um_manager
+name,Display name,text,,,,um_manager
+role,Staff role in utilization management,code,,Intake coordinator|UM nurse|Physician reviewer|UM manager,,um_manager
+email,Work email,text,,,,um_manager
+license,Clinical licence held (invented number),text,,,no clinical licence,um_manager
+member_no,Plan member number,text,,,,eligibility
+plan,Line of business the member is enrolled in,code,,Commercial|Medicare Advantage|Medicaid,,eligibility
+dob,Member date of birth,date,,,,eligibility
+eligibility,Member eligibility status today,code,,Active|Termed|Pending,,eligibility
+npi,Provider identifier (invented),text,,,,network
+network,Provider network status,code,,In network|Out of network,,network
+specialty,Provider specialty,text,,,,network
+code,Service code (invented),text,,,,um_manager
+category,Service category,code,,Imaging|Surgery|DME|Specialty drug|Inpatient|Therapy|Genetic testing|Home health,,um_manager
+requires_pa,Whether the service needs prior authorization,code,,Yes|No,,um_manager
+criteria_set,Medical-necessity criteria set applied (invented id),text,,,no criteria set,um_manager
+unit_label,What a unit of the service is,text,,,,um_manager
+max_units,Most units one authorization may cover,integer,,,no limit,um_manager
+status,Where a request stands,code,,Intake|Pended|Nurse review|Physician review|Approved|Partially approved|Denied|Withdrawn|Dismissed|Appeal|Overturned|Upheld,,um_nurse
+urgency,Review urgency,code,,Standard|Expedited,,um_nurse
+channel,How the request arrived,code,,Portal|Fax|Phone|EDI 278,,intake
+received_at,When the request was received (YYYY-MM-DDTHH:MM),text,,,received when first recorded (the store's clock),intake
+dx_code,Primary diagnosis code (invented),text,,,no diagnosis given,intake
+units_requested,Units requested,integer,,,not stated,intake
+units_approved,Units authorized,integer,,,no units authorized,um_nurse
+service_from,Requested service start,date,,,not stated,intake
+auth_from,Authorization valid from,date,,,no authorization period,um_nurse
+auth_to,Authorization valid to,date,,,no authorization period,um_nurse
+auth_no,Authorization number,text,,,not issued,um_nurse
+clinical_docs,Clinical documents received (names separated by semicolons),text,,,no clinical documents,intake
+intake_by,Person who logged the request,text,,,,intake
+nurse,Assigned UM nurse (a person id),text,,,unassigned,um_manager
+physician,Physician reviewer the case is referred to (a person id),text,,,not referred,um_nurse
+nurse_summary,Nurse clinical summary for the physician,text,,,no summary yet,um_nurse
+decided_by,Person who made the determination (a person id),text,,,not decided,um_nurse
+decision_rationale,Clinical rationale for the determination,text,,,no rationale,um_nurse
+denial_reason,Reason code for an adverse determination,code,,DN-MN|DN-INFO|DN-EXP|DN-BEN|DN-ALT,none,physician
+pend_reason,What information was requested from the provider,text,,,not pended,um_nurse
+info_due,Date the requested information is due,date,,,no information requested,um_nurse
+withdraw_reason,Why the request was withdrawn,text,,,not withdrawn,intake
+appeal_reason,Grounds for appeal,text,,,no appeal,intake
+appeal_reviewer,Physician deciding the appeal (a person id),text,,,no appeal reviewer,um_manager
+urgency_changed_by,Person who last changed the urgency,text,,,not changed,um_nurse
+downgrade_reason,Why an expedited request was made standard,text,,,not downgraded,physician
+letter_sent,Date the determination letter was sent,date,,,letter not sent,um_nurse
+criterion,Text of one criterion in the criteria set (invented),text,,,,um_manager
+seq,Order of a criterion,integer,,,,um_manager
+met,Whether the criterion is met,code,,Met|Not met|Unclear,not assessed,um_nurse
+evidence,Where in the record the evidence is,text,,,no evidence cited,um_nurse
+confirmed_by,Clinician who confirmed the assessment (a person id),text,,,not confirmed by a clinician,um_nurse
+body,Note text,text,,,,um_nurse
+author,Note author (a person id),text,,,,um_nurse
+note_type,Kind of note,code,,Clinical|Call log|Peer-to-peer|Internal,,um_nurse

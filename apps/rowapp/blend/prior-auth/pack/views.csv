@@ -1,0 +1,10 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+open,All open,table,request,,,open != '',due_at,
+mine,My queue,table,request,,,open != '' and (nurse == me() or physician == me() or appeal_reviewer == me()),due_at,
+urgent,Expedited,table,request,,,open != '' and urgency == 'Expedited',due_at,
+risk,Overdue or at risk,table,request,,,sla == 'overdue' or sla == 'at risk',due_at,
+intake,Intake,table,request,,,status == 'Intake',due_at,
+md,Physician queue,table,request,,,status == 'Physician review' or status == 'Appeal',due_at,
+pended,Pended for info,table,request,,,status == 'Pended',info_due,
+decided,Decided,table,request,,,decided != '' or status == 'Withdrawn' or status == 'Dismissed',decided_at,
+all,Everything,table,request,,,,received,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """The campaign Studio's store and rules (DRAFT): a level-up advisor built on a semantic layer.
 
 Design: docs/15-studio-campaign.md. Status: proposed; written and run by one Claude thread; not reviewed.

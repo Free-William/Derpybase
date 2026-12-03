@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Check a .twb or .tds against what Tableau Desktop itself enforces on open, as far as the team has seen it.
 
 Why this exists: Tableau's published XSD isn't the gate. Workbooks Desktop saved itself (2024.3, 2025.1) fail it, and

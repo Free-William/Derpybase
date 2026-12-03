@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Invented fixtures for bi_roundtrip (DRAFT). Run: python make_fixtures.py  (writes three_state.json)
 
 three_state(): Codex 929's fixture. One approved measure, one date and one region. For an invented month, Cedar has

@@ -22,7 +22,7 @@ Each step has a known-bad case it must catch (pilot rule, spec 15.1). A step pas
 
 | Step | In Power BI Desktop | In Tableau Desktop | Passes when | Known-bad it must catch |
 |---|---|---|---|---|
-| **NW-1 Opens** | Open `DERPYbase Studio.pbip`; refresh | Open each `.twb` and `.tds`/`.tdsx` | Opens with no repair dialog, no missing-field warnings; refresh completes (ladder rung 2) | A copy with one relationship pointed at a missing column must raise an error, not open silently |
+| **NW-1 Opens** | Open `DERPYBase Studio.pbip`; refresh | Open each `.twb` and `.tds`/`.tdsx` | Opens with no repair dialog, no missing-field warnings; refresh completes (ladder rung 2) | A copy with one relationship pointed at a missing column must raise an error, not open silently |
 | **NW-2 Numbers** | Every measure in every cell of the report page | Every measure on a sheet built from the same fields | Each value equals `witness.json` exactly (integer cents) | A copy with one measure's aggregation changed (SUM → AVERAGE) must disagree |
 | **NW-3 Held state** | Fixture: Cedar shows 185 **partial**, Fir **confirmed zero**, Birch **no eligible result** (row present, value blank) | Fir 0 and Birch NULL stay distinct; "partial" visible in the description | All three states distinct in both tools | Delete the holds table in a copy: Cedar must stop saying partial, proving the state comes from the holds |
 | **NW-4 Unsupported grain** | Slice a held measure by member or provider | Same | The state reads unknown (or the export blocked it), never "confirmed" (Codex 941, BI-4) | — (this step *is* the known-bad for BI-4) |

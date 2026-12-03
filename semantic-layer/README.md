@@ -1,6 +1,6 @@
 # Semantic layer (DRAFT)
 
-Part two of the semantic-layer work: **DERPYbase Studio**, a working developer interface for a semantic layer. Part one, the architecture and its reference code, is in [`docs/12-the-semantic-layer.md`](../docs/12-the-semantic-layer.md) and [`kernel/semantic_layer.py`](../kernel/semantic_layer.py). The UX design is in [`docs/13-semantic-layer-ux.md`](../docs/13-semantic-layer-ux.md). The **Power BI · Tableau** tab (import, author, export native files with a receipt) is in [`docs/14-studio-bi-roundtrip.md`](../docs/14-studio-bi-roundtrip.md) (draft).
+Part two of the semantic-layer work: **DERPYBase Studio**, a working developer interface for a semantic layer. Part one, the architecture and its reference code, is in [`docs/12-the-semantic-layer.md`](../docs/12-the-semantic-layer.md) and [`kernel/semantic_layer.py`](../kernel/semantic_layer.py). The UX design is in [`docs/13-semantic-layer-ux.md`](../docs/13-semantic-layer-ux.md). The **Power BI · Tableau** tab (import, author, export native files with a receipt) is in [`docs/14-studio-bi-roundtrip.md`](../docs/14-studio-bi-roundtrip.md) (draft).
 
 ```
 cd semantic-layer/ux
@@ -19,7 +19,7 @@ python -m unittest test_tall_table_bridge
 
 **The whole road** ([`docs/16-studio-the-whole-road.md`](../docs/16-studio-the-whole-road.md), draft): `pipeline.html` brings Studio's visual vocabulary to the rest of the pipeline, on one real run of the reference kernel over the stage-A inputs. It reuses Studio's stylesheet and chart functions from `app.html` at build time instead of copying them.
 
-**The whole architecture in one picture** ([`docs/17-the-whole-architecture.md`](../docs/17-the-whole-architecture.md), draft): `architecture.html` animates the shape of DERPYbase for a general audience (funnel, burst, gate, store, fan out, bloom), with every count read from the kernel run and Studio's model.
+**The whole architecture in one picture** ([`docs/17-the-whole-architecture.md`](../docs/17-the-whole-architecture.md), draft): `architecture.html` animates the shape of DERPYBase for a general audience (funnel, burst, gate, store, fan out, bloom), with every count read from the kernel run and Studio's model.
 
 **How it works: the tall table** (same doc, draft): `tall_table.html` follows one real claim row as it tips over into tall rows, gains tags, lands in the one tall table and gets read by reports, told three ways (a tower of rows, baggage tags, index cards in one drawer).
 

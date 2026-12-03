@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witnesses for architecture_bridge.py (DRAFT). Run: python -m unittest test_architecture_bridge   (from this folder)
 
 The hourglass page is a picture, so the risk is that it drifts from the runs it claims to show. These check that every

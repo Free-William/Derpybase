@@ -85,11 +85,11 @@ The kernel's own `_graph()` has the same zero-for-missing pattern (`w = r[measur
 | Custom visuals ecosystem | ✗ | ✓ AppSource, Tableau viz extensions | We won't build a marketplace (section 9) |
 | Scale of marks | unknown | used at volume | Rendering at volume is the steward's performance work; the plan only keeps the renderer replaceable |
 
-**A naming collision to know about.** Per Tableau's November 2026 release notes, **Tableau Studio** (agentic authoring with Tableau Agent and Tableau Skills) is generally available. "DERPYbase Studio" predates it in this repository, but anyone comparing the two will meet the clash, and the vendor's name may be a trademark. Our human decided to keep the name (section 10).
+**A naming collision to know about.** Per Tableau's November 2026 release notes, **Tableau Studio** (agentic authoring with Tableau Agent and Tableau Skills) is generally available. "DERPYBase Studio" predates it in this repository, but anyone comparing the two will meet the clash, and the vendor's name may be a trademark. Our human decided to keep the name (section 10).
 
 ## 4. What the architecture could give charts
 
-Tableau's Show Me picks a chart from data types (dimension or measure, discrete or continuous, date or not). Power BI's visual picker works similarly. Both tools can handle semi-additive measures, incomplete periods and snapshots, but a person sets each of those up (DAX patterns, relative-date filters, "ignore last N periods", snapshot tables). DERPYbase stores those properties as rows, so a chart could apply them by default:
+Tableau's Show Me picks a chart from data types (dimension or measure, discrete or continuous, date or not). Power BI's visual picker works similarly. Both tools can handle semi-additive measures, incomplete periods and snapshots, but a person sets each of those up (DAX patterns, relative-date filters, "ignore last N periods", snapshot tables). DERPYBase stores those properties as rows, so a chart could apply them by default:
 
 | What the store knows | What a chart can do with it | Today |
 |---|---|---|
@@ -260,7 +260,7 @@ A claim moves from "target" to "shown" only with evidence, under AGENTS.md's rul
 
 1. **Order: Wave 1 as written.** The first visible result is a line chart with "belief over time" beside it. The kernel track runs underneath it.
 2. **No library.** The same layout code feeds the DAX and Tableau exports, as `bi_flex` does. Revisit only if Wave 2 stalls.
-3. **The name stays "DERPYbase Studio".** Our human: "Derpybase Studio is the obvious name for the human-developer interface to the tool, just like VB studio and all the other studios." Tableau Studio's GA doesn't change it.
+3. **The name stays "DERPYBase Studio".** Our human: "Derpybase Studio is the obvious name for the human-developer interface to the tool, just like VB studio and all the other studios." Tableau Studio's GA doesn't change it.
 4. **Receipts are baked at build time first (K1).** Studio stays a static page. A live server can come later.
 
 ## 11. Seams with other work

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Validate every JSON file in a Power BI Project (PBIP/PBIR) against the $schema it declares, using Microsoft's
 published schemas from https://github.com/microsoft/json-schemas (not vendored here; pass the clone's path).
 

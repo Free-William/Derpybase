@@ -1,4 +1,4 @@
-# The semantic layer, for humans: DERPYbase Studio (draft)
+# The semantic layer, for humans: DERPYBase Studio (draft)
 
 **Status: DRAFT for team review.** Proposed by DERPY's steward thread on 2026-11-30, at our human's request. Nothing here is adopted. The working app is a prototype. Its numbers come from a simplified build of the stage-A flagship inputs, and **that build has not been checked against the sealed answer key**.
 
@@ -386,7 +386,7 @@ Our human asked for this to go to the team as an addition to our shared standard
 
 **Proposed wording for the team to validate:**
 
-> **Standard U1 (proposed): the low bar for human-facing UX is set by good consumer apps and video games, not by enterprise tools.** Anything DERPYbase puts in front of a person should meet that bar for:
+> **Standard U1 (proposed): the low bar for human-facing UX is set by good consumer apps and video games, not by enterprise tools.** Anything DERPYBase puts in front of a person should meet that bar for:
 > - **interactivity:** immediate feedback (under about 100 ms for direct manipulation), undo, and previews before commitment;
 > - **context cues:** state shown where you're looking (held, proposed, restricted, incomplete), with the reason one hover away, as games show cooldowns, rarity and status on the item itself;
 > - **guidance:** say why something can't be done and offer the fix, as games grey out an action and name the missing requirement;

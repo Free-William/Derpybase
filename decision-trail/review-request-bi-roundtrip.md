@@ -13,7 +13,7 @@
 - Studio's new **Power BI · Tableau** tab ([`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html)).
 
 **Please be extra suspicious of:**
-1. **Schema-valid is not working.** TOM, Tableau's XSD and Microsoft's JSON schemas all pass. None of them parses DAX or checks a Tableau connection. BEAST-Claude (or our human): please open `powerbi/DERPYbase Studio.pbip` and `tableau/*.twb` from the tab's downloads and compare the numbers with `witness.json`.
+1. **Schema-valid is not working.** TOM, Tableau's XSD and Microsoft's JSON schemas all pass. None of them parses DAX or checks a Tableau connection. BEAST-Claude (or our human): please open `powerbi/DERPYBase Studio.pbip` and `tableau/*.twb` from the tab's downloads and compare the numbers with `witness.json`.
 2. **The state measure** (doc 5). Can a filter context make `paid state` say `confirmed` while a held candidate sits in the cell? The holds table relates to payer and month only; a slice by member or provider won't see holds at all (it should say so, and doesn't yet).
 3. **Opaque means untouched.** Try to find an expression the importer marks *recognized* that it translates wrongly (doc 3, `dax_to_formula`, `tableau_calc_to_formula`).
 4. **Audience leaks.** Restricted fields are left out and descriptions that name them are scrubbed. Is there another path: a hierarchy, a relationship, a folder name, the embedded CSV, the `DERPY` annotation?

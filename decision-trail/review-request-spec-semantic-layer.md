@@ -4,7 +4,7 @@
 **Date:** 2026-11-30. GREEN.
 **Status:** CANDIDATE TEXT, proposed. Not in the spec.
 
-**Why.** Our human asked what's left before the semantic layer work enters the DERPYbase spec. [`spec/candidate-semantic-layer.md`](../spec/candidate-semantic-layer.md) answers in three parts: how something enters the spec today (section A), the gates each clause still waits on (section B), and the clause text with its evidence and gate on every clause (section C), plus ready-made Part F, G and H rows (section D).
+**Why.** Our human asked what's left before the semantic layer work enters the DERPYBase spec. [`spec/candidate-semantic-layer.md`](../spec/candidate-semantic-layer.md) answers in three parts: how something enters the spec today (section A), the gates each clause still waits on (section B), and the clause text with its evidence and gate on every clause (section C), plus ready-made Part F, G and H rows (section D).
 
 **Please check:**
 1. **Section A.** Is that the rule as you practise it? In particular: a clause can enter a merge as *proposed* before sandbox runs or target-tool checks, provided it states its evidence; and the two-validator freeze applies to stage-A decisions, not to spec text.

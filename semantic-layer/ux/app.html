@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYbase Studio · semantic layer (draft)</title>
+<title>DERPYBase Studio · semantic layer (draft)</title>
 <style>
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
@@ -623,7 +623,7 @@ body.lens-custom #encs{display:flex}
 <body>
 <div class="app">
 <header>
-  <div class="logo">DERPYbase Studio<small>semantic layer · Pinwheel stage A</small></div>
+  <div class="logo">DERPYBase Studio<small>semantic layer · Pinwheel stage A</small></div>
   <span class="draft">DRAFT</span>
   <nav id="tabs">
     <button data-tab="build" class="on">Build</button>
@@ -2486,7 +2486,7 @@ function renderBarPage(){
   ];
   const score = c => ({full:1, half:.5, none:0, ours:1})[c];
   const tot = i => rows.reduce((a,r)=>a+score(r[i]),0);
-  const pts = [['2005 · BusinessObjects universe', tot(1)], ['Tableau, today', tot(2)], ['Power BI, today', tot(3)], ['DERPYbase Studio, draft', tot(4)]];
+  const pts = [['2005 · BusinessObjects universe', tot(1)], ['Tableau, today', tot(2)], ['Power BI, today', tot(3)], ['DERPYBase Studio, draft', tot(4)]];
   const mock = (title, sub, body, cls='') => `<div class="era ${cls}"><div class="eh"><b>${title}</b><span>${sub}</span></div><div class="eb">${body}</div></div>`;
   const grey = items => `<div class="mock grey">${items.map(([d,t,ico])=>`<div class="row" style="padding-left:${d*14+4}px">${ico?`<span class="ico" style="background:${ico}"></span>`:''}<span class="${d===0&&!ico?'fold':''}">${t}</span></div>`).join('')}</div>`;
   const bo = grey([[0,'▾ Membership'],[1,'▾ Members'],[2,'Member','#5b84c4'],[2,'Age band','#5b84c4'],[2,'Date of birth','#9fb5d8'],[1,'▾ Member months'],[2,'Member months','#e3b337'],[0,'▾ Cost'],[1,'Paid amount','#e3b337'],[1,'PMPM','#e3b337'],[0,'▸ Conditions'],[1,'Mature months only','#999']]) +
@@ -2511,10 +2511,10 @@ function renderBarPage(){
     const x = 60 + i*(W-120)/3, y = 200 - 170*p[1]/rows.length;
     return `<line x1="${x}" y1="200" x2="${x}" y2="${y}" stroke="${i===3?'#4b3fd1':'#2a2a33'}" stroke-width="${i===3?14:10}" stroke-linecap="round" opacity="${i===3?1:.75}"/><text x="${x}" y="${y-12}" text-anchor="middle" font-size="15" font-weight="700" fill="${i===3?'#4b3fd1':'#2a2a33'}">${p[1]}</text><text x="${x}" y="218" text-anchor="middle" font-size="10.5" fill="#666">${p[0].split(' · ')[0].split(',')[0]}</text>`;
   }).join('') + `<path d="M${60},${200-170*pts[0][1]/rows.length} L${60+(W-120)/3},${200-170*pts[1][1]/rows.length} L${60+2*(W-120)/3},${200-170*pts[2][1]/rows.length}" fill="none" stroke="#b4372b" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${60+(W-120)/3+6}" y="${200-170*pts[1][1]/rows.length-30}" font-size="11" fill="#b4372b">the bar we lowered</text></svg>`;
-  $('#barpage').innerHTML = `<div class="small">DERPYbase · semantic layer · draft for team review</div>
+  $('#barpage').innerHTML = `<div class="small">DERPYBase · semantic layer · draft for team review</div>
     <h1>What if we kept raising the bar, instead of lowering it?</h1>
-    <p class="lede">In 2005 a BusinessObjects universe let a developer nest classes without limit, typed every object, kept reusable conditions next to the fields, and refused queries that would double-count. Twenty years on, the most popular tools gave some of that back. DERPYbase Studio picks up where the universe left off, and adds what a governed store knows: where each field came from, whether anyone approved it, what's held and why, and how it should be used.</p>
-    <div class="trio">${mock('2005 · a BusinessObjects universe','Designer, XI R2 era (schematic)', bo)}${mock('Today · a typical BI field pane','Tableau or Power BI (schematic, not a screenshot)', inc)}${mock('DERPYbase Studio','This draft, on the stage-A flagship data', ours, 'ours')}</div>
+    <p class="lede">In 2005 a BusinessObjects universe let a developer nest classes without limit, typed every object, kept reusable conditions next to the fields, and refused queries that would double-count. Twenty years on, the most popular tools gave some of that back. DERPYBase Studio picks up where the universe left off, and adds what a governed store knows: where each field came from, whether anyone approved it, what's held and why, and how it should be used.</p>
+    <div class="trio">${mock('2005 · a BusinessObjects universe','Designer, XI R2 era (schematic)', bo)}${mock('Today · a typical BI field pane','Tableau or Power BI (schematic, not a screenshot)', inc)}${mock('DERPYBase Studio','This draft, on the stage-A flagship data', ours, 'ours')}</div>
     <div class="slope"><div>${slope}</div><div><p><b>Capabilities a semantic-layer developer gets</b>, scored from the table below (● 1, ◐ ½). Power BI wins back ground with nested folders, multiple diagram layouts and model-as-code. Tableau's one-level folders, and relationships visible only on the Data Source page, sit below the 2005 baseline.</p><p class="small">Scores are this draft's reading of public documentation, gathered by research agents with sources in the design doc. Treat them as a starting point for the team to challenge, not a measurement.</p></div></div>
     <div class="ladder"><table><tr><th>Capability</th><th>BO universe 2005</th><th>Tableau</th><th>Power BI</th><th>Studio (draft)</th><th style="text-align:left">Notes</th></tr>
     ${rows.map(r=>`<tr><td>${r[0]}</td>${[1,2,3,4].map(i=>`<td><span class="dotm ${r[i]==='ours'?'ours':r[i]}" title="${r[i]}"></span></td>`).join('')}<td class="src" style="text-align:left">${esc(r[5])}</td></tr>`).join('')}</table></div>`;

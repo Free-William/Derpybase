@@ -1,6 +1,6 @@
 # Campaign Studio: a level-up advisor on a semantic layer (DRAFT)
 
-The second DERPYbase Studio example. A semantic layer over one tabletop campaign's history plus the SRD 5.2.1 rules: the AI builds a level-up dashboard in front of you, you pick, and the pick reaches the character sheet through the gate as a proposal the GM approves. Design: [`docs/15-studio-campaign.md`](../../docs/15-studio-campaign.md).
+The second DERPYBase Studio example. A semantic layer over one tabletop campaign's history plus the SRD 5.2.1 rules: the AI builds a level-up dashboard in front of you, you pick, and the pick reaches the character sheet through the gate as a proposal the GM approves. Design: [`docs/15-studio-campaign.md`](../../docs/15-studio-campaign.md).
 
 ```
 cd semantic-layer/campaign

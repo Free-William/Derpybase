@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witnesses for pipeline_bridge.py (DRAFT). Run: python -m unittest test_pipeline_bridge   (from this folder)
 
 They check that the page shows what the kernel did, not what we hoped it did: the refusal is a real refusal, holds

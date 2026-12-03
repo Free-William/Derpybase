@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness checks for bi_roundtrip (DRAFT). Run: python test_bi_roundtrip.py
 
 Standard library only for the core checks. Three optional checks run Microsoft's and Tableau's own validators

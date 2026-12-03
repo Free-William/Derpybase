@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Pinwheel Bench harness, draft 0.1 (proposed; see docs/15-pinwheel-bench.md).
 
 Plain Python 3.9+, standard library only. Five commands:

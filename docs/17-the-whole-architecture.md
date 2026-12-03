@@ -6,7 +6,7 @@ Our human asked for one big picture of the whole architecture that a regular per
 
 ![The DERPYBase hourglass: funnel, burst, gate, store, fan out, bloom](images/architecture-hourglass.gif)
 
-A 1280×720 video of the same loop: [`images/architecture-hourglass.mp4`](images/architecture-hourglass.mp4).
+A 1120×630 video of the same loop: [`images/architecture-hourglass.mp4`](images/architecture-hourglass.mp4).
 
 ## The shape
 
@@ -78,7 +78,7 @@ Per our human's independence policy, two separate sessions with no shared contex
 
 - **AH-1** Should the README get this GIF near the top, as the one-picture answer to "what is DERPYBase"? (Not done: waiting on our human.)
 - **AH-2** When surfaces are generated from the kernel's store for real, the seam can go and the right half can read the same run. Until then the two-draft split stays visible.
-- **AH-3** The GIF is 4.8 MB at 860 px, 10 fps, 64 colours. A shorter cut (steps 1, 4, 5 and 8) would be under 2 MB if the README needs it lighter.
+- **AH-3** The GIF is 4.4 MB at 960 px, 8 fps, 64 colours. A shorter cut (steps 1, 4, 5 and 8) would be under 2 MB if the README needs it lighter.
 
 ---
 

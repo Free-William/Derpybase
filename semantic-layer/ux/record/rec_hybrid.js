@@ -6,9 +6,9 @@ const path = require('path');
 const NAME = {transpose: 'hybrid-transpose', hybrid: 'hybrid-layer'};
 (async () => {
   for (const s of process.argv[2] ? [process.argv[2]] : ['transpose', 'hybrid']){
-    const c = await open('file://' + path.resolve(__dirname, 'hybrid.html') + '?rec=1&scene=' + s, {name: NAME[s], W: 1280, H: 720, settle: +(process.env.LEAD || 0)});
+    const c = await open('file://' + path.resolve(__dirname, 'hybrid.html') + '?rec=1&scene=' + s, {name: NAME[s], W: 1280, H: 720, settle: +(process.env.LEAD || 1400)});
     await c.start();
     await c.page.waitForFunction(() => window.DONE === true, null, {timeout: 120000});
-    await c.stop(2600);
+    await c.stop(120);   // the scene holds its result 4 s, then fades to its opening, so the loop needs no extra hold
   }
 })();

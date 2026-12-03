@@ -71,8 +71,9 @@ const SCENES = {
     const pt = await p.evaluate(() => { const g = RWS.groups.find(x => x.v === '2024-11' && x.yv.startsWith('2025-01-05')); return [g.x0 + 6, g.y0 + g.h - 6]; });
     await c.move(cv.x + pt[0], cv.y + pt[1]); await c.wait(1000);
     await p.mouse.down(); await p.mouse.up(); await c.wait(1600);
-    await tap('[data-rwp="gate"]', 2200);
-    await c.stop(1800);
+    await tap('[data-rwp="gate"]', 2400);               // its 18 facts stay lit as the marks regroup
+    await tap('#rwentx', 1800);                         // let go: back to the opening frame
+    await c.stop(1600);
   },
 };
 (async () => { for (const s of process.argv[2] ? [process.argv[2]] : Object.keys(SCENES)) await SCENES[s](); })();

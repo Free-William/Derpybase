@@ -46,6 +46,7 @@ function show(view) {
   frame = document.createElement('iframe'); frame.title = 'Your dossier';
   frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-downloads');
   frame.src = '/dossier/page?v=' + Date.now() + (view ? '#' + encodeURIComponent(view) : '');
+  frame.onload = () => frame.contentWindow.postMessage({type: 'rowapp-host'}, '*');
   document.body.appendChild(frame); $('tools').hidden = false;
 }
 if (has) show(); else $('start').hidden = false;

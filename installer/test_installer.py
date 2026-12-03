@@ -1,0 +1,390 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Tests for the installer and the derpy launcher. Standard library only.
+
+  python -m unittest installer/test_installer.py -v
+
+Every check has a known-bad input it must reject (spec 15.1): a GPL or ELv2 package, a package whose licence
+disagrees with data-io's registry, a request without the token, a request for another host, a path outside the
+folder, a file name that tries to climb out, a repeated column in the append-only mapping.
+The Postgres test runs when PostgreSQL binaries are present and the user isn't root.
+"""
+import csv
+import http.client
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+# An ordinary folder, as a person's workspace is. tempfile.mkdtemp() on Windows makes one only its owner can
+# open, and PostgreSQL there drops administrator rights before it reads its files, so it couldn't get in.
+TMP = Path(tempfile.gettempdir()) / ("derpy-test-" + os.urandom(6).hex())
+TMP.mkdir()
+os.environ["DERPY_HOME"] = str(TMP / "home")
+os.environ["DERPY_WORK"] = str(TMP / "work")
+os.environ["DERPY_NO_BROWSER"] = "1"
+sys.path.insert(0, str(HERE))
+import derpy  # noqa: E402
+import extras  # noqa: E402
+
+
+class Licences(unittest.TestCase):
+    def test_every_package_is_cleared(self):
+        self.assertEqual(extras.check(), [])
+
+    def test_gpl_and_elv2_never_pass(self):
+        for lic in ("GPL-3.0-only", "Elastic-2.0", "AGPL-3.0-only", "LicenseRef-Proprietary", "WTFPL-but-unlisted"):
+            row = {"option": "x", "pip": "bad", "module": "bad", "license": lic, "use": "import", "registry_id": ""}
+            self.assertTrue(extras.check([row]), lic)
+
+    def test_sling_and_airbyte_connectors_cant_be_installed(self):
+        # The registry's own GPL/ELv2 rows, offered as installs, must be refused.
+        sys.path.insert(0, str(REPO / "modules" / "data-io"))
+        import io_core
+        reg = {r["id"]: r for r in io_core.read_registry()}
+        for rid in ("sling", "airbyte-source-faker", "airbyte-platform"):
+            row = {"option": "x", "pip": rid, "module": rid, "license": reg[rid]["license"], "use": "import",
+                   "registry_id": rid}
+            self.assertTrue(extras.check([row]), rid)
+
+    def test_licence_must_match_the_registry(self):
+        row = {"option": "x", "pip": "duckdb", "module": "duckdb", "license": "Apache-2.0", "use": "import",
+               "registry_id": "duckdb-files"}          # the registry says MIT
+        self.assertTrue(any("connectors.csv says MIT" in p for p in extras.check([row])))
+
+    def test_unknown_option_is_refused(self):
+        self.assertEqual(extras.main(["airbyte"]), 2)
+
+    def test_scan_refuses_gpl_metadata(self):
+        class D:
+            def __init__(self, md):
+                self.metadata = md
+
+        class M(dict):
+            def get_all(self, k):
+                return self.get(k + "s")
+        gpl = D(M({"Name": "x", "Classifiers": ["License :: OSI Approved :: GNU General Public License v3 (GPLv3)"]}))
+        lgpl = D(M({"Name": "y", "Classifiers": ["License :: OSI Approved :: GNU Lesser General Public License v3"]}))
+        elv2 = D(M({"Name": "z", "License-Expression": "Elastic-2.0"}))
+        mit = D(M({"Name": "w", "License-Expression": "MIT"}))
+        self.assertEqual(extras.classify(gpl)[0], "refused")
+        self.assertEqual(extras.classify(elv2)[0], "refused")
+        self.assertEqual(extras.classify(lgpl)[0], "ok")
+        self.assertEqual(extras.classify(mit)[0], "ok")
+
+    def test_launcher_imports_only_the_standard_library(self):
+        import ast
+        std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
+        # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
+        for f, local in (("derpy.py", {"extras"}), ("extras.py", {"io_core"})):
+            tree = ast.parse((HERE / f).read_text("utf-8"))
+            mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+            mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+            if std:
+                self.assertEqual(sorted(m for m in mods if m not in std and m not in local), [], f)
+
+
+class Launcher(unittest.TestCase):
+    def test_safe_name_cannot_climb(self):
+        for bad in ("../../etc/passwd", "..\\..\\x.csv", "/abs/x.csv", "a b?.csv", ""):
+            n = derpy.safe_name(bad)
+            self.assertNotIn("/", n)
+            self.assertNotIn("\\", n)
+            self.assertFalse(n.startswith("."))
+            self.assertTrue(n)
+
+    def test_mapping_shows_each_column_once(self):
+        d = derpy.intake_dir("dupes.csv")
+        d.mkdir(parents=True, exist_ok=True)
+        with (d / "mapping.csv").open("w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status",
+                        "origin", "note", "learned_at"])
+            w.writerow(["s", "a", "a", "text", "value", "draft", "", "", "proposed", "inferred", "", ""])
+            w.writerow(["s", "b", "b", "text", "value", "draft", "", "", "proposed", "inferred", "", ""])
+            w.writerow(["s", "a", "a", "text", "value", "better", "", "", "approved by me", "person", "", ""])
+        rows = derpy.read_plan("dupes")["rows"]
+        self.assertEqual([(r["column"], r["status"]) for r in rows], [("a", "approved by me"), ("b", "proposed")])
+
+    def test_every_tool_points_at_a_real_page(self):
+        self.assertTrue(derpy.tools())
+        for t in derpy.tools():
+            self.assertTrue((REPO / t["page"]).is_file(), t["page"])
+            if t["rebuild"]:
+                self.assertTrue((REPO / t["rebuild"]).is_file())
+
+    def test_unknown_tool_is_refused(self):
+        with self.assertRaises(SystemExit):
+            derpy.tool("not-a-tool")
+
+    def test_export_before_any_data_is_refused(self):
+        if derpy.store_exists():
+            self.skipTest("a store exists")
+        with self.assertRaises(ValueError):
+            derpy.export_steps("csv")
+
+    @unittest.skipIf(derpy.WINDOWS, "TIME_WAIT reuse is a POSIX behaviour")
+    def test_port_left_by_the_last_run_counts_as_free(self):
+        import socket, threading
+        srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind(("127.0.0.1", 0)); srv.listen(1); port = srv.getsockname()[1]
+        cli = socket.create_connection(("127.0.0.1", port)); conn, _ = srv.accept()
+        conn.close(); srv.close(); cli.close()      # server side closes first, so its port sits in TIME_WAIT
+        self.assertEqual(derpy.free_port(port), port)
+
+    def test_config_with_a_bom_reads(self):
+        derpy.HOME.mkdir(parents=True, exist_ok=True)
+        derpy.CONFIG.write_bytes(b"\xef\xbb\xbf" + json.dumps({"ref": "master", "postgres": {"port": 1}}).encode())
+        self.assertEqual(derpy.load_config()["postgres"]["port"], 1)
+
+    def test_unreadable_config_is_kept_aside_not_overwritten(self):
+        derpy.HOME.mkdir(parents=True, exist_ok=True)
+        derpy.CONFIG.write_text('{"postgres": {"password": "s3cret"', "utf-8")     # cut off mid-write
+        self.assertEqual(derpy.load_config(), {})
+        kept = list(derpy.HOME.glob("config.unreadable-*.json"))
+        self.assertTrue(kept and "s3cret" in kept[0].read_text("utf-8"))
+        for k in kept:
+            k.unlink()
+
+    def test_database_lives_in_the_workspace(self):
+        # so a plain uninstall (which removes HOME) keeps it
+        self.assertEqual(derpy.PGDATA.parent, derpy.WORK)
+        self.assertFalse(str(derpy.PGDATA).startswith(str(derpy.HOME) + os.sep))
+
+    def test_a_folder_named_app_is_not_mistaken_for_an_install(self):
+        self.assertTrue(derpy.MARKER.name.startswith("."))
+        src = (HERE / "derpy.py").read_text("utf-8")
+        self.assertIn('REPO.name == "app" and (REPO.parent / ".derpybase-home").exists()', src)
+        self.assertIn("if not MARKER.exists():", src)
+
+    def test_scan_reads_long_licence_texts(self):
+        class M(dict):
+            def get_all(self, k):
+                return None
+
+        class D:
+            metadata = M({"Name": "x", "License": "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n" + "x" * 500})
+        self.assertEqual(extras.classify(D())[0], "refused")
+
+    def test_installers_parse(self):
+        if shutil.which("sh"):
+            subprocess.run(["sh", "-n", str(HERE / "install.sh")], check=True)
+        text = (HERE / "install.ps1").read_text("utf-8")
+        # Windows PowerShell 5.1 reads a file without a BOM as ANSI: keep the script ASCII.
+        self.assertEqual([c for c in text if ord(c) > 127], [])
+
+
+class HomeServer(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        derpy.setup(quiet=True)
+        cls.port = derpy.free_port(18765)
+        derpy.Home.token = "test-token-123"
+        derpy.Home.port = cls.port
+
+        class S(derpy.socketserver.ThreadingMixIn, derpy.http.server.HTTPServer):
+            daemon_threads = True
+        cls.httpd = S(("127.0.0.1", cls.port), derpy.Home)
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+
+    def req(self, method, path, body=None, headers=None, host=None, token=True):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        h = {"Host": host or "127.0.0.1:%d" % self.port}
+        if token:
+            h["X-Derpy-Token"] = derpy.Home.token
+            h["Cookie"] = "derpy_t=" + derpy.Home.token
+        h.update(headers or {})
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body)
+            h["Content-Type"] = "application/json"
+        c.request(method, path, body=body, headers=h)
+        r = c.getresponse()
+        data = r.read()
+        return r.status, data
+
+    def job(self, status, data):
+        self.assertEqual(status, 200, data)
+        j = json.loads(data)
+        for _ in range(240):
+            if j["state"] != "running":
+                break
+            time.sleep(0.25)
+            s, d = self.req("GET", "/api/jobs/%s" % j["id"])
+            lines = j.get("all", []) + j["lines"]
+            j = json.loads(d)
+            j["all"] = lines
+        self.assertEqual(j["state"], "done", "\n".join(j.get("all", []) + j["lines"]))
+        return j
+
+    def test_without_token_is_refused(self):
+        self.assertEqual(self.req("GET", "/api/status", token=False)[0], 401)
+        self.assertEqual(self.req("POST", "/api/seen", {}, token=False)[0], 401)
+
+    def test_cookie_alone_cannot_post(self):
+        s, _ = self.req("POST", "/api/seen", {}, token=False, headers={"Cookie": "derpy_t=" + derpy.Home.token})
+        self.assertEqual(s, 401)
+
+    def test_other_host_is_refused(self):
+        self.assertEqual(self.req("GET", "/api/status", host="evil.example:%d" % self.port)[0], 421)
+
+    def test_paths_cannot_leave_their_folder(self):
+        for p in ("/app/../../../etc/passwd", "/app/%2e%2e/%2e%2e/etc/passwd", "/work/../home/config.json"):
+            self.assertIn(self.req("GET", p)[0], (403, 404), p)
+
+    def test_home_page_carries_the_token(self):
+        s, d = self.req("GET", "/?t=" + derpy.Home.token, token=False)
+        self.assertEqual(s, 200)
+        self.assertIn(b'content="test-token-123"', d)
+        self.assertNotIn(b"__DERPY_TOKEN__", d)
+
+    def test_status_lists_pieces_and_checks(self):
+        s, d = self.req("GET", "/api/status")
+        st = json.loads(d)
+        self.assertTrue(st["tools"])
+        self.assertTrue(any(c["name"] == "Python" and c["ok"] for c in st["doctor"]))
+        self.assertIn("members.csv", st["samples"])
+
+    def test_badges_are_kept_by_home_not_the_browser(self):
+        s, d = self.req("POST", "/api/badge", {"id": "explorer"})
+        self.assertEqual(s, 200)
+        self.assertIn("explorer", json.loads(self.req("GET", "/api/status")[1])["badges"])
+        self.assertEqual(self.req("POST", "/api/badge", {"id": "../x"})[0], 400)
+
+    def test_the_whole_flow(self):
+        plan = self.job(*self.req("POST", "/api/plan-sample", {"name": "members.csv"}))["result"]
+        self.assertTrue(all(r["status"] == "proposed" for r in plan["rows"]))
+        self.assertEqual({r["column"]: r["blanks"] for r in plan["rows"]}.get("spend"), 1)   # the blank the gate holds
+        name = plan["name"]
+        approvals = [{"target": "%s.%s" % (r["stream"], r["column"])} for r in plan["rows"]]
+        approvals[1]["meaning"] = "The member's name as they wrote it"
+        res = self.job(*self.req("POST", "/api/approve", {"name": name, "approvals": approvals, "load": True}))["result"]
+        self.assertTrue(all(r["status"].startswith("approved") for r in res["rows"]))
+        self.assertIn("The member's name as they wrote it", [r["meaning"] for r in res["rows"]])
+        rec = list(res["receipts"].values())[0]
+        self.assertEqual(rec["records"], 6)
+        self.assertEqual(rec["holds_by_code"], {"HOLD-BLANK": 1})          # the blank spend is held, not guessed
+        out = self.job(*self.req("POST", "/api/export", {"format": "csv"}))["result"]
+        self.assertTrue(out["tables"])
+        self.assertTrue((derpy.WORK / "exports" / "latest-csv" / "receipt.json").exists())   # a stable path too
+        self.assertTrue(out["latest"].endswith("latest-csv"))
+        several = (derpy.WORK / "intake" / "pets").exists()                # another test may have loaded pets.csv
+        self.assertEqual(derpy.export_stem(), "my-store" if several else "members")   # one kind: named after it
+        self.assertTrue(all(t["read_back_matches"] for t in out["tables"]))
+        s, d = self.req("GET", "/work/%s/receipt.json" % out["rel"])
+        self.assertEqual(s, 200)
+        s, d = self.req("POST", "/api/export", {"format": "airtable"})
+        self.assertEqual(s, 400)
+
+    def test_a_blank_that_just_means_empty_is_let_in(self):
+        csv_text = "pet_id,nickname\np1,Biscuit\np2,\np3,Mochi\np4,Rex\n"
+        plan = self.job(*self.req("POST", "/api/upload", csv_text.encode(), headers={
+            "X-Filename": "pets.csv", "Content-Type": "application/octet-stream"}))["result"]
+        nick = [r for r in plan["rows"] if r["column"] == "nickname"][0]
+        self.assertEqual((nick["blanks"], nick["role"]), (1, "value"))
+        self.assertIn(nick["type"], ("text", "string"))           # the case Home offers the tick for
+        approvals = [{"target": "%s.%s" % (r["stream"], r["column"])} for r in plan["rows"]]
+        for a in approvals:
+            if a["target"].endswith(".nickname"):
+                a["blank_meaning"] = "left empty in the source: nothing was given"
+        res = self.job(*self.req("POST", "/api/approve", {"name": plan["name"], "approvals": approvals, "load": True}))["result"]
+        rec = list(res["receipts"].values())[0]
+        self.assertEqual((rec["records"], rec["held"]), (4, 0), rec)
+
+    @unittest.skipUnless(derpy.STUDIO_GEN.exists(), "Studio's generator isn't in this checkout yet")
+    def test_z_studio_on_your_data_runs_in_its_own_origin(self):
+        self.test_the_whole_flow() if not derpy.store_exists() else None
+        res = self.job(*self.req("POST", "/api/studio", {}))
+        self.assertEqual(res["result"]["url"], "/studio/")
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", "/studio/", headers={"Host": "127.0.0.1:%d" % self.port, "Cookie": "derpy_t=" + derpy.Home.token})
+        r = c.getresponse(); body = r.read()
+        self.assertEqual(r.status, 200)
+        csp = r.getheader("Content-Security-Policy")
+        self.assertIn("sandbox allow-scripts", csp)
+        self.assertNotIn("allow-same-origin", csp)
+        self.assertIn(b"<html", body.lower())
+
+    def test_workspace_html_is_never_run_on_homes_origin(self):
+        (derpy.WORK / "drop-files-here").mkdir(parents=True, exist_ok=True)
+        (derpy.WORK / "drop-files-here" / "evil.html").write_text("<script>fetch('/')</script>", "utf-8")
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", "/work/drop-files-here/evil.html", headers={"Host": "127.0.0.1:%d" % self.port,
+                                                                    "Cookie": "derpy_t=" + derpy.Home.token})
+        r = c.getresponse()
+        r.read()
+        self.assertEqual(r.status, 200)
+        self.assertEqual(r.getheader("Content-Security-Policy"), "sandbox")
+        self.assertTrue(r.getheader("Content-Type").startswith("text/plain"))
+        self.assertIn("attachment", r.getheader("Content-Disposition"))
+
+    def test_upload_lands_in_the_drop_folder_only(self):
+        body = b"id,colour\n1,red\n2,blue\n"
+        j = self.job(*self.req("POST", "/api/upload", body,
+                               headers={"X-Filename": "..%2F..%2Fsneaky.csv", "Content-Type": "text/csv"}))
+        self.assertTrue((derpy.WORK / "drop-files-here" / "sneaky.csv").is_file())
+        self.assertFalse((derpy.WORK.parent / "sneaky.csv").exists())
+        self.assertEqual(j["result"]["name"], "sneaky")
+
+
+def _can_run_postgres():
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        return False
+    return derpy.pg_bin_dir() is not None
+
+
+@unittest.skipUnless(_can_run_postgres(), "needs PostgreSQL binaries (the Postgres option) and a non-root user")
+class Postgres(unittest.TestCase):
+    def test_start_url_stop(self):
+        url = derpy.pg_start(lambda *_: None)
+        try:
+            self.assertTrue(url.startswith("postgresql://derpy:"))
+            cfg = derpy.load_config()
+            self.assertTrue(derpy.pg_running(cfg))
+            env = dict(os.environ, PGPASSWORD=cfg["postgres"]["password"])
+            r = subprocess.run([derpy.pg_exe("psql"), "-h", "127.0.0.1", "-p", str(cfg["postgres"]["port"]),
+                                "-U", "derpy", "-d", "derpy", "-Atc", "SHOW listen_addresses"],
+                               env=env, capture_output=True, text=True)
+            self.assertEqual(r.stdout.strip(), "127.0.0.1")              # private to this computer
+            self.assertEqual(derpy.pg_start(lambda *_: None), url)        # starting twice is fine
+        finally:
+            derpy.pg_stop(lambda *_: None)
+        self.assertFalse(derpy.pg_running())
+
+
+class Bundles(unittest.TestCase):
+    def test_each_os_gets_a_launcher_and_the_kernel(self):
+        if not (REPO / ".git").exists() and os.environ.get("DERPY_TEST_BUNDLES") != "1":
+            self.skipTest("bundles are built from a checkout")
+        import build_bundles
+        out = TMP / "bundles"
+        made = build_bundles.build(str(out))
+        self.assertEqual(len(made), 3)
+        with zipfile.ZipFile(out / "DERPYBase-Windows.zip") as z:
+            self.assertIn("DERPYBase/Install DERPYBase.bat", z.namelist())
+
+
+def tearDownModule():
+    try:
+        if derpy.pg_running():
+            derpy.pg_stop(lambda *_: None)
+    except Exception:
+        pass
+    shutil.rmtree(TMP, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

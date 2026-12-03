@@ -4,17 +4,17 @@ Part two of the semantic-layer work: **DERPYBase Studio**, a working developer i
 
 ```
 cd semantic-layer/ux
-python studio_bridge.py     # dictionary -> the gate -> store rows -> sem_* shapes -> studio.html
-open studio.html            # or double-click it; everything runs in the page
+python3 studio_bridge.py    # dictionary -> the gate -> store rows -> sem_* shapes -> studio.html
+# then open studio.html in your browser; everything runs in the page
 
-python pipeline_bridge.py   # stage-A inputs -> the kernel's gate -> pipeline.html (staging, gate, curate, store, views, wiki)
-open pipeline.html
-python -m unittest test_pipeline_bridge
+python3 pipeline_bridge.py  # stage-A inputs -> the kernel's gate -> pipeline.html (staging, gate, curate, store, views, wiki)
+# then open pipeline.html in your browser
+python3 -m unittest test_pipeline_bridge
 
-python architecture_bridge.py   # both runs -> architecture.html (the whole architecture as one animated hourglass)
-python -m unittest test_architecture_bridge
-python tall_table_bridge.py      # kernel run -> tall_table.html (how it works: the tall table, three metaphors)
-python -m unittest test_tall_table_bridge
+python3 architecture_bridge.py  # both runs -> architecture.html (the whole architecture as one animated hourglass)
+python3 -m unittest test_architecture_bridge
+python3 tall_table_bridge.py     # kernel run -> tall_table.html (how it works: the tall table, three metaphors)
+python3 -m unittest test_tall_table_bridge
 ```
 
 **The whole road** ([`docs/16-studio-the-whole-road.md`](../docs/16-studio-the-whole-road.md), draft): `pipeline.html` brings Studio's visual vocabulary to the rest of the pipeline, on one real run of the reference kernel over the stage-A inputs. It reuses Studio's stylesheet and chart functions from `app.html` at build time instead of copying them.

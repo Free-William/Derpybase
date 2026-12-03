@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Can the witness tests fail? Run `python mutations.py` to find out (spec 13.3: a check that can't fail is decoration).
+"""Can the witness tests fail? Run `python3 mutations.py` to find out (spec 13.3: a check that can't fail is decoration).
 
 Each mutation below is one deliberate break, written as an exact text replacement in derpybase_mini.py. For each,
 the script copies the kernel and the witness tests into a fresh temporary folder, applies that one break, runs the
@@ -9,7 +9,7 @@ suite fails; the script exits non-zero if any mutation survives, or if a replace
 exactly once (the kernel changed and the list needs updating).
 
 The first 28 breaks follow the README's mutation table, which the steward first applied by hand in the team's sandbox
-on 2026-11-30; these are scripted reconstructions, so a count can differ from that first run. The rest witness v0.3.2.
+on 2026-11-30; these are scripted reconstructions, so a count can differ from that first run. The next nine witness v0.3.2, and the last six D1 (durability).
 """
 import os
 import re
@@ -88,7 +88,8 @@ MUTATIONS = [
     ("v0.3.2: the calendar check is skipped",
      'datetime.date(int(parts[0]), int(parts[1]), int(parts[2]))', 'None'),
     ("v0.3.2: connect() ignores its path (memory only)",
-     'conn = sqlite3.connect(path, isolation_level=None)', 'conn = sqlite3.connect(":memory:", isolation_level=None)'),
+     'conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)',
+     'conn = sqlite3.connect(":memory:", isolation_level=None, timeout=BUSY_MS / 1000)'),
     ("v0.3.2: a backdated write is let through",
      '    if at < latest:', '    if False:'),
     ("v0.3.2: the backdating check reads admissions only",
@@ -104,6 +105,19 @@ MUTATIONS = [
      'DATE_RE = re.compile(r"\\d{4}-\\d{2}-\\d{2}", re.ASCII)', 'DATE_RE = re.compile(r"\\d{4}-\\d{2}-\\d{2}")'),
     ("v0.3.2: connect() accepts any SQLite file",
      'if version != 0 or conn.execute("SELECT 1 FROM sqlite_master").fetchone():', 'if False:'),
+    ("D1: units take a deferred lock (writers collide)",
+     '    conn.execute("BEGIN IMMEDIATE")\n    try:\n        yield', '    conn.execute("BEGIN")\n    try:\n        yield'),
+    ("D1: no lock around an operation (the time check races its unit)",
+     '    if conn.in_transaction:\n        yield\n        return\n', '    if True:\n        yield\n        return\n'),
+    ("D1: a refused operation is rolled back whole (its receipt is lost)",
+     '    except Exception:\n        if conn.in_transaction:\n            conn.execute("COMMIT")',
+     '    except Exception:\n        if conn.in_transaction:\n            conn.execute("ROLLBACK")'),
+    ("D1: a file store doesn't wait for the disk",
+     'conn.execute("PRAGMA synchronous = FULL")', 'conn.execute("PRAGMA synchronous = OFF")'),
+    ("D1: staging keeps the rows before a refusal",
+     'conn.execute("ROLLBACK TO staging")', 'pass'),
+    ("D1: a new store file is created without the lock",
+     'conn.execute("BEGIN IMMEDIATE")   # several processes', 'conn.execute("BEGIN")   # several processes'),
 ]
 
 # Second replacements for mutations that need two edits.
@@ -129,7 +143,9 @@ def main():
     src = open(os.path.join(HERE, "derpybase_mini.py"), encoding="utf-8").read()
     problems, rows = [], []
     with tempfile.TemporaryDirectory() as tmp:
-        shutil.copy(os.path.join(HERE, "test_derpybase_mini.py"), tmp)
+        for name in ("test_derpybase_mini.py", "durability.py", "derpybase_cli.py"):   # the suite runs all three
+            shutil.copy(os.path.join(HERE, name), tmp)
+        shutil.copytree(os.path.join(HERE, "examples"), os.path.join(tmp, "examples"))
         open(os.path.join(tmp, "derpybase_mini.py"), "w", encoding="utf-8").write(src)
         tests, checks, failed, _, code = run_suite(tmp)
         print("Unmutated: %d tests, %d checks, %d failed" % (tests, checks, failed))

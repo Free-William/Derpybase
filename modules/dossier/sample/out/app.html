@@ -218,7 +218,8 @@ function gate(entity,attr,value){const d=DIC[attr];
 function propose(entity,attr,value){const g=gate(entity,attr,value);
  if(g.ok){PENDING.push({entity,attr,value,source:'this page',origin:'supplied',approval:'pending'});renderPending();rerender()}
  return g}
-const EMBED=window.parent!==window;   /* inside a host page (Derpy Home): the host owns the store and can save */
+/* A host page that owns the store (Derpy Home) says so; only then does this page offer to save. */
+let EMBED=false;addEventListener('message',e=>{if(e.source===parent&&parent!==window&&e.data&&e.data.type=='rowapp-host'){EMBED=true;renderPending();rerender()}});
 function renderPending(){const el=$('pending');if(!PENDING.length){el.style.display='none';return}
  const csv=PENDING.map(p=>['pending',DATA.today+'T23:59',p.entity,p.attr,p.value,'this page','supplied',''].map(v=>/[",]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',')).join('\n');
  el.style.display='block';el.innerHTML=`<b>${PENDING.length} change${PENDING.length>1?'s':''} pass the gate</b><br><span style="color:var(--soft)">${EMBED?'Saving sends them through the same gate into your store, as one batch.':"A page can't write the store. Copy these rows into rows.csv as a new batch and rebuild."}</span><pre>${esc(csv)}</pre>${EMBED?'<button class="btn" id="sv">Save to my store</button> ':''}<button class="btn ${EMBED?'ghost':''}" id="cp">Copy rows</button> <button class="btn ghost" id="undo">Undo last</button>`;
@@ -270,7 +271,7 @@ doc(v){const d=DATA.docs[opt(v,'doc')];if(!d)return'<p class="sub">This pack has
  const subs=ofKind(v).filter(e=>d.subjects[e.id]).sort((x,y)=>(num(x[s])-num(y[s]))*dir||nameOf(x.id).localeCompare(nameOf(y.id)));if(!subs.length)return'<p class="sub">Nothing to write for yet.</p>';
  const cur=subs.find(e=>e.id==DOCSUB[v.id])||subs[0];let html='',inList=false;
  for(const l of d.subjects[cur.id]){const li=l.block=='li';if(li&&!inList)html+='<ul>';if(!li&&inList)html+='</ul>';inList=li;html+=`<${l.block} data-e="${esc(l.src)}">${esc(l.text)}</${l.block}>`}
- return `<div class="tools"><select id="docsub" aria-label="Written for">${subs.map(e=>`<option value="${esc(e.id)}" ${e==cur?'selected':''}>${esc(nameOf(e.id))}${e.org?' · '+esc(e.org):''}</option>`).join('')}</select><button class="btn ghost" id="doccopy">Copy as text</button><button class="btn ghost" onclick="print()">Print or save as PDF</button></div>
+ return `<div class="tools"><select id="docsub" aria-label="Written for">${subs.map(e=>`<option value="${esc(e.id)}" ${e==cur?'selected':''}>${esc(nameOf(e.id))}${e.org?' · '+esc(e.org):''}</option>`).join('')}</select><button class="btn ghost" id="doccopy">Copy as text</button>${parent===window||EMBED?'<button class="btn ghost" onclick="print()">Print or save as PDF</button>':''}</div>
  <div class="paper" id="paper">${html+(inList?'</ul>':'')}</div><p class="sub" style="margin-top:8px">Written from your approved rows as they stand now; a suggestion that's still proposed is left out until you approve it. Click any line to see the rows behind it.</p>`},
 trend(v){return `<div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div><p class="sub" style="margin-top:6px">${esc(opt(v,'measure')?'Sum of '+label(opt(v,'measure')):'Count')} at each recorded time, recomputed from the rows as they stood then. The dot is the time on the slider.</p>`}
 };

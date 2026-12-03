@@ -76,14 +76,20 @@ class Stand(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         s = self.state
         s["calls"].append((self.command, self.path, dict(self.headers), b""))
+        if self.path == "/api/2.4/serverinfo":                       # answers without a sign-in, as Tableau's does
+            return self._send(200, '<serverInfo><productVersion build="x">2024.2</productVersion><restApiVersion>%s</restApiVersion>'
+                                   '</serverInfo>' % s.get("server_api", "3.30"))
         if self.headers.get("X-Tableau-Auth") != "tok-1":
             return self._send(401, '<error code="401002"><summary>Unauthorized</summary><detail>no token</detail></error>')
-        if "/projects?filter=name:eq:" in self.path:
-            want = self.path.split("name:eq:", 1)[1]
-            import urllib.parse
-            want = urllib.parse.unquote(want)
-            ps = "".join('<project id="%s" name="%s" />' % (i, n) for i, n in s["projects"] if n == want)
-            return self._send(200, '<pagination pageNumber="1" pageSize="100" totalAvailable="1" /><projects>%s</projects>' % ps)
+        m = re.search(r"/projects\?pageSize=(\d+)&pageNumber=(\d+)$", self.path)
+        if m:
+            size, page = int(m.group(1)), int(m.group(2))
+            size = min(size, s.get("page_size", size))
+            ps = s["projects"][(page - 1) * size:page * size]
+            body = "".join('<project id="%s" name="%s"%s />' % (p[0], p[1].replace("&", "&amp;").replace('"', "&quot;"),
+                                                                ' parentProjectId="%s"' % p[2] if len(p) > 2 else "") for p in ps)
+            return self._send(200, '<pagination pageNumber="%d" pageSize="%d" totalAvailable="%d" /><projects>%s</projects>'
+                              % (page, size, len(s["projects"]), body))
         return self._send(404, "<error code=\"404000\"><summary>Not found</summary><detail></detail></error>")
 
 
@@ -107,7 +113,8 @@ class Publish(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def run_it(self, **kw):
-        return pt.run(self.server, "heron", "Claims", kw.pop("files", [self.twb, self.tds]), env=kw.pop("env", ENV), **kw)
+        kw.setdefault("allow_insecure", True)                 # the stand-in is plain http on localhost
+        return pt.run(self.server, "heron", kw.pop("project", "Claims"), kw.pop("files", [self.twb, self.tds]), env=kw.pop("env", ENV), **kw)
 
     def test_publishes_sources_first_under_their_own_names(self):
         rec = self.run_it(overwrite=True)
@@ -118,7 +125,7 @@ class Publish(unittest.TestCase):
         self.assertTrue(all(p["project_id"] == "p-1" for p in rec["published"]))
 
     def test_secrets_stay_out_of_urls_and_the_receipt(self):
-        rec = self.run_it(env=dict(ENV, DERPY_DB_PASSWORD="db-Pass-9"), embed_user="reader")
+        rec = self.run_it(env=dict(ENV, DERPY_DB_PASSWORD="db-Pass-9"), embed_user="reader", files=[self.tds])
         text = json.dumps(rec)
         for secret in ("pat-Secret-123", "db-Pass-9", "tok-1"):
             self.assertNotIn(secret, text)
@@ -136,7 +143,7 @@ class Publish(unittest.TestCase):
             self.run_it(env={})
         self.assertEqual(Stand.state["calls"], [])
         with self.assertRaisesRegex(pt.TableauError, "DERPY_DB_PASSWORD"):
-            self.run_it(embed_user="reader")
+            self.run_it(embed_user="reader", files=[self.tds])
 
     def test_wrong_token_is_named(self):
         with self.assertRaisesRegex(pt.TableauError, "Signin Error"):
@@ -178,6 +185,83 @@ class Publish(unittest.TestCase):
             f.truncate(pt.MAX_SINGLE + 1)
         with self.assertRaisesRegex(ValueError, "64 MB"):
             pt.plan([big], "Claims", False)
+
+    def test_https_only_unless_asked(self):
+        with self.assertRaisesRegex(pt.TableauError, "isn't https"):
+            self.run_it(allow_insecure=False)
+        self.assertEqual(Stand.state["calls"], [])
+
+    def test_never_overwrites_a_stewards_description(self):
+        self.run_it(overwrite=True)
+        for c in Stand.state["calls"]:
+            if c[0] == "POST" and "/datasources?" in c[1]:
+                self.assertNotIn(b"description=", c[3].split(b"\r\n\r\n", 2)[1])
+
+    def test_projects_by_path_and_odd_names(self):
+        Stand.state["projects"] = [("p-1", "Finance"), ("p-2", "Ops"), ("p-3", "Claims", "p-1"), ("p-4", "Claims", "p-2"),
+                                   ("p-5", "Claims, paid & held")] + [("x-%d" % i, "Filler %d" % i) for i in range(5)]
+        Stand.state["page_size"] = 3                                     # forces several pages
+        rec = self.run_it(project="Finance/Claims", files=[self.tds])
+        self.assertEqual(rec["published"][0]["project_id"], "p-3")
+        with self.assertRaisesRegex(pt.TableauError, "Parent/Child"):
+            self.run_it(project="Claims", files=[self.tds])
+        rec = self.run_it(project="Claims, paid & held", files=[self.tds], overwrite=True)
+        self.assertEqual(rec["published"][0]["project_id"], "p-5")
+        rec = self.run_it(project="Claims", project_id="p-4", files=[self.tds], overwrite=True)
+        self.assertEqual(rec["published"][0]["project_id"], "p-4")
+
+    def test_steps_down_to_an_older_servers_api(self):
+        Stand.state["server_api"] = "3.19"
+        rec = self.run_it(files=[self.tds])
+        self.assertEqual(rec["api"], "3.19")
+        self.assertTrue(any("/api/3.19/sites/site-9/datasources" in c[1] for c in Stand.state["calls"]))
+        Stand.state["server_api"] = "3.30"
+        self.assertEqual(self.run_it(files=[self.tds], overwrite=True)["api"], pt.API)       # never steps up past ours
+
+    def test_partial_publish_keeps_its_receipt(self):
+        other = os.path.join(self.tmp, "Other.tds")
+        with open(other, "w") as f:
+            f.write(TDS.replace("Claims (warehouse)", "Other"))
+        self.run_it(files=[other])                                       # exists now: the second file will conflict
+        out = os.path.join(self.tmp, "r.json")
+        old_env = dict(os.environ)
+        os.environ.update(ENV)
+        try:
+            rc = pt.main([self.tds, other, "--server", self.server, "--site", "heron", "--project", "Claims",
+                          "--allow-insecure", "--receipt", out])
+        finally:
+            os.environ.clear()
+            os.environ.update(old_env)
+        self.assertEqual(rc, 1)
+        with open(out) as f:
+            rec = json.load(f)
+        self.assertEqual([p["name"] for p in rec["published"]], ["Claims (warehouse)"])
+        self.assertIn("Conflict", rec["failed"])
+
+    def test_names_come_from_the_caption_not_an_internal_id(self):
+        fed = os.path.join(self.tmp, "fed.tds")
+        with open(fed, "w") as f:
+            f.write('<datasource caption="Claims" formatted-name="federated.0hx2kq1" inline="true" version="18.1" />')
+        self.assertEqual(pt.item_name(fed), "Claims")
+        with open(fed, "w") as f:
+            f.write('<datasource formatted-name="federated.0hx2kq1" inline="true" version="18.1" />')
+        self.assertEqual(pt.item_name(fed), "fed")
+        import zipfile
+        tdsx = os.path.join(self.tmp, "Packed.TDSX")
+        with zipfile.ZipFile(tdsx, "w") as z:
+            z.writestr("Packed.tds", '<datasource caption="Claims, packed" version="18.1" />')
+            z.writestr("Data/x.hyper", b"\0")
+        self.assertEqual(pt.item_name(tdsx), "Claims, packed")
+
+    def test_a_workbook_with_its_own_connection_is_named_and_embed_refused(self):
+        rec = self.run_it(dry_run=True, env={})
+        wb = next(p for p in rec["plan"] if p["kind"] == "workbook")
+        self.assertIn("connects to the database itself", wb["note"])
+        with open(self.twb, "w") as f:
+            f.write("<workbook><datasources><datasource><connection class='sqlproxy' /></datasource></datasources></workbook>")
+        self.assertNotIn("note", next(p for p in self.run_it(dry_run=True, env={})["plan"] if p["kind"] == "workbook"))
+        with self.assertRaisesRegex(pt.TableauError, "embed"):
+            self.run_it(env=dict(ENV, DERPY_DB_PASSWORD="x"), embed_user="reader")
 
     def test_names_with_quotes_are_escaped(self):
         with open(self.tds, "w") as f:

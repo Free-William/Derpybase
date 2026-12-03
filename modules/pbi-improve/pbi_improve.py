@@ -98,6 +98,17 @@ def parse_objects(lines):
         line = lines[i]
         m = DECL.match(line)
         if not m or line.strip().startswith("///"):
+            st = line.rstrip()
+            if st.endswith("=") or st.endswith("```"):      # a property's expression (source =, ...): skip its body
+                d0, i = _depth(line), i + 1
+                if st.endswith("```"):
+                    while i < n and lines[i].strip() != "```":
+                        i += 1
+                    i += 1
+                else:
+                    while i < n and (not lines[i].strip() or _depth(lines[i]) > d0):
+                        i += 1
+                continue
             i += 1
             continue
         d, kind = len(m.group(1)), m.group(2)
@@ -140,7 +151,7 @@ def parse_objects(lines):
         objs.append({"kind": kind, "name": name, "depth": d, "decl": i, "desc_from": k + 1, "expr": expr,
                      "expr_end": expr_end, "end": end, "props": props,
                      "description": "\n".join(re.sub(r"^\t*/// ?", "", lines[x]) for x in range(k + 1, i)) or None})
-        i += 1
+        i = expr_end if expr_end > i + 1 else i + 1         # never read an expression's own lines as objects
     return objs
 
 
@@ -216,13 +227,16 @@ def load(path):
         t = {"name": top["name"], "file": rel, "description": top["description"], "hidden": "isHidden" in top["props"],
              "auto_date": "__PBI_LocalDateTable" in anns or "__PBI_TemplateDateTable" in anns or
                           "showAsVariationsOnly" in top["props"] or "isPrivate" in top["props"],
-             "db_table": None, "columns": [], "measures": [], "hierarchies": [], "mode": None}
+             "db_table": None, "schema": None, "columns": [], "measures": [], "hierarchies": [], "mode": None}
         for o in kids:
             if o["kind"] == "partition":
                 src = "\n".join(lines[o["decl"]:o["end"]])
-                im = re.search(r'Item\s*=\s*"((?:[^"]|"")*)"', src)
-                if im:
-                    t["db_table"] = im.group(1).replace('""', '"')
+                im = re.findall(r'Item\s*=\s*"((?:[^"]|"")*)"', src)
+                sm = re.search(r'Schema\s*=\s*"((?:[^"]|"")*)"', src)
+                # only a plain navigation to one table matches our layer; a filter, a native query or a join is the team's own shape
+                if len(im) == 1 and not re.search(r"Table\.(SelectRows|Join|NestedJoin|Combine|Group)|Value\.NativeQuery|\bQuery\s*=", src):
+                    t["db_table"] = im[0].replace('""', '"')
+                    t["schema"] = sm.group(1).replace('""', '"') if sm else None
                 mm = re.search(r"\n\t+mode:\s*(\w+)", src)
                 t["mode"] = mm.group(1) if mm else None
             elif o["kind"] in ("column", "measure"):
@@ -372,12 +386,42 @@ def our_layer(rows, cat):
             hiers.setdefault(db, []).append({"name": h["name"], "levels": h["levels"], "folder": h.get("folder")})
     sums = {k: {"description": b.describe(v[0], "pbi", omit) or None, "caption": b.caption(v[0]), "folder": v[0].get("folder"),
                 "format": b.fmt_to_pbi(v[0].get("format"))} for k, v in sums.items() if len(v) == 1}
-    return {"columns": cols, "sums": sums, "hierarchies": hiers}
+    return {"columns": cols, "sums": sums, "hierarchies": hiers, "schema": (cat.get("database") or {}).get("schema")}
+
+
+def _same_source(t, ours):
+    """Our layer speaks for a team table only when it reads the same table: same name, and the same schema when both say."""
+    if not (ours and t["db_table"]):
+        return False
+    a, b_ = (t.get("schema") or "").lower(), (ours.get("schema") or "").lower()
+    return not (a and b_ and a != b_)
+
+
+_THEIRS_ONLY = re.compile(r"^(Held: |DERPY formula: |Status in DERPYBase: )")
+_PAIRING = re.compile(r"^(?:Use with|Needs|Don't use with) (.+?): ")
+
+
+def _for_their_model(desc, names):
+    """Our text, cut to what is true of the team's model: no lines about our own file (holds left out, our formula,
+    our approval state), and no pairing that names a field their model doesn't have."""
+    if not desc:
+        return desc
+    keep = []
+    for line in desc.split("\n"):
+        if _THEIRS_ONLY.match(line):
+            continue
+        m = _PAIRING.match(line)
+        if m and m.group(1).lower() not in names:
+            continue
+        keep.append(line)
+    return "\n".join(keep).strip() or None
 
 
 def _fmt_rule(name):
     n = name.lower()
-    if re.search(r"(rate|ratio|pct|percent|share|\bto\b|\bper\b(?! member))", n) and "pmpm" not in n:
+    if re.search(r"\bto\b|\bvs\.?\b|\bper\b", n) and "pmpm" not in n:
+        return None              # "Allowed to Billed", "Paid per visit", "Days to close": the name alone can't say
+    if re.search(r"(rate|ratio|pct|percent|share)", n):
         return "0.0%"
     if re.search(r"\b(pmpm|paid|amount|amt|cost|allowed|billed|revenue|sales|charge)", n):
         return "\\$#,0.00;-\\$#,0.00;\\$#,0.00"
@@ -395,17 +439,22 @@ def propose(inv, ours=None, learned_at=None):
     def add(s, a, v, origin, note):
         out.append(blend.row(s, a, v, origin, "proposed", note, t0))
     rel_from = _many_side_keys(inv)
+    every = set()
+    for t in inv["tables"]:
+        for f in t["columns"] + t["measures"] + t["hierarchies"]:
+            every |= {f["name"].lower(), (_pretty(f["name"]) or f["name"]).lower()}
+        every.add(t["name"].lower())
     for t in inv["tables"]:
         if t["auto_date"]:
             continue
         names = {c["name"] for c in t["columns"]}
+        same = _same_source(t, ours)
         for f in t["columns"]:
             s = subject("column", t["name"], f["name"])
-            mine = (ours or {}).get("columns", {}).get((t["db_table"], f.get("source_column") or f["name"])) if t["db_table"] else None
-            summed = (ours or {}).get("sums", {}).get((t["db_table"], f.get("source_column") or f["name"])) if t["db_table"] else None
-            src = summed if (summed and f["summarize"] not in (None, "none")) else mine
+            mine = ours["columns"].get((t["db_table"], f.get("source_column") or f["name"])) if same else None
+            src = mine            # a column gets the column's text, never a measure's: the measure may settle or filter
             if src:
-                desc = src["description"]
+                desc = _for_their_model(src["description"], every)
                 if desc and src.get("caption") and src["caption"] not in (f["name"], _pretty(f["name"])):
                     desc += "\nIn DERPYBase: %s." % src["caption"]
                 if desc and not f["description"]:
@@ -428,10 +477,10 @@ def propose(inv, ours=None, learned_at=None):
             mine = None
             if m and ours:
                 tt = next((x for x in inv["tables"] if x["name"] == m.group(2).strip()), None)
-                if tt and tt["db_table"]:
+                if tt and _same_source(tt, ours):
                     mine = ours["sums"].get((tt["db_table"], next((c.get("source_column") for c in tt["columns"] if c["name"] == m.group(3)), m.group(3))))
             if mine:
-                desc = mine["description"]
+                desc = _for_their_model(mine["description"], every)
                 if desc and mine.get("caption") and mine["caption"] not in (f["name"], _pretty(f["name"])):
                     desc += "\nIn DERPYBase: %s." % mine["caption"]
                 if desc and not f["description"]:
@@ -451,15 +500,13 @@ def propose(inv, ours=None, learned_at=None):
                 continue
             kind = "column" if f in t["columns"] else "measure"
             mine = None
-            if ours and t["db_table"] and kind == "column":
-                c = ours["columns"].get((t["db_table"], f.get("source_column") or f["name"]))
-                sm = ours["sums"].get((t["db_table"], f.get("source_column") or f["name"]))
-                mine = (sm if sm and f["summarize"] not in (None, "none") else c or {}).get("caption")
+            if same and kind == "column":
+                mine = (ours["columns"].get((t["db_table"], f.get("source_column") or f["name"])) or {}).get("caption")
             better = mine or _pretty(f["name"])
             if better and better != f["name"]:
                 add(subject(kind, t["name"], f["name"]), "suggested_name", better, "ours" if mine else "rule",
                     "not written: a rename breaks every report that uses the field; listed in change-note.md for the owner")
-        if ours and t["db_table"]:
+        if same:
             for h in ours["hierarchies"].get(t["db_table"], []):
                 if all(l in names for l in h["levels"]) and not any(x["levels"] == h["levels"] for x in t["hierarchies"]) \
                         and h["name"] not in {x["name"] for x in t["hierarchies"]} | names:
@@ -514,6 +561,7 @@ def check_value(attr, v):
         return (v, None) if isinstance(v, list) and v and all(isinstance(x, str) for x in v) else (None, "levels takes a list of column names")
     if not isinstance(v, str) or not v.strip():
         return None, "%s takes text" % attr
+    v = v.replace("\r\n", "\n").replace("\r", "\n")
     if attr in ("folder", "format", "sort_by") and "\n" in v:
         return None, "%s is one line" % attr
     return v, None
@@ -599,6 +647,9 @@ def _approved(rows, inv, rep):
                     rep["refused"].append({"subject": s, "attr": a, "why": "a hierarchy takes levels and folder"})
                     continue
                 elif have and have.get("folder") == v:
+                    continue
+                elif not have and not (attrs.get("levels") and attrs["levels"]["status"] == "approved"):
+                    rep["refused"].append({"subject": s, "attr": a, "why": "no hierarchy %s in %s, and no approved levels to make one" % (name, tn)})
                     continue
                 want.setdefault(s, {})[a] = v
                 continue
@@ -711,11 +762,28 @@ def write_back(src, rows, out_dir):
     rep = {"changed": [], "refused": [], "hidden": [], "untouched": True}
     want = _approved(rows, inv, rep)
     root = os.path.abspath(src if not src.endswith(".pbip") else os.path.dirname(src))
-    if os.path.abspath(out_dir) == root:
-        raise ValueError("write to a new folder; the original project stays as it was until you replace it")
-    if os.path.exists(out_dir):
-        shutil.rmtree(out_dir)
-    shutil.copytree(root, out_dir)
+    dest = os.path.abspath(out_dir)
+    if dest == root or root.startswith(dest + os.sep) or dest.startswith(root + os.sep):
+        raise ValueError("write to a new folder outside the project; the original stays as it was until you replace it")
+    if os.path.exists(dest):
+        mark = os.path.join(dest, "receipt.json")
+        try:
+            with open(mark) as f:
+                ours = json.load(f).get("by", "").startswith("pbi-improve")
+        except (OSError, ValueError, AttributeError):
+            ours = False
+        if os.listdir(dest) and not ours:
+            raise ValueError("%s already holds files this tool didn't write; give an empty or new folder" % out_dir)
+        shutil.rmtree(dest)
+    shutil.copytree(root, dest)
+    try:
+        return _edit_copy(inv, want, rep, root, dest)
+    except BaseException:
+        shutil.rmtree(dest, ignore_errors=True)      # never leave a half-written project behind
+        raise
+
+
+def _edit_copy(inv, want, rep, root, out_dir):
     defn_rel = os.path.relpath(inv["definition"], root)
     by_table = {}
     for s, attrs in want.items():
@@ -736,7 +804,6 @@ def write_back(src, rows, out_dir):
                     rep["hidden"].append(s)
     after = load(out_dir)
     if _sig(after) != _sig(inv):
-        shutil.rmtree(out_dir)
         raise RuntimeError("refused: the edit would change something outside the writable set (names, expressions, types, "
                            "partitions, relationships); nothing was written")
     check = {}
@@ -753,7 +820,6 @@ def write_back(src, rows, out_dir):
             if a == "hidden":
                 got = bool(got)
             if got != v:
-                shutil.rmtree(out_dir)
                 raise RuntimeError("written file doesn't read back: %s %s is %r, wanted %r" % (s, a, got, v))
     rep["definition"] = os.path.join(out_dir, defn_rel)
     return rep

@@ -18,8 +18,11 @@ library only.
 Database credentials are never embedded unless asked (--embed-user, password from DERPY_DB_PASSWORD), because hiding
 isn't access control: Tableau then asks each viewer to sign in to the database, and the database's own grants decide.
 
-  python publish_tableau.py --server https://tableau.example --site SITE --project "Claims" FILE [...] [--overwrite]
-                            [--dry-run] [--embed-user USER] [--api 3.27]
+  python publish_tableau.py --server https://tableau.example --site SITE --project "Finance/Claims" FILE [...]
+                            [--overwrite] [--dry-run] [--embed-user USER] [--project-id ID] [--api 3.27]
+
+Tableau Cloud reaches a database on a private network only through Tableau Bridge; a localhost URL in the files won't
+connect from Cloud. The REST version steps down to the server's own when it is older (serverinfo).
 
 Not yet run against a real Tableau site; the tests run it against a local stand-in that answers the way Tableau's
 REST API reference says it does (help.tableau.com, Publishing Methods, read 2026-12-03).
@@ -33,6 +36,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
+import zipfile
 
 VERSION = "bi-publish v0.1 (draft)"
 NS = {"t": "http://tableau.com/api"}
@@ -49,18 +53,49 @@ def _x(s):
     return (s or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def _tds_root(path):
+    """The data source XML: the file itself, or the .tds inside a .tdsx."""
+    if path.lower().endswith(".tdsx"):
+        with zipfile.ZipFile(path) as z:
+            inner = [n for n in z.namelist() if n.lower().endswith(".tds")]
+            return ET.fromstring(z.read(inner[0])) if inner else None
+    return ET.parse(path).getroot()
+
+
 def item_name(path):
     """The name a file publishes under: a data source by its own caption (T1 writes it), else the file's stem. Server
-    overwrites match on that name and the project, not on the file name."""
+    overwrites match on that name and the project, not on the file name. Desktop's formatted-name is often an internal
+    id (federated.0hx...), so it counts only when it reads like a name."""
     stem = os.path.splitext(os.path.basename(path))[0]
     stem = stem.replace(" - open me in Tableau", "")
-    if path.endswith(".tds"):
+    if path.lower().endswith((".tds", ".tdsx")):
         try:
-            root = ET.parse(path).getroot()
-            return root.get("formatted-name") or root.get("caption") or stem
-        except ET.ParseError:
+            root = _tds_root(path)
+        except (ET.ParseError, zipfile.BadZipFile, OSError):
             return stem
+        if root is None:
+            return stem
+        fn = root.get("formatted-name") or ""
+        return root.get("caption") or (fn if fn and not fn.startswith("federated.") else "") or stem
     return stem
+
+
+def embeds_own_connection(path):
+    """True when a workbook connects to the database itself rather than to a published data source (sqlproxy): then
+    publishing data sources beside it doesn't make it use them."""
+    try:
+        if path.lower().endswith(".twbx"):
+            with zipfile.ZipFile(path) as z:
+                inner = [n for n in z.namelist() if n.lower().endswith(".twb")]
+                root = ET.fromstring(z.read(inner[0])) if inner else None
+        else:
+            root = ET.parse(path).getroot()
+    except (ET.ParseError, zipfile.BadZipFile, OSError):
+        return None
+    if root is None:
+        return None
+    classes = {c.get("class") for c in root.iter() if c.tag.rsplit("...", 1)[-1] == "connection"}
+    return "sqlproxy" not in classes
 
 
 def plan(files, project, overwrite):
@@ -73,8 +108,14 @@ def plan(files, project, overwrite):
         if size > MAX_SINGLE:
             raise ValueError("%s is %d MB; over Tableau's 64 MB single-request limit (upload sessions aren't built yet)" % (f, size // 2 ** 20))
         out.append({"file": f, "kind": KINDS[ext], "name": item_name(f), "project": project, "overwrite": bool(overwrite), "bytes": size})
-    # data sources before workbooks, so a workbook that reads a published source finds it
-    return sorted(out, key=lambda p: (p["kind"] != "datasource", p["file"]))
+    # data sources before workbooks, so a workbook that reads a published source (sqlproxy) finds it
+    out = sorted(out, key=lambda p: (p["kind"] != "datasource", p["file"]))
+    if any(p["kind"] == "datasource" for p in out):
+        for p in out:
+            if p["kind"] == "workbook" and embeds_own_connection(p["file"]):
+                p["note"] = ("connects to the database itself, not to the published data sources: it publishes as it is, "
+                             "and the sources publish beside it for other workbooks")
+    return out
 
 
 def multipart(payload_xml, part, filename, data):
@@ -86,11 +127,30 @@ def multipart(payload_xml, part, filename, data):
     return head.encode("utf-8") + data + ("\r\n--%s--\r\n" % boundary).encode(), "multipart/mixed; boundary=%s" % boundary
 
 
+def _v(s):
+    return tuple(int(x) for x in s.split(".") if x.isdigit())
+
+
 class Client:
     def __init__(self, server, site, api=API, opener=None):
-        self.base = server.rstrip("/") + "/api/" + api
+        self.server = server.rstrip("/")
+        self.base = self.server + "/api/" + api
+        self.api = api
         self.site_url, self.token, self.site_id = site, None, None
         self.open = opener or urllib.request.urlopen
+
+    def negotiate(self):
+        """Use the server's own REST API version when it is older than ours (serverinfo answers without a sign-in on
+        every version since 2.4), so an on-premises Server a few releases back isn't refused."""
+        try:
+            with self.open(urllib.request.Request(self.server + "/api/2.4/serverinfo", headers={"Accept": "application/xml"}), timeout=30) as r:
+                el = ET.fromstring(r.read()).find(".//t:restApiVersion", NS)
+        except (urllib.error.URLError, ET.ParseError, OSError):
+            return self.api
+        if el is not None and el.text and _v(el.text.strip()) < _v(self.api):
+            self.api = el.text.strip()
+            self.base = self.server + "/api/" + self.api
+        return self.api
 
     def _req(self, method, path, body=None, ctype="application/xml"):
         req = urllib.request.Request(self.base + path, data=body, method=method)
@@ -123,25 +183,42 @@ class Client:
             finally:
                 self.token = None
 
-    def project_id(self, name):
-        q = urllib.parse.quote("name:eq:%s" % name, safe=":")
-        r = self._req("GET", "/sites/%s/projects?filter=%s" % (self.site_id, q))
-        hits = [p for p in r.iter("{%s}project" % NS["t"]) if p.get("name") == name]
+    def projects(self):
+        """Every project on the site, page by page (matched here, not in a filter, so a comma in a name is fine)."""
+        out, page = [], 1
+        while True:
+            r = self._req("GET", "/sites/%s/projects?pageSize=1000&pageNumber=%d" % (self.site_id, page))
+            out += [{"id": p.get("id"), "name": p.get("name"), "parent": p.get("parentProjectId")}
+                    for p in r.iter("{%s}project" % NS["t"])]
+            pg = r.find("t:pagination", NS)
+            total = int(pg.get("totalAvailable", "0")) if pg is not None else len(out)
+            if len(out) >= total or page > 100:
+                return out
+            page += 1
+
+    def project_id(self, path):
+        """A project by name, or by its path from the top ("Finance/Claims") when names repeat under different parents."""
+        ps = self.projects()
+        parts = [x for x in path.split("/") if x] if "/" in path and not any(p["name"] == path for p in ps) else [path]
+        hits = [p for p in ps if p["name"] == parts[0] and (len(parts) == 1 or not p["parent"])]
+        for name in parts[1:]:
+            hits = [p for p in ps if p["name"] == name and any(p["parent"] == h["id"] for h in hits)]
         if len(hits) != 1:
-            raise TableauError("project %r: %s" % (name, "not found on the site" if not hits else "more than one with that name; nested projects need an id"))
-        return hits[0].get("id")
+            raise TableauError("project %r: %s" % (path, "not found on the site" if not hits else
+                                                    "more than one with that name; give its path from the top (Parent/Child) or --project-id"))
+        return hits[0]["id"]
 
     def publish(self, p, project_id, embed=None):
         cred = ""
         if embed:
             cred = '<connectionCredentials name="%s" password="%s" embed="true" />' % (_x(embed[0]), _x(embed[1]))
         if p["kind"] == "datasource":
-            payload = '<tsRequest><datasource name="%s" description="%s">%s<project id="%s" /></datasource></tsRequest>' % (
-                _x(p["name"]), _x("Published by %s" % VERSION), cred, _x(project_id))
+            # no description: an overwrite would replace the one a steward wrote on Server
+            payload = '<tsRequest><datasource name="%s">%s<project id="%s" /></datasource></tsRequest>' % (
+                _x(p["name"]), cred, _x(project_id))
         else:
-            conns = "<connections><connection>%s</connection></connections>" % cred if cred else ""
-            payload = '<tsRequest><workbook name="%s" showTabs="true">%s<project id="%s" /></workbook></tsRequest>' % (
-                _x(p["name"]), conns, _x(project_id))
+            payload = '<tsRequest><workbook name="%s" showTabs="true"><project id="%s" /></workbook></tsRequest>' % (
+                _x(p["name"]), _x(project_id))
         with open(p["file"], "rb") as f:
             data = f.read()
         body, ctype = multipart(payload, "tableau_" + p["kind"], os.path.basename(p["file"]), data)
@@ -164,9 +241,16 @@ def _error(text, code):
         return "HTTP %d" % code
 
 
-def run(server, site, project, files, overwrite=False, dry_run=False, embed_user=None, api=API, env=None, opener=None):
+def run(server, site, project, files, overwrite=False, dry_run=False, embed_user=None, api=API, env=None, opener=None,
+        allow_insecure=False, project_id=None):
     env = os.environ if env is None else env
+    if not server.lower().startswith("https://") and not allow_insecure:
+        raise TableauError("%s isn't https: the token and any database password would cross the network in the clear "
+                           "(--allow-insecure for a test server only)" % server)
     steps = plan(files, project, overwrite)
+    if embed_user and any(p["kind"] == "workbook" for p in steps):
+        raise TableauError("--embed-user embeds a data source's credentials; publish workbooks without it (their viewers "
+                           "sign in to the database, or the workbook reads a published source that holds them)")
     rec = {"by": VERSION, "server": server, "site": site, "project": project, "plan": steps, "published": [], "dry_run": dry_run}
     if dry_run:
         return rec
@@ -179,12 +263,16 @@ def run(server, site, project, files, overwrite=False, dry_run=False, embed_user
             raise TableauError("--embed-user needs DERPY_DB_PASSWORD in the environment")
         embed = (embed_user, env["DERPY_DB_PASSWORD"])
     c = Client(server, site, api, opener)
+    rec["api"] = c.negotiate()
     c.sign_in(name, secret)
     try:
-        pid = c.project_id(project)
+        pid = project_id or c.project_id(project)
         for p in steps:
             got = c.publish(p, pid, embed)
             rec["published"].append(dict(got, file=os.path.basename(p["file"]), kind=p["kind"], project_id=pid))
+    except TableauError as e:
+        e.receipt = rec                       # what did publish before the failure, for the receipt
+        raise
     finally:
         c.sign_out()
     return rec
@@ -201,15 +289,31 @@ def main(argv=None):
     a.add_argument("--embed-user")
     a.add_argument("--api", default=API)
     a.add_argument("--receipt", default="publish-receipt.json")
+    a.add_argument("--project-id", help="the project's id, when its name isn't unique")
+    a.add_argument("--allow-insecure", action="store_true", help="allow http:// (a local test server only)")
     x = a.parse_args(argv)
-    rec = run(x.server, x.site, x.project, x.files, x.overwrite, x.dry_run, x.embed_user, x.api)
+    try:
+        rec = run(x.server, x.site, x.project, x.files, x.overwrite, x.dry_run, x.embed_user, x.api,
+                  allow_insecure=x.allow_insecure, project_id=x.project_id)
+    except TableauError as e:
+        if getattr(e, "receipt", None):
+            rec = dict(e.receipt, failed=str(e))
+            with open(x.receipt, "w") as f:
+                json.dump(rec, f, indent=1)
+            print("stopped: %s; %d item(s) published before that, listed in %s" % (e, len(rec["published"]), x.receipt), file=sys.stderr)
+        else:
+            print("stopped: %s" % e, file=sys.stderr)
+        return 1
     for p in rec["plan"]:
         print("1. plan     %s %r -> project %r%s" % (p["kind"], p["name"], p["project"], " (overwrite)" if p["overwrite"] else ""))
+        if p.get("note"):
+            print("           note: %s" % p["note"])
     for p in rec["published"]:
         print("3. publish  %s %r id %s" % (p["kind"], p["name"], p["id"]))
     with open(x.receipt, "w") as f:
         json.dump(rec, f, indent=1)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

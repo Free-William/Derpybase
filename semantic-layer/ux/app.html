@@ -30,6 +30,9 @@ header .sp{flex:1}
 header select{background:#24242e;color:#eee;border:1px solid #3a3a48;border-radius:6px;padding:4px 6px}
 header .desk{background:#24242e;border:1px solid #3a3a48;color:#eee;border-radius:6px;padding:4px 9px}
 header .desk b{background:var(--accent);color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px}
+/* Below 1700px the tabs take their own row, so no label ever wraps into a second or third line. */
+header{white-space:nowrap}
+@media (max-width:1700px){header{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}header nav{order:9;flex-basis:100%;margin-left:-8px;overflow-x:auto}}
 .main{display:grid;grid-template-columns:330px 1fr 380px;min-height:0}
 .pane{min-height:0;overflow:auto;background:var(--panel)}
 .left{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}

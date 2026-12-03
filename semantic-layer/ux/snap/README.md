@@ -58,10 +58,11 @@ Three fresh-context reviews ran on 2026-12-03, each on a different Claude model:
 - **Code review:** the keyboard on × buttons, moving retired pieces already on the board, refusals raised from another tab, reading order, wiring on a fidelity flip, the replay's undo step and lock, the swap re-check, and stale animation flags.
 - **Usability walkthroughs:** plain-language refusals, a "?" explainer on the plate, the view that waits, the hover card closing on drag, a forecast when a piece is held over the wrong rail, Stop on the replay, keyboard adding from the field list, the plate's fix for a clashing board, the one-line key set, and bigger × targets.
 
+Fixed after the reviews:
+- **Teeth readable at 100% zoom.** They were about 4px nubs on a piece's side. Now they are 14px wide and 8px deep: tabs hang under a measure, sockets are cut into the top of a dimension or filter, so a measure on the Show row points down at the sockets below it. A refusal turns the clashing tooth red, not only the piece's border.
+- **Gallery height and Line across categories** were fixed on PR 50 (the gallery folds to one row once a view is chosen; a line over an unordered dimension is refused).
+
 Still open:
-- The teeth read small at 100% zoom; the plate highlight on hover is the stopgap.
-- The chart gallery sits between the sentence and the chart. That belongs to PR 50.
-- Line is allowed across categories. Also PR 50's.
 - A first-run animated hint.
 
 A check from another model family was asked for in Habitat 498.

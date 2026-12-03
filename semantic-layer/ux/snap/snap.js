@@ -63,20 +63,24 @@ SNAP.fit = fit; SNAP.teethOf = teethOf;
 
 // ------------------------------------------------------------ drawing: teeth on each piece, the plate, the chart piece
 function keySVG(id){
+  // Four slots along the edge, one per fact, left to right in plate order. A measure's tabs hang off its bottom
+  // edge; a dimension's or filter's sockets are cut into its top edge, so a measure on the Show row points down
+  // at the sockets on the row below it. Sized to read at 100% zoom: 14px wide, 8px deep, 18px apart.
   const k = kindOf(id), have = new Set(teethOf(id));
   const onBoard = [...state.rows, ...state.vals, ...state.filters].includes(id);
   const parts = FACTS.map(([f], i) => {
-    const y = SLOT_Y[i];
+    const x = 2 + i*18, tip = `${FNAME[f]}`;
     // on the board a tooth also says whether it is plugged in: a tab locks when every dimension reaches its fact,
     // a socket fills when some measure here reads its fact
     const miss = state.rows.some(d => DIM[d] && !DIM[d][f]), lock = onBoard && state.rows.some(d => DIM[d]) && !miss;
     const plug = onBoard && state.vals.some(m => MEAS[m] && factsOf(m).includes(f));
-    if (k==='meas') return have.has(f) ? `<path class="t need${!onBoard ? '' : miss ? ' clash' : lock ? ' lock' : ''}" data-f="${f}" d="M0,${y-4.4} A4.4,4.4 0 0 1 0,${y+4.4} Z"/>` : '';
-    return have.has(f) ? `<path class="s reach${plug && k==='dim' ? ' plug' : ''}" data-f="${f}" d="M0.5,${y-4.4} A4.4,4.4 0 0 1 0.5,${y+4.4}"/>` : `<rect class="s miss" data-f="${f}" x="1" y="${y-.6}" width="2.4" height="1.2"/>`;
+    const cup = `M${x},0 V3 Q${x},8 ${x+5},8 H${x+9} Q${x+14},8 ${x+14},3 V0`;
+    if (k==='meas') return have.has(f) ? `<path class="t need${!onBoard ? '' : miss ? ' clash' : lock ? ' lock' : ''}" data-f="${f}" d="${cup}"><title>${tip}</title></path>` : '';
+    return have.has(f) ? `<path class="s reach${plug && k==='dim' ? ' plug' : ''}" data-f="${f}" d="${cup}"><title>${tip}</title></path>` : `<rect class="s miss" data-f="${f}" x="${x+3}" y="0" width="8" height="2.5"/>`;
   }).join('');
   const what = k==='meas' ? 'needs' : k==='filt' ? 'applies to' : 'reaches';
   const list = [...have].map(f => FNAME[f]).join(', ') || 'no fact in this draft';
-  return `<svg class="teeth" viewBox="0 0 10 40" aria-hidden="true"><title>${esc(nameOf(id))} ${what}: ${esc(list)}</title>${parts}</svg>`;
+  return `<svg class="teeth" viewBox="0 0 74 9" width="74" height="9" aria-hidden="true"><title>${esc(nameOf(id))} ${what}: ${esc(list)}</title>${parts}</svg>`;
 }
 const baseChip = chipHTML;
 chipHTML = function(id, shelf){
@@ -292,7 +296,7 @@ function refuse(id, F, x, y){
   pop.style.top = (y - host.top + pane.scrollTop + 14) + 'px';
   pop.querySelector('button').focus();
   say(`${nameOf(id)} won't fit. ${F.plain || F.why}`);
-  (F.clashes || []).forEach(c => { const ch = $(`#buildpane .shelves .chip[data-id="${c}"]`); if (ch && !reduced()){ ch.classList.remove('clash'); void ch.offsetWidth; ch.classList.add('clash'); setTimeout(() => ch.classList.remove('clash'), 900); } });
+  (F.clashes || []).forEach(c => { const ch = $(`#buildpane .shelves .chip[data-id="${c}"]`); if (!ch) return; const T = (F.missing[c] || []).flatMap(x => [...ch.querySelectorAll(`.teeth [data-f="${x}"]`)]); T.forEach(t => t.classList.add('x')); ch.classList.remove('clash'); void ch.offsetWidth; ch.classList.add('clash'); setTimeout(() => { ch.classList.remove('clash'); T.forEach(t => t.classList.remove('x')); }, reduced() ? 1600 : 1400); });
 }
 function drop(e){
   const D = SNAP.drag; if (!D) return;

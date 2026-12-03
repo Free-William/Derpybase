@@ -1,0 +1,8 @@
+attr,from,to,requires,message
+status,New,Assigned,assignee != '',assign an agent first
+status,Assigned,In progress,,
+status,In progress,Waiting on customer,,
+status,Waiting on customer,In progress,,
+status,In progress,Resolved,resolution != '' and resolved_at != '',record what fixed it and when
+status,Resolved,Closed,,
+status,Resolved,In progress,,

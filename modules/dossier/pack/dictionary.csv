@@ -1,0 +1,27 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this row is about,code,,person|role|education|project|interest|skill|achievement|preference|application|event|idea|example|trait,,you
+name,What you call it,text,,,,you
+title,Job title: one you held or one you're applying for,text,,,,you
+org,"Employer, school or the company behind a posting",text,,,,you
+start,The day it began,date,,,,you
+end,The day it ended,date,,,still going,you
+category,Which family a skill belongs to,code,,Data|Tools|Domain|People,,you
+level,How far along you are with a skill,code,,Learning|Working|Strong,,you
+text,"The words themselves: a resume bullet, a preference, what an idea is",text,,,,you
+summary,Your two-sentence introduction,text,,,,you
+email,Where to reach you,text,,,,you
+location,Where you live,text,,,,you
+pay_floor,The least yearly pay you'd accept,decimal,USD,,,you
+status,Where an application stands,code,,Saved|Applied|No reply|Screen|Interview|Offer|Accepted|Rejected|Withdrawn,,you
+applied_on,The day you sent the application,date,,,not applied yet,you
+via,How you found or reached the job,code,,Referral|Company site|Job board|Recruiter,,you
+remote,Where the work happens,code,,Remote|Hybrid|On site,,the posting
+pay,"Yearly pay: posted, or offered once there is an offer",decimal,USD,,not stated,the posting
+url,Link to the posting,text,,,no link kept,you
+event_type,What kind of conversation it was,code,,Screen call|Interview|Take-home|Offer call|Note,,you
+when,The day it happened,date,,,,you
+note,What was said or what you noticed,text,,,,you
+weight,How much a preference matters,code,,Must have|Nice to have|Avoid,,you
+share,Whether you're happy to mention it to employers,code,,yes|no,,you
+stage,How far an idea of your own has got,code,,Spark|Sketched|Built,,you
+where,Where the example lives in DERPYBase,text,,,,DERPYBase

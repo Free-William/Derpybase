@@ -71,6 +71,8 @@ TERMS = [  # the project dictionary: (attribute, meaning, type, allowed codes)
      "pass|partial|fail|accepted|accepted-with-changes"),
     ("date", "the date a piece of evidence was produced (UTC)", "date", None),
     ("scope", "how far a piece of evidence reaches", "text", None),
+    ("stance", "whether whoever produced a piece of evidence came to the work fresh (no history of how it was built) "
+               "or informed (knowing how it got there); blank where the message didn't say", "code", "fresh|informed"),
     ("says", "what a row says, in one or two sentences", "text", None),
     ("closed_by", "the evidence that closes a stated limit", "text", None),
     ("what", "what a hash commitment covers", "text", None),
@@ -708,7 +710,7 @@ def ladder_snapshot(rd):
                 counts = bool(lane) and cur and ok
             marks.append({"id": e, "item": i, "kind": a["kind"], "by": a.get("by", ""), "lane": lane, "counts": counts,
                           "current": cur, "result": a.get("result", ""), "on": a.get("on_version", ""), "msg": a.get("msg", ""),
-                          "date": a.get("date", ""), "says": a.get("says", ""), "scope": a.get("scope", ""),
+                          "date": a.get("date", ""), "says": a.get("says", ""), "scope": a.get("scope", ""), "stance": a.get("stance", ""),
                           "own": a.get("by") in owners})
         for c in rd.select("commit", item=i):
             ca = rd.get(c)
@@ -716,7 +718,7 @@ def ladder_snapshot(rd):
                 marks.append({"id": c, "item": i, "kind": "hash-committed", "by": (_agents(ca.get("by")) or [""])[0], "lane": 3,
                               "counts": True, "current": True, "result": "", "on": "", "msg": ca.get("msg", ""), "date": "",
                               "says": "%s: SHA-256 %s…%s" % (ca.get("what", ""), ca["sha256"][:8], ca["sha256"][-7:]),
-                              "scope": "", "own": True})
+                              "scope": "", "stance": "", "own": True})
     agents = {a: {"name": rd.get(a).get("name", a), "family": rd.get(a).get("family", "not recorded")}
               for a in sorted({m["by"] for m in marks} | {o for it in items for o in it["owners"] + it["awaiting"]}) if a}
     return {"items": items, "marks": marks, "agents": agents}

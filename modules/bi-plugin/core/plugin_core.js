@@ -23,11 +23,20 @@
   const AGG = /^(SUM|AVG|MIN|MAX|ATTR|AGG|COUNT|COUNTD|MEDIAN|CNT|CNTD|USR|NONE)\((.*)\)$/i;
 
   // Tableau names a summary column after its aggregation ("SUM(Paid)"); the encoding names the field ("Paid")
-  P.bare = name => { const m = AGG.exec(String(name || '').trim()); return m ? m[2] : String(name || '').trim(); };
+  // (only when the parentheses wrap the whole name: a calculation like "SUM(x)/SUM(y)" keeps its name)
+  const balanced = t => { let d = 0; for (const ch of t) { if (ch === '(') d++; else if (ch === ')' && --d < 0) return false; } return d === 0; };
+  P.bare = name => { const t = String(name || '').trim(), m = AGG.exec(t); return m && balanced(m[2]) ? m[2] : t; };
 
-  const isNull = v => v === null || v === undefined || v === '' || v === '%null%' || (typeof v === 'number' && isNaN(v));
-  const num = v => isNull(v) ? null : (typeof v === 'number' ? v : (isNaN(+v) ? null : +v));
-  const TIME = /^\d{4}(-\d{2}(-\d{2})?)?$|^\d{4}-Q[1-4]$/;
+  const isNull = v => v === null || v === undefined || (typeof v === 'string' && (v.trim() === '' || v === '%null%')) || (typeof v === 'number' && isNaN(v));
+  // a measure value: finite numbers only; a blank, a boolean or text is not a number (and never a zero)
+  const num = v => { if (isNull(v) || typeof v === 'boolean') return null; const x = typeof v === 'number' ? v : +String(v).trim(); return Number.isFinite(x) ? x : null; };
+  // dates arrive as Date objects from both hosts; key them as ISO text so they sort and read as time
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  const key = v => isNull(v) ? '(null)' : v instanceof Date ? (isNaN(v) ? '(null)' : iso(v)) : String(v);
+  // text that is a period on its face; a bare 4-digit value (a ZIP code, a product code) counts as a year only when
+  // the host says the field is a date or a year
+  const PERIOD = /^\d{4}-\d{2}(-\d{2})?$|^\d{4}-Q[1-4]$/, YEAR = /^\d{4}$/;
 
   // mapping: {x, color?, y: [measure names]} plus companions found by name: '<y> state' and '<y> held'
   P.companions = function (columns, y) {
@@ -62,10 +71,16 @@
     const comp = m.state && m.held ? {state: m.state, held: m.held} : P.companions(Object.keys(rows[0] || {}), y);
     const missing = y.filter(v => !comp.state[v]);
     if (missing.length) notes.push(`No state field for ${missing.map(P.bare).join(', ')}: blanks show as "no eligible result", and held values can't be marked partial. Add '${P.bare(missing[0])} state' (P1 and T1 write it) to Tooltip or Detail.`);
+    if (m.color && y.length > 1) notes.push(`With a series on the legend, one measure is drawn: ${P.bare(y[0])}. ${y.slice(1).map(P.bare).join(', ')} left out; remove the series to compare measures.`);
+    if (m.truncated) notes.push(`The host sent the first ${m.truncated} rows only; the chart may be missing data. Filter the view to fewer rows.`);
     const xs = [], seen = new Set();
-    rows.forEach(r => { const v = r[m.x]; const k = isNull(v) ? '(null)' : String(v); if (!seen.has(k)) { seen.add(k); xs.push(k); } });
-    const time = xs.length > 1 && xs.every(v => TIME.test(v) || v === '(null)');
-    if (time) xs.sort();
+    let monthly = true;
+    rows.forEach(r => { const v = r[m.x]; if (v instanceof Date && !isNaN(v) && v.getUTCDate() !== 1) monthly = false; });
+    const xkey = v => { const k = key(v); return v instanceof Date && monthly && k !== '(null)' ? k.slice(0, 7) : k; };
+    rows.forEach(r => { const k = xkey(r[m.x]); if (!seen.has(k)) { seen.add(k); xs.push(k); } });
+    const real = xs.filter(v => v !== '(null)');
+    const time = real.length > 1 && real.every(v => PERIOD.test(v) || (m.xTime && YEAR.test(v)));
+    if (time) { xs.sort(); if (seen.has('(null)')) { xs.splice(xs.indexOf('(null)'), 1); xs.push('(null)'); } }
     const fields = {x: {name: P.bare(m.x), kind: 'dim', time: time ? 'valid' : null, order: xs}};
     if (m.color) fields.c = {name: P.bare(m.color), kind: 'dim'};
     const meas = y.map((v, i) => 'm' + i);
@@ -74,12 +89,13 @@
     // normalize each row first (the guards below are stricter than a plain row read), then hand them to Studio's own
     // DViz.fromRows, so the plugin and Studio build frames the same way
     const out = new Map();
-    let unknownWords = new Set(), dup = 0;
+    let unknownWords = new Set(), dup = 0, mixed = false;
     rows.forEach(r => {
-      const o = {x: isNull(r[m.x]) ? '(null)' : String(r[m.x]), st: {}, held: {}};
-      if (m.color) o.c = isNull(r[m.color]) ? '(null)' : String(r[m.color]);
-      const key = o.x + '\u0001' + (o.c || '');
-      if (out.has(key)) dup++;
+      const o = {x: xkey(r[m.x]), st: {}, held: {}};
+      if (m.color) o.c = key(r[m.color]);
+      const k = o.x + '\u0001' + (o.c || '');
+      const prev = out.get(k);
+      if (prev) dup++;
       y.forEach((col, i) => {
         const id = 'm' + i;
         let v = num(r[col]);
@@ -87,7 +103,7 @@
         if (sc) {
           const word = String(r[sc] == null ? '' : r[sc]).trim().toLowerCase();
           let st = P.STATE_WORDS[word];
-          if (!st) { st = 'unknown'; if (word) unknownWords.add(word); }
+          if (!st) { st = 'unknown'; if (word === '*') mixed = true; else if (word) unknownWords.add(word); }
           if (st === 'none') v = null;                       // the state says no result: a 0 the tool filled in is not a value
           if (st === 'zero' && v == null) v = 0;
           if ((st === 'ok' || st === 'partial') && v == null) st = 'none';
@@ -96,10 +112,14 @@
         const hc = comp.held[col];
         if (hc && num(r[hc])) o.held[id] = num(r[hc]);
         o[id] = v;
+        // the same axis and legend pair twice: the view has a finer level of detail than the chart. Which row is
+        // right can't be known here, so a disagreement is drawn as unknown, never as one of the two values.
+        if (prev && (prev[id] !== v || prev.st[id] !== o.st[id])) { o[id] = null; o.st[id] = 'unknown'; delete o.held[id]; }
       });
-      out.set(key, o);
+      out.set(k, o);
     });
-    if (dup) notes.push(`${dup} row(s) repeated an axis and legend pair; the last one was drawn. Remove extra fields from the view's level of detail.`);
+    if (dup) notes.push(`${dup} row(s) repeated an axis and legend pair; where they disagree the value shows as unknown. Remove extra fields from the view's level of detail.`);
+    if (mixed) notes.push('Some values mix several states (Tableau shows * for that); they show as unknown. Put the state field on Detail so each mark has one.');
     if (unknownWords.size) notes.push(`State word(s) not recognized, shown as unknown: ${[...unknownWords].join(', ')}.`);
     const dims = m.color ? ['x', 'c'] : ['x'];
     const F = DV.fromRows ? DV.fromRows([...out.values()], {dims, meas, fields, stateCol: 'st', heldCol: 'held'})
@@ -159,6 +179,8 @@
     const find = name => cols.find(c => c === name) || cols.find(c => P.bare(c) === P.bare(name));
     const rows = table.data.map(r => { const o = {}; table.columns.forEach((c, i) => { const d = r[i]; o[c.fieldName] = d == null ? null : (d.nativeValue !== undefined ? d.nativeValue : d.value); }); return o; });
     const m = {x: (enc.x || []).map(find)[0], color: (enc.color || []).map(find)[0], y: (enc.y || []).map(find).filter(Boolean), currency: {}};
+    const xc = table.columns.find(c => c.fieldName === m.x);
+    m.xTime = !!(xc && /date/i.test(xc.dataType || ''));
     m.y.forEach(col => { const i = table.columns.findIndex(c => c.fieldName === col);
       const d = table.data.map(r => r[i]).find(d => d && d.formattedValue); m.currency[col] = P.currencyOf(d && d.formattedValue); });
     return {rows, mapping: m};
@@ -168,12 +190,20 @@
   P.fromPowerBI = function (dataView) {
     const t = dataView && dataView.table;
     if (!t) return {rows: [], mapping: {y: []}};
-    const name = c => c.displayName;
-    const rows = t.rows.map(r => { const o = {}; t.columns.forEach((c, i) => { o[name(c)] = r[i]; }); return o; });
+    // key by display name (the state companions are found by name), made unique: the same field in two wells, or two
+    // fields that share a caption, must not collapse into one column
+    const names = [], used = {};
+    t.columns.forEach(c => { let nm = c.displayName, j = 1; while (used[nm]) nm = `${c.displayName} (${++j})`; used[nm] = true; names.push(nm); });
+    const ix = new Map(t.columns.map((c, i) => [c, i]));
+    const name = c => names[ix.get(c)];
+    const rows = t.rows.map(r => { const o = {}; t.columns.forEach((c, i) => { o[names[i]] = r[i]; }); return o; });
     const role = k => t.columns.filter(c => c.roles && c.roles[k]).map(name);
     const currency = {};
     t.columns.forEach(c => { if (c.roles && c.roles.y) currency[name(c)] = P.currencyOf(c.format); });
-    return {rows, mapping: {x: role('x')[0], color: role('color')[0], y: role('y'), currency}};
+    const xc = t.columns.find(c => c.roles && c.roles.x);
+    const xTime = !!(xc && xc.type && (xc.type.dateTime || (xc.type.temporal && xc.type.temporal.year)));
+    const truncated = dataView.metadata && dataView.metadata.segment ? t.rows.length : 0;   // more rows waiting
+    return {rows, mapping: {x: role('x')[0], color: role('color')[0], y: role('y'), currency, xTime, truncated}};
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = P; else root.DerpyPlugin = P;

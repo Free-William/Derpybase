@@ -36,39 +36,44 @@ the items:
 
 | | Tableau viz extension | Power BI custom visual |
 |---|---|---|
-| **Data it gets** | The worksheet's summary data, as encodings and rows (`getVisualSpecificationAsync`, `getSummaryDataReaderAsync`), with a redraw on `SummaryDataChanged`. | A table data view of the fields in its wells. The default is 30,000 rows, and `fetchMoreData` goes further. |
-| **Security** | Summary data is what this viewer's worksheet shows, after filters, user filters and RLS. Viewers need the Download Summary Data permission. The manifest asks for nothing more. | Rows come through the semantic model, so RLS and OLS already applied. The visual asks for no privileges. |
-| **Sandboxing** | Viz extensions are network-enabled: the page is hosted by us and runs in an iframe. It needs HTTPS (localhost is exempt), and the server admin must add its URL to the safe list. Viewers see a prompt unless the admin allows it. | It runs in Power BI's sandboxed iframe. Certification forbids fetch, XHR, eval and string HTML. **This build passes `pbiviz package --certification-audit` and Microsoft's lint.** |
-| **Distribution** | Tableau Exchange listing, or the company's own URL plus the safe list. | AppSource (certified or not), or the tenant's organizational visuals. Org visuals work even under "certified visuals only". |
-| **Limits** | At most 4 custom encodings, so the state and held fields arrive by name, on Tooltip or Detail. | The 30K rows per request default. Certified-only features include export to PowerPoint and display in email subscriptions. |
+| **Data it gets** | The worksheet's summary data, as encodings and rows (`getVisualSpecificationAsync`, `getSummaryDataReaderAsync`), with a redraw on `SummaryDataChanged`. | A table data view of the fields in its wells, 30,000 rows per window. The visual asks for more windows (`fetchMoreData`) and draws once they're all in. If Power BI refuses (memory limit), the chart says the data was cut off. |
+| **Security** | Summary data is the view's own data, so filters, user filters and RLS apply (the docs don't name RLS outright). Viewers need the Download Summary Data permission. The manifest asks for nothing more. | Rows come from the data view Power BI builds from the semantic model, so RLS and OLS apply (no page states it for visuals, but the visual has no other way in). It asks for no privileges. |
+| **Sandboxing** | Network-enabled, not sandboxed. We host the page, which needs HTTPS (localhost is exempt), and every site's admin adds the URL to its safe list. Viewers see a prompt unless the admin hides it. On Server, an admin can switch extensions off for all sites. | Power BI's sandboxed iframe. This build passes `pbiviz package --certification-audit` (no fetch, XHR or eval) and pbiviz's built-in lint with the recommended rules, including no string `innerHTML`. |
+| **Distribution** | Our own HTTPS URL plus each site's safe list, or a Tableau Exchange listing. Since 2025.3 only Tableau Trusted extensions (Tableau-hosted) skip the safe list. A partner listing still needs each admin to opt in. | The tenant's organizational visuals, available today. They work even under "certified visuals only". Or AppSource. |
+| **Limits** | At most 4 custom encodings. Tooltip and Detail don't count, so the state and held fields arrive by name there. | An org visual can't be exported to PowerPoint or shown in email subscriptions, and Power BI Report Server is out. Those need an AppSource visual that Microsoft has certified. |
 | **Floor** | The manifest asks for Extensions API 1.12 or later. Library v1.17.0, Apache-2.0. | API 5.11. Tools 7.2.2. |
 
-**Recommendation.** Lead with Power BI. It is turnkey:
-- One file.
-- No hosting.
-- Certifiable as built.
-- A tenant can deploy it as an organizational visual today.
+**Recommendation.** Lead with Power BI as an organizational visual: one file, no hosting, and a tenant admin can deploy it
+today.
 
-Tableau works too, but it needs two things the customer's admin has to approve:
-- An HTTPS host for the page (a static bucket is enough).
-- A safe-list entry.
+Certification is a separate project. It needs:
+- A repository holding only this visual, with a `certification` branch.
+- A Partner Center listing and a real support contact.
+- A clean `npm audit`.
+- Manual review. The plugin turns the engine's escaped markup into DOM nodes with `DOMParser`. A reviewer may treat that
+  like `innerHTML`, so building the nodes directly may be asked for.
 
-The next step is a Tableau Exchange listing, which makes the safe list routine.
+Tableau works too, but each customer site's admin has to approve it:
+- An HTTPS host for the page, kept at a stable URL, because a moved URL breaks every workbook that uses it.
+- A safe-list entry. An Exchange listing helps people find it, but doesn't remove the entry.
 
 Neither tool's security has to be trusted to us. The plugin never sees a row the viewer couldn't already see, and it
 sends nothing anywhere.
 
 What hasn't been done:
 - It hasn't run in real Tableau Desktop, Tableau Cloud or Power BI Desktop. The hosts here are mocks that follow the
-  documented APIs.
-- That run is the BEAST ask in the Habitat post.
+  documented APIs. That run is the BEAST ask in the Habitat post.
+- Untested surfaces: Tableau Mobile, embedded Tableau (Embedding API v3), Tableau Public, Power BI mobile, Publish to web
+  and Embedded, and a site whose CSP or proxy blocks the page's origin.
+- Admin-portal blocks aren't enforced in Power BI Desktop. A visual that renders there can still fail in the Service.
 
 Sources:
 - [Tableau viz extensions](https://help.tableau.com/current/pro/desktop/en-us/viz_extensions.htm), [getting started](https://tableau.github.io/extensions-api/docs/vizext/trex_viz_getstarted), [manifest](https://tableau.github.io/extensions-api/docs/vizext/trex_viz_manifest)
 - [data access](https://tableau.github.io/extensions-api/docs/trex_data_access.html), [getting data](https://tableau.github.io/extensions-api/docs/core/trex_getdata)
 - [extension security on Server](https://help.tableau.com/current/server/en-us/security_extensions.htm), [on Cloud](https://help.tableau.com/current/online/en-us/dashboard_extensions_server.htm)
 - [release notes](https://tableau.github.io/extensions-api/docs/trex_release-notes)
-- [Power BI capabilities](https://learn.microsoft.com/en-us/power-bi/developer/visuals/capabilities), [certification](https://learn.microsoft.com/en-us/power-bi/developer/visuals/power-bi-custom-visuals-certified), [format pane](https://learn.microsoft.com/en-us/power-bi/developer/visuals/format-pane)
+- [Power BI capabilities](https://learn.microsoft.com/en-us/power-bi/developer/visuals/capabilities), [fetch more data](https://learn.microsoft.com/en-us/power-bi/developer/visuals/fetch-more-data), [certification](https://learn.microsoft.com/en-us/power-bi/developer/visuals/power-bi-custom-visuals-certified), [format pane](https://learn.microsoft.com/en-us/power-bi/developer/visuals/format-pane)
+- [organizational visuals](https://learn.microsoft.com/en-us/power-bi/developer/visuals/power-bi-custom-visuals-organization), [tenant visual settings](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-power-bi-visuals)
 
 ## How the states travel
 
@@ -80,6 +85,12 @@ Put these fields on Tooltip or Detail in Tableau, or in the States well in Power
 - A value under "no eligible result" is not drawn as a value, even when the tool filled in a 0.
 - A word it doesn't know shows as unknown, never as confirmed.
 - A missing state field gets a note that names the field to add.
+- A blank, whitespace, boolean or infinite measure is no result, never zero.
+- Two rows for one mark that disagree show as unknown, not as either value. Tableau's `*` (several states in one mark)
+  gets its own note.
+- Dates (both hosts send Date objects) read as months or days. A bare 4-digit value is a year only when the host types
+  the field as a date, so ZIP codes stay codes.
+- A second measure left out because a series is on the legend, and rows the host wouldn't send, are named in a note.
 
 Rows go to `DViz.fromRows`, so the plugin and Studio build their frames the same way.
 
@@ -88,15 +99,16 @@ Rows go to `DViz.fromRows`, so the plugin and Studio build their frames the same
 ```
 python3 build.py tableau [--lib tableau.extensions.1.latest.js]   # tableau/dist: serve it, load derpy-states.trex
 python3 build.py powerbi                                          # powerbi/dist/*.pbiviz, then the certification audit
-node test_plugin.js     # 30 mapping checks against the warehouse fixture, no host needed
-node mutations.js       # 18 deliberate breaks of the core; each must fail a check
-node test_hosts.js      # 24 checks: both built plugins in Chromium, mocked Tableau and Power BI hosts
+node test_plugin.js     # 44 mapping checks against the warehouse fixture, no host needed
+node mutations.js       # 32 deliberate breaks of the core; each must fail a check
+node test_hosts.js      # 27 checks: both built plugins in Chromium, mocked Tableau and Power BI hosts
 python3 fixtures/make_fixture.py   # rebuilds fixtures/rows.json from the demo warehouse with plain SQL
 ```
 
 `test_hosts.js` makes these checks:
 - Values, states and held counts equal the SQL.
 - Filtered summary data redraws to exactly the rows allowed.
+- Power BI asks for every window of a large result before drawing, and reports rows it won't send.
 - A refused read (no permission) says so in the chart.
 - The format pane switches the chart.
 - The host's currency format reaches the axis.

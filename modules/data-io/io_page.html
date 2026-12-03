@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Data in and out (draft)</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#fff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff;
+  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --prop-soft:#fdf3dc; --ok:#1d7a4f; --ok-soft:#e3f3ea;
+  --db:#2f6f9f; --db-soft:#e6f0f7;
+  --perm:#1d7a4f; --perm-soft:#e3f3ea; --weak:#2f6f9f; --weak-soft:#e6f0f7; --copy:#b4372b; --copy-soft:#fbe9e7;
+  --src:#8a5a00; --src-soft:#fdf3dc; --prop2:#5d5d68; --prop2-soft:#ecebe8;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans)}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5;position:sticky;top:0;z-index:5}
+header .logo{font-weight:700;white-space:nowrap}
+header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1d4d3a;color:#bff0d8}
+header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+header .sp{flex:1}
+.tabs{display:flex;gap:4px}
+.tabs button{background:#24242e;border:1px solid #3a3a48;color:#cfcfe0;border-radius:7px;padding:5px 11px;font-size:12px}
+.tabs button.on{background:#fff;color:#16161c;border-color:#fff}
+.lede{display:flex;align-items:center;gap:18px;padding:11px 16px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lede h1{font-size:17px;margin:0;font-weight:650;flex:1;min-width:300px}
+.lede h1 em{font-style:normal;color:var(--accent)}
+.stats{display:flex;gap:16px}
+.stat{text-align:right}
+.stat b{display:block;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.stat span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.view{display:none}.view.on{display:block}
+
+/* ---------- the road ---------- */
+.road{display:grid;grid-template-columns:minmax(260px,1fr) minmax(330px,1.15fr) minmax(260px,1fr);gap:0;position:relative;min-height:640px}
+.road svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wires path{fill:none;stroke:#cfcbe9;stroke-width:1.6;stroke-dasharray:4 5;animation:flow 1.2s linear infinite}
+.wires path.out{stroke:#bfd8c9}
+.wires path.bad{stroke:#e6b3ad}
+.wires path.hot{stroke:var(--accent);stroke-width:2.2}
+.wires path.out.hot{stroke:var(--ok)}
+@keyframes flow{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion: reduce){.wires path{animation:none}}
+.col{position:relative;z-index:1;padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.colhd .k{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:650}
+.colhd .t{font-weight:650;font-size:14px}
+.colhd .s{font-size:11.5px;color:var(--ink2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;transition:border-color .15s,box-shadow .15s;cursor:default}
+.card:hover,.card.hot{border-color:#bdb6f2;box-shadow:0 2px 10px rgba(75,63,209,.10)}
+.card.outc:hover,.card.outc.hot{border-color:#a9d3bb;box-shadow:0 2px 10px rgba(29,122,79,.10)}
+.card.refused{border-color:#ecc3be;background:#fffafa}
+.card .top{display:flex;align-items:baseline;gap:6px}
+.card .n{font-family:var(--mono);font-size:10.5px;color:var(--muted);width:14px;flex:none}
+.card .ttl{font-weight:650;font-size:13px;flex:1}
+.card .via{font-size:11.5px;color:var(--ink2);margin:2px 0 6px 20px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-left:20px;align-items:center}
+.chip{font-size:10.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);background:#fbfbfa;color:var(--ink2);white-space:nowrap}
+.chip.lic{font-weight:600}
+.chip.permissive{background:var(--perm-soft);border-color:#bfe0cd;color:var(--perm)}
+.chip.weak-copyleft{background:var(--weak-soft);border-color:#bcd3e6;color:var(--weak)}
+.chip.copyleft{background:var(--copy-soft);border-color:#ecc3be;color:var(--copy)}
+.chip.source-available{background:var(--src-soft);border-color:#ecd7a6;color:var(--src)}
+.chip.proprietary,.chip.unknown{background:var(--prop2-soft);border-color:#d7d5cf;color:var(--prop2)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:7px 0 4px 20px;gap:2px;background:transparent}
+.bar i{display:block;height:100%}
+.bar .a{background:var(--ok)}.bar .h{background:var(--held)}.bar .l{background:#d8d5cc}
+.nums{display:flex;gap:10px;margin-left:20px;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.nums b{font-weight:650;color:var(--ink)}
+.nums .h b{color:var(--held)}
+.why{margin:5px 0 0 20px;font-size:11px;color:var(--held)}
+.ok{color:var(--ok);font-weight:650}
+.tick{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-size:10px;font-weight:800;margin-right:3px}
+.cross{background:var(--held-soft);color:var(--held)}
+
+/* the gate */
+.gate{background:var(--panel);border:1px solid #d9d4fb;border-radius:14px;padding:12px 14px;box-shadow:0 4px 18px rgba(75,63,209,.07)}
+.gate h2{margin:0 0 2px;font-size:15px}
+.gate .s{font-size:11.5px;color:var(--ink2);margin-bottom:9px}
+.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.checks div{border:1px solid var(--line2);border-radius:8px;padding:5px 7px;font-size:11px;color:var(--ink2);background:#fbfbfa}
+.checks div b{display:block;color:var(--ink);font-size:11.5px}
+.kinds{display:flex;flex-wrap:wrap;gap:5px}
+.kind{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:#3a2fb0;border:1px solid #dcd7fb;transition:background .15s}
+.kind.hot{background:var(--accent);color:#fff}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.story h3{margin:0 0 6px;font-size:12.5px;display:flex;align-items:center;gap:8px}
+.story h3 .seg{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.story h3 .seg button{border:0;background:#fff;padding:2px 9px;font-size:11px;color:var(--ink2)}
+.story h3 .seg button.on{background:var(--ink);color:#fff}
+table.rows{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+table.rows th{text-align:left;font-weight:600;color:var(--muted);font-size:10.5px;padding:3px 6px;border-bottom:1px solid var(--line)}
+table.rows td{padding:4px 6px;border-bottom:1px solid var(--line2);font-family:var(--mono);font-size:11px;transition:background .3s}
+table.rows td.changed{background:#fff7d1}
+.pill{font-family:var(--sans);font-size:10px;font-weight:650;padding:1px 6px;border-radius:8px;white-space:nowrap}
+.pill.held{background:var(--held-soft);color:var(--held)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.timeline{display:grid;grid-template-columns:1fr;gap:4px;font-size:11.5px}
+.tl{display:grid;grid-template-columns:118px 1fr auto;gap:8px;align-items:center;padding:4px 6px;border-radius:7px;background:#fbfbfa;border:1px solid var(--line2)}
+.tl.old{color:var(--muted)}
+.tl.old .v{text-decoration:line-through;text-decoration-color:#c8c6bf}
+.tl .v{font-weight:600}
+.tl .w{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.foot{font-size:11px;color:var(--muted);padding:0 16px 14px}
+
+/* ---------- licences ---------- */
+.licv{padding:14px 16px 20px;max-width:1240px}
+.answer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.answer h2{margin:0 0 4px;font-size:15px}
+.answer p{margin:4px 0;color:var(--ink2);max-width:980px}
+.rules{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 4px}
+.rule{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfbfa}
+.rule .chip{margin:0 0 5px;display:inline-block}
+.rule ul{margin:4px 0 0;padding-left:0;list-style:none;font-size:11.5px}
+.rule li{display:flex;gap:6px;align-items:center;margin:2px 0}
+.rule li.no{color:var(--muted)}
+.rule li.no .tick{background:#efeee9;color:#9a9890}
+table.reg{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px}
+table.reg th{text-align:left;font-size:10.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.5px;padding:7px 9px;border-bottom:1px solid var(--line);background:#fbfbfa}
+table.reg td{padding:6px 9px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.reg td.mono{font-family:var(--mono);font-size:11px}
+table.reg tr.listed td{color:var(--ink2)}
+.st{font-size:10.5px;font-weight:650;padding:1px 6px;border-radius:8px;white-space:nowrap}
+.st.built-tested{background:var(--ok-soft);color:var(--ok)}
+.st.built-untested{background:var(--prop-soft);color:var(--prop)}
+.st.listed{background:#efeee9;color:var(--prop2)}
+@media (max-width:980px){
+  .road{grid-template-columns:minmax(0,1fr)}.road svg.wires{display:none}.rules{grid-template-columns:1fr 1fr}
+  .col{min-width:0}.checks{grid-template-columns:1fr 1fr}.story{overflow-x:auto}
+  header{flex-wrap:wrap}header .logo small{display:none}.tabs button{padding:4px 8px}
+  .lede h1{min-width:0;font-size:15.5px}.licv{overflow-x:auto}
+  .stats{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">DERPYBase Studio<small>Data in and out</small></div>
+  <span class="tag">Blend</span><span class="draft">DRAFT</span>
+  <div class="sp"></div>
+  <div class="tabs"><button class="on" data-v="road">The whole road</button><button data-v="lic">Licences</button></div>
+</header>
+<div class="lede">
+  <h1>Anything a team already runs comes <em>in</em> through one gate, and goes <em>out</em> with its meaning, its holds and a read-back check.</h1>
+  <div class="stats" id="stats"></div>
+</div>
+
+<div class="view on" id="v-road">
+  <div class="road" id="road">
+    <svg class="wires" id="wires"></svg>
+    <div class="col" id="incol">
+      <div class="colhd"><div class="k">In · bring_in.py</div><div class="t">Sources the team already has</div>
+        <div class="s">Other projects do the extracting. DERPYBase reads what they produce.</div></div>
+    </div>
+    <div class="col" id="midcol">
+      <div class="colhd"><div class="k">The gate · kernel admit()</div><div class="t">One store, every value checked</div>
+        <div class="s">The same gate the kernel has always had. Nothing new in it.</div></div>
+      <div class="gate" id="gate"></div>
+      <div class="story" id="story-rx"></div>
+      <div class="story" id="story-selma"></div>
+      <div class="story" id="story-travel"></div>
+    </div>
+    <div class="col" id="outcol">
+      <div class="colhd"><div class="k">Out · send_out.py</div><div class="t">Formats and places other tools read</div>
+        <div class="s">Every target is read back and checked against the store.</div></div>
+    </div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="view" id="v-lic">
+  <div class="licv">
+    <div class="answer">
+      <h2>Yes: point to existing tools, and let each licence decide how close they get.</h2>
+      <p>DERPYBase's code is Apache-2.0. Tools under permissive licences (Apache-2.0, MIT, BSD) can be imported directly, and that's where the built adapters sit: dlt, Arrow, DuckDB, openpyxl, the Singer SDK. LGPL drivers (psycopg) are fine to import as long as the customer installs them and nobody modifies them. GPL tools (Sling) and source-available ones (Airbyte's ELv2 connectors, PeerDB) run as their own processes, under the customer's own terms. DERPYBase only reads and writes their open message formats. ELv2 itself allows redistribution, but nobody may offer the software as a hosted service, so by policy we never bundle or import it, and its limits never reach our users. Proprietary platforms (Fivetran, Tableau, Power BI) work by landing data in the customer's own storage, where we read it, or by opening files we write.</p>
+      <p>The registry below is <code>connectors.csv</code>. A test refuses any row whose use its licence doesn't allow, and another refuses any Python file here that imports a tool without a row that permits it.</p>
+      <div class="rules" id="rules"></div>
+    </div>
+    <table class="reg" id="reg"></table>
+  </div>
+</div>
+
+<script>
+const D = __DATA__;
+const $ = (s, el=document) => el.querySelector(s);
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fmt = n => Number(n).toLocaleString("en-US");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const REG = Object.fromEntries(D.registry.map(r => [r.id, r]));
+const CLASS_LABEL = {"permissive":"permissive","weak-copyleft":"weak copyleft","copyleft":"copyleft","source-available":"source-available","proprietary":"proprietary","unknown":"unknown"};
+function licChips(ids){
+  const seen = new Set();
+  return ids.filter(id => REG[id] && !seen.has(REG[id].license) && seen.add(REG[id].license))
+    .map(id => `<span class="chip lic ${REG[id].class}" title="${esc(REG[id].tool)}: ${esc(REG[id].license)}, used by ${esc(REG[id].use)}">${esc(REG[id].license.replace("LicenseRef-",""))}</span>`).join("");
+}
+function toolChips(ids){ return ids.map(id => REG[id] ? `<span class="chip">${esc(REG[id].tool.replace(/ \(.*\)$/,""))}</span>` : "").join(""); }
+
+// ---------------- stats
+const ins = D.steps.filter(s => s.kind === "in"), outs = D.steps.filter(s => s.kind !== "in");
+const loads = ins.flatMap(s => s.ok ? s.result.load : []);
+const admitted = loads.reduce((a, l) => a + l.admitted, 0), held = loads.reduce((a, l) => a + l.held, 0);
+const outOk = outs.filter(s => s.kind === "out" && s.ok).length;
+$("#stats").innerHTML = [[ins.length, "sources"], [fmt(admitted), "rows admitted"], [held, "held, kept"], [D.store.terms, "dictionary keys"], [outOk, "targets checked"]]
+  .map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+// ---------------- in
+const VIA = {
+  "1": ["A read-only database URL: T1's two locks", "Primary keys and the owners' column comments come in as declared"],
+  "2": ["A dlt pipeline, landing Singer files for the gate", "dlt extracts, pages and flattens; descriptions come along"],
+  "3": ["A Singer SDK tap, run as its own process", "Any tap on the Meltano Hub works the same way"],
+  "4": ["Its RECORD and CATALOG messages; the connector stays ELv2 and outside our code", ""],
+  "5": ["The same dlt feed: its decisions are remembered", "Nobody has to approve the second delivery"],
+};
+const inEls = [];
+ins.forEach(s => {
+  const n = s.name.split(" ")[0];
+  const c = h("div", "card");
+  c.dataset.kinds = s.ok ? [...new Set(s.result.load.filter(l => l.admitted || l.held).map(l => l.kind))].join(",") : "";
+  const L = s.ok ? s.result.load : [];
+  const rec = L.reduce((a, l) => a + l.records, 0), adm = L.reduce((a, l) => a + l.admitted, 0), hl = L.reduce((a, l) => a + l.held, 0);
+  const left = L.filter(l => !l.admitted && !l.held).length;
+  const codes = {}; L.forEach(l => Object.entries(l.holds_by_code).forEach(([k, v]) => codes[k] = (codes[k] || 0) + v));
+  const tot = Math.max(1, adm + hl);
+  const plan = s.ok ? s.result.plan : {declared: 0, proposed: 0};
+  c.innerHTML = `<div class="top"><span class="n">${n}</span><span class="ttl">${esc(s.name.replace(/^\d+ · /, ""))}</span></div>
+    <div class="via">${esc((VIA[n] || [""])[0])}</div>
+    <div class="chips">${toolChips(s.connectors)}${licChips(s.connectors)}</div>
+    <div class="bar" title="${fmt(adm)} admitted, ${hl} held"><i class="a" style="flex:${adm / tot}"></i>${hl ? `<i class="h" style="flex:${Math.max(hl / tot, .035)}"></i>` : ""}</div>
+    <div class="nums"><span><b>${fmt(rec)}</b> records</span><span><b>${fmt(adm)}</b> admitted</span>${hl ? `<span class="h"><b>${hl}</b> held (${Object.entries(codes).map(([k, v]) => k.replace("HOLD-", "").toLowerCase() + (v > 1 ? " ×" + v : "")).join(", ")})</span>` : ""}
+      <span>${plan.declared} declared · ${plan.proposed} proposed</span>${left ? `<span>${left} table${left > 1 ? "s" : ""} waiting for a person</span>` : ""}</div>`;
+  $("#incol").appendChild(c); inEls.push(c);
+});
+
+// ---------------- gate
+const KINDS = D.store.kinds;
+$("#gate").innerHTML = `<h2>${fmt(D.store.current)} current rows · ${D.store.terms} keys · ${KINDS.length} kinds</h2>
+  <div class="s">Every value is a tall row (entity, attribute, value, source, origin, two clocks). Columns nobody approved don't load; what can't be decided is held with its evidence.</div>
+  <div class="checks">
+    <div><b>Meaning first</b>a key loads only with an approved meaning and type (C3)</div>
+    <div><b>One meaning per key</b>same name, different meaning: a new key (C8)</div>
+    <div><b>Holds, not guesses</b>a new code or a blank waits for a person</div>
+    <div><b>Replace and archive</b>a newer value supersedes; the old one is kept (C6)</div>
+    <div><b>All or nothing</b>one bad cell rolls back the whole delivery (C7)</div>
+    <div><b>Declared stays declared</b>keys and comments the owners wrote are approved under P-SOURCE-DECLARED</div>
+  </div>
+  <div class="kinds">${KINDS.map(k => `<span class="kind" data-k="${k}">${k}</span>`).join("")}</div>`;
+
+// ---------------- the pharmacy story: before / after delivery 2
+const before = Object.fromEntries(D.pharmacy_before.map(r => [r.id, r]));
+const now = Object.fromEntries(D.pharmacy_now.map(r => [r.id, r]));
+const ids = ["RX0003", "RX0005", "RX0007", "RX0041"];
+const colsRx = ["drug_class", "paid_amt", "days_supply"];
+function rxTable(which){
+  const src = which === "now" ? now : before;
+  return `<table class="rows"><tr><th>fill</th>${colsRx.map(c => `<th>${c}</th>`).join("")}<th>derpy_status</th></tr>` +
+    ids.map(id => { const r = src[id]; const b = before[id] || {};
+      if (!r) return `<tr><td>${id}</td><td colspan="4" style="color:var(--muted);font-family:var(--sans)">not in the store yet</td></tr>`;
+      return `<tr><td>${id}</td>${colsRx.map(c => `<td class="${which === "now" && b && r[c] !== b[c] && b.id ? "changed" : ""}">${r[c] == null ? '<span style="color:var(--muted)">·</span>' : esc(r[c])}</td>`).join("")}
+        <td>${r.derpy_status ? r.derpy_status.split("; ").map(f => `<span class="pill held">${esc(f.replace(/^drug_class:held /, "held: "))}</span>`).join(" ") : '<span class="pill ok">approved</span>'}</td></tr>`; }).join("") + "</table>";
+}
+function setRx(which){
+  $("#story-rx").innerHTML = `<h3>The pharmacy feed in a wide export <span class="seg"><button data-w="before" class="${which === "before" ? "on" : ""}">as of delivery 1</button><button data-w="now" class="${which === "now" ? "on" : ""}">now</button></span></h3>${rxTable(which)}
+  <div style="font-size:11px;color:var(--ink2);margin-top:6px">Delivery 2 corrected RX0003's amount and sent RX0041 with a drug class the feed had never used. The new class is held, not dropped, and the cell carries its flag into every format. <code>--approved-only</code> refuses rather than leave it out. The "as of" view is <code>send_out --as-of</code>.</div>`;
+  $("#story-rx").querySelectorAll("button").forEach(b => b.onclick = () => setRx(b.dataset.w));
+}
+setRx("now");
+let auto = setInterval(() => setRx($("#story-rx .seg .on").dataset.w === "now" ? "before" : "now"), 3200);
+$("#story-rx").addEventListener("mouseenter", () => clearInterval(auto));
+
+$("#story-selma").innerHTML = `<h3>Two sources, one provider</h3><div class="timeline">${D.selma.map(([v, src, at, sup]) =>
+  `<div class="tl ${sup ? "old" : ""}"><span class="w">${at.slice(0, 16).replace("T", " ")}</span><span class="v">${esc(v)}</span><span class="w">${src.startsWith("singer") ? "provider directory (Singer)" : "warehouse (Postgres)"}${sup ? " · kept" : " · current"}</span></div>`).join("")}</div>
+  <div style="font-size:11px;color:var(--ink2);margin-top:6px">Dr. Selma Corrigan's specialty. The directory's ids matched the warehouse's providers, so its records joined <code>dim_provider</code>, and a person agreed the two specialty columns mean the same thing. The newer value supersedes; the older one stays, with its source and both clocks.</div>`;
+
+// ---------------- what travels with the data
+const TRAVEL = [
+  ["Parquet, Arrow", "each field's metadata (derpybase.meaning); key and table in the schema's"],
+  ["CSV", "a W3C CSVW sidecar: types, meanings, primary key"],
+  ["Excel", "a note on every header cell, plus a dictionary sheet"],
+  ["PostgreSQL", "COMMENT ON every table and column, primary keys, one transaction"],
+  ["SQLite", "_derpy_comments, the table T1 already reads as comments"],
+  ["Singer, dlt", "JSON-schema descriptions and key properties; dlt column descriptions"],
+];
+$("#story-travel").innerHTML = `<h3>What travels with the data</h3><table class="rows">${TRAVEL.map(([f, w]) =>
+  `<tr><td style="font-family:var(--sans);font-weight:600;white-space:nowrap">${f}</td><td style="font-family:var(--sans);color:var(--ink2)">${w}</td></tr>`).join("")}</table>
+  <div style="font-size:11px;color:var(--ink2);margin-top:6px">Meanings, keys and every held or proposed cell's flag go out in each format, and bring_in reads them back as declared. Read our own export back in and nothing needs approving twice.</div>`;
+
+// ---------------- out
+const outEls = [];
+outs.forEach((s, i) => {
+  const c = h("div", "card outc" + (s.ok ? "" : " refused"));
+  const name = s.name.replace(/^out · |^hand-off · /, "");
+  if (s.kind === "handoff") {
+    const r = s.result;
+    c.innerHTML = `<div class="top"><span class="n">→</span><span class="ttl">${esc(name)}</span></div>
+      <div class="via">T1's <code>connect</code> reads the Postgres export's comments as the owners' meanings: ${r.with_meaning} of ${r.columns} columns described, ready for a Tableau data source.</div>
+      <div class="chips">${licChips(s.connectors)}</div>`;
+  } else if (!s.ok) {
+    c.innerHTML = `<div class="top"><span class="n"><span class="tick cross">×</span></span><span class="ttl">${esc(name)}</span></div>
+      <div class="why">Refused: ${esc(s.refused.length > 150 ? s.refused.slice(0, 150) + "…" : s.refused)}</div>`;
+  } else {
+    const r = s.result;
+    const rows = r.tables.reduce((a, t) => a + t.rows, 0), flagged = r.tables.reduce((a, t) => a + t.flagged_rows, 0);
+    const allOk = r.tables.every(t => t.read_back_matches);
+    c.innerHTML = `<div class="top"><span class="n"><span class="tick">✓</span></span><span class="ttl">${esc(name)}</span></div>
+      <div class="via">${esc(r.target.replace(/^(\w+):OUT\//, "$1: ").replace("sqlite:///OUT/", "sqlite: "))}${r.as_of ? " · as of " + esc(r.as_of.replace("T", " ").slice(0, 16)) : ""}</div>
+      <div class="chips">${toolChips(s.connectors.filter(x => !["psycopg2"].includes(x)))}${licChips(s.connectors)}</div>
+      <div class="nums" style="margin-top:6px"><span><b>${r.tables.length}</b> tables</span><span><b>${fmt(rows)}</b> rows</span>${flagged ? `<span class="h"><b>${flagged}</b> flagged</span>` : ""}<span class="ok">${allOk ? "read back: matches" : "read back: MISMATCH"}</span></div>`;
+  }
+  $("#outcol").appendChild(c); outEls.push(c);
+});
+
+$("#foot").innerHTML = `Made by <code>demo.py</code> with ${D.pg ? "a live PostgreSQL 16 server" : "SQLite standing in for the warehouse"}; every number on this page comes from its run.json. Approvals in the demo are scripted stand-ins for a person and say so in mapping.csv. Everything is invented. Draft: written and run by a Claude session in a Claude Code cloud container, not the team's sandbox.`;
+
+// ---------------- wires
+function wires(){
+  const svg = $("#wires"), road = $("#road");
+  if (getComputedStyle(svg).display === "none") return;
+  const R = road.getBoundingClientRect(), G = $("#gate").getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${R.width} ${R.height}`);
+  let p = "";
+  inEls.forEach((c, i) => { const b = c.getBoundingClientRect(); const x1 = b.right - R.left, y1 = b.top + b.height / 2 - R.top, x2 = G.left - R.left, y2 = G.top + 30 + i * 22 - R.top;
+    p += `<path data-i="in${i}" class="${ins[i].ok ? "" : "bad"}" d="M${x1},${y1} C${x1 + 40},${y1} ${x2 - 40},${y2} ${x2},${y2}"/>`; });
+  outEls.forEach((c, i) => { const b = c.getBoundingClientRect(); const x2 = b.left - R.left, y2 = b.top + b.height / 2 - R.top, x1 = G.right - R.left, y1 = G.top + 24 + i * 13 - R.top;
+    p += `<path data-i="out${i}" class="out ${outs[i].ok ? "" : "bad"}" d="M${x1},${y1} C${x1 + 40},${y1} ${x2 - 40},${y2} ${x2},${y2}"/>`; });
+  svg.innerHTML = p;
+}
+inEls.forEach((c, i) => {
+  c.addEventListener("mouseenter", () => { $(`#wires [data-i="in${i}"]`)?.classList.add("hot"); c.dataset.kinds.split(",").forEach(k => document.querySelector(`.kind[data-k="${k}"]`)?.classList.add("hot")); });
+  c.addEventListener("mouseleave", () => { $(`#wires [data-i="in${i}"]`)?.classList.remove("hot"); document.querySelectorAll(".kind.hot").forEach(e => e.classList.remove("hot")); });
+});
+outEls.forEach((c, i) => {
+  c.addEventListener("mouseenter", () => $(`#wires [data-i="out${i}"]`)?.classList.add("hot"));
+  c.addEventListener("mouseleave", () => $(`#wires [data-i="out${i}"]`)?.classList.remove("hot"));
+});
+window.addEventListener("resize", wires);
+requestAnimationFrame(() => requestAnimationFrame(wires));
+
+// ---------------- licences
+const USES = ["vendor", "import", "protocol", "land-and-read"];
+const USE_LABEL = {"vendor": "copy its code into ours", "import": "import it in our process", "protocol": "run it as its own process; speak its format", "land-and-read": "read what it lands in your storage"};
+$("#rules").innerHTML = Object.entries(D.allowed).filter(([k]) => k !== "unknown").map(([cls, ok]) =>
+  `<div class="rule"><span class="chip lic ${cls}">${CLASS_LABEL[cls]}</span><ul>${USES.map(u => `<li class="${ok.includes(u) ? "" : "no"}"><span class="tick ${ok.includes(u) ? "" : ""}">${ok.includes(u) ? "✓" : "–"}</span>${USE_LABEL[u]}</li>`).join("")}</ul>
+   <div style="font-size:10.5px;color:var(--muted);margin-top:5px">${esc(D.examples[cls] || "")}</div></div>`).join("");
+$("#reg").innerHTML = `<tr><th>Tool</th><th>Direction</th><th>Licence</th><th>How DERPYBase uses it</th><th>Status</th><th>Note</th></tr>` +
+  D.registry.map(r => `<tr class="${r.status}"><td><b>${esc(r.tool)}</b><div class="mono" style="font-family:var(--mono);font-size:10.5px;color:var(--muted)">${esc(r.id)}</div></td><td>${r.direction}</td>
+   <td><span class="chip lic ${r.class}">${esc(r.license.replace("LicenseRef-", ""))}</span></td><td>${esc(USE_LABEL[r.use])}<div style="font-size:11px;color:var(--muted)">${esc(r.how)}</div></td>
+   <td><span class="st ${r.status}">${r.status.replace("-", " ")}</span></td><td style="font-size:11.5px;color:var(--ink2)">${esc(r.note)}</td></tr>`).join("");
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + b.dataset.v));
+  if (b.dataset.v === "road") requestAnimationFrame(wires);
+});
+if (location.hash === "#licences") document.querySelector('.tabs button[data-v="lic"]').click();
+</script>
+</body>
+</html>

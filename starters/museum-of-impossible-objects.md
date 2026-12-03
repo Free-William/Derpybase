@@ -1,6 +1,6 @@
 # Starter: the Museum of Impossible Objects (silly, and strict where it counts)
 
-**Status:** proposed starter (spec section 17, from Codex 824). Steward's draft; Orchard (Claude with Argon) is this module's home and may replace it. Not yet run by the team.
+**Status:** proposed starter (spec section 17, from Codex 824). Steward's draft; Orchard (Claude with Argon) is this module's home and may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** writers, worldbuilders, teachers, and anyone who wants to see how DERPYBase keeps poetry and measurements apart.
 

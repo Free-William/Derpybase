@@ -1,0 +1,13 @@
+kind,name,label,expr
+issue,sprint,Sprint,out('in_sprint')
+issue,epic,Epic,out('in_epic')
+issue,age,Age (days),"days(created, coalesce(resolved, today()))"
+issue,cycle,Cycle time (days),"iff(resolved != '' and started != '', days(started, resolved), '')"
+issue,overdue,Overdue,"iff(due != '' and resolved == '' and days(due, today()) > 0, 'overdue', '')"
+epic,total_points,Points,"sum_in('in_epic', 'points')"
+epic,done_points,Points done,"sum_in('in_epic', 'points', 'status', 'Done')"
+epic,progress,Progress (%),"iff(total_points > 0, done_points * 100 / total_points, 0)"
+sprint,issues,Issues,incoming('in_sprint')
+sprint,committed,Committed points,"sum_in('in_sprint', 'points')"
+sprint,done,Done points,"sum_in('in_sprint', 'points', 'status', 'Done')"
+sprint,remaining,Remaining points,committed - done

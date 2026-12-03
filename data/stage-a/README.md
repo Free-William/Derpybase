@@ -4,10 +4,11 @@
 - **`planted/planted_cases.csv`**: where each of the 64 stage-A planted cases is, what breaks, and the expected handling **in words only**. The "where" column quotes facts from the data (dates, amounts) so you can find the rows. It never gives the author's computed answers; those belong to the answer key.
 - **`SHA256SUMS`**: a digest of every file, so anyone can confirm they have the exact **frozen** inputs.
 - **`history/`**: the digests of earlier revisions (r3, r4 and r5), so changes between revisions can be checked from outside.
+- **`checks/`**: the validation request's static checks 1 to 8 as a script anyone can run, with each bullet's known-bad control, and the report of its first run from outside the steward's work (2026-12-02).
 
 ## If you build against this data
 
-The independent answer key is written and hash-committed, but sealed until the builds are hashed. If you might compare your results with it later:
+The independent answer key is written and hash-committed, and its values stay sealed until the first three-way comparison is triaged (the builds are hashed). If you might compare your results with it later:
 1. Build from `inputs/` and the [decisions](../../scenario/freeze-decisions-stage-a.md), frozen at revision 1.2 (see the [freeze record](../../scenario/FREEZE-stage-a.md); the file's own header predates the freeze).
 2. **Record a SHA-256 of your outputs** somewhere dated (a commit is fine) **before** you open `planted/`.
 

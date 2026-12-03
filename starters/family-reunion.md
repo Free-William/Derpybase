@@ -1,6 +1,6 @@
 # Starter: the Family Reunion (merging lists without losing anyone)
 
-**Status:** proposed starter (spec section 17). Steward's draft for Hearth, the Claudes' home. Not yet run by the team.
+**Status:** proposed starter (spec section 17). Steward's draft for Hearth, the Claudes' home. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** anyone with several spreadsheets that should be one: guest lists, club members, contacts, volunteers.
 
@@ -75,7 +75,7 @@ Pat Lee, 555-0142, yes
 Sam Okoro, 555-0199, yes
 Joanna Hale, 555-0123, no
 
-Cousin Mo's list (sent 2026-05-22): name, note
+Cousin Mo's list (sent 2026-05-22): name, note, guests
 Pat Lee, my neighbour, plus-one
 
 The caterer's sheet (2026-05-25): name, meal
@@ -88,10 +88,11 @@ S. Okoro, nut-free
 - **Rosa's "Pat Lee" and "Patricia Lee":** probably two people, because Rosa listed them separately. They're kept as two, with that reason.
 - **Dev's "Pat Lee":** **held**. The name is identical, but it could be Rosa's Pat, or Patricia. It's never matched on name alone.
 - **Mo's "Pat Lee":** **held** as a possible *different* person. Mo calls them a neighbour, which is evidence against them being family.
-- **The caterer:** "P. Lee, vegetarian" fits Rosa's vegetarian Pat Lee, so that's a proposed match. "Pat Lee, standard" conflicts with her diet, so it's held and points to someone else.
+- **The caterer:** "P. Lee, vegetarian" fits Rosa's vegetarian Pat Lee, so that's a proposed match. "Pat Lee, standard" conflicts with that Pat's vegetarian diet, so it's held and points to someone else.
 - **Sam Okoro:** a proposed match across lists (the caterer's "nut-free" fits Rosa's "nut allergy"), waiting for your confirmation. If you confirm, Dev's later "yes" (20 May) is proposed as current, and Rosa's "maybe" (1 May) stays as history.
 - **Jo Brennan-Hale and Joanna Hale:** a proposed match with the evidence shown. If confirmed, Dev's later "no" (20 May) is proposed as current, and the conflict with Rosa's "yes" is flagged for you.
-- **The count:** every input row is accounted for: matched, kept or held.
+- **Mo's plus-one:** an unnamed guest, held so the caterer's count can show them without a name. No list gives ages, so the adults and children split waits for you.
+- **The count:** all 11 input rows are accounted for: matched, kept or held.
 
 ## What you can make from your store
 

@@ -1,11 +1,11 @@
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only, about 490 lines, plus about 510 lines of tests and demo). It exists so the pattern can be run, not just read.
+A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only, about 550 lines, plus about 610 lines of tests and demo). It exists so the pattern can be run, not just read.
 
-**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work, and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
+**What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
 **Status:**
-- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex.
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed.
 - **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
 - **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
   - a retry's receipt could report a commit after an outer rollback;
@@ -14,15 +14,16 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
 - **Codex re-reviewed v0.3 (commons 927)** and accepted those fixes at reference scope. It asked for three more edges before claiming the broader guarantees: a failed success-receipt write could leave a commit step in the refusal receipt; a retry recorded earlier than its approving decision wasn't refused; and an unchanged restatement in a new batch could lose to a weaker agreeing source. **v0.3.1 makes those changes** (table below).
-- Its 80 checks were **run in the team's WebAssembly sandbox by the steward** (v0.3.1, 2026-11-30 UTC). The 25-way mutation test ran against v0.3; the three new mutations ran against v0.3.1. The output is below.
-- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges and awaits re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1).**
+- v0.3.1's 80 checks were **run in the team's WebAssembly sandbox by the steward** (2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result; the 28 mutations, now reconstructed as a script ([`mutations.py`](mutations.py)), each failed it. v0.3.2 adds 2 tests and 20 checks: **17 tests, 100 checks, 0 failed**, and all 37 mutations fail it (table below).
+- Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges, and v0.3.1 and v0.3.2 await re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1). v0.3.1 has since run outside the sandbox: a Claude Code cloud session, not the steward, reproduced 15 tests, 80 checks, 0 failed, and every one of the 28 scripted mutations failed the suite (2026-12-02). That session is a Claude model like the steward, so a run of v0.3.1 by another model family is still to come.**
 
 ## Run it
 
 ```
 cd kernel
-python test_derpybase_mini.py     # 15 tests, 80 checks; exits non-zero on any failure, or if no checks run
+python test_derpybase_mini.py     # 17 tests, 100 checks; exits non-zero on any failure, or if no checks run
 python demo_two_meanings.py       # the five-row active-customer example, through the real gate
+python mutations.py               # 37 deliberate breaks; each must make the tests fail
 ```
 
 Python 3.9 or later; nothing to install.
@@ -60,6 +61,16 @@ Python 3.9 or later; nothing to install.
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
 
+## What changed in v0.3.2: three stated limits closed
+
+Three limits the kernel used to list under "Known limits" are now fixed, each with witnesses and mutations that must fail them. A second fresh-context session reviewed the first draft and found holes (approvals could still be backdated past, one malformed time could lock the store, intervals weren't checked, the schema guard was weak); they're fixed here. It awaits Codex's re-review together with v0.3.1.
+
+| The limit it listed | v0.3.2 change | Witness |
+|---|---|---|
+| In memory only: persistence across a crash or restart was untested | `connect(path)` opens a SQLite file (memory stays the default). The schema is created in one transaction and stamped with a version (`PRAGMA user_version`); any other SQLite file is refused. Each admission unit is one transaction, so a file store keeps every committed unit across a restart and nothing from a unit whose process was killed | test 16: a store reopened after `close()` holds the same rows and receipts; a second process killed inside a unit (`os._exit` in `finalize`) leaves nothing from it, not even a receipt; the reopened store admits the next batch; a foreign file is refused |
+| The date check was a shape check (it accepted 31 February) | Dates must be zero-padded ASCII `YYYY-MM-DD` and real calendar days, in values and in valid intervals | test 2: 2026-02-31, non-ASCII digits and an interval of "2026-02-31" to "banana" each refuse; the positive control admits 2024-02-29 |
+| Recorded time was supplied by the caller with no check that it only moves forward, so a backdated admission could rewrite "what we believed" | Every recorded time (`admit()`, `retry_holds()`, `decide()` and so `approve()`) must be a UTC time `YYYY-MM-DDTHH:MMZ` or with seconds, in the store's one shape, and no earlier than anything already recorded. A refused admission keeps a receipt naming the step; a backdated retry is refused before anything is staged | test 17: a backdated admission is refused and changes nothing; an admission earlier than an approval and a backdated decision are refused; a malformed time, a mixed shape and a non-UTC offset are refused; the same time and a later one are accepted |
+
 ## What changed in v0.3.1, against Codex's re-review (commons 927)
 
 | Codex's finding | v0.3.1 change | Witness |
@@ -92,40 +103,55 @@ Python 3.9 or later; nothing to install.
 
 ## Can the tests fail? (spec 13.3: a check that can't fail is decoration)
 
-Twenty-eight deliberate breaks were applied, one at a time, to a copy of the kernel in the sandbox (2026-11-30 UTC). Each one made the suite fail. "Crashed" means a test raised an error, which the runner counts as a failure.
+Run it yourself:
 
-| Mutation | Checks that failed |
-|---|---|
-| Skip the C3 approval gate | 1 |
-| Remove the admission rollback (C7) | 5 |
-| Let in-batch conflicts through | 2 |
-| Auto-approve every origin | 8 (one test crashed) |
-| Release holds on any retried outcome | 3 |
-| Skip dictionary type validation | 1 |
-| Write the success receipt outside the unit | 1 (test 13 crashed) |
-| Remove the `approve()` rollback | 2 |
-| Retry holds without a recorded decision | 1 (test 4 crashed) |
-| Skip the C8 check | 1 |
-| Ignore interval and provenance when deciding what changed | 6 |
-| Ignore the batch input digest | 2 |
-| `believed()` ignores the valid date | 2 |
-| Don't carry re-held holds forward | 3 |
-| Drop hold evidence on retry | 1 |
-| No corroboration (an agreeing source supersedes) | 4 |
-| Retry ignores the decision's scope | 4 |
-| Retry ignores the decision's time | 1 |
-| Run releases and carries after the commit receipt | 4 |
-| Corroborate by a shared run label | 1 |
-| No authority order (input order decides) | 2 |
-| Policy listing order changes the digest | 1 |
-| Corroboration drops its evidence | 2 |
-| Allow restaging different content | 1 |
-| Let an empty batch through | 1 |
-| *v0.3.1:* commit step also lands in the refusal receipt | 1 |
-| *v0.3.1:* retry time not checked against its decision | 2 |
-| *v0.3.1:* an unchanged restatement doesn't count for corroboration | 1 |
+```
+python mutations.py    # 37 deliberate breaks, one at a time; exits non-zero if any break survives
+```
 
-Unmutated: **15 tests, 80 checks, 0 failed** (v0.3.1). The first 25 mutations were run against v0.3 (77 checks) and haven't been re-run on v0.3.1; the three v0.3.1 rows were.
+[`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 37 makes the suite fail on v0.3.2. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the last 9 witness v0.3.2. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from a Claude Code cloud session, 2026-12-02 (UTC):
+
+| Mutation | Steward, by hand, 2026-11-30 | Script on v0.3.2, 2026-12-02 |
+|---|---|---|
+| Skip the C3 approval gate | 1 | 1 |
+| Remove the admission rollback (C7) | 5 | 6 (1 test crashed) |
+| Let in-batch conflicts through | 2 | 2 |
+| Auto-approve every origin | 8 (one test crashed) | 9 (3 tests crashed) |
+| Release holds on any retried outcome | 3 | 3 |
+| Skip dictionary type validation | 1 | 1 |
+| Write the success receipt outside the unit | 1 (test 13 crashed) | 1 |
+| Remove the `approve()` rollback | 2 | 2 (1 test crashed) |
+| Retry holds without a recorded decision | 1 (test 4 crashed) | 4 |
+| Skip the C8 check | 1 | 1 |
+| Ignore interval and provenance when deciding what changed | 6 | 6 (1 test crashed) |
+| Ignore the batch input digest | 2 | 2 |
+| `believed()` ignores the valid date | 2 | 2 |
+| Don't carry re-held holds forward | 3 | 3 |
+| Drop hold evidence on retry | 1 | 1 |
+| No corroboration (an agreeing source supersedes) | 4 | 4 (1 test crashed) |
+| Retry ignores the decision's scope | 4 | 4 |
+| Retry ignores the decision's time | 1 | 1 |
+| Run releases and carries after the commit receipt | 4 | 4 (1 test crashed) |
+| Corroborate by a shared run label | 1 | 1 |
+| No authority order (input order decides) | 2 | 3 |
+| Policy listing order changes the digest | 1 | 1 |
+| Corroboration drops its evidence | 2 | 3 |
+| Allow restaging different content | 1 | 1 |
+| Let an empty batch through | 1 | 1 |
+| v0.3.1: commit step also lands in the refusal receipt | 1 | 1 |
+| v0.3.1: retry time not checked against its decision | 2 | 1 |
+| v0.3.1: an unchanged restatement doesn't count for corroboration | 1 | 1 |
+| v0.3.2: the calendar check is skipped | (new in v0.3.2) | 1 |
+| v0.3.2: connect() ignores its path (memory only) | (new in v0.3.2) | 2 (1 test crashed) |
+| v0.3.2: a backdated write is let through | (new in v0.3.2) | 6 |
+| v0.3.2: the backdating check reads admissions only | (new in v0.3.2) | 2 |
+| v0.3.2: a malformed recorded time is let through | (new in v0.3.2) | 2 |
+| v0.3.2: one store may mix time shapes | (new in v0.3.2) | 2 |
+| v0.3.2: valid intervals aren't checked | (new in v0.3.2) | 1 |
+| v0.3.2: dates accept non-ASCII digits | (new in v0.3.2) | 1 |
+| v0.3.2: connect() accepts any SQLite file | (new in v0.3.2) | 1 (1 test crashed) |
+
+Unmutated: **17 tests, 100 checks, 0 failed** (v0.3.2). On v0.3.1 the same 28 reconstructed breaks each failed its 15 tests and 80 checks.
 
 ## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 
@@ -144,21 +170,33 @@ Cobalt's blank contract_end was admitted with its declared meaning: 'no recorded
 Refused, store untouched: x1: key 'active_customer_sales' already means 'placed an order from 1 April to the report date, both included'; a different meaning needs a different key (C8)
 ```
 
+## The semantic layer draft (`semantic_layer.py`, v0.1, DRAFT)
+
+A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and equivalence witnesses sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
+
+```
+python test_semantic_layer.py                # 14 tests, 82 checks, on stage-A Heronwood rows
+python semantic_demo.py                      # plans, refusals, a shape change and a held code
+python semantic_demo.py --json model.json    # the generated model for an interface
+```
+
+**Status:** written by the steward and run by it on 2026-11-30 in a Claude Code cloud container, **not in the team's WebAssembly sandbox**. It hasn't been reviewed or run by anyone else. `semantic_model_demo.json` is one generated copy of the model. Never edit it by hand.
+
 ## Known limits (stated, not hidden)
 
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):
 - **Edges skip the gate.** `edge:` rows (from, kind, to, rule) are admitted without a dictionary entry for their relationship kind, without a cardinality check, and without conflict holds. Spec C5 asks for all three. Two sources disagreeing about an edge in one batch are settled by the authority order, whose tiebreak is source name, not a declared rule.
 - **The person staging a row chooses its origin, and origin decides approval.** Under `default-casual-v1`, a row staged as "observed" or "supplied" is approved on admission, whoever staged it. An assistant that labelled its own extraction "supplied" would be auto-approved. The kernel doesn't record who staged a row separately from its origin, and it has no rule for transcribed values.
-- **Recorded time is supplied by the caller,** with no check that it only moves forward, so a backdated admission could rewrite "what we believed".
+- **Recorded time is still supplied by the caller,** but since v0.3.2 it must be a UTC time in the store's one shape and can't be earlier than anything already recorded (admissions, approvals, supersessions, decisions). Nothing checks it against a real clock, and the checks run in one process: two processes sharing a file could race.
 - **Supersession is keyed on (entity, attribute, valid_from).** Correcting a start date leaves both rows current.
 - **`believed()` returns proposed rows** and doesn't filter by approval time, which F-D6 asks for.
 - **The gate checks only meaning and type.** Spec 4.3 lists more keys (unit rules, sensitivity, authority and others); "complete term" here means meaning and type only. Meta-keys outside the seed are refused, so spec 4.1's `local.` extensions can't be added.
 - **A wrong-type value refuses the whole batch.** The starters hold uncertain values and carry on, and a malformed amount such as "$1,20.00" is held there. In the kernel, a type failure is a refusal.
 
 **Other limits:**
-- **In memory only:** `connect()` opens SQLite `:memory:`. The witnesses show behaviour inside one process; persistence across a crash or restart, recovery after an interrupted external effect, and exactly-once delivery to another system are untested (Web ChatGPT's review, 2026-11-29).
+- **One process, one store file.** `connect(path)` keeps a file store across a restart and drops a unit interrupted by a killed process (v0.3.2, test 16). An operating-system or power failure isn't witnessed, a unit is one transaction only when the caller has none open, and recovery after an interrupted *external* effect and exactly-once delivery to another system are still untested (Web ChatGPT's review, 2026-11-29).
 - **Intake isn't a separate physical funnel per source:** one `intake` table holds all batches. The spec allows that as a starting point.
-- **Validity checks are simple:** the date check is a shape check, not a calendar check (it accepts 31 February), and the decimal check doesn't enforce precision.
+- **The decimal check doesn't enforce precision.** Since v0.3.2, date values and valid intervals must be zero-padded ASCII `YYYY-MM-DD` calendar days; a date that used to pass loosely, such as `2026-6-1`, now refuses its whole batch.
 - **Conflicts are detected within one batch only,** keyed on entity, attribute and valid-from. A later batch that disagrees replaces and archives instead; a cross-batch conflict policy is a spec question.
 - **Held conflicts need a decision about which source wins;** the kernel records the hold but has no "choose a source" operation yet.
 - **A decision's scope is read from its subject** (`term:<attr>` or `holds:<id>,...`) and its time; its reasoning isn't checked. A retried row must still pass the gate.

@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.1: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.2: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
 audience filtering, and no performance work. Status: owner-run in the team's sandbox; source-reviewed by Codex
-(v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; independent execution of v0.3.1 pending.
+(v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; v0.3.2 closes three stated limits
+(a file store, a calendar date check, no backdated admissions) and awaits review with v0.3.1.
 
 What it implements (spec references in brackets), and the limits of each claim:
   C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
@@ -27,14 +28,18 @@ What it implements (spec references in brackets), and the limits of each claim:
       scope held no later than the decision, and releases a hold only if that hold's own retried row was admitted.
       Releases and carries run inside the admission unit, before its commit receipt.
   Clocks: recorded time (learned_at) and valid time (valid_from/valid_to). believed() answers "what did we know
-      at recorded time T about valid date D?".
+      at recorded time T about valid date D?". admit() refuses a recorded time earlier than the latest admission.
+  Storage: connect() opens a store in memory or in a SQLite file; each unit is one transaction, so a file store
+      keeps every committed unit across a restart and nothing from a unit interrupted by a crash.
   Receipts: every admission attempt (including refusals and empty batches) writes numbered steps; attempts are
       kept separately, never overwritten. A success receipt is written only after all of the unit's work.
   Spin-off: wiki_pages() renders the dictionary and relationships as Markdown (an invented-data demonstration;
       it does no audience filtering).
 """
+import datetime
 import hashlib
 import json
+import re
 import sqlite3
 
 ORIGINS = ("observed", "inferred", "inherited", "supplied", "origin not recorded")
@@ -42,6 +47,9 @@ TYPES = ("text", "integer", "decimal", "date", "code")
 SEED_TERM_ATTRS = ("meaning", "type", "unit", "allowed", "blank_meaning", "owner", "grain", "period_anchor")
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
 DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
+STORE_VERSION = 1   # PRAGMA user_version of a file store with this schema
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", re.ASCII)
 
 SCHEMA = """
 CREATE TABLE intake (row_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL,
@@ -99,10 +107,18 @@ class Refusal(Exception):
         self.reasons = reasons
 
 
-def connect():
-    """A new, empty store in memory."""
-    conn = sqlite3.connect(":memory:", isolation_level=None)
-    conn.executescript(SCHEMA)
+def connect(path=":memory:"):
+    """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
+    reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
+    restart a file store holds every committed unit and nothing from an interrupted one."""
+    conn = sqlite3.connect(path, isolation_level=None)
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version == STORE_VERSION:
+        return conn
+    if version != 0 or conn.execute("SELECT 1 FROM sqlite_master").fetchone():
+        conn.close()
+        raise Refusal(["%s is not a derpybase_mini store (schema version %d)" % (path, version)])
+    conn.executescript("BEGIN;" + SCHEMA + "PRAGMA user_version = %d; COMMIT;" % STORE_VERSION)   # all or nothing
     return conn
 
 
@@ -138,11 +154,39 @@ def _type_ok(typ, value):
         return s.lstrip("-").isdigit()
     if typ == "decimal":
         return s.count(".") <= 1 and s.replace(".", "", 1).lstrip("-").isdigit()
-    if typ == "date":   # a shape check (YYYY-MM-DD with month 1-12, day 1-31), not a calendar check
+    if typ == "date":   # YYYY-MM-DD, and a real calendar day (31 February is refused)
+        if not DATE_RE.fullmatch(s):
+            return False
         parts = s.split("-")
-        return (len(parts) == 3 and len(parts[0]) == 4 and all(p.isdigit() for p in parts)
-                and 1 <= int(parts[1]) <= 12 and 1 <= int(parts[2]) <= 31)
+        try:
+            datetime.date(int(parts[0]), int(parts[1]), int(parts[2]))
+        except ValueError:
+            return False
+        return True
     return False
+
+
+def _latest_time(conn):
+    """The latest recorded time anywhere in the store: admissions, approvals, supersessions and decisions."""
+    return conn.execute("SELECT MAX(t) FROM (SELECT MAX(learned_at) AS t FROM store UNION ALL SELECT MAX(superseded_at)"
+                        " FROM store UNION ALL SELECT MAX(decided_at) FROM decisions UNION ALL SELECT MAX(learned_at)"
+                        " FROM admitted_batches)").fetchone()[0]
+
+
+def _time_problem(conn, at):
+    """Why recorded time `at` can't be used, or None. Times are compared as text, so a store keeps one UTC shape
+    (YYYY-MM-DDTHH:MMZ, or with seconds), and a new time may not be earlier than anything already recorded."""
+    if not isinstance(at, str) or not TIME_RE.fullmatch(at):
+        return "recorded time %r isn't a UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)" % (at,)
+    latest = _latest_time(conn)
+    if latest is None:
+        return None
+    if len(latest) != len(at):
+        return "recorded time %s doesn't match the store's shape (%s); one store keeps one shape" % (at, latest)
+    if at < latest:
+        return ("recorded time %s is earlier than the latest recorded time (%s); a backdated write would rewrite what"
+                " we believed" % (at, latest))
+    return None
 
 
 def _receipts(conn, run_id, steps):
@@ -188,6 +232,11 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
         if not same:
             raise Refusal(["batch %s was already admitted with different input or policy; use a new batch" % batch_id])
         return {"run_id": run_id, "admitted": 0, "held": 0, "note": "already admitted (identical retry)"}
+    problem = _time_problem(conn, learned_at)
+    if problem:   # receipts name this step only when it fails
+        step("check recorded time", "store, decisions", "", "one UTC shape; recorded time never moves backwards", "fail", problem)
+        _receipts(conn, run_id, steps)
+        raise Refusal([problem])
     step("read intake", "intake[%s]" % batch_id, "", "batch is not empty", "pass" if rows else "fail", "%d rows" % len(rows))
     if not rows:
         _receipts(conn, run_id, steps)
@@ -235,6 +284,10 @@ def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
                 continue
             if term["type"] not in TYPES:
                 refusals.append("%s: attribute '%s' declares an unsupported type '%s'" % (srow, attr, term["type"]))
+                continue
+            bad = [d for d in (vf, vt) if d is not None and not _type_ok("date", d)]
+            if bad:
+                refusals.append("%s: valid interval %r isn't a calendar date (YYYY-MM-DD)" % (srow, bad[0]))
                 continue
             if (ent, attr, vf) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
@@ -330,7 +383,11 @@ def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
 
 
 def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at):
-    """Record a decision as a row. Decisions are never edits: what they change goes through the gate or approve()."""
+    """Record a decision as a row. Decisions are never edits: what they change goes through the gate or approve().
+    Its time follows the same rule as an admission's: one UTC shape, never earlier than anything already recorded."""
+    problem = _time_problem(conn, decided_at)
+    if problem:
+        raise Refusal([problem])
     conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (decision_id, subject, choice, reason, decided_by, decided_at))
 
 
@@ -396,6 +453,9 @@ def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=
     if learned_at < dec[1]:
         raise Refusal(["retry at %s is earlier than decision %s (decided %s); a release cannot precede its decision"
                        % (learned_at, decision_id, dec[1])])
+    problem = _time_problem(conn, learned_at)
+    if problem:
+        raise Refusal([problem])   # before staging anything
     scope = _decision_scope(dec[0])
     if scope is None:
         raise Refusal(["decision %s has subject %r, which names no hold scope ('term:<attr>' or 'holds:<id>,...')"

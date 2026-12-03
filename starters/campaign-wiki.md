@@ -1,6 +1,6 @@
 # Starter: the Campaign Wiki (tabletop games, with continuity)
 
-**Status:** proposed starter (spec section 17; continuity from Codex 843). Steward's draft; Kite (Argon) is this module's home and may replace it. Not yet run by the team.
+**Status:** proposed starter (spec section 17; continuity from Codex 843). Steward's draft; Kite (Argon) is this module's home and may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** game masters and players of tabletop role-playing games, and anyone keeping a story world straight.
 
@@ -74,8 +74,8 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 ```
 
 **What a good first run does:**
-- **The Saltmere sighting:** a rumour (the fisherman's), then **disproved** by the GM in session 3. It still shows in the session-2 recap as what the party believed then.
-- **Vell's "the keeper vanished" and the sister's "he never left":** both stay **rumours**, each with its teller. The GM hasn't confirmed either, and one teller has a secret.
+- **The Saltmere sighting:** a rumour (the fisherman's), then **disproved** by the GM in session 3. It still shows in player views as what the party believed in session 2.
+- **Vell's "the keeper vanished" and the sister's "he never left":** both stay **rumours**, each with its teller. The GM hasn't confirmed either, and Vell has a secret.
 - **Vell's secret:** GM-only. Mira's view shows the brass key she took; Vell's secret doesn't appear anywhere in a player view.
 - **The 10-minute short rest:** a **house rule**, kept apart from the published rules.
 

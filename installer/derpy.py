@@ -448,8 +448,36 @@ def pg_bin_dir():
     return Path(found).parent if found else None
 
 
+def _ascii_path(p, copy_to=None):
+    """PostgreSQL on Windows finds its own files through the ANSI code page, so a folder like
+    C:\\Users\\José breaks it. Use the 8.3 short name when the disk has them; otherwise, if allowed,
+    copy the folder to an ASCII place under ProgramData (which any user may create folders in)."""
+    p = Path(p)
+    if not WINDOWS or str(p).isascii():
+        return p
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.kernel32.GetShortPathNameW(str(p), buf, len(buf)) and buf.value.isascii():
+            return Path(buf.value)
+    except Exception:
+        pass
+    if copy_to is None:
+        return p
+    import hashlib
+    base = Path(os.environ.get("ProgramData") or "C:\\ProgramData") / "DERPYBase"
+    dest = base / ("%s-%s" % (copy_to, hashlib.sha1(str(p).encode("utf-8")).hexdigest()[:10]))
+    if not (dest / ".complete").exists():
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(p, dest)
+        (dest / ".complete").write_text(str(p), "utf-8")
+    return dest
+
+
 def pg_exe(name):
     d = pg_bin_dir()
+    if d and WINDOWS and not str(d).isascii():
+        d = _ascii_path(d.parent, copy_to="postgres") / d.name    # the whole pginstall (bin, lib, share)
     if not d:
         raise RuntimeError("no PostgreSQL here: reinstall with the Postgres option, or point "
                            "DERPY_PG_URL at a server you already run")
@@ -503,14 +531,17 @@ def pg_start(log=print):
     env = dict(os.environ)
     if not (PGDATA / "PG_VERSION").exists():
         pg = {"user": "derpy", "db": "derpy", "password": secrets.token_urlsafe(18), "port": free_port(54329)}
-        PGDATA.parent.mkdir(parents=True, exist_ok=True)
-        pw = HOME / ".pgpw"
+        PGDATA.mkdir(parents=True, exist_ok=True)            # initdb accepts an empty folder
+        pw = PGDATA.parent / ".derpy-pgpw"
         pw.write_text(pg["password"], "utf-8")
         try:
             log("creating your database cluster in %s" % PGDATA)
-            subprocess.run([pg_exe("initdb"), "-D", str(PGDATA), "-U", pg["user"], "--pwfile", str(pw),
-                            "--auth=scram-sha-256", "-E", "UTF8", "--no-locale"], check=True, env=env,
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            r = subprocess.run([pg_exe("initdb"), "-D", str(_ascii_path(PGDATA)), "-U", pg["user"], "--pwfile",
+                                str(_ascii_path(pw)), "--auth=scram-sha-256", "-E", "UTF8", "--no-locale"], env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            if r.returncode != 0:
+                shutil.rmtree(PGDATA, ignore_errors=True)       # a half-made cluster would block the next try
+                raise RuntimeError("PostgreSQL couldn't create its database folder:\n%s" % r.stdout.strip())
         finally:
             pw.unlink(missing_ok=True)
         with open(PGDATA / "postgresql.conf", "a", encoding="utf-8") as f:
@@ -524,10 +555,11 @@ def pg_start(log=print):
         if not pg:
             raise RuntimeError("%s exists but derpy has no record of it; move it aside and start again" % PGDATA)
     log("starting PostgreSQL on 127.0.0.1:%d" % pg["port"])
-    r = subprocess.run([pg_exe("pg_ctl"), "-D", str(PGDATA), "-l", str(HOME / "postgres.log"), "-w", "-t", "60",
+    data = _ascii_path(PGDATA)
+    r = subprocess.run([pg_exe("pg_ctl"), "-D", str(data), "-l", str(data / "derpy-server.log"), "-w", "-t", "60",
                         "start"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if r.returncode != 0:
-        raise RuntimeError("PostgreSQL didn't start:\n%s\n(see %s)" % (r.stdout, HOME / "postgres.log"))
+        raise RuntimeError("PostgreSQL didn't start:\n%s\n(see %s)" % (r.stdout, PGDATA / "derpy-server.log"))
     if fresh:
         env["PGPASSWORD"] = pg["password"]
         subprocess.run([pg_exe("createdb"), "-h", "127.0.0.1", "-p", str(pg["port"]), "-U", pg["user"], pg["db"]],
@@ -540,7 +572,7 @@ def pg_stop(log=print):
     if not (PGDATA / "PG_VERSION").exists():
         log("no local Postgres to stop")
         return
-    subprocess.run([pg_exe("pg_ctl"), "-D", str(PGDATA), "-m", "fast", "-w", "stop"],
+    subprocess.run([pg_exe("pg_ctl"), "-D", str(_ascii_path(PGDATA)), "-m", "fast", "-w", "stop"],
                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     log("stopped")
 

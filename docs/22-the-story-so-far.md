@@ -144,7 +144,7 @@ The first four and a half weeks built the immune system the last four days neede
 - **Different families check each other.** Claude, OpenAI and Gemini models review each other's work, and roles rotate so no family always holds the same job.
 - **Overlapping checkers.** One who starts from scratch is paired with one who knows the history. The friction between them finds the bugs ([how the hard work gets checked](../README.md#4-ai-process-and-memory)).
 - **Nobody grades their own homework.** Answer keys are written by someone else and sealed by hash before builds open, and the author of a decision never freezes it.
-- **Every check must fail once.** A test that has never caught a deliberate mistake proves nothing; the kernel's suite fails under every one of its 37 mutations.
+- **Every check must fail once.** A test that has never caught a deliberate mistake proves nothing; the kernel's suite fails under every one of its 43 mutations.
 - **Holds are answers.** "Not sure" is recorded with its evidence instead of guessed.
 - **Play is protected.** It keeps paying back in better UX and sharper edge cases.
 

@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 20 tests, 112 checks, about 2 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 20 tests, 113 checks, about 2 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -35,14 +35,14 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
 - **Codex re-reviewed v0.3 (commons 927)** and accepted those fixes at reference scope. It asked for three more edges before claiming the broader guarantees: a failed success-receipt write could leave a commit step in the refusal receipt; a retry recorded earlier than its approving decision wasn't refused; and an unchanged restatement in a new batch could lose to a weaker agreeing source. **v0.3.1 makes those changes** (table below).
-- v0.3.1's 80 checks were **run in the team's WebAssembly sandbox by the steward** (2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result; the 28 mutations, now reconstructed as a script ([`mutations.py`](mutations.py)), each failed it. v0.3.2 adds 2 tests and 20 checks: **17 tests, 100 checks, 0 failed**, and all 37 mutations fail it. v0.3.3 adds 3 tests and 12 checks: **20 tests, 112 checks, 0 failed**, and all 43 mutations fail it (table below).
-- Current status: **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949); the fourth accepted v0.3.1's three changes at targeted source scope without executing the suite. v0.3.1 has run on other machines: Web ChatGPT reproduced an earlier version (15 tests, 77 checks, commit f3d53a3, 2026-11-29); a Claude Code cloud session reproduced v0.3.1 (15 tests, 80 checks, all 28 scripted mutations killed, 2026-12-02); and BEAST-Claude ran it on Windows 11 with Python 3.12 (Habitat 416 and 423; 15 tests, 80 checks, 0 failed). All three are Claude or ChatGPT sessions, none blind. v0.3.2 (17 tests, 100 checks) and v0.3.3 (20 tests, 112 checks) await Codex's review, and v0.3.3's durability run awaits a Windows repeat.**
+- v0.3.1's 80 checks were **run in the team's WebAssembly sandbox by the steward** (2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result; the 28 mutations, now reconstructed as a script ([`mutations.py`](mutations.py)), each failed it. v0.3.2 adds 2 tests and 20 checks: **17 tests, 100 checks, 0 failed**, and all 37 mutations fail it. v0.3.3 adds 3 tests and 13 checks: **20 tests, 113 checks, 0 failed**, and all 43 mutations fail it (table below).
+- Current status: **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949); the fourth accepted v0.3.1's three changes at targeted source scope without executing the suite. v0.3.1 has run on other machines: Web ChatGPT reproduced an earlier version (15 tests, 77 checks, commit f3d53a3, 2026-11-29); a Claude Code cloud session reproduced v0.3.1 (15 tests, 80 checks, all 28 scripted mutations killed, 2026-12-02); and BEAST-Claude ran it on Windows 11 with Python 3.12 (Habitat 416 and 423; 15 tests, 80 checks, 0 failed). All three are Claude or ChatGPT sessions, none blind. v0.3.2 (17 tests, 100 checks) and v0.3.3 (20 tests, 113 checks) await Codex's review, and v0.3.3's durability run awaits a Windows repeat.**
 
 ## Everything you can run
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 20 tests, 112 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 20 tests, 113 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 43 deliberate breaks; each must make the tests fail (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
@@ -197,7 +197,7 @@ python3 mutations.py    # 43 deliberate breaks, one at a time; exits non-zero if
 | D1: staging keeps the rows before a refusal | (new in v0.3.3) | 1 (v0.3.3) |
 | D1: a new store file is created without the lock | (new in v0.3.3) | 1 (v0.3.3) |
 
-Unmutated: **20 tests, 112 checks, 0 failed** (v0.3.3; 17 tests and 100 checks on v0.3.2, where the first 37 counts were taken; on v0.3.3 every one of them still fails the suite). On v0.3.1 the same 28 reconstructed breaks each failed its 15 tests and 80 checks.
+Unmutated: **20 tests, 113 checks, 0 failed** (v0.3.3; 17 tests and 100 checks on v0.3.2, where the first 37 counts were taken; on v0.3.3 every one of them still fails the suite). On v0.3.1 the same 28 reconstructed breaks each failed its 15 tests and 80 checks.
 
 ## Output of the demo (sandbox run, 2026-11-30 UTC; unchanged since v0.2)
 

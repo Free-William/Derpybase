@@ -1,4 +1,6 @@
 Environment: python 3.13.18, sqlite 3.53.1, platform Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39, kill_signal SIGKILL, kernel derpybase_mini v0.3.3, journal_mode delete, synchronous FULL, busy_timeout_ms 10000
-Kill trials: 300 kills (seed 20261203); 279 landed inside a write transaction (hot journal), 277 landed after a batch was staged and before its admission committed; 289 batches and 278 approvals committed in all
-Concurrent writers: 6 processes x 40 batches; 233 admissions and 233 approvals committed, 7 refused as backdated, 0 errors
+Kill trials: 300 kills (seed 20261203); 280 landed in the middle of a write (SQLite left its rollback journal, the hot journal, behind), 280 landed after a batch was staged and before its admission committed; 281 batches and 275 approvals committed in all
+Concurrent writers: 6 processes x 40 batches; 235 admissions and 235 approvals committed, 5 refused as backdated (and 0 approvals), 0 errors; 5 x 6 processes created one new file at once, all opens succeeded
+  (a backdated refusal is correct: that writer read the clock, waited for the lock, and by then another writer had recorded a later time)
+Checked after every kill and after the writers: I1 the file passes SQLite's integrity check; I2 every admitted batch has all its rows and its commit receipt; I3 nothing from a unit that didn't commit; I4 every approval is complete; I5 every staged batch is whole; I6 recorded time never moves backwards; I7 the store admits the next batch.
 0 invariant failures

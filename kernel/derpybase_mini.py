@@ -119,13 +119,27 @@ def connect(path=":memory:"):
     conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
     conn.execute("PRAGMA busy_timeout = %d" % BUSY_MS)
     conn.execute("PRAGMA synchronous = FULL")   # a committed unit is on disk before commit returns (D1)
+    if conn.execute("PRAGMA user_version").fetchone()[0] == STORE_VERSION:
+        return conn
+    conn.execute("BEGIN IMMEDIATE")   # several processes may create the same new file at once: one wins, the rest reopen
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     if version == STORE_VERSION:
+        conn.execute("COMMIT")
         return conn
     if version != 0 or conn.execute("SELECT 1 FROM sqlite_master").fetchone():
+        conn.execute("ROLLBACK")
         conn.close()
         raise Refusal(["%s is not a derpybase_mini store (schema version %d)" % (path, version)])
-    conn.executescript("BEGIN;" + SCHEMA + "PRAGMA user_version = %d; COMMIT;" % STORE_VERSION)   # all or nothing
+    try:   # all or nothing
+        for statement in SCHEMA.split(";"):
+            if statement.strip():
+                conn.execute(statement)
+        conn.execute("PRAGMA user_version = %d" % STORE_VERSION)
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        conn.close()
+        raise
     return conn
 
 

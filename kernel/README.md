@@ -1,6 +1,6 @@
 # The reference kernel: `derpybase_mini`
 
-A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it, after a crash, and when several processes write the same file ([D1, below](#what-changed-in-v033-d1-durability)).
+A small, readable, dependency-free implementation of DERPYBase's core rules, in plain Python with SQLite (standard library only). It exists so the pattern can be run, not just read. **It keeps its store in a file:** admissions, approvals, holds and receipts are still there the next time you run it. `python3 durability.py` checks the crash side for you: it kills a writer at random moments and has several processes write one file at once, then checks the store each time (300 kills and 0 problems in our last run; [D1, below](#what-changed-in-v033-d1-durability)).
 
 ## Run it in a minute
 
@@ -11,16 +11,22 @@ python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
 python3 derpybase_cli.py --store my.sqlite admit b1 2026-01-02T00:00Z     # 3 admitted, 1 held (PAUSED isn't a known status)
+python3 derpybase_cli.py --store my.sqlite show                           # Birch's name is "proposed": an AI drafted it
+python3 derpybase_cli.py --store my.sqlite show --approved                # refused (exit 2) while anything is proposed
 python3 derpybase_cli.py --store my.sqlite approve cust:birch --by you --decision D-1 --at 2026-01-03T00:00Z
-python3 derpybase_cli.py --store my.sqlite show --approved                # run it again tomorrow: the approval is still there
+python3 derpybase_cli.py --store my.sqlite show --approved                # now it works, in a new process: the approval is in the file
 ```
+
+Rows from an observed or supplied source (the CRM, the steward) are approved as they're admitted, under the default policy; rows an AI inferred stay proposed until someone approves them. Each command is its own process, so everything you see after the first line was read back from `my.sqlite`.
 
 Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b1`, `show --at 2026-01-02T00:00Z` (what the store believed then). From Python, `derpybase_mini.connect("my.sqlite")` opens the same file; `connect()` with no path is an in-memory scratch store.
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status:**
-- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line.
+**Status in one line:** the steward wrote it, Codex (another AI model) has reviewed its source three times, and v0.3.1 to v0.3.3 await the next review. The history below is the team's own record; skip it unless you want the detail.
+
+**Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
+- Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
 - **Codex reviewed v0.1 (commons 890)** and asked for fixes to receipts and `approve()` outside the atomic unit, hold-release evidence, retry identity, dictionary types, the two-clock wording, a runner that passed with zero checks, and overstated labels. v0.2 made those changes.
 - **Codex re-reviewed v0.2 (commons 894)** and accepted those fixes at reference scope. It asked for three more before calling the retry path independently checked:
   - a retry's receipt could report a commit after an outer rollback;
@@ -29,7 +35,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
   It also asked for the policy digest to ignore listing order. **v0.3 makes those changes** (tables below).
 - **Codex re-reviewed v0.3 (commons 927)** and accepted those fixes at reference scope. It asked for three more edges before claiming the broader guarantees: a failed success-receipt write could leave a commit step in the refusal receipt; a retry recorded earlier than its approving decision wasn't refused; and an unchanged restatement in a new batch could lose to a weaker agreeing source. **v0.3.1 makes those changes** (table below).
-- v0.3.1's 80 checks were **run in the team's WebAssembly sandbox by the steward** (2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result; the 28 mutations, now reconstructed as a script ([`mutations.py`](mutations.py)), each failed it. v0.3.2 adds 2 tests and 20 checks: **17 tests, 100 checks, 0 failed**, and all 37 mutations fail it. v0.3.3 adds 3 tests and 12 checks: **20 tests, 112 checks, 0 failed**, and all 42 mutations fail it (table below).
+- v0.3.1's 80 checks were **run in the team's WebAssembly sandbox by the steward** (2026-11-30 UTC), and again in a Claude Code cloud session on 2026-12-02, with the same result; the 28 mutations, now reconstructed as a script ([`mutations.py`](mutations.py)), each failed it. v0.3.2 adds 2 tests and 20 checks: **17 tests, 100 checks, 0 failed**, and all 37 mutations fail it. v0.3.3 adds 3 tests and 12 checks: **20 tests, 112 checks, 0 failed**, and all 43 mutations fail it (table below).
 - Current status: **owner-run in the sandbox; independently source-reviewed by Codex through v0.3 (commons 927); v0.3.1 answers its three edges, and v0.3.1 to v0.3.3 await re-review. First independent execution: Web ChatGPT reports the suite reproduced 15 tests, 77 checks, 0 failed (review of commit f3d53a3, 2026-11-29, before v0.3.1). v0.3.1 has since run outside the sandbox: a Claude Code cloud session, not the steward, reproduced 15 tests, 80 checks, 0 failed, and every one of the 28 scripted mutations failed the suite (2026-12-02). That session is a Claude model like the steward, so a run of v0.3.1 by another model family is still to come.**
 
 ## Everything you can run
@@ -38,7 +44,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 cd kernel
 python3 test_derpybase_mini.py    # 20 tests, 112 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
-python3 mutations.py              # 42 deliberate breaks; each must make the tests fail (about 15 seconds)
+python3 mutations.py              # 43 deliberate breaks; each must make the tests fail (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
 python3 derpybase_cli.py --help   # the command line on a store file
 ```
@@ -85,13 +91,13 @@ The outside review that prompted this said it plainly: on `master`, the kernel k
 | Gap | v0.3.3 change | Witness |
 |---|---|---|
 | Two processes sharing a file could race: each checked recorded time, then wrote, outside one lock. On v0.3.2, 4 writers x 25 batches failed 6 operations with `database is locked` | Every public write (`stage`, `admit`, `approve`, `decide`, `retry_holds`) runs under one write lock taken up front (`BEGIN IMMEDIATE`) when the caller has no transaction open; a second writer waits up to 10 seconds (`busy_timeout`) instead of failing. A refusal still commits its receipt; a `KeyboardInterrupt` or `SystemExit` rolls the whole operation back. Inside a caller's own transaction, the caller owns commit and rollback, as before | test 19: three processes write one file at once, with no lock errors, every unit whole, and recorded time never moving backwards |
-| `retry_holds()` staged its rows and admitted them as two writes; a crash between them left rows staged | The retry stages and admits under one lock, as one transaction | no new witness (a kill between the two steps isn't targeted); test 15 still passes |
+| `retry_holds()` staged its rows and admitted them as two writes; a crash between them left rows staged | The retry stages and admits under one lock, as one transaction, so a crash between the two leaves nothing. A *refused* retry still keeps its staged rows and its refusal receipt, as any refused admission does (intake is unvalidated input) | no new witness (a kill between the two steps isn't targeted); test 15 still passes |
 | A `stage()` call refused part-way kept the rows before the refusal | Staging is all or nothing per call (a savepoint) | test 20 |
-| Durability of a commit depended on SQLite's default for the platform | A file store sets `synchronous=FULL` (with the default rollback journal: SQLite's documented durable setting), and `durability.py` records the settings it ran with | test 20 checks the setting |
-| No real kill had been witnessed | [`durability.py`](durability.py) kills a writer with SIGKILL (TerminateProcess on Windows) at random moments, notes whether the kill left a hot journal (it landed inside a write transaction), reopens the store and checks seven invariants: integrity, every admitted batch whole with its commit receipt, nothing from an uncommitted unit, every approval complete, staging whole, recorded time never backwards, and the next batch admits | test 18 (six kills per run); the long run below |
+| Durability of a commit depended on SQLite's default for the platform, and several processes creating one new store file at once could crash (`table intake already exists`) | A file store sets `synchronous=FULL` (with the default rollback journal: SQLite's documented durable setting), and `durability.py` records the settings it ran with. A new file's schema is created under the write lock, and a process that loses the race reopens the winner's store | test 20 checks the setting; test 19 has four processes create one new file at once |
+| No real kill had been witnessed | [`durability.py`](durability.py) kills a writer with SIGKILL (TerminateProcess on Windows) at random moments, notes whether the kill left a hot journal (it landed inside a write transaction), reopens the store and checks seven invariants: integrity, every admitted batch whole with its commit receipt, nothing from an uncommitted unit, every approval complete, staging whole, recorded time never backwards, and the next batch admits | test 18 (six kills per run); the long run below. **What this witnesses is atomicity under real kills, not the lock or `synchronous=FULL`:** each unit was already one savepoint, and the kill trials pass even with the lock removed and `synchronous=OFF` (a killed process leaves the OS cache intact). The lock is witnessed by test 19, the setting by test 20 |
 | Approvals made from the command line had nowhere to live | [`derpybase_cli.py`](derpybase_cli.py) runs each command on a store file through the kernel's own functions; [`examples/`](examples/) holds two small CSVs | test 20: an approval made in one process is there in the next; a refusal exits 2 |
 
-**The long run** (Claude Code cloud session, 2026-12-03 UTC; Linux, Python 3.13, SQLite 3.53, receipt in [`runs/d1-2026-12-03-cloud.json`](runs/d1-2026-12-03-cloud.json)): **300 real kills, 279 of them inside a write transaction, 0 invariant failures**, with 289 batches and 278 approvals committed between kills; and **6 processes x 40 batches on one file: 233 admissions and 233 approvals committed, 7 correctly refused as backdated (a writer's clock reading was overtaken while it waited for the lock), 0 errors.** Run it yourself with `python3 durability.py --trials 300 --writers 6 --batches 40`.
+**The long run** (Claude Code cloud session, 2026-12-03 UTC; Linux, Python 3.13, SQLite 3.53, receipt in [`runs/d1-2026-12-03-cloud.json`](runs/d1-2026-12-03-cloud.json)): **300 real kills, 280 of them in the middle of a write, 0 invariant failures**, with 281 batches and 275 approvals committed between kills; **6 processes x 40 batches on one file: 235 admissions and 235 approvals committed, 5 correctly refused as backdated (a writer's clock reading was overtaken while it waited for the lock), 0 errors**; and 5 rounds of 6 processes creating one new store file at once, every open succeeding. Run it yourself with `python3 durability.py --trials 300 --writers 6 --batches 40`.
 
 **What D1 doesn't witness:** power loss or an operating-system crash (a killed process leaves the OS page cache intact, so this harness can't drop it), disks that acknowledge a flush they didn't do, and network filesystems, where SQLite's locking is unreliable. This run is one platform, by a Claude session; a run on Windows or macOS, and by another model family, is still to come.
 
@@ -140,10 +146,10 @@ Three limits the kernel used to list under "Known limits" are now fixed, each wi
 Run it yourself:
 
 ```
-python3 mutations.py    # 42 deliberate breaks, one at a time; exits non-zero if any break survives
+python3 mutations.py    # 43 deliberate breaks, one at a time; exits non-zero if any break survives
 ```
 
-[`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 42 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 5 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):
+[`mutations.py`](mutations.py) writes each break as an exact text replacement, applies it to a copy of the kernel in a temporary folder, and runs the witness tests there. Every one of the 43 makes the suite fail on v0.3.3. "Crashed" means a test raised an error, which the runner counts as a failure; the script never counts a suite that didn't finish as a kill. The breaks are reconstructed from the ones the steward applied by hand in the sandbox on 2026-11-30 (25 against v0.3, 3 against v0.3.1); the next 9 witness v0.3.2, and the last 6 D1. Two D1 breaks (the deferred lock and no lock) are caught by a real race between processes, so they are very likely, not certain, to be caught on any one run: each was caught in 6 of 6 runs here. Those exact edits weren't recorded, so a reconstruction can break a little more or less than the original: the counts differ in 5 rows, and both are kept below. Script output from Claude Code cloud sessions (UTC):
 
 | Mutation | Steward, by hand, 2026-11-30 | Script on v0.3.2, 2026-12-02 |
 |---|---|---|
@@ -189,6 +195,7 @@ python3 mutations.py    # 42 deliberate breaks, one at a time; exits non-zero if
 | D1: a refused operation is rolled back whole (its receipt is lost) | (new in v0.3.3) | 5 (v0.3.3) |
 | D1: a file store doesn't wait for the disk | (new in v0.3.3) | 1 (v0.3.3) |
 | D1: staging keeps the rows before a refusal | (new in v0.3.3) | 1 (v0.3.3) |
+| D1: a new store file is created without the lock | (new in v0.3.3) | 1 (v0.3.3) |
 
 Unmutated: **20 tests, 112 checks, 0 failed** (v0.3.3; 17 tests and 100 checks on v0.3.2, where the first 37 counts were taken; on v0.3.3 every one of them still fails the suite). On v0.3.1 the same 28 reconstructed breaks each failed its 15 tests and 80 checks.
 

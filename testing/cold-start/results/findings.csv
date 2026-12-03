@@ -8,10 +8,10 @@ CS-AI1-06,AI1,hobbyist,chat,starters/campaign-wiki.md sample,Player characters n
 CS-AI1-07,AI1,hobbyist,chat,starters/campaign-wiki.md prompt,Narrated events had no status; 'maybe' isn't a status; 'the player view' singular,slowed,fixed,Events and GM notes are canon; maybe = rumour; one view per player character
 CS-AI1-08,AI1,hobbyist,chat,starters/campaign-wiki.md expected results,'Kept apart from the published rules' can't be checked when none are recorded,nit,open,Keep as is or drop the clause; low value
 CS-AI1-09,AI1,hobbyist,chat,"starters/README.md, honest note",'Check the receipts' undefined,nit,fixed,Says what a receipt is
-CS-AI1-10,AI1,analyst,run,"Studio, Power BI · Tableau tab, step 1","Says 'Read a .pbip/TMDL, .bim' but has no file picker",quit,routed,Follow-up PR on merged master: real import picker
-CS-AI1-11,AI1,developer,run,"Studio, 'AI builds the dashboard' box",Ignored the typed request and built its scripted plan under 'planned from your words',quit,routed,Follow-up PR on merged master: plan from the typed words
-CS-AI1-12,AI1,developer,run,"Studio, Dashboard on first open","'No tiles yet', so the hover-links GIF can't be reproduced",slowed,routed,Follow-up PR on merged master: seeded dashboard
-CS-AI1-13,AI1,developer,run,semantic-layer/ux: python studio_bridge.py,Rewrites committed studio.html and a tracked .pyc; dirty tree after one documented command,slowed,routed,"Stack merge: untrack .pyc, ignore __pycache__"
+CS-AI1-10,AI1,analyst,run,"Studio, Power BI · Tableau tab, step 1","Says 'Read a .pbip/TMDL, .bim' but has no file picker",quit,fixed,"PR 35: in-browser picker for .bim, .tmdl, .tds, .twb"
+CS-AI1-11,AI1,developer,run,"Studio, 'AI builds the dashboard' box",Ignored the typed request and built its scripted plan under 'planned from your words',quit,fixed,"PR 35: plans from the typed words, names unmatched words"
+CS-AI1-12,AI1,developer,run,"Studio, Dashboard on first open","'No tiles yet', so the hover-links GIF can't be reproduced",slowed,fixed,PR 35: starter dashboard on first open
+CS-AI1-13,AI1,developer,run,semantic-layer/ux: python studio_bridge.py,Rewrites committed studio.html and a tracked .pyc; dirty tree after one documented command,slowed,fixed,Stack merge removed the .pyc; PR 35 makes rebuilds reproducible
 CS-AI1-14,AI1,developer,run,"kernel/README.md, semantic-layer/README.md","'python' (absent on stock Ubuntu/Debian, newer Macs); 'open studio.html' is macOS-only",slowed,routed,Kernel durability work (kernel/); stack merge (semantic-layer)
 CS-AI1-15,AI1,developer,run,kernel/README.md lines 8-18,17 lines of review history before 'Run it',slowed,routed,Kernel durability work: 'Run it in a minute' under the title
 CS-AI1-16,AI1,developer,run,kernel connect(),In-memory store read as 'a toy that forgets everything on exit'; limit buried,slowed,routed,"Kernel durability work (file-backed store, D1)"
@@ -24,3 +24,10 @@ CS-AI1-22,AI1,analyst,read,README.md Start here table,"'A data professional' poi
 CS-AI1-23,AI1,all,read,README.md tower alt text; row counts,"About 130-word alt text; 22,388/21,897 vs 983 rows read as clashing (different runs, unsaid)",nit,routed,README alignment
 CS-AI1-24,AI1,developer,read,README.md team section,"'Village of 59 small local models', 'Tally the counting hedgehog' read as a vibe project to a skeptic",slowed,known limit,Will's deliberate choice for the team section; kept
 CS-AI1-25,AI1,analyst,run,Studio from GitHub,Clicking studio.html on GitHub shows 2.2 MB of source; sibling links break if one file is downloaded,stuck,routed,Installer (local launcher) and README alignment
+CS-AI1-26,AI1,analyst,run,installer: relaunch with derpy,Came up on port 8766 with a new token; the saved address stopped working with no explanation,stuck,routed,Installer work
+CS-AI1-27,AI1,analyst,run,installer: first run,"The pasted command never returns; the terminal becomes the server, unannounced",slowed,routed,Installer work
+CS-AI1-28,AI1,analyst,run,Derpy Home: Excel export,No browser download; file saved under ~/DERPYBase/exports with only an 'open folder' link,slowed,routed,Installer work
+CS-AI1-29,AI1,analyst,run,Derpy Home: approve columns,"Accepted meanings that only restate the column name, with no nudge",nit,routed,Installer work
+CS-AI1-30,AI1,analyst,run,Derpy Home tiles,"'Semantic layer', 'Funnel, gate, store, fan out', 'Singer, Airbyte and dlt', 'CSVW' meant nothing",slowed,routed,Installer work: plain subtitles
+CS-AI1-31,AI1,analyst,run,Studio AI box,A second request while one runs was silently ignored,slowed,fixed,PR 35: stops the current build and starts the new one
+CS-AI1-32,AI1,analyst,run,Studio AI box,'sales by region last quarter' built a PMPM overview with no explanation (installer bundle predates PR 35),quit,fixed,"PR 35: stops and explains (no sales term, ZIP3 not joined, month grain)"

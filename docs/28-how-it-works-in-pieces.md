@@ -13,7 +13,7 @@ All of it runs on one small kit, [`snap/kit.js`](../semantic-layer/ux/snap/kit.j
 
 One member's claims, as the store keeps them (one tall row per fact) and as people usually read them (one wide row per something). Snapping a column in is a pivot. Taking it out is an unpivot. **Turn it sideways** transposes the table, and hovering a wide cell lights the tall row it came from.
 
-A column's tabs say what its value really changes with, **measured over every claim version in the store**, not declared. Birth date changes per member, service date per claim, and paid total per version, because claims get re-sent. One row per claim has no Version socket, so Paid total won't fit, unless you snap in an **as of** date. As of picks, for each claim, the version DERPYBase believed on that day, by following the store's own `replaces` links. As of July 2024, the member's only claim shows its third version. By April 2025 it has three claims, and one of them was re-sent with $0.00 paid.
+Words differ between tools, so the page says which is which. Here, pivot is tall to wide, which is Power Query's Pivot Column; Tableau's Pivot is this page's unpivot. A column's tabs say what its value really changes with, **measured over every claim version in the store**, not declared. Birth date changes per member, service date per claim, and paid total per version, because claims get re-sent. One row per claim has no Version socket, so Paid total won't fit, unless you snap in an **as of** date. As of picks, for each claim, the version DERPYBase believed on that day, by following the store's own `replaces` links. As of July 2024, the member's only claim shows its third version. By April 2025 it has three claims, and one of them was re-sent with $0.00 paid.
 
 The check that matters: for every grain, every as-of and every column, a column the board lets you snap never needs two values in one cell. A deliberately wrong tooth is caught.
 
@@ -25,7 +25,7 @@ The same claim the [tower](../semantic-layer/ux/tall_table.html) follows: three 
 
 ## The gate: four checks, and a hold when one fails
 
-A staged value's sockets are the checks it passed in the real kernel run: it parses, it's in its domain, a blank has a declared meaning, the sources agree. The 10 holds and 3 intake holds are pieces with one socket missing. Snapping one into the store is refused with the kernel's code and reason. The fix is the decision that would release it, the same choices the Curate tab re-runs. Take the decision out and its values walk back to the holds. A test checks that each decision releases the same holds the Curate tab's gate releases. That gate is itself checked against nine real kernel runs.
+A staged value's sockets are the checks it passed in the real kernel run: it parses, it's in its domain, a blank has a declared meaning, the sources agree. The board starts where the kernel left it: the 10 holds and 3 intake holds sit in Held, each with its missing check marked in red. Dragging one into the store is refused with the kernel's code and reason. The fix is the decision that would release it, the same choices the Curate tab re-runs. Take the decision out and its values walk back to the holds. A test checks that each decision releases the same holds the Curate tab's gate releases. That gate is itself checked against nine real kernel runs.
 
 ## The two clocks
 
@@ -39,9 +39,9 @@ On **Curate**, the choices are pieces whose tabs are the kinds of hold they rele
 
 ## Evidence
 
-- `node semantic-layer/ux/snap/test_kit.js`: 53 checks in Chromium on both pages, with real drag and drop.
-- `node semantic-layer/ux/snap/mutations_kit.js`: 20 known-bad versions, one broken rule each. Every one is caught.
+- `node semantic-layer/ux/snap/test_kit.js`: 69 checks in Chromium on both pages, with real drag and drop.
+- `node semantic-layer/ux/snap/mutations_kit.js`: 29 known-bad versions, one broken rule each. Every one is caught.
 - `python semantic-layer/ux/test_snap_kit.py`: the bridge's data checks plus both of the above. The existing pipeline, tall-table and architecture tests still pass.
-- Three fresh reviews on different models are listed in the [snap README](../semantic-layer/ux/snap/README.md#the-kit-on-other-pages).
+- Three fresh reviews ran on different models: a code review, an expert walkthrough (Tableau and Power BI practitioner, and gamer), and a cold first-timer. Every in-scope finding is fixed and has a test. The list is in the [snap README](../semantic-layer/ux/snap/README.md#the-kit-on-other-pages).
 
 This is the reference kernel, not the flagship build. Nothing on these boards computes a number a new way: they rearrange rows the kernel wrote. The samples (the member, the claim) are picked by a rule in `explain_bridge.py`, never by hand.

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-03T05:02Z from commit `3d271e9` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-03T06:12Z from commit `067f404` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-d7f6f67c31c246aef3e3f7cae98492b944e3153ce862013ff8113e2566257ae9  README.md
+0c495a06627e84c6cede98f8097c3cdcbb9a09f1ebe19b356945a01b4efdbc8e  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
@@ -277,6 +277,9 @@ Try the same move with a deck after a rule change, a campaign rumour after a ses
 | Curious | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules and ways to start with your own information | 10 min |
 | Wanting to **see Studio up close** | [DERPYBase Studio in depth](docs/12-studio-in-depth.md): the road from file to dashboard, staging and curation, the semantic layer, and the Power BI and Tableau files, with every clip | 15 min |
 | Wanting to **run something** | [The reference kernel](kernel/README.md): about 550 lines of Python, 100 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting it **on your own database and BI tools** | [Modules](modules/README.md): our semantic layer on your Postgres, published live to Tableau, plus import and export ([the roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md)) | 15 min |
+| Wanting **the whole architecture in one picture** | [The hourglass and the tower](docs/17-the-whole-architecture.md), then [every row, drawn as itself](docs/18-every-row.md) | 10 min |
+| Wondering **which apps are really just rows** | [Apps made of rows](apps/rowapp/README.md): one engine and six small apps, each a folder of CSV, with a plain-prompt build beside them | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try a small example** | [Starters](starters/README.md): pick a doorway such as a field journal, a campaign wiki, a guest list or a messy spreadsheet. Work through it yourself or use the optional prompt | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from a session recap to a shared world or playable scene, plus data pipelines and applications at work | 10 min |
@@ -358,6 +361,10 @@ data/stage-a/              the flagship's input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 550 lines of Python, with witness tests
+semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
+modules/                   modules that blend with tools you run: Tableau on your database, import and export
+apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
+bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
 semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```

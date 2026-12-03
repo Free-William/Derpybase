@@ -113,7 +113,9 @@ def num(v):
 
 
 def cmp(op, a, b):
-    if isinstance(a, (int, float)) or isinstance(b, (int, float)):
+    if a == "" or b == "":   # a blank equals only a blank; it is never zero
+        a, b = str(a), str(b)
+    elif isinstance(a, (int, float)) or isinstance(b, (int, float)):
         a, b = num(a), num(b)
     else:
         a, b = str(a), str(b)

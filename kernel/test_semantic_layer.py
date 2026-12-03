@@ -419,6 +419,17 @@ def t19_review_round_one():
     check("and the rollup steps aside", r["served_by"]["form"] != "rollup")
 
 
+def t20_graph_keeps_no_result_apart_from_zero():
+    """Known-bad: a row with no eligible result must not become a zero-weight node or edge (dataviz plan, Wave 1.1)."""
+    rows = [{"a": "x", "b": "p", "m": 5.0}, {"a": "x", "b": "q", "m": None}, {"a": "y", "b": "q", "m": 0.0}]
+    g = sl._graph(rows, ["a", "b"], "m", "flow")
+    ids = {n["id"] for n in g["nodes"]}
+    check("no eligible result is counted, not drawn", g["no_eligible_result"] == 1 and ("x", "q") not in
+          {(e["source"][2:], e["target"][2:]) for e in g["edges"]})
+    check("a confirmed zero still draws its node", "a=y" in ids and "b=q" in ids)
+    check("weights add only real values", next(n for n in g["nodes"] if n["id"] == "a=x")["weight"] == 5.0)
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

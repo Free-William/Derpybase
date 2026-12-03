@@ -23,3 +23,4 @@ semantic layer engine,Cube core,open source,59606,"api-gateway, schema-compiler,
 data in and out,modules/data-io,derpybase,1780,"bring_in, dlt_bridge, io_core, readers, send_out",this repo
 data in and out,Meltano,open source,32569,src/,meltano/meltano@a34dd65
 tableau modules,"T1, T1b, T1c",derpybase,2295,"blend.py, dbconnect.py, improve.py",this repo
+work tracking,Jira front-end repository (vendor statement; not measured),commercial (stated),1000000,"front end only; a 2018 talk by an Atlassian engineer says one million lines, its summary says more than 700k",https://conffab.com/presentation/world-class-frontend-engineering-at-scale/

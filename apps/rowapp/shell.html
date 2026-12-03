@@ -19,7 +19,8 @@ header h1{font-size:20px;margin:0;line-height:1.1}header p{margin:2px 0 0;color:
 .clock input[type=range]{width:min(260px,60vw);accent-color:var(--acc)}
 .clock b{font-variant-numeric:tabular-nums}
 .layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 64px)}
-nav{border-right:1px solid var(--rule);padding:12px 8px;background:var(--panel)}
+nav{border-right:1px solid var(--rule);padding:12px 8px;background:var(--panel);position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto}
+.empty{background:var(--panel);border:1px dashed var(--rule);border-radius:8px;padding:28px;max-width:620px}.empty p{margin:0 0 12px;font-size:15px}
 nav button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:6px;cursor:pointer;min-height:40px;align-items:center}
 nav button:hover{background:var(--chip)}nav button.on{background:var(--acc);color:#fff}
 nav .sep{height:1px;background:var(--rule);margin:8px 4px}
@@ -99,7 +100,8 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chip);padding:8px;borde
 .tools select{padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);max-width:100%}
 form.new{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;font-size:14px;margin:10px 0}form.new input,form.new select{padding:8px;border:1px solid var(--rule);border-radius:6px;background:var(--bg)}
 @media print{header,nav,.drawer,.pending,.tools,.toast,.sub,main>h2{display:none!important}.layout{display:block}body{background:#fff}.paper{border:0;padding:0}}
-@media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:6px}nav button{width:auto;flex:none;gap:8px}nav .sep{display:none}.tlrow,.axis{grid-template-columns:110px 1fr}.paper{padding:18px}.clock{margin-left:0}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:6px;position:sticky;top:0;z-index:5;max-height:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}nav button{width:auto;flex:none;gap:8px;white-space:nowrap;min-height:36px;padding:6px 10px}
+header{padding:10px 14px}header p{display:none}header h1{font-size:17px}.clock{width:100%;gap:6px}.clock label{font-size:12px}main{padding:14px 12px 60px}nav .sep{display:none}.tlrow,.axis{grid-template-columns:110px 1fr}.paper{padding:18px}.clock{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 </style>
 </head>
@@ -156,7 +158,8 @@ function ev(n,e,c){if('c' in n)return n.c;if(n.n)return e[n.n]??'';
  switch(n.f){case'today':return c.today;case'days':return days(a[0],a[1]);case'coalesce':return a.find(x=>x!==''&&x!=null)??'';
   case'iff':return a[0]?a[1]:a[2];case'num':return num(a[0]);case'hours':{const f=v=>Date.parse((String(v).includes('T')?String(v).slice(0,16):String(v).slice(0,10)+'T00:00')+':00Z');const x=f(a[0]),y=f(a[1]);return isNaN(x)||isNaN(y)?'':Math.round((y-x)/36e5*10)/10}
   case'concat':return a.map(x=>typeof x=='boolean'?String(x):x).join('');case'get':return(c.ents[a[0]]||{})[a[1]]??'';case'since':return(e._meta&&e._meta[a[0]]&&e._meta[a[0]].learned_at)||'';case'out':return((c.outgoing[e.id]||[]).find(l=>l.kind==a[0])||{}).to??'';
-  case'count_out':return(c.outgoing[e.id]||[]).filter(l=>l.kind==a[0]&&(a.length<3||String((c.ents[l.to]||{})[a[1]]??'')==String(a[2]))).length}
+  case'count_out':{const f=x=>typeof x=='boolean'?String(x):String(x);return(c.outgoing[e.id]||[]).filter(l=>l.kind==a[0]&&(a.length<3||f((c.ents[l.to]||{})[a[1]]??'')==f(a[2]))).length}
+  case'month':{const t=realDate(a[0]);return isNaN(t)?'':['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][new Date(t).getUTCMonth()]+' '+new Date(t).getUTCFullYear()}}
  const kids=(c.incoming[e.id+'|'+a[0]]||[]).map(s=>c.ents[s]).filter(Boolean);
  if(n.f=='incoming')return kids.length;
  if(n.f=='count_in')return kids.filter(x=>a.length<3||String(x[a[1]]??'')==String(a[2])).length;
@@ -180,7 +183,8 @@ function stateAt(t,withPending=true){const ents={},edges={},maybe={};   /* maybe
  return ctx}
 let S=stateAt(T);
 const label=a=>(DATA.computed.find(c=>c.name==a)||{}).label||(DIC[a]?.meaning?a.replace(/_/g,' '):a.replace(/_/g,' '));
-const nameOf=id=>{const e=S.ents[id];return e?(e.title||e.name||(e.text&&(e.text.length>64?e.text.slice(0,62)+'…':e.text))||id):id};
+const short=t=>t&&(t.length>64?t.slice(0,62)+'…':t);
+const nameOf=id=>{const e=S.ents[id];return e?(e.title||e.name||short(e.text)||short(e.note)||id):id};
 const fmt=v=>Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const show=(a,v)=>{if(v===''||v==null)return'';if(typeof v=='number')return fmt(v);if(['decimal','integer'].includes(DIC[a]?.type)&&/^-?\d+(\.\d+)?$/.test(v))return fmt(+v);const e=S.ents[v];return e?(e.title||e.name||v):v};
 const allowed=a=>(DIC[a]?.allowed||'').split('|').map(s=>s.trim()).filter(Boolean);
@@ -190,7 +194,8 @@ const opt=(v,key)=>Object.fromEntries((v.extra||'').split(';').filter(Boolean).m
 /* ---- every element can carry its own small picture: a tone per state, a history strip (~attr), a meter (%field) ---- */
 const tone=(a,val,list)=>{const i=(list||allowed(a)).indexOf(val);return i>=0&&i<8?`var(--s${i+1})`:'var(--soft)'};
 const legend=(a,vals,list)=>`<div class="legend">${vals.map(x=>`<span><i style="background:${tone(a,x,list)}"></i>${esc(x)}</span>`).join('')}</div>`;
-function hist(id,a){const out=[];for(const r of DATA.store)if(r.entity==id&&r.attr==a&&r.learned_at<=T&&(!out.length||out[out.length-1].v!=r.value))out.push({v:r.value??'',t:r.learned_at});return out}
+/* what really happened: proposals (an AI's guess, say) aren't moves until someone approves them */
+function hist(id,a){const out=[];for(const r of DATA.store)if(r.entity==id&&r.attr==a&&r.learned_at<=T&&r.approval!='proposed'&&(!out.length||out[out.length-1].v!=r.value))out.push({v:r.value??'',t:r.learned_at});return out}
 const ms=t=>Date.parse(t.length>10?t.replace(/Z?$/,'Z'):t+'T00:00Z');
 function cell(e,c){if(c[0]=='~'){const a=c.slice(1),h=hist(e.id,a);if(!h.length)return'';const end=ms(T),t0=ms(h[0].t),span=Math.max(1,end-t0);
   return `<span class="strip" role="img" aria-label="${esc(label(a))}: ${esc(h.map(x=>x.v).join(', then '))}">${h.map((x,i)=>`<i style="flex:${Math.max(.04,((h[i+1]?ms(h[i+1].t):end)-ms(x.t))/span)};background:${tone(a,x.v)}" title="${esc(x.v)} from ${esc(x.t.slice(0,10))}"></i>`).join('')}</span>`}
@@ -276,10 +281,12 @@ doc(v){const d=DATA.docs[opt(v,'doc')];if(!d)return'<p class="sub">This pack has
 trend(v){return `<div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div><p class="sub" style="margin-top:6px">${esc(opt(v,'measure')?'Sum of '+label(opt(v,'measure')):'Count')} at each recorded time, recomputed from the rows as they stood then. The dot is the time on the slider.</p>`}
 };
 const DOCSUB={};
+/* nothing to show yet: say what would fill it and offer the first step (a pack can say it in its own words: extra empty=...) */
+function emptyView(v){const ks=v.entity_kind.split('|');return `<div class="empty"><p>${esc(opt(v,'empty')||`Nothing here yet. Add a ${ks[0]} and this fills in.`)}</p>${T==TIMES[TIMES.length-1]?ks.map(k=>`<button class="btn" data-new="${esc(v.id)}" data-kind="${esc(k)}">+ New ${esc(k)}</button>`).join(' '):''}</div>`}
 function axis(t0,t1,years){const n=innerWidth<600?3:6,ticks=[...Array(n+1)].map((_,i)=>t0+(t1-t0)*i/n);return `<div class="axis"><span></span><div>${ticks.map((t,i)=>`<span style="left:${i/n*100}%${i==0?';transform:none':i==n?';transform:translateX(-100%)':''}">${new Date(t).toISOString().slice(0,years?7:10).slice(years?0:5)}</span>`).join('')}</div></div>`}
 const newBtn=v=>T==TIMES[TIMES.length-1]&&!v.entity_kind.includes('|')?`<button class="btn ghost" data-new="${esc(v.id)}">+ New ${esc(v.entity_kind)}</button>`:'';
 function drawFlow(v){const s=$('svg');if(!s)return;const g=v.group_by,dom=allowed(g),paths=ofKind(v).map(e=>hist(e.id,g).map(x=>x.v).filter(x=>dom.includes(x)));
- const L={},thru={},here={};for(const p of paths){p.forEach((x,i)=>{if(p.indexOf(x)==i)thru[x]=(thru[x]||0)+1;if(i&&dom.indexOf(p[i-1])<dom.indexOf(x))L[p[i-1]+'|'+x]=(L[p[i-1]+'|'+x]||0)+1});if(p.length)here[p[p.length-1]]=(here[p[p.length-1]]||0)+1}
+ const L={},thru={},here={};for(const p of paths){const seen=new Set();p.forEach((x,i)=>{if(p.indexOf(x)==i)thru[x]=(thru[x]||0)+1;const k=p[i-1]+'|'+x;if(i&&dom.indexOf(p[i-1])<dom.indexOf(x)&&!seen.has(k)){seen.add(k);L[k]=(L[k]||0)+1}});   /* each item counts once per band, as it does per state */if(p.length)here[p[p.length-1]]=(here[p[p.length-1]]||0)+1}
  const links=Object.entries(L).map(([k,n])=>{const[a,b]=k.split('|');return{a,b,n}}),nodes=dom.filter(x=>thru[x]),depth={};
  for(const x of nodes)depth[x]=Math.max(0,...links.filter(l=>l.b==x).map(l=>depth[l.a]+1));const D=Math.max(...Object.values(depth),1);
  for(const x of nodes)if(depth[x]&&!links.some(l=>l.a==x))depth[x]=D;   /* where things end up shares the last column */
@@ -303,7 +310,7 @@ function drawTrend(v){const s=$('svg');if(!s)return;const pts=trendData(v);const
  s.onmousemove=e=>{const i=e.target.dataset?.i;const tip=$('tip');if(i==null){tip.style.display='none';return}tip.style.display='block';tip.textContent=pts[i].t.replace('T',' ')+': '+pts[i].y;tip.style.left=Math.min(x(+i)+8,W-140)+'px';tip.style.top=y(pts[i].y)-30+'px'};
  s.onmouseleave=()=>$('tip').style.display='none'};draw();new ResizeObserver(draw).observe(s)}
 const B={
-_feed(){const rows=DATA.store.filter(r=>r.learned_at<=T&&!r.entity.startsWith('edge:')).sort((a,b)=>b.learned_at.localeCompare(a.learned_at)||b.id-a.id).slice(0,80);
+_feed(){const quiet=(APP.quiet_sources||'').split('|').filter(Boolean);const rows=DATA.store.filter(r=>r.learned_at<=T&&!r.entity.startsWith('edge:')&&!quiet.includes(r.source)).sort((a,b)=>b.learned_at.localeCompare(a.learned_at)||b.id-a.id).slice(0,80);
  return `<ul class="feed">${rows.map(r=>`<li><b data-e="${esc(r.entity)}" style="cursor:pointer">${esc(nameOf(r.entity))}</b>: ${esc(label(r.attr))} → ${esc(show(r.attr,r.value))} <span class="meta" style="display:inline-flex"><span class="pill">${esc(r.source)}</span><span class="pill">${esc(r.origin)}</span>${r.approval=='proposed'?'<span class="pill prop">proposed</span>':''}<span>${esc(r.learned_at.replace('T',' '))}</span></span></li>`).join('')}</ul>`},
 _holds(){const hs=DATA.holds.filter(h=>h.held_at<=T);if(!hs.length)return'<p class="sub">Nothing held at this point in time.</p>';
  return `<p class="sub">Held rows never reached the store. Each waits for a decision, with its reason and source row.</p><table><thead><tr><th>Code</th><th>Item</th><th>Field</th><th>Value</th><th>Reason</th><th>Source row</th></tr></thead><tbody>${hs.map(h=>`<tr class="click" data-e="${esc(h.entity)}"><td><span class="pill held">${esc(h.code)}</span></td><td>${esc(nameOf(h.entity))}</td><td>${esc(label(h.attr))}</td><td>${esc(h.value)}</td><td>${esc(h.reason)}</td><td>${esc(h.source_row)}</td></tr>`).join('')}</tbody></table>`},
@@ -313,13 +320,14 @@ _dict(){return `<p class="sub">The gate. A value enters only if its field is def
 _receipts(){return `<p class="sub">Every batch crossed the kernel's gate as one all-or-nothing unit. ${DATA.batches.length} batches.</p><table><thead><tr><th>Batch</th><th>Learned</th><th class="n">Admitted</th><th class="n">Held</th></tr></thead><tbody>${DATA.batches.map(b=>`<tr><td>${esc(b.batch)}</td><td>${esc(b.learned_at.replace('T',' '))}</td><td class="n">${b.admitted}</td><td class="n">${b.held}</td></tr>`).join('')}</tbody></table>`}
 };
 function rerender(){S=stateAt(T);nav();const v=DATA.views.find(x=>x.id==VIEW);const m=$('main');
- if(v){m.innerHTML=`<h2>${esc(v.label)}</h2>`+(R[v.kind]?R[v.kind](v):`<p>Unknown view kind ${esc(v.kind)}</p>`);if(v.kind=='trend')drawTrend(v);if(v.kind=='flow')drawFlow(v);
+ if(v){const none=!ofKind(v).length&&v.kind!='doc'||v.kind=='doc'&&!ofKind(v).some(e=>(DATA.docs[opt(v,'doc')]?.subjects||{})[e.id]);
+  m.innerHTML=`<h2>${esc(v.label)}</h2>`+(none?emptyView(v):R[v.kind]?R[v.kind](v):`<p>Unknown view kind ${esc(v.kind)}</p>`);if(v.kind=='trend')drawTrend(v);if(v.kind=='flow')drawFlow(v);
   const ds=$('docsub');if(ds){ds.onchange=()=>{DOCSUB[v.id]=ds.value;rerender()};$('doccopy').onclick=()=>navigator.clipboard?.writeText($('paper').innerText).then(()=>toast('Copied'),()=>toast('Copy was blocked; select the text instead'))}}
  else{const b=builtins.find(x=>x.id==VIEW);m.innerHTML=`<h2>${b.label}</h2>`+B[VIEW]()}
  const q=$('q');if(q){q.oninput=()=>{SORT.q=q.value;const pos=q.selectionStart;rerender();const n=$('q');n.focus();n.setSelectionRange(pos,pos)}}
  if($('drawer').classList.contains('open'))openD($('drawer').dataset.e)}
 $('main').addEventListener('click',e=>{const th=e.target.closest('th[data-sort]');if(th){const c=th.dataset.sort,cur=SORT[VIEW];SORT[VIEW]={c,d:cur&&cur.c==c?-cur.d:1};rerender();return}
- const nb=e.target.closest('[data-new]');if(nb){newForm(DATA.views.find(x=>x.id==nb.dataset.new));return}
+ const nb=e.target.closest('[data-new]');if(nb){newForm(DATA.views.find(x=>x.id==nb.dataset.new),nb.dataset.kind);return}
  const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)});
 $('main').addEventListener('keydown',e=>{if(e.key=='Enter'){const t=e.target.closest('[data-e]');if(t)openD(t.dataset.e)}});
 let DRAG=null;$('main').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(c){DRAG=c.dataset.e;e.dataTransfer.setData('text/plain',DRAG)}});
@@ -331,7 +339,8 @@ $('main').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!D
 
 /* ---- a new item: the view's own stored fields, each through the gate, saved as one change ---- */
 const input=(id,a,val)=>allowed(a).length?`<select id="${id}" aria-label="${esc(label(a))}">${DIC[a].blank_meaning||!val?'<option value=""></option>':''}${allowed(a).map(x=>`<option ${x==val?'selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="${id}" aria-label="${esc(label(a))}" value="${esc(val??'')}" ${DIC[a]?.type=='date'?'type="date"':''}>`;
-function newForm(v){const k=v.entity_kind,fs=[...new Set([...(v.columns||'').split('|').map(bare),v.group_by].filter(a=>a&&DIC[a]&&a!='kind'))];const d=$('drawer');d.dataset.e='';
+function newForm(v0,kind){const k=kind||v0.entity_kind,v=DATA.views.find(x=>x.entity_kind==k&&x.kind=='table'&&x.columns)||v0,
+ fs=[...new Set([...(v.columns||'name|title|org').split('|').map(bare),v.group_by,v0.group_by,opt(v0,'start'),opt(v0,'end')].filter(a=>a&&DIC[a]&&a!='kind'))];const d=$('drawer');d.dataset.e='';
  $('dbody').innerHTML=`<p class="sub">new ${esc(k)}</p><h2>New ${esc(k)}</h2><form class="new" id="nf">${fs.map((a,i)=>`<label for="nf${i}">${esc(label(a))}</label>${input('nf'+i,a,a==v.group_by||DATA.rules.some(r=>r.attr==a)?allowed(a)[0]:'')}`).join('')}<span></span><button class="btn">Check and add</button></form><div id="nv"></div><p class="sub">Each field is checked against the dictionary. Blank fields are left unsaid.</p>`;
  d.classList.add('open');d.setAttribute('aria-hidden','false');
  $('nf').onsubmit=e2=>{e2.preventDefault();const vals=fs.map((a,i)=>[a,$('nf'+i).value]).filter(x=>x[1].trim()!=='');if(!vals.length)return;
@@ -347,7 +356,7 @@ function openD(id){const e=S.ents[id];const d=$('drawer');d.dataset.e=id;const h
  const holds=DATA.holds.filter(h=>h.entity==id&&h.held_at<=T);const comp=DATA.computed.filter(c=>e&&c.kind==e.kind);
  $('dbody').innerHTML=!e?`<h2>${esc(id)}</h2><p class="sub">Not in the store at this point in time.</p>`:`<p class="sub">${esc(e.kind||'')} · ${esc(id)}</p><h2>${esc(nameOf(id))}</h2>
  <dl class="fields">${Object.keys(e).filter(k=>k!='id'&&k!='_meta'&&!comp.some(c=>c.name==k)).map(k=>{const m=e._meta[k]||{};return`<dt>${esc(label(k))}</dt><dd>${e[k]===''?`<span style="color:var(--soft)">${esc(DIC[k]?.blank_meaning||'blank')}</span>`:esc(show(k,e[k]))} ${m.pending?'<span class="pill pend">pending</span>':m.approval=='proposed'?'<span class="pill prop">proposed</span>':''}<span class="pill" title="source">${esc(m.source||'')}</span></dd>`}).join('')}
- ${comp.map(c=>`<dt>${esc(c.label)}</dt><dd>${esc(show(c.name,e[c.name]))} <span class="pill" title="${esc(c.expr)}">computed</span></dd>`).join('')}</dl>
+ ${comp.filter(c=>e[c.name]!==''&&e[c.name]!=null).map(c=>`<dt>${esc(c.label)}</dt><dd>${esc(show(c.name,e[c.name]))} <span class="pill" title="${esc(c.expr)}">computed</span></dd>`).join('')}</dl>
  ${out.length||ins.length?`<h3>Links</h3><ul class="kids">${out.map(l=>`<li data-e="${esc(l.to)}">→ ${esc(l.kind)}: ${esc(nameOf(l.to))}</li>`).join('')}${ins.map(l=>`<li data-e="${esc(l.f)}">← ${esc(l.kind)}: ${esc(nameOf(l.f))}</li>`).join('')}</ul>`:''}
  ${holds.length?`<h3>Held</h3>${holds.map(h=>`<div class="verdict bad"><b>${esc(h.code)}</b> ${esc(label(h.attr))} → ${esc(h.value)}: ${esc(h.reason)}</div>`).join('')}`:''}
  <h3>Propose a change</h3>${T!=TIMES[TIMES.length-1]?'<p class="sub">Move the clock to now to propose changes.</p>':`<form class="prop" id="pf"><select id="pa" aria-label="Field">${DATA.dictionary.filter(d=>d.attr!='kind').map(d=>`<option>${esc(d.attr)}</option>`).join('')}</select><span id="pvw"></span><button class="btn">Check</button></form><div id="pv"></div>`}
@@ -375,7 +384,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')$('closeD').click()})
 /* ---- the clock ---- */
 window.rowappState=()=>S;window.rowappPropose=(e,a,v)=>propose(e,a,v);window.rowappPending=()=>PENDING;window.rowappGate=(e,a,v)=>gate(e,a,v);
 const sl=$('asof');sl.max=TIMES.length-1;sl.value=TIMES.length-1;
-const setT=()=>{T=TIMES[+sl.value];$('asofLabel').textContent=T.replace('T',' ').replace('Z','')+(+sl.value==TIMES.length-1?' (now)':'');rerender()};
+const setT=()=>{T=TIMES[+sl.value];$('asofLabel').textContent=T.replace('T',' ').replace('Z','')+(+sl.value==TIMES.length-1?' (latest)':'');rerender()};
 sl.oninput=setT;
 const h=location.hash.slice(1);if(h){const m=DATA.views.find(v=>v.id==h)||builtins.find(b=>b.id=='_'+h);if(m)VIEW=m.id}
 setT();

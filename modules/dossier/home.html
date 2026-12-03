@@ -63,6 +63,7 @@ addEventListener('message', async e => {
   if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'rowapp-save' || !Array.isArray(e.data.rows)) return;
   try {
     const j = await post('/api/dossier', {action: 'save', rows: e.data.rows.map(r => ({entity: String(r.entity), attr: String(r.attr), value: String(r.value)}))});
+    if (!j.ok && !j.held.length) throw Error('That did not save. Nothing was changed.');
     say(j.held.length ? 'Saved, but the gate held part of it:<ul>' + j.held.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : 'Saved to your store.', j.held.length > 0);
     show(typeof e.data.view == 'string' ? e.data.view : '');
   } catch (err) { say(esc(err.message), true); }

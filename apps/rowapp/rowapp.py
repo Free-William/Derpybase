@@ -24,7 +24,8 @@ entity's fields, literals, + - * /, comparisons, and/or/not, and these functions
 coalesce(a, b, ...), iff(cond, a, b), num(x), incoming(kind), count_in(kind[, attr, value]),
 sum_in(kind, attr[, fattr, fvalue]), out(kind) (the target of this entity's link of that kind), hours(a, b),
 get(entity, attr), concat(a, b, ...), since(attr) (when the current value of attr was learned: the store's clock),
-count_out(kind[, attr, value]) (this entity's links of that kind, optionally only to targets whose attr is value).
+count_out(kind[, attr, value]) (this entity's links of that kind, optionally only to targets whose attr is value),
+month(date) ('2023-03-13' -> 'Mar 2023').
 shell.html implements the same language for the browser; test_rowapp.py checks that both agree.
 Documents add three functions that only mean something beside a subject: wanted(kind) (the subject links to this
 entity), overlap(mine, theirs) (how many of this entity's `mine` targets the subject links to by `theirs`) and
@@ -60,7 +61,7 @@ class Expr:
     OK = (ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.UnaryOp, ast.Not, ast.USub, ast.BinOp, ast.Add, ast.Sub,
           ast.Mult, ast.Div, ast.Compare, ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Name, ast.Load,
           ast.Constant, ast.Call)
-    FUNCS = {"today", "days", "hours", "coalesce", "iff", "num", "incoming", "count_in", "sum_in", "out", "get", "concat", "since", "count_out",
+    FUNCS = {"today", "days", "hours", "coalesce", "iff", "num", "incoming", "count_in", "sum_in", "out", "get", "concat", "since", "count_out", "month",
              "wanted", "overlap", "parent"}
 
     def __init__(self, src):
@@ -157,6 +158,12 @@ def call(f, a, e, c):
                        str(int(x)) if isinstance(x, float) and x.is_integer() else str(x) for x in a)
     if f == "get":
         return c["ents"].get(a[0], {}).get(a[1], "")
+    if f == "month":   # '2023-03-13' -> 'Mar 2023'
+        try:
+            d = dt.date.fromisoformat(str(a[0])[:10])
+            return "%s %d" % ("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[d.month - 1], d.year)
+        except ValueError:
+            return ""
     if f == "since":
         return e.get("_since", {}).get(a[0], "")
     if f == "coalesce":
@@ -167,9 +174,9 @@ def call(f, a, e, c):
         return num(a[0])
     if f in ("count_out", "wanted", "overlap", "parent"):
         outs = lambda x, kind: [ed.get("to") for ed in c["outgoing"].get(x, []) if ed.get("kind") == kind]  # noqa: E731
-        if f == "count_out":
+        if f == "count_out":   # compared as the browser formats values, as concat() does
             return len([t for t in outs(e["id"], a[0])
-                        if len(a) < 3 or str(c["ents"].get(t, {}).get(a[1], "")) == str(a[2])])
+                        if len(a) < 3 or call("concat", [c["ents"].get(t, {}).get(a[1], "")], e, c) == call("concat", [a[2]], e, c)])
         if f == "parent":
             return c.get("parent", "")
         theirs = outs(c.get("subject", ""), a[-1])
@@ -191,10 +198,21 @@ def state(conn, at=None, approved=False):
     """Entities as dicts of current values (or as believed at recorded time `at`), plus incoming link index.
     approved=True keeps only approved values: a proposed value is left out, and the approved value it displaced
     (if any) still stands."""
-    rows = k.believed(conn, at) if at else conn.execute(
-        "SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM " + (
-            "store WHERE approval='approved' AND (superseded_at IS NULL OR superseded_by IN (SELECT stmt_id FROM"
-            " store WHERE approval='proposed' AND superseded_at IS NULL))" if approved else "current")).fetchall()
+    q = "SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM "
+    if at:
+        rows = k.believed(conn, at)
+    elif approved:   # per key, the newest approved row that only proposals have replaced since (any number of them)
+        rows, chain = [], {}
+        for r in conn.execute(q + "store ORDER BY stmt_id"):
+            chain.setdefault((r[0], r[1], r[5]), []).append(r)
+        for versions in chain.values():
+            for r in reversed(versions):
+                if r[3] == "approved":
+                    rows.append(r)
+                if r[3] != "proposed":
+                    break
+    else:
+        rows = conn.execute(q + "current").fetchall()
     ents, edges = {}, {}
     for ent, attr, value, _ap, _or, _vf, _vt, learned in rows:
         if ent.startswith("term:"):
@@ -236,8 +254,20 @@ def write_docs(conn, docs, computed, today):
     compute(ents, ctx, computed)
 
     def fill(text, e, c):
+        """None when the line has placeholders and every one of them is blank: an empty line is never written."""
         parts = text.split("{")
-        return parts[0] + "".join(show(Expr(p.split("}", 1)[0])(e, c)) + p.split("}", 1)[1] for p in parts[1:])
+        vals = [show(Expr(p.split("}", 1)[0])(e, c)) for p in parts[1:]]
+        if vals and not any(v.strip() for v in vals):
+            return None
+        return parts[0] + "".join(v + p.split("}", 1)[1] for v, p in zip(vals, parts[1:]))
+
+    def prune(out):
+        """A heading with nothing written under it before the next heading of its level or higher is dropped."""
+        lvl = {"h1": 1, "h2": 2, "h3": 3}
+        return [x for i, x in enumerate(out) if x["block"] not in lvl or any(
+            y["block"] not in lvl for y in next(([out[i + 1:j]] for j in range(i + 1, len(out))
+                                                  if out[j]["block"] in lvl and lvl[out[j]["block"]] <= lvl[x["block"]]),
+                                                 [out[i + 1:]])[0]) or x["block"] == "h1"]
 
     def lines(rows, under, c):
         out = []
@@ -250,7 +280,10 @@ def write_docs(conn, docs, computed, today):
             else:
                 es = [ents[c["subject"]]] if not r["filter"] or Expr(r["filter"])(ents[c["subject"]], c) else []
             for e in es:
-                out.append({"block": r["block"], "text": fill(r["text"], e, c), "src": e["id"]})
+                text = fill(r["text"], e, c)
+                if text is None:
+                    continue
+                out.append({"block": r["block"], "text": text, "src": e["id"]})
                 out += lines(rows, r["id"], dict(c, parent=e["id"])) if r["id"] else []
         return out
 
@@ -259,7 +292,7 @@ def write_docs(conn, docs, computed, today):
         rows = [r for r in docs if r["doc"] == name]
         subjects = sorted(e["id"] for e in ents.values() if e.get("kind") == rows[0]["subject_kind"])
         out[name] = {"label": rows[0]["label"], "subject_kind": rows[0]["subject_kind"],
-                     "subjects": {s: lines(rows, "", dict(ctx, subject=s)) for s in subjects}}
+                     "subjects": {s: prune(lines(rows, "", dict(ctx, subject=s))) for s in subjects}}
     return out
 
 
@@ -347,7 +380,7 @@ def build(pack, rows_dir=None):
     computed = read_csv(os.path.join(pack, "computed.csv"), required=False)
     views = read_csv(os.path.join(pack, "views.csv"))
     docs = read_csv(os.path.join(pack, "docs.csv"), required=False)
-    today = app.get("today") or dt.date.today().isoformat()
+    today = app.get("today") or dt.datetime.now(dt.timezone.utc).date().isoformat()   # UTC, as batches are stamped
     for r in computed:
         Expr(r["expr"])
     for r in rules:

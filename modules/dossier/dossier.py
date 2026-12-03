@@ -20,16 +20,24 @@ them one door, save(), which appends a batch and rebuilds through the gate. Noth
 
 Every command takes --dir FOLDER (default: the DOSSIER_DIR environment variable, or ./my-dossier)."""
 import csv
+import difflib
 import datetime as dt
 import os
 import re
+import shutil
 import sys
+import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "pack")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "apps", "rowapp"))
 import rowapp  # noqa: E402
 
+TERMS = {t["attr"]: t for t in rowapp.read_csv(os.path.join(PACK, "dictionary.csv"))}
+FIELDS = [a for a in TERMS if a != "kind"]
+TRAITS = {r["entity"][6:]: r["value"].lower() for r in rowapp.read_csv(os.path.join(PACK, "catalog.csv"))
+          if r["entity"].startswith("trait:") and r["attr"] == "name"}
 COLS = ["batch", "learned_at", "entity", "attr", "value", "source", "origin", "valid_from"]
 ENTITY = re.compile(r"[a-z]+:[A-Za-z0-9_.:\- ]{1,160}")
 
@@ -45,36 +53,98 @@ def build(d):
     return conn, data, rowapp.write_page(PACK, data, os.path.join(d, "out"))
 
 
+def friendly(reason):
+    """A kernel reason, said for a person: what was wrong and what would be right."""
+    reason = re.sub(r"^\S+\.csv:\d+: ", "", reason)
+    m = re.match(r"attribute '(.+)' has no complete dictionary entry", reason)
+    if m:
+        close = difflib.get_close_matches(m.group(1), FIELDS, 1)
+        return "'%s' isn't a field a dossier keeps.%s Fields: %s" % (
+            m.group(1), " Did you mean '%s'?" % close[0] if close else "", ", ".join(sorted(FIELDS)))
+    m = re.match(r"'(.*)' is not a valid (\w+) for '(.+)'", reason)
+    if m:
+        how = {"date": "a date written YYYY-MM-DD, for example 2026-12-04", "decimal": "a plain number, for example 72000",
+               "integer": "a whole number"}.get(m.group(2), "a " + m.group(2))
+        return "'%s' isn't usable as %s: it needs %s" % (m.group(1), m.group(3).replace("_", " "), how)
+    return reason
+
+
+def explain(hold):
+    """One line for a held change, with the choices when it was a value the dossier doesn't know."""
+    why = hold["reason"]
+    allowed = TERMS.get(hold["attr"], {}).get("allowed", "")
+    if hold["code"] == "HOLD-UNKNOWN-CODE" and allowed:
+        opts = allowed.split("|")
+        close = difflib.get_close_matches(hold["value"], opts, 1, 0.5)
+        why = "'%s' isn't one of the choices for %s.%s Choose one of: %s" % (
+            hold["value"], hold["attr"].replace("_", " "), " Did you mean '%s'?" % close[0] if close else "", ", ".join(opts))
+    return "%s %s: %s" % (hold["entity"], hold["attr"].replace("_", " "), why)
+
+
+class Lock:
+    """One save at a time per dossier, across processes (Derpy Home and a terminal, or a double click)."""
+    def __init__(self, d):
+        self.path = os.path.join(d, ".saving")
+
+    def __enter__(self):
+        for _ in range(300):
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                return self
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(self.path) > 120:   # left by a save that died
+                        os.remove(self.path)
+                        continue
+                except OSError:
+                    pass
+                time.sleep(0.1)
+        raise ValueError("another save to this dossier is still running; try again in a moment")
+
+    def __exit__(self, *exc):
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+
 def save(d, facts, source="typed by me", origin="supplied"):
     """The one door. facts: (entity, attr, value) triples. Appends them as one batch, rebuilds, and returns
-    (page, the holds this batch earned). A held row stays in rows.csv as a record; it never reached the store."""
+    (page, the holds this batch earned). A held row stays in rows.csv as a record; it never reached the store.
+    The new store is built in a scratch folder first. Only if the gate accepts the batch (holds are fine, a refusal
+    isn't) does rows.csv change, in one atomic replace; a crash at any point leaves the old file or the new one."""
     facts = [(str(e), str(a), str(v)) for e, a, v in facts]
     bad = [f for f in facts if not ENTITY.fullmatch(f[0]) or not re.fullmatch(r"[a-z_]{1,40}", f[1]) or len(f[2]) > 4000]
     if bad or not facts or len(facts) > 2000:
         raise ValueError("can't save: %s" % ("nothing to save" if not facts else "too many rows" if not bad
                                              else "not a row this dossier understands: %r" % (bad[0][:2],)))
-    old = read(d)
-    latest = max((r["learned_at"] for r in old), default="")
-    now = max(dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"), latest.rstrip("Z"))
-    batch = "%04d-%s" % (len({r["batch"] for r in old}) + 1, re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-"))
-    # Try the whole store with the new batch in a scratch copy first. If the gate refuses the batch outright (a field
-    # the dictionary doesn't know, a date that isn't one), your rows.csv is left exactly as it was.
-    tmp = os.path.join(d, "rows.csv.new")
-    with open(tmp, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(COLS)
-        w.writerows([r[c] for c in COLS] for r in old)
-        w.writerows([batch, now, e, a, v, source, origin, ""] for e, a, v in facts)
-    try:
-        os.replace(os.path.join(d, "rows.csv"), tmp + ".old") if old else None
-        os.replace(tmp, os.path.join(d, "rows.csv"))
-        _, data, page = build(d)
-    except rowapp.k.Refusal as e:
-        os.replace(tmp + ".old", os.path.join(d, "rows.csv")) if old else os.remove(os.path.join(d, "rows.csv"))
-        raise ValueError("refused, nothing saved: " + "; ".join(str(x).split(": ", 1)[-1] for x in e.reasons))
-    if old:
-        os.remove(tmp + ".old")
-    return page, [h for h in data["holds"] if h["batch"] == batch]
+    os.makedirs(d, exist_ok=True)
+    with Lock(d):
+        old = read(d)
+        latest = max((r["learned_at"] for r in old), default="")
+        now = max(dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"), latest.rstrip("Z"))
+        batch = "%04d-%s" % (len({r["batch"] for r in old}) + 1, re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-"))
+        scratch = tempfile.mkdtemp(prefix=".save-", dir=d)
+        try:
+            with open(os.path.join(scratch, "rows.csv"), "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                w.writerow(COLS)
+                w.writerows([r[c] for c in COLS] for r in old)
+                w.writerows([batch, now, e, a, v, source, origin, ""] for e, a, v in facts)
+            if os.path.exists(os.path.join(d, "app.csv")):
+                shutil.copy(os.path.join(d, "app.csv"), scratch)
+            try:
+                _, data = rowapp.build(PACK, scratch)
+            except rowapp.k.Refusal as e:
+                raise ValueError("refused, nothing saved: " + "; ".join(friendly(x) for x in e.reasons))
+            page = rowapp.write_page(PACK, data, os.path.join(scratch, "out"))
+            os.replace(os.path.join(scratch, "rows.csv"), os.path.join(d, "rows.csv"))   # the moment it's saved
+            os.makedirs(os.path.join(d, "out"), exist_ok=True)
+            for name in os.listdir(os.path.dirname(page)):
+                os.replace(os.path.join(os.path.dirname(page), name), os.path.join(d, "out", name))
+        finally:
+            shutil.rmtree(scratch, ignore_errors=True)
+    return os.path.join(d, "out", "app.html"), [h for h in data["holds"] if h["batch"] == batch]
 
 
 def link_facts(frm, kind, to, why="typed by me"):
@@ -99,7 +169,7 @@ def new(d, example=False):
             f.write("key,value\ntitle,Tamsin Okoro's dossier (the example)\n")
         return build(d)[2]
     save(d, catalog(), "DERPYBase examples")
-    return save(d, [("person:me", "kind", "person"), ("person:me", "name", "Your name")])[0]
+    return save(d, [("person:me", "kind", "person")])[0]
 
 
 def proposed(data, entity):
@@ -114,19 +184,40 @@ def to_text(lines):
     return "\n".join(mark[x["block"]] % x["text"] for x in lines).strip() + "\n"
 
 
+def missing_profile(conn):
+    """What a resume can't do without, said as the command that adds it. Empty when it's all there."""
+    ents = rowapp.state(conn, approved=True)[0]
+    me, need = ents.get("person:me", {}), []
+    need += ["%s=..." % a for a in ("name", "email", "summary") if not me.get(a)]
+    out = ["set person:me " + " ".join(need)] if need else []
+    if not any(e.get("kind") == "role" for e in ents.values()):
+        out.append('add role title="..." org="..." start=YYYY-MM-DD')
+    if not any(e.get("kind") == "achievement" for e in ents.values()):
+        out.append('add achievement text="What you did, with a number if you have one"  (then: link achievement:... at role:...)')
+    return out
+
+
 def tailor(d, application=None):
-    _, data, _ = build(d)
+    """A resume and a cover letter per open application (or the one named), as Markdown files."""
+    conn, data, _ = build(d)
+    need = missing_profile(conn)
+    if need:
+        raise ValueError("a resume from this dossier would be mostly blank. First:\n  " + "\n  ".join(need))
+    ents = rowapp.state(conn, approved=True)[0]
+    rowapp.compute(ents, {"today": data["today"], "ents": ents, "incoming": {}, "outgoing": {}},
+                   [c for c in data["computed"] if c["name"] == "open"])
     out = os.path.join(d, "out", "documents")
     os.makedirs(out, exist_ok=True)
     wrote = []
     for name in ("resume", "letter"):
         for subject, lines in data["docs"][name]["subjects"].items():
-            if application in (None, subject):
+            if application == subject or application is None and ents.get(subject, {}).get("open"):
                 wrote.append(os.path.join(out, "%s-%s.md" % (subject.split(":")[1], name)))
                 with open(wrote[-1], "w", encoding="utf-8") as f:
                     f.write(to_text(lines))
     if not wrote:
-        raise ValueError("no application called %s" % application)
+        raise ValueError("no application called %s" % application if application else
+                         "no open applications to write for (add one: add application title=... org=... status=Saved)")
     return wrote
 
 
@@ -206,6 +297,21 @@ def scaffold(d, idea):
                               ["group:1,kind,group", "group:1,name,Example group"] + [
                                   "edge:item:%d:in:group:1,%s" % (n, av) for n in (1, 2, 3)
                                   for av in ("from,item:%d" % n, "kind,in", "to,group:1", "rule,starter")]]
+    has = [TRAITS.get(p, p) for p in parts]
+    files["README.md"] = [
+        "# %s" % ents[idea]["name"], "", ents[idea].get("text", ""), "",
+        "A starter app on DERPYBase's row-app engine, written from your idea in your dossier. It's made of "
+        + (", ".join(has) or "a plain list") + ".", "",
+        "**Open it:** `out/app.html` in any browser. It runs from the file, offline.", "",
+        "**What's here:** every file is a CSV you can open in a spreadsheet.", "",
+        "- `rows.csv`: your items, one fact per line, with where it came from. The three examples are there so the "
+        "pictures have something to draw; replace them with your own.",
+        "- `dictionary.csv`: the fields. A value for a field that isn't here is refused.",
+        "- `rules.csv`: which status changes are allowed. A change that breaks one is held with its reason.",
+        "- `views.csv`: the pages in the left-hand list.", "",
+        "**Change it:** edit the CSVs (add a field to `dictionary.csv`, then use it in `rows.csv`), then rebuild with",
+        "", "    python apps/rowapp/rowapp.py %s" % out, "",
+        "from your DERPYBase folder. The closest worked examples are in your dossier's *Blueprint for an idea* view."]
     for name, lines in files.items():
         with open(os.path.join(out, name), "w", encoding="utf-8", newline="") as f:
             f.write("\n".join(lines) + "\n")
@@ -239,8 +345,18 @@ def main(argv):
         page = build(d)[2]
     elif cmd == "add" and args:
         kind, fields = args[0], pairs(args[1:])
+        kinds = TERMS["kind"]["allowed"].split("|")
+        if kind not in kinds:
+            close = difflib.get_close_matches(kind, kinds, 1)
+            raise ValueError("a dossier has no '%s'.%s It keeps: %s" % (kind, " Did you mean '%s'?" % close[0] if close else "",
+                                                                       ", ".join(k for k in kinds if k not in ("example", "trait"))))
         slug = re.sub(r"[^a-z0-9]+", "-", fields[0][1].lower()).strip("-")[:28] or "item"
         have = {r["entity"] for r in read(d)}
+        same = [e for e, v in rowapp.state(build(d)[0])[0].items()
+                if v.get("kind") == kind and fields[0][1].strip().lower() in (v.get("name", "").lower(), v.get("title", "").lower())]
+        if same and "--again" not in flags:
+            raise ValueError("you already have %s called '%s' (%s). Change it with: set %s field=value  (or add --again for a second one)"
+                             % (kind, fields[0][1], same[0], same[0]))
         ent = next(e for e in ["%s:%s" % (kind, slug)] + ["%s:%s-%d" % (kind, slug, n) for n in range(2, 999)] if e not in have)
         page, held = save(d, [(ent, "kind", kind)] + [(ent, a, v) for a, v in fields])
         print("added %s" % ent)
@@ -249,6 +365,8 @@ def main(argv):
     elif cmd == "link" and len(args) == 3:
         page, held = save(d, link_facts(*args))
     elif cmd == "take" and args:
+        if not os.path.isfile(args[0]):
+            raise ValueError("no file %s" % args[0])
         ai, name = "--ai" in flags, os.path.basename(args[0])
         rows = [r for r in rowapp.read_csv(args[0]) if (r.get("entity") or "").strip()]
         page, held = save(d, [(r["entity"].strip(), r["attr"].strip(), r["value"]) for r in rows],
@@ -271,19 +389,25 @@ def main(argv):
         return 0
     elif cmd == "scaffold" and args:
         page, parts = scaffold(d, args[0])
-        print("a starter app with these parts: %s" % (", ".join(parts) or "a plain list"))
+        print("A starter app with these parts: %s.\nIts folder holds a README with what you got and what to do next: %s" % (
+            ", ".join(parts) or "a plain list", os.path.join(os.path.dirname(os.path.dirname(page)), "README.md")))
     else:
         print(__doc__)
         return 0 if cmd in ("", "help") else 2
     for h in held:
-        print("HELD  %s.%s = %r: %s" % (h["entity"], h["attr"], h["value"], h["reason"]))
+        print("HELD  " + explain(h))
     print("page: %s" % page)
     return 1 if held else 0
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        rc = main(sys.argv[1:])
     except ValueError as e:
         print("dossier: %s" % e, file=sys.stderr)
-        sys.exit(2)   # 1 means saved with something held; 2 means nothing happened
+        sys.exit(2)   # 0 saved; 1 saved with something held; 2 nothing happened, and why
+    except (Exception, SystemExit) as e:   # anything else is a failure too, never mistaken for "saved"
+        print("dossier: something went wrong and nothing was saved: %s" % (e if isinstance(e, SystemExit) else
+                                                                           "%s: %s" % (type(e).__name__, e)), file=sys.stderr)
+        sys.exit(3)
+    sys.exit(rc)

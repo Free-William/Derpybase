@@ -139,10 +139,95 @@ for bad in ([("skill:sql", "nickname", "x")], [("application:acme", "applied_on"
         check("nothing saved" in str(e) and open(os.path.join(blank, "rows.csv")).read() == before,
               "the gate refuses %r and the store file is untouched" % (bad[0][1:],))
 
+# ---- 4b. found by the fresh reviews (3 December): each one now has a check
+two = os.path.join(tempfile.mkdtemp(), "d")
+dossier.new(two, example=True)
+for n in (1, 2):
+    dossier.save(two, [("person:me", "summary", "AI version %d" % n)], "AI helper (try %d)" % n, "inferred")
+c2, dd2, _ = dossier.build(two)
+check("making slow things faster" in " ".join(texts(dd2, "resume", "application:marlow")),
+      "two AI suggestions in a row still leave the approved summary in every resume")
+import threading  # noqa: E402
+errs = []
+
+
+def one(n):
+    try:
+        dossier.save(two, [("person:me", "location", "Place %d" % n)])
+    except Exception as e:   # noqa: BLE001
+        errs.append(e)
+
+
+ts = [threading.Thread(target=one, args=(n,)) for n in range(4)]
+[t.start() for t in ts]
+[t.join() for t in ts]
+saved = [r["value"] for r in dossier.read(two) if r["attr"] == "location" and r["value"].startswith("Place")]
+check(not errs and sorted(saved) == ["Place %d" % n for n in range(4)], "four saves at once all land, none lost %s" % errs[:1])
+check(not [f for f in os.listdir(two) if f.startswith(".save-") or f == ".saving"], "and they leave no scratch files behind")
+before = open(os.path.join(two, "rows.csv")).read()
+real = rowapp.write_page
+rowapp.write_page = lambda *a, **k: (_ for _ in ()).throw(OSError("disk full"))
+try:
+    dossier.save(two, [("person:me", "name", "Yan")])
+    check(False, "a failure that isn't the gate surfaces as an error")
+except OSError:
+    check(True, "a failure that isn't the gate surfaces as an error, not as saved")
+finally:
+    rowapp.write_page = real
+check(open(os.path.join(two, "rows.csv")).read() == before, "and a failed save leaves rows.csv exactly as it was")
+res = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, %r); import dossier, runpy; "
+                      "dossier.rowapp.write_page = lambda *a, **k: 1/0; sys.argv = ['dossier.py', 'set', 'person:me', 'name=Yan', '--dir', %r]; "
+                      "runpy.run_path(%r, run_name='__main__', init_globals=None)" % (HERE, two, os.path.join(HERE, "dossier.py"))],
+                     capture_output=True, text=True)
+check(res.returncode == 3 and "nothing was saved" in res.stderr and "Yan" not in open(os.path.join(two, "rows.csv")).read(),
+      "the command line never reports a crash with the 'saved' exit codes")
+ents2 = rowapp.state(c2)[0]
+for t, v in (("f", True), ("g", 2.0)):
+    ents2["skill:sql"][t] = v
+ctx2 = dict(zip(("today", "ents", "incoming", "outgoing"), (dd2["today"], ents2) + rowapp.state(c2)[1:]))
+check([rowapp.Expr(x)(ents2["application:marlow"], ctx2) for x in
+       ("count_out('must', 'f', 'true')", "count_out('must', 'g', '2')", "count_out('must', 'g', 2)")] == [1, 1, 1],
+      "count_out compares values the way the page shows them (True is 'true', 2.0 is '2')")
+check(rowapp.Expr("month('2023-03-13')")({}, ctx2) == "Mar 2023" and rowapp.Expr("month('')")({}, ctx2) == "", "month() writes dates as people do")
+
+
+def cli(*a, folder=blank):
+    r = subprocess.run([sys.executable, os.path.join(HERE, "dossier.py"), *a, "--dir", folder], capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+empty = os.path.join(tempfile.mkdtemp(), "d")
+dossier.new(empty)
+cli("add", "application", "title=Data analyst", "org=Acme", "status=Saved", folder=empty)
+rc, out = cli("tailor", folder=empty)
+check(rc == 2 and "mostly blank" in out and "set person:me name=" in out, "a blank dossier won't write a blank resume; it says what to add")
+check(not os.path.exists(os.path.join(empty, "out", "documents")), "and writes no files")
+rc, out = cli("tailor", folder=mine)
+check(rc == 0 and len(os.listdir(os.path.join(mine, "out", "documents"))) == 2 * sum(
+    1 for e in rowapp.state(dossier.build(mine)[0], approved=True)[0].values()
+    if e.get("kind") == "application" and e.get("status") in ("Saved", "Applied", "Screen", "Interview", "Offer")),
+      "tailor writes for open applications only")
+rc, out = cli("set", "application:data-analyst", "status=Aplied", folder=empty)
+check(rc == 1 and "Did you mean 'Applied'?" in out and "Choose one of" in out, "a mistyped status says what it probably meant")
+rc, out = cli("set", "application:data-analyst", "applied_on=12/4/2026", folder=empty)
+check(rc == 2 and "YYYY-MM-DD" in out, "a date written 12/4/2026 says how to write it")
+rc, out = cli("set", "person:me", "colour=red", folder=empty)
+check(rc == 2 and "isn't a field" in out and "Fields:" in out, "an unknown field lists the fields there are")
+rc, out = cli("add", "widget", "name=x", folder=empty)
+check(rc == 2 and "has no 'widget'" in out and "widget" not in open(os.path.join(empty, "rows.csv")).read(),
+      "an unknown kind is refused before anything is written")
+cli("add", "skill", "name=SQL", folder=empty)
+rc, out = cli("add", "skill", "name=sql", folder=empty)
+check(rc == 2 and "already have" in out, "adding the same skill twice is caught")
+rc, out = cli("take", "/no/such/file.csv", folder=empty)
+check(rc == 2 and "no file" in out, "taking a file that isn't there says so, without a traceback")
+
 # ---- 5. top tier
 page, parts = dossier.scaffold(mine, "idea:seed-desk")
 made = os.path.dirname(os.path.dirname(page))
 views = open(os.path.join(made, "views.csv")).read()
+check(os.path.exists(os.path.join(made, "README.md")) and "Open it" in open(os.path.join(made, "README.md")).read(),
+      "the starter app comes with a README saying what it is and what to do next")
 check(sorted(parts) == ["dates", "history", "links", "states"] and all(k in views for k in ("board", "flow", "lanes", "tree")),
       "an idea's starter app has a view for each of its parts")
 check(os.path.getsize(page) > 20000 and not rowapp.build(made)[1]["holds"], "and it builds through the gate with nothing held")

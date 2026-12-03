@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Witness tests for derpybase_mini v0.2. Plain Python, no test framework: run `python test_derpybase_mini.py`.
+"""Witness tests for derpybase_mini (v0.3.3). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
 
 Each check is paired with a known-bad input it must reject, or with a positive control it must accept (spec 13.3:
 a check that can't fail is decoration). Where a gate guards an action, the gate is forced to fail once to confirm the
 guarded action doesn't happen (spec 8.5, witness 4). The runner fails if it discovers no checks, or if any test
 records none. Labels say what is checked and no more; the README's mutation table says which checks can fail.
 """
+import inspect
 import sys
 import derpybase_mini as db
 
@@ -507,6 +508,63 @@ def test_recorded_time_moves_forward():
           db.admit(conn, "t5-zzz", "2026-07-01T00:00Z")["admitted"] == 1)
 
 
+# 18. D1, actual interruption: a worker killed from outside (SIGKILL) at random moments, often inside a unit, leaves
+#     a store that passes every durability invariant; durability.py runs the same at length.
+def test_killed_process_leaves_a_whole_store():
+    import random, tempfile
+    import durability as d
+    with tempfile.TemporaryDirectory() as tmp:
+        stats = d.kill_trials(6, random.randrange(10 ** 6), tmp, max_delay=0.15)
+    check("six real kills, every invariant holds after each (I1 to I7)", not stats["failures"], str(stats["failures"][:3]))
+    check("...and the kills interrupted real work (a hot journal, or a batch staged but not admitted)",
+          stats["hot_journal"] + stats["staged_not_admitted"] > 0, str(stats))
+    check("positive control: work committed between the kills", stats["batches_committed"] > 0, str(stats))
+
+
+# 19. D1, several processes on one file: no writer fails with "database is locked", every unit is whole, and
+#     recorded time never moves backwards in the store (the time check and its unit hold one write lock).
+def test_concurrent_writers_on_one_file():
+    import tempfile
+    import durability as d
+    with tempfile.TemporaryDirectory() as tmp:
+        stats = d.concurrent_writers(3, 8, tmp)
+    check("three writers at once: no lock errors, no unexpected refusals, invariants hold", not stats["failures"],
+          str(stats["failures"][:3]))
+    check("positive control: the writers committed work", stats["committed"] + stats["backdated"] == 24 and stats["committed"] > 0, str(stats))
+
+
+# 20. Persistence through the command line: an approval made in one process is there in the next; staging is all or
+#     nothing; a file store runs with synchronous=FULL.
+def test_cli_keeps_approvals_between_runs():
+    import os, subprocess, tempfile
+    here = os.path.dirname(os.path.abspath(db.__file__))
+    with tempfile.TemporaryDirectory() as tmp:
+        store = os.path.join(tmp, "my.sqlite")
+
+        def cli(*args):
+            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store] + list(args),
+                                  capture_output=True, text=True)
+        steps = [cli("stage", "dict-1", os.path.join(here, "examples", "dictionary.csv")), cli("admit", "dict-1", "2026-01-01T00:00Z"),
+                 cli("stage", "b1", os.path.join(here, "examples", "customers.csv")), cli("admit", "b1", "2026-01-02T00:00Z")]
+        check("the CLI stages and admits the examples", all(r.returncode == 0 for r in steps), str([r.stderr for r in steps]))
+        r = cli("show", "--approved")
+        check("a spin-off needing approval refuses while a name is proposed (exit 2)", r.returncode == 2 and "proposed" in r.stderr, r.stderr)
+        r = cli("approve", "cust:birch", "--by", "owner", "--decision", "D-1", "--at", "2026-01-03T00:00Z")
+        check("an approval succeeds in its own process", r.returncode == 0, r.stderr)
+        r = cli("show", "--approved")
+        check("...and is still there in the next process", r.returncode == 0 and "Birch & Co\tapproved" in r.stdout, r.stdout + r.stderr)
+        r = cli("admit", "b2", "2026-01-01T00:00Z")
+        check("a refusal exits 2 with its reason", r.returncode == 2 and "REFUSED" in r.stderr, r.stderr)
+        conn = db.connect(store)
+        check("a file store runs with synchronous=FULL", conn.execute("PRAGMA synchronous").fetchone()[0] == 2)
+        bad = [row("r1", "cust:elm", "status", "OPEN"), row("r2", "cust:elm", "status", "CLOSED")]
+        db.stage(conn, "s1", bad[:1])
+        err = refused(db.stage, conn, "s1", [row("r3", "cust:fir", "status", "OPEN"), dict(bad[0], value="CLOSED")])
+        n = conn.execute("SELECT COUNT(*) FROM intake WHERE batch_id='s1'").fetchone()[0]
+        check("a stage call refused part-way keeps none of its rows", err and n == 1, "%s, %d rows" % (err, n))
+        conn.close()
+
+
 # 14. The generated wiki: pages for the listed terms plus an index; proposed terms badged.
 def test_wiki():
     conn = db.connect()
@@ -525,17 +583,23 @@ def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:
         n = len(RESULTS)
+        RESULTS.append(("#", None, (inspect.getcomments(t) or "# " + t.__name__).splitlines()[0]))
         try:
             t()
         except Exception as e:   # a crash is a failure, never a skip
             check(t.__name__ + " crashed", False, repr(e))
-        if len(RESULTS) == n:
+        if len(RESULTS) == n + 1:
             check(t.__name__ + " recorded no checks", False)
     if not RESULTS:
         check("the runner discovered no checks", False)
-    failed = [r for r in RESULTS if not r[1]]
+    headers = [r for r in RESULTS if r[1] is None]
     for name, ok, detail in RESULTS:
-        print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  -- " + detail))
+        if ok is None:
+            print(detail)   # the test's own heading, numbered as the README cites it
+            continue
+        print(("  PASS " if ok else "  FAIL ") + name + ("" if ok else "  -- " + detail))
+    RESULTS[:] = [r for r in RESULTS if r[1] is not None]
+    failed = [r for r in RESULTS if not r[1]]
     print("%d tests, %d checks, %d failed" % (len(tests), len(RESULTS), len(failed)))
     return 1 if failed else 0
 

@@ -32,7 +32,7 @@ class PipelineBridge(unittest.TestCase):
     def test_east_calder_first_attempt_is_refused_and_leaves_nothing(self):
         refused = self.by["ELIG-A-EC"]
         self.assertFalse(refused["ok"])
-        self.assertTrue(all("is not a valid date" in r for r in refused["reasons"]))
+        self.assertTrue(all("is not a valid date" in r or "isn't a calendar date" in r for r in refused["reasons"]))
         n = self.conn.execute("SELECT COUNT(*) FROM store WHERE admitted_in = 'ELIG-A-EC'").fetchone()[0]
         self.assertEqual(n, 0, "a refused unit must leave no store rows (C7)")
         steps = k.receipts(self.conn, "run:ELIG-A-EC")

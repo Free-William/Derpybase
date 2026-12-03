@@ -1,0 +1,33 @@
+Atlas Catalog (BLEND experiment, "make an app like Collibra"): what changed where.
+Started from blend/finance-close. Build: python3 build.py -> out/app.html. Test: node test.js (rebuilds first; 88 checks).
+
+ENGINE (copies in engine/; every change is marked "CATALOG")
+- derpybase_mini.py: an unchanged copy of the repo kernel, put beside rowapp.py so the scratch folder builds on its own.
+- rowapp.py (+12/-4 lines):
+  1. kernel import path points at the copy beside it.
+  2. count_out(kind[, attr, value]): how many outgoing links of a kind (optionally whose target has attr == value).
+     Lineage needs both directions: incoming('reads_from') = downstream consumers, count_out = upstream sources,
+     and count_out('reads_from', 'status', 'Deprecated') = "reads from a deprecated asset".
+  3. proposed(attr): true when the current value of attr is only proposed (an inferred/AI value nobody accepted).
+     state() keeps each value's approval in _approval; the transition gate's after state sets it from the staged
+     row's origin and the policy, so rules like "not proposed('description')" see the batch's own rows.
+- expr.js (+2 lines): count_out and proposed, same semantics (proposed reads _meta[attr].approval).
+- rowcore.js (4 lines changed): gate(rows, me, origin) takes the change's origin; the after state copies _meta per
+  entity and stamps changed attrs with the approval their origin would get (and a learned_at), so proposed() and
+  since() in the page's gate use the after state, closing part of the known "state before the change" limit.
+
+PACK (pack/): app.csv (title, thresholds: cert_min_quality, review_days), dictionary.csv (38 attrs),
+  rules.csv (58 rows: paths, guards, (new) starts for asset/glossary/issue/request status, classification, pii,
+  owner, steward), computed.csv (32 fields: lineage counts, PII rollup, inherited domain/classification,
+  completeness, certification-at-risk, review overdue, domain coverage), views.csv (7 saved catalog views),
+  make_sample.py + rows.csv (invented insurer, 11 batches, 11 planted bad changes -> 23 holds incl. "waits").
+
+APP CODE (app/): page.html (template layout/CSS + 16 lines of new CSS), app.js (screens and wiring).
+  Code-only behaviour (not business rules the gate enforces, but choices the page makes):
+  - which fields each button stamps (certified_by = acting person, certified_on = today, review_due = today +
+    param review_days; approver = acting person on grant/deny/approve).
+  - Accept AI suggestion = re-state the same value as supplied by the acting person (pii accepts its category too);
+    Reject = write back the value the suggestion replaced.
+  - Unlinking a term/domain writes the link's kind to 'unlinked' (links are rows; the old one is archived).
+  - id allocation for new assets, terms, issues, requests, comments.
+  - "My work" routing (who sees which task) and the lineage graph layout.

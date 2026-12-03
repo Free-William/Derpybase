@@ -1,0 +1,59 @@
+attr,from,to,requires,message,mode
+status,(new),Candidate,kind == 'asset',a new asset starts as Candidate,
+status,(new),Draft,kind == 'glossary',a new glossary term starts as Draft,
+status,(new),Open,kind == 'issue',a new issue starts Open,
+status,(new),Requested,kind == 'request',a new access request starts as Requested,
+status,Candidate,Under review,kind == 'asset',,
+status,Candidate,Under review,owner != '',an asset needs an owner before it goes to review,guard
+status,Candidate,Under review,description != '',document the asset before it goes to review,guard
+status,Under review,Candidate,kind == 'asset',,
+status,Under review,Certified,kind == 'asset',,
+status,Under review,Certified,steward != '',certification needs a steward,guard
+status,Under review,Certified,classification != '',classify the asset before certifying it,guard
+status,Under review,Certified,"certified_by == steward or get(certified_by, 'role') == 'Governance lead'",only the asset's steward or a governance lead can certify,guard
+status,Under review,Certified,certified_by != owner,the data owner can't certify their own asset,guard
+status,Under review,Certified,not proposed('description'),the description is an unaccepted AI draft; a steward must accept or rewrite it,guard
+status,Under review,Certified,open_critical == 0,an open critical quality issue blocks certification,guard
+status,Under review,Certified,quality_score != '' and num(quality_score) >= param('cert_min_quality'),the quality score is below the certification threshold,guard
+status,Under review,Certified,pii_cols == 0 or classification == 'Confidential' or classification == 'Restricted',this asset holds PII columns; it must be Confidential or Restricted,guard
+status,Under review,Certified,deprecated_up == 0,it reads from a deprecated asset; repoint its lineage first,guard
+status,Under review,Certified,asset_type == 'Column' or terms > 0,link at least one glossary term so the asset has business meaning,guard
+status,Certified,Under review,kind == 'asset',,
+status,*,Deprecated,kind == 'asset',,
+status,*,Deprecated,deprecation_reason != '',say why the asset is deprecated,guard
+status,*,Deprecated,live_consumers == 0 or replaced_by != '',other assets still read from this one; name a replacement,guard
+status,Deprecated,Candidate,kind == 'asset',,
+status,Draft,Under review,kind == 'glossary',,
+status,Draft,Under review,definition != '' and not proposed('definition'),write (or accept) a definition first,guard
+status,Draft,Under review,steward != '',assign a steward to the term,guard
+status,Under review,Draft,kind == 'glossary',,
+status,Under review,Approved,kind == 'glossary',,
+status,Under review,Approved,approver != '' and approver != steward,the approver can't be the term's own steward,guard
+status,Under review,Approved,"get(approver, 'role') == 'Governance lead' or approver == get(domain, 'lead')",only the domain lead or a governance lead can approve a term,guard
+status,Approved,Under review,kind == 'glossary',,
+status,Approved,Retired,kind == 'glossary',,
+status,Approved,Retired,assets_linked == 0 or replaced_by != '',assets still use this term; name a replacement term,guard
+status,Retired,Draft,kind == 'glossary',,
+status,Open,In progress,kind == 'issue',,
+status,Open,In progress,assignee != '',assign the issue first,guard
+status,In progress,Resolved,resolution != '',describe the resolution,
+status,Open,Resolved,resolution != '',describe the resolution,
+status,Resolved,Open,kind == 'issue',,
+status,Requested,Granted,kind == 'request',,
+status,Requested,Granted,"approver == get(asset, 'owner') or approver == get(get(asset, 'parent'), 'owner')",only the asset's data owner can grant access,guard
+status,Requested,Granted,approver != requester,you can't grant your own request,guard
+status,Requested,Granted,asset_class == 'Public' or asset_class == 'Internal' or justification != '',Confidential and Restricted data need a business justification,guard
+status,Requested,Granted,asset_class != 'Restricted' or expires != '',access to Restricted data must end on an expiry date,guard
+status,Requested,Granted,asset_status != 'Deprecated',access can't be granted to a deprecated asset,guard
+status,Requested,Denied,decision_note != '',say why the request is denied,
+status,Granted,Revoked,kind == 'request',,
+classification,*,*,,,
+classification,*,Public,pii_cols == 0 and pii != 'Yes',data holding PII can't be Public,guard
+classification,Restricted,*,"me() == '' or get(me(), 'role') == 'Governance lead'",only a governance lead can downgrade Restricted data,guard
+pii,*,*,,,
+pii,*,Yes,pii_category != '',say what kind of personal information it is,guard
+pii,*,Yes,eff_class != 'Public',a PII column can't sit in a Public asset; reclassify first,guard
+owner,*,*,,,
+owner,*,*,"owner == '' or get(owner, 'role') == 'Data owner' or get(owner, 'role') == 'Governance lead'",an owner must hold the Data owner role,guard
+steward,*,*,,,
+steward,*,*,"steward == '' or get(steward, 'role') == 'Data steward' or get(steward, 'role') == 'Governance lead'",a steward must hold the Data steward role,guard

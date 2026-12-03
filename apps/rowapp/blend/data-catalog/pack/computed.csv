@@ -1,0 +1,33 @@
+kind,name,label,expr
+issue,asset,Asset,out('about')
+issue,crit_open,Critical and open,"iff(severity == 'Critical' and status != 'Resolved', 'yes', '')"
+issue,is_open,Open,"iff(status != 'Resolved', 'yes', '')"
+issue,age,Age (days),"iff(opened == '', '', days(opened, today()))"
+asset,parent,Parent,out('part_of')
+asset,domain,Domain,out('in_domain')
+asset,domain_eff,Domain (inherited),"coalesce(domain, get(parent, 'domain'), get(get(parent, 'parent'), 'domain'))"
+asset,eff_class,Effective classification,"coalesce(classification, get(parent, 'classification'))"
+asset,children,Children,incoming('part_of')
+asset,columns,Columns,"count_in('part_of', 'asset_type', 'Column')"
+asset,pii_cols,PII columns,"count_in('part_of', 'pii', 'Yes')"
+asset,consumers,Downstream,incoming('reads_from')
+asset,live_consumers,Live downstream,"consumers - count_in('reads_from', 'status', 'Deprecated')"
+asset,upstreams,Upstream,count_out('reads_from')
+asset,deprecated_up,Deprecated upstream,"count_out('reads_from', 'status', 'Deprecated')"
+asset,terms,Glossary terms,count_out('means')
+asset,open_issues,Open issues,"count_in('about', 'is_open', 'yes')"
+asset,open_critical,Open critical issues,"count_in('about', 'crit_open', 'yes')"
+asset,completeness,Completeness (%),"((description != '') + (owner != '') + (steward != '') + (eff_class != '') + (terms > 0) + (domain_eff != '')) * 100 / 6"
+asset,review_overdue,Review overdue,"iff(status == 'Certified' and review_due != '' and days(review_due, today()) > 0, 'overdue', '')"
+asset,cert_at_risk,Certification at risk,"iff(status == 'Certified' and (open_critical > 0 or deprecated_up > 0 or quality_score != '' and num(quality_score) < param('cert_min_quality')), 'at risk', '')"
+asset,comments,Comments,incoming('on')
+glossary,domain,Domain,out('in_domain')
+glossary,assets_linked,Assets using it,incoming('means')
+glossary,comments,Comments,incoming('on')
+request,asset,Asset,out('for')
+request,asset_class,Asset classification,"get(asset, 'eff_class')"
+request,asset_status,Asset status,"get(asset, 'status')"
+domain,assets,Assets,"count_in('in_domain', 'kind', 'asset')"
+domain,certified,Certified,"count_in('in_domain', 'status', 'Certified')"
+domain,glossary_terms,Glossary terms,"count_in('in_domain', 'kind', 'glossary')"
+domain,cert_pct,Certified (%),"iff(assets > 0, certified * 100 / assets, 0)"

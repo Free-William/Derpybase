@@ -1,0 +1,25 @@
+Ledgerline Close (BLEND experiment): what changed where.
+Build: python3 build.py -> out/app.html.  Test: node test.js (rebuilds first).
+
+ENGINE (copies in engine/; diff engine/rowapp.py against apps/rowapp/rowapp.py to see the changes)
+- derpybase_mini.py: unchanged; the engine imports the repo kernel (kernel/derpybase_mini.py).
+- rowapp.py (+49/-7 lines, all marked "BLEND"):
+  1. kernel import path points at the copy beside it.
+  2. expression functions abs(x), param(name) (reads app.csv tunables), me() (acting person; blank at build).
+  3. transition gate evaluates `requires` on an after state that includes links staged in the same batch and
+     all computed.csv fields (apply_computed), so rules can use derived values like `unexplained`.
+  4. rules.csv gains a `mode` column: blank = path (alternatives, as before); `guard` = must also hold, with
+     its own message. Guards with from/to `*` apply to every change of the attr.
+  5. `(new)` rules: the first value of a ruled attr on a new entity must match a (new) row (if the pack has any).
+- expr.js: the shell's expression language, copied, plus abs/param/me.
+- rowcore.js (new, 99 lines, pack-agnostic): a writable store in the page. Port of admit(): refuse unknown attrs
+  and bad types; hold blanks, unknown codes, in-batch conflicts; transition paths/guards/(new) on the after state;
+  one entity's change held as a unit; replace-and-archive with source/origin/approval/learned_at; batches persisted
+  in localStorage as staged rows and replayed through the gate on load; export page changes as rows.csv lines.
+
+PACK (pack/): app.csv (tunables), dictionary.csv, rules.csv (46 rows: 27 paths/starts, 19 guards),
+  computed.csv, views.csv (saved filters), make_sample.py + rows.csv (invented sample data, 14 planted holds).
+
+APP CODE (app/): page.html (layout + CSS), app.js (screens and wiring). Code-only business logic:
+  auto-match pairing heuristic, "selection must balance" for manual matches, item sign from an unmatched line,
+  which fields each button stamps (preparer/reviewer/approver = acting person), journal/item id allocation.

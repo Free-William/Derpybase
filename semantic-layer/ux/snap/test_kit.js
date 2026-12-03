@@ -96,7 +96,11 @@ async function dragTo(p, from, to){
     return [document.querySelector('#o-reshape table.wide td.cell.num').textContent, '$' + Number(R.rows.find(r => r.attr === 'paid_total' && r.entity === top).value).toFixed(2), known.length];
   });
   check('as of then, the claim shows the version believed then (the last re-send known by that date)', believed[0] === believed[1] && believed[2] > 1, believed);
+  await p.evaluate(() => { window.matchMedia = () => ({matches: false}); });
   await p.click('#turn');
+  const fl = await p.evaluate(() => ({anim: document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.matches('td.cell')).length, cells: document.querySelectorAll('#o-reshape td.cell[data-ck]').length}));
+  check('turning it sideways flies every cell to its new place', fl.anim === fl.cells && fl.cells > 0, fl);
+  await p.evaluate(() => { window.matchMedia = () => ({matches: true}); document.getAnimations().forEach(a => a.finish()); });
   const turned = await p.evaluate(() => ({rows: document.querySelectorAll('#o-reshape table.wide tr').length - 1, cols: document.querySelector('#o-reshape table.wide tr').children.length - 1}));
   check('turning it sideways transposes the table (columns become rows)', turned.rows === 2 && turned.cols === 1, turned);
   await p.click('#turn');
@@ -214,6 +218,17 @@ async function dragTo(p, from, to){
   // 4. two clocks
   const ck = await p.evaluate(() => { const out = []; for (const c of D.clocks.cutoffs){ BOARDS.clocks.set({asof: ['k_' + c.cutoff_id]}); const kpi = +document.querySelector('#o-clocks .skit-kpi b').textContent; const bars = document.querySelectorAll('#o-clocks rect.bar').length; const K = D.clocks.known[c.cutoff_id]; out.push([kpi === Object.values(K).reduce((a, b) => a + b, 0), bars === Object.values(K).filter(Boolean).length]); } return out; });
   check('each cutoff shows the kernel\'s own known counts, one bar per known month', ck.every(x => x[0] && x[1]), ck);
+  await p.evaluate(() => BOARDS.clocks.set({asof: ['k_' + D.clocks.cutoffs[0].cutoff_id]}));
+  await p.focus('#o-clocks .cutline'); await p.keyboard.press('ArrowRight');
+  check('the cutoff line moves with the arrow keys, one cutoff at a time', await p.evaluate(() => BOARDS.clocks.state.asof[0] === 'k_' + D.clocks.cutoffs[1].cutoff_id && document.activeElement.classList.contains('cutline')));
+  const dragged = await p.evaluate(() => {
+    const g = document.querySelector('#o-clocks .cutline'), svg = g.ownerSVGElement, r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal.width;
+    const x = r.right - 4, gb = g.getBoundingClientRect();     // the last cutoff (after every service month) sits at the right end
+    const ev = (t, cx) => g.dispatchEvent(new PointerEvent(t, {bubbles: true, pointerId: 1, clientX: cx, clientY: gb.top + 40}));
+    g.setPointerCapture = () => {}; ev('pointerdown', gb.left + gb.width / 2); ev('pointermove', x); ev('pointerup', x);
+    return BOARDS.clocks.state.asof[0] === 'k_' + D.clocks.cutoffs.at(-1).cutoff_id;
+  });
+  check('dragging the cutoff line lands on the nearest cutoff', dragged);
   await p.close();
 
   // 5. the whole road: Curate and Staging

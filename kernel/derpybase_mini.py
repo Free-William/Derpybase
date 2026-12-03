@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.2: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.3: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
 audience filtering, and no performance work. Status: owner-run in the team's sandbox; source-reviewed by Codex
 (v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; v0.3.2 closes three stated limits
-(a file store, a calendar date check, no backdated admissions) and awaits review with v0.3.1.
+(a file store, a calendar date check, no backdated admissions); v0.3.3 makes the file store durable under real
+kills and concurrent writers (D1: one write lock per operation, synchronous=FULL, all-or-nothing staging; see
+durability.py). v0.3.1 to v0.3.3 await review.
 
 What it implements (spec references in brackets), and the limits of each claim:
   C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
@@ -29,13 +31,15 @@ What it implements (spec references in brackets), and the limits of each claim:
       Releases and carries run inside the admission unit, before its commit receipt.
   Clocks: recorded time (learned_at) and valid time (valid_from/valid_to). believed() answers "what did we know
       at recorded time T about valid date D?". admit() refuses a recorded time earlier than the latest admission.
-  Storage: connect() opens a store in memory or in a SQLite file; each unit is one transaction, so a file store
-      keeps every committed unit across a restart and nothing from a unit interrupted by a crash.
+  Storage: connect() opens a store in memory or in a SQLite file; each operation is one transaction under SQLite's
+      write lock (BEGIN IMMEDIATE, synchronous=FULL), so a file store keeps every committed unit across a restart or a
+      killed process and nothing from an interrupted one, and several processes can write one file in turn.
   Receipts: every admission attempt (including refusals and empty batches) writes numbered steps; attempts are
       kept separately, never overwritten. A success receipt is written only after all of the unit's work.
   Spin-off: wiki_pages() renders the dictionary and relationships as Markdown (an invented-data demonstration;
       it does no audience filtering).
 """
+import contextlib
 import datetime
 import hashlib
 import json
@@ -48,6 +52,7 @@ SEED_TERM_ATTRS = ("meaning", "type", "unit", "allowed", "blank_meaning", "owner
 SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
 DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
 STORE_VERSION = 1   # PRAGMA user_version of a file store with this schema
+BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", re.ASCII)
 
@@ -111,7 +116,9 @@ def connect(path=":memory:"):
     """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
     reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
     restart a file store holds every committed unit and nothing from an interrupted one."""
-    conn = sqlite3.connect(path, isolation_level=None)
+    conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
+    conn.execute("PRAGMA busy_timeout = %d" % BUSY_MS)
+    conn.execute("PRAGMA synchronous = FULL")   # a committed unit is on disk before commit returns (D1)
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     if version == STORE_VERSION:
         return conn
@@ -122,10 +129,49 @@ def connect(path=":memory:"):
     return conn
 
 
+@contextlib.contextmanager
+def _writer(conn):
+    """One write lock for a whole operation (D1). Outside a caller's transaction, take SQLite's write lock up front
+    (BEGIN IMMEDIATE), so the recorded-time check and the unit it guards can't interleave with another process's
+    writes; a second writer waits up to BUSY_MS instead of failing. An ordinary error (a Refusal, or a finalize
+    failure) commits what the operation chose to keep: its savepoint already rolled the unit back, and its refusal
+    receipt stays. Anything else (KeyboardInterrupt, SystemExit) rolls the whole operation back. Inside a caller's
+    transaction, the caller owns commit and rollback."""
+    if conn.in_transaction:
+        yield
+        return
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+    except Exception:
+        if conn.in_transaction:
+            conn.execute("COMMIT")
+        raise
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    if conn.in_transaction:
+        conn.execute("COMMIT")
+
+
 def stage(conn, batch_id, rows):
     """Put rows into intake (unvalidated: shape is not trust). Re-staging an identical row is a no-op; staging
     DIFFERENT content under an existing (batch, source_row, entity, attr) key is refused, so a retry can't quietly
-    change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to."""
+    change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to.
+    All rows of one call are staged together or not at all."""
+    with _writer(conn):
+        conn.execute("SAVEPOINT staging")
+        try:
+            _stage_rows(conn, batch_id, rows)
+            conn.execute("RELEASE staging")
+        except Exception:
+            conn.execute("ROLLBACK TO staging")
+            conn.execute("RELEASE staging")
+            raise
+
+
+def _stage_rows(conn, batch_id, rows):
     for r in rows:
         rec = (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"],
                r.get("origin") or "origin not recorded", r.get("valid_from"), r.get("valid_to"))
@@ -202,6 +248,12 @@ def _input_hash(rows, policy):
 
 
 def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
+    """The gate: admit one batch as one admission unit, under one write lock (see _admit and _writer)."""
+    with _writer(conn):
+        return _admit(conn, batch_id, learned_at, policy, run_id, finalize)
+
+
+def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
     """The gate: admit one batch from intake as ONE admission unit (C1, C3, C7).
 
     Refuses the whole unit (raising Refusal; nothing from the unit remains except its receipt) on: an empty batch,
@@ -385,13 +437,20 @@ def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
 def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at):
     """Record a decision as a row. Decisions are never edits: what they change goes through the gate or approve().
     Its time follows the same rule as an admission's: one UTC shape, never earlier than anything already recorded."""
-    problem = _time_problem(conn, decided_at)
-    if problem:
-        raise Refusal([problem])
-    conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (decision_id, subject, choice, reason, decided_by, decided_at))
+    with _writer(conn):
+        problem = _time_problem(conn, decided_at)
+        if problem:
+            raise Refusal([problem])
+        conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (decision_id, subject, choice, reason, decided_by, decided_at))
 
 
 def approve(conn, entity, decided_by, decision_id, at, attr=None):
+    """Approve proposed rows as one atomic unit, under one write lock (see _approve and _writer)."""
+    with _writer(conn):
+        return _approve(conn, entity, decided_by, decision_id, at, attr)
+
+
+def _approve(conn, entity, decided_by, decision_id, at, attr=None):
     """Approve proposed rows (all of an entity's, or one attribute's) as ONE atomic unit: record the decision, then
     replace each proposed row with an approved copy bound to that decision (C6). Refuses if nothing is proposed or
     the decision ID is already used. The proposed rows stay in history."""
@@ -436,6 +495,12 @@ def _in_scope(scope, hold_id, attr):
 
 
 def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
+    """Retry the holds a decision covers, staging and admitting them under one write lock (see _retry_holds)."""
+    with _writer(conn):
+        return _retry_holds(conn, new_batch_id, learned_at, decision_id, policy, codes)
+
+
+def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
     """After a recorded decision (for example, a code added to a domain through the gate), re-stage the open holds
     that decision covers and admit them as a new batch, with their ORIGINAL source, origin and valid interval.
 

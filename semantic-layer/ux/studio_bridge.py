@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Run DERPYbase Studio on a semantic model that lives in the store (DRAFT).
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Run DERPYBase Studio on a semantic model that lives in the store (DRAFT).
 
 The studio's dictionary is drafted by make_dictionary.py, and its fact rows are computed by build_store.py. This
 bridge puts the drafted dictionary through the kernel's gate as ordinary rows: term:, field:, note:, kind: and edge:

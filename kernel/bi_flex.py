@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Flex exports: Studio's time-layered Sankey with its time ruler, carried into Power BI and Tableau.
 
 Neither tool has a Sankey, a time-layered one, or DERPY's cues (layer rings, held-value stripes, incomplete-month
@@ -636,7 +636,7 @@ def add_powerbi(ir, spec=SPEC):
                         "follow the page's filters; its months and nodes are the ones present at export. "
                         "Select a month in the chart beside it to move through time; the two earlier months fade behind. "
                         "Rings mark keys both semantic layers share, dark stripes a held value (partial), grey stripes a "
-                        "node where holds can't be placed (unknown), hatching an incomplete month. Built by DERPYbase."
+                        "node where holds can't be placed (unknown), hatching an incomplete month. Built by DERPYBase."
                         % (b.caption(sk.m), " → ".join(b.caption(c) for _t, c in sk.steps)))})
     return ir
 
@@ -853,7 +853,7 @@ def geometry_ir(sk, rows):
     cols = [("frame", "string"), ("shape", "string"), ("kind", "string"), ("color", "string"), ("pt", "int64"), ("x", "double"),
             ("y", "double"), ("label", "string"), ("value", "string"), ("state", "string"), ("sheet", "int64")]
     t = {"name": "Sankey geometry", "source": {"kind": "csv", "file": "sankey_geometry.csv"}, "derpy": {},
-         "description": "Polygons drawn by DERPYbase: Studio's time-layered Sankey of %s, one frame per %s." % (b.caption(sk.m), b.caption(sk.tc).lower()),
+         "description": "Polygons drawn by DERPYBase: Studio's time-layered Sankey of %s, one frame per %s." % (b.caption(sk.m), b.caption(sk.tc).lower()),
          "columns": [dict({"name": n, "datatype": d, "derpy": {}}, **({"summarize": "sum"} if n in ("x", "y", "pt") else {}))
                      for n, d in cols],
          "measures": [], "hierarchies": [],

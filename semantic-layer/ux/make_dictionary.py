@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drafted dictionary rows for the DERPYbase Studio prototype, in the architecture thread's sem_* shapes.
+"""Drafted dictionary rows for the DERPYBase Studio prototype, in the architecture thread's sem_* shapes.
 
 Every context row is AI-drafted (origin 'inferred', approval 'proposed') with came_from naming the
 repo file, rule or decision it was drafted from. Rule statements are inherited from approved rules.

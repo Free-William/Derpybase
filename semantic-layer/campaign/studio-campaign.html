@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYbase Studio · The Saltmere Light (draft)</title>
+<title>DERPYBase Studio · The Saltmere Light (draft)</title>
 <style>
 :root{
   --bg:#f6f5f2; --panel:#fff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
@@ -315,7 +315,7 @@ svg text{font-family:var(--sans)}
 <div class="app">
 <header>
   <button class="mbtn btn small" id="fieldsbtn" style="background:#24242e;color:#eee;border-color:#3a3a48">Fields</button>
-  <div class="logo">DERPYbase Studio <small>semantic layer · The Saltmere Light</small></div>
+  <div class="logo">DERPYBase Studio <small>semantic layer · The Saltmere Light</small></div>
   <span class="draft">DRAFT</span>
   <nav id="tabs">
     <button data-tab="level" class="on">Level up</button>
@@ -773,7 +773,7 @@ function inspMonster(k){
   $('#insp').innerHTML = `<div class="insp"><div style="display:flex;gap:8px;align-items:center"><h4>${esc(m.name)}</h4><button class="btn small mbtn" data-close style="margin-left:auto">Close</button></div><div class="small">SRD 5.2.1 stat block · ${esc(m.size)} ${esc(m.type)} · AC ${m.ac} · HP ${m.hp} · CR ${m.cr}</div><div class="srdtext" style="margin-top:8px">${m.traits.map(t => `<p><b><i>${esc(t.name)}.</i></b> ${md(t.text).replace(/^<p>|<\/p>$/g, '')}</p>`).join('')}</div><div class="attr">${esc(M.srd.attribution)}</div></div>`;
 }
 function inspIntro(){
-  $('#insp').innerHTML = `<div class="insp"><h4>What this is</h4><p>A second DERPYbase Studio example: a semantic layer over one tabletop campaign. It holds two halves in one store:</p>
+  $('#insp').innerHTML = `<div class="insp"><h4>What this is</h4><p>A second DERPYBase Studio example: a semantic layer over one tabletop campaign. It holds two halves in one store:</p>
   <p><b>Campaign history</b> (invented): Tamsin's sheet, nine sessions, eight encounters, 18 problems the party hit, rumours, loot and GM prep, each row with its session, knowledge scope and status.</p>
   <p><b>Rules</b>: ${M.srd.spells.length} spells, ${M.srd.feats.length} feats, ${M.srd.monsters.length} monsters and the wizard features from the SRD 5.2.1, and nothing outside it.</p>
   <p>The semantic layer joins them: “would this option have helped?” is a measure over option-to-problem links, each quoting the SRD text it rests on.</p>

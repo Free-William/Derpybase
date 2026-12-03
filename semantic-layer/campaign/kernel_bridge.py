@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Run a level-up through the reference kernel's real gate (DRAFT).
 
 The Studio page keeps its store in the browser. This bridge shows the same write path on the kernel in kernel/:

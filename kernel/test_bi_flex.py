@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Tests for the Sankey flex (bi_flex): the Power BI picture measure and the Tableau polygon workbook.
 
 The strongest check here is `DaxRun`: a small interpreter for the subset of DAX the flex measure is written in. It

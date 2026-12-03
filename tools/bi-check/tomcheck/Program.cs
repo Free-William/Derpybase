@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 // TOM check: load a TMDL folder or a .bim with Microsoft's own Tabular Object Model library,
 // validate it, print a JSON summary, and optionally re-serialize it (TMDL <-> BIM).
 using System.Text.Json;

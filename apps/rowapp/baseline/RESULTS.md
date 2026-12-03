@@ -64,7 +64,7 @@ Not scored but worth noting: a close *task* whose approver is also its owner com
 
 ## Verdict
 
-None of the three categories is a "real target" on rows alone. The plain prompt builds the better app to use. The rows get disproportionately far on one thing, and it's the same thing in every category: the guarantees underneath (holds, provenance, two clocks, replay) arrive with the first CSV line, and no plain build has them.
+None of the three categories is a "real target" on rows alone. (The blend test below then made finance close one, as a blend.) The plain prompt builds the better app to use. The rows get disproportionately far on one thing, and it's the same thing in every category: the guarantees underneath (holds, provenance, two clocks, replay) arrive with the first CSV line, and no plain build has them.
 
 So the target is **BLEND**. Put the row store under or beside these apps for the tier 1 guarantees, and keep rich, purpose-built screens on top as tier 2. The next experiment to run: give a fresh agent the rowapp engine plus "make an app like BlackLine" with the same budget, and see whether it gets both the plain prompt's features and the store's guarantees.
 

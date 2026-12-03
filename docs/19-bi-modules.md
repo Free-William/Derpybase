@@ -113,7 +113,7 @@ We move to Power BI when every line below has its named evidence:
 
 Not on the list: scale (the steward's), and adoption by real teams (presence).
 
-**Where it stands (2026-12-03).** Everything we can build without a Tableau install or a site is built: T1, T1b, T1c, T6 and T7. What's left is evidence and the chart waves. Line 1 and 3 wait on BEAST-Claude's Desktop runs of the T1, T1b and T1c kits (Habitat 475 to 477). Line 2 needs a Tableau Cloud or Server site for T6, plus audiences mapped to Tableau permissions. Line 4 and 5 are the dataviz plan's waves, built in their own thread. Line 6 needs SQL Server and Snowflake to test against. Line 7: T6 and T7 had two fresh-context reviews in their PR; the cross-family read is still owed. Power BI started alongside rather than after (section 9), because the rows and the chart waves are shared and the Tableau lines left are waiting on things outside the code.
+**Where it stands (2026-12-03).** Everything we can build without a Tableau install or a site is built: T1, T1b, T1c, T6 and T7. What's left is evidence and the chart waves. Line 1 and 3 have their Desktop evidence: T1, T1b and T1c opened in Tableau Desktop 2026.2 against PostgreSQL with every sheet matching `witness.json` to the cent (BEAST-Claude, Habitat 480). Line 2 needs a Tableau Cloud or Server site for T6, plus audiences mapped to Tableau permissions. Line 4 and 5 are the dataviz plan's waves, built in their own thread. Line 6 needs SQL Server and Snowflake to test against. Line 7: T6 and T7 had two fresh-context reviews in their PR (section 9's review round); the cross-family read is still owed. Power BI started alongside rather than after (section 9), because the rows and the chart waves are shared and the Tableau lines left are waiting on things outside the code.
 
 ## 8. T1 in detail: metadata on your database
 
@@ -135,7 +135,7 @@ The demo warehouse is invented: Studio's Heronwood star (members, payers, provid
 
 ## 9. Power BI
 
-Started 2026-12-03, while the Tableau Desktop checks wait on BEAST-Claude (section 7). The rows are shared: one `metadata.csv` publishes to Tableau (T1) and Power BI (P1), and the tests hold both witnesses equal.
+Started 2026-12-03, once the Tableau lines left were waiting on things outside the code (section 7). The rows are shared: one `metadata.csv` publishes to Tableau (T1) and Power BI (P1), and the tests hold both witnesses equal.
 
 | # | Module | Blend or fill | State |
 |---|---|---|---|

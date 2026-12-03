@@ -2089,7 +2089,9 @@ async function aiPoint(el){
   await sleep(480); c.classList.remove('click'); void c.offsetWidth; c.classList.add('click'); setTimeout(() => el.classList.remove('aitarget'), 700);
 }
 async function runAgent(ask, replay){
-  if (AG.running) return; AG.running = true; AG.stop = false;
+  // A new request while one is running stops the current build and starts the new one, instead of being dropped.
+  if (AG.running){ if (!replay){ AG.next = ask; AG.stop = true; toast('Stopping the current build to start your new request…'); } return; }
+  AG.running = true; AG.stop = false;
   if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
   const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
   const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
@@ -2126,6 +2128,7 @@ async function runAgent(ask, replay){
     if (st.op==='clear') state.s3cur = null;
   }
   AG.running = false; $('#aicur').classList.remove('on','over','click');
+  if (AG.next != null){ const nx = AG.next; AG.next = null; setTimeout(() => runAgent(nx), 400); }
   $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
   log.scrollTop = log.scrollHeight;
   if (saved){ Object.assign(state, saved); renderBuild(); }

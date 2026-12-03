@@ -123,6 +123,7 @@ table.map input[type=text]:focus{outline:2px solid var(--accent-soft);border-col
 .tag.type{background:var(--accent-soft);color:var(--accent)}
 .tag.key{background:var(--tiger-soft);color:var(--tiger-deep)}
 .note{font-size:12px;color:var(--muted);margin-top:3px}
+.blankok{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--ink)}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 2px}
 .toolbar .sp{flex:1}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
@@ -214,7 +215,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
     <div>
       <div class="hello" id="hello">Hi there</div>
       <h1>Every fact is a row.<br><em>Even the derpy ones.</em></h1>
-      <p class="lede">This is DERPYBase running on your own computer. No AI agents, no account, no cloud. Look around, bring in a spreadsheet, see what the gate holds back, and send it out to whatever your team already uses.</p>
+      <p class="lede">This is DERPYBase running on your own computer. No AI agents needed, no account, no cloud. Look around, bring in a spreadsheet, see what the gate holds back, and send it out to whatever your team already uses.</p>
       <div class="quest">
         <div class="qstep" id="q1" data-go="#explore" role="link" tabindex="0"><span class="n">1</span><div><b>Look around</b><span>Open Studio or the pipeline</span></div></div>
         <div class="qstep" id="q2" data-go="#data" role="link" tabindex="0"><span class="n">2</span><div><b>Bring in a file</b><span>Approve its columns</span></div></div>
@@ -325,7 +326,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 const TOKEN = document.querySelector('meta[name=derpy-token]').content;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S = null, PLAN = null;
+let S = null, PLAN = null; const HAVE = new Set();
 
 async function api(path, body, headers) {
   const opt = body === undefined ? {} : {method:'POST', headers:Object.assign({'X-Derpy-Token':TOKEN}, headers || {'Content-Type':'application/json'}), body: (headers ? body : JSON.stringify(body))};
@@ -391,6 +392,9 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 /* ---------- status ---------- */
 async function refresh() {
   S = await api('/api/status');
+  (S.badges || []).forEach(b => HAVE.add(b));
+  // Badges earned before they were kept by Home (in this browser only) move over once.
+  BADGES.forEach(([id]) => { if (localStorage.getItem('derpy-badge-' + id) && !HAVE.has(id)) { HAVE.add(id); api('/api/badge', {id}).catch(() => {}); } });
   const nm = (S.user || '').split(/[._\s-]/)[0]; const generic = /^(root|admin|administrator|user|runner|runneradmin|ubuntu|owner|pc)$/i.test(nm);
   $('#hello').textContent = `Hi ${nm && !generic ? nm[0].toUpperCase() + nm.slice(1).toLowerCase() : 'there'}! 👋`;
   $('#verPill').textContent = S.ref ? `version: ${S.ref}${S.commit ? ' · ' + S.commit.slice(0,7) : ''}` : 'version: local copy';
@@ -444,7 +448,7 @@ function renderChecks() {
 }
 
 function renderQuest() {
-  const looked = localStorage.getItem('derpy-badge-explorer'), sent = S.exports.length > 0;
+  const looked = HAVE.has('explorer'), sent = S.exports.length > 0;
   const st = [!!looked, !!S.store, sent], first = st.indexOf(false);
   ['#q1','#q2','#q3'].forEach((id, i) => { const el = $(id); el.classList.toggle('done', st[i]); el.classList.toggle('now', i === first); });
   if (S.store) got('gate', true); if (sent) got('readback', true);
@@ -454,10 +458,10 @@ function renderQuest() {
 /* ---------- badges ---------- */
 const BADGES = [['explorer','🧭','Opened a page'],['planner','🗺️','Planned a file'],['gate','🚪','Got rows through the gate'],
   ['holder','✋','Spotted a held cell'],['readback','🔁','Export read back, same totals'],['builder','🏗️','Rebuilt a page from rows'],['elephant','🐘','Started Postgres'],['tableau','📊','Built a Tableau workbook'],['road','🛣️','Ran the whole road']];
-function got(id, quiet) { const k = 'derpy-badge-' + id; if (localStorage.getItem(k)) return;
-  localStorage.setItem(k, '1'); renderBadges(); if (!quiet) { const b = BADGES.find(x => x[0] === id); toast(`${b[1]} Badge: ${b[2]}`); confetti(); }
+function got(id, quiet) { if (HAVE.has(id)) return;
+  HAVE.add(id); api('/api/badge', {id}).catch(() => {}); renderBadges(); if (!quiet) { const b = BADGES.find(x => x[0] === id); toast(`${b[1]} Badge: ${b[2]}`); confetti(); }
   if (S) renderQuest(); }
-function renderBadges() { $('#badges').innerHTML = BADGES.map(([id, em, label]) => `<div class="badge ${localStorage.getItem('derpy-badge-' + id) ? 'got' : ''}"><span class="em">${em}</span>${label}</div>`).join(''); }
+function renderBadges() { $('#badges').innerHTML = BADGES.map(([id, em, label]) => `<div class="badge ${HAVE.has(id) ? 'got' : ''}"><span class="em">${em}</span>${label}</div>`).join(''); }
 
 /* ---------- bring in ---------- */
 const drop = $('#drop'), fileIn = $('#file');
@@ -494,7 +498,8 @@ function showPlan(p) {
       <td>${r.role === 'key' ? `<span class="tag key">🔑 key → ${esc(r.attr)}</span>` : `<code>${esc(r.attr)}</code>`}</td>
       <td>${r.type ? `<span class="tag type">${esc(r.type)}</span>` : ''}${r.allowed ? `<div class="note">${esc(r.allowed.split('|').join(', '))}</div>` : ''}</td>
       <td>${r.role === 'key' ? '<span class="note">identifies each record</span>' : ap ? esc(r.meaning) : `<input type="text" class="meaning" value="${esc(r.meaning)}" placeholder="What does this column mean?" aria-label="Meaning of ${esc(r.column)}" title="Derpy's first draft. Say what it really means, in your own words">`}
-        ${r.note && !ap ? `<div class="note">${esc(r.note)}</div>` : ''}</td>
+        ${r.note && !ap ? `<div class="note">${esc(r.note)}</div>` : ''}
+        ${!ap && r.role === 'value' && r.blanks > 0 && !r.blank_meaning && !r.allowed && /^(text|string)$/.test(r.type) ? `<label class="note blankok"><input type="checkbox" class="blankmean"> ${r.blanks} blank${r.blanks > 1 ? 's' : ''} here just mean${r.blanks > 1 ? '' : 's'} "left empty", so let ${r.blanks > 1 ? 'them' : 'it'} in</label>` : ''}</td>
       <td><span class="tag ${ap ? 'approved' : 'proposed'}">${ap ? 'approved' : 'proposed'}</span></td></tr>`; }).join('')}
     </tbody></table></div>
     <div class="toolbar"><span class="note" id="pickNote"></span><span class="sp"></span>
@@ -505,19 +510,23 @@ function showPlan(p) {
   function note() { const n = picks.filter(c => c.checked).length; $('#approveLoad').disabled = n === 0; $('#pickNote').textContent = picks.length ? `${n} of ${picks.length} columns ticked. Untick any you're not sure about: they stay proposed and don't load.` : 'Every column is approved. Loading again admits only what changed.'; }
   note();
   let draftsOk = false;
+  // Derpy's own first draft, or something too thin to help a later reader ("x", "??", "tbd").
+  const weakMeaning = v => { v = v.trim(); return /, as delivered in /.test(v) || v.replace(/[^\p{L}\p{N}]/gu, '').length < 4 || /\?\?|^(tbd|todo|idk|n\/?a|unknown|test)$/i.test(v); };
   $('#approveLoad').onclick = async () => {
     const drafts = [...document.querySelectorAll('tbody tr')].filter(tr => { const c = tr.querySelector('.pick:not([disabled])'); const m = tr.querySelector('.meaning');
-      return c && c.checked && m && /, as delivered in /.test(m.value); });
+      return c && c.checked && m && weakMeaning(m.value); });
     document.querySelectorAll('.meaning').forEach(m => m.style.borderColor = '');
     if (drafts.length && !draftsOk) {
       drafts.forEach(tr => tr.querySelector('.meaning').style.borderColor = 'var(--prop)');
-      $('#pickNote').innerHTML = `<b style="color:var(--prop)">${drafts.length} meaning${drafts.length > 1 ? 's are' : ' is'} still my first draft</b> (outlined). Anyone reading your data later sees these words. Improve them, or click again to approve as they are.`;
-      draftsOk = true; drafts[0].querySelector('.meaning').focus(); speak('Quick check: a few meanings just repeat the column name. You know better than me!'); return;
+      $('#pickNote').innerHTML = `<b style="color:var(--prop)">${drafts.length} meaning${drafts.length > 1 ? 's are' : ' is'} still my first draft or too short to help</b> (outlined). Anyone reading your data later sees these words. Improve them, or click again to approve as they are.`;
+      draftsOk = true; drafts[0].querySelector('.meaning').focus(); speak('Quick check: a few meanings are my draft or very short. You know better than me!'); return;
     }
     const approvals = [];
     document.querySelectorAll('tbody tr').forEach(tr => { const r = p.rows[+tr.dataset.i]; const c = tr.querySelector('.pick:not([disabled])');
       if (c && c.checked) { const m = tr.querySelector('.meaning'); const a = {target: `${r.stream}.${r.column}`};
-        if (m && m.value.trim() && m.value.trim() !== r.meaning) a.meaning = m.value.trim(); approvals.push(a); } });
+        if (m && m.value.trim() && m.value.trim() !== r.meaning) a.meaning = m.value.trim();
+        const bm = tr.querySelector('.blankmean'); if (bm && bm.checked) a.blank_meaning = 'left empty in the source: nothing was given';
+        approvals.push(a); } });
     const j = await run('/api/approve', {name: p.name, approvals, load: true});
     if (j.state === 'done') { await refresh(); showPlan(j.result); got('gate');
       const held = Object.values(j.result.receipts || {}).reduce((a, r) => a + (r.held || 0), 0);

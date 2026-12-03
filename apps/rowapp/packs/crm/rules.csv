@@ -1,0 +1,9 @@
+attr,from,to,requires,message
+stage,Prospecting,Qualified,,
+stage,Qualified,Proposal,amount != '',size the deal before sending a proposal
+stage,Proposal,Qualified,,
+stage,Proposal,Negotiation,,
+stage,Negotiation,Proposal,,
+stage,Negotiation,Closed Won,close_date != '',a won deal needs its close date in the same change
+stage,*,Closed Lost,loss_reason != '',say why it was lost in the same change
+stage,Closed Lost,Qualified,,

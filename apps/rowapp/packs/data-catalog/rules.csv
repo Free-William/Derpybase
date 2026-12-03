@@ -1,0 +1,6 @@
+attr,from,to,requires,message
+cert,Draft,Proposed,description != '',describe it before proposing it
+cert,Proposed,Draft,,
+cert,Proposed,Certified,owner != '' and description != '' and sensitivity != '',certified data needs an owner; a description and a sensitivity class
+cert,Certified,Deprecated,,
+cert,Deprecated,Proposed,,

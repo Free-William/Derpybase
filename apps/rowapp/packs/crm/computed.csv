@@ -1,0 +1,13 @@
+kind,name,label,expr
+opportunity,account,Account,out('for_account')
+opportunity,open,Open,"iff(stage != 'Closed Won' and stage != 'Closed Lost', 'open', '')"
+opportunity,weighted,Weighted (USD),"num(amount) * num(get(concat('stage:', stage), 'probability')) / 100"
+opportunity,days_in_stage,Days in stage,"days(since('stage'), today())"
+opportunity,stale,Stale,"iff(open != '' and days_in_stage > 10, 'stale', '')"
+opportunity,touches,Activities,incoming('about')
+contact,account,Account,out('works_at')
+account,contacts,Contacts,incoming('works_at')
+account,won,Won (USD),"sum_in('for_account', 'amount', 'stage', 'Closed Won')"
+account,lost,Lost (USD),"sum_in('for_account', 'amount', 'stage', 'Closed Lost')"
+account,pipeline,Open pipeline (USD),"sum_in('for_account', 'amount') - won - lost"
+activity,opportunity,Opportunity,out('about')

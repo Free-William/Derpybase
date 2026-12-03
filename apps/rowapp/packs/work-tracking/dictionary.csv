@@ -1,0 +1,20 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,issue|epic|sprint|person,,team lead
+title,Short summary of an issue or epic,text,,,,reporter
+name,Display name of a person or sprint,text,,,,team lead
+type,Kind of work an issue is,code,,Story|Bug|Task|Spike,,reporter
+status,Where the work stands in the team's workflow,code,,Backlog|To do|In progress|In review|Done,,assignee
+priority,How urgent the work is,code,,Highest|High|Medium|Low,,product owner
+points,Relative size agreed by the team,integer,points,,not estimated yet,team
+assignee,Person doing the work (a person entity id),text,,,unassigned,team lead
+reviewer,Person who reviews the work (a person entity id),text,,,no reviewer yet,assignee
+reporter,Person who raised the issue (a person entity id),text,,,,reporter
+component,Part of the product the work touches,code,,Web|API|Data|Infra,not triaged yet,triage
+created,Date the issue was raised,date,,,,reporter
+started,Date work began,date,,,not started,assignee
+resolved,Date the work was finished,date,,,not finished,assignee
+due,Date the work is promised by,date,,,no due date,product owner
+goal,What a sprint sets out to achieve,text,,,,product owner
+start,First day of a sprint,date,,,,team lead
+end,Last day of a sprint,date,,,,team lead
+role,What a person does on the team,text,,,,team lead

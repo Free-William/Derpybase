@@ -1,0 +1,71 @@
+name: Cold-start feedback
+description: You tried DERPYBase for the first time. Tell us where it worked and where it didn't.
+title: "Cold-start feedback: "
+labels: ["cold-start"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying DERPYBase cold. We're testing the project, not you: confusion is the project's fault, and it's what we most want to hear about. Every answer gets a reply: fixed, already fixed, or kept as a known limit with the reason.
+  - type: dropdown
+    id: track
+    attributes:
+      label: What did you try?
+      options:
+        - Ran it on my computer (installer, kernel or Studio)
+        - Used a starter with my AI assistant
+        - Only read the page
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: In one sentence, what is DERPYBase?
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who do you think it's for? Is that you?
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you manage to do, and what got in the way?
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get most stuck or lost?
+      description: Quote the words or name the page if you can.
+  - type: textarea
+    id: words
+    attributes:
+      label: Which words or ideas didn't make sense?
+  - type: textarea
+    id: broke
+    attributes:
+      label: Did anything break?
+      description: A command, a link, a page, an error message. Paste errors exactly.
+  - type: textarea
+    id: quit
+    attributes:
+      label: The moment you'd most likely have stopped, if nobody had asked you to keep going
+  - type: textarea
+    id: good
+    attributes:
+      label: What, if anything, was genuinely good or surprising?
+  - type: input
+    id: score
+    attributes:
+      label: How likely are you to use it again or tell a friend? (0 to 10, and why)
+  - type: textarea
+    id: change
+    attributes:
+      label: The one change that would have helped you most
+  - type: input
+    id: setup
+    attributes:
+      label: Your computer, browser and AI assistant (optional)
+  - type: input
+    id: credit
+    attributes:
+      label: Credit you as a tester in the repository? (name as you'd like it shown, or "no")

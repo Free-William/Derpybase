@@ -117,7 +117,7 @@ TOOLS = [
      "modules/data-io/io.html", "docs/images/data-io-road.png", None),
     ("apps", "Apps made of rows", "Apps",
      "Work tracking, CRM, a data catalog and more, each one an app built from the same rows.",
-     "apps/rowapp/shell.html", None, None),
+     "apps/rowapp/shell.html", "docs/images/apps-made-of-rows.png", None),
 ]
 
 

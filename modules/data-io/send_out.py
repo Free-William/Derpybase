@@ -110,8 +110,23 @@ def _typed(v, itype):
     return v
 
 
+HASH_ID = re.compile(r"^h[0-9a-f]{12}$")
+RECORD_ID = "derpy_record_id"
+
+
+def _source_order(conn):
+    """Where each entity and each (entity, attr) first arrived: the intake row it was staged from. Wide tables follow
+    it, so an export keeps the columns and rows in the order of the file the team brought in."""
+    first_ent, first_attr = {}, {}
+    for ent, attr, n in conn.execute("SELECT entity, attr, MIN(row_id) FROM intake GROUP BY entity, attr"):
+        first_attr[(ent, attr)] = n
+        first_ent[ent] = min(n, first_ent.get(ent, n))
+    return first_ent, first_attr
+
+
 def wide_tables(conn, as_of=None, kinds=None):
     d = ioc.dictionary(conn)
+    first_ent, first_attr = _source_order(conn)
     rows = [r for r in _rows(conn, as_of) if not r["entity"].startswith(("term:", "edge:"))]
     holds = _open_holds(conn, as_of)
     by_kind = defaultdict(lambda: defaultdict(dict))
@@ -147,12 +162,23 @@ def wide_tables(conn, as_of=None, kinds=None):
         for a in attrs[kind]:
             short = a[len(kind) + 1:] if a.startswith(kind + "_") and len(a) > len(kind) + 1 else a
             col_of[a] = short if short not in attrs[kind] and short not in col_of.values() and short not in ("id", "derpy_status") else a
-        cols = [("id", "string")] + [(col_of[a], ITYPE.get((d.get(a) or {}).get("type") or "text", "string")) for a in attrs[kind]]
+        far = float("inf")
+        attr_at = defaultdict(lambda: far)
+        for ident in by_kind[kind]:
+            for a in attrs[kind]:
+                attr_at[a] = min(attr_at[a], first_attr.get(("%s:%s" % (kind, ident), a), far))
+        attrs[kind].sort(key=lambda a: attr_at[a])          # stable: attrs never staged keep store order, at the end
+        # records keyed by their content (the source had no key) carry a hash id: it goes last, named for what it is
+        idents = list(by_kind[kind])
+        keyless = bool(idents) and all(HASH_ID.match(i) for i in idents)
+        idc = RECORD_ID if keyless else "id"
+        values = [(col_of[a], ITYPE.get((d.get(a) or {}).get("type") or "text", "string")) for a in attrs[kind]]
+        cols = (values + [(idc, "string")]) if keyless else ([(idc, "string")] + values)
         cols.append(("derpy_status", "string"))
         tab = []
-        for ident in sorted(by_kind[kind]):
+        for ident in sorted(idents, key=lambda i: (first_ent.get("%s:%s" % (kind, i), far), i)):
             cell = by_kind[kind][ident]
-            rec, flags = {"id": ident}, []
+            rec, flags = {idc: ident}, []
             for a in attrs[kind]:
                 r = cell.get(a)
                 rec[col_of[a]] = _typed(r["value"], ITYPE.get((d.get(a) or {}).get("type") or "text", "string")) if r else None
@@ -165,9 +191,11 @@ def wide_tables(conn, as_of=None, kinds=None):
             rec["derpy_status"] = "; ".join(flags) or None
             tab.append(rec)
         meanings = {col_of[a]: (d.get(a) or {}).get("meaning") for a in attrs[kind]}
-        meanings["id"] = "the %s's key, as its source declared it (entity %s:<id>)" % (kind, kind)
+        meanings[idc] = ("DERPYBase's id for each %s record: the source had no key, so it's made from the record's content "
+                         "(entity %s:<id>)" % (kind, kind)) if keyless else \
+            "the %s's key, as its source declared it (entity %s:<id>)" % (kind, kind)
         meanings["derpy_status"] = "cells in this row that are proposed or held, with the hold code; blank means every value is approved"
-        out.append(Table(kind, cols, tab, key=["id"], meanings=meanings, comment="%s, from a DERPYBase store" % kind))
+        out.append(Table(kind, cols, tab, key=[idc], meanings=meanings, comment="%s, from a DERPYBase store" % kind))
     return out
 
 
@@ -229,7 +257,7 @@ def select(conn, shape="wide", as_of=None, approved_only=False, kinds=None):
                 bad += ["%s.%s is %s" % (r["entity"], r["attr"], r["approval"]) for r in t.rows
                         if r["approval"] != "approved" and not r["superseded_at"]]
             elif "derpy_status" in t.names:
-                bad += ["%s %s: %s" % (t.name, r["id"], r["derpy_status"]) for r in t.rows if r["derpy_status"]]
+                bad += ["%s %s: %s" % (t.name, r[t.key[0]], r["derpy_status"]) for r in t.rows if r["derpy_status"]]
         if bad:
             raise ioc.IORefused("--approved-only, and %d cell(s) aren't approved: %s%s"
                                 % (len(bad), "; ".join(bad[:6]), " ..." if len(bad) > 6 else ""))
@@ -620,6 +648,12 @@ def send(store_path, target, shape="wide", as_of=None, approved_only=False, kind
     elif kind in ("parquet", "arrow"):
         files = write_arrow(tables, where, kind)
     elif kind == "xlsx":
+        if where.endswith(("/", os.sep)) or os.path.isdir(where):
+            # a folder: the workbook is named after what's in it (members.xlsx), not after the store
+            wide = [t.name for t in tables if t.name not in ("derpy_dictionary", "derpy_tall")]
+            stem = wide[0] if len(wide) == 1 else os.path.splitext(os.path.basename(store_path))[0]
+            os.makedirs(where, exist_ok=True)
+            where = os.path.join(where, stem + ".xlsx")
         files = write_xlsx(tables, where)
     elif kind == "sqlite":
         files = write_sqlite(tables, where[len("sqlite:///"):])

@@ -558,6 +558,33 @@ class Exactness(Base):
                               out=os.path.join(self.tmp, "r-dlt"))
             self.assertEqual(r["result"], "pass")
 
+    def test_an_export_keeps_the_source_order_and_a_content_id_goes_last(self):
+        """Known-bad: alphabetical columns, hash-ordered rows, a hash id as the first column."""
+        src = self.csv_source("name,zone,age\nZed,north,40\nAmy,south,31\nMia,east,25\n", "members.csv")
+        self.bring(src, approvals=[("members", {})])
+        out = os.path.join(self.tmp, "o")
+        send_out.send(self.store_path, "csv:" + out)
+        rows = list(csv.reader(open(os.path.join(out, "members.csv"))))
+        self.assertEqual(rows[0], ["name", "zone", "age", "derpy_record_id", "derpy_status"])
+        self.assertEqual([r[0] for r in rows[1:]], ["Zed", "Amy", "Mia"])
+        # read back in, the content id is the key, so the records rejoin themselves and nothing new is admitted
+        before = self.count()
+        _m, rec = self.bring(os.path.join(out, "members.csv"), approvals=[], out="again")
+        self.assertEqual((rec[0]["keyed_by"], self.count()), (["derpy_record_id"], before))
+
+    def test_a_keyed_export_leads_with_the_key_in_source_row_order(self):
+        src = self.csv_source("fill_id,paid_amt,drug_class\nRX9,1.00,statin\nRX2,2.00,ssri\nRX5,3.00,statin\nRX1,4.00,ssri\n")
+        self.bring(src)
+        rows = send_out.select(ioc.open_store(self.store_path))[0]
+        self.assertEqual(rows.names, ["id", "paid_amt", "drug_class", "derpy_status"])
+        self.assertEqual([r["id"] for r in rows.rows], ["RX9", "RX2", "RX5", "RX1"])
+
+    @unittest.skipUnless(have("openpyxl"), "needs openpyxl")
+    def test_excel_to_a_folder_is_named_after_what_is_in_it(self):
+        self.bring(self.csv_source("name,zone\nZed,north\nAmy,south\n", "members.csv"), approvals=[("members", {})])
+        r = send_out.send(self.store_path, "xlsx:" + os.path.join(self.tmp, "x") + os.sep, out=os.path.join(self.tmp, "r"))
+        self.assertEqual(list(r["files"]), ["members.xlsx"])
+
     def test_a_decimal_wider_than_38_digits_is_refused_not_rounded(self):
         with self.assertRaises(ioc.IORefused):
             send_out.decimal_shape([decimal.Decimal("1" * 30 + "." + "1" * 9)])

@@ -244,7 +244,8 @@ def read_xlsx(path):
         cols = typed_columns(names, rows, declared)
         for c in cols:
             c["comment"] = notes.get(c["name"])
-        key = ["id"] if names and names[0] == "id" and "derpy_status" in names else []     # send_out's wide sheets
+        key = ([names[0]] if names[0] == "id" else ["derpy_record_id"] if "derpy_record_id" in names else []) \
+            if names and "derpy_status" in names else []                                    # send_out's wide sheets
         out.append(Stream(ws.title, cols, rows, key=key, source="%s!%s" % (os.path.basename(path), ws.title)))
     if not out:
         raise IORefused("%s has no sheet with a header row" % path)

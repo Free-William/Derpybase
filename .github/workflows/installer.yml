@@ -1,0 +1,139 @@
+# The DERPYBase installer, run for real on macOS, Windows and Linux.
+# Each job installs from this checkout with the Postgres option, then drives the launcher through the whole
+# flow: doctor, bring in, approve, load, send out (Excel, Parquet, Postgres), the Tableau demo, the licence scan
+# of everything installed, and the test suite. A separate job runs the real one-line command from GitHub.
+name: installer
+
+on:
+  pull_request:
+    paths: ["installer/**", ".github/workflows/installer.yml", "modules/**", "kernel/**", "semantic-layer/**"]
+  push:
+    branches: [master]
+    paths: ["installer/**", ".github/workflows/installer.yml"]
+    tags: ["v*", "installer-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      CI: "1"
+      DERPY_NO_BROWSER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install (from this checkout, data tools + Postgres)
+        run: sh installer/install.sh --source "$PWD" --yes --with postgres --no-open
+      - name: Doctor
+        run: ~/.local/bin/derpy doctor
+      - name: Bring in, approve, load, send out
+        run: |
+          D=~/.local/bin/derpy
+          $D bring-in ~/DERPYBase/drop-files-here/members.csv
+          $D approve members
+          $D load members
+          $D send-out xlsx
+          $D send-out parquet
+          $D send-out csv
+      - name: Private Postgres, Postgres export, Tableau demo
+        run: |
+          D=~/.local/bin/derpy
+          $D postgres start
+          $D send-out postgres
+          $D demo blend
+          ls ~/DERPYBase/demos/tableau-blend/tableau
+          $D postgres stop
+      - name: Rebuild a page from rows
+        run: ~/.local/bin/derpy rebuild architecture
+      - name: Licence scan of everything installed (fails on GPL, AGPL, ELv2, SSPL, BUSL)
+        run: ~/.derpybase/venv/bin/python ~/.derpybase/app/installer/extras.py --scan
+      - name: Tests (with the installed Python, so the Postgres test runs)
+        run: cd ~/.derpybase/app && ../venv/bin/python -m unittest installer/test_installer.py -v
+      - name: Uninstall leaves the workspace
+        run: |
+          ~/.local/bin/derpy uninstall
+          test ! -e ~/.derpybase
+          test -d ~/DERPYBase
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]       # Windows PowerShell 5.1, which most people have, and PowerShell 7
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CI: "1"
+      DERPY_NO_BROWSER: "1"
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install (from this checkout, data tools + Postgres)
+        run: ./installer/install.ps1 -Source $PWD -Yes -With postgres -NoOpen
+      - name: Doctor, bring in, approve, load, send out
+        run: |
+          $D = Join-Path $env:LOCALAPPDATA "DERPYBase\bin\derpy.cmd"
+          & $D doctor; if ($LASTEXITCODE) { exit 1 }
+          & $D bring-in (Join-Path $env:USERPROFILE "DERPYBase\drop-files-here\members.csv"); if ($LASTEXITCODE) { exit 1 }
+          & $D approve members; if ($LASTEXITCODE) { exit 1 }
+          & $D load members; if ($LASTEXITCODE) { exit 1 }
+          & $D send-out xlsx; if ($LASTEXITCODE) { exit 1 }
+          & $D send-out parquet; if ($LASTEXITCODE) { exit 1 }
+      - name: Private Postgres, Postgres export, Tableau demo
+        run: |
+          $D = Join-Path $env:LOCALAPPDATA "DERPYBase\bin\derpy.cmd"
+          & $D postgres start; if ($LASTEXITCODE) { exit 1 }
+          & $D send-out postgres; if ($LASTEXITCODE) { exit 1 }
+          & $D demo blend; if ($LASTEXITCODE) { exit 1 }
+          & $D postgres stop
+      - name: Licence scan and tests
+        run: |
+          $Py = Join-Path $env:LOCALAPPDATA "DERPYBase\venv\Scripts\python.exe"
+          $App = Join-Path $env:LOCALAPPDATA "DERPYBase\app"
+          & $Py (Join-Path $App "installer\extras.py") --scan; if ($LASTEXITCODE) { exit 1 }
+          Push-Location $App
+          & $Py -m unittest installer/test_installer.py -v; if ($LASTEXITCODE) { exit 1 }
+          Pop-Location
+
+  one-line:
+    # The command people will paste, against this branch on GitHub (pull requests from this repository only).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "1"
+      REF: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - name: curl | sh, core install
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/$REF/installer/install.sh" | sh -s -- --ref "$REF" --core --yes --no-open
+          ~/.local/bin/derpy doctor
+          ~/.local/bin/derpy list
+
+  bundles:
+    runs-on: ubuntu-latest
+    needs: [unix, windows]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 installer/build_bundles.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DERPYBase-installers
+          path: dist/*.zip
+          retention-days: 14
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "DERPYBase $GITHUB_REF_NAME" --notes "Download the zip for your computer, unzip it, double-click the installer inside." ; gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber

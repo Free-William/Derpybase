@@ -49,6 +49,7 @@ jobs:
           $D send-out postgres
           $D demo blend
           ls ~/DERPYBase/demos/tableau-blend/tableau
+          $D demo io
           $D postgres stop
       - name: Rebuild a page from rows
         run: ~/.local/bin/derpy rebuild architecture
@@ -61,17 +62,23 @@ jobs:
           ~/.local/bin/derpy uninstall
           test ! -e ~/.derpybase
           test -d ~/DERPYBase
+          test -f ~/DERPYBase/postgres-data/PG_VERSION
 
   windows:
     strategy:
       fail-fast: false
       matrix:
-        shell: [powershell, pwsh]       # Windows PowerShell 5.1, which most people have, and PowerShell 7
+        include:
+          - shell: powershell             # Windows PowerShell 5.1, which most people have
+            home: ""                      # the default folder
+          - shell: pwsh                   # PowerShell 7, with a folder name that has a space and an accent
+            home: "C:\\Users\\Public\\Dérpy Home"
     runs-on: windows-latest
     timeout-minutes: 25
     env:
       CI: "1"
       DERPY_NO_BROWSER: "1"
+      DERPY_HOME: ${{ matrix.home }}
     defaults:
       run:
         shell: ${{ matrix.shell }}
@@ -81,28 +88,41 @@ jobs:
         run: ./installer/install.ps1 -Source $PWD -Yes -With postgres -NoOpen
       - name: Doctor, bring in, approve, load, send out
         run: |
-          $D = Join-Path $env:LOCALAPPDATA "DERPYBase\bin\derpy.cmd"
+          $H = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
+          $D = Join-Path $H "bin\derpy.cmd"
           & $D doctor; if ($LASTEXITCODE) { exit 1 }
           & $D bring-in (Join-Path $env:USERPROFILE "DERPYBase\drop-files-here\members.csv"); if ($LASTEXITCODE) { exit 1 }
           & $D approve members; if ($LASTEXITCODE) { exit 1 }
           & $D load members; if ($LASTEXITCODE) { exit 1 }
           & $D send-out xlsx; if ($LASTEXITCODE) { exit 1 }
           & $D send-out parquet; if ($LASTEXITCODE) { exit 1 }
-      - name: Private Postgres, Postgres export, Tableau demo
+          & $D send-out csv; if ($LASTEXITCODE) { exit 1 }
+          & $D rebuild architecture; if ($LASTEXITCODE) { exit 1 }
+      - name: Private Postgres, Postgres export, Tableau demo, the data road
         run: |
-          $D = Join-Path $env:LOCALAPPDATA "DERPYBase\bin\derpy.cmd"
+          $H = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
+          $D = Join-Path $H "bin\derpy.cmd"
           & $D postgres start; if ($LASTEXITCODE) { exit 1 }
           & $D send-out postgres; if ($LASTEXITCODE) { exit 1 }
           & $D demo blend; if ($LASTEXITCODE) { exit 1 }
+          & $D demo io; if ($LASTEXITCODE) { exit 1 }
           & $D postgres stop
       - name: Licence scan and tests
         run: |
-          $Py = Join-Path $env:LOCALAPPDATA "DERPYBase\venv\Scripts\python.exe"
-          $App = Join-Path $env:LOCALAPPDATA "DERPYBase\app"
+          $H = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
+          $Py = Join-Path $H "venv\Scripts\python.exe"
+          $App = Join-Path $H "app"
           & $Py (Join-Path $App "installer\extras.py") --scan; if ($LASTEXITCODE) { exit 1 }
           Push-Location $App
           & $Py -m unittest installer/test_installer.py -v; if ($LASTEXITCODE) { exit 1 }
           Pop-Location
+      - name: Uninstall leaves the workspace and the database
+        run: |
+          $H = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
+          & (Join-Path $H "bin\derpy.cmd") uninstall
+          Start-Sleep -Seconds 8
+          if (Test-Path $H) { Write-Host "still there:"; Get-ChildItem -Recurse $H | Select-Object -First 20; exit 1 }
+          if (-not (Test-Path (Join-Path $env:USERPROFILE "DERPYBase\postgres-data\PG_VERSION"))) { exit 1 }
 
   one-line:
     # The command people will paste, against this branch on GitHub (pull requests from this repository only).

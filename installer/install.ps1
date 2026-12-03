@@ -38,7 +38,7 @@ function Ok($t) { Write-Host "  " -NoNewline; Write-Host ([char]0x2713) -Foregro
 function Note($t) { Write-Host "  $t" -ForegroundColor DarkGray }
 function Die($t) {
   Write-Host ""; Write-Host "  x $t" -ForegroundColor Red
-  Write-Host "  Nothing outside $DHome was changed. Ask for help with the message above." -ForegroundColor DarkGray
+  Write-Host "  Fix what it says and run me again; it picks up where it stopped. 'derpy uninstall', or deleting $DHome, undoes it." -ForegroundColor DarkGray
   throw "DERPYBase install stopped: $t"
 }
 function Ask($q, $default) {
@@ -68,6 +68,7 @@ elseif (-not $NoPostgres -and (Ask "Add a private local PostgreSQL for the Table
 foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknown -With $w (choose: everything, postgres)" }; if ($w -notin $Extras) { $Extras += $w } }
 
 New-Item -ItemType Directory -Force -Path $DHome, $Bin | Out-Null
+Set-Content -Path (Join-Path $DHome ".derpybase-home") -Value "DERPYBase home: derpy uninstall may delete this folder" -Encoding ASCII
 
 # ---------------------------------------------------------------------------------- 1. uv
 Step "1." "uv, the Python manager (check: it runs)"
@@ -109,8 +110,8 @@ if ($Source) {
   Note "copying from $Source"
   New-Item -ItemType Directory -Force -Path $New | Out-Null
   Get-ChildItem -Force $Source | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination $New -Recurse -Force -ErrorAction Stop
-  try { $Commit = (git -C $Source rev-parse HEAD 2>$null) } catch { }
-  if (-not $Commit -and (Test-Path (Join-Path $Source "installer\COMMIT"))) { $Commit = (Get-Content (Join-Path $Source "installer\COMMIT") -Raw).Trim() }
+  if (Test-Path (Join-Path $Source "installer\COMMIT")) { $Commit = (Get-Content (Join-Path $Source "installer\COMMIT") -Raw).Trim() }
+  elseif ((Test-Path (Join-Path $Source ".git")) -and (Get-Command git -ErrorAction SilentlyContinue)) { $Commit = (git -C $Source rev-parse HEAD 2>$null) }
   $Ref = if ($env:DERPY_REF_LABEL) { $env:DERPY_REF_LABEL } else { "local copy" }
 } else {
   Note "downloading $Repo @ $Ref (about 60 MB)"
@@ -124,8 +125,13 @@ if ($Source) {
   try { $Commit = (Invoke-RestMethod "https://api.github.com/repos/$Repo/commits/$Ref" -ErrorAction Stop).sha } catch { }
 }
 if (-not ((Test-Path (Join-Path $New "installer\derpy.py")) -and (Test-Path (Join-Path $New "kernel")))) { Die "the files are incomplete" }
-if (Test-Path $App) { Remove-Item -Recurse -Force $App }
+$Old = Join-Path $DHome "app.old"
+if (Test-Path $Old) { Remove-Item -Recurse -Force $Old -ErrorAction SilentlyContinue }
+if (Test-Path $App) {
+  try { Rename-Item $App "app.old" -ErrorAction Stop } catch { Die "DERPYBase's files are in use (is Derpy Home open? close it) and couldn't be replaced" }
+}
 Move-Item $New $App -ErrorAction Stop
+if (Test-Path $Old) { Remove-Item -Recurse -Force $Old -ErrorAction SilentlyContinue }
 $short = if ($Commit) { "@ $($Commit.Substring(0, 7)) " } else { "" }
 Ok "DERPYBase $($short)in $App"
 
@@ -140,24 +146,32 @@ if ($Pkgs) {
   if ($LASTEXITCODE -ne 0) { Die "couldn't install $Pkgs" }
   & $Py (Join-Path $App "installer\extras.py") --verify @Extras
   if ($LASTEXITCODE -ne 0) { Die "a package installed but doesn't import" }
+  # The licence rule, on this computer: every installed distribution, dependencies included.
+  $scan = & $Py (Join-Path $App "installer\extras.py") --scan 2>&1
+  $scanCode = $LASTEXITCODE
+  $scan | Set-Content -Path (Join-Path $DHome "licences.txt") -Encoding ASCII
+  if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs (above)" }
+  Note "licence scan: $($scan | Select-Object -Last 1)"
 }
 Ok "$(if ($Extras.Count) { $Extras -join ' ' } else { 'core' }) ready"
 
 # ---------------------------------------------------------------------------------- 5. derpy
 Step "5." "the derpy command and your workspace (check: derpy doctor)"
+# Paths come from the .cmd's own folder (%~dp0), so a user name like Jose with an accent never passes
+# through an ASCII file. The workspace path is kept in config.json.
 $cmd = @"
 @echo off
 rem DERPYBase launcher (made by the installer; derpy uninstall removes it)
-set "DERPY_HOME=$DHome"
-set "DERPY_WORK=$Work"
-"$Py" "$App\installer\derpy.py" %*
+set "DERPY_HOME=%~dp0.."
+"%~dp0..\venv\Scripts\python.exe" "%~dp0..\app\installer\derpy.py" %*
 "@
 Set-Content -Path (Join-Path $Bin "derpy.cmd") -Value $cmd -Encoding ASCII
 $cfgPath = Join-Path $DHome "config.json"
 $cfg = @{}
 if (Test-Path $cfgPath) { try { (Get-Content $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch { } }
-$cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras)
-($cfg | ConvertTo-Json -Depth 5) | Set-Content -Path $cfgPath -Encoding UTF8
+$cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras); $cfg["work"] = $Work
+# UTF-8 without a BOM (Set-Content -Encoding UTF8 adds one on Windows PowerShell 5.1)
+[IO.File]::WriteAllText($cfgPath, ($cfg | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 $env:DERPY_HOME = $DHome; $env:DERPY_WORK = $Work
 $setupOut = & $Py (Join-Path $App "installer\derpy.py") setup 2>&1
 if ($LASTEXITCODE -ne 0) { $setupOut | ForEach-Object { Write-Host "    $_" }; Die "derpy setup failed" }

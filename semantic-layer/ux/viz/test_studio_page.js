@@ -42,6 +42,9 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
       // the state witness on the real store: marks for no-result cells are hollow circles (or an empty dashed heat cell), never filled
       const bad = await p.evaluate(() => { const res = window.__lastViz; if (!res || !res.marks) return []; return [...document.querySelectorAll('#vizbox [data-dv]')].filter(el => { const mk = res.marks[+el.dataset.dv]; return mk && mk.lines.some(l => /no eligible result \(not a zero\)/.test(l)) && el.tagName.toLowerCase() === 'rect' && !(el.getAttribute('fill') === '#fff' && el.getAttribute('stroke-dasharray')); }).map(el => el.outerHTML.slice(0, 120)); });
       check(`no "no eligible result" cell is a bar (${o.id}, ${q.rows.join('+')})`, bad.length === 0, bad);
+      // views drawn outside the engine leave no-result cells out of the shape and say how many
+      const leg = await p.evaluate(() => { const res = window.__lastViz; return res && res.legacy ? {none: res.D.none, said: /no eligible result are left out/.test(document.querySelector('#vizbox').textContent)} : null; });
+      if (leg) check(`a ${o.id} view says how many no-result cells it left out (${q.rows.join('+')})`, !leg.none || leg.said, leg);
     }
   }
   check('views were exercised both ways', drawn > 40 && greyed > 20, {drawn, greyed});
@@ -100,6 +103,34 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const tile = await p.evaluate(() => { pin('Running paid'); switchTab('dash'); const t = document.querySelector('#tiles .tile:last-child'); return {svg: !!(t && t.querySelector('svg.dv-svg')), running: /running total/.test(t ? t.innerHTML : '')}; });
   check('a pinned chart draws in its tile with its calculation', tile.svg && tile.running, tile);
   await p.evaluate(() => switchTab('build'));
+
+  // 8b. review fixes in the page
+  r = await set({rows: ['month'], vals: ['paid'], filters: [], viz: 'kpi', vz: {calc: 'running', topN: 10, ref: ['avg']}});
+  const hid = await p.evaluate(() => ({spec: window.__lastViz.spec, calcSel: !!document.querySelector('#vizbox select[data-vz="calc"]')}));
+  check('settings the strip hides for a view are not applied to it (KPI with a saved running total)', !hid.spec.calc && !hid.spec.topN && !hid.spec.ref.length && !hid.calcSel, hid);
+  r = await set({rows: ['month'], vals: ['paid'], filters: [], viz: 'bars', vz: {topN: 5}});
+  const tn = await p.evaluate(() => ({spec: window.__lastViz.spec.topN, ctl: !!document.querySelector('#vizbox select[data-vz="topN"]'), months: window.__lastViz.frame.cells.length}));
+  check('bars over months offer no Top N and drop no months', !tn.spec && !tn.ctl && tn.months > 12, tn);
+  r = await set({rows: ['payer'], vals: ['paid'], filters: [], viz: 'bars'});
+  const clk = await p.evaluate(() => { state.drawer = false; document.body.classList.remove('drawer'); const el = document.querySelector('#vizbox rect[data-dv]'); el.dispatchEvent(new MouseEvent('click', {bubbles: true})); return {drawer: document.body.classList.contains('drawer'), cfd: !!document.querySelector('#vizbox [data-cfd]')}; });
+  check('a mouse click on a bar opens the rows behind it', clk.drawer, clk);
+  await p.evaluate(() => openDrawer(false));
+  const size = await p.evaluate(() => { const s = document.querySelector('#vizbox svg.dv-svg'); return {vb: s.viewBox.baseVal.width, px: s.getBoundingClientRect().width}; });
+  check('the chart is drawn at its real width, so type stays at its set size', Math.abs(size.vb - size.px) / size.px < 0.08, size);
+  const svgx = await p.evaluate(() => { let got = null; const save = download; download = (n, t) => { got = String(t); }; try { vizExport('svg'); } finally { download = save; } const d = new DOMParser().parseFromString(got || '', 'image/svg+xml'); return {ok: !!got && !d.querySelector('parsererror'), nb: /&nbsp;/.test(got || '')}; });
+  check('the SVG download is well-formed XML (no HTML entities)', svgx.ok && !svgx.nb, svgx);
+  await set({rows: ['payer', 'month'], vals: ['paid'], filters: [], viz: 'line', vz: {calc: 'ytd'}});
+  const ytd = await p.evaluate(() => ({refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', name: window.__lastViz.frame.fields.paid.name}));
+  check('year to date draws on the real store', !ytd.refused && /year to date/.test(ytd.name), ytd);
+  r = await set({rows: ['payer', 'month'], vals: ['paid'], filters: [], viz: 'line', vz: {calc: 'ytd'}});
+  r = await set({rows: ['payer', 'month'], vals: ['paid'], filters: [], viz: 'treemap', vz: {calc: 'running'}});
+  check('a treemap of a running total is refused on the real store', /running total/.test(r.refused), r);
+  await set({rows: ['payer'], vals: ['paid'], filters: [], viz: 'bars', vz: {labels: true}});
+  check('data labels write the values on the bars', await p.evaluate(() => document.querySelectorAll('#vizbox .dv-lbl').length >= 3));
+  const ax = await p.evaluate(() => [...document.querySelectorAll('#vizbox .dv-ax')].map(t => t.textContent).filter(t => /\$/.test(t)));
+  check('money axes are compact ($1.5M, not $1,500,000)', ax.length && ax.every(t => !/,\d{3}/.test(t)), ax);
+  await set({rows: ['month'], vals: ['paid'], filters: [], viz: 'kpi'});
+  check('a cost going up is not shown as good', await p.evaluate(() => !document.querySelector('#vizbox .dv-kpi-d.good') || window.__lastViz.frame.fields.paid.lowerIsBetter === true));
 
   // 9. optional: axe-core on the chart area
   if (process.env.AXE_JS && fs.existsSync(process.env.AXE_JS)) {

@@ -53,7 +53,9 @@ for (const mark of ['bar', 'line', 'area']) {
   const c = rects(r.html).find(x => x.i === ci), a = rects(r.html).find(x => x.i === ai);
   check('a negative value draws below the zero line, a positive above', c && a && c.y >= a.y + a.h - 0.5);
   check('a partial cell carries its held count', marksOf(r)[ci].lines.some(l => /2 held chain/.test(l)));
-  check('a partial cell gets the hatched cap', /class="dv-cap"/.test(r.html));
+  check('a partial cell gets one ⏸ badge, and no hatching or hollow fill of its own', (r.html.match(/class="dv-badge/g) || []).length === 1 && !/dv-cap/.test(r.html) && !/fill="#fff"[^>]*data-dv="${ci}"/.test(r.html));
+  const none = marksOf(r).findIndex(m => m.k === 'b'), nc = circles(r.html).find(x => x.i === none), y0 = /<line [^>]*y1="([\d.]+)"[^>]*class="dv-zero"/.exec(r.html);
+  check('a no-result ring sits in the strip under the plot, never on the zero line', nc && y0 && Math.abs(+/cy="([\d.]+)"/.exec(nc.tag)[1] - +y0[1]) > 4);
 }
 { // stacked negatives stack down, not up
   const r = DV.render(frame(), {mark: 'bar', y: ['paid'], x: 'month', color: 'payer'});
@@ -197,6 +199,93 @@ for (const mark of ['bar', 'line', 'area']) {
   const r = DV.render(frame(), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}, {ghost: G, ghostName: 'at 2024-YE'});
   check('the prior cutoff draws as a ghost line with its name', /class="dv-ghostline"/.test(r.html) && /at 2024-YE/.test(r.html));
 }
+
+// 13. review fixes, each with its known-bad case
+{
+  const F = frame(), at = (G, k) => G.cells.find(c => c.k === k);
+  // combo draws one bar and one point per step, so a second dimension would silently drop all but its first member
+  check('combo refuses a colour dimension instead of dropping series', /remove Payer/.test(DV.render(F, {mark: 'combo', y: ['paid', 'pmpm'], x: 'month', color: 'payer'}).refused || ''));
+  // a running total is cumulative: tiles or steps of it count the same money again
+  const run = DV.calc(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', calc: {op: 'running'}});
+  check('treemap refuses a running total', /running total/.test(DV.render(run, {mark: 'treemap', y: ['paid']}).refused || ''));
+  check('waterfall refuses a running total', /running total/.test(DV.render(DV.frame(Object.assign({}, run, {dims: ['month'], cells: run.cells.filter(c => c.kv.payer === 'B')})), {mark: 'waterfall', y: ['paid']}).refused || ''));
+  // percent of total refuses a multi-valued dimension anywhere on a nested axis
+  const tall = DV.fromTall([{entity: 1, attr: 'lang', value: 'en'}, {entity: 1, attr: 'lang', value: 'fr'}, {entity: 2, attr: 'addr.city', value: 'O'}], {dims: ['addr.city', 'lang'], measure: {id: 'people', name: 'People'}});
+  check('percent of total refuses a multi-valued dimension inside a nested axis', /multi-valued/.test(DV.render(tall, {mark: 'bar', x: ['addr.city', 'lang'], y: ['people'], calc: {op: 'pct_total'}}).refused || ''));
+  // top N never drops periods off a time axis
+  const tn = DV.topN(F, {mark: 'bar', y: ['paid'], x: 'month', topN: 1});
+  check('top N leaves an ordered axis alone and says why', tn.cells.length === F.cells.length && /ordered axis/.test(tn.topNote));
+  // Other: additive measures are summed, ratios are left as no result; Other is not a drillable member
+  const cells = ['p', 'q', 'r'].map((x, i) => ({k: x, kv: {prov: x}, v: {paid: [50, 40, 5][i], pmpm: [5, 4, 1][i]}}));
+  const P = DV.frame({fields: {prov: {name: 'Provider', kind: 'dim'}, paid: {name: 'Paid', kind: 'measure', additive: true}, pmpm: {name: 'PMPM', kind: 'measure', ratio: true, additive: false}}, dims: ['prov'], meas: ['paid', 'pmpm'], cells});
+  const T = DV.topN(P, {mark: 'bar', y: ['paid', 'pmpm'], topN: 2}), oth = T.cells.find(c => c.other);
+  check('Other sums the additive measure and leaves the ratio as no result', oth && oth.v.paid === 5 && oth.v.pmpm == null && oth.st.pmpm === 'none');
+  check('Other has no drill key', oth && oth.k == null);
+  // averages on stacked bars average the stacks, not the segments
+  const st = DV.render(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', ref: [{type: 'avg'}]});
+  check('average on stacked bars uses stack totals ($17 and $0 → $8.50)', /Average \(complete periods\): \$9|\$8\.5/.test(st.html) && !/Average \(complete periods\): \$6/.test(st.html));
+  // a click drills even where tiles add cross-filter attributes
+  check('wire: a click drills whether or not the mark is a cross-filter target', !/data-cfd\]'\)\) h\.onDrill/.test(require('fs').readFileSync(process.env.VIZ_JS || path.join(__dirname, 'viz.js'), 'utf8')));
+  // per-cell incomplete (belief over time) reaches the CSV and the table
+  const B = frame(); B.cells.find(c => c.k === 'd').inc = true;
+  const bl = DV.csv(B, {y: ['paid']}).trim().split('\n').find(l => l.startsWith('2024-01,B'));
+  check('CSV marks a cell flagged incomplete as not complete', bl && bl.endsWith(',no'));
+  check('table marks a cell flagged incomplete', DV.render(B, {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}).table.split('<tr').some(r => /2024-01<\/t[dh]><td>B</.test(r) && /incomplete period/.test(r)));
+  // CSV: text a spreadsheet would run as a formula is neutralised; a negative number is still a number
+  const inj = DV.frame({fields: {who: {name: 'Who', kind: 'dim'}, paid: {name: 'Paid', kind: 'measure', additive: true}}, dims: ['who'], meas: ['paid'], cells: [{k: 'x', kv: {who: '=HYPERLINK("x")'}, v: {paid: -3}}, {k: 'y', kv: {who: 'a\rb'}, v: {paid: 1}}]});
+  const ic = DV.csv(inj, {y: ['paid']});
+  check('CSV neutralises a leading = and keeps negatives numeric', /^"'=HYPERLINK/m.test(ic) && /,-3,/.test(ic));
+  check('CSV quotes a carriage return', /"a\rb"/.test(ic));
+  // waterfall total says when steps are held
+  const W = DV.frame(Object.assign({}, F, {dims: ['month'], cells: F.cells.filter(c => c.kv.payer === 'A').map(c => Object.assign({}, c, {kv: {month: c.kv.month}}))}));
+  const wr = DV.render(W, {mark: 'waterfall', y: ['paid']}, {});
+  check('waterfall total names its held and no-result steps', !wr.refused ? marksOf(wr).some(m => m.k === '__tot' && m.lines.some(l => /partial/.test(l)) && m.lines.some(l => /no eligible result/.test(l))) : /negative/.test(wr.refused));
+}
+// 14. new calculations: year to date, rolling windows, same period last year
+{
+  const months = []; for (let y = 2023; y <= 2024; y++) for (let mo = 1; mo <= 12; mo++) months.push(`${y}-${String(mo).padStart(2, '0')}`);
+  const cells = months.map((mo, i) => ({k: mo, kv: {month: mo}, v: {paid: i === 0 || i === 5 ? null : 10, pmpm: 2}, st: i === 14 ? {paid: 'partial'} : {}, held: i === 14 ? {paid: 1} : {}}));
+  const F = DV.frame({fields: {month: {name: 'Month', kind: 'dim', time: 'valid', order: months}, paid: {name: 'Paid', kind: 'measure', additive: true}, pmpm: {name: 'PMPM', kind: 'measure', ratio: true, additive: false}},
+    dims: ['month'], meas: ['paid', 'pmpm'], cells, maturity: (d, v) => v === '2024-12' ? 'incomplete' : null});
+  const at = (G, k) => G.cells.find(c => c.k === k), S = op => ({mark: 'line', y: ['paid'], x: 'month', calc: {op}});
+  const ytd = DV.calc(F, S('ytd'));
+  check('year to date restarts each year', at(ytd, '2024-01').v.paid === 10 && at(ytd, '2023-12').v.paid === 100 && at(ytd, '2023-01').st.paid === 'none');
+  check('year to date skips a no-result month without counting it as 0 or dropping the total', at(ytd, '2023-06').v.paid === 40);
+  check('year to date after a held month is partial', at(ytd, '2024-03').st.paid === 'partial' && at(ytd, '2024-02').st.paid === 'ok');
+  const r12 = DV.calc(F, S('rolling12'));
+  check('rolling 12 needs 12 periods', at(r12, '2023-11').st.paid === 'none' && at(r12, '2023-12').v.paid === 100);
+  check('rolling 12 is marked cumulative, so treemaps and waterfalls refuse it', r12.fields.paid.cumulative === true);
+  const r3 = DV.calc(F, S('rolling3'));
+  check('rolling 3 that includes the filling month is flagged', at(r3, '2024-12').v.paid === 30);
+  const sp = DV.calc(F, S('sply'));
+  check('same period last year: the first year has none', at(sp, '2023-04').st.paid === 'none');
+  check('same period last year: against a no-result month is no result', at(sp, '2024-06').st.paid === 'none');
+  check('same period last year: a comparison with the filling month is immature', at(sp, '2024-12').st.paid === 'immature' && at(sp, '2024-12').v.paid === 0);
+  check('year to date refuses a ratio', /Year to date refused/.test(DV.render(F, {mark: 'line', y: ['pmpm'], x: 'month', calc: {op: 'ytd'}}).refused || ''));
+  const semi = DV.frame(Object.assign({}, F, {fields: Object.assign({}, F.fields, {paid: Object.assign({}, F.fields.paid, {semiAdditive: true})})}));
+  check('rolling 12 refuses a balance', /balance/.test(DV.render(semi, {mark: 'line', y: ['paid'], x: 'month', calc: {op: 'rolling12'}}).refused || ''));
+}
+{ // the ghost keeps only the members top N kept
+  const cells = ['p', 'q', 'r'].map((x, i) => ({k: x, kv: {prov: x}, v: {paid: [50, 40, 5][i]}}));
+  const P = DV.frame({fields: {prov: {name: 'Provider', kind: 'dim'}, paid: {name: 'Paid', kind: 'measure', additive: true}}, dims: ['prov'], meas: ['paid'], cells});
+  const G = DV.frame(Object.assign({}, P, {cells: cells.map(c => Object.assign({}, c, {v: {paid: c.k === 'r' ? 900 : c.v.paid}}))}));
+  const r = DV.render(P, {mark: 'line', y: ['paid'], x: 'prov', topN: 2}, {ghost: G, ghostName: 'then'});
+  const ticks = [...r.html.matchAll(/class="dv-t dv-ax"[^>]*>([\d.,]+)</g)].map(m => +m[1].replace(/,/g, ''));
+  check('a ghost at a prior cutoff is cut to the same top N (a dropped member does not stretch the axis)', !r.refused && ticks.length && Math.max(...ticks) < 200);
+}
+{ // text colour survives the stylesheet: it is set in style, not as an attribute the .dv-t rule would override
+  const F = frame(); F.cells.find(c => c.k === 'a').v.paid = 1000;
+  const r = DV.render(F, {mark: 'heat', y: ['paid']}, {width: 900});
+  check('the darkest heat cell writes its value in white', /class="dv-t dv-cellv" style="fill:#fff"/.test(r.html));
+  const e = DV.render(frame(), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}, {color: (d, v) => v === 'A' ? '#123456' : '#654321'});
+  check('end labels keep their series colour', /style="[^"]*fill:#(123456|654321)[^"]*" class="dv-t dv-end"/.test(e.html) || /class="dv-t dv-end[^"]*"[^>]*/.test(e.html) && /fill:#123456/.test(e.html));
+}
+{ // an animated badge keeps its place (a CSS transform on the positioned element would move it to the corner)
+  const r = DV.render(frame(), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}, {anim: true, replay: true});
+  check('animated badges are positioned by a wrapper, not by the animated element', /<g transform="translate\([\d.]+,[\d.]+\)" pointer-events="none"><g class="dv-badge dv-in"/.test(r.html) && !/class="dv-badge dv-in"[^>]*transform=/.test(r.html));
+}
+// 15. compact axis numbers
+check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' && DV.compact(80000) === '80K' && DV.compact(-2500000, '$') === '−$2.5M' && DV.compact(0) === '0');
 
 console.log(`${n} checks, ${failed.length} failed`);
 process.exit(failed.length || !n ? 1 : 0);

@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. */
+html, body { margin: 0; height: 100%; background: #fff; font: 12px Inter, system-ui, sans-serif; color: #1c1c21; }
+.dp-root { width: 100%; height: 100%; box-sizing: border-box; padding: 6px 8px; overflow: hidden; }
+.dp-notes { font-size: 11px; color: #8a5a00; background: #fff7e6; border-left: 3px solid #e0a400; padding: 4px 8px; margin-bottom: 6px; }
+.dp-empty, .dp-refused { color: #45454d; padding: 16px; text-align: center; }
+.dp-refused { color: #b4372b; }

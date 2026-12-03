@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// The plugin's core: rows from a Tableau worksheet or a Power BI visual in, a DERPYBase chart out, drawn by Studio's
+// own engine (semantic-layer/ux/viz/viz.js, DViz). Nothing here talks to a network, stores anything, or reads data the
+// host didn't hand over: the tool's own data and security layers decide which rows arrive (row-level security, user
+// filters, the viewer's permissions), and the plugin only draws them.
+//
+// The result state of each value travels the way P1 and T1 already write it: a '<measure> state' field beside the
+// measure (partial, no eligible result, confirmed zero, confirmed, unknown), and optionally '<measure> held' with the
+// number of held candidates. Put them on Tooltip or Detail in Tableau, or in the "States" well in Power BI.
+//
+// Runs in the browser (window.DerpyPlugin) and in node (module.exports), so the mapping rules are tested without a host.
+(function (root) {
+  'use strict';
+  const P = {version: '0.1.0'};
+
+  // the words P1/T1's state measures use (kernel/bi_roundtrip.py result_state_dax), and Studio's own state ids
+  P.STATE_WORDS = {
+    'partial': 'partial', 'no eligible result': 'none', 'confirmed zero': 'zero', 'confirmed': 'ok', 'unknown': 'unknown',
+    'ok': 'ok', 'zero': 'zero', 'none': 'none', 'immature': 'immature',
+  };
+  const AGG = /^(SUM|AVG|MIN|MAX|ATTR|AGG|COUNT|COUNTD|MEDIAN|CNT|CNTD|USR|NONE)\((.*)\)$/i;
+
+  // Tableau names a summary column after its aggregation ("SUM(Paid)"); the encoding names the field ("Paid")
+  P.bare = name => { const m = AGG.exec(String(name || '').trim()); return m ? m[2] : String(name || '').trim(); };
+
+  const isNull = v => v === null || v === undefined || v === '' || v === '%null%' || (typeof v === 'number' && isNaN(v));
+  const num = v => isNull(v) ? null : (typeof v === 'number' ? v : (isNaN(+v) ? null : +v));
+  const TIME = /^\d{4}(-\d{2}(-\d{2})?)?$|^\d{4}-Q[1-4]$/;
+
+  // mapping: {x, color?, y: [measure names]} plus companions found by name: '<y> state' and '<y> held'
+  P.companions = function (columns, y) {
+    const by = {};
+    columns.forEach(c => { by[P.bare(c).toLowerCase()] = c; });
+    const state = {}, held = {};
+    y.forEach(m => {
+      const s = by[(P.bare(m) + ' state').toLowerCase()], h = by[(P.bare(m) + ' held').toLowerCase()];
+      if (s) state[m] = s;
+      if (h) held[m] = h;
+    });
+    return {state, held};
+  };
+
+  // numbers as the host formats them: thousands separators, the currency symbol the host's own format shows, and short
+  // axis labels (12K, 1.4M) so the axis stays readable
+  P.formats = function (currency) {
+    const sym = currency || '', full = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+    const short = new Intl.NumberFormat('en-US', {notation: 'compact', maximumFractionDigits: 1});
+    const sign = (v, f) => (v < 0 ? '\u2212' : '') + sym + f.format(Math.abs(v));
+    return {fmt: v => sign(v, full), axisFmt: v => sign(v, short), unit: sym ? 'currency' : undefined};
+  };
+  const CURRENCY = /[$€£¥₹]/;
+  P.currencyOf = text => { const c = CURRENCY.exec(String(text || '')); return c ? c[0] : ''; };
+
+  // rows: [{column: value}] as the host gave them. Returns {frame, notes}. A blank value with no state is "no eligible
+  // result", never zero; a state word we don't know is "unknown", never "confirmed".
+  P.toFrame = function (DV, rows, m) {
+    const notes = [];
+    const y = m.y || [];
+    if (!m.x || !y.length) return {frame: null, notes: ['Put a field on the axis and a measure on the values to draw.']};
+    const comp = m.state && m.held ? {state: m.state, held: m.held} : P.companions(Object.keys(rows[0] || {}), y);
+    const missing = y.filter(v => !comp.state[v]);
+    if (missing.length) notes.push(`No state field for ${missing.map(P.bare).join(', ')}: blanks show as "no eligible result", and held values can't be marked partial. Add '${P.bare(missing[0])} state' (P1 and T1 write it) to Tooltip or Detail.`);
+    const xs = [], seen = new Set();
+    rows.forEach(r => { const v = r[m.x]; const k = isNull(v) ? '(null)' : String(v); if (!seen.has(k)) { seen.add(k); xs.push(k); } });
+    const time = xs.length > 1 && xs.every(v => TIME.test(v) || v === '(null)');
+    if (time) xs.sort();
+    const fields = {x: {name: P.bare(m.x), kind: 'dim', time: time ? 'valid' : null, order: xs}};
+    if (m.color) fields.c = {name: P.bare(m.color), kind: 'dim'};
+    const meas = y.map((v, i) => 'm' + i);
+    y.forEach((v, i) => { const cur = (m.currency || {})[v];
+      fields['m' + i] = Object.assign({name: P.bare(v), kind: 'measure', additive: !/rate|ratio|per |pmpm|average|avg|%/i.test(v)}, P.formats(cur)); });
+    // normalize each row first (the guards below are stricter than a plain row read), then hand them to Studio's own
+    // DViz.fromRows, so the plugin and Studio build frames the same way
+    const out = new Map();
+    let unknownWords = new Set(), dup = 0;
+    rows.forEach(r => {
+      const o = {x: isNull(r[m.x]) ? '(null)' : String(r[m.x]), st: {}, held: {}};
+      if (m.color) o.c = isNull(r[m.color]) ? '(null)' : String(r[m.color]);
+      const key = o.x + '\u0001' + (o.c || '');
+      if (out.has(key)) dup++;
+      y.forEach((col, i) => {
+        const id = 'm' + i;
+        let v = num(r[col]);
+        const sc = comp.state[col];
+        if (sc) {
+          const word = String(r[sc] == null ? '' : r[sc]).trim().toLowerCase();
+          let st = P.STATE_WORDS[word];
+          if (!st) { st = 'unknown'; if (word) unknownWords.add(word); }
+          if (st === 'none') v = null;                       // the state says no result: a 0 the tool filled in is not a value
+          if (st === 'zero' && v == null) v = 0;
+          if ((st === 'ok' || st === 'partial') && v == null) st = 'none';
+          o.st[id] = st;
+        }
+        const hc = comp.held[col];
+        if (hc && num(r[hc])) o.held[id] = num(r[hc]);
+        o[id] = v;
+      });
+      out.set(key, o);
+    });
+    if (dup) notes.push(`${dup} row(s) repeated an axis and legend pair; the last one was drawn. Remove extra fields from the view's level of detail.`);
+    if (unknownWords.size) notes.push(`State word(s) not recognized, shown as unknown: ${[...unknownWords].join(', ')}.`);
+    const dims = m.color ? ['x', 'c'] : ['x'];
+    const F = DV.fromRows ? DV.fromRows([...out.values()], {dims, meas, fields, stateCol: 'st', heldCol: 'held'})
+      : DV.frame({fields, dims, meas, cells: [...out.values()].map(o => ({k: JSON.stringify(dims.map(d => o[d])), kv: Object.fromEntries(dims.map(d => [d, o[d]])), v: Object.fromEntries(meas.map(id => [id, o[id]])), st: o.st, held: o.held}))});
+    return {frame: F, notes};
+  };
+
+  // the view: a line over time, bars otherwise; the engine's own checks have the last word (a refusal is shown, with
+  // its reason, never swapped for a different chart without saying so)
+  P.spec = function (DV, F, prefer) {
+    const time = F.fields.x.time === 'valid';
+    const S = {mark: prefer || (time ? 'line' : 'bar'), x: 'x', y: F.meas.slice(0, F.fields.c ? 1 : 2)};
+    if (F.fields.c) { S.color = 'c'; if (S.mark === 'bar') S.stack = false; }
+    return S;
+  };
+
+  // put markup the engine built into el without innerHTML (Power BI's certification lint forbids string HTML): parse it
+  // into an inert document, then move the nodes over. The engine escapes every label it writes.
+  P.mount = function (el, html) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    const doc = new DOMParser().parseFromString('<!doctype html><body>' + html, 'text/html');
+    Array.from(doc.body.childNodes).forEach(n => el.appendChild(el.ownerDocument.importNode(n, true)));
+  };
+  const box = (DV, cls, lines) => '<div class="' + cls + '">' + lines.map(n => '<div>' + DV.esc(n) + '</div>').join('') + '</div>';
+
+  P.draw = function (DV, el, rows, m, opts = {}) {
+    const {frame, notes} = P.toFrame(DV, rows, m);
+    if (!frame) { P.mount(el, box(DV, 'dp-empty', notes)); return {frame: null, notes, res: null}; }
+    const S = P.spec(DV, frame, opts.mark);
+    const res = DV.render(frame, S, {width: opts.width || el.clientWidth || 640, height: opts.height || Math.max(200, (el.clientHeight || 320) - 40)});
+    const note = notes.length ? box(DV, 'dp-notes', notes) : '';
+    if (res.refused) { P.mount(el, note + box(DV, 'dp-refused', [res.refused])); return {frame, notes, res, spec: S}; }
+    P.mount(el, note + res.html);
+    DV.wire(el, res, opts.onDrill ? {onDrill: opts.onDrill} : {});
+    return {frame, notes, res, spec: S};
+  };
+
+  // what the plugin is for, per tool: everything Studio's native-support table (DViz.NATIVE) marks as drawn or
+  // extension-only there. Studio's "Tableau native" and "Power BI native" targets refuse these; inside the tool, this
+  // plugin is how they come back.
+  P.targets = function (DV, tool) {
+    const out = [];
+    Object.keys(DV.NATIVE || {}).forEach(kind => Object.keys(DV.NATIVE[kind]).forEach(id => {
+      const n = DV.native(kind, id, tool);
+      if (n.level !== 'native') out.push({kind, id, level: n.level, note: n.note, needs: n.needs});
+    }));
+    return out;
+  };
+
+  // ------------------------------------------------------------------ Tableau: visual spec + summary data -> rows
+  // visualSpec: worksheet.getVisualSpecificationAsync(); tables: the DataTable pages from getSummaryDataReaderAsync
+  P.fromTableau = function (visualSpec, table) {
+    const ms = visualSpec.marksSpecifications[visualSpec.activeMarksSpecificationIndex || 0] || {encodings: []};
+    const enc = {};
+    (ms.encodings || []).forEach(e => { if (e.field) (enc[e.id] = enc[e.id] || []).push(e.field.name); });
+    const cols = table.columns.map(c => c.fieldName);
+    const find = name => cols.find(c => c === name) || cols.find(c => P.bare(c) === P.bare(name));
+    const rows = table.data.map(r => { const o = {}; table.columns.forEach((c, i) => { const d = r[i]; o[c.fieldName] = d == null ? null : (d.nativeValue !== undefined ? d.nativeValue : d.value); }); return o; });
+    const m = {x: (enc.x || []).map(find)[0], color: (enc.color || []).map(find)[0], y: (enc.y || []).map(find).filter(Boolean), currency: {}};
+    m.y.forEach(col => { const i = table.columns.findIndex(c => c.fieldName === col);
+      const d = table.data.map(r => r[i]).find(d => d && d.formattedValue); m.currency[col] = P.currencyOf(d && d.formattedValue); });
+    return {rows, mapping: m};
+  };
+
+  // ------------------------------------------------------------------ Power BI: a table data view -> rows
+  P.fromPowerBI = function (dataView) {
+    const t = dataView && dataView.table;
+    if (!t) return {rows: [], mapping: {y: []}};
+    const name = c => c.displayName;
+    const rows = t.rows.map(r => { const o = {}; t.columns.forEach((c, i) => { o[name(c)] = r[i]; }); return o; });
+    const role = k => t.columns.filter(c => c.roles && c.roles[k]).map(name);
+    const currency = {};
+    t.columns.forEach(c => { if (c.roles && c.roles.y) currency[name(c)] = P.currencyOf(c.format); });
+    return {rows, mapping: {x: role('x')[0], color: role('color')[0], y: role('y'), currency}};
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = P; else root.DerpyPlugin = P;
+})(typeof window !== 'undefined' ? window : globalThis);

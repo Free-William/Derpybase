@@ -38,6 +38,7 @@ import socket
 import socketserver
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -472,8 +473,9 @@ def dossier(*args, check=True):
     r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True,
                        text=True, encoding="utf-8", env=py_env())
     text = (r.stdout + r.stderr).strip()
-    if check and r.returncode not in (0, 1):   # 1 means it saved, and the gate held part of it
-        raise ValueError(text.splitlines()[-1] if text else "the dossier module failed")
+    saved = r.returncode == 0 or r.returncode == 1 and "\npage: " in "\n" + r.stdout   # 1: saved, part of it held
+    if check and not saved:
+        raise ValueError(re.sub(r"^dossier: ", "", text.split("\ndossier: ")[-1]) if text else "the dossier module failed")
     return r.returncode == 0, text
 
 
@@ -488,8 +490,9 @@ def dossier_post(body):
             raise ValueError("nothing to save")
         inbox = DOSSIER / "inbox"
         inbox.mkdir(parents=True, exist_ok=True)
-        f = inbox / ("from-home-%s.csv" % time.strftime("%Y%m%d-%H%M%S"))
-        with open(f, "w", newline="", encoding="utf-8") as out:
+        fd, name = tempfile.mkstemp(prefix="from-home-%s-" % time.strftime("%Y%m%d-%H%M%S"), suffix=".csv", dir=inbox)
+        f = Path(name)
+        with os.fdopen(fd, "w", newline="", encoding="utf-8") as out:
             w = csv.writer(out)
             w.writerow(["entity", "attr", "value"])
             w.writerows([r["entity"], r["attr"], r["value"]] for r in rows)
@@ -862,7 +865,8 @@ class Home(http.server.BaseHTTPRequestHandler):
             # Its own opaque origin, like Studio on your data: it can ask its frame's owner to save, nothing more.
             return self._send(200, (DOSSIER / "out" / "app.html").read_bytes(), "text/html; charset=utf-8",
                               {"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-modals allow-downloads; "
-                                                          "connect-src 'none'; form-action 'none'"})
+                                                          "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                                                          "img-src data:; form-action 'none'"})
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":

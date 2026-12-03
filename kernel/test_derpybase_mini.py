@@ -85,6 +85,14 @@ def test_types():
     check("a malformed decimal refuses", refused(db.admit, conn, "b2b", "2026-02-01T00:00Z"))
     db.stage(conn, "b2c", [row("r1", "cust:aster", "last_order", "2026-06-12")])
     check("positive control: a well-formed date is admitted", db.admit(conn, "b2c", "2026-02-01T00:00Z")["admitted"] == 1)
+    db.stage(conn, "b2e", [row("r1", "cust:birch", "last_order", "2026-02-31")])
+    check("a date that isn't on the calendar refuses (31 February)", refused(db.admit, conn, "b2e", "2026-02-01T00:00Z"))
+    db.stage(conn, "b2g", [row("r1", "cust:birch", "last_order", "\uff12\uff10\uff12\uff16-02-28")])
+    check("a date in non-ASCII digits refuses", refused(db.admit, conn, "b2g", "2026-02-01T00:00Z"))
+    db.stage(conn, "b2h", [row("r1", "cust:birch", "status", "OPEN", vf="2026-02-31", vt="banana")])
+    check("a valid interval that isn't a calendar date refuses", refused(db.admit, conn, "b2h", "2026-02-01T00:00Z"))
+    db.stage(conn, "b2f", [row("r1", "cust:birch", "last_order", "2024-02-29")])
+    check("positive control: a leap day is admitted", db.admit(conn, "b2f", "2026-02-01T00:00Z")["admitted"] == 1)
     db.stage(conn, "d-bad", [row("t1", "term:weight", "meaning", "parcel weight", "steward", "supplied"),
                              row("t2", "term:weight", "type", "kilograms", "steward", "supplied")])
     err = refused(db.admit, conn, "d-bad", "2026-02-01T00:00Z")
@@ -168,11 +176,11 @@ def test_replace_and_archive():
     db.admit(conn, "b6r", "2026-06-02T00:00Z")
     check("an identical restatement in a new batch adds no version", store_count(conn) == 13 + 2, str(store_count(conn)))
     db.stage(conn, "b7", [row("r1", "cust:fir", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-12-31")])
-    db.admit(conn, "b7", "2026-01-15T00:00Z")
+    db.admit(conn, "b7", "2026-06-03T00:00Z")
     db.stage(conn, "b8", [row("r1", "cust:fir", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-04-30")])
-    db.admit(conn, "b8", "2026-06-01T00:00Z")
+    db.admit(conn, "b8", "2026-07-01T00:00Z")
     fir = conn.execute("SELECT valid_to, superseded_at FROM store WHERE entity='cust:fir' ORDER BY stmt_id").fetchall()
-    check("the same value with a changed valid_to supersedes", fir == [("2026-12-31", "2026-06-01T00:00Z"), ("2026-04-30", None)], str(fir))
+    check("the same value with a changed valid_to supersedes", fir == [("2026-12-31", "2026-07-01T00:00Z"), ("2026-04-30", None)], str(fir))
 
 
 # 6. Two clocks: what we knew at recorded time T about valid date D.
@@ -267,7 +275,7 @@ def test_origin_and_approval():
     check("after approval the spin-off renders", len(db.values(conn, require_approved=True)) == 2)
     check("the proposed row stays in history", conn.execute("SELECT COUNT(*) FROM store WHERE entity='cust:aster'").fetchone()[0] == 2)
     db.stage(conn, "b9", [{"source_row": "r1", "entity": "cust:cobalt", "attr": "customer_name", "value": "Cobalt", "source": "legacy sheet"}])
-    db.admit(conn, "b9", "2026-02-01T00:00Z")
+    db.admit(conn, "b9", "2026-02-03T00:00Z")
     check("a missing origin is labelled 'origin not recorded'",
           conn.execute("SELECT origin FROM current WHERE entity='cust:cobalt'").fetchone()[0] == "origin not recorded")
     loose = {"name": "trusted-drafts-v1", "auto_approve": ("observed", "supplied", "inferred")}
@@ -430,6 +438,73 @@ def test_retry_finalize_is_atomic():
           res["released"] == 1 and conn.execute("SELECT COUNT(*) FROM holds WHERE carried_to IS NOT NULL").fetchone()[0] == 1, str(res))
     check("...and its receipt shows finalize before the commit step",
           names[-2:] == ["finalize", "commit admission unit"], str(names))
+
+
+# 16. A file store survives a restart, and a crash part-way through a unit leaves nothing from that unit.
+def test_file_store_survives_restart():
+    import os, subprocess, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "store.sqlite")
+        conn = db.connect(path)
+        dictionary_batch(conn)
+        db.stage(conn, "f1", [row("r1", "cust:aster", "status", "OPEN")])
+        db.admit(conn, "f1", "2026-02-01T00:00Z")
+        before = snapshot(conn)
+        conn.close()
+        conn = db.connect(path)
+        check("after a restart the file store holds every committed unit", snapshot(conn) == before and store_count(conn) == 14,
+              str(store_count(conn)))
+        check("...and its receipts", [r[1] for r in db.receipts(conn, "run:f1")][-1] == "commit admission unit", str(db.receipts(conn, "run:f1")))
+        conn.close()
+        crash = ("import os, sys; sys.path.insert(0, %r); import derpybase_mini as db; c = db.connect(%r);"
+                 " db.stage(c, 'f2', [dict(source_row='r1', entity='cust:birch', attr='status', value='CLOSED', source='crm',"
+                 " origin='observed')]); db.admit(c, 'f2', '2026-02-02T00:00Z', finalize=lambda c: os._exit(3))"
+                 % (os.path.dirname(os.path.abspath(db.__file__)), path))
+        code = subprocess.run([sys.executable, "-c", crash]).returncode
+        conn = db.connect(path)
+        check("the process really died inside the unit", code == 3, str(code))
+        check("a crash inside a unit leaves nothing from it, not even a receipt",
+              snapshot(conn) == before and not db.receipts(conn, "run:f2"), str(store_count(conn)))
+        db.stage(conn, "f3", [row("r1", "cust:birch", "status", "CLOSED")])
+        check("positive control: the reopened store admits the next batch", db.admit(conn, "f3", "2026-02-03T00:00Z")["admitted"] == 1)
+        conn.close()
+        other = os.path.join(tmp, "other.sqlite")
+        import sqlite3
+        c = sqlite3.connect(other)
+        c.execute("CREATE TABLE store (x)")
+        c.commit()
+        c.close()
+        err = refused(db.connect, other)
+        check("a file that isn't a derpybase_mini store is refused", err and "not a derpybase_mini store" in err, str(err))
+
+
+# 17. Recorded time keeps one UTC shape and never moves backwards, across admissions, approvals and decisions.
+def test_recorded_time_moves_forward():
+    conn = fresh()
+    db.stage(conn, "t1", [row("r1", "cust:aster", "status", "OPEN")])
+    db.admit(conn, "t1", "2026-03-01T00:00Z")
+    before = snapshot(conn)
+    db.stage(conn, "t0", [row("r1", "cust:aster", "status", "CLOSED")])
+    err = refused(db.admit, conn, "t0", "2026-02-01T00:00Z")
+    check("a backdated admission is refused", err and "earlier than the latest recorded time" in err, str(err))
+    check("...and changes nothing", snapshot(conn) == before)
+    check("...and keeps its receipt", any(r[1] == "check recorded time" and r[3] == "fail" for r in db.receipts(conn, "run:t0")), str(db.receipts(conn, "run:t0")))
+    db.stage(conn, "t2", [row("r1", "cust:aster", "status", "CLOSED")])
+    check("positive control: the same recorded time is accepted", db.admit(conn, "t2", "2026-03-01T00:00Z")["admitted"] == 1)
+    db.stage(conn, "t3", [row("r1", "cust:birch", "customer_name", "Birch", "ai-draft", "inferred")])
+    db.admit(conn, "t3", "2026-03-02T00:00Z")
+    db.approve(conn, "cust:birch", "owner", "D-T", "2026-06-01T00:00Z")
+    db.stage(conn, "t4", [row("r1", "cust:birch", "customer_name", "Birch & Co")])
+    err = refused(db.admit, conn, "t4", "2026-04-01T00:00Z")
+    check("an admission earlier than an approval is refused too", err and "earlier than the latest recorded time" in err, str(err))
+    err = refused(db.decide, conn, "D-OLD", "term:status", "note", "why", "owner", "2026-05-01T00:00Z")
+    check("a backdated decision is refused", err and "earlier" in err, str(err))
+    for bad, why in (("zzz", "isn't a UTC time"), ("2026-07-01T00:00:30Z", "shape"), ("2026-07-01T00:30+01:00", "isn't a UTC time")):
+        db.stage(conn, "t5-" + bad, [row("r1", "cust:elm", "status", "OPEN")])
+        err = refused(db.admit, conn, "t5-" + bad, bad)
+        check("a recorded time %r is refused (%s)" % (bad, why), err and why in err, str(err))
+    check("positive control: a later time in the store's shape is accepted",
+          db.admit(conn, "t5-zzz", "2026-07-01T00:00Z")["admitted"] == 1)
 
 
 # 14. The generated wiki: pages for the listed terms plus an index; proposed terms badged.

@@ -2,16 +2,17 @@ doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text
 resume,Tailored resume,application,,,h1,person,,,,{name}
 resume,Tailored resume,application,,,small,person,,,,{location} · {email}
 resume,Tailored resume,application,,,p,person,,,,{summary}
-resume,Tailored resume,application,,,h2,,must_met > 0,,,What the {title} role asks for
+resume,Tailored resume,application,,,h2,,must_met > 0,,,Skills this role asks for that I can show
 resume,Tailored resume,application,,,li,skill,(wanted('must') or wanted('nice')) and have == 'yes',wanted('must') * 100 + evidence,,{name} ({level})
 resume,Tailored resume,application,,,h2,,,,,Experience
-resume,Tailored resume,application,r,,h3,role,,"days('1970-01-01', start)",,"{title}, {org} · {start} to {coalesce(end, 'present')}"
+resume,Tailored resume,application,r,,h3,role,,"days('1970-01-01', start)",,"{title}, {org} · {month(start)} to {coalesce(month(end), 'present')}"
 resume,Tailored resume,application,,r,li,achievement,out('at') == parent(),"overlap('shows', 'must') * 2 + overlap('shows', 'nice')",3,{text}
 resume,Tailored resume,application,,,h2,,,,,Projects
-resume,Tailored resume,application,p,,h3,project,incoming('at') > 0,"days('1970-01-01', start)",,"{name} · {start} to {coalesce(end, 'present')}"
+resume,Tailored resume,application,p,,h3,project,incoming('at') > 0,"days('1970-01-01', start)",,"{name} · {month(start)} to {coalesce(month(end), 'present')}"
 resume,Tailored resume,application,,p,li,achievement,out('at') == parent(),"overlap('shows', 'must') * 2 + overlap('shows', 'nice')",2,{text}
 resume,Tailored resume,application,,,h2,,,,,Education
-resume,Tailored resume,application,,,p,education,,"days('1970-01-01', start)",,"{name}, {org} · {coalesce(end, 'in progress')}"
+resume,Tailored resume,application,ed,,p,education,,"days('1970-01-01', start)",,"{name}, {org} · {coalesce(month(end), 'in progress')}"
+resume,Tailored resume,application,,ed,li,achievement,out('at') == parent(),"overlap('shows', 'must') * 2 + overlap('shows', 'nice')",2,{text}
 letter,Cover letter,application,,,p,,,,,"Dear {org} hiring team,"
 letter,Cover letter,application,,,p,,,,,"I'm applying for the {title} role. {get('person:me', 'summary')}"
 letter,Cover letter,application,,,p,,must_met > 0,,,"The posting names {must_n} must-haves, and my work shows {must_met} of them. The closest examples:"
@@ -28,5 +29,5 @@ blueprint,Blueprint for an idea,idea,,,h2,,,,,Closest things already built on DE
 blueprint,Blueprint for an idea,idea,x,,h3,example,"overlap('has', 'has') > 0","overlap('has', 'has')",3,"{name}: shares {overlap('has', 'has')} of your idea's parts"
 blueprint,Blueprint for an idea,idea,,x,p,example,id == parent(),,,{text} It lives in {where}.
 blueprint,Blueprint for an idea,idea,,,h2,,,,,Start it
-blueprint,Blueprint for an idea,idea,,,p,,,,,"Run: derpy dossier scaffold {id}"
+blueprint,Blueprint for an idea,idea,,,p,,,,,"In Derpy Home or a terminal: derpy dossier scaffold {id}   (without the installer: python modules/dossier/dossier.py scaffold {id})"
 blueprint,Blueprint for an idea,idea,,,small,,,,,"That writes a small working app with exactly these parts, on the same engine as the examples above, for you to fill with your own rows."

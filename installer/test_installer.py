@@ -318,6 +318,32 @@ class HomeServer(unittest.TestCase):
         self.assertNotIn("allow-same-origin", csp)
         self.assertIn(b"<html", body.lower())
 
+    def test_dossier_saves_through_the_gate_and_runs_in_its_own_origin(self):
+        st, body = self.req("GET", "/dossier/")
+        self.assertEqual(st, 200)
+        self.assertIn(derpy.Home.token.encode(), body)
+        self.assertEqual(self.req("GET", "/dossier/page")[0], 404)          # nothing until you start one
+        self.assertTrue(json.loads(self.req("POST", "/api/dossier", {"action": "new"})[1])["ok"])
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", "/dossier/page", headers={"Host": "127.0.0.1:%d" % self.port, "Cookie": "derpy_t=" + derpy.Home.token})
+        r = c.getresponse(); r.read()
+        self.assertIn("sandbox allow-scripts", r.getheader("Content-Security-Policy"))
+        self.assertNotIn("allow-same-origin", r.getheader("Content-Security-Policy"))
+        new = [{"entity": "application:acme", "attr": a, "value": v} for a, v in
+               (("kind", "application"), ("title", "Analyst"), ("status", "Saved"))]
+        self.assertEqual(json.loads(self.req("POST", "/api/dossier", {"action": "save", "rows": new})[1]), {"ok": True, "held": []})
+        res = json.loads(self.req("POST", "/api/dossier", {"action": "save", "rows": [
+            {"entity": "application:acme", "attr": "status", "value": "Applied"}]})[1])
+        self.assertFalse(res["ok"])
+        self.assertIn("record the date you applied", res["held"][0])       # the rule holds it, and says why
+        rows = (derpy.DOSSIER / "rows.csv").read_text("utf-8")
+        self.assertIn("application:acme,title,Analyst,typed by me,supplied", rows)   # the page can't claim another source
+        for bad in ([], [{"entity": "application:acme", "attr": "status"}], [{"entity": "../x", "attr": "name", "value": "y"}],
+                    [{"entity": "application:acme", "attr": "nickname", "value": "y"}]):
+            self.assertEqual(self.req("POST", "/api/dossier", {"action": "save", "rows": bad})[0], 400, bad)
+        self.assertEqual((derpy.DOSSIER / "rows.csv").read_text("utf-8"), rows)       # refused means untouched
+        self.assertEqual(self.req("POST", "/api/dossier", {"action": "save", "rows": new}, token=False)[0], 401)
+
     def test_workspace_html_is_never_run_on_homes_origin(self):
         (derpy.WORK / "drop-files-here").mkdir(parents=True, exist_ok=True)
         (derpy.WORK / "drop-files-here" / "evil.html").write_text("<script>fetch('/')</script>", "utf-8")

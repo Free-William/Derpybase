@@ -12,6 +12,7 @@
   derpy approve NAME [COLUMN --meaning M]   approve columns of a planned file (all of them without COLUMN)
   derpy load NAME            load the approved columns into your store, through the kernel's gate
   derpy send-out FORMAT      export your store: xlsx, csv, parquet, sqlite, postgres (each target is read back)
+  derpy dossier new          your own dossier (--example copies the invented person); then add, set, tailor, scaffold
   derpy studio               see your own data in a Studio page (fields, meanings, charts, plain-words questions)
   derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
   derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
@@ -37,6 +38,7 @@ import socket
 import socketserver
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -118,6 +120,9 @@ TOOLS = [
     ("io", "Data in and out", "Import and export",
      "Bring data in from files and databases, send it out to Excel, CSV, Parquet or Postgres, each copy checked against the original.",
      "modules/data-io/io.html", "docs/images/data-io-road.png", None),
+    ("dossier", "Your dossier", "Job hunt and beyond",
+     "Applications, skills, a timeline of your life and a tailored resume for each posting, all from your own rows. It stays on this computer.",
+     "modules/dossier/sample/out/app.html", "docs/images/dossier-flow.png", None),
     ("apps", "Apps made of rows", "Apps",
      "Work tracking, CRM, a data catalog and more, each one an app built from the same rows.",
      "apps/rowapp/shell.html", "docs/images/apps-made-of-rows.png", None),
@@ -196,6 +201,7 @@ def tools():
     for key, title, kicker, blurb, page, thumb, rebuild in TOOLS:
         if (REPO / page).exists():
             out.append({"key": key, "title": title, "kicker": kicker, "blurb": blurb, "page": page,
+                        "href": "/dossier/" if key == "dossier" else "/app/" + page,
                         "thumb": thumb if thumb and (REPO / thumb).exists() else None,
                         "rebuild": rebuild if rebuild and (REPO / rebuild).exists() else None})
     return out
@@ -457,6 +463,45 @@ def export_steps(fmt):
 # Studio on your own store: the generator lives with Studio (semantic-layer/ux); Home only runs it.
 STUDIO_GEN = REPO / "semantic-layer" / "ux" / "store_studio.py"
 STUDIO_OUT = WORK / "studio" / "my-store.html"
+# Your dossier: its rows live in your workspace; the module in the repo holds the app and the one door for changes.
+DOSSIER = WORK / "dossier"
+DOSSIER_CLI = REPO / "modules" / "dossier" / "dossier.py"
+
+
+def dossier(*args, check=True):
+    """Run the dossier module on your own folder. Returns (ok, its output)."""
+    r = subprocess.run([sys.executable, str(DOSSIER_CLI), *args, "--dir", str(DOSSIER)], capture_output=True,
+                       text=True, encoding="utf-8", env=py_env())
+    text = (r.stdout + r.stderr).strip()
+    saved = r.returncode == 0 or r.returncode == 1 and "\npage: " in "\n" + r.stdout   # 1: saved, part of it held
+    if check and not saved:
+        raise ValueError(re.sub(r"^dossier: ", "", text.split("\ndossier: ")[-1]) if text else "the dossier module failed")
+    return r.returncode == 0, text
+
+
+def dossier_post(body):
+    action = body.get("action")
+    if action == "new":
+        return {"ok": dossier("new", *(["--example"] if body.get("example") else []))[0]}
+    if action == "save":   # rows the page's own gate passed; the module's gate decides again, and stamps them yours
+        rows = body.get("rows")
+        if not isinstance(rows, list) or not rows or len(rows) > 500 or not all(
+                isinstance(r, dict) and all(isinstance(r.get(k), str) for k in ("entity", "attr", "value")) for r in rows):
+            raise ValueError("nothing to save")
+        inbox = DOSSIER / "inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix="from-home-%s-" % time.strftime("%Y%m%d-%H%M%S"), suffix=".csv", dir=inbox)
+        f = Path(name)
+        with os.fdopen(fd, "w", newline="", encoding="utf-8") as out:
+            w = csv.writer(out)
+            w.writerow(["entity", "attr", "value"])
+            w.writerows([r["entity"], r["attr"], r["value"]] for r in rows)
+        ok_, text = dossier("take", str(f), "--mine")
+        return {"ok": ok_, "held": [ln[6:] for ln in text.splitlines() if ln.startswith("HELD  ")]}
+    if action in ("tailor", "brief"):
+        dossier(action)
+        return {"ok": True, "rel": rel_work(DOSSIER / "out" / ("documents" if action == "tailor" else ""))}
+    raise ValueError("unknown dossier action")
 
 
 def studio_steps():
@@ -810,6 +855,18 @@ class Home(http.server.BaseHTTPRequestHandler):
             # Its own opaque origin: scripts run, but it can't reach Home's token, cookies or API.
             return self._send(200, STUDIO_OUT.read_bytes(), "text/html; charset=utf-8",
                               {"Content-Security-Policy": "sandbox allow-scripts allow-popups allow-downloads; connect-src 'none'"})
+        if u.path in ("/dossier", "/dossier/"):
+            page = (DOSSIER_CLI.parent / "home.html").read_text("utf-8").replace("__DERPY_TOKEN__", self.token)
+            return self._send(200, page.replace("__HAS_DOSSIER__", "1" if (DOSSIER / "rows.csv").is_file() else ""),
+                              "text/html; charset=utf-8", cookie)
+        if u.path == "/dossier/page":
+            if not (DOSSIER / "out" / "app.html").is_file():
+                return self._send(404, {"error": "no dossier yet"})
+            # Its own opaque origin, like Studio on your data: it can ask its frame's owner to save, nothing more.
+            return self._send(200, (DOSSIER / "out" / "app.html").read_bytes(), "text/html; charset=utf-8",
+                              {"Content-Security-Policy": "sandbox allow-scripts allow-forms allow-modals allow-downloads; "
+                                                          "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                                                          "img-src data:; form-action 'none'"})
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -954,6 +1011,8 @@ def post(path, raw, headers):
     if path == "/api/studio":
         # Rebuilt on every click, so it always shows what's approved right now.
         return Job("Studio on your data", studio_steps()).run(lambda: {"url": "/studio/"}).view()
+    if path == "/api/dossier":
+        return dossier_post(body)
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
@@ -1322,6 +1381,11 @@ def main(argv=None):
                 (ok if pg_running(cfg) else bad)("127.0.0.1:%d %s" % (cfg["postgres"]["port"],
                                                                     "running" if pg_running(cfg) else "stopped"))
         return 0
+    if cmd == "dossier":
+        setup(quiet=True)
+        ok_, text = dossier(*(argv or ["help"]), check=False)
+        print(text)
+        return 0 if ok_ else 1
     if cmd == "doctor":
         say(TIGER)
         worst = 0

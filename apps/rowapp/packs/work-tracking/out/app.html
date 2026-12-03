@@ -121,7 +121,7 @@ function parse(src){const t=lex(src);let p=0;const peek=()=>t[p],next=()=>t[p++]
  const e=expr(0);if(p<t.length)throw Error('trailing tokens in '+src);return e}
 const num=v=>typeof v=='boolean'?+v:typeof v=='number'?v:(isNaN(parseFloat(v))?0:parseFloat(v));
 const days=(a,b)=>{const x=Date.parse(String(a).slice(0,10)+'T00:00:00Z'),y=Date.parse(String(b).slice(0,10)+'T00:00:00Z');return isNaN(x)||isNaN(y)?'':Math.round((y-x)/864e5)};
-function cmp(op,a,b){if(typeof a=='number'||typeof b=='number'){a=num(a);b=num(b)}else{a=String(a);b=String(b)}
+function cmp(op,a,b){if(a===''||b===''){a=String(a);b=String(b)}else if(typeof a=='number'||typeof b=='number'){a=num(a);b=num(b)}else{a=String(a);b=String(b)}
  return op=='=='?a==b:op=='!='?a!=b:op=='<'?a<b:op=='<='?a<=b:op=='>'?a>b:a>=b}
 function ev(n,e,c){if('c' in n)return n.c;if(n.n)return e[n.n]??'';
  if(n.u)return n.u=='not'?!ev(n.a,e,c):-num(ev(n.a,e,c));
@@ -155,7 +155,7 @@ function stateAt(t,withPending=true){const ents={},edges={};
 let S=stateAt(T);
 const label=a=>(DATA.computed.find(c=>c.name==a)||{}).label||(DIC[a]?.meaning?a.replace(/_/g,' '):a.replace(/_/g,' '));
 const nameOf=id=>{const e=S.ents[id];return e?(e.title||e.name||id):id};
-const fmt=v=>Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{maximumFractionDigits:1});
+const fmt=v=>Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const show=(a,v)=>{if(v===''||v==null)return'';if(typeof v=='number')return fmt(v);if(['decimal','integer'].includes(DIC[a]?.type)&&/^-?\d+(\.\d+)?$/.test(v))return fmt(+v);const e=S.ents[v];return e?(e.title||e.name||v):v};
 const allowed=a=>(DIC[a]?.allowed||'').split('|').map(s=>s.trim()).filter(Boolean);
 const ofKind=(v)=>Object.values(S.ents).filter(e=>e.kind==v.entity_kind&&(!v.filter||ev(X(v.filter),e,S)));

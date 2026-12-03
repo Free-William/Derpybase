@@ -6,7 +6,9 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const fps = +(process.argv[2] || 10), W = +(process.argv[3] || 1280), H = +(process.argv[4] || 720);
+// The default window is 1120x630 (the smallest where no label overlaps), scaled to a 960px GIF. LEAD (seconds, default 1) starts the loop
+// once the first title is up, so the first frame is never blank.
+const fps = +(process.argv[2] || 10), W = +(process.argv[3] || 1120), H = +(process.argv[4] || 630), LEAD = +(process.env.LEAD || 1);
 const out = path.join(__dirname, 'frames', `arch-${W}x${H}`);
 (async () => {
   fs.rmSync(out, {recursive: true, force: true}); fs.mkdirSync(out, {recursive: true});
@@ -18,7 +20,7 @@ const out = path.join(__dirname, 'frames', `arch-${W}x${H}`);
   const T = await p.evaluate(() => window.__T);
   const n = Math.round(T * fps);
   for (let i = 0; i < n; i++){
-    await p.evaluate(t => window.__seek(t), i / fps);
+    await p.evaluate(t => window.__seek(t), (i / fps + LEAD) % T);
     await p.screenshot({path: path.join(out, String(i).padStart(4, '0') + '.png')});
   }
   await b.close();

@@ -93,7 +93,7 @@ These came from the kernel and the data, not from a script written to produce th
 cd semantic-layer/ux
 python pipeline_bridge.py            # about 15 seconds (nine kernel runs); writes pipeline.json (summary) and pipeline.html
 python -m unittest test_pipeline_bridge   # about a minute; one test runs the plain kernel, and one needs node
-cd record && node record_pipeline.js && ./to_gif.sh staging-map 760 6 0 96   # the clips (Playwright, ffmpeg)
+cd record && node record_pipeline.js && ./encode.sh staging-map 900 10 96 pipeline-motion-staging-map   # the clips (Playwright, ffmpeg); each scene's encode line is beside it in the script
 ```
 
 Python 3.9+, standard library only. The page works offline from the file.

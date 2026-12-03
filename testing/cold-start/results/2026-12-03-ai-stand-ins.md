@@ -47,7 +47,7 @@ The Campaign Wiki starter, in particular:
 ## Routed to the work that owns those files
 
 - **Kernel** (to the kernel durability work, PR to follow): `python3` and `py` instead of `python`; a "Run it in a minute" block before the review history; the in-memory limit on the first screen (its file-backed store fixes the cause); count drift inside `kernel/`; test headers in the suite's output.
-- **Studio and the semantic layer** (to the stack merge, then a follow-up PR on merged `master`): the AI box should plan from the words typed; the import step needs a real file picker; a fresh Dashboard should open with tiles, so the hover-links GIF can be reproduced on first open; `studio_bridge.py` rewrites the committed `studio.html` and a tracked `.pyc`; `open studio.html` is macOS-only.
+- **Studio and the semantic layer** (fixed in PR 35 on merged `master`, plus the stack merge): the AI box should plan from the words typed; the import step needs a real file picker; a fresh Dashboard should open with tiles, so the hover-links GIF can be reproduced on first open; `studio_bridge.py` rewrites the committed `studio.html` and a tracked `.pyc`; `open studio.html` is macOS-only.
 - **Landing page** (to the README and STATUS alignment): the single-file bundles are about 140,000 and 80,000 tokens, not 80,000 and 35,000; the status box and STATUS.md disagree on whether reconciliation has started; a "what you can do today" block and a 3-row "pick your path" near the top; the five-row example sits about 120 lines down; the tower's alt text is about 130 words; two different runs' row counts read as clashing; after the merge, nothing should still say Studio is "in an open pull request".
 
 Each finding is a row in [`findings.csv`](findings.csv) with its status.

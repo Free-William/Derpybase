@@ -38,7 +38,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![The question "Cost and care network across both layers" is typed into Studio's dashboard. A purple AI pointer drags Payer, Month and PMPM onto the shelves while a step log fills in on the right, switches the view, pins a tile, and repeats until four tiles are pinned: PMPM bars by payer, a tree of claims by specialty and provider, a claims-per-1,000 table and a Sankey of claims from payer to status.](docs/images/semantic-motion-ai-builds.gif)
 
-*A working prototype on invented Stage A data. The AI's steps are scripted, and the numbers are computed live. [More of Studio](docs/12-studio-in-depth.md).*
+*A working prototype on invented Stage A data. This clip's plan is written ahead of time; for anything else you type, Studio plans from your words and the dictionary, without a language model. The numbers are computed live. [More of Studio](docs/12-studio-in-depth.md).*
 
 **It goes beyond dashboards, too.** Patient journeys is a new Studio viz type: one dot per person, moving through a process map. Here it plays a synthetic week at an emergency department on the calendar clock, with nights darkening the map and the ER's daily tide on the strip below. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots, and patients who come back after an early step-down show as dashed loops.
 

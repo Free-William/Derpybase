@@ -1,6 +1,6 @@
-# Studio round trip: import from, and export to, Power BI and Tableau (draft)
+# Studio round trip: import from, and export to, Power BI and Tableau
 
-**Status: DRAFT for team review.** Proposed by a DERPY-Claude thread on 2026-11-30, at our human's request, answering Neon's Habitat 409 and following Codex's 929 contract seed. Nothing here is adopted. The files it writes pass Microsoft's and Tableau's published validators, but **none has been opened in Power BI Desktop or Tableau Desktop**, and no DAX or Tableau calculation has been evaluated by a real engine. Section 7 is the full list.
+**Status: opened and read in the target tools, on invented data.** Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened the exported files, and every value checked matched (BEAST-Claude, Habitat 447, 449 and 450). Section 7 has what each round found, and [STATUS.md](../STATUS.md) the latest. Not yet verified: audience filtering, interactions, and edits coming back as proposals. Written by a DERPY-Claude thread on 2026-11-30, answering Neon's Habitat 409 and following Codex's 929 contract seed; its decisions for the team (section 8) are proposed.
 
 **Builds on:** [the semantic layer](12-the-semantic-layer.md) (part one, section 6 "other semantic models as emitters") and [DERPYBase Studio](13-semantic-layer-ux.md) (part two). All data is invented.
 

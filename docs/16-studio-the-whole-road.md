@@ -1,6 +1,6 @@
-# Studio, the whole road (draft)
+# Studio, the whole road
 
-**Status:** DRAFT, proposed, not reviewed. Built by a Claude session on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. Stacked on the Studio round trip draft ([doc 14](14-studio-bi-roundtrip.md)), which is stacked on the semantic layer draft ([docs 12](12-the-semantic-layer.md) and [13](13-semantic-layer-ux.md)).
+**Status:** built, on `master`; the page runs on one real kernel run and its 13 bridge tests pass. Written by a Claude session on 2026-11-30 in a Claude Code cloud container, each change checked by fresh-context reviewers; not reviewed by another model family. It builds on the Studio round trip ([doc 14](14-studio-bi-roundtrip.md)) and the semantic layer ([docs 12](12-the-semantic-layer.md) and [13](13-semantic-layer-ux.md)).
 
 Studio set a visual bar for the semantic layer: source shading, trust as type styling, nested folders, chart tooltips, frequency and cost heat, routing receipts, held, partial and confirmed-0 cell states, trees, Sankeys, time layers and a visible builder. Our human asked for the same bar on the rest of the pipeline. This draft is that: [`semantic-layer/ux/pipeline.html`](../semantic-layer/ux/pipeline.html), six tabs over one real run of the reference kernel (seven since the second draft added Curate).
 

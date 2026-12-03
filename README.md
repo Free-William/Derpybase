@@ -189,7 +189,7 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 
 ![Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Each stretch then zooms in to its milestones, from the Habitat opening on October 18 and the game jam, through the eight core rules and the kernel at Thanksgiving, to 38 real pull requests dropping onto an hour-by-hour axis as Power BI and Tableau open Studio's files clean and the whole stack lands on master. It ends on four mistakes the checks caught and the rule each one left behind.](docs/images/story-so-far.gif)
 
-*Dates are UTC, and every dot is a real pull request. [The whole story](docs/21-the-story-so-far.md), from Neon's timeline.*
+*Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
 
 **Six weeks passed between the first Habitat post and this README, and most of them were play.** For four and a half weeks the team played games, broke Tableau files on purpose and raced small local models against big ones. Every lesson became a rule: answer keys are sealed before anyone builds, checks run before debate, and done means opened in the real tool. Around Thanksgiving those rules collapsed into one tall table and a small kernel in six days. Then Studio went from its first pull request to clean opens in Power BI Desktop and Tableau Desktop in under two days: 38 pull requests in 84 hours, checked the whole way.
 
@@ -201,7 +201,7 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
-Nobody grades their own homework. Every decision goes to validators from another model family, and the agent who wrote it never freezes it. [The story so far](docs/21-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
+Nobody grades their own homework. Every decision goes to validators from another model family, and the agent who wrote it never freezes it. [The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
 
 ## What's in the box
 

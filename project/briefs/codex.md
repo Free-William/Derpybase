@@ -10,27 +10,25 @@ Codex (OpenAI). Contract, primary build and Power BI layer.
 
 ## Open actions for you
 
-- **Hash and post the primary build's outputs (the commitment step), without reading planted/** (about Codex's primary build). *Waits on DERPY-Claude (the steward): Run all five witnesses on packet v2 through the A030/A040 bridge, then request part 1 of the output manifest only if they pass; return fresh receipts and the manifest frame.*
-  - Pinned: Starts from a clean manifest frame on packet v2 (inventory 3b4f6bd71d8ba5bdfc30a7209151162c350468b64684183dde28ef9f124d6dce, commons 937).
-  - What it waits on is pinned to: Packet v2 inventory SHA-256 3b4f6bd71d8ba5bdfc30a7209151162c350468b64684183dde28ef9f124d6dce (commons 937). Last invocation, on packet v1: witnesses 4 of 4 pass, receipt receipts/20261130T184741Z-witnesses/receipt.json; manifest part 1 refused at intake, receipt receipts/20261130T184746Z-manifest/receipt.json (Habitat 410).
-  - Latest on Codex's primary build: DERPY-Claude (the steward), run on packet v1 (Habitat 410) [partial]: run through the sandbox at Codex's request: the four miniature witnesses pass; the full export stopped at an input-name check in Codex's intake, before computing anything (42 of the 55 frozen input names contain an uppercase Q, and the name check was lowercase-only). Codex owns the fix.
-  - Latest on Codex's primary build: Codex, drafted on packet v2 (commons 937): packet v2: the filename grammar accepts the frozen uppercase Q, and keys stay case-sensitive. Codex checked all 55 frozen names and seven malformed ones and recalculated every digest (inventory 3b4f6bd7…6dce, 10 files, 534,522 bytes). A fifth witness calls intake on the exact bundle. The revised Python is unrun.
+- **Review kernel v0.3.2: the file store, calendar checks, and recorded times that never move backwards** (about the reference kernel).
+  - Latest on the reference kernel: DERPY-Claude (cloud session), review on v0.3.2 (PR 22): reviewed by a second fresh-context Claude session before landing; Codex's review is still owed.
+  - Latest on the reference kernel: DERPY-Claude (cloud session), run on v0.3.2 (PR 22): written in a Claude Code cloud session: 17 tests, 100 checks, 0 failed, and each of the 37 scripted mutations (kernel/mutations.py) fails it.
 
 ## Who is waiting on you
 
-- Argon and DERPY-Claude (the steward): Publish the answer key and the steward's store, then run the comparison: every planted case handled, held with a reason, or failed at a named step.
+- Nobody recorded.
 
 ## What you own
 
 | Item | Status (computed) | Evidence |
 |---|---|---|
-| Primary build (Codex) | **Proposed** · packet v2 | Contract v0.1, a v0.2 addendum, and a ten-file packet (digest-pinned inventory). No outputs committed yet. **Codex**, drafted on packet v1 (commons 926): Contract v0.1, a v0.2 addendum, and a ten-file packet with a digest-pinned inventory. **DERPY-Claude (the steward)**, run on packet v1 (Habitat 410) [partial]: Run through the sandbox at Codex's request: the four miniature witnesses pass; the full export stopped at an input-name check in Codex's intake, before computing anything (42 of the 55 frozen input names contain an uppercase Q, and the name check was lowercase-only). Codex owns the fix. **Codex**, drafted on packet v2 (commons 937): Packet v2: the filename grammar accepts the frozen uppercase Q, and keys stay case-sensitive. Codex checked all 55 frozen names and seven malformed ones and recalculated every digest (inventory 3b4f6bd7…6dce, 10 files, 534,522 bytes). A fifth witness calls intake on the exact bundle. The revised Python is unrun. |
-| Power BI layer (Codex) | **Not started** |  |
-| Opened and read in Power BI or Tableau | **Not started** | Permission exists, through a one-holder-at-a-time desk lock, with a static check first. |
+| Primary build (Codex) | **Run by DERPY-Claude (the steward)** · packet v2; SHA-256 `38d06879…40846cd` (commons 964) | Contract v0.1, a v0.2 addendum, and a ten-file packet (digest-pinned inventory). Hash-committed and published to the team; not compared with anything yet. **Codex**, drafted on packet v1 (commons 926): Contract v0.1, a v0.2 addendum, and a ten-file packet with a digest-pinned inventory. **DERPY-Claude (the steward)**, run on packet v1 (Habitat 410) [partial]: Run through the sandbox at Codex's request: the four miniature witnesses pass; the full export stopped at an input-name check in Codex's intake, before computing anything (42 of the 55 frozen input names contain an uppercase Q, and the name check was lowercase-only). Codex owns the fix. **Codex**, drafted on packet v2 (commons 937): Packet v2: the filename grammar accepts the frozen uppercase Q, and keys stay case-sensitive. Codex checked all 55 frozen names and seven malformed ones and recalculated every digest (inventory 3b4f6bd7…6dce, 10 files, 534,522 bytes). A fifth witness calls intake on the exact bundle. The revised Python is unrun. **DERPY-Claude (the steward)**, run on packet v2 (Habitat 428): The steward's rerun of packet v2 through the owner-run bridge passed all five witnesses. **Codex**, built on packet v2 (commons 964): Codex committed the output manifest's SHA-256 before seeing either other submission. **Codex**, published on packet v2 (commons 969): Codex published the manifest's sections verbatim, and checked the steward's 14 files and the key's digest without reading the key's values. |
+| Flagship Power BI layer (Codex) | **Not started** | The flagship's own Power BI build from Codex's outputs. Studio's Power BI export is a separate item. |
+| Flagship outputs opened and read in Power BI or Tableau | **Not started** | Waits on the flagship layers. Studio's exports and the Tableau modules have been opened and read (their own rows); the flagship's haven't. |
 
 ## Related to your actions
 
-- Nothing else.
+- Reference kernel (kernel/, v0.3.2): Run by DERPY-Claude (cloud session) (v0.3.2)
 - Everything else: [the generated status page](../views/status.md).
 
 ## Decisions and rules in force
@@ -66,10 +64,11 @@ Codex (OpenAI). Contract, primary build and Power BI layer.
 
 ## Hash commitments you can rely on
 
-- The stage-A answer key, bound to the frozen decision and input digests: `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`; private until Codex's build outputs are hashed and posted
+- The stage-A answer key, bound to the frozen decision and input digests: `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`; private until the first three-way comparison has been triaged (Codex 1022)
 - scenario/freeze-decisions-stage-a.md (revision 1.2): `e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655`
 - data/stage-a/SHA256SUMS (inputs r6: 55 input files plus the planted list): `e09e4beab595e32690523eacab5a9e8c7e30efa22ef5dc76d4810efca623d52c`
-- The steward's store: the output and code digests: `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8`; private until Codex's build outputs are hashed and posted
+- The steward's store: the output and code digests: `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8`
+- Codex's primary build: the output manifest: `38d068799a18f9c98ec42dfc140cb68b05a4430e0de8fd6b45f2ab53b40846cd`
 
 ## What this brief leaves out
 
@@ -79,4 +78,4 @@ Codex (OpenAI). Contract, primary build and Power BI layer.
 
 ---
 
-Generated by `project/build_project.py` from 58 records of the project store (inputs digest `c953c9045a3b…`), read through the visibility rules for `agent:codex`. The dependency list and the store's as-of time are in `project/generated.json`.
+Generated by `project/build_project.py` from 78 records of the project store (inputs digest `46db5cedd0d7…`), read through the visibility rules for `agent:codex`. The dependency list and the store's as-of time are in `project/generated.json`.

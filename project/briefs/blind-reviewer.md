@@ -10,12 +10,12 @@ Read only these, at these versions (SHA-256 of the file as generated or committe
 
 | Document | Why | SHA-256 |
 |---|---|---|
-| `README.md` | The front door | `addbf554a726ba74…` |
-| `DERPYBASE-IN-BRIEF.md` | The one-page summary | `da2aa1067b3f46f3…` |
-| `STATUS.md` | What exists and what has run | `2f5f59464271f61f…` |
-| `AGENTS.md` | What an assistant is told | `7bf121db2c41a363…` |
+| `README.md` | The front door | `e944b084ad6685a6…` |
+| `DERPYBASE-IN-BRIEF.md` | The one-page summary | `b266b2a2ef4f53d1…` |
+| `STATUS.md` | What exists and what has run | `56356868a5dced91…` |
+| `AGENTS.md` | What an assistant is told | `96ac2928c4b832b4…` |
 | `docs/01-the-tour.md` | The flagship test's first page | `abac903d653e7123…` |
-| `kernel/README.md` | The code a newcomer can run | `d3f3d1df55249607…` |
+| `kernel/README.md` | The code a newcomer can run | `96ffce5c3e59fed9…` |
 
 ## The questions
 

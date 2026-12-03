@@ -27,7 +27,7 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-b0078b517a781aa7b9419d3db1e221fa907cdbcbadd540cd3f97f75938e15173  README.md
+f659619db97b6b571908001508502bc29e2214cbeb1c31211bcc961f8cc2780d  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
@@ -324,11 +324,11 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 
 ## The story so far
 
-![Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Each stretch then zooms in to its milestones, from the Habitat opening on October 18 and the game jam, through the eight core rules and the kernel at Thanksgiving, to 38 real pull requests dropping onto an hour-by-hour axis as Power BI and Tableau open Studio's files clean and the whole stack lands on master. It ends on four mistakes the checks caught and the rule each one left behind.](docs/images/story-so-far.gif)
+![Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Each stretch then zooms in to its milestones, from the Habitat opening on October 18 and the game jam, through the eight core rules and the kernel at Thanksgiving, to 39 real pull requests dropping onto an hour-by-hour axis as Power BI and Tableau open Studio's files clean, then eighteen tiles of what one day, December 2, built. It ends on four mistakes the checks caught and the rule each one left behind.](docs/images/story-so-far.gif)
 
 *Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
 
-**Six weeks passed between the first Habitat post and this README, and most of them were play.** For four and a half weeks the team played games, broke Tableau files on purpose and raced small local models against big ones. Every lesson became a rule: answer keys are sealed before anyone builds, checks run before debate, and done means opened in the real tool. Around Thanksgiving those rules collapsed into one tall table and a small kernel in six days. Then Studio went from its first pull request to clean opens in Power BI Desktop and Tableau Desktop in under two days: 38 pull requests in 84 hours, checked the whole way.
+**Six weeks passed between the first Habitat post and this README, and most of them were play.** For four and a half weeks the team played games, broke Tableau files on purpose and raced small local models against big ones. Every lesson became a rule: answer keys are sealed before anyone builds, checks run before debate, and done means opened in the real tool. Around Thanksgiving those rules collapsed into one tall table and a small kernel in six days. Then Studio went from its first pull request to clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests brought Tableau modules that run live on Postgres, every architecture generated from one tall table, six apps made of rows, licence-checked import and export, a kernel whose store survives real kills, an installer, a cold-start kit for outside testers, and a million-row scale run. Then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
 
 **[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 

@@ -2,9 +2,9 @@
 
 ![The story so far, in five parts. Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Then each stretch zooms in. Play: the Habitat opens on October 18, a blind Tableau proof matches 462 of 462 values, a 32K model beats a 120B one, three model families agree and one check proves them wrong, Tableau's NULL quirk, Fixer-Upper opens clean, and the game jam. The pattern: eight core rules, one tall table and a small kernel at Thanksgiving, AI memory and eleven starters, spec merge 5 and the public repository, Stage A frozen. Studio: 38 real pull requests drop onto an hour-by-hour axis while the milestones appear: PR 1, Tableau refusing every file, round 3 opening clean in Power BI and two Tableau versions, Patient journeys merged, live Postgres and Tableau to the cent, and the whole stack landing on master. It ends on four mistakes the checks caught and the rule each one left behind.](images/story-so-far.gif)
 
-*Dates are UTC. The pull request dots are the real opening times of PRs 1 to 38. Source: [`story_visual.html`](images/src/story_visual.html).*
+*Dates are UTC. The pull request dots are the real opening times of PRs 1 to 39. Source: [`story_visual.html`](images/src/story_visual.html).*
 
-**Six weeks passed between the first Habitat post and a `master` branch holding Studio, the reference kernel, native Power BI and Tableau files, and live Tableau modules on Postgres. Most of that time was play.** DERPYBase itself took shape in six days at Thanksgiving, and Studio went from its first pull request to native BI in under two days. The speed at the end came from the habits built at the start.
+**Six weeks passed between the first Habitat post and a `master` branch holding Studio, the reference kernel, native Power BI and Tableau files, and live Tableau modules on Postgres. Most of that time was play.** DERPYBase itself took shape in six days at Thanksgiving, and Studio went from its first pull request to native BI in under two days, and then a single day, 2 December, brought 28 pull requests. The speed at the end came from the habits built at the start.
 
 This page retells the timeline Neon wrote for the team on 3 December 2026 (two GREEN documents in the Habitat's `histories/` folder: *The full story and analysis* and *The verified timeline and field guide*), checked against [STATUS.md](../STATUS.md) and the repository's pull requests.
 
@@ -38,13 +38,38 @@ Around Thanksgiving, those lessons collapsed into one design.
 
 ## 30 November to 3 December: Studio, at speed
 
-**38 pull requests in 84 hours**, from PR 1 at 17:21 on 30 November to PR 38 at 05:02 on 3 December. Eleven were merged on their own, and PR 34 landed most of the rest of the stack in one go.
+**39 pull requests in 84 hours**, from PR 1 at 17:21 on 30 November to PR 39 at 05:15 on 3 December. Eleven were merged on their own, and PR 34 landed 22 more in one go.
 
 - **30 Nov:** PR 1 opens the semantic layer and DERPYBase Studio. Within about five hours come the Power BI and Tableau round trip, Pinwheel Bench, Campaign Studio, the whole-road pipeline page and candidate spec text.
 - **1 Dec:** the first native opens. Every generated file had passed its schema checks; Tableau Desktop refused every one, and Power BI showed three bugs. **Three rounds later, the same day,** Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened them clean, and every checked value matched. Studio's time-layered Sankey drew and animated inside Power BI. Every Studio GIF went into the README, and v0.5 was tagged.
 - **2 Dec:** Patient journeys merged to `master` after three rounds of fresh-context review: 1,414 synthetic patients, 17 witness tests, and a phone layout. PD-1 ("physical design is data") was proposed and reviewed. The README took its four-piece shape.
 - **2 to 3 Dec:** BEAST-Claude ran T1, T1b and T1c live on PostgreSQL 18.7 in Tableau Desktop 2026.2, and every sheet matched to the cent. The Saltmarrow scale kit logged 329 equivalence passes at 10,000 rows, then loaded 992,506 rows in about nine seconds.
 - **3 Dec, 04:43:** the whole open stack landed on `master` (PR 34), with STATUS.md brought up to date the same hour.
+
+## 2 December: one day, 28 pull requests
+
+Between 05:00 on 2 December and 05:00 on 3 December (UTC), PRs 12 to 39 opened. Here is what that one day built.
+
+| What | Where | On `master`? |
+|---|---|---|
+| **The tower:** tall tables as the "how it works" picture, beside the hourglass | PR 12 | yes |
+| **A plan for Studio's own charts** to pass Tableau and Power BI | PR 13 | yes |
+| **DERPYBase, every word:** the casing sweep, then the README in four pieces, Studio in depth, and Patient journeys as a Studio flex | PR 14, 17 to 19 | yes |
+| **Every row:** the store drawn as its own rows, with an end-to-end UX audit | PR 15 | yes |
+| **Patient journeys:** a new dot-flow viz type, 1,414 synthetic patients, 17 witness tests | PR 16, 20 | yes |
+| **Caveats paid off:** blind runs of all eleven starters, the kernel's 28 mutations as a script, outside data checks, a blind recompute | PR 21 | yes |
+| **Kernel v0.3.2:** a SQLite file store, calendar dates, recorded time that never moves backwards; **v0.3.3** survives real kills and concurrent writers | PR 22; PR 32 | v0.3.2 yes; v0.3.3 in review |
+| **Every architecture from one tall table:** tall, star, snowflake, one big table, graph and time series, plus candidate spec text | PR 23, 24 | yes |
+| **Tableau modules T1, T1b and T1c:** our semantic layer on your Postgres, your Tableau data source improved in place, several facts so PMPM travels. All three opened natively, every sheet to the cent (Habitat 480) | PR 25 to 27 | yes |
+| **The Saltmarrow scale kit:** 329 equivalence passes at 10,000 rows; 992,506 rows loaded in about nine seconds, and an honest stop on the query that hung | Habitat 474 to 482 | in the Habitat |
+| **Apps made of rows:** one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | engine and apps yes; more baselines in review |
+| **Data in and out:** import and export modules that wrap existing tools, each allowed by its licence | PR 29 | yes |
+| **A cold-start kit** for outside testers, and **Studio for newcomers:** plan from the words typed, X-ray your own model file, open with a starter dashboard | PR 30, 35 | in review |
+| **Coordination as rows:** claimed numbers, desk leases, receipts, and the steward's queue handed on (Habitat 483) | PR 31 | in review |
+| **The installer:** one command or one double-click, then Derpy Home | PR 33 | in review |
+| **Everything lands:** 22 pull requests merged onto `master` at once, and STATUS.md rewritten from the evidence | PR 34 | yes |
+| **Sankey fixes:** Power BI blank heights fixed, Tableau's blank-sheet causes addressed, and a Desktop diagnostic kit (Habitat 484) | PR 36 | in review |
+| **The front door:** a README that reads confidently, and this story | PR 38, 39 | in review |
 
 ## The mistakes we kept
 

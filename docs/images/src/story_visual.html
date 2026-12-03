@@ -61,9 +61,10 @@ const V={all:[D('2026-10-18T00:00Z'),D('2026-12-03T06:00Z')],play:[D('2026-10-16
 const C=[[0,'True scale','Six weeks, drawn to scale','Most of it was play. The fast part came last.','all'],
 [9,'Play','Oct 18 to Nov 22: play built the habits','Half play, half work, on purpose. Every lesson became a rule.','play'],
 [21,'The pattern','Nov 24 to 29: six days to one pattern','Everything learned so far compressed into one tall table and a small kernel.','pat'],
-[31,'Studio','Nov 30 to Dec 3: 38 pull requests in 84 hours','Every dot is a real pull request, placed when it opened. Filled ones are merged.','spr'],
-[44,'The catches','The mistakes we kept','Each one was caught by a check, and each one left a rule behind.','spr']];
-const T=54; window.__T=T;
+[31,'Studio','Nov 30 to Dec 3: 39 pull requests in 84 hours','Every dot is a real pull request, placed when it opened. Filled ones are merged.','spr'],
+[44,'One day','Dec 2: one day, 28 pull requests','Everything built between 05:00 on Dec 2 and 05:00 on Dec 3 (UTC). Filled tiles are on master.','spr'],
+[57,'The catches','The mistakes we kept','Each one was caught by a check, and each one left a rule behind.','spr']];
+const T=67; window.__T=T;
 const ch=$('#chaps'); C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
 
 // Phase segments
@@ -106,13 +107,19 @@ const SV=document.createElementNS('http://www.w3.org/2000/svg','svg');SV.setAttr
 P.forEach(p=>{p.t=D(p[0]);p.pin=el('pin','',{color:p[4],background:p[4]});p.ln=document.createElementNS('http://www.w3.org/2000/svg','line');p.ln.setAttribute('stroke',p[4].replace('var(--','').replace(')','')==p[4]?p[4]:getComputedStyle(document.documentElement).getPropertyValue(p[4].slice(4,-1)).trim());p.ln.setAttribute('stroke-width','2');SV.appendChild(p.ln);p.cap=el('cap',p[3]);});
 
 // PR dots (real): [number, opened, merged?]
-const PR='1,2026-11-30T17:21Z,1 2,2026-11-30T19:45Z,0 3,2026-11-30T20:21Z,1 4,2026-11-30T20:35Z,0 5,2026-11-30T20:39Z,0 6,2026-11-30T21:25Z,0 7,2026-11-30T22:29Z,0 8,2026-12-01T18:33Z,0 9,2026-12-01T19:18Z,0 10,2026-12-01T19:33Z,0 11,2026-12-01T19:43Z,1 12,2026-12-02T04:50Z,0 13,2026-12-02T05:28Z,0 14,2026-12-02T05:40Z,1 15,2026-12-02T05:47Z,0 16,2026-12-02T05:55Z,0 17,2026-12-02T15:18Z,1 18,2026-12-02T16:01Z,1 19,2026-12-02T16:10Z,1 20,2026-12-02T17:05Z,1 21,2026-12-02T17:27Z,1 22,2026-12-02T17:27Z,0 23,2026-12-02T18:01Z,0 24,2026-12-02T18:01Z,0 25,2026-12-02T18:02Z,0 26,2026-12-02T19:17Z,0 27,2026-12-02T19:29Z,0 28,2026-12-03T03:21Z,1 29,2026-12-03T04:11Z,0 30,2026-12-03T04:28Z,0 31,2026-12-03T04:34Z,0 32,2026-12-03T04:34Z,0 33,2026-12-03T04:39Z,0 34,2026-12-03T04:42Z,1 35,2026-12-03T04:49Z,0 36,2026-12-03T04:51Z,0 37,2026-12-03T04:58Z,0 38,2026-12-03T05:02Z,0'.split(' ').map(s=>{const [n,o,m]=s.split(',');return {n:+n,t:D(o),m:m==='1'};});
+const PR='1,2026-11-30T17:21Z,1 2,2026-11-30T19:45Z,0 3,2026-11-30T20:21Z,1 4,2026-11-30T20:35Z,0 5,2026-11-30T20:39Z,0 6,2026-11-30T21:25Z,0 7,2026-11-30T22:29Z,0 8,2026-12-01T18:33Z,0 9,2026-12-01T19:18Z,0 10,2026-12-01T19:33Z,0 11,2026-12-01T19:43Z,1 12,2026-12-02T04:50Z,0 13,2026-12-02T05:28Z,0 14,2026-12-02T05:40Z,1 15,2026-12-02T05:47Z,0 16,2026-12-02T05:55Z,0 17,2026-12-02T15:18Z,1 18,2026-12-02T16:01Z,1 19,2026-12-02T16:10Z,1 20,2026-12-02T17:05Z,1 21,2026-12-02T17:27Z,1 22,2026-12-02T17:27Z,0 23,2026-12-02T18:01Z,0 24,2026-12-02T18:01Z,0 25,2026-12-02T18:02Z,0 26,2026-12-02T19:17Z,0 27,2026-12-02T19:29Z,0 28,2026-12-03T03:21Z,1 29,2026-12-03T04:11Z,0 30,2026-12-03T04:28Z,0 31,2026-12-03T04:34Z,0 32,2026-12-03T04:34Z,0 33,2026-12-03T04:39Z,0 34,2026-12-03T04:42Z,1 35,2026-12-03T04:49Z,0 36,2026-12-03T04:51Z,0 37,2026-12-03T04:58Z,0 38,2026-12-03T05:02Z,0 39,2026-12-03T05:15Z,0'.split(' ').map(s=>{const [n,o,m]=s.split(',');return {n:+n,t:D(o),m:m==='1'};});
 const BIN=3/24, stackN={};
 PR.forEach(p=>{const b=Math.floor((p.t-V.spr[0])/BIN);p.k=stackN[b]=(stackN[b]||0);stackN[b]++;p.b=b;
  p.el=el('dot','',{background:p.m?'var(--sprint)':'#fff',border:'2.5px solid var(--sprint)'});});
 const prBase=el('seglab','',{left:'32px',width:'1216px',height:'1px',background:'var(--line)'});
 const prLab=el('seglab','<b style="font-size:17px;display:inline">38 pull requests</b> · ● merged ○ open, stacked every 3 hours',{width:'600px'});
 
+// One day's tiles: [title, detail, PRs, on master?]
+const DAY=[['The tower','Tall tables as the “how it works” picture','PR 12',1],['A plan for Studio’s charts','to pass Tableau and Power BI','PR 13',1],['DERPYBase, every word','the casing sweep and a four-piece README','PR 14, 17 to 19',1],['Every row','the store drawn as its own rows','PR 15',1],['Patient journeys','a new viz type, merged to master','PR 16, 20',1],['Caveats paid off','blind starter runs, 28 mutations scripted','PR 21',1],
+['Kernel v0.3.2','a file store; v0.3.3 survives real kills','PR 22, 32',1],['Every architecture','tall, star, snowflake, graph… from one table','PR 23, 24',1],['Tableau modules','T1, T1b, T1c live on Postgres, to the cent','PR 25 to 27',1],['Scale kit','329 equivalence passes; 992,506 rows in about 9 s','Habitat 474 to 482',1],['Apps made of rows','six apps, plain-prompt baselines, a blend test','PR 28, 37',1],['Data in and out','import and export, licence-checked','PR 29',1],
+['Cold-start kit','for outside testers, and Studio for newcomers','PR 30, 35',0],['Coordination as rows','claimed numbers, desk leases, receipts','PR 31',0],['The installer','one double-click, then Derpy Home','PR 33',0],['Everything lands','22 pull requests onto master at once','PR 34',1],['Sankey fixes','and a Desktop diagnostic kit','PR 36',0],['The front door','a confident README, and this story','PR 38, 39',0]];
+DAY.forEach((d,i)=>{d.el=el('card','<div class="h" style="color:var(--sprint)">'+d[2]+'</div><div class="w" style="font-size:18px;font-weight:750">'+d[0]+'</div><div style="font-size:15px;line-height:1.3;color:var(--ink2);margin-top:3px">'+d[1]+'</div>',
+ {left:(32+(i%6)*204)+'px',top:(150+Math.floor(i/6)*146)+'px',width:'192px',height:'134px',padding:'11px 13px',borderRadius:'12px',background:d[3]?'#fdf1ea':'#fff',borderColor:d[3]?'var(--sprint)':'var(--line)'});});
 // Catches
 const K=[['A rule that read well','“Latest non-void version wins” kept voided claims alive.','Latest version wins, a void included (Codex 877, Argon 878)','var(--held)'],
 ['The real rows','A void reused its claim number, so joining headers to lines would have doubled dollars.','Declared and checked the header key (Argon 878, Codex 879)','var(--fresh)'],
@@ -136,7 +143,7 @@ window.__seek=function(t){
  const railT=ci>=3?370:392; const by=300+(railT-300)*bandK, bh=56+(14-56)*bandK;
  const grow=ci===0?ease((t-0.4)/3.2):1;
  const gx=X0+(X1-X0)*grow;
- PH.forEach(p=>{const a=Math.max(X0,x(D(p.a))),b=Math.min(x(D(p.b)),gx,X1);const s=p.el.style;s.left=a+'px';s.width=Math.max(0,b-a-2)+'px';s.top=by+'px';s.height=bh+'px';s.opacity=ci===4?0:(b-a>2?1:0);
+ PH.forEach(p=>{const a=Math.max(X0,x(D(p.a))),b=Math.min(x(D(p.b)),gx,X1);const s=p.el.style;s.left=a+'px';s.width=Math.max(0,b-a-2)+'px';s.top=by+'px';s.height=bh+'px';s.opacity=ci>=4?0:(b-a>2?1:0);
   p.el.firstChild.style.opacity=bh>40&&(b-a)>150?1:0;});
  // phase labels (chapter 0)
  const lf=win(t,1.2,C[1][0]-.2);
@@ -149,7 +156,7 @@ window.__seek=function(t){
  let first=Math.ceil(v0/step)*step; if(step===7){first=D('2026-10-19T00:00Z');while(first<v0)first+=7;}
  tickEls.forEach((e,i)=>{const d=first+i*step;if(d>v1||ci===0){e.style.opacity=0;return;}const dt=new Date(d*864e5);
   e.textContent=step<1?(dt.getUTCHours()===0?MON[dt.getUTCMonth()]+' '+dt.getUTCDate():String(dt.getUTCHours()).padStart(2,'0')+':00'):MON[dt.getUTCMonth()]+' '+dt.getUTCDate();
-  e.style.left=x(d)+'px';e.style.top=(by+bh+8)+'px';e.style.opacity=ci===4?0:1;e.style.fontWeight=(step<1&&dt.getUTCHours()===0)?'800':'400';});
+  e.style.left=x(d)+'px';e.style.top=(by+bh+8)+'px';e.style.opacity=ci>=4?0:1;e.style.fontWeight=(step<1&&dt.getUTCHours()===0)?'800':'400';});
  // pins: alternate above and below the rail; cards in a row never overlap
  const rail=by+bh/2, CW=c[4]==='spr'?280:290, G=14;
  const vp=P.filter(p=>p[1]===c[4]&&ci<4);
@@ -171,9 +178,11 @@ window.__seek=function(t){
   p.el.style.left=x(binMid)+'px';p.el.style.top=(640-12-p.k*12)+'px';p.el.style.opacity=o;});
  prBase.style.top='644px';prBase.style.opacity=sprOn?1:0;
  prLab.style.left='32px';prLab.style.top='604px';prLab.style.fontSize='15px';prLab.style.opacity=0;
+ // one day
+ DAY.forEach((d,i)=>{const o=ci===4?ease((t-c[0]-.4-i*.5)/.4):0;d.el.style.opacity=o;d.el.style.transform='translateY('+((1-o)*10)+'px)';});
  // catches
- K.forEach((k,i)=>{const o=ci===4?ease((t-c[0]-.4-i*1.6)/.5):0;k.el.style.opacity=o;k.el.style.transform='translateY('+((1-o)*10)+'px)';});
- endSay.style.opacity=ci===4?ease((t-c[0]-7.4)/.6):0;
+ K.forEach((k,i)=>{const o=ci===5?ease((t-c[0]-.4-i*1.6)/.5):0;k.el.style.opacity=o;k.el.style.transform='translateY('+((1-o)*10)+'px)';});
+ endSay.style.opacity=ci===5?ease((t-c[0]-7.4)/.6):0;
 };
 const q=new URLSearchParams(location.search);
 if(q.has('t')) __seek(+q.get('t')); else {const t0=performance.now(); (function loop(){__seek(((performance.now()-t0)/1000)%T); requestAnimationFrame(loop);})();}

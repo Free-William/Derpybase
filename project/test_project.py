@@ -367,6 +367,30 @@ def test_15_the_ladder_draws_what_the_rows_say():
     st3, outs3, _ = bp.build(None, bad)
     check("known-bad: a stance outside fresh|informed is held, not drawn",
           "ev:zz-st" not in {m["id"] for m in _ladder_data(outs3[bp.LADDER_OUT])["snaps"][-1]["marks"] if m["stance"]})
+    # the review's findings, each as a check
+    built = {i["id"] for i in last["items"]}
+    comm = [m for m in last["marks"] if m["kind"] == "hash-committed"]
+    check("a hash commitment keeps every agent that signed it, and is the owner's only if one of them owns the item",
+          all(sorted([m["by"]] + m["with"]) == sorted(bp._agents(rd.get(m["id"]).get("by"))) for m in comm)
+          and all(m["own"] == any(a in bp._agents(rd.get(m["item"]).get("owner")) for a in [m["by"]] + m["with"]) for m in comm))
+    ladders = {i["id"]: i["ladder"] for i in last["items"]}
+    check("a hash commitment lifts only a commitment's ladder; elsewhere it is on record, holding no rung",
+          all((m["lane"] == 3) == (ladders[m["item"]] == "commitment") and (m["counts"] <= (ladders[m["item"]] == "commitment")) for m in comm))
+    empty_any = [i["id"] for i in last["items"] if i["rung"]
+                 and not any(m["item"] == i["id"] and m["counts"] and m["lane"] == i["rung"] for m in last["marks"])]
+    check("on every ladder, an item's rung is held by a filled mark at that rung", not empty_any, str(empty_any))
+    blank = [m["id"] for s in data["snaps"] for m in s["marks"] if m["counts"] and m["kind"] in ("run", "check", "opened") and m["result"] != "pass"
+             and ladders.get(m["item"]) == "build"]
+    check("in every snapshot, a run or check is filled only if it passed", not blank, str(blank[:3]))
+    seal = b + [{"id": "zz-seal-later", "learned_at": "2026-12-11T00:00:00Z", "source": "test", "says": "",
+         "rows": [{"source_row": "k0", "entity": "ev:zz-open", "attr": "sensitivity", "value": "sealed", "source": "test", "origin": "inherited"}]}]
+    _, outs4, _ = bp.build(None, seal)
+    d4 = _ladder_data(outs4[bp.LADDER_OUT])
+    check("known-bad: a row sealed later vanishes from every earlier snapshot too",
+          all(m["id"] != "ev:zz-open" for s in d4["snaps"] for m in s["marks"]))
+    stance_batches = {b0["id"] for b0 in bp.read_batches() for r in b0["rows"] if r["attr"] == "stance"}
+    check("stance was stated in a batch of its own, not written back into the batches that recorded the evidence",
+          stance_batches == {"11-stance"}, str(sorted(stance_batches)))
 
 
 def main():

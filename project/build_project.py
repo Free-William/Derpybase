@@ -700,27 +700,38 @@ def ladder_snapshot(rd):
             if not a.get("kind"):
                 continue
             cur = not ver or a.get("on_version") == ver
-            lane = LANE[ladder].get(a["kind"], 0)
-            ok = a.get("result") in (None, "", "pass", "accepted") or (a.get("result") == "accepted-with-changes" and bool(a.get("closed_by")))
-            if ladder == "build" and a["kind"] == "run" and e in qualifying:
-                lane = 4          # a passing run by someone else that confirms the owner's run is the independent check
-            if ladder == "build" and a["kind"] == "check" and e not in qualifying:
-                counts = False    # a check that rung() didn't count: by the owner, on an old version, or not passing
+            kind, res = a["kind"], a.get("result")
+            lane = LANE[ladder].get(kind, 0)
+            # a mark is filled exactly when rung() would count it at its lane, and its lane is reached
+            if ladder == "build":
+                holds = {"drafted": True, "built": cur, "run": cur and res == "pass", "opened": cur,
+                         "check": e in qualifying}.get(kind, False)
+                if kind == "run" and e in qualifying:
+                    lane = 4          # a passing run by someone else that confirms the owner's run is the independent check
+            elif ladder == "decision":
+                accepted = cur and (res == "accepted" or (res == "accepted-with-changes" and bool(a.get("closed_by"))))
+                if kind == "accept" and not accepted:
+                    lane = 2          # an acceptance that doesn't accept the current version still puts it under review
+                holds = {"drafted": True, "review": True, "accept": True, "freeze": cur}.get(kind, False)
             else:
-                counts = bool(lane) and cur and ok
-            marks.append({"id": e, "item": i, "kind": a["kind"], "by": a.get("by", ""), "lane": lane, "counts": counts,
-                          "current": cur, "result": a.get("result", ""), "on": a.get("on_version", ""), "msg": a.get("msg", ""),
-                          "date": a.get("date", ""), "says": a.get("says", ""), "scope": a.get("scope", ""), "stance": a.get("stance", ""),
-                          "own": a.get("by") in owners})
+                holds = kind in ("role", "published")
+            counts = bool(lane) and holds and lane <= r
+            marks.append({"id": e, "item": i, "kind": kind, "by": a.get("by", ""), "with": [], "lane": lane, "counts": counts,
+                          "current": cur, "result": res or "", "on": a.get("on_version", ""), "msg": a.get("msg", ""),
+                          "date": a.get("date", ""), "says": a.get("says", ""), "scope": a.get("scope", ""),
+                          "stance": a.get("stance", ""), "own": a.get("by") in owners})
         for c in rd.select("commit", item=i):
             ca = rd.get(c)
             if ca.get("sha256"):
-                marks.append({"id": c, "item": i, "kind": "hash-committed", "by": (_agents(ca.get("by")) or [""])[0], "lane": 3,
-                              "counts": True, "current": True, "result": "", "on": "", "msg": ca.get("msg", ""), "date": "",
-                              "says": "%s: SHA-256 %s…%s" % (ca.get("what", ""), ca["sha256"][:8], ca["sha256"][-7:]),
-                              "scope": "", "stance": "", "own": True})
+                by = _agents(ca.get("by")) or [""]
+                on_ladder = ladder == "commitment"   # a digest lifts only a commitment's ladder; elsewhere it is on record
+                marks.append({"id": c, "item": i, "kind": "hash-committed", "by": by[0], "with": by[1:], "lane": 3 if on_ladder else 0,
+                              "counts": on_ladder and r >= 3, "current": True, "result": "", "on": "", "msg": ca.get("msg", ""),
+                              "date": "", "says": "%s: SHA-256 %s…%s%s" % (ca.get("what", ""), ca["sha256"][:8], ca["sha256"][-7:],
+                                                                         ", private until %s" % ca["private_until"] if _still_private(ca) else ""),
+                              "scope": "", "stance": "", "own": any(b in owners for b in by)})
     agents = {a: {"name": rd.get(a).get("name", a), "family": rd.get(a).get("family", "not recorded")}
-              for a in sorted({m["by"] for m in marks} | {o for it in items for o in it["owners"] + it["awaiting"]}) if a}
+              for a in sorted({m["by"] for m in marks} | {w for m in marks for w in m["with"]} | {o for it in items for o in it["owners"] + it["awaiting"]}) if a}
     return {"items": items, "marks": marks, "agents": agents}
 
 
@@ -734,6 +745,11 @@ def render_ladder(state):
         st = state if t == state.as_of else State(state.conn, t, state.batches)
         r = rd if st is state else Reader(st, "audience:public")
         snap = ladder_snapshot(r)
+        if r is not rd:   # what was public then is drawn only if it is still public now: a later seal reaches back
+            now = lambda x: rd.visible(x)[0]   # noqa: E731
+            snap["items"] = [it for it in snap["items"] if now(it["id"])]
+            snap["marks"] = [m for m in snap["marks"] if now(m["id"]) and now(m["item"])]
+            snap["agents"] = {k: v for k, v in snap["agents"].items() if now(k)}
         snap.update(t=t, says=" ".join(b["says"] for b in state.batches if b["learned_at"] == t))
         snaps.append(snap)
     if not snaps or snaps[-1]["t"] != state.as_of:
@@ -788,7 +804,8 @@ def check_leaks(state, outs, readers, audiences):
             if ok:
                 continue
             for attr, v in attrs.items():
-                if attr in ("says", "note", "title", "reason", "sha256", "what") and v and len(v) >= 24 and v in text:
+                if attr in ("says", "note", "title", "reason", "sha256", "what", "msg", "scope") and v and len(v) >= 24 and (
+                        v in text or json.dumps(v)[1:-1] in text or json.dumps(v)[1:-1].replace("<", "\\u003c") in text):
                     leaks.append("%s carries %s.%s, withheld from %s by %s" % (path, eid, attr, audiences[path], rule or "absence"))
     return leaks
 

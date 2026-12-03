@@ -36437,14 +36437,14 @@
    "src": "EC",
    "rows": 441,
    "reasons": [
+    "ECE-00001: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row",
     "ECE-00001: '05/14/1996' is not a valid date for 'dob'",
+    "ECE-00002: valid interval '12/31/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row",
     "ECE-00002: '12/31/2024' is not a valid date for 'dob'",
-    "ECE-00003: '01/01/2025' is not a valid date for 'dob'",
-    "ECE-00004: '03/04/1993' is not a valid date for 'dob'",
-    "ECE-00005: '03/04/1993' is not a valid date for 'dob'",
-    "ECE-00006: '03/27/1950' is not a valid date for 'dob'"
+    "ECE-00003: valid interval '01/01/2025' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row",
+    "ECE-00003: '01/01/2025' is not a valid date for 'dob'"
    ],
-   "n_reasons": 50
+   "n_reasons": 99
   },
   {
    "batch": "ELIG-A-EC.r2",
@@ -36856,7 +36856,7 @@
      "store, holds",
      "complete approved term; type; domain; conflicts held",
      "fail",
-     "ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: '12/31/2024' is not a valid date for 'dob'; ECE-00003: '01/01/2025' is not a valid date for 'dob'; ECE-00004: '03/04/1993' is not a valid date for 'dob'; ECE-00005: '03/04/1993' is not a valid date for 'dob'; ECE-00006: '03/27/1950' is not a valid date for 'dob'; ECE-00007: '09/12/2001' is not a valid date for 'dob'; ECE-00008: '09/12/2001' is not a valid date for 'dob'; ECE-00009: '09/12/2001' is not a valid date for 'dob'; ECE-00010: '02/14/2008' is not a valid date for 'dob'; ECE-00011: '02/14/2008' is not a valid date for 'd"
+     "ECE-00001: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: valid interval '12/31/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00002: '12/31/2024' is not a valid date for 'dob'; ECE-00003: valid interval '01/01/2025' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00003: '01/01/2025' is not a valid date for 'dob'; ECE-00004: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YY"
     ],
     [
      4,
@@ -36865,7 +36865,7 @@
      "",
      "nothing from the unit remains",
      "pass",
-     "rolled back: ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: '12/31/2024' is not a valid date for 'dob'; ECE-00003: '01/01/2025' is not a valid date for 'dob'; ECE-00004: '03/04/1993' is not a va"
+     "rolled back: ECE-00001: valid interval '01/01/2024' on 'coverage' isn't a calendar date (YYYY-MM-DD); reported once per source row; ECE-00001: '05/14/1996' is not a valid date for 'dob'; ECE-00002: valid interval "
     ]
    ]
   },

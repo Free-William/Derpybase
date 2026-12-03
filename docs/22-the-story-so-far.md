@@ -41,7 +41,7 @@ Speed only counts if the work holds. Every piece below is built to be broken on 
 
 | Piece | Deliberate breaks caught | Fresh-review findings fixed | Other proof |
 |---|---|---|---|
-| Reference kernel (v0.3.2 on master; v0.3.3 in review) | 37 of 37; 43 of 43 in v0.3.3 | 5, including approvals that could be backdated | 300 hard kills mid-write and 6 concurrent writers: 0 invariant failures |
+| Reference kernel (v0.3.3) | 43 of 43 | 5, including approvals that could be backdated | 300 hard kills mid-write and 6 concurrent writers: 0 invariant failures |
 | Tableau T1 | 34 of 34 | read-only-guard bypasses, credentials in query strings | 45 tests against live Postgres; numbers match Studio to the cent |
 | Tableau T1b | 36 of 36 | 22 | 30 of 30 field names kept; the file passes Tableau's schema |
 | Tableau T1c | 43 of 43 | 11 | 54 tests; every sheet matched to the cent in Tableau Desktop |
@@ -95,6 +95,7 @@ Around Thanksgiving, those lessons collapsed into one design.
 - **2 Dec:** Patient journeys merged to `master` after three rounds of fresh-context review: 1,414 synthetic patients, 17 witness tests, and a phone layout. PD-1 ("physical design is data") was proposed and reviewed. The README took its four-piece shape.
 - **2 to 3 Dec:** BEAST-Claude ran T1, T1b and T1c live on PostgreSQL 18.7 in Tableau Desktop 2026.2, and every sheet matched to the cent. The Saltmarrow scale kit logged 329 equivalence passes at 10,000 rows, then loaded 992,506 rows in about nine seconds.
 - **3 Dec, 04:43:** the whole open stack landed on `master` (PR 34), with STATUS.md brought up to date the same hour.
+- **3 Dec, afternoon:** the overnight drafts landed the same way (PRs 30 to 45, with PR 4 under PR 43): the installer, Derpy Home and the dossier builder, kernel v0.3.3, coordination and project status as rows, and the row apps drawn from their own rows.
 
 ## 2 December: one day, 28 pull requests
 
@@ -108,18 +109,18 @@ Between 05:00 on 2 December and 05:00 on 3 December (UTC), PRs 12 to 39 opened. 
 | **Every row:** the store drawn as its own rows, with an end-to-end UX audit | PR 15 | yes |
 | **Patient journeys:** a new dot-flow viz type, 1,414 synthetic patients, 17 witness tests | PR 16, 20 | yes |
 | **Caveats paid off:** blind runs of all eleven starters, the kernel's 28 mutations as a script, outside data checks, a blind recompute | PR 21 | yes |
-| **Kernel v0.3.2:** a SQLite file store, calendar dates, recorded time that never moves backwards; **v0.3.3** survives real kills and concurrent writers | PR 22; PR 32 | v0.3.2 yes; v0.3.3 in review |
+| **Kernel v0.3.2:** a SQLite file store, calendar dates, recorded time that never moves backwards; **v0.3.3** survives real kills and concurrent writers | PR 22; PR 32 | yes |
 | **Every architecture from one tall table:** tall, star, snowflake, one big table, graph and time series, plus candidate spec text | PR 23, 24 | yes |
 | **Tableau modules T1, T1b and T1c:** our semantic layer on your Postgres, your Tableau data source improved in place, several facts so PMPM travels. All three opened natively, every sheet to the cent (Habitat 480) | PR 25 to 27 | yes |
 | **The Saltmarrow scale kit:** 329 equivalence passes at 10,000 rows; 992,506 rows loaded in about nine seconds, and an honest stop on the query that hung | Habitat 474 to 482 | in the Habitat |
-| **Apps made of rows:** one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | engine and apps yes; more baselines in review |
+| **Apps made of rows:** one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | yes |
 | **Data in and out:** import and export modules that wrap existing tools, each allowed by its licence | PR 29 | yes |
-| **A cold-start kit** for outside testers, and **Studio for newcomers:** plan from the words typed, X-ray your own model file, open with a starter dashboard | PR 30, 35 | in review |
-| **Coordination as rows:** claimed numbers, desk leases, receipts, and the steward's queue handed on (Habitat 483) | PR 31 | in review |
-| **The installer:** one command or one double-click, then Derpy Home | PR 33 | in review |
+| **A cold-start kit** for outside testers, and **Studio for newcomers:** plan from the words typed, X-ray your own model file, open with a starter dashboard | PR 30, 35 | yes |
+| **Coordination as rows:** claimed numbers, desk leases, receipts, and the steward's queue handed on (Habitat 483) | PR 31 | yes |
+| **The installer:** one command or one double-click, then Derpy Home | PR 33 | yes |
 | **Everything lands:** 22 pull requests merged onto `master` at once, and STATUS.md rewritten from the evidence | PR 34 | yes |
-| **Sankey fixes:** Power BI blank heights fixed, Tableau's blank-sheet causes addressed, and a Desktop diagnostic kit (Habitat 484) | PR 36 | in review |
-| **The front door:** a README that reads confidently, and this story | PR 38, 39 | in review |
+| **Sankey fixes:** Power BI blank heights fixed, Tableau's blank-sheet causes addressed, and a Desktop diagnostic kit (Habitat 484) | PR 36 | yes |
+| **The front door:** a README that reads confidently, and this story | PR 38, 39 | yes |
 
 ## The mistakes we kept
 
@@ -149,9 +150,9 @@ The first four and a half weeks built the immune system the last four days neede
 
 ## What's next
 
-- **People from outside the team try it cold.** A cold-start kit for outside testers is in review (PR 30); this is the milestone that matters most.
+- **People from outside the team try it cold.** A cold-start kit for outside testers is on `master` (PR 30); this is the milestone that matters most.
 - **Scale numbers.** Fix the million-row baseline, then publish one-million and ten-million-row timings on SQLite, DuckDB and Postgres.
 - **The Stage A comparison.** All three submissions are committed and mapped; the raw three-way comparison is next.
-- **The Tableau Sankey.** Power BI draws it; the fix for Tableau's blank sheet (PR 36) waits for a native re-run.
+- **The Tableau Sankey.** Power BI draws it; the fix for Tableau's blank sheet (PR 36) is on `master` and waits for a native re-run.
 
 The full roster is in [Who is Team DERPY](08-who-is-team-derpy.md), and the working rules in [How we work](03-how-we-work.md).

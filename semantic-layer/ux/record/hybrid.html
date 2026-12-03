@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DERPYbase · the hybrid semantic layer, animated (draft)</title>
+<meta name="viewport" content="width=1280">
+<style>
+:root{--ink:#16162a;--muted:#6b6b80;--line:#e3e3ec;--fin:#4b3fd1;--care:#e76f51;--BB:#0072B2;--HW:#009E73;--EC:#D08C00}
+html,body{margin:0;background:#fbfbfd;color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#stage{position:relative;width:1280px;height:720px;margin:0 auto;overflow:hidden;background:radial-gradient(1200px 500px at 70% -10%,#efeefe,transparent 60%),#fbfbfd}
+canvas{position:absolute;inset:0}
+#hd{position:absolute;left:36px;top:18px;right:36px;display:flex;align-items:baseline;gap:14px}
+#hd b{font-size:21px;letter-spacing:-.2px;white-space:nowrap}
+#hd .tag{font-size:11px;font-weight:700;background:#ffd84d;color:#3a2f00;border-radius:5px;padding:2px 6px}
+#hd .src{margin-left:auto;font-size:12.5px;color:var(--muted);max-width:420px;text-align:right}
+#cap{position:absolute;left:36px;right:36px;bottom:18px;min-height:46px;display:flex;align-items:center;gap:12px;font-size:17px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 16px;box-shadow:0 4px 18px rgba(30,30,70,.06)}
+#cap .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--fin);color:#fff;font:700 13px/26px system-ui;text-align:center}
+#cap span{transition:opacity .25s}
+.lbl{position:absolute;font-size:14px;color:var(--muted);transition:opacity .5s, transform .5s;white-space:nowrap}
+.lbl b{color:var(--ink);font-size:15.5px}
+.zone{position:absolute;border:1.5px dashed #d3d3e3;border-radius:14px;transition:opacity .6s}
+.zone>i{position:absolute;top:-10px;left:14px;background:#fbfbfd;padding:0 6px;font:700 11px system-ui;letter-spacing:.7px;text-transform:uppercase;color:#8a8aa0;font-style:normal}
+.lyr{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 2px}
+.lyr.key{background:#fff;border-radius:50%;border:2.5px solid;border-color:var(--fin) var(--care) var(--care) var(--fin);width:9px;height:9px;box-sizing:border-box;transform:rotate(45deg)}
+.lyr.both{background:repeating-linear-gradient(135deg,var(--fin) 0 3px,var(--care) 3px 6px)}
+.chip{position:absolute;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;box-shadow:0 2px 8px rgba(30,30,70,.06);transition:opacity .5s, transform .5s;white-space:nowrap}
+.chip code{font:12px ui-monospace,Menlo,monospace;color:#3b2e95}
+.box{position:absolute;border-radius:14px;background:rgba(255,255,255,0);border:3px solid transparent;border-image:repeating-linear-gradient(135deg,var(--fin) 0 8px,var(--care) 8px 16px) 3;box-shadow:0 6px 26px rgba(75,63,209,.18);transition:opacity .5s, transform .5s}
+.bar{position:absolute;bottom:0;border-radius:6px 6px 0 0;transition:height 1s cubic-bezier(.3,.8,.2,1)}
+.hide{opacity:0!important}
+.chip.sm{font-size:11.5px;padding:4px 6px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis}
+.pop{transform:scale(.9)}
+/* transpose scene */
+.cell{position:absolute;height:24px;line-height:24px;font-size:12.5px;padding:0 8px;border-radius:6px;background:#fff;border:1px solid var(--line);box-sizing:border-box;white-space:nowrap;overflow:hidden;transition:left .7s cubic-bezier(.3,.8,.2,1), top .7s cubic-bezier(.3,.8,.2,1), width .7s, opacity .5s, background .4s, color .4s}
+.cell.k{font:12px/24px ui-monospace,Menlo,monospace;color:#3b2e95;background:#f3f1ff}
+.cell.a{font:12px/24px ui-monospace,Menlo,monospace;color:#555}
+.cell.h{background:#16162a;color:#fff;border-color:#16162a;font-weight:600}
+.cell.v.BB{border-left:4px solid var(--BB)}.cell.v.HW{border-left:4px solid var(--HW)}.cell.v.EC{border-left:4px solid var(--EC)}
+.cell.yes{background:#fde9e3;border-color:#f4b7a6}
+svg#j{position:absolute;inset:0;pointer-events:none}
+svg#j path{fill:none;stroke-width:2;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .8s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#ctl{position:absolute;right:14px;top:56px;display:flex;gap:6px}
+#ctl button{font:12px system-ui;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;cursor:pointer}
+body.rec #ctl{display:none}
+</style></head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <svg id="j" width="1280" height="720"></svg>
+  <div id="layer"></div>
+  <div id="hd"><b id="title"></b><span class="tag">DRAFT</span><span class="src" id="src"></span></div>
+  <div id="ctl"><button data-s="transpose">Tall → star</button><button data-s="hybrid">Whole hybrid layer</button></div>
+  <div id="cap"><span class="n" id="capn">1</span><span id="capt"></span></div>
+</div>
+<script src="hybrid-data.js"></script>
+<script>
+const H = window.HD, $ = s => document.querySelector(s), L = $('#layer'), cv = $('#cv'), cx = cv.getContext('2d');
+const PC = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00'}, FIN = '#4b3fd1', CARE = '#e76f51';
+const Q = new URLSearchParams(location.search); if (Q.get('rec')) document.body.classList.add('rec');
+const SPEED = +(Q.get('speed') || 1);
+const sleep = ms => new Promise(r => setTimeout(r, ms / SPEED));
+const usd = c => '$' + Math.round(c/100).toLocaleString('en-US');
+const N = n => n.toLocaleString('en-US');
+const el = (cls, html, css) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; Object.assign(d.style, css || {}); L.appendChild(d); return d; };
+let step = 0;
+async function cap(t){ const s = $('#capt'); s.style.opacity = 0; await sleep(180); $('#capn').textContent = ++step; s.innerHTML = t; s.style.opacity = 1; }
+$('#src').textContent = `Real rows from the store · revision ${H.revision} · ${H.cutoff} (as of ${H.as_of.slice(0,10)}) · not checked against the sealed answer key`;
+
+// ------------------------------------------------------------- dots on canvas, with a tiny tween engine
+let dots = [], RUN = 0;
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+function D(x, y, c, r, a){ return {x, y, c, r: r || 3, a: a == null ? 1 : a, tw: null, ring: 0}; }
+function tween(d, to, ms, delay){ const t0 = performance.now() + (delay||0)/SPEED; d.tw = {t0, ms: ms/SPEED, from: {x: d.x, y: d.y, r: d.r, a: d.a}, to}; }
+function frame(now){
+  cx.clearRect(0, 0, 1280, 720);
+  for (const d of dots){
+    if (d.tw){ const k = Math.min(1, Math.max(0, (now - d.tw.t0) / d.tw.ms)), e = ease(k);
+      for (const p of ['x','y','r','a']) if (d.tw.to[p] != null) d[p] = d.tw.from[p] + (d.tw.to[p] - d.tw.from[p]) * e;
+      if (d.tw.to.c && k > .5) d.c = d.tw.to.c; if (k >= 1) d.tw = null; }
+    if (d.a <= .003) continue;
+    cx.globalAlpha = d.a; cx.fillStyle = d.c; cx.beginPath(); cx.arc(d.x, d.y, d.r, 0, 6.2832); cx.fill();
+    if (d.ring){ cx.globalAlpha = d.a * d.ring; cx.lineWidth = d.both ? 3 : 2;
+      if (d.both){ cx.strokeStyle = CARE; cx.beginPath(); cx.arc(d.x, d.y, d.r + 3, -1.57, 1.57); cx.stroke(); cx.strokeStyle = FIN; cx.beginPath(); cx.arc(d.x, d.y, d.r + 3, 1.57, 4.71); cx.stroke(); }
+      else { cx.strokeStyle = '#16162a'; cx.beginPath(); cx.arc(d.x, d.y, d.r + 3, 0, 6.2832); cx.stroke(); } }
+  }
+  cx.globalAlpha = 1; requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function reset(title){ RUN++; dots = []; L.innerHTML = ''; $('#j').innerHTML = ''; step = 0; $('#title').textContent = title; return RUN; }
+function line(x1, y1, x2, y2, col, dash){ const d = `M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2}`, len = Math.hypot(x2-x1, y2-y1) * 1.25;
+  $('#j').insertAdjacentHTML('beforeend', `<path d="${d}" stroke="${col}" style="--len:${len}" ${dash ? 'stroke-dasharray="5 5"' : ''} opacity=".75"/>`); }
+
+// ------------------------------------------------------------- scene 1: tall rows transposed into a star
+const ATTR = {payer:'Payer', plan:'Plan or aid category', age_band:'Age band', heart_failure:'Heart failure (I50.9)'};
+// payer and member are keys both layers share (ring); a field that combines both would be striped
+const ALAYER = {payer:'both', plan:'fin', age_band:'fin', heart_failure:'care'};
+async function transpose(){
+  const me = reset('Tall to star: the same facts, transposed');
+  const rows = H.tall, attrs = Object.keys(ATTR), ks = H.sample;
+  const X0 = 60, Y0 = 108, RH = 26;
+  el('lbl', '<b>Tall side</b> · one row per member × attribute', {left: X0 + 'px', top: '76px'});
+  const cells = [];
+  rows.forEach((r, i) => {
+    const y = Y0 + i * RH;
+    const k = el('cell k', r.k, {left: X0 + 'px', top: y + 'px', width: '70px', opacity: 0});
+    const a = el('cell a', r.a, {left: X0 + 74 + 'px', top: y + 'px', width: '118px', opacity: 0});
+    const v = el('cell v' + (r.a === 'payer' ? ' ' + r.v : '') + (r.v === 'yes' ? ' yes' : ''), r.a === 'payer' ? H.payers[r.v] : r.v, {left: X0 + 196 + 'px', top: y + 'px', width: '150px', opacity: 0});
+    cells.push({r, k, a, v});
+    setTimeout(() => { [k, a, v].forEach(c => c.style.opacity = 1); }, (i * 35) / SPEED);
+  });
+  await cap(`These are real rows from the tall side: <b>${rows.length} rows</b>, one per member and attribute, for ${ks.length} members.`);
+  await sleep(2100); if (me !== RUN) return;
+  // wide table
+  const WX = 520, WY = 250, CW = [96, 170, 140, 90, 150], cols = ['member_key', ...attrs];
+  const colX = cols.map((_, i) => WX + CW.slice(0, i).reduce((a, b) => a + b + 4, 0));
+  const lbW = el('lbl hide', '<b>Member dimension</b> · one row per member, one column per attribute', {left: WX + 'px', top: WY - 112 + 'px'});
+  const hk = el('cell h hide', 'member_key', {left: colX[0] + 'px', top: WY - 30 + 'px', width: CW[0] + 'px'});
+  await cap('<b>Transpose:</b> each member\'s rows fold into one row, and each attribute name becomes a column.');
+  lbW.classList.remove('hide'); hk.classList.remove('hide');
+  for (let m = 0; m < ks.length; m++){
+    if (me !== RUN) return;
+    const mine = cells.filter(c => c.r.k === ks[m]), y = WY + m * 30;
+    mine.forEach((c, j) => {
+      const ci = attrs.indexOf(c.r.a) + 1;
+      if (m === 0){ c.a.classList.add('h'); c.a.style.left = colX[ci] + 'px'; c.a.style.top = WY - 30 + 'px'; c.a.style.width = CW[ci] + 'px'; c.a.textContent = c.r.a; }
+      else { c.a.style.left = colX[ci] + 'px'; c.a.style.top = WY - 30 + 'px'; c.a.style.opacity = 0; }
+      c.v.style.left = colX[ci] + 'px'; c.v.style.top = y + 'px'; c.v.style.width = CW[ci] + 'px';
+      if (j === 0){ c.k.style.left = colX[0] + 'px'; c.k.style.top = y + 'px'; c.k.style.width = CW[0] + 'px'; }
+      else { c.k.style.left = colX[0] + 'px'; c.k.style.top = y + 'px'; c.k.style.opacity = 0; }
+    });
+    await sleep(m === 0 ? 2300 : 600);
+    if (m === 0) await cap('The rest fold the same way: one row per member.');
+  }
+  await sleep(500); if (me !== RUN) return;
+  // slide the dimension left, bring in the facts
+  await cap(`<b>${rows.length} rows became ${ks.length}.</b> For these members (one payer, one plan, one age band each) nothing is added or lost: the same values now sit in a star\'s member dimension.`);
+  await sleep(1700);
+  const shift = -440;
+  document.querySelectorAll('.cell').forEach(c => { if (c.style.opacity !== '0') c.style.left = (parseFloat(c.style.left) + shift) + 'px'; else c.remove(); });
+  lbW.style.transform = `translateX(${shift}px)`; L.querySelectorAll('.lbl')[0].classList.add('hide');
+  // headers become semantic fields
+  await sleep(800);
+  const FX = 780;
+  const fact = el('box hide pop', '', {left: FX + 'px', top: WY - 44 + 'px', width: '440px', height: (ks.length * 30 + 60) + 'px', borderColor: '#cfcfe0', borderImage: 'none', borderWidth: '1.5px', boxShadow: 'none'});
+  el('lbl', '<b>Facts</b> · <code>member_month</code> and <code>claim_event</code>, joined on member_key (1 : N)', {left: FX + 'px', top: WY - 112 + 'px'});
+  const fh = ['Member months', 'Claims', 'Paid (settled)'], fw = [130, 90, 150];
+  fh.forEach((t, i) => el('cell h', t, {left: FX + 16 + fw.slice(0, i).reduce((a, b) => a + b + 6, 0) + 'px', top: WY - 30 + 'px', width: fw[i] + 'px'}));
+  fact.classList.remove('hide', 'pop');
+  await cap('<b>Star:</b> the dimension joins its facts by member_key. One member, many member months and claims.');
+  for (let m = 0; m < ks.length; m++){
+    const f = H.sampleFacts[m], y = WY + m * 30;
+    const vals = [N(f.months), N(f.claims), usd(f.paid)];
+    vals.forEach((t, i) => { const c = el('cell', t, {left: FX + 16 + fw.slice(0, i).reduce((a, b) => a + b + 6, 0) + 'px', top: y + 'px', width: fw[i] + 'px', opacity: 0, textAlign: 'right'}); setTimeout(() => c.style.opacity = 1, 300 / SPEED); });
+    line(colX[0] + shift + CW[0], y + 12, FX + 16, y + 12, FIN);
+    await sleep(320);
+  }
+  await sleep(1300); if (me !== RUN) return;
+  // semantic layer names and colours the columns
+  await cap('The <b>semantic layer</b> names each column, says which layer owns it, and pairs measures with the grain they need.');
+  const names = [['Member', 'both'], ...attrs.map(a => [ATTR[a], ALAYER[a]])];
+  names.forEach(([t, ly], i) => { const c = el('chip sm', `<span class="lyr ${ly === 'both' ? 'key' : ''}" style="${ly === 'both' ? '' : 'background:' + (ly === 'fin' ? FIN : CARE)}"></span>${t}`, {left: colX[i] + shift + 'px', top: WY - 64 + 'px', width: (CW[i] - 2) + 'px', opacity: 0, transform: 'translateY(6px)'}); setTimeout(() => { c.style.opacity = 1; c.style.transform = 'none'; }, i * 120 / SPEED); });
+  const pm = el('chip', '<span class="lyr" style="background:#4b3fd1"></span><b>PMPM</b> = paid (settled) <b>per</b> member month · needs Month or Year', {left: FX + 'px', top: WY + ks.length * 30 + 34 + 'px', opacity: 0});
+  await sleep(700); pm.style.opacity = 1;
+  await sleep(4000); await fadeOut();
+}
+
+// ------------------------------------------------------------- scene 2: the whole hybrid semantic layer
+async function hybrid(){
+  const me = reset('The hybrid semantic layer: the tall side finds who, the star counts how much');
+  const mIdx = Object.fromEntries(H.members.map((k, i) => [k, i]));
+  const mPay = {}; H.mm.forEach(([m, p]) => mPay[m] = mPay[m] || p);
+  const A = new Set(H.A.keys.map(k => mIdx[k])), B = new Set(H.B.keys.map(k => mIdx[k])), K = new Set(H.K.map(k => mIdx[k]));
+  // zones
+  const zt = el('zone', '<i>Tall side · attribute index</i>', {left: '36px', top: '86px', width: '400px', height: '540px'});
+  const zs = el('zone', '<i>Star · dimension and facts</i>', {left: '690px', top: '86px', width: '554px', height: '540px'});
+  // member pool
+  const PX = 64, PY = 140, PS = 17;
+  el('lbl', `<b>${H.members.length} members</b>`, {left: PX + 'px', top: '106px'});
+  const pool = H.members.map((k, i) => { const d = D(PX + (i % 20) * PS + 6, PY + Math.floor(i / 20) * PS + 6, '#a3a3b8', 5, 0); d.m = i; dots.push(d); tween(d, {a: 1}, 500, i * 6); return d; });
+  await cap(`Start with the people: <b>${H.members.length} members</b> across three payers. Here <b style="color:#4b3fd1">indigo</b> is the Finance layer and <b style="color:#e76f51">coral</b> the Care layer; payer colours come back at the end.`);
+  await sleep(1800); if (me !== RUN) return;
+  // atoms
+  const AY = 330, BY = 430;
+  const la = el('lbl hide', `<b>Age band = 65+</b> <span class="lyr" style="background:${FIN}"></span>Finance layer · <b>${H.A.keys.length}</b> members`, {left: PX + 'px', top: AY - 26 + 'px'});
+  const lb = el('lbl hide', `<b>Diagnosis = I50.9 heart failure</b> <span class="lyr" style="background:${CARE}"></span>Care layer · <b>${H.B.keys.length}</b>`, {left: PX + 'px', top: BY - 26 + 'px'});
+  await cap('Each attribute value is an <b>atom</b>: a set of member keys, looked up on the tall side without touching the facts.');
+  la.classList.remove('hide');
+  const aDots = [], bDots = [];
+  [...A].sort((x, y) => x - y).forEach((m, j) => { const p = pool[m]; const d = D(p.x, p.y, FIN, 5, 1); d.m = m; dots.push(d); aDots.push(d); tween(d, {x: PX + (j % 26) * 13 + 6, y: AY + Math.floor(j / 26) * 13 + 6, r: 4.5}, 900, j * 14); });
+  await sleep(1400); lb.classList.remove('hide');
+  [...B].sort((x, y) => x - y).forEach((m, j) => { const p = pool[m]; const d = D(p.x, p.y, CARE, 5, 1); d.m = m; dots.push(d); bDots.push(d); tween(d, {x: PX + (j % 26) * 13 + 6, y: BY + 6, r: 4.5}, 900, j * 30); });
+  await sleep(1600); if (me !== RUN) return;
+  // AND -> key set
+  const kb = el('box hide pop', '', {left: '470px', top: '330px', width: '190px', height: '120px'});
+  const kl = el('lbl hide', `<b>Key set K</b><br>65+ <b>AND</b> heart failure`, {left: '476px', top: '282px', lineHeight: '1.25'});
+  await cap(`Combine atoms with Boolean logic: <b>65+ AND heart failure</b>. Only the members in both stay.`);
+  [...aDots, ...bDots].forEach(d => { if (K.has(d.m)) d.ring = 1; else tween(d, {a: .25}, 500); });
+  await sleep(1200);
+  kb.classList.remove('hide', 'pop'); kl.classList.remove('hide');
+  const kDots = [];
+  [...K].sort((x, y) => x - y).forEach((m, j) => { const src = aDots.find(d => d.m === m); const d = D(src.x, src.y, FIN, 4.5, 1); d.m = m; d.ring = 1; d.both = 1; dots.push(d); kDots.push(d); tween(d, {x: 502 + (j % 4) * 40, y: 372 + Math.floor(j / 4) * 40, r: 9}, 1000, j * 60); });
+  const kc = el('lbl hide', `<b style="font-size:20px">${H.K.length}</b> member keys`, {left: '520px', top: '458px'});
+  await sleep(1300); kc.classList.remove('hide');
+  await sleep(900); if (me !== RUN) return;
+  // star facts
+  zs.classList.remove('hide');
+  const FX = 716, MY = 136, CY = 330, cols = 100, sp = 5;
+  const lm = el('lbl', `<b>member_month</b> · ${N(H.mm.length)} rows`, {left: FX + 'px', top: MY - 26 + 'px'});
+  const lc = el('lbl', `<b>claim_event</b> · ${N(H.ce.length)} claim events`, {left: FX + 'px', top: CY - 26 + 'px'});
+  await cap(`On the star side the facts are long: <b>${N(H.mm.length)} member months</b> and <b>${N(H.ce.length)} claim events</b>.`);
+  const mmD = H.mm.map(([m, p, ok], i) => { const d = D(FX + (i % cols) * sp + 2, MY + Math.floor(i / cols) * sp + 2, '#9a9ab4', 1.9, 0); d.m = m; d.p = p; d.ok = ok; dots.push(d); tween(d, {a: .9}, 400, (i % cols) * 4 + Math.floor(i / cols) * 6); return d; });
+  const ceD = H.ce.map(([m, p, paid, ok], i) => { const d = D(FX + (i % cols) * sp + 2, CY + Math.floor(i / cols) * sp + 2, '#9a9ab4', 1.9, 0); d.m = m; d.p = p; d.paid = paid; d.ok = ok; dots.push(d); tween(d, {a: .9}, 400, (i % cols) * 4 + Math.floor(i / cols) * 6); return d; });
+  const dim = el('chip hide', '<b>member</b> dimension', {left: FX + 150 + 'px', top: '266px'});
+  await sleep(600); dim.classList.remove('hide'); line(FX + 200, 266, FX + 200, MY + 156, '#9a9ab4'); line(FX + 200, 300, FX + 200, CY - 4, '#9a9ab4');
+  await sleep(1500); if (me !== RUN) return;
+  // semi-join
+  await cap(`<b>Semi-join:</b> K is joined into every fact that carries member_key. Rows outside K drop away.`);
+  line(662, 392, FX + 150, 280, FIN, true);
+  await sleep(400);
+  const keepM = mmD.filter(d => K.has(d.m)), keepC = ceD.filter(d => K.has(d.m));
+  mmD.forEach(d => { if (!K.has(d.m)) tween(d, {a: .07}, 700); });
+  ceD.forEach(d => { if (!K.has(d.m)) tween(d, {a: .07}, 700); });
+  await sleep(500);
+  for (const kd of kDots){ // each key lights its own rows in both facts
+    kd.r = 12; const mine = [...keepM, ...keepC].filter(d => d.m === kd.m);
+    mine.forEach(d => { d.c = FIN; tween(d, {r: 2.8}, 300); });
+    await sleep(380); kd.r = 9;
+  }
+  await sleep(500);
+  lm.innerHTML = `<b>member_month</b> · <b style="color:${FIN}">${N(keepM.length)}</b> of ${N(H.mm.length)} rows kept <span>(one row per payer per month)</span>`;
+  lc.innerHTML = `<b>claim_event</b> · <b style="color:${FIN}">${N(keepC.length)}</b> of ${N(H.ce.length)} claim events kept`;
+  await sleep(1700); if (me !== RUN) return;
+  // aggregate through the semantic layer
+  $('#j').innerHTML = '';
+  const inc = H.incMonths, nIncM = keepM.filter(d => !d.ok).length, nIncC = keepC.filter(d => !d.ok).length;
+  await cap(`The <b>semantic layer</b> guards the measure first: ${inc[0]} to ${inc[inc.length-1]} are incomplete at this cutoff (R-LAG-90), so ${nIncM} member months and ${nIncC} claim events sit out.`);
+  [...keepM, ...keepC].forEach(d => { if (!d.ok){ d.c = '#b9b9c8'; tween(d, {a: .15, r: 1.9}, 700); } });
+  await sleep(2000); if (me !== RUN) return;
+  const okM = keepM.filter(d => d.ok), okC = keepC.filter(d => d.ok);
+  await cap('Then it supplies the measure: <b>PMPM, paid per member month</b>, grouped by Payer.');
+  const def = el('chip hide', `<span class="lyr" style="background:${FIN}"></span><b>PMPM</b> = total paid <b>per</b> member month · mature months · by Payer`, {left: FX + 'px', top: '384px'});
+  await sleep(200); def.classList.remove('hide');
+  const pays = ['BB', 'HW', 'EC'], BX = FX + 30, BW = 120, BG = 54, base = 586, maxH = 96;
+  const pm = Object.fromEntries(pays.map(p => [p, H.agg[p].mm ? H.agg[p].paid / H.agg[p].mm : 0])), top = Math.max(...Object.values(pm), 1);
+  // the kept dots fall into their payer's column, then become bars
+  pays.forEach((p, i) => {
+    const xm = BX + i * (BW + BG);
+    okM.filter(d => d.p === p).forEach((d, j) => tween(d, {x: xm + 8 + (j % 14) * 4, y: base - 6 - Math.floor(j / 14) * 4, r: 1.7}, 1100, j * 3));
+    okC.filter(d => d.p === p).forEach((d, j) => tween(d, {x: xm + 70 + (j % 10) * 4, y: base - 6 - Math.floor(j / 10) * 4, r: 1.7}, 1100, 200 + j * 6));
+  });
+  const bars = pays.map((p, i) => {
+    const x = BX + i * (BW + BG);
+    el('lbl', `<b style="font-size:12.5px">${H.payers[p]}</b>`, {left: x - 25 + 'px', top: base + 6 + 'px', width: BW + 50 + 'px', textAlign: 'center'});
+    const wrap = el('', '', {position: 'absolute', left: x + 'px', top: (base - maxH) + 'px', width: BW + 'px', height: maxH + 'px'});
+    const b = document.createElement('div'); b.className = 'bar'; Object.assign(b.style, {left: '0', width: BW + 'px', height: '0px', background: PC[p], opacity: .9}); wrap.appendChild(b);
+    const v = el('lbl hide', H.agg[p].mm ? `<b style="font-size:17px">${usd(pm[p])}</b> PMPM<br><span>${N(H.agg[p].mm)} member months<br>${N(H.agg[p].claims)} claim events</span>` : '<b>no members in K</b>', {left: x - 30 + 'px', width: BW + 60 + 'px', textAlign: 'center', top: (base - 30) + 'px'});
+    return {p, b, v};
+  });
+  await sleep(1700); if (me !== RUN) return;
+  okM.concat(okC).forEach(d => tween(d, {a: 0}, 500));
+  bars.forEach(({p, b, v}) => { const h = Math.round(maxH * pm[p] / top); b.style.height = h + 'px'; v.style.top = (base - h - 62) + 'px'; setTimeout(() => v.classList.remove('hide'), 700 / SPEED); });
+  await sleep(1400);
+  await cap(`One question, both layers: <b>who</b> came from the tall side (${H.K.length} keys), <b>how much</b> came from the star.`);
+  await sleep(4000); await fadeOut();
+}
+async function fadeOut(){ // fade to the opening frame so the GIF loops
+  L.querySelectorAll(':scope > *:not(.zone)').forEach(e => { e.style.transition = 'opacity .6s'; e.style.opacity = 0; });
+  dots.forEach(d => tween(d, {a: 0}, 600)); $('#j').style.transition = 'opacity .6s'; $('#j').style.opacity = 0; $('#capt').style.opacity = 0;
+  await sleep(750); $('#j').style.opacity = 1;
+}
+
+const SCENES = {transpose, hybrid};
+document.querySelectorAll('#ctl button').forEach(b => b.onclick = () => SCENES[b.dataset.s]());
+window.PLAY = s => SCENES[s]();
+(SCENES[Q.get('scene')] || hybrid)().then(() => { window.DONE = true; });
+</script>
+</body></html>

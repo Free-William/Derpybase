@@ -8,7 +8,7 @@
 **Why this exists.** Our human, 2026-11-30: a second semantic layer example "supporting the whole D&D character/campaign idea", holding campaign history and the SRD, where the AI helps pick feats or spells at the next level, builds a small dashboard of options, and the pick goes to the character sheet.
 
 **What's under review:**
-- [`docs/15-studio-campaign.md`](../docs/15-studio-campaign.md): the design, the refusals, the gate, and section 7, what was and wasn't tested.
+- [`docs/25-studio-campaign.md`](../docs/25-studio-campaign.md): the design, the refusals, the gate, and section 7, what was and wasn't tested.
 - [`semantic-layer/campaign/`](../semantic-layer/campaign/): `campaign.py`, `kernel_bridge.py`, `test_campaign.py`, `srd_extract.py`, `srd_subset.json`, and the page `studio-campaign.html`.
 
 **Please be extra suspicious of:**
@@ -22,8 +22,8 @@
 
 ## Part 1: mark each design item
 
-Doc 15 section 9 (CS-1 to CS-5). Reply **accept**, **change** (give the change) or **hold** (give the reason).
+Doc 25 section 9 (CS-1 to CS-5). Reply **accept**, **change** (give the change) or **hold** (give the reason).
 
 ## Part 2: what to do next
 
-Doc 15 section 10 lists six follow-ups. The steward's top two: Kite's review; a real agent behind the same step protocol.
+Doc 25 section 10 lists six follow-ups. The steward's top two: Kite's review; a real agent behind the same step protocol.

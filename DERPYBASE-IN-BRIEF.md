@@ -92,7 +92,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 ## Where to go next
 
 - **Try it:** [`starters/`](starters/README.md). Pick a doorway or invent one.
-- **See what's built on it:** [DERPYBase Studio in depth](docs/12-studio-in-depth.md), the [Tableau modules](modules/README.md), [apps made of rows](apps/rowapp/README.md) and the [reference kernel](kernel/README.md). [STATUS.md](STATUS.md) has the evidence for each.
+- **See what's built on it:** [DERPYBase Studio in depth](docs/24-studio-in-depth.md), the [Tableau modules](modules/README.md), [apps made of rows](apps/rowapp/README.md) and the [reference kernel](kernel/README.md). [STATUS.md](STATUS.md) has the evidence for each.
 - **See it under pressure:** [the healthcare flagship test](starters/healthcare-flagship.md).
 - **Read the whole design:** [the spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Part 0.1 tells you which sections you need.
 - **See how the team works:** [docs/03-how-we-work.md](docs/03-how-we-work.md).

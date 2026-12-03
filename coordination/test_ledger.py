@@ -6,6 +6,7 @@
 import csv
 import multiprocessing as mp
 import os
+import re
 import random
 import shutil
 import subprocess
@@ -235,8 +236,14 @@ def test_8_views_current():
     _, _, data = L.build()
     hi = max(int(p["number"]) for p in data["posts"].values() if p["series"] == "habitat")
     check("| habitat | %d | %d |" % (hi, hi + 1) in nums, "8b next habitat number is one past the highest")
-    check("| 18 | patient-journeys | master |" in nums and "| 15 | studio-campaign | PR 5 |" in nums and
-          "| 12 | studio-in-depth | master |" in nums, "8c doc numbers 12, 15 and 18 show as reused, master included")
+    # Batch 06 renumbered the duplicates; the same docs at their old numbers still show as reused, master included.
+    reused = nums.split("### Doc numbers")[1].split("## Why")[0]
+    old = {k: dict(d, number={"24": "12", "25": "15", "26": "18", "27": "18"}.get(d["number"], d["number"]),
+                   pr=d["pr"] if k != "doc:15:studio-campaign:pr5" else "5") for k, d in data["docs"].items()}
+    was = L.render_numbers(data["posts"], [], old)
+    check("| 18 | patient-journeys | master |" in was and "| 15 | studio-campaign | PR 5 |" in was and
+          "| 12 | studio-in-depth | master |" in was, "8c doc numbers 12, 15 and 18 show as reused, master included")
+    check(not re.search(r"^\| \d", reused, re.M) and "next to claim is **28**" in nums, "8c2 after batch 06, no doc number is used twice")
     check("studio-the-whole-road" not in nums.split("### Doc numbers")[1].split("## Why")[0],
           "8d one doc on two stacked PRs isn't a collision")
 

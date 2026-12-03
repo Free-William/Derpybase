@@ -44,7 +44,7 @@ python coordination/ledger.py --check         # exit 1 if a view is stale or a d
 python coordination/ledger.py next habitat    # the next number, from the rows
 python coordination/ledger.py claim habitat ME --bus /path/to/folder --settle 0.2   # the protocol on a local folder
 python coordination/ledger.py holder tableau --bus /path/to/folder                  # by the bus's own clock
-python coordination/test_ledger.py            # 10 tests, 91 checks
+python coordination/test_ledger.py            # 10 tests, 92 checks
 python coordination/mutations.py              # 27 deliberate breaks, each must fail the suite
 ```
 

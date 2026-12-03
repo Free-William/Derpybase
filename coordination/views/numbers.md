@@ -9,7 +9,7 @@
 | habitat | 483 | 484 |
 | codex | 1039 | 1040 |
 
-Docs: highest `docs/NN` in use on any open branch is 21; the next to claim is **22**.
+Docs: highest `docs/NN` in use on any open branch is 27; the next to claim is **28**.
 
 ## Numbers used twice
 
@@ -30,13 +30,6 @@ Two PRs adding the *same* file (a stacked branch) is one doc, not a collision.
 
 | Doc number | File | Added by |
 |---|---|---|
-| 12 | studio-in-depth | master |
-| 12 | the-semantic-layer | PR 1 |
-| 15 | pinwheel-bench | PR 3 |
-| 15 | studio-campaign | PR 5 |
-| 18 | every-row | PR 15 |
-| 18 | patient-journeys | master |
-| 18 | studio-dataviz-plan | PR 13 |
 
 ## Why they collided
 

@@ -30,15 +30,15 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Report Workshop](starters/report-workshop.md): requirement documents and source SQL to a semantic layer
 
 ## Built on it
-- [DERPYBase Studio in depth](docs/12-studio-in-depth.md): the semantic layer's interface and the road from file to dashboard, with every clip
+- [DERPYBase Studio in depth](docs/24-studio-in-depth.md): the semantic layer's interface and the road from file to dashboard, with every clip
 - [Run Studio](semantic-layer/README.md): one command builds it, and it runs in the browser
 - [The semantic layer](docs/12-the-semantic-layer.md): every architecture (tall, star, snowflake, one big table, graph, time series) generated from one tall table
 - [Power BI and Tableau round trip](docs/14-studio-bi-roundtrip.md): exports opened in Power BI Desktop and Tableau Desktop on invented data, every checked value matching
 - [Modules](modules/README.md) and [the BI roadmap](docs/19-bi-modules.md): the Tableau modules T1, T1b and T1c, opened in Tableau Desktop to the cent
 - [Data in and out](docs/20-data-in-and-out.md): import and export modules that wrap existing tools, each allowed by its licence
 - [Apps made of rows](apps/rowapp/README.md): six first-pass apps of about 50 lines of CSV each on one engine, with a plain-prompt baseline
-- [The whole architecture](docs/17-the-whole-architecture.md) and [every row, drawn as itself](docs/18-every-row.md): the pictures, built from one kernel run
-- [Campaign Studio](docs/15-studio-campaign.md) and [Patient journeys](docs/18-patient-journeys.md): two more worked examples
+- [The whole architecture](docs/17-the-whole-architecture.md) and [every row, drawn as itself](docs/26-every-row.md): the pictures, built from one kernel run
+- [Campaign Studio](docs/25-studio-campaign.md) and [Patient journeys](docs/27-patient-journeys.md): two more worked examples
 - [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed): the flagship test as a benchmark for AI data agents
 
 ## The full design

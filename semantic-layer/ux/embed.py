@@ -7,6 +7,9 @@ page=open('app.html').read().replace('/*MODEL*/',m)
 # The chart engine (viz/viz.js, library-free) and its styles; Cytoscape.js (MIT, vendored with its licence) for network views.
 page=page.replace('<script>/*VIZJS*/</script>','<script>'+open(os.path.join('viz','viz.js')).read().replace('</script','<\\/script')+'</script>')
 page=page.replace('/*VIZCSS*/',open(os.path.join('viz','viz.css')).read())
+# Snap: the Build shelves as pieces that snap together (snap/snap.js runs after the main script and uses its globals).
+page=page.replace('/*SNAPCSS*/',open(os.path.join('snap','snap.css')).read())
+page=page.replace('<script>/*SNAPJS*/</script>','<script>'+open(os.path.join('snap','snap.js')).read().replace('</script','<\\/script')+'</script>')
 page=page.replace('<script>/*CYTOSCAPE*/</script>','<script>'+open(os.path.join('viz','vendor','cytoscape-3.35.0.min.js')).read().replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.

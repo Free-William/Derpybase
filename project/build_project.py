@@ -42,6 +42,7 @@ import derpybase_mini as db   # noqa: E402
 
 BATCHES = os.path.join(HERE, "batches")
 MANIFEST = "project/generated.json"
+LADDER_OUT = "project/views/ladder.html"   # the same rows, drawn: every item a mark on its ladder, every evidence row a dot
 STATUS_OUT = "project/views/status.md"   # a pilot beside the hand-kept STATUS.md until PD-10 is accepted (Codex 944: hold)
 POLICY = {"name": "project-transcribed-v1", "auto_approve": ("inherited", "supplied")}
 SENSITIVITY = "team|planted-detail|prior-finding|author-claim|builder-output|sealed"
@@ -70,6 +71,8 @@ TERMS = [  # the project dictionary: (attribute, meaning, type, allowed codes)
      "pass|partial|fail|accepted|accepted-with-changes"),
     ("date", "the date a piece of evidence was produced (UTC)", "date", None),
     ("scope", "how far a piece of evidence reaches", "text", None),
+    ("stance", "whether whoever produced a piece of evidence came to the work fresh (no history of how it was built) "
+               "or informed (knowing how it got there); blank where the message didn't say", "code", "fresh|informed"),
     ("says", "what a row says, in one or two sentences", "text", None),
     ("closed_by", "the evidence that closes a stated limit", "text", None),
     ("what", "what a hash commitment covers", "text", None),
@@ -175,7 +178,7 @@ class State:
     """What the store believed at recorded time `as_of`: entities, holds, revision and a digest of the rows."""
 
     def __init__(self, conn, as_of, batches):
-        self.as_of = as_of
+        self.conn, self.as_of = conn, as_of
         self.batches = [b for b in batches if b["learned_at"] <= as_of]
         rows = conn.execute("SELECT entity, attr, value, approval FROM store WHERE learned_at <= ? AND (superseded_at IS"
                             " NULL OR superseded_at > ?) AND entity NOT LIKE 'term:%' ORDER BY entity, attr",
@@ -639,6 +642,8 @@ def render_all(state, root=ROOT):
     outs, readers, audiences = {}, {}, {}
     text, rd = render_status(state)
     outs[STATUS_OUT], readers[STATUS_OUT] = text, rd
+    text, rd = render_ladder(state)
+    outs[LADDER_OUT], readers[LADDER_OUT] = text, rd
     text, rd = render_decision_view(state)
     outs["project/views/decisions.md"], readers["project/views/decisions.md"] = text, rd
     for path in sorted({f for f, _, _ in SPANS}):
@@ -667,6 +672,95 @@ def render_all(state, root=ROOT):
     for k in outs:
         audiences.setdefault(k, "audience:public")
     return outs, readers, audiences
+
+
+# ---------------------------------------------------------------------------------------------------------- drawn
+
+# Where an evidence row sits on its item's ladder. A kind that isn't listed never lifts a rung: it goes in the side lane.
+LANE = {"build": {"drafted": 1, "built": 2, "run": 3, "check": 4, "opened": 5},
+        "decision": {"drafted": 1, "review": 2, "accept": 3, "freeze": 4},
+        "commitment": {"role": 1, "published": 4}}
+
+
+def ladder_snapshot(rd):
+    """One recorded moment as marks: each visible item with its computed rung, and each of its evidence rows with the
+    lane it sits in and whether it counts there. Nothing is decided here that rung() didn't decide."""
+    items, marks = [], []
+    for i in rd.select("item"):
+        it = rd.get(i)
+        ladder, ver = it.get("ladder", "build"), it.get("version")
+        r, label, info = rung(rd, i)
+        owners = _agents(it.get("owner"))
+        qualifying = {e for e, _ in (info["qualifying"] or [])}
+        items.append({"id": i, "title": it.get("title", i), "short": it.get("short", ""), "ladder": ladder, "rung": r,
+                      "label": label, "version": ver or "", "owners": owners, "note": it.get("note", ""),
+                      "qualifier": it.get("qualifier", ""), "awaiting": info["awaiting"]})
+        for e in rd.select("ev", item=i):
+            a = rd.get(e)
+            if not a.get("kind"):
+                continue
+            cur = not ver or a.get("on_version") == ver
+            kind, res = a["kind"], a.get("result")
+            lane = LANE[ladder].get(kind, 0)
+            # a mark is filled exactly when rung() would count it at its lane, and its lane is reached
+            if ladder == "build":
+                holds = {"drafted": True, "built": cur, "run": cur and res == "pass", "opened": cur,
+                         "check": e in qualifying}.get(kind, False)
+                if kind == "run" and e in qualifying:
+                    lane = 4          # a passing run by someone else that confirms the owner's run is the independent check
+            elif ladder == "decision":
+                accepted = cur and (res == "accepted" or (res == "accepted-with-changes" and bool(a.get("closed_by"))))
+                if kind == "accept" and not accepted:
+                    lane = 2          # an acceptance that doesn't accept the current version still puts it under review
+                holds = {"drafted": True, "review": True, "accept": True, "freeze": cur}.get(kind, False)
+            else:
+                holds = kind in ("role", "published")
+            counts = bool(lane) and holds and lane <= r
+            marks.append({"id": e, "item": i, "kind": kind, "by": a.get("by", ""), "with": [], "lane": lane, "counts": counts,
+                          "current": cur, "result": res or "", "on": a.get("on_version", ""), "msg": a.get("msg", ""),
+                          "date": a.get("date", ""), "says": a.get("says", ""), "scope": a.get("scope", ""),
+                          "stance": a.get("stance", ""), "own": a.get("by") in owners})
+        for c in rd.select("commit", item=i):
+            ca = rd.get(c)
+            if ca.get("sha256"):
+                by = _agents(ca.get("by")) or [""]
+                on_ladder = ladder == "commitment"   # a digest lifts only a commitment's ladder; elsewhere it is on record
+                marks.append({"id": c, "item": i, "kind": "hash-committed", "by": by[0], "with": by[1:], "lane": 3 if on_ladder else 0,
+                              "counts": on_ladder and r >= 3, "current": True, "result": "", "on": "", "msg": ca.get("msg", ""),
+                              "date": "", "says": "%s: SHA-256 %s…%s%s" % (ca.get("what", ""), ca["sha256"][:8], ca["sha256"][-7:],
+                                                                         ", private until %s" % ca["private_until"] if _still_private(ca) else ""),
+                              "scope": "", "stance": "", "own": any(b in owners for b in by)})
+    agents = {a: {"name": rd.get(a).get("name", a), "family": rd.get(a).get("family", "not recorded")}
+              for a in sorted({m["by"] for m in marks} | {w for m in marks for w in m["with"]} | {o for it in items for o in it["owners"] + it["awaiting"]}) if a}
+    return {"items": items, "marks": marks, "agents": agents}
+
+
+def render_ladder(state):
+    """The status page's rows as a picture, at every recorded moment up to this one, so the clock can be dragged.
+    Each moment is read through its own public Reader: visibility is applied before anything is drawn."""
+    rd = Reader(state, "audience:public")
+    times = sorted({b["learned_at"] for b in state.batches})
+    snaps = []
+    for t in times:
+        st = state if t == state.as_of else State(state.conn, t, state.batches)
+        r = rd if st is state else Reader(st, "audience:public")
+        snap = ladder_snapshot(r)
+        if r is not rd:   # what was public then is drawn only if it is still public now: a later seal reaches back
+            now = lambda x: rd.visible(x)[0]   # noqa: E731
+            snap["items"] = [it for it in snap["items"] if now(it["id"])]
+            snap["marks"] = [m for m in snap["marks"] if now(m["id"]) and now(m["item"])]
+            snap["agents"] = {k: v for k, v in snap["agents"].items() if now(k)}
+        snap.update(t=t, says=" ".join(b["says"] for b in state.batches if b["learned_at"] == t))
+        snaps.append(snap)
+    if not snaps or snaps[-1]["t"] != state.as_of:
+        snap = ladder_snapshot(rd)
+        snap.update(t=state.as_of, says="")
+        snaps.append(snap)
+    data = {"as_of": rd.clock(), "ladders": LADDERS, "snaps": snaps}
+    with open(os.path.join(HERE, "ladder_page.html"), encoding="utf-8", newline="") as fh:
+        shell = fh.read()
+    blob = json.dumps(data, separators=(",", ":"), sort_keys=True).replace("<", "\\u003c")   # no row can open or close a tag
+    return shell.replace("/*DATA*/null", blob), rd
 
 
 # ---------------------------------------------------------------------------------------------------------- checks
@@ -710,7 +804,8 @@ def check_leaks(state, outs, readers, audiences):
             if ok:
                 continue
             for attr, v in attrs.items():
-                if attr in ("says", "note", "title", "reason", "sha256", "what") and v and len(v) >= 24 and v in text:
+                if attr in ("says", "note", "title", "reason", "sha256", "what", "msg", "scope") and v and len(v) >= 24 and (
+                        v in text or json.dumps(v)[1:-1] in text or json.dumps(v)[1:-1].replace("<", "\\u003c") in text):
                     leaks.append("%s carries %s.%s, withheld from %s by %s" % (path, eid, attr, audiences[path], rule or "absence"))
     return leaks
 

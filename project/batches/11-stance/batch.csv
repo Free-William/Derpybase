@@ -1,0 +1,4 @@
+attr,value
+learned_at,2026-12-03T10:30:00Z
+source,"Re-read of the cited messages for how each checker came to the work, on 2026-12-03 (PR 43)"
+says,"Adds whether a checker came fresh or informed, where the cited message says so, and files the second-session review of kernel v0.3.2 under its own agent instead of the session that wrote it."

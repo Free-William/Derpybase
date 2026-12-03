@@ -6,6 +6,7 @@ Every check is paired with a known-bad input it must reject or a positive contro
 check guards an output, it's forced to fail once (a mutation) to show the guard can fire. The runner fails if it
 discovers no checks, or if any test records none. Nothing here writes to the repository.
 """
+import json
 import os
 import shutil
 import sys
@@ -181,7 +182,7 @@ def test_08_references_resolve():
 
 def test_09_one_fact_propagates():
     res = demo.run(verbose=False)
-    expected = {bp.STATUS_OUT, "project/briefs/codex.md"}
+    expected = {bp.STATUS_OUT, bp.LADDER_OUT, "project/briefs/codex.md"}
     check("Habitat 416 changes exactly the outputs that depend on the kernel's evidence", set(res["actual"]) == expected,
           str(sorted(res["actual"])))
     check("and the dependency index predicted every one of them", not res["hidden"], str(res["hidden"]))
@@ -277,8 +278,8 @@ def test_13_reader_and_clock():
     sb, ob, mb = bp.build("2026-11-30T19:56:00Z", b)
     _, hit = bp.impact(ma, sa, sb)
     actual = [p for p in ma["outputs"] if oa[p] != ob[p]]
-    check("a fact no output reads changes only the output that states the time, and that was predicted",
-          set(actual) == {bp.STATUS_OUT} and set(actual) <= set(hit),
+    check("a fact no output reads changes only the outputs that state the time, and that was predicted",
+          set(actual) == {bp.STATUS_OUT, bp.LADDER_OUT} and set(actual) <= set(hit),
           "%s / %s" % (actual, hit))
 
 
@@ -304,6 +305,92 @@ def test_14_actor_version_and_index():
     m = bp.manifest_for(state, {"x": "text"}, {"x": rd}, {"x": "agent:codex"})
     check("the index never lists an id the output's audience can't see, even if the generator asked for it",
           "gap:planted-members" not in str(m["outputs"]["x"]["depends_on"]), str(m["outputs"]["x"]["depends_on"]))
+
+
+def _ladder_data(text):
+    a = text.index("const DATA=") + 11
+    return json.loads(text[a:text.index(";\n", a)])
+
+
+def test_15_the_ladder_draws_what_the_rows_say():
+    """The drawn page (views/ladder.html) places marks; it decides nothing. Each snapshot must equal a build as of then."""
+    state, outs, man = bp.build()
+    data = _ladder_data(outs[bp.LADDER_OUT])
+    rd = bp.Reader(state, "audience:public")
+    last = data["snaps"][-1]
+    check("the ladder's latest snapshot is the store's as-of time", last["t"] == state.as_of == data["as_of"])
+    check("every visible item is drawn with the rung rung() computes",
+          [(i["id"], i["rung"], i["label"]) for i in last["items"]] == [(i,) + bp.rung(rd, i)[:2] for i in rd.select("item")])
+    evs = sorted(e for i in rd.select("item") for e in rd.select("ev", item=i) if rd.get(e).get("kind"))
+    commits = sorted(c for i in rd.select("item") for c in rd.select("commit", item=i) if rd.get(c).get("sha256"))
+    check("every visible evidence row and hash commitment is one mark, and nothing else is",
+          sorted(m["id"] for m in last["marks"]) == sorted(evs + commits), "%d marks" % len(last["marks"]))
+    lanes = {i["id"]: i for i in last["items"]}
+    high = [m["id"] for m in last["marks"] if m["counts"] and m["lane"] > lanes[m["item"]]["rung"]]
+    check("no filled mark sits above its item's rung", not high, str(high[:3]))
+    empty = [i["id"] for i in last["items"] if i["rung"] and i["ladder"] == "build"
+             and not any(m["item"] == i["id"] and m["counts"] and m["lane"] == i["rung"] for m in last["marks"])]
+    check("every built thing's rung is held by at least one filled mark at that rung", not empty, str(empty))
+    early = [s for s in data["snaps"] if s["t"] <= T_BEFORE_416][-1]
+    st2, _, _ = bp.build(T_BEFORE_416)
+    rd2 = bp.Reader(st2, "audience:public")
+    check("an earlier snapshot equals a build as of that time (two clocks)",
+          [(i["id"], i["rung"]) for i in early["items"]] == [(i, bp.rung(rd2, i)[0]) for i in rd2.select("item")])
+    check("and it differs from now, so the clock moves the picture", [i["rung"] for i in early["items"]] != [i["rung"] for i in last["items"]][:len(early["items"])])
+    check("the page is tracked like every other output", bp.LADDER_OUT in man["outputs"]
+          and "select|item|" in man["outputs"][bp.LADDER_OUT]["depends_on"])
+    b = bp.read_batches() + [{"id": "zz-ladder", "learned_at": "2026-12-09T00:00:00Z", "source": "test", "says": "",
+         "rows": [{"source_row": "r%d" % n, "entity": e, "attr": a, "value": v, "source": "test", "origin": "inherited"}
+                  for n, (e, a, v) in enumerate([
+                      ("ev:zz-sealed", "item", "item:kernel"), ("ev:zz-sealed", "kind", "check"), ("ev:zz-sealed", "by", "agent:codex"),
+                      ("ev:zz-sealed", "msg", "test"), ("ev:zz-sealed", "says", "A sealed row that the public ladder must not draw <script>window.PWN=1</script>"),
+                      ("ev:zz-sealed", "sensitivity", "sealed"),
+                      ("ev:zz-open", "item", "item:kernel"), ("ev:zz-open", "kind", "review"), ("ev:zz-open", "by", "agent:codex"),
+                      ("ev:zz-open", "msg", "test"), ("ev:zz-open", "says", "A public row </script><script>window.PWN=1</script>"),
+                      ("ev:zz-open", "sensitivity", "team")])]}]
+    _, outs2, _ = bp.build(None, b)
+    d2 = _ladder_data(outs2[bp.LADDER_OUT])["snaps"][-1]
+    ids = {m["id"] for m in d2["marks"]}
+    check("known-bad: a sealed evidence row is not drawn on the public ladder, and a public one is",
+          "ev:zz-sealed" not in ids and "ev:zz-open" in ids and "must not draw" not in outs2[bp.LADDER_OUT])
+    check("known-bad: row text can't open or close a tag in the page", outs2[bp.LADDER_OUT].count("</script>") == 1
+          and "<script>window.PWN" not in outs2[bp.LADDER_OUT])
+    want = {e: rd.get(e).get("stance", "") for e in rd.select("ev")}
+    check("fresh or informed is drawn only where a row records it (%d rows do)" % sum(1 for v in want.values() if v),
+          all(m["stance"] == want[m["id"]] for m in last["marks"] if m["id"] in want) and any(want.values()))
+    bad = b + [{"id": "zz-stance", "learned_at": "2026-12-10T00:00:00Z", "source": "test", "says": "",
+         "rows": [{"source_row": "s%d" % n, "entity": e, "attr": a, "value": v, "source": "test", "origin": "inherited"}
+                  for n, (e, a, v) in enumerate([
+                      ("ev:zz-st", "item", "item:kernel"), ("ev:zz-st", "kind", "check"), ("ev:zz-st", "by", "agent:codex"),
+                      ("ev:zz-st", "msg", "test"), ("ev:zz-st", "says", "x"), ("ev:zz-st", "stance", "sort of fresh"),
+                      ("ev:zz-st", "sensitivity", "team")])]}]
+    st3, outs3, _ = bp.build(None, bad)
+    check("known-bad: a stance outside fresh|informed is held, not drawn",
+          "ev:zz-st" not in {m["id"] for m in _ladder_data(outs3[bp.LADDER_OUT])["snaps"][-1]["marks"] if m["stance"]})
+    # the review's findings, each as a check
+    built = {i["id"] for i in last["items"]}
+    comm = [m for m in last["marks"] if m["kind"] == "hash-committed"]
+    check("a hash commitment keeps every agent that signed it, and is the owner's only if one of them owns the item",
+          all(sorted([m["by"]] + m["with"]) == sorted(bp._agents(rd.get(m["id"]).get("by"))) for m in comm)
+          and all(m["own"] == any(a in bp._agents(rd.get(m["item"]).get("owner")) for a in [m["by"]] + m["with"]) for m in comm))
+    ladders = {i["id"]: i["ladder"] for i in last["items"]}
+    check("a hash commitment lifts only a commitment's ladder; elsewhere it is on record, holding no rung",
+          all((m["lane"] == 3) == (ladders[m["item"]] == "commitment") and (m["counts"] <= (ladders[m["item"]] == "commitment")) for m in comm))
+    empty_any = [i["id"] for i in last["items"] if i["rung"]
+                 and not any(m["item"] == i["id"] and m["counts"] and m["lane"] == i["rung"] for m in last["marks"])]
+    check("on every ladder, an item's rung is held by a filled mark at that rung", not empty_any, str(empty_any))
+    blank = [m["id"] for s in data["snaps"] for m in s["marks"] if m["counts"] and m["kind"] in ("run", "check", "opened") and m["result"] != "pass"
+             and ladders.get(m["item"]) == "build"]
+    check("in every snapshot, a run or check is filled only if it passed", not blank, str(blank[:3]))
+    seal = b + [{"id": "zz-seal-later", "learned_at": "2026-12-11T00:00:00Z", "source": "test", "says": "",
+         "rows": [{"source_row": "k0", "entity": "ev:zz-open", "attr": "sensitivity", "value": "sealed", "source": "test", "origin": "inherited"}]}]
+    _, outs4, _ = bp.build(None, seal)
+    d4 = _ladder_data(outs4[bp.LADDER_OUT])
+    check("known-bad: a row sealed later vanishes from every earlier snapshot too",
+          all(m["id"] != "ev:zz-open" for s in d4["snaps"] for m in s["marks"]))
+    stance_batches = {b0["id"] for b0 in bp.read_batches() for r in b0["rows"] if r["attr"] == "stance"}
+    check("stance was stated in a batch of its own, not written back into the batches that recorded the evidence",
+          stance_batches == {"11-stance"}, str(sorted(stance_batches)))
 
 
 def main():

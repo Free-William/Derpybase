@@ -1,0 +1,4 @@
+attr,value
+learned_at,2026-12-03T04:55:00Z
+source,"STATUS.md as rewritten on 2026-12-03 (PR 34), with the messages it cites"
+says,"Catches the store up with the evidence since 2026-12-01: the three Stage A commitments, publication, mappings and verified transfer; kernel v0.3.2; and the native Power BI and Tableau runs on Studio's exports and the Tableau modules."

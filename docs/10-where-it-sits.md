@@ -14,6 +14,8 @@ A report generator produces a table for a person. A **context compiler** could p
 
 The reviewer's follow-up, written after reading the team's record, puts the core in one line: the most promising contribution is **preserving the meaning needed for the next action as work moves between sources, decisions, models, people and deliverables.** The foundation gives each of those transitions somewhere to record its inputs, authority, versions and outcomes; what remains is proving that the right meaning survives them.
 
+**Run on the team's own work (proposed, 2026-11-30):** [`project/`](../project/README.md) generates STATUS.md, the decision views and each agent's brief from rows, with visibility rules per audience and a dependency index that traces one changed fact to every page and brief it touches.
+
 The pieces are meant to be adopted separately. Recipes and modules (the module kit) and context management are siblings: someone can use recipes without a personal memory store, or context management without a module catalogue (Neon 357).
 
 That framing explains why agent behaviour emerged from a project that began with data curation. Once decisions, procedures, dependencies and qualifications are records, they can build the conditions an assistant works under.

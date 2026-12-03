@@ -664,10 +664,15 @@ def pg_start(log=print):
             raise RuntimeError("%s exists but derpy has no record of it; move it aside and start again" % PGDATA)
     log("starting PostgreSQL on 127.0.0.1:%d" % pg["port"])
     data = _ascii_path(PGDATA)
-    r = subprocess.run([pg_exe("pg_ctl"), "-D", str(data), "-l", str(data / "derpy-server.log"), "-w", "-t", "60",
-                        "start"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    # pg_ctl's output goes to a file, never a pipe: the server it starts inherits the handles and keeps them
+    # open, so on Windows a pipe would never reach end-of-file and this would wait forever.
+    start_log = PGDATA / "derpy-start.log"
+    with open(start_log, "wb") as out:
+        r = subprocess.run([pg_exe("pg_ctl"), "-D", str(data), "-l", str(data / "derpy-server.log"), "-w", "-t", "60",
+                            "start"], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
     if r.returncode != 0:
-        raise RuntimeError("PostgreSQL didn't start:\n%s\n(see %s)" % (r.stdout, PGDATA / "derpy-server.log"))
+        raise RuntimeError("PostgreSQL didn't start:\n%s\n(see %s)" % (
+            start_log.read_text("utf-8", "replace")[-2000:], PGDATA / "derpy-server.log"))
     if fresh:
         env["PGPASSWORD"] = pg["password"]
         subprocess.run([pg_exe("createdb"), "-h", "127.0.0.1", "-p", str(pg["port"]), "-U", pg["user"], pg["db"]],
@@ -681,7 +686,7 @@ def pg_stop(log=print):
         log("no local Postgres to stop")
         return
     subprocess.run([pg_exe("pg_ctl"), "-D", str(_ascii_path(PGDATA)), "-m", "fast", "-w", "stop"],
-                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     log("stopped")
 
 

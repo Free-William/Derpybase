@@ -96,5 +96,5 @@ cd semantic-layer/ux
 python pipeline_bridge.py           # rebuilds pipeline.html
 open pipeline.html#rows:gate        # or #rows:clocks, #rows:keys, #rows:payers, #rows:loads, #rows:layers
 python -m unittest test_pipeline_bridge
-node record/record_rows.js && (cd record && ./to_gif.sh rows-regroup 860 8)   # the GIF above
+(cd record && node record_pipeline.js rows-regroup && ./encode.sh rows-regroup 900 8 96 rows-motion-regroup)   # the GIF above
 ```

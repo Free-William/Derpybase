@@ -1,0 +1,16 @@
+id,series,number,slug,pr
+doc:12:studio-in-depth:master,doc,12,studio-in-depth,0
+doc:18:patient-journeys:master,doc,18,patient-journeys,0
+doc:12:the-semantic-layer:pr1,doc,12,the-semantic-layer,1
+doc:13:semantic-layer-ux:pr1,doc,13,semantic-layer-ux,1
+doc:14:studio-bi-roundtrip:pr2,doc,14,studio-bi-roundtrip,2
+doc:15:pinwheel-bench:pr3,doc,15,pinwheel-bench,3
+doc:15:studio-campaign:pr5,doc,15,studio-campaign,5
+doc:16:studio-the-whole-road:pr6,doc,16,studio-the-whole-road,6
+doc:16:studio-the-whole-road:pr10,doc,16,studio-the-whole-road,10
+doc:17:the-whole-architecture:pr12,doc,17,the-whole-architecture,12
+doc:18:studio-dataviz-plan:pr13,doc,18,studio-dataviz-plan,13
+doc:18:every-row:pr15,doc,18,every-row,15
+doc:19:bi-modules:pr25,doc,19,bi-modules,25
+doc:20:data-in-and-out:pr29,doc,20,data-in-and-out,29
+doc:21:coordination-on-derpybase:pr31,doc,21,coordination-on-derpybase,31

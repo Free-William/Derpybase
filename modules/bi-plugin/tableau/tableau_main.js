@@ -15,9 +15,13 @@
       await reader.releaseAsync();
     }
   }
-  async function draw() {
+  // each draw takes a number; a slower, older read that finishes late is dropped instead of covering a newer one
+  let seq = 0;
+  const redraw = () => { const n = ++seq; return draw(n).catch(e => { if (n === seq) fail(e); }); };
+  async function draw(n) {
     const ws = tableau.extensions.worksheetContent.worksheet;
     const [spec, table] = await Promise.all([ws.getVisualSpecificationAsync(), rowsOf(ws)]);
+    if (n !== seq) return;
     const {rows, mapping} = DerpyPlugin.fromTableau(spec, table);
     const mark = (tableau.extensions.settings && tableau.extensions.settings.get('mark')) || undefined;
     const out = DerpyPlugin.draw(DViz, el(), rows, mapping, {mark});
@@ -27,9 +31,10 @@
   window.addEventListener('load', () => {
     tableau.extensions.initializeAsync().then(() => {
       const ws = tableau.extensions.worksheetContent.worksheet;
-      ws.addEventListener(tableau.TableauEventType.SummaryDataChanged, () => draw().catch(fail));
-      window.addEventListener('resize', () => draw().catch(fail));
-      return draw();
+      ws.addEventListener(tableau.TableauEventType.SummaryDataChanged, () => redraw());
+      let t = null;                                   // resizing fires many events: draw once it settles
+      window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(redraw, 150); });
+      return redraw();
     }).catch(fail);
   });
   function fail(e) {

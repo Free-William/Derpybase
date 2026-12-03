@@ -83,6 +83,42 @@ const cellOf = (F, x, c) => F.cells.find(z => z.kv.x === x && z.kv.c === c);
   check('months that arrive out of order are drawn in order', F.fields.x.order.join() === '2024-01,2024-02,2024-03');
 }
 
+// 2b. from the code review: dates, blanks, codes, duplicates, mixed states, legends with two measures
+{
+  const d = (y, mo, day = 1) => new Date(Date.UTC(y, mo - 1, day));
+  const {frame: F} = P.toFrame(DV, [{m: d(2024, 3), p: 1}, {m: d(2024, 1), p: 2}, {m: d(2024, 2), p: 3}], {x: 'm', y: ['p']});
+  check('Date objects on the first of the month read as months, in order', F.fields.x.time === 'valid' && F.fields.x.order.join() === '2024-01,2024-02,2024-03');
+  const {frame: G} = P.toFrame(DV, [{m: d(2024, 1, 15), p: 1}, {m: d(2024, 1, 2), p: 2}], {x: 'm', y: ['p']});
+  check('other Date objects read as days', G.fields.x.time === 'valid' && G.fields.x.order.join() === '2024-01-02,2024-01-15');
+}
+{
+  const {frame: F} = P.toFrame(DV, [{m: 'a', p: '  '}, {m: 'b', p: Infinity}, {m: 'c', p: true}, {m: 'd', p: ' 4 '}], {x: 'm', y: ['p']});
+  check('a whitespace, infinite or boolean measure is no result, never zero', F.cells.slice(0, 3).every(c => c.v.m0 == null) && F.cells[3].v.m0 === 4);
+}
+{
+  const zips = [{z: '9021', p: 1}, {z: '1002', p: 2}];
+  check('4-digit codes are not years unless the host says the field is a date', P.toFrame(DV, zips, {x: 'z', y: ['p']}).frame.fields.x.time !== 'valid'
+    && P.toFrame(DV, zips, {x: 'z', y: ['p'], xTime: true}).frame.fields.x.time === 'valid');
+  const {frame: F} = P.toFrame(DV, [{m: null, p: 1}, {m: '2024-02', p: 2}, {m: '2024-01', p: 3}], {x: 'm', y: ['p']});
+  check('a null member goes last on a time axis', F.fields.x.time === 'valid' && F.fields.x.order.join() === '2024-01,2024-02,(null)');
+}
+{
+  const rows = [{m: 'a', p: 1, 'p state': 'confirmed'}, {m: 'a', p: null, 'p state': 'confirmed'}, {m: 'b', p: 2, 'p state': 'confirmed'}, {m: 'b', p: 2, 'p state': 'confirmed'}];
+  const {frame: F} = P.toFrame(DV, rows, {x: 'm', y: ['p']});
+  check('duplicate rows that disagree show as unknown, not as either value', F.cells[0].v.m0 == null && F.cells[0].st.m0 === 'unknown');
+  check('duplicate rows that agree keep their value', F.cells[1].v.m0 === 2 && F.cells[1].st.m0 === 'ok');
+}
+{
+  const {frame: F, notes} = P.toFrame(DV, [{m: 'a', p: 1, 'p state': '*'}, {m: 'b', p: 1, 'p state': 'confirmed'}], {x: 'm', y: ['p']});
+  check("Tableau's * (several states) is unknown with its own note, not an unknown word", F.cells[0].st.m0 === 'unknown' && notes.some(t => /several states/.test(t)) && !notes.some(t => /not recognized/.test(t)));
+}
+{
+  const {notes} = P.toFrame(DV, [{m: 'a', s: 'x', p: 1, q: 2}], {x: 'm', color: 's', y: ['p', 'q']});
+  check('a second measure left out because of the legend is named in a note', notes.some(t => /q left out/.test(t)));
+  check('data cut off by the host is reported', P.toFrame(DV, [{m: 'a', p: 1}], {x: 'm', y: ['p'], truncated: 30000}).notes.some(t => /first 30000 rows/.test(t)));
+  check('a calculation like SUM(x)/SUM(y) keeps its name', P.bare('SUM(x)/SUM(y)') === 'SUM(x)/SUM(y)' && P.bare('SUM(Paid (net))') === 'Paid (net)');
+}
+
 // 3. Tableau: encodings name the field, summary columns name the aggregate
 {
   const spec = {activeMarksSpecificationIndex: 0, marksSpecifications: [{encodings: [
@@ -105,6 +141,12 @@ const cellOf = (F, x, c) => F.cells.find(z => z.kv.x === x && z.kv.c === c);
   check('Power BI: roles become the mapping', mapping.x === 'Service month' && mapping.color === 'Payer' && mapping.y.join() === M);
   const {frame: F} = P.toFrame(DV, rows, mapping);
   check('Power BI: 12 no-result cells', F.cells.filter(c => c.st.m0 === 'none').length === 12);
+  const twin = {metadata: {segment: {}}, table: {columns: [{displayName: 'Month', roles: {x: true}, type: {dateTime: true}}, {displayName: 'Paid', roles: {y: true}}, {displayName: 'Paid', roles: {y: true}}], rows: [[new Date(Date.UTC(2024, 0, 1)), 1, 2]]}};
+  const tw = P.fromPowerBI(twin);
+  check('Power BI: two fields sharing a caption stay two columns', tw.mapping.y.join('|') === 'Paid|Paid (2)' && tw.rows[0]['Paid (2)'] === 2);
+  check('Power BI: a date axis is time, and a cut-off data view is flagged', tw.mapping.xTime === true && tw.mapping.truncated === 1);
+  const tt = P.fromTableau({marksSpecifications: [{encodings: [{id: 'x', field: {name: 'Year'}}, {id: 'y', field: {name: 'p'}}]}]}, {columns: [{fieldName: 'Year', index: 0, dataType: 'date'}, {fieldName: 'SUM(p)', index: 1}], data: [[{value: '2024', nativeValue: '2024'}, {value: '1', nativeValue: 1}]]});
+  check('Tableau: a date-typed column tells the core the axis is time', tt.mapping.xTime === true);
   check('Power BI: no data view is an empty mapping, not a crash', P.fromPowerBI(undefined).mapping.y.length === 0);
 }
 

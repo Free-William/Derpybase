@@ -134,7 +134,8 @@ async function powerbi(browser) {
   check('Power BI: the package registers its visual the way Power BI loads it', await page.evaluate(g => !!(window.powerbi.visuals && window.powerbi.visuals.plugins[g]), pkg.visual.guid));
   await page.evaluate(g => {
     const ev = window.__ev = [];
-    const host = {eventService: {renderingStarted: () => ev.push('started'), renderingFinished: () => ev.push('finished'), renderingFailed: (o, r) => ev.push('failed ' + r)}};
+    window.__more = [];
+    const host = {fetchMoreData: agg => { window.__more.push(agg); return window.__moreOk; }, eventService: {renderingStarted: () => ev.push('started'), renderingFinished: () => ev.push('finished'), renderingFailed: (o, r) => ev.push('failed ' + r)}};
     window.__vis = window.powerbi.visuals.plugins[g].create({element: document.getElementById('v'), host});
   }, pkg.visual.guid);
   const update = (dv) => page.evaluate(dv => { window.__vis.update({dataViews: dv ? [dv] : [], viewport: {width: 720, height: 380}, type: 2}); }, dv);
@@ -148,6 +149,20 @@ async function powerbi(browser) {
   check('Power BI: the chart and its legend fit the visual', d.legendFits);
   check('Power BI: tells the host rendering started and finished', (await page.evaluate(() => window.__ev.join())) === 'started,finished');
   if (SHOTS) await page.screenshot({path: path.join(SHOTS, 'powerbi-custom-visual.png')});
+
+  // more rows than one window: the visual asks for the rest, then draws all of them; if Power BI refuses, it says so
+  const seg = rows => Object.assign(pView(rows), {metadata: {columns: [], segment: {}}});
+  await page.evaluate(() => { window.__moreOk = true; });
+  await update(seg(FIX.slice(0, 20)));
+  const waiting = await page.evaluate(() => ({text: document.querySelector('.dp-root').textContent, asked: window.__more.slice()}));
+  check('Power BI: a segmented data view asks for the rest (combined) instead of drawing part of it', waiting.asked.join() === 'true' && /Loading rows: 20/.test(waiting.text));
+  await update(pView(FIX));
+  d = await drawn(page);
+  check('Power BI: all rows drawn once they arrive', d.marks === FIX.length);
+  await page.evaluate(() => { window.__moreOk = false; });
+  await update(seg(FIX.slice(0, 20)));
+  d = await drawn(page);
+  check('Power BI: rows Power BI will not send are reported, not silently dropped', d.marks === 20 && d.notes.some(t => /first 20 rows/.test(t)));
 
   await update(pView(FIX, {mark: 'bar'}));
   d = await drawn(page);

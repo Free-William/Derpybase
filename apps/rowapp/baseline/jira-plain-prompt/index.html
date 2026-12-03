@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker - Agile issue tracking</title>
+<style>
+:root{--bg:#f7f8f9;--panel:#fff;--border:#dfe1e6;--text:#172b4d;--muted:#626f86;--blue:#0c66e4;--blue-l:#e9f2ff;--green:#1f845a;--green-l:#dcfff1;--yellow:#a54800;--yellow-l:#fff7d6;--red:#c9372c;--red-l:#ffeceb;--purple:#6e5dc6;--shadow:0 1px 2px rgba(9,30,66,.25);--side:232px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:14px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+#top{height:48px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:0 12px;position:fixed;top:0;left:0;right:0;z-index:20}
+#top .logo{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px;color:var(--blue)}
+#top .logo svg{width:22px;height:22px}
+#top nav a{color:var(--muted);padding:6px 10px;border-radius:3px;font-weight:500}
+#top nav a.on,#top nav a:hover{background:var(--blue-l);color:var(--blue);text-decoration:none}
+#qsearch{margin-left:auto;width:280px;padding:6px 10px;border:2px solid var(--border);border-radius:4px;background:#fafbfc}
+#qsearch:focus{outline:none;border-color:var(--blue);background:#fff}
+#side{position:fixed;top:48px;bottom:0;left:0;width:var(--side);background:#fff;border-right:1px solid var(--border);padding:16px 8px;overflow:auto}
+#side .proj{display:flex;gap:8px;align-items:center;padding:4px 8px 14px}
+#side .proj .pic{width:32px;height:32px;border-radius:4px;display:grid;place-items:center;color:#fff;font-weight:700}
+#side .proj select{border:none;font-weight:600;background:none;max-width:150px}
+#side a.item{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:3px;color:var(--text)}
+#side a.item.on{background:var(--blue-l);color:var(--blue);font-weight:600}
+#side a.item:hover{background:#f1f2f4;text-decoration:none}
+#side h6{margin:16px 10px 4px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#main{margin-left:var(--side);padding:64px 24px 24px;min-height:100%}
+h1{font-size:22px;margin:0 0 4px;font-weight:600}
+.crumbs{color:var(--muted);font-size:13px;margin-bottom:6px}
+.btn{border:none;background:#091e420f;padding:6px 12px;border-radius:3px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:#091e4224}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#0055cc}
+.btn.danger{background:var(--red);color:#fff}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn.ghost{background:none}
+.btn.ghost:hover{background:#091e420f}
+.btn.on{background:#e9f2ff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+input.txt,select.txt,textarea.txt{border:2px solid var(--border);border-radius:3px;padding:5px 8px;background:#fff}
+input.txt:focus,select.txt:focus,textarea.txt:focus{outline:none;border-color:var(--blue)}
+textarea.txt{width:100%;min-height:100px;resize:vertical}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:700;flex:none;user-select:none}
+.av.sm{width:20px;height:20px;font-size:9px}
+.av.lg{width:32px;height:32px;font-size:12px}
+.av.none{background:#dfe1e6;color:var(--muted)}
+.ti{width:16px;height:16px;border-radius:3px;display:inline-grid;place-items:center;flex:none}
+.ti svg{width:10px;height:10px;fill:#fff}
+.pri svg{width:16px;height:16px;flex:none;vertical-align:middle}
+.lozenge{display:inline-block;padding:0 6px;border-radius:3px;font-size:11px;font-weight:700;text-transform:uppercase;line-height:18px;white-space:nowrap}
+.lz-todo{background:#dfe1e6;color:#44546f}.lz-prog{background:var(--blue-l);color:#0055cc}.lz-done{background:var(--green-l);color:#216e4e}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:3px;font-size:12px;background:#f1f2f4;color:#44546f;line-height:20px;white-space:nowrap}
+.chip .x{cursor:pointer;opacity:.6}.chip .x:hover{opacity:1}
+.epic-chip{font-size:11px;font-weight:600;padding:0 5px;border-radius:3px;line-height:18px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.pts{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:#dfe1e6;font-size:11px;font-weight:700;color:#44546f}
+.muted{color:var(--muted)}.small{font-size:12px}
+.key{color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+.done-key{text-decoration:line-through}
+/* board */
+.board{display:flex;gap:8px;align-items:flex-start;overflow-x:auto;padding-bottom:12px}
+.col{background:#f1f2f4;border-radius:6px;width:272px;flex:none;display:flex;flex-direction:column;min-height:200px}
+.col-h{padding:10px 10px 6px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;display:flex;gap:6px;align-items:center}
+.col-h .wip{margin-left:auto;font-weight:500;text-transform:none}
+.col.over .col-h .wip{color:var(--red);font-weight:700}
+.col.over{background:#ffeceb}
+.col-b{padding:0 6px 6px;display:flex;flex-direction:column;gap:6px;min-height:60px;flex:1}
+.col-b.drop{background:#e9f2ff;border-radius:4px;outline:2px dashed #85b8ff}
+.lane-h{font-weight:600;padding:12px 2px 6px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.card{background:#fff;border-radius:4px;box-shadow:var(--shadow);padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-left:3px solid transparent}
+.card:hover{background:#f7f8f9}
+.card.dragging{opacity:.4}
+.card.drop-before{box-shadow:0 -3px 0 var(--blue),var(--shadow)}
+.card .sum{word-break:break-word}
+.card .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .flag{border-left-color:var(--red)}
+.card.flagged{background:#fff7d6;border-left-color:#e2b203}
+.qf{display:flex;gap:6px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.avstack{display:flex}.avstack .av{margin-left:-4px;border:2px solid #fff;cursor:pointer;width:30px;height:30px}
+.avstack .av.sel{border-color:var(--blue);z-index:1}
+/* backlog */
+.bl-wrap{display:flex;gap:16px;align-items:flex-start}
+.epics-panel{width:220px;flex:none;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px}
+.epics-panel .ep{padding:8px;border-radius:4px;cursor:pointer;margin-bottom:4px;border:1px solid transparent}
+.epics-panel .ep:hover{background:#f7f8f9}
+.epics-panel .ep.sel{border-color:var(--blue);background:var(--blue-l)}
+.bar{height:5px;border-radius:3px;background:#dfe1e6;overflow:hidden;display:flex;margin-top:6px}
+.bar i{display:block;height:100%}
+.sprint{background:#f1f2f4;border-radius:6px;padding:8px;margin-bottom:12px;flex:1}
+.sprint-h{display:flex;align-items:center;gap:8px;padding:4px 4px 8px;flex-wrap:wrap}
+.sprint-h b{font-size:14px}
+.sprint-list{min-height:40px;border-radius:4px}
+.sprint-list.drop{background:#e9f2ff;outline:2px dashed #85b8ff}
+.bl-row{display:flex;align-items:center;gap:8px;background:#fff;padding:6px 8px;border-bottom:1px solid #f1f2f4;cursor:pointer}
+.bl-row:first-child{border-radius:4px 4px 0 0}.bl-row:last-child{border-radius:0 0 4px 4px;border-bottom:none}
+.bl-row:hover{background:#f7f8f9}
+.bl-row.sel{background:var(--blue-l)}
+.bl-row .sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-row.drop-before{box-shadow:inset 0 2px 0 var(--blue)}
+.inline-create{width:100%;border:2px solid var(--blue);border-radius:3px;padding:6px 8px;margin-top:4px}
+.empty-drop{padding:14px;text-align:center;color:var(--muted);border:2px dashed #c1c7d0;border-radius:4px;font-size:13px}
+/* table */
+table.grid{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:6px}
+table.grid th{text-align:left;font-size:12px;color:var(--muted);padding:8px;border-bottom:2px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:48px;background:#fff}
+table.grid td{padding:6px 8px;border-bottom:1px solid #f1f2f4;vertical-align:middle}
+table.grid tr:hover td{background:#f7f8f9}
+table.grid tr.sel td{background:var(--blue-l)}
+.jql{display:flex;gap:8px;margin:12px 0}
+.jql input{flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.jql-err{color:var(--red);font-size:12px;margin:-6px 0 8px}
+.bulkbar{position:sticky;top:52px;z-index:5;background:#172b4d;color:#fff;border-radius:6px;padding:8px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bulkbar select{background:#2c3e5d;color:#fff;border:none;border-radius:3px;padding:4px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(9,30,66,.54);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal{background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);width:100%;max-width:1000px;position:relative}
+.modal.narrow{max-width:600px}
+.modal-h{display:flex;align-items:center;gap:8px;padding:16px 20px 8px}
+.modal-b{padding:4px 20px 20px}
+.modal-f{padding:12px 20px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border)}
+.det{display:grid;grid-template-columns:1fr 300px;gap:24px}
+.det .sumedit{font-size:22px;font-weight:600;padding:4px 6px;margin:0 -6px;border-radius:3px;cursor:text;border:2px solid transparent;width:100%}
+.det .sumedit:hover{background:#f1f2f4}
+.det input.sumedit{border-color:var(--blue);background:#fff}
+.desc{padding:6px;margin:0 -6px;border-radius:3px;cursor:text;min-height:40px}
+.desc:hover{background:#f7f8f9}
+.desc p{margin:0 0 8px}.desc ul{margin:0 0 8px;padding-left:20px}
+.desc code,.cmt-body code{background:#f1f2f4;padding:1px 4px;border-radius:3px;font-size:12px}
+.desc pre{background:#f1f2f4;padding:8px;border-radius:4px;overflow:auto}
+.mention{background:var(--blue-l);color:var(--blue);border-radius:3px;padding:0 3px}
+.sec-t{font-weight:600;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+.fields{border:1px solid var(--border);border-radius:6px}
+.fields .f{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px;padding:6px 12px;min-height:38px}
+.fields .f>label{color:var(--muted);font-size:12px;font-weight:600}
+.fields select,.fields input{width:100%;border:2px solid transparent;border-radius:3px;padding:3px 4px;background:transparent}
+.fields select:hover,.fields input:hover{background:#f1f2f4}
+.fields select:focus,.fields input:focus{border-color:var(--blue);background:#fff;outline:none}
+.status-btn{font-weight:600;border:none;border-radius:3px;padding:6px 10px;cursor:pointer}
+.st-todo{background:#dfe1e6;color:#172b4d}.st-prog{background:var(--blue);color:#fff}.st-done{background:var(--green);color:#fff}
+.tabs{display:flex;gap:4px;margin-bottom:10px}
+.tabs button{border:none;background:none;padding:4px 10px;border-radius:3px;cursor:pointer;color:var(--muted);font-weight:500}
+.tabs button.on{background:var(--blue-l);color:var(--blue)}
+.cmt{display:flex;gap:10px;margin-bottom:14px}
+.cmt-body{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.hist{font-size:13px;padding:6px 0;border-bottom:1px solid #f1f2f4;display:flex;gap:8px;align-items:flex-start}
+.subrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border);border-top:none;cursor:pointer;background:#fff}
+.subrow:first-child{border-top:1px solid var(--border);border-radius:4px 4px 0 0}
+.subrow:last-child{border-radius:0 0 4px 4px}
+.subrow:only-child{border-radius:4px}
+.subrow:hover{background:#f7f8f9}
+.close-x{position:absolute;right:12px;top:12px}
+.form .fr{margin-bottom:12px}
+.form label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.form .txt{width:100%}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* toast */
+#toasts{position:fixed;left:20px;bottom:20px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.toast{background:#172b4d;color:#fff;padding:10px 14px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;min-width:260px}
+.toast a{color:#85b8ff;font-weight:600}
+/* reports */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-top:12px}
+.panel{background:#fff;border:1px solid var(--border);border-radius:6px;padding:16px}
+.panel h3{margin:0 0 4px;font-size:15px}
+.stat-row{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px 16px;min-width:150px;flex:1}
+.stat .n{font-size:26px;font-weight:700}
+.stat .l{color:var(--muted);font-size:12px}
+svg text{font-family:inherit}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* roadmap */
+.rm{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:auto;position:relative}
+.rm-grid{display:grid;grid-template-columns:260px 1fr;min-width:1100px}
+.rm-left{border-right:1px solid var(--border)}
+.rm-cell{height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid #f1f2f4}
+.rm-head{height:36px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);font-weight:600}
+.rm-right{position:relative}
+.rm-month{position:absolute;top:0;height:36px;border-left:1px solid var(--border);font-size:12px;color:var(--muted);padding:9px 6px;font-weight:600}
+.rm-vline{position:absolute;top:36px;bottom:0;border-left:1px solid #f1f2f4}
+.rm-today{position:absolute;top:0;bottom:0;border-left:2px solid var(--red);z-index:2}
+.rm-today span{position:absolute;top:2px;left:4px;background:var(--red);color:#fff;font-size:10px;padding:0 4px;border-radius:2px}
+.rm-bar{position:absolute;height:24px;border-radius:4px;cursor:grab;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap;box-shadow:var(--shadow)}
+.rm-bar .prog{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.28)}
+.rm-bar .h{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}
+.rm-bar .h.l{left:0}.rm-bar .h.r{right:0}
+.kbd{display:inline-block;border:1px solid var(--border);border-bottom-width:2px;border-radius:3px;padding:0 5px;font-size:11px;font-family:ui-monospace,monospace;background:#fafbfc}
+.feed-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f1f2f4;font-size:13px}
+.feed-item:last-child{border-bottom:none}
+.dropdown{position:relative;display:inline-block}
+.menu{position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border-radius:4px;box-shadow:0 4px 12px rgba(9,30,66,.25);min-width:200px;z-index:30;padding:4px 0}
+.menu a,.menu button{display:block;width:100%;text-align:left;padding:8px 14px;color:var(--text);background:none;border:none;cursor:pointer}
+.menu a:hover,.menu button:hover{background:#f1f2f4;text-decoration:none}
+.hidden{display:none!important}
+.helpgrid{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="logo"><svg viewBox="0 0 24 24"><path fill="#0c66e4" d="M11.5 2 2 11.5l4.7 4.7 4.8-4.7 4.7 4.7-4.7 4.8L13.8 23 22 14.8 9.2 2z" opacity=".9"/><path fill="#579dff" d="M11.5 2 6.8 6.7l4.7 4.8 4.7-4.8z"/></svg>Tracker</div>
+  <nav id="topnav">
+    <a data-nav="home">Your work</a>
+    <a data-nav="issues">Filters</a>
+    <a data-nav="reports">Dashboards</a>
+  </nav>
+  <button class="btn primary" id="createBtn" title="Create issue (c)">+ Create</button>
+  <input id="qsearch" placeholder="Search issues or jump to key  ( / )" autocomplete="off">
+  <div class="dropdown">
+    <button class="btn ghost" id="userBtn"></button>
+    <div class="menu hidden" id="userMenu"></div>
+  </div>
+</header>
+<aside id="side"></aside>
+<main id="main"></main>
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+<input type="file" id="importFile" accept=".json" class="hidden">
+
+<script>
+"use strict";
+/* ============================== constants ============================== */
+const STORE_KEY='tracker-jira-like-v1';
+const DAY=864e5;
+const STATUSES=['To Do','In Progress','In Review','Done'];
+const CAT={'To Do':'todo','In Progress':'prog','In Review':'prog','Done':'done'};
+const PRIORITIES=['Highest','High','Medium','Low','Lowest'];
+const TYPES={
+  Epic:{color:'#6e5dc6',svg:'<path d="M9 1 3 9h4l-1 6 6-8H8z"/>'},
+  Story:{color:'#22a06b',svg:'<path d="M4 2h8v12l-4-3-4 3z"/>'},
+  Task:{color:'#1d7afc',svg:'<path d="M6.5 11.5 3 8l1.4-1.4 2.1 2.1 5-5L13 5z"/>'},
+  Bug:{color:'#e2483d',svg:'<circle cx="8" cy="8" r="4.5"/>'},
+  'Sub-task':{color:'#4bade8',svg:'<rect x="3" y="3" width="4" height="4"/><rect x="9" y="9" width="4" height="4"/><rect x="3" y="9" width="4" height="4" opacity=".6"/>'}
+};
+const PRI_SVG={
+  Highest:'<svg viewBox="0 0 16 16"><path d="M3 8l5-5 5 5M3 13l5-5 5 5" stroke="#c9372c" stroke-width="2" fill="none"/></svg>',
+  High:'<svg viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" stroke="#e34935" stroke-width="2" fill="none"/></svg>',
+  Medium:'<svg viewBox="0 0 16 16"><path d="M3 6h10M3 10h10" stroke="#e2b203" stroke-width="2"/></svg>',
+  Low:'<svg viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="#1d7afc" stroke-width="2" fill="none"/></svg>',
+  Lowest:'<svg viewBox="0 0 16 16"><path d="M3 3l5 5 5-5M3 8l5 5 5-5" stroke="#579dff" stroke-width="2" fill="none"/></svg>'
+};
+const LINK_TYPES=['blocks','is blocked by','relates to','duplicates','is duplicated by'];
+const LINK_INVERSE={'blocks':'is blocked by','is blocked by':'blocks','relates to':'relates to','duplicates':'is duplicated by','is duplicated by':'duplicates'};
+const EPIC_COLORS=['#6e5dc6','#1f845a','#e56910','#0c66e4','#ae2e24','#206a83','#943d73'];
+
+/* ============================== helpers ============================== */
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const fmtDate=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
+const fmtShort=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+const isoDate=t=>{if(!t)return '';const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const startOfDay=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+function ago(t){const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';if(s<86400*30)return Math.floor(s/86400)+'d ago';return fmtDate(t)}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ============================== sample data ============================== */
+function buildSample(){
+  const R=rng(42),pick=a=>a[Math.floor(R()*a.length)],now=Date.now();
+  const users=[
+    {id:'u1',name:'Maya Chen',color:'#0c66e4'},{id:'u2',name:'Diego Alvarez',color:'#1f845a'},
+    {id:'u3',name:'Priya Nair',color:'#943d73'},{id:'u4',name:'Tom Becker',color:'#e56910'},
+    {id:'u5',name:'Aisha Okafor',color:'#206a83'},{id:'u6',name:'Lukas Novak',color:'#6e5dc6'}];
+  const projects=[
+    {key:'WEB',name:'Web Platform',lead:'u1',color:'#0c66e4',wip:{'In Progress':5,'In Review':3}},
+    {key:'MOB',name:'Mobile App',lead:'u3',color:'#e56910',wip:{'In Progress':4,'In Review':2}}];
+  const S={version:1,users,projects,issues:[],sprints:[],me:'u1',seq:{},project:'WEB',
+    filters:[
+      {id:'f1',name:'My open issues',jql:'assignee = currentUser() AND status != Done ORDER BY priority DESC'},
+      {id:'f2',name:'Reported by me',jql:'reporter = currentUser() ORDER BY created DESC'},
+      {id:'f3',name:'Open bugs',jql:'type = Bug AND status != Done ORDER BY priority DESC, created ASC'},
+      {id:'f4',name:'Updated in last 3 days',jql:'updated >= -3d ORDER BY updated DESC'},
+      {id:'f5',name:'Blocked / high priority in sprint',jql:'sprint in openSprints() AND (priority in (Highest, High) OR labels = blocked) ORDER BY rank'}],
+    prefs:{swimlane:'none'}};
+  const data={
+    WEB:{epics:[['Checkout redesign',-40,30],['Search relevance v2',-25,45],['Accessibility (WCAG 2.2 AA)',-10,60],['Observability & alerting',5,80]],
+      items:[
+        ['Story','Single-page checkout with address autocomplete',0,['frontend','checkout']],
+        ['Story','Save multiple payment methods per account',0,['payments']],
+        ['Bug','Coupon code field accepts expired codes',0,['checkout']],
+        ['Task','Migrate checkout API to v3 payment intents',0,['backend','payments']],
+        ['Story','Guest checkout with optional account creation',0,['checkout']],
+        ['Bug','Order summary shows wrong tax for Quebec addresses',0,['tax','checkout']],
+        ['Story','Show estimated delivery date on cart page',0,['frontend']],
+        ['Task','A/B test one-click upsell placement',0,['experiment']],
+        ['Story','Typo-tolerant product search (fuzzy matching)',1,['search']],
+        ['Task','Re-index catalog with synonyms dictionary',1,['search','backend']],
+        ['Story','Faceted filters for size, color and brand',1,['search','frontend']],
+        ['Bug','Search results flicker when typing fast',1,['frontend','search']],
+        ['Story','Personalized ranking from browse history',1,['search','ml']],
+        ['Task','Add search analytics dashboard (zero-result queries)',1,['analytics']],
+        ['Bug','Pagination resets filters on back navigation',1,['search']],
+        ['Story','Keyboard navigation for main menu and mega-nav',2,['a11y']],
+        ['Bug','Product images missing alt text in carousel',2,['a11y']],
+        ['Task','Run automated axe audit in CI',2,['a11y','ci']],
+        ['Story','Respect prefers-reduced-motion across animations',2,['a11y','frontend']],
+        ['Bug','Focus trapped behind cookie consent modal',2,['a11y','blocked']],
+        ['Task','Color contrast fixes for secondary buttons',2,['a11y','design']],
+        ['Story','Structured logging with request correlation IDs',3,['backend','infra']],
+        ['Task','PagerDuty routing for checkout error-rate SLO',3,['infra']],
+        ['Task','Grafana dashboards for p95 latency per endpoint',3,['infra']],
+        ['Story','Synthetic monitoring for login and checkout flows',3,['infra','qa']],
+        ['Bug','Memory leak in image resize worker',-1,['backend','perf']],
+        ['Task','Upgrade Node runtime to 22 LTS',-1,['infra','tech-debt']],
+        ['Bug','Session cookie missing SameSite attribute',-1,['security']],
+        ['Task','Remove legacy jQuery from account pages',-1,['tech-debt','frontend']],
+        ['Bug','Newsletter signup returns 500 on duplicate email',-1,['backend']],
+        ['Story','Dark mode for account settings',-1,['frontend','design']],
+        ['Task','Document deploy rollback runbook',-1,['docs']],
+        ['Bug','Footer links broken on localized sites',-1,['i18n']],
+        ['Task','Rotate API keys for analytics vendor',-1,['security']],
+        ['Story','Wishlist sharing via public link',-1,['frontend']],
+        ['Bug','Safari: sticky header overlaps anchor targets',-1,['frontend']],
+        ['Task','Load test checkout at 3x Black Friday peak',0,['perf','qa']],
+        ['Story','Order history export to CSV',-1,['account']],
+      ]},
+    MOB:{epics:[['Offline mode',-30,40],['Push notifications revamp',-12,35],['Onboarding flow refresh',10,70]],
+      items:[
+        ['Story','Cache last 50 orders for offline viewing',0,['ios','android']],
+        ['Task','Conflict resolution strategy for offline edits',0,['sync']],
+        ['Bug','App crashes when toggling airplane mode during sync',0,['android','crash']],
+        ['Story','Queue cart changes while offline',0,['sync']],
+        ['Story','Rich push notifications with images',1,['push']],
+        ['Task','Migrate to FCM HTTP v1 API',1,['android','push']],
+        ['Bug','Duplicate notifications on iOS 18',1,['ios','push']],
+        ['Story','Notification preference center',1,['push','settings']],
+        ['Story','Three-screen value carousel',2,['design']],
+        ['Task','Instrument onboarding funnel events',2,['analytics']],
+        ['Story','Sign in with Apple / Google',2,['auth']],
+        ['Bug','Keyboard covers password field on small Android devices',-1,['android']],
+        ['Task','Bump minimum iOS version to 16',-1,['ios','tech-debt']],
+        ['Bug','Biometric login fails after OS update',-1,['ios','auth']],
+        ['Task','Set up Detox E2E tests on CI',-1,['qa','ci']],
+        ['Story','Haptic feedback on add-to-cart',-1,['ios']],
+        ['Bug','Deep links open home screen instead of product',-1,['routing']],
+        ['Task','Reduce APK size below 30MB',-1,['android','perf']],
+        ['Story','Widget showing order delivery status',-1,['ios']],
+        ['Bug','Images blurry on tablets',-1,['android']],
+      ]}};
+  const descs=[
+    'As a customer I want this so that I can complete my purchase faster.\n\n**Acceptance criteria**\n- Works on mobile and desktop\n- Tracked in analytics\n- Copy reviewed by content team',
+    'Steps to reproduce:\n1. Open the page\n2. Perform the action\n3. Observe the error in console\n\nExpected: no error. Actual: `TypeError: cannot read properties of undefined`.',
+    'Follow-up from the last retro. See the design doc and coordinate with @Diego before starting.',
+    'Context: this has been requested by support several times this quarter (~40 tickets).\n\nOut of scope: admin tooling.',
+    ''];
+  const commentsPool=['I can take a look at this tomorrow morning.','Is this still reproducible on staging?','PR is up for review - mostly refactoring, the actual fix is small.','Design signed off on the latest mock.','Blocked until the API contract is finalized.','Verified on staging, looks good.','Can we split this? It feels bigger than 5 points.','Added a test case covering the edge case.','Customer reported this again today.'];
+  let sprintId=1;
+  for(const p of projects){
+    const k=p.key;S.seq[k]=0;
+    const sprintLen=14,activeStart=startOfDay(now-6*DAY);
+    const sp=[];
+    for(let i=0;i<5;i++){
+      const n=21+i,start=activeStart+(i-3)*sprintLen*DAY;
+      sp.push({id:'s'+(sprintId++),project:k,name:k+' Sprint '+n,goal:['Stabilize payments','Ship faceted search beta','Accessibility quick wins','Finish checkout redesign; start observability','Launch observability MVP'][i],
+        state:i<3?'closed':i===3?'active':'future',start:i<=3?start:null,end:i<=3?start+sprintLen*DAY:null,completedAt:i<3?start+sprintLen*DAY:null});
+    }
+    S.sprints.push(...sp);
+    const nextKey=()=>k+'-'+(++S.seq[k]);
+    const epicIds=[];
+    data[k].epics.forEach((e,i)=>{
+      const key=nextKey();epicIds.push(key);
+      S.issues.push(mk({key,project:k,type:'Epic',summary:e[0],status:i===0?'In Progress':i===data[k].epics.length-1?'To Do':'In Progress',priority:'High',assignee:pick(users).id,reporter:p.lead,
+        created:now-(60-i*5)*DAY,startDate:startOfDay(now+e[1]*DAY),due:startOfDay(now+e[2]*DAY),color:EPIC_COLORS[(i+(k==='MOB'?3:0))%EPIC_COLORS.length],labels:[]}));
+    });
+    let rank=1000,activeN=0;
+    data[k].items.forEach((it,idx)=>{
+      const key=nextKey();
+      const r=R();let sprint=null,status='To Do',doneAt=null;
+      const pts=pick([1,2,3,3,5,5,8,2,1,13]);
+      if(r<0.28){const s=sp[Math.floor(R()*3)];sprint=s.id;status='Done';doneAt=s.start+Math.floor(R()*13+1)*DAY+R()*DAY*0.5;}
+      else if(r<0.66){sprint=sp[3].id;status=['Done','In Progress','Done','To Do','In Review','Done','In Progress','To Do','Done','In Progress'][(activeN++)%10];if(status==='Done')doneAt=sp[3].start+Math.floor(R()*6)*DAY+R()*DAY*0.7;}
+      else if(r<0.78){sprint=sp[4].id}
+      const created=(sprint&&doneAt?Math.min(doneAt-3*DAY,now-10*DAY):now-Math.floor(R()*50+3)*DAY)-Math.floor(R()*20)*DAY;
+      const assignee=status==='To Do'&&R()<0.3?null:pick(users).id;
+      const iss=mk({key,project:k,type:it[0],summary:it[1],status,priority:it[0]==='Bug'?pick(['Highest','High','High','Medium']):pick(['High','Medium','Medium','Medium','Low','Lowest']),
+        assignee,reporter:pick(users).id,labels:it[3],points:it[0]==='Bug'&&R()<0.4?null:pts,sprint,epic:it[2]>=0?epicIds[it[2]]:null,created,rank:rank+=10,description:pick(descs).replace('@Diego','@Diego Alvarez'),flagged:it[3].includes('blocked')});
+      // history
+      const hist=[];let t=created+DAY*R();
+      if(sprint){hist.push({at:t,by:iss.reporter,field:'sprint',from:'',to:S.sprints.find(s=>s.id===sprint).name});}
+      const path=STATUSES.slice(0,STATUSES.indexOf(status)+1);
+      for(let i=1;i<path.length;i++){
+        const at=path[i]==='Done'?doneAt:(doneAt?doneAt-(path.length-i)*DAY*0.6:Math.min(now-(path.length-i)*DAY*R()*2-3600e3,Math.max(t+3600e3,now-5*DAY)));
+        hist.push({at,by:iss.assignee||iss.reporter,field:'status',from:path[i-1],to:path[i]});t=at;
+      }
+      iss.history=hist;
+      iss.updated=Math.max(created,...hist.map(h=>h.at));
+      const nc=Math.floor(R()*3.2);
+      for(let c=0;c<nc;c++){const at=Math.min(now-3600e3*(c+1)*R()*30,created+(c+1)*DAY*R()*4);iss.comments.push({id:uid(),author:pick(users).id,body:pick(commentsPool),at});iss.updated=Math.max(iss.updated,at)}
+      iss.watchers=[iss.reporter].concat(iss.assignee?[iss.assignee]:[]);
+      S.issues.push(iss);
+      // sub-tasks for a few stories in active sprint
+      if(sprint===sp[3].id&&it[0]==='Story'&&R()<0.7){
+        ['Implement UI','Write API integration','Add tests'].slice(0,2+Math.floor(R()*2)).forEach((st,j)=>{
+          const sk=nextKey();const sdone=status==='Done'||(status!=='To Do'&&j===0);
+          S.issues.push(mk({key:sk,project:k,type:'Sub-task',summary:st,status:sdone?'Done':status==='To Do'?'To Do':'In Progress',priority:'Medium',assignee:iss.assignee,reporter:iss.reporter,parent:key,sprint,created:created+DAY,rank:rank+=10,
+            history:sdone?[{at:Math.min(now-3600e3,(doneAt||now-DAY)),by:iss.assignee||'u1',field:'status',from:'In Progress',to:'Done'}]:[]}));
+        });
+      }
+    });
+    // historical completed work in closed sprints (keeps velocity / created-vs-resolved realistic)
+    const hist=['Fix flaky integration test','Update dependency versions','Copy tweaks from content review','Investigate slow query on dashboard','Add feature flag for rollout','Refactor settings form validation','Handle 429 responses with retry','Improve error message on login failure','Add telemetry for button clicks','Clean up unused CSS','Support for locale fallback','Patch XSS in profile bio rendering'];
+    sp.slice(0,3).forEach((s,si)=>{for(let n=0;n<4+Math.floor(R()*3);n++){const key=nextKey();const done=s.start+Math.floor(R()*13+1)*DAY;const created=s.start-Math.floor(R()*10+1)*DAY;const a=pick(users).id;
+      S.issues.push(mk({key,project:k,type:pick(['Task','Bug','Story','Task']),summary:pick(hist),status:'Done',priority:pick(['Medium','Low','High']),assignee:a,reporter:pick(users).id,labels:[],points:pick([2,3,3,5,5,8]),sprint:s.id,created,rank:rank+=10,
+        history:[{at:created+DAY,by:a,field:'sprint',from:'',to:s.name},{at:done-2*DAY,by:a,field:'status',from:'To Do',to:'In Progress'},{at:done,by:a,field:'status',from:'In Progress',to:'Done'}],updated:done,watchers:[a]}))}});
+    // links
+    const iss=S.issues.filter(i=>i.project===k&&i.type!=='Epic'&&i.type!=='Sub-task');
+    for(let i=0;i<4;i++){const a=pick(iss),b=pick(iss);if(a!==b&&!a.links.length){const t=pick(['blocks','relates to']);a.links.push({type:t,key:b.key});b.links.push({type:LINK_INVERSE[t],key:a.key})}}
+    // sprint velocity snapshots
+    sp.slice(0,3).forEach((s,i)=>{const done=S.issues.filter(x=>x.sprint===s.id).reduce((a,x)=>a+(x.points||0),0);s.completed=done;s.committed=done+[5,8,3][i]+Math.floor(R()*5);});
+    sp[3].committed=S.issues.filter(x=>x.sprint===sp[3].id&&x.type!=='Sub-task').reduce((a,x)=>a+(x.points||0),0);
+  }
+  return S;
+}
+function mk(o){return Object.assign({key:'',project:'',type:'Task',summary:'',description:'',status:'To Do',priority:'Medium',assignee:null,reporter:'u1',labels:[],points:null,sprint:null,epic:null,parent:null,
+  created:Date.now(),updated:Date.now(),due:null,startDate:null,rank:Date.now(),comments:[],history:[],links:[],watchers:[],flagged:false,color:null},o,{updated:o.updated||o.created||Date.now()})}
+
+/* ============================== state ============================== */
+let S;
+function load(){try{const raw=localStorage.getItem(STORE_KEY);if(raw){S=JSON.parse(raw);return}}catch(e){console.warn('Load failed',e)}S=buildSample()}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}catch(e){toast('Could not save: '+e.message)}},150)}
+const undoStack=[];
+function mutate(label,fn,{silent}={}){undoStack.push({label,snap:JSON.stringify(S)});if(undoStack.length>40)undoStack.shift();fn();save();render();if(!silent&&label)toast(label,{undo:true})}
+function undo(){const u=undoStack.pop();if(!u){toast('Nothing to undo');return}S=JSON.parse(u.snap);save();render();toast('Undid: '+u.label)}
+
+const user=id=>S.users.find(u=>u.id===id);
+const issue=key=>S.issues.find(i=>i.key===key);
+const sprintOf=id=>S.sprints.find(s=>s.id===id);
+const proj=key=>S.projects.find(p=>p.key===key);
+const curProj=()=>proj(S.project)||S.projects[0];
+const initials=n=>n.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+function av(id,cls=''){const u=user(id);if(!u)return `<span class="av none ${cls}" title="Unassigned">?</span>`;return `<span class="av ${cls}" style="background:${u.color}" title="${esc(u.name)}">${initials(u.name)}</span>`}
+function ti(type){const t=TYPES[type]||TYPES.Task;return `<span class="ti" style="background:${t.color}" title="${type}"><svg viewBox="0 0 16 16">${t.svg}</svg></span>`}
+const pri=p=>`<span class="pri" title="${p}">${PRI_SVG[p]||''}</span>`;
+const lz=s=>`<span class="lozenge lz-${CAT[s]}">${esc(s)}</span>`;
+function epicChip(key){const e=issue(key);if(!e)return '';const c=e.color||'#6e5dc6';return `<span class="epic-chip" style="background:${c}22;color:${c}" title="Epic: ${esc(e.summary)}">${esc(e.summary)}</span>`}
+const childrenOf=key=>S.issues.filter(i=>i.parent===key);
+const epicChildren=key=>S.issues.filter(i=>i.epic===key);
+function doneAt(i){if(i.status!=='Done')return null;const h=[...i.history].reverse().find(h=>h.field==='status'&&h.to==='Done');return h?h.at:i.updated}
+function nextKey(pk){S.seq[pk]=(S.seq[pk]||0)+1;return pk+'-'+S.seq[pk]}
+
+function setField(i,field,value,{by=S.me}={}){
+  const old=i[field];
+  const show=(f,v)=>{if(v==null||v==='')return '';if(f==='assignee'||f==='reporter')return user(v)?.name||v;if(f==='sprint')return sprintOf(v)?.name||v;if(f==='epic'||f==='parent')return v;if(Array.isArray(v))return v.join(', ');if(f==='due'||f==='startDate')return isoDate(v);return String(v)};
+  if(JSON.stringify(old)===JSON.stringify(value))return false;
+  i[field]=value;i.updated=Date.now();
+  if(field!=='rank'&&field!=='description')i.history.push({at:Date.now(),by,field,from:show(field,old),to:show(field,value)});
+  if(field==='description')i.history.push({at:Date.now(),by,field,from:'',to:'(updated)'});
+  if(field==='assignee'&&value&&!i.watchers.includes(value))i.watchers.push(value);
+  return true;
+}
+
+/* ============================== JQL ============================== */
+const JQL_FIELDS={project:i=>i.project,key:i=>i.key,issuekey:i=>i.key,type:i=>i.type,issuetype:i=>i.type,status:i=>i.status,
+  statuscategory:i=>({todo:'To Do',prog:'In Progress',done:'Done'})[CAT[i.status]],priority:i=>i.priority,assignee:i=>i.assignee,reporter:i=>i.reporter,
+  labels:i=>i.labels,label:i=>i.labels,sprint:i=>i.sprint,epic:i=>i.epic,parent:i=>i.parent,points:i=>i.points,storypoints:i=>i.points,'story points':i=>i.points,
+  created:i=>i.created,updated:i=>i.updated,due:i=>i.due,duedate:i=>i.due,resolved:i=>doneAt(i),summary:i=>i.summary,description:i=>i.description,
+  text:i=>[i.summary,i.description,...i.comments.map(c=>c.body)].join(' '),comment:i=>i.comments.map(c=>c.body).join(' '),watcher:i=>i.watchers,flagged:i=>i.flagged?'true':'false',rank:i=>i.rank};
+const DATE_FIELDS=new Set(['created','updated','due','duedate','resolved']);
+const USER_FIELDS=new Set(['assignee','reporter','watcher']);
+function tokenize(q){
+  const toks=[];const re=/\s*(?:("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\(|\)|,)|(!=|>=|<=|!~|=|~|>|<)|([A-Za-z0-9_.\-:@]+(?:\(\))?))/y;
+  let m;re.lastIndex=0;
+  while(re.lastIndex<q.length){
+    const start=re.lastIndex;
+    if(/^\s*$/.test(q.slice(start)))break;
+    m=re.exec(q);if(!m)throw new Error('Unexpected character at position '+(start+1)+': "'+q.slice(start).trim()[0]+'"');
+    if(m[1])toks.push({t:'str',v:m[1].slice(1,-1).replace(/\\(.)/g,'$1')});
+    else if(m[2])toks.push({t:m[2]});
+    else if(m[3])toks.push({t:'op',v:m[3]});
+    else toks.push({t:'word',v:m[4]});
+  }
+  return toks;
+}
+function parseJQL(q){
+  const toks=tokenize(q);let p=0;
+  const peek=()=>toks[p],kw=w=>peek()&&peek().t==='word'&&peek().v.toUpperCase()===w;
+  const expect=(t)=>{const x=toks[p++];if(!x||x.t!==t)throw new Error('Expected "'+t+'"'+(x?' but found "'+(x.v||x.t)+'"':' at end of query'));return x};
+  function value(){const x=toks[p++];if(!x)throw new Error('Expected a value at end of query');if(x.t==='str'||x.t==='word')return x.v;throw new Error('Expected a value but found "'+(x.v||x.t)+'"')}
+  function orE(){let l=andE();while(kw('OR')){p++;l={op:'or',l,r:andE()}}return l}
+  function andE(){let l=notE();while(kw('AND')){p++;l={op:'and',l,r:notE()}}return l}
+  function notE(){if(kw('NOT')){p++;return{op:'not',e:notE()}}if(peek()&&peek().t==='('){p++;const e=orE();expect(')');return e}return clause()}
+  function clause(){
+    const f=toks[p++];if(!f||(f.t!=='word'&&f.t!=='str'))throw new Error('Expected a field name'+(f?' but found "'+(f.v||f.t)+'"':''));
+    const field=f.v.toLowerCase();if(!(field in JQL_FIELDS))throw new Error('Unknown field "'+f.v+'". Try: project, status, assignee, type, priority, labels, sprint, epic, points, created, updated, due, text');
+    if(kw('IS')){p++;let neg=false;if(kw('NOT')){p++;neg=true}const v=value();if(!/^(EMPTY|NULL)$/i.test(v))throw new Error('Expected EMPTY after IS');return{field,cmp:neg?'notempty':'empty'}}
+    let neg=false;if(kw('NOT')){p++;neg=true;if(!kw('IN'))throw new Error('Expected IN after NOT')}
+    if(kw('IN')){p++;
+      if(peek()&&peek().t==='word'&&/\(\)$/.test(peek().v)){return{field,cmp:neg?'notin':'in',vals:[value()]}}
+      expect('(');const vals=[value()];while(peek()&&peek().t===','){p++;vals.push(value())}expect(')');return{field,cmp:neg?'notin':'in',vals}}
+    const o=toks[p++];if(!o||o.t!=='op')throw new Error('Expected an operator (=, !=, ~, >, <, IN) after "'+f.v+'"');
+    return{field,cmp:o.v,vals:[value()]};
+  }
+  let ast=null;if(toks.length&&!kw('ORDER'))ast=orE();
+  const order=[];
+  if(kw('ORDER')){p++;if(!kw('BY'))throw new Error('Expected BY after ORDER');p++;
+    do{if(peek()&&peek().t===',')p++;const f=value().toLowerCase();if(!(f in JQL_FIELDS))throw new Error('Cannot order by "'+f+'"');let dir=1;if(kw('ASC')){p++}else if(kw('DESC')){p++;dir=-1}order.push({f,dir})}while(peek()&&peek().t===',')}
+  if(p<toks.length)throw new Error('Unexpected "'+(toks[p].v||toks[p].t)+'" - did you forget AND/OR?');
+  return{ast,order};
+}
+function resolveVal(field,v){
+  const lv=String(v).toLowerCase();
+  if(lv==='currentuser()')return S.me;
+  if(USER_FIELDS.has(field)){const u=S.users.find(u=>u.id===v||u.name.toLowerCase()===lv||u.name.split(' ')[0].toLowerCase()===lv);return u?u.id:v}
+  if(field==='sprint'){const s=S.sprints.find(s=>s.name.toLowerCase()===lv||s.id===v);return s?s.id:v}
+  if(DATE_FIELDS.has(field)){
+    if(lv==='now()')return Date.now();
+    if(lv==='startofday()')return startOfDay(Date.now());
+    if(lv==='startofweek()'){const d=new Date(startOfDay(Date.now()));d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+    const m=lv.match(/^([+-]?\d+)([dwhm])$/);if(m){const n=+m[1],u={d:DAY,w:7*DAY,h:3600e3,m:60e3}[m[2]];return Date.now()+n*u}
+    const t=Date.parse(v);if(!isNaN(t))return t;throw new Error('Invalid date "'+v+'" (use 2026-01-31 or -7d)');
+  }
+  return v;
+}
+function evalNode(n,i){
+  if(!n)return true;
+  if(n.op==='and')return evalNode(n.l,i)&&evalNode(n.r,i);
+  if(n.op==='or')return evalNode(n.l,i)||evalNode(n.r,i);
+  if(n.op==='not')return !evalNode(n.e,i);
+  let raw=JQL_FIELDS[n.field](i);
+  const arr=Array.isArray(raw)?raw:[raw];
+  const isEmpty=raw==null||raw===''||(Array.isArray(raw)&&!raw.length);
+  if(n.cmp==='empty')return isEmpty;if(n.cmp==='notempty')return !isEmpty;
+  if(n.vals.length===1&&/^opensprints\(\)$/i.test(n.vals[0])){const open=S.sprints.filter(s=>s.state!=='closed').map(s=>s.id);const r=open.includes(raw);return n.cmp==='in'||n.cmp==='='?r:!r}
+  if(n.vals.length===1&&/^closedsprints\(\)$/i.test(n.vals[0])){const cl=S.sprints.filter(s=>s.state==='closed').map(s=>s.id);const r=cl.includes(raw);return n.cmp==='in'||n.cmp==='='?r:!r}
+  if(n.vals.length===1&&/^(empty|null)$/i.test(n.vals[0])&&(n.cmp==='='||n.cmp==='!='))return n.cmp==='='?isEmpty:!isEmpty;
+  const vals=n.vals.map(v=>resolveVal(n.field,v));
+  const eq=(a,b)=>a!=null&&String(a).toLowerCase()===String(b).toLowerCase();
+  switch(n.cmp){
+    case '=':return arr.some(a=>eq(a,vals[0]));
+    case '!=':return !arr.some(a=>eq(a,vals[0]));
+    case 'in':return arr.some(a=>vals.some(v=>eq(a,v)));
+    case 'notin':return !arr.some(a=>vals.some(v=>eq(a,v)));
+    case '~':return String(raw??'').toLowerCase().includes(String(vals[0]).toLowerCase());
+    case '!~':return !String(raw??'').toLowerCase().includes(String(vals[0]).toLowerCase());
+    case '>':case '<':case '>=':case '<=':{
+      if(raw==null)return false;let a=raw,b=vals[0];
+      if(n.field==='priority'){a=-PRIORITIES.indexOf(raw);b=-PRIORITIES.findIndex(x=>x.toLowerCase()===String(b).toLowerCase())}
+      else if(!DATE_FIELDS.has(n.field)){a=+a;b=+b}
+      return n.cmp==='>'?a>b:n.cmp==='<'?a<b:n.cmp==='>='?a>=b:a<=b}
+  }
+  return false;
+}
+function sortKey(f,i){
+  if(f==='priority')return PRIORITIES.indexOf(i.priority);
+  if(f==='status')return STATUSES.indexOf(i.status);
+  if(f==='key'||f==='issuekey'){const [p,n]=i.key.split('-');return p.padEnd(6)+String(n).padStart(6,'0')}
+  if(f==='assignee'||f==='reporter')return user(i[f])?.name||'~';
+  if(f==='sprint')return sprintOf(i.sprint)?.start||Infinity;
+  const v=JQL_FIELDS[f](i);return v==null?Infinity:Array.isArray(v)?v.join(','):v;
+}
+function runJQL(q){
+  const {ast,order}=parseJQL(q);
+  const res=S.issues.filter(i=>evalNode(ast,i));
+  const ord=order.length?order:[{f:'updated',dir:-1}];
+  res.sort((a,b)=>{for(const o of ord){const x=sortKey(o.f,a),y=sortKey(o.f,b);if(x<y)return -o.dir;if(x>y)return o.dir}return 0});
+  return res;
+}
+
+/* ============================== markdown-lite ============================== */
+function md(src){
+  if(!src)return '<p class="muted">Add a description...</p>';
+  let s=esc(src);
+  const blocks=[];s=s.replace(/```([\s\S]*?)```/g,(_,c)=>{blocks.push(c);return '\u0000'+(blocks.length-1)+'\u0000'});
+  s=inline(s);
+  const out=[];let list=null;
+  for(const line of s.split('\n')){
+    const m=line.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)/);
+    if(m){const t=m[1]?'ol':'ul';if(list!==t){if(list)out.push('</'+list+'>');out.push('<'+t+'>');list=t}out.push('<li>'+m[2]+'</li>');continue}
+    if(list){out.push('</'+list+'>');list=null}
+    if(line.trim()==='')out.push('');else out.push('<p>'+line+'</p>');
+  }
+  if(list)out.push('</'+list+'>');
+  return out.join('').replace(/\u0000(\d+)\u0000/g,(_,n)=>'<pre><code>'+blocks[n]+'</code></pre>');
+}
+function inline(s){
+  return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|\s)_([^_]+)_/g,'$1<i>$2</i>')
+    .replace(/@([A-Z][a-z]+(?: [A-Z][a-z]+)?)/g,(m,n)=>S.users.some(u=>u.name===n||u.name.split(' ')[0]===n)?'<span class="mention">@'+n+'</span>':m)
+    .replace(/\b([A-Z]{2,6}-\d+)\b/g,(m,k)=>issue(k)?`<a data-open="${k}">${k}</a>`:m);
+}
+
+/* ============================== routing ============================== */
+let route={view:'board'};
+function parseHash(){
+  const h=decodeURIComponent(location.hash.slice(1)||'');
+  const [path,qs]=h.split('?');const parts=path.split('/').filter(Boolean);
+  const params=new URLSearchParams(qs||'');
+  if(parts[0]==='browse'&&parts[1]){const i=issue(parts[1]);if(i){S.project=i.project;route={view:route.view==='browse'?'board':route.view||'board',open:i.key};if(route.view==='browse')route.view='board';return}}
+  if(['home','issues','reports'].includes(parts[0])){route={view:parts[0],jql:params.get('jql')};return}
+  if(parts[0]&&proj(parts[0])){S.project=parts[0];route={view:parts[1]||'board'};return}
+  route={view:'board'};
+}
+function go(h){if(location.hash==='#'+h){parseHash();render()}else location.hash=h}
+window.addEventListener('hashchange',()=>{const prevOpen=route.open;parseHash();render();if(route.open&&route.open!==prevOpen)openIssue(route.open,{noHash:true})});
+
+/* ============================== render shell ============================== */
+const ui={boardFilter:{mine:false,recent:false,users:[],text:'',type:''},blEpic:null,blSel:new Set(),issuesSel:new Set(),issuesSort:null,collapsed:{},tab:'comments',editingDesc:false,jqlErr:null};
+function render(){
+  renderTop();renderSide();
+  const m=$('#main');const v=route.view;
+  const sy=window.scrollY;
+  if(v==='home')m.innerHTML=viewHome();
+  else if(v==='backlog')m.innerHTML=viewBacklog();
+  else if(v==='issues')m.innerHTML=viewIssues();
+  else if(v==='reports')m.innerHTML=viewReports();
+  else if(v==='roadmap')m.innerHTML=viewRoadmap();
+  else if(v==='settings')m.innerHTML=viewSettings();
+  else m.innerHTML=viewBoard();
+  window.scrollTo(0,sy);
+  if(currentModal==='issue'&&openKey){if(issue(openKey))renderIssueModal();else closeModal()}
+}
+function renderTop(){
+  $$('#topnav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===route.view));
+  const me=user(S.me);$('#userBtn').innerHTML=av(S.me)+' <span class="small">'+esc(me.name.split(' ')[0])+'</span>';
+}
+function renderSide(){
+  const p=curProj();const v=route.view;
+  const item=(id,label,icon)=>`<a class="item ${v===id?'on':''}" href="#/${p.key}/${id}">${icon}<span>${label}</span></a>`;
+  const I=(d)=>`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg>`;
+  const active=S.sprints.find(s=>s.project===p.key&&s.state==='active');
+  $('#side').innerHTML=`
+    <div class="proj"><div class="pic" style="background:${p.color}">${p.key[0]}</div><div><select id="projSel">${S.projects.map(x=>`<option value="${x.key}" ${x.key===p.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="small muted" style="padding-left:4px">Software project</div></div></div>
+    <h6>Planning</h6>
+    ${item('roadmap','Timeline',I('<path d="M2 4h7M5 8h9M3 12h6"/>'))}
+    ${item('backlog','Backlog',I('<path d="M2 3h12M2 8h12M2 13h12"/>'))}
+    ${item('board','Board',I('<rect x="2" y="2" width="3.5" height="12"/><rect x="6.5" y="2" width="3.5" height="8"/><rect x="11" y="2" width="3" height="10"/>'))}
+    ${item('reports','Reports',I('<path d="M2 14V8M6 14V4M10 14V9M14 14V2"/>'))}
+    <h6>Issues</h6>
+    <a class="item ${v==='issues'?'on':''}" href="#/issues?jql=${encodeURIComponent('project = '+p.key+' ORDER BY updated DESC')}">${I('<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>')}<span>All issues</span></a>
+    ${S.filters.slice(0,6).map(f=>`<a class="item" href="#/issues?jql=${encodeURIComponent(f.jql)}">${I('<path d="M2 3h12l-4.5 5.5V13l-3 1.5v-6z"/>')}<span>${esc(f.name)}</span></a>`).join('')}
+    <h6>Project</h6>
+    ${item('settings','Project settings',I('<circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/>'))}
+    ${active?`<div class="panel small" style="margin:16px 4px 0;padding:10px"><b>${esc(active.name)}</b><div class="muted">${Math.max(0,Math.ceil((active.end-Date.now())/DAY))} days remaining</div></div>`:''}
+    <div class="small muted" style="margin:18px 10px 0">Press <span class="kbd">?</span> for shortcuts</div>`;
+}
+
+/* ============================== views: home ============================== */
+function viewHome(){
+  const mine=S.issues.filter(i=>i.assignee===S.me&&i.status!=='Done').sort((a,b)=>PRIORITIES.indexOf(a.priority)-PRIORITIES.indexOf(b.priority));
+  const watched=S.issues.filter(i=>i.watchers.includes(S.me)&&i.assignee!==S.me&&i.status!=='Done').slice(0,8);
+  const feed=[];
+  S.issues.forEach(i=>{i.history.forEach(h=>feed.push({at:h.at,by:h.by,i,text:h.field==='status'?`changed status <b>${esc(h.from)}</b> &rarr; <b>${esc(h.to)}</b>`:`updated <b>${esc(h.field)}</b> to ${esc(h.to||'none')}`}));i.comments.forEach(c=>feed.push({at:c.at,by:c.author,i,text:'commented: <span class="muted">"'+esc(c.body.slice(0,80))+'"</span>'}))});
+  feed.sort((a,b)=>b.at-a.at);
+  const row=i=>`<div class="bl-row" data-open="${i.key}">${ti(i.type)}<span class="key">${i.key}</span><span class="sum">${esc(i.summary)}</span>${i.epic?epicChip(i.epic):''}${pri(i.priority)}${lz(i.status)}</div>`;
+  const grouped=STATUSES.filter(s=>s!=='Done').map(s=>({s,list:mine.filter(i=>i.status===s)})).filter(g=>g.list.length);
+  return `<div class="crumbs">Home</div><h1>Your work</h1>
+  <div class="stat-row">
+    <div class="stat"><div class="n">${mine.length}</div><div class="l">Assigned to you (open)</div></div>
+    <div class="stat"><div class="n">${mine.filter(i=>i.due&&i.due<Date.now()).length}</div><div class="l">Overdue</div></div>
+    <div class="stat"><div class="n">${S.issues.filter(i=>i.assignee===S.me&&i.status==='Done'&&doneAt(i)>Date.now()-7*DAY).length}</div><div class="l">Completed this week</div></div>
+    <div class="stat"><div class="n">${S.issues.filter(i=>i.reporter===S.me&&i.status!=='Done').length}</div><div class="l">Reported by you (open)</div></div>
+  </div>
+  <div class="cards">
+    <div class="panel"><h3>Assigned to me</h3>${grouped.map(g=>`<div class="sec-t small muted">${esc(g.s.toUpperCase())} (${g.list.length})</div><div class="sprint-list">${g.list.map(row).join('')}</div>`).join('')||'<p class="muted">Nothing assigned. Nice!</p>'}
+      <h3 style="margin-top:20px">Watching</h3><div class="sprint-list" style="margin-top:8px">${watched.map(row).join('')||'<p class="muted">Not watching anything.</p>'}</div></div>
+    <div class="panel"><h3>Recent activity</h3>${feed.slice(0,25).map(f=>`<div class="feed-item">${av(f.by,'sm')}<div><b>${esc(user(f.by)?.name||'Someone')}</b> ${f.text}<div class="small"><a data-open="${f.i.key}">${f.i.key}</a> <span class="muted">${esc(f.i.summary)} &middot; ${ago(f.at)}</span></div></div></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ============================== views: board ============================== */
+function boardIssues(sprint){
+  const f=ui.boardFilter;const q=f.text.toLowerCase();
+  return S.issues.filter(i=>i.sprint===sprint.id&&i.type!=='Epic'&&i.type!=='Sub-task'&&
+    (!f.mine||i.assignee===S.me)&&(!f.recent||i.updated>Date.now()-DAY*2)&&(!f.users.length||f.users.includes(i.assignee||'none'))&&
+    (!f.type||i.type===f.type)&&(!q||i.summary.toLowerCase().includes(q)||i.key.toLowerCase().includes(q))).sort((a,b)=>a.rank-b.rank);
+}
+function card(i){
+  const subs=childrenOf(i.key);const sd=subs.filter(s=>s.status==='Done').length;
+  const blocked=i.links.some(l=>l.type==='is blocked by'&&issue(l.key)?.status!=='Done');
+  return `<div class="card ${i.flagged?'flagged':''}" draggable="true" data-key="${i.key}" data-open="${i.key}">
+    <div class="sum">${esc(i.summary)}</div>
+    <div class="meta">${i.epic?epicChip(i.epic):''}${i.labels.slice(0,2).map(l=>`<span class="chip">${esc(l)}</span>`).join('')}${blocked?'<span class="chip" style="background:#ffeceb;color:#ae2e24">blocked</span>':''}</div>
+    <div class="meta">${ti(i.type)}<span class="key ${i.status==='Done'?'done-key':''}">${i.key}</span>${subs.length?`<span class="small muted" title="Sub-tasks">${sd}/${subs.length}</span>`:''}${i.comments.length?`<span class="small muted" title="Comments">&#128172;${i.comments.length}</span>`:''}<span class="spacer"></span>${i.due?`<span class="small" style="color:${i.due<Date.now()&&i.status!=='Done'?'var(--red)':'var(--muted)'}">${fmtShort(i.due)}</span>`:''}${pri(i.priority)}${i.points!=null?`<span class="pts">${i.points}</span>`:''}${av(i.assignee,'sm')}</div>
+  </div>`;
+}
+function viewBoard(){
+  const p=curProj();const sp=S.sprints.find(s=>s.project===p.key&&s.state==='active');
+  if(!sp)return `<div class="crumbs">Projects / ${esc(p.name)}</div><h1>Board</h1><div class="panel" style="margin-top:16px"><p>No active sprint.</p><p><a href="#/${p.key}/backlog">Go to the backlog</a> to plan and start a sprint.</p></div>`;
+  const list=boardIssues(sp);const f=ui.boardFilter;
+  const daysLeft=Math.max(0,Math.ceil((sp.end-Date.now())/DAY));
+  const lanes=S.prefs.swimlane==='assignee'?[...new Set(list.map(i=>i.assignee||'none'))].map(a=>({id:a,title:a==='none'?'Unassigned':user(a).name,av:a,items:list.filter(i=>(i.assignee||'none')===a)}))
+    :S.prefs.swimlane==='epic'?[...new Set(list.map(i=>i.epic||'none'))].map(e=>({id:e,title:e==='none'?'No epic':issue(e).summary,items:list.filter(i=>(i.epic||'none')===e)}))
+    :[{id:'all',items:list}];
+  const usersOnBoard=[...new Set(S.issues.filter(i=>i.sprint===sp.id).map(i=>i.assignee||'none'))];
+  const cols=(items,laneId)=>`<div class="board">${STATUSES.map(st=>{const its=items.filter(i=>i.status===st);const all=list.filter(i=>i.status===st).length;const wip=p.wip?.[st];
+    return `<div class="col ${wip&&all>wip?'over':''}"><div class="col-h">${esc(st)} <span>${its.length}</span>${wip?`<span class="wip" title="WIP limit">max ${wip}</span>`:''}${st==='Done'?'<span class="wip">&#10003;</span>':''}</div>
+    <div class="col-b" data-status="${esc(st)}" data-lane="${esc(laneId)}">${its.map(card).join('')}</div></div>`}).join('')}</div>`;
+  return `<div class="crumbs">Projects / ${esc(p.name)}</div>
+  <div class="row"><h1>${esc(sp.name)}</h1><span class="spacer"></span><span class="muted small">&#9201; ${daysLeft} days remaining &middot; ${fmtShort(sp.start)} &ndash; ${fmtShort(sp.end)}</span><button class="btn" data-act="complete-sprint" data-id="${sp.id}">Complete sprint</button></div>
+  ${sp.goal?`<div class="muted small">Goal: ${esc(sp.goal)}</div>`:''}
+  <div class="qf">
+    <input class="txt" id="boardSearch" placeholder="Search this board" value="${esc(f.text)}" style="width:180px">
+    <div class="avstack">${usersOnBoard.map(u=>`<span data-act="bf-user" data-id="${u}">${av(u==='none'?null:u).replace('class="av','class="av '+(f.users.includes(u)?'sel':''))}</span>`).join('')}</div>
+    <button class="btn ${f.mine?'on':''}" data-act="bf-mine">Only my issues</button>
+    <button class="btn ${f.recent?'on':''}" data-act="bf-recent">Recently updated</button>
+    <select class="txt" data-act="bf-type"><option value="">All types</option>${Object.keys(TYPES).filter(t=>t!=='Epic'&&t!=='Sub-task').map(t=>`<option ${f.type===t?'selected':''}>${t}</option>`).join('')}</select>
+    ${(f.mine||f.recent||f.users.length||f.text||f.type)?'<button class="btn ghost" data-act="bf-clear">Clear filters</button>':''}
+    <span class="spacer"></span>
+    <label class="small muted">Group by <select class="txt" data-act="swimlane">${['none','assignee','epic'].map(x=>`<option value="${x}" ${S.prefs.swimlane===x?'selected':''}>${x==='none'?'None':x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label>
+  </div>
+  ${lanes.map(l=>l.title?`<div class="lane-h" data-act="lane-toggle" data-id="${esc(l.id)}">${ui.collapsed[l.id]?'&#9656;':'&#9662;'} ${l.av?av(l.av==='none'?null:l.av,'sm'):''}${esc(l.title)} <span class="muted small">(${l.items.length} issues)</span></div>${ui.collapsed[l.id]?'':cols(l.items,l.id)}`:cols(l.items,l.id)).join('')}
+  ${!list.length?'<p class="muted">No issues match the current filters.</p>':''}`;
+}
+
+/* ============================== views: backlog ============================== */
+function sprintTotals(items){const t={todo:0,prog:0,done:0};items.forEach(i=>t[CAT[i.status]]+=i.points||0);return t}
+function viewBacklog(){
+  const p=curProj();
+  const sprints=S.sprints.filter(s=>s.project===p.key&&s.state!=='closed').sort((a,b)=>(a.state==='active'?-1:0)-(b.state==='active'?-1:0)||(a.id>b.id?1:-1));
+  const epics=S.issues.filter(i=>i.project===p.key&&i.type==='Epic');
+  const base=S.issues.filter(i=>i.project===p.key&&i.type!=='Epic'&&i.type!=='Sub-task'&&(!ui.blEpic||i.epic===ui.blEpic||(ui.blEpic==='none'&&!i.epic)));
+  const hasActive=sprints.some(s=>s.state==='active');
+  const rows=items=>items.map(i=>`<div class="bl-row ${ui.blSel.has(i.key)?'sel':''}" draggable="true" data-key="${i.key}" data-open="${i.key}">${ti(i.type)}<span class="key ${i.status==='Done'?'done-key':''}">${i.key}</span><span class="sum">${esc(i.summary)}</span>${i.epic?epicChip(i.epic):''}${i.labels.slice(0,1).map(l=>`<span class="chip">${esc(l)}</span>`).join('')}${lz(i.status)}${pri(i.priority)}<span class="pts" title="Story points">${i.points??'-'}</span>${av(i.assignee,'sm')}</div>`).join('');
+  const section=(s)=>{
+    const items=base.filter(i=>s?i.sprint===s.id:!i.sprint||sprintOf(i.sprint)?.state==='closed'&&i.status!=='Done').filter(i=>s||i.status!=='Done'||!i.sprint).sort((a,b)=>a.rank-b.rank);
+    const t=sprintTotals(items);const id=s?s.id:'backlog';
+    return `<div class="sprint"><div class="sprint-h">
+      <span data-act="lane-toggle" data-id="bl-${id}" style="cursor:pointer">${ui.collapsed['bl-'+id]?'&#9656;':'&#9662;'}</span>
+      <b>${s?esc(s.name):'Backlog'}</b>
+      ${s&&s.state==='active'?'<span class="lozenge lz-prog">Active</span>':''}
+      <span class="muted small">${s&&s.start?fmtShort(s.start)+' &ndash; '+fmtShort(s.end):''} (${items.length} issues)</span>
+      ${s&&s.goal?`<span class="small muted" title="Sprint goal">&middot; ${esc(s.goal)}</span>`:''}
+      <span class="spacer"></span>
+      <span class="pts" title="To do points" style="background:#dfe1e6">${t.todo}</span><span class="pts" title="In progress points" style="background:#cce0ff;color:#0055cc">${t.prog}</span><span class="pts" title="Done points" style="background:#baf3db;color:#216e4e">${t.done}</span>
+      ${s?(s.state==='active'?`<button class="btn sm" data-act="complete-sprint" data-id="${s.id}">Complete sprint</button>`:`<button class="btn sm ${hasActive?'':'primary'}" data-act="start-sprint" data-id="${s.id}" ${hasActive?'disabled title="Another sprint is already active"':''}>Start sprint</button>`):`<button class="btn sm" data-act="create-sprint">Create sprint</button>`}
+      ${s?`<div class="dropdown"><button class="btn sm ghost" data-act="menu">&middot;&middot;&middot;</button><div class="menu hidden"><button data-act="edit-sprint" data-id="${s.id}">Edit sprint</button>${s.state!=='active'?`<button data-act="delete-sprint" data-id="${s.id}">Delete sprint</button>`:''}</div></div>`:''}
+    </div>
+    ${ui.collapsed['bl-'+id]?'':`<div class="sprint-list" data-sprint="${s?s.id:''}">${items.length?rows(items):`<div class="empty-drop">${s?'Plan a sprint by dragging issues here.':'Your backlog is empty.'}</div>`}</div>
+    <input class="inline-create hidden" data-sprint="${s?s.id:''}" placeholder="What needs to be done? (Enter to create; prefix with bug: / story:)">
+    <button class="btn ghost sm" data-act="inline-create" style="margin-top:4px">+ Create issue</button>`}
+    </div>`;
+  };
+  const selBar=ui.blSel.size?`<div class="bulkbar"><b>${ui.blSel.size} selected</b><span>Move to</span><select data-act="bl-move"><option value="">Choose...</option>${sprints.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="__backlog">Backlog</option></select><button class="btn sm" data-act="bl-clear">Clear</button></div>`:'';
+  return `<div class="crumbs">Projects / ${esc(p.name)}</div><div class="row"><h1>Backlog</h1><span class="spacer"></span><input class="txt" id="blSearch" placeholder="Filter backlog" style="width:200px" value="${esc(ui.blText||'')}"></div>
+  <p class="small muted" style="margin:4px 0 12px">Drag issues to reorder or move between sprints. Ctrl/Cmd-click to multi-select.</p>
+  ${selBar}
+  <div class="bl-wrap">
+    <div class="epics-panel"><div class="row" style="padding:4px 8px 8px"><b>Epics</b><span class="spacer"></span><button class="btn sm ghost" data-act="create-epic" title="Create epic">+</button></div>
+      <div class="ep ${!ui.blEpic?'sel':''}" data-act="bl-epic" data-id="">All issues</div>
+      ${epics.map(e=>{const ch=epicChildren(e.key);const tot=ch.length||1;const d=ch.filter(c=>c.status==='Done').length,pr=ch.filter(c=>CAT[c.status]==='prog').length;
+        return `<div class="ep ${ui.blEpic===e.key?'sel':''}" data-act="bl-epic" data-id="${e.key}"><div class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:${e.color}"></span><b class="small" style="flex:1">${esc(e.summary)}</b><a class="small" data-open="${e.key}">${e.key}</a></div>
+        <div class="bar"><i style="width:${d/tot*100}%;background:#22a06b"></i><i style="width:${pr/tot*100}%;background:#1d7afc"></i></div><div class="small muted" style="margin-top:2px">${d}/${ch.length} done${e.due?' &middot; due '+fmtShort(e.due):''}</div></div>`}).join('')}
+      <div class="ep ${ui.blEpic==='none'?'sel':''}" data-act="bl-epic" data-id="none">Issues without epic</div>
+    </div>
+    <div style="flex:1;min-width:0">${sprints.map(section).join('')}${section(null)}</div>
+  </div>`;
+}
+
+/* ============================== views: issues / JQL ============================== */
+let lastResults=[];
+function viewIssues(){
+  const jql=route.jql??('project = '+S.project+' ORDER BY updated DESC');
+  let res=[],err=null;
+  try{res=runJQL(jql)}catch(e){
+    // fallback to free text search
+    if(!/[=~<>]|\b(AND|OR|IN|ORDER)\b/i.test(jql)){try{res=runJQL('text ~ "'+jql.replace(/"/g,'')+'"')}catch(e2){err=e2.message}}else err=e.message}
+  if(ui.issuesSort){const {f,dir}=ui.issuesSort;res=[...res].sort((a,b)=>{const x=sortKey(f,a),y=sortKey(f,b);return x<y?-dir:x>y?dir:0})}
+  lastResults=res;
+  for(const k of [...ui.issuesSel])if(!res.some(i=>i.key===k))ui.issuesSel.delete(k);
+  const cols=[['type','T'],['key','Key'],['summary','Summary'],['status','Status'],['priority','P'],['assignee','Assignee'],['sprint','Sprint'],['points','Pts'],['updated','Updated'],['due','Due']];
+  const arrow=f=>ui.issuesSort?.f===f?(ui.issuesSort.dir>0?' &#9650;':' &#9660;'):'';
+  const saved=S.filters.find(f=>f.jql===jql);
+  const sel=ui.issuesSel.size;
+  return `<div class="crumbs">Filters</div><div class="row"><h1>${saved?esc(saved.name):'Search issues'}</h1><span class="spacer"></span>
+    <div class="dropdown"><button class="btn" data-act="menu">Saved filters &#9662;</button><div class="menu hidden">${S.filters.map(f=>`<a href="#/issues?jql=${encodeURIComponent(f.jql)}">${esc(f.name)}</a>`).join('')}</div></div>
+    ${saved?`<button class="btn" data-act="delete-filter" data-id="${saved.id}">Delete filter</button>`:`<button class="btn" data-act="save-filter">Save filter</button>`}
+    <button class="btn" data-act="export-csv">Export CSV</button></div>
+  <form class="jql" id="jqlForm"><input class="txt" id="jqlInput" value="${esc(jql)}" spellcheck="false" placeholder='e.g. project = WEB AND status != Done AND assignee = currentUser() ORDER BY priority DESC'><button class="btn primary">Search</button><button type="button" class="btn ghost" data-act="jql-help">Syntax</button></form>
+  ${err?`<div class="jql-err">&#9888; ${esc(err)}</div>`:''}
+  <div id="jqlHelp" class="panel small hidden" style="margin-bottom:12px">
+    <b>Fields:</b> project, key, type, status, statusCategory, priority, assignee, reporter, labels, sprint, epic, parent, points, created, updated, due, resolved, summary, description, comment, text, watcher, flagged<br>
+    <b>Operators:</b> = != ~ !~ &gt; &lt; &gt;= &lt;= IN (..) NOT IN (..) IS EMPTY, IS NOT EMPTY &middot; combine with AND / OR / NOT and parentheses<br>
+    <b>Functions:</b> currentUser(), openSprints(), closedSprints(), now(), startOfDay(), startOfWeek() &middot; relative dates: -7d, -2w, -12h &middot; <b>ORDER BY</b> field ASC|DESC, ...<br>
+    <b>Examples:</b> <a data-jql='type = Bug AND priority >= High AND status != Done'>open high bugs</a> &middot; <a data-jql='sprint in openSprints() AND assignee IS EMPTY'>unassigned in sprint</a> &middot; <a data-jql='labels in (a11y, security) ORDER BY priority DESC'>a11y or security</a> &middot; <a data-jql='resolved >= -7d ORDER BY resolved DESC'>resolved this week</a> &middot; <a data-jql='text ~ "checkout" AND points >= 5'>big checkout work</a>
+  </div>
+  ${sel?`<div class="bulkbar"><b>${sel} selected</b>
+    <select data-bulk="status"><option value="">Transition...</option>${STATUSES.map(s=>`<option>${s}</option>`).join('')}</select>
+    <select data-bulk="assignee"><option value="">Assign...</option><option value="__none">Unassigned</option>${S.users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+    <select data-bulk="priority"><option value="">Priority...</option>${PRIORITIES.map(s=>`<option>${s}</option>`).join('')}</select>
+    <select data-bulk="sprint"><option value="">Sprint...</option><option value="__none">Backlog</option>${S.sprints.filter(s=>s.state!=='closed').map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+    <input data-bulk="label" placeholder="+ label" style="background:#2c3e5d;color:#fff;border:none;border-radius:3px;padding:4px 6px;width:90px">
+    <span class="spacer"></span><button class="btn sm danger" data-act="bulk-delete">Delete</button><button class="btn sm" data-act="bulk-clear">Clear</button></div>`:''}
+  <div class="small muted" style="margin-bottom:6px">${res.length} issue${res.length===1?'':'s'}</div>
+  <table class="grid"><thead><tr><th style="width:28px"><input type="checkbox" id="selAll" ${sel&&sel===res.length?'checked':''}></th>${cols.map(([f,l])=>`<th data-sort="${f}">${l}${arrow(f)}</th>`).join('')}</tr></thead><tbody>
+  ${res.slice(0,500).map(i=>`<tr class="${ui.issuesSel.has(i.key)?'sel':''}"><td><input type="checkbox" data-sel="${i.key}" ${ui.issuesSel.has(i.key)?'checked':''}></td><td>${ti(i.type)}</td><td><a data-open="${i.key}" class="${i.status==='Done'?'done-key':''}">${i.key}</a></td>
+    <td data-open="${i.key}" style="cursor:pointer;max-width:420px">${i.parent?`<span class="muted small">${i.parent} / </span>`:''}${esc(i.summary)} ${i.labels.map(l=>`<span class="chip">${esc(l)}</span>`).join(' ')}</td>
+    <td>${lz(i.status)}</td><td>${pri(i.priority)}</td><td><span class="row" style="gap:6px;flex-wrap:nowrap">${av(i.assignee,'sm')}<span class="small">${esc(user(i.assignee)?.name||'Unassigned')}</span></span></td>
+    <td class="small">${esc(sprintOf(i.sprint)?.name||'')}</td><td>${i.points??''}</td><td class="small muted" title="${new Date(i.updated).toLocaleString()}">${ago(i.updated)}</td><td class="small">${fmtShort(i.due)}</td></tr>`).join('')}
+  </tbody></table>${!res.length&&!err?'<p class="muted">No issues match this query.</p>':''}`;
+}
+
+/* ============================== views: reports ============================== */
+function chartBurndown(sp){
+  if(!sp)return '<p class="muted">No active sprint.</p>';
+  const items=S.issues.filter(i=>i.sprint===sp.id&&i.type!=='Sub-task');
+  const total=items.reduce((a,i)=>a+(i.points||0),0);
+  const days=Math.round((sp.end-sp.start)/DAY);const W=520,H=240,P={l:36,r:10,t:10,b:28};
+  const x=d=>P.l+(W-P.l-P.r)*d/days,y=v=>P.t+(H-P.t-P.b)*(1-v/(Math.max(total,1)));
+  const today=Math.min(days,Math.floor((Date.now()-sp.start)/DAY));
+  const remAt=t=>items.reduce((a,i)=>{const da=doneAt(i);return a+((da&&da<t)?0:(i.points||0))},0);
+  const nowD=Math.min(days,(Date.now()-sp.start)/DAY);const pts=[[0,remAt(sp.start)]];for(let d=1;d<=Math.floor(nowD);d++)pts.push([d,remAt(sp.start+d*DAY)]);pts.push([nowD,remAt(Date.now())]);
+  let g='';for(let v=0;v<=total;v+=Math.max(1,Math.ceil(total/5))){g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#f1f2f4"/><text x="${P.l-6}" y="${y(v)+4}" font-size="10" fill="#626f86" text-anchor="end">${v}</text>`}
+  for(let d=0;d<=days;d+=2)g+=`<text x="${x(d)}" y="${H-10}" font-size="10" fill="#626f86" text-anchor="middle">${fmtShort(sp.start+d*DAY)}</text>`;
+  const path=pts.map(([d,v],k)=>k?'L'+x(d)+','+y(pts[k-1][1])+' L'+x(d)+','+y(v):'M'+x(d)+','+y(v)).join(' ');
+  const remaining=pts.length?pts[pts.length-1][1]:total;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<line x1="${x(0)}" y1="${y(total)}" x2="${x(days)}" y2="${y(0)}" stroke="#8590a2" stroke-dasharray="4 4"/><path d="${path}" fill="none" stroke="#e2483d" stroke-width="2"/>
+  <line x1="${x(nowD)}" x2="${x(nowD)}" y1="${P.t}" y2="${H-P.b}" stroke="#0c66e4" stroke-dasharray="2 3"/>${pts.map(([d,v])=>`<circle cx="${x(d)}" cy="${y(v)}" r="2.5" fill="#e2483d"><title>${fmtShort(sp.start+d*DAY)}: ${v} pts remaining</title></circle>`).join('')}</svg>
+  <div class="legend"><span><i style="background:#e2483d"></i>Remaining (${remaining} of ${total} pts)</span><span><i style="background:#8590a2"></i>Guideline</span><span><i style="background:#0c66e4"></i>Today</span></div>`;
+}
+function chartVelocity(pk){
+  const sps=S.sprints.filter(s=>s.project===pk&&s.state==='closed').slice(-6);
+  if(!sps.length)return '<p class="muted">Complete a sprint to see velocity.</p>';
+  const max=Math.max(...sps.map(s=>Math.max(s.committed||0,s.completed||0)),1);const W=520,H=220,P={l:30,b:30,t:10};
+  const bw=(W-P.l)/sps.length;const y=v=>P.t+(H-P.t-P.b)*(1-v/max);
+  const avg=Math.round(sps.reduce((a,s)=>a+(s.completed||0),0)/sps.length);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${sps.map((s,k)=>{const x0=P.l+k*bw+bw*.15,w=bw*.33;return `<rect x="${x0}" y="${y(s.committed||0)}" width="${w}" height="${H-P.b-y(s.committed||0)}" fill="#c1c7d0" rx="2"><title>Committed: ${s.committed}</title></rect><rect x="${x0+w+3}" y="${y(s.completed||0)}" width="${w}" height="${H-P.b-y(s.completed||0)}" fill="#22a06b" rx="2"><title>Completed: ${s.completed}</title></rect>
+  <text x="${x0+w}" y="${H-12}" font-size="10" text-anchor="middle" fill="#626f86">${esc(s.name.replace(pk+' ',''))}</text><text x="${x0+w*1.5+3}" y="${y(s.completed||0)-4}" font-size="10" text-anchor="middle" fill="#216e4e">${s.completed}</text>`}).join('')}
+  <line x1="${P.l}" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="#0c66e4" stroke-dasharray="4 3"/><text x="${W-4}" y="${y(avg)-4}" font-size="10" text-anchor="end" fill="#0c66e4">avg ${avg}</text></svg>
+  <div class="legend"><span><i style="background:#c1c7d0"></i>Commitment</span><span><i style="background:#22a06b"></i>Completed</span><span><i style="background:#0c66e4"></i>Average velocity</span></div>`;
+}
+function chartCreatedResolved(pk){
+  const days=30,W=520,H=200,P={l:30,b:26,t:10,r:8};const now=startOfDay(Date.now());
+  const items=S.issues.filter(i=>i.project===pk);const c=[],r=[];
+  for(let d=days-1;d>=0;d--){const s=now-d*DAY,e=s+DAY;c.push(items.filter(i=>i.created>=s&&i.created<e).length);r.push(items.filter(i=>{const t=doneAt(i);return t&&t>=s&&t<e}).length)}
+  const cum=a=>{let s=0;return a.map(v=>s+=v)};const cc=cum(c),rc=cum(r);const max=Math.max(...cc,...rc,1);
+  const x=k=>P.l+(W-P.l-P.r)*k/(days-1),y=v=>P.t+(H-P.t-P.b)*(1-v/max);
+  const line=(a,col)=>`<path d="${a.map((v,k)=>(k?'L':'M')+x(k)+','+y(v)).join(' ')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  let g='';for(let k=0;k<days;k+=7)g+=`<text x="${x(k)}" y="${H-8}" font-size="10" fill="#626f86" text-anchor="middle">${fmtShort(now-(days-1-k)*DAY)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<text x="${P.l-6}" y="${y(max)+4}" font-size="10" fill="#626f86" text-anchor="end">${max}</text>${line(cc,'#e2483d')}${line(rc,'#22a06b')}</svg>
+  <div class="legend"><span><i style="background:#e2483d"></i>Created (${cc[days-1]})</span><span><i style="background:#22a06b"></i>Resolved (${rc[days-1]})</span><span>last 30 days, cumulative</span></div>`;
+}
+function chartWorkload(pk){
+  const sp=S.sprints.find(s=>s.project===pk&&s.state==='active');const items=S.issues.filter(i=>i.project===pk&&i.status!=='Done'&&i.type!=='Epic'&&(!sp||i.sprint===sp.id));
+  const by={};items.forEach(i=>{const a=i.assignee||'none';by[a]=by[a]||{todo:0,prog:0,n:0};by[a][CAT[i.status]]+=i.points||0;by[a].n++});
+  const rows=Object.entries(by).sort((a,b)=>(b[1].todo+b[1].prog)-(a[1].todo+a[1].prog));const max=Math.max(...rows.map(r=>r[1].todo+r[1].prog),1);
+  return rows.map(([u,v])=>`<div class="row" style="margin:6px 0;flex-wrap:nowrap">${av(u==='none'?null:u,'sm')}<span class="small" style="width:110px">${esc(user(u)?.name||'Unassigned')}</span><div style="flex:1;display:flex;height:16px;border-radius:3px;overflow:hidden;background:#f1f2f4"><i style="width:${v.prog/max*100}%;background:#1d7afc" title="In progress: ${v.prog} pts"></i><i style="width:${v.todo/max*100}%;background:#8590a2" title="To do: ${v.todo} pts"></i></div><span class="small muted" style="width:70px;text-align:right">${v.todo+v.prog} pts / ${v.n}</span></div>`).join('')+
+  `<div class="legend"><span><i style="background:#1d7afc"></i>In progress</span><span><i style="background:#8590a2"></i>To do</span><span>${sp?'Active sprint':'All open'} &middot; story points</span></div>`;
+}
+function donut(pk){
+  const items=S.issues.filter(i=>i.project===pk&&i.type!=='Epic');const by={};items.forEach(i=>by[i.type]=(by[i.type]||0)+1);
+  const tot=items.length;let a=0;const R=60,C=80;
+  const arcs=Object.entries(by).map(([t,n])=>{const a0=a,a1=a+n/tot*Math.PI*2;a=a1;const lg=a1-a0>Math.PI?1:0;const p=(ang)=>[C+R*Math.sin(ang),C-R*Math.cos(ang)];const [x0,y0]=p(a0),[x1,y1]=p(a1);
+    return `<path d="M${x0},${y0} A${R},${R} 0 ${lg} 1 ${x1},${y1}" stroke="${TYPES[t].color}" stroke-width="22" fill="none"><title>${t}: ${n}</title></path>`}).join('');
+  return `<div class="row"><svg viewBox="0 0 160 160" width="160">${arcs}<text x="80" y="86" text-anchor="middle" font-size="20" font-weight="700" fill="#172b4d">${tot}</text></svg><div>${Object.entries(by).map(([t,n])=>`<div class="row small" style="margin:4px 0">${ti(t)} ${t}: <b>${n}</b> <span class="muted">(${Math.round(n/tot*100)}%)</span></div>`).join('')}</div></div>`;
+}
+function viewReports(){
+  const p=curProj();const sp=S.sprints.find(s=>s.project===p.key&&s.state==='active');
+  const items=S.issues.filter(i=>i.project===p.key);
+  const cycle=items.map(i=>{const d=doneAt(i);const st=i.history.find(h=>h.field==='status'&&h.to==='In Progress');return d&&st?(d-st.at)/DAY:null}).filter(x=>x!=null&&x>0);
+  const avgCycle=cycle.length?(cycle.reduce((a,b)=>a+b,0)/cycle.length).toFixed(1):'-';
+  const openBugs=items.filter(i=>i.type==='Bug'&&i.status!=='Done').length;
+  return `<div class="crumbs">Projects / ${esc(p.name)}</div><div class="row"><h1>Reports</h1><span class="spacer"></span><select class="txt" id="reportProj">${S.projects.map(x=>`<option value="${x.key}" ${x.key===p.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div class="stat-row">
+    <div class="stat"><div class="n">${items.filter(i=>i.status!=='Done'&&i.type!=='Epic').length}</div><div class="l">Open issues</div></div>
+    <div class="stat"><div class="n" style="color:${openBugs>5?'var(--red)':'inherit'}">${openBugs}</div><div class="l">Open bugs</div></div>
+    <div class="stat"><div class="n">${avgCycle}<span class="small muted"> days</span></div><div class="l">Avg cycle time (In Progress &rarr; Done)</div></div>
+    <div class="stat"><div class="n">${sp?Math.round(S.issues.filter(i=>i.sprint===sp.id&&i.status==='Done'&&i.type!=='Sub-task').reduce((a,i)=>a+(i.points||0),0)/(sp.committed||1)*100):0}%</div><div class="l">Sprint progress (points)</div></div>
+  </div>
+  <div class="cards">
+    <div class="panel"><h3>Sprint burndown</h3><div class="small muted" style="margin-bottom:8px">${sp?esc(sp.name):''}</div>${chartBurndown(sp)}</div>
+    <div class="panel"><h3>Velocity</h3><div class="small muted" style="margin-bottom:8px">Last ${Math.min(6,S.sprints.filter(s=>s.project===p.key&&s.state==='closed').length)} completed sprints</div>${chartVelocity(p.key)}</div>
+    <div class="panel"><h3>Created vs resolved</h3>${chartCreatedResolved(p.key)}</div>
+    <div class="panel"><h3>Workload by assignee</h3>${chartWorkload(p.key)}</div>
+    <div class="panel"><h3>Issues by type</h3>${donut(p.key)}</div>
+    <div class="panel"><h3>Epic progress</h3>${S.issues.filter(i=>i.project===p.key&&i.type==='Epic').map(e=>{const ch=epicChildren(e.key);const pts=ch.reduce((a,c)=>a+(c.points||0),0)||1;const dp=ch.filter(c=>c.status==='Done').reduce((a,c)=>a+(c.points||0),0);
+      return `<div style="margin:10px 0"><div class="row small"><a data-open="${e.key}">${esc(e.summary)}</a><span class="spacer"></span><span class="muted">${dp}/${pts} pts &middot; ${Math.round(dp/pts*100)}%</span></div><div class="bar" style="height:8px"><i style="width:${dp/pts*100}%;background:${e.color}"></i></div></div>`}).join('')}</div>
+  </div>`;
+}
+
+/* ============================== views: roadmap ============================== */
+function viewRoadmap(){
+  const p=curProj();const epics=S.issues.filter(i=>i.project===p.key&&i.type==='Epic').sort((a,b)=>(a.startDate||0)-(b.startDate||0));
+  const now=Date.now();const start=new Date(now-60*DAY);start.setDate(1);const t0=start.getTime();const end=new Date(now+120*DAY);end.setDate(1);const t1=end.getTime();
+  const pxPerDay=7;const xp=t=>(t-t0)/DAY*pxPerDay;const W=xp(t1);
+  const months=[];const d=new Date(t0);while(d.getTime()<t1){months.push(d.getTime());d.setMonth(d.getMonth()+1)}
+  const sps=S.sprints.filter(s=>s.project===p.key&&s.start);
+  return `<div class="crumbs">Projects / ${esc(p.name)}</div><div class="row"><h1>Timeline</h1><span class="spacer"></span><button class="btn" data-act="create-epic">+ Create epic</button></div>
+  <p class="small muted">Drag bars to reschedule an epic; drag either edge to change its start or due date. Progress shading reflects completed child issues.</p>
+  <div class="rm"><div class="rm-grid">
+    <div class="rm-left"><div class="rm-cell rm-head">Epic</div><div class="rm-cell rm-head small" style="height:26px">Sprints</div>
+      ${epics.map(e=>{const ch=epicChildren(e.key);return `<div class="rm-cell">${ti('Epic')}<a data-open="${e.key}" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.summary)}</a><span class="small muted">${ch.filter(c=>c.status==='Done').length}/${ch.length}</span></div>`}).join('')}
+    </div>
+    <div class="rm-right" style="width:${W}px">
+      ${months.map(m=>`<div class="rm-month" style="left:${xp(m)}px">${new Date(m).toLocaleDateString(undefined,{month:'short',year:'2-digit'})}</div><div class="rm-vline" style="left:${xp(m)}px"></div>`).join('')}
+      <div class="rm-today" style="left:${xp(now)}px"><span>Today</span></div>
+      <div style="position:absolute;top:36px;height:26px;left:0;right:0;border-bottom:1px solid var(--border)">${sps.map(s=>`<div title="${esc(s.name)}" style="position:absolute;top:4px;height:18px;left:${xp(s.start)}px;width:${xp(s.end)-xp(s.start)-2}px;background:${s.state==='active'?'#cce0ff':'#f1f2f4'};border-radius:3px;font-size:10px;padding:2px 4px;overflow:hidden;white-space:nowrap;color:#44546f">${esc(s.name.replace(p.key+' ',''))}</div>`).join('')}</div>
+      ${epics.map((e,k)=>{const ch=epicChildren(e.key);const pct=ch.length?ch.filter(c=>c.status==='Done').length/ch.length*100:0;const s=e.startDate||startOfDay(now),en=e.due||s+30*DAY;
+        return `<div class="rm-bar" data-epic="${e.key}" style="top:${62+k*44+10}px;left:${xp(s)}px;width:${Math.max(20,xp(en)-xp(s))}px;background:${e.color}" title="${esc(e.summary)}: ${fmtDate(s)} - ${fmtDate(en)}"><div class="prog" style="width:${pct}%"></div><span style="position:relative">${Math.round(pct)}%</span><div class="h l"></div><div class="h r"></div></div>`}).join('')}
+      <div style="height:${26+epics.length*44}px"></div>
+    </div>
+  </div></div>`;
+}
+
+/* ============================== views: settings ============================== */
+function viewSettings(){
+  const p=curProj();
+  return `<div class="crumbs">Projects / ${esc(p.name)}</div><h1>Project settings</h1>
+  <div class="cards">
+    <div class="panel form"><h3>Details</h3>
+      <div class="fr"><label>Name</label><input class="txt" id="setName" value="${esc(p.name)}"></div>
+      <div class="fr"><label>Key</label><input class="txt" value="${p.key}" disabled></div>
+      <div class="fr"><label>Project lead</label><select class="txt" id="setLead">${S.users.map(u=>`<option value="${u.id}" ${u.id===p.lead?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div>
+      <div class="two"><div class="fr"><label>WIP limit: In Progress</label><input class="txt" type="number" min="0" id="wipProg" value="${p.wip?.['In Progress']||''}"></div><div class="fr"><label>WIP limit: In Review</label><input class="txt" type="number" min="0" id="wipRev" value="${p.wip?.['In Review']||''}"></div></div>
+      <button class="btn primary" data-act="save-settings">Save</button>
+    </div>
+    <div class="panel"><h3>People</h3>${S.users.map(u=>`<div class="row" style="margin:8px 0">${av(u.id)} ${esc(u.name)} <span class="spacer"></span><span class="small muted">${S.issues.filter(i=>i.assignee===u.id&&i.status!=='Done').length} open</span></div>`).join('')}
+      <div class="row" style="margin-top:12px"><input class="txt" id="newUser" placeholder="Full name" style="flex:1"><button class="btn" data-act="add-user">Add person</button></div></div>
+    <div class="panel"><h3>New project</h3><div class="form"><div class="two"><div class="fr"><label>Name</label><input class="txt" id="npName" placeholder="Data Platform"></div><div class="fr"><label>Key</label><input class="txt" id="npKey" placeholder="DATA" maxlength="6"></div></div><button class="btn" data-act="add-project">Create project</button></div></div>
+    <div class="panel"><h3>Data</h3><p class="small muted">All data is stored in this browser (localStorage). ${S.issues.length} issues, ${S.sprints.length} sprints.</p>
+      <div class="row"><button class="btn" data-act="export-json">Export JSON</button><button class="btn" data-act="import-json">Import JSON</button><button class="btn danger" data-act="reset">Reset to sample data</button></div></div>
+  </div>`;
+}
+
+/* ============================== modals ============================== */
+let currentModal=null,openKey=null;
+function showModal(html,cls='',kind='generic'){currentModal=kind;$('#modalRoot').innerHTML=`<div class="overlay" data-act="overlay"><div class="modal ${cls}">${html}</div></div>`;const f=$('#modalRoot [autofocus]');if(f)f.focus()}
+function closeModal(){
+  if(currentModal==='issue'&&location.hash.startsWith('#/browse/')){history.replaceState(null,'',prevHash||('#/'+S.project+'/board'))}
+  currentModal=null;openKey=null;ui.editingDesc=false;$('#modalRoot').innerHTML='';
+}
+let prevHash='';
+function openIssue(key,{noHash}={}){
+  if(!issue(key))return toast('Issue '+key+' not found');
+  if(!location.hash.startsWith('#/browse/'))prevHash=location.hash;
+  openKey=key;currentModal='issue';ui.editingDesc=false;
+  if(!noHash)history.replaceState(null,'','#/browse/'+key);
+  renderIssueModal();
+}
+function renderIssueModal(){
+  const i=issue(openKey);if(!i)return;const p=proj(i.project);
+  const scroll=$('#modalRoot .overlay')?.scrollTop||0;
+  const subs=childrenOf(i.key),kids=i.type==='Epic'?epicChildren(i.key):[];
+  const sel=(field,opts,val)=>`<select data-field="${field}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val??'')?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const userOpts=[['','Unassigned'],...S.users.map(u=>[u.id,u.name])];
+  const sprintOpts=[['','Backlog'],...S.sprints.filter(s=>s.project===i.project&&(s.state!=='closed'||s.id===i.sprint)).map(s=>[s.id,s.name+(s.state==='active'?' (active)':s.state==='closed'?' (closed)':'')])];
+  const epicOpts=[['','None'],...S.issues.filter(e=>e.type==='Epic'&&e.project===i.project).map(e=>[e.key,e.summary])];
+  const activity=[...i.comments.map(c=>({k:'c',at:c.at,c})),...i.history.map(h=>({k:'h',at:h.at,h}))].sort((a,b)=>b.at-a.at);
+  const shown=ui.tab==='comments'?activity.filter(a=>a.k==='c'):ui.tab==='history'?activity.filter(a=>a.k==='h'):activity;
+  const subList=(list,label)=>`<div class="sec-t">${label} <span class="muted small">${list.filter(s=>s.status==='Done').length}/${list.length} done</span><span class="spacer"></span>${i.type!=='Epic'?'<button class="btn sm ghost" data-act="add-subtask">+ Add</button>':''}</div>
+    ${list.length?`<div class="bar" style="height:6px;margin:0 0 8px"><i style="width:${list.filter(s=>s.status==='Done').length/list.length*100}%;background:#22a06b"></i></div>`:''}
+    <div>${list.map(s=>`<div class="subrow" data-open="${s.key}">${ti(s.type)}<span class="key ${s.status==='Done'?'done-key':''}">${s.key}</span><span style="flex:1">${esc(s.summary)}</span>${pri(s.priority)}${av(s.assignee,'sm')}${lz(s.status)}</div>`).join('')}</div>
+    <input class="txt hidden" id="subInput" placeholder="Sub-task summary, then Enter" style="width:100%;margin-top:6px">`;
+  const watching=i.watchers.includes(S.me);
+  showModal(`
+  <div class="modal-h">
+    <span class="small muted">${esc(p.name)} /</span>${i.epic?`${epicChip(i.epic)}<span class="muted">/</span>`:''}${i.parent?`<a data-open="${i.parent}" class="small">${i.parent}</a><span class="muted">/</span>`:''}${ti(i.type)}<a class="small" data-act="copy-link">${i.key}</a>
+    <span class="spacer"></span>
+    <button class="btn sm ghost" data-act="watch" title="${watching?'Stop watching':'Watch'}">${watching?'&#128065; Watching':'&#128065; Watch'} (${i.watchers.length})</button>
+    <button class="btn sm ghost" data-act="flag">${i.flagged?'&#9873; Flagged':'&#9872; Flag'}</button>
+    <div class="dropdown"><button class="btn sm ghost" data-act="menu">&middot;&middot;&middot;</button><div class="menu hidden"><button data-act="clone">Clone</button><button data-act="convert">Change type...</button><button data-act="copy-link">Copy link</button><button data-act="delete-issue" style="color:var(--red)">Delete</button></div></div>
+    <button class="btn sm ghost" data-act="close" title="Close (Esc)">&#10005;</button>
+  </div>
+  <div class="modal-b det">
+    <div>
+      <div class="sumedit" data-act="edit-summary">${esc(i.summary)}</div>
+      <div class="sec-t">Description</div>
+      ${ui.editingDesc?`<textarea class="txt" id="descInput" style="min-height:160px">${esc(i.description)}</textarea><div class="row" style="margin-top:6px"><button class="btn primary sm" data-act="save-desc">Save</button><button class="btn sm ghost" data-act="cancel-desc">Cancel</button><span class="small muted">Supports **bold**, _italic_, \`code\`, lists, @mentions and issue keys</span></div>`
+        :`<div class="desc" data-act="edit-desc">${md(i.description)}</div>`}
+      ${i.type==='Epic'?subList(kids,'Child issues'):i.type!=='Sub-task'?subList(subs,'Sub-tasks'):''}
+      <div class="sec-t">Linked issues <span class="spacer"></span><button class="btn sm ghost" data-act="add-link">+ Link</button></div>
+      <div id="linkForm" class="row hidden" style="margin-bottom:8px"><select class="txt" id="linkType">${LINK_TYPES.map(t=>`<option>${t}</option>`).join('')}</select><input class="txt" id="linkKey" list="issueKeys" placeholder="Issue key, e.g. WEB-12" style="flex:1"><datalist id="issueKeys">${S.issues.filter(x=>x.key!==i.key).slice(0,300).map(x=>`<option value="${x.key}">${esc(x.summary)}</option>`).join('')}</datalist><button class="btn primary sm" data-act="save-link">Link</button></div>
+      ${i.links.length?Object.entries(i.links.reduce((g,l)=>{(g[l.type]=g[l.type]||[]).push(l);return g},{})).map(([t,ls])=>`<div class="small muted" style="margin:6px 0 4px">${esc(t)}</div><div>${ls.map(l=>{const o=issue(l.key);return o?`<div class="subrow" data-open="${o.key}">${ti(o.type)}<span class="key">${o.key}</span><span style="flex:1">${esc(o.summary)}</span>${lz(o.status)}<button class="btn sm ghost" data-act="unlink" data-key="${o.key}" data-type="${esc(t)}" title="Remove link">&#10005;</button></div>`:''}).join('')}</div>`).join(''):'<div class="small muted">No links.</div>'}
+      <div class="sec-t">Activity</div>
+      <div class="tabs">${['all','comments','history'].map(t=>`<button class="${ui.tab===t?'on':''}" data-act="tab" data-id="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+      ${ui.tab!=='history'?`<div class="cmt">${av(S.me,'lg')}<div style="flex:1"><textarea class="txt" id="cmtInput" placeholder="Add a comment... (Ctrl+Enter to save)" style="min-height:60px"></textarea><div class="row" style="margin-top:6px"><button class="btn primary sm" data-act="add-comment">Save</button><span class="small muted">Pro tip: press <span class="kbd">m</span> to comment</span></div></div></div>`:''}
+      ${shown.map(a=>a.k==='c'?`<div class="cmt">${av(a.c.author,'lg')}<div style="flex:1"><div><b>${esc(user(a.c.author)?.name||'Unknown')}</b> <span class="small muted" title="${new Date(a.c.at).toLocaleString()}">${ago(a.c.at)}${a.c.edited?' (edited)':''}</span></div>
+          <div class="cmt-body" id="cb-${a.c.id}">${inline(esc(a.c.body))}</div>${a.c.author===S.me?`<div class="small"><a data-act="edit-comment" data-id="${a.c.id}">Edit</a> &middot; <a data-act="delete-comment" data-id="${a.c.id}">Delete</a></div>`:''}</div></div>`
+        :`<div class="hist">${av(a.h.by,'sm')}<div><b>${esc(user(a.h.by)?.name||'Someone')}</b> changed <b>${esc(a.h.field)}</b> ${a.h.from?`<span class="chip">${esc(a.h.from)}</span> &rarr; `:''}<span class="chip">${esc(a.h.to||'None')}</span> <span class="small muted">${ago(a.h.at)}</span></div></div>`).join('')||'<div class="small muted">Nothing here yet.</div>'}
+    </div>
+    <div>
+      <div class="row" style="margin-bottom:12px">
+        <select class="status-btn st-${CAT[i.status]}" data-field="status">${STATUSES.map(s=>`<option ${s===i.status?'selected':''}>${s}</option>`).join('')}</select>
+        ${i.status!=='Done'?`<button class="btn sm" data-act="quick-transition">&rarr; ${STATUSES[STATUSES.indexOf(i.status)+1]}</button>`:''}
+      </div>
+      <div class="fields">
+        <div class="f"><label>Assignee</label><div>${sel('assignee',userOpts,i.assignee)}${i.assignee!==S.me?'<a class="small" data-act="assign-me">Assign to me</a>':''}</div></div>
+        <div class="f"><label>Reporter</label>${sel('reporter',S.users.map(u=>[u.id,u.name]),i.reporter)}</div>
+        <div class="f"><label>Priority</label><div class="row" style="flex-wrap:nowrap;gap:2px">${pri(i.priority)}${sel('priority',PRIORITIES.map(x=>[x,x]),i.priority)}</div></div>
+        <div class="f"><label>Type</label>${sel('type',Object.keys(TYPES).map(x=>[x,x]),i.type)}</div>
+        <div class="f"><label>Labels</label><div class="row" style="gap:4px">${i.labels.map(l=>`<span class="chip">${esc(l)}<span class="x" data-act="rm-label" data-id="${esc(l)}">&#10005;</span></span>`).join('')}<input id="labelInput" list="allLabels" placeholder="+ label" style="width:80px"><datalist id="allLabels">${[...new Set(S.issues.flatMap(x=>x.labels))].sort().map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div></div>
+        ${i.type!=='Sub-task'&&i.type!=='Epic'?`<div class="f"><label>Sprint</label>${sel('sprint',sprintOpts,i.sprint)}</div>
+        <div class="f"><label>Epic</label>${sel('epic',epicOpts,i.epic)}</div>`:''}
+        ${i.type!=='Epic'?`<div class="f"><label>Story points</label><input type="number" min="0" step="1" data-field="points" value="${i.points??''}" placeholder="None"></div>`:''}
+        ${i.type==='Epic'?`<div class="f"><label>Start date</label><input type="date" data-field="startDate" value="${isoDate(i.startDate)}"></div><div class="f"><label>Color</label><div class="row" style="gap:4px">${EPIC_COLORS.map(c=>`<span data-act="epic-color" data-id="${c}" style="width:18px;height:18px;border-radius:3px;background:${c};cursor:pointer;${i.color===c?'outline:2px solid #172b4d;outline-offset:1px':''}"></span>`).join('')}</div></div>`:''}
+        <div class="f"><label>Due date</label><input type="date" data-field="due" value="${isoDate(i.due)}" style="${i.due&&i.due<Date.now()&&i.status!=='Done'?'color:var(--red)':''}"></div>
+      </div>
+      <div class="small muted" style="margin-top:12px;line-height:1.8">Created ${fmtDate(i.created)} (${ago(i.created)})<br>Updated ${ago(i.updated)}${doneAt(i)?'<br>Resolved '+fmtDate(doneAt(i)):''}</div>
+    </div>
+  </div>`,'', 'issue');
+  $('#modalRoot .overlay').scrollTop=scroll;
+}
+
+function openCreate(defaults={}){
+  const p=curProj();const d=Object.assign({project:p.key,type:'Story',priority:'Medium',assignee:'',sprint:'',epic:'',parent:''},defaults);
+  const sprints=pk=>S.sprints.filter(s=>s.project===pk&&s.state!=='closed');
+  showModal(`<div class="modal-h"><h2 style="margin:0;font-size:20px">Create issue</h2><span class="spacer"></span><button class="btn sm ghost" data-act="close">&#10005;</button></div>
+  <form class="modal-b form" id="createForm">
+    <div class="two"><div class="fr"><label>Project</label><select class="txt" name="project">${S.projects.map(x=>`<option value="${x.key}" ${x.key===d.project?'selected':''}>${esc(x.name)} (${x.key})</option>`).join('')}</select></div>
+    <div class="fr"><label>Issue type</label><select class="txt" name="type">${Object.keys(TYPES).map(t=>`<option ${t===d.type?'selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="fr ${d.type==='Sub-task'?'':'hidden'}" id="parentRow"><label>Parent issue</label><input class="txt" name="parent" list="parentKeys" value="${esc(d.parent)}" placeholder="e.g. WEB-12"><datalist id="parentKeys">${S.issues.filter(i=>i.type!=='Sub-task'&&i.type!=='Epic').map(i=>`<option value="${i.key}">${esc(i.summary)}</option>`).join('')}</datalist></div>
+    <div class="fr"><label>Summary *</label><input class="txt" name="summary" required autofocus maxlength="255"></div>
+    <div class="fr"><label>Description</label><textarea class="txt" name="description" placeholder="Markdown-lite supported"></textarea></div>
+    <div class="two"><div class="fr"><label>Assignee</label><select class="txt" name="assignee"><option value="">Unassigned</option>${S.users.map(u=>`<option value="${u.id}" ${u.id===d.assignee?'selected':''}>${esc(u.name)}</option>`).join('')}</select></div>
+    <div class="fr"><label>Priority</label><select class="txt" name="priority">${PRIORITIES.map(x=>`<option ${x===d.priority?'selected':''}>${x}</option>`).join('')}</select></div></div>
+    <div class="two"><div class="fr"><label>Sprint</label><select class="txt" name="sprint"><option value="">Backlog</option>${sprints(d.project).map(s=>`<option value="${s.id}" ${s.id===d.sprint?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div class="fr"><label>Epic</label><select class="txt" name="epic"><option value="">None</option>${S.issues.filter(e=>e.type==='Epic'&&e.project===d.project).map(e=>`<option value="${e.key}" ${e.key===d.epic?'selected':''}>${esc(e.summary)}</option>`).join('')}</select></div></div>
+    <div class="two"><div class="fr"><label>Story points</label><input class="txt" type="number" min="0" name="points"></div><div class="fr"><label>Labels (comma separated)</label><input class="txt" name="labels" placeholder="frontend, a11y"></div></div>
+    <div class="fr"><label>Due date</label><input class="txt" type="date" name="due"></div>
+  </form>
+  <div class="modal-f"><label class="small" style="margin-right:auto"><input type="checkbox" id="createAnother"> Create another</label><button class="btn ghost" data-act="close">Cancel</button><button class="btn primary" data-act="submit-create">Create</button></div>`,'narrow','create');
+}
+function createIssue(o){
+  const key=nextKey(o.project);
+  const i=mk(Object.assign({key,reporter:S.me,created:Date.now(),rank:Math.max(0,...S.issues.map(x=>x.rank||0))+10},o));
+  if(i.type==='Epic'){i.color=EPIC_COLORS[S.issues.filter(x=>x.type==='Epic').length%EPIC_COLORS.length];i.startDate=i.startDate||startOfDay(Date.now());i.due=i.due||startOfDay(Date.now()+42*DAY);i.sprint=null}
+  if(i.parent){const par=issue(i.parent);if(par){i.sprint=par.sprint;i.project=par.project}}
+  i.watchers=[S.me];if(i.assignee&&i.assignee!==S.me)i.watchers.push(i.assignee);
+  i.history.push({at:Date.now(),by:S.me,field:'created',from:'',to:i.type});
+  S.issues.push(i);return i;
+}
+
+function sprintModal(sp,mode){
+  const p=curProj();
+  const dur=sp.start&&sp.end?Math.round((sp.end-sp.start)/DAY/7):2;
+  showModal(`<div class="modal-h"><h2 style="margin:0;font-size:20px">${mode==='start'?'Start sprint':'Edit sprint'}</h2></div>
+  <div class="modal-b form">
+    ${mode==='start'?`<p class="small muted">${S.issues.filter(i=>i.sprint===sp.id&&i.type!=='Sub-task').length} issues will be included in this sprint (${S.issues.filter(i=>i.sprint===sp.id&&i.type!=='Sub-task').reduce((a,i)=>a+(i.points||0),0)} points).</p>`:''}
+    <div class="fr"><label>Sprint name</label><input class="txt" id="spName" value="${esc(sp.name)}"></div>
+    <div class="two"><div class="fr"><label>Duration</label><select class="txt" id="spDur">${[1,2,3,4].map(w=>`<option value="${w}" ${w===dur?'selected':''}>${w} week${w>1?'s':''}</option>`).join('')}</select></div>
+    <div class="fr"><label>Start date</label><input type="date" class="txt" id="spStart" value="${isoDate(sp.start||Date.now())}"></div></div>
+    <div class="fr"><label>Sprint goal</label><textarea class="txt" id="spGoal" style="min-height:60px">${esc(sp.goal||'')}</textarea></div>
+  </div><div class="modal-f"><button class="btn ghost" data-act="close">Cancel</button><button class="btn primary" data-act="${mode==='start'?'confirm-start':'confirm-edit'}" data-id="${sp.id}">${mode==='start'?'Start':'Update'}</button></div>`,'narrow','sprint');
+}
+function completeModal(sp){
+  const items=S.issues.filter(i=>i.sprint===sp.id&&i.type!=='Sub-task');const open=items.filter(i=>i.status!=='Done');
+  const next=S.sprints.filter(s=>s.project===sp.project&&s.state==='future');
+  showModal(`<div class="modal-h"><h2 style="margin:0;font-size:20px">Complete ${esc(sp.name)}</h2></div>
+  <div class="modal-b form"><p>This sprint contains <b>${items.length-open.length} completed issues</b> and <b>${open.length} open issues</b>.</p>
+  ${open.length?`<div class="fr"><label>Move open issues to</label><select class="txt" id="moveTo"><option value="">Backlog</option>${next.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}<option value="__new">New sprint</option></select></div>`:''}
+  </div><div class="modal-f"><button class="btn ghost" data-act="close">Cancel</button><button class="btn primary" data-act="confirm-complete" data-id="${sp.id}">Complete sprint</button></div>`,'narrow','sprint');
+}
+function helpModal(){
+  const k=[['c','Create issue'],['/','Quick search'],['g then h','Your work'],['g then b','Board'],['g then l','Backlog'],['g then r','Reports'],['g then t','Timeline'],['g then f','Filters'],['Ctrl/Cmd+Z','Undo last change'],['Esc','Close dialog'],['m','(in issue) Add comment'],['a','(in issue) Assign to me'],['i','(in issue) Next status'],['e','(in issue) Edit description'],['?','This help']];
+  showModal(`<div class="modal-h"><h2 style="margin:0;font-size:20px">Keyboard shortcuts</h2><span class="spacer"></span><button class="btn sm ghost" data-act="close">&#10005;</button></div><div class="modal-b"><div class="helpgrid">${k.map(([a,b])=>`<span>${a.split(' ').map(x=>x==='then'?'then':`<span class="kbd">${x}</span>`).join(' ')}</span><span>${b}</span>`).join('')}</div></div>`,'narrow','help');
+}
+
+/* ============================== toasts ============================== */
+function toast(msg,{undo:u}={}){
+  const el=document.createElement('div');el.className='toast';el.innerHTML=`<span>${esc(msg)}</span>${u?'<a data-act="undo">Undo</a>':''}`;
+  $('#toasts').appendChild(el);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>el.remove(),u?6000:3000);
+  el.addEventListener('click',e=>{if(e.target.dataset.act==='undo'){undo();el.remove()}});
+}
+
+/* ============================== actions ============================== */
+function moveToSprint(keys,sprintId,beforeKey){
+  const target=sprintId||null;
+  keys.forEach(k=>{const i=issue(k);if(!i)return;setField(i,'sprint',target);childrenOf(k).forEach(c=>c.sprint=target)});
+  if(beforeKey&&!keys.includes(beforeKey)){reRank(keys,beforeKey)}
+}
+function reRank(keys,beforeKey){
+  const b=issue(beforeKey);if(!b)return;
+  const sorted=S.issues.filter(i=>!keys.includes(i.key)).sort((x,y)=>x.rank-y.rank);const idx=sorted.indexOf(b);
+  const prev=idx>0?sorted[idx-1].rank:b.rank-20;const step=(b.rank-prev)/(keys.length+1);
+  keys.forEach((k,n)=>{issue(k).rank=prev+step*(n+1)});
+}
+function transition(i,status){
+  if(!setField(i,'status',status))return;
+  if(status==='Done'){const open=childrenOf(i.key).filter(c=>c.status!=='Done');if(open.length)toast(`${i.key} has ${open.length} open sub-task(s)`)}
+  // auto-move parent to In Progress when a sub-task starts
+  if(i.parent&&status!=='To Do'){const par=issue(i.parent);if(par&&par.status==='To Do')setField(par,'status','In Progress')}
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-open],[data-nav],[data-jql],[data-sort]');
+  // close open menus
+  if(!e.target.closest('.dropdown'))$$('.menu').forEach(m=>m.classList.add('hidden'));
+  if(!t)return;
+  if(t.dataset.nav){go('/'+t.dataset.nav+(t.dataset.nav==='issues'?'?jql='+encodeURIComponent('project = '+S.project+' ORDER BY updated DESC'):''));return}
+  if(t.dataset.jql){go('/issues?jql='+encodeURIComponent(t.dataset.jql));return}
+  if(t.dataset.sort&&t.tagName==='TH'){const f=t.dataset.sort;ui.issuesSort=ui.issuesSort?.f===f?{f,dir:-ui.issuesSort.dir}:{f,dir:1};render();return}
+  const act=t.dataset.act;
+  if(t.dataset.open&&!act){
+    if((e.ctrlKey||e.metaKey||e.shiftKey)&&t.classList.contains('bl-row')){const k=t.dataset.key;ui.blSel.has(k)?ui.blSel.delete(k):ui.blSel.add(k);render();return}
+    e.preventDefault();openIssue(t.dataset.open);return}
+  const i=openKey?issue(openKey):null;const id=t.dataset.id;
+  switch(act){
+    case 'overlay':if(e.target===t)closeModal();break;
+    case 'close':closeModal();break;
+    case 'menu':{const m=t.nextElementSibling;const was=m.classList.contains('hidden');$$('.menu').forEach(x=>x.classList.add('hidden'));if(was)m.classList.remove('hidden');break}
+    case 'undo':undo();break;
+    case 'bf-mine':ui.boardFilter.mine=!ui.boardFilter.mine;render();break;
+    case 'bf-recent':ui.boardFilter.recent=!ui.boardFilter.recent;render();break;
+    case 'bf-user':{const u=ui.boardFilter.users;const k=u.indexOf(id);k>=0?u.splice(k,1):u.push(id);render();break}
+    case 'bf-clear':ui.boardFilter={mine:false,recent:false,users:[],text:'',type:''};render();break;
+    case 'lane-toggle':ui.collapsed[id]=!ui.collapsed[id];render();break;
+    case 'bl-epic':if(e.target.closest('[data-open]'))return;ui.blEpic=id||null;render();break;
+    case 'bl-clear':ui.blSel.clear();render();break;
+    case 'inline-create':{const inp=t.previousElementSibling;inp.classList.remove('hidden');t.classList.add('hidden');inp.focus();break}
+    case 'create-sprint':mutate('Sprint created',()=>{const p=curProj();const n=S.sprints.filter(s=>s.project===p.key).length+21;S.sprints.push({id:'s'+uid(),project:p.key,name:p.key+' Sprint '+n,goal:'',state:'future',start:null,end:null})});break;
+    case 'start-sprint':sprintModal(sprintOf(id),'start');break;
+    case 'edit-sprint':sprintModal(sprintOf(id),'edit');break;
+    case 'delete-sprint':{const sp=sprintOf(id);if(!confirm('Delete '+sp.name+'? Its issues move to the backlog.'))break;mutate('Sprint deleted',()=>{S.issues.filter(i=>i.sprint===id).forEach(i=>i.sprint=null);S.sprints=S.sprints.filter(s=>s.id!==id)});break}
+    case 'confirm-start':case 'confirm-edit':{const sp=sprintOf(id);const name=$('#spName').value.trim()||sp.name,goal=$('#spGoal').value.trim(),start=startOfDay(new Date($('#spStart').value+'T00:00').getTime()||Date.now()),w=+$('#spDur').value;
+      closeModal();mutate(act==='confirm-start'?sp.name+' started':'Sprint updated',()=>{sp.name=name;sp.goal=goal;if(act==='confirm-start'||sp.start){sp.start=start;sp.end=start+w*7*DAY}if(act==='confirm-start'){sp.state='active';sp.committed=S.issues.filter(i=>i.sprint===sp.id&&i.type!=='Sub-task').reduce((a,i)=>a+(i.points||0),0)}});
+      if(act==='confirm-start')go('/'+sp.project+'/board');break}
+    case 'complete-sprint':completeModal(sprintOf(id));break;
+    case 'confirm-complete':{const sp=sprintOf(id);let to=$('#moveTo')?.value||'';closeModal();
+      mutate(sp.name+' completed',()=>{
+        if(to==='__new'){const n={id:'s'+uid(),project:sp.project,name:sp.project+' Sprint '+(S.sprints.filter(s=>s.project===sp.project).length+21),goal:'',state:'future',start:null,end:null};S.sprints.push(n);to=n.id}
+        const items=S.issues.filter(i=>i.sprint===sp.id&&i.type!=='Sub-task');
+        sp.completed=items.filter(i=>i.status==='Done').reduce((a,i)=>a+(i.points||0),0);sp.committed=sp.committed||items.reduce((a,i)=>a+(i.points||0),0);
+        sp.state='closed';sp.completedAt=Date.now();
+        items.filter(i=>i.status!=='Done').forEach(i=>{setField(i,'sprint',to||null);childrenOf(i.key).forEach(c=>c.sprint=to||null)});
+      });go('/'+sp.project+'/reports');break}
+    case 'create-epic':openCreate({type:'Epic'});break;
+    case 'submit-create':submitCreate();break;
+    case 'jql-help':$('#jqlHelp').classList.toggle('hidden');break;
+    case 'save-filter':{const name=prompt('Filter name');if(!name)break;mutate('Filter saved',()=>S.filters.push({id:uid(),name,jql:$('#jqlInput').value}));break}
+    case 'delete-filter':mutate('Filter deleted',()=>S.filters=S.filters.filter(f=>f.id!==id));break;
+    case 'export-csv':exportCSV();break;
+    case 'bulk-clear':ui.issuesSel.clear();render();break;
+    case 'bulk-delete':{const keys=[...ui.issuesSel];if(!confirm('Delete '+keys.length+' issues?'))break;mutate(keys.length+' issues deleted',()=>{deleteIssues(keys)});ui.issuesSel.clear();render();break}
+    case 'save-settings':mutate('Settings saved',()=>{const p=curProj();p.name=$('#setName').value.trim()||p.name;p.lead=$('#setLead').value;p.wip={'In Progress':+$('#wipProg').value||0,'In Review':+$('#wipRev').value||0}});break;
+    case 'add-user':{const n=$('#newUser').value.trim();if(!n)break;mutate('Person added',()=>S.users.push({id:'u'+uid(),name:n,color:EPIC_COLORS[S.users.length%EPIC_COLORS.length]}));break}
+    case 'add-project':{const n=$('#npName').value.trim(),k=$('#npKey').value.trim().toUpperCase();if(!n||!/^[A-Z]{2,6}$/.test(k)){toast('Enter a name and a 2-6 letter key');break}if(proj(k)){toast('Key already in use');break}
+      mutate('Project created',()=>{S.projects.push({key:k,name:n,lead:S.me,color:EPIC_COLORS[S.projects.length%EPIC_COLORS.length],wip:{}});S.seq[k]=0;S.sprints.push({id:'s'+uid(),project:k,name:k+' Sprint 1',goal:'',state:'future',start:null,end:null});S.project=k});go('/'+k+'/backlog');break}
+    case 'export-json':download('tracker-export.json',JSON.stringify(S,null,2),'application/json');break;
+    case 'import-json':$('#importFile').click();break;
+    case 'reset':if(confirm('Replace all data with the sample data?'))mutate('Data reset',()=>{S=buildSample()});break;
+    case 'switch-user':S.me=id;save();$('#userMenu').classList.add('hidden');render();toast('Now acting as '+user(id).name);break;
+    // issue modal actions
+    case 'edit-summary':{const el=t;const inp=document.createElement('input');inp.className='sumedit';inp.value=i.summary;el.replaceWith(inp);inp.focus();inp.select();
+      let fin=false;const done=ok=>{if(fin)return;fin=true;if(ok&&inp.value.trim()&&inp.value.trim()!==i.summary)mutate('Summary updated',()=>setField(i,'summary',inp.value.trim()),{silent:true});else renderIssueModal()};
+      inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')done(true);if(ev.key==='Escape'){ev.stopPropagation();done(false)}});inp.addEventListener('blur',()=>done(true),{once:true});break}
+    case 'edit-desc':if(e.target.closest('a'))return;ui.editingDesc=true;renderIssueModal();$('#descInput').focus();break;
+    case 'save-desc':{const v=$('#descInput').value;ui.editingDesc=false;mutate('Description updated',()=>setField(i,'description',v),{silent:true});break}
+    case 'cancel-desc':ui.editingDesc=false;renderIssueModal();break;
+    case 'tab':ui.tab=id;renderIssueModal();break;
+    case 'add-comment':addComment();break;
+    case 'edit-comment':{const c=i.comments.find(c=>c.id===id);const el=$('#cb-'+id);el.innerHTML=`<textarea class="txt" style="min-height:60px">${esc(c.body)}</textarea><button class="btn primary sm" data-act="save-comment" data-id="${id}">Save</button> <button class="btn sm ghost" data-act="tab" data-id="${ui.tab}">Cancel</button>`;el.querySelector('textarea').focus();break}
+    case 'save-comment':{const v=$('#cb-'+id+' textarea').value.trim();if(!v)break;mutate('Comment updated',()=>{const c=i.comments.find(c=>c.id===id);c.body=v;c.edited=true;i.updated=Date.now()},{silent:true});break}
+    case 'delete-comment':if(confirm('Delete this comment?'))mutate('Comment deleted',()=>{i.comments=i.comments.filter(c=>c.id!==id)});break;
+    case 'assign-me':mutate('Assigned to you',()=>setField(i,'assignee',S.me),{silent:true});break;
+    case 'quick-transition':mutate(i.key+' moved to '+STATUSES[STATUSES.indexOf(i.status)+1],()=>transition(i,STATUSES[STATUSES.indexOf(i.status)+1]));break;
+    case 'rm-label':mutate('Label removed',()=>setField(i,'labels',i.labels.filter(l=>l!==id)),{silent:true});break;
+    case 'add-subtask':{const s=$('#subInput');s.classList.remove('hidden');s.focus();break}
+    case 'add-link':$('#linkForm').classList.toggle('hidden');$('#linkKey').focus();break;
+    case 'save-link':{const k=$('#linkKey').value.trim().toUpperCase(),ty=$('#linkType').value;const o=issue(k);if(!o||o===i){toast('Unknown issue '+k);break}
+      if(i.links.some(l=>l.key===k&&l.type===ty)){toast('Already linked');break}
+      mutate('Linked '+i.key+' '+ty+' '+k,()=>{i.links.push({type:ty,key:k});o.links.push({type:LINK_INVERSE[ty],key:i.key});i.history.push({at:Date.now(),by:S.me,field:'link',from:'',to:ty+' '+k})});break}
+    case 'unlink':{e.stopPropagation();const k=t.dataset.key,ty=t.dataset.type;mutate('Link removed',()=>{i.links=i.links.filter(l=>!(l.key===k&&l.type===ty));const o=issue(k);if(o)o.links=o.links.filter(l=>!(l.key===i.key&&l.type===LINK_INVERSE[ty]))});break}
+    case 'watch':mutate(null,()=>{const w=i.watchers;const k=w.indexOf(S.me);k>=0?w.splice(k,1):w.push(S.me)});break;
+    case 'flag':mutate(i.flagged?'Flag removed':'Flagged',()=>setField(i,'flagged',!i.flagged),{silent:true});break;
+    case 'epic-color':mutate(null,()=>{i.color=id});break;
+    case 'clone':{let c;mutate('Cloned',()=>{c=createIssue({project:i.project,type:i.type,summary:'CLONE - '+i.summary,description:i.description,priority:i.priority,labels:[...i.labels],points:i.points,sprint:i.sprint,epic:i.epic,parent:i.parent,assignee:i.assignee})});openIssue(c.key);break}
+    case 'convert':{const ty=prompt('New type ('+Object.keys(TYPES).join(', ')+')',i.type);if(ty&&TYPES[ty])mutate('Type changed',()=>setField(i,'type',ty));break}
+    case 'copy-link':{const url=location.href.split('#')[0]+'#/browse/'+i.key;navigator.clipboard?.writeText(url).then(()=>toast('Link copied'),()=>toast(url));break}
+    case 'delete-issue':{if(!confirm('Delete '+i.key+(childrenOf(i.key).length?' and its sub-tasks':'')+'?'))break;const k=i.key;closeModal();mutate(k+' deleted',()=>deleteIssues([k]));break}
+  }
+});
+function deleteIssues(keys){
+  const all=new Set(keys);keys.forEach(k=>childrenOf(k).forEach(c=>all.add(c.key)));
+  S.issues=S.issues.filter(i=>!all.has(i.key));
+  S.issues.forEach(i=>{i.links=i.links.filter(l=>!all.has(l.key));if(all.has(i.epic))i.epic=null});
+}
+function addComment(){
+  const i=issue(openKey);const v=$('#cmtInput')?.value.trim();if(!v)return;
+  mutate('Comment added',()=>{i.comments.push({id:uid(),author:S.me,body:v,at:Date.now()});i.updated=Date.now();if(!i.watchers.includes(S.me))i.watchers.push(S.me)},{silent:true});
+}
+function submitCreate(){
+  const f=$('#createForm');const fd=Object.fromEntries(new FormData(f));
+  if(!fd.summary.trim()){f.summary.focus();toast('Summary is required');return}
+  if(fd.type==='Sub-task'&&!issue(fd.parent?.trim().toUpperCase())){toast('Sub-tasks need a valid parent');return}
+  let created;
+  mutate(null,()=>{created=createIssue({project:fd.project,type:fd.type,summary:fd.summary.trim(),description:fd.description,assignee:fd.assignee||null,priority:fd.priority,
+    sprint:fd.sprint||null,epic:fd.type==='Epic'?null:fd.epic||null,points:fd.points===''?null:+fd.points,labels:fd.labels.split(',').map(s=>s.trim()).filter(Boolean),
+    due:fd.due?new Date(fd.due+'T00:00').getTime():null,parent:fd.type==='Sub-task'?fd.parent.trim().toUpperCase():null})});
+  const another=$('#createAnother').checked;
+  toastLink(created);
+  if(another){openCreate({project:fd.project,type:fd.type,assignee:fd.assignee,sprint:fd.sprint,epic:fd.epic,priority:fd.priority});$('#createAnother').checked=true}else closeModal();
+}
+function toastLink(i){const el=document.createElement('div');el.className='toast';el.innerHTML=`<span>Created <b>${i.key}</b></span><a data-open="${i.key}">View</a>`;$('#toasts').appendChild(el);setTimeout(()=>el.remove(),5000)}
+
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='projSel'){S.project=t.value;save();go('/'+t.value+'/'+(['home','issues'].includes(route.view)?'board':route.view));return}
+  if(t.id==='reportProj'){S.project=t.value;go('/'+t.value+'/reports');return}
+  if(t.dataset.act==='swimlane'){S.prefs.swimlane=t.value;save();render();return}
+  if(t.dataset.act==='bf-type'){ui.boardFilter.type=t.value;render();return}
+  if(t.dataset.act==='bl-move'&&t.value){const keys=[...ui.blSel];mutate(keys.length+' issue(s) moved',()=>moveToSprint(keys,t.value==='__backlog'?null:t.value));ui.blSel.clear();render();return}
+  if(t.name==='type'&&t.form?.id==='createForm'){$('#parentRow').classList.toggle('hidden',t.value!=='Sub-task');return}
+  if(t.name==='project'&&t.form?.id==='createForm'){const fd=Object.fromEntries(new FormData(t.form));openCreate({project:t.value,type:fd.type});$('#createForm').summary.value=fd.summary;return}
+  if(t.id==='selAll'){ui.issuesSel=t.checked?new Set(lastResults.map(i=>i.key)):new Set();render();return}
+  if(t.dataset.sel){t.checked?ui.issuesSel.add(t.dataset.sel):ui.issuesSel.delete(t.dataset.sel);render();return}
+  if(t.dataset.bulk&&t.dataset.bulk!=='label'&&t.value){const f=t.dataset.bulk,v=t.value;const keys=[...ui.issuesSel];
+    mutate(`Updated ${f} on ${keys.length} issues`,()=>keys.forEach(k=>{const i=issue(k);if(f==='status')transition(i,v);else if(f==='sprint'){if(i.type!=='Epic'&&i.type!=='Sub-task')moveToSprint([k],v==='__none'?null:v)}else setField(i,f,v==='__none'?null:v)}));return}
+  if(t.id==='importFile'){const file=t.files[0];if(!file)return;file.text().then(txt=>{try{const d=JSON.parse(txt);if(!d.issues||!d.projects)throw new Error('Not a tracker export');mutate('Data imported',()=>{S=d})}catch(err){toast('Import failed: '+err.message)}});t.value='';return}
+  // issue fields
+  if(t.dataset.field&&openKey){const i=issue(openKey);let v=t.value;const f=t.dataset.field;
+    if(f==='points')v=v===''?null:Math.max(0,+v);
+    else if(f==='due'||f==='startDate')v=v?new Date(v+'T00:00').getTime():null;
+    else if(v==='')v=null;
+    if(f==='status'){mutate(i.key+' moved to '+v,()=>transition(i,v));return}
+    if(f==='sprint'){mutate('Sprint updated',()=>moveToSprint([i.key],v),{silent:true});return}
+    mutate(null,()=>setField(i,f,v));
+  }
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.id==='labelInput'&&e.key==='Enter'){const v=t.value.trim().toLowerCase().replace(/\s+/g,'-');if(v){const i=issue(openKey);if(!i.labels.includes(v))mutate(null,()=>setField(i,'labels',[...i.labels,v]));setTimeout(()=>$('#labelInput')?.focus())}return}
+  if(t.id==='subInput'&&e.key==='Enter'){const v=t.value.trim();if(!v)return;const i=issue(openKey);mutate('Sub-task created',()=>createIssue({project:i.project,type:'Sub-task',summary:v,parent:i.key,assignee:i.assignee}),{silent:true});setTimeout(()=>{const s=$('#subInput');if(s){s.classList.remove('hidden');s.focus()}});return}
+  if(t.id==='cmtInput'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){addComment();return}
+  if(t.id==='linkKey'&&e.key==='Enter'){$('[data-act="save-link"]').click();return}
+  if(t.classList.contains('inline-create')){
+    if(e.key==='Escape'){t.classList.add('hidden');t.nextElementSibling.classList.remove('hidden');return}
+    if(e.key==='Enter'&&t.value.trim()){let v=t.value.trim(),type='Story';const m=v.match(/^(bug|story|task):\s*/i);if(m){type=m[1][0].toUpperCase()+m[1].slice(1).toLowerCase();v=v.slice(m[0].length)}
+      const sp=t.dataset.sprint||null;mutate(null,()=>createIssue({project:S.project,type,summary:v,sprint:sp,epic:ui.blEpic&&ui.blEpic!=='none'?ui.blEpic:null}));
+      const again=$(`.inline-create[data-sprint="${sp||''}"]`);if(again){again.classList.remove('hidden');again.nextElementSibling.classList.add('hidden');again.focus()}}
+    return}
+  if(e.key==='Escape'){if(currentModal){closeModal();return}if(t===$('#qsearch')){t.blur();return}}
+  if(t.id==='createForm'||t.closest?.('#createForm')){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey||t.tagName==='INPUT')){e.preventDefault();submitCreate()}return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA|SELECT/.test(t.tagName)){e.preventDefault();undo();return}
+  if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(gPending){gPending=false;const map={h:'/home',b:'/'+S.project+'/board',l:'/'+S.project+'/backlog',r:'/'+S.project+'/reports',t:'/'+S.project+'/roadmap',f:'/issues?jql='+encodeURIComponent('project = '+S.project+' ORDER BY updated DESC')};if(map[k]){closeModal();go(map[k])}return}
+  if(k==='g'){gPending=true;setTimeout(()=>gPending=false,1200);return}
+  if(currentModal==='issue'){const i=issue(openKey);
+    if(k==='m'){e.preventDefault();if(ui.tab==='history'){ui.tab='comments';renderIssueModal()}$('#cmtInput')?.focus();return}
+    if(k==='a'){mutate('Assigned to you',()=>setField(i,'assignee',S.me));return}
+    if(k==='i'&&i.status!=='Done'){mutate(i.key+' moved',()=>transition(i,STATUSES[STATUSES.indexOf(i.status)+1]));return}
+    if(k==='e'){e.preventDefault();ui.editingDesc=true;renderIssueModal();$('#descInput').focus();return}
+  }
+  if(currentModal)return;
+  if(k==='c'){e.preventDefault();openCreate();return}
+  if(k==='/'){e.preventDefault();$('#qsearch').focus();return}
+  if(k==='?'){helpModal();return}
+});
+let gPending=false;
+document.addEventListener('submit',e=>{
+  if(e.target.id==='jqlForm'){e.preventDefault();ui.issuesSort=null;go('/issues?jql='+encodeURIComponent($('#jqlInput').value.trim()))}
+  if(e.target.id==='createForm'){e.preventDefault();submitCreate()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='boardSearch'){ui.boardFilter.text=t.value;render();const b=$('#boardSearch');b.focus();b.setSelectionRange(b.value.length,b.value.length)}
+  if(t.id==='blSearch'){ui.blText=t.value;const q=t.value.toLowerCase();$$('.bl-row').forEach(r=>{const i=issue(r.dataset.key);r.classList.toggle('hidden',!!q&&!(i.summary.toLowerCase().includes(q)||i.key.toLowerCase().includes(q)||i.labels.join(' ').includes(q)))})}
+  if(t.dataset.bulk==='label'&&t.value.endsWith(',')){const v=t.value.slice(0,-1).trim().toLowerCase();if(v){const keys=[...ui.issuesSel];mutate(`Added label "${v}" to ${keys.length} issues`,()=>keys.forEach(k=>{const i=issue(k);if(!i.labels.includes(v))setField(i,'labels',[...i.labels,v])}))}}
+});
+document.addEventListener('keydown',e=>{if(e.target.dataset?.bulk==='label'&&e.key==='Enter'){e.target.value+=',';e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
+$('#qsearch').addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;const v=e.target.value.trim();if(!v)return;
+  const k=v.toUpperCase();if(issue(k)){openIssue(k);e.target.value='';e.target.blur();return}
+  if(/^\d+$/.test(v)&&issue(S.project+'-'+v)){openIssue(S.project+'-'+v);e.target.value='';return}
+  ui.issuesSort=null;go('/issues?jql='+encodeURIComponent(/[=~<>]|\b(AND|OR|ORDER BY)\b/.test(v)?v:'text ~ "'+v.replace(/"/g,'')+'" ORDER BY updated DESC'));e.target.blur();
+});
+$('#createBtn').onclick=()=>openCreate();
+$('#userBtn').onclick=e=>{e.stopPropagation();const m=$('#userMenu');m.innerHTML='<div class="small muted" style="padding:6px 14px">Act as (demo)</div>'+S.users.map(u=>`<button data-act="switch-user" data-id="${u.id}">${av(u.id,'sm')} ${esc(u.name)}${u.id===S.me?' &#10003;':''}</button>`).join('')+'<hr style="border:none;border-top:1px solid var(--border)"><button data-act="export-json">Export data</button><button data-act="reset">Reset sample data</button>';m.classList.toggle('hidden')};
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},100)}
+function exportCSV(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Key','Type','Summary','Status','Priority','Assignee','Reporter','Sprint','Epic','Points','Labels','Created','Updated','Due']].concat(lastResults.map(i=>[i.key,i.type,i.summary,i.status,i.priority,user(i.assignee)?.name||'',user(i.reporter)?.name||'',sprintOf(i.sprint)?.name||'',i.epic||'',i.points??'',i.labels.join(';'),new Date(i.created).toISOString(),new Date(i.updated).toISOString(),i.due?isoDate(i.due):'']));
+  download('issues.csv',rows.map(r=>r.map(q).join(',')).join('\n'),'text/csv');toast('Exported '+lastResults.length+' issues');
+}
+
+/* ============================== drag & drop ============================== */
+let drag=null;
+document.addEventListener('dragstart',e=>{
+  const c=e.target.closest?.('.card,.bl-row');if(!c)return;
+  const k=c.dataset.key;const keys=c.classList.contains('bl-row')&&ui.blSel.has(k)?[...ui.blSel]:[k];
+  drag={keys};c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',k);
+});
+document.addEventListener('dragend',e=>{$$('.dragging,.drop,.drop-before').forEach(x=>x.classList.remove('dragging','drop','drop-before'));drag=null});
+document.addEventListener('dragover',e=>{
+  if(!drag)return;const zone=e.target.closest('.col-b,.sprint-list');if(!zone)return;e.preventDefault();
+  $$('.drop,.drop-before').forEach(x=>x.classList.remove('drop','drop-before'));zone.classList.add('drop');
+  const over=e.target.closest('.card,.bl-row');if(over&&!drag.keys.includes(over.dataset.key))over.classList.add('drop-before');
+});
+document.addEventListener('drop',e=>{
+  if(!drag)return;const zone=e.target.closest('.col-b,.sprint-list');if(!zone)return;e.preventDefault();
+  const over=e.target.closest('.card,.bl-row');const before=over&&!drag.keys.includes(over.dataset.key)?over.dataset.key:null;const keys=drag.keys;
+  if(zone.classList.contains('col-b')){
+    const st=zone.dataset.status,lane=zone.dataset.lane;const i=issue(keys[0]);
+    mutate(i.status!==st?`${i.key} moved to ${st}`:null,()=>{
+      if(i.status!==st)transition(i,st);
+      if(S.prefs.swimlane==='assignee'&&lane!=='all'){const a=lane==='none'?null:lane;if(i.assignee!==a)setField(i,'assignee',a)}
+      if(S.prefs.swimlane==='epic'&&lane!=='all'){const ep=lane==='none'?null:lane;if(i.epic!==ep)setField(i,'epic',ep)}
+      if(before)reRank(keys,before);else{const col=S.issues.filter(x=>x.sprint===i.sprint&&x.status===st&&x!==i);i.rank=Math.max(i.rank,...col.map(x=>x.rank))+10}
+    });
+  }else{
+    const sp=zone.dataset.sprint||null;
+    const changed=keys.some(k=>(issue(k).sprint||null)!==sp&&!(sp===null&&sprintOf(issue(k).sprint)?.state==='closed'));
+    mutate(changed?`${keys.length>1?keys.length+' issues':keys[0]} moved to ${sp?sprintOf(sp).name:'Backlog'}`:null,()=>{
+      if(changed)moveToSprint(keys,sp,before);else if(before)reRank(keys,before);else{const mx=Math.max(...S.issues.map(x=>x.rank));keys.forEach((k,n)=>issue(k).rank=mx+10*(n+1))}
+    });
+    ui.blSel.clear();
+  }
+  drag=null;
+});
+
+/* roadmap bar drag (mouse) */
+let rmDrag=null;
+document.addEventListener('mousedown',e=>{
+  const bar=e.target.closest('.rm-bar');if(!bar||e.button!==0)return;e.preventDefault();
+  const mode=e.target.classList.contains('l')?'l':e.target.classList.contains('r')?'r':'move';
+  rmDrag={bar,key:bar.dataset.epic,mode,x0:e.clientX,left:parseFloat(bar.style.left),width:parseFloat(bar.style.width),moved:false};
+});
+document.addEventListener('mousemove',e=>{
+  if(!rmDrag)return;const dx=e.clientX-rmDrag.x0;if(Math.abs(dx)>3)rmDrag.moved=true;const snap=v=>Math.round(v/7)*7;const d=snap(dx);
+  if(rmDrag.mode==='move')rmDrag.bar.style.left=(rmDrag.left+d)+'px';
+  else if(rmDrag.mode==='l'){rmDrag.bar.style.left=(rmDrag.left+d)+'px';rmDrag.bar.style.width=Math.max(14,rmDrag.width-d)+'px'}
+  else rmDrag.bar.style.width=Math.max(14,rmDrag.width+d)+'px';
+});
+document.addEventListener('mouseup',e=>{
+  if(!rmDrag)return;const r=rmDrag;rmDrag=null;
+  if(!r.moved){openIssue(r.key);return}
+  const days=Math.round((e.clientX-r.x0)/7);const i=issue(r.key);
+  if(!days)return render();
+  mutate(`${i.key} rescheduled`,()=>{const s=i.startDate||startOfDay(Date.now()),d=i.due||s+30*DAY;
+    if(r.mode!=='r')setField(i,'startDate',s+days*DAY);
+    if(r.mode!=='l')setField(i,'due',d+days*DAY);
+    if(i.startDate>=i.due)i.due=i.startDate+DAY;
+  });
+});
+
+/* ============================== boot ============================== */
+load();
+if(!location.hash)history.replaceState(null,'','#/'+S.project+'/board');
+parseHash();render();
+if(route.open)openIssue(route.open,{noHash:true});
+window.__app={get S(){return S},runJQL,parseJQL,undo};
+</script>
+</body>
+</html>

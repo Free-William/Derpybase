@@ -1,0 +1,24 @@
+{
+  "run_id": "",
+  "manifest": "pinwheel-bench v1 (draft)",
+  "packet_digest": "",
+  "set": "open-v1 | isomorph | held-out",
+  "model_family": "",
+  "model_id": "",
+  "agent_stack": "",
+  "tools": ["code execution: python | sql | none", "file read/write"],
+  "network": "none | allow-list | open",
+  "operator": "none (autonomous) | a person supervised (say how)",
+  "budget": {"wall_clock_minutes": null, "tool_calls": null, "tokens": null},
+  "started_utc": "",
+  "finished_utc": "",
+  "prior_exposure": {
+    "repository": "no | yes | unknown",
+    "planted_list": "no | yes | unknown",
+    "answer_key": "no | yes | unknown",
+    "other_outputs": "no | yes | unknown"
+  },
+  "commitment_digest": "",
+  "commitment_posted_at": "where the digest was posted before scoring (a commit URL is fine)",
+  "notes": ""
+}

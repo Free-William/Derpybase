@@ -1,0 +1,13 @@
+subject,attr,value,caption_now,reads,note
+field:chain_id,description,"The claim chain this row settles: an original claim and every replacement or reversal folded into it. One row per chain, so count chains, not rows of the source system.",Claim chain,fct_claim.chain_id,written by Claude from fill.csv
+field:paid_month,description,"The month the chain was paid, as a YYYY-MM key. Use it for cash views; for utilization use the service month, which is the month the care happened.",Paid month (key),fct_claim.paid_month,written by Claude from fill.csv
+field:plan_on_svc,description,"The member's plan on the date of service, not today's plan. Use it to split cost by the plan that was responsible when care happened.",Plan on svc,fct_claim.plan_on_svc,written by Claude from fill.csv
+field:age_band_on_svc,description,"The member's age band on the date of service. Bands, not ages, so small groups stay hidden.",Age band on svc,fct_claim.age_band_on_svc,written by Claude from fill.csv
+field:paid_amt,description,"Dollars paid for this claim row, after settlement. Add it up freely; divide it only by a count over the same rows (Paid per Claim) or by member months (PMPM).",Paid (row USD),fct_claim.paid_amt,written by Claude from fill.csv
+field:allowed_amt,description,"Dollars the plan allowed for this claim row, before member cost sharing. Allowed minus paid is roughly what the member owed.",Allowed (row USD),fct_claim.allowed_amt,written by Claude from fill.csv
+field:billed_amt,description,"Dollars the provider billed for this claim row. Billed is a list price; compare cost with allowed or paid, not billed.",Billed (row USD),fct_claim.billed_amt,written by Claude from fill.csv
+field:load_batch,description,The warehouse load that brought this row in. For tracing a number back to a load; not for analysis.,Load batch,fct_claim.load_batch,written by Claude from fill.csv
+field:paid_date,description,The day the chain was paid. Its month is Paid month.,Paid date,fct_claim.paid_date,written by Claude from fill.csv
+field:loaded_at,description,When the warehouse loaded this row (date and time). For freshness checks; not for analysis.,Loaded at,fct_claim.loaded_at,written by Claude from fill.csv
+field:Calculation_1739204811,description,"Paid dollars per settled claim: total paid divided by the claim count over the same rows. A ratio of sums, so it stays right at any level of detail.",Paid per Claim,SUM([paid_amt]) / SUM([claim_count]),written by Claude from fill.csv
+field:svc_month,description,"The month the care happened, as a YYYY-MM key, read from the claim itself. Use it for utilization and cost by month; it joins to the calendar for maturity.",Service month,fct_claim.svc_month,written by Claude from fill.csv

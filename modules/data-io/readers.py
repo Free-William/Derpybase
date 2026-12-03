@@ -1,0 +1,412 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""readers (DRAFT): every source becomes streams (io_core.Stream). Each reader names its row in connectors.csv.
+
+  path.csv | path.tsv              csv-stdlib        Python's csv module; types inferred, never guessed generously
+  path.jsonl | path.ndjson         jsonl-stdlib      one JSON object per line
+  path.parquet | .arrow | .feather arrow-pyarrow     Apache Arrow's reader (pyarrow); duckdb-files if pyarrow is absent
+  path.xlsx                        xlsx-openpyxl     every sheet is a stream; the first row is the header
+  sqlite:///path.db                sqlite-stdlib     read-only (dbconnect: the same two locks T1 uses)
+  postgresql://host/db?schema=s    postgres-psql     read-only (dbconnect)
+  singer:path | singer:-           singer-protocol   any Singer tap's output (SCHEMA, RECORD, STATE messages); dlt
+                                                     pipelines land here too, through dlt_bridge.landing()
+  airbyte:path[?catalog=c.json]    airbyte-protocol  any Airbyte source's `read` output (RECORD messages), with the
+                                                     `discover` catalog for types and keys when given
+  a directory                      (per file)        every file above in it, one stream per file
+
+What a source declares (a primary key, a column comment, a Singer key_properties or description, DERPYBase's own
+meanings in a Parquet file's metadata or a CSVW sidecar) comes back as `declared`, so the plan can approve it under
+policy P-SOURCE-DECLARED instead of asking a person to retype what the owners already wrote.
+"""
+import csv
+import decimal
+import json
+import os
+import sys
+import urllib.parse
+
+from io_core import IORefused, Stream, json_schema_type, typed_columns, kernel_value  # noqa: F401
+
+FILE_KINDS = {".csv": "csv", ".tsv": "csv", ".jsonl": "jsonl", ".ndjson": "jsonl", ".parquet": "arrow",
+              ".arrow": "arrow", ".feather": "arrow", ".ipc": "arrow", ".xlsx": "xlsx"}
+
+
+def stem(path):
+    b = os.path.basename(path)
+    for suf in (".singer.jsonl", ".airbyte.jsonl"):
+        if b.endswith(suf):
+            return b[: -len(suf)]
+    return os.path.splitext(b)[0]
+
+
+def open_source(spec):
+    """(connector ids used, [Stream]) for a source spec."""
+    if spec.startswith("singer:"):
+        return ["singer-protocol"], read_singer(spec[len("singer:"):])
+    if spec.startswith("airbyte:"):
+        return ["airbyte-protocol"], read_airbyte(spec[len("airbyte:"):])
+    if spec.startswith(("sqlite:///", "postgres://", "postgresql://")):
+        return read_database(spec)
+    if os.path.isdir(spec):
+        used, out = [], []
+        for name in sorted(os.listdir(spec)):
+            p = os.path.join(spec, name)
+            if name.endswith(".singer.jsonl"):
+                u, s = ["singer-protocol"], read_singer(p)
+            elif os.path.splitext(name)[1].lower() in FILE_KINDS:
+                u, s = open_source(p)
+            else:
+                continue
+            used += [x for x in u if x not in used]
+            out += s
+        if not out:
+            raise IORefused("%s holds no file a reader knows" % spec)
+        return used, out
+    ext = os.path.splitext(spec)[1].lower()
+    kind = FILE_KINDS.get(ext)
+    if not kind:
+        import dbconnect as dbc
+        raise IORefused("no reader for %r: give a .csv, .jsonl, .parquet, .arrow, .xlsx, a database URL, singer: or airbyte:" % dbc.safe_url(spec))
+    if not os.path.exists(spec):
+        raise IORefused("%s doesn't exist" % spec)
+    if kind == "csv":
+        return ["csv-stdlib"], [read_csv(spec)]
+    if kind == "jsonl":
+        return ["jsonl-stdlib"], [read_jsonl(spec)]
+    if kind == "xlsx":
+        return ["xlsx-openpyxl"], read_xlsx(spec)
+    return read_arrow(spec)
+
+
+# ------------------------------------------------------------------------------------------------ files
+
+def _csvw(path):
+    """A W3C CSVW sidecar (path + '-metadata.json'), as send_out writes it: declared types, meanings, key."""
+    side = path + "-metadata.json"
+    if not os.path.exists(side):
+        return {}, {}, []
+    meta = json.load(open(side))
+    schema = meta.get("tableSchema", {})
+    back = {"integer": "int64", "decimal": "decimal", "double": "double", "date": "date", "dateTime": "datetime",
+            "boolean": "boolean", "string": "string"}
+    types = {c["name"]: back.get(c.get("datatype", "string"), "string") for c in schema.get("columns", [])}
+    notes = {c["name"]: c.get("dc:description") for c in schema.get("columns", []) if c.get("dc:description")}
+    key = schema.get("primaryKey") or []
+    return types, notes, [key] if isinstance(key, str) else list(key)
+
+
+def read_csv(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        sample = f.read(4096)
+        f.seek(0)
+        delim = "\t" if path.lower().endswith(".tsv") or sample.count("\t") > sample.count(",") else ","
+        rd = csv.DictReader(f, delimiter=delim)
+        rows = [dict(r) for r in rd]
+        names = rd.fieldnames or []
+    if not names:
+        raise IORefused("%s has no header row" % path)
+    if len(set(names)) != len(names):
+        raise IORefused("%s repeats a column name in its header: %s" % (path, names))
+    for i, r in enumerate(rows):
+        if None in r:
+            raise IORefused("%s row %d has more cells than the header" % (path, i + 2))
+    types, notes, key = _csvw(path)
+    cols = typed_columns(names, rows, types)
+    for c in cols:
+        c["comment"] = notes.get(c["name"])
+    return Stream(stem(path), cols, rows, key=key, source=os.path.basename(path))
+
+
+def read_jsonl(path):
+    rows, names = [], []
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            if not line.strip():
+                continue
+            try:
+                obj = json.loads(line, parse_float=decimal.Decimal)
+            except ValueError as e:
+                raise IORefused("%s line %d isn't JSON: %s" % (path, i + 1, e))
+            if not isinstance(obj, dict):
+                raise IORefused("%s line %d isn't an object" % (path, i + 1))
+            obj = _flat(obj, "%s line %d" % (path, i + 1))
+            for kk in obj:
+                if kk not in names:
+                    names.append(kk)
+            rows.append(obj)
+    declared = {}
+    for n in names:
+        vals = [r.get(n) for r in rows if r.get(n) is not None]
+        if vals and all(isinstance(v, bool) for v in vals):
+            declared[n] = "boolean"
+        elif vals and all(isinstance(v, int) and not isinstance(v, bool) for v in vals):
+            declared[n] = "int64"
+        elif vals and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in vals):
+            declared[n] = "decimal"
+    side_types, notes, key = _csvw(path)       # send_out writes the same CSVW sidecar beside JSON lines
+    declared.update(side_types)
+    rows = [{n: (None if r.get(n) is None else (r[n] if isinstance(r[n], str) else kernel_value(r[n], declared.get(n, "string"))))
+             for n in names} for r in rows]
+    cols = typed_columns(names, rows, declared)
+    for c in cols:
+        c["comment"] = notes.get(c["name"])
+    return Stream(stem(path), cols, rows, key=key, source=os.path.basename(path))
+
+
+def _arrow_type(t):
+    import pyarrow as pa
+    if pa.types.is_boolean(t):
+        return "boolean"
+    if pa.types.is_integer(t):
+        return "int64"
+    if pa.types.is_floating(t):
+        return "double"
+    if pa.types.is_decimal(t):
+        return "decimal"
+    if pa.types.is_date(t):
+        return "date"
+    if pa.types.is_timestamp(t):
+        return "datetime"
+    return "string"
+
+
+def read_arrow(path):
+    """Parquet, Arrow IPC or Feather through pyarrow (Apache-2.0); through duckdb (MIT) when pyarrow isn't there."""
+    try:
+        import pyarrow as pa  # noqa: F401
+        import pyarrow.parquet as pq
+        import pyarrow.feather as feather
+    except ImportError:
+        return read_with_duckdb(path)
+    table = pq.read_table(path) if path.lower().endswith(".parquet") else feather.read_table(path)
+    meta = {kk.decode(): v.decode() for kk, v in (table.schema.metadata or {}).items()}
+    info = json.loads(meta.get("derpybase", "{}"))
+    cols = []
+    for f in table.schema:
+        fm = {kk.decode(): v.decode() for kk, v in (f.metadata or {}).items()}
+        cols.append({"name": f.name, "type": _arrow_type(f.type), "comment": fm.get("derpybase.meaning") or fm.get("description")})
+    rows = []
+    for r in table.to_pylist():
+        rows.append({c["name"]: kernel_value(r[c["name"]], c["type"]) for c in cols})
+    return ["arrow-pyarrow"], [Stream(info.get("table") or stem(path), cols, rows, key=info.get("key") or [],
+                                      source=os.path.basename(path), comment=info.get("comment"))]
+
+
+def read_with_duckdb(path):
+    try:
+        import duckdb
+    except ImportError:
+        raise IORefused("%s needs pyarrow (pip install pyarrow) or duckdb (pip install duckdb)" % path)
+    con = duckdb.connect()
+    fn = "read_parquet" if path.lower().endswith(".parquet") else None
+    if not fn:
+        raise IORefused("duckdb reads Parquet here; Arrow IPC and Feather need pyarrow (pip install pyarrow)")
+    rel = con.sql("SELECT * FROM %s(?)" % fn, params=[path])
+    back = {"BOOLEAN": "boolean", "DATE": "date", "DOUBLE": "double", "FLOAT": "double", "VARCHAR": "string"}
+    cols = []
+    for name, typ in zip(rel.columns, rel.types):
+        t = str(typ).upper()
+        it = back.get(t) or ("int64" if "INT" in t else "decimal" if t.startswith("DECIMAL") else
+                             "datetime" if t.startswith("TIMESTAMP") else "string")
+        cols.append({"name": name, "type": it, "comment": None})
+    rows = [{c["name"]: kernel_value(v, c["type"]) for c, v in zip(cols, r)} for r in rel.fetchall()]
+    return ["duckdb-files"], [Stream(stem(path), cols, rows, source=os.path.basename(path))]
+
+
+def read_xlsx(path):
+    try:
+        import openpyxl
+    except ImportError:
+        raise IORefused("%s needs openpyxl (pip install openpyxl)" % path)
+    wb = openpyxl.load_workbook(path, data_only=True)      # not read_only: header-cell notes carry meanings
+    out = []
+    for ws in wb.worksheets:
+        notes = {}
+        for cell in next(ws.iter_rows(min_row=1, max_row=1), ()):
+            if cell.comment is not None and cell.value is not None:
+                notes[str(cell.value)] = cell.comment.text
+        it = ws.iter_rows(values_only=True)
+        header = next(it, None)
+        if not header or all(h is None for h in header):
+            continue
+        names = [str(h) if h is not None else "column_%d" % (i + 1) for i, h in enumerate(header)]
+        raw = [r for r in it if any(v is not None for v in r)]
+        declared = {}
+        for i, n in enumerate(names):
+            vals = [r[i] for r in raw if i < len(r) and r[i] is not None]
+            if vals and all(isinstance(v, bool) for v in vals):
+                declared[n] = "boolean"
+            elif vals and all(isinstance(v, int) and not isinstance(v, bool) for v in vals):
+                declared[n] = "int64"
+            elif vals and all(hasattr(v, "date") and hasattr(v, "hour") for v in vals):
+                declared[n] = "date" if all((v.hour, v.minute, v.second) == (0, 0, 0) for v in vals) else "datetime"
+        rows = [{n: kernel_value(r[i] if i < len(r) else None, declared.get(n, "string")) for i, n in enumerate(names)} for r in raw]
+        cols = typed_columns(names, rows, declared)
+        for c in cols:
+            c["comment"] = notes.get(c["name"])
+        key = ["id"] if names and names[0] == "id" and "derpy_status" in names else []     # send_out's wide sheets
+        out.append(Stream(ws.title, cols, rows, key=key, source="%s!%s" % (os.path.basename(path), ws.title)))
+    if not out:
+        raise IORefused("%s has no sheet with a header row" % path)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ databases
+
+def read_database(url):
+    import dbconnect as dbc   # modules/bi-blend: read-only, two locks
+    db = dbc.connect(url)
+    cat = dbc.catalog(db)
+    used = ["sqlite-stdlib" if db.dialect == "sqlite" else "postgres-psql"]
+    out = []
+    for t in cat["tables"]:
+        # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
+        cols = [{"name": c["name"], "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
+                 "comment": c["comment"]} for c in t["columns"]]
+        rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
+        rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
+        out.append(Stream(t["name"], cols, rows, key=t["primary_key"], source="%s %s" % (dbc.safe_url(url), t["name"]),
+                          comment=t["comment"]))
+    return used, out
+
+
+def _pg_value(v):
+    # psql --csv returns '' for NULL and for an empty string alike; both are blanks for the gate
+    return None if v == "" else v
+
+
+# ------------------------------------------------------------------------------------------------ protocols
+
+def _messages(path):
+    f = sys.stdin if path in ("", "-") else open(path, encoding="utf-8")
+    try:
+        for i, line in enumerate(f):
+            if not line.strip():
+                continue
+            try:
+                yield i + 1, json.loads(line, parse_float=decimal.Decimal)
+            except ValueError:
+                raise IORefused("%s line %d isn't a JSON message" % (path or "stdin", i + 1))
+    finally:
+        if f is not sys.stdin:
+            f.close()
+
+
+def _flat(record, path, prefix=""):
+    """Nested objects become prefix__child columns (as dlt and most warehouse loaders name them). A list can't become
+    one column without guessing, so it's refused: dlt turns lists into child tables, and that's the tool for it."""
+    out = {}
+    for kk, v in record.items():
+        name = prefix + kk
+        if isinstance(v, dict):
+            out.update(_flat(v, path, name + "__"))
+        elif isinstance(v, list):
+            raise IORefused("%s: %r is a list; land it through dlt (child tables) or flatten it in the source first" % (path or "stdin", name))
+        else:
+            out[name] = v
+    return out
+
+
+def _flat_props(props, prefix=""):
+    out = {}
+    for n, p in props.items():
+        if "properties" in p and "object" in (p.get("type") if isinstance(p.get("type"), list) else [p.get("type")]):
+            out.update(_flat_props(p["properties"], prefix + n + "__"))
+        else:
+            out[prefix + n] = p
+    return out
+
+
+def _with_extras(cols, data):
+    """Fields a record carries that its schema didn't declare are kept, typed by inference like any CSV column (so
+    the plan proposes them), never dropped."""
+    have = {c["name"] for c in cols}
+    extra = []
+    for r in data:
+        extra += [kk for kk in r if kk not in have and kk not in extra]
+    if not extra:
+        return cols
+    inferred = typed_columns(extra, [{kk: (None if r.get(kk) is None else str(r.get(kk))) for kk in extra} for r in data])
+    return cols + [dict(c, comment=None) for c in inferred]
+
+
+def read_singer(path):
+    """The Singer spec (github.com/singer-io/getting-started): SCHEMA before RECORDs, key_properties for keys."""
+    schemas, rows, order = {}, {}, []
+    for line, m in _messages(path):
+        t = m.get("type")
+        if t == "SCHEMA":
+            schemas[m["stream"]] = m
+            if m["stream"] not in order:
+                order.append(m["stream"])
+        elif t == "RECORD":
+            s = m.get("stream")
+            if s not in schemas:
+                raise IORefused("%s line %d: RECORD for %r before its SCHEMA (the Singer spec requires one)" % (path or "stdin", line, s))
+            rows.setdefault(s, []).append(_flat(m["record"], path))
+        elif t in ("STATE", "ACTIVATE_VERSION", "BATCH"):
+            continue
+        else:
+            raise IORefused("%s line %d: %r isn't a Singer message type" % (path or "stdin", line, t))
+    out = []
+    for s in order:
+        sch = schemas[s]
+        props = _flat_props(sch["schema"].get("properties", {}))
+        cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
+        cols = _with_extras(cols, rows.get(s, []))
+        data = [{c["name"]: kernel_value(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
+        out.append(Stream(s, cols, data, key=sch.get("key_properties") or [], source="singer:%s" % (os.path.basename(path) or "stdin")))
+    if not out:
+        raise IORefused("%s has no SCHEMA message" % (path or "stdin"))
+    return out
+
+
+def read_airbyte(spec):
+    """The Airbyte protocol (MIT): RECORD messages from a source's `read`; CATALOG (from `discover`) for types/keys."""
+    u = urllib.parse.urlsplit(spec)
+    path = u.path
+    catalog_path = (urllib.parse.parse_qs(u.query).get("catalog") or [None])[0]
+    streams = {}
+    if catalog_path:
+        cat = json.load(open(catalog_path))
+        cat = cat.get("catalog", cat)
+        for s in cat.get("streams", []):
+            s = s.get("stream", s)          # configured catalogs wrap each stream
+            streams[s["name"]] = s
+    rows, order = {}, []
+    for line, m in _messages(path):
+        t = m.get("type")
+        if t == "CATALOG":
+            for s in m["catalog"]["streams"]:
+                streams[s["name"]] = s
+        elif t == "RECORD":
+            rec = m["record"]
+            name = rec["stream"]
+            if name not in order:
+                order.append(name)
+            rows.setdefault(name, []).append(_flat(rec["data"], path))
+        elif t in ("STATE", "LOG", "TRACE", "CONTROL", "SPEC", "CONNECTION_STATUS"):
+            continue
+        else:
+            raise IORefused("%s line %d: %r isn't an Airbyte message type" % (path, line, t))
+    out = []
+    for name in order:
+        s = streams.get(name)
+        data = rows[name]
+        if s:
+            props = _flat_props(s.get("json_schema", {}).get("properties", {}))
+            cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
+            pk = s.get("source_defined_primary_key") or []
+            key = [p[0] if isinstance(p, list) else p for p in pk]
+            cols = _with_extras(cols, data)
+        else:
+            names = []
+            for r in data:
+                names += [kk for kk in r if kk not in names]
+            cols = typed_columns(names, [{kk: (None if v is None else str(v)) for kk, v in r.items()} for r in data])
+            key = []
+        data = [{c["name"]: kernel_value(r.get(c["name"]), c["type"]) for c in cols} for r in data]
+        out.append(Stream(name, cols, data, key=key, source="airbyte:%s" % os.path.basename(path)))
+    if not out:
+        raise IORefused("%s has no RECORD message" % path)
+    return out

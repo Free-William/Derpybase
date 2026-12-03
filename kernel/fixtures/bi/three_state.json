@@ -1,0 +1,186 @@
+{
+ "name": "Trail desk (invented)",
+ "synthetic": false,
+ "audience": "internal",
+ "origin": {
+  "kind": "fixture",
+  "of": "Codex 929"
+ },
+ "tables": [
+  {
+   "name": "Region",
+   "description": "One row per maintenance region.",
+   "source": {
+    "kind": "csv",
+    "file": "region.csv"
+   },
+   "columns": [
+    {
+     "name": "region",
+     "caption": "Region",
+     "datatype": "string",
+     "folder": "Places",
+     "description": "Maintenance region.",
+     "value_labels": {
+      "CED": "Cedar",
+      "FIR": "Fir",
+      "BIR": "Birch"
+     },
+     "sort_by": "region_order",
+     "derpy": {
+      "how_to_use": [
+       "Group any cost by region."
+      ],
+      "approval": "approved"
+     }
+    },
+    {
+     "name": "region_order",
+     "caption": "Region order",
+     "datatype": "int64",
+     "hidden": true
+    }
+   ],
+   "measures": [],
+   "hierarchies": [],
+   "rows": [
+    {
+     "region": "CED",
+     "region_order": 1
+    },
+    {
+     "region": "FIR",
+     "region_order": 2
+    },
+    {
+     "region": "BIR",
+     "region_order": 3
+    }
+   ]
+  },
+  {
+   "name": "Repair cost",
+   "description": "One row per approved repair cost fact.",
+   "source": {
+    "kind": "csv",
+    "file": "repair_cost.csv"
+   },
+   "columns": [
+    {
+     "name": "fact_id",
+     "caption": "Fact",
+     "datatype": "string",
+     "hidden": true
+    },
+    {
+     "name": "region",
+     "datatype": "string",
+     "hidden": true
+    },
+    {
+     "name": "work_date",
+     "caption": "Work date",
+     "datatype": "date",
+     "folder": "Time",
+     "format": "date",
+     "description": "Date the repair was done (the measure's period anchor)."
+    },
+    {
+     "name": "cost_cents",
+     "caption": "Cost (row value)",
+     "datatype": "int64",
+     "hidden": true,
+     "summarize": "sum"
+    }
+   ],
+   "measures": [
+    {
+     "name": "approved_cost",
+     "caption": "Approved cost",
+     "formula": "sum(Repair cost.cost_cents)",
+     "format": "integer",
+     "folder": "Money/Approved",
+     "description": "Approved repair cost, in cents.",
+     "derpy": {
+      "unit": "cents",
+      "holds": 1,
+      "hold_attr": "cost_cents",
+      "caveats": [
+       "Held candidates are left out, so a region with a hold is a partial subtotal."
+      ],
+      "pairings": [
+       {
+        "kind": "use_with",
+        "to": "Work date",
+        "reason": "work date is its period anchor"
+       }
+      ]
+     }
+    },
+    {
+     "name": "facts",
+     "caption": "Approved facts",
+     "formula": "count_rows(Repair cost)",
+     "format": "integer",
+     "folder": "Money/Approved"
+    },
+    {
+     "name": "avg_cost",
+     "caption": "Cost per fact",
+     "formula": "ratio([approved_cost], [facts])",
+     "format": "decimal:1",
+     "folder": "Money/Approved",
+     "description": "Ratio of sums: approved cost over approved facts."
+    }
+   ],
+   "hierarchies": [],
+   "rows": [
+    {
+     "fact_id": "F1",
+     "region": "CED",
+     "work_date": "2024-03-04",
+     "cost_cents": 120
+    },
+    {
+     "fact_id": "F2",
+     "region": "CED",
+     "work_date": "2024-03-19",
+     "cost_cents": 65
+    },
+    {
+     "fact_id": "F3",
+     "region": "FIR",
+     "work_date": "2024-03-11",
+     "cost_cents": 0
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "from_table": "Repair cost",
+   "from_column": "region",
+   "to_table": "Region",
+   "to_column": "region",
+   "cardinality": "many_to_one",
+   "active": true,
+   "cross_filter": "single"
+  }
+ ],
+ "holds": [
+  {
+   "attr": "cost_cents",
+   "code": "HOLD-UNRESOLVED",
+   "reason": "candidate fact not yet approved",
+   "keys": {
+    "region": "CED"
+   }
+  }
+ ],
+ "inventory": {
+  "recognized": [],
+  "opaque": [],
+  "unresolved": []
+ },
+ "notes": []
+}

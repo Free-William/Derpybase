@@ -1,0 +1,10 @@
+kind,name,label,expr
+recon,account,Account,out('reconciles')
+recon,posted_adj,Posted adjustments (USD),"sum_in('adjusts', 'amount', 'status', 'Posted')"
+recon,difference,Difference (USD),"iff(gl_balance != '' and sub_balance != '', num(gl_balance) + posted_adj - num(sub_balance), '')"
+recon,ties,Ties,"iff(difference == '', '', iff(difference == 0, 'ties', iff(explanation != '', 'explained', 'off')))"
+recon,late,Late,"iff(status != 'Approved' and due != '' and days(due, today()) > 0, 'late', '')"
+journal,recon,Reconciliation,out('adjusts')
+period,recons,Reconciliations,incoming('in_period')
+period,approved,Approved,"count_in('in_period', 'status', 'Approved')"
+period,complete,Complete (%),"iff(recons > 0, approved * 100 / recons, 0)"

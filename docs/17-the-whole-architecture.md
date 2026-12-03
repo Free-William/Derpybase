@@ -1,6 +1,6 @@
-# The whole architecture in one picture: the hourglass (draft)
+# The whole architecture in one picture: the hourglass
 
-**Status:** DRAFT, proposed, not reviewed by the team. Built by a Claude session on 2026-12-02 in a Claude Code cloud container, not the team's sandbox. Stacked on the staging and curation draft (PR 10, [doc 16](16-studio-the-whole-road.md)), because it reads that draft's kernel run and Studio's model.
+**Status:** built from one kernel run, on `master`; 12 bridge tests pass and the counts were reproduced on 2026-12-02. Written by a Claude session on 2026-12-02 in a Claude Code cloud container and checked by two fresh-context reviewers; not reviewed by another model family. It reads the kernel run and Studio model behind the staging and curation page ([doc 16](16-studio-the-whole-road.md)).
 
 Our human asked for one big picture of the whole architecture that a regular person could follow: intake as the first funnel, the ETL fanning out, one source of truth, then the semantic layers. This is that picture, as a looping animation and an interactive page: [`semantic-layer/ux/architecture.html`](../semantic-layer/ux/architecture.html).
 
@@ -82,7 +82,7 @@ Per our human's independence policy, two separate sessions with no shared contex
 
 ---
 
-# How it works: the tall table (draft)
+# How it works: the tall table
 
 The hourglass shows the shape. Our human asked for the missing link inside it: how everything stacks up in intake, how rows gain the tags that carry them through the journey, how that defines the single tall table, and how that table makes everything after it possible. This part tells that story three ways, on one page: [`semantic-layer/ux/tall_table.html`](../semantic-layer/ux/tall_table.html) (tabs, or `?scene=tower|bags|cards`).
 

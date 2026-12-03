@@ -12,6 +12,7 @@
   derpy approve NAME [COLUMN --meaning M]   approve columns of a planned file (all of them without COLUMN)
   derpy load NAME            load the approved columns into your store, through the kernel's gate
   derpy send-out FORMAT      export your store: xlsx, csv, parquet, sqlite, postgres (each target is read back)
+  derpy studio               see your own data in a Studio page (fields, meanings, charts, plain-words questions)
   derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
   derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
   derpy add postgres|everything           add an option later, without running the installer again
@@ -429,6 +430,21 @@ def export_steps(fmt):
     return out, [("send out as %s, then read it back" % label, argv, IO)]
 
 
+# Studio on your own store: the generator lives with Studio (semantic-layer/ux); Home only runs it.
+STUDIO_GEN = REPO / "semantic-layer" / "ux" / "store_studio.py"
+STUDIO_OUT = WORK / "studio" / "my-store.html"
+
+
+def studio_steps():
+    if not STUDIO_GEN.exists():
+        raise ValueError("this version of DERPYBase has no Studio page for your own data yet: derpy update")
+    if not store_exists():
+        raise ValueError("bring in a file first: then Studio has your data to show")
+    STUDIO_OUT.parent.mkdir(parents=True, exist_ok=True)
+    return [("build a Studio page from your store", [sys.executable, str(STUDIO_GEN), str(STORE), str(STUDIO_OUT)],
+             STUDIO_GEN.parent)]
+
+
 def store_exists():
     return STORE.exists() and (STORE.is_file() and STORE.stat().st_size > 0 or STORE.is_dir() and any(STORE.iterdir()))
 
@@ -757,6 +773,12 @@ class Home(http.server.BaseHTTPRequestHandler):
             return self._send(200, page, "text/html; charset=utf-8", cookie)
         if u.path.startswith("/app/"):
             return self._file(REPO, u.path[len("/app/"):])
+        if u.path in ("/studio", "/studio/"):
+            if not STUDIO_OUT.is_file():
+                return self._send(404, {"error": "no Studio page yet: click See your data in Studio"})
+            # Its own opaque origin: scripts run, but it can't reach Home's token, cookies or API.
+            return self._send(200, STUDIO_OUT.read_bytes(), "text/html; charset=utf-8",
+                              {"Content-Security-Policy": "sandbox allow-scripts allow-popups allow-downloads; connect-src 'none'"})
         if u.path.startswith("/work/"):
             return self._file(WORK, u.path[len("/work/"):])
         if u.path == "/api/status":
@@ -817,7 +839,8 @@ def status():
                          "external": bool(os.environ.get("DERPY_PG_URL"))},
             "demo_missing": {w: demo_missing(w) for w in DEMO_NEEDS},
             "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
-            "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or [])}
+            "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or []),
+            "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()}}
 
 
 def samples():
@@ -892,6 +915,9 @@ def post(path, raw, headers):
                 job.state = "failed"
         threading.Thread(target=go, daemon=True).start()
         return job.view()
+    if path == "/api/studio":
+        # Rebuilt on every click, so it always shows what's approved right now.
+        return Job("Studio on your data", studio_steps()).run(lambda: {"url": "/studio/"}).view()
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
@@ -1216,6 +1242,17 @@ def main(argv=None):
         rc = _job_cli(steps, "Send out")
         if rc == 0:
             ok("files in %s" % out)
+        return rc
+    if cmd == "studio":
+        try:
+            steps = studio_steps()
+        except ValueError as e:
+            raise SystemExit(str(e))
+        rc = _job_cli(steps, "Studio on your data")
+        if rc == 0:
+            ok("page: %s" % STUDIO_OUT)
+            if not open_url(STUDIO_OUT.as_uri()):
+                note("open that file in your browser")
         return rc
     if cmd == "demo":
         out, steps = demo_steps(argv[0] if argv else "")

@@ -84,6 +84,7 @@ derpy bring-in FILE         plan a file; nothing loads until approved
 derpy approve NAME          approve every column (or: derpy approve NAME STREAM.COLUMN --meaning "...")
 derpy load NAME             load the approved columns through the gate
 derpy send-out xlsx         or csv, parquet, sqlite, postgres; every target read back
+derpy studio                your own data as a Studio page (once Studio's generator is in your version)
 derpy demo io               the whole data road
 derpy demo blend            a Tableau workbook from rows (needs Postgres)
 derpy postgres start        your private Postgres (stop, status, url)

@@ -297,6 +297,20 @@ class HomeServer(unittest.TestCase):
         rec = list(res["receipts"].values())[0]
         self.assertEqual((rec["records"], rec["held"]), (4, 0), rec)
 
+    @unittest.skipUnless(derpy.STUDIO_GEN.exists(), "Studio's generator isn't in this checkout yet")
+    def test_z_studio_on_your_data_runs_in_its_own_origin(self):
+        self.test_the_whole_flow() if not derpy.store_exists() else None
+        res = self.job(*self.req("POST", "/api/studio", {}))
+        self.assertEqual(res["result"]["url"], "/studio/")
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", "/studio/", headers={"Host": "127.0.0.1:%d" % self.port, "Cookie": "derpy_t=" + derpy.Home.token})
+        r = c.getresponse(); body = r.read()
+        self.assertEqual(r.status, 200)
+        csp = r.getheader("Content-Security-Policy")
+        self.assertIn("sandbox allow-scripts", csp)
+        self.assertNotIn("allow-same-origin", csp)
+        self.assertIn(b"<html", body.lower())
+
     def test_workspace_html_is_never_run_on_homes_origin(self):
         (derpy.WORK / "drop-files-here").mkdir(parents=True, exist_ok=True)
         (derpy.WORK / "drop-files-here" / "evil.html").write_text("<script>fetch('/')</script>", "utf-8")

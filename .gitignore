@@ -9,3 +9,6 @@ Thumbs.db
 # Python caches
 __pycache__/
 *.pyc
+
+# Stores made by the kernel quick start (kernel/README.md)
+kernel/*.sqlite

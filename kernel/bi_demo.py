@@ -116,11 +116,15 @@ def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, f
 
 def _zip_dir(folder):
     buf = io.BytesIO()
+    # Entries carry the declared zip date and a fixed order, so the same export packs to the same bytes
+    # and rebuilding studio.html leaves the tree clean.
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for root, _d, files in os.walk(folder):
+        for root, dirs, files in os.walk(folder):
+            dirs.sort()
             for fn in sorted(files):
                 p = os.path.join(root, fn)
-                z.write(p, os.path.relpath(p, folder))
+                with open(p, "rb") as fh:
+                    b._zip_add(z, os.path.relpath(p, folder).replace(os.sep, "/"), fh.read())
     return buf.getvalue()
 
 

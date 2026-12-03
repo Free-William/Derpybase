@@ -1,0 +1,26 @@
+finding_id,run,tester,track,where,what_happened,cost,status,fix
+CS-AI1-01,AI1,hobbyist,chat,starters/campaign-wiki.md prompt,"Assistant's first screen was 'Step 1 – Intake, Step 2 – Dictionary' and row IDs; recap and character pages buried",quit,fixed,"All starter prompts: outputs first, rows and step log after; store only on 'save'"
+CS-AI1-02,AI1,hobbyist,chat,"starters/*.md prompt, 'give me the whole store as a file'",Browser chats can't make files; 'at the end' of what was unclear,slowed,fixed,Store comes as one text block when the person says 'save'; assistant reminds them
+CS-AI1-03,AI1,hobbyist,chat,"starters/*.md prompt, 'I'd like to try DERPYBase'",Generic assistant opened by saying it had never heard of DERPYBase,nit,fixed,Prompt says no prior knowledge is needed
+CS-AI1-04,AI1,hobbyist,chat,"starters/*.md, after the prompt","No instruction for next session: where to keep the saved block, whether to paste the prompt again",stuck,fixed,'Next time' paragraph under every prompt
+CS-AI1-05,AI1,hobbyist,chat,"starters/*.md line 3, status","Insider references (spec 17, Codex 843, Kite, homes) read as gibberish; 'not yet run by the team' read as 'even the authors haven't tried it'",slowed,fixed,Plain status line first; team notes in a fold-out
+CS-AI1-06,AI1,hobbyist,chat,starters/campaign-wiki.md sample,Player characters not named; unclear who knows about the key,slowed,fixed,Sample names Mira and Bren; Mira tells the party; Vell hasn't noticed
+CS-AI1-07,AI1,hobbyist,chat,starters/campaign-wiki.md prompt,Narrated events had no status; 'maybe' isn't a status; 'the player view' singular,slowed,fixed,Events and GM notes are canon; maybe = rumour; one view per player character
+CS-AI1-08,AI1,hobbyist,chat,starters/campaign-wiki.md expected results,'Kept apart from the published rules' can't be checked when none are recorded,nit,open,Keep as is or drop the clause; low value
+CS-AI1-09,AI1,hobbyist,chat,"starters/README.md, honest note",'Check the receipts' undefined,nit,fixed,Says what a receipt is
+CS-AI1-10,AI1,analyst,run,"Studio, Power BI · Tableau tab, step 1","Says 'Read a .pbip/TMDL, .bim' but has no file picker",quit,routed,Follow-up PR on merged master: real import picker
+CS-AI1-11,AI1,developer,run,"Studio, 'AI builds the dashboard' box",Ignored the typed request and built its scripted plan under 'planned from your words',quit,routed,Follow-up PR on merged master: plan from the typed words
+CS-AI1-12,AI1,developer,run,"Studio, Dashboard on first open","'No tiles yet', so the hover-links GIF can't be reproduced",slowed,routed,Follow-up PR on merged master: seeded dashboard
+CS-AI1-13,AI1,developer,run,semantic-layer/ux: python studio_bridge.py,Rewrites committed studio.html and a tracked .pyc; dirty tree after one documented command,slowed,routed,"Stack merge: untrack .pyc, ignore __pycache__"
+CS-AI1-14,AI1,developer,run,"kernel/README.md, semantic-layer/README.md","'python' (absent on stock Ubuntu/Debian, newer Macs); 'open studio.html' is macOS-only",slowed,routed,Kernel durability work (kernel/); stack merge (semantic-layer)
+CS-AI1-15,AI1,developer,run,kernel/README.md lines 8-18,17 lines of review history before 'Run it',slowed,routed,Kernel durability work: 'Run it in a minute' under the title
+CS-AI1-16,AI1,developer,run,kernel connect(),In-memory store read as 'a toy that forgets everything on exit'; limit buried,slowed,routed,"Kernel durability work (file-backed store, D1)"
+CS-AI1-17,AI1,analyst,read,README.md and llms.txt counts,77 vs 80 witness checks; about 490 vs 495 lines,nit,routed,README alignment (root); kernel work (kernel/)
+CS-AI1-18,AI1,developer,run,kernel test output,About 80 PASS lines with no test headers; can't match to cited test numbers,nit,routed,Kernel durability work
+CS-AI1-19,AI1,all,read,"README.md, single-file bundles","Says about 80,000 and 35,000 tokens; actual about 140,000 and 80,000",stuck,routed,README alignment
+CS-AI1-20,AI1,all,read,README.md status box vs STATUS.md,README says submissions published for reconciliation; STATUS says waiting for the build hash,slowed,routed,README alignment and Stage A work
+CS-AI1-21,AI1,all,read,README.md top,No reader found a first thing to do within 2 minutes; analyst none in 5,quit,routed,README alignment: 'what you can do today' block and 3-row pick-your-path
+CS-AI1-22,AI1,analyst,read,README.md Start here table,"'A data professional' points to a 45-minute healthcare test, not Studio or BI",slowed,routed,README alignment
+CS-AI1-23,AI1,all,read,README.md tower alt text; row counts,"About 130-word alt text; 22,388/21,897 vs 983 rows read as clashing (different runs, unsaid)",nit,routed,README alignment
+CS-AI1-24,AI1,developer,read,README.md team section,"'Village of 59 small local models', 'Tally the counting hedgehog' read as a vibe project to a skeptic",slowed,known limit,Will's deliberate choice for the team section; kept
+CS-AI1-25,AI1,analyst,run,Studio from GitHub,Clicking studio.html on GitHub shows 2.2 MB of source; sibling links break if one file is downloaded,stuck,routed,Installer (local launcher) and README alignment

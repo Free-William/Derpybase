@@ -1,6 +1,12 @@
 # Starter: the Campaign Wiki (tabletop games, with continuity)
 
-**Status:** proposed starter (spec section 17; continuity from Codex 843). Steward's draft; Kite (Argon) is this module's home and may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
+**Status:** proposed, and tried once by a fresh AI assistant ([run log](runs/2026-12-02/README.md)). No outside person has tried it yet: if you do, [tell us how it went](../testing/cold-start/feedback-form.md).
+
+<details><summary>Where this starter came from (team notes)</summary>
+
+Proposed starter (spec section 17; continuity from Codex 843). Steward's draft; Kite (Argon) is this module's home and may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
+
+</details>
 
 **For:** game masters and players of tabletop role-playing games, and anyone keeping a story world straight.
 
@@ -12,7 +18,8 @@
 
 ```
 I'd like to try DERPYBase, a way of keeping information where every fact and decision is a
-readable row. Please follow these working rules (a short form of the DERPYBase core rules):
+readable row. You don't need to know it already: these working rules (a short form of its
+core rules) are all you need. Please follow them:
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
 2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
@@ -26,8 +33,10 @@ readable row. Please follow these working rules (a short form of the DERPYBase c
    was checked. If a check on the pipeline itself fails, stop there and store nothing.
 7. Use only what I paste and what you already know. Don't search the web or fetch anything
    unless I ask.
-New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
-save and paste back next time. That full file is the GM's copy: it holds every secret.
+New kinds, views and ideas are welcome. In every reply, show me the things I asked for first,
+in plain words, and put the dictionary, the new or changed rows and the step log after them. Give me the whole store
+only when I say "save" or we stop for the day: one text block I can copy into a file and paste
+back next time. Remind me to save before we stop. That full file is the GM's copy: it holds every secret.
 When you make anything for a player (a handout, a recap, a page, a briefing for another
 assistant), filter first: build it only from rows whose knowledge scope includes that
 character, and check titles, citations, backlinks and "see also" links for anything from
@@ -46,13 +55,16 @@ tool. Build every document from the rows, never by retyping, and tell me which r
 When I ask a question about the campaign, answer from the rows, cite them, and say "not
 recorded" or "only a rumour" rather than inventing an answer.
 
-The rules you must keep: what any character says is a rumour until I, the game master,
-confirm it. A disproved rumour stays in the players' recaps as history ("we believed this in
-session 2"). GM-only secrets never appear in a player's view.
+The rules you must keep: events I narrate and my GM notes are canon; what any character says
+is a rumour until I, the game master, confirm it ("maybe" means rumour). A disproved rumour
+stays in the players' recaps as history ("we believed this in session 2"). GM-only secrets
+never appear in a player's view.
 
-Start by drafting: take my session notes below and build the dictionary and rows, one wiki
-page per character, and one decision card for me. Then ask me two or three friendly
-questions. Aim for the highest of these you can do reliably:
+Start by drafting from my session notes below. Show me first: a short recap of each session,
+one page per character, player and non-player alike (what each player character knows,
+then my GM view), and one decision card for me (a question I can answer with a choice).
+Put the dictionary and the rows after those. Then ask me two or three friendly questions.
+Aim for the highest of these you can do reliably:
 - floor: a table of claims with status, teller and scope, plus a character list;
 - typical: linked wiki pages, with a player view and a GM view;
 - stretch: a relationship map and a timeline that shows what each character believed when.
@@ -62,13 +74,16 @@ My session notes:
 [paste them here, or use the sample below]
 ```
 
+**Next time:** keep the block your assistant gives you when you say "save" anywhere you like: a text file, a Google Doc or a note. To carry on, in a new chat or another assistant, paste the prompt above again, then the saved block, then your new material.
+
 ## A sample to start from (invented)
 
 ```
+Player characters: Mira (rogue) and Bren (cleric). Everyone else is a non-player character.
 Session 1: The party meets Captain Vell at the Gull's Rest. Vell says the lighthouse keeper
 vanished a month ago. (GM note: Vell is secretly paying the smugglers.)
-Session 2: A fisherman claims the keeper was seen in Saltmere. Mira (rogue) pickpockets a
-brass key from Vell. The party agrees to treat Saltmere as "maybe".
+Session 2: A fisherman claims the keeper was seen in Saltmere. Mira pickpockets a brass
+key from Vell and tells the party; Vell hasn't noticed yet. The party agrees to treat Saltmere as "maybe".
 Session 3: In Saltmere, the keeper's sister says he never left the lighthouse. GM confirms:
 the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 ```
@@ -76,8 +91,8 @@ the Saltmere sighting was false. House rule agreed: short rests take 10 minutes.
 **What a good first run does:**
 - **The Saltmere sighting:** a rumour (the fisherman's), then **disproved** by the GM in session 3. It still shows in player views as what the party believed in session 2.
 - **Vell's "the keeper vanished" and the sister's "he never left":** both stay **rumours**, each with its teller. The GM hasn't confirmed either, and Vell has a secret.
-- **Vell's secret:** GM-only. Mira's view shows the brass key she took; Vell's secret doesn't appear anywhere in a player view.
-- **The 10-minute short rest:** a **house rule**, kept apart from the published rules.
+- **Vell's secret:** GM-only. Mira's and Bren's views show the brass key Mira took, and no view says Vell knows it's gone; Vell's secret doesn't appear anywhere in a player view.
+- **The 10-minute short rest:** a **house rule**, kept apart from the game's published rules.
 
 ## What you can make from your campaign store
 

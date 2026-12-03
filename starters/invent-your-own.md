@@ -23,7 +23,8 @@ form of the DERPYBase core rules):
    was checked. If a check on the pipeline itself fails, stop there and store nothing.
 7. Use only what I paste and what you already know. Don't search the web or fetch anything
    unless I ask.
-At the end, give me the whole starter and store as a file I can save and paste back next time.
+Show me the starter and the first things it makes before any rows or step logs. When I say
+"save", give me the whole starter and store as one text block I can keep and paste back next time.
 
 My situation: [for example: "I keep a list of my houseplants, from receipts and memory. I
 forget which ones I've repotted, and two plants have the same nickname."]
@@ -45,6 +46,8 @@ questions afterwards:
 Then build from the sample, aiming for the highest rung you can deliver reliably. Show your
 numbered steps and checks, and say which rung you reached.
 ```
+
+**Next time:** keep the block your assistant gives you when you say "save" anywhere you like: a text file, a Google Doc or a note. To carry on, in a new chat or another assistant, paste the prompt above again, then the saved block, then your new material.
 
 ## Start from what you'll walk away with
 

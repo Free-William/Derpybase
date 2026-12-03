@@ -8,7 +8,7 @@
 
 ## If you build against this data
 
-The independent answer key is written and hash-committed, but sealed until the builds are hashed. If you might compare your results with it later:
+The independent answer key is written and hash-committed, and its values stay sealed until the first three-way comparison is triaged (the builds are hashed). If you might compare your results with it later:
 1. Build from `inputs/` and the [decisions](../../scenario/freeze-decisions-stage-a.md), frozen at revision 1.2 (see the [freeze record](../../scenario/FREEZE-stage-a.md); the file's own header predates the freeze).
 2. **Record a SHA-256 of your outputs** somewhere dated (a commit is fine) **before** you open `planted/`.
 

@@ -346,6 +346,9 @@ body.wide #fieldsbtn{display:none}
 #v-flow,#flowmount{min-width:0;max-width:100%;overflow:hidden}
 .distr{display:flex;align-items:flex-end;gap:1px;width:28px;height:14px;flex:none}
 .distr i{display:block;flex:1;background:#9c9ca8;border-radius:1px 1px 0 0}
+.spark{flex:none;margin-right:14px}
+.relg rect.bg{fill:#fff;stroke:#d6d6de}
+.relg text{font-size:9.5px;fill:var(--ink2)}
 .vtog{border:0;background:none;color:var(--muted);font-size:10px;padding:0 2px;flex:none}
 .vlist{padding:2px 10px 6px calc(48px + var(--d)*14px)}
 .vrow{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:1px 0;cursor:default}
@@ -1459,10 +1462,31 @@ function objHTML(f, depth){
     ${treeCapable(f.id) ? `<span class="hier" title="Tree-capable: ${esc(parentOf(f.id) ? FB[parentOf(f.id)].name+' › '+f.name : f.name+' › '+childrenOf(f.id).map(c=>FB[c].name).join(', '))} (from the metadata relationship rows)">⑂</span>` : ''}
     ${f.sensitivity==='restricted' ? '<span class="badge b-lock" title="Restricted: refused at read without authorization">🔒</span>' : ''}
     ${hc && state.enc.holds ? `<span class="badge b-held" title="${hc} held at ${state.cutoff}">⏸ ${hc}</span>` : ''}
-    ${DIM[f.id] && f.role!=='filter' ? distrHTML(f.id) : ''}
+    ${DIM[f.id] && f.role!=='filter' ? distrHTML(f.id) : MEAS[f.id] && f.status==='built' ? sparkHTML(f.id) : ''}
     ${state.enc.use ? `<span class="use" title="Referenced ${REFS[f.id]} times in formulas, pairings and context"><i style="width:${Math.min(100, (REFS[f.id]||0)*9)}%"></i></span>` : ''}
   </div>${DIM[f.id] && state.vopen[f.id] ? vlistHTML(f.id, depth) : ''}`;
 }
+// a measure carries its own shape in the list: one column per month at this cutoff, grey where the month is still incomplete
+function sparkHTML(id){
+  const key = state.cutoff+'|'+id; if (sparkHTML.cache[key] !== undefined) return sparkHTML.cache[key];
+  const ser = monthlySeries(id); let h = '';
+  if (ser && ser.length){ const mx = Math.max(...ser.map(x => Math.abs(x[1])), 1e-9), w = 44/ser.length;
+    h = `<svg class="spark" width="44" height="14" role="img" aria-label="by month"><title>${esc(FB[id].name)} by month at ${state.cutoff}; grey months are still incomplete</title>${ser.map(([mo,v],i) => `<rect x="${(i*w).toFixed(1)}" y="${(14-Math.max(1,13*Math.abs(v)/mx)).toFixed(1)}" width="${Math.max(1,w-.6).toFixed(1)}" height="${Math.max(1,13*Math.abs(v)/mx).toFixed(1)}" fill="${maturityOf(mo)==='mature' ? '#4b3fd1' : '#c4c4d0'}"/>`).join('')}</svg>`; }
+  return sparkHTML.cache[key] = h;
+}
+sparkHTML.cache = {};
+// a declared join, measured on the rows it joins at this cutoff: how many rows travel it, and how many each key fans out to
+const REL_COL = {billing_npi:'npi', dx1:'dx'};
+function relStats(r){
+  if (r.kind!=='join' || !M.facts[r.to]) return null;
+  const key = state.cutoff+'|'+r.id; if (relStats.cache[key]) return relStats.cache[key];
+  const rows = factRows(r.to), col = REL_COL[r.keys[0]] || r.keys[0], per = {}; let missing = 0;
+  rows.forEach(x => { const v = x[col]; if (v==null || v==='') missing++; else per[v] = (per[v]||0)+1; });
+  const c = Object.values(per).sort((a,b)=>a-b); if (!c.length) return null;
+  const mx = c[c.length-1], bins = Array(8).fill(0); c.forEach(n => bins[Math.min(7, Math.floor(8*(n-1)/Math.max(1,mx)))]++);
+  return relStats.cache[key] = {rows:rows.length, missing, keys:c.length, min:c[0], med:c[c.length>>1], max:mx, bins};
+}
+relStats.cache = {};
 function distrHTML(id){
   const v = profile().fields[id]?.values || [], mx = v[0]?.count || 1, n = Math.min(v.length, 8);
   return `<span class="distr" title="${v.length} distinct values; click ▸ for how common each is">${v.slice(0,n).map(x=>`<i style="height:${Math.max(8, 100*x.count/mx)}%"></i>`).join('')}</span><button class="vtog" data-vt="${id}" title="Show values">${state.vopen[id]?'▾':'▸'}</button>`;
@@ -2242,6 +2266,7 @@ function renderGraph(){
   // lanes
   [['BB',30,150],['HW',185,120],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+16}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
   s += `<text x="470" y="20" font-size="11" fill="#999" text-anchor="middle">STORE (through the gate)</text><text x="930" y="20" font-size="11" fill="#999" text-anchor="middle">CONFORMED DIMENSIONS</text>`;
+  const relMax = Math.max(1, ...RELS.map(r => relStats(r)?.rows || 0)), placed = Object.values(GPOS).map(([x,y]) => [x, y, 75, 20]);
   RELS.forEach(r => {
     const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return;
     const hi = !used || (used.has(r.from) && used.has(r.to));
@@ -2249,7 +2274,15 @@ function renderGraph(){
     const dash = (r.kind!=='join' || r.approval!=='approved' || r.inactive) ? 'stroke-dasharray="5 4"' : '';
     const x1 = a[0]+75, y1 = a[1], x2 = b[0]-75, y2 = b[1];
     const [sx, ex] = x1 < x2 ? [x1, x2] : [a[0]-75, b[0]+75];
-    s += `<g class="edge${hi?' hi':''}" data-from="${r.from}" data-to="${r.to}"><path d="M${sx},${y1} C${(sx+ex)/2},${y1} ${(sx+ex)/2},${y2} ${ex},${y2}" fill="none" stroke="${col}" stroke-width="${r.kind==='join'?1.6:1.3}" ${dash} opacity=".8"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}\n${(r.keys||[]).join(', ')}\n${r.cardinality}${r.role?' · '+r.role:''}${r.inactive?' · inactive (role-playing)':''}\n${r.approval}`)}</title></path>`;
+    const st = relStats(r), fan = st ? (st.min===st.max ? `exactly ${st.min}` : `${st.min} to ${fmtN.format(st.max)}, median ${st.med}`) : '';
+    const measured = st ? `\nMeasured at ${state.cutoff}: ${fmtN.format(st.rows)} rows travel this join. ${fmtN.format(st.keys)} ${ENT[r.from]?.name.toLowerCase()} keys, each with ${fan} rows.${st.missing ? ` ${st.missing} rows carry no key.` : ' Every row carries its key.'}` : '';
+    s += `<g class="edge${hi?' hi':''}" data-from="${r.from}" data-to="${r.to}"><path d="M${sx},${y1} C${(sx+ex)/2},${y1} ${(sx+ex)/2},${y2} ${ex},${y2}" fill="none" stroke="${col}" stroke-width="${st ? (1+2.6*Math.sqrt(st.rows/relMax)).toFixed(2) : r.kind==='join'?1.6:1.3}" ${dash} opacity=".8"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}\n${(r.keys||[]).join(', ')}\n${r.cardinality}${r.role?' · '+r.role:''}${r.inactive?' · inactive (role-playing)':''}\n${r.approval}${measured}`)}</title></path>`;
+    if (st){ // put the glyph on its own line, at the first spot along it that is clear of boxes and of other glyphs
+      const at = t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, y1 + (y2-y1)*(3*t*t*u + t*t*t)]; };
+      const clear = ([x,y]) => !placed.some(([px,py,pw,ph]) => Math.abs(px-x) < pw+31 && Math.abs(py-y) < ph+11);
+      const [gx, gy] = [.5,.4,.6,.3,.7,.22,.78,.15,.85].map(at).find(clear) || at(.5), bm = Math.max(...st.bins);
+      placed.push([gx, gy, 29, 9]);
+      s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}\nBars: how many keys fan out to few rows (left) or many (right).`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="33" y="12.5">1:${st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
     if (r.cardinality==='1:N'){ const d = ex > sx ? -1 : 1; s += `<path d="M${ex+d*10},${y2-5} L${ex},${y2} L${ex+d*10},${y2+5}" stroke="${col}" fill="none" stroke-width="1.3"/><path d="M${sx-d*7},${y1-5} L${sx-d*7},${y1+5}" stroke="${col}" stroke-width="1.5"/>`; }
     s += '</g>';
   });
@@ -2262,7 +2295,7 @@ function renderGraph(){
       fam.map((x2,i)=>`<rect x="0" y="${i*40/fam.length}" width="5" height="${40/fam.length}" fill="${SRC_COL[x2]}"/>`).join('') +
       `<text x="12" y="17">${esc(E.name.length>22?E.name.slice(0,21)+'…':E.name)}</text><text x="12" y="31" class="gg">${esc(E.grain)}${E.form?' · '+E.form.replace('_',' '):''}</text></g>`;
   });
-  s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
+  s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. <b>Each join is measured on its own rows at this cutoff:</b> the line's width is how many rows travel it, and the small chart on it shows how each key fans out, with the median as 1:n and a coral dot where rows carry no key. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
   $('#mapbody').innerHTML = s;
   $$('#gsvg .gnode').forEach(g => {
     g.addEventListener('mouseenter', () => { const e = g.dataset.ent; const svg = $('#gsvg'); svg.classList.add('dim');
@@ -2870,6 +2903,8 @@ function setupAutocomplete(){
   ac.addEventListener('mousedown', e => { const d = e.target.closest('[data-i]'); if (d){ e.preventDefault(); pick(+d.dataset.i); } });
 }
 init();
+// a plain #name opens that tab, so a page that embeds Studio can point at one view
+if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
 </script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>

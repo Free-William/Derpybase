@@ -1,0 +1,35 @@
+kind,name,label,expr
+request,member,Member,out('for_member')
+request,provider,Provider,out('from_provider')
+request,service,Service,out('for_service')
+request,plan,Plan,"get(member, 'plan')"
+request,eligibility,Eligibility,"get(member, 'eligibility')"
+request,network,Network,"get(provider, 'network')"
+request,category,Category,"get(service, 'category')"
+request,service_code,Service code,"get(service, 'code')"
+request,requires_pa,Needs PA,"get(service, 'requires_pa')"
+request,max_units,Max units,"get(service, 'max_units')"
+request,received,Received,"coalesce(received_at, since('kind'))"
+request,tat_hours,Turnaround (h),"param(concat('tat_', urgency, '_', plan))"
+request,due_at,Decision due,"add_hours(received, tat_hours)"
+request,open,Open,"iff(status == 'Intake' or status == 'Pended' or status == 'Nurse review' or status == 'Physician review' or status == 'Appeal', 'open', '')"
+request,decided,Decided,"iff(status == 'Approved' or status == 'Partially approved' or status == 'Denied' or status == 'Overturned' or status == 'Upheld', 'decided', '')"
+request,adverse,Adverse,"iff(status == 'Denied' or status == 'Partially approved' or status == 'Upheld', 'adverse', '')"
+request,decided_at,Decided at,"iff(decided != '', since('decided_by'), '')"
+request,hours_left,Hours left,"iff(open != '' and status != 'Appeal', hours(now(), due_at), '')"
+request,sla,Turnaround,"iff(hours_left != '', iff(hours_left < 0, 'overdue', iff(hours_left < param('at_risk_hours'), 'at risk', 'on time')), iff(decided_at != '' and status != 'Overturned' and status != 'Upheld', iff(hours(decided_at, due_at) >= 0, 'met', 'missed'), ''))"
+request,age_hours,Age (h),"hours(received, now())"
+request,crit_total,Criteria,"count_in('checks', 'kind', 'crit')"
+request,crit_met,Criteria met,"count_in('checks', 'met', 'Met')"
+request,crit_not_met,Criteria not met,"count_in('checks', 'met', 'Not met')"
+request,crit_open,Criteria unassessed or unclear,"count_in('checks', 'met', '') + count_in('checks', 'met', 'Unclear')"
+request,crit_unconfirmed,Unconfirmed assessments,"count_in('checks', 'confirmed_by', '')"
+request,over_max,Over limit,"iff(max_units != '' and units_requested != '' and num(units_requested) > num(max_units), 'over', '')"
+request,notes,Notes,incoming('on')
+request,letter_due,Letter due,"iff(decided != '' and letter_sent == '', 'due', '')"
+crit,request,Request,out('checks')
+member,requests,Requests,incoming('for_member')
+member,age,Age,"iff(dob == '', '', days(dob, today()) / 365.25)"
+service,requests,Requests,incoming('for_service')
+service,criteria,Criteria parts,incoming('template_for')
+request,retro_term,Eligibility changed after approval,"iff((status == 'Approved' or status == 'Partially approved' or status == 'Overturned') and eligibility != 'Active', 'retro', '')"

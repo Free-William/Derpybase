@@ -1,0 +1,9 @@
+key,value
+title,Atlas Catalog
+subtitle,Data catalog and governance for Quarry Lane Insurance (invented company)
+org_name,Quarry Lane Insurance
+accent,#3b4fc4
+today,2026-12-03
+cert_min_quality,80
+review_days,180
+stale_days,30

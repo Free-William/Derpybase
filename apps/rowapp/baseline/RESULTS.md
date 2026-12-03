@@ -94,3 +94,58 @@ It also listed problems not yet fixed:
 - held rows from the same batch leak into the after state
 - holds can't be released from the page
 - approving a proposed value is faked by re-entering it
+
+## Blend tests on prior auth and the data catalog, with the bias removed
+
+Two more fresh-context agents got the plain prompts ("a prior authorization / utilization management review tool" and "an app like Collibra"), the same budget, and the engine, using the finance-close blend as a template from a different domain. This time they were **not allowed to read our prior-auth or data-catalog packs, the baselines or these checks**. They chose every domain rule themselves. So their scores aren't biased the way the finance-close blend's was. The scores below come from reading their `rules.csv`, `dictionary.csv` and tests, done by the same session that wrote the checks.
+
+| App | Plain prompt | Blend | Blend app code | Blend tests |
+|---|---|---|---|---|
+| Prior authorization | 5.5 of 8, 1,222 lines | **8 of 8** | 479 lines (49 KB app.js), 174 lines of CSV | 70 of 70 |
+| Data catalog | 3.5 of 8, 1,415 lines | **8 of 8** | 490 lines (58 KB app.js), 147 lines of CSV | 88 of 88 |
+
+**Prior authorization.** Each of the 8 checks is a row in its rules or dictionary:
+- a guard means only a physician reviewer can deny or partially approve;
+- an approval needs units within range and a deciding clinician, and its time is the store's learned time;
+- a partial approval needs a reason code and a rationale;
+- turnaround deadlines and late flags are computed rows, with hours per plan and urgency in `app.csv`;
+- the AI criteria checker's values are stored as `inferred`, and approving or denying needs every one confirmed by a clinician;
+- there is no path from Intake straight to a decision;
+- two sources disagreeing are held as `HOLD-CONFLICT`;
+- the page replays any moment, turnaround clocks included.
+
+Unlike the plain build, nothing auto-approves. It also added rules the plain build didn't have: an appeal must be decided by a different physician, a nurse may approve only when every criterion is met, and only a physician can downgrade an expedited request.
+
+**Data catalog.** Each of the 8 checks is likewise a rule or a property of the store:
+- certifying needs an owner, a description, a steward and a classification;
+- there is no path from Candidate to Certified;
+- the unknown class "Secret" is held as `HOLD-UNKNOWN-CODE`;
+- two scanners disagreeing on a column type are held as `HOLD-CONFLICT`;
+- AI drafts stay proposed, and a rule refuses certification while one is unaccepted;
+- it has a lineage explorer and glossary links;
+- it has an impact list;
+- it has value history and the as-of slider.
+
+It also added rules the plain build didn't have: PII can't be Public, a certifier can't be the data owner, a deprecated asset needs a replacement if anything still reads from it, and nobody can grant their own access request.
+
+**Features.** Both blends are at least as rich as their plain builds:
+- Prior authorization: a dashboard, work queue, intake, case drawer with a letter preview, reports, directory and appeals.
+- Data catalog: search, a lineage explorer, glossary, stewardship inbox, data quality and access requests.
+
+Each did it in about 40% of the plain build's app code, and the domain's rules are rows anyone can read.
+
+**Verdict: all three rules-heavy categories get disproportionately far as blends.** Finance close, prior authorization and the data catalog are real targets on Will's test, built as the row store underneath and rich screens on top. Plain prompts alone don't get there, and rows alone don't either.
+
+**What the engine still needs**, from the two new builds' CHANGES.txt files:
+- a datetime type in the kernel;
+- judging each batch at its own learned time rather than at build time;
+- `before(attr)` for the value before the change;
+- `proposed(attr)` so rules can see approval state;
+- `count_out()` for graph-shaped domains;
+- a way to retire a link;
+- per-kind status fields;
+- one meaning for `(new)` in Python and the page;
+- automatic ordering of computed fields that depend on each other;
+- a shared "resolve a hold and re-submit" in the page.
+
+Each blend keeps its own engine copy in its folder, so you can see what it changed.

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Build a semantic-layer demo store from the flagship test's stage-A inputs (Heronwood claims and eligibility only),
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Build a semantic-layer demo store from the flagship test's stage-A inputs (Heronwood claims and eligibility, and the
+provider reference file), generate every architecture from it (section 20 of docs/12),
 then print a few plans and, optionally, write the model as JSON for an interface.
 
 Run:  python semantic_demo.py                 # prints plans and the shape-change story
@@ -15,6 +16,7 @@ The "later" batch in later_batch() is INVENTED for the demonstration and isn't p
 import csv
 import glob
 import os
+import re
 import sys
 
 import derpybase_mini as k
@@ -54,6 +56,22 @@ DATA_TERMS = [
     ("zip", "member's ZIP code as recorded by the payer", "text", None, None, {}),
     ("zip3", "first three digits of the member's ZIP code", "text", None, None, {}),
     ("birth_date", "member's date of birth", "date", None, None, {}),
+    ("provider_key", "the billing provider of this claim version (provider: entity, keyed by NPI)", "text", None, None, {}),
+    ("prior_version", "the claim version this version adjusts or reverses (hwclm: entity); originals have none", "text", None, None, {}),
+    ("npi", "provider's National Provider Identifier (synthetic in the frozen inputs)", "text", None, None, {}),
+    ("tin", "provider's taxpayer identification number (synthetic)", "text", None, None, {}),
+    ("provider_name", "provider's name as listed in the provider reference file", "text", None, None, {}),
+    ("provider_kind", "kind of provider: primary care, specialist, hospital, lab, therapy, skilled nursing", "code", None,
+     "PCP|SPEC|HOSP|LAB|PT|SNF", {}),
+    ("specialty", "provider's specialty as listed in the provider reference file", "text", None, None, {}),
+    ("practice_key", "the practice a provider belongs to (practice: entity)", "text", None, None, {}),
+    ("practice_name", "practice name as listed in the provider reference file", "text", None, None, {}),
+    ("member_months", "Member months: distinct member and calendar month pairs in which the member holds a plan (eligibility spans)",
+     "integer", "member months", None, {"grain": "member-month", "period_anchor": "@month"}),
+    ("coverage_month", "calendar month a member holds a plan in, from eligibility spans", "text", None, None, {"grain": "member-month"}),
+    ("pmpm", "Paid per member per month: settled paid amount over member months, joined on month and any other shared dimension",
+     "decimal", "USD per member month", None, {"grain": "per member month, on conformed dimensions",
+                                                "period_anchor": "month: service month for paid amount, coverage month for members"}),
     # semantic fields that aren't stored attributes: measures and derived dimensions
     ("paid_amount", "Settled paid amount: the signed sum of paid_delta over every version of a claim (Heronwood's delta fold, F-A2)",
      "decimal", "USD", None, {"grain": "claim version (sums to the settled claim)", "period_anchor": "service_from"}),
@@ -85,7 +103,23 @@ FIELDS = [
     ("zip3", "ZIP3 region", "dimension", "member", "zip3", "none", None, None, None, "internal", ["Members/Geography"]),
     ("birth_year", "Birth year", "dimension", "member", "birth_date", "year", None, None, None, "restricted",
      ["Members/Demographics/Restricted"]),
+    ("provider_key", "Billing provider (key)", "attribute", "hwclm", "provider_key", "none", None, None, None, "internal",
+     ["Claims/Providers"]),
+    ("prior_version", "Adjusts version", "attribute", "hwclm", "prior_version", "none", None, None, None, "internal",
+     ["Claims/Claim type/Versions"]),
+    ("provider_name", "Provider", "dimension", "provider", "provider_name", "none", None, None, None, "internal", ["Providers"]),
+    ("provider_kind", "Provider kind", "dimension", "provider", "provider_kind", "none", None, None, None, "internal", ["Providers"]),
+    ("specialty", "Specialty", "dimension", "provider", "specialty", "none", None, None, None, "internal", ["Providers"]),
+    ("practice_name", "Practice", "dimension", "practice", "practice_name", "none", None, None, None, "internal", ["Providers/Practices"]),
+    ("practice_key", "Practice (key)", "attribute", "provider", "practice_key", "none", None, None, None, "internal", ["Providers/Practices"]),
+    ("member_months", "Member months", "measure", "member", "@entity_month", "none", "count_distinct", "additive", None, "internal",
+     ["Members/Measures", "Finance/Membership"]),
+    ("coverage_month", "Coverage month", "dimension", "member", "@month", "none", None, None, "month", "internal",
+     ["Members/Coverage", "Finance/Membership"]),
+    ("pmpm", "Paid PMPM", "measure", "hwclm", "@ratio", "none", "ratio", "non_additive", None, "internal",
+     ["Finance/Membership", "Claims/Measures"]),
 ]
+RATIOS = {"pmpm": "paid_amount|member_months"}
 
 NOTES = [
     ("paid_amount", "how_to_use", "Use for cost by service month (its period anchor). For cash by the month it was paid, group by "
@@ -100,6 +134,10 @@ NOTES = [
     ("claim_count", "caveat", "Don't split by Paid month: a claim's versions can be paid in different months, so the months add up to "
      "more than the distinct count.", None),
     ("service_month", "demo", "Paid amount by service month, served by the rollup: python semantic_demo.py", "semantic_demo.py"),
+    ("pmpm", "how_to_use", "Ask by month (or plan, or both): paid amount is answered by service month on the claims side, member "
+     "months by coverage month on the eligibility side, each on its own surface, then joined on the shared values.", None),
+    ("member_months", "how_to_use", "Counts a member once in each calendar month any eligibility span overlaps. A member with two "
+     "overlapping plans in one month shows Plan as (conflict) for that month.", None),
     ("birth_year", "caveat", "Restricted: readable only by the restricted audience. Hiding the column isn't access control; the "
      "planner refuses it before compiling.", None),
 ]
@@ -133,6 +171,14 @@ def build(conn=None):
         elig += [(m, "plan_code", r["plan_code"]) + span, (m, "sex", r["sex"]) + span, (m, "zip", r["zip"]) + span,
                  (m, "birth_date", r["dob"]) + span]
     sl.admit_rows(conn, "ELIG-A-HW", elig, T0, origin="observed", source="hw_eligibility.csv")
+    # Providers and practices, from the provider reference file (learned 2024-01-01 per load_manifest.csv): undated.
+    prov = []
+    for r in _csv("providers.csv"):
+        e = "provider:" + r["npi"]
+        prac = "practice:" + re.sub(r"[^a-z0-9]+", "-", r["practice"].lower()).strip("-")
+        prov += [(e, "npi", r["npi"]), (e, "tin", r["tin"]), (e, "provider_name", r["name"]), (e, "provider_kind", r["kind"]),
+                 (e, "specialty", r["specialty"]), (e, "practice_key", prac), (prac, "practice_name", r["practice"])]
+    sl.admit_rows(conn, "REF-A-PROVIDERS", list(dict.fromkeys(prov)), T0, origin="observed", source="providers.csv")
     zip3 = [(m, "zip3", z[:3], vf, vt) for (m, a, z, vf, vt) in elig if a == "zip"]
     sl.admit_rows(conn, "DERIVE-ZIP3", zip3, T0, origin="inferred", source="derive: left3(zip)")
     for m in sorted({r[0] for r in zip3}):   # inferred rows stay proposed until a decision approves them
@@ -148,7 +194,10 @@ def build(conn=None):
             out += [(e, "hw_claim_id", r["hw_claim_id"]), (e, "adj_type", r["adj_type"]),
                     (e, "member_key", "member:" + xw[r["hw_member_id"]]), (e, "claim_form", r["claim_form"]),
                     (e, "bill_kind", r["bill_kind"]), (e, "encounter_flag", r["encounter_flag"]),
-                    (e, "service_from", r["from_dt"]), (e, "paid_date", r["paid_dt"]), (e, "paid_delta", r["paid_delta"])]
+                    (e, "service_from", r["from_dt"]), (e, "paid_date", r["paid_dt"]), (e, "paid_delta", r["paid_delta"]),
+                    (e, "provider_key", "provider:" + r["billing_npi"])]
+            if r["prior_adj_seq"]:
+                out.append((e, "prior_version", "hwclm:%s#%s" % (r["hw_claim_id"], r["prior_adj_seq"])))
         sl.admit_rows(conn, batch, out, manifest[batch], origin="observed", source=os.path.basename(path))
     # The semantic model: fields, folders, joins, pairings, notes, dimension values.
     sem = []
@@ -157,6 +206,8 @@ def build(conn=None):
         sem += [(e, "label", label), (e, "role", role), (e, "entity_kind", kind), (e, "source_attr", src), (e, "transform", tr),
                 (e, "sensitivity", sens), (e, "source_family", "Heronwood (HW)")]
         sem += [(e, kk, v) for kk, v in (("aggregation", agg), ("additivity", add), ("role_play", rp)) if v]
+        if f in RATIOS:
+            sem.append((e, "ratio_of", RATIOS[f]))
         if f == "bill_kind":
             sem.append((e, "hierarchy_parent", "claim_form"))   # every bill kind belongs to one claim form
         for i, path in enumerate(folders):
@@ -165,6 +216,12 @@ def build(conn=None):
     sem += [("edge:join-hwclm-member", "from", "kind:hwclm"), ("edge:join-hwclm-member", "kind", sl.P + "joins"),
             ("edge:join-hwclm-member", "to", "kind:member"), ("edge:join-hwclm-member", "rule", "a claim version's member_key names its member"),
             ("edge:join-hwclm-member", "join_from", "member_key"), ("edge:join-hwclm-member", "cardinality", "many_to_one")]
+    for name, a, b, key, card, rule in JOINS:
+        edge = "edge:join-" + name
+        sem += [(edge, "from", "kind:" + a), (edge, "kind", sl.P + "joins"), (edge, "to", "kind:" + b), (edge, "rule", rule),
+                (edge, "join_from", key), (edge, "cardinality", card)]
+    # The member time series: a member counts in each calendar month a plan_code span overlaps.
+    sem += [("kind:member", "series_on", "plan_code"), ("kind:member", "series_window", "2024-01|2025-09")]
     for i, (a, kind, b, reason) in enumerate(PAIRINGS):
         edge = "edge:pair-%d" % i
         sem += [(edge, "from", "field:" + a), (edge, "kind", sl.P + kind), (edge, "to", "field:" + b), (edge, "rule", reason)]
@@ -180,15 +237,43 @@ def build(conn=None):
             ("note:dimval-cap", "note_link", "")]
     sl.admit_rows(conn, "semantic-model", sem, MODEL_AT)
     # Surfaces, then their witnesses.
-    sl.build_surfaces(conn, "hwclm", "member", ("paid_by_service_month_form", "paid_amount", ["service_month", "claim_form"]),
-                      SURFACES_AT)
+    sl.build_surfaces(conn, "hwclm", ["member", "provider", "practice"],
+                      ("paid_by_service_month_form", "paid_amount", ["service_month", "claim_form"]), SURFACES_AT)
     # The hybrid: a star generated from the store (dated member dimension with surrogate keys, fact rows keyed to the
     # member row valid on the service date). Key sets from the tall side semi-join into it like any other surface.
     sl.build_star(conn, "hwclm", "member", "service_from", "member_key", SURFACES_AT)
+    # The polyglot set, every one generated from the same tall table: a snowflake for the provider chain, one big table
+    # for a dashboard's columns, a member-month time series, a graph of keys, an inverted index and claim documents.
+    sl.build_snowflake(conn, "hwclm", ["provider", "practice"], SURFACES_AT)
+    sl.build_obt(conn, "hwclm", OBT_COLUMNS, "service_from", SURFACES_AT)
+    sl.build_timeseries(conn, "member", SURFACES_AT)
+    sl.build_graph(conn, SURFACES_AT)
+    sl.build_value_index(conn, ["hwclm", "member", "provider", "practice"], SURFACES_AT)
+    sl.build_documents(conn, "hwclm", "hw_claim_id", "prior_version", "service_from", SURFACES_AT)
     results = {}
-    for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:star", "surface:paid_by_service_month_form"):
+    for s in ("surface:tall_by_kind", "surface:wide_view", "surface:wide_table", "surface:star", "surface:paid_by_service_month_form",
+              "surface:snowflake", "surface:obt", "surface:timeseries_member"):
         results[s] = sl.witness(conn, s, WITNESS_REQUESTS, SURFACES_AT)
+    results["surface:graph"] = sl.witness_aux(conn, "surface:graph", GRAPH_CASES, SURFACES_AT)
+    results["surface:value_index"] = sl.witness_aux(conn, "surface:value_index", INDEX_CASES, SURFACES_AT)
+    results["surface:documents"] = sl.witness_aux(conn, "surface:documents", DOC_CASES, SURFACES_AT)
     return conn, results
+
+
+JOINS = [
+    ("hwclm-provider", "hwclm", "provider", "provider_key", "many_to_one", "a claim version's provider_key names its billing provider"),
+    ("provider-practice", "provider", "practice", "practice_key", "many_to_one", "a provider's practice_key names its practice"),
+    ("hwclm-prior", "hwclm", "hwclm", "prior_version", "one_to_one", "an adjustment or reversal names the version it changes"),
+]
+OBT_COLUMNS = {"member": ["plan_code"], "provider": ["specialty"], "practice": ["practice_name"]}
+GRAPH_CASES = [
+    ("member", "via(~member_key/provider_key/specialty) = Cardiology"),
+    ("member", "via(~member_key/provider_key/practice_key/practice_name) = \"Sandpiper Family Practice\""),
+    ("hwclm", "via(~prior_version)"),
+    ("practice", "via(~practice_key/~provider_key/member_key/zip3) = 022"),
+]
+INDEX_CASES = [("member", "zip3 = 022 and sex = F"), ("hwclm", "adj_type in (ADJ|REV)"), ("provider", "provider_kind = SPEC")]
+DOC_CASES = ["HW-0502323", "HW-0500981", "HW-0500552"]
 
 
 WITNESS_REQUESTS = [
@@ -199,6 +284,15 @@ WITNESS_REQUESTS = [
     {"measures": ["claimant_count"], "dimensions": ["claim_form"], "filters": {"zip3": "022"}},
     {"measures": ["paid_amount"], "dimensions": ["plan_code"], "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}},
     {"measures": ["paid_amount"], "dimensions": ["claim_form"], "keyset": {"kind": "hwclm", "expr": "adj_type in (ADJ|REV) or lacks(bill_kind)"}},
+    {"measures": ["paid_amount"], "dimensions": ["specialty"]},
+    {"measures": ["paid_amount"], "dimensions": ["practice_name", "claim_form"]},
+    {"measures": ["claim_count"], "dimensions": ["plan_code", "specialty"]},
+    {"measures": ["paid_amount"], "dimensions": ["provider_kind"]},
+    {"measures": ["claimant_count"], "dimensions": ["provider_name"], "filters": {"service_month": "2024-06"}},
+    {"measures": ["paid_amount"], "dimensions": ["practice_name"], "keyset": {"kind": "provider", "expr": "provider_kind = SPEC"}},
+    {"measures": ["member_months"], "dimensions": ["coverage_month"]},
+    {"measures": ["member_months"], "dimensions": ["plan_code"], "filters": {"coverage_month": "2025-01"}},
+    {"measures": ["member_months"], "dimensions": ["coverage_month", "sex"], "keyset": {"kind": "member", "expr": "zip3 = 022"}},
 ]
 
 KEYSET_EXAMPLES = [
@@ -210,6 +304,23 @@ KEYSET_EXAMPLES = [
     ("hwclm", "anyattr(unit=USD) and not claim_form = INST"),
     ("member", "birth_date < 1960-01-01"),
 ]
+
+
+POLYGLOT_QUESTIONS = [
+    {"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"]},
+    {"measures": ["claim_count"], "dimensions": ["plan_code", "zip3"]},
+    {"measures": ["paid_amount"], "dimensions": ["practice_name", "claim_form"]},
+    {"measures": ["claim_count"], "dimensions": ["plan_code", "specialty"]},
+    {"measures": ["paid_amount"], "dimensions": ["provider_kind"]},
+    {"measures": ["member_months"], "dimensions": ["coverage_month"]},
+    {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]},
+    {"measures": ["paid_amount"], "dimensions": ["zip3", "provider_kind"]},
+    {"measures": ["claimant_count"], "dimensions": ["birth_year"], "audience": "restricted"},
+]
+
+
+def _q(q):
+    return "%s by %s" % (q["measures"][0], ", ".join(q["dimensions"]))
 
 
 def later_batch(conn):
@@ -258,12 +369,30 @@ def main():
     for kind, e in KEYSET_EXAMPLES:
         ks = sl.keyset(conn, e, kind)
         print("   %-7s %-55s %s" % (kind, e, ("%d of %d keys" % (ks["count"], ks["of"])) if ks["status"] == "ok" else ks["status"]))
-    _show("Hybrid: paid by plan for women in ZIP3 022 (key set semi-joined into the star)",
+    _show("Hybrid: paid by plan for women in ZIP3 022 (key set semi-joined into the cheapest surface)",
           sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"],
                          "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}))
     _show("Hybrid: same key set, by service month and form (the rollup has no keys, so it steps aside)",
           sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "claim_form"],
                          "keyset": {"kind": "member", "expr": "zip3 = 022 and sex = F"}}))
+    print("\n== Polyglot: one tall table, every architecture generated from it, the planner picks per question")
+    for q in POLYGLOT_QUESTIONS:
+        r = sl.plan(conn, q, record=False)
+        sb = r.get("served_by") or {}
+        print("   %-52s -> %s" % (_q(q), sb.get("surface") if sb.get("form") != "stitch" else
+                                 "stitched: " + ", ".join("%s on %s" % kv for kv in sb["parts"].items())))
+    _show("PMPM by month and plan (paid amount on one surface, member months on the time series, joined on month and plan)",
+          sl.plan(conn, {"measures": ["pmpm"], "dimensions": ["month", "plan_code"]}))
+    print("\n== Graph paths in key sets (via), and the inverted index")
+    for kind, e in GRAPH_CASES + INDEX_CASES:
+        ks = sl.keyset(conn, e, kind)
+        print("   %-8s %-85s %3d of %3d  (%s)" % (kind, e, ks["count"], ks["of"], ks["served_by"]))
+    d = sl.document(conn, "HW-0500981")
+    print("\n== Drill: claim HW-0500981 as one document (%s, %d values left out for internal)" % (d["served_by"], d["withheld"]))
+    for v in d["doc"]["versions"]:
+        print("   %s %s paid_delta %s, provider %s, practice %s" % (v["entity"], v["attrs"].get("adj_type"), v["attrs"].get("paid_delta"),
+                                                                  v["related"]["provider"]["attrs"].get("provider_name"),
+                                                                  v["related"]["practice"]["attrs"].get("practice_name")))
     later_batch(conn)
     _show("After the later batch: the same hybrid question (the star predates the batch, so the planner falls back to S0)",
           sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["plan_code"],
@@ -297,6 +426,11 @@ def main():
         model["field_pages"] = {f["field"]: sl.field_page(conn, f["field"]) for f in model["fields"]}
         model["formula_examples"] = [sl.compile_formula(conn, e) for e in (
             "sum(paid_delta)", "ratio(sum(paid_delta), count_distinct(member_key))", "avg(paid_delta)", "sum(bill_kind)")]
+        model["polyglot"] = {
+            "routing": [{"question": _q(q), "request": q, "served_by": sl.plan(conn, dict(q, known_at=SURFACES_AT), record=False).get("served_by")}
+                        for q in POLYGLOT_QUESTIONS],
+            "path_keysets": [dict(sl.key_filter(conn, kind, e, cutoff=SURFACES_AT, record=False), keys=None) for kind, e in GRAPH_CASES],
+            "document": sl.document(conn, "HW-0500981", known_at=SURFACES_AT, record=False)}
         with open(path, "w") as f:
             f.write(sl.to_json(model))
         print("wrote", path)

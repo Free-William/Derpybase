@@ -90,7 +90,7 @@ const out=await p.evaluate(([bad,exprs])=>{const S=window.rowappState();const va
  for(const e of Object.values(S.ents))for(const k of Object.keys(e))if(k!='_meta')vals[e.id+'|'+k]=e[k];
  const gates=bad.map(x=>window.rowappGate(x[0],x[1],x[2]));
  const ex=exprs.map(x=>{try{return window.rowappEval(x,{id:'none'},S)}catch(err){return 'ERROR'}});
- return{vals,gates,exprs:ex,pwn:window.PWN===undefined?null:window.PWN}},[JSON.parse(process.argv[2]),JSON.parse(process.argv[3])]);
+ return{vals,gates,exprs:ex,drawn:window.rowappDrawn(),marks:[...document.querySelectorAll('nav button')].map(b=>b.dataset.v).filter(v=>['_flow','_feed','_dict'].includes(v)).map(v=>{location.hash=v.slice(1);document.querySelector(`nav button[data-v="${v}"]`).click();return[v,document.querySelectorAll('#main svg').length]}),pwn:window.PWN===undefined?null:window.PWN}},[JSON.parse(process.argv[2]),JSON.parse(process.argv[3])]);
 console.log(JSON.stringify({...out,errs}));await b.close()})();
 """
 BAD = {   # (entity, attr, value, expected code) proposals the page's gate must hold
@@ -127,6 +127,32 @@ for pack in sorted(PLANTED):
     check(not diffs, "%s: browser and Python agree on %d computed values %s" % (pack, len(py), diffs[:2]))
     for (e, a, v, code), g in zip(BAD.get(pack, []), got["gates"]):
         check(g.get("code") == code, "%s: page gate on %s=%r: expected %s, got %s" % (pack, a, v, code or "pass", g.get("code") or "pass"))
+    # 3a. the drawn views: what "Rules, drawn" shows must be the store's own history, recounted here from the rows
+    ruled = {r["attr"] for r in data["rules"]}
+    hist, now = {}, {}
+    for r in data["store"]:
+        if r["attr"] in ruled and not r["entity"].startswith("edge:"):
+            hist.setdefault((r["attr"], r["entity"]), []).append(r["value"])
+            if r["superseded_at"] is None:
+                now[(r["attr"], r["entity"])] = r["value"]
+    want = {}
+    for (a, _), vs in hist.items():
+        for x, y in zip(vs, vs[1:]):
+            if x != y:
+                want[(a, x, y)] = want.get((a, x, y), 0) + 1
+    drawn = {(w["attr"], f, t): n for w in got["drawn"] for f, t, n, _, _ in w["arcs"] if n}
+    check(drawn == want, "%s: every change of a ruled field is drawn once on its rule (%d changes) %s"
+          % (pack, sum(want.values()), sorted(set(drawn.items()) ^ set(want.items()))[:2]))
+    check(all(ok for w in got["drawn"] for _, _, n, _, ok in w["arcs"] if n), "%s: no drawn change lacks a rule" % pack)
+    held_drawn = sum(h for w in got["drawn"] for _, _, _, h, _ in w["arcs"]) + sum(w["stubs"] for w in got["drawn"])
+    held_want = sum(1 for h in data["holds"] if h["attr"] in ruled and h["code"] != "HOLD-CONFLICT")
+    check(held_drawn == held_want, "%s: every held change of a ruled field is drawn (%d) got %d" % (pack, held_want, held_drawn))
+    here = {(w["attr"], s): n for w in got["drawn"] for s, n in w["here"].items() if n}
+    want_here = {}
+    for (a, _), v in now.items():
+        want_here[(a, v)] = want_here.get((a, v), 0) + 1
+    check(here == want_here, "%s: the dots in each state match the store now %s" % (pack, sorted(set(here.items()) ^ set(want_here.items()))[:2]))
+    check(all(n > 0 for _, n in got["marks"]) and len(got["marks"]) == 3, "%s: rules, changes and fields each draw charts %s" % (pack, got["marks"]))
 
 # 3b. tricky expressions: the browser and Python must agree
 TRICKY = ["1 < 3 < 2", "num('12abc')", "num('2026-01-05')", "num(' 7 ')", "concat(4 / 2)", "concat(True)",

@@ -24,7 +24,7 @@ class Snap(unittest.TestCase):
         app = open(os.path.join(HERE, "app.html")).read()
         self.assertIn("<script>/*SNAPJS*/</script>", app)
         page = open(self.page).read()
-        for js in ("snap.js", "links.js"):
+        for js in ("snap.js", "links.js", "pull.js"):
             self.assertIn(open(os.path.join(SNAP, js)).read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 
     def test_browser_checks(self):
@@ -38,6 +38,12 @@ class Snap(unittest.TestCase):
 
     def test_every_link_mutation_caught(self):
         self.run_js("mutations_links.js")
+
+    def test_pull_checks(self):
+        self.run_js("test_pull.js")
+
+    def test_every_pull_mutation_caught(self):
+        self.run_js("mutations_pull.js")
 
 
 if __name__ == "__main__":

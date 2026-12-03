@@ -57,6 +57,22 @@ Snowflaked levels come from different tables (Specialty and Provider come from `
 
 **Native modes stay honest.** Under Tableau native, the parameter is a parameter control. Under Power BI native, it's labelled as what Power BI would build: a slicer on a disconnected table, with `SELECTEDVALUE` in each measure, because Power BI has no text parameter. Stacks become the tools' own + and − drill on the pill. Both tools drill natively, so the support table marks `hier_drill` as native. The per-level reach check (locks and "reaches 2 of 4") is marked as drawn by DERPYBase in both, because neither tool tells you before you drill that a level can't be reached.
 
+## Pull lines and Member's attributes (`pull.js`)
+
+![Pull lines and the tall-side drawer](../../../docs/images/studio-pull.gif)
+
+**The board leans toward what a piece usually goes with.** While you hold a piece, up to four live lines run from it to its strongest partners. Each line ends at a ghost piece in the rail where that partner would land, or at the partner itself if it's already on the board. Every ghost carries its reason:
+- **The dictionary's pairings:** "needs it" (PMPM needs a period, so Month comes first) or "use with".
+- **Declared roll-ups:** "rolls up to" and "drills to".
+- **Sheets that used both:** the pinned dashboard plus the starter sheets ("together in 3 sheets").
+- **The data, for Member:** how much PMPM spreads across an attribute's values ("PMPM spreads 11.6× across it" for Age band). Settled paid over the member months of the members who carry each value, for values with 10 or more members. Coverage only counts as a reason when it's under 90%, because "on 100% of members" says nothing.
+
+"Avoid with" always wins, against the held piece and against anything already on the board. A partner that wouldn't fit is never suggested. A held piece that won't fit gets the refusal forecast instead of lines. The lines are faint and capped at four, and they go away when you let go. A real drop shows them again for a moment from where the piece landed; a cancelled drag doesn't. Adding a piece without dragging (double-click, Enter, "fits next") also shows them. Undo and redo don't. On a focused piece, **P** shows its lines and announces its partners, and Tab reaches the ghosts. Clicking a ghost snaps that partner in. In each rail, a ghost replaces the plain "fits next" button for the same field, so there's one offer per partner.
+
+**Member's attributes, stacked under it.** The tall side keeps one row per member, attribute and value; it's the index behind the key set. With Member on the board, a drawer under it lists those attributes grouped by where each is recorded: member months, claims, derived, holds. The declared roll-ups nest one level deeper (Plan under Payer, Billing provider under Specialty). Each attribute shows the share of members who carry it and how many values it has. Each one opens to its top values with member counts, taken from that same index. **by** puts an attribute on the board as a dimension. An attribute that can't sit with the measures shows "by 🔒" with the reason. **only these** adds one key-set term. A second value of the same attribute widens with OR instead of intersecting.
+
+Neither appears under native Tableau or Power BI fidelity. The support table marks `pull` and `tall_attrs` as drawn by DERPYBase in both tools.
+
 ## What it doesn't touch
 
 Nothing here computes a number. The store, the browser planner, the refusals, and the chart engine are unchanged. `snap.js` runs after `app.html`'s script and wraps four of its functions: `renderBuild` (it draws the plate, the chart piece and "fits next" after each render), `chipHTML` (it adds the teeth and keyboard attributes), `addToCanvas` (it adds the fit check), and `renderAll` (it follows the fidelity setting). With classic shelves on, all four behave exactly as before. `embed.py` puts both files into `studio.html`. In `app.html` the change is the shelf headings, a guard on the old shelf drop handlers, and two placeholders.
@@ -67,8 +83,11 @@ Nothing here computes a number. The store, the browser planner, the refusals, an
 - `node mutations.js [studio.html]`: breaks one rule at a time in a copy of the page (every piece fits, teeth drawn by hand, no swap offered, the replay loses the chart, Delete does nothing, double-click skips the check, a drop lands at the end, the plate never locks). It also covers the review fixes: pieces swallowing their × button's keys, sentence reading order, the replay's undo step, Stop, and the plate's fix for a clashing board. Every mutation must be caught. Today 13 of 13 are caught.
 - `node test_links.js [studio.html]`: 37 checks for parameters and stacks. They cover popping a baked value out with the same numbers, one pick driving the linked filter, the linked calculation (by payer and by month), and two pinned sheets, plus a known-bad baked filter that must not follow. They also check one wire per driven piece; undo, take-out and add-brings-its-parameter; the replay; stacks from the declared roll-ups with each level's own sockets; the locked drill refused with the board unchanged; roll up and roll-up-to; the keyboard inside a stack; and native Tableau and Power BI.
 - `node mutations_links.js [studio.html]`: 13 mutations of those rules. Every one must be caught.
-- `python ../test_studio_snap.py` runs all four.
+- `node test_pull.js [studio.html]`: 37 checks for pull lines and the drawer. They cover named sources only, "avoid with" never suggested (against the piece or the board), partners that fit, a planted pairing that wouldn't fit (known-bad), sheets as a source, and Member's reasons recomputed from the data. They also cover the held-piece lines, ghosts in the right rails, cancelled drags, re-holds, the keyboard (P, Tab, focus), undo, and drawer counts matching the key set's index. Plus OR for a second value, "by" with focus, native fidelity, and the replay.
+- `node mutations_pull.js [studio.html]`: 19 mutations. Every one must be caught.
+- `python ../test_studio_snap.py` runs them all.
 - `../record/record_links.js` records the parameters and stacks GIF.
+- `../record/record_pull.js` records the pull lines and drawer GIF.
 - `../record/record_snap.js` records the GIF above from the real page. The screencast can't see the operating system's drag image, so the recorder fires the browser's own drag events and draws the held piece itself.
 
 ## Reviews

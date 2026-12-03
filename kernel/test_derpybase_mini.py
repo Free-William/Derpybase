@@ -92,6 +92,11 @@ def test_types():
     check("a date in non-ASCII digits refuses", refused(db.admit, conn, "b2g", "2026-02-01T00:00Z"))
     db.stage(conn, "b2h", [row("r1", "cust:birch", "status", "OPEN", vf="2026-02-31", vt="banana")])
     check("a valid interval that isn't a calendar date refuses", refused(db.admit, conn, "b2h", "2026-02-01T00:00Z"))
+    db.stage(conn, "b2i", [row("r1", "cust:birch", "status", "OPEN", vf="2026-02-31"),
+                           row("r1", "cust:birch", "customer_name", "Birch", vf="2026-02-31")])
+    err = refused(db.admit, conn, "b2i", "2026-02-01T00:00Z") or ""
+    check("a bad interval on a row with two attributes gives one reason, naming an attribute",
+          err.count("valid interval") == 1 and ("'status'" in err or "'customer_name'" in err), err)
     db.stage(conn, "b2f", [row("r1", "cust:birch", "last_order", "2024-02-29")])
     check("positive control: a leap day is admitted", db.admit(conn, "b2f", "2026-02-01T00:00Z")["admitted"] == 1)
     db.stage(conn, "d-bad", [row("t1", "term:weight", "meaning", "parcel weight", "steward", "supplied"),

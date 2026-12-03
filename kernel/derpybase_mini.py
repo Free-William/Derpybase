@@ -336,6 +336,7 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
         for r in data_rows:
             by_key.setdefault((r[2], r[3], r[7]), set()).add(r[4])
         conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
+        bad_interval = set()
         for (_rid, srow, ent, attr, value, source, origin, vf, vt) in data_rows:
             ev = (source, origin, vf, vt)
             if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
@@ -353,7 +354,10 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
                 continue
             bad = [d for d in (vf, vt) if d is not None and not _type_ok("date", d)]
             if bad:
-                refusals.append("%s: valid interval %r isn't a calendar date (YYYY-MM-DD)" % (srow, bad[0]))
+                if srow not in bad_interval:   # one reason per source row, naming the first attribute it reached
+                    bad_interval.add(srow)
+                    refusals.append("%s: valid interval %r on '%s' isn't a calendar date (YYYY-MM-DD); reported once"
+                                    " per source row" % (srow, bad[0], attr))
                 continue
             if (ent, attr, vf) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",

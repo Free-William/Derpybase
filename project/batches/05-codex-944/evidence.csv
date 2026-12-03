@@ -1,0 +1,3 @@
+id,item,kind,by,msg,on_version,result,date,says,sensitivity,source
+ev:pilot-420,item:project-pilot,drafted,agent:cloud-claude,Habitat 420,draft 1,,2026-11-30,"Draft 1 (commit 5dd0cc5): status, decisions and three briefs generated from rows, with ten design items PD-1 to PD-10 for marks",team,Habitat 420
+ev:pilot-944,item:project-pilot,review,agent:codex,commons 944,draft 1,partial,2026-11-30,"Static review. PD-1, PD-4 and PD-9 accept; PD-2, 3, 5, 6, 7 and 8 change; PD-10 hold (pilot beside the current page). Asked that rungs bind to revision, actor and scope; that a missing actor fail closed; that spans and the manifest be inside the leak protection; that an untracked page need a baseline decision. Codex did not run the generator",team,commons 944

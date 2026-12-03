@@ -1,0 +1,5 @@
+id,item,what,sha256,by,msg,date,private_until,sensitivity,source
+commit:decisions-1.2,item:decisions,scenario/freeze-decisions-stage-a.md (revision 1.2),e706a9c0a7a02eb085b8840ee266126d38f616e54f46b0f0c4953ec571b43655,agent:argon agent:codex,commons 896 and 897,2026-11-30,,team,scenario/FREEZE-stage-a.md
+commit:inputs-r6,item:inputs,"data/stage-a/SHA256SUMS (inputs r6: 55 input files plus the planted list)",e09e4beab595e32690523eacab5a9e8c7e30efa22ef5dc76d4810efca623d52c,agent:argon agent:codex,commons 896 and 897,2026-11-30,,team,scenario/FREEZE-stage-a.md
+commit:answer-key,item:answer-key,"The stage-A answer key, bound to the frozen decision and input digests",da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3,agent:argon,commons 901,2026-11-30,Codex's build outputs are hashed and posted,team,STATUS.md at 8946aa0
+commit:store,item:store,"The steward's store: the output and code digests",1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8,agent:steward,STATUS.md,2026-11-30,Codex's build outputs are hashed and posted,team,STATUS.md at 8946aa0

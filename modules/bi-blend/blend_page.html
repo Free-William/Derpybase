@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · Metadata on your database (draft)</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff;
+  --BB:#0072B2; --HW:#009E73; --EC:#D08C00;
+  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --prop-soft:#fdf3dc; --ok:#1d7a4f; --ok-soft:#e3f3ea;
+  --db:#2f6f9f; --db-soft:#e6f0f7; --tab:#5b4bd6;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans)}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;min-height:640px}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5}
+header .logo{font-weight:700;letter-spacing:.2px;white-space:nowrap}
+header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:#2c2c38;color:#cfcfe0}
+header .tag.blend{background:#1d4d3a;color:#bff0d8}
+header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+header .sp{flex:1}
+.scenes{display:flex;gap:4px}
+.scenes button{background:#24242e;border:1px solid #3a3a48;color:#cfcfe0;border-radius:7px;padding:5px 10px;font-size:12px;display:flex;gap:7px;align-items:center}
+.scenes button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:#3a3a48;color:#fff;font-size:11px}
+.scenes button.on{background:#fff;color:#16161c;border-color:#fff}
+.scenes button.on b{background:var(--accent)}
+.lede{display:flex;align-items:center;gap:18px;padding:10px 16px 9px;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.1px;flex:1;transition:opacity .25s}
+.lede h1 em{font-style:normal;color:var(--accent)}
+.lede .flow{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.lede .flow span{padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:#fbfbfa}
+.lede .flow span.db{border-color:#bcd3e6;background:var(--db-soft);color:var(--db)}
+.lede .flow span.dx{border-color:#cdc7f6;background:var(--accent-soft);color:var(--accent)}
+.lede .flow span.tb{border-color:#d9d4fb;background:#f3f1ff;color:var(--tab)}
+.lede .flow i{color:var(--muted);font-style:normal}
+.main{display:grid;grid-template-columns:312px 1fr 330px;min-height:0;position:relative}
+.col{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.col>.hd{padding:10px 14px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.col>.hd .k{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:650;display:flex;gap:6px;align-items:center}
+.col>.hd .t{font-weight:650;font-size:14px;margin-top:1px}
+.col>.hd .s{font-size:11.5px;color:var(--ink2);margin-top:2px}
+.col>.bd{overflow:auto;flex:1;padding:8px 10px 10px}
+.dbcol{background:#fbfcfd;border-right:1px solid var(--line)}
+.midcol{background:var(--bg)}
+.midfoot{flex:none;padding:0 10px 8px;display:grid;grid-template-columns:1.35fr 1fr;gap:9px}
+.midfoot .leftout div{flex-direction:column;gap:0}
+.midfoot .leftout span{font-size:11px}
+.wit td:first-child{white-space:nowrap}
+.midfoot .card{margin:0}
+.drift .lrow{grid-template-columns:72px 150px 1fr 56px}
+.tabcol{background:var(--panel);border-left:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:4px;display:inline-block}
+
+/* ---------- database ---------- */
+.tcard{background:#fff;border:1px solid #dfe6ec;border-radius:9px;margin-bottom:7px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.tcard .th{display:flex;align-items:center;gap:7px;padding:6px 9px;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:600;color:#23384a}
+.tcard .th .n{margin-left:auto;font-family:var(--sans);font-weight:500;color:var(--muted);font-size:11px}
+.tcard .th .cm{color:var(--db);font-family:var(--sans);font-size:11px}
+.tcard.gone{border-color:#e8b9b3}
+.tcard .cols{display:none;border-top:1px solid #edf1f4;padding:2px 0 4px}
+.tcard.open .cols{display:block}
+.crow{display:flex;align-items:center;gap:6px;padding:2px 9px;font-family:var(--mono);font-size:11.5px;color:#2b3b48;position:relative;transition:background .2s}
+.crow .ty{font-family:var(--sans);font-size:9.5px;color:#8a98a5;width:28px;text-align:right;flex:none}
+.crow .ic{margin-left:auto;display:flex;gap:4px;font-family:var(--sans);font-size:10px}
+.crow .ic span{padding:0 5px;border-radius:7px;background:#eef3f7;color:#4b6273}
+.crow .ic span.pk{background:#fff4d6;color:#7a5600}
+.crow .ic span.inf{background:var(--prop-soft);color:var(--prop);border:1px dashed #d8b45c}
+.crow .ic span.cm{background:var(--db-soft);color:var(--db)}
+.crow .ic span.new{background:var(--prop-soft);color:var(--prop)}
+.crow .ic span.gone{background:var(--held-soft);color:var(--held)}
+.crow.hl{background:#fff3c4}
+.crow.gonec{color:var(--held);text-decoration:line-through}
+.dbnote{font-size:11px;color:var(--ink2);margin:8px 2px 0;line-height:1.5}
+.dbnote b{color:var(--ink)}
+
+/* ---------- rows ---------- */
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:9px}
+.cnt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px 6px;position:relative;overflow:hidden}
+.cnt .v{font-size:19px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.cnt .l{font-size:11.5px;color:var(--ink2)}
+.cnt .bar{position:absolute;left:0;bottom:0;height:3px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.cnt.ok .v{color:var(--ok)} .cnt.ok .bar{background:var(--ok)}
+.cnt.pr .v{color:var(--prop)} .cnt.pr .bar{background:#d9a53a}
+.cnt.hd .v{color:var(--held)} .cnt.hd .bar{background:var(--held)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+.card>.ch{display:flex;align-items:baseline;gap:8px;padding:8px 11px 6px;border-bottom:1px solid var(--line2)}
+.card>.ch b{font-size:12.5px}
+.card>.ch .s{font-size:11.5px;color:var(--muted)}
+.card>.ch .r{margin-left:auto;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.ledger{font-size:11.5px}
+.lrow{display:grid;grid-template-columns:72px 120px 1fr 64px;gap:8px;padding:3px 11px;border-bottom:1px solid #f4f3ef;align-items:start}
+.lrow:last-child{border-bottom:0}
+.lrow .a{font-family:var(--mono);color:var(--ink2);word-break:break-all}
+.lrow .v{color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.lrow .o{font-size:10.5px;color:var(--muted);text-align:right}
+.lrow.new{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:#fff3c4}100%{background:transparent}}
+.chip{display:inline-block;font-size:10px;font-weight:650;padding:1px 7px;border-radius:9px;text-transform:lowercase}
+.chip.approved{background:var(--ok-soft);color:var(--ok)}
+.chip.proposed{background:var(--prop-soft);color:var(--prop)}
+.chip.held{background:var(--held-soft);color:var(--held)}
+.subj{font-family:var(--mono);font-size:12px}
+.hint{font-size:11.5px;color:var(--muted);padding:8px 11px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wit{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.wit th{font-weight:600;color:var(--ink2);text-align:right;padding:4px 8px;border-bottom:1px solid var(--line2);font-size:10.5px}
+.wit th:first-child,.wit td:first-child{text-align:left}
+.wit td{padding:4px 8px;text-align:right;border-bottom:1px solid #f6f5f2}
+.wit td .pd{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.wit td.na{color:var(--muted);font-style:italic}
+.rcpt{display:flex;gap:6px;padding:9px 11px 4px}
+.rcpt div{flex:1;border-radius:8px;padding:6px 8px;background:#f7f7f5}
+.rcpt div b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.rcpt div span{font-size:11px;color:var(--ink2)}
+.rcpt .n b{color:var(--ok)} .rcpt .f b{color:#6b5a1c} .rcpt .x b{color:var(--held)}
+.leftout{padding:2px 11px 9px;font-size:11.5px}
+.leftout div{display:flex;gap:6px;padding:3px 0;border-top:1px dashed #efe3e1}
+.leftout div:first-child{border-top:0}
+.leftout b{font-family:var(--mono);font-weight:600;color:var(--held);font-size:11px;white-space:nowrap}
+.leftout span{color:var(--ink2)}
+
+/* ---------- tableau pane ---------- */
+.ptabs{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:#fbfaff}
+.ptabs button{border:1px solid transparent;border-bottom:0;background:none;color:var(--ink2);padding:5px 9px;border-radius:7px 7px 0 0;font-size:12px}
+.ptabs button.on{background:#fff;border-color:var(--line);color:var(--ink);font-weight:600;margin-bottom:-1px}
+.conn{display:flex;align-items:center;gap:7px;padding:7px 12px;font-size:11px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.conn .live{display:inline-flex;align-items:center;gap:5px;background:var(--db-soft);color:var(--db);border-radius:9px;padding:1px 8px;font-weight:600}
+.conn .live i{width:6px;height:6px;border-radius:3px;background:#2ea36b;box-shadow:0 0 0 3px rgba(46,163,107,.18);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(46,163,107,.05)}}
+.pbody{overflow:auto;flex:1;padding:4px 0 18px;position:relative}
+.grp{padding:6px 12px 2px;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:650}
+.fold{padding:3px 12px 2px 14px;font-size:12px;color:var(--ink2);font-weight:600;display:flex;gap:6px;align-items:center}
+.fold::before{content:"";width:12px;height:9px;border-radius:2px;background:#e9e6dd;display:inline-block}
+.fld{display:flex;align-items:center;gap:7px;padding:3px 12px 3px 30px;cursor:default;position:relative;transition:background .2s,opacity .3s}
+.fld .g{font-size:9.5px;font-weight:700;width:26px;text-align:center;border-radius:4px;padding:1px 0;flex:none}
+.fld .g.dim{color:#2a6aa6;background:#e8f1fa}
+.fld .g.mea{color:#1d7a4f;background:#e3f3ea}
+.fld .g.calc{color:#6a3fc7;background:#efe9fd}
+.fld .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fld.bare .c{color:var(--muted);font-style:italic;font-family:var(--mono);font-size:11.5px}
+.fld .bad{margin-left:auto;font-size:9.5px;padding:0 6px;border-radius:7px}
+.fld .bad.lb{background:#f3f1ff;color:var(--tab)}
+.fld .bad.ds{background:var(--prop-soft);color:var(--prop)}
+.fld:hover,.fld.hl{background:var(--accent-soft)}
+.fld.pinned{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.fld.leave{animation:leave .9s ease-in forwards}
+@keyframes leave{0%{background:var(--held-soft)}100%{opacity:.25;background:var(--held-soft)}}
+.drill{padding:2px 12px 2px 30px;font-size:11.5px;color:var(--ink2)}
+.drill b{font-weight:600;color:var(--ink)}
+.tip{position:fixed;z-index:20;max-width:340px;background:#16161c;color:#eee;border-radius:9px;padding:9px 11px;font-size:11.5px;line-height:1.45;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;white-space:pre-wrap}
+.tip b{color:#fff}
+.tip .calc{font-family:var(--mono);color:#cfc6ff;display:block;margin-top:4px}
+svg#links{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
+svg#links path{fill:none;stroke-width:1.6}
+.foot{font-size:10.5px;color:var(--muted);padding:4px 14px;background:var(--panel);border-top:1px solid var(--line)}
+.stamp{position:absolute;left:50%;transform:translate(-50%,6px);top:10px;z-index:6;background:#16161c;color:#fff;border-radius:9px;padding:7px 11px;font-size:12px;opacity:0;transform:translateY(6px);transition:all .35s}
+.stamp.on{opacity:1;transform:translate(-50%,0)}
+.vsw{margin-left:auto;align-self:center;margin-bottom:4px;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.vsw button{border:0!important;border-radius:0!important;font-size:11px;padding:2px 8px!important}
+.conn .vsw button{background:#fff}
+.wit td.na{white-space:nowrap}
+.ptabs .vsw button.on,.conn .vsw button.on{background:var(--accent-soft);color:var(--accent);margin-bottom:0;font-weight:600}
+@media (max-width: 900px){
+  .app{height:auto;min-height:0}
+  .main{grid-template-columns:1fr}
+  .col{max-height:none}
+  .dbcol{border-right:0;border-bottom:1px solid var(--line)}
+  .tabcol{border-left:0;border-top:1px solid var(--line)}
+  .lede{flex-direction:column;align-items:flex-start}
+  .lede .flow{white-space:normal;flex-wrap:wrap}
+  .scenes{flex-wrap:wrap}
+  header{flex-wrap:wrap}
+  svg#links{display:none}
+  .midfoot{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="logo">DERPYBase Studio <small>Metadata on your database</small></span>
+    <span class="tag blend">T1 · BLEND</span><span class="draft">DRAFT</span>
+    <span class="sp"></span>
+    <div class="scenes" id="scenes"></div>
+  </header>
+  <div class="lede"><h1 id="lede"></h1>
+    <div class="flow"><span class="db">your database</span><i>→</i><span class="dx">DERPYBase rows</span><i>→</i><span class="tb">your Tableau, live</span></div>
+  </div>
+  <div class="main" id="main">
+    <svg id="links"></svg>
+    <section class="col dbcol">
+      <div class="hd"><div class="k"><span class="dot" style="background:var(--db)"></span>Your database · read-only</div>
+        <div class="t" id="dbname"></div><div class="s" id="dbsub"></div></div>
+      <div class="bd" id="db"></div>
+    </section>
+    <section class="col midcol">
+      <div class="hd"><div class="k"><span class="dot" style="background:var(--accent)"></span>DERPYBase · the semantic layer as rows</div>
+        <div class="t">metadata.csv</div><div class="s">One row per fact, with origin and status. Only approved rows reach Tableau; changes are appended.</div></div>
+      <div class="bd" id="mid"></div>
+      <div class="midfoot" id="midfoot"></div>
+    </section>
+    <section class="col tabcol">
+      <div class="hd"><div class="k"><span class="dot" style="background:var(--tab)"></span>What Tableau's data pane lists</div>
+        <div class="t" id="tabt">Published data sources (.tds)</div><div class="s">Live on your database, no extract, no password. In our order, not A to Z, with drill paths inside their folders.</div></div>
+      <div class="ptabs" id="ptabs"></div>
+      <div class="conn" id="conn"></div>
+      <div class="pbody" id="pane"></div>
+    </section>
+    <div class="stamp" id="stamp"></div>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+<div class="tip" id="tip"></div>
+<script>const D=/*DATA*/null;</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PAYER = {BB:['Bluebonnet','var(--BB)'], EC:['East Calder','var(--EC)'], HW:['Heronwood','var(--HW)']};
+const LEDE = [
+  n => `Day one, before anyone has described anything: Tableau gets <em>${n.fields} fields</em> under their database names, and <em>${n.prop} proposals</em> wait for a person.`,
+  n => `With the semantic layer we already hold: <em>${n.ok} approved facts</em> reach Tableau's data pane: captions, meanings, caveats, measures, drill paths.`,
+  n => `Someone renames <em>paid_amt</em> in the warehouse. Tableau would flag the calculation as an error on refresh; DERPYBase sees the rename first, <em>proposes a remap</em>, and holds <em>${n.gone} items</em> that read it until a person says yes.`,
+  n => `A person approves the remap. <em>Paid amount (settled)</em> is back, reading <em>paid_amount</em>, with the same Tableau field name, so workbooks that used it keep working.`];
+let S = 1, part = 0, pinned = null, showHidden = false, prevScene = -1, paneView = 'tableau';
+
+function scene() { return D.scenes[S]; }
+function allFields(sc) { return sc.pane.parts.flatMap(p => p.tables.flatMap(t => t.fields)); }
+
+function renderScenes() {
+  const names = ['Cold start', 'Your semantic layer', 'The database changes', 'A person approves'];
+  $('#scenes').innerHTML = names.map((n, i) => `<button data-s="${i}" class="${i===S?'on':''}"><b>${i+1}</b>${n}</button>`).join('');
+  $('#scenes').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.s));
+}
+
+function renderLede() {
+  const sc = scene();
+  const visible = allFields(sc).filter(f => !f.hidden).length;
+  const gone = (sc.drift ? new Set([...sc.report.held.map(h => h.subject)]).size : 0);
+  $('#lede').innerHTML = LEDE[S]({fields: visible, prop: sc.proposed, ok: sc.rows.approved.toLocaleString(), gone});
+}
+
+function renderDB() {
+  const sc = scene();
+  const changed = !!sc.drift;
+  $('#dbname').textContent = `${D.database.file ? 'heronwood' : D.database.dbname} · ${D.catalog.length} tables`;
+  $('#dbsub').textContent = `Read with a read-only session. Profiled with aggregates only: ${D.profile.identifiers} key columns counted, never read; ${D.profile.small_cells} value lists held back below 11.`;
+  const inf = new Set(D.inferred.map(s => s.split('->')[0].replace('relationship:','')));
+  const fks = new Set(D.catalog.flatMap(t => t.fks.map(f => t.name + '.' + f.col)));
+  const focus = focusSubject();
+  const focusCols = focus ? focusColumns(focus) : [];
+  const openT = new Set(['fct_claim', ...focusCols.map(c => c.split('.')[0])]);
+  $('#db').innerHTML = D.catalog.map(t => {
+    const cols = t.columns.map(c => {
+      let name = c.name, cls = '', ic = [];
+      const key = t.name + '.' + c.name;
+      if (t.pk.includes(c.name)) ic.push('<span class="pk">key</span>');
+      if (fks.has(key)) { const f = t.fks.find(f => f.col === c.name); ic.push(`<span title="declared foreign key">→ ${esc(f.ref)}</span>`); }
+      else if (inf.has(key)) ic.push(`<span class="inf" title="not declared in the database: inferred, proposed">→ ? ${esc(D.inferred.find(s => s.includes(key+'->')).split('->')[1].split('.')[0])}</span>`);
+      if (c.comment) ic.push(`<span class="cm" title="${esc(c.comment)}">comment</span>`);
+      if (['fct_claim.load_batch','fct_claim.paid_date','fct_claim.loaded_at'].includes(key)) ic.push('<span class="new" title="no DERPYBase metadata yet">undescribed</span>');
+      if (changed && key === 'fct_claim.paid_amt') { name = 'paid_amount'; ic.push(S === 3 ? '<span class="cm" title="a person approved the remap">remapped</span>' : '<span class="gone" title="renamed in the warehouse">renamed</span>'); }
+      if (focusCols.includes(key)) cls += ' hl';
+      return `<div class="crow${cls}" data-col="${esc(key)}"><span class="ty">${esc(tyShort(c.type))}</span>${esc(name)}<span class="ic">${ic.join('')}</span></div>`;
+    }).join('');
+    return `<div class="tcard${openT.has(t.name)?' open':''}" data-t="${esc(t.name)}"><div class="th">${esc(t.name)}${t.comment?'<span class="cm" title="'+esc(t.comment)+'">● comment</span>':''}<span class="n">${t.columns.length} columns</span></div><div class="cols">${cols}</div></div>`;
+  }).join('') + `<div class="dbnote"><b>Nothing here changes.</b> DERPYBase never writes to your database: one SELECT at a time, on a session the server itself keeps read-only.</div>`;
+  $('#db').querySelectorAll('.tcard .th').forEach(h => h.onclick = () => { h.parentNode.classList.toggle('open'); drawLinks(); });
+}
+function tyShort(t) { return {string:'text', int64:'int', decimal:'dec', double:'num', date:'date', datetime:'time', boolean:'bool'}[t] || t; }
+
+function focusSubject() {
+  if (pinned) return pinned;
+  return S === 0 ? 'column:fct_claim.paid_amt' : S === 2 ? 'column:fct_claim.paid_amount' : 'measure:fct_claim.paid';
+}
+function focusColumns(subj) {
+  if (subj.startsWith('column:')) return [subj.slice(7)];
+  const f = allFields(scene()).find(x => x.subject === subj);
+  const reads = f && f.reads ? f.reads.filter(r => r.includes('.') && !r.startsWith('[')) : [];
+  if (!reads.length && subj === 'measure:fct_claim.paid') return ['fct_claim.paid_amt'];
+  return reads.map(r => { const [tc, cc] = r.split('.'); const t = D.catalog.find(t => t.name === tc) ? tc : (fieldTableDb(tc) || tc); return t + '.' + cc; });
+}
+function fieldTableDb(caption) {
+  for (const p of scene().pane.parts) for (const t of p.tables) if (t.name === caption) return t.db;
+  return null;
+}
+
+function renderMid() {
+  const sc = scene();
+  const tot = sc.rows.approved + sc.rows.proposed + sc.rows.held;
+  const subj = focusSubject();
+  const f = allFields(sc).find(x => x.subject === subj);
+  const drift = (sc.drift || []);
+  let rows = [];
+  if (f) rows = Object.entries(f.statuses).map(([a, r]) => ({a, ...r}));
+  const heldHere = sc.report.held.filter(h => h.subject === subj || (subj === 'measure:fct_claim.paid' && h.subject === 'column:fct_claim.paid_amt'));
+  const props = sc.proposed_list.filter(p => p.subject === subj);
+  props.forEach(p => { if (!rows.find(r => r.a === p.attr)) rows.push({a: p.attr, status: 'proposed', origin: 'inferred', value: p.value, note: p.note}); });
+  const PRI = ['caption','formula','description','datatype','folder','summarize','additivity','format','value_labels','db_comment','derpy.caveats','derpy.how_to_use','derpy.unit','derpy.owner'];
+  const pri = a => { const i = PRI.indexOf(a); return i < 0 ? 99 : i; };
+  rows.sort((x, y) => pri(x.a) - pri(y.a) || x.a.localeCompare(y.a));
+  const shown = rows.slice(0, sc.drift ? 4 : 7);
+  const ledger = shown.map(r => `<div class="lrow"><span><span class="chip ${r.status}">${r.status}</span></span><span class="a">${esc(r.a)}</span><span class="v" title="${esc(r.note)}">${esc(prettyVal(r.value))}</span><span class="o">${esc(r.origin)}</span></div>`).join('')
+    + (rows.length > shown.length ? `<div class="hint">+ ${rows.length - shown.length} more rows about this ${subj.split(':')[0]}</div>` : '');
+  const driftRows = drift.length ? `<div class="card drift"><div class="ch"><b>Appended by the drift check</b><span class="s">${drift.length} rows · nothing overwritten</span><span class="r">step 4</span></div><div class="ledger">${
+      drift.map(r => `<div class="lrow new"><span><span class="chip ${r.status}">${r.status}</span></span><span class="a">${esc(r.subject.replace('column:',''))}</span><span class="v">${esc(r.attr === '_state' ? r.note : r.attr + ': ' + r.note)}</span><span class="o">catalog</span></div>`).join('')}</div></div>` : '';
+  const heldCard = (sc.report.held.length && !sc.drift) ? `<div class="card" style="border-color:#efc9c3"><div class="ch"><b style="color:var(--held)">Held, so left out of Tableau</b><span class="s">until the warehouse or the description is fixed</span></div><div class="leftout">${
+      sc.report.held.filter((h, i, a) => a.findIndex(x => x.subject === h.subject) === i).map(h => `<div><b>${esc(h.subject.replace(/^(column|measure):/, ''))}</b><span>${esc(h.why)}</span></div>`).join('')}</div></div>` : '';
+  const pc = sc.pane.counts;
+  const wit = sc.witness.length ? `<table class="wit"><tr><th>Payer</th>${sc.witness.map(w => `<th>${esc(shortM(w.measure))}</th>`).join('')}</tr>${
+      ['BB','EC','HW'].map(p => `<tr><td><span class="pd" style="background:${PAYER[p][1]}"></span>${PAYER[p][0]}</td>${sc.witness.map(w => { const r = w.results[p]; return r && r.value != null ? `<td>${fmtV(w.measure, r.value)}</td>` : `<td class="na" title="${r ? esc(r.state) : ''}">${r ? esc(/^suppressed/.test(r.state) ? '<11' : r.state) : '—'}</td>`; }).join('')}</tr>`).join('')}</table>`
+    : `<div class="hint">No approved measures yet, so there's nothing to check. Approve the proposals and the check numbers fill in.</div>`;
+  $('#mid').innerHTML = `
+    <div class="counts">
+      <div class="cnt ok"><div class="v" data-n="${sc.rows.approved}">${sc.rows.approved.toLocaleString()}</div><div class="l">approved: reach Tableau</div><div class="bar" style="width:${100*sc.rows.approved/tot}%"></div></div>
+      <div class="cnt pr"><div class="v">${sc.rows.proposed.toLocaleString()}</div><div class="l">needs approval</div><div class="bar" style="width:${100*sc.rows.proposed/tot}%"></div></div>
+      <div class="cnt hd"><div class="v">${sc.rows.held.toLocaleString()}</div><div class="l">held: the database changed under them</div><div class="bar" style="width:${Math.max(sc.rows.held?2:0,100*sc.rows.held/tot)}%"></div></div>
+    </div>
+    ${S === 3 ? approvedCard(sc) : driftRows}
+    ${(sc.drift && !pinned) ? '' : `<div class="card" id="focuscard"><div class="ch"><b class="subj">${esc(subj)}</b><span class="s">${f ? esc(f.caption) : 'not published'}</span><span class="r">${pinned ? 'pinned' : 'hover a field on the right'}</span></div>
+      <div class="ledger">${rows.length ? ledger : `<div class="hint">No rows publish this ${esc(subj.split(':')[0])} now.</div>`}</div></div>`}
+    ${heldCard}${S === 0 ? proposalsCard(sc) : ''}`;
+  $('#midfoot').innerHTML = `
+      <div class="card"><div class="ch"><b>Check numbers</b><span class="s">computed by the SQLite copy for this page</span></div>${wit}
+        <div class="hint" style="padding:4px 11px 6px">Plain GROUP BY queries: what Tableau must show. The hand-off workbook has a sheet for each.${S===1?' Same as Studio’s, to the cent.':''}</div></div>
+      <div class="card"><div class="ch"><b>What travels</b><span class="s">per item, into Tableau</span></div>
+        <div class="rcpt"><div class="n"><b>${pc.native}</b><span>native</span></div><div class="f"><b>${pc.fallback}</b><span>fallback</span></div><div class="x"><b>${pc.blocked}</b><span>left out</span></div></div>
+        <div class="leftout">${[...sc.pane.left_out].sort((a, b) => /^(held|refused)/.test(b.why) - /^(held|refused)/.test(a.why)).slice(0, 3).map(l => `<div><b>${esc(shortItem(l.item))}</b><span>${esc(shortWhy(l.why))}</span></div>`).join('') || '<div><span>Nothing left out.</span></div>'}</div></div>`;
+}
+function approvedCard(sc) {
+  const a = sc.approved || [];
+  return `<div class="card drift"><div class="ch"><b style="color:var(--ok)">Approved by a person</b><span class="s">one row appended · blend.py approve</span><span class="r">step 3</span></div><div class="ledger">${
+    a.map(r => `<div class="lrow"><span><span class="chip approved">approved</span></span><span class="a">${esc(r.subject.replace('column:',''))}</span><span class="v">renamed_to: ${esc(r.value)}</span><span class="o">person</span></div>`).join('')}</div>
+    <div class="hint" style="padding:6px 11px 8px">Every field and measure that read <b>paid_amt</b> now reads <b>${esc((a[0]||{}).value || '')}</b>: its caption, description and folder follow it, <b>Paid amount (settled)</b> and <b>PMPM</b> come back, and the Tableau field names don't change. The drift check's other rows stay in metadata.csv as history.</div></div>`;
+}
+function proposalsCard(sc) {
+  const seen = new Set(), pick = [];
+  const order = p => p.subject.startsWith('relationship:') ? 0 : p.subject.startsWith('measure:') ? 1 : p.attr === 'additivity' ? 2 : 3;
+  [...sc.proposed_list].sort((a, b) => order(a) - order(b)).forEach(p => { if (!seen.has(p.subject) && pick.length < 5 && order(p) < 3) { seen.add(p.subject); pick.push(p); } });
+  return `<div class="card drift"><div class="ch"><b>Waiting for a person</b><span class="s">${sc.proposed} proposals, inferred from names, keys and the profile</span><span class="r">review.md</span></div><div class="ledger">${
+    pick.map(p => `<div class="lrow"><span><span class="chip proposed">proposed</span></span><span class="a">${esc(p.subject.replace(/^(relationship|measure|column):/, '').replace(/->(\w+)\.\w+$/, ' → $1'))}</span><span class="v" title="${esc(p.note)}">${esc((p.subject.startsWith('measure:') ? p.value + ' · ' : '') + (p.note || p.value).replace(/^inferred: [\w.]+ has the name of (\w+)'s key; /, 'name matches $1\u2019s key; '))}</span><span class="o">inferred</span></div>`).join('')}</div></div>`;
+}
+function shortItem(i) {
+  i = i.replace(/^(column|measure):/, '').replace(/^[A-Z][\w ]*\.(?=\[)/, '').replace(/^\[|\]$/g, '');
+  const m = i.match(/^[\w ]+\.(\w+) -> ([\w ]+)\.\w+$/);
+  return m ? `${m[1]} → ${m[2]}` : i.replace(/ \(paid per member per month\)/, '');
+}
+function shortWhy(w) {
+  w = w.replace(/^(held|refused): /, '');
+  if (/no inactive/.test(w)) return 'role-playing date: Tableau relationships have no inactive state';
+  if (/more than one fact/.test(w)) return 'reads two fact tables: Tableau would need blending';
+  if (/no approved relationship/.test(w)) return 'nothing approved links it to a fact yet';
+  return w;
+}
+function prettyVal(v) {
+  if (v == null) return '';
+  try { const j = JSON.parse(v); if (Array.isArray(j)) return j.map(x => typeof x === 'string' ? x : (x.to ? `${x.kind}: ${x.to}` : JSON.stringify(x))).join(' · '); if (typeof j === 'object') return Object.entries(j).slice(0,4).map(([k,x]) => `${k}=${x}`).join(', '); return String(j); } catch (e) { return v; }
+}
+function shortM(m) { return {'Paid amount (settled)':'Paid', 'Member months (any day)':'Member months', 'PMPM (paid per member per month)':'PMPM', 'Held claim chains':'Held chains'}[m] || m; }
+function fmtV(m, v) { if (/Paid|PMPM/.test(m)) return '$' + v.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); return Math.round(v).toLocaleString(); }
+
+function renderPane() {
+  const sc = scene();
+  if (part >= sc.pane.parts.length) part = 0;
+  $('#ptabs').innerHTML = sc.pane.parts.map((p, i) => `<button class="${i===part?'on':''}" data-p="${i}">${esc(p.name)}</button>`).join('');
+  const vsw = `<span class="vsw"><button data-v="tableau" class="${paneView==='tableau'?'on':''}" title="One level of folders, as Tableau draws them">Tableau</button><button data-v="studio" class="${paneView==='studio'?'on':''}" title="Folders at any depth, as Studio draws them">Studio</button></span>`;
+  $('#ptabs').querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { part = +b.dataset.p; renderPane(); drawLinks(); });
+  $('#conn').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => { paneView = b.dataset.v; renderPane(); drawLinks(); });
+  const p = sc.pane.parts[part];
+  const db = D.database;
+  $('#conn').innerHTML = `<span class="live"><i></i>live</span><span class="ct">heronwood · ${p.tables.length} tables</span>${vsw}`;
+  let h = '';
+  const fs = p.tables.flatMap(t => t.fields.map(f => ({...f, table: t.name}))).filter(f => showHidden || !f.hidden).sort((a, b) => a.order - b.order);
+  const drills = p.tables.flatMap(t => t.drill).sort((a, b) => a.order - b.order);
+  const inDrill = new Set(drills.flatMap(d => d.levels));
+  const fieldRow = (f, depth) => {
+    const g = f.kind === 'calc' ? ['calc', '=#'] : f.kind === 'measure' ? ['mea', '#'] : ['dim', f.type === 'string' ? 'Abc' : (f.type === 'date' || f.type === 'datetime') ? 'Date' : '#'];
+    const badge = f.bare ? '<span class="bad ds">database name only</span>' : f.labels ? `<span class="bad lb">${f.labels} aliases</span>` : '';
+    return `<div class="fld${f.bare?' bare':''}${pinned===f.subject?' pinned':''}" style="padding-left:${8 + depth*14}px" data-s="${esc(f.subject)}"><span class="g ${g[0]}">${g[1]}</span><span class="c">${esc(f.bare ? f.name : f.caption)}</span>${badge}</div>`;
+  };
+  const drillRow = (d, depth) => `<div class="drill" style="padding-left:${8 + depth*14}px"><b>⋔ ${esc(d.name)}</b></div>` +
+    d.levels.map(l => { const f = fs.find(x => x.caption === l && x.kind === 'dimension'); return f ? fieldRow(f, depth + 1) : ''; }).join('');
+  if (paneView === 'tableau') {
+    // as the file asks Tableau to show it: folders by their first field, a drill path inside its folder, then the rest
+    const groups = [];
+    const at = name => { let g = groups.find(x => x.name === name); if (!g) groups.push(g = {name, items: []}); return g; };
+    drills.forEach(d => at(d.folder).items.push({o: d.order, drill: d}));
+    fs.filter(f => !(f.kind === 'dimension' && inDrill.has(f.caption) && drills.some(d => d.levels.includes(f.caption)))).forEach(f => at(f.folder).items.push({o: f.order, f}));
+    groups.forEach(g => g.o = Math.min(...g.items.map(x => x.o)));
+    groups.sort((a, b) => (a.name === '') - (b.name === '') || a.o - b.o);
+    for (const g of groups) {
+      h += `<div class="fold">${esc(g.name || 'Not in a folder')}</div>`;
+      g.items.sort((a, b) => (!a.drill) - (!b.drill) || a.o - b.o).forEach(x => h += x.drill ? drillRow(x.drill, 1) : fieldRow(x.f, 1));
+    }
+  } else {
+    // Studio: folders at any depth, in the authored order
+    const root = {kids: {}, items: [], o: 1e9};
+    const node = path => path.split('/').filter(Boolean).reduce((n, k) => (n.kids[k] ||= {name: k, kids: {}, items: [], o: 1e9}), root);
+    const place = (path, x) => { let n = root; const parts = path.split('/').filter(Boolean); n.o = Math.min(n.o, x.o); for (const k of parts) { n = n.kids[k] ||= {name: k, kids: {}, items: [], o: 1e9}; n.o = Math.min(n.o, x.o); } n.items.push(x); };
+    drills.forEach(d => place(d.path, {o: d.order, drill: d}));
+    fs.filter(f => !(f.kind === 'dimension' && drills.some(d => d.levels.includes(f.caption)))).forEach(f => place(f.path, {o: f.order, f}));
+    const walk = (n, depth) => {
+      const kids = Object.values(n.kids).map(k => ({o: k.o, k})), all = [...n.items, ...kids].sort((a, b) => a.o - b.o);
+      for (const x of all) {
+        if (x.k) { h += `<div class="fold" style="padding-left:${8 + depth*14}px">▾ ${esc(x.k.name)}</div>`; walk(x.k, depth + 1); }
+        else h += x.drill ? drillRow(x.drill, depth) : fieldRow(x.f, depth);
+      }
+    };
+    walk(root, 0);
+  }
+  $('#pane').innerHTML = h;
+  $('#pane').querySelectorAll('.fld').forEach(el => {
+    el.onmouseenter = e => { if (!pinned) hover(el.dataset.s); showTip(el, e); };
+    el.onmouseleave = () => { hideTip(); if (!pinned) hover(null); };
+    el.onclick = () => { pinned = pinned === el.dataset.s ? null : el.dataset.s; renderAll(false); };
+  });
+}
+
+let hoverSubj = null;
+function hover(s) { hoverSubj = s; const keep = pinned; pinned = s; renderDB(); renderMid(); pinned = keep;
+  document.querySelectorAll('.fld').forEach(el => el.classList.toggle('hl', el.dataset.s === s)); drawLinks(s); }
+
+function showTip(el, e) {
+  const f = allFields(scene()).find(x => x.subject === el.dataset.s);
+  if (!f) return;
+  const r = el.getBoundingClientRect();
+  const tip = $('#tip');
+  tip.innerHTML = `<b>${esc(f.caption)}</b>  <span style="color:#9a9ab0;font-family:var(--mono)">${esc(f.db)}</span>\n${esc((f.desc || (f.bare ? 'Not described in DERPYBase yet. Tableau shows the database name.' : '')).slice(0, 340) + ((f.desc || "").length > 340 ? "…" : ""))}${f.calc ? `<span class="calc">${esc(f.calc)}</span>` : ''}`;
+  tip.style.left = Math.max(8, r.left - 352) + 'px';
+  tip.style.top = Math.min(window.innerHeight - 200, r.top - 10) + 'px';
+  tip.style.opacity = 1;
+}
+function hideTip() { $('#tip').style.opacity = 0; }
+
+function drawLinks(subj) {
+  const svg = $('#links'), main = $('#main').getBoundingClientRect();
+  subj = subj || pinned || focusSubject();
+  const fe = [...document.querySelectorAll('.fld')].find(el => el.dataset.s === subj);
+  const card = $('#focuscard');
+  let d = '';
+  if (fe && card) {
+    const a = fe.getBoundingClientRect(), c = card.getBoundingClientRect();
+    const x1 = a.left - main.left, y1 = a.top + a.height / 2 - main.top, x2 = c.right - main.left, y2 = c.top + 16 - main.top;
+    d += `<path d="M${x1},${y1} C${x1-40},${y1} ${x2+40},${y2} ${x2},${y2}" stroke="var(--accent)" opacity=".75"/><circle cx="${x1}" cy="${y1}" r="3" fill="var(--accent)"/>`;
+  }
+  document.querySelectorAll('.crow.hl').forEach(cr => {
+    if (!card) return;
+    const a = cr.getBoundingClientRect(), c = card.getBoundingClientRect();
+    if (a.height === 0) return;
+    const x1 = a.right - main.left, y1 = a.top + a.height / 2 - main.top, x2 = c.left - main.left, y2 = c.top + 16 - main.top;
+    d += `<path d="M${x1},${y1} C${x1+40},${y1} ${x2-40},${y2} ${x2},${y2}" stroke="var(--db)" opacity=".7" stroke-dasharray="${scene().drift && cr.dataset.col==='fct_claim.paid_amt' ? '4 4' : '0'}"/><circle cx="${x2}" cy="${y2}" r="3" fill="var(--db)"/>`;
+  });
+  svg.innerHTML = d;
+}
+
+function stamp(text) { const s = $('#stamp'); s.textContent = text; s.classList.add('on'); clearTimeout(stamp.t); stamp.t = setTimeout(() => s.classList.remove('on'), 2600); }
+
+function renderAll(fresh = true) {
+  renderScenes(); renderLede(); renderDB(); renderMid(); renderPane();
+  const fe = [...document.querySelectorAll('.fld')].find(el => el.dataset.s === (pinned || focusSubject()));
+  if (fe) { const pb = $('#pane'); pb.scrollTop = Math.max(0, fe.offsetTop - pb.clientHeight / 2); }
+  requestAnimationFrame(() => drawLinks());
+  $('#foot').textContent = `Built by make_page.py from real runs of ${D.by} on the invented Heronwood warehouse (demo_warehouse.py). Every name, count and number above comes from those runs; the witness is computed by the database (a SQLite copy for this page; the tests run the same checks on Postgres, which Tableau connects to). The .tds files pass Tableau's own 2026.3 schema; they haven't been opened in Tableau Desktop yet.`;
+}
+function go(i) {
+  const was = S; S = i; pinned = null;
+  if (i === 2 && was < 2) {
+    // let the departing fields show where they go before the new pane draws
+    const gone = new Set(D.scenes[2].report.held.map(h => h.subject));
+    document.querySelectorAll('.fld').forEach(el => { if (gone.has(el.dataset.s)) el.classList.add('leave'); });
+    setTimeout(() => { renderAll(); stamp(`Drift check: ${D.scenes[2].drift.length} rows appended, ${new Set(D.scenes[2].report.held.map(h=>h.subject)).size} items held`); }, 900);
+    return;
+  }
+  renderAll();
+  if (i === 3 && was !== 3) stamp('Remap approved: 1 row appended, 3 items back in Tableau');
+}
+window.addEventListener('resize', () => drawLinks());
+window.BLEND = {view: v => { paneView = v; renderPane(); drawLinks(); }, go, hover, pin: s => { pinned = s; renderAll(false); }, part: i => { part = i; renderPane(); drawLinks(); }, tip: s => { const el = [...document.querySelectorAll('.fld')].find(e => e.dataset.s === s); if (el) showTip(el); }, hideTip};
+const q = new URLSearchParams(location.search);
+if (q.has('scene')) S = +q.get('scene');
+renderAll();
+</script>
+</body>
+</html>

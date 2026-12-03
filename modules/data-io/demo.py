@@ -71,7 +71,7 @@ def step(run, name, kind, connectors, fn):
                              "result": out})
     except (ioc.IORefused, ioc.k.Refusal) as e:
         run["steps"].append({"name": name, "kind": kind, "connectors": connectors, "ok": False, "seconds": round(time.time() - t0, 2),
-                             "refused": str(e)})
+                             "refused": ioc.redact(str(e))})
     print("%-58s %s" % (name, "ok" if run["steps"][-1]["ok"] else "REFUSED: " + run["steps"][-1]["refused"][:90]))
     return run["steps"][-1]
 

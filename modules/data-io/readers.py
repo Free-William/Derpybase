@@ -65,7 +65,8 @@ def open_source(spec):
     ext = os.path.splitext(spec)[1].lower()
     kind = FILE_KINDS.get(ext)
     if not kind:
-        raise IORefused("no reader for %r: give a .csv, .jsonl, .parquet, .arrow, .xlsx, a database URL, singer: or airbyte:" % spec)
+        import dbconnect as dbc
+        raise IORefused("no reader for %r: give a .csv, .jsonl, .parquet, .arrow, .xlsx, a database URL, singer: or airbyte:" % dbc.safe_url(spec))
     if not os.path.exists(spec):
         raise IORefused("%s doesn't exist" % spec)
     if kind == "csv":
@@ -123,7 +124,7 @@ def read_jsonl(path):
             if not line.strip():
                 continue
             try:
-                obj = json.loads(line)
+                obj = json.loads(line, parse_float=decimal.Decimal)
             except ValueError as e:
                 raise IORefused("%s line %d isn't JSON: %s" % (path, i + 1, e))
             if not isinstance(obj, dict):
@@ -142,9 +143,14 @@ def read_jsonl(path):
             declared[n] = "int64"
         elif vals and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in vals):
             declared[n] = "decimal"
+    side_types, notes, key = _csvw(path)       # send_out writes the same CSVW sidecar beside JSON lines
+    declared.update(side_types)
     rows = [{n: (None if r.get(n) is None else (r[n] if isinstance(r[n], str) else kernel_value(r[n], declared.get(n, "string"))))
              for n in names} for r in rows]
-    return Stream(stem(path), typed_columns(names, rows, declared), rows, source=os.path.basename(path))
+    cols = typed_columns(names, rows, declared)
+    for c in cols:
+        c["comment"] = notes.get(c["name"])
+    return Stream(stem(path), cols, rows, key=key, source=os.path.basename(path))
 
 
 def _arrow_type(t):
@@ -212,9 +218,13 @@ def read_xlsx(path):
         import openpyxl
     except ImportError:
         raise IORefused("%s needs openpyxl (pip install openpyxl)" % path)
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    wb = openpyxl.load_workbook(path, data_only=True)      # not read_only: header-cell notes carry meanings
     out = []
     for ws in wb.worksheets:
+        notes = {}
+        for cell in next(ws.iter_rows(min_row=1, max_row=1), ()):
+            if cell.comment is not None and cell.value is not None:
+                notes[str(cell.value)] = cell.comment.text
         it = ws.iter_rows(values_only=True)
         header = next(it, None)
         if not header or all(h is None for h in header):
@@ -231,7 +241,11 @@ def read_xlsx(path):
             elif vals and all(hasattr(v, "date") and hasattr(v, "hour") for v in vals):
                 declared[n] = "date" if all((v.hour, v.minute, v.second) == (0, 0, 0) for v in vals) else "datetime"
         rows = [{n: kernel_value(r[i] if i < len(r) else None, declared.get(n, "string")) for i, n in enumerate(names)} for r in raw]
-        out.append(Stream(ws.title, typed_columns(names, rows, declared), rows, source="%s!%s" % (os.path.basename(path), ws.title)))
+        cols = typed_columns(names, rows, declared)
+        for c in cols:
+            c["comment"] = notes.get(c["name"])
+        key = ["id"] if names and names[0] == "id" and "derpy_status" in names else []     # send_out's wide sheets
+        out.append(Stream(ws.title, cols, rows, key=key, source="%s!%s" % (os.path.basename(path), ws.title)))
     if not out:
         raise IORefused("%s has no sheet with a header row" % path)
     return out
@@ -246,7 +260,9 @@ def read_database(url):
     used = ["sqlite-stdlib" if db.dialect == "sqlite" else "postgres-psql"]
     out = []
     for t in cat["tables"]:
-        cols = [{"name": c["name"], "type": c["datatype"], "comment": c["comment"]} for c in t["columns"]]
+        # send_out stores SQLite decimals as DECIMAL_TEXT (text affinity, so SQLite never rounds them to doubles)
+        cols = [{"name": c["name"], "type": "decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"],
+                 "comment": c["comment"]} for c in t["columns"]]
         rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c["name"]) for c in cols), db.rel(t["name"])))
         rows = [{c["name"]: kernel_value(_pg_value(r.get(c["name"])), c["type"]) for c in cols} for r in rows]
         out.append(Stream(t["name"], cols, rows, key=t["primary_key"], source="%s %s" % (dbc.safe_url(url), t["name"]),
@@ -301,6 +317,19 @@ def _flat_props(props, prefix=""):
     return out
 
 
+def _with_extras(cols, data):
+    """Fields a record carries that its schema didn't declare are kept, typed by inference like any CSV column (so
+    the plan proposes them), never dropped."""
+    have = {c["name"] for c in cols}
+    extra = []
+    for r in data:
+        extra += [kk for kk in r if kk not in have and kk not in extra]
+    if not extra:
+        return cols
+    inferred = typed_columns(extra, [{kk: (None if r.get(kk) is None else str(r.get(kk))) for kk in extra} for r in data])
+    return cols + [dict(c, comment=None) for c in inferred]
+
+
 def read_singer(path):
     """The Singer spec (github.com/singer-io/getting-started): SCHEMA before RECORDs, key_properties for keys."""
     schemas, rows, order = {}, {}, []
@@ -324,6 +353,7 @@ def read_singer(path):
         sch = schemas[s]
         props = _flat_props(sch["schema"].get("properties", {}))
         cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
+        cols = _with_extras(cols, rows.get(s, []))
         data = [{c["name"]: kernel_value(r.get(c["name"]), c["type"]) for c in cols} for r in rows.get(s, [])]
         out.append(Stream(s, cols, data, key=sch.get("key_properties") or [], source="singer:%s" % (os.path.basename(path) or "stdin")))
     if not out:
@@ -368,6 +398,7 @@ def read_airbyte(spec):
             cols = [{"name": n, "type": json_schema_type(p), "comment": p.get("description")} for n, p in props.items()]
             pk = s.get("source_defined_primary_key") or []
             key = [p[0] if isinstance(p, list) else p for p in pk]
+            cols = _with_extras(cols, data)
         else:
             names = []
             for r in data:

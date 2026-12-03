@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Witness checks for the plugin core's mapping rules, in node with no host and no dependencies: `node test_plugin.js`
+// (exits non-zero on any failure, or if none ran). Each rule has a known-bad case it must catch. test_hosts.js runs the
+// built plugins in a browser against mocked Tableau and Power BI hosts; mutations.js breaks the core on purpose.
+'use strict';
+const path = require('path');
+const DV = require(path.join(__dirname, '..', '..', 'semantic-layer', 'ux', 'viz', 'viz.js'));
+const P = require(process.env.PLUGIN_JS || path.join(__dirname, 'core', 'plugin_core.js'));
+const FIX = require('./fixtures/rows.json').rows;
+let n = 0; const failed = [];
+const check = (name, cond) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name); } };
+const M = 'Paid amount (settled)';
+const map = {x: 'Service month', color: 'Payer', y: [M]};
+const cellOf = (F, x, c) => F.cells.find(z => z.kv.x === x && z.kv.c === c);
+
+// 1. the warehouse fixture: every value and state lands where SQL put it
+{
+  const {frame: F, notes} = P.toFrame(DV, FIX, map);
+  check('fixture: no notes when the state field is there', notes.length === 0);
+  check('fixture: one cell per row', F.cells.length === FIX.length);
+  let same = 0;
+  FIX.forEach(r => {
+    const c = cellOf(F, r['Service month'], r.Payer), st = c && c.st.m0;
+    const want = {confirmed: 'ok', partial: 'partial', 'no eligible result': 'none', 'confirmed zero': 'zero'}[r[M + ' state']];
+    const vOk = want === 'none' ? c.v.m0 == null : Math.abs(c.v.m0 - r[M]) < 1e-9;
+    if (c && st === want && vOk && (c.held.m0 || 0) === (r[M + ' held'] || 0)) same++;
+  });
+  check('fixture: every cell matches its SQL row (value, state, held)', same === FIX.length);
+  check('fixture: months read as time and sorted', F.fields.x.time === 'valid' && F.fields.x.order.join() === [...new Set(FIX.map(r => r['Service month']))].sort().join());
+  check('fixture: a line over time', P.spec(DV, F).mark === 'line');
+  const res = DV.render(F, P.spec(DV, F), {width: 640, height: 300});
+  check('fixture: the engine draws it', !res.refused && res.marks.length === FIX.length);
+  check('fixture: 4 partial badges', (res.html.match(/class="dv-badge/g) || []).length === FIX.filter(r => r[M + ' state'] === 'partial').length);
+  check('fixture: 12 no-result rings', (res.html.match(/class="dv-none"/g) || []).length === FIX.filter(r => r[M + ' state'] === 'no eligible result').length);
+}
+
+// 2. known-bad cases, each must be caught
+{
+  const rows = [{m: '2024-01', p: 5, 'p state': 'no eligible result'}, {m: '2024-02', p: 3, 'p state': 'confirmed'}];
+  const {frame: F} = P.toFrame(DV, rows, {x: 'm', y: ['p']});
+  check('a 0 or value under "no eligible result" is not drawn as a value', F.cells[0].v.m0 == null && F.cells[0].st.m0 === 'none');
+}
+{
+  const {frame: F} = P.toFrame(DV, [{m: 'a', p: null, 'p state': 'confirmed zero'}, {m: 'b', p: 1, 'p state': 'confirmed'}], {x: 'm', y: ['p']});
+  check('"confirmed zero" with a blank is a real 0', F.cells[0].v.m0 === 0 && F.cells[0].st.m0 === 'zero');
+}
+{
+  const {frame: F} = P.toFrame(DV, [{m: 'a', p: null, 'p state': 'confirmed'}, {m: 'b', p: 1, 'p state': 'partial'}], {x: 'm', y: ['p']});
+  check('"confirmed" with a blank becomes no result, not zero', F.cells[0].v.m0 == null && F.cells[0].st.m0 === 'none');
+}
+{
+  const {frame: F, notes} = P.toFrame(DV, [{m: 'a', p: 4, 'p state': 'approved-ish'}, {m: 'b', p: 1, 'p state': 'confirmed'}], {x: 'm', y: ['p']});
+  check('an unknown state word is unknown, never confirmed', F.cells[0].st.m0 === 'unknown');
+  check('an unknown state word is named in a note', notes.some(t => /approved-ish/.test(t)));
+}
+{
+  const {frame: F, notes} = P.toFrame(DV, [{m: 'a', p: null}, {m: 'b', p: 0}], {x: 'm', y: ['p']});
+  check('no state field: a note says so', notes.some(t => /No state field for p/.test(t)));
+  check('no state field: a blank is no result, not zero', F.cells[0].v.m0 == null && F.cells[1].v.m0 === 0);
+}
+{
+  const {frame, notes} = P.toFrame(DV, [{m: 'a', p: 1}], {x: 'm', y: []});
+  check('no measure mapped: a prompt, not a frame', frame === null && /Put a field/.test(notes[0]));
+}
+{
+  const {frame: F, notes} = P.toFrame(DV, [{m: 'a', p: 1, 'p state': 'confirmed'}, {m: 'a', p: 2, 'p state': 'confirmed'}], {x: 'm', y: ['p']});
+  check('a repeated axis value is reported', notes.some(t => /repeated/.test(t)) && F.cells.length === 1);
+}
+{
+  const {frame: F} = P.toFrame(DV, [{m: 'b', p: 1}, {m: 'a', p: 2}], {x: 'm', y: ['p']});
+  check('names that are not dates keep their arrival order and are not time', F.fields.x.time !== 'valid' && P.spec(DV, F).mark === 'bar');
+}
+{
+  const {frame: F} = P.toFrame(DV, [{m: 'a', r: 2, 'r state': 'confirmed'}, {m: 'b', r: 1, 'r state': 'confirmed'}], {x: 'm', y: ['r']});
+  const {frame: G} = P.toFrame(DV, [{m: 'a', 'PMPM rate': 2}], {x: 'm', y: ['PMPM rate']});
+  check('a rate is not additive (no stacks); a sum is', G.fields.m0.additive === false && F.fields.m0.additive === true);
+}
+
+{
+  const {frame: F} = P.toFrame(DV, [{m: '2024-03', p: 1}, {m: '2024-01', p: 2}, {m: '2024-02', p: 3}], {x: 'm', y: ['p']});
+  check('months that arrive out of order are drawn in order', F.fields.x.order.join() === '2024-01,2024-02,2024-03');
+}
+
+// 3. Tableau: encodings name the field, summary columns name the aggregate
+{
+  const spec = {activeMarksSpecificationIndex: 0, marksSpecifications: [{encodings: [
+    {id: 'x', field: {name: 'Service month'}}, {id: 'color', field: {name: 'Payer'}}, {id: 'y', field: {name: M}}]}]};
+  const cols = ['Service month', 'Payer', `SUM(${M})`, `ATTR(${M} state)`, `SUM(${M} held)`];
+  const table = {columns: cols.map((fieldName, index) => ({fieldName, index})), data: FIX.map(r => [r['Service month'], r.Payer, r[M], r[M + ' state'], r[M + ' held']].map(v => ({value: v == null ? '%null%' : String(v), nativeValue: v})))};
+  const {rows, mapping} = P.fromTableau(spec, table);
+  check('Tableau: "SUM(Paid)" column found for the "Paid" encoding', mapping.y[0] === `SUM(${M})` && mapping.x === 'Service month' && mapping.color === 'Payer');
+  const {frame: F, notes} = P.toFrame(DV, rows, mapping);
+  check('Tableau: state and held found through ATTR()/SUM()', notes.length === 0 && F.cells.filter(c => c.st.m0 === 'partial').length === 4);
+  check('Tableau: "%null%" on the axis is a null member, not a name', P.toFrame(DV, [{a: '%null%', b: 1}, {a: 'k', b: 2}], {x: 'a', y: ['b']}).frame.cells[0].kv.x === '(null)');
+  check('Tableau: "%null%" is no result', P.toFrame(DV, [{a: 'x', b: '%null%'}], {x: 'a', y: ['b']}).frame.cells[0].v.m0 == null);
+}
+
+// 4. Power BI: a table data view with roles
+{
+  const columns = [{displayName: 'Service month', roles: {x: true}}, {displayName: 'Payer', roles: {color: true}}, {displayName: M, roles: {y: true}}, {displayName: M + ' state', roles: {states: true}}, {displayName: M + ' held', roles: {states: true}}];
+  const dv = {table: {columns, rows: FIX.map(r => [r['Service month'], r.Payer, r[M], r[M + ' state'], r[M + ' held']])}};
+  const {rows, mapping} = P.fromPowerBI(dv);
+  check('Power BI: roles become the mapping', mapping.x === 'Service month' && mapping.color === 'Payer' && mapping.y.join() === M);
+  const {frame: F} = P.toFrame(DV, rows, mapping);
+  check('Power BI: 12 no-result cells', F.cells.filter(c => c.st.m0 === 'none').length === 12);
+  check('Power BI: no data view is an empty mapping, not a crash', P.fromPowerBI(undefined).mapping.y.length === 0);
+}
+
+// 5. what the plugin brings back in each tool comes from Studio's native-support table, not a list kept here
+{
+  const t = P.targets(DV, 'tableau'), b = P.targets(DV, 'powerbi'), has = (l, id) => l.some(x => x.id === id);
+  check('targets: result states are a plugin feature in both tools', has(t, 'states') && has(b, 'states'));
+  check('targets: a native bar is not', !has(t, 'bar') && !has(b, 'bar'));
+  check('targets: tool differences come through (box plot: native in Tableau, not in Power BI)', !has(t, 'box') && has(b, 'box'));
+}
+
+console.log(`${n - failed.length}/${n} plugin checks passed`);
+process.exit(failed.length || !n ? 1 : 0);

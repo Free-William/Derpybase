@@ -218,7 +218,7 @@ def test_7_receipts():
     """A receipt that matches no source says so; the real set has eight matches and 451e."""
     _, _, data = L.build()
     text = L.render_receipts(data["receipts"])
-    check("9 of 10 match a known source" in text, "7a nine of ten match (eight GIFs and the 477 JSON)")
+    check("10 of 11 match a known source" in text, "7a ten of eleven match (eight GIFs, the 477 JSON, post 483)")
     line = [l for l in text.splitlines() if l.startswith("| 451e")][0]
     check("no committed or project-file source" in line, "7b 451e is flagged")
     r = dict(next(iter(data["receipts"].values())))

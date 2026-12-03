@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="derpy-token" content="__DERPY_TOKEN__">
+<title>Your dossier · DERPYBase</title>
+<!-- Derpy Home's frame around your dossier. The dossier page itself runs in a sandboxed frame with no access to
+     Home; when it asks to save, this page checks the shape of the request and hands the rows to the dossier
+     module, whose gate decides. Your rows never leave this computer. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#141318);--panel:light-dark(#fff,#1d1c23);--ink:light-dark(#1c1c21,#f1f0f4);--soft:light-dark(#76767f,#8f8e98);--line:light-dark(#e4e2dc,#2e2c36);--acc:#0f6e8c;--tiger:#f28c28;--held:light-dark(#b4372b,#ff7a6b)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none;font-weight:700}.bar span{color:var(--soft);font-size:13px;flex:1;min-width:200px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 12px;min-height:38px}
+.btn.go{background:var(--tiger);border-color:var(--tiger);color:#1c1c21;font-weight:650}
+iframe{flex:1;border:0;width:100%}
+.start{max-width:760px;margin:8vh auto;padding:0 24px}.start h1{font-size:34px;letter-spacing:-.02em;margin:0 0 8px}.start p{color:var(--soft);font-size:17px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+.two button{text-align:left;padding:18px;border-radius:14px}.two b{display:block;font-size:17px;margin-bottom:4px}.two small{color:var(--soft);font-size:14px}
+#msg{display:none;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);font-size:14px}#msg.bad{color:var(--held)}#msg ul{margin:4px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="bar"><a href="/">← Derpy Home</a><span id="where">Your dossier is a folder of rows on this computer. Nothing here is sent anywhere.</span>
+<span id="tools" hidden style="flex:none"><button class="btn" data-do="tailor">Write resumes and cover letters as files</button> <button class="btn" data-do="brief" title="Optional: a plain file you can hand to any AI. Whatever it suggests stays proposed until you approve it.">Write a brief for an AI helper</button></span></div>
+<div id="msg" role="status"></div>
+<div class="start" id="start" hidden><h1>Start your dossier</h1>
+<p>One place for your work history, skills, applications, interests and ideas. Every fact keeps where it came from and when you learned it, and each posting gets a resume written from those facts.</p>
+<div class="two"><button class="btn" data-new="1"><b>Look around first</b><small>Open a copy of Tamsin's dossier, an invented person 19 applications into a job hunt. Change anything; it's yours to break.</small></button>
+<button class="btn go" data-new=""><b>Start with a blank one</b><small>Just you. Add roles, skills and postings as you go.</small></button></div></div>
+<script>
+const token = document.querySelector('meta[name=derpy-token]').content, has = '__HAS_DOSSIER__';
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function post(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Derpy-Token': token}, body: JSON.stringify(body)});
+  const j = await r.json(); if (!r.ok) throw Error(j.error || 'that did not work'); return j;
+}
+function say(html, bad) { const m = $('msg'); m.innerHTML = html; m.className = bad ? 'bad' : ''; m.style.display = html ? 'block' : 'none'; }
+let frame = null;
+function show(view) {
+  if (frame) frame.remove();
+  frame = document.createElement('iframe'); frame.title = 'Your dossier';
+  frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-downloads');
+  frame.src = '/dossier/page?v=' + Date.now() + (view ? '#' + encodeURIComponent(view) : '');
+  document.body.appendChild(frame); $('tools').hidden = false;
+}
+if (has) show(); else $('start').hidden = false;
+document.addEventListener('click', async e => {
+  const n = e.target.closest('[data-new]'), d = e.target.closest('[data-do]');
+  try {
+    if (n) { n.disabled = true; await post('/api/dossier', {action: 'new', example: !!n.dataset.new}); $('start').hidden = true; show(); }
+    if (d) { const j = await post('/api/dossier', {action: d.dataset.do}); await post('/api/reveal', {rel: j.rel + '/x'}).catch(() => {});
+      say(d.dataset.do == 'tailor' ? 'Written from your approved rows, one resume and one cover letter per open application. The folder is open: ' + esc(j.rel) : 'The brief is in ' + esc(j.rel) + ' (brief.md). Give it to any AI, save its answer as a CSV, then run: derpy dossier take ANSWER.csv --ai'); }
+  } catch (err) { say(esc(err.message), true); if (n) n.disabled = false; }
+});
+/* The dossier page asks to save. Only our own frame may ask, and only for plain rows. */
+addEventListener('message', async e => {
+  if (!frame || e.source !== frame.contentWindow || !e.data || e.data.type !== 'rowapp-save' || !Array.isArray(e.data.rows)) return;
+  try {
+    const j = await post('/api/dossier', {action: 'save', rows: e.data.rows.map(r => ({entity: String(r.entity), attr: String(r.attr), value: String(r.value)}))});
+    say(j.held.length ? 'Saved, but the gate held part of it:<ul>' + j.held.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : 'Saved to your store.', j.held.length > 0);
+    show(typeof e.data.view == 'string' ? e.data.view : '');
+  } catch (err) { say(esc(err.message), true); }
+});
+</script>
+</body>
+</html>

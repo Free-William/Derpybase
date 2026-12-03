@@ -188,7 +188,7 @@ cfg = json.loads(p.read_text()) if p.exists() else {}
 cfg.update(ref=sys.argv[1], commit=sys.argv[2], extras=json.loads(sys.argv[3]))
 p.write_text(json.dumps(cfg, indent=2, sort_keys=True)); os.chmod(p, 0o600)
 EOF
-"$BIN/derpy" setup >/dev/null || die "derpy setup failed"
+if ! out="$("$BIN/derpy" setup 2>&1)"; then printf '%s\n' "$out" | sed 's/^/    /'; die "derpy setup failed"; fi
 ok "workspace in $WORK"
 
 if [ "$OS" = Linux ] && [ -d "$HOME/.local/share" ]; then

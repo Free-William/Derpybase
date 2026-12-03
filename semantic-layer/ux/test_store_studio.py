@@ -59,7 +59,7 @@ class StoreStudio(unittest.TestCase):
         self.assertAlmostEqual(sum(r["amount"] for r in t["rows"] if r["amount"] is not None), 50.5)
         # offline: no external scripts, styles or fetches
         page = read(html)
-        self.assertNotRegex(page, r'<script[^>]+src=|<link[^>]+href=|fetch\(')
+        self.assertNotRegex(page, r'<script[^>]+src=|<link[^>]+href=|fetch\(|XMLHttpRequest|localStorage|sessionStorage|document\.cookie')
         self.assertIn("--accent:", page)   # Studio's own colours, read from app.html
 
     def test_store_is_opened_read_only(self):

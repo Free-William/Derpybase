@@ -15,7 +15,8 @@ The rules it keeps (the same as the store's):
   - a meaning that only restates the column name is flagged as a draft, not hidden.
 
 Exit 0 with one line saying what it wrote; nonzero with a one-line reason (no store, not a store, nothing in it).
-Standard library only. Studio's colours come from app.html at build time, so the two pages stay one design.
+Derpy Home serves the page in a sandbox (CSP sandbox allow-scripts, connect-src 'none'), so it must never need
+localStorage, cookies or fetch: everything it shows is in the file. Standard library only. Studio's colours come from app.html at build time, so the two pages stay one design.
 """
 import datetime as dt
 import decimal

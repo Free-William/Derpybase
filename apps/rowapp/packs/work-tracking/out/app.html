@@ -58,7 +58,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .fig{position:relative;height:300px;background:var(--panel);border:1px solid var(--rule);border-radius:8px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;display:none;white-space:nowrap}
-.bars div{display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bars div{display:grid;grid-template-columns:150px 1fr 80px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 .bars i{display:block;height:18px;background:var(--acc);border-radius:0 4px 4px 0}
 .feed li{padding:8px 0;border-bottom:1px solid var(--rule);list-style:none;font-size:14px}.feed{padding:0;margin:0}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--panel);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .2s;overflow:auto;padding:18px 20px;z-index:10}
@@ -155,7 +155,8 @@ function stateAt(t,withPending=true){const ents={},edges={};
 let S=stateAt(T);
 const label=a=>(DATA.computed.find(c=>c.name==a)||{}).label||(DIC[a]?.meaning?a.replace(/_/g,' '):a.replace(/_/g,' '));
 const nameOf=id=>{const e=S.ents[id];return e?(e.title||e.name||id):id};
-const show=(a,v)=>{if(v===''||v==null)return'';if(typeof v=='number')return Number.isInteger(v)?v:v.toFixed(2);const e=S.ents[v];return e?(e.title||e.name||v):v};
+const fmt=v=>Number.isInteger(v)?v.toLocaleString('en-US'):v.toLocaleString('en-US',{maximumFractionDigits:1});
+const show=(a,v)=>{if(v===''||v==null)return'';if(typeof v=='number')return fmt(v);if(['decimal','integer'].includes(DIC[a]?.type)&&/^-?\d+(\.\d+)?$/.test(v))return fmt(+v);const e=S.ents[v];return e?(e.title||e.name||v):v};
 const allowed=a=>(DIC[a]?.allowed||'').split('|').map(s=>s.trim()).filter(Boolean);
 const ofKind=(v)=>Object.values(S.ents).filter(e=>e.kind==v.entity_kind&&(!v.filter||ev(X(v.filter),e,S)));
 const opt=(v,key)=>Object.fromEntries((v.extra||'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)]}))[key];
@@ -210,7 +211,7 @@ tree(v){const link=opt(v,'link'),cols=(v.columns||'').split('|').filter(Boolean)
   return `<div class="node"><b data-e="${esc(p.id)}" style="cursor:pointer">${esc(nameOf(p.id))}</b><div class="meta">${cols.map(c=>`<span class="pill">${esc(label(c))}: ${esc(show(c,p[c]))}</span>`).join('')}</div>${pv!=null?`<div class="prog"><i style="width:${Math.min(100,pv)}%"></i></div>`:''}<ul class="kids">${kids.map(k=>`<li data-e="${esc(k.id)}">${esc(nameOf(k.id))} <span class="pill">${esc(k[v.group_by]||'')}</span></li>`).join('')}</ul></div>`}).join('')}</div>`},
 bars(v){const g=v.group_by,m=opt(v,'measure');const items=ofKind(v);const keys=allowed(g).length?allowed(g):[...new Set(items.map(e=>e[g]))];
  const val=k=>items.filter(e=>e[g]==k).reduce((s,e)=>s+(m?num(e[m]):1),0);const max=Math.max(1,...keys.map(val));
- return `<div class="bars">${keys.map(k=>`<div><span>${esc(show(g,k)||'(blank)')}</span><i style="width:${val(k)/max*100}%"></i><span class="n">${Number.isInteger(val(k))?val(k):val(k).toFixed(1)}</span></div>`).join('')}</div><p class="sub">${esc(m?'Sum of '+label(m):'Count')} by ${esc(label(g))}.</p>`},
+ return `<div class="bars">${keys.map(k=>`<div><span>${esc(show(g,k)||'(blank)')}</span><i style="width:${val(k)/max*100}%"></i><span class="n">${fmt(val(k))}</span></div>`).join('')}</div><p class="sub">${esc(m?'Sum of '+label(m):'Count')} by ${esc(label(g))}.</p>`},
 trend(v){return `<div class="fig" id="fig"><svg id="svg"></svg><div class="tip" id="tip"></div></div><p class="sub" style="margin-top:6px">${esc(opt(v,'measure')?'Sum of '+label(opt(v,'measure')):'Count')} at each recorded time, recomputed from the rows as they stood then. The dot is the time on the slider.</p>`}
 };
 function trendData(v){const m=opt(v,'measure'),from=opt(v,'from')||'';return TIMES.filter(t=>t>=from).map(t=>{const c=stateAt(t,false);const it=Object.values(c.ents).filter(e=>e.kind==v.entity_kind&&(!v.filter||ev(X(v.filter),e,c)));return{t,y:it.reduce((s,e)=>s+(m?num(e[m]):1),0)}})}

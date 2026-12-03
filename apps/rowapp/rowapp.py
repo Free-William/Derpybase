@@ -188,7 +188,7 @@ def state(conn, at=None):
     return ents, incoming, outgoing
 
 
-def transition_gate(conn, staged, rules, today):
+def transition_gate(conn, staged, rules, today, domains=None):
     """The engine's own gate: a change to a ruled attribute must match a rules.csv row, and that row's `requires`
     must hold on the entity as it would be after the batch. Returns (rows to stage, holds)."""
     ruled = {r["attr"] for r in rules}
@@ -207,7 +207,8 @@ def transition_gate(conn, staged, rules, today):
             keep.append(r)   # first values are not transitions
             continue
         old = ents[r["entity"]][r["attr"]]
-        if old == r["value"]:
+        if old == r["value"] or (domains and domains.get(r["attr"]) and r["value"] not in domains[r["attr"]]):
+            # unchanged, or outside the declared domain: the kernel's own gate holds that (HOLD-UNKNOWN-CODE)
             keep.append(r)
             continue
         match = [x for x in rules if x["attr"] == r["attr"] and x["from"] in (old, "*") and x["to"] in (r["value"], "*")]
@@ -255,6 +256,7 @@ def build(pack):
     k.stage(conn, "dictionary", terms)
     k.admit(conn, "dictionary", first, POLICY)
 
+    domains = {d["attr"]: [x.strip() for x in d["allowed"].split("|")] for d in dictionary if d.get("allowed")}
     batches, order = {}, []
     for i, r in enumerate(rows):
         if r["batch"] not in batches:
@@ -265,7 +267,7 @@ def build(pack):
     for b in order:
         staged = batches[b]
         learned = staged[0]["learned_at"]
-        keep, held = transition_gate(conn, staged, rules, today)
+        keep, held = transition_gate(conn, staged, rules, today, domains)
         for r, why in held:
             k._hold(conn, b, r["source_row"], r["entity"], r["attr"], r["value"],
                     (r["source"], r["origin"], r["valid_from"], None), "HOLD-TRANSITION", why, learned)

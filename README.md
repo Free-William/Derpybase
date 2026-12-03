@@ -28,7 +28,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![The tower. A spreadsheet row from Bluebonnet's claims file, 24 columns about one claim, tips on its side into tall rows of which claim, which word and what value. Every file stacks up the same way into intake, 22,388 tall rows of the same shape. Three of the row's facts collect tags: where they came from and when they were true at the door, then checked, approved and dated at the gate, while odd values wait for a person. The tags become the columns of one tall table of 21,897 rows, and each report lights up the columns it reads: back to a wide table, what we knew then, approved facts only, trace a number home, and what each word means.](docs/images/tall-table-tower.gif)
 
-*The tower follows one real row through one run of the reference kernel on invented Stage A data. It's a draft, not the flagship build. More in [pull request 12](https://github.com/Free-William/Derpybase/pull/12), with two other ways to tell the same story.*
+*The tower follows one real row through one run of the [reference kernel](kernel/README.md) on the frozen, invented Stage A inputs, and every count comes from that run; re-run on 2026-12-02 from pull request 12's pipeline script with this repository's kernel, it gives the same 22,388 and 21,897. The kernel stores and tags rows but doesn't settle claims, so the tower shows the store's shape, not the flagship's answers. It can be re-run on the flagship's primary build once that build is hashed. Its source, with two other ways to tell the same story, is in [pull request 12](https://github.com/Free-William/Derpybase/pull/12).*
 
 ![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
 

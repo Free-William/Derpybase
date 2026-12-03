@@ -1,6 +1,6 @@
 # Starter: the deck-tuning workbench (for any trading card game)
 
-**Status:** proposed starter (spec section 17). Steward's draft; the Workshop or Kite home may replace it. Not yet run by the team.
+**Status:** proposed starter (spec section 17). Steward's draft; the Workshop or Kite home may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** anyone who builds decks for a trading card game, or wants to design one.
 
@@ -52,8 +52,9 @@ friendly questions. Aim for the highest of these you can do reliably:
 - floor: a legality report with reasons, as a table;
 - typical: a deck page with a cost curve, and the reasons beside each problem card;
 - stretch: only if you can actually run code, a solo test game (no opponent: draw an opening
-  hand of 7, play 5 turns, 200 runs) whose results land as proposals, with the settings
-  recorded. If you can't run code, say so and stop at typical.
+  hand of 7, play 3 turns, 200 runs) whose results land as proposals, with the settings and
+  any turn or resource rules you had to assume recorded beside them. If you can't run code,
+  say so and stop at typical.
 Say which one you built and what you guessed.
 
 My cards and deck:

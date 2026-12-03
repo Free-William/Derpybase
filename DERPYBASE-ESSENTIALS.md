@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-03T06:12Z from commit `067f404` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-03T06:15Z from commit `4911654` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-016e8315355a73ea892a6575c462695214a330380a84d3079c9f429a2fb29101  README.md
+16f6cdb07b137e8d8829db54cc75c89c456cbac6e3cc93914c603e724609add3  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
@@ -237,7 +237,7 @@ Keep facts, definitions and decisions together, and make what people need from t
 
 - **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too, and the kernel enforces the gate in code ([what a plain chat handoff carries](starters/two-meanings.md#save-it-then-hand-it-on)).
 
-Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. This repository is an **explorable spec** with a reference kernel, prototypes and worked examples: read it yourself, work through a starter with an assistant, or adapt the pattern to your own project.
+Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. DERPYBase is a **Universal Data Curation System**, and everything here is open to use: run the reference kernel, open Studio, work through a starter with an assistant, or adapt the pattern to your own project.
 
 ### Studio, in more depth
 

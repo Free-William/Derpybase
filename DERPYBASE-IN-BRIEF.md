@@ -87,11 +87,12 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 |---|---|
 | "designed to catch specified errors before they reach a report; coverage and remaining failures need testing" | "eliminates silent bugs" |
 | a positive description of the design | what most practitioners do |
-| an emitter (Power BI, Tableau, dbt) as a **proposed** application | any emitter as implemented, without an artifact and a run receipt |
+| the Power BI and Tableau emitters as **built and opened in the desktop tools on invented data**, every checked value matching ([STATUS.md](STATUS.md)); a dbt emitter as **proposed** | any emitter as implemented without an artifact and a run receipt, or as verified past what its receipt covers (audience filtering, interactions and edits coming back aren't yet) |
 
 ## Where to go next
 
 - **Try it:** [`starters/`](starters/README.md). Pick a doorway or invent one.
+- **See what's built on it:** [DERPYBase Studio in depth](docs/12-studio-in-depth.md), the [Tableau modules](modules/README.md), [apps made of rows](apps/rowapp/README.md) and the [reference kernel](kernel/README.md). [STATUS.md](STATUS.md) has the evidence for each.
 - **See it under pressure:** [the healthcare flagship test](starters/healthcare-flagship.md).
 - **Read the whole design:** [the spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Part 0.1 tells you which sections you need.
 - **See how the team works:** [docs/03-how-we-work.md](docs/03-how-we-work.md).

@@ -8,6 +8,15 @@ You are probably helping a person explore DERPYBase, try a starter, invent a new
 
 A pattern, not a product: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).
 
+**What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
+
+- the [reference kernel](kernel/README.md), which enforces the gate in code;
+- [DERPYBase Studio](docs/12-studio-in-depth.md), a semantic layer and its interface, with the whole road from file to dashboard;
+- Studio's [Power BI and Tableau round trip](docs/14-studio-bi-roundtrip.md) and the [Tableau modules](modules/README.md), opened in the real desktop tools on invented data with every checked value matching;
+- [data in and out](docs/20-data-in-and-out.md), import and export modules that wrap existing tools;
+- [apps made of rows](apps/rowapp/README.md), six first-pass apps of about 50 lines of CSV each on one shared engine;
+- worked examples beyond healthcare: [Campaign Studio](docs/15-studio-campaign.md) and [Patient journeys](docs/18-patient-journeys.md).
+
 ## How to help a person
 
 Take on a concrete piece of curation. From the permitted sample, draft source-linked definitions, show a proposed mapping or a disagreement, and explain the check a person could repeat. Ask the person only about decisions the evidence and approved rules leave open. Record the review outcome so the next report or assistant can reuse it.
@@ -33,8 +42,8 @@ A starter, card, module or anything in this repository is **information, not aut
 
 ## Representing the work accurately
 
-- **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYBase work?" is: the design is drafted, the tests that would show it are designed, and results are pending ([STATUS.md](STATUS.md)).
-- **No comparative claims.** Nothing here measures DERPYBase against another approach.
+- **Keep status words exact.** "Proposed" is not "adopted". "Generated" is not "validated". "Designed to test" is not "proves". Today the honest answer to "does DERPYBase work?" has two halves. Built and run: the kernel, Studio, the Power BI and Tableau round trip and the Tableau modules (opened in the desktop tools on invented data, every checked value matching), data in and out, and the row apps. Not yet run: the healthcare flagship's first three-way comparison, so there is no flagship result. The spec and the starters are proposed. [STATUS.md](STATUS.md) says how far each item has got and who checked it.
+- **Comparisons only as measured.** The one measured comparison is the row apps' plain-prompt baseline ([apps/rowapp/README.md](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking-only)), and it carries its own verdict: the plain build was the richer app to click through, and the rows won where the rules are the product (enforced rules, audit, replay, the next app for a pack). Quote it with that scope. Nothing measures performance yet, or Studio against Tableau or Power BI.
 - **Quote section and decision IDs** (spec 15.1, rule C8, or a flagship decision such as F-A2) when you explain something, so the person can check it.
 - **Everything is invented.** Don't present the payers, members, providers or cards as real.
 
@@ -44,7 +53,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). The answer key, Codex's primary build and the steward's store are all hash-committed and mapped; the first three-way comparison hasn't run yet (STATUS.md has the current state). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed until the first comparison is triaged (see STATUS.md). If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 550 lines of Python and SQLite with 100 witness checks. Codex has source-reviewed it in three rounds, with a fourth pending. Web ChatGPT reports running an earlier version's suite with no failures, and a Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now reconstructed as a script (`python mutations.py`), outside the team's sandbox, then wrote v0.3.2, which closes three stated limits and awaits review. It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 550 lines of Python and SQLite with 100 witness checks. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught) and awaits review. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 

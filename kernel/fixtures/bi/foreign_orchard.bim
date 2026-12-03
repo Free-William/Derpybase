@@ -1,0 +1,57 @@
+{
+  "name": "Orchard sales (invented)",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "tables": [
+      {
+        "name": "Sales",
+        "description": "One row per order line.",
+        "columns": [
+          {"name": "OrderID", "dataType": "string", "sourceColumn": "OrderID", "isHidden": true, "summarizeBy": "none"},
+          {"name": "Line Amount", "dataType": "decimal", "sourceColumn": "Amount", "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00", "displayFolder": "Money\\Raw", "summarizeBy": "sum", "description": "Line amount after discounts."},
+          {"name": "Fruit", "dataType": "string", "sourceColumn": "FruitCode", "summarizeBy": "none"},
+          {"name": "Order Date", "dataType": "dateTime", "sourceColumn": "OrderDate", "formatString": "Short Date", "summarizeBy": "none"},
+          {"name": "Ship Date", "dataType": "dateTime", "sourceColumn": "ShipDate", "summarizeBy": "none"},
+          {"name": "Big Line", "type": "calculated", "dataType": "boolean", "expression": "Sales[Line Amount] > 100", "summarizeBy": "none"}
+        ],
+        "measures": [
+          {"name": "Total Sales", "expression": "SUM(Sales[Line Amount])", "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00", "displayFolder": "Money", "description": "Sum of line amounts."},
+          {"name": "Orders", "expression": "DISTINCTCOUNT(Sales[OrderID])", "formatString": "#,0", "displayFolder": "Counts"},
+          {"name": "Average Order", "expression": "DIVIDE([Total Sales], [Orders])", "formatString": "\\$#,0.00;(\\$#,0.00);\\$#,0.00", "displayFolder": "Money"},
+          {"name": "Sales YTD", "expression": "TOTALYTD([Total Sales], 'Calendar'[Date])", "displayFolder": "Money\\Time"},
+          {"name": "Big Sales", "expression": ["CALCULATE(", "    [Total Sales],", "    Sales[Line Amount] > 100", ")"], "displayFolder": "Money"},
+          {"name": "Margin %", "expression": "DIVIDE(SUM(Sales[Margin]), [Total Sales])", "formatString": "0.0%"}
+        ],
+        "partitions": [{"name": "Sales", "mode": "import", "source": {"type": "m", "expression": ["let", "    Source = Sql.Database(\"orchard-sql\", \"sales\"),", "    Lines = Source{[Schema=\"dbo\",Item=\"order_lines\"]}[Data]", "in", "    Lines"]}}]
+      },
+      {
+        "name": "Fruit",
+        "columns": [
+          {"name": "FruitCode", "dataType": "string", "sourceColumn": "FruitCode", "summarizeBy": "none"},
+          {"name": "Fruit Name", "dataType": "string", "sourceColumn": "FruitName", "summarizeBy": "none", "displayFolder": "Product"},
+          {"name": "Family", "dataType": "string", "sourceColumn": "Family", "summarizeBy": "none", "displayFolder": "Product", "description": "Botanical family, as the buyer records it."}
+        ],
+        "hierarchies": [{"name": "Fruit tree", "levels": [{"name": "Family", "ordinal": 0, "column": "Family"}, {"name": "Fruit Name", "ordinal": 1, "column": "Fruit Name"}]}],
+        "partitions": [{"name": "Fruit", "mode": "import", "source": {"type": "m", "expression": "let Source = Sql.Database(\"orchard-sql\", \"sales\") in Source{[Schema=\"dbo\",Item=\"fruit\"]}[Data]"}}]
+      },
+      {
+        "name": "Calendar",
+        "columns": [
+          {"name": "Date", "dataType": "dateTime", "sourceColumn": "Date", "summarizeBy": "none", "formatString": "yyyy-mm-dd"},
+          {"name": "Year", "dataType": "int64", "sourceColumn": "Year", "summarizeBy": "none"},
+          {"name": "Month", "dataType": "string", "sourceColumn": "Month", "summarizeBy": "none", "sortByColumn": "Month Number"},
+          {"name": "Month Number", "dataType": "int64", "sourceColumn": "MonthNumber", "summarizeBy": "none", "isHidden": true}
+        ],
+        "hierarchies": [{"name": "Year-Month", "levels": [{"name": "Year", "ordinal": 0, "column": "Year"}, {"name": "Month", "ordinal": 1, "column": "Month"}]}],
+        "partitions": [{"name": "Calendar", "mode": "import", "source": {"type": "calculated", "expression": "CALENDAR(DATE(2024,1,1), DATE(2025,12,31))"}}]
+      }
+    ],
+    "relationships": [
+      {"name": "r1", "fromTable": "Sales", "fromColumn": "Fruit", "toTable": "Fruit", "toColumn": "FruitCode"},
+      {"name": "r2", "fromTable": "Sales", "fromColumn": "Order Date", "toTable": "Calendar", "toColumn": "Date"},
+      {"name": "r3", "fromTable": "Sales", "fromColumn": "Ship Date", "toTable": "Calendar", "toColumn": "Date", "isActive": false},
+      {"name": "r4", "fromTable": "Sales", "fromColumn": "Region", "toTable": "Region", "toColumn": "Region"}
+    ]
+  }
+}

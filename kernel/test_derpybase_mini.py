@@ -528,9 +528,9 @@ def test_concurrent_writers_on_one_file():
     import durability as d
     with tempfile.TemporaryDirectory() as tmp:
         stats = d.concurrent_writers(3, 8, tmp)
-    check("three writers at once: no lock errors, no unexpected refusals, invariants hold", not stats["failures"],
+    check("three writers at once: no lock errors, no unexpected refusals, invariants hold; four processes can create one new file at once", not stats["failures"],
           str(stats["failures"][:3]))
-    check("positive control: the writers committed work", stats["committed"] + stats["backdated"] == 24 and stats["committed"] > 0, str(stats))
+    check("positive control: the writers committed work", stats["committed"] + stats["backdated"] == 24 and stats["committed"] > 0 and stats["approved"] + stats["approve_backdated"] == stats["committed"], str(stats))
 
 
 # 20. Persistence through the command line: an approval made in one process is there in the next; staging is all or

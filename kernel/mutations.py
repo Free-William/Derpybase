@@ -9,7 +9,7 @@ suite fails; the script exits non-zero if any mutation survives, or if a replace
 exactly once (the kernel changed and the list needs updating).
 
 The first 28 breaks follow the README's mutation table, which the steward first applied by hand in the team's sandbox
-on 2026-11-30; these are scripted reconstructions, so a count can differ from that first run. The next nine witness v0.3.2, and the last five D1 (durability).
+on 2026-11-30; these are scripted reconstructions, so a count can differ from that first run. The next nine witness v0.3.2, and the last six D1 (durability).
 """
 import os
 import re
@@ -106,7 +106,7 @@ MUTATIONS = [
     ("v0.3.2: connect() accepts any SQLite file",
      'if version != 0 or conn.execute("SELECT 1 FROM sqlite_master").fetchone():', 'if False:'),
     ("D1: units take a deferred lock (writers collide)",
-     'conn.execute("BEGIN IMMEDIATE")', 'conn.execute("BEGIN")'),
+     '    conn.execute("BEGIN IMMEDIATE")\n    try:\n        yield', '    conn.execute("BEGIN")\n    try:\n        yield'),
     ("D1: no lock around an operation (the time check races its unit)",
      '    if conn.in_transaction:\n        yield\n        return\n', '    if True:\n        yield\n        return\n'),
     ("D1: a refused operation is rolled back whole (its receipt is lost)",
@@ -116,6 +116,8 @@ MUTATIONS = [
      'conn.execute("PRAGMA synchronous = FULL")', 'conn.execute("PRAGMA synchronous = OFF")'),
     ("D1: staging keeps the rows before a refusal",
      'conn.execute("ROLLBACK TO staging")', 'pass'),
+    ("D1: a new store file is created without the lock",
+     'conn.execute("BEGIN IMMEDIATE")   # several processes', 'conn.execute("BEGIN")   # several processes'),
 ]
 
 # Second replacements for mutations that need two edits.

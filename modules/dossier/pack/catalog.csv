@@ -1,0 +1,186 @@
+entity,attr,value
+trait:states,name,Things move through stages
+trait:states,text,"A rules file says which moves are allowed and what each needs; a move that breaks a rule is held with its reason. The board and the flow picture come with it"
+trait:dates,name,Things happen over time
+trait:dates,text,Start and end dates give you timelines without any drawing code
+trait:amounts,name,There are numbers worth totalling
+trait:amounts,text,"Computed fields add them up, and bars and trends read from the same rows"
+trait:links,name,Things belong to other things
+trait:links,text,"A link is a row too, so counts, roll-ups and who-points-at-what come free"
+trait:sources,name,More than one source and they can disagree
+trait:sources,text,"Every value keeps where it came from, and two sources that disagree in one load are held until you choose"
+trait:suggestions,name,Guesses you want to check first
+trait:suggestions,text,"Anything inferred, by a tool or an AI, stays proposed until you approve it"
+trait:history,name,You need to know what you knew when
+trait:history,text,"Nothing is overwritten: the clock on every page replays any earlier day"
+example:work-tracking,name,Work tracking
+example:work-tracking,text,"Issues, epics and sprints with a gated workflow."
+example:work-tracking,where,apps/rowapp/packs/work-tracking
+example:crm,name,Sales CRM
+example:crm,text,"Accounts, contacts and deals, with a weighted forecast."
+example:crm,where,apps/rowapp/packs/crm
+example:service-desk,name,Service desk
+example:service-desk,text,Tickets against a response-time policy that is itself rows.
+example:service-desk,where,apps/rowapp/packs/service-desk
+example:finance-close,name,Finance close
+example:finance-close,text,"Month-end tasks, balances that must tie, and who may sign what."
+example:finance-close,where,apps/rowapp/packs/finance-close
+example:prior-auth,name,Prior authorization
+example:prior-auth,text,"Requests on a deadline, where an AI checker may suggest but never decide."
+example:prior-auth,where,apps/rowapp/packs/prior-auth
+example:data-catalog,name,Data catalog
+example:data-catalog,text,"Datasets, columns, lineage and a glossary, with certification rules."
+example:data-catalog,where,apps/rowapp/packs/data-catalog
+example:campaign,name,Campaign Studio
+example:campaign,text,"A tabletop campaign's characters, sessions and loot, with an advisor for the next level."
+example:campaign,where,semantic-layer/campaign
+example:journeys,name,Patient journeys
+example:journeys,text,"A week of hospital visits, each patient a dot moving through care."
+example:journeys,where,semantic-layer/ux/journeys
+example:dossier,name,This dossier
+example:dossier,text,"Applications, skills, a timeline and documents written from rows."
+example:dossier,where,modules/dossier
+trait:states,kind,trait
+trait:dates,kind,trait
+trait:amounts,kind,trait
+trait:links,kind,trait
+trait:sources,kind,trait
+trait:suggestions,kind,trait
+trait:history,kind,trait
+example:work-tracking,kind,example
+edge:example:work-tracking:has:trait:states,from,example:work-tracking
+edge:example:work-tracking:has:trait:states,kind,has
+edge:example:work-tracking:has:trait:states,to,trait:states
+edge:example:work-tracking:has:trait:states,rule,what the example is made of
+edge:example:work-tracking:has:trait:links,from,example:work-tracking
+edge:example:work-tracking:has:trait:links,kind,has
+edge:example:work-tracking:has:trait:links,to,trait:links
+edge:example:work-tracking:has:trait:links,rule,what the example is made of
+edge:example:work-tracking:has:trait:dates,from,example:work-tracking
+edge:example:work-tracking:has:trait:dates,kind,has
+edge:example:work-tracking:has:trait:dates,to,trait:dates
+edge:example:work-tracking:has:trait:dates,rule,what the example is made of
+edge:example:work-tracking:has:trait:history,from,example:work-tracking
+edge:example:work-tracking:has:trait:history,kind,has
+edge:example:work-tracking:has:trait:history,to,trait:history
+edge:example:work-tracking:has:trait:history,rule,what the example is made of
+example:crm,kind,example
+edge:example:crm:has:trait:states,from,example:crm
+edge:example:crm:has:trait:states,kind,has
+edge:example:crm:has:trait:states,to,trait:states
+edge:example:crm:has:trait:states,rule,what the example is made of
+edge:example:crm:has:trait:amounts,from,example:crm
+edge:example:crm:has:trait:amounts,kind,has
+edge:example:crm:has:trait:amounts,to,trait:amounts
+edge:example:crm:has:trait:amounts,rule,what the example is made of
+edge:example:crm:has:trait:sources,from,example:crm
+edge:example:crm:has:trait:sources,kind,has
+edge:example:crm:has:trait:sources,to,trait:sources
+edge:example:crm:has:trait:sources,rule,what the example is made of
+edge:example:crm:has:trait:links,from,example:crm
+edge:example:crm:has:trait:links,kind,has
+edge:example:crm:has:trait:links,to,trait:links
+edge:example:crm:has:trait:links,rule,what the example is made of
+example:service-desk,kind,example
+edge:example:service-desk:has:trait:states,from,example:service-desk
+edge:example:service-desk:has:trait:states,kind,has
+edge:example:service-desk:has:trait:states,to,trait:states
+edge:example:service-desk:has:trait:states,rule,what the example is made of
+edge:example:service-desk:has:trait:dates,from,example:service-desk
+edge:example:service-desk:has:trait:dates,kind,has
+edge:example:service-desk:has:trait:dates,to,trait:dates
+edge:example:service-desk:has:trait:dates,rule,what the example is made of
+edge:example:service-desk:has:trait:sources,from,example:service-desk
+edge:example:service-desk:has:trait:sources,kind,has
+edge:example:service-desk:has:trait:sources,to,trait:sources
+edge:example:service-desk:has:trait:sources,rule,what the example is made of
+edge:example:service-desk:has:trait:history,from,example:service-desk
+edge:example:service-desk:has:trait:history,kind,has
+edge:example:service-desk:has:trait:history,to,trait:history
+edge:example:service-desk:has:trait:history,rule,what the example is made of
+example:finance-close,kind,example
+edge:example:finance-close:has:trait:states,from,example:finance-close
+edge:example:finance-close:has:trait:states,kind,has
+edge:example:finance-close:has:trait:states,to,trait:states
+edge:example:finance-close:has:trait:states,rule,what the example is made of
+edge:example:finance-close:has:trait:amounts,from,example:finance-close
+edge:example:finance-close:has:trait:amounts,kind,has
+edge:example:finance-close:has:trait:amounts,to,trait:amounts
+edge:example:finance-close:has:trait:amounts,rule,what the example is made of
+edge:example:finance-close:has:trait:sources,from,example:finance-close
+edge:example:finance-close:has:trait:sources,kind,has
+edge:example:finance-close:has:trait:sources,to,trait:sources
+edge:example:finance-close:has:trait:sources,rule,what the example is made of
+edge:example:finance-close:has:trait:history,from,example:finance-close
+edge:example:finance-close:has:trait:history,kind,has
+edge:example:finance-close:has:trait:history,to,trait:history
+edge:example:finance-close:has:trait:history,rule,what the example is made of
+example:prior-auth,kind,example
+edge:example:prior-auth:has:trait:states,from,example:prior-auth
+edge:example:prior-auth:has:trait:states,kind,has
+edge:example:prior-auth:has:trait:states,to,trait:states
+edge:example:prior-auth:has:trait:states,rule,what the example is made of
+edge:example:prior-auth:has:trait:dates,from,example:prior-auth
+edge:example:prior-auth:has:trait:dates,kind,has
+edge:example:prior-auth:has:trait:dates,to,trait:dates
+edge:example:prior-auth:has:trait:dates,rule,what the example is made of
+edge:example:prior-auth:has:trait:suggestions,from,example:prior-auth
+edge:example:prior-auth:has:trait:suggestions,kind,has
+edge:example:prior-auth:has:trait:suggestions,to,trait:suggestions
+edge:example:prior-auth:has:trait:suggestions,rule,what the example is made of
+example:data-catalog,kind,example
+edge:example:data-catalog:has:trait:links,from,example:data-catalog
+edge:example:data-catalog:has:trait:links,kind,has
+edge:example:data-catalog:has:trait:links,to,trait:links
+edge:example:data-catalog:has:trait:links,rule,what the example is made of
+edge:example:data-catalog:has:trait:sources,from,example:data-catalog
+edge:example:data-catalog:has:trait:sources,kind,has
+edge:example:data-catalog:has:trait:sources,to,trait:sources
+edge:example:data-catalog:has:trait:sources,rule,what the example is made of
+edge:example:data-catalog:has:trait:suggestions,from,example:data-catalog
+edge:example:data-catalog:has:trait:suggestions,kind,has
+edge:example:data-catalog:has:trait:suggestions,to,trait:suggestions
+edge:example:data-catalog:has:trait:suggestions,rule,what the example is made of
+example:campaign,kind,example
+edge:example:campaign:has:trait:amounts,from,example:campaign
+edge:example:campaign:has:trait:amounts,kind,has
+edge:example:campaign:has:trait:amounts,to,trait:amounts
+edge:example:campaign:has:trait:amounts,rule,what the example is made of
+edge:example:campaign:has:trait:links,from,example:campaign
+edge:example:campaign:has:trait:links,kind,has
+edge:example:campaign:has:trait:links,to,trait:links
+edge:example:campaign:has:trait:links,rule,what the example is made of
+edge:example:campaign:has:trait:history,from,example:campaign
+edge:example:campaign:has:trait:history,kind,has
+edge:example:campaign:has:trait:history,to,trait:history
+edge:example:campaign:has:trait:history,rule,what the example is made of
+example:journeys,kind,example
+edge:example:journeys:has:trait:dates,from,example:journeys
+edge:example:journeys:has:trait:dates,kind,has
+edge:example:journeys:has:trait:dates,to,trait:dates
+edge:example:journeys:has:trait:dates,rule,what the example is made of
+edge:example:journeys:has:trait:states,from,example:journeys
+edge:example:journeys:has:trait:states,kind,has
+edge:example:journeys:has:trait:states,to,trait:states
+edge:example:journeys:has:trait:states,rule,what the example is made of
+example:dossier,kind,example
+edge:example:dossier:has:trait:states,from,example:dossier
+edge:example:dossier:has:trait:states,kind,has
+edge:example:dossier:has:trait:states,to,trait:states
+edge:example:dossier:has:trait:states,rule,what the example is made of
+edge:example:dossier:has:trait:dates,from,example:dossier
+edge:example:dossier:has:trait:dates,kind,has
+edge:example:dossier:has:trait:dates,to,trait:dates
+edge:example:dossier:has:trait:dates,rule,what the example is made of
+edge:example:dossier:has:trait:links,from,example:dossier
+edge:example:dossier:has:trait:links,kind,has
+edge:example:dossier:has:trait:links,to,trait:links
+edge:example:dossier:has:trait:links,rule,what the example is made of
+edge:example:dossier:has:trait:suggestions,from,example:dossier
+edge:example:dossier:has:trait:suggestions,kind,has
+edge:example:dossier:has:trait:suggestions,to,trait:suggestions
+edge:example:dossier:has:trait:suggestions,rule,what the example is made of
+edge:example:dossier:has:trait:history,from,example:dossier
+edge:example:dossier:has:trait:history,kind,has
+edge:example:dossier:has:trait:history,to,trait:history
+edge:example:dossier:has:trait:history,rule,what the example is made of

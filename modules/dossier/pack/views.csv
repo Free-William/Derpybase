@@ -1,0 +1,16 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+flow,Where applications went,flow,application,status,,,,
+board,Pipeline,board,application,status,title|org|%match|~status|waiting,,,
+history,Pipeline over time,history,application,status,,,,
+apps,Applications,table,application,,title|org|status|~status|%match|applied_on|via|remote|pay|pay_fit|talks,,-match,
+talks,Conversations,table,event,,when|event_type|application|note,,-when,
+resume,Tailored resume,doc,application,,,open != '',-match,doc=resume
+letter,Cover letter,doc,application,,,open != '',-match,doc=letter
+skillmap,Skills map,bubbles,skill,category,,,,"size=evidence;tone=standing;tones=Shown and wanted,Shown,Wanted but not shown yet,Listed only"
+skills,Skills,table,skill,,name|category|level|evidence|wanted|standing,,-wanted,
+life,Your timeline,lanes,education|role|project|interest,,,,,start=start;end=end
+bullets,Resume bullets,table,achievement,,text|from|skills,,-skills,
+prefs,Preferences,table,preference,,name|weight|text,,name,
+interests,Interests,table,interest,,name|start|share|text,,name,
+ideas,Build your own,table,idea,,name|stage|spark|parts|text,,name,
+blueprint,Blueprint for an idea,doc,idea,,,,,doc=blueprint

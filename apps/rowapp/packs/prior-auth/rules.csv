@@ -1,0 +1,8 @@
+attr,from,to,requires,message
+status,Received,Clinical review,,
+status,Clinical review,Pended for information,,
+status,Pended for information,Clinical review,,
+status,Clinical review,Approved,approved_units != '' and decided_by != '' and decided_at != '',an approval records units; reviewer and time
+status,Clinical review,Partially approved,approved_units != '' and denial_reason != '' and decided_by != '' and decided_at != '',a partial approval needs units and a reason for the cut
+status,Clinical review,Denied,"denial_reason != '' and decided_by != '' and decided_at != '' and (get(decided_by, 'credential') == 'MD' or get(decided_by, 'credential') == 'DO')",only a physician reviewer can deny; with a reason and time
+status,*,Withdrawn,,

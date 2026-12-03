@@ -1,0 +1,2 @@
+id,order,title,short,ladder,owner,version,requires,note,sensitivity,source
+item:project-pilot,145,Project on DERPYbase (generated status and briefs; PR 4),the project-on-DERPYbase pilot,decision,agent:cloud-claude,draft 1,agent:argon agent:codex,"A pilot: the generated status page sits beside the hand-kept STATUS.md until PD-10 is accepted.",team,Habitat 420

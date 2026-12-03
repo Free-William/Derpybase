@@ -8,9 +8,9 @@
 
 | Part | Size | What it does |
 |---|---|---|
-| [`rowapp.py`](rowapp.py) | 322 lines | Builds an app from a pack folder. It stages every batch through the [reference kernel](../../kernel/README.md), which provides one door, the dictionary as the gate, holds, replace-and-archive and two clocks. It adds one gate of its own: a state change must match a row in `rules.csv`, and that row's `requires` must hold, or the change is held as `HOLD-TRANSITION`. It then writes one self-contained page. |
-| [`shell.html`](shell.html) | 280 lines | The one generic page every app uses. It has these view kinds: board, table, tree, timeline, bars and trend. It also has a detail drawer showing each value's source, origin, approval and history, an as-of clock over recorded time, a held queue, the dictionary and the gate receipts. "Propose a change" (or dragging a card) runs the same gate in the browser. |
-| [`test_rowapp.py`](test_rowapp.py) | 81 checks | Builds every pack. It checks that each planted bad change is held for its own reason, and that nothing else is held. It checks that the browser and Python agree on every computed value (1,290 across six packs) and on 15 deliberately tricky expressions, and that the page's gate agrees with the kernel on types, blanks, domains and transitions. Adversarial packs show that a ruled change can't lean on a value the kernel holds, and that pack text can't inject script or stop the page. A page that won't run is a failure, never a skip. |
+| [`rowapp.py`](rowapp.py) | 397 lines | Builds an app from a pack folder. It stages every batch through the [reference kernel](../../kernel/README.md), which provides one door, the dictionary as the gate, holds, replace-and-archive and two clocks. It adds one gate of its own: a state change must match a row in `rules.csv`, and that row's `requires` must hold, or the change is held as `HOLD-TRANSITION`. Rules see the record as it would be after the change, including computed fields and links in the same batch. It then writes one self-contained page. |
+| [`shell.html`](shell.html) | 289 lines | The one generic page every app uses. It has these view kinds: board, table, tree, timeline, bars and trend. It also has a detail drawer showing each value's source, origin, approval and history, an as-of clock over recorded time, a held queue, the dictionary and the gate receipts. "Propose a change" (or dragging a card) runs the same gate in the browser. |
+| [`test_rowapp.py`](test_rowapp.py) | 92 checks | Builds every pack. It checks that each planted bad change is held for its own reason, and that nothing else is held. It checks that the browser and Python agree on every computed value (1,290 across six packs) and on 15 deliberately tricky expressions, and that the page's gate agrees with the kernel on types, blanks, domains and transitions. Adversarial packs show that a ruled change can't lean on a value the kernel holds, and that pack text can't inject script or stop the page. It also checks the rule features added from the blend test, in Python and in the page. A page that won't run is a failure, never a skip. |
 | `packs/<app>/` | about 50 lines of CSV each | `app.csv`, `dictionary.csv`, `rules.csv`, `computed.csv` and `views.csv`. That's the whole app. `make_sample.py` and `rows.csv` are invented sample data, not app code. |
 
 ```
@@ -35,7 +35,16 @@ python apps/rowapp/test_rowapp.py                               # all packs; bro
 - The browser and Python disagreed on chained comparisons, number parsing, impossible dates and number formatting. The browser's gate also disagreed with the kernel's type checks. Both now follow the kernel.
 - The tests reported a broken page as a skip. That's now a failure.
 
-A known limit: in the browser's gate, `since()` and computed fields use the state before the proposed change.
+**Rule features added from the blend test** (see [blend/finance-close](blend/finance-close/)):
+- A `mode` column in `rules.csv`. A blank `mode` means the row is a path, and any matching path will do, as before. `guard` means the row must also hold, and it gives its own message.
+- `(new)` in the `from` column says which values a new record may start with. Without any `(new)` rows, first values are not checked, as before.
+- `param('name')` reads a tunable from `app.csv`, so thresholds stay out of rules. `abs(x)` takes an absolute value. `me()` returns the acting person, which is blank in a build.
+- In Python, `requires` sees computed fields and links staged in the same batch.
+
+Known limits:
+- In the browser's gate, `since()` and computed fields use the state before the proposed change.
+- The shared page still can't write. The blend apps carry their own writable in-page gate (`engine/rowcore.js`, a JavaScript port of `admit()`), and only tests keep it in step with Python.
+- Rows that the transition gate holds in a batch can still leak into the after state that other rows in the same batch are judged on.
 
 **Building the passes found three real design questions** (all fixed in the engine or noted):
 - One batch is one recorded moment. A ticket opened and assigned in the same load is held as a conflict, so arrivals and updates need separate batches.

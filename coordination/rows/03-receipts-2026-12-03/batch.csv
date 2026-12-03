@@ -1,0 +1,3 @@
+attr,value
+learned_at,2026-12-03T04:40:00Z
+source,"Raw downloads through the Drive connector, one call per Drive id, hashed with sha256sum in a cloud container, and compared with every GIF in the project files and on master (697f787), 2026-12-03; a fresh-context reviewer recomputed all nine GIF hashes and found the same"

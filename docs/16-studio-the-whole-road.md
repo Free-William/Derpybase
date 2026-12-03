@@ -67,7 +67,7 @@ The summary counts matched the kernel on every mix the reviewer tried. On the UX
 
 These came from the kernel and the data, not from a script written to produce them:
 
-1. **A real refusal.** East Calder prints dates as MM/DD/YYYY. Staged before that format was declared, its eligibility unit was refused whole: 50 reasons, no store rows, no holds, only the receipt (C7). A recorded rule (`D-PIPE-01`, quoting docs/04 and F-A6) declared the format, and the data came back as a new batch, because a retry may not change staged input.
+1. **A real refusal.** East Calder prints dates as MM/DD/YYYY. Staged before that format was declared, its eligibility unit was refused whole: 99 reasons, no store rows, no holds, only the receipt (C7). A recorded rule (`D-PIPE-01`, quoting docs/04 and F-A6) declared the format, and the data came back as a new batch, because a retry may not change staged input.
 2. **Two meanings, two keys.** Bluebonnet and East Calder send totals per claim version; Heronwood sends deltas. Under one key the gate would refuse the second meaning (C8), so the dictionary has `paid_total` and `paid_delta`, and the wiki says why they must never be added.
 3. **Holds with the kernel's codes:** `sex = U` outside its domain; a line status `SUSP-RVW` and an `Approved` where the domain says `Approve`; blank aid categories (status_domains lists five kinds of blank, and this draft declares none of them); and one East Calder member whose ZIP arrives as both `01090` and `1090` in one batch, held as a conflict rather than picked.
 4. **Schema drift** mid-stream in Bluebonnet's lines, handled by naming both spellings in the mapping, never by column position.

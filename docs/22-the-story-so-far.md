@@ -82,7 +82,7 @@ Around Thanksgiving, those lessons collapsed into one design.
 
 - **24 Nov:** the eight core rules, C1 to C8: one door in, the dictionary as the gate, one meaning per key, two clocks, nothing overwritten.
 - **26 Nov, Thanksgiving:** *owning the middle*. One tall table for intake and store, a chain of generated views, and a reference kernel of about 500 lines of Python and SQLite.
-- **27 Nov:** the same rows run an AI's working memory (`local.ctx.*`) and Report Workshop (`local.bi.*`). DERPYBase became a pattern rather than a product, with the trust dial, the pilot rule and eleven starters for other worlds.
+- **27 Nov:** the same rows run an AI's working memory (`local.ctx.*`) and Report Workshop (`local.bi.*`). DERPYBase reached past healthcare, with the trust dial, the pilot rule and eleven starters for other worlds.
 - **28 to 29 Nov:** spec merge 5, the public repository, and an outside review by Web ChatGPT that arrived where Neon and Fable had already been heading: **governed context generation**, where BI reports, wikis and AI briefs come from the same approved record.
 - **30 Nov:** Stage A of the healthcare flagship frozen. Validators from two families, Codex and Argon, accepted every decision, and Argon sealed the answer key by hash before any build opened.
 

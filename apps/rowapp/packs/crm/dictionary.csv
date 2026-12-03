@@ -1,0 +1,19 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,account|contact|opportunity|activity|stage|rep,,sales ops
+name,Display name of an account; contact; rep or stage,text,,,,sales ops
+title,Short name of an opportunity,text,,,,owner
+industry,Industry an account is in,code,,Healthcare|Retail|Manufacturing|Software|Logistics,not researched yet,sales ops
+region,Sales region,code,,NA|EMEA|APAC,,sales ops
+owner,Rep who owns the record (a rep entity id),text,,,unowned,sales ops
+email,Contact's work email,text,,,no email on file,contact
+phone,Contact's work phone,text,,,no phone on file,contact
+consent,Whether the contact agreed to marketing email,code,,yes|no|unknown,,contact
+stage,Where an opportunity stands in the sales process,code,,Prospecting|Qualified|Proposal|Negotiation|Closed Won|Closed Lost,,owner
+amount,Expected contract value,decimal,USD,,not sized yet,owner
+close_date,Date the deal closed or is expected to,date,,,no date yet,owner
+loss_reason,Why a deal was lost,code,,Price|Timing|Competitor|No decision,not lost,owner
+next_step,The agreed next action,text,,,none agreed,owner
+probability,Win probability the team uses for a stage,integer,percent,,,sales ops
+activity_type,Kind of touchpoint,code,,Call|Email|Meeting,,owner
+when,Date of an activity,date,,,,owner
+note,What happened,text,,,,owner

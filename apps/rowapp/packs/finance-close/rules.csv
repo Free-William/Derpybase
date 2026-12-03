@@ -1,0 +1,12 @@
+attr,from,to,requires,message
+status,Not started,In preparation,preparer != '',assign a preparer first
+status,In preparation,Prepared,gl_balance != '' and sub_balance != '' and (num(gl_balance) - num(sub_balance) == 0 or explanation != ''),balances must tie or the difference must be explained
+status,Prepared,In preparation,,
+status,Prepared,Reviewed,reviewer != '' and reviewer != preparer,the reviewer can't be the preparer
+status,Reviewed,Approved,approver != '' and approver != preparer and approver != reviewer,the approver must be a third person
+status,Reviewed,In preparation,,
+status,Approved,In preparation,,
+status,Draft,Submitted,amount != '' and memo != '',a journal needs an amount and a memo
+status,Submitted,Rejected,,
+status,Submitted,Posted,approver != '' and approver != created_by,a journal can't be approved by the person who drafted it
+status,Rejected,Draft,,

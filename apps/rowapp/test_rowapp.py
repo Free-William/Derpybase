@@ -1,0 +1,187 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Witness checks for rowapp. Run: python test_rowapp.py   (the browser checks need node with Playwright)
+
+1. Every pack builds through the kernel's gate, and every planted bad change is held with the expected code.
+2. Nothing else is held: every hold is a planted one, or waits with one.
+3. The browser's expression engine and the Python one agree on every computed field of every entity, and on a set
+   of deliberately tricky expressions.
+4. The browser's gate holds the same kinds of bad proposals the build holds, and agrees with the kernel on types.
+5. The expression language refuses anything outside its whitelist.
+6. Adversarial packs: a ruled change can't lean on a value the kernel holds; pack text can't inject script or
+   break the page."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rowapp  # noqa: E402
+
+PLANTED = {   # pack -> {(code, attr)} that must appear among its holds
+    "work-tracking": {("HOLD-TRANSITION", "status"), ("HOLD-UNKNOWN-CODE", "priority")},
+    "crm": {("HOLD-TRANSITION", "stage"), ("HOLD-CONFLICT", "email"), ("HOLD-UNKNOWN-CODE", "stage")},
+    "service-desk": {("HOLD-TRANSITION", "status"), ("HOLD-UNKNOWN-CODE", "priority"), ("HOLD-CONFLICT", "assignee")},
+    "finance-close": {("HOLD-TRANSITION", "status"), ("HOLD-UNKNOWN-CODE", "account_type")},
+    "prior-auth": {("HOLD-TRANSITION", "status"), ("HOLD-CONFLICT", "dob"), ("HOLD-UNKNOWN-CODE", "urgency")},
+    "data-catalog": {("HOLD-TRANSITION", "cert"), ("HOLD-UNKNOWN-CODE", "sensitivity"), ("HOLD-CONFLICT", "data_type")},
+}
+REASONS = {   # a planted rule must be held for its own reason, not by accident
+    "work-tracking": ["no rule allows status from 'To do' to 'Done'", "needs a reviewer who isn't the assignee",
+                      "set the resolved date in the same change"],
+    "crm": ["say why it was lost", "size the deal before sending a proposal"],
+    "finance-close": ["balances must tie", "can't be approved by the person who drafted it", "the reviewer can't be the preparer"],
+    "prior-auth": ["only a physician reviewer can deny", "an approval records units"],
+    "data-catalog": ["certified data needs an owner", "no rule allows cert from 'Draft' to 'Certified'"],
+}
+fails = []
+
+
+def check(ok, what):
+    print(("PASS " if ok else "FAIL ") + what)
+    if not ok:
+        fails.append(what)
+
+
+def python_computed(conn, data):
+    ents, incoming, outgoing = rowapp.state(conn)
+    ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing}
+    out = {}
+    for cf in data["computed"]:
+        ex = rowapp.Expr(cf["expr"])
+        for e in ents.values():
+            if e.get("kind") == cf["kind"]:
+                e[cf["name"]] = ex(e, ctx)
+                out[(e["id"], cf["name"])] = e[cf["name"]]
+    return out
+
+
+def same(a, b):
+    if a in ("", None) or b in ("", None):
+        return (a in ("", None)) == (b in ("", None))
+    try:
+        return abs(float(a) - float(b)) < 1e-6
+    except (TypeError, ValueError):
+        return str(a) == str(b)
+
+
+BROWSER = bool(shutil.which("node")) and subprocess.run(["node", "-e", "require('playwright')"], cwd=HERE,
+                                                       capture_output=True).returncode == 0
+
+
+def run_page(page, bad, exprs=()):
+    """Open a built page in Chromium; return its computed values, gate verdicts, expression results and errors.
+    A page that won't run is a failure, never a skip."""
+    res = subprocess.run(["node", "-e", JS, page, json.dumps(bad), json.dumps(list(exprs))], capture_output=True,
+                         text=True, timeout=120, cwd=HERE)
+    try:
+        return json.loads(res.stdout.strip().splitlines()[-1])
+    except (IndexError, ValueError):
+        return {"vals": {}, "gates": [], "exprs": [], "errs": ["page did not run: " + (res.stderr or "no output")[-200:]]}
+
+
+JS = r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+process.argv[1]);
+const out=await p.evaluate(([bad,exprs])=>{const S=window.rowappState();const vals={};
+ for(const e of Object.values(S.ents))for(const k of Object.keys(e))if(k!='_meta')vals[e.id+'|'+k]=e[k];
+ const gates=bad.map(x=>window.rowappGate(x[0],x[1],x[2]));
+ const ex=exprs.map(x=>{try{return window.rowappEval(x,{id:'none'},S)}catch(err){return 'ERROR'}});
+ return{vals,gates,exprs:ex,pwn:window.PWN===undefined?null:window.PWN}},[JSON.parse(process.argv[2]),JSON.parse(process.argv[3])]);
+console.log(JSON.stringify({...out,errs}));await b.close()})();
+"""
+BAD = {   # (entity, attr, value, expected code) proposals the page's gate must hold
+    "work-tracking": [("issue:LAN-101", "priority", "Urgent!!", "HOLD-UNKNOWN-CODE"), ("issue:LAN-101", "points", "five", "REFUSED"),
+                      ("issue:LAN-101", "points", " 5", None), ("issue:LAN-101", "points", "--5", None),
+                      ("issue:LAN-101", "due", "2026-1-5", None), ("issue:LAN-101", "due", "2026-13-40", "REFUSED"),
+                      ("issue:LAN-101", "title", "   ", "HOLD-BLANK"), ("issue:LAN-101", "status", "Backlog", "HOLD-TRANSITION")],
+    "service-desk": [("ticket:INC-1001", "priority", "P0", "HOLD-UNKNOWN-CODE")],
+    "data-catalog": [("dataset:raw_orders", "cert", "Certified", "HOLD-TRANSITION")],
+    "crm": [("opportunity:O010", "stage", "Won", "HOLD-UNKNOWN-CODE")],
+    "finance-close": [("account:2200", "account_type", "Tax", "HOLD-UNKNOWN-CODE")],
+    "prior-auth": [("request:PA-0003", "urgency", "Urgent", "HOLD-UNKNOWN-CODE"), ("request:PA-0003", "nickname", "x", "REFUSED")],
+}
+
+for pack in sorted(PLANTED):
+    path = os.path.join(HERE, "packs", pack)
+    conn, data = rowapp.build(path)
+    page = rowapp.write_page(path, data)
+    codes = {(h["code"], h["attr"]) for h in data["holds"]}
+    check(PLANTED[pack] <= codes, "%s: planted holds %s" % (pack, sorted(PLANTED[pack] - codes) or "all present"))
+    reasons = " | ".join(h["reason"] for h in data["holds"])
+    for r in REASONS.get(pack, []):
+        check(r in reasons, "%s: held for its own reason: %s" % (pack, r))
+    stray = [h for h in data["holds"] if (h["code"], h["attr"]) not in PLANTED[pack]
+             and not h["reason"].startswith("waits with")]
+    check(not stray, "%s: nothing held but the planted changes %s" % (pack, [(h["code"], h["attr"]) for h in stray][:3]))
+    py = python_computed(conn, data)
+    if not BROWSER:
+        print("SKIP %s: browser checks (node with Playwright not found)" % pack)
+        continue
+    got = run_page(page, BAD.get(pack, []))
+    check(not got["errs"], "%s: page runs without script errors %s" % (pack, got["errs"][:1]))
+    diffs = [(k, v, got["vals"].get("%s|%s" % k)) for k, v in py.items() if not same(v, got["vals"].get("%s|%s" % k))]
+    check(not diffs, "%s: browser and Python agree on %d computed values %s" % (pack, len(py), diffs[:2]))
+    for (e, a, v, code), g in zip(BAD.get(pack, []), got["gates"]):
+        check(g.get("code") == code, "%s: page gate on %s=%r: expected %s, got %s" % (pack, a, v, code or "pass", g.get("code") or "pass"))
+
+# 3b. tricky expressions: the browser and Python must agree
+TRICKY = ["1 < 3 < 2", "num('12abc')", "num('2026-01-05')", "num(' 7 ')", "concat(4 / 2)", "concat(True)",
+          "days('2026-02-31', '2026-03-01')", "days('2026-02-28', '2026-03-01')", "1e3", "not 1 == 2 and 3 > 2",
+          "-2 * 3 + 1", "10 / 0", "'' == 0", "coalesce('', 'x')", "hours('2026-11-02T09:15', '2026-11-03T10:45')"]
+# 4b. the kernel's own type check, for the same values the page is asked about
+for t, v, ok in (("integer", " 5", True), ("integer", "--5", True), ("date", "2026-1-5", True), ("date", "2026-13-40", False),
+                 ("decimal", "1.", True), ("decimal", "-.5", True)):
+    check(rowapp.k._type_ok(t, v) == ok, "kernel type check: %s %r -> %s" % (t, v, ok))
+
+
+def adversarial():
+    tmp = tempfile.mkdtemp()
+    crm = os.path.join(tmp, "crm")
+    shutil.copytree(os.path.join(HERE, "packs", "crm"), crm, ignore=shutil.ignore_patterns("out"))
+    with open(os.path.join(crm, "rows.csv"), "a", newline="") as f:
+        f.write("90-adv,2026-11-28T09:00,opportunity:O010,stage,Closed Lost,rep A,observed,\n"
+                "90-adv,2026-11-28T09:00,opportunity:O010,loss_reason,Bogus,rep A,observed,\n"
+                "90-adv,2026-11-28T09:00,opportunity:O021,stage,Closed Won,rep B,observed,\n"
+                "90-adv,2026-11-28T09:00,opportunity:O021,close_date,2026-11-28,source A,observed,\n"
+                "90-adv,2026-11-28T09:00,opportunity:O021,close_date,2026-11-27,source B,observed,\n")
+    conn, data = rowapp.build(crm)
+    held = {(h["entity"], h["attr"]) for h in data["holds"] if h["batch"] == "90-adv"}
+    check(("opportunity:O010", "stage") in held, "adversarial: a lost deal whose reason is held doesn't close")
+    check(("opportunity:O021", "stage") in held, "adversarial: a won deal whose close dates conflict doesn't close")
+    wt = os.path.join(tmp, "wt")
+    shutil.copytree(os.path.join(HERE, "packs", "work-tracking"), wt, ignore=shutil.ignore_patterns("out"))
+    v = open(os.path.join(wt, "views.csv")).read().replace("wip=In progress:4", "wip=In progress:<img src=x onerror=window.PWN=1>")
+    open(os.path.join(wt, "views.csv"), "w").write(v)
+    with open(os.path.join(wt, "rows.csv"), "a", newline="") as f:
+        f.write('91-adv,2026-11-24T12:00,issue:LAN-101,title,"<!--<script>",import,observed,\n')
+    _, d2 = rowapp.build(wt)
+    page = rowapp.write_page(wt, d2)
+    if BROWSER:
+        got = run_page(page, [], ["1 + 1"])
+        check(not got["errs"] and got["exprs"] == [2], "adversarial: a '<!--<script>' value doesn't stop the page %s" % got["errs"][:1])
+        check(got.get("pwn") is None, "adversarial: pack text can't run script in the page")
+
+
+adversarial()
+if BROWSER:
+    conn, data = rowapp.build(os.path.join(HERE, "packs", "work-tracking"))
+    ents, incoming, outgoing = rowapp.state(conn)
+    ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing}
+    got = run_page(rowapp.write_page(os.path.join(HERE, "packs", "work-tracking"), data), [], TRICKY)
+    for src, js in zip(TRICKY, got["exprs"]):
+        py = rowapp.Expr(src)({"id": "none"}, ctx)
+        check(same(py, js) and type(py) is not bool or py == js, "expression parity: %s -> python %r, browser %r" % (src, py, js))
+
+for bad in ("__import__('os')", "ents.keys()", "open('x')", "[1, 2]", "lambda: 1", "x if y else z"):
+    try:
+        rowapp.Expr(bad)
+        check(False, "expression refused: %s" % bad)
+    except (ValueError, SyntaxError):
+        check(True, "expression refused: %s" % bad)
+
+print("\n%d failed" % len(fails) if fails else "\nall checks passed")
+sys.exit(1 if fails else 0)

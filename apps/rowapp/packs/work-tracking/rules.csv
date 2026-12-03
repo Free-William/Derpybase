@@ -1,0 +1,10 @@
+attr,from,to,requires,message
+status,Backlog,To do,,
+status,To do,Backlog,,
+status,To do,In progress,assignee != '',someone has to be assigned before work starts
+status,In progress,To do,,
+status,In progress,In review,reviewer != '' and reviewer != assignee,needs a reviewer who isn't the assignee
+status,In review,In progress,,
+status,In review,Done,resolved != '',set the resolved date in the same change
+status,Done,To do,resolved == '',reopening clears the resolved date
+status,*,Backlog,resolved == '',moving back to the backlog clears the resolved date

@@ -1,0 +1,11 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,dataset|column|term|report|domain,,data governance
+name,Display name,text,,,,data governance
+description,What it holds or means in plain words,text,,,not documented yet,owner
+owner,Accountable person,text,,,no owner,data governance
+cert,Certification status,code,,Draft|Proposed|Certified|Deprecated,,data governance
+data_type,Physical type of a column,code,,integer|decimal|text|date|boolean,,scanner
+sensitivity,How sensitive the values are,code,,Public|Internal|Confidential|PHI,not classified yet,data governance
+system,Where a dataset lives,code,,Warehouse|Lake|CRM|Billing,,scanner
+refreshed,When the data last refreshed (ISO date),date,,,never,scanner
+tool,Which BI tool a report lives in,code,,Tableau|Power BI|Sheets,,report owner

@@ -1,0 +1,9 @@
+kind,name,label,expr
+ticket,service,Service,out('for_service')
+ticket,target,SLA target (h),"num(get(concat('sla:', priority), 'target_hours'))"
+ticket,age_h,Age (h),"hours(opened, coalesce(resolved_at, concat(today(), 'T18:00')))"
+ticket,open,Open,"iff(status != 'Resolved' and status != 'Closed', 'open', '')"
+ticket,breach,SLA,"iff(age_h > target, 'breached', iff(open != '' and age_h > target * 0.75, 'at risk', ''))"
+service,tickets,Tickets,incoming('for_service')
+service,resolved,Resolved,"count_in('for_service', 'status', 'Resolved') + count_in('for_service', 'status', 'Closed')"
+service,open_now,Open,tickets - resolved

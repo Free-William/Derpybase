@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03T04:55:00Z",
+ "as_of": "2026-12-03T10:30:00Z",
  "outputs": {
   "decision-trail/README.md#stage-a-decisions": {
    "audience": "audience:public",
@@ -179,6 +179,7 @@
     "entity|action:reconcile",
     "entity|action:steward-format-i3",
     "entity|agent:cloud-claude",
+    "entity|agent:cloud-claude-reviewer",
     "entity|agent:codex",
     "entity|agent:steward",
     "entity|brief:codex",
@@ -266,7 +267,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:codex"
    ],
-   "sha256": "330c9dbac9a1bc6e85db3bbc28bb7414204625b09c5fdb403b0f677ab875b016"
+   "sha256": "621dc6cbe22bbaecc5000564043ba6f659743acaea5bca66c01bf6bd45f213f3"
   },
   "project/views/decisions.md": {
    "audience": "audience:public",
@@ -308,6 +309,7 @@
     "entity|agent:argon",
     "entity|agent:beast-claude",
     "entity|agent:cloud-claude",
+    "entity|agent:cloud-claude-reviewer",
     "entity|agent:codex",
     "entity|agent:fable",
     "entity|agent:hand-checker",
@@ -486,7 +488,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "6c9a6ef20a8c5cfcf65c3009ed2f85e2b1425056e5dcc79fb1620ad3380a0f51"
+   "sha256": "9edeaab217680beca39fabd68c5097088923aa1ece6174be5351f1e73026f5fa"
   },
   "project/views/status.md": {
    "audience": "audience:public",
@@ -501,6 +503,7 @@
     "entity|agent:argon",
     "entity|agent:beast-claude",
     "entity|agent:cloud-claude",
+    "entity|agent:cloud-claude-reviewer",
     "entity|agent:codex",
     "entity|agent:fable",
     "entity|agent:hand-checker",
@@ -689,7 +692,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "8277eee2796fadfefaeade10847b9fd91f1419135d850e3c555051e6188612b9"
+   "sha256": "bc473a3c982756bae57e7b6756012aeedeec072bf5fe04d10676e7ca506d4446"
   }
  }
 }

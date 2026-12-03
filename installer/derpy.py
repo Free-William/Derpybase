@@ -402,11 +402,34 @@ def load_steps(name):
 
 
 FORMATS = {
-    "xlsx": ("Excel workbook", lambda out: "xlsx:" + str(out / "my-store.xlsx"), "openpyxl"),
+    "xlsx": ("Excel workbook", lambda out: "xlsx:" + str(out / (export_stem() + ".xlsx")), "openpyxl"),
     "csv": ("CSV + CSVW sidecars", lambda out: "csv:" + str(out), None),
     "parquet": ("Parquet", lambda out: "parquet:" + str(out), "pyarrow"),
-    "sqlite": ("SQLite database", lambda out: "sqlite:///" + str(out / "my-store.db"), None),
+    "sqlite": ("SQLite database", lambda out: "sqlite:///" + str(out / (export_stem() + ".db")), None),
 }
+
+
+def export_stem():
+    """Name a single-file export after what's in it (members.xlsx); my-store when the store holds several kinds."""
+    kinds = set()
+    for m in (WORK / "intake").glob("*/mapping.csv"):
+        try:
+            with m.open(newline="", encoding="utf-8") as f:
+                kinds |= {r["stream"] for r in csv.DictReader(f) if r.get("status", "").startswith("approved")}
+        except (OSError, KeyError, csv.Error):
+            pass
+    return safe_name(kinds.pop()) if len(kinds) == 1 else STORE.name
+
+
+def keep_latest(out, fmt):
+    """exports/latest-FORMAT/ always holds the newest export, so a file reopened in Excel has a stable path."""
+    latest = WORK / "exports" / ("latest-" + fmt)
+    try:
+        if latest.exists():
+            shutil.rmtree(latest)
+        shutil.copytree(out, latest)
+    except OSError as e:          # e.g. the old copy is open in Excel on Windows: keep going, the dated folder is there
+        note("couldn't refresh %s (%s); the new export is in %s" % (latest, e.strerror or e, out))
 
 
 def export_steps(fmt):
@@ -455,7 +478,9 @@ def receipt_summary(out):
         return {}
     data = json.loads(r.read_text("utf-8"))
     files = [p.name for p in sorted(out.iterdir()) if p.is_file() and p.name != "receipt.json"]
-    return {"folder": str(out), "rel": rel_work(out), "tables": data.get("tables", []), "files": files}
+    latest = WORK / "exports" / ("latest-" + Path(out).name.split("-")[0])
+    return {"folder": str(out), "rel": rel_work(out), "tables": data.get("tables", []), "files": files,
+            "latest": str(latest) if latest.is_dir() and not Path(out).name.startswith("latest-") else ""}
 
 
 def rel_work(p):
@@ -821,7 +846,8 @@ def status():
         except Exception:
             pass
     exports = []
-    for d in sorted((WORK / "exports").glob("*/receipt.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:8]:
+    for d in sorted((p for p in (WORK / "exports").glob("*/receipt.json") if not p.parent.name.startswith("latest-")),
+                    key=lambda p: p.stat().st_mtime, reverse=True)[:8]:
         s = receipt_summary(d.parent)
         s["files"] = sorted(x.name for x in d.parent.iterdir())
         s["name"] = d.parent.name
@@ -887,7 +913,11 @@ def post(path, raw, headers):
         return Job("Approve and load %s" % name, steps).run(lambda: read_plan(name)).view()
     if path == "/api/export":
         out, steps = export_steps(body.get("format", ""))
-        return Job("Send out: %s" % body.get("format"), steps).run(lambda: receipt_summary(out)).view()
+        fmt = body.get("format", "")
+        def done():
+            keep_latest(out, fmt)
+            return receipt_summary(out)
+        return Job("Send out: %s" % fmt, steps).run(done).view()
     if path == "/api/rebuild":
         t = tool(body.get("tool", ""))
         if not t["rebuild"]:
@@ -1241,7 +1271,8 @@ def main(argv=None):
         out, steps = export_steps(argv[0] if argv else "")
         rc = _job_cli(steps, "Send out")
         if rc == 0:
-            ok("files in %s" % out)
+            keep_latest(out, argv[0])
+            ok("files in %s (and a copy in exports/latest-%s)" % (out, argv[0]))
         return rc
     if cmd == "studio":
         try:

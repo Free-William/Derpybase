@@ -276,6 +276,10 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(rec["holds_by_code"], {"HOLD-BLANK": 1})          # the blank spend is held, not guessed
         out = self.job(*self.req("POST", "/api/export", {"format": "csv"}))["result"]
         self.assertTrue(out["tables"])
+        self.assertTrue((derpy.WORK / "exports" / "latest-csv" / "receipt.json").exists())   # a stable path too
+        self.assertTrue(out["latest"].endswith("latest-csv"))
+        several = (derpy.WORK / "intake" / "pets").exists()                # another test may have loaded pets.csv
+        self.assertEqual(derpy.export_stem(), "my-store" if several else "members")   # one kind: named after it
         self.assertTrue(all(t["read_back_matches"] for t in out["tables"]))
         s, d = self.req("GET", "/work/%s/receipt.json" % out["rel"])
         self.assertEqual(s, 200)

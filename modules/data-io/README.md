@@ -2,7 +2,7 @@
 
 **A blend module, both ends of the road.** `bring_in.py` takes whatever a team already has (files, a database, any Singer tap, any Airbyte source, any dlt pipeline) through the kernel's one gate. `send_out.py` writes the store back out to the formats and places other tools read (Parquet, Arrow, CSV with CSVW, Excel, SQLite, Postgres, any Singer target, any dlt destination), with meanings, keys and every held cell's flag, and reads each target back to check it. With the BI modules (T1, the round trip) and staging and curation (PR 6, PR 10), that covers the whole road: intake, staging, the tall table, the semantic layer, BI and export.
 
-**Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-03 in a Claude Code cloud container, not the team's sandbox. 62 tests pass there against a live PostgreSQL 16 server, and 63 of 63 deliberate breaks fail the suite (`mutate.py`). Snowflake, BigQuery, Databricks and the other warehouse destinations go through the same dlt code path as the tested Postgres and DuckDB destinations, but haven't been run against those services.
+**Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-03 in a Claude Code cloud container, not the team's sandbox. 65 tests pass there against a live PostgreSQL 16 server, and 68 of 68 deliberate breaks fail the suite (`mutate.py`). Snowflake, BigQuery, Databricks and the other warehouse destinations go through the same dlt code path as the tested Postgres and DuckDB destinations, but haven't been run against those services.
 
 ![The whole road: five sources in, one gate, nine targets out, each read back](../../docs/images/data-io-road.png)
 
@@ -51,6 +51,8 @@ Sources: `.csv`/`.tsv`, `.jsonl`, `.parquet`/`.arrow`/`.feather` (pyarrow, or Du
 | `dlt:DESTINATION[?dataset=D]` | Any dlt destination: Snowflake, BigQuery, Databricks, Redshift, Postgres, DuckDB, MotherDuck, filesystem with Delta or Iceberg. On Postgres, DuckDB, Snowflake and Redshift, `send_out` writes `COMMENT ON` every column after the load (tested on Postgres and DuckDB); elsewhere meanings stay as dlt's description hints. A dataset that exists must have been created by `send_out`'s own pipeline, and `public`/`main` are refused. Credentials stay in dlt's own config |
 
 - **wide**: one table per entity kind, plus `derpy_status` naming every cell that's proposed or held. A held value is never written as a blank without its flag.
+- Wide tables keep the columns and rows in the order the source sent them. A keyed table leads with `id`, the source's key. Records from a source with no key carry an id made from their content, written last as `derpy_record_id`. Read back in, that column is the key, so the records rejoin themselves.
+- `xlsx:FOLDER/` names the workbook after what's in it (`members.xlsx` for one kind, the store's name for several).
 - **tall**: every store row with both clocks, superseded rows included, plus open holds.
 - **derpy_dictionary** goes with both.
 - `--approved-only` refuses, naming the cells, rather than leaving anything out. `--as-of` writes what the store believed then.
@@ -74,8 +76,8 @@ Then it sends the store to nine targets, all read back and matching. Two refusal
 ## Run it
 
 ```
-python -m unittest test_data_io -v     # 62 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
-python mutate.py                        # 63 deliberate breaks, each must fail the suite
+python -m unittest test_data_io -v     # 65 tests; 6 skip without DERPY_PG_URL (and dlt-to-Postgres needs dlt[postgres])
+python mutate.py                        # 68 deliberate breaks, each must fail the suite
 python demo.py OUT --pg postgresql://USER:PASSWORD@HOST:5432/DB
 python make_page.py --pg postgresql://USER:PASSWORD@HOST:5432/DB     # rebuilds io.html
 ```

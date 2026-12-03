@@ -426,9 +426,24 @@ model['months'] = ALL_MONTHS
 src_digest = hashlib.sha256()
 for f in sorted(glob.glob(os.path.join(IN, '*.csv'))):
     src_digest.update(open(f, 'rb').read())
+def _built_at():
+    """A reproducible build time, so re-running the documented command leaves the tree clean.
+    SOURCE_DATE_EPOCH wins (the reproducible-builds convention); otherwise the time of the last
+    commit that touched the inputs or this builder; otherwise now."""
+    if os.environ.get('SOURCE_DATE_EPOCH'):
+        return dt.datetime.fromtimestamp(int(os.environ['SOURCE_DATE_EPOCH']), dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    try:
+        import subprocess
+        out = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', IN, os.path.abspath(__file__)],
+                             cwd=os.path.dirname(os.path.abspath(__file__)), capture_output=True, text=True, timeout=10).stdout.strip()
+        if out:
+            return dt.datetime.fromtimestamp(int(out), dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    except Exception:
+        pass
+    return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 model['build'] = {
     'status': 'DRAFT prototype computation. Not a flagship build; not compared with the sealed answer key.',
-    'built_at': dt.datetime.utcnow().replace(microsecond=0).isoformat() + 'Z',
+    'built_at': _built_at(),
     'inputs_sha256': src_digest.hexdigest(),
     'receipts': receipts,
     'rules_applied': ['R-DATEFMT-BB/EC/HW', 'R-ENDDATE-BB', 'R-ENDDATE-HW', 'R-ENDDATE-EC', 'R-OPEN-END', 'R-MM-ANY', 'R-MM-MID', 'R-MD', 'F-E1 (union)',

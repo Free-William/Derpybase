@@ -1,12 +1,12 @@
-# The whole architecture in one picture: the hourglass (draft)
+# The whole architecture in one picture: the hourglass
 
-**Status:** DRAFT, proposed, not reviewed by the team. Built by a Claude session on 2026-12-02 in a Claude Code cloud container, not the team's sandbox. Stacked on the staging and curation draft (PR 10, [doc 16](16-studio-the-whole-road.md)), because it reads that draft's kernel run and Studio's model.
+**Status:** built from one kernel run, on `master`; 12 bridge tests pass and the counts were reproduced on 2026-12-02. Written by a Claude session on 2026-12-02 in a Claude Code cloud container and checked by two fresh-context reviewers; not reviewed by another model family. It reads the kernel run and Studio model behind the staging and curation page ([doc 16](16-studio-the-whole-road.md)).
 
 Our human asked for one big picture of the whole architecture that a regular person could follow: intake as the first funnel, the ETL fanning out, one source of truth, then the semantic layers. This is that picture, as a looping animation and an interactive page: [`semantic-layer/ux/architecture.html`](../semantic-layer/ux/architecture.html).
 
 ![The DERPYBase hourglass: funnel, burst, gate, store, fan out, bloom](images/architecture-hourglass.gif)
 
-A 1280×720 video of the same loop: [`images/architecture-hourglass.mp4`](images/architecture-hourglass.mp4).
+A 1120×630 video of the same loop: [`images/architecture-hourglass.mp4`](images/architecture-hourglass.mp4).
 
 ## The shape
 
@@ -32,7 +32,7 @@ The picture shows the architecture as designed. The numbers come from two drafts
 
 - **Left of the seam:** one real run of the reference kernel (`kernel/derpybase_mini.py`) on the frozen stage-A inputs, made by `pipeline_bridge.py`. It doesn't fold claim chains, settle amounts or apply precedence, so it is not the flagship build.
 - **Right of the seam:** Studio's prototype model. `build_store.py` computes it from the same input files, not from the store on the left. In the design every surface is generated from the store with a coverage contract (doc 12 section 3) and a planner picks one behind an output gate (doc 12 section 4); neither is built. Studio's planner today is a fixed set of rules, and it never routes to the star (the star exists in `kernel/semantic_layer.py`, on Heronwood rows).
-- The Power BI and Tableau files are draft exports that haven't been opened in either tool (doc 14). The AI agent in Studio is scripted.
+- The Power BI and Tableau export files have been opened in Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3, with every value checked matching (doc 14). The AI agent in Studio is scripted.
 - Of the 38 Studio fields, 3 Care fields are not built (stays, nights, SNF days), one Finance field is exploration only and one is deprecated. The hover cards say so.
 - Joints 2 to 9 of intake as generated views are designed, not built in the kernel. `HOLD-UNPARSED-DATE` is a proposed hold code.
 - The dots show the flow, not one dot per fact. The 13 dots that drop into the held tray are the exception: one per held value.
@@ -78,11 +78,11 @@ Per our human's independence policy, two separate sessions with no shared contex
 
 - **AH-1** Should the README get this GIF near the top, as the one-picture answer to "what is DERPYBase"? (Not done: waiting on our human.)
 - **AH-2** When surfaces are generated from the kernel's store for real, the seam can go and the right half can read the same run. Until then the two-draft split stays visible.
-- **AH-3** The GIF is 4.8 MB at 860 px, 10 fps, 64 colours. A shorter cut (steps 1, 4, 5 and 8) would be under 2 MB if the README needs it lighter.
+- **AH-3** The GIF is 4.4 MB at 960 px, 8 fps, 64 colours. A shorter cut (steps 1, 4, 5 and 8) would be under 2 MB if the README needs it lighter.
 
 ---
 
-# How it works: the tall table (draft)
+# How it works: the tall table
 
 The hourglass shows the shape. Our human asked for the missing link inside it: how everything stacks up in intake, how rows gain the tags that carry them through the journey, how that defines the single tall table, and how that table makes everything after it possible. This part tells that story three ways, on one page: [`semantic-layer/ux/tall_table.html`](../semantic-layer/ux/tall_table.html) (tabs, or `?scene=tower|bags|cards`).
 

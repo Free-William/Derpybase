@@ -1,0 +1,38 @@
+kind,name,label,expr
+recon,account,Account,out('reconciles')
+recon,period,Period,out('in_period')
+recon,number,Account no.,"get(account, 'number')"
+recon,account_type,Account type,"get(account, 'account_type')"
+recon,risk,Risk,"get(account, 'risk')"
+recon,posted_adj,Posted adjustments,"sum_in('adjusts', 'amount', 'status', 'Posted')"
+recon,pending_adj,Pending adjustments,"sum_in('adjusts', 'amount', 'status', 'Submitted')"
+recon,difference,Difference,"iff(gl_balance != '' and sub_balance != '', num(gl_balance) + posted_adj - num(sub_balance), '')"
+recon,items_total,Open reconciling items,"sum_in('explains', 'amount', 'status', 'Open')"
+recon,unexplained,Unexplained,"iff(difference == '', '', difference - items_total)"
+recon,ties,Tie-out,"iff(unexplained == '', '', iff(abs(unexplained) <= param('tolerance'), 'ties', iff(explanation != '', 'explained', 'off')))"
+recon,flux,Flux,"iff(gl_balance != '' and prior_balance != '', num(gl_balance) - num(prior_balance), '')"
+recon,flux_pct,Flux %,"iff(flux == '' or num(prior_balance) == 0, '', flux * 100 / abs(num(prior_balance)))"
+recon,flux_flag,Flux flag,"iff(flux_pct == '', '', iff(abs(flux) > param('flux_amt') and abs(flux_pct) > param('flux_pct'), 'review', ''))"
+recon,period_locked,Period locked,"iff(get(period, 'status') == 'Locked', 'locked', '')"
+recon,late,Late,"iff(status != 'Approved' and due != '' and days(due, today()) > 0, 'late', '')"
+recon,comments,Comments,incoming('on')
+journal,recon,Reconciliation,out('adjusts')
+journal,period,Period,out('in_period')
+journal,period_locked,Period locked,"iff(get(period, 'status') == 'Locked', 'locked', '')"
+journal,comments,Comments,incoming('on')
+task,period,Period,out('in_period')
+task,period_locked,Period locked,"iff(get(period, 'status') == 'Locked', 'locked', '')"
+task,blocked,Blocked,"iff(depends_on != '' and get(depends_on, 'status') != 'Done', 'blocked', '')"
+task,late,Late,"iff(status != 'Done' and due != '' and days(due, today()) > 0, 'late', '')"
+item,recon,Reconciliation,out('explains')
+item,age,Age (days),"iff(item_date == '', '', days(item_date, today()))"
+txn,recon,Reconciliation,out('for')
+period,recons,Reconciliations,"count_in('in_period', 'kind', 'recon')"
+period,approved,Approved,"count_in('in_period', 'status', 'Approved')"
+period,recons_open,Open reconciliations,recons - approved
+period,complete,Complete (%),"iff(recons > 0, approved * 100 / recons, 0)"
+period,tasks,Tasks,"count_in('in_period', 'kind', 'task')"
+period,tasks_done,Tasks done,"count_in('in_period', 'status', 'Done')"
+period,tasks_open,Open tasks,tasks - tasks_done
+period,journals_pending,Pending journals,"count_in('in_period', 'status', 'Draft') + count_in('in_period', 'status', 'Submitted')"
+recon,restated,Restated after sign-off,"iff(status == 'Approved' and ties == 'off', 'restated', '')"

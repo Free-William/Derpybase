@@ -1,0 +1,7 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All reconciliations,table,recon,,,,number,
+mine,Assigned to me,table,recon,,,preparer == me() or reviewer == me() or approver == me(),number,
+attention,Needs attention,table,recon,,,ties == 'off' or late != '' or flux_flag != '' and flux_explanation == '',number,
+high,High risk,table,recon,,,risk == 'High',number,
+toreview,Ready for review,table,recon,,,status == 'Prepared' or status == 'Reviewed',number,
+notstarted,Not started,table,recon,,,status == 'Not started',due,

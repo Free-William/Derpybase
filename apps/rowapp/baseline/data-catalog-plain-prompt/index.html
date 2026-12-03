@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumen Catalog — Data Catalog & Governance</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f5f6f8;--panel:#fff;--ink:#1d2330;--muted:#6b7385;--line:#e3e6ec;--accent:#2f5bea;--accent2:#e8eefc;
+  --ok:#1f8a4c;--okbg:#e5f5ec;--warn:#b7791f;--warnbg:#fdf3e1;--bad:#c53030;--badbg:#fde8e8;--side:#1b2133;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;height:100vh;overflow:hidden}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+#side{width:220px;background:var(--side);color:#c9d0e0;display:flex;flex-direction:column;flex-shrink:0}
+#side .logo{padding:16px 18px;font-weight:700;font-size:17px;color:#fff;letter-spacing:.3px}
+#side .logo span{color:#7fa1ff}
+#side nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:#c9d0e0;font-size:13.5px}
+#side nav a:hover{background:#262e45;text-decoration:none}
+#side nav a.active{background:#2f3a5c;color:#fff;border-left:3px solid #7fa1ff;padding-left:15px}
+#side nav .sec{padding:14px 18px 4px;font-size:11px;text-transform:uppercase;color:#78819a;letter-spacing:.8px}
+#side .badge{margin-left:auto;background:#c53030;color:#fff;border-radius:9px;padding:0 7px;font-size:11px}
+#side .foot{margin-top:auto;padding:12px 18px;font-size:12px;color:#78819a;border-top:1px solid #2a3248}
+#side select{width:100%;margin-top:4px;background:#262e45;color:#fff;border:1px solid #3a4462;border-radius:4px;padding:4px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{height:54px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+#gsearch{flex:1;max-width:620px;position:relative}
+#gsearch input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:6px;font-size:14px;background:#f8f9fb}
+#gsearch:before{content:"⌕";position:absolute;left:11px;top:5px;font-size:18px;color:var(--muted)}
+#suggest{position:absolute;top:40px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.12);z-index:50;display:none;max-height:380px;overflow:auto}
+#suggest div{padding:7px 12px;cursor:pointer;display:flex;gap:8px;align-items:center}
+#suggest div.hl,#suggest div:hover{background:var(--accent2)}
+#view{flex:1;overflow:auto;padding:22px 26px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:14px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.g21{grid-template-columns:2fr 1fr}
+.kpi .v{font-size:28px;font-weight:700}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.bar{height:6px;background:#eceff4;border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--accent)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc;position:sticky;top:0;cursor:default}
+th.sort{cursor:pointer}
+tr.click:hover td{background:#f6f8fd;cursor:pointer}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600;background:#eef0f4;color:#4a5265;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.blue{background:var(--accent2);color:var(--accent)}
+.pill.pii{background:#f3e8ff;color:#7b2cbf}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11.5px;background:#f0f2f6;color:#3e475a;margin:1px 3px 1px 0;border:1px solid #e0e4ea}
+.ticon{display:inline-flex;width:22px;height:22px;border-radius:5px;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+button,.btn{font:inherit;padding:6px 12px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:13px}
+button:hover{background:#f3f5f9}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#2449c4}
+button.danger{color:var(--bad)}
+button.sm{padding:3px 8px;font-size:12px}
+input[type=text],input[type=number],select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:#fff}
+textarea{width:100%;min-height:70px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.facets{width:240px;flex-shrink:0}
+.facets h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.6px}
+.facets label{display:flex;align-items:center;gap:6px;font-size:13px;padding:2px 0;cursor:pointer}
+.facets label .c{margin-left:auto;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 16px}
+.tabs a{padding:8px 14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabs a:hover{text-decoration:none;color:var(--ink)}
+.attr{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px}
+.attr dt{color:var(--muted)}
+.attr dd{margin:0}
+.crumbs{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.modal-bg{position:fixed;inset:0;background:rgba(20,25,40,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:70px;z-index:100}
+.modal{background:#fff;border-radius:10px;width:560px;max-width:94vw;max-height:84vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal .f{margin-bottom:10px}
+.modal .f label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.modal .f input,.modal .f select,.modal .f textarea{width:100%}
+#toast{position:fixed;bottom:20px;right:20px;background:#1d2330;color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:200}
+#toast.show{opacity:1}
+.lin-wrap{overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}
+.lin-node rect{fill:#fff;stroke:#c8cfdc;stroke-width:1.2}
+.lin-node.focus rect{stroke:var(--accent);stroke-width:2.5;fill:#f1f5ff}
+.lin-node.impact rect{stroke:#d97706;fill:#fff8eb}
+.lin-node:hover rect{stroke:var(--accent)}
+.lin-node text{font-size:12px;fill:#1d2330}
+.lin-node .sub{font-size:10.5px;fill:#6b7385}
+.lin-edge{fill:none;stroke:#9aa4b8;stroke-width:1.5}
+.lin-edge.hot{stroke:#d97706;stroke-width:2.2}
+.tree ul{list-style:none;padding-left:18px;margin:2px 0}
+.tree>ul{padding-left:0}
+.tree li{padding:2px 0}
+.tree .tg{cursor:pointer;display:inline-block;width:14px;color:var(--muted)}
+.comment{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0}
+.comment b{font-size:12.5px}
+.timeline div{padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.hl-match{background:#fff3a3}
+.stepper{display:flex;gap:0;margin:8px 0}
+.stepper div{flex:1;text-align:center;padding:6px;font-size:12px;background:#eef0f4;color:var(--muted);position:relative}
+.stepper div.done{background:var(--okbg);color:var(--ok)}
+.stepper div.cur{background:var(--accent);color:#fff;font-weight:600}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kcol{background:#eef0f4;border-radius:8px;padding:8px;min-height:200px}
+.kcol h4{margin:4px 4px 8px;font-size:12px;text-transform:uppercase;color:var(--muted)}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;cursor:grab;font-size:13px}
+.kcol.over{background:#dfe6fb}
+.heat td{text-align:center;font-size:12px}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="logo">◈ Lumen<span>Catalog</span></div>
+  <nav id="nav"></nav>
+  <div class="foot">
+    Acting as
+    <select id="userSel"></select>
+    <div style="margin-top:8px" class="row">
+      <a id="exportBtn" class="small">Export</a> · <a id="importBtn" class="small">Import</a> · <a id="resetBtn" class="small">Reset demo</a>
+    </div>
+  </div>
+</aside>
+<div id="main">
+  <div id="top">
+    <div id="gsearch"><input id="q" placeholder="Search assets, terms, columns, policies…  ( / )" autocomplete="off"><div id="suggest"></div></div>
+    <div class="spacer"></div>
+    <button class="primary" id="newAssetBtn">+ New asset</button>
+  </div>
+  <div id="view"></div>
+</div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json" style="display:none">
+<script>
+"use strict";
+/* ============================================================
+   Utilities
+   ============================================================ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = p => p + "_" + Math.random().toString(36).slice(2, 9);
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
+const fmtDT = t => new Date(t).toLocaleString(undefined, {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
+const ago = t => { const s = (Date.now() - t) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s/60) + "m ago"; if (s < 86400) return Math.floor(s/3600) + "h ago"; return Math.floor(s/86400) + "d ago"; };
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+function seeded(seed){ let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+
+/* ============================================================
+   Metamodel
+   ============================================================ */
+const TYPES = {
+  "Database":       {c:"#475569", ab:"DB", group:"Technology"},
+  "Schema":         {c:"#64748b", ab:"SC", group:"Technology"},
+  "Table":          {c:"#2563eb", ab:"T",  group:"Technology"},
+  "View":           {c:"#0891b2", ab:"V",  group:"Technology"},
+  "Column":         {c:"#60a5fa", ab:"C",  group:"Technology"},
+  "Report":         {c:"#d97706", ab:"R",  group:"Technology"},
+  "Data Set":       {c:"#7c3aed", ab:"DS", group:"Business"},
+  "Business Term":  {c:"#059669", ab:"BT", group:"Business"},
+  "KPI":            {c:"#16a34a", ab:"K",  group:"Business"},
+  "Policy":         {c:"#dc2626", ab:"P",  group:"Governance"},
+  "Data Quality Rule":{c:"#db2777", ab:"DQ", group:"Governance"},
+  "System":         {c:"#334155", ab:"SY", group:"Technology"},
+};
+const STATUSES = ["Candidate","Under Review","Approved","Deprecated"];
+const CLASSES = ["Public","Internal","Confidential","Restricted"];
+const PII = ["None","PII","Sensitive PII","PCI"];
+// relation types: [forward label, reverse label]
+const RELTYPES = {
+  contains:   ["contains", "is part of"],
+  feeds:      ["feeds (lineage)", "is fed by (lineage)"],
+  defines:    ["defines / represents", "is represented by"],
+  governs:    ["governs", "is governed by"],
+  checks:     ["validates", "is validated by"],
+  related:    ["is related to", "is related to"],
+  synonym:    ["is synonym of", "is synonym of"],
+  uses:       ["uses", "is used by"],
+};
+const ROLES = ["Owner","Steward","Technical Steward","Subject Matter Expert"];
+
+/* ============================================================
+   Sample data
+   ============================================================ */
+function buildSeed(){
+  const now = Date.now(), D = 86400000;
+  const rnd = seeded(42);
+  const users = [
+    {id:"u1", name:"Maya Chen", title:"Chief Data Officer", role:"Admin"},
+    {id:"u2", name:"Diego Alvarez", title:"Finance Data Steward", role:"Steward"},
+    {id:"u3", name:"Priya Nair", title:"Customer Data Steward", role:"Steward"},
+    {id:"u4", name:"Tom Okafor", title:"Analytics Engineer", role:"Technical Steward"},
+    {id:"u5", name:"Sara Lindqvist", title:"Privacy Officer", role:"Steward"},
+    {id:"u6", name:"Jon Reyes", title:"BI Analyst", role:"Consumer"},
+    {id:"u7", name:"Aiko Tanaka", title:"Sales Ops Lead", role:"Owner"},
+  ];
+  const communities = [
+    {id:"cm_fin", name:"Finance", desc:"Financial reporting, revenue and billing data."},
+    {id:"cm_cus", name:"Customer & Sales", desc:"CRM, customer master and sales pipeline."},
+    {id:"cm_ops", name:"Operations", desc:"Orders, fulfilment and supply chain."},
+    {id:"cm_gov", name:"Enterprise Governance", desc:"Cross-cutting policies and standards."},
+    {id:"cm_tec", name:"Technology Assets", desc:"Physical data sources registered from ingestion."},
+  ];
+  const domains = [
+    {id:"d_fin_gl", name:"Finance Glossary", community:"cm_fin", kind:"Glossary"},
+    {id:"d_fin_rep", name:"Financial Reporting", community:"cm_fin", kind:"Data Assets"},
+    {id:"d_cus_gl", name:"Customer Glossary", community:"cm_cus", kind:"Glossary"},
+    {id:"d_cus_da", name:"Customer 360", community:"cm_cus", kind:"Data Assets"},
+    {id:"d_ops_da", name:"Order Management", community:"cm_ops", kind:"Data Assets"},
+    {id:"d_gov_pol", name:"Data Policies", community:"cm_gov", kind:"Policies"},
+    {id:"d_gov_dq", name:"Data Quality Rules", community:"cm_gov", kind:"Rulebook"},
+    {id:"d_tec_sf", name:"Snowflake Production", community:"cm_tec", kind:"Physical"},
+    {id:"d_tec_pg", name:"Orders Postgres", community:"cm_tec", kind:"Physical"},
+    {id:"d_tec_crm", name:"Salesforce CRM", community:"cm_tec", kind:"Physical"},
+    {id:"d_tec_bi", name:"Tableau Server", community:"cm_tec", kind:"Physical"},
+  ];
+  const assets = [], relations = [], responsibilities = [];
+  let n = 0;
+  function A(o){
+    const a = Object.assign({
+      id: "a" + (++n), description:"", status:"Approved", tags:[], classification:"Internal", pii:"None",
+      certified:false, attrs:{}, createdAt: now - Math.floor(rnd()*300+30)*D, updatedAt: now - Math.floor(rnd()*25)*D,
+      views: Math.floor(rnd()*400), rating: 0, ratings: [], comments: [],
+    }, o);
+    assets.push(a); return a;
+  }
+  const R = (src, type, tgt) => relations.push({id: uid("r"), src: src.id, type, tgt: tgt.id});
+  const own = (a, role, u) => responsibilities.push({assetId: a.id, role, userId: u});
+
+  // Systems & databases
+  const sysSF = A({name:"Snowflake", type:"System", domain:"d_tec_sf", description:"Enterprise cloud data warehouse (account: acme-prod.us-east-1).", attrs:{Vendor:"Snowflake", Environment:"Production"}});
+  const sysPG = A({name:"orders-pg-prod", type:"System", domain:"d_tec_pg", description:"Operational PostgreSQL 15 cluster backing the order service.", attrs:{Vendor:"PostgreSQL", Environment:"Production"}});
+  const sysCRM = A({name:"Salesforce", type:"System", domain:"d_tec_crm", description:"Sales Cloud org used by Sales and Customer Success.", attrs:{Vendor:"Salesforce", Environment:"Production"}});
+  const sysBI = A({name:"Tableau Server", type:"System", domain:"d_tec_bi", description:"Self-service BI for business users.", attrs:{Vendor:"Tableau"}});
+  const dbAN = A({name:"ANALYTICS", type:"Database", domain:"d_tec_sf", description:"Curated analytics database (dbt-managed)."});
+  const dbRAW = A({name:"RAW", type:"Database", domain:"d_tec_sf", description:"Landing zone for Fivetran ingestion. Not for direct consumption.", classification:"Confidential"});
+  R(sysSF,"contains",dbAN); R(sysSF,"contains",dbRAW);
+  const scStg = A({name:"ANALYTICS.STAGING", type:"Schema", domain:"d_tec_sf"});
+  const scMart = A({name:"ANALYTICS.MARTS", type:"Schema", domain:"d_tec_sf", description:"Dimensional marts — the certified consumption layer."});
+  const scRawSf = A({name:"RAW.SALESFORCE", type:"Schema", domain:"d_tec_sf"});
+  const scRawPg = A({name:"RAW.ORDERS_PG", type:"Schema", domain:"d_tec_sf"});
+  R(dbAN,"contains",scStg); R(dbAN,"contains",scMart); R(dbRAW,"contains",scRawSf); R(dbRAW,"contains",scRawPg);
+
+  // Table factory with columns
+  function T(name, type, domain, schema, desc, cols, extra = {}){
+    const t = A(Object.assign({name, type, domain, description:desc, attrs:{"Row Count": Math.floor(rnd()*9e6+1e4).toLocaleString(), "Refresh":"Daily 02:00 UTC", "Technology": schema ? "Snowflake" : "PostgreSQL"}}, extra));
+    if (schema) R(schema, "contains", t);
+    t._cols = {};
+    cols.forEach(([cn, dt, cd, pii]) => {
+      const c = A({name: cn, type:"Column", domain, description: cd || "", attrs:{"Data Type": dt, "Nullable": rnd() > .6 ? "Yes" : "No", "Parent": name}, pii: pii || "None",
+        classification: pii && pii !== "None" ? "Confidential" : "Internal", status: cd ? "Approved" : "Candidate"});
+      R(t, "contains", c); t._cols[cn] = c;
+    });
+    return t;
+  }
+  // source - postgres
+  const pgOrders = T("public.orders","Table","d_tec_pg",null,"Order header table written by order-service. One row per customer order.",[
+    ["order_id","bigint","Surrogate primary key."],["customer_id","bigint","FK to customers."],["order_ts","timestamptz","Time order was placed (UTC)."],["status","varchar(20)","Order lifecycle state."],["total_amount","numeric(12,2)","Gross order value incl. tax."],["currency","char(3)","ISO-4217 code."],["shipping_address","text","Free-text shipping address.","PII"]]);
+  const pgItems = T("public.order_items","Table","d_tec_pg",null,"Line items of an order.",[["order_item_id","bigint","PK"],["order_id","bigint","FK to orders"],["sku","varchar(32)","Product SKU"],["qty","int","Quantity"],["unit_price","numeric(12,2)","Unit price"]]);
+  const pgCust = T("public.customers","Table","d_tec_pg",null,"Customer accounts created at checkout.",[["customer_id","bigint","PK"],["email","varchar(255)","Login email","PII"],["full_name","varchar(200)","","PII"],["phone","varchar(40)","","PII"],["created_at","timestamptz","Signup time"],["card_last4","char(4)","Last 4 card digits","PCI"]], {pii:"PII", classification:"Restricted"});
+  R(sysPG,"contains",pgOrders); R(sysPG,"contains",pgItems); R(sysPG,"contains",pgCust);
+  // source - salesforce
+  const sfAcct = T("Account","Table","d_tec_crm",null,"Salesforce Account object (B2B customers).",[["Id","id","Salesforce ID"],["Name","string","Account name"],["Industry","picklist",""],["AnnualRevenue","currency",""],["OwnerId","reference","Account owner"],["BillingCountry","string",""]]);
+  const sfOpp = T("Opportunity","Table","d_tec_crm",null,"Sales opportunities and pipeline.",[["Id","id",""],["AccountId","reference",""],["Amount","currency","Expected deal value"],["StageName","picklist","Pipeline stage"],["CloseDate","date",""],["Probability","percent",""]]);
+  const sfContact = T("Contact","Table","d_tec_crm",null,"People at customer accounts.",[["Id","id",""],["AccountId","reference",""],["Email","email","","PII"],["Phone","phone","","PII"],["FirstName","string","","PII"],["LastName","string","","PII"],["Birthdate","date","Contact birthday"],["MailingAddress","address",""]], {pii:"PII", classification:"Confidential"});
+  R(sysCRM,"contains",sfAcct); R(sysCRM,"contains",sfOpp); R(sysCRM,"contains",sfContact);
+  // raw landing
+  const rawOrders = T("RAW.ORDERS_PG.ORDERS","Table","d_tec_sf",scRawPg,"Fivetran replica of public.orders.",[["ORDER_ID","NUMBER"],["CUSTOMER_ID","NUMBER"],["ORDER_TS","TIMESTAMP_TZ"],["STATUS","VARCHAR"],["TOTAL_AMOUNT","NUMBER(12,2)"],["CURRENCY","VARCHAR(3)"]], {status:"Approved", classification:"Confidential"});
+  const rawCust = T("RAW.ORDERS_PG.CUSTOMERS","Table","d_tec_sf",scRawPg,"Fivetran replica of public.customers.",[["CUSTOMER_ID","NUMBER"],["EMAIL","VARCHAR","","PII"],["FULL_NAME","VARCHAR","","PII"],["CREATED_AT","TIMESTAMP_TZ"]], {pii:"PII", classification:"Restricted"});
+  const rawItems = T("RAW.ORDERS_PG.ORDER_ITEMS","Table","d_tec_sf",scRawPg,"Fivetran replica of public.order_items.",[["ORDER_ITEM_ID","NUMBER"],["ORDER_ID","NUMBER"],["SKU","VARCHAR"],["QTY","NUMBER"],["UNIT_PRICE","NUMBER(12,2)"]]);
+  const rawAcct = T("RAW.SALESFORCE.ACCOUNT","Table","d_tec_sf",scRawSf,"Fivetran replica of Salesforce Account.",[["ID","VARCHAR"],["NAME","VARCHAR"],["INDUSTRY","VARCHAR"],["ANNUALREVENUE","NUMBER"]]);
+  const rawOpp = T("RAW.SALESFORCE.OPPORTUNITY","Table","d_tec_sf",scRawSf,"Fivetran replica of Salesforce Opportunity.",[["ID","VARCHAR"],["ACCOUNTID","VARCHAR"],["AMOUNT","NUMBER"],["STAGENAME","VARCHAR"],["CLOSEDATE","DATE"]]);
+  // staging
+  const stgOrders = T("STG_ORDERS","View","d_tec_sf",scStg,"dbt staging model: typed, renamed, deduplicated orders.",[["order_id","NUMBER","Order identifier."],["customer_id","NUMBER","Customer identifier."],["ordered_at","TIMESTAMP_TZ","When the order was placed."],["order_status","VARCHAR","Normalised status."],["gross_amount_usd","NUMBER(12,2)","Gross amount converted to USD."]], {attrs:{"Technology":"dbt / Snowflake","Refresh":"Hourly","dbt Model":"models/staging/stg_orders.sql"}});
+  const stgCust = T("STG_CUSTOMERS","View","d_tec_sf",scStg,"dbt staging model for customers; hashes email for joins.",[["customer_id","NUMBER",""],["email_hash","VARCHAR","SHA-256 of lower(email)."],["full_name","VARCHAR","","PII"],["phone_number","VARCHAR","Normalised E.164 phone"],["created_at","TIMESTAMP_TZ",""]], {pii:"PII", classification:"Confidential"});
+  const stgItems = T("STG_ORDER_ITEMS","View","d_tec_sf",scStg,"Typed order items with line totals.",[["order_item_id","NUMBER",""],["order_id","NUMBER",""],["sku","VARCHAR",""],["quantity","NUMBER",""],["line_total_usd","NUMBER(12,2)",""]]);
+  const stgAcct = T("STG_SF_ACCOUNTS","View","d_tec_sf",scStg,"Cleaned Salesforce accounts.",[["account_id","VARCHAR",""],["account_name","VARCHAR",""],["industry","VARCHAR",""]]);
+  const stgOpp = T("STG_SF_OPPORTUNITIES","View","d_tec_sf",scStg,"Cleaned Salesforce opportunities.",[["opportunity_id","VARCHAR",""],["account_id","VARCHAR",""],["amount_usd","NUMBER",""],["stage","VARCHAR",""],["close_date","DATE",""]]);
+  // marts
+  const dimCust = T("DIM_CUSTOMER","Table","d_cus_da",scMart,"Conformed customer dimension combining e-commerce customers and Salesforce accounts. SCD type 2.",[["customer_key","NUMBER","Surrogate key."],["customer_id","NUMBER","Natural key from order system."],["account_id","VARCHAR","Salesforce Account Id when matched."],["customer_segment","VARCHAR","SMB / Mid-Market / Enterprise / Consumer."],["country","VARCHAR","ISO country."],["first_order_date","DATE","Date of first completed order."],["is_active","BOOLEAN","Placed an order in last 365 days."]], {certified:true, tags:["gold","customer","scd2"]});
+  const fctOrders = T("FCT_ORDERS","Table","d_fin_rep",scMart,"Order-grain fact table. Source of truth for revenue reporting.",[["order_id","NUMBER","Order identifier."],["customer_key","NUMBER","FK to DIM_CUSTOMER."],["order_date","DATE","Order date (UTC)."],["net_revenue_usd","NUMBER(14,2)","Revenue net of tax, discounts and refunds."],["gross_amount_usd","NUMBER(14,2)","Gross order amount."],["item_count","NUMBER","Number of line items."],["is_first_order","BOOLEAN","First order for the customer."]], {certified:true, tags:["gold","finance","revenue"]});
+  const fctPipe = T("FCT_PIPELINE","Table","d_cus_da",scMart,"Daily snapshot of open Salesforce pipeline by stage.",[["snapshot_date","DATE",""],["opportunity_id","VARCHAR",""],["customer_key","NUMBER",""],["stage","VARCHAR",""],["weighted_amount_usd","NUMBER",""]], {tags:["sales"], status:"Under Review"});
+  const aggRev = T("AGG_MONTHLY_REVENUE","Table","d_fin_rep",scMart,"Monthly revenue rollup by segment and country. Feeds board reporting.",[["month","DATE",""],["customer_segment","VARCHAR",""],["country","VARCHAR",""],["net_revenue_usd","NUMBER",""],["active_customers","NUMBER",""],["arpu_usd","NUMBER",""]], {certified:true, tags:["gold","finance","board"]});
+  const legacyRev = T("LEGACY_REVENUE_V1","Table","d_fin_rep",scMart,"Old revenue table from pre-dbt era. Do not use — replaced by FCT_ORDERS.",[["dt","DATE",""],["rev","NUMBER",""]], {status:"Deprecated", tags:["legacy"]});
+  // reports
+  const repExec = A({name:"Executive Revenue Dashboard", type:"Report", domain:"d_tec_bi", description:"Board-level view of monthly net revenue, ARPU and growth by segment.", certified:true, tags:["board","finance"], attrs:{URL:"https://tableau.acme.internal/views/ExecRevenue", "Refresh":"Daily", "Viewers (30d)":"184"}});
+  const repC360 = A({name:"Customer 360 Workbook", type:"Report", domain:"d_tec_bi", description:"Customer health, order history and pipeline for account managers.", tags:["customer"], attrs:{URL:"https://tableau.acme.internal/views/C360","Viewers (30d)":"92"}});
+  const repPipe = A({name:"Sales Pipeline Forecast", type:"Report", domain:"d_tec_bi", description:"Weekly pipeline forecast by region and stage.", status:"Under Review", tags:["sales"], attrs:{URL:"https://tableau.acme.internal/views/Pipeline","Viewers (30d)":"57"}});
+  const repOld = A({name:"Revenue (old) — DO NOT USE", type:"Report", domain:"d_tec_bi", description:"Legacy report still reading LEGACY_REVENUE_V1.", status:"Deprecated", attrs:{"Viewers (30d)":"6"}});
+  [repExec,repC360,repPipe,repOld].forEach(r => R(sysBI,"contains",r));
+
+  // lineage (table-level)
+  R(pgOrders,"feeds",rawOrders); R(pgCust,"feeds",rawCust); R(pgItems,"feeds",rawItems);
+  R(sfAcct,"feeds",rawAcct); R(sfOpp,"feeds",rawOpp);
+  R(rawOrders,"feeds",stgOrders); R(rawCust,"feeds",stgCust); R(rawItems,"feeds",stgItems); R(rawAcct,"feeds",stgAcct); R(rawOpp,"feeds",stgOpp);
+  R(stgCust,"feeds",dimCust); R(stgAcct,"feeds",dimCust); R(stgOrders,"feeds",dimCust);
+  R(stgOrders,"feeds",fctOrders); R(stgItems,"feeds",fctOrders); R(dimCust,"feeds",fctOrders);
+  R(stgOpp,"feeds",fctPipe); R(dimCust,"feeds",fctPipe);
+  R(fctOrders,"feeds",aggRev); R(dimCust,"feeds",aggRev);
+  R(aggRev,"feeds",repExec); R(fctOrders,"feeds",repC360); R(dimCust,"feeds",repC360); R(fctPipe,"feeds",repC360);
+  R(fctPipe,"feeds",repPipe); R(rawOrders,"feeds",legacyRev); R(legacyRev,"feeds",repOld);
+  // column-level lineage (subset)
+  const CL = (a, ac, b, bc) => R(a._cols[ac], "feeds", b._cols[bc]);
+  CL(pgOrders,"total_amount",rawOrders,"TOTAL_AMOUNT"); CL(rawOrders,"TOTAL_AMOUNT",stgOrders,"gross_amount_usd"); CL(rawOrders,"CURRENCY",stgOrders,"gross_amount_usd");
+  CL(stgOrders,"gross_amount_usd",fctOrders,"gross_amount_usd"); CL(stgOrders,"gross_amount_usd",fctOrders,"net_revenue_usd"); CL(stgItems,"line_total_usd",fctOrders,"net_revenue_usd");
+  CL(fctOrders,"net_revenue_usd",aggRev,"net_revenue_usd"); CL(pgCust,"email",rawCust,"EMAIL"); CL(rawCust,"EMAIL",stgCust,"email_hash");
+  CL(pgOrders,"order_id",rawOrders,"ORDER_ID"); CL(rawOrders,"ORDER_ID",stgOrders,"order_id"); CL(stgOrders,"order_id",fctOrders,"order_id");
+
+  // Business glossary
+  const G = (name, domain, desc, extra={}) => A(Object.assign({name, type:"Business Term", domain, description:desc, tags:[]}, extra));
+  const tCustomer = G("Customer","d_cus_gl","A person or organisation that has completed at least one paid order or holds an active contract.", {attrs:{Definition:"Any party with ≥1 completed order or an active subscription contract.", Synonyms:"Client, Account", Example:"Acme Corp; jane@example.com"}});
+  const tActive = G("Active Customer","d_cus_gl","A Customer who placed a completed order within the trailing 365 days.", {attrs:{Definition:"Customer with ≥1 completed order in trailing 365 days at reporting date.", Formula:"COUNT(DISTINCT customer_key) WHERE last_order_date >= report_date - 365"}});
+  const tSegment = G("Customer Segment","d_cus_gl","Classification of customers by size: Consumer, SMB (<50 emp), Mid-Market (50–999), Enterprise (1000+).");
+  const tChurn = G("Churned Customer","d_cus_gl","A previously active customer with no order for 365+ days.", {status:"Under Review"});
+  const tLead = G("Qualified Lead","d_cus_gl","A prospect that meets marketing qualification criteria (BANT).", {status:"Candidate", description:""});
+  const tOpp = G("Opportunity","d_cus_gl","A qualified sales deal being worked in Salesforce with an expected amount and close date.");
+  const tNetRev = G("Net Revenue","d_fin_gl","Gross revenue minus taxes, discounts, returns and refunds, recognised at order date.", {certified:true, attrs:{Definition:"Gross order value − tax − discounts − refunds.", Formula:"SUM(gross_amount_usd - tax_usd - discount_usd - refund_usd)", "Regulatory":"IFRS 15 aligned"}, tags:["board"]});
+  const tGrossRev = G("Gross Revenue","d_fin_gl","Total order value before any deductions, including tax.");
+  const tARPU = A({name:"ARPU", type:"KPI", domain:"d_fin_gl", description:"Average Revenue Per User: net revenue divided by active customers for the period.", attrs:{Formula:"Net Revenue / Active Customers", Target:"$145 / month", Frequency:"Monthly"}, certified:true});
+  const tMRR = A({name:"Monthly Recurring Revenue", type:"KPI", domain:"d_fin_gl", description:"", status:"Candidate", attrs:{Formula:"(to be defined)"}});
+  const tOrder = G("Order","d_fin_gl","A confirmed purchase request from a customer consisting of one or more line items.");
+  const tFiscal = G("Fiscal Month","d_fin_gl","Accounting period following the 4-4-5 retail calendar.", {status:"Under Review"});
+  const tPII = G("Personally Identifiable Information","d_gov_pol","Any information that can identify a natural person directly or indirectly (GDPR Art. 4).", {tags:["privacy"]});
+  const tClient = G("Client","d_cus_gl","Deprecated synonym for Customer — use 'Customer'.", {status:"Deprecated"});
+  R(tActive,"related",tCustomer); R(tChurn,"related",tActive); R(tSegment,"related",tCustomer); R(tClient,"synonym",tCustomer);
+  R(tNetRev,"related",tGrossRev); R(tARPU,"uses",tNetRev); R(tARPU,"uses",tActive); R(tOrder,"related",tCustomer); R(tOpp,"related",tCustomer);
+  R(tCustomer,"defines",dimCust); R(tSegment,"defines",dimCust._cols.customer_segment); R(tActive,"defines",dimCust._cols.is_active);
+  R(tNetRev,"defines",fctOrders._cols.net_revenue_usd); R(tNetRev,"defines",aggRev._cols.net_revenue_usd); R(tGrossRev,"defines",fctOrders._cols.gross_amount_usd);
+  R(tARPU,"defines",aggRev._cols.arpu_usd); R(tOrder,"defines",fctOrders); R(tOpp,"defines",fctPipe); R(tNetRev,"defines",repExec); R(tARPU,"defines",repExec);
+  // data sets
+  const dsRev = A({name:"Revenue Data Set", type:"Data Set", domain:"d_fin_rep", description:"Certified, curated data for all revenue analytics. Request access to use in BI or notebooks.", certified:true, tags:["finance","gold"], attrs:{"Access Level":"Request required","SLA":"Available by 06:00 UTC"}});
+  const dsCust = A({name:"Customer Master Data Set", type:"Data Set", domain:"d_cus_da", description:"Golden customer records joined with CRM accounts.", tags:["customer","gold"], pii:"PII", classification:"Confidential", attrs:{"Access Level":"Request required"}});
+  R(dsRev,"contains",fctOrders); R(dsRev,"contains",aggRev); R(dsCust,"contains",dimCust); R(dsCust,"contains",stgCust);
+
+  // policies
+  const pPII = A({name:"PII Handling Policy", type:"Policy", domain:"d_gov_pol", description:"All columns classified as PII must be masked for non-privileged roles, retained ≤ 3 years after relationship ends, and access logged.", attrs:{"Effective Date":"2025-01-01", "Review Cycle":"Annual", "Regulation":"GDPR, CCPA"}, tags:["privacy"]});
+  const pRet = A({name:"Data Retention Standard", type:"Policy", domain:"d_gov_pol", description:"Transactional data retained 7 years for tax purposes; raw landing data purged after 400 days.", attrs:{"Effective Date":"2024-06-01","Review Cycle":"Annual"}});
+  const pCert = A({name:"Certification Standard", type:"Policy", domain:"d_gov_pol", description:"A data asset may be certified once it has an owner and steward, a description, ≥95% DQ score, and documented lineage.", attrs:{"Effective Date":"2025-03-15"}});
+  const pPCI = A({name:"Payment Card Data Policy", type:"Policy", domain:"d_gov_pol", description:"PCI-DSS: full PAN must never be stored outside the payments vault. Only last-4 digits permitted.", attrs:{"Regulation":"PCI-DSS v4.0"}});
+  R(pPII,"governs",pgCust); R(pPII,"governs",sfContact); R(pPII,"governs",rawCust); R(pPII,"governs",stgCust); R(pPII,"governs",dsCust); R(pPII,"related",tPII);
+  R(pRet,"governs",rawOrders); R(pRet,"governs",fctOrders); R(pCert,"governs",dsRev); R(pPCI,"governs",pgCust._cols.card_last4);
+
+  // DQ rules with history
+  const dqRules = [];
+  function DQ(name, target, dim, threshold, base, desc){
+    const r = A({name, type:"Data Quality Rule", domain:"d_gov_dq", description:desc, attrs:{Dimension:dim, Threshold: threshold + "%", Expression: ""}});
+    R(r, "checks", target);
+    const hist = []; let v = base;
+    for (let i = 29; i >= 0; i--){ v = Math.max(60, Math.min(100, v + (rnd()-.5)*2.4)); hist.push({t: now - i*D, v: +v.toFixed(2)}); }
+    dqRules.push({ruleId: r.id, threshold, history: hist});
+    return r;
+  }
+  const dq1 = DQ("order_id is unique", fctOrders._cols.order_id, "Uniqueness", 100, 100, "No duplicate order_id values in FCT_ORDERS."); dq1.attrs.Expression = "COUNT(*) = COUNT(DISTINCT order_id)";
+  const dq2 = DQ("net_revenue_usd not null", fctOrders._cols.net_revenue_usd, "Completeness", 99.5, 99.8, "Revenue must be populated for completed orders."); dq2.attrs.Expression = "net_revenue_usd IS NOT NULL";
+  const dq3 = DQ("customer_segment valid values", dimCust._cols.customer_segment, "Validity", 98, 96.2, "Segment must be one of Consumer/SMB/Mid-Market/Enterprise."); dq3.attrs.Expression = "customer_segment IN ('Consumer','SMB','Mid-Market','Enterprise')";
+  const dq4 = DQ("country is ISO-3166", dimCust._cols.country, "Validity", 99, 97.1, "Country codes conform to ISO-3166 alpha-2.");
+  const dq5 = DQ("Orders fresh within 2h", stgOrders, "Timeliness", 95, 93, "Max(ordered_at) is within 2 hours of now.");
+  const dq6 = DQ("Revenue reconciles to GL", aggRev, "Accuracy", 99.9, 99.95, "Monthly net revenue within 0.1% of General Ledger close.");
+  const dq7 = DQ("Opportunity amount ≥ 0", fctPipe._cols.weighted_amount_usd, "Validity", 100, 99.4, "No negative weighted amounts.");
+  const dq8 = DQ("Email format valid", pgCust._cols.email, "Validity", 99, 98.9, "RFC-5322 email format.");
+  dqRules.forEach(d => { const last = d.history[d.history.length-1].v; d.history[d.history.length-1].v = last; });
+  // force a couple failing
+  dqRules[2].history.slice(-4).forEach((h,i) => h.v = [96.5, 95.8, 94.9, 94.1][i]);
+  dqRules[4].history.slice(-3).forEach((h,i) => h.v = [91.2, 88.4, 86.7][i]);
+
+  // responsibilities
+  [fctOrders, aggRev, dsRev, tNetRev, tGrossRev, tARPU, tOrder, tFiscal, repExec, legacyRev].forEach(a => { own(a,"Owner","u1"); own(a,"Steward","u2"); });
+  [dimCust, dsCust, tCustomer, tActive, tSegment, tChurn, repC360, tClient].forEach(a => { own(a,"Owner","u7"); own(a,"Steward","u3"); });
+  [stgOrders, stgCust, stgItems, rawOrders, rawCust, fctOrders, dimCust, fctPipe, aggRev].forEach(a => own(a,"Technical Steward","u4"));
+  [pPII, pRet, pPCI, tPII, pgCust, sfContact].forEach(a => own(a,"Owner","u5"));
+  [pCert].forEach(a => own(a,"Owner","u1"));
+  [fctPipe, repPipe, tOpp, sfOpp, sfAcct].forEach(a => own(a,"Owner","u7"));
+  [dq1,dq2,dq3,dq4,dq5,dq6,dq7,dq8].forEach(a => own(a,"Owner","u4"));
+  own(pgOrders,"Technical Steward","u4"); own(sysSF,"Owner","u4");
+
+  // comments & ratings
+  fctOrders.comments.push({id:uid("c"), user:"u6", t: now-3*D, text:"Is net_revenue_usd already excluding refunds processed after month-end?"},
+                          {id:uid("c"), user:"u2", t: now-2*D, text:"Yes — refunds are attributed back to the original order date. See Net Revenue definition."});
+  dimCust.comments.push({id:uid("c"), user:"u6", t: now-6*D, text:"customer_segment seems to be null for ~4% of new signups this week."});
+  fctOrders.ratings = [5,5,4,5]; dimCust.ratings = [4,4,5]; repExec.ratings = [5,4]; legacyRev.ratings = [1,2];
+  tag(tCustomer,"customer"); tag(tNetRev,"finance"); tag(pgCust,"pii"); tag(sfContact,"pii"); tag(rawCust,"pii");
+  function tag(a,t){ if (!a.tags.includes(t)) a.tags.push(t); }
+
+  // issues
+  const issues = [
+    {id:"ISS-101", title:"Null customer_segment for new consumer signups", assetId: dimCust._cols.customer_segment.id, status:"In Progress", priority:"High", category:"Data Quality", reporter:"u6", assignee:"u4", created: now-6*D, updated: now-1*D, desc:"Since the checkout redesign, ~4% of consumer signups have NULL segment. Breaks DQ rule 'customer_segment valid values'.", comments:[{user:"u4", t: now-1*D, text:"Root cause: new signup flow skips enrichment call. Fix in PR #2231."}]},
+    {id:"ISS-102", title:"Orders staging freshness SLA breached", assetId: stgOrders.id, status:"Open", priority:"Critical", category:"Data Quality", reporter:"u2", assignee:"u4", created: now-2*D, updated: now-2*D, desc:"Fivetran connector lag > 4h on 3 consecutive days.", comments:[]},
+    {id:"ISS-103", title:"Definition conflict: 'Active Customer' 12 vs 13 months", assetId: tActive.id, status:"Open", priority:"Medium", category:"Definition", reporter:"u7", assignee:"u3", created: now-9*D, updated: now-4*D, desc:"Sales uses 13 months trailing; Finance uses 365 days. Need a single governed definition.", comments:[]},
+    {id:"ISS-104", title:"Legacy revenue report still viewed by 6 users", assetId: repOld.id, status:"Open", priority:"Low", category:"Deprecation", reporter:"u1", assignee:"u2", created: now-14*D, updated: now-14*D, desc:"Migrate users to Executive Revenue Dashboard and decommission.", comments:[]},
+    {id:"ISS-105", title:"shipping_address unclassified in RAW replica", assetId: rawOrders.id, status:"Resolved", priority:"High", category:"Privacy", reporter:"u5", assignee:"u4", created: now-30*D, updated: now-20*D, desc:"Column dropped from replication; PII no longer lands in RAW.", comments:[]},
+  ];
+  // workflow tasks
+  const tasks = [
+    {id:"WF-2001", kind:"Term Approval", assetId: tChurn.id, requester:"u3", assignee:"u1", status:"Pending", created: now-3*D, note:"Please review the updated churn definition (365 days without order)."},
+    {id:"WF-2002", kind:"Access Request", assetId: dsCust.id, requester:"u6", assignee:"u3", status:"Pending", created: now-1*D, note:"Need customer master for churn model in Q1. Read-only, masked PII fine.", extra:{purpose:"Analytics", duration:"90 days"}},
+    {id:"WF-2003", kind:"Term Approval", assetId: tFiscal.id, requester:"u2", assignee:"u1", status:"Pending", created: now-5*D, note:"4-4-5 calendar definition from Controller."},
+    {id:"WF-2004", kind:"Certification", assetId: fctPipe.id, requester:"u4", assignee:"u7", status:"Pending", created: now-2*D, note:"Pipeline fact ready for certification — tests passing."},
+    {id:"WF-1998", kind:"Access Request", assetId: dsRev.id, requester:"u6", assignee:"u2", status:"Approved", created: now-12*D, closed: now-11*D, note:"Quarterly business review prep."},
+  ];
+  // audit log
+  const audit = [
+    {t: now-1*D, user:"u4", assetId: dimCust.id, action:"Updated description"},
+    {t: now-2*D, user:"u2", assetId: fctOrders.id, action:"Replied to comment"},
+    {t: now-3*D, user:"u3", assetId: tChurn.id, action:"Submitted for approval"},
+    {t: now-4*D, user:"u1", assetId: aggRev.id, action:"Certified asset"},
+    {t: now-6*D, user:"u5", assetId: pgCust.id, action:"Classification changed Confidential → Restricted"},
+    {t: now-8*D, user:"u4", assetId: fctPipe.id, action:"Registered from Snowflake ingestion"},
+  ];
+  assets.forEach(a => delete a._cols);
+  return {version: 3, users, communities, domains, assets, relations, responsibilities, dqRules, issues, tasks, audit, currentUser:"u1", saved:[{name:"Uncertified gold tables", q:"gold", f:{certified:["No"]}}, {name:"PII columns", q:"", f:{type:["Column"], pii:["PII","Sensitive PII","PCI"]}}]};
+}
+
+/* ============================================================
+   Store
+   ============================================================ */
+const KEY = "lumen-catalog-v3";
+let S;
+function load(){
+  try { const raw = localStorage.getItem(KEY); S = raw ? JSON.parse(raw) : buildSeed(); } catch(e){ S = buildSeed(); }
+  if (!S || S.version !== 3) S = buildSeed();
+  reindex();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ console.warn("save failed", e); } }
+let byId = {}, outRel = {}, inRel = {};
+function reindex(){
+  byId = {}; outRel = {}; inRel = {};
+  S.assets.forEach(a => byId[a.id] = a);
+  S.relations.forEach(r => { (outRel[r.src] = outRel[r.src] || []).push(r); (inRel[r.tgt] = inRel[r.tgt] || []).push(r); });
+}
+const user = id => S.users.find(u => u.id === id) || {name:"Unknown", id};
+const me = () => user(S.currentUser);
+const domain = id => S.domains.find(d => d.id === id) || {name:"—"};
+const community = id => S.communities.find(c => c.id === id) || {name:"—"};
+function log(assetId, action){ S.audit.unshift({t: Date.now(), user: S.currentUser, assetId, action}); }
+function touch(a, action){ a.updatedAt = Date.now(); log(a.id, action); save(); }
+const outOf = (id, type) => (outRel[id] || []).filter(r => !type || r.type === type).map(r => byId[r.tgt]).filter(Boolean);
+const inOf = (id, type) => (inRel[id] || []).filter(r => !type || r.type === type).map(r => byId[r.src]).filter(Boolean);
+const parentOf = a => inOf(a.id, "contains")[0];
+const respOf = id => S.responsibilities.filter(r => r.assetId === id);
+const ownerOf = id => { const r = respOf(id).find(r => r.role === "Owner"); return r ? user(r.userId) : null; };
+const stewardOf = id => { const r = respOf(id).find(r => r.role === "Steward"); return r ? user(r.userId) : null; };
+
+function dqScoreOf(a){
+  // rules checking the asset or any of its columns
+  const targets = [a.id, ...outOf(a.id, "contains").map(c => c.id)];
+  const rules = S.dqRules.filter(d => byId[d.ruleId] && outOf(d.ruleId, "checks").some(t => targets.includes(t.id)));
+  if (!rules.length) return null;
+  const vals = rules.map(r => r.history[r.history.length-1].v);
+  return +(vals.reduce((x,y)=>x+y,0) / vals.length).toFixed(1);
+}
+const avgRating = a => a.ratings && a.ratings.length ? a.ratings.reduce((x,y)=>x+y,0) / a.ratings.length : 0;
+
+/* Completeness / governance health score */
+function healthOf(a){
+  const checks = [
+    ["Has description", !!(a.description && a.description.length > 10)],
+    ["Has owner", !!ownerOf(a.id)],
+    ["Has steward", !!(stewardOf(a.id) || respOf(a.id).some(r => r.role === "Technical Steward"))],
+    ["Approved status", a.status === "Approved"],
+  ];
+  if (["Table","View","Report","Data Set"].includes(a.type)){
+    checks.push(["Linked to business term", inOf(a.id,"defines").length > 0 || outOf(a.id,"contains").some(c => inOf(c.id,"defines").length)]);
+    checks.push(["Has lineage", (outRel[a.id]||[]).concat(inRel[a.id]||[]).some(r => r.type === "feeds") || a.type === "Data Set"]);
+  }
+  if (a.type === "Column" && a.pii !== "None") checks.push(["Governed by policy", inOf(a.id,"governs").length > 0 || inOf(parentOf(a)?.id || "", "governs").length > 0]);
+  if (a.type === "Business Term") checks.push(["Linked to data", outOf(a.id,"defines").length > 0]);
+  const pass = checks.filter(c => c[1]).length;
+  return {score: Math.round(pass / checks.length * 100), checks};
+}
+
+/* ============================================================
+   Rendering helpers
+   ============================================================ */
+function ticon(type){ const t = TYPES[type] || {c:"#999", ab:"?"}; return `<span class="ticon" style="background:${t.c}" title="${esc(type)}">${t.ab}</span>`; }
+function statusPill(s){ const cls = {Approved:"ok","Under Review":"warn",Candidate:"blue",Deprecated:"bad"}[s] || ""; return `<span class="pill ${cls}">${esc(s)}</span>`; }
+function classPill(c){ const cls = {Public:"",Internal:"blue",Confidential:"warn",Restricted:"bad"}[c] || ""; return `<span class="pill ${cls}">${esc(c)}</span>`; }
+function piiPill(p){ return p && p !== "None" ? `<span class="pill pii">${esc(p)}</span>` : ""; }
+function certBadge(a){ return a.certified ? `<span class="pill ok" title="Certified">✔ Certified</span>` : ""; }
+function dqPill(v, thr){ if (v == null) return `<span class="muted small">—</span>`; const t = thr ?? 98; const cls = v >= t ? "ok" : v >= t - 4 ? "warn" : "bad"; return `<span class="pill ${cls}">${v}%</span>`; }
+function alink(a, opts = {}){ if (!a) return "—"; return `<a href="#/asset/${a.id}" class="row" style="display:inline-flex;gap:6px">${opts.noicon ? "" : ticon(a.type)}<span>${esc(opts.full && parentOf(a) && a.type === "Column" ? parentOf(a).name + "." + a.name : a.name)}</span></a>`; }
+function ulink(u){ return u ? `<span title="${esc(u.title||"")}">${esc(u.name)}</span>` : `<span class="muted">Unassigned</span>`; }
+function stars(v){ let s = ""; for (let i = 1; i <= 5; i++) s += `<span style="color:${i <= Math.round(v) ? "#f59e0b" : "#d1d5db"}">★</span>`; return s; }
+function sparkline(vals, thr, w = 120, h = 28){
+  const min = Math.min(...vals, thr ?? 100) - 1, max = Math.max(...vals, thr ?? 0) + 1;
+  const x = i => i / (vals.length - 1) * w, y = v => h - (v - min) / (max - min) * h;
+  const d = vals.map((v,i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("");
+  const last = vals[vals.length-1]; const col = thr != null && last < thr ? "#c53030" : "#1f8a4c";
+  return `<svg width="${w}" height="${h}" style="vertical-align:middle">${thr != null ? `<line x1="0" x2="${w}" y1="${y(thr)}" y2="${y(thr)}" stroke="#d97706" stroke-dasharray="3,3" stroke-width="1"/>` : ""}<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6"/><circle cx="${x(vals.length-1)}" cy="${y(last)}" r="2.5" fill="${col}"/></svg>`;
+}
+function modal(html, onMount){
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  bg.addEventListener("mousedown", e => { if (e.target === bg) close(); });
+  document.body.appendChild(bg);
+  function close(){ bg.remove(); }
+  onMount && onMount(bg.firstChild, close);
+  return close;
+}
+function confirmBox(msg, ok){ modal(`<h2>Confirm</h2><p>${msg}</p><div class="row"><span class="spacer"></span><button data-x>Cancel</button><button class="primary" data-ok>Confirm</button></div>`, (m, close) => { $("[data-x]", m).onclick = close; $("[data-ok]", m).onclick = () => { close(); ok(); }; }); }
+
+/* ============================================================
+   Router
+   ============================================================ */
+const NAV = [
+  ["sec","Discover"],
+  ["home","⌂","Home"], ["search","⌕","Catalog search"], ["browse","▤","Browse communities"], ["glossary","❖","Business glossary"], ["lineage","⇄","Lineage explorer"],
+  ["sec","Govern"],
+  ["tasks","✓","My tasks"], ["issues","!","Issues"], ["quality","◔","Data quality"], ["privacy","⚿","Privacy & classification"], ["policies","§","Policies"],
+  ["sec","Insights"],
+  ["insights","▥","Governance metrics"], ["activity","↻","Activity"],
+];
+function renderNav(route){
+  const pending = S.tasks.filter(t => t.status === "Pending" && t.assignee === S.currentUser).length;
+  const openIss = S.issues.filter(i => i.status !== "Resolved" && i.status !== "Closed").length;
+  $("#nav").innerHTML = NAV.map(n => n[0] === "sec" ? `<div class="sec">${n[1]}</div>` :
+    `<a href="#/${n[0]}" class="${route === n[0] ? "active" : ""}" data-nav="${n[0]}"><span style="width:16px;text-align:center">${n[1]}</span>${n[2]}${n[0]==="tasks" && pending ? `<span class="badge">${pending}</span>` : ""}${n[0]==="issues" && openIss ? `<span class="badge" style="background:#b7791f">${openIss}</span>` : ""}</a>`).join("");
+}
+function parseHash(){
+  const h = location.hash.replace(/^#\/?/, "") || "home";
+  const [path, qs] = h.split("?");
+  const parts = path.split("/");
+  const params = Object.fromEntries(new URLSearchParams(qs || ""));
+  return {route: parts[0], arg: parts[1] ? decodeURIComponent(parts[1]) : null, sub: parts[2] || null, params};
+}
+function go(h){ location.hash = h; }
+function render(){
+  const {route, arg, sub, params} = parseHash();
+  renderNav(route === "asset" ? "" : route);
+  const v = $("#view"); v.scrollTop = 0;
+  const fn = VIEWS[route] || VIEWS.home;
+  try { fn(v, arg, sub, params); } catch(e){ console.error(e); v.innerHTML = `<div class="card"><h2>Something went wrong</h2><pre>${esc(e.stack)}</pre></div>`; }
+}
+window.addEventListener("hashchange", render);
+
+/* ============================================================
+   Views
+   ============================================================ */
+const VIEWS = {};
+
+VIEWS.home = (v) => {
+  const u = me();
+  const gov = S.assets.filter(a => ["Table","View","Report","Data Set","Business Term","KPI"].includes(a.type));
+  const owned = gov.filter(a => ownerOf(a.id)).length;
+  const described = S.assets.filter(a => a.description && a.description.length > 10).length;
+  const cert = gov.filter(a => a.certified).length;
+  const myTasks = S.tasks.filter(t => t.status === "Pending" && t.assignee === S.currentUser);
+  const myAssets = S.responsibilities.filter(r => r.userId === S.currentUser).map(r => byId[r.assetId]).filter(Boolean);
+  const failing = S.dqRules.filter(d => d.history[d.history.length-1].v < d.threshold);
+  const popular = [...S.assets].filter(a => a.type !== "Column").sort((a,b) => b.views - a.views).slice(0, 6);
+  const recent = [...S.assets].sort((a,b) => b.updatedAt - a.updatedAt).slice(0, 6);
+  v.innerHTML = `
+  <h1>Good ${new Date().getHours() < 12 ? "morning" : "afternoon"}, ${esc(u.name.split(" ")[0])}</h1>
+  <div class="muted" style="margin-bottom:18px">${esc(u.title)} · ${S.assets.length} assets across ${S.communities.length} communities and ${S.domains.length} domains</div>
+  <div class="grid g4" style="margin-bottom:16px">
+    ${kpi("Assets with owner", owned, gov.length)}
+    ${kpi("Assets described", described, S.assets.length)}
+    ${kpi("Certified (curated)", cert, gov.length)}
+    <div class="card kpi"><div class="l">Failing DQ rules</div><div class="v" style="color:${failing.length ? "var(--bad)" : "var(--ok)"}">${failing.length}<span class="muted" style="font-size:14px"> / ${S.dqRules.length}</span></div><a href="#/quality" class="small">View data quality →</a></div>
+  </div>
+  <div class="grid g21">
+    <div>
+      <div class="card"><div class="row"><h2>My tasks</h2><span class="spacer"></span><a href="#/tasks" class="small">All tasks →</a></div>
+        ${myTasks.length ? `<table>${myTasks.map(t => `<tr class="click" data-go="#/tasks"><td>${taskKindPill(t.kind)}</td><td>${alink(byId[t.assetId])}</td><td class="muted small">from ${esc(user(t.requester).name)} · ${ago(t.created)}</td></tr>`).join("")}</table>` : `<div class="empty">No pending tasks — nice.</div>`}
+      </div>
+      <div class="card"><h2>Recently updated</h2><table>${recent.map(a => `<tr><td>${alink(a, {full:true})}</td><td>${statusPill(a.status)}</td><td class="muted small">${esc(domain(a.domain).name)}</td><td class="muted small">${ago(a.updatedAt)}</td></tr>`).join("")}</table></div>
+    </div>
+    <div>
+      <div class="card"><h2>Popular assets</h2>${popular.map(a => `<div class="row" style="margin:6px 0">${alink(a)} ${certBadge(a)}<span class="spacer"></span><span class="muted small">${a.views} views</span></div>`).join("")}</div>
+      <div class="card"><h2>My responsibilities <span class="muted small">(${myAssets.length})</span></h2>${myAssets.slice(0,8).map(a => `<div style="margin:5px 0">${alink(a, {full:true})}</div>`).join("") || `<div class="muted">None</div>`}</div>
+      <div class="card"><h2>Saved searches</h2>${S.saved.map((s,i) => `<div style="margin:4px 0"><a data-saved="${i}">☆ ${esc(s.name)}</a></div>`).join("")}</div>
+    </div>
+  </div>`;
+  $$("[data-go]", v).forEach(el => el.onclick = () => go(el.dataset.go));
+  $$("[data-saved]", v).forEach(el => el.onclick = () => runSaved(S.saved[+el.dataset.saved]));
+};
+function kpi(label, n, d){ const p = d ? Math.round(n/d*100) : 0; return `<div class="card kpi"><div class="l">${label}</div><div class="v">${p}%</div><div class="muted small">${n} of ${d}</div><div class="bar"><i style="width:${p}%;background:${p>=80?"var(--ok)":p>=50?"var(--warn)":"var(--bad)"}"></i></div></div>`; }
+function runSaved(s){ searchState.q = s.q; searchState.f = JSON.parse(JSON.stringify(s.f)); go("#/search?r=" + Date.now()); }
+
+/* ---------- Search ---------- */
+const searchState = {q:"", f:{}, sort:"relevance", page:0};
+const FACETS = [
+  ["type","Asset type", a => a.type],
+  ["status","Status", a => a.status],
+  ["community","Community", a => community(domain(a.domain).community).name],
+  ["domain","Domain", a => domain(a.domain).name],
+  ["certified","Certified", a => a.certified ? "Yes" : "No"],
+  ["classification","Classification", a => a.classification],
+  ["pii","Personal data", a => a.pii || "None"],
+  ["owner","Owner", a => ownerOf(a.id)?.name || "(none)"],
+  ["tag","Tags", a => a.tags],
+];
+function scoreMatch(a, terms){
+  if (!terms.length) return 1;
+  const name = a.name.toLowerCase(), desc = (a.description || "").toLowerCase();
+  const par = parentOf(a)?.name.toLowerCase() || "";
+  const attrs = Object.values(a.attrs || {}).join(" ").toLowerCase();
+  const tags = a.tags.join(" ").toLowerCase();
+  let s = 0;
+  for (const t of terms){
+    let ts = 0;
+    if (name === t) ts += 12; else if (name.startsWith(t)) ts += 8; else if (name.includes(t)) ts += 5;
+    if (tags.includes(t)) ts += 4; if (desc.includes(t)) ts += 2; if (attrs.includes(t)) ts += 1; if (par.includes(t)) ts += 1;
+    if (!ts) return 0;
+    s += ts;
+  }
+  if (a.certified) s *= 1.3; if (a.status === "Deprecated") s *= .5; if (a.type === "Column") s *= .8;
+  return s + Math.log10(1 + a.views) * .3;
+}
+function searchAssets(q, f){
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  let res = S.assets.map(a => ({a, s: scoreMatch(a, terms)})).filter(x => x.s > 0);
+  for (const [k,, get] of FACETS){
+    const sel = f[k]; if (!sel || !sel.length) continue;
+    res = res.filter(x => { const v = get(x.a); return Array.isArray(v) ? v.some(z => sel.includes(z)) : sel.includes(v); });
+  }
+  return res;
+}
+VIEWS.search = (v, arg, sub, params) => {
+  if (params.q != null) { searchState.q = params.q; if (!params.keep) searchState.f = {}; }
+  const st = searchState;
+  let res = searchAssets(st.q, st.f);
+  const sorters = {relevance:(x,y) => y.s - x.s, name:(x,y) => x.a.name.localeCompare(y.a.name), updated:(x,y) => y.a.updatedAt - x.a.updatedAt, popular:(x,y) => y.a.views - x.a.views, rating:(x,y) => avgRating(y.a) - avgRating(x.a)};
+  res.sort(sorters[st.sort] || sorters.relevance);
+  // facet counts computed on results excluding that facet
+  const facetHtml = FACETS.map(([k,label,get]) => {
+    const others = Object.assign({}, st.f); delete others[k];
+    const base = searchAssets(st.q, others);
+    const counts = {};
+    base.forEach(x => { const vv = get(x.a); (Array.isArray(vv) ? vv : [vv]).forEach(z => counts[z] = (counts[z]||0) + 1); });
+    const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, k === "tag" || k === "domain" ? 10 : 12);
+    if (!entries.length) return "";
+    return `<h4>${label}</h4>` + entries.map(([val,c]) => `<label><input type="checkbox" data-f="${k}" value="${esc(val)}" ${(st.f[k]||[]).includes(val) ? "checked" : ""}>${k==="type" ? ticon(val) : ""} ${esc(val)}<span class="c">${c}</span></label>`).join("");
+  }).join("");
+  const PAGE = 25, pages = Math.ceil(res.length / PAGE); st.page = Math.min(st.page, Math.max(0, pages-1));
+  const shown = res.slice(st.page*PAGE, st.page*PAGE+PAGE);
+  const terms = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hl = s => { let h = esc(s); terms.forEach(t => { if (t.length > 1) h = h.replace(new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")", "ig"), '<span class="hl-match">$1</span>'); }); return h; };
+  const activeChips = Object.entries(st.f).flatMap(([k,vals]) => vals.map(val => `<span class="tag">${esc(k)}: ${esc(val)} <a data-rm="${k}|${esc(val)}">×</a></span>`)).join("");
+  v.innerHTML = `
+  <div class="row"><h1>Catalog search</h1><span class="spacer"></span>
+    <input type="text" id="sq" value="${esc(st.q)}" placeholder="Refine…" style="width:260px">
+    <select id="ssort">${Object.keys(sorters).map(s => `<option ${st.sort===s?"selected":""}>${s}</option>`).join("")}</select>
+    <button id="saveSearch">☆ Save search</button><button id="exportCsv">Export CSV</button>
+  </div>
+  <div class="muted" style="margin:4px 0 10px">${res.length} results ${activeChips ? "· " + activeChips + ` <a id="clearF" class="small">clear all</a>` : ""}</div>
+  <div class="row" style="align-items:flex-start;gap:20px">
+    <div class="facets card">${facetHtml || "<div class='muted'>No facets</div>"}</div>
+    <div style="flex:1;min-width:0">
+      ${shown.length ? shown.map(({a}) => {
+        const own = ownerOf(a.id), dq = dqScoreOf(a), par = parentOf(a);
+        return `<div class="card" style="padding:12px 14px;margin-bottom:10px">
+          <div class="row">${ticon(a.type)}<a href="#/asset/${a.id}" style="font-weight:600;font-size:15px">${hl(a.name)}</a>${certBadge(a)}${statusPill(a.status)}${piiPill(a.pii)}<span class="spacer"></span>${dq != null ? `<span class="small muted">DQ</span>${dqPill(dq)}` : ""}${avgRating(a) ? `<span class="small">${stars(avgRating(a))}</span>` : ""}</div>
+          <div class="small muted" style="margin:3px 0 4px 30px">${esc(a.type)} · ${esc(community(domain(a.domain).community).name)} › ${esc(domain(a.domain).name)}${par ? ` · in ${esc(par.name)}` : ""}${own ? ` · Owner: ${esc(own.name)}` : ""}</div>
+          <div style="margin-left:30px">${a.description ? hl(a.description.slice(0, 220)) + (a.description.length > 220 ? "…" : "") : `<span class="muted"><i>No description</i></span>`}</div>
+          ${a.tags.length ? `<div style="margin:5px 0 0 30px">${a.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+        </div>`;}).join("") : `<div class="card empty">No assets match. Try removing filters.</div>`}
+      ${pages > 1 ? `<div class="row">${Array.from({length: pages}, (_, i) => `<button class="sm ${i===st.page?"primary":""}" data-page="${i}">${i+1}</button>`).join("")}</div>` : ""}
+    </div>
+  </div>`;
+  const rerender = () => VIEWS.search(v, null, null, {});
+  $$("[data-f]", v).forEach(cb => cb.onchange = () => { const k = cb.dataset.f; st.f[k] = st.f[k] || []; if (cb.checked) st.f[k].push(cb.value); else st.f[k] = st.f[k].filter(x => x !== cb.value); if (!st.f[k].length) delete st.f[k]; st.page = 0; rerender(); });
+  $$("[data-rm]", v).forEach(el => el.onclick = () => { const [k, val] = el.dataset.rm.split("|"); st.f[k] = st.f[k].filter(x => x !== val); if (!st.f[k].length) delete st.f[k]; rerender(); });
+  $("#clearF", v) && ($("#clearF", v).onclick = () => { st.f = {}; rerender(); });
+  $("#sq", v).oninput = e => { st.q = e.target.value; st.page = 0; clearTimeout(v._t); v._t = setTimeout(() => { rerender(); const i = $("#sq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 200); };
+  $("#ssort", v).onchange = e => { st.sort = e.target.value; rerender(); };
+  $$("[data-page]", v).forEach(b => b.onclick = () => { st.page = +b.dataset.page; rerender(); });
+  $("#saveSearch", v).onclick = () => { const name = prompt("Name this search", st.q || "My search"); if (name) { S.saved.push({name, q: st.q, f: JSON.parse(JSON.stringify(st.f))}); save(); toast("Search saved"); } };
+  $("#exportCsv", v).onclick = () => {
+    const rows = [["id","name","type","community","domain","status","certified","classification","pii","owner","steward","description"]];
+    res.forEach(({a}) => rows.push([a.id, a.name, a.type, community(domain(a.domain).community).name, domain(a.domain).name, a.status, a.certified, a.classification, a.pii, ownerOf(a.id)?.name||"", stewardOf(a.id)?.name||"", a.description]));
+    download("catalog-export.csv", rows.map(r => r.map(c => `"${String(c ?? "").replace(/"/g,'""')}"`).join(",")).join("\n"), "text/csv");
+  };
+};
+function download(name, text, type){ const b = new Blob([text], {type}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+
+/* ---------- Asset page ---------- */
+VIEWS.asset = (v, id, tab) => {
+  const a = byId[id];
+  if (!a) { v.innerHTML = `<div class="card empty">Asset not found. <a href="#/search">Back to search</a></div>`; return; }
+  if (!v._viewed || v._viewed !== id) { a.views++; v._viewed = id; save(); }
+  tab = tab || "overview";
+  const d = domain(a.domain), c = community(d.community), par = parentOf(a);
+  const cols = outOf(a.id, "contains").filter(x => x.type === "Column");
+  const children = outOf(a.id, "contains").filter(x => x.type !== "Column");
+  const lineageCount = (outRel[a.id]||[]).concat(inRel[a.id]||[]).filter(r => r.type === "feeds").length;
+  const rels = (outRel[a.id]||[]).concat(inRel[a.id]||[]);
+  const issues = S.issues.filter(i => i.assetId === a.id || cols.some(c => c.id === i.assetId));
+  const hl = healthOf(a), dq = dqScoreOf(a);
+  const tabs = [["overview","Overview"]];
+  if (cols.length) tabs.push(["columns",`Columns (${cols.length})`]);
+  if (children.length) tabs.push(["children",`Contents (${children.length})`]);
+  tabs.push(["relations",`Relations (${rels.length})`]);
+  if (lineageCount || ["Table","View","Report","Column"].includes(a.type)) tabs.push(["lineage","Lineage"]);
+  tabs.push(["quality","Quality"], ["issues",`Issues (${issues.length})`], ["discussion",`Discussion (${a.comments.length})`], ["history","History"]);
+  if (!tabs.some(t => t[0] === tab)) tab = "overview";
+  const canEdit = true;
+  v.innerHTML = `
+  <div class="crumbs"><a href="#/browse/${c.id}">${esc(c.name)}</a> › <a href="#/browse/${c.id}/${d.id}">${esc(d.name)}</a>${par ? ` › ${alink(par, {noicon:true})}` : ""}</div>
+  <div class="row">${ticon(a.type).replace('ticon"', 'ticon" style="width:34px;height:34px;font-size:14px;background:' + TYPES[a.type].c + '"')}<div><h1 style="margin:0">${esc(a.name)}</h1><div class="muted small">${esc(a.type)} · ID ${esc(a.id)}</div></div>
+    <span style="margin-left:8px">${statusPill(a.status)} ${certBadge(a)} ${classPill(a.classification)} ${piiPill(a.pii)}</span>
+    <span class="spacer"></span>
+    <button id="watchBtn">${(a.watchers||[]).includes(S.currentUser) ? "★ Watching" : "☆ Watch"}</button>
+    ${a.type === "Data Set" || a.type === "Table" || a.type === "View" ? `<button id="reqAccess">Request access</button>` : ""}
+    <button id="moreBtn">⋯ Actions</button>
+    ${canEdit ? `<button class="primary" id="editBtn">Edit</button>` : ""}
+  </div>
+  <div class="tabs">${tabs.map(([k,l]) => `<a href="#/asset/${a.id}/${k}" class="${tab===k?"active":""}">${l}</a>`).join("")}</div>
+  <div id="tabBody"></div>`;
+  const body = $("#tabBody", v);
+  ASSET_TABS[tab](body, a, {cols, children, rels, issues, hl, dq});
+  $("#editBtn", v).onclick = () => editAsset(a);
+  $("#watchBtn", v).onclick = () => { a.watchers = a.watchers || []; if (a.watchers.includes(S.currentUser)) a.watchers = a.watchers.filter(x => x !== S.currentUser); else a.watchers.push(S.currentUser); save(); render(); };
+  $("#reqAccess", v) && ($("#reqAccess", v).onclick = () => requestAccess(a));
+  $("#moreBtn", v).onclick = (e) => actionsMenu(a, e.target);
+};
+function actionsMenu(a, anchor){
+  const items = [
+    ["Submit for approval", () => submitWorkflow(a, a.type === "Business Term" || a.type === "KPI" ? "Term Approval" : "Certification")],
+    [a.certified ? "Remove certification" : "Certify asset", () => toggleCert(a)],
+    ["Report an issue", () => newIssue(a)],
+    ["Add relation", () => addRelation(a)],
+    ["Manage responsibilities", () => editResp(a)],
+    ["Impact analysis", () => go(`#/asset/${a.id}/lineage?impact=1`)],
+    ["Deprecate", () => { a.status = "Deprecated"; touch(a, "Status → Deprecated"); render(); toast("Asset deprecated"); }],
+    ["Delete asset", () => confirmBox(`Delete <b>${esc(a.name)}</b> and its relations? Child columns are deleted too.`, () => deleteAsset(a))],
+  ];
+  modal(`<h2>Actions — ${esc(a.name)}</h2>${items.map((it,i) => `<div><button style="width:100%;text-align:left;margin:3px 0" data-i="${i}" class="${it[0].startsWith("Delete")?"danger":""}">${it[0]}</button></div>`).join("")}`, (m, close) => {
+    $$("[data-i]", m).forEach(b => b.onclick = () => { close(); items[+b.dataset.i][1](); });
+  });
+}
+function toggleCert(a){
+  if (!a.certified){
+    const h = healthOf(a), dq = dqScoreOf(a);
+    const missing = h.checks.filter(c => !c[1]).map(c => c[0]);
+    if (dq != null && dq < 95) missing.push(`DQ score ≥ 95% (currently ${dq}%)`);
+    if (missing.length){
+      modal(`<h2>Cannot certify yet</h2><p>Per the <b>Certification Standard</b> policy the following are missing:</p><ul>${missing.map(m => `<li>${esc(m)}</li>`).join("")}</ul><div class="row"><span class="spacer"></span><button data-x>Close</button><button class="primary" data-force>Certify anyway (override)</button></div>`, (m, close) => {
+        $("[data-x]", m).onclick = close;
+        $("[data-force]", m).onclick = () => { close(); a.certified = true; touch(a, "Certified asset (policy override: " + missing.join("; ") + ")"); render(); toast("Certified with override"); };
+      });
+      return;
+    }
+  }
+  a.certified = !a.certified; touch(a, a.certified ? "Certified asset" : "Removed certification"); render(); toast(a.certified ? "Asset certified" : "Certification removed");
+}
+function deleteAsset(a){
+  const kill = new Set([a.id, ...outOf(a.id,"contains").filter(x => x.type === "Column").map(x => x.id)]);
+  S.assets = S.assets.filter(x => !kill.has(x.id));
+  S.relations = S.relations.filter(r => !kill.has(r.src) && !kill.has(r.tgt));
+  S.responsibilities = S.responsibilities.filter(r => !kill.has(r.assetId));
+  S.dqRules = S.dqRules.filter(r => !kill.has(r.ruleId));
+  log(a.id, "Deleted asset '" + a.name + "'"); reindex(); save(); toast("Deleted"); go("#/search");
+}
+
+const ASSET_TABS = {};
+ASSET_TABS.overview = (el, a, ctx) => {
+  const resp = respOf(a.id);
+  const defs = inOf(a.id, "defines"), represents = outOf(a.id, "defines"), gov = inOf(a.id, "governs");
+  const par = parentOf(a);
+  const parentGov = par ? inOf(par.id, "governs") : [];
+  el.innerHTML = `<div class="grid g21">
+    <div>
+      <div class="card"><h3>Description</h3>
+        <div id="descView">${a.description ? esc(a.description).replace(/\n/g,"<br>") : `<span class="muted"><i>No description yet.</i> <a id="addDesc">Add one</a></span>`}</div>
+      </div>
+      <div class="card"><h3>Attributes</h3><dl class="attr">
+        <dt>Type</dt><dd>${esc(a.type)}</dd>
+        <dt>Domain</dt><dd><a href="#/browse/${domain(a.domain).community}/${a.domain}">${esc(domain(a.domain).name)}</a></dd>
+        <dt>Status</dt><dd>${statusPill(a.status)}</dd>
+        <dt>Classification</dt><dd>${classPill(a.classification)}</dd>
+        <dt>Personal data</dt><dd>${a.pii && a.pii !== "None" ? piiPill(a.pii) : "None"}</dd>
+        ${Object.entries(a.attrs||{}).map(([k,val]) => `<dt>${esc(k)}</dt><dd>${/^https?:/.test(val) ? `<a href="${esc(val)}" target="_blank" rel="noopener">${esc(val)}</a>` : esc(val)}</dd>`).join("")}
+        <dt>Tags</dt><dd>${a.tags.map(t => `<a class="tag" href="#/search?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join("") || "—"}</dd>
+        <dt>Created</dt><dd>${fmtDate(a.createdAt)}</dd>
+        <dt>Last modified</dt><dd>${fmtDate(a.updatedAt)} (${ago(a.updatedAt)})</dd>
+      </dl></div>
+      ${defs.length ? `<div class="card"><h3>Business context</h3>${defs.map(t => `<div style="margin:6px 0">${alink(t)} — <span class="muted">${esc(t.description.slice(0,140))}</span></div>`).join("")}</div>` : ""}
+      ${represents.length ? `<div class="card"><h3>Represented by data</h3>${represents.map(t => `<div style="margin:5px 0">${alink(t,{full:true})} <span class="muted small">${esc(t.type)}</span></div>`).join("")}</div>` : ""}
+      ${gov.length || parentGov.length ? `<div class="card"><h3>Governed by</h3>${gov.concat(parentGov.filter(p => !gov.includes(p))).map(p => `<div style="margin:5px 0">${alink(p)} ${parentGov.includes(p) && !gov.includes(p) ? `<span class="muted small">(inherited from ${esc(par.name)})</span>` : ""}<div class="muted small" style="margin-left:28px">${esc(p.description)}</div></div>`).join("")}</div>` : ""}
+    </div>
+    <div>
+      <div class="card"><div class="row"><h3>Governance health</h3><span class="spacer"></span><b style="font-size:20px;color:${ctx.hl.score>=80?"var(--ok)":ctx.hl.score>=50?"var(--warn)":"var(--bad)"}">${ctx.hl.score}%</b></div>
+        ${ctx.hl.checks.map(([l,ok]) => `<div class="small" style="margin:3px 0">${ok ? "<span style='color:var(--ok)'>✔</span>" : "<span style='color:var(--bad)'>✘</span>"} ${esc(l)}</div>`).join("")}
+        ${ctx.dq != null ? `<div class="row" style="margin-top:8px"><span class="small muted">Data quality score</span><span class="spacer"></span>${dqPill(ctx.dq)}</div>` : ""}
+      </div>
+      <div class="card"><div class="row"><h3>Responsibilities</h3><span class="spacer"></span><a id="editResp" class="small">Edit</a></div>
+        ${resp.length ? resp.map(r => `<div class="row small" style="margin:4px 0"><span class="muted" style="width:120px">${esc(r.role)}</span>${ulink(user(r.userId))}</div>`).join("") : `<div class="muted small">No one assigned. <a id="editResp2">Assign</a></div>`}
+      </div>
+      <div class="card"><h3>Rating</h3><div class="row"><span style="font-size:20px" id="rateStars">${[1,2,3,4,5].map(i => `<span data-r="${i}" style="cursor:pointer;color:${i <= Math.round(avgRating(a)) ? "#f59e0b" : "#d1d5db"}">★</span>`).join("")}</span><span class="muted small">${avgRating(a) ? avgRating(a).toFixed(1) + " from " + a.ratings.length : "Not rated"}</span></div>
+        <div class="muted small" style="margin-top:6px">${a.views} views · ${(a.watchers||[]).length} watchers</div></div>
+      ${ctx.issues.filter(i => i.status !== "Resolved").length ? `<div class="card" style="border-color:#f5c2c2"><h3 style="color:var(--bad)">Open issues</h3>${ctx.issues.filter(i => i.status !== "Resolved").map(i => `<div class="small" style="margin:4px 0"><a href="#/issues/${i.id}">${i.id}</a> ${esc(i.title)} ${prioPill(i.priority)}</div>`).join("")}</div>` : ""}
+    </div></div>`;
+  $("#addDesc", el) && ($("#addDesc", el).onclick = () => editAsset(a));
+  ["#editResp","#editResp2"].forEach(s => $(s, el) && ($(s, el).onclick = () => editResp(a)));
+  $$("[data-r]", el).forEach(s => s.onclick = () => { a.ratings.push(+s.dataset.r); touch(a, "Rated " + s.dataset.r + "★"); render(); toast("Thanks for rating"); });
+};
+ASSET_TABS.columns = (el, a, ctx) => {
+  el.innerHTML = `<div class="card"><div class="row" style="margin-bottom:8px"><input type="text" id="colFilter" placeholder="Filter columns…" style="width:240px"><span class="spacer"></span><span class="muted small">Click a cell to edit description inline</span></div>
+  <table id="colTbl"><thead><tr><th>Column</th><th>Data type</th><th>Description</th><th>Business term</th><th>Personal data</th><th>DQ</th><th>Status</th></tr></thead><tbody>
+  ${ctx.cols.map(c => { const t = inOf(c.id,"defines")[0]; return `<tr data-name="${esc(c.name.toLowerCase())}"><td>${alink(c)}</td><td><code>${esc(c.attrs["Data Type"]||"")}</code></td><td class="edesc" data-id="${c.id}" style="cursor:text;min-width:200px">${c.description ? esc(c.description) : `<span class="muted"><i>add description…</i></span>`}</td><td>${t ? alink(t) : `<a class="small muted" data-link="${c.id}">+ link term</a>`}</td><td><select data-pii="${c.id}">${PII.map(p => `<option ${c.pii===p?"selected":""}>${p}</option>`).join("")}</select></td><td>${dqPill(dqScoreOf(c))}</td><td>${statusPill(c.status)}</td></tr>`; }).join("")}
+  </tbody></table></div>`;
+  $("#colFilter", el).oninput = e => { const q = e.target.value.toLowerCase(); $$("#colTbl tbody tr", el).forEach(tr => tr.style.display = tr.dataset.name.includes(q) ? "" : "none"); };
+  $$(".edesc", el).forEach(td => td.onclick = () => {
+    if (td.querySelector("input")) return;
+    const c = byId[td.dataset.id];
+    td.innerHTML = `<input type="text" style="width:100%" value="${esc(c.description)}">`;
+    const inp = td.querySelector("input"); inp.focus();
+    const commit = () => { if (inp.value !== c.description) { c.description = inp.value; if (c.status === "Candidate" && c.description) c.status = "Under Review"; touch(c, "Updated description"); toast("Saved"); } td.innerHTML = c.description ? esc(c.description) : `<span class="muted"><i>add description…</i></span>`; };
+    inp.onblur = commit; inp.onkeydown = e => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { inp.value = c.description; inp.blur(); } };
+  });
+  $$("[data-pii]", el).forEach(s => s.onchange = () => { const c = byId[s.dataset.pii]; const old = c.pii; c.pii = s.value; if (c.pii !== "None" && CLASSES.indexOf(c.classification) < 2) c.classification = "Confidential"; touch(c, `Personal data ${old} → ${c.pii}`); toast("Classification updated"); });
+  $$("[data-link]", el).forEach(l => l.onclick = () => pickAsset("Link business term", a2 => a2.type === "Business Term" || a2.type === "KPI", t => { S.relations.push({id: uid("r"), src: t.id, type:"defines", tgt: l.dataset.link}); reindex(); touch(byId[l.dataset.link], "Linked to term " + t.name); render(); }));
+};
+ASSET_TABS.children = (el, a, ctx) => {
+  el.innerHTML = `<div class="card"><table><thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Owner</th><th>Description</th></tr></thead><tbody>${ctx.children.map(c => `<tr><td>${alink(c)}</td><td>${esc(c.type)}</td><td>${statusPill(c.status)}</td><td>${ulink(ownerOf(c.id))}</td><td class="small">${esc((c.description||"").slice(0,120))}</td></tr>`).join("")}</tbody></table></div>`;
+};
+ASSET_TABS.relations = (el, a) => {
+  const out = (outRel[a.id]||[]).map(r => ({r, label: RELTYPES[r.type][0], other: byId[r.tgt]}));
+  const inn = (inRel[a.id]||[]).map(r => ({r, label: RELTYPES[r.type][1], other: byId[r.src]}));
+  const all = out.concat(inn).filter(x => x.other);
+  const groups = {}; all.forEach(x => (groups[x.label] = groups[x.label] || []).push(x));
+  el.innerHTML = `<div class="row" style="margin-bottom:10px"><span class="spacer"></span><button id="addRel" class="primary">+ Add relation</button></div>` +
+    (Object.keys(groups).length ? Object.entries(groups).map(([label, xs]) => `<div class="card"><h3>${esc(a.name)} <span class="muted">${esc(label)}</span> (${xs.length})</h3><table>${xs.map(x => `<tr><td>${alink(x.other,{full:true})}</td><td class="small muted">${esc(x.other.type)}</td><td>${statusPill(x.other.status)}</td><td style="text-align:right"><button class="sm danger" data-del="${x.r.id}">Remove</button></td></tr>`).join("")}</table></div>`).join("") : `<div class="card empty">No relations yet.</div>`);
+  $("#addRel", el).onclick = () => addRelation(a);
+  $$("[data-del]", el).forEach(b => b.onclick = () => { S.relations = S.relations.filter(r => r.id !== b.dataset.del); reindex(); touch(a, "Removed relation"); render(); });
+};
+ASSET_TABS.lineage = (el, a) => {
+  const params = parseHash().params;
+  el.innerHTML = `<div class="row" style="margin-bottom:10px">
+     <label class="small">Depth <select id="ldepth">${[1,2,3,4,6,10].map(n => `<option ${n===(+params.depth||4)?"selected":""}>${n}</option>`).join("")}</select></label>
+     <label class="small"><input type="checkbox" id="limpact" ${params.impact ? "checked" : ""}> Highlight downstream impact</label>
+     <label class="small"><input type="checkbox" id="lcols" ${params.cols ? "checked" : ""}> Column-level (where available)</label>
+     <span class="spacer"></span><span class="muted small">Click a node to open it · double-click to re-center</span></div>
+     <div id="lgraph"></div><div id="limpactList"></div>`;
+  const draw = () => {
+    const depth = +$("#ldepth", el).value, impact = $("#limpact", el).checked, colLevel = $("#lcols", el).checked;
+    renderLineage($("#lgraph", el), a, {depth, impact, colLevel, onFocus: n => go(`#/asset/${n.id}/lineage`)});
+    const down = lineageWalk(a.id, "down", 99, colLevel);
+    $("#limpactList", el).innerHTML = impact ? `<div class="card" style="margin-top:14px"><h3>Impact analysis — ${down.size - 1} downstream assets affected by a change to ${esc(a.name)}</h3>
+      <table><thead><tr><th>Asset</th><th>Type</th><th>Distance</th><th>Owner</th><th>Status</th></tr></thead><tbody>${[...down.entries()].filter(([id]) => id !== a.id).sort((x,y) => x[1]-y[1]).map(([id, dist]) => `<tr><td>${alink(byId[id],{full:true})}</td><td class="small">${esc(byId[id].type)}</td><td>${dist}</td><td>${ulink(ownerOf(id))}</td><td>${statusPill(byId[id].status)} ${certBadge(byId[id])}</td></tr>`).join("")}</tbody></table>
+      <div style="margin-top:8px"><button id="notifyOwners">Notify ${new Set([...down.keys()].map(id => ownerOf(id)?.id).filter(Boolean)).size} owners</button></div></div>` : "";
+    $("#notifyOwners", el) && ($("#notifyOwners", el).onclick = () => { log(a.id, "Sent change-impact notification to downstream owners"); save(); toast("Notification logged for downstream owners"); });
+  };
+  ["#ldepth","#limpact","#lcols"].forEach(s => $(s, el).onchange = draw);
+  draw();
+};
+ASSET_TABS.quality = (el, a, ctx) => {
+  const targets = [a.id, ...ctx.cols.map(c => c.id)];
+  const rules = S.dqRules.filter(d => byId[d.ruleId] && outOf(d.ruleId,"checks").some(t => targets.includes(t.id)));
+  el.innerHTML = `<div class="card"><div class="row"><h3>Data quality rules</h3><span class="spacer"></span><button id="addRule" class="primary sm">+ Add rule</button></div>
+   ${rules.length ? dqTable(rules) : `<div class="empty">No data quality rules check this asset${ctx.cols.length ? " or its columns" : ""}.</div>`}</div>`;
+  $("#addRule", el).onclick = () => newRule(a);
+};
+ASSET_TABS.issues = (el, a, ctx) => {
+  el.innerHTML = `<div class="card"><div class="row"><h3>Issues</h3><span class="spacer"></span><button id="ni" class="primary sm">+ Report issue</button></div>${issueTable(ctx.issues)}</div>`;
+  $("#ni", el).onclick = () => newIssue(a);
+  bindIssueRows(el);
+};
+ASSET_TABS.discussion = (el, a) => {
+  el.innerHTML = `<div class="card"><h3>Discussion</h3>
+    ${a.comments.map(c => `<div class="comment"><b>${esc(user(c.user).name)}</b> <span class="muted small">${ago(c.t)}</span><div>${esc(c.text).replace(/@(\w+)/g, '<b style="color:var(--accent)">@$1</b>')}</div></div>`).join("") || `<div class="muted">No comments yet — ask a question about this asset.</div>`}
+    <textarea id="cmt" placeholder="Ask a question or share context… (use @name to mention)" style="margin-top:10px"></textarea>
+    <div class="row" style="margin-top:6px"><span class="spacer"></span><button class="primary" id="postC">Post comment</button></div></div>`;
+  $("#postC", el).onclick = () => { const t = $("#cmt", el).value.trim(); if (!t) return; a.comments.push({id: uid("c"), user: S.currentUser, t: Date.now(), text: t}); touch(a, "Commented"); render(); };
+};
+ASSET_TABS.history = (el, a) => {
+  const h = S.audit.filter(x => x.assetId === a.id);
+  el.innerHTML = `<div class="card"><h3>Change history</h3><div class="timeline">${h.map(x => `<div><span class="muted">${fmtDT(x.t)}</span> · <b>${esc(user(x.user).name)}</b> — ${esc(x.action)}</div>`).join("") || `<div class="muted">Created ${fmtDate(a.createdAt)}. No tracked changes since.</div>`}</div></div>`;
+};
+
+/* ---------- Lineage engine ---------- */
+function lineageWalk(startId, dir, maxDepth, colLevel){
+  const dist = new Map([[startId, 0]]); const q = [startId];
+  while (q.length){
+    const id = q.shift(); const d = dist.get(id); if (d >= maxDepth) continue;
+    const next = dir === "down" ? (outRel[id]||[]).filter(r => r.type === "feeds").map(r => r.tgt) : (inRel[id]||[]).filter(r => r.type === "feeds").map(r => r.src);
+    for (const n of next) if (!dist.has(n) && byId[n]) { dist.set(n, d + 1); q.push(n); }
+  }
+  return dist;
+}
+function renderLineage(host, focus, {depth = 4, impact = false, colLevel = false, onFocus}){
+  // Column-level: if focus is a table and colLevel requested, use its columns' lineage; else table-level.
+  let up = lineageWalk(focus.id, "up", depth), down = lineageWalk(focus.id, "down", depth);
+  let nodes = new Map();
+  up.forEach((d, id) => nodes.set(id, -d)); down.forEach((d, id) => nodes.set(id, d));
+  if (colLevel && ["Table","View"].includes(focus.type)){
+    outOf(focus.id, "contains").forEach(c => {
+      lineageWalk(c.id, "up", depth).forEach((d, id) => { if (!nodes.has(id)) nodes.set(id, -d); });
+      lineageWalk(c.id, "down", depth).forEach((d, id) => { if (!nodes.has(id)) nodes.set(id, d); });
+      if (!nodes.has(c.id)) nodes.set(c.id, 0);
+    });
+  }
+  if (nodes.size === 1 && !colLevel) { host.innerHTML = `<div class="card empty">No lineage recorded for this asset. Add a <i>feeds</i> relation to capture lineage.</div>`; return; }
+  const downAll = impact ? lineageWalk(focus.id, "down", 99) : new Map();
+  // group by layer
+  const layers = {}; nodes.forEach((l, id) => (layers[l] = layers[l] || []).push(id));
+  const keys = Object.keys(layers).map(Number).sort((a,b) => a-b);
+  const NW = 210, NH = 46, GX = 90, GY = 18;
+  const pos = {};
+  // order nodes within layer by barycenter of previous layer for fewer crossings
+  keys.forEach((k, ki) => {
+    let ids = layers[k];
+    if (ki > 0){
+      const prev = layers[keys[ki-1]];
+      const bc = id => { const ns = (inRel[id]||[]).concat(outRel[id]||[]).filter(r => r.type === "feeds").map(r => r.src === id ? r.tgt : r.src).filter(x => prev.includes(x)).map(x => pos[x]?.y || 0); return ns.length ? ns.reduce((a,b)=>a+b,0)/ns.length : 1e6; };
+      ids.sort((a,b) => bc(a) - bc(b));
+    }
+    ids.forEach((id, i) => pos[id] = {x: ki * (NW + GX) + 20, y: i * (NH + GY) + 20});
+  });
+  const maxRows = Math.max(...keys.map(k => layers[k].length));
+  // center each layer vertically
+  keys.forEach(k => { const off = (maxRows - layers[k].length) * (NH + GY) / 2; layers[k].forEach(id => pos[id].y += off); });
+  const W = keys.length * (NW + GX) + 20, H = maxRows * (NH + GY) + 40;
+  const edges = S.relations.filter(r => r.type === "feeds" && pos[r.src] && pos[r.tgt]);
+  const edgeSvg = edges.map(r => {
+    const a = pos[r.src], b = pos[r.tgt]; const x1 = a.x + NW, y1 = a.y + NH/2, x2 = b.x, y2 = b.y + NH/2; const mx = (x1 + x2) / 2;
+    const hot = impact && downAll.has(r.src) && downAll.has(r.tgt);
+    return `<path class="lin-edge ${hot ? "hot" : ""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#arr${hot ? "h" : ""})"/>`;
+  }).join("");
+  const nodeSvg = [...nodes.keys()].map(id => {
+    const n = byId[id], p = pos[id]; const t = TYPES[n.type]; const par = parentOf(n);
+    const label = n.name.length > 26 ? n.name.slice(0, 25) + "…" : n.name;
+    const sub = (n.type === "Column" && par ? par.name.split(".").pop() + " · " : "") + n.type + (n.certified ? " · ✔" : "") + (n.status === "Deprecated" ? " · deprecated" : "");
+    const cls = id === focus.id ? "focus" : impact && downAll.has(id) ? "impact" : "";
+    return `<g class="lin-node ${cls}" data-id="${id}" transform="translate(${p.x},${p.y})" style="cursor:pointer"><rect width="${NW}" height="${NH}" rx="7"/><rect width="6" height="${NH}" rx="3" style="fill:${t.c};stroke:none"/><text x="14" y="19">${esc(label)}</text><text x="14" y="35" class="sub">${esc(sub.slice(0,34))}</text>${n.status === "Deprecated" ? `<line x1="14" x2="${NW-10}" y1="15" y2="15" stroke="#c53030"/>` : ""}</g>`;
+  }).join("");
+  host.innerHTML = `<div class="lin-wrap"><svg width="${W}" height="${H}" id="linsvg"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa4b8"/></marker><marker id="arrh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d97706"/></marker></defs>
+  ${keys.map((k, ki) => `<text x="${ki*(NW+GX)+20}" y="12" style="font-size:10.5px;fill:#9aa4b8">${k < 0 ? "Upstream " + (-k) : k > 0 ? "Downstream " + k : "Focus"}</text>`).join("")}
+  ${edgeSvg}${nodeSvg}</svg></div>`;
+  const wrap = $(".lin-wrap", host); if (wrap && pos[focus.id]) wrap.scrollLeft = Math.max(0, pos[focus.id].x - wrap.clientWidth / 2 + NW / 2);
+  $$(".lin-node", host).forEach(g => {
+    let clickT;
+    g.addEventListener("click", () => { clearTimeout(clickT); clickT = setTimeout(() => go("#/asset/" + g.dataset.id), 250); });
+    g.addEventListener("dblclick", () => { clearTimeout(clickT); onFocus && onFocus(byId[g.dataset.id]); });
+    g.addEventListener("mouseenter", () => { const id = g.dataset.id; $$(".lin-edge", host).forEach((p, i) => { const r = edges[i]; p.style.stroke = (r.src === id || r.tgt === id) ? "#2f5bea" : ""; p.style.strokeWidth = (r.src === id || r.tgt === id) ? "2.5" : ""; }); });
+    g.addEventListener("mouseleave", () => $$(".lin-edge", host).forEach(p => { p.style.stroke = ""; p.style.strokeWidth = ""; }));
+  });
+}
+VIEWS.lineage = (v, id) => {
+  const candidates = S.assets.filter(a => (outRel[a.id]||[]).concat(inRel[a.id]||[]).some(r => r.type === "feeds") && a.type !== "Column");
+  const focus = byId[id] || candidates.find(a => a.name === "FCT_ORDERS") || candidates[0];
+  v.innerHTML = `<div class="row"><h1>Lineage explorer</h1><span class="spacer"></span><label>Focus asset <select id="lfocus">${candidates.sort((a,b)=>a.name.localeCompare(b.name)).map(a => `<option value="${a.id}" ${a.id===focus.id?"selected":""}>${esc(a.name)} (${a.type})</option>`).join("")}</select></label><button id="lopen">Open asset</button></div>
+  <p class="muted">End-to-end flow from source systems through ingestion, dbt transformations and marts to BI reports. Orange = downstream blast radius.</p>
+  <div id="lg"></div>
+  <div class="grid g3" style="margin-top:16px" id="lstats"></div>`;
+  renderLineage($("#lg", v), focus, {depth: 10, impact: true, onFocus: n => go("#/lineage/" + n.id)});
+  const up = lineageWalk(focus.id, "up", 99), down = lineageWalk(focus.id, "down", 99);
+  const srcs = [...up.keys()].filter(k => !(inRel[k]||[]).some(r => r.type === "feeds"));
+  const reps = [...down.keys()].filter(k => byId[k].type === "Report");
+  $("#lstats", v).innerHTML = `<div class="card kpi"><div class="l">Upstream assets</div><div class="v">${up.size-1}</div><div class="small">${srcs.map(s => esc(byId[s].name)).join(", ")}</div></div>
+    <div class="card kpi"><div class="l">Downstream assets</div><div class="v">${down.size-1}</div></div>
+    <div class="card kpi"><div class="l">Reports impacted</div><div class="v">${reps.length}</div><div class="small">${reps.map(s => alink(byId[s],{noicon:true})).join(", ")}</div></div>`;
+  $("#lfocus", v).onchange = e => go("#/lineage/" + e.target.value);
+  $("#lopen", v).onclick = () => go("#/asset/" + focus.id + "/lineage");
+};
+
+/* ---------- Browse ---------- */
+VIEWS.browse = (v, cid, did) => {
+  const tree = S.communities.map(c => `<li><b><a href="#/browse/${c.id}">${esc(c.name)}</a></b><ul>${S.domains.filter(d => d.community === c.id).map(d => `<li><a href="#/browse/${c.id}/${d.id}" style="${did===d.id?"font-weight:700":""}">${esc(d.name)}</a> <span class="muted small">(${S.assets.filter(a => a.domain === d.id).length})</span></li>`).join("")}</ul></li>`).join("");
+  let right;
+  if (did){
+    const d = domain(did); const as = S.assets.filter(a => a.domain === did && a.type !== "Column");
+    const colsN = S.assets.filter(a => a.domain === did && a.type === "Column").length;
+    right = `<div class="crumbs"><a href="#/browse/${d.community}">${esc(community(d.community).name)}</a></div><div class="row"><h1>${esc(d.name)}</h1><span class="pill">${esc(d.kind)}</span><span class="spacer"></span><button id="addHere" class="primary">+ Add asset here</button></div>
+      <div class="muted" style="margin-bottom:12px">${as.length} assets${colsN ? ` + ${colsN} columns` : ""}</div>
+      <div class="card">${sortableTable(as, [["Name", a => a.name, a => alink(a)], ["Type", a => a.type, a => esc(a.type)], ["Status", a => a.status, a => statusPill(a.status)], ["Owner", a => ownerOf(a.id)?.name || "", a => ulink(ownerOf(a.id))], ["Health", a => healthOf(a).score, a => healthBar(healthOf(a).score)], ["Updated", a => a.updatedAt, a => `<span class="small muted">${ago(a.updatedAt)}</span>`]])}</div>`;
+  } else if (cid){
+    const c = community(cid); const ds = S.domains.filter(d => d.community === cid);
+    right = `<h1>${esc(c.name)}</h1><p class="muted">${esc(c.desc)}</p><div class="grid g3">${ds.map(d => { const as = S.assets.filter(a => a.domain === d.id); const h = as.length ? Math.round(as.reduce((s,a) => s + healthOf(a).score, 0) / as.length) : 0; return `<div class="card"><h3><a href="#/browse/${cid}/${d.id}">${esc(d.name)}</a></h3><div class="muted small">${esc(d.kind)} · ${as.length} assets</div><div class="small" style="margin-top:6px">Avg health ${h}%</div><div class="bar"><i style="width:${h}%"></i></div></div>`; }).join("")}</div>`;
+  } else {
+    right = `<h1>Communities</h1><p class="muted">Organisational structure of the catalog. Communities group domains; domains hold assets and define who is responsible.</p><div class="grid g2">${S.communities.map(c => { const ds = S.domains.filter(d => d.community === c.id); const n = S.assets.filter(a => ds.some(d => d.id === a.domain)).length; return `<div class="card"><h3><a href="#/browse/${c.id}">${esc(c.name)}</a></h3><div class="muted">${esc(c.desc)}</div><div class="small" style="margin-top:6px">${ds.length} domains · ${n} assets</div></div>`; }).join("")}</div>`;
+  }
+  v.innerHTML = `<div class="row" style="align-items:flex-start;gap:20px"><div class="card tree" style="width:260px;flex-shrink:0"><h3>Hierarchy</h3><ul>${tree}</ul></div><div style="flex:1;min-width:0">${right}</div></div>`;
+  bindSortable(v);
+  $("#addHere", v) && ($("#addHere", v).onclick = () => editAsset(null, {domain: did}));
+};
+function healthBar(s){ return `<div style="width:80px" title="${s}%"><div class="bar" style="margin:0"><i style="width:${s}%;background:${s>=80?"var(--ok)":s>=50?"var(--warn)":"var(--bad)"}"></i></div><span class="small muted">${s}%</span></div>`; }
+let sortableReg = [];
+function sortableTable(rows, cols){
+  const id = sortableReg.length; sortableReg.push({rows, cols, sort: 0, dir: 1});
+  return `<div data-sortable="${id}">${sortableInner(id)}</div>`;
+}
+function sortableInner(id){
+  const t = sortableReg[id]; const rows = [...t.rows].sort((a,b) => { const x = t.cols[t.sort][1](a), y = t.cols[t.sort][1](b); return (x > y ? 1 : x < y ? -1 : 0) * t.dir; });
+  return `<table><thead><tr>${t.cols.map((c,i) => `<th class="sort" data-sc="${i}">${c[0]}${i===t.sort ? (t.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${t.cols.map(c => `<td>${c[2](r)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${t.cols.length}" class="empty">Empty</td></tr>`}</tbody></table>`;
+}
+function bindSortable(root){
+  $$("[data-sortable]", root).forEach(w => {
+    const id = +w.dataset.sortable;
+    const bind = () => $$("[data-sc]", w).forEach(th => th.onclick = () => { const t = sortableReg[id]; const i = +th.dataset.sc; if (t.sort === i) t.dir *= -1; else { t.sort = i; t.dir = 1; } w.innerHTML = sortableInner(id); bind(); });
+    bind();
+  });
+}
+
+/* ---------- Glossary ---------- */
+VIEWS.glossary = (v, arg, sub, params) => {
+  const terms = S.assets.filter(a => a.type === "Business Term" || a.type === "KPI");
+  const letter = params.l || "";
+  const q = (params.q || "").toLowerCase();
+  const dom = params.d || "";
+  const shown = terms.filter(t => (!letter || t.name[0].toUpperCase() === letter) && (!q || (t.name + " " + t.description).toLowerCase().includes(q)) && (!dom || t.domain === dom)).sort((a,b) => a.name.localeCompare(b.name));
+  const glossDomains = [...new Set(terms.map(t => t.domain))];
+  const letters = [...new Set(terms.map(t => t.name[0].toUpperCase()))].sort();
+  const byStatus = s => terms.filter(t => t.status === s).length;
+  v.innerHTML = `<div class="row"><h1>Business glossary</h1><span class="spacer"></span><button class="primary" id="newTerm">+ New term</button></div>
+  <p class="muted">${terms.length} terms & KPIs · ${byStatus("Approved")} approved · ${byStatus("Under Review")} under review · ${byStatus("Candidate")} candidates</p>
+  <div class="row" style="margin-bottom:10px"><input type="text" id="gq" placeholder="Filter terms…" value="${esc(params.q||"")}" style="width:240px">
+   <select id="gd"><option value="">All glossaries</option>${glossDomains.map(d => `<option value="${d}" ${d===dom?"selected":""}>${esc(domain(d).name)}</option>`).join("")}</select>
+   <span>${["All", ...letters].map(L => `<a class="tag" style="${(L==="All" && !letter) || L===letter ? "background:var(--accent);color:#fff" : ""}" data-l="${L==="All"?"":L}">${L}</a>`).join("")}</span></div>
+  <div class="card"><table><thead><tr><th style="width:220px">Term</th><th>Definition</th><th>Status</th><th>Steward</th><th>Linked data</th></tr></thead><tbody>
+  ${shown.map(t => { const linked = outOf(t.id,"defines"); return `<tr><td>${alink(t)} ${certBadge(t)}<div class="small muted">${esc(domain(t.domain).name)}</div></td><td class="small">${t.description ? esc(t.description) : `<span class="muted"><i>Definition missing</i></span>`}${t.attrs.Formula ? `<div><code class="small">${esc(t.attrs.Formula)}</code></div>` : ""}${inOf(t.id,"synonym").concat(outOf(t.id,"synonym")).length ? `<div class="small muted">Synonyms: ${inOf(t.id,"synonym").concat(outOf(t.id,"synonym")).map(s => esc(s.name)).join(", ")}</div>` : ""}</td><td>${statusPill(t.status)}</td><td>${ulink(stewardOf(t.id) || ownerOf(t.id))}</td><td class="small">${linked.length ? linked.slice(0,3).map(l => alink(l,{full:true,noicon:true})).join("<br>") + (linked.length > 3 ? `<br><span class="muted">+${linked.length-3} more</span>` : "") : `<span class="muted">—</span>`}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">No terms</td></tr>`}
+  </tbody></table></div>
+  <div class="card"><h3>Term relationship map</h3><div id="gmap"></div></div>`;
+  const upd = (k, val) => { const p = Object.assign({}, params, {[k]: val}); if (!val) delete p[k]; go("#/glossary?" + new URLSearchParams(p)); };
+  $("#gq", v).onchange = e => upd("q", e.target.value);
+  $("#gd", v).onchange = e => upd("d", e.target.value);
+  $$("[data-l]", v).forEach(a => a.onclick = () => upd("l", a.dataset.l));
+  $("#newTerm", v).onclick = () => editAsset(null, {type:"Business Term", domain: dom || "d_cus_gl", status:"Candidate"});
+  drawTermMap($("#gmap", v), terms);
+};
+function drawTermMap(host, terms){
+  // simple force layout among terms with related/synonym/uses edges
+  const ids = terms.map(t => t.id); const idx = Object.fromEntries(ids.map((id,i) => [id,i]));
+  const edges = S.relations.filter(r => ["related","synonym","uses"].includes(r.type) && idx[r.src] != null && idx[r.tgt] != null);
+  const W = 900, H = 380, rnd = seeded(7);
+  const P = ids.map(() => ({x: W/2 + (rnd()-.5)*W*.7, y: H/2 + (rnd()-.5)*H*.7, vx:0, vy:0}));
+  for (let it = 0; it < 300; it++){
+    for (let i = 0; i < P.length; i++) for (let j = i+1; j < P.length; j++){
+      const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d2 = Math.max(dx*dx + dy*dy, 100), f = 4000 / d2;
+      const d = Math.sqrt(d2); P[i].vx += dx/d*f; P[i].vy += dy/d*f; P[j].vx -= dx/d*f; P[j].vy -= dy/d*f;
+    }
+    edges.forEach(e => { const a = P[idx[e.src]], b = P[idx[e.tgt]]; const dx = b.x - a.x, dy = b.y - a.y; const d = Math.sqrt(dx*dx+dy*dy) || 1; const f = (d - 110) * .02; a.vx += dx/d*f; a.vy += dy/d*f; b.vx -= dx/d*f; b.vy -= dy/d*f; });
+    P.forEach(p => { p.vx += (W/2 - p.x) * .004; p.vy += (H/2 - p.y) * .004; p.x += p.vx * .5; p.y += p.vy * .5; p.vx *= .6; p.vy *= .6; p.x = Math.max(70, Math.min(W-70, p.x)); p.y = Math.max(20, Math.min(H-20, p.y)); });
+  }
+  host.innerHTML = `<svg width="100%" viewBox="0 0 ${W} ${H}" style="max-height:400px">${edges.map(e => { const a = P[idx[e.src]], b = P[idx[e.tgt]]; return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${e.type==="synonym"?"#d97706":"#b8c0d0"}" stroke-dasharray="${e.type==="uses"?"4,3":""}"/><text x="${(a.x+b.x)/2}" y="${(a.y+b.y)/2 - 3}" style="font-size:9px;fill:#9aa4b8" text-anchor="middle">${e.type}</text>`; }).join("")}
+  ${terms.map((t,i) => `<g style="cursor:pointer" data-go="#/asset/${t.id}"><circle cx="${P[i].x}" cy="${P[i].y}" r="7" fill="${TYPES[t.type].c}" opacity="${t.status==="Deprecated"?.35:1}"/><text x="${P[i].x}" y="${P[i].y + 19}" text-anchor="middle" style="font-size:11px">${esc(t.name.length > 22 ? t.name.slice(0,21)+"…" : t.name)}</text></g>`).join("")}</svg>`;
+  $$("[data-go]", host).forEach(g => g.onclick = () => go(g.dataset.go));
+}
+
+/* ---------- Tasks / workflows ---------- */
+function taskKindPill(k){ return `<span class="pill ${k==="Access Request"?"pii":k==="Certification"?"ok":"blue"}">${esc(k)}</span>`; }
+VIEWS.tasks = (v, arg, sub, params) => {
+  const scope = params.scope || "mine";
+  const list = S.tasks.filter(t => scope === "all" ? true : scope === "requested" ? t.requester === S.currentUser : t.assignee === S.currentUser).sort((a,b) => (a.status === "Pending" ? 0 : 1) - (b.status === "Pending" ? 0 : 1) || b.created - a.created);
+  v.innerHTML = `<div class="row"><h1>Tasks & workflows</h1><span class="spacer"></span>${["mine","requested","all"].map(s => `<a class="btn ${s===scope?"primary":""}" style="${s===scope?"background:var(--accent);color:#fff":""}" href="#/tasks?scope=${s}">${{mine:"Assigned to me",requested:"Requested by me",all:"All"}[s]}</a>`).join("")}</div>
+  <p class="muted">Approval workflows route terms, certifications and access requests to the responsible steward or owner.</p>
+  ${list.map(t => { const a = byId[t.assetId]; const steps = t.kind === "Access Request" ? ["Requested","Steward review","Provisioned"] : ["Draft","Under Review","Approved"]; const cur = t.status === "Pending" ? 1 : 2;
+    return `<div class="card"><div class="row">${taskKindPill(t.kind)}<b>${esc(t.id)}</b> ${a ? alink(a) : "<i>deleted asset</i>"}<span class="spacer"></span>${t.status === "Pending" ? `<span class="pill warn">Pending</span>` : t.status === "Approved" ? `<span class="pill ok">Approved</span>` : `<span class="pill bad">${esc(t.status)}</span>`}</div>
+      <div class="stepper">${steps.map((s,i) => `<div class="${i < cur || t.status==="Approved" ? "done" : i === cur && t.status === "Pending" ? "cur" : ""}">${s}${t.status==="Rejected" && i===2 ? " ✘" : ""}</div>`).join("")}</div>
+      <div class="small"><span class="muted">Requested by</span> ${esc(user(t.requester).name)} · <span class="muted">Assignee</span> ${esc(user(t.assignee).name)} · ${ago(t.created)}${t.closed ? ` · closed ${ago(t.closed)}` : ""}</div>
+      ${t.extra ? `<div class="small muted">${Object.entries(t.extra).map(([k,x]) => esc(k) + ": " + esc(x)).join(" · ")}</div>` : ""}
+      <div style="margin:6px 0">${esc(t.note)}</div>
+      ${t.decisionNote ? `<div class="small comment">Decision note: ${esc(t.decisionNote)}</div>` : ""}
+      ${t.status === "Pending" && (t.assignee === S.currentUser || me().role === "Admin") ? `<div class="row"><input type="text" placeholder="Decision comment (optional)" data-note="${t.id}" style="flex:1"><button class="primary" data-approve="${t.id}">Approve</button><button class="danger" data-reject="${t.id}">Reject</button><button data-reassign="${t.id}">Reassign</button></div>` : ""}
+      ${t.status === "Pending" && t.assignee !== S.currentUser && me().role !== "Admin" ? `<div class="small muted">Waiting on ${esc(user(t.assignee).name)}.</div>` : ""}
+    </div>`; }).join("") || `<div class="card empty">No tasks in this view.</div>`}`;
+  $$("[data-approve]", v).forEach(b => b.onclick = () => decide(b.dataset.approve, "Approved", $(`[data-note="${b.dataset.approve}"]`, v).value));
+  $$("[data-reject]", v).forEach(b => b.onclick = () => decide(b.dataset.reject, "Rejected", $(`[data-note="${b.dataset.reject}"]`, v).value));
+  $$("[data-reassign]", v).forEach(b => b.onclick = () => { const t = S.tasks.find(x => x.id === b.dataset.reassign); modal(`<h2>Reassign ${t.id}</h2><select id="ra" style="width:100%">${S.users.map(u => `<option value="${u.id}">${esc(u.name)} — ${esc(u.title)}</option>`).join("")}</select><div class="row" style="margin-top:12px"><span class="spacer"></span><button class="primary" data-ok>Reassign</button></div>`, (m, close) => { $("[data-ok]", m).onclick = () => { t.assignee = $("#ra", m).value; log(t.assetId, `Reassigned ${t.id} to ${user(t.assignee).name}`); save(); close(); render(); }; }); });
+};
+function decide(id, status, note){
+  const t = S.tasks.find(x => x.id === id); t.status = status; t.closed = Date.now(); t.decisionNote = note;
+  const a = byId[t.assetId];
+  if (a){
+    if (t.kind === "Term Approval") { a.status = status === "Approved" ? "Approved" : "Candidate"; touch(a, `${t.kind} ${status.toLowerCase()} (${t.id})`); }
+    else if (t.kind === "Certification") { if (status === "Approved") { a.certified = true; a.status = "Approved"; } touch(a, `Certification ${status.toLowerCase()} (${t.id})`); }
+    else if (t.kind === "Access Request") { touch(a, `Access ${status.toLowerCase()} for ${user(t.requester).name} (${t.id})`); }
+  }
+  save(); render(); toast(`${t.id} ${status.toLowerCase()}`);
+}
+function submitWorkflow(a, kind){
+  const assignee = (ownerOf(a.id) || stewardOf(a.id) || user("u1")).id;
+  const id = "WF-" + (2000 + S.tasks.length + Math.floor(Math.random()*90));
+  S.tasks.unshift({id, kind, assetId: a.id, requester: S.currentUser, assignee, status:"Pending", created: Date.now(), note: `${kind} requested for ${a.name}.`});
+  if (kind === "Term Approval") a.status = "Under Review";
+  touch(a, `Submitted for ${kind.toLowerCase()} (${id})`); render(); toast(`${id} sent to ${user(assignee).name}`);
+}
+function requestAccess(a){
+  modal(`<h2>Request access — ${esc(a.name)}</h2>
+  ${a.pii !== "None" || ["Confidential","Restricted"].includes(a.classification) ? `<div class="card" style="background:var(--warnbg);border-color:#f0d9a8">This asset is <b>${esc(a.classification)}</b>${a.pii !== "None" ? ` and contains <b>${esc(a.pii)}</b>` : ""}. Requests are reviewed against the PII Handling Policy.</div>` : ""}
+  <div class="f"><label>Purpose</label><select id="rp"><option>Analytics</option><option>Reporting</option><option>Data Science / ML</option><option>Operational</option><option>Audit</option></select></div>
+  <div class="f"><label>Duration</label><select id="rd"><option>30 days</option><option>90 days</option><option>1 year</option><option>Permanent</option></select></div>
+  <div class="f"><label>Justification</label><textarea id="rj" placeholder="What will you use it for?"></textarea></div>
+  <div class="row"><span class="spacer"></span><button data-x>Cancel</button><button class="primary" data-ok>Submit request</button></div>`, (m, close) => {
+    $("[data-x]", m).onclick = close;
+    $("[data-ok]", m).onclick = () => {
+      const j = $("#rj", m).value.trim(); if (!j) { $("#rj", m).style.borderColor = "red"; return; }
+      const assignee = (stewardOf(a.id) || ownerOf(a.id) || user("u1")).id;
+      const id = "WF-" + (2100 + S.tasks.length);
+      S.tasks.unshift({id, kind:"Access Request", assetId: a.id, requester: S.currentUser, assignee, status:"Pending", created: Date.now(), note: j, extra:{purpose: $("#rp", m).value, duration: $("#rd", m).value}});
+      log(a.id, `Access requested (${id})`); save(); close(); render(); toast(`Request ${id} sent to ${user(assignee).name}`);
+    };
+  });
+}
+
+/* ---------- Issues ---------- */
+function prioPill(p){ return `<span class="pill ${{Critical:"bad",High:"bad",Medium:"warn",Low:""}[p]}">${esc(p)}</span>`; }
+function issueTable(list){
+  return list.length ? `<table><thead><tr><th>ID</th><th>Title</th><th>Asset</th><th>Category</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Updated</th></tr></thead><tbody>${list.map(i => `<tr class="click" data-iss="${i.id}"><td>${i.id}</td><td>${esc(i.title)}</td><td>${alink(byId[i.assetId],{full:true})}</td><td class="small">${esc(i.category)}</td><td>${prioPill(i.priority)}</td><td>${issueStatusPill(i.status)}</td><td class="small">${esc(user(i.assignee).name)}</td><td class="small muted">${ago(i.updated)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">No issues.</div>`;
+}
+function issueStatusPill(s){ return `<span class="pill ${{Open:"bad","In Progress":"warn",Resolved:"ok",Closed:""}[s]}">${esc(s)}</span>`; }
+function bindIssueRows(el){ $$("[data-iss]", el).forEach(tr => tr.onclick = e => { if (e.target.closest("a")) return; go("#/issues/" + tr.dataset.iss); }); }
+VIEWS.issues = (v, id, sub, params) => {
+  if (id) return issueDetail(v, id);
+  const mode = params.mode || "board";
+  const ISS = ["Open","In Progress","Resolved","Closed"];
+  v.innerHTML = `<div class="row"><h1>Issues</h1><span class="spacer"></span><a class="btn" href="#/issues?mode=board" style="${mode==="board"?"background:var(--accent);color:#fff":""}">Board</a><a class="btn" href="#/issues?mode=list" style="${mode==="list"?"background:var(--accent);color:#fff":""}">List</a><button class="primary" id="ni">+ New issue</button></div>
+  <p class="muted">Data quality problems, definition conflicts and privacy concerns, tracked to resolution. Drag cards between columns.</p>
+  ${mode === "board" ? `<div class="kanban">${ISS.map(s => `<div class="kcol" data-col="${s}"><h4>${s} (${S.issues.filter(i => i.status === s).length})</h4>${S.issues.filter(i => i.status === s).map(i => `<div class="kcard" draggable="true" data-card="${i.id}"><div class="row small"><b>${i.id}</b><span class="spacer"></span>${prioPill(i.priority)}</div><div style="margin:4px 0"><a href="#/issues/${i.id}">${esc(i.title)}</a></div><div class="small muted">${esc(byId[i.assetId]?.name || "—")} · ${esc(user(i.assignee).name)}</div></div>`).join("")}</div>`).join("")}</div>` : `<div class="card">${issueTable(S.issues)}</div>`}`;
+  $("#ni", v).onclick = () => newIssue(null);
+  bindIssueRows(v);
+  $$("[data-card]", v).forEach(c => c.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", c.dataset.card)));
+  $$("[data-col]", v).forEach(col => {
+    col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("over"); });
+    col.addEventListener("dragleave", () => col.classList.remove("over"));
+    col.addEventListener("drop", e => { e.preventDefault(); const i = S.issues.find(x => x.id === e.dataTransfer.getData("text/plain")); if (i) setIssueStatus(i, col.dataset.col); });
+  });
+};
+function setIssueStatus(i, s){ if (i.status === s) return render(); const old = i.status; i.status = s; i.updated = Date.now(); i.comments.push({user: S.currentUser, t: Date.now(), text: `Status ${old} → ${s}`, sys:true}); log(i.assetId, `Issue ${i.id}: ${old} → ${s}`); save(); render(); toast(`${i.id} → ${s}`); }
+function issueDetail(v, id){
+  const i = S.issues.find(x => x.id === id); if (!i) { v.innerHTML = `<div class="card empty">Issue not found</div>`; return; }
+  const a = byId[i.assetId];
+  v.innerHTML = `<div class="crumbs"><a href="#/issues">Issues</a> › ${i.id}</div><div class="row"><h1>${esc(i.title)}</h1><span class="spacer"></span>${prioPill(i.priority)} ${issueStatusPill(i.status)}</div>
+  <div class="grid g21" style="margin-top:14px"><div>
+    <div class="card"><h3>Description</h3><div>${esc(i.desc)}</div></div>
+    <div class="card"><h3>Activity</h3>${i.comments.map(c => `<div class="comment" style="${c.sys?"border-color:#cdd5e3":""}"><b>${esc(user(c.user).name)}</b> <span class="muted small">${ago(c.t)}</span><div class="${c.sys?"muted small":""}">${esc(c.text)}</div></div>`).join("") || `<div class="muted">No activity yet</div>`}
+      <textarea id="ic" placeholder="Add a comment…" style="margin-top:8px"></textarea><div class="row" style="margin-top:6px"><span class="spacer"></span><button class="primary" id="icp">Comment</button></div></div>
+  </div><div>
+    <div class="card"><dl class="attr"><dt>Asset</dt><dd>${alink(a,{full:true})}</dd><dt>Category</dt><dd>${esc(i.category)}</dd><dt>Reporter</dt><dd>${esc(user(i.reporter).name)}</dd>
+      <dt>Assignee</dt><dd><select id="iass">${S.users.map(u => `<option value="${u.id}" ${u.id===i.assignee?"selected":""}>${esc(u.name)}</option>`).join("")}</select></dd>
+      <dt>Status</dt><dd><select id="ist">${["Open","In Progress","Resolved","Closed"].map(s => `<option ${s===i.status?"selected":""}>${s}</option>`).join("")}</select></dd>
+      <dt>Priority</dt><dd><select id="ipr">${["Critical","High","Medium","Low"].map(s => `<option ${s===i.priority?"selected":""}>${s}</option>`).join("")}</select></dd>
+      <dt>Created</dt><dd>${fmtDT(i.created)}</dd></dl></div>
+    ${a && a.type !== "Business Term" ? `<div class="card"><h3>Downstream impact</h3><div class="small">${(() => { const base = a.type === "Column" ? parentOf(a) : a; const d = base ? lineageWalk(base.id, "down", 99) : new Map(); return d.size > 1 ? [...d.keys()].filter(k => k !== base.id).map(k => alink(byId[k])).join("<br>") : "<span class='muted'>None recorded</span>"; })()}</div></div>` : ""}
+  </div></div>`;
+  $("#icp", v).onclick = () => { const t = $("#ic", v).value.trim(); if (!t) return; i.comments.push({user: S.currentUser, t: Date.now(), text: t}); i.updated = Date.now(); save(); render(); };
+  $("#ist", v).onchange = e => setIssueStatus(i, e.target.value);
+  $("#iass", v).onchange = e => { i.assignee = e.target.value; i.comments.push({user: S.currentUser, t: Date.now(), text: `Assigned to ${user(i.assignee).name}`, sys:true}); i.updated = Date.now(); save(); render(); };
+  $("#ipr", v).onchange = e => { i.priority = e.target.value; i.updated = Date.now(); save(); render(); };
+}
+function newIssue(a){
+  modal(`<h2>Report an issue</h2>
+  <div class="f"><label>Title</label><input type="text" id="it"></div>
+  <div class="f"><label>Asset</label><select id="ia">${S.assets.filter(x => x.type !== "Column" || a?.id === x.id).sort((x,y)=>x.name.localeCompare(y.name)).map(x => `<option value="${x.id}" ${a && a.id===x.id?"selected":""}>${esc(x.name)} (${x.type})</option>`).join("")}</select></div>
+  <div class="row"><div class="f" style="flex:1"><label>Category</label><select id="icat"><option>Data Quality</option><option>Definition</option><option>Privacy</option><option>Access</option><option>Deprecation</option><option>Other</option></select></div>
+  <div class="f" style="flex:1"><label>Priority</label><select id="ip"><option>Medium</option><option>Critical</option><option>High</option><option>Low</option></select></div></div>
+  <div class="f"><label>Description</label><textarea id="id"></textarea></div>
+  <div class="row"><span class="spacer"></span><button data-x>Cancel</button><button class="primary" data-ok>Create issue</button></div>`, (m, close) => {
+    $("[data-x]", m).onclick = close;
+    $("[data-ok]", m).onclick = () => {
+      const title = $("#it", m).value.trim(); if (!title) { $("#it", m).style.borderColor = "red"; return; }
+      const assetId = $("#ia", m).value; const asg = (stewardOf(assetId) || respOf(assetId).find(r => r.role === "Technical Steward") && user(respOf(assetId).find(r => r.role === "Technical Steward").userId) || ownerOf(assetId) || user("u1")).id;
+      const id = "ISS-" + (100 + S.issues.length + 1 + Math.floor(Math.random()*9)*0);
+      S.issues.unshift({id, title, assetId, status:"Open", priority: $("#ip", m).value, category: $("#icat", m).value, reporter: S.currentUser, assignee: asg, created: Date.now(), updated: Date.now(), desc: $("#id", m).value, comments: []});
+      log(assetId, `Issue ${id} reported`); save(); close(); go("#/issues/" + id); toast(`${id} created and assigned to ${user(asg).name}`);
+    };
+  });
+}
+
+/* ---------- Data quality ---------- */
+function dqTable(rules){
+  return `<table><thead><tr><th>Rule</th><th>Checks</th><th>Dimension</th><th>Threshold</th><th>Latest</th><th>30-day trend</th><th></th></tr></thead><tbody>${rules.map(d => { const r = byId[d.ruleId]; const tgt = outOf(d.ruleId,"checks")[0]; const last = d.history[d.history.length-1].v;
+    return `<tr><td>${alink(r,{noicon:true})}<div class="small muted"><code>${esc(r.attrs.Expression || "")}</code></div></td><td>${alink(tgt,{full:true})}</td><td class="small">${esc(r.attrs.Dimension)}</td><td>${d.threshold}%</td><td>${dqPill(last, d.threshold)}</td><td>${sparkline(d.history.map(h => h.v), d.threshold)}</td><td><button class="sm" data-run="${d.ruleId}">Run now</button></td></tr>`; }).join("")}</tbody></table>`;
+}
+function bindDqRun(el){
+  $$("[data-run]", el).forEach(b => b.onclick = () => {
+    const d = S.dqRules.find(x => x.ruleId === b.dataset.run); const last = d.history[d.history.length-1].v;
+    const v = +Math.max(60, Math.min(100, last + (Math.random() - .45) * 2)).toFixed(2);
+    d.history.push({t: Date.now(), v}); if (d.history.length > 60) d.history.shift();
+    log(d.ruleId, `Rule executed: ${v}% (threshold ${d.threshold}%)`);
+    if (v < d.threshold && !S.issues.some(i => i.assetId === outOf(d.ruleId,"checks")[0]?.id && i.status !== "Resolved" && i.status !== "Closed")){
+      const tgt = outOf(d.ruleId,"checks")[0]; const id = "ISS-" + (101 + S.issues.length);
+      S.issues.unshift({id, title:`DQ rule failing: ${byId[d.ruleId].name}`, assetId: tgt.id, status:"Open", priority:"High", category:"Data Quality", reporter: S.currentUser, assignee: "u4", created: Date.now(), updated: Date.now(), desc:`Automated: rule scored ${v}% vs threshold ${d.threshold}%.`, comments: []});
+      toast(`Rule failed (${v}%) — ${id} auto-created`);
+    } else toast(`Rule ran: ${v}%`);
+    save(); render();
+  });
+}
+VIEWS.quality = (v) => {
+  const rules = S.dqRules.filter(d => byId[d.ruleId]);
+  const lasts = rules.map(d => d.history[d.history.length-1].v);
+  const pass = rules.filter(d => d.history[d.history.length-1].v >= d.threshold).length;
+  const dims = {}; rules.forEach(d => { const k = byId[d.ruleId].attrs.Dimension; (dims[k] = dims[k] || []).push(d.history[d.history.length-1].v); });
+  const overall = lasts.length ? (lasts.reduce((a,b)=>a+b,0)/lasts.length).toFixed(1) : "—";
+  // daily overall trend
+  const days = 30; const trend = [];
+  for (let i = 0; i < days; i++){ const vals = rules.map(d => d.history[Math.max(0, d.history.length - days + i)]?.v).filter(x => x != null); trend.push(vals.reduce((a,b)=>a+b,0)/vals.length); }
+  // heatmap: rule x last 14 days
+  const H = 14;
+  v.innerHTML = `<div class="row"><h1>Data quality</h1><span class="spacer"></span><button id="runAll">Run all rules</button><button class="primary" id="addRule">+ New rule</button></div>
+  <div class="grid g4" style="margin:14px 0">
+    <div class="card kpi"><div class="l">Overall score</div><div class="v">${overall}%</div>${sparkline(trend, null, 160, 30)}</div>
+    <div class="card kpi"><div class="l">Rules passing</div><div class="v" style="color:${pass===rules.length?"var(--ok)":"var(--warn)"}">${pass} / ${rules.length}</div></div>
+    ${Object.entries(dims).slice(0,2).map(([k,vals]) => `<div class="card kpi"><div class="l">${esc(k)}</div><div class="v">${(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)}%</div><div class="small muted">${vals.length} rules</div></div>`).join("")}
+  </div>
+  <div class="card"><h3>Dimension scores</h3>${Object.entries(dims).map(([k,vals]) => { const s = vals.reduce((a,b)=>a+b,0)/vals.length; return `<div class="row" style="margin:6px 0"><span style="width:120px">${esc(k)}</span><div class="bar" style="flex:1;margin:0;height:10px"><i style="width:${s}%;background:${s>=98?"var(--ok)":s>=94?"var(--warn)":"var(--bad)"}"></i></div><b style="width:60px;text-align:right">${s.toFixed(1)}%</b></div>`; }).join("")}</div>
+  <div class="card"><h3>All rules</h3>${dqTable(rules)}</div>
+  <div class="card"><h3>Last ${H} runs — heatmap</h3><table class="heat"><tr><th style="text-align:left">Rule</th>${Array.from({length:H},(_,i)=>`<th>${i===H-1?"latest":"-"+(H-1-i)}</th>`).join("")}</tr>${rules.map(d => `<tr><td style="text-align:left" class="small">${esc(byId[d.ruleId].name)}</td>${d.history.slice(-H).map(h => { const ok = h.v >= d.threshold, near = h.v >= d.threshold - 2; return `<td title="${h.v}%" style="background:${ok?"#d7f0e0":near?"#fbe7c0":"#f7cfcf"}">${h.v.toFixed(0)}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+  bindDqRun(v);
+  $("#addRule", v).onclick = () => newRule(null);
+  $("#runAll", v).onclick = () => { $$("[data-run]", v).forEach(b => b.click()); };
+};
+function newRule(target){
+  modal(`<h2>New data quality rule</h2>
+  <div class="f"><label>Name</label><input type="text" id="rn"></div>
+  <div class="f"><label>Checks (asset or column)</label><select id="rt">${S.assets.filter(a => ["Table","View","Column"].includes(a.type)).map(a => `<option value="${a.id}" ${target && target.id===a.id?"selected":""}>${esc(a.type === "Column" && parentOf(a) ? parentOf(a).name + "." + a.name : a.name)}</option>`).join("")}</select></div>
+  <div class="row"><div class="f" style="flex:1"><label>Dimension</label><select id="rdim">${["Completeness","Uniqueness","Validity","Timeliness","Accuracy","Consistency"].map(x=>`<option>${x}</option>`).join("")}</select></div><div class="f" style="flex:1"><label>Threshold %</label><input type="number" id="rth" value="98" min="0" max="100" step="0.1"></div></div>
+  <div class="f"><label>SQL expression (row passes when true)</label><input type="text" id="rex" placeholder="e.g. email LIKE '%@%'"></div>
+  <div class="row"><span class="spacer"></span><button data-x>Cancel</button><button class="primary" data-ok>Create rule</button></div>`, (m, close) => {
+    $("[data-x]", m).onclick = close;
+    $("[data-ok]", m).onclick = () => {
+      const name = $("#rn", m).value.trim(); if (!name) { $("#rn", m).style.borderColor = "red"; return; }
+      const thr = +$("#rth", m).value; const r = {id: "a" + Date.now(), name, type:"Data Quality Rule", domain:"d_gov_dq", description:"", status:"Candidate", tags:[], classification:"Internal", pii:"None", certified:false, attrs:{Dimension: $("#rdim", m).value, Threshold: thr + "%", Expression: $("#rex", m).value}, createdAt: Date.now(), updatedAt: Date.now(), views:0, ratings:[], comments:[]};
+      S.assets.push(r); S.relations.push({id: uid("r"), src: r.id, type:"checks", tgt: $("#rt", m).value});
+      const base = 95 + Math.random()*5; S.dqRules.push({ruleId: r.id, threshold: thr, history: [{t: Date.now(), v: +base.toFixed(2)}, {t: Date.now(), v: +base.toFixed(2)}]});
+      S.responsibilities.push({assetId: r.id, role:"Owner", userId: S.currentUser});
+      reindex(); log(r.id, "Created rule"); save(); close(); render(); toast("Rule created");
+    };
+  });
+}
+
+/* ---------- Privacy ---------- */
+VIEWS.privacy = (v) => {
+  const piiCols = S.assets.filter(a => a.pii && a.pii !== "None");
+  const ungoverned = piiCols.filter(a => !inOf(a.id,"governs").length && !(parentOf(a) && inOf(parentOf(a).id,"governs").length));
+  // suggestions: columns whose names look like PII but are not flagged
+  const PAT = [[/e?mail/i,"PII"],[/phone|mobile/i,"PII"],[/(first|last|full)_?name/i,"PII"],[/address/i,"PII"],[/ssn|social_sec|national_id|passport/i,"Sensitive PII"],[/dob|birth/i,"Sensitive PII"],[/card|pan|iban/i,"PCI"],[/ip_?addr/i,"PII"]];
+  const suggestions = S.assets.filter(a => a.type === "Column" && (a.pii === "None" || !a.pii) && !a.tags.includes("not-pii")).map(a => { const m = PAT.find(([re]) => re.test(a.name) && !/hash/i.test(a.name)); return m ? {a, s: m[1]} : null; }).filter(Boolean);
+  const matrix = {}; S.assets.filter(a => ["Table","View","Data Set","Column"].includes(a.type)).forEach(a => { const k = community(domain(a.domain).community).name; matrix[k] = matrix[k] || {}; matrix[k][a.classification] = (matrix[k][a.classification]||0) + 1; });
+  v.innerHTML = `<h1>Privacy & classification</h1><p class="muted">Track where personal data lives, whether it's governed by policy, and how far it propagates through lineage.</p>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="l">Assets with personal data</div><div class="v">${piiCols.length}</div></div>
+    <div class="card kpi"><div class="l">Not covered by a policy</div><div class="v" style="color:${ungoverned.length?"var(--bad)":"var(--ok)"}">${ungoverned.length}</div></div>
+    <div class="card kpi"><div class="l">Classification suggestions</div><div class="v" style="color:${suggestions.length?"var(--warn)":"var(--ok)"}">${suggestions.length}</div></div>
+    <div class="card kpi"><div class="l">Restricted assets</div><div class="v">${S.assets.filter(a => a.classification === "Restricted").length}</div></div>
+  </div>
+  <div class="grid g2">
+  <div class="card"><h3>Auto-classification suggestions</h3><p class="small muted">Column names matching personal-data patterns that aren't classified yet.</p>
+   ${suggestions.length ? `<table>${suggestions.map(({a,s}) => `<tr><td>${alink(a,{full:true})}</td><td><span class="pill pii">${s}</span></td><td style="text-align:right"><button class="sm primary" data-acc="${a.id}|${s}">Accept</button> <button class="sm" data-dis="${a.id}">Dismiss</button></td></tr>`).join("")}</table>` : `<div class="empty">No suggestions — all looks classified.</div>`}</div>
+  <div class="card"><h3>Classification by community</h3><table><tr><th>Community</th>${CLASSES.map(c => `<th>${c}</th>`).join("")}</tr>${Object.entries(matrix).map(([k,row]) => `<tr><td>${esc(k)}</td>${CLASSES.map(c => `<td>${row[c] ? `<a href="#/search?q=" data-cls="${esc(k)}|${c}">${row[c]}</a>` : `<span class="muted">0</span>`}</td>`).join("")}</tr>`).join("")}</table></div>
+  </div>
+  <div class="card"><h3>Personal data inventory</h3><table><thead><tr><th>Asset</th><th>Type</th><th>Category</th><th>Classification</th><th>Policy coverage</th><th>Propagates to</th></tr></thead><tbody>
+  ${piiCols.map(a => { const gov = inOf(a.id,"governs").concat(parentOf(a) ? inOf(parentOf(a).id,"governs") : []); const prop = lineageWalk(a.id,"down",99); return `<tr><td>${alink(a,{full:true})}</td><td class="small">${esc(a.type)}</td><td>${piiPill(a.pii)}</td><td>${classPill(a.classification)}</td><td>${gov.length ? gov.map(g => alink(g,{noicon:true})).join(", ") : `<span class="pill bad">Ungoverned</span> <a class="small" data-gov="${a.id}">apply PII policy</a>`}</td><td class="small">${prop.size > 1 ? [...prop.keys()].filter(k => k !== a.id).map(k => esc(byId[k].type === "Column" && parentOf(byId[k]) ? parentOf(byId[k]).name + "." + byId[k].name : byId[k].name)).join(", ") : "—"}</td></tr>`; }).join("")}
+  </tbody></table></div>`;
+  $$("[data-acc]", v).forEach(b => b.onclick = () => { const [id, s] = b.dataset.acc.split("|"); const a = byId[id]; a.pii = s; if (CLASSES.indexOf(a.classification) < 2) a.classification = "Confidential"; touch(a, `Auto-classification accepted: ${s}`); render(); toast("Classified as " + s); });
+  $$("[data-dis]", v).forEach(b => b.onclick = () => { const a = byId[b.dataset.dis]; a.tags.push("not-pii"); touch(a, "Classification suggestion dismissed"); render(); });
+  $$("[data-gov]", v).forEach(b => b.onclick = () => { const pol = S.assets.find(a => a.name === "PII Handling Policy"); if (!pol) return toast("PII policy not found"); S.relations.push({id: uid("r"), src: pol.id, type:"governs", tgt: b.dataset.gov}); reindex(); touch(byId[b.dataset.gov], "Governed by PII Handling Policy"); render(); });
+  $$("[data-cls]", v).forEach(a => a.onclick = e => { e.preventDefault(); const [comm, cls] = a.dataset.cls.split("|"); searchState.q = ""; searchState.f = {community:[comm], classification:[cls]}; go("#/search?r=" + Date.now()); });
+};
+
+/* ---------- Policies ---------- */
+VIEWS.policies = (v) => {
+  const pols = S.assets.filter(a => a.type === "Policy");
+  v.innerHTML = `<div class="row"><h1>Policies</h1><span class="spacer"></span><button class="primary" id="np">+ New policy</button></div><p class="muted">Policies are linked to the assets they govern; coverage is inherited from tables to their columns.</p>
+  ${pols.map(p => { const gov = outOf(p.id,"governs"); return `<div class="card"><div class="row">${ticon("Policy")}<a href="#/asset/${p.id}" style="font-weight:600;font-size:15px">${esc(p.name)}</a>${statusPill(p.status)}<span class="spacer"></span><span class="small muted">Owner: ${esc(ownerOf(p.id)?.name || "—")}</span></div>
+    <p>${esc(p.description)}</p><div class="small muted">${Object.entries(p.attrs).map(([k,x]) => `${esc(k)}: <b>${esc(x)}</b>`).join(" · ")}</div>
+    <div style="margin-top:8px" class="small"><b>Governs ${gov.length} assets:</b> ${gov.map(g => alink(g,{full:true,noicon:true})).join(", ") || "—"}</div></div>`; }).join("")}`;
+  $("#np", v).onclick = () => editAsset(null, {type:"Policy", domain:"d_gov_pol", status:"Candidate"});
+};
+
+/* ---------- Insights ---------- */
+VIEWS.insights = (v) => {
+  const rows = S.domains.map(d => {
+    const as = S.assets.filter(a => a.domain === d.id); if (!as.length) return null;
+    const h = Math.round(as.reduce((s,a) => s + healthOf(a).score, 0) / as.length);
+    const desc = Math.round(as.filter(a => a.description && a.description.length > 10).length / as.length * 100);
+    const ownd = Math.round(as.filter(a => ownerOf(a.id) || respOf(a.id).length).length / as.length * 100);
+    const appr = Math.round(as.filter(a => a.status === "Approved").length / as.length * 100);
+    return {d, n: as.length, h, desc, ownd, appr};
+  }).filter(Boolean);
+  const byType = {}; S.assets.forEach(a => byType[a.type] = (byType[a.type]||0) + 1);
+  const maxT = Math.max(...Object.values(byType));
+  const stCount = STATUSES.map(s => [s, S.assets.filter(a => a.status === s).length]);
+  const totalSt = S.assets.length;
+  // donut
+  let acc = 0; const colors = {Candidate:"#2f5bea","Under Review":"#d97706",Approved:"#1f8a4c",Deprecated:"#c53030"};
+  const arcs = stCount.map(([s,n]) => { const a0 = acc / totalSt * Math.PI * 2, a1 = (acc += n) / totalSt * Math.PI * 2; const R = 60, r = 38, cx = 70, cy = 70; const p = (a, rr) => [cx + rr*Math.sin(a), cy - rr*Math.cos(a)]; const large = a1 - a0 > Math.PI ? 1 : 0; const [x0,y0] = p(a0,R), [x1,y1] = p(a1,R), [x2,y2] = p(a1,r), [x3,y3] = p(a0,r); return n ? `<path d="M${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${large} 0 ${x3},${y3}Z" fill="${colors[s]}"><title>${s}: ${n}</title></path>` : ""; }).join("");
+  const leaders = {}; S.audit.forEach(x => leaders[x.user] = (leaders[x.user]||0) + 1);
+  v.innerHTML = `<h1>Governance metrics</h1><p class="muted">How well-governed is the catalog? Health = description, ownership, stewardship, approval, business-term linkage and lineage.</p>
+  <div class="card"><h3>Domain scorecard</h3>${sortableTable(rows, [["Domain", r => r.d.name, r => `<a href="#/browse/${r.d.community}/${r.d.id}">${esc(r.d.name)}</a> <span class="muted small">${esc(community(r.d.community).name)}</span>`], ["Assets", r => r.n, r => r.n], ["Described", r => r.desc, r => r.desc + "%"], ["Has responsibilities", r => r.ownd, r => r.ownd + "%"], ["Approved", r => r.appr, r => r.appr + "%"], ["Health", r => r.h, r => healthBar(r.h)]])}</div>
+  <div class="grid g3">
+   <div class="card"><h3>Assets by type</h3>${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([t,n]) => `<div class="row small" style="margin:3px 0">${ticon(t)}<span style="width:120px">${esc(t)}</span><div style="flex:1;background:#eef0f4;height:12px;border-radius:3px"><div style="width:${n/maxT*100}%;height:100%;background:${TYPES[t].c};border-radius:3px"></div></div><span style="width:30px;text-align:right">${n}</span></div>`).join("")}</div>
+   <div class="card"><h3>Lifecycle status</h3><div class="row"><svg width="140" height="140">${arcs}<text x="70" y="75" text-anchor="middle" style="font-size:18px;font-weight:700">${totalSt}</text></svg><div>${stCount.map(([s,n]) => `<div class="small"><span style="display:inline-block;width:10px;height:10px;background:${colors[s]};border-radius:2px"></span> ${s}: <b>${n}</b></div>`).join("")}</div></div></div>
+   <div class="card"><h3>Most active contributors</h3>${Object.entries(leaders).sort((a,b)=>b[1]-a[1]).map(([u,n]) => `<div class="row small" style="margin:4px 0"><span>${esc(user(u).name)}</span><span class="spacer"></span><b>${n}</b> changes</div>`).join("")}</div>
+  </div>
+  <div class="card"><h3>Lowest-health assets (fix these first)</h3><table>${S.assets.filter(a => a.type !== "Column" && a.status !== "Deprecated").map(a => ({a, h: healthOf(a)})).sort((x,y) => x.h.score - y.h.score).slice(0,10).map(({a,h}) => `<tr><td>${alink(a)}</td><td>${healthBar(h.score)}</td><td class="small muted">Missing: ${h.checks.filter(c => !c[1]).map(c => c[0]).join(", ")}</td></tr>`).join("")}</table></div>`;
+  bindSortable(v);
+};
+VIEWS.activity = (v) => {
+  v.innerHTML = `<h1>Activity</h1><div class="card"><div class="timeline">${S.audit.slice(0,200).map(x => `<div><span class="muted">${fmtDT(x.t)}</span> · <b>${esc(user(x.user).name)}</b> — ${esc(x.action)} ${byId[x.assetId] ? "· " + alink(byId[x.assetId],{full:true}) : ""}</div>`).join("")}</div></div>`;
+};
+
+/* ============================================================
+   Editing dialogs
+   ============================================================ */
+function editAsset(a, defaults = {}){
+  const isNew = !a;
+  const x = a || Object.assign({name:"", type:"Table", domain:"d_fin_rep", description:"", status:"Candidate", tags:[], classification:"Internal", pii:"None", attrs:{}}, defaults);
+  modal(`<h2>${isNew ? "New asset" : "Edit " + esc(x.name)}</h2>
+  <div class="f"><label>Name *</label><input type="text" id="en" value="${esc(x.name)}"></div>
+  <div class="row"><div class="f" style="flex:1"><label>Type</label><select id="ety">${Object.keys(TYPES).map(t => `<option ${t===x.type?"selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="f" style="flex:1"><label>Domain</label><select id="edo">${S.communities.map(c => `<optgroup label="${esc(c.name)}">${S.domains.filter(d => d.community === c.id).map(d => `<option value="${d.id}" ${d.id===x.domain?"selected":""}>${esc(d.name)}</option>`).join("")}</optgroup>`).join("")}</select></div></div>
+  <div class="f"><label>Description</label><textarea id="ede">${esc(x.description)}</textarea></div>
+  <div class="row"><div class="f" style="flex:1"><label>Status</label><select id="est">${STATUSES.map(s => `<option ${s===x.status?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div class="f" style="flex:1"><label>Classification</label><select id="ecl">${CLASSES.map(s => `<option ${s===x.classification?"selected":""}>${s}</option>`).join("")}</select></div>
+  <div class="f" style="flex:1"><label>Personal data</label><select id="epi">${PII.map(s => `<option ${s===x.pii?"selected":""}>${s}</option>`).join("")}</select></div></div>
+  <div class="f"><label>Tags (comma-separated)</label><input type="text" id="eta" value="${esc(x.tags.join(", "))}"></div>
+  <div class="f"><label>Custom attributes (one per line: Key: Value)</label><textarea id="eat">${esc(Object.entries(x.attrs).map(([k,val]) => k + ": " + val).join("\n"))}</textarea></div>
+  ${isNew ? `<div class="f"><label>Parent (optional — e.g. schema or table)</label><select id="epa"><option value="">— none —</option>${S.assets.filter(p => ["System","Database","Schema","Table","View","Data Set"].includes(p.type)).sort((p,q)=>p.name.localeCompare(q.name)).map(p => `<option value="${p.id}">${esc(p.name)} (${p.type})</option>`).join("")}</select></div>` : ""}
+  <div class="row"><span class="spacer"></span><button data-x>Cancel</button><button class="primary" data-ok>${isNew ? "Create" : "Save"}</button></div>`, (m, close) => {
+    $("#en", m).focus();
+    $("[data-x]", m).onclick = close;
+    $("[data-ok]", m).onclick = () => {
+      const name = $("#en", m).value.trim(); if (!name) { $("#en", m).style.borderColor = "red"; return; }
+      const changes = [];
+      const set = (k, val) => { if (JSON.stringify(x[k]) !== JSON.stringify(val)) { changes.push(k); x[k] = val; } };
+      set("name", name); set("type", $("#ety", m).value); set("domain", $("#edo", m).value); set("description", $("#ede", m).value.trim());
+      set("status", $("#est", m).value); set("classification", $("#ecl", m).value); set("pii", $("#epi", m).value);
+      set("tags", $("#eta", m).value.split(",").map(s => s.trim()).filter(Boolean));
+      const attrs = {}; $("#eat", m).value.split("\n").forEach(l => { const i = l.indexOf(":"); if (i > 0) attrs[l.slice(0,i).trim()] = l.slice(i+1).trim(); }); set("attrs", attrs);
+      if (isNew){
+        Object.assign(x, {id: "a" + Date.now().toString(36), certified:false, createdAt: Date.now(), updatedAt: Date.now(), views: 0, ratings: [], comments: []});
+        S.assets.push(x);
+        const pa = $("#epa", m).value; if (pa) S.relations.push({id: uid("r"), src: pa, type:"contains", tgt: x.id});
+        S.responsibilities.push({assetId: x.id, role:"Owner", userId: S.currentUser});
+        reindex(); log(x.id, "Created asset"); save(); close(); go("#/asset/" + x.id); toast("Asset created");
+      } else {
+        if (changes.length) { touch(x, "Edited " + changes.join(", ")); toast("Saved"); }
+        close(); render();
+      }
+    };
+  });
+}
+function editResp(a){
+  const draw = m => {
+    const rs = respOf(a.id);
+    $("#rlist", m).innerHTML = rs.map((r,i) => `<div class="row" style="margin:4px 0"><span style="width:150px">${esc(r.role)}</span><span>${esc(user(r.userId).name)}</span><span class="spacer"></span><button class="sm danger" data-rr="${i}">Remove</button></div>`).join("") || `<div class="muted">No responsibilities</div>`;
+    $$("[data-rr]", m).forEach(b => b.onclick = () => { const r = respOf(a.id)[+b.dataset.rr]; S.responsibilities = S.responsibilities.filter(x => x !== r); touch(a, `Removed ${r.role} ${user(r.userId).name}`); draw(m); });
+  };
+  modal(`<h2>Responsibilities — ${esc(a.name)}</h2><div id="rlist"></div><hr style="border:none;border-top:1px solid var(--line)">
+  <div class="row"><select id="rrole">${ROLES.map(r => `<option>${r}</option>`).join("")}</select><select id="ruser">${S.users.map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select><button class="primary" id="radd">Add</button></div>
+  <div class="row" style="margin-top:14px"><span class="spacer"></span><button data-x>Done</button></div>`, (m, close) => {
+    draw(m);
+    $("#radd", m).onclick = () => { const role = $("#rrole", m).value, uid_ = $("#ruser", m).value; if (respOf(a.id).some(r => r.role === role && r.userId === uid_)) return; S.responsibilities.push({assetId: a.id, role, userId: uid_}); touch(a, `Assigned ${role}: ${user(uid_).name}`); draw(m); };
+    $("[data-x]", m).onclick = () => { close(); render(); };
+  });
+}
+function pickAsset(title, filter, cb){
+  modal(`<h2>${esc(title)}</h2><input type="text" id="pq" placeholder="Search…" style="width:100%"><div id="pres" style="margin-top:8px;max-height:340px;overflow:auto"></div>`, (m, close) => {
+    const draw = () => { const q = $("#pq", m).value.toLowerCase(); const res = S.assets.filter(filter).filter(a => a.name.toLowerCase().includes(q)).slice(0, 40); $("#pres", m).innerHTML = res.map(a => `<div class="row" style="padding:5px;cursor:pointer" data-pick="${a.id}">${ticon(a.type)} ${esc(a.type === "Column" && parentOf(a) ? parentOf(a).name + "." + a.name : a.name)} <span class="muted small">${esc(a.type)}</span></div>`).join("") || `<div class="muted">No matches</div>`; $$("[data-pick]", m).forEach(d => d.onclick = () => { close(); cb(byId[d.dataset.pick]); }); };
+    $("#pq", m).oninput = draw; $("#pq", m).focus(); draw();
+  });
+}
+function addRelation(a){
+  modal(`<h2>Add relation from ${esc(a.name)}</h2>
+  <div class="f"><label>Relation</label><select id="rty">${Object.entries(RELTYPES).flatMap(([k,[f,r]]) => [`<option value="${k}|out">${esc(a.name)} ${f} …</option>`, k !== "related" && k !== "synonym" ? `<option value="${k}|in">${esc(a.name)} ${r} …</option>` : ""]).join("")}</select></div>
+  <div class="f"><label>Target asset</label><input type="text" id="rq" placeholder="Type to search…"><div id="rres" style="max-height:260px;overflow:auto;margin-top:6px"></div></div>`, (m, close) => {
+    const draw = () => { const q = $("#rq", m).value.toLowerCase(); const res = S.assets.filter(x => x.id !== a.id && (x.name.toLowerCase().includes(q) || (parentOf(x)?.name || "").toLowerCase().includes(q))).slice(0, 30);
+      $("#rres", m).innerHTML = res.map(x => `<div class="row" style="padding:4px;cursor:pointer" data-t="${x.id}">${ticon(x.type)} ${esc(x.type === "Column" && parentOf(x) ? parentOf(x).name + "." + x.name : x.name)}</div>`).join("");
+      $$("[data-t]", m).forEach(d => d.onclick = () => { const [type, dir] = $("#rty", m).value.split("|"); const r = dir === "out" ? {src: a.id, tgt: d.dataset.t} : {src: d.dataset.t, tgt: a.id};
+        if (S.relations.some(z => z.src === r.src && z.tgt === r.tgt && z.type === type)) { toast("Relation already exists"); return; }
+        if (type === "feeds" && lineageWalk(r.tgt, "down", 99).has(r.src)) { toast("That would create a lineage cycle"); return; }
+        S.relations.push(Object.assign({id: uid("r"), type}, r)); reindex(); touch(a, `Added relation: ${type} ${byId[d.dataset.t].name}`); close(); render(); toast("Relation added"); }); };
+    $("#rq", m).oninput = draw; draw();
+  });
+}
+
+/* ============================================================
+   Global search box / suggestions, user switcher, import/export
+   ============================================================ */
+(function initChrome(){
+  load();
+  const q = $("#q"), sg = $("#suggest"); let hi = -1, items = [];
+  const show = () => {
+    const t = q.value.trim(); if (!t) { sg.style.display = "none"; return; }
+    items = searchAssets(t, {}).sort((a,b) => b.s - a.s).slice(0, 8).map(x => x.a);
+    sg.innerHTML = items.map((a,i) => `<div data-i="${i}" class="${i===hi?"hl":""}">${ticon(a.type)}<span>${esc(a.type === "Column" && parentOf(a) ? parentOf(a).name + "." + a.name : a.name)}</span><span class="muted small" style="margin-left:auto">${esc(a.type)}</span></div>`).join("") + `<div data-all style="border-top:1px solid var(--line)"><span class="muted">See all results for “${esc(t)}” ↵</span></div>`;
+    sg.style.display = "block";
+    $$("[data-i]", sg).forEach(d => d.onmousedown = e => { e.preventDefault(); sg.style.display = "none"; q.value = ""; go("#/asset/" + items[+d.dataset.i].id); });
+    $("[data-all]", sg).onmousedown = e => { e.preventDefault(); doSearch(); };
+  };
+  const doSearch = () => { sg.style.display = "none"; searchState.q = q.value.trim(); searchState.f = {}; searchState.page = 0; go("#/search?r=" + Date.now()); q.blur(); };
+  q.addEventListener("input", () => { hi = -1; show(); });
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { hi = Math.min(items.length - 1, hi + 1); show(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { hi = Math.max(-1, hi - 1); show(); e.preventDefault(); }
+    else if (e.key === "Enter") { if (hi >= 0 && items[hi]) { sg.style.display = "none"; go("#/asset/" + items[hi].id); q.value = ""; } else doSearch(); }
+    else if (e.key === "Escape") { sg.style.display = "none"; q.blur(); }
+  });
+  q.addEventListener("blur", () => setTimeout(() => sg.style.display = "none", 150));
+  document.addEventListener("keydown", e => { if (e.key === "/" && !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) { e.preventDefault(); q.focus(); } if (e.key === "Escape") { const m = $(".modal-bg"); m && m.remove(); } });
+  const us = $("#userSel");
+  us.innerHTML = S.users.map(u => `<option value="${u.id}">${esc(u.name)} (${esc(u.role)})</option>`).join("");
+  us.value = S.currentUser;
+  us.onchange = () => { S.currentUser = us.value; save(); render(); toast("Now acting as " + me().name); };
+  $("#newAssetBtn").onclick = () => editAsset(null);
+  $("#exportBtn").onclick = () => download("lumen-catalog.json", JSON.stringify(S, null, 2), "application/json");
+  $("#importBtn").onclick = () => $("#importFile").click();
+  $("#importFile").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d.assets || !d.relations) throw new Error("Not a catalog export"); S = d; S.version = 3; reindex(); save(); render(); toast("Imported " + S.assets.length + " assets"); } catch(err){ toast("Import failed: " + err.message); } }); };
+  $("#resetBtn").onclick = () => confirmBox("Reset all data to the demo dataset? Your changes will be lost.", () => { S = buildSeed(); reindex(); save(); us.value = S.currentUser; go("#/home"); render(); toast("Demo data restored"); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+id,order,path,why,sensitivity,source
+doc:readme,10,README.md,The front door,team,starters/blind-review.md
+doc:brief,20,DERPYBASE-IN-BRIEF.md,The one-page summary,team,AGENTS.md
+doc:status,30,STATUS.md,What exists and what has run,team,README.md
+doc:agents,40,AGENTS.md,What an assistant is told,team,README.md
+doc:tour,50,docs/01-the-tour.md,The flagship test's first page,team,AGENTS.md
+doc:kernel,60,kernel/README.md,The code a newcomer can run,team,README.md

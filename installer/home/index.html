@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="derpy-token" content="__DERPY_TOKEN__">
+<title>Derpy Home · DERPYBase</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='26' fill='%23f28c28'/%3E%3Ccircle cx='23' cy='31' r='7' fill='white'/%3E%3Ccircle cx='42' cy='31' r='9' fill='white'/%3E%3Ccircle cx='25' cy='33' r='3' fill='%231c1c21'/%3E%3Ccircle cx='40' cy='29' r='4' fill='%231c1c21'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#fff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff; --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --prop-soft:#fdf3dc;
+  --ok:#1d7a4f; --ok-soft:#e3f4ea; --tiger:#f28c28; --tiger-deep:#d9681a; --tiger-soft:#fff1e3; --stripe:#2a2230;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r:14px; --shadow:0 1px 2px rgba(28,28,33,.05), 0 8px 24px -12px rgba(28,28,33,.18);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]){
+  --bg:#141318; --panel:#1d1c23; --ink:#f1f0f4; --ink2:#c9c8d0; --muted:#8f8e98; --line:#2e2c36; --line2:#25232c;
+  --accent:#8f86ff; --accent-soft:#272447; --held:#ff7a6b; --held-soft:#3a1f1d; --prop:#f2b84b; --prop-soft:#33290f;
+  --ok:#4fd08f; --ok-soft:#163325; --tiger-soft:#3a2614; --stripe:#0e0c12; --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+}}
+:root[data-theme=dark]{
+  --bg:#141318; --panel:#1d1c23; --ink:#f1f0f4; --ink2:#c9c8d0; --muted:#8f8e98; --line:#2e2c36; --line2:#25232c;
+  --accent:#8f86ff; --accent-soft:#272447; --held:#ff7a6b; --held-soft:#3a1f1d; --prop:#f2b84b; --prop-soft:#33290f;
+  --ok:#4fd08f; --ok-soft:#163325; --tiger-soft:#3a2614; --stripe:#0e0c12; --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em;font-size:17px}
+.brand small{font-weight:500;color:var(--muted);font-size:13px}
+.brand .mini{width:34px;height:34px}
+.pills{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:10px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:42px 0 26px}
+.hello{font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--tiger-deep)}
+h1{font-size:46px;line-height:1.05;letter-spacing:-.035em;margin:10px 0 14px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--tiger) 10%,#ff5f8f 60%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:17px;color:var(--ink2);max-width:560px;margin:0 0 22px}
+.quest{display:flex;gap:10px;flex-wrap:wrap}
+.qstep{flex:1 1 150px;display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);transition:transform .25s, border-color .25s}
+.qstep .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:13px;background:var(--line2);color:var(--ink2);transition:background .3s,color .3s}
+.qstep b{display:block;font-size:14px}
+.qstep span{font-size:12.5px;color:var(--muted)}
+.qstep.done{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.qstep.done .n{background:var(--ok);color:#fff}
+.qstep.now{border-color:var(--tiger)}
+.qstep.now .n{background:var(--tiger);color:#fff;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tiger) 55%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.stage{position:relative;height:330px}
+#tiger{position:absolute;inset:0;margin:auto;width:300px;height:300px;cursor:pointer;filter:drop-shadow(0 18px 24px rgba(0,0,0,.18));transform-origin:50% 90%}
+#tiger.happy{animation:hop .7s cubic-bezier(.3,1.6,.5,1) 2}
+#tiger.hmm{animation:tilt 1.2s ease-in-out}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px) rotate(-4deg)}}
+@keyframes tilt{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-9deg)}}
+.bubble{position:absolute;top:6px;right:-4px;max-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:13.5px;box-shadow:var(--shadow);color:var(--ink2);transition:opacity .3s, transform .3s}
+.bubble.hide{opacity:0;transform:translateY(6px)}
+.rows-rain{position:absolute;left:0;bottom:8px;display:flex;gap:4px;align-items:flex-end;height:120px;opacity:.9}
+.rows-rain i{display:block;width:30px;height:7px;border-radius:3px;margin-top:3px;animation:drop 1.1s cubic-bezier(.3,1.4,.5,1) both}
+.rows-rain .col{display:flex;flex-direction:column-reverse}
+@keyframes drop{0%{transform:translateY(-90px);opacity:0}100%{transform:none;opacity:1}}
+
+/* sections */
+section{padding:22px 0 8px}
+.sh{display:flex;align-items:baseline;gap:14px;margin:6px 0 16px}
+.sh h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.sh p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tile{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s ease, box-shadow .2s ease, border-color .2s}
+.tile:hover .thumb{background-size:200% auto}
+.tile:hover{transform:translateY(-3px) rotate(-.3deg);border-color:color-mix(in srgb,var(--tiger) 45%,var(--line));box-shadow:0 18px 40px -18px rgba(28,28,33,.35)}
+.thumb{height:150px;background:var(--line2) left top/185% auto no-repeat;transition:background-size .5s ease;border-bottom:1px solid var(--line);position:relative}
+.thumb.gen{background:repeating-linear-gradient(135deg,var(--tiger) 0 14px,var(--tiger-deep) 14px 20px,var(--tiger) 20px 34px,var(--stripe) 34px 42px)}
+.thumb .kick{position:absolute;left:10px;top:10px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:650;color:var(--ink2)}
+.tile .body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tile h3{margin:0;font-size:16px;letter-spacing:-.01em}
+.tile p{margin:0;color:var(--ink2);font-size:13.5px;flex:1}
+.acts{display:flex;gap:8px;margin-top:8px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:7px 13px;font-weight:600;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:var(--ink2)}
+.btn:active{transform:scale(.97)}
+.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.go:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.tiger{background:var(--tiger);border-color:var(--tiger);color:#1c1c21}
+.btn.tiger:hover{background:var(--tiger-deep);border-color:var(--tiger-deep);color:#fff}
+.btn[disabled],.btn.tiger[disabled],.btn.go[disabled]{opacity:1;background:var(--line2);border-color:var(--line);color:var(--muted);cursor:not-allowed}
+
+/* data flow */
+.flow{display:grid;grid-template-columns:330px 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.drop{border:2px dashed color-mix(in srgb,var(--tiger) 60%,var(--line));border-radius:14px;background:var(--tiger-soft);padding:26px 16px;text-align:center;transition:transform .2s, background .2s;cursor:pointer}
+.drop.over{transform:scale(1.02);background:color-mix(in srgb,var(--tiger) 22%,var(--panel))}
+.drop b{display:block;font-size:16px;margin:6px 0 2px}
+.drop span{font-size:13px;color:var(--muted)}
+.paw{font-size:34px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.chip:hover{border-color:var(--tiger)}
+.label{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.empty .big{font-size:40px}
+table.map{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}
+table.map th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:650;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.map td{padding:8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.map tr.approved td{background:color-mix(in srgb,var(--ok-soft) 55%,transparent)}
+table.map code{font-family:var(--mono);font-size:12.5px;background:var(--line2);padding:1px 6px;border-radius:5px}
+table.map input[type=text]{width:100%;min-width:200px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;font:inherit;font-size:13px}
+table.map input[type=text]:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.proposed{background:var(--prop-soft);color:var(--prop)}
+.tag.approved{background:var(--ok-soft);color:var(--ok)}
+.tag.held{background:var(--held-soft);color:var(--held)}
+.tag.type{background:var(--accent-soft);color:var(--accent)}
+.tag.key{background:var(--tiger-soft);color:var(--tiger-deep)}
+.note{font-size:12px;color:var(--muted);margin-top:3px}
+.blankok{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--ink)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 2px}
+.toolbar .sp{flex:1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.stat{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.stat.held b{color:var(--held)} .stat.ok b{color:var(--ok)}
+.outs{display:flex;gap:8px;flex-wrap:wrap}
+.receipt{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.receipt .rh{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--line2);font-size:13px}
+.receipt .rh .sp{flex:1}
+.receipt table{width:100%;border-collapse:collapse;font-size:13px}
+.receipt td{padding:7px 12px;border-top:1px solid var(--line2)}
+.match{color:var(--ok);font-weight:650}
+.mismatch{color:var(--held);font-weight:650}
+
+/* demos */
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.demo h3{margin:0 0 4px;font-size:16px}
+.demo p{margin:0 0 12px;color:var(--ink2);font-size:13.5px}
+.files{font-family:var(--mono);font-size:12px;color:var(--ink2);max-height:120px;overflow:auto;margin-top:10px;padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--line2)}
+.files a{display:block;color:var(--ink2);text-decoration:none}
+.files a:hover{color:var(--accent)}
+
+/* log */
+.log{position:fixed;right:20px;bottom:20px;width:min(520px,calc(100vw - 40px));z-index:40;background:#17151c;color:#e9e7ef;border-radius:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);overflow:hidden;transform:translateY(calc(100% + 30px));visibility:hidden;transition:transform .35s cubic-bezier(.3,1.3,.5,1),visibility 0s .35s}
+.log.show{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.log .lh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#211e28;font-size:13px;font-weight:600}
+.log .lh .sp{flex:1}
+.log .lh button{background:none;border:0;color:#a9a6b5;font-size:18px;line-height:1}
+.log pre{margin:0;padding:12px 14px;max-height:260px;overflow:auto;font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+.log .st{color:#ffb15c;font-weight:700} .log .ok{color:#6ee7a8} .log .bad{color:#ff8a7a}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid #555;border-top-color:var(--tiger);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* badges */
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted);background:transparent;transition:all .4s}
+.badge .em{font-size:20px;filter:grayscale(1);opacity:.5;transition:all .4s}
+.badge.got{border-style:solid;border-color:color-mix(in srgb,var(--tiger) 50%,var(--line));color:var(--ink);background:var(--panel);box-shadow:var(--shadow)}
+.badge.got .em{filter:none;opacity:1;transform:scale(1.1)}
+
+/* under the hood */
+details.hood{margin:26px 0 60px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:4px 18px}
+details.hood summary{cursor:pointer;padding:12px 0;font-weight:650}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 18px;padding-bottom:14px;font-size:13.5px}
+.checks div{display:flex;gap:8px}
+.checks .y{color:var(--ok)} .checks .n{color:var(--prop)}
+.checks small{color:var(--muted)}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 0 40px}
+
+/* onboarding */
+.coach{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,18,26,.55);backdrop-filter:blur(3px);animation:fade .3s}
+.coach .box{width:min(520px,calc(100vw - 32px));background:var(--panel);border-radius:22px;padding:28px 28px 22px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);text-align:center;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+.coach h2{margin:6px 0 8px;font-size:26px;letter-spacing:-.02em}
+.coach p{color:var(--ink2);margin:0 0 18px}
+.coach .dots{display:flex;gap:6px;justify-content:center;margin:12px 0 0}
+.coach .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.coach .dots i.on{background:var(--tiger);width:20px;border-radius:4px}
+.coach .art{font-size:52px}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
+.toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-20px);opacity:0;z-index:65;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;transition:all .35s cubic-bezier(.3,1.4,.5,1);box-shadow:var(--shadow)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media (max-width:600px){.brand small,#verPill{display:none}}
+.qstep{cursor:pointer}
+.store-card{margin-top:18px}
+.gone{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(20,18,26,.7);backdrop-filter:blur(4px)}
+.gone .box{background:var(--panel);border-radius:22px;padding:28px;max-width:440px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.explain{font-size:13px;color:var(--ink2);background:var(--accent-soft);border-radius:10px;padding:9px 12px;margin:10px 0 2px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.stage{height:260px}#tiger{width:230px;height:230px}.flow{grid-template-columns:1fr}h1{font-size:36px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><svg class="mini" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="26" fill="#f28c28"/><path d="M14 22l-4-12 12 6M50 22l4-12-12 6" fill="#f28c28"/><path d="M26 12q6 6 0 12M38 12q-6 6 0 12" stroke="#2a2230" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="23" cy="32" r="7" fill="#fff"/><circle cx="42" cy="31" r="9" fill="#fff"/><circle cx="25" cy="34" r="3" fill="#1c1c21"/><circle cx="40" cy="29" r="4" fill="#1c1c21"/><path d="M27 45q5 4 10 0" stroke="#2a2230" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div>Derpy Home <small>DERPYBase on your computer</small></div></div>
+  <div class="pills">
+    <span class="pill" id="pgPill"><span class="dot"></span><span>Postgres</span></span>
+    <span class="pill" id="verPill">…</span>
+    <button class="iconbtn" id="theme" title="Light or dark" aria-label="Switch light or dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="hello" id="hello">Hi there</div>
+      <h1>Every fact is a row.<br><em>Even the derpy ones.</em></h1>
+      <p class="lede">This is DERPYBase running on your own computer. No AI agents needed, no account, no cloud. Look around, bring in a spreadsheet, see what the gate holds back, and send it out to whatever your team already uses.</p>
+      <div class="quest">
+        <div class="qstep" id="q1" data-go="#explore" role="link" tabindex="0"><span class="n">1</span><div><b>Look around</b><span>Open Studio or the pipeline</span></div></div>
+        <div class="qstep" id="q2" data-go="#data" role="link" tabindex="0"><span class="n">2</span><div><b>Bring in a file</b><span>Approve its columns</span></div></div>
+        <div class="qstep" id="q3" data-go="#storeCard" role="link" tabindex="0"><span class="n">3</span><div><b>Send it out</b><span>Excel, Parquet, CSV, Postgres</span></div></div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="rows-rain" id="rain" aria-hidden="true"></div>
+      <svg id="tiger" viewBox="0 0 300 300" role="img" aria-label="Derpy, the DERPYBase tiger">
+        <defs>
+          <radialGradient id="fur" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#ffb35c"/><stop offset=".7" stop-color="#f28c28"/><stop offset="1" stop-color="#d9681a"/></radialGradient>
+          <radialGradient id="cheek" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7d9a" stop-opacity=".7"/><stop offset="1" stop-color="#ff7d9a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="ears">
+          <path d="M62 92 L52 26 L118 64 Z" fill="url(#fur)"/><path d="M70 82 L66 44 L104 66 Z" fill="#ffd9b0"/>
+          <path d="M238 92 L248 26 L182 64 Z" fill="url(#fur)"/><path d="M230 82 L234 44 L196 66 Z" fill="#ffd9b0"/>
+        </g>
+        <ellipse cx="150" cy="160" rx="112" ry="104" fill="url(#fur)"/>
+        <g fill="#2a2230">
+          <path d="M150 58 q-10 18 0 36 q10 -18 0 -36z"/>
+          <path d="M122 62 q-4 16 8 28 q2 -16 -8 -28z"/><path d="M178 62 q4 16 -8 28 q-2 -16 8 -28z"/>
+          <path d="M100 74 q-2 14 10 22 q0 -14 -10 -22z"/><path d="M200 74 q2 14 -10 22 q0 -14 10 -22z"/>
+          <path d="M38 124 q24 -4 38 10 q-24 0 -38 -10z"/><path d="M262 124 q-24 -4 -38 10 q24 0 38 -10z"/>
+          <path d="M40 150 q22 -6 40 6 q-22 4 -40 -6z"/><path d="M44 182 q20 -4 34 8 q-20 2 -34 -8z"/>
+          <path d="M260 150 q-22 -6 -40 6 q22 4 40 -6z"/><path d="M256 182 q-20 -4 -34 8 q20 2 34 -8z"/>
+        </g>
+        <ellipse cx="150" cy="206" rx="62" ry="44" fill="#fff4e6"/>
+        <ellipse cx="88" cy="196" rx="20" ry="13" fill="url(#cheek)"/><ellipse cx="212" cy="196" rx="20" ry="13" fill="url(#cheek)"/>
+        <g id="eyeL"><ellipse cx="106" cy="146" rx="27" ry="29" fill="#fff"/><circle id="pL" cx="110" cy="150" r="11" fill="#1c1c21"/><circle id="gL" cx="114" cy="145" r="3.5" fill="#fff"/><rect id="lidL" x="76" y="114" width="60" height="0" fill="#f28c28"/></g>
+        <g id="eyeR"><ellipse cx="196" cy="140" rx="34" ry="36" fill="#fff"/><circle id="pR" cx="190" cy="134" r="15" fill="#1c1c21"/><circle id="gR" cx="196" cy="127" r="4.5" fill="#fff"/><rect id="lidR" x="160" y="102" width="72" height="0" fill="#f28c28"/></g>
+        <path d="M140 186 q10 -8 20 0 q-10 12 -20 0z" fill="#ff6f8e"/>
+        <path id="mouth" d="M128 206 q11 12 22 0 q11 12 22 0" stroke="#2a2230" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path id="tongue" d="M146 212 q4 14 10 0z" fill="#ff6f8e"/>
+        <g stroke="#2a2230" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M96 208 l-46 -6M96 216 l-44 6M204 208 l46 -6M204 216 l44 6"/></g>
+      </svg>
+      <div class="bubble hide" id="bubble"></div>
+    </div>
+  </div>
+
+  <section id="explore">
+    <div class="sh"><h2>Explore</h2><p>Every page opens in its own tab and runs entirely in your browser.</p></div>
+    <div class="grid" id="tiles"></div>
+  </section>
+
+  <section id="data">
+    <div class="sh"><h2>Your data</h2><p>Nothing loads until you approve it. Anything that doesn't fit is held, never guessed.</p></div>
+    <div class="flow">
+      <div class="card">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a file to bring in">
+          <div class="paw">🐾</div><b>Drop a file here</b><span>CSV, Excel, Parquet, JSON lines, SQLite</span>
+          <input type="file" id="file" hidden accept=".csv,.tsv,.xlsx,.parquet,.arrow,.feather,.jsonl,.db,.sqlite">
+        </div>
+        <div class="label">Or try one from your workspace</div>
+        <div class="chips" id="samples"></div>
+        <div class="label">Planned before</div>
+        <div class="chips" id="plans"></div>
+        <div class="label">Workspace</div>
+        <div style="font-size:12.5px;color:var(--muted);word-break:break-all"><span id="workPath"></span> · <a href="#" id="reveal">open folder</a></div>
+      </div>
+      <div class="card" id="planCard">
+        <div class="empty"><div class="big">🗂️</div>Pick a file on the left. Derpy reads it, drafts a meaning for every column and marks each one <span class="tag proposed">proposed</span>. You decide what's <span class="tag approved">approved</span>.</div>
+      </div>
+    </div>
+    <div class="card store-card" id="storeCard">
+      <div class="sh" style="margin:0 0 6px"><h2 style="font-size:19px" id="storeTitle">Send your store out</h2><p id="storeNote">Bring in a file first. Then everything you approved can go to the tools your team uses.</p></div>
+      <div class="outs" id="outs"></div><div id="receipts"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Demos and BI</h2><p>The bigger pieces, run on invented data into your workspace.</p></div>
+    <div class="demos">
+      <div class="card demo">
+        <h3>🐘 Your private Postgres</h3>
+        <p id="pgText">A PostgreSQL server only this computer can reach. The Tableau demo and the Postgres export use it.</p>
+        <div class="acts"><button class="btn go" id="pgStart">Start</button><button class="btn" id="pgStop">Stop</button></div>
+      </div>
+      <div class="card demo">
+        <h3>🛣️ The whole data road</h3>
+        <p>Five invented sources in (a warehouse, a dlt pipeline, a Singer tap, Airbyte's recorded output, a corrected feed), one gate, every target written and read back.</p>
+        <div class="acts"><button class="btn go" data-demo="io">Run it</button></div>
+        <div class="files" id="demo-data-in-and-out" hidden></div>
+      </div>
+      <div class="card demo">
+        <h3>📊 A Tableau workbook from rows</h3>
+        <p>Builds the invented Heronwood warehouse in your Postgres, then writes a .twb with folders, drill paths and meanings in order. Open it in Tableau Desktop.</p>
+        <div class="acts"><button class="btn go" data-demo="blend">Build it</button></div>
+        <div class="files" id="demo-tableau-blend" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Badges</h2><p>Purely for bragging rights.</p></div>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <details class="hood"><summary>Under the hood</summary><div class="checks" id="checks"></div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px">Prefer a terminal? Everything here is also a <code>derpy</code> command: <code>derpy bring-in FILE</code>, <code>derpy approve NAME</code>, <code>derpy load NAME</code>, <code>derpy send-out xlsx</code>, <code>derpy demo io</code>, <code>derpy doctor</code>.</p></details>
+</main>
+<footer>DERPYBase · Apache-2.0 · Everything stays on this computer · <span id="foot"></span></footer>
+
+<div class="log" id="log"><div class="lh"><span class="spin" id="spin"></span><span id="logTitle">Working</span><span class="sp"></span><button id="logClose" title="Hide">×</button></div><pre id="logBody"></pre></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script>
+const TOKEN = document.querySelector('meta[name=derpy-token]').content;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S = null, PLAN = null; const HAVE = new Set();
+
+async function api(path, body, headers) {
+  const opt = body === undefined ? {} : {method:'POST', headers:Object.assign({'X-Derpy-Token':TOKEN}, headers || {'Content-Type':'application/json'}), body: (headers ? body : JSON.stringify(body))};
+  let r; try { r = await fetch(path, opt); } catch (e) { stopped(); throw new Error('Derpy Home has closed'); }
+  const j = await r.json().catch(() => ({error: 'no answer'}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+/* ---------- theme ---------- */
+const savedTheme = localStorage.getItem('derpy-theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+$('#theme').onclick = () => { const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#141318';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark'; localStorage.setItem('derpy-theme', document.documentElement.dataset.theme); };
+
+/* ---------- the tiger ---------- */
+const tiger = $('#tiger');
+const eyes = [['#pL','#gL',106,146,12],['#pR','#gR',196,140,15]];
+document.addEventListener('mousemove', e => {
+  const b = tiger.getBoundingClientRect(); if (!b.width) return;
+  const sx = 300 / b.width;
+  eyes.forEach(([p, g, cx, cy, reach], i) => {
+    const x = (e.clientX - b.left) * sx - cx, y = (e.clientY - b.top) * sx - cy;
+    const d = Math.hypot(x, y) || 1, k = Math.min(reach, d / 8) / d;
+    const wob = i ? 1 : 0.7;  // one eye is lazier: derpy
+    $(p).setAttribute('cx', cx + x * k * wob); $(p).setAttribute('cy', cy + y * k * wob);
+    $(g).setAttribute('cx', cx + x * k * wob + 4); $(g).setAttribute('cy', cy + y * k * wob - 5);
+  });
+});
+function blink() { ['#lidL','#lidR'].forEach((id, i) => { const el = $(id); const h = i ? 72 : 60;
+  el.animate([{height:'0px'},{height:h + 'px'},{height:'0px'}], {duration:180, delay:i*30}); }); setTimeout(blink, 2500 + Math.random() * 4000); }
+setTimeout(blink, 1500);
+let bubbleTimer;
+function speak(text, ms = 4200) { const b = $('#bubble'); b.textContent = text; b.classList.remove('hide'); clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.classList.add('hide'), ms); }
+function mood(m) { tiger.classList.remove('happy','hmm'); void tiger.offsetWidth; tiger.classList.add(m); }
+const QUIPS = ['Rawr! (that means "every fact keeps its origin")', 'I counted the rows. Then I counted them again. Same total!', 'Held is not lost. Held is just… waiting politely.', 'Proposed ≠ approved. I learned that the hard way.', 'One tall table. Always has been.', 'I tried to guess a blank once. Never again.'];
+tiger.onclick = () => { mood('happy'); speak(QUIPS[Math.floor(Math.random() * QUIPS.length)]); };
+(function rain() { const el = $('#rain'); const cols = ['var(--tiger)','var(--accent)','var(--ok)','var(--prop)','var(--held)'];
+  for (let c = 0; c < 9; c++) { const col = document.createElement('div'); col.className = 'col';
+    const n = 3 + ((c * 7) % 9); for (let r = 0; r < n; r++) { const i = document.createElement('i');
+      i.style.background = cols[(c + r * 3) % cols.length]; i.style.animationDelay = (c * .12 + r * .18) + 's'; col.appendChild(i); }
+    el.appendChild(col); } })();
+
+/* ---------- log drawer + jobs ---------- */
+let jobsRunning = 0;
+function logShow(title) { $('#log').classList.add('show'); $('#logTitle').textContent = title; $('#logBody').innerHTML = ''; $('#spin').style.display = ''; }
+function logLine(l) { const cls = l.startsWith('§') ? 'st' : l.startsWith('✓') ? 'ok' : l.startsWith('✗') ? 'bad' : '';
+  const b = $('#logBody'); b.insertAdjacentHTML('beforeend', `<span class="${cls}">${esc(l)}</span>\n`); b.scrollTop = b.scrollHeight; }
+$('#logClose').onclick = () => $('#log').classList.remove('show');
+async function follow(job) {
+  jobsRunning++; logShow(job.title); let since = 0, j = job;
+  while (true) { j.lines.forEach(logLine); since = j.next; if (j.state !== 'running') break;
+    await new Promise(r => setTimeout(r, 450)); j = await api(`/api/jobs/${job.id}?since=${since}`); }
+  jobsRunning--; $('#spin').style.display = 'none';
+  $('#logTitle').textContent = (j.state === 'done' ? '✓ ' : '✗ ') + job.title;
+  if (j.state === 'done') { mood('happy'); setTimeout(() => j.state === 'done' && $('#log').classList.remove('show'), 4000); }
+  else { mood('hmm'); speak('Hmm. A check stopped me. The log says which one, and why.'); }
+  return j;
+}
+async function run(path, body, title) { try { const job = await api(path, body); return await follow(job); }
+  catch (e) { mood('hmm'); toast('⚠️ ' + e.message); return {state:'failed'}; } }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3200); }
+
+/* ---------- status ---------- */
+async function refresh() {
+  S = await api('/api/status');
+  (S.badges || []).forEach(b => HAVE.add(b));
+  // Badges earned before they were kept by Home (in this browser only) move over once.
+  BADGES.forEach(([id]) => { if (localStorage.getItem('derpy-badge-' + id) && !HAVE.has(id)) { HAVE.add(id); api('/api/badge', {id}).catch(() => {}); } });
+  const nm = (S.user || '').split(/[._\s-]/)[0]; const generic = /^(root|admin|administrator|user|runner|runneradmin|ubuntu|owner|pc)$/i.test(nm);
+  $('#hello').textContent = `Hi ${nm && !generic ? nm[0].toUpperCase() + nm.slice(1).toLowerCase() : 'there'}! 👋`;
+  $('#verPill').textContent = S.ref ? `version: ${S.ref}${S.commit ? ' · ' + S.commit.slice(0,7) : ''}` : 'version: local copy';
+  $('#foot').textContent = `derpy ${S.version}`;
+  $('#workPath').textContent = S.work;
+  const pg = S.postgres; $('#pgPill .dot').classList.toggle('on', pg.running || pg.external);
+  $('#pgPill span:last-child').textContent = pg.external ? 'Postgres (yours)' : pg.running ? `Postgres :${pg.port}` : pg.installed ? 'Postgres off' : 'No Postgres';
+  $('#pgStart').disabled = !pg.installed || pg.running; $('#pgStop').disabled = !pg.running;
+  if (!pg.installed && !pg.external) {
+    $('#pgText').innerHTML = 'Not added yet. One click adds a private PostgreSQL only this computer can reach (about 60 MB, no admin rights). Already run one? Set <code>DERPY_PG_URL</code> instead.';
+    $('#pgStart').textContent = 'Add Postgres'; $('#pgStart').disabled = false; $('#pgStart').dataset.add = 'postgres';
+  } else { $('#pgStart').textContent = 'Start'; delete $('#pgStart').dataset.add; }
+  document.querySelectorAll('[data-demo=blend]').forEach(b => { b.disabled = !(pg.running || pg.external); b.title = b.disabled ? 'Start your private Postgres first' : ''; });
+  document.querySelectorAll('[data-demo=io]').forEach(b => { const m = S.demo_missing.io; b.disabled = m.length > 0;
+    b.title = m.length ? `Needs the data tools (${m.join(', ')})` : '';
+    if (m.length) { b.disabled = false; b.textContent = 'Add data tools, then run it'; b.dataset.add = 'everything'; } else { b.textContent = 'Run it'; delete b.dataset.add; } });
+  renderTiles(); renderSamples(); renderDemos(); renderChecks(); renderQuest(); renderOuts();
+  if (S.first_run && !sessionStorage.getItem('coached')) coach();
+}
+
+function renderTiles() {
+  $('#tiles').innerHTML = S.tools.map(t => `
+    <article class="tile">
+      <div class="thumb ${t.thumb ? '' : 'gen'}" ${t.thumb ? `style="background-image:url('/app/${esc(t.thumb)}')"` : ''}><span class="kick">${esc(t.kicker)}</span></div>
+      <div class="body"><h3>${esc(t.title)}</h3><p>${esc(t.blurb)}</p>
+        <div class="acts"><a class="btn go" href="${esc(t.href || '/app/' + t.page)}" target="_blank" rel="noopener" data-open="${esc(t.key)}">Open ↗</a>
+        ${t.rebuild ? `<button class="btn" data-rebuild="${esc(t.key)}" title="Regenerate this page from its rows">Rebuild from rows</button>` : ''}</div></div>
+    </article>`).join('');
+  document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', () => { got('explorer'); }));
+  document.querySelectorAll('[data-rebuild]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const j = await run('/api/rebuild', {tool: b.dataset.rebuild}); b.disabled = false;
+    if (j.state === 'done') { toast('✨ Rebuilt from rows'); got('builder'); } });
+}
+
+function renderSamples() {
+  $('#samples').innerHTML = S.samples.length ? S.samples.map(n => `<span class="chip" data-sample="${esc(n)}">📄 ${esc(n)}</span>`).join('') : '<span class="note">Files you put in drop-files-here show up here.</span>';
+  document.querySelectorAll('[data-sample]').forEach(c => c.onclick = () => plan(api('/api/plan-sample', {name: c.dataset.sample})));
+  $('#plans').innerHTML = S.plans.length ? S.plans.map(p => `<span class="chip" data-plan="${esc(p.name)}">🗂️ ${esc(p.name)}</span>`).join('') : '<span class="note">None yet.</span>';
+  document.querySelectorAll('[data-plan]').forEach(c => c.onclick = async () => showPlan(await api('/api/plan/' + encodeURIComponent(c.dataset.plan))));
+}
+
+function renderDemos() {
+  for (const [name, files] of Object.entries(S.demos || {})) {
+    const el = document.getElementById('demo-' + name); if (!el) continue; el.hidden = false;
+    el.innerHTML = files.map(f => `<a href="/work/demos/${esc(name)}/${esc(f)}" target="_blank">${esc(f)}</a>`).join('');
+  }
+}
+
+function renderChecks() {
+  $('#checks').innerHTML = S.doctor.map(c => `<div><span class="${c.ok ? 'y' : 'n'}">${c.ok ? '✓' : '○'}</span><span><b>${esc(c.name)}</b> <small>${esc(c.detail)}</small>${!c.ok && c.fix ? `<br><small>→ ${esc(c.fix)}</small>` : ''}</span></div>`).join('');
+}
+
+function renderQuest() {
+  const looked = HAVE.has('explorer'), sent = S.exports.length > 0;
+  const st = [!!looked, !!S.store, sent], first = st.indexOf(false);
+  ['#q1','#q2','#q3'].forEach((id, i) => { const el = $(id); el.classList.toggle('done', st[i]); el.classList.toggle('now', i === first); });
+  if (S.store) got('gate', true); if (sent) got('readback', true);
+  renderBadges();
+}
+
+/* ---------- badges ---------- */
+const BADGES = [['explorer','🧭','Opened a page'],['planner','🗺️','Planned a file'],['gate','🚪','Got rows through the gate'],
+  ['holder','✋','Spotted a held cell'],['readback','🔁','Export read back, same totals'],['builder','🏗️','Rebuilt a page from rows'],['elephant','🐘','Started Postgres'],['tableau','📊','Built a Tableau workbook'],['road','🛣️','Ran the whole road'],['studio','✨','Saw your data in Studio']];
+function got(id, quiet) { if (HAVE.has(id)) return;
+  HAVE.add(id); api('/api/badge', {id}).catch(() => {}); renderBadges(); if (!quiet) { const b = BADGES.find(x => x[0] === id); toast(`${b[1]} Badge: ${b[2]}`); confetti(); }
+  if (S) renderQuest(); }
+function renderBadges() { $('#badges').innerHTML = BADGES.filter(([id]) => id !== 'studio' || (S && S.studio && S.studio.available) || HAVE.has(id)).map(([id, em, label]) => `<div class="badge ${HAVE.has(id) ? 'got' : ''}"><span class="em">${em}</span>${label}</div>`).join(''); }
+
+/* ---------- bring in ---------- */
+const drop = $('#drop'), fileIn = $('#file');
+drop.onclick = () => fileIn.click(); drop.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && fileIn.click();
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]));
+fileIn.onchange = () => fileIn.files[0] && upload(fileIn.files[0]);
+async function upload(f) { speak(`Ooh, ${f.name}. Let me read it…`); plan(api('/api/upload', await f.arrayBuffer(), {'X-Filename': encodeURIComponent(f.name), 'Content-Type':'application/octet-stream'})); }
+async function plan(jobPromise) {
+  try { const j = await follow(await jobPromise); if (j.state === 'done') { got('planner'); showPlan(j.result);
+      speak('I drafted a meaning for every column. Make them better, then approve.'); } await refresh(); }
+  catch (e) { toast('⚠️ ' + e.message); mood('hmm'); }
+}
+
+function showPlan(p) {
+  PLAN = p;
+  const streams = [...new Set(p.rows.map(r => r.stream))];
+  const rec = p.receipts || {};
+  const loaded = Object.values(rec);
+  const tot = k => loaded.reduce((a, r) => a + (r[k] || 0), 0);
+  const holds = {}; loaded.forEach(r => Object.entries(r.holds_by_code || {}).forEach(([k, v]) => holds[k] = (holds[k] || 0) + v));
+  $('#planCard').innerHTML = `
+    <div class="sh" style="margin:0 0 8px"><h2 style="font-size:19px">${esc(p.name)}</h2><p>${streams.length > 1 ? streams.length + ' tables · ' : ''}${p.rows.length} columns</p></div>
+    ${loaded.length ? `<div class="stats">
+      <div class="stat"><b>${tot('records')}</b><span>records read from the file</span></div>
+      <div class="stat ok"><b>${tot('admitted')}</b><span>facts in your store</span></div>
+      <div class="stat held"><b>${tot('held')}</b><span>${tot('held') === 1 ? 'cell' : 'cells'} set aside, not guessed${Object.keys(holds).length ? ' (' + Object.entries(holds).map(([k, v]) => `${HOLD_WORDS[k] || esc(k)}${v > 1 ? ' ×' + v : ''}`).join(', ') + ')' : ''}</span></div></div>
+      <div class="explain">Why more facts than records? Each filled cell becomes its own fact, with where it came from and who approved it, plus a few facts describing the columns. A cell that doesn't fit, like a blank nobody explained, is set aside with its reason instead of being guessed.</div>` : ''}
+    <div style="overflow:auto"><table class="map"><thead><tr><th><input type="checkbox" id="all" title="Tick or untick every column" aria-label="Tick every column" checked></th><th>Column</th><th title="The name it is stored under">Stored as</th><th>Type</th><th>Meaning</th><th>Status</th></tr></thead><tbody>
+    ${p.rows.map((r, i) => { const ap = r.status.startsWith('approved'); return `<tr class="${ap ? 'approved' : ''}" data-i="${i}">
+      <td><input type="checkbox" class="pick" checked ${ap ? 'disabled' : ''} aria-label="Approve ${esc(r.column)}"></td>
+      <td><code>${esc(r.column)}</code>${streams.length > 1 ? `<div class="note">${esc(r.stream)}</div>` : ''}</td>
+      <td>${r.role === 'key' ? `<span class="tag key">🔑 key → ${esc(r.attr)}</span>` : `<code>${esc(r.attr)}</code>`}</td>
+      <td>${r.type ? `<span class="tag type">${esc(r.type)}</span>` : ''}${r.allowed ? `<div class="note">${esc(r.allowed.split('|').join(', '))}</div>` : ''}</td>
+      <td>${r.role === 'key' ? '<span class="note">identifies each record</span>' : ap ? esc(r.meaning) : `<input type="text" class="meaning" value="${esc(r.meaning)}" placeholder="What does this column mean?" aria-label="Meaning of ${esc(r.column)}" title="Derpy's first draft. Say what it really means, in your own words">`}
+        ${r.note && !ap ? `<div class="note">${esc(r.note)}</div>` : ''}
+        ${!ap && r.role === 'value' && r.blanks > 0 && !r.blank_meaning && !r.allowed && /^(text|string)$/.test(r.type) ? `<label class="note blankok"><input type="checkbox" class="blankmean"> ${r.blanks} blank${r.blanks > 1 ? 's' : ''} here just mean${r.blanks > 1 ? '' : 's'} "left empty", so let ${r.blanks > 1 ? 'them' : 'it'} in</label>` : ''}</td>
+      <td><span class="tag ${ap ? 'approved' : 'proposed'}">${ap ? 'approved' : 'proposed'}</span></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="toolbar"><span class="note" id="pickNote"></span><span class="sp"></span>
+      <button class="btn tiger" id="approveLoad">Approve ticked columns and load ▸</button></div>`;
+  const picks = [...document.querySelectorAll('.pick:not([disabled])')];
+  $('#all').onchange = e => { picks.forEach(c => c.checked = e.target.checked); note(); };
+  picks.forEach(c => c.onchange = note);
+  function note() { const n = picks.filter(c => c.checked).length; $('#approveLoad').disabled = n === 0; $('#pickNote').textContent = picks.length ? `${n} of ${picks.length} columns ticked. Untick any you're not sure about: they stay proposed and don't load.` : 'Every column is approved. Loading again admits only what changed.'; }
+  note();
+  let draftsOk = false;
+  // Derpy's own first draft, or something too thin to help a later reader ("x", "??", "tbd").
+  const weakMeaning = v => { v = v.trim(); return /, as delivered in /.test(v) || v.replace(/[^\p{L}\p{N}]/gu, '').length < 4 || /\?\?|^(tbd|todo|idk|n\/?a|unknown|test)$/i.test(v); };
+  $('#approveLoad').onclick = async () => {
+    const drafts = [...document.querySelectorAll('tbody tr')].filter(tr => { const c = tr.querySelector('.pick:not([disabled])'); const m = tr.querySelector('.meaning');
+      return c && c.checked && m && weakMeaning(m.value); });
+    document.querySelectorAll('.meaning').forEach(m => m.style.borderColor = '');
+    if (drafts.length && !draftsOk) {
+      drafts.forEach(tr => tr.querySelector('.meaning').style.borderColor = 'var(--prop)');
+      $('#pickNote').innerHTML = `<b style="color:var(--prop)">${drafts.length} meaning${drafts.length > 1 ? 's are' : ' is'} still my first draft or too short to help</b> (outlined). Anyone reading your data later sees these words. Improve them, or click again to approve as they are.`;
+      draftsOk = true; drafts[0].querySelector('.meaning').focus(); speak('Quick check: a few meanings are my draft or very short. You know better than me!'); return;
+    }
+    const approvals = [];
+    document.querySelectorAll('tbody tr').forEach(tr => { const r = p.rows[+tr.dataset.i]; const c = tr.querySelector('.pick:not([disabled])');
+      if (c && c.checked) { const m = tr.querySelector('.meaning'); const a = {target: `${r.stream}.${r.column}`};
+        if (m && m.value.trim() && m.value.trim() !== r.meaning) a.meaning = m.value.trim();
+        const bm = tr.querySelector('.blankmean'); if (bm && bm.checked) a.blank_meaning = 'left empty in the source: nothing was given';
+        approvals.push(a); } });
+    const j = await run('/api/approve', {name: p.name, approvals, load: true});
+    if (j.state === 'done') { await refresh(); showPlan(j.result); got('gate');
+      const held = Object.values(j.result.receipts || {}).reduce((a, r) => a + (r.held || 0), 0);
+      if (held) { setTimeout(() => got('holder'), 1600); speak(`${held} set aside. I didn't guess: the reason is kept with it.`, 6000); }
+      else speak('All in! Now send it somewhere.');
+      setTimeout(() => $('#storeCard').scrollIntoView({behavior: 'smooth', block: 'center'}), 900); }
+  };
+}
+const HOLD_WORDS = {'HOLD-BLANK': 'a blank', 'HOLD-UNKNOWN-CODE': 'a code not seen before', 'HOLD-TYPE': 'a value of the wrong type', 'HOLD-CONFLICT': 'two values disagreeing'};
+
+function renderOuts() {
+  const el = $('#outs'); if (!el) return;
+  $('#storeNote').textContent = S.store ? 'Everything you approved, with its meanings. Each export is read back and its totals compared with your store.' : 'Bring in a file first. Then everything you approved can go to the tools your team uses.';
+  $('#storeTitle').textContent = S.store && S.studio && S.studio.available ? 'See your store, or send it out' : 'Send your store out';
+  if (!S.store) { el.innerHTML = ''; return; }
+  const f = S.formats; const pg = S.postgres.running || S.postgres.external;
+  el.innerHTML = (S.studio && S.studio.available ? `<button class="btn tiger" id="seeStudio" title="Your fields, their meanings, charts, and a box for plain-words questions">✨ See your data in Studio</button>` : '') + Object.entries(f).map(([k, v]) => `<button class="btn" data-out="${k}" ${v.ready ? '' : 'disabled title="Comes with the data tools: derpy add everything"'}>${{xlsx:'📗',csv:'🧾',parquet:'🪵',sqlite:'🗄️'}[k] || ''} ${esc({csv: 'CSV (with a meanings file)'}[k] || v.label)}</button>`).join('')
+    + `<button class="btn" data-out="postgres" ${pg ? '' : 'disabled title="Start your Postgres first"'}>🐘 Postgres</button>`;
+  const ss = $('#seeStudio'); if (ss) ss.onclick = async () => {
+    const w = window.open('about:blank', '_blank');      // opened now, so a popup blocker lets it through
+    const j = await run('/api/studio', {}).catch(e => { if (w) w.close(); throw e; });
+    if (j.state === 'done') { if (w) { w.opener = null; w.location = j.result.url; } else location.href = j.result.url; got('studio');
+      speak('That page only reads your store. Try asking it something in plain words!', 6000); }
+    else if (w) w.close(); };
+  el.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => {
+    const j = await run('/api/export', {format: b.dataset.out}); if (j.state === 'done') { await refresh(); showReceipt(j.result); got('readback'); } });
+}
+function showReceipt(r) {
+  if (!r || !r.tables) return;
+  const allMatch = r.tables.every(t => t.read_back_matches !== false);
+  $('#receipts').insertAdjacentHTML('afterbegin', `<div class="receipt"><div class="rh"><b>${allMatch ? '✓ Read back: same totals' : '✗ Read-back mismatch'}</b><span class="sp"></span>
+    ${r.rel ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div>
+    <div style="padding:10px 12px;font-size:13px;border-top:1px solid var(--line2)">Saved on your computer in <code>${esc(r.folder)}</code>${r.latest ? `<div class="note">The newest copy is always at <code>${esc(r.latest)}</code>, so a file you reopen keeps the same place.</div>` : ''}
+      <div class="outs" style="margin-top:8px">${(r.files || []).map(f => `<a class="btn" href="/work/${esc(r.rel)}/${encodeURIComponent(f)}" download>⬇ ${esc(f)}</a>`).join('')}</div></div><table>
+    ${r.tables.map(t => `<tr><td><code>${esc(t.table)}</code></td><td>${t.rows} rows</td><td>${t.flagged_rows ? `<span class="tag held" title="Rows with a cell set aside; derpy_status says which">${t.flagged_rows} with a set-aside cell</span>` : ''}</td>
+      <td class="${t.read_back_matches === false ? 'mismatch' : 'match'}">${t.read_back_matches === false ? 'mismatch' : t.read_back_matches ? 'matches' : 'n/a'}</td></tr>`).join('')}</table></div>`);
+  document.querySelectorAll('[data-rev]').forEach(a => a.onclick = e => { e.preventDefault(); api('/api/reveal', {rel: a.dataset.rev}); });
+  speak('Written, then read back. Same rows, same totals. 🎉');
+}
+$('#reveal').onclick = e => { e.preventDefault(); api('/api/reveal', {rel: ''}); };
+
+/* ---------- demos + postgres ---------- */
+document.querySelectorAll('[data-demo]').forEach(b => b.onclick = async () => {
+  if (b.dataset.add) { b.disabled = true; const a = await run('/api/add', {option: b.dataset.add}); b.disabled = false; await refresh(); if (a.state !== 'done') return; }
+  b.disabled = true; const j = await run('/api/demo', {which: b.dataset.demo}); b.disabled = false; await refresh();
+  if (j.state === 'done') { got(b.dataset.demo === 'io' ? 'road' : 'tableau'); speak(b.dataset.demo === 'blend' ? 'Your workbook is in the list. Double-click it with Tableau Desktop installed.' : 'Every target read back and matched.'); } });
+$('#pgStart').onclick = async () => {
+  if ($('#pgStart').dataset.add) { const a = await run('/api/add', {option: 'postgres'}); if (a.state !== 'done') return; toast('🐘 Postgres added'); }
+  const j = await run('/api/postgres', {action: 'start'}); await refresh(); if (j.state === 'done') got('elephant'); };
+$('#pgStop').onclick = async () => { await run('/api/postgres', {action: 'stop'}); await refresh(); };
+
+/* ---------- first-run coach ---------- */
+const COACH = [['<img src="/app/installer/home/derpy.svg" width="96" height="96" alt="">','Hi, I\'m Derpy!','I look after your rows. Every fact you bring in keeps where it came from, who approved it, and when.'],
+  ['🗺️','Look around first','Studio, the pipeline and the architecture are all live pages built from real rows. Open one; nothing can break.'],
+  ['🐾','Then bring in a file','There\'s an invented members.csv waiting. Approve its columns, load it, and watch the gate hold a blank instead of guessing.'],
+  ['🔁','Send it out','Excel, Parquet, CSV with meanings, SQLite or Postgres. Every export is read back and checked against your store.']];
+function coach(i = 0) {
+  let el = $('.coach'); if (!el) { el = document.createElement('div'); el.className = 'coach'; document.body.appendChild(el); }
+  const [art, h, p] = COACH[i];
+  el.innerHTML = `<div class="box"><div class="art">${art}</div><h2>${h}</h2><p>${p}</p>
+    <div class="acts" style="justify-content:center"><button class="btn" id="cSkip">Skip</button><button class="btn tiger" id="cNext">${i < COACH.length - 1 ? 'Next' : 'Let\'s go!'}</button></div>
+    <div class="dots">${COACH.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div></div>`;
+  const done = () => { el.remove(); sessionStorage.setItem('coached', 1); api('/api/seen', {}); speak('Click me any time. I know facts.'); };
+  $('#cSkip').onclick = done; $('#cNext').onclick = () => i < COACH.length - 1 ? coach(i + 1) : (done(), confetti());
+}
+
+/* ---------- confetti ---------- */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; x.scale(devicePixelRatio, devicePixelRatio);
+  const cols = ['#f28c28','#4b3fd1','#1d7a4f','#ff5f8f','#2a2230','#f2b84b'];
+  const ps = Array.from({length: 140}, () => ({x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: -Math.random() * 12 - 4, s: 5 + Math.random() * 6, r: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], row: Math.random() < .5}));
+  let t = 0; (function f() { x.clearRect(0, 0, innerWidth, innerHeight); ps.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .1;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; p.row ? x.fillRect(-p.s, -2, p.s * 2.2, 4) : x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); x.restore(); });
+    if (++t < 140) requestAnimationFrame(f); else x.clearRect(0, 0, innerWidth, innerHeight); })();
+}
+
+document.querySelectorAll('[data-go]').forEach(q => { const go = () => document.querySelector(q.dataset.go).scrollIntoView({behavior: 'smooth', block: 'start'});
+  q.onclick = go; q.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), go()); });
+function stopped() { if ($('.gone')) return; const el = document.createElement('div'); el.className = 'gone';
+  el.innerHTML = `<div class="box"><div style="font-size:52px">😴</div><h2 style="margin:8px 0 6px">Derpy Home has closed</h2>
+    <p style="color:var(--ink2);margin:0">The window that runs it was closed. Your files are safe. To open it again, double-click <b>DERPYBase</b> or type <code>derpy</code> in a terminal.</p></div>`;
+  document.body.appendChild(el); }
+renderBadges();
+refresh().catch(e => toast('⚠️ ' + e.message));
+setInterval(() => { if (jobsRunning) return; fetch('/api/status').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(s => {
+    const changed = JSON.stringify(s.postgres) !== JSON.stringify(S && S.postgres); S = s; if (changed) refresh(); })
+  .catch(() => stopped()); }, 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,asset|glossary|domain|person|issue|request|comment,,governance
+name,Display name,text,,,,governance
+asset_type,Kind of data asset,code,,Database|Schema|Table|View|Column|Report|Dashboard|Pipeline|Data product,,governance
+system,System the asset lives in,code,,warehouse|lakehouse|bi|crm-app|claims-app|orchestrator,,governance
+description,Business description of the asset,text,,,not documented,steward
+data_type,Physical data type of a column,text,,,not scanned,engineering
+row_count,Rows at last scan,integer,,,not scanned,engineering
+quality_score,Data quality score from the quality monitor (0-100),integer,,,not measured,engineering
+owner,Accountable data owner (a person id),text,,,unowned,governance
+steward,Data steward responsible for meaning and quality (a person id),text,,,no steward,governance
+classification,Information security classification,code,,Public|Internal|Confidential|Restricted,not classified,governance
+pii,Whether the data holds personal information,code,,Yes|No,not assessed,steward
+pii_category,Kind of personal information,code,,Name|Email|Phone|Address|Birth date|Government ID|Financial|Health,none,steward
+status,Where a record stands in its lifecycle,code,,Candidate|Under review|Certified|Deprecated|Draft|Approved|Retired|Open|In progress|Resolved|Requested|Granted|Denied|Revoked,,steward
+certified_by,Person who certified the asset (a person id),text,,,not certified,steward
+certified_on,Date of certification,date,,,not certified,steward
+review_due,Date the certification must be reviewed again,date,,,no review scheduled,steward
+deprecation_reason,Why the asset is deprecated,text,,,not deprecated,owner
+replaced_by,Asset or term that replaces this one (an entity id),text,,,no replacement,owner
+tags,Free tags separated by semicolons,text,,,no tags,steward
+definition,Business definition of a glossary term,text,,,not defined,steward
+acronym,Short form of a glossary term,text,,,no acronym,steward
+approver,Person approving (a person id),text,,,not approved,governance
+lead,Domain lead (a person id),text,,,no lead,governance
+role,Person's governance role,code,,Governance lead|Data owner|Data steward|Data engineer|Analyst,,governance
+email,Work email,text,,,,governance
+severity,Severity of a data quality issue,code,,Critical|Major|Minor,,steward
+assignee,Person working an issue (a person id),text,,,unassigned,steward
+resolution,How an issue was resolved,text,,,not resolved,steward
+opened,Date an issue was raised,date,,,,steward
+requester,Person asking for access (a person id),text,,,,governance
+justification,Business reason for an access request,text,,,no justification,governance
+expires,Date granted access ends,date,,,no expiry,governance
+decision_note,Why a request was decided the way it was,text,,,no note,governance
+body,Comment text,text,,,,steward
+author,Person who wrote a comment (a person id),text,,,,steward
+created_by,Person who registered the record (a person id),text,,,,governance

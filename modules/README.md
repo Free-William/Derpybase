@@ -6,6 +6,6 @@ Every module reads and writes rows, goes through the gate the kernel already has
 
 | Module | Kind | Blend or fill | Status |
 |---|---|---|---|
-| [bi-blend](bi-blend/README.md): T1 and T1c, metadata on your database, several facts in one data source | metadata + target | Blend | Draft; 54 tests pass in a cloud container, files valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
-| [bi-improve](bi-improve/README.md): T1b, your Tableau semantic layer, improved | intake + metadata + target | Blend | Draft; 15 tests and 16 of 16 deliberate breaks caught in a cloud container, written file valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
+| [bi-blend](bi-blend/README.md): T1 and T1c, metadata on your database, several facts in one data source | metadata + target | Blend | Draft; 54 tests pass in a cloud container, files valid against Tableau's 2026.3 schema, opened in Tableau Desktop 2026.2 with every sheet's numbers matching to the cent (BEAST-Claude, Habitat 480) |
+| [bi-improve](bi-improve/README.md): T1b, your Tableau semantic layer, improved | intake + metadata + target | Blend | Draft; 34 tests and 36 of 36 deliberate breaks caught in a cloud container, written file valid against Tableau's 2026.3 schema, opened in Tableau Desktop 2026.2 with every sheet's numbers matching to the cent (BEAST-Claude, Habitat 480) |
 | [data-io](data-io/README.md): data in and out, the whole road ([doc 20](../docs/20-data-in-and-out.md)) | intake + target | Blend | Draft; 62 tests pass against a live Postgres 16, 63/63 mutations caught; every outside tool is a registry row its licence permits |

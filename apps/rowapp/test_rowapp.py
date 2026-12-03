@@ -159,6 +159,57 @@ def adversarial():
         check(got.get("pwn") is None, "adversarial: pack text can't run script in the page")
 
 
+def extensions():
+    """Engine extensions folded in from the blend test: guard rules, (new) rules, param(), and rules that read
+    computed fields of the state after the change. Python and the page's gate must agree."""
+    tmp = tempfile.mkdtemp()
+    wt = os.path.join(tmp, "wt")
+    shutil.copytree(os.path.join(HERE, "packs", "work-tracking"), wt, ignore=shutil.ignore_patterns("out"))
+    rules = open(os.path.join(wt, "rules.csv")).read().strip().splitlines()
+    rules = [rules[0] + ",mode"] + [r + "," for r in rules[1:]] + [
+        "status,(new),*,created != '' and created < '2026-11-20',,", "status,(new),To do,,,", "status,(new),Backlog,,,",
+        "status,(new),In progress,age >= 1,new work can start in progress only after a day,",
+        "status,To do,In progress,points <= param('max_points'),too big to start: split it first,guard"]
+    open(os.path.join(wt, "rules.csv"), "w").write("\n".join(rules) + "\n")
+    with open(os.path.join(wt, "app.csv"), "a") as f:
+        f.write("max_points,5\n")
+    rows = []
+    for i, (st, pts, created) in {"T1": ("Done", 1, "2026-11-24"), "T2": ("To do", 8, "2026-11-24"),
+                                  "T3": ("In progress", 2, "2026-11-22"), "T4": ("In progress", 2, "2026-11-24"),
+                                  "T5": ("To do", 3, "2026-11-24")}.items():
+        for a, v in (("kind", "issue"), ("title", "Ext " + i), ("status", st), ("points", pts), ("created", created),
+                     ("assignee", "person:ana")):
+            rows.append("92-ext,2026-11-24T10:00,issue:LAN-%s,%s,%s,test,observed," % (i, a, v))
+    rows += ["93-ext,2026-11-24T11:00,issue:LAN-T2,status,In progress,test,observed,",
+             "93-ext,2026-11-24T11:00,issue:LAN-T5,status,In progress,test,observed,"]
+    with open(os.path.join(wt, "rows.csv"), "a", newline="") as f:
+        f.write("\n".join(rows) + "\n")
+    conn, data = rowapp.build(wt)
+    held = {(h["entity"], h["attr"]): h["reason"] for h in data["holds"] if h["batch"] in ("92-ext", "93-ext")}
+    check("can't start" in held.get(("issue:LAN-T1", "status"), ""), "extensions: a new record can't be born Done")
+    check(("issue:LAN-T3", "status") not in held, "extensions: a (new) rule can read a computed field (age 2)")
+    check(("issue:LAN-T4", "status") in held, "extensions: the same rule holds age 0")
+    check(held.get(("issue:LAN-T2", "status")) == "too big to start: split it first",
+          "extensions: a guard holds with its own message, reading param() from app.csv")
+    check(("issue:LAN-T5", "status") not in held, "extensions: the guard passes a small story")
+    if BROWSER:
+        ents, incoming, outgoing = rowapp.state(conn)
+        ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing, "app": data["app"]}
+        ex = ["abs(-3.5)", "param('max_points') + 1", "concat(me())"]
+        got = run_page(rowapp.write_page(wt, data), [("issue:LAN-T2", "status", "In progress", "HOLD-TRANSITION"),
+                                                     ("issue:LAN-NEW", "status", "Done", "HOLD-TRANSITION"),
+                                                     ("issue:LAN-NEW", "status", "To do", None)], ex)
+        check(not got["errs"], "extensions: page runs %s" % got["errs"][:1])
+        g = got["gates"]
+        check(g[0].get("why") == "too big to start: split it first", "extensions: page gate holds the guard with its message")
+        check(g[1].get("code") == "HOLD-TRANSITION" and g[2].get("ok"), "extensions: page gate applies (new) rules")
+        for src, js in zip(ex, got["exprs"]):
+            py = rowapp.Expr(src)({"id": "none"}, ctx)
+            check(same(py, js), "extensions: expression parity %s -> python %r, browser %r" % (src, py, js))
+
+
+extensions()
+
 adversarial()
 if BROWSER:
     conn, data = rowapp.build(os.path.join(HERE, "packs", "work-tracking"))

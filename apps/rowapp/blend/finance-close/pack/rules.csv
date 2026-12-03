@@ -1,0 +1,46 @@
+attr,from,to,requires,message,mode
+status,(new),Not started,kind == 'recon',a new reconciliation starts as Not started,
+status,(new),Draft,kind == 'journal',a new journal starts as Draft,
+status,(new),To do,kind == 'task',a new task starts as To do,
+status,(new),Open,kind == 'period' or kind == 'item',a new period or reconciling item starts Open,
+status,(new),Unmatched,kind == 'txn',a new transaction starts Unmatched,
+status,*,*,period_locked == '',the period is locked; the controller must reopen it first,guard
+status,Not started,In preparation,,,
+status,Not started,In preparation,preparer != '',assign a preparer first,guard
+status,In preparation,Prepared,,,
+status,In preparation,Prepared,gl_balance != '' and sub_balance != '',pull both the GL and the supporting balance first,guard
+status,In preparation,Prepared,abs(unexplained) <= param('tolerance') or explanation != '',the unexplained difference is over tolerance; add reconciling items or an explanation,guard
+status,In preparation,Prepared,risk != 'High' or support != '',a high-risk account needs supporting documents attached,guard
+status,In preparation,Prepared,flux_flag == '' or flux_explanation != '',the balance moved past the flux threshold; add flux commentary,guard
+status,Prepared,In preparation,,,
+status,Prepared,Reviewed,,,
+status,Prepared,Reviewed,reviewer != '' and reviewer != preparer,the reviewer can't be the preparer,guard
+status,Reviewed,In preparation,,,
+status,Reviewed,Approved,,,
+status,Reviewed,Approved,approver != '' and approver != preparer and approver != reviewer,the approver must be a third person,guard
+status,Reviewed,Approved,"get(approver, 'role') == 'Controller' or get(approver, 'role') == 'Assistant controller'",only a controller or assistant controller can approve a reconciliation,guard
+status,Approved,In preparation,,,
+status,Draft,Submitted,,,
+status,Draft,Submitted,amount != '' and num(amount) != 0 and memo != '',a journal needs a non-zero amount and a memo,guard
+status,Draft,Submitted,debit_account != '' and credit_account != '' and debit_account != credit_account,debit and credit must be two different accounts,guard
+status,Submitted,Posted,,,
+status,Submitted,Posted,approver != '' and approver != created_by,a journal can't be posted by the person who created it,guard
+status,Submitted,Posted,"abs(num(amount)) < param('approval_limit') or get(approver, 'role') == 'Controller'",a journal at or over the approval limit needs the controller,guard
+status,Submitted,Rejected,,,
+status,Rejected,Draft,,,
+status,To do,In progress,,,
+status,To do,In progress,owner != '',assign an owner first,guard
+status,In progress,To do,,,
+status,In progress,Done,,,
+status,In progress,Done,blocked == '',finish the task it depends on first,guard
+status,Done,In progress,,,
+status,Open,Locked,kind == 'period',,
+status,Open,Locked,recons_open == 0,every reconciliation must be approved before the period locks,guard
+status,Open,Locked,journals_pending == 0,no journal may be left in Draft or Submitted,guard
+status,Open,Locked,tasks_open == 0,every close task must be done,guard
+status,Open,Locked,"get(locked_by, 'role') == 'Controller'",only the controller can lock a period,guard
+status,Locked,Open,reopen_reason != '',reopening a locked period needs a reason,
+status,Open,Cleared,kind == 'item',,
+status,Cleared,Open,kind == 'item',,
+status,Unmatched,Matched,match_group != '',a match needs a match group,
+status,Matched,Unmatched,match_group == '',unmatching clears the match group,

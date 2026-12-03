@@ -228,7 +228,7 @@ function renderSide(){
   const t = T();
   const drafts = t.cols.filter(isDraft);
   $('#side').innerHTML = `<h2>Held, not guessed</h2>${t.holds.length ? t.holds.slice(0, 40).map(x => `<div class="hold"><b>${esc(x.col)}</b> in row ${esc(x.id)} · <code>${esc(x.code)}</code><br><span class="small">${esc(HOLD_WORDS[x.code] || 'held by the gate')}${x.value ? ` · sent: “${esc(x.value)}”` : ''}</span></div>`).join('') : '<div class="small">Nothing held: every cell went in.</div>'}
-    <h2>Meanings still in draft</h2>${drafts.length ? `<div class="small">${drafts.map(c => esc(c.name)).join(', ')}: these still say what the column was called, not what it means. Improve them in Derpy Home, then rebuild this page.</div>` : '<div class="small">Every column has its own meaning.</div>'}
+    <h2>Meanings still in draft</h2>${drafts.length ? `<div class="small">${drafts.map(c => esc(c.name)).join(', ')}: these still say what the column was called, not what it means. Improve them in Derpy Home, then click “See your data in Studio” again (or rerun store_studio.py).</div>` : '<div class="small">Every column has its own meaning.</div>'}
     <h2>About this page</h2><div class="small">Built from your DERPYBase store <b>${esc(D.store)}</b> at ${esc(D.built_at)}. Numbers use approved values only; a held cell is counted and left out, never filled in. The planner above matches your words to your column names, with no AI model and nothing sent anywhere. The full Studio, with two semantic layers, Power BI and Tableau export and the AI pointer, runs on the invented demo data for now.</div>`;
 }
 function renderWelcome(){

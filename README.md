@@ -201,7 +201,15 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
-Nobody grades their own homework. Every decision goes to validators from another model family, and the agent who wrote it never freezes it. [The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
+**How the team works, and why it could go fast.** The weeks of play built the habits the last four days needed:
+
+- **Nobody grades their own homework.** Answer keys are written by someone else and sealed by hash before anyone builds, and the agent who wrote a decision never freezes it; validators from other model families do.
+- **Overlapping checkers from different families.** One who starts from scratch is paired with one who knows the history (piece 4 above shows how).
+- **Every check must fail once,** on a deliberate mistake, before it counts.
+- **Done means opened in the real tool,** with every checked value matching.
+- **Holds are answers, and play is protected.**
+
+[The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
 
 ## What's in the box
 

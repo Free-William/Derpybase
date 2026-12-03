@@ -31,7 +31,7 @@
 ```
 0f1fcef4cd2ddc8374adbecf74c64d69f6adc98900778885a4f69274f0691313  AGENTS.md
 543e15f7568a102c6eabdb7e4ea68523ac0f923de581c038a012057c4788f39f  README.md
-feddd51b88e2b9e25b38a7a4b4460ea908b85504681d17046aa9778677339a39  docs/12-studio-in-depth.md
+feddd51b88e2b9e25b38a7a4b4460ea908b85504681d17046aa9778677339a39  docs/24-studio-in-depth.md
 7ea29f353b007646ab50056af26940d67b35e946832f4bbba3e27190fc73916a  DERPYBASE-IN-BRIEF.md
 0cb24715d53d202b626beb1958f692a97252a7561b1a900edc8d430c44119185  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
@@ -101,11 +101,11 @@ A Universal Data Curation System for people and AIs: a way of keeping informatio
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
 
 - the [reference kernel](kernel/README.md), which enforces the gate in code;
-- [DERPYBase Studio](docs/12-studio-in-depth.md), a semantic layer and its interface, with the whole road from file to dashboard;
+- [DERPYBase Studio](docs/24-studio-in-depth.md), a semantic layer and its interface, with the whole road from file to dashboard;
 - Studio's [Power BI and Tableau round trip](docs/14-studio-bi-roundtrip.md) and the [Tableau modules](modules/README.md), opened in the real desktop tools on invented data with every checked value matching;
 - [data in and out](docs/20-data-in-and-out.md), import and export modules that wrap existing tools;
 - [apps made of rows](apps/rowapp/README.md), six first-pass apps of about 50 lines of CSV each on one shared engine;
-- worked examples beyond healthcare: [Campaign Studio](docs/15-studio-campaign.md) and [Patient journeys](docs/18-patient-journeys.md).
+- worked examples beyond healthcare: [Campaign Studio](docs/25-studio-campaign.md) and [Patient journeys](docs/27-patient-journeys.md).
 
 ## How to help a person
 
@@ -203,13 +203,13 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
 
-*Studio planned this from the words and the dictionary, live, without a language model: a word it can't match is named, never guessed. Every number is computed live from the store. [More of Studio](docs/12-studio-in-depth.md).*
+*Studio planned this from the words and the dictionary, live, without a language model: a word it can't match is named, never guessed. Every number is computed live from the store. [More of Studio](docs/24-studio-in-depth.md).*
 
 **It goes beyond dashboards, too.** Patient journeys is a new Studio viz type: one dot per person, moving through a process map. Here it plays a week at an emergency department on the calendar clock, with nights darkening the map and the ER's daily tide on the strip below. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots, and patients who come back after an early step-down show as dashed loops.
 
 ![Patient journeys on the calendar week. Dots flow from home through four ways in (ambulance, walk-in, urgent care, clinic appointment) into the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home. The clock runs Monday to Sunday; the map darkens at night, dashed coral loops count the patients who came back, KPI tiles track the ER census, beds, returns and allowed cost, and a strip below draws the ER's daily tide. It ends on two heat strips of the week, hour by hour.](docs/images/patient-journeys-week.gif)
 
-*1,414 patients from one week, each followed for 30 days. [Open it, or read how it works](docs/18-patient-journeys.md).*
+*1,414 patients from one week, each followed for 30 days. [Open it, or read how it works](docs/27-patient-journeys.md).*
 
 ### 3. Modules: many doorways, one store
 
@@ -269,20 +269,20 @@ Pick a [starter](starters/README.md) and try its small example in a table. Use t
 
 ### Studio, in more depth
 
-[DERPYBase Studio in depth](docs/12-studio-in-depth.md) has the rest of the tour, with every clip:
+[DERPYBase Studio in depth](docs/24-studio-in-depth.md) has the rest of the tour, with every clip:
 
-- **[The road in three pictures](docs/12-studio-in-depth.md#the-road-in-three-pictures):** one kernel run, from 4 files to 983 store rows with two clocks, 185 links and 201 wiki pages, and one row traced end to end.
-- **[Staging and Curate](docs/12-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided):** every source column wired to its dictionary key, suggested mappings for a dropped file, and choices that re-run the gate.
-- **[The semantic layer up close](docs/12-studio-in-depth.md#studio-in-depth):** hover links, the AI building a dashboard, a Sankey you scroll through time, and tooltips that know what each field means.
-- **[The hybrid layer, animated](docs/12-studio-in-depth.md#the-hybrid-semantic-layer-animated):** the tall side finds who, and the star counts how much.
-- **[Power BI and Tableau files](docs/12-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it):** export, import, and what survives the trip.
-- **[Campaign Studio](docs/12-studio-in-depth.md#same-foundation-another-world):** the same foundation for a tabletop campaign.
+- **[The road in three pictures](docs/24-studio-in-depth.md#the-road-in-three-pictures):** one kernel run, from 4 files to 983 store rows with two clocks, 185 links and 201 wiki pages, and one row traced end to end.
+- **[Staging and Curate](docs/24-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided):** every source column wired to its dictionary key, suggested mappings for a dropped file, and choices that re-run the gate.
+- **[The semantic layer up close](docs/24-studio-in-depth.md#studio-in-depth):** hover links, the AI building a dashboard, a Sankey you scroll through time, and tooltips that know what each field means.
+- **[The hybrid layer, animated](docs/24-studio-in-depth.md#the-hybrid-semantic-layer-animated):** the tall side finds who, and the star counts how much.
+- **[Power BI and Tableau files](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it):** export, import, and what survives the trip.
+- **[Campaign Studio](docs/24-studio-in-depth.md#same-foundation-another-world):** the same foundation for a tabletop campaign.
 
 | Curate: the AI works the hold queue | See what survives, before you export |
 |---|---|
-| [![Studio's Curate tab: the purple AI pointer reads each hold, opens its chain, flips the choice card that releases it and adds a proposed decision row, from 10 holds to none.](docs/images/pipeline-motion-curate-ai.gif)](docs/12-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided) | [![Studio's export panel: picking Power BI or Tableau shows which of Studio's cues are kept, changed or lost.](docs/images/flex-motion-what-survives.gif)](docs/12-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it) |
+| [![Studio's Curate tab: the purple AI pointer reads each hold, opens its chain, flips the choice card that releases it and adds a proposed decision row, from 10 holds to none.](docs/images/pipeline-motion-curate-ai.gif)](docs/24-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided) | [![Studio's export panel: picking Power BI or Tableau shows which of Studio's cues are kept, changed or lost.](docs/images/flex-motion-what-survives.gif)](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it) |
 
-**Native evidence so far.** With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The Tableau modules (T1, T1b, T1c: [our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals. [Details](docs/12-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it).
+**Native evidence so far.** With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The Tableau modules (T1, T1b, T1c: [our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals. [Details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it).
 
 ## Try this in a minute
 
@@ -303,10 +303,10 @@ Try the same move with a deck after a rule change, a campaign rumour after a ses
 | You are... | Go to | Time |
 |---|---|---|
 | Curious | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules and ways to start with your own information | 10 min |
-| Wanting to **see Studio up close** | [DERPYBase Studio in depth](docs/12-studio-in-depth.md): the road from file to dashboard, staging and curation, the semantic layer, and the Power BI and Tableau files, with every clip | 15 min |
+| Wanting to **see Studio up close** | [DERPYBase Studio in depth](docs/24-studio-in-depth.md): the road from file to dashboard, staging and curation, the semantic layer, and the Power BI and Tableau files, with every clip | 15 min |
 | Wanting to **run something** | [The reference kernel](kernel/README.md): about 550 lines of Python, 100 witness checks, and the five-row example through a real gate | 10 min |
 | Wanting it **on your own database and BI tools** | [Modules](modules/README.md): our semantic layer on your Postgres, published live to Tableau, plus import and export ([the roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md)) | 15 min |
-| Wanting **the whole architecture in one picture** | [The hourglass and the tower](docs/17-the-whole-architecture.md), then [every row, drawn as itself](docs/18-every-row.md) | 10 min |
+| Wanting **the whole architecture in one picture** | [The hourglass and the tower](docs/17-the-whole-architecture.md), then [every row, drawn as itself](docs/26-every-row.md) | 10 min |
 | Wondering **which apps are really just rows** | [Apps made of rows](apps/rowapp/README.md): one engine and six small apps, each a folder of CSV, with a plain-prompt build beside them | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try a small example** | [Starters](starters/README.md): pick a doorway such as a field journal, a campaign wiki, a guest list or a messy spreadsheet. Work through it yourself or use the optional prompt | 5 min |
@@ -414,9 +414,9 @@ project/                   the project itself as rows: a generated status page, 
 **DERPYBase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYBase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md).
 
 
-<!-- FILE: docs/12-studio-in-depth.md -->
+<!-- FILE: docs/24-studio-in-depth.md -->
 
-## File: `docs/12-studio-in-depth.md`
+## File: `docs/24-studio-in-depth.md`
 
 # DERPYBase Studio in depth
 
@@ -703,7 +703,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 ## Where to go next
 
 - **Try it:** [`starters/`](starters/README.md). Pick a doorway or invent one.
-- **See what's built on it:** [DERPYBase Studio in depth](docs/12-studio-in-depth.md), the [Tableau modules](modules/README.md), [apps made of rows](apps/rowapp/README.md) and the [reference kernel](kernel/README.md). [STATUS.md](STATUS.md) has the evidence for each.
+- **See what's built on it:** [DERPYBase Studio in depth](docs/24-studio-in-depth.md), the [Tableau modules](modules/README.md), [apps made of rows](apps/rowapp/README.md) and the [reference kernel](kernel/README.md). [STATUS.md](STATUS.md) has the evidence for each.
 - **See it under pressure:** [the healthcare flagship test](starters/healthcare-flagship.md).
 - **Read the whole design:** [the spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Part 0.1 tells you which sections you need.
 - **See how the team works:** [docs/03-how-we-work.md](docs/03-how-we-work.md).
@@ -743,8 +743,8 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Studio's Power BI and Tableau round trip ([doc 14](docs/14-studio-bi-roundtrip.md)) | **Opened and read in the target tools, on invented data** | 36 tests pass (4 skip without the optional .NET and schema validators). **Native runs by BEAST-Claude:** round one, Power BI 2.160 opened it and Tableau refused it (434, 441); round two passed the fixture in both and found two faults (447), fixed in `c077eea`; round three passed in Power BI Desktop 2.160 and Tableau Desktop 2026.2 (449) and Tableau 2026.3 (450), every value checked matching. One open wrinkle: a fresh copy's first Power BI refresh once stopped on a Calendar error and worked on retry. Not yet verified: audience filtering, interactions, and edits coming back as proposals. **The Sankey flex** (`kernel/bi_flex.py`, 7 tests): in Desktop the Power BI Sankey draws and moves, and the Tableau sheet stayed blank (457). Both are addressed in code (2026-12-03): Power BI's blank heights now write 0, and the Tableau workbook drops the geographic-role trap and shows the page player; a Desktop re-run, with a six-variant diagnostic kit, is next. |
 | BI modules: T1, T1b and T1c ([doc 19](docs/19-bi-modules.md), [`modules/`](modules/README.md)) | **Opened and read in Tableau Desktop 2026.2, on an invented warehouse** | T1 puts DERPYBase metadata on your Postgres and publishes it live to Tableau; T1b improves a team's existing Tableau data source in place; T1c puts several facts in one data source so PMPM travels. 54 and 34 tests pass, including the live-Postgres ones (2026-12-03). **Native run (BEAST-Claude, Habitat 480):** every sheet's numbers match to the cent in all three; Replace Data Source keeps the team's sheets working. Found: folders sort A to Z, drill paths don't land in folders, the data pane defaults to grouping by table, and Desktop needs the PostgreSQL JDBC driver; T1b's expected text for one description is wrong. Site publishing hasn't been tried. |
 | Data in and out ([doc 20](docs/20-data-in-and-out.md), [`modules/data-io/`](modules/data-io/README.md)) | **Built and run by its authors** | Import and export modules that wrap existing tools, each a registry row its licence permits. 65 tests pass against a live Postgres 16 (2026-12-03; 9 skip without DuckDB and pyarrow), and 68 of 68 deliberate mutations are caught. Not reviewed by another family. |
-| Campaign Studio ([doc 15](docs/15-studio-campaign.md), [`semantic-layer/campaign/`](semantic-layer/campaign/README.md)) | **Built; second worked example** | A level-up advisor on the same foundation: campaign history plus SRD 5.2.1 rules in one semantic layer, picks that reach the character sheet through the kernel's gate. 20 tests pass (2026-12-03). Not reviewed by another family. |
-| Patient journeys ([doc 18](docs/18-patient-journeys.md)) | **Built, on synthetic data** | A DotFlow viz type: one dot per person through a process map, on 1,414 invented patients. 17 tests pass. The patterns come from the generator's assumptions, not from care. |
+| Campaign Studio ([doc 15](docs/25-studio-campaign.md), [`semantic-layer/campaign/`](semantic-layer/campaign/README.md)) | **Built; second worked example** | A level-up advisor on the same foundation: campaign history plus SRD 5.2.1 rules in one semantic layer, picks that reach the character sheet through the kernel's gate. 20 tests pass (2026-12-03). Not reviewed by another family. |
+| Patient journeys ([doc 18](docs/27-patient-journeys.md)) | **Built, on synthetic data** | A DotFlow viz type: one dot per person through a process map, on 1,414 invented patients. 17 tests pass. The patterns come from the generator's assumptions, not from care. |
 | Architecture pictures ([doc 17](docs/17-the-whole-architecture.md)) | **Built, from one kernel run** | The hourglass and the tall-table tower; every count comes from one run of the reference kernel on the frozen Stage A inputs (22,388 intake rows, 21,897 store rows, reproduced on 2026-12-02). 12 bridge tests pass. Not the flagship build. |
 | Pinwheel Bench ([doc 15](docs/15-pinwheel-bench.md), [`bench/`](bench/README.md)) | **Proposed; harness built and run by the steward; no agent run, no results** | Drafted 2026-11-30 at our human's request. 53 witness checks pass on an invented miniature key, and a 12-way mutation pass on the scorer is fully caught; not reviewed. It opened no sealed file. v1 can freeze only after stage-A reconciliation is published. |
 | Apps made of rows ([`apps/rowapp/`](apps/rowapp/README.md)) | **Built; six first-pass apps on invented data** | One engine and six packs (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), each a folder of CSV rows through the kernel's gate, with a plain-prompt baseline beside them. Its 111 checks pass, including the page gate matching the kernel's type checks and the drawn rules map matching the store's history (2026-12-03; [doc 23](docs/23-drawn-from-rows.md)). Not reviewed by another family. |

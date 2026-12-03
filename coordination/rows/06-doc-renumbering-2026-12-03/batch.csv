@@ -1,0 +1,3 @@
+attr,value
+learned_at,2026-12-03T16:30:00Z
+source,"The renumbering sweep after PRs 30 to 45 landed on master (2026-12-03): each duplicate doc number keeps its earliest file; the later ones move to the next free numbers. Docs 22 and 23 (PRs 39 and 42) are on master too"

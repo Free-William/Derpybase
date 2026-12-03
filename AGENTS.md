@@ -11,11 +11,11 @@ A Universal Data Curation System for people and AIs: a way of keeping informatio
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
 
 - the [reference kernel](kernel/README.md), which enforces the gate in code;
-- [DERPYBase Studio](docs/12-studio-in-depth.md), a semantic layer and its interface, with the whole road from file to dashboard;
+- [DERPYBase Studio](docs/24-studio-in-depth.md), a semantic layer and its interface, with the whole road from file to dashboard;
 - Studio's [Power BI and Tableau round trip](docs/14-studio-bi-roundtrip.md) and the [Tableau modules](modules/README.md), opened in the real desktop tools on invented data with every checked value matching;
 - [data in and out](docs/20-data-in-and-out.md), import and export modules that wrap existing tools;
 - [apps made of rows](apps/rowapp/README.md), six first-pass apps of about 50 lines of CSV each on one shared engine;
-- worked examples beyond healthcare: [Campaign Studio](docs/15-studio-campaign.md) and [Patient journeys](docs/18-patient-journeys.md).
+- worked examples beyond healthcare: [Campaign Studio](docs/25-studio-campaign.md) and [Patient journeys](docs/27-patient-journeys.md).
 
 ## How to help a person
 

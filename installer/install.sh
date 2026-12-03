@@ -1,0 +1,238 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase installer for macOS and Linux. No admin rights, no preinstalled Python needed.
+#
+#   curl -fsSL https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.sh | sh
+#
+# Options (after `| sh -s --`):
+#   --yes                 take the defaults, ask nothing
+#   --core                standard library only: skip DuckDB, Arrow, openpyxl and dlt
+#   --with postgres       add a private local PostgreSQL (pgserver, Apache-2.0; PostgreSQL License inside)
+#   --ref REF             a branch or tag of Free-William/Derpybase (default: master)
+#   --source DIR          install from a folder you already have (a clone or an unzipped bundle)
+#   --no-open             don't open Derpy Home at the end
+# Environment: DERPY_HOME (default ~/.derpybase), DERPY_WORK (default ~/DERPYBase), DERPY_BIN (default ~/.local/bin)
+#
+# What it does, step by step (each step says what it checks):
+#   1. uv        uses yours, or downloads Astral's uv (MIT/Apache-2.0) into DERPY_HOME
+#   2. Python    a private Python 3.12 in DERPY_HOME (yours is left alone)
+#   3. Files     DERPYBase itself into DERPY_HOME/app
+#   4. Packages  what you picked, each one licence-checked against modules/data-io/connectors.csv
+#   5. derpy     a `derpy` command in DERPY_BIN, and your workspace in DERPY_WORK
+# Uninstall any time with `derpy uninstall`. Your workspace stays unless you add --everything.
+set -eu
+
+REPO="Free-William/Derpybase"
+REF="${DERPY_REF:-master}"
+DHOME="${DERPY_HOME:-$HOME/.derpybase}"
+BIN="${DERPY_BIN:-$HOME/.local/bin}"
+WORK="${DERPY_WORK:-$HOME/DERPYBase}"
+SOURCE="${DERPY_SOURCE:-}"
+YES="${DERPY_YES:-}"
+OPEN=1
+CORE=""
+WITH=""
+NOPG=""
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --yes|-y) YES=1 ;;
+    --core) CORE=1 ;;
+    --with) shift; WITH="$WITH $1" ;;
+    --with=*) WITH="$WITH ${1#--with=}" ;;
+    --postgres) WITH="$WITH postgres" ;;
+    --no-postgres) NOPG=1 ;;
+    --ref) shift; REF="$1" ;;
+    --ref=*) REF="${1#--ref=}" ;;
+    --source) shift; SOURCE="$1" ;;
+    --no-open) OPEN="" ;;
+    -h|--help) sed -n '2,25p' "$0" 2>/dev/null || true; exit 0 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  O="$(printf '\033[38;5;208m')"; G="$(printf '\033[32m')"; R="$(printf '\033[31m')"; B="$(printf '\033[1m')"
+  D="$(printf '\033[2m')"; P="$(printf '\033[38;5;99m')"; X="$(printf '\033[0m')"
+else O=""; G=""; R=""; B=""; D=""; P=""; X=""; fi
+
+say()  { printf '%s\n' "$*"; }
+step() { printf '\n%s%s%s %s\n' "$O$B" "$1" "$X" "$2"; }
+ok()   { printf '  %s✓%s %s\n' "$G" "$X" "$*"; }
+note() { printf '  %s%s%s\n' "$D" "$*" "$X"; }
+die()  { printf '\n  %s✗ %s%s\n' "$R" "$*" "$X" >&2; printf '  %sNothing outside %s was changed. Ask for help with the message above.%s\n' "$D" "$DHOME" "$X" >&2; exit 1; }
+
+# A prompt that works under `curl | sh`, where stdin is the script: read from the terminal instead.
+ask() {  # ask "question" default(y/n)
+  if [ -n "$YES" ] || ! [ -r /dev/tty ] || ! (: </dev/tty) 2>/dev/null; then [ "$2" = y ]; return; fi
+  if [ "$2" = y ]; then hint="Y/n"; else hint="y/N"; fi
+  printf '  %s?%s %s [%s] ' "$O" "$X" "$1" "$hint"
+  read -r reply </dev/tty || reply=""
+  case "${reply:-$2}" in y|Y|yes|Yes) return 0 ;; *) return 1 ;; esac
+}
+
+fetch() {  # fetch URL FILE
+  if command -v curl >/dev/null 2>&1; then curl -fsSL --retry 3 "$1" -o "$2"
+  elif command -v wget >/dev/null 2>&1; then wget -q -O "$2" "$1"
+  else die "this installer needs curl or wget"; fi
+}
+
+cat <<EOF
+$O      /\\_/\\
+     ( ${X}o${O}.${X}O${O} )   ${X}${B}DERPYBase installer${X}
+$O      > ${P}^${O} <    ${X}${D}every fact is a row (even the derpy ones)${X}
+$O     /|||||\\
+$X
+  This puts DERPYBase in ${B}$DHOME${X}, your files in ${B}$WORK${X},
+  and a ${B}derpy${X} command in $BIN. No admin rights. Nothing leaves your computer
+  except the downloads listed below.
+EOF
+
+case "$(uname -s)" in
+  Darwin) OS=macOS ;; Linux) OS=Linux ;;
+  MINGW*|MSYS*|CYGWIN*) die "on Windows, use PowerShell: irm https://raw.githubusercontent.com/$REPO/master/installer/install.ps1 | iex" ;;
+  *) OS="$(uname -s)" ;;
+esac
+note "$OS on $(uname -m)"
+
+# ---------------------------------------------------------------------------------- choices
+EXTRAS=""
+if [ -z "$CORE" ]; then
+  if ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt; about 150 MB)?" y; then EXTRAS="everything"; fi
+fi
+case " $WITH " in *" postgres "*) EXTRAS="$EXTRAS postgres" ;; *)
+  if [ -z "$NOPG" ] && ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" n; then EXTRAS="$EXTRAS postgres"; fi ;;
+esac
+for w in $WITH; do case "$w" in postgres|everything) ;; *) die "unknown --with $w (choose: everything, postgres)" ;; esac
+  case " $EXTRAS " in *" $w "*) ;; *) EXTRAS="$EXTRAS $w" ;; esac; done
+EXTRAS="$(echo $EXTRAS)"
+
+mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
+
+# ---------------------------------------------------------------------------------- 1. uv
+step "1." "uv, the Python manager (check: it runs)"
+export UV_CACHE_DIR="$DHOME/cache" UV_PYTHON_INSTALL_DIR="$DHOME/python" UV_NO_CONFIG=1
+UV=""
+if command -v uv >/dev/null 2>&1; then UV="$(command -v uv)"; ok "using your uv: $("$UV" --version)"
+elif [ -x "$DHOME/bin/uv" ]; then UV="$DHOME/bin/uv"; ok "using DERPYBase's uv: $("$UV" --version)"
+else
+  note "downloading uv from astral.sh (MIT or Apache-2.0)"
+  tmp="$(mktemp)"; fetch https://astral.sh/uv/install.sh "$tmp" || die "couldn't download uv (are you online?)"
+  env UV_INSTALL_DIR="$DHOME/bin" UV_NO_MODIFY_PATH=1 INSTALLER_NO_MODIFY_PATH=1 sh "$tmp" >/dev/null 2>&1 \
+    || die "uv's installer failed"
+  rm -f "$tmp"; UV="$DHOME/bin/uv"
+  [ -x "$UV" ] || die "uv didn't land in $DHOME/bin"
+  ok "$("$UV" --version)"
+fi
+
+# ---------------------------------------------------------------------------------- 2. Python
+step "2." "a private Python 3.12 (check: it imports sqlite3)"
+VENV="$DHOME/venv"
+if [ ! -x "$VENV/bin/python" ]; then
+  "$UV" venv --quiet --python 3.12 --managed-python "$VENV" 2>/dev/null \
+    || "$UV" venv --quiet --python 3.12 "$VENV" || die "couldn't set up Python 3.12"
+fi
+PY="$VENV/bin/python"
+"$PY" -c "import sqlite3, sys; assert sys.version_info >= (3, 9)" || die "the Python in $VENV is broken; delete $DHOME and run me again"
+ok "Python $("$PY" -c 'import platform; print(platform.python_version())')"
+
+# ---------------------------------------------------------------------------------- 3. files
+step "3." "DERPYBase's files (check: the kernel and the launcher are there)"
+NEW="$DHOME/app.new"; rm -rf "$NEW"; mkdir -p "$NEW"
+COMMIT=""
+if [ -n "$SOURCE" ]; then
+  [ -f "$SOURCE/installer/derpy.py" ] || die "--source $SOURCE doesn't look like DERPYBase (no installer/derpy.py)"
+  note "copying from $SOURCE"
+  (cd "$SOURCE" && tar cf - --exclude=.git .) | (cd "$NEW" && tar xf -) || die "copy failed"
+  COMMIT="$(git -C "$SOURCE" rev-parse HEAD 2>/dev/null || cat "$SOURCE/installer/COMMIT" 2>/dev/null || true)"
+  REF="${DERPY_REF_LABEL:-local copy}"
+else
+  note "downloading $REPO @ $REF (about 60 MB)"
+  tgz="$DHOME/app.tar.gz"
+  fetch "https://codeload.github.com/$REPO/tar.gz/$REF" "$tgz" || die "couldn't download $REPO @ $REF"
+  tar xzf "$tgz" -C "$NEW" --strip-components=1 || die "the download was damaged; run me again"
+  rm -f "$tgz"
+  COMMIT="$(curl -fsSL "https://api.github.com/repos/$REPO/commits/$REF" 2>/dev/null | sed -n 's/^  "sha": "\([0-9a-f]*\)".*/\1/p' | head -1 || true)"
+fi
+[ -f "$NEW/installer/derpy.py" ] && [ -d "$NEW/kernel" ] || die "the files are incomplete"
+rm -rf "$DHOME/app.old"; [ -d "$DHOME/app" ] && mv "$DHOME/app" "$DHOME/app.old"
+mv "$NEW" "$DHOME/app"; rm -rf "$DHOME/app.old"
+ok "DERPYBase ${COMMIT:+@ $(echo "$COMMIT" | cut -c1-7) }in $DHOME/app"
+
+# ---------------------------------------------------------------------------------- 4. packages
+step "4." "packages: ${EXTRAS:-none, standard library only} (check: every one is licence-cleared)"
+PKGS="$("$PY" "$DHOME/app/installer/extras.py" $EXTRAS)" || die "a package failed the licence check (see above)"
+if [ -n "$PKGS" ]; then
+  note "installing $PKGS"
+  # shellcheck disable=SC2086
+  "$UV" pip install --quiet --python "$PY" $PKGS || die "couldn't install $PKGS"
+  "$PY" "$DHOME/app/installer/extras.py" --verify $EXTRAS || die "a package installed but doesn't import"
+fi
+ok "${EXTRAS:-core} ready"
+
+# ---------------------------------------------------------------------------------- 5. derpy
+step "5." "the derpy command and your workspace (check: derpy doctor)"
+cat > "$BIN/derpy" <<EOF
+#!/bin/sh
+# DERPYBase launcher (made by the installer; derpy uninstall removes it)
+export DERPY_HOME="$DHOME" DERPY_WORK="$WORK" DERPY_BIN="$BIN"
+exec "$PY" "$DHOME/app/installer/derpy.py" "\$@"
+EOF
+chmod +x "$BIN/derpy"
+EXTRAS_JSON="$(printf '%s\n' $EXTRAS | "$PY" -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')"
+DERPY_HOME="$DHOME" "$PY" - "$REF" "$COMMIT" "$EXTRAS_JSON" <<'EOF'
+import json, os, sys, pathlib
+p = pathlib.Path(os.environ["DERPY_HOME"]) / "config.json"
+cfg = json.loads(p.read_text()) if p.exists() else {}
+cfg.update(ref=sys.argv[1], commit=sys.argv[2], extras=json.loads(sys.argv[3]))
+p.write_text(json.dumps(cfg, indent=2, sort_keys=True)); os.chmod(p, 0o600)
+EOF
+"$BIN/derpy" setup >/dev/null || die "derpy setup failed"
+ok "workspace in $WORK"
+
+if [ "$OS" = Linux ] && [ -d "$HOME/.local/share" ]; then
+  mkdir -p "$HOME/.local/share/applications"
+  cat > "$HOME/.local/share/applications/derpybase.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=DERPYBase
+Comment=Derpy Home: every fact is a row
+Exec=$BIN/derpy home
+Icon=$DHOME/app/installer/home/derpy.png
+Terminal=true
+Categories=Development;Database;
+EOF
+  note "added DERPYBase to your applications menu"
+fi
+
+if "$BIN/derpy" doctor >"$DHOME/doctor.txt" 2>&1; then ok "derpy doctor: all good"
+else sed 's/^/    /' "$DHOME/doctor.txt"; die "derpy doctor found a problem"; fi
+
+ONPATH=1
+case ":$PATH:" in *":$BIN:"*) ;; *) ONPATH="" ;; esac
+if [ -z "$ONPATH" ]; then
+  rc=""
+  case "${SHELL:-}" in */zsh) rc="$HOME/.zshrc" ;; */bash) rc="$HOME/.bashrc"; [ "$OS" = macOS ] && rc="$HOME/.bash_profile" ;; *) rc="$HOME/.profile" ;; esac
+  if ! grep -qs "DERPYBase" "$rc" 2>/dev/null; then
+    printf '\n# DERPYBase\nexport PATH="%s:$PATH"\n' "$BIN" >> "$rc"
+    note "added $BIN to your PATH in $rc (new terminals pick it up)"
+  fi
+fi
+
+cat <<EOF
+
+$G$B  All set!$X  ${O}(=^･ω･^)ﾉ$X
+
+  ${B}derpy${X}            open Derpy Home in your browser
+  ${B}derpy doctor${X}     check everything
+  ${B}derpy help${X}       every command
+EOF
+[ -z "$ONPATH" ] && note "In this terminal, run it as $BIN/derpy (or open a new terminal first)."
+
+if [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
+  if ask "Open Derpy Home now?" y; then
+    say ""
+    if (: </dev/tty) 2>/dev/null; then exec "$BIN/derpy" home </dev/tty; else exec "$BIN/derpy" home; fi
+  fi
+fi

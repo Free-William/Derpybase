@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase installer for Windows. No admin rights, no preinstalled Python needed.
+#
+#   irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/install.ps1 | iex
+#
+# Options, when run as a file (powershell -ExecutionPolicy Bypass -File install.ps1 ...), or as environment
+# variables before `irm | iex`:
+#   -Yes            ($env:DERPY_YES=1)        take the defaults, ask nothing
+#   -Core           ($env:DERPY_CORE=1)       standard library only
+#   -With postgres  ($env:DERPY_WITH='postgres')   add a private local PostgreSQL (pgserver, Apache-2.0)
+#   -Ref REF        ($env:DERPY_REF)          a branch or tag (default: master)
+#   -Source DIR     ($env:DERPY_SOURCE)       install from a folder you already have
+#   -NoOpen         ($env:DERPY_NO_OPEN=1)    don't open Derpy Home at the end
+# Folders: $env:DERPY_HOME (default %LOCALAPPDATA%\DERPYBase), $env:DERPY_WORK (default %USERPROFILE%\DERPYBase)
+# Same five steps as install.sh: uv, a private Python 3.12, DERPYBase's files, licence-checked packages, `derpy`.
+param(
+  [switch]$Yes, [switch]$Core, [string[]]$With = @(), [string]$Ref = "", [string]$Source = "", [switch]$NoOpen, [switch]$NoPostgres
+)
+$ErrorActionPreference = "Continue"   # native tools write progress to stderr; every step checks its own result
+$ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is many times faster without the progress bar
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+$Repo  = "Free-William/Derpybase"
+if (-not $Ref)    { $Ref = if ($env:DERPY_REF) { $env:DERPY_REF } else { "master" } }
+if (-not $Source -and $env:DERPY_SOURCE) { $Source = $env:DERPY_SOURCE }
+if ($env:DERPY_YES)     { $Yes = $true }
+if ($env:DERPY_CORE)    { $Core = $true }
+if ($env:DERPY_NO_OPEN) { $NoOpen = $true }
+if ($env:DERPY_WITH)    { $With += $env:DERPY_WITH }
+$With = @($With | ForEach-Object { $_ -split '[ ,]+' } | Where-Object { $_ })
+$DHome = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
+$Work  = if ($env:DERPY_WORK) { $env:DERPY_WORK } else { Join-Path $env:USERPROFILE "DERPYBase" }
+$Bin   = Join-Path $DHome "bin"
+
+function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
+function Step($n, $t) { Write-Host ""; Write-Host "$n " -ForegroundColor DarkYellow -NoNewline; Write-Host $t }
+function Ok($t) { Write-Host "  " -NoNewline; Write-Host ([char]0x2713) -ForegroundColor Green -NoNewline; Write-Host " $t" }
+function Note($t) { Write-Host "  $t" -ForegroundColor DarkGray }
+function Die($t) {
+  Write-Host ""; Write-Host "  x $t" -ForegroundColor Red
+  Write-Host "  Nothing outside $DHome was changed. Ask for help with the message above." -ForegroundColor DarkGray
+  throw "DERPYBase install stopped: $t"
+}
+function Ask($q, $default) {
+  if ($Yes -or -not [Environment]::UserInteractive -or $env:CI) { return $default }
+  $hint = if ($default) { "Y/n" } else { "y/N" }
+  $r = Read-Host "  ? $q [$hint]"
+  if (-not $r) { return $default }
+  return $r -match '^(y|yes)$'
+}
+
+Write-Host ""
+Write-Host "      /\_/\" -ForegroundColor DarkYellow
+Write-Host "     ( o.O )   " -ForegroundColor DarkYellow -NoNewline; Write-Host "DERPYBase installer" -ForegroundColor White
+Write-Host "      > ^ <    " -ForegroundColor DarkYellow -NoNewline; Write-Host "every fact is a row (even the derpy ones)" -ForegroundColor DarkGray
+Write-Host "     /|||||\" -ForegroundColor DarkYellow
+Write-Host ""
+Say "  This puts DERPYBase in $DHome, your files in $Work,"
+Say "  and a 'derpy' command on your PATH. No admin rights. Nothing leaves your computer"
+Say "  except the downloads listed below."
+Note "Windows $([Environment]::OSVersion.Version) on $env:PROCESSOR_ARCHITECTURE"
+
+# ---------------------------------------------------------------------------------- choices
+$Extras = @()
+if (-not $Core) { if (Ask "Add the data tools (DuckDB, Arrow/Parquet, Excel, dlt; about 150 MB)?" $true) { $Extras += "everything" } }
+if ($With -contains "postgres") { $Extras += "postgres" }
+elseif (-not $NoPostgres -and (Ask "Add a private local PostgreSQL for the Tableau demo (about 60 MB)?" $false)) { $Extras += "postgres" }
+foreach ($w in $With) { if ($w -notin @("everything", "postgres")) { Die "unknown -With $w (choose: everything, postgres)" }; if ($w -notin $Extras) { $Extras += $w } }
+
+New-Item -ItemType Directory -Force -Path $DHome, $Bin | Out-Null
+
+# ---------------------------------------------------------------------------------- 1. uv
+Step "1." "uv, the Python manager (check: it runs)"
+$env:UV_CACHE_DIR = Join-Path $DHome "cache"
+$env:UV_PYTHON_INSTALL_DIR = Join-Path $DHome "python"
+$env:UV_NO_CONFIG = "1"
+$Uv = (Get-Command uv -ErrorAction SilentlyContinue).Source
+if ($Uv) { Ok "using your uv: $(& $Uv --version)" }
+elseif (Test-Path (Join-Path $Bin "uv.exe")) { $Uv = Join-Path $Bin "uv.exe"; Ok "using DERPYBase's uv: $(& $Uv --version)" }
+else {
+  Note "downloading uv from astral.sh (MIT or Apache-2.0)"
+  $env:UV_INSTALL_DIR = $Bin; $env:UV_NO_MODIFY_PATH = "1"; $env:INSTALLER_NO_MODIFY_PATH = "1"
+  try { $script = Invoke-RestMethod https://astral.sh/uv/install.ps1 -ErrorAction Stop } catch { Die "couldn't download uv (are you online?)" }
+  try { & ([scriptblock]::Create($script)) | Out-Null } catch { Die "uv's installer failed: $_" }
+  $Uv = Join-Path $Bin "uv.exe"
+  if (-not (Test-Path $Uv)) { Die "uv didn't land in $Bin" }
+  Ok "$(& $Uv --version)"
+}
+
+# ---------------------------------------------------------------------------------- 2. Python
+Step "2." "a private Python 3.12 (check: it imports sqlite3)"
+$Venv = Join-Path $DHome "venv"
+$Py = Join-Path $Venv "Scripts\python.exe"
+if (-not (Test-Path $Py)) {
+  & $Uv venv --quiet --python 3.12 --managed-python $Venv 2>$null
+  if ($LASTEXITCODE -ne 0) { & $Uv venv --quiet --python 3.12 $Venv; if ($LASTEXITCODE -ne 0) { Die "couldn't set up Python 3.12" } }
+}
+& $Py -c "import sqlite3, sys; assert sys.version_info >= (3, 9)"
+if ($LASTEXITCODE -ne 0) { Die "the Python in $Venv is broken; delete $DHome and run me again" }
+Ok "Python $(& $Py -c 'import platform; print(platform.python_version())')"
+
+# ---------------------------------------------------------------------------------- 3. files
+Step "3." "DERPYBase's files (check: the kernel and the launcher are there)"
+$New = Join-Path $DHome "app.new"; $App = Join-Path $DHome "app"
+if (Test-Path $New) { Remove-Item -Recurse -Force $New }
+$Commit = ""
+if ($Source) {
+  if (-not (Test-Path (Join-Path $Source "installer\derpy.py"))) { Die "-Source $Source doesn't look like DERPYBase" }
+  Note "copying from $Source"
+  New-Item -ItemType Directory -Force -Path $New | Out-Null
+  Get-ChildItem -Force $Source | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination $New -Recurse -Force -ErrorAction Stop
+  try { $Commit = (git -C $Source rev-parse HEAD 2>$null) } catch { }
+  if (-not $Commit -and (Test-Path (Join-Path $Source "installer\COMMIT"))) { $Commit = (Get-Content (Join-Path $Source "installer\COMMIT") -Raw).Trim() }
+  $Ref = if ($env:DERPY_REF_LABEL) { $env:DERPY_REF_LABEL } else { "local copy" }
+} else {
+  Note "downloading $Repo @ $Ref (about 60 MB)"
+  $zip = Join-Path $DHome "app.zip"; $tmp = Join-Path $DHome "app.unzip"
+  try { Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/$Repo/zip/$Ref" -OutFile $zip -ErrorAction Stop } catch { Die "couldn't download $Repo @ $Ref" }
+  if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+  try { Expand-Archive -Path $zip -DestinationPath $tmp -Force -ErrorAction Stop } catch { Die "the download was damaged; run me again" }
+  $inner = Get-ChildItem $tmp | Select-Object -First 1
+  Move-Item $inner.FullName $New -ErrorAction Stop
+  Remove-Item -Recurse -Force $tmp, $zip
+  try { $Commit = (Invoke-RestMethod "https://api.github.com/repos/$Repo/commits/$Ref" -ErrorAction Stop).sha } catch { }
+}
+if (-not ((Test-Path (Join-Path $New "installer\derpy.py")) -and (Test-Path (Join-Path $New "kernel")))) { Die "the files are incomplete" }
+if (Test-Path $App) { Remove-Item -Recurse -Force $App }
+Move-Item $New $App -ErrorAction Stop
+$short = if ($Commit) { "@ $($Commit.Substring(0, 7)) " } else { "" }
+Ok "DERPYBase $($short)in $App"
+
+# ---------------------------------------------------------------------------------- 4. packages
+$label = if ($Extras.Count) { $Extras -join " " } else { "none, standard library only" }
+Step "4." "packages: $label (check: every one is licence-cleared)"
+$Pkgs = & $Py (Join-Path $App "installer\extras.py") @Extras
+if ($LASTEXITCODE -ne 0) { Die "a package failed the licence check (see above)" }
+if ($Pkgs) {
+  Note "installing $Pkgs"
+  & $Uv pip install --quiet --python $Py @($Pkgs -split ' ')
+  if ($LASTEXITCODE -ne 0) { Die "couldn't install $Pkgs" }
+  & $Py (Join-Path $App "installer\extras.py") --verify @Extras
+  if ($LASTEXITCODE -ne 0) { Die "a package installed but doesn't import" }
+}
+Ok "$(if ($Extras.Count) { $Extras -join ' ' } else { 'core' }) ready"
+
+# ---------------------------------------------------------------------------------- 5. derpy
+Step "5." "the derpy command and your workspace (check: derpy doctor)"
+$cmd = @"
+@echo off
+rem DERPYBase launcher (made by the installer; derpy uninstall removes it)
+set "DERPY_HOME=$DHome"
+set "DERPY_WORK=$Work"
+"$Py" "$App\installer\derpy.py" %*
+"@
+Set-Content -Path (Join-Path $Bin "derpy.cmd") -Value $cmd -Encoding ASCII
+$cfgPath = Join-Path $DHome "config.json"
+$cfg = @{}
+if (Test-Path $cfgPath) { try { (Get-Content $cfgPath -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $cfg[$_.Name] = $_.Value } } catch { } }
+$cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras)
+($cfg | ConvertTo-Json -Depth 5) | Set-Content -Path $cfgPath -Encoding UTF8
+$env:DERPY_HOME = $DHome; $env:DERPY_WORK = $Work
+& $Py (Join-Path $App "installer\derpy.py") setup | Out-Null
+if ($LASTEXITCODE -ne 0) { Die "derpy setup failed" }
+Ok "workspace in $Work"
+
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if (-not $userPath) { $userPath = "" }
+if (($userPath -split ';') -notcontains $Bin) {
+  [Environment]::SetEnvironmentVariable("Path", (($userPath.TrimEnd(';') + ";" + $Bin).TrimStart(';')), "User")
+  Note "added $Bin to your PATH (new terminals pick it up)"
+}
+$env:Path = "$Bin;$env:Path"
+
+# Start menu and desktop shortcuts: double-click to open Derpy Home
+try {
+  $shell = New-Object -ComObject WScript.Shell
+  $icon = Join-Path $App "installer\home\derpy.ico"
+  foreach ($lnkPath in @((Join-Path ([Environment]::GetFolderPath("Programs")) "DERPYBase.lnk"),
+                         (Join-Path ([Environment]::GetFolderPath("Desktop")) "DERPYBase.lnk"))) {
+    $l = $shell.CreateShortcut($lnkPath)
+    $l.TargetPath = Join-Path $Bin "derpy.cmd"; $l.Arguments = "home"; $l.WorkingDirectory = $Work
+    $l.Description = "Derpy Home: every fact is a row"
+    if (Test-Path $icon) { $l.IconLocation = $icon }
+    $l.Save()
+  }
+  Note "added DERPYBase to the Start menu and your desktop"
+} catch { Note "(couldn't add shortcuts: $_)" }
+
+& $Py (Join-Path $App "installer\derpy.py") doctor *> (Join-Path $DHome "doctor.txt")
+if ($LASTEXITCODE -ne 0) { Get-Content (Join-Path $DHome "doctor.txt"); Die "derpy doctor found a problem" }
+Ok "derpy doctor: all good"
+
+Write-Host ""
+Write-Host "  All set!  " -ForegroundColor Green -NoNewline; Write-Host "(=^.^)/" -ForegroundColor DarkYellow
+Write-Host ""
+Write-Host "  derpy            open Derpy Home in your browser"
+Write-Host "  derpy doctor     check everything"
+Write-Host "  derpy help       every command"
+Write-Host "  Or double-click DERPYBase on your desktop." -ForegroundColor DarkGray
+
+if (-not $NoOpen -and -not $env:CI) {
+  if (Ask "Open Derpy Home now?" $true) { & (Join-Path $Bin "derpy.cmd") home }
+}

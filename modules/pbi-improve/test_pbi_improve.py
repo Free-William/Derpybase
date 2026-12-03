@@ -150,7 +150,11 @@ class Step3Propose(Base):
         self.assertEqual(prop[("measure:fct_claim[Total Paid]", "folder")]["value"], "Cost\\Paid")       # nested natively
         self.assertEqual(prop[("column:dim_month[cal_year]", "summarize")]["value"], "none")
         self.assertEqual(prop[("hierarchy:dim_month[Year > Month]", "levels")]["value"], '["cal_year","month_key"]')
-        self.assertEqual(prop[("measure:fct_claim[Allowed to Billed]", "format")]["value"], "0.0%")
+        self.assertNotIn(("measure:fct_claim[Allowed to Billed]", "format"), prop)      # "X to Y" could be a ratio or a range
+        self.assertNotIn("Held:", d["value"])                                            # true of our file, not of theirs
+        self.assertNotIn("DERPY formula", d["value"])
+        col = prop.get(("column:fct_claim[paid_amt]", "description"))
+        self.assertTrue(col is None or "settled paid position" not in col["value"])      # never a measure's text on a column
         self.assertEqual(prop[("measure:fct_claim[PMPM]", "format")]["origin"], "rule")
         self.assertIn("formula is the team's", prop[("measure:fct_claim[Allowed to Billed]", "description")]["note"])
 
@@ -235,7 +239,7 @@ class Step5Write(Base):
         self.assertIn("SummarizationSetBy = User", block)        # or Desktop re-infers 'sum' at the next refresh
         self.assertEqual(pi._sig(inv), pi._sig(pi.load(p)))      # every name, expression, type and source kept
         note = text(os.path.join(w, "change-note.md"))
-        self.assertIn("`fct_claim[paid_amt]` -> Paid amount (settled)", note)   # our caption, suggested, not done
+        self.assertIn("`fct_claim[paid_amt]` -> Paid (row, USD)", note)   # the column's caption, not the measure's: suggested, not done
         self.assertIn("`fct_claim[load_batch]` -> Load Batch", note)            # a plain rule where we know nothing
         self.assertIn("Hidden now", note)
 
@@ -302,6 +306,58 @@ class Step5Write(Base):
         with self.assertRaises(ValueError):
             pi.write_back(p, blend.read_rows(os.path.join(out, "rows.csv")), p)
 
+    def test_never_deletes_what_it_did_not_write(self):
+        p, out, _res = self.read()
+        rows = blend.read_rows(os.path.join(out, "rows.csv"))
+        parent = os.path.dirname(p)
+        put(os.path.join(parent, "sibling.txt"), "keep me")
+        for bad in (parent, os.path.join(p, "inside")):                       # the project's parent, a folder inside it
+            with self.assertRaisesRegex(ValueError, "outside the project"):
+                pi.write_back(p, rows, bad)
+        other = tempfile.mkdtemp(dir=self.tmp)
+        put(os.path.join(other, "notes.txt"), "someone's work")
+        with self.assertRaisesRegex(ValueError, "didn't write"):
+            pi.write_back(p, rows, other)
+        self.assertEqual(text(os.path.join(other, "notes.txt")), "someone's work")
+        self.assertEqual(text(os.path.join(parent, "sibling.txt")), "keep me")
+        self.assertTrue(os.path.isdir(os.path.join(p, DEFN)))
+        w, _rep, _rec = self.write(p, os.path.join(out, "rows.csv"))
+        pi.publish(p, os.path.join(out, "rows.csv"), w)                           # our own earlier output may be replaced
+
+    def test_a_failed_write_leaves_nothing_behind(self):
+        p = self.project()
+        rp = os.path.join(tempfile.mkdtemp(dir=self.tmp), "rows.csv")
+        blend.write_rows(pi.their_rows(pi.load(p)) + [blend.row("hierarchy:dim_month[Nowhere]", "folder", "Time", "person")], rp)
+        w, rep, _rec = self.write(p, rp)
+        self.assertEqual(rep["changed"], [])
+        self.assertIn("no approved levels", rep["refused"][0]["why"])
+        dest = os.path.join(tempfile.mkdtemp(dir=self.tmp), "written")
+        with mock.patch.object(pi, "edit_table", side_effect=KeyError("boom")):
+            with self.assertRaises(KeyError):
+                pi.write_back(p, pi.their_rows(pi.load(p)) + [blend.row("column:dim_payer[payer_name]", "folder", "X", "person")], dest)
+        self.assertFalse(os.path.exists(dest))
+
+    def test_another_schema_is_another_table(self):
+        p = self.project()
+        f = os.path.join(p, DEFN, "tables", "fct_claim.tmdl")
+        src = text(f)
+        import re as _re
+        put(f, _re.sub(r'Schema=\\?"[^"\\]*\\?"', 'Schema="otherpayer"', src))
+        inv = pi.load(p)
+        claim = next(t for t in inv["tables"] if t["name"] == "fct_claim")
+        self.assertEqual(claim["schema"], "otherpayer")
+        ours = dict(pi.our_layer(self.ours, self.cat), schema="heronwood")
+        rows = pi.propose(inv, ours)
+        self.assertFalse([r for r in rows if r["subject"].startswith(("column:fct_claim", "measure:fct_claim")) and r["origin"] == "ours"])
+        put(f, src.replace("let", "let\n\t\t\t\tq = Value.NativeQuery(x, \"select 1\"),", 1))
+        claim = next(t for t in pi.load(p)["tables"] if t["name"] == "fct_claim")
+        self.assertIsNone(claim["db_table"])                                      # a native query is the team's own shape
+
+    def test_windows_line_breaks_in_a_description(self):
+        v, err = pi.check_value("description", "one\r\ntwo")
+        self.assertIsNone(err)
+        self.assertEqual(v, "one\ntwo")
+
     def test_line_endings_and_bom_are_kept(self):
         p = self.project()
         f = os.path.join(p, DEFN, "tables", "dim_payer.tmdl")
@@ -340,6 +396,19 @@ class Step5Write(Base):
         self.assertEqual(a2["description"], "d")
         self.assertEqual(b2["props"]["formatString"][1], "#,0")
         self.assertIn("isHidden", b2["props"])
+
+    def test_expression_bodies_are_not_objects(self):
+        src = ("table T\n\tlineageTag: x\n\n"
+               "\tpartition T = m\n\t\tmode: import\n\t\tsource =\n\t\t\t\tlet\n\t\t\t\t\tcolumn = 1\n\t\t\t\tin\n\t\t\t\t\tcolumn\n\n"
+               "\tcolumn c\n\t\tdataType: string\n\t\tsourceColumn: c\n")
+        names = [(o["kind"], o["name"]) for o in pi.parse_objects(src.split("\n"))]
+        self.assertIn(("column", "c"), names)
+        self.assertNotIn(("column", "="), names)
+        self.assertEqual(len([n for n in names if n[0] == "column"]), 1)
+        src2 = ("table T\n\tlineageTag: x\n\n\tmeasure M = ```\n\t\t\tVAR a = 1\n\t\tcolumn ghost\n\t\t\tRETURN a\n\t\t\t```\n\n"
+                "\tcolumn c\n\t\tdataType: string\n")              # inside a fence, any line is the expression's
+        names2 = [(o["kind"], o["name"]) for o in pi.parse_objects(src2.split("\n"))]
+        self.assertNotIn(("column", "ghost"), names2)                 # a line of the measure's expression, not a column
 
 
 @unittest.skipUnless(os.environ.get("DERPY_TOMCHECK"), "set DERPY_TOMCHECK to run Microsoft's TOM")

@@ -7,16 +7,27 @@ import sys
 
 M = [
  ("lint.py", '        f = re.sub(r"\\{\\s*(FIXED|INCLUDE|EXCLUDE)\\b[^{}]*\\}", "[lod]", f, flags=re.I)', '        break'),
- ("lint.py", 'if not re.match(r"(\\d+(\\.\\d+)?|\\.\\d+)\\s*($|[)+\\-*/,\\s])", rest):', 'if True:'),
+ ("lint.py", '        if _constant(op):\n            continue', '        pass'),
  ("lint.py", 'f = re.sub(r"//[^\\n]*", "", formula or "")', 'f = formula or ""'),
- ("lint.py", "if c and der in (\"Sum\", \"Avg\") and row_ratio(_expand(c[\"formula\"], dsn, cs)):", "if c and der in (\"Sum\",) and row_ratio(_expand(c[\"formula\"], dsn, cs)):"),
- ("lint.py", 'if der == "CountD" and tc is not None and tc.get("type") == "PctTotal":', 'if tc is not None and tc.get("type") == "PctTotal":'),
+ ("lint.py", 'if c and der in ("Sum", "Avg") and row_ratio(', 'if c and der in ("Sum",) and row_ratio('),
+ ("lint.py", 'if der == "CountD" and tc is not None and tc.get("type") == "PctTotal" and part_whole:', 'if tc is not None and tc.get("type") == "PctTotal" and part_whole:'),
  ("lint.py", 'if marks & {"Bar", "Area"}:', 'if True:'),
- ("lint.py", 'if lo > 0 and f and f in shelves:', 'if f and f in shelves:'),
+ ("lint.py", '            if lo > 0:', '            if True:'),
  ("lint.py", 'return "(%s)" % _expand(c["formula"], dsn, cs, depth + 1) if c else m.group(0)', 'return m.group(0)'),
  ("lint.py", 'if not on_view:\n                continue', 'if False:\n                continue'),
  ("lint.py", 'return tag.rsplit("...", 1)[-1] if tag.startswith("_.fcp.") else tag', 'return tag'),
  ("lint.py", 'return 1 if n else 0', 'return 0'),
+ ("lint.py", 'if fields and all(x in dims or x.lower() == "[parameters]" for x in fields):', 'if False:'),
+ ("lint.py", 'if fields and CONVERT.search(label) and "[lod]" not in op:', 'if False:'),
+ ("lint.py", 'if rest[:1] in "-+" and rest[:1]:', 'if False:'),
+ ("lint.py", '                marks.add("Bar")', '                pass'),
+ ("lint.py", 'and not DATE_PART.search(b_):', ':'),
+ ("lint.py", 'if e.get("scale") in ("log", "symlog"):', 'if False:'),
+ ("lint.py", '"fixedminindependentmax", "fixedminuniformmax"):', '"fixedminindependentmax"):'),
+ ("lint.py", 'part_whole = "Pie" in marks or stacked', 'part_whole = True'),
+ ("lint.py", 'and not TABLE_CALC.search(_strip(ex)):', ':'),
+ ("lint.py", 'if rid == "L4" and field in zero_seen:', 'if False:'),
+ ("lint.py", 'r = dict(rules["L1"], severity="check",', 'r = dict(rules["L1"], severity="misleading",'),
 ]
 caught = 0
 for f, old, new in M:

@@ -35,7 +35,8 @@ class Lint(unittest.TestCase):
     def test_every_sheet_gets_exactly_its_rule(self):
         got = {}
         for f in self.res["findings"]:
-            got.setdefault(f["sheet"], set()).add(f["rule"])
+            for sh in [f["sheet"]] + f.get("also_on", []):          # one L4 finding per field, naming every sheet
+                got.setdefault(sh, set()).add(f["rule"])
         for name, rule, _s in tw.SHEETS:
             self.assertEqual(got.get(name, set()), {rule} if rule else set(), name)
         self.assertEqual(self.res["sheets"], len(tw.SHEETS))
@@ -50,13 +51,24 @@ class Lint(unittest.TestCase):
         self.assertIn("100000", l3["detail"])
 
     def test_row_ratio(self):
-        yes = ["[a] / [b]", "[a]/[b]", "{FIXED : SUM([a])} / [b]", "([a] - [c]) / [b]", "[a] / ([b] + 1)", "IIF([b] = 0, 0, [a] / [b])"]
+        yes = ["[a] / [b]", "[a]/[b]", "{FIXED : SUM([a])} / [b]", "([a] - [c]) / [b]", "[a] / ([b] + 1)", "IIF([b] = 0, 0, [a] / [b])",
+               "[a] / [lod_b]", "[a] / -[b]"]
         no = ["SUM([a]) / SUM([b])", "[a] / 100", "[a] / 1.5", "{FIXED [p] : SUM([a]) / SUM([b])}", '"a / b"', "[a] // per claim / no",
-              "WINDOW_SUM(SUM([a])) / 2", "[a] * [b]"]
+              "WINDOW_SUM(SUM([a])) / 2", "[a] * [b]", "[a] / (100)", "[a] / -1", "[a] / 1e3", "[a] / [Parameters].[Scale]",
+              "[paid_amt] / [fx_rate]", "[qty] / [units_per_case]", "[a] / [d]"]
         for f in yes:
             self.assertTrue(lint.row_ratio(f), f)
         for f in no:
-            self.assertFalse(lint.row_ratio(f), f)
+            self.assertFalse(lint.row_ratio(f, dims={"[d]"}), f)
+        self.assertFalse(lint.row_ratio("[a] / [x]", names={"[x]": "EUR per USD rate"}))       # its caption says conversion
+
+    def test_once_per_field_and_averages_are_a_check(self):
+        l4 = [f for f in self.res["findings"] if f["rule"] == "L4" and f["field"] == "Paid, blanks as zero"]
+        self.assertEqual(len(l4), 1)
+        self.assertEqual(l4[0]["also_on"], ["Paid, blanks as zero, again"])
+        avg = next(f for f in self.res["findings"] if f["sheet"] == "Paid per claim, averaged")
+        self.assertEqual(avg["severity"], "check")
+        self.assertEqual(next(f for f in self.res["findings"] if f["sheet"] == "Paid per claim by payer")["severity"], "misleading")
 
     def test_zero_fill(self):
         for f in ("ZN([a])", "zn( [a] )", "IFNULL([a], 0)", "IFNULL(SUM([a]), 0.0)"):

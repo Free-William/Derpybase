@@ -121,7 +121,7 @@ class Licences(unittest.TestCase):
             self.assertIn(cid, reg, cid)
             self.assertTrue(reg[cid]["status"].startswith("built"), cid)
             self.assertTrue(ioc.license_ok(reg[cid]["license"], reg[cid]["use"]), cid)
-        self.assertTrue(used <= named | used)
+        self.assertTrue(used <= named, used - named)
 
     def test_no_python_here_imports_a_tool_whose_licence_forbids_it(self):
         """Every top-level package any .py in this folder imports is the standard library, this repository, or a
@@ -143,9 +143,8 @@ class Licences(unittest.TestCase):
                         continue
                     self.assertIn(top, allowed, "%s imports %s, which has no registry row" % (os.path.basename(p), top))
                     row = byid[allowed[top]]
-                    use = "protocol" if "fixtures" in p else "import"
-                    self.assertTrue(ioc.license_ok(row["license"], use) or ioc.license_ok(row["license"], "import"),
-                                    "%s imports %s (%s)" % (p, top, row["license"]))
+                    # a fixture is Python that imports too: the same rule holds for it
+                    self.assertTrue(ioc.license_ok(row["license"], "import"), "%s imports %s (%s)" % (p, top, row["license"]))
 
 
 # ------------------------------------------------------------------------------------------------ readers
@@ -401,6 +400,23 @@ class SendOut(Base):
     def test_excel(self):
         self.roundtrip("xlsx:" + os.path.join(self.tmp, "x", "d.xlsx"))
 
+    def test_every_file_format_reads_back_with_nothing_to_approve(self):
+        self.loaded()
+        targets = [("csv", "csv:" + os.path.join(self.tmp, "x_csv"), os.path.join(self.tmp, "x_csv")),
+                   ("jsonl", "jsonl:" + os.path.join(self.tmp, "x_jl"), os.path.join(self.tmp, "x_jl")),
+                   ("sqlite", "sqlite:///" + os.path.join(self.tmp, "x.db"), "sqlite:///" + os.path.join(self.tmp, "x.db")),
+                   ("singer", "singer:" + os.path.join(self.tmp, "x.singer.jsonl"), "singer:" + os.path.join(self.tmp, "x.singer.jsonl"))]
+        if have("openpyxl"):
+            targets.append(("xlsx", "xlsx:" + os.path.join(self.tmp, "x.xlsx"), os.path.join(self.tmp, "x.xlsx")))
+        if have("pyarrow"):
+            targets.append(("parquet", "parquet:" + os.path.join(self.tmp, "x_pq"), os.path.join(self.tmp, "x_pq")))
+        conn = ioc.open_store(self.store_path)
+        for name, target, source in targets:
+            send_out.send(self.store_path, target, shape="both", out=os.path.join(self.tmp, "r_" + name))
+            _u, streams = readers.open_source(source)
+            rows = bring_in.plan(streams, conn)
+            self.assertEqual(["%s.%s" % (r["stream"], r["column"]) for r in rows if r["status"] != "approved"], [], name)
+
     @unittest.skipUnless(have("pyarrow"), "needs pyarrow")
     def test_our_own_export_reads_back_with_nothing_to_approve(self):
         self.loaded()
@@ -505,6 +521,167 @@ class SendOut(Base):
             ioc.open_store(p)
 
 
+
+# ------------------------------------------------------------------------------------------------ review fixes
+
+BIG = ("fill_id,paid_amt\nRX1,12345678901234567890.123456789\nRX2,0.000000000000000001\nRX3,0.1\n"
+       "RX4,-7.25\nRX5,1000000\n")
+
+
+class Exactness(Base):
+    """Decimals, names, keys and passwords: each check from the code review has a known-bad input here."""
+
+    def test_decimals_travel_exactly_in_every_format(self):
+        self.bring(self.csv_source(BIG))
+        want = {"RX1": "12345678901234567890.123456789", "RX2": "0.000000000000000001", "RX3": "0.1", "RX4": "-7.25", "RX5": "1000000"}
+        targets = {"csv": "csv:" + os.path.join(self.tmp, "c"), "jsonl": "jsonl:" + os.path.join(self.tmp, "j"),
+                   "sqlite": "sqlite:///" + os.path.join(self.tmp, "o.db"), "singer": "singer:" + os.path.join(self.tmp, "s.singer.jsonl")}
+        if have("pyarrow"):
+            targets["parquet"] = "parquet:" + os.path.join(self.tmp, "p")
+        if have("openpyxl"):
+            targets["xlsx"] = "xlsx:" + os.path.join(self.tmp, "o.xlsx")
+        for name, target in targets.items():
+            r = send_out.send(self.store_path, target, out=os.path.join(self.tmp, "r-" + name))
+            self.assertEqual(r["result"], "pass", name)
+            src = {"csv": os.path.join(self.tmp, "c", "fills.csv"), "jsonl": os.path.join(self.tmp, "j", "fills.jsonl"),
+                   "parquet": os.path.join(self.tmp, "p", "fills.parquet")}.get(name, target.split(":", 1)[1].lstrip("/") if name != "sqlite" else target)
+            if name == "singer":
+                src = target
+            if name == "xlsx":
+                src = target.split(":", 1)[1]
+            _u, streams = readers.open_source(src)
+            fills = [x for x in streams if x.name == "fills"][0]
+            decimal_values = {r["id"]: decimal.Decimal(str(r["paid_amt"])) for r in fills.rows}
+            self.assertEqual(decimal_values, {kk: decimal.Decimal(v) for kk, v in want.items()}, name)
+        if have("dlt") and have("duckdb"):     # the read-back digest inside send() compares every value
+            r = send_out.send(self.store_path, "dlt:duckdb?file=%s&dataset=exact" % os.path.join(self.tmp, "e.duckdb"),
+                              out=os.path.join(self.tmp, "r-dlt"))
+            self.assertEqual(r["result"], "pass")
+
+    def test_a_decimal_wider_than_38_digits_is_refused_not_rounded(self):
+        with self.assertRaises(ioc.IORefused):
+            send_out.decimal_shape([decimal.Decimal("1" * 30 + "." + "1" * 9)])
+        self.assertEqual(send_out.decimal_shape([decimal.Decimal("123.45"), decimal.Decimal("0.001")]), (6, 3))
+
+    def test_jsonl_numbers_stay_exact(self):
+        p = write(os.path.join(self.tmp, "src", "a.jsonl"), '{"id": "A", "amt": 0.1000000000000000055511}\n')
+        self.assertEqual(readers.read_jsonl(p).rows[0]["amt"], "0.1000000000000000055511")
+
+    def test_same_sums_different_values_fail_the_read_back(self):
+        t = send_out.Table("x", [("id", "string"), ("amt", "decimal")],
+                           [{"id": "a", "amt": decimal.Decimal("10")}, {"id": "b", "amt": decimal.Decimal("20")}])
+        swapped = [{"id": "a", "amt": "15"}, {"id": "b", "amt": "15"}]
+        self.assertFalse(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, swapped)))
+        self.assertTrue(send_out.same(send_out.checks(t), send_out.checks_from_rows(t, [{"id": "a", "amt": 10.0}, {"id": "b", "amt": "20.000"}])))
+
+    def test_table_names_must_be_unique_and_plain(self):
+        self.bring(self.csv_source())
+        real = send_out.wide_tables
+        send_out.wide_tables = lambda *a, **kw: real(*a, **kw) + [send_out.Table("derpy_dictionary", [("attr", "string")], [])]
+        try:
+            with self.assertRaises(ioc.IORefused):
+                send_out.select(ioc.open_store(self.store_path))
+        finally:
+            send_out.wide_tables = real
+
+    def test_reserved_and_odd_kinds_are_refused_at_load(self):
+        src = self.csv_source()
+        for bad in ("derpy_tall", "term", "Fills Table"):
+            with self.subTest(bad=bad), self.assertRaises(ioc.IORefused):
+                self.bring(src, approvals=[("fills", {}), ("fills.fill_id", {"attr": bad})], out="p-" + bad.replace(" ", "_"))
+        rows = bring_in.plan(readers.open_source(self.csv_source("id,paid_amt\nA,1\nB,2\n", "Fills-2026 Q1.csv"))[1])
+        self.assertEqual([(r["role"], r["attr"]) for r in rows if r["column"] == "id"], [("key", "fills_2026_q1")])
+
+    def test_tall_with_kinds_sends_only_those_kinds(self):
+        self.bring(self.csv_source())
+        self.bring(self.csv_source("member_id,plan\nM1,gold\nM2,silver\nM3,gold\nM4,gold\n", "members.csv"),
+                   approvals=[("members", {})], out="p2")
+        tables = send_out.select(ioc.open_store(self.store_path), "tall", kinds=["members"])
+        tall = [t for t in tables if t.name == "derpy_tall"][0]
+        self.assertEqual({r["entity"].split(":")[0] for r in tall.rows}, {"members"})
+        dic = [t for t in tables if t.name == "derpy_dictionary"][0]
+        self.assertNotIn("paid_amt", {r["attr"] for r in dic.rows})
+
+    def test_identical_rows_without_a_key_are_two_records(self):
+        src = self.csv_source("drug_class,paid_amt\nstatin,12.50\nstatin,12.50\nssri,7.25\n", "loose.csv")
+        _m, rec = self.bring(src, approvals=[("loose", {})])
+        ents = {r[0] for r in ioc.open_store(self.store_path).execute("SELECT entity FROM store WHERE entity LIKE 'loose:%'")}
+        self.assertEqual(len(ents), 3, rec)
+
+    def test_composite_key_parts_cant_collide(self):
+        self.assertNotEqual(bring_in.key_id(["a|b", "c"]), bring_in.key_id(["a", "b|c"]))
+        self.assertNotEqual(bring_in.key_id(["a\\", "|b"]), bring_in.key_id(["a\\|", "b"]))
+
+    def test_a_load_never_changes_a_terms_type_or_narrows_its_codes(self):
+        src = self.csv_source()
+        mpath, _ = self.bring(src)
+        self.assertIn("ssri", ioc.dictionary(ioc.open_store(self.store_path))["drug_class"]["allowed"])
+        bring_in.approve(mpath, "fills.paid_amt", type="text")
+        with self.assertRaises(ioc.IORefused):
+            bring_in.load(src, mpath, self.store_path, "2026-12-02T00:00:00Z")
+        bring_in.approve(mpath, "fills.paid_amt", type="decimal")
+        bring_in.approve(mpath, "fills.drug_class", allowed="statin")
+        with self.assertRaises(ioc.IORefused):
+            bring_in.load(src, mpath, self.store_path, "2026-12-02T00:00:00Z")
+        bring_in.approve(mpath, "fills.drug_class", allowed="statin|ssri|GLP-1 agonist")    # adding a code is fine
+        bring_in.load(src, mpath, self.store_path, "2026-12-02T00:00:00Z")
+
+    def test_fields_a_singer_schema_didnt_declare_are_kept_and_proposed(self):
+        p = write(os.path.join(self.tmp, "t.singer.jsonl"),
+                  '{"type": "SCHEMA", "stream": "prov", "key_properties": ["id"], "schema": {"properties": {"id": {"type": "string"}}}}\n'
+                  '{"type": "RECORD", "stream": "prov", "record": {"id": "P1", "note": "new field"}}\n'
+                  '{"type": "RECORD", "stream": "prov", "record": {"id": "P2", "note": "another"}}\n')
+        s = readers.read_singer(p)[0]
+        self.assertEqual(s.names if hasattr(s, "names") else [c["name"] for c in s.columns], ["id", "note"])
+        row = [r for r in bring_in.plan([s]) if r["column"] == "note"][0]
+        self.assertEqual((row["status"], row["origin"]), ("proposed", "inferred"))
+
+    def test_no_password_in_a_refusal_or_a_file(self):
+        secret = "s3cr3t-pw"
+        with self.assertRaises(ioc.IORefused) as e:
+            readers.open_source("ftp://me:%s@host/x" % secret)
+        self.assertNotIn(secret, str(e.exception))
+        with self.assertRaises(ioc.IORefused) as e:
+            send_out.target_kind("mysql://me:%s@host/db" % secret)
+        self.assertNotIn(secret, str(e.exception))
+        self.assertNotIn(secret, str(ioc.IORefused("could not reach postgresql://me:%s@host/db?password=%s" % (secret, secret))))
+        with self.assertRaises(ioc.IORefused):
+            send_out._pg_env_and_url("postgresql://me@host/db?sslpassword=%s" % secret)
+        self.assertNotIn(secret, bring_in.review_md([], [], "postgresql://me:%s@host/db" % secret))
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_a_dlt_destination_needs_a_registry_row_its_licence_allows(self):
+        import dlt_bridge
+        self.assertEqual(dlt_bridge.destination_allowed("postgres"), "dlt-postgres")
+        with self.assertRaises(ioc.IORefused):
+            dlt_bridge.destination_allowed("weaviate")
+        self.bring(self.csv_source())
+        with self.assertRaises(ioc.IORefused):
+            send_out.send(self.store_path, "dlt:weaviate", out=os.path.join(self.tmp, "w"))
+        real = ioc.read_registry
+        ioc.read_registry = lambda *a: [dict(r, license="LicenseRef-Proprietary") if r["id"] == "dlt-duckdb" else r for r in real()]
+        try:
+            with self.assertRaises(ioc.IORefused):
+                dlt_bridge.destination_allowed("duckdb")
+        finally:
+            ioc.read_registry = real
+
+    @unittest.skipUnless(have("dlt"), "needs dlt")
+    def test_dlt_landing_writes_a_new_schema_when_columns_change(self):
+        import dlt
+        import dlt_bridge
+        land = os.path.join(self.tmp, "land")
+        for i, extra in enumerate(({}, {"days_supply": 30})):
+            @dlt.resource(primary_key="fill_id", name="fills")
+            def gen(extra=extra, i=i):
+                yield dict({"fill_id": "RX%d" % i, "paid_amt": decimal.Decimal("1.5")}, **extra)
+            dlt.pipeline("t_land", destination=dlt_bridge.landing(land), pipelines_dir=os.path.join(self.tmp, ".dlt%d" % i)).run(gen())
+        lines = [json.loads(x) for x in open(os.path.join(land, "fills.singer.jsonl"))]
+        self.assertEqual(sum(1 for m in lines if m["type"] == "SCHEMA"), 2)
+        s = readers.open_source(land)[1][0]
+        self.assertIn("days_supply", [c["name"] for c in s.columns])
+
+
 # ------------------------------------------------------------------------------------------------ dlt
 
 @unittest.skipUnless(have("dlt"), "needs dlt")
@@ -533,6 +710,19 @@ class Dlt(Base):
         db = os.path.join(self.tmp, "o.duckdb")
         r = send_out.send(self.store_path, "dlt:duckdb?file=%s&dataset=derpy_out" % db, shape="both", out=os.path.join(self.tmp, "r"))
         self.assertTrue(all(t["read_back_matches"] for t in r["tables"]))
+        import duckdb
+        con = duckdb.connect(db, read_only=True)
+        got = dict(con.execute("SELECT column_name, comment FROM duckdb_columns() WHERE schema_name = 'derpy_out' "
+                               "AND table_name = 'fills'").fetchall())
+        con.close()
+        self.assertTrue(got["fill_date"])                       # dlt's descriptions became database comments
+        con = duckdb.connect(db)
+        con.execute("CREATE SCHEMA theirs; CREATE TABLE theirs.keep_me (a int)")
+        con.close()
+        with self.assertRaises(ioc.IORefused):
+            send_out.send(self.store_path, "dlt:duckdb?file=%s&dataset=theirs" % db, out=os.path.join(self.tmp, "r"))
+        with self.assertRaises(ioc.IORefused):
+            send_out.send(self.store_path, "dlt:duckdb?file=%s&dataset=main" % db, out=os.path.join(self.tmp, "r"))
 
 
 # ------------------------------------------------------------------------------------------------ Singer SDK tap
@@ -596,8 +786,20 @@ class Postgres(Base):
         with self.assertRaises(ioc.IORefused):
             send_out.send(self.store_path, self.url("derpy_io_foreign"), out=os.path.join(self.tmp, "r"))
         self.assertEqual(self.psql("SELECT count(*) FROM derpy_io_foreign.keep_me").strip(), "0")
+        for system in ("public", "pg_catalog", "information_schema"):     # refused by name, before anything connects
+            with self.assertRaisesRegex(ioc.IORefused, "never writes to public or a system schema"):
+                send_out.send(self.store_path, self.url(system), out=os.path.join(self.tmp, "r"))
+
+    def test_an_empty_schema_someone_else_made_and_a_foreign_table_inside_ours_are_refused(self):
+        SendOut.loaded(self)
+        self.psql("CREATE SCHEMA derpy_io_foreign;")
         with self.assertRaises(ioc.IORefused):
-            send_out.send(self.store_path, self.url("public"), out=os.path.join(self.tmp, "r"))
+            send_out.send(self.store_path, self.url("derpy_io_foreign"), out=os.path.join(self.tmp, "r"))
+        send_out.send(self.store_path, self.url(), out=os.path.join(self.tmp, "r"))
+        self.psql("DROP TABLE %s.fills; CREATE TABLE %s.fills (theirs int); INSERT INTO %s.fills VALUES (1);" % ((self.SCHEMA,) * 3))
+        with self.assertRaises(ioc.IORefused):
+            send_out.send(self.store_path, self.url(), out=os.path.join(self.tmp, "r"))
+        self.assertEqual(self.psql("SELECT theirs FROM %s.fills" % self.SCHEMA).strip(), "1")
 
     def test_a_failed_export_changes_nothing(self):
         SendOut.loaded(self)
@@ -607,6 +809,7 @@ class Postgres(Base):
         with self.assertRaises(ioc.IORefused):
             send_out.write_postgres([bad], self.url(), self.tmp)
         self.assertEqual(self.psql("SELECT count(*) FROM %s.fills" % self.SCHEMA), before)
+        self.assertFalse(glob.glob(os.path.join(self.tmp, "**", "*.sql"), recursive=True))     # the data never touched disk
         self.assertEqual(self.psql("SELECT count(*) FROM information_schema.columns WHERE table_schema = '%s' "
                                    "AND table_name = 'fills' AND column_name = 'n'" % self.SCHEMA).strip(), "0")
 
@@ -629,6 +832,15 @@ class Postgres(Base):
         os.environ["DESTINATION__POSTGRES__CREDENTIALS"] = PG.split("?")[0]
         r = send_out.send(self.store_path, "dlt:postgres?dataset=%s" % self.SCHEMA, out=os.path.join(self.tmp, "r"))
         self.assertTrue(all(t["read_back_matches"] for t in r["tables"]))
+        import dbconnect as dbc
+        fills = [t for t in dbc.catalog(dbc.connect(self.url()))["tables"] if t["name"] == "fills"][0]
+        self.assertTrue({c["name"]: c["comment"] for c in fills["columns"]}["fill_date"])           # meanings reach T1
+        send_out.send(self.store_path, "dlt:postgres?dataset=%s" % self.SCHEMA, out=os.path.join(self.tmp, "r"))   # ours: again is fine
+        self.psql("CREATE SCHEMA derpy_io_foreign; CREATE TABLE derpy_io_foreign.keep_me (a int);")
+        with self.assertRaises(ioc.IORefused):
+            send_out.send(self.store_path, "dlt:postgres?dataset=derpy_io_foreign", out=os.path.join(self.tmp, "r"))
+        with self.assertRaises(ioc.IORefused):
+            send_out.send(self.store_path, "dlt:postgres?dataset=public", out=os.path.join(self.tmp, "r"))
 
 
 if __name__ == "__main__":

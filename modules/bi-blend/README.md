@@ -29,7 +29,7 @@ Everything before Tableau happens here, by a person or an LLM: connect, read `re
 - **Order without "01 " prefixes:** Data Source Order instead of alphabetic (`<layout dim-ordering="ordinal">`), plus a custom field order (`<field-sort-info>`) listing every field as authored. Authored order is a `position` row per field; anything nobody placed comes last, in the database's order.
 - **Nesting:** Tableau's folders don't nest, so `Cost/Paid` becomes the folder "Cost / Paid". A drill path sits *inside* its folder, which gives one real second level. Studio shows the folders at any depth.
 - **No duplicates:** the many side's key is hidden, as modellers do by hand.
-- **Not seen in Desktop yet:** whether Desktop honours the order for a live source, and how it names a drill path inside a folder (`DRILLPATH_ITEM` in `blend.py`). Both are in the test kit. Details: doc 19 section 5.
+- **Not seen in Desktop yet:** whether Desktop honours the order for a live source, and how it names a drill path inside a folder (`DRILLPATH_ITEM` in `blend.py`). Both are in the test kit. Details: doc 19 section 6.
 
 ## metadata.csv
 

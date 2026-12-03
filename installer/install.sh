@@ -61,7 +61,7 @@ say()  { printf '%s\n' "$*"; }
 step() { printf '\n%s%s%s %s\n' "$O$B" "$1" "$X" "$2"; }
 ok()   { printf '  %s✓%s %s\n' "$G" "$X" "$*"; }
 note() { printf '  %s%s%s\n' "$D" "$*" "$X"; }
-die()  { printf '\n  %s✗ %s%s\n' "$R" "$*" "$X" >&2; printf '  %sNothing outside %s was changed. Ask for help with the message above.%s\n' "$D" "$DHOME" "$X" >&2; exit 1; }
+die()  { printf '\n  %s✗ %s%s\n' "$R" "$*" "$X" >&2; printf '  %sFix what it says and run me again; it picks up where it stopped. `derpy uninstall`, or deleting %s, undoes it.%s\n' "$D" "$DHOME" "$X" >&2; exit 1; }
 
 # A prompt that works under `curl | sh`, where stdin is the script: read from the terminal instead.
 ask() {  # ask "question" default(y/n)
@@ -109,6 +109,7 @@ for w in $WITH; do case "$w" in postgres|everything) ;; *) die "unknown --with $
 EXTRAS="$(echo $EXTRAS)"
 
 mkdir -p "$DHOME" "$BIN" || die "can't create $DHOME or $BIN"
+echo "DERPYBase home: derpy uninstall may delete this folder" > "$DHOME/.derpybase-home"
 
 # ---------------------------------------------------------------------------------- 1. uv
 step "1." "uv, the Python manager (check: it runs)"
@@ -145,7 +146,12 @@ if [ -n "$SOURCE" ]; then
   [ -f "$SOURCE/installer/derpy.py" ] || die "--source $SOURCE doesn't look like DERPYBase (no installer/derpy.py)"
   note "copying from $SOURCE"
   (cd "$SOURCE" && tar cf - --exclude=.git .) | (cd "$NEW" && tar xf -) || die "copy failed"
-  COMMIT="$(git -C "$SOURCE" rev-parse HEAD 2>/dev/null || cat "$SOURCE/installer/COMMIT" 2>/dev/null || true)"
+  COMMIT="$(cat "$SOURCE/installer/COMMIT" 2>/dev/null || true)"
+  # On a Mac without developer tools, /usr/bin/git is a stub that pops up an install dialog: ask only if real.
+  if [ -z "$COMMIT" ] && [ -d "$SOURCE/.git" ] && command -v git >/dev/null 2>&1 \
+     && { [ "$OS" != macOS ] || xcode-select -p >/dev/null 2>&1; }; then
+    COMMIT="$(git -C "$SOURCE" rev-parse HEAD 2>/dev/null || true)"
+  fi
   REF="${DERPY_REF_LABEL:-local copy}"
 else
   note "downloading $REPO @ $REF (about 60 MB)"
@@ -168,6 +174,10 @@ if [ -n "$PKGS" ]; then
   # shellcheck disable=SC2086
   "$UV" pip install --quiet --python "$PY" $PKGS || die "couldn't install $PKGS"
   "$PY" "$DHOME/app/installer/extras.py" --verify $EXTRAS || die "a package installed but doesn't import"
+  # The licence rule, on this computer: every installed distribution, dependencies included.
+  "$PY" "$DHOME/app/installer/extras.py" --scan >"$DHOME/licences.txt" 2>&1 \
+    || { grep '^refused' "$DHOME/licences.txt" | sed 's/^/    /'; die "an installed package has a licence DERPYBase never installs (above)"; }
+  note "licence scan: $(tail -1 "$DHOME/licences.txt")"
 fi
 ok "${EXTRAS:-core} ready"
 
@@ -181,11 +191,14 @@ exec "$PY" "$DHOME/app/installer/derpy.py" "\$@"
 EOF
 chmod +x "$BIN/derpy"
 EXTRAS_JSON="$(printf '%s\n' $EXTRAS | "$PY" -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')"
-DERPY_HOME="$DHOME" "$PY" - "$REF" "$COMMIT" "$EXTRAS_JSON" <<'EOF'
+DERPY_HOME="$DHOME" "$PY" - "$REF" "$COMMIT" "$EXTRAS_JSON" "$WORK" <<'EOF'
 import json, os, sys, pathlib
 p = pathlib.Path(os.environ["DERPY_HOME"]) / "config.json"
-cfg = json.loads(p.read_text()) if p.exists() else {}
-cfg.update(ref=sys.argv[1], commit=sys.argv[2], extras=json.loads(sys.argv[3]))
+try:
+    cfg = json.loads(p.read_text("utf-8-sig")) if p.exists() else {}
+except ValueError:
+    sys.exit("config.json is unreadable; move it aside and run the installer again")
+cfg.update(ref=sys.argv[1], commit=sys.argv[2], extras=json.loads(sys.argv[3]), work=sys.argv[4])
 p.write_text(json.dumps(cfg, indent=2, sort_keys=True)); os.chmod(p, 0o600)
 EOF
 if ! out="$("$BIN/derpy" setup 2>&1)"; then printf '%s\n' "$out" | sed 's/^/    /'; die "derpy setup failed"; fi
@@ -198,12 +211,24 @@ if [ "$OS" = Linux ] && [ -d "$HOME/.local/share" ]; then
 Type=Application
 Name=DERPYBase
 Comment=Derpy Home: every fact is a row
-Exec=$BIN/derpy home
+Exec="$BIN/derpy" home
 Icon=$DHOME/app/installer/home/derpy.png
+Path=$WORK
 Terminal=true
 Categories=Development;Database;
 EOF
   note "added DERPYBase to your applications menu"
+fi
+
+if [ "$OS" = macOS ]; then
+  mkdir -p "$HOME/Applications"
+  cat > "$HOME/Applications/DERPYBase.command" <<EOF
+#!/bin/sh
+# DERPYBase: double-click to open Derpy Home (made by the installer; derpy uninstall removes it)
+exec "$BIN/derpy" home
+EOF
+  chmod +x "$HOME/Applications/DERPYBase.command"
+  note "added DERPYBase to the Applications folder in your home folder"
 fi
 
 if "$BIN/derpy" doctor >"$DHOME/doctor.txt" 2>&1; then ok "derpy doctor: all good"

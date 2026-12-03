@@ -64,8 +64,8 @@ def classify(dist):
     texts = [md.get("License-Expression") or ""]
     texts += [c.split("::")[-1].strip() for c in (md.get_all("Classifier") or []) if c.startswith("License ::")]
     lic = (md.get("License") or "").strip()
-    if lic and len(lic) < 120:
-        texts.append(lic)
+    if lic:
+        texts.append(lic[:400])     # a full licence text starts with its name ("GNU GENERAL PUBLIC LICENSE ...")
     joined = " | ".join(t for t in texts if t)
     up = joined.upper()
     if any(x in up for x in REFUSED):
@@ -92,7 +92,7 @@ def scan():
         verdict, text = classify(d)
         if verdict == "unknown" and name.lower() in declared:
             verdict, text = "ok", declared[name.lower()] + " (from packages.csv; its LICENSE file)"
-        print("%-8s %-32s %s" % (verdict, name, text[:90]))
+        print("%-8s %-32s %s" % (verdict, name, " ".join(text.split())[:90]))
         (bad if verdict == "refused" else unknown if verdict == "unknown" else []).append(name)
     print("\n%d distributions: %d refused, %d with no licence metadata%s" % (
         len(seen), len(bad), len(unknown), (" (" + ", ".join(unknown) + ")") if unknown else ""))

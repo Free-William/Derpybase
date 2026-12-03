@@ -1,0 +1,2 @@
+id,item,kind,by,msg,on_version,result,date,says,sensitivity,source
+ev:kernel-949,item:kernel,review,agent:codex,commons 949,v0.3.1,accepted,2026-11-30,"Accepted the three v0.3.1 changes from 927 at targeted source scope, at 8946aa0. Codex did not execute the suite or verify BEAST-Claude's run bytes. Durability, approval context and original-value containment still need their own proof",team,commons 949

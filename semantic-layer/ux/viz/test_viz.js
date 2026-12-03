@@ -284,6 +284,30 @@ for (const mark of ['bar', 'line', 'area']) {
   const r = DV.render(frame(), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}, {anim: true, replay: true});
   check('animated badges are positioned by a wrapper, not by the animated element', /<g transform="translate\([\d.]+,[\d.]+\)" pointer-events="none"><g class="dv-badge dv-in"/.test(r.html) && !/class="dv-badge dv-in"[^>]*transform=/.test(r.html));
 }
+// 16. the target setting: Advanced, Tableau native, Power BI native
+{
+  const F = frame(), lv = (k, id, t) => DV.native(k, id, t).level;
+  check('every engine mark has a native-support entry for both tools', Object.keys(DV.MARKS).every(id => DV.NATIVE.view[id] && ['native', 'extension', 'drawn'].includes(DV.NATIVE.view[id].tableau) && ['native', 'extension', 'drawn'].includes(DV.NATIVE.view[id].powerbi)));
+  check('every calculation has a native-support entry', Object.keys(DV.CALCS).every(id => DV.NATIVE.calc[id]));
+  check('every entry says what data it needs', ['view', 'calc', 'feature'].every(k => Object.values(DV.NATIVE[k]).every(e => Array.isArray(e.needs) && e.needs.length && e.note.tableau && e.note.powerbi)));
+  check('known facts: Power BI box plots are extension-only, Sankey is an extension in both, the network is drawn', lv('view', 'box', 'powerbi') === 'extension' && lv('view', 'box', 'tableau') === 'native' && lv('view', 'sankey', 'tableau') === 'extension' && lv('view', 'graph', 'powerbi') === 'drawn');
+  const tall = DV.frame(Object.assign({}, F, {dims: ['payer'], cells: [{k: 'A', kv: {payer: 'A'}, v: {paid: 5, pmpm: 1}}, {k: 'B', kv: {payer: 'B'}, v: {paid: -2, pmpm: 1}}], rowsOf: () => [1, 2, 3, 4, 5, 6]}));
+  const pbi = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'powerbi'}).map(o => [o.id, o])), tab = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'tableau'}).map(o => [o.id, o])), adv = Object.fromEntries(DV.options(tall, {y: ['paid']}).map(o => [o.id, o]));
+  check('Power BI native greys the box plot and says why; Tableau native and Advanced allow it', !pbi.box.ok && /isn't built into Power BI/.test(pbi.box.why) && tab.box.ok === adv.box.ok && adv.box.ok);
+  check('a native mode never allows a view the data itself refuses', !pbi.treemap.ok && /negative/.test(pbi.treemap.why));
+  check('render refuses a non-native reference band in Power BI mode, and draws it in Advanced', /middle-half band isn't built into Power BI/i.test(DV.render(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', stack: false, ref: [{type: 'iqr'}]}, {target: 'powerbi'}).refused || '') && !DV.render(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', stack: false, ref: [{type: 'iqr'}]}).refused);
+  const G = frame(); const gh = DV.render(F, {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}, {target: 'tableau', ghost: G, ghostName: 'then'});
+  check('native modes drop the prior-cutoff ghost (only DERPYBase draws it)', !gh.refused && !/dv-ghostline/.test(gh.html));
+  const st = DV.render(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', stack: false}, {target: 'powerbi'});
+  check('result states are shown in every mode', /class="dv-badge/.test(st.html) && /class="dv-none/.test(st.html));
+  const rows = [{payer: 'A', month: '2024-01', paid: 10, s: 'partial', h: 2}, {payer: 'B', month: '2024-01', paid: '', s: null}];
+  const R = DV.fromRows(rows, {dims: ['payer', 'month'], meas: ['paid'], stateCol: 's', heldCol: 'h'});
+  check('fromRows: a blank value is no result, not zero, and states and holds come through', R.cells[1].st.paid === 'none' && R.cells[1].v.paid == null && R.cells[0].st.paid === 'partial' && R.cells[0].held.paid === 2);
+  const W = DV.fromRows([{p: 'A', paid: 0, s: 'confirmed zero'}, {p: 'B', paid: null, s: 'no eligible result'}, {p: 'C', paid: 3, s: 'Confirmed'}], {dims: ['p'], meas: ['paid'], stateCol: 's'});
+  check('fromRows reads the state words the BI measures return', W.cells.map(c => c.st.paid).join() === 'zero,none,ok');
+  check('the engine builds no HTML strings for the DOM (Power BI visual lint: no innerHTML/outerHTML)', !/\.(inner|outer)HTML\s*=/.test(require('fs').readFileSync(process.env.VIZ_JS || path.join(__dirname, 'viz.js'), 'utf8')));
+  check('fromRows frames render', !DV.render(R, {mark: 'bar', y: ['paid'], x: 'payer'}).refused);
+}
 // 15. compact axis numbers
 check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' && DV.compact(80000) === '80K' && DV.compact(-2500000, '$') === '−$2.5M' && DV.compact(0) === '0');
 

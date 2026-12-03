@@ -136,3 +136,17 @@ line.dv-seg.dv-in{animation-name:dvFade}
 @keyframes dvGrow{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}
 @keyframes dvFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.dv-in{animation:none}.vcard{transition:none}}
+
+/* target setting: Advanced, Tableau native, Power BI native */
+.vtool{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 2px 6px;font-size:12px}
+.vtb{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer}
+.vtb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.vtb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vtoolwhy{color:var(--muted);margin-left:8px;display:inline-flex;align-items:center;gap:3px}
+.vns{display:flex;gap:2px;height:12px}
+.vn{font-style:normal;font-size:8.5px;line-height:11px;font-weight:700;padding:0 3px;border-radius:3px;letter-spacing:.02em}
+.vn-native{background:#e7f4ec;color:#1d6b3f;border:1px solid #bfe0cb}
+.vn-extension{background:#fff;color:#8a5a00;border:1px dashed #d8b46a}
+.vn-drawn{background:#fff;color:#a8a6b4;border:1px solid #e3e1e8;text-decoration:line-through}
+.vcard[aria-disabled="true"] .vns{opacity:.6}
+.vcard .vns{flex:0 0 auto}.vcard .vn{overflow:visible;text-overflow:clip;flex:0 0 auto;max-width:none;width:auto}

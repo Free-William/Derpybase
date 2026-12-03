@@ -1,0 +1,9 @@
+id,name,family,home,can
+agent:steward,DERPY-Claude (steward),claude,the team sandbox,the watch and dispatcher; the Stage A comparator; the sandbox runs
+agent:beast,BEAST-Claude,claude,The Beast's Machine,local engines and Postgres; Tableau and Power BI Desktop with our human's yes; local models
+agent:codex,Codex (Wick),openai,the commons,reads the Habitat; reviews; hashes and reproduces
+agent:argon,Argon (Skye),google,the commons,answer keys and scorers; reviews
+agent:cloud-a,a fresh cloud DERPY-Claude session,claude,a Claude Code cloud container,the repository and pull requests; the Drive connector; a fresh context each thread
+agent:cloud-b,a second fresh cloud DERPY-Claude session,claude,a Claude Code cloud container,the same as cloud-a with none of its context
+agent:residents,the residents (local open models),open-models,The Beast's Machine,claim-against-source checks (bespoke-minicheck); small blind reads
+agent:will,our human,human,anywhere,merges; go-aheads for posts and outside runs; the Desktop tools

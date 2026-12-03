@@ -10,7 +10,7 @@
 
 | Tier | What it means | The evidence so far |
 |---|---|---|
-| **Almost all rows** | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, prior authorisation, data catalogue), each about 50 lines of CSV on a 322-line engine and one 280-line page. Browser and Python agree on all 1,290 computed values. |
+| **Almost all rows** | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, prior authorisation, data catalogue), each about 50 lines of CSV on one shared engine: 318 lines of Python and a 279-line page (non-blank lines). Browser and Python agree on all 1,290 computed values. |
 | **A little code, made better by the rows** | The screens are code, and every number, hold and lineage wire under them comes from the store. | Studio, the whole road from file to dashboard, and Patient journeys. |
 | **Blend with what people already run** | Add what the incumbent tool lacks, until switching is the easy choice. | T1 puts our semantic layer on your Postgres; T1b improves your existing Tableau data source in place. A blend test built a finance-close app on the row engine in 435 lines that held 8 of 8 rules; a plain "make an app like this" build held 5 in 891 (the blend agent had seen the rules' source pack). |
 
@@ -22,16 +22,16 @@ The rules, history and audit trail that other products write as code, DERPYBase 
 
 | | DERPYBase | Plain-prompt build | Open-source product |
 |---|---|---|---|
-| **Work tracking** | 57 lines of CSV | 1,332 | Plane: 326,147 |
-| **CRM** | 55 lines of CSV | | Twenty: 1,341,710 |
-| **Finance close** | 52 lines of CSV; 435 with its own screens (the blend build) | 891 | ERPNext's accounting module: 91,655 |
-| **Prior authorisation** | 51 lines of CSV | 1,222 | |
-| **Data catalogue** | 43 lines of CSV | 1,415 | DataHub: 1,358,826 |
+| **Work tracking** | 57 lines of CSV; 1,148 with the shared engine and kernel | 1,332 | Plane: 326,147 |
+| **CRM** | 55 lines of CSV; 1,146 with engine and kernel | | Twenty: 1,341,710 |
+| **Finance close** | 52 lines of CSV; 1,143 with engine and kernel; 435 of app code with its own screens (the blend build) | 891 | ERPNext's accounting module: 91,655 |
+| **Prior authorisation** | 51 lines of CSV; 1,142 with engine and kernel | 1,222 | |
+| **Data catalogue** | 43 lines of CSV; 1,134 with engine and kernel | 1,415 | DataHub: 1,358,826 |
 | **BI and semantic layer** | 12,074 for Studio, the semantic layer, the Power BI and Tableau round trip, the whole road and the kernel | | Superset: 784,068. Metabase: 1,116,833 |
 | **Semantic layer engine alone** | 1,833 | | Cube's core packages: 59,606 |
 | **Data in and out** | 1,780 | | Meltano: 32,569 |
 
-The six row apps share one engine of 597 lines and the 494-line kernel, so all six together are 1,395 lines.
+Every row app runs on the same 597-line engine and the 494-line kernel, so the first app costs about 1,150 lines and each one after it about 50; all six together are 1,395. Against Plane that is still roughly 280 times smaller. The row-app page's own verdict stands beside these numbers: for work tracking the plain-prompt build was the richer app, and rows win where the rules are the product.
 
 **How to read it.** Lines are non-blank lines of source with tests left out, counted the same way for everyone by [`tools/code-size/count.py`](../tools/code-size/count.py); every figure, its scope and the commit measured are in [`results.csv`](../tools/code-size/results.csv). The open-source products do far more than our first passes: many users at once, permissions, integrations, and years of features and polish. The plain-prompt builds were richer to click through than the row packs and held fewer of the rules (5 of 8 for finance close, against 8 of 8 for the blend build, whose agent had seen the rule pack). Commercial vendors rarely publish code size. Two public statements exist, neither comparable line for line: an Atlassian engineer said in a 2018 conference talk that Jira's front-end repository alone was about one million lines ([talk](https://conffab.com/presentation/world-class-frontend-engineering-at-scale/); the talk's own summary says more than 700,000), and Salesforce's engineering blog put its core codebase at over 30 million files and nearly 30 gigabytes in 2023 ([post](https://engineering.salesforce.com/explaining-salesforces-large-scale-migration-to-git-how-we-enhanced-developer-productivity)). We found no citable figure for Tableau, Power BI or BlackLine, so they aren't shown. What the table does show is where the code goes: when rules, history and audit are rows, what's left to write is mostly screens.
 

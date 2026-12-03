@@ -139,7 +139,10 @@ Try the same move with a deck after a rule change, a campaign rumour after a ses
 |---|---|---|
 | Curious | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules and ways to start with your own information | 10 min |
 | Wanting to **see Studio up close** | [DERPYBase Studio in depth](docs/12-studio-in-depth.md): the road from file to dashboard, staging and curation, the semantic layer, and the Power BI and Tableau files, with every clip | 15 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 550 lines of Python, 100 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting to **run something** | [The reference kernel](kernel/README.md): about 550 lines of Python (494 non-blank), 100 witness checks, and the five-row example through a real gate | 10 min |
+| Wanting **the architecture in one picture** | [The whole architecture](docs/17-the-whole-architecture.md) and [Every row](docs/18-every-row.md): the tall table, drawn from one kernel run | 10 min |
+| Running **Tableau or a warehouse already** | [Modules](modules/README.md): our semantic layer on your Postgres, your Tableau data source improved in place, and licence-checked data in and out | 15 min |
+| Wondering **what an app made of rows looks like** | [Apps made of rows](apps/rowapp/README.md): one engine, six first-pass apps, and plain-prompt builds beside them | 10 min |
 | Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
 | Wanting to **try a small example** | [Starters](starters/README.md): pick a doorway such as a field journal, a campaign wiki, a guest list or a messy spreadsheet. Work through it yourself or use the optional prompt | 5 min |
 | Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from a session recap to a shared world or playable scene, plus data pipelines and applications at work | 10 min |
@@ -191,11 +194,11 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 
 *Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
 
-**DERPYBase gives back every option.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. A finance-close app is 52 lines of CSV, or 435 lines with its own screens; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+**DERPYBase gives back every option.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. A finance-close app is 52 lines of CSV on a shared engine and kernel of about 1,100 lines, or 435 lines of app code with its own screens; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
 
-**That's why it went fast, and why it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
+**That's why it went fast, and why it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. A deliberate negative test in the live Tableau run caught Tableau showing $703,417.07 on every plan row with no warning; that is now a test the semantic layer must always pass.
 
-**And it did go fast.** The team played for four and a half weeks, and every lesson became a rule. The pattern took six days at Thanksgiving. Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests added the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a million-row scale run, and then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
+**And it did go fast.** The team played for four and a half weeks, and every lesson became a rule. The pattern took six days at Thanksgiving. Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests added the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds, and then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
 
 **[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
@@ -232,6 +235,10 @@ cast/                      the flagship's members: original puppet-world charact
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 550 lines of Python, with witness tests
 semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
+modules/                   Tableau modules (T1, T1b, T1c) and data in and out
+apps/rowapp/               apps made of rows: one engine, six packs, plain-prompt baselines
+bench/                     Pinwheel Bench: the flagship test as a benchmark harness (proposed)
+tools/code-size/           the line counter and figures behind "how little code it takes"
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 ```
 

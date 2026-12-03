@@ -428,6 +428,8 @@ def t20_graph_keeps_no_result_apart_from_zero():
           {(e["source"][2:], e["target"][2:]) for e in g["edges"]})
     check("a confirmed zero still draws its node", "a=y" in ids and "b=q" in ids)
     check("weights add only real values", next(n for n in g["nodes"] if n["id"] == "a=x")["weight"] == 5.0)
+    t = sl._graph([{"a": "x", "b": "p", "m": 1.0}, {"a": "y", "b": "p", "m": None}], ["a", "b"], "m", "tree")
+    check("a second parent seen only on a no-result row is still a tree conflict", len(t["conflicts"]) == 1)
 
 
 if __name__ == "__main__":

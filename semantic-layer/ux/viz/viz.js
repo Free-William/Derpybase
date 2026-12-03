@@ -44,6 +44,8 @@
   };
   const fld = (F, id) => F.fields[id] || {name: id};
   const nameOf = (F, id) => fld(F, id).name || id;
+  DV.compact = (v, pre = '') => { const a = Math.abs(v), s = v < 0 ? '−' : ''; const f = (x, u) => s + pre + (x >= 100 ? Math.round(x) : +x.toFixed(x >= 10 ? 0 : 1)) + u; return a >= 1e9 ? f(a / 1e9, 'B') : a >= 1e6 ? f(a / 1e6, 'M') : a >= 1e3 ? f(a / 1e3, 'K') : s + pre + (a >= 10 || a === 0 ? Math.round(a) : +a.toFixed(2)); };
+  const axOf = (F, m, v) => fld(F, m).axisFmt ? fld(F, m).axisFmt(v) : fmtOf(F, m, v);
   const fmtOf = (F, m, v) => v == null ? '' : (fld(F, m).fmt ? fld(F, m).fmt(v) : String(r1(v)));
   const isTime = (F, d) => !!fld(F, d).time;
   const mature = (F, d, v) => !(F.maturity && F.maturity(d, v) === 'incomplete');
@@ -100,6 +102,7 @@
 
   // ------------------------------------------------------------------ the marks, and what each needs, in semantic terms
   const additive = (F, m) => { const f = fld(F, m); return f.additive !== false && !f.ratio; };
+  const isStacked = (F, R, m) => (R.mark === 'bar' || R.mark === 'area') && !!R.color && additive(F, m) && R.stack !== false && !fld(F, R.color).multivalued && !fld(F, m).rank && !fld(F, m).signed;
   const multiIn = (F, R) => [R.color, ...(Array.isArray(R.x) ? R.x : [R.x])].filter(Boolean).find(d => fld(F, d).multivalued);
   const negIn = (F, ms) => ms.some(m => F.cells.some(c => hasVal(c.st[m]) && c.v[m] < 0));
   const why = {
@@ -126,6 +129,7 @@
     return null; }, score(F, R) { return R.x && !isTime(F, R.x) ? 9 : 5; }});
   mk('combo', {label: 'Combo', group: 'Compare', check(F, R) {
     if (R.y.length !== 2) return 'needs exactly two measures (bars on the left axis, a line on the right)';
+    if (R.color || R.extra.length || R.facet) return `draws one bar and one point per ${R.x ? nameOf(F, R.x).toLowerCase() : 'step'}; remove ${nameOf(F, R.color || R.extra[0] || R.facet)} or use Bars with panels`;
     return M.line.check(F, R); }, score(F, R) { return R.y.length === 2 ? 7 : 0; }});
   mk('point', {label: 'Scatter', group: 'Relationships', check(F, R) {
     if (R.y.length < 2) return 'needs two measures (x and y); a third sizes the bubbles';
@@ -150,6 +154,7 @@
   mk('treemap', {label: 'Treemap', group: 'Part to whole', check(F, R) {
     if (R.y.length !== 1) return 'needs exactly one measure';
     if (!additive(F, R.y[0])) return why.ratioStack(F, R.y[0]);
+    if (fld(F, R.y[0]).cumulative) return `${nameOf(F, R.y[0])} is already a running total; tiles of running totals double count`;
     if (!F.dims.length || F.dims.length > 2) return 'needs one or two dimensions (groups, then tiles)';
     const mv = F.dims.find(d => fld(F, d).multivalued); if (mv) return why.multi(F, mv);
     if (negIn(F, R.y)) return 'has negative values, and an area can\'t be negative. Use bars, which draw them below the axis';
@@ -157,6 +162,7 @@
   mk('waterfall', {label: 'Waterfall', group: 'Part to whole', check(F, R) {
     if (R.y.length !== 1) return 'needs exactly one measure';
     if (!additive(F, R.y[0])) return `${nameOf(F, R.y[0])} isn't additive, so the steps wouldn't add to the total`;
+    if (fld(F, R.y[0]).cumulative) return `${nameOf(F, R.y[0])} is already a running total; a waterfall of it would add the totals up again`;
     if (F.dims.length !== 1) return 'needs exactly one dimension (the steps)';
     return null; }, score() { return 1; }});
 
@@ -171,6 +177,7 @@
   // Each returns a new frame, or {refused: reason}. Refusals come from additivity and the period anchor.
   DV.CALCS = {
     pct_total: 'Percent of total', running: 'Running total', pop: 'Change vs previous period', pop_pct: '% change vs previous period', rank: 'Rank',
+    ytd: 'Year to date', rolling3: 'Rolling 3 periods', rolling12: 'Rolling 12 periods', sply: 'Change vs same period last year',
   };
   DV.calc = function (F, S) {
     const c = S.calc; if (!c || !c.op) return F;
@@ -183,9 +190,11 @@
           ? `Percent of total refused for ${f.name}: it is ${f.ratio ? 'a ratio of sums' : 'not additive'}, so the parts don't sum to a total. Show the ratio itself, or percent of total of its numerator.`
           : `Running total refused for ${f.name}: it is ${f.ratio ? 'a ratio of sums' : 'not additive'}, and adding it up over time would mean nothing.`};
       if (op === 'running' && f.semiAdditive) return {refused: `Running total refused for ${f.name}: it is a balance (semi-additive over time), so adding periods double counts.`};
-      if (op === 'pct_total' && [R.x, R.color].some(d => d && !Array.isArray(d) && fld(F, d).multivalued)) return {refused: why.multi(F, [R.x, R.color].find(d => d && fld(F, d).multivalued))};
+      const onAxis = [...(Array.isArray(R.x) ? R.x : [R.x]), R.color].filter(Boolean);
+      if (op === 'pct_total' && onAxis.some(d => fld(F, d).multivalued)) return {refused: why.multi(F, onAxis.find(d => fld(F, d).multivalued))};
+      if (['ytd', 'rolling3', 'rolling12'].includes(op) && (!additive(F, m) || f.semiAdditive)) return {refused: `${DV.CALCS[op]} refused for ${f.name}: it is ${f.ratio ? 'a ratio of sums' : f.semiAdditive ? 'a balance' : 'not additive'}, so periods can't be added together.`};
     }
-    if ((op === 'running' || op === 'pop' || op === 'pop_pct') && !(along && (isTime(F, along) || fld(F, along).order)))
+    if (['running', 'pop', 'pop_pct', 'ytd', 'rolling3', 'rolling12', 'sply'].includes(op) && !(along && (isTime(F, along) || fld(F, along).order)))
       return {refused: `${DV.CALCS[op]} needs an ordered dimension on the axis, such as a month. ${along ? nameOf(F, along) + ' has no declared order.' : ''}`.trim()};
     const G = Object.assign({}, F, {fields: Object.assign({}, F.fields), cells: F.cells.map(x => Object.assign({}, x, {v: Object.assign({}, x.v), st: Object.assign({}, x.st), parts: Object.assign({}, x.parts), base: x.v, bst: Object.assign({}, x.st)}))});
     const xs = along ? DV.valuesOf(F, along) : [null];
@@ -229,9 +238,40 @@
             else x.st[m] = x.v[m] === 0 ? 'zero' : 'ok';
           });
         });
-        if (op === 'running') Object.assign(f, {name: `${orig.name} · running total`, derived: op});
+        if (op === 'running') Object.assign(f, {name: `${orig.name} · running total`, derived: op, cumulative: true});
         if (op === 'pop') Object.assign(f, {name: `${orig.name} · change vs previous ${nameOf(F, along).toLowerCase()}`, derived: op, additive: false, signed: true});
         if (op === 'pop_pct') Object.assign(f, {name: `${orig.name} · % change vs previous ${nameOf(F, along).toLowerCase()}`, fmt: v => (v >= 0 ? '+' : '') + (100 * v).toFixed(1) + '%', derived: op, additive: false, ratio: false, signed: true, unit: '%'});
+      } else if (op === 'ytd' || op === 'rolling3' || op === 'rolling12' || op === 'sply') {
+        const N = op === 'rolling3' ? 3 : 12, groups = {};
+        G.cells.forEach(x => { (groups[groupKey(x, along)] = groups[groupKey(x, along)] || {})[String(x.kv[along])] = x; });
+        const yearOf = v => String(v).slice(0, 4);
+        Object.values(groups).forEach(g => {
+          xs.forEach((xv, i) => {
+            const x = g[String(xv)]; if (!x) return;
+            if (op === 'sply') { // the same period a year (12 steps of a monthly axis) earlier
+              const pv = i >= 12 ? g[String(xs[i - 12])] : null;
+              if (!pv || !hasVal(pv.bst[m]) || !hasVal(x.bst[m])) { x.v[m] = null; x.st[m] = 'none'; x.note = pv ? 'one side of the comparison has no eligible result' : 'no same period last year in the data'; return; }
+              x.v[m] = x.base[m] - pv.base[m];
+              const imm = !mature(F, along, xv) || !mature(F, along, pv.kv[along]);
+              if (imm) { x.st[m] = 'immature'; x.note = 'compares an incomplete period (R-LAG-90)'; }
+              else x.st[m] = x.bst[m] === 'partial' || pv.bst[m] === 'partial' ? 'partial' : x.v[m] === 0 ? 'zero' : 'ok';
+              return;
+            }
+            const win = op === 'ytd' ? xs.slice(0, i + 1).filter(v => yearOf(v) === yearOf(xv)) : xs.slice(Math.max(0, i - N + 1), i + 1);
+            if (op !== 'ytd' && i < N - 1) { x.v[m] = null; x.st[m] = 'none'; x.note = `fewer than ${N} periods before this one`; return; }
+            const cs = win.map(v => g[String(v)]).filter(Boolean), vals = cs.filter(c => hasVal(c.bst[m]));
+            if (!vals.length) { x.v[m] = null; x.st[m] = 'none'; return; }
+            x.v[m] = vals.reduce((a, c) => a + c.base[m], 0);
+            const held = cs.some(c => c.bst[m] === 'partial'), inc = win.some(v => !mature(F, along, v));
+            x.st[m] = held ? 'partial' : x.v[m] === 0 ? 'zero' : 'ok';
+            if (inc && !mature(F, along, xv)) x.note = 'the window ends in an incomplete period';
+            else if (inc) { x.st[m] = 'immature'; x.note = 'the window includes an incomplete period'; }
+            if (held) x.note = 'held chains inside the window are not counted';
+          });
+        });
+        const per = nameOf(F, along).toLowerCase();
+        Object.assign(f, op === 'sply' ? {name: `${orig.name} · change vs same ${per} last year`, derived: op, additive: false, signed: true}
+          : {name: `${orig.name} · ${op === 'ytd' ? 'year to date' : `rolling ${N} ${per}s`}`, derived: op, cumulative: true});
       } else if (op === 'rank') {
         const scope = R.color && along ? 'x' : 'all', groups = {};
         G.cells.forEach(x => { if (hasVal(x.st[m])) (groups[scope === 'x' ? String(x.kv[along]) : '*'] = groups[scope === 'x' ? String(x.kv[along]) : '*'] || []).push(x); });
@@ -248,6 +288,7 @@
     const n = +S.topN; if (!n) return F;
     const R = DV.resolve(F, S), d = Array.isArray(R.x) ? R.x[R.x.length - 1] : R.x, m = R.y[0];
     if (!d || !m) return F;
+    if (isTime(F, d) || fld(F, d).order) return Object.assign({}, F, {topNote: `Top N doesn't apply to ${nameOf(F, d)}: it is an ordered axis, and dropping periods would hide the gaps.`});
     const tot = {}; F.cells.forEach(c => { if (hasVal(c.st[m])) tot[c.kv[d]] = (tot[c.kv[d]] || 0) + c.v[m]; });
     const ranked = Object.entries(tot).sort((a, b) => b[1] - a[1]);
     if (ranked.length <= n) return F;
@@ -257,11 +298,13 @@
     const other = new Map();
     if (additive(F, m)) F.cells.filter(c => !keep.has(String(c.kv[d])) && !keep.has(c.kv[d])).forEach(c => {
       const kv = Object.assign({}, c.kv, {[d]: `Other (${rest})`}), k = JSON.stringify(F.dims.map(x => kv[x]));
-      const o = other.get(k) || {k: '__other' + k, kv, v: {}, st: {}, held: {}, parts: {}, n: {}, other: true};
-      F.meas.forEach(mm => { if (hasVal(c.st[mm])) { o.v[mm] = (o.v[mm] || 0) + c.v[mm]; o.st[mm] = o.st[mm] === 'partial' || c.st[mm] === 'partial' ? 'partial' : 'ok'; o.held[mm] = (o.held[mm] || 0) + (c.held[mm] || 0); } else o.st[mm] = o.st[mm] || 'none'; });
+      const o = other.get(k) || {k: null, kv, v: {}, st: {}, held: {}, parts: {}, n: {}, other: true};
+      F.meas.forEach(mm => { if (!additive(F, mm)) { o.v[mm] = null; o.st[mm] = 'none'; o.note = `${nameOf(F, mm)} can't be summed into Other`; return; }
+        if (hasVal(c.st[mm])) { o.v[mm] = (o.v[mm] || 0) + c.v[mm]; o.st[mm] = o.st[mm] === 'partial' || c.st[mm] === 'partial' ? 'partial' : 'ok'; o.held[mm] = (o.held[mm] || 0) + (c.held[mm] || 0); } else o.st[mm] = o.st[mm] || 'none'; });
       other.set(k, o); });
     const G = Object.assign({}, F, {cells: out.concat([...other.values()])});
     G.fields = Object.assign({}, F.fields, {[d]: Object.assign({}, F.fields[d], {order: ranked.filter(([k]) => keep.has(k)).map(([k]) => k).concat(other.size ? [`Other (${rest})`] : [])})});
+    G.topKeep = {d, keep};
     G.topNote = `Top ${n} ${nameOf(F, d).toLowerCase()} by ${nameOf(F, m)}${ties ? `, plus ${ties} tied at the cut` : ''}; ${rest} more ${additive(F, m) ? 'summed as Other' : 'not shown (a ratio can\'t be summed into Other)'}.`;
     return G;
   };
@@ -279,11 +322,16 @@
   const lin = (d0, d1, r0, r1) => v => r0 + (r1 - r0) * (v - d0) / ((d1 - d0) || 1);
 
   // ------------------------------------------------------------------ shared SVG bits
+  // the position sits on an outer group: a CSS animation's transform on the same element would replace it
+  const badge = (x, y, o = {}) => `<g transform="translate(${r1(x)},${r1(y)})" pointer-events="none"><g class="dv-badge${o.d != null ? ' dv-in' : ''}"${o.d != null ? ` style="--d:${Math.round(o.d)}ms"` : ''}><circle r="5.2" fill="#8a5a00"/><rect x="-2.3" y="-2.6" width="1.6" height="5.2" fill="#fff"/><rect x=".7" y="-2.6" width="1.6" height="5.2" fill="#fff"/></g></g>`;
+  DV.badge = badge;
   function defs(u, col) {
-    return `<defs><pattern id="h${u}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff" fill-opacity=".0"/><line x1="0" y1="0" x2="0" y2="6" stroke="${col || '#8a8a94'}" stroke-width="2.2" stroke-opacity=".55"/></pattern>` +
+    return `<defs><pattern id="d${u}" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.1" fill="#4b3fd1" fill-opacity=".55"/></pattern><pattern id="h${u}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff" fill-opacity=".0"/><line x1="0" y1="0" x2="0" y2="6" stroke="${col || '#8a8a94'}" stroke-width="2.2" stroke-opacity=".55"/></pattern>` +
       `<pattern id="g${u}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#9a9aa3" stroke-width="1.6"/></pattern></defs>`;
   }
-  const T = (x, y, s, o = {}) => `<text x="${r1(x)}" y="${r1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''} class="${o.c || 'dv-t'}"${o.fs ? ` font-size="${o.fs}"` : ''}${o.fill ? ` fill="${o.fill}"` : ''}${o.w ? ` font-weight="${o.w}"` : ''}>${esc(s)}</text>`;
+  // colour and size go in style, because the class rules (.dv-t) would beat presentation attributes
+  const T = (x, y, s, o = {}) => { const st = [o.d != null ? `--d:${Math.round(o.d)}ms` : '', o.fill ? `fill:${o.fill}` : '', o.fs ? `font-size:${o.fs}px` : '', o.w ? `font-weight:${o.w}` : ''].filter(Boolean).join(';');
+    return `<text x="${r1(x)}" y="${r1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''}${st ? ` style="${st}"` : ''} class="${o.c || 'dv-t'}${o.d != null ? ' dv-in' : ''}">${esc(s)}</text>`; };
   const clip = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
   function markAttrs(ctx, mk) {
@@ -323,11 +371,11 @@
     }
     if (F.fields[xd] && F.fields[xd].order && !R.sort) { const o = F.fields[xd].order; if (!nest.length) xkeys.sort((a, b) => (o.indexOf(JSON.parse(a)[0]) + 1 || 1e9) - (o.indexOf(JSON.parse(b)[0]) + 1 || 1e9)); }
     const series = colorD ? DV.valuesOf(Object.assign({}, F, {cells}), colorD) : [null];
-    const L = mini ? 2 : (opt.L || 62), Rt = mini ? 2 : (m2 ? 62 : 14), Tp = mini ? 2 : (m2 ? 26 : 10), B = mini ? 2 : (nest.length ? 44 : 30);
+    const L = mini ? 2 : (opt.L || 62), Rt = mini ? 2 : (m2 ? 62 : 14), Tp = mini ? 2 : (m2 || opt.axisTitle ? 26 : 10), B = mini ? 2 : (nest.length ? 52 : 38);
     const X0 = box.x + L, X1 = box.x + box.w - Rt, Y0 = box.y + Tp, Y1 = box.y + box.h - B;
     const bw = (X1 - X0) / Math.max(1, xkeys.length), xc = i => X0 + bw * (i + .5);
     const cellAt = (xk, s) => cells.find(c => keyOf(c) === xk && (s == null || c.kv[colorD] === s));
-    const stacked = (mark === 'bar' || mark === 'area') && colorD && additive(F, ms[0]) && R.stack !== false && !fld(F, colorD).multivalued && !fld(F, ms[0]).rank && !fld(F, ms[0]).signed;
+    const stacked = mark !== 'combo' && isStacked(F, R, ms[0]);
     // y domain
     const vals = [];
     xkeys.forEach(xk => { let pos = 0, neg = 0; series.forEach(s => { const c = cellAt(xk, s); if (!c || !hasVal(c.st[ms[0]])) return; const v = c.v[ms[0]];
@@ -348,12 +396,13 @@
       if (!mini) { const right = X0 + bw * incIdx[0] > X0 + (X1 - X0) * .55; g += right ? T(X1 - 4, Y0 + 10, 'incomplete · still filling', {a: 'end', c: 'dv-t dv-note'}) : T(X0 + bw * incIdx[0] + 4, Y0 + 10, 'incomplete · still filling (R-LAG-90)', {c: 'dv-t dv-note'}); }
     }
     if (!mini) {
-      ticks.forEach(t => { const yy = y(t); g += `<line x1="${X0}" x2="${X1}" y1="${r1(yy)}" y2="${r1(yy)}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(X0 - 6, yy + 3.5, fld(F, ms[0]).rank ? '#' + t : fmtOf(F, ms[0], t), {a: 'end', c: 'dv-t dv-ax'}); });
+      ticks.forEach(t => { const yy = y(t); g += `<line x1="${X0}" x2="${X1}" y1="${r1(yy)}" y2="${r1(yy)}" class="${t === 0 ? 'dv-zero' : 'dv-grid'}"/>` + T(X0 - 6, yy + 3.5, fld(F, ms[0]).rank ? '#' + t : axOf(F, ms[0], t), {a: 'end', c: 'dv-t dv-ax'}); });
+      if (opt.axisTitle) g += T(box.x + 2, Y0 - 12, nameOf(F, ms[0]), {c: 'dv-t dv-axname'});
       // x labels: thin out when crowded; nested dimensions get a second row with brackets
-      const step = Math.ceil(xkeys.length / Math.max(1, Math.floor((X1 - X0) / 44)));
-      xkeys.forEach((xk, i) => { const kv = JSON.parse(xk); if (i % step === 0 || xkeys.length <= 12) g += T(xc(i), Y1 + 14, clip((nest.length ? (ctx.short || ctx.lab) : ctx.lab)(xd, kv[kv.length - 1]), Math.max(4, Math.floor(bw * step / 6.2))), {a: 'middle', c: 'dv-t dv-ax'}); });
+      const step = nest.length ? 1 : Math.ceil(xkeys.length / Math.max(1, Math.floor((X1 - X0) / 56)));
+      xkeys.forEach((xk, i) => { const kv = JSON.parse(xk); if (i % step === 0 || xkeys.length <= 12) g += T(xc(i), Y1 + 24, clip((nest.length ? (ctx.short || ctx.lab) : ctx.lab)(xd, kv[kv.length - 1]), Math.max(4, Math.floor(bw * step / 6.2))), {a: 'middle', c: 'dv-t dv-ax'}); });
       if (nest.length) { let start = 0; for (let i = 1; i <= xkeys.length; i++) { const a = JSON.parse(xkeys[start])[0], b = i < xkeys.length ? JSON.parse(xkeys[i])[0] : undefined;
-        if (a !== b) { const x0 = X0 + bw * start + 3, x1 = X0 + bw * i - 3; g += `<path d="M${r1(x0)},${Y1 + 21} v4 H${r1(x1)} v-4" class="dv-bracket"/>` + T((x0 + x1) / 2, Y1 + 37, clip(ctx.lab(nest[0], a), Math.max(4, Math.floor((x1 - x0) / 6.5))), {a: 'middle', c: 'dv-t dv-ax2'}); start = i; } } }
+        if (a !== b) { const x0 = X0 + bw * start + 3, x1 = X0 + bw * i - 3; g += `<path d="M${r1(x0)},${Y1 + 30} v4 H${r1(x1)} v-4" class="dv-bracket"/>` + T((x0 + x1) / 2, Y1 + 46, clip(ctx.lab(nest[0], a), Math.max(4, Math.floor((x1 - x0) / 6.5))), {a: 'middle', c: 'dv-t dv-ax2'}); start = i; } } }
     } else g += `<line x1="${X0}" x2="${X1}" y1="${r1(baseY)}" y2="${r1(baseY)}" class="dv-zero"/>`;
     // hit areas for the crosshair (one per x band), drawn first so marks sit above them
     if (!mini && (mark === 'line' || mark === 'area' || mark === 'combo')) xkeys.forEach((xk, i) => { g += `<rect x="${r1(X0 + bw * i)}" y="${Y0}" width="${r1(bw)}" height="${r1(Y1 - Y0)}" class="dv-hit" data-band="${i}"/>`; });
@@ -361,12 +410,14 @@
     const col = (s, j, xk) => s == null ? (innerVals && xk ? ctx.color(xd, JSON.parse(xk)[xs.length - 1], innerVals.indexOf(JSON.parse(xk)[xs.length - 1])) : (opt.color || ctx.color(null, ms[0], 0))) : ctx.color(colorD, s, j);
     const label = (xk, s) => { const kv = JSON.parse(xk); return xs.map((d, i) => ctx.lab(d, kv[i])).join(' › ') + (s != null ? ' · ' + ctx.lab(colorD, s) : ''); };
     const tipFor = (c, m, xk, s) => ({lines: [label(xk, s), `${nameOf(F, m)}: ${hasVal(c.st[m]) ? fmtOf(F, m, c.v[m]) : DV.STATES[c.st[m]]}`, ...stateLine(F, m, c), c.inc ? 'still filling at this cutoff (R-LAG-90)' : ''].filter(Boolean), k: c.k, m: c.drillM || m, cf: ctx.cf(c, colorD || xd), series: s, band: xkeys.indexOf(xk)});
-    const noneMark = (i, s, j, c, m, xk) => `<circle cx="${r1(xc(i) + (series.length > 1 && mark === 'bar' && !stacked ? (j - (series.length - 1) / 2) * Math.min(10, bw / series.length) : 0))}" cy="${r1(baseY)}" r="3.6" class="dv-none" stroke="${col(s, j)}"${markAttrs(ctx, Object.assign(tipFor(c, m, xk, s), {cls: 'dv-none-m', delay: i * ctx.stagger}))}/>`;
+    const noneY = Y1 + (mini ? 0 : 7);
+    const noneMark = (i, s, j, c, m, xk) => `<circle cx="${r1(xc(i) + (series.length > 1 && !stacked ? (j - (series.length - 1) / 2) * Math.min(9, bw / series.length) : 0))}" cy="${r1(noneY)}" r="3.4" class="dv-none" stroke="${col(s, j)}"${markAttrs(ctx, Object.assign(tipFor(c, m, xk, s), {cls: 'dv-none-m', delay: i * ctx.stagger}))}/>`;
     // ghost: the same marks at the comparison cutoff, outlined
     const ghostAt = (xk, s) => ctx.ghost && ctx.ghost.cells.find(c => JSON.stringify(xs.map(d => c.kv[d])) === xk && (s == null || c.kv[colorD] === s));
+    const partials = [];
     if (mark === 'bar' || mark === 'combo') {
       const m = ms[0];
-      const gw = stacked || series.length === 1 ? bw * .72 : bw * .84 / series.length;
+      const gw = stacked || series.length === 1 ? bw * .72 : bw * .84 / series.length, stackTop = {}, stackTot = {};
       xkeys.forEach((xk, i) => {
         let pos = 0, neg = 0;
         series.forEach((s, j) => {
@@ -377,18 +428,20 @@
           if (!hasVal(st)) { g += noneMark(i, s, j, c, m, xk); return; }
           const v = c.v[m];
           let y0, y1;
-          if (stacked) { if (v >= 0) { y0 = y(pos); pos += v; y1 = y(pos); } else { y0 = y(neg); neg += v; y1 = y(neg); } }
+          if (stacked) { if (v >= 0) { y0 = y(pos); pos += v; y1 = y(pos); } else { y0 = y(neg); neg += v; y1 = y(neg); } stackTop[i] = Math.min(stackTop[i] ?? baseY, y(pos)); stackTot[i] = pos + neg; }
           else { y0 = baseY; y1 = y(v); }
           const top = Math.min(y0, y1), h = Math.max(v === 0 ? 0 : .8, Math.abs(y1 - y0));
           const inc = !mature(F, xd, JSON.parse(xk)[xs.length - 1]);
           const tip = Object.assign(tipFor(c, m, xk, s), {delay: i * ctx.stagger + j * 20, cls: 'dv-bar'});
           if (v === 0) { g += `<rect x="${r1(x)}" y="${r1(baseY - 1)}" width="${r1(Math.max(1, gw))}" height="2" fill="${col(s, j)}"${markAttrs(ctx, tip)}/>`; return; }
           g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" rx="${mini ? 0 : Math.min(2, gw / 6)}" fill="${col(s, j, xk)}"${inc || st === 'immature' ? ' fill-opacity=".5"' : ''}${markAttrs(ctx, tip)}/>`;
-          if (inc || st === 'immature') g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" fill="url(#h${u})" pointer-events="none"/>`;
-          if (st === 'partial') { const capY = v >= 0 ? top - 6 : top + h; g += `<rect x="${r1(x)}" y="${r1(capY)}" width="${r1(Math.max(1, gw))}" height="6" fill="url(#h${u})" stroke="${col(s, j)}" stroke-width=".8" stroke-dasharray="2 1.5" class="dv-cap" pointer-events="none"/>`; }
+          if (inc || st === 'immature') g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" fill="url(#${st === 'immature' ? 'd' : 'h'}${u})" pointer-events="none"/>`;
+          if (st === 'partial' && !mini) partials.push([x + gw / 2, v >= 0 ? top - 7 : top + h + 7, i * ctx.stagger + j * 20 + 300]);
+          if (ctx.labels && !mini && !stacked && bw > 26) g += T(x + gw / 2, v >= 0 ? top - (st === 'partial' ? 15 : 4) : top + h + 12, fmtOf(F, m, v), {a: 'middle', c: 'dv-t dv-lbl'});
         });
       });
     }
+    if (stacked && ctx.labels && !mini && mark === 'bar' && bw > 30) Object.keys(stackTot).forEach(i => { g += T(xc(+i), stackTop[i] - 5, fmtOf(F, ms[0], stackTot[i]), {a: 'middle', c: 'dv-t dv-lbl'}); });
     if (mark === 'line' || mark === 'area' || mark === 'combo') {
       const lm = mark === 'combo' ? m2 : ms[0];
       let yL = y, lo2, hi2;
@@ -396,7 +449,7 @@
         const v2 = cells.filter(c => hasVal(c.st[lm])).map(c => c.v[lm]);
         const sameUnit = (fld(F, lm).unit || 'a') === (fld(F, ms[0]).unit || 'b');
         if (sameUnit) yL = y; else { const t2 = niceTicks(Math.min(0, ...v2), Math.max(0, ...v2, 1e-9), 5); lo2 = t2[0]; hi2 = t2[t2.length - 1]; yL = lin(lo2, hi2, Y1, Y0);
-          if (!mini) t2.forEach(t => { g += T(X1 + 6, yL(t) + 3.5, fmtOf(F, lm, t), {c: 'dv-t dv-ax dv-ax-r'}); }); }
+          if (!mini) t2.forEach(t => { g += T(X1 + 6, yL(t) + 3.5, axOf(F, lm, t), {c: 'dv-t dv-ax dv-ax-r'}); }); }
       }
       const base = {}; // stacked area baselines per x
       series.forEach((s, j) => {
@@ -421,32 +474,34 @@
             const inc = !mature(F, xd, JSON.parse(b.xk)[xs.length - 1]) || b.st === 'immature' || (b.c && b.c.inc);
             const held = a.st === 'partial' || b.st === 'partial';
             const dash = style.dash || (held ? '1.5 3.5' : inc ? '5 4' : '');
-            g += `<line x1="${r1(xc(a.i))}" y1="${r1(Y(a))}" x2="${r1(xc(b.i))}" y2="${r1(Y(b))}" stroke="${lc}" stroke-width="${mini ? 1.6 : (style.width || 2.2)}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linecap="round" class="dv-seg${ctx.anim ? ' dv-in' : ''}"${ctx.anim ? ` style="--d:${Math.round(b.i * ctx.stagger + j * (ctx.seriesDelay || 60))}ms"` : ''} data-series="${esc(s ?? '')}"/>`;
+            g += `<line x1="${r1(xc(a.i))}" y1="${r1(Y(a))}" x2="${r1(xc(b.i))}" y2="${r1(Y(b))}" stroke="${lc}" stroke-width="${mini ? 1.6 : (style.width || 2.2)}"${dash ? ` stroke-dasharray="${dash}"` : ''}${b.c && b.c.inc ? ' stroke-opacity=".45"' : ''} stroke-linecap="round" class="dv-seg${ctx.anim ? ' dv-in' : ''}"${ctx.anim ? ` style="--d:${Math.round(b.i * ctx.stagger + j * (ctx.seriesDelay || 60))}ms"` : ''} data-series="${esc(s ?? '')}"/>`;
           }
         }
         // points: filled for values, ringed for partial, hollow on the axis for no eligible result
         pts.forEach(p => {
           if (!p.c) return;
-          if (p.v == null) { if (!mini) g += `<circle cx="${r1(xc(p.i))}" cy="${r1(baseY)}" r="3.6" class="dv-none" stroke="${lc}"${markAttrs(ctx, Object.assign(tipFor(p.c, lm, p.xk, s), {cls: 'dv-none-m', delay: p.i * ctx.stagger}))}/>`; return; }
+          if (p.v == null) { if (!mini) g += `<circle cx="${r1(xc(p.i) + (series.length > 1 ? (j - (series.length - 1) / 2) * Math.min(9, bw / series.length) : 0))}" cy="${r1(noneY)}" r="3.4" class="dv-none" stroke="${lc}"${markAttrs(ctx, Object.assign(tipFor(p.c, lm, p.xk, s), {cls: 'dv-none-m', delay: p.i * ctx.stagger}))}/>`; return; }
           const show = !mini && !(mark === 'area' && stacked && p.st === 'ok') && (pts.length <= 40 || p.st !== 'ok');
-          const r = p.st === 'partial' ? 4.2 : 3.2;
+          const r = 3.2;
           const tip = Object.assign(tipFor(p.c, lm, p.xk, s), {delay: p.i * ctx.stagger + j * (ctx.seriesDelay || 60), cls: 'dv-pt' + (show ? '' : ' dv-pt-h')});
-          g += `<circle cx="${r1(xc(p.i))}" cy="${r1(Y(p))}" r="${mini ? 0 : r}" fill="${p.st === 'partial' || p.st === 'immature' || p.c.inc ? '#fff' : lc}" stroke="${lc}" stroke-width="${p.st === 'partial' ? 2 : 1.4}" data-series="${esc(s ?? '')}" data-band="${p.i}"${markAttrs(ctx, tip)}/>`;
-          if (p.st === 'partial' && !mini) g += T(xc(p.i), Y(p) - 8, '⏸', {a: 'middle', c: 'dv-t dv-held'});
+          g += `<circle cx="${r1(xc(p.i))}" cy="${r1(Y(p))}" r="${mini ? 0 : r}" fill="${p.st === 'immature' || p.c.inc ? '#fff' : lc}" stroke="${lc}" stroke-width="1.4"${p.c.inc ? ' stroke-opacity=".6"' : ''} data-series="${esc(s ?? '')}" data-band="${p.i}"${markAttrs(ctx, tip)}/>`;
+          if (p.st === 'partial' && !mini) partials.push([xc(p.i), Y(p) - 10, ctx.anim ? p.i * ctx.stagger + j * (ctx.seriesDelay || 60) : null]);
+          if (ctx.labels && !mini && p.i === pts.length - 1 - [...pts].reverse().findIndex(q => q.v != null)) g += T(xc(p.i), Y(p) - 9, fmtOf(F, lm, p.v), {a: 'middle', c: 'dv-t dv-lbl'});
         });
         if (stacked) pts.forEach(p => { if (p.v != null) base[p.i] = (base[p.i] || 0) + p.v; });
         // end label: the series name at its last value, so a legend lookup isn't needed
-        if (!mini && !opt.noEnd && s != null && series.length <= 6 && mark !== 'combo') { const last = pts.slice().reverse().find(p => p.v != null); if (last && last.i === pts.length - 1) ctx.endLabels.push({x: X1 + 4, y: Y(last), s: (ctx.endLab || ctx.lab)(colorD, s), col: lc}); }
+        if (!mini && !opt.noEnd && s != null && series.length <= 6 && mark !== 'combo') { const last = pts.slice().reverse().find(p => p.v != null); if (last && last.i === pts.length - 1) ctx.endLabels.push({x: X1 + 4, y: Y(last), s: (ctx.endLab || ctx.lab)(colorD, s), col: lc, d: ctx.anim ? last.i * ctx.stagger + j * (ctx.seriesDelay || 60) : null}); }
       });
     }
+    partials.forEach(([px, py, d]) => { g += badge(px, py, {d: ctx.anim ? d : null}); });
     // reference lines and bands
     (opt.refs || []).forEach(r => {
       if (r.lo != null) { g += `<rect x="${X0}" y="${r1(y(r.hi))}" width="${r1(X1 - X0)}" height="${r1(Math.abs(y(r.lo) - y(r.hi)))}" class="dv-band"><title>${esc(r.label)}</title></rect>`; if (!mini) g += T(X1 - 4, y(r.hi) - 4, r.label, {a: 'end', c: 'dv-t dv-ref'}); return; }
       if (r.value == null) return; const yy = y(r.value);
       g += `<line x1="${X0}" x2="${X1}" y1="${r1(yy)}" y2="${r1(yy)}" class="dv-refline ${r.type}"><title>${esc(r.label)}</title></line>`;
-      if (!mini) g += T(X1 - 4, yy - 5, `${r.label}: ${fmtOf(F, ms[0], r.value)}`, {a: 'end', c: 'dv-t dv-ref'});
+      if (!mini) g += T(X0 + 6, yy - 5, `${r.label}: ${fmtOf(F, ms[0], r.value)}`, {c: 'dv-t dv-ref'});
     });
-    if (mark === 'combo' && !mini) { g += T(box.x + 2, Y0 - 14, '▇ ' + clip(nameOf(F, ms[0]), 40) + ' (left)', {c: 'dv-t dv-axname'}) + T(box.x + box.w - 2, Y0 - 14, '— ' + clip(nameOf(F, m2), 40) + ' (right)', {a: 'end', c: 'dv-t dv-axname', fill: '#b2541a'}); }
+    if (mark === 'combo' && !mini) { g += T(box.x + 2, Y0 - 14, '▇ ' + clip(nameOf(F, ms[0]), 40) + ' (left)', {c: 'dv-t dv-axname', fill: opt.color || ctx.color(null, ms[0], 0)}) + T(box.x + box.w - 2, Y0 - 14, '— ' + clip(nameOf(F, m2), 40) + ' (right)', {a: 'end', c: 'dv-t dv-axname', fill: '#b2541a'}); }
     return {svg: g, series: innerVals || series, colorD: innerVals ? xd : colorD, xkeys, plot: {X0, X1, Y0, Y1}, bw};
   }
 
@@ -486,7 +541,9 @@
     const vs = F.cells.filter(c => hasVal(c.st[m])).map(c => c.v[m]), vmax = Math.max(...vs.map(Math.abs), 1e-9), neg = vs.some(v => v < 0);
     const guard = ctx.smallCell || 0;
     let g = '';
-    if (!mini) cols.forEach((c, j) => { if (cols.length <= 24 || j % Math.ceil(cols.length / 18) === 0) g += T(box.x + L + cw * (j + .5), box.y + 16, clip((ctx.short || ctx.lab)(dc, c), Math.max(3, Math.floor(cw / 5.6))), {a: 'middle', c: 'dv-t dv-ax'}); });
+    const monthly = cols.every(c => /^\d{4}-\d{2}$/.test(String(c))) && cw < 34;
+    if (!mini && monthly) cols.forEach((c, j) => { const s = String(c); g += T(box.x + L + cw * (j + .5), box.y + 20, 'JFMAMJJASOND'[+s.slice(5) - 1], {a: 'middle', c: 'dv-t dv-ax'}); if (!j || s.endsWith('-01')) g += T(box.x + L + cw * j + 1, box.y + 8, s.slice(0, 4), {c: 'dv-t dv-ax2'}); });
+    else if (!mini) cols.forEach((c, j) => { if (cols.length <= 24 || j % Math.ceil(cols.length / 18) === 0) g += T(box.x + L + cw * (j + .5), box.y + 16, clip((ctx.short || ctx.lab)(dc, c), Math.max(3, Math.floor(cw / 5.6))), {a: 'middle', c: 'dv-t dv-ax'}); });
     rows.forEach((rv, i) => {
       if (!mini) g += T(box.x + L - 6, box.y + Tp + ch * (i + .5) + 4, clip(ctx.lab(dr, rv), 26), {a: 'end', c: 'dv-t dv-ax'});
       cols.forEach((cv, j) => {
@@ -499,10 +556,10 @@
         else if (small) fill = `url(#g${ctx.uid})`;
         else { const p = Math.abs(c.v[m]) / vmax; fill = neg && c.v[m] < 0 ? heatBlue(p) : heatRed(p); txt = fmtOf(F, m, c.v[m]); }
         const lines = [`${ctx.lab(dr, rv)} · ${ctx.lab(dc, cv)}`, `${nameOf(F, m)}: ${hasVal(st) ? (small ? `hidden: built on ${c.n[m]} row(s), under the small-cell guard of ${guard}` : fmtOf(F, m, c.v[m])) : DV.STATES[st]}`, ...stateLine(F, m, c)].concat(inc ? ['incomplete period'] : []);
-        g += `<rect x="${r1(x + .5)}" y="${r1(y + .5)}" width="${r1(Math.max(.5, cw - 1))}" height="${r1(Math.max(.5, ch - 1))}" rx="${mini ? 0 : 2}" fill="${fill}"${!hasVal(st) ? ' stroke="#d6d4ce" stroke-dasharray="2 2"' : ''}${markAttrs(ctx, {lines, k: c.k, m, cf: ctx.cf(c, dr), delay: (i + j) * 10, cls: 'dv-cell'})}/>`;
+        g += `<rect x="${r1(x + .5)}" y="${r1(y + .5)}" width="${r1(Math.max(.5, cw - (cw < 20 ? .6 : 1)))}" height="${r1(Math.max(.5, ch - 1))}" rx="${mini ? 0 : 2}" fill="${fill}"${!hasVal(st) ? ' stroke="#d6d4ce" stroke-dasharray="2 2"' : ''}${markAttrs(ctx, {lines, k: c.k, m, cf: ctx.cf(c, dr), delay: (i + j) * 10, cls: 'dv-cell'})}/>`;
         if (inc && hasVal(st)) g += `<rect x="${r1(x + .5)}" y="${r1(y + .5)}" width="${r1(Math.max(.5, cw - 1))}" height="${r1(Math.max(.5, ch - 1))}" fill="url(#h${ctx.uid})" pointer-events="none"/>`;
-        if (st === 'partial' && !mini) g += T(x + cw - 3, y + 9, '⏸', {a: 'end', c: 'dv-t dv-held', fs: 8});
-        if (!mini && txt && cw > 46 && ch >= 16) g += `<text x="${r1(x + cw / 2)}" y="${r1(y + ch / 2 + 4)}" text-anchor="middle" class="dv-t dv-cellv" fill="${Math.pow(Math.abs(c.v[m]) / vmax, .55) > .55 ? '#fff' : '#1c1c21'}" pointer-events="none">${esc(txt)}</text>`;
+        if (st === 'partial' && !mini) g += badge(x + cw - 6.5, y + 6.5);
+        if (!mini && txt && cw > 46 && ch >= 16) g += `<text x="${r1(x + cw / 2)}" y="${r1(y + ch / 2 + 4)}" text-anchor="middle" class="dv-t dv-cellv" style="fill:${Math.pow(Math.abs(c.v[m]) / vmax, .55) > .55 ? '#fff' : '#1c1c21'}" pointer-events="none">${esc(txt)}</text>`;
       });
     });
     return {svg: g, h: Tp + ch * rows.length + (mini ? 0 : 10)};
@@ -536,7 +593,7 @@
         const li = xs.indexOf(last); if (li >= 0 && pts[li].v != null) sp += `<circle cx="${r1(X(li))}" cy="${r1(Y(pts[li].v))}" r="3.4" fill="${ctx.color(null, m, mi)}"/>`;
         sp = `<svg viewBox="0 0 ${W} ${H}" class="dv-spark" aria-hidden="true">${defs(ctx.uid)}${sp}</svg>`;
       }
-      const good = fld(F, m).higherIsBetter;
+      const good = fld(F, m).higherIsBetter ?? (fld(F, m).lowerIsBetter ? false : undefined);
       const dcls = d == null ? '' : d === 0 ? 'flat' : (good === undefined ? 'neutral' : (d > 0) === good ? 'good' : 'bad');
       const lines = [`${nameOf(F, m)}${td && last != null ? ' · ' + ctx.lab(td, last) : ''}: ${v != null ? fmtOf(F, m, v) : DV.STATES[st]}`].concat(d != null ? [`vs ${ctx.lab(td, prev)}: ${d >= 0 ? '+' : '−'}${fmtOf(F, m, Math.abs(d))}${dp != null ? ` (${d >= 0 ? '+' : '−'}${Math.abs(100 * dp).toFixed(1)}%)` : ''}`] : []).concat(cur ? stateLine(F, m, cur) : []);
       return `<div class="dv-kpi" tabindex="-1"${markAttrs(ctx, {lines, k: cur ? cur.k : '__tot', m, delay: mi * 90, cls: 'dv-kpi-m'})}>
@@ -628,8 +685,9 @@
         const inc = F.dims.some(dd => !mature(F, dd, c.kv[dd]));
         const lines = [F.dims.map(dd => ctx.lab(dd, c.kv[dd])).join(' › '), `${nameOf(F, m)}: ${fmtOf(F, m, c.v[m])}`, ...stateLine(F, m, c)];
         g += `<rect x="${r1(it.x + .5)}" y="${r1(it.y + .5)}" width="${r1(Math.max(0, it.w - 1))}" height="${r1(Math.max(0, it.h - 1))}" fill="${col}" fill-opacity="${d2 ? Math.max(.42, .92 - j * .07) : .88}" rx="${mini ? 0 : 2}"${markAttrs(ctx, {lines, k: c.k, m, cf: ctx.cf(c, leaf), delay: j * 25, cls: 'dv-cell'})}/>`;
-        if (inc || c.st[m] === 'partial') g += `<rect x="${r1(it.x + .5)}" y="${r1(it.y + .5)}" width="${r1(Math.max(0, it.w - 1))}" height="${r1(Math.max(0, it.h - 1))}" fill="url(#h${ctx.uid})" pointer-events="none"/>`;
-        if (!mini && it.w > 46 && it.h > 22) g += `<text x="${r1(it.x + 5)}" y="${r1(it.y + 14)}" class="dv-t dv-tml" pointer-events="none">${esc(clip(ctx.lab(leaf, c.kv[leaf]), Math.floor(it.w / 6.4)))}</text>` + (it.h > 34 ? `<text x="${r1(it.x + 5)}" y="${r1(it.y + 27)}" class="dv-t dv-tmv" pointer-events="none">${esc(fmtOf(F, m, c.v[m]))}${c.st[m] === 'partial' ? ' ⏸' : ''}</text>` : '');
+        if (c.st[m] === 'partial' && !mini) g += badge(it.x + it.w - 8, it.y + 8);
+        if (inc) g += `<rect x="${r1(it.x + .5)}" y="${r1(it.y + .5)}" width="${r1(Math.max(0, it.w - 1))}" height="${r1(Math.max(0, it.h - 1))}" fill="url(#h${ctx.uid})" pointer-events="none"/>`;
+        if (!mini && it.w > 46 && it.h > 22) g += `<text x="${r1(it.x + 5)}" y="${r1(it.y + 14)}" class="dv-t dv-tml" pointer-events="none">${esc(clip(ctx.lab(leaf, c.kv[leaf]), Math.floor(it.w / 6.4)))}</text>` + (it.h > 34 ? `<text x="${r1(it.x + 5)}" y="${r1(it.y + 27)}" class="dv-t dv-tmv" pointer-events="none">${esc(fmtOf(F, m, c.v[m]))}</text>` : '');
       });
     });
     return {svg: g, none: none.length};
@@ -656,7 +714,9 @@
       if (!mini && (n <= 14 || i % Math.ceil(n / 12) === 0)) g += T(x + w / 2, Y1 + 14, clip(ctx.lab(d, b.c.kv[d]), Math.floor(bw / 6)), {a: 'middle', c: 'dv-t dv-ax'});
     });
     const xT = X0 + bw * bars.length + bw * .14;
-    g += `<rect x="${r1(xT)}" y="${r1(y(Math.max(0, run)))}" width="${r1(bw * .72)}" height="${r1(Math.abs(y(0) - y(run)))}" fill="#4b3fd1"${markAttrs(ctx, {lines: ['Total', fmtOf(F, m, run)], k: '__tot', m, delay: bars.length * ctx.stagger, cls: 'dv-bar'})}/>`;
+    const heldSteps = bars.filter(b => b.c.st[m] === 'partial'), noneSteps = bars.filter(b => b.none);
+    const totLines = ['Total', fmtOf(F, m, run)].concat(heldSteps.length ? [`⏸ partial: ${heldSteps.length} step(s) have held chains not counted`] : []).concat(noneSteps.length ? [`${noneSteps.length} step(s) with no eligible result`] : []);
+    g += `<rect x="${r1(xT)}" y="${r1(y(Math.max(0, run)))}" width="${r1(bw * .72)}" height="${r1(Math.abs(y(0) - y(run)))}" fill="#4b3fd1"${markAttrs(ctx, {lines: totLines, k: '__tot', m, delay: bars.length * ctx.stagger, cls: 'dv-bar'})}/>`;
     if (!mini) g += T(xT + bw * .36, Y1 + 14, 'Total', {a: 'middle', c: 'dv-t dv-ax', w: 600});
     return {svg: g};
   }
@@ -665,8 +725,11 @@
   DV.REFS = {avg: 'Average', median: 'Median', iqr: 'Middle half (band)', target: 'Target', prior: 'Prior cutoff'};
   function refsFor(F, R, cells, m, ctx) {
     const xd = Array.isArray(R.x) ? R.x[R.x.length - 1] : R.x;
-    // averages leave out incomplete periods and cells with no value, and say so
-    const vs = cells.filter(c => hasVal(c.st[m]) && (!xd || mature(F, xd, c.kv[xd]))).map(c => c.v[m]).sort((a, b) => a - b);
+    // averages leave out incomplete periods and cells with no value, and say so; on stacked bars they average the stacks
+    const ok = cells.filter(c => hasVal(c.st[m]) && (!xd || mature(F, xd, c.kv[xd])) && !c.inc);
+    let vs;
+    if (isStacked(F, R, m)) { const xs = Array.isArray(R.x) ? R.x : [R.x], t = {}; ok.forEach(c => { const k = JSON.stringify(xs.map(d => c.kv[d])); t[k] = (t[k] || 0) + c.v[m]; }); vs = Object.values(t).sort((a, b) => a - b); }
+    else vs = ok.map(c => c.v[m]).sort((a, b) => a - b);
     const out = [];
     (R.ref || []).forEach(r => {
       const sfx = xd && cells.some(c => !mature(F, xd, c.kv[xd])) ? ' (complete periods)' : '';
@@ -692,6 +755,7 @@
     const R = DV.resolve(F, S); R.mark = S.mark;
     const why = mark.check(F, R); if (why) return {refused: `${mark.label}: ${why}.`.replace(/\.\.$/, '.'), marks: []};
     if (ctx.ghost && S.calc && S.calc.op) { const gc = DV.calc(ctx.ghost, S); ctx.ghost = gc.refused ? null : gc; }
+    if (ctx.ghost && F.topKeep) { const {d, keep} = F.topKeep; ctx.ghost = Object.assign({}, ctx.ghost, {cells: ctx.ghost.cells.filter(c => keep.has(String(c.kv[d])) || keep.has(c.kv[d]))}); }
     const W = ctx.width || 800, mini = ctx.mini;
     let H = ctx.height || (mini ? 60 : 320), body = '', legend = '', extra = '';
     let series = [null], colorD = null;
@@ -716,7 +780,7 @@
         if (facetD && shared && !multiM) { // shared scale across facets: feed every facet's extremes as invisible refs
           const all = F.cells.filter(c => hasVal(c.st[p.m])); if (all.length && !(S.mark !== 'line' && R.color && additive(F, p.m))) { refs.push({value: Math.max(...all.map(c => c.v[p.m])), hidden: true}); refs.push({value: Math.min(...all.map(c => c.v[p.m])), hidden: true}); }
         }
-        const res = cartPanel(F, R, cells, {x: cx, y: cy, w: pw - (cols > 1 ? 10 : 0), h: ph - (panels.length > 1 && !mini ? 4 : 0)}, ctx, {m: p.m, refs: refs.filter(r => !r.hidden).concat(refs.filter(r => r.hidden).map(r => Object.assign({}, r, {type: 'hidden', label: ''}))), color: multiM && !R.color ? ctx.color(null, p.m, i) : null, noEnd: panels.length > 1 && cols > 1});
+        const res = cartPanel(F, R, cells, {x: cx, y: cy, w: pw - (cols > 1 ? 10 : 0), h: ph - (panels.length > 1 && !mini ? 4 : 0)}, ctx, {m: p.m, refs: refs.filter(r => !r.hidden).concat(refs.filter(r => r.hidden).map(r => Object.assign({}, r, {type: 'hidden', label: ''}))), color: multiM && !R.color ? ctx.color(null, p.m, i) : null, noEnd: panels.length > 1 && cols > 1, axisTitle: !!S.axisTitle && !mini});
         body += res.svg.replace(/<line[^>]*class="dv-refline hidden"[^>]*><title>[^<]*<\/title><\/line>/g, '').replace(/<text[^>]*class="dv-t dv-ref"[^>]*>: [^<]*<\/text>/g, '');
         if (panels.length > 1 && !mini) body += T(cx + 4, cy - 7, [p.f != null ? ctx.lab(facetD, p.f) : null, multiM ? nameOf(F, p.m) : null].filter(Boolean).join(' · '), {c: 'dv-t dv-facet'});
         series = res.series; colorD = res.colorD;
@@ -741,7 +805,7 @@
     if (ctx.endLabels.length) { const ls = ctx.endLabels.sort((a, b) => a.y - b.y); for (let i = 1; i < ls.length; i++) if (ls[i].y - ls[i - 1].y < 13) ls[i].y = ls[i - 1].y + 13; }
     const hasEnd = ctx.endLabels.length && !mini;
     const Wv = W + (hasEnd ? 96 : 0);
-    if (hasEnd) body += ctx.endLabels.map(l => T(l.x, l.y + 3.5, clip(l.s, 16), {c: 'dv-t dv-end', fill: l.col})).join('');
+    if (hasEnd) body += ctx.endLabels.map(l => T(l.x, l.y + 3.5, clip(l.s, 16), {c: 'dv-t dv-end', fill: l.col, d: l.d})).join('');
     if (!legend && colorD && series[0] != null && !mini) legend = series.slice(0, 16).map((s, j) => { const st = fld(F, colorD).seriesStyle ? fld(F, colorD).seriesStyle(s) : {}; return `<button class="dv-leg" data-dv-series="${esc(s)}" aria-pressed="false" title="Highlight ${esc(ctx.lab(colorD, s))}"><i class="dv-sw${st.dash ? ' dv-sw-d' : ''}" style="background:${ctx.color(colorD, s, j)};${st.dash ? `--c:${ctx.color(colorD, s, j)}` : ''}"></i>${esc(ctx.lab(colorD, s))}</button>`; }).join('') + (series.length > 16 ? `<span>+${series.length - 16} more</span>` : '');
     const summary = summarize(F, R, S, ctx);
     const svg = `<svg viewBox="0 0 ${Wv} ${r1(H)}" class="dv-svg${mini ? ' dv-mini' : ''}" role="graphics-document" aria-roledescription="chart" aria-label="${esc(summary)}"${mini ? ' aria-hidden="true"' : ' tabindex="0"'} data-dv-root="${ctx.uid}" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">${defs(ctx.uid)}<g class="dv-body">${body}</g></svg>`;
@@ -765,9 +829,9 @@
     const inc = F.dims.some(d => F.cells.some(c => !mature(F, d, c.kv[d]))) || F.cells.some(c => c.inc);
     const out = [];
     if (inc) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-h"></i>incomplete period</span>`);
-    if (sts.has('partial')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-p"></i>⏸ partial: held chains not counted</span>`);
+    if (sts.has('partial')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-p"></i>partial: held chains not counted</span>`);
     if (sts.has('none')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-n"></i>no eligible result (not zero)</span>`);
-    if (sts.has('immature')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-h"></i>compares against an incomplete period</span>`);
+    if (sts.has('immature')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-d2"></i>compares against an incomplete period</span>`);
     if (ctx.ghost && S.mark !== 'kpi') out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-gh"></i>${esc(ctx.ghostName || 'comparison cutoff')}</span>`);
     return out.join('');
   }
@@ -789,21 +853,21 @@
   DV.table = function (F, R, ctx) {
     const ms = R.y || F.meas, ds = F.dims;
     const head = `<tr>${ds.map(d => `<th scope="col">${esc(nameOf(F, d))}</th>`).join('')}${ms.map(m => `<th scope="col" class="n">${esc(nameOf(F, m))}</th><th scope="col">State</th>`).join('')}</tr>`;
-    const rows = F.cells.slice(0, 500).map(c => `<tr>${ds.map(d => `<td>${esc(ctx.lab(d, c.kv[d]))}</td>`).join('')}${ms.map(m => `<td class="n">${hasVal(c.st[m]) ? esc(fmtOf(F, m, c.v[m])) : ''}</td><td>${esc(c.st[m] === 'ok' ? '' : DV.STATES[c.st[m]])}${c.held[m] ? ` (${c.held[m]} held)` : ''}${ds.some(d => !mature(F, d, c.kv[d])) ? `${c.st[m] === 'ok' ? '' : '; '}incomplete period` : ''}</td>`).join('')}</tr>`).join('');
+    const rows = F.cells.slice(0, 500).map(c => `<tr>${ds.map(d => `<td>${esc(ctx.lab(d, c.kv[d]))}</td>`).join('')}${ms.map(m => `<td class="n">${hasVal(c.st[m]) ? esc(fmtOf(F, m, c.v[m])) : ''}</td><td>${esc(c.st[m] === 'ok' ? '' : DV.STATES[c.st[m]])}${c.held[m] ? ` (${c.held[m]} held)` : ''}${ds.some(d => !mature(F, d, c.kv[d])) || c.inc ? `${c.st[m] === 'ok' ? '' : '; '}incomplete period` : ''}</td>`).join('')}</tr>`).join('');
     return `<table class="dv-table"><caption>${esc(summarize(F, R, {mark: R.mark}, ctx))}</caption><thead>${head}</thead><tbody>${rows}</tbody></table>${F.cells.length > 500 ? `<div class="dv-note">First 500 of ${F.cells.length} cells; the CSV has all of them.</div>` : ''}`;
   };
 
   // ------------------------------------------------------------------ exports
-  const csvQ = s => { s = String(s ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const csvQ = s => { if (typeof s !== 'number') { s = String(s ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; } else s = String(s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   DV.csv = function (F, R, meta = {}) {
     const ms = (R && R.y) || F.meas;
     const head = [...F.dims.map(d => nameOf(F, d)), ...ms.flatMap(m => [nameOf(F, m), nameOf(F, m) + ' state', nameOf(F, m) + ' held chains', ...(F.cells.some(c => c.parts[m]) ? [nameOf(F, m) + ' numerator', nameOf(F, m) + ' denominator'] : [])]), 'Period complete'];
     const lines = [head.map(csvQ).join(',')];
-    F.cells.forEach(c => lines.push([...F.dims.map(d => c.kv[d]), ...ms.flatMap(m => [hasVal(c.st[m]) ? +(+c.v[m]).toFixed(6) : '', c.st[m], c.held[m] || 0, ...(F.cells.some(x => x.parts[m]) ? [c.parts[m] ? c.parts[m][0] : '', c.parts[m] ? c.parts[m][1] : ''] : [])]), F.dims.every(d => mature(F, d, c.kv[d])) ? 'yes' : 'no'].map(csvQ).join(',')));
+    F.cells.forEach(c => lines.push([...F.dims.map(d => c.kv[d]), ...ms.flatMap(m => [hasVal(c.st[m]) ? +(+c.v[m]).toFixed(6) : '', c.st[m], c.held[m] || 0, ...(F.cells.some(x => x.parts[m]) ? [c.parts[m] ? c.parts[m][0] : '', c.parts[m] ? c.parts[m][1] : ''] : [])]), F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'].map(csvQ).join(',')));
     const foot = meta.receipt ? ['', '# ' + meta.receipt.replace(/\n/g, ' ')] : [];
     return lines.concat(foot).join('\n') + '\n';
   };
-  DV.CSS_EXPORT = `.dv-t{font:11px Inter,system-ui,sans-serif;fill:#45454d}.dv-ax{fill:#76767f}.dv-ax2{fill:#45454d;font-weight:600}.dv-note{fill:#8a5a00;font-size:10px}.dv-grid{stroke:#ecebe6}.dv-zero{stroke:#9a9aa3}.dv-none{fill:#fff;stroke-width:1.6}.dv-ghost{fill:none;stroke:#1c1c21;stroke-opacity:.5;stroke-dasharray:3 2}.dv-ghostline{fill:none;stroke-width:1.6;stroke-dasharray:2 3;opacity:.55}.dv-refline{stroke:#1c1c21;stroke-dasharray:6 3;stroke-width:1.2}.dv-refline.target{stroke:#b4372b}.dv-band{fill:#4b3fd1;fill-opacity:.07}.dv-ref{fill:#1c1c21;font-weight:600}.dv-hit{fill:transparent}.dv-bracket{fill:none;stroke:#b8b6ae}.dv-conn{stroke:#9a9aa3;stroke-dasharray:2 2}.dv-facet{font-weight:700;fill:#1c1c21;font-size:12px}.dv-axname{fill:#45454d;font-weight:600}.dv-end{font-weight:600}.dv-held{fill:#8a5a00;font-size:10px}.dv-cellv{font-size:10.5px}.dv-tml{fill:#fff;font-weight:600}.dv-tmv{fill:#fff;opacity:.9}.dv-tmh{font-weight:700;fill:#45454d}.dv-pt-h{opacity:0}`;
+  DV.CSS_EXPORT = `.dv-t{font:11px Inter,system-ui,sans-serif;fill:#45454d}.dv-ax{fill:#76767f}.dv-ax2{fill:#45454d;font-weight:600}.dv-note{fill:#8a5a00;font-size:10px}.dv-grid{stroke:#ecebe6}.dv-zero{stroke:#9a9aa3}.dv-none{fill:#fff;stroke-width:1.6}.dv-ghost{fill:none;stroke:#1c1c21;stroke-opacity:.5;stroke-dasharray:3 2}.dv-ghostline{fill:none;stroke-width:1.6;stroke-dasharray:2 3;opacity:.55}.dv-refline{stroke:#1c1c21;stroke-dasharray:6 3;stroke-width:1.2}.dv-refline.target{stroke:#b4372b}.dv-band{fill:#4b3fd1;fill-opacity:.07}.dv-ref{fill:#1c1c21;font-weight:600}.dv-hit{fill:transparent}.dv-bracket{fill:none;stroke:#b8b6ae}.dv-conn{stroke:#9a9aa3;stroke-dasharray:2 2}.dv-facet{font-weight:700;fill:#1c1c21;font-size:12px}.dv-axname{fill:#45454d;font-weight:600}.dv-end{font-weight:600}.dv-held{fill:#8a5a00;font-size:10px}.dv-lbl{font-size:10.5px;fill:#1c1c21;font-weight:600}.dv-badge circle{stroke:#fff;stroke-width:1.2}.dv-cellv{font-size:10.5px}.dv-tml{fill:#fff;font-weight:600}.dv-tmv{fill:#fff;opacity:.9}.dv-tmh{font-weight:700;fill:#45454d}.dv-pt-h{opacity:0}`;
   // SVG file: the chart plus its receipt as a footer, standalone (styles inlined)
   DV.svgFile = function (svg, footer) {
     const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg); const w = vb ? +vb[1] : 800, h = vb ? +vb[2] : 320, fh = footer ? 16 + 13 * footer.length : 0;
@@ -892,7 +956,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
       }
       const band = e.target.closest('.dv-hit');
       const t = e.target.closest('[data-dv]') || (band ? markEls.find(x => +x.dataset.band === +band.dataset.band) : null);
-      if (t && h.onDrill) { const mk = marks[+t.dataset.dv]; if (mk && mk.k != null && !e.target.closest('[data-cfd]')) h.onDrill(mk.k, mk.m); }
+      if (t && h.onDrill) { const mk = marks[+t.dataset.dv]; if (mk && mk.k != null) h.onDrill(mk.k, mk.m); }
     });
     // keyboard: the chart is one tab stop; arrows walk the marks, Enter opens the rows behind one
     let fi = -1;

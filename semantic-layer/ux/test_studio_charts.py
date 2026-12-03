@@ -104,7 +104,7 @@ class Page(unittest.TestCase):
         self.assertIn("<script>/*VIZJS*/</script>", app)
         self.assertNotIn("DV.MARKS", app, "the engine is embedded at build time, never copied into app.html")
         page = open(os.path.join(HERE, "studio.html")).read()
-        self.assertIn(open(os.path.join(VIZ, "viz.js")).read()[:2000].replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
+        self.assertIn(open(os.path.join(VIZ, "viz.js")).read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
         self.assertIn("Copyright (c) 2016-2026, The Cytoscape Consortium", page, "Cytoscape ships with its licence notice")
 
 

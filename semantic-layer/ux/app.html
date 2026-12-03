@@ -1663,7 +1663,9 @@ function frameOf(Q){
   const meas = usableMeas(Q), fields = {};
   Q.dims.forEach(d => fields[d] = {name:FB[d].caption || FB[d].name, kind:'dim', time: TIME_DIMS.includes(d) ? 'valid' : null, order: ['month','paid_month'].includes(d) ? M.months : null, parent: parentOf(d) || null});
   meas.forEach(m => { const ratio = !!MEAS[m].ratio, ast = !!MEAS[m].ast;
-    fields[m] = {name:FB[m].caption || FB[m].name, kind:'measure', ratio, additive: !ratio && !ast && !/non-additive|do not add/i.test(FB[m].additivity || ''), unit:FB[m].unit || MEAS[m].fmt || '', fmt: v => fmt(m, v), rowLevel: !!MEAS[m].fact && !Q.synthetic}; });
+    fields[m] = {name:FB[m].caption || FB[m].name, kind:'measure', ratio, additive: !ratio && !ast && !/non-additive|do not add/i.test(FB[m].additivity || ''), unit:FB[m].unit || MEAS[m].fmt || '', fmt: v => fmt(m, v), rowLevel: !!MEAS[m].fact && !Q.synthetic,
+      axisFmt: /^usd/.test(MEAS[m].fmt) ? v => DViz.compact(v/100, '$') : MEAS[m].fmt==='dec1' ? v => DViz.compact(v) : v => DViz.compact(v),
+      lowerIsBetter: /^(paid|allowed|billed|pmpm|per_1000|held_)/.test(m) || undefined}; });
   const cells = Q.rows.map(r => {
     const kv = {}; Q.dims.forEach((d, i) => kv[d] = r.kv[i] ?? '(not on this fact)');
     const c = {k:r.k, kv, v:{}, st:{}, held:{}, parts:{}};
@@ -1718,7 +1720,7 @@ function vizData(Q){
   // and counted in the caption, never drawn as zero; held cells are counted; a child with two parents is held, not drawn.
   const m = usableMeas(Q), add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast) || m[0];
   let dims = Q.dims.slice(), none = 0, partial = 0, twoParents = [];
-  let rows = Q.rows.map(r => { const v = val(Q, add, r.k); if (v == null) none++; if (factsOf(add).includes('claim_event') && Q.heldBy[r.k]) partial++; return {kv:r.kv.map(x => x ?? '(not on this fact)'), v, k:r.k}; }).filter(r => r.v != null);
+  let rows = Q.rows.map(r => { const v = val(Q, add, r.k); if (v == null) none++; else if (factsOf(add).includes('claim_event') && Q.heldBy[r.k]) partial++; return {kv:r.kv.map(x => x ?? '(not on this fact)'), v, k:r.k}; }).filter(r => r.v != null);
   const p = dims.length===1 && parentOf(dims[0]);
   if (p){ // climb the declared hierarchy for a one-dimension tree; a child seen under two parents is held (as the kernel's Q2 does)
     const map = {}; const fact = factsOf(add)[0];
@@ -1753,15 +1755,19 @@ function vizOptions(Q){
   return out;
 }
 // The chart's spec, from the canvas and the analytics strip. Saved with every tile.
+const CALC_VIEWS = v => !['kpi','box','hist','belief'].includes(v);
+const REF_VIEWS = v => ['bars','line','area','combo','waterfall'].includes(v);
+const TOPN_VIEWS = (Q, v) => ['bars','treemap','heat','scatter','line'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+const SORT_VIEWS = (Q, v) => ['bars','treemap'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
 function vizSpec(Q, viz, vz){
   vz = vz || {};
-  const S = {mark: VIZ_DV[viz] || (viz==='belief' ? 'line' : viz), calc: vz.calc ? {op:vz.calc} : null, topN: +vz.topN || 0, sort: vz.sort || '', scale: vz.scale || 'shared', ref: []};
-  (vz.ref || []).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
+  const S = {mark: VIZ_DV[viz] || (viz==='belief' ? 'line' : viz), calc: vz.calc && CALC_VIEWS(viz) ? {op:vz.calc} : null, topN: TOPN_VIEWS(Q, viz) ? +vz.topN || 0 : 0, sort: SORT_VIEWS(Q, viz) ? vz.sort || '' : '', scale: vz.scale || 'shared', ref: []};
+  if (REF_VIEWS(viz)) (vz.ref || []).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
   const dims = Q.dims.slice(), x = dims.find(d => TIME_DIMS.includes(d)) || dims[0], other = dims.filter(d => d !== x);
   if (viz==='belief'){ S.x = 'month'; S.color = '__cut'; S.facet = dims.find(d => d!=='month') || null; return S; }
   if (['bars','line','area','combo'].includes(viz) && dims.length){
     const lay = vz.layout || 'color';
-    if (lay==='nest' && viz==='bars' && other.length){ S.x = [other[0], x]; S.color = other[1] || null; }
+    if (lay==='nest' && viz==='bars' && other.length){ S.x = [other[0], x]; S.color = other[1] || null; S.axisTitle = true; }
     else if (lay==='facet' && other.length){ S.x = x; S.facet = other[0]; S.color = other[1] || null; }
     else { S.x = x; S.color = other[0] || null; S.facet = other[1] || null; }
   }
@@ -1769,7 +1775,7 @@ function vizSpec(Q, viz, vz){
 }
 function dvCtx(extra){
   return Object.assign({color: (d, v, i) => d==null ? CAT[i % CAT.length] : d==='__cut' ? cutColor(v) : colorFor(d, v, i), lab: (d, v) => d==='__cut' ? cutLabel(v) : lab(d, v), short: shortLab, endLab: (d, v) => d==='__cut' ? 'known at ' + String(v).replace('CUT-','') : lab(d, v),
-    cf: (c, d) => d && KEY_ATTRS[d] && !NO_CF.includes(d) && c.kv && c.kv[d]!=null ? [d, c.kv[d]] : null, smallCell: 0}, extra || {});
+    cf: (c, d) => extra && extra.tile && d && KEY_ATTRS[d] && !NO_CF.includes(d) && c.kv && c.kv[d]!=null ? [d, c.kv[d]] : null, smallCell: 0}, extra || {});
 }
 // Draw any view of a query: one function for the canvas, tiles, thumbnails and exports.
 function drawViz(Q, viz, vz, o = {}){
@@ -1777,7 +1783,7 @@ function drawViz(Q, viz, vz, o = {}){
     const F = viz==='belief' ? beliefFrame() : frameOf(Q);
     const S = vizSpec(Q, viz, vz);
     const Q2 = o.Q2, ghost = Q2 && viz!=='belief' && !o.mini ? frameOf(Q2) : null;
-    const res = DViz.render(F, S, dvCtx({mini:o.mini, width:o.width, height:o.height, anim:o.anim, replay:o.replay, ghost, ghostName: ghost ? `at ${state.compare.replace('CUT-','')}` : '', seriesDelay: viz==='belief' && o.replay ? 900 : 0, smallCell: viz==='heat' && Q.dims.includes('member_key') ? 11 : 0}));
+    const res = DViz.render(F, S, dvCtx({tile:o.tile, labels:o.labels, mini:o.mini, width:o.width, height:o.height, anim:o.anim, replay:o.replay, ghost, ghostName: ghost ? `at ${state.compare.replace('CUT-','')}` : '', seriesDelay: viz==='belief' && o.replay ? 900 : 0, smallCell: viz==='heat' && Q.dims.includes('member_key') ? 11 : 0}));
     res.spec = S; res.viz = viz;
     return res;
   }
@@ -1811,7 +1817,8 @@ function renderViz(Q, Q2){
   $('#vizbox').classList.toggle('on', state.viz!=='table');
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
   if (state.viz==='table'){ $('#vizbox').innerHTML = ''; return; }
-  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay});
+  const boxW = Math.max(560, Math.min(1400, ($('#vizbox').clientWidth || $('#reswrap').clientWidth || 900) - 28));
+  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: Math.round(Math.min(420, Math.max(300, boxW * .4))), labels: !!vz.labels});
   state.vzReplay = false;
   window.__lastViz = res;
   const dvView = !!VIZ_DV[state.viz] || state.viz==='belief';
@@ -1820,18 +1827,20 @@ function renderViz(Q, Q2){
   const sel = (k, list, cur) => `<select data-vz="${k}">${list.map(([v, l]) => `<option value="${v}"${String(cur||'')===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const refChip = (t, l) => `<button class="vchip${(vz.ref||[]).includes(t)?' on':''}" data-vzref="${t}" aria-pressed="${(vz.ref||[]).includes(t)}">${l}</button>`;
   const cuts = CUTS(), prevCut = cuts[cuts.indexOf(state.cutoff) - 1];
-  const ctl = dvView && !['kpi','box','hist','belief'].includes(state.viz) ? `
-    <label>Calculation ${sel('calc', [['','None'], ['pct_total','% of total'], ['running','Running total'], ['pop','Change vs previous'], ['pop_pct','% change vs previous'], ['rank','Rank']], vz.calc)}</label>
-    ${['bars','line','area','combo','waterfall'].includes(state.viz) ? `<span class="vgrp">Reference ${refChip('avg','Average')}${refChip('median','Median')}${refChip('iqr','Middle half')}${refChip('target','Target')}${(vz.ref||[]).includes('target') ? `<input data-vz="target" type="number" step="any" value="${esc(vz.target||'')}" placeholder="value" aria-label="Target value">` : ''}${prevCut || state.compare ? `<button class="vchip${state.compare?' on':''}" data-vzprior="${prevCut||''}" aria-pressed="${!!state.compare}" title="The same chart at an earlier knowledge cutoff, drawn as a ghost">Prior cutoff${state.compare ? ': ' + esc(state.compare.replace('CUT-','')) : ''}</button>` : ''}</span>` : ''}
+  const ctl = dvView && CALC_VIEWS(state.viz) ? `
+    <label>Calculation ${sel('calc', [['','None'], ['pct_total','% of total'], ['running','Running total'], ['pop','Change vs previous'], ['pop_pct','% change vs previous'], ['sply','Change vs same period last year'], ['ytd','Year to date'], ['rolling3','Rolling 3 months'], ['rolling12','Rolling 12 months'], ['rank','Rank']], vz.calc)}</label>
+    ${REF_VIEWS(state.viz) ? `<span class="vgrp">Reference ${refChip('avg','Average')}${refChip('median','Median')}${refChip('iqr','Middle half')}${refChip('target','Target')}${(vz.ref||[]).includes('target') ? `<input data-vz="target" type="number" step="any" value="${esc(vz.target||'')}" placeholder="value" aria-label="Target value">` : ''}${prevCut || state.compare ? `<button class="vchip${state.compare?' on':''}" data-vzprior="${prevCut||''}" aria-pressed="${!!state.compare}" title="The same chart at an earlier knowledge cutoff, drawn as a ghost">Prior cutoff${state.compare ? ': ' + esc(state.compare.replace('CUT-','')) : ''}</button>` : ''}</span>` : ''}
     ${multi ? `<label>Second dimension ${sel('layout', dimsLay, vz.layout || 'color')}</label>` : ''}
     ${multi && (vz.layout==='facet' || Q.dims.length>=3) ? `<label>Scale ${sel('scale', [['shared','Shared'], ['independent','Each panel']], vz.scale)}</label>` : ''}
-    ${['bars','treemap','heat','scatter'].includes(state.viz) || (state.viz==='line' && !Q.dims.some(d => TIME_DIMS.includes(d))) ? `<label>Show ${sel('topN', [['0','All'], ['5','Top 5'], ['10','Top 10'], ['20','Top 20']], vz.topN||0)}</label>` : ''}
-    ${['bars','treemap'].includes(state.viz) && !Q.dims.some(d => TIME_DIMS.includes(d)) ? `<label>Sort ${sel('sort', [['','Natural'], ['desc','Largest first'], ['asc','Smallest first']], vz.sort)}</label>` : ''}` : '';
-  const exp = `<span class="vexp" role="group" aria-label="Download">${dvView ? `<button class="vchip" data-vzexp="csv" title="Every cell with its state, held count, numerator and denominator">CSV</button><button class="vchip" data-vzexp="svg">SVG</button><button class="vchip" data-vzexp="png">PNG</button>` : ''}${['graph','sankey','tree'].includes(state.viz) ? `<button class="vchip" data-vzexp="gexf" title="Open in Gephi">GEXF · Gephi</button><button class="vchip" data-vzexp="graphml" title="Open in Cytoscape desktop or yEd">GraphML</button>` : ''}</span>`;
+    ${TOPN_VIEWS(Q, state.viz) ? `<label>Show ${sel('topN', [['0','All'], ['5','Top 5'], ['10','Top 10'], ['20','Top 20']], vz.topN||0)}</label>` : ''}
+    ${['bars','line','combo'].includes(state.viz) ? `<button class="vchip${vz.labels?' on':''}" data-vzlabels aria-pressed="${!!vz.labels}" title="Write the values on the marks">Data labels</button>` : ''}
+    ${SORT_VIEWS(Q, state.viz) ? `<label>Sort ${sel('sort', [['','Natural'], ['desc','Largest first'], ['asc','Smallest first']], vz.sort)}</label>` : ''}` : '';
+  const expItems = [...(dvView ? [['csv','CSV','every cell with its state, held count, numerator and denominator'], ['svg','SVG','the picture, with the receipt as a footer'], ['png','PNG','the picture at 2.5×, with the receipt']] : []), ...(['graph','sankey','tree'].includes(state.viz) ? [['gexf','GEXF','opens in Gephi'], ['graphml','GraphML','opens in Cytoscape desktop or yEd']] : [])];
+  const exp = expItems.length ? `<details class="vexp"><summary class="vchip" aria-label="Download this chart">Download ▾</summary><div class="vmenu" role="menu">${expItems.map(([k, l, d]) => `<button role="menuitem" data-vzexp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></details>` : '';
   const bw = state.viz==='belief' ? beliefWitness() : null;
   $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button><button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
     (res.refused ? `<div class="vrefuse" role="note"><div class="ghostchart" aria-hidden="true">${GLYPH.table}</div><div><b>Refused, with a reason</b><p>${esc(res.refused)}</p>${vz.calc ? '<button class="chipbtn" data-vzcalcoff>Remove the calculation</button>' : ''}</div></div>` :
-      `<div class="vchart">${res.html}</div>${state.viz==='belief' ? `<div class="vbelief">Each line is the same service months as the store knew them at one cutoff; the darkest is what we know now. Months still filling at a cutoff are dashed. <span class="kw ${bw.ok ? 'ok' : bw.ok===false ? 'bad' : ''}">${bw.ok ? '✓' : bw.ok===false ? '✗' : '·'} Kernel check: ${esc(bw.text)}</span> Definitions are read as current at every cutoff (until K6).</div>` : ''}${dvView && state.vzTable ? `<div class="vtable">${res.table}</div>` : ''}<div class="small vfoot">${Q.synthetic ? '<b>SYNTHETIC</b> · ' : ''}Checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.</div>`);
+      `<div class="vchart">${res.html}</div>${state.viz==='belief' ? `<div class="vbelief">Each line is the same service months as the store knew them at one cutoff; the darkest is what we know now. Months still filling at a cutoff are dashed. <span class="kw ${bw.ok ? 'ok' : bw.ok===false ? 'bad' : ''}">${bw.ok ? '✓' : bw.ok===false ? '✗' : '·'} Kernel check: ${esc(bw.text)}</span> Definitions are read as current at every cutoff (until K6).</div>` : ''}${dvView && state.vzTable ? `<div class="vtable">${res.table}</div>` : ''}<div class="small vfoot">${Q.synthetic ? '<b>SYNTHETIC</b> · ' : ''}<span class="vinfo" tabindex="0" aria-label="About this chart: checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.">ⓘ<span class="vtip">Checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.</span></span></div>`);
   if (!res.refused && dvView) DViz.wire($('#vizbox .vchart'), res, {onDrill: vizDrill, lab: v => v});
   $$('#vizbox .s3d').forEach(s3dLayout);
   if (state.viz==='graph') cyMount($('#vizbox .cyhost'));
@@ -1862,7 +1871,7 @@ function vizExport(kind){
   if (kind==='csv') return download(name + '.csv', DViz.csv(res.frame, res.resolved, {receipt: receiptLines().join(' | ')}), 'text/csv');
   if (kind==='gexf' || kind==='graphml'){ const g = graphOfView(); return download(name + '.' + kind, kind==='gexf' ? DViz.gexf(g, {date: new Date().toISOString().slice(0,10), description: receiptLines().join(' | ')}) : DViz.graphml(g), 'application/xml'); }
   const svgEl = $('#vizbox .vchart svg.dv-svg'); if (!svgEl) return toast('This view has no picture to export');
-  const file = DViz.svgFile(svgEl.outerHTML, receiptLines());
+  const file = DViz.svgFile(new XMLSerializer().serializeToString(svgEl), receiptLines());
   if (kind==='svg') return download(name + '.svg', file, 'image/svg+xml');
   const img = new Image(), vb = svgEl.viewBox.baseVal;
   img.onload = () => { const c = document.createElement('canvas'), s = 2.5, fh = 16 + 13*3; c.width = vb.width*s; c.height = (vb.height + fh)*s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => download(name + '.png', b), 'image/png'); };
@@ -2118,7 +2127,7 @@ function tileBody(spec){
     let body = '';
     const opts = vizOptions(Q); const ok = opts.find(o => o[0]===spec.viz && o[2]);
     let res = null;
-    if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
+    if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260, tile: true}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
     else {
       const meas = Q.meas;
       body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
@@ -3267,7 +3276,8 @@ function init(){
     if (e.target.closest('[data-vzreplay]')){ state.vzReplay = true; renderBuild(); return; }
     if (e.target.closest('[data-vztable]')){ state.vzTable = !state.vzTable; renderBuild(); return; }
     if (e.target.closest('[data-vzcalcoff]')){ state.vz = Object.assign({}, state.vz, {calc:''}); renderBuild(); return; }
-    const x = e.target.closest('[data-vzexp]'); if (x){ vizExport(x.dataset.vzexp); return; }
+    const x = e.target.closest('[data-vzexp]'); if (x){ const d = x.closest('details'); if (d) d.open = false; vizExport(x.dataset.vzexp); return; }
+    if (e.target.closest('[data-vzlabels]')){ state.vz.labels = !state.vz.labels; renderBuild(); return; }
   });
   $('#wiretoggle').onclick = () => { state.wiring = !state.wiring; $('#wiretoggle').classList.toggle('on', state.wiring); renderBuild(); };
   $('#srctoggle').onclick = () => { state.showSrc = !state.showSrc; $('#srctoggle').classList.toggle('on', state.showSrc); renderBuild(); };

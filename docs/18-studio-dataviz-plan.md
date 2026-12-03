@@ -287,19 +287,21 @@ Our human, starting the build: "Be sure not to lock it into their approach too m
 
 | Plan item | State |
 |---|---|
-| 1.1 `vizData` losses | Fixed. No-result cells are hollow markers (never zero) in every view. Negatives draw below the axis, and donut, tree, Sankey and network refuse negative values with a reason. Extra measures become panels. Missing dimension values are kept. Held cells are partial, with a hatched cap. The tree climb holds a child with two parents. The tree is offered only along a declared hierarchy. The kernel's `_graph()` now counts no-result rows (test t20) instead of adding zero |
+| 1.1 `vizData` losses | Fixed. No-result cells are hollow markers (never zero) in every view. Negatives draw below the axis, and donut, tree, Sankey and network refuse negative values with a reason. Extra measures become panels. Missing dimension values are kept. Each state has one cue: partial (held chains not counted) is a ⏸ badge, no result is a hollow ring in a strip under the plot, an incomplete period is hatched, a comparison against one is dotted. The tree climb holds a child with two parents. The tree is offered only along a declared hierarchy. The kernel's `_graph()` now counts no-result rows (test t20) instead of adding zero, and still records their parents for the tree check |
 | 1.2 shared renderer | `viz/viz.js`, embedded by `embed.py`; the pipeline page's reused Sankey functions keep their names |
 | 1.3 line and area | Built, with maturity hatching, dotted segments through held points, ratio tooltips with numerator and denominator |
-| 1.4 quick calculations | Percent of total, running total, change and % change vs previous, rank; refusals from additivity and order, each with a known-bad case |
-| 1.5 reference lines | Average and median over complete periods, middle-half band, target, prior cutoff as a ghost |
+| 1.4 quick calculations | Percent of total, running total, change and % change vs previous, change vs same period last year, year to date, rolling 3 and 12 months, rank. Refusals come from additivity, balances, order and multi-valued dimensions, each with a known-bad case. Running and windowed totals are marked cumulative, so treemaps and waterfalls refuse them |
+| 1.5 reference lines | Average and median over complete periods (stack totals on stacked bars), middle-half band, target, prior cutoff as a ghost (cut to the same top N) |
 | 1.6 belief over time | Built. The page checks itself against the kernel: claim versions known per service month at each cutoff equal `believed()`'s counts (463 · 745 · 804). Definitions are still read as current (K6) |
-| 1.7 export | CSV with states and holds, SVG and PNG with the receipt footer; GEXF and GraphML for graph views |
+| 1.7 export | One Download menu: CSV with states and holds (formula text neutralised), SVG and PNG with the receipt footer, GEXF and GraphML for graph views |
 | 1.8 accessibility floor | Summary labels, labelled marks, keyboard walk with a live region, data table behind every chart, reduced motion. WCAG 2.2 AA (V5) is not claimed; the axe-core scan hook exists but hasn't run here |
 | 2.1 to 2.9 | Scatter and bubble, heatmap with a small-cell guard, small multiples, KPI cards, top N with ties, sort, box and strip, histogram, combo. Also treemap, waterfall and nested axes. 2.6 (fixed-grain calculations in the formula studio) and 2.8's drill paths across views are not done; highlight from the legend is |
 | 2.10 / K2 | Not done: Studio's browser planner still checks every chart |
 | Network | Cytoscape.js 3.35.0 (MIT, vendored) lays out the network view; Gephi by GEXF |
 
-**Evidence.** 79 engine checks; 31 of 31 deliberate mutations caught; 198 checks in Chromium on the real draft store (every view draws or refuses on eight questions, chart and table agree on result states, belief matches the kernel, exports and keyboard work); kernel semantic-layer tests 20 of 20. The fresh-context reviews are recorded in the pull request. A cross-family review is still owed.
+**Evidence.** 110 engine checks; 53 of 53 deliberate mutations caught; 221 checks in Chromium on the real draft store (every view draws or refuses on eight questions, chart and table agree on result states, belief matches the kernel, exports and keyboard work); kernel semantic-layer tests 20 of 20 (140 checks). Two fresh-context reviews (a code review and a BI practitioner's read) found 9 confirmed bugs and a list of chrome problems; each fix has a new witness check, and the pull request lists them. A cross-family review is still owed.
+
+**Still to do from the practitioner's read.** Slicers and filters across a dashboard, rich tooltips with row counts, cross-filter on the canvas, a crosstab with conditional formatting and subtotals, calculated fields and parameters, maps, box plots that show only a strip below five rows, scatter label collision.
 
 **Not claimed.** Nothing here was compared with Tableau or Power BI by running them. Gate V1 (the agreed visual list), V2 (the misleading-chart set run natively), V3 (usability) and V4 (native survival of the new charts) are still open.
 

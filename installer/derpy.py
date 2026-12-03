@@ -61,7 +61,8 @@ for _stream in (sys.stdout, sys.stderr):
 
 def _default_home():
     if os.environ.get("DERPY_HOME"):
-        return Path(os.environ["DERPY_HOME"]).expanduser()
+        # absolute and tidy: the Windows shim passes "<home>\\bin\\..", which rmdir can't remove
+        return Path(os.path.abspath(os.path.expanduser(os.environ["DERPY_HOME"])))
     if REPO.name == "app" and (REPO.parent / ".derpybase-home").exists():   # <home>/app/installer/derpy.py
         return REPO.parent
     if WINDOWS and os.environ.get("LOCALAPPDATA"):
@@ -1106,7 +1107,12 @@ def uninstall(everything=False):
     # The running interpreter lives inside HOME, so on Windows the folder is removed after we exit.
     # (ping waits even without a console; timeout doesn't.)
     if WINDOWS:
-        subprocess.Popen(["cmd", "/c", "ping -n 4 127.0.0.1 >nul & rmdir /s /q \"%s\"" % HOME],
+        # Two tries, from a folder outside HOME, in case something inside is still closing.
+        rm = 'rmdir /s /q "%s"' % HOME
+        # One string, so the quotes reach cmd as written (a list would have them backslash-escaped).
+        subprocess.Popen('cmd /c "ping -n 3 127.0.0.1 >nul & %s & ping -n 3 127.0.0.1 >nul & if exist "%s" %s"'
+                         % (rm, HOME, rm), cwd=os.environ.get("SystemRoot") or "C:\\",
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     else:
         shutil.rmtree(HOME, ignore_errors=True)

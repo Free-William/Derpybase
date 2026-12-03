@@ -11,7 +11,7 @@
 | [`kernel/test_bi_roundtrip.py`](../kernel/test_bi_roundtrip.py) | 24 witness checks. Four of them run the external validators when they're installed. |
 | [`kernel/fixtures/bi/`](../kernel/fixtures/bi/) | Codex 929's three-state fixture, and two invented "existing" models (one `.bim`, one `.tds`) with the messy parts real ones have. |
 | [`tools/bi-check/`](../tools/bi-check/) | The validators: `tomcheck` (C#, Microsoft's Tabular Object Model), `twb_xsd_check.py` (Tableau's XSD), `pbir_schema_check.py` (Microsoft's JSON schemas). |
-| [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Studio, with a new **Power BI · Tableau** tab: compatibility meters, downloads, expected results, and an import X-ray. |
+| [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Studio, with a new **Power BI · Tableau** tab: compatibility meters, downloads, expected results, and an import X-ray, including a picker that X-rays your own .bim, .tmdl, .tds or .twb in the browser (nothing is uploaded) and downloads its terms as proposed dictionary rows. |
 | [`images/semantic-bi-roundtrip.png`](images/semantic-bi-roundtrip.png) | A screenshot of that tab. |
 
 ![The Power BI · Tableau tab](images/semantic-bi-roundtrip.png)

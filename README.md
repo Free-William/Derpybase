@@ -100,7 +100,7 @@ Keep facts, definitions and decisions together, and make what people need from t
 
 - **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too, and the kernel enforces the gate in code ([what a plain chat handoff carries](starters/two-meanings.md#save-it-then-hand-it-on)).
 
-Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. This repository is an **explorable spec** with a reference kernel, prototypes and worked examples: read it yourself, work through a starter with an assistant, or adapt the pattern to your own project.
+Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. DERPYBase is a **Universal Data Curation System**, and everything here is open to use: run the reference kernel, open Studio, work through a starter with an assistant, or adapt the pattern to your own project.
 
 ### Studio, in more depth
 

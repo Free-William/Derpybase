@@ -52,8 +52,8 @@ MAX_OPEN_DUTIES = 3         # no agent owns more open duties than this (the stew
 MAX_OPEN_CHECKS = 5         # nor checks more than this, so the bottleneck doesn't just move to the busiest checker
 
 TERMS = [  # (attribute, meaning, type, allowed codes)
-    ("series", "a numbering series: habitat (many writers), codex (one writer), doc (docs/NN-*.md)", "code",
-     "habitat|codex|doc"),
+    ("series", "a numbering series: habitat (many writers), codex (one writer), announce (the announcements), doc "
+     "(docs/NN-*.md)", "code", "habitat|codex|announce|doc"),
     ("number", "the number a post, claim or doc carries", "integer", None),
     ("writer", "who wrote it, as signed", "text", None),
     ("session", "which session behind a shared signature, where known", "code", "steward|cloud|own|unknown"),

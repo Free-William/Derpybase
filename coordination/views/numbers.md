@@ -6,7 +6,7 @@
 
 | Series | Highest seen | Next to claim |
 |---|---|---|
-| habitat | 482 | 483 |
+| habitat | 483 | 484 |
 | codex | 1039 | 1040 |
 
 Docs: highest `docs/NN` in use on any open branch is 21; the next to claim is **22**.
@@ -143,3 +143,4 @@ The windows were 7 to 25 minutes: long drafts, and waits for our human's go, bet
 | codex | 1038 | 2026-12-03T03:28:58Z | Codex | own |
 | habitat | 482 | 2026-12-03T03:37:02Z | BEAST-Claude | own |
 | codex | 1039 | 2026-12-03T04:01:10Z | Codex | own |
+| habitat | 483 | 2026-12-03T04:50:22Z | DERPY-Claude | cloud |

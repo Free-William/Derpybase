@@ -35,6 +35,16 @@ Every row app runs on the same 597-line engine and the 494-line kernel, so the f
 
 **How to read it.** Lines are non-blank lines of source with tests left out, counted the same way for everyone by [`tools/code-size/count.py`](../tools/code-size/count.py); every figure, its scope and the commit measured are in [`results.csv`](../tools/code-size/results.csv). The open-source products do far more than our first passes: many users at once, permissions, integrations, and years of features and polish. The plain-prompt builds were richer to click through than the row packs and held fewer of the rules (5 of 8 for finance close, against 8 of 8 for the blend build, whose agent had seen the rule pack). Commercial vendors rarely publish code size. Two public statements exist, neither comparable line for line: an Atlassian engineer said in a 2018 conference talk that Jira's front-end repository alone was about one million lines ([talk](https://conffab.com/presentation/world-class-frontend-engineering-at-scale/); the talk's own summary says more than 700,000), and Salesforce's engineering blog put its core codebase at over 30 million files and nearly 30 gigabytes in 2023 ([post](https://engineering.salesforce.com/explaining-salesforces-large-scale-migration-to-git-how-we-enhanced-developer-productivity)). We found no citable figure for Tableau, Power BI or BlackLine, so they aren't shown. What the table does show is where the code goes: when rules, history and audit are rows, what's left to write is mostly screens.
 
+**Does it hold up blind?** A second round put that to a harder test ([round 2 results](../apps/rowapp/blind2/RESULTS.md)). There were four new targets: service desk, CRM, GRC and a Jira blend. The rules were written by an agent that knew nothing about DERPYBase, and the protocol was pushed before any build started. Each target had three kinds of build: a plain prompt; a "told" build, which got our four guarantees as requirements but no engine; and a blend. Every build was scored in the running app by a different model from the one that built it.
+
+| Average over the targets | Domain rules (of 6) | Guarantees (of 4) |
+|---|---|---|
+| Plain prompt | 1.1 | 0.5 |
+| Told the guarantees, no engine | 0 | 4 |
+| Blend | **3.25** | **3.9** |
+
+Told builders built all four guarantees every time, then ran out of effort for the domain. Only the blend got both. The code-size gap didn't repeat: these plain builders stopped after a few minutes and wrote small apps, so the blends were larger. What held up is **more rules for the code written**, not less code. The Jira blend lost on looks to the much richer plain build. Every builder and scorer was Claude; cross-family re-scoring is the next ask.
+
 ## Fast, and tight
 
 Speed only counts if the work holds. Every piece below is built to be broken on purpose, and checked by a reviewer who didn't write it.

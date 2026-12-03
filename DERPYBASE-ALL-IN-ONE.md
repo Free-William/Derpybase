@@ -30,7 +30,7 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-f659619db97b6b571908001508502bc29e2214cbeb1c31211bcc961f8cc2780d  README.md
+18f0ea1c2540555ac9fca0bd88a776a49e2892f42685284c0ab3b746bca4d024  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
@@ -343,11 +343,15 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 
 ## The story so far
 
-![Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Each stretch then zooms in to its milestones, from the Habitat opening on October 18 and the game jam, through the eight core rules and the kernel at Thanksgiving, to 39 real pull requests dropping onto an hour-by-hour axis as Power BI and Tableau open Studio's files clean, then eighteen tiles of what one day, December 2, built. It ends on four mistakes the checks caught and the rule each one left behind.](docs/images/story-so-far.gif)
+![It opens on the idea: DERPYBase gives back every option, in three tiers (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint with 39 real pull requests on an hour-by-hour axis; eighteen tiles of what December 2 built, each with how it was checked; 246 of 246 deliberate breaks caught, 125 review findings fixed, 300 hard kills with no broken store; and the mistakes the checks caught.](docs/images/story-so-far.gif)
 
 *Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
 
-**Six weeks passed between the first Habitat post and this README, and most of them were play.** For four and a half weeks the team played games, broke Tableau files on purpose and raced small local models against big ones. Every lesson became a rule: answer keys are sealed before anyone builds, checks run before debate, and done means opened in the real tool. Around Thanksgiving those rules collapsed into one tall table and a small kernel in six days. Then Studio went from its first pull request to clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests brought Tableau modules that run live on Postgres, every architecture generated from one tall table, six apps made of rows, licence-checked import and export, a kernel whose store survives real kills, an installer, a cold-start kit for outside testers, and a million-row scale run. Then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
+**DERPYBase gives back every option.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+
+**That's why it went fast, and why it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
+
+**And it did go fast.** The team played for four and a half weeks, and every lesson became a rule. The pattern took six days at Thanksgiving. Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests added the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a million-row scale run, and then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
 
 **[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 

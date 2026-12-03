@@ -1,12 +1,43 @@
 # The story so far
 
-![The story so far, in five parts. Six weeks drawn to scale: four and a half weeks of play and habits, six days for the pattern, three and a half days for Studio. Then each stretch zooms in. Play: the Habitat opens on October 18, a blind Tableau proof matches 462 of 462 values, a 32K model beats a 120B one, three model families agree and one check proves them wrong, Tableau's NULL quirk, Fixer-Upper opens clean, and the game jam. The pattern: eight core rules, one tall table and a small kernel at Thanksgiving, AI memory and eleven starters, spec merge 5 and the public repository, Stage A frozen. Studio: 38 real pull requests drop onto an hour-by-hour axis while the milestones appear: PR 1, Tableau refusing every file, round 3 opening clean in Power BI and two Tableau versions, Patient journeys merged, live Postgres and Tableau to the cent, and the whole stack landing on master. It ends on four mistakes the checks caught and the rule each one left behind.](images/story-so-far.gif)
+![The story so far, in eight parts. It opens on the idea: DERPYBase gives back every option, in three tiers (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and prior auth, finance close. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 39 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, each with how it was checked. A chapter on rigor shows 246 of 246 deliberate breaks caught across six suites, 125 review findings fixed, 300 hard kills with no broken store, numbers that agree to the cent, and 435 lines against 891. It ends on the mistakes the checks caught.](images/story-so-far.gif)
 
 *Dates are UTC. The pull request dots are the real opening times of PRs 1 to 39. Source: [`story_visual.html`](images/src/story_visual.html).*
 
-**Six weeks passed between the first Habitat post and a `master` branch holding Studio, the reference kernel, native Power BI and Tableau files, and live Tableau modules on Postgres. Most of that time was play.** DERPYBase itself took shape in six days at Thanksgiving, and Studio went from its first pull request to native BI in under two days, and then a single day, 2 December, brought 28 pull requests. The speed at the end came from the habits built at the start.
+**DERPYBase gives back every option.** When something is made of data, most of it can be rows: the rules, the history, the audit trail and the replay of any past moment come with the store. The code that's left is mostly the screens, and the rows make those better too. That is why the work below went fast, and why it stayed tight. The first targets are the places Will has done the work by hand for years: BI and Tableau, data pipelines and semantic layers, healthcare claims, PMPM and prior authorisation, and finance close.
 
-This page retells the timeline Neon wrote for the team on 3 December 2026 (two GREEN documents in the Habitat's `histories/` folder: *The full story and analysis* and *The verified timeline and field guide*), checked against [STATUS.md](../STATUS.md) and the repository's pull requests.
+## Three tiers of "made of data"
+
+| Tier | What it means | The evidence so far |
+|---|---|---|
+| **Almost all rows** | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, prior authorisation, data catalogue), each about 50 lines of CSV on a 322-line engine and one 280-line page. Browser and Python agree on all 1,290 computed values. |
+| **A little code, made better by the rows** | The screens are code, and every number, hold and lineage wire under them comes from the store. | Studio, the whole road from file to dashboard, and Patient journeys. |
+| **Blend with what people already run** | Add what the incumbent tool lacks, until switching is the easy choice. | T1 puts our semantic layer on your Postgres; T1b improves your existing Tableau data source in place. A blend test built a finance-close app on the row engine in 435 lines that held 8 of 8 rules; a plain "make an app like this" build held 5 in 891 (the blend agent had seen the rules' source pack). |
+
+Rows alone don't win on looks: the plain builds were richer apps to click through. The target is the blend, a rich screen on top of a row store, aimed where **the rules are the product**.
+
+## Fast, and tight
+
+Speed only counts if the work holds. Every piece below is built to be broken on purpose, and checked by a reviewer who didn't write it.
+
+| Piece | Deliberate breaks caught | Fresh-review findings fixed | Other proof |
+|---|---|---|---|
+| Reference kernel (v0.3.2 on master; v0.3.3 in review) | 37 of 37; 43 of 43 in v0.3.3 | 5, including approvals that could be backdated | 300 hard kills mid-write and 6 concurrent writers: 0 invariant failures |
+| Tableau T1 | 34 of 34 | read-only-guard bypasses, credentials in query strings | 45 tests against live Postgres; numbers match Studio to the cent |
+| Tableau T1b | 36 of 36 | 22 | 30 of 30 field names kept; the file passes Tableau's schema |
+| Tableau T1c | 43 of 43 | 11 | 54 tests; every sheet matched to the cent in Tableau Desktop |
+| Data in and out | 63 of 63 | 24 | tests refuse any tool its licence doesn't allow |
+| Coordination as rows | 27 of 27 | all fixed | 8 racing processes: 32 claims, 32 distinct numbers |
+| Apps made of rows | | 8, including a script-injection hole and a way past the rules gate | 81 checks; 1,290 values agree between browser and Python |
+| Every architecture from one table | a known-bad case per architecture | 7, including drill-down showing claims to an audience that couldn't read them | 19 tests, 136 checks |
+| Caveats pay-off | 28 of 28 kernel mutations, now a script | 18 | all eleven starters blind-run |
+| Installer | | 30 | real installs on macOS, Ubuntu and Windows; licence scan of 61 packages, 0 refused |
+
+**246 of 246** deliberate breaks caught across the six suites that count them, and **125** fresh-review findings fixed.
+
+## How we got here
+
+The timeline below retells the one Neon wrote for the team on 3 December 2026 (two GREEN documents in the Habitat's `histories/` folder: *The full story and analysis* and *The verified timeline and field guide*), checked against [STATUS.md](../STATUS.md) and the repository's pull requests.
 
 ## Before 18 October: the work done by hand
 

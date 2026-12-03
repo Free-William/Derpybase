@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase · how it works: the tall table (draft)</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. Built by tall_table_bridge.py; edit tall_table_app.html, not tall_table.html. -->
+<style>
+:root{
+  --bg:#f6f5f2; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --held:#b4372b; --prop:#8a5a00; --ok:#1d7a4f;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#app{position:relative;width:100vw;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+header{padding:16px 28px 0;display:flex;align-items:flex-start;gap:18px;min-height:104px}
+.cap{flex:1;min-width:0}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kicker b{color:var(--accent)}
+#title{font-size:31px;font-weight:750;letter-spacing:-.02em;margin:4px 0 4px;line-height:1.12;transition:opacity .3s}
+#sub{font-size:17px;color:var(--ink2);line-height:1.4;max-width:1000px;transition:opacity .3s}
+#sub b{color:var(--ink)}
+.fade{opacity:0}
+.ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:470px}
+.btn{font:600 13px var(--sans);border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 11px;cursor:pointer}
+.btn:hover{border-color:#cfccc4}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,.chap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg .btn{border:0;border-radius:0;border-right:1px solid var(--line)}
+.seg .btn:last-child{border-right:0}
+#stagewrap{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+footer{padding:0 28px 12px;display:flex;flex-direction:column;gap:7px}
+#chaps{display:flex;gap:6px}
+.chap{flex:1;border:0;background:none;padding:6px 0 0;cursor:pointer;text-align:left;font:600 11.5px var(--sans);color:var(--muted);min-width:0}
+.chap i{display:block;height:4px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:5px}
+.chap i u{display:block;height:100%;width:0;background:var(--accent)}
+.chap.cur{color:var(--ink)}
+.chap span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:11.5px;color:var(--muted);line-height:1.4}
+.note code{font-family:var(--mono);font-size:11px}
+#recnote{display:none;font-size:12px;color:var(--muted)}
+body.rec .ctrl, body.rec .note{display:none} body.rec #recnote{display:block}
+@media (max-width:760px){
+  header{padding:12px 14px 0;flex-direction:column;gap:8px;min-height:0}
+  #title{font-size:22px} #sub{font-size:14.5px}
+  .ctrl{justify-content:flex-start}
+  footer{padding:0 14px 10px}
+  .chap span{display:none}
+  .note{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="cap">
+      <div class="kicker"><b>DERPYBase</b> how it works · the tall table · draft <span id="chapno"></span></div>
+      <div id="title"></div>
+      <div id="sub"></div>
+    </div>
+    <div class="ctrl">
+      <div class="seg" role="tablist" aria-label="Metaphor">
+        <button class="btn" data-scene="tower" role="tab">1 · The tower</button>
+        <button class="btn" data-scene="bags" role="tab">2 · Baggage tags</button>
+        <button class="btn" data-scene="cards" role="tab">3 · Index cards</button>
+      </div>
+      <button class="btn" id="play" aria-label="Pause">❚❚</button>
+    </div>
+  </header>
+  <div id="stagewrap"><canvas id="cv" role="img" aria-label="Animated explanation of the tall table"></canvas></div>
+  <footer>
+    <div id="chaps"></div>
+    <div class="note" id="note"></div>
+    <div id="recnote"></div>
+  </footer>
+</div>
+<script>
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const Q = new URLSearchParams(location.search);
+const REC = Q.has('rec');
+if (REC) document.body.classList.add('rec');
+
+// ------------------------------------------------------------------ palette (Studio's and pipeline.html's)
+const INK = '#1c1c21', INK2 = '#45454d', MUTED = '#76767f', LINE = '#e4e2dc', BG = '#f6f5f2';
+const BB = '#0072B2', HW = '#009E73', EC = '#D08C00', RF = '#CC79A7';
+const OK = '#1d7a4f', HELD = '#b4372b', PROP = '#8a5a00', IND = '#4b3fd1', CARE = '#e76f51', TAN = '#b08a4a', TIME = '#5d6b82';
+const PCOL = {BB, HW, EC, ALL: RF};
+
+// ------------------------------------------------------------------ the real rows
+const H = D.hero;
+const cellOf = a => H.cells.find(c => c.attr === a);
+const short = e => e.replace('#v1', ' v1');
+const HERO_ENT = `claim ${H.entity.split('#')[0].slice(-4)} v${H.entity.split('#v')[1] || 1}`;
+const learned = H.learned_at.slice(0, 10);
+const BLANK = cellOf('admit_date');
+const PAID = cellOf('paid_total');
+const SVC = cellOf('svc_from');
+// the cells the scenes show, in a fixed order: renamed ones first so the renaming is visible
+const SHOW = ['member_id', 'bill_kind', 'billing_name', 'svc_from', 'admit_date', 'billed_total', 'paid_total', 'bb_other_coverage'].map(cellOf);
+const dispVal = c => c.value === '' ? '(blank)' : c.unit === 'USD' ? '$' + c.value : c.value;
+const COMP = D.composition;
+const compOf = k => (COMP.find(c => c.kind === k) || {rows: 0}).rows;
+const KN = D.known;
+const APP = D.approvals;
+const HELD3 = D.held_show;
+const heldLabel = h => h.attr === 'zip' ? `zip ${h.value} vs ${h.value.length === 4 ? '0' + h.value : h.value.slice(1)}` : `${h.attr} = ${h.value}`;
+const heldWhy = h => ({'HOLD-UNKNOWN-CODE': 'value not allowed', 'HOLD-CONFLICT': 'two answers in one batch', 'HOLD-BLANK': 'blank with no meaning'})[h.code] || h.code;
+
+// ------------------------------------------------------------------ the three metaphors: captions and timing
+const SCENES = {
+  tower: {T: 38, name: 'The tower', ch: [
+    {t: 0,  name: 'One row', title: 'A spreadsheet row holds many facts side by side', sub: `Row ${H.source_row} of Bluebonnet's claims file: ${H.wide_cols} columns about one claim.`},
+    {t: 4,  name: 'Tip it over', title: 'Turn it on its side: one fact per row', sub: `Each row says <b>which claim</b>, <b>which word</b>, <b>what value</b>.`},
+    {t: 9.5, name: 'Stack up', title: 'Every file stacks up the same way', sub: `One intake table of <b>${fmt(D.intake_rows)} tall rows</b>, all the same shape.`},
+    {t: 13.5, name: 'Tags', title: 'Each fact collects tags', sub: `Where it came from and when it was true; then checked, <b>approved</b> and dated. Odd ones wait for a person.`},
+    {t: 22, name: 'The table', title: 'One tall table holds everything', sub: `The tags become its columns. <b>${fmt(D.store_rows)} rows</b>, same shape, same tags.`},
+    {t: 27, name: 'Views', title: 'Each tag answers a question', sub: `Pick rows by a column to make a report, and trace any number home.`},
+    {t: 34.5, name: 'Sum up', title: 'One tall table, every row tagged', sub: `Everything else is a view of it.`},
+  ]},
+  bags: {T: 35, name: 'Baggage tags', ch: [
+    {t: 0,  name: 'A trunk', title: 'A file arrives like a packed trunk', sub: `Row ${H.source_row} of Bluebonnet's claims file: many things packed together.`},
+    {t: 4,  name: 'Unpack', title: 'Unpacked: one bag per fact', sub: `Each fact gets its own bag, a name tag in the dictionary's words, and a tag saying <b>which batch it came from</b>.`},
+    {t: 9,  name: 'Security', title: 'Security checks every bag against the rulebook', sub: `Bags that fit get stamped <b>approved</b> and <b>learned ${learned}</b>. Odd ones wait for a person.`},
+    {t: 15, name: 'Carousel', title: 'One carousel for everything', sub: `<b>${fmt(D.store_rows)} bags</b> on one belt. Even the rulebook's pages and the links between claims ride it as bags.`},
+    {t: 21, name: 'Sorting', title: 'Each report reads one tag', sub: `Nobody opens a bag, and no bag leaves the belt. A report just reads the tags.`},
+    {t: 31.5, name: 'Sum up', title: 'Tagged once, read anywhere', sub: `One carousel, every bag tagged: that is the single source of truth.`},
+  ]},
+  cards: {T: 35, name: 'Index cards', ch: [
+    {t: 0,  name: 'Ledger', title: 'One line in a ledger', sub: `Row ${H.source_row} of Bluebonnet's claims file, written across the page.`},
+    {t: 4,  name: 'Cards', title: 'Copied onto cards, one fact per card', sub: `Every card has the same layout: <b>who</b>, <b>what</b>, <b>value</b>, and a footer saying where and when it came from.`},
+    {t: 9,  name: 'Stamps', title: 'Stamped at the desk', sub: `Each card is checked against its <b>rule card</b>, then stamped <b>approved</b> and <b>learned ${learned}</b>. Odd cards wait for a person.`},
+    {t: 14.5, name: 'One drawer', title: 'Filed in one long drawer', sub: `<b>${fmt(D.store_rows)} cards</b>. The rule cards and the cards linking claims are filed in the same drawer, with the same stamps.`},
+    {t: 20.5, name: 'Layouts', title: 'Lay the cards out any way you need', sub: `A table, a timeline, one pile per word, or a trail home: every report lays out the same cards.`},
+    {t: 31.5, name: 'Sum up', title: 'One drawer of stamped cards', sub: `Every report is just a way of laying them out.`},
+  ]},
+};
+let SC = SCENES[Q.get('scene')] ? Q.get('scene') : 'tower';
+
+// ------------------------------------------------------------------ helpers
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const E = (t, a, b) => ease((t - a) / (b - a));
+const out = (t, a, b) => 1 - E(t, a, b);
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const VW = 1280, VH = 560;
+let G = {};
+function resize(){
+  const r = cv.getBoundingClientRect(); const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const s = Math.min(r.width / VW, r.height / VH);
+  G = {dpr, s, ox: (r.width - VW * s) / 2, oy: (r.height - VH * s) / 2, w: r.width, h: r.height};
+}
+const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function font(px, w = 600, mono = false){ ctx.font = `${w} ${px}px ${mono ? MONO : FONT}`; }
+function txt(s, x, y, {px = 13, w = 600, col = INK2, align = 'left', base = 'middle', a = 1, mono = false, halo = true, max} = {}){
+  if (a <= 0) return 0;
+  font(px, w, mono); ctx.globalAlpha = a; ctx.textAlign = align; ctx.textBaseline = base;
+  if (max){ while (ctx.measureText(s).width > max && s.length > 3) s = s.slice(0, -2) + '…'; }
+  if (halo){ ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(246,245,242,.9)'; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = col; ctx.fillText(s, x, y); ctx.globalAlpha = 1;
+  return ctx.measureText(s).width;
+}
+function tw(s, px, w = 600, mono = false){ font(px, w, mono); return ctx.measureText(s).width; }
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function box(x, y, w, h, r, fill, stroke, a = 1, lw = 1.2){ if (a <= 0) return; ctx.globalAlpha = a; rr(x, y, w, h, r); if (fill){ ctx.fillStyle = fill; ctx.fill(); } if (stroke){ ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); } ctx.globalAlpha = 1; }
+// a tag chip; returns its width
+function chip(x, y, s, col, a = 1, {fill = '#fff', px = 11.5, solid = false, icon = ''} = {}){
+  if (a <= 0) return 0;
+  const label = icon ? icon + ' ' + s : s, w = tw(label, px, 650) + 14;
+  box(x, y - 10, w, 20, 10, solid ? col : fill, col, a);
+  txt(label, x + 7, y + .5, {px, w: 650, col: solid ? '#fff' : col, a, halo: false});
+  return w;
+}
+// a tall row: entity | attribute | value
+function strip(x, y, w, h, ent, attr, val, {a = 1, hl = null, attrA = 1, attr2 = null, k2 = 0, px = 12} = {}){
+  if (a <= 0) return;
+  box(x, y, w, h, 6, '#fff', hl || '#d9d6cf', a, hl ? 1.8 : 1.1);
+  const w1 = w * .4, w2 = w * .32;
+  ctx.globalAlpha = a; ctx.fillStyle = LINE; ctx.fillRect(x + w1, y + 4, 1, h - 8); ctx.fillRect(x + w1 + w2, y + 4, 1, h - 8); ctx.globalAlpha = 1;
+  txt(ent, x + 8, y + h / 2, {px: px - 1.5, w: 500, col: MUTED, a, mono: true, halo: false, max: w1 - 12});
+  if (attr2 && k2 > 0){
+    txt(attr, x + w1 + 8, y + h / 2, {px, w: 700, col: INK, a: a * (1 - k2), halo: false, max: w2 - 12});
+    txt(attr2, x + w1 + 8, y + h / 2, {px, w: 700, col: IND, a: a * k2, halo: false, max: w2 - 12});
+  } else txt(attr, x + w1 + 8, y + h / 2, {px, w: 700, col: INK, a: a * attrA, halo: false, max: w2 - 12});
+  txt(val, x + w1 + w2 + 8, y + h / 2, {px, w: 600, col: val === '(blank)' ? MUTED : INK2, a, halo: false, max: w - w1 - w2 - 12});
+}
+function arrow(x0, y0, x1, y1, col, a = 1, lw = 1.4, dash = null){
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+  const an = Math.atan2(y1 - y0, x1 - x0); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 7 * Math.cos(an - .45), y1 - 7 * Math.sin(an - .45)); ctx.lineTo(x1 - 7 * Math.cos(an + .45), y1 - 7 * Math.sin(an + .45)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function curve(x0, y0, x1, y1, col, a = 1, lw = 1.4, dash = null, off = 0){
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash){ ctx.setLineDash(dash); ctx.lineDashOffset = off; }
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo((x0 + x1) / 2, y0, (x0 + x1) / 2, y1, x1, y1); ctx.stroke(); ctx.restore();
+}
+const tagSet = c => {   // the tags one fact carries by the end, in the order it gains them
+  const g = [];
+  g.push({s: `from BB · ${H.source_row}`, col: BB, stage: 0});
+  g.push({s: `true on ${H.valid_from}`, col: TIME, stage: 0});
+  if (c.value === '' && c.blank) g.push({s: `blank means: ${c.blank}`, col: OK, stage: 1, icon: '✓'});
+  else g.push({s: `${c.type}${c.unit ? ' · ' + c.unit : ''} ✓`, col: OK, stage: 1});
+  g.push({s: H.approval, col: OK, stage: 2, solid: true});
+  g.push({s: `learned ${learned}`, col: IND, stage: 2});
+  return g;
+};
+// decorative rows for the piles: payer, arrival order
+const RAIN = Array.from({length: 260}, (_, i) => { const r = rng(i * 31 + 7); const x = r(); return {p: x < .36 ? 'BB' : x < .62 ? 'EC' : x < .97 ? 'HW' : 'ALL', r: r(), j: r()}; });
+
+// ------------------------------------------------------------------ scene 1: the tower
+const LANES = [['about', 86, '#8f8f99'], ['word', 92, INK], ['value', 74, INK2], ['from', 122, BB], ['true from', 82, TIME], ['learned', 82, IND], ['approved?', 74, OK]];
+const LX = (() => { let x = 0; return LANES.map(l => { const r = x; x += l[1]; return r; }); })();
+const TX = 266, TWD = LANES.reduce((a, l) => a + l[1], 0), TT = 112, TB = 470;
+const SRC_TAG = `from ${H.source.replace(' ', ' · batch ')}`;
+const TRUE_TAG = `true from ${H.valid_from}`;
+function towerOuts(){ return [
+  {lanes: [0, 1, 2], title: 'Back to a wide table', body: 'one row per claim version, one column per word'},
+  {lanes: [5], title: 'What did we know then?', body: ''},
+  {lanes: [6], title: 'Approved facts only', body: `${fmt(APP.approved || 0)} approved · ${APP.proposed || 0} proposed rows left out`},
+  {lanes: [3], title: 'Trace a number home', body: `$${PAID.value} ← ${H.batch} ← gate record ← ${H.source_row}`},
+  {lanes: [1], title: 'What does each word mean?', body: `the ${compOf('term')} dictionary rows become a ${D.wiki_pages}-page wiki`},
+]; }
+function sceneTower(t){
+  const ch = SCENES.tower.ch;
+  // --- the wide row
+  const rowY = lerp(150, 54, E(t, ch[1].t - .6, ch[1].t + .2)), cx0 = 52, cw = 128;
+  const wideA = out(t, ch[2].t, ch[2].t + 1);
+  if (wideA > 0){
+    txt(`${H.file} · row ${H.source_row}`, cx0, rowY - 22, {px: 12, w: 650, col: BB, a: wideA});
+    SHOW.forEach((c, i) => {
+      const x = cx0 + i * cw, gone = E(t, ch[1].t + .35 * i, ch[1].t + .35 * i + .5);
+      box(x, rowY - 8, cw - 4, 50, 6, '#fff', '#d9d6cf', wideA * (1 - gone * .75));
+      txt(c.col, x + 8, rowY + 6, {px: 11, w: 600, col: MUTED, a: wideA * (1 - gone), mono: true, halo: false, max: cw - 18});
+      txt(dispVal(c), x + 8, rowY + 26, {px: 13, w: 650, col: c.value === '' ? MUTED : INK, a: wideA * (1 - gone), halo: false, max: cw - 18});
+    });
+    txt(`+ ${H.wide_cols - SHOW.length} more columns`, cx0 + SHOW.length * cw + 4, rowY + 17, {px: 12, w: 600, col: MUTED, a: wideA});
+  }
+  // --- tipped over: the hero's tall rows, centre stage
+  const SX = 330, SW = 470, SH = 26, SY = 128;
+  const toPile = E(t, ch[2].t + .2, ch[2].t + 1.6);
+  SHOW.forEach((c, i) => {
+    const t0 = ch[1].t + .35 * i, k = E(t, t0, t0 + .9);
+    if (k <= 0) return;
+    let x = lerp(cx0 + i * cw, SX, k), y = lerp(rowY - 8, SY + i * (SH + 6), k), w = lerp(cw - 4, SW, k);
+    const renamed = c.col !== c.attr, k2 = renamed ? E(t, t0 + 1.0, t0 + 1.6) : 0;
+    x = lerp(x, 66 + (i % 2) * 6, toPile); y = lerp(y, 350 - i * 9, toPile); w = lerp(w, 170, toPile);
+    const a = out(t, ch[3].t - .2, ch[3].t + .3);
+    if (toPile > .05) box(x, y, w, lerp(SH, 3, toPile), 3, toPile > .5 ? BB : '#fff', BB, a * .9);
+    else strip(x, y, w, SH, HERO_ENT, renamed ? c.col : c.attr, dispVal(c), {a, hl: BB, attr2: renamed ? c.attr : null, k2, px: 12});
+    if (renamed && k2 > 0 && k2 < 1 && toPile < .1) txt('renamed to the dictionary word', SX + SW + 12, SY + i * (SH + 6) + SH / 2, {px: 11.5, w: 600, col: IND, a: Math.sin(k2 * Math.PI)});
+  });
+  if (t < ch[2].t + .4) txt(`${H.cells.length} tall rows from this one spreadsheet row (8 shown)`, SX, SY + SHOW.length * (SH + 6) + 14, {px: 12.5, w: 650, col: INK2, a: E(t, ch[1].t + 3, ch[1].t + 3.6) * out(t, ch[2].t, ch[2].t + .4)});
+  // --- the intake pile (left)
+  const pileA = E(t, ch[2].t, ch[2].t + .6) * (t < ch[4].t ? 1 : lerp(1, .4, E(t, ch[4].t, ch[4].t + 1)));
+  if (pileA > 0){
+    const fillK = E(t, ch[2].t + .3, ch[3].t + .5), n = Math.round(RAIN.length * fillK);
+    box(44, 150, 200, 345, 10, 'rgba(255,255,255,.5)', '#cfccc4', pileA);
+    for (let i = 0; i < n; i++){
+      const r = RAIN[i], row = Math.floor(i / 2), col = i % 2;
+      const yy = 488 - row * 2.6, fall = clamp((t - (ch[2].t + .3 + i * (3.2 / RAIN.length))) / .35, 0, 1);
+      ctx.globalAlpha = pileA * .9; ctx.fillStyle = PCOL[r.p];
+      ctx.fillRect(52 + col * 94, lerp(140, yy, ease(fall)), 88 - r.j * 18, 1.8);
+    }
+    ctx.globalAlpha = 1;
+    txt('Intake', 44, 512, {px: 14, w: 750, col: INK, a: pileA});
+    txt(`${fmt(Math.round(D.intake_rows * fillK))} tall rows · same shape`, 44, 530, {px: 12, w: 550, col: INK2, a: pileA});
+    if (t < ch[3].t + 1) [['Bluebonnet', BB], ['East Calder', EC], ['Heronwood', HW], ['crosswalk', RF]].forEach(([n2, c], i) => { const xx = 46 + (i % 2) * 96, yy = 128 + Math.floor(i / 2) * 13; ctx.globalAlpha = pileA; ctx.fillStyle = c; ctx.fillRect(xx, yy - 1, 9, 3); ctx.globalAlpha = 1; txt(n2, xx + 12, yy, {px: 10, w: 600, col: MUTED, a: pileA * out(t, ch[3].t, ch[3].t + 1)}); });
+  }
+  // --- tags: three hero rows, big, gaining their tags
+  const tagA = E(t, ch[3].t, ch[3].t + .5) * out(t, ch[4].t - .1, ch[4].t + .35);
+  const gx = 616, rows3 = [PAID, BLANK, SVC];
+  // where the paid_total row's tags sit, for the flight into the table (fixed, so the flight shows after the tags fade)
+  const chw = (s2, icon) => tw(icon ? icon + ' ' + s2 : s2, 11.5, 650) + 14;
+  const w0s = chw(SRC_TAG), was = chw(H.approval, '✓');
+  const pos = {from: [288 + w0s / 2, 208], true: [294 + w0s + chw(TRUE_TAG) / 2, 208], word: [446, 175], value: [534, 175], about: [336, 175],
+               app: [gx + 12 + was / 2, 208], learned: [gx + 18 + was + chw(`learned ${learned}`) / 2, 208]};
+  if (tagA > 0){
+    ctx.save(); ctx.globalAlpha = tagA * .8; ctx.strokeStyle = OK; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(gx, 140); ctx.lineTo(gx, 470); ctx.stroke(); ctx.restore();
+    txt('the gate', gx, 128, {px: 12.5, w: 750, col: OK, align: 'center', a: tagA});
+    txt('at the door', 440, 128, {px: 12.5, w: 700, col: MUTED, align: 'center', a: tagA});
+    const T3 = ch[3].t;
+    rows3.forEach((c, i) => {
+      const y = 160 + i * 100, x = 286;
+      const v = c.value === '' ? '(no value)' : dispVal(c);
+      strip(x, y, 300, 30, HERO_ENT, c.attr, v, {a: tagA, hl: BB, px: 12.5});
+      // kept tags, at the door
+      const k0 = E(t, T3 + .6 + i * .15, T3 + 1 + i * .15), k1 = E(t, T3 + 1 + i * .15, T3 + 1.4 + i * .15);
+      const w0 = chip(x + 2, y + 48, SRC_TAG, BB, tagA * k0);
+      chip(x + 8 + w0, y + 48, TRUE_TAG, TIME, tagA * k1);
+      // a check at the gate: dashed, because the row doesn't keep it
+      const kc = E(t, T3 + 2.4 + i * .3, T3 + 2.8 + i * .3);
+      const chk = c.value === '' ? `checked: blank means "${c.blank}"` : `checked: ${c.type}${c.unit ? ', ' + c.unit : ''}`;
+      if (kc > 0){ const w = tw(chk, 11, 650) + 14; ctx.save(); ctx.setLineDash([3, 3]); box(gx + 12, y + 5, w, 20, 10, '#f3faf6', OK, tagA * kc); ctx.restore(); txt(chk, gx + 19, y + 15.5, {px: 11, w: 650, col: OK, a: tagA * kc, halo: false}); }
+      // kept tags, from the gate
+      const ka = E(t, T3 + 4 + i * .2, T3 + 4.4 + i * .2), kl = E(t, T3 + 4.4 + i * .2, T3 + 4.8 + i * .2);
+      const wa = chip(gx + 12, y + 48, H.approval, OK, tagA * ka, {solid: true, icon: '✓'});
+      chip(gx + 18 + wa, y + 48, `learned ${learned}`, IND, tagA * kl);
+    });
+    const lk = E(t, T3 + 5.2, T3 + 5.8);
+    txt('solid tags stay on the row · dashed checks are made against the dictionary', 286, 476, {px: 11.5, w: 650, col: INK2, a: tagA * lk});
+    if (BLANK) txt(`the blank is stored as no value; its meaning lives in the dictionary row`, 286, 494, {px: 11.5, w: 650, col: INK2, a: tagA * lk});
+    // the dictionary row the gate reads
+    const dk = E(t, T3 + 2, T3 + 2.5);
+    box(880, 146, 356, 116, 10, '#fff', '#d9d6cf', tagA * dk);
+    txt('Dictionary row for paid_total (a row in the same table)', 894, 164, {px: 11.5, w: 700, col: OK, a: tagA * dk, halo: false, max: 330});
+    D.term.filter(r => ['meaning', 'type', 'unit'].includes(r[0])).forEach((r, i) => {
+      txt(r[0], 894, 188 + i * 20, {px: 11.5, w: 600, col: MUTED, a: tagA * dk, halo: false});
+      txt(r[1], 958, 188 + i * 20, {px: 11.5, w: 600, col: INK, a: tagA * dk, halo: false, max: 270});
+    });
+    curve(880, 200, gx + 150, 175, OK, tagA * dk * .6, 1.2, [3, 4]);
+    // held and proposed
+    const hk = E(t, T3 + 5.6, T3 + 6.1);
+    box(880, 282, 356, 190, 10, '#fbe9e7', HELD, tagA * hk);
+    txt(`Held for a person · ${D.holds} at the gate`, 894, 300, {px: 13, w: 750, col: HELD, a: tagA * hk, halo: false});
+    HELD3.forEach((h, i) => {
+      const k = E(t, T3 + 5.9 + i * .3, T3 + 6.3 + i * .3);
+      box(894, 316 + i * 34, 140, 26, 6, '#fff', HELD, tagA * k);
+      txt(heldLabel(h), 902, 329 + i * 34, {px: 11.5, w: 700, col: INK, a: tagA * k, halo: false, max: 128});
+      txt(heldWhy(h), 1042, 329 + i * 34, {px: 11, w: 600, col: HELD, a: tagA * k, halo: false, max: 186});
+    });
+    txt(`+ ${D.holds_intake} more held before intake`, 894, 432, {px: 11, w: 600, col: HELD, a: tagA * E(t, T3 + 6.8, T3 + 7.2), halo: false});
+    chip(894, 456, `a guessed link stays proposed (${D.inferred.rows} rows)`, PROP, tagA * E(t, T3 + 7, T3 + 7.4), {fill: '#fdf3e1'});
+  }
+  // --- the tall table
+  const towA = E(t, ch[4].t + .5, ch[4].t + 1.2);
+  const outs = towerOuts();
+  const OT = ch[5].t, OD = 1.45;
+  const curOut = t >= OT && t < ch[6].t ? Math.min(outs.length - 1, Math.floor((t - OT) / OD)) : -1;
+  if (towA > 0){
+    box(TX - 4, TT - 4, TWD + 8, TB - TT + 8, 8, '#fff', INK, towA, 2);
+    LANES.forEach(([n, w, c], i) => {
+      const lit = curOut >= 0 && outs[curOut].lanes.includes(i);
+      txt(n, TX + LX[i] + 6, TT - 14, {px: 12, w: 750, col: lit ? IND : (c === '#8f8f99' ? INK2 : c), a: towA * (curOut >= 0 && !lit ? .45 : 1)});
+      if (i) { ctx.globalAlpha = towA * .5; ctx.fillStyle = LINE; ctx.fillRect(TX + LX[i], TT, 1, TB - TT); ctx.globalAlpha = 1; }
+    });
+    // the hero row, at the top, with its tags landed in their columns
+    const hy = TT + 6, fly = E(t, ch[4].t + .2, ch[4].t + 1.6);
+    const cellsH = [['about', HERO_ENT, 'about'], ['word', PAID.attr, 'word'], ['value', '$' + PAID.value, 'value'], ['from', H.source.replace(' ', ' · '), 'from'], ['true from', H.valid_from, 'true'], ['learned', learned, 'learned'], ['approved?', H.approval, 'app']];
+    box(TX + 1, hy - 2, TWD - 2, 26, 4, '#eef4fb', BB, towA * fly, 1.4);
+    cellsH.forEach(([lane, v, key], i) => {
+      const [fx, fy] = pos[key] || [TX + LX[i] + LANES[i][1] / 2, hy + 11];
+      const tx2 = TX + LX[i] + 6, ty2 = hy + 11;
+      const x = lerp(fx - tw(v, 11, 650) / 2, tx2, fly), y = lerp(fy, ty2, fly);
+      txt(v, x, y, {px: 11, w: 650, col: [INK2, INK, INK, BB, TIME, IND, OK][i], a: Math.max(towA, E(t, ch[4].t, ch[4].t + .3)), max: fly > .9 ? LANES[i][1] - 10 : 400, halo: true});
+    });
+    // every other row, filling in
+    const fill = E(t, ch[4].t + .8, ch[4].t + 3), nLines = 96, shown = Math.round(nLines * fill);
+    for (let i = 0; i < shown; i++){
+      const y = TB - 4 - i * ((TB - TT - 40) / nLines), r = RAIN[i % RAIN.length];
+      LANES.forEach(([n, w, c], j) => {
+        let col = c;
+        if (j === 3) col = PCOL[r.p];
+        if (j === 6 && i === 37) col = PROP;
+        const lit = curOut >= 0 && outs[curOut].lanes.includes(j);
+        ctx.globalAlpha = towA * (curOut >= 0 ? (lit ? .95 : .12) : .5); ctx.fillStyle = col;
+        ctx.fillRect(TX + LX[j] + 4, y, w - 8 - (j === 2 ? r.j * 14 : j === 0 ? r.r * 10 : 0), 1.8);
+      });
+    }
+    ctx.globalAlpha = 1;
+    txt('The tall table: the single source of truth', TX, TB + 22, {px: 15, w: 750, col: INK, a: towA});
+    txt(`${fmt(Math.round(D.store_rows * fill))} rows, every one with the same columns`, TX, TB + 40, {px: 12, w: 600, col: OK, a: towA});
+    // the accounting: intake to table, and what the rows are about
+    const ak = E(t, ch[4].t + 1.4, ch[4].t + 2) * out(t, OT - .3, OT + .3);
+    const F = D.intake_fate, ref = D.refused;
+    const lines = [[`${fmt(D.intake_rows)} rows in intake`, INK, 750], [`${fmt(F.admitted)} admitted to the table`, OK, 650], [`${fmt(F['refused unit'] || 0)} refused: East Calder's first file (re-sent, then admitted)`, HELD, 600], [`${fmt(F.unchanged || 0)} repeats of facts already known`, INK2, 600], [`${fmt(F.held || 0)} held for a person`, HELD, 600]];
+    lines.forEach(([s2, c, w], i) => txt(s2, 900, 132 + i * 21, {px: 12, w, col: c, a: ak, max: 340}));
+    txt('What the rows are about', 900, 262, {px: 12.5, w: 750, col: INK, a: ak});
+    COMP.forEach((c, i) => {
+      const hot = c.kind === 'term' || c.kind === 'edge';
+      const bw = 200 * c.rows / D.store_rows;
+      ctx.globalAlpha = ak; ctx.fillStyle = hot ? IND : '#bdb9b0'; ctx.fillRect(900, 278 + i * 26, Math.max(3, bw), 10); ctx.globalAlpha = 1;
+      txt(`${c.name} · ${fmt(c.rows)}`, 906 + Math.max(3, bw), 283 + i * 26, {px: 11.5, w: hot ? 750 : 600, col: hot ? IND : INK2, a: ak});
+    });
+    txt('the dictionary and the links are rows too', 900, 418, {px: 12, w: 750, col: IND, a: ak * E(t, ch[4].t + 2.6, ch[4].t + 3.2)});
+  }
+  // --- what the tags make possible: each view reads rows out of one column
+  outs.forEach((o, i) => {
+    const at = OT + i * OD, k = E(t, at, at + .4) * out(t, T_END(t), T_END(t) + .01);
+    if (k <= 0) return;
+    const x = 900, y = 112 + i * 72, w = 336, h = 62;
+    const lit = curOut === i;
+    box(x, y, w, h, 10, '#fff', lit ? IND : '#d9d6cf', k, lit ? 2 : 1.1);
+    txt(o.title, x + 12, y + 17, {px: 13.5, w: 750, col: INK, a: k, halo: false});
+    const uses = 'uses: ' + o.lanes.map(l => LANES[l][0]).join(' + ');
+    chip(x + w - tw(uses, 10, 650) - 26, y + 17, uses, IND, k, {px: 10});
+    if (i === 1){ const mx = Math.max(...KN.map(r => r.claims)); KN.forEach((r, j) => { const bw = 60 * r.claims / mx; ctx.globalAlpha = k; ctx.fillStyle = IND; ctx.fillRect(x + 12 + j * 106, y + 33, bw, 9); ctx.globalAlpha = 1; txt(`${fmt(r.claims)} by ${r.as_of}`, x + 12 + j * 106, y + 52, {px: 10, w: 600, col: INK2, a: k, halo: false}); }); txt('claim versions known', x + 200, y + 36, {px: 9.5, w: 600, col: MUTED, a: 0}); }
+    else txt(o.body, x + 12, y + 42, {px: 11.5, w: 550, col: INK2, a: k, halo: false, max: w - 24});
+    // rows sliding out of the lit column into the card
+    if (lit && towA > 0){
+      const lane = o.lanes[o.lanes.length > 1 ? 1 : 0], lx = TX + LX[lane] + LANES[lane][1] / 2;
+      for (let s2 = 0; s2 < 6; s2++){
+        const p = ((t - at) * 1.1 + s2 / 6) % 1, sy = lerp(TB - 30 - s2 * 40, y + h / 2, ease(p)), sx = lerp(lx, x - 6, ease(p));
+        ctx.globalAlpha = k * Math.sin(p * Math.PI); ctx.fillStyle = LANES[lane][2] === INK ? IND : LANES[lane][2]; ctx.fillRect(sx - 14, sy - 1.5, 28, 3); ctx.globalAlpha = 1;
+      }
+    }
+  });
+  if (t >= OT) txt('claim versions known at each report date, from the learned column', 900, 186 + 52 + 34 + 0, {px: 0, a: 0});
+}
+const T_END = t => SCENES[SC].T - .4;
+
+// ------------------------------------------------------------------ scene 2: baggage tags
+function bag(x, y, w, h, col, a, {name, val, tag, stamp, held, prop, tan, small} = {}){
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.strokeStyle = col; ctx.lineWidth = small ? 1.2 : 2; ctx.beginPath(); ctx.moveTo(x + w * .32, y); ctx.lineTo(x + w * .32, y - h * .22); ctx.lineTo(x + w * .68, y - h * .22); ctx.lineTo(x + w * .68, y); ctx.stroke();
+  rr(x, y, w, h, small ? 3 : 7); ctx.fillStyle = tan ? '#f3e7d2' : held ? '#fbe9e7' : '#fff'; ctx.fill(); ctx.lineWidth = small ? 1 : 1.6; ctx.strokeStyle = held ? HELD : prop ? PROP : col; ctx.stroke();
+  if (!small){ ctx.fillStyle = col; ctx.globalAlpha = a * .15; ctx.fillRect(x + 4, y + h - 9, w - 8, 5); }
+  ctx.restore();
+  if (!small && name){ txt(name, x + w / 2, y + h * .38, {px: 11, w: 750, col: INK, align: 'center', a, halo: false, max: w - 6}); txt(val, x + w / 2, y + h * .68, {px: 10.5, w: 600, col: val === '(blank)' ? MUTED : INK2, align: 'center', a, halo: false, max: w - 6}); }
+  if (stamp){ ctx.save(); ctx.translate(x + w - 8, y + 6); ctx.rotate(-.25); ctx.globalAlpha = a * stamp; box(-22, -8, 44, 15, 3, 'rgba(255,255,255,.9)', OK, a * stamp, 1.4); txt('✓ OK', 0, 0, {px: 9.5, w: 800, col: OK, align: 'center', a: a * stamp, halo: false}); ctx.restore(); }
+}
+function sceneBags(t){
+  const ch = SCENES.bags.ch;
+  // --- check-in: the trunk
+  const trA = out(t, ch[2].t + .5, ch[2].t + 1.2);
+  const open = E(t, ch[1].t, ch[1].t + .8);
+  if (trA > 0){
+    const x = 50, y = 210;
+    box(x, y + 20, 200, 100, 10, '#f3e7d2', TAN, trA, 2);
+    ctx.save(); ctx.globalAlpha = trA; ctx.translate(x, y + 20); ctx.rotate(-open * .5); rr(0, -26, 200, 26, 8); ctx.fillStyle = '#ead7b6'; ctx.fill(); ctx.strokeStyle = TAN; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    txt(H.file, x, y + 140, {px: 11.5, w: 650, col: BB, a: trA, mono: true});
+    txt(`row ${H.source_row} · ${H.wide_cols} columns`, x, y + 158, {px: 11.5, w: 600, col: INK2, a: trA});
+    txt('Check-in', x, 180, {px: 14, w: 750, col: INK, a: trA});
+  }
+  // --- security
+  const sec = ch[2].t, carT = ch[3].t;
+  const secA = E(t, sec - .2, sec + .4) * out(t, carT + .3, carT + 1);
+  if (secA > 0){
+    const ax = 672;
+    box(ax - 10, 120, 20, 330, 6, '#e9e7e1', '#bdb9b0', secA);
+    ctx.save(); ctx.globalAlpha = secA * (.4 + .3 * Math.sin(t * 7)); ctx.fillStyle = OK; ctx.fillRect(ax - 3, 130, 6, 310); ctx.restore();
+    txt('Security', ax, 104, {px: 14, w: 750, col: INK, align: 'center', a: secA});
+    // the rulebook
+    box(470, 462, 330, 70, 8, '#f3e7d2', TAN, secA);
+    txt(`Rulebook (the dictionary): ${D.dictionary_keys} words`, 482, 479, {px: 11.5, w: 750, col: TAN, a: secA, halo: false});
+    txt(`paid_total: decimal, USD · admit_date: blank means`, 482, 498, {px: 10.5, w: 600, col: INK2, a: secA, halo: false});
+    txt(`"${BLANK.blank}"`, 482, 514, {px: 10.5, w: 600, col: INK2, a: secA, halo: false});
+    curve(672, 450, 640, 462, TAN, secA * .6, 1.2, [3, 3]);
+    // stamps column
+    const sk = E(t, sec + 1.4, sec + 2);
+    txt('stamped on every bag that fits', 930, 128, {px: 11.5, w: 650, col: MUTED, a: secA * sk});
+    const w1 = chip(930, 152, H.approval, OK, secA * sk, {solid: true, icon: '✓'});
+    chip(930 + w1 + 6, 152, `learned ${learned}`, IND, secA * sk);
+    txt('a blank admit_date stays empty; the rulebook says why', 930, 188, {px: 10.5, w: 600, col: INK2, a: secA * E(t, sec + 2.2, sec + 2.8)});
+    // held bench
+    const hk = E(t, sec + 2.6, sec + 3.2);
+    box(920, 220, 320, 150, 10, '#fbe9e7', HELD, secA * hk);
+    txt(`Held for a person · ${D.holds} bags`, 934, 238, {px: 13, w: 750, col: HELD, a: secA * hk, halo: false});
+    HELD3.forEach((h, i) => {
+      const k = E(t, sec + 3 + i * .3, sec + 3.4 + i * .3);
+      bag(934 + i * 102, 272, 86, 44, h.batch.includes('EC') ? EC : BB, secA * k, {name: heldLabel(h).split(' ')[0], val: heldLabel(h).split(' ').slice(1).join(' ').replace('= ', ''), held: true});
+      txt(heldWhy(h), 934 + i * 102, 334, {px: 9.5, w: 650, col: HELD, a: secA * k, halo: false, max: 96});
+    });
+    chip(920, 396, `a link guessed by a rule stays proposed (${D.inferred.rows} bags)`, PROP, secA * E(t, sec + 4.2, sec + 4.7), {fill: '#fdf3e1'});
+  }
+  // --- the hero bags
+  const BW = 92, BHt = 52;
+  SHOW.forEach((c, i) => {
+    const t0 = ch[1].t + .4 + i * .28, k = E(t, t0, t0 + .8); if (k <= 0) return;
+    const qx = 236 + (i % 4) * (BW + 12), qy = 168 + Math.floor(i / 4) * 120;
+    const sx = 150, sy = 240;
+    let x = lerp(sx, qx, k), y = lerp(sy, qy, k);
+    // through security, one by one
+    const st = sec + .6 + i * .45, through = E(t, st, st + .7);
+    const gx = 712 + (i % 2) * 96, gy = 128 + Math.floor(i / 2) * 76;
+    x = lerp(x, gx, through); y = lerp(y, gy, through);
+    // onto the carousel
+    const onC = E(t, carT + .2 + i * .08, carT + 1.1 + i * .08);
+    const an = (i / SHOW.length) * Math.PI * 2 + (t - carT) * .35;
+    const cxp = 640 + Math.cos(an) * 250, cyp = 335 + Math.sin(an) * 92;
+    x = lerp(x, cxp - 16, onC); y = lerp(y, cyp - 10, onC);
+    const w = lerp(lerp(BW, 84, through), 32, onC), h = lerp(lerp(BHt, 46, through), 20, onC);
+    const renamed = c.col !== c.attr, k2 = renamed ? E(t, t0 + 1.1, t0 + 1.6) : 1;
+    const nm = renamed && k2 < .5 ? c.col : c.attr;
+    const a = out(t, ch[4].t + 1.5, ch[4].t + 2.2);
+    bag(x, y, w, h, BB, a, {name: nm, val: dispVal(c), stamp: E(t, st + .5, st + .8), small: onC > .5});
+    // the source tag, hanging off the handle
+    const tk = E(t, t0 + .7, t0 + 1.1) * out(t, carT, carT + .5);
+    if (tk > 0){ const lab = H.batch; chip(x + w / 2 - (tw(lab, 9, 650) + 14) / 2, y + h + 12, lab, BB, tk * a, {px: 9}); }
+    if (renamed && k2 > 0 && k2 < 1) txt('→ dictionary word', x + w / 2, y - 22, {px: 10, w: 650, col: IND, align: 'center', a: Math.sin(k2 * Math.PI)});
+  });
+  // --- the carousel: the tall table
+  const cA = E(t, carT, carT + .8);
+  if (cA > 0){
+    const cx = 640, cy = 335, rx = 250, ry = 92;
+    ctx.save(); ctx.globalAlpha = cA; ctx.lineWidth = 26; ctx.strokeStyle = '#d6d3cc'; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#bdb9b0'; ctx.setLineDash([3, 6]); ctx.lineDashOffset = -t * 30; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke(); ctx.restore();
+    // many bags riding
+    const N = 54;
+    for (let i = 0; i < N; i++){
+      const r = RAIN[i * 3], an = (i / N) * Math.PI * 2 + (t - carT) * .35 + .05;
+      const pk = E(t, carT + .3 + i * .02, carT + .7 + i * .02);
+      const sortK = sortOf(i, t);
+      let x = cx + Math.cos(an) * rx - 9, y = cy + Math.sin(an) * ry - 7;
+      if (sortK.k > 0){ curve(sortK.x, sortK.y, x + 9, y + 6, DEST[sortK.d].col, cA * sortK.k * .7, 1.1, [3, 3]); }
+      const kind = i % 18 === 5 ? 'term' : i % 13 === 7 ? 'edge' : 'fact';
+      bag(x, y, 18, 13, kind === 'term' ? TAN : PCOL[r.p], cA * pk, {small: true, tan: kind === 'term', held: false, prop: false});
+      if (sortK.k > 0){ ctx.save(); ctx.globalAlpha = cA * sortK.k; ctx.strokeStyle = DEST[sortK.d].col; ctx.lineWidth = 2; rr(x - 2, y - 5, 22, 20, 4); ctx.stroke(); ctx.restore(); }
+      if (kind === 'edge'){ ctx.globalAlpha = cA * pk; ctx.strokeStyle = IND; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 18, y + 6); ctx.lineTo(x + 26, y + 3); ctx.stroke(); ctx.globalAlpha = 1; }
+    }
+    txt('One carousel', cx, cy - 10, {px: 18, w: 800, col: INK, align: 'center', a: cA});
+    txt(`${fmt(D.store_rows)} bags · the tall table`, cx, cy + 12, {px: 12.5, w: 650, col: OK, align: 'center', a: cA});
+    const lk = E(t, carT + 1.4, carT + 2) * out(t, ch[4].t, ch[4].t + .6);
+    COMP.forEach((c, i) => {
+      const x = 360 + i * 116, y = 470;
+      bag(x, y - 6, 16, 12, c.kind === 'term' ? TAN : c.kind === 'edge' ? IND : MUTED, lk, {small: true, tan: c.kind === 'term'});
+      txt(c.name, x + 22, y, {px: 11.5, w: 700, col: c.kind === 'term' || c.kind === 'edge' ? IND : INK, a: lk});
+      txt(fmt(c.rows), x + 22, y + 16, {px: 11, w: 550, col: MUTED, a: lk});
+    });
+    txt('the rulebook pages and the links ride the same belt', 640, 515, {px: 11.5, w: 700, col: IND, align: 'center', a: lk * E(t, carT + 2.4, carT + 3)});
+  }
+  // --- destinations
+  DEST.forEach((d, i) => {
+    const at = ch[4].t + .3 + i * 1.5, k = E(t, at, at + .5) * out(t, T_END(t), T_END(t) + .01);
+    if (k <= 0) return;
+    const x = 960, y = 70 + i * 82, w = 280, h = 70;
+    const lit = t >= at && t < at + 1.5 && t < ch[5].t;
+    box(x, y, w, h, 10, '#fff', lit ? d.col : '#d9d6cf', k, lit ? 2 : 1.1);
+    txt(d.title, x + 12, y + 17, {px: 13.5, w: 750, col: INK, a: k, halo: false});
+    chip(x + 12, y + 39, `reads: ${d.reads}`, d.col, k, {px: 10.5});
+    txt(d.body, x + 12, y + 59, {px: 11.5, w: 550, col: INK2, a: k, halo: false, max: w - 24});
+  });
+}
+const DEST = [
+  {title: 'One pile per word', reads: 'name tag', body: '', col: IND},
+  {title: 'What did we know then?', reads: 'learned', body: '', col: IND},
+  {title: 'Approved only', reads: 'approved', body: '', col: OK},
+  {title: 'Trace it home', reads: 'from', body: '', col: BB},
+  {title: 'Back to a wide table', reads: 'who + name tag', body: 'one row per claim version, one column per word', col: INK2},
+];
+function initDest(){
+  DEST[0].body = `${D.dictionary_keys} words in the rulebook, one pile each`;
+  DEST[1].body = KN.map(r => fmt(r.claims)).join(' → ') + ' claim versions, by date';
+  DEST[2].body = `${fmt(APP.approved || 0)} approved · ${APP.proposed || 0} proposed left out`;
+  DEST[3].body = `$${PAID.value} ← batch ← gate record ← ${H.source_row}`;
+}
+function sortOf(i, t){
+  const ch = SCENES.bags.ch, d = i % DEST.length, at = ch[4].t + .3 + d * 1.5 + (i % 7) * .05;
+  // a third of the bags peel off to their destination, then a fresh one takes the slot
+  if (i % 3) return {k: 0};
+  const k = Math.min(E(t, at, at + .4), 1 - E(t, at + 1.2, at + 1.5));
+  return {k, d, x: 960, y: 70 + d * 82 + 35};
+}
+
+// ------------------------------------------------------------------ scene 3: index cards in one drawer
+function card(x, y, w, h, a, {ent, attr, val, foot, tru, stampA = 0, recvA = 0, rule, held, link, small, tilt = 0} = {}){
+  if (a <= 0) return;
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(tilt); ctx.translate(-w / 2, -h / 2);
+  ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,.08)'; ctx.shadowBlur = small ? 0 : 6; ctx.shadowOffsetY = small ? 0 : 2;
+  rr(0, 0, w, h, small ? 2 : 5); ctx.fillStyle = rule ? '#f3e7d2' : held ? '#fbe9e7' : '#fffdf8'; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.lineWidth = 1; ctx.strokeStyle = rule ? TAN : held ? HELD : link ? IND : '#d7d1c4'; ctx.stroke();
+  if (!small){
+    ctx.fillStyle = rule ? TAN : link ? IND : '#e46a6a'; ctx.globalAlpha = a * .5; ctx.fillRect(6, 19, w - 12, 1); ctx.globalAlpha = a;
+    txt(ent, 8, 11, {px: 9.5, w: 500, col: MUTED, mono: true, a, halo: false, max: w - 16});
+    txt(attr, 8, 33, {px: 12, w: 750, col: rule ? TAN : INK, a, halo: false, max: w - 16});
+    txt(val, 8, 50, {px: 12, w: 600, col: val === '(blank)' ? MUTED : INK2, a, halo: false, max: w - 16});
+    if (tru) txt(tru, 8, h - 37, {px: 8.5, w: 650, col: TIME, a, halo: false, max: w - 16});
+    if (foot) txt(foot, 8, h - 9, {px: 8.5, w: 600, col: BB, a, halo: false, max: w - 16});
+    if (stampA > 0){ ctx.save(); ctx.translate(w - 32, 11); ctx.rotate(-.18); box(-26, -8, 52, 16, 3, 'rgba(255,253,248,.95)', OK, a * stampA, 1.6); txt('APPROVED', 0, 0, {px: 8.5, w: 800, col: OK, align: 'center', a: a * stampA, halo: false}); ctx.restore(); }
+    if (recvA > 0){ txt(`learned ${learned}`, 8, h - 23, {px: 8.5, w: 700, col: IND, a: a * recvA, halo: false}); }
+  }
+  ctx.restore();
+}
+function sceneCards(t){
+  const ch = SCENES.cards.ch;
+  // --- the ledger
+  const lA = out(t, ch[2].t, ch[2].t + .8);
+  if (lA > 0){
+    const x = 50, y = 80, w = SHOW.length * 104 + 24;
+    box(x, y, w, 92, 6, '#fffdf8', '#d7d1c4', lA);
+    for (let i = 0; i < 4; i++){ ctx.globalAlpha = lA * .5; ctx.fillStyle = '#c9def0'; ctx.fillRect(x + 8, y + 22 + i * 18, w - 16, 1); }
+    ctx.globalAlpha = 1;
+    txt(`${H.file} · ledger`, x + 10, y - 12, {px: 11.5, w: 650, col: BB, a: lA, mono: true});
+    box(x + 6, y + 40, w - 12, 20, 3, 'rgba(0,114,178,.08)', null, lA);
+    SHOW.forEach((c, i) => {
+      const gone = E(t, ch[1].t + .3 * i, ch[1].t + .3 * i + .4) * (t < ch[4].t ? 1 : 0);
+      txt(c.col, x + 14 + i * 104, y + 30, {px: 9.5, w: 600, col: MUTED, mono: true, a: lA, halo: false, max: 96});
+      txt(dispVal(c), x + 14 + i * 104, y + 50, {px: 11.5, w: 650, col: INK, a: lA * (1 - gone * .8), halo: false, max: 96});
+    });
+    txt(`row ${H.source_row}`, x + w + 10, y + 50, {px: 11, w: 650, col: BB, a: lA});
+  }
+  // --- the hero cards
+  const CW = 150, CH = 106;
+  const drawerT = ch[3].t;
+  SHOW.forEach((c, i) => {
+    const t0 = ch[1].t + .3 * i, k = E(t, t0, t0 + .8); if (k <= 0) return;
+    const gx = 60 + (i % 4) * (CW + 18), gy = 200 + Math.floor(i / 4) * (CH + 18);
+    let x = lerp(64 + i * 104, gx, k), y = lerp(120, gy, k);
+    const fileK = E(t, drawerT + .3 + i * .1, drawerT + 1.1 + i * .1);
+    const slot = 470 + i * 6;
+    x = lerp(x, slot, fileK); y = lerp(y, 372, fileK);
+    const w = lerp(CW, 4, fileK), h = lerp(CH, 40, fileK);
+    const renamed = c.col !== c.attr, k2 = renamed ? E(t, t0 + 1, t0 + 1.5) : 1;
+    const st = ch[2].t + .4 + i * .35;
+    card(x, y, w, h, 1, {ent: HERO_ENT, attr: k2 < .5 ? c.col : c.attr, val: dispVal(c), foot: `from BB · ${H.batch}`, tru: `true from ${H.valid_from}`,
+      stampA: E(t, st, st + .15), recvA: E(t, st + .2, st + .4), small: fileK > .5, tilt: (1 - k) * .3 * (i % 2 ? 1 : -1)});
+    if (renamed && k2 > 0 && k2 < 1) txt('→ dictionary word', x + w / 2, y + h + 12, {px: 10, w: 650, col: IND, align: 'center', a: Math.sin(k2 * Math.PI)});
+  });
+  // --- the desk: rule card, held tray
+  const dA = E(t, ch[2].t, ch[2].t + .5) * out(t, drawerT, drawerT + .8);
+  if (dA > 0){
+    txt('The desk', 760, 196, {px: 14, w: 750, col: INK, a: dA});
+    card(760, 212, 190, 96, dA, {ent: 'term:paid_total', attr: 'RULE · paid_total', val: `${PAID.type} · ${PAID.unit}`, foot: '', rule: true});
+    txt(PAID.meaning.split(' (')[0], 768, 296, {px: 9.5, w: 600, col: TAN, a: dA, halo: false, max: 176});
+    card(966, 212, 190, 96, dA * E(t, ch[2].t + .6, ch[2].t + 1), {ent: 'term:admit_date', attr: 'RULE · admit_date', val: `blank means`, rule: true});
+    txt(`"${BLANK.blank}"`, 974, 296, {px: 9.5, w: 600, col: TAN, a: dA * E(t, ch[2].t + .6, ch[2].t + 1), halo: false, max: 176});
+    const hk = E(t, ch[2].t + 2.2, ch[2].t + 2.8);
+    box(760, 330, 470, 150, 10, '#fbe9e7', HELD, dA * hk);
+    txt(`Needs a person · ${D.holds} cards`, 774, 348, {px: 13, w: 750, col: HELD, a: dA * hk, halo: false});
+    HELD3.forEach((h, i) => {
+      const k = E(t, ch[2].t + 2.6 + i * .3, ch[2].t + 3 + i * .3);
+      card(774 + i * 150, 362, 140, 70, dA * k, {ent: h.entity.slice(0, 20), attr: heldLabel(h).split(' ')[0], val: heldLabel(h).split(' ').slice(1).join(' ').replace('= ', ''), held: true});
+      txt(heldWhy(h), 774 + i * 150, 444, {px: 10, w: 600, col: HELD, a: dA * k, halo: false});
+    });
+    chip(774, 466, `a link guessed by a rule stays proposed (${D.inferred.rows} cards)`, PROP, dA * E(t, ch[2].t + 3.8, ch[2].t + 4.3), {fill: '#fdf3e1', px: 10.5});
+  }
+  // --- the drawer
+  const drA = E(t, drawerT, drawerT + .8);
+  if (drA > 0){
+    const x0 = 120, x1 = lerp(500, 1160, E(t, drawerT, drawerT + 1.2)), y = 352, h = 70;
+    // drawer box in slight perspective
+    ctx.save(); ctx.globalAlpha = drA;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.lineTo(x1 + 14, y - 14); ctx.lineTo(x0 + 14, y - 14); ctx.closePath(); ctx.fillStyle = '#e7dcc8'; ctx.fill();
+    rr(x0, y, x1 - x0, h, 4); ctx.fillStyle = '#d9c7a6'; ctx.fill(); ctx.strokeStyle = TAN; ctx.lineWidth = 1.5; ctx.stroke();
+    rr(x0 - 26, y - 4, 30, h + 8, 4); ctx.fillStyle = '#cdb68e'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8c6a33'; rr(x0 - 20, y + h / 2 - 5, 18, 10, 4); ctx.fill();
+    ctx.restore();
+    // cards standing in it
+    const n = Math.round(220 * E(t, drawerT + .4, drawerT + 3));
+    for (let i = 0; i < n; i++){
+      const r = RAIN[i], xx = x0 + 10 + i * ((x1 - x0 - 20) / 220);
+      if (xx > x1 - 8) break;
+      const kind = i % 23 === 11 ? 'term' : i % 17 === 4 ? 'edge' : 'fact';
+      const pull = pullOf(i, t);
+      if (pull.k >= 1) continue;
+      ctx.globalAlpha = drA; ctx.fillStyle = kind === 'term' ? '#f3e7d2' : '#fffdf8'; ctx.strokeStyle = kind === 'term' ? TAN : kind === 'edge' ? IND : '#cfc6b4';
+      const hh = 52 + r.j * 8;
+      const cx = lerp(xx, pull.x, pull.k), cy = lerp(y + h - hh - 2, pull.y, pull.k);
+      ctx.fillRect(cx, cy, 3.2, hh); ctx.lineWidth = .8; ctx.strokeRect(cx, cy, 3.2, hh);
+      if (kind !== 'term'){ ctx.fillStyle = kind === 'edge' ? IND : PCOL[r.p]; ctx.fillRect(cx, cy - 3, 3.2, 4); }
+      ctx.globalAlpha = 1;
+    }
+    txt('One drawer', x0, y + h + 22, {px: 15, w: 750, col: INK, a: drA});
+    txt(`${fmt(D.store_rows)} cards · the tall table · single source of truth`, x0 + 96, y + h + 22, {px: 12, w: 600, col: OK, a: drA});
+    const lk = E(t, drawerT + 1.6, drawerT + 2.2) * out(t, ch[4].t, ch[4].t + .6);
+    let lx = x0;
+    COMP.forEach(c => {
+      const hot = c.kind === 'term' || c.kind === 'edge';
+      const w = chip(lx, y + h + 50, `${c.name} ${fmt(c.rows)}`, hot ? (c.kind === 'term' ? TAN : IND) : MUTED, lk, {px: 11});
+      lx += w + 8;
+    });
+    txt('rule cards and link cards are filed in the same drawer, with the same stamps', x0, y - 32, {px: 12, w: 700, col: IND, a: lk * E(t, drawerT + 2.4, drawerT + 3)});
+  }
+  // --- layouts
+  LAYOUTS.forEach((L, i) => {
+    const at = ch[4].t + .3 + i * 2.2, k = E(t, at, at + .6) * out(t, T_END(t), T_END(t) + .01);
+    if (k <= 0) return;
+    const {x, y, w, h} = L;
+    const lit = t >= at && t < at + 2.2 && t < ch[5].t;
+    box(x, y, w, h, 10, 'rgba(255,255,255,.75)', lit ? L.col : '#d9d6cf', k, lit ? 2 : 1.1);
+    txt(L.title, x + 12, y + 17, {px: 13.5, w: 750, col: INK, a: k, halo: false});
+    txt(L.how, x + 12, y + 35, {px: 11, w: 600, col: L.col, a: k, halo: false});
+    L.draw(x, y, w, h, k, t - at);
+  });
+}
+const LAYOUTS = [
+  {x: 50, y: 70, w: 290, h: 150, col: INK2, title: 'A table', how: 'lay cards in a grid: one row per claim'},
+  {x: 360, y: 70, w: 290, h: 150, col: IND, title: 'What we knew then', how: 'keep only cards learned by each date'},
+  {x: 670, y: 70, w: 270, h: 150, col: IND, title: 'One pile per word', how: 'pick cards by the word on them'},
+  {x: 960, y: 70, w: 280, h: 150, col: BB, title: 'Trace it home', how: 'batch on the card, then the gate’s record'},
+];
+function initLayouts(){
+  LAYOUTS[0].draw = (x, y, w, h, k, dt) => {
+    const cols = [['bill_kind', cellOf('bill_kind').value], ['svc_from', SVC.value], ['paid_total', '$' + PAID.value]];
+    cols.forEach(([a, v], j) => { const kk = k * E(dt, j * .2, j * .2 + .4); box(x + 12 + j * 90, y + 50, 86, 18, 3, '#f3f2ee', null, kk); txt(a, x + 16 + j * 90, y + 59, {px: 10, w: 700, col: INK, a: kk, halo: false}); box(x + 12 + j * 90, y + 72, 86, 20, 3, '#fffdf8', '#d7d1c4', kk); txt(v, x + 16 + j * 90, y + 82, {px: 10.5, w: 600, col: INK2, a: kk, halo: false, max: 80}); });
+    txt(HERO_ENT, x + 12, y + 108, {px: 9.5, w: 500, col: MUTED, mono: true, a: k, halo: false});
+    txt('+ every other claim, one row each', x + 12, y + 128, {px: 10.5, w: 600, col: INK2, a: k, halo: false});
+  };
+  LAYOUTS[1].draw = (x, y, w, h, k, dt) => {
+    const mx = Math.max(...KN.map(r => r.claims));
+    KN.forEach((r, j) => { const kk = k * E(dt, j * .3, j * .3 + .5); const bh = 60 * r.claims / mx; for (let s = 0; s < bh / 3; s++){ ctx.globalAlpha = kk; ctx.fillStyle = '#fffdf8'; ctx.strokeStyle = '#cfc6b4'; ctx.fillRect(x + 22 + j * 88, y + 120 - s * 3, 52, 2.4); ctx.strokeRect(x + 22 + j * 88, y + 120 - s * 3, 52, 2.4); } ctx.globalAlpha = 1;
+      txt(fmt(r.claims), x + 48 + j * 88, y + 112 - bh, {px: 11, w: 750, col: IND, align: 'center', a: kk}); txt(r.as_of, x + 48 + j * 88, y + 136, {px: 9.5, w: 600, col: INK2, align: 'center', a: kk, halo: false}); });
+  };
+  LAYOUTS[2].draw = (x, y, w, h, k, dt) => {
+    [PAID.attr, SVC.attr, 'member_id'].forEach((n, j) => { const xx = x + 14 + j * 84, kk = k * E(dt, j * .3, j * .3 + .5); for (let s = 0; s < 5; s++) card(xx + s * 3, y + 56 + s * 3, 70, 46, kk * .9, {small: true}); box(xx, y + 56, 70, 46, 4, null, IND, kk, 1.6); txt(n, xx + 35, y + 79, {px: 10.5, w: 750, col: IND, align: 'center', a: kk, max: 66}); });
+    txt(`${D.dictionary_keys} words, one pile each`, x + 12, y + 130, {px: 10.5, w: 600, col: INK2, a: k, halo: false});
+  };
+  LAYOUTS[3].draw = (x, y, w, h, k, dt) => {
+    card(x + 12, y + 50, 120, 70, k, {ent: HERO_ENT, attr: 'paid_total', val: '$' + PAID.value, foot: H.batch});
+    arrow(x + 138, y + 86, x + 160, y + 86, BB, k * E(dt, .3, .7));
+    txt('gate record', x + 164, y + 64, {px: 10.5, w: 750, col: OK, a: k * E(dt, .4, .8), halo: false});
+    txt(`row ${H.source_row}`, x + 164, y + 84, {px: 11, w: 750, col: BB, a: k * E(dt, .5, .9), halo: false});
+    txt(`column ${PAID.col}`, x + 164, y + 100, {px: 10, w: 600, col: INK2, a: k * E(dt, .6, 1), halo: false});
+    txt(H.file, x + 164, y + 116, {px: 9, w: 600, col: BB, mono: true, a: k * E(dt, .6, 1), halo: false, max: 108});
+  };
+}
+function pullOf(i, t){
+  // every third card is lifted out to a layout and dropped back in after
+  if (i % 3) return {k: 0};
+  const ch = SCENES.cards.ch, d = (i / 3 | 0) % LAYOUTS.length, L = LAYOUTS[d], at = ch[4].t + .3 + d * 2.2 + (i % 9) * .04;
+  const up = E(t, at, at + .7), back = E(t, at + 1.4, at + 2.1);
+  return {k: Math.min(up, 1 - back) * .999, x: L.x + 30 + (i % 5) * 4, y: L.y + L.h - 20};
+}
+
+// ------------------------------------------------------------------ loop, chapters, controls
+let curT = 0, playing = !Q.has('t') || REC, last = null, ci0 = -1;
+function chapAt(t){ const ch = SCENES[SC].ch; let i = 0; ch.forEach((c, k) => { if (t >= c.t) i = k; }); return i; }
+function render(t){
+  curT = t;
+  const S = SCENES[SC], T = S.T;
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); ctx.clearRect(0, 0, G.w, G.h);
+  ctx.setTransform(G.dpr * G.s, 0, 0, G.dpr * G.s, G.dpr * G.ox, G.dpr * G.oy);
+  ({tower: sceneTower, bags: sceneBags, cards: sceneCards})[SC](t);
+  const fade = Math.min(clamp(t / .4, 0, 1), clamp((T - t) / .5, 0, 1));
+  if (fade < 1){ ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); ctx.fillStyle = `rgba(246,245,242,${1 - fade})`; ctx.fillRect(0, 0, G.w, G.h); }
+  if (REC) document.querySelector('header .cap').style.opacity = fade;
+  const ci = chapAt(t);
+  if (ci !== ci0) setChapter(ci);
+  document.querySelectorAll('.chap').forEach((b, i) => {
+    const c = S.ch[i], end = i < S.ch.length - 1 ? S.ch[i + 1].t : T;
+    b.querySelector('u').style.width = (100 * clamp((t - c.t) / (end - c.t), 0, 1)) + '%';
+    b.classList.toggle('cur', i === ci);
+  });
+}
+function setChapter(ci){
+  ci0 = ci; const c = SCENES[SC].ch[ci];
+  const ti = $('#title'), su = $('#sub');
+  if (REC){ ti.textContent = c.title; su.innerHTML = c.sub; }
+  else { ti.classList.add('fade'); su.classList.add('fade'); setTimeout(() => { ti.textContent = c.title; su.innerHTML = c.sub; ti.classList.remove('fade'); su.classList.remove('fade'); }, 150); }
+  $('#chapno').textContent = `· ${SCENES[SC].name} · ${ci + 1} of ${SCENES[SC].ch.length}`;
+}
+function setScene(s){
+  SC = s; ci0 = -1;
+  document.querySelectorAll('[data-scene]').forEach(b => { b.classList.toggle('on', b.dataset.scene === s); b.setAttribute('aria-selected', b.dataset.scene === s); });
+  $('#chaps').innerHTML = SCENES[s].ch.map((c, i) => `<button class="chap" data-i="${i}" title="${c.title}"><i><u></u></i><span>${i + 1}. ${c.name}</span></button>`).join('');
+  render(0);
+}
+function frame(now){
+  if (last == null) last = now;
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (playing) render((curT + dt) % SCENES[SC].T);
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll('[data-scene]').forEach(b => b.onclick = () => { setScene(b.dataset.scene); const u = new URL(location); u.searchParams.set('scene', b.dataset.scene); history.replaceState(null, '', u); });
+$('#chaps').addEventListener('click', e => { const b = e.target.closest('.chap'); if (!b) return; const c = SCENES[SC].ch[+b.dataset.i]; render(c.t + (playing ? .01 : 2.5)); });
+function setPlay(on){ playing = on; $('#play').textContent = on ? '❚❚' : '▶'; $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+$('#play').onclick = () => setPlay(!playing);
+document.addEventListener('keydown', e => {
+  if (e.key === ' ' && e.target === document.body){ e.preventDefault(); setPlay(!playing); }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ const ch = SCENES[SC].ch, ci = chapAt(curT), n = (ci + (e.key === 'ArrowRight' ? 1 : ch.length - 1)) % ch.length; render(ch[n].t + (playing ? .01 : 2.5)); }
+  if (['1', '2', '3'].includes(e.key)) setScene(['tower', 'bags', 'cards'][+e.key - 1]);
+});
+$('#note').innerHTML = `Every row, count and value is read from one real run of the reference kernel (${D.kernel}) on the invented stage-A inputs by <code>tall_table_bridge.py</code>; the example is row ${H.source_row} of <code>${H.file}</code>. Not the flagship build. Little marks show the flow, not one per row. ← → steps · 1 2 3 metaphors.`;
+$('#recnote').textContent = `Draft. Invented data. Real rows from one run of the reference kernel (not the flagship build). Example: ${H.file}, row ${H.source_row}.`;
+initDest(); initLayouts();
+window.addEventListener('resize', () => { resize(); render(curT); });
+resize();
+window.__seek = t => { render(t); return true; };
+window.__scene = s => { setScene(s); return SCENES[s].T; };
+window.__T = () => SCENES[SC].T; window.__CH = () => SCENES[SC].ch.map(c => c.t);
+setScene(SC);
+if (Q.has('t')) { setPlay(false); render(+Q.get('t')); }
+if (!REC) requestAnimationFrame(frame);
+</script>
+</body>
+</html>

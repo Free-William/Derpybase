@@ -39,7 +39,7 @@ header{position:absolute;left:32px;top:18px;right:32px;z-index:5}
 #chaps div i u{display:block;height:100%;background:var(--accent)}#chaps div.cur{color:var(--ink)}
 </style></head><body>
 <div id="stage">
-<header><div class="kicker"><b>DERPYBase</b> · the story so far</div><div id="title"></div><div id="sub"></div></header>
+<header><div class="kicker"><b>DERPYBase</b> · a Universal Data Curation System · the story so far</div><div id="title"></div><div id="sub"></div></header>
 <div id="layer"></div>
 <div id="chaps"></div>
 </div>
@@ -242,7 +242,7 @@ window.__seek=function(t){
   $('#title').textContent='How little code it takes';$('#sub').textContent='The rules, history and audit others write as code, DERPYBase keeps as rows.';
   let k=0;csEls.forEach(e=>{if(!e[1]){e[0].style.opacity=ease((u-.2)/.5);return;}const st=.4+k*.32;k++;const g=ease((u-st)/1.1);e[0].style.width=(Math.max(2,(bx(Math.pow(10,LMIN+(lg(e[1])-LMIN)*g))-LX)))+'px';e[2].style.opacity=ease((u-st-.9)/.4);});
   csLeg.style.opacity=ease((u-1)/.5);csNote.style.opacity=ease((u-6.5)/.6);return;}
- $('#title').textContent='DERPYBase gives back every option';$('#sub').textContent='When a thing is made of data, most of it can be rows. The code that’s left is the screens.';
+ $('#title').textContent='Things made of data are mostly rows';$('#sub').textContent='Rules, history and audit come with the store. The code that’s left is the screens.';
  TIER.forEach((tr,i)=>{const o=ease((t-.5-i*1.6)/.5);tr.el.style.opacity=o;tr.el.style.transform='translateY('+((1-o)*10)+'px)';});
  tgt.style.opacity=ease((t-6)/.6);thSay.style.opacity=ease((t-8.6)/.6);
 };

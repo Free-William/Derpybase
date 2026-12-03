@@ -19,7 +19,7 @@ import derpybase_mini as k   # noqa: E402
 import semantic_layer as sl  # noqa: E402
 import campaign as c         # noqa: E402
 
-T0, T1, T2 = "2026-10-03T22:00:00", "2026-11-28T23:00:00", "2026-11-29T10:00:00"   # level 3; proposal; GM decision
+T0, T1, T2 = "2026-10-03T22:00:00Z", "2026-11-28T23:00:00Z", "2026-11-29T10:00:00Z"   # level 3; proposal; GM decision
 TERMS = [  # attr, meaning, type
     ("level", "character level", "integer"), ("str", "Strength score", "integer"), ("dex", "Dexterity score", "integer"),
     ("con", "Constitution score", "integer"), ("int", "Intelligence score", "integer"), ("wis", "Wisdom score", "integer"),

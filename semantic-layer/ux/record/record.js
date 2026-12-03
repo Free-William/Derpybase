@@ -32,15 +32,16 @@ const SCENES = {
   // ./encode.sh ai-builds 900 8 80 semantic-motion-ai-builds
   'ai-builds': async () => {
     const c = await open(U, {name: 'ai-builds', W, H}), p = c.page;
-    await p.evaluate(() => switchTab('dash')); await c.wait(400);
-    await c.click('#askq', {dx: 40}); await p.keyboard.type('Cost and care network ', {delay: 20}); await c.wait(300);
+    await p.evaluate(() => { const w = document.querySelector('#welcome'); if (w) w.remove(); switchTab('dash'); }); await c.move(W * .75, 22, 30); await c.wait(400);
+    await c.click('#askq', {dx: 40}); await p.keyboard.type('Cost per member by payer ', {delay: 20}); await c.wait(300);
     await c.start();                       // first frame: the question half typed
-    await p.keyboard.type('across both layers', {delay: 55}); await c.wait(450);
+    // not a showcase question, so the page plans it from the words and the dictionary (agentWordPlan), live
+    await p.keyboard.type('and specialty over time', {delay: 55}); await c.wait(450);
     await c.glide('#askbtn'); await p.evaluate(() => { AG.speed = 2.2; }); await c.wait(150); await p.click('#askbtn');
     await p.waitForFunction(() => !AG.running, null, {timeout: 180000});
-    await c.wait(700); await p.evaluate(() => document.querySelector('#tiles').scrollIntoView({block:'start', behavior:'smooth'}));
+    await c.wait(700); await p.evaluate(() => document.querySelector('#tiles .tile:last-child').scrollIntoView({block:'center', behavior:'smooth'}));
     await p.waitForFunction(() => !document.querySelector('#agentlog').classList.contains('on'), null, {timeout: 20000});   // the step log closes itself
-    await c.stop(3400);                    // hold on the finished four-tile dashboard
+    await c.stop(3400);                    // hold on the new tile, beside the starter dashboard
   },
   // ./encode.sh sankey-sheets 0 10 96   (cropped to the chart, 1:1) semantic-motion-sankey-sheets
   'sankey-sheets': async () => {

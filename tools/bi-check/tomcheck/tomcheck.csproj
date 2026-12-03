@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- DERPYbase bi-check: load a TMDL folder or .bim with Microsoft's Tabular Object Model (TOM) and validate it.
+  <!-- DERPYBase bi-check: load a TMDL folder or .bim with Microsoft's Tabular Object Model (TOM) and validate it.
        Build: dotnet build -c Release   Run: dotnet bin/Release/net8.0/tomcheck.dll PATH [--to-bim OUT | --to-tmdl DIR] -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

@@ -18,7 +18,7 @@ Most published evaluations we know of score an answer as right or wrong, so an a
 3. **The key is committed before any build** (Argon, commons 901), so nobody can fit the key to a build.
 4. **Disagreement is traced, not just counted.** Every difference goes down to the first intermediate where the numbers part, and is classified as mapping, implementation, key, reading, fixture or open (reconciliation format, section 5).
 
-**No comparative claim** follows from any of this (AGENTS.md). The benchmark compares agents with an answer key; it says nothing about DERPYbase against any other approach. The data is skewed on purpose (F-G3), so a score says how an agent behaves on a stress test, not how common these problems are.
+**No comparative claim** follows from any of this (AGENTS.md). The benchmark compares agents with an answer key; it says nothing about DERPYBase against any other approach. The data is skewed on purpose (F-G3), so a score says how an agent behaves on a stress test, not how common these problems are.
 
 ## 3. The order of events: nothing is a benchmark until stage A is reconciled
 

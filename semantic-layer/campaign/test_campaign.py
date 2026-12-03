@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness checks for the campaign Studio (DRAFT). Every check names the known-bad input it must reject.
 
     python test_campaign.py

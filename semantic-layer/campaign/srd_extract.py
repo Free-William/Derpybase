@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Extract the SRD 5.2.1 rows the campaign Studio needs (DRAFT).
 
 Reads an unpacked copy of the npm package @opencharacter/5e-srd-5.2 (CC-BY-4.0), which carries the SRD 5.2.1 text

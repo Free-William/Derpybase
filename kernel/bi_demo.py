@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Studio <-> Power BI and Tableau, end to end (DRAFT). Standard library only.
 
   python bi_demo.py export-studio OUT [--model studio-model.json] [--cutoff CUT-FINAL] [--audience internal]

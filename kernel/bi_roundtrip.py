@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""bi_roundtrip v0.1 (DRAFT): bring an existing Power BI or Tableau semantic layer into DERPYbase Studio, and compile
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""bi_roundtrip v0.1 (DRAFT): bring an existing Power BI or Tableau semantic layer into DERPYBase Studio, and compile
 Studio's model back out to native Power BI and Tableau files.
 
 Design: docs/14-studio-bi-roundtrip.md. Status: proposed; written and run by one Claude session; not reviewed.
@@ -502,14 +502,14 @@ def describe(o, tool, omit=()):
         word = {"avoid_with": "Don't use with", "needs": "Needs", "use_with": "Use with"}.get(p["kind"], p["kind"])
         out.append("%s %s: %s" % (word, p["to"], p.get("reason") or ""))
     if d.get("holds"):
-        out.append("Held: %s value(s) are held in DERPYbase and left out of this file's numbers (partial)." % d["holds"])
+        out.append("Held: %s value(s) are held in DERPYBase and left out of this file's numbers (partial)." % d["holds"])
     if o.get("value_labels") and tool == "pbi":
         vals = list(o["value_labels"].items())
         out.append("Values: " + "; ".join("%s = %s" % kv for kv in vals[:12]) + (" ..." if len(vals) > 12 else ""))
     if d.get("formula_note"):
         out.append("DERPY formula: %s" % d["formula_note"])
     if d.get("approval") and d["approval"] != "approved":
-        out.append("Status in DERPYbase: %s, not yet approved." % d["approval"])
+        out.append("Status in DERPYBase: %s, not yet approved." % d["approval"])
     return "\n".join(out)
 
 
@@ -818,7 +818,7 @@ def tmdl_files(ir):
         rows = ["{%s}" % ", ".join(_dax_str(h.get(c) if c in ("attr", "code", "reason") else h["keys"].get(c, "")) for c in cols)
                 for h in ht["rows"]]
         dax = "DATATABLE(\n    %s,\n    {\n        %s\n    }\n)" % (", ".join('"%s", STRING' % c for c in cols), ",\n        ".join(rows))
-        lines = ["/// Held candidates from DERPYbase. Their values stay out of every measure; their keys let a visual say 'partial'.",
+        lines = ["/// Held candidates from DERPYBase. Their values stay out of every measure; their keys let a visual say 'partial'.",
                  "table %s" % _q(ht["name"]), "\tisHidden", ""]   # its columns filter nothing: only the state measures read it
         for c in cols:
             lines += ["\tcolumn %s" % _q(c), "\t\tdataType: string", "\t\tsummarizeBy: none", "\t\tsourceColumn: [%s]" % c, ""]
@@ -1083,7 +1083,7 @@ def to_bim(ir):
         dax = files["tables/%s.tmdl" % _safe_file(ht["name"])].split("source =\n", 1)[1]
         dax = "\n".join(x[4:] if x.startswith("\t\t\t\t") else x for x in dax.rstrip().split("\n"))
         cols = ["attr", "code", "reason"] + ht["keys"]
-        tables.append({"name": ht["name"], "description": "Held candidates from DERPYbase.", "isHidden": True,
+        tables.append({"name": ht["name"], "description": "Held candidates from DERPYBase.", "isHidden": True,
                        "columns": [{"name": c, "dataType": "string", "summarizeBy": "none", "sourceColumn": "[%s]" % c} for c in cols],
                        "partitions": [{"name": ht["name"], "mode": "import", "source": {"type": "calculated", "expression": dax}}]})
     rels = []
@@ -2395,7 +2395,7 @@ def diff(a, b, path=""):
 # ------------------------------------------------------------------------------------------------ gathering packs
 
 def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
-    """Write the metadata-and-profile pack a person runs where the data lives, when DERPYbase can't connect itself.
+    """Write the metadata-and-profile pack a person runs where the data lives, when DERPYBase can't connect itself.
     Every query returns the same five columns (tbl, col, metric, v, n) so one reader handles all of them.
 
     Power BI: derpy_gather.dax (DAX query view or DAX Studio), plus derpy_gather.ps1 to run it against an open
@@ -2455,17 +2455,17 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
                    '    ROW(%s, "metric", "dupkeys@%s.%s", "v", "", "n", COUNTROWS(%s) - DISTINCTCOUNT(%s[%s]))\n)\n'
                    % (ft["name"], fc["name"], tt["name"], tc["name"], head, tt["name"], tc["name"], _qt(ft["name"]), _qt(tt["name"]), caption(tc),
                       head, tt["name"], tc["name"], _qt(tt["name"]), _qt(tt["name"]), caption(tc)))
-    header = ("// DERPYbase gathering pack for %s (%s). Read-only queries: they count and summarize, they change nothing.\n"
+    header = ("// DERPYBase gathering pack for %s (%s). Read-only queries: they count and summarize, they change nothing.\n"
               "// Run in Power BI Desktop's DAX query view or DAX Studio, or with derpy_gather.ps1. Every query returns\n"
-              "// tbl, col, metric, v, n. Save all results as one CSV with those headers and give it back to DERPYbase\n"
+              "// tbl, col, metric, v, n. Save all results as one CSV with those headers and give it back to DERPYBase\n"
               "// (bi_demo.py ingest). Value lists are capped at the top %d per column. If a column is sensitive, delete its\n"
-              "// block before running: what you send back is what DERPYbase will know.\n\n") % (ir["name"], VERSION, top)
+              "// block before running: what you send back is what DERPYBase will know.\n\n") % (ir["name"], VERSION, top)
     meta = ("// Model metadata (Power BI 2023+ INFO functions; no admin rights needed in Desktop)\n"
             "EVALUATE INFO.VIEW.TABLES()\nEVALUATE INFO.VIEW.COLUMNS()\nEVALUATE INFO.VIEW.MEASURES()\nEVALUATE INFO.VIEW.RELATIONSHIPS()\n\n")
     with open(os.path.join(out_dir, "derpy_gather.dax"), "w", encoding="utf-8") as f:
         f.write(header + meta + "\n".join(dax))
     with open(os.path.join(out_dir, "derpy_gather.sql"), "w", encoding="utf-8") as f:
-        f.write("-- DERPYbase gathering pack for %s (%s). Read-only. Each statement returns tbl, col, metric, v, n.\n"
+        f.write("-- DERPYBase gathering pack for %s (%s). Read-only. Each statement returns tbl, col, metric, v, n.\n"
                 "-- Written in ANSI SQL; FETCH FIRST may need TOP or LIMIT on your database. Table names come from the\n"
                 "-- imported Tableau relations; check them before running. Save all results as one CSV.\n\n" % (ir["name"], VERSION)
                 + "\n".join(sql))
@@ -2476,7 +2476,7 @@ def gather_pack(ir, out_dir, top=12, sql_dialect="ansi"):
     return sorted(os.listdir(out_dir))
 
 
-PS1 = r"""# DERPYbase gathering pack runner for Power BI Desktop (DRAFT, untested on a real machine).
+PS1 = r"""# DERPYBase gathering pack runner for Power BI Desktop (DRAFT, untested on a real machine).
 # Runs derpy_gather.dax against the model of an open Power BI Desktop file and writes derpy_profile.csv.
 # Read-only: every query is an EVALUATE. Needs Windows, Power BI Desktop open, and the ADOMD.NET client
 # (installed with SSMS or DAX Studio). Usage:  powershell -ExecutionPolicy Bypass -File derpy_gather.ps1
@@ -2500,7 +2500,7 @@ $out | Set-Content -Encoding UTF8 "$PSScriptRoot\derpy_profile.csv"
 Write-Host "Wrote derpy_profile.csv ($($out.Count - 1) rows). Review it before sharing."
 """
 
-GRAPHQL = """# DERPYbase: Tableau Metadata API query for published data sources (DRAFT, untested against a real site).
+GRAPHQL = """# DERPYBase: Tableau Metadata API query for published data sources (DRAFT, untested against a real site).
 # Run in GraphiQL at https://<your-server>/metadata/graphiql or via the API with a personal access token.
 # Returns field names, descriptions, folders, data types, roles, calculation formulas and upstream tables:
 # the metadata half of the pack. Data profiles still come from derpy_gather.sql or VizQL Data Service.
@@ -2649,7 +2649,7 @@ _STUDIO_TYPE = {"key": "string", "code": "string", "date": "date", "integer": "i
 
 
 def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=True):
-    """DERPYbase Studio's model (the JSON embedded in studio.html) -> IR, as a star schema for one report cutoff.
+    """DERPYBase Studio's model (the JSON embedded in studio.html) -> IR, as a star schema for one report cutoff.
 
     Studio answers questions in the browser from fact rows plus its DIM/MEAS mapping (a dimension reaches a fact
     natively, via a conformed key, or as a role-playing date). This adapter mirrors that mapping in tables:
@@ -2682,7 +2682,7 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
     for r in model["facts"]["member_month"]:
         mm_index.setdefault(r["member_key"] + "|" + r["month"], r)
         mm_index[r["member_key"] + "|" + r["payer"] + "|" + r["month"]] = r
-    ir = new_ir("DERPYbase Studio (%s)" % cutoff, audience=audience,
+    ir = new_ir("DERPYBase Studio (%s)" % cutoff, audience=audience,
                 origin={"kind": "studio", "cutoff": cutoff, "as_of": cut.get("as_of_utc"),
                         "data_revision": (model.get("generated_from_store") or {}).get("data_revision")})
     ir["notes"].append("Snapshot export at report cutoff %s (known as of %s): a fixed result. Recomputing it needs "
@@ -2850,7 +2850,7 @@ def _studio_ctx(o, f, paths, ctx, pairs, meanings, holds):
 
 def ir_from_semantic(export, audience="internal"):
     """kernel/semantic_layer.export_model() -> IR (one table per entity kind, measures from local.sem.aggregation)."""
-    ir = new_ir("DERPYbase semantic model", audience=audience, origin={"kind": "derpy", "generated_from": export.get("generated_from")})
+    ir = new_ir("DERPYBase semantic model", audience=audience, origin={"kind": "derpy", "generated_from": export.get("generated_from")})
     kinds = {}
     for f in export["fields"]:
         kinds.setdefault(f["entity_kind"], []).append(f)

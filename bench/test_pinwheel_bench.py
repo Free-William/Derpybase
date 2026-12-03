@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Witness tests for the Pinwheel Bench harness. Plain Python, no framework: run `python test_pinwheel_bench.py`.
 
 Every check is paired with a known-bad input it must reject, or a positive control it must accept (spec 13.3).

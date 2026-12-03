@@ -99,7 +99,7 @@ Proposed placement: a new **Part B2 · The output side**, after Part B, as secti
 
 > [OH] "technically during intake and the core we'll benefit from the ability to choose between the various data abstractions so we want that ability baked in across the entire system. It doesn't need to always be used, but it should be intrinsic functionality." (2026-11-30)
 
-Every place in DERPYbase that reads facts can choose between abstractions of the same facts: tall, tuned tall, wide, star, snowflake, one big table, time series, graph, document, indexed, materialised, rolled up, external or virtual (18.13). That ability is part of the core, not a feature of the output side:
+Every place in DERPYBase that reads facts can choose between abstractions of the same facts: tall, tuned tall, wide, star, snowflake, one big table, time series, graph, document, indexed, materialised, rolled up, external or virtual (18.13). That ability is part of the core, not a feature of the output side:
 - **Intake:** a source can be staged materialised or virtual, decided per source (the C1 virtual-staging change already accepted for merge 6), and its receipt records which abstraction was read and at what revision.
 - **The view chain and the gate:** a joint that reads the store (a key lookup at joint 5, a decision lookup at 6, a check's comparison set at 8, a diff at 9) may read through any eligible surface.
 - **The store and its spin-offs:** surfaces are registered, contracted and witnessed in one place, whoever reads them.
@@ -146,7 +146,7 @@ The tall store is the only source of truth. Every other architecture (wide, star
 
 > [OH] "From a UX standpoint, I think consumer apps and especially video games must be included when establishing the low bar for what a human should be given. This includes everything from interactivity to context cues to data visualization." (2026-11-30)
 
-**20.1 Standard U1: games and consumer apps set the low bar.** Anything DERPYbase puts in front of a person meets the bar set by good consumer apps and video games, not by enterprise tools, for:
+**20.1 Standard U1: games and consumer apps set the low bar.** Anything DERPYBase puts in front of a person meets the bar set by good consumer apps and video games, not by enterprise tools, for:
 - **interactivity:** immediate feedback (under about 100 ms for direct manipulation), a visible pending state for longer work, undo, and a preview before commitment;
 - **context cues:** state shown where you're looking (held, proposed, restricted, incomplete), with the reason one hover, focus or tap away, shown only where the reader may see it;
 - **guidance:** say why something can't be done and offer the fix, the way a game greys out an action and names the missing requirement;
@@ -196,7 +196,7 @@ The tall store is the only source of truth. Every other architecture (wide, star
 **21.6 Context travels twice, from one projection (BI-6).** Readable description text plus a structured payload (a `DERPY` annotation in Power BI, a `user:derpy` attribute in Tableau) for lossless re-import. Both come from the same authorized projection.
 *Marks:* **Codex 941 change (not yet written in)**. *Evidence:* built; whether Tableau keeps `user:derpy` on re-save is untested. *Waits on:* G2, G4, G6.
 
-**21.7 Gathering without access (BI-7).** Where there's no direct access, a read-only pack returns one result shape (`tbl, col, metric, v, n`), and what's sent back is all DERPYbase knows. Per Codex 941: an explicit model and an approved profile manifest, source metadata kept separate, and actual values and keys stay inside the source environment by default.
+**21.7 Gathering without access (BI-7).** Where there's no direct access, a read-only pack returns one result shape (`tbl, col, metric, v, n`), and what's sent back is all DERPYBase knows. Per Codex 941: an explicit model and an approved profile manifest, source metadata kept separate, and actual values and keys stay inside the source environment by default.
 *Marks:* **Codex 941 change (not yet written in)**. *Evidence:* the SQL pack ran on SQLite only; the DAX, PowerShell and Tableau Metadata API packs have never run. *Waits on:* G2, G4.
 
 **21.8 Synthetic data is invented all the way down (BI-8).** Labelled SYNTHETIC in every file it reaches, never mixed with governed rows. Per Codex 941: fresh surrogate keys, only labels approved for reuse, and invented held candidates, checked on every serialized output with a control of unique original marker values.

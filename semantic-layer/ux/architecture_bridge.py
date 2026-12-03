@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""The whole architecture in one moving picture: the DERPYbase hourglass (DRAFT).
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""The whole architecture in one moving picture: the DERPYBase hourglass (DRAFT).
 
 Funnel, burst, gate, store, fan out, bloom. Every count the page shows is read here from two generated files,
 never typed into the page:

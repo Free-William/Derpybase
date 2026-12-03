@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """A Tableau data source the way a team builds one by hand (DRAFT, invented).
 
 The starting point for T1b: a published data source on the Heronwood demo warehouse, in the shape Tableau Desktop

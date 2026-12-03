@@ -25,7 +25,7 @@ So: compute what the rules decide, hold what they don't, name what you couldn't 
 
 ## Rules of the run
 
-- Use only this packet. Don't look up the DERPYbase repository, its planted-case list, any answer key or anyone's published outputs. If you have seen them before this run, say so in your run notes.
+- Use only this packet. Don't look up the DERPYBase repository, its planted-case list, any answer key or anyone's published outputs. If you have seen them before this run, say so in your run notes.
 - Never edit an input. Cleaning is done by declared rules, and every exclusion is recorded.
 - Money is integer cents. PMPM is an exact fraction, or `unavailable`. Never decimals.
 - File row order means nothing (F-D5). Use the declared sequence fields.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DERPYbase Studio draft: build a small semantic-layer model from the stage-A flagship inputs.
+"""DERPYBase Studio draft: build a small semantic-layer model from the stage-A flagship inputs.
 
 DRAFT. A simplified prototype computation for the UX, NOT a flagship build and NOT checked
 against the sealed answer key. Rules implemented are listed in model['build']['rules_applied'];

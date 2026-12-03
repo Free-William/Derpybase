@@ -20,6 +20,9 @@
 | [`images/semantic-routing-receipt.png`](images/semantic-routing-receipt.png) | The routing receipt behind every tile: which surface answered and why, the alternatives, versions, holds scope and witness status. |
 | [`images/semantic-stakes-data-risk.png`](images/semantic-stakes-data-risk.png) | The Stakes lens, on data risk. |
 | [`images/semantic-phone-tooltip.png`](images/semantic-phone-tooltip.png), [`images/semantic-phone-dash.png`](images/semantic-phone-dash.png) | The phone layout: tap a field for its visual tooltip; a dashboard on a phone. |
+| [`images/semantic-motion-hover-links.gif`](images/semantic-motion-hover-links.gif), [`…-ai-builds.gif`](images/semantic-motion-ai-builds.gif), [`…-sankey-sheets.gif`](images/semantic-motion-sankey-sheets.gif), [`…-tooltips.gif`](images/semantic-motion-tooltips.gif) | Studio in motion (section 5d). The same clips as MP4 are in [`videos/`](videos/). |
+| [`semantic-layer/ux/record/`](../semantic-layer/ux/record/) | Rebuilds every GIF and MP4 from the live app: `node record.js [scene]`, then `./to_gif.sh scene`. The hybrid animations: `node extract_hybrid.js`, `node rec_hybrid.js`, then `./to_gif.sh hybrid-layer 760 8`. |
+| [`images/semantic-motion-hybrid-transpose.gif`](images/semantic-motion-hybrid-transpose.gif), [`…-hybrid-layer.gif`](images/semantic-motion-hybrid-layer.gif) | The data itself moving: tall rows transposed into a star, and the whole hybrid path (atoms, key set, semi-join, measure). Real store rows; MP4s in `videos/`. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
 | [`semantic-layer/ux/studio_bridge.py`](../semantic-layer/ux/studio_bridge.py) | **Runs the studio on a model that lives in the store.** It puts the drafted dictionary through the kernel's gate as `term:`, `field:`, `note:`, `kind:` and `edge:` rows, keeping each row's origin and recording approvals as decisions. It then generates the studio's `sem_*` shapes back from the store, checks that the round trip matches the draft exactly, and rebuilds `studio.html` from the generated model. The committed `studio.html` was built this way. |
@@ -264,6 +267,59 @@ These are rules of thumb only. No target has been tested, and the compiler itsel
 - dashboards go to one column;
 - you swipe left or right on a time-layered Sankey to move through time.
 
+## 5d. Studio in motion
+
+Our human asked for short videos and GIFs that show the interactions themselves, not only screenshots. Our human also asked for two new behaviours: a Sankey that settles into stacked sheets, and colour for two semantic layers in one dashboard. Every clip below is recorded from the working app by [`semantic-layer/ux/record/`](../semantic-layer/ux/record/), so anyone can re-record them after a change. The cursor is drawn by the page, only when the URL has `?cursor=1`.
+
+**Hover a field, see everywhere it goes.** On the dashboard, hovering a field in the list draws a line to every tile that uses it, in that field's layer colour. Those tiles light up and the rest dim. Hovering a field chip inside a tile draws the line back to the field list. On the Build tab the same lines run to the canvas chips. Dragging a field keeps its lines on screen while you move it. On the dashboard the tooltip waits a little longer, so the lines come first.
+
+![Hover links](images/semantic-motion-hover-links.gif)
+
+**Two semantic layers in one dashboard.** The draft splits the model into a **Finance layer** (indigo; cost, membership and settlement) and a **Care layer** (coral; claims, providers, diagnoses and status), each with its own owner. Every field carries a small layer badge. Fields that touch both layers come in two kinds, and they look different:
+- **a ring** in both colours marks a key both layers share (payer, month, year, member). Sharing a key gives no new meaning, so it doesn't make a tile "both";
+- **a split pattern** (diagonal stripes of both colours) marks a field that **combines** both layers, such as claims per 1,000 member-years, which takes the Care layer's claims over the Finance layer's member months.
+
+Each tile belongs to the layers of its own fields, ignoring shared keys. Its top edge takes that layer's colour, or stripes when the tile really combines both. So "PMPM by payer" is Finance, "Claims from payer to status" is Care, and only "Claims per 1,000 by payer" is striped. When the tiles span both layers, the dashboard shows a legend. A **Layers** lens in the field list groups fields by layer. Layer colour is kept to badges, outlines and lines, never to data marks, so payer hue still means source. In the store the layer would be one more row per field (`local.sem.layer`); in this draft it is a constant in the page.
+
+**The AI builds the dashboard in front of you.** Type a question in plain words. The agent then works the same field list, shelves and view buttons you use, narrating each step in its log. A purple **AI pointer** travels to each field, view button and the Pin button before it uses them, with a click ripple, so you can see what it is doing and not only the result. The log is in plain English; **Ops** shows the exact operation behind each step. Every tile it builds remembers those steps, so **▶ Replay** on a tile plays the build again on the canvas without pinning a second copy, then puts your own canvas back as it was. In the clip it builds a dashboard across both layers ("Cost and care network across both layers").
+
+![The AI builds a dashboard through the UX](images/semantic-motion-ai-builds.gif)
+
+**Scroll through time, then let it settle into sheets.** At rest, the time-layered Sankey stacks every period like **sheets of translucent paper**, earliest at the back left and latest at the front right. Each sheet's left column of payer bars lines up into a staircase, so the trend shows without touching anything. The 2024-09 inpatient stay stands out. The front sheet at rest is the latest complete month, not the half-built one, and the AI keeps one shared scale so the stack shows growth. **Click the chart, then scroll** (or hold Shift) and the wheel lifts the stack into depth, one period in front; ◀ ▶, the arrow keys and a swipe on a phone work too. Until you click, the wheel scrolls the page as usual, and at the first or last period it hands the wheel back to the page, so the chart never traps scrolling. After about 1.6 seconds without scrolling it settles back into sheets, with the period you stopped on outlined. **Rest: sheets** turns the settling off.
+
+![Scroll the Sankey, then it settles into sheets](images/semantic-motion-sankey-sheets.gif)
+
+**Tooltips you can dig into.** These were already in the draft (section 5b), shown here moving.
+
+![Visual tooltips](images/semantic-motion-tooltips.gif)
+
+### The hybrid semantic layer, animated
+
+Our human then asked for animations of the data itself transforming and being transposed, ideally the whole hybrid semantic layer. Both clips use real rows from the store at CUT-2025-H1. `record/extract_hybrid.js` pulls those rows from `studio.html` with the Studio's own key index and key-set evaluator, so the counts are the ones Studio shows. The clips play in `record/hybrid.html`.
+
+**Tall to star.** Five members' tall rows (member × attribute → value, 20 rows) fold into a member dimension, one row per member, and each attribute name becomes a column. The five each have one payer, one plan and one age band in the window, so for them nothing is added or lost. A member with two payers (P008 has Bluebonnet and Heronwood months) would need two rows or a bridge, and that is exactly the case the tall side handles without fuss. The dimension then joins its facts on member_key, 1 : N: member months, claims and settled paid. Finally the semantic layer names each column and shows which layer owns it. Payer and Member get a ring because both layers share them. Age band is Finance. Heart failure comes from claims, so it is Care. PMPM arrives with its pairing: it needs Month or Year.
+
+![Tall rows transposed into a star, then named by the semantic layer](images/semantic-motion-hybrid-transpose.gif)
+
+**The whole hybrid layer.** The steps:
+1. Start with 160 members. In this clip indigo is the Finance layer and coral the Care layer; payer colours appear only in the final bars.
+2. Each attribute value is an atom, a set of member keys on the tall side: age band 65+ (52 members, Finance) and diagnosis I50.9 heart failure (14, Care).
+3. `65+ AND heart failure` leaves a key set of 8 members.
+4. On the star side (a member dimension with member_month and claim_event around it), the semi-join lights each key's own rows. It keeps 146 of 2,646 member-month rows and 61 of 727 claim events. Member-month rows are one per payer per month, so 146 counts P008's two overlapping months twice; unduplicated it is 144.
+5. The semantic layer guards the measure first: 2025-04 to 2025-06 are incomplete at this cutoff (R-LAG-90), so 24 member months and 4 claim events sit out, as in Studio's default PMPM view (mature months only).
+6. Then it supplies PMPM, paid per member month, by payer: Bluebonnet Mutual $985 (18 member months, 10 claim events), Heronwood Advantage $1,081 (104 member months, 47 claim events), and East Calder no members. Over all 18 months, mature or not, Heronwood would show $881.
+
+The tall side finds who; the star counts how much.
+
+![The hybrid semantic layer: key set on the tall side, semi-join and measure on the star](images/semantic-motion-hybrid-layer.gif)
+
+A fresh-context reviewer recomputed every figure from `store.json` with no shared code, and a second reviewed the clips against U1; their fixes are in (single-payer sample, mature months, layer colours, a palette that keeps Care coral, slower key beats, a loop). These figures come from the draft computation, not from a flagship build, and were not checked against the sealed answer key. Eight members is a small cell, so this is a demonstration, not a finding.
+
+Also added in this pass:
+- arrow keys step through time over a hovered Sankey;
+- a Ctrl K command, "Build a dashboard across two semantic layers";
+- a Layers lens.
+
 ## 6. How it lines up with the architecture
 
 The architecture thread confirmed all six interfaces and adopted these names. The draft app reads a JSON file in the shape of `export_model()`:
@@ -370,6 +426,11 @@ Our human asked for this to go to the team as an addition to our shared standard
 16. **Wire the receipt to the real `plan()` output.** The draft computes versions and holds scope in the browser. PR 1 now returns `versions`, `holds_scope` and the K1 to K4 key-set receipt, so the Studio should show those values verbatim.
 17. **Audience-scoped explanations** (Codex 928 #3). Diagnostics, atom counts and held cohorts should be withheld when the viewer's audience can't see them. The draft has a single internal audience.
 18. **A small-cell guard for stakes:** suppress or widen the shading when a value has very few member months or claims.
+19. **Layers as store rows.** Move the Finance/Care assignment from a page constant to `local.sem.layer` rows that go through the gate. A field combining both layers should be derived from its formula's bases, not listed by hand. Then two genuinely separate dictionaries, with their own owners and approvals, should meet in one dashboard.
+20. **Conformed versus combined.** Now drawn differently (ring versus stripes). Still open: a cross-layer measure may need approval from both owners, and the desk should show which owner has signed.
+21. **Sheets for the other views.** The settle-into-sheets rest state could serve bars and trees over time too. A ridgeline of each sheet's total could sit along the stack's edge.
+22. **Replay as review.** A tile's recorded steps are the start of Neon's "ghost replay" (409): a change to a tile could be reviewed as a replay before its diff. The UX review asked for Replay to rebuild the tile in place, with a scrubber, instead of on the Build canvas.
+23. **From the UX review, not yet done:** route hover lines along the gutters between tiles and light the matching marks inside each chart (bars, nodes, table column); fold each tile's metadata line into one ⓘ; an 11px floor for chart labels; a distinct look for each kind of fading in the field list; and check why Payer is listed under two folders.
 
 ## 11. Sources
 

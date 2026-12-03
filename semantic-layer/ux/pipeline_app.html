@@ -141,6 +141,106 @@ pre.doc{background:#fbfbfa;border:1px solid var(--line);border-radius:10px;paddi
   .pitch{grid-template-columns:1fr}
   header nav{overflow-x:auto;max-width:60vw}
 }
+/* ---------- staging and curate (phase 2): same vocabulary, Studio's layer colours and AI pointer ---------- */
+.sh3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:18px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layerlegend{text-transform:none;letter-spacing:0;display:inline-flex;gap:10px;flex-wrap:wrap;font-weight:400}
+.layerlegend .lyr{margin:0 4px 0 0}
+.mapcv{position:relative;display:grid;grid-template-columns:minmax(190px,1fr) minmax(36px,.5fr) minmax(190px,1fr);gap:0 6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,#fbfaf7,#fff 40%,#fff 60%,#fbfaf7)}
+.mapcv svg.wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.mapcv path.w{fill:none;stroke-width:2;opacity:.55;stroke-linecap:round;transition:opacity .2s,stroke-width .2s;stroke-dasharray:var(--len);stroke-dashoffset:0}
+.mapcv path.w.on{opacity:1;stroke-width:3.2;stroke-dashoffset:var(--len);animation:drawl .5s ease-out forwards}
+.mapcv path.w.dim,.mapcv path.w2.dim{opacity:.28}
+.mapcv path.w.pend{stroke-dasharray:3 6;opacity:.0}
+.mapcv path.w.sg{stroke-dasharray:6 5!important;stroke-dashoffset:0!important;animation:none!important}
+.mapcv path.w2{fill:none;stroke-width:2;opacity:.45;transition:opacity .2s}
+.mapcv path.w2.on{opacity:.95;stroke-width:3}
+.mcol{display:flex;flex-direction:column;gap:5px;position:relative;z-index:1}
+.mcol.mid{pointer-events:none}
+.mchip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12px;cursor:default;transition:box-shadow .15s,transform .15s,opacity .2s;min-height:24px}
+.mchip .nm{flex:1;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mchip.src.off{opacity:.45;border-style:dashed}
+.mchip.src.new{border-color:#c58a2a;background:#fff8ec}
+.mchip.src.pending{box-shadow:0 0 0 2px #c58a2a inset}
+.mchip.key{border-left:4px solid var(--lc)}
+.mchip.lit{box-shadow:0 0 0 2px var(--lc,#4b3fd1);transform:translateX(2px)}
+.mchip.src.lit{--lc:#4b3fd1}
+.mchip .fq{display:inline-flex;align-items:flex-end;gap:1px;height:14px}
+.mchip .fq i{display:block;width:3px;background:#b9b4e8;border-radius:1px}
+.mchip .conf{font-size:10.5px;font-weight:700;color:#4b3fd1;background:#efedfb;border-radius:6px;padding:1px 5px}
+.mchip .xw{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.mfoot{margin-top:6px}
+.shp{font-size:10px;border-radius:5px;padding:1px 5px;background:#f0efe9;color:#555;white-space:nowrap}
+.shp.dt{background:#e8f1fb;color:#1f5d96}.shp.mn{background:#eaf6ef;color:#1d6b45}.shp.cd{background:#f6efe2;color:#8a5a12}
+.story{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff;animation:pop .25s ease-out}
+.story .sh{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.story .ar,.chain .arrow{color:var(--muted);font-weight:700}
+.sgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.sx{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px;align-items:center;font-size:12px;padding:2px 0}
+.sx .raw{color:#8a5a12}
+.stack.big{height:12px;border-radius:6px}
+.lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:2px 0 4px}
+#driftbox{display:none;gap:10px;margin:10px 0}#driftbox.on{display:grid;grid-template-columns:1.3fr 1fr}
+.card.evid .ev{display:grid;grid-template-columns:70px 1fr;gap:6px;font-size:12px;padding:3px 0;border-top:1px dashed var(--line)}
+.card.prop{border-color:#4b3fd1;animation:pop .3s ease-out}
+details.coldet{margin-top:12px}
+.dropz{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:10px;border:1.5px dashed #b9b4e8;border-radius:10px;cursor:pointer;background:#faf9ff;transition:background .2s}
+.dropz.hot{background:#efedfb;border-color:#4b3fd1}
+.badge.b-prop{background:#efedfb;color:#4b3fd1}
+/* curate */
+.adj{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;cursor:pointer;background:#fff;transition:box-shadow .2s,border-color .2s,background .2s}
+.adj:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.adj.on{border-color:#4b3fd1;background:#faf9ff;box-shadow:0 0 0 1px #4b3fd1}
+.adj .ah{display:flex;align-items:center;gap:6px}.adj .sp{flex:1}
+.adj .kind{font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:1px 6px;border-radius:5px;background:#f0efe9;color:#555}
+.adj.k-dictionary .kind{background:#efedfb;color:#4b3fd1}.adj.k-intake .kind{background:#e8f1fb;color:#1f5d96}.adj.k-policy .kind{background:#fbeceb;color:#b4372b}
+.adj .at{font-weight:650;margin:4px 0 2px;font-size:13px}
+.adj .eff{font-size:11.5px;margin-top:5px}
+.sw2{width:30px;height:17px;border-radius:9px;background:#d6d4cc;position:relative;transition:background .2s;flex:none}
+.sw2 i{position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.adj.on .sw2{background:#4b3fd1}.adj.on .sw2 i{left:15px}
+.ktile{position:relative;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:120px;background:#fff}
+.ktile .kv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.delta{font-size:11px;font-weight:700;color:var(--muted)}
+.delta.good{color:#1d7a4f}.delta.bad{color:#b4372b}.delta.nd{color:#4b3fd1}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1.2fr;gap:8px;align-items:stretch}
+.chain .link.wide{grid-column:1/-1}
+.chain .arrow.down{grid-column:1/-1;justify-self:center;line-height:1;margin:-4px 0}
+.chain .arrow{align-self:center;font-size:16px}
+.chain .link{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+.srcc{font-size:12px;border-left:4px solid var(--pc);padding:2px 6px;margin:3px 0;cursor:pointer;background:#fbfaf7;border-radius:0 6px 6px 0}
+.xf{display:block;font-size:12px;padding:3px 6px;margin:3px 0;border-radius:6px;background:#e8f1fb;color:#1f5d96}
+.xf.off{background:#f3f2ee;color:#888}.xf.new{background:#efedfb;color:#4b3fd1;font-weight:650}
+.dom{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
+.dc{font:11px ui-monospace,monospace;padding:1px 5px;border-radius:5px;background:#f0efe9}
+.dc.new{background:#4b3fd1;color:#fff;animation:pop .35s ease-out}
+.vb{display:grid;grid-template-columns:minmax(80px,170px) 1fr 52px;gap:6px;align-items:center;font-size:12px;padding:1px 0}
+.vb .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar{display:flex;height:12px;border-radius:4px;overflow:hidden;transition:width .4s}
+.vbar i{display:block;height:100%;transition:background .5s,flex .5s}
+.vb.chg{background:linear-gradient(90deg,#efedfb,transparent);border-radius:6px;animation:pop .4s ease-out}
+.vb .vc{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.hqt tr.hq{cursor:pointer;transition:background .4s,opacity .4s}
+.hqt tr.hq.rel td{background:#eaf6ef!important;text-decoration:line-through;text-decoration-color:#1d7a4f;color:#456}
+.hqt tr.hq.rel td:last-child{text-decoration:none;color:#1d7a4f;font-weight:600}
+.hqt tr.hq.gone td{opacity:.45;background:#f3f2ee!important}
+.hqt tr.hq.new td{background:#fbeceb!important}
+.olg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.olg .heat{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.hqt td:nth-child(4){max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.chipbtn.mini{font-size:11px;padding:1px 7px}
+.wit{border-radius:10px;padding:10px 12px;border:1px solid}
+.wit.ok{border-color:#1d7a4f;background:#f1f8f3}.wit.bad{border-color:#b4372b;background:#fbeceb}
+.wit details{margin-top:6px}
+.pcard{border:1px solid var(--line);border-left:4px solid #4b3fd1;border-radius:8px;padding:6px 9px;margin:0 0 6px;background:#fff;animation:pop .3s ease-out}
+.pcard .ph{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.pcard .sign{border:1px dashed #b9b4e8;border-radius:5px;padding:0 6px;font-style:italic}
+.adj:focus-visible,.mchip:focus-visible{outline:2px solid #4b3fd1;outline-offset:2px}
+#ckpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+#ckpi .ktile{min-width:0}
+#cur3d .s3t span{max-width:180px}
+#scriptnote{position:fixed;left:50%;top:54px;transform:translate(-50%,20px);background:#1e1b3a;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .3s,transform .3s;z-index:9997;pointer-events:none}
+#scriptnote.on{opacity:.95;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){.mapcv path.w.on{animation:none;stroke-dashoffset:0}}
+
 </style>
 </head>
 <body>
@@ -150,8 +250,9 @@ pre.doc{background:#fbfbfa;border:1px solid var(--line);border-radius:10px;paddi
   <span class="draft">DRAFT</span>
   <nav id="tabs">
     <button data-tab="road" class="on">The road</button>
-    <button data-tab="intake">Intake</button>
+    <button data-tab="intake">Staging</button>
     <button data-tab="gate">Gate</button>
+    <button data-tab="curate">Curate</button>
     <button data-tab="store">Store</button>
     <button data-tab="views">Views</button>
     <button data-tab="wiki">Wiki</button>
@@ -179,7 +280,9 @@ pre.doc{background:#fbfbfa;border:1px solid var(--line);border-radius:10px;paddi
 <!-- ======================================================================== intake -->
 <div class="pmain pv" id="v-intake">
   <aside class="pane left"><div class="treehead"><input type="search" id="fq" placeholder="Filter files…">
-    <div class="small">Folders by payer and kind. The stripe is the payer; the bar is rows.</div></div>
+    <div class="small">Folders by payer and kind. The stripe is the payer; the bar is rows.</div>
+    <label class="dropz" id="dropz"><input type="file" id="dropf" accept=".csv,text/csv" hidden><b>Drop a CSV here</b><span class="small">or click to pick one. It is profiled in this page and gets suggested mappings; nothing is staged or sent anywhere.</span></label>
+    <button class="chipbtn" id="sample" style="margin-top:6px">Try a made-up payer file</button></div>
     <div class="treebody" id="ftree"></div></aside>
   <div class="pane center"><div class="inner" id="filepane"></div></div>
   <aside class="pane right"><div class="wiki" id="fileside"></div></aside>
@@ -191,6 +294,14 @@ pre.doc{background:#fbfbfa;border:1px solid var(--line);border-radius:10px;paddi
     <div style="padding:8px 10px" id="runs"></div></aside>
   <div class="pane center"><div class="inner" id="gatepane"></div></div>
   <aside class="pane right"><div class="wiki" id="gateside"></div></aside>
+</div>
+
+<!-- ======================================================================== curate -->
+<div class="pmain pv" id="v-curate">
+  <aside class="pane left"><div class="treehead"><b>Choices</b><div class="small">Each card is a decision a person could make about the holds. Turn any mix on and the page re-runs the gate; nothing is recorded.</div><div class="small" style="margin-top:4px"><b style="color:#1d7a4f">green</b> frees holds · <b style="color:var(--held)">red</b> blocks more data</div></div>
+    <div style="padding:8px 10px" id="adjs"></div></aside>
+  <div class="pane center"><div class="inner" id="curpane"></div></div>
+  <aside class="pane right"><div class="wiki" id="curside"></div></aside>
 </div>
 
 <!-- ======================================================================== store -->
@@ -210,6 +321,9 @@ pre.doc{background:#fbfbfa;border:1px solid var(--line);border-radius:10px;paddi
 <div class="agentlog" id="log"><div class="hd"><b>Replay · the gate's receipts</b><button id="logx">Close</button></div><div id="logbody"></div></div>
 <div class="toast" id="toast"></div>
 <div class="tip" id="tip"></div>
+<div id="aicur"><svg viewBox="0 0 18 18" width="20" height="20"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" fill="#4b3fd1" stroke="#fff" stroke-width="1.3"/></svg><span>AI</span></div>
+<div id="scriptnote">Scripted demo: the steps are fixed in this page. No model is running, and nothing is recorded or approved.</div>
+<svg id="fcursor" viewBox="0 0 18 18" style="display:none"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" fill="#111" stroke="#fff" stroke-width="1.3"/></svg>
 
 <script id="pipeline" type="application/json">/*PIPELINE*/</script>
 <script>
@@ -224,7 +338,9 @@ const SRC_COL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00', ALL:'#9a9aa3', NONE:'
 const SRC_SOFT = {BB:'#e3eff8', HW:'#e0f4ee', EC:'#fbf0db', ALL:'#efefef'};
 const OUT_COL = {admitted:'#1d7a4f', held:'#b4372b', refused:'#6b1d14', corroborated:'#6aa889', unchanged:'#b9b9c2'};
 // ---- names Studio's reused chart functions expect (see pipeline_bridge.py)
-const state = {s3cur:null, s3scale:'shared', s3depth:1};
+const state = {s3cur:null, s3scale:'shared', s3depth:1, s3rest:true};
+// Studio keys engage-to-scroll by tile; here each time-layered Sankey sits in a box with its own key
+function s3key(el){ const b = el.closest('[data-s3k]'); return b ? b.dataset.s3k : 'gate'; }
 const FB = {load:{name:'Load'}};
 const maturityOf = () => 'mature';
 const fmt = (m, v) => fmtN.format(Math.round(v));
@@ -264,10 +380,10 @@ let TAB = 'road';
 function switchTab(t){
   TAB = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $$('.pv').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
-  ({road:renderRoad, intake:renderIntake, gate:renderGate, store:renderStore, views:renderViews, wiki:renderWiki})[t]();
+  ({road:renderRoad, intake:renderIntake, gate:renderGate, curate:renderCurate, store:renderStore, views:renderViews, wiki:renderWiki})[t]();
   history.replaceState(null, '', '#' + t + (SEL[t] ? ':' + encodeURIComponent(SEL[t]) : ''));
 }
-const SEL = {intake:null, gate:null, store:null, views:null, wiki:null};
+const SEL = {intake:null, gate:null, curate:null, store:null, views:null, wiki:null};
 function go(t, sel){ SEL[t] = sel; switchTab(t); }
 
 // ------------------------------------------------------------ the road
@@ -395,7 +511,9 @@ function renderIntake(){
     });
     h += '</div></div>';
   });
+  if (DROP) h = `<div class="obj ${SEL.intake==='§drop'?'sel':''}" data-file="§drop" style="--d:0"><span class="sb"><i style="height:100%;background:#4b3fd1"></i></span><span class="nm">${esc(DROP.name)}</span><span class="badge b-prop">dropped</span></div>` + h;
   $('#ftree').innerHTML = h;
+  if (SEL.intake === '§drop' && DROP) return renderDropped();
   renderFile(FILES.find(f => f.file === SEL.intake) || FILES[0]);
 }
 function driftOf(f){
@@ -411,6 +529,12 @@ function renderFile(f){
   let h = `<h2 class="t">${esc(f.file)}</h2><div class="pills">${srcPill(f.src)}<span class="pill">${esc(f.kind)}</span>${f.batch ? `<span class="pill rs">batch ${esc(f.batch)}</span><span class="pill">learned ${day(f.learned_at)}</span>` : ''}<span class="pill">${fmtN.format(f.rows)} rows · ${f.cols.length} columns</span><span class="pill mono">sha256 ${esc(f.sha)}…</span>${f.loaded ? '' : '<span class="pill pr">not loaded in this draft</span>'}</div>`;
   if (drift) h += `<div class="warns drift"><div class="warn caution"><span class="ic">⚠</span><span><b>Schema drift.</b> Compared with ${esc(drift.from)}: ${drift.gone.length ? 'gone <code>' + drift.gone.map(esc).join(', ') + '</code>' : ''} ${drift.added.length ? 'new <code>' + drift.added.map(esc).join(', ') + '</code>' : ''}. The intake mapping names both spellings, so the values land on the same key; nothing is guessed from position.</span></div></div>`;
   if (ecDates && map) h += `<div class="warns"><div class="warn info"><span class="ic">ℹ</span><span>East Calder prints dates as MM/DD/YYYY and money with <code>$</code>. Its first eligibility load was staged before that format was declared, and the gate refused the whole unit. <button data-go="gate" data-sel="ELIG-A-EC">Read the refusal</button></span></div></div>`;
+  if (map){
+    h += `<h3 class="sh3">Mapping · source columns to dictionary keys ${layerLegend()}</h3>`;
+    if (drift) h += `<div class="bar"><button class="chipbtn on" id="playdrift">▶ Watch the AI map the new column</button><span class="small">A scripted demo of how a drifted column gets a proposed mapping: by name and by the shape of its values, never by position.</span></div>`;
+    h += canvasHTML(f.cols, map, {drift, foot:'Hover a column or a key. Wires take the key’s layer colour; a dashed second colour marks a key both layers share.'}) + '<div id="driftbox"></div><div id="colstory"></div>';
+    h += `<details class="coldet"><summary class="small">Every column in detail</summary>`;
+  }
   h += `<table class="cols"><tr><th>Source column</th><th></th><th>Dictionary key</th><th>Blank</th><th>Distinct</th><th>Most common values</th></tr>`;
   f.cols.forEach(c => {
     const key = map ? map[c.name] : undefined, mx = c.top[0] ? c.top[0][1] : 1;
@@ -420,8 +544,9 @@ function renderFile(f){
     h += `<tr class="${map && !key ? 'skip' : ''}" data-col="${esc(c.name)}"><td class="mono">${esc(c.name)}</td><td class="arrow">${map ? '→' : ''}</td><td>${map ? keychip(key) : '<span class="small">reference table</span>'}</td><td>${blankCell}</td><td>${c.distinct}</td>
       <td><div class="tv" title="${esc(c.top.map(x => x[0] + ': ' + x[1]).join(' · '))}">${c.top.map(x => `<i style="height:${Math.max(2, 22*x[1]/mx)}px;background:${SRC_COL[f.src]}"></i>`).join('')}<span class="small" style="margin-left:6px;align-self:center;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.top.slice(0,3).map(x => x[0]).join(' · '))}</span></div></td></tr>`;
   });
-  h += '</table>';
+  h += '</table>' + (map ? '</details>' : '');
   $('#filepane').innerHTML = h;
+  if (map){ wireCanvas($('#mapcv')); const c0 = f.cols.find(c => map[c.name]); if (c0) $('#colstory').innerHTML = columnStory(f, c0, map[c0.name]); }
   // side: where its rows went
   const T = Object.values(out).reduce((a,b)=>a+b,0);
   const runs = LOG.filter(l => baseBatch(l.batch) === f.batch);
@@ -429,6 +554,7 @@ function renderFile(f){
     ${Object.entries(out).map(([o,v]) => `<div class="vrow"><span class="heat" style="background:${OUT_COL[o]}"></span><span class="vn">${o}</span><span class="vc">${fmtN.format(v)}</span></div>`).join('')}
     <div class="small">Counts are for the whole batch (${(FILE_OF_BATCH[f.batch]||[]).map(x => esc(x.file)).join(' + ')}).</div>` : '<div class="small">Not loaded in this draft. Reference tables feed the dictionary (status domains) and the crosswalk; the rest wait for the flagship build.</div>'}
     ${runs.length ? `<h3>Admission attempts</h3>${runs.map(l => `<div class="rcard ${l.ok?'':'refused'}" data-go="gate" data-sel="${esc(l.batch)}"><div class="hd">${l.ok ? '✓' : '✗'} <b>${esc(l.batch)}</b><span class="small">${l.ok ? fmtN.format(l.admitted) + ' admitted · ' + l.held + ' held' : 'refused'}</span></div></div>`).join('')}` : ''}
+    ${D.pre_holds.filter(x => baseBatch(x.batch) === f.batch).length ? `<h3>Held at intake (before the gate)</h3>${D.pre_holds.filter(x => baseBatch(x.batch) === f.batch).map(x => `<div class="vrow"><span class="badge b-held">⏸</span><span class="vn"><span class="mono">${esc(x.code)}</span> ${esc(x.attr)} · ${esc(x.source_row)}<div class="small">${esc(x.reason)}</div></span></div>`).join('')}` : ''}
     <h3>Holds from this file</h3>${HOLDS.filter(x => baseBatch(x.b) === f.batch).map(x => `<div class="vrow"><span class="badge b-held">⏸</span><span class="vn"><span class="mono">${esc(x.code)}</span> ${esc(x.a)} = “${esc(x.v)}”</span></div>`).join('') || '<div class="small">none</div>'}`;
 }
 
@@ -458,12 +584,12 @@ function renderGate(){
   const tlRows = [];
   LOG.filter(l => l.kind === 'claims').forEach(l => Object.entries(OUTC[l.batch] || {}).forEach(([k2, n]) => tlRows.push({kv:[l.batch.slice(-6), l.src, k2], v:n})));
   FB.load = {name:'Load'};
-  const qh = HOLDS.map(x => `<tr class="heldrow"><td><span class="badge b-held">⏸</span> <span class="mono">${esc(x.code)}</span></td><td class="mono">${esc(x.e)}</td><td>${keychip(x.a)}</td><td class="mono">“${esc(x.v)}”</td><td>${esc(x.b)} · ${esc(x.sr)}</td><td style="white-space:normal;max-width:320px" class="small">${esc(NEXT_STEP[x.code] || '')}</td></tr>`).join('');
+  const qh = HOLDS.map(x => `<tr class="heldrow"><td><span class="badge b-held">⏸</span> <span class="mono">${esc(x.code)}</span></td><td class="mono">${esc(x.e)}</td><td>${keychip(x.a)}</td><td class="mono">“${esc(x.v)}”</td><td>${esc(x.b)} · ${esc(x.sr)}</td><td style="white-space:normal;min-width:280px;max-width:360px" class="small">${esc(NEXT_STEP[x.code] || '')}</td></tr>`).join('');
   $('#gatepane').innerHTML = `<h2 class="t">The gate: admitted, held, refused</h2>
     <div class="sub">Every value staged from intake meets the gate once per attempt. It is admitted, held with a named code and its full evidence, or the whole unit is refused and rolled back, leaving only its receipt. Payer → kind of load → outcome. Held flows are drawn at a visible minimum width; their real counts are in the queue below.</div>
     <div class="sankeybox">${vizSankey({dims:['payer','kind','outcome'], rows, meas:'values'})}</div>
     <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)">Claims loads through time · scroll the wheel over it</h3>
-    <div class="sankeybox" id="gate3d">${vizSankey3D({dims:['load','payer','outcome'], rows:tlRows, meas:'values'}, 0)}</div>
+    <div class="sankeybox" id="gate3d" data-s3k="gate">${vizSankey3D({dims:['load','payer','outcome'], rows:tlRows, meas:'values'}, 0)}</div>
     <h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)">Hold queue · ${HOLDS.length} values waiting on a decision</h3>
     <div class="resultwrap"><table class="res holdtbl"><tr><th>Code</th><th>Entity</th><th>Key</th><th>Value</th><th>From</th><th>What would release it</th></tr>${qh}</table></div>
     <div class="small" style="margin-top:6px">Nothing on this page approves or releases anything. Releases need a recorded decision whose subject names the holds (kernel retry_holds()).</div>`;
@@ -700,9 +826,456 @@ function personPage(p){
     <h2>Claim versions</h2>${claims.slice(0, 40).map(e => `<div class="vrow"><span class="sw" style="background:${SRC_COL[e.split(':')[1]]}"></span><span class="vn"><a data-lin="${esc(e)}" style="cursor:pointer;color:var(--accent)" class="mono">${esc(e)}</a> · ${esc(attrOf(e, 'svc_from') || '')} · ${esc(attrOf(e, 'bill_kind') || '')}</span><span class="vc">learned ${esc(day((BYE[e][0] || {}).at))}</span></div>`).join('') || '<div class="small">none in stage A</div>'}`;
 }
 
+// ------------------------------------------------------------ the page's own gate (mirrors kernel admit(); checked against real kernel runs)
+// PAGE-GATE-START (test_pipeline_bridge runs this section in node)
+// Every staged value is embedded (D.intake). This gate re-runs them under any mix of curation choices, so the page can
+// show what a choice would do before anyone makes it. It is checked, on load, against the kernel itself: the bridge ran
+// derpybase_mini once per single choice and once with all five fixes (D.truth), and the badge says whether they agree.
+const IB = D.intake_batches;
+const INTAKE = D.intake.map(r => ({b:IB[r[0]], sr:str(r[1]), e:str(r[2]), a:str(r[3]), v:str(r[4]), vf:str(r[5]), o:str(r[6]), raw:r[7] < 0 ? undefined : str(r[7]), vt:str(r[8]), src:str(r[9])}));
+const IBY = {}; INTAKE.forEach(r => (IBY[r.b] = IBY[r.b] || []).push(r));
+const ADJ = D.adjustments, ADJ_IDS = Object.keys(ADJ);
+const ADJ_KEY = {no_ec_format:'svc_from', sex_u:'sex', ec_status_alias:'ec_status', aid_blank:'ec_aid_category', zip_pad:'zip', bb_susp:'bb_line_status', strict_policy:null};
+const ADJ_SHORT = {no_ec_format:'no EC date format', sex_u:'U in sex', ec_status_alias:'Approved → Approve', aid_blank:'blank aid category declared', zip_pad:'ZIPs padded', bb_susp:'SUSP-RVW added', strict_policy:'strict policy'};
+const KIND_LABEL = {intake:'Intake transform', dictionary:'Dictionary row', policy:'Approval policy'};
+function termsFor(adj){
+  const t = {}; Object.entries(D.gate_terms).forEach(([k2, v]) => t[k2] = {...v});
+  adj.forEach(a => Object.entries(D.term_patches[a] || {}).forEach(([k2, p]) => Object.assign(t[k2], p)));
+  return t;
+}
+function typeOk(t, v){
+  if (t === 'text' || t === 'code') return true;
+  const s = v.trim();
+  if (t === 'integer') return /^\d+$/.test(s.replace(/^-+/, ''));
+  if (t === 'decimal') return (s.match(/\./g) || []).length <= 1 && /^\d+$/.test(s.replace('.', '').replace(/^-+/, ''));
+  if (t === 'date'){ const p = s.split('-'); return p.length === 3 && p[0].length === 4 && p.every(x => /^\d+$/.test(x)) && +p[1] >= 1 && +p[1] <= 12 && +p[2] >= 1 && +p[2] <= 31; }
+  return false;
+}
+// the intake transforms a choice switches on, applied to a staged value (raw kept beside it)
+function intakeValue(r, adj){
+  let v = r.v;
+  if (adj.has('no_ec_format') && r.raw !== undefined && (r.src || '').startsWith('EC')) v = r.raw;
+  if (r.a === 'zip' && adj.has('zip_pad') && v && /^\d+$/.test(v) && v.length < 5) v = v.padStart(5, '0');
+  if (r.a === 'ec_status' && adj.has('ec_status_alias') && v === 'Approved') v = 'Approve';
+  return v;
+}
+const SIMC = {};
+function simulate(list){
+  const adj = new Set(list), ck = [...adj].sort().join(',');
+  if (SIMC[ck]) return SIMC[ck];
+  const T = termsFor(adj), auto = o => !adj.has('strict_policy') && o === 'supplied';
+  const store = new Map(); let seq = 0;
+  const R = {adj:ck, batches:{}, holds:{}, holdList:[], out:{}, ba:{}, attr:{}, approved:0, proposed:0, store, refusedUnits:[]};
+  const tally = (o, k2, n=1) => { o[k2] = (o[k2] || 0) + n; };
+  for (const b of IB){
+    if (b === 'DICT-PIPELINE') continue;                                   // the dictionary unit: compared via terms, not here
+    if (adj.has('no_ec_format') && b === 'ELIG-A-EC.r2') continue;          // no decision, so no re-admission
+    const rows = (IBY[b] || []).map(r => ({...r, v:intakeValue(r, adj)}));
+    rows.sort((x, y) => { const kx = [x.e, x.a, x.vf || '', auto(x.o) ? 0 : 1, x.src, x.o, x.sr], ky = [y.e, y.a, y.vf || '', auto(y.o) ? 0 : 1, y.src, y.o, y.sr];
+      for (let i = 0; i < 7; i++){ if (kx[i] < ky[i]) return -1; if (kx[i] > ky[i]) return 1; } return 0; });
+    const vals = new Map(); rows.forEach(r => { const k2 = r.e + '|' + r.a + '|' + (r.vf || ''); if (!vals.has(k2)) vals.set(k2, new Set()); vals.get(k2).add(r.v); });
+    const overlay = new Map(), restated = new Set(), hl = [], out = {}, ba = {}, at = [];
+    let adm = 0, held = 0, refusals = 0;
+    const get = k2 => overlay.has(k2) ? overlay.get(k2) : store.get(k2);
+    const mark = (r, v, o) => { tally(out, o); tally((ba[r.a] = ba[r.a] || {}), o); if (!r.e.startsWith('edge:')) at.push([r, v, o]); };
+    for (const r of rows){
+      const k2 = r.e + '|' + r.a + '|' + (r.vf || '');
+      const write = v => {
+        const old = get(k2);
+        if (old && old.v === v && old.vt === r.vt && old.src === r.src && old.o === r.o){ restated.add(old.id); return mark(r, v, 'unchanged'); }
+        if (old && (old.b === b || restated.has(old.id)) && old.v === v && old.vt === r.vt) return mark(r, v, 'corroborated');
+        overlay.set(k2, {id:++seq, v, vt:r.vt, vf:r.vf, src:r.src, o:r.o, b, ap:auto(r.o) ? 'approved' : 'proposed', e:r.e, a:r.a}); adm++; mark(r, v, 'admitted');
+      };
+      const hold = (v, code) => { held++; hl.push({b, sr:r.sr, e:r.e, a:r.a, v, code, src:r.src}); mark(r, v, 'held ' + code); };
+      if (r.e.startsWith('edge:') && ['from','kind','to','rule'].includes(r.a)){ write(r.v); continue; }
+      const t = T[r.a];
+      if (!t){ refusals++; mark(r, r.v, 'refused'); continue; }
+      if (vals.get(k2).size > 1){ hold(r.v, 'HOLD-CONFLICT'); continue; }
+      let v = r.v;
+      if (v == null || v.trim() === ''){
+        if (t.blank) v = null; else { hold(v, 'HOLD-BLANK'); continue; }
+      } else if (!typeOk(t.type, v)){ refusals++; mark(r, v, 'refused'); continue; }
+      if (v != null && t.type === 'code' && t.allowed && !t.allowed.split('|').map(x => x.trim()).includes(v)){ hold(v, 'HOLD-UNKNOWN-CODE'); continue; }
+      write(v);
+    }
+    const p = (rows[0] && rows[0].src || 'ALL').slice(0, 2), pk = /^(BB|HW|EC)$/.test(p) ? p : 'ALL';
+    const po = R.out[pk] = R.out[pk] || {};
+    if (refusals){
+      R.batches[b] = [0, 0, 0]; R.refusedUnits.push(b); tally(po, 'refused', rows.length);
+      at.forEach(([r, v, o]) => { const A = R.attr[r.a] = R.attr[r.a] || {}; const x = A[v ?? '∅'] = A[v ?? '∅'] || {n:0, o:{}, raw:r.raw}; x.n++; tally(x.o, o === 'refused' ? 'refused' : 'refused with its unit'); });
+      continue;
+    }
+    overlay.forEach((x, k2) => store.set(k2, x));
+    hl.forEach(h => { R.holdList.push(h); tally(R.holds, h.code); });
+    R.batches[b] = [1, adm, held];
+    Object.entries(out).forEach(([o, n]) => tally(po, o.startsWith('held') ? 'held' : o, n));
+    Object.entries(ba).forEach(([a, o]) => R.ba[b + '|' + a] = o);
+    at.forEach(([r, v, o]) => { const A = R.attr[r.a] = R.attr[r.a] || {}; const x = A[v ?? '∅'] = A[v ?? '∅'] || {n:0, o:{}, raw:r.raw}; x.n++; tally(x.o, o); if (r.raw !== undefined && r.raw !== v) x.raw = r.raw; });
+  }
+  store.forEach(x => { if (x.ap === 'approved') R.approved++; else R.proposed++; });
+  return (SIMC[ck] = R);
+}
+// what the kernel actually recorded, in the same shape, for the baseline witness
+const RECORDED = (() => {
+  const batches = {}; LOG.forEach(l => { if (l.batch !== 'DICT-PIPELINE') batches[l.batch] = [l.ok ? 1 : 0, l.admitted, l.held]; });
+  const holds = {}; HOLDS.forEach(h => holds[h.code] = (holds[h.code] || 0) + 1);
+  let approved = 0, proposed = 0; ROWS.forEach(r => { if (!r.sup && !r.e.startsWith('term:')) r.ap === 'approved' ? approved++ : proposed++; });
+  return {batches, holds, approved, proposed};
+})();
+function sameResult(sim, t){
+  const why = [];
+  const tb = Object.fromEntries(Object.entries(t.batches).filter(([b]) => b !== 'DICT-PIPELINE'));
+  const keys = new Set([...Object.keys(tb), ...Object.keys(sim.batches)]);
+  keys.forEach(b => { const x = tb[b], y = sim.batches[b]; if (!x || !y || x.join() !== y.join()) why.push(`${b}: kernel ${x ? x.join('/') : 'none'}, page ${y ? y.join('/') : 'none'}`); });
+  const hk = new Set([...Object.keys(t.holds), ...Object.keys(sim.holds)]);
+  hk.forEach(c => { if ((t.holds[c] || 0) !== (sim.holds[c] || 0)) why.push(`${c}: kernel ${t.holds[c] || 0}, page ${sim.holds[c] || 0}`); });
+  if (t.approved !== sim.approved) why.push(`approved rows: kernel ${t.approved}, page ${sim.approved}`);
+  if (t.proposed !== sim.proposed) why.push(`proposed rows: kernel ${t.proposed}, page ${sim.proposed}`);
+  return why;
+}
+const truthAdj = name => name === 'all_fixes' ? D.fixes : [name];
+let WITNESS = null;
+function gateWitness(){
+  if (WITNESS) return WITNESS;
+  const rows = [['as recorded', [], RECORDED]].concat(Object.entries(D.truth).map(([n, t]) => [n === 'all_fixes' ? 'all five fixes' : ADJ_SHORT[n], truthAdj(n), t]));
+  WITNESS = rows.map(([label, adj, t]) => ({label, adj, why:sameResult(simulate(adj), t), t}));
+  return WITNESS;
+}
+const holdId = h => h.b + '|' + h.sr + '|' + h.e + '|' + h.a;
+// for each recorded hold: which single choices release it (from the page's gate, checked above)
+function releasers(h){
+  return ADJ_IDS.filter(a => a !== 'strict_policy' && a !== 'no_ec_format' && !simulate([a]).holdList.some(x => holdId(x) === holdId(h)));
+}
+
+// PAGE-GATE-END
+// ------------------------------------------------------------ two semantic layers on the dictionary keys (Studio's LAYERS colours)
+// Finance: money, membership and coverage. Care: claims, lines, codes and providers. Shared keys (the ones both layers
+// join on) get Studio's ring; the member crosswalk, which joins the two, gets its stripes.
+const FIN_KEYS = new Set([...D.money_keys, 'paid_date', 'coverage', 'ec_aid_category', 'ec_elig_status', 'dob', 'dod', 'sex', 'zip', 'relationship', 'bb_other_coverage', 'ec_crossover']);
+const SHARED_KEYS = new Set(['payer', 'member_id', 'svc_from', 'line_svc_from']);
+const layerOfKey = a => SHARED_KEYS.has(a) ? 'shared' : FIN_KEYS.has(a) ? 'fin' : 'care';
+const keyCol = a => ({fin:LAYERS.fin.col, care:LAYERS.care.col, shared:LAYERS.fin.col})[layerOfKey(a)];
+function lyrKey(a){
+  const L = layerOfKey(a);
+  if (L === 'shared') return `<span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}" title="Shared key: both layers join on it"></span>`;
+  return `<span class="lyr" style="background:${LAYERS[L].col}" title="${esc(LAYERS[L].name)}: ${esc(LAYERS[L].note)}"></span>`;
+}
+const lyrBoth = `<span class="lyr both" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}" title="Joins both layers"></span>`;
+const layerLegend = () => `<span class="layerlegend small"><span><span class="lyr" style="background:${LAYERS.fin.col}"></span>${LAYERS.fin.name}</span> <span><span class="lyr" style="background:${LAYERS.care.col}"></span>${LAYERS.care.name}</span> <span><span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>shared key</span> <span>${lyrBoth}joins both (crosswalk)</span></span>`;
+
+// ------------------------------------------------------------ staging: the mapping canvas
+function shapeTag(sh){
+  if (!sh) return '';
+  if (sh.mdy > .8) return '<span class="shp dt">MM/DD/YYYY</span>';
+  if (sh.iso > .8) return '<span class="shp dt">YYYY-MM-DD</span>';
+  if (sh.dollar > .5) return '<span class="shp mn">$ amount</span>';
+  if (sh.num > .9 && sh.q && sh.q.some(x => x % 1)) return '<span class="shp mn">amount</span>';
+  if (sh.num > .9) return '<span class="shp">number</span>';
+  return sh.len <= 4 ? '<span class="shp cd">code</span>' : '<span class="shp">text</span>';
+}
+function stageFmt(src, key, raw, declared=true){   // the intake parse, mirrored for display (fmt_date / fmt_money)
+  const v = (raw || '').trim(); if (!v) return {v:'', note:'blank'};
+  if (D.date_keys.includes(key)){
+    if (declared && src === 'EC'){ const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? {v:`${m[3]}-${m[1]}-${m[2]}`, note:'parsed MM/DD/YYYY (D-PIPE-01)'} : {v:null, note:'not MM/DD/YYYY'}; }
+    return {v, note:'ISO date as sent'};
+  }
+  if (D.money_keys.includes(key)){ const x = src === 'EC' && declared ? v.replace(/[$,]/g, '') : v; return {v:x, note:x !== v ? 'stripped $ and commas' : 'amount as sent'}; }
+  return {v, note:'as sent'};
+}
+function canvasHTML(cols, map, opt={}){
+  const keys = []; cols.forEach(c => { const k2 = map[c.name]; if (k2 && !keys.includes(k2)) keys.push(k2); });
+  const mx = Math.max(1, ...cols.map(c => c.top && c.top[0] ? c.top[0][1] : 1));
+  const left = cols.map(c => { const k2 = map[c.name], s = opt.sugg && opt.sugg[c.name];
+    return `<div tabindex="0" class="mchip src ${k2 ? '' : 'off'} ${opt.drift && opt.drift.added.includes(c.name) ? 'new' : ''}" data-mc="${esc(c.name)}" data-mk="${esc(k2 || '')}">
+      <span class="nm mono">${esc(c.name)}</span>${shapeTag(c.shape)}${opt.drift && opt.drift.added.includes(c.name) ? '<span class="badge b-held" title="Not in the previous file of this family">new</span>' : ''}
+      <span class="fq">${(c.top || []).slice(0, 6).map(x => `<i style="height:${Math.max(2, 14 * x[1] / mx)}px"></i>`).join('')}</span>${s ? `<span class="conf" title="Match score: a heuristic from name, value shape and domain fit, not a probability">${Math.round(100 * s.score)}%</span>` : ''}</div>`; }).join('');
+  const right = keys.map(k2 => { const t = TERMS[k2] || D.gate_terms[k2] || {};
+    return `<div tabindex="0" class="mchip key" data-mk="${esc(k2)}" style="--lc:${keyCol(k2)}">${lyrKey(k2)}<span class="role r-${KEY_ROLE(k2)}">${ROLE_CH[KEY_ROLE(k2)]}</span><span class="nm">${esc(k2)}</span><span class="small">${esc(t.type || '')}</span>${k2 === 'member_id' ? `<span class="xw" title="The member crosswalk links each payer's member to one person: the join between the layers">↔ person ${lyrBoth}</span>` : ''}</div>`; }).join('');
+  return `<div class="mapcv ${opt.sugg ? 'sugg' : ''}" id="${opt.id || 'mapcv'}"><svg class="wires"></svg><div class="mcol">${left}</div><div class="mcol mid"></div><div class="mcol">${right}<div class="mfoot small">${opt.foot || ''}</div></div></div>`;
+}
+function wireCanvas(cv){
+  if (!cv) return; const svg = cv.querySelector('svg.wires'), B = cv.getBoundingClientRect();
+  svg.setAttribute('width', B.width); svg.setAttribute('height', B.height);
+  let h = '';
+  cv.querySelectorAll('.mchip.src[data-mk]').forEach(c => {
+    const k2 = c.dataset.mk; if (!k2) return; const t = cv.querySelector(`.mchip.key[data-mk="${CSS.escape(k2)}"]`); if (!t) return;
+    const a = c.getBoundingClientRect(), b = t.getBoundingClientRect();
+    const x0 = a.right - B.left, y0 = a.top + a.height / 2 - B.top, x1 = b.left - B.left, y1 = b.top + b.height / 2 - B.top, dx = Math.max(40, (x1 - x0) * .5);
+    const d = `M${x0},${y0} C${x0 + dx},${y0} ${x1 - dx},${y1} ${x1},${y1}`, len = Math.hypot(x1 - x0, y1 - y0) * 1.25, pend = c.classList.contains('pending');
+    h += `<path class="w ${pend ? 'pend' : ''} ${cv.classList.contains('sugg') ? 'sg' : ''}" data-c="${esc(c.dataset.mc)}" data-k="${esc(k2)}" d="${d}" stroke="${keyCol(k2)}" style="--len:${len}"/>`;
+    if (layerOfKey(k2) === 'shared') h += `<path class="w2" data-c="${esc(c.dataset.mc)}" d="${d}" stroke="${LAYERS.care.col}" stroke-dasharray="6 7"/>`;
+  });
+  svg.innerHTML = h;
+}
+function litWire(cv, col, key){
+  cv.querySelectorAll('path.w, path.w2').forEach(p => { const on = (col && p.dataset.c === col) || (key && p.dataset.k === key) || (key && p.classList.contains('w2') && cv.querySelector(`path.w[data-c="${CSS.escape(p.dataset.c)}"][data-k="${CSS.escape(key)}"]`));
+    p.classList.toggle('on', !!on); p.classList.toggle('dim', !on); if (on && p.classList.contains('w')){ p.style.animation = 'none'; void p.getBoundingClientRect(); p.style.animation = ''; } });
+  cv.querySelectorAll('.mchip').forEach(c => c.classList.toggle('lit', (col && c.dataset.mc === col) || (!!key && c.dataset.mk === key) || (col && c.classList.contains('key') && cv.querySelector(`.mchip.src[data-mc="${CSS.escape(col)}"]`)?.dataset.mk === c.dataset.mk)));
+}
+function unlitWires(cv){ if (!cv) return; cv.querySelectorAll('path').forEach(p => p.classList.remove('on', 'dim')); cv.querySelectorAll('.mchip').forEach(c => c.classList.remove('lit')); }
+// what one column turns into: its commonest raw values → the staged value → what the gate did with that key in this batch
+function columnStory(f, c, key){
+  if (!key) return `<div class="story"><b class="mono">${esc(c.name)}</b> is not loaded in this draft. It stays in the source file and in this profile.</div>`;
+  const base = simulate([]), o = base.ba[f.batch + '|' + key] || base.ba[f.batch + '.r2|' + key] || {}, T = Object.values(o).reduce((a, b) => a + b, 0) || 1;
+  const ex = (c.top || []).slice(0, 4).map(([v]) => { const s = stageFmt(f.src, key, v); return `<div class="sx"><span class="mono raw">${esc(v)}</span><span class="ar">→</span><span class="mono">${s.v == null ? '<b style="color:var(--held)">✗</b>' : esc(s.v)}</span><span class="small">${esc(s.note)}</span></div>`; }).join('');
+  return `<div class="story"><div class="sh"><span class="mono">${esc(c.name)}</span><span class="ar">→</span>${keychip(key)} ${lyrKey(key)}</div>
+    <div class="sgrid"><div><div class="lbl">Commonest values, as staged</div>${ex}</div>
+    <div><div class="lbl">At the gate (batch ${esc(f.batch)})</div><div class="stack big">${Object.entries(o).map(([k2, n]) => `<i style="width:${Math.max(1.5, 100 * n / T)}%;background:${OUT_COL[k2.split(' ')[0]]}" title="${esc(k2)}: ${n}"></i>`).join('')}</div>
+      ${Object.entries(o).map(([k2, n]) => `<div class="vrow"><span class="heat" style="background:${OUT_COL[k2.split(' ')[0]]}"></span><span class="vn">${esc(k2)}</span><span class="vc">${fmtN.format(n)}</span></div>`).join('') || '<div class="small">refused with its unit; see the re-admission</div>'}</div></div></div>`;
+}
+// schema drift, played by the AI pointer: why paid_amount is the old paid_amt
+function driftEvidence(f, drift){
+  const prev = FILES.find(x => x.file === drift.from), out = [];
+  drift.added.forEach(n => {
+    const c = f.cols.find(x => x.name === n); let best = null;
+    drift.gone.forEach(g => { const p = prev.cols.find(x => x.name === g), s = nameSim(n, g); if (!best || s > best.s) best = {g, p, s}; });
+    if (best) out.push({n, c, ...best});
+  });
+  return out;
+}
+function bigrams(s){ s = s.toLowerCase().replace(/[^a-z0-9]/g, ''); const o = []; for (let i = 0; i < s.length - 1; i++) o.push(s.slice(i, i + 2)); return o; }
+function nameSim(a, b){ const A = bigrams(a), B = bigrams(b); if (!A.length || !B.length) return a.toLowerCase() === b.toLowerCase() ? 1 : 0; let m = 0; const bb = [...B]; A.forEach(x => { const i = bb.indexOf(x); if (i >= 0){ m++; bb.splice(i, 1); } }); return 2 * m / (A.length + B.length); }
+const qtxt = q => q ? `${fmtN.format(q[1])} · <b>${fmtN.format(q[2])}</b> · ${fmtN.format(q[3])}` : '';
+async function playDrift(){
+  const f = FILES.find(x => x.file === SEL.intake), drift = driftOf(f); if (!drift) return;
+  const cv = $('#mapcv'), ev = driftEvidence(f, drift); if (!ev.length) return;
+  $('#scriptnote').classList.add('on');
+  for (const e of ev){
+    const chip = cv.querySelector(`.mchip.src[data-mc="${CSS.escape(e.n)}"]`), key = chip.dataset.mk;
+    chip.classList.add('pending'); wireCanvas(cv); chip.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(500);
+    await aiPoint(chip); litWire(cv, e.n, null);
+    const box = $('#driftbox'); box.innerHTML = `<div class="card evid"><h4>Why <span class="mono">${esc(e.n)}</span> is the old <span class="mono">${esc(e.g)}</span></h4>
+      <div class="ev"><span class="lbl">Name</span><span><span class="mono">${esc(e.n)}</span> vs <span class="mono">${esc(e.g)}</span> in ${esc(drift.from)}: ${Math.round(100 * e.s)}% alike (letter pairs)</span></div>
+      <div class="ev"><span class="lbl">Shape</span><span>${Math.round(100 * e.c.shape.num)}% amounts now, ${Math.round(100 * e.p.shape.num)}% before</span></div>
+      <div class="ev"><span class="lbl">Spread</span><span>quartiles ${qtxt(e.c.shape.q)} now, ${qtxt(e.p.shape.q)} before</span></div>
+      <div class="ev"><span class="lbl">Position</span><span>never used: a mapping names columns, so a reorder can't move a value</span></div></div>`;
+    box.classList.add('on'); await sleep(1700);
+    const kc = cv.querySelector(`.mchip.key[data-mk="${CSS.escape(key)}"]`); await aiPoint(kc);
+    chip.classList.remove('pending'); wireCanvas(cv); litWire(cv, e.n, null); kc.classList.add('flash');
+    box.insertAdjacentHTML('beforeend', `<div class="card prop"><h4>Proposed mapping row</h4><div class="mono">intake:${esc(f.src)} lines · ${esc(e.n)} → ${esc(key)}</div><div class="small">Proposed by a scripted rule in this page, not a person, and not recorded. The bridge already carries this mapping (it names both spellings), which is why these files' paid amounts were loaded. Without it the column would be skipped, not guessed.</div></div>`);
+    await sleep(1600);
+  }
+  $('#aicur').classList.remove('on'); $('#scriptnote').classList.remove('on');
+}
+
+// ------------------------------------------------------------ staging: drop a file, get suggested mappings
+const KNOWN_COLS = (() => { const o = []; Object.values(D.mappings).forEach(bySrc => Object.values(bySrc).forEach(m => Object.entries(m).forEach(([c, k2]) => { if (k2) o.push([c, k2]); }))); return o; })();
+const SYN = {gender:'sex', birth:'dob', birthdt:'dob', dateofbirth:'dob', postal:'zip', zipcode:'zip', plancd:'plan_code', memberno:'member_id', memberid:'member_id', svcdate:'svc_from', servicedate:'svc_from', amtpaid:'paid_amt', paidamount:'paid_amt'};
+function parseCSV(text, max=20000){
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length && rows.length <= max; i++){
+    const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"') q = true; else if (ch === ','){ row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += ch;
+  }
+  if (cell || row.length){ row.push(cell); rows.push(row); }
+  const head = rows.shift() || []; return {head, rows:rows.filter(r => r.length > 1 || r[0])};
+}
+function profileCols(head, rows){
+  return head.map((h, j) => { const vals = rows.map(r => (r[j] || '').trim()), vs = vals.filter(Boolean), n = Math.max(1, vs.length), cnt = {};
+    vs.forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+    const nums = vs.map(v => v.replace(/[$,]/g, '')).filter(v => /^-?\d+(\.\d{1,2})?$/.test(v)).map(Number).sort((a, b) => a - b);
+    const qq = f => nums.length ? nums[Math.min(nums.length - 1, Math.floor(f * nums.length))] : null;
+    return {name:h, blank:vals.length - vs.length, distinct:Object.keys(cnt).length, top:Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6),
+      shape:{iso:vs.filter(v => /^\d{4}-\d{2}-\d{2}$/.test(v)).length / n, mdy:vs.filter(v => /^\d{2}\/\d{2}\/\d{4}$/.test(v)).length / n, num:nums.length / n, dollar:vs.filter(v => v.startsWith('$')).length / n,
+        q:nums.length ? [qq(0), qq(.25), qq(.5), qq(.75), qq(.999)] : null, len:vs.reduce((a, v) => a + v.length, 0) / n}}; });
+}
+function suggest(col){
+  const nm = col.name.toLowerCase().replace(/[^a-z0-9]/g, ''), syn = SYN[nm], sh = col.shape, isDate = sh.iso + sh.mdy > .8, isNum = sh.num > .9;
+  let best = null;
+  const consider = (cand, key, how) => {
+    const t = D.gate_terms[key]; if (!t) return;
+    let s = Math.max(nameSim(col.name, cand), syn && (syn === cand || syn === key) ? .92 : 0);
+    const keyDate = D.date_keys.includes(key), keyMoney = D.money_keys.includes(key);
+    if (keyDate) s *= isDate ? 1.1 : .2; else if (isDate) s *= .3;
+    if (keyMoney) s *= isNum && sh.q && sh.q.some(x => x % 1) ? 1.1 : isNum ? .8 : .2;
+    if (t.type === 'code' && t.allowed){ const dom = t.allowed.split('|'), hit = col.top.filter(([v]) => dom.includes(v)).reduce((a, x) => a + x[1], 0) / Math.max(1, col.top.reduce((a, x) => a + x[1], 0)); s = s * .6 + hit * .5; how = hit > .5 ? 'values fit its domain' : how; }
+    s = Math.min(.99, s);
+    if (!best || s > best.score) best = {key, score:s, how:how + (keyDate && isDate ? '; values are dates' : keyMoney && isNum ? '; values are amounts' : '')};
+  };
+  KNOWN_COLS.forEach(([c, k2]) => consider(c, k2, `named like ${c}`));
+  Object.keys(D.gate_terms).forEach(k2 => consider(k2, k2, `named like the key`));
+  return best && best.score >= .45 ? best : null;
+}
+function sampleCSV(){   // a made-up payer file, generated here (no real rows), with renamed columns and East Calder's formats
+  let s = 1; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, pad = (n, w=2) => String(n).padStart(w, '0');
+  const lines = ['MemberNo,BirthDt,Gender,Postal,PlanCd,ClaimNbr,SvcDate,AmtPaid,LineStatus'];
+  for (let i = 0; i < 60; i++) lines.push([`Z${pad(1000 + Math.floor(r() * 400), 5)}`, `${pad(1 + Math.floor(r() * 12))}/${pad(1 + Math.floor(r() * 28))}/${1940 + Math.floor(r() * 70)}`, r() < .48 ? 'F' : r() < .97 ? 'M' : 'U',
+    pad(Math.floor(r() * 99999), 5), ['GOLD', 'SILVER', 'BRONZE'][Math.floor(r() * 3)], `C${100000 + i}`, `${pad(1 + Math.floor(r() * 12))}/${pad(1 + Math.floor(r() * 28))}/2025`, `$${(r() * 900 + 20).toFixed(2)}`, ['PAID', 'DENIED', 'PAID', 'PAID'][Math.floor(r() * 4)]].join(','));
+  return lines.join('\n');
+}
+let DROP = null;
+function loadDropped(name, text){
+  const {head, rows} = parseCSV(text), cols = profileCols(head, rows), map = {}, sugg = {};
+  cols.forEach(c => { const s = suggest(c); if (s){ map[c.name] = s.key; sugg[c.name] = s; } });
+  DROP = {name, rows:rows.length, cols, map, sugg}; SEL.intake = '§drop'; renderIntake();
+}
+function renderDropped(){
+  const d = DROP;
+  $('#filepane').innerHTML = `<h2 class="t">${esc(d.name)}</h2><div class="pills"><span class="pill pr">dropped here · not staged</span><span class="pill">${fmtN.format(d.rows)} rows · ${d.cols.length} columns</span></div>
+    <div class="warns"><div class="warn info"><span class="ic">ℹ</span><span>Profiled in your browser; nothing leaves the page and nothing is staged. Each wire is a <b>suggested</b> mapping (dashed) with a match score (a heuristic, not a probability), from the column's name, the shape of its values and, for coded keys, how many values fit the domain. A mapping becomes real only as a mapping row through the gate.</span></div></div>
+    ${canvasHTML(d.cols, d.map, {sugg:d.sugg, id:'mapcv', foot:'Suggestions only. Hover a column to see why.'})}<div id="colstory"></div>`;
+  wireCanvas($('#mapcv'));
+  $('#fileside').innerHTML = `<h3>Suggested mappings</h3>${d.cols.map(c => { const s = d.sugg[c.name]; return `<div class="vrow"><span class="vn mono">${esc(c.name)}</span><span class="vc">${s ? `${esc(s.key)} · ${Math.round(100 * s.score)}%` : '<span class="small">no suggestion</span>'}</span></div>`; }).join('')}
+    <div class="small" style="margin-top:8px">${Object.keys(d.sugg).length} of ${d.cols.length} columns have a suggestion. A person confirms each one; nothing here confirms anything.</div>`;
+}
+
+// ------------------------------------------------------------ curate: choices in the middle of the road
+const CUR = {on:[], key:'sex', playing:false};
+function adjEffect(a){
+  const b = simulate([]), s = simulate([a]), parts = [];
+  const rel = Object.keys(b.holds).reduce((n, c) => n + Math.max(0, (b.holds[c] || 0) - (s.holds[c] || 0)), 0);
+  const newRef = s.refusedUnits.length - b.refusedUnits.length;
+  if (newRef > 0) parts.push(`<b style="color:var(--held)">refuses ${newRef} more units</b>`);
+  if (rel && !newRef) parts.push(`<b style="color:#1d7a4f">releases ${rel} hold${rel > 1 ? 's' : ''}</b>`);
+  if (s.approved !== b.approved && a === 'strict_policy') parts.push(`${fmtN.format(s.proposed)} rows wait for a person`);
+  if (!parts.length) parts.push('no change on stage A');
+  return parts.join(' · ');
+}
+function adjCard(a){
+  const x = ADJ[a], on = CUR.on.includes(a);
+  return `<div class="adj ${on ? 'on' : ''} k-${x.kind}" data-adj="${a}" role="switch" tabindex="0" aria-checked="${on}" aria-label="${esc(x.title)}"><div class="ah"><span class="kind">${KIND_LABEL[x.kind]}</span><span class="sp"></span><span class="sw2"><i></i></span></div>
+    <div class="at">${esc(x.title)}</div><div class="small">${esc(x.what)}</div><div class="eff">${adjEffect(a)}</div></div>`;
+}
+const covMonths = sim => { // person-months covered, and spans whose category is a declared blank
+  const per = new Set(); let blankSpans = 0;
+  const pOf = {}; EDGES.filter(x => x.kind === 'same_person_as').forEach(x => pOf[x.from] = x.to);
+  sim.store.forEach(x => { if (x.a !== 'coverage') return; if (x.v == null) blankSpans++; CAL_MONTHS.forEach(m => { if (coversMonth({vf:x.vf, vt:x.vt}, m)) per.add((pOf[x.e] || x.e) + '|' + m); }); });
+  return {pm:per.size, blankSpans};
+};
+function kpiTiles(s, b){
+  const cs = covMonths(s), cb = covMonths(b);
+  const T = [['Units refused', s.refusedUnits.length, b.refusedUnits.length, true], ['Values held', s.holdList.length, b.holdList.length, true], ['Rows approved', s.approved, b.approved, false], ['Rows proposed', s.proposed, b.proposed, null], ['Person-months covered', cs.pm, cb.pm, false]];
+  return T.map(([l, v, w, lowGood]) => { const d = v - w, cls = !d ? '' : lowGood == null ? 'nd' : (d < 0) === lowGood ? 'good' : 'bad';
+    return `<div class="ktile"><div class="kv">${fmtN.format(v)}</div><div class="small">${l}</div>${d ? `<span class="delta ${cls}">${d > 0 ? '+' : '−'}${fmtN.format(Math.abs(d))}</span>` : '<span class="delta">no change</span>'}</div>`; }).join('')
+    + `<div class="small" style="grid-column:1/-1">Person-months count every admitted coverage span, including East Calder spans whose category is N/A (status_domains.csv says N/A means no coverage; this draft doesn't apply that yet).${cs.blankSpans ? ` ${cs.blankSpans} spans are admitted with a declared blank category (“not supplied by the feed”): covered, plan unknown.` : ''}</div>`;
+}
+function stepsSankey(){
+  // one layer per curation step, in the order the choices were made: the flow re-routes as each choice lands
+  const steps = [[]]; CUR.on.forEach((a, i) => steps.push(CUR.on.slice(0, i + 1)));
+  const rows = [];
+  steps.forEach((st, i) => { const s = simulate(st), lab2 = i === 0 ? '0 · as recorded' : `${i} · + ${ADJ_SHORT[st[st.length - 1]]}`;
+    Object.entries(s.out).forEach(([p, o]) => Object.entries(o).forEach(([k2, n]) => {
+      const name = k2 === 'unchanged' || k2 === 'corroborated' ? 'unchanged or corroborated' : k2 === 'refused' ? 'refused (whole unit)' : k2;
+      rows.push({kv:[lab2, p, name], v:k2 === 'held' ? Math.max(n, 600) : n});
+    }));
+  });
+  FB.step = {name:'Step'};
+  state.s3cur = steps.length - 1;
+  return vizSankey3D({dims:['step', 'payer', 'outcome'], rows, meas:'values'}, 0);
+}
+function chainHTML(key){
+  if (!key){ const s = simulate(CUR.on); return `<div class="small">The approval policy changes who signs, not what passes: ${fmtN.format(s.approved)} rows approved automatically, ${fmtN.format(s.proposed)} proposed.</div>`; }
+  const s = simulate(CUR.on), b = simulate([]), T = termsFor(new Set(CUR.on))[key] || {}, A = s.attr[key] || {}, B = b.attr[key] || {};
+  const files = []; FILES.forEach(f => { const m = f.file.includes('header') ? D.mappings.header[f.src] : f.file.includes('lines') ? D.mappings.lines[f.src] : f.file.includes('elig') ? D.mappings.eligibility[f.src] : null;
+    if (m) Object.entries(m).forEach(([c, k2]) => { if (k2 === key && f.cols.some(x => x.name === c)) { const nm = D.payers[f.src] + ' · ' + c; if (!files.some(x => x[0] === nm)) files.push([nm, f.src, f.file]); } }); });
+  const xform = [];
+  if (D.date_keys.includes(key)) xform.push(CUR.on.includes('no_ec_format') ? '<span class="xf off">East Calder MM/DD/YYYY: <b>not declared</b>, sent to the gate as is</span>' : '<span class="xf">East Calder MM/DD/YYYY → YYYY-MM-DD (D-PIPE-01)</span>');
+  if (D.money_keys.includes(key)) xform.push(CUR.on.includes('no_ec_format') ? '<span class="xf off">East Calder $ amounts: <b>not declared</b></span>' : '<span class="xf">East Calder: strip $ and commas</span>');
+  if (key === 'zip') xform.push(`<span class="xf ${CUR.on.includes('zip_pad') ? 'new' : 'off'}">4-digit ZIP → pad a leading 0 ${CUR.on.includes('zip_pad') ? '(on)' : '(off)'}</span>`);
+  if (key === 'ec_status') xform.push(`<span class="xf ${CUR.on.includes('ec_status_alias') ? 'new' : 'off'}">Approved → Approve ${CUR.on.includes('ec_status_alias') ? '(on)' : '(off)'}</span>`);
+  if (!xform.length) xform.push('<span class="xf">as sent</span>');
+  const dom = T.allowed ? T.allowed.split('|') : [], domB = (D.gate_terms[key] || {}).allowed ? D.gate_terms[key].allowed.split('|') : [];
+  const vals = Object.entries(A).sort((x, y) => y[1].n - x[1].n), show = vals.filter((x, i) => i < 10 || Object.keys(x[1].o).some(o => /^(held|refused$)/.test(o))).slice(0, 24);
+  const mx = Math.max(1, ...show.map(x => x[1].n));
+  const bars = show.map(([v, x]) => { const segs = Object.entries(x.o), was = B[v] ? Object.keys(B[v].o).join() : '';
+    const changed = was && was !== Object.keys(x.o).join();
+    return `<div class="vb ${changed ? 'chg' : ''}"><span class="mono vl" title="${esc(v)}">${v === '∅' ? '<i>blank</i>' : esc(v)}${x.raw !== undefined && x.raw !== v && x.raw !== null ? ` <span class="small">from “${esc(x.raw)}”</span>` : ''}</span>
+      <span class="vbar" style="width:${Math.max(3, 100 * x.n / mx)}%">${segs.map(([o, n]) => `<i style="flex:${n};background:${OUT_COL[o.split(' ')[0]] || '#6b1d14'}" title="${esc(o)}: ${n}"></i>`).join('')}</span><span class="vc">${fmtN.format(x.n)}</span></div>`; }).join('');
+  return `<div class="chain">
+    <div class="link"><div class="lbl">1 · Source columns</div>${files.map(([n, p, file]) => `<div class="srcc" data-go="intake" data-sel="${esc(file)}" style="--pc:${SRC_COL[p]}">${esc(n)}</div>`).join('') || '<div class="small">derived at intake</div>'}</div>
+    <div class="arrow">→</div>
+    <div class="link"><div class="lbl">2 · Intake</div>${xform.join('')}</div>
+    <div class="arrow">→</div>
+    <div class="link"><div class="lbl">3 · Dictionary</div><div>${keychip(key)} ${lyrKey(key)}</div><div class="small">type <b>${esc(T.type || '')}</b></div>
+      ${dom.length ? `<div class="dom">${dom.map(c => `<span class="dc ${domB.includes(c) ? '' : 'new'}">${esc(c)}</span>`).join('')}</div>` : '<div class="small">no closed domain</div>'}
+      <div class="small">blank: ${T.blank ? `<b>“${esc(T.blank)}”</b>` : 'no declared meaning, so a blank is held'}</div></div>
+    <div class="arrow down">↓</div>
+    <div class="link wide"><div class="lbl">4 · Gate, value by value</div>${bars || '<div class="small">no values staged</div>'}
+      <div class="olg small">${[...new Set(show.flatMap(([, x]) => Object.keys(x.o)))].map(o => `<span><span class="heat" style="background:${OUT_COL[o.split(' ')[0]] || '#6b1d14'}"></span>${esc(o === 'refused with its unit' ? 'refused with its whole unit (an attempt the gate refused, such as East Calder’s first eligibility load)' : o)}</span>`).join('')}</div></div></div>`;
+}
+function holdQueueHTML(){
+  const b = simulate([]), s = simulate(CUR.on), now = new Set(s.holdList.map(holdId)), was = new Set(b.holdList.map(holdId));
+  const refusedNow = new Set(s.refusedUnits);
+  const rows = b.holdList.map(h => {
+    const id = holdId(h), rel = releasers(h);
+    let st = '', note = '';
+    if (refusedNow.has(h.b)) { st = 'gone'; note = 'its whole unit is refused under these choices, so nothing from it remains'; }
+    else if (!s.batches[h.b]) { st = 'gone'; note = 'its unit is never attempted: without D-PIPE-01 there is no re-admission'; }
+    else if (!now.has(id)){ st = 'rel'; note = 'released by ' + rel.filter(a => CUR.on.includes(a)).map(a => ADJ_SHORT[a]).join(', '); }
+    else note = rel.length ? `would release: ${rel.map(a => `<button class="chipbtn mini" data-adj="${a}">${esc(ADJ_SHORT[a])}</button>`).join(' ')}` : 'needs a decision about this row';
+    return `<tr class="hq ${st}" data-hkey="${esc(h.a)}" data-hid="${esc(id)}"><td><span class="badge b-held">⏸</span> <span class="mono">${esc(h.code.replace('HOLD-', ''))}</span></td><td>${keychip(h.a)}</td><td class="mono">“${esc(h.v ?? '')}”</td><td class="mono small" title="${esc(h.e)}">${esc(h.e)}</td><td class="small">${note}</td></tr>`;
+  });
+  s.holdList.filter(h => !was.has(holdId(h))).forEach(h => rows.push(`<tr class="hq new" data-hkey="${esc(h.a)}"><td><span class="badge b-held">⏸</span> <span class="mono">${esc(h.code.replace('HOLD-', ''))}</span> <b>new</b></td><td>${keychip(h.a)}</td><td class="mono">“${esc(h.v ?? '')}”</td><td class="mono small">${esc(h.e)}</td><td class="small">held only under these choices</td></tr>`));
+  return `<table class="res holdtbl hqt"><tr><th>Hold</th><th>Key</th><th>Value</th><th>Entity</th><th>Under these choices</th></tr>${rows.join('')}</table>`;
+}
+const PROPOSAL = {
+  sex_u:['term:sex · allowed', 'M|F|U', 'One Bluebonnet member arrives with U. Adds the code to the domain; a meaning for U would be a separate row. Releases the HOLD-UNKNOWN-CODE on sex.'],
+  ec_status_alias:['intake:EC lines · status', "read 'Approved' as 'Approve'; keep the raw value", 'One East Calder line says Approved where the domain says Approve.'],
+  aid_blank:['term:ec_aid_category, term:coverage · blank_meaning', 'not supplied by the feed', 'Applies to an empty or blank-space category only. NULL, N/A and UNK stay as values; status_domains.csv gives them other meanings (N/A means no coverage), which this draft does not apply yet.'],
+  zip_pad:['intake:zip', 'pad 4-digit ZIPs with a leading zero; keep the raw value', 'One member arrives as 01090 and 1090 in one batch.'],
+  bb_susp:['term:bb_line_status · allowed', '+ SUSP-RVW', 'Adds the code to the domain. What it means (perhaps suspended for review) waits on Bluebonnet; the row records the code, not a meaning.'],
+  no_ec_format:['intake:EC dates', 'withdraw D-PIPE-01', 'Would refuse every East Calder unit.'],
+  strict_policy:['policy:data', 'approve nothing automatically', 'Every admitted data row waits for a person.'],
+};
+function proposalHTML(){
+  if (!CUR.on.length) return '<div class="small">Turn on a choice and its decision row appears here, ready for a person to sign.</div>';
+  return `${CUR.on.map((a, i) => `<div class="pcard"><div class="ph"><span class="mono">D-PROPOSED-${String(i + 1).padStart(2, '0')}</span><span class="sign">a person signs</span></div><div class="mono small">${esc(PROPOSAL[a][0])}</div><div><b>${esc(PROPOSAL[a][1])}</b></div><div class="small">${esc(PROPOSAL[a][2])}</div></div>`).join('')}
+    <div class="bar" style="margin-top:6px"><button class="chipbtn" id="copyprop">Copy as CSV</button><span class="small">Proposed only. This page cannot write to the store; decisions are recorded through the decision desk.</span></div>`;
+}
+function witnessHTML(){
+  const W = gateWitness(), ok = W.filter(w => !w.why.length).length, cur = [...CUR.on].sort().join(',');
+  const match = W.find(w => [...w.adj].sort().join(',') === cur);
+  return `<div class="wit ${ok === W.length ? 'ok' : 'bad'}"><b>${ok === W.length ? '✓' : '✗'} The page's gate agrees with the kernel on ${ok} of ${W.length} kernel runs</b>
+    <div class="small">${match ? `This mix is one of them (${esc(match.label)}): the real kernel produced the same counts when this page was built.` : ok === W.length ? `This mix was not run through the kernel. The page's gate is the same code that matched every single choice and all five fixes together.` : `This mix was not run through the kernel, and the page's gate does not match every run above, so treat these numbers with care.`}</div>
+    <details><summary class="small">What is compared</summary><div class="small">The runs: the recorded run, plus the kernel run once per single choice and once with all five fixes when this page was built. Compared per admission unit: admitted or refused, values admitted, values held; holds by code; approved and proposed rows in the store. Not compared: each row's outcome, stored values and valid times, and the dictionary unit. A witness test compares stored rows separately for three more mixes.</div>
+    ${W.map(w => `<div class="vrow"><span class="heat" style="background:${w.why.length ? '#b4372b' : '#1d7a4f'}"></span><span class="vn">${esc(w.label)}</span><span class="vc">${w.why.length ? esc(w.why[0]) : 'same'}</span></div>`).join('')}</details></div>`;
+}
+function renderCurate(){
+  const s = simulate(CUR.on), b = simulate([]);
+  $('#adjs').innerHTML = ADJ_IDS.map(adjCard).join('');
+  $('#curpane').innerHTML = `<h2 class="t">Curate: try a choice, watch the road re-route</h2>
+    <div class="sub">Every hold on stage A is waiting on a choice someone has to make: a code to add, a blank to declare, a transform to allow. Turn choices on and the page re-runs all ${fmtN.format(INTAKE.length)} staged values through its own copy of the gate, then shows what moves. Nothing is recorded.</div><div style="margin:4px 0 2px">${layerLegend()}</div>
+    <div class="kpis" id="ckpi" aria-live="polite">${kpiTiles(s, b)}</div>
+    ${CUR.on.length ? '' : '<div class="small" style="margin:-6px 0 8px">As recorded, the one refused unit is East Calder’s first eligibility load (fixed by D-PIPE-01 as a new batch). Flip a card on the left to see these tiles move.</div>'}
+    <h3 class="sh3">The gate, one layer per choice · click it, then scroll through the steps</h3>
+    <div class="sankeybox" id="cur3d" data-s3k="curate">${stepsSankey()}</div>
+    <div class="small">Held flows are drawn at a visible minimum width (real counts are in the queue). Layers settle into sheets at rest, so the change from step to step shows.</div>
+    <h3 class="sh3">From source column to gate · <span id="chainkey">${CUR.key ? esc(CUR.key) : 'approval policy'}</span></h3>
+    <div id="chain">${chainHTML(CUR.key)}</div>
+    <h3 class="sh3">Hold queue · ${s.holdList.length} now, ${b.holdList.length} as recorded</h3>
+    <div class="resultwrap" id="hq">${holdQueueHTML()}</div>`;
+  $('#curside').innerHTML = `<div aria-live="polite">${witnessHTML()}</div>
+    <div class="bar" style="margin:10px 0"><button class="chipbtn on" id="aiclear">▶ Watch the AI work the hold queue</button><button class="chipbtn" id="curreset">Reset</button></div>
+    <div class="small">The AI run is a scripted demo: its steps are fixed in this page, no model is running, and it can only propose.</div>
+    <h3>Proposal for a person</h3><div id="proposal">${proposalHTML()}</div>`;
+  const el = $('#cur3d .s3d'); if (el) s3dLayout(el);
+}
+function setAdj(a, on){
+  const i = CUR.on.indexOf(a); if (on && i < 0) CUR.on.push(a); if (!on && i >= 0) CUR.on.splice(i, 1);
+  if (ADJ_KEY[a] !== undefined && on) CUR.key = ADJ_KEY[a];
+  renderCurate();
+  const el = $('#cur3d .s3d'); if (el) s3dWake(el);
+}
+async function aiClear(){
+  if (CUR.playing) return; CUR.playing = true; CUR.on = []; renderCurate();
+  $('#scriptnote').classList.add('on');
+  for (const a of ['sex_u', 'ec_status_alias', 'bb_susp', 'zip_pad', 'aid_blank']){
+    const row = $$('#hq tr.hq').find(r => !r.classList.contains('rel') && r.querySelector(`[data-adj="${a}"]`)); if (!row) continue;
+    row.scrollIntoView({block:'center', behavior:'smooth'}); await sleep(450); await aiPoint(row);
+    CUR.key = row.dataset.hkey; $('#chain').innerHTML = chainHTML(CUR.key); $('#chainkey').textContent = CUR.key; await sleep(500);
+    const card = $(`#adjs .adj[data-adj="${a}"]`); card.scrollIntoView({block:'nearest', behavior:'smooth'}); await sleep(250); await aiPoint(card);
+    setAdj(a, true); $(`#adjs .adj[data-adj="${a}"]`).classList.add('flash');
+    $('#chain').scrollIntoView({block:'center', behavior:'smooth'}); await sleep(1300);
+  }
+  await aiPoint($('#proposal')); await sleep(700);
+  $('#aicur').classList.remove('on'); $('#scriptnote').classList.remove('on'); CUR.playing = false;
+  document.querySelectorAll('.flash').forEach(x => x.classList.remove('flash')); toast(`${CUR.on.length} proposals ready for a person to sign. Nothing was recorded.`);
+}
+
 // ------------------------------------------------------------ events
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-go],[data-file],[data-run],[data-lin],[data-view],[data-page],[data-asof],[data-cum],.fh,#replay,#logx,[data-s3],[data-s3go],[data-s3scale],[data-s3play]');
+  const t = e.target.closest('[data-tab],[data-go],[data-file],[data-run],[data-lin],[data-view],[data-page],[data-asof],[data-cum],.fh,#replay,#logx,[data-s3],[data-s3go],[data-s3scale],[data-s3play],[data-s3rest]');
   if (!t) return;
   if (t.dataset.tab) return switchTab(t.dataset.tab);
   if (t.id === 'replay') return replay();
@@ -726,11 +1299,42 @@ document.addEventListener('click', e => {
   if (s3){
     if (t.dataset.s3) s3dStep(s3, +t.dataset.s3);
     if (t.dataset.s3go) s3dStep(s3, 0, +t.dataset.s3go);
-    if (t.dataset.s3scale !== undefined){ state.s3scale = state.s3scale === 'own' ? 'shared' : 'own'; renderGate(); }
+    if (t.dataset.s3scale !== undefined){ state.s3scale = state.s3scale === 'own' ? 'shared' : 'own'; TAB === 'curate' ? renderCurate() : renderGate(); }
+    if (t.dataset.s3rest !== undefined){ state.s3rest = state.s3rest === false; TAB === 'curate' ? renderCurate() : renderGate(); return; }
     if (t.dataset.s3play !== undefined){ (async () => { for (let i = 0; i < +s3.dataset.n; i++){ s3dStep(s3, 0, i); await sleep(650); } })(); }
   }
 });
-document.addEventListener('wheel', e => { const s = e.target.closest('.s3stage'); if (!s) return; e.preventDefault(); const el = s.closest('.s3d'); clearTimeout(s.wt); if (Math.abs(e.deltaY) < 4) return; if (s.lock) return; s.lock = true; setTimeout(() => s.lock = false, 140); s3dStep(el, e.deltaY > 0 ? 1 : -1); }, {passive:false});
+// time-layered Sankeys: click to engage, then the wheel moves through time (Studio's engage-to-scroll); otherwise the page scrolls
+document.addEventListener('wheel', e => { const t = e.target.closest && e.target.closest('.s3d .s3stage, .s3d .s3t'); if (!t) return;
+  const el = t.closest('.s3d'), dy = e.deltaY || e.deltaX;
+  if (s3key(el) !== S3ARM && !e.shiftKey){ el.classList.add('needarm'); clearTimeout(el._na); el._na = setTimeout(() => el.classList.toggle('needarm', false), 1400); return; }
+  const c = +el.dataset.cur, n = +el.dataset.n; if ((dy < 0 && c <= 0) || (dy > 0 && c >= n - 1)) return;
+  e.preventDefault(); el._acc = (el._acc || 0) + dy; if (Math.abs(el._acc) >= 50){ s3dStep(el, Math.sign(el._acc)); el._acc = 0; } }, {passive:false});
+document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.s3d'); S3ARM = el ? s3key(el) : null; s3armPaint(); });
+document.addEventListener('mouseout', e => { const el = e.target.closest && e.target.closest('.s3d'); if (el && e.relatedTarget && !e.relatedTarget.closest('.s3d') && s3key(el) === S3ARM){ S3ARM = null; s3armPaint(); } });
+// staging canvas: hover a column or a key to light its wire and read what the column becomes
+document.addEventListener('mouseover', e => { const c = e.target.closest && e.target.closest('.mapcv .mchip'); if (!c) return; const cv = c.closest('.mapcv');
+  if (c.classList.contains('src')){ litWire(cv, c.dataset.mc, null);
+    if (SEL.intake === '§drop'){ const col = DROP.cols.find(x => x.name === c.dataset.mc), sg = DROP.sugg[c.dataset.mc]; $('#colstory').innerHTML = `<div class="story"><div class="sh"><span class="mono">${esc(col.name)}</span><span class="ar">→</span>${sg ? `${keychip(sg.key)} ${lyrKey(sg.key)} <span class="small">${Math.round(100 * sg.score)}% · ${esc(sg.how)}</span>` : '<span class="small">no key is a good enough match; a person maps it or leaves it out</span>'}</div><div class="small">Commonest values: ${col.top.slice(0, 5).map(x => `<span class="mono">${esc(x[0])}</span>`).join(' · ')}</div></div>`; }
+    else { const f = FILES.find(x => x.file === SEL.intake); const col = f && f.cols.find(x => x.name === c.dataset.mc); if (col) $('#colstory').innerHTML = columnStory(f, col, c.dataset.mk); } }
+  else litWire(cv, null, c.dataset.mk); });
+document.addEventListener('mouseout', e => { const c = e.target.closest && e.target.closest('.mapcv .mchip'); if (c && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.mchip') === c)) unlitWires(c.closest('.mapcv')); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-adj]'); if (a && !CUR.playing){ setAdj(a.dataset.adj, !CUR.on.includes(a.dataset.adj)); return; }
+  const hq = e.target.closest('#hq tr.hq'); if (hq){ CUR.key = hq.dataset.hkey; $('#chain').innerHTML = chainHTML(CUR.key); $('#chainkey').textContent = CUR.key; return; }
+  if (e.target.closest('#aiclear')) return aiClear();
+  if (e.target.closest('#curreset')){ CUR.on = []; return renderCurate(); }
+  if (e.target.closest('#playdrift')) return playDrift();
+  if (e.target.closest('#sample')) return loadDropped('made_up_payer_claims.csv (generated in this page)', sampleCSV());
+  if (e.target.closest('#copyprop')){ const rows = [['decision_id','subject','choice','reason','decided_by']].concat(CUR.on.map((x, i) => ['D-PROPOSED-' + String(i + 1).padStart(2, '0'), ...PROPOSAL[x], ''])); navigator.clipboard && navigator.clipboard.writeText(rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')); toast('Copied. Nothing was recorded.'); }
+});
+// arrow keys over a time-layered Sankey step through it (as in Studio)
+document.addEventListener('keydown', e => { if (!['ArrowLeft','ArrowRight'].includes(e.key) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; const el = document.querySelector('.s3d:hover'); if (!el) return; e.preventDefault(); s3dStep(el, e.key === 'ArrowRight' ? 1 : -1); });
+document.addEventListener('keydown', e => { const a = e.target.closest && e.target.closest('.adj[data-adj]'); if (a && (e.key === ' ' || e.key === 'Enter') && !CUR.playing){ e.preventDefault(); setAdj(a.dataset.adj, !CUR.on.includes(a.dataset.adj)); const n = document.querySelector(`#adjs .adj[data-adj="${a.dataset.adj}"]`); n && n.focus(); } });
+document.addEventListener('focusin', e => { const c = e.target.closest && e.target.closest('.mapcv .mchip'); if (c) c.dispatchEvent(new MouseEvent('mouseover', {bubbles:true})); });
+document.addEventListener('change', e => { if (e.target.id === 'dropf' && e.target.files[0]){ const f = e.target.files[0]; f.text().then(t => loadDropped(f.name, t)); } });
+['dragover', 'drop'].forEach(ev => document.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest('#v-intake')) return; e.preventDefault(); $('#dropz').classList.toggle('hot', ev === 'dragover');
+  if (ev === 'drop' && e.dataTransfer.files[0]){ const f = e.dataTransfer.files[0]; f.text().then(t => loadDropped(f.name, t)); } }));
 document.addEventListener('input', e => {
   if (e.target.id === 'fq') renderIntake();
   if (e.target.id === 'wq') renderWiki();
@@ -753,11 +1357,12 @@ document.addEventListener('mouseover', e => {
   tip.style.left = Math.min(window.innerWidth - 350, r.right + 10) + 'px'; tip.style.top = Math.max(8, Math.min(window.innerHeight - h - 8, r.top - 20)) + 'px';
 });
 document.addEventListener('mouseout', e => { if (e.target.closest('.keychip,[data-page]')) $('#tip').classList.remove('on'); });
-window.addEventListener('resize', () => { if (TAB === 'road') renderTimeline(); });
+window.addEventListener('resize', () => { if (TAB === 'road') renderTimeline(); if (TAB === 'intake') wireCanvas($('#mapcv')); });
 (function init(){
   const [t, s] = (location.hash.slice(1) || 'road').split(':');
   if (s) SEL[t] = decodeURIComponent(s);
-  switchTab(['road','intake','gate','store','views','wiki'].includes(t) ? t : 'road');
+  if (/[?&]cursor=1/.test(location.search)){ const c = $('#fcursor'); c.style.display = 'block'; document.addEventListener('mousemove', e => { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }, true); }
+  switchTab(['road','intake','gate','curate','store','views','wiki'].includes(t) ? t : 'road');
 })();
 </script>
 </body>

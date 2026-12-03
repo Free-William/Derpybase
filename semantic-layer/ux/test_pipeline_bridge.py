@@ -6,8 +6,12 @@ They check that the page shows what the kernel did, not what we hoped it did: th
 carry the kernel's codes, the two-clock counts come from the kernel's own believed(), and the page reuses Studio's
 stylesheet and chart functions instead of copies.
 """
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +24,7 @@ k = pb.k
 class PipelineBridge(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        pb.export.truth = cls.truth = pb.truth_runs()
         cls.conn, cls.it, cls.log, cls.manifest = pb.run()
         cls.data = pb.export(cls.conn, cls.it, cls.log, cls.manifest)
         cls.by = {x["batch"]: x for x in cls.log}
@@ -58,6 +63,17 @@ class PipelineBridge(unittest.TestCase):
         ye, final = self.data["known"]["CUT-2024-YE"], self.data["known"]["CUT-FINAL"]
         self.assertLess(sum(ye.values()), sum(final.values()), "later loads add claim versions")
 
+    def test_unparsed_span_dates_are_held_not_opened(self):
+        """A coverage span whose start or end doesn't parse is held at intake, never admitted as an open-ended span."""
+        held = [h for h in self.it.pre_holds if h["code"] == "HOLD-UNPARSED-DATE"]
+        self.assertTrue(held and all(h["attr"] == "coverage" for h in held), held)
+        n = self.conn.execute("SELECT COUNT(*) FROM store WHERE attr = 'coverage' AND valid_from IS NULL").fetchone()[0]
+        self.assertEqual(n, 0, "no coverage span may start at 'always'")
+
+    def test_export_keeps_one_copy_of_a_repeated_row(self):
+        staged = self.conn.execute("SELECT COUNT(*) FROM intake WHERE entity NOT LIKE 'term:%'").fetchone()[0]
+        self.assertEqual(len(self.data["intake"]), staged, "the page's gate sees what the kernel staged, once")
+
     def test_never_reads_the_planted_list(self):
         src = open(os.path.join(HERE, "pipeline_bridge.py")).read()
         self.assertNotIn("planted_cases", src)
@@ -69,8 +85,60 @@ class PipelineBridge(unittest.TestCase):
         self.assertNotIn("function vizSankey(", page, "the Sankey comes from app.html at build time, not a copy")
         app = open(os.path.join(HERE, "app.html")).read()
         js = app[app.index("<script>", app.index('id="bi-export"')) + 8: app.rindex("</script>")]
-        for name in ("vizSankey", "vizSankey3D", "s3dLayout", "s3dStep", "heatCol"):
+        for name in ("vizSankey", "vizSankey3D", "s3dLayout", "s3dStep", "heatCol", "s3dWake", "s3armPaint"):
             self.assertTrue(pb.studio_function(js, name).startswith("function " + name))
+        self.assertTrue(pb.studio_function(js, "aiPoint").startswith("async function aiPoint"))
+        self.assertTrue(pb.studio_const(js, "LAYERS").startswith("const LAYERS = {"))
+        self.assertNotIn("async function aiPoint(", page, "the AI pointer comes from app.html, not a copy")
+
+    def test_speedup_changes_nothing(self):
+        """The index and case-sensitive LIKE in run() are for speed only: a plain run gives the same results.
+        (Slow: the plain kernel takes about 40 seconds.)"""
+        plain_conn, _it, plain_log, _m = pb.run(fast=False)
+        self.assertEqual(pb.summary(plain_conn, plain_log), pb.summary(self.conn, self.log))
+        q = "SELECT entity, attr, value, valid_from, valid_to, approval, admitted_in FROM store ORDER BY stmt_id"
+        self.assertEqual(plain_conn.execute(q).fetchall(), self.conn.execute(q).fetchall())
+
+    def test_truth_covers_every_choice(self):
+        self.assertEqual(set(self.data["truth"]), set(pb.ADJUSTMENTS) | {"all_fixes"})
+        allf = self.truth["all_fixes"]
+        self.assertEqual(allf["holds"], {}, "the five fixes release every stage-A hold in the kernel")
+        self.assertEqual(self.truth["strict_policy"]["approved"], 0, "a strict policy approves no data row")
+        refused = [b for b, x in self.truth["no_ec_format"]["batches"].items() if not x[0]]
+        self.assertTrue(all("EC" in b for b in refused) and len(refused) > 1, refused)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node to run the page's gate")
+    def test_page_gate_matches_the_kernel(self):
+        """Runs the page's own gate (pipeline_app.html, PAGE-GATE section) on the exported staged values, for the
+        recorded run, every single choice, all five fixes, and mixes the page never showed the kernel."""
+        mixes = [["no_ec_format", "zip_pad"], ["strict_policy", "aid_blank"], ["sex_u", "bb_susp", "strict_policy"]]
+        truth = dict(self.truth)
+        for m in mixes:
+            c, _i, l, _m = pb.run(frozenset(m))
+            truth["mix:" + ",".join(m)] = pb.summary(c, l)
+        page = open(os.path.join(HERE, "pipeline_app.html")).read()
+        gate = page[page.index("// PAGE-GATE-START"):page.index("// PAGE-GATE-END")]
+        d = dict(self.data, truth=truth)
+        with tempfile.TemporaryDirectory() as tmp:
+            open(os.path.join(tmp, "d.json"), "w").write(json.dumps(d))
+            open(os.path.join(tmp, "gate.js"), "w").write(gate)
+            script = r"""
+const fs = require('fs'), dir = process.argv[1];
+const D = JSON.parse(fs.readFileSync(dir + '/d.json', 'utf8'));
+const S = D.strings, str = i => i < 0 ? null : S[i];
+const ROWS = D.store.map(r => ({e:str(r[1]), a:str(r[2]), ap:str(r[6]), sup:str(r[10])}));
+const LOG = D.log, HOLDS = D.holds.map(h => ({code:h[6]}));
+eval(fs.readFileSync(dir + '/gate.js', 'utf8') + `
+const out = {recorded: sameResult(simulate([]), RECORDED)};
+Object.entries(D.truth).forEach(([n, t]) => out[n] = sameResult(simulate(n.startsWith('mix:') ? n.slice(4).split(',') : truthAdj(n)), t));
+console.log(JSON.stringify(out));`);
+"""
+            res = subprocess.run(["node", "-e", script, tmp], capture_output=True, text=True, timeout=120)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        out = json.loads(res.stdout)
+        self.assertEqual(len(out), len(truth) + 1)
+        for name, why in out.items():
+            self.assertEqual(why, [], "page gate and kernel differ for %s: %s" % (name, why[:3]))
 
 
 if __name__ == "__main__":

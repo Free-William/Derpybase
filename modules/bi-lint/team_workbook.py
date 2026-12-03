@@ -20,6 +20,11 @@ CALCS = {
     "Calculation_nested": ("Paid, blanks as zero x 1", "[Calculation_zn] * 1"),
     "Calculation_ifnull": ("Allowed, blanks as zero", "IFNULL([allowed_amt], 0)"),
     "Calculation_ifnull_ok": ("Allowed or billed", "IFNULL([allowed_amt], [billed_amt])"),
+    "Calculation_fx": ("Paid (EUR)", "[paid_amt] / [fx_rate]"),
+    "Calculation_param": ("Paid (scaled)", "[paid_amt] / [Parameters].[Parameter 1]"),
+    "Calculation_dim": ("Paid per plan year", "[paid_amt] / [plan_code]"),
+    "Calculation_yoy": ("Paid change", "ZN(SUM([paid_amt])) - ZN(LOOKUP(SUM([paid_amt]), -1))"),
+    "Calculation_tiny": ("Paid (thousands)", "[paid_amt] / (1e3)"),
 }
 
 
@@ -34,20 +39,29 @@ def _x(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def _sheet(name, mark, rows, cols, instances, axis=None, extra_deps=""):
+def _sheet(name, mark, rows, cols, instances, axis=None, extra_deps="", color=None, scale=None, wedge=None):
     deps = "\n".join('            <column-instance column="[%s]" derivation="%s" name="[%s]" pivot="key" type="%s"%s' % (
         c, d, n, t, ">\n              %s\n            </column-instance>" % tc if tc else " />") for c, d, n, t, tc in instances)
     cols_used = sorted({c for c, *_ in instances})
     decl = "\n".join(_col(c, CALCS[c][0], "real", "measure", CALCS[c][1]).replace("        ", "            ", 1) if c in CALCS else
                      '            <column datatype="%s" name="[%s]" role="%s" type="%s" />' % (
-                         "real" if c.endswith("amt") or c == "claim_count" else "string", c,
-                         "measure" if c.endswith("amt") or c == "claim_count" else "dimension",
-                         "quantitative" if c.endswith("amt") or c == "claim_count" else "nominal") for c in cols_used)
+                         "real" if c.endswith(("amt", "rate")) or c == "claim_count" else "string", c,
+                         "measure" if c.endswith(("amt", "rate")) or c == "claim_count" else "dimension",
+                         "quantitative" if c.endswith(("amt", "rate")) or c == "claim_count" else "nominal") for c in cols_used)
     style = "\n        <style />"
     if axis:
         style = ('\n        <style>\n          <style-rule element="axis">\n            <encoding attr="space" class="0" field="%s" '
                  'field-type="quantitative" max="%s" min="%s" range-type="%s" scope="rows" type="space" />\n'
                  '          </style-rule>\n        </style>') % axis
+    elif scale:
+        style = ('\n        <style>\n          <style-rule element="axis">\n            <encoding attr="space" class="0" field="%s" '
+                 'field-type="quantitative" scale="%s" scope="rows" type="space" />\n'
+                 '          </style-rule>\n        </style>') % scale
+    enc = ""
+    if color or wedge:
+        enc = "\n            <encodings>%s%s\n            </encodings>" % (
+            '\n              <color column="%s" />' % _x(color) if color else "",
+            '\n              <wedge-size column="%s" />' % _x(wedge) if wedge else "")
     return """    <worksheet name="%s">
       <table>
         <view>
@@ -65,14 +79,14 @@ def _sheet(name, mark, rows, cols, instances, axis=None, extra_deps=""):
             <view>
               <breakdown value="auto" />
             </view>
-            <mark class="%s" />
+            <mark class="%s" />%s
           </pane>
         </panes>
         <rows>%s</rows>
         <cols>%s</cols>
       </table>
       <simple-id uuid="{%s}" />
-    </worksheet>""" % (_x(name), DS, DS, decl, deps, extra_deps, style, mark, _x(rows), _x(cols), _uuid(name))
+    </worksheet>""" % (_x(name), DS, DS, decl, deps, extra_deps, style, mark, enc, _x(rows), _x(cols), _uuid(name))
 
 
 def _uuid(s):
@@ -99,19 +113,38 @@ SHEETS = [
                                                        [PAYER, ("Calculation_lod_ok", "Avg", "avg:Calculation_lod_ok:qk", "quantitative", None)])),
     ("Paid in hundreds", None, lambda: _sheet("Paid in hundreds", "Bar", q("sum:Calculation_cents:qk"), q("none:payer_code:nk"),
                                               [PAYER, ("Calculation_cents", "Sum", "sum:Calculation_cents:qk", "quantitative", None)])),
-    ("Share of members by plan", "L2", lambda: _sheet("Share of members by plan", "Bar", q("pcto:ctd:member_id:qk"), q("none:plan_code:nk"),
+    ("Share of members by plan", "L2", lambda: _sheet("Share of members by plan", "Pie", "", "",
                                                       [("plan_code", "None", "none:plan_code:nk", "nominal", None),
                                                        ("member_id", "CountD", "pcto:ctd:member_id:qk", "quantitative",
-                                                        '<table-calc ordering-type="Rows" type="PctTotal" />')])),
+                                                        '<table-calc ordering-type="Rows" type="PctTotal" />')],
+                                                      color=q("none:plan_code:nk"), wedge=q("pcto:ctd:member_id:qk"))),
+    ("Share of members by plan, side by side", None, lambda: _sheet("Share of members by plan, side by side", "Bar", q("pcto:ctd:member_id:qk"), q("none:plan_code:nk"),
+                                                                    [("plan_code", "None", "none:plan_code:nk", "nominal", None),
+                                                                     ("member_id", "CountD", "pcto:ctd:member_id:qk", "quantitative",
+                                                                      '<table-calc ordering-type="Rows" type="PctTotal" />')])),
     ("Members by plan", None, lambda: _sheet("Members by plan", "Bar", q("ctd:member_id:qk"), q("none:plan_code:nk"),
                                              [("plan_code", "None", "none:plan_code:nk", "nominal", None),
                                               ("member_id", "CountD", "ctd:member_id:qk", "quantitative", None)])),
     ("Share of paid by payer", None, lambda: _sheet("Share of paid by payer", "Bar", q("pcto:sum:paid_amt:qk"), q("none:payer_code:nk"),
                                                     [PAYER, ("paid_amt", "Sum", "pcto:sum:paid_amt:qk", "quantitative",
                                                              '<table-calc ordering-type="Rows" type="PctTotal" />')])),
+    ("Share of paid by payer, pie", None, lambda: _sheet("Share of paid by payer, pie", "Pie", "", "",
+                                                         [PAYER, ("paid_amt", "Sum", "pcto:sum:paid_amt:qk", "quantitative",
+                                                                  '<table-calc ordering-type="Rows" type="PctTotal" />')],
+                                                         color=q("none:payer_code:nk"), wedge=q("pcto:sum:paid_amt:qk"))),
     ("Paid by payer, zoomed", "L3", lambda: _sheet("Paid by payer, zoomed", "Bar", q("sum:paid_amt:qk"), q("none:payer_code:nk"),
                                                    [PAYER, ("paid_amt", "Sum", "sum:paid_amt:qk", "quantitative", None)],
                                                    axis=(q("sum:paid_amt:qk"), "320000", "100000", "fixed"))),
+    ("Paid by payer, automatic, zoomed", "L3", lambda: _sheet("Paid by payer, automatic, zoomed", "Automatic", q("sum:paid_amt:qk"), q("none:payer_code:nk"),
+                                                              [PAYER, ("paid_amt", "Sum", "sum:paid_amt:qk", "quantitative", None)],
+                                                              axis=(q("sum:paid_amt:qk"), "320000", "100000", "fixedminuniformmax"))),
+    ("Paid by year, automatic, zoomed", None, lambda: _sheet("Paid by year, automatic, zoomed", "Automatic", q("sum:paid_amt:qk"), q("yr:paid_date:ok"),
+                                                             [("paid_date", "Year", "yr:paid_date:ok", "ordinal", None),
+                                                              ("paid_amt", "Sum", "sum:paid_amt:qk", "quantitative", None)],
+                                                             axis=(q("sum:paid_amt:qk"), "320000", "100000", "fixed"))),
+    ("Paid by payer, log scale", "L3", lambda: _sheet("Paid by payer, log scale", "Bar", q("sum:paid_amt:qk"), q("none:payer_code:nk"),
+                                                      [PAYER, ("paid_amt", "Sum", "sum:paid_amt:qk", "quantitative", None)],
+                                                      scale=(q("sum:paid_amt:qk"), "log"))),
     ("Paid trend, zoomed", None, lambda: _sheet("Paid trend, zoomed", "Line", q("sum:paid_amt:qk"), q("none:payer_code:nk"),
                                                 [PAYER, ("paid_amt", "Sum", "sum:paid_amt:qk", "quantitative", None)],
                                                 axis=(q("sum:paid_amt:qk"), "320000", "100000", "fixed"))),
@@ -127,6 +160,17 @@ SHEETS = [
                                                      [PAYER, ("Calculation_ifnull", "Sum", "sum:Calculation_ifnull:qk", "quantitative", None)])),
     ("Allowed or billed", None, lambda: _sheet("Allowed or billed", "Bar", q("sum:Calculation_ifnull_ok:qk"), q("none:payer_code:nk"),
                                                [PAYER, ("Calculation_ifnull_ok", "Sum", "sum:Calculation_ifnull_ok:qk", "quantitative", None)])),
+    ("Paid, blanks as zero, again", "L4", lambda: _sheet("Paid, blanks as zero, again", "Bar", q("sum:Calculation_zn:qk"), q("none:plan_code:nk"),
+                                                         [("plan_code", "None", "none:plan_code:nk", "nominal", None),
+                                                          ("Calculation_zn", "Sum", "sum:Calculation_zn:qk", "quantitative", None)])),
+    ("Paid change year over year", None, lambda: _sheet("Paid change year over year", "Bar", q("usr:Calculation_yoy:qk"), q("none:payer_code:nk"),
+                                                        [PAYER, ("Calculation_yoy", "User", "usr:Calculation_yoy:qk", "quantitative", None)])),
+    ("Paid in euros", None, lambda: _sheet("Paid in euros", "Bar", q("sum:Calculation_fx:qk"), q("none:payer_code:nk"),
+                                           [PAYER, ("Calculation_fx", "Sum", "sum:Calculation_fx:qk", "quantitative", None)])),
+    ("Paid, scaled by a parameter", None, lambda: _sheet("Paid, scaled by a parameter", "Bar", q("sum:Calculation_param:qk"), q("none:payer_code:nk"),
+                                                         [PAYER, ("Calculation_param", "Sum", "sum:Calculation_param:qk", "quantitative", None)])),
+    ("Paid in thousands", None, lambda: _sheet("Paid in thousands", "Bar", q("sum:Calculation_tiny:qk"), q("none:payer_code:nk"),
+                                               [PAYER, ("Calculation_tiny", "Sum", "sum:Calculation_tiny:qk", "quantitative", None)])),
     ("Paid per claim, only filtered", None, lambda: _sheet("Paid per claim, only filtered", "Bar", q("sum:paid_amt:qk"), q("none:payer_code:nk"),
                                                            [PAYER, ("paid_amt", "Sum", "sum:paid_amt:qk", "quantitative", None),
                                                             ("Calculation_ratio", "Sum", "sum:Calculation_ratio:qk", "quantitative", None)])),
@@ -137,7 +181,8 @@ def workbook(sheets=SHEETS):
     cols = [_col("paid_amt", "Paid", "real", "measure"), _col("allowed_amt", "Allowed", "real", "measure"),
             _col("billed_amt", "Billed", "real", "measure"), _col("claim_count", "Claims", "integer", "measure"),
             _col("payer_code", "Payer", "string", "dimension"), _col("plan_code", "Plan", "string", "dimension"),
-            _col("member_id", "Member", "string", "dimension")]
+            _col("member_id", "Member", "string", "dimension"), _col("fx_rate", "EUR per USD", "real", "measure"),
+            _col("paid_date", "Paid date", "date", "dimension")]
     cols += [_col(k, cap, "string" if k == "Calculation_text" else "real", "dimension" if k == "Calculation_text" else "measure", f)
              for k, (cap, f) in CALCS.items()]
     return """<?xml version='1.0' encoding='utf-8' ?>

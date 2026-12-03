@@ -190,6 +190,69 @@ class Model(Base):
         pb.publish(url, meta, out)
         self.assertFalse(glob.glob(os.path.join(out, "*", "definition", "tables", "Held chain.tmdl")))
 
+    def test_republish_keeps_the_teams_report(self):
+        url, meta = self.copy_db()
+        out = tempfile.mkdtemp(dir=self.tmp)
+        pb.publish(url, meta, out, witness=WITNESS[:1])
+        pages = glob.glob(os.path.join(out, "*.Report", "definition", "pages"))[0]
+        os.makedirs(os.path.join(pages, "teampage"))
+        with open(os.path.join(pages, "teampage", "page.json"), "w") as f:
+            json.dump({"name": "teampage", "displayName": "Our page"}, f)
+        with open(os.path.join(pages, "pages.json")) as f:
+            order = json.load(f)
+        order["pageOrder"].append("teampage")
+        with open(os.path.join(pages, "pages.json"), "w") as f:
+            json.dump(order, f)
+        pb.publish(url, meta, out, witness=WITNESS[:2])
+        self.assertTrue(os.path.exists(os.path.join(pages, "teampage", "page.json")))
+        with open(os.path.join(pages, "pages.json")) as f:
+            self.assertIn("teampage", json.load(f)["pageOrder"])
+        checks = [d for d in os.listdir(pages) if d not in ("teampage", "pages.json")]
+        self.assertEqual(len(checks), 1)
+        self.assertEqual(len(os.listdir(os.path.join(pages, checks[0], "visuals"))), 2)      # the Checks page itself is ours to replace
+
+    def test_republish_refuses_a_model_the_team_added_to(self):
+        url, meta = self.copy_db()
+        out = tempfile.mkdtemp(dir=self.tmp)
+        pb.publish(url, meta, out)
+        claim = glob.glob(os.path.join(out, "*.SemanticModel", "definition", "tables", "Claim.tmdl"))[0]
+        with open(claim, "a") as f:
+            f.write("\n\tmeasure 'Our own' = 1\n")
+        with self.assertRaisesRegex(ValueError, "measure Our own"):
+            pb.publish(url, meta, out)
+        self.assertIn("Our own", text(claim))
+
+    def test_a_bad_witness_writes_nothing(self):
+        url, meta = self.copy_db()
+        out = tempfile.mkdtemp(dir=self.tmp)
+        pb.publish(url, meta, out)
+        before = read_model(out)
+        with self.assertRaisesRegex(ValueError, "isn't in the published model"):
+            pb.publish(url, meta, out, witness=[("paid", "dim_payer.nope")])
+        for bad in ([("no such measure", "dim_payer.payer_code")], [("paid", "dim_payer.nope")], [("paid",)]):
+            with self.assertRaises((ValueError, KeyError)):
+                pb.publish(url, meta, out, witness=bad)
+        self.assertEqual(read_model(out), before)
+        with self.assertRaises(SystemExit):
+            pb.main(["publish", url, meta, out, "--witness", "paid"])
+
+    def test_same_object_same_lineage_tag(self):
+        r1, _o1, f1 = self.publish()
+        r2, _o2, f2 = self.publish()
+        tags = re.findall(r"lineageTag: (\S+)", f1["tables/Claim.tmdl"])
+        self.assertTrue(tags)
+        self.assertEqual(len(tags), len(set(tags)))
+        self.assertEqual(tags, re.findall(r"lineageTag: (\S+)", f2["tables/Claim.tmdl"]))
+        self.assertIn("annotation SummarizationSetBy = User", f1["tables/Claim.tmdl"])
+        self.assertIn("ref table Claim", f1["model.tmdl"])
+
+    def test_unreviewed_columns_say_so(self):
+        r, _out, files = self.publish()
+        self.assertIn("displayFolder: Unreviewed", files["tables/Member month.tmdl"])
+        items = {i["item"]: i for i in r["receipt"]["items"]}
+        self.assertIn("unreviewed columns", items)
+        self.assertIn("plan_code", items["PMPM (paid per member per month) split by Member month-only fields"]["why"])
+
     def test_import_mode(self):
         r, _out, files = self.publish(mode="import")
         self.assertEqual(r["mode"], "import")
@@ -296,6 +359,10 @@ class PostgresLive(Base):
         files = read_model(out)
         claim = files["tables/Claim.tmdl"]
         self.assertIn("mode: directQuery", claim)
+        self.assertIn("mode: dual", files["tables/Payer.tmdl"])                       # dimensions: Dual
+        rels = {re.search(r"fromColumn: (.+)", b_).group(1): b_ for b_ in files["relationships.tmdl"].split("\n\n") if "fromColumn" in b_}
+        self.assertIn("relyOnReferentialIntegrity", rels["'Member month'.Member"])   # a declared NOT NULL foreign key
+        self.assertNotIn("relyOnReferentialIntegrity", rels["Claim.Member"])           # declared, but the column allows NULL
         self.assertIn('PostgreSQL.Database(#"DERPY Server", #"DERPY Database")', claim)
         self.assertIn('Source{[Schema="heronwood", Item="fct_claim"]}[Data]', claim)
         self.assertIn('"warehouse.example:6432"', files["expressions.tmdl"])

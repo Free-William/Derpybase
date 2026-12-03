@@ -24,12 +24,22 @@ M = [
  ("pbi_improve.py", 'ops.append((idx, "delete", None) if line is None else (idx, "replace", line))', 'ops.append((idx, "replace", line or lines[idx]))'),
  ("pbi_improve.py", 'ops.append((o["desc_from"], "replace_range", (o["decl"], _desc_block(v, d))))', 'ops.append((o["decl"], "insert", _desc_block(v, d)))'),
  ("pbi_improve.py", 'if _sig(after) != _sig(inv):', 'if False:'),
- ("pbi_improve.py", 'if os.path.abspath(out_dir) == root:', 'if False:'),
+ ("pbi_improve.py", 'if dest == root or root.startswith(dest + os.sep) or dest.startswith(root + os.sep):', 'if dest == root:'),
  ("pbi_improve.py", 'f.write((b"\\xef\\xbb\\xbf" if bom else b"") + text.replace("\\n", nl).encode("utf-8"))', 'f.write(text.encode("utf-8"))'),
  ("pbi_improve.py", 'if a == "suggested_name":', 'if False:'),
  ("pbi_improve.py", '    for t in inv["tables"]:\n        if t["auto_date"]:\n            continue\n        out.append(blend.row(subject("table"', '    for t in inv["tables"]:\n        if False:\n            continue\n        out.append(blend.row(subject("table"'),
  ("pbi_improve.py", 'if (f.get(a) or (False if a == "hidden" else None)) == v:\n                continue', 'if False:\n                continue'),
  ("pbi_improve.py", 'if f["expr"] and _ROW_RATIO.search(f["expr"]) and not f["description"]:', 'if False:'),
+ ("pbi_improve.py", 'if os.listdir(dest) and not ours:', 'if False:'),
+ ("pbi_improve.py", 'shutil.rmtree(dest, ignore_errors=True)      # never leave', 'pass      # never leave'),
+ ("pbi_improve.py", 'return not (a and b_ and a != b_)', 'return True'),
+ ("pbi_improve.py", 'if len(im) == 1 and not re.search(', 'if len(im) == 1 and True or re.search('),
+ ("pbi_improve.py", '        if _THEIRS_ONLY.match(line):\n            continue', '        pass'),
+ ("pbi_improve.py", '            src = mine            # a column', '            src = ((ours or {}).get("sums", {}).get((t["db_table"], f.get("source_column") or f["name"])) if same and f["summarize"] not in (None, "none") else None) or mine  # a column'),
+ ("pbi_improve.py", 'return None              # "Allowed to Billed"', 'pass              # "Allowed to Billed"'),
+ ("pbi_improve.py", 'elif not have and not (attrs.get("levels")', 'elif False and not (attrs.get("levels")'),
+ ("pbi_improve.py", 'v = v.replace("\\r\\n", "\\n").replace("\\r", "\\n")', 'pass'),
+ ("pbi_improve.py", 'i = expr_end if expr_end > i + 1 else i + 1', 'i += 1'),
 ]
 caught = 0
 for f, old, new in M:

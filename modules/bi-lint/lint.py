@@ -12,10 +12,10 @@ Every rule reads what Tableau's own file says, checked against Tableau's publish
 
   L1  summed-ratio        a row-level division (a calculated field like [paid]/[claims]) added up with SUM or
                           averaged with AVG on a sheet: big and small rows weigh the same; a ratio of sums is meant
-  L2  pct-of-distinct     percent of total over a distinct count (COUNTD): the parts overlap, so they don't add to the
-                          whole the percentages claim
-  L3  truncated-bar       a bar or area chart whose value axis is fixed to start above zero: bar length stops
-                          meaning size
+  L2  pct-of-distinct     percent of total over a distinct count (COUNTD) drawn as parts of a whole (pie, stack):
+                          the parts overlap, so the slices add to more than 100%
+  L3  truncated-bar       a bar or area chart (Automatic counts when it draws bars) whose value axis is fixed above
+                          zero or logarithmic: bar length stops meaning size
   L4  missing-as-zero     a field drawn on the sheet reads ZN() or IFNULL(x, 0): a missing or held value is drawn as
                           a true zero (DERPYBase keeps "no eligible result" apart from zero)
 
@@ -35,10 +35,10 @@ RULES = [
      "why": "a ratio computed row by row, then added up or averaged: big and small rows weigh the same, so the total isn't the ratio of the totals",
      "fix": "compute the ratio of sums: SUM([a]) / SUM([b]) in the calculation, and drag it on as AGG()"},
     {"id": "L2", "name": "pct-of-distinct", "severity": "misleading",
-     "why": "percent of total over a distinct count: one member can sit in several parts, so the parts add to more than the whole",
-     "fix": "divide by the distinct count of the whole, {FIXED : COUNTD([x])}, or show the counts without a percentage"},
+     "why": "percent of total over a distinct count, drawn as parts of a whole (a pie or a stack): one member can sit in several parts, so the slices add to more than 100%",
+     "fix": "show the parts side by side (bars, not a pie or a stack), or count something the parts don't share; the percentages themselves are right"},
     {"id": "L3", "name": "truncated-bar", "severity": "misleading",
-     "why": "a bar or area chart whose value axis starts above zero: bar length no longer shows size",
+     "why": "a bar or area chart whose value axis starts above zero, or is logarithmic: bar length no longer shows size",
      "fix": "let the axis include zero (Edit Axis > Automatic, Include zero), or draw dots or a line instead of bars"},
     {"id": "L4", "name": "missing-as-zero", "severity": "check",
      "why": "ZN() or IFNULL(x, 0) draws a missing or held value as a true zero",
@@ -66,9 +66,49 @@ def _strip(formula):
     return re.sub(r"'(?:[^']|'')*'", "''", f)
 
 
-def row_ratio(formula):
-    """True for a row-level division: a '/' whose divisor isn't a constant, outside any aggregate. A level-of-detail
-    expression ({FIXED ...: SUM(...)}) returns a value per row, so it counts as a row-level field here."""
+# a divisor that converts each row rather than dividing two amounts: summing the converted rows is right
+CONVERT = re.compile(r"(rate|fx|factor|conversion|multiplier|scale|per_|_per\b|units|days_in|hours_in|weight|"
+                     r"exchange|currency|uom|divisor|denominator_const)", re.I)
+NUM = r"(?:-?\(?\s*-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?\s*\)?)"
+
+
+def _divisor(rest):
+    """The operand right of a '/': a bracketed field, a parenthesised group, a number, or a word."""
+    rest = rest.lstrip()
+    if rest[:1] in "-+" and rest[:1]:
+        return _divisor(rest[1:])
+    if rest.startswith("["):
+        m = re.match(r"(\[[^\]]+\](?:\.\[[^\]]+\])?)", rest)
+        return m.group(1) if m else rest
+    if rest.startswith("("):
+        d = 0
+        for i, ch in enumerate(rest):
+            d += ch == "("
+            d -= ch == ")"
+            if d == 0:
+                return rest[:i + 1]
+        return rest
+    m = re.match(r"[\w.]+", rest)
+    return m.group(0) if m else rest[:1]
+
+
+def _constant(op):
+    o = op.strip()
+    if re.fullmatch(NUM, o, re.I):
+        return True
+    if o.lower().startswith("[parameters]."):
+        return True                                       # a parameter is one value for every row
+    if o.startswith("(") and o.endswith(")"):
+        inner = o[1:-1]
+        return not re.search(r"\[(?!Parameters\])", inner) and not re.search(r"\[lod\]", inner)
+    return False
+
+
+def row_ratio(formula, dims=(), names=None):
+    """True for a row-level division of one amount by another, outside any aggregate: a '/' whose divisor isn't a
+    constant, a parameter, a dimension, or a per-row conversion (an exchange rate, units per case, days in a period),
+    because converting each row and then summing is right. A level-of-detail expression ({FIXED ...: SUM(...)})
+    returns a value per row, so it counts as a row-level field here. names maps a field to its caption."""
     f = _strip(formula)
     while LOD.search(f):
         f = re.sub(r"\{\s*(FIXED|INCLUDE|EXCLUDE)\b[^{}]*\}", "[lod]", f, flags=re.I)
@@ -76,10 +116,17 @@ def row_ratio(formula):
             break                                           # an unbalanced brace: leave it to the aggregate check
     if AGG.search(f):
         return False
-    for m in re.finditer(r"/\s*(\S)", f):
-        rest = f[m.start(1):]
-        if not re.match(r"(\d+(\.\d+)?|\.\d+)\s*($|[)+\-*/,\s])", rest):
-            return True
+    for m in re.finditer(r"/", f):
+        op = _divisor(f[m.end():])
+        if _constant(op):
+            continue
+        fields = re.findall(r"\[[^\]]+\]", op)
+        if fields and all(x in dims or x.lower() == "[parameters]" for x in fields):
+            continue
+        label = " ".join([op] + [(names or {}).get(x, "") for x in fields])
+        if fields and CONVERT.search(label) and "[lod]" not in op:
+            continue
+        return True
     return False
 
 
@@ -135,10 +182,34 @@ def caption_of(root, dsn, field):
     return field.strip("[]")
 
 
-def lint_sheet(root, ws, cs):
+DATE_PART = re.compile(r"[\[:](yr|qr|mn|wk|dy|tdy|tmn|tyr|tqr|twk|hr|mi|sc|md|my|wd|iyr|iwk|tiyr|tiwk):", re.I)
+TABLE_CALC = re.compile(r"\b(LOOKUP|PREVIOUS_VALUE|WINDOW_\w+|RUNNING_\w+)\s*\(", re.I)
+
+
+def drawn_marks(ws):
+    """The marks a sheet draws. Automatic draws bars for a measure against a discrete field that isn't a date part
+    (Tableau's own Show Me rule); a date on the other shelf draws a line."""
+    marks = {m.get("class") for m in _iter(ws, "mark")}
+    if "Automatic" in marks:
+        rows = " ".join((x.text or "") for x in ws.iter() if _base(x.tag) == "rows")
+        cols = " ".join((x.text or "") for x in ws.iter() if _base(x.tag) == "cols")
+        for a, b_ in ((rows, cols), (cols, rows)):
+            if re.search(r":qk\]", a) and re.search(r":(nk|ok)\]", b_) and not DATE_PART.search(b_):
+                marks.add("Bar")
+    return marks
+
+
+def dims_of(root):
+    return {(ds.get("name"), c.get("name")) for ds in _iter(root, "datasource") for c in ds
+            if _base(c.tag) == "column" and c.get("role") == "dimension"}
+
+
+def lint_sheet(root, ws, cs, dims=frozenset()):
     out = []
     name = ws.get("name")
-    marks = {m.get("class") for m in _iter(ws, "mark")}
+    marks = drawn_marks(ws)
+    stacked = bool(marks & {"Bar", "Area"}) and any(_base(e.tag) == "color" for e in ws.iter())
+    part_whole = "Pie" in marks or stacked
     shelves = " ".join((x.text or "") for x in ws.iter() if _base(x.tag) in ("rows", "cols"))
     used = set()
     for dep in _iter(ws, "datasource-dependencies"):
@@ -148,7 +219,7 @@ def lint_sheet(root, ws, cs):
                 continue
             inst, col, der = ci.get("name"), ci.get("column"), ci.get("derivation")
             on_view = "[%s].%s" % (dsn, inst) in shelves or any(
-                (e.get("column") or "") == "[%s].%s" % (dsn, inst) for e in ws.iter() if _base(e.tag) in ("encoding", "lod", "color", "size", "text"))
+                (e.get("column") or "") == "[%s].%s" % (dsn, inst) for e in ws.iter() if _base(e.tag) in ("encoding", "lod", "color", "size", "text", "wedge-size"))
             if not on_view:
                 # an instance listed only as a dependency (a filter, a sort) isn't drawn
                 on_view = any(("[%s].%s" % (dsn, inst)) in (v or "") for e in ws.iter() for v in e.attrib.values()
@@ -159,25 +230,31 @@ def lint_sheet(root, ws, cs):
             c = cs.get((dsn, col))
             cap = c["caption"] if c else caption_of(root, dsn, col)
             tc = next((x for x in ci if _base(x.tag) == "table-calc"), None)
-            if c and der in ("Sum", "Avg") and row_ratio(_expand(c["formula"], dsn, cs)):
-                out.append(("L1", name, cap, "%s(%s) where %s = %s" % (der.upper(), cap, cap, c["formula"].strip())))
-            if der == "CountD" and tc is not None and tc.get("type") == "PctTotal":
-                out.append(("L2", name, cap, "percent of total of COUNTD(%s)" % cap))
-            if c and der not in ("None",) and ZERO_FILL.search(_strip(_expand(c["formula"], dsn, cs))):
+            ex = _expand(c["formula"], dsn, cs) if c else ""
+            if c and der in ("Sum", "Avg") and row_ratio(ex, {f for d, f in dims if d == dsn},
+                                                       {f: caption_of(root, dsn, f) for f in re.findall(r"\[[^\]]+\]", ex)}):
+                out.append(("L1" if der == "Sum" else "L1a", name, cap, "%s(%s) where %s = %s" % (der.upper(), cap, cap, c["formula"].strip())))
+            if der == "CountD" and tc is not None and tc.get("type") == "PctTotal" and part_whole:
+                out.append(("L2", name, cap, "percent of total of COUNTD(%s), drawn as %s" % (cap, "a pie" if "Pie" in marks else "a stack")))
+            if c and der not in ("None",) and ZERO_FILL.search(_strip(ex)) and not TABLE_CALC.search(_strip(ex)):
                 out.append(("L4", name, cap, "%s reads %s" % (cap, c["formula"].strip())))
     if marks & {"Bar", "Area"}:
         for e in _iter(ws, "encoding"):
-            if e.get("attr") != "space" or e.get("range-type") not in ("fixed", "fixedmin", "fixedminindependentmax"):
+            f = e.get("field") or ""
+            if e.get("attr") != "space" or not f or f not in shelves:
+                continue
+            dsn, inst = f[1:].split("].", 1) if f.startswith("[") else ("", f)
+            cap = caption_of(root, dsn, "[%s]" % re.sub(r"^\[\w+:|:\w+\]$", "", inst).strip("[]"))
+            if e.get("scale") in ("log", "symlog"):
+                out.append(("L3", name, cap, "value axis on a %s scale" % e.get("scale")))
+            if e.get("range-type") not in ("fixed", "fixedmin", "fixedminindependentmax", "fixedminuniformmax"):
                 continue
             try:
                 lo = float(e.get("min"))
             except (TypeError, ValueError):
                 continue
-            f = e.get("field") or ""
-            if lo > 0 and f and f in shelves:
-                dsn, inst = f[1:].split("].", 1) if f.startswith("[") else ("", f)
-                cap = re.sub(r"^\[\w+:|:\w+\]$", "", inst).strip("[]")
-                out.append(("L3", name, caption_of(root, dsn, "[%s]" % cap), "value axis fixed from %s" % e.get("min")))
+            if lo > 0:
+                out.append(("L3", name, cap, "value axis fixed from %s" % e.get("min")))
     seen, keep = set(), []
     for x in out:
         if x not in seen:
@@ -192,11 +269,21 @@ def lint(path):
     rules = {r["id"]: r for r in RULES}
     findings = []
     sheets = [ws for ws in _iter(root, "worksheet")]
+    dims = dims_of(root)
+    zero_seen = {}
     for ws in sheets:
-        for rid, sheet, field, detail in lint_sheet(root, ws, cs):
-            r = rules[rid]
-            findings.append({"rule": rid, "name": r["name"], "severity": r["severity"], "workbook": wb, "sheet": sheet,
-                             "field": field, "detail": detail, "why": r["why"], "fix": r["fix"]})
+        for rid, sheet, field, detail in lint_sheet(root, ws, cs, dims):
+            r = dict(rules["L1"], severity="check", why="an average of a ratio computed row by row: every row weighs the "
+                     "same, which is sometimes meant (an average rate per claim) and often not") if rid == "L1a" else rules[rid]
+            if rid == "L4" and field in zero_seen:       # once per field: the same calculation on ten sheets is one finding
+                zero_seen[field]["also_on"].append(sheet)
+                continue
+            f = {"rule": r["id"], "name": r["name"], "severity": r["severity"], "workbook": wb, "sheet": sheet,
+                 "field": field, "detail": detail, "why": r["why"], "fix": r["fix"]}
+            if rid == "L4":
+                f["also_on"] = []
+                zero_seen[field] = f
+            findings.append(f)
     return {"workbook": wb, "sheets": len(sheets), "findings": findings}
 
 
@@ -207,8 +294,9 @@ def lint_md(results):
         if not res["findings"]:
             out += ["Nothing flagged.", ""]
         for f in res["findings"]:
-            out += ["- **%s %s** on sheet *%s*, field *%s*: %s. %s. Fix: %s." % (f["rule"], f["name"], f["sheet"], f["field"],
-                                                                                  f["detail"], f["why"].capitalize(), f["fix"])]
+            also = " (also on %d more sheet(s): %s)" % (len(f["also_on"]), ", ".join(f["also_on"])) if f.get("also_on") else ""
+            out += ["- **%s %s** (%s) on sheet *%s*%s, field *%s*: %s. %s. Fix: %s." % (
+                f["rule"], f["name"], f["severity"], f["sheet"], also, f["field"], f["detail"], f["why"][0].upper() + f["why"][1:], f["fix"])]
         out.append("")
     return "\n".join(out)
 

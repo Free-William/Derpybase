@@ -27,17 +27,23 @@ import os
 import re
 import shutil
 import sys
+import tempfile
+import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLEND = os.path.join(HERE, "..", "bi-blend")
 sys.path.insert(0, BLEND)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "kernel"))
+sys.path.insert(0, os.path.join(HERE, "..", "pbi-improve"))
 import bi_roundtrip as b  # noqa: E402
 import blend  # noqa: E402
 import dbconnect as dbc  # noqa: E402
+import pbi_improve as pimp  # noqa: E402  (its TMDL reader checks what a re-publish would replace)
 
 VERSION = "pbi-blend v0.1 (draft)"
 MODES = {"directquery": "directQuery", "import": "import"}
+DIMS = ("dual", "directquery")
+UNREVIEWED = "Unreviewed"
 SERVER_PARAM, DB_PARAM = "DERPY Server", "DERPY Database"
 
 
@@ -124,9 +130,16 @@ def role_measures(ir):
 
 # ------------------------------------------------------------------------------------------------ the model
 
-def pbi_ir(ir, dbfacts, mode):
-    """The interchange model with every table's source pointed at the database, and positions kept for the trip home."""
+def pbi_ir(ir, dbfacts, mode, bare=()):
+    """The interchange model with every table's source pointed at the database, and positions kept for the trip home.
+    A column nobody has described yet goes in an 'Unreviewed' folder, so a raw plan_code doesn't sit beside reviewed
+    fields as if it were one of them."""
     ir = copy.deepcopy(ir)
+    bare = set(bare)
+    for t in ir["tables"]:
+        for c in t["columns"]:
+            if "column:%s.%s" % (t["source"]["db_table"], c["name"]) in bare and not c.get("folder") and not c.get("hidden"):
+                c["folder"] = UNREVIEWED
     for t in ir["tables"]:
         t["source"] = {"kind": "m", "m": m_source(dbfacts, t["source"]["db_table"]), "db_table": t["source"]["db_table"],
                        "mode": mode}
@@ -142,14 +155,112 @@ def pbi_ir(ir, dbfacts, mode):
     return ir
 
 
-def tmdl_files(ir, dbfacts, mode, server=None):
+def lineage(ir, *parts):
+    """The same object gets the same lineageTag on every publish, keyed on DERPYBase's id, not its caption: Fabric Git
+    diffs stay small, and Desktop doesn't mint new ones on first save."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "derpybase:%s|%s" % (ir["name"], "|".join(parts))))
+
+
+def _depth(line):
+    return len(line) - len(line.lstrip("\t"))
+
+
+def _add_lineage(text, ir, t):
+    """Insert lineageTag under the table and each column, measure, hierarchy and level; SummarizationSetBy = User on
+    each column, as Desktop writes for a summarization someone chose. Expressions are skipped, never edited."""
+    ids = {}
+    for c in t["columns"]:
+        ids[("column", b.caption(c))] = c["name"]
+        if c.get("value_labels"):
+            ids[("column", b.caption(c) + " (label)")] = c["name"] + "#label"
+    for m in t.get("measures", []):
+        ids[("measure", b.caption(m))] = m["name"]
+    lines = text.split("\n")
+    out, i, n, hier = [], 0, len(lines), None
+    decl = re.compile(r"^(\t*)(table|column|measure|hierarchy|level) ('(?:[^']|'')*'|[^\s=]+)")
+    while i < n:
+        line = lines[i]
+        m = decl.match(line)
+        if not m or line.lstrip().startswith("///"):
+            out.append(line)
+            i += 1
+            continue
+        d, kind, raw = len(m.group(1)), m.group(2), m.group(3)
+        name = raw[1:-1].replace("''", "'") if raw.startswith("'") else raw
+        if kind == "hierarchy":
+            hier = name
+        key = {"table": ("table",), "level": ("level", hier or "", name)}.get(kind) or (kind, ids.get((kind, name), name))
+        if kind == "measure" and name.endswith(" state"):
+            key = ("state", name)
+        j = i + 1
+        while j < n and (not lines[j].strip() or _depth(lines[j]) > d + 1):
+            j += 1
+        while j - 1 > i and not lines[j - 1].strip():
+            j -= 1
+        out += lines[i:j]
+        out.append("\t" * (d + 1) + "lineageTag: " + lineage(ir, t["name"], *key))
+        k = j
+        if kind == "column":                       # to the end of the column's own block
+            while k < n and (not lines[k].strip() or _depth(lines[k]) > d):
+                k += 1
+            while k - 1 >= j and not lines[k - 1].strip():
+                k -= 1
+            out += lines[j:k] + ["", "\t" * (d + 1) + "annotation SummarizationSetBy = User"]
+        i = k
+    return "\n".join(out)
+
+
+def fk_pairs(cat):
+    """(table, column, ref_table, ref_column) for each single-column foreign key the database declares on a NOT NULL
+    column: the only joins Power BI may treat as inner (relyOnReferentialIntegrity) without losing rows."""
+    out = set()
+    for t in cat["tables"]:
+        notnull = {c["name"] for c in t["columns"] if not c.get("nullable", True)}
+        for f in t.get("foreign_keys", []):
+            if len(f["columns"]) == 1 and f["columns"][0] in notnull:
+                out.add((t["name"], f["columns"][0], f["ref_table"], f["ref_columns"][0]))
+    return out
+
+
+def dimension_tables(ir):
+    facts = {r["from_table"] for r in ir["relationships"]}
+    return {r["to_table"] for r in ir["relationships"]} - facts
+
+
+def tmdl_files(ir, dbfacts, mode, server=None, cat=None, dims="dual"):
     files = b.tmdl_files(ir)
     pmode = MODES[mode]
+    dual = dimension_tables(ir) if (mode == "directquery" and dims == "dual") else set()
+    by_file = {"tables/%s.tmdl" % b._safe_file(t["name"]): t for t in ir["tables"]}
     for k, text in list(files.items()):
         if k.startswith("tables/"):
-            # every warehouse table queries the database in the chosen mode; calculated tables stay import
-            text = re.sub(r"(\tpartition [^\n]+ = m\n\t\tmode: )import", r"\g<1>%s" % pmode, text)
+            t = by_file.get(k)
+            # facts query the database live; dimensions are Dual (Microsoft's guidance for DirectQuery stars: slicers
+            # read the cache, and a relationship to the Import holds table stays a regular one); the holds table is a
+            # calculated table, so Import, which makes the model composite on purpose
+            tm = "dual" if t and t["name"] in dual else pmode
+            text = re.sub(r"(\tpartition [^\n]+ = m\n\t\tmode: )import", r"\g<1>%s" % tm, text)
+            if t:
+                text = _add_lineage(text, ir, t)
             files[k] = text
+    if cat is not None and "relationships.tmdl" in files:
+        fks = fk_pairs(cat)
+        db_of = {t["name"]: t["source"]["db_table"] for t in ir["tables"]}
+        col_of = {(t["name"], b.caption(c)): c.get("source_column") or c["name"] for t in ir["tables"] for c in t["columns"]}
+        out = []
+        for block in files["relationships.tmdl"].split("\n\n"):
+            fm = re.search(r"fromColumn: (.+)\.(.+)", block)
+            tmm = re.search(r"toColumn: (.+)\.(.+)", block)
+            if fm and tmm:
+                ft, fc = [x[1:-1].replace("''", "'") if x.startswith("'") else x for x in fm.groups()]
+                tt, tc = [x[1:-1].replace("''", "'") if x.startswith("'") else x for x in tmm.groups()]
+                if (db_of.get(ft), col_of.get((ft, fc)), db_of.get(tt), col_of.get((tt, tc))) in fks:
+                    block += "\n\trelyOnReferentialIntegrity"
+            out.append(block)
+        files["relationships.tmdl"] = "\n\n".join(out)
+    names = [t["name"] for t in ir["tables"]] + [x[len("tables/"):-5] for x in files if x.startswith("tables/") and x not in by_file]
+    files["model.tmdl"] = files["model.tmdl"].rstrip("\n") + "\n\n\tannotation PBI_QueryOrder = %s\n\n%s\n" % (
+        json.dumps(names), "\n".join("ref table %s" % b._q(nm) for nm in names))
     files["expressions.tmdl"] = parameters_tmdl(dbfacts, server)
     return files
 
@@ -168,29 +279,85 @@ def check_report(ir, witness_requests):
     return {"pages": [{"name": "Checks", "visuals": visuals}]}
 
 
-def write_project(ir, dbfacts, mode, out, server=None, witness_requests=()):
-    """A Power BI Project (.pbip): the semantic model as TMDL, and a report with the Checks page."""
+def not_ours(sm_dir):
+    """Tables, columns and measures in an existing model that no DERPYBase row wrote (no DERPY annotation): a
+    re-publish would drop them, so it refuses and names them."""
+    defn = os.path.join(sm_dir, "definition", "tables")
+    if not os.path.isdir(defn):
+        return []
+    found = []
+    for fn in sorted(os.listdir(defn)):
+        with open(os.path.join(defn, fn), encoding="utf-8-sig") as f:
+            lines = f.read().replace("\r\n", "\n").split("\n")
+        objs = pimp.parse_objects(lines)
+        for o in objs:
+            if o["kind"] not in ("table", "column", "measure"):
+                continue
+            kids = [x for x in objs if x["decl"] > o["decl"] and x["end"] <= o["end"] and x["kind"] == "annotation"
+                    and x["depth"] == o["depth"] + 1]
+            if not any(x["name"].startswith("DERPY") for x in kids) and not (o["kind"] == "table" and "isHidden" in o["props"]
+                                                                                and fn.startswith("DERPY")):
+                found.append("%s %s (%s)" % (o["kind"], o["name"], fn))
+    return found
+
+
+def write_project(ir, dbfacts, mode, out, server=None, witness_requests=(), cat=None, dims="dual"):
+    """A Power BI Project (.pbip): the semantic model as TMDL, and a report with the Checks page.
+
+    A re-publish replaces the semantic model only when every table, column and measure in it came from DERPYBase
+    rows; anything the team added there is named and the publish refused (pbi_improve edits a team's model in place).
+    The report is the team's: an existing one keeps every page and visual, and only the Checks page is replaced."""
     name = b._safe_file(ir["name"])
     sm, rp = name + ".SemanticModel", name + ".Report"
-    for d in (sm, rp):                     # a re-publish replaces the model, so a dropped table doesn't linger
-        shutil.rmtree(os.path.join(out, d), ignore_errors=True)
+    theirs = not_ours(os.path.join(out, sm))
+    if theirs:
+        raise ValueError("%s holds objects DERPYBase didn't write, and a re-publish would drop them: %s. Use "
+                         "modules/pbi-improve to edit that model in place, or publish to a new folder."
+                         % (sm, ", ".join(theirs[:6]) + (" ..." if len(theirs) > 6 else "")))
+    files = tmdl_files(ir, dbfacts, mode, server, cat, dims)
+    report = check_report(ir, witness_requests) if witness_requests else None
+    rfiles = b.pbir_files(ir, rp, sm, report)
     os.makedirs(out, exist_ok=True)
+    # build the model beside the old one and swap at the end, so a failure leaves the last good model in place
+    stage = tempfile.mkdtemp(prefix=".derpy-", dir=out)
+    try:
+        b._wjson(os.path.join(stage, "definition.pbism"), {
+            "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
+            "version": "4.2", "settings": {}})
+        for rel, text in files.items():
+            p = os.path.join(stage, "definition", rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        old = os.path.join(out, sm)
+        if os.path.exists(old):
+            plat = os.path.join(old, ".platform")      # Fabric Git's identity for the item stays the same item
+            if os.path.exists(plat):
+                shutil.copy2(plat, os.path.join(stage, ".platform"))
+            shutil.rmtree(old)
+        os.replace(stage, old)
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    rdir = os.path.join(out, rp)
+    if not os.path.exists(os.path.join(rdir, "definition.pbir")):
+        for rel, obj in rfiles.items():
+            b._wjson(os.path.join(rdir, rel), obj)
+    elif report:
+        pid = next(k.split("/")[2] for k in rfiles if k.endswith("/page.json"))
+        shutil.rmtree(os.path.join(rdir, "definition", "pages", pid), ignore_errors=True)
+        for rel, obj in rfiles.items():
+            if rel.startswith("definition/pages/%s/" % pid):
+                b._wjson(os.path.join(rdir, rel), obj)
+        pj = os.path.join(rdir, "definition", "pages", "pages.json")
+        with open(pj, encoding="utf-8-sig") as f:
+            order = json.load(f)
+        if pid not in order.get("pageOrder", []):
+            order.setdefault("pageOrder", []).append(pid)
+        b._wjson(pj, order)
     b._wjson(os.path.join(out, name + ".pbip"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/pbip/pbipProperties/1.0.0/schema.json",
         "version": "1.0", "artifacts": [{"report": {"path": rp}}], "settings": {"enableAutoRecovery": True}})
-    b._wjson(os.path.join(out, sm, "definition.pbism"), {
-        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/semanticModel/definitionProperties/1.0.0/schema.json",
-        "version": "4.2", "settings": {}})
-    files = tmdl_files(ir, dbfacts, mode, server)
-    for rel, text in files.items():
-        p = os.path.join(out, sm, "definition", rel)
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
-    report = check_report(ir, witness_requests) if witness_requests else None
-    for rel, obj in b.pbir_files(ir, rp, sm, report).items():
-        b._wjson(os.path.join(out, rp, rel), obj)
-    return {"pbip": os.path.join(out, name + ".pbip"), "semantic_model": os.path.join(out, sm), "report": os.path.join(out, rp),
+    return {"pbip": os.path.join(out, name + ".pbip"), "semantic_model": os.path.join(out, sm), "report": rdir,
             "tmdl": sorted(files)}
 
 
@@ -239,7 +406,39 @@ def pbi_witness(db, ir, requests):
 
 # ------------------------------------------------------------------------------------------------ receipt
 
-def pbi_receipt(ir, rep, dbfacts, mode, mode_note=None):
+def one_side_fields(ir):
+    """Fields that live on one fact only, for each measure that reads two facts: splitting PMPM by plan_code filters
+    the member-month side and not the claims (relationships run fact to dimension), so the number is wrong."""
+    out = []
+    names = {t["name"] for t in ir["tables"]}
+    facts = {r["from_table"] for r in ir["relationships"]}
+    keys = {(r["from_table"], r["from_column"]) for r in ir["relationships"]}
+    home = {mm["name"]: (t["name"], mm) for t in ir["tables"] for mm in t.get("measures", [])}
+
+    def tables_read(m, seen=()):
+        f = m.get("formula") or ""
+        got = {t for t in names if re.search(r"(?<![\w.])%s\.\w" % re.escape(t), f)}
+        for ref in re.findall(r"\[([^\]]+)\]", f):
+            if ref in home and ref not in seen:
+                got.add(home[ref][0])
+                got |= tables_read(home[ref][1], seen + (ref,))
+        return got
+    for t in ir["tables"]:
+        for m in t.get("measures", []):
+            if m.get("_role_of"):
+                continue
+            reads = tables_read(m) & facts
+            if len(reads) < 2:
+                continue
+            for f in sorted(reads):
+                ft = next(x for x in ir["tables"] if x["name"] == f)
+                for c in ft["columns"]:
+                    if not c.get("hidden") and (f, c["name"]) not in keys and c.get("summarize") in (None, "none"):
+                        out.append({"measure": b.caption(m), "field": "%s.%s" % (f, c["name"]), "reads": sorted(reads)})
+    return out
+
+
+def pbi_receipt(ir, rep, dbfacts, mode, mode_note=None, cat=None, dims="dual"):
     r = b.receipt(ir, "powerbi")
     items = []
     for i in r["items"]:
@@ -263,6 +462,32 @@ def pbi_receipt(ir, rep, dbfacts, mode, mode_note=None):
             if c.get("folder") and "/" in c["folder"]:
                 items.append({"item": "%s.%s folder" % (t["name"], c["name"]), "status": "native",
                               "why": "display folders nest: '%s'" % c["folder"].replace("/", "\\")})
+    if mode == "directquery":
+        dual = sorted(dimension_tables(ir)) if dims == "dual" else []
+        items.append({"item": "storage", "status": "native",
+                      "why": ("facts in DirectQuery; %s in Dual, so slicers read a cache and the database sees fewer queries "
+                              "(refresh the cache on a schedule)" % ", ".join(dual)) if dual else "every table in DirectQuery"})
+    if cat is not None:
+        n = sum(1 for r in ir["relationships"] if (next(t["source"]["db_table"] for t in ir["tables"] if t["name"] == r["from_table"]),
+                                                   r["from_column"], next(t["source"]["db_table"] for t in ir["tables"] if t["name"] == r["to_table"]),
+                                                   r["to_column"]) in fk_pairs(cat))
+        items.append({"item": "referential integrity", "status": "native",
+                      "why": "%d relationship(s) rest on a declared NOT NULL foreign key, so Power BI joins them inner "
+                             "(relyOnReferentialIntegrity); the rest stay outer joins" % n})
+    groups = {}
+    for x in one_side_fields(ir):
+        f, c = x["field"].split(".", 1)
+        groups.setdefault((x["measure"], f, tuple(x["reads"])), []).append(c)
+    for (meas, f, reads), cols in groups.items():
+        other = " and ".join(r for r in reads if r != f)
+        items.append({"item": "%s split by %s-only fields" % (meas, f), "status": "fallback",
+                      "why": "%s live on %s alone, so they filter that side of %s and not %s: right when that's meant (PMPM by "
+                             "service category), wrong for a member attribute (plan, age band). Give such a field a shared "
+                             "dimension before splitting this measure by it" % (", ".join(cols), f, meas, other)})
+    unrev = [c["name"] for t in ir["tables"] for c in t["columns"] if c.get("folder") == UNREVIEWED]
+    if unrev:
+        items.append({"item": "unreviewed columns", "status": "fallback",
+                      "why": "%d column(s) no row describes yet sit in an '%s' folder: %s" % (len(unrev), UNREVIEWED, ", ".join(unrev[:8]))})
     for h in rep["held"]:
         items.append({"item": h["subject"], "status": "blocked", "why": "held: " + h["why"]})
     for x in rep["refused"]:
@@ -287,10 +512,15 @@ def review_md(rows, rep, cat):
 
 # ------------------------------------------------------------------------------------------------ publish
 
-def publish(url, metadata, out, mode="directquery", include_proposed=False, witness=(), synthetic=False, server=None):
+def publish(url, metadata, out, mode="directquery", include_proposed=False, witness=(), synthetic=False, server=None,
+            dims="dual"):
     if mode not in MODES:
         raise ValueError("mode is directquery or import")
-    os.makedirs(out, exist_ok=True)
+    if dims not in DIMS:
+        raise ValueError("dims is dual or directquery")
+    for w in witness:
+        if not (isinstance(w, (tuple, list)) and len(w) == 2 and all(w) and "." in w[1]):
+            raise ValueError("a witness is MEASURE=Table.column, not %r" % ("=".join(w) if isinstance(w, (tuple, list)) else w))
     db = dbc.connect(url)
     cat = dbc.catalog(db)
     new = blend.drift(blend.read_rows(metadata), cat)     # step 4 first, every time: nothing stale reaches Power BI
@@ -301,12 +531,18 @@ def publish(url, metadata, out, mode="directquery", include_proposed=False, witn
     dbfacts = db.facts() if hasattr(db, "facts") else {"kind": "sqlite", "file": cat["database"].get("file")}
     dbfacts.setdefault("kind", "sqlite" if db.dialect == "sqlite" else "postgres")
     mode, note = mode_for(dbfacts, mode)
-    ir = pbi_ir(ir, dbfacts, mode)
+    ir = pbi_ir(ir, dbfacts, mode, rep["bare"])
     ir["origin"]["by"] = VERSION
     ir["name"] = re.sub(r"\.(db|sqlite3?)$", "", os.path.basename(ir["name"]))   # a SQLite file names the model by its stem
     role_measures(ir)
-    paths = write_project(ir, dbfacts, mode, out, server, witness)
-    rec = pbi_receipt(ir, rep, dbfacts, mode, note)
+    for mname, by in witness:                     # every check names a real measure and column before anything is written
+        blend._measure(ir, mname)
+        gt, gc = by.split(".", 1)
+        t = next((t for t in ir["tables"] if gt in (t["name"], t["source"]["db_table"])), None)
+        if t is None or not any(c["name"] == gc for c in t["columns"]):
+            raise ValueError("witness column %s isn't in the published model" % by)
+    paths = write_project(ir, dbfacts, mode, out, server, witness, cat, dims)
+    rec = pbi_receipt(ir, rep, dbfacts, mode, note, cat, dims)
     with open(os.path.join(out, "receipt.json"), "w") as f:
         json.dump(rec, f, indent=1)
     with open(os.path.join(out, "review.md"), "w") as f:
@@ -330,9 +566,13 @@ def main(argv=None):
     pb.add_argument("--witness", nargs="+", action="extend", help="MEASURE=Table.column (repeat the flag or list several)")
     pb.add_argument("--synthetic", action="store_true")
     pb.add_argument("--server", help="host:port Power BI should connect to, when it isn't the host in URL")
+    pb.add_argument("--dims", default="dual", choices=DIMS, help="storage mode for dimension tables in a DirectQuery model")
     a = p.parse_args(argv)
     w = [tuple(x.split("=", 1)) for x in a.witness or ()]
-    r = publish(a.url, a.metadata, a.out, a.mode, a.include_proposed, w, a.synthetic, a.server)
+    bad = [x for x in w if len(x) != 2]
+    if bad:
+        p.error("--witness takes MEASURE=Table.column, not %r" % bad[0][0])
+    r = publish(a.url, a.metadata, a.out, a.mode, a.include_proposed, w, a.synthetic, a.server, a.dims)
     print("4. drift    read the live catalog; appended %d rows; check: held, not guessed" % len(r["drift"]))
     print("5. publish  read approved rows; wrote %s (%s), receipt.json, review.md%s; check: %d native, %d fallback, %d blocked"
           % (os.path.basename(r["paths"]["pbip"]), MODES[r["mode"]], ", witness.json" if w else "",

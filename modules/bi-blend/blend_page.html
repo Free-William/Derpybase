@@ -226,14 +226,15 @@ const LEDE = [
   n => `Day one, before anyone has described anything: Tableau gets <em>${n.fields} fields</em> under their database names, and <em>${n.prop} proposals</em> wait for a person.`,
   n => `With the semantic layer we already hold: <em>${n.ok} approved facts</em> reach Tableau's data pane: captions, meanings, caveats, measures, drill paths.`,
   n => `Someone renames <em>paid_amt</em> in the warehouse. Tableau would flag the calculation as an error on refresh; DERPYBase sees the rename first, <em>proposes a remap</em>, and holds <em>${n.gone} items</em> that read it until a person says yes.`,
-  n => `A person approves the remap. <em>Paid amount (settled)</em> is back, reading <em>paid_amount</em>, with the same Tableau field name, so workbooks that used it keep working.`];
+  n => `A person approves the remap. <em>Paid amount (settled)</em> is back, reading <em>paid_amount</em>, with the same Tableau field name, so workbooks that used it keep working.`,
+  n => `Tableau 2024.2.1 and later can hold <em>every fact in one data source</em>. PMPM travels: paid and member months are each added up on their own table, then divided. ${n.pmpm}`];
 let S = 1, part = 0, pinned = null, showHidden = false, prevScene = -1, paneView = 'tableau';
 
 function scene() { return D.scenes[S]; }
 function allFields(sc) { return sc.pane.parts.flatMap(p => p.tables.flatMap(t => t.fields)); }
 
 function renderScenes() {
-  const names = ['Cold start', 'Your semantic layer', 'The database changes', 'A person approves'];
+  const names = ['Cold start', 'Your semantic layer', 'The database changes', 'A person approves', 'Several facts'];
   $('#scenes').innerHTML = names.map((n, i) => `<button data-s="${i}" class="${i===S?'on':''}"><b>${i+1}</b>${n}</button>`).join('');
   $('#scenes').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.s));
 }
@@ -242,7 +243,9 @@ function renderLede() {
   const sc = scene();
   const visible = allFields(sc).filter(f => !f.hidden).length;
   const gone = (sc.drift ? new Set([...sc.report.held.map(h => h.subject)]).size : 0);
-  $('#lede').innerHTML = LEDE[S]({fields: visible, prop: sc.proposed, ok: sc.rows.approved.toLocaleString(), gone});
+  const pw = (sc.witness || []).find(c => /^PMPM/.test(c.measure) && /payer/.test(c.by));
+  const pmpm = pw ? `The database says ${Object.entries(pw.results).map(([k, v]) => `${k} <em>${(v.value ?? v).toFixed ? (v.value ?? v).toFixed(2) : v}</em>`).join(', ')}.` : '';
+  $('#lede').innerHTML = LEDE[S]({fields: visible, prop: sc.proposed, ok: sc.rows.approved.toLocaleString(), gone, pmpm});
 }
 
 function renderDB() {

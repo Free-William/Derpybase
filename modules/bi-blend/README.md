@@ -4,7 +4,7 @@
 
 **Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-02 in a Claude Code cloud container, not the team's sandbox. Roadmap and reasoning: [doc 19](../../docs/19-bi-modules.md). The files pass Tableau's own 2026.3 schema and `tools/bi-check/tableau_shape_check.py` but **haven't been opened in Tableau Desktop** yet; the kit for that is in the PR. Desktop-local until T6 (doc 19): a person opens and publishes the result.
 
-![The blend in four scenes: cold start, the semantic layer we hold, the database changing, a person approving the remap](../../docs/images/bi-blend-metadata-on-your-database.gif)
+![The blend in five scenes: cold start, the semantic layer we hold, the database changing, a person approving the remap, several facts in one data source](../../docs/images/bi-blend-metadata-on-your-database.gif)
 
 Open [`blend.html`](blend.html) to try it: hover any field in the Tableau column to see the rows behind it and the database column it reads, and switch that column between **Tableau** (one level of folders, as Tableau draws them) and **Studio** (folders at any depth). A 1280×760 video: [`docs/videos/bi-blend-metadata-on-your-database.mp4`](../../docs/videos/bi-blend-metadata-on-your-database.mp4).
 
@@ -16,7 +16,7 @@ Open [`blend.html`](blend.html) to try it: hover any field in the Tableau column
 | 2. Profile | (same) | The catalog | `profile.csv`, in the gathering pack's five columns | Aggregates only. Keys and identifiers (declared, undeclared, or named like a person) are counted, never read. No count from 1 to 10 is written under any metric, and complementary suppression keeps one from being recovered by subtraction |
 | 3. Rows | (same) | Catalog, profile, and any semantic layer already held | `metadata.csv`, `review.md` | What's inferred starts *proposed* and never reaches Tableau until approved. A sum of a non-additive column is refused |
 | 4. Drift | `blend.py drift URL metadata.csv` | The live catalog and the rows | Rows appended to `metadata.csv` | A gone or retyped column is held, and every measure that reads it is held too. A rename (one described column gone, one new column of the same type in the same table) is proposed as `renamed_to`; once approved, everything that read the old name reads the new one, under the same Tableau field name. Accepting a type change sticks. Running it twice appends nothing |
-| 5. Publish | `blend.py publish URL metadata.csv OUT --witness paid=dim_payer.payer_code [--tableau-server host:port] [--synthetic]` | Approved rows | `<model> - open me in Tableau.twb`, one `.tds` per data source part, `receipt.json`, `review.md`, `witness.json` | Passes Tableau's schema and the shape check. Check numbers are computed **by the database** with plain GROUP BY queries, so whatever Tableau shows can be checked against the source |
+| 5. Publish | `blend.py publish URL metadata.csv OUT --witness paid=dim_payer.payer_code [--tableau-server host:port] [--synthetic] [--several-facts]` | Approved rows | `<model> - open me in Tableau.twb`, one `.tds` per data source part (or one for every fact with `--several-facts`, T1c), `receipt.json`, `review.md`, `witness.json` | Passes Tableau's schema and the shape check. Check numbers are computed **by the database** with plain GROUP BY queries, so whatever Tableau shows can be checked against the source |
 
 A person approves with `blend.py approve metadata.csv SUBJECT [ATTR]`, which appends a row. Nothing in `metadata.csv` is ever overwritten.
 
@@ -49,14 +49,25 @@ The database decides what exists; approved rows decide what it means. A column n
 
 From the Postgres run: **24 native, 36 presentation fallback, 2 left out** in Tableau, plus the held and refused items when there are any. The two left out are the round trip's known limits (doc 14, section 4):
 
-- **PMPM** reads two fact tables. The round trip writes one Tableau data source per fact, so a measure across two facts would need blending. The database still answers it (the witness has it). Tableau 2024.2 and later can relate several facts that share dimensions; writing that is T1c (doc 19).
+- **PMPM** reads two fact tables. By default the round trip writes one Tableau data source per fact, so a measure across two facts would need blending. The database still answers it (the witness has it).
 - **Paid month** is a role-playing date. Tableau relationships have no inactive state.
+
+### Several facts in one data source (T1c, Tableau 2024.2.1 and later)
+
+`blend.py publish ... --several-facts` writes **one** data source with every fact table (claims, member months, held chains) related through the dimensions they share. Tableau aggregates each measure on its own table at the viz's grain before they meet, so **PMPM travels** as `(SUM([paid_amt])) / (SUM([mm_any]))`, written inline because a multi-fact data source can't publish a calculation that refers to another. The hand-off workbook gets a PMPM sheet. A table no approved relationship links to a fact stays out and is named in the receipt, as in the split. Postgres says BB 126.23, EC 390.61, HW 370.24. Only paid month is left out.
+
+![T1c: one data source, PMPM in the data pane, the database's numbers beside it](../../docs/images/bi-blend-several-facts.png)
+
+- **Fields one fact can't reach:** in a multi-fact data source, a fact repeats its total on every row of a field it has no relationship to, and a filter there doesn't reach it either (Tableau's docs). Member months have no provider; claims have no member-month plan or age band. So a measure that reads two facts gets a caveat naming the only tables it can be split by (here Calendar, Member, Payer), and the receipt lists every other table as a fallback for it.
+- **Older Tableau:** before 2024.2.1 Desktop can't open a multi-fact data source. Leave the flag off and you get the split.
+- **Not seen in Desktop yet:** whether Desktop needs a feature flag in the file's change manifest for multi-fact models. The schema leaves that list open. That's the first question in the T1c kit.
+- **How it's built:** the round trip's writer splits by fact (`bi_roundtrip.tableau_split`). Rather than change the kernel, `several_facts()` swaps the split for `one_part()` while the writers run, under a lock, and restores it even on an error. A later publish into the same folder removes the per-fact files an earlier one wrote. A `split=` option in the kernel is the cleaner home, once the semantic-layer architecture work agrees.
 
 ## Run it
 
 ```
-python -m unittest test_blend -v      # 45 tests; the Postgres ones run when a server is reachable (DERPY_PG_URL)
-python mutate.py                      # 34 deliberate breaks, each must fail the suite
+python -m unittest test_blend -v      # 54 tests; the Postgres ones run when a server is reachable (DERPY_PG_URL)
+python mutate.py                      # 43 deliberate breaks, each must fail the suite
 python demo_warehouse.py postgres postgresql://USER@HOST:5432/DB OUT
 python blend.py publish "postgresql://USER@HOST:5432/DB?schema=heronwood" OUT/metadata.csv OUT/tableau --witness paid=dim_payer.payer_code
 python make_page.py                   # rebuilds blend.html from fresh runs

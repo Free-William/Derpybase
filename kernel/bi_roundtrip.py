@@ -2835,7 +2835,10 @@ def _studio_ctx(o, f, paths, ctx, pairs, meanings, holds):
     o["description"] = f.get("meaning")
     if paths.get(f["id"]):
         o["folder"] = paths[f["id"]]
-    o["derpy"] = {"unit": f.get("unit") or None, "sensitivity": f.get("sensitivity"), "origin": f.get("origin"),
+    unit = f.get("unit") or None
+    if unit and "integer cents" in unit:   # the export converts cents to dollars (usd() above), so its unit says dollars
+        unit = unit.replace("USD (integer cents)", "USD").replace("integer cents", "USD")
+    o["derpy"] = {"unit": unit, "sensitivity": f.get("sensitivity"), "origin": f.get("origin"),
                   "approval": f.get("approval"), "owner": f.get("owner"), "grain": f.get("grain") or None,
                   "how_to_use": [n["text"] for n in notes if n["kind"] == "how_to_use"],
                   "caveats": [n["text"] for n in notes if n["kind"] == "caveat"],

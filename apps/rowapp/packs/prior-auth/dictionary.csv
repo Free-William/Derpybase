@@ -1,0 +1,18 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,request|member|provider|service|reviewer,,UM director
+name,Display name,text,,,,UM director
+status,Where a request stands,code,,Received|Clinical review|Pended for information|Approved|Partially approved|Denied|Withdrawn,,reviewer
+urgency,Expedited or standard handling,code,,Expedited|Standard,,intake
+received_at,When the complete request arrived (ISO date and time),text,,,,intake
+decided_at,When the decision was made (ISO date and time),text,,,not decided,reviewer
+requested_units,Units or days requested,integer,units,,,provider
+approved_units,Units or days approved,integer,units,,none approved yet,reviewer
+decided_by,Reviewer who made the decision (a reviewer entity id),text,,,not decided,reviewer
+credential,A reviewer's clinical credential,code,,RN|MD|DO|PharmD,,UM director
+denial_reason,Why a request was denied or cut,code,,Not medically necessary|Out of network|Not a covered benefit|Missing information,not denied,reviewer
+criteria_met,Whether the clinical criteria were met,code,,yes|no|partly,not assessed,reviewer
+dob,Member's date of birth,date,,,,enrollment
+plan,Member's plan,code,,Bronze|Silver|Gold|Medicare Advantage,,enrollment
+npi_group,Invented provider group number (starts with 9),text,,,,provider data
+code,Invented service code,text,,,,benefits
+category,Service category,code,,Imaging|Surgery|Therapy|DME|Inpatient,,benefits

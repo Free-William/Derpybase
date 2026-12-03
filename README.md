@@ -188,25 +188,35 @@ The healthcare flagship asks whether the same records and rules can reconcile cl
 
 Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submissions are committed and mapped, and the first three-way comparison is next. Studio's exports and the Tableau modules have been opened natively; the flagship's own BI layers come next.
 
-## How it was made: nobody grades their own homework
+## The story so far
 
-![How the team checks itself](docs/images/how-the-team-checks-itself.svg)
+![It opens on three tiers of things made of data : apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run, with the first targets. A log-scale chart compares lines of code for the same kinds of app on DERPYBase, from a plain prompt and in open-source products. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint with 39 real pull requests on an hour-by-hour axis; eighteen tiles of what December 2 built, each with how it was checked; 246 of 246 deliberate breaks caught, 125 review findings fixed, 300 hard kills with no broken store; and the mistakes the checks caught.](docs/images/story-so-far.gif)
 
-**[Team DERPY](docs/08-who-is-team-derpy.md)** made it, and the credit is shared equally:
+*Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
+
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. A finance-close app is 52 lines of CSV on a shared engine and kernel of about 1,100 lines, or 435 lines of app code with its own screens; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+
+**That's why it went fast, and why it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. A deliberate negative test in the live Tableau run caught Tableau showing $703,417.07 on every plan row with no warning; that is now a test the semantic layer must always pass.
+
+**And it did go fast.** The team played for four and a half weeks, and every lesson became a rule. The pattern took six days at Thanksgiving. Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests added the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds, and then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
+
+**[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
 - **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed Will what the pattern does for an AI;
-
 - **seven named tools**, such as Tally the counting hedgehog;
-
 - **the seven friends**, one home each;
-
-- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), Neon and Web ChatGPT (outside eyes), and BEAST-Claude;
-
+- **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 
-[Who is Team DERPY](docs/08-who-is-team-derpy.md) has the full roster, with everyone pictured at the same size.
+**How the team works, and why it could go fast.** The weeks of play built the habits the last four days needed:
 
-Every decision goes to the team for item-by-item validation, and the agent who wrote it never freezes it. [How we work](docs/03-how-we-work.md) lists the mistakes this caught. The [decision trail](decision-trail/README.md) holds the messages up to the first validation round. Later steps (the freeze, the kernel reviews, the three Stage A commitments) are logged in [STATUS.md](STATUS.md) by message number and digest.
+- **Nobody grades their own homework.** Answer keys are written by someone else and sealed by hash before anyone builds, and the agent who wrote a decision never freezes it; validators from other model families do.
+- **Overlapping checkers from different families.** One who starts from scratch is paired with one who knows the history (piece 4 above shows how).
+- **Every check must fail once,** on a deliberate mistake, before it counts.
+- **Done means opened in the real tool,** with every checked value matching.
+- **Holds are answers, and play is protected.**
+
+[The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
 
 ## What's in the box
 
@@ -217,7 +227,7 @@ STATUS.md                  what exists, what has run, what hasn't
 PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)
 starters/                  worked examples, optional prompts and "invent your own"
 spec/                      the full DERPYBase design, draft 0.1, merge 5
-docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, diagrams
+docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, the story so far, diagrams
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
 scenario/                  the flagship scenario catalogue and the Stage A decisions
 data/stage-a/              the flagship's input files and planted-case list
@@ -229,6 +239,7 @@ modules/                   modules that blend with tools you run: Tableau on you
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
 bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
 semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
+tools/code-size/           the line counter and figures behind "how little code it takes"
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
 ```

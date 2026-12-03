@@ -84,6 +84,8 @@ def _kill_worker(path):
     """Loop forever: stage a batch, admit it, approve its first proposed customer. Recorded time is one minute past
     the store's latest, so a restarted worker carries on in order."""
     conn = db.connect(path)
+    sys.stdout.write("ready\n")   # the parent starts its kill clock only now, so a slow interpreter start isn't a trial
+    sys.stdout.flush()
     while True:
         latest = db._latest_time(conn)
         # resume at the first batch not yet admitted: one staged before a kill is staged again (a no-op) and admitted
@@ -121,6 +123,7 @@ def check_invariants(path, expect_rows=None, positive_control=True):
     if stray:
         out.append(("I3", "%d outcomes from a unit that didn't commit" % stray))
     pending = conn.execute("SELECT COUNT(*) FROM decisions d JOIN current c ON c.entity = d.subject"
+                           " OR c.entity || '.' || c.attr = d.subject"   # a whole entity, or one attribute
                            " WHERE d.choice = 'approve' AND c.approval = 'proposed'").fetchone()[0]
     if pending:
         out.append(("I4", "%d rows still proposed under a recorded approval" % pending))
@@ -154,13 +157,15 @@ def kill_trials(trials, seed, folder, max_delay=0.25):
              "batches_committed": 0, "failures": []}
     for k in range(trials):
         p = subprocess.Popen([sys.executable, os.path.abspath(__file__), "_kill_worker", path],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        time.sleep(0.05 + rng.random() * max_delay)   # 0.05 s lets the interpreter start; the rest is the dice
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        p.stdout.readline()   # wait for "ready" (or EOF if the worker died, caught just below)
+        time.sleep(0.005 + rng.random() * max_delay)
         if p.poll() is not None:
             stats["failures"].append(("worker", "trial %d: worker exited by itself: %s" % (k, p.stderr.read()[-300:])))
             break
         os.kill(p.pid, KILL)
         p.wait()
+        p.stdout.close()
         p.stderr.close()
         journal = path + "-journal"
         if os.path.exists(journal) and os.path.getsize(journal) > 0:
@@ -189,25 +194,45 @@ def _now():
 
 def _concurrent_worker(path, name, batches, out):
     conn = db.connect(path)
-    res = {"committed": 0, "approved": 0, "backdated": 0, "other_refusals": [], "errors": []}
+    res = {"committed": 0, "approved": 0, "backdated": 0, "approve_backdated": 0, "other_refusals": [], "errors": []}
     for i in range(batches):
         tag = "%s-%d" % (name, i)
-        try:
-            db.stage(conn, tag, batch_rows(tag, 6))
-            at = _now()          # the caller's clock reading, taken before it gets the lock
-            time.sleep(0.001)
-            db.admit(conn, tag, at)
-            res["committed"] += 1
-            db.approve(conn, "cust:%s-0" % tag, name, "D-" + tag, _now())
-            res["approved"] += 1
-        except db.Refusal as e:
-            (res.__setitem__("backdated", res["backdated"] + 1) if "earlier than the latest" in str(e)
-             else res["other_refusals"].append(str(e)[:200]))
-        except Exception as e:  # noqa: BLE001 - "database is locked" and the like are findings
-            res["errors"].append(repr(e)[:200])
+        for step in ("admit", "approve"):
+            try:
+                if step == "admit":
+                    db.stage(conn, tag, batch_rows(tag, 6))
+                    at = _now()          # the caller's clock reading, taken before it gets the lock
+                    time.sleep(0.001)
+                    db.admit(conn, tag, at)
+                    res["committed"] += 1
+                else:
+                    db.approve(conn, "cust:%s-0" % tag, name, "D-" + tag, _now())
+                    res["approved"] += 1
+            except db.Refusal as e:
+                if "earlier than the latest" in str(e):
+                    res["backdated" if step == "admit" else "approve_backdated"] += 1
+                else:
+                    res["other_refusals"].append(str(e)[:200])
+                break   # nothing to approve after a refused admission
+            except Exception as e:  # noqa: BLE001 - "database is locked" and the like are findings
+                res["errors"].append(repr(e)[:200])
+                break
     conn.close()
     with open(out, "w") as f:
         json.dump(res, f)
+
+
+def _open_worker(path):
+    db.connect(path).close()
+
+
+def concurrent_create(processes, folder):
+    """Several processes create the same new store file at the same moment; every open must succeed."""
+    path = os.path.join(folder, "created-together.sqlite")
+    procs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), "_open_worker", path], stderr=subprocess.PIPE)
+             for _ in range(processes)]
+    errors = [p.communicate()[1].decode()[-200:] for p in procs if p.wait() != 0]
+    return errors
 
 
 def concurrent_writers(writers, batches, folder):
@@ -218,7 +243,7 @@ def concurrent_writers(writers, batches, folder):
         out = os.path.join(folder, "w%d.json" % w)
         procs.append((out, subprocess.Popen([sys.executable, os.path.abspath(__file__), "_concurrent_worker", path,
                                              "w%d" % w, str(batches), out], stderr=subprocess.PIPE)))
-    stats = {"writers": writers, "batches_each": batches, "committed": 0, "approved": 0, "backdated": 0,
+    stats = {"writers": writers, "batches_each": batches, "committed": 0, "approved": 0, "backdated": 0, "approve_backdated": 0,
              "other_refusals": [], "errors": [], "failures": []}
     for out, p in procs:
         _, err = p.communicate()
@@ -226,7 +251,7 @@ def concurrent_writers(writers, batches, folder):
             stats["errors"].append("writer exited %d: %s" % (p.returncode, err.decode()[-300:]))
             continue
         r = json.load(open(out))
-        for k in ("committed", "approved", "backdated"):
+        for k in ("committed", "approved", "backdated", "approve_backdated"):
             stats[k] += r[k]
         stats["other_refusals"] += r["other_refusals"]
         stats["errors"] += r["errors"]
@@ -245,7 +270,20 @@ def concurrent_writers(writers, batches, folder):
         stats["failures"].append(("refusals", "unexpected refusals, first: %s" % stats["other_refusals"][0]))
     if stats["committed"] == 0:
         stats["failures"].append(("control", "no writer committed anything"))
+    create_errors = []
+    for k in range(5):
+        create_errors += concurrent_create(max(writers, 4), _subdir(folder, k))
+    stats["create_rounds"] = 5
+    if create_errors:
+        stats["failures"].append(("create", "%d of %d simultaneous opens of a new file failed, first: %s"
+                                  % (len(create_errors), 5 * max(writers, 4), create_errors[0])))
     return stats
+
+
+def _subdir(folder, k):
+    d = os.path.join(folder, "create-%d" % k)
+    os.makedirs(d, exist_ok=True)
+    return d
 
 
 def environment():
@@ -266,6 +304,9 @@ def main(argv):
     if argv and argv[0] == "_kill_worker":
         _kill_worker(argv[1])
         return 0
+    if argv and argv[0] == "_open_worker":
+        _open_worker(argv[1])
+        return 0
     if argv and argv[0] == "_concurrent_worker":
         _concurrent_worker(argv[1], argv[2], int(argv[3]), argv[4])
         return 0
@@ -284,13 +325,21 @@ def main(argv):
               "kill_trials": kills, "concurrent_writers": conc}
     failures = kills["failures"] + conc["failures"]
     print("Environment: " + ", ".join("%s %s" % kv for kv in result["environment"].items()))
-    print("Kill trials: %d kills (seed %d); %d landed inside a write transaction (hot journal), %d landed after a batch"
-          " was staged and before its admission committed; %d batches and %d approvals committed in all" % (
+    print("Kill trials: %d kills (seed %d); %d landed in the middle of a write (SQLite left its rollback journal, the"
+          " hot journal, behind), %d landed after a batch was staged and before its admission committed; %d batches and %d approvals committed in all" % (
               kills["trials"], kills["seed"], kills["hot_journal"], kills["staged_not_admitted"],
               kills["batches_committed"], kills["approvals_committed"]))
     print("Concurrent writers: %d processes x %d batches; %d admissions and %d approvals committed, %d refused as"
-          " backdated, %d errors" % (conc["writers"], conc["batches_each"], conc["committed"], conc["approved"],
-                                     conc["backdated"], len(conc["errors"])))
+          " backdated (and %d approvals), %d errors; %d x %d processes created one new file at once, %s" % (
+              conc["writers"], conc["batches_each"], conc["committed"], conc["approved"], conc["backdated"],
+              conc["approve_backdated"], len(conc["errors"]), conc["create_rounds"], max(conc["writers"], 4),
+              "all opens succeeded" if not any(f[0] == "create" for f in conc["failures"]) else "some failed"))
+    print("  (a backdated refusal is correct: that writer read the clock, waited for the lock, and by then another"
+          " writer had recorded a later time)")
+    print("Checked after every kill and after the writers: I1 the file passes SQLite's integrity check; I2 every admitted"
+          " batch has all its rows and its commit receipt; I3 nothing from a unit that didn't commit; I4 every approval"
+          " is complete; I5 every staged batch is whole; I6 recorded time never moves backwards; I7 the store admits"
+          " the next batch.")
     for inv, problem in failures:
         print("FAIL %s %s" % (inv, problem))
     print("%d invariant failures" % len(failures))

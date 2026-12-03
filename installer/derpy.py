@@ -1,0 +1,1362 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""derpy: run DERPYBase on your own computer. No AI agents, no accounts, nothing leaves your machine.
+
+  derpy                      open Derpy Home in your browser (the launcher; Ctrl+C stops it)
+  derpy open TOOL            open one piece directly: studio, pipeline, architecture, tower, journeys, campaign,
+                             blend, improve, io, apps  (derpy list shows which ones this copy has)
+  derpy list                 what this copy can open, rebuild and run
+  derpy rebuild TOOL         regenerate a page from its rows (studio, pipeline, architecture)
+  derpy bring-in FILE        plan a file (CSV, Excel, Parquet, JSON lines, SQLite...): nothing loads until approved
+  derpy approve NAME [COLUMN --meaning M]   approve columns of a planned file (all of them without COLUMN)
+  derpy load NAME            load the approved columns into your store, through the kernel's gate
+  derpy send-out FORMAT      export your store: xlsx, csv, parquet, sqlite, postgres (each target is read back)
+  derpy studio               see your own data in a Studio page (fields, meanings, charts, plain-words questions)
+  derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
+  derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
+  derpy add postgres|everything           add an option later, without running the installer again
+  derpy doctor               check the install, one line per check
+  derpy update               fetch the newest DERPYBase; your workspace and database are kept
+  derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
+
+Everything runs as a visible pipeline: each step says what it read, what it wrote and its check.
+The launcher itself is standard library only. Home listens on 127.0.0.1 and asks for a per-run token.
+"""
+import csv
+import getpass
+import http.server
+import io
+import json
+import os
+import platform
+import re
+import secrets
+import shutil
+import socket
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+import urllib.parse
+import webbrowser
+from pathlib import Path
+
+VERSION = "0.1.0"
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+WINDOWS = platform.system() == "Windows"
+
+# Windows pipes default to the ANSI code page, which has no ✓; never let a tick crash a step.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        if not _stream.isatty():
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        else:
+            _stream.reconfigure(errors="replace")
+    except (AttributeError, ValueError, OSError):
+        pass
+
+
+def _default_home():
+    if os.environ.get("DERPY_HOME"):
+        # absolute and tidy: the Windows shim passes "<home>\\bin\\..", which rmdir can't remove
+        return Path(os.path.abspath(os.path.expanduser(os.environ["DERPY_HOME"])))
+    if REPO.name == "app" and (REPO.parent / ".derpybase-home").exists():   # <home>/app/installer/derpy.py
+        return REPO.parent
+    if WINDOWS and os.environ.get("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "DERPYBase"
+    return Path.home() / ".derpybase"
+
+
+HOME = _default_home()
+CONFIG = HOME / "config.json"
+MARKER = HOME / ".derpybase-home"            # written by the installers; uninstall deletes only a folder that has it
+
+
+def _configured_work():
+    try:
+        return json.loads(CONFIG.read_text("utf-8-sig")).get("work")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+WORK = Path(os.environ.get("DERPY_WORK") or _configured_work() or (Path.home() / "DERPYBase")).expanduser()
+# Your database is your data, so it lives in the workspace and survives an uninstall (unless --everything).
+PGDATA = WORK / "postgres-data"
+
+# Every piece the launcher knows. A piece shows up only when its files exist in this copy, so the
+# launcher keeps working as pull requests land on master or move things.
+TOOLS = [
+    # key, title, kicker, blurb, page, thumbnail, rebuild script
+    ("studio", "DERPYBase Studio", "Your fields, explained",
+     "Like the data pane in Tableau or Power BI, drawn as pictures: every field, what it means, how they connect. Build charts from it.",
+     "semantic-layer/ux/studio.html", "docs/images/semantic-studio-build.png", "semantic-layer/ux/studio_bridge.py"),
+    ("pipeline", "From messy files to clean tables", "The whole road",
+     "Follow messy files from arrival to clean tables: what got in, what was held back and why, and who decided.",
+     "semantic-layer/ux/pipeline.html", "docs/images/pipeline-gate.png", "semantic-layer/ux/pipeline_bridge.py"),
+    ("architecture", "How all the pieces fit", "The whole architecture",
+     "How DERPYBase works, in one animated picture: many files in, one careful check, one store, every view out.",
+     "semantic-layer/ux/architecture.html", "docs/images/architecture-hourglass-shape.png",
+     "semantic-layer/ux/architecture_bridge.py"),
+    ("tower", "How one table holds everything", "One tall table",
+     "Why one tall table can become any table you need: watch the facts stack up, then regroup.",
+     "semantic-layer/ux/tall_table.html", "docs/images/tall-table-tower.gif", None),
+    ("journeys", "Studio on patient journeys", "Studio example",
+     "A week of invented hospital visits, each patient a moving dot: a showcase of what the charts can do.",
+     "semantic-layer/ux/journeys/journeys.html", "docs/images/patient-journeys.gif", None),
+    ("campaign", "Studio on a game campaign", "Studio example",
+     "The same Studio on a tabletop campaign: an advisor for your next level.",
+     "semantic-layer/campaign/studio-campaign.html", "docs/images/campaign-level-up.png", None),
+    ("blend", "Tableau: a tidy data pane on your database", "BI module · Tableau",
+     "Give Tableau a tidy data pane on your own database: folders, field order, descriptions and drill paths, ready to open.",
+     "modules/bi-blend/blend.html", "docs/images/bi-blend-semantic-layer.png", None),
+    ("improve", "Tableau: fix up a data source you already have", "BI module · Tableau",
+     "Bring in a Tableau data source you already use, see what is missing, fill it in, and get one file back for Tableau.",
+     "modules/bi-improve/improve.html", "docs/images/bi-improve-your-tableau-semantic-layer.gif", None),
+    ("io", "Data in and out", "Import and export",
+     "Bring data in from files and databases, send it out to Excel, CSV, Parquet or Postgres, each copy checked against the original.",
+     "modules/data-io/io.html", "docs/images/data-io-road.png", None),
+    ("apps", "Apps made of rows", "Apps",
+     "Work tracking, CRM, a data catalog and more, each one an app built from the same rows.",
+     "apps/rowapp/shell.html", "docs/images/apps-made-of-rows.png", None),
+]
+
+
+C = {"o": "\033[38;5;208m", "k": "\033[38;5;236m", "g": "\033[32m", "r": "\033[31m", "y": "\033[33m",
+     "b": "\033[1m", "d": "\033[2m", "x": "\033[0m", "p": "\033[38;5;99m"}
+if not sys.stdout.isatty() or os.environ.get("NO_COLOR") or (WINDOWS and not os.environ.get("WT_SESSION")
+                                                               and not os.environ.get("TERM")):
+    C = {k: "" for k in C}
+
+TIGER = r"""
+{o}      /\_/\  {k}  ___{x}
+{o}     ( {x}o{o}.{x}O{o} ) {k} / _ \ {x}{b}  DERPYBase{x}
+{o}      > {p}^{o} <  {k}| |_| |{x}  {d}every fact is a row{x}
+{o}     /|{k}|||{o}|\  {k}\___/{x}
+"""
+
+
+def say(msg="", end="\n"):
+    for key, code in C.items():          # replace, not str.format: paths and data may contain braces
+        msg = msg.replace("{%s}" % key, code)
+    print(msg, end=end, flush=True)
+
+
+def step(n, text):
+    say("{o}{b}%s{x} %s" % (n, text))
+
+
+def ok(text):
+    say("  {g}✓{x} %s" % text)
+
+
+def bad(text):
+    say("  {r}✗{x} %s" % text)
+
+
+def note(text):
+    say("  {d}%s{x}" % text)
+
+
+# --------------------------------------------------------------------------------------------- config
+
+def load_config():
+    try:
+        text = CONFIG.read_text("utf-8-sig")              # PowerShell 5.1 writes a BOM
+    except OSError:
+        return {}
+    try:
+        return json.loads(text)
+    except ValueError:
+        # Never save over a file we couldn't read: it may hold the database password. Keep it aside.
+        aside = CONFIG.with_name("config.unreadable-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+        try:
+            os.replace(CONFIG, aside)
+            sys.stderr.write("derpy: config.json couldn't be read; kept it as %s\n" % aside.name)
+        except OSError:
+            pass
+        return {}
+
+
+def save_config(cfg):
+    HOME.mkdir(parents=True, exist_ok=True)
+    tmp = CONFIG.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cfg, indent=2, sort_keys=True), "utf-8")
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, CONFIG)
+
+
+def tools():
+    out = []
+    for key, title, kicker, blurb, page, thumb, rebuild in TOOLS:
+        if (REPO / page).exists():
+            out.append({"key": key, "title": title, "kicker": kicker, "blurb": blurb, "page": page,
+                        "thumb": thumb if thumb and (REPO / thumb).exists() else None,
+                        "rebuild": rebuild if rebuild and (REPO / rebuild).exists() else None})
+    return out
+
+
+def tool(key):
+    for t in tools():
+        if t["key"] == key:
+            return t
+    known = ", ".join(t["key"] for t in tools())
+    raise SystemExit("derpy: no piece called %r in this copy (it has: %s)" % (key, known))
+
+
+def has_module(name):
+    try:
+        __import__(name)
+        return True
+    except Exception:
+        return False
+
+
+def py_env():
+    env = dict(os.environ, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+    pgb = pg_bin_dir()
+    if pgb:                                   # the modules find psql on PATH; this one is the private server's
+        env["PATH"] = str(pgb) + os.pathsep + env.get("PATH", "")
+    env.setdefault("RUNTIME__DLTHUB_TELEMETRY", "false")
+    return env
+
+
+def open_path(p):
+    p = str(p)
+    try:
+        if WINDOWS:
+            os.startfile(p)  # noqa: S606 - opening the user's own file in their own app
+        elif platform.system() == "Darwin":
+            subprocess.Popen(["open", p])
+        else:
+            subprocess.Popen(["xdg-open", p], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except Exception:
+        return False
+
+
+def open_url(url):
+    if os.environ.get("DERPY_NO_BROWSER"):
+        return False
+    try:
+        return webbrowser.open(url)
+    except Exception:
+        return False
+
+
+# --------------------------------------------------------------------------------------------- jobs
+
+class Job:
+    """One subprocess run whose output the Home page can follow line by line."""
+    jobs = {}
+    lock = threading.Lock()
+
+    def __init__(self, title, steps):
+        self.id = secrets.token_hex(6)
+        self.title = title
+        self.steps = steps          # [(label, argv, cwd)]
+        self.lines = []
+        self.state = "running"
+        self.result = {}
+        with Job.lock:
+            Job.jobs[self.id] = self
+
+    def log(self, line):
+        self.lines.append(line.rstrip("\n"))
+
+    def run(self, after=None):
+        def go():
+            for i, (label, argv, cwd) in enumerate(self.steps, 1):
+                self.log("§ %d/%d %s" % (i, len(self.steps), label))
+                rc = run_streaming(argv, cwd, self.log)
+                if rc != 0:
+                    self.log("✗ stopped at step %d: %s (exit %d)" % (i, label, rc))
+                    missing = sorted(set(re.findall(r"No module named '([A-Za-z0-9_]+)", "\n".join(self.lines))))
+                    if missing:
+                        self.log("✗ in plain words: this needs %s, which comes with the data tools: "
+                                 "derpy add everything" % ", ".join(missing))
+                    self.state = "failed"
+                    return
+                self.log("✓ %s" % label)
+            if after:
+                try:
+                    self.result = after() or {}
+                except Exception as e:  # shown to the person, never swallowed
+                    self.log("✗ %s" % e)
+                    self.state = "failed"
+                    return
+            self.state = "done"
+        threading.Thread(target=go, daemon=True).start()
+        return self
+
+    def view(self, since=0):
+        return {"id": self.id, "title": self.title, "state": self.state, "lines": self.lines[since:],
+                "next": len(self.lines), "result": self.result}
+
+
+def run_streaming(argv, cwd, log):
+    try:
+        p = subprocess.Popen(argv, cwd=str(cwd), env=py_env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True, encoding="utf-8", errors="replace")
+    except OSError as e:
+        log("could not start %s: %s" % (argv[0], e))
+        return 127
+    with p.stdout:
+        for line in p.stdout:
+            log(line)
+    return p.wait()
+
+
+def run_cli(argv, cwd):
+    return run_streaming(argv, cwd, lambda line: print("  " + line.rstrip("\n"), flush=True))
+
+
+# --------------------------------------------------------------------------------------------- data in / out
+
+IO = REPO / "modules" / "data-io"
+STORE = WORK / "my-store"
+SAFE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def safe_name(name):
+    name = SAFE.sub("-", Path(name).name).strip("-.") or "file"
+    return name[:80]
+
+
+def intake_dir(name):
+    return WORK / "intake" / safe_name(Path(name).stem if "." in name else name)
+
+
+def plan_steps(src):
+    return [("plan %s: one mapping row per column, nothing loads yet" % Path(src).name,
+             [sys.executable, str(IO / "bring_in.py"), "plan", str(src), str(intake_dir(Path(src).name))], IO)]
+
+
+def read_plan(name):
+    d = intake_dir(name)
+    m = d / "mapping.csv"
+    if not m.exists():
+        raise ValueError("nothing planned under %r yet: derpy bring-in FILE first" % name)
+    with m.open(newline="", encoding="utf-8") as f:
+        log = list(csv.DictReader(f))
+    # mapping.csv is append-only: an approval adds a row. Show each column once, as its latest row says.
+    latest = {}
+    for r in log:
+        latest[(r["stream"], r["column"])] = r
+    rows = list(latest.values())
+    review = (d / "review.md").read_text("utf-8") if (d / "review.md").exists() else ""
+    src = (d / "source.txt").read_text("utf-8").strip() if (d / "source.txt").exists() else ""
+    receipts = {}
+    for r in d.glob("receipt-*.json"):
+        try:
+            receipts[r.stem[len("receipt-"):]] = json.loads(r.read_text("utf-8"))
+        except ValueError:
+            pass
+    blanks = _review_blanks(review)
+    for r in rows:
+        r["blanks"] = blanks.get((r["stream"], r["column"]), 0)
+    return {"name": d.name, "rows": rows, "review": review, "source": src, "receipts": receipts}
+
+
+def _review_blanks(review):
+    """Blank counts per (stream, column), read from bring_in's review.md table (mapping.csv doesn't keep them)."""
+    out, stream = {}, None
+    for line in review.splitlines():
+        m = re.match(r"## (.+?) \(\d+ rows\)", line)
+        if m:
+            stream = m.group(1)
+            continue
+        m = re.match(r"\| `([^`]+)` \|(.*)", line)
+        if m and stream:
+            cells = [c.strip() for c in m.group(2).split(" | ")]
+            if len(cells) >= 5 and cells[4].isdigit():
+                out[(stream, m.group(1))] = int(cells[4])
+    return out
+
+
+def approve_steps(name, approvals):
+    """approvals: [{target, meaning?}]; empty target list = every row."""
+    d = intake_dir(name)
+    by = "%s (via derpy)" % (getpass.getuser() or "a person")
+    steps = []
+    for a in approvals:
+        argv = [sys.executable, str(IO / "bring_in.py"), "approve", str(d / "mapping.csv"), a["target"], "--by", by]
+        for flag in ("meaning", "attr", "type", "allowed", "role"):
+            if a.get(flag):
+                argv += ["--" + flag.replace("_", "-"), a[flag]]
+        if a.get("blank_meaning"):
+            argv += ["--blank-meaning", a["blank_meaning"]]
+        steps.append(("approve %s" % a["target"], argv, IO))
+    return steps
+
+
+def load_steps(name):
+    d = intake_dir(name)
+    src = (d / "source.txt").read_text("utf-8").strip()
+    return [("load the approved columns through the kernel's gate into %s" % STORE.name,
+             [sys.executable, str(IO / "bring_in.py"), "load", src, str(d / "mapping.csv"), str(STORE)], IO)]
+
+
+FORMATS = {
+    "xlsx": ("Excel workbook", lambda out: "xlsx:" + str(out / (export_stem() + ".xlsx")), "openpyxl"),
+    "csv": ("CSV + CSVW sidecars", lambda out: "csv:" + str(out), None),
+    "parquet": ("Parquet", lambda out: "parquet:" + str(out), "pyarrow"),
+    "sqlite": ("SQLite database", lambda out: "sqlite:///" + str(out / (export_stem() + ".db")), None),
+}
+
+
+def export_stem():
+    """Name a single-file export after what's in it (members.xlsx); my-store when the store holds several kinds."""
+    kinds = set()
+    for m in (WORK / "intake").glob("*/mapping.csv"):
+        try:
+            with m.open(newline="", encoding="utf-8") as f:
+                kinds |= {r["stream"] for r in csv.DictReader(f) if r.get("status", "").startswith("approved")}
+        except (OSError, KeyError, csv.Error):
+            pass
+    return safe_name(kinds.pop()) if len(kinds) == 1 else STORE.name
+
+
+def keep_latest(out, fmt):
+    """exports/latest-FORMAT/ always holds the newest export, so a file reopened in Excel has a stable path."""
+    latest = WORK / "exports" / ("latest-" + fmt)
+    try:
+        if latest.exists():
+            shutil.rmtree(latest)
+        shutil.copytree(out, latest)
+    except OSError as e:          # e.g. the old copy is open in Excel on Windows: keep going, the dated folder is there
+        note("couldn't refresh %s (%s); the new export is in %s" % (latest, e.strerror or e, out))
+
+
+def export_steps(fmt):
+    if not store_exists():
+        raise ValueError("your store is empty: bring in a file first")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    out = WORK / "exports" / ("%s-%s" % (fmt, stamp))
+    if fmt == "postgres":
+        url = pg_url(required=True)
+        target = url + ("&" if "?" in url else "?") + "schema=derpy_my_store"
+        out.mkdir(parents=True, exist_ok=True)
+        argv = [sys.executable, str(IO / "send_out.py"), str(STORE), target, "--out", str(out)]
+        return out, [("send out to your local Postgres, schema derpy_my_store, then read it back", argv, IO)]
+    if fmt not in FORMATS:
+        raise ValueError("unknown format %r (try: %s, postgres)" % (fmt, ", ".join(FORMATS)))
+    label, target, need = FORMATS[fmt]
+    if need and not has_module(need):
+        raise ValueError("%s needs %s, which comes with the data tools: derpy add everything" % (label, need))
+    out.mkdir(parents=True, exist_ok=True)
+    argv = [sys.executable, str(IO / "send_out.py"), str(STORE), target(out), "--out", str(out)]
+    return out, [("send out as %s, then read it back" % label, argv, IO)]
+
+
+# Studio on your own store: the generator lives with Studio (semantic-layer/ux); Home only runs it.
+STUDIO_GEN = REPO / "semantic-layer" / "ux" / "store_studio.py"
+STUDIO_OUT = WORK / "studio" / "my-store.html"
+
+
+def studio_steps():
+    if not STUDIO_GEN.exists():
+        raise ValueError("this version of DERPYBase has no Studio page for your own data yet: derpy update")
+    if not store_exists():
+        raise ValueError("bring in a file first: then Studio has your data to show")
+    STUDIO_OUT.parent.mkdir(parents=True, exist_ok=True)
+    return [("build a Studio page from your store", [sys.executable, str(STUDIO_GEN), str(STORE), str(STUDIO_OUT)],
+             STUDIO_GEN.parent)]
+
+
+def store_exists():
+    return STORE.exists() and (STORE.is_file() and STORE.stat().st_size > 0 or STORE.is_dir() and any(STORE.iterdir()))
+
+
+def receipt_summary(out):
+    r = out / "receipt.json"
+    if not r.exists():
+        return {}
+    data = json.loads(r.read_text("utf-8"))
+    files = [p.name for p in sorted(out.iterdir()) if p.is_file() and p.name != "receipt.json"]
+    latest = WORK / "exports" / ("latest-" + Path(out).name.split("-")[0])
+    return {"folder": str(out), "rel": rel_work(out), "tables": data.get("tables", []), "files": files,
+            "latest": str(latest) if latest.is_dir() and not Path(out).name.startswith("latest-") else ""}
+
+
+def rel_work(p):
+    try:
+        return Path(p).resolve().relative_to(WORK.resolve()).as_posix()
+    except ValueError:
+        return None
+
+
+# --------------------------------------------------------------------------------------------- postgres
+
+def pg_bin_dir():
+    try:
+        # pgserver (Apache-2.0) ships PostgreSQL's own binaries (PostgreSQL License). Find them without importing
+        # pgserver: its import sets up locks and runtime folders that derpy doesn't use.
+        import importlib.util
+        spec = importlib.util.find_spec("pgserver")
+        if spec and spec.submodule_search_locations:
+            b = Path(list(spec.submodule_search_locations)[0]) / "pginstall" / "bin"
+            if b.is_dir():
+                return b
+    except Exception:
+        pass
+    if os.environ.get("DERPY_PG_BIN"):
+        return Path(os.environ["DERPY_PG_BIN"])
+    found = shutil.which("pg_ctl")
+    return Path(found).parent if found else None
+
+
+def _ascii_path(p, copy_to=None):
+    """PostgreSQL on Windows finds its own files through the ANSI code page, so a folder like
+    C:\\Users\\José breaks it. Use the 8.3 short name when the disk has them; otherwise, if allowed,
+    copy the folder to an ASCII place under ProgramData (which any user may create folders in)."""
+    p = Path(p)
+    if not WINDOWS or str(p).isascii():
+        return p
+    try:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.kernel32.GetShortPathNameW(str(p), buf, len(buf)) and buf.value.isascii():
+            return Path(buf.value)
+    except Exception:
+        pass
+    if copy_to is None:
+        return p
+    import hashlib
+    base = Path(os.environ.get("ProgramData") or "C:\\ProgramData") / "DERPYBase"
+    dest = base / ("%s-%s" % (copy_to, hashlib.sha1(str(p).encode("utf-8")).hexdigest()[:10]))
+    if not (dest / ".complete").exists():
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(p, dest)
+        (dest / ".complete").write_text(str(p), "utf-8")
+    return dest
+
+
+def pg_exe(name):
+    d = pg_bin_dir()
+    if d and WINDOWS and not str(d).isascii():
+        d = _ascii_path(d.parent, copy_to="postgres") / d.name    # the whole pginstall (bin, lib, share)
+    if not d:
+        raise RuntimeError("no PostgreSQL here: reinstall with the Postgres option, or point "
+                           "DERPY_PG_URL at a server you already run")
+    exe = d / (name + (".exe" if WINDOWS else ""))
+    if not exe.exists():
+        raise RuntimeError("PostgreSQL's %s is missing from %s" % (name, d))
+    return str(exe)
+
+
+def free_port(start):
+    for port in range(start, start + 200):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                if not WINDOWS:
+                    # Same flag http.server sets, so a port left in TIME_WAIT
+                    # by the last run still counts as free.
+                    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                s.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    raise RuntimeError("no free port near %d" % start)
+
+
+def pg_running(cfg=None):
+    cfg = cfg or load_config()
+    pg = cfg.get("postgres")
+    if not pg:
+        return False
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", pg["port"])) == 0
+
+
+def pg_url(required=False):
+    if os.environ.get("DERPY_PG_URL"):
+        return os.environ["DERPY_PG_URL"]
+    cfg = load_config()
+    pg = cfg.get("postgres")
+    if pg and pg_running(cfg):
+        return "postgresql://%s:%s@127.0.0.1:%d/%s" % (pg["user"], pg["password"], pg["port"], pg["db"])
+    if required:
+        raise ValueError("your local Postgres isn't running: derpy postgres start")
+    return None
+
+
+def pg_start(log=print):
+    if not WINDOWS and hasattr(os, "geteuid") and os.geteuid() == 0:
+        raise RuntimeError("PostgreSQL won't run as root. Run derpy as your everyday user")
+    cfg = load_config()
+    pg = cfg.get("postgres") or {}
+    if pg and pg_running(cfg):
+        log("already running on 127.0.0.1:%d" % pg["port"])
+        return pg_url()
+    env = dict(os.environ)
+    if not (PGDATA / "PG_VERSION").exists():
+        pg = {"user": "derpy", "db": "derpy", "password": secrets.token_urlsafe(18), "port": free_port(54329)}
+        PGDATA.mkdir(parents=True, exist_ok=True)            # initdb accepts an empty folder
+        pw = PGDATA.parent / ".derpy-pgpw"
+        pw.write_text(pg["password"], "utf-8")
+        try:
+            log("creating your database cluster in %s" % PGDATA)
+            r = subprocess.run([pg_exe("initdb"), "-D", str(_ascii_path(PGDATA)), "-U", pg["user"], "--pwfile",
+                                str(_ascii_path(pw)), "--auth=scram-sha-256", "-E", "UTF8", "--no-locale"], env=env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+            if r.returncode != 0:
+                shutil.rmtree(PGDATA, ignore_errors=True)       # a half-made cluster would block the next try
+                raise RuntimeError("PostgreSQL couldn't create its database folder:\n%s" % r.stdout.strip())
+        finally:
+            pw.unlink(missing_ok=True)
+        with open(PGDATA / "postgresql.conf", "a", encoding="utf-8") as f:
+            f.write("\n# derpy: private to this computer\nlisten_addresses = '127.0.0.1'\nport = %d\n"
+                    "unix_socket_directories = ''\n" % pg["port"])
+        cfg["postgres"] = pg
+        save_config(cfg)
+        fresh = True
+    else:
+        fresh = False
+        if not pg:
+            raise RuntimeError("%s exists but derpy has no record of it; move it aside and start again" % PGDATA)
+    log("starting PostgreSQL on 127.0.0.1:%d" % pg["port"])
+    data = _ascii_path(PGDATA)
+    # pg_ctl's output goes to a file, never a pipe: the server it starts inherits the handles and keeps them
+    # open, so on Windows a pipe would never reach end-of-file and this would wait forever.
+    start_log = PGDATA / "derpy-start.log"
+    with open(start_log, "wb") as out:
+        r = subprocess.run([pg_exe("pg_ctl"), "-D", str(data), "-l", str(data / "derpy-server.log"), "-w", "-t", "60",
+                            "start"], env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT)
+    if r.returncode != 0:
+        raise RuntimeError("PostgreSQL didn't start:\n%s\n(see %s)" % (
+            start_log.read_text("utf-8", "replace")[-2000:], PGDATA / "derpy-server.log"))
+    if fresh:
+        env["PGPASSWORD"] = pg["password"]
+        subprocess.run([pg_exe("createdb"), "-h", "127.0.0.1", "-p", str(pg["port"]), "-U", pg["user"], pg["db"]],
+                       check=True, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        log("created database %s" % pg["db"])
+    return pg_url()
+
+
+def pg_stop(log=print):
+    if not (PGDATA / "PG_VERSION").exists():
+        log("no local Postgres to stop")
+        return
+    subprocess.run([pg_exe("pg_ctl"), "-D", str(_ascii_path(PGDATA)), "-m", "fast", "-w", "stop"],
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    log("stopped")
+
+
+# --------------------------------------------------------------------------------------------- demos
+
+BLEND = REPO / "modules" / "bi-blend"
+
+
+DEMO_NEEDS = {"io": ("dlt", "pyarrow", "openpyxl"), "blend": ()}
+
+
+def demo_missing(which):
+    return [m for m in DEMO_NEEDS.get(which, ()) if not has_module(m)]
+
+
+def demo_steps(which):
+    missing = demo_missing(which)
+    if missing:
+        raise ValueError("this demo needs the data tools (%s): click Add data tools, or run derpy add everything"
+                         % ", ".join(missing))
+    if which == "io":
+        out = WORK / "demos" / "data-in-and-out"
+        argv = [sys.executable, str(IO / "demo.py"), str(out)]
+        url = pg_url()
+        if url:
+            argv += ["--pg", url]
+        return out, [("the whole road: five sources in, one gate, every target read back", argv, IO)]
+    if which == "blend":
+        out = WORK / "demos" / "tableau-blend"
+        url = pg_url(required=True)
+        steps = [("build the invented Heronwood warehouse in your local Postgres",
+                  [sys.executable, str(BLEND / "demo_warehouse.py"), "postgres", url, str(out)], BLEND),
+                 ("write the Tableau workbook: folders, drill paths and meanings from rows",
+                  [sys.executable, str(BLEND / "blend.py"), "publish", url + "?schema=heronwood",
+                   str(out / "metadata.csv"), str(out / "tableau"), "--synthetic",
+                   "--witness", "paid=dim_payer.payer_code"], BLEND)]
+        return out, steps
+    raise ValueError("demos: io, blend")
+
+
+# --------------------------------------------------------------------------------------------- doctor
+
+def doctor_checks():
+    cfg = load_config()
+    checks = []
+
+    def add(name, good, detail, fix=""):
+        checks.append({"name": name, "ok": bool(good), "detail": detail, "fix": fix})
+
+    add("Python", sys.version_info >= (3, 9), "%s at %s" % (platform.python_version(), sys.executable),
+        "DERPYBase needs Python 3.9 or newer; rerun the installer")
+    add("DERPYBase files", (REPO / "kernel").is_dir(), str(REPO), "rerun the installer, or derpy update")
+    add("Version", True, cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7] if cfg.get("commit") else ""))
+    add("Workspace", WORK.is_dir(), str(WORK), "derpy setup makes it")
+    for mod, why in (("duckdb", "DuckDB, for Parquet without pyarrow and dlt's local warehouse"),
+                     ("pyarrow", "Parquet and Arrow"), ("openpyxl", "Excel in and out"), ("dlt", "dlt pipelines")):
+        add(mod, has_module(mod), why if has_module(mod) else "not installed (%s)" % why,
+            "derpy add everything")
+    pgb = pg_bin_dir()
+    add("PostgreSQL", pgb is not None, ("binaries in %s" % pgb) if pgb else "not installed (optional)",
+        "derpy add postgres (or set DERPY_PG_URL to a server you already run)")
+    if cfg.get("postgres"):
+        add("Postgres server", pg_running(cfg), "127.0.0.1:%d" % cfg["postgres"]["port"], "derpy postgres start")
+    add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
+    return checks
+
+
+# --------------------------------------------------------------------------------------------- Home server
+
+HOME_PAGE = HERE / "home" / "index.html"
+STOPPED_PAGE = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Derpy Home</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f5f2;
+color:#1c1c21;font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}div{max-width:440px;text-align:center;
+padding:24px}h1{font-size:26px;letter-spacing:-.02em;margin:12px 0 6px}code{background:#efede8;padding:2px 7px;
+border-radius:6px}p{color:#45454d}@media(prefers-color-scheme:dark){body{background:#141318;color:#f1f0f4}
+p{color:#c9c8d0}code{background:#25232c}}</style><div><div style="font-size:56px">😴</div>
+<h1>This Derpy Home has closed</h1><p>Each start gets a fresh, private address. To open it again, double-click
+<b>DERPYBase</b> (Windows desktop, Linux apps menu, Mac Applications folder) or type <code>derpy</code> in a terminal.
+</p></div></html>"""
+
+
+class Home(http.server.BaseHTTPRequestHandler):
+    token = ""
+    port = 0
+    server_version = "derpy/" + VERSION
+
+    def log_message(self, fmt, *args):
+        if os.environ.get("DERPY_VERBOSE"):
+            sys.stderr.write("home: " + fmt % args + "\n")
+
+    # --- guards: local host names only (no DNS rebinding), and the per-run token on everything
+    def _host_ok(self):
+        host = (self.headers.get("Host") or "").lower()
+        return host in ("127.0.0.1:%d" % self.port, "localhost:%d" % self.port)
+
+    def _authed(self, q):
+        cookie = self.headers.get("Cookie") or ""
+        m = re.search(r"(?:^|;\s*)derpy_t=([A-Za-z0-9_-]+)", cookie)
+        given = (m.group(1) if m else "") or self.headers.get("X-Derpy-Token", "") or q.get("t", [""])[0]
+        return secrets.compare_digest(given, self.token)
+
+    def _send(self, code, body, ctype="application/json", extra=None):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body).encode("utf-8")
+        elif isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def _file(self, root, rel):
+        try:
+            p = (root / urllib.parse.unquote(rel)).resolve()
+            p.relative_to(root.resolve())
+        except (ValueError, OSError):
+            return self._send(403, {"error": "outside the folder"})
+        if p.is_dir():
+            return self._send(200, {"files": sorted(x.name + ("/" if x.is_dir() else "") for x in p.iterdir())})
+        if not p.is_file():
+            return self._send(404, {"error": "not found"})
+        ctype = {".html": "text/html; charset=utf-8", ".png": "image/png", ".gif": "image/gif", ".svg": "image/svg+xml",
+                 ".json": "application/json", ".csv": "text/csv; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+                 ".js": "text/javascript", ".css": "text/css", ".mp4": "video/mp4", ".jpg": "image/jpeg",
+                 ".twb": "application/xml", ".xlsx": "application/octet-stream"}.get(p.suffix.lower(),
+                                                                                  "application/octet-stream")
+        extra = {}
+        if root == WORK and p.suffix.lower() in (".html", ".htm", ".svg", ".xml", ".js", ".xhtml"):
+            # Files in the workspace may have come from anywhere: never run them on Home's origin.
+            ctype = "text/plain; charset=utf-8"
+            extra["Content-Security-Policy"] = "sandbox"
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+        elif ctype == "application/octet-stream" or p.suffix.lower() in (".twb", ".csv", ".db"):
+            extra["Content-Disposition"] = 'attachment; filename="%s"' % p.name
+        return self._send(200, p.read_bytes(), ctype, extra)
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        if not self._host_ok():
+            return self._send(421, {"error": "wrong host"})
+        u = urllib.parse.urlsplit(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        if not self._authed(q):
+            return self._send(401, STOPPED_PAGE, "text/html; charset=utf-8")
+        cookie = {"Set-Cookie": "derpy_t=%s; Path=/; HttpOnly; SameSite=Strict" % self.token}
+        if u.path in ("/", "/index.html"):
+            page = HOME_PAGE.read_text("utf-8").replace("__DERPY_TOKEN__", self.token)
+            return self._send(200, page, "text/html; charset=utf-8", cookie)
+        if u.path.startswith("/app/"):
+            return self._file(REPO, u.path[len("/app/"):])
+        if u.path in ("/studio", "/studio/"):
+            if not STUDIO_OUT.is_file():
+                return self._send(404, {"error": "no Studio page yet: click See your data in Studio"})
+            # Its own opaque origin: scripts run, but it can't reach Home's token, cookies or API.
+            return self._send(200, STUDIO_OUT.read_bytes(), "text/html; charset=utf-8",
+                              {"Content-Security-Policy": "sandbox allow-scripts allow-popups allow-downloads; connect-src 'none'"})
+        if u.path.startswith("/work/"):
+            return self._file(WORK, u.path[len("/work/"):])
+        if u.path == "/api/status":
+            return self._send(200, status())
+        if u.path.startswith("/api/jobs/"):
+            job = Job.jobs.get(u.path.rsplit("/", 1)[-1])
+            if not job:
+                return self._send(404, {"error": "no such job"})
+            return self._send(200, job.view(int(q.get("since", ["0"])[0])))
+        if u.path.startswith("/api/plan/"):
+            try:
+                return self._send(200, read_plan(urllib.parse.unquote(u.path[len("/api/plan/"):])))
+            except ValueError as e:
+                return self._send(404, {"error": str(e)})
+        return self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if not self._host_ok():
+            return self._send(421, {"error": "wrong host"})
+        u = urllib.parse.urlsplit(self.path)
+        # POSTs need the header too: a cookie alone could ride along on a cross-site form.
+        if not secrets.compare_digest(self.headers.get("X-Derpy-Token", ""), self.token):
+            return self._send(401, {"error": "missing token"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 512 * 1024 * 1024:
+            return self._send(413, {"error": "files over 512 MB go through the command line: derpy bring-in FILE"})
+        raw = self.rfile.read(n) if n else b""
+        try:
+            return self._send(200, post(u.path, raw, self.headers))
+        except (ValueError, RuntimeError) as e:
+            return self._send(400, {"error": str(e)})
+
+
+def status():
+    cfg = load_config()
+    plans = []
+    for d in sorted((WORK / "intake").glob("*/mapping.csv"), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            plans.append(read_plan(d.parent.name))
+        except Exception:
+            pass
+    exports = []
+    for d in sorted((p for p in (WORK / "exports").glob("*/receipt.json") if not p.parent.name.startswith("latest-")),
+                    key=lambda p: p.stat().st_mtime, reverse=True)[:8]:
+        s = receipt_summary(d.parent)
+        s["files"] = sorted(x.name for x in d.parent.iterdir())
+        s["name"] = d.parent.name
+        exports.append(s)
+    demos = {}
+    for name in ("data-in-and-out", "tableau-blend"):
+        d = WORK / "demos" / name
+        if d.exists():
+            demos[name] = [p.relative_to(d).as_posix() for p in sorted(d.rglob("*")) if p.is_file()][:60]
+    return {"version": VERSION, "ref": cfg.get("ref"), "commit": cfg.get("commit"), "work": str(WORK),
+            "home": str(HOME), "user": getpass.getuser(), "tools": tools(), "plans": plans[:6], "exports": exports,
+            "demos": demos, "store": store_exists(), "doctor": doctor_checks(),
+            "postgres": {"installed": pg_bin_dir() is not None, "running": pg_running(cfg),
+                         "port": (cfg.get("postgres") or {}).get("port"),
+                         "external": bool(os.environ.get("DERPY_PG_URL"))},
+            "demo_missing": {w: demo_missing(w) for w in DEMO_NEEDS},
+            "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
+            "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or []),
+            "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()}}
+
+
+def samples():
+    d = WORK / "drop-files-here"
+    return sorted(p.name for p in d.iterdir() if p.is_file() and not p.name.startswith(".")) if d.is_dir() else []
+
+
+def post(path, raw, headers):
+    body = json.loads(raw.decode("utf-8") or "{}") if headers.get("Content-Type", "").startswith(
+        "application/json") else {}
+    if path == "/api/seen":
+        cfg = load_config()
+        cfg["home_seen"] = True
+        save_config(cfg)
+        return {"ok": True}
+    if path == "/api/badge":
+        # Kept in config.json rather than the browser, so a new port or browser keeps them.
+        bid = str(body.get("id", ""))
+        if not re.fullmatch(r"[a-z0-9-]{1,32}", bid):
+            raise ValueError("bad badge id")
+        cfg = load_config()
+        have = set(cfg.get("badges") or [])
+        have.add(bid)
+        cfg["badges"] = sorted(have)
+        save_config(cfg)
+        return {"ok": True, "badges": cfg["badges"]}
+    if path == "/api/upload":
+        name = safe_name(urllib.parse.unquote(headers.get("X-Filename", "upload.csv")))
+        drop = WORK / "drop-files-here"
+        drop.mkdir(parents=True, exist_ok=True)
+        (drop / name).write_bytes(raw)
+        return start_plan(drop / name)
+    if path == "/api/plan-sample":
+        name = safe_name(body.get("name", ""))
+        src = WORK / "drop-files-here" / name
+        if not src.is_file():
+            raise ValueError("no file %r in drop-files-here" % name)
+        return start_plan(src)
+    if path == "/api/approve":
+        name = body["name"]
+        steps = approve_steps(name, body.get("approvals") or []) + (load_steps(name) if body.get("load") else [])
+        if not steps:
+            raise ValueError("pick at least one column")
+        return Job("Approve and load %s" % name, steps).run(lambda: read_plan(name)).view()
+    if path == "/api/export":
+        out, steps = export_steps(body.get("format", ""))
+        fmt = body.get("format", "")
+        def done():
+            keep_latest(out, fmt)
+            return receipt_summary(out)
+        return Job("Send out: %s" % fmt, steps).run(done).view()
+    if path == "/api/rebuild":
+        t = tool(body.get("tool", ""))
+        if not t["rebuild"]:
+            raise ValueError("%s is prebuilt; nothing to rebuild" % t["title"])
+        script = REPO / t["rebuild"]
+        return Job("Rebuild %s from rows" % t["title"],
+                   [("rebuild %s" % t["title"], [sys.executable, str(script)], script.parent)]).run().view()
+    if path == "/api/demo":
+        out, steps = demo_steps(body.get("which", ""))
+        out.mkdir(parents=True, exist_ok=True)
+        return Job("Demo: %s" % body.get("which"), steps).run(lambda: {"rel": rel_work(out)}).view()
+    if path == "/api/add":
+        option = body.get("option", "")
+        return Job("Add %s" % option, add_steps(option)).run(lambda: (record_extra(option), {})[1]).view()
+    if path == "/api/postgres":
+        action = body.get("action")
+        job = Job("Postgres: %s" % action, [])
+
+        def go():
+            try:
+                (pg_start if action == "start" else pg_stop)(job.log)
+                job.state = "done"
+            except Exception as e:
+                job.log("✗ %s" % e)
+                job.state = "failed"
+        threading.Thread(target=go, daemon=True).start()
+        return job.view()
+    if path == "/api/studio":
+        # Rebuilt on every click, so it always shows what's approved right now.
+        return Job("Studio on your data", studio_steps()).run(lambda: {"url": "/studio/"}).view()
+    if path == "/api/reveal":
+        rel = body.get("rel") or ""
+        p = (WORK / rel).resolve()
+        p.relative_to(WORK.resolve())
+        return {"ok": open_path(p if p.is_dir() else p.parent)}     # a folder, never a file someone dropped
+    raise ValueError("unknown action")
+
+
+def start_plan(src):
+    d = intake_dir(src.name)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "source.txt").write_text(str(src), "utf-8")
+    return Job("Plan %s" % src.name, plan_steps(src)).run(lambda: read_plan(src.name)).view()
+
+
+def _home_running(port, token):
+    """True when a Derpy Home with this token already answers on this port."""
+    import urllib.request
+    try:
+        req = urllib.request.Request("http://127.0.0.1:%d/api/status" % port,
+                                     headers={"X-Derpy-Token": token, "Host": "127.0.0.1:%d" % port})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # never through a proxy
+        with opener.open(req, timeout=1.5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def serve(port=8765, open_browser=True):
+    # The same address every time, so a bookmark keeps working: the port and token are kept in config.json
+    # (readable only by you). A second `derpy` just reopens the Home that's already running.
+    cfg = load_config()
+    want = int(cfg.get("home_port") or port)
+    token = cfg.get("home_token") or secrets.token_urlsafe(24)
+    live = [want] + [int(cfg["home_live_port"])] if cfg.get("home_live_port") else [want]
+    running = next((p for p in live if _home_running(p, token)), None)
+    if running:
+        url = "http://127.0.0.1:%d/?t=%s" % (running, token)
+        ok("Derpy Home is already running at %s" % url)
+        if open_browser and not open_url(url):
+            note("open that address in your browser")
+        return
+    port = free_port(want)
+    if port != want:
+        note("port %d is busy (another program is using it), so Home is on %d this time and will go back to %d when it is free" % (want, port, want))
+    cfg.update(home_port=want, home_token=token, home_live_port=port)
+    save_config(cfg)
+    Home.token = token
+    Home.port = port
+
+    class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    httpd = Server(("127.0.0.1", port), Home)
+    url = "http://127.0.0.1:%d/?t=%s" % (port, Home.token)
+    say(TIGER)
+    say("  {b}Derpy Home{x} is open at {o}%s{x}" % url)
+    say("  {y}Leave this window open:{x} it is what runs Derpy Home. Close it (or press Ctrl+C) when you're done.")
+    note("Only this computer can reach it. Next time: type derpy, or double-click DERPYBase.")
+    if open_browser and not open_url(url):
+        note("(couldn't open a browser by itself: copy the address above)")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        say("\n  {o}bye!{x} your files stay in %s" % WORK)
+    finally:
+        httpd.server_close()
+
+
+# --------------------------------------------------------------------------------------------- setup / update
+
+SAMPLE = """member_id,name,favourite_snack,status,signup_date,spend
+M001,Mochi Stripes,dumplings,active,2026-01-03,12.50
+M002,Biscuit Okafor,popcorn,lapsed,2025-11-20,
+M003,Pip Larkspur,dumplings,active,2026-02-14,40.00
+M004,Juniper Vale,mango,active,2026-03-01,7.25
+M005,Toast Moreau,popcorn,active,2026-03-09,19.99
+M006,Wren Applewhite,mango,lapsed,2025-08-30,3.10
+"""
+
+
+def setup(quiet=False):
+    for sub in ("drop-files-here", "intake", "exports", "demos"):
+        (WORK / sub).mkdir(parents=True, exist_ok=True)
+    sample = WORK / "drop-files-here" / "members.csv"
+    if not sample.exists():
+        sample.write_text(SAMPLE, "utf-8")
+    readme = WORK / "README.txt"
+    if not readme.exists():
+        readme.write_text(
+            "This is your DERPYBase workspace.\n\n"
+            "  drop-files-here/  put CSV, Excel, Parquet or JSON lines files here (members.csv is an invented sample)\n"
+            "  intake/           one folder per planned file: mapping.csv, review.md, receipts\n"
+            "  my-store          your store: every fact is a row with its origin, approval and two clocks\n"
+            "  exports/          everything you send out, each with receipt.json (read back and checked)\n"
+            "  demos/            output of `derpy demo io` and `derpy demo blend`\n\n"
+            "Type `derpy` in a terminal to open Derpy Home. Everything stays on this computer.\n"
+            "Uninstalling DERPYBase leaves this folder alone.\n", "utf-8")
+    cfg = load_config()
+    cfg.setdefault("installed_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    save_config(cfg)
+    if not quiet:
+        ok("workspace ready at %s" % WORK)
+
+
+def uninstall(everything=False):
+    if (PGDATA / "PG_VERSION").exists():
+        try:
+            pg_stop(note)
+        except Exception:
+            pass
+    bins = [Path.home() / ".local" / "bin" / "derpy"]
+    if os.environ.get("DERPY_BIN"):
+        bins.append(Path(os.environ["DERPY_BIN"]) / "derpy")
+    for b in bins:
+        if b.exists() and "DERPYBase" in b.read_text("utf-8", "replace"):
+            b.unlink()
+            ok("removed %s" % b)
+    if WINDOWS:
+        subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "$p=[Environment]::GetEnvironmentVariable('Path','User');"
+                        "$n=($p -split ';' | Where-Object { $_ -and $_ -notlike '*DERPYBase*' }) -join ';';"
+                        "[Environment]::SetEnvironmentVariable('Path',$n,'User')"], check=False)
+        for lnk in (Path(os.environ.get("APPDATA", "")) / "Microsoft/Windows/Start Menu/Programs/DERPYBase.lnk",
+                    Path.home() / "Desktop" / "DERPYBase.lnk", Path.home() / "OneDrive" / "Desktop" / "DERPYBase.lnk"):
+            if lnk.exists():
+                lnk.unlink()
+    for rc in (".zshrc", ".bashrc", ".bash_profile", ".profile"):      # the PATH line install.sh added, if any
+        f = Path.home() / rc
+        try:
+            text = f.read_text("utf-8")
+        except OSError:
+            continue
+        cleaned = re.sub(r"\n# DERPYBase\nexport PATH=\"[^\n]*\"\n", "\n", text)
+        if cleaned != text:
+            f.write_text(cleaned, "utf-8")
+            ok("removed the PATH line from ~/%s" % rc)
+    mac = Path.home() / "Applications" / "DERPYBase.command"
+    if mac.exists() and "DERPYBase" in mac.read_text("utf-8", "replace"):
+        mac.unlink()
+    desktop = Path.home() / ".local/share/applications/derpybase.desktop"
+    if desktop.exists():
+        desktop.unlink()
+    if everything and WORK.exists():
+        shutil.rmtree(WORK)
+        ok("removed your workspace %s" % WORK)
+    if not MARKER.exists():
+        bad("%s has no installer marker, so derpy won't delete it. Remove it yourself if it's DERPYBase's" % HOME)
+        return
+    # The running interpreter lives inside HOME, so on Windows the folder is removed after we exit.
+    # (ping waits even without a console; timeout doesn't.)
+    if WINDOWS:
+        # Two tries, from a folder outside HOME, in case something inside is still closing.
+        rm = 'rmdir /s /q "%s"' % HOME
+        # One string, so the quotes reach cmd as written (a list would have them backslash-escaped).
+        subprocess.Popen('cmd /c "ping -n 3 127.0.0.1 >nul & %s & ping -n 3 127.0.0.1 >nul & if exist "%s" %s"'
+                         % (rm, HOME, rm), cwd=os.environ.get("SystemRoot") or "C:\\",
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    else:
+        shutil.rmtree(HOME, ignore_errors=True)
+    ok("removed DERPYBase from %s" % HOME)
+    if not everything:
+        note("your workspace (and your Postgres data, if any) is still at %s; "
+             "derpy uninstall --everything removes it too" % WORK)
+    say("  {o}the tiger waves goodbye{x} (=^･ω･^)ﾉ")
+
+
+def find_uv():
+    for c in (HOME / "bin" / ("uv.exe" if WINDOWS else "uv"),):
+        if c.exists():
+            return str(c)
+    return shutil.which("uv")
+
+
+def add_steps(option):
+    """Install one more option into DERPYBase's own Python, after the same licence check as the installer."""
+    sys.path.insert(0, str(HERE))
+    import extras as ex
+    opts = ex.options()
+    if option not in opts:
+        raise ValueError("options: %s" % ", ".join(opts))
+    problems = ex.check(opts[option])
+    if problems:
+        raise ValueError("licence check: " + "; ".join(problems))
+    uv = find_uv()
+    pkgs = [r["pip"] for r in opts[option]]
+    if uv:
+        install = [uv, "pip", "install", "--python", sys.executable] + pkgs
+    else:
+        install = [sys.executable, "-m", "pip", "install"] + pkgs
+    steps = [("install %s (%s), each licence-cleared" % (option, ", ".join(pkgs)), install, HOME),
+             ("check every installed licence, dependencies included",
+              [sys.executable, str(HERE / "extras.py"), "--scan"], HOME)]
+    return steps
+
+
+def record_extra(option):
+    cfg = load_config()
+    cfg["extras"] = sorted(set(cfg.get("extras", [])) | {option})
+    save_config(cfg)
+
+
+def update():
+    cfg = load_config()
+    installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
+    ref = cfg.get("ref") or "master"
+    if not re.match(r"^[A-Za-z0-9._/-]+$", ref):      # "local copy": a zip or folder install updates from master
+        ref = "master"
+    say("  updating DERPYBase from %s ..." % ref)
+    if WINDOWS:
+        cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(installer), "-Ref", ref, "-Yes",
+               "-NoOpen"]
+    else:
+        cmd = ["sh", str(installer), "--ref", ref, "--yes", "--no-open"]
+    extras = cfg.get("extras", [])
+    if "everything" not in extras:
+        cmd.append("-Core" if WINDOWS else "--core")
+    if "postgres" in extras:
+        cmd += ["-With", "postgres"] if WINDOWS else ["--with", "postgres"]
+    elif not WINDOWS:
+        cmd.append("--no-postgres")
+    else:
+        cmd.append("-NoPostgres")
+    if (PGDATA / "PG_VERSION").exists():
+        pg_stop(note)                   # the binaries are about to be replaced
+    return subprocess.call(cmd)
+
+
+# --------------------------------------------------------------------------------------------- CLI
+
+def _job_cli(steps, title):
+    say("{b}%s{x}" % title)
+    for i, (label, argv, cwd) in enumerate(steps, 1):
+        step("%d." % i, label)
+        rc = run_cli(argv, cwd)
+        if rc != 0:
+            bad("stopped at step %d (exit %d)" % (i, rc))
+            return rc
+        ok("done")
+    return 0
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    cmd = argv.pop(0) if argv else "home"
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    if cmd in ("-V", "--version", "version"):
+        cfg = load_config()
+        print("derpy %s · DERPYBase %s%s" % (VERSION, cfg.get("ref", "local copy"),
+                                             " @ " + cfg["commit"][:7] if cfg.get("commit") else ""))
+        return 0
+    if cmd == "home":
+        setup(quiet=True)
+        port = int(os.environ.get("DERPY_PORT", "8765"))
+        serve(port, "--no-open" not in argv)
+        return 0
+    if cmd == "setup":
+        setup()
+        return 0
+    if cmd == "list":
+        for t in tools():
+            say("  {o}%-13s{x} %-32s {d}%s%s{x}" % (t["key"], t["title"], t["page"], "  (rebuild)" if t["rebuild"] else ""))
+        return 0
+    if cmd == "open":
+        if not argv:
+            raise SystemExit("derpy open TOOL (derpy list shows them)")
+        p = REPO / tool(argv[0])["page"]
+        ok("opening %s" % p)
+        if not open_path(p):
+            note("open this file in your browser: %s" % p)
+        return 0
+    if cmd == "rebuild":
+        t = tool(argv[0] if argv else "")
+        if not t["rebuild"]:
+            raise SystemExit("%s is prebuilt; nothing to rebuild" % t["title"])
+        s = REPO / t["rebuild"]
+        return _job_cli([("rebuild %s from rows" % t["title"], [sys.executable, str(s)], s.parent)], "Rebuild")
+    if cmd == "bring-in":
+        if not argv:
+            raise SystemExit("derpy bring-in FILE")
+        src = Path(argv[0]).expanduser().resolve()
+        if not src.exists() and not re.match(r"^[a-z]+:", argv[0]):
+            raise SystemExit("no file %s" % src)
+        setup(quiet=True)
+        d = intake_dir(src.name)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "source.txt").write_text(str(src), "utf-8")
+        rc = _job_cli(plan_steps(src), "Bring in %s" % src.name)
+        if rc == 0:
+            print()
+            print((d / "review.md").read_text("utf-8"))
+            say("  next: {o}derpy approve %s{x} (every column) or {o}derpy approve %s STREAM.COLUMN --meaning \"...\"{x}"
+                % (d.name, d.name))
+        return rc
+    if cmd == "approve":
+        if not argv:
+            raise SystemExit("derpy approve NAME [STREAM.COLUMN] [--meaning M]")
+        name = argv.pop(0)
+        plan = read_plan(name)
+        a = {}
+        while argv and argv[0].startswith("--") is False:
+            a["target"] = argv.pop(0)
+        while argv:
+            flag = argv.pop(0).lstrip("-").replace("-", "_")
+            a[flag] = argv.pop(0) if argv else ""
+        if "target" in a:
+            approvals = [a]
+        else:
+            streams = sorted({r["stream"] for r in plan["rows"]})
+            approvals = [dict(a, target=s) for s in streams]
+        rc = _job_cli(approve_steps(name, approvals), "Approve")
+        if rc == 0:
+            say("  next: {o}derpy load %s{x}" % name)
+        return rc
+    if cmd == "load":
+        name = argv[0] if argv else ""
+        rc = _job_cli(load_steps(name), "Load %s" % name)
+        if rc == 0:
+            say("  next: {o}derpy send-out xlsx{x} (or csv, parquet, sqlite, postgres)")
+        return rc
+    if cmd == "send-out":
+        out, steps = export_steps(argv[0] if argv else "")
+        rc = _job_cli(steps, "Send out")
+        if rc == 0:
+            keep_latest(out, argv[0])
+            ok("files in %s (and a copy in exports/latest-%s)" % (out, argv[0]))
+        return rc
+    if cmd == "studio":
+        try:
+            steps = studio_steps()
+        except ValueError as e:
+            raise SystemExit(str(e))
+        rc = _job_cli(steps, "Studio on your data")
+        if rc == 0:
+            ok("page: %s" % STUDIO_OUT)
+            if not open_url(STUDIO_OUT.as_uri()):
+                note("open that file in your browser")
+        return rc
+    if cmd == "demo":
+        out, steps = demo_steps(argv[0] if argv else "")
+        out.mkdir(parents=True, exist_ok=True)
+        rc = _job_cli(steps, "Demo")
+        if rc == 0:
+            ok("everything it wrote is in %s" % out)
+        return rc
+    if cmd == "postgres":
+        action = argv[0] if argv else "status"
+        if action == "start":
+            url = pg_start(note)
+            ok("running: %s" % re.sub(r":[^:@/]+@", ":•••@", url))
+        elif action == "stop":
+            pg_stop(note)
+        elif action == "url":
+            print(pg_url(required=True))
+        else:
+            cfg = load_config()
+            if not pg_bin_dir():
+                note("PostgreSQL isn't installed (it's an install option)")
+            elif not cfg.get("postgres"):
+                note("installed, never started: derpy postgres start")
+            else:
+                (ok if pg_running(cfg) else bad)("127.0.0.1:%d %s" % (cfg["postgres"]["port"],
+                                                                    "running" if pg_running(cfg) else "stopped"))
+        return 0
+    if cmd == "doctor":
+        say(TIGER)
+        worst = 0
+        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server")
+        for c in doctor_checks():
+            if c["ok"]:
+                ok("%-16s %s" % (c["name"], c["detail"]))
+            elif c["name"] in optional:
+                say("  {y}○{x} %-16s %s" % (c["name"], c["detail"]))
+            else:
+                bad("%-16s %s" % (c["name"], c["detail"]))
+            if not c["ok"] and c["fix"]:
+                note("    → " + c["fix"])
+                worst = max(worst, 0 if c["name"] in optional else 1)
+        return worst
+    if cmd == "update":
+        return update()
+    if cmd == "add":
+        option = argv[0] if argv else ""
+        rc = _job_cli(add_steps(option), "Add %s" % option)
+        if rc == 0:
+            record_extra(option)
+            ok("added %s" % option)
+        return rc
+    if cmd == "uninstall":
+        uninstall("--everything" in argv)
+        return 0
+    print(__doc__)
+    say("{r}derpy: unknown command %r{x}" % cmd)
+    return 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, RuntimeError) as e:
+        say("{r}derpy:{x} %s" % e)
+        sys.exit(1)

@@ -1,6 +1,6 @@
-# Every row, drawn as itself: an end-to-end pass on a data-made UX (draft)
+# Every row, drawn as itself: an end-to-end pass on a data-made UX
 
-**Status:** DRAFT, proposed, not reviewed by the team. Built by a Claude session on 2026-12-02 in a Claude Code cloud container, not the team's sandbox. Stacked on the hourglass draft (PR 12, [doc 17](17-the-whole-architecture.md)), which carries the staging and curation draft (PR 10, [doc 16](16-studio-the-whole-road.md)).
+**Status:** built, on `master`, as the Every row tab of the pipeline page. Written by a Claude session on 2026-12-02 in a Claude Code cloud container and checked by two fresh-context reviewers (below); not reviewed by another model family. It builds on the hourglass ([doc 17](17-the-whole-architecture.md)) and the staging and curation page ([doc 16](16-studio-the-whole-road.md)).
 
 Our human asked for another full pass over the whole UX, end to end, to see how much more of it can be a dynamic, data-driven visualization that uses the elegance underneath the system. This doc has two parts: what this draft builds (a new **Every row** tab on the pipeline page), and an audit of every surface with what's next.
 

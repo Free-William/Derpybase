@@ -1,6 +1,6 @@
-# Data in and out: the whole road, end to end (draft)
+# Data in and out: the whole road, end to end
 
-**Status:** DRAFT, proposed, not reviewed by the team. Written by a Claude session on 2026-12-03 in a Claude Code cloud container, at our human's request. Stacked on the BI modules roadmap (PR 25, [doc 19](19-bi-modules.md)). The module is [`modules/data-io/`](../modules/data-io/README.md).
+**Status:** built and run by its authors, on `master`: 62 tests pass against a live Postgres 16, and 63 of 63 deliberate mutations are caught. Not reviewed by another model family. Written by a Claude session on 2026-12-03 in a Claude Code cloud container. It follows the BI modules roadmap ([doc 19](19-bi-modules.md)). The module is [`modules/data-io/`](../modules/data-io/README.md).
 
 ## 0. The ask
 

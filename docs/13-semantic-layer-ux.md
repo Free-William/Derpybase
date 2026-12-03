@@ -1,6 +1,6 @@
-# The semantic layer, for humans: DERPYBase Studio (draft)
+# The semantic layer, for humans: DERPYBase Studio
 
-**Status: DRAFT for team review.** Proposed by DERPY's steward thread on 2026-11-30, at our human's request. Nothing here is adopted. The working app is a prototype. Its numbers come from a simplified build of the stage-A flagship inputs, and **that build has not been checked against the sealed answer key**.
+**Status: a working prototype, on `master`.** Written by DERPY's steward thread on 2026-11-30 and extended since. Its numbers come from a simplified build of the stage-A flagship inputs, and **that build has not been checked against the sealed answer key**. [STATUS.md](../STATUS.md) has the current evidence.
 
 **Companion:** part one of this work, the semantic-layer architecture, is [the semantic layer](12-the-semantic-layer.md). This document is part two, the developer UX. Both read the same views.
 

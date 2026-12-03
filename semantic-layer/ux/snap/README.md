@@ -41,6 +41,22 @@ When a snap rules out the chosen view (a donut once there are two dimensions, sa
 
 The wiring lane (store entities and their relationship lines) starts folded away under snap pieces, because the teeth and the plate already show the joins. **Wiring lines** brings it back, and the classic shelves keep it on.
 
+## Parameters and hierarchy stacks (`links.js`)
+
+![Parameter pieces and hierarchy stacks](../../../docs/images/studio-links.gif)
+
+Two more piece kinds, both drawn from what the store already says.
+
+**Parameters: a value you pick once, wired into every piece that uses it.** "Medicare Advantage only" is a filter with its value baked in (`[Payer] = "HW"`). With it on the board, the **with** rail offers to pop that value out. You get a **◆ Payer pick** piece, set to Heronwood, and the filter becomes **Payer = ◆ Payer pick**, with a filled ◆ socket and a wire back to the parameter. The numbers don't move, and a test checks that. Then the parameter plugs into more pieces: a **PMPM, ◆ payer** calculation sits beside the all-payer PMPM, and any sheet you pin keeps the link. Change the pick once and the filter, the calculation and every pinned sheet follow. A pulse runs down each wire, so you can see what moved. The dashboard shows the same control above its tiles. Taking the parameter out takes the pieces it drives with it, and one undo brings them all back.
+
+Nothing is computed a new way. The linked filter is one more `FILT` entry, and the calculation is a ratio of two linked sums in `MEAS`, run by the same engine. They read the parameter's value when the query runs, which is why a pinned sheet follows. A filter with its value baked in doesn't follow, and a known-bad test checks that.
+
+**Hierarchy stacks: drill as stacking and unstacking.** The declared roll-ups in the metadata rows are Year › Month, Specialty › Provider, Payer › Settlement rule, and Payer › Plan (still proposed). They stack dimension pieces: a child sits under its parent, joined by an elbow. The elbow is dashed, with a "proposed" tag, while the roll-up isn't approved. Each level keeps its own sockets, so you can see reach narrow as you drill. Payer reaches all four facts, Plan only Members and Claims, and the stack says "reaches 2 of 4". A stack offers **▾ child** to drill down, **▴ roll up** to take the deepest level off, and **▴ parent** on a lone child. A level the view's measures can't reach is locked (🔒). Pressing it gives the same refusal, with the same fix, as dropping that piece. For example, Settlement rule has no member months, so it can't sit under PMPM.
+
+Snowflaked levels come from different tables (Specialty and Provider come from `providers.csv`). The elbow's tooltip names each joint's source. Nested attributes on the tall side (the member attribute index behind the key set) are the next step for the same shape. They would stack under Member as levels of any depth, each with sockets read the same way.
+
+**Native modes stay honest.** Under Tableau native, the parameter is a parameter control. Under Power BI native, it's labelled as what Power BI would build: a slicer on a disconnected table, with `SELECTEDVALUE` in each measure, because Power BI has no text parameter. Stacks become the tools' own + and − drill on the pill. Both tools drill natively, so the support table marks `hier_drill` as native. The per-level reach check (locks and "reaches 2 of 4") is marked as drawn by DERPYBase in both, because neither tool tells you before you drill that a level can't be reached.
+
 ## What it doesn't touch
 
 Nothing here computes a number. The store, the browser planner, the refusals, and the chart engine are unchanged. `snap.js` runs after `app.html`'s script and wraps four of its functions: `renderBuild` (it draws the plate, the chart piece and "fits next" after each render), `chipHTML` (it adds the teeth and keyboard attributes), `addToCanvas` (it adds the fit check), and `renderAll` (it follows the fidelity setting). With classic shelves on, all four behave exactly as before. `embed.py` puts both files into `studio.html`. In `app.html` the change is the shelf headings, a guard on the old shelf drop handlers, and two placeholders.
@@ -49,7 +65,10 @@ Nothing here computes a number. The store, the browser planner, the refusals, an
 
 - `node test_snap.js [studio.html]`: 60 checks in Chromium on the real draft store, with real drag and drop. They cover the picture against the rule for every measure and dimension pair, a known-bad faked socket, a drop at the right index, refusals that leave the board unchanged and offer the fix, the swap, a retired field's successor, double-click, the keyboard, reordering and dragging off the board, "fits next", the chart piece, the replay giving back the same sentence, and the classic shelves round trip.
 - `node mutations.js [studio.html]`: breaks one rule at a time in a copy of the page (every piece fits, teeth drawn by hand, no swap offered, the replay loses the chart, Delete does nothing, double-click skips the check, a drop lands at the end, the plate never locks). It also covers the review fixes: pieces swallowing their × button's keys, sentence reading order, the replay's undo step, Stop, and the plate's fix for a clashing board. Every mutation must be caught. Today 13 of 13 are caught.
-- `python ../test_studio_snap.py` runs both.
+- `node test_links.js [studio.html]`: 37 checks for parameters and stacks. They cover popping a baked value out with the same numbers, one pick driving the linked filter, the linked calculation (by payer and by month), and two pinned sheets, plus a known-bad baked filter that must not follow. They also check one wire per driven piece; undo, take-out and add-brings-its-parameter; the replay; stacks from the declared roll-ups with each level's own sockets; the locked drill refused with the board unchanged; roll up and roll-up-to; the keyboard inside a stack; and native Tableau and Power BI.
+- `node mutations_links.js [studio.html]`: 13 mutations of those rules. Every one must be caught.
+- `python ../test_studio_snap.py` runs all four.
+- `../record/record_links.js` records the parameters and stacks GIF.
 - `../record/record_snap.js` records the GIF above from the real page. The screencast can't see the operating system's drag image, so the recorder fires the browser's own drag events and draws the held piece itself.
 
 ## Reviews

@@ -267,7 +267,7 @@ function over(e){
   if (at.i===D.idx && gap) return;
   D.idx = at.i;
   if (!gap){ gap = document.createElement('span'); gap.className = 'gap'; }
-  chips.insertBefore(gap, at.before || chips.querySelector(':scope > .snapnext'));
+  if (at.before) at.before.before(gap); else chips.insertBefore(gap, chips.querySelector(':scope > .snapnext')); // a piece may sit inside a hierarchy stack
   chips.querySelector(':scope > .hint') && (chips.querySelector(':scope > .hint').style.display = 'none');
   requestAnimationFrame(() => gap && gap.classList.add('open'));
 }
@@ -412,24 +412,27 @@ async function replay(){
   if (!SNAP.on) return; SNAP.busy = true; SNAP.stop = false;
   const btn = $('#snapreplay'); btn && (btn.textContent = '\u25a0 Stop', btn.setAttribute('aria-pressed', 'true'));
   const saved = {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, sel:state.sel};
+  const X = SNAP.extras || [], xs = X.map(x => x.save()); // other piece kinds (parameters) replay after the sentence's rails
   board.classList.add('busy'); board.setAttribute('aria-busy', 'true'); HIST.restoring = true; // the replay is one step for undo, not one per piece
   try {
-    state.rows = []; state.vals = []; state.filters = []; state.viz = 'table'; renderAll(); say('Building the sentence from empty.');
+    state.rows = []; state.vals = []; state.filters = []; state.viz = 'table'; X.forEach(x => x.clear()); renderAll(); say('Building the sentence from empty.');
     await wait(450);
     for (const [sh, ids] of [['vals', saved.vals], ['rows', saved.rows], ['filters', saved.filters]]){
       for (const id of ids){ if (SNAP.stop) throw new Error('stopped'); await fly(id); state[sh].push(id); state.sel = id; SNAP.fresh = id; renderAll(); tick(true); await wait(330); }
     }
+    for (let i = 0; i < X.length; i++){ if (SNAP.stop) throw new Error('stopped'); await X[i].play(xs[i], {wait, stopped: () => SNAP.stop}); }
     if (SNAP.stop) throw new Error('stopped');
     if (saved.viz!=='table'){ await wait(150); state.viz = saved.viz; state.vzReplay = true; SNAP.fresh = '__viz'; renderAll(); tick(true); }
     state.sel = saved.sel;
     say(`Done. ${sentence()}`);
-  } catch (err) { Object.assign(state, saved); renderAll(); say(`Stopped. ${sentence()}`); }
+  } catch (err) { Object.assign(state, saved); X.forEach((x, i) => x.restore(xs[i])); renderAll(); say(`Stopped. ${sentence()}`); }
   finally {
     HIST.restoring = false; board.classList.remove('busy'); board.removeAttribute('aria-busy');
     SNAP.busy = false; SNAP.stop = false; btn && (btn.textContent = '\u25b6 Snap it together', btn.setAttribute('aria-pressed', 'false')); renderBuild();
   }
 }
 SNAP.replay = replay;
+Object.assign(SNAP, {say, tick, nameOf, home, kindOf, reduced, plainWhy});
 
 // ------------------------------------------------------------ on or off: classic shelves for anyone who wants them, and for native-tool fidelity
 const tools = document.createElement('span'); tools.className = 'snaptools';

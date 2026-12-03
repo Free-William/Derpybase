@@ -213,5 +213,8 @@ Write-Host "  derpy help       every command"
 Write-Host "  Or double-click DERPYBase on your desktop." -ForegroundColor DarkGray
 
 if (-not $NoOpen -and -not $env:CI) {
-  if (Ask "Open Derpy Home now?" $true) { & (Join-Path $Bin "derpy.cmd") home }
+  if (Ask "Open Derpy Home now?" $true) {
+    Write-Host ""; Write-Host "  This window will keep Derpy Home running. Leave it open while you use it; close it when you're done." -ForegroundColor White
+    & (Join-Path $Bin "derpy.cmd") home
+  }
 }

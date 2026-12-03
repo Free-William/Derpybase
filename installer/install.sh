@@ -258,6 +258,7 @@ EOF
 if [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
   if ask "Open Derpy Home now?" y; then
     say ""
+    say "  ${B}This window will keep Derpy Home running.${X} Leave it open while you use it; close it when you're done."
     if (: </dev/tty) 2>/dev/null; then exec "$BIN/derpy" home </dev/tty; else exec "$BIN/derpy" home; fi
   fi
 fi

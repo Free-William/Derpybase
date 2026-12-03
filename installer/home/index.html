@@ -280,7 +280,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
       </div>
     </div>
     <div class="card store-card" id="storeCard">
-      <div class="sh" style="margin:0 0 6px"><h2 style="font-size:19px">Send your store out</h2><p id="storeNote">Bring in a file first. Then everything you approved can go to the tools your team uses.</p></div>
+      <div class="sh" style="margin:0 0 6px"><h2 style="font-size:19px" id="storeTitle">Send your store out</h2><p id="storeNote">Bring in a file first. Then everything you approved can go to the tools your team uses.</p></div>
       <div class="outs" id="outs"></div><div id="receipts"></div>
     </div>
   </section>
@@ -457,11 +457,11 @@ function renderQuest() {
 
 /* ---------- badges ---------- */
 const BADGES = [['explorer','🧭','Opened a page'],['planner','🗺️','Planned a file'],['gate','🚪','Got rows through the gate'],
-  ['holder','✋','Spotted a held cell'],['readback','🔁','Export read back, same totals'],['builder','🏗️','Rebuilt a page from rows'],['elephant','🐘','Started Postgres'],['tableau','📊','Built a Tableau workbook'],['road','🛣️','Ran the whole road']];
+  ['holder','✋','Spotted a held cell'],['readback','🔁','Export read back, same totals'],['builder','🏗️','Rebuilt a page from rows'],['elephant','🐘','Started Postgres'],['tableau','📊','Built a Tableau workbook'],['road','🛣️','Ran the whole road'],['studio','✨','Saw your data in Studio']];
 function got(id, quiet) { if (HAVE.has(id)) return;
   HAVE.add(id); api('/api/badge', {id}).catch(() => {}); renderBadges(); if (!quiet) { const b = BADGES.find(x => x[0] === id); toast(`${b[1]} Badge: ${b[2]}`); confetti(); }
   if (S) renderQuest(); }
-function renderBadges() { $('#badges').innerHTML = BADGES.map(([id, em, label]) => `<div class="badge ${HAVE.has(id) ? 'got' : ''}"><span class="em">${em}</span>${label}</div>`).join(''); }
+function renderBadges() { $('#badges').innerHTML = BADGES.filter(([id]) => id !== 'studio' || (S && S.studio && S.studio.available) || HAVE.has(id)).map(([id, em, label]) => `<div class="badge ${HAVE.has(id) ? 'got' : ''}"><span class="em">${em}</span>${label}</div>`).join(''); }
 
 /* ---------- bring in ---------- */
 const drop = $('#drop'), fileIn = $('#file');
@@ -540,10 +540,17 @@ const HOLD_WORDS = {'HOLD-BLANK': 'a blank', 'HOLD-UNKNOWN-CODE': 'a code not se
 function renderOuts() {
   const el = $('#outs'); if (!el) return;
   $('#storeNote').textContent = S.store ? 'Everything you approved, with its meanings. Each export is read back and its totals compared with your store.' : 'Bring in a file first. Then everything you approved can go to the tools your team uses.';
+  $('#storeTitle').textContent = S.store && S.studio && S.studio.available ? 'See your store, or send it out' : 'Send your store out';
   if (!S.store) { el.innerHTML = ''; return; }
   const f = S.formats; const pg = S.postgres.running || S.postgres.external;
-  el.innerHTML = Object.entries(f).map(([k, v]) => `<button class="btn" data-out="${k}" ${v.ready ? '' : 'disabled title="Comes with the data tools: derpy add everything"'}>${{xlsx:'📗',csv:'🧾',parquet:'🪵',sqlite:'🗄️'}[k] || ''} ${esc({csv: 'CSV (with a meanings file)'}[k] || v.label)}</button>`).join('')
+  el.innerHTML = (S.studio && S.studio.available ? `<button class="btn tiger" id="seeStudio" title="Your fields, their meanings, charts, and a box for plain-words questions">✨ See your data in Studio</button>` : '') + Object.entries(f).map(([k, v]) => `<button class="btn" data-out="${k}" ${v.ready ? '' : 'disabled title="Comes with the data tools: derpy add everything"'}>${{xlsx:'📗',csv:'🧾',parquet:'🪵',sqlite:'🗄️'}[k] || ''} ${esc({csv: 'CSV (with a meanings file)'}[k] || v.label)}</button>`).join('')
     + `<button class="btn" data-out="postgres" ${pg ? '' : 'disabled title="Start your Postgres first"'}>🐘 Postgres</button>`;
+  const ss = $('#seeStudio'); if (ss) ss.onclick = async () => {
+    const w = window.open('about:blank', '_blank');      // opened now, so a popup blocker lets it through
+    const j = await run('/api/studio', {}).catch(e => { if (w) w.close(); throw e; });
+    if (j.state === 'done') { if (w) { w.opener = null; w.location = j.result.url; } else location.href = j.result.url; got('studio');
+      speak('That page only reads your store. Try asking it something in plain words!', 6000); }
+    else if (w) w.close(); };
   el.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => {
     const j = await run('/api/export', {format: b.dataset.out}); if (j.state === 'done') { await refresh(); showReceipt(j.result); got('readback'); } });
 }

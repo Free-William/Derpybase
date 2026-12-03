@@ -26,7 +26,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-TMP = Path(tempfile.mkdtemp(prefix="derpy-test-"))
+# An ordinary folder, as a person's workspace is. tempfile.mkdtemp() on Windows makes one only its owner can
+# open, and PostgreSQL there drops administrator rights before it reads its files, so it couldn't get in.
+TMP = Path(tempfile.gettempdir()) / ("derpy-test-" + os.urandom(6).hex())
+TMP.mkdir()
 os.environ["DERPY_HOME"] = str(TMP / "home")
 os.environ["DERPY_WORK"] = str(TMP / "work")
 os.environ["DERPY_NO_BROWSER"] = "1"

@@ -1470,8 +1470,9 @@ function objHTML(f, depth){
 function sparkHTML(id){
   const key = state.cutoff+'|'+id; if (sparkHTML.cache[key] !== undefined) return sparkHTML.cache[key];
   const ser = monthlySeries(id); let h = '';
-  if (ser && ser.length){ const mx = Math.max(...ser.map(x => Math.abs(x[1])), 1e-9), w = 44/ser.length;
-    h = `<svg class="spark" width="44" height="14" role="img" aria-label="by month"><title>${esc(FB[id].name)} by month at ${state.cutoff}; grey months are still incomplete</title>${ser.map(([mo,v],i) => `<rect x="${(i*w).toFixed(1)}" y="${(14-Math.max(1,13*Math.abs(v)/mx)).toFixed(1)}" width="${Math.max(1,w-.6).toFixed(1)}" height="${Math.max(1,13*Math.abs(v)/mx).toFixed(1)}" fill="${maturityOf(mo)==='mature' ? '#4b3fd1' : '#c4c4d0'}"/>`).join('')}</svg>`; }
+  if (ser && ser.length){ // bars rise from a zero line and fall below it, so a negative month never reads as a big positive one
+    const hi = Math.max(0, ...ser.map(x => x[1])), lo = Math.min(0, ...ser.map(x => x[1])), span = (hi-lo) || 1e-9, w = 44/ser.length, y0 = 13*hi/span + .5;
+    h = `<svg class="spark" width="44" height="14" role="img" aria-label="by month"><title>${esc(FB[id].name)} by month at ${state.cutoff}; grey months are still incomplete${lo<0?'; bars below the line are negative months':''}</title>${ser.map(([mo,v],i) => { const bh = Math.max(1, 13*Math.abs(v)/span); return `<rect x="${(i*w).toFixed(1)}" y="${(v<0 ? y0 : y0-bh).toFixed(1)}" width="${Math.max(1,w-.6).toFixed(1)}" height="${bh.toFixed(1)}" fill="${maturityOf(mo)==='mature' ? '#4b3fd1' : '#c4c4d0'}"/>`; }).join('')}${lo<0 ? `<path class="zero" d="M0,${y0.toFixed(1)}h44" stroke="#7d7d8a" stroke-width=".5"/>` : ''}</svg>`; }
   return sparkHTML.cache[key] = h;
 }
 sparkHTML.cache = {};
@@ -2275,14 +2276,14 @@ function renderGraph(){
     const x1 = a[0]+75, y1 = a[1], x2 = b[0]-75, y2 = b[1];
     const [sx, ex] = x1 < x2 ? [x1, x2] : [a[0]-75, b[0]+75];
     const st = relStats(r), fan = st ? (st.min===st.max ? `exactly ${st.min}` : `${st.min} to ${fmtN.format(st.max)}, median ${st.med}`) : '';
-    const measured = st ? `\nMeasured at ${state.cutoff}: ${fmtN.format(st.rows)} rows travel this join. ${fmtN.format(st.keys)} ${ENT[r.from]?.name.toLowerCase()} keys, each with ${fan} rows.${st.missing ? ` ${st.missing} rows carry no key.` : ' Every row carries its key.'}` : '';
-    s += `<g class="edge${hi?' hi':''}" data-from="${r.from}" data-to="${r.to}"><path d="M${sx},${y1} C${(sx+ex)/2},${y1} ${(sx+ex)/2},${y2} ${ex},${y2}" fill="none" stroke="${col}" stroke-width="${st ? (1+2.6*Math.sqrt(st.rows/relMax)).toFixed(2) : r.kind==='join'?1.6:1.3}" ${dash} opacity=".8"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}\n${(r.keys||[]).join(', ')}\n${r.cardinality}${r.role?' · '+r.role:''}${r.inactive?' · inactive (role-playing)':''}\n${r.approval}${measured}`)}</title></path>`;
+    const measured = st ? `\nMeasured at ${state.cutoff}: ${fmtN.format(st.rows)} rows travel this join. ${fmtN.format(st.keys)} ${ENT[r.from]?.name.toLowerCase()} keys, each with ${fan} rows.${st.missing ? ` ${st.missing} rows carry no key.` : ' Every row has a key value.'}` : '';
+    s += `<g class="edge${hi?' hi':''}" data-from="${r.from}" data-to="${r.to}"><path d="M${sx},${y1} C${(sx+ex)/2},${y1} ${(sx+ex)/2},${y2} ${ex},${y2}" fill="none" stroke="${col}" stroke-width="${st ? (1+3.4*st.rows/relMax).toFixed(2) : r.kind==='join'?1.6:1.3}" ${dash} opacity=".8"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}\n${(r.keys||[]).join(', ')}\n${r.cardinality}${r.role?' · '+r.role:''}${r.inactive?' · inactive (role-playing)':''}\n${r.approval}${measured}`)}</title></path>`;
     if (st){ // put the glyph on its own line, at the first spot along it that is clear of boxes and of other glyphs
       const at = t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, y1 + (y2-y1)*(3*t*t*u + t*t*t)]; };
       const clear = ([x,y]) => !placed.some(([px,py,pw,ph]) => Math.abs(px-x) < pw+31 && Math.abs(py-y) < ph+11);
       const [gx, gy] = [.5,.4,.6,.3,.7,.22,.78,.15,.85].map(at).find(clear) || at(.5), bm = Math.max(...st.bins);
       placed.push([gx, gy, 29, 9]);
-      s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}\nBars: how many keys fan out to few rows (left) or many (right).`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="33" y="12.5">1:${st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
+      s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}${st.keys>=10?'\nBars: how many keys fan out to few rows (left) or many (right).':''}`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.keys<10 ? '' : st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="${st.keys<10?8:33}" y="12.5">${st.keys<10?'~'+st.med+'/key':'~'+st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
     if (r.cardinality==='1:N'){ const d = ex > sx ? -1 : 1; s += `<path d="M${ex+d*10},${y2-5} L${ex},${y2} L${ex+d*10},${y2+5}" stroke="${col}" fill="none" stroke-width="1.3"/><path d="M${sx-d*7},${y1-5} L${sx-d*7},${y1+5}" stroke="${col}" stroke-width="1.5"/>`; }
     s += '</g>';
   });
@@ -2295,7 +2296,7 @@ function renderGraph(){
       fam.map((x2,i)=>`<rect x="0" y="${i*40/fam.length}" width="5" height="${40/fam.length}" fill="${SRC_COL[x2]}"/>`).join('') +
       `<text x="12" y="17">${esc(E.name.length>22?E.name.slice(0,21)+'…':E.name)}</text><text x="12" y="31" class="gg">${esc(E.grain)}${E.form?' · '+E.form.replace('_',' '):''}</text></g>`;
   });
-  s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. <b>Each join is measured on its own rows at this cutoff:</b> the line's width is how many rows travel it, and the small chart on it shows how each key fans out, with the median as 1:n and a coral dot where rows carry no key. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
+  s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. <b>Each join is measured on its own rows at this cutoff:</b> the line's width is how many rows travel it, and the small chart on it shows how each key fans out, with the median rows per key (~n; no chart under ten keys) and a coral dot where rows carry no key. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
   $('#mapbody').innerHTML = s;
   $$('#gsvg .gnode').forEach(g => {
     g.addEventListener('mouseenter', () => { const e = g.dataset.ent; const svg = $('#gsvg'); svg.classList.add('dim');

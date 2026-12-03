@@ -778,6 +778,16 @@ line.dv-seg.dv-in{animation-name:dvFade}
 .vcard[aria-disabled="true"] .vns{opacity:.6}
 .vcard .vns{flex:0 0 auto}.vcard .vn{overflow:visible;text-overflow:clip;flex:0 0 auto;max-width:none;width:auto}
 
+/* once a view is chosen the gallery folds to one line of chips, so the chart starts on screen */
+.vpick.compact{gap:8px;padding:4px 2px 6px}
+.vpick.compact .vg{display:none}
+.vpick.compact .vrow{gap:4px}
+.vpick.compact .vgroup+.vgroup{border-left:1px solid var(--line2);padding-left:8px}
+.vizbar .vpick.compact .vcard{width:auto;flex-direction:row;padding:3px 8px;gap:5px;border-radius:999px}
+.vpick.compact .vcard .th{display:none}
+.vpick.compact .vcard .vl{max-width:none}
+.vpick.compact .vcard .sb{display:none}
+
 </style>
 </head>
 <body>
@@ -1096,6 +1106,7 @@ line.dv-seg.dv-in{animation-name:dvFade}
     if (!R.y.length) return 'needs a measure';
     if (!R.x || Array.isArray(R.x)) return 'needs one dimension along the axis, ideally a time dimension';
     if (R.extra.length) return `one dimension too many for a line (${R.extra.map(d => nameOf(F, d)).join(', ')}); facet by it instead`;
+    if (!isTime(F, R.x) && !fld(F, R.x).order) return `${nameOf(F, R.x)} has no order, so a line between its values would draw a trend that isn't there. Use Bars`;
     return null; }, score(F, R) { return R.x && isTime(F, R.x) ? 10 : 2; }});
   mk('area', {label: 'Area', group: 'Time and trend', check(F, R) {
     const l = M.line.check(F, R); if (l) return l;
@@ -3060,7 +3071,7 @@ function renderViz(Q, Q2){
   const sugId = Object.keys(VIZ_DV).find(k => VIZ_DV[k]===sug);
   const groups = []; opts.forEach(o => { const g = groups.find(x => x.g===o[4]); if (g) g.o.push(o); else groups.push({g:o[4], o:[o]}); });
   const ptool = toolOf(state.vz), natTag = k => { const id = VIZ_DV[k] || k; return ['tableau','powerbi'].map(t => { const n = DViz.native('view', id, t); return `<i class="vn vn-${n.level}" title="${esc(DViz.TOOLS[t] + ': ' + n.level + ' (' + n.note + ')')}">${t==='tableau' ? 'T' : 'PBI'}</i>`; }).join(''); };
-  $('#vizbar').innerHTML = `<div class="vtool" role="radiogroup" aria-label="Target">${TOOLS.map(([k, l, d]) => `<button role="radio" aria-checked="${ptool===k}" class="vtb${ptool===k?' on':''}" data-vztool="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}<span class="vtoolwhy">${ptool==='advanced' ? 'Every view. <i class="vn vn-native">T</i><i class="vn vn-native">PBI</i> built in, <i class="vn vn-extension">T</i> extension, <i class="vn vn-drawn">T</i> drawn by DERPYBase.' : `Only what ${esc(DViz.TOOLS[ptool])} draws itself. Result states are still shown.`}</span></div><div class="vpick" role="radiogroup" aria-label="Views of this question">${groups.map(G => `<div class="vgroup"><span class="vg">${esc(G.g)}</span><div class="vrow">${G.o.map(([k,l,ok,why,g]) => {
+  $('#vizbar').innerHTML = `<div class="vtool" role="radiogroup" aria-label="Target">${TOOLS.map(([k, l, d]) => `<button role="radio" aria-checked="${ptool===k}" class="vtb${ptool===k?' on':''}" data-vztool="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}<span class="vtoolwhy">${ptool==='advanced' ? 'Every view. <i class="vn vn-native">T</i><i class="vn vn-native">PBI</i> built in, <i class="vn vn-extension">T</i> extension, <i class="vn vn-drawn">T</i> drawn by DERPYBase.' : `Only what ${esc(DViz.TOOLS[ptool])} draws itself. Result states are still shown.`}</span><span style="flex:1"></span>${state.viz!=='table' ? `<button class="vtb" data-vzgallery aria-pressed="${!!state.vzGallery}" title="Show or hide the picture on each view card">${state.vzGallery ? 'Hide pictures' : 'Show pictures'}</button>` : ''}</div><div class="vpick${state.viz!=='table' && !state.vzGallery ? ' compact' : ''}" role="radiogroup" aria-label="Views of this question">${groups.map(G => `<div class="vgroup"><span class="vg">${esc(G.g)}</span><div class="vrow">${G.o.map(([k,l,ok,why,g]) => {
     return `<button data-viz="${k}" role="radio" aria-checked="${state.viz===k}" class="vcard${state.viz===k?' on':''}${k===sugId && ok ? ' sug' : ''}" ${ok?'':'aria-disabled="true"'} title="${esc(ok ? l + (k===sugId ? ' (suggested from what the fields mean)' : '') : l + ': ' + why)}"><span class="th">${vizThumb(Q, k, ok)}</span><span class="vl">${esc(l)}</span><span class="vns">${k==='table' ? '' : natTag(k)}</span>${k===sugId && ok ? '<span class="sb">suggested</span>' : ''}</button>`; }).join('')}</div></div>`).join('')}</div>` +
     `<div class="why">${state.viz==='table' ? 'Same query, any shape. Thumbnails are this question\'s real numbers; greyed views say why they would mislead.' : ''}${!opts.find(o => o[0]===state.viz)[2] ? '' : ''}</div>`;
   $('#vizbox').classList.toggle('on', state.viz!=='table');
@@ -4516,7 +4527,7 @@ function init(){
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); restore(e.shiftKey ? 1 : -1); }
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); restore(1); }
   });
-  $('#vizbar').addEventListener('click', e => { const tb = e.target.closest('[data-vztool]'); if (tb){ state.vz.tool = tb.dataset.vztool; renderBuild(); return; } const b = e.target.closest('[data-viz]'); if (!b) return; if (b.getAttribute('aria-disabled')==='true'){ toast(b.title); return; } state.viz = b.dataset.viz; state.vzReplay = true; renderBuild(); });
+  $('#vizbar').addEventListener('click', e => { const tb = e.target.closest('[data-vztool]'); if (tb){ state.vz.tool = tb.dataset.vztool; renderBuild(); return; } if (e.target.closest('[data-vzgallery]')){ state.vzGallery = !state.vzGallery; renderBuild(); return; } const b = e.target.closest('[data-viz]'); if (!b) return; if (b.getAttribute('aria-disabled')==='true'){ toast(b.title); return; } state.viz = b.dataset.viz; state.vzReplay = true; renderBuild(); });
   $('#vizbar').addEventListener('keydown', e => { const b = e.target.closest('[data-viz]'); if (!b || !['ArrowRight','ArrowLeft'].includes(e.key)) return; const all = $$('#vizbar [data-viz]'); const i = all.indexOf(b); const n = all[(i + (e.key==='ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); e.preventDefault(); });
   // the analytics strip: calculations, reference lines, layout, top N, sort, replay, data table, downloads
   $('#vizbox').addEventListener('change', e => { const k = e.target.dataset.vz; if (!k) return; state.vz = Object.assign({}, state.vz, {[k]: e.target.value}); renderBuild(); });

@@ -130,6 +130,15 @@ class Launcher(unittest.TestCase):
         with self.assertRaises(ValueError):
             derpy.export_steps("csv")
 
+    @unittest.skipIf(derpy.WINDOWS, "TIME_WAIT reuse is a POSIX behaviour")
+    def test_port_left_by_the_last_run_counts_as_free(self):
+        import socket, threading
+        srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        srv.bind(("127.0.0.1", 0)); srv.listen(1); port = srv.getsockname()[1]
+        cli = socket.create_connection(("127.0.0.1", port)); conn, _ = srv.accept()
+        conn.close(); srv.close(); cli.close()      # server side closes first, so its port sits in TIME_WAIT
+        self.assertEqual(derpy.free_port(port), port)
+
     def test_config_with_a_bom_reads(self):
         derpy.HOME.mkdir(parents=True, exist_ok=True)
         derpy.CONFIG.write_bytes(b"\xef\xbb\xbf" + json.dumps({"ref": "master", "postgres": {"port": 1}}).encode())
@@ -246,9 +255,16 @@ class HomeServer(unittest.TestCase):
         self.assertTrue(any(c["name"] == "Python" and c["ok"] for c in st["doctor"]))
         self.assertIn("members.csv", st["samples"])
 
+    def test_badges_are_kept_by_home_not_the_browser(self):
+        s, d = self.req("POST", "/api/badge", {"id": "explorer"})
+        self.assertEqual(s, 200)
+        self.assertIn("explorer", json.loads(self.req("GET", "/api/status")[1])["badges"])
+        self.assertEqual(self.req("POST", "/api/badge", {"id": "../x"})[0], 400)
+
     def test_the_whole_flow(self):
         plan = self.job(*self.req("POST", "/api/plan-sample", {"name": "members.csv"}))["result"]
         self.assertTrue(all(r["status"] == "proposed" for r in plan["rows"]))
+        self.assertEqual({r["column"]: r["blanks"] for r in plan["rows"]}.get("spend"), 1)   # the blank the gate holds
         name = plan["name"]
         approvals = [{"target": "%s.%s" % (r["stream"], r["column"])} for r in plan["rows"]]
         approvals[1]["meaning"] = "The member's name as they wrote it"
@@ -265,6 +281,21 @@ class HomeServer(unittest.TestCase):
         self.assertEqual(s, 200)
         s, d = self.req("POST", "/api/export", {"format": "airtable"})
         self.assertEqual(s, 400)
+
+    def test_a_blank_that_just_means_empty_is_let_in(self):
+        csv_text = "pet_id,nickname\np1,Biscuit\np2,\np3,Mochi\np4,Rex\n"
+        plan = self.job(*self.req("POST", "/api/upload", csv_text.encode(), headers={
+            "X-Filename": "pets.csv", "Content-Type": "application/octet-stream"}))["result"]
+        nick = [r for r in plan["rows"] if r["column"] == "nickname"][0]
+        self.assertEqual((nick["blanks"], nick["role"]), (1, "value"))
+        self.assertIn(nick["type"], ("text", "string"))           # the case Home offers the tick for
+        approvals = [{"target": "%s.%s" % (r["stream"], r["column"])} for r in plan["rows"]]
+        for a in approvals:
+            if a["target"].endswith(".nickname"):
+                a["blank_meaning"] = "left empty in the source: nothing was given"
+        res = self.job(*self.req("POST", "/api/approve", {"name": plan["name"], "approvals": approvals, "load": True}))["result"]
+        rec = list(res["receipts"].values())[0]
+        self.assertEqual((rec["records"], rec["held"]), (4, 0), rec)
 
     def test_workspace_html_is_never_run_on_homes_origin(self):
         (derpy.WORK / "drop-files-here").mkdir(parents=True, exist_ok=True)

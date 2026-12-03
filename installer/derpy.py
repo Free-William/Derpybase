@@ -91,26 +91,26 @@ TOOLS = [
     ("studio", "DERPYBase Studio", "Your fields, explained",
      "Like the data pane in Tableau or Power BI, drawn as pictures: every field, what it means, how they connect. Build charts from it.",
      "semantic-layer/ux/studio.html", "docs/images/semantic-studio-build.png", "semantic-layer/ux/studio_bridge.py"),
-    ("pipeline", "The whole road", "From messy files to clean tables",
+    ("pipeline", "From messy files to clean tables", "The whole road",
      "Follow messy files from arrival to clean tables: what got in, what was held back and why, and who decided.",
      "semantic-layer/ux/pipeline.html", "docs/images/pipeline-gate.png", "semantic-layer/ux/pipeline_bridge.py"),
-    ("architecture", "The whole architecture", "How it works",
+    ("architecture", "How all the pieces fit", "The whole architecture",
      "How DERPYBase works, in one animated picture: many files in, one careful check, one store, every view out.",
      "semantic-layer/ux/architecture.html", "docs/images/architecture-hourglass-shape.png",
      "semantic-layer/ux/architecture_bridge.py"),
-    ("tower", "One tall table", "How it works",
+    ("tower", "How one table holds everything", "One tall table",
      "Why one tall table can become any table you need: watch the facts stack up, then regroup.",
      "semantic-layer/ux/tall_table.html", "docs/images/tall-table-tower.gif", None),
-    ("journeys", "Patient journeys", "Studio flex",
+    ("journeys", "Studio on patient journeys", "Studio example",
      "A week of invented hospital visits, each patient a moving dot: a showcase of what the charts can do.",
      "semantic-layer/ux/journeys/journeys.html", "docs/images/patient-journeys.gif", None),
-    ("campaign", "Campaign level-up", "Studio, second example",
+    ("campaign", "Studio on a game campaign", "Studio example",
      "The same Studio on a tabletop campaign: an advisor for your next level.",
      "semantic-layer/campaign/studio-campaign.html", "docs/images/campaign-level-up.png", None),
-    ("blend", "Metadata on your database", "BI module · Tableau",
+    ("blend", "Tableau: a tidy data pane on your database", "BI module · Tableau",
      "Give Tableau a tidy data pane on your own database: folders, field order, descriptions and drill paths, ready to open.",
      "modules/bi-blend/blend.html", "docs/images/bi-blend-semantic-layer.png", None),
-    ("improve", "Your Tableau layer, improved", "BI module · Tableau",
+    ("improve", "Tableau: fix up a data source you already have", "BI module · Tableau",
      "Bring in a Tableau data source you already use, see what is missing, fill it in, and get one file back for Tableau.",
      "modules/bi-improve/improve.html", "docs/images/bi-improve-your-tableau-semantic-layer.gif", None),
     ("io", "Data in and out", "Import and export",
@@ -355,7 +355,26 @@ def read_plan(name):
             receipts[r.stem[len("receipt-"):]] = json.loads(r.read_text("utf-8"))
         except ValueError:
             pass
+    blanks = _review_blanks(review)
+    for r in rows:
+        r["blanks"] = blanks.get((r["stream"], r["column"]), 0)
     return {"name": d.name, "rows": rows, "review": review, "source": src, "receipts": receipts}
+
+
+def _review_blanks(review):
+    """Blank counts per (stream, column), read from bring_in's review.md table (mapping.csv doesn't keep them)."""
+    out, stream = {}, None
+    for line in review.splitlines():
+        m = re.match(r"## (.+?) \(\d+ rows\)", line)
+        if m:
+            stream = m.group(1)
+            continue
+        m = re.match(r"\| `([^`]+)` \|(.*)", line)
+        if m and stream:
+            cells = [c.strip() for c in m.group(2).split(" | ")]
+            if len(cells) >= 5 and cells[4].isdigit():
+                out[(stream, m.group(1))] = int(cells[4])
+    return out
 
 
 def approve_steps(name, approvals):
@@ -493,6 +512,10 @@ def free_port(start):
     for port in range(start, start + 200):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             try:
+                if not WINDOWS:
+                    # Same flag http.server sets, so a port left in TIME_WAIT
+                    # by the last run still counts as free.
+                    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 s.bind(("127.0.0.1", port))
                 return port
             except OSError:
@@ -794,7 +817,7 @@ def status():
                          "external": bool(os.environ.get("DERPY_PG_URL"))},
             "demo_missing": {w: demo_missing(w) for w in DEMO_NEEDS},
             "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
-            "first_run": not cfg.get("home_seen"), "samples": samples()}
+            "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or [])}
 
 
 def samples():
@@ -810,6 +833,17 @@ def post(path, raw, headers):
         cfg["home_seen"] = True
         save_config(cfg)
         return {"ok": True}
+    if path == "/api/badge":
+        # Kept in config.json rather than the browser, so a new port or browser keeps them.
+        bid = str(body.get("id", ""))
+        if not re.fullmatch(r"[a-z0-9-]{1,32}", bid):
+            raise ValueError("bad badge id")
+        cfg = load_config()
+        have = set(cfg.get("badges") or [])
+        have.add(bid)
+        cfg["badges"] = sorted(have)
+        save_config(cfg)
+        return {"ok": True, "badges": cfg["badges"]}
     if path == "/api/upload":
         name = safe_name(urllib.parse.unquote(headers.get("X-Filename", "upload.csv")))
         drop = WORK / "drop-files-here"
@@ -892,16 +926,18 @@ def serve(port=8765, open_browser=True):
     cfg = load_config()
     want = int(cfg.get("home_port") or port)
     token = cfg.get("home_token") or secrets.token_urlsafe(24)
-    if _home_running(want, token):
-        url = "http://127.0.0.1:%d/?t=%s" % (want, token)
+    live = [want] + [int(cfg["home_live_port"])] if cfg.get("home_live_port") else [want]
+    running = next((p for p in live if _home_running(p, token)), None)
+    if running:
+        url = "http://127.0.0.1:%d/?t=%s" % (running, token)
         ok("Derpy Home is already running at %s" % url)
         if open_browser and not open_url(url):
             note("open that address in your browser")
         return
     port = free_port(want)
     if port != want:
-        note("port %d is busy (another program is using it), so Home moved to %d and will stay there" % (want, port))
-    cfg.update(home_port=port, home_token=token)
+        note("port %d is busy (another program is using it), so Home is on %d this time and will go back to %d when it is free" % (want, port, want))
+    cfg.update(home_port=want, home_token=token, home_live_port=port)
     save_config(cfg)
     Home.token = token
     Home.port = port

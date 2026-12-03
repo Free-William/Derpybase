@@ -144,6 +144,18 @@ Cobalt's blank contract_end was admitted with its declared meaning: 'no recorded
 Refused, store untouched: x1: key 'active_customer_sales' already means 'placed an order from 1 April to the report date, both included'; a different meaning needs a different key (C8)
 ```
 
+## The semantic layer draft (`semantic_layer.py`, v0.1, DRAFT)
+
+A separate module on top of the kernel, not part of the reviewed kernel: the output side of the pattern described in [the semantic layer](../docs/12-the-semantic-layer.md). The semantic model is stored as rows that pass through the kernel's gate. Surfaces with coverage contracts and equivalence witnesses sit on top, plus a planner (joints Q1 to Q9) that may change how a question is answered but never what the answer is. It also has field pages, profiles, synthetic previews, trees and flows.
+
+```
+python test_semantic_layer.py                # 14 tests, 82 checks, on stage-A Heronwood rows
+python semantic_demo.py                      # plans, refusals, a shape change and a held code
+python semantic_demo.py --json model.json    # the generated model for an interface
+```
+
+**Status:** written by the steward and run by it on 2026-11-30 in a Claude Code cloud container, **not in the team's WebAssembly sandbox**. It hasn't been reviewed or run by anyone else. `semantic_model_demo.json` is one generated copy of the model. Never edit it by hand.
+
 ## Known limits (stated, not hidden)
 
 **Where the kernel falls short of the spec** (found by a blind review on 2026-11-30, and confirmed against the source by the steward, who wrote it):

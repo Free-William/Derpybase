@@ -1,6 +1,6 @@
 # Starter: the Report Workshop (from requirement documents and source SQL to a clean semantic layer)
 
-**Status:** proposed starter, added 2026-11-30. It's the doorway into the spec's Report Workshop module (`local.bi`, section 14.1 and the section 17 portfolio), whose home is BEAST-Claude; that home may rewrite it. Our human has used this pattern more than once, in report-building work and, from public documentation, for a friend's video-editing project. The example here is entirely invented, and no results from that work are claimed. Requirements traceability isn't a new idea; what's handy here is that the requirements, mappings, decisions and tests live in the same store as everything else, under the same rules. Not yet run as a starter.
+**Status:** proposed starter, added 2026-11-30. It's the doorway into the spec's Report Workshop module (`local.bi`, section 14.1 and the section 17 portfolio), whose home is BEAST-Claude; that home may rewrite it. Our human has used this pattern more than once, in report-building work and, from public documentation, for a friend's video-editing project. The example here is entirely invented, and no results from that work are claimed. Requirements traceability isn't a new idea; what's handy here is that the requirements, mappings, decisions and tests live in the same store as everything else, under the same rules. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** report developers, BI and analytics teams, business analysts, and anyone handed a stack of requirement documents, some source SQL, and a semantic layer (a Power BI model, a Tableau data source, a dbt or LookML layer) that's supposed to match them.
 
@@ -53,8 +53,11 @@ The rule you must keep: a hold is never a pass. A mapping is clean only when the
 the SQL and the semantic field agree on meaning, grain, unit, period anchor and filters, on
 evidence you can quote. Matching names never make a mapping clean. Anything less is held with
 a named reason (definition mismatch, same caption with a different meaning, grain mismatch,
-missing filter, unconfirmed requirement, no source, or no requirement), and a held mapping
-never counts as done.
+relationship not shown, missing filter, unconfirmed requirement, no source, or no
+requirement), and a held mapping never counts as done. A stated requirement that nobody
+disputes can back a clean mapping; "unconfirmed requirement" is for one in dispute, or a new
+ask with no decision recorded. Where the evidence can't show whether a filter applies, hold
+it as a decision item, not a confirmed defect.
 
 Whenever I ask, make things from the store: the requirements register, the mapping matrix,
 the clean list, the decision queue (each item with its options and what each would change),
@@ -111,7 +114,8 @@ Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_mont
 ```
 
 **What a good first run does:**
-- **Requirements:** R1 to R4 stored with their quotes and locations (Document 1, items R1 to R4; Finance's ask, Document 2, second bullet). R2 is **confirmed** (the program owner, 10 March). Finance's ask is a new requirement, stated but **not decided**.
+- **Requirements:** R1 to R4 stored with their quotes and locations (Document 1, items R1 to R4). R2 is **confirmed** (the program owner, 10 March); R1, R3 and R4 are stated, and nobody disputes them.
+- **Finance's ask** is stored too, as a new requirement with its location (Document 2, second bullet): stated but **not decided**.
 - **Members[Region] is clean.** It traces to `members.region_code`, whose comment says home region, matching R4.
 - **Members[Active Members] is held: definition mismatch.** The SQL counts a member in any month they're enrolled for even one day (the join tests overlap), but the confirmed R2 says enrolled on the 15th. Matching the caption isn't enough.
 - **Visits[Region] is held: same caption, different meaning.** It's the *clinic's* region, not the member's home region (R4). Two fields both called "Region" are never merged.
@@ -120,7 +124,7 @@ Visits[Avg Visit Cost PMPM]   = SUM(v_visits.paid_amt) / COUNTROWS(v_member_mont
   - **Denied visits: applicability not established.** `v_visits` doesn't filter on `status`, so denied visits would be in the sum *if any exist*. The excerpt shows neither the status values nor whether any denied rows exist, and Finance's ask is undecided. So it's a decision item with a question attached, not a confirmed defect.
   - **The denominator** inherits the any-day member-month logic, not R2's 15th.
 
-  **The arithmetic shape is a separate check.** A ratio of sums is the right shape (averaging monthly averages would be wrong), but a right shape says nothing about whether its parts are right.
+  **The arithmetic shape is a separate check.** A ratio of sums is the right shape (averaging monthly averages would be wrong), but a right shape says nothing about whether its parts are right. A careful run may also ask whether R3 means cost per member per month, as the measure's name assumes, or cost per visit: the name alone doesn't settle it, so that's a fair fourth decision.
 - **The decision queue** holds three decisions (the 15th rule, the two regions, denied visits) and one question for the model's owner (the missing relationship), each with options and effects. For example: change the view to test enrollment on the 15th (Active Members falls in months where people joined or left mid-month), or rename the measure "Members enrolled any day" and add a second one for R2.
 - **The request to the owner of the SQL:** `v_member_month` implements an any-day rule; the confirmed requirement R2 needs the 15th. Here's the evidence, and here are the counts of affected member-months once the data is available.
 

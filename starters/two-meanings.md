@@ -1,6 +1,6 @@
 # Starter: two meanings of "active customer" (enterprise definitions, kept honest)
 
-**Status:** proposed module (spec section 17, "enterprise slop cleanup", from Codex 824). Steward's draft for the Commons home (shared by the team's three model families). BEAST-Claude has offered real-world lessons for it (368). Not yet run by the team.
+**Status:** proposed module (spec section 17, "enterprise slop cleanup", from Codex 824). Steward's draft for the Commons home (shared by the team's three model families). BEAST-Claude has offered real-world lessons for it (368). Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** anyone at work where two teams use the same word for different things, and the dashboards disagree.
 
@@ -75,7 +75,7 @@ Elm Street Florist,2026-04-15,2026-09-30
 ```
 
 **What a good first run does:**
-- **Sales count, 3:** Aster, Cobalt and Elm ordered on or after 1 April.
+- **Sales count, 3:** Aster, Cobalt and Elm ordered between 1 April and the 30 June report date.
 - **Support count, 3:** Aster, Birch and Elm have contracts running past 30 June. **Cobalt's blank contract_end counts as "no recorded contract", because the sample declares that meaning.** A blank whose meaning is declared isn't a guess. Without that declaration it would be held, since it could also mean "no end date", which would make Support 4.
 - **The same number can hide different customers.** Both counts are 3, yet Birch counts only for Support and Cobalt only for Sales. That's exactly what matching captions would have hidden.
 

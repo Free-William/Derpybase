@@ -1,0 +1,345 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""io_core (DRAFT): what bring_in.py and send_out.py share. Data in and data out, through the kernel's one gate.
+
+Nothing here is a connector. DERPYBase doesn't rebuild what other projects already do well: it reads what they
+produce and writes what they consume. Every outside tool it touches is a row in connectors.csv, with its licence and
+the way we're allowed to use it (license_ok below), and a test refuses any adapter whose licence doesn't permit the
+way the adapter uses it.
+
+  streams       every reader turns its source into streams: a name, typed columns, a key, and rows (dicts)
+  mapping.csv   one row per (stream, column): which dictionary key it lands on, its kernel type, its role, whether a
+                person or a declared source approved it. Append-only: the latest row for a (stream, column) wins
+  the store     the reference kernel (kernel/derpybase_mini.py), on a file, with two indexes that keep the
+                dictionary look-ups fast. Values reach it only through stage() and admit()
+
+Standard library only. pyarrow (Apache-2.0), duckdb (MIT), openpyxl (MIT) and dlt (Apache-2.0) are used when they're
+installed and asked for, never bundled.
+"""
+import csv
+import datetime as dt
+import decimal
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..")
+sys.path.insert(0, os.path.join(ROOT, "kernel"))
+sys.path.append(os.path.join(ROOT, "modules", "bi-blend"))   # after this folder: both have a make_page.py and a mutate.py
+import derpybase_mini as k  # noqa: E402
+
+MAPPING_FIELDS = ("stream", "column", "attr", "type", "role", "meaning", "allowed", "blank_meaning", "status", "origin",
+                  "note", "learned_at")
+ROLES = ("key", "value", "valid_from", "valid_to", "skip")
+STATUSES = ("proposed", "approved", "rejected")
+# interchange types (the same names bi_roundtrip and dbconnect use) -> kernel types
+KERNEL_TYPE = {"int64": "integer", "decimal": "decimal", "double": "decimal", "date": "date", "datetime": "text",
+               "boolean": "code", "string": "text"}
+CODE_MAX = 12            # a text column with at most this many distinct values (and repeats) is proposed as a code
+NOW = "2026-12-03T00:00:00Z"
+
+
+class IORefused(Exception):
+    """A check failed. The message names it; nothing past the check ran. A URL password in it is never shown."""
+
+    def __init__(self, msg=""):
+        super().__init__(redact(str(msg)))
+
+
+# ------------------------------------------------------------------------------------------------ licences
+
+# SPDX id -> class. The class decides how DERPYBase may use a tool (see USES); anything not listed is "unknown",
+# and an unknown licence may only be used the way a proprietary one may.
+LICENSE_CLASS = {
+    "Apache-2.0": "permissive", "MIT": "permissive", "BSD-2-Clause": "permissive", "BSD-3-Clause": "permissive",
+    "ISC": "permissive", "PSF-2.0": "permissive", "Zlib": "permissive", "0BSD": "permissive", "Unlicense": "permissive",
+    "MIT OR Apache-2.0": "permissive", "PostgreSQL": "permissive", "BSL-1.0": "permissive",
+    "W3C-20150513": "permissive",
+    "MPL-2.0": "weak-copyleft", "LGPL-2.1-only": "weak-copyleft", "LGPL-3.0-only": "weak-copyleft",
+    "LGPL-3.0-or-later": "weak-copyleft", "EPL-2.0": "weak-copyleft",
+    "GPL-2.0-only": "copyleft", "GPL-3.0-only": "copyleft", "GPL-3.0-or-later": "copyleft", "AGPL-3.0-only": "copyleft",
+    "Elastic-2.0": "source-available", "BUSL-1.1": "source-available", "SSPL-1.0": "source-available",
+    "LicenseRef-Proprietary": "proprietary",
+}
+# how an adapter touches a tool, from closest to farthest:
+#   vendor        a copy of its code ships in this repository
+#   import        our Python imports it, in our process (the customer installs it; we never ship it)
+#   protocol      we read or write its open message format; the tool runs as its own process, the customer's choice
+#   land-and-read the tool writes to the customer's own storage, and we read what landed there (or the reverse)
+USES = ("vendor", "import", "protocol", "land-and-read")
+ALLOWED_USES = {
+    "permissive": ("vendor", "import", "protocol", "land-and-read"),        # keep its notice if ever vendored
+    "weak-copyleft": ("import", "protocol", "land-and-read"),               # unmodified, installed by the customer
+    "copyleft": ("protocol", "land-and-read"),                              # never linked into Apache-2.0 code
+    "source-available": ("protocol", "land-and-read"),                      # the customer runs it under its terms
+    "proprietary": ("land-and-read",),
+    "unknown": ("land-and-read",),
+}
+
+
+def license_class(spdx):
+    return LICENSE_CLASS.get((spdx or "").strip(), "unknown")
+
+
+def license_ok(spdx, use):
+    """True when a tool under `spdx` may be used by DERPYBase (Apache-2.0) in the way `use` describes."""
+    if use not in USES:
+        raise ValueError("unknown use %r (one of %s)" % (use, ", ".join(USES)))
+    return use in ALLOWED_USES[license_class(spdx)]
+
+
+def read_registry(path=None):
+    path = path or os.path.join(HERE, "connectors.csv")
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def check_registry(rows):
+    """Every row's use is allowed by its licence; every built adapter has a test command. Returns problems."""
+    bad = []
+    for r in rows:
+        if r["use"] not in USES:
+            bad.append("%s: unknown use %r" % (r["id"], r["use"]))
+        elif not license_ok(r["license"], r["use"]):
+            bad.append("%s: %s (%s) can't be used by %s" % (r["id"], r["license"], license_class(r["license"]), r["use"]))
+        if r["status"].startswith("built") and not r["adapter"]:
+            bad.append("%s: built but names no adapter" % r["id"])
+        if r["direction"] not in ("in", "out", "both"):
+            bad.append("%s: direction must be in, out or both" % r["id"])
+    return bad
+
+
+# ------------------------------------------------------------------------------------------------ values and types
+
+def snake(name):
+    s = re.sub(r"[^0-9A-Za-z]+", "_", str(name)).strip("_").lower()
+    s = re.sub(r"_+", "_", s)
+    return ("c_" + s) if (not s or s[0].isdigit()) else s
+
+
+def kernel_value(v, itype):
+    """A source value as the kernel's text: integers plain, decimals without exponents, dates YYYY-MM-DD, booleans
+    true/false, timestamps ISO 8601. None and '' stay blank (the gate decides what a blank means)."""
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, dt.datetime):
+        return v.isoformat()
+    if isinstance(v, dt.date):
+        return v.isoformat()
+    if isinstance(v, decimal.Decimal):
+        return format(decimal.Context(prec=100).normalize(v) if v == v.to_integral() else v, "f")
+    if isinstance(v, float):
+        if v != v:
+            return None
+        d = decimal.Decimal(repr(v))
+        return format(d, "f") if itype != "int64" else str(int(v))
+    if isinstance(v, int):
+        return str(v)
+    s = str(v)
+    if itype == "boolean":
+        low = s.strip().lower()
+        if low in ("true", "t", "1", "yes", "y"):
+            return "true"
+        if low in ("false", "f", "0", "no", "n"):
+            return "false"
+    if itype in ("decimal", "double") and re.fullmatch(r"\s*-?\d+(\.\d+)?[eE][-+]?\d+\s*", s):
+        return format(decimal.Decimal(s.strip()), "f")
+    if itype == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ].*", s):
+        return s[:10]
+    return s
+
+
+_INT = re.compile(r"-?\d+$")
+_DEC = re.compile(r"-?\d+\.\d+$")
+_DATE = re.compile(r"\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
+_TS = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$")
+
+
+def infer_type(values):
+    """Interchange type of a text column from its values (blanks ignored). Conservative: one value that doesn't fit
+    makes it a string, so nothing is ever summed or dated by mistake."""
+    vals = [v.strip() for v in values if v is not None and str(v).strip() != ""]
+    if not vals:
+        return "string"
+    if all(_INT.match(v) and not (len(v) > 1 and v.lstrip("-").startswith("0")) for v in vals):
+        return "int64"
+    if all(_INT.match(v) or _DEC.match(v) for v in vals) and not any(len(v) > 1 and v.startswith("0") and v[1] != "." for v in vals):
+        return "decimal"
+    if all(_DATE.match(v) for v in vals):
+        return "date"
+    if all(_TS.match(v) for v in vals):
+        return "datetime"
+    if all(v.lower() in ("true", "false") for v in vals):
+        return "boolean"
+    return "string"
+
+
+def json_schema_type(prop):
+    """A Singer/Airbyte JSON-schema property -> interchange type."""
+    t = prop.get("type", "string")
+    ts = [x for x in (t if isinstance(t, list) else [t]) if x != "null"]
+    t = ts[0] if ts else "string"
+    fmt = prop.get("format") or prop.get("airbyte_type")
+    if t == "integer":
+        return "int64"
+    if t == "number":
+        return "decimal"
+    if t == "boolean":
+        return "boolean"
+    if t == "string" and fmt == "date":
+        return "date"
+    if t == "string" and fmt in ("date-time", "timestamp_with_timezone", "timestamp_without_timezone"):
+        return "datetime"
+    return "string"
+
+
+# ------------------------------------------------------------------------------------------------ streams
+
+class Stream:
+    """One table's worth of a source: name, [{"name", "type", "comment"}], key columns, rows (a list of dicts)."""
+
+    def __init__(self, name, columns, rows, key=(), source="", comment=None):
+        self.name, self.columns, self.rows, self.key, self.source, self.comment = name, columns, rows, list(key), source, comment
+
+    def col(self, name):
+        for c in self.columns:
+            if c["name"] == name:
+                return c
+        return None
+
+    def __repr__(self):
+        return "Stream(%s, %d columns, %d rows, key=%s)" % (self.name, len(self.columns), len(self.rows), self.key)
+
+
+def typed_columns(names, rows, declared=None):
+    declared = declared or {}
+    return [{"name": n, "type": declared.get(n) or infer_type(str(r.get(n)) if r.get(n) is not None else None for r in rows),
+             "comment": None} for n in names]
+
+
+# ------------------------------------------------------------------------------------------------ mapping.csv
+
+def read_mapping(path):
+    """Latest row per (stream, column)."""
+    latest = {}
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            for r in csv.DictReader(f):
+                latest[(r["stream"], r["column"])] = {k2: r.get(k2, "") or "" for k2 in MAPPING_FIELDS}
+    return latest
+
+
+def append_mapping(path, rows):
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=MAPPING_FIELDS, lineterminator="\n")
+        if new:
+            w.writeheader()
+        for r in rows:
+            w.writerow({k2: r.get(k2, "") for k2 in MAPPING_FIELDS})
+
+
+def check_mapping_row(r):
+    """Problems with one mapping row (the gate does the rest when the terms are admitted)."""
+    bad = []
+    if r["role"] not in ROLES:
+        bad.append("role %r is not one of %s" % (r["role"], ", ".join(ROLES)))
+    if r["status"] not in STATUSES:
+        bad.append("status %r is not one of %s" % (r["status"], ", ".join(STATUSES)))
+    if r["role"] == "value":
+        if r["type"] not in k.TYPES:
+            bad.append("type %r is not a kernel type %s" % (r["type"], k.TYPES))
+        if not r["attr"]:
+            bad.append("no dictionary key")
+        if not r["meaning"].strip():
+            bad.append("no meaning: the gate admits a key only with one (C3)")
+    return bad
+
+
+# ------------------------------------------------------------------------------------------------ the store
+
+INDEXES = ("CREATE INDEX IF NOT EXISTS io_store_entity ON store(entity, attr);"
+           "CREATE INDEX IF NOT EXISTS io_store_current ON store(superseded_at, entity);"
+           "CREATE INDEX IF NOT EXISTS io_holds_entity ON holds(entity, attr);")
+
+
+def open_store(path):
+    """The reference kernel's schema on a file (created if new). The kernel itself is unchanged: connect() is its
+    in-memory form, and this is the same schema with two indexes the dictionary look-ups use."""
+    new = path == ":memory:" or not os.path.exists(path)
+    conn = sqlite3.connect(path, isolation_level=None)
+    conn.execute("PRAGMA case_sensitive_like=ON")      # lets LIKE 'term:%' use the index
+    if path != ":memory:":
+        conn.execute("PRAGMA journal_mode=WAL")
+    if new:
+        conn.executescript(k.SCHEMA)
+    else:
+        have = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
+        if not {"store", "intake", "holds", "receipts"} <= have:
+            raise IORefused("%s exists and isn't a DERPYBase store" % path)
+    conn.executescript(INDEXES)
+    return conn
+
+
+def entity_kinds(conn):
+    return [r[0] for r in conn.execute(
+        "SELECT DISTINCT substr(entity, 1, instr(entity, ':') - 1) FROM store WHERE entity NOT LIKE 'term:%' "
+        "AND entity NOT LIKE 'edge:%' AND instr(entity, ':') > 0 UNION SELECT DISTINCT substr(entity, 1, instr(entity, ':') - 1) "
+        "FROM holds WHERE entity IS NOT NULL AND instr(entity, ':') > 0 ORDER BY 1")]
+
+
+def dictionary(conn):
+    cur = conn.execute("SELECT * FROM dictionary ORDER BY attr")
+    cols = [d[0] for d in cur.description]
+    return {r[0]: dict(zip(cols, r)) for r in cur.fetchall()}
+
+
+_USERINFO = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*):[^@\s]*@", re.I)
+_QSECRET = re.compile(r"([?&](?:password|sslpassword|passfile)=)[^&\s'\"]*", re.I)
+
+
+def redact(text):
+    """Any URL password inside free text (an error message, a log line) replaced by ***."""
+    return _QSECRET.sub(r"\1***", _USERINFO.sub(r"\1:***@", text or ""))
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def dumps_exact(obj):
+    """json.dumps that writes a Decimal as a JSON number with every digit (Singer readers parse it back exactly)."""
+    marks = {}
+
+    def walk(o):
+        if isinstance(o, decimal.Decimal):
+            tok = "__derpy_decimal_%d__" % len(marks)
+            marks[tok] = format(o, "f")
+            return tok
+        if isinstance(o, dict):
+            return {kk: walk(v) for kk, v in o.items()}
+        if isinstance(o, list):
+            return [walk(v) for v in o]
+        if hasattr(o, "isoformat"):
+            return o.isoformat()
+        return o
+    s = json.dumps(walk(obj))
+    for tok, num in marks.items():
+        s = s.replace('"%s"' % tok, num)
+    return s
+
+
+def write_json(path, obj):
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2, default=str)
+        f.write("\n")

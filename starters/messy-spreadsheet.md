@@ -1,6 +1,6 @@
 # Starter: clean up a messy spreadsheet (without losing a single row)
 
-**Status:** proposed recipe (spec 13.3, "clean up a messy spreadsheet"). Steward's draft. It isn't in the section 17 portfolio yet, so it has no home. Not yet run by the team.
+**Status:** proposed recipe (spec 13.3, "clean up a messy spreadsheet"). Steward's draft. It isn't in the section 17 portfolio yet, so it has no home. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** anyone with a spreadsheet that grew by itself: a household budget, a club's finances, a small shop's stock list, a research log.
 
@@ -73,7 +73,7 @@ Date,Who,What,Amount,Category
 - **Dates:** "03/01/2026" and "3/4/26" could be month-first or day-first. Month-first is **proposed**, because the ISO dates nearby are all in March, and you confirm it. (Read day-first, row 1 would be 3 January, and rows 1 and 2 would no longer be possible duplicates.)
 - **Names and categories:** "sam " and "Sam", and "food" and "Food", are mapped by a recorded rule, with the originals kept.
 - **Rows 1 and 2:** proposed as possible duplicates (one day apart, same amount) and **held** for you. They're not merged.
-- **"$1,20.00":** held, because it isn't a well-formed amount (was it 1.20 or 120.00?).
+- **"$1,20.00":** held, because it isn't a well-formed amount (was it 1.20, 120.00 or 1,200.00?).
 - **Row 4:** the blank date and the blank category are both held, each with its reason.
 - **The two identical refunds:** flagged as exact duplicates and **held** for you. One refund or two? Nothing is merged until you decide.
 - **The count:** 6 rows in, and all 6 accounted for, each cleaned or held.

@@ -1,0 +1,17 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,account|recon|journal|period|person,,controller
+name,Display name,text,,,,controller
+number,General ledger account number,text,,,,controller
+account_type,Class of account,code,,Cash|Receivables|Payables|Accruals|Prepaids|Revenue,,controller
+status,Where a reconciliation or journal stands,code,,Not started|In preparation|Prepared|Reviewed|Approved|Draft|Submitted|Posted|Rejected,,preparer
+gl_balance,Balance in the general ledger at period end,decimal,USD,,not pulled yet,preparer
+sub_balance,Balance in the supporting source (bank; subledger; schedule),decimal,USD,,not pulled yet,preparer
+explanation,Why a difference is acceptable,text,,,no explanation,preparer
+preparer,Person preparing (a person entity id),text,,,unassigned,controller
+reviewer,Person reviewing (a person entity id),text,,,no reviewer yet,controller
+approver,Person approving (a person entity id),text,,,not approved,controller
+created_by,Person who drafted a journal (a person entity id),text,,,,preparer
+amount,Journal amount (positive raises the ledger),decimal,USD,,,preparer
+memo,What a journal is for,text,,,,preparer
+due,Close calendar due date,date,,,no due date,controller
+role,Person's role,text,,,,controller

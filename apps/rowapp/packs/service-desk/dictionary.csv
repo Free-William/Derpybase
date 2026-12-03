@@ -1,0 +1,15 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,ticket|sla|agent|service,,service owner
+title,Short summary of a ticket,text,,,,requester
+name,Display name of an agent; service or SLA,text,,,,service owner
+status,Where a ticket stands,code,,New|Assigned|In progress|Waiting on customer|Resolved|Closed,,assignee
+priority,Business impact class,code,,P1|P2|P3|P4,,service desk lead
+channel,How the ticket arrived,code,,Email|Portal|Phone|Chat,,intake
+category,What the ticket is about,code,,Access|Hardware|Software|Network,not triaged yet,triage
+requester,Person who raised it,text,,,,intake
+assignee,Agent working it (an agent entity id),text,,,unassigned,service desk lead
+opened,When the ticket was raised (ISO date and time),text,,,,intake
+resolved_at,When it was resolved (ISO date and time),text,,,not resolved,assignee
+resolution,What fixed it,text,,,no resolution yet,assignee
+target_hours,Hours allowed to resolve under the SLA,integer,hours,,,service owner
+team,Which team an agent sits in,text,,,,service desk lead

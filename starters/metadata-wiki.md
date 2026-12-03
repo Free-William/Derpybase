@@ -1,6 +1,6 @@
 # Starter: the metadata wiki (your data dictionary, dimensions and lineage as linked pages)
 
-**Status:** proposed starter, the entry point to Argon's proposed `local.wiki.*` module (commons 885), added at our human's request ("we of course should have a wiki-like output for metadata, dimensional data, and related things"). It uses the spec's spin-off rules (section 5, and 8.6 for edited spin-offs). Steward's draft; not yet assigned a home or run by the team.
+**Status:** proposed starter, the entry point to Argon's proposed `local.wiki.*` module (commons 885), added at our human's request ("we of course should have a wiki-like output for metadata, dimensional data, and related things"). It uses the spec's spin-off rules (section 5, and 8.6 for edited spin-offs). Steward's draft; not yet assigned a home. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
 
 **For:** analysts, data stewards and anyone who has ever asked "what does this column actually mean, and where does it come from?"
 
@@ -70,7 +70,7 @@ My columns (and any notes about them):
 Table orders: order_id, customer_id, order_date, ship_date, region, amount, discount, status
 Table customers: customer_id, signup_date, segment, region
 Report "Monthly revenue" sums amount minus discount by order_date month.
-Notes from the finance team: "amount is before tax, in USD"; "region on orders is the
+Notes from the finance team: "amount and discount are before tax, in USD"; "region on orders is the
 shipping region, region on customers is the billing region"; "status values: OPEN, SHIPPED,
 CANCELLED, blank (= not yet confirmed)".
 A dashboard footnote says revenue counts by ship_date.
@@ -78,7 +78,7 @@ A dashboard footnote says revenue counts by ship_date.
 
 **What a good first run does:**
 - **Two "region" fields, two meanings:** orders.region is the shipping region and customers.region is the billing region. They're two dictionary entries with separate keys, even though the captions match, so the wiki shows two pages, cross-linked as "same caption, different meaning".
-- **Revenue:** a measure page with grain (order), unit (USD, before tax) and derivation (amount minus discount, as a relationship row). Its **period anchor is held**: the report says order_date, the dashboard footnote says ship_date, and both sources are shown with the decision open.
+- **Revenue:** a measure page with grain (order; the report rolls it up by month), unit (USD, before tax) and derivation (amount minus discount, as a relationship row). Its **period anchor is held**: the report says order_date, the dashboard footnote says ship_date, and both sources are shown with the decision open.
 - **Status:** the page lists the four values, including what the blank means, citing the finance note as its source.
 - **Badges:** everything the AI worked out is marked "proposed" until you approve it.
 

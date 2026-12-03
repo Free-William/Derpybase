@@ -1,0 +1,11 @@
+# Modules (draft)
+
+A module is how DERPYBase takes on a tool category one tool at a time without growing the kernel. Each one either **blends** with something a team already runs, so nothing they have changes, or **fills** a gap that tool leaves. The roadmap, starting with BI and Tableau, is [doc 19](../docs/19-bi-modules.md).
+
+Every module reads and writes rows, goes through the gate the kernel already has, works as a visible pipeline with a known-bad input for every check (spec 15.1), prints a receipt (native, presentation fallback, or blocked, per item), and carries check numbers: what a person should see in the real tool. A person or an LLM can drive every step through the rows, `review.md` and one `approve` command; the tool's own UI is only needed at the very end. A module that would need a kernel change talks to the semantic-layer architecture work first.
+
+| Module | Kind | Blend or fill | Status |
+|---|---|---|---|
+| [bi-blend](bi-blend/README.md): T1 and T1c, metadata on your database, several facts in one data source | metadata + target | Blend | Draft; 54 tests pass in a cloud container, files valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
+| [bi-improve](bi-improve/README.md): T1b, your Tableau semantic layer, improved | intake + metadata + target | Blend | Draft; 15 tests and 16 of 16 deliberate breaks caught in a cloud container, written file valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
+| [data-io](data-io/README.md): data in and out, the whole road ([doc 20](../docs/20-data-in-and-out.md)) | intake + target | Blend | Draft; 62 tests pass against a live Postgres 16, 63/63 mutations caught; every outside tool is a registry row its licence permits |

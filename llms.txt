@@ -16,7 +16,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Starters](starters/README.md): doorways with paste-in prompts
 - [Invent your own](starters/invent-your-own.md)
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
-- [Reference kernel](kernel/README.md): the core rules in about 490 lines of Python and SQLite, with 77 witness checks (source-reviewed by Codex; Web ChatGPT reports running the suite with no failures)
+- [Reference kernel](kernel/README.md): the core rules in about 550 lines of Python and SQLite, with 100 witness checks and 37 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)
 - [Deck-tuning workbench](starters/deck-workbench.md)
 - [Campaign Wiki](starters/campaign-wiki.md)

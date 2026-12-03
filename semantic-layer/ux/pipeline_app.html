@@ -13,7 +13,8 @@
 /* ---------- the road: additions on top of Studio's stylesheet ---------- */
 header a.out{color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12.5px}
 header a.out:hover{background:#2c2c38;color:#fff}
-.pmain{display:grid;grid-template-columns:300px 1fr 360px;min-height:0;height:calc(100vh - 45px)}
+.pmain{display:grid;grid-template-columns:300px 1fr 360px;min-height:0;height:100%}
+.app>.view{min-height:0;overflow:hidden}
 .pmain.wide{grid-template-columns:1fr}
 .pmain.two{grid-template-columns:300px 1fr}
 .pmain>.pane{overflow:auto}
@@ -311,7 +312,7 @@ details.coldet{margin-top:12px}
   <div class="pitch">
     <div class="card"><h4>Why this matters</h4><div id="pitchtext"></div></div>
     <div class="card"><h4>Where the semantic layer lives</h4><table class="cmp" id="cmp"></table>
-      <div class="small" style="margin-top:6px">“Studio” columns describe this draft, not a product. The round trip has been checked against public schemas only; nobody has opened its files in Power BI Desktop or Tableau Desktop yet.</div></div>
+      <div class="small" style="margin-top:6px">Studio's export files have been opened in Power BI Desktop 2.160 and in Tableau Desktop 2026.2 and 2026.3, and every value checked matched (docs/14).</div></div>
   </div>
 </div></div></div>
 

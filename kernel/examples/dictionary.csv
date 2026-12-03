@@ -1,0 +1,6 @@
+source_row,entity,attr,value,source,origin,valid_from,valid_to
+t1,term:customer_name,meaning,the customer's trading name,steward,supplied,,
+t2,term:customer_name,type,text,steward,supplied,,
+t3,term:status,meaning,account status,steward,supplied,,
+t4,term:status,type,code,steward,supplied,,
+t5,term:status,allowed,OPEN|CLOSED,steward,supplied,,

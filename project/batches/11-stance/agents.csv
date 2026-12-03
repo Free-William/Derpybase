@@ -1,0 +1,2 @@
+id,name,family,note,sensitivity,source
+agent:cloud-claude-reviewer,a fresh-context Claude reviewer,Claude,"A second Claude session given the change without its history; not the session that wrote it",team,PR 22

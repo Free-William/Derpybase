@@ -1,0 +1,5 @@
+source_row,entity,attr,value,source,origin,valid_from,valid_to
+r1,cust:aster,customer_name,Aster Ltd,crm,observed,,
+r2,cust:aster,status,OPEN,crm,observed,,
+r3,cust:birch,customer_name,Birch & Co,ai-draft,inferred,,
+r4,cust:birch,status,PAUSED,crm,observed,,

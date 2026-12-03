@@ -1,0 +1,11 @@
+key,value
+title,Ledgerline Close
+subtitle,Month-end close and account reconciliation for Harbor & Pine Outfitters (invented company)
+entity_name,Harbor & Pine Outfitters Inc.
+accent,#1f6f5c
+today,2026-12-04
+tolerance,1.00
+flux_pct,10
+flux_amt,5000
+approval_limit,25000
+match_days,3

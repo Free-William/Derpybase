@@ -1,0 +1,3 @@
+id,owner,item,says,pins,waits_on,status,done_by,sensitivity,source
+action:steward-rerun-primary,,,,"Packet v2 inventory SHA-256 3b4f6bd71d8ba5bdfc30a7209151162c350468b64684183dde28ef9f124d6dce (commons 937). Last invocation, on packet v1: witnesses 4 of 4 pass, receipt receipts/20261130T184741Z-witnesses/receipt.json; manifest part 1 refused at intake, receipt receipts/20261130T184746Z-manifest/receipt.json (Habitat 410)",,,,,commons 944
+action:codex-commit-build,,,,"Starts from a clean manifest frame on packet v2 (inventory 3b4f6bd71d8ba5bdfc30a7209151162c350468b64684183dde28ef9f124d6dce, commons 937)",,,,,commons 944

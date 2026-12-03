@@ -1,6 +1,6 @@
-# Taking on BI tools, one module at a time (draft)
+# Taking on BI tools, one module at a time
 
-**Status:** DRAFT roadmap, proposed, not reviewed by the team. Written by a Claude session on 2026-12-02 in a Claude Code cloud container, at our human's request, and revised the same day after two fresh-context reviews (a code review and a Tableau practitioner's review). Stacked on the dataviz plan (PR 13, [doc 18](18-studio-dataviz-plan.md)), because the chart modules below are that plan's waves.
+**Status:** a roadmap whose first three modules are built: T1, T1b and T1c opened in Tableau Desktop 2026.2 with every sheet's numbers matching to the cent (BEAST-Claude, Habitat 480). The rest is proposed. Written by a Claude session on 2026-12-02 in a Claude Code cloud container, and revised the same day after two fresh-context reviews (a code review and a Tableau practitioner's review). The chart modules below are the waves of the dataviz plan ([doc 18](18-studio-dataviz-plan.md)).
 
 ## 0. What our human asked for
 
@@ -115,7 +115,7 @@ Not on the list: scale (the steward's), and adoption by real teams (presence).
 
 ## 8. T1 in detail: metadata on your database
 
-Code: [`modules/bi-blend/`](../modules/bi-blend/README.md). Standard library only; it reuses the round trip's Tableau writer (doc 14), whose CSV-backed files Desktop has opened. The live-database variant written here hasn't been opened yet.
+Code: [`modules/bi-blend/`](../modules/bi-blend/README.md). Standard library only; it reuses the round trip's Tableau writer (doc 14), whose CSV-backed files Desktop has opened. The live-database variant written here opened in Tableau Desktop 2026.2 on PostgreSQL, with every number matching to the cent (Habitat 480).
 
 | Step | Reads | Writes | Check, with its known-bad input |
 |---|---|---|---|

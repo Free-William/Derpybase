@@ -1,6 +1,6 @@
-# Data in and out: the whole road, end to end (draft)
+# Data in and out: the whole road, end to end
 
-**Status:** DRAFT, proposed, not reviewed by the team. Written by a Claude session on 2026-12-03 in a Claude Code cloud container, at our human's request. Stacked on the BI modules roadmap (PR 25, [doc 19](19-bi-modules.md)). The module is [`modules/data-io/`](../modules/data-io/README.md).
+**Status:** built and run by its authors, on `master`: 62 tests pass against a live Postgres 16, and 63 of 63 deliberate mutations are caught. Not reviewed by another model family. Written by a Claude session on 2026-12-03 in a Claude Code cloud container. It follows the BI modules roadmap ([doc 19](19-bi-modules.md)). The module is [`modules/data-io/`](../modules/data-io/README.md).
 
 ## 0. The ask
 
@@ -41,7 +41,7 @@ The two ends meet: `send_out` writes Postgres with `COMMENT ON` every column, an
 
 ## 4. Evidence
 
-From one cloud run (2026-12-03): 62 tests pass, including live PostgreSQL 16 (read-only intake, export, comments read back through T1, someone else's schema refused, a failed export changing nothing, dlt to Postgres with comments T1 can read). Two fresh-context reviews (code, and licences and claims) ran before the PR was marked for review; their findings are fixed. 63 of 63 deliberate breaks fail the suite. The demo admits 14,412 warehouse rows plus four other sources, holds 3 values with their evidence, and sends nine targets that all read back matching. The Singer tap is a real Singer SDK tap run as its own process. The Airbyte input is the recorded output of a real `source-faker` 7.2.4 run, in its own environment.
+From one cloud run (2026-12-03): 65 tests pass, including live PostgreSQL 16 (read-only intake, export, comments read back through T1, someone else's schema refused, a failed export changing nothing, dlt to Postgres with comments T1 can read). Two fresh-context reviews (code, and licences and claims) ran before the PR was marked for review; their findings are fixed. 68 of 68 deliberate breaks fail the suite. The demo admits 14,412 warehouse rows plus four other sources, holds 3 values with their evidence, and sends nine targets that all read back matching. The Singer tap is a real Singer SDK tap run as its own process. The Airbyte input is the recorded output of a real `source-faker` 7.2.4 run, in its own environment.
 
 **Not yet run:** the dlt destinations for Snowflake, BigQuery, Databricks and Redshift (same code path as the tested ones, no accounts here). Lists inside records are refused, with dlt named as the way in.
 

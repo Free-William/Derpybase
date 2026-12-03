@@ -1,0 +1,26 @@
+category,what,kind,lines,scope,source
+work tracking,rowapp work-tracking pack,derpybase rows,57,CSV app definition (rows.csv sample data excluded),apps/rowapp/packs/work-tracking
+work tracking,plain-prompt build,plain prompt,1332,one HTML file as reported,apps/rowapp/baseline/jira-plain-prompt (PR 28)
+work tracking,Plane,open source,326147,apps/ and packages/,makeplane/plane@3c483be
+crm,rowapp crm pack,derpybase rows,55,CSV app definition,apps/rowapp/packs/crm
+crm,Twenty,open source,1341710,packages/twenty-server/src and packages/twenty-front/src,twentyhq/twenty@e267e46f
+finance close,rowapp finance-close pack,derpybase rows,52,CSV app definition,apps/rowapp/packs/finance-close
+finance close,blend build (row engine plus screens),derpybase blend,435,app code as reported,PR 37
+finance close,plain-prompt build,plain prompt,891,as reported,PR 37
+finance close,ERPNext accounting module,open source,91655,erpnext/accounts,frappe/erpnext@8e29835
+prior authorisation,rowapp prior-auth pack,derpybase rows,51,CSV app definition,apps/rowapp/packs/prior-auth
+prior authorisation,plain-prompt build,plain prompt,1222,as reported,PR 37
+data catalogue,rowapp data-catalog pack,derpybase rows,43,CSV app definition,apps/rowapp/packs/data-catalog
+data catalogue,plain-prompt build,plain prompt,1415,as reported,PR 37
+data catalogue,DataHub,open source,1358826,whole repository,datahub-project/datahub@fdb9f4f4
+shared,rowapp engine (rowapp.py + shell.html),derpybase engine,597,shared by all six packs,apps/rowapp
+shared,reference kernel,derpybase engine,494,kernel/derpybase_mini.py,kernel
+bi and semantic layer,"Studio, semantic layer, Power BI/Tableau round trip, whole road, kernel",derpybase,12074,"semantic_layer.py, app.html, studio_bridge, build_store, make_dictionary, bi_roundtrip, bi_flex, pipeline_app.html, pipeline_bridge, derpybase_mini",this repo
+bi and semantic layer,Superset,open source,784068,"superset/, superset-frontend/src, packages, plugins",apache/superset@67bdc92
+bi and semantic layer,Metabase,open source,1116833,"src, frontend/src, enterprise, modules",metabase/metabase@17c8d46b
+semantic layer engine,kernel/semantic_layer.py,derpybase,1833,one file,this repo
+semantic layer engine,Cube core,open source,59606,"api-gateway, schema-compiler, query-orchestrator, server-core",cube-js/cube@026dfa2
+data in and out,modules/data-io,derpybase,1780,"bring_in, dlt_bridge, io_core, readers, send_out",this repo
+data in and out,Meltano,open source,32569,src/,meltano/meltano@a34dd65
+tableau modules,"T1, T1b, T1c",derpybase,2295,"blend.py, dbconnect.py, improve.py",this repo
+work tracking,Jira front-end repository (vendor statement; not measured),commercial (stated),1000000,"front end only; a 2018 talk by an Atlassian engineer says one million lines, its summary says more than 700k",https://conffab.com/presentation/world-class-frontend-engineering-at-scale/

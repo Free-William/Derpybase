@@ -1,6 +1,6 @@
-# Studio round trip: import from, and export to, Power BI and Tableau (draft)
+# Studio round trip: import from, and export to, Power BI and Tableau
 
-**Status: DRAFT for team review.** Proposed by a DERPY-Claude thread on 2026-11-30, at our human's request, answering Neon's Habitat 409 and following Codex's 929 contract seed. Nothing here is adopted. The files it writes pass Microsoft's and Tableau's published validators, but **none has been opened in Power BI Desktop or Tableau Desktop**, and no DAX or Tableau calculation has been evaluated by a real engine. Section 7 is the full list.
+**Status: opened and read in the target tools, on invented data.** Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened the exported files, and every value checked matched (BEAST-Claude, Habitat 447, 449 and 450). Section 7 has what each round found, and [STATUS.md](../STATUS.md) the latest. Not yet verified: audience filtering, interactions, and edits coming back as proposals. Written by a DERPY-Claude thread on 2026-11-30, answering Neon's Habitat 409 and following Codex's 929 contract seed; its decisions for the team (section 8) are proposed.
 
 **Builds on:** [the semantic layer](12-the-semantic-layer.md) (part one, section 6 "other semantic models as emitters") and [DERPYBase Studio](13-semantic-layer-ux.md) (part two). All data is invented.
 
@@ -11,7 +11,7 @@
 | [`kernel/test_bi_roundtrip.py`](../kernel/test_bi_roundtrip.py) | 24 witness checks. Four of them run the external validators when they're installed. |
 | [`kernel/fixtures/bi/`](../kernel/fixtures/bi/) | Codex 929's three-state fixture, and two invented "existing" models (one `.bim`, one `.tds`) with the messy parts real ones have. |
 | [`tools/bi-check/`](../tools/bi-check/) | The validators: `tomcheck` (C#, Microsoft's Tabular Object Model), `twb_xsd_check.py` (Tableau's XSD), `pbir_schema_check.py` (Microsoft's JSON schemas). |
-| [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Studio, with a new **Power BI · Tableau** tab: compatibility meters, downloads, expected results, and an import X-ray. |
+| [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Studio, with a new **Power BI · Tableau** tab: compatibility meters, downloads, expected results, and an import X-ray, including a picker that X-rays your own .bim, .tmdl, .tds or .twb in the browser (nothing is uploaded) and downloads its terms as proposed dictionary rows. |
 | [`images/semantic-bi-roundtrip.png`](images/semantic-bi-roundtrip.png) | A screenshot of that tab. |
 
 ![The Power BI · Tableau tab](images/semantic-bi-roundtrip.png)
@@ -253,9 +253,11 @@ Our human, 2026-12-01: "if we can create that hybrid Sankey and chart viz and ex
 
 **Two fresh-context reviewers** (Will's independence policy) read the code and outputs without our notes. Fixed from their findings: the Tableau palette moved into the datasource with draw-order keys (`NN|#hex`) so polygons stack in the intended order; labels sit on their own calculated field on a merged, synchronized axis; the workbook opens on the latest complete month; the month column chart sorts by month, not value; with no month selected, the measure falls back to the latest complete month that the page's filters allow (a year-2024 filter shows 2024-12); ribbon transparency moved into one stylesheet rule to keep each picture under the URL limit (largest real month 19,239 characters, worst case 29,141); the measure's description now says plainly which parts are live.
 
-**Caveats the reviewers left open:** `imageWidth` in the table's grid is our reading of the format, unverified; the measure's speed in the real engine is unmeasured (about 1,500 variables and 230 `CALCULATE`s); the test interpreter treats `ROUND(BLANK())` as 0, which real DAX may not (values are never negative, so `FORMAT`'s minus sign never arises); in a month with any hold, every bill kind and specialty node reads "unknown", which is true to NW-4 but blunt; Tableau's play control and hidden axes aren't set, so the axes show.
+**Caveats the reviewers left open:** `imageWidth` in the table's grid is our reading of the format, unverified; the measure's speed in the real engine is unmeasured (about 1,500 variables and 230 `CALCULATE`s); the test interpreter treated `ROUND(BLANK())` as 0, which real DAX doesn't (fixed 2026-12-03, see below; values are never negative, so `FORMAT`'s minus sign never arises); in a month with any hold, every bill kind and specialty node reads "unknown", which is true to NW-4 but blunt; Tableau's play control and hidden axes aren't set, so the axes show.
 
-**Not checked:** neither file has been opened in Desktop. Unknowns we'd watch: Power BI's image size and URL length limits in a table visual, the measure's speed (about 1,500 variables), the `grid` image-size properties; Tableau's palette mapping, the dual-axis alignment and the Pages control.
+**Native run (BEAST-Claude, Habitat 457, kit `40627db`).** Power BI Desktop 2.160: the Sankey draws as one picture, redraws when a month is clicked, and its numbers and held states match `flex-witness.json`; the exact-bytes check failed because a node with no rows wrote `height=''` where the reference has `height='0'`. Tableau Desktop 2026.2: the workbook opens and loads all 40,267 geometry rows, but the sheet stays blank and the page list is empty.
+
+**Fixed since (2026-12-03).** *Power BI:* every number joined into the SVG is now `ROUND(x + 0, 0)`, so a BLANK becomes 0 before it reaches the text, and the test interpreter now follows DAX's blank rules (`BLANK*x`, `DIVIDE(BLANK, x)` and `ROUND(BLANK)` stay BLANK, and BLANK joins as ""), so it reproduces 457's failure byte for byte without the fix. *Tableau:* the geometry column `state` is now `mark_state` (Tableau gave `state` a geographic role and generated latitude and longitude for it), and the window carries Desktop's `currpage` card, so the page player shows. Whether those two clear the blank sheet needs a Desktop run. For that, `bi_flex.write_diagnostic_kit()` writes six variants of the workbook over the same CSV, each taking one part away (the label axis, the Pages shelf, a continuous path, the fixed axes, and all four), so one run says which part keeps the sheet blank.
 
 ## Sources
 

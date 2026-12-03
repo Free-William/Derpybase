@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DERPYBase · the story so far</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. Dates come from Neon's timeline (Habitat histories, 2026-12-03, "Verified timeline" and "The full story") and STATUS.md. Pull request times are the real opened and merged times of PRs 1 to 38 on Free-William/Derpybase (GitHub API, 2026-12-03). All times UTC. -->
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c21;--ink2:#45454d;--muted:#76767f;--line:#e4e2dc;--accent:#4b3fd1;--fresh:#0e7490;--held:#b4372b;--prop:#8a5a00;--ok:#1d7a4f;
+--play:#0e7490;--pat:#4b3fd1;--sprint:#c2410c;
+--sans:Inter,ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;margin:0 auto}
+header{position:absolute;left:32px;top:18px;right:32px;z-index:5}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}.kicker b{color:var(--accent)}
+#title{font-size:38px;font-weight:750;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.1}
+#sub{font-size:20px;color:var(--ink2)}
+.seg{position:absolute;border-radius:8px;overflow:hidden;z-index:2}
+.seg span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:18px;font-weight:750;color:#fff;white-space:nowrap}
+.seglab{position:absolute;font-size:17px;line-height:1.3;color:var(--ink2);z-index:3}
+.seglab b{display:block;font-size:22px;color:var(--ink)}
+.tick{position:absolute;font-family:var(--mono);font-size:13px;color:var(--muted);transform:translateX(-50%);white-space:nowrap;z-index:2}
+.tick:before{content:"";position:absolute;left:50%;top:-10px;width:1px;height:7px;background:var(--muted)}
+.pin{position:absolute;width:16px;height:16px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);z-index:4;box-shadow:0 0 0 2px currentColor}
+.lead{position:absolute;width:2px;z-index:1}
+.cap{position:absolute;width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;font-size:16px;line-height:1.32;color:var(--ink2);z-index:3;box-shadow:0 6px 18px rgba(28,28,33,.06)}
+.cap .d{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:2px}
+.cap b{color:var(--ink)}
+.cap .r{display:block;margin-top:4px;font-weight:700}
+.dot{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,0);z-index:3}
+.card{position:absolute;width:584px;height:182px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;box-shadow:0 10px 30px rgba(28,28,33,.06)}
+.card .h{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.card .w{font-size:20px;line-height:1.35;color:var(--ink)}
+.card .f{position:absolute;left:20px;right:20px;bottom:14px;font-size:17px;line-height:1.3;font-weight:700;color:var(--ok)}
+.card .f:before{content:"→ ";}
+.stat{position:absolute;top:470px;width:270px;text-align:left}
+.stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.stat span{font-size:16px;color:var(--ink2);line-height:1.3}
+.say{position:absolute;left:32px;right:32px;text-align:center;font-size:22px;line-height:1.35;color:var(--ink);z-index:5}
+#chaps{position:absolute;left:32px;right:32px;bottom:14px;display:flex;gap:8px}
+#chaps div{flex:1;font-size:14px;font-weight:600;color:var(--muted)}#chaps div i{display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:5px;overflow:hidden}
+#chaps div i u{display:block;height:100%;background:var(--accent)}#chaps div.cur{color:var(--ink)}
+</style></head><body>
+<div id="stage">
+<header><div class="kicker"><b>DERPYBase</b> · a Universal Data Curation System · the story so far</div><div id="title"></div><div id="sub"></div></header>
+<div id="layer"></div>
+<div id="chaps"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const L=$('#layer');
+const el=(cls,html,style)=>{const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;if(style)Object.assign(d.style,style);L.appendChild(d);return d;};
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x,0,1);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
+const win=(t,a,b,f=.5)=>cl(Math.min((t-a)/f,(b-t)/f),0,1); // fade in at a, out at b
+const D=s=>Date.parse(s)/864e5; // days since epoch, UTC
+const X0=32,X1=1248;
+
+// Views: [startDay, endDay]
+const V={all:[D('2026-10-18T00:00Z'),D('2026-12-03T06:00Z')],play:[D('2026-10-16T12:00Z'),D('2026-11-23T12:00Z')],pat:[D('2026-11-23T08:00Z'),D('2026-11-30T20:00Z')],spr:[D('2026-11-30T12:00Z'),D('2026-12-03T07:00Z')]};
+
+// Chapters: [start, label, title, sub, view]
+const C=[[0,'True scale','Six weeks, drawn to scale','Most of it was play. The fast part came last.','all'],
+[9,'Play','Oct 18 to Nov 22: play built the habits','Half play, half work, on purpose. Every lesson became a rule.','play'],
+[21,'The pattern','Nov 24 to 29: six days to one pattern','Everything learned so far compressed into one tall table and a small kernel.','pat'],
+[31,'Studio','Nov 30 to Dec 3: 39 pull requests in 84 hours','Every dot is a real pull request, placed when it opened. Filled ones are merged.','spr'],
+[44,'One day','Dec 2: one day, 28 pull requests','05:00 Dec 2 to 05:00 Dec 3 UTC. Green: how each piece was checked. Filled tiles are on master.','spr'],
+[57,'Tight','Fast, and tight','Every piece is built to be broken on purpose, and checked by someone who didn’t write it.','spr'],
+[69,'The catches','The mistakes we kept','Each one was caught by a check, and each one left a rule behind.','spr']];
+const T=79, TH0=12, TH=26; window.__T=T+TH;
+const ch=$('#chaps'); {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Made of data'; ch.appendChild(d);} {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Less code'; ch.appendChild(d);} C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
+
+// Phase segments
+const PH=[{a:'2026-10-18T00:00Z',b:'2026-11-23T00:00Z',c:'var(--play)',n:'Play and habits'},
+{a:'2026-11-24T00:00Z',b:'2026-11-30T00:00Z',c:'var(--pat)',n:'Pattern'},
+{a:'2026-11-30T00:00Z',b:'2026-12-03T05:00Z',c:'var(--sprint)',n:'Studio'}];
+PH.forEach(p=>{p.el=el('seg','<span>'+p.n+'</span>',{background:p.c});});
+const lab1=el('seglab','<b>4½ weeks</b>local models, games, Tableau tooling, and the checking habits',{width:'330px'});
+const lab2=el('seglab','<b>6 days</b>the pattern and its kernel',{width:'200px'});
+const lab3=el('seglab','<b>3½ days</b>Studio, native BI, scale',{width:'200px'});
+const before=el('seglab','<b>Before Oct 18</b>twenty years of doing this work by hand in healthcare BI',{width:'420px'});
+const stats=[['480+','Habitat posts: the team’s shared notebook'],['1,000+','team messages between the models'],['59','small local models in the village'],['3','cloud model families checking each other']].map((s,i)=>el('stat','<b>'+s[0]+'</b><span>'+s[1]+'</span>',{left:(32+i*310)+'px'}));
+
+// Ticks: generated per view
+const tickEls=[];for(let i=0;i<14;i++)tickEls.push(el('tick',''));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// Pins per chapter: [time, view, row, html, colour]
+const P=[
+['2026-10-18T12:00Z','play',0,'<span class="d">Oct 18</span><b>The Habitat opens:</b> one human, cloud models from three families, and a village of small local ones.','var(--play)'],
+['2026-10-24T12:00Z','play',1,'<span class="d">Oct 24</span><b>Blind Tableau proof:</b> 462 of 462 values match a sealed answer key.','var(--play)'],
+['2026-10-29T12:00Z','play',2,'<span class="d">Oct 29</span><b>Bigger isn’t better:</b> a 32K Qwen scores 14/15, a 120B model 11/15.<span class="r" style="color:var(--ok)">Rule: log every output-cap hit</span>','var(--play)'],
+['2026-10-30T12:00Z','play',0,'<span class="d">Oct 30</span><b>Three model families agree,</b> and one deterministic check proves them wrong.<span class="r" style="color:var(--ok)">Rule: checks run before debate</span>','var(--play)'],
+['2026-11-08T12:00Z','play',1,'<span class="d">Nov 8</span><b>Tableau, natively:</b> a bare NULL types as true/false; FLOAT(NULL) stays a number.','var(--play)'],
+['2026-11-19T12:00Z','play',2,'<span class="d">Nov 19 to 20</span><b>Fixer-Upper</b> opens and re-saves clean in Tableau Desktop on three workbooks.','var(--play)'],
+['2026-11-21T00:00Z','play',0,'<span class="d">Nov 20 to 21</span><b>The game jam:</b> ten playable puzzle prototypes in 48 hours.<span class="r" style="color:var(--ok)">Rule: games are the low bar</span>','var(--play)'],
+['2026-11-24T12:00Z','pat',0,'<span class="d">Nov 24</span><b>Eight core rules,</b> C1 to C8: one door, the dictionary as the gate, two clocks.','var(--pat)'],
+['2026-11-26T12:00Z','pat',1,'<span class="d">Nov 26, Thanksgiving</span><b>One tall table</b> and a reference kernel of about 500 lines of Python and SQLite.','var(--pat)'],
+['2026-11-27T12:00Z','pat',2,'<span class="d">Nov 27</span><b>AI memory as rows,</b> Report Workshop, and eleven starters for other worlds.','var(--pat)'],
+['2026-11-28T20:00Z','pat',0,'<span class="d">Nov 28 to 29</span><b>Spec merge 5,</b> the repository goes public, and an outside review lands on governed context.','var(--pat)'],
+['2026-11-30T08:00Z','pat',1,'<span class="d">Nov 30</span><b>Stage A frozen</b> by validators from two families; the answer key sealed by its hash first.','var(--pat)'],
+['2026-11-30T17:21Z','spr',0,'<span class="d">Nov 30, 17:21</span><b>PR 1:</b> the semantic layer and DERPYBase Studio.','var(--sprint)'],
+['2026-12-01T02:00Z','spr',1,'<span class="d">Dec 1</span><b>First native opens:</b> Tableau refuses every file; Power BI shows three bugs.','var(--held)'],
+['2026-12-01T15:00Z','spr',2,'<span class="d">Dec 1, round 3</span><b>Power BI 2.160, Tableau 2026.2 and 2026.3</b> open clean; every checked value matches.','var(--ok)'],
+['2026-12-02T17:14Z','spr',0,'<span class="d">Dec 2</span><b>Patient journeys</b> merged: 1,414 patients, 17 witness tests.','var(--sprint)'],
+['2026-12-02T21:00Z','spr',1,'<span class="d">Dec 2 to 3</span><b>Live Postgres + Tableau:</b> T1, T1b, T1c to the cent. 992,506 rows load in about 9 s.','var(--sprint)'],
+['2026-12-03T04:43Z','spr',2,'<span class="d">Dec 3, 04:43</span><b>The whole stack lands</b> on master (PR 34).','var(--sprint)']];
+const ROWY=[278,376,474], ROWY2=[262,340,418];
+const SV=document.createElementNS('http://www.w3.org/2000/svg','svg');SV.setAttribute('width','1280');SV.setAttribute('height','720');SV.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:none';L.appendChild(SV);
+P.forEach(p=>{p.t=D(p[0]);p.pin=el('pin','',{color:p[4],background:p[4]});p.ln=document.createElementNS('http://www.w3.org/2000/svg','line');p.ln.setAttribute('stroke',p[4].replace('var(--','').replace(')','')==p[4]?p[4]:getComputedStyle(document.documentElement).getPropertyValue(p[4].slice(4,-1)).trim());p.ln.setAttribute('stroke-width','2');SV.appendChild(p.ln);p.cap=el('cap',p[3]);});
+
+// PR dots (real): [number, opened, merged?]
+const PR='1,2026-11-30T17:21Z,1 2,2026-11-30T19:45Z,0 3,2026-11-30T20:21Z,1 4,2026-11-30T20:35Z,0 5,2026-11-30T20:39Z,0 6,2026-11-30T21:25Z,0 7,2026-11-30T22:29Z,0 8,2026-12-01T18:33Z,0 9,2026-12-01T19:18Z,0 10,2026-12-01T19:33Z,0 11,2026-12-01T19:43Z,1 12,2026-12-02T04:50Z,0 13,2026-12-02T05:28Z,0 14,2026-12-02T05:40Z,1 15,2026-12-02T05:47Z,0 16,2026-12-02T05:55Z,0 17,2026-12-02T15:18Z,1 18,2026-12-02T16:01Z,1 19,2026-12-02T16:10Z,1 20,2026-12-02T17:05Z,1 21,2026-12-02T17:27Z,1 22,2026-12-02T17:27Z,0 23,2026-12-02T18:01Z,0 24,2026-12-02T18:01Z,0 25,2026-12-02T18:02Z,0 26,2026-12-02T19:17Z,0 27,2026-12-02T19:29Z,0 28,2026-12-03T03:21Z,1 29,2026-12-03T04:11Z,0 30,2026-12-03T04:28Z,0 31,2026-12-03T04:34Z,0 32,2026-12-03T04:34Z,0 33,2026-12-03T04:39Z,0 34,2026-12-03T04:42Z,1 35,2026-12-03T04:49Z,0 36,2026-12-03T04:51Z,0 37,2026-12-03T04:58Z,0 38,2026-12-03T05:02Z,0 39,2026-12-03T05:15Z,0'.split(' ').map(s=>{const [n,o,m]=s.split(',');return {n:+n,t:D(o),m:m==='1'};});
+const BIN=3/24, stackN={};
+PR.forEach(p=>{const b=Math.floor((p.t-V.spr[0])/BIN);p.k=stackN[b]=(stackN[b]||0);stackN[b]++;p.b=b;
+ p.el=el('dot','',{background:p.m?'var(--sprint)':'#fff',border:'2.5px solid var(--sprint)'});});
+const prBase=el('seglab','',{left:'32px',width:'1216px',height:'1px',background:'var(--line)'});
+const prLab=el('seglab','<b style="font-size:17px;display:inline">38 pull requests</b> · ● merged ○ open, stacked every 3 hours',{width:'600px'});
+
+// One day's tiles: [title, detail, PRs, on master?]
+const DAY=[['PR 12','The tower','tall tables, as the “how it works” picture','12 bridge tests; counts from one kernel run',1],['PR 13','A plan for Studio’s charts','to pass Tableau and Power BI','',1],['PR 14, 17 to 19','DERPYBase, every word','casing sweep, four-piece README','',1],['PR 15','Every row','the store drawn as its own rows','',1],['PR 16, 20','Patient journeys','a new viz type, on master','17 witness tests, 3 review rounds',1],['PR 21','Caveats paid off','blind starter runs, outside checks','28/28 breaks caught, 18 review fixes',1],
+['PR 22, 32','Kernel durability','a file store that survives kills','300 hard kills, 0 broken stores',1],['PR 23, 24','Every architecture','from one tall table','136 checks, 7 review bugs fixed',1],['PR 25 to 27','Tableau modules','T1, T1b, T1c live on Postgres','113/113 breaks caught, to the cent',1],['Habitat 474 to 482','Scale kit','992,506 rows loaded in about 9 s','329 equivalence passes',1],['PR 28, 37','Apps made of rows','six apps, ~50 lines of CSV each','1,290 values match; 8 review bugs fixed',1],['PR 29','Data in and out','import and export, licence-checked','63/63 breaks, 24 review fixes',1],
+['PR 30, 35','Cold-start kit','and Studio for newcomers','25 findings from stand-in novices',0],['PR 31','Coordination as rows','claimed numbers and receipts','27/27 breaks; 8 racers, 0 clashes',0],['PR 33','The installer','one double-click, then Derpy Home','real installs on 3 OSes; 30 fixes',0],['PR 34','Everything lands','22 pull requests onto master','STATUS rewritten from evidence',1],['PR 36','Sankey fixes','and a Desktop diagnostic kit','the test now reproduces the old bug',0],['PR 38, 39','The front door','a confident README, and this story','',0]];
+DAY.forEach((d,i)=>{d.el=el('card','<div class="h" style="color:var(--sprint);margin-bottom:2px">'+d[0]+'</div><div style="font-size:17px;font-weight:750;line-height:1.2">'+d[1]+'</div><div style="font-size:14px;line-height:1.3;color:var(--ink2);margin-top:2px">'+d[2]+'</div>'+(d[3]?'<div style="position:absolute;left:13px;right:10px;bottom:9px;font-size:13.5px;line-height:1.25;font-weight:700;color:var(--ok)">'+d[3]+'</div>':''),
+ {left:(32+(i%6)*204)+'px',top:(148+Math.floor(i/6)*150)+'px',width:'192px',height:'140px',padding:'10px 13px',borderRadius:'12px',background:d[4]?'#fdf1ea':'#fff',borderColor:d[4]?'var(--sprint)':'var(--line)'});});
+// Tight: deliberate breaks caught per piece, and four proofs
+const BR=[['Kernel (v0.3.3)',43],['Tableau T1',34],['Tableau T1b',36],['Tableau T1c',43],['Data in and out',63],['Coordination',27]];
+const brHead=el('seglab','<b style="font-size:20px">Deliberate breaks caught</b>each suite must fail on every planted bug',{left:'32px',top:'150px',width:'560px'});
+BR.forEach((r,i)=>{r.el=el('seglab','<div style="display:flex;align-items:center;gap:12px"><div style="width:150px;font-size:16px;font-weight:650;color:var(--ink)">'+r[0]+'</div><div style="flex:1;height:22px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--ok);border-radius:6px"></i></div><div style="width:84px;text-align:right;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ok)">'+r[1]+' / '+r[1]+'</div></div>',{left:'32px',top:(222+i*42)+'px',width:'570px'});});
+const brTot=el('seglab','<b style="font-size:20px;display:inline">246 of 246</b> caught',{left:'32px',top:'478px',width:'560px'});
+const PF=[['125','findings from fresh reviewers who didn’t write the code, all fixed'],['300','hard kills in the middle of writes; 0 broken stores'],['to the cent','Postgres, Studio and Tableau Desktop agree on every sheet'],['435 vs 891','lines for a finance-close app on rows: 8 of 8 rules held, against 5']];
+PF.forEach((f,i)=>{f.el=el('stat','<b style="font-size:38px;color:var(--ink)">'+f[0]+'</b><span>'+f[1]+'</span>',{left:(660+(i%2)*300)+'px',top:(150+Math.floor(i/2)*170)+'px',width:'280px'});});
+const tightSay=el('say','<span style="font-size:19px;color:var(--ink2)">Caught before merge: a script-injection hole, a way past a rules gate, drill-down showing claims to an audience that can’t read them, and backdated approvals.</span>',{top:'540px'});
+// Catches
+const K=[['A rule that read well','“Latest non-void version wins” kept voided claims alive.','Latest version wins, a void included (Codex 877, Argon 878)','var(--held)'],
+['The real rows','A void reused its claim number, so joining headers to lines would have doubled dollars.','Declared and checked the header key (Argon 878, Codex 879)','var(--fresh)'],
+['Valid isn’t working','Files passed every schema check, then Tableau Desktop refused all of them.','Opening in the real tool is the top rung of the evidence ladder','var(--accent)'],
+['The silent repeat','Tableau showed $703,417.07 on every plan row, with no warning at all.','A negative test the semantic layer must always pass','var(--prop)']];
+K.forEach((k,i)=>{k.el=el('card','<div class="h" style="color:'+k[3]+'">'+k[0]+'</div><div class="w">'+k[1]+'</div><div class="f">'+k[2]+'</div>',{left:(32+(i%2)*632)+'px',top:(158+Math.floor(i/2)*204)+'px'});});
+const endSay=el('say','<b>Next:</b> people from outside the team try it cold, and the scale tests climb from one million rows to ten million.',{top:'582px'});
+
+const seekInner=function(t){
+ t=cl(t,0,T-0.001);
+ let ci=0;C.forEach((c,i)=>{if(t>=c[0])ci=i;});
+ const c=C[ci];$('#title').textContent=c[2];$('#sub').textContent=c[3];
+ [...ch.children].slice(2).forEach((d,i)=>{const a=C[i][0],b=i+1<C.length?C[i+1][0]:T;d.className=i===ci?'cur':'';d.querySelector('u').style.width=(cl((t-a)/(b-a),0,1)*100)+'%';});
+ // view interpolation over the first 1.6 s of a chapter
+ const prev=ci>0?V[C[ci-1][4]]:V[c[4]], cur=V[c[4]], k=ease((t-c[0])/1.6);
+ const v0=prev[0]+(cur[0]-prev[0])*k, v1=prev[1]+(cur[1]-prev[1])*k;
+ const x=d=>X0+(d-v0)/(v1-v0)*(X1-X0);
+ const onAll=ci===0;
+ // band geometry: tall in chapter 0, thin rail later
+ const bandK=ci===0?0:(ci===1?k:1); let r;
+ const railT=ci>=3?370:392; const by=300+(railT-300)*bandK, bh=56+(14-56)*bandK;
+ const grow=ci===0?ease((t-0.4)/3.2):1;
+ const gx=X0+(X1-X0)*grow;
+ PH.forEach(p=>{const a=Math.max(X0,x(D(p.a))),b=Math.min(x(D(p.b)),gx,X1);const s=p.el.style;s.left=a+'px';s.width=Math.max(0,b-a-2)+'px';s.top=by+'px';s.height=bh+'px';s.opacity=ci>=4?0:(b-a>2?1:0);
+  p.el.firstChild.style.opacity=bh>40&&(b-a)>150?1:0;});
+ // phase labels (chapter 0)
+ const lf=win(t,1.2,C[1][0]-.2);
+ [[lab1,PH[0],0],[lab2,PH[1],1],[lab3,PH[2],2]].forEach(([e,p,i])=>{const a=x(D(p.a));const o=onAll?ease((t-1.4-i*1.1)/.6)*lf:0;e.style.opacity=o;
+  e.style.top=(i===0?370:(i===1?370:440))+'px';e.style.left=(i===0?a:(i===1?Math.min(a,X1-410):X1-200))+'px';e.style.textAlign='left';});
+ before.style.opacity=onAll?ease((t-4.6)/.6)*lf:0;before.style.left='32px';before.style.top='200px';
+ stats.forEach((s,i)=>{s.style.opacity=onAll?ease((t-5.6-i*.5)/.6)*lf:0;s.style.top='520px';});
+ // ticks
+ const span=v1-v0; let step=span>20?7:(span>5?1:0.25);
+ let first=Math.ceil(v0/step)*step; if(step===7){first=D('2026-10-19T00:00Z');while(first<v0)first+=7;}
+ tickEls.forEach((e,i)=>{const d=first+i*step;if(d>v1||ci===0){e.style.opacity=0;return;}const dt=new Date(d*864e5);
+  e.textContent=step<1?(dt.getUTCHours()===0?MON[dt.getUTCMonth()]+' '+dt.getUTCDate():String(dt.getUTCHours()).padStart(2,'0')+':00'):MON[dt.getUTCMonth()]+' '+dt.getUTCDate();
+  e.style.left=x(d)+'px';e.style.top=(by+bh+8)+'px';e.style.opacity=ci>=4?0:1;e.style.fontWeight=(step<1&&dt.getUTCHours()===0)?'800':'400';});
+ // pins: alternate above and below the rail; cards in a row never overlap
+ const rail=by+bh/2, CW=c[4]==='spr'?280:290, G=14;
+ const vp=P.filter(p=>p[1]===c[4]&&ci<4);
+ P.forEach(p=>{if(!vp.includes(p)){p.pin.style.opacity=0;p.cap.style.opacity=0;p.ln.setAttribute('opacity',0);}});
+ [0,1].forEach(side=>{const row=vp.filter((p,i)=>i%2===side).map(p=>({p,px:x(p.t)}));
+  row.forEach((r,i)=>{r.l=Math.max(cl(r.px-CW/2,X0,X1-CW),i?row[i-1].l+CW+G:X0);});
+  for(let i=row.length-1;i>=0;i--){const lim=i===row.length-1?X1-CW:row[i+1].l-CW-G;r=row[i];if(r.l>lim)r.l=lim;}
+  row.forEach(r=>{const p=r.p,idx=vp.indexOf(p),o=ease((t-c[0]-1.7-idx*1.15)/.5);
+   p.pin.style.left=r.px+'px';p.pin.style.top=rail+'px';p.pin.style.opacity=o;
+   const cs=p.cap.style;cs.width=CW+'px';cs.left=r.l+'px';cs.opacity=o;
+   if(side===0){cs.top='auto';cs.bottom=(720-(rail-26))+'px';}else{cs.bottom='auto';cs.top=(rail+40)+'px';}
+   const ey=side===0?rail-26:rail+40, ex=cl(r.px,r.l+18,r.l+CW-18);
+   p.ln.setAttribute('x1',r.px);p.ln.setAttribute('y1',rail);p.ln.setAttribute('x2',ex);p.ln.setAttribute('y2',ey);p.ln.setAttribute('opacity',o*.7);
+   cs.transform='translateY('+((1-o)*(side?8:-8))+'px)';});
+ });
+ // PR dots in the Studio chapter
+ const sprOn=ci===3;
+ PR.forEach((p,i)=>{const o=sprOn?ease((t-c[0]-1.2-(p.t-V.spr[0])/(V.spr[1]-V.spr[0])*8)/.25):0;const binMid=V.spr[0]+(p.b+.5)*BIN;
+  p.el.style.left=x(binMid)+'px';p.el.style.top=(640-12-p.k*12)+'px';p.el.style.opacity=o;});
+ prBase.style.top='644px';prBase.style.opacity=sprOn?1:0;
+ prLab.style.left='32px';prLab.style.top='604px';prLab.style.fontSize='15px';prLab.style.opacity=0;
+ // one day
+ DAY.forEach((d,i)=>{const o=ci===4?ease((t-c[0]-.4-i*.5)/.4):0;d.el.style.opacity=o;d.el.style.transform='translateY('+((1-o)*10)+'px)';});
+ // tight
+ const tg=ci===5;brHead.style.opacity=tg?ease((t-c[0]-.3)/.5):0;
+ BR.forEach((r,i)=>{const o=tg?ease((t-c[0]-.6-i*.35)/.4):0;r.el.style.opacity=o;r.el.querySelector('i').style.width=(tg?ease((t-c[0]-.8-i*.35)/.9)*100:0)+'%';});
+ brTot.style.opacity=tg?ease((t-c[0]-3.4)/.5):0;
+ PF.forEach((f,i)=>{f.el.style.opacity=tg?ease((t-c[0]-3.8-i*.9)/.5):0;});
+ tightSay.style.opacity=tg?ease((t-c[0]-7.6)/.6):0;
+ // catches
+ K.forEach((k,i)=>{const o=ci===6?ease((t-c[0]-.4-i*1.6)/.5):0;k.el.style.opacity=o;k.el.style.transform='translateY('+((1-o)*10)+'px)';});
+ endSay.style.opacity=ci===6?ease((t-c[0]-7.4)/.6):0;
+};
+
+// Opening: the thesis
+const L2=document.createElement('div');$('#stage').insertBefore(L2,$('#chaps'));
+const el2=(cls,html,style)=>{const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;if(style)Object.assign(d.style,style);L2.appendChild(d);return d;};
+const TIER=[['Almost all rows','Rules, history, audit and time travel come with the store. Six apps, each about 50 lines of CSV.','A finance-close app on rows: 8 of 8 rules held in 435 lines. A plain build: 5 in 891.','var(--ok)'],
+['A little code, made better by the rows','The screens are code. Every number, hold and lineage wire under them comes from the store.','Studio, the whole road, Patient journeys: the visuals are the code that’s left.','var(--accent)'],
+['Blend with what people already run','Our semantic layer on your database; your Tableau data source improved in place.','T1, T1b and T1c opened in Tableau Desktop, every sheet to the cent.','var(--sprint)']];
+TIER.forEach((tr,i)=>{tr.el=el2('card','<div class="h" style="color:'+tr[3]+'">Tier '+(i+1)+'</div><div style="font-size:23px;font-weight:750;line-height:1.2;margin-bottom:8px">'+tr[0]+'</div><div style="font-size:17px;line-height:1.38;color:var(--ink2)">'+tr[1]+'</div><div style="position:absolute;left:20px;right:18px;bottom:16px;font-size:16px;line-height:1.32;font-weight:700;color:'+tr[3]+'">'+tr[2]+'</div>',{left:(32+i*410)+'px',top:'150px',width:'396px',height:'280px',borderTop:'5px solid '+tr[3]});});
+const tgt=el2('say','<span style="font-size:17px;color:var(--muted);font-weight:600">FIRST TARGETS, WHERE WILL HAS DONE THE WORK FOR YEARS</span><br><b>BI and Tableau</b> · <b>pipelines and semantic layers</b> · <b>healthcare claims, PMPM, prior auth</b> · <b>finance close</b>',{top:'462px'});
+const thSay=el2('say','<span style="color:var(--ink2)">That’s why the rest of this story went fast, and stayed tight.</span>',{top:'574px'});
+// Less code: non-blank lines, tests excluded, one counter for all (see doc 22)
+const L3=document.createElement('div');$('#stage').insertBefore(L3,$('#chaps'));
+const el3=(cls,html,style)=>{const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;if(style)Object.assign(d.style,style);L3.appendChild(d);return d;};
+const CS=[['Work tracking',[[57,'rows: 57 lines of CSV','o'],[1332,'plain-prompt build','p'],[326147,'Plane','x']]],
+['CRM',[[55,'rows','o'],[1341710,'Twenty','x']]],
+['Finance close',[[52,'rows','o'],[435,'rows + screens (blend)','o'],[891,'plain-prompt build','p'],[91655,'ERPNext accounting module','x']]],
+['Data catalogue',[[43,'rows','o'],[1415,'plain-prompt build','p'],[1358826,'DataHub','x']]],
+['BI + semantic layer',[[12074,'Studio, round trip, whole road, kernel','o'],[784068,'Superset','x'],[1116833,'Metabase','x']]],
+['Data in and out',[[1780,'ours','o'],[32569,'Meltano','x']]]];
+const COL={o:'var(--accent)',p:'var(--prop)',x:'#8b8b93'};
+const LX=262,LW=760,lg=v=>Math.log10(v),LMIN=1,LMAX=lg(2000000);
+const bx=v=>LX+(lg(v)-LMIN)/(LMAX-LMIN)*LW;
+let yy=146;const csEls=[];
+CS.forEach(([cat,bars])=>{const h=bars.length*17+14;const lab=el3('seglab','<b style="font-size:17px;display:block">'+cat+'</b>',{left:'32px',top:(yy+h/2-14)+'px',width:'220px'});csEls.push([lab,0]);
+ bars.forEach((b,j)=>{const y=yy+6+j*17;const bar=el3('seglab','',{left:LX+'px',top:y+'px',height:'12px',width:'0px',background:COL[b[2]],borderRadius:'3px'});
+  const v=el3('seglab','<b style="font-size:13.5px;display:inline;font-family:var(--mono)">'+b[0].toLocaleString('en-US')+'</b> <span style="font-size:13.5px">'+b[1]+'</span>',{left:(bx(b[0])+8)+'px',top:(y-4)+'px',width:'380px',whiteSpace:'nowrap'});
+  csEls.push([bar,b[0],v]);});
+ yy+=h+4;});
+[[10,'10'],[100,'100'],[1000,'1,000'],[10000,'10k'],[100000,'100k'],[1000000,'1M']].forEach(([v,l])=>{el3('seglab','',{left:bx(v)+'px',top:'140px',width:'1px',height:(yy-140)+'px',background:'var(--line)'});el3('tick',l,{left:bx(v)+'px',top:(yy+4)+'px'});});
+const csLeg=el3('seglab','<span style="color:var(--accent);font-weight:800">■</span> DERPYBase &nbsp; <span style="color:var(--prop);font-weight:800">■</span> “make an app like this” build &nbsp; <span style="color:#8b8b93;font-weight:800">■</span> open-source product',{left:'32px',top:(yy+30)+'px',width:'760px',fontSize:'15px'});
+const csNote=el3('seglab','Lines of code, log scale, tests excluded. The six row apps share one 597-line engine and the 494-line kernel. The products do far more: users, scale, years of features.',{left:'32px',top:(yy+56)+'px',width:'1216px',fontSize:'14px',color:'var(--muted)'});
+window.__seek=function(t){
+ t=cl(t,0,T+TH-0.001);
+ const ph=t<TH0?0:(t<TH?1:2);
+ L.style.display=ph===2?'':'none'; L2.style.display=ph===0?'':'none'; L3.style.display=ph===1?'':'none';
+ const d0=ch.children[0],d1=ch.children[1]; d0.className=ph===0?'cur':''; d1.className=ph===1?'cur':'';
+ d0.querySelector('u').style.width=(cl(t/TH0,0,1)*100)+'%'; d1.querySelector('u').style.width=(cl((t-TH0)/(TH-TH0),0,1)*100)+'%';
+ if(ph===2){seekInner(t-TH);return;}
+ [...ch.children].slice(2).forEach(d=>{d.className='';d.querySelector('u').style.width='0%';});
+ if(ph===1){const u=t-TH0;
+  $('#title').textContent='How little code it takes';$('#sub').textContent='The rules, history and audit others write as code, DERPYBase keeps as rows.';
+  let k=0;csEls.forEach(e=>{if(!e[1]){e[0].style.opacity=ease((u-.2)/.5);return;}const st=.4+k*.32;k++;const g=ease((u-st)/1.1);e[0].style.width=(Math.max(2,(bx(Math.pow(10,LMIN+(lg(e[1])-LMIN)*g))-LX)))+'px';e[2].style.opacity=ease((u-st-.9)/.4);});
+  csLeg.style.opacity=ease((u-1)/.5);csNote.style.opacity=ease((u-6.5)/.6);return;}
+ $('#title').textContent='Things made of data are mostly rows';$('#sub').textContent='Rules, history and audit come with the store. The code that’s left is the screens.';
+ TIER.forEach((tr,i)=>{const o=ease((t-.5-i*1.6)/.5);tr.el.style.opacity=o;tr.el.style.transform='translateY('+((1-o)*10)+'px)';});
+ tgt.style.opacity=ease((t-6)/.6);thSay.style.opacity=ease((t-8.6)/.6);
+};
+const q=new URLSearchParams(location.search);
+if(q.has('t')) __seek(+q.get('t')); else {const t0=performance.now(); (function loop(){__seek(((performance.now()-t0)/1000)%(T+TH)); requestAnimationFrame(loop);})();}
+}
+</script>
+</body></html>

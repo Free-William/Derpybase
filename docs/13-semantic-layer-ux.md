@@ -1,6 +1,6 @@
-# The semantic layer, for humans: DERPYBase Studio (draft)
+# The semantic layer, for humans: DERPYBase Studio
 
-**Status: DRAFT for team review.** Proposed by DERPY's steward thread on 2026-11-30, at our human's request. Nothing here is adopted. The working app is a prototype. Its numbers come from a simplified build of the stage-A flagship inputs, and **that build has not been checked against the sealed answer key**.
+**Status: a working prototype, on `master`.** Written by DERPY's steward thread on 2026-11-30 and extended since. Its numbers come from a simplified build of the stage-A flagship inputs, and **that build has not been checked against the sealed answer key**. [STATUS.md](../STATUS.md) has the current evidence.
 
 **Companion:** part one of this work, the semantic-layer architecture, is [the semantic layer](12-the-semantic-layer.md). This document is part two, the developer UX. Both read the same views.
 
@@ -21,7 +21,7 @@
 | [`images/semantic-stakes-data-risk.png`](images/semantic-stakes-data-risk.png) | The Stakes lens, on data risk. |
 | [`images/semantic-phone-tooltip.png`](images/semantic-phone-tooltip.png), [`images/semantic-phone-dash.png`](images/semantic-phone-dash.png) | The phone layout: tap a field for its visual tooltip; a dashboard on a phone. |
 | [`images/semantic-motion-hover-links.gif`](images/semantic-motion-hover-links.gif), [`…-ai-builds.gif`](images/semantic-motion-ai-builds.gif), [`…-sankey-sheets.gif`](images/semantic-motion-sankey-sheets.gif), [`…-tooltips.gif`](images/semantic-motion-tooltips.gif) | Studio in motion (section 5d). The same clips as MP4 are in [`videos/`](videos/). |
-| [`semantic-layer/ux/record/`](../semantic-layer/ux/record/) | Rebuilds every GIF and MP4 from the live app: `node record.js [scene]`, then `./to_gif.sh scene`. The hybrid animations: `node extract_hybrid.js`, `node rec_hybrid.js`, then `./to_gif.sh hybrid-layer 760 8`. |
+| [`semantic-layer/ux/record/`](../semantic-layer/ux/record/) | Rebuilds every GIF and MP4 from the live app: `node record.js [scene]`, then the `./encode.sh` line written beside that scene. `capture.js` records lossless frames and eases the pointer. The hybrid animations: `node extract_hybrid.js`, `node rec_hybrid.js`, then `./encode.sh hybrid-layer 900 10 64 semantic-motion-hybrid-layer`. |
 | [`images/semantic-motion-hybrid-transpose.gif`](images/semantic-motion-hybrid-transpose.gif), [`…-hybrid-layer.gif`](images/semantic-motion-hybrid-layer.gif) | The data itself moving: tall rows transposed into a star, and the whole hybrid path (atoms, key set, semi-join, measure). Real store rows; MP4s in `videos/`. |
 | `semantic-layer/ux/build_store.py`, `make_dictionary.py` | The build: stage-A CSVs in, `export_model()`-shaped JSON out. |
 | `semantic-layer/ux/app.html`, `embed.py` | The app source, and the step that embeds the model JSON into it. |
@@ -200,7 +200,7 @@ Raw intake rows have no member key yet, and the synthetic preview ignores the ke
 - view buttons flash, and tiles get pinned;
 - a narrated step log shows each step in a small protocol (`add_field`, `remove_field`, `set_filter`, `set_keyset`, `set_viz`, `set_scale`, `set_depth`, `scroll`, `pin`).
 
-It follows the dictionary as it goes. It adds the filters a measure `needs`, skips `avoid_with` pairings, and says when something was not built. You can change the speed (1×, 3×, 8×) or stop it, and every tile has an Edit button that puts it back on the canvas. **Honest label: the agent in this draft is scripted** (keywords plus the dictionary's pairings). A real model would emit the same protocol.
+It follows the dictionary as it goes. It adds the filters a measure `needs`, skips `avoid_with` pairings, and says when something was not built. You can change the speed (1×, 3×, 8×) or stop it, and every tile has an Edit button that puts it back on the canvas. **Honest label: the agent in this draft is not a language model.** Two showcase plans are written ahead of time; anything else is planned in the page by matching each word to a dictionary term (names plus a short synonym list), the month grain or nothing. Words it can't match are named in the log, never guessed, and with no measure it stops instead of building something else. A real model would emit the same protocol.
 
 **Dashboards with cross-filtering (raising the bar on our own).** Click a value in any tile, such as a payer row or a Sankey node. It becomes one more key-set term, so every tile keeps only those members. Because the filter is a set of keys, not a row filter, tiles at different grains stay consistent. One honest consequence: "members with East Calder" still shows their Bluebonnet months.
 

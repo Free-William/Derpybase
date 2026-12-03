@@ -74,6 +74,12 @@ M = [
     ("bring_in.py", 'kind, kind_note = ioc.snake(s.name), ""', 'kind, kind_note = s.name, ""'),
     ("readers.py", "    if not extra:\n        return cols", "    if True:\n        return cols"),
     ("readers.py", '"decimal" if (c.get("native") or "").upper() == "DECIMAL_TEXT" else c["datatype"]', 'c["datatype"]'),
+    # exports that look like what came in
+    ("send_out.py", "        attrs[kind].sort(key=lambda a: attr_at[a])", "        attrs[kind].sort()"),
+    ("send_out.py", "for ident in sorted(idents, key=lambda i: (first_ent.get(\"%s:%s\" % (kind, i), far), i)):", "for ident in sorted(idents):"),
+    ("send_out.py", "cols = (values + [(idc, \"string\")]) if keyless else ([(idc, \"string\")] + values)", "cols = [(idc, \"string\")] + values"),
+    ("send_out.py", "idc = RECORD_ID if keyless else \"id\"", "idc = \"id\""),
+    ("send_out.py", "stem = wide[0] if len(wide) == 1 else", "stem = \"export\" if len(wide) == 1 else"),
     ("dlt_bridge.py", "if written.get(name) != tuple(sorted(cols)):", "if name not in written:"),
     ("dlt_bridge.py", "    destination_allowed(dest)\n", ""),
     ("dlt_bridge.py", '    if not ioc.license_ok(rows[row_id]["license"], "import"):', "    if False:"),

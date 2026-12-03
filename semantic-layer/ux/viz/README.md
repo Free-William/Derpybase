@@ -34,6 +34,18 @@ Percent of total, running total, change vs previous, % change vs previous, chang
 
 One cue per state: an incomplete period is hatched; partial (held chains not counted) is a ⏸ badge on the mark, with dotted line segments through it; no result is a hollow ring in a strip under the plot, never on the zero line; a comparison against an incomplete period is dotted. Compact axis numbers ($1.5K), data labels on request, and text set in `style` so the stylesheet can't override its colour. Reference lines (an average or median over complete periods only, a middle-half band, a target) and a ghost at a prior cutoff. A summary `aria-label`, a role and label on every mark, one tab stop with arrow-key navigation and a live region, and a data table behind every chart. CSV export with a state, held count, numerator and denominator per measure, plus the receipt. SVG and PNG with the receipt as a footer. GEXF (Gephi) and GraphML (Cytoscape desktop, yEd) for graph views. A replay ("build it in front of me") that draws marks in recorded order. For belief over time, that means one knowledge cutoff after another.
 
+## Target: Advanced, Tableau native, Power BI native
+
+Studio has one interface with every feature, plus a target setting (Will, 2026-12-03). `DViz.NATIVE` lists every view, calculation and feature with a level per tool:
+
+- `native`: built into the tool;
+- `extension`: available only as an official viz extension or an AppSource custom visual, such as Sankey in both tools or box plots in Power BI;
+- `drawn`: only DERPYBase draws it, such as the network, tree blocks, the prior-cutoff ghost, the replay and the result-state cues.
+
+Each entry also has a note on how that tool would build it, and a `needs` list: `rows`, `row_level`, `cutoffs`, `prior_cutoff` or `holds`. The in-tool plugin uses `needs` to tell whether a view can be drawn from the flat table a Tableau worksheet or Power BI visual hands over.
+
+`DViz.options(F, S, {target})` greys what the target lacks and gives the reason. `DViz.render(F, S, {target})` refuses it, drops the ghost and the replay, and always keeps the result states. `DViz.fromRows(rows, {dims, meas, stateCol, heldCol})` builds a frame from plain rows and reads the state words the BI measures return. The engine builds no HTML strings for the DOM, which Power BI's visual lint requires. This is the single list. The exporters and the plugin read it rather than keep their own.
+
 ## Tests
 
 - `node test_viz.js`: the engine's witness checks, each with a known-bad case.

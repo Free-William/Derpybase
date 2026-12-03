@@ -764,6 +764,20 @@ line.dv-seg.dv-in{animation-name:dvFade}
 @keyframes dvFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.dv-in{animation:none}.vcard{transition:none}}
 
+/* target setting: Advanced, Tableau native, Power BI native */
+.vtool{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 2px 6px;font-size:12px}
+.vtb{border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer}
+.vtb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.vtb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vtoolwhy{color:var(--muted);margin-left:8px;display:inline-flex;align-items:center;gap:3px}
+.vns{display:flex;gap:2px;height:12px}
+.vn{font-style:normal;font-size:8.5px;line-height:11px;font-weight:700;padding:0 3px;border-radius:3px;letter-spacing:.02em}
+.vn-native{background:#e7f4ec;color:#1d6b3f;border:1px solid #bfe0cb}
+.vn-extension{background:#fff;color:#8a5a00;border:1px dashed #d8b46a}
+.vn-drawn{background:#fff;color:#a8a6b4;border:1px solid #e3e1e8;text-decoration:line-through}
+.vcard[aria-disabled="true"] .vns{opacity:.6}
+.vcard .vns{flex:0 0 auto}.vcard .vn{overflow:visible;text-overflow:clip;flex:0 0 auto;max-width:none;width:auto}
+
 </style>
 </head>
 <body>
@@ -1012,6 +1026,21 @@ line.dv-seg.dv-in{animation-name:dvFade}
   // Tall rows (entity, attribute, value), pivoted on read. Attribute names may be paths ("address.city"); a path
   // asked for as a dimension becomes a nested dimension. An entity with two values of an attribute belongs to both,
   // so that dimension is marked multi-valued and its parts don't add up to the whole: stacks and slices refuse it.
+  // Plain rows (one per combination of dimensions) to a frame. A state column, if given, is per measure:
+  // row[stateCol] = {paid: 'partial'} or a single state for all; heldCol likewise. Missing values stay "no result".
+  // the words a BI tool's '<measure> state' measure returns (P1/T1), mapped to engine states
+  const STATE_WORDS = {'no eligible result': 'none', 'confirmed zero': 'zero', confirmed: 'ok', partial: 'partial', unknown: 'unknown', immature: 'immature'};
+  DV.fromRows = function (rows, o) {
+    const dims = o.dims || [], meas = o.meas || [], fields = {};
+    dims.forEach(d => fields[d] = Object.assign({name: d, kind: 'dim'}, (o.fields || {})[d]));
+    meas.forEach(m => fields[m] = Object.assign({name: m, kind: 'measure', additive: true}, (o.fields || {})[m]));
+    const per = (x, m) => x == null ? undefined : typeof x === 'object' ? x[m] : x;
+    const cells = rows.map((r, i) => { const kv = {}, v = {}, st = {}, held = {};
+      dims.forEach(d => kv[d] = r[d] == null || r[d] === '' ? '(not recorded)' : r[d]);
+      meas.forEach(m => { const x = r[m]; v[m] = x == null || x === '' || Number.isNaN(+x) ? null : +x; const s = per(o.stateCol && r[o.stateCol], m); if (s) st[m] = STATE_WORDS[String(s).toLowerCase()] || s; const h = per(o.heldCol && r[o.heldCol], m); if (h) held[m] = +h; });
+      return {k: JSON.stringify(dims.map(d => kv[d])), kv, v, st, held}; });
+    return DV.frame({fields, dims, meas, cells, maturity: o.maturity || null});
+  };
   DV.fromTall = function (rows, o) {
     const ent = o.entity || 'entity', att = o.attr || 'attr', val = o.value || 'value';
     const by = new Map();
@@ -1118,10 +1147,69 @@ line.dv-seg.dv-in{animation-name:dvFade}
     if (F.dims.length !== 1) return 'needs exactly one dimension (the steps)';
     return null; }, score() { return 1; }});
 
-  DV.options = function (F, S) {
-    const R = DV.resolve(F, S);
-    return Object.values(M).map(m => { const Rm = DV.resolve(F, Object.assign({}, S, {mark: m.id})); const why = m.check(F, Rm); return {id: m.id, label: m.label, group: m.group, ok: !why, why: why || '', score: why ? -1 : m.score(F, Rm)}; })
-      .concat([]).map(o => o);
+  // ------------------------------------------------------------------ what each tool can render natively
+  // One table for Studio's target setting (Advanced, Tableau native, Power BI native), the exporters and the in-tool
+  // plugin. Levels: 'native' (built into the tool), 'extension' (an official viz extension or a certified/AppSource
+  // custom visual), 'drawn' (only DERPYBase draws it). `needs` says what data a view needs beyond the flat table a
+  // Tableau worksheet or a Power BI visual hands over: 'rows' (that table), 'row_level' (unaggregated rows),
+  // 'cutoffs' (values at every knowledge cutoff), 'prior_cutoff', 'holds' (held-chain counts per cell).
+  // Checked 2026-12-03: Tableau's Sankey ships as a viz extension, not a mark type; Power BI has no built-in box plot.
+  const N = (t, p, needs, note) => ({tableau: t, powerbi: p, needs, note});
+  DV.TOOLS = {tableau: 'Tableau', powerbi: 'Power BI'};
+  DV.NATIVE = {
+    view: {
+      table: N('native', 'native', ['rows'], {tableau: 'text table', powerbi: 'table or matrix'}),
+      line: N('native', 'native', ['rows'], {tableau: 'line mark', powerbi: 'line chart'}),
+      area: N('native', 'native', ['rows'], {tableau: 'area mark', powerbi: 'stacked area chart'}),
+      bar: N('native', 'native', ['rows'], {tableau: 'bar mark', powerbi: 'clustered or stacked column chart'}),
+      combo: N('native', 'native', ['rows'], {tableau: 'dual axis', powerbi: 'line and clustered column chart'}),
+      point: N('native', 'native', ['rows'], {tableau: 'circle mark on two measures', powerbi: 'scatter chart'}),
+      heat: N('native', 'native', ['rows'], {tableau: 'highlight table', powerbi: 'matrix with background colour scales'}),
+      kpi: N('native', 'native', ['rows'], {tableau: 'text mark (BANs) with a sparkline sheet', powerbi: 'card and KPI visuals'}),
+      box: N('native', 'extension', ['row_level'], {tableau: 'box plot from Show Me', powerbi: 'no built-in box plot; AppSource custom visuals only'}),
+      hist: N('native', 'native', ['row_level'], {tableau: 'bins on a bar mark', powerbi: 'bin group on a column chart'}),
+      treemap: N('native', 'native', ['rows'], {tableau: 'square mark (treemap)', powerbi: 'treemap'}),
+      waterfall: N('native', 'native', ['rows'], {tableau: 'Gantt bars on a running total', powerbi: 'waterfall chart'}),
+      pie: N('native', 'native', ['rows'], {tableau: 'pie mark (donut by dual axis)', powerbi: 'donut chart'}),
+      tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
+      sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
+      graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
+      belief: N('native', 'native', ['rows', 'cutoffs'], {tableau: 'a line coloured by cutoff, once DERPYBase supplies the values at every cutoff', powerbi: 'a line with the cutoff as its legend, from DERPYBase values'}),
+    },
+    calc: {
+      pct_total: N('native', 'native', ['rows'], {tableau: 'quick table calculation: percent of total', powerbi: 'show value as percent of grand total'}),
+      running: N('native', 'native', ['rows'], {tableau: 'quick table calculation: running total', powerbi: 'quick measure or visual calculation: running sum'}),
+      pop: N('native', 'native', ['rows'], {tableau: 'quick table calculation: difference', powerbi: 'visual calculation: PREVIOUS'}),
+      pop_pct: N('native', 'native', ['rows'], {tableau: 'quick table calculation: percent difference', powerbi: 'quick measure: month-over-month change'}),
+      sply: N('native', 'native', ['rows'], {tableau: 'quick table calculation: year over year growth', powerbi: 'quick measure: year-over-year change'}),
+      ytd: N('native', 'native', ['rows'], {tableau: 'quick table calculation: YTD total', powerbi: 'quick measure: year-to-date total'}),
+      rolling3: N('native', 'native', ['rows'], {tableau: 'moving calculation, sum of 3', powerbi: 'visual calculation: MOVINGAVERAGE times 3, or a DAX window'}),
+      rolling12: N('native', 'native', ['rows'], {tableau: 'moving calculation, sum of 12', powerbi: 'DAX DATESINPERIOD rolling 12 months'}),
+      rank: N('native', 'native', ['rows'], {tableau: 'quick table calculation: rank', powerbi: 'visual calculation: RANK'}),
+    },
+    feature: {
+      ref_avg: N('native', 'native', ['rows'], {tableau: 'reference line: average', powerbi: 'analytics pane: average line'}),
+      ref_median: N('native', 'native', ['rows'], {tableau: 'reference line: median', powerbi: 'analytics pane: median line'}),
+      ref_target: N('native', 'native', ['rows'], {tableau: 'reference line: constant', powerbi: 'analytics pane: constant line'}),
+      ref_iqr: N('native', 'drawn', ['rows'], {tableau: 'reference band: 25th to 75th percentile', powerbi: 'the analytics pane has percentile lines but no band'}),
+      ghost: N('drawn', 'drawn', ['rows', 'prior_cutoff'], {tableau: 'no prior-cutoff overlay', powerbi: 'no prior-cutoff overlay'}),
+      nest: N('native', 'native', ['rows'], {tableau: 'nested headers', powerbi: 'hierarchical axis'}),
+      facet: N('native', 'native', ['rows'], {tableau: 'panes on rows or columns', powerbi: 'small multiples'}),
+      top_n: N('native', 'native', ['rows'], {tableau: 'top N filter', powerbi: 'top N filter'}),
+      labels: N('native', 'native', ['rows'], {tableau: 'mark labels', powerbi: 'data labels'}),
+      replay: N('drawn', 'drawn', ['rows'], {tableau: 'no recorded replay', powerbi: 'no recorded replay'}),
+      states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
+    },
+  };
+  // {level, note, needs} for one item and tool; target 'advanced' allows everything
+  DV.native = (kind, id, tool) => { const e = (DV.NATIVE[kind] || {})[id]; return e ? {level: e[tool], note: e.note[tool], needs: e.needs} : {level: 'drawn', note: 'not in the native-support table', needs: ['rows']}; };
+  DV.allowed = (kind, id, target) => !target || target === 'advanced' || DV.native(kind, id, target).level === 'native';
+  DV.notNative = (kind, id, target, label) => { const n = DV.native(kind, id, target); return `${label} isn't built into ${DV.TOOLS[target]} (${n.level === 'extension' ? 'only as an extension: ' : ''}${n.note}). Switch the target to Advanced to use it`; };
+
+  DV.options = function (F, S, o = {}) {
+    return Object.values(M).map(m => { const Rm = DV.resolve(F, Object.assign({}, S, {mark: m.id})); let why = m.check(F, Rm);
+      if (!why && !DV.allowed('view', m.id, o.target)) why = DV.notNative('view', m.id, o.target, m.label);
+      return {id: m.id, label: m.label, group: m.group, ok: !why, why: why || '', score: why ? -1 : m.score(F, Rm), native: {tableau: DV.native('view', m.id, 'tableau').level, powerbi: DV.native('view', m.id, 'powerbi').level}}; });
   };
   DV.suggest = function (F, S) { const o = DV.options(F, S).filter(x => x.ok).sort((a, b) => b.score - a.score); return o.length ? o[0].id : null; };
 
@@ -1701,6 +1789,16 @@ line.dv-seg.dv-in{animation-name:dvFade}
     let F = F0;
     const mark = M[S.mark];
     if (!mark) return {refused: `Unknown view "${S.mark}". The engine refuses unknown shapes rather than drawing a table by accident (K3).`, marks: []};
+    // the target setting: in a native mode, only what that tool draws itself (result states are always shown)
+    const tg = ctx.target;
+    if (tg && tg !== 'advanced') {
+      const no = [!DV.allowed('view', S.view || S.mark, tg) && DV.notNative('view', S.view || S.mark, tg, mark.label),
+        S.calc && S.calc.op && !DV.allowed('calc', S.calc.op, tg) && DV.notNative('calc', S.calc.op, tg, DV.CALCS[S.calc.op]),
+        ...(S.ref || []).map(r => !DV.allowed('feature', 'ref_' + r.type, tg) && DV.notNative('feature', 'ref_' + r.type, tg, {iqr: 'A middle-half band'}[r.type] || 'That reference line'))].find(Boolean);
+      if (no) return {refused: no + '.', marks: []};
+      if (ctx.ghost && !DV.allowed('feature', 'ghost', tg)) ctx.ghost = null;
+      if (ctx.replay && !DV.allowed('feature', 'replay', tg)) { ctx.replay = false; ctx.anim = false; }
+    }
     // calculations and top N come before the check, so their refusals are said in the same place
     if (S.calc && S.calc.op) { const c = DV.calc(F, S); if (c.refused) return {refused: c.refused, marks: []}; F = c; }
     if (S.topN) F = DV.topN(F, S);
@@ -1878,7 +1976,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
     let tip = document.getElementById('dv-tip');
     if (!tip) { tip = document.createElement('div'); tip.id = 'dv-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
     let live = el.querySelector('.dv-live'); if (!live) { live = document.createElement('div'); live.className = 'dv-live'; live.setAttribute('aria-live', 'polite'); el.appendChild(live); }
-    const show = (lines, x, y) => { tip.innerHTML = lines.map((l, i) => i === 0 ? `<b>${esc(l)}</b>` : `<div>${esc(l)}</div>`).join(''); tip.classList.add('on');
+    const show = (lines, x, y) => { tip.replaceChildren(...lines.map((l, i) => { const e = document.createElement(i === 0 ? 'b' : 'div'); e.textContent = l; return e; })); tip.classList.add('on');
       const r = tip.getBoundingClientRect(); tip.style.left = Math.min(window.innerWidth - r.width - 8, x + 14) + 'px'; tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, y - r.height - 10)) + 'px'; };
     const hide = () => tip.classList.remove('on');
     const markEls = [...el.querySelectorAll('[data-dv]')];
@@ -1987,7 +2085,7 @@ const state = {
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
   sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
-  vz:{calc:'', ref:[], target:'', layout:'color', topN:0, sort:'', scale:'shared'}, vzTable:false, vzReplay:false
+  vz:{calc:'', ref:[], target:'', layout:'color', topN:0, sort:'', scale:'shared', tool:'advanced'}, vzTable:false, vzReplay:false
 };
 
 // ------------------------------------------------------------ dimension getters per fact (the join graph, executable)
@@ -2885,8 +2983,8 @@ function vizOptions(Q){
   const restricted = [...Q.dims, ...Q.meas].find(id => FB[id] && FB[id].sensitivity==='restricted');
   const neg = add && Q.rows.some(r => (val(Q, add, r.k) ?? 0) < 0);
   const autoTree = nd===1 && parentOf(Q.dims[0]);
-  const F = frameOf(Q), out = [['table', 'Table', true, '', 'Tables']];
-  const dvo = Object.fromEntries(DViz.options(F, {}).map(o => [o.id, o]));
+  const F = frameOf(Q), out = [['table', 'Table', true, '', 'Tables']], tool = toolOf(state.vz);
+  const dvo = Object.fromEntries(DViz.options(F, {}, {target: tool}).map(o => [o.id, o]));
   for (const id of VIZ_ORDER.slice(1)){
     let ok = false, why = '';
     if (restricted) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it`;
@@ -2896,19 +2994,23 @@ function vizOptions(Q){
     else if (id==='tree'){ ok = !!add && !neg && (autoTree || isHierPath(Q.dims)); why = !add ? 'needs an additive measure' : neg ? 'has negative values, which a block can\'t size' : 'needs dimensions along a declared hierarchy (each one the parent of the next), or one dimension that has a parent'; }
     else if (id==='sankey'){ ok = (nd>=2 || autoTree) && !!add && !neg; why = !add ? 'ratios do not flow; add an additive measure' : neg ? 'has negative values, and a flow can\'t be negative' : 'needs two or more dimensions to flow between'; }
     else if (id==='graph'){ ok = nd===2 && !!add && !neg; why = neg ? 'has negative values, which can\'t weight an edge' : 'needs exactly two dimensions (two kinds of node) and an additive measure'; }
+    if (ok && !VIZ_DV[id] && !DViz.allowed('view', id, tool)){ ok = false; why = DViz.notNative('view', id, tool, VIZ_META[id][0]); }
     out.push([id, VIZ_META[id][0], ok, why, VIZ_META[id][1]]);
   }
   return out;
 }
 // The chart's spec, from the canvas and the analytics strip. Saved with every tile.
+const toolOf = vz => (vz && vz.tool) || 'advanced';
+const TOOLS = [['advanced','Advanced','every view and feature; the ones the tools lack are drawn by DERPYBase'], ['tableau','Tableau native','only what Tableau draws itself'], ['powerbi','Power BI native','only what Power BI draws itself']];
 const CALC_VIEWS = v => !['kpi','box','hist','belief'].includes(v);
 const REF_VIEWS = v => ['bars','line','area','combo','waterfall'].includes(v);
 const TOPN_VIEWS = (Q, v) => ['bars','treemap','heat','scatter','line'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
 const SORT_VIEWS = (Q, v) => ['bars','treemap'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
 function vizSpec(Q, viz, vz){
   vz = vz || {};
-  const S = {mark: VIZ_DV[viz] || (viz==='belief' ? 'line' : viz), calc: vz.calc && CALC_VIEWS(viz) ? {op:vz.calc} : null, topN: TOPN_VIEWS(Q, viz) ? +vz.topN || 0 : 0, sort: SORT_VIEWS(Q, viz) ? vz.sort || '' : '', scale: vz.scale || 'shared', ref: []};
-  if (REF_VIEWS(viz)) (vz.ref || []).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
+  const tool = toolOf(vz);
+  const S = {mark: VIZ_DV[viz] || (viz==='belief' ? 'line' : viz), view: VIZ_DV[viz] || viz, calc: vz.calc && CALC_VIEWS(viz) && DViz.allowed('calc', vz.calc, tool) ? {op:vz.calc} : null, topN: TOPN_VIEWS(Q, viz) ? +vz.topN || 0 : 0, sort: SORT_VIEWS(Q, viz) ? vz.sort || '' : '', scale: vz.scale || 'shared', ref: []};
+  if (REF_VIEWS(viz)) (vz.ref || []).filter(t => DViz.allowed('feature', 'ref_' + t, tool)).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
   const dims = Q.dims.slice(), x = dims.find(d => TIME_DIMS.includes(d)) || dims[0], other = dims.filter(d => d !== x);
   if (viz==='belief'){ S.x = 'month'; S.color = '__cut'; S.facet = dims.find(d => d!=='month') || null; return S; }
   if (['bars','line','area','combo'].includes(viz) && dims.length){
@@ -2929,7 +3031,7 @@ function drawViz(Q, viz, vz, o = {}){
     const F = viz==='belief' ? beliefFrame() : frameOf(Q);
     const S = vizSpec(Q, viz, vz);
     const Q2 = o.Q2, ghost = Q2 && viz!=='belief' && !o.mini ? frameOf(Q2) : null;
-    const res = DViz.render(F, S, dvCtx({tile:o.tile, labels:o.labels, mini:o.mini, width:o.width, height:o.height, anim:o.anim, replay:o.replay, ghost, ghostName: ghost ? `at ${state.compare.replace('CUT-','')}` : '', seriesDelay: viz==='belief' && o.replay ? 900 : 0, smallCell: viz==='heat' && Q.dims.includes('member_key') ? 11 : 0}));
+    const res = DViz.render(F, S, dvCtx({target: toolOf(vz), tile:o.tile, labels:o.labels, mini:o.mini, width:o.width, height:o.height, anim:o.anim, replay:o.replay, ghost, ghostName: ghost ? `at ${state.compare.replace('CUT-','')}` : '', seriesDelay: viz==='belief' && o.replay ? 900 : 0, smallCell: viz==='heat' && Q.dims.includes('member_key') ? 11 : 0}));
     res.spec = S; res.viz = viz;
     return res;
   }
@@ -2957,8 +3059,9 @@ function renderViz(Q, Q2){
   const F = frameOf(Q), sug = DViz.suggest(F, {});
   const sugId = Object.keys(VIZ_DV).find(k => VIZ_DV[k]===sug);
   const groups = []; opts.forEach(o => { const g = groups.find(x => x.g===o[4]); if (g) g.o.push(o); else groups.push({g:o[4], o:[o]}); });
-  $('#vizbar').innerHTML = `<div class="vpick" role="radiogroup" aria-label="Views of this question">${groups.map(G => `<div class="vgroup"><span class="vg">${esc(G.g)}</span><div class="vrow">${G.o.map(([k,l,ok,why,g]) => {
-    return `<button data-viz="${k}" role="radio" aria-checked="${state.viz===k}" class="vcard${state.viz===k?' on':''}${k===sugId && ok ? ' sug' : ''}" ${ok?'':'aria-disabled="true"'} title="${esc(ok ? l + (k===sugId ? ' (suggested from what the fields mean)' : '') : l + ': ' + why)}"><span class="th">${vizThumb(Q, k, ok)}</span><span class="vl">${esc(l)}</span>${k===sugId && ok ? '<span class="sb">suggested</span>' : ''}</button>`; }).join('')}</div></div>`).join('')}</div>` +
+  const ptool = toolOf(state.vz), natTag = k => { const id = VIZ_DV[k] || k; return ['tableau','powerbi'].map(t => { const n = DViz.native('view', id, t); return `<i class="vn vn-${n.level}" title="${esc(DViz.TOOLS[t] + ': ' + n.level + ' (' + n.note + ')')}">${t==='tableau' ? 'T' : 'PBI'}</i>`; }).join(''); };
+  $('#vizbar').innerHTML = `<div class="vtool" role="radiogroup" aria-label="Target">${TOOLS.map(([k, l, d]) => `<button role="radio" aria-checked="${ptool===k}" class="vtb${ptool===k?' on':''}" data-vztool="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}<span class="vtoolwhy">${ptool==='advanced' ? 'Every view. <i class="vn vn-native">T</i><i class="vn vn-native">PBI</i> built in, <i class="vn vn-extension">T</i> extension, <i class="vn vn-drawn">T</i> drawn by DERPYBase.' : `Only what ${esc(DViz.TOOLS[ptool])} draws itself. Result states are still shown.`}</span></div><div class="vpick" role="radiogroup" aria-label="Views of this question">${groups.map(G => `<div class="vgroup"><span class="vg">${esc(G.g)}</span><div class="vrow">${G.o.map(([k,l,ok,why,g]) => {
+    return `<button data-viz="${k}" role="radio" aria-checked="${state.viz===k}" class="vcard${state.viz===k?' on':''}${k===sugId && ok ? ' sug' : ''}" ${ok?'':'aria-disabled="true"'} title="${esc(ok ? l + (k===sugId ? ' (suggested from what the fields mean)' : '') : l + ': ' + why)}"><span class="th">${vizThumb(Q, k, ok)}</span><span class="vl">${esc(l)}</span><span class="vns">${k==='table' ? '' : natTag(k)}</span>${k===sugId && ok ? '<span class="sb">suggested</span>' : ''}</button>`; }).join('')}</div></div>`).join('')}</div>` +
     `<div class="why">${state.viz==='table' ? 'Same query, any shape. Thumbnails are this question\'s real numbers; greyed views say why they would mislead.' : ''}${!opts.find(o => o[0]===state.viz)[2] ? '' : ''}</div>`;
   $('#vizbox').classList.toggle('on', state.viz!=='table');
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
@@ -2970,12 +3073,13 @@ function renderViz(Q, Q2){
   const dvView = !!VIZ_DV[state.viz] || state.viz==='belief';
   const multi = Q.dims.length >= 2 && ['bars','line','area','combo'].includes(state.viz);
   const dimsLay = [['color','Colour'], ...(state.viz==='bars' ? [['nest','Nested axis']] : []), ['facet','Panels']];
+  const tool = toolOf(vz), okF = id => DViz.allowed('feature', id, tool);
   const sel = (k, list, cur) => `<select data-vz="${k}">${list.map(([v, l]) => `<option value="${v}"${String(cur||'')===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const refChip = (t, l) => `<button class="vchip${(vz.ref||[]).includes(t)?' on':''}" data-vzref="${t}" aria-pressed="${(vz.ref||[]).includes(t)}">${l}</button>`;
   const cuts = CUTS(), prevCut = cuts[cuts.indexOf(state.cutoff) - 1];
   const ctl = dvView && CALC_VIEWS(state.viz) ? `
-    <label>Calculation ${sel('calc', [['','None'], ['pct_total','% of total'], ['running','Running total'], ['pop','Change vs previous'], ['pop_pct','% change vs previous'], ['sply','Change vs same period last year'], ['ytd','Year to date'], ['rolling3','Rolling 3 months'], ['rolling12','Rolling 12 months'], ['rank','Rank']], vz.calc)}</label>
-    ${REF_VIEWS(state.viz) ? `<span class="vgrp">Reference ${refChip('avg','Average')}${refChip('median','Median')}${refChip('iqr','Middle half')}${refChip('target','Target')}${(vz.ref||[]).includes('target') ? `<input data-vz="target" type="number" step="any" value="${esc(vz.target||'')}" placeholder="value" aria-label="Target value">` : ''}${prevCut || state.compare ? `<button class="vchip${state.compare?' on':''}" data-vzprior="${prevCut||''}" aria-pressed="${!!state.compare}" title="The same chart at an earlier knowledge cutoff, drawn as a ghost">Prior cutoff${state.compare ? ': ' + esc(state.compare.replace('CUT-','')) : ''}</button>` : ''}</span>` : ''}
+    <label>Calculation ${sel('calc', [['','None'], ['pct_total','% of total'], ['running','Running total'], ['pop','Change vs previous'], ['pop_pct','% change vs previous'], ['sply','Change vs same period last year'], ['ytd','Year to date'], ['rolling3','Rolling 3 months'], ['rolling12','Rolling 12 months'], ['rank','Rank']].filter(([v]) => !v || DViz.allowed('calc', v, tool)), vz.calc)}</label>
+    ${REF_VIEWS(state.viz) ? `<span class="vgrp">Reference ${refChip('avg','Average')}${refChip('median','Median')}${okF('ref_iqr') ? refChip('iqr','Middle half') : ''}${refChip('target','Target')}${(vz.ref||[]).includes('target') ? `<input data-vz="target" type="number" step="any" value="${esc(vz.target||'')}" placeholder="value" aria-label="Target value">` : ''}${(prevCut || state.compare) && okF('ghost') ? `<button class="vchip${state.compare?' on':''}" data-vzprior="${prevCut||''}" aria-pressed="${!!state.compare}" title="The same chart at an earlier knowledge cutoff, drawn as a ghost">Prior cutoff${state.compare ? ': ' + esc(state.compare.replace('CUT-','')) : ''}</button>` : ''}</span>` : ''}
     ${multi ? `<label>Second dimension ${sel('layout', dimsLay, vz.layout || 'color')}</label>` : ''}
     ${multi && (vz.layout==='facet' || Q.dims.length>=3) ? `<label>Scale ${sel('scale', [['shared','Shared'], ['independent','Each panel']], vz.scale)}</label>` : ''}
     ${TOPN_VIEWS(Q, state.viz) ? `<label>Show ${sel('topN', [['0','All'], ['5','Top 5'], ['10','Top 10'], ['20','Top 20']], vz.topN||0)}</label>` : ''}
@@ -2984,7 +3088,7 @@ function renderViz(Q, Q2){
   const expItems = [...(dvView ? [['csv','CSV','every cell with its state, held count, numerator and denominator'], ['svg','SVG','the picture, with the receipt as a footer'], ['png','PNG','the picture at 2.5×, with the receipt']] : []), ...(['graph','sankey','tree'].includes(state.viz) ? [['gexf','GEXF','opens in Gephi'], ['graphml','GraphML','opens in Cytoscape desktop or yEd']] : [])];
   const exp = expItems.length ? `<details class="vexp"><summary class="vchip" aria-label="Download this chart">Download ▾</summary><div class="vmenu" role="menu">${expItems.map(([k, l, d]) => `<button role="menuitem" data-vzexp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></details>` : '';
   const bw = state.viz==='belief' ? beliefWitness() : null;
-  $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button><button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
+  $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView && okF('replay') ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button>` : ''}${dvView ? `<button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
     (res.refused ? `<div class="vrefuse" role="note"><div class="ghostchart" aria-hidden="true">${GLYPH.table}</div><div><b>Refused, with a reason</b><p>${esc(res.refused)}</p>${vz.calc ? '<button class="chipbtn" data-vzcalcoff>Remove the calculation</button>' : ''}</div></div>` :
       `<div class="vchart">${res.html}</div>${state.viz==='belief' ? `<div class="vbelief">Each line is the same service months as the store knew them at one cutoff; the darkest is what we know now. Months still filling at a cutoff are dashed. <span class="kw ${bw.ok ? 'ok' : bw.ok===false ? 'bad' : ''}">${bw.ok ? '✓' : bw.ok===false ? '✗' : '·'} Kernel check: ${esc(bw.text)}</span> Definitions are read as current at every cutoff (until K6).</div>` : ''}${dvView && state.vzTable ? `<div class="vtable">${res.table}</div>` : ''}<div class="small vfoot">${Q.synthetic ? '<b>SYNTHETIC</b> · ' : ''}<span class="vinfo" tabindex="0" aria-label="About this chart: checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.">ⓘ<span class="vtip">Checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.</span></span></div>`);
   if (!res.refused && dvView) DViz.wire($('#vizbox .vchart'), res, {onDrill: vizDrill, lab: v => v});
@@ -4412,7 +4516,7 @@ function init(){
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); restore(e.shiftKey ? 1 : -1); }
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); restore(1); }
   });
-  $('#vizbar').addEventListener('click', e => { const b = e.target.closest('[data-viz]'); if (!b) return; if (b.getAttribute('aria-disabled')==='true'){ toast(b.title); return; } state.viz = b.dataset.viz; state.vzReplay = true; renderBuild(); });
+  $('#vizbar').addEventListener('click', e => { const tb = e.target.closest('[data-vztool]'); if (tb){ state.vz.tool = tb.dataset.vztool; renderBuild(); return; } const b = e.target.closest('[data-viz]'); if (!b) return; if (b.getAttribute('aria-disabled')==='true'){ toast(b.title); return; } state.viz = b.dataset.viz; state.vzReplay = true; renderBuild(); });
   $('#vizbar').addEventListener('keydown', e => { const b = e.target.closest('[data-viz]'); if (!b || !['ArrowRight','ArrowLeft'].includes(e.key)) return; const all = $$('#vizbar [data-viz]'); const i = all.indexOf(b); const n = all[(i + (e.key==='ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); e.preventDefault(); });
   // the analytics strip: calculations, reference lines, layout, top N, sort, replay, data table, downloads
   $('#vizbox').addEventListener('change', e => { const k = e.target.dataset.vz; if (!k) return; state.vz = Object.assign({}, state.vz, {[k]: e.target.value}); renderBuild(); });

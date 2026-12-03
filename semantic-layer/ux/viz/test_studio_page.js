@@ -86,8 +86,8 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('arrow keys move a visible focus through the marks', kb.focus === 1, kb);
   check('the focused mark is announced', /Paid amount/.test(kb.live), kb);
   check('the chart has a summary label', /Line of Paid amount \(settled\), by Month, coloured by Payer/.test(kb.label), kb);
-  const picker = await p.evaluate(() => ({radios: document.querySelectorAll('#vizbar [role="radio"]').length, checked: document.querySelectorAll('#vizbar [aria-checked="true"]').length}));
-  check('the view picker is a radio group with one checked', picker.radios >= 17 && picker.checked === 1, picker);
+  const picker = await p.evaluate(() => ({radios: document.querySelectorAll('#vizbar .vpick [role="radio"]').length, checked: document.querySelectorAll('#vizbar .vpick [aria-checked="true"]').length, tool: document.querySelectorAll('#vizbar .vtool [aria-checked="true"]').length}));
+  check('the view picker is a radio group with one checked', picker.radios >= 17 && picker.checked === 1 && picker.tool === 1, picker);
 
   // 7. network view: Cytoscape lays out the same nodes the GEXF export carries
   await set({rows: ['specialty', 'bill_kind'], vals: ['paid'], filters: [], viz: 'graph'});
@@ -131,6 +131,20 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('money axes are compact ($1.5M, not $1,500,000)', ax.length && ax.every(t => !/,\d{3}/.test(t)), ax);
   await set({rows: ['month'], vals: ['paid'], filters: [], viz: 'kpi'});
   check('a cost going up is not shown as good', await p.evaluate(() => !document.querySelector('#vizbox .dv-kpi-d.good') || window.__lastViz.frame.fields.paid.lowerIsBetter === true));
+
+  // 8c. the target setting
+  const tgt = async (tool, q) => p.evaluate(([tool, q]) => { Object.assign(state, q); state.vz = Object.assign({calc: '', ref: ['iqr'], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared', tool}); state.viz = 'table'; renderBuild();
+    const o = Object.fromEntries(vizOptions(window.__lastQ).map(x => [x[0], {ok: x[2], why: x[3]}])); state.viz = 'bars'; renderBuild();
+    return {o, iqr: !!document.querySelector('#vizbox [data-vzref="iqr"]'), prior: !!document.querySelector('#vizbox [data-vzprior]'), replay: !!document.querySelector('#vizbox [data-vzreplay]'), on: (document.querySelector('#vizbar .vtb.on') || {}).textContent, tags: document.querySelectorAll('#vizbar .vn').length, spec: window.__lastViz.spec}; }, [tool, q]);
+  const qBox = {rows: ['specialty'], vals: ['paid'], filters: []}, qNet = {rows: ['specialty', 'bill_kind'], vals: ['paid'], filters: []};
+  const pb = await tgt('powerbi', qBox), tb = await tgt('tableau', qBox), av = await tgt('advanced', qBox);
+  check('Power BI native greys the box plot with the reason; Tableau native and Advanced offer it', !pb.o.box.ok && /isn't built into Power BI/.test(pb.o.box.why) && tb.o.box.ok && av.o.box.ok, {pb: pb.o.box, tb: tb.o.box});
+  check('Power BI native hides the middle-half band, the prior cutoff and the replay, and drops the band from the spec', !pb.iqr && !pb.prior && !pb.replay && !pb.spec.ref.some(r => r.type === 'iqr') && av.iqr && av.replay && av.spec.ref.some(r => r.type === 'iqr'), {pb, av: {iqr: av.iqr, replay: av.replay}});
+  check('Tableau native keeps the middle-half band (Tableau has reference bands)', tb.iqr && tb.spec.ref.some(r => r.type === 'iqr'));
+  check('the selector shows the target, and each card says what each tool does', pb.on === 'Power BI native' && pb.tags > 20);
+  const nt = await tgt('tableau', qNet);
+  check('native modes grey the network and Sankey (drawn, extension) with reasons', !nt.o.graph.ok && /isn't built into Tableau/.test(nt.o.graph.why) && !nt.o.sankey.ok && /extension/.test(nt.o.sankey.why), nt.o);
+  await p.evaluate(() => { state.vz.tool = 'advanced'; renderBuild(); });
 
   // 9. optional: axe-core on the chart area
   if (process.env.AXE_JS && fs.existsSync(process.env.AXE_JS)) {

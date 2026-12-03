@@ -1,0 +1,37 @@
+{
+ "run": "D1 durability",
+ "started_utc": "2026-12-03T04:40:44Z",
+ "finished_utc": "2026-12-03T04:42:06Z",
+ "environment": {
+  "python": "3.13.18",
+  "sqlite": "3.53.1",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "kill_signal": "SIGKILL",
+  "kernel": "derpybase_mini v0.3.3",
+  "journal_mode": "delete",
+  "synchronous": "FULL",
+  "busy_timeout_ms": 10000
+ },
+ "kill_trials": {
+  "trials": 300,
+  "seed": 20261203,
+  "max_delay_s": 0.25,
+  "hot_journal": 280,
+  "staged_not_admitted": 280,
+  "batches_committed": 281,
+  "failures": [],
+  "approvals_committed": 275
+ },
+ "concurrent_writers": {
+  "writers": 6,
+  "batches_each": 40,
+  "committed": 235,
+  "approved": 235,
+  "backdated": 5,
+  "approve_backdated": 0,
+  "other_refusals": [],
+  "errors": [],
+  "failures": [],
+  "create_rounds": 5
+ }
+}

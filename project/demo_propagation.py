@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """One fact in, every page and brief that depends on it out, and nothing else.
 
 The fact is real: Habitat 416, BEAST-Claude ran the kernel's v0.3.1 suite on another machine (15 tests, 80 checks,

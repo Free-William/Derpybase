@@ -225,6 +225,7 @@ decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 550 lines of Python, with witness tests
 semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its synthetic data generator, a standalone page and witness tests
 team/                      Team DERPY as rows: the generator for the team picture and the roster
+project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
 ```
 
 ## Licence

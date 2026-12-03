@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# DERPYbase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Witness tests for the project-on-DERPYbase generator. Plain Python, no framework: `python project/test_project.py`.
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Witness tests for the project-on-DERPYBase generator. Plain Python, no framework: `python project/test_project.py`.
 
 Every check is paired with a known-bad input it must reject or a positive control it must accept (spec 13.3). Where a
 check guards an output, it's forced to fail once (a mutation) to show the guard can fire. The runner fails if it
@@ -18,6 +18,7 @@ import demo_propagation as demo   # noqa: E402
 
 RESULTS = []
 T_BEFORE_416, T_AFTER_416 = "2026-11-30T19:40:00Z", "2026-11-30T19:50:00Z"
+T_LATER = "2026-12-31T00:00:00Z"   # after every real batch: a synthetic batch here is the latest word
 
 
 def check(name, ok, detail=""):
@@ -25,7 +26,8 @@ def check(name, ok, detail=""):
 
 
 def with_batch(rows, learned_at="2026-11-30T21:00:00Z", bid="99-test"):
-    """The real batches plus one synthetic batch. rows: (entity, attr, value) triples."""
+    """The real batches plus one synthetic batch. rows: (entity, attr, value) triples. The build admits batches in
+    recorded-time order, so a synthetic batch dated among the real ones is admitted in its place, not backdated."""
     b = bp.read_batches()
     b.append({"id": bid, "learned_at": learned_at, "source": "test", "says": "", "rows": [
         {"source_row": "t%d" % i, "entity": e, "attr": a, "value": v, "source": "test", "origin": "inherited"}
@@ -66,16 +68,19 @@ def test_02_status_is_computed_from_evidence():
 
 
 def test_03_a_new_version_starts_again():
-    b = with_batch([("item:kernel", "version", "v0.3.2")])
+    b = with_batch([("item:kernel", "version", "v0.3.3")], learned_at=T_LATER)
     check("a new kernel version with no evidence on it drops to proposed: old builds and runs don't carry over (Codex 944)",
           label(None, "item:kernel", b) == "Proposed", label(None, "item:kernel", b))
     old_open = with_batch([("ev:t-open", "item", "item:kernel"), ("ev:t-open", "kind", "opened"), ("ev:t-open", "by", "agent:codex"),
                            ("ev:t-open", "on_version", "v0.2"), ("ev:t-open", "msg", "test"), ("ev:t-open", "says", "Opened an old one"),
                            ("ev:t-open", "sensitivity", "team")])
-    check("an 'opened' record on an older version doesn't lift the current one", label(None, "item:kernel", old_open) == "Checked independently")
+    check("an 'opened' record on an older version doesn't lift the current one",
+          label("2026-11-30T21:00:00Z", "item:kernel", old_open) == "Checked independently")
     check("the label prints who checked, their family against the owner's, and the scope",
-          "BEAST-Claude (Claude, same family as the owner)" in bp.build()[1][bp.STATUS_OUT])
-    check("positive control: on v0.3.1 it stays checked independently", label(None, "item:kernel") == "Checked independently")
+          "BEAST-Claude (Claude, same family as the owner)" in bp.build(T_AFTER_416)[1][bp.STATUS_OUT])
+    check("positive control: on v0.3.1 it stays checked independently", label(T_AFTER_416, "item:kernel") == "Checked independently")
+    check("and once v0.3.2 is recorded, v0.3.1's independent run no longer counts for it",
+          label(None, "item:kernel") == "Run by DERPY-Claude (cloud session)", label(None, "item:kernel"))
 
 
 def test_04_decision_ladder():
@@ -131,7 +136,7 @@ def test_06_leak_check_can_fire():
         bp.render_brief = real
     check("a brief that carries a withheld row is refused, and nothing is written", bad and "leak check" in bad, str(bad))
     check("positive control: the unmutated build passes the leak check", stopped(bp.build) is None)
-    real_span = bp.span_agents_flagship
+    real_span = bp.render_decision_table
 
     def leaky_span(state):
         text, rd = real_span(state)
@@ -139,12 +144,13 @@ def test_06_leak_check_can_fire():
     b = with_batch([("rule:public-planted", "audience", "audience:public"), ("rule:public-planted", "effect", "exclude-sensitivity"),
                     ("rule:public-planted", "match", "planted-detail"), ("rule:public-planted", "reason", "Test rule"),
                     ("rule:public-planted", "sensitivity", "team")])
-    bp.SPANS[[i for i, sp in enumerate(bp.SPANS) if sp[1] == "agents-flagship"][0]] = ("AGENTS.md", "agents-flagship", leaky_span)
+    i = [i for i, sp in enumerate(bp.SPANS) if sp[1] == "stage-a-decisions"][0]
+    bp.SPANS[i] = ("decision-trail/README.md", "stage-a-decisions", leaky_span)
     try:
         bad = stopped(bp.build, None, b)
     finally:
-        bp.SPANS[[i for i, sp in enumerate(bp.SPANS) if sp[1] == "agents-flagship"][0]] = ("AGENTS.md", "agents-flagship", real_span)
-    check("a generated span inside a hand-written file is leak-checked too (Codex 944)", bad and "agents-flagship" in bad, str(bad))
+        bp.SPANS[i] = ("decision-trail/README.md", "stage-a-decisions", real_span)
+    check("a generated span inside a hand-written file is leak-checked too (Codex 944)", bad and "stage-a-decisions" in bad, str(bad))
 
 
 def test_07_deny_by_default():
@@ -175,15 +181,14 @@ def test_08_references_resolve():
 
 def test_09_one_fact_propagates():
     res = demo.run(verbose=False)
-    expected = {bp.STATUS_OUT, "README.md#readme-status", "AGENTS.md#agents-kernel", "kernel/README.md#kernel-status",
-                "project/briefs/codex.md", "project/briefs/blind-reviewer.md"}
+    expected = {bp.STATUS_OUT, "project/briefs/codex.md"}
     check("Habitat 416 changes exactly the outputs that depend on the kernel's evidence", set(res["actual"]) == expected,
           str(sorted(res["actual"])))
     check("and the dependency index predicted every one of them", not res["hidden"], str(res["hidden"]))
     check("outputs that don't read the kernel's evidence are byte-identical",
-          {"project/views/decisions.md", "decision-trail/README.md#stage-a-decisions", "AGENTS.md#agents-flagship",
-           "README.md#kernel-checks", "project/briefs/argon.md"} <= set(res["unchanged"]), str(res["unchanged"]))
-    check("the blind brief changed only in pinned document digests, with none of the fact's text",
+          {"project/views/decisions.md", "decision-trail/README.md#stage-a-decisions",
+           "project/briefs/argon.md", "project/briefs/blind-reviewer.md"} <= set(res["unchanged"]), str(res["unchanged"]))
+    check("the blind brief changed at most in pinned document digests, with none of the fact's text",
           res["only_digests"] and not res["leaked"])
     real = bp.Reader.select
 
@@ -216,18 +221,18 @@ def test_10_stale_and_diverged():
         state2, outs2, man2 = bp.build(T_AFTER_416, root=tmp)
         res = bp.compare(outs2, man, tmp)
         check("after a new fact, an untouched output that depends on it is stale, not diverged",
-              res[bp.STATUS_OUT] == "stale" and res["kernel/README.md#kernel-status"] == "stale", str(res))
+              res[bp.STATUS_OUT] == "stale", str(res))
         check("an output the fact doesn't touch stays current", res["project/views/decisions.md"] == "current")
         with open(os.path.join(tmp, bp.STATUS_OUT), "a", encoding="utf-8") as fh:
             fh.write("\nA hand edit.\n")
         res = bp.compare(outs2, man, tmp)
         check("a hand-edited output is diverged, and the writer won't overwrite it", res[bp.STATUS_OUT] == "diverged", str(res))
-        host = os.path.join(tmp, "README.md")
+        host = os.path.join(tmp, "decision-trail/README.md")
         text = open(host, encoding="utf-8", newline="").read()
-        open(host, "w", encoding="utf-8", newline="").write(text.replace("The front door", "The front door, edited") + "\nprose\n")
+        open(host, "w", encoding="utf-8", newline="").write("Edited by hand.\n" + text + "\nprose\n")
         res = bp.compare(outs2, man, tmp)
         check("hand edits OUTSIDE a span are the author's: the span is judged on its own",
-              res["README.md#kernel-checks"] == "current", str(res))
+              res["decision-trail/README.md#stage-a-decisions"] == "current", str(res))
         res = bp.compare(outs2, None, tmp)
         check("with no prior index, an existing page that differs is untracked, and isn't overwritten without a decision",
               res[bp.STATUS_OUT] == "untracked", str(res))
@@ -272,9 +277,8 @@ def test_13_reader_and_clock():
     sb, ob, mb = bp.build("2026-11-30T19:56:00Z", b)
     _, hit = bp.impact(ma, sa, sb)
     actual = [p for p in ma["outputs"] if oa[p] != ob[p]]
-    check("a fact no output reads changes only the outputs that state the time (and the blind brief, which pins their "
-          "digests), and those were predicted",
-          set(actual) == {bp.STATUS_OUT, "README.md#readme-status", "project/briefs/blind-reviewer.md"} and set(actual) <= set(hit),
+    check("a fact no output reads changes only the output that states the time, and that was predicted",
+          set(actual) == {bp.STATUS_OUT} and set(actual) <= set(hit),
           "%s / %s" % (actual, hit))
 
 

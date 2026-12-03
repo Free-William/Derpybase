@@ -65,8 +65,8 @@ const C=[[0,'True scale','Six weeks, drawn to scale','Most of it was play. The f
 [44,'One day','Dec 2: one day, 28 pull requests','05:00 Dec 2 to 05:00 Dec 3 UTC. Green: how each piece was checked. Filled tiles are on master.','spr'],
 [57,'Tight','Fast, and tight','Every piece is built to be broken on purpose, and checked by someone who didn’t write it.','spr'],
 [69,'The catches','The mistakes we kept','Each one was caught by a check, and each one left a rule behind.','spr']];
-const T=79, TH=12; window.__T=T+TH;
-const ch=$('#chaps'); {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Made of data'; ch.appendChild(d);} C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
+const T=79, TH0=12, TH=26; window.__T=T+TH;
+const ch=$('#chaps'); {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Made of data'; ch.appendChild(d);} {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Less code'; ch.appendChild(d);} C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
 
 // Phase segments
 const PH=[{a:'2026-10-18T00:00Z',b:'2026-11-23T00:00Z',c:'var(--play)',n:'Play and habits'},
@@ -141,7 +141,7 @@ const seekInner=function(t){
  t=cl(t,0,T-0.001);
  let ci=0;C.forEach((c,i)=>{if(t>=c[0])ci=i;});
  const c=C[ci];$('#title').textContent=c[2];$('#sub').textContent=c[3];
- [...ch.children].slice(1).forEach((d,i)=>{const a=C[i][0],b=i+1<C.length?C[i+1][0]:T;d.className=i===ci?'cur':'';d.querySelector('u').style.width=(cl((t-a)/(b-a),0,1)*100)+'%';});
+ [...ch.children].slice(2).forEach((d,i)=>{const a=C[i][0],b=i+1<C.length?C[i+1][0]:T;d.className=i===ci?'cur':'';d.querySelector('u').style.width=(cl((t-a)/(b-a),0,1)*100)+'%';});
  // view interpolation over the first 1.6 s of a chapter
  const prev=ci>0?V[C[ci-1][4]]:V[c[4]], cur=V[c[4]], k=ease((t-c[0])/1.6);
  const v0=prev[0]+(cur[0]-prev[0])*k, v1=prev[1]+(cur[1]-prev[1])*k;
@@ -209,12 +209,39 @@ const TIER=[['Almost all rows','Rules, history, audit and time travel come with 
 TIER.forEach((tr,i)=>{tr.el=el2('card','<div class="h" style="color:'+tr[3]+'">Tier '+(i+1)+'</div><div style="font-size:23px;font-weight:750;line-height:1.2;margin-bottom:8px">'+tr[0]+'</div><div style="font-size:17px;line-height:1.38;color:var(--ink2)">'+tr[1]+'</div><div style="position:absolute;left:20px;right:18px;bottom:16px;font-size:16px;line-height:1.32;font-weight:700;color:'+tr[3]+'">'+tr[2]+'</div>',{left:(32+i*410)+'px',top:'150px',width:'396px',height:'280px',borderTop:'5px solid '+tr[3]});});
 const tgt=el2('say','<span style="font-size:17px;color:var(--muted);font-weight:600">FIRST TARGETS, WHERE WILL HAS DONE THE WORK FOR YEARS</span><br><b>BI and Tableau</b> · <b>pipelines and semantic layers</b> · <b>healthcare claims, PMPM, prior auth</b> · <b>finance close</b>',{top:'462px'});
 const thSay=el2('say','<span style="color:var(--ink2)">That’s why the rest of this story went fast, and stayed tight.</span>',{top:'574px'});
+// Less code: non-blank lines, tests excluded, one counter for all (see doc 22)
+const L3=document.createElement('div');$('#stage').insertBefore(L3,$('#chaps'));
+const el3=(cls,html,style)=>{const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;if(style)Object.assign(d.style,style);L3.appendChild(d);return d;};
+const CS=[['Work tracking',[[57,'rows: 57 lines of CSV','o'],[1332,'plain-prompt build','p'],[326147,'Plane','x']]],
+['CRM',[[55,'rows','o'],[1341710,'Twenty','x']]],
+['Finance close',[[52,'rows','o'],[435,'rows + screens (blend)','o'],[891,'plain-prompt build','p'],[91655,'ERPNext accounting module','x']]],
+['Data catalogue',[[43,'rows','o'],[1415,'plain-prompt build','p'],[1358826,'DataHub','x']]],
+['BI + semantic layer',[[12074,'Studio, round trip, whole road, kernel','o'],[784068,'Superset','x'],[1116833,'Metabase','x']]],
+['Data in and out',[[1780,'ours','o'],[32569,'Meltano','x']]]];
+const COL={o:'var(--accent)',p:'var(--prop)',x:'#8b8b93'};
+const LX=262,LW=760,lg=v=>Math.log10(v),LMIN=1,LMAX=lg(2000000);
+const bx=v=>LX+(lg(v)-LMIN)/(LMAX-LMIN)*LW;
+let yy=146;const csEls=[];
+CS.forEach(([cat,bars])=>{const h=bars.length*17+14;const lab=el3('seglab','<b style="font-size:17px;display:block">'+cat+'</b>',{left:'32px',top:(yy+h/2-14)+'px',width:'220px'});csEls.push([lab,0]);
+ bars.forEach((b,j)=>{const y=yy+6+j*17;const bar=el3('seglab','',{left:LX+'px',top:y+'px',height:'12px',width:'0px',background:COL[b[2]],borderRadius:'3px'});
+  const v=el3('seglab','<b style="font-size:13.5px;display:inline;font-family:var(--mono)">'+b[0].toLocaleString('en-US')+'</b> <span style="font-size:13.5px">'+b[1]+'</span>',{left:(bx(b[0])+8)+'px',top:(y-4)+'px',width:'380px',whiteSpace:'nowrap'});
+  csEls.push([bar,b[0],v]);});
+ yy+=h+4;});
+[[10,'10'],[100,'100'],[1000,'1,000'],[10000,'10k'],[100000,'100k'],[1000000,'1M']].forEach(([v,l])=>{el3('seglab','',{left:bx(v)+'px',top:'140px',width:'1px',height:(yy-140)+'px',background:'var(--line)'});el3('tick',l,{left:bx(v)+'px',top:(yy+4)+'px'});});
+const csLeg=el3('seglab','<span style="color:var(--accent);font-weight:800">■</span> DERPYBase &nbsp; <span style="color:var(--prop);font-weight:800">■</span> “make an app like this” build &nbsp; <span style="color:#8b8b93;font-weight:800">■</span> open-source product',{left:'32px',top:(yy+30)+'px',width:'760px',fontSize:'15px'});
+const csNote=el3('seglab','Lines of code, log scale, tests excluded. The six row apps share one 597-line engine and the 494-line kernel. The products do far more: users, scale, years of features.',{left:'32px',top:(yy+56)+'px',width:'1216px',fontSize:'14px',color:'var(--muted)'});
 window.__seek=function(t){
  t=cl(t,0,T+TH-0.001);
- const th=t<TH; L.style.display=th?'none':''; L2.style.display=th?'':'none';
- const d0=ch.children[0]; d0.className=th?'cur':''; d0.querySelector('u').style.width=(cl(t/TH,0,1)*100)+'%';
- if(!th){seekInner(t-TH);return;}
- [...ch.children].slice(1).forEach(d=>{d.className='';d.querySelector('u').style.width='0%';});
+ const ph=t<TH0?0:(t<TH?1:2);
+ L.style.display=ph===2?'':'none'; L2.style.display=ph===0?'':'none'; L3.style.display=ph===1?'':'none';
+ const d0=ch.children[0],d1=ch.children[1]; d0.className=ph===0?'cur':''; d1.className=ph===1?'cur':'';
+ d0.querySelector('u').style.width=(cl(t/TH0,0,1)*100)+'%'; d1.querySelector('u').style.width=(cl((t-TH0)/(TH-TH0),0,1)*100)+'%';
+ if(ph===2){seekInner(t-TH);return;}
+ [...ch.children].slice(2).forEach(d=>{d.className='';d.querySelector('u').style.width='0%';});
+ if(ph===1){const u=t-TH0;
+  $('#title').textContent='How little code it takes';$('#sub').textContent='The rules, history and audit others write as code, DERPYBase keeps as rows.';
+  let k=0;csEls.forEach(e=>{if(!e[1]){e[0].style.opacity=ease((u-.2)/.5);return;}const st=.4+k*.32;k++;const g=ease((u-st)/1.1);e[0].style.width=(Math.max(2,(bx(Math.pow(10,LMIN+(lg(e[1])-LMIN)*g))-LX)))+'px';e[2].style.opacity=ease((u-st-.9)/.4);});
+  csLeg.style.opacity=ease((u-1)/.5);csNote.style.opacity=ease((u-6.5)/.6);return;}
  $('#title').textContent='DERPYBase gives back every option';$('#sub').textContent='When a thing is made of data, most of it can be rows. The code that’s left is the screens.';
  TIER.forEach((tr,i)=>{const o=ease((t-.5-i*1.6)/.5);tr.el.style.opacity=o;tr.el.style.transform='translateY('+((1-o)*10)+'px)';});
  tgt.style.opacity=ease((t-6)/.6);thSay.style.opacity=ease((t-8.6)/.6);

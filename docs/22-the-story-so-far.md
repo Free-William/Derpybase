@@ -1,6 +1,6 @@
 # The story so far
 
-![The story so far, in eight parts. It opens on the idea: DERPYBase gives back every option, in three tiers (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and prior auth, finance close. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 39 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, each with how it was checked. A chapter on rigor shows 246 of 246 deliberate breaks caught across six suites, 125 review findings fixed, 300 hard kills with no broken store, numbers that agree to the cent, and 435 lines against 891. It ends on the mistakes the checks caught.](images/story-so-far.gif)
+![The story so far, in nine parts. It opens on the idea: DERPYBase gives back every option, in three tiers (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and prior auth, finance close. A log-scale chart compares lines of code: row apps of about 50 lines of CSV beside plain-prompt builds of about a thousand and open-source products of a hundred thousand to over a million. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 39 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, each with how it was checked. A chapter on rigor shows 246 of 246 deliberate breaks caught across six suites, 125 review findings fixed, 300 hard kills with no broken store, numbers that agree to the cent, and 435 lines against 891. It ends on the mistakes the checks caught.](images/story-so-far.gif)
 
 *Dates are UTC. The pull request dots are the real opening times of PRs 1 to 39. Source: [`story_visual.html`](images/src/story_visual.html).*
 
@@ -15,6 +15,25 @@
 | **Blend with what people already run** | Add what the incumbent tool lacks, until switching is the easy choice. | T1 puts our semantic layer on your Postgres; T1b improves your existing Tableau data source in place. A blend test built a finance-close app on the row engine in 435 lines that held 8 of 8 rules; a plain "make an app like this" build held 5 in 891 (the blend agent had seen the rules' source pack). |
 
 Rows alone don't win on looks: the plain builds were richer apps to click through. The target is the blend, a rich screen on top of a row store, aimed where **the rules are the product**.
+
+## How little code it takes
+
+The rules, history and audit trail that other products write as code, DERPYBase keeps as rows. Here is the same kind of app three ways: on DERPYBase, built from a plain "make an app like this" prompt, and as an established open-source product.
+
+| | DERPYBase | Plain-prompt build | Open-source product |
+|---|---|---|---|
+| **Work tracking** | 57 lines of CSV | 1,332 | Plane: 326,147 |
+| **CRM** | 55 lines of CSV | | Twenty: 1,341,710 |
+| **Finance close** | 52 lines of CSV; 435 with its own screens (the blend build) | 891 | ERPNext's accounting module: 91,655 |
+| **Prior authorisation** | 51 lines of CSV | 1,222 | |
+| **Data catalogue** | 43 lines of CSV | 1,415 | DataHub: 1,358,826 |
+| **BI and semantic layer** | 12,074 for Studio, the semantic layer, the Power BI and Tableau round trip, the whole road and the kernel | | Superset: 784,068. Metabase: 1,116,833 |
+| **Semantic layer engine alone** | 1,833 | | Cube's core packages: 59,606 |
+| **Data in and out** | 1,780 | | Meltano: 32,569 |
+
+The six row apps share one engine of 597 lines and the 494-line kernel, so all six together are 1,395 lines.
+
+**How to read it.** Lines are non-blank lines of source with tests left out, counted the same way for everyone by [`tools/code-size/count.py`](../tools/code-size/count.py); every figure, its scope and the commit measured are in [`results.csv`](../tools/code-size/results.csv). The open-source products do far more than our first passes: many users at once, permissions, integrations, and years of features and polish. The plain-prompt builds were richer to click through than the row packs and held fewer of the rules (5 of 8 for finance close, against 8 of 8 for the blend build, whose agent had seen the rule pack). Commercial products don't publish their code size, so none are shown. What the table does show is where the code goes: when rules, history and audit are rows, what's left to write is mostly screens.
 
 ## Fast, and tight
 

@@ -30,7 +30,7 @@
 
 ```
 96ac2928c4b832b4bd19a32ef5b697d0cc346b8ebb06c5396243106c674c8cfb  AGENTS.md
-18f0ea1c2540555ac9fca0bd88a776a49e2892f42685284c0ab3b746bca4d024  README.md
+44773f18ef032c895639370ad601e8fb32aec2660640cb0e7eb74234daac7d0d  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
 b266b2a2ef4f53d1ed09f3c7c32b0447161e8fc86e5177476d71277aec8189fc  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
@@ -343,11 +343,11 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 
 ## The story so far
 
-![It opens on the idea: DERPYBase gives back every option, in three tiers (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint with 39 real pull requests on an hour-by-hour axis; eighteen tiles of what December 2 built, each with how it was checked; 246 of 246 deliberate breaks caught, 125 review findings fixed, 300 hard kills with no broken store; and the mistakes the checks caught.](docs/images/story-so-far.gif)
+![It opens on the idea: DERPYBase gives back every option, in three tiers (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets. A log-scale chart compares lines of code for the same kinds of app on DERPYBase, from a plain prompt and in open-source products. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint with 39 real pull requests on an hour-by-hour axis; eighteen tiles of what December 2 built, each with how it was checked; 246 of 246 deliberate breaks caught, 125 review findings fixed, 300 hard kills with no broken store; and the mistakes the checks caught.](docs/images/story-so-far.gif)
 
 *Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
 
-**DERPYBase gives back every option.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+**DERPYBase gives back every option.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. A finance-close app is 52 lines of CSV, or 435 lines with its own screens; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
 
 **That's why it went fast, and why it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
 

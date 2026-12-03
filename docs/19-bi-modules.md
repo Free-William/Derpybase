@@ -115,7 +115,7 @@ Not on the list: scale (the steward's), and adoption by real teams (presence).
 
 ## 8. T1 in detail: metadata on your database
 
-Code: [`modules/bi-blend/`](../modules/bi-blend/README.md). Standard library only; it reuses the round trip's Tableau writer (doc 14), whose CSV-backed files Desktop has opened. The live-database variant written here opened in Tableau Desktop 2026.2 on PostgreSQL 18.7, every sheet's numbers matching to the cent (BEAST-Claude, Habitat 480).
+Code: [`modules/bi-blend/`](../modules/bi-blend/README.md). Standard library only; it reuses the round trip's Tableau writer (doc 14), whose CSV-backed files Desktop has opened. The live-database variant written here opened in Tableau Desktop 2026.2 on PostgreSQL, with every number matching to the cent (Habitat 480).
 
 | Step | Reads | Writes | Check, with its known-bad input |
 |---|---|---|---|

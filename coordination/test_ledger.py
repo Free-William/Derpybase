@@ -144,7 +144,7 @@ def test_5_leases():
           lease("codex", "2026-12-03T05:10:00.000Z", "2026-12-03T06:00Z", "n3")]
     h, q = L.holder(ls, [], "tableau", "2026-12-03T05:30Z")
     check(h["holder"] == "beast" and [x["holder"] for x in q] == ["cloud", "codex"], "5a earliest holds, rest queue")
-    rel = [{"kind": "release", "nonce": "n1", "created": "2026-12-03T05:40:00Z", "drive_id": "r1"}]
+    rel = [{"kind": "release", "holder": "beast", "nonce": "n1", "created": "2026-12-03T05:40:00Z", "drive_id": "r1"}]
     check(L.holder(ls, rel, "tableau", "2026-12-03T05:39:59Z")[0]["holder"] == "beast", "5b held until the release")
     check(L.holder(ls, rel, "tableau", "2026-12-03T05:40:00Z")[0]["holder"] == "cloud", "5c a release passes it on")
     check(L.holder(ls, [], "tableau", "2026-12-03T07:00:30Z")[0]["holder"] == "cloud", "5d expiry passes it on")
@@ -155,15 +155,37 @@ def test_5_leases():
           "5g a lease over %d hours is ignored" % L.MAX_LEASE_HOURS)
     bad = lease("typo", "2026-12-03T04:00:00Z", "tomorrow", "n9")
     check(L.holder([bad] + ls, [], "tableau", "2026-12-03T05:30Z")[0]["holder"] == "beast", "5h malformed is ignored")
-    # the same, on a real folder bus, through the file names
+    late = dict(rel[0], created="2026-12-03T06:30:00Z", drive_id="r2")
+    check(L.holder(ls, rel + [late], "tableau", "2026-12-03T06:00Z")[0]["holder"] == "cloud" and
+          L.holder(ls, [late] + rel, "tableau", "2026-12-03T06:00Z")[0]["holder"] == "cloud",
+          "5i two releases: the earliest counts, whatever the listing order")
+    early = dict(rel[0], created="2026-12-03T04:00:00Z", drive_id="r0")
+    check(L.holder(ls, [early], "tableau", "2026-12-03T05:30Z")[0]["holder"] == "beast",
+          "5j a release made before its lease doesn't cancel it")
+    forged = dict(rel[0], holder="cloud", drive_id="r9")
+    check(L.holder(ls, [forged], "tableau", "2026-12-03T05:45Z")[0]["holder"] == "beast",
+          "5k a release naming someone else doesn't free the desk")
+    backwards = lease("past", "2026-12-03T04:00:00Z", "2026-12-03T03:00Z", "n8")
+    check(L.lease_problems(backwards) and
+          L.holder([backwards] + ls, [], "tableau", "2026-12-03T05:30Z")[0]["holder"] == "beast",
+          "5l a lease ending before it starts is ignored")
+    mixed = [lease("whole", "2026-12-03T05:00:00Z", "2026-12-03T07:00Z", "m1"),
+             lease("frac", "2026-12-03T05:00:00.900Z", "2026-12-03T07:00Z", "m2")]
+    check(L.holder(mixed, [], "tableau", "2026-12-03T06:00Z")[0]["holder"] == "whole",
+          "5m times are compared as times: 05:00:00Z is before 05:00:00.900Z")
+    # the same, on a real folder bus, through the file names and the bus's own clock
     d = tempfile.mkdtemp()
     bus = L.FolderBus(d)
-    bus.create("lease · tableau · beast · until 2099-01-01T03:00Z · aaa")
-    time.sleep(0.01)
-    bus.create("lease · tableau · cloud · until 2099-01-01T03:00Z · bbb")
+    bus.create("lease · tableau · beast · until 000000000100 · aaa")
+    bus.create("lease · tableau · cloud · until 000000000100 · bbb")
     listed = bus.list()
-    leases = [x for x in listed if x["kind"] == "lease"]
-    check(len(leases) == 2 and all(x["created"] < "2099" for x in leases), "5i the folder bus parses leases")
+    h, q = L.holder([x for x in listed if x["kind"] == "lease"], [], "tableau", bus.now())
+    check(h["holder"] == "beast" and [x["holder"] for x in q] == ["cloud"], "5n the folder bus: first lease holds")
+    bus.create("release · beast · aaa")
+    listed = bus.list()
+    h, _ = L.holder([x for x in listed if x["kind"] == "lease"], [x for x in listed if x["kind"] == "release"],
+                    "tableau", bus.now())
+    check(h["holder"] == "cloud", "5o the folder bus: a release passes it on")
 
 
 def test_6_duty_rules():
@@ -196,7 +218,7 @@ def test_7_receipts():
     """A receipt that matches no source says so; the real set has eight matches and 451e."""
     _, _, data = L.build()
     text = L.render_receipts(data["receipts"])
-    check("8 of 9 match a known source" in text, "7a eight of nine match")
+    check("9 of 10 match a known source" in text, "7a nine of ten match (eight GIFs and the 477 JSON)")
     line = [l for l in text.splitlines() if l.startswith("| 451e")][0]
     check("no committed or project-file source" in line, "7b 451e is flagged")
     r = dict(next(iter(data["receipts"].values())))
@@ -210,9 +232,11 @@ def test_8_views_current():
     check(p.returncode == 0, "8a --check: %s" % (p.stdout.strip() or p.stderr.strip()))
     views, _, _ = L.build()
     nums = views[L.VIEWS + "/numbers.md"]
-    check("| habitat | 482 | 483 |" in nums, "8b next habitat number is 483 from the listing")
-    check("| 18 | patient-journeys | PR 16 |" in nums and "| 15 | studio-campaign | PR 5 |" in nums,
-          "8c doc numbers 15 and 18 show as reused")
+    _, _, data = L.build()
+    hi = max(int(p["number"]) for p in data["posts"].values() if p["series"] == "habitat")
+    check("| habitat | %d | %d |" % (hi, hi + 1) in nums, "8b next habitat number is one past the highest")
+    check("| 18 | patient-journeys | master |" in nums and "| 15 | studio-campaign | PR 5 |" in nums and
+          "| 12 | studio-in-depth | master |" in nums, "8c doc numbers 12, 15 and 18 show as reused, master included")
     check("studio-the-whole-road" not in nums.split("### Doc numbers")[1].split("## Why")[0],
           "8d one doc on two stacked PRs isn't a collision")
 
@@ -237,11 +261,40 @@ def test_9_stale_detection():
     check("STALE coordination/views/numbers.md" in p.stdout, "9c a new row makes its view stale")
 
 
+def test_10_late_arrivals_and_bus():
+    """A post that turns up late with an earlier time doesn't change a published label; a post beats a later claim;
+    nothing done to a file afterwards reorders the folder bus."""
+    _, _, data = L.build()
+    posts = list(data["posts"].values())
+    lab = L.labels(posts)
+    first476 = [p for p in posts if lab[p["id"]] == "476"][0]
+    late = dict(first476, id="post:late", drive_id="0early", created="2026-12-02T19:00:00.000Z", label="")
+    lab2 = L.labels(posts + [late])
+    check(all(lab2[k] == v for k, v in lab.items()), "10a published labels don't move when a late post arrives")
+    check(lab2["post:late"] == "476-3", "10b the late post gets the next free label (%s)" % lab2["post:late"])
+    claim = {"kind": "claim", "series": "habitat", "number": 476, "created": "2026-12-03T00:00:00Z",
+             "drive_id": "c", "nonce": "c"}
+    check(L.winner([claim], "habitat", 476, posts)["kind"] == "post", "10c a number already posted can't be claimed")
+    d = tempfile.mkdtemp()
+    bus = L.FolderBus(d)
+    bus.create("claim · habitat · 9 · A · aaa")
+    bus.create("claim · habitat · 9 · B · bbb")
+    os.utime(os.path.join(d, "_log"), (0, 0))
+    os.chmod(os.path.join(d, "_log"), 0o600)
+    w = L.winner([c for c in bus.list() if c["kind"] == "claim"], "habitat", 9)
+    check(w["writer"] == "A", "10d touching the bus afterwards doesn't reorder it")
+    times = [c["created"] for c in bus.list()]
+    check(len(set(times)) == len(times), "10e no ties on the folder bus")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
         before = len(FAILS)
-        t()
+        try:
+            t()
+        except Exception as e:   # one test stopping must not hide the rest
+            check(False, "%s stopped: %r" % (t.__name__, e))
         print("%-36s %s" % (t.__name__, "ok" if len(FAILS) == before else "FAIL"))
     print("\n%d tests, %d checks, %d failed" % (len(tests), CHECKS, len(FAILS)))
     for f in FAILS:

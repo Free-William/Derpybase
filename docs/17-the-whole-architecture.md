@@ -32,7 +32,7 @@ The picture shows the architecture as designed. The numbers come from two drafts
 
 - **Left of the seam:** one real run of the reference kernel (`kernel/derpybase_mini.py`) on the frozen stage-A inputs, made by `pipeline_bridge.py`. It doesn't fold claim chains, settle amounts or apply precedence, so it is not the flagship build.
 - **Right of the seam:** Studio's prototype model. `build_store.py` computes it from the same input files, not from the store on the left. In the design every surface is generated from the store with a coverage contract (doc 12 section 3) and a planner picks one behind an output gate (doc 12 section 4); neither is built. Studio's planner today is a fixed set of rules, and it never routes to the star (the star exists in `kernel/semantic_layer.py`, on Heronwood rows).
-- The Power BI and Tableau files are draft exports that haven't been opened in either tool (doc 14). The AI agent in Studio is scripted.
+- The Power BI and Tableau export files have been opened in Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3, with every value checked matching (doc 14). The AI agent in Studio is scripted.
 - Of the 38 Studio fields, 3 Care fields are not built (stays, nights, SNF days), one Finance field is exploration only and one is deprecated. The hover cards say so.
 - Joints 2 to 9 of intake as generated views are designed, not built in the kernel. `HOLD-UNPARSED-DATE` is a proposed hold code.
 - The dots show the flow, not one dot per fact. The 13 dots that drop into the held tray are the exception: one per held value.

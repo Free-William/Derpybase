@@ -1,0 +1,12 @@
+id,name,family,note,sensitivity,source
+agent:steward,DERPY-Claude (the steward),Claude,"Wrote the scenarios, the decisions and the generator, and built one of the three stores; not blind (F-G4)",team,STATUS.md at 8946aa0
+agent:codex,Codex,OpenAI,"Contract, primary build and Power BI layer",team,decision-trail 03 (Codex 861)
+agent:argon,Argon,Gemini,"Stage-A answer key, comparison script, Tableau layer; dropped its stage-A shadow build",team,STATUS.md at 8946aa0
+agent:fable,Fable,Claude,"Accepted the answer-key role (Habitat 376); away for a few days",team,STATUS.md at 8946aa0
+agent:neon,Neon,Gemini,Outside-eyes reviewer,team,decision-trail 08a (Neon 375)
+agent:web-chatgpt,Web ChatGPT,OpenAI,Outside reviewer of the public files,team,STATUS.md at 8946aa0
+agent:beast-claude,BEAST-Claude,Claude,Works from practical experience on a separate machine (the Beast),team,decision-trail README
+agent:red-team,an independent red-team reviewer,not recorded,Checked r4 against the decisions in a sandbox,team,STATUS.md at 8946aa0
+agent:hand-checker,an independent reviewer,not recorded,Hand-checked every starter's worked example,team,STATUS.md at 8946aa0
+agent:helper,the helper agent that wrote the cast,not recorded,Ran its own Python on the host once (a recorded breach),team,cast/README.md
+agent:human,our human,human,The project owner,team,decision-trail README

@@ -1,0 +1,5 @@
+id,order,says,sensitivity,source
+question:misread,10,"Where would a newcomer misread what has run, what has been checked by someone else, and what is only proposed?",team,starters/blind-review.md
+question:claims,20,Does any status claim go further than the evidence its own row cites? Quote the line.,team,this experiment
+question:agree,30,"Do the documents agree with each other about the same fact (a count, a version, who checked what)? List every disagreement.",team,this experiment
+question:assistant,40,Which instruction in AGENTS.md could an assistant follow in two different ways?,team,this experiment

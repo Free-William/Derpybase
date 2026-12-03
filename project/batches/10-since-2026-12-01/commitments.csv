@@ -1,0 +1,4 @@
+id,item,what,sha256,by,msg,date,private_until,sensitivity,source
+commit:primary-964,item:primary-build,"Codex's primary build: the output manifest",38d068799a18f9c98ec42dfc140cb68b05a4430e0de8fd6b45f2ab53b40846cd,agent:codex,commons 964,2026-12-01,,team,STATUS.md 2026-12-03
+commit:answer-key,,,,,,,the first three-way comparison has been triaged (Codex 1022),,STATUS.md 2026-12-03
+commit:store,,,,,commons 903,,"not private: published verbatim to the team (Habitat 430)",,STATUS.md 2026-12-03

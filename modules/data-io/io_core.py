@@ -44,7 +44,10 @@ NOW = "2026-12-03T00:00:00Z"
 
 
 class IORefused(Exception):
-    """A check failed. The message names it; nothing past the check ran."""
+    """A check failed. The message names it; nothing past the check ran. A URL password in it is never shown."""
+
+    def __init__(self, msg=""):
+        super().__init__(redact(str(msg)))
 
 
 # ------------------------------------------------------------------------------------------------ licences
@@ -130,7 +133,7 @@ def kernel_value(v, itype):
     if isinstance(v, dt.date):
         return v.isoformat()
     if isinstance(v, decimal.Decimal):
-        return format(v.normalize() if v == v.to_integral() else v, "f")
+        return format(decimal.Context(prec=100).normalize(v) if v == v.to_integral() else v, "f")
     if isinstance(v, float):
         if v != v:
             return None
@@ -295,6 +298,15 @@ def dictionary(conn):
     cur = conn.execute("SELECT * FROM dictionary ORDER BY attr")
     cols = [d[0] for d in cur.description]
     return {r[0]: dict(zip(cols, r)) for r in cur.fetchall()}
+
+
+_USERINFO = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^:/@\s]*):[^@\s]*@", re.I)
+_QSECRET = re.compile(r"([?&](?:password|sslpassword|passfile)=)[^&\s'\"]*", re.I)
+
+
+def redact(text):
+    """Any URL password inside free text (an error message, a log line) replaced by ***."""
+    return _QSECRET.sub(r"\1***", _USERINFO.sub(r"\1:***@", text or ""))
 
 
 def sha256_file(path):

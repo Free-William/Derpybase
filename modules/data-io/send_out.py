@@ -38,7 +38,9 @@ import argparse
 import csv
 import datetime as dt
 import decimal
+import hashlib
 import io
+import re
 import json
 import os
 import shutil
@@ -59,6 +61,9 @@ TALL_COLUMNS = [("entity", "string"), ("attr", "string"), ("value", "string"), (
 DICT_COLUMNS = [("attr", "string"), ("meaning", "string"), ("type", "string"), ("unit", "string"),
                 ("allowed", "string"), ("blank_meaning", "string"), ("approval", "string")]
 MARKER = "derpybase send_out: this schema's tables are rewritten on every export; nothing else is touched"
+TABLE_MARK = " [derpybase send_out]"
+EXACT = decimal.Context(prec=100)     # decimal arithmetic that never rounds a value we send (the default stops at 28 digits)
+SAFE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
 
 
 class Table:
@@ -166,7 +171,7 @@ def wide_tables(conn, as_of=None, kinds=None):
     return out
 
 
-def tall_table(conn, as_of=None):
+def tall_table(conn, as_of=None, kinds=None):
     if as_of:
         base = [dict(r, source=None, approved_by=None, superseded_at=None, hold_code=None) for r in _rows(conn, as_of)]
     else:
@@ -177,6 +182,8 @@ def tall_table(conn, as_of=None):
         base.append({"entity": h["entity"], "attr": h["attr"], "value": h["value"], "approval": "held", "origin": h["origin"],
                      "source": h["source"], "approved_by": None, "valid_from": h["valid_from"], "valid_to": h["valid_to"],
                      "learned_at": h["held_at"], "superseded_at": None, "hold_code": h["code"]})
+    if kinds:
+        base = [r for r in base if r["entity"].split(":", 1)[0] in kinds]
     meanings = {"entity": "kind:id", "attr": "dictionary key (see derpy_dictionary)", "value": "the value as the kernel holds it (text)",
                 "approval": "approved, proposed, rejected, or held (an open hold; value is what arrived)",
                 "origin": "observed, inferred, inherited, supplied, or origin not recorded", "source": "where the value came from",
@@ -200,10 +207,21 @@ def select(conn, shape="wide", as_of=None, approved_only=False, kinds=None):
     if shape in ("wide", "both"):
         tables += wide_tables(conn, as_of, kinds)
     if shape in ("tall", "both"):
-        tables.append(tall_table(conn, as_of))
+        tables.append(tall_table(conn, as_of, kinds))
     if not tables:
         raise ioc.IORefused("the store has nothing to send%s" % (" for kinds %s" % ", ".join(kinds) if kinds else ""))
-    tables.append(dictionary_table(conn))
+    if kinds:
+        used = {c for t in tables if t.name != "derpy_tall" for c in t.names} | \
+               {r["attr"] for t in tables if t.name == "derpy_tall" for r in t.rows}
+        dt_ = dictionary_table(conn)
+        dt_.rows = [r for r in dt_.rows if r["attr"] in used]
+        tables.append(dt_)
+    else:
+        tables.append(dictionary_table(conn))
+    names = [t.name for t in tables]
+    bad = sorted({n for n in names if names.count(n) > 1 or not SAFE_NAME.match(n)})
+    if bad:
+        raise ioc.IORefused("table names must be unique and plain (letters, digits, _): %s" % ", ".join(bad))
     if approved_only:
         bad = []
         for t in tables:
@@ -224,21 +242,40 @@ def _num(v):
     return decimal.Decimal(str(v)) if v not in (None, "") else None
 
 
+def canon(v, it):
+    """One spelling per value, whatever the target hands back: decimals normalized, dates as YYYY-MM-DD."""
+    if v is None or v == "":
+        return ""
+    if it in ("int64", "decimal"):
+        d = decimal.Decimal(repr(v)) if isinstance(v, float) else decimal.Decimal(str(v))
+        d = EXACT.normalize(d)
+        return format(d, "f") if d != 0 else "0"
+    if it == "date":
+        return str(v)[:10]
+    return str(v)
+
+
 def checks(t):
-    """Row count, non-blank count per column, and the sum of every numeric column: what the target must show."""
-    c = {"rows": len(t.rows), "non_blank": {}, "sums": {}}
+    """Row count, non-blank count per column, the sum of every numeric column, and a digest of every column's values
+    (sorted, canonical): what the target must show. The digest catches what sums can't, such as two roundings that
+    cancel out, or a value replaced by another of the same total."""
+    c = {"rows": len(t.rows), "non_blank": {}, "sums": {}, "digest": {}}
     for name, it in t.columns:
         vals = [r.get(name) for r in t.rows]
         c["non_blank"][name] = sum(1 for v in vals if v not in (None, ""))
         if it in ("int64", "decimal"):
-            c["sums"][name] = str(sum((_num(v) for v in vals if v not in (None, "")), decimal.Decimal(0)).normalize())
+            total = decimal.Decimal(0)
+            for v in vals:
+                if v not in (None, ""):
+                    total = EXACT.add(total, decimal.Decimal(canon(v, it)))
+            c["sums"][name] = canon(total, it)
+        c["digest"][name] = hashlib.sha256("\n".join(sorted(canon(v, it) for v in vals)).encode()).hexdigest()[:16]
     return c
 
 
 def same(a, b):
-    if a["rows"] != b["rows"] or a["non_blank"] != b["non_blank"]:
-        return False
-    return all(decimal.Decimal(a["sums"][kk]) == decimal.Decimal(b["sums"].get(kk, "NaN")) for kk in a["sums"])
+    return a["rows"] == b["rows"] and a["non_blank"] == b["non_blank"] and a["digest"] == b.get("digest") and \
+        all(decimal.Decimal(a["sums"][kk]) == decimal.Decimal(b["sums"].get(kk, "NaN")) for kk in a["sums"])
 
 
 def checks_from_rows(t, rows):
@@ -258,6 +295,17 @@ def _text(v):
 CSVW_TYPE = {"int64": "integer", "decimal": "decimal", "date": "date", "string": "string"}
 
 
+def _csvw_sidecar(t, p):
+    """A W3C CSVW metadata file beside p: types, meanings, key (readers._csvw reads it back)."""
+    meta = {"@context": "http://www.w3.org/ns/csvw", "url": os.path.basename(p), "dc:title": t.name,
+            "dc:description": t.comment, "dc:source": "DERPYBase send_out",
+            "tableSchema": {"columns": [{"name": c, "titles": c, "datatype": CSVW_TYPE[it],
+                                         **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {})}
+                                        for c, it in t.columns],
+                            **({"primaryKey": t.key[0] if len(t.key) == 1 else t.key} if t.key else {})}}
+    ioc.write_json(p + "-metadata.json", meta)
+
+
 def write_csv(tables, out):
     os.makedirs(out, exist_ok=True)
     files = []
@@ -268,13 +316,7 @@ def write_csv(tables, out):
             w.writerow(t.names)
             for r in t.rows:
                 w.writerow([_text(r.get(c)) for c in t.names])
-        meta = {"@context": "http://www.w3.org/ns/csvw", "url": os.path.basename(p), "dc:title": t.name,
-                "dc:description": t.comment, "dc:source": "DERPYBase send_out",
-                "tableSchema": {"columns": [{"name": c, "titles": c, "datatype": CSVW_TYPE[it],
-                                             **({"dc:description": t.meanings[c]} if t.meanings.get(c) else {})}
-                                            for c, it in t.columns],
-                                **({"primaryKey": t.key[0] if len(t.key) == 1 else t.key} if t.key else {})}}
-        ioc.write_json(p + "-metadata.json", meta)
+        _csvw_sidecar(t, p)
         files += [p, p + "-metadata.json"]
     return files
 
@@ -289,14 +331,32 @@ def write_jsonl(tables, out):
                 # integers as JSON numbers; decimals as text, so no digit is lost to floating point
                 f.write(json.dumps({c: (None if r.get(c) is None else r[c] if it == "int64" else _text(r[c]))
                                     for c, it in t.columns}) + "\n")
-        files.append(p)
+        _csvw_sidecar(t, p)
+        files += [p, p + "-metadata.json"]
     return files
+
+
+def decimal_shape(vals):
+    """(precision, scale) that holds every value exactly; refused past 38 digits, the widest common decimal."""
+    scale, whole = 0, 1
+    for v in vals:
+        if v is None:
+            continue
+        sign, digits, exp = decimal.Decimal(v).as_tuple()
+        scale = max(scale, -exp if exp < 0 else 0)
+        whole = max(whole, len(digits) + exp if len(digits) + exp > 0 else 1)
+    if whole + scale > 38:
+        raise ioc.IORefused("a decimal needs %d digits; Parquet, Arrow and most warehouses stop at 38" % (whole + scale))
+    return whole + scale, scale
 
 
 def _arrow_schema(t):
     import pyarrow as pa
-    pat = {"int64": pa.int64(), "decimal": pa.decimal128(38, 10), "date": pa.date32(), "string": pa.string()}
-    fields = [pa.field(c, pat[it], metadata={"derpybase.meaning": t.meanings.get(c) or ""}) for c, it in t.columns]
+    def typ(c, it):
+        if it == "decimal":
+            return pa.decimal128(*decimal_shape([r.get(c) for r in t.rows]))
+        return {"int64": pa.int64(), "date": pa.date32(), "string": pa.string()}[it]
+    fields = [pa.field(c, typ(c, it), metadata={"derpybase.meaning": t.meanings.get(c) or ""}) for c, it in t.columns]
     return pa.schema(fields, metadata={"derpybase": json.dumps({"table": t.name, "key": t.key, "comment": t.comment})})
 
 
@@ -314,8 +374,9 @@ def write_arrow(tables, out, fmt="parquet"):
         cols = {}
         for c, it in t.columns:
             vals = [r.get(c) for r in t.rows]
-            if it == "decimal":
-                vals = [None if v is None else decimal.Decimal(v).quantize(decimal.Decimal("1e-10")) for v in vals]
+            if it == "decimal":       # widened to the column's scale, never rounded (decimal_shape fits every value)
+                sc = schema.field(c).type.scale
+                vals = [None if v is None else EXACT.quantize(decimal.Decimal(v), decimal.Decimal(1).scaleb(-sc)) for v in vals]
             cols[c] = vals
         tab = pa.Table.from_pydict(cols, schema=schema)
         p = os.path.join(out, t.name + (".parquet" if fmt == "parquet" else ".arrow"))
@@ -325,6 +386,14 @@ def write_arrow(tables, out, fmt="parquet"):
             feather.write_feather(tab, p, compression="uncompressed")
         files.append(p)
     return files
+
+
+def _xl(v):
+    """Excel keeps numbers as doubles: a decimal goes in as a number only when the double is exactly the decimal."""
+    if isinstance(v, decimal.Decimal):
+        f = float(v)
+        return f if decimal.Decimal(repr(f)) == v else format(v, "f")
+    return v
 
 
 def write_xlsx(tables, path):
@@ -345,7 +414,7 @@ def write_xlsx(tables, path):
             if t.meanings.get(c):
                 cell.comment = Comment(t.meanings[c], "DERPYBase")
         for r in t.rows:
-            ws.append([float(v) if isinstance(v, decimal.Decimal) else v for v in (r.get(c) for c in t.names)])
+            ws.append([_xl(v) for v in (r.get(c) for c in t.names)])
         ws.freeze_panes = "A2"
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     wb.save(path)
@@ -370,7 +439,7 @@ def write_sqlite(tables, path):
         for t in tables:
             con.execute("DROP TABLE IF EXISTS %s" % _qi(t.name))
             pk = ", PRIMARY KEY (%s)" % ", ".join(map(_qi, t.key)) if t.key else ""
-            con.execute("CREATE TABLE %s (%s%s)" % (_qi(t.name), ", ".join("%s %s" % (_qi(c), {"int64": "INTEGER", "decimal": "NUMERIC",
+            con.execute("CREATE TABLE %s (%s%s)" % (_qi(t.name), ", ".join("%s %s" % (_qi(c), {"int64": "INTEGER", "decimal": "DECIMAL_TEXT",
                         "date": "DATE", "string": "TEXT"}[it]) for c, it in t.columns), pk))
             con.executemany("INSERT INTO %s VALUES (%s)" % (_qi(t.name), ",".join("?" * len(t.columns))),
                             [[_text(r.get(c)) if r.get(c) is not None and it in ("decimal", "date") else r.get(c)
@@ -388,7 +457,9 @@ def write_sqlite(tables, path):
 def _pg_env_and_url(url):
     """libpq URL without the password or our schema=, and an environment carrying the password. Write access."""
     u = urllib.parse.urlsplit(url)
-    q = [(a, b) for a, b in urllib.parse.parse_qsl(u.query) if a.lower() not in ("schema", "password", "options", "service", "passfile")]
+    if any(a.lower() in ("sslpassword", "sslkey", "sslcert") for a, _b in urllib.parse.parse_qsl(u.query)):
+        raise ioc.IORefused("keep sslpassword, sslkey and sslcert out of the URL (use PGSSLKEY, PGSSLCERT and ~/.pgpass); a URL ends up on psql's command line")
+    q = [(a, b) for a, b in urllib.parse.parse_qsl(u.query) if a.lower() not in ("schema", "password", "options", "service", "passfile", "user")]
     pw = urllib.parse.unquote(u.password) if u.password else dict(urllib.parse.parse_qsl(u.query)).get("password")
     netloc = (u.hostname or "localhost") + (":%d" % u.port if u.port else "")
     if u.username:
@@ -413,25 +484,40 @@ def write_postgres(tables, url, workdir):
         p = subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", libpq] + args, input=stdin,
                            capture_output=True, text=True, env=env)
         if p.returncode:
-            raise ioc.IORefused("Postgres refused: %s" % (p.stderr.strip().splitlines() or ["psql failed"])[-1])
+            lines = p.stderr.strip().splitlines() or ["psql failed"]
+            err = next((ln.split("ERROR:", 1)[1].strip() for ln in lines if "ERROR:" in ln), lines[-1])
+            raise ioc.IORefused("Postgres refused: %s" % err)
         return p.stdout
 
-    # ownership: a schema that exists must carry send_out's marker, or be empty; anything else is someone else's
-    got = psql(["-At", "-c", "SELECT coalesce(obj_description(n.oid, 'pg_namespace'), '') || '|' || "
-                "(SELECT count(*) FROM pg_class c WHERE c.relnamespace = n.oid) FROM pg_namespace n WHERE nspname = %s" % _lit(schema)])
-    if got.strip():
-        comment, count = got.strip().rsplit("|", 1)
-        if comment != MARKER and int(count) > 0:
-            raise ioc.IORefused("schema %s already holds tables send_out didn't write; pick a new schema" % schema)
+    # Ownership, checked inside the same transaction as the writes, under a lock on the schema's name: a schema that
+    # exists must carry send_out's marker (an empty one without it is still someone's), and a table send_out is about
+    # to replace must carry its table mark, so a same-named table someone else added inside our schema is never dropped
+    names = ", ".join(_lit(t.name) for t in tables)
     s = _qi(schema)
-    sql = ["CREATE SCHEMA IF NOT EXISTS %s;" % s, "COMMENT ON SCHEMA %s IS %s;" % (s, _lit(MARKER))]
+    sql = ["SELECT pg_advisory_xact_lock(hashtext(%s));" % _lit("derpybase send_out " + schema),
+           """DO $derpy_guard$
+DECLARE have boolean; mark text; bad text;
+BEGIN
+  SELECT true, coalesce(obj_description(oid, 'pg_namespace'), '') INTO have, mark FROM pg_namespace WHERE nspname = %(s)s;
+  IF have AND mark <> %(m)s THEN
+    RAISE EXCEPTION 'schema %% already exists and send_out did not create it; pick a new schema', %(s)s;
+  END IF;
+  IF have THEN
+    SELECT string_agg(c.relname, ', ') INTO bad FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = %(s)s AND c.relname IN (%(names)s) AND c.relkind IN ('r', 'v', 'm', 'p', 'f')
+       AND coalesce(obj_description(c.oid, 'pg_class'), '') NOT LIKE %(tm)s;
+    IF bad IS NOT NULL THEN
+      RAISE EXCEPTION 'schema %% holds tables send_out did not write (%%); it will not replace them', %(s)s, bad;
+    END IF;
+  END IF;
+END $derpy_guard$;""" % {"s": _lit(schema), "m": _lit(MARKER), "names": names, "tm": _lit("%" + TABLE_MARK)},
+           "CREATE SCHEMA IF NOT EXISTS %s;" % s, "COMMENT ON SCHEMA %s IS %s;" % (s, _lit(MARKER))]
     for t in tables:
         rel = "%s.%s" % (s, _qi(t.name))
         pk = ", PRIMARY KEY (%s)" % ", ".join(map(_qi, t.key)) if t.key else ""
         sql.append("DROP TABLE IF EXISTS %s;" % rel)
         sql.append("CREATE TABLE %s (%s%s);" % (rel, ", ".join("%s %s" % (_qi(c), SQL_TYPE[it]) for c, it in t.columns), pk))
-        if t.comment:
-            sql.append("COMMENT ON TABLE %s IS %s;" % (rel, _lit(t.comment)))
+        sql.append("COMMENT ON TABLE %s IS %s;" % (rel, _lit((t.comment or t.name) + TABLE_MARK)))
         for c, m in t.meanings.items():
             if m:
                 sql.append("COMMENT ON COLUMN %s.%s IS %s;" % (rel, _qi(c), _lit(m)))
@@ -441,11 +527,8 @@ def write_postgres(tables, url, workdir):
             w.writerow(["\\N" if r.get(c) is None else _text(r.get(c)) for c in t.names])
         sql.append("COPY %s FROM STDIN WITH (FORMAT csv, NULL '\\N');" % rel)
         sql.append(buf.getvalue() + "\\.")
-    script = os.path.join(workdir, "send_out_postgres.sql")
-    with open(script, "w") as f:
-        f.write("\n".join(sql) + "\n")
-    psql(["-1", "-f", script])        # one transaction: all tables or none
-    os.remove(script)                 # it held the data; the receipt holds its hash instead
+    # one transaction, all tables or none; the script (which holds the data) goes over stdin and never touches disk
+    psql(["-1", "-f", "-"], stdin="\n".join(sql) + "\n")
     return []
 
 
@@ -496,12 +579,10 @@ def readback(tables, target, kind):
         import dbconnect as dbc
         db = dbc.connect(target)
         for t in tables:
-            parts = ["count(*) AS n"] + ["count(%s) AS %s" % (dbc.qi(c), dbc.qi("nb_" + c)) for c in t.names]
-            parts += ["sum(%s) AS %s" % (dbc.qi(c), dbc.qi("s_" + c)) for c, it in t.columns if it in ("int64", "decimal")]
-            r = db.query("SELECT %s FROM %s" % (", ".join(parts), db.rel(t.name)))[0]
-            got[t.name] = {"rows": int(r["n"]), "non_blank": {c: int(r["nb_" + c]) for c in t.names},
-                           "sums": {c: str(decimal.Decimal(str(r["s_" + c] if r["s_" + c] not in (None, "") else 0)).normalize())
-                                    for c, it in t.columns if it in ("int64", "decimal")}}
+            rows = db.query("SELECT %s FROM %s" % (", ".join(dbc.qi(c) for c in t.names), db.rel(t.name)))
+            if kind == "postgres":       # psql --csv gives '' for NULL; a blank string never reaches the store anyway
+                rows = [{kk: (None if v == "" else v) for kk, v in r.items()} for r in rows]
+            got[t.name] = checks_from_rows(t, rows)
     return got
 
 
@@ -516,7 +597,8 @@ def target_kind(target):
         kind, rest = target.split(":", 1)
         if kind in ("csv", "jsonl", "parquet", "arrow", "xlsx", "singer", "dlt"):
             return kind, rest
-    raise ioc.IORefused("no writer for %r (csv:, jsonl:, parquet:, arrow:, xlsx:, sqlite:///, postgresql://, singer:, dlt:)" % target)
+    import dbconnect as dbc
+    raise ioc.IORefused("no writer for %r (csv:, jsonl:, parquet:, arrow:, xlsx:, sqlite:///, postgresql://, singer:, dlt:)" % dbc.safe_url(target))
 
 
 CONNECTOR = {"csv": ["csv-stdlib", "csvw"], "jsonl": ["jsonl-stdlib"], "parquet": ["arrow-pyarrow"], "arrow": ["arrow-pyarrow"],
@@ -555,7 +637,7 @@ def send(store_path, target, shape="wide", as_of=None, approved_only=False, kind
     else:
         got = readback(tables, where, kind)
     import dbconnect as dbc
-    receipt = {"store": os.path.basename(store_path), "target": dbc.safe_url(target) if kind == "postgres" else target,
+    receipt = {"store": os.path.basename(store_path), "target": dbc.safe_url(target) if kind in ("postgres", "dlt") else target,
                "connectors": CONNECTOR[kind], "shape": shape, "as_of": as_of, "approved_only": approved_only,
                "tables": [], "files": {os.path.basename(f): ioc.sha256_file(f) for f in files}}
     ok = True

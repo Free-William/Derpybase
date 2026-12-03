@@ -1,0 +1,6 @@
+tableau/dist/
+powerbi/node_modules/
+powerbi/src/vendor/
+powerbi/.tmp/
+powerbi/webpack.statistics.*
+powerbi/dist/package.json

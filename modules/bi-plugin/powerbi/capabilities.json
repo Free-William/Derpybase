@@ -1,0 +1,99 @@
+{
+  "dataRoles": [
+    {
+      "displayName": "Axis",
+      "name": "x",
+      "kind": "Grouping"
+    },
+    {
+      "displayName": "Series",
+      "name": "color",
+      "kind": "Grouping"
+    },
+    {
+      "displayName": "Values",
+      "name": "y",
+      "kind": "Measure"
+    },
+    {
+      "displayName": "States and held counts ('<measure> state', '<measure> held')",
+      "name": "states",
+      "kind": "Measure"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "x": {
+            "max": 1
+          },
+          "color": {
+            "max": 1
+          },
+          "y": {
+            "max": 2
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "x"
+              }
+            },
+            {
+              "for": {
+                "in": "color"
+              }
+            },
+            {
+              "for": {
+                "in": "y"
+              }
+            },
+            {
+              "for": {
+                "in": "states"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "top": {
+              "count": 30000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "privileges": [],
+  "objects": {
+    "view": {
+      "properties": {
+        "mark": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "auto",
+                "displayName": "Automatic"
+              },
+              {
+                "value": "bar",
+                "displayName": "Bars"
+              },
+              {
+                "value": "line",
+                "displayName": "Line"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true
+}

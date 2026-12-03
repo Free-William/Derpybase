@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<!-- Invented fixture: hand-written in the shape Tableau Desktop saves (object model, two logical tables). -->
+<datasource formatted-name='federated.0abc123' inline='true' source-platform='win' version='18.1' caption='Orchard orders (invented)' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <connection class='federated'>
+    <named-connections>
+      <named-connection caption='orchard-sql' name='sqlserver.1xyz'>
+        <connection authentication='sspi' class='sqlserver' dbname='sales' odbc-native-protocol='' one-time-sql='' server='orchard-sql' username='someone' password='not-a-real-secret' />
+      </named-connection>
+    </named-connections>
+    <relation type='collection'>
+      <relation connection='sqlserver.1xyz' name='order_lines' table='[dbo].[order_lines]' type='table' />
+      <relation connection='sqlserver.1xyz' name='growers' table='[dbo].[growers]' type='table' />
+    </relation>
+    <metadata-records>
+      <metadata-record class='column'><remote-name>OrderID</remote-name><remote-type>130</remote-type><local-name>[OrderID]</local-name><parent-name>[order_lines]</parent-name><local-type>string</local-type><object-id>[order_lines_A1]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Amount</remote-name><remote-type>5</remote-type><local-name>[Amount]</local-name><parent-name>[order_lines]</parent-name><local-type>real</local-type><object-id>[order_lines_A1]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Profit</remote-name><remote-type>5</remote-type><local-name>[Profit]</local-name><parent-name>[order_lines]</parent-name><local-type>real</local-type><object-id>[order_lines_A1]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Region</remote-name><remote-type>130</remote-type><local-name>[Region]</local-name><parent-name>[order_lines]</parent-name><local-type>string</local-type><object-id>[order_lines_A1]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Grower</remote-name><remote-type>130</remote-type><local-name>[Grower]</local-name><parent-name>[order_lines]</parent-name><local-type>string</local-type><object-id>[order_lines_A1]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Customer</remote-name><remote-type>130</remote-type><local-name>[Customer]</local-name><parent-name>[order_lines]</parent-name><local-type>string</local-type><object-id>[order_lines_A1]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Grower</remote-name><remote-type>130</remote-type><local-name>[Grower (growers)]</local-name><parent-name>[growers]</parent-name><local-type>string</local-type><object-id>[growers_B2]</object-id></metadata-record>
+      <metadata-record class='column'><remote-name>Valley</remote-name><remote-type>130</remote-type><local-name>[Valley]</local-name><parent-name>[growers]</parent-name><local-type>string</local-type><object-id>[growers_B2]</object-id></metadata-record>
+    </metadata-records>
+  </connection>
+  <aliases enabled='yes' />
+  <column caption='Line amount' datatype='real' default-format='c&quot;$&quot;#,##0.00;-&quot;$&quot;#,##0.00' name='[Amount]' role='measure' type='quantitative' aggregation='Sum'>
+    <desc><formatted-text><run>Line amount after discounts.</run></formatted-text></desc>
+  </column>
+  <column datatype='real' name='[Profit]' role='measure' type='quantitative' aggregation='Sum' />
+  <column caption='Sales region' datatype='string' name='[Region]' role='dimension' type='nominal'>
+    <aliases><alias key='&quot;N&quot;' value='North' /><alias key='&quot;S&quot;' value='South' /></aliases>
+  </column>
+  <column caption='Profit ratio' datatype='real' default-format='p0.0%' name='[Calculation_1]' role='measure' type='quantitative'>
+    <calculation class='tableau' formula='SUM([Profit]) / SUM([Amount])' />
+    <desc><formatted-text><run>Ratio of sums, not an average of ratios.</run></formatted-text></desc>
+  </column>
+  <column caption='Customer lifetime sales' datatype='real' name='[Calculation_2]' role='measure' type='quantitative'>
+    <calculation class='tableau' formula='{FIXED [Customer] : SUM([Amount])}' />
+  </column>
+  <column caption='Running sales' datatype='real' name='[Calculation_3]' role='measure' type='quantitative'>
+    <calculation class='tableau' formula='RUNNING_SUM(SUM([Amount]))' />
+  </column>
+  <column caption='Orders' datatype='integer' name='[Calculation_4]' role='measure' type='quantitative'>
+    <calculation class='tableau' formula='COUNTD([OrderID])' />
+  </column>
+  <column caption='Discounted' datatype='real' name='[Calculation_5]' role='measure' type='quantitative'>
+    <calculation class='tableau' formula='SUM([Discount])' />
+  </column>
+  <drill-paths>
+    <drill-path name='Where'><field>[Valley]</field><field>[Grower (growers)]</field></drill-path>
+  </drill-paths>
+  <folders-common>
+    <folder name='Money'><folder-item name='[Amount]' type='field' /><folder-item name='[Calculation_1]' type='field' /></folder>
+  </folders-common>
+  <object-graph>
+    <objects>
+      <object caption='order_lines' id='order_lines_A1'><properties context=''><relation connection='sqlserver.1xyz' name='order_lines' table='[dbo].[order_lines]' type='table' /></properties></object>
+      <object caption='growers' id='growers_B2'><properties context=''><relation connection='sqlserver.1xyz' name='growers' table='[dbo].[growers]' type='table' /></properties></object>
+    </objects>
+    <relationships>
+      <relationship>
+        <expression op='='><expression op='[Grower]' /><expression op='[Grower (growers)]' /></expression>
+        <first-end-point object-id='order_lines_A1' />
+        <second-end-point object-id='growers_B2' />
+      </relationship>
+    </relationships>
+  </object-graph>
+</datasource>

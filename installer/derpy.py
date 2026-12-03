@@ -14,6 +14,7 @@
   derpy send-out FORMAT      export your store: xlsx, csv, parquet, sqlite, postgres (each target is read back)
   derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
   derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
+  derpy add postgres|everything           add an option later, without running the installer again
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
@@ -87,33 +88,33 @@ PGDATA = WORK / "postgres-data"
 # launcher keeps working as pull requests land on master or move things.
 TOOLS = [
     # key, title, kicker, blurb, page, thumbnail, rebuild script
-    ("studio", "DERPYBase Studio", "Semantic layer",
-     "Your semantic layer as visualizations: fields, keys and meanings you can hover, filter and build with.",
+    ("studio", "DERPYBase Studio", "Your fields, explained",
+     "Like the data pane in Tableau or Power BI, drawn as pictures: every field, what it means, how they connect. Build charts from it.",
      "semantic-layer/ux/studio.html", "docs/images/semantic-studio-build.png", "semantic-layer/ux/studio_bridge.py"),
-    ("pipeline", "The whole road", "Pipeline",
-     "Staging, the gate, curation, the store and the views, drawn from one real run of the kernel.",
+    ("pipeline", "The whole road", "From messy files to clean tables",
+     "Follow messy files from arrival to clean tables: what got in, what was held back and why, and who decided.",
      "semantic-layer/ux/pipeline.html", "docs/images/pipeline-gate.png", "semantic-layer/ux/pipeline_bridge.py"),
     ("architecture", "The whole architecture", "How it works",
-     "Funnel, gate, store, fan out: the shape of DERPYBase in one animated picture.",
+     "How DERPYBase works, in one animated picture: many files in, one careful check, one store, every view out.",
      "semantic-layer/ux/architecture.html", "docs/images/architecture-hourglass-shape.png",
      "semantic-layer/ux/architecture_bridge.py"),
     ("tower", "One tall table", "How it works",
-     "Every fact is one row. Watch them stack into a tower, then regroup into any shape you need.",
+     "Why one tall table can become any table you need: watch the facts stack up, then regroup.",
      "semantic-layer/ux/tall_table.html", "docs/images/tall-table-tower.gif", None),
     ("journeys", "Patient journeys", "Studio flex",
-     "Thousands of synthetic triage journeys flowing as dots, built from rows.",
+     "A week of invented hospital visits, each patient a moving dot: a showcase of what the charts can do.",
      "semantic-layer/ux/journeys/journeys.html", "docs/images/patient-journeys.gif", None),
     ("campaign", "Campaign level-up", "Studio, second example",
      "The same Studio on a tabletop campaign: an advisor for your next level.",
      "semantic-layer/campaign/studio-campaign.html", "docs/images/campaign-level-up.png", None),
     ("blend", "Metadata on your database", "BI module · Tableau",
-     "Our semantic layer on your own database, opened live in Tableau with folders and drill paths in order.",
+     "Give Tableau a tidy data pane on your own database: folders, field order, descriptions and drill paths, ready to open.",
      "modules/bi-blend/blend.html", "docs/images/bi-blend-semantic-layer.png", None),
     ("improve", "Your Tableau layer, improved", "BI module · Tableau",
-     "Bring in a Tableau data source, see it as visualizations, fill the gaps, hand back one file.",
+     "Bring in a Tableau data source you already use, see what is missing, fill it in, and get one file back for Tableau.",
      "modules/bi-improve/improve.html", "docs/images/bi-improve-your-tableau-semantic-layer.gif", None),
-    ("io", "Data in and out", "Import · export",
-     "Files, databases, Singer, Airbyte and dlt in; Excel, Parquet, CSVW, SQLite, Postgres out, each read back.",
+    ("io", "Data in and out", "Import and export",
+     "Bring data in from files and databases, send it out to Excel, CSV, Parquet or Postgres, each copy checked against the original.",
      "modules/data-io/io.html", "docs/images/data-io-road.png", None),
     ("apps", "Apps made of rows", "Apps",
      "Work tracking, CRM, a data catalog and more, each one an app built from the same rows.",
@@ -275,8 +276,8 @@ class Job:
                     self.log("✗ stopped at step %d: %s (exit %d)" % (i, label, rc))
                     missing = sorted(set(re.findall(r"No module named '([A-Za-z0-9_]+)", "\n".join(self.lines))))
                     if missing:
-                        self.log("✗ in plain words: this needs %s, which comes with the data tools. Run the "
-                                 "installer again and say yes to them." % ", ".join(missing))
+                        self.log("✗ in plain words: this needs %s, which comes with the data tools: "
+                                 "derpy add everything" % ", ".join(missing))
                     self.state = "failed"
                     return
                 self.log("✓ %s" % label)
@@ -403,7 +404,7 @@ def export_steps(fmt):
         raise ValueError("unknown format %r (try: %s, postgres)" % (fmt, ", ".join(FORMATS)))
     label, target, need = FORMATS[fmt]
     if need and not has_module(need):
-        raise ValueError("%s needs %s, which comes with the 'everything' option: derpy doctor says how" % (label, need))
+        raise ValueError("%s needs %s, which comes with the data tools: derpy add everything" % (label, need))
     out.mkdir(parents=True, exist_ok=True)
     argv = [sys.executable, str(IO / "send_out.py"), str(STORE), target(out), "--out", str(out)]
     return out, [("send out as %s, then read it back" % label, argv, IO)]
@@ -418,7 +419,8 @@ def receipt_summary(out):
     if not r.exists():
         return {}
     data = json.loads(r.read_text("utf-8"))
-    return {"folder": str(out), "rel": rel_work(out), "tables": data.get("tables", [])}
+    files = [p.name for p in sorted(out.iterdir()) if p.is_file() and p.name != "receipt.json"]
+    return {"folder": str(out), "rel": rel_work(out), "tables": data.get("tables", []), "files": files}
 
 
 def rel_work(p):
@@ -592,7 +594,7 @@ def demo_missing(which):
 def demo_steps(which):
     missing = demo_missing(which)
     if missing:
-        raise ValueError("this demo needs the data tools (%s). Run the installer again and say yes to them"
+        raise ValueError("this demo needs the data tools (%s): click Add data tools, or run derpy add everything"
                          % ", ".join(missing))
     if which == "io":
         out = WORK / "demos" / "data-in-and-out"
@@ -631,10 +633,10 @@ def doctor_checks():
     for mod, why in (("duckdb", "DuckDB, for Parquet without pyarrow and dlt's local warehouse"),
                      ("pyarrow", "Parquet and Arrow"), ("openpyxl", "Excel in and out"), ("dlt", "dlt pipelines")):
         add(mod, has_module(mod), why if has_module(mod) else "not installed (%s)" % why,
-            "reinstall with the 'everything' option to add it")
+            "derpy add everything")
     pgb = pg_bin_dir()
     add("PostgreSQL", pgb is not None, ("binaries in %s" % pgb) if pgb else "not installed (optional)",
-        "reinstall with the Postgres option, or set DERPY_PG_URL to your own server")
+        "derpy add postgres (or set DERPY_PG_URL to a server you already run)")
     if cfg.get("postgres"):
         add("Postgres server", pg_running(cfg), "127.0.0.1:%d" % cfg["postgres"]["port"], "derpy postgres start")
     add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
@@ -840,6 +842,9 @@ def post(path, raw, headers):
         out, steps = demo_steps(body.get("which", ""))
         out.mkdir(parents=True, exist_ok=True)
         return Job("Demo: %s" % body.get("which"), steps).run(lambda: {"rel": rel_work(out)}).view()
+    if path == "/api/add":
+        option = body.get("option", "")
+        return Job("Add %s" % option, add_steps(option)).run(lambda: (record_extra(option), {})[1]).view()
     if path == "/api/postgres":
         action = body.get("action")
         job = Job("Postgres: %s" % action, [])
@@ -868,9 +873,37 @@ def start_plan(src):
     return Job("Plan %s" % src.name, plan_steps(src)).run(lambda: read_plan(src.name)).view()
 
 
+def _home_running(port, token):
+    """True when a Derpy Home with this token already answers on this port."""
+    import urllib.request
+    try:
+        req = urllib.request.Request("http://127.0.0.1:%d/api/status" % port,
+                                     headers={"X-Derpy-Token": token, "Host": "127.0.0.1:%d" % port})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # never through a proxy
+        with opener.open(req, timeout=1.5) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
 def serve(port=8765, open_browser=True):
-    port = free_port(port)
-    Home.token = secrets.token_urlsafe(24)
+    # The same address every time, so a bookmark keeps working: the port and token are kept in config.json
+    # (readable only by you). A second `derpy` just reopens the Home that's already running.
+    cfg = load_config()
+    want = int(cfg.get("home_port") or port)
+    token = cfg.get("home_token") or secrets.token_urlsafe(24)
+    if _home_running(want, token):
+        url = "http://127.0.0.1:%d/?t=%s" % (want, token)
+        ok("Derpy Home is already running at %s" % url)
+        if open_browser and not open_url(url):
+            note("open that address in your browser")
+        return
+    port = free_port(want)
+    if port != want:
+        note("port %d is busy (another program is using it), so Home moved to %d and will stay there" % (want, port))
+    cfg.update(home_port=port, home_token=token)
+    save_config(cfg)
+    Home.token = token
     Home.port = port
 
     class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
@@ -881,7 +914,8 @@ def serve(port=8765, open_browser=True):
     url = "http://127.0.0.1:%d/?t=%s" % (port, Home.token)
     say(TIGER)
     say("  {b}Derpy Home{x} is open at {o}%s{x}" % url)
-    note("Only this computer can reach it. Press Ctrl+C here to close it.")
+    say("  {y}Leave this window open:{x} it is what runs Derpy Home. Close it (or press Ctrl+C) when you're done.")
+    note("Only this computer can reach it. Next time: type derpy, or double-click DERPYBase.")
     if open_browser and not open_url(url):
         note("(couldn't open a browser by itself: copy the address above)")
     try:
@@ -984,6 +1018,41 @@ def uninstall(everything=False):
         note("your workspace (and your Postgres data, if any) is still at %s; "
              "derpy uninstall --everything removes it too" % WORK)
     say("  {o}the tiger waves goodbye{x} (=^･ω･^)ﾉ")
+
+
+def find_uv():
+    for c in (HOME / "bin" / ("uv.exe" if WINDOWS else "uv"),):
+        if c.exists():
+            return str(c)
+    return shutil.which("uv")
+
+
+def add_steps(option):
+    """Install one more option into DERPYBase's own Python, after the same licence check as the installer."""
+    sys.path.insert(0, str(HERE))
+    import extras as ex
+    opts = ex.options()
+    if option not in opts:
+        raise ValueError("options: %s" % ", ".join(opts))
+    problems = ex.check(opts[option])
+    if problems:
+        raise ValueError("licence check: " + "; ".join(problems))
+    uv = find_uv()
+    pkgs = [r["pip"] for r in opts[option]]
+    if uv:
+        install = [uv, "pip", "install", "--python", sys.executable] + pkgs
+    else:
+        install = [sys.executable, "-m", "pip", "install"] + pkgs
+    steps = [("install %s (%s), each licence-cleared" % (option, ", ".join(pkgs)), install, HOME),
+             ("check every installed licence, dependencies included",
+              [sys.executable, str(HERE / "extras.py"), "--scan"], HOME)]
+    return steps
+
+
+def record_extra(option):
+    cfg = load_config()
+    cfg["extras"] = sorted(set(cfg.get("extras", [])) | {option})
+    save_config(cfg)
 
 
 def update():
@@ -1155,6 +1224,13 @@ def main(argv=None):
         return worst
     if cmd == "update":
         return update()
+    if cmd == "add":
+        option = argv[0] if argv else ""
+        rc = _job_cli(add_steps(option), "Add %s" % option)
+        if rc == 0:
+            record_extra(option)
+            ok("added %s" % option)
+        return rc
     if cmd == "uninstall":
         uninstall("--everything" in argv)
         return 0

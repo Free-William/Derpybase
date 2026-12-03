@@ -82,11 +82,13 @@ class Licences(unittest.TestCase):
     def test_launcher_imports_only_the_standard_library(self):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
-        tree = ast.parse((HERE / "derpy.py").read_text("utf-8"))
-        mods = {n.names[0].name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import)}
-        mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
-        if std:
-            self.assertEqual(sorted(m for m in mods if m not in std), [])
+        # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
+        for f, local in (("derpy.py", {"extras"}), ("extras.py", {"io_core"})):
+            tree = ast.parse((HERE / f).read_text("utf-8"))
+            mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+            mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
+            if std:
+                self.assertEqual(sorted(m for m in mods if m not in std and m not in local), [], f)
 
 
 class Launcher(unittest.TestCase):

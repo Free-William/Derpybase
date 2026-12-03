@@ -355,7 +355,7 @@ document.addEventListener('mousemove', e => {
   });
 });
 function blink() { ['#lidL','#lidR'].forEach((id, i) => { const el = $(id); const h = i ? 72 : 60;
-  el.animate([{height:0},{height:h},{height:0}], {duration:180, delay:i*30}); }); setTimeout(blink, 2500 + Math.random() * 4000); }
+  el.animate([{height:'0px'},{height:h + 'px'},{height:'0px'}], {duration:180, delay:i*30}); }); setTimeout(blink, 2500 + Math.random() * 4000); }
 setTimeout(blink, 1500);
 let bubbleTimer;
 function speak(text, ms = 4200) { const b = $('#bubble'); b.textContent = text; b.classList.remove('hide'); clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.classList.add('hide'), ms); }
@@ -399,10 +399,14 @@ async function refresh() {
   const pg = S.postgres; $('#pgPill .dot').classList.toggle('on', pg.running || pg.external);
   $('#pgPill span:last-child').textContent = pg.external ? 'Postgres (yours)' : pg.running ? `Postgres :${pg.port}` : pg.installed ? 'Postgres off' : 'No Postgres';
   $('#pgStart').disabled = !pg.installed || pg.running; $('#pgStop').disabled = !pg.running;
-  if (!pg.installed && !pg.external) $('#pgText').innerHTML = 'Not installed. Rerun the installer and pick the <b>Postgres</b> option (no admin rights needed), or set <code>DERPY_PG_URL</code> to a server you already run.';
+  if (!pg.installed && !pg.external) {
+    $('#pgText').innerHTML = 'Not added yet. One click adds a private PostgreSQL only this computer can reach (about 60 MB, no admin rights). Already run one? Set <code>DERPY_PG_URL</code> instead.';
+    $('#pgStart').textContent = 'Add Postgres'; $('#pgStart').disabled = false; $('#pgStart').dataset.add = 'postgres';
+  } else { $('#pgStart').textContent = 'Start'; delete $('#pgStart').dataset.add; }
   document.querySelectorAll('[data-demo=blend]').forEach(b => { b.disabled = !(pg.running || pg.external); b.title = b.disabled ? 'Start your private Postgres first' : ''; });
   document.querySelectorAll('[data-demo=io]').forEach(b => { const m = S.demo_missing.io; b.disabled = m.length > 0;
-    b.title = m.length ? `Needs the data tools (${m.join(', ')}): run the installer again and say yes` : ''; });
+    b.title = m.length ? `Needs the data tools (${m.join(', ')})` : '';
+    if (m.length) { b.disabled = false; b.textContent = 'Add data tools, then run it'; b.dataset.add = 'everything'; } else { b.textContent = 'Run it'; delete b.dataset.add; } });
   renderTiles(); renderSamples(); renderDemos(); renderChecks(); renderQuest(); renderOuts();
   if (S.first_run && !sessionStorage.getItem('coached')) coach();
 }
@@ -500,7 +504,16 @@ function showPlan(p) {
   picks.forEach(c => c.onchange = note);
   function note() { const n = picks.filter(c => c.checked).length; $('#approveLoad').disabled = n === 0; $('#pickNote').textContent = picks.length ? `${n} of ${picks.length} columns ticked. Untick any you're not sure about: they stay proposed and don't load.` : 'Every column is approved. Loading again admits only what changed.'; }
   note();
+  let draftsOk = false;
   $('#approveLoad').onclick = async () => {
+    const drafts = [...document.querySelectorAll('tbody tr')].filter(tr => { const c = tr.querySelector('.pick:not([disabled])'); const m = tr.querySelector('.meaning');
+      return c && c.checked && m && /, as delivered in /.test(m.value); });
+    document.querySelectorAll('.meaning').forEach(m => m.style.borderColor = '');
+    if (drafts.length && !draftsOk) {
+      drafts.forEach(tr => tr.querySelector('.meaning').style.borderColor = 'var(--prop)');
+      $('#pickNote').innerHTML = `<b style="color:var(--prop)">${drafts.length} meaning${drafts.length > 1 ? 's are' : ' is'} still my first draft</b> (outlined). Anyone reading your data later sees these words. Improve them, or click again to approve as they are.`;
+      draftsOk = true; drafts[0].querySelector('.meaning').focus(); speak('Quick check: a few meanings just repeat the column name. You know better than me!'); return;
+    }
     const approvals = [];
     document.querySelectorAll('tbody tr').forEach(tr => { const r = p.rows[+tr.dataset.i]; const c = tr.querySelector('.pick:not([disabled])');
       if (c && c.checked) { const m = tr.querySelector('.meaning'); const a = {target: `${r.stream}.${r.column}`};
@@ -520,7 +533,7 @@ function renderOuts() {
   $('#storeNote').textContent = S.store ? 'Everything you approved, with its meanings. Each export is read back and its totals compared with your store.' : 'Bring in a file first. Then everything you approved can go to the tools your team uses.';
   if (!S.store) { el.innerHTML = ''; return; }
   const f = S.formats; const pg = S.postgres.running || S.postgres.external;
-  el.innerHTML = Object.entries(f).map(([k, v]) => `<button class="btn" data-out="${k}" ${v.ready ? '' : 'disabled title="Comes with the data tools: run the installer again and say yes"'}>${{xlsx:'📗',csv:'🧾',parquet:'🪵',sqlite:'🗄️'}[k] || ''} ${esc({csv: 'CSV (with a meanings file)'}[k] || v.label)}</button>`).join('')
+  el.innerHTML = Object.entries(f).map(([k, v]) => `<button class="btn" data-out="${k}" ${v.ready ? '' : 'disabled title="Comes with the data tools: derpy add everything"'}>${{xlsx:'📗',csv:'🧾',parquet:'🪵',sqlite:'🗄️'}[k] || ''} ${esc({csv: 'CSV (with a meanings file)'}[k] || v.label)}</button>`).join('')
     + `<button class="btn" data-out="postgres" ${pg ? '' : 'disabled title="Start your Postgres first"'}>🐘 Postgres</button>`;
   el.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => {
     const j = await run('/api/export', {format: b.dataset.out}); if (j.state === 'done') { await refresh(); showReceipt(j.result); got('readback'); } });
@@ -529,7 +542,9 @@ function showReceipt(r) {
   if (!r || !r.tables) return;
   const allMatch = r.tables.every(t => t.read_back_matches !== false);
   $('#receipts').insertAdjacentHTML('afterbegin', `<div class="receipt"><div class="rh"><b>${allMatch ? '✓ Read back: same totals' : '✗ Read-back mismatch'}</b><span class="sp"></span>
-    ${r.rel ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div><table>
+    ${r.rel ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div>
+    <div style="padding:10px 12px;font-size:13px;border-top:1px solid var(--line2)">Saved on your computer in <code>${esc(r.folder)}</code>
+      <div class="outs" style="margin-top:8px">${(r.files || []).map(f => `<a class="btn" href="/work/${esc(r.rel)}/${encodeURIComponent(f)}" download>⬇ ${esc(f)}</a>`).join('')}</div></div><table>
     ${r.tables.map(t => `<tr><td><code>${esc(t.table)}</code></td><td>${t.rows} rows</td><td>${t.flagged_rows ? `<span class="tag held" title="Rows with a cell set aside; derpy_status says which">${t.flagged_rows} with a set-aside cell</span>` : ''}</td>
       <td class="${t.read_back_matches === false ? 'mismatch' : 'match'}">${t.read_back_matches === false ? 'mismatch' : t.read_back_matches ? 'matches' : 'n/a'}</td></tr>`).join('')}</table></div>`);
   document.querySelectorAll('[data-rev]').forEach(a => a.onclick = e => { e.preventDefault(); api('/api/reveal', {rel: a.dataset.rev}); });
@@ -539,9 +554,12 @@ $('#reveal').onclick = e => { e.preventDefault(); api('/api/reveal', {rel: ''});
 
 /* ---------- demos + postgres ---------- */
 document.querySelectorAll('[data-demo]').forEach(b => b.onclick = async () => {
+  if (b.dataset.add) { b.disabled = true; const a = await run('/api/add', {option: b.dataset.add}); b.disabled = false; await refresh(); if (a.state !== 'done') return; }
   b.disabled = true; const j = await run('/api/demo', {which: b.dataset.demo}); b.disabled = false; await refresh();
   if (j.state === 'done') { got(b.dataset.demo === 'io' ? 'road' : 'tableau'); speak(b.dataset.demo === 'blend' ? 'Your workbook is in the list. Double-click it with Tableau Desktop installed.' : 'Every target read back and matched.'); } });
-$('#pgStart').onclick = async () => { const j = await run('/api/postgres', {action: 'start'}); await refresh(); if (j.state === 'done') got('elephant'); };
+$('#pgStart').onclick = async () => {
+  if ($('#pgStart').dataset.add) { const a = await run('/api/add', {option: 'postgres'}); if (a.state !== 'done') return; toast('🐘 Postgres added'); }
+  const j = await run('/api/postgres', {action: 'start'}); await refresh(); if (j.state === 'done') got('elephant'); };
 $('#pgStop').onclick = async () => { await run('/api/postgres', {action: 'stop'}); await refresh(); };
 
 /* ---------- first-run coach ---------- */

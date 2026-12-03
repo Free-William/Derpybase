@@ -80,6 +80,7 @@ for (const mark of ['bar', 'line', 'area']) {
   check('scatter needs two measures', /two measures/.test(DV.render(DV.frame(Object.assign({}, F, {meas: ['paid']})), {mark: 'point'}).refused || ''));
   check('box needs row-level values', /row-level/.test(DV.render(F, {mark: 'box', y: ['paid']}).refused || ''));
   check('line with a dimension too many asks for a facet', /facet/.test(DV.render(DV.frame(Object.assign({}, F, {dims: ['month', 'payer', 'x'], fields: Object.assign({}, F.fields, {x: {name: 'X', kind: 'dim'}})})), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'}).refused || ''));
+  check('a line over an unordered dimension is refused (it would draw a trend between categories)', /no order/.test(DV.render(DV.frame(Object.assign({}, F, {dims: ['payer'], cells: F.cells.filter(c => c.kv.month === '2024-01')})), {mark: 'line', y: ['paid'], x: 'payer'}).refused || ''));
   check('a ratio line is allowed', !DV.render(F, {mark: 'line', y: ['pmpm']}).refused);
   check('a ratio bar is grouped, never stacked', (() => { const r = DV.render(F, {mark: 'bar', y: ['pmpm'], x: 'month', color: 'payer'}); const xs = rects(r.html).map(x => /x="([\d.]+)"/.exec(x.tag)[1]); return new Set(xs).size === xs.length; })());
   const opts = Object.fromEntries(DV.options(F, {}).map(o => [o.id, o]));
@@ -269,7 +270,7 @@ for (const mark of ['bar', 'line', 'area']) {
   const cells = ['p', 'q', 'r'].map((x, i) => ({k: x, kv: {prov: x}, v: {paid: [50, 40, 5][i]}}));
   const P = DV.frame({fields: {prov: {name: 'Provider', kind: 'dim'}, paid: {name: 'Paid', kind: 'measure', additive: true}}, dims: ['prov'], meas: ['paid'], cells});
   const G = DV.frame(Object.assign({}, P, {cells: cells.map(c => Object.assign({}, c, {v: {paid: c.k === 'r' ? 900 : c.v.paid}}))}));
-  const r = DV.render(P, {mark: 'line', y: ['paid'], x: 'prov', topN: 2}, {ghost: G, ghostName: 'then'});
+  const r = DV.render(P, {mark: 'bar', y: ['paid'], x: 'prov', topN: 2}, {ghost: G, ghostName: 'then'});
   const ticks = [...r.html.matchAll(/class="dv-t dv-ax"[^>]*>([\d.,]+)</g)].map(m => +m[1].replace(/,/g, ''));
   check('a ghost at a prior cutoff is cut to the same top N (a dropped member does not stretch the axis)', !r.refused && ticks.length && Math.max(...ticks) < 200);
 }

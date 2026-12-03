@@ -150,3 +150,13 @@ line.dv-seg.dv-in{animation-name:dvFade}
 .vn-drawn{background:#fff;color:#a8a6b4;border:1px solid #e3e1e8;text-decoration:line-through}
 .vcard[aria-disabled="true"] .vns{opacity:.6}
 .vcard .vns{flex:0 0 auto}.vcard .vn{overflow:visible;text-overflow:clip;flex:0 0 auto;max-width:none;width:auto}
+
+/* once a view is chosen the gallery folds to one line of chips, so the chart starts on screen */
+.vpick.compact{gap:8px;padding:4px 2px 6px}
+.vpick.compact .vg{display:none}
+.vpick.compact .vrow{gap:4px}
+.vpick.compact .vgroup+.vgroup{border-left:1px solid var(--line2);padding-left:8px}
+.vizbar .vpick.compact .vcard{width:auto;flex-direction:row;padding:3px 8px;gap:5px;border-radius:999px}
+.vpick.compact .vcard .th{display:none}
+.vpick.compact .vcard .vl{max-width:none}
+.vpick.compact .vcard .sb{display:none}

@@ -60,6 +60,21 @@
   // Tall rows (entity, attribute, value), pivoted on read. Attribute names may be paths ("address.city"); a path
   // asked for as a dimension becomes a nested dimension. An entity with two values of an attribute belongs to both,
   // so that dimension is marked multi-valued and its parts don't add up to the whole: stacks and slices refuse it.
+  // Plain rows (one per combination of dimensions) to a frame. A state column, if given, is per measure:
+  // row[stateCol] = {paid: 'partial'} or a single state for all; heldCol likewise. Missing values stay "no result".
+  // the words a BI tool's '<measure> state' measure returns (P1/T1), mapped to engine states
+  const STATE_WORDS = {'no eligible result': 'none', 'confirmed zero': 'zero', confirmed: 'ok', partial: 'partial', unknown: 'unknown', immature: 'immature'};
+  DV.fromRows = function (rows, o) {
+    const dims = o.dims || [], meas = o.meas || [], fields = {};
+    dims.forEach(d => fields[d] = Object.assign({name: d, kind: 'dim'}, (o.fields || {})[d]));
+    meas.forEach(m => fields[m] = Object.assign({name: m, kind: 'measure', additive: true}, (o.fields || {})[m]));
+    const per = (x, m) => x == null ? undefined : typeof x === 'object' ? x[m] : x;
+    const cells = rows.map((r, i) => { const kv = {}, v = {}, st = {}, held = {};
+      dims.forEach(d => kv[d] = r[d] == null || r[d] === '' ? '(not recorded)' : r[d]);
+      meas.forEach(m => { const x = r[m]; v[m] = x == null || x === '' || Number.isNaN(+x) ? null : +x; const s = per(o.stateCol && r[o.stateCol], m); if (s) st[m] = STATE_WORDS[String(s).toLowerCase()] || s; const h = per(o.heldCol && r[o.heldCol], m); if (h) held[m] = +h; });
+      return {k: JSON.stringify(dims.map(d => kv[d])), kv, v, st, held}; });
+    return DV.frame({fields, dims, meas, cells, maturity: o.maturity || null});
+  };
   DV.fromTall = function (rows, o) {
     const ent = o.entity || 'entity', att = o.attr || 'attr', val = o.value || 'value';
     const by = new Map();
@@ -166,10 +181,69 @@
     if (F.dims.length !== 1) return 'needs exactly one dimension (the steps)';
     return null; }, score() { return 1; }});
 
-  DV.options = function (F, S) {
-    const R = DV.resolve(F, S);
-    return Object.values(M).map(m => { const Rm = DV.resolve(F, Object.assign({}, S, {mark: m.id})); const why = m.check(F, Rm); return {id: m.id, label: m.label, group: m.group, ok: !why, why: why || '', score: why ? -1 : m.score(F, Rm)}; })
-      .concat([]).map(o => o);
+  // ------------------------------------------------------------------ what each tool can render natively
+  // One table for Studio's target setting (Advanced, Tableau native, Power BI native), the exporters and the in-tool
+  // plugin. Levels: 'native' (built into the tool), 'extension' (an official viz extension or a certified/AppSource
+  // custom visual), 'drawn' (only DERPYBase draws it). `needs` says what data a view needs beyond the flat table a
+  // Tableau worksheet or a Power BI visual hands over: 'rows' (that table), 'row_level' (unaggregated rows),
+  // 'cutoffs' (values at every knowledge cutoff), 'prior_cutoff', 'holds' (held-chain counts per cell).
+  // Checked 2026-12-03: Tableau's Sankey ships as a viz extension, not a mark type; Power BI has no built-in box plot.
+  const N = (t, p, needs, note) => ({tableau: t, powerbi: p, needs, note});
+  DV.TOOLS = {tableau: 'Tableau', powerbi: 'Power BI'};
+  DV.NATIVE = {
+    view: {
+      table: N('native', 'native', ['rows'], {tableau: 'text table', powerbi: 'table or matrix'}),
+      line: N('native', 'native', ['rows'], {tableau: 'line mark', powerbi: 'line chart'}),
+      area: N('native', 'native', ['rows'], {tableau: 'area mark', powerbi: 'stacked area chart'}),
+      bar: N('native', 'native', ['rows'], {tableau: 'bar mark', powerbi: 'clustered or stacked column chart'}),
+      combo: N('native', 'native', ['rows'], {tableau: 'dual axis', powerbi: 'line and clustered column chart'}),
+      point: N('native', 'native', ['rows'], {tableau: 'circle mark on two measures', powerbi: 'scatter chart'}),
+      heat: N('native', 'native', ['rows'], {tableau: 'highlight table', powerbi: 'matrix with background colour scales'}),
+      kpi: N('native', 'native', ['rows'], {tableau: 'text mark (BANs) with a sparkline sheet', powerbi: 'card and KPI visuals'}),
+      box: N('native', 'extension', ['row_level'], {tableau: 'box plot from Show Me', powerbi: 'no built-in box plot; AppSource custom visuals only'}),
+      hist: N('native', 'native', ['row_level'], {tableau: 'bins on a bar mark', powerbi: 'bin group on a column chart'}),
+      treemap: N('native', 'native', ['rows'], {tableau: 'square mark (treemap)', powerbi: 'treemap'}),
+      waterfall: N('native', 'native', ['rows'], {tableau: 'Gantt bars on a running total', powerbi: 'waterfall chart'}),
+      pie: N('native', 'native', ['rows'], {tableau: 'pie mark (donut by dual axis)', powerbi: 'donut chart'}),
+      tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
+      sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
+      graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
+      belief: N('native', 'native', ['rows', 'cutoffs'], {tableau: 'a line coloured by cutoff, once DERPYBase supplies the values at every cutoff', powerbi: 'a line with the cutoff as its legend, from DERPYBase values'}),
+    },
+    calc: {
+      pct_total: N('native', 'native', ['rows'], {tableau: 'quick table calculation: percent of total', powerbi: 'show value as percent of grand total'}),
+      running: N('native', 'native', ['rows'], {tableau: 'quick table calculation: running total', powerbi: 'quick measure or visual calculation: running sum'}),
+      pop: N('native', 'native', ['rows'], {tableau: 'quick table calculation: difference', powerbi: 'visual calculation: PREVIOUS'}),
+      pop_pct: N('native', 'native', ['rows'], {tableau: 'quick table calculation: percent difference', powerbi: 'quick measure: month-over-month change'}),
+      sply: N('native', 'native', ['rows'], {tableau: 'quick table calculation: year over year growth', powerbi: 'quick measure: year-over-year change'}),
+      ytd: N('native', 'native', ['rows'], {tableau: 'quick table calculation: YTD total', powerbi: 'quick measure: year-to-date total'}),
+      rolling3: N('native', 'native', ['rows'], {tableau: 'moving calculation, sum of 3', powerbi: 'visual calculation: MOVINGAVERAGE times 3, or a DAX window'}),
+      rolling12: N('native', 'native', ['rows'], {tableau: 'moving calculation, sum of 12', powerbi: 'DAX DATESINPERIOD rolling 12 months'}),
+      rank: N('native', 'native', ['rows'], {tableau: 'quick table calculation: rank', powerbi: 'visual calculation: RANK'}),
+    },
+    feature: {
+      ref_avg: N('native', 'native', ['rows'], {tableau: 'reference line: average', powerbi: 'analytics pane: average line'}),
+      ref_median: N('native', 'native', ['rows'], {tableau: 'reference line: median', powerbi: 'analytics pane: median line'}),
+      ref_target: N('native', 'native', ['rows'], {tableau: 'reference line: constant', powerbi: 'analytics pane: constant line'}),
+      ref_iqr: N('native', 'drawn', ['rows'], {tableau: 'reference band: 25th to 75th percentile', powerbi: 'the analytics pane has percentile lines but no band'}),
+      ghost: N('drawn', 'drawn', ['rows', 'prior_cutoff'], {tableau: 'no prior-cutoff overlay', powerbi: 'no prior-cutoff overlay'}),
+      nest: N('native', 'native', ['rows'], {tableau: 'nested headers', powerbi: 'hierarchical axis'}),
+      facet: N('native', 'native', ['rows'], {tableau: 'panes on rows or columns', powerbi: 'small multiples'}),
+      top_n: N('native', 'native', ['rows'], {tableau: 'top N filter', powerbi: 'top N filter'}),
+      labels: N('native', 'native', ['rows'], {tableau: 'mark labels', powerbi: 'data labels'}),
+      replay: N('drawn', 'drawn', ['rows'], {tableau: 'no recorded replay', powerbi: 'no recorded replay'}),
+      states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
+    },
+  };
+  // {level, note, needs} for one item and tool; target 'advanced' allows everything
+  DV.native = (kind, id, tool) => { const e = (DV.NATIVE[kind] || {})[id]; return e ? {level: e[tool], note: e.note[tool], needs: e.needs} : {level: 'drawn', note: 'not in the native-support table', needs: ['rows']}; };
+  DV.allowed = (kind, id, target) => !target || target === 'advanced' || DV.native(kind, id, target).level === 'native';
+  DV.notNative = (kind, id, target, label) => { const n = DV.native(kind, id, target); return `${label} isn't built into ${DV.TOOLS[target]} (${n.level === 'extension' ? 'only as an extension: ' : ''}${n.note}). Switch the target to Advanced to use it`; };
+
+  DV.options = function (F, S, o = {}) {
+    return Object.values(M).map(m => { const Rm = DV.resolve(F, Object.assign({}, S, {mark: m.id})); let why = m.check(F, Rm);
+      if (!why && !DV.allowed('view', m.id, o.target)) why = DV.notNative('view', m.id, o.target, m.label);
+      return {id: m.id, label: m.label, group: m.group, ok: !why, why: why || '', score: why ? -1 : m.score(F, Rm), native: {tableau: DV.native('view', m.id, 'tableau').level, powerbi: DV.native('view', m.id, 'powerbi').level}}; });
   };
   DV.suggest = function (F, S) { const o = DV.options(F, S).filter(x => x.ok).sort((a, b) => b.score - a.score); return o.length ? o[0].id : null; };
 
@@ -749,6 +823,16 @@
     let F = F0;
     const mark = M[S.mark];
     if (!mark) return {refused: `Unknown view "${S.mark}". The engine refuses unknown shapes rather than drawing a table by accident (K3).`, marks: []};
+    // the target setting: in a native mode, only what that tool draws itself (result states are always shown)
+    const tg = ctx.target;
+    if (tg && tg !== 'advanced') {
+      const no = [!DV.allowed('view', S.view || S.mark, tg) && DV.notNative('view', S.view || S.mark, tg, mark.label),
+        S.calc && S.calc.op && !DV.allowed('calc', S.calc.op, tg) && DV.notNative('calc', S.calc.op, tg, DV.CALCS[S.calc.op]),
+        ...(S.ref || []).map(r => !DV.allowed('feature', 'ref_' + r.type, tg) && DV.notNative('feature', 'ref_' + r.type, tg, {iqr: 'A middle-half band'}[r.type] || 'That reference line'))].find(Boolean);
+      if (no) return {refused: no + '.', marks: []};
+      if (ctx.ghost && !DV.allowed('feature', 'ghost', tg)) ctx.ghost = null;
+      if (ctx.replay && !DV.allowed('feature', 'replay', tg)) { ctx.replay = false; ctx.anim = false; }
+    }
     // calculations and top N come before the check, so their refusals are said in the same place
     if (S.calc && S.calc.op) { const c = DV.calc(F, S); if (c.refused) return {refused: c.refused, marks: []}; F = c; }
     if (S.topN) F = DV.topN(F, S);
@@ -926,7 +1010,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
     let tip = document.getElementById('dv-tip');
     if (!tip) { tip = document.createElement('div'); tip.id = 'dv-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
     let live = el.querySelector('.dv-live'); if (!live) { live = document.createElement('div'); live.className = 'dv-live'; live.setAttribute('aria-live', 'polite'); el.appendChild(live); }
-    const show = (lines, x, y) => { tip.innerHTML = lines.map((l, i) => i === 0 ? `<b>${esc(l)}</b>` : `<div>${esc(l)}</div>`).join(''); tip.classList.add('on');
+    const show = (lines, x, y) => { tip.replaceChildren(...lines.map((l, i) => { const e = document.createElement(i === 0 ? 'b' : 'div'); e.textContent = l; return e; })); tip.classList.add('on');
       const r = tip.getBoundingClientRect(); tip.style.left = Math.min(window.innerWidth - r.width - 8, x + 14) + 'px'; tip.style.top = Math.max(8, Math.min(window.innerHeight - r.height - 8, y - r.height - 10)) + 'px'; };
     const hide = () => tip.classList.remove('on');
     const markEls = [...el.querySelectorAll('[data-dv]')];

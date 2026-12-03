@@ -32,6 +32,13 @@ export class Visual implements IVisual {
         if (events) events.renderingStarted(options);
         try {
             const dv = options.dataViews && options.dataViews[0];
+            // more than one window of rows: ask Power BI for the rest (segments arrive combined) and draw once
+            // they're all here. If it refuses (its memory limit), the core says the data was cut off.
+            if (dv && dv.metadata && dv.metadata.segment && this.host.fetchMoreData(true)) {
+                this.root.textContent = `Loading rows: ${dv.table ? dv.table.rows.length : 0} so far…`;
+                if (events) events.renderingFinished(options);
+                return;
+            }
             const view = dv && dv.metadata && dv.metadata.objects && dv.metadata.objects.view;
             this.mark = (view && (view.mark as string)) || "auto";
             const { rows, mapping } = P.fromPowerBI(dv);

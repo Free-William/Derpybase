@@ -1,0 +1,16 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+flow,Where applications went,flow,application,status,,,,"empty=Where your applications went, drawn from each one's history. Add an application you've saved or sent and it starts here."
+board,Pipeline,board,application,status,title|org|%match|~status|waiting,,,empty=Your applications by where they stand. Add one you've saved or sent.
+history,Pipeline over time,history,application,status,,,,"empty=Each application's story over time, one colour per stage. Add an application to start."
+apps,Applications,table,application,,title|org|status|~status|%match|applied_on|via|remote|pay|pay_fit|talks,,-match,empty=Every posting you've saved or applied to. Add the first one.
+talks,Conversations,table,event,,when|event_type|application|note,,-when,"empty=Screen calls, interviews and offer calls, each tied to its application. Add one after your next conversation."
+resume,Tailored resume,doc,application,,,open != '',-match,"doc=resume;empty=A resume written for each open application from your approved rows. Add an application, then your roles and what you did in them."
+letter,Cover letter,doc,application,,,open != '',-match,doc=letter;empty=A cover letter for each open application. It needs an application and a few resume bullets.
+skillmap,Skills map,bubbles,skill,category,,,,"size=evidence;tone=standing;tones=Shown and wanted,Shown,Wanted but not shown yet,Listed only;empty=Your skills, sized by how many of your bullets show them. Add a skill, then link bullets to it."
+skills,Skills,table,skill,,name|category|level|evidence|wanted|standing,,-wanted,"empty=Add a skill: name it, pick a category and how far along you are."
+life,Your timeline,lanes,education|role|project|interest,,,,,"start=start;end=end;empty=Your schooling, jobs, projects and interests on one line of years. Add any of them with its start date."
+bullets,Resume bullets,table,achievement,,text|from|skills,,-skills,"empty=The things you did, one line each, ideally with a number. Each can show one or more skills."
+prefs,Preferences,table,preference,,name|weight|text,,name,"empty=What you want from the next job and what you'd avoid: remote, pay, team. Must-haves come first."
+interests,Interests,table,interest,,name|start|share|text,,name,empty=What you do outside work. Mark the ones you're happy to mention to employers.
+ideas,Build your own,table,idea,,name|stage|spark|parts|text,,name,"empty=An idea for something you could build: a log, a tracker, a catalog. Describe it and DERPYBase finds the closest examples."
+blueprint,Blueprint for an idea,doc,idea,,,,,"doc=blueprint;empty=Add an idea in Build your own, link it to the parts it's made of, and its blueprint appears here."

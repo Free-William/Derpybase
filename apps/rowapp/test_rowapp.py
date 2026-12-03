@@ -47,15 +47,8 @@ def check(ok, what):
 
 def python_computed(conn, data):
     ents, incoming, outgoing = rowapp.state(conn)
-    ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing}
-    out = {}
-    for cf in data["computed"]:
-        ex = rowapp.Expr(cf["expr"])
-        for e in ents.values():
-            if e.get("kind") == cf["kind"]:
-                e[cf["name"]] = ex(e, ctx)
-                out[(e["id"], cf["name"])] = e[cf["name"]]
-    return out
+    return rowapp.compute(ents, {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing},
+                          data["computed"])
 
 
 def same(a, b):

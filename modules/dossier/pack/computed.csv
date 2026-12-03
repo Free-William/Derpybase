@@ -1,0 +1,19 @@
+kind,name,label,expr
+skill,evidence,Bullets that show it,incoming('shows')
+skill,wanted,Postings asking for it,incoming('must') + incoming('nice')
+skill,have,Shown,"iff(evidence > 0, 'yes', 'no')"
+skill,standing,Standing,"iff(evidence > 0 and wanted > 0, 'Shown and wanted', iff(evidence > 0, 'Shown', iff(wanted > 0, 'Wanted but not shown yet', 'Listed only')))"
+application,must_n,Must-haves,count_out('must')
+application,must_met,Must-haves you can show,"count_out('must', 'have', 'yes')"
+application,match,Match,"iff(must_n > 0, must_met / must_n * 100, '')"
+application,open,Open,"iff(status == 'Saved' or status == 'Applied' or status == 'Screen' or status == 'Interview' or status == 'Offer', 'open', '')"
+application,waiting,Days waiting,"iff(status == 'Applied', days(since('status'), today()), '')"
+application,pay_fit,Pay against your floor,"iff(pay == '', 'not stated', iff(num(pay) >= num(get('person:me', 'pay_floor')), 'meets it', 'below it'))"
+application,talks,Conversations,incoming('about')
+achievement,from,From,out('at')
+achievement,skills,Skills shown,count_out('shows')
+role,bullets,Bullets,incoming('at')
+project,bullets,Bullets,incoming('at')
+event,application,Application,out('about')
+idea,parts,Parts,count_out('has')
+idea,spark,Came from,out('from')

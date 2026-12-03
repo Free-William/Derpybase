@@ -433,6 +433,76 @@ class Step5Publish(Base):
                                   "Claims (settled) by Calendar year", "Held claim chains by Payer",
                                   "Paid amount (settled) by Specialty"])
 
+    def test_several_facts_in_one_data_source(self):
+        """T1c: every fact in one data source (Tableau 2024.2+), so PMPM travels as a ratio of two sums."""
+        cat = copy.deepcopy(dbc.catalog(dbc.connect(self.url)))
+        cat["database"] = {"kind": "postgres", "server": "warehouse.example", "port": 5432, "dbname": "warehouse",
+                           "schema": "heronwood", "sslmode": ""}
+        ir, rep = blend.build_ir(blend.read_rows(self.meta), cat)
+        split = b.tableau_split
+        with blend.several_facts():
+            files = blend.to_live_tds(ir, cat)
+            wb = ET.fromstring(blend.to_live_twb(ir, cat, witness=WITNESS))
+            rec = blend.blend_receipt(ir, rep, sorted(files), True)
+        self.assertIs(b.tableau_split, split)                             # the kernel's split is back
+        self.assertEqual(len(files), 1)
+        ds = ET.fromstring(next(iter(files.values())))
+        rels = [(r.find("first-end-point").get("object-id").split("_")[1], r.find("second-end-point").get("object-id").split("_")[1])
+                for r in ds.iter("relationship")]
+        self.assertIn(("claim", "payer"), [(a[:5], b_[:5]) for a, b_ in rels])
+        self.assertIn(("membe", "payer"), [(a[:5], b_[:5]) for a, b_ in rels])            # two facts share Payer
+        calc = {c.get("caption"): c.find("calculation").get("formula") for c in ds.findall("column") if c.find("calculation") is not None}
+        pmpm = calc["PMPM (paid per member per month)"]
+        self.assertEqual(pmpm, "(SUM([paid_amt])) / (SUM([mm_any]))")      # inline: multi-fact sources can't publish nested calcs
+        self.assertTrue(any(v == "SUM([mm_any])" for v in calc.values()))
+        blocked = [i["item"] for i in rec["items"] if i["status"] == "blocked"]
+        self.assertFalse([x for x in blocked if "PMPM" in x])
+        fb = [i["item"] for i in rec["items"] if i["status"] == "fallback" and "PMPM" in i["item"]]
+        self.assertIn("Claim.[PMPM (paid per member per month)] by Provider fields", fb)     # member months can't reach it
+        self.assertIn("Claim.[PMPM (paid per member per month)] by Member month fields", fb)  # plan, age band: one fact only
+        self.assertNotIn("Claim.[PMPM (paid per member per month)] by Payer fields", fb)      # shared by both: fine
+        self.assertFalse([i for i in rec["items"] if i["item"] == "model shape"])             # the split note doesn't apply
+        self.assertFalse([i for i in rec["items"] if "Raw header" in i["item"]])               # only cross-fact measures
+        desc = next(c for c in ds.findall("column") if c.get("caption") == "PMPM (paid per member per month)")
+        self.assertIn("split or filter it only by fields from Calendar, Member, Payer", ET.tostring(desc, encoding="unicode"))
+        self.assertTrue(rec["blend"]["several_facts"])
+        self.assertIn("PMPM (paid per member per month) by Payer", [w.get("name") for w in wb.iter("worksheet")])
+        d = tempfile.mkdtemp(dir=self.tmp)
+        path = os.path.join(d, "warehouse.tds")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(next(iter(files.values())))
+        p = subprocess.run([sys.executable, SHAPE, path], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_several_facts_leaves_unlinked_tables_out(self):
+        cat = dbc.catalog(dbc.connect(self.url))
+        ir, rep = blend.build_ir(blend.facts_rows(cat) + blend.propose(cat), cat)       # cold start: some tables unlinked
+        with blend.several_facts():
+            missing = blend.unplaced(ir)
+            part = b.tableau_split(ir)[0]
+            rec = blend.blend_receipt(ir, rep, [], True)
+        with blend.several_facts(False):
+            self.assertEqual(sorted(missing), sorted(blend.unplaced(ir)))    # the same tables the split leaves out
+        self.assertTrue(missing)
+        self.assertFalse({t["name"] for t in part["tables"]} & set(missing))
+        self.assertEqual(sorted(i["item"] for i in rec["items"] if i["status"] == "blocked" and i["item"] in missing), sorted(missing))
+
+    def test_several_facts_nests_and_locks(self):
+        split = b.tableau_split
+        with blend.several_facts():
+            self.assertIsNot(b.tableau_split, split)
+            with blend.several_facts(False):
+                self.assertIs(b.tableau_split, blend._KERNEL_SPLIT)
+            self.assertIsNot(b.tableau_split, split)
+        self.assertIs(b.tableau_split, split)
+
+    def test_several_facts_restores_the_split_on_error(self):
+        split = b.tableau_split
+        with self.assertRaises(RuntimeError):
+            with blend.several_facts():
+                raise RuntimeError("boom")
+        self.assertIs(b.tableau_split, split)
+
     def test_keys_on_the_many_side_are_hidden(self):
         ir, ds = self._pane()
         self.assertTrue(b.column(b.table(ir, "Claim"), "payer_code").get("hidden"))
@@ -535,6 +605,17 @@ class PostgresLive(Step5Publish):
         self.assertIn("SUM([paid_amt])", text)
         self._match(r["witness"])
         self.assertEqual(blend.drift(blend.read_rows(self.pg_meta), r["catalog"]), [])
+
+    def test_several_facts_publish_replaces_the_split(self):
+        out = os.path.join(self.tmp, "pub-mf")
+        blend.publish(self.pg, self.pg_meta, out, synthetic=True)
+        self.assertEqual(len(glob.glob(os.path.join(out, "*.tds"))), 3)
+        r = blend.publish(self.pg, self.pg_meta, out, witness=WITNESS, synthetic=True, multi_fact=True)
+        self.assertEqual([os.path.basename(x) for x in glob.glob(os.path.join(out, "*.tds"))], ["warehouse.tds"])   # old parts gone
+        pm = next(c for c in r["witness"]["checks"] if c["measure"].startswith("PMPM") and "payer" in c["by"])
+        self.assertAlmostEqual(pm["results"]["HW"]["value"], 370.24, places=2)
+        p = subprocess.run([sys.executable, SHAPE] + glob.glob(os.path.join(out, "*.t*")), capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
 
     def test_witness_by_postgres_matches_studio(self):
         db = dbc.connect(self.pg)

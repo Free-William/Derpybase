@@ -29,10 +29,10 @@
 ## Sources (path and SHA-256)
 
 ```
-ac343355ce6fa7b7bc44dd530570cf2f2e3979c06376af27f23c2c8fd582a278  AGENTS.md
+0f1fcef4cd2ddc8374adbecf74c64d69f6adc98900778885a4f69274f0691313  AGENTS.md
 e944b084ad6685a67bc6e7c12fa73eea353ac4439c581d1a23c355ae50db0eaa  README.md
 8d62ef6db298f5c4d688f1180453389f277e5f8556dd1401c7d8b5e685d75de6  docs/12-studio-in-depth.md
-a3c695dbeed784cb08d5fee170b96814d2b271e94d78aafd50d9a075e96e5a68  DERPYBASE-IN-BRIEF.md
+7ea29f353b007646ab50056af26940d67b35e946832f4bbba3e27190fc73916a  DERPYBASE-IN-BRIEF.md
 56356868a5dced919b2fce073037915623c8fd33669d2a7e99e98e9cea14a4d1  STATUS.md
 afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
@@ -96,7 +96,7 @@ You are probably helping a person explore DERPYBase, try a starter, invent a new
 
 ## What DERPYBase is
 
-A pattern, not a product: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).
+A Universal Data Curation System for people and AIs: a way of keeping information where every fact carries its origin and approval, links and rules are readable rows, corrections sit beside originals, and unresolved things are held, not guessed. Read [`DERPYBASE-IN-BRIEF.md`](DERPYBASE-IN-BRIEF.md) first; it's one page. The full design is in `spec/`. Its Part 0.1, "Ways in", says which sections a given goal needs. For the reasoning behind each design choice, see [`docs/06-design-ideas.md`](docs/06-design-ideas.md).
 
 **What's built on the pattern today** (each with its evidence in [STATUS.md](STATUS.md)):
 
@@ -594,11 +594,11 @@ The healthcare flagship's own diagrams are in [the tour](01-the-tour.md).
 
 # DERPYBase in brief
 
-**DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Curation System, a pattern for keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
+**DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Data Curation System for people and AIs: a way of keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
 
 **What people get from it** is what it makes. Documents generated from the store (character sheets and session recaps for a campaign, a guest list and seating plan for a reunion, a definitions page for a meeting), spreadsheets and tables for the tools they already use, and answers that cite the rows behind them. Two things follow for the AI assistants working on it. They answer from recorded, approved facts and mark the rest as held, which leaves less room to invent quietly. And a saved store is context any assistant can pick up later, from any AI family, without re-reading a long conversation.
 
-It's a pattern, not a product, described the way the star schema is: a shape, a few rules and some habits that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
+Its core is a shape, a few rules and some habits, described the way the star schema is, that anyone can apply with the tools they already have. It can be as small as one CSV and a script. The full design is [`spec/DERPYbase-spec-draft-0.1-merge-5.md`](spec/DERPYbase-spec-draft-0.1-merge-5.md) (draft, proposed). This page is the short version, for people and for AI assistants.
 
 **Our wording for how it uses AI:** fast proposals, explicit checks, visible uncertainty.
 

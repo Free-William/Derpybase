@@ -1,0 +1,39 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,account|recon|item|journal|period|person|task|txn|comment,,controller
+name,Display name,text,,,,controller
+number,General ledger account number,text,,,,controller
+account_type,Class of account,code,,Cash|Receivables|Inventory|Prepaids|Fixed assets|Payables|Accruals|Deferred revenue|Equity,,controller
+risk,Inherent risk rating of the account,code,,High|Medium|Low,,controller
+frequency,How often the account is reconciled,code,,Monthly|Quarterly,,controller
+status,Where a record stands in its workflow,code,,Not started|In preparation|Prepared|Reviewed|Approved|Draft|Submitted|Posted|Rejected|To do|In progress|Done|Open|Locked|Unmatched|Matched|Cleared,,preparer
+gl_balance,Balance in the general ledger at period end,decimal,USD,,not pulled yet,preparer
+sub_balance,Balance in the supporting source (bank; subledger; schedule),decimal,USD,,not pulled yet,preparer
+prior_balance,General ledger balance at the prior period end,decimal,USD,,no prior period,preparer
+explanation,Why a remaining difference is acceptable,text,,,no explanation,preparer
+flux_explanation,Why the balance moved more than the flux threshold,text,,,no flux commentary,preparer
+support,Supporting documents attached (file names separated by semicolons),text,,,no support attached,preparer
+preparer,Person preparing (a person entity id),text,,,unassigned,controller
+reviewer,Person reviewing (a person entity id),text,,,no reviewer yet,controller
+approver,Person approving (a person entity id),text,,,not approved,controller
+created_by,Person who created the record (a person entity id),text,,,,preparer
+owner,Person responsible for a close task (a person entity id),text,,,unassigned,controller
+amount,Signed amount in USD (journal: positive raises the reconciled account),decimal,USD,,,preparer
+memo,Short description,text,,,,preparer
+je_type,Kind of journal entry,code,,Adjusting|Accrual|Reclass|Reversal,,preparer
+debit_account,Account debited (an account entity id),text,,,,preparer
+credit_account,Account credited (an account entity id),text,,,,preparer
+item_type,Kind of reconciling item,code,,Deposit in transit|Outstanding check|Bank fee|Timing|Error|Unrecorded,,preparer
+item_date,Date the reconciling item arose,date,,,,preparer
+due,Close calendar due date,date,,,no due date,controller
+workday,Close workday the task belongs to (negative = before period end),integer,,,,controller
+depends_on,Task that must be done first (a task entity id),text,,,no dependency,controller
+role,Person's role,code,,Staff accountant|Senior accountant|Assistant controller|Controller,,controller
+email,Work email,text,,,,controller
+side,Which book a transaction comes from,code,,Bank|GL,,preparer
+txn_date,Transaction date,date,,,,preparer
+match_group,Match identifier shared by matched transactions,text,,,unmatched,preparer
+body,Comment text,text,,,,preparer
+reopen_reason,Why a locked period was reopened,text,,,not reopened,controller
+locked_by,Person who locked the period (a person entity id),text,,,not locked,controller
+start,First day of the period,date,,,,controller
+end,Last day of the period,date,,,,controller

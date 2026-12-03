@@ -67,3 +67,30 @@ Not scored but worth noting: a close *task* whose approver is also its owner com
 None of the three categories is a "real target" on rows alone. The plain prompt builds the better app to use. The rows get disproportionately far on one thing, and it's the same thing in every category: the guarantees underneath (holds, provenance, two clocks, replay) arrive with the first CSV line, and no plain build has them.
 
 So the target is **BLEND**. Put the row store under or beside these apps for the tier 1 guarantees, and keep rich, purpose-built screens on top as tier 2. The next experiment to run: give a fresh agent the rowapp engine plus "make an app like BlackLine" with the same budget, and see whether it gets both the plain prompt's features and the store's guarantees.
+
+## The blend test: the row engine plus "make an app like BlackLine"
+
+Will agreed this was the right next step. A fourth fresh-context agent got the same prompt and the same 30 to 45 minute budget, plus the rowapp engine, the kernel and the finance-close pack to build on. It was told to keep business rules in rows where the engine could express them, to keep the store's guarantees working, and not to look at these baselines. The result is in [`../blend/finance-close/`](../blend/finance-close/). It took about 17 minutes, and its own Playwright test passes 72 of 72, including browser and Python agreeing on all 509 computed values.
+
+| | Plain prompt | Blend |
+|---|---|---|
+| Rules enforced, of 8 | 5 | **8**. Each is checked in its test: the third-person approver, the creator who can't post, unknown codes held, and the signed-off bank balance shown as of sign-off. |
+| App code | 891 lines (85 KB) | 435 lines (55 KB), plus 141 lines of CSV and about 150 lines of engine changes |
+| Features | Matching, close tasks, journals, comments, attachments | Matching (auto and manual), close checklist with dependencies and period lock, journals with approval limits, flux analysis, dashboard, saved views, comments, bot suggestions kept proposed, and a writable store in the page |
+| Guarantees | None of the store's | Source and learned time on every value, conflicts and unknown codes held with reasons, per-field history, and an "as of" view |
+
+The bias is bigger here: this agent saw the finance-close pack, which is where the checks came from. So 8 of 8 shows that the guarantees survived a feature-rich build, not that an agent found the rules on its own. The feature comparison isn't biased that way, and the blend matched or beat the plain build there too, in about half the app code.
+
+**Verdict: on finance close, the blend got disproportionately far.** It got the plain prompt's features and the store's guarantees in one pass, in less time. That makes finance close a real target, as a blend.
+
+The engine changes it needed are now the engine's to-do list, listed in [`../blend/finance-close/CHANGES.txt`](../blend/finance-close/CHANGES.txt):
+- rules that can see computed fields and same-batch links
+- guard rules that must all hold, each with its own message
+- rules for a record's first value
+- tunables (`param()`) and the acting person (`me()`)
+- a writable store in the page. Today it's a JavaScript port of `admit()`, so parity rests on tests.
+
+It also listed problems not yet fixed:
+- held rows from the same batch leak into the after state
+- holds can't be released from the page
+- approving a proposed value is faked by re-entering it

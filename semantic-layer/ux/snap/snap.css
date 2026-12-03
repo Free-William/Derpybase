@@ -21,15 +21,14 @@ body.snap .chip:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,30
 body.snap .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body.snap .chip.lifted{opacity:.35}
 body.snap .chip .cb{width:5px;border-radius:7px 0 0 7px;overflow:hidden}
-body.snap .chip[data-kind="meas"]{margin-right:6px}
-body.snap .chip[data-kind="dim"],body.snap .chip[data-kind="filt"]{padding-left:0}
-body.snap .chip[data-kind="dim"] .cb,body.snap .chip[data-kind="filt"] .cb{border-radius:0}
+body.snap .chip{min-width:112px}
+body.snap .chip[data-kind="meas"]{margin-bottom:9px}
 body.snap .chip.bad{border-color:#e7a79f}
 /* the teeth: an SVG on the piece's edge. Tabs stick out of a measure; sockets cut into a dimension or a filter */
-.chip .teeth{height:40px;width:10px;pointer-events:none;overflow:visible;flex:none}
-.chip[data-kind="meas"] .teeth{position:absolute;top:-1px;right:-10px}
-.chip[data-kind="dim"] .teeth,.chip[data-kind="filt"] .teeth{order:-1;margin:-1px -3px 0 -1px;align-self:flex-start}
-.teeth .t{fill:#f6f6f9;stroke:#a9a9b8;stroke-width:1}
+.chip .teeth{position:absolute;left:30px;width:74px;height:9px;pointer-events:none;overflow:visible}
+.chip[data-kind="meas"] .teeth{bottom:-9px}
+.chip[data-kind="dim"] .teeth,.chip[data-kind="filt"] .teeth{top:-1px}
+.teeth .t{fill:#f6f6f9;stroke:#55556a;stroke-width:1.4}
 .snapplate .pr.hl{color:var(--accent);font-weight:700}
 .snapplate .pr.hl .ln{stroke-width:3.4}
 .snapplate .pr .snapfix{margin-left:4px;border:1px solid var(--held);background:#fff;color:var(--held);border-radius:6px;font-size:10.5px;padding:0 5px;line-height:15px}
@@ -38,14 +37,15 @@ body.snap #keyset{padding:5px 10px}
 body.snap #keyset h4{margin:0}
 body.snap .chip .x{min-width:22px;min-height:22px;font-size:15px}
 #tree .obj:focus-visible,#q:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.teeth .s{fill:#fff;stroke:#a9a9b8;stroke-width:1}
-.teeth .t.need{fill:#f6f6f9;stroke:#55556a;stroke-width:1.3}
-.teeth .s.reach{fill:#fff;stroke:#55556a;stroke-width:1.3}
-.teeth .s.miss{fill:#d5d5df;stroke:none}
+.teeth .s{fill:#fff;stroke:#55556a;stroke-width:1.4}
+.teeth .t.need{fill:#e4e4ee;stroke:#44445a;stroke-width:1.4}
+.teeth .s.reach{fill:#fff;stroke:#44445a;stroke-width:1.4}
+.teeth .s.miss{fill:none;stroke:none}
 .teeth .t.need.lock{fill:var(--accent);stroke:var(--accent)}
 .teeth .t.need.clash{fill:var(--held);stroke:var(--held)}
-.teeth .s.reach.plug{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6}
+.teeth .s.reach.plug{fill:var(--accent);stroke:var(--accent);stroke-width:1.4}
 .chip.clash .teeth .t.need.x,.chip.clash .teeth .s.x{fill:var(--held);stroke:var(--held)}
+.chip.clash .teeth .s.miss.x{fill:var(--held)}
 body.snap .chip.clash{animation:snapShake .42s ease 2;border-color:var(--held)}
 
 /* the "by" plate between measures and dimensions: which facts the measures need, and whether every dimension reaches them */

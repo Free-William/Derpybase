@@ -101,7 +101,7 @@ $('title').textContent=APP.title||'rowapp';$('subtitle').textContent=APP.subtitl
 function lex(s){const t=[];let i=0;while(i<s.length){const c=s[i];
  if(/\s/.test(c)){i++;continue}
  if(c=="'"||c=='"'){let j=i+1;while(j<s.length&&s[j]!=c)j++;t.push({k:'s',v:s.slice(i+1,j)});i=j+1;continue}
- if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;t.push({k:'n',v:+s.slice(i,j)});i=j;continue}
+ if(/[0-9]/.test(c)){const m=/^[0-9]*\.?[0-9]*(e[+-]?[0-9]+)?/i.exec(s.slice(i));t.push({k:'n',v:+m[0]});i+=m[0].length;continue}
  if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/\w/.test(s[j]))j++;const w=s.slice(i,j);t.push(['and','or','not'].includes(w)?{k:'o',v:w}:w=='True'?{k:'n',v:true}:w=='False'?{k:'n',v:false}:{k:'id',v:w});i=j;continue}
  const two=s.slice(i,i+2);if(['==','!=','<=','>='].includes(two)){t.push({k:'o',v:two});i+=2;continue}
  if('<>+-*/(),'.includes(c)){t.push({k:'o',v:c});i++;continue}
@@ -116,14 +116,16 @@ function parse(src){const t=lex(src);let p=0;const peek=()=>t[p],next=()=>t[p++]
   if(x.k=='id'){if(peek()&&peek().v=='('){next();const args=[];while(peek()&&peek().v!=')'){args.push(expr(0));if(peek().v==',')next()}next();return{f:x.v,args}}return{n:x.v}}
   throw Error('unexpected '+x.v+' in '+src)}
  function expr(min){let l=prim();while(peek()&&peek().k=='o'&&PREC[peek().v]>=min&&PREC[peek().v]>min-1&&PREC[peek().v]){const op=next().v;const pr=PREC[op];
-   if(pr==4){const r=expr(pr+1);l={b:op,l,r};continue}
+   if(pr==4){const ops=[op],args=[l,expr(pr+1)];while(peek()&&PREC[peek().v]==4){ops.push(next().v);args.push(expr(pr+1))}l={chain:ops,args};continue}
    const r=expr(pr+1);l={b:op,l,r}}return l}
  const e=expr(0);if(p<t.length)throw Error('trailing tokens in '+src);return e}
-const num=v=>typeof v=='boolean'?+v:typeof v=='number'?v:(isNaN(parseFloat(v))?0:parseFloat(v));
-const days=(a,b)=>{const x=Date.parse(String(a).slice(0,10)+'T00:00:00Z'),y=Date.parse(String(b).slice(0,10)+'T00:00:00Z');return isNaN(x)||isNaN(y)?'':Math.round((y-x)/864e5)};
+const num=v=>typeof v=='boolean'?+v:typeof v=='number'?v:(/^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(String(v))?parseFloat(v):0);
+const realDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v));if(!m)return NaN;const t=Date.UTC(+m[1],+m[2]-1,+m[3]),d=new Date(t);return d.getUTCMonth()==+m[2]-1&&d.getUTCDate()==+m[3]?t:NaN};
+const days=(a,b)=>{const x=realDate(a),y=realDate(b);return isNaN(x)||isNaN(y)?'':Math.round((y-x)/864e5)};
 function cmp(op,a,b){if(a===''||b===''){a=String(a);b=String(b)}else if(typeof a=='number'||typeof b=='number'){a=num(a);b=num(b)}else{a=String(a);b=String(b)}
  return op=='=='?a==b:op=='!='?a!=b:op=='<'?a<b:op=='<='?a<=b:op=='>'?a>b:a>=b}
 function ev(n,e,c){if('c' in n)return n.c;if(n.n)return e[n.n]??'';
+ if(n.chain){let a=ev(n.args[0],e,c);for(let i=0;i<n.chain.length;i++){const b=ev(n.args[i+1],e,c);if(!cmp(n.chain[i],a,b))return false;a=b}return true}
  if(n.u)return n.u=='not'?!ev(n.a,e,c):-num(ev(n.a,e,c));
  if(n.b){if(n.b=='and')return ev(n.l,e,c)&&ev(n.r,e,c)?true:false;if(n.b=='or')return ev(n.l,e,c)||ev(n.r,e,c)?true:false;
   const a=ev(n.l,e,c),b=ev(n.r,e,c);if(PREC[n.b]==4)return cmp(n.b,a,b);
@@ -131,7 +133,7 @@ function ev(n,e,c){if('c' in n)return n.c;if(n.n)return e[n.n]??'';
  const a=n.args.map(x=>ev(x,e,c));
  switch(n.f){case'today':return c.today;case'days':return days(a[0],a[1]);case'coalesce':return a.find(x=>x!==''&&x!=null)??'';
   case'iff':return a[0]?a[1]:a[2];case'num':return num(a[0]);case'hours':{const f=v=>Date.parse((String(v).includes('T')?String(v).slice(0,16):String(v).slice(0,10)+'T00:00')+':00Z');const x=f(a[0]),y=f(a[1]);return isNaN(x)||isNaN(y)?'':Math.round((y-x)/36e5*10)/10}
-  case'concat':return a.join('');case'get':return(c.ents[a[0]]||{})[a[1]]??'';case'since':return(e._meta&&e._meta[a[0]]&&e._meta[a[0]].learned_at)||'';case'out':return((c.outgoing[e.id]||[]).find(l=>l.kind==a[0])||{}).to??''}
+  case'concat':return a.map(x=>typeof x=='boolean'?String(x):x).join('');case'get':return(c.ents[a[0]]||{})[a[1]]??'';case'since':return(e._meta&&e._meta[a[0]]&&e._meta[a[0]].learned_at)||'';case'out':return((c.outgoing[e.id]||[]).find(l=>l.kind==a[0])||{}).to??''}
  const kids=(c.incoming[e.id+'|'+a[0]]||[]).map(s=>c.ents[s]).filter(Boolean);
  if(n.f=='incoming')return kids.length;
  if(n.f=='count_in')return kids.filter(x=>a.length<3||String(x[a[1]]??'')==String(a[2])).length;
@@ -162,12 +164,15 @@ const ofKind=(v)=>Object.values(S.ents).filter(e=>e.kind==v.entity_kind&&(!v.fil
 const opt=(v,key)=>Object.fromEntries((v.extra||'').split(';').filter(Boolean).map(s=>{const i=s.indexOf('=');return[s.slice(0,i),s.slice(i+1)]}))[key];
 
 /* ---- the gate, client side: dictionary, domain, transition rules ---- */
+function typeOk(t,v){const x=v.trim();if(t=='text'||t=='code')return true;
+ if(t=='integer')return /^-*\d+$/.test(x);
+ if(t=='decimal'){if((x.match(/\./g)||[]).length>1)return false;return /^-*\d+$/.test(x.replace('.',''))}
+ if(t=='date'){const p=x.split('-');return p.length==3&&p[0].length==4&&p.every(q=>/^\d+$/.test(q))&&+p[1]>=1&&+p[1]<=12&&+p[2]>=1&&+p[2]<=31}
+ return false}
 function gate(entity,attr,value){const d=DIC[attr];
  if(!d)return{ok:false,code:'REFUSED',why:`'${attr}' has no dictionary entry, so the gate refuses it (C3)`};
- if(value===''&&!d.blank_meaning)return{ok:false,code:'HOLD-BLANK',why:`a blank '${attr}' has no declared meaning`};
- if(value!==''){if(d.type=='integer'&&!/^-?\d+$/.test(value))return{ok:false,code:'REFUSED',why:`'${value}' is not an integer`};
-  if(d.type=='decimal'&&!/^-?\d+(\.\d+)?$/.test(value))return{ok:false,code:'REFUSED',why:`'${value}' is not a decimal`};
-  if(d.type=='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(value))return{ok:false,code:'REFUSED',why:`'${value}' is not a date (YYYY-MM-DD)`};
+ if(value.trim()===''){if(!d.blank_meaning)return{ok:false,code:'HOLD-BLANK',why:`a blank '${attr}' has no declared meaning`}}
+ else{if(!typeOk(d.type,value))return{ok:false,code:'REFUSED',why:`'${value}' is not a valid ${d.type} for '${attr}'`};
   if(d.type=='code'&&d.allowed&&!allowed(attr).includes(value))return{ok:false,code:'HOLD-UNKNOWN-CODE',why:`'${value}' is outside the declared domain of '${attr}'`}}
  const e=S.ents[entity],rules=DATA.rules.filter(r=>r.attr==attr);
  if(e&&rules.length&&e[attr]!==undefined&&e[attr]!==value){const old=e[attr];const after={...e,[attr]:value};
@@ -197,7 +202,7 @@ function card(e,v){const cols=(v.columns||'title').split('|');const meta=e._meta
 const R={
 board(v){const g=v.group_by,cols=allowed(g),items=ofKind(v),wip=Object.fromEntries((opt(v,'wip')||'').split(',').filter(Boolean).map(s=>s.split(':')));
  return `<div class="board">${cols.map(c=>{const its=items.filter(e=>e[g]==c);const over=wip[c]&&its.length>+wip[c];
-  return `<div class="col" data-col="${esc(c)}"><h3><span>${esc(c)}</span><span class="${over?'wip':''}">${its.length}${wip[c]?' / '+wip[c]:''}</span></h3>${its.map(e=>card(e,v)).join('')}</div>`}).join('')}</div>
+  return `<div class="col" data-col="${esc(c)}"><h3><span>${esc(c)}</span><span class="${over?'wip':''}">${its.length}${wip[c]?' / '+esc(wip[c]):''}</span></h3>${its.map(e=>card(e,v)).join('')}</div>`}).join('')}</div>
   <p class="sub" style="margin-top:8px">Drag a card to another column to propose the change; it runs the same gate as a build.</p>`},
 table(v){const cols=(v.columns||'title').split('|');const q=(SORT.q||'').toLowerCase();let items=ofKind(v).filter(e=>!q||cols.some(c=>String(show(c,e[c])).toLowerCase().includes(q)));
  const s=SORT[v.id]||{c:(v.sort||'').replace('-',''),d:(v.sort||'').startsWith('-')?-1:1};
@@ -221,7 +226,7 @@ function drawTrend(v){const s=$('svg');if(!s)return;const pts=trendData(v);const
  s.innerHTML=ticks.map(t=>`<line x1="${L}" x2="${W-Rt}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">${t}</text>`).join('')+
  `<path d="${pts.map((p,i)=>(i?'L':'M')+x(i)+','+y(p.y)).join('')}" fill="none" stroke="var(--acc)" stroke-width="2"/>`+
  pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.y)}" r="${i==cur?6:3}" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/><rect x="${x(i)-14}" y="0" width="28" height="${H}" fill="transparent" data-i="${i}"/>`).join('')+
- (W>520?pts.map((p,i)=>i%Math.ceil(pts.length/6)==0?`<text x="${x(i)}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${p.t.slice(5,10)}</text>`:'').join(''):'');
+ (W>520?pts.map((p,i)=>i%Math.ceil(pts.length/6)==0?`<text x="${x(i)}" y="${H-8}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${esc(p.t.slice(5,10))}</text>`:'').join(''):'');
  s.onmousemove=e=>{const i=e.target.dataset?.i;const tip=$('tip');if(i==null){tip.style.display='none';return}tip.style.display='block';tip.textContent=pts[i].t.replace('T',' ')+': '+pts[i].y;tip.style.left=Math.min(x(+i)+8,W-140)+'px';tip.style.top=y(pts[i].y)-30+'px'};
  s.onmouseleave=()=>$('tip').style.display='none'};draw();new ResizeObserver(draw).observe(s)}
 const B={

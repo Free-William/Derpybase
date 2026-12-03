@@ -355,6 +355,18 @@ def test_15_the_ladder_draws_what_the_rows_say():
           "ev:zz-sealed" not in ids and "ev:zz-open" in ids and "must not draw" not in outs2[bp.LADDER_OUT])
     check("known-bad: row text can't open or close a tag in the page", outs2[bp.LADDER_OUT].count("</script>") == 1
           and "<script>window.PWN" not in outs2[bp.LADDER_OUT])
+    want = {e: rd.get(e).get("stance", "") for e in rd.select("ev")}
+    check("fresh or informed is drawn only where a row records it (%d rows do)" % sum(1 for v in want.values() if v),
+          all(m["stance"] == want[m["id"]] for m in last["marks"] if m["id"] in want) and any(want.values()))
+    bad = b + [{"id": "zz-stance", "learned_at": "2026-12-10T00:00:00Z", "source": "test", "says": "",
+         "rows": [{"source_row": "s%d" % n, "entity": e, "attr": a, "value": v, "source": "test", "origin": "inherited"}
+                  for n, (e, a, v) in enumerate([
+                      ("ev:zz-st", "item", "item:kernel"), ("ev:zz-st", "kind", "check"), ("ev:zz-st", "by", "agent:codex"),
+                      ("ev:zz-st", "msg", "test"), ("ev:zz-st", "says", "x"), ("ev:zz-st", "stance", "sort of fresh"),
+                      ("ev:zz-st", "sensitivity", "team")])]}]
+    st3, outs3, _ = bp.build(None, bad)
+    check("known-bad: a stance outside fresh|informed is held, not drawn",
+          "ev:zz-st" not in {m["id"] for m in _ladder_data(outs3[bp.LADDER_OUT])["snaps"][-1]["marks"] if m["stance"]})
 
 
 def main():

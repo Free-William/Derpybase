@@ -39,6 +39,9 @@ const M = [
   ['gate: decisions release only on a direct snap', 'ex', "if (ev && ev.type !== 'replay' && !(BOARDS.gate && BOARDS.gate.busy) && st.dec.length){", "if (ev && ev.type === 'snap' && String(ev.id).startsWith('d_')){"],
   ['reshape: member repeats reported as blanks', 'ex', "copies = filled - nUsed;", "copies = 0;"],
   ['shape: roll-up offered again', 'ex', "...(st.join.includes('j_rolled') ? [] : [", "...(false ? [] : ["],
+  ['reshape: the turn jumps instead of flying', 'ex', "      c.animate([{transform:", "      0 && c.animate([{transform:"],
+  ['clocks: the cutoff line ignores the keys', 'ex', "if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight'){ ev.preventDefault(); go(", "if (false){ go("],
+  ['clocks: a drag always lands on the first cutoff', 'ex', "go(nearest(toX(e2)));", "go(0);"],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kitmut-'));
 const ex = fs.readFileSync(EX, 'utf8'), pl = fs.readFileSync(PL, 'utf8');

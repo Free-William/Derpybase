@@ -1025,6 +1025,11 @@ body.snap .skit .chip .skit-lab{max-width:260px;overflow:hidden;text-overflow:el
 .clockchart .ghost{fill:none;stroke:#b9b9c8;stroke-dasharray:3 2}
 .clockchart .fill{fill:#f3c94b}
 .clockchart .out{fill:#ececf2}
+.clockchart .cutline{cursor:ew-resize;outline:none}
+.clockchart .cutline line{stroke:var(--held);stroke-width:2}
+.clockchart .cutline .knob{fill:var(--held)}
+.clockchart .cutline text{fill:#fff;font-weight:600;font-size:10.5px}
+.clockchart .cutline:focus-visible .knob{stroke:var(--ink);stroke-width:2}
 .foot{font-size:12px;color:var(--muted);margin-top:30px;border-top:1px solid var(--line);padding-top:10px;max-width:960px}
 </style>
 </head>
@@ -1080,7 +1085,7 @@ body.snap .skit .chip .skit-lab{max-width:260px;overflow:hidden;text-overflow:el
   <section id="clocks">
     <h2><span class="n">4</span>Two clocks: when it was true, and when we knew it</h2>
     <p class="say">Every row carries the date it was true (the service month) and the date DERPYBase learned it. Snap in a cutoff and the chart shows only what was known by then. The rows don't change; only the second clock moves. Recent months fill in later, because claims arrive after the service. The counts are the reference kernel's own: what it believed at each cutoff date.</p>
-    <p class="how">Try: click the other dates. Gold is what hadn't arrived yet on that date.</p>
+    <p class="how">Try: drag the red cutoff line along the months (or focus it and use the arrow keys). Gold is what hadn't arrived yet on that date.</p>
     <div id="b-clocks"></div>
     <div class="skit-out" id="o-clocks"></div>
   </section>
@@ -1500,7 +1505,7 @@ const BOARDS = window.BOARDS = {};
       w += `<table class="wide"><tr>${head.map((h, i) => `<th class="${i === 0 ? 'k' : ''}">${esc(h)}</th>`).join('')}</tr>` + body.map(r => `<tr>${r.map((c, i) => {
         if (i === 0) return `<th class="k" style="border-left:4px solid ${turned ? '#c9c9d6' : colour[rows[body.indexOf(r)]] || '#c9c9d6'}">${esc(c)}</th>`;
         const src = cell(c[0], c[1]), vals = [...new Set(src.map(x => x.value))];
-        return `<td class="cell ${vals.length > 1 ? 'clash' : ''} ${MONEY.has(c[1]) ? 'num' : ''}" data-stmts="${src.map(x => x.stmt).join(',')}" title="${esc(src.length ? 'From tall row' + (src.length > 1 ? 's' : '') + ' ' + src.map(x => '#' + x.stmt + ' (' + shortEnt(x.entity) + ', learned ' + day(x.learned_at) + ')').join(', ') : 'No row: blank')}">${vals.length ? vals.map(v => esc(fmtV(c[1], v))).join(' / ') : '<span class="small">—</span>'}</td>`; }).join('')}</tr>`).join('') + '</table>';
+        return `<td class="cell ${vals.length > 1 ? 'clash' : ''} ${MONEY.has(c[1]) ? 'num' : ''}" data-ck="${esc(c[0] + '|' + c[1])}" data-stmts="${src.map(x => x.stmt).join(',')}" title="${esc(src.length ? 'From tall row' + (src.length > 1 ? 's' : '') + ' ' + src.map(x => '#' + x.stmt + ' (' + shortEnt(x.entity) + ', learned ' + day(x.learned_at) + ')').join(', ') : 'No row: blank')}">${vals.length ? vals.map(v => esc(fmtV(c[1], v))).join(' / ') : '<span class="small">—</span>'}</td>`; }).join('')}</tr>`).join('') + '</table>';
     }
     const nCells = rows.length * cols.length, nUsed = used.size;
     const tall = V.filter(x => cols.includes(x.r.attr) || !cols.length);
@@ -1513,12 +1518,23 @@ const BOARDS = window.BOARDS = {};
         <table class="tall"><tr><th></th><th>about</th><th>attribute</th><th>value</th><th>learned</th><th></th></tr>${tall.map(({r, on, why}) => `<tr class="${on ? (used.has(r.stmt) ? 'used' : '') : 'off'}" data-stmt="${r.stmt}"><td class="mk">${used.has(r.stmt) ? `<i style="background:${colour[rowOfStmt[r.stmt]] || '#c9c9d6'}"></i>` : ''}</td><td class="e">${esc(shortEnt(r.entity))}</td><td class="a">${esc(r.attr)}</td><td class="${MONEY.has(r.attr) ? 'num' : ''}">${esc(fmtV(r.attr, r.value))}</td><td class="e">${day(r.learned_at)}</td><td class="why small">${on ? '' : esc(why || '')}</td></tr>`).join('')}</table></div>
       <div class="panel"><h3>As you asked for it <button class="chipbtn mini" id="turn" ${g ? '' : 'disabled'}>${turned ? '↺ Turn it back' : '↻ Turn it sideways'}</button>${turned ? `<span class="small">sideways: one column per ${esc(pieces[g].label)}</span>` : ''}<span class="small">Hover a cell to see the tall row it came from.</span></h3>${w}</div></div>`;
   }
-  const B = BOARDS.reshape = SnapKit.board($('#b-reshape'), spec);
-  B.collision = collision; B.rowsOf = rowsOf; B.visible = visible;
+  // Turn it sideways: the same cells fly to their transposed places (a FLIP animation), so the move is the lesson
+  function turn(){
+    const before = {}; out.querySelectorAll('td.cell[data-ck]').forEach(c => before[c.dataset.ck] = c.getBoundingClientRect());
+    B.turned = !B.turned; draw(B.state);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    out.querySelectorAll('td.cell[data-ck]').forEach(c => {
+      const a = before[c.dataset.ck]; if (!a) return; const b = c.getBoundingClientRect();
+      c.animate([{transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)`, background: 'var(--accent-soft)'}, {transform: 'none'}], {duration: 650, easing: 'cubic-bezier(.3,.7,.3,1)'});
+    });
+    const tb = out.querySelector('#turn'); tb && tb.focus();
+  }
   const out = $('#o-reshape');
+  const B = BOARDS.reshape = SnapKit.board($('#b-reshape'), spec);
+  B.collision = collision; B.rowsOf = rowsOf; B.visible = visible; B.turn = turn;
   out.addEventListener('mouseover', e => { const c = e.target.closest('td.cell'); out.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); if (!c) return; c.classList.add('hl'); (c.dataset.stmts || '').split(',').forEach(s => { const r = out.querySelector(`tr[data-stmt="${s}"]`); r && r.classList.add('hl'); }); });
   out.addEventListener('click', e => {
-    if (e.target.closest('#turn')){ B.turned = !B.turned; draw(B.state); return; }
+    if (e.target.closest('#turn')){ turn(); return; }
     if (e.target.closest('[data-rfix]')){ const s = JSON.parse(JSON.stringify(B.state)); s.asof = ['a_' + day(R.learned[R.learned.length - 1])]; B.set(s); }
   });
 })();
@@ -1701,7 +1717,10 @@ const BOARDS = window.BOARDS = {};
 // ======================================================================= 4. two clocks
 (function(){
   const C = D.clocks, cuts = C.cutoffs, last = cuts[cuts.length - 1].cutoff_id;
-  const months = [...new Set(Object.values(C.known).flatMap(o => Object.keys(o)))].sort();
+  // the time axis runs to the last cutoff, so every cutoff has its own place on it
+  const months = (() => { const ks = [...new Set(Object.values(C.known).flatMap(o => Object.keys(o)))].sort(), end = cuts.map(c => c.as_of_utc.slice(0, 7)).sort().at(-1), out = [];
+    for (let [y, m] = ks[0].split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` <= (end > ks.at(-1) ? end : ks.at(-1)); m === 12 ? (y++, m = 1) : m++) out.push(`${y}-${String(m).padStart(2, '0')}`);
+    return out; })();
   const pieces = {};
   cuts.forEach(c => pieces['k_' + c.cutoff_id] = {label: 'as of ' + day(c.as_of_utc), rail: 'asof', hue: HUE.asof, cut: c, tip: c.meaning});
   const spec = {name: 'Two clocks board', slots: [], rails: [{id: 'asof', kw: 'What we knew', what: 'on one date at a time', kind: 'plain', max: 1, empty: 'snap a cutoff in'}],
@@ -1711,12 +1730,27 @@ const BOARDS = window.BOARDS = {};
     const W = 980, H = 220, pad = 28, bw = (W - pad * 2) / months.length, mx = Math.max(...months.map(m => L[m] || 0), 1);
     const y = v => H - 30 - (H - 60) * v / mx;
     const total = Object.values(K).reduce((a, b) => a + b, 0), filling = months.filter(m => K[m] && K[m] < (L[m] || 0)).length;
-    $('#o-clocks').innerHTML = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi"><b>${total}</b><span>claim versions known${c ? ' on ' + day(c.as_of_utc) : ''}</span></div><div class="skit-kpi"><b>${filling}</b><span>months still filling in (fewer than the latest cutoff knows)</span></div><div class="skit-kpi"><b>${months.filter(m => !K[m]).length}</b><span>months not known yet</span></div></div>
+    $('#o-clocks').innerHTML = `<div class="skit-kpis" aria-live="polite"><div class="skit-kpi"><b>${total}</b><span>claim versions known${c ? ' on ' + day(c.as_of_utc) : ''}</span></div><div class="skit-kpi"><b>${filling}</b><span>months still filling in (fewer than the latest cutoff knows)</span></div><div class="skit-kpi"><b>${months.filter(m => L[m] && !K[m]).length}</b><span>months not known yet</span></div></div>
       <div class="panel"><h3>Claim versions per service month <span class="small">bars: known at this cutoff · dashed: known at the latest cutoff (${esc(last)}) · gold: still to arrive</span></h3>
       <svg class="clockchart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Claim versions per service month as of ${esc(c ? day(c.as_of_utc) : 'no cutoff')}">${months.map((m, i) => {
         const x = pad + i * bw, k = K[m] || 0, l = L[m] || 0;
         return `<g><title>${m}: ${k} known${c ? ' on ' + day(c.as_of_utc) : ''}, ${l} at the latest cutoff</title>${l ? `<rect class="ghost" x="${x + 2}" y="${y(l)}" width="${bw - 4}" height="${H - 30 - y(l)}"/>` : ''}${k && k < l ? `<rect class="fill" x="${x + 2}" y="${y(l)}" width="${bw - 4}" height="${y(k) - y(l)}" opacity=".45"/>` : ''}${k ? `<rect class="bar" x="${x + 2}" y="${y(k)}" width="${bw - 4}" height="${H - 30 - y(k)}"/>` : `<rect class="out" x="${x + 2}" y="${H - 34}" width="${bw - 4}" height="4"/>`}${i % 3 === 0 ? `<text x="${x + bw / 2}" y="${H - 12}" text-anchor="middle">${m}</text>` : ''}</g>`; }).join('')}</svg>
       <div class="small">${c ? esc(c.meaning) : ''}</div></div>`;
+    // the cutoff as a line on the time axis: drag it, or focus it and use the arrow keys; it lands on the nearest cutoff
+    const svg = $('#o-clocks svg'), xOf = d => { const m = d.slice(0, 7), i = months.indexOf(m); return i >= 0 ? pad + (i + (+d.slice(8, 10) - 1) / 31) * bw : m < months[0] ? pad : W - pad; };
+    if (c){
+      svg.insertAdjacentHTML('beforeend', `<g class="cutline" tabindex="0" role="slider" aria-label="Cutoff date" aria-valuetext="${esc(day(c.as_of_utc))}" aria-valuemin="0" aria-valuemax="${cuts.length - 1}" aria-valuenow="${cuts.indexOf(c)}" transform="translate(${xOf(c.as_of_utc)},0)"><rect x="-9" y="0" width="18" height="${H - 24}" fill="transparent"/><line x1="0" x2="0" y1="6" y2="${H - 26}"/><rect class="knob" x="-34" y="0" width="68" height="16" rx="8"/><text y="12" text-anchor="middle">${esc(day(c.as_of_utc))}</text></g>`);
+      const g = svg.querySelector('.cutline'), go = i => { const k = 'k_' + cuts[Math.max(0, Math.min(cuts.length - 1, i))].cutoff_id; if (k !== st.asof[0]) BOARDS.clocks.set({asof: [k]}); const n = $('#o-clocks .cutline'); n && n.focus(); };
+      const nearest = x => cuts.reduce((b, cc, i) => Math.abs(xOf(cc.as_of_utc) - x) < Math.abs(xOf(cuts[b].as_of_utc) - x) ? i : b, 0);
+      g.addEventListener('keydown', ev => { if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight'){ ev.preventDefault(); go(cuts.indexOf(c) + (ev.key === 'ArrowLeft' ? -1 : 1)); } });
+      g.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); g.setPointerCapture(ev.pointerId);
+        const toX = e2 => { const r = svg.getBoundingClientRect(); return (e2.clientX - r.left) * W / r.width; };
+        const move = e2 => g.setAttribute('transform', `translate(${Math.max(pad, Math.min(W - pad, toX(e2)))},0)`);
+        const up = e2 => { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); go(nearest(toX(e2))); };
+        g.addEventListener('pointermove', move); g.addEventListener('pointerup', up);
+      });
+    }
   }
   BOARDS.clocks = SnapKit.board($('#b-clocks'), spec);
 })();

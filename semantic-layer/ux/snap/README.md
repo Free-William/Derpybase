@@ -111,7 +111,7 @@ A check from another model family was asked for in Habitat 498.
 
 - `../explain.html` (from `../explain_bridge.py` and `../explain_app.html`): tall rows and wide tables (pivot, unpivot, transpose, as-of), star or one big table (the fan-out refused), the gate's four checks and holds, and the two clocks, all on real kernel rows.
 - `../pipeline.html`: Staging columns snap onto dictionary keys by the shape of their values, with D-PIPE-01 as a piece; Curate choices snap into the gate, and their tabs are the holds they release.
-- `node test_kit.js [explain.html] [pipeline.html]` runs 69 checks. `node mutations_kit.js` breaks 29 rules one at a time, and every one must be caught. `python ../test_snap_kit.py` runs both, plus the bridge's data checks. `../record/record_explain.js` records the two GIFs in docs/28.
+- `node test_kit.js [explain.html] [pipeline.html]` runs 72 checks. `node mutations_kit.js` breaks 32 rules one at a time, and every one must be caught. `python ../test_snap_kit.py` runs both, plus the bridge's data checks. `../record/record_explain.js` records the two GIFs in docs/28.
 
 `snap.js` is unchanged. It could draw its teeth through `SnapKit.teethSVG` later. Until it does, the shared tooth test keeps the two from drifting.
 
@@ -154,4 +154,4 @@ Three fresh-context reviews ran on 2026-12-03, each on a different Claude model:
   - Blank columns are shown, and a blank fits only with a declared meaning, following the Curate choices.
   - The note says the counts on the right are the recorded run.
 
-Left for later: animating the turn-sideways transpose, a draggable cutoff line on the two-clocks chart, and the pipeline page's layout under 820px, which predates this work. One more nit: `shape_of` rounds shares to 3 decimals, so a single odd value in a file of more than about 2,000 rows could lose its tooth. Today's files have at most 166 rows.
+Built after the reviews: **Turn it sideways** flies each cell to its transposed place, and the two-clocks chart has a cutoff line you drag, or move with the arrow keys, onto the nearest cutoff. Left for later: the pipeline page's layout under 820px, which predates this work. One more nit: `shape_of` rounds shares to 3 decimals, so a single odd value in a file of more than about 2,000 rows could lose its tooth. Today's files have at most 166 rows.

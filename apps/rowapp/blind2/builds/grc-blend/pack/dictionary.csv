@@ -1,0 +1,39 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this record is,code,,person|risk|control|test|issue|policy|comment,,grc admin
+name,Display name or title,text,,,,grc admin
+role,Person's GRC role,code,,CRO|Compliance officer|Risk analyst|Control owner|Internal auditor,,grc admin
+email,Work email,text,,,,grc admin
+department,Business unit,code,,IT|Finance|Operations|Claims|Legal|HR|Underwriting,,grc admin
+description,What the record covers,text,,,no description yet,risk analyst
+category,Risk category,code,,Operational|Cyber|Compliance|Financial|Third party|Strategic,,risk analyst
+owner,Accountable person (a person record id),text,,,unassigned,risk analyst
+likelihood,Inherent likelihood on the 1-5 scale,code,,1|2|3|4|5,not rated,risk analyst
+impact,Inherent impact on the 1-5 scale,code,,1|2|3|4|5,not rated,risk analyst
+residual_likelihood,Likelihood after controls on the 1-5 scale,code,,1|2|3|4|5,not rated,risk analyst
+residual_impact,Impact after controls on the 1-5 scale,code,,1|2|3|4|5,not rated,risk analyst
+treatment,How the risk is treated,code,,Mitigate|Accept|Transfer|Avoid,not decided,risk analyst
+acceptance_rationale,Why the business accepts the risk as it is,text,,,no rationale,risk analyst
+approver,Person who approved or accepted (a person record id),text,,,not approved,cro
+status,Where a record stands in its workflow,code,,Identified|Assessed|Treatment planned|Accepted|Monitored|Closed|Design|Operating|Retired|Planned|Fieldwork|Completed|Reviewed|Open|Remediating|Ready for validation|Drafting|In review|Published,,grc admin
+control_ref,Control identifier in the control library,text,,,,control owner
+control_type,What the control does,code,,Preventive|Detective|Corrective,,control owner
+frequency,How often the control operates,code,,Continuous|Daily|Weekly|Monthly|Quarterly|Annual,,control owner
+nature,How the control is performed,code,,Manual|Automated,,control owner
+retire_reason,Why the control was retired,text,,,not retired,control owner
+test_period,Period the test covers,code,,2026-Q3|2026-Q4,,internal audit
+tester,Person testing the control (a person record id),text,,,unassigned,internal audit
+reviewer,Person reviewing the test (a person record id),text,,,no reviewer yet,internal audit
+result,Test conclusion,code,,Pass|Partial|Fail,not concluded,internal audit
+evidence,Evidence collected (file names separated by semicolons),text,,,no evidence attached,internal audit
+severity,How serious an issue is,code,,Critical|High|Medium|Low,,internal audit
+raised_on,Date the issue was raised,date,,,,internal audit
+action_plan,Agreed remediation plan,text,,,no plan yet,issue owner
+due,Date the remediation is due,date,,,no due date,issue owner
+closure_evidence,Evidence that remediation worked,text,,,no closure evidence,issue owner
+validator,Person who validated the fix (a person record id),text,,,not validated,internal audit
+framework,Regulatory framework or standard,code,,ISO 27001|SOC 2|NAIC Model Audit Rule|GDPR|Internal,,compliance
+version,Document version,text,,,no version,compliance
+author,Person who wrote the document (a person record id),text,,,unassigned,compliance
+next_review,Date the document must next be reviewed,date,,,no review date,compliance
+body,Comment text,text,,,,anyone
+created_by,Person who wrote it (a person record id),text,,,,anyone

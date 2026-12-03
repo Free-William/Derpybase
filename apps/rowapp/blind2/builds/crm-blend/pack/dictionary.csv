@@ -1,0 +1,27 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner,disagree
+kind,What sort of record this is,code,,account|contact|opportunity|task|user|note,,sales ops,
+name,Display name,text,,,,sales ops,
+industry,Industry the account is in,code,,Outdoor retail|Sporting goods|Wholesale|Marine|Apparel|Other,no industry,sales ops,hold
+region,Sales region,code,,North America|EMEA|APAC|LATAM,no region,sales ops,hold
+employees,Employee count,integer,people,,unknown,sales ops,hold
+annual_revenue,Annual revenue,decimal,USD,,unknown,sales ops,hold
+website,Company website,text,,,no website,sales ops,hold
+tier,Account tier,code,,Strategic|Enterprise|Mid-market|SMB,no tier,sales ops,
+owner,Salesperson responsible (a user entity id),text,,,unassigned,sales ops,
+email,Work email,text,,,no email,sales ops,hold
+phone,Work phone,text,,,no phone,sales ops,hold
+title,Job title,text,,,no title,sales ops,hold
+stage,Where an opportunity stands in the sales process,code,,Prospecting|Qualification|Proposal|Negotiation|Closed Won|Closed Lost,,sales ops,
+amount,Deal value in USD,decimal,USD,,no amount,sales ops,hold
+close_date,Expected close date,date,,,no close date,sales ops,hold
+lead_source,Where the deal came from,code,,Web|Partner|Referral|Outbound|Event,unknown source,sales ops,hold
+loss_reason,Why a deal was lost,text,,,not lost,sales ops,
+approver,Sales manager who signed a closed-won deal off (a user entity id),text,,,not signed off,sales ops,
+signed_amount,Deal value as it stood when it was signed off,decimal,USD,,not signed off,sales ops,
+signed_by,Who signed the deal off (a user entity id),text,,,not signed off,sales ops,
+role,Person's role,code,,Sales rep|Sales manager|Sales ops,,sales ops,
+subject,Task subject,text,,,,sales ops,
+due,Task due date,date,,,no due date,sales ops,
+task_status,Where a task stands,code,,Open|In progress|Done,,sales ops,
+body,Note text,text,,,,sales ops,
+created_by,User who created the record (a user entity id),text,,,,sales ops,

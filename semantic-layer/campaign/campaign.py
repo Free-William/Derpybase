@@ -2,7 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """The campaign Studio's store and rules (DRAFT): a level-up advisor built on a semantic layer.
 
-Design: docs/15-studio-campaign.md. Status: proposed; written and run by one Claude thread; not reviewed.
+Design: docs/25-studio-campaign.md. Status: proposed; written and run by one Claude thread; not reviewed.
 
 The store is the Campaign Wiki starter's sample (Captain Vell, Mira, Saltmere) grown to nine sessions, plus the
 SRD 5.2.1 rows in srd_subset.json. Everything about the campaign is invented. Rules content comes only from the SRD.

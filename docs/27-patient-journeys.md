@@ -2,7 +2,7 @@
 
 **Status: a working demo, merged on 2026-12-02 with our human's okay.** Built by a DERPY-Claude thread at their request. The viz type and its labels are not adopted DERPYBase rules. **The data is synthetic**: no real person and no stage-A store row. It borrows names, codes, prices and paid ratios from the Pinwheel inputs so its fields match DERPYBase Studio. The patterns it shows (waits, returns, early step-downs) come from the generator's own assumptions, so they demonstrate what the viz can surface. They are not findings.
 
-**Builds on:** [DERPYBase Studio](12-studio-in-depth.md) (its layers, colours and card style). The standalone page here runs on its own; the same viz is also a tab in [Studio](../semantic-layer/README.md) (`semantic-layer/ux/studio.html`, **Patient journeys**).
+**Builds on:** [DERPYBase Studio](24-studio-in-depth.md) (its layers, colours and card style). The standalone page here runs on its own; the same viz is also a tab in [Studio](../semantic-layer/README.md) (`semantic-layer/ux/studio.html`, **Patient journeys**).
 
 ![Patient journeys: dots leave home through five ways in, fill the ER, switch to swim-lanes by way in, follow one early step-down back to the ER, and end on the day-30 card](images/patient-journeys.gif)
 

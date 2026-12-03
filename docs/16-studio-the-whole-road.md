@@ -85,7 +85,7 @@ These came from the kernel and the data, not from a script written to produce th
 
 - **PR 1 and PR 2:** this branch adds a "The whole road ↗" link to Studio's header and lets `studio.html#trip` open the Power BI · Tableau tab; nothing else in their files changed. `studio.html` was patched with the same two edits rather than rebuilt, so the diff carries no new timestamps.
 - **PR 4 (the project as rows):** no overlap. This branch doesn't touch STATUS.md or any generated `<!--gen:-->` span; the README gains a new section above "Try this in a minute".
-- **Numbering:** docs 15 is taken twice already (Pinwheel Bench and the campaign Studio), so this is 16.
+- **Numbering:** doc 15 was taken twice when this was written (Pinwheel Bench and the campaign Studio), so this is 16. The duplicates were renumbered on 2026-12-03: the campaign Studio is now doc 25.
 
 ## Run it
 

@@ -58,7 +58,7 @@ def payload(store):
     holds = conn.execute("SELECT entity, attr, value, code FROM holds WHERE released_at IS NULL AND entity IS NOT NULL").fetchall()
     tables = []
     for t in send_out.wide_tables(conn):
-        cols = [(c, ty) for c, ty in t.columns if c not in ("id", "derpy_status")]
+        cols = [(c, ty) for c, ty in t.columns if c not in (t.key[0], "derpy_status")]   # the key is "id", or derpy_record_id when the source had none
         if not t.rows or not cols:
             continue
         # the wide table shortens pharmacy_fill_paid_amt to paid_amt; map back to the dictionary key for approval
@@ -75,7 +75,7 @@ def payload(store):
         rows = []
         for r in t.rows:
             rec = {c: _plain(r.get(c)) for c, _ty in cols}
-            rec["__id"] = r["id"]
+            rec["__id"] = r[t.key[0]]
             flags = [f.strip() for f in (r.get("derpy_status") or "").split(";") if f.strip()]
             rec["__held"] = [f.split(":", 1)[0] for f in flags if ":held" in f]
             rec["__proposed"] = [f.split(":", 1)[0] for f in flags if f.endswith(":proposed")]

@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CloseDesk - Month-End Close &amp; Reconciliation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--ink:#1d2533;--mute:#6b7585;--line:#e2e6ec;--brand:#1f4e8c;--brand2:#2f6fc4;
+--ok:#1e8a5a;--okbg:#e3f4ec;--warn:#b7791f;--warnbg:#fdf3e1;--bad:#c0392b;--badbg:#fbe9e7;--info:#2f6fc4;--infobg:#e6effa;--gray:#8a94a3;--graybg:#eef0f3}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14233d;color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;height:50px}
+header .logo{font-weight:700;font-size:16px;letter-spacing:.3px}
+header .logo span{color:#7fb2ff}
+header .period{background:#22375c;padding:4px 10px;border-radius:4px;font-size:12px}
+header .sp{flex:1}
+header select{background:#22375c;color:#fff;border:1px solid #3a5280;border-radius:4px;padding:4px 6px}
+nav{display:flex;gap:2px;background:#1b2e50;padding:0 12px}
+nav button{background:none;border:none;color:#c4d3ea;padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:#7fb2ff}
+nav button .cnt{background:#c0392b;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px}
+main{padding:16px 18px;max-width:1500px;margin:0 auto}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:14px;margin:0 0 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.row>.panel{flex:1;min-width:280px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px}
+.kpi .v{font-size:22px;font-weight:700}
+.kpi .l{color:var(--mute);font-size:12px}
+.kpi .s{font-size:11px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;color:var(--mute);font-weight:600;background:#fafbfc;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f5f8fd}
+tr.sel td{background:#eaf2ff!important}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-bad{background:var(--badbg);color:var(--bad)}
+.b-info{background:var(--infobg);color:var(--info)}.b-gray{background:var(--graybg);color:#5b6575}
+.risk-H{color:var(--bad);font-weight:700}.risk-M{color:var(--warn);font-weight:700}.risk-L{color:var(--ok);font-weight:700}
+button.btn{background:var(--brand2);color:#fff;border:none;border-radius:4px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600}
+button.btn:hover{background:var(--brand)}
+button.btn.sec{background:#fff;color:var(--brand2);border:1px solid #b9cce6}
+button.btn.ok{background:var(--ok)}button.btn.bad{background:var(--bad)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+button.link{background:none;border:none;color:var(--brand2);cursor:pointer;padding:0;font-size:12px}
+input,select,textarea{font:inherit;border:1px solid #cbd2dc;border-radius:4px;padding:5px 7px;background:#fff}
+textarea{width:100%}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.toolbar .sp{flex:1}
+.mute{color:var(--mute)}.neg{color:var(--bad)}.pos{color:var(--ok)}
+.bar{height:20px;display:flex;border-radius:4px;overflow:hidden;background:var(--graybg)}
+.bar div{height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tie{display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:460px;font-variant-numeric:tabular-nums}
+.tie .tot{border-top:1px solid var(--ink);font-weight:700;padding-top:3px}
+.tie .r{text-align:right}
+.scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:6px;z-index:99}
+.toast{background:#14233d;color:#fff;padding:10px 16px;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.25);z-index:99;max-width:420px}
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,40,.45);display:flex;align-items:flex-start;justify-content:center;padding-top:60px;z-index:50}
+.modal{background:#fff;border-radius:8px;padding:18px;width:680px;max-width:95vw;max-height:85vh;overflow:auto}
+.flag{color:var(--bad);font-weight:700}
+.chip{display:inline-block;background:var(--graybg);border-radius:3px;padding:0 6px;margin:1px;font-size:11px}
+.comment{border-left:3px solid #b9cce6;padding:4px 10px;margin:6px 0;background:#fafbfd}
+.comment .who{font-weight:600;font-size:12px}
+.comment .when{color:var(--mute);font-size:11px;margin-left:6px}
+.crumb{margin-bottom:10px}
+.small{font-size:11px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.wd{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+.wd .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.wd .stack{width:70%;display:flex;flex-direction:column-reverse}
+.wd .lab{font-size:11px;color:var(--mute);margin-top:4px}
+.wd .c.today .lab{color:var(--brand2);font-weight:700}
+.err{color:var(--bad);font-size:12px;margin-top:6px}
+.checklist li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Close<span>Desk</span></div>
+  <div class="period" id="periodLbl"></div>
+  <div class="sp"></div>
+  <span class="small" style="color:#9fb3d3">Signed in as</span>
+  <select id="userSel" onchange="setUser(this.value)"></select>
+  <button class="btn sec" style="padding:4px 10px" onclick="resetData()" title="Restore sample data">Reset demo</button>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="modalRoot"></div>
+<script>
+'use strict';
+/* ============================ helpers ============================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = x => Math.round((+x + Number.EPSILON) * 100) / 100;
+const sum = (a, f = x => x) => r2(a.reduce((s, x) => s + (+f(x) || 0), 0));
+function fmt(n, dash = true) {
+  n = r2(n || 0);
+  if (dash && n === 0) return '-';
+  const s = Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  return n < 0 ? '(' + s + ')' : s;
+}
+const fmtK = n => { const a = Math.abs(n); const s = a >= 1e6 ? (a/1e6).toFixed(2)+'M' : a >= 1e3 ? (a/1e3).toFixed(1)+'K' : a.toFixed(0); return (n<0?'-':'') + '$' + s; };
+let _id = 1000; const uid = p => p + (++_id).toString(36) + Math.random().toString(36).slice(2, 5);
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+const PERIOD = 'Nov 2026', PERIOD_END = '2026-11-30', TODAY = '2026-12-03';
+function addDays(d, n) { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+function daysBetween(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5); }
+/* Workday n relative to period end: WD1 = first business day after period end, WD-1 = last business day of period */
+function wdDate(n) {
+  let d = PERIOD_END, cnt = 0;
+  const isBiz = x => { const g = new Date(x + 'T12:00:00Z').getUTCDay(); return g !== 0 && g !== 6; };
+  if (n > 0) { while (cnt < n) { d = addDays(d, 1); if (isBiz(d)) cnt++; } }
+  else { // WD0 / WD-1 = period end (if biz day), WD-2 = previous biz day ...
+    if (!isBiz(d)) while (!isBiz(d)) d = addDays(d, -1);
+    let k = n === 0 ? 0 : -n - 1; while (k > 0) { d = addDays(d, -1); if (isBiz(d)) k--; }
+  }
+  return d;
+}
+const wdLabel = n => n > 0 ? 'WD+' + n : n === 0 ? 'WD0' : 'WD' + n;
+function todayWD() { for (let n = -5; n <= 15; n++) if (wdDate(n) === TODAY) return n; return 3; }
+const shortDate = d => { const x = new Date(d + 'T12:00:00Z'); return x.toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}); };
+const nowStamp = () => { const t = new Date(); return TODAY + ' ' + t.toTimeString().slice(0, 5); };
+
+/* ============================ sample data ============================ */
+const USERS = [
+  {id: 'mchen', name: 'Maria Chen', role: 'Staff Accountant'},
+  {id: 'dpatel', name: 'Dev Patel', role: 'Senior Accountant'},
+  {id: 'joneil', name: "James O'Neil", role: 'AP Specialist'},
+  {id: 'skim', name: 'Sarah Kim', role: 'Controller'},
+];
+const uname = id => (USERS.find(u => u.id === id) || {name: id || '-'}).name;
+const initials = id => uname(id).split(' ').map(x => x[0]).join('');
+const THRESH = {H: 0, M: 50, L: 250}; // allowed unexplained variance by risk
+const STATUSES = ['Not Started', 'In Progress', 'Prepared', 'Rejected', 'Approved', 'Auto-Certified'];
+const ST_CLS = {'Not Started': 'b-gray', 'In Progress': 'b-info', 'Prepared': 'b-warn', 'Rejected': 'b-bad', 'Approved': 'b-ok', 'Auto-Certified': 'b-ok'};
+const ST_COL = {'Not Started': '#c3cad5', 'In Progress': '#6fa3e0', 'Prepared': '#e6b45c', 'Rejected': '#d9695b', 'Approved': '#2e9e6a', 'Auto-Certified': '#82c9a5'};
+const DONE = s => s === 'Approved' || s === 'Auto-Certified';
+
+function buildSample() {
+  const accts = [];
+  // [entity, num, name, type, risk, method, preparer, reviewer, gl, prior, items, unexplained, status, supportLabel]
+  const T = (desc, amount, date, type = 'Timing', ref = '') => ({id: uid('i'), type, desc, amount, date, ref});
+  const A = (desc, amount, date, offset, ref = '') => ({id: uid('i'), type: 'Adjustment', desc, amount, date, ref, offset});
+  const defs = [
+    ['US01','1010','Cash - Operating (Chase x4471)','Asset','H','bank','mchen','dpatel', null, 3120455.10, [], 0, 'In Progress','Bank statement ending balance'],
+    ['US01','1020','Cash - Payroll (Chase x4488)','Asset','M','bank','mchen','dpatel', 250000.00, 248113.20, [], 0, 'Prepared','Bank statement ending balance'],
+    ['US01','1030','Cash - Money Market (Fidelity)','Asset','L','bank','mchen','dpatel', 2151204.88, 2142890.31, [], 0, 'Approved','Brokerage statement'],
+    ['US01','1100','Accounts Receivable - Trade','Asset','H','subledger','dpatel','skim', 4812330.18, 4410920.66, [T('Customer receipt 11/30 applied in AR subledger 12/1 (Acme Corp)', -12400.00, '2026-11-30', 'Timing', 'RCPT-88213')], 0, 'Prepared','AR aging subledger total'],
+    ['US01','1150','Allowance for Doubtful Accounts','Asset','M','schedule','dpatel','skim', -182000.00, -175000.00, [], -2350.00, 'Not Started','Reserve calculation schedule'],
+    ['US01','1200','Inventory - Raw Materials','Asset','H','subledger','mchen','skim', 2904115.40, 2711880.02, [T('Goods received not invoiced - PO 55120 (Delta Metals)', 18220.00, '2026-11-29', 'Timing', 'GRN-55120'), T('Cycle count adjustment pending approval', -4115.40, '2026-11-27', 'Timing', 'CC-1126')], 0, 'Rejected','Perpetual inventory subledger'],
+    ['US01','1210','Inventory Reserve - Obsolescence','Asset','M','schedule','mchen','dpatel', -145000.00, -145000.00, [], 0, 'Not Started','E&O reserve schedule'],
+    ['US01','1300','Prepaid Insurance','Asset','L','schedule','joneil','dpatel', 96000.00, 108000.00, [], 0, 'Approved','Amortization schedule'],
+    ['US01','1310','Prepaid Software & Subscriptions','Asset','M','schedule','joneil','dpatel', 214560.00, 98200.00, [A('Salesforce annual renewal: Nov expense portion not amortized', 17880.00, '2026-11-01', 'US01-6100', 'INV-SF-20391')], 0, 'In Progress','Prepaid amortization schedule'],
+    ['US01','1400','Employee Advances','Asset','L','zero','joneil','dpatel', 0, 0, [], 0, 'Not Started','Expected zero balance'],
+    ['US01','1500','Fixed Assets - Equipment','Asset','M','subledger','dpatel','skim', 6420000.00, 6288500.00, [], 0, 'Approved','Fixed asset register'],
+    ['US01','1510','Accum. Depreciation - Equipment','Asset','M','subledger','dpatel','skim', -2890450.00, -2836940.00, [], 0, 'Prepared','Fixed asset register'],
+    ['US01','1600','Intercompany Receivable - UK02','Asset','H','schedule','dpatel','skim', 845200.00, 812000.00, [T('Mgmt fee invoice IC-1130 booked by US01 11/30, by UK02 12/2', 33200.00, '2026-11-30', 'Timing', 'IC-1130')], 0, 'In Progress','UK02 intercompany payable (USD)'],
+    ['US01','2000','Accounts Payable - Trade','Liability','H','subledger','joneil','dpatel', -2315880.55, -2190455.12, [T('Invoice posted to GL via manual JE, not in AP subledger', -6250.00, '2026-11-26', 'Timing', 'JE-11-044')], 0, 'Prepared','AP aging subledger total'],
+    ['US01','2100','Accrued Expenses','Liability','H','schedule','dpatel','skim', -612400.00, -540210.00, [T('Legal fees accrual - Baker & Lowe - aged item', -15000.00, '2026-08-31', 'Timing', 'ACC-0831')], 0, 'In Progress','Accrual detail schedule'],
+    ['US01','2110','Accrued Payroll & Benefits','Liability','M','schedule','mchen','dpatel', -388250.00, -401220.00, [], 0, 'Approved','Payroll register (ADP)'],
+    ['US01','2150','Accrued Bonus','Liability','M','schedule','dpatel','skim', -920000.00, -840000.00, [], 0, 'Prepared','Bonus accrual model'],
+    ['US01','2200','Sales Tax Payable','Liability','M','schedule','joneil','dpatel', -48215.33, -44102.90, [], 0, 'Approved','Avalara liability report'],
+    ['US01','2300','Deferred Revenue','Liability','H','subledger','dpatel','skim', -1940000.00, -2210000.00, [], 0, 'In Progress','Revenue schedule (contracts)'],
+    ['US01','2400','Credit Card Payable (Amex)','Liability','M','bank','joneil','dpatel', -38412.90, -41005.15, [T('Charges posted by Amex 11/30, expense report pending', 1820.44, '2026-11-30', 'Timing', 'AMEX-1130')], 0, 'Prepared','Amex corporate statement'],
+    ['US01','2500','Line of Credit - Wells Fargo','Liability','L','bank','dpatel','skim', -1500000.00, -1500000.00, [], 0, 'Not Started','Lender statement'],
+    ['US01','2600','Suspense / Clearing','Liability','H','zero','mchen','skim', 4212.18, 0, [], 4212.18, 'Not Started','Expected zero balance'],
+    ['US01','2700','Payroll Clearing','Liability','M','zero','mchen','dpatel', 0, 0, [], 0, 'Not Started','Expected zero balance'],
+    ['UK02','1010','Cash - Barclays GBP','Asset','H','bank','mchen','dpatel', 612400.00, 598220.00, [], 0, 'Approved','Bank statement ending balance'],
+    ['UK02','1100','Accounts Receivable - Trade','Asset','M','subledger','dpatel','skim', 1204550.00, 1150310.00, [], 0, 'In Progress','AR aging subledger total'],
+    ['UK02','1400','Staff Loans','Asset','L','schedule','joneil','dpatel', 3200.00, 3200.00, [], 0, 'Not Started','Loan schedule'],
+    ['UK02','2000','Accounts Payable - Trade','Liability','M','subledger','joneil','dpatel', -688120.00, -702455.00, [], 0, 'Not Started','AP aging subledger total'],
+    ['UK02','2050','Intercompany Payable - US01','Liability','H','schedule','dpatel','skim', -812000.00, -812000.00, [], 0, 'Not Started','US01 intercompany receivable'],
+    ['UK02','2100','VAT Payable','Liability','M','schedule','joneil','dpatel', -92410.22, -88105.60, [], 0, 'Prepared','VAT return workpaper'],
+    ['UK02','2900','Accrued Expenses','Liability','M','schedule','dpatel','skim', -140000.00, -95000.00, [], 0, 'Not Started','Accrual detail schedule'],
+  ];
+  const pl = [
+    ['US01','4000','Revenue - Subscriptions','Revenue', -3820000.00, -3650000.00],
+    ['US01','6100','Software Expense','Expense', 88420.00, 86900.00],
+    ['US01','6200','Bank Fees','Expense', 1290.00, 1415.00],
+    ['US01','6300','Bad Debt Expense','Expense', 7000.00, 5200.00],
+    ['US01','6400','Inventory Shrink & Adjustments','Expense', 2100.00, 3900.00],
+    ['US01','7000','Interest Income','Revenue', -8870.00, -8410.00],
+    ['US01','6500','Depreciation Expense','Expense', 53510.00, 52880.00],
+    ['US01','6900','Miscellaneous Expense','Expense', 3150.00, 2980.00],
+  ];
+  const histFor = (st, prep, rev) => {
+    const h = [{at: '2026-12-01 08:02', who: 'system', what: 'Reconciliation generated for ' + PERIOD + '; GL balance loaded from ERP'}];
+    if (st !== 'Not Started') h.push({at: '2026-12-01 10:15', who: prep, what: 'Started preparation'});
+    if (['Prepared', 'Approved', 'Rejected'].includes(st)) h.push({at: '2026-12-02 14:40', who: prep, what: 'Submitted as Prepared'});
+    if (st === 'Approved') h.push({at: '2026-12-02 17:05', who: rev, what: 'Approved'});
+    if (st === 'Rejected') h.push({at: '2026-12-03 09:12', who: rev, what: 'Rejected: GRNI support does not tie to PO report; please attach receiving log'});
+    return h;
+  };
+  for (const d of defs) {
+    const [ent, num, name, type, risk, method, prep, rev, gl, prior, items, unexp, st, supLabel] = d;
+    const a = {id: ent + '-' + num, ent, num, name, type, risk, method, preparer: prep, reviewer: rev, gl, prior, items, status: st,
+      supportLabel: supLabel, recon: true, comments: [], attachments: [], history: histFor(st, prep, rev), flux: '', preparedBy: null, approvedBy: null};
+    if (gl !== null) a.support = r2(gl - sum(items, i => i.amount) - unexp);
+    if (['Prepared', 'Approved', 'Rejected'].includes(st)) a.preparedBy = prep;
+    if (st === 'Approved') a.approvedBy = rev;
+    if (['Prepared', 'Approved', 'Rejected', 'In Progress'].includes(st) && method !== 'zero')
+      a.attachments.push({name: (method === 'bank' ? 'Statement_' : 'Support_') + num + '_Nov26.pdf', size: 184320 + num * 7, by: prep, at: '2026-12-01 11:20'});
+    accts.push(a);
+  }
+  for (const [ent, num, name, type, gl, prior] of pl)
+    accts.push({id: ent + '-' + num, ent, num, name, type, gl, prior, recon: false, flux: '', items: [], history: []});
+  const by = id => accts.find(a => a.id === id);
+  by('US01-1200').comments.push({who: 'dpatel', at: '2026-12-02 15:01', text: 'Submitted. GRNI ties to receiving report total.'});
+  by('US01-1200').comments.push({who: 'skim', at: '2026-12-03 09:12', text: 'Rejected: GRNI support does not tie to PO report; please attach receiving log and explain cycle count variance.'});
+  by('US01-2100').comments.push({who: 'skim', at: '2026-12-02 11:30', text: 'The Baker & Lowe accrual is 90+ days old. Confirm whether invoice was received or reverse.'});
+  by('US01-1310').comments.push({who: 'joneil', at: '2026-12-02 16:20', text: 'Salesforce renewal ($214,560/yr) booked 100% to prepaid. Need to book Nov amortization via JE.'});
+  by('US01-2300').flux = '';
+  by('US01-1310').flux = 'Annual Salesforce renewal paid 11/1 ($214,560); amortizing monthly over 12 months.';
+
+  /* ---- transaction matching data for US01-1010 ---- */
+  const r = rng(7);
+  const vendors = ['Delta Metals Inc', 'Apex Logistics', 'Northwind Supplies', 'Globex Utilities', 'Initech Software', 'Acme Packaging', 'Stark Freight', 'Wayne Facilities', 'Umbrella Insurance', 'Vandelay Imports'];
+  const customers = ['Acme Corp', 'Contoso Ltd', 'Fabrikam Inc', 'Tailspin Toys', 'Litware Health', 'Adatum Corp', 'Proseware', 'Woodgrove Bank'];
+  const bank = [], glt = [];
+  let chk = 10410, n = 0;
+  const day = k => '2026-11-' + String(k).padStart(2, '0');
+  for (let i = 0; i < 34; i++) {
+    const k = 2 + Math.floor(i * 0.78);
+    const kind = i % 3;
+    let amt, ref, gdesc, bdesc;
+    if (kind === 0) { amt = -r2(1500 + r() * 38000); ref = 'CHK' + (++chk); gdesc = 'Check ' + chk + ' - ' + vendors[i % 10]; bdesc = 'CHECK #' + chk; }
+    else if (kind === 1) { amt = -r2(800 + r() * 25000); ref = 'ACH' + (55000 + i * 13); gdesc = 'ACH payment - ' + vendors[(i * 3) % 10]; bdesc = 'ACH DEBIT ' + vendors[(i * 3) % 10].toUpperCase().slice(0, 14) + ' ' + ref; }
+    else { amt = r2(4000 + r() * 90000); ref = 'RCPT-' + (88100 + i); gdesc = 'Customer receipt - ' + customers[i % 8]; bdesc = 'WIRE IN ' + customers[i % 8].toUpperCase(); }
+    const gd = day(Math.min(k, 27)), bd = addDays(gd, Math.floor(r() * 3));
+    const pre = i < 20; const mid = pre ? 'M' + (++n) : null;
+    glt.push({id: uid('g'), date: gd, desc: gdesc, ref, amount: amt, match: mid});
+    // some bank refs are missing to force amount/date matching
+    bank.push({id: uid('b'), date: bd, desc: bdesc, ref: kind === 2 && i % 2 ? '' : ref, amount: amt, match: mid});
+  }
+  // many-to-one deposit batch (lockbox)
+  const batch = [12450.00, 8730.25, 23110.60];
+  batch.forEach((a, j) => glt.push({id: uid('g'), date: '2026-11-24', desc: 'Lockbox receipt - ' + customers[j + 2], ref: 'LBX-1124-' + (j + 1), amount: a, match: null}));
+  bank.push({id: uid('b'), date: '2026-11-25', desc: 'LOCKBOX DEPOSIT 3 ITEMS', ref: '', amount: sum(batch), match: null});
+  // near match (wire with bank fee netted) - manual match with variance
+  glt.push({id: uid('g'), date: '2026-11-12', desc: 'Wire to Vandelay Imports (inv 7781)', ref: 'WIRE-8812', amount: -15000.00, match: null});
+  bank.push({id: uid('b'), date: '2026-11-12', desc: 'OUTGOING WIRE VANDELAY IMPORTS', ref: '', amount: -15025.00, match: null});
+  // GL only: outstanding checks + deposit in transit
+  const glOnly = [
+    {date: '2026-11-27', desc: 'Check 10452 - Stark Freight', ref: 'CHK10452', amount: -8420.00},
+    {date: '2026-11-30', desc: 'Check 10455 - Wayne Facilities', ref: 'CHK10455', amount: -1250.75},
+    {date: '2026-11-30', desc: 'Customer receipt - Contoso Ltd (deposited 11/30 after cutoff)', ref: 'RCPT-88199', amount: 46300.00},
+  ];
+  glOnly.forEach(x => glt.push({id: uid('g'), match: null, ...x}));
+  // bank only: not yet booked in GL
+  const bankOnly = [
+    {date: '2026-11-30', desc: 'ACCOUNT ANALYSIS SERVICE CHARGE', ref: '', amount: -385.00, offset: 'US01-6200'},
+    {date: '2026-11-30', desc: 'INTEREST CREDIT', ref: '', amount: 1212.44, offset: 'US01-7000'},
+    {date: '2026-11-19', desc: 'RETURNED ITEM NSF - FABRIKAM INC', ref: '', amount: -2400.00, offset: 'US01-1100'},
+  ];
+  bankOnly.forEach(x => bank.push({id: uid('b'), match: null, ...x}));
+  // pre-matched groups
+  const matches = [];
+  for (let i = 1; i <= n; i++) matches.push({id: 'M' + i, rule: i % 4 === 0 ? 'Amount + Date (±3d)' : 'Exact: Ref + Amount', by: 'system', at: '2026-12-01 07:45', variance: 0});
+  const cash = by('US01-1010');
+  cash.gl = r2(3120455.10 + sum(glt, t => t.amount)); // opening balance + Nov GL activity
+  // bank statement ending balance so that everything ties once matched/explained:
+  // GL = Bank + sum(GL-only) - sum(Bank-only) + (wire variance: glSum - bankSum)
+  cash.support = r2(cash.gl - sum(glOnly, x => x.amount) + sum(bankOnly, x => x.amount) - (-15000 - -15025));
+  cash.supportLabel = 'Bank statement ending balance (11/30)';
+
+  /* ---- close tasks ---- */
+  const tasks = [];
+  const tk = (id, name, cat, wd, owner, approver, status, deps = [], links = [], desc = '') => tasks.push({id, name, cat, wd, owner, approver, status, deps, links, desc, comments: [], doneAt: status === 'Complete' ? wdDate(Math.min(wd, todayWD())) : null});
+  tk('T01', 'Confirm subledger cutoff (AP/AR/Inventory)', 'Pre-Close', -1, 'dpatel', 'skim', 'Complete');
+  tk('T02', 'Post recurring journal entries', 'Pre-Close', -1, 'mchen', 'dpatel', 'Complete');
+  tk('T03', 'Run depreciation in fixed asset module', 'Fixed Assets', 1, 'dpatel', 'skim', 'Complete', ['T01']);
+  tk('T04', 'Import bank statements & run auto-match', 'Cash', 1, 'mchen', 'dpatel', 'Complete');
+  tk('T05', 'Reconcile operating & payroll cash accounts', 'Cash', 2, 'mchen', 'dpatel', 'In Progress', ['T04'], ['US01-1010', 'US01-1020', 'US01-1030', 'UK02-1010']);
+  tk('T06', 'Close AP subledger & accrue unbilled invoices', 'AP & Accruals', 1, 'joneil', 'dpatel', 'Complete', ['T01']);
+  tk('T07', 'Book month-end accruals (legal, utilities, freight)', 'AP & Accruals', 2, 'dpatel', 'skim', 'In Progress', ['T06'], ['US01-2100']);
+  tk('T08', 'Payroll accrual & benefits true-up', 'Payroll', 2, 'mchen', 'dpatel', 'Complete', [], ['US01-2110']);
+  tk('T09', 'Bonus accrual roll-forward', 'Payroll', 3, 'dpatel', 'skim', 'Pending Approval', [], ['US01-2150']);
+  tk('T10', 'Revenue recognition & deferred revenue roll-forward', 'Revenue', 3, 'dpatel', 'skim', 'In Progress', ['T01'], ['US01-2300']);
+  tk('T11', 'Review AR aging & update bad debt reserve', 'Revenue', 3, 'dpatel', 'skim', 'Open', ['T10'], ['US01-1150']);
+  tk('T12', 'Inventory cycle count adjustments & E&O reserve', 'Inventory', 2, 'mchen', 'skim', 'In Progress', ['T01'], ['US01-1200', 'US01-1210']);
+  tk('T13', 'Amortize prepaid expenses', 'AP & Accruals', 2, 'joneil', 'dpatel', 'In Progress', [], ['US01-1300', 'US01-1310']);
+  tk('T14', 'Intercompany invoicing & confirmation US01/UK02', 'Intercompany', 2, 'dpatel', 'skim', 'Open', [], ['US01-1600', 'UK02-2050']);
+  tk('T15', 'Clear suspense & clearing accounts to zero', 'Pre-Close', 3, 'mchen', 'skim', 'Open', [], ['US01-2600', 'US01-2700']);
+  tk('T16', 'Sales tax & VAT liability reconciliation', 'Tax', 3, 'joneil', 'dpatel', 'Complete', [], ['US01-2200']);
+  tk('T17', 'FX revaluation of UK02 balances', 'Intercompany', 4, 'dpatel', 'skim', 'Open', ['T14']);
+  tk('T18', 'Complete all balance sheet reconciliations', 'Reporting', 4, 'dpatel', 'skim', 'Open', ['T05', 'T07', 'T12', 'T13', 'T15']);
+  tk('T19', 'Balance sheet & P&L flux analysis', 'Reporting', 4, 'dpatel', 'skim', 'Open', ['T18']);
+  tk('T20', 'Consolidation & eliminations', 'Reporting', 5, 'skim', 'skim', 'Open', ['T17', 'T18']);
+  tk('T21', 'Prepare management reporting package', 'Reporting', 5, 'skim', 'skim', 'Open', ['T19', 'T20']);
+  tk('T22', 'Controller sign-off & lock period', 'Reporting', 6, 'skim', 'skim', 'Open', ['T21']);
+
+  /* ---- journal entries ---- */
+  const jes = [
+    {id: 'JE-11-061', desc: 'Nov depreciation - equipment', date: PERIOD_END, preparer: 'dpatel', approver: 'skim', status: 'Posted', source: 'Task T03',
+      lines: [{acct: 'US01-1510', dr: 0, cr: 53510.00, memo: 'Depreciation'}, {acct: 'US01-6500', dr: 53510.00, cr: 0, memo: 'Depreciation expense'}],
+      history: [{at: '2026-12-01 13:00', who: 'dpatel', what: 'Created'}, {at: '2026-12-01 16:10', who: 'skim', what: 'Approved & posted'}], prePosted: true},
+    {id: 'JE-11-062', desc: 'Accrue Nov legal fees - Baker & Lowe', date: PERIOD_END, preparer: 'dpatel', approver: 'skim', status: 'Pending Approval', source: 'Task T07',
+      lines: [{acct: 'US01-6900', dr: 9800.00, cr: 0, memo: 'Legal fees Nov'}, {acct: 'US01-2100', dr: 0, cr: 9800.00, memo: 'Accrued legal'}],
+      history: [{at: '2026-12-02 10:30', who: 'dpatel', what: 'Created and submitted for approval'}]},
+  ];
+  const audit = [
+    {at: '2026-12-01 07:45', who: 'system', what: 'Auto-match run on US01-1010: 20 matches (bank statement import 11/30)'},
+    {at: '2026-12-01 08:02', who: 'system', what: 'Period ' + PERIOD + ' opened; 30 reconciliations generated; GL balances loaded'},
+    {at: '2026-12-02 17:05', who: 'dpatel', what: 'Approved reconciliation US01-1030'},
+    {at: '2026-12-03 09:12', who: 'skim', what: 'Rejected reconciliation US01-1200'},
+  ];
+  return {accts, bank, glt, matches, tasks, jes, audit, user: 'mchen', locked: false, jeSeq: 63, v: 1};
+}
+
+/* ============================ state ============================ */
+const KEY = 'closedesk_v1';
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 1) S = buildSample();
+const ui = {view: 'dashboard', recon: null, rf: {q: '', status: '', ent: '', risk: '', mine: false}, tf: {cat: '', mine: false}, mf: 'unmatched', selB: new Set(), selG: new Set(), jeSel: null};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const me = () => S.user;
+const acct = id => S.accts.find(a => a.id === id);
+const recons = () => S.accts.filter(a => a.recon);
+function log(what) { S.audit.unshift({at: nowStamp(), who: me(), what}); }
+function toast(msg) { let box = $('.toasts'); if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); } const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.appendChild(t); setTimeout(() => t.remove(), 3200); }
+function resetData() { if (!confirm('Reset all demo data to the original sample?')) return; localStorage.removeItem(KEY); S = buildSample(); ui.view = 'dashboard'; ui.recon = null; save(); renderAll(); toast('Sample data restored'); }
+function setUser(u) { S.user = u; save(); renderAll(); toast('Now acting as ' + uname(u)); }
+const isController = () => me() === 'skim';
+
+/* ============================ recon calculations ============================ */
+function unexplained(a) { return r2(a.gl - a.support - sum(a.items, i => i.amount)); }
+function itemAge(i) { return Math.max(0, daysBetween(i.date, PERIOD_END)); }
+function canEdit(a) { return !S.locked && !DONE(a.status) && a.status !== 'Prepared' && (me() === a.preparer || isController()); }
+function submitIssues(a) {
+  const iss = [];
+  const u = unexplained(a);
+  if (Math.abs(u) > THRESH[a.risk]) iss.push('Unexplained variance ' + fmt(u) + ' exceeds ' + a.risk + '-risk threshold of ' + fmt(THRESH[a.risk], false));
+  if (a.method === 'zero' && r2(a.gl) !== 0) iss.push('Zero-balance account carries a balance of ' + fmt(a.gl) + '; clear it via journal entry');
+  if (a.method !== 'zero' && r2(a.gl) !== 0 && !a.attachments.length) iss.push('Supporting documentation required (no attachment)');
+  if (a.items.some(i => !i.desc.trim())) iss.push('Every reconciling item needs a description');
+  if (a.risk === 'H' && a.items.some(i => itemAge(i) > 60 && !i.actionPlan)) iss.push('High-risk account has items aged > 60 days without an action plan');
+  if (a.items.some(i => i.type === 'Adjustment' && !i.je)) iss.push('Adjustment items need a journal entry (draft or posted)');
+  return iss;
+}
+function autoCertRule(a) {
+  if (DONE(a.status) || a.status === 'Prepared') return null;
+  if (a.method === 'zero' && r2(a.gl) === 0 && r2(a.prior) === 0) return 'R1: Zero balance, no activity';
+  if (a.risk === 'L' && r2(a.gl) === r2(a.prior) && r2(unexplained(a)) === 0 && !a.items.length) return 'R2: Low risk, unchanged balance, ties to support';
+  return null;
+}
+
+/* ============================ rendering ============================ */
+const VIEWS = [['dashboard', 'Dashboard'], ['tasks', 'Close Checklist'], ['recons', 'Reconciliations'], ['matching', 'Transaction Matching'], ['jes', 'Journal Entries'], ['flux', 'Flux Analysis'], ['audit', 'Audit Trail']];
+function myQueueCount() {
+  return recons().filter(a => (a.preparer === me() && ['Not Started', 'In Progress', 'Rejected'].includes(a.status)) || (a.reviewer === me() && a.status === 'Prepared')).length
+    + S.jes.filter(j => j.approver === me() && j.status === 'Pending Approval').length;
+}
+function renderAll() {
+  $('#periodLbl').textContent = 'Period: ' + PERIOD + (S.locked ? '  (LOCKED)' : '  - ' + wdLabel(todayWD()) + ' (' + shortDate(TODAY) + ')');
+  $('#userSel').innerHTML = USERS.map(u => `<option value="${u.id}" ${u.id === me() ? 'selected' : ''}>${esc(u.name)} - ${u.role}</option>`).join('');
+  const q = myQueueCount();
+  $('#nav').innerHTML = VIEWS.map(([k, l]) => `<button class="${ui.view === k ? 'on' : ''}" data-view="${k}" onclick="go('${k}')">${l}${k === 'dashboard' && q ? `<span class="cnt" title="Items awaiting you">${q}</span>` : ''}</button>`).join('');
+  const fn = {dashboard: vDashboard, tasks: vTasks, recons: ui.recon ? vRecon : vRecons, matching: vMatching, jes: vJEs, flux: vFlux, audit: vAudit}[ui.view];
+  $('#main').innerHTML = fn();
+}
+function go(v, extra) { ui.view = v; if (v === 'recons') ui.recon = extra || null; renderAll(); window.scrollTo(0, 0); }
+const badge = s => `<span class="badge ${ST_CLS[s] || 'b-gray'}">${esc(s)}</span>`;
+const tbadge = s => `<span class="badge ${({'Complete': 'b-ok', 'In Progress': 'b-info', 'Pending Approval': 'b-warn', 'Open': 'b-gray', 'Blocked': 'b-bad'})[s]}">${s}</span>`;
+
+/* ---------- dashboard ---------- */
+function taskEffStatus(t) {
+  if (t.status === 'Complete') return 'Complete';
+  if (t.deps.some(d => S.tasks.find(x => x.id === d).status !== 'Complete') && t.status === 'Open') return 'Blocked';
+  return t.status;
+}
+const taskOverdue = t => t.status !== 'Complete' && wdDate(t.wd) < TODAY;
+function vDashboard() {
+  const R = recons(), T = S.tasks;
+  const rDone = R.filter(a => DONE(a.status)).length, tDone = T.filter(t => t.status === 'Complete').length;
+  const totUnexp = sum(R, a => Math.abs(unexplained(a)));
+  const overdue = T.filter(taskOverdue);
+  const aged = R.flatMap(a => a.items.map(i => ({a, i}))).filter(x => itemAge(x.i) > 60);
+  const unm = S.bank.filter(b => !b.match).length + S.glt.filter(g => !g.match).length;
+  const pendJE = S.jes.filter(j => j.status === 'Pending Approval').length;
+  const stc = STATUSES.map(s => [s, R.filter(a => a.status === s).length]);
+  // workday chart
+  const tw = todayWD();
+  const wds = [...new Set(T.map(t => t.wd))].sort((a, b) => a - b);
+  const maxN = Math.max(...wds.map(w => T.filter(t => t.wd === w).length));
+  const wdChart = wds.map(w => {
+    const ts = T.filter(t => t.wd === w), done = ts.filter(t => t.status === 'Complete').length, od = ts.filter(taskOverdue).length, rest = ts.length - done - od;
+    const h = n => (n / maxN * 120) + 'px';
+    return `<div class="c ${w === tw ? 'today' : ''}" title="${wdLabel(w)}: ${done} complete, ${od} overdue, ${rest} upcoming"><div class="small">${done}/${ts.length}</div><div class="stack">
+      <div style="height:${h(done)};background:#2e9e6a"></div><div style="height:${h(od)};background:#d9695b"></div><div style="height:${h(rest)};background:#c3cad5"></div></div>
+      <div class="lab">${wdLabel(w)}<br>${shortDate(wdDate(w))}</div></div>`;
+  }).join('');
+  // queue
+  const myR = R.filter(a => (a.preparer === me() && ['Not Started', 'In Progress', 'Rejected'].includes(a.status)) || (a.reviewer === me() && a.status === 'Prepared'));
+  const myT = T.filter(t => t.status !== 'Complete' && (t.owner === me() || (t.approver === me() && t.status === 'Pending Approval')));
+  const myJ = S.jes.filter(j => j.approver === me() && j.status === 'Pending Approval');
+  // by-preparer matrix
+  const people = USERS.map(u => {
+    const mine = R.filter(a => a.preparer === u.id);
+    return `<tr><td>${esc(u.name)}</td>${STATUSES.map(s => `<td class="n">${mine.filter(a => a.status === s).length || '<span class="mute">0</span>'}</td>`).join('')}<td class="n"><b>${mine.length ? Math.round(mine.filter(a => DONE(a.status)).length / mine.length * 100) : 0}%</b></td></tr>`;
+  }).join('');
+  const riskRows = ['H', 'M', 'L'].map(k => { const rr = R.filter(a => a.risk === k); const d = rr.filter(a => DONE(a.status)).length; return `<tr><td class="risk-${k}">${k === 'H' ? 'High' : k === 'M' ? 'Medium' : 'Low'}</td><td class="n">${rr.length}</td><td class="n">${d}</td><td style="width:50%"><div class="bar"><div style="width:${rr.length ? d / rr.length * 100 : 0}%;background:#2e9e6a"></div></div></td></tr>`; }).join('');
+  const blockers = lockBlockers();
+  return `
+  <h2>Close Dashboard <span class="mute small" style="font-weight:400">${PERIOD} - today is ${wdLabel(tw)}; close target ${wdLabel(6)} (${shortDate(wdDate(6))})</span></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Close tasks complete</div><div class="v">${Math.round(tDone / T.length * 100)}%</div><div class="s">${tDone} of ${T.length}</div></div>
+    <div class="kpi"><div class="l">Reconciliations certified</div><div class="v">${Math.round(rDone / R.length * 100)}%</div><div class="s">${rDone} of ${R.length}</div></div>
+    <div class="kpi"><div class="l">Unexplained variance (abs)</div><div class="v ${totUnexp > 0 ? 'neg' : 'pos'}">${fmtK(totUnexp)}</div><div class="s">${R.filter(a => Math.abs(unexplained(a)) > THRESH[a.risk]).length} accounts over threshold</div></div>
+    <div class="kpi"><div class="l">Overdue tasks</div><div class="v ${overdue.length ? 'neg' : ''}">${overdue.length}</div><div class="s">due before ${shortDate(TODAY)}</div></div>
+    <div class="kpi"><div class="l">Items aged &gt; 60 days</div><div class="v ${aged.length ? 'neg' : ''}">${aged.length}</div><div class="s">${fmtK(sum(aged, x => Math.abs(x.i.amount)))} gross</div></div>
+    <div class="kpi"><div class="l">Unmatched cash txns</div><div class="v">${unm}</div><div class="s">${pendJE} JE(s) pending approval</div></div>
+  </div>
+  <div class="row">
+    <div class="panel" style="flex:2"><h3>Task completion by workday</h3><div class="wd">${wdChart}</div>
+      <div class="legend"><span><i style="background:#2e9e6a"></i>Complete</span><span><i style="background:#d9695b"></i>Overdue</span><span><i style="background:#c3cad5"></i>Upcoming</span></div></div>
+    <div class="panel"><h3>Reconciliation status</h3>
+      <div class="bar" style="height:26px">${stc.filter(x => x[1]).map(([s, n]) => `<div title="${s}: ${n}" style="width:${n / R.length * 100}%;background:${ST_COL[s]}"></div>`).join('')}</div>
+      <div class="legend">${stc.map(([s, n]) => `<span><i style="background:${ST_COL[s]}"></i>${s} (${n})</span>`).join('')}</div>
+      <h3 style="margin-top:16px">Certified by risk</h3><table><tr><th>Risk</th><th class="n">Accts</th><th class="n">Done</th><th></th></tr>${riskRows}</table>
+    </div>
+  </div>
+  <div class="row">
+    <div class="panel"><h3>My queue - ${esc(uname(me()))}</h3>
+      ${!myR.length && !myT.length && !myJ.length ? '<div class="mute">Nothing waiting on you.</div>' : ''}
+      <table>${myR.map(a => `<tr class="click" onclick="go('recons','${a.id}')"><td>${a.reviewer === me() && a.status === 'Prepared' ? '<span class="badge b-warn">Review</span>' : '<span class="badge b-info">Prepare</span>'}</td><td>${a.id} ${esc(a.name)}</td><td>${badge(a.status)}</td></tr>`).join('')}
+      ${myJ.map(j => `<tr class="click" onclick="ui.jeSel='${j.id}';go('jes')"><td><span class="badge b-warn">Approve JE</span></td><td>${j.id} ${esc(j.desc)}</td><td class="n">${fmt(sum(j.lines, l => l.dr))}</td></tr>`).join('')}
+      ${myT.map(t => `<tr class="click" onclick="go('tasks')"><td><span class="badge b-gray">Task</span></td><td>${t.id} ${esc(t.name)}</td><td>${wdLabel(t.wd)} ${taskOverdue(t) ? '<span class="flag">overdue</span>' : ''}</td></tr>`).join('')}</table>
+    </div>
+    <div class="panel"><h3>Reconciliation progress by preparer</h3>
+      <table><tr><th>Preparer</th>${STATUSES.map(s => `<th class="n">${s.replace('Auto-Certified', 'Auto')}</th>`).join('')}<th class="n">Done</th></tr>${people}</table>
+    </div>
+  </div>
+  <div class="panel"><h3>Period lock ${S.locked ? '<span class="badge b-ok">Locked</span>' : ''}</h3>
+    ${S.locked ? `<div>${PERIOD} is locked. All reconciliations and tasks are read-only. ${isController() ? '<button class="btn sec" onclick="unlockPeriod()">Unlock period</button>' : ''}</div>` :
+    `<div class="mute" style="margin-bottom:6px">The Controller can lock the period once every reconciliation is certified, every task is complete and no JEs are pending.</div>
+    ${blockers.length ? `<ul class="checklist">${blockers.slice(0, 8).map(b => `<li class="neg">${esc(b)}</li>`).join('')}${blockers.length > 8 ? `<li class="mute">...and ${blockers.length - 8} more</li>` : ''}</ul>` : '<div class="pos">No blockers - ready to lock.</div>'}
+    <button class="btn" id="lockBtn" ${blockers.length || !isController() ? 'disabled' : ''} onclick="lockPeriod()">Lock ${PERIOD}</button> ${!isController() ? '<span class="mute small">Controller only</span>' : ''}`}
+  </div>`;
+}
+function lockBlockers() {
+  const b = [];
+  const R = recons().filter(a => !DONE(a.status)); if (R.length) b.push(R.length + ' reconciliation(s) not certified');
+  const T = S.tasks.filter(t => t.status !== 'Complete' && t.id !== 'T22'); if (T.length) b.push(T.length + ' close task(s) incomplete');
+  const J = S.jes.filter(j => j.status !== 'Posted'); if (J.length) b.push(J.length + ' journal entr' + (J.length > 1 ? 'ies' : 'y') + ' not posted');
+  const U = S.accts.filter(a => !a.recon && fluxNeeds(a) && !a.flux.trim()).concat(recons().filter(a => fluxNeeds(a) && !a.flux.trim()));
+  if (U.length) b.push(U.length + ' flux variance(s) need explanation');
+  return b;
+}
+function lockPeriod() { S.locked = true; const t = S.tasks.find(x => x.id === 'T22'); t.status = 'Complete'; t.doneAt = TODAY; log('Locked period ' + PERIOD); save(); renderAll(); toast(PERIOD + ' locked'); }
+function unlockPeriod() { S.locked = false; log('Unlocked period ' + PERIOD); save(); renderAll(); }
+
+/* ---------- close checklist ---------- */
+function vTasks() {
+  const cats = [...new Set(S.tasks.map(t => t.cat))];
+  let T = S.tasks.filter(t => (!ui.tf.cat || t.cat === ui.tf.cat) && (!ui.tf.mine || t.owner === me() || t.approver === me()));
+  const rows = T.map(t => {
+    const es = taskEffStatus(t), od = taskOverdue(t);
+    const linked = t.links.map(id => acct(id)).filter(Boolean);
+    const lp = linked.length ? `${linked.filter(a => DONE(a.status)).length}/${linked.length} recs` : '';
+    let act = '';
+    if (!S.locked) {
+      if (es === 'Blocked') act = `<span class="mute small">waiting on ${t.deps.filter(d => S.tasks.find(x => x.id === d).status !== 'Complete').join(', ')}</span>`;
+      else if (t.status === 'Open' && t.owner === me()) act = `<button class="btn sec" onclick="taskAct('${t.id}','start')">Start</button>`;
+      else if (t.status === 'In Progress' && t.owner === me()) act = `<button class="btn" onclick="taskAct('${t.id}','submit')">Submit</button>`;
+      else if (t.status === 'Pending Approval' && t.approver === me()) act = `<button class="btn ok" onclick="taskAct('${t.id}','approve')">Approve</button> <button class="btn sec" onclick="taskAct('${t.id}','reject')">Return</button>`;
+      else if (t.status === 'Complete' && isController() && t.id !== 'T22') act = `<button class="link" onclick="taskAct('${t.id}','reopen')">Reopen</button>`;
+    }
+    return `<tr class="${od ? '' : ''}"><td>${t.id}</td><td><b>${esc(t.name)}</b>${t.deps.length ? `<div class="small mute">Depends on: ${t.deps.map(d => `<span class="chip">${d}</span>`).join('')}</div>` : ''}
+      ${linked.length ? `<div class="small">Linked recs: ${linked.map(a => `<button class="link" onclick="go('recons','${a.id}')">${a.id}</button> ${DONE(a.status) ? '&#10003;' : ''}`).join(', ')}</div>` : ''}</td>
+      <td>${esc(t.cat)}</td><td>${wdLabel(t.wd)}<div class="small mute">${shortDate(wdDate(t.wd))}</div></td><td>${initials(t.owner)}</td><td>${initials(t.approver)}</td>
+      <td>${tbadge(es)} ${od ? '<div class="flag small">Overdue ' + daysBetween(wdDate(t.wd), TODAY) + 'd</div>' : ''}${lp ? `<div class="small mute">${lp}</div>` : ''}</td><td>${act}</td></tr>`;
+  }).join('');
+  const done = S.tasks.filter(t => t.status === 'Complete').length;
+  return `<h2>Close Checklist - ${PERIOD}</h2>
+  <div class="panel"><div class="toolbar">
+    <select onchange="ui.tf.cat=this.value;renderAll()"><option value="">All categories</option>${cats.map(c => `<option ${ui.tf.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <label><input type="checkbox" ${ui.tf.mine ? 'checked' : ''} onchange="ui.tf.mine=this.checked;renderAll()"> My tasks</label>
+    <div class="sp"></div><span class="mute">${done}/${S.tasks.length} complete</span>
+    <div style="width:200px" class="bar"><div style="width:${done / S.tasks.length * 100}%;background:#2e9e6a"></div></div>
+    <button class="btn sec" onclick="exportTasks()">Export CSV</button>
+  </div>
+  <table id="taskTbl"><tr><th>ID</th><th>Task</th><th>Category</th><th>Due</th><th>Owner</th><th>Approver</th><th>Status</th><th>Action</th></tr>${rows}</table></div>`;
+}
+function taskAct(id, act) {
+  const t = S.tasks.find(x => x.id === id);
+  if (act === 'start') t.status = 'In Progress';
+  if (act === 'submit') {
+    const open = t.links.map(acct).filter(a => !DONE(a.status));
+    if (open.length) { alert('Cannot submit: linked reconciliations not yet certified:\n' + open.map(a => a.id + ' ' + a.name + ' (' + a.status + ')').join('\n')); return; }
+    t.status = t.approver === t.owner ? 'Complete' : 'Pending Approval';
+    if (t.status === 'Complete') t.doneAt = TODAY;
+  }
+  if (act === 'approve') { t.status = 'Complete'; t.doneAt = TODAY; }
+  if (act === 'reject') { const c = prompt('Reason for returning task?'); if (!c) return; t.status = 'In Progress'; t.comments.push({who: me(), at: nowStamp(), text: c}); }
+  if (act === 'reopen') { t.status = 'In Progress'; t.doneAt = null; }
+  log(`Task ${id} (${t.name}): ${act} -> ${t.status}`);
+  save(); renderAll();
+}
+function exportTasks() { downloadCSV('close_tasks_' + PERIOD.replace(' ', '') + '.csv', [['ID', 'Task', 'Category', 'Due WD', 'Due Date', 'Owner', 'Approver', 'Status', 'Overdue']].concat(S.tasks.map(t => [t.id, t.name, t.cat, wdLabel(t.wd), wdDate(t.wd), uname(t.owner), uname(t.approver), taskEffStatus(t), taskOverdue(t) ? 'Y' : '']))); }
+function downloadCSV(name, rows) {
+  const csv = rows.map(r => r.map(c => { c = String(c ?? ''); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  window.__lastCSV = csv; toast('Exported ' + name);
+}
+
+/* ---------- reconciliation list ---------- */
+function vRecons() {
+  const f = ui.rf, q = f.q.toLowerCase();
+  const R = recons().filter(a => (!q || (a.id + ' ' + a.name).toLowerCase().includes(q)) && (!f.status || a.status === f.status) && (!f.ent || a.ent === f.ent) && (!f.risk || a.risk === f.risk) && (!f.mine || a.preparer === me() || a.reviewer === me()));
+  const cands = recons().filter(autoCertRule);
+  const rows = R.map(a => {
+    const u = unexplained(a), over = Math.abs(u) > THRESH[a.risk];
+    const agedN = a.items.filter(i => itemAge(i) > 60).length;
+    return `<tr class="click" data-id="${a.id}" onclick="go('recons','${a.id}')"><td>${a.ent}</td><td><b>${a.num}</b></td><td>${esc(a.name)}</td><td class="risk-${a.risk}">${a.risk}</td>
+      <td class="n">${fmt(a.gl)}</td><td class="n">${fmt(a.support)}</td><td class="n">${fmt(sum(a.items, i => i.amount))}</td><td class="n ${over ? 'flag' : ''}">${fmt(u)}</td>
+      <td>${initials(a.preparer)} / ${initials(a.reviewer)}</td><td>${badge(a.status)}${agedN ? ` <span class="badge b-bad" title="Items older than 60 days">${agedN} aged</span>` : ''}</td></tr>`;
+  }).join('');
+  return `<h2>Account Reconciliations - ${PERIOD}</h2>
+  <div class="panel"><div class="toolbar">
+    <input id="rq" placeholder="Search account..." value="${esc(f.q)}" oninput="ui.rf.q=this.value;renderAll();const e=$('#rq');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
+    <select onchange="ui.rf.status=this.value;renderAll()"><option value="">All statuses</option>${STATUSES.map(s => `<option ${f.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select onchange="ui.rf.ent=this.value;renderAll()"><option value="">All entities</option>${['US01', 'UK02'].map(s => `<option ${f.ent === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <select onchange="ui.rf.risk=this.value;renderAll()"><option value="">All risk</option>${['H', 'M', 'L'].map(s => `<option ${f.risk === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+    <label><input type="checkbox" ${f.mine ? 'checked' : ''} onchange="ui.rf.mine=this.checked;renderAll()"> Assigned to me</label>
+    <div class="sp"></div>
+    <button class="btn sec" id="autoCertBtn" onclick="runAutoCert()" ${S.locked ? 'disabled' : ''}>Run auto-certification (${cands.length} eligible)</button>
+    <button class="btn sec" onclick="exportRecons()">Export CSV</button>
+  </div>
+  <div class="scroll" style="max-height:none"><table id="reconTbl"><tr><th>Entity</th><th>Acct</th><th>Name</th><th>Risk</th><th class="n">GL Balance</th><th class="n">Supporting Bal.</th><th class="n">Recon Items</th><th class="n">Unexplained</th><th>Prep / Rev</th><th>Status</th></tr>${rows}
+  <tr><td colspan="4"><b>Total (${R.length})</b></td><td class="n"><b>${fmt(sum(R, a => a.gl))}</b></td><td class="n"><b>${fmt(sum(R, a => a.support))}</b></td><td class="n"><b>${fmt(sum(R, a => sum(a.items, i => i.amount)))}</b></td><td class="n"><b>${fmt(sum(R, a => unexplained(a)))}</b></td><td colspan="2"></td></tr></table></div>
+  <div class="small mute" style="margin-top:6px">Variance thresholds: High risk ${fmt(THRESH.H, false)}, Medium ${fmt(THRESH.M, false)}, Low ${fmt(THRESH.L, false)}. Auto-certification rules: R1 zero balance &amp; no activity; R2 low risk, unchanged balance, ties to support with no items.</div></div>`;
+}
+function runAutoCert() {
+  const c = recons().map(a => [a, autoCertRule(a)]).filter(x => x[1]);
+  c.forEach(([a, rule]) => { a.status = 'Auto-Certified'; a.history.push({at: nowStamp(), who: 'system', what: 'Auto-certified by rule ' + rule + ' (run by ' + uname(me()) + ')'}); });
+  log('Ran auto-certification: ' + c.length + ' account(s) certified' + (c.length ? ' (' + c.map(x => x[0].id).join(', ') + ')' : ''));
+  save(); renderAll(); toast(c.length + ' reconciliation(s) auto-certified');
+}
+function exportRecons() { downloadCSV('reconciliations_' + PERIOD.replace(' ', '') + '.csv', [['Entity', 'Account', 'Name', 'Risk', 'GL Balance', 'Supporting Balance', 'Reconciling Items', 'Unexplained', 'Preparer', 'Reviewer', 'Status']].concat(recons().map(a => [a.ent, a.num, a.name, a.risk, a.gl, a.support, sum(a.items, i => i.amount), unexplained(a), uname(a.preparer), uname(a.reviewer), a.status]))); }
+
+/* ---------- reconciliation detail ---------- */
+function vRecon() {
+  const a = acct(ui.recon); if (!a) { ui.recon = null; return vRecons(); }
+  const u = unexplained(a), ed = canEdit(a), iss = submitIssues(a);
+  const fluxPct = a.prior ? (a.gl - a.prior) / Math.abs(a.prior) * 100 : 0;
+  const itemsRows = a.items.map(i => {
+    const age = itemAge(i), je = i.je && S.jes.find(j => j.id === i.je);
+    return `<tr><td>${ed ? `<select onchange="itemSet('${i.id}','type',this.value)">${['Timing', 'Adjustment', 'Explained'].map(t => `<option ${i.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select>` : esc(i.type)}</td>
+      <td>${ed ? `<input style="width:100%" value="${esc(i.desc)}" onchange="itemSet('${i.id}','desc',this.value)">` : esc(i.desc)}
+        ${i.actionPlan ? `<div class="small"><b>Action plan:</b> ${esc(i.actionPlan)}</div>` : ''}${age > 60 && ed ? `<button class="link small" onclick="itemPlan('${i.id}')">${i.actionPlan ? 'Edit' : 'Add'} action plan</button>` : ''}</td>
+      <td>${ed ? `<input style="width:90px" value="${esc(i.ref || '')}" onchange="itemSet('${i.id}','ref',this.value)">` : esc(i.ref || '')}</td>
+      <td style="white-space:nowrap">${ed ? `<input type="date" value="${i.date}" onchange="itemSet('${i.id}','date',this.value)">` : i.date}</td>
+      <td class="n ${age > 60 ? 'flag' : ''}">${age}d</td>
+      <td class="n">${ed ? `<input style="width:110px;text-align:right" value="${i.amount}" onchange="itemSet('${i.id}','amount',this.value)">` : fmt(i.amount)}</td>
+      <td>${i.type === 'Adjustment' ? (je ? `<button class="link" onclick="ui.jeSel='${je.id}';go('jes')">${je.id}</button> <span class="small mute">${je.status}</span>` : (ed ? `<button class="btn sec" onclick="jeFromItem('${a.id}','${i.id}')">Create JE</button>` : '<span class="mute">none</span>')) : ''}</td>
+      <td>${ed ? `<button class="link" title="Delete" onclick="itemDel('${i.id}')">&#10005;</button>` : ''}</td></tr>`;
+  }).join('');
+  // actions
+  let actions = '';
+  if (!S.locked) {
+    if (['Not Started', 'In Progress', 'Rejected'].includes(a.status) && (me() === a.preparer || isController()))
+      actions += `<button class="btn" id="submitBtn" ${iss.length ? 'disabled' : ''} onclick="reconAct('submit')">Submit as Prepared</button> `;
+    if (a.status === 'Prepared') {
+      const sod = a.preparedBy === me();
+      if (me() === a.reviewer || isController()) actions += `<button class="btn ok" id="approveBtn" ${sod ? 'disabled title="Segregation of duties: you prepared this reconciliation"' : ''} onclick="reconAct('approve')">Approve</button> <button class="btn bad" id="rejectBtn" ${sod ? 'disabled' : ''} onclick="reconAct('reject')">Reject</button> `;
+      if (sod) actions += `<span class="small neg">Segregation of duties: preparer cannot approve.</span> `;
+      if (me() === a.preparedBy) actions += `<button class="btn sec" onclick="reconAct('recall')">Recall</button> `;
+    }
+    if (DONE(a.status) && isController()) actions += `<button class="btn sec" onclick="reconAct('reopen')">Reopen</button> `;
+  }
+  const idx = recons().findIndex(x => x.id === a.id), prev = recons()[idx - 1], next = recons()[idx + 1];
+  const bankLink = a.id === 'US01-1010' ? `<div style="margin-top:10px" class="panel" style="background:#f7faff"><b>Linked to transaction matching.</b> ${S.bank.filter(b => !b.match).length} unmatched bank and ${S.glt.filter(g => !g.match).length} unmatched GL transactions.
+      <button class="btn sec" onclick="go('matching')">Open matching</button> ${ed ? `<button class="btn sec" id="pullBtn" onclick="pullFromMatching()">Generate items from unmatched</button>` : ''}</div>` : '';
+  return `<div class="crumb"><button class="link" onclick="go('recons')">&larr; All reconciliations</button>
+     <span style="float:right">${prev ? `<button class="link" onclick="go('recons','${prev.id}')">&lsaquo; ${prev.id}</button>` : ''} &nbsp; ${next ? `<button class="link" onclick="go('recons','${next.id}')">${next.id} &rsaquo;</button>` : ''}</span></div>
+  <h2>${a.id} - ${esc(a.name)} ${badge(a.status)}</h2>
+  <div class="cols">
+   <div>
+    <div class="panel">
+      <div class="split">
+        <div><h3>Balance tie-out</h3>
+          <div class="tie" id="tie">
+            <div>Balance per ${esc(a.supportLabel)}</div><div class="r">${ed ? `<input id="supInp" style="width:140px;text-align:right" value="${a.support}" onchange="setSupport(this.value)">` : fmt(a.support, false)}</div>
+            <div>+ Timing items</div><div class="r">${fmt(sum(a.items.filter(i => i.type === 'Timing'), i => i.amount), false)}</div>
+            <div>+ Items requiring adjustment</div><div class="r">${fmt(sum(a.items.filter(i => i.type === 'Adjustment'), i => i.amount), false)}</div>
+            <div>+ Other explained items</div><div class="r">${fmt(sum(a.items.filter(i => i.type === 'Explained'), i => i.amount), false)}</div>
+            <div class="tot">Adjusted supporting balance</div><div class="r tot">${fmt(r2(a.support + sum(a.items, i => i.amount)), false)}</div>
+            <div>GL balance (ERP, ${PERIOD_END})</div><div class="r">${fmt(a.gl, false)}</div>
+            <div class="tot">Unexplained difference</div><div class="r tot ${Math.abs(u) > THRESH[a.risk] ? 'flag' : 'pos'}" id="unexp">${fmt(u, false)}</div>
+          </div></div>
+        <div><h3>Account profile</h3><table class="small">
+          <tr><td class="mute">Entity / type</td><td>${a.ent} - ${a.type}</td></tr>
+          <tr><td class="mute">Risk rating</td><td class="risk-${a.risk}">${{H: 'High', M: 'Medium', L: 'Low'}[a.risk]} (threshold ${fmt(THRESH[a.risk], false)})</td></tr>
+          <tr><td class="mute">Recon method</td><td>${{bank: 'Bank / statement', subledger: 'Subledger tie-out', schedule: 'Supporting schedule', zero: 'Zero-balance'}[a.method]}</td></tr>
+          <tr><td class="mute">Preparer</td><td>${uname(a.preparer)}</td></tr><tr><td class="mute">Reviewer</td><td>${uname(a.reviewer)}</td></tr>
+          <tr><td class="mute">Prior period GL</td><td>${fmt(a.prior, false)}</td></tr>
+          <tr><td class="mute">Change</td><td>${fmt(a.gl - a.prior, false)} (${fluxPct.toFixed(1)}%)</td></tr>
+          <tr><td class="mute">Due</td><td>${wdLabel(a.risk === 'H' ? 3 : 4)} (${shortDate(wdDate(a.risk === 'H' ? 3 : 4))})</td></tr></table></div>
+      </div>
+      ${bankLink}
+    </div>
+    <div class="panel"><div class="toolbar"><h3 style="margin:0">Reconciling items (${a.items.length})</h3><div class="sp"></div>${ed ? `<button class="btn sec" id="addItemBtn" onclick="itemAdd()">+ Add item</button>` : ''}</div>
+      <table id="itemsTbl"><tr><th>Type</th><th>Description</th><th>Ref</th><th>Date</th><th class="n">Age</th><th class="n">Amount</th><th>Journal</th><th></th></tr>${itemsRows || '<tr><td colspan="8" class="mute">No reconciling items.</td></tr>'}</table>
+      <div class="small mute" style="margin-top:6px">Convention: GL balance = supporting balance + reconciling items. Timing items clear on their own next period; adjustment items require a journal entry; aged items (&gt;60d) are flagged.</div>
+    </div>
+    <div class="panel"><h3>Sign-off</h3>
+      ${iss.length && !DONE(a.status) && a.status !== 'Prepared' ? `<div class="err" style="margin-bottom:8px"><b>Before submitting:</b><ul style="margin:4px 0">${iss.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      <div class="small" style="margin-bottom:8px">Prepared: ${a.preparedBy ? uname(a.preparedBy) : '<span class="mute">-</span>'} &nbsp; | &nbsp; Approved: ${a.approvedBy ? uname(a.approvedBy) : '<span class="mute">-</span>'}</div>
+      ${actions || '<span class="mute small">No actions available for ' + esc(uname(me())) + ' at this status.</span>'}
+    </div>
+   </div>
+   <div>
+    <div class="panel"><h3>Supporting documents (${a.attachments.length})</h3>
+      ${a.attachments.map((f, k) => `<div class="small">&#128206; <b>${esc(f.name)}</b> <span class="mute">${(f.size / 1024).toFixed(0)} KB - ${initials(f.by)} ${f.at}</span> ${ed ? `<button class="link" onclick="attDel(${k})">remove</button>` : ''}</div>`).join('') || '<div class="mute small">None attached.</div>'}
+      ${ed ? `<div style="margin-top:8px"><input type="file" id="fileInp" multiple onchange="attAdd(this.files)"></div>` : ''}
+    </div>
+    <div class="panel"><h3>Comments</h3>
+      ${a.comments.map(c => `<div class="comment"><span class="who">${esc(uname(c.who))}</span><span class="when">${c.at}</span><div>${esc(c.text)}</div></div>`).join('') || '<div class="mute small">No comments.</div>'}
+      ${S.locked ? '' : `<textarea id="cmt" rows="2" placeholder="Add a comment..."></textarea><button class="btn sec" style="margin-top:4px" onclick="addComment()">Post comment</button>`}
+    </div>
+    <div class="panel"><h3>History</h3>${a.history.slice().reverse().map(h => `<div class="small"><span class="mute">${h.at}</span> <b>${esc(h.who === 'system' ? 'System' : uname(h.who))}</b>: ${esc(h.what)}</div>`).join('')}</div>
+   </div>
+  </div>`;
+}
+const curA = () => acct(ui.recon);
+function touch(a, what) { if (a.status === 'Not Started') a.status = 'In Progress'; if (what) a.history.push({at: nowStamp(), who: me(), what}); save(); renderAll(); }
+function setSupport(v) { const a = curA(), n = r2(parseFloat(String(v).replace(/[,$()]/g, '')) * (String(v).includes('(') ? -1 : 1)); if (isNaN(n)) return toast('Invalid amount'); const old = a.support; a.support = n; touch(a, `Supporting balance changed ${fmt(old, false)} -> ${fmt(n, false)}`); }
+function itemAdd() { const a = curA(); a.items.push({id: uid('i'), type: 'Timing', desc: '', amount: r2(unexplained(a)), date: PERIOD_END, ref: ''}); touch(a, 'Added reconciling item'); }
+function itemSet(id, k, v) {
+  const a = curA(), i = a.items.find(x => x.id === id);
+  if (k === 'amount') { v = r2(parseFloat(String(v).replace(/[,$]/g, ''))); if (isNaN(v)) return toast('Invalid amount'); }
+  i[k] = v; touch(a, k === 'amount' || k === 'type' ? `Item "${i.desc || i.id}" ${k} set to ${k === 'amount' ? fmt(v, false) : v}` : null);
+}
+function itemDel(id) { const a = curA(), i = a.items.find(x => x.id === id); if (i.je && S.jes.find(j => j.id === i.je && j.status !== 'Draft')) return alert('Item is linked to a submitted journal entry.'); a.items = a.items.filter(x => x.id !== id); touch(a, `Deleted item "${i.desc}" (${fmt(i.amount, false)})`); }
+function itemPlan(id) { const a = curA(), i = a.items.find(x => x.id === id); const p = prompt('Action plan / expected resolution for aged item:', i.actionPlan || ''); if (p === null) return; i.actionPlan = p.trim(); touch(a, 'Action plan recorded for "' + i.desc + '"'); }
+function attAdd(files) { const a = curA(); [...files].forEach(f => a.attachments.push({name: f.name, size: f.size, by: me(), at: nowStamp()})); touch(a, 'Attached ' + [...files].map(f => f.name).join(', ')); }
+function attDel(k) { const a = curA(); const f = a.attachments.splice(k, 1)[0]; touch(a, 'Removed attachment ' + f.name); }
+function addComment() { const a = curA(), t = $('#cmt').value.trim(); if (!t) return; a.comments.push({who: me(), at: nowStamp(), text: t}); a.history.push({at: nowStamp(), who: me(), what: 'Commented'}); save(); renderAll(); }
+function reconAct(act) {
+  const a = curA();
+  if (act === 'submit') { const iss = submitIssues(a); if (iss.length) return alert(iss.join('\n')); a.status = 'Prepared'; a.preparedBy = me(); a.history.push({at: nowStamp(), who: me(), what: 'Submitted as Prepared (unexplained ' + fmt(unexplained(a), false) + ')'}); log('Prepared reconciliation ' + a.id); }
+  if (act === 'approve') { if (a.preparedBy === me()) return alert('Segregation of duties'); a.status = 'Approved'; a.approvedBy = me(); a.history.push({at: nowStamp(), who: me(), what: 'Approved'}); log('Approved reconciliation ' + a.id); }
+  if (act === 'reject') { const c = prompt('Rejection reason (required):'); if (!c || !c.trim()) return; a.status = 'Rejected'; a.comments.push({who: me(), at: nowStamp(), text: 'Rejected: ' + c}); a.history.push({at: nowStamp(), who: me(), what: 'Rejected: ' + c}); log('Rejected reconciliation ' + a.id); }
+  if (act === 'recall') { a.status = 'In Progress'; a.history.push({at: nowStamp(), who: me(), what: 'Recalled submission'}); }
+  if (act === 'reopen') { a.status = 'In Progress'; a.approvedBy = null; a.history.push({at: nowStamp(), who: me(), what: 'Reopened by Controller'}); log('Reopened reconciliation ' + a.id); }
+  save(); renderAll(); toast(a.id + ': ' + a.status);
+}
+function pullFromMatching() {
+  const a = acct('US01-1010');
+  a.items = a.items.filter(i => !i.fromMatch || (i.je && S.jes.find(j => j.id === i.je)));
+  const have = new Set(a.items.map(i => i.srcId));
+  let n = 0;
+  S.glt.filter(g => !g.match && !have.has(g.id)).forEach(g => { n++; a.items.push({id: uid('i'), type: 'Timing', desc: (g.amount < 0 ? 'Outstanding: ' : 'Deposit in transit: ') + g.desc, amount: g.amount, date: g.date, ref: g.ref, fromMatch: true, srcId: g.id}); });
+  S.bank.filter(b => !b.match && !have.has(b.id)).forEach(b => { n++; a.items.push({id: uid('i'), type: 'Adjustment', desc: 'Not recorded in GL: ' + b.desc, amount: r2(-b.amount), date: b.date, ref: b.ref, fromMatch: true, srcId: b.id, offset: b.offset}); });
+  S.matches.filter(m => m.variance && !have.has(m.id)).forEach(m => { n++; a.items.push({id: uid('i'), type: 'Adjustment', desc: 'Match variance (' + m.note + ')', amount: m.variance, date: m.date, ref: m.id, fromMatch: true, srcId: m.id, offset: 'US01-6200'}); });
+  touch(a, 'Generated ' + n + ' reconciling item(s) from unmatched transactions');
+  toast(n + ' item(s) generated from matching');
+}
+
+/* ---------- transaction matching ---------- */
+function vMatching() {
+  const fil = x => ui.mf === 'all' || (ui.mf === 'unmatched' ? !x.match : !!x.match);
+  const B = S.bank.filter(fil).sort((x, y) => x.date.localeCompare(y.date)), G = S.glt.filter(fil).sort((x, y) => x.date.localeCompare(y.date));
+  const sb = S.bank.filter(b => ui.selB.has(b.id)), sg = S.glt.filter(g => ui.selG.has(g.id));
+  const tb = sum(sb, x => x.amount), tg = sum(sg, x => x.amount), diff = r2(tg - tb);
+  const row = (x, side) => `<tr class="${(side === 'b' ? ui.selB : ui.selG).has(x.id) ? 'sel' : ''}">
+    <td>${x.match ? `<span class="chip" title="Matched group">${x.match}</span>` : `<input type="checkbox" data-side="${side}" data-id="${x.id}" ${(side === 'b' ? ui.selB : ui.selG).has(x.id) ? 'checked' : ''} onchange="mSel('${side}','${x.id}',this.checked)">`}</td>
+    <td>${shortDate(x.date)}</td><td>${esc(x.desc)}</td><td class="small mute">${esc(x.ref)}</td><td class="n ${x.amount < 0 ? 'neg' : ''}">${fmt(x.amount)}</td></tr>`;
+  const ub = S.bank.filter(b => !b.match), ug = S.glt.filter(g => !g.match);
+  const groups = S.matches.slice().reverse().map(m => {
+    const bs = S.bank.filter(b => b.match === m.id), gs = S.glt.filter(g => g.match === m.id);
+    return `<tr><td><span class="chip">${m.id}</span></td><td>${esc(m.rule)}</td><td>${gs.length}:${bs.length}</td><td class="n">${fmt(sum(gs, x => x.amount))}</td><td class="n">${fmt(sum(bs, x => x.amount))}</td><td class="n ${m.variance ? 'flag' : ''}">${fmt(m.variance)}</td><td class="small">${m.by === 'system' ? 'System' : initials(m.by)} ${m.at}</td><td>${S.locked ? '' : `<button class="link" onclick="unmatch('${m.id}')">Unmatch</button>`}</td></tr>`;
+  }).join('');
+  return `<h2>Transaction Matching - US01-1010 Cash Operating (Chase x4471)</h2>
+  <div class="kpis" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi"><div class="l">Bank txns unmatched</div><div class="v">${ub.length}<span class="mute small"> / ${S.bank.length}</span></div><div class="s">${fmt(sum(ub, x => x.amount), false)}</div></div>
+    <div class="kpi"><div class="l">GL txns unmatched</div><div class="v">${ug.length}<span class="mute small"> / ${S.glt.length}</span></div><div class="s">${fmt(sum(ug, x => x.amount), false)}</div></div>
+    <div class="kpi"><div class="l">Match rate</div><div class="v">${Math.round((S.bank.length - ub.length + S.glt.length - ug.length) / (S.bank.length + S.glt.length) * 100)}%</div><div class="s">${S.matches.length} match groups</div></div>
+    <div class="kpi"><div class="l">Bank stmt ending bal.</div><div class="v" style="font-size:17px">${fmt(acct('US01-1010').support, false)}</div><div class="s">GL: ${fmt(acct('US01-1010').gl, false)}</div></div>
+    <div class="kpi"><div class="l">Recon unexplained</div><div class="v" style="font-size:17px">${fmt(unexplained(acct('US01-1010')), false)}</div><div class="s"><button class="link" onclick="go('recons','US01-1010')">open reconciliation</button></div></div>
+  </div>
+  <div class="panel"><div class="toolbar">
+    <select id="mfSel" onchange="ui.mf=this.value;renderAll()">${['unmatched', 'matched', 'all'].map(v => `<option ${ui.mf === v ? 'selected' : ''} value="${v}">${v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select>
+    <button class="btn" id="autoMatchBtn" onclick="autoMatch()" ${S.locked ? 'disabled' : ''}>Run auto-match rules</button>
+    <button class="btn sec" onclick="importBankModal()" ${S.locked ? 'disabled' : ''}>Import bank lines (CSV)</button>
+    <div class="sp"></div>
+    <span id="selInfo">Selected GL <b>${fmt(tg, false)}</b> (${sg.length}) vs Bank <b>${fmt(tb, false)}</b> (${sb.length}) &nbsp; Difference <b class="${diff ? 'neg' : 'pos'}">${fmt(diff, false)}</b></span>
+    <button class="btn ok" id="manualMatchBtn" ${(!sb.length || !sg.length) || Math.abs(diff) > 50 || S.locked ? 'disabled' : ''} onclick="manualMatch()">${diff && Math.abs(diff) <= 50 ? 'Match with variance' : 'Match selected'}</button>
+    <button class="btn sec" onclick="ui.selB.clear();ui.selG.clear();renderAll()">Clear</button>
+  </div>
+  <div class="split">
+    <div><h3>General ledger (${G.length})</h3><div class="scroll"><table id="glTbl"><tr><th></th><th>Date</th><th>Description</th><th>Ref</th><th class="n">Amount</th></tr>${G.map(x => row(x, 'g')).join('')}</table></div></div>
+    <div><h3>Bank statement (${B.length})</h3><div class="scroll"><table id="bankTbl"><tr><th></th><th>Date</th><th>Description</th><th>Ref</th><th class="n">Amount</th></tr>${B.map(x => row(x, 'b')).join('')}</table></div></div>
+  </div>
+  <div class="small mute" style="margin-top:6px">Rules, in order: (1) exact reference + amount; (2) amount + date within 3 days (unique candidate only); (3) many-to-one: a bank deposit equal to the sum of GL receipts dated within 1 day prior (lockbox/batch deposits). Manual matches allow up to $50.00 variance, which flows to the reconciliation as an adjustment item.</div>
+  </div>
+  <div class="panel"><h3>Match groups (${S.matches.length})</h3><div class="scroll" style="max-height:260px"><table><tr><th>ID</th><th>Rule</th><th>GL:Bank</th><th class="n">GL</th><th class="n">Bank</th><th class="n">Variance</th><th>By</th><th></th></tr>${groups}</table></div></div>`;
+}
+function mSel(side, id, on) { const s = side === 'b' ? ui.selB : ui.selG; on ? s.add(id) : s.delete(id); renderAll(); }
+function newMatch(rule, gs, bs, variance = 0, note = '') {
+  const id = 'M' + (S.matches.reduce((m, x) => Math.max(m, +x.id.slice(1)), 0) + 1);
+  gs.forEach(g => g.match = id); bs.forEach(b => b.match = id);
+  S.matches.push({id, rule, by: me(), at: nowStamp(), variance: r2(variance), note, date: bs.concat(gs).map(x => x.date).sort().pop()});
+  return id;
+}
+function autoMatch() {
+  let c1 = 0, c2 = 0, c3 = 0;
+  const ub = () => S.bank.filter(b => !b.match), ug = () => S.glt.filter(g => !g.match);
+  // rule 1: ref + amount
+  for (const b of ub()) { if (!b.ref) continue; const g = ug().find(g => g.ref === b.ref && r2(g.amount) === r2(b.amount)); if (g) { newMatch('Exact: Ref + Amount', [g], [b]); c1++; } }
+  // rule 2: amount + date window, unique
+  for (const b of ub()) {
+    const cands = ug().filter(g => r2(g.amount) === r2(b.amount) && Math.abs(daysBetween(g.date, b.date)) <= 3);
+    const rivals = ub().filter(x => x !== b && r2(x.amount) === r2(b.amount));
+    if (cands.length === 1 && !rivals.length) { newMatch('Amount + Date (±3d)', cands, [b]); c2++; }
+  }
+  // rule 3: many-to-one deposits (subset of GL receipts within 0-1 day before the bank date, same sign)
+  for (const b of ub()) {
+    const pool = ug().filter(g => Math.sign(g.amount) === Math.sign(b.amount) && daysBetween(g.date, b.date) >= 0 && daysBetween(g.date, b.date) <= 1).slice(0, 12);
+    const found = subsetSum(pool, b.amount);
+    if (found && found.length > 1) { newMatch('Many-to-one (batch deposit)', found, [b]); c3++; }
+  }
+  const tot = c1 + c2 + c3;
+  log(`Auto-match on US01-1010: ${tot} new match(es) [ref+amt ${c1}, amt+date ${c2}, many-to-one ${c3}]`);
+  ui.selB.clear(); ui.selG.clear(); save(); renderAll();
+  toast(`Auto-match: ${tot} new matches (Ref+Amt ${c1}, Amt+Date ${c2}, Many-to-one ${c3})`);
+}
+function subsetSum(pool, target) {
+  const t = Math.round(target * 100), a = pool.map(x => Math.round(x.amount * 100));
+  for (let mask = 1; mask < (1 << a.length); mask++) { let s = 0; for (let i = 0; i < a.length; i++) if (mask & (1 << i)) s += a[i]; if (s === t) return pool.filter((_, i) => mask & (1 << i)); }
+  return null;
+}
+function manualMatch() {
+  const bs = S.bank.filter(b => ui.selB.has(b.id)), gs = S.glt.filter(g => ui.selG.has(g.id));
+  const v = r2(sum(gs, x => x.amount) - sum(bs, x => x.amount));
+  let note = '';
+  if (v) { note = prompt(`Difference of ${fmt(v, false)}. Explain the variance (e.g. wire fee netted by bank):`, 'Bank wire fee netted from payment'); if (!note) return; }
+  const id = newMatch(v ? 'Manual (with variance)' : 'Manual', gs, bs, v, note);
+  log(`Manual match ${id} on US01-1010 (${gs.length} GL : ${bs.length} bank${v ? ', variance ' + fmt(v, false) : ''})`);
+  ui.selB.clear(); ui.selG.clear(); save(); renderAll(); toast('Matched as ' + id);
+}
+function unmatch(id) {
+  S.bank.forEach(b => { if (b.match === id) b.match = null; }); S.glt.forEach(g => { if (g.match === id) g.match = null; });
+  S.matches = S.matches.filter(m => m.id !== id); log('Unmatched group ' + id); save(); renderAll();
+}
+function importBankModal() {
+  modal(`<h3>Import bank statement lines</h3><div class="small mute">Paste CSV: date (YYYY-MM-DD), description, amount, reference (optional). Header row optional.</div>
+  <textarea id="csvIn" rows="8" style="margin-top:8px">date,description,amount,ref\n2026-11-30,WIRE IN ADATUM CORP,18250.00,\n2026-11-30,ZELLE FEE,-15.00,</textarea>
+  <div id="csvErr" class="err"></div><div style="margin-top:10px;text-align:right"><button class="btn sec" onclick="closeModal()">Cancel</button> <button class="btn" onclick="doImport()">Import</button></div>`);
+}
+function doImport() {
+  const lines = $('#csvIn').value.trim().split(/\r?\n/).filter(Boolean); let added = 0; const errs = [];
+  lines.forEach((ln, k) => {
+    const c = ln.split(',').map(s => s.trim()); if (k === 0 && /date/i.test(c[0])) return;
+    const amt = parseFloat(c[2]); if (!/^\d{4}-\d{2}-\d{2}$/.test(c[0]) || isNaN(amt)) { errs.push('Line ' + (k + 1) + ': invalid date or amount'); return; }
+    S.bank.push({id: uid('b'), date: c[0], desc: c[1] || '', amount: r2(amt), ref: c[3] || '', match: null, imported: true}); added++;
+  });
+  if (errs.length) { $('#csvErr').innerHTML = errs.map(esc).join('<br>'); if (!added) return; }
+  log('Imported ' + added + ' bank line(s) to US01-1010'); save(); closeModal(); renderAll(); toast(added + ' bank line(s) imported' + (errs.length ? ', ' + errs.length + ' skipped' : ''));
+}
+
+/* ---------- journal entries ---------- */
+function vJEs() {
+  const rows = S.jes.slice().reverse().map(j => `<tr class="click ${ui.jeSel === j.id ? 'sel' : ''}" onclick="ui.jeSel='${j.id}';renderAll()"><td><b>${j.id}</b></td><td>${esc(j.desc)}</td><td>${esc(j.source || '')}</td><td>${initials(j.preparer)}</td><td>${initials(j.approver)}</td><td class="n">${fmt(sum(j.lines, l => l.dr))}</td><td>${tbadge({'Posted': 'Complete', 'Pending Approval': 'Pending Approval', 'Draft': 'Open'}[j.status]).replace(/>(Complete|Open)</, '>' + j.status + '<')}</td></tr>`).join('');
+  const j = S.jes.find(x => x.id === ui.jeSel);
+  let det = '<div class="mute">Select a journal entry.</div>';
+  if (j) {
+    const dr = sum(j.lines, l => l.dr), cr = sum(j.lines, l => l.cr), editable = j.status === 'Draft' && (j.preparer === me() || isController()) && !S.locked;
+    let act = '';
+    if (!S.locked) {
+      if (j.status === 'Draft' && j.preparer === me()) act = `<button class="btn" id="jeSubmit" ${dr !== cr || !dr ? 'disabled' : ''} onclick="jeAct('${j.id}','submit')">Submit for approval</button> <button class="btn sec" onclick="jeAct('${j.id}','delete')">Delete draft</button>`;
+      if (j.status === 'Pending Approval') {
+        if (j.preparer === me()) act = '<span class="small neg">Segregation of duties: you cannot approve your own entry.</span>';
+        else if (j.approver === me() || isController()) act = `<button class="btn ok" id="jeApprove" onclick="jeAct('${j.id}','approve')">Approve &amp; post</button> <button class="btn bad" onclick="jeAct('${j.id}','reject')">Reject</button>`;
+      }
+    }
+    det = `<h3>${j.id} - ${esc(j.desc)} <span class="badge b-gray">${j.status}</span></h3>
+      <div class="small mute">Effective ${j.date} - Source: ${esc(j.source || 'Manual')} - Preparer ${uname(j.preparer)} - Approver ${uname(j.approver)}</div>
+      <table style="margin-top:8px"><tr><th>Account</th><th>Memo</th><th class="n">Debit</th><th class="n">Credit</th>${editable ? '<th></th>' : ''}</tr>
+      ${j.lines.map((l, k) => editable ? `<tr><td><select onchange="jeLine('${j.id}',${k},'acct',this.value)">${S.accts.map(a => `<option value="${a.id}" ${a.id === l.acct ? 'selected' : ''}>${a.id} ${esc(a.name)}</option>`).join('')}</select></td>
+        <td><input value="${esc(l.memo || '')}" onchange="jeLine('${j.id}',${k},'memo',this.value)"></td><td class="n"><input style="width:100px;text-align:right" value="${l.dr || ''}" onchange="jeLine('${j.id}',${k},'dr',this.value)"></td><td class="n"><input style="width:100px;text-align:right" value="${l.cr || ''}" onchange="jeLine('${j.id}',${k},'cr',this.value)"></td><td><button class="link" onclick="jeLine('${j.id}',${k},'del')">&#10005;</button></td></tr>`
+        : `<tr><td>${l.acct} ${esc((acct(l.acct) || {}).name)}</td><td>${esc(l.memo || '')}</td><td class="n">${fmt(l.dr)}</td><td class="n">${fmt(l.cr)}</td></tr>`).join('')}
+      <tr><td colspan="2"><b>Totals</b> ${editable ? `<button class="link" onclick="jeLine('${j.id}',-1,'add')">+ line</button>` : ''}</td><td class="n"><b>${fmt(dr)}</b></td><td class="n"><b>${fmt(cr)}</b></td>${editable ? '<td></td>' : ''}</tr></table>
+      ${dr !== cr ? `<div class="err">Out of balance by ${fmt(dr - cr, false)}</div>` : ''}
+      <div style="margin-top:10px">${act}</div>
+      <h3 style="margin-top:14px">History</h3>${(j.history || []).map(h => `<div class="small"><span class="mute">${h.at}</span> <b>${esc(uname(h.who))}</b>: ${esc(h.what)}</div>`).join('')}`;
+  }
+  return `<h2>Journal Entries</h2><div class="cols">
+    <div class="panel"><div class="toolbar"><div class="sp"></div><button class="btn" onclick="newJE()" ${S.locked ? 'disabled' : ''}>+ New journal entry</button></div>
+      <table id="jeTbl"><tr><th>ID</th><th>Description</th><th>Source</th><th>Prep</th><th>Appr</th><th class="n">Amount</th><th>Status</th></tr>${rows}</table></div>
+    <div class="panel" id="jeDetail">${det}</div></div>`;
+}
+function nextJEId() { return 'JE-11-' + String(S.jeSeq++).padStart(3, '0'); }
+function newJE(lines, desc, source, link) {
+  const approver = me() === 'skim' ? 'dpatel' : 'skim';
+  const j = {id: nextJEId(), desc: desc || 'New manual entry', date: PERIOD_END, preparer: me(), approver, status: 'Draft', source: source || 'Manual', lines: lines || [{acct: 'US01-6900', dr: 0, cr: 0, memo: ''}, {acct: 'US01-2100', dr: 0, cr: 0, memo: ''}], history: [{at: nowStamp(), who: me(), what: 'Created draft'}], link};
+  if (!desc) { const d = prompt('Journal entry description:', 'Manual adjustment'); if (!d) return; j.desc = d; }
+  S.jes.push(j); ui.jeSel = j.id; log('Created journal entry ' + j.id); save(); go('jes'); return j;
+}
+function jeFromItem(aid, iid) {
+  const a = acct(aid), i = a.items.find(x => x.id === iid);
+  const off = i.offset || (a.type === 'Asset' ? 'US01-6900' : 'US01-6900');
+  const amt = Math.abs(i.amount);
+  // Item amount X is included in GL but not support: GL must change by -X
+  const l1 = i.amount > 0 ? {acct: a.id, dr: 0, cr: amt, memo: i.desc} : {acct: a.id, dr: amt, cr: 0, memo: i.desc};
+  const l2 = i.amount > 0 ? {acct: off, dr: amt, cr: 0, memo: i.desc} : {acct: off, dr: 0, cr: amt, memo: i.desc};
+  const j = {id: nextJEId(), desc: 'Recon adj ' + a.id + ': ' + i.desc.slice(0, 60), date: PERIOD_END, preparer: me(), approver: me() === 'skim' ? 'dpatel' : 'skim', status: 'Draft', source: 'Recon ' + a.id, lines: [l1, l2], history: [{at: nowStamp(), who: me(), what: 'Created from reconciling item on ' + a.id}], link: {acct: a.id, item: i.id}};
+  S.jes.push(j); i.je = j.id; a.history.push({at: nowStamp(), who: me(), what: 'Created ' + j.id + ' for adjustment item'});
+  log('Created ' + j.id + ' from reconciliation ' + a.id); ui.jeSel = j.id; save(); go('jes'); toast(j.id + ' drafted - review offset account and submit');
+}
+function jeLine(id, k, f, v) {
+  const j = S.jes.find(x => x.id === id);
+  if (f === 'add') j.lines.push({acct: 'US01-6900', dr: 0, cr: 0, memo: ''});
+  else if (f === 'del') j.lines.splice(k, 1);
+  else if (f === 'dr' || f === 'cr') { const n = r2(parseFloat(String(v).replace(/,/g, '')) || 0); j.lines[k][f] = n; if (n) j.lines[k][f === 'dr' ? 'cr' : 'dr'] = 0; }
+  else j.lines[k][f] = v;
+  save(); renderAll();
+}
+function jeAct(id, act) {
+  const j = S.jes.find(x => x.id === id);
+  if (act === 'submit') { j.status = 'Pending Approval'; j.history.push({at: nowStamp(), who: me(), what: 'Submitted for approval'}); }
+  if (act === 'delete') { S.jes = S.jes.filter(x => x !== j); if (j.link) { const i = acct(j.link.acct).items.find(x => x.id === j.link.item); if (i) delete i.je; } ui.jeSel = null; log('Deleted draft ' + id); save(); return renderAll(); }
+  if (act === 'reject') { const c = prompt('Reason for rejection:'); if (!c) return; j.status = 'Draft'; j.history.push({at: nowStamp(), who: me(), what: 'Rejected: ' + c}); }
+  if (act === 'approve') {
+    if (j.preparer === me()) return alert('Segregation of duties');
+    j.lines.forEach(l => { const a = acct(l.acct); a.gl = r2(a.gl + (l.dr || 0) - (l.cr || 0)); });
+    j.status = 'Posted'; j.history.push({at: nowStamp(), who: me(), what: 'Approved & posted to GL'});
+    if (j.link) { // clear the reconciling item that this JE resolves
+      const a = acct(j.link.acct), i = a.items.find(x => x.id === j.link.item);
+      if (i) { a.items = a.items.filter(x => x !== i); a.history.push({at: nowStamp(), who: me(), what: `${j.id} posted; GL updated to ${fmt(a.gl, false)} and adjustment item cleared`}); }
+      // cash: the posted JE creates a GL cash transaction which is matched to the originating bank line / variance
+      if (i && i.fromMatch && a.id === 'US01-1010') {
+        const line = j.lines.find(l => l.acct === a.id), amt = r2((line.dr || 0) - (line.cr || 0));
+        const g = {id: uid('g'), date: j.date, desc: j.id + ' - ' + j.desc, ref: j.id, amount: amt, match: null};
+        S.glt.push(g);
+        const b = S.bank.find(x => x.id === i.srcId), m = S.matches.find(x => x.id === i.srcId);
+        if (b && !b.match) newMatch('JE-generated (' + j.id + ')', [g], [b]);
+        else if (m) { g.match = m.id; m.variance = r2(m.variance + amt); m.note += ' - cleared by ' + j.id; }
+      }
+    }
+    // any other recon touched by the posting: if it was certified, flag it
+    j.lines.forEach(l => { const a = acct(l.acct); if (a.recon && DONE(a.status) && !(j.link && j.link.acct === a.id)) { a.status = 'In Progress'; a.history.push({at: nowStamp(), who: 'system', what: `Certification removed: GL balance changed by posting ${j.id}`}); } else if (a.recon) a.history.push({at: nowStamp(), who: 'system', what: `GL balance updated by ${j.id}`}); });
+  }
+  log(`Journal entry ${id}: ${act}`); save(); renderAll(); toast(id + ' ' + j.status);
+}
+
+/* ---------- flux ---------- */
+const FLUX = {abs: 25000, pct: 10};
+function fluxNeeds(a) { const d = a.gl - a.prior; return Math.abs(d) >= FLUX.abs && (a.prior === 0 || Math.abs(d / a.prior * 100) >= FLUX.pct); }
+function vFlux() {
+  const all = S.accts.slice().sort((x, y) => (x.ent + x.num).localeCompare(y.ent + y.num));
+  const need = all.filter(fluxNeeds), done = need.filter(a => a.flux.trim()).length;
+  const rows = all.map(a => {
+    const d = r2(a.gl - a.prior), p = a.prior ? d / Math.abs(a.prior) * 100 : (a.gl ? 100 : 0), nd = fluxNeeds(a);
+    const w = Math.min(100, Math.abs(p));
+    return `<tr><td>${a.ent}</td><td>${a.num}</td><td>${esc(a.name)} ${a.recon ? '' : '<span class="chip">P&amp;L</span>'}</td><td class="n">${fmt(a.prior)}</td><td class="n">${fmt(a.gl)}</td><td class="n ${nd ? 'flag' : ''}">${fmt(d)}</td>
+      <td class="n">${p.toFixed(1)}%</td><td style="width:90px"><div style="height:8px;background:var(--graybg);position:relative"><div style="position:absolute;${d < 0 ? 'right:50%' : 'left:50%'};width:${w / 2}%;height:8px;background:${d < 0 ? '#d9695b' : '#2e9e6a'}"></div></div></td>
+      <td>${nd ? (S.locked ? esc(a.flux) : `<input data-flux="${a.id}" style="width:100%" placeholder="Explanation required" value="${esc(a.flux)}" onchange="setFlux('${a.id}',this.value)">`) : `<span class="mute small">${esc(a.flux) || 'below threshold'}</span>`}</td>
+      <td>${nd ? (a.flux.trim() ? '<span class="badge b-ok">Explained</span>' : '<span class="badge b-bad">Required</span>') : ''}</td></tr>`;
+  }).join('');
+  return `<h2>Flux Analysis - ${PERIOD} vs Oct 2026</h2>
+  <div class="panel"><div class="toolbar"><span>Explanation required when |change| &ge; ${fmt(FLUX.abs, false)} <b>and</b> &ge; ${FLUX.pct}%.</span><div class="sp"></div>
+  <span>${done}/${need.length} required explanations complete</span><div style="width:180px" class="bar"><div style="width:${need.length ? done / need.length * 100 : 100}%;background:#2e9e6a"></div></div></div>
+  <table id="fluxTbl"><tr><th>Ent</th><th>Acct</th><th>Name</th><th class="n">Oct 2026</th><th class="n">Nov 2026</th><th class="n">Change</th><th class="n">%</th><th></th><th style="width:30%">Explanation</th><th></th></tr>${rows}</table></div>`;
+}
+function setFlux(id, v) { const a = acct(id); a.flux = v; log('Flux explanation updated for ' + id); save(); renderAll(); }
+
+/* ---------- audit ---------- */
+function vAudit() {
+  return `<h2>Audit Trail</h2><div class="panel"><div class="toolbar"><span class="mute">${S.audit.length} events - immutable log of workflow actions across reconciliations, tasks, matching and journals.</span><div class="sp"></div><button class="btn sec" onclick="downloadCSV('audit_trail.csv',[['Timestamp','User','Event']].concat(S.audit.map(e=>[e.at,uname(e.who),e.what])))">Export CSV</button></div>
+  <table id="auditTbl"><tr><th style="width:150px">Timestamp</th><th style="width:160px">User</th><th>Event</th></tr>${S.audit.map(e => `<tr><td class="small">${e.at}</td><td>${esc(e.who === 'system' ? 'System' : uname(e.who))}</td><td>${esc(e.what)}</td></tr>`).join('')}</table></div>`;
+}
+
+/* ---------- modal ---------- */
+function modal(html) { $('#modalRoot').innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
+function closeModal() { $('#modalRoot').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+renderAll();
+</script>
+</body>
+</html>

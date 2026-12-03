@@ -9,7 +9,3 @@ Thumbs.db
 # Python caches
 __pycache__/
 *.pyc
-
-
-
-# Python bytecode

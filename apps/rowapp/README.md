@@ -1,6 +1,6 @@
 # rowapp: apps made of rows (first passes)
 
-**Status: a draft experiment, 3 December 2026.** One generic engine plus six apps, each defined by about 50 lines of CSV. Every app uses invented sample data. Nothing here has had real users, more than one person editing at once, or production volume. Two fresh-context checks are owed before anyone calls it done: an engine review (started) and a second plain-prompt baseline (not started).
+**Status: a draft experiment, 3 December 2026.** One generic engine plus six apps, each defined by about 50 lines of CSV. Every app uses invented sample data. Nothing here has had real users, more than one person editing at once, or production volume. A fresh-context engine review found eight problems, including a way past the transition gate and a script-injection hole. All eight are fixed and each now has a test (see below). A second plain-prompt baseline is still owed before anyone calls this done.
 
 **The question.** Will asked which apps would mostly stop needing code if you built them on the DERPYBase architecture. The test he set: give each category a quick first pass. If that pass gets disproportionately far compared with a plain "make an app like this" prompt, the category becomes a real target.
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | [`rowapp.py`](rowapp.py) | 322 lines | Builds an app from a pack folder. It stages every batch through the [reference kernel](../../kernel/README.md), which provides one door, the dictionary as the gate, holds, replace-and-archive and two clocks. It adds one gate of its own: a state change must match a row in `rules.csv`, and that row's `requires` must hold, or the change is held as `HOLD-TRANSITION`. It then writes one self-contained page. |
 | [`shell.html`](shell.html) | 280 lines | The one generic page every app uses. It has these view kinds: board, table, tree, timeline, bars and trend. It also has a detail drawer showing each value's source, origin, approval and history, an as-of clock over recorded time, a held queue, the dictionary and the gate receipts. "Propose a change" (or dragging a card) runs the same gate in the browser. |
-| [`test_rowapp.py`](test_rowapp.py) | 113 lines | Builds every pack and checks each planted bad change is held for its own reason. It checks that the browser and Python agree on every computed value (1,290 values across six packs), that the page's gate holds bad proposals, and that the expression language refuses anything outside its whitelist. |
+| [`test_rowapp.py`](test_rowapp.py) | 81 checks | Builds every pack. It checks that each planted bad change is held for its own reason, and that nothing else is held. It checks that the browser and Python agree on every computed value (1,290 across six packs) and on 15 deliberately tricky expressions, and that the page's gate agrees with the kernel on types, blanks, domains and transitions. Adversarial packs show that a ruled change can't lean on a value the kernel holds, and that pack text can't inject script or stop the page. A page that won't run is a failure, never a skip. |
 | `packs/<app>/` | about 50 lines of CSV each | `app.csv`, `dictionary.csv`, `rules.csv`, `computed.csv` and `views.csv`. That's the whole app. `make_sample.py` and `rows.csv` are invented sample data, not app code. |
 
 ```
@@ -28,6 +28,14 @@ python apps/rowapp/test_rowapp.py                               # all packs; bro
 | [finance-close](packs/finance-close) | BlackLine | 52 lines | Segregation of duties: the preparer can't review, the approver must be a third person, and whoever drafts a journal can't post it. Balances must tie or the difference must be explained. A late bank statement restates a balance after sign-off, and the clock shows both versions. |
 | [prior-auth](packs/prior-auth) | Utilization management tools | 51 lines | Only a physician reviewer can deny. An approval must record its units. An AI criteria checker's suggestions stay *proposed* and never decide. Expedited (72 hours) and standard (7 days) clocks are modelled on the US federal timeframes; check current rules before relying on them. |
 | [data-catalog](packs/data-catalog) | Collibra, Alation | 43 lines | Certification needs an owner, a description and a sensitivity class. Lineage and glossary come from link rows. AI-drafted column descriptions stay proposed. Two scanners disagreeing about a column type are held. |
+
+**The fresh review** (an agent with no other context) found and reproduced these, now fixed and tested:
+- A ruled change could rely on a value the kernel then held. For example, a deal closed as lost while its reason was held for being outside the domain. The transition gate now predicts the kernel's holds and holds the rest of that source's change with them.
+- A views.csv value could inject script into the page, and a data value such as `<!--<script>` could stop the page from running. All of `<` is now escaped in the embedded store.
+- The browser and Python disagreed on chained comparisons, number parsing, impossible dates and number formatting. The browser's gate also disagreed with the kernel's type checks. Both now follow the kernel.
+- The tests reported a broken page as a skip. That's now a failure.
+
+A known limit: in the browser's gate, `since()` and computed fields use the state before the proposed change.
 
 **Building the passes found three real design questions** (all fixed in the engine or noted):
 - One batch is one recorded moment. A ticket opened and assigned in the same load is held as a conflict, so arrivals and updates need separate batches.

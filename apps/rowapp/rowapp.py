@@ -145,8 +145,9 @@ def call(f, a, e, c):
         return days(a[0], a[1])
     if f == "hours":
         return hours(a[0], a[1])
-    if f == "concat":
-        return "".join(str(x) for x in a)
+    if f == "concat":   # formatted as the browser does: 2.0 -> "2", True -> "true"
+        return "".join("true" if x is True else "false" if x is False else
+                       str(int(x)) if isinstance(x, float) and x.is_integer() else str(x) for x in a)
     if f == "get":
         return c["ents"].get(a[0], {}).get(a[1], "")
     if f == "since":
@@ -191,42 +192,69 @@ def state(conn, at=None):
     return ents, incoming, outgoing
 
 
-def transition_gate(conn, staged, rules, today, domains=None):
+def kernel_would_hold(staged, terms):
+    """Predict which staged rows the kernel's gate will hold (blank with no meaning, code outside its domain, sources
+    disagreeing about one key in the batch), so the transition gate never relies on a value that won't be stored."""
+    vals = {}
+    for r in staged:
+        vals.setdefault((r["entity"], r["attr"], r["valid_from"]), set()).add(r["value"])
+    out = set()
+    for r in staged:
+        t = terms.get(r["attr"], {})
+        v = r["value"]
+        if r["entity"].startswith("edge:"):
+            continue
+        if len(vals[(r["entity"], r["attr"], r["valid_from"])]) > 1:
+            out.add(r["source_row"])
+        elif (v is None or v.strip() == "") and not t.get("blank_meaning"):
+            out.add(r["source_row"])
+        elif v and v.strip() and t.get("type") == "code" and t.get("allowed") and \
+                v not in [a.strip() for a in t["allowed"].split("|")]:
+            out.add(r["source_row"])
+    return out
+
+
+def transition_gate(conn, staged, rules, today, terms=None):
     """The engine's own gate: a change to a ruled attribute must match a rules.csv row, and that row's `requires`
-    must hold on the entity as it would be after the batch. Returns (rows to stage, holds)."""
+    must hold on the entity as it would be after the batch, counting only rows that will actually be stored.
+    One source's change to one entity is one unit: if any part of it is held (here or by the kernel), the rest waits.
+    Returns (rows to stage, holds)."""
+    terms = terms or {}
     ruled = {r["attr"] for r in rules}
-    if not ruled:
-        return staged, []
+    kheld = kernel_would_hold(staged, terms)
     ents, incoming, outgoing = state(conn)
     after = {}
     for r in staged:
+        if r["source_row"] in kheld:
+            continue
         e = after.setdefault(r["entity"], dict(ents.get(r["entity"], {"id": r["entity"], "_since": {}})))
         e[r["attr"]] = r["value"]
         e["_since"] = dict(e.get("_since", {}), **{r["attr"]: r["learned_at"]})
     ctx = {"today": today, "ents": {**ents, **after}, "incoming": incoming, "outgoing": outgoing}
     keep, held = [], []
     for r in staged:
-        if r["attr"] not in ruled or r["entity"] not in ents or r["attr"] not in ents[r["entity"]]:
-            keep.append(r)   # first values are not transitions
+        if r["source_row"] in kheld or r["attr"] not in ruled or r["entity"] not in ents \
+                or r["attr"] not in ents[r["entity"]]:
+            keep.append(r)   # the kernel holds it with its own code, or it isn't a transition (first values aren't)
             continue
         old = ents[r["entity"]][r["attr"]]
-        if old == r["value"] or (domains and domains.get(r["attr"]) and r["value"] not in domains[r["attr"]]):
-            # unchanged, or outside the declared domain: the kernel's own gate holds that (HOLD-UNKNOWN-CODE)
+        if old == r["value"]:
             keep.append(r)
             continue
         match = [x for x in rules if x["attr"] == r["attr"] and x["from"] in (old, "*") and x["to"] in (r["value"], "*")]
         if not match:
             held.append((r, "no rule allows %s from %r to %r" % (r["attr"], old, r["value"])))
             continue
-        failing = [x for x in match if x["requires"] and not Expr(x["requires"])(after[r["entity"]], ctx)]
+        failing = [x for x in match if x["requires"] and not Expr(x["requires"])(after.get(r["entity"], {}), ctx)]
         if len(failing) == len(match):
             held.append((r, failing[0]["message"] or "requires %s" % failing[0]["requires"]))
             continue
         keep.append(r)
-    # one source's change to one entity is one unit: if any part of it is held, the rest of it waits too
-    # (rows from other sources about the same entity are separate changes and go ahead)
     blocked = {(r["entity"], r["source"]): why for r, why in held}
-    for r in [r for r in keep if (r["entity"], r["source"]) in blocked]:
+    for r in staged:
+        if r["source_row"] in kheld:
+            blocked.setdefault((r["entity"], r["source"]), "part of this change is held at the gate (%s)" % r["attr"])
+    for r in [r for r in keep if (r["entity"], r["source"]) in blocked and r["source_row"] not in kheld]:
         keep.remove(r)
         held.append((r, "waits with this entity's held change: " + blocked[(r["entity"], r["source"])]))
     return keep, held
@@ -260,7 +288,7 @@ def build(pack):
     k.stage(conn, "dictionary", terms)
     k.admit(conn, "dictionary", first, POLICY)
 
-    domains = {d["attr"]: [x.strip() for x in d["allowed"].split("|")] for d in dictionary if d.get("allowed")}
+    terms_by_attr = {d["attr"]: d for d in dictionary}
     batches, order = {}, []
     for i, r in enumerate(rows):
         if r["batch"] not in batches:
@@ -271,7 +299,9 @@ def build(pack):
     for b in order:
         staged = batches[b]
         learned = staged[0]["learned_at"]
-        keep, held = transition_gate(conn, staged, rules, today, domains)
+        if len({r["learned_at"] for r in staged}) > 1:
+            raise SystemExit("batch %s has more than one learned_at; one batch is one recorded moment" % b)
+        keep, held = transition_gate(conn, staged, rules, today, terms_by_attr)
         for r, why in held:
             k._hold(conn, b, r["source_row"], r["entity"], r["attr"], r["value"],
                     (r["source"], r["origin"], r["valid_from"], None), "HOLD-TRANSITION", why, learned)
@@ -300,7 +330,7 @@ def build(pack):
 def write_page(pack, data):
     with open(os.path.join(HERE, "shell.html"), encoding="utf-8") as f:
         shell = f.read()
-    blob = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    blob = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")   # no data can open or close a tag
     page = shell.replace("/*DATA*/null", blob).replace("<title>rowapp</title>",
                                                        "<title>%s</title>" % data["app"].get("title", "rowapp")
                                                        .replace("&", "&amp;").replace("<", "&lt;"))

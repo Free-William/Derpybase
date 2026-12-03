@@ -2,7 +2,7 @@
 
 **A blend module.** A team keeps Tableau and keeps its database. DERPYBase connects to that database read-only, keeps the semantic layer as rows bound to it, and publishes Tableau data sources that query the database **live**, with DERPYBase's captions, meanings, caveats, value labels, measures, order, folders and drill paths in Tableau's data pane. When the database changes under the metadata, what depended on it is held, and a rename is proposed as a remap a person approves.
 
-**Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-02 in a Claude Code cloud container, not the team's sandbox. Roadmap and reasoning: [doc 19](../../docs/19-bi-modules.md). The files pass Tableau's own 2026.3 schema and `tools/bi-check/tableau_shape_check.py` but **haven't been opened in Tableau Desktop** yet; the kit for that is in the PR. Desktop-local until T6 (doc 19): a person opens and publishes the result.
+**Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-02 in a Claude Code cloud container, not the team's sandbox. Roadmap and reasoning: [doc 19](../../docs/19-bi-modules.md). The files pass Tableau's own 2026.3 schema and `tools/bi-check/tableau_shape_check.py`, and they **opened in Tableau Desktop 2026.2** on PostgreSQL 18.7 with every sheet's numbers matching to the cent, T1c included (BEAST-Claude, Habitat 480; what that run found is in [STATUS.md](../../STATUS.md)). Desktop-local until T6 (doc 19): a person opens and publishes the result.
 
 ![The blend in five scenes: cold start, the semantic layer we hold, the database changing, a person approving the remap, several facts in one data source](../../docs/images/bi-blend-metadata-on-your-database.gif)
 

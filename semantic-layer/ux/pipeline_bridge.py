@@ -598,6 +598,10 @@ def build_page(data):
     kit.append(studio_const(js, "S3ARM"))
     page = open(os.path.join(HERE, "pipeline_app.html"), encoding="utf-8").read()
     page = page.replace("/*STUDIO_CSS*/", css).replace("/*STUDIO_KIT*/", "\n".join(kit))
+    # Snap pieces: Studio's own snap.css and the shared kit (snap/kit.js), so Curate's choices snap like Build's fields.
+    rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
+    page = (page.replace("/*SNAPCSS*/", rd("snap", "snap.css")).replace("/*KITCSS*/", rd("snap", "kit.css"))
+            .replace("<script>/*KITJS*/</script>", "<script>" + rd("snap", "kit.js").replace("</script", "<\\/script") + "</script>"))
     page = page.replace("/*PIPELINE*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     open(os.path.join(HERE, "pipeline.html"), "w", encoding="utf-8").write(page)
 

@@ -559,7 +559,7 @@ function showReceipt(r) {
   const allMatch = r.tables.every(t => t.read_back_matches !== false);
   $('#receipts').insertAdjacentHTML('afterbegin', `<div class="receipt"><div class="rh"><b>${allMatch ? '✓ Read back: same totals' : '✗ Read-back mismatch'}</b><span class="sp"></span>
     ${r.rel ? `<a href="#" data-rev="${esc(r.rel)}">open folder</a>` : ''}</div>
-    <div style="padding:10px 12px;font-size:13px;border-top:1px solid var(--line2)">Saved on your computer in <code>${esc(r.folder)}</code>
+    <div style="padding:10px 12px;font-size:13px;border-top:1px solid var(--line2)">Saved on your computer in <code>${esc(r.folder)}</code>${r.latest ? `<div class="note">The newest copy is always at <code>${esc(r.latest)}</code>, so a file you reopen keeps the same place.</div>` : ''}
       <div class="outs" style="margin-top:8px">${(r.files || []).map(f => `<a class="btn" href="/work/${esc(r.rel)}/${encodeURIComponent(f)}" download>⬇ ${esc(f)}</a>`).join('')}</div></div><table>
     ${r.tables.map(t => `<tr><td><code>${esc(t.table)}</code></td><td>${t.rows} rows</td><td>${t.flagged_rows ? `<span class="tag held" title="Rows with a cell set aside; derpy_status says which">${t.flagged_rows} with a set-aside cell</span>` : ''}</td>
       <td class="${t.read_back_matches === false ? 'mismatch' : 'match'}">${t.read_back_matches === false ? 'mismatch' : t.read_back_matches ? 'matches' : 'n/a'}</td></tr>`).join('')}</table></div>`);

@@ -342,6 +342,8 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 
 body.wide .main{grid-template-columns:1fr}
 body.wide .left,body.wide .right{display:none}
+body.wide #fieldsbtn{display:none}
+#v-flow,#flowmount{min-width:0;max-width:100%;overflow:hidden}
 .distr{display:flex;align-items:flex-end;gap:1px;width:28px;height:14px;flex:none}
 .distr i{display:block;flex:1;background:#9c9ca8;border-radius:1px 1px 0 0}
 .vtog{border:0;background:none;color:var(--muted);font-size:10px;padding:0 2px;flex:none}
@@ -630,6 +632,7 @@ body.lens-custom #encs{display:flex}
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
+    <button data-tab="flow" title="A DotFlow viz on synthetic patient journeys (flex, draft)">Patient journeys</button>
     <a href="pipeline.html" title="The rest of the road in the same style: intake, gate, store, views and wiki" style="color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px">The whole road ↗</a>
   </nav>
   <div class="sp"></div>
@@ -783,6 +786,7 @@ body.lens-custom #encs{display:flex}
     <!-- BAR -->
     <div class="view" id="v-bar"><div class="barpage" id="barpage"></div></div>
     <div class="view" id="v-trip"><div class="barpage trip" id="trip"></div></div>
+    <div class="view" id="v-flow"><div id="flowmount"></div></div>
   </section>
 
   <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
@@ -2630,7 +2634,16 @@ function renderTrip(){
 }
 
 // ------------------------------------------------------------ events
-function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
+function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip' || t==='flow'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
+// ------------------------------------------------------------ flex: patient journeys, a DotFlow viz (DRAFT, synthetic data)
+// The engine (journeys/dotflow.js), its healthcare config (journeys/triage.js) and the data are embedded by embed.py.
+let FLOWV = null;
+function renderFlow(){
+  if (FLOWV || !window.DotFlow) return;
+  const el = document.getElementById('journeys');
+  if (!el || el.textContent.startsWith('/*')) { $('#flowmount').innerHTML = '<p style="padding:20px">Run journeys/make_journeys.py, then embed.py, to put the patient journeys in this page.</p>'; return; }
+  FLOWV = DotFlow.mount($('#flowmount'), TriageJourneys.config(JSON.parse(el.textContent)));
+}
 function renderAll(){
   renderTree(); renderWiki();
   if (state.tab==='build') renderBuild();
@@ -2639,6 +2652,7 @@ function renderAll(){
   if (state.tab==='bar') renderBarPage();
   if (state.tab==='dash') renderDash();
   if (state.tab==='trip') renderTrip();
+  if (state.tab==='flow') renderFlow();
 }
 function init(){
   $('#cutoff').innerHTML = Object.values(M.cutoffs).map(c => `<option value="${c.cutoff_id}"${c.cutoff_id===state.cutoff?' selected':''}>${c.cutoff_id} · ${c.as_of_utc.slice(0,10)}</option>`).join('');
@@ -2857,5 +2871,8 @@ function setupAutocomplete(){
 }
 init();
 </script>
+<script>/*DOTFLOW*/</script>
+<script>/*TRIAGE*/</script>
+<script id="journeys" type="application/json">/*JOURNEYS*/</script>
 </body>
 </html>

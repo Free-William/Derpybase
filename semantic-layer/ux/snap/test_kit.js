@@ -131,6 +131,25 @@ async function dragTo(p, from, to){
   await p.evaluate(() => BOARDS.reshape.replay());
   check('▶ Snap it together hands back the same board', JSON.stringify(await S('reshape')) === want);
 
+  // review fixes (code review on Sonnet, usability on Opus and Haiku)
+  await setS('reshape', {grain: ['g_claim'], asof: ['a_' + (await p.evaluate(() => D.reshape.learned.at(-1).slice(0, 10)))], cols: ['c_sex', 'c_svc_from']});
+  const cp = await p.evaluate(() => document.querySelector('#o-reshape .eq').innerText);
+  check('a member fact on every claim row is called a repeat, not a blank', /repeat/.test(cp) && !/blank/.test(cp), cp);
+  const ng = await p.evaluate(() => BOARDS.reshape.spec.fit('c_paid_total', 'cols', {grain: [], asof: [], cols: ['c_svc_from']}).fixes.map(f => f.label));
+  check('with no grain, the fixes offer only grains that fit every column', ng.join() === 'One row per claim version', ng);
+  const mf = await p.evaluate(() => { const st = {grain: ['g_claim'], asof: [], cols: ['c_svc_from']}; return BOARDS.reshape.spec.fit('g_member', 'grain', st).fixes.map(f => f.label); });
+  check('a coarser grain offers to keep the columns or swap for ones that fit, not only to delete', mf.length === 2 && /Keep the columns/.test(mf[0]) && /Swap/.test(mf[1]), mf);
+  await p.evaluate(() => { window.matchMedia = () => ({matches: false}); });
+  await setS('reshape', {grain: ['g_version'], asof: [], cols: ['c_paid_total', 'c_svc_from', 'c_payer']});
+  const tgt = JSON.stringify(await S('reshape'));
+  await p.click('#b-reshape .skit-replay'); await p.waitForTimeout(700);
+  await p.evaluate(() => { BOARDS.reshape.undo(); BOARDS.reshape.set({grain: [], asof: [], cols: []}); });
+  await p.waitForFunction(() => !BOARDS.reshape.busy, null, {timeout: 30000});
+  check('Undo and outside changes are ignored while a replay runs; the replay still ends on the same board', JSON.stringify(await S('reshape')) === tgt);
+  const hist = await p.evaluate(() => { const h = BOARDS.reshape.history.length; return [h, JSON.stringify(BOARDS.reshape.history[h - 1]) === JSON.stringify(BOARDS.reshape.state)]; });
+  check('a replay adds no undo step that does nothing', hist[1] === false, hist);
+  await p.evaluate(() => { window.matchMedia = () => ({matches: true}); });
+
   // 2. star or one big table
   await setS('shape', {fact: ['f_versions'], join: ['j_member', 'j_payer'], as: ['s_obt']});
   const sb = await S('shape');
@@ -145,6 +164,10 @@ async function dragTo(p, from, to){
   check('both totals equal the sum of each version\'s own paid total, read straight from the rows', indep);
   const rolledOk = await p.evaluate(() => { const t = [...document.querySelectorAll('#o-shape table.wide tr')]; const h = [...t[0].children].map(x => x.textContent); const i = h.indexOf('Σ line paid'); return t.slice(1).every(r => Number(r.children[i].textContent.replace('$', '')) === D.shape.lines.filter(l => l.attr === 'line_paid_total' && l.version === D.shape.versions[t.indexOf(r) - 1]).reduce((a, l) => a + Number(l.value), 0)); });
   check('each rolled-up cell is the sum of that version\'s own lines', rolledOk);
+  const dup = await p.evaluate(() => BOARDS.shape.spec.fit('j_lines', 'join', BOARDS.shape.state).fixes.map(f => f.label));
+  check('with lines already rolled up, the fan-out refusal doesn\'t offer to roll them up twice', !dup.some(l => /Roll/.test(l)), dup);
+  const nf = await p.evaluate(() => BOARDS.shape.spec.fit('j_lines', 'join', {fact: [], join: [], as: []}).fixes.map(f => f.label));
+  check('with no fact, raw lines are offered only the fact they fit (lines as the rows)', nf.length === 1 && /lines/.test(nf[0]), nf);
   await setS('shape', {fact: ['f_versions'], join: ['j_member'], as: ['s_obt']});
   await p.click('#b-shape .skit-tray .chip[data-id="j_lines"]'); await p.click('#b-shape .snappop [data-fix="1"]');
   const lf = await p.evaluate(() => ({last: BOARDS.shapeLast, rep: document.querySelectorAll('#o-shape td.rep').length, warn: document.querySelector('#o-shape .banner:not(.ok)') !== null}));
@@ -166,7 +189,8 @@ async function dragTo(p, from, to){
   check('every staged value\'s sockets are its kernel verdict: admitted ones pass four checks, held ones miss exactly their code\'s check', g.length === 0, g);
   const gs = await S('gate');
   const sexU = await p.evaluate(() => Object.entries(BOARDS.gate.spec.pieces).find(([, P]) => P.value && P.value.attr === 'sex' && P.value.held)[0]);
-  await dragTo(p, `#b-gate .skit-tray .chip[data-id="${sexU}"]`, '#b-gate .skit-rail[data-rail="store"]');
+  check('the gate starts where the kernel left it: the 13 holds are held', gs.held.length === 13, gs);
+  await dragTo(p, `#b-gate .skit-sentence .chip[data-id="${sexU}"]`, '#b-gate .skit-rail[data-rail="store"]');
   check('a held value is refused at the store, board unchanged', JSON.stringify(await S('gate')) === JSON.stringify(gs) && await p.evaluate(() => /HOLD-UNKNOWN-CODE/.test(document.querySelector('#b-gate .snappop').innerText)));
   await p.click('#b-gate .snappop [data-fix="0"]');
   let gst = await S('gate');
@@ -179,6 +203,12 @@ async function dragTo(p, from, to){
   await p.click('#b-gate .skit-tray .chip[data-id="d_sex_u"]');
   gst = await S('gate');
   check('snapping the decision back in releases it from the holds again', gst.store.includes(sexU) && !gst.held.includes(sexU), gst);
+  await setS('gate', {store: [], held: Object.keys(await p.evaluate(() => BOARDS.gate.spec.pieces)).filter(x => x.startsWith('v')), dec: []});
+  await p.evaluate(() => { const B = BOARDS.gate; const id = Object.entries(B.spec.pieces).find(([, P]) => P.value && P.value.attr === 'ec_aid_category' && P.value.held)[0]; B.goHome(id); });
+  await p.click('#b-gate .snappop [data-fix="0"]');
+  const wf = await p.evaluate(() => { const B = BOARDS.gate; return Object.entries(B.spec.pieces).filter(([, P]) => P.value && P.value.release === 'aid_blank').map(([id]) => B.state.store.includes(id)); });
+  check('a decision that lands through a fix releases every value it covers, not just the one asked about', wf.length === 4 && wf.every(Boolean), wf);
+  check('a released value turns from red to green', await p.evaluate(() => { const c = [...document.querySelectorAll('#b-gate .skit-rail[data-rail="store"] .chip')].find(c => /ec_aid_category/.test(c.textContent) && /blank/.test(c.textContent)); return c && c.querySelector('.cb i').style.background.includes('29, 122, 79'); }));
   const release = await p.evaluate(() => D.gate.holds.map(h => [h.entity + '|' + h.attr + '|' + h.source_row, h.release]));
 
   // 4. two clocks
@@ -196,6 +226,12 @@ async function dragTo(p, from, to){
   check('snapping a choice turns its card on and re-runs the gate', await q.evaluate(() => CUR.on.join() === 'sex_u' && document.querySelector('#adjs .adj[data-adj="sex_u"]').classList.contains('on')));
   await q.click('#adjs .adj[data-adj="zip_pad"]');
   check('flipping a card puts its piece on the rail', await q.evaluate(() => CSNAP.state.on.join() === 'sex_u,zip_pad' && !!document.querySelector('#cursnap .skit-sentence .chip[data-id="zip_pad"]')));
+  const h0 = await q.evaluate(() => CSNAP.history.length);
+  await q.click('#adjs .adj[data-adj="aid_blank"]');
+  await q.click('#cursnap .skit-undo');
+  check('one Undo after a card flip undoes just that flip', await q.evaluate(() => CUR.on.join() === 'sex_u,zip_pad'), await q.evaluate(() => [CUR.on, CSNAP.history.length]));
+  check('the card flips were each an undo step', h0 >= 2, h0);
+  check('the evidence badge is neutral for a mix the kernel never ran', await q.evaluate(() => document.querySelector('#curside .wit').classList.contains('unv')));
   await q.click('#cursnap .skit-tray .chip[data-id="no_ec_format"]');
   const ref = await q.evaluate(() => ({on: CUR.on.join(), text: (document.querySelector('#cursnap .snappop') || {}).innerText || ''}));
   check('a choice that only blocks data is refused with what it breaks, the gate untouched', ref.on === 'sex_u,zip_pad' && /refuses \d+ more unit/.test(ref.text), ref);
@@ -203,6 +239,9 @@ async function dragTo(p, from, to){
   check('"snap it in anyway" applies it', await q.evaluate(() => CUR.on.includes('no_ec_format')));
   const curRel = await q.evaluate(rel => rel.map(([k, r]) => { const h = HOLDS.find(x => x.e + '|' + x.a + '|' + x.sr === k); return [k, r, h ? releasers({b: h.b, sr: h.sr, e: h.e, a: h.a}) : null]; }), release);
   check('the explainer\'s gate decisions release the same holds the Curate gate (checked against the kernel) releases', curRel.every(([, r, rs]) => rs && (r ? rs.includes(r) : rs.length === 0)), curRel);
+  await q.click('#adjs .adj[data-adj="zip_pad"]'); await q.click('#adjs .adj[data-adj="zip_pad"]');
+  const cardRef = await q.evaluate(() => ({on: CUR.on.join(), pop: !!document.querySelector('#cursnap .snappop')}));
+  check('a card goes through the board\'s fit check: with D-PIPE-01 undone, ZIP padding has nothing to release and is refused', !cardRef.on.split(',').includes('zip_pad') && cardRef.pop, cardRef);
   await q.evaluate(() => { window.matchMedia = () => ({matches: true}); CUR.on = []; renderCurate(); CSNAP.set({on: ['sex_u', 'aid_blank']}); });
   await q.evaluate(() => CSNAP.replay());
   check('Curate\'s replay ends on the same choices, and the cards agree', await q.evaluate(() => CUR.on.join() === 'sex_u,aid_blank' && [...document.querySelectorAll('#adjs .adj.on')].map(x => x.dataset.adj).join() === 'sex_u,aid_blank'));
@@ -230,6 +269,11 @@ async function dragTo(p, from, to){
   check('Bluebonnet sends YYYY-MM-DD: no declared format needed, nothing clashes', bb.clash === 0 && bb.with === 0 && bb.on > 10, bb);
   await q.click('#stagesnap .skit-tray .chip[data-id="c:claim_id"]');
   check('a column with no dictionary key is refused: it stays in intake', await q.evaluate(() => /no dictionary key/.test((document.querySelector('#stagesnap .snappop') || {}).innerText || '')));
+  await q.evaluate(() => { CUR.on = []; }); await q.click('[data-file="ec_eligibility.csv"]');
+  const bl = await q.evaluate(() => ({inTray: !!document.querySelector('#stagesnap .skit-tray .chip[data-id="c:aid_category"]'), dod: !!document.querySelector('#stagesnap .skit-sentence .chip[data-id="c:dod"]')}));
+  check('blanks fit only with a declared meaning: aid category waits in the tray (held), date of death snaps in', bl.inTray && bl.dod, bl);
+  await q.evaluate(() => { CUR.on = ['aid_blank']; }); await q.click('[data-file="bb_eligibility.csv"]'); await q.click('[data-file="ec_eligibility.csv"]');
+  check('with the blank declared on Curate, aid category snaps in', await q.evaluate(() => !!document.querySelector('#stagesnap .skit-sentence .chip[data-id="c:aid_category"]')));
   await q.close();
 
   check('no page errors', errs.length === 0, errs);

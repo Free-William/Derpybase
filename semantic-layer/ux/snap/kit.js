@@ -27,6 +27,7 @@
 //   spec.tooth(id, slotId, state) -> 'lock'|'clash'|'plug'|''           optional: is this tooth plugged in now
 //   spec.onChange(state, ev)                          draw the result; ev = {type:'snap'|'unsnap'|'move'|'fix'|'set'|'replay', id}
 //   spec.name                                         used in announcements ("Reshape board")
+//   spec.toothWords {tab, socket}                     what a tooth means here (default needs / has); spec.keyLabel heads the slot key
 (function(){
 'use strict';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44,10 +45,12 @@ function teethSVG(spec, id, st){
     const x = 2 + i*18, t = spec.tooth ? (spec.tooth(id, s.id, st) || '') : '';
     if (kind === 'tab') return have.has(s.id) ? `<path class="t need${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>` : '';
     return have.has(s.id) ? `<path class="s reach${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>`
-      : `<rect class="s miss${t ? ' ' + t : ''}" data-f="${esc(s.id)}" x="${x+3}" y="0" width="8" height="2.5"/>`;
+      : (t === 'clash' ? `<path class="s miss clash" data-f="${esc(s.id)}" d="M${x+2},0 L${x+12},0 L${x+7},7 Z"><title>${esc(s.label)}: missing</title></path>`   // the failed check, loud
+      : `<rect class="s miss${t ? ' ' + t : ''}" data-f="${esc(s.id)}" x="${x+3}" y="0" width="8" height="2.5"/>`);
   }).join('');
   const list = spec.slots.filter(s => have.has(s.id)).map(s => s.label).join(', ') || 'none';
-  return `<svg class="teeth" viewBox="0 0 ${w} 9" width="${w}" height="9" style="width:${w}px" aria-hidden="true"><title>${esc(P.label)} ${kind === 'tab' ? 'needs' : 'has'}: ${esc(list)}</title>${parts}</svg>`;
+  const words = spec.toothWords || {tab: 'needs', socket: 'has'};
+  return `<svg class="teeth" viewBox="0 0 ${w} 9" width="${w}" height="9" style="width:${w}px" aria-hidden="true"><title>${esc(P.label)} ${kind === 'tab' ? words.tab : words.socket}: ${esc(list)}</title>${parts}</svg>`;
 }
 const railOf = (spec, r) => spec.rails.find(x => x.id === r);
 // a piece's teeth: a list, or a function of the board (an "as of" piece can add a socket to the grain, say)
@@ -57,9 +60,9 @@ function board(root, spec){
   const B = {spec, state: clone(spec.state || {}), busy: false, history: []};
   spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; });
   root.classList.add('skit', 'snapboard');
-  root.innerHTML = `<div class="skit-sentence" role="group" aria-label="${esc(spec.name || 'Snap board')}"></div>
+  root.innerHTML = `<div class="skit-sentence" role="group" aria-label="${esc(spec.name || 'Snap board')}"></div><div class="skit-key" aria-hidden="true"></div>
     <div class="skit-tray" aria-label="Pieces you can snap in"></div>
-    <div class="skit-tools"><button class="chipbtn skit-replay" type="button">▶ Snap it together</button><button class="chipbtn skit-undo" type="button" disabled>Undo</button></div>
+    <div class="skit-tools"><button class="chipbtn skit-replay" type="button" title="Rebuild this board piece by piece, in front of you. You end with the same board.">▶ Snap it together</button><button class="chipbtn skit-undo" type="button" disabled>Undo</button></div>
     <div class="snapcast"></div><div class="snapsr" aria-live="polite"></div>`;
   const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
   const cast = $('.snapcast'), live = $('.snapsr');
@@ -71,17 +74,21 @@ function board(root, spec){
     const P = spec.pieces[id], rail = railOf(spec, P.rail), kind = rail ? rail.kind : 'plain';
     const dk = kind === 'tab' ? 'meas' : kind === 'socket' ? 'dim' : 'plain';
     const F = inTray ? spec.fit(id, P.rail, B.state) : {ok: true};
-    const aria = `${P.label}${P.tip ? ', ' + P.tip : ''}. ${inTray ? (F.ok ? 'Enter snaps it in.' : 'Won’t fit: ' + (F.plain || F.why)) : 'Delete takes it out, Alt and an arrow key moves it.'}`;
+    const words = spec.toothWords || {tab: 'needs', socket: 'has'}, tl = (spec.slots || []).filter(s => teethOf(spec, id, B.state).includes(s.id)).map(s => s.label);
+    const aria = `${P.label}${P.tip ? ', ' + P.tip : ''}.${tl.length && kind !== 'plain' ? ` It ${kind === 'tab' ? words.tab : words.socket} ${tl.join(', ')}.` : ''} ${inTray ? (F.ok ? 'Enter snaps it in.' : 'Won’t fit: ' + (F.plain || F.why)) : 'Delete takes it out, Alt and an arrow key moves it.'}`;
     return `<span class="chip${inTray ? ' skit-in-tray' : ''}${inTray && !F.ok ? ' skit-nofit' : ''}" draggable="true" tabindex="0" role="group" aria-label="${esc(aria)}" data-kind="${dk}" data-id="${esc(id)}" title="${esc(P.tip || '')}">` +
-      `<span class="cb"><i style="background:${esc(P.hue || '#9c9ca8')}"></i></span><span class="skit-lab">${esc(P.label)}</span>${P.note ? `<span class="skit-note">${esc(P.note)}</span>` : ''}` +
-      (inTray ? '' : `<button class="x" type="button" data-out="${esc(id)}" aria-label="Take out ${esc(P.label)}">×</button>`) + teethSVG(spec, id, B.state) + '</span>';
+      `<span class="cb"><i style="background:${esc((typeof P.hue === 'function' ? P.hue(B.state) : P.hue) || '#9c9ca8')}"></i></span><span class="skit-lab">${esc(P.label)}</span>${P.note ? `<span class="skit-note">${esc(P.note)}</span>` : ''}` +
+      (inTray ? '' : `<button class="x" type="button" tabindex="-1" data-out="${esc(id)}" aria-label="Take out ${esc(P.label)}">×</button>`) + teethSVG(spec, id, B.state) + '</span>';
   }
   function render(fresh){
+    closePop();   // a refusal's words and fixes describe the board it was raised on; any redraw retires it
     $('.skit-sentence').innerHTML = spec.rails.map(r => `<div class="shelf skit-rail" data-rail="${esc(r.id)}"${r.flex ? ` style="flex:${esc(r.flex)}"` : ''}><h4><span class="kw">${esc(r.kw)}</span><span class="what">${esc(r.what || '')}</span></h4><div class="chips">${B.state[r.id].map(id => pieceHTML(id)).join('') || `<span class="skit-empty">${esc(r.empty || 'drop a piece here')}</span>`}</div></div>`).join('');
+    const sk = root.querySelector('.skit-key');
+    if (sk) sk.innerHTML = spec.slots.length ? `<span>${esc(spec.keyLabel || 'Tooth positions, left to right')}:</span>` + spec.slots.map((s, i) => `<span><svg width="15" height="9" aria-hidden="true"><path d="${cup(0.5)}" fill="#e4e4ee" stroke="#55556a" stroke-width="1.2"/></svg><b>${i + 1}</b> ${esc(s.label)}</span>`).join('') : '';
     const tray = (spec.tray || []).filter(id => !onBoard(id));
     $('.skit-tray').innerHTML = tray.length ? `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span>` + tray.map(id => pieceHTML(id, true)).join('') : `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span><span class="skit-empty">every piece is on the board</span>`;
     if (fresh){ const c = $(`.skit-sentence .chip[data-id="${CSS.escape(fresh)}"]`); if (c && !reduced()) c.classList.add('snapin'); }
-    $('.skit-undo').disabled = !B.history.length;
+    $('.skit-undo').disabled = !B.history.length || B.busy;
   }
   function changed(ev){ render(ev && (ev.type === 'snap' || ev.type === 'fix') ? ev.id : null); if (spec.onChange) spec.onChange(B.state, ev || {type: 'set'}); }
   function push(){ B.history.push(clone(B.state)); if (B.history.length > 60) B.history.shift(); }
@@ -94,11 +101,16 @@ function board(root, spec){
     if (!F.ok) return F;
     push();
     const r = B.state[P.rail]; const rail = railOf(spec, P.rail);
-    if (rail.max && r.length >= rail.max) r.splice(0, r.length - rail.max + 1); // a one-piece rail swaps its piece
+    let swapped = [];
+    if (rail.max && r.length >= rail.max) swapped = r.splice(0, r.length - rail.max + 1); // a one-piece rail swaps its piece
     r.splice(idx == null ? r.length : Math.max(0, Math.min(idx, r.length)), 0, id);
-    changed({type: 'snap', id}); tick(true); say(`${P.label} snapped in. ${F.forecast || ''}`);
+    changed({type: 'snap', id}); tick(true);
+    say(`${P.label} snapped into ${rail.kw}.${swapped.length ? ' ' + swapped.map(x => spec.pieces[x].label).join(', ') + ' went back to the tray (one at a time here).' : ''} ${F.forecast || ''}`);
+    if (swapped.length) toastIn(`${P.label} replaced ${swapped.map(x => spec.pieces[x].label).join(', ')}: ${rail.kw} holds one piece`);
     return F;
   }
+  // a short visible note inside the board (the live region says the same for screen readers)
+  function toastIn(t){ let n = root.querySelector('.skit-toast'); if (!n){ n = document.createElement('div'); n.className = 'skit-toast'; root.appendChild(n); } n.textContent = t; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on'); clearTimeout(B.tt); B.tt = setTimeout(() => n.classList.remove('on'), 2600); }
   function unsnap(id){
     const w = where(id); if (!w) return false;
     push(); B.state[w.id] = B.state[w.id].filter(x => x !== id);
@@ -116,7 +128,7 @@ function board(root, spec){
     const P = spec.pieces[id];
     $$('.skit-sentence .chip').forEach(c => c.classList.toggle('clash', (F.clashes || []).includes(c.dataset.id)));
     const pop = document.createElement('div'); pop.className = 'snappop'; pop.setAttribute('role', 'alertdialog'); pop.setAttribute('aria-label', `${P.label} won’t fit`);
-    pop.innerHTML = `<b>${esc(P.label)} won’t fit</b><p>${esc(F.plain || F.why)}</p>${F.plain && F.why && F.why !== F.plain ? `<details><summary>In the store’s words</summary>${esc(F.why)}</details>` : ''}` +
+    pop.innerHTML = `<b>${esc(P.label)} won’t fit</b><p>${esc(F.plain || F.why)}</p>${F.plain && F.why && F.why !== F.plain ? `<details><summary>The technical reason</summary>${esc(F.why)}</details>` : ''}` +
       `<div class="acts">${(F.fixes || []).map((f, i) => `<button type="button" class="${f.go === false ? '' : 'go'}" data-fix="${i}">${esc(f.label)}</button>`).join('')}<button type="button" data-close>Leave it</button></div>`;
     const r = root.getBoundingClientRect();
     pop.style.left = Math.max(4, Math.min((x == null ? r.width / 3 : x - r.left), r.width - 390)) + 'px';
@@ -139,6 +151,16 @@ function board(root, spec){
       o.frequency.value = ok ? 880 : 140; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.05, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + (ok ? .07 : .2));
       o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + .25); } catch (e) {}
   }
+  // a piece parked off its home rail (a held value, say) goes home only if it fits now
+  function goHome(id, idx, x, y){
+    const P = spec.pieces[id], w = where(id); if (!w || w.id === P.rail) return {ok: true};
+    const F = spec.fit(id, P.rail, B.state);
+    if (!F.ok){ refuse(id, F, x, y); return F; }
+    push(); B.state[w.id] = B.state[w.id].filter(x2 => x2 !== id); const r = B.state[P.rail];
+    r.splice(idx == null ? r.length : Math.min(idx, r.length), 0, id);
+    changed({type: 'snap', id}); tick(true); say(`${P.label} snapped in. ${F.forecast || ''}`);
+    return F;
+  }
   function attempt(id, idx, x, y){
     const F = snap(id, idx);
     if (!F.ok) refuse(id, F, x, y);
@@ -155,12 +177,13 @@ function board(root, spec){
   root.addEventListener('dragstart', e => {
     const c = e.target.closest('.chip'); if (!c || B.busy) return;
     const id = c.dataset.id, from = c.classList.contains('skit-in-tray') ? 'tray' : 'board';
-    const F = from === 'board' ? {ok: true} : spec.fit(id, spec.pieces[id].rail, B.state);
+    const parked = from === 'board' && where(id) && where(id).id !== spec.pieces[id].rail;
+    const F = from === 'board' && !parked ? {ok: true} : spec.fit(id, spec.pieces[id].rail, B.state);
     B.drag = {id, from, F};
     try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
     root.classList.add('dragging'); c.classList.add('lifted');
     const rail = $(`.skit-rail[data-rail="${CSS.escape(spec.pieces[id].rail)}"]`); rail && rail.classList.add('target', F.ok ? 'fits' : 'locked');
-    cast.innerHTML = from === 'board' ? '<b>Move it</b> · or drop it off the board to take it out' : F.ok ? `<b>Snaps in</b>${F.forecast ? ' · ' + esc(F.forecast) : ''}` : `<b>Won’t fit</b> · ${esc(F.plain || F.why)}`;
+    cast.innerHTML = from === 'board' && !parked ? '<b>Move it</b> · or drop it off the board to take it out' : F.ok ? `<b>Snaps in</b>${F.forecast ? ' · ' + esc(F.forecast) : ''}` : `<b>Won’t fit</b> · ${esc(F.plain || F.why)}`;
     cast.classList.toggle('no', !F.ok); cast.classList.add('on');
   });
   root.addEventListener('dragover', e => {
@@ -179,6 +202,8 @@ function board(root, spec){
     cleanup();
     if (from === 'board'){
       if (!inSentence) { unsnap(id); return; }
+      const tr = e.target.closest('.skit-rail');
+      if (tr && tr.dataset.rail === spec.pieces[id].rail && where(id).id !== tr.dataset.rail){ goHome(id, idx, e.clientX, e.clientY); return; }
       const w = where(id), a = B.state[w.id], i = a.indexOf(id); const j = idx == null ? i : idx;
       if (j !== i){ push(); a.splice(i, 1); a.splice(Math.min(j, a.length), 0, id); changed({type: 'move', id}); }
       return;
@@ -186,9 +211,12 @@ function board(root, spec){
     if (inSentence || e.target.closest('.skit-tray') === null) attempt(id, idx, e.clientX, e.clientY);
   });
   // a page can redraw a board's container (Staging does, per file): a detached board ignores the document from then on
-  document.addEventListener('dragover', e => { if (!document.contains(root)) return; if (B.drag && B.drag.from === 'board' && !root.contains(e.target)) e.preventDefault(); });
-  document.addEventListener('drop', e => { if (!document.contains(root)) return; if (B.drag && B.drag.from === 'board' && !root.contains(e.target)){ e.preventDefault(); const id = B.drag.id; cleanup(); unsnap(id); } });
-  document.addEventListener('dragend', () => { if (B.drag) cleanup(); });
+  // a page can redraw a board's container (Staging does, per file): a detached board unhooks itself from the document
+  const docOver = e => { if (!document.contains(root)) return unhook(); if (B.drag && B.drag.from === 'board' && !root.contains(e.target)) e.preventDefault(); };
+  const docDrop = e => { if (!document.contains(root)) return unhook(); if (B.drag && B.drag.from === 'board' && !root.contains(e.target)){ e.preventDefault(); const id = B.drag.id; cleanup(); unsnap(id); } };
+  const docEnd = () => { if (!document.contains(root)) return unhook(); if (B.drag) cleanup(); };
+  function unhook(){ document.removeEventListener('dragover', docOver); document.removeEventListener('drop', docDrop); document.removeEventListener('dragend', docEnd); }
+  document.addEventListener('dragover', docOver); document.addEventListener('drop', docDrop); document.addEventListener('dragend', docEnd);
   function cleanup(){ B.drag = null; root.classList.remove('dragging'); cast.classList.remove('on'); gap && gap.remove(); gap = null; $$('.skit-rail').forEach(r => r.classList.remove('target', 'fits', 'locked', 'over')); $$('.lifted').forEach(c => c.classList.remove('lifted')); }
 
   // ------------------------------------------------------------ clicks and keys (every move works without a mouse)
@@ -196,6 +224,7 @@ function board(root, spec){
     const out = e.target.closest('[data-out]'); if (out){ unsnap(out.dataset.out); return; }
     if (e.target.closest('.skit-replay')){ B.busy ? B.stop = true : replay(); return; }
     if (e.target.closest('.skit-undo')){ undo(); return; }
+    const pk = e.target.closest('.skit-sentence .chip'); if (pk && !B.busy && where(pk.dataset.id) && where(pk.dataset.id).id !== spec.pieces[pk.dataset.id].rail){ const r = pk.getBoundingClientRect(); goHome(pk.dataset.id, null, r.left, r.bottom); return; }
     const t = e.target.closest('.skit-in-tray'); if (t && !B.busy){ const r = t.getBoundingClientRect(); attempt(t.dataset.id, null, r.left, r.bottom); }
   });
   root.addEventListener('keydown', e => {
@@ -205,11 +234,14 @@ function board(root, spec){
     if (c.classList.contains('skit-in-tray') && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); const r = c.getBoundingClientRect(); const F = attempt(id, null, r.left, r.bottom);
       if (F.ok){ const n = root.querySelector(`.skit-sentence .chip[data-id="${CSS.escape(id)}"]`); n && n.focus(); } return; }
     if (!c.classList.contains('skit-in-tray')){
-      if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); unsnap(id); const n = root.querySelector('.skit-sentence .chip') || root.querySelector('.skit-tray .chip'); n && n.focus(); }
+      if ((e.key === 'Enter' || e.key === ' ') && where(id) && where(id).id !== spec.pieces[id].rail){ e.preventDefault(); const r = c.getBoundingClientRect(); goHome(id, null, r.left, r.bottom); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault();
+        const all = [...root.querySelectorAll('.skit-sentence .chip')], i = all.indexOf(c), next = (all[i + 1] || all[i - 1] || {}).dataset;
+        unsnap(id); const n = (next && root.querySelector(`.skit-sentence .chip[data-id="${CSS.escape(next.id)}"]`)) || root.querySelector('.skit-tray .chip'); n && n.focus(); }
       if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); move(id, e.key === 'ArrowLeft' ? -1 : 1); }
     }
   });
-  function undo(){ if (!B.history.length) return; B.state = B.history.pop(); closePop(); changed({type: 'set'}); say('Undone.'); }
+  function undo(){ if (B.busy || !B.history.length) return; B.state = B.history.pop(); closePop(); changed({type: 'set'}); say('Undone.'); }
 
   // ------------------------------------------------------------ build it in front of me
   async function fly(id, rid){
@@ -225,8 +257,8 @@ function board(root, spec){
   async function replay(){
     if (B.busy) return; closePop();
     const target = clone(B.state), order = spec.rails.flatMap(r => target[r.id].map(id => [r.id, id]));
-    const before = clone(B.state); B.busy = true; B.stop = false; root.classList.add('busy');
-    const btn = $('.skit-replay'); btn.textContent = '■ Stop';
+    B.busy = true; B.stop = false; root.classList.add('busy');
+    const btn = $('.skit-replay'); btn.textContent = '■ Stop the replay';
     spec.rails.forEach(r => B.state[r.id] = []); changed({type: 'replay'});
     for (const [rid, id] of order){
       if (B.stop) break;
@@ -235,14 +267,16 @@ function board(root, spec){
       changed({type: 'snap', id}); tick(true); await sleep(spec.replayPause || 380);
     }
     if (B.stop){ B.state = target; changed({type: 'set'}); }
-    B.history.push(before); B.busy = false; root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
+    B.busy = false;   // the replay ends on the board it started from, so it adds no undo step root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
     if (spec.onChange) spec.onChange(B.state, {type: 'replayed'});
     say('Snapped together.');
     return B.state;
   }
 
-  Object.assign(B, {snap, unsnap, attempt, refuse, move, undo, replay, render, closePop, where, onBoard,
-    set(st){ push(); B.state = clone(st); spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; }); changed({type: 'set'}); },
+  Object.assign(B, {snap, unsnap, goHome, attempt, refuse, move, undo, replay, render, closePop, where, onBoard,
+    set(st){ if (B.busy) return; push(); B.state = clone(st); spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; }); changed({type: 'set'}); },
+    // the page changed the board's state from outside (Curate's cards, say): one undo step, no onChange echo
+    adopt(st){ if (B.busy) return; push(); B.state = clone(st); render(); },
     fitOf: id => spec.fit(id, spec.pieces[id].rail, B.state), sound: false});
   render(); if (spec.onChange) spec.onChange(B.state, {type: 'set'});
   return B;

@@ -129,7 +129,7 @@ def build(conn=None, it=None, log=None):
         if r and not any(a["attr"] == h["attr"] for a in admitted):
             admitted.append({"batch": r[0][0], "source_row": r[0][1], "entity": r[0][2], "attr": r[0][3],
                              "value": r[0][4]})
-    gate_terms = {k: p["gate_terms"][k] for k in {h["attr"] for h in holds + pre} if k in p["gate_terms"]}
+    gate_terms = {k: p["gate_terms"][k] for k in sorted({h["attr"] for h in holds + pre}) if k in p["gate_terms"]}
 
     return {
         "made_by": "semantic-layer/ux/explain_bridge.py",

@@ -1,6 +1,12 @@
 # Starter: Cool Critters (bugs, birds and sea creatures)
 
-**Status:** proposed starter (spec section 17, from Fable 352 to 355). Steward's draft; the Commons home may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
+**Status:** proposed, and tried once by a fresh AI assistant ([run log](runs/2026-12-02/README.md)). No outside person has tried it yet: if you do, [tell us how it went](../testing/cold-start/feedback-form.md).
+
+<details><summary>Where this starter came from (team notes)</summary>
+
+Proposed starter (spec section 17, from Fable 352 to 355). Steward's draft; the Commons home may replace it. Blind-run once on 2026-12-02, by one of four fresh-context Claude sessions: [run log](runs/2026-12-02/README.md). Not yet run by its home team or another model family.
+
+</details>
 
 **For:** anyone who finds a cool bug, hears a bird, or wants a creature log with a kid. The gentlest way in.
 
@@ -12,7 +18,8 @@
 
 ```
 I'd like to try DERPYBase, a way of keeping information where every fact and decision is a
-readable row. Please follow these working rules (a short form of the DERPYBase core rules):
+readable row. You don't need to know it already: these working rules (a short form of its
+core rules) are all you need. Please follow them:
 1. Everything enters through one intake and is checked against a small dictionary of declared
    meanings before it's stored.
 2. Store facts as rows (thing, attribute, value). Each row says where it came from, how it got
@@ -26,8 +33,10 @@ readable row. Please follow these working rules (a short form of the DERPYBase c
    was checked. If a check on the pipeline itself fails, stop there and store nothing.
 7. Use only what I paste and what you already know. Don't search the web or fetch anything
    unless I ask.
-New kinds, views and ideas are welcome. At the end, give me the whole store as a file I can
-save and paste back next time.
+New kinds, views and ideas are welcome. In every reply, show me the things I asked for first,
+in plain words, and put the dictionary, the new or changed rows and the step log after them. Give me the whole store
+only when I say "save" or we stop for the day: one text block I can copy into a file and paste
+back next time. Remind me to save before we stop.
 
 The project is Cool Critters, a log of creatures I find. Kinds: critter (a taxon in a tree:
 class > order > family > genus > species, adding higher ranks when needed), find (when,
@@ -58,6 +67,8 @@ Say which one you built and what you guessed.
 My first finds:
 [paste or describe them here, or use the sample below]
 ```
+
+**Next time:** keep the block your assistant gives you when you say "save" anywhere you like: a text file, a Google Doc or a note. To carry on, in a new chat or another assistant, paste the prompt above again, then the saved block, then your new material.
 
 ## A sample to start from (invented)
 

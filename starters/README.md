@@ -4,7 +4,7 @@
 
 **Then it can grow.** Each starter's first result leaves records the next, bigger job can reuse. [Where it can go](../docs/09-where-it-can-go.md) maps two or three branches for every starter, a campaign's five, and applications at work. Start by asking whether you want to discover something, extend a hobby you love, or invent something of your own.
 
-**An honest note about chat.** In a chat, nothing enforces the rules: the assistant follows them on the honour system, and "all or nothing" is something it simulates. A saved store is plain text in whatever layout that assistant chose, and anyone can edit an "approved" label in it. So check the receipts, and keep your own copy. The [reference kernel](../kernel/README.md) shows the same rules enforced in code; a standard file format for swapping stores between assistants doesn't exist yet.
+**An honest note about chat.** In a chat, nothing enforces the rules: the assistant follows them on the honour system, and "all or nothing" is something it simulates. A saved store is plain text in whatever layout that assistant chose, and anyone can edit an "approved" label in it. So read what the saved store actually says (each step's note of what it read, wrote and checked is its receipt), and keep your own copy. The [reference kernel](../kernel/README.md) shows the same rules enforced in code; a standard file format for swapping stores between assistants doesn't exist yet.
 
 Every starter here is a small, self-contained way into DERPYBase. Each has:
 - **a prompt you can paste into any AI assistant**;
@@ -16,7 +16,7 @@ Every prompt carries seven **working rules**, a short form of the spec's eight c
 
 ![Doorways into one store](../docs/images/doorways.svg)
 
-| Starter | For | The one refusal | Tier (spec 17) |
+| Starter | For | The one refusal | Level (spec 17 tier) |
 |---|---|---|---|
 | [Cool Critters](cool-critters.md) | Bugs, birds, sea creatures; a log with a kid | An unsure ID is stored at the rank it can stand behind ("a beetle"); precise places are held for a grown-up | Everyman, gentlest |
 | [Deck-tuning workbench](deck-workbench.md) | Any trading card game, or designing your own | An illegal deck is held with reasons, never silently fixed | Everyman |
@@ -39,7 +39,7 @@ Every prompt carries seven **working rules**, a short form of the spec's eight c
 3. **Holds, not guesses.** A value that can't be decided is held with a reason and the run carries on. Only a failed check on the pipeline itself stops it.
 4. **Visible work.** Numbered steps, each saying what it read, wrote and checked (spec 15.1).
 5. **A ladder.** The AI aims for the highest rung it can deliver reliably, and says which one it reached.
-6. **No web unless you ask,** and the store comes back to you as a file you can save and paste in next time.
+6. **No web unless you ask,** and when you say "save", the store comes back to you as one block of text you can keep in a file and paste in next time.
 
 The healthcare flagship is the exception to this shape: its "sample" is a full dataset, and its ladder is four build stages.
 

@@ -7,7 +7,7 @@ cd semantic-layer/ux
 python studio_bridge.py     # dictionary -> the gate -> store rows -> sem_* shapes -> studio.html
 open studio.html            # or double-click it; everything runs in the page
 
-python pipeline_bridge.py   # stage-A inputs -> the kernel's gate -> pipeline.html (intake, gate, store, views, wiki)
+python pipeline_bridge.py   # stage-A inputs -> the kernel's gate -> pipeline.html (staging, gate, curate, store, views, wiki)
 open pipeline.html
 python -m unittest test_pipeline_bridge
 ```

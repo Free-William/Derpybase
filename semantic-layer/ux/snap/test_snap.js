@@ -155,6 +155,10 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.click('#snapmode');
   check('snap pieces come back', await p.evaluate(() => SNAP.on && document.querySelectorAll('.chip .teeth').length > 0));
 
+  // 11. native Tableau or Power BI fidelity shows only what the tool does, so it gets the classic shelves
+  const nat = await p.evaluate(() => { const b = document.querySelector('#vizbar [data-vztool="tableau"]'); if (!b) return null; b.click(); const r = {on: SNAP.on, dis: document.getElementById('snapmode').disabled}; document.querySelector('#vizbar [data-vztool="advanced"]').click(); return Object.assign(r, {back: SNAP.on}); });
+  if (nat) { check('native Tableau fidelity switches to the classic shelves', nat.on === false && nat.dis === true, nat); check('Advanced brings the snap pieces back', nat.back === true, nat); }
+  else check('the fidelity picker is on the page', false);
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} snap checks passed`);

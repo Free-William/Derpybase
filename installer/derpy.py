@@ -46,6 +46,16 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 WINDOWS = platform.system() == "Windows"
 
+# Windows pipes default to the ANSI code page, which has no ✓; never let a tick crash a step.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        if not _stream.isatty():
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        else:
+            _stream.reconfigure(errors="replace")
+    except (AttributeError, ValueError, OSError):
+        pass
+
 
 def _default_home():
     if os.environ.get("DERPY_HOME"):
@@ -140,7 +150,7 @@ def note(text):
 
 def load_config():
     try:
-        return json.loads(CONFIG.read_text("utf-8"))
+        return json.loads(CONFIG.read_text("utf-8-sig"))   # PowerShell 5.1 writes a BOM
     except (OSError, ValueError):
         return {}
 

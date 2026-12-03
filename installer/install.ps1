@@ -159,8 +159,8 @@ if (Test-Path $cfgPath) { try { (Get-Content $cfgPath -Raw | ConvertFrom-Json).P
 $cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras)
 ($cfg | ConvertTo-Json -Depth 5) | Set-Content -Path $cfgPath -Encoding UTF8
 $env:DERPY_HOME = $DHome; $env:DERPY_WORK = $Work
-& $Py (Join-Path $App "installer\derpy.py") setup | Out-Null
-if ($LASTEXITCODE -ne 0) { Die "derpy setup failed" }
+$setupOut = & $Py (Join-Path $App "installer\derpy.py") setup 2>&1
+if ($LASTEXITCODE -ne 0) { $setupOut | ForEach-Object { Write-Host "    $_" }; Die "derpy setup failed" }
 Ok "workspace in $Work"
 
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")

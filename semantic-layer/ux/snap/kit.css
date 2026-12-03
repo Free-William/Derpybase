@@ -38,3 +38,10 @@ body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:10px
 .skit-out .skit-kpi.bad b{color:var(--held)}
 .skit-out .skit-kpi.good b{color:var(--ok)}
 @media (prefers-reduced-motion: reduce){ .skit *{transition:none!important;animation:none!important} }
+.skit .skit-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);padding:2px 8px 4px}
+.skit .skit-key:empty{display:none}
+.skit .skit-key svg{vertical-align:-1px;margin-right:3px}
+.skit .skit-key b{color:var(--ink2);margin-right:2px}
+.teeth .s.miss.clash{fill:var(--held);stroke:var(--held)}
+.skit .skit-toast{position:absolute;left:12px;bottom:8px;background:#16161c;color:#f2f2f5;font-size:11.5px;padding:3px 10px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.skit .skit-toast.on{opacity:1}

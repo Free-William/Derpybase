@@ -111,6 +111,47 @@ A check from another model family was asked for in Habitat 498.
 
 - `../explain.html` (from `../explain_bridge.py` and `../explain_app.html`): tall rows and wide tables (pivot, unpivot, transpose, as-of), star or one big table (the fan-out refused), the gate's four checks and holds, and the two clocks, all on real kernel rows.
 - `../pipeline.html`: Staging columns snap onto dictionary keys by the shape of their values, with D-PIPE-01 as a piece; Curate choices snap into the gate, and their tabs are the holds they release.
-- `node test_kit.js [explain.html] [pipeline.html]` runs 53 checks. `node mutations_kit.js` breaks 20 rules one at a time, and every one must be caught. `python ../test_snap_kit.py` runs both, plus the bridge's data checks. `../record/record_explain.js` records the two GIFs in docs/28.
+- `node test_kit.js [explain.html] [pipeline.html]` runs 69 checks. `node mutations_kit.js` breaks 29 rules one at a time, and every one must be caught. `python ../test_snap_kit.py` runs both, plus the bridge's data checks. `../record/record_explain.js` records the two GIFs in docs/28.
 
 `snap.js` is unchanged. It could draw its teeth through `SnapKit.teethSVG` later. Until it does, the shared tooth test keeps the two from drifting.
+
+### Reviews of the kit
+
+Three fresh-context reviews ran on 2026-12-03, each on a different Claude model: a code review, an expert walkthrough (Tableau and Power BI practitioner, and gamer), and a cold first-timer. Every in-scope finding is fixed and has a test or a mutation.
+
+- **Kit:**
+  - Undo and outside changes are ignored while a replay runs. Before, they could duplicate pieces.
+  - A replay no longer leaves an Undo step that does nothing.
+  - A refusal's popover closes on any redraw.
+  - A board whose container is redrawn unhooks its document listeners.
+  - The × buttons are out of the Tab order, because Delete does the same.
+  - Delete moves focus to the neighbouring piece.
+  - A key under each board names the tooth positions, so the teeth read without hovering.
+  - A one-piece rail says what it sent back to the tray.
+  - A piece parked off its home rail (a held value) can be dragged, clicked or Entered home, through the same fit check.
+- **Fixes that landed in a bad state:**
+  - The reshape board's no-grain fixes offer only grains that fit.
+  - A coarser grain offers "keep the columns" and "swap for columns that fit", not only "take them out".
+  - Star or one big table no longer offers to roll lines up twice, and with no fact it offers only the fact that fits.
+  - "Make lines the rows" says it is there to show what gets copied.
+- **Gate:**
+  - It starts where the kernel left it, with the 13 holds in Held.
+  - A decision releases every value it covers, however it arrives: snapped, through a fix, or by undo.
+  - The missing check is a red notch, and released values turn green.
+  - Intake holds are labelled by the span date that failed.
+  - Receipts show "(blank)" for blank values, and the Receipts panel hides when empty.
+- **Reshape:**
+  - A member fact on every claim row is counted as a repeat, not a blank.
+  - Member attributes say they're kept once per member, not "measured".
+  - One line maps the words to Tableau and Power Query (Tableau's Pivot is this page's unpivot).
+- **Curate:**
+  - A card goes through the board's fit check.
+  - Card flips are undo steps.
+  - Card clicks wait while a replay runs.
+  - The board isn't re-parented on each render, so focus stays.
+  - The evidence badge is neutral for a mix the kernel never ran.
+- **Staging:**
+  - Blank columns are shown, and a blank fits only with a declared meaning, following the Curate choices.
+  - The note says the counts on the right are the recorded run.
+
+Left for later: animating the turn-sideways transpose, a draggable cutoff line on the two-clocks chart, and the pipeline page's layout under 820px, which predates this work. One more nit: `shape_of` rounds shares to 3 decimals, so a single odd value in a file of more than about 2,000 rows could lose its tooth. Today's files have at most 166 rows.

@@ -85,3 +85,13 @@ Still open:
 - A first-run animated hint.
 
 A check from another model family was asked for in Habitat 498.
+
+## The kit on other pages
+
+`kit.js` and `kit.css` are these pieces as a small kit any DERPYBase page can load, so the start and middle of the road speak the same language as Build instead of a copy of it. A page that uses the kit loads `snap.css` as it is and gets the same tooth (a test compares the kit's path with `keySVG`'s). It gives the kit its pieces, the rows each piece's teeth are read from, and one `fit()` function. The kit draws the teeth from the same rows and refuses with `fit()`'s words. It also brings the rest of Build's feel: the gap that opens under a held piece, the forecast line, a refusal that leaves the board unchanged and offers the fix as a button, the keyboard, undo, the sound toggle's tick, and ▶ Snap it together. See [docs/28](../../../docs/28-how-it-works-in-pieces.md).
+
+- `../explain.html` (from `../explain_bridge.py` and `../explain_app.html`): tall rows and wide tables (pivot, unpivot, transpose, as-of), star or one big table (the fan-out refused), the gate's four checks and holds, and the two clocks, all on real kernel rows.
+- `../pipeline.html`: Staging columns snap onto dictionary keys by the shape of their values, with D-PIPE-01 as a piece; Curate choices snap into the gate, and their tabs are the holds they release.
+- `node test_kit.js [explain.html] [pipeline.html]` runs 53 checks. `node mutations_kit.js` breaks 20 rules one at a time, and every one must be caught. `python ../test_snap_kit.py` runs both, plus the bridge's data checks. `../record/record_explain.js` records the two GIFs in docs/28.
+
+`snap.js` is unchanged. It could draw its teeth through `SnapKit.teethSVG` later. Until it does, the shared tooth test keeps the two from drifting.

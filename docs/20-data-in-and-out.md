@@ -10,7 +10,12 @@ Set up import and export modules, so DERPYBase can say it covers the end-to-end 
 
 Yes, with one refinement: the licence decides *how close* a tool may get, not whether we can work with it at all. DERPYBase's code is Apache-2.0, so permissive tools (Apache-2.0, MIT, BSD) are imported directly, and every built adapter sits on one of them: dlt, Apache Arrow, DuckDB, openpyxl, the Singer SDK. LGPL drivers (psycopg) are imported unmodified when the customer installs them. GPL tools (Sling) and source-available tools (Airbyte's ELv2 connectors, PeerDB) also work, as their own processes under the customer's terms. We read and write their open message formats (Singer, the MIT-licensed Airbyte protocol), so their licence never reaches our code. Proprietary platforms (Fivetran, Tableau, Power BI) blend by landing data where we read it, or by opening files we write. Restricting ourselves to permissive tools would have dropped most of Airbyte's catalogue, and we don't need to.
 
-**Conflicts flagged:** most Airbyte connectors (ELv2) and PeerDB (ELv2) may not be bundled, imported, or offered by us as a hosted service. Sling (GPL-3.0) may not be imported or linked. psycopg and psycopg2 (LGPL) may not be vendored or patched. None of these is used that way, and `test_data_io.py` fails if one ever is.
+**Conflicts flagged:**
+- **ELv2** (most Airbyte connectors, PeerDB). The licence itself allows use and redistribution. What it forbids is offering the software to third parties as a hosted service. Our policy goes further: DERPYBase never bundles or imports ELv2 code, so those limits never reach its users.
+- **Sling (GPL-3.0)** may not be imported or linked into Apache-2.0 code. Running it as a separate program is fine.
+- **psycopg and psycopg2 (LGPL)** are imported unmodified and installed by the customer. Never vendoring or patching them is our policy, stricter than the licence.
+
+None of these is used any other way, and `test_data_io.py` fails if one ever is. If the project ever ships an image or bundle, the LGPL's terms apply (plus the libpq and OpenSSL notices in psycopg2-binary), and so do the GPL's for any Sling binary. Before anyone offers a hosted DERPYBase, a lawyer should look at whether letting its users configure ELv2 connectors counts as providing their features as a service. They should also check how to class SSPL and each BUSL grant, which the registry groups with ELv2 today.
 
 ## 2. Where this sits on the road
 
@@ -32,11 +37,11 @@ The two ends meet: `send_out` writes Postgres with `COMMENT ON` every column, an
 3. **Same name is not same meaning.** A column that shares a name with a store key gets its own key until a person merges them, because two different meanings under one key is what C8 forbids. The demo's pharmacy `paid_amt` stays apart from the warehouse's claim `paid_amt`.
 4. **Known feeds don't ask twice.** The second delivery of a feed reuses every decision. It only stops on what's new, and what's new is held, not dropped.
 5. **Nothing goes out quietly.** Wide exports carry a `derpy_status` column. `--approved-only` refuses rather than leave rows out. Every target is read back and compared with the store.
-6. **Writes only where we own the space.** Postgres export writes only into a schema it marked as its own, in one transaction.
+6. **Writes only where we own the space.** Postgres export writes only into a schema it created, and only over tables it marked. It checks this inside the write transaction, under a lock. Export through dlt writes only to a dataset its own pipeline created.
 
 ## 4. Evidence
 
-From one cloud run (2026-12-03): 46 tests pass, including live PostgreSQL 16 (read-only intake, export, comments read back through T1, someone else's schema refused, a failed export changing nothing, dlt to Postgres). 34 of 34 deliberate breaks fail the suite. The demo admits 14,412 warehouse rows plus four other sources, holds 3 values with their evidence, and sends nine targets that all read back matching. The Singer tap is a real Singer SDK tap run as its own process. The Airbyte input is the recorded output of a real `source-faker` 7.2.4 run, in its own environment.
+From one cloud run (2026-12-03): 62 tests pass, including live PostgreSQL 16 (read-only intake, export, comments read back through T1, someone else's schema refused, a failed export changing nothing, dlt to Postgres with comments T1 can read). Two fresh-context reviews (code, and licences and claims) ran before the PR was marked for review; their findings are fixed. 63 of 63 deliberate breaks fail the suite. The demo admits 14,412 warehouse rows plus four other sources, holds 3 values with their evidence, and sends nine targets that all read back matching. The Singer tap is a real Singer SDK tap run as its own process. The Airbyte input is the recorded output of a real `source-faker` 7.2.4 run, in its own environment.
 
 **Not yet run:** the dlt destinations for Snowflake, BigQuery, Databricks and Redshift (same code path as the tested ones, no accounts here). Lists inside records are refused, with dlt named as the way in.
 

@@ -24,6 +24,7 @@ The pipeline (spec 15.1); each check has a known-bad input in test_data_io.py:
 """
 import argparse
 import hashlib
+import re
 import json
 import os
 import sys
@@ -36,6 +37,7 @@ import readers  # noqa: E402
 
 k = ioc.k
 DECLARED = "approved under P-SOURCE-DECLARED (what the source's owners declared)"
+OWN_TABLES = ("derpy_dictionary", "derpy_tall")
 VALID_NAMES = {"valid_from": ("valid_from", "effective_from", "effective_date"), "valid_to": ("valid_to", "effective_to")}
 
 
@@ -51,7 +53,8 @@ def _code_domain(stream, c):
 
 
 def _propose_key(stream):
-    for cand in ("id", stream.name + "_id", stream.name.rstrip("s") + "_id"):
+    name = ioc.snake(stream.name)
+    for cand in ("id", name + "_id", name.rstrip("s") + "_id"):
         c = stream.col(cand)
         if c:
             vals = [r.get(cand) for r in stream.rows]
@@ -85,7 +88,7 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
     for s in streams:
         proposed_key = None if s.key else _propose_key(s)
         key_cols = s.key or ([proposed_key] if proposed_key else [])
-        kind, kind_note = s.name, ""
+        kind, kind_note = ioc.snake(s.name), ""
         if not key_cols and kinds:
             # no key declared or named like one: a unique, never-blank column whose values are ids the store already has
             for c in s.columns:
@@ -95,11 +98,18 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
                     key_cols = [c["name"]]
                     break
         if key_cols and kinds:
-            ids = {"|".join(str(r.get(c)) for c in key_cols) for r in s.rows}
+            ids = {key_id([r.get(c) for c in key_cols]) for r in s.rows}
             best = max(kinds, key=lambda kd: len(ids & kinds[kd]))
             hit = len(ids & kinds[best])
             if best != s.name and hit and hit * 2 >= len(ids):
                 kind, kind_note = best, "; %d of %d ids are already %s entities in the store, so records join them" % (hit, len(ids), best)
+        if s.name in OWN_TABLES:
+            # DERPYBase's own dictionary and tall export describe a store; restoring one isn't a plain import
+            rows += [{"stream": s.name, "column": c["name"], "attr": "", "type": "", "role": "skip", "meaning": "", "allowed": "",
+                      "blank_meaning": "", "status": "approved", "origin": "declared", "learned_at": learned_at,
+                      "note": "send_out's %s table: the store it came from already holds this, so it isn't data" % s.name}
+                     for c in s.columns]
+            continue
         for c in s.columns:
             old = previous.get((s.name, c["name"]))
             if old and old["status"] in ("approved", "rejected") and old["origin"] in ("person", "store", "declared"):
@@ -167,6 +177,8 @@ def plan(streams, store=None, learned_at=ioc.NOW, previous=None):
 
 
 def review_md(streams, rows, source):
+    import dbconnect as dbc
+    source = dbc.safe_url(source)     # never a password in a file people pass around
     by = {(r["stream"], r["column"]): r for r in rows}
     out = ["# Bring in: review", "", "Source: `%s`. Nothing is loaded until a column is approved: "
            "`python bring_in.py approve mapping.csv STREAM.COLUMN` (or `STREAM`, or `declared`)." % source, ""]
@@ -220,14 +232,39 @@ def approve(path, target, by="a person", status="approved", learned_at=ioc.NOW, 
 
 # ------------------------------------------------------------------------------------------------ load
 
-def _entity(stream, keys, rec, kind=None):
+KIND = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
+RESERVED_KINDS = ("term",)     # plus anything starting derpy_ (our own tables)
+
+
+def kind_problem(kind):
+    if not KIND.match(kind or ""):
+        return "entity kind %r must be lower-case letters, digits and _ (starting with a letter)" % kind
+    if kind in RESERVED_KINDS or kind.startswith("derpy_"):
+        return "entity kind %r is reserved for DERPYBase's own rows" % kind
+    return None
+
+
+def key_id(parts):
+    """A composite key's parts joined by '|', with '\\' and '|' escaped, so ('a|b', 'c') and ('a', 'b|c') differ."""
+    return "|".join(str(p).replace("\\", "\\\\").replace("|", "\\|") for p in parts)
+
+
+def _entity(stream, keys, rec, kind, seen=None):
     if keys:
         parts = [rec.get(c) for c in keys]
         if any(p in (None, "") for p in parts):
             return None
-        return "%s:%s" % (kind or stream.name, "|".join(str(p) for p in parts))
+        return "%s:%s" % (kind, key_id(parts))
+    # no key: the record's content names it; an identical record later in the same read is another occurrence, not
+    # the same record (a source can send two identical rows on purpose), so it gets its own id
     blob = json.dumps([rec.get(c["name"]) for c in stream.columns], default=str)
-    return "%s:h%s" % (stream.name, hashlib.sha256(blob.encode()).hexdigest()[:12])
+    n = 0
+    if seen is not None:
+        n = seen.get(blob, 0)
+        seen[blob] = n + 1
+    if n:
+        blob += "#%d" % n
+    return "%s:h%s" % (kind, hashlib.sha256(blob.encode()).hexdigest()[:12])
 
 
 def load_stream(conn, stream, mapping, connector, learned_at=ioc.NOW):
@@ -237,9 +274,9 @@ def load_stream(conn, stream, mapping, connector, learned_at=ioc.NOW):
     if missing:
         raise ioc.IORefused("%s: columns not in mapping.csv (run plan again): %s" % (stream.name, ", ".join(missing)))
     keys = [c for c, r in mine.items() if r["role"] == "key" and r["status"] == "approved"]
-    kind = next((mine[c]["attr"] for c in keys if mine[c]["attr"]), stream.name)
-    if ":" in kind or "|" in kind:
-        raise ioc.IORefused("%s: entity kind %r can't hold ':' or '|'" % (stream.name, kind))
+    kind = next((mine[c]["attr"] for c in keys if mine[c]["attr"]), ioc.snake(stream.name))
+    if kind_problem(kind):
+        raise ioc.IORefused("%s: %s" % (stream.name, kind_problem(kind)))
     pending_key = [c for c, r in mine.items() if r["role"] == "key" and r["status"] != "approved"]
     if pending_key and not keys:
         raise ioc.IORefused("%s: its key (%s) isn't approved yet; load would key records by content instead"
@@ -262,14 +299,21 @@ def load_stream(conn, stream, mapping, connector, learned_at=ioc.NOW):
     known = ioc.dictionary(conn)
     for c, r in values.items():
         have = known.get(r["attr"]) or {}
+        if have.get("type") and r["type"] and have["type"] != r["type"]:
+            raise ioc.IORefused("%s.%s: the store's %r is %s; this mapping says %s. A load doesn't change a term's type: "
+                                "map the column to a new key, or change the term on its own" % (stream.name, c, r["attr"], have["type"], r["type"]))
+        old_dom, new_dom = set(filter(None, (have.get("allowed") or "").split("|"))), set(filter(None, (r["allowed"] or "").split("|")))
+        if old_dom and new_dom and not new_dom >= old_dom:
+            raise ioc.IORefused("%s.%s: this mapping drops allowed values of %r (%s); a load may add codes, not take them away"
+                                % (stream.name, c, r["attr"], ", ".join(sorted(old_dom - new_dom))))
         for attr in ("meaning", "type", "allowed", "blank_meaning"):
             v = r[attr]
             if v and (have.get(attr) or "") != v:
                 staged.append({"source_row": "term:%s" % r["attr"], "entity": "term:%s" % r["attr"], "attr": attr,
                                "value": v, "source": "mapping.csv %s.%s" % (stream.name, c), "origin": "supplied"})
-    blank_keys = []
+    blank_keys, seen = [], {}
     for i, rec in enumerate(stream.rows):
-        ent = _entity(stream, keys, rec, kind)
+        ent = _entity(stream, keys, rec, kind, seen)
         if ent is None:
             blank_keys.append(i + 1)
             continue

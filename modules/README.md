@@ -8,4 +8,4 @@ Every module reads and writes rows, goes through the gate the kernel already has
 |---|---|---|---|
 | [bi-blend](bi-blend/README.md): T1, metadata on your database | metadata + target | Blend | Draft; 45 tests pass in a cloud container, files valid against Tableau's 2026.3 schema, not yet opened in Tableau Desktop |
 | T1b, your Tableau semantic layer, improved | intake + metadata + target | Blend | Proposed next (doc 19) |
-| [data-io](data-io/README.md): data in and out, the whole road ([doc 20](../docs/20-data-in-and-out.md)) | intake + target | Blend | Draft; 46 tests pass against a live Postgres 16, 34/34 mutations caught; every outside tool is a registry row its licence permits |
+| [data-io](data-io/README.md): data in and out, the whole road ([doc 20](../docs/20-data-in-and-out.md)) | intake + target | Blend | Draft; 62 tests pass against a live Postgres 16, 63/63 mutations caught; every outside tool is a registry row its licence permits |

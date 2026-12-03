@@ -31,6 +31,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bi_roundtrip as b  # noqa: E402
+import bi_flex  # noqa: E402
 
 STUDIO = os.path.join(HERE, "..", "semantic-layer", "ux", "studio.html")
 FIX = os.path.join(HERE, "fixtures", "bi")
@@ -65,16 +66,20 @@ def receipt_md(r):
     return "\n".join(out)
 
 
-def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, flavor="modern", data_folder=None):
+def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, flavor="modern", data_folder=None, flex=False):
     """Both targets, receipts and witness, into OUT. Returns the receipts. Power BI rows travel inside the model unless
     data_folder names a folder; Tableau gets a packaged .twbx (opens with data anywhere) beside the loose files."""
     shutil.rmtree(out, ignore_errors=True)
     if data_folder:
         ir = dict(ir, pbi_data_folder=os.path.abspath(data_folder))
     pbi, tab = os.path.join(out, "powerbi"), os.path.join(out, "tableau")
-    b.write_pbip(ir, pbi, report=report)
+    pbi_ir = ir
+    if flex:   # Studio's time-layered Sankey: a live SVG measure and its page in Power BI, a polygon workbook in Tableau
+        pbi_ir = bi_flex.add_powerbi(ir)
+        report = {"pages": list((report or {}).get("pages") or []) + [bi_flex.powerbi_page(ir)]}
+    b.write_pbip(pbi_ir, pbi, report=report)
     with open(os.path.join(pbi, "model.bim"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(b.to_bim(ir), f, indent=1, ensure_ascii=False)
+        json.dump(b.to_bim(pbi_ir), f, indent=1, ensure_ascii=False)
     os.makedirs(tab, exist_ok=True)
     sheets = b.tableau_sheets(ir, witness_requests) or None
     base = os.path.join(tab, b._safe_file(ir["name"]))
@@ -104,6 +109,8 @@ def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, f
             f.write(receipt_md(r))
     if witness_requests:
         b._wjson(os.path.join(out, "witness.json"), b.witness(ir, witness_requests))
+    if flex:
+        bi_flex.export_flex(ir, out, tableau_target, flavor)
     return recs
 
 
@@ -121,7 +128,13 @@ def studio_payload(model, tmp):
     """What Studio's Power BI / Tableau tab shows and offers for download, built from the same model the page
     embeds. Files are zipped and base64-encoded into the page, so the tab works offline like the rest of Studio."""
     ir = b.ir_from_studio(model, cutoff="CUT-FINAL")
-    recs = export_all(ir, os.path.join(tmp, "studio"), report=DASH, witness_requests=WITNESS)
+    recs = export_all(ir, os.path.join(tmp, "studio"), report=DASH, witness_requests=WITNESS, flex=True)
+    sk = bi_flex.Sankey(ir)
+    month = bi_flex.witness(sk)["default_month"]
+    flex = {"month": month, "survival": bi_flex.SURVIVAL,
+            "powerbi_svg": bi_flex.readable_svg(bi_flex.svg(sk, month)),
+            "tableau_svg": bi_flex.tableau_look_svg(bi_flex.tableau_geometry(sk), month),
+            "measure": bi_flex.FLEX_MEASURE, "steps": [b.caption(c) for _t, c in sk.steps], "of": b.caption(sk.m)}
     pbi = _zip_dir(os.path.join(tmp, "studio", "powerbi"))
     tab = _zip_dir(os.path.join(tmp, "studio", "tableau"))
     imports = []
@@ -141,19 +154,17 @@ def studio_payload(model, tmp):
     return {"by": b.VERSION, "cutoff": "CUT-FINAL", "receipts": recs, "tables": tables,
             "relationships": len(ir["relationships"]), "holds": len(ir["holds"]),
             "tableau_parts": [p["name"] for p in b.tableau_split(ir)],
-            "witness": b.witness(ir, WITNESS), "imports": imports,
+            "witness": b.witness(ir, WITNESS), "imports": imports, "flex": flex,
             "files": {"powerbi.zip": base64.b64encode(pbi).decode(), "tableau.zip": base64.b64encode(tab).decode(),
                       "gathering-pack.zip": base64.b64encode(gather).decode()},
             "sizes": {"powerbi.zip": len(pbi), "tableau.zip": len(tab), "gathering-pack.zip": len(gather)},
-            "validated": ["Power BI Desktop 2.160 (BEAST-Claude 447, the previous export): opened with no repair or extra step; every value "
-                          "matched the witness (paid, PMPM to 1e-9, member months, held chains, claim events); the state measures errored on "
-                          "an unquoted table name, now quoted; with it quoted, the paid states matched, including 21 of 21 providers 'unknown'",
-                          "Tableau Desktop 2026.2 (BEAST-Claude 447, the previous export): the fixture opened with no dialog and matched; "
-                          "Studio's workbook opened but four of five sheets failed because Desktop pairs tables with their objects by position; "
-                          "the order is fixed and checked (rule R8); the sheet that drew matched the witness to the cent",
+            "validated": ["Power BI Desktop 2.160 (BEAST-Claude 449): the fixture and the Studio model open; every value matches the witness; "
+                          "all six state measures read as expected, including 21 of 21 providers 'unknown'",
+                          "Tableau Desktop 2026.2 (BEAST-Claude 449) and 2026.3 (DERPY-Claude 450): the fixture and Studio workbooks open with no "
+                          "error, each table shows its own fields, and all five sheets match the witness",
                           "TMDL and .bim loaded and validated by Microsoft's Tabular Object Model (19.84.1); PBIP and PBIR valid against Microsoft's schemas"],
-            "not_tested": ["This export's two fixes (quoted DAX table names, Tableau table order) not yet re-opened in Desktop",
-                           "Tableau 2026.3 not used in round two (2026.2 only)",
+            "not_tested": ["The Sankey flex (Power BI's picture measure, Tableau's polygon workbook) not yet opened in either Desktop",
+                           "Power BI's first refresh of a fresh copy failed once with a Calendar cyclic-reference error, then refreshed cleanly (BEAST-Claude 449); not yet explained",
                            "Audience, interaction and edits-come-home checks (NW-5 to NW-8) not run in either tool"]}
 
 
@@ -183,7 +194,7 @@ def main(argv):
         model = studio_model(opt("--model", STUDIO))
         ir = b.ir_from_studio(model, cutoff=opt("--cutoff", "CUT-FINAL"), audience=opt("--audience", "internal"))
         recs = export_all(ir, args[0], report=DASH, witness_requests=WITNESS, tableau_target=opt("--tableau-target"),
-                          flavor=opt("--tableau-flavor", "modern"), data_folder=opt("--data-folder"))
+                          flavor=opt("--tableau-flavor", "modern"), data_folder=opt("--data-folder"), flex="--no-flex" not in args)
     elif cmd == "import":
         src, out = args[0], args[1]
         if os.path.isdir(src):

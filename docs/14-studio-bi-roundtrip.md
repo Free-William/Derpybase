@@ -228,6 +228,35 @@ So step 1 isn't one importer. It's a ladder: each level says what the customer r
 
 Each level gets the same gate as the exports: a witness of what it should produce, checked by a second reader.
 
+## 11. Flex: Studio's time-layered Sankey, in both tools (draft, 2026-12-01)
+
+Our human, 2026-12-01: "if we can create that hybrid Sankey and chart viz and export it with all the [good] bits to Tableau and/or PowerBI or some equivalent flexes that would be brilliant. That would be amazingly hard with their existing interfaces." And: "We should make that visible during the export process somehow too so people both see and read what's lost."
+
+**What's exported.** Studio's time-layered Sankey (PR 8): paid amount flowing payer → bill kind → specialty, one sheet per service month, earlier months fading behind, with the month ruler under it. Neither tool has a Sankey, let alone a time-layered one or DERPY's cues, and neither export uses a custom visual or an extension:
+
+| | Power BI | Tableau |
+|---|---|---|
+| How | One DAX measure, **Cost flow (Sankey)**, returns the whole picture as an SVG image (`dataCategory: ImageUrl`), shown in a table visual. It computes every node, ribbon, sheet and bar from the live model. | The same layout as polygons in one CSV (`sankey_geometry.csv`): ribbons, nodes, stripes, ruler bars, labels. Polygon marks, labels on a dual axis of Text marks, both axes fixed to the canvas. |
+| Moving through time | Click a month in the native column chart beside it: the picture redraws for that month (cross-filter). Nothing selected shows the latest complete month. | Month on the **Pages** shelf: Tableau's own play control steps through the months. |
+| Earlier months as sheets | The two earlier months, drawn faded behind | Same, pre-blended lighter (Tableau has one transparency per sheet) |
+| Semantic layers | Ring of both colours on payer (a key both layers share), Care outline on bill kind and specialty, a striped "Finance measure, Care steps" badge | Same, as polygons |
+| Held values | Each node's state from the model's own `Paid amount (settled) state` measure: dark stripes where a held value falls (partial), grey stripes where holds can't be placed (unknown, NW-4) | Same states, computed at export |
+| Incomplete months | Hatched in the ruler | Same |
+| Live? | The values are: any page filter (a payer slicer, say) redraws it from the model. The months and nodes are the ones present at export; a new payer or month needs a re-export. Clicking a payer row narrows the whole Sankey, not one ribbon. | No: drawn at the export's cutoff; a filter hides marks but doesn't re-lay the flow |
+| Lost | Hover inside the picture, the wheel and the 3D motion | The same, plus label styling (Tableau can't style one label) |
+
+**One layout, two readers.** `bi_flex.layout()` is written once over a small expression context. `Py` evaluates it on the exported rows: the reference picture, the Tableau geometry and `flex-witness.json`. `Dax` turns the same steps into DAX variables. A second reader in the tests (`test_bi_flex.DaxRun`) parses the generated DAX as text, evaluates it with DAX's filter-context rules for the constructs it uses, and gets the reference SVG **byte for byte** for the default month, four chosen months and a two-month selection. That is evidence the DAX means what we meant; it isn't Power BI, and a native open is still the gate.
+
+**See and read what's lost.** Studio's export tab gets a "See what survives, before you export" panel. Pick Studio, Power BI or Tableau: each of 13 cues stays, fades to the plainer thing that replaces it (said underneath), or greys out with a strike. The two pictures above it are what each tool draws. The list is `bi_flex.SURVIVAL`, one source for the tab and this doc: Power BI 5 changed, 1 lost; Tableau 7 changed, 3 lost.
+
+**Checked here:** Microsoft's TOM loads the model with the measure (TOM doesn't evaluate DAX); the report passes Microsoft's PBIR schemas; the Tableau workbook passes `tableau_shape_check.py` (R1 to R8), and Tableau's published XSD apart from the known explain-data element; every month's picture is under 32,000 characters with no raw `#`; geometry node heights match the reference.
+
+**Two fresh-context reviewers** (Will's independence policy) read the code and outputs without our notes. Fixed from their findings: the Tableau palette moved into the datasource with draw-order keys (`NN|#hex`) so polygons stack in the intended order; labels sit on their own calculated field on a merged, synchronized axis; the workbook opens on the latest complete month; the month column chart sorts by month, not value; with no month selected, the measure falls back to the latest complete month that the page's filters allow (a year-2024 filter shows 2024-12); ribbon transparency moved into one stylesheet rule to keep each picture under the URL limit (largest real month 19,239 characters, worst case 29,141); the measure's description now says plainly which parts are live.
+
+**Caveats the reviewers left open:** `imageWidth` in the table's grid is our reading of the format, unverified; the measure's speed in the real engine is unmeasured (about 1,500 variables and 230 `CALCULATE`s); the test interpreter treats `ROUND(BLANK())` as 0, which real DAX may not (values are never negative, so `FORMAT`'s minus sign never arises); in a month with any hold, every bill kind and specialty node reads "unknown", which is true to NW-4 but blunt; Tableau's play control and hidden axes aren't set, so the axes show.
+
+**Not checked:** neither file has been opened in Desktop. Unknowns we'd watch: Power BI's image size and URL length limits in a table visual, the measure's speed (about 1,500 variables), the `grid` image-size properties; Tableau's palette mapping, the dual-axis alignment and the Pages control.
+
 ## Sources
 
 - Power BI Project files and TMDL: https://learn.microsoft.com/power-bi/developer/projects/projects-overview, https://learn.microsoft.com/analysis-services/tmdl/tmdl-overview

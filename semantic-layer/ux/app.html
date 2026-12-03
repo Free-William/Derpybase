@@ -313,6 +313,30 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .trip code{font-family:var(--mono);font-size:11.5px;background:#f0eff9;border-radius:4px;padding:1px 5px}
 .trip .honest{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12.5px}
 .trip .honest ul{margin:4px 0 0 18px;padding:0}
+/* what survives an export: see it fade, then read it */
+.trip .surv{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 22px}
+.trip .surv .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 12px}
+.trip .surv .seg button{border:0;background:#fff;padding:5px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
+.trip .surv .seg button.on{background:#4b3fd1;color:#fff}
+.trip .surv table{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:13px}
+.trip .surv td{vertical-align:top;padding:2px 6px}
+.trip .surv td.cue{width:22%;font-weight:600}
+.trip .surv .sv{display:block;border-radius:8px;padding:6px 9px;border:1.5px solid #c9c4f3;background:#f4f2ff;transition:opacity .6s,filter .6s,border-color .6s,background .6s}
+.trip .surv .sv .was{transition:opacity .6s}
+.trip .surv .sv .now{display:none;color:#5a5a6e;margin-top:3px;animation:survin .5s}
+@keyframes survin{from{opacity:0;transform:translateY(-3px)}to{opacity:1}}
+.trip .surv[data-t="powerbi"] .sv .now.powerbi,.trip .surv[data-t="tableau"] .sv .now.tableau{display:block}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="changed"],.trip .surv[data-t="tableau"] .sv[data-tableau="changed"]{border-style:dashed;border-color:#d39a1c;background:#fff8e8}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="changed"] .was,.trip .surv[data-t="tableau"] .sv[data-tableau="changed"] .was{opacity:.45}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="lost"],.trip .surv[data-t="tableau"] .sv[data-tableau="lost"]{border-color:#d9d9e0;background:repeating-linear-gradient(135deg,#f3f3f6 0 6px,#fafafc 6px 12px);filter:grayscale(1)}
+.trip .surv[data-t="powerbi"] .sv[data-powerbi="lost"] .was,.trip .surv[data-t="tableau"] .sv[data-tableau="lost"] .was{opacity:.35;text-decoration:line-through}
+.trip .surv[data-t="powerbi"] .pics .tableau img,.trip .surv[data-t="tableau"] .pics .powerbi img{opacity:.25}
+.trip .surv .tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-right:6px}
+.trip .surv .tag.kept{background:#e2f3ea;color:#1d7a4f}.trip .surv .tag.changed{background:#fdf0d3;color:#8a5d00}.trip .surv .tag.lost{background:#f7e1df;color:#b4372b}
+.trip .surv .pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+.trip .surv .pics figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.trip .surv .pics img{width:100%;display:block;border-radius:6px;transition:opacity .4s}
+.trip .surv .pics figcaption{font-size:12px;color:#555;margin-top:6px}
 @media (max-width:900px){.trip .flow{grid-template-columns:1fr 1fr}.trip .targets,.trip .imports,.trip .honest{grid-template-columns:1fr}.trip .flow div:after{display:none}}
 
 
@@ -2536,6 +2560,26 @@ function tripTarget(key, title, color, letter){
     <div class="items">${tripGroups(items).map(g => `<div><span class="dot" style="background:${col[g.status]};margin-top:4px"></span><span>${g.items.length > 1 ? `<span class="why">${esc(g.why)}</span><br><b>${g.items.length} items:</b> ${esc(g.items.slice(0, 8).join(', '))}${g.items.length > 8 ? ' …' : ''}` : `<b>${esc(g.items[0])}</b> <span class="why">${esc(g.why)}</span>`}</span></div>`).join('') || '<div><span></span><span class="small">Nothing here.</span></div>'}</div>
     <div class="dl"><button class="btn" data-tdl="${file}">Download ${file}</button><span class="small">${(BIX.sizes[file]/1024).toFixed(0)} KB · built from this page's model at ${esc(BIX.cutoff)}</span></div></div>`;
 }
+function tripSurvival(){
+  // See it, then read it: each Studio cue as a chip that stays, fades to its stand-in, or greys out, per tool
+  const F = BIX.flex; if (!F) return '';
+  const t = TRIP.surv || 'studio', L = {studio:'Studio', powerbi:'Power BI', tableau:'Tableau'};
+  const n = k => F.survival.filter(c => c[k][0]==='lost').length, ch = k => F.survival.filter(c => c[k][0]==='changed').length;
+  const now = (c, k) => { const [st, txt] = c[k]; return `<span class="now ${k}"><span class="tag ${st}">${st==='kept'?'kept':st==='changed'?'becomes':'lost'}</span>${esc(txt)}</span>`; };
+  const cell = c => `<span class="sv" data-powerbi="${c.powerbi[0]}" data-tableau="${c.tableau[0]}"><span class="was">${esc(c.studio)}</span>${now(c, 'powerbi')}${now(c, 'tableau')}</span>`;
+  const uri = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+  return `<h2>See what survives, before you export</h2>
+  <div class="surv" data-t="${t}">
+    <div class="small">Pick a tool: every cue Studio shows either stays, fades to the plainer thing that replaces it (said underneath), or greys out because the tool has nothing like it. Power BI: ${ch('powerbi')} change, ${n('powerbi')} lost. Tableau: ${ch('tableau')} change, ${n('tableau')} lost.</div>
+    <div class="seg">${['studio','powerbi','tableau'].map(k => `<button data-surv="${k}" class="${t===k?'on':''}">${L[k]}</button>`).join('')}</div>
+    <div class="pics">
+      <figure class="powerbi"><img alt="The Sankey as Power BI draws it" src="${uri(F.powerbi_svg)}"><figcaption><b>Power BI</b>: one DAX measure, “${esc(F.measure)}”, draws this from the live model. ${esc(F.of)} from ${esc(F.steps.join(' → '))}, at ${esc(F.month)}; click a month in the chart beside it to move.</figcaption></figure>
+      <figure class="tableau"><img alt="The Sankey as Tableau draws it" src="${uri(F.tableau_svg)}"><figcaption><b>Tableau</b>: native polygons from a geometry file, month on the Pages shelf. Same layout, plain labels (Tableau can't style one label), drawn at the export's cutoff.</figcaption></figure>
+    </div>
+    <div class="small" style="margin:2px 0 8px">Neither tool has a Sankey. Both pictures are drawn with each tool's own parts, no custom visual or extension, and neither has been opened in Desktop yet. Studio's own version: Build tab, Ask AI, “cost-by-category Sankey over time”.</div>
+    <table>${F.survival.map(c => `<tr><td class="cue">${esc(c.cue)}</td><td>${cell(c)}</td></tr>`).join('')}</table>
+  </div>`;
+}
 function renderTrip(){
   const el = $('#trip');
   if (!BIX){ el.innerHTML = '<h1>Power BI · Tableau</h1><p class="lede">This copy of Studio was built without the export payload. Run <code>python embed.py</code> after <code>studio_bridge.py</code>.</p>'; return; }
@@ -2553,6 +2597,7 @@ function renderTrip(){
     <div><b>4 · Author in Studio</b><span>Folders, tooltips, notes, pairings, key sets: everything on the other tabs.</span></div>
     <div class="here"><b>5 · Export</b><span>Native files plus a compatibility receipt and the expected results to check them against.</span></div>
   </div>
+  ${tripSurvival()}
   <div class="targets">${tripTarget('powerbi', 'Power BI', '#d9a400', 'P')}${tripTarget('tableau', 'Tableau', '#1f4e79', 'T')}</div>
   <h2>Your edits in this session</h2>
   <div class="edits">${E.renamed.length || E.moved.length
@@ -2577,6 +2622,9 @@ function renderTrip(){
   <p class="small" style="margin-top:14px">${esc(BIX.by)} · ${BIX.tables.length} tables, ${BIX.relationships} relationships, ${BIX.holds} held chains in the holds table · all data invented.</p>`;
   el.querySelectorAll('[data-tdl]').forEach(b => b.onclick = () => tripDownload(b.dataset.tdl));
   el.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { const [k, s] = b.dataset.tf.split(':'); TRIP.filter[k] = s; renderTrip(); });
+  el.querySelectorAll('[data-surv]').forEach(b => b.onclick = () => {   // no re-render, so each chip animates to its fate
+    TRIP.surv = b.dataset.surv; el.querySelector('.surv').dataset.t = TRIP.surv;
+    el.querySelectorAll('[data-surv]').forEach(x => x.classList.toggle('on', x === b)); });
   const tm = $('#tripmodel'); if (tm) tm.onclick = tripModelJSON;
 }
 

@@ -735,6 +735,8 @@ def tmdl_files(ir):
                 lines.append("\tmeasure %s = %s" % (_q(caption(m)), expr))
             if fmt_to_pbi(m.get("format")):
                 lines.append("\t\tformatString: %s" % fmt_to_pbi(m["format"]))
+            if m.get("data_category"):   # e.g. ImageUrl: a measure that returns a picture (bi_flex)
+                lines.append("\t\tdataCategory: %s" % m["data_category"])
             if m.get("folder"):
                 lines.append("\t\tdisplayFolder: %s" % m["folder"].replace("/", "\\"))
             if m.get("hidden"):
@@ -974,9 +976,13 @@ def pbir_files(ir, report_folder, sm_folder, report=None):
             elif vals:
                 proj[val_role] = {"projections": vals}
             visual = {"visualType": vtype, "query": {"queryState": proj}, "drillFilterOtherVisuals": True}
-            if v["type"] == "line" and v.get("category"):   # months in order, whatever Desktop's default (review finding 5)
+            if (v["type"] == "line" or v.get("sort") == "category") and v.get("category"):   # months in order, whatever Desktop's default (review finding 5)
                 visual["query"]["sortDefinition"] = {"sort": [{"field": proj[cat_role]["projections"][0]["field"], "direction": "Ascending"}],
                                                      "isDefaultSort": True}
+            if v.get("image"):   # a table showing an image measure: the picture's size in the grid
+                visual["objects"] = {"grid": [{"properties": {
+                    "imageHeight": {"expr": {"Literal": {"Value": "%dD" % v["image"][1]}}},
+                    "imageWidth": {"expr": {"Literal": {"Value": "%dD" % v["image"][0]}}}}}]}
             if v.get("title"):
                 visual["visualContainerObjects"] = {"title": [{"properties": {
                     "show": {"expr": {"Literal": {"Value": "true"}}},
@@ -1038,7 +1044,7 @@ def to_bim(ir):
             expr = m.get("_dax") or (to_dax(ir, parse_formula(ir, m["formula"])) if m.get("formula") else (m.get("expression") or {}).get("dax", "BLANK()"))
             mj = {"name": caption(m), "expression": expr}
             for key, val in (("description", describe(m, "pbi", omitted_names(ir))), ("displayFolder", (m.get("folder") or "").replace("/", "\\")),
-                             ("formatString", fmt_to_pbi(m.get("format")))):
+                             ("formatString", fmt_to_pbi(m.get("format"))), ("dataCategory", m.get("data_category"))):
                 if val:
                     mj[key] = val
             if m.get("hidden"):

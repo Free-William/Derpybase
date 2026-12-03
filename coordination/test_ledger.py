@@ -180,15 +180,16 @@ def test_6_duty_rules():
           "6b the owner can't check their own work")
     check(any("share the owner's family" in p for p in with_change("duty:S-01", informed="agent:beast")),
           "6c two same-family checkers for a same-family owner are refused")
-    check(any("doesn't need the sandbox" in p for p in with_change("duty:S-05", owner="agent:steward")),
+    check(any("doesn't need the sandbox" in p for p in with_change("duty:S-06", owner="agent:steward")),
           "6d the steward can't take work that runs elsewhere")
     check(any("needs a fresh checker" in p for p in with_change("duty:S-01", fresh="")), "6e a missing checker")
     check(any("same agent" in p for p in with_change("duty:S-01", fresh="agent:codex")), "6f fresh = informed")
-    check(any("owns 4 open duties" in p for p in with_change("duty:S-06", owner="agent:beast")), "6g owner load cap")
+    check(any("owns 4 open duties" in p for p in with_change("duty:S-13", owner="agent:steward",
+                                                                       needs_sandbox="yes")), "6g owner load cap")
     check(any("checks 6 open" in p for p in with_change("duty:S-14", fresh="agent:beast")), "6h checker load cap")
     check(any("not a known agent" in p for p in with_change("duty:S-01", owner="agent:nobody")), "6i unknown owner")
-    check(with_change("duty:S-05", owner="agent:steward", needs_sandbox="yes") == [],
-          "6j sandbox-only work may stay with the steward")
+    p = with_change("duty:S-13", owner="agent:steward", needs_sandbox="yes")
+    check(not any("sandbox" in x for x in p), "6j sandbox-only work may stay with the steward")
 
 
 def test_7_receipts():

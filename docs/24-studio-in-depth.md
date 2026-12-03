@@ -27,7 +27,7 @@ The three pictures below show one run of the reference kernel on a simplified se
 
 - 201 wiki pages were generated.
 
-Replay steps through the kernel's own receipts in the order the loads were learned. It's a replay of what happened, not a live run. On the right, the gate draws payer → kind of load → outcome. The unit it refused gave 50 reasons and got one verdict: it was rolled back whole, so its receipt is all that remains. The fix arrived as a new batch.
+Replay steps through the kernel's own receipts in the order the loads were learned. It's a replay of what happened, not a live run. On the right, the gate draws payer → kind of load → outcome. The unit it refused gave 99 reasons and got one verdict: it was rolled back whole, so its receipt is all that remains. The fix arrived as a new batch.
 
 | The road, replayed from the gate's receipts | The gate: admitted, held, refused |
 |---|---|

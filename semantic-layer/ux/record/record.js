@@ -17,12 +17,16 @@ const SCENES = {
     const c = await open(U, {name: 'hover-links', W, H}), p = c.page;
     await p.evaluate(T => { eval(T).forEach(x => { Object.assign(state, {rows:x.rows, vals:x.vals, filters:[], keyset:[], viz:x.viz}); pin(x.t); }); switchTab('dash'); $('#toast') && $('#toast').classList.remove('on'); }, TILES);
     await p.evaluate(() => document.querySelector('#tiles').scrollIntoView({block:'start'}));
-    await c.wait(700); await c.glide('#tree .obj[data-id="payer"]', {dx: 60}); await c.wait(900);
-    await c.start();                       // first frame: Payer already lit, its lines drawn to three tiles
-    await c.wait(900);
-    for (const id of ['specialty', 'per_1000', 'pmpm']){ await c.glide(`#tree .obj[data-id="${id}"]`, {dx: 60}); await c.wait(1500); }
-    await c.glide('#tiles .tile:nth-child(3) .uchip[data-fid="claim_events"]', {scroll: false}); await c.wait(2000);
-    await c.glide('#tree .obj[data-id="payer"]', {dx: 60}); await c.wait(300);   // back where the loop starts
+    await c.wait(700); await c.move(W * .55, H * .5, 200);
+    await c.start(); await c.wait(500);    // first frame: the finished four-tile dashboard
+    // On the dashboard a field's card opens after 1.2 s of stillness and would cover the lines; a small drift along
+    // the row, as a hand does, keeps the lines up for longer without it.
+    for (const id of ['payer', 'specialty', 'per_1000', 'pmpm']){
+      const sel = `#tree .obj[data-id="${id}"]`;
+      await c.glide(sel, {dx: 90, ms: 420}); await c.wait(600); await c.glide(sel, {dx: 30, ms: 300, scroll: false}); await c.wait(600);
+    }
+    await c.glide('#tiles .tile:nth-child(3) .uchip[data-fid="claim_events"]', {scroll: false}); await c.wait(1900);
+    await c.move(W * .55, H * .5); await c.wait(300);   // back where the loop starts
     await c.stop(1400);
   },
   // ./encode.sh ai-builds 900 8 80 semantic-motion-ai-builds

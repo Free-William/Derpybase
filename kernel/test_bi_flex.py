@@ -221,7 +221,9 @@ class DaxRun:
             op, a, c = e[1], self.ev(e[2], env, ctx, row), self.ev(e[3], env, ctx, row)
             if op == "&":
                 return self.cat(a) + self.cat(c)
-            if op in "+-*/":
+            if op in "+-*/":   # DAX blanks: BLANK+BLANK and BLANK*x are BLANK, BLANK+x is x (as Power BI computes them)
+                if (op in "+-" and a is BLANK and c is BLANK) or (op == "*" and BLANK in (a, c)) or (op == "/" and a is BLANK):
+                    return BLANK
                 a, c = self.num(a), self.num(c)
                 return a + c if op == "+" else a - c if op == "-" else a * c if op == "*" else a / c
             if op in ("&&", "||"):
@@ -251,11 +253,14 @@ class DaxRun:
             return BLANK
         if fn == "MAX":
             return max(self.num(ev(args[0])), self.num(ev(args[1])))
-        if fn == "ROUND":
-            x = self.num(ev(args[0]))
-            return float(f.rnd(x))
+        if fn == "ROUND":   # Power BI: ROUND(BLANK(), n) is BLANK, which joins into text as "" (Habitat 457)
+            x = ev(args[0])
+            return BLANK if x is BLANK else float(f.rnd(self.num(x)))
         if fn == "DIVIDE":
-            a, c = self.num(ev(args[0])), self.num(ev(args[1]))
+            a0 = ev(args[0])
+            if a0 is BLANK:   # DAX: DIVIDE(BLANK(), x) is BLANK
+                return BLANK
+            a, c = self.num(a0), self.num(ev(args[1]))
             return a / c if c else self.num(ev(args[2])) if len(args) > 2 else BLANK
         if fn == "FORMAT":
             x = ev(args[0])
@@ -393,6 +398,20 @@ class SankeyFlex(unittest.TestCase):
         for sid, pts in shapes.items():
             self.assertTrue(pts[0]["kind"] == "label" or len(pts) >= 3, sid)
             self.assertEqual([p["pt"] for p in pts], list(range(len(pts))), sid)
+
+    def test_diagnostic_variants_are_whole_workbooks(self):
+        import tableau_shape_check as sc
+        text, _gir = f.to_twb_flex(self.sk)
+        root = ET.fromstring(text.encode())
+        self.assertEqual([c.get("type") for c in root.iter("card") if c.get("type") == "currpage"], ["currpage"])
+        self.assertNotIn("[state]", text)   # a column called state gets a geographic role in Tableau (Habitat 457)
+        for name, switches in f.DIAGNOSTIC_VARIANTS.items():
+            v = ET.fromstring(f.flex_variant(text, switches).encode())
+            self.assertEqual(sc.check_root(v), [], name)
+            tl = v.find("worksheets/worksheet/table")
+            self.assertEqual(tl.find("pages") is None, "nopages" in switches, name)
+            self.assertEqual(len(tl.find("panes")), 2 if "nolabels" in switches else 3, name)
+            self.assertEqual("[sum:pt:ok]" in f.flex_variant(text, switches), "discretepath" in switches, name)
 
     def test_tableau_geometry_matches_the_reference_nodes(self):
         # every front node polygon's height is its value's share of the column, as in the Power BI picture

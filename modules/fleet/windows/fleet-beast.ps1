@@ -12,13 +12,15 @@
 #      in the fleet needs an administrator.
 #   3. Writes fleet.json (where the bus is, who the host is) next to the fleet's disks.
 #   4. Registers a scheduled task for the signed-in user, "DERPYBase fleet", that runs fleet-tick.ps1 every
-#      5 minutes: pull the bus with rclone, run one fleet tick, push new files. Re-running replaces the task.
+#      5 minutes: one fleet tick on the bus folder the Google Drive app keeps in step (or, with -Remote, an rclone
+#      pull, the tick, and a push). Re-running replaces the task.
 #   It never stores a password, never changes Windows settings, and never touches a VM it didn't make.
 #
-# Options: -Bus <local folder>  -Remote <rclone remote:path, e.g. drive:"Switchboard bus">  -As <member id>
+# Options: -Bus <folder>: the Drive app's "Switchboard Bus" folder (found by itself on G:\My Drive if it's there)
+#          -Remote <rclone remote:path>: only for a box without the Drive app  -As <member id>
 #          -Every <minutes>  -NoTask (set up and check only)  -Python <path>  -Repo <path>
 param(
-  [string]$Bus = (Join-Path $env:USERPROFILE "DERPYBase\switchboard-bus"),
+  [string]$Bus = "",
   [string]$Remote = "",
   [string]$As = "beast-claude",
   [int]$Every = 5,
@@ -33,6 +35,12 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if (-not $Repo) { $Repo = (Resolve-Path (Join-Path $here "..\..\..")).Path }
 $DHome = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
 $FleetHome = Join-Path $DHome "fleet"
+if (-not $Bus) {   # the Drive app's synced bus folder, if this box has one; files carry their own order, so it just works
+  $found = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root "My Drive\Switchboard Bus" } |
+    Where-Object { Test-Path $_ } | Select-Object -First 1
+  $Bus = if ($found) { $found } else { Join-Path $env:USERPROFILE "DERPYBase\switchboard-bus" }
+}
+Note "the bus: $Bus"
 New-Item -ItemType Directory -Force -Path $FleetHome, $Bus | Out-Null
 
 # 1. Python

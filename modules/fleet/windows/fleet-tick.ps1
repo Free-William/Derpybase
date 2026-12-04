@@ -2,9 +2,10 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 #
 # One pass of BEAST's fleet loop, run by the "DERPYBase fleet" scheduled task (fleet-beast.ps1 sets it up).
-#   pull: rclone copy the bus down, and rclone lsjson --metadata for Drive's createdTime order (if a remote is set)
+#   The bus is a folder the Google Drive app keeps in step (each file carries its own place in line).
+#   pull: only if a remote is set (a box without the Drive app): rclone copy the bus down, plus a listing
 #   tick: python fleet.py ... tick  (make, start, stop, take down; run each WSL VM's own tick through its pipe)
-#   push: rclone copy new files up, never overwriting one (the bus is append-only)
+#   push: only with a remote: rclone copy new files up, never overwriting one (the bus is append-only)
 # Writes one line per pass to fleet.log next to fleet.json.
 param([Parameter(Mandatory = $true)][string]$Config)
 $ErrorActionPreference = "Stop"

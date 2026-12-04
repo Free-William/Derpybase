@@ -75,7 +75,7 @@ Everything is scripted and unattended ([`windows/`](windows/)):
 powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\fleet-beast.ps1 -Remote 'drive:Switchboard bus'
 ```
 
-It finds Python (the installer's own first), checks WSL, writes `fleet.json`, and registers a scheduled task for the signed-in user, "DERPYBase fleet", that runs [`fleet-tick.ps1`](windows/fleet-tick.ps1) every 5 minutes: `rclone copy` the bus down, `rclone lsjson --metadata` for Drive's order, one fleet tick, `rclone copy` new files up (never overwriting). No administrator, no stored password. BEAST-Claude can run it.
+It finds Python (the installer's own first), checks WSL, writes `fleet.json`, and registers a scheduled task for the signed-in user, "DERPYBase fleet", that runs [`fleet-tick.ps1`](windows/fleet-tick.ps1) every 5 minutes: one fleet tick on the "Switchboard Bus" folder the Google Drive app keeps in step (it finds that folder by itself). Each file carries its own place in line, so no listing is needed. A box without the Drive app can pass `-Remote` for an `rclone` pull and push instead. No administrator, no stored password. BEAST-Claude can run it.
 
 ## Derpy in a box: anyone's whole DERPYBase in a VM of its own
 
@@ -101,7 +101,7 @@ These are the only steps that need a person, and each is one a person should wan
 
 ## Limits
 
-- **BEAST hasn't run it yet.** The WSL path runs in CI on a hosted Windows runner under WSL 1: its first run there made the distro, joined, ran the kernel suite and took it down in 64 s. Two of the kernel's concurrency checks fail under WSL 1 (several processes writing one SQLite file at once; WSL 1's file locking is known to be weak), which WSL 2 should not share; WSL 2 on BEAST is owed, and so is the `rclone` loop against the real Drive folder.
+- **BEAST hasn't run it yet.** The WSL path runs in CI on a hosted Windows runner under WSL 1: its first run there made the distro, joined, ran the kernel suite and took it down in 64 s. Two of the kernel's concurrency checks fail under WSL 1 (several processes writing one SQLite file at once; WSL 1's file locking is known to be weak), which WSL 2 should not share; WSL 2 on BEAST is owed, and so is a loop on the live "Switchboard Bus" folder (work:cloud/5 there asks BEAST-Claude for it).
 - **Emulated VMs are slow.** Without KVM a VM takes 3 to 4 minutes to join (the fifth run: joined at 251 s, done and taken down at 265 s); with KVM (BEAST's Hyper-V-backed WSL 2, or a Linux host with `/dev/kvm`) it's seconds.
 - **A pipe VM runs only when its host ticks.** On BEAST that's every 5 minutes, so a claim settles and starts on the next pass.
 - **The box on a Mac hasn't booted yet.** The arm64 image and the Apple hypervisor path are written but not run; Linux has run (see the picture), and Windows runs in CI under WSL 1.

@@ -1,0 +1,109 @@
+# DERPYBase features: Modules
+
+Starters and modules: doorways in, and where DERPYBase runs. 8 features, each with its full clip. [Back to the whole gallery](README.md#modules).
+
+[Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+
+## Starters: many worlds, one row shape
+
+<img src="../images/modules-many-worlds.gif" width="720" alt="One line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.">
+
+**One line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.**
+
+Eleven starters each give a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone.
+
+Built with: An illustration, hand-built.
+
+Read more: [Starters: pick a doorway, or invent one](../../starters/README.md) · added 2026-12-02
+
+## A service desk, built in front of you
+
+<img src="../images/row-app-service-desk.gif" width="720" alt="The clock runs through three weeks of recorded time and the service desk fills in: tickets arrive, move across the board, breach their SLA or resolve, all from rows.">
+
+**The clock runs through three weeks of recorded time and the service desk fills in: tickets arrive, move across the board, breach their SLA or resolve, all from rows.**
+
+One of six apps that are each about 50 lines of CSV on one shared engine. The SLA policy is rows too, so a policy change replays, and the replay is the store's own history, not a recording.
+
+Built with: The row-app engine, from a folder of CSV.
+
+Read more: [rowapp: apps made of rows (first passes)](../../apps/rowapp/README.md) · added 2026-12-04
+
+## An app's rules and history, drawn
+
+<img src="../images/row-app-rules.gif" width="720" alt="The prior authorization desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.">
+
+**The prior authorization desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.**
+
+The rules an app enforces are rows, so they can be drawn the same way its data is. Each mark is one recorded value, coloured by where it came from, and a held value shows as a cross.
+
+Built with: The row-app engine, from a folder of CSV.
+
+Read more: [rowapp: apps made of rows (first passes)](../../apps/rowapp/README.md) · added 2026-12-04
+
+## The dossier builder
+
+<img src="../images/dossier.gif" width="720" alt="A job hunt replays on the &quot;what we knew on&quot; clock: a Sankey of where applications went grows from the store's status history, then the skills map, a resume tailored to one posting, and a blueprint for an app of your own.">
+
+**A job hunt replays on the "what we knew on" clock: a Sankey of where applications went grows from the store's status history, then the skills map, a resume tailored to one posting, and a blueprint for an app of your own.**
+
+Your working life as sourced rows. Nothing is typed twice: the Sankey is read from the history of status, and the tailored resume is drawn from the same rows as the timeline. It stays on your computer.
+
+Built with: The row-app engine, from a folder of CSV.
+
+Read more: [Dossier: your working life as sourced rows](../../modules/dossier/README.md) · added 2026-12-04
+
+## Data in and out, through one gate
+
+<img src="../images/data-in-and-out.gif" width="720" alt="Five sources come in through one gate and nine targets go out, each read back and checked. The pharmacy feed is shown as of delivery 1 and now, with its held cells, and the licences view says how close each wrapped tool may sit.">
+
+**Five sources come in through one gate and nine targets go out, each read back and checked. The pharmacy feed is shown as of delivery 1 and now, with its held cells, and the licences view says how close each wrapped tool may sit.**
+
+Anything a team already runs comes in through the gate the kernel has always had, and goes out with its meaning, its holds and a read-back check. The counts on the page (14,782 rows admitted, 3 held and kept) come from the module's run on its invented demo.
+
+Built with: The module's own page, drawn from its run.
+
+Read more: [Data in and out: the whole road, end to end](../20-data-in-and-out.md) · added 2026-12-04
+
+## Derpy Home: install, open, load a file
+
+<img src="../images/derpy-home.gif" width="720" alt="Derpy says hello, then members.csv is planned: one proposed meaning per column and nothing loads. The first approve is stopped because five meanings are still first drafts; the second loads the rows and offers Studio and exports.">
+
+**Derpy says hello, then members.csv is planned: one proposed meaning per column and nothing loads. The first approve is stopped because five meanings are still first drafts; the second loads the rows and offers Studio and exports.**
+
+What the installer opens: DERPYBase on your own computer, with no account and no cloud. Nothing loads until you approve it, and anything that does not fit is held, never guessed.
+
+Built with: Derpy Home, running locally.
+
+Read more: [Install DERPYBase (no AI agents needed)](../../installer/README.md) · added 2026-12-04
+
+## Derpy in a box
+
+> **In review, [PR 60](https://github.com/Free-William/Derpybase/pull/60).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/derpy-in-a-box.gif" width="720" alt="One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. The box is a sandbox you can install Postgres, data tools or a local model into, and stopping it keeps everything in it.">
+
+**One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. The box is a sandbox you can install Postgres, data tools or a local model into, and stopping it keeps everything in it.**
+
+Your whole DERPYBase can live in a VM of its own. The Linux path has run, Windows (a WSL distro) runs in CI, and the Mac path is written but has not booted yet. The terminal lines are the script's own messages, and the browser window is Derpy Home as it was served from a QEMU VM.
+
+Built with: An illustration of box.py, with its real output.
+
+Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
+
+## Fleet: Linux VMs as rows
+
+> **In review, [PR 60](https://github.com/Free-William/Derpybase/pull/60).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/fleet.gif" width="720" alt="A host with no fleet gets its grant, two VMs are made on it and turn from making to running, and the panel shows how much of the grant is in use and two requests held at the gate with HOLD-SCOPE and HOLD-QUOTA.">
+
+**A host with no fleet gets its grant, two VMs are made on it and turn from making to running, and the panel shows how much of the grant is in use and two requests held at the gate with HOLD-SCOPE and HOLD-QUOTA.**
+
+A VM is a row: someone asks for one, the host's grant says whether it fits, the host makes it, and the VM joins the team's bus as a box of its own, does work that names it, and is taken down. A request outside the grant is held at the gate with a named reason. The demo's VMs come from a stand-in provider; the pull request records a real Ubuntu VM under QEMU going through the same steps.
+
+Built with: The switchboard page, replaying its store.
+
+Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
+
+---
+
+*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). [Back to the whole gallery](README.md).*

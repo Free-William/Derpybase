@@ -3,15 +3,20 @@
 """The features gallery, drawn from rows.
 
 features.csv has one row per feature. This script, using only the standard library and ffmpeg:
-  1. makes a small looping thumbnail per feature in thumbs/ (240x150; a still gets a PNG),
-  2. writes README.md here, the gallery page, grouped by area, with each feature's full animation,
-  3. rewrites the front README's block between <!-- gallery:start --> and <!-- gallery:end -->.
+  1. makes a small looping thumbnail per feature in thumbs/ (192x120),
+  2. writes README.md here, the gallery page, grouped by area, with each feature's full animation, what it shows and
+     which of our tools builds it,
+  3. rewrites the front README's block between <!-- gallery:start --> and <!-- gallery:end -->: a dense grid of
+     thumbnails with no captions, sized so the whole grid stays under half a desktop screen. Up to README_MAX features
+     it shows every one; past that it shows only the rows marked best, and the gallery page keeps them all.
 
     python3 docs/gallery/build_gallery.py            # make missing thumbnails, write both pages
     python3 docs/gallery/build_gallery.py --thumbs   # remake every thumbnail too (or --thumbs ID ...)
     python3 docs/gallery/build_gallery.py --check    # change nothing; exit 1 if anything is missing or stale
 
-Adding a feature is one CSV row and a rerun. thumb_focus is "x,y,zoom": the point to centre on, as fractions of the
+Adding a feature is one CSV row and a rerun. Every feature is an animation: a still is refused. built_with says which
+tool builds the picture (a Studio tab, the Flows tab, the hybrids bench, a page drawn from rows), so a reader can see it
+comes from the product, and an illustration is named as one. thumb_focus is "x,y,zoom": the point to centre on, as fractions of the
 frame, and how far to zoom in from the largest 16:10 crop. thumb_start and thumb_seconds pick the loop.
 """
 import csv, os, re, struct, subprocess, sys, tempfile
@@ -31,10 +36,14 @@ AREAS = [
     ('Modules', 'Starters and modules: doorways in, and where DERPYBase runs.'),
     ('Team & AI', 'How the assistants work, remember and check each other.'),
 ]
-FIELDS = ['id', 'title', 'caption', 'area', 'shows', 'explanation', 'animation', 'kind', 'read_next', 'status', 'added',
-          'thumb_start', 'thumb_seconds', 'thumb_focus']
-TW, TH, PER_ROW, SHOW_W = 240, 150, 4, 176
-MAX_THUMB = 300_000
+FIELDS = ['id', 'title', 'caption', 'area', 'shows', 'explanation', 'animation', 'kind', 'built_with', 'read_next', 'status',
+          'added', 'best', 'thumb_start', 'thumb_seconds', 'thumb_focus']
+TW, TH, PER_ROW, SHOW_W = 192, 120, 6, 124      # the gallery page's captioned table
+MAX_THUMB = 150_000
+# The front page's grid. GitHub draws a README 800 to 830 px wide on a desktop, so 88 px thumbnails with a 4 px gap
+# run at least 8 to a line and each line is 61 px tall: README_MAX of 56 is 7 lines, about 430 px, under half of a
+# 900 px screen. More features than that and the front page shows only the rows marked best.
+FRONT_W, FRONT_H, FRONT_PER_LINE, FRONT_LINE_PX, README_MAX, HALF_SCREEN_PX = 88, 55, 8, 61, 56, 450
 START, END = '<!-- gallery:start -->', '<!-- gallery:end -->'
 
 
@@ -57,7 +66,7 @@ def validate(rows):
         miss = [k for k in FIELDS if k not in r or r[k] is None]
         if miss:
             out.append(f'line {i}: missing {", ".join(miss)}'); continue
-        for k in ('id', 'title', 'caption', 'shows', 'explanation', 'animation', 'read_next', 'added'):
+        for k in ('id', 'title', 'caption', 'shows', 'explanation', 'animation', 'built_with', 'read_next', 'added'):
             if not r[k].strip():
                 out.append(f'line {i} ({r["id"]}): {k} is empty')
         if not re.fullmatch(r'[a-z0-9]+(-[a-z0-9]+)*', r['id']):
@@ -66,7 +75,9 @@ def validate(rows):
         if slug(r['title']) in titles: out.append(f'line {i}: title {r["title"]!r} gives the same anchor as another')
         seen.add(r['id']); titles.add(slug(r['title']))
         if r['area'] not in areas: out.append(f'line {i} ({r["id"]}): unknown area {r["area"]!r}')
-        if r['kind'] not in ('animation', 'still'): out.append(f'line {i} ({r["id"]}): kind must be animation or still')
+        if r['kind'] != 'animation' or not r['animation'].endswith('.gif'):
+            out.append(f'line {i} ({r["id"]}): every feature is an animated GIF; a still is not accepted')
+        if r['best'] not in ('y', ''): out.append(f'line {i} ({r["id"]}): best must be y or empty')
         if r['status'] != 'on master' and not re.fullmatch(r'in review, PR \d+', r['status']):
             out.append(f'line {i} ({r["id"]}): status must be "on master" or "in review, PR N"')
         if not re.fullmatch(r'\d{4}-\d\d-\d\d', r['added']): out.append(f'line {i} ({r["id"]}): added is not a date')
@@ -82,7 +93,7 @@ def slug(title):
 
 
 def thumb_rel(r):
-    return f'thumbs/{r["id"]}.' + ('png' if r['kind'] == 'still' else 'gif')
+    return f'thumbs/{r["id"]}.gif'
 
 
 def pr_of(r):
@@ -112,11 +123,8 @@ def make_thumb(r):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     cw, ch, x, y = crop_box(*probe(src), r['thumb_focus'])
     vf = f'crop={cw}:{ch}:{x}:{y},scale={TW}:{TH}:flags=lanczos'
-    if r['kind'] == 'still':
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-vf', vf, '-frames:v', '1', dst], check=True)
-        return os.path.getsize(dst)
     start, secs = r['thumb_start'] or '0', r['thumb_seconds'] or '4'
-    for fps, colours in ((12, 160), (10, 128), (8, 96), (8, 64)):  # step down until it fits the budget
+    for fps, colours in ((10, 128), (8, 96), (8, 64), (6, 48), (5, 32)):  # step down until it fits the budget
         pal = (f'fps={fps},{vf},split[a][b];[a]palettegen=max_colors={colours}:stats_mode=diff[p];'
                f'[b][p]paletteuse=dither=none:diff_mode=rectangle')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', start, '-t', secs, '-i', src, '-vf', pal, '-loop', '0', dst],
@@ -195,13 +203,33 @@ def grid(rows, href, img):
     return '\n'.join(out + ['</table>'])
 
 
+def front_rows(rows):
+    """What the front page shows: every feature while they fit in half a screen, then only the best."""
+    return rows if len(rows) <= README_MAX else [r for r in rows if r['best'] == 'y'][:README_MAX]
+
+
+def front_title(r):
+    """What a thumbnail says on hover: the feature, and that it is still in review when it is."""
+    return f'{r["title"]} (in review, PR {pr_of(r)})' if pr_of(r) else r['title']
+
+
+def front_height(n):
+    return -(-n // FRONT_PER_LINE) * FRONT_LINE_PX
+
+
 def readme_block(rows):
+    shown = front_rows(rows)
+    imgs = '\n'.join(f'<a href="docs/gallery/README.md#{slug(r["title"])}"><img src="docs/gallery/{thumb_rel(r)}" '
+                     f'width="{FRONT_W}" height="{FRONT_H}" alt="{esc(front_title(r))}" title="{esc(front_title(r))}"></a>'
+                     for r in shown)
+    link = '<a href="docs/gallery/README.md">'
+    more = (f'{link}All {len(rows)} features, each with its clip and a short explanation</a>' if len(shown) == len(rows) else
+            f'The best {len(shown)} of {len(rows)}. {link}See all {len(rows)}, each with its clip and a short explanation</a>')
     return '\n'.join([
         START,
         '<!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don\'t edit this block. -->',
-        grid(rows, lambda r: f'docs/gallery/README.md#{slug(r["title"])}', lambda r: f'docs/gallery/{thumb_rel(r)}'),
-        '',
-        f'**[All {len(rows)} features, with explanations](docs/gallery/README.md)**',
+        '<p align="center">', imgs, '</p>', '',
+        f'<p align="center"><b>{more}</b></p>',
         END])
 
 
@@ -210,7 +238,7 @@ def gallery_page(rows):
     review = [r for r in rows if pr_of(r)]
     L = ['# DERPYBase features gallery', '',
          f'{len(rows)} features, each in a short clip, grouped by area. Click a thumbnail to jump to its clip, what it '
-         'shows and where to read more.'
+         'shows, which of our tools builds it and where to read more.'
          + (f' {len(review)} of them are in review: their pull requests are open, so they are marked here and aren\'t on '
             '`master` yet.' if review else ''), '',
          ' · '.join(f'[{a}](#{slug(a)}) ({len(by[a])})' for a, _ in AREAS if by[a]), '',
@@ -227,8 +255,9 @@ def gallery_page(rows):
                 L += [f'> **In review, [PR {pr_of(r)}]({REPO}/pull/{pr_of(r)}).** Not on `master` yet: the image comes '
                       'from the pull request\'s branch.', '']
             L += [f'<img src="{src}" width="{width}" alt="{esc(r["shows"])}">', '',
-                  f'**{r["shows"]}**' + (' *(A still.)*' if r['kind'] == 'still' else ''), '',
+                  f'**{r["shows"]}**', '',
                   r['explanation'], '',
+                  f'Built with: {r["built_with"]}.', '',
                   f'Read more: [{doc_title(r["read_next"])}]({link(r["read_next"], HERE)}) · added {r["added"]}', '']
     L += ['---', '',
           '*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). To add a feature, add a row '
@@ -281,6 +310,22 @@ def check_read_next(rows, root=ROOT):
     return out
 
 
+def check_front_fits(rows):
+    """The front page's grid stays under half a desktop screen, and shows only animations."""
+    h = front_height(len(front_rows(rows)))
+    return [f'the README grid would be {h} px tall, over half a screen ({HALF_SCREEN_PX} px): mark fewer rows best'] if h > HALF_SCREEN_PX else []
+
+
+def check_no_stills(readme_text, keep=('derpy-tiger.png', 'always-has-been-meme.png', 'i-know-kung-fu.gif')):
+    """Every image on the front page moves, except the memes."""
+    out = []
+    for src in re.findall(r'!\[[^\]]*\]\(([^)\s]+)\)|<img[^>]*\ssrc="([^"]+)"', readme_text):
+        src = src[0] or src[1]
+        if os.path.basename(src) in keep: continue
+        if not src.endswith('.gif'): out.append(f'README shows a still image: {src}')
+    return out
+
+
 def check_fresh(rows, readme_text, page_text):
     out = []
     try:
@@ -300,7 +345,8 @@ def main(argv):
     rows = load()
     if '--check' in argv:
         front, page = read(FRONT), read(PAGE)
-        probs = check_files(rows) + check_read_next(rows) + check_links(front, page) + check_fresh(rows, front, page)
+        probs = (check_files(rows) + check_read_next(rows) + check_links(front, page) + check_front_fits(rows)
+                 + check_no_stills(front) + check_fresh(rows, front, page))
         print('\n'.join(probs) or f'gallery: {len(rows)} features, all present and up to date')
         return 1 if probs else 0
     redo = None

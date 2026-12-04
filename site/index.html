@@ -108,7 +108,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 <section class="band" id="pieces">
   <div class="wrap">
     <h2>Three things your BI tool doesn't do</h2>
-    <p class="lead2">Studio matches the chart catalogue of Tableau and Power BI to set the bar. These three are why it exists.</p>
+    <p class="lead2">Studio covers the everyday chart catalogue of Tableau and Power BI to set the bar. Not yet: LOD expressions, the decomposition tree, gauges and funnels. These three are why it exists.</p>
     <div class="three">
       <figure>
         <img src="images/studio-snap.gif" alt="Fields snap into the Show, by and only shelves like puzzle pieces. A dimension whose teeth don't match the measure's facts is refused, and Studio offers the fix." loading="lazy">
@@ -135,7 +135,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
       <h2>Built for people who already know Tableau and Power BI</h2>
       <p>The table is generated from the same list Studio's picker reads, so it can't drift from what the page actually does. <b class="lv-native">Built in</b> means the tool does it out of the box. <b class="lv-extension">Add-on</b> means an official viz extension or an AppSource visual. <b class="lv-drawn">Drawn by us</b> means only DERPYBase draws it. Hover a cell for how that tool would build it.</p>
       <p>Switch Studio to a native target and it shows you exactly what a Tableau or Power BI developer could ship today, with no surprises at handoff. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
-      <p>If your company already runs Power BI or Tableau, the semantic layer can sit on your own database and publish into them, so the tool's security and sharing stay where they are.</p>
+      <p>If your company already runs Tableau, a module puts the semantic layer on your own Postgres and publishes a live data source, so Tableau's security and sharing stay where they are. For Power BI, Studio writes a .pbip project you open in Desktop and publish as usual.</p>
     </div>
     <div class="scroll" style="max-height:560px">
       <!--NATIVE-->
@@ -153,7 +153,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
     </div>
     <figure style="margin:0">
       <img src="images/tall-table-tower.gif" alt="One spreadsheet row tips over into tall rows of which claim, which word and what value, collects tags at the gate, and lands in one tall table that every report reads." loading="lazy" style="border:1px solid var(--line);border-radius:10px">
-      <figcaption class="cap">One real row from the invented test data, followed through one run of the reference kernel.</figcaption>
+      <figcaption class="cap">One row of the invented test data, followed through a real run of the reference kernel.</figcaption>
     </figure>
   </div>
 </section>
@@ -161,7 +161,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 <section class="band soft" id="checked">
   <div class="wrap">
     <h2>Built fast, and checked like it wasn't</h2>
-    <p class="lead2">Studio was built by a team of AI agents in days, which is exactly why the evidence sits next to every claim. Every check has a known-bad case it must reject, and every rule is broken on purpose to prove a test catches it.</p>
+    <p class="lead2">Studio was built by a team of AI agents in days, which is exactly why the evidence sits next to every claim. Every check has a known-bad case it must reject, and the page's and engine's rules are broken on purpose, one at a time, to prove a test catches each break.</p>
     <!--EVIDENCE-->
     <div class="split" style="margin-top:8px">
       <div>
@@ -169,7 +169,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
         <ul class="plain">
           <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and at least one from another model family where that's possible.</li>
           <li>Numbers in the page are computed live from the store and checked against the reference kernel, not typed in.</li>
-          <li>Exports were opened in Power BI Desktop and Tableau Desktop on a separate machine, and every checked value matched.</li>
+          <li>Exports were opened in Power BI Desktop and Tableau Desktop on a separate machine. The first run found two faults; after the fix, two runs matched every checked value.</li>
           <li><a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a> says how far each piece has got and who checked it.</li>
         </ul>
       </div>

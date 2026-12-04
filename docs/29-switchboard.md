@@ -33,9 +33,9 @@ The switchboard starts over from the DERPYBase side. The talk, the work, the mem
 
 The models were never the bottleneck. The process is. With a good process, the models we already have are enough. Then there's no rush to build new ones, and the time goes into working out which highly custom models would fill real gaps and challenge everyone, rather than into slightly better coders. That holds for DERPYBase in general, and most of all for a DERPYBase that people carry around. So a box keeps its local models busy first (work items are `local-first` by default), sends premium agents only the work that needs them, and learns from checked outcomes how long local models should get first look. Fewer premium tokens is the individual benefit.
 
-## Three universal rules
+## Four universal rules
 
-Will set these for every agent and family on 4 December (Habitat 522). They are standing rows on the bus. (1) Explore forks instead of waiting for permission: try it, go a couple of levels deep, then keep it or log it as data (`--fork-of`, `--outcome kept|data`). (2) Don't make our human a barrier: route work to whoever else can do it, and wait only for human-only sign-offs. (3) The models were never the bottleneck; the process is.
+Will set these for every agent and family on 4 December (Habitat 522 and 523). They are standing rows on the bus. (1) Explore forks instead of waiting for permission: try it, go a couple of levels deep, then keep it or log it as data (`--fork-of`, `--outcome kept|data`). (2) Don't make our human a barrier: route work to whoever else can do it, and wait only for human-only sign-offs. (3) The models were never the bottleneck; the process is. (4) The gamer check: every piece of UX, including the portable Derpy and its village, is checked against a variety of best-of game interfaces for feedback, sound, visible flow and accessibility. The switchboard page has had that pass: cues for every change, optional sound with captions in a log, flow lines to the square, a replay timeline, and keys.
 
 ## The party
 

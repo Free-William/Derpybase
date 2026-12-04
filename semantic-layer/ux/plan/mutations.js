@@ -20,6 +20,25 @@ const MUT = [
   ['a scorecard is one card', "maxMeas: 4}", "maxMeas: 1}"],
   ['a named dimension that a measure does not reach is no longer refused', "if (!ctx.dimOK(d, m)) return", "if (false) return"],
   ['the map note about small cells is dropped', "'ZIP3 is restricted: an area with fewer than 11 members is suppressed (hatched, never zero), and the map hides more areas, smallest first, until no total gives one back. No area can be drilled.'", "'A map.'"],
+  // ---- Flows hook
+  ['the guard is gone: with no Flows tab the hook still returns a plan', "if (!FL || typeof FL.apply !== 'function') return null;", ""],
+  ['a refusal from FLOWS.apply is not treated as one, so the log says it drew', "const refused = !res || !!res.why || !res.board;", "const refused = false;"],
+  ['a refusal is shown without its fix', "${fix ? ` Fix: ${fix}.` : ''} Nothing was drawn", " Nothing was drawn"],
+  ['a refusal is shown without its why', "${res && res.why || 'it gave no reason'}", "it gave no reason"],
+  ['an error inside FLOWS.apply is swallowed', "res = {why: 'The Flows tab stopped on an error: ' + (err && err.message || err), fix: null};", "res = {board: {}, mode: 'sankey'};"],
+  ['the movement-or-setting rule is gone, so "sankey over time" is taken', "if (!move && !setting) return null;", ""],
+  ['the skip words are gone, so a heatmap by care setting is taken', "if (has(q, FLOW_SKIP)) return null;", ""],
+  ['the hook runs after the hybrids, so "network of care settings" is a hybrid', "    if (hooks.flows) { const f = hooks.flows(ask, ctx); if (f) return f; }\n    const h = hybrid(ask, ctx); if (h) return h;\n", "    const h = hybrid(ask, ctx); if (h) return h;\n    if (hooks.flows) { const f = hooks.flows(ask, ctx); if (f) return f; }\n"],
+  ['the plan is built but FLOWS.apply is never called', "try { res = FL.apply(fx.recipe); }", "try { res = {board: {}, mode: fx.mode}; }"],
+  ['an alluvial ask draws a Sankey (no visit order)', "order: 'visit', size: sz}", "size: sz}"],
+  ['bubbles lose their size', "draw: {mark: 'dot'}, size: sz}),\n      network", "draw: {mark: 'dot'}}),\n      network"],
+  ['a Sankey is drawn without weight bands', "draw: {mark: 'band'}, size: sz}),\n      alluvial", "draw: {mark: 'dot'}, size: sz}),\n      alluvial"],
+  ['moving dots lose the calendar', "has(q, /\\b(moving|over time|calendar|day)\\b/) || !named ? {window: {by: 'day'}} : {}", "{}"],
+  ['specialty is ignored, so every flow is by care setting', "const by = has(q, /\\bspecialt/) ? 'specialty' : 'kind';", "const by = 'kind';"],
+  ['"dots" is read after "sankey"', "let mode = has(q, /\\b(dots?|particles?)\\b/) ? 'dots' : has(q, /\\balluvial\\b/) ? 'alluvial' : has(q, /\\bsankey\\b/) ? 'sankey'", "let mode = has(q, /\\bsankey\\b/) ? 'sankey' : has(q, /\\b(dots?|particles?)\\b/) ? 'dots' : has(q, /\\balluvial\\b/) ? 'alluvial'"],
+  ['a map "sized by" stays a map', "if (mode === 'map' && has(q, /\\bsized?\\b/) && size)", "if (false)"],
+  ['an ask with no view named is not narrated as a default', "if (!named) notes.push(", "if (false) notes.push("],
+  ['the hook is never installed', "const hooks = {flows: flowsHook};", "const hooks = {flows: null};"],
 ];
 let caught = 0, lived = [];
 for (const [name, from, to] of MUT) {

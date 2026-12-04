@@ -4,9 +4,9 @@
 HYBRIDS.push((() => {
   // starting events: bill-kind group, the facility bill kind, and words for captions
   const EVENTS = {
-    er: {kg: 2, bk: 'ED', one: 'ER visit', claim: 'ER', fac: 'ER facility'},
-    inpatient: {kg: 3, bk: 'INPT', one: 'hospital stay', claim: 'hospital', fac: 'hospital'},
-    nursing: {kg: 4, bk: 'SNF', one: 'nursing facility stay', claim: 'nursing facility', fac: 'nursing facility'},
+    er: {kg: 2, bk: 'ED', art: 'an', one: 'ER visit', claim: 'ER', fac: 'ER facility'},
+    inpatient: {kg: 3, bk: 'INPT', art: 'a', one: 'hospital stay', claim: 'hospital', fac: 'hospital'},
+    nursing: {kg: 4, bk: 'SNF', art: 'a', one: 'nursing facility stay', claim: 'nursing facility', fac: 'nursing facility'},
   };
   const tOf = r => r.mo * 31 + r.day;
   // one entry per patient with the starting event: their claims, the event, the first office or outpatient claim in the window
@@ -51,7 +51,14 @@ HYBRIDS.push((() => {
     ],
     fits(r, K) {
       const H = handoffs(K, r);
-      if (H.pts.length < 5) return {why: `Only ${H.pts.length} patients had a ${H.EV.one} early enough to watch for ${H.WIN} days, which is too few to read anything into.`, fix: r.window.after === 'er' ? {path: 'window.days', value: 14} : {path: 'window.after', value: 'er'}};
+      const n = H.pts.length;
+      if (n < 5) return {why: n === 0 ? `No patient had ${H.EV.art} ${H.EV.one} early enough to watch for ${H.WIN} days.` : `Only ${n} ${n === 1 ? 'patient' : 'patients'} had ${H.EV.art} ${H.EV.one} early enough to watch for ${H.WIN} days, which is too few to read anything into.`, fix: r.window.after === 'er' ? {path: 'window.days', value: 14} : {path: 'window.after', value: 'er'}};
+      // Nobody was seen in an office or outpatient within the window: every arrow would go to Nobody, so refuse it.
+      if (!H.pts.some(p => p.f)) {
+        const days = [90, 45, 30, 14].find(d => d !== r.window.days && handoffs(K, K.set(r, 'window.days', d)).pts.some(p => p.f));
+        const why = `None of the ${n} patients with ${H.EV.art} ${H.EV.one} had an office or outpatient visit within ${H.WIN} days, so every arrow would go to Nobody.`;
+        return days ? {why, fix: {path: 'window.days', value: days}} : {why, fix: {path: 'window.after', value: 'er'}};
+      }
       return null;
     },
     needs: [
@@ -82,9 +89,9 @@ HYBRIDS.push((() => {
       let W0 = 900; // card width, set on each draw
       const nm = id => { if (id === 'none') return 'Nobody'; const n = full(id); if (id.startsWith('provider:')) return /^Dr\. /.test(n) ? n.split(' ').pop() : n.split(' ')[0]; return K.short(n, W0 < 420 ? 14 : 20); };
       const NEXT = 'office or outpatient visit';
-      const lead = !pts.length ? `No patients had a ${EV.one} early enough to judge.`
+      const lead = !pts.length ? `No patient had ${EV.art} ${EV.one} early enough to judge.`
         : (nG ? `${nG} of ${pts.length} had no ${NEXT} within ${WIN} days` : `All ${pts.length} had an ${NEXT} within ${WIN} days`)
-        + (nF && nG ? `; the other ${nF} were seen next by ${nTo} ${nTo === 1 ? TK.one : TK.many}.` : nF ? `, seen next by ${nTo} ${nTo === 1 ? TK.one : TK.many}.` : '.')
+        + (nF && nG ? `; the other ${nF} ${nF === 1 ? 'was' : 'were'} seen next by ${nTo} ${nTo === 1 ? TK.one : TK.many}.` : nF ? `, ${nF === 1 ? 'seen' : 'all seen'} next by ${nTo} ${nTo === 1 ? TK.one : TK.many}.` : '.')
         + (late ? ` ${late} more came too late to watch for ${WIN} days.` : '');
       // greedy word wrap for svg text (about 5.9 px per character at 10.5 px)
       const wrap = (txt, w, cw = 5.9) => { const out = []; let line = ''; for (const word of txt.split(' ')) { const t = line ? line + ' ' + word : word; if (t.length * cw > w && line) { out.push(line); line = word; } else line = t; } if (line) out.push(line); return out; };

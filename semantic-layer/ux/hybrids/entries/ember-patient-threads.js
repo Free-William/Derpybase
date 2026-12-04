@@ -18,7 +18,7 @@ HYBRIDS.push((() => {
   const COLS = {
     team: {head: (K, r) => K.KEYS[r.nodes.by].many + ' seen →', bins: () => [1, 2, 3, 4, 5], lab: (K, b) => b === 1 ? 'alone' : b === 5 ? '5+' : String(b)},
     claims: {head: (K, r, narrow) => narrow ? 'claims here →' : 'claims in this row →', bins: () => [1, 2, 3, 4, 5], lab: (K, b) => b === 5 ? '5+' : String(b)},
-    payer: {head: () => 'main payer →', bins: K => K.payers(), lab: (K, b) => K.payName(b)},
+    payer: {head: () => 'main payer →', bins: K => [...K.payers(), -1], lab: (K, b) => b < 0 ? 'held only' : K.payName(b)},
   };
   return {
     id: 'ember-patient-threads',
@@ -58,7 +58,8 @@ HYBRIDS.push((() => {
     render(el, K, recipe) {
       const r = recipe || this.recipe, NK = K.KEYS[r.nodes.by], VK = K.KEYS[r.links.via], C = COLS[r.place.x], bars = r.draw.mark === 'bars';
       const {mp, pm, cnt, here, G} = model(K, r);
-      const team = m => Math.min(5, mp.get(m).size), mainPy = m => { const c = cnt.get(m); return c.indexOf(Math.max(...c)); };
+      const team = m => Math.min(5, mp.get(m).size), mainPy = m => { const c = cnt.get(m), top = Math.max(...c); return top > 0 ? c.indexOf(top) : -1; }, // -1: only held chains, no paid claim
+        pcol = py => py < 0 ? 'var(--held)' : K.payCol(py);
       const colOf = r.place.x === 'team' ? (p, m) => team(m) : r.place.x === 'claims' ? (p, m) => Math.min(5, here.get(p + '|' + m)) : (p, m) => mainPy(m);
       const provs = [...pm.keys()].sort((a, b) => pm.get(b).size - pm.get(a).size || (a > b) - (a < b));
       const row = new Map(provs.map((p, i) => [p, i])), nodeOf = new Map(G.nodes.map(n => [n.id, n]));
@@ -100,7 +101,7 @@ HYBRIDS.push((() => {
         const colWord = r.place.x === 'team' ? (narrow ? `${NK.many} per patient` : `${NK.many} each patient sees`) : r.place.x === 'claims' ? (narrow ? 'claims here' : `the patient's claims in that row`) : 'main payer';
         s += `<text x="${lab - 8}" y="${top - 8}" text-anchor="end" style="fill:var(--muted);font-size:10px">${K.esc(C.head(K, r, narrow))}</text><text x="8" y="${ly += 15}" style="fill:var(--muted);font-size:10.5px">${K.esc(narrow ? `columns = ${colWord} · arcs = shared ${VK.many}` : `columns = ${colWord} · arcs = ${NK.many} sharing ${VK.many} · hover a ${bars ? 'name' : 'dot or a name'}`)}</text>`;
         const hollow = bars ? `▯ outline = sees only this ${NK.one}` : `○ hollow = sees only this ${NK.one}`;
-        s += `<text x="8" y="${ly += 15}" style="fill:var(--ink2);font-size:10.5px">main payer ${K.payers().map(j => `<tspan fill="${K.payCol(j)}">●</tspan> ${K.esc(K.payName(j))}`).join(' ')}${narrow ? '' : '  ' + K.esc(hollow)}</text>`;
+        s += `<text x="8" y="${ly += 15}" style="fill:var(--ink2);font-size:10.5px">main payer ${K.payers().map(j => `<tspan fill="${K.payCol(j)}">●</tspan> ${K.esc(K.payName(j))}`).join(' ')}${[...cnt.values()].some(c => Math.max(...c) <= 0) ? ' <tspan fill="var(--held)">●</tspan> held only' : ''}${narrow ? '' : '  ' + K.esc(hollow)}</text>`;
         if (narrow) s += `<text x="8" y="${ly += 14}" style="fill:var(--ink2);font-size:10.5px">${K.esc(hollow)}</text>`;
         bins.forEach((b, i) => { const room = (i < bins.length - 1 ? bx[i + 1] - bx[i] : W - right - bx[i]) - 3, t = C.lab(K, b); s += `<text x="${bx[i]}" y="${top - 8}" style="fill:var(--ink2);font-size:10.5px;font-weight:600">${K.esc(t.length * 6 > room ? K.short(t, Math.max(2, Math.floor(room / 6))) : t)}</text><line x1="${bx[i]}" x2="${bx[i]}" y1="${top - 3}" y2="${H - bot}" stroke="var(--line)"/>`; });
         provs.forEach(p => {
@@ -123,8 +124,8 @@ HYBRIDS.push((() => {
           provs.forEach((p, i) => cellsK[i].forEach((ms, j) => {
             if (!ms.length) return;
             const y = Y(p), on = fp == null || ms.some(m => shareSet.has(m)), segs = [];
-            const so = ms.filter(m => mp.get(m).size === 1); if (so.length) segs.push({n: so.length, c: K.payCol(mainPy(so[0])), solo: 1});
-            K.payers().forEach(py => { const n = ms.filter(m => mp.get(m).size > 1 && mainPy(m) === py).length; if (n) segs.push({n, c: K.payCol(py)}); });
+            const so = ms.filter(m => mp.get(m).size === 1); if (so.length) segs.push({n: so.length, c: pcol(mainPy(so[0])), solo: 1});
+            [...K.payers(), -1].forEach(py => { const n = ms.filter(m => mp.get(m).size > 1 && mainPy(m) === py).length; if (n) segs.push({n, c: pcol(py)}); });
             let x0 = bx[j];
             s += `<g data-p="${p}" data-c="${j}" style="cursor:pointer" opacity="${on ? 1 : .2}">`;
             for (const g of segs) { const w = g.n * sp; s += g.solo ? `<rect x="${x0 + .6}" y="${y - bh / 2 + .6}" width="${Math.max(.5, w - 1.2)}" height="${bh - 1.2}" fill="var(--panel)" stroke="var(--ink2)" stroke-width="1.2"/>` : `<rect x="${x0}" y="${y - bh / 2}" width="${w}" height="${bh}" fill="${g.c}"/>`; x0 += w; }
@@ -139,7 +140,7 @@ HYBRIDS.push((() => {
           else if (fp != null) s += [...pm.get(fp)].filter(m => mp.get(m).size > 1).map(m => `<path d="${thread(m)}" fill="none" stroke="var(--accent)" stroke-opacity=".35" stroke-width="1.1"/>`).join('');
           // dots
           provs.forEach(p => rowsPts[row.get(p)].forEach(m => {
-            const on = fm != null ? m === fm : fp != null ? shareSet.has(m) : true, {x: cx, y: cy} = X(p, m), so = mp.get(m).size === 1, c = K.payCol(mainPy(m));
+            const on = fm != null ? m === fm : fp != null ? shareSet.has(m) : true, {x: cx, y: cy} = X(p, m), so = mp.get(m).size === 1, c = pcol(mainPy(m));
             const big = fm != null && m === fm;
             s += `<g data-m="${m}" data-pp="${p}" opacity="${on ? 1 : .15}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="${big ? rad + 1.3 : rad}" fill="${so ? 'var(--panel)' : c}" stroke="${c}" stroke-width="${so ? 1.2 : big ? 1.5 : 0}"/><circle cx="${cx}" cy="${cy}" r="${Math.max(rad + 1.5, sp / 2)}" fill="transparent"/></g>`;
           }));

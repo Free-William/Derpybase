@@ -64,7 +64,8 @@ Keep to these words where they fit. When a hybrid needs something new (a new mar
 Will asked for every hybrid to be buildable from pieces and from a prompt. An entry is v2 when it adds these fields to v1:
 
 - `slots`: `[{path, label, options}]`. Each slot is one piece. `path` is a dotted path into `recipe`, such as `links.via`. `options` lists the values the piece can take, and it must include the default.
-- `fits(recipe, K)`: returns `null` when the recipe can be drawn. Otherwise it returns `{why, fix: {path, value}}`. `why` is one plain sentence. `fix` is one piece change that makes the recipe fit again. Refusals leave the board unchanged, as Studio's snap pieces do.
+- `fits(recipe, K)`: returns `null` when the recipe can be drawn. Otherwise it returns `{why, fix, label?}`. `why` is one plain sentence. `fix` makes the recipe fit again, and is either one piece change, `{path, value}`, or several at once, `{set: [{path, value}, ...]}`, for when no single change works (a node key that must change together with the key it links by). `label` is an optional button text for the fix, such as "Link by shared patients instead". Applying the fix to the refused recipe must give one that fits. A recipe must also be refused when its network would be empty (no links, so a drawing about links would show none). Refusals leave the board unchanged, as Studio's snap pieces do.
+- In a companion chart, `by: 'nodes'` means one bar per node, whatever the nodes are (used by `wick-code-twins`).
 - `words`: extra words the prompt planner should match for this form, such as `scatter` or `against`.
 - `render(el, K, recipe)`: reads every slot from `recipe`, falling back to `this.recipe`. Each option must draw something different from the default.
 
@@ -81,7 +82,8 @@ Checks:
   - a render throws,
   - a render draws nothing,
   - a change draws exactly what the default drew,
-  - a refusal has no reason, or its fix is refused too.
+  - a refusal has no reason, or its fix (single or `set`) is refused too.
+  - It also walks two steps (every single change from each accepted one-step recipe, a seeded sample of up to 400 per entry), applies every refusal's fix and requires the result to fit, rejects an accepted recipe that has no links where the form is about links (an entry may define `empty(r, K)`), and fails if a drawing says "0 links" or "0 chords". It renders a sample of the two-step recipes and prints the counts. It runs in about 40 seconds.
 - `node test_fromrows.js` checks that `K.fromRows` reproduces `K.init` on rows.json.
 
 ### Pieces and prompts in the gallery

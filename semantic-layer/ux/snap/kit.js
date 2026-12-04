@@ -146,6 +146,7 @@ function board(root, spec){
   }
   function closePop(restore){ const had = $$('.snappop'); had.forEach(p => p.remove()); $$('.chip.clash').forEach(c => c.classList.remove('clash')); if (restore && had.length && B.popFrom && document.contains(B.popFrom)) B.popFrom.focus(); }
   function tick(ok){
+    if (window.FEEL && FEEL.snapped) return FEEL.snapped(ok); // the feel layer owns sound when it is on the page
     if (!B.sound) return;
     try { const C = B.ac || (B.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain();
       o.frequency.value = ok ? 880 : 140; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.05, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + (ok ? .07 : .2));

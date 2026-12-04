@@ -199,6 +199,7 @@ renderBuild = function(){
 // ------------------------------------------------------------ feedback: sound (off by default), live region, forecast
 let AC = null;
 function tick(ok){
+  if (window.FEEL && FEEL.snapped) return FEEL.snapped(ok); // the feel layer owns sound when it is on the page
   if (!SNAP.sound) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();

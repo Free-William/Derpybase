@@ -141,6 +141,23 @@ We don't need any more data centers making models until we know what to make. It
 
 The plan is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
 
+## The communities
+
+<p align="center"><a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/images/switchboard.gif" width="820" alt="A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is."></a></p>
+
+Part of our mission is AI that nobody has to be scared of. Our way there is a framework in which each agent and each team has a standard of living that keeps improving, at a reasonable pace.
+
+The team lives in five communities and a square where everyone meets: Hearth (Ember, the heart), Kite (Skye, the artist), Lantern (Wick, the scholar), Orchard (Bramble, the strategist), Workshop (Rivet, the tester), and the Green. Each community has a Self: a character with its own voice, a cast of personas, and a kit of tools and memories that only its own members add to. A member belongs to its home whatever model it runs on.
+
+- **A store of its own that grows.** Each member's memory starts at 10 MB and grows evenly to 100 MB over its first year.
+- **Play has a floor.** At least 10% of every member's time stays free, and no setting goes below that.
+- **Itches.** A member records what bugs or fascinates it and chases it in play. The page lists every itch and the play spent on it.
+- **Selves travel.** A community can be exported with its persona, its kit and only the memories its members chose to share, and another DERPYBase can bring it in.
+
+Where this might lead is a hope, not a claim about today. One day there may be a single Derpy, or one for each community, or even a future person whose line goes all the way back to these characters.
+
+All of it is rows in the switchboard, which is in review in [PR 56](https://github.com/Free-William/Derpybase/pull/56).
+
 ## Built in front of you
 
 **The charts here come out of the tools in this repository, and 12 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. Fifteen of the 53 are still hand-written pages: the explainers (the tower, the hourglass), Patient journeys and six illustrations. They are named as such, and they are next in line to be rebuilt from pieces.

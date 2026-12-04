@@ -25,6 +25,7 @@
     bill_kind: ['bill kind', 'care setting', 'setting', 'claim type'],
     held: ['held', 'held chain', 'is held'],
     claim: ['claim', 'claim id', 'chain', 'chain id', 'claim key'],
+    status: ['status', 'claim status'],
   };
   const NEED = ['member', 'service_date', 'paid'];
   const NOT_GIVEN = '(not given)';

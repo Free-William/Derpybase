@@ -223,8 +223,8 @@ def readme_block(rows):
                      f'width="{FRONT_W}" height="{FRONT_H}" alt="{esc(front_title(r))}" title="{esc(front_title(r))}"></a>'
                      for r in shown)
     link = '<a href="docs/gallery/README.md">'
-    more = (f'{link}All {len(rows)} features, each with its clip and a short explanation</a>' if len(shown) == len(rows) else
-            f'The best {len(shown)} of {len(rows)}. {link}See all {len(rows)}, each with its clip and a short explanation</a>')
+    more = (f'{link}Browse the whole gallery: all {len(rows)} features, each with its clip and what it shows &rarr;</a>' if len(shown) == len(rows) else
+            f'The best {len(shown)} of {len(rows)}. {link}Browse the whole gallery: all {len(rows)} features, each with its clip and what it shows &rarr;</a>')
     return '\n'.join([
         START,
         '<!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don\'t edit this block. -->',

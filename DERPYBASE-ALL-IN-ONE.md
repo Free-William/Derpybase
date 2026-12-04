@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-04T22:58Z from commit `dc633d7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-04T22:59Z from commit `b4202ec` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-c4c8a1e9e9dc1ba7cbf1713ee0158b1c8aebe9da88d1987c2aeb64c16c3b108a  README.md
+5c5c555856fb00d75cc98f7f4949930ec5b434d9f9637dc809d2507a77c671b0  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
@@ -243,10 +243,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/README.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b><a href="docs/gallery/README.md">All 53 features, each with its clip and a short explanation</a></b></p>
+<p align="center"><b><a href="docs/gallery/README.md">Browse the whole gallery: all 53 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
-
-<p align="center"><sub>Every thumbnail is a feature, moving. Click one for its full clip, what it shows and which tool builds it.</sub></p>
 
 ## The four pieces
 

@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// FlowCore on the real draft store, in node (no browser). Every check has a known-bad case it must reject.
+// Run: node test_core.js [path/to/store.json]
+'use strict';
+const path = require('path');
+const C = require(process.env.FLOW_CORE || './core.js');
+const M = require(process.argv[2] || path.join(__dirname, '..', 'store.json'));
+let n = 0; const failed = [];
+const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); } };
+const rows = M.facts.claim_event['CUT-2025-H1'];
+let V0_; const live = rows.filter(r => r.status !== 'void' && r.member_key);
+
+for (const attr of ['bill_kind', 'specialty']){
+  const nodes = C.preset(attr), V = C.visits(rows, nodes, attr);
+  // 1. every non-void claim with a member is in exactly one visit; voids are counted as dropped (known-bad: counting voids)
+  check(`${attr}: claims kept = non-void claims`, V.claims === live.length && V.dropped.void === rows.filter(r => r.status === 'void').length, [V.claims, live.length]);
+  check(`${attr}: a void claim is never a visit`, !Object.values(V.byMember).flat().some(v => v.chains.some(c => rows.find(r => r.chain === c && r.status === 'void'))));
+  // 2. visits are runs: no two consecutive visits of a member share a node (known-bad: one visit per claim)
+  check(`${attr}: consecutive visits differ in node`, Object.values(V.byMember).every(vs => vs.every((v, i) => !i || vs[i - 1].node !== v.node)));
+  check(`${attr}: visits < claims (runs fold)`, V.nVisits < V.claims);
+  // 3. weights agree across nodes and links
+  for (const kind of ['members', 'visits', 'paid']){
+    const G = C.graph(V, kind);
+    if (kind === 'visits') check(`${attr}: node visits sum to all visits`, Object.values(G.nodes).reduce((s, x) => s + x.w, 0) === V.nVisits);
+    if (kind === 'visits') check(`${attr}: link moves sum to all moves`, Object.values(G.links).reduce((s, x) => s + x.w, 0) === V.nMoves);
+    if (kind === 'paid') check(`${attr}: node paid sums to all paid`, Object.values(G.nodes).reduce((s, x) => s + x.w, 0) === live.reduce((s, r) => s + r.paid, 0));
+  }
+  const G = C.graph(V, 'members'), first = Object.values(G.links).sort((a, b) => b.w - a.w)[0];
+  // members on a move, recomputed from the claim rows by a different route (known-bad: counting moves instead)
+  const byM = {}; live.slice().sort((a, b) => a.svc < b.svc ? -1 : a.svc > b.svc ? 1 : (C.RANK[C.valueOf(attr, a)] || 9) - (C.RANK[C.valueOf(attr, b)] || 9) || String(a.chain).localeCompare(String(b.chain))).forEach(r => (byM[r.member_key] = byM[r.member_key] || []).push(nodes.find(x => x.values.includes(C.valueOf(attr, r))).id));
+  const who = new Set(); for (const [m, seq] of Object.entries(byM)){ const runs = seq.filter((x, i) => !i || seq[i - 1] !== x); for (let i = 1; i < runs.length; i++) if (runs[i - 1] === first.a && runs[i] === first.b) who.add(m); }
+  check(`${attr}: members on the biggest move recomputed`, who.size === first.w && C.membersOn(V, first.a, first.b).size === first.w, [who.size, first]);
+  check(`${attr}: membersAt matches node members`, Object.values(G.nodes).every(x => C.membersAt(V, x.id).size === x.members));
+  // 4. visit order: the 1st column holds every member once
+  const S = C.steps(V, 'members', 5);
+  check(`${attr}: 1st column = every member`, Object.values(S.cols[0]).reduce((s, x) => s + x.w, 0) === Object.keys(V.byMember).length);
+  check(`${attr}: column k+1 <= column k`, S.cols.every((c, k) => !k || Object.values(c).reduce((s, x) => s + x.w, 0) <= Object.values(S.cols[k - 1]).reduce((s, x) => s + x.w, 0)));
+  check(`${attr}: step links join consecutive columns`, S.links.every(l => S.cols[l.k - 1][l.a] && S.cols[l.k][l.b]));
+  check(`${attr}: members beyond the last column counted`, S.beyond === Object.values(V.byMember).filter(vs => vs.length > S.K).length);
+  check(`${attr}: the last column still holds at least 3 members`, Object.values(S.cols[S.K - 1]).reduce((s, x) => s + x.w, 0) >= 3);
+  check(`${attr}: same-day claims at two nodes run in care order (ED before a stay)`, Object.values(V.byMember).every(vs => vs.every((v, i) => !i || vs[i - 1].start !== v.start || (C.RANK[nodes.find(x => x.id === vs[i - 1].node).values[0]] || 9) <= (C.RANK[nodes.find(x => x.id === v.node).values[0]] || 9))));
+}
+
+// 5. the grammar: each recipe draws its own mode, and the mode table is the one the docs state
+const B = (o) => Object.assign({nodes: [], links: [], weight: [], order: [], follow: []}, o);
+check('empty board draws nothing', C.mode(B({})) === 'empty');
+check('nodes = map', C.mode(B({nodes: ['n_setting']})) === 'map');
+check('nodes + weight = bubbles', C.mode(B({nodes: ['n_setting'], weight: ['w_paid']})) === 'bubbles');
+check('nodes + links = network', C.mode(B({nodes: ['n_setting'], links: ['l_next']})) === 'network');
+check('nodes + links + weight = sankey', C.mode(B({nodes: ['n_setting'], links: ['l_next'], weight: ['w_members']})) === 'sankey');
+check('+ order = alluvial', C.mode(B({nodes: ['n_setting'], links: ['l_next'], weight: ['w_members'], order: ['o_visit']})) === 'alluvial');
+check('+ member = dots', C.mode(B({nodes: ['n_setting'], follow: ['f_member']})) === 'dots');
+check('links without nodes draw nothing', C.mode(B({links: ['l_next'], weight: ['w_members']})) === 'empty');
+check('every recipe draws its mode', C.MODES.every(m => C.mode(B(C.recipe(m, B({nodes: ['n_specialty'], weight: ['w_paid']})))) === m));
+check('a recipe keeps the chosen nodes and weight', C.recipe('sankey', B({nodes: ['n_specialty'], weight: ['w_paid']})).weight[0] === 'w_paid' && C.recipe('map', B({nodes: ['n_specialty']})).nodes[0] === 'n_specialty');
+
+// 6. node edits
+const base = C.preset('bill_kind');
+const merged = C.merge(base, 'ed', 'inpt');
+check('merge: one node fewer, values joined', merged.length === base.length - 1 && merged.find(x => x.id === 'inpt').values.join() === 'INPT,INPT-PROF,ED,ED-PROF');
+const Vm = C.visits(rows, merged, 'bill_kind'), V0 = C.visits(rows, base, 'bill_kind');
+const ms = C.merge(base, 'snf', 'inpt'), Vs = C.visits(rows, ms, 'bill_kind'), Gs = C.graph(Vs, 'members'), G0 = C.graph(V0, 'visits');
+check('merge: moves between the merged nodes fold away', !Gs.links['inpt>snf'] && !Gs.links['snf>inpt'] && V0.nMoves - Vs.nMoves >= G0.links['inpt>snf'].w, [Vs.nMoves, V0.nMoves]);
+check('merge: no claim is lost', Vm.claims === V0.claims);
+const sp = C.split(merged, 'inpt', 'bill_kind');
+check('split: every value gets its own node', sp.length === merged.length + 3 && ['INPT', 'INPT-PROF', 'ED', 'ED-PROF'].every(v => sp.filter(x => x.values.includes(v)).length === 1));
+const mv = C.moveValue(base, 'OBS', 'ed');
+check('move value: OBS joins Emergency, empty node removed', mv.find(x => x.id === 'ed').values.includes('OBS') && !mv.find(x => x.id === 'obs'));
+const own = C.moveValue(base, 'ED-PROF', '*own*');
+check('move value to its own node', own.length === base.length + 1 && own.find(x => x.values.length === 1 && x.values[0] === 'ED-PROF'));
+const hid = base.map(x => x.id === 'office' ? Object.assign({}, x, {hidden: true}) : x), Vh = C.visits(rows, hid, 'bill_kind');
+check('hidden node: its claims are dropped and counted', Vh.dropped.hidden === live.filter(r => r.bill_kind === 'OFFICE').length && Vh.claims === live.length - Vh.dropped.hidden);
+const hi = base.map(x => x.id === 'inpt' ? Object.assign({}, x, {hidden: true}) : x), Vi = C.visits(rows, hi, 'bill_kind'), Gi = C.graph(Vi, 'members'), Gb = C.graph(V0_ = C.visits(rows, base, 'bill_kind'), 'members');
+check('hidden node: no move is invented across it (office>snf only as often as it really happened)', (Gi.links['office>snf'] || {members: 0}).members === (Gb.links['office>snf'] || {members: 0}).members, [Gi.links['office>snf'], Gb.links['office>snf']]);
+const csv = C.toCSV(base, 'bill_kind').trim().split('\n');
+check('CSV: one row per source value', csv.length === 1 + base.reduce((s, x) => s + x.values.length, 0) && csv[0] === 'source_field,source_value,node,x,y,hidden');
+
+// 7. time: where a member is
+const [m, vs] = Object.entries(V0.byMember).find(([, v]) => v.length >= 3);
+check('before the first claim: not drawn', C.whereAt(vs, C.t(vs[0].start) - C.DAY, 6) === null);
+check('on a visit start: at that node', (C.whereAt(vs, C.t(vs[1].start), 6) || {}).at === vs[1].node);
+const mid = C.t(vs[1].start) - 1000;
+const w = C.whereAt(vs, mid, 6);
+check('just before the next visit: travelling to it', w && w.to === vs[1].node && w.from === vs[0].node && w.u > .9, w);
+check('after the last claim: stays where last seen', (C.whereAt(vs, C.t(vs[vs.length - 1].end) + 90 * C.DAY, 6) || {}).at === vs[vs.length - 1].node);
+check(`span covers every visit (${m})`, (() => { const s = C.span(V0); return Object.values(V0.byMember).flat().every(v => v.start >= s.lo && v.end <= s.hi); })());
+
+// ---------------------------------------------------------------- hybrids
+{
+  const nodes = C.preset('bill_kind'), V = C.visits(rows, nodes, 'bill_kind'), B = C.breakdown(V), G = C.graph(V, 'paid');
+  // a node drawn as a chart sums to the node's paid (known-bad: giving a whole visit to its first claim's payer)
+  check('hybrid: payer split sums to each node’s paid', Object.keys(G.nodes).every(id => Object.values(B[id]).reduce((s, c) => s + c.paid, 0) === G.nodes[id].paid));
+  const byStore = {}; live.forEach(r => { const id = nodes.find(n => n.values.includes(r.bill_kind)).id; byStore[id + '|' + r.payer] = (byStore[id + '|' + r.payer] || 0) + r.paid; });
+  check('hybrid: each bar equals the store’s paid for that node and payer', Object.entries(byStore).every(([k, v]) => { const [id, p] = k.split('|'); return B[id][p] && B[id][p].paid === v; }), byStore);
+  check('hybrid: bar members are distinct members at that node with that payer', Object.keys(B).every(id => Object.entries(B[id]).every(([p, c]) => c.members === new Set(live.filter(r => nodes.find(n => n.values.includes(r.bill_kind)).id === id && r.payer === p).map(r => r.member_key)).size)));
+  const order = C.stripOrder(V, nodes), y = {}; nodes.forEach(n => y[n.id] = n.y);
+  check('strip: one row per member, no repeats', order.length === Object.keys(V.byMember).length && new Set(order).size === order.length);
+  check('strip: rows grouped by first node, top to bottom as on the map', order.every((m, i) => !i || y[V.byMember[order[i - 1]][0].node] <= y[V.byMember[m][0].node]));
+  check('hybridOK: charts fit places, not flow bars or dots', C.hybridOK('payer', 'network') && C.hybridOK('payer', 'bubbles') && !C.hybridOK('payer', 'sankey') && !C.hybridOK('payer', 'alluvial') && !C.hybridOK('payer', 'dots'));
+  check('hybridOK: the strip goes with the dots only', C.hybridOK('strip', 'dots') && !C.hybridOK('strip', 'network'));
+  check('recipe keeps a hybrid that fits and drops one that doesn’t', (C.recipe('bubbles', {nodes: ['n_setting'], as: ['g_payer']}).as || [])[0] === 'g_payer' && !C.recipe('sankey', {nodes: ['n_setting'], as: ['g_payer']}).as);
+  check('hybrid(board) is null when the hybrid doesn’t fit the mode', C.hybrid({nodes: ['n_setting'], links: ['l_next'], weight: ['w_paid'], as: ['g_payer']}) === null && C.hybrid({nodes: ['n_setting'], links: ['l_next'], as: ['g_payer']}) === 'payer');
+}
+
+console.log(`${n - failed.length}/${n} checks passed`);
+process.exit(failed.length ? 1 : 0);

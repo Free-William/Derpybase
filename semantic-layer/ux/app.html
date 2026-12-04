@@ -629,6 +629,7 @@ body.lens-custom #encs{display:flex}
 /*VIZCSS*/
 /*SNAPCSS*/
 /*DASHCSS*/
+/*FLOWCSS*/
 </style>
 </head>
 <body>
@@ -640,6 +641,7 @@ body.lens-custom #encs{display:flex}
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
     <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
+    <button data-tab="flows" title="Flow charts built from nodes: edit the nodes, snap on fields, and the same rows become a map, bubbles, a network, a Sankey, an alluvial chart or moving dots">Flows</button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
@@ -799,6 +801,7 @@ body.lens-custom #encs{display:flex}
     <div class="view" id="v-bar"><div class="barpage" id="barpage"></div></div>
     <div class="view" id="v-trip"><div class="barpage trip" id="trip"></div></div>
     <div class="view" id="v-flow"><div id="flowmount"></div></div>
+    <div class="view" id="v-flows"><div id="flowsmount"></div></div>
   </section>
 
   <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
@@ -3496,7 +3499,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip','flows'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }
@@ -3547,12 +3550,13 @@ seedDash();
 try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
 $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
-if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
+if (/^#(map|dash|studio|bar|trip|flow|flows)$/.test(location.hash)) switchTab(location.hash.slice(1));
 // A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
 else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
 </script>
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>
+<script>/*FLOWJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

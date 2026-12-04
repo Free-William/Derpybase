@@ -267,7 +267,8 @@ function board(root, spec){
       changed({type: 'snap', id}); tick(true); await sleep(spec.replayPause || 380);
     }
     if (B.stop){ B.state = target; changed({type: 'set'}); }
-    B.busy = false;   // the replay ends on the board it started from, so it adds no undo step root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
+    B.busy = false;   // the replay ends on the board it started from, so it adds no undo step
+    root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
     if (spec.onChange) spec.onChange(B.state, {type: 'replayed'});
     say('Snapped together.');
     return B.state;

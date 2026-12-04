@@ -17,6 +17,15 @@ const M = [
   ['the page exports money in cents', "fmt: v => fmt(m, v), exp: expOf(m),", "fmt: v => fmt(m, v), exp: undefined,"],
   ['every tile says fallback for result states again', "rows.push(['Result states', 'native', Q.held.length ? 'fallback' : 'native',", "rows.push(['Result states', 'fallback', 'fallback',"],
   ['the tile receipt calls a cross-fact ratio native in Tableau', "else if (nf > 1) rows.push([nm, 'native', 'blocked',", "else if (nf > 1) rows.push([nm, 'native', 'native',"],
+  // the practitioner's launch review (2026-12-04)
+  ['the table total of the contribution measure reads the split denominator', "B = m.allDen ? (Q.allDen||{}).__tot : (Q.sums[b]||{}).__tot;", "B = (Q.sums[b]||{}).__tot;"],
+  ['members with no claims read "no eligible result" again', "if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (!B) return null; return (m.k * (A || 0)) / B; }", "if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (A==null || !B) return null; return (m.k * A) / B; }"],
+  ['the CSV calls all-period PMPM complete', "if (state.filters.includes('f_mature')) return 'yes';", "return own;"],
+  ['the "needs Month" warning fires on a valid period PMPM', "const periodOK = (a, p) => p.to==='month' && MEAS[a] && MEAS[a].ratio;", "const periodOK = () => false;"],
+  ['Tableau native offers PMPM charts', "if (ok && tool==='tableau' && tableauCrossFact(Q)){", "if (false){"],
+  ['the AI box drops Specialty instead of using the contribution measure', "if (alt && !meas.includes(alt) && dimOK(d, alt)){", "if (false){"],
+  ['the BI tab says four visuals and CSV again', "a report with ${n('visuals', 'visual', 'visuals')} on ${n('pages', 'page', 'pages')}", "a report page with four visuals"],
+  ['the BI tab hides which export Desktop opened', "${esc(BIX.opened || 'Not yet opened in Power BI or Tableau Desktop.')}", "This export's two fixes aren't re-opened yet."],
 ];
 let caught = 0, missing = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pagemut-'));

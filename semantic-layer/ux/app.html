@@ -1031,10 +1031,19 @@ function runQuery(){
       const i = steps.findIndex(x => /^Holds: /.test(x)); if (i >= 0) steps[i] = 'Holds: held chains excluded from totals (F-A4); their count is withheld, because small cells are suppressed'; } }
   return Q;
 }
+// The total row: additive measures sum; a ratio re-divides its summed numerator by its summed denominator, and the
+// all-member denominator's total is every member's member months in scope (Q.allDen.__tot), never a missing sum.
+function totalOf(Q, id){
+  const m = MEAS[id]; if (!m.ratio) return (Q.sums[id]||{}).__tot;
+  const [a, b] = m.ratio, A = (Q.sums[a]||{}).__tot, B = m.allDen ? (Q.allDen||{}).__tot : (Q.sums[b]||{}).__tot;
+  return B ? m.k * (A || 0) / B : null;
+}
 function ratioAB(Q, id, k){ const m = MEAS[id], [a, b] = m.ratio; return [(Q.sums[a]||{})[k], m.allDen ? (Q.allDen||{})[k] : (Q.sums[b]||{})[k]]; }
 function val(Q, id, k){
   const m = MEAS[id];
-  if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (A==null || !B) return null; return (m.k * A) / B; }
+  // a ratio with a denominator and no numerator rows (enrolled members, no claims) is a real 0; with no denominator
+  // there is no eligible result. A cell with no fact at all has no key, so it never reaches here (hollow, not zero).
+  if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (!B) return null; return (m.k * (A || 0)) / B; }
   const v = (Q.sums[id]||{})[k]; return v == null ? null : v;
 }
 const fmtN = new Intl.NumberFormat('en-US');
@@ -1365,7 +1374,7 @@ function cellHTML(Q, m, k, hb){
   const v = val(Q, m, k);
   if (v == null) return `<span class="stnone" title="No eligible fact for this cell. Not a zero.">no eligible result</span>`;
   let h = fmt(m, v);
-  if (v === 0 && !MEAS[m].ratio) h += `<span class="st0" title="Approved facts exist and sum to zero">confirmed 0</span>`;
+  if (v === 0) h += `<span class="st0" title="${MEAS[m].ratio ? 'The denominator exists (members enrolled) and nothing eligible in the numerator: a real zero' : 'Approved facts exist and sum to zero'}">confirmed 0</span>`;
   if (hb) h += `<span class="stpart" title="${hb} held chain(s) are not in this figure, so it is a partial subtotal">partial · ⏸${hb}</span>`;
   return h;
 }
@@ -1389,8 +1398,8 @@ function targetsFor(spec, Q){
   // in one data source (2024.2.1 and later; the T1c module does it), and its SUM()/SUM() would then work.
   for (const m of Q.meas.filter(m => MEAS[m] && MEAS[m].ratio)){
     const nf = new Set(MEAS[m].ratio.flatMap(factsOf)).size, nm = FB[m].caption || FB[m].name;
-    if (MEAS[m].allDen) rows.push([nm, 'native', 'blocked', 'Power BI: DIVIDE(SUM(numerator), CALCULATE(SUM(member months), REMOVEFILTERS on claim-only tables)), as Studio computes it. Tableau: needs the facts in one data source and a FIXED denominator; not in this export']);
-    else if (nf > 1) rows.push([nm, 'native', 'blocked', 'Power BI: DIVIDE(SUM, SUM) across the star, refused (BLANK) where a table reaches one fact only. Tableau: needs both facts in one data source (Tableau 2024.2.1+, as the T1c module builds); this export writes one data source per fact, so it is left out']);
+    if (MEAS[m].allDen) rows.push([nm, 'native', 'blocked', 'Power BI: DIVIDE(SUM(numerator), CALCULATE(SUM(member months), REMOVEFILTERS on claim-only tables)), as Studio computes it. Tableau: needs the facts in one data source and a FIXED denominator (the T1c module, modules/bi-blend); not in the plain export']);
+    else if (nf > 1) rows.push([nm, 'native', 'blocked', 'Power BI: DIVIDE(SUM, SUM) across the star, refused (BLANK) where a table reaches one fact only. Tableau: needs both facts in one data source (Tableau 2024.2.1+), which the T1c module (modules/bi-blend) builds; the plain export writes one data source per fact, so it is left out']);
     else rows.push([nm, 'native', 'native', 'DIVIDE(SUM, SUM) / SUM()/SUM(); never AVG of row ratios']);
   }
   if ((spec.keyset||[]).length) rows.push(['Key set', 'fallback', 'fallback', 'Not in the export: rebuild it as a member-key filter (TREATAS / a set) that re-resolves on refresh, or ship it as a snapshot']);
@@ -1672,11 +1681,15 @@ function renderBuild(){
     for (const d of state.rows) if (DIM[d] && MEAS[m] && !dimOK(d, m)){ const alt = allDenFor(m, state.rows); W.push(['refuse', whyNot(d, m), `rm:rows:${d}`, `Remove ${FB[d].name}`, ...(alt ? [`swap:${m}:${alt}`, 'Use all member months as the denominator'] : [])]); }
   }
   for (const a of [...state.vals, ...state.rows]) for (const p of PAIRS) if (p.from===a && p.kind==='avoid_with' && [...state.vals,...state.rows].includes(p.to) && !(MEAS[a] && DIM[p.to] && !dimOK(p.to, a))) W.push(['caution', `${FB[a].name} with ${FB[p.to].name}: ${p.reason}`]);
-  for (const a of state.vals) for (const p of PAIRS) if (p.from===a && p.kind==='needs' && !state.rows.includes(p.to) && !(p.to==='month' && state.rows.includes('year'))) W.push(['caution', `${FB[a].name} needs ${FB[p.to].name}: ${p.reason}`, `add:${p.to}`, `Add ${FB[p.to].name}`]);
+  // A ratio over the whole window is a valid period figure (summed numerator over summed denominator, never a sum of
+  // monthly ratios), so "needs Month" doesn't warn on it; service months still filling get their own line below.
+  if (toolOf(state.vz)==='tableau' && tableauCrossFact(Q)) W.push(['caution', T1C_WHY(tableauCrossFact(Q)) + '. Switch to Power BI native or Advanced to chart it.']);
+  const periodOK = (a, p) => p.to==='month' && MEAS[a] && MEAS[a].ratio;
+  for (const a of state.vals) for (const p of PAIRS) if (p.from===a && p.kind==='needs' && !state.rows.includes(p.to) && !(p.to==='month' && state.rows.includes('year')) && !periodOK(a, p)) W.push(['caution', `${FB[a].name} needs ${FB[p.to].name}: ${p.reason}`, `add:${p.to}`, `Add ${FB[p.to].name}`]);
   if (Q.facts.includes('intake')) W.push(['caution', 'Raw intake rows are versions and deltas. Use them to reconcile against the settled amount, never to report.']);
   for (const fid of state.filters){ const fl = FILT[fid]; const skip = Q.facts.filter(x => !fl.applies.includes(x)); if (skip.length) W.push(['info', `${FB[fid].name} doesn't apply to ${skip.join(', ')}; it was applied to the other facts only.`]); }
   for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted'){
-    if (RELEASE[id]) W.push(['caution', `${FB[id].name} is restricted. The table masks its labels and suppresses cells under ${RELEASE[id].k} ${RELEASE[id].unit}, charts refuse it, the Crosstab and the Map read it with the same suppression, and no cell drills to member rows.`, state.viz==='map' ? '' : 'viz:map', 'Show as map']);
+    if (RELEASE[id]) W.push(['caution', `${FB[id].name} is restricted. The Table, the Crosstab and the Map read it with one rule: cells under ${RELEASE[id].k} ${RELEASE[id].unit} are suppressed and any total that holds one is withheld. Other charts refuse it, and no cell drills to member rows.`, state.viz==='map' ? '' : 'viz:map', 'Show as map']);
     else W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]); }
   const inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m,v]) => v==='incomplete' && m>=M.cutoffs[state.cutoff].window[0] && m<=M.cutoffs[state.cutoff].window[1]).map(([m])=>m);
   if (state.keyset.length && Q.facts.includes('intake')) W.push(['info', 'Raw intake rows have no member key yet, so the key set does not filter them.']);
@@ -1695,7 +1708,9 @@ function renderBuild(){
     const isInc = monthIdx>=0 && maturityOf(r.kv[monthIdx])==='incomplete';
     h += `<tr class="${isInc?'inc':''}">` + r.kv.map((v,i) => {
       const d = Q.dims[i];
-      if (restricted(d)) return '<td>•••</td>';
+      // one rule with the Crosstab and the Map: a restricted area's label is shown (the map places it anyway); its
+      // small cells are suppressed and any total holding one is withheld. It is never a cross-filter or drill source.
+      if (restricted(d)) return `<td class="rx" title="Restricted: shown as the Crosstab and the Map show it; small cells are suppressed">${esc(v)}</td>`;
       if (state.enc.stakes && STAKE_DIMS[d] && !restricted(d) && v!=null){ const S = stakes(d); if (S && S.rate[v]!=null) return `<td title="${esc(stakeLabel(S, v))}"><span class="heatbar" style="background:${heatCol(S.pct[v])}"></span>${esc(v)}</td>`; }
       if (d==='payer') return `<td><span class="payer"><span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v]||v)}</span></td>`;
       return `<td>${v==null?'<span class="small">—</span>':/^\(.*\)$/.test(v)?`<span class="stv" title="A state, not a value: shown, never hidden">${esc(v)}</span>`:esc(v)}${i===monthIdx && isInc?'<span class="tag">incomplete</span>':''}</td>`;
@@ -1713,11 +1728,9 @@ function renderBuild(){
     const totWhy = supTotWhy(Q);
     h += '<tr class="tot">' + Q.dims.map((d,i) => `<td>${i===0?'Total':''}</td>`).join('') + meas.map(m => {
       if (totWhy) return `<td class="n na" title="${esc(totWhy)}" aria-label="${esc(totWhy)}">withheld</td>`;
-      const M2 = MEAS[m]; let v;
-      if (M2.ratio){ const [a,b] = M2.ratio; v = (Q.sums[b]||{}).__tot ? M2.k*(Q.sums[a]||{}).__tot/(Q.sums[b]||{}).__tot : null; }
-      else v = (Q.sums[m]||{}).__tot;
+      const M2 = MEAS[m], v = totalOf(Q, m);
       let dl = '';
-      if (Q2){ let v2; if (M2.ratio){ const [a,b] = M2.ratio; v2 = (Q2.sums[b]||{}).__tot ? M2.k*(Q2.sums[a]||{}).__tot/(Q2.sums[b]||{}).__tot : null; } else v2 = (Q2.sums[m]||{}).__tot; if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
+      if (Q2){ const v2 = totalOf(Q2, m); if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
       return `<td class="n" data-k="__tot" data-m="${m}" title="${M2.ratio?'Ratio of the summed numerator to the summed denominator, not the average of rows':''}">${fmt(m, v)}${dl}</td>`;
     }).join('') + '</tr>';
     if (Q.held.length && Q.heldWithheld) h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (count withheld: ${esc(Q.heldWithheld)})`:''}</td>`).join('') + meas.map(() => '<td></td>').join('') + '</tr>';
@@ -1779,7 +1792,7 @@ function frameOf(Q){
     meas.forEach(m => {
       const v = val(Q, m, r.k), hb = factsOf(m).includes('claim_event') ? (Q.heldBy[r.k] || 0) : 0;
       c.v[m] = v; c.held[m] = hb;
-      c.st[m] = v == null ? 'none' : hb ? 'partial' : (v === 0 && !MEAS[m].ratio) ? 'zero' : 'ok';
+      c.st[m] = v == null ? 'none' : hb ? 'partial' : v === 0 ? 'zero' : 'ok';
       if (MEAS[m].ratio){ const [a, b] = MEAS[m].ratio, [A, B] = ratioAB(Q, m, r.k), all = MEAS[m].allDen;
         c.parts[m] = [A ?? null, B ?? null, `${FB[a].name} ${A == null ? 'none' : fmt(a, A)}`, `${all ? 'all members\' ' : ''}${FB[b].name} ${B == null ? 'none' : fmt(b, B)}`, all && Q.allDen ? Q.allDen.__key(r.k) : undefined]; }
     });
@@ -1787,6 +1800,16 @@ function frameOf(Q){
   });
   const F = DViz.frame({fields, dims:Q.dims.slice(), meas, cells, meta:{synthetic:!!Q.synthetic}});
   F.maturity = (d, v) => (d==='month' && maturityOf(v)==='incomplete') || (d==='year' && M.months.some(mo => mo.startsWith(v) && inWin(mo) && maturityOf(mo)==='incomplete')) ? 'incomplete' : null;
+  // 'Period complete' for a figure over several months (no Month on rows): partial when any service month in its scope
+  // is still filling (the page warns about the same months), no when every one is; mature-only keeps only complete months.
+  // Member months alone don't lag, so a member-month-only question keeps the cell's own answer.
+  F.periodOf = (c, own) => {
+    if (Q.synthetic || Q.dims.includes('month') || !Q.facts.some(f => f!=='member_month')) return own;
+    if (state.filters.includes('f_mature')) return 'yes';
+    const y = Q.dims.includes('year') ? String(c.kv.year) : null, ms = M.months.filter(mo => inWin(mo) && (!y || mo.startsWith(y)));
+    const n = ms.filter(mo => maturityOf(mo)==='incomplete').length;
+    return !n ? own : n === ms.length ? 'no' : 'partial';
+  };
   if (!Q.synthetic){
     const fact0 = m => MEAS[m] && MEAS[m].fact;
     F.rowsOf = (m, v) => { const fact = fact0(m); if (!fact) return []; let rows = filteredFactRows(fact); const d = Q.dims[0];
@@ -1839,6 +1862,10 @@ function vizData(Q){
 }
 let lab = (d, v) => d==='payer' ? (SRC_NAME[v]||v) : String(v);
 let colorFor = (d, v, i) => d==='payer' ? SRC_COL[v] : CAT[i % CAT.length];
+// Tableau native: a ratio across two facts (PMPM: claims over member months) isn't in the plain Tableau export, which
+// writes one data source per fact; it needs the T1c module (modules/bi-blend), which puts both facts in one source.
+function tableauCrossFact(Q){ return (Q.meas || []).find(m => MEAS[m] && MEAS[m].ratio && (MEAS[m].allDen || new Set(MEAS[m].ratio.flatMap(factsOf)).size > 1)) || null; }
+const T1C_WHY = m => `${FB[m].caption || FB[m].name} reads two facts (claims and member months). In Tableau that needs both in one data source, which the T1c module (modules/bi-blend) builds; the plain Tableau export leaves it out, so Tableau native can't draw it`;
 function isHierPath(dims){ return dims.length >= 2 && dims.every((d, i) => i===0 || parentOf(d)===dims[i-1]); }
 function vizOptions(Q){
   // [id, label, ok, why, group]: legacy views checked here, DViz views by the engine's own rules
@@ -1850,7 +1877,7 @@ function vizOptions(Q){
   const dvo = Object.fromEntries(DViz.options(F, {}, {target: tool}).map(o => [o.id, o]));
   for (const id of VIZ_ORDER.slice(1)){
     let ok = false, why = '';
-    if (restricted && !(RELEASE[restricted] && ['crosstab','map'].includes(id))) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it${RELEASE[restricted] ? ' and suppresses small cells; the Crosstab and the Map read it with small cells suppressed' : ''}`;
+    if (restricted && !(RELEASE[restricted] && ['crosstab','map'].includes(id))) why = `${FB[restricted].name} is restricted; charts would expose it. ${RELEASE[restricted] ? 'The Table, the Crosstab and the Map read it with small cells suppressed and totals that hold one withheld' : 'The table masks it'}`;
     else if (VIZ_DV[id]){ const o = dvo[VIZ_DV[id]]; ok = o.ok; why = o.why; if (ok && id==='scatter' && Q.synthetic){} }
     else if (id==='belief'){ ok = !!m.length && Q.dims.includes('month') && nd <= 2 && !Q.synthetic; why = !m.length ? 'needs a measure' : Q.synthetic ? 'needs live numbers at every cutoff' : !Q.dims.includes('month') ? 'needs Month on rows: it shows each service month as we knew it at every cutoff' : 'needs Month and at most one other dimension'; }
     else if (id==='pie'){ ok = nd===1 && !!add && !neg; why = nd!==1 ? 'needs exactly one dimension' : !add ? 'needs an additive measure (ratios do not make slices)' : 'has negative values, and a slice can\'t be negative; bars draw them below the axis'; }
@@ -1858,6 +1885,7 @@ function vizOptions(Q){
     else if (id==='sankey'){ ok = (nd>=2 || autoTree) && !!add && !neg; why = !add ? 'ratios do not flow; add an additive measure' : neg ? 'has negative values, and a flow can\'t be negative' : 'needs two or more dimensions to flow between'; }
     else if (id==='graph'){ ok = nd===2 && !!add && !neg; why = neg ? 'has negative values, which can\'t weight an edge' : 'needs exactly two dimensions (two kinds of node) and an additive measure'; }
     if (ok && !VIZ_DV[id] && !DViz.allowed('view', id, tool)){ ok = false; why = DViz.notNative('view', id, tool, VIZ_META[id][0]); }
+    if (ok && tool==='tableau' && tableauCrossFact(Q)){ ok = false; why = T1C_WHY(tableauCrossFact(Q)); }
     out.push([id, VIZ_META[id][0], ok, why, VIZ_META[id][1]]);
   }
   return out;
@@ -2209,7 +2237,8 @@ function drill(k, m){
   const match = (fact, r) => !kv || Q.dims.every((d,i) => !DIM[d][fact] || DIM[d][fact][1](r) === kv[i]);
   const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return rows; };
   let h = `<div class="wiki drill"><div class="small">The rows behind this number · answers show their working</div><h2>${esc(FB[m].name)}</h2><div class="sub">${kv ? Q.dims.map((d,i)=>`${esc(FB[d].name)} = <b>${esc(d==='payer'?SRC_NAME[kv[i]]:kv[i])}</b>`).join(' · ') : 'Total'} · ${state.cutoff}</div>`;
-  if (MEAS[m].ratio) h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(MEAS[m].ratio[0], val(Q, MEAS[m].ratio[0], k==='__tot'?null:k) ?? (Q.sums[MEAS[m].ratio[0]]||{}).__tot)} ÷ ${fmt(MEAS[m].ratio[1], val(Q, MEAS[m].ratio[1], k==='__tot'?null:k) ?? (Q.sums[MEAS[m].ratio[1]]||{}).__tot)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`;
+  if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [(Q.sums[ra]||{}).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : (Q.sums[rb]||{}).__tot] : ratioAB(Q, m, k);
+    h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(ra, A ?? 0)} ÷ ${MEAS[m].allDen ? 'all members\' ' : ''}${fmt(rb, B)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`; }
   for (const fact of facts){
     const rows = filt(fact, factRows(fact)).filter(r => match(fact, r));
     if (fact==='claim_event'){
@@ -2250,7 +2279,7 @@ function tileBody(spec){
     if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260, tile: true}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
     else {
       const meas = Q.meas, rx = d => FB[d] && FB[d].sensitivity==='restricted', S = supOf(Q);
-      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>rx(Q.dims[i]) ? '<td>•••</td>' : `<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>{ const sc = supCell(Q, r.k); return `<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':sc?supHTML(Q, sc):cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`; }).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}${S ? `<div class="small" data-sup-note>${esc(S.dims.map(d => FB[d].name).join(', '))} is restricted: labels are masked${S.info.primary ? `, ${S.info.primary} cell${S.info.primary === 1 ? '' : 's'} with fewer than ${S.k} members ${S.info.primary === 1 ? 'is' : 'are'} suppressed` : ''}, and no cell can be drilled.</div>` : ''}`;
+      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>rx(Q.dims[i]) ? `<td class="rx" title="Restricted: no cross-filter; small cells are suppressed">${esc(v)}</td>` : `<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>{ const sc = supCell(Q, r.k); return `<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':sc?supHTML(Q, sc):cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`; }).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}${S ? `<div class="small" data-sup-note>${esc(S.dims.map(d => FB[d].name).join(', '))} is restricted: areas are named as in the Crosstab and the Map${S.info.primary ? `, ${S.info.primary} cell${S.info.primary === 1 ? '' : 's'} with fewer than ${S.k} members ${S.info.primary === 1 ? 'is' : 'are'} suppressed` : ''}, and no cell can be drilled.</div>` : ''}`;
     }
     const held = Q.heldWithheld ? ` · ⏸ held count withheld (${Q.heldWithheld})` : Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
     return {body, res, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
@@ -2384,7 +2413,15 @@ function agentWordPlan(ask, W){
       + ' It has measures such as Paid amount, PMPM, Claims and Member months, and dimensions such as Payer, Month, Age band, Specialty and Diagnosis. Try “cost by payer and month”.']};
   }
   meas = meas.slice(0, 3);
-  for (const d of [...dims]) for (const mm of meas) if (dims.includes(d) && !dimOK(d, mm)){ notes.push(whyNot(d, mm) || `${name(d)} doesn't reach ${name(mm)}.`); dims = dims.filter(x => x!==d); }
+  // a ratio refused by a dimension its denominator lacks (PMPM by Specialty): use the contribution measure Build
+  // offers for that refusal, and say so; only when there is none is the dimension dropped
+  for (const d of [...dims]) for (const mm of [...meas]) if (dims.includes(d) && meas.includes(mm) && !dimOK(d, mm)){
+    const alt = allDenFor(mm, dims.filter(x => DIM[x]));
+    if (alt && !meas.includes(alt) && dimOK(d, alt)){
+      meas = meas.map(x => x===mm ? alt : x);
+      notes.push(`${name(mm)} can't be split by ${name(d)}: member months have no ${name(d).toLowerCase()}, so a ${name(d).toLowerCase()}'s ${name(mm)} would divide by members it can't count (a chasm trap). This uses ${name(alt)} instead, the measure Build offers when ${name(mm)} is refused: each ${name(d).toLowerCase()}'s ${name(MEAS[mm].ratio[0]).toLowerCase()} over every member's member months. It is that ${name(d).toLowerCase()}'s contribution to the overall figure, not a rate for its own members.`);
+    } else { notes.push(whyNot(d, mm) || `${name(d)} doesn't reach ${name(mm)}.`); dims = dims.filter(x => x!==d); }
+  }
   dims.sort((a, b) => (['month','year'].includes(b)?1:0) - (['month','year'].includes(a)?1:0));
   if (dims.length > 2){ notes.push(`Kept the first two dimensions; drag ${dims.slice(2).map(name).join(' and ')} on yourself to go deeper.`); dims = dims.slice(0, 2); }
   const timeFirst = dims.length && ['month','year'].includes(dims[0]);
@@ -2520,7 +2557,7 @@ async function runAgent(ask, replay){
   const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
   let rec = [];
   const log = $('#agentlog'); log.classList.add('on');
-  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page from your words and the dictionary, with no language model: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
   $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
   switchTab('build');
   const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
@@ -3084,9 +3121,11 @@ function tripTarget(key, title, color, letter){
   const icon = {native:'●', fallback:'◐', blocked:'○'}, col = {native:'#1d7a4f', fallback:'#d39a1c', blocked:'#b4372b'};
   const items = r.items.filter(i => f==='all' || i.status===f);
   const file = key==='powerbi' ? 'powerbi.zip' : 'tableau.zip';
-  const what = key==='powerbi'
-    ? `A Power BI Project (.pbip): semantic model in TMDL, a report page with four visuals, model.bim for Tabular Editor, and the data as CSV.`
-    : `A packaged workbook (.twbx, opens with data anywhere) with one sheet per expected result, the loose .twb, and ${BIX.tableau_parts.length} data sources (.tds and packaged .tdsx), one per fact table, with the data as CSV.`;
+  // counted from the files the export actually wrote (kernel/bi_demo.py contents()), never a fixed sentence
+  const C = (BIX.contents || {})[key], n = (k, one, many) => `${C[k]} ${C[k] === 1 ? one : many}`;
+  const what = !C ? (key==='powerbi' ? 'A Power BI Project (.pbip) and model.bim.' : 'A packaged Tableau workbook and its data sources.') : key==='powerbi'
+    ? `A Power BI Project (.pbip): semantic model in TMDL, a report with ${n('visuals', 'visual', 'visuals')} on ${n('pages', 'page', 'pages')}, and model.bim for Tabular Editor. ${C.csv ? `The data as ${n('csv', 'CSV file', 'CSV files')}.` : 'The rows are embedded in the model (no CSV files).'}`
+    : `A packaged workbook (.twbx, opens with data anywhere) with ${n('sheets', 'sheet', 'sheets')}, one per expected result that fits one data source, the loose .twb, and ${n('data_sources', 'data source', 'data sources')} (.tds and packaged .tdsx), one per fact table, with the data as ${n('csv', 'CSV file', 'CSV files')}. No ratio across facts (PMPM) is in it: that needs the T1c module (modules/bi-blend).`;
   return `<div class="tcard"><h3><span class="logo" style="background:${color}">${letter}</span>${title}</h3>
     <div class="small">${what}</div>
     <div class="meter" title="${c.native} native · ${c.fallback} fallback · ${c.blocked} blocked">${['native','fallback','blocked'].map(s => `<i class="m-${s}" style="width:${100*c[s]/tot}%"></i>`).join('')}</div>
@@ -3250,7 +3289,7 @@ function renderTrip(){
       : `No edits yet. Rename or move fields on the Build tab (drag to a folder, or Customize), and they'll be listed here with a model file to compile. <button class="btn" id="tripmodel" style="margin-left:8px;opacity:.85">Download studio-model.json</button>`}
     <div class="small" style="margin-top:6px">Compiling in the page itself is a follow-up: the compiler is Python today (kernel/bi_roundtrip.py), tested against Microsoft's and Tableau's validators.</div></div>
   <h2>Check it once it's open: expected results</h2>
-  <p class="small" style="margin-top:-4px">From the same typed formulas over the exported rows. A correct workbook shows these values and states; Power BI shows the state through each measure's companion “state” measure. On the previous export, Power BI Desktop matched every value here and, once a table name was quoted, the paid states; Tableau Desktop matched the fixture and the provider sheet to the cent. This export's two fixes aren't re-opened yet.</p>
+  <p class="small" style="margin-top:-4px">From the same typed formulas over the exported rows. A correct workbook shows these values and states; Power BI shows the state through each measure's companion “state” measure. ${esc(BIX.opened || 'Not yet opened in Power BI or Tableau Desktop.')}</p>
   <table class="wit"><tr><th>Measure</th>${payers.map(p => `<th>${esc((M.sources[p]||{}).name || p)}</th>`).join('')}</tr>
     ${w.map(c => `<tr><td><b>${esc((FB[c.measure]||{}).name || c.measure)}</b></td>${payers.map(p => `<td>${fmtv(c.measure, c.results[p].value)} ${st(c.results[p].state)}</td>`).join('')}</tr>`).join('')}</table>
   <h2>Bring an existing model in: X-ray on import</h2>

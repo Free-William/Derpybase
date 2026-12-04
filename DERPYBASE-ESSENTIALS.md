@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-04T22:50Z from commit `c0189de` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-04T22:50Z from commit `c31bb20` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -31,7 +31,7 @@
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
-afcdc19c5a0c0d2b9adf83cbf4fb5f6c178311ed697ba8b850fe2b98998b2836  docs/07-use-the-ai-workflow-anywhere.md
+6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
@@ -779,6 +779,8 @@ You don't need a store, an install or any tool access to use the discipline behi
 2. **Put the source next to each consequential statement,** so you can check it.
 3. **Try one example that should fail,** and show that the check catches it.
 4. **Leave a short handoff:** the sources and their versions, the result, the check, and any decision still open.
+
+**Why this matters more than a better model.** Models were never the bottleneck; process is. These four steps need no new model, no install and no extra compute: they get careful, checkable work out of whatever assistant you already use. That's the point of the portable version above all. The gain comes from the habit, so there's no reason to wait for, or rush out, a slightly better coder; the time is better spent finding the few custom models that would fill real gaps. ([The story so far](22-the-story-so-far.md#process-not-models) has the evidence so far, and its limits.)
 
 If you later adopt DERPYBase, its dictionary, gate and views give those decisions somewhere durable to live. The next assistant can then pick up the approved rule, and the reason for it, without rereading the whole conversation.
 

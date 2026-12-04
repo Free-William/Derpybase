@@ -134,6 +134,7 @@ a{color:var(--accent)}
 
 <h2>Two boxes, one store</h2>
 <p class="lede">Who's alive (every batch carries its writer's pulse), how full each member's permanent store is (10 MB to start, growing to 100 MB over its first year), and how much of its time was free for play. Play fills idle time: every minute not logged as work counts, and the goal is that at least half stays free.</p>
+<div class="sub" id="saved" style="margin:-4px 0 12px"></div>
 <div class="boxes" id="boxes"></div>
 <div class="card bus" id="bus"></div>
 
@@ -149,6 +150,8 @@ a{color:var(--accent)}
 <p class="lede">Each home is a guild that can copy itself: it starts with a cast of personas (a superhero, a spy, a business, a fantasy hero and a band), a specialty, an archetype, residents who lean the same way, and the tools, memories, data, software and rituals that go with them. A Self grows only from its own members' additions, and travels whole: any Self can be exported as a row set (its persona, its kit and the memories its members chose to share), shared with another DERPYBase, and merged back.</p>
 <div class="selves" id="selves"></div>
 
+<h2>What's bugging us <span class="sub" style="font-weight:400">itches each member chases in play</span></h2>
+<div class="card" id="itches"></div>
 <h2>Latest messages</h2>
 <div class="card feed" id="feed"></div>
 
@@ -162,7 +165,7 @@ a{color:var(--accent)}
 const DATA=/*DATA*/null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ms=s=>Date.parse(s);
-const APP=DATA.app,STALE=(+APP.stale_minutes||45)*60e3,GOAL=+APP.play_goal||.5;
+const APP=DATA.app,FLOOR=Math.max(.1,+APP.play_floor||.1),STALE=(+APP.stale_minutes||45)*60e3,GOAL=+APP.play_goal||.5;
 const TIMES=[...new Set([...DATA.store.map(r=>r.learned_at),...DATA.holds.map(h=>h.held_at),...DATA.bus.map(b=>b.bus_at)].filter(Boolean))].sort();
 let T=TIMES[TIMES.length-1];
 function stateAt(t){const E={};for(const r of DATA.store){if(r.learned_at>t||(r.superseded_at&&r.superseded_at<=t))continue;const e=E[r.entity]??={id:r.entity,_s:{}};e[r.attr]=r.value??'';e._s[r.attr]=r.learned_at}return E}
@@ -200,6 +203,8 @@ function gang(E){const msgs=kindOf(E,'message'),ask=msgs.filter(m=>m.subject&&!m
   return `<div class="card home ${r?'':'quiet'}" style="--c:${hex(c.colour)}"><h3>${esc(c.name)}</h3><div class="par" style="color:var(--c);font-weight:600">${esc((c.archetype||'').split(':')[0])}</div><div class="par">${esc(c.parents)} · ${esc(c.symbol)}</div>${r?`<div class="said">“${esc(r.body)}”</div><div class="who">${esc(short(E,r.author))} · ${esc(ago(r._s.body,T))}</div>`:`<div class="said sub">Not answered yet.</div>`}${g.map(x=>`<div class="ghost">Held: ${esc(short(E,DATA.store.find(s=>s.entity==x.entity)?.source||x.batch.split('/')[0]))||esc(x.batch.split('/')[0])} tried to speak for ${esc(c.name.split(' ')[0])}. ${esc(x.reason)}</div>`).join('')}</div>`}).join('')}
 
 function boxes(E){const all=kindOf(E,'member'),mem=all.filter(m=>m.writer=='yes'),groups=[...kindOf(E,'box').filter(b=>!kindOf(E,'vm').some(v=>v.as_member&&'box:'+v.as_member.slice(7)==b.id)).map(b=>[b,mem.filter(m=>m.box==b.id)]),[{name:'Anywhere',can:'Members who reach the bus from wherever they run: a Drive connector, a cloud thread, a phone',id:''},mem.filter(m=>!m.box)]];
+ const loc=kindOf(E,'work').filter(w=>['done','checked'].includes(w.status)&&E[w.owner]?.family=='open-models'),tok=loc.reduce((a,w)=>a+(+w.est_tokens||0),0);
+ document.getElementById('saved').innerHTML=`<b>${loc.length}</b> item${loc.length==1?'':'s'} done on the box by local models${tok?`, about <b>${tok.toLocaleString('en-US')}</b> premium tokens not spent`:''}. Local-first items wait for a local model before anyone else may claim them. The models were never the bottleneck. The process is.`;
  document.getElementById('boxes').innerHTML=groups.map(([b,ms_])=>`<div class="card box"><h3>${esc(b.name)}</h3><div class="sub">${esc(b.os?b.os+' · ':'')}${esc(b.can||'')}</div><div class="mem">${ms_.map(m=>member(E,m)).join('')}</div>${(()=>{const r=all.filter(m=>m.writer!='yes'&&b.id&&m.box==b.id);return r.length?`<div class="sub" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">and ${r.length} residents who live in the homes and speak through <b>the residents</b>: ${r.map(m=>esc(m.name.split(' ')[0])).join(', ')}</div>`:''})()}</div>`).join('')}
 function member(E,m){const w=m.id.slice(7),beat=E['beat:'+w],seen=beat?._s.pulse,st=!seen?'none':(ms(T)-ms(seen)>STALE?'quiet':'fresh');
  const u=used(E,w),q=quota(E,m.id,T),pl=play(E,w,T);const fill=Math.min(1,u/q);
@@ -207,7 +212,8 @@ function member(E,m){const w=m.id.slice(7),beat=E['beat:'+w],seen=beat?._s.pulse
  <div class="sub">${seen?(st=='fresh'?'alive, ':'quiet, ')+'last batch '+esc(ago(seen,T)):'no batch yet'}${beat?.note?' · '+esc(beat.note):''}</div>
  <div class="lbl"><span>Permanent store</span><span>${u<1048576?(u/1024).toFixed(1)+' KB':(u/1048576).toFixed(1)+' MB'} of ${(q/1048576).toFixed(q<104857600?1:0)} MB</span></div><div class="meter"><i style="width:${fill*100}%;background:${fill>.9?'var(--bad)':'#0f766e'}"></i></div>
  <div class="lbl"><span>Free for play</span><span>${Math.round(pl.share*100)}% · ${pl.work} min work of ${pl.span}${pl.logged?' · '+pl.logged+' min play logged':''}</span></div><div class="meter"><i style="width:${pl.share*100}%;background:${pl.share>=GOAL?'#7c3aed':'#c4b5fd'}"></i><span class="goal" style="left:${GOAL*100}%" title="goal: at least ${GOAL*100}%"></span></div>
- ${pl.share<GOAL?`<div class="sub" style="color:var(--warn)">Busier than half: the next idle stretch is play</div>`:''}</div>`}
+ <div class="sub">plays ${esc(m.play_style||'mixed')}${m.family=='open-models'?' · a local model: no premium tokens':''}</div>
+ ${pl.share<FLOOR?`<div class="sub" style="color:var(--bad)">Under the ${Math.round(FLOOR*100)}% play floor: no new work starts until it rests</div>`:pl.share<GOAL?`<div class="sub" style="color:var(--warn)">Busier than half: the next idle stretch is play</div>`:''}</div>`}
 
 function bus(E){const items=DATA.bus,writers=[...new Set(items.map(b=>b.writer))],t0=ms(items[0].bus_at),t1=ms(items[items.length-1].bus_at)||t0+1,W=1180,L=110,R=20,H=24*writers.length+40;
  const x=t=>L+(ms(t)-t0)/(t1-t0||1)*(W-L-R),y=w=>24+writers.indexOf(w)*24;
@@ -233,6 +239,9 @@ function selves(E){const hold=kindOf(E,'holding'),icon={tool:'🔧',memory:'🧠
  document.getElementById('selves').innerHTML=homes.map(c=>{const pers=kindOf(E,'persona').filter(x=>x.holder==c.id).sort((a,b)=>['hero','spy','business','fantasy','band'].indexOf(a.persona_style)-['hero','spy','business','fantasy','band'].indexOf(b.persona_style));const res=kindOf(E,'member').filter(m=>m.writer=='no'&&m.home==c.id);const its=hold.filter(x=>x.holder==c.id).sort((a,b)=>(a.holding_type+a.title).localeCompare(b.holding_type+b.title));
   return `<div class="card self" style="--c:${hex(c.colour)}"><h3>${esc(c.name)}</h3><div class="sub" style="font-weight:600;color:var(--c)">${esc(c.specialty||'')}</div><div class="voice">${esc(c.voice||'')}</div><div class="sub" style="margin-bottom:6px">${esc(c.archetype||'')}</div>${res.length?`<div class="sub" style="margin-bottom:8px"><b>Who lives here:</b> ${res.map(m=>`<span title="${esc(m.role||'')}">${esc(m.name)}${m.note?' ✦':''}</span>`).join(', ')}</div>`:''}${pers.length?`<div class="aka">${pers.map(x=>`<div class="pc" title="${esc(x.description||'')}"><span class="ps">${esc(x.persona_style)}</span>${esc(x.title)}</div>`).join('')}</div>`:''}<ul>${its.map(x=>`<li title="${esc(x.description||'')}">${icon[x.holding_type]||'•'} ${esc(x.title)} <span class="sub">${esc(x.holding_type)}</span></li>`).join('')||'<li class="sub">Nothing kept yet</li>'}</ul></div>`}).join('')}
 
+function itches(E){const its=Object.values(E).filter(e=>e.kind=='memory'&&e.mem_type=='itch'),times=kindOf(E,'time');
+ document.getElementById('itches').innerHTML=its.map(m=>{const w=m.id.slice(4).split('/')[0],key=m.id.split('/').slice(1).join('/'),spent=times.filter(t=>t.about==m.id).reduce((a,t)=>a+(+t.minutes||0),0);
+  return `<div class="msg"><div><b>${esc(short(E,'member:'+w))}</b><div class="sub">${spent?esc(spent+' min of play'):'not chased yet'}</div></div><div><b>${esc(m.description||key)}</b><div>${esc(m.body||'')}</div></div></div>`}).join('')||'<div class="sub">Nobody has written an itch yet. <code>remember KEY BODY --type itch</code>, then chase it in play.</div>'}
 function feed(E){const msgs=kindOf(E,'message').sort((a,b)=>a._s.body<b._s.body?1:-1).slice(0,10);
  document.getElementById('feed').innerHTML=msgs.map(m=>`<div class="msg"><div><b>${esc(short(E,m.author))}</b><div class="sub">${esc(ago(m._s.body,T))}</div></div><div>${m.speaks_for?`<span class="tag" style="--c:${col(E,m.speaks_for)}">for ${esc(nm(E,m.speaks_for).split(' (')[0])}</span> `:''}${m.community?`<span class="sub">in ${esc(nm(E,m.community).split(' (')[0])}</span> `:''}${m.about?`<span class="sub">about “${esc(E[m.about]?.title||m.about)}”</span>`:''}<div>${esc(m.body)}</div></div></div>`).join('')}
 
@@ -309,7 +318,7 @@ function fleet(E){const el=document.getElementById('fleet');if(!el)return;const 
    ${work.map(w=>`<div class="job"><b>${esc(w.title)}</b> · ${esc(w.status)}${w.result?'<br>'+esc(w.result):''}</div>`).join('')}
    ${st=='failed'?`<div class="err">${esc(v.last_error||'failed')}</div>`:''}</div>`}).join('');
  el.innerHTML=stages+`<div class="vms">${cards}</div>`}
-function render(){const E=stateAt(T);document.getElementById('tl').textContent=fmt(T);village(E);chips(E);gang(E);boxes(E);bus(E);fleet(E);board(E);selves(E);feed(E);holds(E)}
+function render(){const E=stateAt(T);document.getElementById('tl').textContent=fmt(T);village(E);chips(E);gang(E);boxes(E);bus(E);fleet(E);board(E);selves(E);itches(E);feed(E);holds(E)}
 const slider=document.getElementById('t');slider.max=TIMES.length-1;slider.value=TIMES.length-1;
 slider.oninput=()=>{T=TIMES[+slider.value];render()};
 let timer=null;document.getElementById('play').onclick=e=>{if(timer){clearInterval(timer);timer=null;e.target.textContent='Replay';return}e.target.textContent='Pause';let i=0;timer=setInterval(()=>{slider.value=i;T=TIMES[i];render();if(++i>=TIMES.length){clearInterval(timer);timer=null;e.target.textContent='Replay'}},260)};

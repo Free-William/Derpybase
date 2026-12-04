@@ -42,7 +42,7 @@ M = [
     (S, '            return ent.split(":", 1)[1].split("/", 1)[0] in writers and e.get("shared") == "yes"', '            return ent.split(":", 1)[1].split("/", 1)[0] in writers'),
     (S, '                if e.get("mode") == "work":', '                if True:'),
     # claims and the loop
-    (S, '        if e.get("status") == "claimed" and claim_state(f, e) == "settled":', '        if e.get("status") == "claimed":'),
+    (S, '        if not resting and e.get("status") == "claimed" and claim_state(f, e) == "settled":', '        if not resting and e.get("status") == "claimed":'),
     # listings and exports
     (S, '            data = open(p, "rb").read() if os.path.exists(p) else None', '            data = open(p, "rb").read() if os.path.exists(p) else b""'),
     (S, '        if ent in members and r["attr"] == "home" and r["value"] != cid:', '        if False:'),
@@ -71,6 +71,19 @@ M = [
     (S, "    if not beat or t - parse_time(beat) >= float(f.app.get(\"beat_minutes\", 15)) * 60 or waiting_on_me:", "    if not beat or t - parse_time(beat) >= float(f.app.get(\"beat_minutes\", 15)) * 60:"),
     (S, "            if self.SKIP.match(name) or not os.path.isfile(p):", "            if not os.path.isfile(p):"),
     (S, "        w, at = meta[\"writer\"], max(parse_time(meta[\"written_at\"]), clock[0])", "        w, at = meta[\"writer\"], parse_time(meta[\"written_at\"])"),
+    (S, "        if w in (claimant, root):", "        if w == claimant:"),
+    ("pack/dictionary.csv", "user|feedback|project|reference|itch", "user|feedback|project|reference"),
+    # local first, routing, the play floor
+    (S, "                return local_first(cur, mine, ents, at, app)", "                return None"),
+    (S, "    if tier == \"local\":\n        return", "    if False:\n        return"),
+    (S, "    if posted and at - parse_time(posted) >= wait:", "    if True:"),
+    (S, "    if not any(is_local(m) and m.get(\"writer\") == \"yes\"", "    if any(is_local(m) and m.get(\"writer\") == \"yes\""),
+    (S, "        if n >= 3 and rate >= 0.8:", "        if False:"),
+    (S, "    for v in (r.get(\"escalate_minutes\"), r.get(\"suggested_escalate_minutes\"),", "    for v in (r.get(\"suggested_escalate_minutes\"), r.get(\"escalate_minutes\"),"),
+    (S, "        if attr in (\"kind\", \"suggested_escalate_minutes\", \"local_agrees\", \"local_disagrees\"):", "        if True:"),
+    (S, "        return max(PLAY_FLOOR, float(app.get(\"play_floor\", PLAY_FLOOR)))", "        return float(app.get(\"play_floor\", PLAY_FLOOR))"),
+    (S, "        if not resting and e.get(\"status\") == \"claimed\" and", "        if e.get(\"status\") == \"claimed\" and"),
+    (S, "            and is_local(ents.get(e.get(\"owner\", \"\"), {}))]", "            ]"),
     # the rules
     ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
     ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),

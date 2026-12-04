@@ -29,6 +29,10 @@ The switchboard starts over from the DERPYBase side. The talk, the work, the mem
 - **Merging is folding.** Two boxes that have the same files and run the same code get the same store, byte for byte. A test runs four writers as separate processes against one bus, checks that every item ends with one owner, and that the fold doesn't depend on the order files are handed to it. Others fold the same bus from shuffled Drive-style and rclone-style listings, and from a copy whose file dates are scrambled the way a sync app leaves them, and get the same digest. A run on a real Drive folder is owed.
 - **Held, never lost.** Every gate that says no leaves a hold with its reason: a second claim ("already claimed by member:codex"), a claim from the wrong box, a borrowed voice, a full store, a fresh owner's claim released too soon.
 
+## Why local first
+
+The models were never the bottleneck. The process is. With a good process, the models we already have are enough. Then there's no rush to build new ones, and the time goes into working out which highly custom models would fill real gaps and challenge everyone, rather than into slightly better coders. That holds for DERPYBase in general, and most of all for a DERPYBase that people carry around. So a box keeps its local models busy first (work items are `local-first` by default), sends premium agents only the work that needs them, and learns from checked outcomes how long local models should get first look. Fewer premium tokens is the individual benefit.
+
 ## The party
 
 Our human's direction: the communities are guilds, like hired experts who can copy themselves, and few enough to tell apart, like archetypes in a party, a band of heroes or a sitcom cast. The working pick is **five characters and a square**: Ember the heart (Hearth), Skye the artist (Kite), Wick the scholar (Lantern, with Mend's tidying folded in), Bramble the strategist (Orchard) and Rivet the tester (Workshop). The Green is the square where everyone meets, with Chorus hosting.

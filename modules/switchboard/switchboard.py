@@ -55,6 +55,7 @@ META = ("writer", "seq", "prev", "seen", "written_at")
 SEEN_RE = re.compile(rb"\n#batch,seen,(\d+),")
 POLICY = {"name": "switchboard-v1", "auto_approve": ("observed", "supplied")}
 csv.field_size_limit(2 ** 31 - 1)   # a memory can be as large as its writer's store (100 MB after a year)
+PLAY_FLOOR = 0.10   # the least share of time free for play, for every member; settings can raise it, never lower it
 BATCH_MAX = 1024 * 1024   # bytes of messages, work and notes in one batch; memories count against the store
 
 
@@ -244,6 +245,105 @@ def _ents(conn):
 
 
 
+def is_local(member):
+    """A local model, running on the box itself: no premium tokens spent."""
+    return member.get("family") == "open-models"
+
+
+def escalate_after(ents, community, app):
+    """Minutes local models get first look: our human's choice for the community, else what routing learned,
+    else the pack's default."""
+    r = ents.get("route:" + (community or "").split(":", 1)[-1], {})
+    for v in (r.get("escalate_minutes"), r.get("suggested_escalate_minutes"), app.get("escalate_minutes", 60)):
+        try:
+            if v not in (None, ""):
+                return float(v)
+        except ValueError:
+            continue
+    return 60.0
+
+
+def local_first(item, claimant, ents, at, app):
+    """None if this member may claim the item now, else why not. Local models get local work first, so premium
+    agents' tokens go where only they can help. A local-first item waits for a local model only while one that
+    could take it exists."""
+    tier = item.get("tier", "")
+    if tier not in ("local", "local-first") or is_local(claimant):
+        return None
+    if tier == "local":
+        return "this item is for the box's local models only"
+    box = item.get("needs_box", "any")
+    if not any(is_local(m) and m.get("writer") == "yes" and (box == "any" or m.get("box") == box)
+               for m in ents.values() if m.get("kind") == "member"):
+        return None
+    posted = item.get("_since", {}).get("tier") or item.get("_since", {}).get("kind")
+    wait = escalate_after(ents, item.get("community"), app) * 60
+    if posted and at - parse_time(posted) >= wait:
+        return None
+    left = int((wait - (at - parse_time(posted))) // 60) + 1 if posted else int(wait // 60)
+    return "local first: the box's local models get this for %d more minutes" % left
+
+
+def routing(f):
+    """What the outcomes say, per community: how often local models' finished items passed their check, and the
+    wait for local models that record supports (longer when they do well, shorter when they're sent back)."""
+    ents = current(f)
+    out = {}
+    for e in ents.values():
+        if e.get("kind") != "work" or not e.get("owner") or not e.get("verdict"):
+            continue
+        if not is_local(ents.get(e["owner"], {})):
+            continue
+        c = (e.get("community") or "").split(":", 1)[-1] or "green"
+        r = out.setdefault(c, {"local_agrees": 0, "local_disagrees": 0})
+        r["local_agrees" if e["verdict"] == "agrees" else "local_disagrees"] += 1
+    base = float(f.app.get("escalate_minutes", 60))
+    for c, r in out.items():
+        n = r["local_agrees"] + r["local_disagrees"]
+        rate = r["local_agrees"] / n
+        cur = escalate_after(ents, "community:" + c, f.app)
+        if n >= 3 and rate >= 0.8:
+            r["suggested_escalate_minutes"] = min(240, max(cur, base) * 2)
+        elif n >= 2 and rate <= 0.5:
+            r["suggested_escalate_minutes"] = max(15, min(cur, base) / 2)
+        else:
+            r["suggested_escalate_minutes"] = cur
+    return out
+
+
+def learn(bus, writer, f=None, written_at=None, state_path=None):
+    """Write down what routing learned, as route rows; our human's own choice (escalate_minutes) still wins."""
+    f = f or fold(bus.entries())
+    rows = []
+    for c, r in sorted(routing(f).items()):
+        rid = "route:" + c
+        rows += [(rid, "kind", "route", "supplied")] + [(rid, k, ("%g" % v), "supplied") for k, v in sorted(r.items())]
+    if rows:
+        publish(bus, writer, rows, written_at=written_at, state_path=state_path)
+    return rows
+
+
+def saved(f):
+    """Work done on the box by local models: items, and the premium tokens their posters guessed they'd cost."""
+    ents = current(f)
+    done = [e for e in ents.values() if e.get("kind") == "work" and e.get("status") in ("done", "checked")
+            and is_local(ents.get(e.get("owner", ""), {}))]
+    tokens = 0
+    for e in done:
+        try:
+            tokens += int(float(e.get("est_tokens") or 0))
+        except ValueError:
+            pass
+    return {"items": len(done), "est_tokens": tokens}
+
+
+def play_floor(app):
+    try:
+        return max(PLAY_FLOOR, float(app.get("play_floor", PLAY_FLOOR)))
+    except ValueError:
+        return PLAY_FLOOR
+
+
 def quota_bytes(ents, member, at, app, first):
     """A member's permanent store: quota_kb when it joins (10 MB unless our human sets another), growing evenly
     every day to quota_year_kb (100 MB) a year later, and holding there until our human raises it."""
@@ -319,6 +419,10 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
         if attr == "holder" and value != "community:" + home:
             return "a %s's id starts with the community that keeps it" % kind
         return None
+    if kind == "route":   # what the routing learned is anyone's to write down; the choice is our human's
+        if attr in ("kind", "suggested_escalate_minutes", "local_agrees", "local_disagrees"):
+            return None
+        return "how long local models get first look is our human's choice; anyone may record what was learned"
     if kind == "member":
         if ent == "member:" + writer and attr in ("note", "name"):
             return None
@@ -328,7 +432,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
         new = {x["attr"]: x["value"] for x in staged_by_ent.get(ent, [])}
         if attr == "owner":
             if value == me:
-                return None
+                return local_first(cur, mine, ents, at, app)
             if value == "" and cur.get("owner") == me:
                 return None
             if value == "" and cur.get("owner"):
@@ -352,7 +456,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
                 return "the poster of a work item is whoever writes it"
             return None
         poster = cur.get("posted_by")
-        if attr in ("title", "needs_box", "needs", "community", "mode", "posted_by"):
+        if attr in ("title", "needs_box", "needs", "community", "mode", "posted_by", "tier", "est_tokens"):
             return None if poster == me and (attr != "posted_by" or value == me) else \
                 "only the item's poster changes what it asks for"
         if attr in ("status", "release_note"):
@@ -744,11 +848,12 @@ def claim_state(f, ent, upto=None):
     place = max(mine)
     stale = float(f.app.get("stale_minutes", 45)) * 60
     claimed = parse_time(at)
+    root = f.app.get("root_writer", "will")
     latest = {}
     for r in done:
         latest[r["writer"]] = max(latest.get(r["writer"], (0, 0)), (r["seen"], parse_time(r["written_at"])))
     for w, (_s, _t) in latest.items():
-        if w == claimant:
+        if w in (claimant, root):   # our human has no loop and doesn't race for work; waiting on them would stall
             continue
         written = [parse_time(r["written_at"]) for r in done if r["writer"] == w]
         active = any(t >= claimed - stale for t in written)
@@ -826,13 +931,14 @@ def say(bus, writer, body, written_at=None, state_path=None, **kw):
 
 
 def post_work(bus, writer, title, needs_box="any", community="", needs="", written_at=None, state_path=None,
-              mode="work"):
+              mode="work", tier="local-first", est_tokens=None):
     seq = last_of(bus.entries(), writer, state_path)[0] + 1
     wid = "work:%s/%d" % (writer, seq)
     rows = [(wid, "kind", "work", "supplied"), (wid, "title", title, "supplied"),
             (wid, "needs_box", needs_box, "supplied"), (wid, "status", "open", "supplied"),
             (wid, "posted_by", "member:" + writer, "supplied"), (wid, "mode", mode, "supplied")]
-    rows += [(wid, a, v, "supplied") for a, v in (("community", community), ("needs", needs)) if v]
+    rows += [(wid, a, v, "supplied") for a, v in (("community", community), ("needs", needs), ("tier", tier),
+                                                  ("est_tokens", est_tokens and str(est_tokens))) if v]
     publish(bus, writer, rows, written_at=written_at, state_path=state_path)
     return wid
 
@@ -1229,9 +1335,13 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
         did.append("beat")                                                  # that's what lets others' claims settle
         f = fold(bus.entries())
         ents = current(f)
+    share, _tot = play_share(f, me)
+    resting = share < play_floor(f.app)   # the floor: under it, nothing new starts until the member has rested
+    if resting:
+        did.append("resting: %d%% free for play, under the %d%% floor" % (round(share * 100), round(play_floor(f.app) * 100)))
     mine = [e for e in ents.values() if e.get("kind") == "work" and e.get("owner") == me]
     for e in sorted(mine, key=lambda e: e["id"]):
-        if e.get("status") == "claimed" and claim_state(f, e) == "settled":
+        if not resting and e.get("status") == "claimed" and claim_state(f, e) == "settled":
             if run:
                 import subprocess
                 subprocess.Popen(run, shell=True, env=dict(os.environ, SWITCHBOARD_WORK=e["id"],
@@ -1243,12 +1353,15 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
                  and e.get("needs_box") in ("any", box, ents.get(box, {}).get("vm", "-"))]
     inbox = [e["id"] for e in ents.values() if e.get("kind") == "message"
              and (e.get("to") == me or e.get("community") == ents.get(me, {}).get("home"))]
-    share, _tot = play_share(f, me)
+    style = ents.get(me, {}).get("play_style") or "mixed"
+    menu = sorted(e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("mode") == "play"
+                  and e.get("status") == "open" and "play menu" in (e.get("needs") or ""))
     f = fold(bus.entries())
     if out:
         write_page(f, out)
     return {"writer": writer, "did": did, "free_for_play": round(share, 3),
-            "busier_than_half": share < float(f.app.get("play_goal", 0.5)), "claimable": sorted(claimable), "inbox": len(inbox), "digest": f.digest,
+            "busier_than_half": share < float(f.app.get("play_goal", 0.5)),
+            "resting": resting, "play_style": style, "play_menu": menu if style in ("useful", "mixed") else [], "claimable": sorted(claimable), "inbox": len(inbox), "digest": f.digest,
             "files": len(f.ledger), "now": utc(f.now)}
 
 
@@ -1277,6 +1390,9 @@ def main(argv=None):
     w.add_argument("--community", default="")
     w.add_argument("--needs", default="")
     w.add_argument("--mode", default="work", choices=("work", "play"))
+    w.add_argument("--tier", default="local-first", choices=("local", "local-first", "premium"),
+                   help="local-first (default): the box's local models get it first, so premium tokens go where they're needed")
+    w.add_argument("--est-tokens", type=int, help="your guess at the premium tokens it would cost")
     for name in ACTIONS:
         x = sub.add_parser(name, help="%s a work item" % name)
         x.add_argument("work")
@@ -1286,7 +1402,8 @@ def main(argv=None):
     m = sub.add_parser("remember", help="keep a memory in your own store")
     m.add_argument("key")
     m.add_argument("body")
-    m.add_argument("--type", default="project", choices=("user", "feedback", "project", "reference"))
+    m.add_argument("--type", default="project", choices=("user", "feedback", "project", "reference", "itch"),
+                   help="itch: something that bugs or fascinates you; chase it in play with time N play --about mem:YOU/KEY")
     m.add_argument("--description", default="")
     m.add_argument("--links", default="")
     m.add_argument("--share", action="store_true", help="let this memory travel when your home's Self is shared")
@@ -1311,6 +1428,7 @@ def main(argv=None):
     im.add_argument("file")
     pg = sub.add_parser("page", help="draw the switchboard page from the bus")
     pg.add_argument("--out", default=os.path.join(HERE, "out"))
+    sub.add_parser("learn", help="write down what the routing learned from checked outcomes, as route rows")
     t = sub.add_parser("tick", help="one pass of a box's loop")
     t.add_argument("--out")
     t.add_argument("--run", help="a command to start for each settled claim (gets SWITCHBOARD_WORK)")
@@ -1325,7 +1443,11 @@ def main(argv=None):
         print(say(bus, a.writer, a.body, community=a.community, to=a.to, subject=a.subject, re_=a.re,
                   about=a.about, speaks_for=a.speaks_for, state_path=a.state))
     elif a.cmd == "work":
-        print(post_work(bus, a.writer, a.title, a.box, a.community, a.needs, state_path=a.state, mode=a.mode))
+        print(post_work(bus, a.writer, a.title, a.box, a.community, a.needs, state_path=a.state, mode=a.mode,
+                        tier=a.tier, est_tokens=a.est_tokens))
+    elif a.cmd == "learn":
+        print(json.dumps(routing(fold(bus.entries())), indent=1))
+        learn(bus, a.writer, state_path=a.state)
     elif a.cmd in ACTIONS:
         print(change(bus, a.writer, a.work, ACTIONS[a.cmd]("member:" + a.writer, a), state_path=a.state))
     elif a.cmd == "remember":

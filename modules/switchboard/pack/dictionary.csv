@@ -1,5 +1,5 @@
 attr,meaning,type,unit,allowed,blank_meaning,owner
-kind,What sort of thing this entity is,code,,box|member|community|message|work|beat|memory|holding|time|persona|grant|vm,,switchboard
+kind,What sort of thing this entity is,code,,box|member|community|message|work|beat|memory|holding|time|persona|grant|vm|route,,switchboard
 name,"Display name of a box, member or community",text,,,,switchboard
 family,Model family a member belongs to (for cross-family checks),code,,claude|openai|google|open-models|human|tool,,our human
 box,The machine a member or a beat runs on (a box entity id),text,,,runs anywhere,our human
@@ -36,7 +36,7 @@ mode,Whether time or a work item is work or play,code,,work|play,,the member
 minutes,How long a stretch of time lasted,integer,minutes,,,the member
 quota_kb,"A member's permanent store size when it joined, before its daily growth",integer,KB,,,our human
 joined,Date a member's store started growing,date,,,,our human
-mem_type,"What a memory is about: who someone is, guidance, ongoing work, or a pointer",code,,user|feedback|project|reference,,the member
+mem_type,"What a memory is about: who someone is, guidance, ongoing work, a pointer, or an itch (something that bugs or fascinates its writer, chased in play)",code,,user|feedback|project|reference|itch,,the member
 description,One line that says when a memory or holding matters,text,,,no description,the member
 links,Other memories this one links to (memory ids separated by |),text,,,links to nothing,the member
 holder,The community whose Self keeps a holding (a community entity id),text,,,,the community
@@ -76,3 +76,10 @@ seen,When the VM's host last looked at it (the host's clock),text,,,,the VM's ho
 boot_seconds,How long the VM took from asked to its first beat,integer,seconds,,,the VM's host
 last_error,What went wrong the last time the host tried,text,,,nothing went wrong,the VM's host
 vm,The VM request a box joined the bus for (a vm entity id),text,,,not a VM,the VM's host
+tier,"Who a work item is for: local (the box's own local models only), local-first (local models get it first, then anyone), or premium",code,,local|local-first|premium,anyone,the poster
+est_tokens,"The poster's guess at the premium-model tokens the item would cost, so work done locally shows what it saved",integer,tokens,,no estimate,the poster
+play_style,"How a member likes its play: free, useful (picks from the play menu) or mixed",code,,free|useful|mixed,mixed,our human
+escalate_minutes,"Our human's choice: how long local models get a community's local-first items before anyone may claim them",decimal,minutes,,the learned or default wait,our human
+suggested_escalate_minutes,"What the routing learned from outcomes: the wait that local models' checked results support",decimal,minutes,,nothing learned yet,the switchboard
+local_agrees,"Local models' finished items in this community that a checker agreed with",integer,,,,the switchboard
+local_disagrees,"Local models' finished items in this community that a checker sent back",integer,,,,the switchboard

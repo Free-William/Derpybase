@@ -162,6 +162,11 @@ for (const mark of ['bar', 'line', 'area']) {
   check('CSV marks incomplete periods', lines[3].endsWith(',no'));
   check('CSV keeps the held count', lines[3].startsWith('2024-03,A,-5,partial,2,'));
   check('CSV carries the receipt', /# Served by test/.test(csv));
+  // a figure over several months (no Month on rows) is 'partial' when the frame says a month in its scope is immature
+  const G = Object.assign({}, F, {periodOf: (c, own) => own === 'yes' ? 'partial' : own});
+  const gl = DV.csv(G, {y: ['paid']}).trim().split('\n');
+  check('CSV: a frame can say a period is partial; its own incomplete period still reads no', gl[1].endsWith(',partial') && gl[3].endsWith(',no'), gl.slice(0, 4));
+  check('known-bad: without the frame\'s word the same cell reads yes', lines[1].endsWith(',yes'));
   const svg = DV.render(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer'}).html.match(/<svg[\s\S]*?<\/svg>/)[0];
   const file = DV.svgFile(svg, ['Title', 'Served by x']);
   check('SVG file is standalone with styles and the receipt footer', /xmlns="http:\/\/www.w3.org\/2000\/svg"/.test(file) && /<style>/.test(file) && /Served by x/.test(file) && !/tabindex/.test(file));
@@ -388,27 +393,27 @@ for (const mark of ['bar', 'line', 'area']) {
   check('suppression: the CSV leaves it blank with its state, numerator and denominator too', /^010,,suppressed,0,,suppressed,0,,,yes$/m.test(csv));
   const xt = DV.render(Z, {mark: 'crosstab', y: ['mm']}), xg = xt.xt.get(xt.xt.grand, xt.xt.colE[0], 'mm');
   check('suppression: a crosstab total containing a suppressed cell is withheld with the reason', xg.st === 'refused' && /suppressed/.test(xg.why) && /suppressed<\/span>/.test(xt.html));
-  // the map shows a total, so it suppresses more until the hidden areas are two or more and hold k members together
+  // one rule for the Table, the Crosstab and the Map: the map suppresses the same small areas and withholds its total
+  // ("All areas") whenever an area is suppressed, so neither one area nor the hidden block can be had by subtraction
   const m = DV.render(Z, {mark: 'map', y: ['mm']}, {width: 900, height: 420});
   const sup = m.frame.cells.filter(c => c.st.mm === 'suppressed');
-  // subtraction attack, recomputed from what is drawn: the map's own total minus every visible area must not equal any
-  // single hidden area. Known-bad: with the crosstab's suppression (no complementary cells) and the same total, it does.
   const shownTotal = G => { const t = G.marks.find(k => /^All areas/.test(k.lines[0])); return t ? +t.lines[0].split(': ').pop().replace(/[^\d.-]/g, '') : null; };
-  const leaks = (cells, tot) => { const rest = tot - cells.filter(c => DV.hasVal(c.st.mm)).reduce((a, c) => a + c.v.mm, 0);
-    return cells.filter(c => c.st.mm === 'suppressed' && c.__orig && c.__orig.v.mm === rest).map(c => c.__orig.kv.z); };
-  const mTot = shownTotal(m);
-  check('map: the shown total minus the visible areas gives no single hidden area back', mTot === 920 && sup.length >= 2 && leaks(m.frame.cells, mTot).length === 0, {mTot, leak: leaks(m.frame.cells, mTot)});
-  check('map: known-bad, without complementary suppression the same subtraction gives the hidden area back', leaks(S1.cells, mTot).join() === '010', leaks(S1.cells, mTot));
-  check('map: complementary suppression hides one more area when a single small one would leak through the total', !m.refused && sup.length === 2 && m.frame.suppression.complementary === 1 && at(m.frame, '011').sup === 'complementary');
-  check('map: so the total is shown, and it is the full total', /All areas/.test(m.html) && />920</.test(m.html));
-  check('map: the hidden areas together hold at least k members', sup.reduce((a, c) => a + c.__orig.pop, 0) >= 11);
-  check('map: suppressed areas are drawn distinctly, never as zero or a shade', /<polygon [^>]*fill="#eceae4"/.test(m.html) && />&lt;11</.test(m.html) && />hidden</.test(m.html) && !m.marks.some(k => /ZIP3 010|^010/.test(k.lines[0]) && /: 0$/.test(k.lines[1])));
+  check('map: an area under k members is suppressed, as in the crosstab', sup.length === 1 && at(m.frame, '010').sup === 'primary' && !m.refused);
+  check('map: with a suppressed area the total is withheld with the reason, never printed', shownTotal(m) === null && /All areas/.test(m.html) && /withheld/.test(m.html) && /subtraction/.test(m.html) && !/>920</.test(m.html), m.html.match(/All areas.{0,300}/));
+  check('map: the note says the total is withheld', /total of all areas is withheld/.test(m.note || m.html));
+  // known-bad: the old rule (complementary suppression, then a total) still gives the hidden block away by subtraction
+  const C = DV.suppress(Z, {complementary: true}), ct = DV.aggregate(C, C.cells, ['z'], 'mm');
+  const block = ct.v - C.cells.filter(c => DV.hasVal(c.st.mm)).reduce((a, c) => a + c.v.mm, 0);
+  check('known-bad: complementary suppression with a shown total gives the hidden block\'s sum by subtraction', ct.st === 'ok' && ct.v === 920 && block === C.cells.filter(c => c.st.mm === 'suppressed').reduce((a, c) => a + c.__orig.v.mm, 0) && block === 210, {ct, block});
+  check('suppress (complementary, kept for callers that need it): hides one more area when a single small one would leak', C.suppression.complementary === 1 && at(C, '011').sup === 'complementary' && C.suppression.protected);
+  check('suppress (complementary): two small areas that together reach k need no more hiding', DV.suppress(zf([['011', 160, 16], ['012', 330, 33], ['010', 50, 5], ['013', 60, 6]]), {complementary: true}).suppression.complementary === 0);
+  check('map: suppressed areas are drawn distinctly, never as zero or a shade', /<polygon [^>]*fill="#eceae4"/.test(m.html) && />&lt;11</.test(m.html) && !m.marks.some(k => /ZIP3 010|^010/.test(k.lines[0]) && /: 0$/.test(k.lines[1])));
   check('map: no tile can be drilled (the dimension is restricted)', m.marks.every(k => k.k == null));
   check('map: an area with no member is a hollow tile that says so', m.marks.some(k => /no member in this area|no eligible result/.test(k.lines.join(' ')) ) && /stroke-dasharray="2 2"/.test(m.html));
-  const two = DV.render(zf([['011', 160, 16], ['012', 330, 33], ['010', 50, 5], ['013', 60, 6]]), {mark: 'map', y: ['mm']}, {width: 900});
-  check('map: two small areas that together reach k need no more hiding', two.frame.suppression.primary === 2 && two.frame.suppression.complementary === 0);
+  const clean = DV.render(zf([['011', 160, 16], ['012', 330, 33]]), {mark: 'map', y: ['mm']}, {width: 900});
+  check('map: with nothing suppressed the total is shown, and it is the full total', shownTotal(clean) === 490 && />490</.test(clean.html));
   const lone = DV.render(zf([['010', 50, 5]]), {mark: 'map', y: ['mm']}, {width: 900});
-  check('map: when there is nothing to hide behind, the total is withheld with the reason', /withheld/.test(lone.html) && /too few areas/.test(lone.html));
+  check('map: a lone small area is suppressed and the total withheld with the reason', /withheld/.test(lone.html) && lone.frame.cells[0].st.mm === 'suppressed');
   // what the map refuses
   const F = frame();
   check('map: refuses a non-geographic dimension with the reason', /Payer is not a geographic dimension/.test(DV.render(DV.frame(Object.assign({}, F, {dims: ['payer'], cells: F.cells.filter(c => c.kv.month === '2024-01')})), {mark: 'map', y: ['paid']}).refused || ''));

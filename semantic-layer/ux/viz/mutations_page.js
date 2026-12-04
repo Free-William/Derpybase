@@ -18,14 +18,15 @@ const M = [
   ['every tile says fallback for result states again', "rows.push(['Result states', 'native', Q.held.length ? 'fallback' : 'native',", "rows.push(['Result states', 'fallback', 'fallback',"],
   ['the tile receipt calls a cross-fact ratio native in Tableau', "else if (nf > 1) rows.push([nm, 'native', 'blocked',", "else if (nf > 1) rows.push([nm, 'native', 'native',"],
 ];
-let caught = 0, missing = 0;
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally(); let missing = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pagemut-'));
 for (const [name, a, b] of M) {
   if (!src.includes(a)) { console.log('MISSING anchor for mutation:', name); missing++; continue; }
   const f = path.join(dir, 'studio.html'); fs.writeFileSync(f, src.replace(a, b));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_studio_page.js'), f], {encoding: 'utf8', timeout: 300000});
-  if (r.status !== 0) caught++; else console.log('SURVIVED:', name);
+  const v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, why(r));
 }
 fs.rmSync(dir, {recursive: true, force: true});
-console.log(`${caught}/${M.length} page mutations caught`);
-process.exit(caught === M.length && !missing ? 0 : 1);
+console.log(T.line('page mutations', M.length));
+process.exit(T.ok(M.length) && !missing ? 0 : 1);

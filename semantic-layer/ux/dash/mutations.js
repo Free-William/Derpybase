@@ -41,16 +41,17 @@ const M = [
   ['a tile with no measure gets "don\'t carry it" with an empty list', "const notWhy = x => x.none ? 'it has no measure to filter' :", "const notWhy = x => false ? '' :"],
   ['slicer activity reads the Build tab\'s cutoff, not the tile\'s', 'if (!DS.active(s, cut)) continue;', 'if (!DS.active(s, state.cutoff)) continue;'],
 ];
-let caught = 0;
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dashmut-'));
 for (const [name, a, b] of M) {
   const at = src.indexOf(a);
   if (at < 0 || src.indexOf(a, at + 1) >= 0) { console.log(at < 0 ? 'MISSING anchor for mutation:' : 'AMBIGUOUS anchor for mutation:', name); process.exitCode = 1; continue; }
   const f = path.join(dir, 'm.html'); fs.writeFileSync(f, src.replace(a, b));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_dash.js'), f], {encoding: 'utf8', timeout: 300000});
-  const ok = r.status !== 0; caught += ok;
-  console.log(ok ? 'caught  ' : 'SURVIVED', name, ok ? (r.stdout.split('\n').find(l => /^FAIL|^ERROR/.test(l)) || '').slice(0, 110) : r.stdout.slice(-300));
+  const v = T.add(name, r);
+  console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, why(r));
 }
 fs.rmSync(dir, {recursive: true, force: true});
-console.log(`${caught}/${M.length} dashboard mutations caught`);
-if (caught !== M.length) process.exitCode = 1;
+console.log(T.line('dashboard mutations', M.length));
+if (!T.ok(M.length)) process.exitCode = 1;

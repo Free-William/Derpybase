@@ -48,7 +48,7 @@ class Rows(unittest.TestCase):
     def test_bad_kind_refused(self):
         d = copy.deepcopy(self.d)
         d["sites"][0]["kind"] = "green-ish"
-        self.assertTrue(any("kind" in b for b in green.check(d)))
+        self.assertTrue(any("kind 'green-ish' is not one of" in b for b in green.check(d)))
 
     def test_extra_field_refused(self):
         d = copy.deepcopy(self.d)
@@ -76,6 +76,41 @@ class Rows(unittest.TestCase):
         d["gate_answers"] = [{"gate_id": "gate-1", "passed": "1"}]
         d["tasks"][0]["gate"] = "gate-1"
         self.assertFalse(any("training without" in b for b in green.check(d)))
+
+
+    def test_non_numbers_and_negatives_refused(self):
+        d = copy.deepcopy(self.d)
+        d["factors"][0]["out_wh_per_1k_mid"] = "abc"
+        d["tasks"][1]["tokens_out"] = "-5"
+        bad = green.check(d)
+        self.assertTrue(any("out_wh_per_1k_mid is not a number" in b for b in bad))
+        self.assertTrue(any("tokens_out is not a number" in b for b in bad))
+
+    def test_duplicate_ids_refused(self):
+        d = copy.deepcopy(self.d)
+        d["tasks"][1]["id"] = d["tasks"][0]["id"]
+        self.assertTrue(any("duplicate id" in b for b in green.check(d)))
+
+    def test_blank_gate_id_never_passes(self):
+        d = copy.deepcopy(self.d)
+        clean = next(x["id"] for x in d["sites"] if x["kind"] == "clean")
+        d["tasks"][0].update(kind="train", site=clean, gate="")
+        d["gate_answers"] = [{"gate_id": "", "passed": "1"}]
+        self.assertTrue(any("training without a passed gate" in b for b in green.check(d)))
+        self.assertEqual(green.gate_passes(d), set())
+        d["gate_answers"] = [{"gate_id": "g1", "passed": "0"}]
+        d["tasks"][0]["gate"] = "g1"
+        self.assertTrue(any("training without a passed gate" in b for b in green.check(d)))
+
+    def test_training_away_from_clean_site_refused(self):
+        d = copy.deepcopy(self.d)
+        d["tasks"][0].update(kind="train", gate="g1")
+        d["gate_answers"] = [{"gate_id": "g1", "passed": "1"}]
+        self.assertTrue(any("away from a clean site" in b for b in green.check(d)))
+
+    def test_gate_results_are_loaded(self):
+        self.assertIn("gate_answers", self.d)
+        self.assertEqual(green.gate_passes(self.d), set())     # no model has passed the gate
 
 
 class Estimates(unittest.TestCase):
@@ -130,6 +165,8 @@ class Commitments(unittest.TestCase):
     def test_demo_states(self):
         led = green.ledger(green.load())
         st = {c["id"]: c["state"] for c in led["commitments"]}
+        self.assertEqual([st[k] for k in ("G1", "G2", "G3", "G6")], ["met"] * 4)
+        self.assertEqual([t["day"] for t in led["tasks"]], sorted((t["day"] for t in led["tasks"]), key=int))
         self.assertEqual(st["G4"], "not yet")      # the demo keeps a miss visible on purpose
         self.assertEqual(st["G5"], "met")
         self.assertTrue(led["demo"])
@@ -163,6 +200,12 @@ class Routing(unittest.TestCase):
 
     def test_heavy_deferrable_goes_clean(self):
         self.assertEqual(green.route("premium", 1, 400, "eval")[0], "clean")
+        self.assertEqual(green.route("premium", 1, green.HEAVY_WH, "eval")[0], "clean")
+        self.assertEqual(green.route("premium", 1, green.HEAVY_WH - 0.1, "eval")[0], "premium")
+        k, why = green.route("local", 1, 400, "eval")
+        self.assertEqual(k, "local")
+        self.assertIn("cleanest hour", why)
+        self.assertEqual(green.route("clean", 0, 1, "work")[0], "clean")
         self.assertEqual(green.route("premium", 0, 400, "work")[0], "premium")
         self.assertEqual(green.route("local", 1, 5, "work")[0], "local")
 
@@ -178,6 +221,17 @@ class Routing(unittest.TestCase):
         self.assertEqual(green.window(flat, 2)[0], 22)       # hour 23 then hour 0 is not 23 twice
         with self.assertRaises(ValueError):
             green.window(hours, 0)
+        with self.assertRaises(ValueError):
+            green.window(hours, 25)
+        gap = [h for h in hours if h["hour"] != "5"]
+        with self.assertRaises(ValueError):
+            green.window(gap, 2)
+        blank = [dict(h) for h in hours]
+        blank[3]["g_per_kwh"] = ""
+        with self.assertRaises(ValueError):
+            green.window(blank, 2)
+        tie = [{"hour": str(h), "g_per_kwh": "5"} for h in range(4)]
+        self.assertEqual(green.window(tie, 2)[0], 0)        # ties go to the earliest hour
 
 
 class Gate(unittest.TestCase):
@@ -203,12 +257,44 @@ class Gate(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(any("own model family" in w for w in why))
 
+    def test_blank_evidence_and_no_checker_refused(self):
+        q, a = self.answers()
+        a[2]["evidence"] = " "
+        a[3]["checker"] = ""
+        ok, why = green.gate(a, q)
+        self.assertFalse(ok)
+        self.assertTrue(any(w.startswith(a[2]["id"] + " missing") for w in why))
+        self.assertTrue(any(w == a[3]["id"] + " has no checker" for w in why))
+
     def test_will_must_sign(self):
         q, a = self.answers()
         next(x for x in a if x["id"] == "M8")["checker"] = "coordinator"
         ok, why = green.gate(a, q)
         self.assertFalse(ok)
         self.assertTrue(any("signed by Will" in w for w in why))
+
+
+class Metrics(unittest.TestCase):
+    def test_unmetered_counts_against_g1(self):
+        d = green.load()
+        d["tasks"][0].update(watts="60", seconds="", measured_wh="")
+        e = [green.estimate(t, d) for t in d["tasks"]]
+        self.assertLess(green.metrics(d, e)["method_known"], 1.0)
+
+    def test_light_deferrable_off_box_not_counted_in_g4(self):
+        d = green.load()
+        d["tasks"] = [t for t in d["tasks"] if t["id"] != "t31"]
+        e = [green.estimate(t, d) for t in d["tasks"]]
+        self.assertEqual(green.metrics(d, e)["deferrable_clean_share"], 1.0)
+        d["tasks"].append(dict(d["tasks"][3], id="tx", deferrable="1", tokens_in="100", tokens_in_cached="0", tokens_out="10"))
+        e = [green.estimate(t, d) for t in d["tasks"]]
+        self.assertEqual(green.metrics(d, e)["deferrable_clean_share"], 1.0)   # a light job is not heavy work
+
+    def test_bad_range_fails_g6(self):
+        d = green.load()
+        e = [green.estimate(t, d) for t in d["tasks"]]
+        e[0] = dict(e[0], wh=(3, 2, 1))
+        self.assertLess(green.metrics(d, e)["ranges_shown"], 1.0)
 
 
 class Page(unittest.TestCase):
@@ -231,6 +317,19 @@ class Page(unittest.TestCase):
             committed = fh.read()
         self.assertEqual(committed, fresh,
                          "ledger.html is stale: run python modules/green/green.py build")
+
+    def test_cli_window_and_gate(self):
+        r = subprocess.run([sys.executable, os.path.join(HERE, "green.py"), "window",
+                            os.path.join(HERE, "rows", "demo_hours.csv"), "--hours", "30"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("refused", r.stdout)
+        with tempfile.TemporaryDirectory() as tmp:
+            ans = os.path.join(tmp, "a.csv")
+            with open(ans, "w") as fh:
+                fh.write("id,evidence,checker,checker_family,builder_family\nM1,rows,codex,openai,anthropic\n")
+            r = subprocess.run([sys.executable, os.path.join(HERE, "green.py"), "gate", ans], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("M2 missing", r.stdout)
 
     def test_cli(self):
         r = subprocess.run([sys.executable, os.path.join(HERE, "green.py"), "route", "--site-kind", "local",

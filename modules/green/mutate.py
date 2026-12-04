@@ -10,7 +10,7 @@ MUTANTS = [
     ("low<=mid<=high skipped", "if not (0 <= lo <= mid <= hi):", "if False:"),
     ("unknown source passes", "if x not in src:", "if False:"),
     ("clean ceiling ignored", 'if r["kind"] == "clean" and num(r["grid_g_per_kwh_high"]) > CLEAN_CEILING_G:', "if False:"),
-    ("training gate ignored", 'if t.get("kind") == "train" and t.get("gate", "") not in gated:', "if False:"),
+    ("training gate ignored", 'if t.get("kind") == "train" and (not t.get("gate", "").strip() or t["gate"] not in gated):', "if False:"),
     ("cached input full price", "cached * share", "cached * 1"),
     ("carbon uses mid grid for all", "wh[i] / 1000 * g[i]", "wh[i] / 1000 * g[1]"),
     ("meter range collapsed", "(w * 0.8, w, w * 1.25)", "(w, w, w)"),
@@ -23,6 +23,16 @@ MUTANTS = [
     ("op ignored", 'if c["op"] == ">="', 'if True'),
     ("missing limit passes", 'if not s["limit"].strip():', "if False:"),
     ("extra field passes", "if None in r:", "if False:"),
+    ("non-numbers pass", "if v and (num(v, -1) < 0):", "if False:"),
+    ("blank gate id passes", 'if a.get("passed") == "1" and a.get("gate_id", "").strip()}', 'if a.get("passed") == "1"}'),
+    ("gate ignores passed", 'if a.get("passed") == "1" and', "if"),
+    ("training anywhere", '["kind"] != "clean":', '["kind"] == "nowhere":'),
+    ("heavy boundary moved", "if deferrable and est_wh >= HEAVY_WH:", "if deferrable and est_wh > HEAVY_WH:"),
+    ("window gaps allowed", "!= list(range(len(hs))):", "!= list(range(len(hs))) and False:"),
+    ("G4 counts light jobs", 'and e["wh"][1] >= HEAVY_WH]', "]"),
+    ("G6 hard-coded", "all(e[k][0] <= e[k][1] <= e[k][2]", "all(True"),
+    ("G1 counts unmetered", 'm["method_known"] = sum(1 for e in ests if e["method"] != "unmetered") / n', 'm["method_known"] = 1.0'),
+    ("replay out of order", "key=lambda i: (num(d[\"tasks\"][i][\"day\"]), i)", "key=lambda i: i"),
 ]
 
 

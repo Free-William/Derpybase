@@ -31,7 +31,7 @@ const M = [
   ['hidden nodes keep their claims', 'if (n.hidden){ out.dropped.hidden++;', 'if (false){ out.dropped.hidden++;'],
   ['Ctrl-click replaces instead of adding', 'let next = add ? (cur.includes(value)', 'let next = false ? (cur.includes(value)'],
   ['Esc does nothing', 'if (FL.clear()) e.stopPropagation();', ''],
-  ['slicers do not reach the flow', "let rows = all.filter(r => P.filters.every(f => FILT[f].test('claim_event', r)));", 'let rows = all.slice();'],
+  ['slicers do not reach the flow', "rows = all.filter(r => P.filters.every(f => FILT[f].test('claim_event', r)));", 'rows = all.slice();'],
   ['the source flow does not highlight its pick', 'const F = state.dashFocus; if (!F || !ctx.P.src) return null;', 'const F = state.dashFocus; if (true) return null;'],
   ['visit order without links is allowed', "if (id === 'o_visit' && !(st.links || []).length) return {ok: false", 'if (false) return {ok: false'],
   ['taking links out leaves visit order on', 'if (!(st.links || []).length) st.order = [];', ''],

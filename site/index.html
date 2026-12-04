@@ -95,7 +95,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
     <div class="head">
       <h1>Build dashboards from pieces that only fit when the numbers are right.</h1>
       <div>
-        <p class="lede">DERPYBase Studio is a semantic layer and dashboard builder. Define a measure once, and it carries its meaning, its joins and its gaps into every chart, and into native Power BI and Tableau files.</p>
+        <p class="lede">DERPYBase Studio is a semantic layer and dashboard builder. Define a measure once, and it carries its meaning, its joins and its gaps into every chart, and as far as each tool allows into native Power BI and Tableau files, with a receipt for what didn't make it.</p>
         <div class="acts">
           <a class="btn primary" href="studio.html">Open Studio in your browser</a>
           <a class="btn ghost" href="studio.html#build">Snap a view together</a>
@@ -122,12 +122,12 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
       <figure>
         <img src="images/card-states.png" alt="A crosstab of paid amount and PMPM by payer and year: incomplete periods are hatched, totals with held claims left out carry a pause badge, and the PMPM total is re-divided, not summed." loading="lazy">
         <h3>Every number says how sure it is</h3>
-        <p>A month with no eligible fact is a hollow ring under the axis, never a zero. A total with held claims left out carries a ⏸ badge and the count. An unfinished period is hatched, and a ratio's total is re-divided, never summed. The export panel says which of these states each tool keeps, changes or loses.</p>
+        <p>A month with no eligible fact is a hollow ring under the axis, not a zero; a month with members and no claims is a real $0. A total with held claims left out carries a ⏸ badge and the count. An unfinished period is hatched, and a ratio's total is re-divided, never summed. The export panel says which of these states each tool keeps, changes or loses.</p>
       </figure>
       <figure>
         <img src="images/card-export.png" alt="The Power BI export card: a .pbip project with a receipt of 59 items, 34 native, 25 written as fallbacks and none blocked, each fallback named." loading="lazy">
         <h3>One model, three targets</h3>
-        <p>Pick Advanced, Tableau native or Power BI native. Studio greys anything the target can't build and names what it would take. Exports are real .pbip and .twb files that Power BI Desktop and Tableau Desktop opened, with every checked value matching.</p>
+        <p>Pick Advanced, Tableau native or Power BI native. Studio greys anything the target can't build and names what it would take. Exports are real .pbip and .twb files. An earlier version opened in Power BI Desktop and Tableau Desktop with every checked value matching; changes since are checked by the kernel tests until the next Desktop run. Ratios such as PMPM go into Power BI as measures; for Tableau they need the multi-fact module, not the plain export.</p>
       </figure>
     </div>
   </div>
@@ -138,7 +138,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
     <div>
       <h2>Built for people who already know Tableau and Power BI</h2>
       <p>The table is generated from the same list Studio's picker reads, so it can't drift from what Studio's own picker offers. The Tableau and Power BI levels are our reading of each tool, with a note on every cell. <b class="lv-native">Built in</b> means the tool does it out of the box. <b class="lv-extension">Add-on or extra file</b> means an official viz extension, an AppSource visual, or a file the tool can't make itself, such as ZIP3 shapes. <b class="lv-drawn">Drawn by us</b> means only DERPYBase draws it. Hover a cell for how that tool would build it.</p>
-      <p>Switch Studio to a native target and it shows you exactly what a Tableau or Power BI developer could ship today. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
+      <p>Switch Studio to a native target and it shows what a Tableau or Power BI developer could build from the export, as our estimate, and greys the rest. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
       <p>If your company already runs Tableau, a module puts the semantic layer on your own Postgres and publishes a live data source, so Tableau's security and sharing stay where they are. For Power BI, Studio writes a .pbip project you open in Desktop and publish as usual.</p>
     </div>
     <div>

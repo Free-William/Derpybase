@@ -97,13 +97,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // 3. no-result cells are never drawn as zero; a tile with no rows says so
   await p.evaluate(() => { state.slicers = []; DASH.addSlicer('plan', {values: ['PREG']}); });
-  const nulls = await p.evaluate(() => { const spec = state.dash[5]; let Q; withSpec(spec, () => { Q = runQuery(); }); return Q.rows.map(r => [r.kv[0], val(Q, 'pmpm', r.k)]); });
-  const t5 = await marks(5), noneMonths = nulls.filter(x => x[1] == null).map(x => x[0]), valMonths = nulls.filter(x => x[1] != null).map(x => x[0]);
+  // a month with member months and no paid claim is a real 0 (the denominator exists); "no eligible result" is kept for
+  // a cell with no denominator, and a month with no fact at all has no mark
+  const nulls = await p.evaluate(() => { const spec = state.dash[5]; let Q; withSpec(spec, () => { Q = runQuery(); }); return Q.rows.map(r => { const [A, B] = ratioAB(Q, 'pmpm', r.k); return [r.kv[0], val(Q, 'pmpm', r.k), A ?? null, B ?? null]; }); });
+  const t5 = await marks(5), zeroMonths = nulls.filter(x => x[1] === 0).map(x => x[0]), valMonths = nulls.filter(x => x[1] > 0).map(x => x[0]);
   const labOf = mo => t5.filter(a => a && a.includes(mo));
-  check('Plan = PREG leaves months with member months but no paid claims', noneMonths.length >= 3 && valMonths.length >= 1, nulls);
-  check('those months are not drawn as $0 in the PMPM chart', noneMonths.every(mo => labOf(mo).every(a => !/\$0(\.00)?\b/.test(a))), noneMonths.map(labOf));
-  check('those months carry the no-result state on their mark', await p.evaluate(ms => { const els = [...document.querySelectorAll('#tiles .tile[data-ti="5"] [data-dv]')]; return ms.every(mo => els.some(e => (e.getAttribute('aria-label') || '').includes(mo) && (e.getAttribute('aria-label') || '').includes(DViz.STATES.none))); }, noneMonths));
-  check('known-bad: a month with paid claims shows its amount, not the no-result state', valMonths.every(mo => labOf(mo).some(a => /\$[\d,.]+/.test(a) && !a.includes('no eligible'))), valMonths.map(labOf));
+  check('Plan = PREG leaves months with member months but no paid claims, and their PMPM is a real 0', zeroMonths.length >= 3 && valMonths.length >= 1 && nulls.filter(x => x[1] === 0).every(x => x[2] == null && x[3] > 0), nulls);
+  check('known-bad: no month here lacks a denominator, so none reads "no eligible result"', nulls.every(x => x[1] != null && x[3] > 0), nulls);
+  check('those months are drawn as $0 in the PMPM chart, never as no result', zeroMonths.every(mo => labOf(mo).some(a => /\$0(\.00)?\b/.test(a)) && labOf(mo).every(a => !a.includes('no eligible'))), zeroMonths.map(labOf));
+  check('a month with paid claims shows its amount', valMonths.every(mo => labOf(mo).some(a => /\$[\d,.]+/.test(a) && !a.includes('no eligible'))), valMonths.map(labOf));
   await p.evaluate(() => { state.slicers = []; DASH.addSlicer('payer', {values: ['HW']}); DASH.addSlicer('specialty', {values: ['Neonatology']}); });
   const empty = await p.evaluate(() => { let Q; withSpec(state.dash[7], () => { Q = runQuery(); }); const el = document.querySelector('#tiles .tile[data-ti="7"]'); return {rows: Q.rows.length, none: !!el.querySelector('[data-dslnone-tile]'), zero: /All · 0/.test(el.textContent), svg: !!el.querySelector('svg')}; });
   check('a tile the slicers leave with no rows says "no eligible result" and draws no "All · 0"', empty.rows === 0 && empty.none && !empty.zero && !empty.svg, empty);

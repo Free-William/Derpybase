@@ -118,6 +118,10 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
     const r = {F: state.dashFocus, members: Object.keys(ctx.V.byMember).sort(), want: [...new Set(hwRows.map(r => r.member_key))].sort(), claims: ctx.V.claims, wantClaims: hwRows.length,
       onlyHW: Object.values(ctx.V.byMember).flat().every(v => v.payer === 'HW'), note: document.querySelector('.fl-note').textContent, src: !!document.querySelector('.fl-ltile.dsl-src')}; FLOWS.clear(); return r; });
   check('a linked bar exists to click', !!back);
+  // a member set put on the dashboard by another caller (DASH.focusMembers) filters the flow to exactly those members
+  const ms = await p.evaluate(() => { DASH.focusMembers('care_node', 'bill_kind|ed', {label: 'members who went to Emergency', src: 'elsewhere'});
+    const got = Object.keys(FLOWS.compute(FLOWS.board, 'flows').V.byMember).sort(), want = [...FLOWS.memberSet('care_node', 'bill_kind|ed')].sort(); state.dashFocus = null; return {got, want}; });
+  check('a member set from DASH.focusMembers filters the flow to exactly those members', ms.got.length > 0 && ms.got.length < 152 && JSON.stringify(ms.got) === JSON.stringify(ms.want), {g: ms.got.length, w: ms.want.length});
   check('a payer bar filters the flow to exactly that payer’s claims (row-level, as on the dashboard)', back && JSON.stringify(back.members) === JSON.stringify(back.want) && back.claims === back.wantClaims && back.onlyHW && back.members.length < 152, back && {n: back.members.length, w: back.want.length, c: back.claims, wc: back.wantClaims});
   check('the source chart highlights, the note says the flow is filtered', back && back.src && /this flow, the linked charts/.test(back.note), back && back.note);
 

@@ -42,7 +42,7 @@ Every flow on the page, including flows pinned to the dashboard, reads the same 
 
 ## Interconnected: a pick is the dashboard's cross-filter
 
-A node, a band, a step, or a dot is a pick. A pick is one key-set term on the tall side (`state.dashFocus`), the same one the Dashboard's click-to-cross-filter uses (`dash/dash.js`), so every chart that reads it keeps the same members:
+A node, a band, a step, or a dot is a pick. A pick is a member set on the dashboard's focus (`DASH.focusMembers`, a key-set term on the tall side), so every chart that reads it keeps the same members:
 
 - `care_node = "bill_kind|ed"`: members who visited Emergency. `"bill_kind|ed@2"`: members whose 3rd visit was there (an alluvial pick).
 - `care_path = "bill_kind|office>ed"`: members whose next visit after the office was Emergency. `@k` is a move into the (k+1)-th visit.
@@ -50,7 +50,7 @@ A node, a band, a step, or a dot is a pick. A pick is one key-set term on the ta
 
 They resolve through the current node rows (`atomSet` is wrapped). They are not offered in Build's key-set editor, because you make them by picking.
 
-- **Linked charts** under the flow (paid by payer, PMPM by age band, paid by month) are the page's own tiles. A pick in the flow filters them. A click on one of their bars filters the flow to those members. The source chart highlights its pick and isn't filtered by it.
+- **Linked charts** under the flow (paid by payer, PMPM by age band, paid by month) are the page's own tiles. A pick in the flow filters them. A click on one of their bars is a picked mark, as on the dashboard: the flow keeps only those claims. The source chart highlights its pick and isn't filtered by it.
 - **Pin to dashboard** adds the flow as a tile. Its nodes and bands cross-filter the other tiles, and their bars and slicers filter it. A slicer on a dimension claims don't carry, such as Coverage overlap, is refused with a badge, never half applied. A pinned flow keeps the cutoff and the "who" setting it was pinned with. **Edit** opens it in Flows.
 - Ctrl-click (⌘-click) adds to a pick. Esc or **Clear** resets it.
 
@@ -84,19 +84,19 @@ With the target set to Tableau native or Power BI native, each mode button shows
   - merge, split, move and hide, including no invented moves across a hidden node;
   - care-order ties;
   - where a member is on a given day.
-- `node test_flow.js`: 64 checks in Chromium on the built page. They cover:
+- `node test_flow.js`: 65 checks in Chromium on the built page. They cover:
   - every mode;
   - bands equal to the core's moves, and returns flowing into exactly their "back to" copies;
   - band widths proportional to the weight;
   - a node pick in the flow filtering the linked "paid by payer" chart: the result equals Build with the same key-set term, and equals the sums over the store rows for those members;
-  - a payer bar filtering the flow to exactly that payer's members with claims;
+  - a payer bar filtering the flow to exactly that payer's claims (row-level, the way the dashboard's marks filter), and a member set from `DASH.focusMembers` filtering it to exactly those members;
   - a pinned flow cross-filtering both ways, honouring a Payer slicer and refusing a Coverage overlap slicer with a badge;
   - drag-to-merge and undo, move, rename, hide and move-a-value;
   - refusals and their fixes;
   - dots against the claim rows;
   - the keyboard, Esc, the Power BI target and the Specialty nodes;
   - fixes from the reviews: alluvial step picks, undo dropping a stale pick, Esc from anywhere, the pinned cutoff, no leftover shapes after fast switches, and paused dots going idle.
-- `node mutations.js`: breaks one rule at a time in a copy of the page (or of `core.js`) and checks that a test fails. All 29 are caught.
+- `node mutations.js`: breaks one rule at a time in a copy of the page (or of `core.js`) and checks that a test fails. All 31 are caught.
 - `record/record_flows.js` records `docs/images/flows.gif` (`./encode.sh flows 960 12 160`).
 
 ## Reviews

@@ -75,6 +75,35 @@ Sources:
 - [Power BI capabilities](https://learn.microsoft.com/en-us/power-bi/developer/visuals/capabilities), [fetch more data](https://learn.microsoft.com/en-us/power-bi/developer/visuals/fetch-more-data), [certification](https://learn.microsoft.com/en-us/power-bi/developer/visuals/power-bi-custom-visuals-certified), [format pane](https://learn.microsoft.com/en-us/power-bi/developer/visuals/format-pane)
 - [organizational visuals](https://learn.microsoft.com/en-us/power-bi/developer/visuals/power-bi-custom-visuals-organization), [tenant visual settings](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-power-bi-visuals)
 
+## Studio's hybrids inside the tools (second extension and second visual)
+
+The same idea extends to Studio's network and chart hybrids (`semantic-layer/ux/hybrids`). `recipes/` holds a second
+Tableau viz extension (`derpy-hybrids.trex`) and a second Power BI visual (DERPYBase hybrids). Both take the view's
+rows at claim grain and draw any of the gallery's cards with the card's own code. That makes it the same picture
+Studio draws, and `test_hybrids.js` checks that markup is identical on the same rows.
+
+What the view needs:
+- **Member, Service date and Paid** in their wells.
+- **Keys**: provider, practice, specialty, payer, diagnosis, bill kind, held, and a claim id. These are matched by name.
+  The claim id keeps two identical claims from arriving as one aggregated row.
+- A missing key becomes one "(not given)" group, and a note names it.
+- A view the cards weren't built for is refused with the reason, for example more than 3 payers or more than 60 months.
+
+The card's gallery finding is never shown, because it's a claim about the gallery's rows. The card's prompt is shown.
+Tableau keeps the chosen card in the workbook's extension settings. In Power BI it's the format pane's Card list, which
+is generated from the entries at build time.
+
+`core/recipe_rows.js` maps host fields to roles, and `core/hybrids_view.js` draws the card. Checks:
+- `test_recipe_rows.js`: 15 checks.
+- `mutations_recipes.js`: 14 of 14 caught.
+- `test_hybrids.js`: 30 checks. All 10 cards in both mocked hosts are identical to the gallery, plus the known-bad
+  cases.
+
+Limits:
+- The hybrids visual isn't lint-clean yet. The cards set `innerHTML`, and the hybrids thread is moving them to
+  `K.mount`. The certification audit already passes, with no network calls.
+- The Flows views come next, from the Flows tab's own drawing code.
+
 ## How the states travel
 
 P1 (Power BI) and T1 (Tableau) already write a `<measure> state` field beside each measure. It holds one of these values:

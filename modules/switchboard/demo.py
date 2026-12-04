@@ -50,7 +50,7 @@ def night(path):
     for who, home, m, line in voices:
         sb.say(bus, who, line, community=G, re_=roll, speaks_for="community:" + home, written_at=at(m))
     sb.say(bus, "codex", "Kite says it would rather play chess.", community=G, re_=roll,
-           speaks_for="community:kite", written_at=at(15))   # held: Codex isn't one of Kite's parents
+           speaks_for="community:kite", written_at=at(15))   # held: Codex doesn't live in Kite and isn't hired into it
 
     # Work, distributed across the two boxes
     rerun = sb.post_work(bus, "will", "Windows rerun of the kernel's durability suite (v0.3.3)", "box:beast",

@@ -41,7 +41,6 @@ M = [
     (S, 'csv.field_size_limit(2 ** 31 - 1)', 'pass'),
     (S, '        if ent in homes:\n            return e.get("writer") != "yes"', '        if ent in homes:\n            return True'),
     (S, '            return ent.split(":", 1)[1].split("/", 1)[0] in writers and e.get("shared") == "yes"', '            return ent.split(":", 1)[1].split("/", 1)[0] in writers'),
-    (S, '    if any(r["attr"] in ("writer", "box", "quota_kb") for r in rows):', '    if False:'),
     (S, '                if e.get("mode") == "work":', '                if True:'),
     # claims and the loop
     (S, '    return "settled" if f.now - parse_time(at) >= float(f.app.get("settle_seconds", 120)) else "settling"', '    return "settled"'),
@@ -49,8 +48,23 @@ M = [
     (S, '    if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60:', '    if False:'),
     # listings and exports
     (S, '            data = open(p, "rb").read() if os.path.exists(p) else None', '            data = open(p, "rb").read() if os.path.exists(p) else b""'),
-    (S, '    if not kinds <= {"community", "holding", "persona", "member", "mem"}:', '    if False:'),
+    (S, '        if ent in members and r["attr"] == "home" and r["value"] != cid:', '        if False:'),
     (S, '        if ent.startswith("holding:%s/" % home) or ent.startswith("persona:%s/" % home):\n            return e.get("shared") != "no"', '        if False:\n            return False'),
+    # review fixes: work scope, bad files, imports, batch cap
+    (S, '            if not ent.startswith("work:%s/" % writer):', '            if False:'),
+    (S, '            return None if poster == me and (attr != "posted_by" or value == me) else \\', '            return None if True else \\'),
+    (S, '            if me in (owner_now, owner_next, poster):', '            if True:'),
+    (S, '        if None in r or any(v is None for v in r.values()):\n            raise ValueError("row %d', '        if False:\n            raise ValueError("row %d'),
+    (S, '            if os.path.exists(p):', '            if True:'),
+    (S, '            safe_admit(e, meta, body)\n            drain()', '            admit(e, meta, body)\n            drain()'),
+    (S, '    if talk > BATCH_MAX:', '    if False:'),
+    (S, '    except ValueError:\n        start, joined = base, first', '    except KeyError:\n        start, joined = base, first'),
+    (S, '            if attr == "kind":\n                out += [(hid, "kind", "holding"', '            if False:\n                out += [(hid, "kind", "holding"'),
+    (S, '        if not (ent == cid or ent.startswith("holding:%s/" % home)', '        if False and not (ent == cid or ent.startswith("holding:%s/" % home)'),
+    (S, '        if r["attr"] == "colour" and not HEX.match(r["value"]):', '        if False:'),
+    (S, '        if e and (e.get("writer") == "yes" or e.get("home") != cid):', '        if False:'),
+    (S, '    if any(r["attr"] in SELF_LOCAL for r in rows):', '    if False:'),
+    (S, '        if r["superseded_at"] is not None or not travels(ent) or attr in SELF_LOCAL:', '        if r["superseded_at"] is not None or not travels(ent):'),
     # the rules
     ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
     ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),

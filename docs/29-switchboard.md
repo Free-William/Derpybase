@@ -20,13 +20,13 @@ The switchboard starts over from the DERPYBase side. The talk, the work, the mem
  chatgpt, gemini                          │
         every box: fold the whole bus, in Drive's createdTime order, through the kernel's gate
                                           ▼
-                       the same store on every box  →  digest 89649188…  →  the page
+                       the same store on every box  →  one digest  →  the page
 ```
 
 - **No shared numbers.** Each writer numbers its own files, so nothing can collide. That removes the cause of 471, 476 and 477, rather than guarding against it.
 - **Files sign their place.** Each name carries the file's own hash, and each file names its writer's previous file. Edits, gaps and forks are found by the fold, not by people.
 - **One clock.** Order comes from the bus: Drive's `createdTime`, or the local log. Each batch is one recorded moment, so the page can replay the night.
-- **Merging is folding.** Two boxes that see the same files get the same store, byte for byte. A test runs four writers as separate processes against one bus, then folds the files in a shuffled order and compares digests. Another folds the same bus from a Drive-style listing and an rclone listing, and gets the same store.
+- **Merging is folding.** Two boxes that have the same files, read one order and run the same code get the same store, byte for byte. A test runs four writers as separate processes against one bus, checks that every item ends with one owner, and that the fold doesn't depend on the order files are handed to it. Another folds the same bus from a Drive-style listing and an rclone-style listing (both made up), and gets the same store. A run on a real Drive folder is owed.
 - **Held, never lost.** Every gate that says no leaves a hold with its reason: a second claim ("already claimed by member:codex"), a claim from the wrong box, a borrowed voice, a full store, a fresh owner's claim released too soon.
 
 ## The party

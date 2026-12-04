@@ -83,3 +83,26 @@ Checks:
   - a change draws exactly what the default drew,
   - a refusal has no reason, or its fix is refused too.
 - `node test_fromrows.js` checks that `K.fromRows` reproduces `K.init` on rows.json.
+
+### Pieces and prompts in the gallery
+
+The gallery opens with a **Build one yourself** workbench, and each card has an **Open in pieces** button that loads its form there.
+
+- `studio.js` (`HStudio.mount(root, {K, hybrids, start, plan})`) draws the workbench: a form picker, the form's sentence of pieces, the live drawing, the narration and the recipe.
+  - Each piece is a slot. Click it, or press Enter, to see its options. An option that won't fit is marked and says why.
+  - A refusal leaves the board unchanged. It shows `fits()`'s reason and a button that applies the fix.
+  - The per-form sentences are in `SENTENCES`, keyed by entry id. A piece that no sentence names is added at the end under its label.
+  - It needs `kit.js`, `plan.js` and the entries loaded first, and it is styled by `tab.css`, which is scoped under `.hstudio` and uses Studio's CSS variables. It doesn't depend on the gallery, so a Studio tab can mount it.
+- `plan.js` (`HPlan.plan(ask, hybrids, K, ctx)`) turns a typed ask into `{form, recipe, steps, why}`. It runs in the page, with no network and no language model.
+  - It scores each form on the words in its prompt, `words`, title and finding, with synonyms (doctors are providers, codes are diagnoses, spend is paid).
+  - It then fills pieces from cues such as "linked by diagnosis", "at least 3", "claims against paid", "drawn as dots", "within 30 days" and "from Jul 2024".
+  - Every change passes `fits()`. If it doesn't, the plan applies the fix and says so.
+  - Pass `ctx` (the open form and recipe) and "same but ..." keeps the form and changes only the pieces named.
+  - The workbench replays the steps 450 ms apart, with a sentence for each. "Show me how" replays the current recipe from empty pieces.
+  - To use a real model later, replace `HPlan.plan` with an async function that returns the same shape.
+- `studio_rows.js` (`HStudioRows.fromModel(model, cutoff)`) builds rows.json's shape from Studio's in-page model, so the workbench can run on live data. It ports `make_rows.py`.
+
+Checks:
+- `node test_plan.js`: each entry's own prompt plans back to that entry with its default recipe. It also checks 26 paraphrases, refusals and their fixes, and that "Show me how" rebuilds the recipe.
+- `node test_studio_rows.js`: on studio.html's model at CUT-FINAL, `fromModel` gives exactly rows.json.
+- `NODE_PATH=$(npm root -g) node test_studio.js gallery.html [shots]`: drives the workbench at 1360 and 400 px with the keyboard. It changes a piece, takes a refusal and its fix, runs a prompt replay, opens every card in pieces, and checks there is no sideways scroll.

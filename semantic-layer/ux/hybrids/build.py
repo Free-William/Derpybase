@@ -1,8 +1,10 @@
 """Build the hybrids gallery: one self-contained HTML page with every entry live.
 
 python3 build.py [out.html]   (default: gallery.html beside this file)
-Inlines rows.json, kit.js and entries/*.js. Each entry renders in its own card; an entry that
-throws shows its error in its card and the rest still draw."""
+Inlines rows.json, kit.js, entries/*.js, and the workbench (plan.js, studio.js, tab.css). Each entry renders in its
+own card; an entry that throws shows its error in its card and the rest still draw. Each entry is its own <script>,
+so one that doesn't parse leaves the others working. The "Build one yourself" workbench at the top mounts HStudio
+with every entry, and each card's "Open in pieces" button loads its form there."""
 import html, json, sys
 from pathlib import Path
 
@@ -52,6 +54,13 @@ svg text{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);
 .hk-tip{position:fixed;pointer-events:none;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:280px;display:none;color:var(--ink2)}
 .hk-tip b{display:block;font-size:14px;color:var(--ink)}
 .foot{color:var(--muted);font-size:13px;margin-top:24px}
+.bench{margin:0 0 26px}
+.bench h2{font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
+.bench>p{margin:0 0 10px;color:var(--ink2);max-width:80ch}
+.openp{align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);display:inline-flex;gap:6px;align-items:center}
+.openp:hover{border-color:var(--accent);background:var(--accent-soft)}
+.openp:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.openp .soon{color:var(--muted);font-weight:400}
 """
 
 BOOT = r"""
@@ -71,9 +80,25 @@ for (const h of list) {
     + `<p class="prompt">Ask for it: <q>${esc(h.prompt || '')}</q></p>`
     + `<details><summary>Recipe${h.needs && h.needs.length ? ' and what the UX still needs' : ''}</summary><pre>${esc(JSON.stringify(h.recipe || {}, null, 2))}</pre>${h.needs && h.needs.length ? `<div class="needs" style="margin-top:6px">${h.needs.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}</details>`;
   grid.appendChild(c);
+  // load this form into the workbench at the top
+  const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'openp'; ob.dataset.open = h.id;
+  ob.textContent = 'Open in pieces';
+  if (!(h.slots && h.slots.length)) { const s = document.createElement('span'); s.className = 'soon'; s.textContent = '(pieces coming)'; ob.appendChild(s); }
+  c.querySelector('.prompt').after(ob);
   try { h.render(c.querySelector('.draw'), K); }
   catch (e) { c.querySelector('.draw').innerHTML = `<div class="err">${esc(h.id)} failed to draw: ${esc(e && e.stack || e)}</div>`; console.error(h.id, e); }
 }
+// the workbench: every entry, buildable from pieces or from a prompt
+const benchEl = document.getElementById('hk-studio');
+try {
+  const bench = window.HSTUDIO = HStudio.mount(benchEl, {K, hybrids: list, start: 'opus-scatter-net'});
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]'); if (!b) return;
+    bench.select(b.dataset.open);
+    document.getElementById('build').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    const t = benchEl.querySelector('.hs-tab[aria-selected="true"]'); t && t.focus({preventScroll: true});
+  });
+} catch (e) { benchEl.textContent = 'The workbench failed to load: ' + (e && e.message || e); console.error(e); }
 }
 """
 
@@ -85,23 +110,30 @@ def main(out=None):
     entries.sort(key=lambda p: (order.index(p.stem) if p.stem in order else len(order), p.stem))
     rows = (HERE / 'rows.json').read_text()
     kit = (HERE / 'kit.js').read_text()
-    js = '\n'.join(f'// ---- {p.name}\n' + p.read_text().replace('</script', '<\\/script') for p in entries)
+    safe = lambda t: t.replace('</script', '<\\/script')
+    js = '\n'.join(f'<script>// ---- {p.name}\n' + safe(p.read_text()) + '</script>' for p in entries)
+    bench_js = safe((HERE / 'plan.js').read_text()) + '\n' + safe((HERE / 'studio.js').read_text())
+    tab_css = (HERE / 'tab.css').read_text()
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>{CSS}</style></head><body>
+<style>{CSS}</style><style>{tab_css}</style></head><body>
 <header class="top"><b>DERPYBase Studio</b><small>Network and chart hybrids</small><span class="tag">Invented data</span></header>
 <div class="wrap">
 <div class="intro"><h1>Network and chart hybrids, one from each of us</h1>
 <p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, all drawn from the same 785 claim rows. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
+<section class="bench" id="build" aria-labelledby="build-h"><h2 id="build-h">Build one yourself</h2>
+<p>Pick a form, then click any piece of its sentence to change it, or describe the view you want and watch the pieces snap in. A piece that won’t fit says why and offers the fix.</p>
+<div id="hk-studio"></div></section>
 <nav class="index" id="hk-index"></nav>
 <div class="grid" id="hk-grid"></div>
 <p class="foot">Invented data: synthetic claims from the DERPYBase demo store at its final cutoff (settled and held chains, voids dropped, dollars). Held chains are never counted as paid. Source: semantic-layer/ux/hybrids. The placement board that started this round, where one sentence of fields turns a network into a scatter, arc diagram or grid, is on the <a href="https://claude.ai/artifact/KYcDwmY8iZZZtjZkYh8Lv1">hybrids lab page</a>.</p>
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>{kit}</script>
-<script>{js}</script>
+{js}
+<script>{bench_js}</script>
 <script>{BOOT}</script>
 </body></html>"""
     out.write_text(page)

@@ -162,7 +162,7 @@
       s += `<path d="M${p(r, a0)}A${r} ${r} 0 ${L} 1 ${p(r, a1)}L${p(ri, a1)}A${ri} ${ri} 0 ${L} 0 ${p(ri, a0)}Z" fill="${cols[i]}" stroke="var(--panel)" stroke-width=".8"/>`; a0 = a1; });
     return s;
   };
-  K.payRing = (x, y, r, n) => K.donut(x, y, r, n.py, [0, 1, 2].map(K.payCol));
+  K.payRing = (x, y, r, n) => K.donut(x, y, r, n.py, K.payers().map(K.payCol));
   K.spark = (x, y, w, h, vals, stroke = 'var(--ink2)') => { const mx = Math.max(1e-9, ...vals); return `<polyline points="${vals.map((v, i) => (x + i / (vals.length - 1) * w).toFixed(1) + ',' + (y + h - v / mx * h).toFixed(1)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`; };
   // stage(el, draw): makes an <svg> filling el, calls draw(svg, W, H) now and on resize. Returns the svg.
   K.stage = function (el, draw) {

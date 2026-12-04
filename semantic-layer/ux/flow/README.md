@@ -125,7 +125,7 @@ FlowView.draw(el, rows, FlowCore.preset('bill_kind'), board, {
 - `with` is `[{chart: 'bars', by: 'payer', join: 'inside'}]` or `[{chart: 'strip', join: 'path'}]`.
 - `window: {by: 'day'}` turns on the service date.
 
-`fromRecipe` refuses what the grammar can't draw with `{why, fix}`, the same shape as the gallery's `fits()`. The words the format lacked are listed in `FlowCore.RECIPE_NEEDS`.
+In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through the board, so the result can be undone and replayed, and returns `{board, mode, hybrid}` or `{why, fix}`. `FLOWS.recipe()` reads the current flow back as a recipe. `fromRecipe` refuses what the grammar can't draw with `{why, fix}`, the same shape as the gallery's `fits()`. The words the format lacked are listed in `FlowCore.RECIPE_NEEDS`.
 
 ## Tests
 
@@ -140,7 +140,7 @@ FlowView.draw(el, rows, FlowCore.preset('bill_kind'), board, {
   - where a member is on a given day;
   - the hybrids: payer bars equal the store's paid for each node and payer, the strip order, and which modes each hybrid fits;
   - recipes: 88 boards round-trip through `toRecipe` and `fromRecipe`; unfit recipes are refused with fixes that fit.
-- `node test_flow.js`: 84 checks in Chromium on the built page. They cover:
+- `node test_flow.js`: 86 checks in Chromium on the built page. They cover:
   - every mode;
   - bands equal to the core's moves, and returns flowing into exactly their "back to" copies;
   - band widths proportional to the weight;

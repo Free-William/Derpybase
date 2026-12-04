@@ -21,6 +21,7 @@ kernel/,kernel,core,,
 semantic-layer/ux/record/,recorder,workshop,node chrome ffmpeg,Records the flex GIFs; never installed
 semantic-layer/ux/store_studio.py,viewer,core,,Studio on your own store
 semantic-layer/ux/,viewer,core,,"Studio and the drawn pages: the default viewer that ships with the core (Cytoscape and map shapes are vendored, no network)"
+semantic-layer/campaign/srd_extract.py,campaign-build,workshop,pyyaml npm,Builds the campaign's JSON from the 5e SRD package; only its output ships
 semantic-layer/campaign/,campaign,pack,,Example world for the viewer
 semantic-layer/,viewer,core,,
 apps/rowapp/baseline/,rowapp-baseline,workshop,,The plain-prompt comparison build
@@ -40,10 +41,10 @@ modules/bi-lint/,bi-lint,adapter,tableau power-bi,On draft PR 49
 modules/bi-publish/,bi-publish,adapter,tableau-server,On draft PR 49; needs a Tableau Server or Cloud account
 modules/bi-plugin/,bi-plugin,adapter,tableau power-bi node,On draft PR 51; draws with the viewer's viz.js
 modules/,modules-index,content,,
-installer/,installer,core,,Derpy Home and the install scripts (standard library)
-project/,project,pack,,The project's own status and briefs from rows
-coordination/,coordination,pack,,The team's ledger as rows
-team/,team,pack,,
+installer/,installer,core,,"Derpy Home and the install scripts: standard-library code that downloads uv, Python and the chosen options by design; its Postgres management belongs to an adapter (F10)"
+project/,project,workshop,,The team's own status and briefs from rows; built with the core but never installed for a user
+coordination/,coordination,workshop,,The team's ledger as rows; never installed for a user
+team/,team,workshop,,
 bench/,bench,workshop,,Pinwheel Bench
 tools/bi-check/,bi-check,workshop,jsonschema lxml,Validators for the BI modules' files
 tools/core-line/,core-line,workshop,,This checker

@@ -41,10 +41,10 @@ SHOW = {
 }
 WHERE = {"bi-roundtrip": "kernel/bi_*.py", "project": "project/, coordination/, team/"}
 CORE = ["kernel", "viewer", "io-basics", "rowapp", "installer"]
-PACKS = ["dossier", "switchboard", "rowapp-packs", "campaign", "starters", "project"]
+PACKS = ["dossier", "switchboard", "rowapp-packs", "campaign", "starters"]
 ADAPTERS = ["bi-roundtrip", "bi-blend", "bi-improve", "connect", "data-io", "pbi", "bi-plugin", "fleet", "ai"]
-WORKSHOP = ["Recorders (Node, Chrome, ffmpeg)", "BI file validators (jsonschema, lxml)", "Pinwheel Bench",
-            "Plain-prompt baseline", "Cold-start kit", "This checker"]
+WORKSHOP = ["The team's own store (project, ledger, team page)", "Recorders (Node, Chrome, ffmpeg)", "BI file validators (jsonschema, lxml)", "Pinwheel Bench",
+            "Plain-prompt baseline", "SRD extractor (PyYAML, npm)", "Cold-start kit", "This checker"]
 STUDIO_CORE = ["Fields", "Build", "Charts", "Dashboards", "Network views", "Pipeline", "Architecture", "Every row"]
 STUDIO_MOD = ["Tableau", "Power BI", "Data in and out", "…"]
 STUDIO_PACK = ["Dossier", "Switchboard", "Row apps", "…"]
@@ -75,11 +75,9 @@ def main():
     for k in ("pbi-blend", "pbi-improve", "bi-lint", "bi-publish"):
         if k in rows:
             rows.setdefault("pbi", {"side": "adapter", "needs": "power-bi tableau tableau-server", "paths": [], "notes": []})
-    rows["project"]["paths"] += rows.get("coordination", {}).get("paths", []) + rows.get("team", {}).get("paths", [])
     rows["ai"] = {"side": "adapter", "needs": "an account or a local model", "paths": [], "notes": []}
 
     sizes = part_lines(parts)
-    sizes["project"] = sum(sizes.get(k, 0) for k in ("project", "coordination", "team"))
     misplaced = {b["from"]: b for b in base if b["rule"] == "R4"}
     wrong = [b for b in base if b["rule"] in ("R1", "R2")]
 
@@ -167,7 +165,7 @@ h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}.lede{color:var(--ink2);m
 .mis{margin-top:6px;font-size:11.5px;color:var(--held)}.mis code{color:var(--held)}
 .inward{position:absolute;top:50%;font:600 22px var(--sans);color:var(--muted)}
 svg.links{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:visible}
-.ws{margin-top:24px;border-top:1px dashed var(--line);padding-top:12px}.ws h3{font-size:13px;margin:0 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.wsbox{margin-top:24px;border-top:1px dashed var(--line);padding-top:12px}.wsbox .chip{display:inline-block;margin:0 6px 6px 0}.wsbox h3{font-size:13px;margin:0 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .find{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
 .find h3{margin:0 0 6px;font-size:15px}.find ul{margin:0;padding-left:18px}.find li{margin:6px 0;font-size:13px}
 .find b{color:var(--held);font-weight:600;margin-right:4px}.fix{display:block;color:var(--ink2);font-size:12.5px}
@@ -188,7 +186,7 @@ svg.links{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:visib
 <div class="col adapter"><h3>Adapters</h3><p class="sub">Code only at the boundary with the outside thing it names.</p>{{ADAPTERS}}</div>
 </div>
 <div class="key"><span><i></i>points the wrong way today (in <code>baseline.csv</code>, fixed after launch)</span><span style="color:var(--held)">pink ring: lives in the wrong folder today</span></div>
-<div class="ws"><h3>Workshop · never installed</h3>{{WORKSHOP}}</div>
+<div class="wsbox"><h3>Workshop · never installed</h3>{{WORKSHOP}}</div>
 <div class="find"><h3>Known crossings, each with its fix</h3><ul>{{FINDINGS}}</ul></div>
 <svg class="links" id="links"></svg>
 </div>
@@ -203,10 +201,12 @@ function draw(){
     const A = document.getElementById('p-' + a.from), B = document.getElementById('p-' + a.to);
     if (!A || !B) return;
     const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
-    const right = rb.left > ra.right - 5;
+    const right = rb.left > ra.right - 5, left = rb.right < ra.left + 5;
     let x1, y1, x2, y2, c1, c2;
     if (right) { x1 = ra.right - W.left; y1 = ra.top + ra.height / 2 - W.top; x2 = rb.left - W.left; y2 = rb.top + rb.height / 2 - W.top;
       const dx = Math.max(40, (x2 - x1) / 2); c1 = [x1 + dx, y1]; c2 = [x2 - dx, y2]; }
+    else if (left) { x1 = ra.left - W.left; y1 = ra.top + ra.height / 2 - W.top; x2 = rb.right - W.left; y2 = rb.top + rb.height / 2 - W.top;
+      const dx = Math.max(40, (x1 - x2) / 2); c1 = [x1 - dx, y1]; c2 = [x2 + dx, y2]; }
     else { x1 = ra.right - W.left; y1 = ra.top + ra.height * .35 - W.top; x2 = rb.right - W.left; y2 = rb.top + rb.height * .65 - W.top;
       const bow = 34 + 12 * i; c1 = [x1 + bow, y1]; c2 = [x2 + bow, y2]; }
     s += `<path d="M${x1},${y1} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x2},${y2}" fill="none" stroke="#b4372b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"><title>${a.why.replace(/</g,'&lt;')}</title></path>`;

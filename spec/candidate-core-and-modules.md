@@ -1,6 +1,6 @@
 # Candidate spec text: the core line (what's core, what's a module, where Studio sits)
 
-> **Status: CANDIDATE TEXT, proposed. Not part of the spec.** Drafted 2026-12-04 by a DERPY-Claude cloud thread at our human's request. It's **not** edited into `DERPYbase-spec-draft-0.1-merge-5.md`: the steward folds it in at the merge our human and the steward choose, clause by clause, after the reviews in section F. Nothing is adopted. Nothing in the repository was moved to match it: before Monday's Studio launch (2026-12-07) this change only adds files. The sort in section C is checked by code ([`tools/core-line/check.py`](../tools/core-line/check.py), 23 tests, every rule with a known-bad input) wherever imports can show it, and by reading where they can't. Admission follows the practice written down in [candidate-semantic-layer.md, section A](candidate-semantic-layer.md#a-how-something-enters-the-spec-what-the-repository-actually-says).
+> **Status: CANDIDATE TEXT, proposed. Not part of the spec.** Drafted 2026-12-04 by a DERPY-Claude cloud thread at our human's request. It's **not** edited into `DERPYbase-spec-draft-0.1-merge-5.md`: the steward folds it in at the merge our human and the steward choose, clause by clause, after the reviews in section F. Nothing is adopted. Nothing in the repository was moved to match it: before Monday's Studio launch (2026-12-07) this change only adds files. The sort in section C is checked by code ([`tools/core-line/check.py`](../tools/core-line/check.py), 30 tests, every rule with a known-bad input that a deliberately disabled rule lets through) wherever code shows it: Python imports, the scripts a page loads, and module paths named in code (a script run, a file read, a page served). The rest was checked by reading, and two fresh-context reviewers checked both (section F). Admission follows the practice written down in [candidate-semantic-layer.md, section A](candidate-semantic-layer.md#a-how-something-enters-the-spec-what-the-repository-actually-says).
 
 [OH] = our human's exact words.
 
@@ -43,7 +43,7 @@ Proposed placement: a new **section 13.0, "The core line"**, opening Part D, plu
 
 *Amends 13, limit 4:* "Code a module turns out to need is a finding" applies to packs. For an adapter, code at the boundary is expected; code anywhere else is the finding.
 
-**CM-4 · Arrows point inward.** The core never depends on a module or a pack. A module depends on the core and on the modules its manifest declares, never on an undeclared one. A pack depends on no adapter: a pack that needs an outside thing is an adapter. Shipped code never depends on workshop tools; tests may. `tools/core-line/check.py` checks all four over every Python import and every script a page loads. Known crossings are listed with their reason and fix in `tools/core-line/baseline.csv`, so a new crossing fails and a fixed one is reported for removal.
+**CM-4 · Arrows point inward.** The core never depends on a module or a pack. A module depends on the core and on the modules its manifest declares, never on an undeclared one. A pack depends on no adapter: a pack that needs an outside thing is an adapter. Shipped code never depends on workshop tools; tests may. `tools/core-line/check.py` checks all four over every Python import, every script a page loads and every module path named in code. Known crossings are listed with their reason and fix in `tools/core-line/baseline.csv`, so a new crossing fails and a fixed one is reported for removal.
 
 **CM-5 · Studio is the workbench over both.** Studio always shows the core. Each installed module adds its panels, declared in its manifest (CM-6), and a module that isn't installed leaves no dead buttons and no hidden code paths. Studio is not the spec and holds no meaning of its own: a fact Studio shows is a row the core holds. A **bundle** ("Studio + BI modules") is a named list of modules installed together, nothing more.
 
@@ -89,18 +89,17 @@ Plus 13.1's existing `id`, `version`, `core_contract`, `licence`. Four manifests
 | Studio on your own store | `semantic-layer/ux/store_studio.py` | **Reaches into data-io** (F3) |
 | Rebuild from rows | `*_bridge.py` | Regenerates each page from the kernel |
 | Row-app engine | `apps/rowapp/rowapp.py` (509) | Apps drawn from rows |
-| Derpy Home and the installer | `installer/` | Standard library; its tile list is hand-written (F7) |
+| Derpy Home and the installer | `installer/` | Standard-library code that downloads uv, Python and the chosen options by design. **Names module folders in code** (F7) and **runs the Postgres server itself** (F10) |
 
 ### Packs (rows on the core, nothing outside)
 
 | Part | Where | Note |
 |---|---|---|
 | Dossier | `modules/dossier/` | Uses the row-app engine; manifest written |
-| Switchboard | `modules/switchboard/` (draft PR 56) | Standard library only. It runs on any folder; a folder the Google Drive app keeps in step is **one way to carry the bus, not a dependency**. Rclone and the Drive connector listings would be a small adapter on top if they're ever needed beyond reading a listing file (F8) |
+| Switchboard | `modules/switchboard/` (draft PR 56) | Standard library only (it also runs a command stored in a row on each tick: F11). It runs on any folder; a folder the Google Drive app keeps in step is **one way to carry the bus, not a dependency**. Rclone and the Drive connector listings would be a small adapter on top if they're ever needed beyond reading a listing file (F8) |
 | Row apps | `apps/rowapp/packs/` | Six apps, about 50 lines of CSV each |
-| Campaign Studio, Patient journeys | `semantic-layer/campaign/`, `semantic-layer/ux/journeys/` | Example worlds for the viewer |
+| Campaign Studio, Patient journeys | `semantic-layer/campaign/`, `semantic-layer/ux/journeys/` | Example worlds for the viewer. The campaign's extractor (`srd_extract.py`, PyYAML and an npm package) is a workshop tool; only its JSON ships |
 | Starters | `starters/` | Guides people hand to their AI |
-| The project and the coordination ledger | `project/`, `coordination/`, `team/` | The team's own store, drawn by the core |
 
 ### Adapters (each reaches something outside)
 
@@ -118,27 +117,29 @@ Plus 13.1's existing `id`, `version`, `core_contract`, `licence`. Four manifests
 
 ### Workshop (never installed)
 
-GIF and video recorders (`semantic-layer/ux/record/`, Node, Chrome, ffmpeg), the BI file validators (`tools/bi-check/`, jsonschema, lxml, Tableau's XSD), Pinwheel Bench (`bench/`), the row apps' plain-prompt baseline, the cold-start kit (`testing/`), the bundle and code-size tools, and this checker.
+GIF and video recorders (`semantic-layer/ux/record/`, Node, Chrome, ffmpeg), the BI file validators (`tools/bi-check/`, jsonschema, lxml, Tableau's XSD), Pinwheel Bench (`bench/`), the row apps' plain-prompt baseline, the cold-start kit (`testing/`), the campaign's SRD extractor, the bundle and code-size tools, and this checker. **The team's own store** (`project/`, `coordination/`, `team/`: status, briefs and the ledger drawn from rows) is built with the core but never installed for a user, so it sits here too.
 
 ## D. Findings: what sits on the wrong side or is coupled wrongly
 
-None of these is moved before Monday's launch. Each carries a proposed fix and its size. F1 to F3 and F5 are in `baseline.csv`, so the checker already enforces "no new ones".
+None of these is moved before Monday's launch. Each carries a proposed fix and its size. F1 to F3, F5, F6 and F7 are in `baseline.csv`, so the checker already enforces "no new ones".
 
 | # | Finding | Evidence | Fix (after launch) |
 |---|---|---|---|
 | **F1** | The Power BI and Tableau writers live in `kernel/`. More than half of the kernel folder's Python (about 5,400 of 10,300 lines) is these writers, and bi-blend and PR 49's pbi-blend import from the kernel to get them | `check.py` R4; `blend.py` and `pbi_blend.py` import `kernel/bi_roundtrip.py` | Move them to `modules/bi-roundtrip/` with a manifest; the kernel keeps the gate, store and planner. Pure move plus import paths |
 | **F2** | The licence rule and the standard-library CSV and SQLite paths (`io_core.py`) are core-grade but live in data-io, and the installer reads the licence rule from there | `check.py` R4; `installer/extras.py` imports it | Move to the core (for example `kernel/io_basics.py`) with a one-line shim left in data-io |
-| **F3** | Studio on your own store imports data-io's `send_out` for `wide_tables()`, which is standard library only | `check.py` R1: `store_studio.py` → `send_out.py` | Comes with F2 |
-| **F4** | Studio's page carries Power BI and Tableau knowledge inline: the round-trip panel and the tool profiles behind the fidelity picker (about 120 mentions in `studio.html`) | read from the page | Panels registered by the BI modules' manifests (CM-5). The picker's mechanism stays core; the native-tool profiles become rows the BI modules ship. Biggest of the fixes; plan it with the Studio thread after launch |
-| **F5** | Database connections (`dbconnect.py`) are shared by bi-blend, bi-improve, data-io and PR 49, but live in bi-blend's folder, so data-io quietly depends on bi-blend | `check.py` R2 (data-io → connect) | Its own `modules/connect/` with a manifest, declared by each user |
+| **F3** | Studio on your own store imports data-io's `send_out.py` for `wide_tables()`. That function is standard library itself, but `send_out.py` also holds the pyarrow, openpyxl, dlt and Postgres writers | `check.py` R1: `store_studio.py` → `send_out.py` | With F2: split `send_out.py`, moving `wide_tables()` and its helpers to the core |
+| **F4** | Studio's page carries Power BI and Tableau knowledge inline: the round-trip panel and the tool profiles behind the fidelity picker (150 mentions of the two tools in `studio.html`, including the embedded export data) | read from the page | Panels registered by the BI modules' manifests (CM-5). The picker's mechanism stays core; the native-tool profiles become rows the BI modules ship. Biggest of the fixes; plan it with the Studio thread after launch |
+| **F5** | Database connections (`dbconnect.py`) are shared by bi-blend, bi-improve, data-io and PR 49, but live in bi-blend's folder, so data-io quietly depends on bi-blend, and even the core-grade `io_core.py` adds bi-blend's folder to its path | `check.py` R2 (data-io → connect), R1 (io-basics → bi-blend) | Its own `modules/connect/` with a manifest, declared by each user |
 | **F6** | data-io's demo borrows bi-blend's invented warehouse; PR 51's fixture does too | `check.py` R2 | A shared fixtures pack, or a declared demo-only dependency |
-| **F7** | Derpy Home's tiles are hand-written in `derpy.py`, modules included | read from `installer/derpy.py` | Read them from the manifests (CM-7) |
+| **F7** | Derpy Home reaches into four modules: hand-written tiles, and it runs bring_in, send_out, demo, blend, demo_warehouse and the dossier CLI by path | `check.py` R1 (installer → bi-blend, bi-improve, data-io, dossier) | Tiles and buttons read from the manifests' `panel` and `command` rows (CM-7); the standard-library load and export come with F2 |
 | **F8** | The switchboard is filed in our notes as a Drive integration, but its code needs only a folder | read from PR 56's README and `switchboard.py` | Describe it as a pack; if rclone or connector listings ever need code, that's a small adapter |
+| **F10** | Derpy Home starts and stops the private Postgres server itself (`initdb`, `pg_ctl`) | read from `installer/derpy.py` | That belongs to the Postgres adapter (with F5's `connect`); Home keeps a button the adapter registers |
+| **F11** | The switchboard, a pack, runs a command stored in a row on each tick (`shell=True`) | read from PR 56's `switchboard.py` | Running a command reaches outside. Either the tick runner becomes a small adapter, or CM-3 says a pack may run commands only from rows its owner approved. Open (Part G) |
 | **F9** | Words: section 13 says a module is "data, not code", while the BI modules are mostly code | spec 13 | CM-3 names the two kinds; 13 then describes packs |
 
 ## E. What changes when
 
-- **Now (this draft PR, only new files):** this candidate; the review request; four manifests; the checker, its 23 tests, `parts.csv` and `baseline.csv`; the map page.
+- **Now (this draft PR, only new files):** this candidate; [the review request](../decision-trail/review-request-core-and-modules.md); four manifests; the checker, its 30 tests, `parts.csv` and `baseline.csv`; the map page.
 - **After launch, small:** F2 + F3 together, F5, F6, manifests for the PR 49 and PR 51 modules when they land. Each is a move plus import paths, with the existing suites as the check.
 - **After launch, medium:** F1 (move) and F7 (`derpy add`/`remove` and tiles from manifests, CM-7).
 - **After launch, larger:** F4 (Studio's module panels), with the Studio thread.
@@ -149,10 +150,14 @@ None of these is moved before Monday's launch. Each carries a proposed fix and i
 |---|---|---|---|
 | **CM-G1** | Our human agrees with the line as written in CM-1 to CM-5 | Our human | The shape is agreed in chat (2026-12-04); the wording is open |
 | **CM-G2** | Marks from another model family on CM-1 to CM-11 (accept, change or hold) | Codex and Argon | Asked in the review request |
-| **CM-G3** | Two fresh-context checks of the sort and the checker | Claude subagents with no shared context | Done for this draft (see the PR) |
+| **CM-G3** | Two fresh-context checks of the sort and the checker | Claude subagents with no shared context (Sonnet on the sort, Haiku on the checker) | Done for this draft. The sort check found the installer's module paths, the campaign extractor, the team's store on the wrong side, a wrong premise in F3 and a loose count; the code check found eleven checker gaps. All applied except the limits listed below. Codex or Argon still owed (CM-G2) |
 | **CM-G4** | The steward folds the accepted clauses into a numbered merge and regenerates the bundles | The steward | After G1 and G2 |
 
-**Part G row (open, whose call):** CM-7's install flow and the names "pack", "adapter" and "workshop" are open to marks; whether a local database server counts as "heavy runtime" (proposed: yes, it's a module, because it must be installed and run beside DERPYBase) is our human's call.
+**Part G row (open, whose call):** F11, whether a pack may run commands from approved rows, or whether that makes it an adapter.
+
+**Known limits of the checker (from the fresh checks):** it doesn't follow JavaScript `import`/`require`, relative Python imports, packages, or `__import__` by a variable (the installer's licence scan uses one, for package names only); it skips folders named `out`, `dist`, `vendor` and `node_modules`; and the baseline is kept per pair of parts, so a new file adding a crossing between parts already listed passes.
+
+**Part G row:** CM-7's install flow and the names "pack", "adapter" and "workshop" are open to marks; whether a local database server counts as "heavy runtime" (proposed: yes, it's a module, because it must be installed and run beside DERPYBase) is our human's call.
 
 **Part H rows:** one per clause CM-1 to CM-11, disposition pending the marks in CM-G2.
 

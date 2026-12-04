@@ -297,6 +297,60 @@ def to_dax(ir, tree):
     return {"sum": "SUM(%s)", "count_distinct": "DISTINCTCOUNT(%s)", "min": "MIN(%s)", "max": "MAX(%s)"}[op] % ref
 
 
+def _reach(ir, facts):
+    """The fact tables plus every table reached from them along active many-to-one relationships."""
+    seen, todo = set(facts), list(facts)
+    while todo:
+        n = todo.pop()
+        for r in ir["relationships"]:
+            if r["from_table"] == n and r.get("active", True) and r["to_table"] not in seen:
+                seen.add(r["to_table"])
+                todo.append(r["to_table"])
+    return seen
+
+
+def chasm_tables(ir, m):
+    """Tables that reach only one side of a ratio whose numerator and denominator live on different facts (PMPM:
+    claims over member months). In a star, a filter on one of these splits one side and leaves the other at its
+    total, so 'PMPM by Specialty' would silently be paid by specialty over ALL member months. Studio refuses that as
+    a chasm trap; the export refuses it too (BLANK, and the state measure says 'refused'). A measure marked den_all
+    (the all-member denominator) means exactly that split, so only filters that reach its denominator alone
+    refuse it. Hidden tables are left out: nobody slices by them."""
+    if not m.get("formula"):
+        return []
+    try:
+        tree = parse_formula(ir, m["formula"])
+    except ValueError:
+        return []
+    if tree["op"] != "ratio":
+        return []
+    num, den = (_reach(ir, _tree_tables(ir, a)) for a in tree["args"])
+    if num == den:
+        return []
+    one = (den - num) if m.get("den_all") else (num ^ den)
+    return sorted(t for t in one if not table(ir, t).get("hidden"))
+
+
+def measure_dax(ir, m):
+    """A measure's DAX: its override, its typed formula, or its carried expression; a cross-fact ratio is guarded
+    against slicing by a table that reaches one side only, and an all-member denominator removes those filters."""
+    expr = m.get("_dax")
+    if expr is None:
+        expr = to_dax(ir, parse_formula(ir, m["formula"])) if m.get("formula") else (m.get("expression") or {}).get("dax", "BLANK()")
+    if m.get("den_all") and m.get("formula"):
+        tree = parse_formula(ir, m["formula"])
+        num, den = tree["args"]
+        free = sorted(t for t in _reach(ir, _tree_tables(ir, num)) - _reach(ir, _tree_tables(ir, den)) if not table(ir, t).get("hidden"))
+        d = to_dax(ir, den)
+        if free:
+            d = "CALCULATE(%s, %s)" % (d, ", ".join("REMOVEFILTERS(%s)" % _qt(x) for x in free))
+        expr = "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
+    g = chasm_tables(ir, m)
+    if g and m.get("formula"):
+        expr = "IF(%s, BLANK(), %s)" % (" || ".join("ISFILTERED(%s)" % _qt(x) for x in g), expr)
+    return expr
+
+
 def _tab_ref(ir, tname, cname):
     return "[%s]" % tableau_names(ir)[(tname, cname)]
 
@@ -352,9 +406,15 @@ def _unq(s):
 _DAX_CONV = re.compile(r"^CONVERT\s*\((.*),\s*DOUBLE\s*\)$", re.I | re.S)
 
 
+_DAX_GUARD = re.compile(r"^IF\(\s*ISFILTERED\('(?:[^']|'')+'\)(?:\s*\|\|\s*ISFILTERED\('(?:[^']|'')+'\))*\s*,\s*BLANK\(\)\s*,\s*(.*)\)$", re.S)
+
+
 def dax_to_formula(ir, text, seen=()):
     """Return (formula_text or None, reason). None means opaque: it is kept verbatim and never rewritten."""
     t = text.strip()
+    m = _DAX_GUARD.match(t)
+    if m:   # the chasm guard this exporter writes (chasm_tables): rebuilt from the relationships on export
+        return dax_to_formula(ir, m.group(1), seen)
     m = _DAX_AGG.match(t)
     if m:
         fn = {"sum": "sum", "distinctcount": "count_distinct", "min": "min", "max": "max"}[m.group(1).lower()]
@@ -682,12 +742,23 @@ def result_state_dax(ir, t, m, ht):
     held = ("COUNTROWS('DERPY Holds')" if not attrs else
             "COUNTROWS(FILTER('DERPY Holds', 'DERPY Holds'[attr] IN {%s}))" % ", ".join(_dax_str(a) for a in attrs))
     un = [x for x in unplaced_tables(ir, m) if not table(ir, x).get("hidden")]
-    unk = ""
+    unk, g = "", chasm_tables(ir, m)
+    if g:
+        held = held + "\nVAR r = " + " || ".join("ISFILTERED(%s)" % _qt(x) for x in g)
+        unk = "        r, \"refused: %s\",\n" % _refusal_words(ir, m, g).replace('"', '""')
     if un:
         held = held + "\nVAR u = " + " || ".join("ISFILTERED(%s)" % _qt(x) for x in un)
-        unk = "        h > 0 && u, \"unknown\",\n"
+        unk += "        h > 0 && u, \"unknown\",\n"
     return ("VAR v = [%s]\nVAR h = %s\nRETURN\n    SWITCH(TRUE(),\n%s        h > 0, \"partial\",\n        ISBLANK(v), \"no eligible result\",\n"
             "        v = 0, \"confirmed zero\",\n        \"confirmed\")") % (caption(m).replace("]", "]]"), held, unk)
+
+
+def _refusal_words(ir, m, g):
+    alt = next((x for _t, x in _all_measures(ir) if x.get("den_all") and x.get("formula") == m.get("formula")), None)
+    if m.get("den_all"):
+        return "%s keeps the denominator whole only across filters it can't see; a filter on %s splits the denominator alone" % (caption(m), " or ".join(g))
+    return ("its numerator and denominator are on different facts, and a filter on %s reaches only one of them (a chasm trap)%s"
+            % (" or ".join(g), "; use %s" % caption(alt) if alt else ""))
 
 
 def state_measure(ir, t, m):
@@ -725,9 +796,7 @@ def tmdl_files(ir):
         cols = [c for c in visible_columns(ir, t) if exportable(c, "dax")]
         for m in [m for m in visible_measures(ir, t) if exportable(m, "dax")]:
             lines += _desc_lines(describe(m, "pbi", omitted_names(ir)), "\t")
-            expr = m.get("_dax")
-            if expr is None:
-                expr = to_dax(ir, parse_formula(ir, m["formula"])) if m.get("formula") else (m.get("expression") or {}).get("dax", "BLANK()")
+            expr = measure_dax(ir, m)
             if "\n" in expr:
                 lines.append("\tmeasure %s =" % _q(caption(m)))
                 lines += ["\t\t\t" + x for x in expr.split("\n")]
@@ -1041,7 +1110,7 @@ def to_bim(ir):
             tj["columns"].append(cj)
         ms = []
         for m in [m for m in visible_measures(ir, t) if exportable(m, "dax")]:
-            expr = m.get("_dax") or (to_dax(ir, parse_formula(ir, m["formula"])) if m.get("formula") else (m.get("expression") or {}).get("dax", "BLANK()"))
+            expr = measure_dax(ir, m)
             mj = {"name": caption(m), "expression": expr}
             for key, val in (("description", describe(m, "pbi", omitted_names(ir))), ("displayFolder", (m.get("folder") or "").replace("/", "\\")),
                              ("formatString", fmt_to_pbi(m.get("format"))), ("dataCategory", m.get("data_category"))):
@@ -1703,6 +1772,13 @@ def receipt(ir, target):
                 try:
                     parse_formula(ir, m["formula"])
                     add(name, "native", "typed formula compiles to %s" % ("DAX" if pbi else "a Tableau calculation"))
+                    g = chasm_tables(ir, m)
+                    if pbi and m.get("den_all"):
+                        add(name + " denominator", "native", "all-member denominator: CALCULATE(..., REMOVEFILTERS) on the tables only the "
+                            "numerator reaches, as Studio computes it%s" % ("; refused (BLANK) by %s, which split the denominator alone" % ", ".join(g) if g else ""))
+                    elif pbi and g:
+                        add(name + " chasm guard", "native", "BLANK, and the state measure says refused, when sliced by %s: that reaches only one "
+                            "side of the ratio (a chasm trap), as Studio refuses it" % ", ".join(g))
                 except ValueError as e:
                     add(name, "blocked", str(e))
             elif (m.get("expression") or {}).get("dax" if pbi else "tableau"):
@@ -1739,7 +1815,9 @@ def receipt(ir, target):
         for t in ir["tables"]:
             for m in t.get("measures", []):
                 if m["name"] not in kept and (m.get("formula") or (m.get("expression") or {}).get("tableau")):
-                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table; in Tableau that needs blending, not attempted")
+                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table, and this export writes one Tableau "
+                        "data source per fact, so it is left out. Tableau 2024.2.1 and later can hold several facts in one data source "
+                        "(modules/bi-blend, T1c, --several-facts); this export doesn't do that yet")
     if ir.get("synthetic"):
         add("data", "native", "file is labelled SYNTHETIC in its caption/description and model annotation")
     blocked = {i["item"] for i in items if i["status"] == "blocked"}
@@ -2783,10 +2861,25 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                    "held_v": usd(r.get("held_source_amount"))} for r in ch]},
     ]
     claim = table(ir, "Claim")
+    # The all-member denominator, explicit and separately named, as Studio offers it when PMPM is refused by a
+    # claim-only dimension (Specialty, Provider, Bill kind): each group's numerator over every member's member months.
+    for base, fid, cap in (("pmpm", "pmpm_allmm", "PMPM contribution (all-member denominator)"),):
+        b0 = next(m for m in claim["measures"] if m["name"] == base)
+        mc = json.loads(json.dumps(b0))
+        mc.update(name=fid, caption=cap, den_all=True)
+        mc["description"] = ("Paid in each group divided by ALL member months in scope for the same period, payer and filters. The "
+                             "denominator is not split by Provider, Specialty or any claim column (REMOVEFILTERS), so this is the "
+                             "group's contribution to the overall PMPM, not a rate for that group's own members. The contributions "
+                             "add up to the overall PMPM. Studio computes the same measure.")
+        mc["derpy"].update(unit="USD per member month, all members in scope", approval="proposed", origin="derived",
+                           formula_note="SUM([Paid amount (settled)]) / CALCULATE(SUM([Member months (any day)]), REMOVEFILTERS(claim-only tables))",
+                           pairings=[], how_to_use=[], breaks=[],
+                           caveats=["Not a per-specialty-member rate: the denominator is every member in scope."])
+        claim["measures"].insert(claim["measures"].index(b0) + 1, mc)
     pm = next(m for m in claim["measures"] if m["name"] == "per_1000")
     pm["_tableau"] = pm["_tableau"] % (tableau_measure_name(ir, "Claim", "claim_events"), tableau_measure_name(ir, "Member month", "mm_any"))
     for m in claim["measures"]:
-        if m["name"] in ("paid", "allowed", "billed", "claim_events", "pmpm") and m["derpy"].get("holds"):
+        if m["name"] in ("paid", "allowed", "billed", "claim_events", "pmpm", "pmpm_allmm") and m["derpy"].get("holds"):
             m["derpy"]["hold_attr"] = "claim chain"
     ir["holds"] = [{"attr": "claim chain", "code": r.get("hold"), "reason": (model.get("hold_code_meanings") or {}).get(r.get("hold"), ""),
                     "keys": {"payer": r["payer"], "month": r["svc_month"]}} for r in ch]
@@ -2924,6 +3017,9 @@ def evaluate(ir, measure, by=None):
     if by:
         bt, bc = _find_col(ir, by)
         groups = sorted({r.get(bc["name"]) for r in bt.get("rows") or []}, key=str)
+        if bt["name"] in chasm_tables(ir, m):   # the workbook returns BLANK here and the state measure says refused
+            return {g: {"value": None, "state": "refused"} for g in groups}
+    den_all = by and m.get("den_all") and tree["op"] == "ratio" and bt["name"] not in _reach(ir, _tree_tables(ir, tree["args"][1]))
 
     def path_value(fact, row):
         if not by:
@@ -2943,10 +3039,10 @@ def evaluate(ir, measure, by=None):
             sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == node["measure"])
             return calc(parse_formula(ir, sub["formula"]), g)
         if op == "ratio":
-            a, b2 = calc(node["args"][0], g), calc(node["args"][1], g)
+            a, b2 = calc(node["args"][0], g), calc(node["args"][1], None if node is tree and den_all else g)
             return None if a is None or not b2 else a / b2
         fact = table(ir, node["table"])
-        rows = [r for r in fact.get("rows") or [] if not by or path_value(fact, r) == g]
+        rows = [r for r in fact.get("rows") or [] if g is None or not by or path_value(fact, r) == g]
         if op == "count_rows":
             return len(rows) or None
         vals = [r.get(node["column"]) for r in rows if r.get(node["column"]) is not None]

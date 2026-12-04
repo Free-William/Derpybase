@@ -22,6 +22,9 @@ const M = [
   ['the piece swallows its x button\'s keys', "if (!c || !SNAP.on || e.target!==c) return;", 'if (!c || !SNAP.on) return;'],
   ['reading order left as the old shelves', 'if (on){ board.insertBefore(v, board.firstChild);', 'if (false){'],
   ['the replay records every piece in undo', "HIST.restoring = true; // the replay", "HIST.restoring = false; // the replay"],
+  ['the refusal offers no all-member denominator', 'const ad = allDenSwap(id, F);', 'const ad = null;'],
+  ['the all-member denominator is split by specialty after all', "for (const k of keys.keys()) allDen[k] = g[denKey(k)] ?? null;", "for (const k of keys.keys()) allDen[k] = (g[denKey(k)] ?? 0) / 4;"],
+  ['the receipt drops the denominator scope', "${Q.denNote ? `<dt>Denominator</dt>", "${false ? `<dt>Denominator</dt>"],
 ];
 let caught = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapmut-'));

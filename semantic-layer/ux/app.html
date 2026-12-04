@@ -6,7 +6,7 @@
 <title>DERPYBase Studio</title>
 <style>
 :root{
-  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#686871; --line:#e4e2dc; --line2:#efede8;
   --accent:#4b3fd1; --accent-soft:#eeecff;
   --BB:#0072B2; --HW:#009E73; --EC:#D08C00; --RF:#CC79A7; --NONE:#9a9aa3;
   --BBs:#e3eff8; --HWs:#e0f4ee; --ECs:#fbf0db; --RFs:#f8e9f1;
@@ -21,7 +21,7 @@ input,select,textarea{font:inherit}
 .app{display:grid;grid-template-rows:auto 1fr;height:100vh}
 header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#16161c;color:#f2f2f5;border-bottom:1px solid #000}
 header .logo{font-weight:700;letter-spacing:.2px}
-header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .logo small{font-weight:500;font-size:11px;color:#a8a8b8;margin-left:6px}
 header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
 header nav{display:flex;gap:2px;margin-left:10px}
 header nav button{background:none;border:0;color:#bdbdc9;padding:6px 10px;border-radius:6px}
@@ -63,28 +63,34 @@ header{white-space:nowrap}
 .obj.sel{background:var(--accent-soft);border-left-color:var(--accent)}
 .obj .sb{width:5px;height:18px;border-radius:2px;flex:none;display:flex;flex-direction:column;overflow:hidden;background:#ddd}
 .obj .sb i{display:block;width:100%}
-.role{flex:none;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff}
-.r-dimension{background:#3d6cb3}.r-attribute{background:#8aa4c8}.r-measure{background:#2f8f5b}.r-filter{background:#9a6b2f}
+.role{flex:none;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.r-dimension{background:#3d6cb3}.r-attribute{background:#56739e}.r-measure{background:#267a4d}.r-filter{background:#9a6b2f}
 .obj .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .enc-weight .obj.w3 .nm{font-weight:700}
 .enc-weight .obj.w2 .nm{font-weight:560}
 .enc-weight .obj.w1 .nm{font-weight:400}
 .enc-weight .obj.w0 .nm{font-weight:350;color:var(--ink2)}
 .obj.st-proposed .nm{font-style:italic}
-.obj.st-proposed .nm::after{content:" ·p";font-style:normal;color:var(--prop);font-size:10px}
+.obj.st-proposed .nm::after{content:" ·p";font-style:normal;color:var(--prop);font-size:11px}
 .obj.st-deprecated .nm{text-decoration:line-through;color:var(--muted)}
-.obj.st-not_built{opacity:.55}
-.obj.st-not_built .nm::after{content:" (not built)";color:var(--muted);font-size:10.5px}
+.obj.st-not_built .nm{color:var(--muted)}
+.obj.st-not_built .role{background:#6b6b74}
+.obj.st-not_built .sb,.obj.st-not_built .mix,.obj.st-not_built .use{filter:grayscale(1);opacity:.6}
+.obj.st-not_built .nm::after{content:" (not built)";color:var(--muted);font-size:11px}
 .obj.st-exploration .nm{color:#7a4a00}
 .obj.st-exploration .role{background:repeating-linear-gradient(45deg,#c58a2a,#c58a2a 3px,#e3b45d 3px,#e3b45d 6px)}
-.badge{font-size:10px;border-radius:9px;padding:0 5px;line-height:15px;flex:none}
+.badge{font-size:11px;border-radius:9px;padding:0 5px;line-height:15px;flex:none}
 .b-held{background:var(--held-soft);color:var(--held);border:1px solid #f0c4be}
 .enc-holds .obj.has-holds{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(180,55,43,.06) 6px 9px)}
 .b-lock{color:#6b4e9b}
 .use{width:30px;height:4px;background:#efeee9;border-radius:2px;flex:none;overflow:hidden}
 .use i{display:block;height:100%;background:#9c9ca8}
-.enc-fade .obj.faded{opacity:.28}
-.enc-fade .obj.faded:hover{opacity:.7}
+/* faded = can't combine with what's on the shelves: grey, but still readable (4.5:1) */
+.enc-fade .obj.faded{opacity:1}
+.enc-fade .obj.faded .nm,.enc-fade .obj.faded .vtog,.enc-fade .obj.faded .hier{color:#65656e}
+.enc-fade .obj.faded .role{background:#6b6b74}
+.enc-fade .obj.faded .sb,.enc-fade .obj.faded .mix,.enc-fade .obj.faded .use,.enc-fade .obj.faded .badge{filter:grayscale(1);opacity:.5}
+.enc-fade .obj.faded:hover .nm{color:var(--ink)}
 .obj.pair{box-shadow:inset 0 0 0 1.5px #2f8f5b}
 .obj.clash{box-shadow:inset 0 0 0 1.5px var(--held)}
 .legendbtn{font-size:11.5px;color:var(--accent);background:none;border:0;padding:0;text-align:left}
@@ -118,10 +124,10 @@ header{white-space:nowrap}
 .lane .nodes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:42px 0 26px}
 .lane:not(.on) .nodes{display:none}
 .enode{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px 6px 12px;font-size:12px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:110px}
-.enode .g{color:var(--muted);font-size:10.5px}
+.enode .g{color:var(--muted);font-size:11px}
 .enode .stripe{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:9px 0 0 9px;display:flex;flex-direction:column;overflow:hidden}
 .enode .stripe i{flex:1}
-.enode .form{display:block;font-size:9.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-top:1px}
+.enode .form{display:block;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-top:1px}
 .enode.src{border-style:dashed}
 svg.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .warns{display:flex;flex-direction:column;gap:6px;margin:10px 0}
@@ -140,7 +146,7 @@ table.res tr.inc td{color:#9a9aa3;font-style:italic}
 table.res tr.tot td{font-weight:700;background:#fafaf8;border-top:1px solid var(--line)}
 table.res tr.heldrow td{background:repeating-linear-gradient(135deg,#fff 0 7px,#fdf1ef 7px 10px);color:var(--held)}
 td.na{color:#c3c3ca;text-align:center!important}
-.tag{display:inline-block;font-size:10px;border-radius:4px;padding:0 4px;margin-left:5px;font-style:normal;background:#efefef;color:#777}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 4px;margin-left:5px;font-style:normal;background:#efefef;color:#777}
 .payer{display:inline-flex;align-items:center;gap:5px}
 .foot{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.5}
 .resultwrap{max-height:56vh;overflow:auto;border-radius:10px}
@@ -174,7 +180,7 @@ td.na{color:#c3c3ca;text-align:center!important}
 .ctx.demo,.ctx.template{border-color:var(--accent)}
 .prs{display:flex;flex-direction:column;gap:4px}
 .pr{display:flex;gap:6px;align-items:baseline;font-size:12.5px}
-.pr .k{font-size:10.5px;border-radius:4px;padding:0 5px;flex:none}
+.pr .k{font-size:11px;border-radius:4px;padding:0 5px;flex:none}
 .k-use_with{background:#e8f5ee;color:var(--ok)}.k-needs{background:#eef3fb;color:#1f3a63}.k-avoid_with{background:var(--held-soft);color:var(--held)}
 .link{color:var(--accent);cursor:pointer;text-decoration:none}
 .link:hover{text-decoration:underline}
@@ -197,7 +203,7 @@ td.na{color:#c3c3ca;text-align:center!important}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
-.gnode .gg{font-size:10px;fill:var(--muted)}
+.gnode .gg{font-size:11px;fill:var(--muted)}
 .edge{transition:opacity .15s}
 .dim .edge:not(.hi){opacity:.12}
 .dim .gnode:not(.hi){opacity:.35}
@@ -246,7 +252,7 @@ textarea#expr{font-family:var(--mono);font-size:13px;min-height:96px;line-height
 pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;max-height:200px;overflow:auto}
 
 /* ---------- raising the bar ---------- */
-.barpage{padding:26px 30px 60px;max-width:1280px;margin:0 auto}
+.barpage{padding:26px 30px 60px;max-width:1200px;margin:0 auto;margin-inline:auto;box-sizing:border-box}
 .barpage h1{font-size:30px;margin:0 0 4px;letter-spacing:-.4px}
 .barpage .lede{font-size:15px;color:var(--ink2);max-width:860px}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:22px;align-items:start}
@@ -272,16 +278,16 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .dotm.full{background:#2a2a33;border-color:#2a2a33}
 .dotm.half{background:linear-gradient(90deg,#2a2a33 50%,#fff 50%);border-color:#2a2a33}
 .dotm.ours{background:var(--accent);border-color:var(--accent)}
-.ladder .src{font-size:10.5px;color:var(--muted)}
+.ladder .src{font-size:11px;color:var(--muted)}
 .slope{margin-top:22px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}
 .slope p{font-size:14px;color:var(--ink2)}
 .small{font-size:11.5px;color:var(--muted)}
 /* Power BI · Tableau round trip (bi_roundtrip, draft) */
-.trip .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 22px}
+.trip .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:16px 0 22px}
 .trip .flow div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
 .trip .flow div b{display:block;font-size:13px;margin-bottom:2px}
 .trip .flow div span{font-size:11.5px;color:var(--muted)}
-.trip .flow div:not(:last-child):after{content:"\2192";position:absolute;right:-12px;top:38%;color:var(--muted);font-size:14px}
+.trip .flow div:not(:last-child):after{content:"\2192";position:absolute;right:-18px;width:18px;text-align:center;top:38%;color:var(--muted);font-size:14px;z-index:1}
 .trip .flow .here{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .trip .targets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .trip .tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -352,14 +358,14 @@ body.wide #fieldsbtn{display:none}
 .distr i{display:block;flex:1;background:#9c9ca8;border-radius:1px 1px 0 0}
 .spark{flex:none;margin-right:14px}
 .relg rect.bg{fill:#fff;stroke:#d6d6de}
-.relg text{font-size:9.5px;fill:var(--ink2)}
-.vtog{border:0;background:none;color:var(--muted);font-size:10px;padding:0 2px;flex:none}
+.relg text{font-size:11px;fill:var(--ink2)}
+.vtog{border:0;background:none;color:var(--muted);font-size:11px;padding:0 2px;flex:none}
 .vlist{padding:2px 10px 6px calc(48px + var(--d)*14px)}
 .vrow{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:1px 0;cursor:default}
 .vrow .vb{flex:none;width:70px;height:8px;background:#f1f0ec;border-radius:2px;overflow:hidden}
 .vrow .vb i{display:block;height:100%}
 .vrow .vn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vrow .vc{color:var(--muted);font-variant-numeric:tabular-nums;font-size:10.5px}
+.vrow .vc{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
 .vrow.rare{opacity:.5}
 .vrow.top .vn{font-weight:650}
 .preview{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 8px;font-size:12px}
@@ -383,13 +389,13 @@ td .stv{display:inline-block;padding:0 5px;border-radius:4px;background:repeatin
 .vizbox svg{width:100%;height:auto;display:block}
 .vizbox text{font-family:var(--sans)}
 .vlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink2);margin-top:6px}
-.hier{font-size:10px;color:#3b2e95;background:#eee9ff;border-radius:4px;padding:0 4px;flex:none}
+.hier{font-size:11px;color:#3b2e95;background:#eee9ff;border-radius:4px;padding:0 4px;flex:none}
 
 .heat{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.08)}
 td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
 .stakes{font-size:11px;color:var(--ink2);margin:2px 0 4px}
 
-.kbd{font-family:var(--mono);font-size:10.5px;border:1px solid #3a3a48;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cfcfe0}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid #3a3a48;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cfcfe0}
 .cmdk{position:fixed;inset:0;background:rgba(18,18,26,.45);backdrop-filter:blur(2px);display:none;z-index:100;align-items:flex-start;justify-content:center;padding-top:12vh}
 .cmdk.on{display:flex}
 .cmdk .box{width:640px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:pop .14s ease-out}
@@ -399,7 +405,7 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
 .cmdk .list{max-height:52vh;overflow:auto;padding:6px}
 .cmdk .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
 .cmdk .it.on{background:var(--accent-soft)}
-.cmdk .it .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;width:64px;flex:none}
+.cmdk .it .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;width:64px;flex:none}
 .cmdk .it .d{margin-left:auto;color:var(--muted);font-size:12px}
 .cmdk .foot{border-top:1px solid var(--line);padding:7px 14px;font-size:11.5px;color:var(--muted);display:flex;gap:14px}
 .undo{display:flex;gap:2px}
@@ -407,7 +413,7 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
 .undo button:disabled{opacity:.35}
 table.res td.n{cursor:zoom-in}
 table.res td.n:hover{background:#f4f3ff}
-.delta{display:block;font-size:10.5px;color:var(--ink2)}
+.delta{display:block;font-size:11px;color:var(--ink2)}
 .delta.up::before{content:"▲ "}.delta.down::before{content:"▼ "}.delta.same{color:#bbb}
 .cmpsel{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff;font-size:12px}
 .drill table{width:100%;table-layout:auto;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -431,7 +437,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .tip h6{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
 .tip .m{color:var(--ink2);margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tip .row2{display:flex;gap:10px;align-items:center;margin:6px 0}
-.tip .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+.tip .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
 .tip .vr{display:grid;grid-template-columns:12px 1fr 90px 40px;gap:6px;align-items:center;margin:2px 0}
 .tip .vr .b{height:9px;border-radius:2px}
 .tip .vr .c{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -449,7 +455,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 /* key set */
 .keyset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:10px}
 .keyset h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
-.keyset h4 .tall{font-size:10px;text-transform:none;letter-spacing:0;background:#eee9ff;color:#3b2e95;border-radius:4px;padding:0 5px}
+.keyset h4 .tall{font-size:11px;text-transform:none;letter-spacing:0;background:#eee9ff;color:#3b2e95;border-radius:4px;padding:0 5px}
 .kcond{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
 .kcond select{border:1px solid var(--line);border-radius:6px;padding:3px 5px;font-size:12px;background:#fafaf8}
 .kcond .op{font-weight:700;color:#3b2e95;width:72px}
@@ -478,7 +484,9 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .agentlog.on{display:block}
 .agentlog .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .agentlog .hd b{font-size:12.5px}
-.agentlog .hd button{margin-left:auto;background:#2c2c38;border:1px solid #3a3a48;color:#ddd;border-radius:6px;font-size:11px;padding:1px 7px}
+.agentlog .hd b{flex:1;min-width:0}
+.agentlog .hd .small{white-space:nowrap}
+.agentlog .hd button{white-space:nowrap;flex:none;margin-left:auto;background:#2c2c38;border:1px solid #3a3a48;color:#ddd;border-radius:6px;font-size:11px;padding:1px 7px}
 .agentlog .st{padding:3px 0;border-top:1px solid #2a2a35;display:flex;gap:8px}
 .agentlog .st .n{color:#8a8aa0;width:22px;flex:none}
 .agentlog .st code{color:#b9a8ff;font-size:11px}
@@ -504,7 +512,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .s3l:not(.front) .lbl3{display:none}
 .s3l:not(.front) path{opacity:.55}
 .s3t{display:flex;gap:2px;align-items:flex-end;height:46px;margin:0 70px 4px}
-.s3t span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:9.5px;text-align:center;color:var(--muted);cursor:pointer}
+.s3t span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:11px;text-align:center;color:var(--muted);cursor:pointer}
 .s3t i{display:block;height:calc(var(--h) * .62);min-height:2px;background:#cfcfe6;border-radius:2px 2px 0 0;margin-bottom:2px}
 .s3t span.on i{background:#4b3fd1}
 .s3t span.on{color:#4b3fd1;font-weight:700}
@@ -523,8 +531,17 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .lenses button{flex:1;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:5px 6px;font-size:12px;white-space:nowrap}
 .lenses button.on{background:#16161c;color:#fff;border-color:#16161c}
 .lensnote{font-size:11px;color:var(--muted);margin:2px 0 4px}
-.stakesel{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
-.stakesel select{flex:1;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;background:#fff}
+/* the lens row, its note and Stakes sit behind one disclosure, so the first screen is the field list */
+.viewopts{font-size:12px}
+.viewopts>summary{cursor:pointer;color:var(--ink2);list-style:none;display:inline-flex;align-items:center;gap:5px;padding:2px 0;border-radius:5px}
+.viewopts>summary::-webkit-details-marker{display:none}
+.viewopts>summary::before{content:"\25B8";font-size:11px;color:var(--muted);transition:transform .12s}
+.viewopts[open]>summary::before{transform:rotate(90deg)}
+.viewopts>summary .vo-cur{color:var(--muted)}
+.viewopts>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.viewopts[open]{padding-bottom:2px}
+.stakesel{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0;min-width:0}
+.stakesel select{flex:1;width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;background:#fff}
 #encs{display:none}
 body.lens-custom #encs{display:flex}
 /* live key set */
@@ -532,10 +549,11 @@ body.lens-custom #encs{display:flex}
 .krun{font-size:11.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
 .krun i{display:inline-block;height:8px;border-radius:4px;background:#6b4fd8;min-width:2px}
 /* result states (Codex 929) */
-.st0{font-size:10px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
+.st0{font-size:11px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
 .stnone{font-size:11px;color:#8a8478;font-style:italic}
 .stsup{font-size:11px;color:#6a6458;background:repeating-linear-gradient(135deg,#eceae4 0 4px,#f6f5f1 4px 8px);border-radius:4px;padding:0 5px}
-.stpart{font-size:10px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
+td:has(>.stpart){white-space:nowrap}
+.stpart{white-space:nowrap;display:inline-block;font-size:11px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
 /* routing receipt */
 .rchip{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit}
 .rchip:hover{border-color:var(--accent);color:var(--accent)}
@@ -546,7 +564,7 @@ body.lens-custom #encs{display:flex}
 .rcpt dt{color:var(--muted)}
 .rcpt dd{margin:0}
 .tgt{display:grid;grid-template-columns:86px 92px 1fr;gap:3px 8px;align-items:start;margin:4px 0}
-.tg{font-size:10.5px;border-radius:5px;padding:1px 6px;text-align:center;font-weight:600}
+.tg{font-size:11px;border-radius:5px;padding:1px 6px;text-align:center;font-weight:600}
 .tg.native{background:#e3f3e8;color:#1f6b38}.tg.fallback{background:#fdf0d8;color:#7a4b00}.tg.blocked{background:#fbe3e1;color:#8f1d16}
 .tmeter{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
 /* phone */
@@ -578,7 +596,7 @@ body.lens-custom #encs{display:flex}
   .tile{padding:8px}
   .s3t span:nth-child(3n+2) {font-size:0}
   .s3t span:nth-child(3n+3) {font-size:0}
-  .s3t span.on{font-size:9.5px}
+  .s3t span.on{font-size:11px}
   .s3bar .small{display:none}
   .tiles{grid-template-columns:1fr}
   .s3stage{margin:12px 22px 8px;height:280px}
@@ -625,6 +643,13 @@ body.lens-custom #encs{display:flex}
 @keyframes aiclk{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
 .aitarget{outline:2px solid #4b3fd1!important;outline-offset:2px;border-radius:6px}
 #agentlog code.op{display:none}#agentlog.ops code.op{display:block;margin-top:2px}
+/* while the AI builds or a tile replays, its step list docks to the right edge and the canvas makes room, so it never covers the chart */
+@media (min-width:900px){body.agent-dock .agentlog{top:var(--hdr,84px);bottom:0;right:0!important;left:auto!important;width:340px;max-height:none;border-radius:0;box-shadow:-8px 0 24px rgba(0,0,0,.16)}
+  body.agent-dock .pane.center{padding-right:340px}}
+/* the switch between Dashboard and Build during a replay is a short crossfade, not a cut */
+.view.xfade{animation:xfade .28s ease-out}
+@keyframes xfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.view.xfade{animation:none}}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
 /*VIZCSS*/
 /*SNAPCSS*/
@@ -640,7 +665,7 @@ body.lens-custom #encs{display:flex}
   <nav id="tabs">
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
-    <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
+    <button data-tab="dash">Dashboard <b id="dashn" style="font-size:11px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
     <button data-tab="flows" title="Flow charts built from nodes: edit the nodes, snap on fields, and the same rows become a map, bubbles, a network, a Sankey, an alluvial chart or moving dots">Flows</button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
@@ -672,6 +697,7 @@ body.lens-custom #encs{display:flex}
         <button data-s="refs">Most referenced</button>
         <button data-s="az">A–Z</button>
       </div>
+      <details class="viewopts" id="viewopts"><summary>View options <span class="vo-cur" id="vocur">· Build lens</span></summary>
       <div class="lenses" id="lenses">
         <button data-lens="build" class="on" title="Source shade, fading, reference bars, value heat">Build</button>
         <button data-lens="trust" title="Trust weight, holds, proposals, fading">Trust &amp; audit</button>
@@ -696,6 +722,7 @@ body.lens-custom #encs{display:flex}
         <label><input type="checkbox" data-e="use" checked>Reference bars</label>
         <label title="Colour each dimension value by its stakes, from store data"><input type="checkbox" data-e="stakes" checked>Value heat</label>
       </div>
+      </details>
       <button class="legendbtn" id="legendbtn">How to read this list ▾</button>
       <div class="legend" id="legend"></div>
     </div>
@@ -706,7 +733,7 @@ body.lens-custom #encs{display:flex}
     <!-- BUILD -->
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
-        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>Build a view as a sentence.</b> Drag a field from the dictionary on the left into Show … by … only … as …; it snaps in only where its teeth fit, and a piece that can't combine says why and offers the fix. Hover any field to see what it means.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
+        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>Build a view as a sentence.</b> Drag a field from the dictionary on the left into Show … by … only … as …; it snaps in only where its teeth fit, and a piece that can't combine says why and offers the fix. Hover any field to see what it means.</div><button class="btn" id="welcomex" style="white-space:nowrap;flex:none">Got it</button></div>
         <div class="bar">
           <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
@@ -1358,6 +1385,7 @@ function setLens(k){
   $$('#lenses button').forEach(b => b.classList.toggle('on', b.dataset.lens===k));
   $$('#encs input').forEach(i => i.checked = !!state.enc[i.dataset.e]);
   $('#lensnote').textContent = L.note; $('#stakesel').style.display = state.enc.stakes ? '' : 'none';
+  const vc = $('#vocur'); if (vc) vc.textContent = '· ' + ({build:'Build', trust:'Trust & audit', stakes:'Stakes', custom:'Custom'})[k] + ' lens';
 }
 
 // ------------------------------------------------------------ result states (Codex 929): confirmed zero, no eligible result, partial
@@ -2520,9 +2548,10 @@ async function runAgent(ask, replay){
   const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
   let rec = [];
   const log = $('#agentlog'); log.classList.add('on');
+  document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
   log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page from your words and the dictionary, with no language model: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
   $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
-  switchTab('build');
+  xfadeTo('build');
   const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
   for (let i = 0; i < steps.length && !AG.stop; i++){
     const st = steps[i]; add(st, i);
@@ -2556,7 +2585,8 @@ async function runAgent(ask, replay){
   $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
   log.scrollTop = log.scrollHeight;
   if (saved){ Object.assign(state, saved); renderBuild(); }
-  switchTab('dash');
+  document.body.classList.remove('agent-dock');
+  xfadeTo('dash');
   setTimeout(() => log.classList.toggle('on', false), 6000 / AG.speed);
 }
 
@@ -3204,7 +3234,7 @@ function xrParse(name, text){
   return out;
 }
 function xrCard(x){
-  return `<div class="tcard"><h3><span class="logo" style="background:${x.tool==='Power BI'?'#d9a400':'#1f4e79'}">${x.tool[0]}</span>${esc(x.file)} <span class="small">(yours, read in this browser)</span></h3>
+  return `<div class="tcard"><h3><span class="logo" style="background:${x.tool==='Power BI'?'#866400':'#1f4e79'}">${x.tool[0]}</span>${esc(x.file)} <span class="small">(yours, read in this browser)</span></h3>
     <div class="small">${x.tables.map(t => `${esc(t.name)} (${t.columns} columns, ${t.measures} measures)`).join(' · ')}</div>
     <div class="xray"><span class="rec"><b>${x.recognized.length}</b>recognized</span><span class="opq"><b>${x.opaque.length}</b>opaque, kept</span><span class="unr"><b>${x.unresolved.length}</b>unresolved</span></div>
     <div class="items">${x.opaque.concat(x.unresolved).slice(0, 40).map(o => `<div><span class="dot" style="background:${o.why.startsWith('unresolved')||o.why.includes('not found')?'#b4372b':'#d39a1c'};margin-top:4px"></span><span><b>${esc(o.item)}</b> <span class="why">${esc(o.why)}</span>${o.kept?`<br><code>${esc(o.kept.slice(0,90))}</code>`:''}</span></div>`).join('') || '<div class="small">Nothing opaque or unresolved: every item maps.</div>'}</div>
@@ -3243,7 +3273,7 @@ function renderTrip(){
     <div class="here"><b>5 · Export</b><span>Native files plus a compatibility receipt and the expected results to check them against.</span></div>
   </div>
   ${tripSurvival()}
-  <div class="targets">${tripTarget('powerbi', 'Power BI', '#d9a400', 'P')}${tripTarget('tableau', 'Tableau', '#1f4e79', 'T')}</div>
+  <div class="targets">${tripTarget('powerbi', 'Power BI', '#866400', 'P')}${tripTarget('tableau', 'Tableau', '#1f4e79', 'T')}</div>
   <h2>Your edits in this session</h2>
   <div class="edits">${E.renamed.length || E.moved.length
       ? `<b>${E.renamed.length} renamed, ${E.moved.length} moved.</b> The downloads above were compiled when this page was built, so they don't include these yet. Download the model with your edits and compile it: <code>python kernel/bi_demo.py export-studio out --model studio-model.json</code> <button class="btn" id="tripmodel" style="margin-left:8px">Download studio-model.json</button>`
@@ -3257,7 +3287,7 @@ function renderTrip(){
   <p class="small" style="margin-top:-4px">Two invented models, one per tool, run through the importer. Recognized items become Studio fields and typed formulas; opaque ones (CALCULATE, level-of-detail, table calcs) are kept verbatim and listed; unresolved references are flagged instead of guessed.</p>
   <div class="xrpick" id="xrpick"><label class="btn">Pick your own .bim, .tmdl, .tds or .twb<input type="file" id="xrfile" accept=".bim,.tmdl,.tds,.twb,.json" hidden></label><span class="small">It's read in this browser and never uploaded. You get the same X-ray, and its terms as proposed dictionary rows you can download.</span></div>
   <div class="imports" id="xrout"></div>
-  <div class="imports">${BIX.imports.map(im => `<div class="tcard"><h3><span class="logo" style="background:${im.tool==='Power BI'?'#d9a400':'#1f4e79'}">${im.tool[0]}</span>${esc(im.file)}</h3>
+  <div class="imports">${BIX.imports.map(im => `<div class="tcard"><h3><span class="logo" style="background:${im.tool==='Power BI'?'#866400':'#1f4e79'}">${im.tool[0]}</span>${esc(im.file)}</h3>
     <div class="small">${im.tables.map(t => `${esc(t.name)} (${t.columns} columns, ${t.measures} measures)`).join(' · ')}</div>
     <div class="xray"><span class="rec"><b>${im.inventory.recognized.length}</b>recognized</span><span class="opq"><b>${im.inventory.opaque.length}</b>opaque, kept</span><span class="unr"><b>${im.inventory.unresolved.length}</b>unresolved</span></div>
     <div class="items">${im.inventory.opaque.concat(im.inventory.unresolved).map(o => `<div><span class="dot" style="background:${o.why.startsWith('unresolved')||o.why.includes('not found')?'#b4372b':'#d39a1c'};margin-top:4px"></span><span><b>${esc(o.item)}</b> <span class="why">${esc(o.why)}</span>${o.kept?`<br><code>${esc(o.kept.replace(/\s+/g,' ').slice(0,90))}</code>`:''}</span></div>`).join('')}</div>
@@ -3277,6 +3307,8 @@ function renderTrip(){
 }
 
 // ------------------------------------------------------------ events
+// switch tabs with a short fade-in of the new view (used by the AI build and Replay, where the jump is not the user's click)
+function xfadeTo(t){ switchTab(t); const v = document.getElementById('v-' + t); if (!v) return; v.classList.remove('xfade'); void v.offsetWidth; v.classList.add('xfade'); setTimeout(() => v.classList.remove('xfade'), 320); }
 function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip' || t==='flow'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
 // ------------------------------------------------------------ flex: patient journeys, a DotFlow viz (DRAFT, synthetic data)
 // The engine (journeys/dotflow.js), its healthcare config (journeys/triage.js) and the data are embedded by embed.py.
@@ -3553,6 +3585,47 @@ $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); rend
 if (/^#(map|dash|studio|bar|trip|flow|flows)$/.test(location.hash)) switchTab(location.hash.slice(1));
 // A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
 else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
+
+// ------------------------------------------------------------ chart labels never render under 11px
+// A chart drawn in a viewBox shrinks with its box, and its labels shrink with it. A label that would render under 11px
+// is set to 11px if it still fits (inside its block, clear of the other labels); otherwise it is hidden, never shrunk.
+// Its words stay in the DOM and in the mark's tooltip. Runs after any redraw, on resize and on a tab switch.
+const LABEL_MIN_PX = 11;
+function fitSvgLabels(root){
+  root.querySelectorAll('svg').forEach(svg => {
+    if (!svg.clientWidth || svg.closest('[hidden]')) return;
+    const texts = [...svg.querySelectorAll('text')]; if (!texts.length) return;
+    const scaleOf = t => { const m = t.getCTM && t.getCTM(); return m ? Math.hypot(m.a, m.b) : 1; };
+    const small = [], kept = [];
+    texts.forEach(t => {
+      if (t.dataset.fs0 === undefined){ t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; t.dataset.fsInline = t.style.fontSize || ''; }
+      const k = scaleOf(t), fs0 = +t.dataset.fs0;
+      if (!fs0 || !k) return;
+      if (fs0 * k >= LABEL_MIN_PX - .05){ t.style.fontSize = t.dataset.fsInline; t.removeAttribute('visibility'); delete t.dataset.fitDrop; if (t.textContent.trim()) kept.push(t.getBoundingClientRect()); }
+      else small.push([t, k]);
+    });
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    const sb = svg.getBoundingClientRect();
+    small.forEach(([t, k]) => {
+      t.removeAttribute('visibility'); t.style.fontSize = t.dataset.fsInline;
+      const before = t.getBoundingClientRect();
+      t.style.fontSize = (LABEL_MIN_PX / k).toFixed(3) + 'px';
+      const r = t.getBoundingClientRect(), box = t.previousElementSibling;
+      let fits = r.width > 0 && r.left >= sb.left - 1 && r.right <= sb.right + 1 && r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1 && !kept.some(q => over(r, q));
+      if (fits && box && box.tagName === 'rect'){ const bb = box.getBoundingClientRect(), cx = (before.left + before.right) / 2, cy = (before.top + before.bottom) / 2;
+        if (cx >= bb.left && cx <= bb.right && cy >= bb.top && cy <= bb.bottom) fits = r.height <= bb.height + 1 && r.width <= bb.width + 2 && r.top >= bb.top - 2 && r.bottom <= bb.bottom + 2; }
+      if (fits){ kept.push(r); delete t.dataset.fitDrop; }
+      else { t.style.fontSize = t.dataset.fsInline; t.setAttribute('visibility', 'hidden'); t.dataset.fitDrop = '1'; }
+    });
+  });
+}
+{
+  const pane = document.querySelector('.pane.center'); let tm = 0;
+  const run = () => { clearTimeout(tm); tm = setTimeout(() => { const v = pane.querySelector('.view.on'); if (v) fitSvgLabels(v); }, 120); };
+  new MutationObserver(run).observe(pane, {childList: true, subtree: true});
+  pane.querySelectorAll('.view').forEach(v => new MutationObserver(run).observe(v, {attributes: true, attributeFilter: ['class']}));
+  addEventListener('resize', run); run();
+}
 </script>
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>

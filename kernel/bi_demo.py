@@ -5,10 +5,12 @@
 
   python bi_demo.py export-studio OUT [--model studio-model.json] [--cutoff CUT-FINAL] [--audience internal]
                     [--tableau-target 2025.1|2026.1|2026.3] [--tableau-flavor modern|flagged] [--data-folder DIR]
+                    [--tableau-split per-fact|multi-fact]
       Studio's model -> OUT/powerbi (a .pbip project with a report page, plus model.bim) and OUT/tableau (.twb, one
       .tds and .tdsx per fact), compatibility receipts (receipt-*.md/json) and witness.json (reference results to
       compare once the files are opened). --model takes the studio-model.json Studio's export tab downloads, so
-      edits made in the browser (names, folders) are compiled too.
+      edits made in the browser (names, folders) are compiled too. --tableau-split multi-fact (opt-in, Tableau
+      2024.2.1+) writes ONE Tableau data source with every fact, so PMPM and claims per 1,000 travel, guarded.
   python bi_demo.py import FILE OUT
       A .bim, TMDL folder, .tds, .twb or .tdsx -> OUT/inventory.md (recognized / opaque / unresolved), OUT/ir.json,
       the gathering pack (OUT/gather/), and the model compiled to the OTHER tool with its receipt.
@@ -197,6 +199,8 @@ def main(argv):
     if cmd == "export-studio":
         model = studio_model(opt("--model", STUDIO))
         ir = b.ir_from_studio(model, cutoff=opt("--cutoff", "CUT-FINAL"), audience=opt("--audience", "internal"))
+        if opt("--tableau-split"):
+            ir = b.with_split(ir, opt("--tableau-split"))
         recs = export_all(ir, args[0], report=DASH, witness_requests=WITNESS, tableau_target=opt("--tableau-target"),
                           flavor=opt("--tableau-flavor", "modern"), data_folder=opt("--data-folder"), flex="--no-flex" not in args)
     elif cmd == "import":

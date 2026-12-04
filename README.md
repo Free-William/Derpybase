@@ -18,7 +18,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 -Will&#x20;
 
-**DERPYBase helps people keep information they can use, check and hand on.** It has four pieces. Each one is useful on its own, and they're built to work together.
+**Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
 ## The four pieces
 
@@ -34,7 +34,9 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 2. DERPYBase Studio: one semantic layer for every tool
 
-**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files. In the latest native runs, Power BI Desktop and Tableau Desktop opened them and every value checked matched. [Open Studio](semantic-layer/README.md): one command builds it, and it runs in your browser.
+**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files. In the latest native runs, Power BI Desktop and Tableau Desktop opened them and every value checked matched. Dashboards have slicers that say when they can't reach a tile and why, and clicking any chart cross-filters the rest. Fields snap together only when the join graph allows it, and a value that has no result is never drawn as zero.
+
+**[Open Studio in your browser](https://free-william.github.io/Derpybase/)**: nothing to install, nothing uploaded. Or [build it yourself](semantic-layer/README.md) with one command.
 
 ![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
 

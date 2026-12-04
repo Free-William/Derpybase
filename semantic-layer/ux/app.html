@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYBase Studio · semantic layer (draft)</title>
+<title>DERPYBase Studio</title>
 <style>
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
@@ -534,6 +534,7 @@ body.lens-custom #encs{display:flex}
 /* result states (Codex 929) */
 .st0{font-size:10px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
 .stnone{font-size:11px;color:#8a8478;font-style:italic}
+.stsup{font-size:11px;color:#6a6458;background:repeating-linear-gradient(135deg,#eceae4 0 4px,#f6f5f1 4px 8px);border-radius:4px;padding:0 5px}
 .stpart{font-size:10px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
 /* routing receipt */
 .rchip{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit}
@@ -627,17 +628,20 @@ body.lens-custom #encs{display:flex}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
 /*VIZCSS*/
 /*SNAPCSS*/
+/*DASHCSS*/
+/*FLOWCSS*/
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <div class="logo">DERPYBase Studio<small>semantic layer · Pinwheel stage A</small></div>
-  <span class="draft">DRAFT</span>
+  <span class="draft" title="Every payer, member, provider and claim here is invented. The numbers are computed live from that invented store; no real data is in this page.">Invented data</span>
   <nav id="tabs">
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
     <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
+    <button data-tab="flows" title="Flow charts built from nodes: edit the nodes, snap on fields, and the same rows become a map, bubbles, a network, a Sankey, an alluvial chart or moving dots">Flows</button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
@@ -702,7 +706,7 @@ body.lens-custom #encs{display:flex}
     <!-- BUILD -->
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
-        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>New here?</b> This is Studio, a semantic layer over an invented health plan's data (three payers, their members and claims). The fields on the left are the dictionary: drag one into the sentence (Show … by … only … as …) and it snaps in where its teeth fit; a piece that can't combine with what's there says why and offers the fix. Hover a field to see what it means. <b>Dashboard</b> has a starter dashboard and an AI box that plans from your words. <b>Power BI · Tableau</b> exports native files, and reads your own model file. Everything runs in this page; nothing is uploaded.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
+        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>Build a view as a sentence.</b> Drag a field from the dictionary on the left into Show … by … only … as …; it snaps in only where its teeth fit, and a piece that can't combine says why and offers the fix. Hover any field to see what it means.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
         <div class="bar">
           <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
@@ -797,6 +801,7 @@ body.lens-custom #encs{display:flex}
     <div class="view" id="v-bar"><div class="barpage" id="barpage"></div></div>
     <div class="view" id="v-trip"><div class="barpage trip" id="trip"></div></div>
     <div class="view" id="v-flow"><div id="flowmount"></div></div>
+    <div class="view" id="v-flows"><div id="flowsmount"></div></div>
   </section>
 
   <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
@@ -848,6 +853,28 @@ const state = {
 // ------------------------------------------------------------ dimension getters per fact (the join graph, executable)
 const mmIndex = {}; M.facts.member_month.forEach(r => { mmIndex[r.member_key+'|'+r.month] = mmIndex[r.member_key+'|'+r.month] || r; mmIndex[r.member_key+'|'+r.payer+'|'+r.month] = r; });
 const memSex = {}; M.facts.member_month.forEach(r => memSex[r.member_key] = r.sex);
+const ZIP3 = M.member_zip3 || {};
+// Restricted fields that may be released as suppressed aggregates. ZIP3: the crosstab and the map read it with cells
+// under k members suppressed (k = 11, the CMS cell-size rule); the table masks its labels and suppresses the same
+// cells, the drill refuses it, and every other view refuses it.
+const RELEASE = {zip3:{k:11, unit:'members', geo:'zip3'}};
+// The paths drawn outside DViz (the Build table, a tile's table, the receipts, held counts and the drill) read a
+// restricted dimension through the same small-cell rule as the crosstab: DViz.suppress with no complementary cells, so
+// any total that holds a suppressed cell is withheld. supOf(Q) is null for a question with no restricted dimension.
+// This is presentation-level: the whole store ships in the page, and a real deployment enforces it in the server's read layer.
+function supOf(Q){
+  if (!Q || Q.synthetic || !(Q.dims || []).some(d => RELEASE[d])) return null;
+  if (!Q.__sup){ const F = DViz.suppress(frameOf(Q), {complementary:false}), byK = new Map(), S = F.suppression || {k:RELEASE[Q.dims.find(d => RELEASE[d])].k, primary:0, complementary:0};
+    F.cells.forEach(c => byK.set((c.__orig || c).k, c));
+    Object.defineProperty(Q, '__sup', {value: {F, byK, k: S.k, info: S, hid: (S.primary + S.complementary) > 0, dims: Q.dims.filter(d => RELEASE[d])}, enumerable: false}); }
+  return Q.__sup;
+}
+const supCell = (Q, k) => { const S = supOf(Q), c = S && S.byK.get(k); return c && c.sup ? c : null; };
+const supHTML = (Q, c) => `<span class="stsup" data-sup="${c.sup}" title="${c.sup==='complementary' ? 'Hidden to protect a smaller area' : `Suppressed: fewer than ${c.supK} members, so the value is not shown (small-cell rule)`}">suppressed · &lt;${c.supK}</span>`;
+const supTotWhy = Q => { const S = supOf(Q); return S && S.hid ? `Withheld: ${S.dims.map(d => FB[d].name).join(', ')} is restricted and ${S.info.primary} cell${S.info.primary === 1 ? ' is' : 's are'} suppressed, so a total would give ${S.info.primary === 1 ? 'it' : 'them'} away by subtraction` : ''; };
+const restrictedDrill = Q => { const d = (Q && Q.dims || []).find(x => FB[x] && FB[x].sensitivity==='restricted'); return d ? `${FB[d].name} is restricted: no drill to member rows` : ''; };
+// What a viewer may read about held chains: their count, or why it is withheld (Q.heldWithheld)
+const heldLine = (Q, n) => Q.heldWithheld ? `Held chains kept out of totals (count withheld: ${Q.heldWithheld}).` : n ? `${n} held chain(s) kept out of totals; affected cells are marked partial.` : 'No held chains in scope.';
 const maturityOf = m => (M.cutoffs[state.cutoff].maturity[m] || 'incomplete');
 // how: native = column of the fact; via = reached through a conformed key (member, month); role = role-playing date
 const DIM = {
@@ -867,6 +894,7 @@ const DIM = {
   bill_kind:{claim_event:['native', r=>r.bill_kind], claim_held:['native', r=>r.bill_kind]},
   claim_status:{claim_event:['native', r=>r.status]},
   settle_rule:{claim_event:['native', r=>r.rule], claim_held:['native', r=>r.rule]},
+  zip3:    {member_month:['via', r=>ZIP3[r.member_key]||'(not recorded)'], claim_event:['via', r=>r.member_key ? ZIP3[r.member_key]||'(not recorded)' : '(unmatched)'], claim_held:['via', r=>r.member_key ? ZIP3[r.member_key]||'(not recorded)' : '(unmatched)']},
 };
 const MEAS = {
   mm_any:{fact:'member_month', f:r=>r.mm_any, fmt:'int'},
@@ -911,10 +939,10 @@ function runQuery(){
   const meas = state.vals.filter(id => MEAS[id] && !['deprecated','not_built'].includes(FB[id].status));
   const base = [...new Set(meas.flatMap(id => MEAS[id].ratio ? MEAS[id].ratio : [id]))];
   const facts = [...new Set(base.map(id => MEAS[id].fact))];
-  const steps = [], sums = {}, keys = new Map(), heldBy = {};
+  const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
-  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${KS.size} member keys, semi-joined into every fact that carries member_key`);
+  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
   steps.push(`Knowledge clock: loads learned by ${M.cutoffs[state.cutoff].as_of_utc.slice(0,10)} (${state.cutoff}), service window ${M.cutoffs[state.cutoff].window.join(' to ')}`);
   for (const fact of facts){
     let rows = factRows(fact), n0 = rows.length;
@@ -926,6 +954,7 @@ function runQuery(){
       const kv = dims.map(d => DIM[d][fact] ? DIM[d][fact][1](r) : null);
       const k = JSON.stringify(kv);
       if (!keys.has(k)) keys.set(k, kv);
+      if (popSets && r.member_key) (popSets[k] = popSets[k] || new Set()).add(r.member_key);
       for (const id of base.filter(b => MEAS[b].fact === fact)){
         sums[id] = sums[id] || {}; sums[id][k] = (sums[id][k]||0) + MEAS[id].f(r);
         sums[id].__tot = (sums[id].__tot||0) + MEAS[id].f(r);
@@ -956,7 +985,16 @@ function runQuery(){
     merged.set(kk, r);
   }
   steps.push(`Return ${merged.size} rows with a receipt`);
-  return {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps};
+  if (popSets) steps.push(`Count distinct members per cell for the small-cell rule (${dims.filter(d => RELEASE[d]).map(d => FB[d].name).join(', ')} is restricted)`);
+  const pop = popSets ? Object.fromEntries(Object.entries(popSets).map(([k, s]) => [k, s.size])) : null;
+  const Q = {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps, pop};
+  // a suppressed cell's held chains must not be recoverable as the held total minus the visible cells' held counts
+  // (and the row counts after filters must not give a suppressed cell's size away when it is the only cell)
+  if (popSets && supOf(Q) && supOf(Q).hid){
+    steps.forEach((x, i) => { steps[i] = x.replace(/^(\w+): (\d+) rows, \d+ after filters/, '$1: $2 rows, filtered (the count after filters is withheld, because small cells are suppressed)').replace(/give <?\d+ member keys/, 'give a set of member keys (its size is withheld here, because small cells are suppressed)'); });
+    if (claimMeas.length){ Q.heldWithheld = 'small cells are suppressed';
+      const i = steps.findIndex(x => /^Holds: /.test(x)); if (i >= 0) steps[i] = 'Holds: held chains excluded from totals (F-A4); their count is withheld, because small cells are suppressed'; } }
+  return Q;
 }
 function val(Q, id, k){
   const m = MEAS[id];
@@ -1166,6 +1204,11 @@ function atomSet(c){
   if (c.value==='*lacks*'){ const h = has(); return new Set([...all].filter(k => !h.has(k))); }
   return (idx[c.attr]||{})[c.value] || new Set();
 }
+// A count of members under the small-cell threshold reads "<11" wherever the key set prints one (its size, each step,
+// each value's count): with a restricted dimension on the view (ZIP3) a small key set's size would be a suppressed
+// cell's size, and small counts of members are what suppression is about, so it is masked always. Zero stays zero.
+const SUPPRESS_K = (window.DViz && DViz.SUPPRESS_K) || 11;
+function kCount(n){ return n > 0 && n < SUPPRESS_K ? '<' + SUPPRESS_K : String(n); }
 function ksSteps(){ const out = []; const save = state.keyset; for (let i = 0; i < save.length; i++){ state.keyset = save.slice(0, i+1); out.push({atom: atomSet(save[i]).size, run: evalKeyset().size}); } state.keyset = save; return out; }
 function evalKeyset(){
   if (!state.keyset.length) return null;
@@ -1188,15 +1231,15 @@ function renderKeyset(){
       <select data-f="op" class="op">${(i===0 ? ['WHERE','WHERE NOT'] : ['AND','OR','AND NOT']).map(o => `<option${(i===0 ? (c.op==='AND NOT'?'WHERE NOT':'WHERE') : c.op)===o?' selected':''}>${o}</option>`).join('')}</select>
       <select data-f="attr">${Object.entries(KEY_ATTRS).map(([a,l]) => `<option value="${a}"${c.attr===a?' selected':''}>${l}</option>`).join('')}</select>
       <span class="small">has value</span>
-      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${n}</option>`).join('')}</select>
-      <span class="katom" title="Members matching this term on its own">[${ST[i].atom}]</span>
-      <span class="krun" title="Members left after this step">→ <b>${ST[i].run}</b><i style="width:${Math.round(80*ST[i].run/all.size)}px"></i></span>
+      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${esc(kCount(n))}</option>`).join('')}</select>
+      <span class="katom" title="Members matching this term on its own">[${esc(kCount(ST[i].atom))}]</span>
+      <span class="krun" title="Members left after this step">→ <b>${esc(kCount(ST[i].run))}</b><i style="width:${Math.round(80*Math.max(ST[i].run && ST[i].run < SUPPRESS_K ? SUPPRESS_K : ST[i].run, 0)/all.size)}px"></i></span>
       <button class="x" data-krm="${i}" title="Remove">×</button></div>`).join('');
   const n = set ? set.size : all.size;
   $('#keyset').innerHTML = `<h4>Key set <span class="tall">tall side · Boolean over attribute values</span>${ksExploration(state.keyset) ? '<span class="pill pr" title="Uses a derived attribute (cost band); PR 1 refuses this in governed answers" style="text-transform:none;letter-spacing:0">exploration</span>' : ''}<span style="flex:1"></span><button class="chipbtn" id="kadd" style="text-transform:none;letter-spacing:0">+ condition</button>${state.keyset.length?'<button class="chipbtn" id="kclear" style="text-transform:none;letter-spacing:0">Clear</button>':''}</h4>
     ${h || '<div class="hint">No key filter. Add a condition to pick members by any attribute value (for example, cost band = top 10% AND coverage overlap = multiple payers). The key set then filters every fact on the star side.</div>'}
     ${state.keyset.length ? `<div class="ksexpr" title="The same expression in key_filter's text grammar (PR 1)">key_filter(member, "${esc(ksText())}")</div>` : ''}
-    ${set ? `<div class="kres"><b>${n}</b> of ${all.size} members<span class="kb"><i style="width:${100*n/all.size}%"></i></span><span class="keys">${[...set].sort().slice(0,14).join(' ')}${n>14?' …':''}</span></div>` : ''}`;
+    ${set ? `<div class="kres"><b>${esc(kCount(n))}</b> of ${all.size} members<span class="kb"><i style="width:${100*(n && n < SUPPRESS_K ? SUPPRESS_K : n)/all.size}%"></i></span><span class="keys">${n && n < SUPPRESS_K ? `fewer than ${SUPPRESS_K} members: keys not listed (small-cell rule)` : [...set].sort().slice(0,14).join(' ') + (n>14?' …':'')}</span></div>` : ''}`;
 }
 
 const PHONE = () => window.matchMedia('(max-width: 820px)').matches;
@@ -1325,7 +1368,7 @@ function receiptHTML(spec, Q, P){
       <dt>Definitions</dt><dd>${used.map(f => `${esc(f.caption||f.name)} <span class="small">(${f.approval}${f.status!=='built'?', '+f.status.replace('_',' '):''})</span>`).join(', ') || '—'}</dd>
       ${(spec.keyset||[]).length ? `<dt>Key set</dt><dd><code>${esc(ksTextOf(spec.keyset))}</code>${ksExploration(spec.keyset) ? ' <span class="pill pr" style="display:inline-block">exploration</span><div class="small">Cost band is derived in this draft, not an approved attribute. PR 1 refuses such a key set in governed answers.</div>' : ''}${ksReceipt(spec.keyset)}</dd>` : ''}
       <dt>Versions</dt><dd class="small">data cutoff ${esc(spec.cutoff)} · data rev ${DATA_REV} · definition rev ${DEF_REV} · holds as of ${esc(spec.cutoff)} · audience internal</dd>
-      <dt>Holds scope</dt><dd>${Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
+      <dt>Holds scope</dt><dd>${Q.heldWithheld ? `held chains inside this question's scope are kept out of totals (count withheld: ${esc(Q.heldWithheld)})` : Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
       <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned (Codex 928 #1).</dd>
       <dt>Witness</dt><dd>Not run in this draft. PR 1's equivalence witness would compare this surface with the reference on anchor dates.</dd>
     </dl>
@@ -1346,8 +1389,8 @@ function ksReceipt(ks){
     const {all} = keyIndex(), ST = ksSteps();
     return `<ol class="small" style="margin:2px 0 0 16px;padding:0">
       <li>K1 universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
-      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${ST[i].atom}]`).join(', ')}</li>
-      <li>K3 combine left to right: ${ST.map(x => x.run).join(' → ')}</li>
+      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${esc(kCount(ST[i].atom))}]`).join(', ')}</li>
+      <li>K3 combine left to right: ${ST.map(x => esc(kCount(x.run))).join(' → ')}</li>
       <li>K4 semi-join on member_key into every fact that carries it</li></ol>`;
   } finally { state.keyset = save; }
 }
@@ -1581,7 +1624,9 @@ function renderBuild(){
   for (const a of state.vals) for (const p of PAIRS) if (p.from===a && p.kind==='needs' && !state.rows.includes(p.to) && !(p.to==='month' && state.rows.includes('year'))) W.push(['caution', `${FB[a].name} needs ${FB[p.to].name}: ${p.reason}`, `add:${p.to}`, `Add ${FB[p.to].name}`]);
   if (Q.facts.includes('intake')) W.push(['caution', 'Raw intake rows are versions and deltas. Use them to reconcile against the settled amount, never to report.']);
   for (const fid of state.filters){ const fl = FILT[fid]; const skip = Q.facts.filter(x => !fl.applies.includes(x)); if (skip.length) W.push(['info', `${FB[fid].name} doesn't apply to ${skip.join(', ')}; it was applied to the other facts only.`]); }
-  for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted') W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]);
+  for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted'){
+    if (RELEASE[id]) W.push(['caution', `${FB[id].name} is restricted. The table masks its labels and suppresses cells under ${RELEASE[id].k} ${RELEASE[id].unit}, charts refuse it, the Crosstab and the Map read it with the same suppression, and no cell drills to member rows.`, state.viz==='map' ? '' : 'viz:map', 'Show as map']);
+    else W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]); }
   const inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m,v]) => v==='incomplete' && m>=M.cutoffs[state.cutoff].window[0] && m<=M.cutoffs[state.cutoff].window[1]).map(([m])=>m);
   if (state.keyset.length && Q.facts.includes('intake')) W.push(['info', 'Raw intake rows have no member key yet, so the key set does not filter them.']);
   if (state.keyset.length && synth) W.push(['info', 'The synthetic preview ignores the key set; switch to Live to apply it.']);
@@ -1605,15 +1650,18 @@ function renderBuild(){
       return `<td>${v==null?'<span class="small">—</span>':/^\(.*\)$/.test(v)?`<span class="stv" title="A state, not a value: shown, never hidden">${esc(v)}</span>`:esc(v)}${i===monthIdx && isInc?'<span class="tag">incomplete</span>':''}</td>`;
     }).join('') + meas.map(m => {
       if (Q.dims.some(d => DIM[d] && MEAS[m] && !dimOK(d, m))) return `<td class="na" title="${esc(whyNot(Q.dims.find(d=>!dimOK(d,m)), m))}">refused</td>`;
+      const sc = supCell(Q, r.k); if (sc) return `<td class="n sup">${supHTML(Q, sc)}</td>`;
       const v = val(Q, m, r.k);
       const hb = factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0;
       let dl = '';
-      if (Q2){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
+      if (Q2 && !supOf(Q)){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
       return `<td class="n" data-k="${esc(r.k)}" data-m="${m}">${cellHTML(Q, m, r.k, hb)}${dl}</td>`;
     }).join('') + '</tr>';
   }
   if (meas.length && Q.rows.length){
+    const totWhy = supTotWhy(Q);
     h += '<tr class="tot">' + Q.dims.map((d,i) => `<td>${i===0?'Total':''}</td>`).join('') + meas.map(m => {
+      if (totWhy) return `<td class="n na" title="${esc(totWhy)}" aria-label="${esc(totWhy)}">withheld</td>`;
       const M2 = MEAS[m]; let v;
       if (M2.ratio){ const [a,b] = M2.ratio; v = (Q.sums[b]||{}).__tot ? M2.k*(Q.sums[a]||{}).__tot/(Q.sums[b]||{}).__tot : null; }
       else v = (Q.sums[m]||{}).__tot;
@@ -1621,15 +1669,16 @@ function renderBuild(){
       if (Q2){ let v2; if (M2.ratio){ const [a,b] = M2.ratio; v2 = (Q2.sums[b]||{}).__tot ? M2.k*(Q2.sums[a]||{}).__tot/(Q2.sums[b]||{}).__tot : null; } else v2 = (Q2.sums[m]||{}).__tot; if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
       return `<td class="n" data-k="__tot" data-m="${m}" title="${M2.ratio?'Ratio of the summed numerator to the summed denominator, not the average of rows':''}">${fmt(m, v)}${dl}</td>`;
     }).join('') + '</tr>';
-    if (Q.held.length){
+    if (Q.held.length && Q.heldWithheld) h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (count withheld: ${esc(Q.heldWithheld)})`:''}</td>`).join('') + meas.map(() => '<td></td>').join('') + '</tr>';
+    else if (Q.held.length){
       const amt = Q.held.reduce((a,h)=>a+(h.held_source_amount||0),0);
       h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (${Q.held.length} chains)`:''}</td>`).join('') + meas.map(m => `<td class="n">${m==='paid'?'diag. '+fmt('paid', amt):m==='claim_events'?Q.held.length:''}</td>`).join('') + '</tr>';
     }
   }
   if (!Q.dims.length && !meas.length) h += '<tr><td class="hint">Add fields to see real numbers from the store.</td></tr>';
   $('#res').innerHTML = h + '</tbody>';
-  const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1);
-  $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
+  const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1); const totWhy0 = supTotWhy(Q);
+  $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${totWhy0 ? esc(totWhy0) + '. ' : ''}${Q.held.length && Q.heldWithheld ? `Held chains at ${state.cutoff} are kept out of totals; their count and codes are withheld, because small cells are suppressed. ` : Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
     Numbers are computed live in your browser from the draft store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
   renderLane(Q);
   renderViz(Q, Q2);
@@ -1641,15 +1690,15 @@ function renderBuild(){
 // turn a missing value into a zero. Pie, tree, Sankey and node graph keep their own renderers (the pipeline page reuses
 // the Sankey by name); their data now goes through the same state checks.
 const CAT = ['#4b3fd1','#56B4E9','#E69F00','#009E73','#CC79A7','#0072B2','#D55E00','#8f8f9c','#F0E442','#6b4e9b','#2f8f5b','#b4372b'];
-const VIZ_DV = {bars:'bar', line:'line', area:'area', combo:'combo', scatter:'point', heat:'heat', kpi:'kpi', box:'box', hist:'hist', treemap:'treemap', waterfall:'waterfall'};
+const VIZ_DV = {crosstab:'crosstab', map:'map', bars:'bar', line:'line', area:'area', combo:'combo', scatter:'point', heat:'heat', kpi:'kpi', box:'box', hist:'hist', treemap:'treemap', waterfall:'waterfall'};
 const VIZ_META = {
-  table:['Table','Tables'], line:['Line','Time and trend'], area:['Area','Time and trend'], belief:['Belief over time','Time and trend'],
+  table:['Table','Tables'], crosstab:['Crosstab','Tables'], map:['Map','Geography'], line:['Line','Time and trend'], area:['Area','Time and trend'], belief:['Belief over time','Time and trend'],
   bars:['Bars','Compare'], combo:['Combo','Compare'], heat:['Heatmap','Compare'], kpi:['KPI cards','Compare'],
   scatter:['Scatter','Relationships'], box:['Box and strip','Distribution'], hist:['Histogram','Distribution'],
   pie:['Donut','Part to whole'], treemap:['Treemap','Part to whole'], waterfall:['Waterfall','Part to whole'],
   tree:['Tree','Hierarchy and flow'], sankey:['Sankey','Hierarchy and flow'], graph:['Network','Hierarchy and flow'],
 };
-const VIZ_ORDER = ['table','line','area','belief','bars','combo','heat','kpi','scatter','box','hist','pie','treemap','waterfall','tree','sankey','graph'];
+const VIZ_ORDER = ['table','crosstab','line','area','belief','bars','combo','heat','kpi','scatter','box','hist','pie','treemap','waterfall','tree','sankey','graph','map'];
 const ROW_GRAIN = {claim_event:'settled claim chain', member_month:'member-month row', claim_held:'held chain', intake:'intake row'};
 const NO_CF = ['dx','cost_band','hold'];
 const usableMeas = Q => Q.meas.filter(m => MEAS[m] && !['deprecated','not_built'].includes(FB[m].status) && Q.dims.every(d => !DIM[d] || dimOK(d, m)));
@@ -1662,14 +1711,15 @@ function filteredFactRows(fact){
 function inWin(mo){ const w = M.cutoffs[state.cutoff].window; return mo >= w[0] && mo <= w[1]; }
 function frameOf(Q){
   const meas = usableMeas(Q), fields = {};
-  Q.dims.forEach(d => fields[d] = {name:FB[d].caption || FB[d].name, kind:'dim', time: TIME_DIMS.includes(d) ? 'valid' : null, order: ['month','paid_month'].includes(d) ? M.months : null, parent: parentOf(d) || null});
+  Q.dims.forEach(d => fields[d] = {name:FB[d].caption || FB[d].name, kind:'dim', time: TIME_DIMS.includes(d) ? 'valid' : null, order: ['month','paid_month'].includes(d) ? M.months : null, parent: parentOf(d) || null,
+    ...(FB[d].sensitivity==='restricted' ? {restricted:true, suppress: RELEASE[d] ? {k:RELEASE[d].k, unit:RELEASE[d].unit} : null, geo: RELEASE[d] && RELEASE[d].geo || null} : {})});
   meas.forEach(m => { const ratio = !!MEAS[m].ratio, ast = !!MEAS[m].ast;
-    fields[m] = {name:FB[m].caption || FB[m].name, kind:'measure', ratio, additive: !ratio && !ast && !/non-additive|do not add/i.test(FB[m].additivity || ''), unit:FB[m].unit || MEAS[m].fmt || '', fmt: v => fmt(m, v), rowLevel: !!MEAS[m].fact && !Q.synthetic,
+    fields[m] = {name:FB[m].caption || FB[m].name, kind:'measure', ratio, scale: ratio ? MEAS[m].k : undefined, additive: !ratio && !ast && !/non-additive|do not add/i.test(FB[m].additivity || ''), unit:FB[m].unit || MEAS[m].fmt || '', fmt: v => fmt(m, v), rowLevel: !!MEAS[m].fact && !Q.synthetic,
       axisFmt: /^usd/.test(MEAS[m].fmt) ? v => DViz.compact(v/100, '$') : MEAS[m].fmt==='dec1' ? v => DViz.compact(v) : v => DViz.compact(v),
       lowerIsBetter: /^(paid|allowed|billed|pmpm|per_1000|held_)/.test(m) || undefined}; });
   const cells = Q.rows.map(r => {
     const kv = {}; Q.dims.forEach((d, i) => kv[d] = r.kv[i] ?? '(not on this fact)');
-    const c = {k:r.k, kv, v:{}, st:{}, held:{}, parts:{}};
+    const c = {k:r.k, kv, v:{}, st:{}, held:{}, parts:{}, pop: Q.pop ? Q.pop[r.k] || 0 : undefined};
     meas.forEach(m => {
       const v = val(Q, m, r.k), hb = factsOf(m).includes('claim_event') ? (Q.heldBy[r.k] || 0) : 0;
       c.v[m] = v; c.held[m] = hb;
@@ -1744,7 +1794,7 @@ function vizOptions(Q){
   const dvo = Object.fromEntries(DViz.options(F, {}, {target: tool}).map(o => [o.id, o]));
   for (const id of VIZ_ORDER.slice(1)){
     let ok = false, why = '';
-    if (restricted) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it`;
+    if (restricted && !(RELEASE[restricted] && ['crosstab','map'].includes(id))) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it${RELEASE[restricted] ? ' and suppresses small cells; the Crosstab and the Map read it with small cells suppressed' : ''}`;
     else if (VIZ_DV[id]){ const o = dvo[VIZ_DV[id]]; ok = o.ok; why = o.why; if (ok && id==='scatter' && Q.synthetic){} }
     else if (id==='belief'){ ok = !!m.length && Q.dims.includes('month') && nd <= 2 && !Q.synthetic; why = !m.length ? 'needs a measure' : Q.synthetic ? 'needs live numbers at every cutoff' : !Q.dims.includes('month') ? 'needs Month on rows: it shows each service month as we knew it at every cutoff' : 'needs Month and at most one other dimension'; }
     else if (id==='pie'){ ok = nd===1 && !!add && !neg; why = nd!==1 ? 'needs exactly one dimension' : !add ? 'needs an additive measure (ratios do not make slices)' : 'has negative values, and a slice can\'t be negative; bars draw them below the axis'; }
@@ -1759,7 +1809,7 @@ function vizOptions(Q){
 // The chart's spec, from the canvas and the analytics strip. Saved with every tile.
 const toolOf = vz => (vz && vz.tool) || 'advanced';
 const TOOLS = [['advanced','Advanced','every view and feature; the ones the tools lack are drawn by DERPYBase'], ['tableau','Tableau native','only what Tableau draws itself'], ['powerbi','Power BI native','only what Power BI draws itself']];
-const CALC_VIEWS = v => !['kpi','box','hist','belief'].includes(v);
+const CALC_VIEWS = v => !['kpi','box','hist','belief','crosstab','map'].includes(v);
 const REF_VIEWS = v => ['bars','line','area','combo','waterfall'].includes(v);
 const TOPN_VIEWS = (Q, v) => ['bars','treemap','heat','scatter','line'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
 const SORT_VIEWS = (Q, v) => ['bars','treemap'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
@@ -1770,6 +1820,7 @@ function vizSpec(Q, viz, vz){
   if (REF_VIEWS(viz)) (vz.ref || []).filter(t => DViz.allowed('feature', 'ref_' + t, tool)).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
   const dims = Q.dims.slice(), x = dims.find(d => TIME_DIMS.includes(d)) || dims[0], other = dims.filter(d => d !== x);
   if (viz==='belief'){ S.x = 'month'; S.color = '__cut'; S.facet = dims.find(d => d!=='month') || null; return S; }
+  if (viz==='crosstab'){ S.heat = !!vz.heat; S.xtSort = vz.xtSort || null; if (vz.xtCols==='-') S.cols = []; else if (dims.includes(vz.xtCols)) S.cols = [vz.xtCols]; return S; }
   if (['bars','line','area','combo'].includes(viz) && dims.length){
     const lay = vz.layout || 'color';
     if (lay==='nest' && viz==='bars' && other.length){ S.x = [other[0], x]; S.color = other[1] || null; S.axisTitle = true; }
@@ -1800,6 +1851,8 @@ function drawViz(Q, viz, vz, o = {}){
 // thumbnails for the view picker: the real data, drawn small, so the choice is made by looking
 const GLYPH = {
   table:'<svg viewBox="0 0 64 40"><rect x="6" y="6" width="52" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 15h52M6 24h52M24 6v28" stroke="currentColor" stroke-width="1.2"/></svg>',
+  crosstab:'<svg viewBox="0 0 64 40"><rect x="6" y="5" width="52" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 12h52M20 5v30" stroke="currentColor" stroke-width="1.2"/><rect x="20" y="28" width="38" height="7" fill="currentColor" opacity=".25"/><rect x="48" y="12" width="10" height="23" fill="currentColor" opacity=".25"/></svg>',
+  map:'<svg viewBox="0 0 64 40"><path d="M8 9l18-3 22 4 8 9-6 14-22 2-16-6z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/><g fill="currentColor"><path d="M24 14l4 2.3v4.6L24 23l-4-2.1v-4.6z" opacity=".85"/><path d="M33 19l4 2.3v4.6L33 28l-4-2.1v-4.6z" opacity=".5"/><path d="M42 14l4 2.3v4.6L42 23l-4-2.1v-4.6z" opacity=".3"/></g></svg>',
   pie:'<svg viewBox="0 0 64 40"><circle cx="32" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="40 48" opacity=".9"/><circle cx="32" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="20 68" stroke-dashoffset="-42" opacity=".45"/></svg>',
   tree:'<svg viewBox="0 0 64 40"><rect x="6" y="5" width="14" height="30" rx="2" fill="currentColor" opacity=".85"/><rect x="24" y="5" width="14" height="18" rx="2" fill="currentColor" opacity=".6"/><rect x="24" y="25" width="14" height="10" rx="2" fill="currentColor" opacity=".6"/><rect x="42" y="5" width="14" height="9" rx="2" fill="currentColor" opacity=".4"/><rect x="42" y="16" width="14" height="7" rx="2" fill="currentColor" opacity=".4"/><rect x="42" y="25" width="14" height="10" rx="2" fill="currentColor" opacity=".4"/></svg>',
   sankey:'<svg viewBox="0 0 64 40"><path d="M10 10C32 10 32 26 54 26" stroke="currentColor" stroke-width="7" fill="none" opacity=".4"/><path d="M10 28C32 28 32 12 54 12" stroke="currentColor" stroke-width="4" fill="none" opacity=".4"/><rect x="6" y="5" width="4" height="28" fill="currentColor"/><rect x="54" y="8" width="4" height="24" fill="currentColor"/></svg>',
@@ -1841,14 +1894,16 @@ function renderViz(Q, Q2){
     ${multi && (vz.layout==='facet' || Q.dims.length>=3) ? `<label>Scale ${sel('scale', [['shared','Shared'], ['independent','Each panel']], vz.scale)}</label>` : ''}
     ${TOPN_VIEWS(Q, state.viz) ? `<label>Show ${sel('topN', [['0','All'], ['5','Top 5'], ['10','Top 10'], ['20','Top 20']], vz.topN||0)}</label>` : ''}
     ${['bars','line','combo'].includes(state.viz) ? `<button class="vchip${vz.labels?' on':''}" data-vzlabels aria-pressed="${!!vz.labels}" title="Write the values on the marks">Data labels</button>` : ''}
-    ${SORT_VIEWS(Q, state.viz) ? `<label>Sort ${sel('sort', [['','Natural'], ['desc','Largest first'], ['asc','Smallest first']], vz.sort)}</label>` : ''}` : '';
-  const expItems = [...(dvView ? [['csv','CSV','every cell with its state, held count, numerator and denominator'], ['svg','SVG','the picture, with the receipt as a footer'], ['png','PNG','the picture at 2.5×, with the receipt']] : []), ...(['graph','sankey','tree'].includes(state.viz) ? [['gexf','GEXF','opens in Gephi'], ['graphml','GraphML','opens in Cytoscape desktop or yEd']] : [])];
+    ${SORT_VIEWS(Q, state.viz) ? `<label>Sort ${sel('sort', [['','Natural'], ['desc','Largest first'], ['asc','Smallest first']], vz.sort)}</label>` : ''}` : state.viz==='crosstab' ? `
+    ${Q.dims.length ? `<label>Across ${sel('xtCols', [['','Automatic'], ...Q.dims.map(d => [d, FB[d].caption || FB[d].name]), ['-','Nothing (all on rows)']], vz.xtCols)}</label>` : ''}
+    <label>Shading ${sel('heat', [['','None'], ['1','Heat, per measure']], vz.heat)}</label><span class="small">Click a column header to sort.</span>` : '';
+  const expItems = [...(dvView ? [['csv','CSV','every cell with its state, held count, numerator and denominator'], ...(state.viz==='crosstab' ? [] : [['svg','SVG','the picture, with the receipt as a footer'], ['png','PNG','the picture at 2.5×, with the receipt']])] : []), ...(['graph','sankey','tree'].includes(state.viz) ? [['gexf','GEXF','opens in Gephi'], ['graphml','GraphML','opens in Cytoscape desktop or yEd']] : [])];
   const exp = expItems.length ? `<details class="vexp"><summary class="vchip" aria-label="Download this chart">Download ▾</summary><div class="vmenu" role="menu">${expItems.map(([k, l, d]) => `<button role="menuitem" data-vzexp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></details>` : '';
   const bw = state.viz==='belief' ? beliefWitness() : null;
-  $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView && okF('replay') ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button>` : ''}${dvView ? `<button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
+  $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView && okF('replay') ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button>` : ''}${dvView && state.viz!=='crosstab' ? `<button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
     (res.refused ? `<div class="vrefuse" role="note"><div class="ghostchart" aria-hidden="true">${GLYPH.table}</div><div><b>Refused, with a reason</b><p>${esc(res.refused)}</p>${vz.calc ? '<button class="chipbtn" data-vzcalcoff>Remove the calculation</button>' : ''}</div></div>` :
       `<div class="vchart">${res.html}</div>${state.viz==='belief' ? `<div class="vbelief">Each line is the same service months as the store knew them at one cutoff; the darkest is what we know now. Months still filling at a cutoff are dashed. <span class="kw ${bw.ok ? 'ok' : bw.ok===false ? 'bad' : ''}">${bw.ok ? '✓' : bw.ok===false ? '✗' : '·'} Kernel check: ${esc(bw.text)}</span> Definitions are read as current at every cutoff (until K6).</div>` : ''}${dvView && state.vzTable ? `<div class="vtable">${res.table}</div>` : ''}<div class="small vfoot">${Q.synthetic ? '<b>SYNTHETIC</b> · ' : ''}<span class="vinfo" tabindex="0" aria-label="About this chart: checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.">ⓘ<span class="vtip">Checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.</span></span></div>`);
-  if (!res.refused && dvView) DViz.wire($('#vizbox .vchart'), res, {onDrill: vizDrill, lab: v => v});
+  if (!res.refused && dvView) DViz.wire($('#vizbox .vchart'), res, {onDrill: vizDrill, lab: v => v, onSort: s => { state.vz.xtSort = s; }});
   $$('#vizbox .s3d').forEach(s3dLayout);
   if (state.viz==='graph') cyMount($('#vizbox .cyhost'));
 }
@@ -1862,7 +1917,7 @@ function chartTitle(){ const v = state.vals.map(x => FB[x] ? (FB[x].caption || F
 function receiptLines(){
   const P = window.__lastPlan || {served_by:{}}, Q = window.__lastQ || {held:[]};
   return [chartTitle(), `Served by ${P.served_by.surface || ''} · ${P.served_by.tier || ''} · as of ${state.cutoff} · data rev ${DATA_REV} · definition rev ${DEF_REV}${state.keyset.length ? ' · key set ' + ksText() : ''}`,
-    `${Q.held.length ? Q.held.length + ' held chain(s) kept out of totals; affected cells are marked partial.' : 'No held chains in scope.'} Checked by Studio's browser planner (K1 pending). DERPYBase Studio, draft; invented data.`];
+    `${heldLine(Q, Q.held.length)} Checked by Studio's browser planner (K1 pending). DERPYBase Studio, draft; invented data.`];
 }
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -2090,6 +2145,8 @@ function hideTip(){ clearTimeout(TIP.t); setTimeout(() => { if (!TIP.over) $('#t
 // ------------------------------------------------------------ drill: the rows behind any number
 function drill(k, m){
   const Q = window.__lastQ; if (!Q || Q.synthetic){ toast('Synthetic values have no rows behind them'); return; }
+  const rd = restrictedDrill(Q);
+  if (rd){ $('#wiki').innerHTML = `<div class="wiki drill" data-drill-refused><div class="small">The rows behind this number</div><h2>${esc(FB[m] ? FB[m].name : m)}</h2><div class="sub">${Q.dims.map(d => `${esc(FB[d].name)} = <b>${FB[d].sensitivity==='restricted' ? '•••' : '…'}</b>`).join(' · ')}</div><div class="ctx caveat">Refused: ${esc(rd)}. The rows behind any area would name its members; the Crosstab and the Map show it only as aggregates with small cells suppressed.</div></div>`; toast(rd); return; }
   const kv = k==='__tot' ? null : JSON.parse(k);
   const bases = MEAS[m].ratio ? MEAS[m].ratio : (MEAS[m].bases || [m]);
   const facts = [...new Set(bases.map(b => MEAS[b].fact))];
@@ -2136,16 +2193,16 @@ function tileBody(spec){
     let res = null;
     if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260, tile: true}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
     else {
-      const meas = Q.meas;
-      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
+      const meas = Q.meas, rx = d => FB[d] && FB[d].sensitivity==='restricted', S = supOf(Q);
+      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>rx(Q.dims[i]) ? '<td>•••</td>' : `<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>{ const sc = supCell(Q, r.k); return `<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':sc?supHTML(Q, sc):cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`; }).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}${S ? `<div class="small" data-sup-note>${esc(S.dims.map(d => FB[d].name).join(', '))} is restricted: labels are masked${S.info.primary ? `, ${S.info.primary} cell${S.info.primary === 1 ? '' : 's'} with fewer than ${S.k} members ${S.info.primary === 1 ? 'is' : 'are'} suppressed` : ''}, and no cell can be drilled.</div>` : ''}`;
     }
-    const held = Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
+    const held = Q.heldWithheld ? ` · ⏸ held count withheld (${Q.heldWithheld})` : Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
     return {body, res, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
   });
 }
 function renderDash(){
   const F = state.dashFocus;
-  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px">A starter dashboard: the four tiles the AI builds for <b>“Cost and care network across both layers”</b>. Hover a field on the left to see which tiles it feeds, press ▶ Replay on a tile to watch it being built, or × to clear it and build your own.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
+  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px"><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These four tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
   const used = [...new Set(state.dash.flatMap(specLayers))]; clearLinks();
   $('#dashlayers').innerHTML = used.length > 1 ? `<div class="layerlegend"><b>This dashboard draws on two semantic layers</b>${Object.entries(LAYERS).map(([k,L]) => `<span><span class="lyr" style="background:${L.col}"></span>${esc(L.name)} <span class="small">(${esc(L.note)}; owner: ${esc(L.owner)})</span></span>`).join('')}<span><span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>ring = a key both layers share (Payer, Month)</span><span><span class="lyr both" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>stripes = a field or tile that combines both</span><span class="small">Hover a field on the left to see every tile it feeds.</span></div>` : '';
   const tileRes = [];
@@ -3144,6 +3201,7 @@ function init(){
       if (k==='swap'){ state.vals = state.vals.map(v => v===a ? b : v); }
       if (k==='rm'){ state[a] = state[a].filter(x => x!==b); }
       if (k==='add'){ addToCanvas(a); return; }
+      if (k==='viz'){ state.viz = a; }
       renderAll(); return; }
     const ch = e.target.closest('.chip'); if (ch){ state.sel = ch.dataset.id; renderTree(); renderWiki(); openDrawer(true); return; }
     const hl = e.target.closest('[data-hold]'); if (hl){ alertless(hl.dataset.hold); }
@@ -3311,7 +3369,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip','flows'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }
@@ -3356,14 +3414,19 @@ function seedDash(){
   Object.assign(state, keep);
   $('#dashn').textContent = state.dash.length;
 }
+const LANDING_HASH = location.hash; // read before init() writes the tab into it
 init();
 seedDash();
 try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
 $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
-if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
+if (/^#(map|dash|studio|bar|trip|flow|flows)$/.test(location.hash)) switchTab(location.hash.slice(1));
+// A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
+else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
 </script>
 <script>/*SNAPJS*/</script>
+<script>/*DASHJS*/</script>
+<script>/*FLOWJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

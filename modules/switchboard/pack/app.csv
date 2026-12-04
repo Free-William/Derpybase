@@ -9,3 +9,5 @@ quota_start_kb,10240
 quota_year_kb,102400
 play_goal,0.5
 play_window_days,7
+play_floor,0.10
+escalate_minutes,60

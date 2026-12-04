@@ -54,27 +54,34 @@ def night(path):
 
     # Work, distributed across the two boxes
     rerun = sb.post_work(bus, "will", "Windows rerun of the kernel's durability suite (v0.3.3)", "box:beast",
-                         "community:workshop", written_at=at(18))
+                         "community:workshop", written_at=at(18), tier="premium")
     review = sb.post_work(bus, "will", "Review the snap kit (PR 54) from a fresh context", "any",
-                          "community:lantern", written_at=at(19))
+                          "community:lantern", written_at=at(19), tier="premium")
     stage = sb.post_work(bus, "steward", "Stage A three-way comparison receipt", "box:sandbox",
-                         "community:hearth", written_at=at(20))
+                         "community:hearth", written_at=at(20), tier="premium")
     blind = sb.post_work(bus, "will", "Blind read of the README's claims against STATUS", "any",
-                         "community:green", written_at=at(21))
+                         "community:green", written_at=at(21), est_tokens=40000)   # local-first: the residents get first look
     paint = sb.post_work(bus, "argon", "Paint each home's symbol for its Self page", "any", "community:kite",
-                         written_at=at(22), mode="play")
+                         written_at=at(22), mode="play", tier="premium")
+    index = sb.post_work(bus, "will", "Index the riddle book by answer", "box:beast", "community:green",
+                         written_at=at(23), tier="local", est_tokens=12000)
 
     sb.change(bus, "steward", rerun, sb.ACTIONS["claim"]("member:steward", None), written_at=at(24))   # wrong box
     sb.change(bus, "beast-claude", rerun, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=at(25))
     sb.change(bus, "codex", review, sb.ACTIONS["claim"]("member:codex", None), written_at=at(26))
     sb.change(bus, "cloud", review, sb.ACTIONS["claim"]("member:cloud", None), written_at=at(26.5))   # lost race
     sb.change(bus, "steward", stage, sb.ACTIONS["claim"]("member:steward", None), written_at=at(27))
+    sb.change(bus, "codex", blind, sb.ACTIONS["claim"]("member:codex", None), written_at=at(27.5))   # held: local first
     sb.change(bus, "residents", blind, sb.ACTIONS["claim"]("member:residents", None), written_at=at(28))
+    sb.change(bus, "residents", index, sb.ACTIONS["claim"]("member:residents", None), written_at=at(28.5))
     sb.change(bus, "argon", paint, sb.ACTIONS["claim"]("member:argon", None), written_at=at(29))
 
     for who, w, m in (("beast-claude", rerun, 31), ("codex", review, 32), ("steward", stage, 33),
                       ("residents", blind, 34), ("argon", paint, 35)):
         sb.change(bus, who, w, [("status", "running")], written_at=at(m))
+    sb.change(bus, "residents", index, [("status", "running"), ("result", "Indexed 59 riddles by answer; 3 share one."),
+                                        ("status", "done")][1:], written_at=at(36))
+    sb.change(bus, "codex", index, sb.ACTIONS["check"]("member:codex", Args(verdict="agrees")), written_at=at(37))
 
     # memories, each in its owner's own store
     sb.remember(bus, "steward", "stage-a-route", "The three submissions reached the sandbox through the owner "
@@ -84,6 +91,11 @@ def night(path):
                 "C:/drivers.", "reference", "Desktop tool habits on BEAST", written_at=at(38))
     sb.remember(bus, "codex", "receipts", "Hash the raw download, never a rendered read.", "feedback",
                 "How to make a receipt", "mem:steward/stage-a-route", written_at=at(39))
+    sb.remember(bus, "argon", "crooked-captions", "Captions that say one thing while the chart shows another. "
+                "Every gallery card, one at a time, until none do.", "itch", "Captions that don't match their chart",
+                written_at=at(40))
+    sb.log_time(bus, "argon", 35, "play", about="mem:argon/crooked-captions", note="fixed three gallery captions",
+                written_at=at(41))
 
     # time, work and play
     for who, mode, mins, m in (("beast-claude", "work", 90, 60), ("beast-claude", "play", 20, 62),

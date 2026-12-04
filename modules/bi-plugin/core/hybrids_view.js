@@ -13,7 +13,9 @@
     const doc = host.ownerDocument, R = root.DerpyRecipeRows, HK = root.HK, HY = root.HYBRIDS || [];
     host.replaceChildren();
     const box = el(doc, 'div', 'hy-root'); host.appendChild(box);
-    const cards = R.cards(HY), card = cards.find(c => c.id === pick) || cards[0];
+    const FR = root.DerpyFlowRows, FC = root.FlowCore, FV = root.FlowView;
+    const flows = FR && FC && FV ? FR.CARDS.map(c => Object.assign({prompt: 'Follow each member from one care setting to the next.', flow: true}, c)) : [];
+    const cards = R.cards(HY).concat(flows), card = cards.find(c => c.id === pick) || cards[0];
     if (!card) { box.appendChild(el(doc, 'div', 'hy-refused', 'No hybrid cards are in this build.')); return {card: null}; }
     const bar = el(doc, 'div', 'hy-bar'); box.appendChild(bar);
     if (o.picker !== false) {
@@ -24,6 +26,7 @@
     } else bar.appendChild(el(doc, 'b', null, card.title));
     bar.appendChild(el(doc, 'span', 'hy-prompt', card.prompt));
     const roles = R.match(rows.length ? Object.keys(rows[0]) : [], given);
+    if (card.flow) return V.flow(box, rows, roles, card, o);
     const out = R.toKitData(rows, roles, {source: o.source});
     out.notes = (o.extraNotes || []).concat(out.notes);
     if (out.notes.length) { const n = el(doc, 'div', 'hy-notes'); out.notes.forEach(t => n.appendChild(el(doc, 'div', null, t))); box.appendChild(n); }
@@ -34,6 +37,25 @@
     try { entry.render(draw, K); }
     catch (e) { draw.replaceChildren(el(doc, 'div', 'hy-refused', `${card.title} could not draw these rows: ${e && e.message || e}`)); return {card, roles, error: String(e), notes: out.notes, K}; }
     return {card, roles, notes: out.notes, K, rows: out.data.rows.length};
+  };
+
+  // a Flows view: the host's rows reshaped to the Flows tab's claim grain, drawn by the Flows tab's own FlowView.
+  // A pick (a node, a band, a dot) comes back as the members it means, for the host's selection.
+  V.flow = function (box, rows, roles, card, o) {
+    const doc = box.ownerDocument, FR = root.DerpyFlowRows, FC = root.FlowCore, FV = root.FlowView;
+    const out = FR.toFlowRows(rows, roles), notes = (o.extraNotes || []).concat(out.notes);
+    const nbox = () => { const n = el(doc, 'div', 'hy-notes'); notes.forEach(t => n.appendChild(el(doc, 'div', null, t))); return n; };
+    if (out.refused) { if (notes.length) box.appendChild(nbox()); box.appendChild(el(doc, 'div', 'hy-refused', out.refused)); return {card, roles, refused: out.refused, notes}; }
+    const N = FR.nodeRows(FC, out.attr, out.rows);
+    if (!N.preset) notes.push(`Nodes are one per ${out.attr.replace('_', ' ')} value, laid out left to right${N.dropped ? `; ${N.dropped} more value(s) beyond 12 are left out` : ''}.`);
+    if (notes.length) box.appendChild(nbox());
+    const draw = el(doc, 'div', 'hy-draw'); box.appendChild(draw);
+    const board = FR.board(FC, card, out.attr === 'specialty' ? 'n_specialty' : 'n_setting');
+    const payers = {};
+    [...new Set(out.rows.map(r => r.payer))].forEach((p, i) => { payers[p] = {name: p, color: ['#0072B2', '#009E73', '#D08C00', '#CC79A7', '#56B4E9', '#8f8f9c'][i % 6]}; });
+    const res = FV.draw(draw, out.rows, N.nodes, board, {width: draw.clientWidth || 640, height: draw.clientHeight || 360, T: o.T, payers,
+      onPick: p => o.onSelect && o.onSelect(p)});
+    return {card, roles, notes, flow: res, rows: out.rows.length, board};
   };
 
   root.DerpyHybridsView = V;

@@ -630,6 +630,7 @@ body.lens-custom #encs{display:flex}
 /*SNAPCSS*/
 /*DASHCSS*/
 /*FLOWCSS*/
+/*HYBCSS*/
 </style>
 </head>
 <body>
@@ -642,6 +643,7 @@ body.lens-custom #encs{display:flex}
     <button data-tab="map">Model map</button>
     <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
     <button data-tab="flows" title="Flow charts built from nodes: edit the nodes, snap on fields, and the same rows become a map, bubbles, a network, a Sankey, an alluvial chart or moving dots">Flows</button>
+    <button data-tab="hybrids" title="Network and chart hybrids: pick a form, change its pieces or describe it, and the pieces snap in">Hybrids</button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
@@ -802,6 +804,7 @@ body.lens-custom #encs{display:flex}
     <div class="view" id="v-trip"><div class="barpage trip" id="trip"></div></div>
     <div class="view" id="v-flow"><div id="flowmount"></div></div>
     <div class="view" id="v-flows"><div id="flowsmount"></div></div>
+    <div class="view" id="v-hybrids"><div id="hybmount"></div></div>
   </section>
 
   <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
@@ -2466,6 +2469,7 @@ function barsWord(t){
   return ratio.length ? `grouped bars, side by side: ${ratio.map(m => FB[m].name).join(' and ')} ${ratio.length > 1 ? 'are ratios' : 'is a ratio'}, and a ratio's parts don't add up to the whole` : 'stacked bars';
 }
 function agentPlan(ask){
+  { const R = window.PLANROUTES && PLANROUTES.route(ask); if (R) return R; }   // plan/routes.js: crosstab, map, KPI, heat, box, hist, hybrids; otherwise fall through
   const q = ask.toLowerCase(), plan = {title:'', tiles:[]};
   const W = agentWords(ask);
   const showcase = (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) || (/sankey|flow/.test(q) && /time|year|month|over/.test(q));
@@ -3316,7 +3320,7 @@ function renderTrip(){
 }
 
 // ------------------------------------------------------------ events
-function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip' || t==='flow'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
+function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip' || t==='flow' || t==='hybrids'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
 // ------------------------------------------------------------ flex: patient journeys, a DotFlow viz (DRAFT, synthetic data)
 // The engine (journeys/dotflow.js), its healthcare config (journeys/triage.js) and the data are embedded by embed.py.
 let FLOWV = null;
@@ -3335,6 +3339,7 @@ function renderAll(){
   if (state.tab==='dash') renderDash();
   if (state.tab==='trip') renderTrip();
   if (state.tab==='flow') renderFlow();
+  if (state.tab==='hybrids' && window.HYBTAB) HYBTAB.mount();
 }
 function init(){
   $('#cutoff').innerHTML = Object.values(M.cutoffs).map(c => `<option value="${c.cutoff_id}"${c.cutoff_id===state.cutoff?' selected':''}>${c.cutoff_id} · ${c.as_of_utc.slice(0,10)}</option>`).join('');
@@ -3538,7 +3543,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip','flows'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip','flows','hybrids'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }
@@ -3589,13 +3594,15 @@ seedDash();
 try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
 $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
-if (/^#(map|dash|studio|bar|trip|flow|flows)$/.test(location.hash)) switchTab(location.hash.slice(1));
+if (/^#(map|dash|studio|bar|trip|flow|flows|hybrids)$/.test(location.hash)) switchTab(location.hash.slice(1));
 // A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
 else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
 </script>
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>
 <script>/*FLOWJS*/</script>
+<script>/*HYBJS*/</script>
+<script>/*ROUTESJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

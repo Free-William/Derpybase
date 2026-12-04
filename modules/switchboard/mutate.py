@@ -23,7 +23,7 @@ M = [
     (S, '                if not seen or at - parse_time(seen) > stale:', '                if True:'),
     (S, '            return "you claim only for yourself"', '            return None'),
     (S, '        if attr == "verdict" and new.get("checker", cur.get("checker")) != me:', '        if False:'),
-    (S, '        if attr in ("result", "receipt", "blocked_on") and new.get("owner", cur.get("owner")) != me:', '        if False:'),
+    (S, '        if attr in ("result", "receipt", "blocked_on", "outcome") and new.get("owner", cur.get("owner")) != me:', '        if False:'),
     (S, '            if not belongs(mine, value, ents):', '            if False:'),
     (S, '        if not belongs(mine, "community:" + home, ents):', '        if False:'),
     (S, '    return community in (member.get("guilds") or "").split("|")', '    return True'),

@@ -28,16 +28,22 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const valLab = (d, v) => lab(d, v);
 
 // ------------------------------------------------------------------ slicer model
-DS.valuesOf = function(d){
-  const key = state.cutoff + '|' + d; if (DS.valuesOf.cache[key]) return DS.valuesOf.cache[key];
-  const s = new Set();
-  for (const f of Object.keys(DIM[d])) for (const r of factRows(f)){ const v = DIM[d][f][1](r); if (v != null) s.add(String(v)); }
+// The values of a dimension at one knowledge cutoff, or with none given, at every cutoff the dashboard's tiles use.
+const dashCuts = () => { const c = [...new Set(state.dash.map(t => t.cutoff).filter(Boolean))]; return c.length ? c : [state.cutoff]; };
+DS.valuesOf = function(d, cut){
+  const cuts = cut ? [cut] : dashCuts(), key = cuts.join(',') + '|' + d; if (DS.valuesOf.cache[key]) return DS.valuesOf.cache[key];
+  const s = new Set(), save = state.cutoff;
+  try { for (const c of cuts){ state.cutoff = c; for (const f of Object.keys(DIM[d])) for (const r of factRows(f)){ const v = DIM[d][f][1](r); if (v != null) s.add(String(v)); } } }
+  finally { state.cutoff = save; }
   const out = [...s].sort((a, b) => RANGE.includes(d) ? a.localeCompare(b) : valLab(d, a).localeCompare(valLab(d, b), 'en', {numeric: true}));
   return DS.valuesOf.cache[key] = out;
 };
 DS.valuesOf.cache = {};
 const isRange = s => RANGE.includes(s.dim);
-DS.active = s => isRange(s) ? (() => { const v = DS.valuesOf(s.dim); return !!(s.lo && s.hi) && (s.lo > v[0] || s.hi < v[v.length - 1]); })() : !!(s.values && s.values.length);
+// Whether a slicer narrows anything at a tile's own cutoff (a range covering every month that cutoff has filters
+// nothing). With no cutoff given: at any cutoff the dashboard's tiles use.
+DS.activeAt = (s, cut) => isRange(s) ? (() => { const v = DS.valuesOf(s.dim, cut); return !!(s.lo && s.hi) && v.length > 0 && (s.lo > v[0] || s.hi < v[v.length - 1]); })() : !!(s.values && s.values.length);
+DS.active = (s, cut) => cut ? DS.activeAt(s, cut) : dashCuts().some(c => DS.activeAt(s, c));
 DS.pass = (s, v) => isRange(s) ? String(v) >= s.lo && String(v) <= s.hi : s.values.includes(String(v));
 DS.find = d => state.slicers.find(s => s.dim === d);
 DS.text = s => {
@@ -47,23 +53,30 @@ DS.text = s => {
 };
 // One FILT entry per slicer dimension, exactly like a predefined filter: it applies to the facts the dimension reaches.
 const fid = d => 'dsl:' + d;
-OFFER.forEach(d => { FILT[fid(d)] = {applies: Object.keys(DIM[d]), slicer: d, test: (fact, r) => { const s = DS.find(d); return !s || !DS.active(s) || DS.pass(s, DIM[d][fact][1](r)); }}; });
+OFFER.forEach(d => { FILT[fid(d)] = {applies: Object.keys(DIM[d]), slicer: d, test: (fact, r) => { const s = DS.find(d); return !s || !DS.active(s, state.cutoff) || DS.pass(s, DIM[d][fact][1](r)); }}; });
 
 // Which facts a tile reads, and whether a dimension reaches all of them.
 DS.factsOf = spec => [...new Set(spec.vals.filter(v => MEAS[v] && !['deprecated', 'not_built'].includes((FB[v] || {}).status)).flatMap(factsOf))];
 DS.reach = (spec, d) => { const facts = DS.factsOf(spec), miss = facts.filter(f => !DIM[d][f]);
-  return {ok: facts.length > 0 && !miss.length, miss, heldMiss: facts.includes('claim_event') && !DIM[d].claim_held}; };
-// What the dashboard does to one tile: the slicers it honours, the ones it can't, and the cross-filter.
+  return {ok: facts.length > 0 && !miss.length, miss, none: !facts.length, heldMiss: facts.includes('claim_event') && !DIM[d].claim_held}; };
+// Why a tile isn't filtered by a slicer, in words
+const notWhy = x => x.none ? 'it has no measure to filter' : `${and(x.miss.map(f => ENT[f]))} don’t carry it`;
+// What the dashboard does to one tile: the slicers it honours, the ones it can't, and the cross-filter. A tile is
+// either fully filtered or untouched:
+//  - a slicer that reaches the settled claims but not the held chains (Plan, Age band, Sex) filters the claims, and the
+//    tile's held count and partial flags are not shown (P.held), because they would be counts of every plan's chains;
+//  - a tile that reads intake rows, which carry no member key, isn't cross-filtered at all (P.cfMiss), as a slicer
+//    that misses one of a tile's facts isn't applied.
 DS.plan = function(spec){
-  const out = {filters: [], on: [], notOn: [], held: [], cf: null, src: false, cfMiss: []};
-  for (const s of state.slicers){ if (!DS.active(s)) continue;
+  const out = {filters: [], on: [], notOn: [], held: [], cf: null, src: false, cfMiss: []}, cut = spec.cutoff || state.cutoff;
+  for (const s of state.slicers){ if (!DS.active(s, cut)) continue;
     const r = DS.reach(spec, s.dim);
     if (r.ok){ out.filters.push(fid(s.dim)); out.on.push(s.dim); if (r.heldMiss) out.held.push(s.dim); }
-    else out.notOn.push({dim: s.dim, miss: r.miss}); }
+    else out.notOn.push({dim: s.dim, miss: r.miss, none: r.none}); }
   const F = state.dashFocus;
   if (F){ const values = F.values || [F.value];
     if (F.src != null && spec.id === F.src) out.src = true;
-    else { out.cf = {attr: F.attr, values}; out.cfMiss = DS.factsOf(spec).filter(f => f === 'intake'); } }
+    else { out.cfMiss = DS.factsOf(spec).filter(f => f === 'intake'); if (!out.cfMiss.length) out.cf = {attr: F.attr, values}; } }
   return out;
 };
 
@@ -97,6 +110,9 @@ runQuery = function(){
   if (P && P.on.length) Q.steps.splice(1, 0, `Dashboard slicer${P.on.length > 1 ? 's' : ''}: ${P.on.map(sliceText).join('; ')}, applied to every fact the dimension reaches`);
   if (P) DS.lastQ = Q;
   if (P && P.cf) Q.steps.splice(1, 0, `Dashboard cross-filter: members with ${nameOf(P.cf.attr)} = ${P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or ')}`);
+  // held chains don't carry the slicer's dimension: their count and the partial flags would describe every plan's chains
+  if (P && P.held.length){ Q.heldWithheld = `held chains don’t carry ${and(P.held.map(nameOf))}`; Q.heldBy = {};
+    const i = Q.steps.findIndex(x => /^Holds: /.test(x)); if (i >= 0) Q.steps[i] = `Holds: held chains excluded from totals (F-A4); their count and partial flags are not shown, because ${Q.heldWithheld}`; }
   return Q;
 };
 // A tile the dashboard's filters leave with no rows says so. It is never drawn as an empty shape or an "All · 0" block.
@@ -112,9 +128,9 @@ tileBody = function(spec){
 const baseReceipt = receiptHTML;
 receiptHTML = function(){
   const h = baseReceipt.apply(this, arguments), P = DS.now; if (!P) return h;
-  const rows = [...P.on.map(d => `${esc(sliceText(d))}${P.held.includes(d) ? ' <span class="small">(held chains don’t carry it, so the held count is not filtered)</span>' : ''}`),
-    ...P.notOn.map(x => `<span class="dsl-no">not filtered by ${esc(nameOf(x.dim))}</span>: ${esc(and(x.miss.map(f => ENT[f])))} don’t carry it`),
-    P.cf ? `cross-filter: members with ${esc(nameOf(P.cf.attr))} = ${esc(P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or '))}` : '', P.src ? 'source of the cross-filter: keeps every mark, highlights the pick' : ''].filter(Boolean);
+  const rows = [...P.on.map(d => `${esc(sliceText(d))}${P.held.includes(d) ? ' <span class="small">(held chains don’t carry it, so the held count and partial flags are not shown)</span>' : ''}`),
+    ...P.notOn.map(x => `<span class="dsl-no">not filtered by ${esc(nameOf(x.dim))}</span>: ${esc(notWhy(x))}`),
+    P.cf ? `cross-filter: members with ${esc(nameOf(P.cf.attr))} = ${esc(P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or '))}` : '', P.cfMiss.length ? '<span class="dsl-no">not cross-filtered</span>: intake rows carry no member key, so no part of this tile is' : '', P.src ? 'source of the cross-filter: keeps every mark, highlights the pick' : ''].filter(Boolean);
   return rows.length ? h.replace('</dl>', `<dt>Dashboard</dt><dd>${rows.join('<br>')}</dd></dl>`) : h;
 };
 
@@ -173,11 +189,11 @@ function host(){
 function badgesHTML(spec){
   const P = DS.plan(spec), b = [];
   if (P.on.length) b.push(`<span class="dsl-badge yes" title="${esc(P.on.map(sliceText).join('; '))}">Filtered by ${esc(P.on.map(nameOf).join(' · '))}</span>`);
-  P.notOn.forEach(x => b.push(`<span class="dsl-badge no" data-dslnot="${x.dim}" title="This tile's numbers are unchanged: ${esc(and(x.miss.map(f => ENT[f])))} have no ${esc(nameOf(x.dim).toLowerCase())}, so filtering would change one side of the tile and not the other.">⊘ Not filtered by ${esc(nameOf(x.dim))}: ${esc(and(x.miss.map(f => ENT[f])))} don’t carry it</span>`));
-  P.held.forEach(d => b.push(`<span class="dsl-badge part" title="Held chains have no ${esc(nameOf(d).toLowerCase())}">⏸ held count not filtered by ${esc(nameOf(d))}</span>`));
+  P.notOn.forEach(x => b.push(`<span class="dsl-badge no" data-dslnot="${x.dim}" title="${x.none ? 'This tile has no measure a slicer could filter, so it is unchanged.' : `This tile's numbers are unchanged: ${esc(and(x.miss.map(f => ENT[f])))} have no ${esc(nameOf(x.dim).toLowerCase())}, so filtering would change one side of the tile and not the other.`}">⊘ Not filtered by ${esc(nameOf(x.dim))}: ${esc(notWhy(x))}</span>`));
+  if (P.held.length) b.push(`<span class="dsl-badge part" data-dslheld title="The settled claims are filtered. Held chains have no ${esc(and(P.held.map(d => nameOf(d).toLowerCase())))}, so their count and the partial flags are not shown rather than shown unfiltered.">⏸ held count not shown: held chains don’t carry ${esc(and(P.held.map(nameOf)))}</span>`);
   if (P.src) b.push(`<span class="dsl-badge src">Selecting ${esc(nameOf(state.dashFocus.attr))}: highlights, doesn’t filter itself</span>`);
   if (P.cf) b.push(`<span class="dsl-badge cf">Cross-filtered: ${esc(nameOf(P.cf.attr))} = ${esc(P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or '))}</span>`);
-  if (P.cf && P.cfMiss.length) b.push(`<span class="dsl-badge no" data-dslnot="cf">⊘ Intake rows aren’t cross-filtered: they carry no member key</span>`);
+  if (P.cfMiss.length) b.push(`<span class="dsl-badge no" data-dslnot="cf" title="The tile keeps every row: cross-filtering its other measures and not its intake rows would filter it halfway.">⊘ Intake rows aren’t cross-filtered: they carry no member key, so this tile isn’t cross-filtered</span>`);
   return b.length ? `<div class="dsl-badges">${b.join('')}</div>` : '';
 }
 function highlight(){

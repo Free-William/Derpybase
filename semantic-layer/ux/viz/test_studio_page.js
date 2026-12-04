@@ -15,7 +15,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 1000}});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
+  await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
   const set = (o) => p.evaluate(o => { Object.assign(state, o); state.vz = Object.assign({calc: '', ref: [], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared'}, o.vz || {}); renderBuild(); return {viz: state.viz, refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', svg: !!document.querySelector('#vizbox svg.dv-svg, #vizbox .cyhost, #vizbox .dv-kpis, #vizbox svg, #vizbox table[role="grid"]')}; }, o);
 
   // 1. every view, on several questions: it draws, or the picker greys it with a reason; nothing throws

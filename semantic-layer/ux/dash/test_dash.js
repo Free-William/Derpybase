@@ -216,6 +216,41 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.evaluate(() => DASH.removeSlicer('payer'));
   check('known-bad: removing the slicer changes the tiles', (await p.evaluate(() => document.querySelector('#tiles').textContent)) !== seedBefore);
 
+  // 8. a tile is either fully filtered or untouched
+  // 8a. a slicer that reaches the claims but not the held chains (Plan): the held count and partial flags are not shown
+  await reset();
+  const heldOf = i => p.evaluate(i => { const el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); return {meta: el.querySelector('.meta').textContent, part: el.querySelectorAll('.stpart').length,
+    badge: [...el.querySelectorAll('.dsl-badge.part')].map(x => x.textContent), receipt: tileBody(state.dash[i]).receipt}; }, i);
+  const h0 = await heldOf(1);
+  await p.evaluate(() => DASH.addSlicer('plan', {values: ['ABD']}));
+  const hPlan = await heldOf(1), tPlan = await table(1);
+  check('Plan slicer: the claims tile is filtered', !same(tPlan, base1), tPlan);
+  check('Plan slicer: the tile shows no held count and no partial flag, and says why', !/⏸ ?\d+ held/.test(hPlan.meta) && hPlan.part === 0 && hPlan.badge.some(t => /held count not shown: held chains don’t carry Plan/.test(t)) && /held count withheld/.test(hPlan.meta) && !/\d+ held chain/.test(hPlan.receipt), hPlan);
+  check('known-bad: unsliced, the same tile shows its held count and partial flags', /⏸ \d+ held/.test(h0.meta) && h0.part > 0, h0);
+  await p.evaluate(() => { state.slicers = []; DASH.addSlicer('payer', {values: ['HW']}); });
+  const hPay = await heldOf(1);
+  check('known-bad: a slicer that reaches the held chains (Payer) keeps the filtered held count', /⏸ \d+ held/.test(hPay.meta) && !hPay.badge.length, hPay);
+  // 8b. a tile that reads intake rows isn't cross-filtered at all, not on its other measures either
+  await p.evaluate(() => { state.slicers = []; state.dash.push(Object.assign(JSON.parse(JSON.stringify(state.dash[1])), {title: 'T8 paid and raw paid by year', rows: ['year'], vals: ['paid', 'raw_paid'], viz: 'table', id: 1008})); renderDash(); });
+  const mixed0 = await table(8);
+  await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]');
+  const mixed = await table(8), mb = await badges(8), mPlan = await p.evaluate(() => DASH.plan(state.dash[8]));
+  check('cross-filter: a tile with paid and raw paid keeps every number (it reads intake rows)', same(mixed, mixed0) && mPlan.cf === null, {mixed, mixed0});
+  check('cross-filter: and its badge says intake rows aren’t cross-filtered, so the tile isn’t', mb.some(x => x.cls === 'no' && /Intake rows aren’t cross-filtered: they carry no member key, so this tile isn’t cross-filtered/.test(x.text)) && !mb.some(x => x.cls === 'cf'), mb);
+  check('known-bad: a tile without intake rows is cross-filtered', !same(await table(0), base0));
+  await p.keyboard.press('Escape');
+  // 8c. a tile with no usable measure: the badge says so instead of an empty list
+  await p.evaluate(() => { state.dash.push(Object.assign(JSON.parse(JSON.stringify(state.dash[1])), {title: 'T9 payers, no measure', rows: ['payer'], vals: [], viz: 'table', id: 1009})); DASH.addSlicer('specialty', {values: ['Family medicine']}); });
+  const nb = await badges(9), nb0 = await badges(0);
+  check('a tile with no measure says it has nothing to filter, not “: don’t carry it”', nb.some(x => x.cls === 'no' && /Not filtered by Specialty: it has no measure to filter/.test(x.text)) && !nb.some(x => /:\s+don’t carry it/.test(x.text)), nb);
+  check('known-bad: a tile with a measure the slicer misses names its facts', nb0.some(x => /member months don’t carry it/.test(x.text)), nb0);
+  // 8d. a slicer is active by the tile's own cutoff: a range over every month a 2024 tile knows filters nothing there
+  await reset();
+  await p.evaluate(() => { state.dash[0].cutoff = 'CUT-2024-YE'; state.dash[1].cutoff = 'CUT-FINAL'; DASH.addSlicer('month', {lo: '2024-01', hi: '2024-12'}); });
+  const cb0 = await badges(0), cb1 = await badges(1);
+  check('Month 2024-01 to 2024-12 leaves a CUT-2024-YE tile untouched: no “Filtered by” badge', !cb0.some(x => x.cls === 'yes'), cb0);
+  check('known-bad: the same range filters a CUT-FINAL tile', cb1.some(x => x.cls === 'yes' && /Month/.test(x.text)), cb1);
+
   check('no page errors', errs.length === 0, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} dashboard checks passed`);

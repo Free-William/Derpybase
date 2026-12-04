@@ -27,6 +27,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # build_site.py checks the evidence was measured on what ships
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

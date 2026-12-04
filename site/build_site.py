@@ -59,17 +59,17 @@ def level_cell(level, note):
 
 def native_table(data):
     N, labs = data["N"], dict(LABELS, **{k: v for k, v in data.get("labels", {}).items() if k not in LABELS})
-    rows = ['<table><thead><tr><th scope="col">What</th><th scope="col">Tableau</th><th scope="col">Power BI</th>'
-            '<th scope="col">Studio</th></tr></thead><tbody>']
+    rows = ['<table><thead><tr><th scope="col">What Studio draws</th><th scope="col">Tableau</th><th scope="col">Power BI</th>'
+            '</tr></thead><tbody>']
     for g, gname in GROUPS:
         entries = N.get(g, {})
         if not entries:
             continue
-        rows.append(f'<tr class="grp"><td colspan="4">{gname} ({len(entries)})</td></tr>')
+        rows.append(f'<tr class="grp"><td colspan="3">{gname} ({len(entries)})</td></tr>')
         for k, e in entries.items():
             note = e.get("note") or {}
             rows.append(f'<tr><td>{html.escape(labs.get(k, k))}</td>{level_cell(e.get("tableau"), note.get("tableau", ""))}'
-                        f'{level_cell(e.get("powerbi"), note.get("powerbi", ""))}<td class="lv lv-native">yes</td></tr>')
+                        f'{level_cell(e.get("powerbi"), note.get("powerbi", ""))}</tr>')
     rows.append("</tbody></table>")
     return "\n".join(rows)
 
@@ -77,7 +77,7 @@ def native_table(data):
 def evidence_html(ev):
     figs = "".join(f'<div><b>{html.escape(str(f["value"]))}</b><span>{html.escape(f["label"])}</span></div>' for f in ev["figures"])
     when = html.escape(f'Measured by running the suites at commit {ev["commit"][:7]} on {ev["date"]}.')
-    return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/blob/master/site/evidence.json">Every suite and its output</a>.</p>'
+    return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/tree/master/site/evidence">Every suite, its command and its full output</a>.</p>'
 
 
 def notyet_html(ev):
@@ -92,9 +92,18 @@ def hero_html():
     return '<img src="images/semantic-motion-ai-builds.gif" alt="An AI pointer builds a dashboard tile in Studio from a typed request.">'
 
 
+def stale(ev):
+    """The figures describe the page only if nothing they tested changed since the commit they ran on."""
+    p = subprocess.run(["git", "diff", "--quiet", ev["commit"], "HEAD", "--", "semantic-layer", "kernel"], cwd=ROOT)
+    return p.returncode != 0
+
+
 def main(out):
     src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
     ev = json.load(open(os.path.join(ROOT, "site", "evidence.json"), encoding="utf-8"))
+    if stale(ev) and "--allow-stale" not in sys.argv:
+        sys.exit(f"site/evidence.json was measured at {ev['commit'][:7]}, and semantic-layer/ or kernel/ changed since "
+                 "(or that commit isn't in this checkout): re-run python3 site/evidence.py")
     page = (src.replace("<!--NATIVE-->", native_table(native())).replace("<!--EVIDENCE-->", evidence_html(ev))
             .replace("<!--NOTYET-->", notyet_html(ev)).replace("<!--HERO-->", hero_html()))
     for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--NOTYET-->", "<!--HERO-->"):
@@ -116,4 +125,5 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "_site"))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(args[0] if args else os.path.join(ROOT, "_site"))

@@ -65,7 +65,7 @@ class Files(unittest.TestCase):
 
     def test_read_next_targets_exist(self):
         self.assertEqual(g.check_read_next(ROWS), [])
-        bad = copy.deepcopy(ROWS[:2])
+        bad = copy.deepcopy([r for r in ROWS if not r['read_next'].startswith('http')][:2])
         bad[0]['read_next'] = 'docs/no-such-doc.md'
         bad[1]['read_next'] = bad[1]['read_next'].split('#')[0] + '#no-such-heading'
         probs = ' | '.join(g.check_read_next(bad))

@@ -421,6 +421,10 @@ model['facts'] = {
     'claim_held': held_by_cutoff,
 }
 model['members'] = len(members)
+# ZIP3 per member, for the map. Restricted in the dictionary: Studio's read layer masks it in tables, and only the
+# map and crosstab read it, as areas suppressed below k members. Sources that disagree are held, never picked.
+model['member_zip3'] = {mk: (z.pop() if len(z) == 1 else '(held: sources disagree)')
+                        for mk, z in ((mk, {v[:3] for v in a['zip'].values() if v}) for mk, a in member_attr.items()) if mk in members}
 model['cutoffs'] = cut_meta
 model['months'] = ALL_MONTHS
 src_digest = hashlib.sha256()

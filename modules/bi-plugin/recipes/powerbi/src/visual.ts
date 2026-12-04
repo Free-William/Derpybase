@@ -68,7 +68,7 @@ export class Visual implements IVisual {
                 picker: false, source: "Power BI data view",
                 // a pick in a flow (a node, a band, a dot) selects the rows of the members it means, so the report's
                 // other visuals cross-filter to them
-                onSelect: (p: { members: string[]; additive: boolean }) => this.select(t, names, p),
+                onSelect: (p: { members: string[] }) => this.select(t, names, p),
                 extraNotes: truncated ? [`Power BI sent the first ${rows.length} rows only; the cards may be missing claims. Filter the report.`] : [],
             });
             if (events) events.renderingFinished(options);
@@ -78,7 +78,7 @@ export class Visual implements IVisual {
         }
     }
 
-    private select(t: powerbi.DataViewTable | undefined, names: string[], p: { members: string[]; additive: boolean }) {
+    private select(t: powerbi.DataViewTable | undefined, names: string[], p: { members: string[] }) {
         const drawn = W.__derpy as { roles?: { member?: string } } | undefined;
         const col = names.indexOf((drawn && drawn.roles && drawn.roles.member) || "");
         if (!t || col < 0 || !p) return;
@@ -86,8 +86,9 @@ export class Visual implements IVisual {
         p.members.forEach(m => { want[m] = true; });
         const ids = t.rows.map((r, i) => want[String(r[col])] ? this.host.createSelectionIdBuilder().withTable(t, i).createSelectionId() : null)
             .filter(x => x !== null) as powerbi.visuals.ISelectionId[];
-        (window as unknown as { __derpySelected: unknown }).__derpySelected = { members: p.members, rows: ids.length, additive: p.additive };
-        if (ids.length) this.selection.select(ids, p.additive); else this.selection.clear();
+        (window as unknown as { __derpySelected: unknown }).__derpySelected = { members: p.members, rows: ids.length };
+        // the whole set every time (never a toggle), so a ctrl-click means the same thing as in Tableau
+        if (ids.length) this.selection.select(ids, false); else this.selection.clear();
     }
 
     public getFormattingModel(): powerbi.visuals.FormattingModel {

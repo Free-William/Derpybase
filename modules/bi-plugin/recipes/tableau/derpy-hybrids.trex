@@ -29,7 +29,7 @@
       <fields max-count="1"/>
     </encoding>
     <encoding id="keys">
-      <display-name resource-id="keys">Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id)</display-name>
+      <display-name resource-id="keys">Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id, held, status)</display-name>
       <role-spec><role-type>discrete-dimension</role-type></role-spec>
       <fields max-count="10"/>
     </encoding>

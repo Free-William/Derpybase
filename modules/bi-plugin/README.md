@@ -112,23 +112,39 @@ The view needs:
 
 `core/flow_rows.js` reshapes the host's rows into the Flows tab's claim rows.
 
-A click on a node, band or dot selects exactly the members it means, in the host's own terms. Tableau gets
-`selectMarksByValueAsync` on the member field. Power BI gets selection ids for those members' rows. Either way the
-dashboard's other sheets or visuals follow, and a ctrl-click adds to the selection.
+A click on a node, band or dot lights it, and selects exactly the members it means, in the host's own terms:
+- Tableau gets `selectMarksByValueAsync` on the member field, with the field's own values (a numeric id stays a number).
+  Other sheets follow through a dashboard filter or highlight action from this sheet, as with any sheet.
+- Power BI gets selection ids for those members' rows, so the report's other visuals cross-filter.
 
-`test_flows.js` makes 31 checks against Studio's own claim rows:
+A ctrl-click adds another pick of the same kind, and a second ctrl-click takes it back. A click on empty space clears the
+pick. Both hosts are always handed the whole set, so they behave the same.
+
+The reshaping rules:
+- Dates are read as calendar days. Power BI's local-midnight dates are read correctly east of Greenwich too.
+- A blank care setting is left out with a note, never drawn as a node called "null".
+- Rows that share a claim id are joined into one claim, with paid summed.
+
+`test_flows.js` makes 39 checks against Studio's own claim rows. Power BI runs in a Tokyo time zone with local-midnight
+dates.
 - Every card draws exactly what `FlowView` draws from Studio's raw rows, in both mocked hosts. `flow/test_view.js`
   proves separately that `FlowView` draws the Flows tab's picture.
 - The reshaped rows equal Studio's.
-- A node or band pick selects exactly Studio's members.
+- Picks select exactly Studio's members. That covers ctrl-click add and take-back, clearing, the highlight, and numeric
+  ids.
 - A view with no care setting is refused with what to add.
+- The reshaping edge cases above are covered.
 
-`mutations_flows.js` makes 10 deliberate breaks, and all 10 are caught.
+`mutations_flows.js` makes 16 deliberate breaks, and all 16 are caught.
 
 Limits:
 - The visual isn't lint-clean yet: 11 errors, all in the hybrid cards, which set `innerHTML`. The hybrids thread is
   moving them to `K.mount`. The flows code is clean. The certification audit already passes, with no network calls.
 - The dots show one day as a still frame. They don't play over time inside the tools yet.
+- The selection calls have run against mocks only. Whether a Tableau dashboard action or Power BI cross-filtering
+  follows them is the real-tool run (Habitat 513).
+- Power BI bookmarks don't restore a pick yet (no `registerOnSelectCallback`).
+- A pick on a busy node can mean thousands of row ids for Power BI. That's untested at size.
 
 ## How the states travel
 
@@ -157,8 +173,8 @@ python3 build.py powerbi                                          # powerbi/dist
 node test_plugin.js     # 44 mapping checks against the warehouse fixture, no host needed
 node mutations.js       # 32 deliberate breaks of the core; each must fail a check
 node test_hosts.js      # 27 checks: both built plugins in Chromium, mocked Tableau and Power BI hosts
-node test_flows.js      # 31 checks: the 8 Flows cards in both hosts equal FlowView on Studio's rows; picks select members
-node mutations_flows.js # 10 deliberate breaks of the flow cards; each must fail a check
+node test_flows.js      # 39 checks: the 8 Flows cards in both hosts equal FlowView on Studio's rows; picks select members
+node mutations_flows.js # 16 deliberate breaks of the flow cards; each must fail a check
 python3 fixtures/make_fixture.py   # rebuilds fixtures/rows.json from the demo warehouse with plain SQL
 ```
 

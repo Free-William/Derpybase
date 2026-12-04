@@ -16,7 +16,9 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const J = JSON.stringify, clone = o => JSON.parse(J(o)), same = (a, b) => J(a) === J(b);
   const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const STEP_MS = 450;
+  const STEP_MS = 110, FLY_MS = 140;   // with the flight, about 250 ms a step
+  // a refusal's fix is one change, {path, value}, or several, {set: [{path, value}, ...], label?}: always read it as a list
+  const fixList = fix => !fix ? [] : Array.isArray(fix.set) ? fix.set.filter(x => x && x.path) : fix.path ? [{path: fix.path, value: fix.value}] : [];
 
   // ---------------------------------------------------------------- sentences, one per form
   // Clauses are split by '|'. A clause names at most one piece as {path} (or {path:plain} for the bare noun).
@@ -81,16 +83,17 @@
     const P = root.HPlan, phrase = (v, path, mod) => P ? P.phrase(v, mod ? mod : path, K) : String(v);
     if (!list.length) throw new Error('HStudio.mount needs at least one hybrid.');
     const first = list.find(h => h.id === opts.start) || list.find(h => h.slots && h.slots.length) || list[0];
-    const S = {h: first, recipe: clone(first.recipe), history: [], busy: false, stop: false, ghost: new Set(), uid: 'hs' + Math.random().toString(36).slice(2, 8)};
+    const S = {h: first, recipe: clone(first.recipe), history: [], busy: false, stop: false, skip: false, ghost: new Set(), uid: 'hs' + Math.random().toString(36).slice(2, 8)};
     const u = S.uid;
     rootEl.classList.add('hstudio');
     K.mount(rootEl, `
       <div class="hs-forms" role="tablist" aria-label="Forms you can build">${list.map((h, i) => `<button type="button" role="tab" class="hs-tab" id="${u}-t${i}" data-form="${esc(h.id)}" aria-selected="false" tabindex="-1"><svg class="hs-glyph" viewBox="0 0 28 20" width="28" height="20" aria-hidden="true" focusable="false">${glyph(h)}</svg><span>${esc(h.title)}</span>${h.slots && h.slots.length ? '' : '<span class="hs-soon">pieces coming</span>'}</button>`).join('')}</div>
       <form class="hs-ask" autocomplete="off"><label class="hs-sr" for="${u}-q">Describe a view</label><span class="hs-askicon" aria-hidden="true">✦</span><input id="${u}-q" class="hs-q" type="text" placeholder="Describe a view…" aria-describedby="${u}-hint"><button type="submit" class="hs-btn hs-go">Build it</button><button type="button" class="hs-btn hs-how" title="Rebuild the view below piece by piece, in front of you. You end with the same view.">▶ Show me how</button></form>
-      <p class="hs-hint" id="${u}-hint">Try “doctors linked by shared diagnoses, claims against paid” or, once a form is open, “same but drawn as dots”. Planned in the page from your words, with no language model.</p>
+      <p class="hs-hint" id="${u}-hint"></p>
       <section class="hs-board" role="tabpanel" aria-labelledby="${u}-title">
-        <div class="hs-head"><h3 class="hs-title" id="${u}-title"></h3><span class="hs-tools"><button type="button" class="hs-btn hs-small hs-undo" disabled>Undo</button><button type="button" class="hs-btn hs-small hs-reset">Start over</button></span></div>
+        <div class="hs-head"><h3 class="hs-title" id="${u}-title"></h3><a class="hs-back" href="#" hidden>← Back to the card</a><span class="hs-tools"><button type="button" class="hs-btn hs-small hs-undo" disabled>Undo</button><button type="button" class="hs-btn hs-small hs-reset">Start over</button></span></div>
         <div class="hs-sentence" role="group" aria-label="Pieces"></div>
+        <p class="hs-key" aria-hidden="true">Tabs under a piece are the facts it measures; notches on top are what it can group by.</p>
         <div class="hs-refuse" role="alert" hidden></div>
         <p class="hs-say" aria-hidden="true"></p>
       </section>
@@ -105,7 +108,7 @@
     const $ = s => rootEl.querySelector(s), $$ = s => [...rootEl.querySelectorAll(s)];
     const live = $('.hs-live'), sentence = $('.hs-sentence'), refuseEl = $('.hs-refuse'), drawEl = $('.hs-draw'), stepsEl = $('.hs-steps');
     const say = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };
-    const sleep = ms => new Promise(r => setTimeout(r, reduced() ? Math.min(ms, 60) : ms));
+    const sleep = ms => new Promise(r => (S.skip || (S.busy && S.skip)) ? r() : setTimeout(r, reduced() ? Math.min(ms, 40) : ms));
     const slotOf = path => (S.h.slots || []).find(s => s.path === path);
     const fitsOf = r => S.h.fits ? S.h.fits(r, K) : null;
 
@@ -124,8 +127,11 @@
       closeMenu();
       const h = S.h;
       $('.hs-title').textContent = h.title;
+      { let ex = ''; const sl = (h.slots || []).find(x => x.path === 'links.via') || (h.slots || [])[0];
+        if (sl && P && P.askFor) { const alt = sl.options.find(o => !same(o, K.get(h.recipe, sl.path))); if (alt != null) ex = ` or “same but ${P.askFor(sl, alt, K)}”`; }
+        $('.hs-hint').textContent = `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
       $$('.hs-tab').forEach(t => { const on = t.dataset.form === h.id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-        if (on) { const strip = t.parentElement; if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, t.offsetLeft - strip.offsetLeft - 8); } });
+      });
       if (!h.slots || !h.slots.length) {
         K.mount(sentence, `<p class="hs-coming"><b>Pieces for this form are coming.</b> Its drawing below is the gallery’s view. A prompt can still open it.</p>`);
         $('.hs-undo').disabled = true; $('.hs-reset').disabled = true;
@@ -141,7 +147,7 @@
       });
       function chip(t) {
         const s = slotOf(t.path), v = K.get(S.recipe, t.path), ghost = S.ghost.has(t.path), kind = kindOf(v, K), cl = (clashes || []).includes(t.path);
-        const label = ghost ? '…' : phrase(v, t.path, t.mod);
+        const label = ghost ? s.label : phrase(v, t.path, t.mod);
         return `<button type="button" class="hs-piece${ghost ? ' hs-ghost' : ''}${fresh && fresh.includes(t.path) ? ' hs-snapin' : ''}${cl ? ' hs-clash' : ''}" data-path="${esc(t.path)}" data-kind="${kind}" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(s.label)}: ${esc(ghost ? 'empty' : label)}. Enter changes it." title="${esc(s.label)}"><span class="hs-cb" style="background:${HUE[kind]}"></span><span class="hs-pv">${esc(label)}</span><span class="hs-caret" aria-hidden="true">▾</span>${ghost ? '' : teeth(v, K, cl)}</button>`;
       }
       K.mount(sentence, parts.join(''));
@@ -152,33 +158,48 @@
     function push() { S.history.push(clone(S.recipe)); if (S.history.length > 60) S.history.shift(); }
     function setPiece(path, value, o = {}) {
       const s = slotOf(path); if (!s) return {ok: false, why: `This form has no ${path} piece.`};
-      let r = K.set(S.recipe, path, value); if (o.fix) r = K.set(r, o.fix.path, o.fix.value);
+      const fl = fixList(o.fix);
+      let r = K.set(S.recipe, path, value); for (const x of fl) r = K.set(r, x.path, x.value);
       const f = fitsOf(r);
       if (f && !o.force) { refuse(path, value, f); return {ok: false, why: f.why, fix: f.fix}; }
       if (!o.quiet) push();
       const before = S.recipe; S.recipe = r; hideRefusal();
-      renderSentence([path].concat(o.fix ? [o.fix.path] : []));
+      renderSentence([path].concat(fl.map(x => x.path)));
       if (!same(before, r) && !f) draw();
-      if (!o.quiet) say(`${s.label} is now ${phrase(value, path)}${o.fix ? `, and ${(slotOf(o.fix.path) || {label: o.fix.path}).label} is ${phrase(o.fix.value, o.fix.path)}` : ''}. The drawing is updated.`);
+      if (!o.quiet) say(`${s.label} is now ${phrase(value, path)}${fl.filter(x => x.path !== path).map(x => `, and ${(slotOf(x.path) || {label: x.path}).label} is ${phrase(x.value, x.path)}`).join('')}. The drawing is updated.`);
       if (!o.keepFocus && !S.busy) { const c = sentence.querySelector(`.hs-piece[data-path="${cssq(path)}"]`); c && c.focus(); }
       if (opts.onChange) opts.onChange({form: S.h.id, recipe: clone(S.recipe)});
       return {ok: true};
     }
     const cssq = s => (root.CSS && CSS.escape) ? CSS.escape(s) : s.replace(/"/g, '\\"');
+    // plain words for one change, for a fix button: "put paid across", "move links up", "set linked by to shared patients"
+    function changeWords(path, value, first) {
+      const ph = phrase(value, path), sl = slotOf(path) || {label: path};
+      if (path === 'place.x') return `${first ? 'put' : 'move'} ${ph} across`;
+      if (path === 'place.y') return `${first ? 'put' : 'move'} ${ph} up`;
+      return `set ${sl.label.toLowerCase()} to ${ph}`;
+    }
+    // what the fix does to the board as it stands: the changes that really differ, in order
+    function realFix(path, value, f) {
+      const fl = fixList(f.fix); if (!fl.length) return null;
+      let r = K.set(S.recipe, path, value); for (const x of fl) r = K.set(r, x.path, x.value);
+      if (same(r, S.recipe) || fitsOf(r)) return null;           // a fix that changes nothing, or still doesn't fit, is not offered
+      return {list: fl, label: f.label || (fl.length === 1 && fl[0].path === path ? `Use ${phrase(fl[0].value, path)} instead` : cap([{path, value: (fl.find(x => x.path === path) || {value}).value}].concat(fl.filter(x => x.path !== path)).map((x, i) => changeWords(x.path, x.value, i === 0)).join(' and ')))};
+    }
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
     function refuse(path, value, f) {
-      const s = slotOf(path), fx = f.fix, fs = fx && (slotOf(fx.path) || {label: fx.path});
-      const fixLabel = fx ? (fx.path === path ? `Use ${phrase(fx.value, fx.path)} instead` : `Snap it in and change ${fs.label} to ${phrase(fx.value, fx.path)}`) : '';
-      K.mount(refuseEl, `<b>${esc(s.label)}: ${esc(phrase(value, path))} won’t fit.</b><p>${esc(f.why)}</p><div class="hs-acts">${fx ? `<button type="button" class="hs-btn hs-fix">${esc(fixLabel)}</button>` : ''}<button type="button" class="hs-btn hs-leave">Leave it</button></div>`);
+      const s = slotOf(path), rf = realFix(path, value, f), fixLabel = rf ? rf.label : '';
+      K.mount(refuseEl, `<b>${esc(s.label)}: ${esc(phrase(value, path))} won’t fit.</b><p>${esc(f.why)}</p><div class="hs-acts">${rf ? `<button type="button" class="hs-btn hs-fix">${esc(fixLabel)}</button>` : ''}<button type="button" class="hs-btn hs-leave">${rf ? 'Leave it' : 'Got it'}</button></div>`);
       refuseEl.hidden = false;
-      refuseEl._fix = fx ? {path, value, fix: fx} : null; refuseEl._from = path;
-      renderSentence(null, [path].concat(fx ? [fx.path] : []));
+      refuseEl._fix = rf ? {path, value, list: rf.list} : null; refuseEl._from = path;
+      renderSentence(null, [path].concat(rf ? rf.list.map(x => x.path) : []));
       refuseEl.hidden = false;
       const b = refuseEl.querySelector('button'); b && !S.busy && b.focus();
-      say(`${s.label} ${phrase(value, path)} won’t fit. ${f.why}${fx ? ' ' + fixLabel + ' is one button away.' : ''}`);
+      say(`${s.label} ${phrase(value, path)} won’t fit. ${f.why}${rf ? ' ' + fixLabel + ' is one button away.' : ''}`);
     }
     function hideRefusal() { refuseEl.hidden = true; refuseEl._fix = null; $$('.hs-piece.hs-clash').forEach(c => c.classList.remove('hs-clash')); }
     refuseEl.addEventListener('click', e => {
-      if (e.target.closest('.hs-fix') && refuseEl._fix) { const {path, value, fix} = refuseEl._fix; fix.path === path ? setPiece(path, fix.value) : setPiece(path, value, {fix}); return; }
+      if (e.target.closest('.hs-fix') && refuseEl._fix) { const {path, value, list} = refuseEl._fix; setPiece(path, value, {fix: {set: list}}); return; }
       if (e.target.closest('.hs-leave')) { const p = refuseEl._from; hideRefusal(); const c = sentence.querySelector(`.hs-piece[data-path="${cssq(p)}"]`); c && c.focus(); say('Left as it was.'); }
     });
     function undo() { if (S.busy || !S.history.length) return; S.recipe = S.history.pop(); hideRefusal(); renderSentence(); draw(); say('Undone.'); }
@@ -197,8 +218,8 @@
       closeMenu(); if (S.busy) return;
       const path = btn.dataset.path, s = slotOf(path), cur = K.get(S.recipe, path);
       const items = s.options.map((o, i) => {
-        const f = same(o, cur) ? null : fitsOf(K.set(S.recipe, path, o)), lab = phrase(o, path);
-        return `<li role="option" tabindex="-1" id="${u}-o${i}" data-i="${i}" aria-selected="${same(o, cur)}" class="${f ? 'hs-locked' : ''}" aria-label="${esc(lab)}${f ? '. Won’t fit as the board stands: ' + esc(f.why) : ''}"><span class="hs-ol">${esc(lab)}</span>${f ? `<span class="hs-lock" title="${esc(f.why)}">won’t fit</span>` : same(o, cur) ? '<span class="hs-tick" aria-hidden="true">✓</span>' : ''}</li>`;
+        const f = same(o, cur) ? null : fitsOf(K.set(S.recipe, path, o)), lab = phrase(o, path), dead = f && !realFix(path, o, f);
+        return `<li role="option" tabindex="-1" id="${u}-o${i}" data-i="${i}" aria-selected="${same(o, cur)}"${dead ? ' aria-disabled="true"' : ''} class="${f ? 'hs-locked' : ''}${dead ? ' hs-nofix' : ''}" aria-label="${esc(lab)}${f ? '. Won’t fit as the board stands: ' + esc(f.why) : ''}"><span class="hs-ol">${esc(lab)}</span>${f ? `<span class="hs-lock" title="${esc(f.why)}">won’t fit</span>` : same(o, cur) ? '<span class="hs-tick" aria-hidden="true">✓</span>' : ''}</li>`;
       }).join('');
       menu = document.createElement('div'); menu.className = 'hs-menu';
       K.mount(menu, `<div class="hs-menuhd">${esc(s.label)}</div><ul role="listbox" aria-label="${esc(s.label)}">${items}</ul>`);
@@ -214,19 +235,23 @@
       const path = menu._path, s = slotOf(path), o = s.options[+li.dataset.i], cur = K.get(S.recipe, path);
       closeMenu(true);
       if (same(o, cur)) { say(`${s.label} stays ${phrase(o, path)}.`); return; }
+      const f = fitsOf(K.set(S.recipe, path, o));
+      if (f && !realFix(path, o, f)) { say(`${phrase(o, path)} is not available here: ${f.why}`); return; }   // no useful fix: the option stays disabled with its reason
       setPiece(path, o);
     }
     rootEl.addEventListener('click', e => {
       if (menu && !menu.contains(e.target) && !e.target.closest('.hs-piece')) closeMenu();
       const li = e.target.closest('.hs-menu li'); if (li) { choose(li); return; }
       const pc = e.target.closest('.hs-piece'); if (pc) { if (menu && menu._btn === pc) closeMenu(true); else openMenu(pc); return; }
-      const tab = e.target.closest('.hs-tab'); if (tab && !S.busy) { select(tab.dataset.form); return; }
+      const tab = e.target.closest('.hs-tab'); if (tab && !S.busy) { select(tab.dataset.form); backEl.hidden = true; return; }
       if (e.target.closest('.hs-undo')) { undo(); return; }
       if (e.target.closest('.hs-reset') && !S.busy) { push(); S.recipe = clone(S.h.recipe); hideRefusal(); renderSentence(); draw(); say(`${S.h.title} is back as it starts.`); return; }
-      if (e.target.closest('.hs-how')) { S.busy ? (S.stop = true) : showHow(); }
+      if (e.target.closest('.hs-how')) { S.busy ? (S.skip = true) : showHow(); return; }
+      if (S.busy && e.target.closest('.hs-board,.hs-draw,.hs-side')) S.skip = true;
     });
     document.addEventListener('click', e => { if (menu && !rootEl.contains(e.target)) closeMenu(); });
     rootEl.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && S.busy) { S.skip = true; return; }
       if (menu && menu.contains(e.target)) {
         const lis = [...menu.querySelectorAll('li')], i = lis.indexOf(e.target);
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); lis[(i + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length].focus(); }
@@ -261,56 +286,57 @@
     }
     async function fly(fromEl, path, text) {
       const to = sentence.querySelector(`.hs-piece[data-path="${cssq(path)}"]`);
-      if (!fromEl || !to || reduced()) return;
+      if (!fromEl || !to || reduced() || S.skip) return;
       const a = fromEl.getBoundingClientRect(), b = to.getBoundingClientRect();
       if (b.bottom < 0 || b.top > innerHeight) return;
       const f = document.createElement('div'); f.className = 'hs-fly'; f.textContent = text;
-      f.style.left = (a.left + 20) + 'px'; f.style.top = a.top + 'px'; rootEl.appendChild(f);
-      await sleep(20); f.style.left = b.left + 'px'; f.style.top = b.top + 'px'; await sleep(300); f.remove();
+      f.style.left = (a.left + 20) + 'px'; f.style.top = (a.bottom + 4) + 'px'; rootEl.appendChild(f);   // starts below the box, never over the typed text
+      await sleep(20); f.style.left = b.left + 'px'; f.style.top = b.top + 'px'; await sleep(FLY_MS); f.remove();
     }
     async function run(steps, title, o = {}) {
-      if (S.busy) { S.stop = true; await new Promise(r => { const t = setInterval(() => { if (!S.busy) { clearInterval(t); r(); } }, 30); }); }
-      S.busy = true; S.stop = false; rootEl.classList.add('hs-busy'); closeMenu(); hideRefusal();
-      const how = $('.hs-how'); how.textContent = '■ Stop'; $('.hs-undo').disabled = true;
+      if (S.busy) { S.skip = true; await new Promise(r => { const t = setInterval(() => { if (!S.busy) { clearInterval(t); r(); } }, 20); }); }
+      S.busy = true; S.stop = false; S.skip = false; rootEl.classList.add('hs-busy'); closeMenu(); hideRefusal();
+      const how = $('.hs-how'); how.textContent = 'Skip to end'; how.title = 'Finish building now. A click on the board or Esc does the same.'; $('.hs-undo').disabled = true;
       const start = {form: S.h.id, recipe: clone(S.recipe)}, sayEl = $('.hs-say');
       const fh = list.find(x => x.id === (steps.find(x => x.op === 'form') || {}).value);
+      const named = new Set(); steps.forEach(x => { if (x.op === 'slot') { named.add(x.path); fixList(x.fix).forEach(y => named.add(y.path)); } else if (x.op === 'slots') x.items.forEach(y => named.add(y.path)); });
       // a plan that sets every piece builds from empty pieces; a "same but" plan changes only the pieces it names
-      const full = o.ghost || !!(fh && fh.slots && fh.slots.length && fh.slots.every(sl => steps.some(x => x.op === 'slot' && x.path === sl.path)));
+      const full = o.ghost || !!(fh && fh.slots && fh.slots.length && fh.slots.every(sl => named.has(sl.path)));
       narrate(title, steps);
       let i = 0, n = 0;
       for (const st of steps) {
-        if (S.stop) break;
         addStep(st, n); if (st.op !== 'note') n++;
-        sayEl.textContent = st.say; sayEl.classList.remove('on'); void sayEl.offsetWidth; sayEl.classList.add('on');
+        if (!S.skip) { sayEl.textContent = st.say; sayEl.classList.remove('on'); void sayEl.offsetWidth; sayEl.classList.add('on'); }
         if (st.op === 'form') {
           const h = list.find(x => x.id === st.value);
           if (h && (h.id !== S.h.id || full)) select(h.id, {quiet: true, ghost: full, recipe: !full && o.base && h.id === o.base.form ? o.base.recipe : null});
           say(st.say);
-        } else if (st.op === 'slot') {
-          await fly($('.hs-q'), st.path, phrase(st.value, st.path));
-          let r = K.set(S.recipe, st.path, st.value); if (st.fix) r = K.set(r, st.fix.path, st.fix.value);
+        } else if (st.op === 'slot' || st.op === 'slots') {
+          const items = st.op === 'slots' ? st.items : [{path: st.path, value: st.value}].concat(fixList(st.fix));
+          if (st.op === 'slot') await fly($('.hs-q'), st.path, phrase(st.value, st.path));
+          let r = S.recipe; for (const it of items) r = K.set(r, it.path, it.value);
           const changed = !same(r, S.recipe), ok = !fitsOf(r);
-          S.recipe = r; S.ghost.delete(st.path); if (st.fix) S.ghost.delete(st.fix.path);
-          renderSentence([st.path].concat(st.fix ? [st.fix.path] : []));
-          if (changed && ok) draw();
+          S.recipe = r; items.forEach(it => S.ghost.delete(it.path));
+          renderSentence(items.map(it => it.path));
+          if (changed && ok && !S.skip) draw();
           say(st.say);
         } else {
-          if (/won’t fit/.test(st.say)) { const m = steps[i + 1]; if (m && m.path) { const c = sentence.querySelector(`.hs-piece[data-path="${cssq(m.path)}"]`); if (c) { c.classList.remove('hs-clash'); void c.offsetWidth; c.classList.add('hs-clash'); } } }
+          if (/won’t fit/.test(st.say) && !S.skip) { const m = steps[i + 1]; if (m && m.path) { const c = sentence.querySelector(`.hs-piece[data-path="${cssq(m.path)}"]`); if (c) { c.classList.remove('hs-clash'); void c.offsetWidth; c.classList.add('hs-clash'); } } }
           say(st.say);
         }
         i++;
         await sleep(STEP_MS);
       }
-      const stopped = S.stop; sayEl.classList.remove('on');
+      const skipped = S.skip; sayEl.classList.remove('on');
       S.ghost.clear();
       renderSentence();
       if (fitsOf(S.recipe) == null && !same(start, {form: S.h.id, recipe: S.recipe}) && start.form === S.h.id) S.history.push(start.recipe);
-      S.busy = false; S.stop = false; rootEl.classList.remove('hs-busy'); how.textContent = '▶ Show me how';
+      S.busy = false; S.stop = false; S.skip = false; rootEl.classList.remove('hs-busy'); how.textContent = '▶ Show me how'; how.title = 'Rebuild the view below piece by piece, in front of you. You end with the same view.';
       $('.hs-undo').disabled = !S.history.length; $('.hs-reset').disabled = !(S.h.slots && S.h.slots.length) || same(S.recipe, S.h.recipe);
       draw();
-      addStep({op: 'note', say: stopped ? 'Stopped. The pieces built so far are on the board.' : o.end || 'Done. Every piece is yours to change.'}, n);
+      addStep({op: 'note', say: o.end || 'Done. Every piece is yours to change.'}, n);
       stepsEl.querySelectorAll('.hs-now').forEach(x => x.classList.replace('hs-now', 'hs-done'));
-      say(stopped ? 'Stopped.' : 'Done.');
+      say(skipped ? 'Skipped to the end. Done.' : 'Done.');
       if (opts.onChange) opts.onChange({form: S.h.id, recipe: clone(S.recipe)});
     }
     async function ask(text) {
@@ -334,7 +360,11 @@
 
     select(first.id, {quiet: true});
     K.mount(stepsEl, `<li class="hs-done"><span class="hs-n">i</span><span>Click a piece to change it, or describe a view above and watch the pieces snap in.</span></li>`);
-    return {el: rootEl, select: id => { if (!S.busy) select(id); }, set: (p, v) => setPiece(p, v, {keepFocus: true}), recipe: () => clone(S.recipe), form: () => S.h.id, ask, showHow, undo,
+    const backEl = $('.hs-back');
+    backEl.addEventListener('click', e => { e.preventDefault(); const t = backEl._to; if (t) t(); });
+    return {el: rootEl, select: id => { if (!S.busy) { select(id); backEl.hidden = true; } },
+      // opened from a card: say so (flash the board) and offer the way back
+      arrive(id, back) { if (S.busy) return; select(id); backEl._to = back || null; backEl.hidden = !back; const b = $('.hs-board'); b.classList.remove('hs-flash'); void b.offsetWidth; b.classList.add('hs-flash'); clearTimeout(S.flashT); S.flashT = setTimeout(() => b.classList.remove('hs-flash'), 1200); }, set: (p, v) => setPiece(p, v, {keepFocus: true}), recipe: () => clone(S.recipe), form: () => S.h.id, ask, showHow, undo,
       busy: () => S.busy};
   }
   root.HStudio = {mount, sentenceOf, SENTENCES};

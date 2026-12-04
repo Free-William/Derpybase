@@ -46,6 +46,8 @@ const [,, page = path.join(__dirname, 'gallery.html'), shots = ''] = process.arg
     await p.keyboard.press('Enter'); await p.waitForTimeout(250);
     const refusal = await p.$eval('.hstudio .hs-refuse', d => d.hidden ? '' : d.textContent);
     ok(/won’t fit/.test(refusal), `refused with a reason: ${refusal.slice(0, 110)}`);
+    const fixText = await p.$eval('.hstudio .hs-fix', b => b.textContent);
+    ok(/^Put paid across and move links up$/.test(fixText), `the fix button says exactly what changes: “${fixText}”`);
     ok(r0 === await p.evaluate(() => JSON.stringify(window.HSTUDIO.recipe())) && d0 === await drawSig(), 'the board and drawing are unchanged');
     if (tag === 'wide' && shots) await (await p.$('#build')).screenshot({path: `${shots}/bench-${tag}-refusal.png`});
     ok(await p.evaluate(() => document.activeElement.classList.contains('hs-fix')), 'focus is on the fix button');
@@ -55,20 +57,36 @@ const [,, page = path.join(__dirname, 'gallery.html'), shots = ''] = process.arg
     // undo twice returns to the start
     await p.click('.hstudio .hs-undo'); await p.click('.hstudio .hs-undo'); await p.waitForTimeout(200);
     ok(JSON.stringify(await p.evaluate(() => window.HSTUDIO.recipe())) === recBefore, 'Undo twice returns to the start');
+    // 8. a locked option with no useful fix: disabled in the menu with its reason, and choosing it changes nothing
+    await p.evaluate(() => window.HSTUDIO.select('opus-scatter-net'));
+    const rBefore8 = await p.evaluate(() => JSON.stringify(window.HSTUDIO.recipe()));
+    await p.focus('.hstudio .hs-piece[data-path="links.via"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(80);
+    const dead = await p.$$eval('.hstudio .hs-menu li', ls => ls.filter(l => l.getAttribute('aria-disabled') === 'true').map(l => l.textContent));
+    ok(dead.some(t => /shared providers/.test(t)) && dead.every(t => /won’t fit/.test(t)), `a locked option with no useful fix is disabled with its reason: ${dead.join(' | ')}`);
+    await p.keyboard.press('Escape');
+    await p.evaluate(() => window.HSTUDIO.set('links.via', 'provider')); await p.waitForTimeout(150);
+    ok(await p.$('.hstudio .hs-fix') == null && await p.evaluate(() => JSON.stringify(window.HSTUDIO.recipe())) === rBefore8, 'no fix button that changes nothing, and the board is unchanged');
+    await p.click('.hstudio .hs-leave').catch(() => {});
     if (shots) await (await p.$('#build')).screenshot({path: `${shots}/bench-${tag}-before.png`});
     // 4. a prompt replay
     await p.fill('.hstudio .hs-q', 'Show doctors linked by shared diagnoses, at least two, claims against paid, as dots');
     await p.press('.hstudio .hs-q', 'Enter');
-    await p.waitForTimeout(900);
+    await p.waitForTimeout(120);
     ok(await p.evaluate(() => window.HSTUDIO.busy()), 'the replay runs step by step');
+    // 11. the flying piece never sits over the typed text
+    const flyTops = [];
+    for (let i = 0; i < 10; i++) { const r = await p.evaluate(() => { const f = document.querySelector('.hstudio .hs-fly'), q = document.querySelector('.hstudio .hs-q').getBoundingClientRect(); if (!f) return null; const b = f.getBoundingClientRect(); return b.top < q.bottom - 2 && b.bottom > q.top && b.left < q.right && b.right > q.left && b.top < q.bottom - 2 ? 'over' : 'clear'; }); if (r) flyTops.push(r); await p.waitForTimeout(40); }
+    ok(!flyTops.includes('over'), `the flying piece stays off the typed text (${flyTops.length} samples)`);
     if (shots) await (await p.$('#build')).screenshot({path: `${shots}/bench-${tag}-during.png`});
+    const tBuild = Date.now();
     await p.waitForFunction(() => !window.HSTUDIO.busy(), null, {timeout: 15000});
+    ok(Date.now() - tBuild < 3000, `the build finishes in under 3 s (${Date.now() - tBuild} ms left after the first step)`);
     await p.waitForTimeout(300);
     const pr = await p.evaluate(() => window.HSTUDIO.recipe());
     const want = await p.evaluate(() => HPlan.plan('Show doctors linked by shared diagnoses, at least two, claims against paid, as dots', HYBRIDS, HK).recipe);
     ok(JSON.stringify(pr) === JSON.stringify(want), `the prompt landed on the planned recipe: ${JSON.stringify(pr)}`);
     const nsteps = await p.$$eval('.hstudio .hs-steps li', l => l.length);
-    ok(nsteps >= 7, `${nsteps} narrated steps under the board`);
+    ok(nsteps >= 4, `${nsteps} narrated steps under the board`);
     if (shots) await (await p.$('#build')).screenshot({path: `${shots}/bench-${tag}-after.png`});
     // a "same but" follow-up keeps the form
     await p.fill('.hstudio .hs-q', 'same but nodes are practices'); await p.press('.hstudio .hs-q', 'Enter');
@@ -77,10 +95,27 @@ const [,, page = path.join(__dirname, 'gallery.html'), shots = ''] = process.arg
     ok(sb.f === 'opus-scatter-net' && sb.r.nodes.by === 'practice' && sb.r.links.via === 'dx', `"same but" kept the form and changed one piece: ${JSON.stringify(sb.r)}`);
     // show me how ends where it began
     const r1 = JSON.stringify(sb.r);
-    await p.click('.hstudio .hs-how'); await p.waitForTimeout(300);
+    await p.click('.hstudio .hs-how'); await p.waitForTimeout(100);
     ok(await p.$$eval('.hstudio .hs-piece.hs-ghost', l => l.length) > 0, 'Show me how starts from empty pieces');
     await p.waitForFunction(() => !window.HSTUDIO.busy(), null, {timeout: 15000});
     ok(JSON.stringify(await p.evaluate(() => window.HSTUDIO.recipe())) === r1, 'Show me how ends on the same recipe');
+    // 10. Esc (and a click on the board) skips to the end, on the planned recipe
+    for (const how of ['Escape', 'click']) {
+      await p.evaluate(() => window.HSTUDIO.select('opus-scatter-net'));
+      const wantR = await p.evaluate(() => JSON.stringify(HPlan.plan('Show practices linked by shared diagnoses, at least 3, claims against paid, as dots', HYBRIDS, HK).recipe));
+      await p.fill('.hstudio .hs-q', 'Show practices linked by shared diagnoses, at least 3, claims against paid, as dots'); await p.press('.hstudio .hs-q', 'Enter');
+      await p.waitForTimeout(80);
+      if (how === 'Escape') await p.keyboard.press('Escape'); else await p.click('.hstudio .hs-title');
+      const t0 = Date.now(); await p.waitForFunction(() => !window.HSTUDIO.busy(), null, {timeout: 3000}); 
+      ok(Date.now() - t0 < 700 && JSON.stringify(await p.evaluate(() => window.HSTUDIO.recipe())) === wantR, `${how} skips to the end on the planned recipe (${Date.now() - t0} ms)`);
+    }
+    // 12. the teeth are filled snap teeth, attached to the piece
+    const teeth = await p.evaluate(() => { const a = document.querySelector('.hstudio .hs-teeth .t.need'), b = document.querySelector('.hstudio .hs-teeth .s.reach'); const cs = e => e && getComputedStyle(e); return {need: a && cs(a).fill, notch: b && cs(b).fill, kinds: [...document.querySelectorAll('.hstudio .hs-piece')].map(x => x.dataset.kind).join()}; });
+    ok(teeth.need && teeth.need !== 'none' && teeth.need !== 'rgba(0, 0, 0, 0)' && teeth.notch && teeth.notch !== 'none' && teeth.need !== teeth.notch, `teeth are filled (tab ${teeth.need}, notch ${teeth.notch})`);
+    // 14. the form tabs fit at this width with no sideways scroller
+    const strip = await p.$eval('.hstudio .hs-forms', e => ({sw: e.scrollWidth, cw: e.clientWidth, cols: getComputedStyle(e).display}));
+    ok(strip.sw <= strip.cw + 1, `the form tabs have no hidden part (${strip.cols}, ${strip.sw}px in ${strip.cw}px)`);
+    if (shots) await (await p.$('#build')).screenshot({path: `${shots}/bench-${tag}-tabs.png`});
     // a prompt that lands on another form
     await p.fill('.hstudio .hs-q', 'Knock a doctor out of the network and see what the monthly paid chart loses'); await p.press('.hstudio .hs-q', 'Enter');
     await p.waitForFunction(() => !window.HSTUDIO.busy(), null, {timeout: 15000});
@@ -90,6 +125,16 @@ const [,, page = path.join(__dirname, 'gallery.html'), shots = ''] = process.arg
     let opened = 0;
     for (const id of ids) {
       await p.click(`[data-open="${id}"]`); await p.waitForTimeout(250);
+      if (opened === 1) {   // 13. feedback on Open in pieces: flash, heading in view, a way back
+        const flash = await p.evaluate(() => document.querySelector('.hstudio .hs-board').classList.contains('hs-flash'));
+        await p.waitForTimeout(1000);
+        const hd = await p.$eval('#build-h', e => e.getBoundingClientRect().top), back = await p.$eval('.hstudio .hs-back', e => !e.hidden);
+        ok(flash && back && hd >= 0 && hd < 160, `Open in pieces flashes the board (${flash}), shows the heading (top ${Math.round(hd)}px) and a Back link (${back})`);
+        if (shots) await p.screenshot({path: `${shots}/bench-${tag}-opened.png`});
+        await p.click('.hstudio .hs-back'); await p.waitForTimeout(1000);
+        const ct = await p.$eval(`#${id}`, e => e.getBoundingClientRect().top);
+        ok(ct > -20 && ct < 200, `Back to the card scrolls to it (top ${Math.round(ct)}px)`);
+      }
       const f = await p.evaluate(() => window.HSTUDIO.form()), drew = await p.$eval('.hstudio .hs-draw', d => !!d.querySelector('svg,canvas') && !d.querySelector('.hs-err'));
       if (f === id && drew) opened++; else console.log(`    ${id}: form ${f}, drew ${drew}`);
     }

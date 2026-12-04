@@ -625,6 +625,7 @@ body.lens-custom #encs{display:flex}
 .aitarget{outline:2px solid #4b3fd1!important;outline-offset:2px;border-radius:6px}
 #agentlog code.op{display:none}#agentlog.ops code.op{display:block;margin-top:2px}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
+/*VIZCSS*/
 </style>
 </head>
 <body>
@@ -810,6 +811,9 @@ body.lens-custom #encs{display:flex}
 <svg id="fcursor" viewBox="0 0 18 18" style="display:none"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
 <div class="rpop" id="rpop"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
+<script id="known" type="application/json">/*KNOWN*/</script>
+<script>/*VIZJS*/</script>
+<script>/*CYTOSCAPE*/</script>
 <script id="bi-export" type="application/json">/*BIEXPORT*/</script>
 <script>
 'use strict';
@@ -836,7 +840,8 @@ const state = {
   lens:'folders', sort:'curated', q:'',
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
-  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{}
+  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
+  vz:{calc:'', ref:[], target:'', layout:'color', topN:0, sort:'', scale:'shared', tool:'advanced'}, vzTable:false, vzReplay:false
 };
 
 // ------------------------------------------------------------ dimension getters per fact (the join graph, executable)
@@ -960,6 +965,7 @@ function val(Q, id, k){
 const fmtN = new Intl.NumberFormat('en-US');
 let fmt = function(id, v){
   if (v == null) return '';
+  if (v < 0 && MEAS[id] && /^usd/.test(MEAS[id].fmt)) return '−' + fmt(id, -v);
   const f = MEAS[id] ? MEAS[id].fmt : 'int';
   if (f==='usd') return '$' + fmtN.format(Math.round(v/100));
   if (f==='usd2') return '$' + (v/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1528,7 +1534,7 @@ function addToCanvas(id){
 }
 // ------------------------------------------------------------ undo / redo: every canvas change is a snapshot
 const HIST = {stack:[], i:-1, restoring:false};
-const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset'];
+const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset','vz'];
 function snapshot(){
   if (HIST.restoring) return;
   const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]])));
@@ -1625,81 +1631,280 @@ function renderBuild(){
   $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
     Numbers are computed live in your browser from the draft store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
   renderLane(Q);
-  renderViz(Q);
+  renderViz(Q, Q2);
   renderKeyset();
 }
 
-// ------------------------------------------------------------ one query, many views: table, bars, pie, tree, Sankey, graph
+// ------------------------------------------------------------ one query, many views. Charts are drawn by viz/viz.js (DViz) from a FRAME:
+// cells with values AND states (no eligible result, confirmed 0, partial because chains are held), so no chart can
+// turn a missing value into a zero. Pie, tree, Sankey and node graph keep their own renderers (the pipeline page reuses
+// the Sankey by name); their data now goes through the same state checks.
 const CAT = ['#4b3fd1','#56B4E9','#E69F00','#009E73','#CC79A7','#0072B2','#D55E00','#8f8f9c','#F0E442','#6b4e9b','#2f8f5b','#b4372b'];
-function vizOptions(Q){
-  const m = Q.meas.filter(x => !['deprecated','not_built'].includes(FB[x].status));
-  const add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast);
-  const nd = Q.dims.length;
-  const autoTree = nd===1 && parentOf(Q.dims[0]);
-  return [
-    ['table','▦ Table', true, ''],
-    ['bars','▇ Stacked bars', nd>=1 && nd<=2 && m.length>0, nd<1||nd>2 ? 'needs one or two dimensions' : 'needs a measure'],
-    ['pie','◔ Donut', nd===1 && !!add, nd!==1 ? 'needs exactly one dimension' : 'needs an additive measure (ratios do not make slices)'],
-    ['tree','⑂ Tree', (nd>=2 || autoTree) && !!add, !add ? 'needs an additive measure' : 'needs two dimensions, or one tree-capable dimension'],
-    ['sankey','⇶ Sankey', (nd>=2 || autoTree) && !!add, !add ? 'ratios do not flow; add an additive measure' : 'needs two or more dimensions to flow between'],
-    ['graph','⬡ Node graph', nd===2 && !!add, 'needs exactly two dimensions (two kinds of node) and an additive measure'],
-  ];
+const VIZ_DV = {bars:'bar', line:'line', area:'area', combo:'combo', scatter:'point', heat:'heat', kpi:'kpi', box:'box', hist:'hist', treemap:'treemap', waterfall:'waterfall'};
+const VIZ_META = {
+  table:['Table','Tables'], line:['Line','Time and trend'], area:['Area','Time and trend'], belief:['Belief over time','Time and trend'],
+  bars:['Bars','Compare'], combo:['Combo','Compare'], heat:['Heatmap','Compare'], kpi:['KPI cards','Compare'],
+  scatter:['Scatter','Relationships'], box:['Box and strip','Distribution'], hist:['Histogram','Distribution'],
+  pie:['Donut','Part to whole'], treemap:['Treemap','Part to whole'], waterfall:['Waterfall','Part to whole'],
+  tree:['Tree','Hierarchy and flow'], sankey:['Sankey','Hierarchy and flow'], graph:['Network','Hierarchy and flow'],
+};
+const VIZ_ORDER = ['table','line','area','belief','bars','combo','heat','kpi','scatter','box','hist','pie','treemap','waterfall','tree','sankey','graph'];
+const ROW_GRAIN = {claim_event:'settled claim chain', member_month:'member-month row', claim_held:'held chain', intake:'intake row'};
+const NO_CF = ['dx','cost_band','hold'];
+const usableMeas = Q => Q.meas.filter(m => MEAS[m] && !['deprecated','not_built'].includes(FB[m].status) && Q.dims.every(d => !DIM[d] || dimOK(d, m)));
+function filteredFactRows(fact){
+  let rows = factRows(fact); const KS = evalKeyset();
+  for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
+  if (KS && fact!=='intake') rows = rows.filter(r => KS.has(r.member_key));
+  return rows;
+}
+function inWin(mo){ const w = M.cutoffs[state.cutoff].window; return mo >= w[0] && mo <= w[1]; }
+function frameOf(Q){
+  const meas = usableMeas(Q), fields = {};
+  Q.dims.forEach(d => fields[d] = {name:FB[d].caption || FB[d].name, kind:'dim', time: TIME_DIMS.includes(d) ? 'valid' : null, order: ['month','paid_month'].includes(d) ? M.months : null, parent: parentOf(d) || null});
+  meas.forEach(m => { const ratio = !!MEAS[m].ratio, ast = !!MEAS[m].ast;
+    fields[m] = {name:FB[m].caption || FB[m].name, kind:'measure', ratio, additive: !ratio && !ast && !/non-additive|do not add/i.test(FB[m].additivity || ''), unit:FB[m].unit || MEAS[m].fmt || '', fmt: v => fmt(m, v), rowLevel: !!MEAS[m].fact && !Q.synthetic,
+      axisFmt: /^usd/.test(MEAS[m].fmt) ? v => DViz.compact(v/100, '$') : MEAS[m].fmt==='dec1' ? v => DViz.compact(v) : v => DViz.compact(v),
+      lowerIsBetter: /^(paid|allowed|billed|pmpm|per_1000|held_)/.test(m) || undefined}; });
+  const cells = Q.rows.map(r => {
+    const kv = {}; Q.dims.forEach((d, i) => kv[d] = r.kv[i] ?? '(not on this fact)');
+    const c = {k:r.k, kv, v:{}, st:{}, held:{}, parts:{}};
+    meas.forEach(m => {
+      const v = val(Q, m, r.k), hb = factsOf(m).includes('claim_event') ? (Q.heldBy[r.k] || 0) : 0;
+      c.v[m] = v; c.held[m] = hb;
+      c.st[m] = v == null ? 'none' : hb ? 'partial' : (v === 0 && !MEAS[m].ratio) ? 'zero' : 'ok';
+      if (MEAS[m].ratio){ const [a, b] = MEAS[m].ratio, A = (Q.sums[a] || {})[r.k], B = (Q.sums[b] || {})[r.k];
+        c.parts[m] = [A ?? null, B ?? null, `${FB[a].name} ${A == null ? 'none' : fmt(a, A)}`, `${FB[b].name} ${B == null ? 'none' : fmt(b, B)}`]; }
+    });
+    return c;
+  });
+  const F = DViz.frame({fields, dims:Q.dims.slice(), meas, cells, meta:{synthetic:!!Q.synthetic}});
+  F.maturity = (d, v) => (d==='month' && maturityOf(v)==='incomplete') || (d==='year' && M.months.some(mo => mo.startsWith(v) && inWin(mo) && maturityOf(mo)==='incomplete')) ? 'incomplete' : null;
+  if (!Q.synthetic){
+    const fact0 = m => MEAS[m] && MEAS[m].fact;
+    F.rowsOf = (m, v) => { const fact = fact0(m); if (!fact) return []; let rows = filteredFactRows(fact); const d = Q.dims[0];
+      if (v != null && d && DIM[d][fact]) rows = rows.filter(r => DIM[d][fact][1](r) === v); return rows.map(r => MEAS[m].f(r)); };
+    F.rowGrain = ROW_GRAIN[fact0(meas[0])] || 'row';
+  }
+  return F;
+}
+const CUTS = () => Object.keys(M.cutoffs).sort((a, b) => M.cutoffs[a].as_of_utc.localeCompare(M.cutoffs[b].as_of_utc));
+function cutColor(c){ const cs = CUTS(), t = cs.length > 1 ? cs.indexOf(c) / (cs.length - 1) : 1; const a = [190,184,240], b = [43,31,143]; return `rgb(${a.map((x, i) => Math.round(x + (b[i]-x)*t)).join(',')})`; }
+function cutLabel(c){ return `known at ${c.replace('CUT-','')} (${(M.cutoffs[c].as_of_utc||'').slice(0,10)})`; }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function shortLab(d, v){ if (d==='payer') return SRC_NAME[v] ? SRC_NAME[v].split(' ')[0] : v; return /^\d{4}-\d{2}$/.test(String(v)) ? MON[+String(v).slice(5)-1] + ' ’' + String(v).slice(2,4) : d==='__cut' ? String(v).replace('CUT-','') : lab(d, v); }
+// What we believed about each service month at every knowledge cutoff: the same question, asked of each clock.
+function beliefFrame(){
+  const cuts = CUTS(), save = state.cutoff, cells = []; let F0 = null;
+  try {
+    for (const c of cuts){ state.cutoff = c; const Q = runQuery(), F = frameOf(Q); F0 = F0 || F;
+      F.cells.forEach(x => cells.push(Object.assign({}, x, {k: c + '§' + x.k, kv: Object.assign({}, x.kv, {__cut:c}), inc: !!(x.kv.month && maturityOf(x.kv.month)==='incomplete')}))); }
+  } finally { state.cutoff = save; }
+  const fields = Object.assign({}, F0.fields, {__cut:{name:'Known at', kind:'dim', time:'knowledge', order:cuts, seriesStyle: v => v===cuts[cuts.length-1] ? {width:3.2} : {width:1.8}}});
+  const F = DViz.frame({fields, dims:[...F0.dims, '__cut'], meas:F0.meas, cells, meta:{belief:true}});
+  F.maturity = null; return F;
+}
+// The kernel cross-check for "belief over time": claim versions known per service month at each cutoff, from this page's
+// facts, against the counts the kernel's own believed() gave the pipeline build (embedded at build time).
+const KNOWN = (() => { try { return JSON.parse(document.getElementById('known').textContent); } catch (e) { return null; } })();
+function beliefWitness(){
+  if (!KNOWN) return {ok:null, text:'kernel counts not embedded in this build'};
+  const bad = [];
+  for (const c of CUTS()){ const per = {}; [...M.facts.claim_event[c], ...M.facts.claim_held[c]].forEach(r => per[r.svc_month] = (per[r.svc_month]||0) + (r.versions||1));
+    const k = KNOWN[c] || {}; new Set([...Object.keys(per), ...Object.keys(k)]).forEach(mo => { if ((per[mo]||0) !== (k[mo]||0)) bad.push(`${c} ${mo}`); }); }
+  const tot = CUTS().map(c => Object.values(KNOWN[c]||{}).reduce((a, b) => a + b, 0));
+  return bad.length ? {ok:false, text:`differs from the kernel's believed() at ${bad.length} cutoff-months (${bad.slice(0,3).join(', ')})`} : {ok:true, text:`claim versions known per service month match the kernel's believed() at all ${tot.length} cutoffs (${tot.join(' · ')})`};
 }
 function vizData(Q){
-  const m = Q.meas.filter(x => !['deprecated','not_built'].includes(FB[x].status));
-  const add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast) || m[0];
-  let dims = Q.dims.slice(), rows = Q.rows.map(r => ({kv:r.kv.slice(), v: val(Q, add, r.k) || 0}));
+  // data for the four views drawn outside DViz. States are kept: a cell with no eligible result is left out of the shape
+  // and counted in the caption, never drawn as zero; held cells are counted; a child with two parents is held, not drawn.
+  const m = usableMeas(Q), add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast) || m[0];
+  let dims = Q.dims.slice(), none = 0, partial = 0, twoParents = [];
+  let rows = Q.rows.map(r => { const v = val(Q, add, r.k); if (v == null) none++; else if (factsOf(add).includes('claim_event') && Q.heldBy[r.k]) partial++; return {kv:r.kv.map(x => x ?? '(not on this fact)'), v, k:r.k}; }).filter(r => r.v != null);
   const p = dims.length===1 && parentOf(dims[0]);
-  if (p){ // climb the declared hierarchy for a one-dimension tree
+  if (p){ // climb the declared hierarchy for a one-dimension tree; a child seen under two parents is held (as the kernel's Q2 does)
     const map = {}; const fact = factsOf(add)[0];
-    factRows(fact).forEach(r => { if (DIM[p][fact] && DIM[dims[0]][fact]) map[DIM[dims[0]][fact][1](r)] = DIM[p][fact][1](r); });
-    rows = rows.map(r => ({kv:[map[r.kv[0]] ?? '(none)', r.kv[0]], v:r.v})); dims = [p, dims[0]];
+    filteredFactRows(fact).forEach(r => { if (DIM[p][fact] && DIM[dims[0]][fact]){ const c = DIM[dims[0]][fact][1](r); (map[c] = map[c] || new Set()).add(DIM[p][fact][1](r)); } });
+    twoParents = Object.entries(map).filter(([, s]) => s.size > 1).map(([c]) => c);
+    rows = rows.filter(r => !twoParents.includes(r.kv[0])).map(r => ({kv:[map[r.kv[0]] ? [...map[r.kv[0]]][0] : '(none)', r.kv[0]], v:r.v, k:r.k})); dims = [p, dims[0]];
   }
-  rows = rows.filter(r => r.kv.every(v => v!=null));
-  return {dims, rows, meas:add, ratio: !!MEAS[add]?.ratio};
+  return {dims, rows, meas:add, ratio: !!MEAS[add]?.ratio, none, partial, twoParents};
 }
 let lab = (d, v) => d==='payer' ? (SRC_NAME[v]||v) : String(v);
 let colorFor = (d, v, i) => d==='payer' ? SRC_COL[v] : CAT[i % CAT.length];
-function renderViz(Q){
+function isHierPath(dims){ return dims.length >= 2 && dims.every((d, i) => i===0 || parentOf(d)===dims[i-1]); }
+function vizOptions(Q){
+  // [id, label, ok, why, group]: legacy views checked here, DViz views by the engine's own rules
+  const m = usableMeas(Q), nd = Q.dims.length, add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast);
+  const restricted = [...Q.dims, ...Q.meas].find(id => FB[id] && FB[id].sensitivity==='restricted');
+  const neg = add && Q.rows.some(r => (val(Q, add, r.k) ?? 0) < 0);
+  const autoTree = nd===1 && parentOf(Q.dims[0]);
+  const F = frameOf(Q), out = [['table', 'Table', true, '', 'Tables']], tool = toolOf(state.vz);
+  const dvo = Object.fromEntries(DViz.options(F, {}, {target: tool}).map(o => [o.id, o]));
+  for (const id of VIZ_ORDER.slice(1)){
+    let ok = false, why = '';
+    if (restricted) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it`;
+    else if (VIZ_DV[id]){ const o = dvo[VIZ_DV[id]]; ok = o.ok; why = o.why; if (ok && id==='scatter' && Q.synthetic){} }
+    else if (id==='belief'){ ok = !!m.length && Q.dims.includes('month') && nd <= 2 && !Q.synthetic; why = !m.length ? 'needs a measure' : Q.synthetic ? 'needs live numbers at every cutoff' : !Q.dims.includes('month') ? 'needs Month on rows: it shows each service month as we knew it at every cutoff' : 'needs Month and at most one other dimension'; }
+    else if (id==='pie'){ ok = nd===1 && !!add && !neg; why = nd!==1 ? 'needs exactly one dimension' : !add ? 'needs an additive measure (ratios do not make slices)' : 'has negative values, and a slice can\'t be negative; bars draw them below the axis'; }
+    else if (id==='tree'){ ok = !!add && !neg && (autoTree || isHierPath(Q.dims)); why = !add ? 'needs an additive measure' : neg ? 'has negative values, which a block can\'t size' : 'needs dimensions along a declared hierarchy (each one the parent of the next), or one dimension that has a parent'; }
+    else if (id==='sankey'){ ok = (nd>=2 || autoTree) && !!add && !neg; why = !add ? 'ratios do not flow; add an additive measure' : neg ? 'has negative values, and a flow can\'t be negative' : 'needs two or more dimensions to flow between'; }
+    else if (id==='graph'){ ok = nd===2 && !!add && !neg; why = neg ? 'has negative values, which can\'t weight an edge' : 'needs exactly two dimensions (two kinds of node) and an additive measure'; }
+    if (ok && !VIZ_DV[id] && !DViz.allowed('view', id, tool)){ ok = false; why = DViz.notNative('view', id, tool, VIZ_META[id][0]); }
+    out.push([id, VIZ_META[id][0], ok, why, VIZ_META[id][1]]);
+  }
+  return out;
+}
+// The chart's spec, from the canvas and the analytics strip. Saved with every tile.
+const toolOf = vz => (vz && vz.tool) || 'advanced';
+const TOOLS = [['advanced','Advanced','every view and feature; the ones the tools lack are drawn by DERPYBase'], ['tableau','Tableau native','only what Tableau draws itself'], ['powerbi','Power BI native','only what Power BI draws itself']];
+const CALC_VIEWS = v => !['kpi','box','hist','belief'].includes(v);
+const REF_VIEWS = v => ['bars','line','area','combo','waterfall'].includes(v);
+const TOPN_VIEWS = (Q, v) => ['bars','treemap','heat','scatter','line'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+const SORT_VIEWS = (Q, v) => ['bars','treemap'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+function vizSpec(Q, viz, vz){
+  vz = vz || {};
+  const tool = toolOf(vz);
+  const S = {mark: VIZ_DV[viz] || (viz==='belief' ? 'line' : viz), view: VIZ_DV[viz] || viz, calc: vz.calc && CALC_VIEWS(viz) && DViz.allowed('calc', vz.calc, tool) ? {op:vz.calc} : null, topN: TOPN_VIEWS(Q, viz) ? +vz.topN || 0 : 0, sort: SORT_VIEWS(Q, viz) ? vz.sort || '' : '', scale: vz.scale || 'shared', ref: []};
+  if (REF_VIEWS(viz)) (vz.ref || []).filter(t => DViz.allowed('feature', 'ref_' + t, tool)).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
+  const dims = Q.dims.slice(), x = dims.find(d => TIME_DIMS.includes(d)) || dims[0], other = dims.filter(d => d !== x);
+  if (viz==='belief'){ S.x = 'month'; S.color = '__cut'; S.facet = dims.find(d => d!=='month') || null; return S; }
+  if (['bars','line','area','combo'].includes(viz) && dims.length){
+    const lay = vz.layout || 'color';
+    if (lay==='nest' && viz==='bars' && other.length){ S.x = [other[0], x]; S.color = other[1] || null; S.axisTitle = true; }
+    else if (lay==='facet' && other.length){ S.x = x; S.facet = other[0]; S.color = other[1] || null; }
+    else { S.x = x; S.color = other[0] || null; S.facet = other[1] || null; }
+  }
+  return S;
+}
+function dvCtx(extra){
+  return Object.assign({color: (d, v, i) => d==null ? CAT[i % CAT.length] : d==='__cut' ? cutColor(v) : colorFor(d, v, i), lab: (d, v) => d==='__cut' ? cutLabel(v) : lab(d, v), short: shortLab, endLab: (d, v) => d==='__cut' ? 'known at ' + String(v).replace('CUT-','') : lab(d, v),
+    cf: (c, d) => extra && extra.tile && d && KEY_ATTRS[d] && !NO_CF.includes(d) && c.kv && c.kv[d]!=null ? [d, c.kv[d]] : null, smallCell: 0}, extra || {});
+}
+// Draw any view of a query: one function for the canvas, tiles, thumbnails and exports.
+function drawViz(Q, viz, vz, o = {}){
+  if (VIZ_DV[viz] || viz==='belief'){
+    const F = viz==='belief' ? beliefFrame() : frameOf(Q);
+    const S = vizSpec(Q, viz, vz);
+    const Q2 = o.Q2, ghost = Q2 && viz!=='belief' && !o.mini ? frameOf(Q2) : null;
+    const res = DViz.render(F, S, dvCtx({target: toolOf(vz), tile:o.tile, labels:o.labels, mini:o.mini, width:o.width, height:o.height, anim:o.anim, replay:o.replay, ghost, ghostName: ghost ? `at ${state.compare.replace('CUT-','')}` : '', seriesDelay: viz==='belief' && o.replay ? 900 : 0, smallCell: viz==='heat' && Q.dims.includes('member_key') ? 11 : 0}));
+    res.spec = S; res.viz = viz;
+    return res;
+  }
+  const D = vizData(Q), fn = {pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:o.cy ? vizGraphCy : vizGraph}[viz];
+  if (!fn) return {refused:`Unknown view "${viz}".`, marks:[]};
+  const notes = [D.none ? `${D.none} cell(s) with no eligible result are left out of the shape, not drawn as zero` : '', D.partial ? `${D.partial} cell(s) are partial: held chains are not in them (⏸)` : '', D.twoParents.length ? `held, not drawn: ${D.twoParents.slice(0,4).join(', ')}${D.twoParents.length>4?'…':''} sit under two parents in the data (the kernel's Q2 holds them too)` : ''].filter(Boolean);
+  return {html: fn(D) + (o.mini ? '' : `<div class="small" style="margin-top:6px">${esc(FB[D.meas].name)}${Q.synthetic?' · SYNTHETIC':''} · ${D.dims.map(d=>FB[d].name).join(' › ')}${D.dims.length>Q.dims.length?' (hierarchy from the metadata rows)':''}${notes.length ? ' · ' + esc(notes.join('; ')) : ''}</div>`), marks:[], legacy:true, D, viz};
+}
+// thumbnails for the view picker: the real data, drawn small, so the choice is made by looking
+const GLYPH = {
+  table:'<svg viewBox="0 0 64 40"><rect x="6" y="6" width="52" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 15h52M6 24h52M24 6v28" stroke="currentColor" stroke-width="1.2"/></svg>',
+  pie:'<svg viewBox="0 0 64 40"><circle cx="32" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="40 48" opacity=".9"/><circle cx="32" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="20 68" stroke-dashoffset="-42" opacity=".45"/></svg>',
+  tree:'<svg viewBox="0 0 64 40"><rect x="6" y="5" width="14" height="30" rx="2" fill="currentColor" opacity=".85"/><rect x="24" y="5" width="14" height="18" rx="2" fill="currentColor" opacity=".6"/><rect x="24" y="25" width="14" height="10" rx="2" fill="currentColor" opacity=".6"/><rect x="42" y="5" width="14" height="9" rx="2" fill="currentColor" opacity=".4"/><rect x="42" y="16" width="14" height="7" rx="2" fill="currentColor" opacity=".4"/><rect x="42" y="25" width="14" height="10" rx="2" fill="currentColor" opacity=".4"/></svg>',
+  sankey:'<svg viewBox="0 0 64 40"><path d="M10 10C32 10 32 26 54 26" stroke="currentColor" stroke-width="7" fill="none" opacity=".4"/><path d="M10 28C32 28 32 12 54 12" stroke="currentColor" stroke-width="4" fill="none" opacity=".4"/><rect x="6" y="5" width="4" height="28" fill="currentColor"/><rect x="54" y="8" width="4" height="24" fill="currentColor"/></svg>',
+  graph:'<svg viewBox="0 0 64 40"><path d="M18 20L40 9M18 20L44 30M40 9L50 22M44 30L50 22" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle cx="18" cy="20" r="6" fill="currentColor"/><circle cx="40" cy="9" r="4" fill="currentColor" opacity=".7"/><circle cx="44" cy="30" r="5" fill="currentColor" opacity=".7"/><circle cx="50" cy="22" r="3" fill="currentColor" opacity=".7"/></svg>',
+};
+function vizThumb(Q, id, ok){
+  if (!ok || !(VIZ_DV[id] || id==='belief') || id==='kpi') return GLYPH[id] || (id==='kpi' ? '<svg viewBox="0 0 64 40"><text x="8" y="24" font-size="16" font-weight="700" fill="currentColor">12.4k</text><path d="M8 32l10-3 10 2 10-5 10 1 8-4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>' : thumbFallback(id));
+  try { const r = drawViz(Q, id, Object.assign({}, state.vz, {calc:'', topN:id==='bars'||id==='treemap' ? 8 : 0, ref:[]}), {mini:true, width:64, height:40}); return r.refused ? thumbFallback(id) : r.html; } catch (e) { return thumbFallback(id); }
+}
+function thumbFallback(id){ return `<svg viewBox="0 0 64 40"><text x="32" y="25" font-size="10" text-anchor="middle" fill="currentColor">${esc((VIZ_META[id]||[id])[0])}</text></svg>`; }
+function renderViz(Q, Q2){
   const opts = vizOptions(Q);
   if (!opts.find(o => o[0]===state.viz && o[2])) state.viz = 'table';
-  $('#vizbar').innerHTML = opts.map(([k,l,ok,why]) => `<button data-viz="${k}" class="${state.viz===k?'on':''}" ${ok?'':'disabled'} title="${esc(ok?'':why)}">${l}</button>`).join('') +
-    `<span class="why">${state.viz==='table'?'Same query, any shape: the engine already knows grain, additivity and hierarchy.':''}</span>`;
+  const F = frameOf(Q), sug = DViz.suggest(F, {});
+  const sugId = Object.keys(VIZ_DV).find(k => VIZ_DV[k]===sug);
+  const groups = []; opts.forEach(o => { const g = groups.find(x => x.g===o[4]); if (g) g.o.push(o); else groups.push({g:o[4], o:[o]}); });
+  const ptool = toolOf(state.vz), natTag = k => { const id = VIZ_DV[k] || k; return ['tableau','powerbi'].map(t => { const n = DViz.native('view', id, t); return `<i class="vn vn-${n.level}" title="${esc(DViz.TOOLS[t] + ': ' + n.level + ' (' + n.note + ')')}">${t==='tableau' ? 'T' : 'PBI'}</i>`; }).join(''); };
+  $('#vizbar').innerHTML = `<div class="vtool" role="radiogroup" aria-label="Target">${TOOLS.map(([k, l, d]) => `<button role="radio" aria-checked="${ptool===k}" class="vtb${ptool===k?' on':''}" data-vztool="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}<span class="vtoolwhy">${ptool==='advanced' ? 'Every view. <i class="vn vn-native">T</i><i class="vn vn-native">PBI</i> built in, <i class="vn vn-extension">T</i> extension, <i class="vn vn-drawn">T</i> drawn by DERPYBase.' : `Only what ${esc(DViz.TOOLS[ptool])} draws itself. Result states are still shown.`}</span><span style="flex:1"></span>${state.viz!=='table' ? `<button class="vtb" data-vzgallery aria-pressed="${!!state.vzGallery}" title="Show or hide the picture on each view card">${state.vzGallery ? 'Hide pictures' : 'Show pictures'}</button>` : ''}</div><div class="vpick${state.viz!=='table' && !state.vzGallery ? ' compact' : ''}" role="radiogroup" aria-label="Views of this question">${groups.map(G => `<div class="vgroup"><span class="vg">${esc(G.g)}</span><div class="vrow">${G.o.map(([k,l,ok,why,g]) => {
+    return `<button data-viz="${k}" role="radio" aria-checked="${state.viz===k}" class="vcard${state.viz===k?' on':''}${k===sugId && ok ? ' sug' : ''}" ${ok?'':'aria-disabled="true"'} title="${esc(ok ? l + (k===sugId ? ' (suggested from what the fields mean)' : '') : l + ': ' + why)}"><span class="th">${vizThumb(Q, k, ok)}</span><span class="vl">${esc(l)}</span><span class="vns">${k==='table' ? '' : natTag(k)}</span>${k===sugId && ok ? '<span class="sb">suggested</span>' : ''}</button>`; }).join('')}</div></div>`).join('')}</div>` +
+    `<div class="why">${state.viz==='table' ? 'Same query, any shape. Thumbnails are this question\'s real numbers; greyed views say why they would mislead.' : ''}${!opts.find(o => o[0]===state.viz)[2] ? '' : ''}</div>`;
   $('#vizbox').classList.toggle('on', state.viz!=='table');
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
-  if (state.viz==='table') return;
-  const D = vizData(Q);
-  const fn = {bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph}[state.viz];
-  $('#vizbox').innerHTML = fn(D) + `<div class="small" style="margin-top:6px">${esc(FB[D.meas].name)}${Q.synthetic?' · SYNTHETIC':''} · ${D.dims.map(d=>FB[d].name).join(' › ')}${D.dims.length>Q.dims.length?' (hierarchy from the metadata rows)':''}</div>`;
+  if (state.viz==='table'){ $('#vizbox').innerHTML = ''; return; }
+  const boxW = Math.max(560, Math.min(1400, ($('#vizbox').clientWidth || $('#reswrap').clientWidth || 900) - 28));
+  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: Math.round(Math.min(420, Math.max(300, boxW * .4))), labels: !!vz.labels});
+  state.vzReplay = false;
+  window.__lastViz = res;
+  const dvView = !!VIZ_DV[state.viz] || state.viz==='belief';
+  const multi = Q.dims.length >= 2 && ['bars','line','area','combo'].includes(state.viz);
+  const dimsLay = [['color','Colour'], ...(state.viz==='bars' ? [['nest','Nested axis']] : []), ['facet','Panels']];
+  const tool = toolOf(vz), okF = id => DViz.allowed('feature', id, tool);
+  const sel = (k, list, cur) => `<select data-vz="${k}">${list.map(([v, l]) => `<option value="${v}"${String(cur||'')===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const refChip = (t, l) => `<button class="vchip${(vz.ref||[]).includes(t)?' on':''}" data-vzref="${t}" aria-pressed="${(vz.ref||[]).includes(t)}">${l}</button>`;
+  const cuts = CUTS(), prevCut = cuts[cuts.indexOf(state.cutoff) - 1];
+  const ctl = dvView && CALC_VIEWS(state.viz) ? `
+    <label>Calculation ${sel('calc', [['','None'], ['pct_total','% of total'], ['running','Running total'], ['pop','Change vs previous'], ['pop_pct','% change vs previous'], ['sply','Change vs same period last year'], ['ytd','Year to date'], ['rolling3','Rolling 3 months'], ['rolling12','Rolling 12 months'], ['rank','Rank']].filter(([v]) => !v || DViz.allowed('calc', v, tool)), vz.calc)}</label>
+    ${REF_VIEWS(state.viz) ? `<span class="vgrp">Reference ${refChip('avg','Average')}${refChip('median','Median')}${okF('ref_iqr') ? refChip('iqr','Middle half') : ''}${refChip('target','Target')}${(vz.ref||[]).includes('target') ? `<input data-vz="target" type="number" step="any" value="${esc(vz.target||'')}" placeholder="value" aria-label="Target value">` : ''}${(prevCut || state.compare) && okF('ghost') ? `<button class="vchip${state.compare?' on':''}" data-vzprior="${prevCut||''}" aria-pressed="${!!state.compare}" title="The same chart at an earlier knowledge cutoff, drawn as a ghost">Prior cutoff${state.compare ? ': ' + esc(state.compare.replace('CUT-','')) : ''}</button>` : ''}</span>` : ''}
+    ${multi ? `<label>Second dimension ${sel('layout', dimsLay, vz.layout || 'color')}</label>` : ''}
+    ${multi && (vz.layout==='facet' || Q.dims.length>=3) ? `<label>Scale ${sel('scale', [['shared','Shared'], ['independent','Each panel']], vz.scale)}</label>` : ''}
+    ${TOPN_VIEWS(Q, state.viz) ? `<label>Show ${sel('topN', [['0','All'], ['5','Top 5'], ['10','Top 10'], ['20','Top 20']], vz.topN||0)}</label>` : ''}
+    ${['bars','line','combo'].includes(state.viz) ? `<button class="vchip${vz.labels?' on':''}" data-vzlabels aria-pressed="${!!vz.labels}" title="Write the values on the marks">Data labels</button>` : ''}
+    ${SORT_VIEWS(Q, state.viz) ? `<label>Sort ${sel('sort', [['','Natural'], ['desc','Largest first'], ['asc','Smallest first']], vz.sort)}</label>` : ''}` : '';
+  const expItems = [...(dvView ? [['csv','CSV','every cell with its state, held count, numerator and denominator'], ['svg','SVG','the picture, with the receipt as a footer'], ['png','PNG','the picture at 2.5×, with the receipt']] : []), ...(['graph','sankey','tree'].includes(state.viz) ? [['gexf','GEXF','opens in Gephi'], ['graphml','GraphML','opens in Cytoscape desktop or yEd']] : [])];
+  const exp = expItems.length ? `<details class="vexp"><summary class="vchip" aria-label="Download this chart">Download ▾</summary><div class="vmenu" role="menu">${expItems.map(([k, l, d]) => `<button role="menuitem" data-vzexp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></details>` : '';
+  const bw = state.viz==='belief' ? beliefWitness() : null;
+  $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView && okF('replay') ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button>` : ''}${dvView ? `<button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
+    (res.refused ? `<div class="vrefuse" role="note"><div class="ghostchart" aria-hidden="true">${GLYPH.table}</div><div><b>Refused, with a reason</b><p>${esc(res.refused)}</p>${vz.calc ? '<button class="chipbtn" data-vzcalcoff>Remove the calculation</button>' : ''}</div></div>` :
+      `<div class="vchart">${res.html}</div>${state.viz==='belief' ? `<div class="vbelief">Each line is the same service months as the store knew them at one cutoff; the darkest is what we know now. Months still filling at a cutoff are dashed. <span class="kw ${bw.ok ? 'ok' : bw.ok===false ? 'bad' : ''}">${bw.ok ? '✓' : bw.ok===false ? '✗' : '·'} Kernel check: ${esc(bw.text)}</span> Definitions are read as current at every cutoff (until K6).</div>` : ''}${dvView && state.vzTable ? `<div class="vtable">${res.table}</div>` : ''}<div class="small vfoot">${Q.synthetic ? '<b>SYNTHETIC</b> · ' : ''}<span class="vinfo" tabindex="0" aria-label="About this chart: checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.">ⓘ<span class="vtip">Checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.</span></span></div>`);
+  if (!res.refused && dvView) DViz.wire($('#vizbox .vchart'), res, {onDrill: vizDrill, lab: v => v});
   $$('#vizbox .s3d').forEach(s3dLayout);
+  if (state.viz==='graph') cyMount($('#vizbox .cyhost'));
+}
+function vizDrill(k, m){
+  if (k && k.includes('§')){ const [c, kk] = k.split('§'), sv = state.cutoff; state.cutoff = c; try { window.__lastQ = runQuery(); drill(kk, m); } finally { state.cutoff = sv; window.__lastQ = runQuery(); } }
+  else drill(k, m);
+  openDrawer(true);
 }
 function uniq(a){ return [...new Set(a)]; }
-function vizBars(D){
-  if (D.dims.length===2 && D.dims[1]==='month') D = {...D, dims:[D.dims[1], D.dims[0]], rows:D.rows.map(r => ({kv:[r.kv[1], r.kv[0]], v:r.v}))};
-  const W = 800, H = 300, L = 60, B = 40;
-  const xs = uniq(D.rows.map(r => r.kv[0])).sort(), ss = D.dims.length>1 ? uniq(D.rows.map(r => r.kv[1])).sort() : [null];
-  const tot = {}; D.rows.forEach(r => tot[r.kv[0]] = (tot[r.kv[0]]||0) + (D.ratio ? 0 : r.v));
-  const stacked = !D.ratio;
-  const max = stacked ? Math.max(...Object.values(tot), 1) : Math.max(...D.rows.map(r=>r.v), 1);
-  const bw = (W-L-10)/xs.length, f = v => MEAS[D.meas].fmt;
-  let g = `<svg viewBox="0 0 ${W} ${H}">`;
-  [0,.25,.5,.75,1].forEach(t => { const y = H-B-(H-B-10)*t; g += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#888">${fmt(D.meas, max*t)}</text>`; });
-  xs.forEach((x, i) => {
-    let y0 = H-B;
-    ss.forEach((sv, j) => {
-      const r = D.rows.find(r => r.kv[0]===x && (sv==null || r.kv[1]===sv)); if (!r) return;
-      const h = (H-B-10) * r.v / max;
-      const xx = stacked ? L + i*bw + 2 : L + i*bw + 2 + j*(bw-4)/ss.length, ww = stacked ? bw-4 : (bw-4)/ss.length;
-      const yy = stacked ? y0 - h : H-B-h;
-      const inc = D.dims[0]==='month' && maturityOf(x)==='incomplete';
-      g += `<rect x="${xx}" y="${yy}" width="${Math.max(1,ww)}" height="${h}" fill="${sv==null?'#4b3fd1':colorFor(D.dims[1], sv, j)}" opacity="${inc?.35:.92}"><title>${esc(lab(D.dims[0],x))}${sv!=null?' · '+esc(lab(D.dims[1],sv)):''}: ${fmt(D.meas, r.v)}${inc?' (incomplete month)':''}</title></rect>`;
-      if (stacked) y0 -= h;
-    });
-    if (xs.length <= 24 || i % Math.ceil(xs.length/18) === 0) g += `<text x="${L+i*bw+bw/2}" y="${H-B+14}" font-size="10" text-anchor="middle" fill="#666">${esc(lab(D.dims[0],x).slice(0,10))}</text>`;
-  });
-  g += '</svg>';
-  if (ss[0]!=null) g += `<div class="vlegend">${ss.slice(0,14).map((sv,j)=>`<span><span class="sw" style="background:${colorFor(D.dims[1],sv,j)}"></span>${esc(lab(D.dims[1],sv))}</span>`).join('')}${!stacked?'<span>Ratios are grouped side by side; they never stack.</span>':''}</div>`;
-  return g;
+function chartTitle(){ const v = state.vals.map(x => FB[x] ? (FB[x].caption || FB[x].name) : x).join(', '), d = state.rows.map(x => FB[x] ? (FB[x].caption || FB[x].name) : x).join(' and '); return (VIZ_META[state.viz]||[state.viz])[0] + ': ' + (d ? `${v} by ${d}` : v); }
+function receiptLines(){
+  const P = window.__lastPlan || {served_by:{}}, Q = window.__lastQ || {held:[]};
+  return [chartTitle(), `Served by ${P.served_by.surface || ''} · ${P.served_by.tier || ''} · as of ${state.cutoff} · data rev ${DATA_REV} · definition rev ${DEF_REV}${state.keyset.length ? ' · key set ' + ksText() : ''}`,
+    `${Q.held.length ? Q.held.length + ' held chain(s) kept out of totals; affected cells are marked partial.' : 'No held chains in scope.'} Checked by Studio's browser planner (K1 pending). DERPYBase Studio, draft; invented data.`];
+}
+function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+function graphOfView(){
+  const Q = window.__lastQ, D = vizData(Q), nodes = new Map(), edges = new Map();
+  D.dims.forEach((d, i) => D.rows.forEach(r => { const id = d + '=' + r.kv[i]; const n = nodes.get(id) || {id, label: lab(d, r.kv[i]), kind: FB[d].name, weight:0, held:0, color: colorFor(d, r.kv[i], 0)}; n.weight += r.v; n.held += (factsOf(D.meas).includes('claim_event') ? (Q.heldBy[r.k]||0) : 0); nodes.set(id, n); }));
+  D.rows.forEach(r => { for (let i = 1; i < D.dims.length; i++){ const s = D.dims[i-1] + '=' + r.kv[i-1], t = D.dims[i] + '=' + r.kv[i], k = s + '→' + t; const e = edges.get(k) || {source:s, target:t, weight:0, held:0}; e.weight += r.v; e.held += factsOf(D.meas).includes('claim_event') ? (Q.heldBy[r.k]||0) : 0; edges.set(k, e); } });
+  [...nodes.values()].forEach(n => { n.state = n.held ? 'partial' : 'ok'; n.weight = Math.round(n.weight); }); [...edges.values()].forEach(e => { e.state = e.held ? 'partial' : 'ok'; e.weight = Math.round(e.weight); });
+  return {nodes:[...nodes.values()], edges:[...edges.values()], directed: true};
+}
+function vizExport(kind){
+  const res = window.__lastViz, name = 'derpybase-' + slug(chartTitle()) + '-' + state.cutoff.toLowerCase();
+  if (kind==='csv') return download(name + '.csv', DViz.csv(res.frame, res.resolved, {receipt: receiptLines().join(' | ')}), 'text/csv');
+  if (kind==='gexf' || kind==='graphml'){ const g = graphOfView(); return download(name + '.' + kind, kind==='gexf' ? DViz.gexf(g, {date: new Date().toISOString().slice(0,10), description: receiptLines().join(' | ')}) : DViz.graphml(g), 'application/xml'); }
+  const svgEl = $('#vizbox .vchart svg.dv-svg'); if (!svgEl) return toast('This view has no picture to export');
+  const file = DViz.svgFile(new XMLSerializer().serializeToString(svgEl), receiptLines());
+  if (kind==='svg') return download(name + '.svg', file, 'image/svg+xml');
+  const img = new Image(), vb = svgEl.viewBox.baseVal;
+  img.onload = () => { const c = document.createElement('canvas'), s = 2.5, fh = 16 + 13*3; c.width = vb.width*s; c.height = (vb.height + fh)*s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => download(name + '.png', b), 'image/png'); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(file);
+}
+// Network view: Cytoscape.js (MIT) lays out and draws the same governed nodes and edges; the SVG ring stays for tiles.
+function vizGraphCy(D){
+  if (typeof cytoscape==='undefined') return vizGraph(D);
+  window.__cyD = D;
+  return `<div class="cyhost" role="img" aria-label="Network of ${esc(FB[D.dims[0]].name)} and ${esc(FB[D.dims[1]].name)}, edges weighted by ${esc(FB[D.meas].name)}"></div><div class="vlegend"><span><span class="sw" style="background:#4b3fd1;border-radius:50%"></span>${esc(FB[D.dims[0]].name)}</span><span><span class="sw" style="background:#fff;border:1.5px solid #555"></span>${esc(FB[D.dims[1]].name)}</span><span>Edge width: ${esc(FB[D.meas].name)}. Drag nodes, scroll to zoom, click a node to see its neighbourhood. Laid out by Cytoscape.js (fcose-style force layout, built in).</span></div>`;
+}
+function cyMount(host){
+  const D = window.__cyD; if (!host || !D || typeof cytoscape==='undefined') return;
+  const g = graphOfView(), mx = Math.max(...g.nodes.map(n => n.weight), 1), ex = Math.max(...g.edges.map(e => e.weight), 1);
+  const els = g.nodes.map((n, i) => ({data:{id:n.id, label:n.label, w:n.weight, kind:n.id.startsWith(D.dims[0] + '=') ? 'a' : 'b', col: n.id.startsWith(D.dims[0] + '=') ? colorFor(D.dims[0], n.id.split('=').slice(1).join('='), i) : '#ffffff', held:n.held}}))
+    .concat(g.edges.map((e, i) => ({data:{id:'e'+i, source:e.source, target:e.target, w:e.weight, held:e.held}})));
+  const cy = cytoscape({container: host, elements: els, wheelSensitivity: .25, style: [
+    {selector:'node', style:{'background-color':'data(col)', 'label':'data(label)', 'font-size':12, 'min-zoomed-font-size':6, 'font-family':'Inter, system-ui, sans-serif', color:'#1c1c21', 'text-valign':'bottom', 'text-margin-y':3, width: e => 10 + 34*Math.sqrt(e.data('w')/mx), height: e => 10 + 34*Math.sqrt(e.data('w')/mx), 'border-width':1.5, 'border-color':'#fff', 'text-max-width':90, 'text-wrap':'ellipsis'}},
+    {selector:'node[kind="b"]', style:{shape:'round-rectangle', 'border-color':'#555', 'background-color':'#fff'}},
+    {selector:'node[held > 0]', style:{'border-style':'dashed', 'border-color':'#8a5a00', 'border-width':2}},
+    {selector:'edge', style:{width: e => .6 + 7*e.data('w')/ex, 'line-color':'#9a96c8', opacity:.55, 'curve-style':'bezier'}},
+    {selector:'edge[held > 0]', style:{'line-style':'dashed'}},
+    {selector:'.faded', style:{opacity:.08}}, {selector:'node:selected', style:{'border-color':'#4b3fd1', 'border-width':3}},
+  ], layout:{name:'cose', animate:true, animationDuration:900, nodeDimensionsIncludeLabels:true, nodeRepulsion: () => 60000, idealEdgeLength: () => 90, nodeOverlap: 24, componentSpacing: 60, gravity: .6, numIter: 2500, padding: 22, randomize: false}});
+  cy.on('tap', 'node', ev => { const n = ev.target, hood = n.closedNeighborhood(); cy.elements().addClass('faded'); hood.removeClass('faded'); toast(`${n.data('label')}: ${fmt(D.meas, n.data('w'))}${n.data('held') ? ' · ⏸ ' + n.data('held') + ' held' : ''} · ${n.degree()} links`); });
+  cy.on('tap', ev => { if (ev.target===cy) cy.elements().removeClass('faded'); });
+  window.__cy = cy;
 }
 function vizPie(D){
   const W = 800, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
@@ -1913,7 +2118,7 @@ function drill(k, m){
 }
 
 // ------------------------------------------------------------ dashboards: tiles are saved canvas specs, rendered by the same engine
-function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
+function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
 function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
   if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
 function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
@@ -1927,13 +2132,14 @@ function tileBody(spec){
     const Q = runQuery(), P = plan(Q);
     let body = '';
     const opts = vizOptions(Q); const ok = opts.find(o => o[0]===spec.viz && o[2]);
-    if (spec.viz!=='table' && ok){ const D = vizData(Q); body = ({bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph})[spec.viz](D); }
+    let res = null;
+    if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260, tile: true}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
     else {
       const meas = Q.meas;
       body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
     }
     const held = Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
-    return {body, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
+    return {body, res, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
   });
 }
 function renderDash(){
@@ -1941,10 +2147,12 @@ function renderDash(){
   $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px">A starter dashboard: the four tiles the AI builds for <b>“Cost and care network across both layers”</b>. Hover a field on the left to see which tiles it feeds, press ▶ Replay on a tile to watch it being built, or × to clear it and build your own.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
   const used = [...new Set(state.dash.flatMap(specLayers))]; clearLinks();
   $('#dashlayers').innerHTML = used.length > 1 ? `<div class="layerlegend"><b>This dashboard draws on two semantic layers</b>${Object.entries(LAYERS).map(([k,L]) => `<span><span class="lyr" style="background:${L.col}"></span>${esc(L.name)} <span class="small">(${esc(L.note)}; owner: ${esc(L.owner)})</span></span>`).join('')}<span><span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>ring = a key both layers share (Payer, Month)</span><span><span class="lyr both" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>stripes = a field or tile that combines both</span><span class="small">Hover a field on the left to see every tile it feeds.</span></div>` : '';
-  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t), TL = specLayers(t); const lc = specCombined(t) ? 'l-both' : 'l-' + TL[0];
+  const tileRes = [];
+  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t), TL = specLayers(t); tileRes[i] = b.res; const lc = specCombined(t) ? 'l-both' : 'l-' + TL[0];
     const uses = [...t.rows, ...t.vals, ...(t.filters||[])].map(id => `<span class="uchip" data-fid="${id}">${lyrHTML(id)}${esc(FB[id].caption || FB[id].name)}</span>`).join('');
     return `<div class="tile ${lc}${t.fresh?' new':''}" data-ti="${i}"><div class="tb">${t.steps ? `<button data-treplay="${i}" title="Watch how this tile was built, step by step">▶ Replay</button>` : ''}<button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="uses">${uses}</div><div class="meta"><button class="rchip" data-rt="${i}" title="Routing receipt and export compatibility">⛁ ${esc(b.surface)} ▾</button> ${esc(b.meta)} · <span class="small">PBI ${b.tgt.pbi} · Tableau ${b.tgt.tab}</span></div>${b.body}</div>`; }).join('') || '<div class="hint">No tiles yet.</div>';
   state.dash.forEach(t => t.fresh = false);
+  $$('#tiles .tile').forEach((el, i) => { const r = tileRes[i]; if (r && r.marks && r.marks.length) DViz.wire(el, r, {}); });
   $$('#tiles .s3d').forEach(s3dLayout); s3armPaint();
 }
 
@@ -2186,7 +2394,8 @@ function commands(){
   PRESETS.forEach(p => out.push({k:'Preset', t:p.n, run:() => { Object.assign(state, {rows:p.rows.slice(), vals:p.vals.slice(), filters:p.filters.slice(), viz:p.viz, compare:p.compare||'', preview:'live'}); if (p.cutoff){ state.cutoff = p.cutoff; $('#cutoff').value = p.cutoff; } $('#compare').value = state.compare; switchTab('build'); }}));
   FIELDS.forEach(f => out.push({k:'Add', t:f.name, d:`${f.role}${f.status!=='built'?' · '+f.status:''}`, run:() => { addToCanvas(f.id); switchTab('build'); }}));
   FIELDS.forEach(f => out.push({k:'Open', t:`${f.name}: field page`, run:() => { state.sel = f.id; renderTree(); renderWiki(); }}));
-  [['table','Table'],['bars','Stacked bars'],['pie','Donut'],['tree','Tree'],['sankey','Sankey'],['graph','Node graph']].forEach(([v,l]) => out.push({k:'View', t:`Show as ${l}`, run:() => { state.viz = v; switchTab('build'); }}));
+  VIZ_ORDER.forEach(v => out.push({k:'View', t:`Show as ${VIZ_META[v][0]}`, d:VIZ_META[v][1], run:() => { state.viz = v; state.vzReplay = true; switchTab('build'); }}));
+  [['pct_total','% of total'],['running','Running total'],['pop','Change vs previous period'],['rank','Rank']].forEach(([c,l]) => out.push({k:'Calc', t:l, run:() => { state.vz = Object.assign({}, state.vz, {calc:c}); if (state.viz==='table') state.viz = 'bars'; switchTab('build'); }}));
   Object.keys(M.cutoffs).forEach(c => { out.push({k:'Clock', t:`As of ${c}`, d:M.cutoffs[c].meaning, run:() => { state.cutoff = c; $('#cutoff').value = c; renderAll(); }}); out.push({k:'Clock', t:`Compare with ${c}`, run:() => { state.compare = c; $('#compare').value = c; switchTab('build'); }}); });
   [['build','Build'],['map','Model map'],['studio','Formula studio'],['bar','Raising the bar']].forEach(([t,l]) => out.push({k:'Go', t:`Open ${l}`, run:() => switchTab(t)}));
   out.push({k:'Toggle', t:'Synthetic preview on or off', run:() => { state.preview = state.preview==='live' ? 'synth' : 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p===state.preview)); $('#effort').disabled = state.preview==='live'; switchTab('build'); }});
@@ -3063,7 +3272,19 @@ function init(){
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); restore(e.shiftKey ? 1 : -1); }
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); restore(1); }
   });
-  $('#vizbar').addEventListener('click', e => { const b = e.target.closest('[data-viz]'); if (b && !b.disabled){ state.viz = b.dataset.viz; renderBuild(); } });
+  $('#vizbar').addEventListener('click', e => { const tb = e.target.closest('[data-vztool]'); if (tb){ state.vz.tool = tb.dataset.vztool; renderBuild(); return; } if (e.target.closest('[data-vzgallery]')){ state.vzGallery = !state.vzGallery; renderBuild(); return; } const b = e.target.closest('[data-viz]'); if (!b) return; if (b.getAttribute('aria-disabled')==='true'){ toast(b.title); return; } state.viz = b.dataset.viz; state.vzReplay = true; renderBuild(); });
+  $('#vizbar').addEventListener('keydown', e => { const b = e.target.closest('[data-viz]'); if (!b || !['ArrowRight','ArrowLeft'].includes(e.key)) return; const all = $$('#vizbar [data-viz]'); const i = all.indexOf(b); const n = all[(i + (e.key==='ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); e.preventDefault(); });
+  // the analytics strip: calculations, reference lines, layout, top N, sort, replay, data table, downloads
+  $('#vizbox').addEventListener('change', e => { const k = e.target.dataset.vz; if (!k) return; state.vz = Object.assign({}, state.vz, {[k]: e.target.value}); renderBuild(); });
+  $('#vizbox').addEventListener('click', e => {
+    const r = e.target.closest('[data-vzref]'); if (r){ const t = r.dataset.vzref, cur = state.vz.ref || []; state.vz = Object.assign({}, state.vz, {ref: cur.includes(t) ? cur.filter(x => x!==t) : [...cur, t]}); renderBuild(); if (t==='target' && !cur.includes(t)) setTimeout(() => { const i = $('#vizbox [data-vz="target"]'); i && i.focus(); }, 0); return; }
+    const pr = e.target.closest('[data-vzprior]'); if (pr){ state.compare = state.compare ? '' : pr.dataset.vzprior; $('#compare').value = state.compare; renderBuild(); return; }
+    if (e.target.closest('[data-vzreplay]')){ state.vzReplay = true; renderBuild(); return; }
+    if (e.target.closest('[data-vztable]')){ state.vzTable = !state.vzTable; renderBuild(); return; }
+    if (e.target.closest('[data-vzcalcoff]')){ state.vz = Object.assign({}, state.vz, {calc:''}); renderBuild(); return; }
+    const x = e.target.closest('[data-vzexp]'); if (x){ const d = x.closest('details'); if (d) d.open = false; vizExport(x.dataset.vzexp); return; }
+    if (e.target.closest('[data-vzlabels]')){ state.vz.labels = !state.vz.labels; renderBuild(); return; }
+  });
   $('#wiretoggle').onclick = () => { state.wiring = !state.wiring; $('#wiretoggle').classList.toggle('on', state.wiring); renderBuild(); };
   $('#srctoggle').onclick = () => { state.showSrc = !state.showSrc; $('#srctoggle').classList.toggle('on', state.showSrc); renderBuild(); };
   const effLbl = () => $('#effortlbl').textContent = state.preview==='live' ? 'real numbers from the store' : ['Effort 0 · even split','Effort 1 · real value shares','Effort 2 · real pair frequencies'][state.effort];

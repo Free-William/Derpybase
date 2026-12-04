@@ -8,6 +8,7 @@ HYBRIDS.push({
   recipe: {nodes: {by: 'provider'}, links: {via: 'member', min: 1}, place: {x: 'links', y: 'paid'}, draw: {mark: 'ring'}, size: 'paid'},
   needs: [],
   height: 380,
+  wide: true,
   render(el, K) {
     const G = K.relate(K.R, {node: 'provider', via: 'member'});
     let hover = null;

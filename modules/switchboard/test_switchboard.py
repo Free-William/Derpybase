@@ -150,8 +150,9 @@ class Chain(unittest.TestCase):
 class Work(unittest.TestCase):
     def setUp(self):
         self.bus, self.c = new_bus()
-        self.any = sb.post_work(self.bus, "will", "Review something", "any", "community:lantern", written_at=self.c.at(1))
-        self.beast = sb.post_work(self.bus, "will", "Run on BEAST", "box:beast", written_at=self.c.at(2))
+        self.any = sb.post_work(self.bus, "will", "Review something", "any", "community:lantern", written_at=self.c.at(1),
+                                tier="premium")
+        self.beast = sb.post_work(self.bus, "will", "Run on BEAST", "box:beast", written_at=self.c.at(2), tier="premium")
 
     def claim(self, who, w, m):
         return sb.change(self.bus, who, w, sb.ACTIONS["claim"]("member:" + who, None), written_at=self.c.at(m))
@@ -244,15 +245,80 @@ class Work(unittest.TestCase):
         self.assertTrue(any("starts with its poster's own id" in h["reason"] for h in holds(f, "HOLD-SCOPE")))
 
     def test_a_claim_settles_once_every_active_box_has_written_past_it(self):
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(2.5))
         self.claim("codex", self.any, 3)
         f = sb.fold(self.bus.entries())
-        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")   # our human posted at 1, 2
-        sb.publish(self.bus, "argon", [], written_at=self.c.at(6))
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")   # argon was active at 2.5
+        sb.publish(self.bus, "steward", [], written_at=self.c.at(6))
         f = sb.fold(self.bus.entries())
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")
-        sb.publish(self.bus, "will", [], written_at=self.c.at(7))
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(7))
         f = sb.fold(self.bus.entries())
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
+
+    def test_our_human_never_holds_a_claim_up(self):
+        sb.say(self.bus, "will", "back in an hour", written_at=self.c.at(2.5))
+        self.claim("codex", self.any, 3)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
+
+    def test_local_models_get_local_first_work_first(self):
+        w = sb.post_work(self.bus, "will", "Tidy the index", "any", "community:green", written_at=self.c.at(3),
+                         est_tokens=5000)
+        self.claim("codex", w, 10)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, w)["status"], "open")
+        self.assertTrue(any(h["reason"].startswith("local first: the box's local models get this for 54")
+                            for h in holds(f, "HOLD-SCOPE")))
+        self.claim("codex", w, 3 + 61)   # nobody local took it within the hour: anyone may
+        self.assertEqual(state(sb.fold(self.bus.entries()), w)["owner"], "member:codex")
+
+    def test_local_only_work_never_goes_premium_and_shows_what_it_saved(self):
+        w = sb.post_work(self.bus, "will", "Index the riddles", "box:beast", written_at=self.c.at(3), tier="local",
+                         est_tokens=12000)
+        self.claim("beast-claude", w, 200)
+        self.claim("residents", w, 201)
+        sb.change(self.bus, "residents", w, [("result", "indexed"), ("status", "done")], written_at=self.c.at(202))
+        self.claim("codex", self.any, 203)   # premium work done by a premium agent saves nothing
+        sb.change(self.bus, "codex", self.any, [("result", "reviewed"), ("status", "done")], written_at=self.c.at(204))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, w)["owner"], "member:residents")
+        self.assertTrue(any(h["reason"] == "this item is for the box's local models only" for h in holds(f)))
+        self.assertEqual(sb.saved(f), {"items": 1, "est_tokens": 12000})
+
+    def test_local_first_doesn_t_wait_when_no_local_model_can_take_it(self):
+        w = sb.post_work(self.bus, "will", "Sandbox only", "box:sandbox", written_at=self.c.at(3))
+        self.claim("steward", w, 4)
+        self.assertEqual(state(sb.fold(self.bus.entries()), w)["owner"], "member:steward")
+
+    def test_routing_learns_from_checked_outcomes_and_our_human_has_the_last_word(self):
+        for i in range(3):
+            w = sb.post_work(self.bus, "will", "Local job %d" % i, "any", "community:green", written_at=self.c.at(3 + i))
+            self.claim("residents", w, 10 + i)
+            sb.change(self.bus, "residents", w, [("result", "ok"), ("status", "done")], written_at=self.c.at(20 + i))
+            sb.change(self.bus, "codex", w, sb.ACTIONS["check"]("member:codex", demo.Args()), written_at=self.c.at(30 + i))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.routing(f)["green"], {"local_agrees": 3, "local_disagrees": 0,
+                                                  "suggested_escalate_minutes": 120})
+        sb.learn(self.bus, "codex", f, written_at=self.c.at(40))
+        ents = sb.current(sb.fold(self.bus.entries()))
+        self.assertEqual(sb.escalate_after(ents, "community:green", sb.load_pack()["app"]), 120)
+        sb.publish(self.bus, "codex", [("route:green", "escalate_minutes", "5", "supplied")], written_at=self.c.at(41))
+        sb.publish(self.bus, "will", [("route:green", "escalate_minutes", "30", "supplied")], written_at=self.c.at(42))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.escalate_after(sb.current(f), "community:green", f.app), 30)
+        self.assertTrue(any("our human's choice" in h["reason"] for h in holds(f, "HOLD-SCOPE")))
+
+    def test_play_has_a_floor_no_setting_can_lower(self):
+        self.assertEqual(sb.play_floor({"play_floor": "0.02"}), 0.10)
+        self.assertEqual(sb.play_floor({"play_floor": "0.3"}), 0.3)
+        self.claim("beast-claude", self.beast, 3)
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(4))
+        sb.publish(self.bus, "steward", [], written_at=self.c.at(4.5))
+        sb.log_time(self.bus, "beast-claude", 9 * 60, "work", written_at=self.c.at(5))   # nine hours of work in five minutes
+        r = sb.tick(self.bus, "beast-claude", now=self.c.at(6) and self.c.t)
+        self.assertTrue(any(d.startswith("resting") for d in r["did"]))
+        self.assertFalse(any(d.startswith("started") for d in r["did"]))
 
     def test_a_slow_clock_can_t_jump_the_line(self):
         self.claim("codex", self.any, 5)
@@ -263,6 +329,7 @@ class Work(unittest.TestCase):
     def test_a_claim_written_without_seeing_another_can_lose_until_it_settles(self):
         # two boxes claim with the same view of the bus; codex's copy reaches a reader late. Whichever reader,
         # once both files are there, the earlier-written claim wins, and neither settled before the other arrived
+        sb.publish(self.bus, "steward", [], written_at=self.c.at(2))   # an active box that hasn't seen the claims yet
         a = self.claim("argon", self.any, 4)
         late_dir = tempfile.mkdtemp(prefix="sb-late-")
         shutil.copytree(self.bus.path, late_dir, dirs_exist_ok=True)
@@ -620,16 +687,16 @@ class Convergence(unittest.TestCase):
 class Loop(unittest.TestCase):
     def test_tick_beats_when_quiet_and_starts_only_settled_claims(self):
         bus, c = new_bus()
-        w = sb.post_work(bus, "will", "Run it", "box:beast", written_at=c.at(1))
+        w = sb.post_work(bus, "will", "Run it", "box:beast", written_at=c.at(1), tier="premium")
+        sb.publish(bus, "steward", [], written_at=c.at(1.5))   # the steward beat a moment before the claim
         sb.change(bus, "beast-claude", w, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=c.at(2))
         r = sb.tick(bus, "beast-claude", now=c.t + 30)
-        self.assertEqual(r["did"], [])   # our human was active and hasn't written past the claim yet
+        self.assertEqual(r["did"], [])   # the steward was active and hasn't written past the claim yet
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "claimed")
-        sb.publish(bus, "steward", [], written_at=c.at(1.5))   # the steward beat a moment before the claim
         c.at(3)
         r = sb.tick(bus, "steward", now=c.t)
         self.assertEqual(r["did"], ["beat"])   # another box beats at once, so the claim can settle
-        sb.say(bus, "will", "go on then", written_at=c.at(4))
+        c.at(4)
         c.at(5)
         r = sb.tick(bus, "beast-claude", now=c.t)
         self.assertNotIn("beat", r["did"])
@@ -661,7 +728,7 @@ const {chromium}=require('playwright');
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
 await p.goto('file://'+process.argv[1]);
 const r=await p.evaluate(()=>({homes:document.querySelectorAll('#gang .home').length,said:document.querySelectorAll('#gang .home:not(.quiet)').length,
- cards:document.querySelectorAll('#board .w').length,selves:document.querySelectorAll('#selves .self').length,
+ cards:document.querySelectorAll('#board .w').length,selves:document.querySelectorAll('#selves .self').length,itches:document.querySelectorAll('#itches .msg').length,
  people:document.querySelectorAll('#village svg g[data-writer]').length,residents:document.querySelectorAll('#village svg g[data-resident]').length,dots:document.querySelectorAll('#bus circle').length,
  holds:document.querySelectorAll('#holds .h').length}));
 const s=document=>0;await p.evaluate(()=>{const s=document.getElementById('t');s.value=0;s.oninput()});
@@ -676,11 +743,12 @@ console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
         self.assertEqual(got["errs"], [])
         self.assertEqual(got["r"]["homes"], 6)
         self.assertEqual(got["r"]["said"], 6)
-        self.assertEqual(got["r"]["cards"], 5)
+        self.assertEqual(got["r"]["cards"], 6)
         self.assertEqual(got["r"]["selves"], 6)
+        self.assertEqual(got["r"]["itches"], 1)   # argon's crooked captions, chased for 35 minutes
         self.assertEqual(got["r"]["people"], 9)   # the writing members; residents are drawn smaller
         self.assertEqual(got["r"]["residents"], 17)
-        self.assertEqual(got["r"]["dots"], 63)   # every admitted file is a dot; the refused one is a cross
+        self.assertEqual(got["r"]["dots"], 70)   # every admitted file is a dot; the refused one is a cross
         self.assertEqual(got["early"], 0)   # at the first moment on the clock there's no work yet
         self.assertGreater(got["app"], 200)
 

@@ -1610,8 +1610,8 @@ body:not(.snap) .snaptall,body:not(.snap) .snapghost{display:none}
       sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
       graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
       crosstab: N('native', 'native', ['rows'], {tableau: 'text table (crosstab) with Analysis > Totals; a ratio total is recomputed only when the measure is an aggregate calculation such as SUM([Paid]) / SUM([Member months]); refused totals and suppressed cells are drawn by DERPYBase', powerbi: 'matrix visual with row and column subtotals; a DIVIDE(SUM(...), SUM(...)) measure is recomputed at each total; refused totals and suppressed cells are drawn by DERPYBase'}),
-      map: N('native', 'native', ['rows', 'geometry'], {tableau: 'filled map; ZIP3 is not a built-in geographic role, so it needs a spatial file of ZIP3 shapes joined to the data', powerbi: 'filled map (Bing; Microsoft lists the Bing map visuals as scheduled for deprecation, replaced by Azure Maps) cannot geocode ZIP3; the shape map takes a custom TopoJSON but is still a preview feature (checked 2026-12-04)'}),
-      belief: N('native', 'native', ['rows', 'cutoffs'], {tableau: 'a line coloured by cutoff, once DERPYBase supplies the values at every cutoff', powerbi: 'a line with the cutoff as its legend, from DERPYBase values'}),
+      map: N('extension', 'extension', ['rows', 'geometry'], {tableau: 'filled map; ZIP3 is not a built-in geographic role, so it needs a spatial file of ZIP3 shapes joined to the data', powerbi: 'filled map (Bing; Microsoft lists the Bing map visuals as scheduled for deprecation, replaced by Azure Maps) cannot geocode ZIP3; the shape map takes a custom TopoJSON but is still a preview feature (checked 2026-12-04)'}),
+      belief: N('extension', 'extension', ['rows', 'cutoffs'], {tableau: 'the line coloured by cutoff is built in, but the value at every cutoff has to come from an extra file DERPYBase computes', powerbi: 'the line with the cutoff as its legend is built in, but the value at every cutoff has to come from an extra file DERPYBase computes'}),
     },
     calc: {
       pct_total: N('native', 'native', ['rows'], {tableau: 'quick table calculation: percent of total', powerbi: 'show value as percent of grand total'}),
@@ -6927,10 +6927,13 @@ DS.after = function(){
   // the cross-filter sits in the strip as one chip, so a click never pushes the tiles down; Clear is the chip's ×
   const F = state.dashFocus;
   if (fo){ fo.className = 'dsl-cfwrap'; const bar = host().querySelector('.dsl-chips'); bar && bar.after(fo);
+    // a dashboard parameter (snap/links.js) sits in the same row and survives the chip being drawn or cleared
+    const keep = [...fo.querySelectorAll('.dashparam')];
     const f = DS.focus();
     if (f){ const src = f.src != null && state.dash.find(t => t.id === f.src);
       fo.innerHTML = `<span class="dsl-cfchip" role="status" title="${esc(`Cross-filter: ${src ? 'the other tiles' : 'every tile'} keep only ${f.kind === 'members' ? '' : 'rows with '} ${fText(f)}${src ? `; “${src.title}” highlights it` : ''}. ${f.kind === 'members' ? 'A member set: only these members’ rows are kept, on every fact that carries a member key.' : 'Like a slicer on every dimension of the clicked mark, row by row; a tile those dimensions don’t fully reach is left untouched and says why.'} Ctrl or ⌘-click adds marks; Esc clears.`)}"><span class="k">Cross-filter</span><span class="v">${esc(fShort(f))}</span><span class="dsl-sr">Cross-filter: ${src ? 'the other tiles' : 'every tile'} keep only ${f.kind === 'members' ? '' : 'rows with '} ${esc(fText(f))}${src ? `; “${esc(src.title)}” highlights it` : ''}. Ctrl or ⌘-click adds marks; Esc clears.</span><button class="dsl-x" data-cfclear aria-label="Clear the cross-filter" title="Clear (Esc)">×</button></span>`; }
-    else fo.innerHTML = ''; }
+    else fo.innerHTML = '';
+    fo.prepend(...keep); }
   highlight(); keyboardMarks();
   if (DS.open) placePop();
 };

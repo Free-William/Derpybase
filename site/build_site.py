@@ -24,7 +24,7 @@ UX = os.path.join(ROOT, "semantic-layer", "ux")
 PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
 IMAGES = ["studio-snap.gif", "semantic-cost-heat.png", "semantic-bi-roundtrip.png", "tall-table-tower.gif"]
 GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
-LEVEL_WORD = {"native": "built in", "extension": "add-on", "drawn": "drawn by us"}
+LEVEL_WORD = {"native": "built in", "extension": "add-on or extra file", "drawn": "drawn by us"}
 
 
 def native():

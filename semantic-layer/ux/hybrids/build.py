@@ -67,6 +67,7 @@ BOOT = r"""
 {
 const data = JSON.parse(document.getElementById('hk-rows').textContent);
 const K = HK.init(data);
+K.PIPE = window.PIPE;   // pipeline.json, trimmed: the forms marked data: 'pipeline' read this, not the rows
 const esc = K.esc;
 const list = HYBRIDS.slice();
 document.getElementById('hk-count').textContent = list.length;
@@ -105,6 +106,31 @@ try {
 """
 
 
+def pipe_data():
+    """pipeline.json trimmed to the fields the scene forms read (data: 'pipeline'), plus the output half of the hourglass
+    exactly as architecture_bridge.py builds it. Same shapes as pipeline.json, so the whole file would work too."""
+    p = json.loads((HERE.parent / 'pipeline.json').read_text())
+    loaded = set(p['intake_batches'])
+    arch = None
+    try:
+        sys.path.insert(0, str(HERE.parent))
+        import architecture_bridge as ab
+        a = ab.build()
+        arch = {'surfaces': [{k: s[k] for k in ('id', 'name', 'short', 'tiny', 'rows', 'form')} for s in a['surfaces']],
+                'layers': {k: {kk: v[kk] for kk in v if kk in ('name', 'col', 'fields', 'sample')} for k, v in a['layers'].items() if k != 'shared'},
+                'shared': a['layers']['shared'], 'fields': a['fields'], 'outputs': a['outputs']}
+    except Exception as e:  # the tower still draws without the output half
+        print('architecture_bridge unavailable, hourglass output half will say so:', e)
+    return {'generated': {'store_rows': p['generated']['store_rows']}, 'payers': p['payers'],
+            'log': [{k: x[k] for k in ('batch', 'at', 'ok', 'kind', 'src', 'rows', 'admitted', 'held')} for x in p['log']],
+            'outcomes': p['outcomes'], 'intake_batches': p['intake_batches'],
+            'files': [{'file': f['file'], 'src': f['src'], 'kind': f['kind'], 'batch': f['batch'], 'rows': f['rows'], 'cols': [c['name'] for c in f['cols']]}
+                      for f in p['files'] if f.get('batch') in loaded],
+            'holds': [h[6] for h in p['holds']], 'pre_holds': [h['code'] for h in p['pre_holds']],
+            'terms': [t[0] for t in p['terms']], 'wiki': list(p['wiki']), 'known': p['known'],
+            'cutoffs': [{'cutoff_id': c['cutoff_id'], 'as_of_utc': c['as_of_utc']} for c in p['cutoffs']], 'arch': arch}
+
+
 def main(out=None):
     out = Path(out) if out else HERE / 'gallery.html'
     entries = sorted((HERE / 'entries').glob('*.js'))
@@ -116,6 +142,7 @@ def main(out=None):
     js = '\n'.join(f'<script>// ---- {p.name}\n' + safe(p.read_text()) + '</script>' for p in entries)
     bench_js = safe((HERE / 'plan.js').read_text()) + '\n' + safe((HERE / 'studio.js').read_text())
     tab_css = (HERE / 'tab.css').read_text()
+    pipe = safe(json.dumps(pipe_data(), separators=(',', ':')))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
@@ -124,7 +151,7 @@ def main(out=None):
 <header class="top"><b>DERPYBase Studio</b><small>Network and chart hybrids</small><span class="tag">Invented data</span></header>
 <div class="wrap">
 <div class="intro"><h1>Network and chart hybrids, one from each of us</h1>
-<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, all drawn from the same 785 claim rows. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
+<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, ten drawn from the same 785 claim rows and two scenes drawn from the pipeline's own counts. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
 <section class="bench" id="build" aria-labelledby="build-h"><h2 id="build-h">Build one yourself</h2>
 <p>Pick a form, then click any piece of its sentence to change it, or describe the view you want and watch the pieces snap in. A piece that won’t fit says why and offers the fix.</p>
 <div id="hk-studio"></div></section>
@@ -133,6 +160,7 @@ def main(out=None):
 <p class="foot">Invented data: synthetic claims from the DERPYBase demo store at its final cutoff (settled and held chains, voids dropped, dollars). Held chains are never counted as paid. Source: semantic-layer/ux/hybrids. The placement board that started this round, where one sentence of fields turns a network into a scatter, arc diagram or grid, is on the <a href="https://claude.ai/artifact/KYcDwmY8iZZZtjZkYh8Lv1">hybrids lab page</a>.</p>
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
+<script>window.PIPE = {pipe};</script>
 <script>{kit}</script>
 {js}
 <script>{bench_js}</script>

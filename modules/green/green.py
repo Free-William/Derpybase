@@ -32,7 +32,8 @@ def read(name, rows=ROWS):
 
 
 def load(rows=ROWS, tasks=None):
-    d = {n: read(n + ".csv", rows) for n in ("sources", "factors", "sites", "commitments", "gate")}
+    d = {n: read(n + ".csv", rows) for n in ("sources", "factors", "sites", "commitments", "gate", "gate_results")}
+    d["gate_answers"] = d.pop("gate_results")
     d["tasks"] = read(os.path.basename(tasks), os.path.dirname(tasks)) if tasks else read("demo_tasks.csv", rows)
     d["demo"] = not tasks
     return d
@@ -54,6 +55,19 @@ def check(d):
     """Return the problems, empty when the rows are sound."""
     bad = []
     src = {s["id"] for s in d["sources"]}
+    numeric = {"factors": [k for k in d["factors"][0] if "_wh_" in k or k == "cached_share_of_input_cost"] if d["factors"] else [],
+               "sites": [k for k in d["sites"][0] if k.startswith(("grid_", "water_"))] if d["sites"] else [],
+               "tasks": ["day", "tokens_in", "tokens_in_cached", "tokens_out", "watts", "seconds", "measured_wh"]}
+    for table, cols in numeric.items():
+        seen = set()
+        for r in d[table]:
+            if r.get("id") in seen:
+                bad.append("%s %s: duplicate id" % (table, r.get("id")))
+            seen.add(r.get("id"))
+            for k in cols:
+                v = str(r.get(k) or "").strip()
+                if v and (num(v, -1) < 0):
+                    bad.append("%s %s: %s is not a number of 0 or more (%r)" % (table, r.get("id"), k, v))
     for table in ("sources", "factors", "sites", "commitments", "gate", "tasks"):
         for r in d[table]:
             if None in r:
@@ -91,8 +105,11 @@ def check(d):
             bad.append("task %s: unknown model class %s" % (t["id"], t["model_class"]))
         if num(t.get("tokens_in_cached")) > num(t.get("tokens_in")):
             bad.append("task %s: more cached input than input" % t["id"])
-        if t.get("kind") == "train" and t.get("gate", "") not in gated:
+        if t.get("kind") == "train" and (not t.get("gate", "").strip() or t["gate"] not in gated):
             bad.append("task %s: training without a passed gate" % t["id"])
+        if t.get("kind") == "train" and t["site"] in sites and \
+                next(s for s in d["sites"] if s["id"] == t["site"])["kind"] != "clean":
+            bad.append("task %s: training away from a clean site" % t["id"])
     return bad
 
 
@@ -127,10 +144,10 @@ def metrics(d, ests):
     tasks = d["tasks"]
     n = len(tasks) or 1
     m = {}
-    m["method_known"] = sum(1 for t in tasks if t["site"] and t["model_class"] and (
-        num(t.get("tokens_in")) or num(t.get("tokens_out")) or str(t.get("watts", "")).strip()
-        or str(t.get("measured_wh", "")).strip())) / n
+    m["method_known"] = sum(1 for e in ests if e["method"] != "unmetered") / n
     m["local_share"] = sum(1 for e in ests if e["kind"] == "local") / n
+    mt = [(t, e) for t, e in zip(tasks, ests) if t["model_class"] != "no-model"]
+    m["model_local_share"] = (sum(1 for t, e in mt if e["kind"] == "local") / len(mt)) if mt else None
     prem = [(int(num(t["day"])), num(t["tokens_out"])) for t, e in zip(tasks, ests) if e["kind"] == "premium"]
     days = sorted({p[0] for p in prem})
     if len(days) >= 2:
@@ -140,11 +157,14 @@ def metrics(d, ests):
         m["premium_out_trend"] = (statistics.median(second) / statistics.median(first)) if first and second and statistics.median(first) else None
     else:
         m["premium_out_trend"] = None
-    deff = [e for t, e in zip(tasks, ests) if str(t.get("deferrable")) == "1" and e["kind"] != "local"]
+    deff = [e for t, e in zip(tasks, ests)
+            if str(t.get("deferrable")) == "1" and e["kind"] != "local" and e["wh"][1] >= HEAVY_WH]
     m["deferrable_clean_share"] = (sum(1 for e in deff if e["kind"] == "clean") / len(deff)) if deff else None
     gated = gate_passes(d)
-    m["train_without_gate"] = sum(1 for t in tasks if t.get("kind") == "train" and t.get("gate", "") not in gated)
-    m["ranges_shown"] = 1.0
+    m["train_without_gate"] = sum(1 for t in tasks if t.get("kind") == "train" and
+                                  (not t.get("gate", "").strip() or t["gate"] not in gated))
+    m["ranges_shown"] = sum(1 for e in ests if e["method"] and all(e[k][0] <= e[k][1] <= e[k][2]
+                                                                  for k in ("wh", "g", "ml"))) / n
     return m
 
 
@@ -170,7 +190,11 @@ def route(kind, deferrable, est_wh, task_kind="work", gate_ok=False):
             return None, "refused: training needs a passed gate (M1-M8)"
         return "clean", "training runs only at a clean site, under its kWh cap"
     if deferrable and est_wh >= HEAVY_WH:
+        if kind == "local":
+            return "local", "deferrable and heavy (%.0f Wh mid) on our own box: run it in the cleanest hour (window)" % est_wh
         return "clean", "deferrable and heavy (%.0f Wh mid): wait for a clean site and hour" % est_wh
+    if kind == "clean":
+        return "clean", "asked for a clean site"
     if kind == "premium":
         return "premium", "asked for premium: allowed after local-first escalation (switchboard tier rules)"
     return "local", "local first: our boxes are already on"
@@ -178,7 +202,11 @@ def route(kind, deferrable, est_wh, task_kind="work", gate_ok=False):
 
 def window(hours, length):
     """hours: rows with hour, g_per_kwh. The start hour of the cleanest run of `length` hours (wraps)."""
-    hs = sorted(hours, key=lambda r: int(num(r["hour"])))
+    hs = sorted(hours, key=lambda r: num(r["hour"], -1))
+    if [num(r["hour"], -1) for r in hs] != list(range(len(hs))):
+        raise ValueError("hours must be 0 to %d, each once" % (len(hs) - 1))
+    if any(num(r["g_per_kwh"], -1) < 0 or not str(r["g_per_kwh"]).strip() for r in hs):
+        raise ValueError("every hour needs a reading of 0 or more")
     vals = [num(r["g_per_kwh"]) for r in hs]
     if not vals or length < 1 or length > len(vals):
         raise ValueError("need between 1 and %d hours" % len(vals))
@@ -187,7 +215,8 @@ def window(hours, length):
 
 
 def gate_passes(d):
-    return {a.get("gate_id", "") for a in d.get("gate_answers", []) if a.get("passed") == "1"}
+    return {a["gate_id"].strip() for a in d.get("gate_answers", [])
+            if a.get("passed") == "1" and a.get("gate_id", "").strip()}
 
 
 def gate(answers, questions):
@@ -220,7 +249,8 @@ def ledger(d):
         for key in ("wh", "g", "ml"):
             for i in range(3):
                 b[key][i] += e[key][i]
-    return {"tasks": [dict(t, est=e) for t, e in zip(d["tasks"], ests)],
+    order = sorted(range(len(ests)), key=lambda i: (num(d["tasks"][i]["day"]), i))   # replay in recorded order
+    return {"tasks": [dict(d["tasks"][i], est=ests[i]) for i in order], "gates_passed": sorted(gate_passes(d)),
             "total": {k: total(ests, k) for k in ("wh", "g", "ml")}, "by": by,
             "metrics": m, "commitments": states(d, m), "demo": d["demo"]}
 
@@ -255,23 +285,32 @@ def main(argv=None):
     p.add_argument("--deferrable", type=int, default=0)
     p.add_argument("--est-wh", type=float, default=0)
     p.add_argument("--kind", default="work")
+    p.add_argument("--gate-ok", action="store_true", help="the training task has a passed gate")
     p = sub.add_parser("gate")
     p.add_argument("answers")
+    p.add_argument("--record", metavar="GATE_ID", help="on a pass, append the result to rows/gate_results.csv")
     p = sub.add_parser("window")
     p.add_argument("hours")
     p.add_argument("--hours", dest="length", type=int, default=3)
     a = ap.parse_args(argv)
 
     if a.cmd == "route":
-        k, why = route(a.site_kind, a.deferrable, a.est_wh, a.kind)
+        k, why = route(a.site_kind, a.deferrable, a.est_wh, a.kind, a.gate_ok)
         print((k or "refused") + ": " + why)
         return 0 if k else 1
     if a.cmd == "gate":
         ok, why = gate(read(os.path.basename(a.answers), os.path.dirname(os.path.abspath(a.answers))), read("gate.csv"))
         print("PASS: an occasional new model may be trained" if ok else "REFUSED:\n  " + "\n  ".join(why))
+        if ok and a.record:
+            with open(os.path.join(ROWS, "gate_results.csv"), "a", newline="", encoding="utf-8") as fh:
+                csv.writer(fh).writerow([a.record, "1", os.path.basename(a.answers)])
         return 0 if ok else 1
     if a.cmd == "window":
-        h, g = window(read(os.path.basename(a.hours), os.path.dirname(os.path.abspath(a.hours))), a.length)
+        try:
+            h, g = window(read(os.path.basename(a.hours), os.path.dirname(os.path.abspath(a.hours))), a.length)
+        except ValueError as e:
+            print("refused: %s" % e)
+            return 1
         print("start at %02d:00 (mean %.0f gCO2/kWh over %d h)" % (h, g, a.length))
         return 0
     d = load(tasks=a.tasks)

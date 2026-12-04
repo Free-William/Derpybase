@@ -8,8 +8,10 @@
 //  - a tile the slicer can't reach shows the badge and keeps its numbers (known-bad: a tile it can reach changes);
 //  - cells with no eligible result after filtering are never drawn as zero, and a tile left with no rows says so;
 //  - a month range keeps exactly the months in range, both ends included;
-//  - a cross-filter from a chart mark equals the one from a table cell for the same member, and equals Build with that
-//    key-set term; the source tile keeps its numbers and dims the other marks; Ctrl-click widens with OR; Esc clears;
+//  - a cross-filter from a chart mark equals the one from a table cell, and gives exactly the numbers of a slicer on the
+//    same values, row-level (known-bad: the old member-level key-set result); a (payer, month) bar filters by both;
+//    a tile the picked dimensions don't fully reach is untouched and says why; the source tile keeps its numbers and
+//    dims the other marks; Ctrl-click widens with OR; Esc clears;
 //  - donut slices and icicle blocks carry the member their own tooltip names;
 //  - the keyboard path (Tab, arrows, Space, Enter, Escape) and the live region; slicers survive re-renders and replays.
 // Run: node test_dash.js [path/to/studio.html]
@@ -37,6 +39,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     {title: 'T5 PMPM by month (bars)', rows: ['month'], vals: ['pmpm'], filters: [], viz: 'bars'},
     {title: 'T6 paid by payer (donut)', rows: ['payer'], vals: ['paid'], filters: [], viz: 'pie'},
     {title: 'T7 claims by specialty and provider (icicle)', rows: ['specialty', 'provider'], vals: ['claim_events'], filters: [], viz: 'tree'},
+    {title: 'T8 claims per 1,000 by payer', rows: ['payer'], vals: ['per_1000', 'claim_events', 'mm_any'], filters: [], viz: 'table'},
+    {title: 'T9 PMPM by month and payer (bars)', rows: ['month', 'payer'], vals: ['pmpm'], filters: [], viz: 'bars'},
   ];
   const reset = () => p.evaluate(T => { state.dash = T.map((t, i) => Object.assign(JSON.parse(JSON.stringify(t)), {vz: JSON.parse(JSON.stringify(state.vz)), cutoff: state.cutoff, keyset: [], id: 1000 + i}));
     state.slicers = []; state.dashFocus = null; DASH.closePop(); switchTab('dash'); }, TILES);
@@ -118,15 +122,27 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('T0 under the range equals the store’s paid for those months', Object.keys(rng0).join() === '2024' && rng0['2024'][0] === rngStore, {rng0, rngStore});
   check('known-bad: the range is not the whole of 2024', rng0['2024'][0] !== base0['2024'][0]);
 
-  // 5. click to cross-filter: chart mark = table cell = Build with the key-set term
+  // 5. click to cross-filter: chart mark = table cell = a slicer on the same values (row-level, not member-level)
   await reset();
-  const obs = async () => ({t0: await table(0), t4: await table(4)});
+  const obs = async () => ({t0: await table(0), t4: await table(4), t8: await table(8)});
   const before = await obs();
+  // the numbers a slicer gives, for comparison (the slicer reaches T0, T4 and T8 as fully as the click does)
+  const sliced = async o => { await p.evaluate(o => { state.dashFocus = null; state.slicers = []; Object.entries(o).forEach(([d, v]) => DASH.addSlicer(d, Array.isArray(v) ? {values: v} : {lo: v, hi: v})); }, o);
+    const r = await obs(); await p.evaluate(() => { state.slicers = []; renderDash(); }); return r; };
+  const icicleAll = () => p.evaluate(() => { const r = [...document.querySelectorAll('#tiles .tile[data-ti="7"] rect title')].map(t => t.textContent).find(t => /^All\b/.test(t)); return r || null; });
+  const hwSlicer = await sliced({payer: ['HW']});
+  await p.evaluate(() => { state.slicers = []; DASH.addSlicer('payer', {values: ['HW']}); }); const iceSlicer = await icicleAll(); await p.evaluate(() => { state.slicers = []; renderDash(); });
   await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]');
   const fromMark = await obs(), focusMark = await p.evaluate(() => state.dashFocus);
   const srcState = await p.evaluate(() => { const el = document.querySelector('#tiles .tile[data-ti="2"]'); const ms = [...el.querySelectorAll('[data-cfd="payer"]')];
     return {src: el.classList.contains('dsl-src'), sel: ms.filter(x => x.classList.contains('dsl-sel')).map(x => x.dataset.cfv), dim: ms.filter(x => x.classList.contains('dsl-dim')).map(x => x.dataset.cfv).sort(), n: el.querySelectorAll('[data-dv]').length}; });
-  check('clicking the Heronwood bar sets the cross-filter from that tile', focusMark && focusMark.attr === 'payer' && same(focusMark.values, ['HW']) && focusMark.src === 1002, focusMark);
+  check('clicking the Heronwood bar sets the cross-filter from that tile', focusMark && same(focusMark.picks, [{payer: 'HW'}]) && focusMark.src === 1002, focusMark);
+  check('a click on the Heronwood bar gives exactly the numbers of a Payer = Heronwood slicer (T0, T4, and claims per 1,000 in T8)', same(fromMark, hwSlicer), {fromMark, hwSlicer});
+  check('claims per 1,000 keeps the Heronwood row only, as the slicer does', same(Object.keys(fromMark.t8), ['Heronwood Advantage']), fromMark.t8);
+  const iceMark = await icicleAll();
+  check('the icicle’s total under the click equals its total under the slicer', iceMark && iceMark === iceSlicer, {iceMark, iceSlicer});
+  const memberLevel = await build({rows: ['payer'], vals: ['per_1000', 'claim_events', 'mm_any'], keyset: [{op: 'AND', attr: 'payer', value: 'HW'}]});
+  check('known-bad: the old member-level cross-filter (key set payer = HW) keeps other payers’ rows and differs', Object.keys(memberLevel).length > 1 && !same(memberLevel, fromMark.t8), memberLevel);
   check('the source tile highlights Heronwood and dims the other payers', srcState.src && same(srcState.sel, ['HW']) && same(srcState.dim, ['BB', 'EC']), srcState);
   check('known-bad: a tile that isn’t the source dims nothing', await p.evaluate(() => !document.querySelector('#tiles .tile[data-ti="6"] .dsl-dim, #tiles .tile[data-ti="1"] .dsl-dim')));
   check('the source tile is not filtered by its own pick (all three payers still drawn)', srcState.n === 3, srcState);
@@ -137,8 +153,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.click('#tiles .tile[data-ti="3"] td[data-cfd="payer"][data-cfv="HW"]');
   const fromCell = await obs();
   check('the cross-filter from the Heronwood table cell equals the one from the Heronwood bar', same(fromCell, fromMark), {fromCell, fromMark});
+  const rowBuild = await build({rows: ['specialty'], vals: ['claim_events', 'paid'], filters: ['f_hw']});
+  check('and both equal Build with the row-level filter "Medicare Advantage only"', same(fromCell.t4, rowBuild), {t4: fromCell.t4, rowBuild});
   const ksBuild = await build({rows: ['specialty'], vals: ['claim_events', 'paid'], keyset: [{op: 'AND', attr: 'payer', value: 'HW'}]});
-  check('and both equal Build with the key-set term payer = HW', same(fromCell.t4, ksBuild), {t4: fromCell.t4, ksBuild});
+  check('known-bad: Build with the member-level key-set term payer = HW gives other numbers', !same(fromCell.t4, ksBuild), ksBuild);
   check('the table source dims the other payer rows', await p.evaluate(() => { const el = document.querySelector('#tiles .tile[data-ti="3"]'); const rows = [...el.querySelectorAll('tr')].slice(1); return el.classList.contains('dsl-src') && rows.filter(r => r.classList.contains('dsl-dim')).length === 2 && !!el.querySelector('td.dsl-sel[data-cfv="HW"]'); }));
   await p.click('#dashfocus [data-cfclear]');
   check('Clear resets', (await p.evaluate(() => state.dashFocus)) === null && same(await obs(), before));
@@ -147,13 +165,19 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // Ctrl-click widens with OR
   await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]', {modifiers: ['Control']});
   const both = await obs(), fb = await p.evaluate(() => state.dashFocus);
-  const orBuild = await build({rows: ['specialty'], vals: ['claim_events', 'paid'], keyset: [{op: 'AND', attr: 'payer', value: 'EC'}, {op: 'OR', attr: 'payer', value: 'HW'}]});
-  check('Ctrl-click adds Heronwood to East Calder', fb && same(fb.values, ['EC', 'HW']), fb);
-  check('the two-value cross-filter equals Build with payer = EC or payer = HW', same(both.t4, orBuild), {t4: both.t4, orBuild});
+  const fbPicks = fb && fb.picks;
+  await p.keyboard.press('Escape');
+  const orSlicer = await sliced({payer: ['EC', 'HW']});
+  const orKs = await build({rows: ['specialty'], vals: ['claim_events', 'paid'], keyset: [{op: 'AND', attr: 'payer', value: 'EC'}, {op: 'OR', attr: 'payer', value: 'HW'}]});
+  check('Ctrl-click adds Heronwood to East Calder', same(fbPicks, [{payer: 'EC'}, {payer: 'HW'}]), fb);
+  check('the two-mark cross-filter equals a Payer slicer on East Calder and Heronwood', same(both, orSlicer), {both, orSlicer});
+  check('known-bad: the member-level OR (key set) gives other numbers', !same(both.t4, orKs));
+  await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="EC"]');
+  await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]', {modifiers: ['Control']});
   check('known-bad: two values are not the same as one', !same(both.t4, fromMark.t4));
   check('both picked bars are highlighted', await p.evaluate(() => [...document.querySelectorAll('#tiles .tile[data-ti="2"] .dsl-sel')].map(x => x.dataset.cfv).sort().join() === 'EC,HW'));
   await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]', {modifiers: ['Control']});
-  check('Ctrl-click on a picked value takes it out again', same((await p.evaluate(() => state.dashFocus)).values, ['EC']));
+  check('Ctrl-click on a picked value takes it out again', same((await p.evaluate(() => state.dashFocus)).picks, [{payer: 'EC'}]));
   await p.keyboard.press('Escape');
   // the donut slice and the icicle block cross-filter like the bar
   await clickShape('#tiles .tile[data-ti="6"] path[data-cfd="payer"][data-cfv="HW"]');
@@ -165,8 +189,26 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('known-bad: shifted members would be caught by the same comparison', !matches(labels.map((x, i) => [labels[(i + 1) % labels.length][0], x[1]])));
   await clickShape('#tiles .tile[data-ti="7"] rect[data-cfd="specialty"][data-cfv="Psychiatry"]');
   const ice = await p.evaluate(() => { const el = document.querySelector('#tiles .tile[data-ti="7"]'); const prov = [...el.querySelectorAll('rect[data-cfd="provider"]')];
-    return {f: state.dashFocus && state.dashFocus.attr + '=' + state.dashFocus.values, lit: prov.filter(x => x.classList.contains('dsl-sel')).length, dim: prov.filter(x => x.classList.contains('dsl-dim')).length, under: prov.filter(x => JSON.parse(x.dataset.dslpath).some(q => q[1] === 'Psychiatry')).length}; });
-  check('an icicle block cross-filters by its specialty, and its providers stay lit', ice.f === 'specialty=Psychiatry' && ice.lit === ice.under && ice.lit > 0 && ice.dim > 0, ice);
+    return {f: state.dashFocus && JSON.stringify(state.dashFocus.picks), lit: prov.filter(x => x.classList.contains('dsl-sel')).length, dim: prov.filter(x => x.classList.contains('dsl-dim')).length, under: prov.filter(x => JSON.parse(x.dataset.dslpath).some(q => q[1] === 'Psychiatry')).length}; });
+  check('an icicle block cross-filters by its specialty, and its providers stay lit', ice.f === '[{"specialty":"Psychiatry"}]' && ice.lit === ice.under && ice.lit > 0 && ice.dim > 0, ice);
+  await p.keyboard.press('Escape');
+
+  // 5b. a bar for one payer in one month filters by both, as Tableau and Power BI do
+  const pm = await p.evaluate(() => { const el = [...document.querySelectorAll('#tiles .tile[data-ti="9"] [data-dv][data-cfk]')].find(x => { const k = JSON.parse(x.dataset.cfk); return k.payer === 'HW' && k.month === '2024-03'; });
+    return el ? JSON.parse(el.dataset.cfk) : null; });
+  const PM = `#tiles .tile[data-ti="9"] [data-dv][data-cfk='${JSON.stringify(pm)}']`;
+  check('a (month, payer) bar carries both of its dimension values', pm && pm.payer === 'HW' && pm.month === '2024-03', pm);
+  await p.click(PM);
+  const pmF = await p.evaluate(() => state.dashFocus && state.dashFocus.picks), pmObs = await obs();
+  await p.keyboard.press('Escape');
+  const pmSlicer = await sliced({payer: ['HW'], month: '2024-03'});
+  check('clicking the Heronwood bar for 2024-03 picks Payer = Heronwood AND Month = 2024-03', pmF && pmF.length === 1 && pmF[0].payer === 'HW' && pmF[0].month === '2024-03' && Object.keys(pmF[0]).length === 2, pmF);
+  check('and gives exactly the numbers of a Payer = Heronwood slicer with Month 2024-03 to 2024-03', same(pmObs, pmSlicer), {pmObs, pmSlicer});
+  const pmStore = await p.evaluate(() => ({claims: factRows('claim_event').filter(r => r.payer === 'HW' && r.svc_month === '2024-03' && r.status !== 'void').length, mm: factRows('member_month').filter(r => r.payer === 'HW' && r.month === '2024-03').reduce((a, r) => a + r.mm_any, 0)}));
+  check('T8 under the (payer, month) click equals the store rows for Heronwood in 2024-03', same(Object.keys(pmObs.t8), ['Heronwood Advantage']) && pmObs.t8['Heronwood Advantage'][1] === String(pmStore.claims) && pmObs.t8['Heronwood Advantage'][2] === String(pmStore.mm), {t8: pmObs.t8, pmStore});
+  check('known-bad: filtering by the payer alone (the month ignored) gives other numbers', !same(pmObs, hwSlicer));
+  await p.click(PM);
+  check('the source highlights only that one bar, not every Heronwood bar', await p.evaluate(k => { const el = document.querySelector('#tiles .tile[data-ti="9"]'); return el.querySelectorAll('.dsl-sel').length === 1 && el.querySelector('.dsl-sel').dataset.cfk === k && el.querySelectorAll('.dsl-dim').length > 10; }, JSON.stringify(pm)));
   await p.keyboard.press('Escape');
 
   // 6. the keyboard path and the live region
@@ -179,7 +221,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('typing filters the list; ArrowDown and Space pick Heronwood', same(await p.evaluate(() => DASH.find('payer').values), ['HW']));
   await p.waitForTimeout(80);
   const live = await p.evaluate(() => document.getElementById('dsllive').textContent);
-  check('the live region announces the slicer and how many tiles it filters', /Payer slicer: Heronwood Advantage\. 8 tiles filtered/.test(live), live);
+  check('the live region announces the slicer and how many tiles it filters', /Payer slicer: Heronwood Advantage\. 10 tiles filtered/.test(live), live);
   await p.keyboard.press('a');
   check('known-bad: a letter key in the list picks nothing', same(await p.evaluate(() => DASH.find('payer').values), ['HW']));
   await p.keyboard.press('Escape');
@@ -230,18 +272,35 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await p.evaluate(() => { state.slicers = []; DASH.addSlicer('payer', {values: ['HW']}); });
   const hPay = await heldOf(1);
   check('known-bad: a slicer that reaches the held chains (Payer) keeps the filtered held count', /⏸ \d+ held/.test(hPay.meta) && !hPay.badge.length, hPay);
-  // 8b. a tile that reads intake rows isn't cross-filtered at all, not on its other measures either
-  await p.evaluate(() => { state.slicers = []; state.dash.push(Object.assign(JSON.parse(JSON.stringify(state.dash[1])), {title: 'T8 paid and raw paid by year', rows: ['year'], vals: ['paid', 'raw_paid'], viz: 'table', id: 1008})); renderDash(); });
-  const mixed0 = await table(8);
-  await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]');
-  const mixed = await table(8), mb = await badges(8), mPlan = await p.evaluate(() => DASH.plan(state.dash[8]));
-  check('cross-filter: a tile with paid and raw paid keeps every number (it reads intake rows)', same(mixed, mixed0) && mPlan.cf === null, {mixed, mixed0});
-  check('cross-filter: and its badge says intake rows aren’t cross-filtered, so the tile isn’t', mb.some(x => x.cls === 'no' && /Intake rows aren’t cross-filtered: they carry no member key, so this tile isn’t cross-filtered/.test(x.text)) && !mb.some(x => x.cls === 'cf'), mb);
-  check('known-bad: a tile without intake rows is cross-filtered', !same(await table(0), base0));
+  // 8b. the cross-filter follows the slicer reach rule: a tile the picked dimensions don't fully reach is untouched
+  await p.evaluate(() => { state.slicers = []; state.dash.push(Object.assign(JSON.parse(JSON.stringify(state.dash[1])), {title: 'T10 paid and raw paid by year', rows: ['year'], vals: ['paid', 'raw_paid'], viz: 'table', id: 1010})); renderDash(); });
+  const mixed0 = await table(10), t0b = await table(0), t4b = await table(4);
+  await clickShape('#tiles .tile[data-ti="7"] rect[data-cfd="specialty"][data-cfv="Psychiatry"]');
+  const mixed = await table(10), mb = await badges(10), mPlan = await p.evaluate(() => DASH.plan(state.dash[10])), m0 = await table(0), b0 = await badges(0);
+  check('cross-filter by Specialty: a tile with paid and raw paid keeps every number (intake rows don’t carry Specialty)', same(mixed, mixed0) && mPlan.cf === null, {mixed, mixed0});
+  check('and its badge says it isn’t cross-filtered and why', mb.some(x => x.cls === 'no' && /Not cross-filtered: intake rows don’t carry Specialty/.test(x.text)) && !mb.some(x => x.cls === 'cf'), mb);
+  check('a member-months tile is untouched too, and says member months don’t carry Specialty', same(m0, t0b) && b0.some(x => /Not cross-filtered: member months don’t carry Specialty/.test(x.text)), {m0, b0});
+  check('known-bad: the claims-by-specialty tile is cross-filtered to Psychiatry', same(Object.keys(await table(4)), ['Psychiatry']) && !same(await table(4), t4b));
   await p.keyboard.press('Escape');
+  await p.click('#tiles .tile[data-ti="2"] [data-dv][data-cfd="payer"][data-cfv="HW"]');
+  const mixedHW = await table(10); await p.keyboard.press('Escape');
+  await p.evaluate(() => DASH.addSlicer('payer', {values: ['HW']})); const mixedSl = await table(10); await p.evaluate(() => { state.slicers = []; renderDash(); });
+  check('a Payer click reaches intake rows too (they carry the payer), and equals the Payer slicer there', !same(mixedHW, mixed0) && same(mixedHW, mixedSl), {mixedHW, mixedSl});
+  // 8b'. a member set (the Flows tab's "members who made this move", or any DASH.focusMembers call) stays member-level
+  await p.evaluate(() => DASH.focusMembers('payer', ['HW'], {label: 'members who ever had Heronwood'}));
+  const ms8 = await table(8), ms10 = await table(10), msb10 = await badges(10), msb8 = await badges(8);
+  const ms8Build = await build({rows: ['payer'], vals: ['per_1000', 'claim_events', 'mm_any'], keyset: [{op: 'AND', attr: 'payer', value: 'HW'}]});
+  check('a member-set focus equals Build with the key-set term payer = HW (member-level, other payers’ rows kept)', same(ms8, ms8Build) && Object.keys(ms8).length > 1, {ms8, ms8Build});
+  check('known-bad: the member set is not the row-level Payer slicer', !same(ms8, hwSlicer.t8));
+  check('a member set leaves a tile that reads intake rows untouched and says they carry no member key', same(ms10, mixed0) && msb10.some(x => x.cls === 'no' && /intake rows carry no member key/.test(x.text)), {ms10, msb10});
+  check('the member-set badge and the strip chip use its label', msb8.some(x => x.cls === 'cf' && /members who ever had Heronwood/.test(x.text)) && await p.evaluate(() => /members who ever had Heronwood/.test(document.querySelector('#dashfocus').textContent)), msb8);
+  await p.evaluate(() => { state.dashFocus = {attr: 'payer', value: 'HW'}; renderDash(); });
+  check('a focus written the old way ({attr, value}) is a member set too', same(await table(8), ms8Build));
+  await p.keyboard.press('Escape');
+  check('Esc clears a member-set focus', (await p.evaluate(() => state.dashFocus)) === null);
   // 8c. a tile with no usable measure: the badge says so instead of an empty list
-  await p.evaluate(() => { state.dash.push(Object.assign(JSON.parse(JSON.stringify(state.dash[1])), {title: 'T9 payers, no measure', rows: ['payer'], vals: [], viz: 'table', id: 1009})); DASH.addSlicer('specialty', {values: ['Family medicine']}); });
-  const nb = await badges(9), nb0 = await badges(0);
+  await p.evaluate(() => { state.dash.push(Object.assign(JSON.parse(JSON.stringify(state.dash[1])), {title: 'T11 payers, no measure', rows: ['payer'], vals: [], viz: 'table', id: 1011})); DASH.addSlicer('specialty', {values: ['Family medicine']}); });
+  const nb = await badges(11), nb0 = await badges(0);
   check('a tile with no measure says it has nothing to filter, not “: don’t carry it”', nb.some(x => x.cls === 'no' && /Not filtered by Specialty: it has no measure to filter/.test(x.text)) && !nb.some(x => /:\s+don’t carry it/.test(x.text)), nb);
   check('known-bad: a tile with a measure the slicer misses names its facts', nb0.some(x => /member months don’t carry it/.test(x.text)), nb0);
   // 8d. a slicer is active by the tile's own cutoff: a range over every month a 2024 tile knows filters nothing there
@@ -255,4 +314,4 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   await b.close();
   console.log(`${n - failed.length}/${n} dashboard checks passed`);
   if (failed.length) process.exitCode = 1;
-})().catch(e => { console.log('ERROR', e.message.split('\n')[0]); process.exit(1); });
+})().catch(e => { console.log('ERROR', e.message.split('\n').slice(0,8).join(' | ')); process.exit(1); });

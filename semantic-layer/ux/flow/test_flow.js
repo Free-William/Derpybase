@@ -113,11 +113,16 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
 
   // a pick elsewhere filters the flow: a payer bar in the linked strip
   const back = await p.evaluate(() => { const bar = document.querySelector('.fl-ltile[data-flk="flk-payer"] [data-cfd="payer"][data-cfv="HW"]'); if (!bar) return null; bar.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-    const ctx = FLOWS.compute(FLOWS.board, 'flows'), hw = atomSet({attr: 'payer', value: 'HW'});
-    const withClaims = new Set(factRows('claim_event').filter(r => r.status !== 'void' && hw.has(r.member_key)).map(r => r.member_key));
-    const r = {F: state.dashFocus, members: Object.keys(ctx.V.byMember).sort(), want: [...withClaims].sort(), note: document.querySelector('.fl-note').textContent, src: !!document.querySelector('.fl-ltile.dsl-src')}; FLOWS.clear(); return r; });
+    // row-level, like a bar on the dashboard: the flow keeps the Heronwood claims (known-bad: every claim of members who ever had Heronwood)
+    const ctx = FLOWS.compute(FLOWS.board, 'flows'), hwRows = factRows('claim_event').filter(r => r.status !== 'void' && r.member_key && r.payer === 'HW');
+    const r = {F: state.dashFocus, members: Object.keys(ctx.V.byMember).sort(), want: [...new Set(hwRows.map(r => r.member_key))].sort(), claims: ctx.V.claims, wantClaims: hwRows.length,
+      onlyHW: Object.values(ctx.V.byMember).flat().every(v => v.payer === 'HW'), note: document.querySelector('.fl-note').textContent, src: !!document.querySelector('.fl-ltile.dsl-src')}; FLOWS.clear(); return r; });
   check('a linked bar exists to click', !!back);
-  check('a payer bar filters the flow to exactly those members', back && JSON.stringify(back.members) === JSON.stringify(back.want) && back.members.length < 152, back && {n: back.members.length, w: back.want.length});
+  // a member set put on the dashboard by another caller (DASH.focusMembers) filters the flow to exactly those members
+  const ms = await p.evaluate(() => { DASH.focusMembers('care_node', 'bill_kind|ed', {label: 'members who went to Emergency', src: 'elsewhere'});
+    const got = Object.keys(FLOWS.compute(FLOWS.board, 'flows').V.byMember).sort(), want = [...FLOWS.memberSet('care_node', 'bill_kind|ed')].sort(); state.dashFocus = null; return {got, want}; });
+  check('a member set from DASH.focusMembers filters the flow to exactly those members', ms.got.length > 0 && ms.got.length < 152 && JSON.stringify(ms.got) === JSON.stringify(ms.want), {g: ms.got.length, w: ms.want.length});
+  check('a payer bar filters the flow to exactly that payer’s claims (row-level, as on the dashboard)', back && JSON.stringify(back.members) === JSON.stringify(back.want) && back.claims === back.wantClaims && back.onlyHW && back.members.length < 152, back && {n: back.members.length, w: back.want.length, c: back.claims, wc: back.wantClaims});
   check('the source chart highlights, the note says the flow is filtered', back && back.src && /this flow, the linked charts/.test(back.note), back && back.note);
 
   // ---------------------------------------------------------------- pinned to the dashboard
@@ -246,12 +251,12 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
   check('one scale for every card: bar heights are proportional to paid across nodes', Math.abs(small.h / big.h - small.paid / big.paid) < .02, {big, small});
   const fitIn = await p.evaluate(() => [...document.querySelectorAll('.fl-canvas .fl-glyph')].every(g => { const card = document.querySelector(`.fl-canvas rect.card[data-node="${CSS.escape(g.dataset.for)}"]`), cb = card.getBBox(); return [...g.querySelectorAll('.fl-gbar')].every(b => { const bb = b.getBBox(); return bb.y >= cb.y - .5 && bb.y + bb.height <= cb.y + cb.height + .5; }); }));
   check('every bar fits inside its card', fitIn);
-  // the cross-filter is by member: a payer bar keeps the members who had that coverage, and their claims under any payer
+  // a payer bar is a picked mark, row-level as on the dashboard: every card is redrawn from that payer's claims only
   const hy3 = await p.evaluate(() => { const tot = () => [...document.querySelectorAll('.fl-canvas .fl-gbar')].reduce((s, b) => s + +b.dataset.paidCents, 0), all = tot();
     const bar = document.querySelector('.fl-ltile[data-flk="flk-payer"] [data-cfd]'); bar.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-    const F = state.dashFocus, keep = new Set(); (F.values || [F.value]).forEach(v => atomSet({attr: F.attr, value: v}).forEach(k => keep.add(k)));
-    const want = factRows('claim_event').filter(r => r.status !== 'void' && keep.has(r.member_key)).reduce((s, r) => s + r.paid, 0), got = tot(); FLOWS.clear(); return {all, got, want}; });
-  check('a payer bar in a linked chart redraws every card from exactly those members’ claims', Math.abs(hy3.got - hy3.want) < .01 && hy3.got < hy3.all, hy3);
+    const payer = bar.dataset.cfv, want = factRows('claim_event').filter(r => r.status !== 'void' && r.member_key && r.payer === payer).reduce((s, r) => s + r.paid, 0), got = tot();
+    const nz = [...new Set([...document.querySelectorAll('.fl-canvas .fl-gbar')].filter(b => +b.dataset.paidCents > 0).map(b => b.dataset.payer))]; FLOWS.clear(); return {all, got, want, payer, nz}; });
+  check('a payer bar in a linked chart redraws every card from exactly that payer’s claims', Math.abs(hy3.got - hy3.want) < .01 && hy3.got < hy3.all && hy3.nz.length === 1 && hy3.nz[0] === hy3.payer, hy3);
   const hy4 = await p.evaluate(() => { const spec = FLOWS.pin(); switchTab('dash'); const i = state.dash.indexOf(spec), t = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const n = t.querySelectorAll('.fl-gbar').length; state.dash.splice(i, 1); switchTab('flows'); return n; });
   check('a pinned network of charts keeps its charts on the dashboard', hy4 >= 12, hy4);
   const hy5 = await p.evaluate(() => { document.querySelector('.fl-board .skit-tray .chip[data-id="w_paid"]').click(); return {mode: FLOWS.last.mode, as: FLOWS.board.as, said: FLOWS.said, glyphs: document.querySelectorAll('.fl-canvas .fl-glyph').length}; });

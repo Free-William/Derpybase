@@ -7994,7 +7994,7 @@ function memberTitle(ctx, m){
 
 // ------------------------------------------------------------------ the public face
 // Every entry point draws under its ctx's environment (synchronous, so a host's formats never leak into another's).
-const under = f => function(ctx){ const save = E; E = Object.assign({}, DEFAULT, (ctx && ctx.E) || {}); try { return f.apply(this, arguments); } finally { E = save; } };
+const under = f => function(ctx, ...rest){ const save = E; E = Object.assign({}, DEFAULT, (ctx && ctx.E) || {}); try { return f.call(this, ctx, ...rest); } finally { E = save; } };
 // One flow from rows: the grammar's pieces, ready to lay out. rows are claim grain {member_key, svc, <attr>, paid, payer, status}.
 function compute(rows, nodeRows, board, o){
   o = o || {};

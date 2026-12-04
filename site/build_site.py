@@ -24,7 +24,7 @@ UX = os.path.join(ROOT, "semantic-layer", "ux")
 PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
 IMAGES = ["studio-snap.gif", "semantic-cost-heat.png", "semantic-bi-roundtrip.png", "tall-table-tower.gif"]
 GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
-LEVEL_WORD = {"native": "native", "extension": "extension", "drawn": "drawn"}
+LEVEL_WORD = {"native": "built in", "extension": "add-on", "drawn": "drawn by us"}
 
 
 def native():
@@ -54,7 +54,7 @@ LABELS = {"table": "Table", "line": "Line", "area": "Area", "bar": "Bars", "comb
 def level_cell(level, note):
     word = LEVEL_WORD.get(level, level)
     title = f' title="{html.escape(note)}"' if note else ""
-    return f'<td class="lv lv-{html.escape(word)}"{title}>{html.escape(word)}</td>'
+    return f'<td class="lv lv-{html.escape(level)}"{title}>{html.escape(word)}</td>'
 
 
 def native_table(data):

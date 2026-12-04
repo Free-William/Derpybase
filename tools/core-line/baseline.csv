@@ -1,0 +1,6 @@
+rule,from,to,reason,fix
+R4,bi-roundtrip,kernel/,"The Power BI and Tableau writers (bi_roundtrip.py, bi_flex.py, bi_demo.py, their tests and fixtures; about 5,400 lines) were built inside kernel/ before modules existed","After launch: move them to modules/bi-roundtrip/ with a module.csv; kernel/ keeps only the gate, store and planner"
+R4,io-basics,modules/,"io_core.py (the licence rule and the standard-library CSV and SQLite parts of in and out) is core-grade but lives in data-io","After launch: move it to the core (for example kernel/io_basics.py) and leave a one-line shim in data-io"
+R1,viewer,data-io,"Studio on your own store (store_studio.py) imports data-io's send_out for wide_tables(), which is standard-library only","Comes free with the io_core move: wide_tables() goes with it"
+R2,data-io,connect,"Database connections (dbconnect.py) live inside bi-blend's folder, and data-io uses them","After launch: move dbconnect.py to modules/connect/ with its own module.csv, and declare it in data-io's manifest"
+R2,data-io,bi-blend,"data-io's demo borrows bi-blend's invented Heronwood warehouse","Move the warehouse to a shared fixtures pack, or declare bi-blend for the demo only"

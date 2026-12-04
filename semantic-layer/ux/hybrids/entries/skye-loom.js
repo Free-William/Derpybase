@@ -26,7 +26,7 @@
     id: 'skye-loom',
     title: 'Handoff loom',
     by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
-    finding: 'About 190 handoffs (a patient’s next claim is at a different provider, not a referral; some are months apart), and the hospital is in about 70 of them; the hospital and Dr. Ivo Brandt are the heaviest pair, about 20 both ways combined, and handoffs peak in Nov 2024 (22).',
+    finding: 'About 190 handoffs (a patient’s next claim is at a different provider, not a referral; some are months apart), and the hospital is in about 75 of them; the hospital and Dr. Ivo Brandt are the heaviest pair, about 20 both ways combined, and handoffs peak in Nov 2024 (22).',
     prompt: 'Lay providers out as lanes on a timeline with their claims as ticks, weave a thread between lanes each time a patient moves to a different provider, and put handoffs per month on top so I can brush a window.',
     words: ['loom', 'lanes', 'thread', 'weave', 'handoff', 'timeline', 'brush', 'window', 'ticks'],
     recipe: {
@@ -51,7 +51,7 @@
     fits(r, K) {
       if (r.nodes.by === r.links.via) return {why: `${K.label(r.nodes.by)} can't be both the lanes and the thing followed.`, fix: {path: 'links.via', value: 'member'}};
       const t = trace(K, r), a = r.window.from ?? 0, b = r.window.to ?? K.NM - 1;
-      if (!t.T.some(x => x.mo >= a && x.mo <= b)) return {why: 'No handoffs are left in this window with this many threads required, so the loom would be empty.', fix: (r.links.min || 1) > 1 ? {path: 'links.min', value: 1} : {path: 'window.from', value: 0}};
+      if (!t.T.some(x => x.mo >= a && x.mo <= b)) return {why: 'No handoffs or moves are left in this window with this many threads required, so the loom would be empty.', fix: (r.links.min || 1) > 1 ? {path: 'links.min', value: 1} : {path: 'window.from', value: 0}};
       return null;
     },
     needs: ['links: via member as next-claim (directed handoff from one claim to the patient’s next, dated)', 'place: lanes (one row per node, order chosen to shorten links)', 'mark: lane (node drawn as a timeline strip of its claims)', 'measure: handoffs (count of links per month)', 'links drawn as dated threads between lanes, coloured by payer'],
@@ -59,6 +59,8 @@
     wide: true,
     render(el, K, recipe) {
       const r = recipe || this.recipe, tr = trace(K, r), {by, via, ids, L: NL, laneOf, T, pk} = tr;
+      // following a patient gives handoffs; following a diagnosis across patients gives moves (it is not one patient's handoff)
+      const hw = via.col === 'm' ? 'handoffs' : 'moves', Hw = hw[0].toUpperCase() + hw.slice(1);
       const SM = K.MEAS[(r.with[1] && r.with[1].of) || 'paid'], sideKey = (r.with[1] && r.with[1].of) || 'paid';
       const showTicks = (r.draw.ticks || 'claims') !== 'none';
       const pname = p => by.name(ids[p]), plain = p => pname(p).replace(/^Dr\. /, '');
@@ -107,7 +109,7 @@
         s += perMon.map((v, mo) => { const h = v / hm * (histY1 - histY0), x = tx(mo) + bw * .14, fh = fMon[mo] / hm * (histY1 - histY0); return `<rect x="${x.toFixed(1)}" y="${(histY1 - h).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${fi != null ? 'var(--line)' : inWin(mo) ? 'var(--ink2)' : 'var(--line)'}"/>` + (fh ? `<rect x="${x.toFixed(1)}" y="${(histY1 - fh).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${fh.toFixed(1)}" rx="1.5" fill="var(--accent)"/>` : ''); }).join('');
         const pkAll = perMon.indexOf(Math.max(...perMon));
         s += `<text x="${(tx(pkAll) + bw / 2).toFixed(1)}" y="${(histY0 - 3).toFixed(1)}" text-anchor="middle" style="font-size:10.5px;font-weight:600">${fi != null ? fMon[pkAll] + '/' : ''}${perMon[pkAll]}</text>`;
-        s += `<text x="${hx0}" y="12" style="font-size:11.5px;font-weight:600;fill:var(--ink)">${narrow ? 'Handoffs' : 'Handoffs per month'}${fi != null ? ` · <tspan style="fill:var(--accent)">${K.esc(K.short(plain(fi), narrow ? 14 : 28))}</tspan>` : ''}</text>`;
+        s += `<text x="${hx0}" y="12" style="font-size:11.5px;font-weight:600;fill:var(--ink)">${narrow ? Hw : Hw + ' per month'}${fi != null ? ` · <tspan style="fill:var(--accent)">${K.esc(K.short(plain(fi), narrow ? 14 : 28))}</tspan>` : ''}</text>`;
         s += `<text x="${narrow ? hx1 : W - m.r + 4}" y="${narrow ? 12 : 40}" text-anchor="${narrow ? 'end' : 'start'}" style="font-size:10.5px;fill:var(--muted)">${full ? (narrow ? 'drag a window' : 'drag to set a window') : K.mLab(win[0]) + (win[1] > win[0] ? ' – ' + K.mLab(win[1]) : '') + (narrow ? '' : ' · tap to clear')}</text>`;
         s += `<rect data-h="1" x="${hx0}" y="${histY0 - 6}" width="${hx1 - hx0}" height="${histY1 - histY0 + 12}" fill="transparent" style="cursor:ew-resize"/>`;
         // lanes: hover band, warp line
@@ -135,7 +137,7 @@
         s += T.map((t, k) => inWin(t.mo) && (fi == null || t.la === fi || t.lb === fi) ? `<path data-t="${k}" d="${path(t)}" fill="none" stroke="transparent" stroke-width="7"/>` : '').join('');
         // right column: name + bar in window (the node's own chart)
         const cx0 = W - m.r + 4, cw = m.r - 14;
-        s += `<text x="${cx0}" y="${m.t - 4}" style="font-size:10.5px;fill:var(--muted)">${K.esc(SM.label.toLowerCase())}${full ? '' : ' in window'}${narrow ? '' : ' · handoffs in/out'}</text>`;
+        s += `<text x="${cx0}" y="${m.t - 4}" style="font-size:10.5px;fill:var(--muted)">${K.esc(SM.label.toLowerCase())}${full ? '' : ' in window'}${narrow ? '' : ' · ' + hw + ' in/out'}</text>`;
         for (let p = 0; p < NL; p++) {
           const y = ly(p), dim = fi != null && fi !== p && !fset.has(p), nm = K.esc(K.short(plain(p), narrow ? 10 : 22));
           const fs = Math.min(11.5, LH * .5);
@@ -148,10 +150,10 @@
         // payer key
         if (!narrow) { const PY = K.payers(); let lx = hx1 - PY.reduce((t, p) => t + 22 + K.payName(p).length * 6.4, 0); s += PY.map(p => { const x = lx; lx += 22 + K.payName(p).length * 6.4; return `<line x1="${x}" x2="${x + 12}" y1="8" y2="8" stroke="${K.payCol(p)}" stroke-width="2"/><text x="${x + 16}" y="12" style="font-size:10.5px">${K.esc(K.payName(p))}</text>`; }).join(''); }
         // definition and live caption
-        s += `<text x="${hx0}" y="${H - 18}" style="font-size:10.5px;fill:var(--muted)">${K.esc(narrow ? `handoff = next claim, other ${by.one}` : `handoff = a ${via.one}’s next claim at a different ${by.one} (not a referral; can be months apart)`)}</text>`;
-        const cap = bp == null ? 'No handoffs in this window.' : narrow
-          ? `${cnt} handoffs · busiest pair ${K.short(plain((bp / 1000) | 0), 11)} + ${K.short(plain(bp % 1000), 11)} (${bw2})`
-          : `${cnt} handoffs between ${NL} ${by.many}${full ? '' : ' in this window'}. Busiest pair: ${plain((bp / 1000) | 0)} and ${plain(bp % 1000)} (${bw2}). Peak month: ${K.mLab(pkm)} (${perMon[pkm]}).`;
+        s += `<text x="${hx0}" y="${H - 18}" style="font-size:10.5px;fill:var(--muted)">${K.esc(narrow ? (via.col === 'm' ? `handoff = next claim, other ${by.one}` : `move = next ${via.one} claim, other ${by.one}`) : (via.col === 'm' ? `handoff = a ${via.one}’s next claim at a different ${by.one} (not a referral; can be months apart)` : `move = a ${via.one} seen next at a different ${by.one}, whichever patient it was (can be months apart)`))}</text>`;
+        const cap = bp == null ? `No ${hw} in this window.` : narrow
+          ? `${cnt} ${hw} · busiest pair ${K.short(plain((bp / 1000) | 0), 11)} + ${K.short(plain(bp % 1000), 11)} (${bw2})`
+          : `${cnt} ${hw} between ${NL} ${by.many}${full ? '' : ' in this window'}. Busiest pair: ${plain((bp / 1000) | 0)} and ${plain(bp % 1000)} (${bw2}). Peak month: ${K.mLab(pkm)} (${perMon[pkm]}).`;
         s += `<text x="${hx0}" y="${H - 5}" style="font-size:11px;font-weight:600;fill:var(--ink)">${K.esc(K.short(cap, narrow ? Math.floor(W / 6.1) : 200))}</text>`;
         K.mount(svg, s);
       });
@@ -167,7 +169,7 @@
         const th = e.target.closest('[data-t]'), g = e.target.closest('[data-p]'), k = th ? +th.dataset.t : null, p = g ? +g.dataset.p : null;
         if (k !== hT || p !== hover) { hT = k; hover = p; svg.redraw(); }
         if (th) { const t = T[k]; K.tip(e, `<b>${K.esc(pname(t.la))} → ${K.esc(pname(t.lb))}</b>${K.esc(via.name(t.b[via.col]))} · ${K.esc(K.payName(t.b.py))}<br>${K.mLab(t.a.mo)} day ${t.a.day} → ${K.mLab(t.b.mo)} day ${t.b.day}<br>next claim ${t.b.held ? 'held' : K.usd(t.b.paid) + ' paid'}`); }
-        else if (g) { const sp = by.col === 'p' ? K.esc(K.D.dict.specialty[K.R.find(x => x.p === ids[p]).sp]) + '<br>' : ''; K.tip(e, `<b>${K.esc(pname(p))}</b>${sp}${deg[p]} handoffs in all · click to pin`); }
+        else if (g) { const sp = by.col === 'p' ? K.esc(K.D.dict.specialty[K.R.find(x => x.p === ids[p]).sp]) + '<br>' : ''; K.tip(e, `<b>${K.esc(pname(p))}</b>${sp}${deg[p]} ${hw} in all · click to pin`); }
         else K.hideTip();
       });
       svg.addEventListener('pointerleave', () => { hover = null; hT = null; K.hideTip(); svg.redraw(); });

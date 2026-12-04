@@ -565,6 +565,12 @@ class TableauModel:
         self._path = {}
 
     def reach(self, base):
+        memo = self.__dict__.setdefault("_reach", {})
+        if base not in memo:
+            memo[base] = self._reach_of(base)
+        return memo[base]
+
+    def _reach_of(self, base):
         out, todo = {base}, [base]
         while todo:
             n = todo.pop()
@@ -576,6 +582,13 @@ class TableauModel:
 
     def value(self, base, row, field):
         """The value of a view field for one base-table row, following relationships; None when unrelated."""
+        memo = self.__dict__.setdefault("_vals", {})
+        key = (base, id(row), field)
+        if key not in memo:
+            memo[key] = self._value(base, row, field)
+        return memo[key]
+
+    def _value(self, base, row, field):
         rel, col = self.field[field]
         if rel == base:
             return row[col]
@@ -595,7 +608,11 @@ class TableauModel:
         for a, ac, z, zc in self.rels:
             if z == rel and a in self.reach(base):
                 parent = row if a == base else self._row_in(base, row, a)
-                return next((x for x in self.rows[z] if parent is not None and x[zc] == parent[ac]), None)
+                idx = self._path.setdefault((z, zc), {})
+                if not idx:
+                    for x in self.rows[z]:
+                        idx.setdefault(x[zc], x)
+                return None if parent is None else idx.get(parent[ac])
         return None
 
     def agg(self, fn, field, cell, filters):
@@ -719,7 +736,7 @@ class TableauModel:
             return v
         if re.match(r"\d", tok):
             return float(tok)
-        if tok in ("SUM", "COUNT", "MIN", "ABS"):
+        if tok in ("SUM", "COUNT", "MIN", "ABS", "ZN"):
             self._eat("(")
             if tok in ("SUM", "COUNT") and self._peek().startswith("[") and self._peek() in self.field:
                 v = self.agg(tok, self._eat(), cell, flt)
@@ -727,6 +744,8 @@ class TableauModel:
                 v = self._if_or_expr(cell, flt)
                 if tok == "ABS":
                     v = None if v is None else abs(v)
+                elif tok == "ZN":
+                    v = 0.0 if v is None else v
                 elif tok != "MIN":
                     raise AssertionError("aggregate of an expression: " + tok)
             self._eat(")")
@@ -750,7 +769,7 @@ class TableauModel:
 
 
 def mf_structure_problems(root, facts=("claim.csv", "member_month.csv", "held_chain.csv"),
-                          shared=("payer.csv", "calendar.csv", "member.csv")):
+                          shared=("payer.csv", "calendar.csv", "member.csv", "plan.csv", "age_band.csv")):
     """What split='multi-fact' must look like: one data source; every fact a base table (only ever the first end of
     a relationship); no relationship between two facts; Claim and Member month both related to every shared
     dimension; the inactive paid-month relationship left out; and no calculation refers to another (a published
@@ -837,7 +856,7 @@ class MultiFact(unittest.TestCase):
         self.assertEqual(mf_structure_problems(self.root), [])
         self.assertEqual(self.tm.bases, ["claim.csv", "held_chain.csv", "member_month.csv"])
         self.assertEqual(sorted(self.csvs), sorted("Data/derpy/%s.csv" % n for n in
-                         ("calendar", "claim", "held_chain", "member", "member_month", "payer", "provider")))
+                         ("age_band", "calendar", "claim", "held_chain", "member", "member_month", "payer", "plan", "provider")))
         # known-bad: the default export (three data sources), a fact related to a fact, a nested calculation
         self.assertIn("3 data sources, not one", mf_structure_problems(ET.fromstring(b.to_twb(self.ir).encode())))
         bad = ET.fromstring(self.twb.encode())
@@ -856,7 +875,10 @@ class MultiFact(unittest.TestCase):
         self.assertEqual(mf_calc_problems(per, "ratio"), [])
         self.assertIn("* 12000", per)
         self.assertEqual(mf_calc_problems(contrib, "contribution"), [])
-        self.assertTrue(pmpm.endswith("THEN (SUM([paid_v])) / (SUM([mm_any_v])) END"))
+        self.assertTrue(pmpm.endswith("THEN (ZN(SUM([paid_v]))) / (SUM([mm_any_v])) END"))
+        self.assertIn("ZN(SUM([counts_v])) * 12000", per)
+        for conformed in ("[plan (plan.csv)]", "[age_band (age_band.csv)]"):   # reached by both facts: not guarded
+            self.assertNotIn(conformed, pmpm)
         # known-bad: the unguarded ratio T1c writes, a guard on one side only, and a FIXED denominator
         self.assertIn("not IF <guard> THEN <ratio> END", mf_calc_problems("(SUM([paid_v])) / (SUM([mm_any_v]))", "ratio"))
         self.assertIn("guard misses one side", mf_calc_problems(contrib, "ratio"))
@@ -903,11 +925,30 @@ class MultiFact(unittest.TestCase):
         tampered = TableauModel(self.root, dict(self.csvs, **{"Data/derpy/claim.csv": "\r\n".join(lines)}))
         self.assertNotAlmostEqual(tampered.by(self.f["PMPM (paid per member per month)"], self._f("Payer.payer"))[hw], got[hw], places=6)
 
+    def test_conformed_dimensions_and_real_zero(self):
+        """Plan and Age band are conformed (both facts relate to them), so PMPM by them equals Studio's, as in Power
+        BI; Dual is a member-month column and stays refused. An enrolled member with no claims is a real 0."""
+        pmpm = self.f["PMPM (paid per member per month)"]
+        studio = {ref: b.evaluate(self.ir, "pmpm", ref) for ref in ("Plan.plan", "Age band.age_band", "Member.member_key", "Calendar.date")}
+        for ref, want in studio.items():
+            self._close(self.tm.by(pmpm, self._f(ref)), {k: v["value"] for k, v in want.items()})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm", "Member month.dual").values()}, {"refused"})
+        self.assertEqual(set(self.tm.by(pmpm, self._f("Member month.dual")).values()), {None})
+        members = self.tm.by(pmpm, self._f("Member.member_key"))
+        zeros = [k for k, v in studio["Member.member_key"].items() if v["value"] == 0]
+        self.assertTrue(zeros)
+        self.assertTrue(all(members[k] == 0 for k in zeros))
+        # known-bad: without ZN the guard's comparison is NULL there and the member shows nothing, not 0
+        plain = pmpm.replace("ZN(", "(")
+        self.assertTrue(all(self.tm.by(plain, self._f("Member.member_key"))[k] is None for k in zeros))
+        # known-bad: the claim's own plan column (a fact column, not the conformed table) is still refused
+        self.assertEqual(set(self.tm.by(pmpm, self._f("Claim.plan_on_svc")).values()), {None})
+
     def test_chasm_is_refused_like_studio(self):
         spec = self._f("Provider.specialty")
         got = self.tm.by(self.f["PMPM (paid per member per month)"], spec)
         self.assertEqual({k: v["state"] for k, v in b.evaluate(self.ir, "pmpm", "Provider.specialty").items()} and set(got.values()), {None})
-        for ref in ("Claim.bill_kind", "Member month.plan", "Member month.age_band", "Provider.provider"):
+        for ref in ("Claim.bill_kind", "Member month.plan", "Member month.age_band", "Member month.dual", "Provider.provider"):
             self.assertEqual(set(self.tm.by(self.f["PMPM (paid per member per month)"], self._f(ref)).values()), {None}, ref)
         self.assertEqual(set(self.tm.by(self.f["Claims per 1,000 member-years"], spec).values()), {None})
         # known-bad: the unguarded ratio (T1c's) shows a number for every specialty: paid by specialty over ALL
@@ -960,11 +1001,11 @@ class MultiFact(unittest.TestCase):
         try:
             self.assertEqual(len(b.write_tdsx(self.mf, os.path.join(tmp, "s.tdsx"))), 1)
             with zipfile.ZipFile(b.write_twbx(self.mf, os.path.join(tmp, "s.twbx"), sheets=self.sheets)) as z:
-                self.assertEqual(len([n for n in z.namelist() if n.endswith(".csv")]), 7)
+                self.assertEqual(len([n for n in z.namelist() if n.endswith(".csv")]), 9)
         finally:
             shutil.rmtree(tmp)
         back = b.import_tableau(b.to_tds(b.tableau_split(self.mf)[0]))
-        self.assertEqual(len(back["tables"]), 7)
+        self.assertEqual(len(back["tables"]), 9)
         self.assertEqual(_m(back, "pmpm")["formula"], "ratio([paid], [mm_any])")   # the guard doesn't leak into the IR
 
 

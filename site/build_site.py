@@ -38,7 +38,7 @@ def native():
 LABELS = {"table": "Table", "line": "Line", "area": "Area", "bar": "Bars", "combo": "Combo (two axes)", "point": "Scatter and bubble",
           "heat": "Heatmap", "kpi": "KPI cards", "box": "Box and strip", "hist": "Histogram", "treemap": "Treemap",
           "waterfall": "Waterfall", "pie": "Donut", "tree": "Tree blocks", "sankey": "Sankey", "graph": "Network",
-          "belief": "Belief over time", "crosstab": "Crosstab (matrix)", "map": "Filled map",
+          "belief": "Belief over time", "crosstab": "Crosstab (matrix)", "map": "ZIP3 filled map",
           "pct_total": "Percent of total", "running": "Running total", "pop": "Change vs previous",
           "pop_pct": "% change vs previous", "sply": "Same period last year", "ytd": "Year to date",
           "rolling3": "Rolling 3 periods", "rolling12": "Rolling 12 periods", "rank": "Rank",

@@ -299,6 +299,35 @@ class NativeFindings(unittest.TestCase):
         vis = [v for k, v in files.items() if k.endswith("visual.json")][0]
         self.assertEqual(vis["visual"]["query"]["sortDefinition"]["sort"][0]["direction"], "Ascending")
 
+    def test_pmpm_by_specialty_is_refused_or_explicit(self):
+        """Studio refuses PMPM by Specialty (a chasm trap) and offers 'PMPM contribution (all-member denominator)'. The
+        export agrees: PMPM is BLANK and 'refused' when a table that reaches one fact only filters it (a star would
+        otherwise divide paid by specialty by ALL member months, silently), and the explicit measure is there."""
+        tmdl = "\n".join(b.tmdl_files(self.ir).values())
+        self.assertIn("measure 'PMPM (paid per member per month)' = IF(ISFILTERED('Claim') || ISFILTERED('Member month') || ISFILTERED('Provider'), BLANK(), DIVIDE(", tmdl)
+        self.assertIn('r, "refused: its numerator and denominator are on different facts', tmdl)
+        self.assertIn("CALCULATE([Member months (any day)], REMOVEFILTERS('Claim'), REMOVEFILTERS('Provider'))", tmdl)
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm", "Provider.specialty").values()}, {"refused"})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "per_1000", "Claim.bill_kind").values()}, {"refused"})
+        overall = b.evaluate(self.ir, "pmpm")["(all)"]["value"]
+        parts = b.evaluate(self.ir, "pmpm_allmm", "Provider.specialty")
+        self.assertGreater(len(parts), 3)
+        self.assertAlmostEqual(sum(v["value"] or 0 for v in parts.values()), overall, places=6)   # contributions add up
+        by_payer = b.evaluate(self.ir, "pmpm_allmm", "Payer.payer")   # known-bad: a denominator left whole by payer too
+        self.assertEqual({k: v["value"] for k, v in by_payer.items()}, {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm", "Payer.payer").items()})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm_allmm", "Member.sex").values()} - {"unknown", "partial", "confirmed"}, set())
+        cap = _m(self.ir, "pmpm_allmm")
+        self.assertEqual(cap["caption"], "PMPM contribution (all-member denominator)")
+        self.assertIn("not a rate for that group's own members", cap["description"])
+        guarded = b.measure_dax(self.ir, _m(self.ir, "pmpm"))
+        self.assertEqual(b.dax_to_formula(self.ir, guarded), ("ratio([paid], [mm_any])", "recognized"))   # round trip stays lossless
+        rec = {i["item"]: i for i in b.receipt(self.ir, "powerbi")["items"]}
+        self.assertIn("refused", rec["Claim.[PMPM (paid per member per month)] chasm guard"]["why"])
+        self.assertIn("REMOVEFILTERS", rec["Claim.[PMPM contribution (all-member denominator)] denominator"]["why"])
+        tab = {i["item"]: i for i in b.receipt(self.ir, "tableau")["items"]}
+        self.assertEqual(tab["Claim.[PMPM contribution (all-member denominator)]"]["status"], "blocked")   # Tableau: one data source per fact
+        self.assertNotIn("blending, not attempted", tab["Claim.[PMPM (paid per member per month)]"]["why"])
+
     def test_rows_travel_inside_the_model(self):
         files = b.tmdl_files(self.ir)
         self.assertNotIn("expressions.tmdl", files)

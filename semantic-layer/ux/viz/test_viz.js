@@ -403,6 +403,36 @@ for (const mark of ['bar', 'line', 'area']) {
   check('options: the map is offered and suggested for a geographic dimension', opt.map.ok && DV.suggest(Z, {y: ['mm']}) === 'map');
   check('native table: both new views are native in both tools, with notes that say how', ['crosstab', 'map'].every(id => DV.NATIVE.view[id].tableau === 'native' && DV.NATIVE.view[id].powerbi === 'native') && /preview/.test(DV.NATIVE.view.map.note.powerbi) && /spatial file/.test(DV.NATIVE.view.map.note.tableau));
 }
+// 19. exports in display units: money stored in cents leaves in dollars to the cent, with the unit in the header;
+// a ratio's numerator and denominator in the same units; members by display name with the code beside; spoken parts in words
+{
+  const cents = v => '$' + (v / 100).toFixed(2), C = {div: 100, dp: 2, unit: 'USD'};
+  const U = DV.frame({fields: {payer: {name: 'Payer', kind: 'dim', label: v => ({BB: 'Bluebonnet Mutual', HW: 'Hollow Wren'})[v] || v},
+      paid: {name: 'Paid', kind: 'measure', additive: true, fmt: cents, exp: C}, mm: {name: 'Member months', kind: 'measure', additive: true, fmt: v => String(v), exp: {dp: 0, unit: 'member months'}},
+      pmpm: {name: 'PMPM', kind: 'measure', ratio: true, additive: false, scale: 1, fmt: cents, exp: {div: 100, dp: 2, unit: 'USD per member month'},
+        partsOf: [{name: 'Paid', exp: C, fmt: cents}, {name: 'Member months', exp: {dp: 0}, fmt: v => String(v)}]}},
+    dims: ['payer'], meas: ['paid', 'mm', 'pmpm'],
+    cells: [{k: 'bb', kv: {payer: 'BB'}, v: {paid: 665110, mm: 65, pmpm: 665110 / 65}, parts: {pmpm: [665110, 65]}}, {k: 'hw', kv: {payer: 'HW'}, v: {paid: 1856960, mm: 4444, pmpm: 1856960 / 4444}, parts: {pmpm: [1856960, 4444]}}]});
+  const lines = DV.csv(U, {y: ['paid', 'mm', 'pmpm']}).trim().split('\n'), head = lines[0], bb = lines.find(l => l.startsWith('Bluebonnet'));
+  const cols = head.match(/("[^"]*"|[^,]+)/g), row = bb.split(','), at = re => row[cols.findIndex(c => re.test(c))];
+  check('CSV: money leaves in dollars to the cent, never cents', at(/^"Paid, USD"$/) === '6651.10');
+  check('CSV: known-bad, a PMPM 100 times too big is caught', +at(/^"PMPM, USD per member month"$/) === 102.32 && +at(/^"PMPM, USD per member month"$/) !== 10232.46);
+  check('CSV: the PMPM equals numerator over denominator in the written units', Math.abs(+at(/numerator/) / +at(/denominator/) - +at(/^"PMPM, USD/)) < .005 && at(/numerator/) === '6651.10' && at(/denominator/) === '65');
+  check('CSV: counts leave as integers with their unit', at(/^"Member months, member months"$/) === '65');
+  check('CSV: members leave by name with the code beside them', /^Payer,Payer code,/.test(head) && bb.startsWith('Bluebonnet Mutual,BB,'));
+  const r = DV.render(U, {mark: 'crosstab', y: ['pmpm']});
+  check('spoken parts are in words and display units, never cents run into a formatted value', /Paid \$18569\.60 ÷ Member months 4444/.test(r.html) && !/1856960/.test(r.html));
+  check('the crosstab total speaks its summed parts in display units', /Paid \$25220\.70 ÷ Member months 4509: numerators/.test(r.html) && !/2522070/.test(r.html));
+  const P = DV.calc(U, {mark: 'bar', x: 'payer', y: ['paid'], calc: {op: 'pct_total'}});
+  check('CSV: a percent of total leaves as a percent, not divided as money', /"Paid · % of total, percent"/.test(DV.csv(P, {y: ['paid']})) && /,26\.37,/.test(DV.csv(P, {y: ['paid']})));
+}
+// 20. a shared denominator (an all-member denominator, not split by a dimension it doesn't carry) counts once in a total
+{
+  const S = DV.frame({fields: {sp: {name: 'Specialty', kind: 'dim'}, c: {name: 'PMPM contribution', kind: 'measure', ratio: true, additive: false, scale: 1}},
+    dims: ['sp'], meas: ['c'], cells: [['A', 300], ['B', 500], ['C', 200]].map(([sp, paid]) => ({k: sp, kv: {sp}, v: {c: paid / 100}, parts: {c: [paid, 100, '', '', 'all']}}))});
+  const r = DV.render(S, {mark: 'crosstab', y: ['c']}), g = r.xt.get(r.xt.grand, r.xt.colE[0], 'c');
+  check('a shared denominator is counted once: the contributions add up to the overall ratio (known-bad: divided by 3 x 100)', Math.abs(g.v - 10) < 1e-9 && Math.abs(g.v - 1000 / 300) > 1);
+}
 // 15. compact axis numbers
 check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' && DV.compact(80000) === '80K' && DV.compact(-2500000, '$') === '−$2.5M' && DV.compact(0) === '0');
 

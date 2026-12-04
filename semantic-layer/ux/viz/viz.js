@@ -26,7 +26,7 @@
   // immature: a comparison that leans on an incomplete period (R-LAG-90).
   DV.STATES = {
     ok: 'value', zero: 'confirmed 0', none: 'no eligible result', partial: 'partial (held chains not counted)',
-    unknown: 'unknown', immature: 'compares against an incomplete period',
+    unknown: 'unknown', immature: 'compares against an incomplete period', suppressed: 'suppressed (a small cell)',
   };
   const hasVal = st => st === 'ok' || st === 'zero' || st === 'partial' || st === 'immature';
   DV.hasVal = hasVal;
@@ -182,6 +182,30 @@
     if (F.dims.length !== 1) return 'needs exactly one dimension (the steps)';
     return null; }, score() { return 1; }});
 
+  // Crosstab: rows by columns, totals and subtotals by each measure's meaning (see aggregate()).
+  const MAXCOLS = 80;
+  mk('crosstab', {label: 'Crosstab', group: 'Tables', check(F, R) {
+    if (!R.y.length) return 'needs a measure';
+    if (F.dims.length > 4) return `has ${F.dims.length} dimensions; a crosstab past four can't be read. Filter, or remove one`;
+    const bad = (R.cols || []).find(d => !F.dims.includes(d)); if (bad) return `${nameOf(F, bad)} is not in this question, so it can't go across`;
+    const unsafe = restrictedIn(F).find(d => !kOf(F, d)); if (unsafe) return `${nameOf(F, unsafe)} is restricted and has no small-cell rule, so no view reads it`;
+    const cols = xtCols(F, R), n = cols.reduce((a, d) => a * DV.valuesOf(F, d).length, 1) + (cols.length ? 1 : 0);
+    if (n * R.y.length > MAXCOLS) return `would need ${n * R.y.length} columns; put ${nameOf(F, cols[cols.length - 1])} on rows, or use fewer measures`;
+    return null; }, score(F, R) { return F.dims.length >= 2 && R.y.length >= 2 ? 4 : 2; }});
+  // Filled map by a geographic dimension. Geometry: vendor/geo-new-england.js (ZIP3 tiles at approximate centroids).
+  const geoIn = F => F.dims.filter(d => fld(F, d).geo);
+  mk('map', {label: 'Map', group: 'Geography', check(F, R) {
+    if (R.y.length !== 1) return 'needs exactly one measure (a filled map shades one)';
+    if (!F.dims.length) return 'needs a geographic dimension, such as ZIP3';
+    const nongeo = F.dims.filter(d => !fld(F, d).geo);
+    if (!geoIn(F).length) return `${nameOf(F, nongeo[0])} is not a geographic dimension, so it has no place on a map. Use Bars or the Crosstab`;
+    if (F.dims.length > 1) return `draws one area per ${nameOf(F, geoIn(F)[0])}; ${nameOf(F, nongeo[0] || geoIn(F)[1])} is one dimension too many. Filter to one value instead`;
+    const d = geoIn(F)[0], G = geoData();
+    if (!G || fld(F, d).geo !== 'zip3') return `has no shapes for ${nameOf(F, d)} (only ZIP3 tiles for New England are vendored)`;
+    if (fld(F, d).restricted && !kOf(F, d)) return `${nameOf(F, d)} is restricted and has no small-cell rule, so no view reads it`;
+    if (fld(F, d).restricted && F.cells.some(c => R.y.some(m => hasVal(c.st[m])) && c.pop == null)) return `${nameOf(F, d)} is restricted, and this source gives no member count per area, so small cells can't be suppressed`;
+    return null; }, score() { return 12; }});
+
   // ------------------------------------------------------------------ what each tool can render natively
   // One table for Studio's target setting (Advanced, Tableau native, Power BI native), the exporters and the in-tool
   // plugin. Levels: 'native' (built into the tool), 'extension' (an official viz extension or a certified/AppSource
@@ -209,6 +233,8 @@
       tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
       sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
       graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
+      crosstab: N('native', 'native', ['rows'], {tableau: 'text table (crosstab) with Analysis > Totals; a ratio total is recomputed only when the measure is an aggregate calculation such as SUM([Paid]) / SUM([Member months]); refused totals and suppressed cells are drawn by DERPYBase', powerbi: 'matrix visual with row and column subtotals; a DIVIDE(SUM(...), SUM(...)) measure is recomputed at each total; refused totals and suppressed cells are drawn by DERPYBase'}),
+      map: N('native', 'native', ['rows', 'geometry'], {tableau: 'filled map; ZIP3 is not a built-in geographic role, so it needs a spatial file of ZIP3 shapes joined to the data', powerbi: 'filled map (Bing; Microsoft lists the Bing map visuals as scheduled for deprecation, replaced by Azure Maps) cannot geocode ZIP3; the shape map takes a custom TopoJSON but is still a preview feature (checked 2026-12-04)'}),
       belief: N('native', 'native', ['rows', 'cutoffs'], {tableau: 'a line coloured by cutoff, once DERPYBase supplies the values at every cutoff', powerbi: 'a line with the cutoff as its legend, from DERPYBase values'}),
     },
     calc: {
@@ -233,6 +259,23 @@
       top_n: N('native', 'native', ['rows'], {tableau: 'top N filter', powerbi: 'top N filter'}),
       labels: N('native', 'native', ['rows'], {tableau: 'mark labels', powerbi: 'data labels'}),
       replay: N('drawn', 'drawn', ['rows'], {tableau: 'no recorded replay', powerbi: 'no recorded replay'}),
+      suppress: N('drawn', 'drawn', ['rows'], {tableau: 'no built-in small-cell suppression; a calculated field can blank small cells, and complementary suppression is left to the author', powerbi: 'no built-in small-cell suppression; a measure can blank small cells, and complementary suppression is left to the author'}),
+      slicer: N('native', 'native', ['rows'], {tableau: 'filter card on a dashboard, applied to selected worksheets', powerbi: 'slicer visual'}),
+      slicer_range: N('native', 'native', ['rows'], {tableau: 'range-of-dates filter', powerbi: 'between slicer on a date'}),
+      cross_filter: N('native', 'native', ['rows'], {tableau: 'dashboard filter action', powerbi: 'cross-filter interaction'}),
+      cross_highlight: N('native', 'native', ['rows'], {tableau: 'dashboard highlight action', powerbi: 'cross-highlight interaction'}),
+      slicer_reach: N('drawn', 'drawn', ['rows'], {tableau: 'a filter that does not apply to a sheet is silent on that sheet', powerbi: 'edit interactions can turn a slicer off for a visual, but the visual does not say so or why'}),
+      // Flows (flow/flow.js): one grammar from nodes up. Checked 2026-12-04: neither tool lays out a node-link graph;
+      // Sankey and multi-step (alluvial) flows ship as Tableau viz extensions and AppSource custom visuals.
+      flow_map: N('native', 'native', ['rows'], {tableau: 'circle marks on two position fields', powerbi: 'scatter chart on two position columns'}),
+      flow_bubbles: N('native', 'native', ['rows'], {tableau: 'circle marks sized by a measure at fixed positions', powerbi: 'scatter chart with a size field'}),
+      flow_network: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout; links are hand-built paths from a densified table', powerbi: 'no built-in network visual'}),
+      flow_sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension; returns to an earlier column are not drawn", powerbi: 'AppSource Sankey custom visual'}),
+      flow_alluvial: N('extension', 'extension', ['rows'], {tableau: 'a multi-level Sankey viz extension, with the steps built in a calculated table first', powerbi: 'AppSource multi-level Sankey or alluvial custom visual'}),
+      flow_dots: N('drawn', 'drawn', ['row_level'], {tableau: 'the Pages shelf steps marks through time, but marks do not travel along links or keep seats', powerbi: 'the play axis animates a scatter chart, but points do not travel along links'}),
+      flow_nodes: N('drawn', 'drawn', ['rows'], {tableau: 'groups can merge values, but not by dragging one node onto another on the chart', powerbi: 'groups can merge values in the field list, not on the chart'}),
+      flow_hy_payer: N('drawn', 'drawn', ['rows'], {tableau: 'Viz in Tooltip shows a chart on hover, but a chart cannot be drawn inside a mark on the canvas', powerbi: 'no visual draws a chart inside each node of a network or map'}),
+      flow_hy_strip: N('native', 'extension', ['row_level'], {tableau: 'the strip alone is a Gantt bar chart; linking its rows to travelling dots is drawn', powerbi: 'a Gantt-style strip needs an AppSource custom visual; linking it to travelling dots is drawn'}),
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };
@@ -384,6 +427,138 @@
     return G;
   };
 
+  // ------------------------------------------------------------------ restricted dimensions: small-cell suppression
+  // A field marked restricted (Studio: ZIP3) is read only by the crosstab and the map, and only after this runs. A cell
+  // with a value and fewer than k members behind it (c.pop) is suppressed: its value, numerator, denominator, held count
+  // and member count are removed, and it can't be drilled. k defaults to 11, the CMS cell-size rule (no cell of 1 to 10).
+  // With complementary: true (the map, which shows a total), more cells are suppressed, smallest first, until the hidden
+  // cells are at least two and hold at least k members together, so the total minus the visible areas reveals no single
+  // area and no small group. Without it (the crosstab), any total that contains a suppressed cell is refused instead.
+  DV.SUPPRESS_K = 11;
+  function restrictedIn(F) { return F.dims.filter(d => fld(F, d).restricted); }
+  function kOf(F, d) { const s = fld(F, d).suppress; return s ? (typeof s === 'object' && s.k) || DV.SUPPRESS_K : 0; }
+  DV.suppress = function (F, o = {}) {
+    const rd = restrictedIn(F); if (!rd.length) return F;
+    const k = Math.max(...rd.map(d => kOf(F, d))), unit = (fld(F, rd[0]).suppress || {}).unit || 'members';
+    const valued = c => F.meas.some(m => hasVal(c.st[m])), pop = c => c.pop == null ? 0 : c.pop;
+    const prim = new Set(), comp = new Set();
+    F.cells.forEach((c, i) => { if ((valued(c) || pop(c) > 0) && pop(c) < k) prim.add(i); }); // a no-result cell over a few members still tells something about them
+    let safe = !prim.size, why = '';
+    if (o.complementary && prim.size) {
+      const sum = () => [...prim, ...comp].reduce((a, i) => a + pop(F.cells[i]), 0);
+      const cand = F.cells.map((c, i) => i).filter(i => !prim.has(i) && valued(F.cells[i])).sort((a, b) => pop(F.cells[a]) - pop(F.cells[b]) || String(F.cells[a].k).localeCompare(String(F.cells[b].k)));
+      while ((prim.size + comp.size < 2 || sum() < k) && cand.length) comp.add(cand.shift());
+      safe = prim.size + comp.size >= 2 && sum() >= k;
+      if (!safe) why = `too few areas to hide the small ones behind; the total would give them away`;
+    }
+    const hide = (c, kind) => { const x = Object.assign({}, c, {v: {}, st: {}, held: {}, parts: {}, n: {}, pop: null, sup: kind, supK: k, k: null});
+      Object.defineProperty(x, '__orig', {value: c, enumerable: false}); F.meas.forEach(m => { x.v[m] = null; x.st[m] = 'suppressed'; }); return x; };
+    const out = Object.assign({}, F, {cells: F.cells.map((c, i) => prim.has(i) ? hide(c, 'primary') : comp.has(i) ? hide(c, 'complementary') : c)});
+    out.suppression = {k, unit, dims: rd, primary: prim.size, complementary: comp.size, protected: !!o.complementary && safe, why};
+    return out;
+  };
+
+  // ------------------------------------------------------------------ one total, by the measure's meaning
+  // Additive: the sum of the cells that have a value (no-result cells are absent, never zeros). Ratio of sums (PMPM):
+  // the numerators and the denominators are each summed, then divided, times the measure's scale; never a sum or a
+  // mean of the cell ratios. Anything else, a total across a multi-valued dimension, and a total that would expose a
+  // suppressed cell are refused with the reason. A held cell makes the total partial; an incomplete period, incomplete.
+  const incOf = (F, c) => F.dims.some(d => !mature(F, d, c.kv[d])) || !!c.inc;
+  function aggregate(F, cells, over, m) {
+    const f = fld(F, m), out = {v: null, st: 'none', held: 0, inc: false, why: ''};
+    const no = why => Object.assign(out, {st: 'refused', why});
+    const mv = over.find(d => fld(F, d).multivalued);
+    if (mv) return no(`${nameOf(F, mv)} is multi-valued (one member can hold more than one value), so a total across it would count members twice`);
+    if (f.cumulative || f.derived || f.rank) return no(`${nameOf(F, m)} is computed cell by cell by a calculation; a total of it isn't defined`);
+    if (f.semiAdditive && over.some(d => isTime(F, d))) return no(`${nameOf(F, m)} is a balance: it doesn't add across time`);
+    const sup = cells.filter(c => c.st[m] === 'suppressed');
+    if (sup.length && !(F.suppression && F.suppression.protected)) return no(F.suppression && F.suppression.why ? `withheld: ${F.suppression.why}` : `withheld: it contains ${sup.length} suppressed cell${sup.length > 1 ? 's' : ''}, which could be worked out from it by subtraction`);
+    const src = cells.map(c => c.st[m] === 'suppressed' ? c.__orig : c).filter(Boolean);
+    if (src.some(c => c.st[m] === 'unknown')) return Object.assign(out, {st: 'unknown', why: 'a cell in it is unknown'});
+    out.held = src.reduce((a, c) => a + (+c.held[m] || 0), 0); out.inc = src.some(c => incOf(F, c));
+    const partial = out.held > 0 || src.some(c => c.st[m] === 'partial');
+    if (f.ratio) {
+      let A = null, B = null;
+      for (const c of src) { const p = c.parts && c.parts[m];
+        if (!p) { if (hasVal(c.st[m])) return no(`${nameOf(F, m)} is a ratio of sums, and a cell in this total carries no numerator and denominator; a ratio total is never a sum or an average of ratios`); continue; }
+        if (p[0] != null) A = (A || 0) + p[0]; if (p[1] != null) B = (B || 0) + p[1]; }
+      if (A == null || !B) return out;
+      let k = f.scale; if (k == null) { const c = src.find(x => hasVal(x.st[m]) && x.parts[m] && x.parts[m][0] && x.parts[m][1]); k = c ? c.v[m] * c.parts[m][1] / c.parts[m][0] : 1; }
+      return Object.assign(out, {v: k * A / B, parts: [A, B], st: partial ? 'partial' : 'ok'});
+    }
+    if (!additive(F, m)) return no(`${nameOf(F, m)} isn't additive and has no numerator and denominator, so a total would be made up`);
+    const vs = src.filter(c => hasVal(c.st[m])); if (!vs.length) return out;
+    const v = vs.reduce((a, c) => a + c.v[m], 0);
+    return Object.assign(out, {v, st: partial ? 'partial' : v === 0 ? 'zero' : 'ok'});
+  }
+  DV.aggregate = aggregate;
+
+  // ------------------------------------------------------------------ crosstab model: entries on each axis, cells by meaning
+  // Columns: S.cols if given, else the dimension with the fewest values (12 or fewer) when there are two or more.
+  function xtCols(F, S) {
+    if (Array.isArray(S.cols)) return S.cols.filter(d => F.dims.includes(d)).slice(0, 2);
+    if (F.dims.length < 2) return [];
+    const by = F.dims.map(d => [d, DV.valuesOf(F, d).length]).sort((a, b) => a[1] - b[1]);
+    return by[0][1] <= 12 ? [by[0][0]] : [];
+  }
+  DV.crosstab = function (F, S) {
+    const ms = (S.y && S.y.length ? S.y : F.meas).filter(m => F.meas.includes(m));
+    const cols = xtCols(F, S), rows = F.dims.filter(d => !cols.includes(d));
+    const sub = cells => ({fields: F.fields, cells});
+    let n = 0;
+    // rows: a stepped tree (each group row carries its subtotal), then the grand total
+    const tree = (lvl, assign, cells) => DV.valuesOf(sub(cells), rows[lvl]).map(v => {
+      const a = Object.assign({}, assign, {[rows[lvl]]: v}), cs = cells.filter(c => c.kv[rows[lvl]] === v);
+      const node = {id: 'r' + n++, kind: lvl === rows.length - 1 ? 'leaf' : 'sub', assign: a, depth: lvl, dim: rows[lvl], value: v};
+      if (node.kind === 'sub') node.children = tree(lvl + 1, a, cs);
+      return node; });
+    const roots = rows.length ? tree(0, {}, F.cells) : [];
+    const grand = {id: 'rG', kind: 'grand', assign: {}, depth: 0};
+    const colE = [];
+    if (!cols.length) colE.push({id: 'cG', kind: 'grand', assign: {}});
+    else {
+      const outer = DV.valuesOf(F, cols[0]);
+      outer.forEach(v => {
+        if (cols.length === 1) colE.push({id: 'c' + colE.length, kind: 'leaf', assign: {[cols[0]]: v}});
+        else { const inner = DV.valuesOf(sub(F.cells.filter(c => c.kv[cols[0]] === v)), cols[1]);
+          inner.forEach(w => colE.push({id: 'c' + colE.length, kind: 'leaf', assign: {[cols[0]]: v, [cols[1]]: w}}));
+          colE.push({id: 'c' + colE.length, kind: 'sub', assign: {[cols[0]]: v}}); }
+      });
+      colE.push({id: 'cG', kind: 'grand', assign: {}});
+    }
+    const flat = []; const walk = ns => ns.forEach(x => { flat.push(x); if (x.children) walk(x.children); }); walk(roots);
+    const rowE = rows.length ? flat.concat([grand]) : [grand];
+    const key = c => JSON.stringify(F.dims.map(d => c.kv[d])), byKey = new Map(F.cells.map(c => [key(c), c]));
+    const rowCells = new Map(), cache = new Map();
+    const match = (c, a) => Object.keys(a).every(d => c.kv[d] === a[d]);
+    function get(r, c, m) {
+      const ck = r.id + '|' + c.id + '|' + m; if (cache.has(ck)) return cache.get(ck);
+      const a = Object.assign({}, r.assign, c.assign); let out;
+      if (Object.keys(a).length === F.dims.length) {
+        const cell = byKey.get(JSON.stringify(F.dims.map(d => a[d])));
+        out = cell ? {v: cell.v[m], st: cell.st[m], held: cell.held[m] || 0, inc: incOf(F, cell), cell} : {v: null, st: 'none', held: 0, inc: false, absent: true};
+      } else {
+        if (!rowCells.has(r.id)) rowCells.set(r.id, F.cells.filter(x => match(x, r.assign)));
+        out = aggregate(F, rowCells.get(r.id).filter(x => match(x, c.assign)), F.dims.filter(d => !(d in a)), m);
+      }
+      cache.set(ck, out); return out;
+    }
+    return {rows, cols, ms, roots, rowE, colE, get, grand};
+  };
+  // Row order for a sort: siblings move together and keep their children; values that aren't numbers go last.
+  DV.xtOrder = function (X, sort) {
+    const val = (node, s) => { const g = X.get(node, X.colE.find(c => c.id === s.col) || X.colE[X.colE.length - 1], s.m); return hasVal(g.st) ? g.v : null; };
+    const sorted = ns => {
+      if (!sort || !sort.dir) return ns;
+      const sg = sort.dir === 'asc' ? 1 : -1;
+      if (sort.label) return ns.slice().sort((a, b) => sg * String(a.value).localeCompare(String(b.value), 'en', {numeric: true}));
+      return ns.slice().sort((a, b) => { const x = val(a, sort), y = val(b, sort); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return sg * (x - y); });
+    };
+    const out = []; const walk = ns => sorted(ns).forEach(x => { out.push(x.id); if (x.children) walk(x.children); }); walk(X.roots);
+    out.push(X.grand.id); return out.filter(id => X.rowE.some(r => r.id === id));
+  };
+  function geoData() { return DV.GEO || root.DVIZ_GEO || null; }
+
   // ------------------------------------------------------------------ scales
   function niceTicks(lo, hi, n = 5) {
     if (lo === hi) { hi = lo + 1; }
@@ -420,6 +595,7 @@
     if (st === 'zero') out.push('confirmed 0: approved facts sum to zero');
     if (st === 'immature') out.push('compares against an incomplete period (R-LAG-90)');
     if (st === 'unknown') out.push('a source reported this as unknown');
+    if (st === 'suppressed') out.push(c.sup === 'complementary' ? 'suppressed to protect a smaller area: with it shown, a hidden cell could be worked out from the total (complementary suppression)' : `suppressed: fewer than ${c.supK || DV.SUPPRESS_K} members, so the value is not shown (small-cell rule)`);
     if (c.note && st !== 'none') out.push(c.note);
     if (c.note && st === 'none' && c.note !== 'no eligible result') out.push(c.note);
     const p = c.parts && c.parts[m]; if (p && p[0] != null) out.push(`= ${p[2] || ''}${p[0]} ÷ ${p[3] || ''}${p[1]}, each summed first`);
@@ -796,6 +972,133 @@
     return {svg: g};
   }
 
+  // ------------------------------------------------------------------ crosstab (pivot table / matrix), an HTML grid
+  // Stepped rows: a group row carries its subtotal and its children follow, indented, so a sort can move whole groups.
+  function seqP(p) { const a = [244, 242, 253], b = [43, 31, 143], t = Math.pow(Math.max(0, Math.min(1, p)), .65); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`; }
+  DV.seq = seqP;
+  const BADGE_IN = '<svg class="dv-xb" viewBox="-6 -6 12 12" width="11" height="11" aria-hidden="true"><circle r="5.2" fill="#8a5a00"/><rect x="-2.3" y="-2.6" width="1.6" height="5.2" fill="#fff"/><rect x=".7" y="-2.6" width="1.6" height="5.2" fill="#fff"/></svg>';
+  function crosstabHTML(F, R, ctx) {
+    const X = DV.crosstab(F, R), ms = X.ms, restricted = restrictedIn(F).length > 0;
+    const leafR = X.rows.length ? X.rowE.filter(r => r.kind === 'leaf') : [X.grand], leafC = X.cols.length ? X.colE.filter(c => c.kind === 'leaf') : X.colE;
+    if (ctx.mini) { // thumbnail: a header and a shaded block of the first measure
+      const rs = leafR.slice(0, 5), cs = leafC.slice(0, 5), m = ms[0], vs = []; rs.forEach(r => cs.forEach(c => { const g = X.get(r, c, m); if (hasVal(g.st)) vs.push(Math.abs(g.v)); }));
+      const mx = Math.max(1e-9, ...vs), cw = 52 / Math.max(1, cs.length), rh = 28 / Math.max(1, rs.length);
+      let g = `<rect x="6" y="4" width="52" height="5" rx="1" fill="currentColor" opacity=".55"/>`;
+      rs.forEach((r, i) => cs.forEach((c, j) => { const x = X.get(r, c, m); g += `<rect x="${r1(6 + j * cw + .4)}" y="${r1(10 + i * rh + .4)}" width="${r1(cw - .8)}" height="${r1(rh - .8)}" fill="${hasVal(x.st) ? seqP(Math.abs(x.v) / mx) : '#fff'}"${hasVal(x.st) ? '' : ' stroke="#cfcac0" stroke-width=".6"'}/>`; }));
+      return {html: `<svg viewBox="0 0 64 40" class="dv-svg dv-mini" aria-hidden="true">${g}</svg>`, X};
+    }
+    const lab = (d, v) => ctx.lab(d, v);
+    const colPath = c => c.kind === 'grand' ? (X.cols.length ? 'all ' + X.cols.map(d => nameOf(F, d).toLowerCase()).join(' and ') : '') : X.cols.filter(d => d in c.assign).map(d => lab(d, c.assign[d])).join(' · ') + (c.kind === 'sub' ? ' (subtotal)' : '');
+    const rowPath = r => r.kind === 'grand' ? (X.rows.length ? 'Total' : 'All') : X.rows.filter(d => d in r.assign).map(d => lab(d, r.assign[d])).join(' › ') + (r.kind === 'sub' ? ' (subtotal)' : '');
+    const hr = {}; if (R.heat) ms.forEach(m => { const vs = []; leafR.forEach(r => leafC.forEach(c => { const g = X.get(r, c, m); if (hasVal(g.st)) vs.push(g.v); })); hr[m] = vs.length ? [Math.min(...vs), Math.max(...vs)] : [0, 1]; });
+    const reasons = new Map(), sort = R.xtSort || null;
+    const cellTD = (r, c, m) => {
+      const g = X.get(r, c, m), st = g.st, tot = r.kind !== 'leaf' || c.kind !== 'leaf', leaf = !tot || (!X.rows.length && c.kind === 'leaf') || (!X.cols.length && r.kind === 'leaf');
+      const val = hasVal(st) ? fmtOf(F, m, g.v) : '';
+      const lines = [[rowPath(r), colPath(c)].filter(Boolean).join(' · '), `${nameOf(F, m)}: ${hasVal(st) ? val : st === 'refused' ? 'no total' : DV.STATES[st] || st}`];
+      if (g.cell) lines.push(...stateLine(F, m, g.cell));
+      else {
+        if (st === 'refused') { lines.push(g.why); reasons.set(g.why, (reasons.get(g.why) || 0) + 1); }
+        if (g.absent) lines.push('no eligible result (not a zero): no fact has this combination');
+        if (st === 'partial') lines.push(`⏸ partial: ${g.held ? g.held + ' held chain(s) not counted' : 'held chains not counted'}`);
+        if (st === 'unknown') lines.push(g.why);
+        if (hasVal(st) && g.parts) lines.push(`= ${g.parts[0]} ÷ ${g.parts[1]}: numerators and denominators summed first, then divided`);
+        else if (hasVal(st) && tot) lines.push('sum of the cells that have a value');
+      }
+      if (g.inc) lines.push('includes an incomplete period');
+      const cls = ['dv-xc', 'st-' + st, tot && !leaf ? 'dv-xtot' : '', g.inc ? 'dv-xinc' : '', m === ms[0] && X.cols.length ? 'dv-xfirst' : ''].filter(Boolean).join(' ');
+      let bg = '', fg = '';
+      if (R.heat && leaf && hasVal(st)) { const [lo, hi] = hr[m], p = hi > lo ? (g.v - lo) / (hi - lo) : .5; bg = seqP(.08 + .8 * p); if (Math.pow(.08 + .8 * p, .65) > .6) fg = '#fff'; }
+      const body = hasVal(st) ? `${esc(val)}${st === 'partial' ? BADGE_IN : ''}` : st === 'none' ? '<span class="dv-xn">no result</span>' : st === 'suppressed' ? `<span class="dv-xs">suppressed</span>` : st === 'refused' ? '<span class="dv-xr">n/a</span>' : `<span class="dv-xn">${esc(st)}</span>`;
+      const i = ctx.marks.push({lines, k: leaf && g.cell && !restricted ? g.cell.k : null, m}) - 1;
+      return `<td role="gridcell" class="${cls}" data-dv="${i}" tabindex="-1" aria-label="${esc(lines.join('. '))}"${bg ? ` style="background-color:${bg};${fg ? `color:${fg}` : ''}"` : ''}>${body}</td>`;
+    };
+    const arrow = on => `<span class="dv-xa" aria-hidden="true">${on === 'ascending' ? '▲' : on === 'descending' ? '▼' : '↕'}</span>`;
+    const ariaS = key => sort && sort.dir && ((key === 'label' && sort.label) || (sort.col + '|' + sort.m === key)) ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+    const hdrN = X.cols.length + 1;
+    const cornerS = ariaS('label');
+    let head = `<tr role="row"><th class="dv-xcorner" role="columnheader" scope="col" rowspan="${hdrN}" data-xs="label" aria-sort="${cornerS}" tabindex="-1" title="Sort rows by name">${esc(X.rows.map(d => nameOf(F, d)).join(' › ') || ' ')}${X.rows.length ? arrow(cornerS) : ''}</th>`;
+    const span = n => n > 1 ? ` colspan="${n}"` : '';
+    if (X.cols.length === 2) {
+      const groups = []; X.colE.forEach(c => { if (c.kind === 'grand') return; const v = c.assign[X.cols[0]], gq = groups[groups.length - 1]; if (gq && gq.v === v) gq.n++; else groups.push({v, n: 1}); });
+      head += groups.map(gq => `<th role="columnheader" scope="colgroup" class="dv-xg"${span(gq.n * ms.length)}>${esc(lab(X.cols[0], gq.v))}</th>`).join('') + `<th role="columnheader" scope="colgroup" class="dv-xg dv-xtot" rowspan="2"${span(ms.length)}>Total</th></tr><tr role="row">`;
+      head += X.colE.filter(c => c.kind !== 'grand').map(c => `<th role="columnheader" scope="colgroup" class="${c.kind === 'sub' ? 'dv-xtot' : ''}"${span(ms.length)}>${esc(c.kind === 'sub' ? 'Total' : lab(X.cols[1], c.assign[X.cols[1]]))}</th>`).join('') + '</tr><tr role="row">';
+    } else if (X.cols.length === 1) {
+      head += X.colE.map(c => `<th role="columnheader" scope="colgroup" class="${c.kind === 'grand' ? 'dv-xtot' : 'dv-xg'}"${span(ms.length)}>${esc(c.kind === 'grand' ? 'Total' : lab(X.cols[0], c.assign[X.cols[0]]))}</th>`).join('') + '</tr><tr role="row">';
+    }
+    head += X.colE.map(c => ms.map(m => { const key = c.id + '|' + m, a = ariaS(key); return `<th role="columnheader" scope="col" class="dv-xm${c.kind !== 'leaf' && X.cols.length ? ' dv-xtot' : ''}${m === ms[0] && X.cols.length ? ' dv-xfirst' : ''}" data-xs="${key}" aria-sort="${a}" tabindex="-1" title="Sort rows by ${esc(nameOf(F, m))}${X.cols.length ? ', ' + esc(colPath(c)) : ''}">${esc(nameOf(F, m))}${arrow(a)}</th>`; }).join('')).join('') + '</tr>';
+    const order = DV.xtOrder(X, sort), byId = new Map(X.rowE.map(r => [r.id, r]));
+    let first = true;
+    const body = order.map(id => { const r = byId.get(id);
+      const th = `<th role="rowheader" scope="row" class="dv-xrh dv-xk-${r.kind}" style="padding-left:${10 + 16 * (r.kind === 'grand' ? 0 : r.depth)}px" tabindex="-1">${esc(r.kind === 'grand' ? (X.rows.length ? 'Total' : 'All') : lab(r.dim, r.value))}</th>`;
+      let tds = X.colE.map(c => ms.map(m => cellTD(r, c, m)).join('')).join('');
+      if (first) { tds = tds.replace('tabindex="-1"', 'tabindex="0"'); first = false; }
+      return `<tr role="row" data-xr="${r.id}" class="dv-xk-${r.kind}">${th}${tds}</tr>`; }).join('');
+    const n = X.rowE.length;
+    const summary = `Crosstab of ${ms.map(m => nameOf(F, m)).join(', ')}${X.rows.length ? ' by ' + X.rows.map(d => nameOf(F, d)).join(' then ') : ''}${X.cols.length ? ', across ' + X.cols.map(d => nameOf(F, d)).join(' then ') : ''}. ${n} rows. Arrow keys move between cells; Enter on a column header sorts by it.`;
+    const notes = [...reasons.entries()].map(([w, c]) => `${c} total${c > 1 ? 's' : ''} not shown: ${w}.`);
+    if (F.suppression && F.suppression.primary) notes.unshift(`${restrictedIn(F).map(d => nameOf(F, d)).join(', ')} is restricted: ${F.suppression.primary} cell${F.suppression.primary > 1 ? 's' : ''} with fewer than ${F.suppression.k} ${F.suppression.unit} ${F.suppression.primary > 1 ? 'are' : 'is'} suppressed, and any total that contains one is withheld, so it can't be worked out by subtraction.`);
+    const heatLeg = R.heat ? `<span class="dv-ramp"><i style="background:linear-gradient(90deg,${seqP(0)},${seqP(.5)},${seqP(1)})"></i>shading: lowest → highest cell within each measure (totals unshaded)</span>` : '';
+    const html = `<div class="dv-xt" role="region" aria-label="${esc(summary)}"><table class="dv-xtt" role="grid" aria-label="${esc(summary)}" aria-rowcount="${n + hdrN}" aria-colcount="${1 + X.colE.length * ms.length}"><thead>${head}</thead><tbody>${body}</tbody></table></div>` +
+      `<div class="dv-legend">${heatLeg}${cueLegend(F, R, {mark: 'crosstab'}, ctx)}<span class="dv-cue"><i class="dv-sw dv-sw-x"></i>bold: totals, by each measure's meaning (a ratio is re-divided, never summed)</span></div>${notes.length ? `<div class="dv-note">${notes.map(esc).join(' ')}</div>` : ''}`;
+    return {html, X, summary};
+  }
+
+  // ------------------------------------------------------------------ filled map: ZIP3 tiles over state and county lines
+  const hexPts = (x, y, r) => [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return `${r1(x + r * Math.cos(a))},${r1(y + r * Math.sin(a))}`; }).join(' ');
+  const wrap = (s, n) => { const out = []; let line = ''; String(s).split(' ').forEach(w => { if ((line + ' ' + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); }); if (line) out.push(line); return out; };
+  function mapPanel(F, R, box, ctx) {
+    const G = geoData(), d = geoIn(F)[0], m = R.y[0], mini = ctx.mini, restricted = !!fld(F, d).restricted;
+    const tileOf = new Map(G.tiles.map(t => [t.z, t])), cellOf = new Map();
+    F.cells.forEach(c => { if (tileOf.has(String(c.kv[d]))) cellOf.set(String(c.kv[d]), c); });
+    const off = F.cells.filter(c => !tileOf.has(String(c.kv[d])));
+    const pts = cellOf.size ? [...cellOf.keys()].map(z => tileOf.get(z)) : G.tiles;
+    const side = mini ? 0 : Math.min(290, Math.max(200, box.w * .28)), mw = box.w - side - (mini ? 0 : 20), mh = box.h;
+    let x0 = Math.min(...pts.map(t => t.x)) - 2 * G.R, y0 = Math.min(...pts.map(t => t.y)) - 2 * G.R;
+    let ew = Math.max(...pts.map(t => t.x)) + 2 * G.R - x0, eh = Math.max(...pts.map(t => t.y)) + 2 * G.R - y0;
+    const asp = mw / mh; if (ew / eh < asp) { const nw = eh * asp; x0 -= (nw - ew) / 2; ew = nw; } else { const nh = ew / asp; y0 -= (nh - eh) / 2; eh = nh; }
+    const s = mw / ew, X = x => box.x + (x - x0) * s, Y = y => box.y + (y - y0) * s, rr = G.R * s * .94;
+    let g = `<clipPath id="mc${ctx.uid}"><rect x="${box.x}" y="${box.y}" width="${r1(mw)}" height="${r1(mh)}"/></clipPath><g clip-path="url(#mc${ctx.uid})"><rect x="${box.x}" y="${box.y}" width="${r1(mw)}" height="${r1(mh)}" fill="#fbfaf8"/>`;
+    g += `<g transform="translate(${r1(box.x - x0 * s)},${r1(box.y - y0 * s)}) scale(${s.toFixed(4)})" aria-hidden="true">${G.states.map(st => `<path d="${st.d}" fill="${cellOf.size && [...cellOf.keys()].some(z => tileOf.get(z).st === st.id) ? '#f1efe9' : '#f7f6f2'}" stroke="#bdb9af" stroke-width="${mini ? .6 : 1.1}" vector-effect="non-scaling-stroke"><title>${esc(st.name)}</title></path>`).join('')}${mini ? '' : `<path d="${G.counties}" fill="none" stroke="#dcd9d1" stroke-width=".7" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>`}</g>`;
+    const vals = [...cellOf.values()].filter(c => hasVal(c.st[m])).map(c => c.v[m]);
+    const lo = vals.length ? (additive(F, m) ? Math.min(0, ...vals) : Math.min(...vals)) : 0, hi = vals.length ? Math.max(...vals) : 1, P = v => (v - lo) / ((hi - lo) || 1);
+    const inView = t => X(t.x) > box.x - rr && X(t.x) < box.x + mw + rr && Y(t.y) > box.y - rr && Y(t.y) < box.y + mh + rr;
+    G.tiles.filter(inView).forEach((t, i) => {
+      const c = cellOf.get(t.z), st = c ? c.st[m] : 'none', cx = X(t.x), cy = Y(t.y), inc = c && incOf(F, c);
+      let fill = '#fff', stroke = '#d6d4ce', extra = ' stroke-dasharray="2 2"', tc = '#8a8a94', sub = '';
+      if (hasVal(st)) { const p = P(c.v[m]); fill = seqP(p); stroke = '#fff'; extra = ''; tc = Math.pow(p, .65) > .5 ? '#fff' : '#1c1c21'; }
+      else if (st === 'suppressed') { fill = '#eceae4'; stroke = '#fff'; extra = ''; tc = '#45454d'; sub = c.sup === 'complementary' ? 'hidden' : '<' + c.supK; }
+      if (hasVal(st)) { const f = fmtOf(F, m, c.v[m]); sub = f.length <= 6 ? f : (fld(F, m).axisFmt ? fld(F, m).axisFmt(c.v[m]) : DV.compact(c.v[m])); }
+      const lines = [`${ctx.lab(d, t.z)} · ${t.st}`, `${nameOf(F, m)}: ${hasVal(st) ? fmtOf(F, m, c.v[m]) : c ? DV.STATES[st] : 'no eligible result (not a zero)'}`].concat(c ? stateLine(F, m, c) : ['no member in this area for this question']).concat(c && hasVal(st) && c.pop != null ? [`${c.pop} members behind it`] : []).concat(inc ? ['includes an incomplete period'] : []).concat(['tile placed near the area\'s centre; not its boundary']);
+      g += `<polygon points="${hexPts(cx, cy, rr)}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"${extra}${markAttrs(ctx, {lines, k: c && !restricted ? c.k : null, m, cls: 'dv-tile', delay: i * 9})}/>`;
+      if (st === 'suppressed') g += `<polygon points="${hexPts(cx, cy, rr - .6)}" fill="url(#g${ctx.uid})" opacity=".55" pointer-events="none"/>`;
+      if (inc && hasVal(st)) g += `<polygon points="${hexPts(cx, cy, rr - .6)}" fill="url(#h${ctx.uid})" pointer-events="none"/>`;
+      if (st === 'partial' && !mini) g += badge(cx + rr * .62, cy - rr * .5);
+      if (!mini && rr >= 11) { const two = rr >= 17 && sub; g += `<text x="${r1(cx)}" y="${r1(cy + (two ? -1.5 : 3.5))}" text-anchor="middle" class="dv-t dv-tz" style="fill:${tc};font-size:${rr >= 17 ? 10 : 9}px" pointer-events="none">${esc(t.z)}</text>`; if (two) g += `<text x="${r1(cx)}" y="${r1(cy + 10)}" text-anchor="middle" class="dv-t dv-tv" style="fill:${tc};font-size:${sub.length > 5 ? 8.5 : 9.5}px" pointer-events="none">${esc(sub)}</text>`; }
+    });
+    g += '</g>';
+    if (mini) return {svg: g};
+    // side panel: the total by the measure's meaning, and every area the tiles can't place
+    const sx = box.x + mw + 20, sw = side; let y = box.y + 14;
+    const tot = aggregate(F, F.cells, [d], m);
+    g += T(sx, y, 'All areas', {c: 'dv-t dv-axname'}); y += 22;
+    if (hasVal(tot.st)) { g += `<text x="${r1(sx)}" y="${r1(y)}" class="dv-t" style="font-size:20px;font-weight:700;fill:#1c1c21"${markAttrs(ctx, {lines: [`All areas · ${nameOf(F, m)}: ${fmtOf(F, m, tot.v)}`, tot.parts ? `= ${tot.parts[0]} ÷ ${tot.parts[1]}: numerators and denominators summed first, then divided` : 'sum of the areas with a value', ...(tot.st === 'partial' ? [`⏸ partial: ${tot.held} held chain(s) not counted`] : []), ...(F.suppression && F.suppression.primary ? ['includes the suppressed areas, which are protected by complementary suppression'] : [])], k: null, m, cls: 'dv-tot'})}>${esc(fmtOf(F, m, tot.v))}</text>`; if (tot.st === 'partial') g += badge(sx + 8 + 11 * fmtOf(F, m, tot.v).length, y - 7); y += 16; }
+    else { g += T(sx, y, tot.st === 'refused' ? 'withheld' : DV.STATES[tot.st] || tot.st, {c: 'dv-t', fs: 14, w: 600, fill: '#6a6458'}); y += 15; wrap((tot.why || '').replace(/^withheld: /, ''), 40).forEach(l => { g += T(sx, y, l, {c: 'dv-t dv-note'}); y += 12; }); }
+    g += T(sx, y, nameOf(F, m), {c: 'dv-t dv-ax'}); y += 24;
+    if (off.length) {
+      g += T(sx, y, `Not on the map (${off.length})`, {c: 'dv-t dv-axname'}); y += 15;
+      off.slice(0, 9).forEach(c => { const z = String(c.kv[d]), st = c.st[m], lab = /^\d{3}$/.test(z) ? `${z} (outside New England)` : ctx.lab(d, z);
+        const v = hasVal(st) ? fmtOf(F, m, c.v[m]) : st === 'suppressed' ? (c.sup === 'complementary' ? 'hidden' : `<${c.supK}`) : DV.STATES[st];
+        g += `<g${markAttrs(ctx, {lines: [lab, `${nameOf(F, m)}: ${hasVal(st) ? v : DV.STATES[st]}`, ...stateLine(F, m, c)], k: restricted ? null : c.k, m, cls: 'dv-offl'})}><rect x="${r1(sx - 3)}" y="${r1(y - 10)}" width="${r1(sw - 4)}" height="14" fill="transparent"/>${T(sx, y, clip(lab, 28), {c: 'dv-t'})}${T(sx + sw - 10, y, v, {a: 'end', c: 'dv-t', fill: st === 'suppressed' ? '#6a6458' : '#1c1c21', w: 600})}</g>`; y += 15; });
+      if (off.length > 9) { g += T(sx, y, `+${off.length - 9} more in the data table`, {c: 'dv-t dv-ax'}); y += 15; }
+    }
+    const sup = F.suppression;
+    const note = [`Tiles are ${nameOf(F, d)} areas placed on a hex grid near each area's centre (the mean of its ZIP Code Tabulation Area centres, moved up to ${Math.ceil(Math.max(...G.tiles.map(t => t.moved)))} km to fit); they are not ${nameOf(F, d)} boundaries. State and county lines: US Census Bureau, via us-atlas.`,
+      sup && (sup.primary || sup.complementary) ? `${nameOf(F, d)} is restricted: ${sup.primary} area${sup.primary === 1 ? '' : 's'} with fewer than ${sup.k} ${sup.unit} ${sup.primary === 1 ? 'is' : 'are'} suppressed${sup.complementary ? `, and ${sup.complementary} more ${sup.complementary === 1 ? 'is' : 'are'} hidden so the suppressed ones can't be worked out from the total (complementary suppression)` : ''}.` : restricted ? `${nameOf(F, d)} is restricted: areas with fewer than ${kOf(F, d)} members would be suppressed; none are here.` : ''].filter(Boolean).join(' ');
+    const legend = `<span class="dv-ramp"><i style="background:linear-gradient(90deg,${seqP(0)},${seqP(.5)},${seqP(1)})"></i>${esc(vals.length ? `${fld(F, m).axisFmt ? fld(F, m).axisFmt(lo) : fmtOf(F, m, lo)} → ${fld(F, m).axisFmt ? fld(F, m).axisFmt(hi) : fmtOf(F, m, hi)}` : 'no values')} ${esc(nameOf(F, m))}</span><span class="dv-cue"><i class="dv-sw dv-sw-n"></i>no member in this area</span>`;
+    return {svg: g, legend, note: esc(note)};
+  }
+
   // ------------------------------------------------------------------ reference lines, computed by meaning
   DV.REFS = {avg: 'Average', median: 'Median', iqr: 'Middle half (band)', target: 'Target', prior: 'Prior cutoff'};
   function refsFor(F, R, cells, m, ctx) {
@@ -834,17 +1137,26 @@
       if (ctx.ghost && !DV.allowed('feature', 'ghost', tg)) ctx.ghost = null;
       if (ctx.replay && !DV.allowed('feature', 'replay', tg)) { ctx.replay = false; ctx.anim = false; }
     }
+    // a restricted dimension is read only by the crosstab and the map, and never through a calculation
+    const rdims = restrictedIn(F);
+    if (rdims.length && S.mark !== 'crosstab' && S.mark !== 'map') return {refused: `${mark.label}: ${nameOf(F, rdims[0])} is restricted. Only the crosstab and the map read it, and only with small cells suppressed.`, marks: []};
+    if (rdims.length && S.calc && S.calc.op) return {refused: `${DV.CALCS[S.calc.op]} refused: ${nameOf(F, rdims[0])} is restricted, and the calculation would be worked from cells that are suppressed.`, marks: []};
     // calculations and top N come before the check, so their refusals are said in the same place
     if (S.calc && S.calc.op) { const c = DV.calc(F, S); if (c.refused) return {refused: c.refused, marks: []}; F = c; }
     if (S.topN) F = DV.topN(F, S);
     const R = DV.resolve(F, S); R.mark = S.mark;
     const why = mark.check(F, R); if (why) return {refused: `${mark.label}: ${why}.`.replace(/\.\.$/, '.'), marks: []};
+    if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});
     if (ctx.ghost && S.calc && S.calc.op) { const gc = DV.calc(ctx.ghost, S); ctx.ghost = gc.refused ? null : gc; }
     if (ctx.ghost && F.topKeep) { const {d, keep} = F.topKeep; ctx.ghost = Object.assign({}, ctx.ghost, {cells: ctx.ghost.cells.filter(c => keep.has(String(c.kv[d])) || keep.has(c.kv[d]))}); }
     const W = ctx.width || 800, mini = ctx.mini;
     let H = ctx.height || (mini ? 60 : 320), body = '', legend = '', extra = '';
     let series = [null], colorD = null;
     const facetD = R.facet, multiM = (S.mark === 'bar' || S.mark === 'line' || S.mark === 'area') && R.y.length > 1;
+    if (S.mark === 'crosstab') {
+      const x = crosstabHTML(F, R, ctx);
+      return finish({html: x.html, svg: null, more: {grid: !mini, xt: x.X, xtSort: R.xtSort || null, table: '', summary: x.summary || summarize(F, R, S, ctx)}});
+    }
     if (S.mark === 'kpi') {
       const html = kpiCards(F, R, ctx);
       return finish({html: `<div class="dv-kpis">${html}</div>`, svg: null});
@@ -885,6 +1197,9 @@
       const res = treemapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (res.none && !mini) extra = `${res.none} cell(s) with no eligible result are not drawn (an area can't show them); the data table lists them.`;
     } else if (S.mark === 'waterfall') {
       body = waterfallPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx).svg;
+    } else if (S.mark === 'map') {
+      if (!mini) H = ctx.height || 420;
+      const res = mapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (!mini) { legend = res.legend; extra = res.note; }
     }
     // end labels, nudged apart
     if (ctx.endLabels.length) { const ls = ctx.endLabels.sort((a, b) => a.y - b.y); for (let i = 1; i < ls.length; i++) if (ls[i].y - ls[i - 1].y < 13) ls[i].y = ls[i - 1].y + 13; }
@@ -899,10 +1214,10 @@
     function finish(o) {
       const states = cueLegend(F, R, S, ctx);
       const note = [F.topNote, extra, F.calcApplied ? calcNote(F, R) : ''].filter(Boolean).join(' ');
-      return {
+      return Object.assign({
         html: o.html ? o.html : `${o.svg}${mini ? '' : `<div class="dv-legend">${legend}${states}</div>`}${note && !mini ? `<div class="dv-note">${note}</div>` : ''}`,
         marks: ctx.marks, uid: ctx.uid, frame: F, resolved: R, summary: summarize(F, R, S, ctx), table: mini ? '' : DV.table(F, R, ctx),
-      };
+      }, o.more || {});
     }
   };
   const CATS = ['#4b3fd1', '#56B4E9', '#E69F00', '#009E73', '#CC79A7', '#0072B2', '#D55E00', '#8f8f9c'];
@@ -916,6 +1231,7 @@
     if (inc) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-h"></i>incomplete period</span>`);
     if (sts.has('partial')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-p"></i>partial: held chains not counted</span>`);
     if (sts.has('none')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-n"></i>no eligible result (not zero)</span>`);
+    if (sts.has('suppressed')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-g"></i>suppressed: fewer than ${(F.suppression || {}).k || DV.SUPPRESS_K} ${(F.suppression || {}).unit || 'members'}${(F.suppression || {}).complementary ? ', or hidden to protect one' : ''}</span>`);
     if (sts.has('immature')) out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-d2"></i>compares against an incomplete period</span>`);
     if (ctx.ghost && S.mark !== 'kpi') out.push(`<span class="dv-cue"><i class="dv-sw dv-sw-gh"></i>${esc(ctx.ghostName || 'comparison cutoff')}</span>`);
     return out.join('');
@@ -931,6 +1247,7 @@
     let s = parts.join(', ') + `. ${n} cells.`;
     if (st.partial) s += ` ${st.partial} partial because chains are held.`;
     if (st.none) s += ` ${st.none} with no eligible result.`;
+    if (st.suppressed) s += ` ${st.suppressed} suppressed as small cells.`;
     return s;
   }
 
@@ -1043,6 +1360,7 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
       const t = e.target.closest('[data-dv]') || (band ? markEls.find(x => +x.dataset.band === +band.dataset.band) : null);
       if (t && h.onDrill) { const mk = marks[+t.dataset.dv]; if (mk && mk.k != null) h.onDrill(mk.k, mk.m); }
     });
+    if (res.grid) return wireGrid(el, res, h, live, show, hide);
     // keyboard: the chart is one tab stop; arrows walk the marks, Enter opens the rows behind one
     let fi = -1;
     const focus = i => { markEls.forEach(x => x.classList.remove('dv-focus')); fi = (i + markEls.length) % markEls.length; const x = markEls[fi]; if (!x) return; x.classList.add('dv-focus'); const mk = marks[+x.dataset.dv]; live.textContent = mk ? mk.lines.join('. ') : ''; const r = x.getBoundingClientRect(); if (mk) show(mk.lines, r.left + r.width / 2, r.top); };
@@ -1056,6 +1374,44 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
     });
     svg.addEventListener('blur', () => { hide(); markEls.forEach(x => x.classList.remove('dv-focus')); });
   };
+
+  // The crosstab is an ARIA grid: one tab stop (a roving tabindex), arrows move by cell, Home and End go to the ends of a
+  // row (with Ctrl, of the grid), Enter or Space on a column header sorts by it, Enter on a cell opens the rows behind it.
+  // Sorting moves the row elements (siblings together, children with their group); it builds no HTML.
+  function wireGrid(el, res, h, live, show, hide) {
+    const tbl = el.querySelector('table[role="grid"]'); if (!tbl) return;
+    const X = res.xt, marks = res.marks; let sort = res.xtSort || null;
+    const corner = tbl.querySelector('.dv-xcorner');
+    const matrix = () => { const hr = tbl.tHead.rows, last = hr[hr.length - 1]; return [[corner, ...[...last.cells].filter(c => c !== corner)], ...[...tbl.tBodies[0].rows].map(r => [...r.cells])]; };
+    const where = t => { const Mx = matrix(); for (let i = 0; i < Mx.length; i++) { const j = Mx[i].indexOf(t); if (j >= 0) return [i, j]; } return [1, 1]; };
+    const say = t => { const mk = marks[+t.dataset.dv]; live.textContent = mk ? mk.lines.join('. ') : t.textContent; if (mk) { const r = t.getBoundingClientRect(); show(mk.lines, r.left + r.width / 2, r.top); } else hide(); };
+    const go = (i, j) => { const Mx = matrix(); i = Math.max(0, Math.min(Mx.length - 1, i)); j = Math.max(0, Math.min(Mx[i].length - 1, j)); const t = Mx[i][j]; if (!t) return;
+      tbl.querySelectorAll('[tabindex="0"]').forEach(x => { x.tabIndex = -1; }); t.tabIndex = 0; t.focus(); say(t); };
+    const doSort = th => {
+      const key = th.dataset.xs, isLabel = key === 'label', same = sort && (isLabel ? sort.label : sort.col + '|' + sort.m === key);
+      const cyc = isLabel ? ['asc', 'desc', null] : ['desc', 'asc', null], dir = same ? cyc[(cyc.indexOf(sort.dir) + 1) % 3] : cyc[0];
+      const [col, m] = isLabel ? [null, null] : key.split('|');
+      sort = dir ? (isLabel ? {label: true, dir} : {col, m, dir}) : null;
+      const tb = tbl.tBodies[0], byId = new Map([...tb.rows].map(r => [r.dataset.xr, r]));
+      DV.xtOrder(X, sort).forEach(id => { const r = byId.get(id); if (r) tb.appendChild(r); });
+      tbl.querySelectorAll('th[data-xs]').forEach(x => { const on = sort && (x.dataset.xs === 'label' ? sort.label : sort.col + '|' + sort.m === x.dataset.xs); x.setAttribute('aria-sort', on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'); const a = x.querySelector('.dv-xa'); if (a) a.textContent = on ? (sort.dir === 'asc' ? '▲' : '▼') : '↕'; });
+      live.textContent = sort ? `Sorted by ${th.textContent.replace(/[▲▼↕]/g, '').trim()}, ${sort.dir === 'asc' ? 'ascending' : 'descending'}` : 'Natural order';
+      if (h.onSort) h.onSort(sort);
+    };
+    tbl.addEventListener('click', e => { const th = e.target.closest('th[data-xs]'); if (th) { doSort(th); tbl.querySelectorAll('[tabindex="0"]').forEach(x => { x.tabIndex = -1; }); th.tabIndex = 0; } });
+    tbl.addEventListener('keydown', e => {
+      const t = e.target.closest('th,td'); if (!t) return; const [i, j] = where(t), Mx = matrix();
+      const k = e.key;
+      if (k === 'ArrowRight') go(i, j + 1); else if (k === 'ArrowLeft') go(i, j - 1); else if (k === 'ArrowDown') go(i + 1, j); else if (k === 'ArrowUp') go(i - 1, j);
+      else if (k === 'PageDown') go(i + 10, j); else if (k === 'PageUp') go(i - 10, j);
+      else if (k === 'Home') go(e.ctrlKey ? 0 : i, 0); else if (k === 'End') go(e.ctrlKey ? Mx.length - 1 : i, Mx[e.ctrlKey ? Mx.length - 1 : i].length - 1);
+      else if ((k === 'Enter' || k === ' ') && t.dataset.xs) doSort(t);
+      else if (k === 'Enter' && h.onDrill) { const mk = marks[+t.dataset.dv]; if (mk && mk.k != null) h.onDrill(mk.k, mk.m); return; }
+      else if (k === 'Escape') { hide(); return; } else return;
+      e.preventDefault();
+    });
+    tbl.addEventListener('focusout', () => hide());
+  }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DV; else root.DViz = DV;
 })(typeof window !== 'undefined' ? window : globalThis);

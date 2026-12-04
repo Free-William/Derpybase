@@ -1,0 +1,127 @@
+{
+  "dataRoles": [
+    {
+      "name": "member",
+      "displayName": "Member",
+      "kind": "Grouping"
+    },
+    {
+      "name": "date",
+      "displayName": "Service date",
+      "kind": "Grouping"
+    },
+    {
+      "name": "paid",
+      "displayName": "Paid",
+      "kind": "Measure"
+    },
+    {
+      "name": "keys",
+      "displayName": "Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id, held)",
+      "kind": "Grouping"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "member": {
+            "max": 1
+          },
+          "date": {
+            "max": 1
+          },
+          "paid": {
+            "max": 1
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "member"
+              }
+            },
+            {
+              "for": {
+                "in": "date"
+              }
+            },
+            {
+              "for": {
+                "in": "paid"
+              }
+            },
+            {
+              "for": {
+                "in": "keys"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "window": {
+              "count": 30000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "privileges": [],
+  "objects": {
+    "view": {
+      "properties": {
+        "card": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "skye-loom",
+                "displayName": "Handoff loom"
+              },
+              {
+                "value": "skye-corona",
+                "displayName": "Corona of diagnoses"
+              },
+              {
+                "value": "ember-er-handoff",
+                "displayName": "Seen next after the ER"
+              },
+              {
+                "value": "ember-patient-threads",
+                "displayName": "Patient threads"
+              },
+              {
+                "value": "bramble-payer-exit",
+                "displayName": "Payer exit test"
+              },
+              {
+                "value": "bramble-hub-fragility",
+                "displayName": "Take the hubs out"
+              },
+              {
+                "value": "rivet-knockout",
+                "displayName": "Knock a provider out"
+              },
+              {
+                "value": "opus-scatter-net",
+                "displayName": "Scatter that keeps its links"
+              },
+              {
+                "value": "wick-code-twins",
+                "displayName": "Codes that share patients"
+              },
+              {
+                "value": "opus-bars-open",
+                "displayName": "Bars that open into their network"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true
+}

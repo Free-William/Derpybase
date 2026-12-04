@@ -91,6 +91,8 @@ const M = [
   ['map drills a restricted area', "k: c && !restricted ? c.k : null, m, cls: 'dv-tile'", "k: c ? c.k : null, m, cls: 'dv-tile'"],
   ['map suppresses without member counts', "c.pop == null)) return `${nameOf(F, d)} is restricted, and this source", "false)) return `${nameOf(F, d)} is restricted, and this source"],
   ['restricted read by any view', "if (rdims.length && S.mark !== 'crosstab' && S.mark !== 'map') return", "if (false) return"],
+  ['the map prints its total over hidden areas again (complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
+  ['CSV says every period is complete', "return (F.periodOf && F.periodOf(c, own)) || own; };", "return 'yes'; };"],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viz-mut-'));
 let caught = 0; const survived = [], stale = [];

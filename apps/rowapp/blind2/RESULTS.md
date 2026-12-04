@@ -2,6 +2,8 @@
 
 **3 December 2026.** Ten blind builds on four targets, each scored by a model that didn't build it, against checks written by a third agent that knew nothing about DERPYBase. The protocol, checks and briefs were [pushed before any builder started](SCORING.md) (commit `59001fc`, 19:42 UTC). Round 1 is in [`../baseline/RESULTS.md`](../baseline/RESULTS.md).
 
+> **Round 3 is in [`round3/RESULTS.md`](round3/RESULTS.md).** It gave a normal prompt plus "use DERPYBase" in four wordings. "Prefer it" was enough to get about three times the plain prompt's domain rules. A light "it's there if useful" was used by Opus but skipped by Sonnet and Haiku. Builds that weren't told the guarantees got 3 of 4, because the engine still doesn't hold cross-batch conflicts on its own.
+
 ## The short answer
 
 **The blend was the only arm that got both halves.** In all four targets it enforced the store's guarantees and more of the domain's own rules than any other arm. Building by hand, you got one half or the other:

@@ -1,0 +1,34 @@
+let n=0;
+tx(mk('control:k1',{kind:'control',name:'K1',owner:'person:wes',status:'Active'}));
+const t=(o)=>{const id='test:t'+(++n);tx([...mk(id,{kind:'test',name:'T',status:'Planned',tester:'person:jonah',...o}),...E(id,'tests','control:k1')]);return id};
+const run=(id)=>tx(mk(id,{status:'In progress'}));
+CK('D2 tester=control owner (wes, role control owner)',tx(mk(t({tester:'person:wes'}),{status:'In progress'})));
+CK('D2 no tester',tx(mk(t({tester:''}),{status:'In progress'})));
+CK('D2 tester = control owner role (grace) not auditor',tx(mk(t({tester:'person:grace'}),{status:'In progress'})));
+const p=(o,label)=>{const id=t({});run(id);CK('D2 '+label,tx(mk(id,{status:'Passed',...o})));return id};
+p({conclusion:'ok',sample_size:30,exceptions_found:0},'pass no evidence');
+p({evidence:'e',sample_size:30,exceptions_found:0},'pass no conclusion');
+p({evidence:'e',conclusion:'ok',sample_size:3,exceptions_found:0},'pass small sample');
+p({evidence:'e',conclusion:'ok',sample_size:30,exceptions_found:2},'pass with exceptions');
+const ok=p({evidence:'e',conclusion:'ok',sample_size:30,exceptions_found:0},'pass full');
+CK('D2 blank evidence after pass',tx(mk(ok,{evidence:''})));
+CK('D2 swap tester to owner after',tx(mk(ok,{tester:'person:wes'})));
+// D3
+const f=t({});run(f);
+CK('D3 Failed without issue',tx(mk(f,{status:'Failed',conclusion:'bad'})));
+log('ctl eff',getv('control:k1','effectiveness'));
+CK('D3 Failed with issue',tx([...mk(f,{status:'Failed',conclusion:'bad'}),...mk('issue:ix',{kind:'issue',name:'I',status:'Open',severity:'High',owner:'person:wes'}),...E('issue:ix','raised_by',f),...E('issue:ix','affects','control:k1')]));
+log('ctl eff after',getv('control:k1','effectiveness'));
+// D4
+const iss=(o)=>{const id='issue:j'+(++n);tx(mk(id,{kind:'issue',name:'I',status:'Open',severity:'Medium',owner:'person:wes',...o}));return id};
+CK('D4 skip to closed',tx(mk(iss({}),{status:'Closed',validator:'person:jonah'})));
+CK('D4 remediation no plan',tx(mk(iss({}),{status:'In remediation'})));
+const i=iss({plan:'p',due:'2027-01-01'});CK('D4 ->remediation',tx(mk(i,{status:'In remediation'})));
+CK('D4 ->pending no note',tx(mk(i,{status:'Pending validation'})));
+CK('D4 ->pending',tx(mk(i,{status:'Pending validation',remediation_note:'done'})));
+CK('D4 close validator=owner',tx(mk(i,{status:'Closed',validator:'person:wes'})));
+CK('D4 close validator control owner grace',tx(mk(i,{status:'Closed',validator:'person:grace'})));
+CK('D4 close validator jonah (auditor), no closure evidence field',tx(mk(i,{status:'Closed',validator:'person:jonah'})));
+const i2=iss({plan:'p',due:'2027-01-01'});tx(mk(i2,{status:'In remediation'}));
+CK('D4 risk accept an issue w/o CRO',tx(mk(i2,{status:'Risk accepted',acceptor:'person:theo'})));
+CK('D4 issue remediation evidence field blank edit after close: issue edit fields plan,remediation_note',tx(mk(i,{remediation_note:''})));

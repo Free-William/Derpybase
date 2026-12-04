@@ -1,0 +1,16 @@
+kind,name,label,expr
+incident,score,Impact+urgency score,"iff(impact == 'High', 1, iff(impact == 'Medium', 2, 3)) + iff(urgency == 'High', 1, iff(urgency == 'Medium', 2, 3))"
+incident,priority,Priority,"iff(score <= 2, 'P1', iff(score == 3, 'P2', iff(score <= 4, 'P3', 'P4')))"
+incident,is_open,Open flag,"iff(status == 'Resolved' or status == 'Closed', 0, 1)"
+incident,age_h,Age in hours,"hours(opened_at, concat(today(), 'T12:00'))"
+incident,sla_h,SLA hours,"iff(priority == 'P1', param('sla_p1'), iff(priority == 'P2', param('sla_p2'), iff(priority == 'P3', param('sla_p3'), param('sla_p4'))))"
+incident,breached,SLA breached,"iff(is_open == 1 and status != 'On hold' and age_h > sla_h, 'yes', '')"
+incident,live_p1,Live P1,"iff(is_open == 1 and priority == 'P1', 'yes', '')"
+incident,ci,Affected CI,out('affects')
+incident,ci_name,Affected CI name,"get(ci, 'name')"
+ci,open_inc,Open incidents,"count_in('affects', 'is_open', 1)"
+ci,live_p1,Live P1 incidents,"count_in('affects', 'live_p1', 'yes')"
+ci,health,Health,"iff(live_p1 > 0, 'Critical', iff(open_inc > 0, 'Degraded', 'Healthy'))"
+change,ci,Affected CI,out('affects')
+change,ci_name,Affected CI name,"get(ci, 'name')"
+change,ci_live_p1,Live P1 on CI,"num(get(ci, 'live_p1'))"

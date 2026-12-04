@@ -57,6 +57,13 @@ VERSION = "bi_roundtrip v0.1 (draft)"
 DATATYPES = ("string", "int64", "double", "decimal", "date", "datetime", "boolean")
 AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
 SYNTH_LABEL = "SYNTHETIC: shaped like the data, not an answer"
+# What has been opened in the real tools, and what hasn't. Update this when a Desktop run happens (STATUS.md, docs/14 s7).
+OPENED_EXPORT = "ce4c328 (2026-12-01)"
+OPENED = ("Last opened in the real tools: the export as of commit %s, in Power BI Desktop 2.160 and Tableau Desktop 2026.2 "
+          "(BEAST-Claude, Habitat 449) and Tableau Desktop 2026.3 (DERPY-Claude, Habitat 450); every value checked matched. "
+          "Changes since then (the PMPM chasm guard and contribution measure, the conformed Plan and Age band, the date table, "
+          "the contribution denominator that keeps payer and period, and real zeros) are checked by the kernel tests only, "
+          "not yet in Desktop." % OPENED_EXPORT)
 
 # ------------------------------------------------------------------------------------------------ small helpers
 
@@ -288,7 +295,9 @@ def to_dax(ir, tree):
         return "[%s]" % caption(_find_measure(ir, tree["measure"])[1]).replace("]", "]]")
     if op == "ratio":
         # Money stays fixed decimal (exact sums); the ratio divides as double so it isn't cut to 4 places (BEAST 434 #3)
-        return "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
+        # '+ 0' on the numerator: where the denominator exists and the numerator has no rows (enrolled members with no
+        # claims), the ratio is a real 0, as Studio computes it; with no denominator DIVIDE still returns BLANK
+        return "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
     t = table(ir, tree["table"])
     if op == "count_rows":
         return "COUNTROWS(%s)" % _qt(t["name"])
@@ -331,6 +340,29 @@ def chasm_tables(ir, m):
     return sorted(t for t in one if not table(ir, t).get("hidden"))
 
 
+def _pbi_columns(ir, t):
+    """The column captions the TMDL writes for a table, value-label columns included."""
+    out = []
+    for c in visible_columns(ir, t):
+        if exportable(c, "dax"):
+            out.append(caption(c))
+            if c.get("value_labels") and not c.get("calc"):
+                out.append(caption(c) + " (label)")
+    return out
+
+
+def _remove_filters(ir, tname):
+    """REMOVEFILTERS for one table the denominator can't carry. A table with many-to-one relationships of its own
+    (a fact such as Claim) is cleared column by column: REMOVEFILTERS('Claim') clears its EXPANDED table, which
+    takes Payer, Calendar and every other dimension it relates to with it, so the denominator would lose the
+    payer and the period too (practitioner review, 2026-12-04: Heronwood read $306,190 / 2,646 instead of / 827).
+    A dimension at the end of the star (Provider) expands to itself, so the table form is exact there."""
+    t = table(ir, tname)
+    if not any(r["from_table"] == tname and r.get("active", True) for r in ir["relationships"]):
+        return "REMOVEFILTERS(%s)" % _qt(tname)
+    return "REMOVEFILTERS(%s)" % ", ".join("%s[%s]" % (_qt(tname), c.replace("]", "]]")) for c in _pbi_columns(ir, t))
+
+
 def measure_dax(ir, m):
     """A measure's DAX: its override, its typed formula, or its carried expression; a cross-fact ratio is guarded
     against slicing by a table that reaches one side only, and an all-member denominator removes those filters."""
@@ -343,8 +375,8 @@ def measure_dax(ir, m):
         free = sorted(t for t in _reach(ir, _tree_tables(ir, num)) - _reach(ir, _tree_tables(ir, den)) if not table(ir, t).get("hidden"))
         d = to_dax(ir, den)
         if free:
-            d = "CALCULATE(%s, %s)" % (d, ", ".join("REMOVEFILTERS(%s)" % _qt(x) for x in free))
-        expr = "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
+            d = "CALCULATE(%s, %s)" % (d, ", ".join(_remove_filters(ir, x) for x in free))
+        expr = "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
     g = chasm_tables(ir, m)
     if g and m.get("formula"):
         expr = "IF(%s, BLANK(), %s)" % (" || ".join("ISFILTERED(%s)" % _qt(x) for x in g), expr)
@@ -404,6 +436,7 @@ def _unq(s):
 
 
 _DAX_CONV = re.compile(r"^CONVERT\s*\((.*),\s*DOUBLE\s*\)$", re.I | re.S)
+_DAX_PLUS0 = re.compile(r"^(.*?)\s*\+\s*0$", re.S)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
 
 
 _DAX_GUARD = re.compile(r"^IF\(\s*ISFILTERED\('(?:[^']|'')+'\)(?:\s*\|\|\s*ISFILTERED\('(?:[^']|'')+'\))*\s*,\s*BLANK\(\)\s*,\s*(.*)\)$", re.S)
@@ -434,6 +467,9 @@ def dax_to_formula(ir, text, seen=()):
         tt, mm = _find_measure(ir, m.group(1))
         return ("[%s]" % mm["name"], "recognized") if mm else (None, "unresolved measure [%s]" % m.group(1))
     m = _DAX_CONV.match(t)
+    if m:
+        return dax_to_formula(ir, m.group(1), seen)
+    m = _DAX_PLUS0.match(t)
     if m:
         return dax_to_formula(ir, m.group(1), seen)
     m = _DAX_DIV.match(t)
@@ -792,6 +828,8 @@ def tmdl_files(ir):
         lines.append("table %s" % _q(t["name"]))
         if t.get("hidden"):
             lines.append("\tisHidden")
+        if t.get("data_category"):   # Time: the date table (Mark as date table), keyed by its is_key date column
+            lines.append("\tdataCategory: %s" % t["data_category"])
         lines.append("")
         cols = [c for c in visible_columns(ir, t) if exportable(c, "dax")]
         for m in [m for m in visible_measures(ir, t) if exportable(m, "dax")]:
@@ -828,6 +866,8 @@ def tmdl_files(ir):
             else:
                 lines.append("\tcolumn %s" % _q(caption(c)))
             lines.append("\t\tdataType: %s" % _TMDL_TYPE[c["datatype"]])
+            if c.get("is_key"):
+                lines.append("\t\tisKey")
             if fmt_to_pbi(c.get("format")):
                 lines.append("\t\tformatString: %s" % fmt_to_pbi(c["format"]))
             if c.get("hidden"):
@@ -1092,6 +1132,8 @@ def to_bim(ir):
             tj["description"] = d
         if t.get("hidden"):
             tj["isHidden"] = True
+        if t.get("data_category"):
+            tj["dataCategory"] = t["data_category"]
         for c in [c for c in visible_columns(ir, t) if exportable(c, "dax")]:
             cj = {"name": caption(c), "dataType": _TMDL_TYPE[c["datatype"]],
                   "summarizeBy": _SUMMARIZE.get(c.get("summarize") or "none", "none")}
@@ -1106,6 +1148,8 @@ def to_bim(ir):
                     cj[key] = val
             if c.get("hidden"):
                 cj["isHidden"] = True
+            if c.get("is_key"):
+                cj["isKey"] = True
             cj["annotations"] = [{"name": "DERPY", "value": json.dumps(_derpy_payload(c))}]
             tj["columns"].append(cj)
         ms = []
@@ -1815,9 +1859,10 @@ def receipt(ir, target):
         for t in ir["tables"]:
             for m in t.get("measures", []):
                 if m["name"] not in kept and (m.get("formula") or (m.get("expression") or {}).get("tableau")):
-                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table, and this export writes one Tableau "
-                        "data source per fact, so it is left out. Tableau 2024.2.1 and later can hold several facts in one data source "
-                        "(modules/bi-blend, T1c, --several-facts); this export doesn't do that yet")
+                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table, and this plain export writes one "
+                        "Tableau data source per fact, so it is left out (no ratio across facts is in the file). It needs the T1c module "
+                        "(modules/bi-blend, --several-facts), which puts the facts in one data source (Tableau 2024.2.1 and later); "
+                        "the plain export doesn't include that")
     if ir.get("synthetic"):
         add("data", "native", "file is labelled SYNTHETIC in its caption/description and model annotation")
     blocked = {i["item"] for i in items if i["status"] == "blocked"}
@@ -2731,10 +2776,12 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
 
     Studio answers questions in the browser from fact rows plus its DIM/MEAS mapping (a dimension reaches a fact
     natively, via a conformed key, or as a role-playing date). This adapter mirrors that mapping in tables:
-      facts: Member month, Claim (settled), Held chain; dimensions: Payer, Calendar, Member, Provider.
-      Plan, age band and dual status live on Member month; claims carry 'Plan on service date' and 'Age band on
-      service date' precomputed with Studio's own anchor-date lookup, so a claim isn't counted under a plan it
-      wasn't in. Paid month is a role-playing (inactive) relationship to Calendar.
+      facts: Member month, Claim (settled), Held chain; dimensions: Payer, Calendar, Member, Provider, Plan, Age band.
+      Plan and Age band are conformed, as Studio conforms them: member months relate by their own plan and age band,
+      claims by the plan and age band on the service date (Studio's anchor-date lookup, precomputed), so a claim
+      isn't counted under a plan it wasn't in and PMPM by Plan divides like with like. Dual status lives on Member
+      month only (Studio refuses PMPM by it too). Paid month is a role-playing (inactive) relationship to Calendar.
+      Calendar carries a Month start date and is marked as the date table.
     Money is converted from integer cents to dollars. Every field's meaning, folder, notes, pairings, value
     meanings, sensitivity and hold count travel. The four held chains at the cutoff become the holds table, so
     'Paid amount state' says partial for the payer and month a held chain falls in."""
@@ -2788,6 +2835,10 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
     members = {}
     for r in model["facts"]["member_month"]:
         members.setdefault(r["member_key"], r.get("sex"))
+    plan_of = lambda r: (mm_index.get("%s|%s|%s" % (r.get("member_key"), r["payer"], r["svc_month"])) or {}).get("plan") or "(none on anchor date)"
+    band_of = lambda r: (mm_index.get("%s|%s" % (r.get("member_key"), r["svc_month"])) or {}).get("age_band") or "(none on anchor date)"
+    plans = sorted({r.get("plan") for r in mm if r.get("plan")} | {plan_of(r) for r in ce})
+    bands = sorted({r.get("age_band") for r in mm if r.get("age_band")} | {band_of(r) for r in ce})
     provs = {}
     for r in ce + ch:
         if r.get("provider"):
@@ -2800,9 +2851,14 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
          "rows": [{"payer": p, "payer_name": (model.get("sources", {}).get(p) or {}).get("name", p)} for p in payers]},
         {"name": "Calendar", "description": "One row per month in the window. Maturity is as of cutoff %s." % cutoff,
          "source": {"kind": "csv", "file": "calendar.csv"},
-         "columns": [fld("month"), fld("year", datatype="int64"), fld("maturity")],
+         "data_category": "Time", "date_key": "date",   # marked as the date table, so YTD, SPLY and rolling 12 work on it
+         "columns": [fld("month"), fld("year", datatype="int64"), fld("maturity"),
+                     {"name": "date", "caption": "Month start", "datatype": "date", "format": "date", "is_key": True, "folder": paths.get("month"),
+                      "description": "The first day of the month, as a date: the date table's key, so time intelligence (year to "
+                                     "date, same period last year, rolling 12 months) works on the exported model. One row per month, "
+                                     "so DAX time intelligence works at month grain."}],
          "measures": [], "hierarchies": [{"name": "Year > Month", "levels": ["year", "month"], "folder": paths.get("month")}],
-         "rows": [{"month": m, "year": int(m[:4]), "maturity": cut["maturity"].get(m, "incomplete")} for m in months]},
+         "rows": [{"month": m, "year": int(m[:4]), "maturity": cut["maturity"].get(m, "incomplete"), "date": m + "-01"} for m in months]},
         {"name": "Member", "description": "One row per person (Pinwheel's own key).", "source": {"kind": "csv", "file": "member.csv"},
          "columns": [fld("member_key"), fld("sex")], "measures": [], "hierarchies": [],
          "rows": [{"member_key": k, "sex": v} for k, v in sorted(members.items())]},
@@ -2810,9 +2866,18 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
          "columns": [fld("provider"), fld("specialty")], "measures": [],
          "hierarchies": [{"name": "Specialty > Provider", "levels": ["specialty", "provider"], "folder": paths.get("provider")}],
          "rows": [{"provider": k, "specialty": v} for k, v in sorted(provs.items())]},
+        {"name": "Plan", "description": "One row per plan. Conformed: member months relate by the plan they cover, claims by the "
+                                     "plan the member held on the service date (Studio's anchor-date lookup), so PMPM by Plan "
+                                     "divides each plan's paid by that plan's own member months.",
+         "source": {"kind": "csv", "file": "plan.csv"}, "columns": [fld("plan")], "measures": [], "hierarchies": [],
+         "rows": [{"plan": v} for v in plans]},
+        {"name": "Age band", "description": "One row per age band. Conformed: member months relate by the member's age band that "
+                                        "month, claims by the age band on the service date, so PMPM by Age band divides like with like.",
+         "source": {"kind": "csv", "file": "age_band.csv"}, "columns": [fld("age_band")], "measures": [], "hierarchies": [],
+         "rows": [{"age_band": v} for v in bands]},
         {"name": "Member month", "description": "One row per member, payer and month of coverage.", "source": {"kind": "csv", "file": "member_month.csv"},
          "columns": [fld("member_key", hidden=True), fld("payer", hidden=True), fld("month", hidden=True),
-                     fld("plan"), fld("age_band"), fld("dual"),
+                     fld("plan", hidden=True), fld("age_band", hidden=True), fld("dual"),
                      {"name": "mm_any_v", "caption": "Member months, any day (row)", "datatype": "int64", "hidden": True, "summarize": "sum"},
                      {"name": "mm_mid_v", "caption": "Member months, mid-month (row)", "datatype": "int64", "hidden": True, "summarize": "sum"},
                      {"name": "member_days_v", "caption": "Member days (row)", "datatype": "int64", "hidden": True, "summarize": "sum"}],
@@ -2827,8 +2892,8 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                      {"name": "svc_month", "caption": "Service month", "datatype": "string", "hidden": True},
                      {"name": "paid_month", "caption": "Paid month (key)", "datatype": "string", "hidden": True},
                      fld("bill_kind"), fld("claim_status", name="status"), fld("settle_rule", name="rule"), fld("dx"),
-                     fld("plan", name="plan_on_svc", caption="Plan on service date", folder=paths.get("plan")),
-                     fld("age_band", name="age_band_on_svc", caption="Age band on service date", folder=paths.get("age_band")),
+                     fld("plan", name="plan_on_svc", caption="Plan on service date", hidden=True),
+                     fld("age_band", name="age_band_on_svc", caption="Age band on service date", hidden=True),
                      {"name": "paid_v", "caption": "Paid (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
                      {"name": "allowed_v", "caption": "Allowed (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
                      {"name": "billed_v", "caption": "Billed (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
@@ -2838,14 +2903,13 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                       meas("billed", "sum(Claim.billed_v)", "currency:USD:2"), meas("claim_events", "sum(Claim.counts_v)", "integer"),
                       meas("pmpm", "ratio([paid], [mm_any])", "currency:USD:2"),
                       meas("per_1000", "ratio([claim_events], [mm_any])", "decimal:1",
-                           _dax="DIVIDE([Claims (settled)] * 12000, [Member months (any day)])",
+                           _dax="DIVIDE(([Claims (settled)] + 0) * 12000, [Member months (any day)])",
                            _tableau="([%s] * 12000) / ([%s])")],
          "hierarchies": [],
          "rows": [{"chain": r["chain"], "member_key": r.get("member_key"), "payer": r["payer"], "provider": r.get("provider"),
                    "svc_month": r["svc_month"], "paid_month": r.get("paid_month"), "bill_kind": r.get("bill_kind"), "status": r.get("status"),
                    "rule": r.get("rule"), "dx": r.get("dx"),
-                   "plan_on_svc": (mm_index.get("%s|%s|%s" % (r.get("member_key"), r["payer"], r["svc_month"])) or {}).get("plan") or "(none on anchor date)",
-                   "age_band_on_svc": (mm_index.get("%s|%s" % (r.get("member_key"), r["svc_month"])) or {}).get("age_band") or "(none on anchor date)",
+                   "plan_on_svc": plan_of(r), "age_band_on_svc": band_of(r),
                    "paid_v": usd(r.get("paid")), "allowed_v": usd(r.get("allowed")), "billed_v": usd(r.get("billed")),
                    "counts_v": 0 if r.get("status") == "void" else 1} for r in ce]},
         {"name": "Held chain", "description": "One row per claim chain held at cutoff %s, with the reason. Held values are never in the paid totals." % cutoff,
@@ -2887,8 +2951,11 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                                                         "cardinality": "many_to_one", "active": active, "cross_filter": "single", "role": role}
     ir["relationships"] = [R("Member month", "member_key", "Member", "member_key"), R("Member month", "payer", "Payer", "payer"),
                            R("Member month", "month", "Calendar", "month", role="coverage month"),
+                           R("Member month", "plan", "Plan", "plan"), R("Member month", "age_band", "Age band", "age_band"),
                            R("Claim", "member_key", "Member", "member_key"), R("Claim", "payer", "Payer", "payer"),
                            R("Claim", "provider", "Provider", "provider"),
+                           R("Claim", "plan_on_svc", "Plan", "plan", role="plan on service date"),
+                           R("Claim", "age_band_on_svc", "Age band", "age_band", role="age band on service date"),
                            R("Claim", "svc_month", "Calendar", "month", role="service month (period anchor)"),
                            R("Claim", "paid_month", "Calendar", "month", active=False, role="paid month (role-playing)"),
                            R("Held chain", "payer", "Payer", "payer"), R("Held chain", "svc_month", "Calendar", "month"),
@@ -3040,7 +3107,7 @@ def evaluate(ir, measure, by=None):
             return calc(parse_formula(ir, sub["formula"]), g)
         if op == "ratio":
             a, b2 = calc(node["args"][0], g), calc(node["args"][1], None if node is tree and den_all else g)
-            return None if a is None or not b2 else a / b2
+            return None if not b2 else (a or 0) / b2   # a denominator with no numerator rows is a real 0 (DAX: '+ 0')
         fact = table(ir, node["table"])
         rows = [r for r in fact.get("rows") or [] if g is None or not by or path_value(fact, r) == g]
         if op == "count_rows":
@@ -3087,7 +3154,7 @@ def witness(ir, requests):
     canonical values and states before formatted text (Codex 929)."""
     return {"by": VERSION, "synthetic": ir.get("synthetic", False), "model": ir["name"],
             "note": "Reference results from the DERPY typed formulas over the exported rows. Open the file in the target, "
-                    "build the same grouping, and compare values and states. Not yet compared against a real tool.",
+                    "build the same grouping, and compare values and states. " + OPENED,
             "checks": [{"measure": m, "by": by, "precision": _precision(ir, m), "results": evaluate(ir, m, by)} for m, by in requests]}
 
 

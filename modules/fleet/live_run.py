@@ -65,6 +65,7 @@ def main(argv=None):
     vm = "vm:codex/kernel-check"
     while time.time() - t0 < a.limit:
         r = host.tick()
+        sb.tick(bus, "codex")   # Codex's own box loop: it beats when a claim waits on it, as every box does
         if r["did"] or r["took"] or r["errors"]:
             say("host tick:", json.dumps(r))
         e = sb.current(sb.fold(bus.entries()))

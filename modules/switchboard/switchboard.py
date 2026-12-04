@@ -734,6 +734,13 @@ def claim_state(f, ent, upto=None):
         mine = [r["seen"] for r in done if r["admitted_at"] == at]
     if not mine:
         return "settling"
+    need = ent.get("needs_box") or "any"
+    if need != "any":   # only members on that box may claim it: with no other writer there, no rival can turn up
+        ents = _ents(f.conn)
+        rivals = [m for m in ents.values() if m.get("kind") == "member" and m.get("writer") == "yes"
+                  and m["id"] != owner and need in (m.get("box"), ents.get(m.get("box") or "-", {}).get("vm"))]
+        if not rivals:
+            return "settled"
     place = max(mine)
     stale = float(f.app.get("stale_minutes", 45)) * 60
     claimed = parse_time(at)

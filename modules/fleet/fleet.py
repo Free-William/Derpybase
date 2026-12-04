@@ -99,8 +99,8 @@ def ask_rows(writer, name, host, provider, image, cpus, mem_mb, ttl_hours=0, pur
     return [r + ("supplied",) for r in rows]
 
 
-def grant(bus, writer, state_path=None, **kw):
-    return sb.publish(bus, writer, grant_rows(**kw), state_path=state_path)[0]
+def grant(bus, writer, state_path=None, written_at=None, **kw):
+    return sb.publish(bus, writer, grant_rows(**kw), state_path=state_path, written_at=written_at)[0]
 
 
 def ask(bus, writer, name, host, provider="wsl", image="ubuntu-24.04", cpus=2, mem_mb=2048, ttl_hours=0,
@@ -619,6 +619,8 @@ class Host:
                 report["errors"].append((vid, str(err)))
         if rows:
             sb.publish(self.bus, self.writer, rows, state_path=self.state_path, written_at=sb.utc(t))
+        # the host is a box on the bus like any other: it beats when quiet, or at once when a claim waits on it
+        report["did"] += sb.tick(self.bus, self.writer, state_path=self.state_path, now=t)["did"]
         self.mirror.update(self.bus.entries(), getattr(self.bus, "clock", time.time)())
         return report
 

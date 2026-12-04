@@ -12,6 +12,8 @@ M = [
     (S, 'if sha(data)[:12] != m.group(3):', 'if False:'),
     (S, 'if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):', 'if set(meta) != set(META):'),
     (S, '        if meta["prev"] != last[1]:', '        if False:'),
+    (S, '        if not rivals:', '        if True:'),
+    (S, 'and m["id"] != owner and need in', 'and need in'),
     (S, '        if int(meta["seq"]) != last[0] + 1:', '        if int(meta["seq"]) > last[0] + 1 and False:'),
     (S, '        if seq <= done[0] or any(', '        if False and any('),
     # the writer gate

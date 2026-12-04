@@ -254,6 +254,20 @@ class Work(unittest.TestCase):
         f = sb.fold(self.bus.entries())
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
 
+    def test_a_claim_only_its_own_box_could_make_settles_at_once(self):
+        wid = sb.post_work(self.bus, "will", "on the sandbox", "box:sandbox", written_at=self.c.at(2.5))
+        self.claim("steward", wid, 3)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, wid)["owner"], "member:steward")
+        self.assertEqual(sb.claim_state(f, state(f, wid)), "settled")   # the steward is the sandbox's only writer
+        self.claim("codex", self.any, 4)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")   # anyone could have claimed this one
+        self.claim("beast-claude", self.beast, 5)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.beast)["owner"], "member:beast-claude")
+        self.assertEqual(sb.claim_state(f, state(f, self.beast)), "settling")   # the residents share BEAST
+
     def test_a_slow_clock_can_t_jump_the_line(self):
         self.claim("codex", self.any, 5)
         self.claim("argon", self.any, 4)   # argon saw codex's claim, but its clock runs two minutes behind

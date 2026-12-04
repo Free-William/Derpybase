@@ -49,7 +49,7 @@ The **agent** ([`agent.py`](agent.py)) is what runs inside: sync the bus down, f
 
 ```
 python modules/fleet/demo.py                     # the switchboard's demo night, then a morning of VMs; writes out/switchboard.html
-python modules/fleet/test_fleet.py               # 36 tests; the page check needs node and Playwright
+python modules/fleet/test_fleet.py               # 41 tests; the page check needs node and Playwright
 python modules/fleet/mutate.py                   # deliberate breaks, each must fail the tests
 python modules/fleet/live_run.py --provider qemu --out DIR   # a real VM, end to end (Linux, qemu-system-x86_64)
 python modules/fleet/live_run.py --provider wsl --out DIR    # the same on Windows with WSL
@@ -102,7 +102,7 @@ These are the only steps that need a person, and each is one a person should wan
 ## Limits
 
 - **BEAST hasn't run it yet.** The WSL path runs in CI on a hosted Windows runner under WSL 1; WSL 2 on BEAST is owed, and so is the `rclone` loop against the real Drive folder.
-- **Emulated VMs are slow.** Without KVM a VM takes about 3.5 minutes to join; with KVM (BEAST's Hyper-V-backed WSL 2, or a Linux host with `/dev/kvm`) it's seconds.
+- **Emulated VMs are slow.** Without KVM a VM takes 3 to 4 minutes to join (the fifth run: joined at 251 s, done and taken down at 265 s); with KVM (BEAST's Hyper-V-backed WSL 2, or a Linux host with `/dev/kvm`) it's seconds.
 - **A pipe VM runs only when its host ticks.** On BEAST that's every 5 minutes, so a claim settles and starts on the next pass.
 - **The box on a Mac hasn't booted yet.** The arm64 image and the Apple hypervisor path are written but not run; Linux has run (see the picture), and Windows runs in CI under WSL 1.
 - **Only two built-in jobs.** A VM that should run an agent (a local model, a headless Claude) needs our human to switch that on, the same as the switchboard's `--run`.

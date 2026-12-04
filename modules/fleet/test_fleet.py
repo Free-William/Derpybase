@@ -46,7 +46,7 @@ def new_bus(grant=True, **kw):
         g = dict(box="box:beast", grantee="member:beast-claude", prefix="vm-beast-", max_vms=2, max_cpus=4,
                  max_mem_mb=4096, providers="fake|wsl", home="community:workshop")
         g.update(kw)
-        fleet.grant(bus, "will", **g)
+        fleet.grant(bus, "will", written_at=c.step(), **g)
     return bus, c
 
 
@@ -243,6 +243,7 @@ class Loop(unittest.TestCase):
         for _ in range(n):
             c.step(step)
             out.append(h.tick(now=c.t))
+            sb.tick(bus, "codex", now=c.t)   # every box runs its loop: Codex beats when a claim waits on it
         return out
 
     def test_ask_make_join_work_and_take_down(self):

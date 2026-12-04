@@ -57,7 +57,7 @@ The communities are guilds: a few characters distinct enough to tell apart, like
 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
-python modules/switchboard/test_switchboard.py     # 46 tests; the page checks need node and Playwright
+python modules/switchboard/test_switchboard.py     # 48 tests; the page checks need node and Playwright
 python modules/switchboard/mutate.py               # 57 deliberate breaks, each must fail the tests
 ```
 
@@ -102,7 +102,7 @@ Decisions for our human and the team:
 
 ## Limits
 
-- **Sync can lag, so claims settle.** Two boxes that claim the same item without seeing each other's claim are ordered by their clocks, and a reader that has only one of the files can't know the other exists yet. So a claim counts as *settled* only once every box that was active in the 45 minutes before it has written a file placed after it. That box's chain is then complete up to that file, so no claim of its own can still turn up ahead. `tick` starts work only on settled claims, and a box beats at once when another's claim is waiting on it. A box that was silent for more than 45 minutes doesn't hold claims up. If it comes back with an older claim it wrote while offline, that claim can still win, and the box that started work should yield. That isn't automated yet.
+- **Sync can lag, so claims settle.** Two boxes that claim the same item without seeing each other's claim are ordered by their clocks, and a reader that has only one of the files can't know the other exists yet. So a claim counts as *settled* only once every box that was active in the 45 minutes before it has written a file placed after it. That box's chain is then complete up to that file, so no claim of its own can still turn up ahead. `tick` starts work only on settled claims, and a box beats at once when another's claim is waiting on it. A claim on work that has to run on one box, where the claimant is that box's only writer (a VM from the [fleet](../fleet/README.md), say), settles at once: no one else could have claimed it. A box that was silent for more than 45 minutes doesn't hold claims up. If it comes back with an older claim it wrote while offline, that claim can still win, and the box that started work should yield. That isn't automated yet.
 - **Writers aren't authenticated.** Every Drive file is owned by the same account, so the writer id in a file name is trusted. The hash chain catches edits and forks, but not someone writing under another's id from the start.
 - **A file is one batch.** A busy writer makes many small files (each carries its writer's pulse, so there's no separate heartbeat traffic). Nothing compacts the bus yet. A snapshot batch, signed by both boxes' digests, is the next step.
 - **The page is read-only.** Writing from the page goes through Derpy Home, as the dossier does. That isn't wired up yet.

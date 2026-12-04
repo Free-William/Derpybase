@@ -68,7 +68,7 @@ Then the team decides, in the Habitat, whether box-to-box work moves to the swit
 ## Limits
 
 - Writers aren't authenticated: every Drive file belongs to one account. The hash chain catches edits and forks, but not someone writing as another from the start. Signing keys per writer come before any public bus.
-- Sync can lag. A claim acts only once it's settled: every box active in the 45 minutes before it has written a file placed after it, so none of them can still have an earlier claim on the way. A box silent for longer doesn't hold claims up; if it returns with an older claim written offline, that claim can still win, and the box that started work isn't told to yield yet.
+- Sync can lag. A claim acts only once it's settled: every box active in the 45 minutes before it has written a file placed after it, so none of them can still have an earlier claim on the way. Work only one writer's box may run settles at once. A box silent for longer doesn't hold claims up; if it returns with an older claim written offline, that claim can still win, and the box that started work isn't told to yield yet.
 - The bus only grows. Snapshots, signed by both boxes' digests, are the next step.
 - The page reads; it doesn't write yet. Writing goes through Derpy Home, as the dossier does.
 - The demo night is invented, with the team's real members and homes.

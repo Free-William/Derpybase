@@ -22,7 +22,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
-IMAGES = ["studio-snap.gif", "semantic-cost-heat.png", "semantic-bi-roundtrip.png", "tall-table-tower.gif"]
+IMAGES = ["card-snap.png", "card-states.png", "card-export.png", "tall-table-tower.gif"]
 GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
 LEVEL_WORD = {"native": "built in", "extension": "add-on or extra file", "drawn": "drawn by us"}
 

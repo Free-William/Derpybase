@@ -3,8 +3,10 @@
 //
 // ZIP3 is restricted. These checks read it through every path drawn outside the chart engine, in a real browser on the
 // built studio.html and the real draft store, and look for what the small-cell rule must hide: a value of a cell with
-// fewer than 11 members, a clear ZIP3 label, member rows, or a held count that could be attributed to a suppressed cell.
-//  - the Build table (rows = ZIP3): small cells read "suppressed", labels are masked, the total is withheld;
+// fewer than 11 members, member rows, or a held count that could be attributed to a suppressed cell.
+//  - one rule for the Table, the Crosstab and the Map: areas are named alike (the map places them anyway), small cells
+//    are suppressed, and every total that holds a suppressed cell is withheld, the map's "All areas" too;
+//  - the Build table (rows = ZIP3): small cells read "suppressed", the total is withheld;
 //  - a pinned ZIP3 tile, drawn as a table and as a refused chart that falls back to a table;
 //  - the drill behind a ZIP3 cell is refused, and its header masks the label;
 //  - the receipt, the steps and the tile meta under key set plan = ABD at CUT-2025-H1 (one ZIP3 cell, suppressed);
@@ -35,8 +37,8 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
       small(Q){ const out = []; Q.rows.forEach(r => { const pop = Q.pop[r.k] || 0; const valued = Q.meas.some(m => val(Q, m, r.k) != null);
         if ((valued || pop > 0) && pop < 11) Q.meas.forEach(m => { const v = val(Q, m, r.k); if (v != null) out.push(fmt(m, v)); }); }); return out; },
       zips(){ return [...new Set(Object.values(M.member_zip3).filter(z => /^\d{3}$/.test(z)))]; },
-      // texts of table cells (or any elements) that show a small cell's value or a clear ZIP3
-      leaks(els, small){ const zs = __T.zips(); return [...els].map(e => e.textContent.trim()).filter(t => small.some(v => t === v || t.startsWith(v + 'partial') || t.startsWith(v + 'confirmed')) || zs.includes(t)); },
+      // texts of table cells (or any elements) that show a small cell's value
+      leaks(els, small){ return [...els].map(e => e.textContent.trim()).filter(t => small.some(v => t === v || t.startsWith(v + 'partial') || t.startsWith(v + 'confirmed'))); },
       off(fn){ const save = window.supOf; window.supOf = () => null; try { return fn(); } finally { window.supOf = save; } },
       unrestrict(fn){ const save = FB.zip3.sensitivity; FB.zip3.sensitivity = 'internal'; try { return fn(); } finally { FB.zip3.sensitivity = save; } },
       heldCounts(t){ return (String(t).match(/\d+ held chain|⏸ ?\d+ held|Held, not in totals \(\d+|\d+ held chains excluded|×\d+/g) || []); },
@@ -47,10 +49,11 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const bt = await p.evaluate(() => { const Q = __T.ask({rows: ['zip3'], vals: ['paid', 'pmpm']}), small = __T.small(Q);
     const tds = document.querySelectorAll('#res tbody td');
     return {small: small.length, smallCells: Q.rows.filter(r => (Q.pop[r.k] || 0) < 11).length, leaks: __T.leaks(tds, small), sup: document.querySelectorAll('#res td .stsup').length,
-      masked: [...document.querySelectorAll('#res tbody tr:not(.tot):not(.heldrow)')].every(tr => tr.children[0].textContent === '•••'),
+      labels: [...document.querySelectorAll('#res tbody tr:not(.tot):not(.heldrow)')].map(tr => tr.children[0].textContent), want: Q.rows.slice(0, 400).map(r => String(r.kv[0])),
       tot: [...document.querySelectorAll('#res tr.tot td.n')].map(t => t.textContent), drillable: [...document.querySelectorAll('#res td .stsup')].filter(s => s.closest('td').dataset.k).length}; });
   check('Build table: the real store has ZIP3 cells under 11 members for this question', bt.small >= 2 && bt.smallCells >= 2, bt);
-  check('Build table: no small cell\'s value and no clear ZIP3 appears; small cells read "suppressed"', bt.leaks.length === 0 && bt.sup === bt.smallCells * 2 && bt.masked, bt);
+  check('Build table: no small cell\'s value appears; small cells read "suppressed"', bt.leaks.length === 0 && bt.sup === bt.smallCells * 2, bt);
+  check('Build table: areas are named as the Crosstab and the Map name them, in the query\'s order (one rule, no "•••")', bt.labels.join() === bt.want.join() && bt.labels.some(l => /^\d{3}$/.test(l)), bt);
   check('Build table: a suppressed cell carries no drill key', bt.drillable === 0, bt);
   check('Build table: the total is withheld, so the hidden cells can\'t be had by subtraction', bt.tot.length === 2 && bt.tot.every(t => t === 'withheld'), bt);
   const btBad = await p.evaluate(() => __T.off(() => { const Q = __T.ask({rows: ['zip3'], vals: ['paid', 'pmpm']}); const tds = document.querySelectorAll('#res tbody td');
@@ -73,12 +76,23 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     const Q = __T.ask({rows: ['zip3'], vals: ['paid', 'mm_any']}); const small = __T.small(Q); pin('zip3 table'); state.viz = 'bars'; pin('zip3 bars'); switchTab('dash');
     const ts = [...document.querySelectorAll('#tiles .tile')]; const out = ts.map(t => ({leaks: __T.leaks(t.querySelectorAll('td'), small), sup: t.querySelectorAll('td .stsup').length, cfd: t.querySelectorAll('td[data-cfd="zip3"]').length, rows: t.querySelectorAll('tr').length, note: !!t.querySelector('[data-sup-note]')}));
     switchTab('build'); return {out, smallShown: Q.rows.slice(0, 12).filter(r => (Q.pop[r.k] || 0) < 11).length}; });
-  check('tile: a pinned ZIP3 table shows no small cell and no clear ZIP3; small cells read "suppressed"', tile.out[0].rows > 3 && tile.out[0].leaks.length === 0 && tile.out[0].sup === tile.smallShown * 2 && tile.out[0].note && !tile.out[0].cfd, tile);
-  check('tile: a ZIP3 chart tile falls back to the same suppressed, masked table', tile.out[1].rows > 3 && tile.out[1].leaks.length === 0 && tile.out[1].sup === tile.smallShown * 2, tile);
+  check('tile: a pinned ZIP3 table shows no small cell; small cells read "suppressed"; no ZIP3 cross-filters', tile.out[0].rows > 3 && tile.out[0].leaks.length === 0 && tile.out[0].sup === tile.smallShown * 2 && tile.out[0].note && !tile.out[0].cfd, tile);
+  check('tile: a ZIP3 chart tile falls back to the same suppressed table', tile.out[1].rows > 3 && tile.out[1].leaks.length === 0 && tile.out[1].sup === tile.smallShown * 2, tile);
   const tileBad = await p.evaluate(() => { const Q = __T.ask({rows: ['zip3'], vals: ['paid', 'mm_any']}), small = __T.small(Q);
     const run = () => { switchTab('dash'); const t = document.querySelector('#tiles .tile'); const r = __T.leaks(t.querySelectorAll('td'), small); switchTab('build'); return r; };
-    return {values: __T.off(run).filter(t => !/^\d{3}$/.test(t)).length, labels: __T.unrestrict(run).filter(t => /^\d{3}$/.test(t)).length}; });
-  check('known-bad: with suppression off the tile shows small cells, and with ZIP3 unrestricted it shows clear ZIP3s', tileBad.values >= 2 && tileBad.labels >= 3, tileBad);
+    return {values: __T.off(run).length}; });
+  check('known-bad: with suppression off the tile shows small cells', tileBad.values >= 2, tileBad);
+
+  // 3b. one rule across the Table, the Crosstab and the Map: with a suppressed area, every total is withheld
+  const one = await p.evaluate(() => { const Q = __T.ask({rows: ['zip3'], vals: ['mm_any']}); const tbl = (document.querySelector('#res tr.tot td.n') || {}).textContent;
+    state.viz = 'crosstab'; renderBuild(); const X = window.__lastViz.xt, xg = X.get(X.grand, X.colE.find(c => c.kind === 'grand') || X.colE[0], 'mm_any');
+    state.viz = 'map'; renderBuild(); const side = document.querySelector('#vizbox').textContent.replace(/\s+/g, ' '), mt = window.__lastViz.marks.find(k => /^All areas/.test(k.lines[0]));
+    const shown = window.__lastViz.frame.cells.filter(c => DViz.hasVal(c.st.mm_any)).reduce((a, c) => a + c.v.mm_any, 0);
+    return {tbl, xt: xg.st, map: (side.match(/All areas.{0,30}/) || [''])[0], mapTotal: mt ? mt.lines[0] : null, shown, all: Q.sums.mm_any.__tot}; });
+  check('one rule: the Table, the Crosstab and the Map all withhold the ZIP3 total', one.tbl === 'withheld' && one.xt === 'refused' && /All areas\s*withheld/.test(one.map) && one.mapTotal === null, one);
+  const oneBad = await p.evaluate(() => { const save = DViz.suppress; DViz.suppress = (F, o) => save(F, Object.assign({}, o, {complementary: true}));
+    try { __T.ask({rows: ['zip3'], vals: ['mm_any'], viz: 'map'}); const mt = window.__lastViz.marks.find(k => /^All areas/.test(k.lines[0])); return {mapTotal: mt ? mt.lines[0] : null}; } finally { DViz.suppress = save; } });
+  check('known-bad: under the old map rule (complementary suppression) the map prints a total, and total minus the visible areas gives the hidden block', /All areas · .*: [\d,]+$/.test(oneBad.mapTotal || ''), oneBad);
 
   // 4. held counts: receipt, steps, tile meta, the table's held row and footer, under plan = ABD at CUT-2025-H1
   const ABD = {rows: ['zip3'], vals: ['paid'], keyset: [{op: 'AND', attr: 'plan', value: 'ABD'}]};

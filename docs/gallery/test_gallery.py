@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_gallery as g
 
 ROWS = g.load()
-FRONT, PAGE = g.read(g.FRONT), g.read(g.PAGE)
+FRONT, PAGES = g.read(g.FRONT), g.read_pages()
+PAGE, ALL = PAGES['README.md'], '\n'.join(PAGES.values())
 
 
 class Rows(unittest.TestCase):
@@ -33,11 +34,11 @@ class Rows(unittest.TestCase):
     def test_in_review_rows_say_so_on_both_pages(self):
         for r in (r for r in ROWS if g.pr_of(r)):
             self.assertIn(f'{r["title"]} (in review, PR {g.pr_of(r)})'.replace("'", "'"), g.readme_block(ROWS).replace('&quot;', '"'))
-            self.assertIn(g.esc(f'{r["area"]}, preview'), PAGE)
-            self.assertIn(f'**In review, [PR {g.pr_of(r)}]', PAGE)
+            self.assertIn(f'(in review, <a href="{g.REPO}/pull/{g.pr_of(r)}">PR {g.pr_of(r)}</a>)', PAGE)
+            self.assertIn(f'**In review, [PR {g.pr_of(r)}]', PAGES[g.AREA_FILE[r['area']]])
         # known-bad: the same row marked on master gets no note
         r = copy.deepcopy(next(r for r in ROWS if g.pr_of(r))); r['status'] = 'on master'
-        self.assertNotIn('**In review', g.gallery_page([r]))
+        self.assertNotIn('**In review', ''.join(g.area_pages([r]).values())); self.assertNotIn('in review', g.gallery_page([r]))
 
 
 class Files(unittest.TestCase):
@@ -65,7 +66,7 @@ class Files(unittest.TestCase):
 
     def test_read_next_targets_exist(self):
         self.assertEqual(g.check_read_next(ROWS), [])
-        bad = copy.deepcopy(ROWS[:2])
+        bad = copy.deepcopy([r for r in ROWS if not r['read_next'].startswith('http')][:2])
         bad[0]['read_next'] = 'docs/no-such-doc.md'
         bad[1]['read_next'] = bad[1]['read_next'].split('#')[0] + '#no-such-heading'
         probs = ' | '.join(g.check_read_next(bad))
@@ -75,14 +76,18 @@ class Files(unittest.TestCase):
 
 class Links(unittest.TestCase):
     def test_every_readme_thumbnail_lands_on_a_gallery_heading(self):
-        self.assertEqual(g.check_links(FRONT, PAGE), [])
+        self.assertEqual(g.check_links(FRONT, PAGES), [])
         block = FRONT[FRONT.index(g.START):FRONT.index(g.END)]
-        self.assertEqual(block.count('href="docs/gallery/README.md#'), len(g.front_rows(ROWS)))
+        self.assertEqual(len(__import__('re').findall(r'href="docs/gallery/[\w-]+\.md#', block)), len(g.front_rows(ROWS)))
+        self.assertIn('href="docs/gallery/README.md">Browse the whole gallery', block)
 
     def test_a_broken_anchor_is_caught(self):
         r = ROWS[0]
-        page = PAGE.replace(f'### {r["title"]}\n', '### Renamed heading\n', 1)
-        self.assertTrue(any(g.slug(r['title']) in p for p in g.check_links(FRONT, page)))
+        f = g.AREA_FILE[r['area']]
+        broken = dict(PAGES, **{f: PAGES[f].replace(f'## {r["title"]}\n', '## Renamed heading\n', 1)})
+        probs = g.check_links(FRONT, broken)
+        self.assertTrue(any(p.startswith('README links') and g.slug(r['title']) in p for p in probs))   # the front page's grid
+        self.assertTrue(any(p.startswith('README.md links') and g.slug(r['title']) in p for p in probs))  # the gallery index
 
     def test_anchor_rules_match_github(self):
         self.assertEqual(g.slug('Tableau T1b: your data source, improved'), 'tableau-t1b-your-data-source-improved')
@@ -92,27 +97,21 @@ class Links(unittest.TestCase):
 
 class Fresh(unittest.TestCase):
     def test_pages_are_up_to_date_with_the_csv(self):
-        self.assertEqual(g.check_fresh(ROWS, FRONT, PAGE), [])
+        self.assertEqual(g.check_fresh(ROWS, FRONT, PAGES), [])
         self.assertEqual(g.splice(FRONT, g.readme_block(ROWS)), FRONT)  # rebuilding changes nothing
 
     def test_a_stale_block_or_page_is_caught(self):
         edited = copy.deepcopy(ROWS); edited[0]['title'] = 'Something else'
-        probs = ' | '.join(g.check_fresh(edited, FRONT, PAGE))
+        probs = ' | '.join(g.check_fresh(edited, FRONT, PAGES))
         self.assertIn('README gallery block is out of date', probs)
         self.assertIn('docs/gallery/README.md is out of date', probs)
-        self.assertIn('no <!-- gallery:start -->', ' '.join(g.check_fresh(ROWS, 'no markers here', PAGE)))
+        self.assertIn(f'docs/gallery/{g.AREA_FILE[edited[0]["area"]]} is out of date', probs)
+        self.assertIn('no <!-- gallery:start -->', ' '.join(g.check_fresh(ROWS, 'no markers here', PAGES)))
 
-    def test_gallery_page_grid_is_even(self):
-        def even(block):
-            rows = block.split('<tr>')[1:]
-            sized = block.count(f'width="{g.SHOW_W}" height="{g.SHOW_W * g.TH // g.TW}"')
-            return bool(rows) and all(r.count('<td') == g.PER_ROW for r in rows) and sized == block.count('<img')
-        grid = lambda rows: g.grid(rows, lambda r: '#x', g.thumb_rel)
-        self.assertTrue(even(grid(ROWS)))
-        self.assertTrue(even(grid(ROWS[:5])))  # a short last row is padded
-        # known-bad: a last row left short, and a thumbnail at its own size
-        self.assertFalse(even(grid(ROWS[:5]).replace(f'<td width="{100 // g.PER_ROW}%"></td>', '')))
-        self.assertFalse(even(grid(ROWS).replace(f'width="{g.SHOW_W}" height', 'width="200" height', 1)))
+    def test_the_index_and_the_area_pages_hold_every_feature(self):
+        self.assertEqual(PAGE.count('<tr><td'), len(ROWS))                     # one index row per feature
+        self.assertEqual(sum(t.count('\n## ') for f, t in PAGES.items() if f != 'README.md'), len(ROWS))
+        self.assertNotIn('docs/images/', PAGE.replace('../images/', 'docs/images/'))   # the index shows thumbnails only
 
 
 class FrontPage(unittest.TestCase):
@@ -130,7 +129,7 @@ class FrontPage(unittest.TestCase):
         self.assertLessEqual(len(shown), g.README_MAX)
         self.assertEqual(g.check_front_fits(many), [])
         self.assertIn(f'The best {len(shown)} of {len(many)}', g.readme_block(many))
-        self.assertEqual(g.gallery_page(ROWS).count('\n### '), len(ROWS))   # the gallery page keeps every one
+        self.assertEqual(g.gallery_page(ROWS).count('<tr><td'), len(ROWS))   # the gallery keeps every one
 
     def test_a_grid_too_tall_is_caught(self):
         old = g.README_MAX

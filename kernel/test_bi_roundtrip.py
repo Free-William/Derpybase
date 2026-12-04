@@ -267,7 +267,7 @@ class NativeFindings(unittest.TestCase):
 
     def test_ratio_divides_as_double(self):
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
-        self.assertIn("DIVIDE(CONVERT([Paid amount (settled)], DOUBLE), CONVERT([Member months (any day)], DOUBLE))", tmdl)
+        self.assertIn("DIVIDE(CONVERT([Paid amount (settled)] + 0, DOUBLE), CONVERT([Member months (any day)], DOUBLE))", tmdl)
         self.assertIn("dataType: decimal", tmdl)   # money itself stays exact (Codex 989)
         self.assertEqual(b.dax_to_formula(self.ir, "DIVIDE(CONVERT([Paid amount (settled)], DOUBLE), CONVERT([Member months (any day)], DOUBLE))")[0],
                          "ratio([paid], [mm_any])")
@@ -280,11 +280,11 @@ class NativeFindings(unittest.TestCase):
         self.assertEqual({g: v["state"] for g, v in got.items()}, {2024: "partial", 2025: "partial"})   # BEAST-Claude 434 #4
 
     def test_unplaced_grain_reads_unknown(self):
-        self.assertEqual(b.unplaced_dims(self.ir, _m(self.ir, "paid")), ["Member", "Provider"])
+        self.assertEqual(b.unplaced_dims(self.ir, _m(self.ir, "paid")), ["Age band", "Member", "Plan", "Provider"])
         got = b.evaluate(self.ir, "paid", "Provider.provider")
         self.assertEqual({v["state"] for v in got.values()}, {"unknown"})   # NW-4: never "confirmed"
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
-        self.assertIn("VAR u = ISFILTERED('Member') || ISFILTERED('Provider')", tmdl)
+        self.assertIn("VAR u = ISFILTERED('Age band') || ISFILTERED('Member') || ISFILTERED('Plan') || ISFILTERED('Provider')", tmdl)
         self.assertIn('h > 0 && u, "unknown"', tmdl)
         self.assertEqual(b.unplaced_dims(self.fx, _m(self.fx, "approved_cost")), [])   # the fixture's holds cover its only dimension
 
@@ -307,7 +307,8 @@ class NativeFindings(unittest.TestCase):
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
         self.assertIn("measure 'PMPM (paid per member per month)' = IF(ISFILTERED('Claim') || ISFILTERED('Member month') || ISFILTERED('Provider'), BLANK(), DIVIDE(", tmdl)
         self.assertIn('r, "refused: its numerator and denominator are on different facts', tmdl)
-        self.assertIn("CALCULATE([Member months (any day)], REMOVEFILTERS('Claim'), REMOVEFILTERS('Provider'))", tmdl)
+        self.assertIn("CALCULATE([Member months (any day)], REMOVEFILTERS('Claim'[Claim chain], ", tmdl)
+        self.assertIn("), REMOVEFILTERS('Provider'))", tmdl)
         self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm", "Provider.specialty").values()}, {"refused"})
         self.assertEqual({v["state"] for v in b.evaluate(self.ir, "per_1000", "Claim.bill_kind").values()}, {"refused"})
         overall = b.evaluate(self.ir, "pmpm")["(all)"]["value"]
@@ -417,6 +418,115 @@ class NativeFindings(unittest.TestCase):
         back = b.import_tableau(flagged)
         self.assertEqual(sorted(t["name"] for t in back["tables"]), ["Region", "Repair cost"])
         self.assertEqual(len(back["relationships"]), 1)
+
+
+class LaunchReview(unittest.TestCase):
+    """The senior BI practitioner's launch-eve review (2026-12-04): each finding fails on the export before the fix."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ir = b.ir_from_studio(studio_model())
+        cls.tmdl = "\n".join(b.tmdl_files(cls.ir).values())
+
+    @staticmethod
+    def expanded_clears(ir, dax):
+        """Tables whose filters a REMOVEFILTERS(<table>) in this DAX clears through the expanded table: the table
+        itself plus everything it reaches along active many-to-one relationships."""
+        out = set()
+        for tn in re.findall(r"REMOVEFILTERS\('((?:[^']|'')+)'\)", dax):
+            out |= b._reach(ir, {tn.replace("''", "'")})
+        return out
+
+    def test_contribution_denominator_keeps_payer_and_period(self):
+        """Finding 1: REMOVEFILTERS('Claim') cleared the expanded Claim table, Payer and Calendar with it, so
+        Heronwood's contribution read $306,190 / 2,646 member months instead of / 827."""
+        dax = b.measure_dax(self.ir, _m(self.ir, "pmpm_allmm"))
+        self.assertNotIn("REMOVEFILTERS('Claim')", dax)
+        self.assertEqual(self.expanded_clears(self.ir, dax) & {"Payer", "Calendar", "Member", "Plan", "Age band"}, set())
+        old = dax.replace(dax[dax.index("REMOVEFILTERS('Claim'["):dax.index("), REMOVEFILTERS('Provider')") + 1], "REMOVEFILTERS('Claim')")
+        self.assertIn("Payer", self.expanded_clears(self.ir, old))   # known-bad: the old denominator clears payer
+        self.assertIn("Calendar", self.expanded_clears(self.ir, old))
+        w = {c["measure"]: c["results"] for c in b.witness(self.ir, [("pmpm_allmm", "Payer.payer"), ("pmpm", "Payer.payer")])["checks"]}
+        self.assertAlmostEqual(w["pmpm_allmm"]["HW"]["value"], w["pmpm"]["HW"]["value"], places=9)
+        mm_hw = sum(r["mm_any_v"] or 0 for r in b.table(self.ir, "Member month")["rows"] if r["payer"] == "HW")
+        mm_all = sum(r["mm_any_v"] or 0 for r in b.table(self.ir, "Member month")["rows"])
+        paid_hw = sum(r["paid_v"] or 0 for r in b.table(self.ir, "Claim")["rows"] if r["payer"] == "HW")
+        self.assertAlmostEqual(w["pmpm_allmm"]["HW"]["value"], paid_hw / mm_hw, places=6)
+        self.assertNotAlmostEqual(w["pmpm_allmm"]["HW"]["value"], paid_hw / mm_all, places=2)   # the value the review saw
+
+    def test_pmpm_splits_by_plan_and_age_band(self):
+        """Finding 2: Plan and Age band lived on 'Member month', so the chasm guard blanked PMPM by them although
+        Studio computes it. They are conformed now: claims relate by the plan and age band on the service date."""
+        g = b.chasm_tables(self.ir, _m(self.ir, "pmpm"))
+        self.assertNotIn("Plan", g)
+        self.assertNotIn("Age band", g)
+        self.assertIn("Member month", g)   # dual status still lives on member months only: refused, as in Studio
+        rows_mm, rows_c = b.table(self.ir, "Member month")["rows"], b.table(self.ir, "Claim")["rows"]
+        for by, kmm, kc in (("Plan.plan", "plan", "plan_on_svc"), ("Age band.age_band", "age_band", "age_band_on_svc")):
+            got = b.evaluate(self.ir, "pmpm", by)
+            self.assertNotIn("refused", {v["state"] for v in got.values()})
+            for g_, v in got.items():
+                mm = sum(r["mm_any_v"] or 0 for r in rows_mm if r[kmm] == g_)
+                paid = sum(r["paid_v"] or 0 for r in rows_c if r[kc] == g_)
+                self.assertEqual(v["value"], paid / mm if mm else None, (by, g_))
+        self.assertNotIn("ISFILTERED('Plan')", b.measure_dax(self.ir, _m(self.ir, "pmpm")))
+        self.assertIn("Member month.plan -> Plan.plan", [i["item"] for i in b.receipt(self.ir, "powerbi")["items"]])
+        # known-bad: the old shape (plan as a column of Member month) is guarded, so PMPM by Plan is BLANK
+        old = json.loads(json.dumps(self.ir))
+        old["relationships"] = [r for r in old["relationships"] if r["to_table"] not in ("Plan", "Age band")]
+        old["tables"] = [t for t in old["tables"] if t["name"] not in ("Plan", "Age band")]
+        b.column(b.table(old, "Member month"), "plan")["hidden"] = False
+        self.assertEqual({v["state"] for v in b.evaluate(old, "pmpm", "Member month.plan").values()}, {"refused"})
+
+    def test_enrolled_with_no_claims_is_a_real_zero(self):
+        """Finding 7: a member month with no claim is PMPM 0, not 'no eligible result'; no denominator stays blank."""
+        got = b.evaluate(self.ir, "pmpm", "Member.member_key")
+        with_mm = {r["member_key"] for r in b.table(self.ir, "Member month")["rows"] if r["mm_any_v"]}
+        with_claims = {r["member_key"] for r in b.table(self.ir, "Claim")["rows"]}
+        zero = sorted(with_mm - with_claims)
+        self.assertTrue(zero)
+        self.assertEqual({got[k]["value"] for k in zero}, {0})
+        no_mm = [k for k, v in got.items() if k not in with_mm]
+        self.assertTrue(all(got[k]["value"] is None for k in no_mm))
+        self.assertIn("CONVERT([Paid amount (settled)] + 0, DOUBLE)", self.tmdl)   # DAX: BLANK + 0 = 0; DIVIDE(0, BLANK) = BLANK
+        self.assertIn("([Claims (settled)] + 0) * 12000", self.tmdl)
+        self.assertEqual(b.dax_to_formula(self.ir, b.measure_dax(self.ir, _m(self.ir, "pmpm"))), ("ratio([paid], [mm_any])", "recognized"))
+
+    def test_calendar_is_a_marked_date_table(self):
+        """Finding 8: Month was a string and nothing was marked, so YTD, SPLY and rolling 12 couldn't work."""
+        cal = self.tmdl[self.tmdl.index("table Calendar"):]
+        cal = cal[:cal.index("\n\tpartition")]
+        self.assertIn("\tdataCategory: Time", cal)
+        blk = cal[cal.index("column 'Month start'"):]
+        blk = blk[:blk.index("sourceColumn")]
+        self.assertIn("dataType: dateTime", blk)
+        self.assertIn("isKey", blk)
+        bim = next(t for t in b.to_bim(self.ir)["model"]["tables"] if t["name"] == "Calendar")
+        self.assertEqual(bim.get("dataCategory"), "Time")
+        self.assertTrue(next(c for c in bim["columns"] if c["name"] == "Month start").get("isKey"))
+        rows = b.table(self.ir, "Calendar")["rows"]
+        self.assertTrue(all(r["date"] == r["month"] + "-01" for r in rows))
+        self.assertEqual(len({r["date"] for r in rows}), len(rows))   # a key: one row per date
+        self.assertIn("date", [c.get("datatype") for c in b.table(b.tableau_split(self.ir)[0], "Calendar")["columns"]])   # Tableau too
+        # known-bad: the export before the fix has no date-typed column in Calendar
+        self.assertNotIn("date", [c["datatype"] for c in b.table(self.ir, "Calendar")["columns"] if c["name"] != "date"])
+
+    def test_tableau_receipt_names_the_t1c_module(self):
+        """Finding 10: no ratio across facts is in the plain Tableau export; the receipt says it needs T1c."""
+        tab = {i["item"]: i for i in b.receipt(self.ir, "tableau")["items"]}
+        for cap in ("PMPM (paid per member per month)", "PMPM contribution (all-member denominator)"):
+            self.assertEqual(tab["Claim.[%s]" % cap]["status"], "blocked")
+            self.assertIn("T1c module (modules/bi-blend", tab["Claim.[%s]" % cap]["why"])
+        for part in b.tableau_split(self.ir):
+            self.assertNotIn("pmpm", [m["name"] for t in part["tables"] for m in t.get("measures", [])])
+
+    def test_witness_says_which_export_was_opened(self):
+        """Finding 11: 'Not yet compared against a real tool' was stale; it names the export opened and what came after."""
+        note = b.witness(self.ir, [("paid", "Payer.payer")])["note"]
+        self.assertNotIn("Not yet compared", note)
+        self.assertIn(b.OPENED_EXPORT, note)
+        self.assertIn("Habitat 449", note)
+        self.assertIn("kernel tests only", note)
 
 
 def _m(ir, name):

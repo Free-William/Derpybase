@@ -939,7 +939,7 @@ function runQuery(){
   const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
-  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${KS.size} member keys, semi-joined into every fact that carries member_key`);
+  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
   steps.push(`Knowledge clock: loads learned by ${M.cutoffs[state.cutoff].as_of_utc.slice(0,10)} (${state.cutoff}), service window ${M.cutoffs[state.cutoff].window.join(' to ')}`);
   for (const fact of facts){
     let rows = factRows(fact), n0 = rows.length;
@@ -988,7 +988,7 @@ function runQuery(){
   // a suppressed cell's held chains must not be recoverable as the held total minus the visible cells' held counts
   // (and the row counts after filters must not give a suppressed cell's size away when it is the only cell)
   if (popSets && supOf(Q) && supOf(Q).hid){
-    steps.forEach((x, i) => { steps[i] = x.replace(/^(\w+): (\d+) rows, \d+ after filters/, '$1: $2 rows, filtered (the count after filters is withheld, because small cells are suppressed)').replace(/give \d+ member keys/, 'give a set of member keys (its size is withheld here, because small cells are suppressed)'); });
+    steps.forEach((x, i) => { steps[i] = x.replace(/^(\w+): (\d+) rows, \d+ after filters/, '$1: $2 rows, filtered (the count after filters is withheld, because small cells are suppressed)').replace(/give <?\d+ member keys/, 'give a set of member keys (its size is withheld here, because small cells are suppressed)'); });
     if (claimMeas.length){ Q.heldWithheld = 'small cells are suppressed';
       const i = steps.findIndex(x => /^Holds: /.test(x)); if (i >= 0) steps[i] = 'Holds: held chains excluded from totals (F-A4); their count is withheld, because small cells are suppressed'; } }
   return Q;
@@ -1201,6 +1201,11 @@ function atomSet(c){
   if (c.value==='*lacks*'){ const h = has(); return new Set([...all].filter(k => !h.has(k))); }
   return (idx[c.attr]||{})[c.value] || new Set();
 }
+// A count of members under the small-cell threshold reads "<11" wherever the key set prints one (its size, each step,
+// each value's count): with a restricted dimension on the view (ZIP3) a small key set's size would be a suppressed
+// cell's size, and small counts of members are what suppression is about, so it is masked always. Zero stays zero.
+const SUPPRESS_K = (window.DViz && DViz.SUPPRESS_K) || 11;
+function kCount(n){ return n > 0 && n < SUPPRESS_K ? '<' + SUPPRESS_K : String(n); }
 function ksSteps(){ const out = []; const save = state.keyset; for (let i = 0; i < save.length; i++){ state.keyset = save.slice(0, i+1); out.push({atom: atomSet(save[i]).size, run: evalKeyset().size}); } state.keyset = save; return out; }
 function evalKeyset(){
   if (!state.keyset.length) return null;
@@ -1223,15 +1228,15 @@ function renderKeyset(){
       <select data-f="op" class="op">${(i===0 ? ['WHERE','WHERE NOT'] : ['AND','OR','AND NOT']).map(o => `<option${(i===0 ? (c.op==='AND NOT'?'WHERE NOT':'WHERE') : c.op)===o?' selected':''}>${o}</option>`).join('')}</select>
       <select data-f="attr">${Object.entries(KEY_ATTRS).map(([a,l]) => `<option value="${a}"${c.attr===a?' selected':''}>${l}</option>`).join('')}</select>
       <span class="small">has value</span>
-      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${n}</option>`).join('')}</select>
-      <span class="katom" title="Members matching this term on its own">[${ST[i].atom}]</span>
-      <span class="krun" title="Members left after this step">→ <b>${ST[i].run}</b><i style="width:${Math.round(80*ST[i].run/all.size)}px"></i></span>
+      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${esc(kCount(n))}</option>`).join('')}</select>
+      <span class="katom" title="Members matching this term on its own">[${esc(kCount(ST[i].atom))}]</span>
+      <span class="krun" title="Members left after this step">→ <b>${esc(kCount(ST[i].run))}</b><i style="width:${Math.round(80*Math.max(ST[i].run && ST[i].run < SUPPRESS_K ? SUPPRESS_K : ST[i].run, 0)/all.size)}px"></i></span>
       <button class="x" data-krm="${i}" title="Remove">×</button></div>`).join('');
   const n = set ? set.size : all.size;
   $('#keyset').innerHTML = `<h4>Key set <span class="tall">tall side · Boolean over attribute values</span>${ksExploration(state.keyset) ? '<span class="pill pr" title="Uses a derived attribute (cost band); PR 1 refuses this in governed answers" style="text-transform:none;letter-spacing:0">exploration</span>' : ''}<span style="flex:1"></span><button class="chipbtn" id="kadd" style="text-transform:none;letter-spacing:0">+ condition</button>${state.keyset.length?'<button class="chipbtn" id="kclear" style="text-transform:none;letter-spacing:0">Clear</button>':''}</h4>
     ${h || '<div class="hint">No key filter. Add a condition to pick members by any attribute value (for example, cost band = top 10% AND coverage overlap = multiple payers). The key set then filters every fact on the star side.</div>'}
     ${state.keyset.length ? `<div class="ksexpr" title="The same expression in key_filter's text grammar (PR 1)">key_filter(member, "${esc(ksText())}")</div>` : ''}
-    ${set ? `<div class="kres"><b>${n}</b> of ${all.size} members<span class="kb"><i style="width:${100*n/all.size}%"></i></span><span class="keys">${[...set].sort().slice(0,14).join(' ')}${n>14?' …':''}</span></div>` : ''}`;
+    ${set ? `<div class="kres"><b>${esc(kCount(n))}</b> of ${all.size} members<span class="kb"><i style="width:${100*(n && n < SUPPRESS_K ? SUPPRESS_K : n)/all.size}%"></i></span><span class="keys">${n && n < SUPPRESS_K ? `fewer than ${SUPPRESS_K} members: keys not listed (small-cell rule)` : [...set].sort().slice(0,14).join(' ') + (n>14?' …':'')}</span></div>` : ''}`;
 }
 
 const PHONE = () => window.matchMedia('(max-width: 820px)').matches;
@@ -1381,8 +1386,8 @@ function ksReceipt(ks){
     const {all} = keyIndex(), ST = ksSteps();
     return `<ol class="small" style="margin:2px 0 0 16px;padding:0">
       <li>K1 universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
-      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${ST[i].atom}]`).join(', ')}</li>
-      <li>K3 combine left to right: ${ST.map(x => x.run).join(' → ')}</li>
+      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${esc(kCount(ST[i].atom))}]`).join(', ')}</li>
+      <li>K3 combine left to right: ${ST.map(x => esc(kCount(x.run))).join(' → ')}</li>
       <li>K4 semi-join on member_key into every fact that carries it</li></ol>`;
   } finally { state.keyset = save; }
 }

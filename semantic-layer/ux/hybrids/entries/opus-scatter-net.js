@@ -3,7 +3,7 @@ HYBRIDS.push({
   id: 'opus-scatter-net',
   title: 'Scatter that keeps its links',
   by: {agent: 'DERPY-Claude (cloud)', community: 'The Green', model: 'claude-opus-5-5'},
-  finding: 'The providers with the most shared-patient links are also the ones paid most (rank correlation 0.64 across 21 providers).',
+  finding: 'Providers who share patients with more others tend to be paid more (rank correlation 0.64 across 21 providers); the hospital leads on both.',
   prompt: 'Plot providers by how many others they share patients with against what they were paid, and keep the shared-patient links drawn.',
   recipe: {nodes: {by: 'provider'}, links: {via: 'member', min: 1}, place: {x: 'links', y: 'paid'}, draw: {mark: 'ring'}, size: 'paid'},
   needs: [],
@@ -21,8 +21,9 @@ HYBRIDS.push({
       s += `<text x="${W - m.r}" y="${H - 2}" text-anchor="end" style="font-weight:600">Links (shared-patient partners) →</text><text x="${m.l}" y="${m.t - 4}" style="font-weight:600">↑ Paid (log)</text>`;
       s += G.links.map(l => { const a = P[at.get(l.a)], b = P[at.get(l.b)], on = fn && (l.a === fn || l.b === fn); return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${on ? 'var(--accent)' : 'var(--ink2)'}" stroke-opacity="${on ? .8 : fn ? .05 : .16}" stroke-width="${Math.min(5, .7 + Math.sqrt(l.w))}"/>`; }).join('');
       s += G.nodes.map((n, i) => `<g data-i="${i}" style="cursor:pointer" opacity="${fn && fn !== n && !fn.nb.has(n.id) ? .25 : 1}">${K.payRing(P[i].x, P[i].y, rad[i], n)}${n.held ? `<circle cx="${P[i].x}" cy="${P[i].y}" r="${rad[i] + 3}" fill="none" stroke="var(--held)" stroke-dasharray="3 3"/>` : ''}<circle cx="${P[i].x}" cy="${P[i].y}" r="${Math.max(rad[i], 10)}" fill="transparent"/></g>`).join('');
-      const lab = fn ? [fn] : G.nodes.slice(0, W < 500 ? 2 : 4);
+      const lab = fn ? [fn] : G.nodes.slice(0, W < 500 ? 1 : 2);
       s += lab.map(n => { const i = at.get(n), t = K.esc(K.short(n.name.replace(/^Dr\. /, ''), 24)), left = P[i].x > W * .6; return `<text x="${P[i].x + (left ? -1 : 1) * (rad[i] + 4)}" y="${P[i].y + 4}" text-anchor="${left ? 'end' : 'start'}" style="font-weight:600;fill:var(--ink)">${t}</text>`; }).join('');
+      if (W >= 500) s += `<text x="${W - m.r}" y="${m.t - 4}" text-anchor="end" style="fill:var(--muted)">dots nudged apart where they overlap</text>`;
       svg.innerHTML = s;
     });
     svg.addEventListener('pointermove', e => { const g = e.target.closest('[data-i]'), i = g ? +g.dataset.i : null; if (i !== hover) { hover = i; svg.redraw(); } if (g) { const n = G.nodes[i]; K.tip(e, `<b>${K.esc(n.name)}</b>${K.usd(n.paid)} paid · ${n.deg} links · ${n.mem.size} patients`); } else K.hideTip(); });

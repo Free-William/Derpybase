@@ -8,10 +8,10 @@ HYBRIDS.push({
   recipe: {
     nodes: {by: 'provider'},
     links: {via: 'member', min: 1},
-    place: 'forces',
+    place: {x: 'forces', y: 'forces'},
     draw: {mark: 'ring'},
     size: 'paid',
-    with: [{chart: 'bars', by: 'month', of: 'paid', join: 'filter'}],
+    with: [{chart: 'bars', by: 'month', of: 'paid', join: 'remove'}],
   },
   needs: [
     'knock-out toggle: a click removes a node from every other view and recomputes them',
@@ -54,7 +54,10 @@ HYBRIDS.push({
 
     const svg = K.stage(el, (svg, W, H) => {
       const {rad, P} = layout(W, H), st = state(), netB = Math.round(H * .6), m = {l: 44, r: 14};
-      const base = H - 22, barTop = netB + 50, bw = (W - m.l - m.r) / NM;
+      const leg = [0, 1, 2].map(p => ({t: K.payName(p), p})).concat([{t: 'Removed', k: 'rm'}, {t: 'Has held chains', k: 'held'}]);
+      let lx = m.l, ly = netB + 26, rows = 1;
+      leg.forEach(it => { const w = 22 + it.t.length * 6.3 + 12; if (lx + w > W - m.r && lx > m.l) { lx = m.l; ly += 16; rows++; } it.x = lx; it.y = ly; lx += w; });
+      const base = H - 22, barTop = netB + 34 + rows * 16, bw = (W - m.l - m.r) / NM;
       const Y = K.numScale(allMon, base, barTop + 14, 0);
       const fn = hover != null ? G.nodes[hover] : null, pct = TOTAL ? (TOTAL - st.paid) / TOTAL * 100 : 0;
       const hubOut = S.has(hub.id);
@@ -91,12 +94,12 @@ HYBRIDS.push({
 
       // monthly paid: kept stacked by payer, the removed share as a dashed ghost on top
       s += `<text x="${m.l}" y="${netB + 16}" style="font-weight:600;fill:var(--ink)">Paid by month</text>`;
-      let lx = m.l;
-      [0, 1, 2].forEach(p => {
-        s += `<rect x="${lx}" y="${netB + 26}" width="10" height="10" rx="2" fill="${K.payCol(p)}"/><text x="${lx + 14}" y="${netB + 35}">${K.payName(p)}</text>`;
-        lx += 80;
+      leg.forEach(it => {
+        s += it.k === 'held' ? `<circle cx="${it.x + 5}" cy="${it.y + 5}" r="5" fill="none" stroke="var(--held)" stroke-dasharray="3 2"/>`
+          : it.k === 'rm' ? `<rect x="${it.x}" y="${it.y}" width="10" height="10" rx="2" fill="none" stroke="var(--muted)" stroke-dasharray="2 2"/>`
+          : `<rect x="${it.x}" y="${it.y}" width="10" height="10" rx="2" fill="${K.payCol(it.p)}"/>`;
+        s += `<text x="${it.x + 14}" y="${it.y + 9}">${it.t}</text>`;
       });
-      s += `<rect x="${lx}" y="${netB + 26}" width="10" height="10" rx="2" fill="none" stroke="var(--muted)" stroke-dasharray="2 2"/><text x="${lx + 14}" y="${netB + 35}">Removed</text>`;
       s += Y.ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y.f(v)}" y2="${Y.f(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${m.l - 6}" y="${Y.f(v) + 4}" text-anchor="end">${K.usd(v)}</text>`).join('');
       for (let i = 0; i < NM; i++) {
         const x = m.l + i * bw + bw * .18, w = bw * .64;
@@ -104,7 +107,7 @@ HYBRIDS.push({
         for (let p = 0; p < 3; p++) { const v = st.py[i][p]; if (!v) continue; const h = base - Y.f(v); yb -= h; s += `<rect x="${x}" y="${yb}" width="${w}" height="${h}" fill="${K.payCol(p)}"/>`; }
         if (allMon[i] - st.mon[i] > 0) s += `<rect x="${x}" y="${Y.f(allMon[i])}" width="${w}" height="${yb - Y.f(allMon[i])}" fill="none" stroke="var(--muted)" stroke-dasharray="2 2"/>`;
         s += `<rect data-m="${i}" x="${m.l + i * bw}" y="${barTop}" width="${bw}" height="${base - barTop + 22}" fill="transparent"/>`;
-        if (i % 3 === 0) s += `<text x="${x}" y="${H - 6}">${K.mLab(i).replace(' 20', " '")}</text>`;
+        if (i % (bw * 3 < 56 ? 6 : 3) === 0) s += `<text x="${x}" y="${H - 6}">${K.mLab(i).replace(' 20', " '")}</text>`;
       }
       const pk = allMon.indexOf(Math.max(...allMon));
       s += `<text x="${m.l + pk * bw + bw / 2}" y="${Y.f(allMon[pk]) - 5}" text-anchor="middle" style="fill:var(--ink)">${K.usd(allMon[pk])}</text>`;

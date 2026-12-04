@@ -24,7 +24,8 @@ a{color:var(--accent)}
 img,video{max-width:100%;display:block}
 .band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-nav.top{display:flex;align-items:center;gap:18px;padding:14px max(5vw,16px);background:var(--band);color:var(--bandink);flex-wrap:wrap}
+nav.top{padding:14px max(5vw,16px);background:var(--band);color:var(--bandink)}
+nav.top .wrap{display:flex;align-items:center;gap:18px}
 nav.top b{font-weight:700;letter-spacing:.2px}
 nav.top .sp{flex:1}
 nav.top a{color:#c9c9d6;text-decoration:none;font-size:15px}
@@ -34,6 +35,7 @@ nav.top a:hover{color:#fff}
 h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
 .hero p.lede{font-size:clamp(17px,1.5vw,19px);color:#c9c9d6;margin:0 0 18px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
+.codelink{margin:12px 0 0;font-size:15px}.codelink a{color:#c9c9d6}.codelink a:hover{color:#fff}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:16px}
 .btn.primary{background:#4b3fd1;color:#fff}
 .btn.primary:hover{background:#5a4fe0}
@@ -47,7 +49,7 @@ h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
 .lead2{font-size:18px;color:var(--ink2);max-width:62ch;margin:0 0 28px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.5vw,32px)}
 .three figure{margin:0}
-.three img{border:1px solid var(--line);border-radius:10px;aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%;background:var(--soft)}
+.three img{border:1px solid var(--line);border-radius:10px;aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%;background:var(--soft);margin-bottom:16px}
 .three p{margin:6px 0 0;color:var(--ink2)}
 .soft{background:var(--soft)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
@@ -57,7 +59,7 @@ th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);verti
 th{font-weight:600;background:var(--soft);position:sticky;top:0}
 td.lv{white-space:nowrap;font-weight:600}
 .lv-native{color:var(--ok)}
-.lv-extension{color:#a86a00}
+.lv-extension{color:light-dark(#8a5a00,#e0a640)}
 .lv-drawn{color:var(--accent)}
 tr.grp td{background:var(--soft);font-weight:700;font-size:13.5px;color:var(--ink2)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 24px}
@@ -66,25 +68,27 @@ tr.grp td{background:var(--soft);font-weight:700;font-size:13.5px;color:var(--in
 .figs span{font-size:14px;color:var(--ink2)}
 ul.plain{padding-left:20px;margin:0}
 ul.plain li{margin:0 0 8px}
-pre{overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{overflow-x:auto;white-space:pre;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .cta{background:var(--band);color:var(--bandink);text-align:left}
 .cta p{color:#c9c9d6;max-width:60ch}
 footer{padding:24px max(5vw,16px);font-size:14px;color:var(--ink2);border-top:1px solid var(--line)}
 footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:900px){.hero .head,.split{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}nav.top .hide-sm{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}nav.top .hide-sm{display:none}nav.top .wrap{gap:14px}td.lv{white-space:normal}}
+.cmp:not(.all) tr.same{display:none}
+.cmpbtn{margin:12px 0 0;font:inherit;font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 @media(prefers-reduced-motion:reduce){.shot video{display:none}.shot .still{display:block}}
 .shot .still{display:none}
 </style>
 </head>
 <body>
-<nav class="top" aria-label="Site">
+<nav class="top" aria-label="Site"><div class="wrap">
   <b>DERPYBase Studio</b><span class="sp"></span>
   <a href="#pieces" class="hide-sm">What's different</a>
   <a href="#targets" class="hide-sm">Power BI and Tableau</a>
   <a href="#checked">How it's checked</a>
   <a href="https://github.com/Free-William/Derpybase">GitHub</a>
-</nav>
+</div></nav>
 
 <header class="hero band" style="padding-bottom:0">
   <div class="wrap">
@@ -95,8 +99,8 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
         <div class="acts">
           <a class="btn primary" href="studio.html">Open Studio in your browser</a>
           <a class="btn ghost" href="studio.html#build">Snap a view together</a>
-          <a class="btn ghost" href="https://github.com/Free-William/Derpybase">Read the code</a>
         </div>
+        <p class="codelink"><a href="https://github.com/Free-William/Derpybase">Read the code on GitHub</a></p>
       </div>
     </div>
     <div class="shot">
@@ -107,7 +111,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 
 <section class="band" id="pieces">
   <div class="wrap">
-    <h2>Three things your BI tool doesn't do</h2>
+    <h2>Three things Studio makes explicit that BI tools leave to the author</h2>
     <p class="lead2">Studio covers the everyday chart catalogue of Tableau and Power BI to set the bar. Not yet: LOD expressions, the decomposition tree, gauges and funnels. These three are why it exists.</p>
     <div class="three">
       <figure>
@@ -118,7 +122,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
       <figure>
         <img src="images/card-states.png" alt="A crosstab of paid amount and PMPM by payer and year: incomplete periods are hatched, totals with held claims left out carry a pause badge, and the PMPM total is re-divided, not summed." loading="lazy">
         <h3>Every number says how sure it is</h3>
-        <p>A month with no eligible fact is a hollow ring under the axis, never a zero. A total with held claims left out carries a ⏸ badge and the count. An unfinished period is hatched, and a ratio's total is re-divided, never summed. The states survive into exports.</p>
+        <p>A month with no eligible fact is a hollow ring under the axis, never a zero. A total with held claims left out carries a ⏸ badge and the count. An unfinished period is hatched, and a ratio's total is re-divided, never summed. The export panel says which of these states each tool keeps, changes or loses.</p>
       </figure>
       <figure>
         <img src="images/card-export.png" alt="The Power BI export card: a .pbip project with a receipt of 59 items, 34 native, 25 written as fallbacks and none blocked, each fallback named." loading="lazy">
@@ -133,12 +137,15 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
   <div class="wrap split">
     <div>
       <h2>Built for people who already know Tableau and Power BI</h2>
-      <p>The table is generated from the same list Studio's picker reads, so it can't drift from what the page actually does. <b class="lv-native">Built in</b> means the tool does it out of the box. <b class="lv-extension">Add-on</b> means an official viz extension or an AppSource visual. <b class="lv-drawn">Drawn by us</b> means only DERPYBase draws it. Hover a cell for how that tool would build it.</p>
-      <p>Switch Studio to a native target and it shows you exactly what a Tableau or Power BI developer could ship today, with no surprises at handoff. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
+      <p>The table is generated from the same list Studio's picker reads, so it can't drift from what Studio's own picker offers. The Tableau and Power BI levels are our reading of each tool, with a note on every cell. <b class="lv-native">Built in</b> means the tool does it out of the box. <b class="lv-extension">Add-on or extra file</b> means an official viz extension, an AppSource visual, or a file the tool can't make itself, such as ZIP3 shapes. <b class="lv-drawn">Drawn by us</b> means only DERPYBase draws it. Hover a cell for how that tool would build it.</p>
+      <p>Switch Studio to a native target and it shows you exactly what a Tableau or Power BI developer could ship today. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
       <p>If your company already runs Tableau, a module puts the semantic layer on your own Postgres and publishes a live data source, so Tableau's security and sharing stay where they are. For Power BI, Studio writes a .pbip project you open in Desktop and publish as usual.</p>
     </div>
-    <div class="scroll" style="max-height:560px">
-      <!--NATIVE-->
+    <div>
+      <div class="scroll cmp" id="cmp">
+        <!--NATIVE-->
+      </div>
+      <button type="button" class="cmpbtn" aria-controls="cmp" aria-expanded="false" onclick="var c=document.getElementById('cmp'),on=c.classList.toggle('all');this.setAttribute('aria-expanded',on);this.textContent=on?'Show only where they differ':this.dataset.all">Show all</button>
     </div>
   </div>
 </section>
@@ -161,13 +168,13 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 <section class="band soft" id="checked">
   <div class="wrap">
     <h2>Built fast, and checked like it wasn't</h2>
-    <p class="lead2">Studio was built by a team of AI agents in days, which is exactly why the evidence sits next to every claim. Every check has a known-bad case it must reject, and the page's and engine's rules are broken on purpose, one at a time, to prove a test catches each break.</p>
+    <p class="lead2">Studio was built by a team of AI agents in about a week, which is exactly why the evidence sits next to every claim. Each rule has a deliberate break that a test must catch: the page's and engine's rules are broken on purpose, one at a time, and the suite has to fail. The breaks are chosen by the team, so read them as a floor, not a proof.</p>
     <!--EVIDENCE-->
     <div class="split" style="margin-top:8px">
       <div>
         <h3>How the work is checked</h3>
         <ul class="plain">
-          <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and at least one from another model family where that's possible.</li>
+          <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and, for the kernel and the exports, one from another model family. Studio's page is out for that review now.</li>
           <li>Numbers in the page are computed live from the store and checked against the reference kernel, not typed in.</li>
           <li>Exports were opened in Power BI Desktop and Tableau Desktop on a separate machine. The first run found two faults; after the fix, two runs matched every checked value.</li>
           <li><a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a> says how far each piece has got and who checked it.</li>

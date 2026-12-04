@@ -18,7 +18,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 -Will&#x20;
 
-**DERPYBase helps people keep information they can use, check and hand on.** It has four pieces. Each one is useful on its own, and they're built to work together.
+**Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
 
 ## The four pieces
 

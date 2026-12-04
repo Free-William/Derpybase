@@ -78,10 +78,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/README.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b><a href="docs/gallery/README.md">All 53 features, each with its clip and a short explanation</a></b></p>
+<p align="center"><b><a href="docs/gallery/README.md">Browse the whole gallery: all 53 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
-
-<p align="center"><sub>Every thumbnail is a feature, moving. Click one for its full clip, what it shows and which tool builds it.</sub></p>
 
 ## The four pieces
 

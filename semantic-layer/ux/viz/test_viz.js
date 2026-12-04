@@ -291,6 +291,22 @@ for (const mark of ['bar', 'line', 'area']) {
   check('every engine mark has a native-support entry for both tools', Object.keys(DV.MARKS).every(id => DV.NATIVE.view[id] && ['native', 'extension', 'drawn'].includes(DV.NATIVE.view[id].tableau) && ['native', 'extension', 'drawn'].includes(DV.NATIVE.view[id].powerbi)));
   check('every calculation has a native-support entry', Object.keys(DV.CALCS).every(id => DV.NATIVE.calc[id]));
   check('every entry says what data it needs', ['view', 'calc', 'feature'].every(k => Object.values(DV.NATIVE[k]).every(e => Array.isArray(e.needs) && e.needs.length && e.note.tableau && e.note.powerbi)));
+  // pinned: every entry's level in each tool (t = Tableau, p = Power BI; n native, e extension, d drawn). A change here is a
+  // claim about the tools, so it has to be made in this table on purpose.
+  const PIN = {
+    view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn waterfall:nn pie:nn tree:dd sankey:ee graph:dd ' +
+      'crosstab:nn map:ee belief:ee',
+    calc: 'pct_total:nn running:nn pop:nn pop_pct:nn sply:nn ytd:nn rolling3:nn rolling12:nn rank:nn',
+    feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:nn labels:nn replay:dd suppress:dd slicer:nn ' +
+      'slicer_range:nn cross_filter:nn cross_highlight:nn slicer_reach:dd flow_map:nn flow_bubbles:nn flow_network:dd flow_sankey:ee flow_alluvial:ee ' +
+      'flow_dots:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne states:dd',
+  };
+  const L = {native: 'n', extension: 'e', drawn: 'd'};
+  for (const k of ['view', 'calc', 'feature']) {
+    const want = PIN[k].trim().split(/\s+/), have = Object.entries(DV.NATIVE[k]).map(([id, e]) => `${id}:${L[e.tableau] || '?'}${L[e.powerbi] || '?'}`);
+    const diff = have.filter(x => !want.includes(x)).concat(want.filter(x => !have.includes(x)).map(x => 'missing ' + x));
+    check(`native table (${k}) matches the pinned levels for both tools${diff.length ? ': ' + diff.join(', ') : ''}`, !diff.length);
+  }
   check('known facts: Power BI box plots are extension-only, Sankey is an extension in both, the network is drawn', lv('view', 'box', 'powerbi') === 'extension' && lv('view', 'box', 'tableau') === 'native' && lv('view', 'sankey', 'tableau') === 'extension' && lv('view', 'graph', 'powerbi') === 'drawn');
   const tall = DV.frame(Object.assign({}, F, {dims: ['payer'], cells: [{k: 'A', kv: {payer: 'A'}, v: {paid: 5, pmpm: 1}}, {k: 'B', kv: {payer: 'B'}, v: {paid: -2, pmpm: 1}}], rowsOf: () => [1, 2, 3, 4, 5, 6]}));
   const pbi = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'powerbi'}).map(o => [o.id, o])), tab = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'tableau'}).map(o => [o.id, o])), adv = Object.fromEntries(DV.options(tall, {y: ['paid']}).map(o => [o.id, o]));
@@ -413,7 +429,7 @@ for (const mark of ['bar', 'line', 'area']) {
         partsOf: [{name: 'Paid', exp: C, fmt: cents}, {name: 'Member months', exp: {dp: 0}, fmt: v => String(v)}]}},
     dims: ['payer'], meas: ['paid', 'mm', 'pmpm'],
     cells: [{k: 'bb', kv: {payer: 'BB'}, v: {paid: 665110, mm: 65, pmpm: 665110 / 65}, parts: {pmpm: [665110, 65]}}, {k: 'hw', kv: {payer: 'HW'}, v: {paid: 1856960, mm: 4444, pmpm: 1856960 / 4444}, parts: {pmpm: [1856960, 4444]}}]});
-  const lines = DV.csv(U, {y: ['paid', 'mm', 'pmpm']}).trim().split('\n'), head = lines[0], bb = lines.find(l => l.startsWith('Bluebonnet'));
+  const lines = DV.csv(U, {y: ['paid', 'mm', 'pmpm']}).trim().split('\n'), head = lines[0], bb = lines.find(l => l.startsWith('Bluebonnet')) || lines.find(l => /(^|,)BB,/.test(l)) || '';
   const cols = head.match(/("[^"]*"|[^,]+)/g), row = bb.split(','), at = re => row[cols.findIndex(c => re.test(c))];
   check('CSV: money leaves in dollars to the cent, never cents', at(/^"Paid, USD"$/) === '6651.10');
   check('CSV: known-bad, a PMPM 100 times too big is caught', +at(/^"PMPM, USD per member month"$/) === 102.32 && +at(/^"PMPM, USD per member month"$/) !== 10232.46);
@@ -432,6 +448,31 @@ for (const mark of ['bar', 'line', 'area']) {
     dims: ['sp'], meas: ['c'], cells: [['A', 300], ['B', 500], ['C', 200]].map(([sp, paid]) => ({k: sp, kv: {sp}, v: {c: paid / 100}, parts: {c: [paid, 100, '', '', 'all']}}))});
   const r = DV.render(S, {mark: 'crosstab', y: ['c']}), g = r.xt.get(r.xt.grand, r.xt.colE[0], 'c');
   check('a shared denominator is counted once: the contributions add up to the overall ratio (known-bad: divided by 3 x 100)', Math.abs(g.v - 10) < 1e-9 && Math.abs(g.v - 1000 / 300) > 1);
+}
+// 21. incomplete periods are marked on every view that draws them (frame(): 2024-03 is still filling)
+{
+  const bar = DV.render(frame(), {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', stack: false});
+  const hatchId = (/<pattern id="(h[^"]+)"/.exec(bar.html) || [])[1];
+  check('bar: the incomplete period gets a hatched band behind it', hatchId && (bar.html.match(/<rect [^>]*fill="url\(#h[^"]*\)"[^>]*class="dv-inc"/g) || []).length === 1);
+  check('bar: the band is labelled as still filling', /incomplete · still filling/.test(bar.html));
+  const incMarks = marksOf(bar).map((m, i) => [m, i]).filter(([m]) => m.k === 'f').map(([, i]) => i);
+  const hatched = [...bar.html.matchAll(/<rect [^>]*fill="url\(#h[^"]*\)" pointer-events="none"\/>/g)].length;
+  check('bar: each bar in an incomplete period is hatched over and faded', incMarks.length === 1 && hatched >= 1 && rects(bar.html).some(x => x.i === incMarks[0] && /fill-opacity="\.5"/.test(x.tag)));
+  const settled = marksOf(bar).findIndex(m => m.k === 'd');
+  check('bar: a settled bar is not faded (known-bad: every bar faded)', settled >= 0 && rects(bar.html).some(x => x.i === settled && !/fill-opacity/.test(x.tag)));
+  const ln = DV.render(frame(), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'});
+  const segs = [...ln.html.matchAll(/<line [^>]*class="dv-seg[^"]*" data-series="B"\/>/g)].map(m => m[0]);
+  check('line: the segment into an incomplete period is dashed, the settled one solid', segs.length === 2 && !/stroke-dasharray/.test(segs[0]) && /stroke-dasharray="5 4"/.test(segs[1]));
+  // a rolling window that reaches back over an incomplete period is flagged, not passed off as settled
+  const months = ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'];
+  const R = DV.frame({fields: {month: {name: 'Month', kind: 'dim', time: 'valid', order: months}, paid: {name: 'Paid', kind: 'measure', additive: true}},
+    dims: ['month'], meas: ['paid'], cells: months.map(mo => ({k: mo, kv: {month: mo}, v: {paid: 10}})), maturity: (d, v) => v === '2024-03' ? 'incomplete' : null});
+  const r3 = DV.calc(R, {mark: 'line', y: ['paid'], x: 'month', calc: {op: 'rolling3'}}), at = k => r3.cells.find(c => c.k === k);
+  check('rolling 3: a window that includes an incomplete period is immature and says so', at('2024-04').st.paid === 'immature' && /includes an incomplete period/.test(at('2024-04').note || ''));
+  check('rolling 3: a window clear of it is settled (known-bad: every window flagged)', at('2024-06').st.paid === 'ok' && at('2024-05').st.paid === 'immature');
+  // scatter: a partial point says so in its tooltip
+  const sc = DV.render(frame(), {mark: 'point', y: ['paid', 'pmpm']}), sp = marksOf(sc).find(m => m.k === 'c');
+  check('scatter: a partial point says "partial" in its tooltip', sp && sp.lines.some(l => /partial: held chains not counted/.test(l)));
 }
 // 15. compact axis numbers
 check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' && DV.compact(80000) === '80K' && DV.compact(-2500000, '$') === '−$2.5M' && DV.compact(0) === '0');

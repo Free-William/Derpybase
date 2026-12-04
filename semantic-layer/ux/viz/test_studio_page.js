@@ -132,6 +132,12 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await set({rows: ['month'], vals: ['paid'], filters: [], viz: 'kpi'});
   check('a cost going up is not shown as good', await p.evaluate(() => !document.querySelector('#vizbox .dv-kpi-d.good') || window.__lastViz.frame.fields.paid.lowerIsBetter === true));
 
+  // 8b2. once a view is chosen the gallery folds to one line, so the chart starts higher; a line over categories is refused
+  const fold = await p.evaluate(() => { Object.assign(state, {rows: ['payer', 'month'], vals: ['paid'], filters: []}); state.vz = Object.assign({}, state.vz, {tool: 'advanced'}); state.vzGallery = false; state.viz = 'line'; renderBuild(); const h = document.querySelector('#vizbar .vpick').getBoundingClientRect().height; state.vzGallery = true; renderBuild(); const h2 = document.querySelector('#vizbar .vpick').getBoundingClientRect().height; state.vzGallery = false;
+    Object.assign(state, {rows: ['plan'], vals: ['paid']}); state.viz = 'table'; renderBuild(); const lo = vizOptions(window.__lastQ).find(o => o[0] === 'line'); return {h, h2, lineOk: lo[2], why: lo[3]}; });
+  check('the gallery folds to one line once a view is chosen, and opens again on request', fold.h < 60 && fold.h2 > 90, fold);
+  check('a line over Plan (no order) is greyed with the reason', !fold.lineOk && /no order/.test(fold.why), fold);
+
   // 8c. the target setting
   const tgt = async (tool, q) => p.evaluate(([tool, q]) => { Object.assign(state, q); state.vz = Object.assign({calc: '', ref: ['iqr'], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared', tool}); state.viz = 'table'; renderBuild();
     const o = Object.fromEntries(vizOptions(window.__lastQ).map(x => [x[0], {ok: x[2], why: x[3]}])); state.viz = 'bars'; renderBuild();

@@ -130,6 +130,7 @@
     if (!R.y.length) return 'needs a measure';
     if (!R.x || Array.isArray(R.x)) return 'needs one dimension along the axis, ideally a time dimension';
     if (R.extra.length) return `one dimension too many for a line (${R.extra.map(d => nameOf(F, d)).join(', ')}); facet by it instead`;
+    if (!isTime(F, R.x) && !fld(F, R.x).order) return `${nameOf(F, R.x)} has no order, so a line between its values would draw a trend that isn't there. Use Bars`;
     return null; }, score(F, R) { return R.x && isTime(F, R.x) ? 10 : 2; }});
   mk('area', {label: 'Area', group: 'Time and trend', check(F, R) {
     const l = M.line.check(F, R); if (l) return l;

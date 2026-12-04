@@ -1413,9 +1413,12 @@ def mf_ratio_sides(ir, m):
     return num, den, _tableau_dim_fields(ir, rn - rd), _tableau_dim_fields(ir, rd - rn), neither
 
 
-def _same_at_grain(agg, fields):
+def _same_at_grain(agg, fields, zn=False):
     """True in a view that has none of `fields` on a shelf: EXCLUDE of a field that isn't in the view changes nothing,
-    and EXCLUDE of one that is gives the total across it, which differs unless the cell holds all of it."""
+    and EXCLUDE of one that is gives the total across it, which differs unless the cell holds all of it. zn=True
+    reads a side with no rows as 0, so an enrolled member with no claims passes the guard and shows a real 0."""
+    if zn:
+        return "ABS(ZN(%s) - ZN(MIN({EXCLUDE %s : %s}))) < %s" % (agg, ", ".join(fields), agg, MF_TOLERANCE)
     return "ABS(%s - MIN({EXCLUDE %s : %s})) < %s" % (agg, ", ".join(fields), agg, MF_TOLERANCE)
 
 
@@ -1438,13 +1441,16 @@ def mf_calc(ir, m):
         return None
     num, den, num_only, den_only, _neither = sides
     a, d = to_tableau_calc(ir, num, inline=True), to_tableau_calc(ir, den, inline=True)
+    # ZN on the numerator: where the denominator exists and the numerator has no rows (enrolled members with no
+    # claims) the ratio is a real 0, as Studio computes it and the DAX's '+ 0' does; no denominator stays NULL
     if m.get("_tableau"):
         value = _inline_tableau(ir, m["_tableau"])
+        value = value.replace("(%s)" % a, "ZN(%s)" % a, 1) if "(%s)" % a in value else value
     else:
-        value = "(%s) / (%s)" % (a, d)
+        value = "(ZN(%s)) / (%s)" % (a, d)
     conds = []
     if num_only and not m.get("den_all"):
-        conds.append(_same_at_grain(a, num_only))
+        conds.append(_same_at_grain(a, num_only, zn=True))
     if den_only:
         conds.append(_same_at_grain(d, den_only))
     return "IF %s THEN %s END" % (" AND ".join(conds), value) if conds else value
@@ -2082,8 +2088,8 @@ def _multi_fact_receipt(ir, add):
             one = sorted((_side_reach(part, num) ^ _side_reach(part, den)) - set(facts))
             if m.get("den_all"):
                 add(name + " denominator", "fallback", "all-member denominator from the multi-fact relationships themselves: "
-                    "Tableau repeats member months on fields only claims reach (%s and the claim columns), as REMOVEFILTERS "
-                    "does in DAX, and still splits them by shared fields. A FIXED LOD isn't used: it would ignore the shared "
+                    "Tableau repeats member months on fields only claims reach (%s and the claim columns), as the DAX "
+                    "denominator's REMOVEFILTERS on those columns does, and still splits them by shared fields. A FIXED LOD isn't used: it would ignore the shared "
                     "fields and filters too, and differ from Studio by payer" % ", ".join(t2 for t2 in one if t2 in _side_reach(part, num)))
             else:
                 add(name + " chasm guard", "fallback", "NULL when a field from %s or a column of one fact only is on a shelf "
@@ -2091,7 +2097,7 @@ def _multi_fact_receipt(ir, add):
                     "Tableau's docs say EXCLUDE may be wrongly marked invalid in multi-fact data sources" % (", ".join(one) or "no table"))
             if m.get("den_all"):
                 add(name + " filters", "fallback", "a filter on a claim-only field filters paid and not member months, which is "
-                    "this measure's meaning; a filter on a member-month-only field (%s) splits the denominator alone and no "
+                    "this measure's meaning; a filter on one of Member month's own columns (%s) splits the denominator alone and no "
                     "calculation can see it" % ", ".join(f.strip("[]") for f in den_only))
             else:
                 add(name + " filters", "fallback", "a filter on a field only one side reaches filters that side and not the other, "

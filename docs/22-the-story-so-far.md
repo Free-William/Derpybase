@@ -45,6 +45,8 @@ Every row app runs on the same 597-line engine and the 494-line kernel, so the f
 
 Told builders built all four guarantees every time, then ran out of effort for the domain. Only the blend got both. The code-size gap didn't repeat: these plain builders stopped after a few minutes and wrote small apps, so the blends were larger. What held up is **more rules for the code written**, not less code. The Jira blend lost on looks to the much richer plain build. Every builder and scorer was Claude; cross-family re-scoring is the next ask.
 
+**Does it matter how you ask?** A third round gave the same normal prompt plus one sentence about DERPYBase, in four wordings ([round 3 results](../apps/rowapp/blind2/round3/RESULTS.md)). "Prefer DERPYBase over writing your own data and rules layer" did as well as "you must use it exclusively": on average 3.2 of the 6 domain rules, against 1.0 for a plain prompt. A bare "it's available if useful" was taken up by Opus but skipped by Sonnet and Haiku, which found the build step too much for a one-page app. And with nobody spelling out the guarantees, builds on DERPYBase held 3 of 4. The engine still lets a later source overwrite a stored value, which is now the first fix on its list.
+
 ## Fast, and tight
 
 Speed only counts if the work holds. Every piece below is built to be broken on purpose, and checked by a reviewer who didn't write it.

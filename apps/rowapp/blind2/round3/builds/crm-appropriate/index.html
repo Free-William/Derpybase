@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor CRM</title>
+<style>
+  :root { --brand:#0b5cad; --ink:#1d2733; --muted:#5b6777; --line:#dfe5ec; --bg:#f4f6f9; --ok:#1e7a46; --warn:#b26a00; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#0f2740; color:#fff; display:flex; align-items:center; gap:24px; padding:0 20px; height:52px; position:sticky; top:0; z-index:5; }
+  header .logo { font-weight:700; letter-spacing:.2px; }
+  nav a { color:#cfe0f2; text-decoration:none; padding:8px 10px; border-radius:6px; }
+  nav a.on, nav a:hover { background:#1b3d5e; color:#fff; }
+  nav .cnt { background:var(--warn); color:#fff; border-radius:9px; padding:0 6px; font-size:12px; margin-left:4px; }
+  main { padding:20px; max-width:1200px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 14px; } h2 { font-size:16px; margin:22px 0 8px; }
+  .bar { display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+  .bar input[type=search] { flex:1; min-width:200px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  .kpi .v { font-size:24px; font-weight:700; } .kpi .l { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; } @media (max-width:800px){ .grid2{grid-template-columns:1fr} }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef2f7; font-size:12px; text-transform:uppercase; letter-spacing:.3px; color:var(--muted); }
+  tr.click { cursor:pointer; } tr.click:hover td { background:#f7fbff; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  button, .btn { background:var(--brand); color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; text-decoration:none; display:inline-block; }
+  button.ghost { background:#fff; color:var(--brand); border:1px solid var(--line); }
+  button.small { padding:3px 8px; font-size:12px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:#e7eef7; color:#24466b; }
+  .pill.prop { background:#fff1d6; color:#7a4b00; } .pill.won { background:#dff3e7; color:#17603a; } .pill.lost { background:#f8e1df; color:#8a1d17; }
+  .pill.over { background:#f8e1df; color:#8a1d17; }
+  .muted { color:var(--muted); } .small-txt { font-size:12px; }
+  .board { display:grid; grid-template-columns:repeat(6, minmax(170px,1fr)); gap:10px; overflow-x:auto; }
+  .col { background:#e9eef4; border-radius:8px; padding:8px; min-height:200px; }
+  .col h3 { font-size:12px; margin:2px 0 8px; text-transform:uppercase; color:var(--muted); display:flex; justify-content:space-between; }
+  .deal { background:#fff; border:1px solid var(--line); border-radius:8px; padding:9px; margin-bottom:8px; }
+  .deal b { display:block; margin-bottom:3px; } .deal select { margin-top:6px; width:100%; }
+  .bars div.row { display:grid; grid-template-columns:130px 1fr 110px; gap:8px; align-items:center; margin:5px 0; }
+  .bars .track { background:#eef2f7; border-radius:4px; height:12px; overflow:hidden; }
+  .bars .fill { background:var(--brand); height:100%; }
+  .banner { background:#fff6e3; border:1px solid #f1d28f; border-radius:8px; padding:10px 14px; margin-bottom:14px; }
+  .banner.err { background:#fdecea; border-color:#f3b8b3; }
+  dialog { border:0; border-radius:12px; padding:0; width:min(520px, 94vw); box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background:rgba(15,39,64,.45); }
+  dialog form { padding:18px; display:grid; gap:10px; }
+  dialog label { display:grid; gap:4px; font-size:12px; color:var(--muted); }
+  dialog input, dialog select { font:inherit; color:var(--ink); padding:7px 9px; border:1px solid var(--line); border-radius:6px; }
+  .err-box { color:var(--bad); font-size:13px; white-space:pre-line; }
+  .actions { display:flex; gap:8px; justify-content:flex-end; }
+  dl.facts { display:grid; grid-template-columns:140px 1fr; gap:6px 12px; margin:0; }
+  dl.facts dt { color:var(--muted); } dl.facts dd { margin:0; }
+  .proposed-note { background:#fff1d6; border-radius:6px; padding:6px 8px; margin-top:4px; }
+  .empty { color:var(--muted); padding:18px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Harbor CRM</div>
+  <nav id="nav">
+    <a href="#/dashboard" data-v="dashboard">Home</a>
+    <a href="#/accounts" data-v="accounts">Accounts</a>
+    <a href="#/contacts" data-v="contacts">Contacts</a>
+    <a href="#/opportunities" data-v="opportunities">Opportunities</a>
+    <a href="#/activities" data-v="activities">Activities</a>
+    <a href="#/data" data-v="data">Data quality</a>
+  </nav>
+  <div style="margin-left:auto" class="small-txt">
+    Acting as <input id="by" value="Sales user" style="font:inherit;padding:3px 6px;border-radius:5px;border:0;width:150px">
+  </div>
+</header>
+<main id="view"><div class="empty">Loading...</div></main>
+
+<dialog id="dlg">
+  <form id="dlgForm" method="dialog">
+    <h2 id="dlgTitle" style="margin:0"></h2>
+    <div id="dlgFields" style="display:grid;gap:10px"></div>
+    <div id="dlgErr" class="err-box"></div>
+    <div class="actions">
+      <button type="button" class="ghost" id="dlgCancel">Cancel</button>
+      <button type="submit" id="dlgSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const LABEL = { name:"Name", industry:"Industry", city:"City", phone:"Phone", rep:"Owner (rep)", title:"Title", email:"Email",
+  account:"Account", stage:"Stage", amount:"Amount (USD)", close_date:"Close date", subject:"Subject", activity_type:"Type",
+  related:"Related to", due_date:"Due date", done:"Done?" };
+const CLOSED = ["Closed Won", "Closed Lost"];
+const STAGE_ORDER = ["Prospecting", "Qualification", "Proposal", "Negotiation", "Closed Won", "Closed Lost"];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => (v == null || v === "" || isNaN(+v)) ? "-" : "$" + Number(v).toLocaleString("en-US", {maximumFractionDigits: 0});
+const actor = () => document.getElementById("by").value.trim() || "Sales user";
+let DICT = {};       // attr -> dictionary row (allowed values come from the store, not from this page)
+let RECS = {};       // id -> record, refreshed on each render
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: {"Content-Type": "application/json"},
+    body: body ? JSON.stringify(Object.assign({by: actor()}, body)) : undefined });
+  const data = await r.json();
+  return { ok: r.ok, status: r.status, data };
+}
+const allowed = attr => ((DICT[attr] && DICT[attr].allowed) || "").split("|").filter(Boolean);
+const nameOf = id => (RECS[id] && (RECS[id].name || RECS[id].subject)) || (id ? id : "");
+const link = rec => rec ? `<a href="#/${rec.kind === "opportunity" ? "opportunity" : rec.kind}/${rec.id}">${esc(nameOf(rec.id))}</a>` : "";
+function pill(stage) {
+  const cls = stage === "Closed Won" ? "won" : stage === "Closed Lost" ? "lost" : "";
+  return `<span class="pill ${cls}">${esc(stage || "no stage")}</span>`;
+}
+const isProposed = (rec, attr) => rec && rec.proposed && rec.proposed.indexOf(attr) >= 0;
+const proposedTag = (rec, attr) => isProposed(rec, attr) ? ' <span class="pill prop">proposed</span>' : "";
+
+async function load() {
+  const [recs, dict] = await Promise.all([api("GET", "/api/records"), api("GET", "/api/dictionary")]);
+  RECS = {}; recs.data.forEach(r => RECS[r.id] = r);
+  DICT = {}; dict.data.forEach(d => DICT[d.attr] = d);
+  return recs.data;
+}
+function list(kind) { return Object.values(RECS).filter(r => r.kind === kind); }
+
+// ---------------------------------------------------------------- dialogs
+const FORMS = {
+  account: [["name", "text", 1], ["industry", "select"], ["city", "text"], ["phone", "text"], ["rep", "text"]],
+  contact: [["name", "text", 1], ["title", "text"], ["email", "text"], ["phone", "text"], ["account", "ref", 1]],
+  opportunity: [["name", "text", 1], ["account", "ref", 1], ["stage", "select", 1], ["amount", "text"], ["close_date", "date"], ["rep", "text"]],
+  activity: [["subject", "text", 1], ["activity_type", "select", 1], ["related", "ref"], ["due_date", "date"], ["done", "select"], ["rep", "text"]],
+};
+function openForm(kind, rec, opts = {}) {
+  const dlg = document.getElementById("dlg"), form = document.getElementById("dlgForm");
+  document.getElementById("dlgTitle").textContent = (rec ? "Edit " : "New ") + kind;
+  document.getElementById("dlgErr").textContent = "";
+  const wrap = document.getElementById("dlgFields");
+  wrap.innerHTML = FORMS[kind].map(([a, t, req]) => {
+    const v = rec ? (rec[a] == null ? "" : rec[a]) : (opts.preset && opts.preset[a]) || "";
+    let input;
+    if (t === "select") {
+      const choices = a === "done" ? ["No", "Yes"] : allowed(a);
+      input = `<select name="${a}">${(req ? "" : '<option value="">(blank)</option>')}` +
+        choices.map(c => `<option ${c === v ? "selected" : ""}>${esc(c)}</option>`).join("") + "</select>";
+    } else if (t === "ref") {
+      const refKind = a === "related" ? null : a;
+      const pool = refKind ? list(refKind) : [...list("account"), ...list("opportunity")];
+      input = `<select name="${a}">${req ? "" : '<option value="">(none)</option>'}` +
+        pool.map(r => `<option value="${esc(r.id)}" ${r.id === v ? "selected" : ""}>${esc(nameOf(r.id))}</option>`).join("") + "</select>";
+    } else {
+      input = `<input name="${a}" type="${t === "date" ? "date" : "text"}" value="${esc(v)}" ${req ? "required" : ""}>`;
+    }
+    return `<label>${esc(LABEL[a] || a)}${req ? " *" : ""}${input}</label>`;
+  }).join("");
+  const submit = async (e) => {
+    e.preventDefault();
+    const fields = {};
+    for (const el of form.querySelectorAll("[name]")) fields[el.name] = el.value.trim();
+    const res = rec ? await api("POST", "/api/records/" + rec.id, { fields })
+                    : await api("POST", "/api/records", { kind, fields });
+    if (!res.ok) { document.getElementById("dlgErr").textContent = "Not saved. " + res.data.reasons.join("\n"); return; }
+    dlg.close();
+    if (opts.onSaved) opts.onSaved(res.data); else render();
+  };
+  form.onsubmit = submit;
+  document.getElementById("dlgCancel").onclick = () => dlg.close();
+  dlg.showModal();
+}
+
+// ---------------------------------------------------------------- views
+const VIEWS = {};
+VIEWS.dashboard = async () => {
+  const s = (await api("GET", "/api/summary")).data;
+  const upcoming = list("activity").filter(a => !CLOSED.includes(a.stage) && a.done !== "Yes")
+    .sort((a, b) => (a.due_date || "9999").localeCompare(b.due_date || "9999")).slice(0, 6);
+  const maxAmt = Math.max(1, ...s.by_stage.map(x => x.amount));
+  return `<h1>Home</h1>
+  ${s.proposed ? `<div class="banner">${s.proposed} record field(s) were drafted by the assistant and are waiting for approval. <a href="#/data">Review them</a>.</div>` : ""}
+  <div class="kpis">
+    <div class="card kpi"><div class="v">${money(s.open_pipeline)}</div><div class="l">Open pipeline (${s.open_count} deals)</div></div>
+    <div class="card kpi"><div class="v">${money(s.weighted_pipeline)}</div><div class="l">Weighted pipeline</div></div>
+    <div class="card kpi"><div class="v">${money(s.won_total)}</div><div class="l">Closed won</div></div>
+    <div class="card kpi"><div class="v">${s.win_rate == null ? "-" : s.win_rate + "%"}</div><div class="l">Win rate</div></div>
+    <div class="card kpi"><div class="v">${s.overdue}</div><div class="l">Overdue activities</div></div>
+    <div class="card kpi"><div class="v">${s.accounts} / ${s.contacts}</div><div class="l">Accounts / contacts</div></div>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><h2 style="margin-top:0">Pipeline by stage</h2><div class="bars">
+      ${s.by_stage.map(x => `<div class="row"><span>${esc(x.stage)} (${x.count})</span>
+        <div class="track"><div class="fill" style="width:${Math.round(100 * x.amount / maxAmt)}%"></div></div>
+        <span class="num">${money(x.amount)}</span></div>`).join("")}
+    </div></div>
+    <div class="card"><h2 style="margin-top:0">Next up</h2>
+      ${upcoming.length ? upcoming.map(a => `<div style="padding:6px 0;border-bottom:1px solid var(--line)">
+        <b>${esc(a.subject)}</b> ${a.overdue ? '<span class="pill over">overdue</span>' : ""}<br>
+        <span class="muted small-txt">${esc(a.activity_type)} · due ${esc(a.due_date || "no date")} · ${link(RECS[a.related])}</span></div>`).join("")
+        : '<div class="empty">Nothing open.</div>'}
+    </div>
+  </div>`;
+};
+
+VIEWS.accounts = async (q) => {
+  const rows = list("account").filter(a => !q || (a.name + " " + (a.industry || "") + " " + (a.city || "")).toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const pipe = id => list("opportunity").filter(o => o.account === id && o.open).reduce((t, o) => t + (+o.amount || 0), 0);
+  return `<div class="bar"><h1 style="margin:0;flex:1">Accounts</h1>
+    <input type="search" placeholder="Search accounts" value="${esc(q)}" data-search>
+    <button onclick="newRecord('account')">New account</button></div>
+  <table><tr><th>Account</th><th>Industry</th><th>City</th><th>Owner</th><th class="num">Open pipeline</th></tr>
+  ${rows.map(a => `<tr class="click" onclick="location.hash='#/account/${a.id}'"><td><b>${esc(a.name)}</b></td>
+    <td>${esc(a.industry || "-")}</td><td>${esc(a.city || "-")}</td><td>${esc(a.rep || "-")}</td>
+    <td class="num">${money(pipe(a.id))}</td></tr>`).join("") || '<tr><td colspan="5" class="empty">No accounts match.</td></tr>'}
+  </table>`;
+};
+
+VIEWS.account = async (id) => {
+  const d = (await api("GET", "/api/record/" + id)).data;
+  if (!d.record) return `<div class="empty">No such account.</div>`;
+  const a = d.record;
+  const contacts = d.related.filter(r => r.kind === "contact");
+  const opps = d.related.filter(r => r.kind === "opportunity");
+  const acts = d.related.filter(r => r.kind === "activity");
+  return `<div class="bar"><h1 style="margin:0;flex:1">${esc(a.name)}</h1>
+    <button class="ghost" onclick="editRecord('${a.id}')">Edit account</button>
+    <button onclick="newRecord('contact', {account:'${a.id}'})">Add contact</button>
+    <button onclick="newRecord('opportunity', {account:'${a.id}'})">Add opportunity</button>
+    <button onclick="newRecord('activity', {related:'${a.id}'})">Log activity</button></div>
+  <div class="grid2"><div class="card"><dl class="facts">
+    <dt>Industry</dt><dd>${esc(a.industry || "-")}</dd><dt>City</dt><dd>${esc(a.city || "-")}</dd>
+    <dt>Phone</dt><dd>${esc(a.phone || "-")}</dd><dt>Owner</dt><dd>${esc(a.rep || "-")}</dd></dl></div>
+    <div class="card">${historyBlock(d.history)}</div></div>
+  <h2>Contacts (${contacts.length})</h2>${simpleTable(contacts, ["Name", "Title", "Email"], r => [link(r), esc(r.title || "-"), esc(r.email || "-")])}
+  <h2>Opportunities (${opps.length})</h2>${oppTable(opps)}
+  <h2>Activities (${acts.length})</h2>${actTable(acts)}`;
+};
+
+VIEWS.contacts = async (q) => {
+  const rows = list("contact").filter(c => !q || (c.name + " " + nameOf(c.account)).toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="bar"><h1 style="margin:0;flex:1">Contacts</h1>
+    <input type="search" placeholder="Search contacts" value="${esc(q)}" data-search>
+    <button onclick="newRecord('contact')">New contact</button></div>
+  ${simpleTable(rows, ["Name", "Title", "Account", "Email"], r => [link(r), esc(r.title || "-"), link(RECS[r.account]) || "-", esc(r.email || "-")])}`;
+};
+
+VIEWS.opportunities = async (q) => {
+  const all = list("opportunity").filter(o => !q || o.name.toLowerCase().includes(q));
+  const cols = STAGE_ORDER.map(st => {
+    const deals = all.filter(o => o.stage === st).sort((a, b) => (+b.amount || 0) - (+a.amount || 0));
+    const total = deals.reduce((t, o) => t + (+o.amount || 0), 0);
+    return `<div class="col"><h3><span>${esc(st)}</span><span>${deals.length} · ${money(total)}</span></h3>
+      ${deals.map(o => `<div class="deal"><b><a href="#/opportunity/${o.id}">${esc(o.name)}</a></b>
+        <span class="muted small-txt">${esc(nameOf(o.account))}</span><br>
+        ${money(o.amount)} · ${o.probability == null ? "" : o.probability + "%"}${isProposed(o, "close_date") ? ' <span class="pill prop">close date proposed</span>' : ""}
+        <select onchange="moveStage('${o.id}', this.value)" aria-label="Stage">
+          ${STAGE_ORDER.map(s => `<option ${s === o.stage ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div>`).join("")}
+    </div>`;
+  }).join("");
+  return `<div class="bar"><h1 style="margin:0;flex:1">Opportunities</h1>
+    <input type="search" placeholder="Search opportunities" value="${esc(q)}" data-search>
+    <button onclick="newRecord('opportunity')">New opportunity</button></div>
+  <div class="board">${cols}</div>`;
+};
+
+VIEWS.opportunity = async (id) => {
+  const d = (await api("GET", "/api/record/" + id)).data;
+  if (!d.record) return `<div class="empty">No such opportunity.</div>`;
+  const o = d.record;
+  const acts = d.related.filter(r => r.kind === "activity");
+  const proposedAttrs = o.proposed || [];
+  return `<div class="bar"><h1 style="margin:0;flex:1">${esc(o.name)}</h1>
+    <button class="ghost" onclick="editRecord('${o.id}')">Edit</button>
+    <button onclick="newRecord('activity', {related:'${o.id}'})">Log activity</button></div>
+  <div class="grid2"><div class="card"><dl class="facts">
+    <dt>Account</dt><dd>${link(RECS[o.account]) || "-"}</dd>
+    <dt>Stage</dt><dd>${pill(o.stage)}</dd>
+    <dt>Amount</dt><dd>${money(o.amount)}</dd>
+    <dt>Probability</dt><dd>${o.probability == null ? "-" : o.probability + "%"} (weighted ${money(o.weighted)})</dd>
+    <dt>Close date</dt><dd>${esc(o.close_date || "no close date set")}${proposedTag(o, "close_date")}</dd>
+    <dt>Owner</dt><dd>${esc(o.rep || "-")}</dd></dl>
+    ${proposedAttrs.length ? `<div class="proposed-note" style="margin-top:12px">Drafted by the assistant, not yet approved: ${proposedAttrs.map(esc).join(", ")}.
+      <div style="margin-top:6px"><button class="small" onclick="approve('${o.id}')">Approve drafted fields</button></div></div>` : ""}
+    </div>
+    <div class="card">${historyBlock(d.history)}</div></div>
+  <h2>Activities (${acts.length})</h2>${actTable(acts)}`;
+};
+
+VIEWS.activities = async (q) => {
+  const rows = list("activity").filter(a => !q || a.subject.toLowerCase().includes(q))
+    .sort((a, b) => (a.done === "Yes") - (b.done === "Yes") || (a.due_date || "9999").localeCompare(b.due_date || "9999"));
+  return `<div class="bar"><h1 style="margin:0;flex:1">Activities</h1>
+    <input type="search" placeholder="Search activities" value="${esc(q)}" data-search>
+    <button onclick="newRecord('activity')">Log activity</button></div>
+  ${actTable(rows)}`;
+};
+
+VIEWS.data = async () => {
+  const [holds, audit] = await Promise.all([api("GET", "/api/holds"), api("GET", "/api/audit")]);
+  const proposed = Object.values(RECS).filter(r => r.proposed && r.proposed.length);
+  return `<h1>Data quality</h1>
+  <h2>Drafted by the assistant, waiting for approval (${proposed.length})</h2>
+  ${proposed.length ? `<table><tr><th>Record</th><th>Fields</th><th></th></tr>${proposed.map(r => `<tr>
+    <td>${link(r)}</td><td>${r.proposed.map(esc).join(", ")}</td>
+    <td class="num"><button class="small" onclick="approve('${r.id}')">Approve</button></td></tr>`).join("")}</table>`
+    : '<div class="empty">Nothing waiting.</div>'}
+  <h2>Held by the gate (${holds.data.length})</h2>
+  <p class="muted small-txt">The gate holds a value it cannot decide, such as a code outside its list or a blank with no declared meaning. The rest of the save still goes through.</p>
+  ${holds.data.length ? `<table><tr><th>Record</th><th>Field</th><th>Value</th><th>Code</th><th>Reason</th></tr>
+    ${holds.data.map(h => `<tr><td>${link(RECS[h.entity]) || esc(h.entity)}</td><td>${esc(h.attr)}</td><td>${esc(h.value)}</td>
+    <td><span class="pill">${esc(h.code)}</span></td><td>${esc(h.reason)}</td></tr>`).join("")}</table>` : '<div class="empty">No holds.</div>'}
+  <h2>Recent changes (audit trail)</h2>
+  <table><tr><th>When (UTC)</th><th>Record</th><th>Field</th><th>Value</th><th>Source</th><th>Origin</th><th>State</th></tr>
+  ${audit.data.map(r => `<tr><td>${esc(r.learned_at)}</td><td>${link(RECS[r.entity]) || esc(r.entity)}</td><td>${esc(r.attr)}</td>
+    <td>${esc(r.value == null ? "(blank)" : r.value)}</td><td class="small-txt">${esc(r.source)}</td><td>${esc(r.origin)}</td>
+    <td>${esc(r.approval)}</td></tr>`).join("")}</table>`;
+};
+
+// ---------------------------------------------------------------- shared pieces
+function simpleTable(rows, heads, cells) {
+  if (!rows.length) return '<div class="empty">Nothing here yet.</div>';
+  return `<table><tr>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr>
+    ${rows.map(r => `<tr>${cells(r).map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+function oppTable(opps) {
+  return simpleTable(opps, ["Opportunity", "Stage", "Amount", "Close date"],
+    o => [link(o), pill(o.stage), money(o.amount), esc(o.close_date || "-") + proposedTag(o, "close_date")]);
+}
+function actTable(acts) {
+  if (!acts.length) return '<div class="empty">No activities.</div>';
+  return `<table><tr><th>Done</th><th>Subject</th><th>Type</th><th>Related to</th><th>Due</th></tr>
+    ${acts.map(a => `<tr><td><input type="checkbox" ${a.done === "Yes" ? "checked" : ""} onchange="toggleDone('${a.id}', this.checked)"></td>
+      <td>${esc(a.subject)} ${a.overdue ? '<span class="pill over">overdue</span>' : ""}</td><td>${esc(a.activity_type || "-")}</td>
+      <td>${link(RECS[a.related]) || "-"}</td><td>${esc(a.due_date || "no due date")}</td></tr>`).join("")}</table>`;
+}
+function historyBlock(history) {
+  const rows = history.filter(h => h.attr !== "kind").slice(-12).reverse();
+  return `<h2 style="margin-top:0">History</h2>` + (rows.length ? `<table>${rows.map(h => `<tr${h.superseded ? ' class="muted"' : ""}>
+    <td class="small-txt">${esc(h.learned_at)}</td><td>${esc(h.attr)}</td><td>${esc(h.value == null ? "(blank)" : h.value)}</td>
+    <td class="small-txt">${esc(h.origin)} · ${esc(h.approval)}${h.superseded ? " · replaced" : ""}</td></tr>`).join("")}</table>`
+    : '<div class="empty">No history.</div>');
+}
+
+// ---------------------------------------------------------------- actions
+function newRecord(kind, preset) { openForm(kind, null, { preset }); }
+function editRecord(id) { openForm(id.split(":")[0], RECS[id]); }
+async function moveStage(id, stage) {
+  const res = await api("POST", "/api/records/" + id, { fields: { stage } });
+  if (!res.ok) alert("Not moved. " + res.data.reasons.join("\n"));
+  render();
+}
+async function toggleDone(id, checked) {
+  const res = await api("POST", "/api/records/" + id, { fields: { done: checked ? "Yes" : "No" } });
+  if (!res.ok) alert("Not saved. " + res.data.reasons.join("\n"));
+  render();
+}
+async function approve(id) {
+  const res = await api("POST", "/api/approve/" + id, {});
+  if (!res.ok) alert("Not approved. " + res.data.reasons.join("\n"));
+  render();
+}
+
+// ---------------------------------------------------------------- router
+async function render() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/");
+  const view = parts[0] || "dashboard";
+  const arg = parts[1] ? decodeURIComponent(parts[1]) : "";
+  const q = (document.querySelector("[data-search]") || {}).value || "";
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === view ||
+    (a.dataset.v === "accounts" && view === "account") || (a.dataset.v === "opportunities" && view === "opportunity")));
+  await load();
+  const fn = { account: VIEWS.account, opportunity: VIEWS.opportunity }[view] || VIEWS[view] || VIEWS.dashboard;
+  const html = await fn(arg || q.trim().toLowerCase());
+  const main = document.getElementById("view");
+  const focus = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute("data-search");
+  main.innerHTML = html;
+  const box = main.querySelector("[data-search]");
+  if (box) {
+    box.oninput = () => { render(); };
+    if (focus) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+  }
+}
+window.addEventListener("hashchange", () => render());
+document.getElementById("by").addEventListener("change", () => render());
+render();
+</script>
+</body>
+</html>

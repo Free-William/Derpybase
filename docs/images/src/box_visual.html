@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DERPYBase · Derpy in a box</title>
+<!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. An explainer for modules/fleet/box.py (draft PR 60): the terminal lines are the
+     script's own messages, and the browser window holds the real screenshot of Derpy Home served from inside a QEMU VM (docs/images/box-home.png).
+     Recorded by docs/gallery/record/record_clip.js (clip "derpy-in-a-box"). -->
+<style>
+:root{--bg:#f6f5f2;--ink:#1c1c21;--ink2:#45454d;--muted:#76767f;--line:#e4e2dc;--accent:#4b3fd1;--ok:#1d7a4f;--box:#0f766e;
+--sans:Inter,ui-sans-serif,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1200px;height:675px;overflow:hidden;margin:0 auto}
+.kicker{position:absolute;left:40px;top:24px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#title{position:absolute;left:40px;top:44px;font-size:34px;font-weight:750;letter-spacing:-.02em}
+#pc{position:absolute;left:40px;top:108px;width:1120px;height:540px;border:2px solid #cfccc4;border-radius:22px;background:#fbfaf8}
+#pc>label{position:absolute;left:22px;top:-11px;background:var(--bg);padding:0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#term{position:absolute;left:26px;top:30px;width:520px;height:214px;background:#1c1c21;border-radius:12px;padding:14px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.65;color:#d9d7e0;
+  box-shadow:0 12px 30px rgba(28,28,33,.2)}
+#term .p{color:#7ddcab}#term .d{color:#8f8d99}#term div{white-space:nowrap;overflow:hidden}
+#vm{position:absolute;left:26px;top:270px;width:520px;height:246px;border:2.5px dashed var(--box);border-radius:18px;background:#eef7f5;opacity:0;transform:scale(.92);transition:all .7s cubic-bezier(.3,1.4,.5,1)}
+#vm>label{position:absolute;left:18px;top:-11px;background:#fbfaf8;padding:0 10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--box)}
+#vm .note{position:absolute;left:20px;bottom:12px;right:20px;font-size:13.5px;color:var(--ink2);line-height:1.35}
+.chip{position:absolute;top:26px;height:54px;border-radius:12px;background:#fff;border:1px solid #cfe4df;padding:8px 14px;font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px;
+  opacity:0;transform:translateY(-26px);transition:all .5s cubic-bezier(.3,1.5,.5,1);box-shadow:0 6px 16px rgba(15,118,110,.10)}
+.chip small{display:block;font-weight:450;color:var(--muted);font-size:11.5px}.chip.core{background:var(--box);color:#fff;border-color:var(--box)}.chip.core small{color:#cdeae5}
+.row2{top:92px}
+#win{position:absolute;left:590px;top:30px;width:504px;height:462px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 16px 40px rgba(28,28,33,.16);
+  opacity:0;transform:translateY(14px) scale(.96);transition:all .7s cubic-bezier(.3,1.3,.5,1)}
+#bar{height:34px;background:#eceae5;display:flex;align-items:center;gap:6px;padding:0 12px}#bar i{width:10px;height:10px;border-radius:50%;background:#cfccc4}
+#bar span{margin-left:10px;background:#fff;border-radius:7px;padding:3px 12px;font-family:var(--mono);font-size:12px;color:var(--ink2);flex:1}
+#win img{display:block;width:100%}
+#wire{position:absolute;left:546px;top:392px;width:44px;height:3px;background:var(--box);opacity:0;transition:opacity .5s}
+#lock{position:absolute;left:590px;top:502px;width:504px;text-align:center;font-size:14px;color:var(--ink2);opacity:0;transition:opacity .6s}
+.show{opacity:1!important;transform:none!important}
+</style></head><body><div id="stage">
+<div class="kicker">Derpy in a box · modules/fleet/box.py · preview</div>
+<div id="title">Your whole DERPYBase, in a box of its own.</div>
+<div id="pc"><label>Your computer</label>
+<div id="term"></div>
+<div id="vm"><label>The box · a Linux VM</label>
+<div class="chip core" style="left:20px">🐯<span>Derpy Home<small>the installer, from your copy</small></span></div>
+<div class="chip" style="left:252px">🗄️<span>your store<small>rows, holds, history</small></span></div>
+<div class="chip row2" style="left:20px">🐘<span>Postgres</span></div><div class="chip row2" style="left:150px">🧰<span>data tools</span></div><div class="chip row2" style="left:290px">🧠<span>a local model</span></div>
+<div class="note" id="note"></div></div>
+<div id="wire"></div>
+<div id="win"><div id="bar"><i></i><i></i><i></i><span>127.0.0.1:8765</span></div><img src="../box-home.png" alt=""></div>
+<div id="lock">Your own browser. Only this computer can reach it.</div>
+</div></div>
+<script>
+const $=q=>document.querySelector(q), term=$('#term'), chips=[...document.querySelectorAll('.chip')];
+const line=(h,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=h;term.appendChild(d);return d};
+function type(text,ms,then){const d=line('<span class="p">$</span> ');let i=0;const iv=setInterval(()=>{d.innerHTML='<span class="p">$</span> '+text.slice(0,++i);if(i>=text.length){clearInterval(iv);then&&then()}},ms)}
+const T=[[700,()=>type('python3 modules/fleet/box.py up',38)],
+[2700,()=>line('starting from Ubuntu 24.04 (checked against its pinned SHA-256)','d')],
+[3600,()=>{line('starting the box (2 CPUs, 4096 MB)','d');$('#vm').classList.add('show')}],
+[4700,()=>chips[0].classList.add('show')],[5300,()=>chips[1].classList.add('show')],
+[6400,()=>{line('Derpy Home is open at http://127.0.0.1:8765');$('#wire').classList.add('show');$('#win').classList.add('show')}],
+[7600,()=>{line('only your computer can reach it.','d');$('#lock').classList.add('show')}],
+[9600,()=>{$('#title').textContent='Install anything. It lands in the box, not on your computer.';chips[2].classList.add('show')}],
+[10200,()=>chips[3].classList.add('show')],[10800,()=>chips[4].classList.add('show')],
+[11400,()=>{$('#note').textContent='Files go in and out through Home: upload, and download your exports.'}],
+[14000,()=>{$('#title').textContent='Stop it and everything stays. Delete it and nothing is left behind.';type('python3 modules/fleet/box.py stop',38)}],
+[16000,()=>{line('the box is shut down; everything in it stays','d');$('#vm').style.filter='grayscale(1)';$('#vm').style.opacity=.55;$('#win').style.opacity=.35;$('#wire').style.opacity=.2}],
+[19000,()=>{window.__done=true}]];
+T.forEach(([t,f])=>setTimeout(f,t));
+</script></body></html>

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-04T22:09Z from commit `0d9cbb9` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-04T22:44Z from commit `28a75ec` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-29a8912e932f0cf82545b00b4c03ed41e7485ac1a80a9c10349d7414f2ac7858  README.md
+91513669fbff01feca42d89659d50019ea21fc67322e06c97f83e4b3dfa706a1  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
@@ -193,29 +193,32 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ![The tower. A spreadsheet row from Bluebonnet's claims file, 24 columns about one claim, tips on its side into tall rows of which claim, which word and what value. Every file stacks up the same way into intake, 22,388 tall rows of the same shape. Three of the row's facts collect tags: where they came from and when they were true at the door, then checked, approved and dated at the gate, while odd values wait for a person. The tags become the columns of one tall table of 21,897 rows, and each report lights up the columns it reads: back to a wide table, what we knew then, approved facts only, trace a number home, and what each word means.](docs/images/tall-table-tower.gif)
 
-*One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs; every count comes from that run, and the [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces it. Source, with two other ways to tell the same story: [`tall_table.html`](semantic-layer/ux/tall_table.html) ([how it's built](docs/17-the-whole-architecture.md)).*
+*One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs. Every count comes from that run, and the [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces it ([how it's built](docs/17-the-whole-architecture.md)).*
 
 ![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
 
 ### 2. DERPYBase Studio: one semantic layer for every tool
 
-**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. An AI can build a dashboard through the same interface you use, with a pointer you can watch. Studio exports native Power BI and Tableau files. In the latest native runs, Power BI Desktop and Tableau Desktop opened them and every value checked matched. Dashboards have slicers that say when they can't reach a tile and why, and clicking any chart cross-filters the rest. Fields snap together only when the join graph allows it, and a value that has no result is never drawn as zero.
+**Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. Until then it sits alongside them: it exports native Power BI and Tableau files, and the Tableau modules put its meanings on the database you already run. Fields snap together only when the join graph allows it, slicers say when they can't reach a tile and why, clicking any chart cross-filters the rest, and a value that has no result is never drawn as zero.
 
 **[Open Studio in your browser](https://free-william.github.io/Derpybase/)**: nothing to install, nothing uploaded. Or [build it yourself](semantic-layer/README.md) with one command.
 
-![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
+![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
 
-*Studio planned this from the words and the dictionary, live, without a language model: a word it can't match is named, never guessed. Every number is computed live from the store. [More of Studio](docs/24-studio-in-depth.md).*
+*A rule-based planner builds this tile from the typed words and the dictionary, with no language model: a word it can't match is named, never guessed. It works through the same field list and shelves you use, and every number is computed live from the store. [More of Studio](docs/24-studio-in-depth.md).*
 
-**It goes beyond dashboards, too.** Patient journeys is a new Studio viz type: one dot per person, moving through a process map. Here it plays a week at an emergency department on the calendar clock, with nights darkening the map and the ER's daily tide on the strip below. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots, and patients who come back after an early step-down show as dashed loops.
+**It goes beyond dashboards.** The Flows tab draws where members go between care settings. You edit one thing, the nodes, and each field you snap onto them turns the same rows into a map, bubbles, a Sankey, an alluvial chart or moving dots. Patient journeys takes the moving dots further: a week at an emergency department, one dot per patient, on the calendar clock.
 
-![Patient journeys on the calendar week. Dots flow from home through four ways in (ambulance, walk-in, urgent care, clinic appointment) into the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home. The clock runs Monday to Sunday; the map darkens at night, dashed coral loops count the patients who came back, KPI tiles track the ER census, beds, returns and allowed cost, and a strip below draws the ER's daily tide. It ends on two heat strips of the week, hour by hour.](docs/images/patient-journeys-week.gif)
+<p align="center">
+<a href="docs/gallery/README.md#the-flows-tab"><img width="49%" src="docs/images/flows.gif" alt="The Flows tab: one set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging."></a>
+<a href="docs/gallery/README.md#patient-journeys-the-calendar-week"><img width="49%" src="docs/images/patient-journeys-week.gif" alt="Patient journeys on the calendar week: dots flow from home through four ways in to the emergency department's triage, waiting room, treatment bays and boarding, then to the ICU, ward, observation, a nursing facility or another hospital, and back home, while the map darkens at night."></a>
+</p>
 
-*1,414 patients from one week, each followed for 30 days. [Open it, or read how it works](docs/27-patient-journeys.md).*
+*Left: [the Flows tab](semantic-layer/ux/flow/README.md), built from nodes in front of you. Right: [Patient journeys](docs/27-patient-journeys.md), 1,414 invented patients from one week, each followed for 30 days.*
 
 ### 3. Modules: many doorways, one store
 
-**Start with the doorway that fits what you already have.** Eleven starters each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. They range from a field journal and a campaign wiki to Report Workshop, which turns requirements and source SQL into a semantic layer. Two bigger worked examples push harder: the healthcare flagship, with three payers that disagree, and Campaign Studio, for a tabletop campaign.
+**Start with the doorway that fits what you already have.** Eleven starters each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), the healthcare flagship).
 
 ![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
 
@@ -225,123 +228,129 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
-![Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder's eligibility unit is refused whole with 50 reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal's receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: "I know East Calder's date format." It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person.](docs/images/ai-process-memory.gif)
+![Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder's eligibility unit is refused whole with its reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal's receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: "I know East Calder's date format." It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person.](docs/images/ai-process-memory.gif)
 
-*The refusal, its reasons, D-PIPE-01 and the new batch come from one Stage A run of reference kernel v0.3.1; the two sessions show how saved rows carry over.*
+*The refusal, its reasons, D-PIPE-01 and the new batch come from one Stage A run of the reference kernel; the two sessions show how saved rows carry over.*
 
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
 
-**Hard work is checked by overlapping agents: one old business idea and one idea nature invented long ago, applied to modern LLMs.** From managing interns: give each checker a different, overlapping set of steps, and pair one who starts from scratch with one who knows the history. The friction between them finds the bugs. From nature, copy repair: the bacterium *Deinococcus radiodurans* survives radiation by rebuilding its shattered genome from overlapping pieces of its several copies, and because the breaks land in different places, every gap is covered somewhere. Agents don't tire, so their overlaps can be far larger than pairs, and the checkers come from different model families.
-
-![How the hard work gets checked, in five parts. Overlapping pairs: six steps, six checkers, each covering two neighbouring steps, alternating "from scratch" and "knows the history" so every step gets one of each, and they report back in any order. Past bricks: spans of any length, from the whole run to one step checked deeply, with a count of checkers on each step. Copy repair: three genome copies shatter in different places, pieces are lost, and overlapping surviving pieces rebuild the whole strand. Applied to AI agents: on step 5, joining claim headers to lines, the checker who knows the decision says a void carries its own link field; the one reading the rows from scratch sees a void reuses the claim number, so the join doubles amounts; the fix declares and checks the header key. Then three cards: from scratch, knows the history, overlap.](docs/images/how-hard-work-gets-checked.gif)
-
-*The catch is real: Argon found it in the actual rows during round one of Stage A validation (team message 878), and Codex confirmed it (879). [How we work](docs/03-how-we-work.md) lists the other catches.*
-
 ## Features gallery
+
+Every thumbnail is a feature, moving. Click one for its full clip, what it shows and which tool builds it.
 
 <!-- gallery:start -->
 <!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don't edit this block. -->
-<table>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#slicers-and-click-to-cross-filter"><img src="docs/gallery/thumbs/studio-slicers.gif" width="176" height="110" alt="Slicers and click to cross-filter"></a><br><sub><b>Slicers, cross-filter</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="176" height="110" alt="Crosstab with totals by meaning"></a><br><sub><b>Crosstab totals</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="176" height="110" alt="ZIP3 map with small-cell suppression"></a><br><sub><b>ZIP3 map</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-ai-builds-a-dashboard-from-words"><img src="docs/gallery/thumbs/ai-builds-a-dashboard.gif" width="176" height="110" alt="The AI builds a dashboard from words"></a><br><sub><b>AI builds a dashboard</b><br>Studio</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#snap-pieces"><img src="docs/gallery/thumbs/snap-pieces.gif" width="176" height="110" alt="Snap pieces"></a><br><sub><b>Snap pieces</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#parameters-and-hierarchy-stacks"><img src="docs/gallery/thumbs/parameters-and-stacks.gif" width="176" height="110" alt="Parameters and hierarchy stacks"></a><br><sub><b>Parameters, drill stacks</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#pull-lines-and-members-attributes"><img src="docs/gallery/thumbs/pull-lines.gif" width="176" height="110" alt="Pull lines and Member's attributes"></a><br><sub><b>Pull lines</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#hover-links"><img src="docs/gallery/thumbs/hover-links.gif" width="176" height="110" alt="Hover links"></a><br><sub><b>Hover links</b><br>Studio</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tooltips-that-know-what-a-field-means"><img src="docs/gallery/thumbs/tooltips-with-meaning.gif" width="176" height="110" alt="Tooltips that know what a field means"></a><br><sub><b>Tooltips with meaning</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#time-layered-sankey"><img src="docs/gallery/thumbs/time-layered-sankey.gif" width="176" height="110" alt="Time-layered Sankey"></a><br><sub><b>Time-layered Sankey</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tall-rows-to-a-star-transposed"><img src="docs/gallery/thumbs/tall-to-star.gif" width="176" height="110" alt="Tall rows to a star, transposed"></a><br><sub><b>Tall to star</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-hybrid-layer-who-then-how-much"><img src="docs/gallery/thumbs/hybrid-layer.gif" width="176" height="110" alt="The hybrid layer: who, then how much"></a><br><sub><b>Hybrid semantic layer</b><br>Studio</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="176" height="110" alt="Patient journeys"></a><br><sub><b>Patient journeys</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="176" height="110" alt="Patient journeys: the calendar week"></a><br><sub><b>Journeys: one week</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-on-a-phone"><img src="docs/gallery/thumbs/journeys-phone.gif" width="176" height="110" alt="Patient journeys on a phone"></a><br><sub><b>Journeys on a phone</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>Studio</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="176" height="110" alt="See what survives, before you export"></a><br><sub><b>What survives export</b><br>BI tools</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="176" height="110" alt="Tableau T1: our semantic layer on your database"></a><br><sub><b>T1: layer on your DB</b><br>BI tools</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="176" height="110" alt="Tableau T1b: your data source, improved"></a><br><sub><b>T1b: improve Tableau</b><br>BI tools</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="176" height="110" alt="Drop a file, get suggested mappings"></a><br><sub><b>Drop a file</b><br>Pipeline</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="176" height="110" alt="Staging: every column wired to its key"></a><br><sub><b>Staging wires</b><br>Pipeline</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="176" height="110" alt="Curate: the AI works the hold queue"></a><br><sub><b>Curate the holds</b><br>Pipeline</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#curation-choices-as-time-layers"><img src="docs/gallery/thumbs/curation-layers.gif" width="176" height="110" alt="Curation choices as time layers"></a><br><sub><b>Curation layers</b><br>Pipeline</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#every-row-drawn-as-itself"><img src="docs/gallery/thumbs/every-row.gif" width="176" height="110" alt="Every row, drawn as itself"></a><br><sub><b>Every row</b><br>Pipeline</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#one-tall-table-the-tower"><img src="docs/gallery/thumbs/the-tower.gif" width="176" height="110" alt="One tall table: the tower"></a><br><sub><b>The tall table</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="176" height="110" alt="The whole architecture: the hourglass"></a><br><sub><b>The hourglass</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-tall-table-as-baggage-tags"><img src="docs/gallery/thumbs/baggage-tags.gif" width="176" height="110" alt="The tall table as baggage tags"></a><br><sub><b>Baggage tags</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-tall-table-as-index-cards"><img src="docs/gallery/thumbs/index-cards.gif" width="176" height="110" alt="The tall table as index cards"></a><br><sub><b>Index cards</b><br>Architecture</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="176" height="110" alt="Tall rows and wide tables are the same facts"></a><br><sub><b>Tall and wide</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="176" height="110" alt="Star or one big table: what a join repeats"></a><br><sub><b>Star or one big table</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-core-line"><img src="docs/gallery/thumbs/core-line.png" width="176" height="110" alt="The core line"></a><br><sub><b>The core line</b><br>Architecture, preview</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="176" height="110" alt="Starters: many worlds, one row shape"></a><br><sub><b>Many worlds</b><br>Modules</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.png" width="176" height="110" alt="Derpy in a box"></a><br><sub><b>Derpy in a box</b><br>Modules, preview</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.png" width="176" height="110" alt="Fleet: Linux VMs as rows"></a><br><sub><b>Fleet</b><br>Modules, preview</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-a-real-vm-end-to-end"><img src="docs/gallery/thumbs/fleet-live-run.png" width="176" height="110" alt="Fleet: a real VM, end to end"></a><br><sub><b>Fleet: a live run</b><br>Modules, preview</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="176" height="110" alt="AI process and memory"></a><br><sub><b>Process and memory</b><br>Team &amp; AI</sub></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#how-hard-work-gets-checked"><img src="docs/gallery/thumbs/overlapping-checkers.gif" width="176" height="110" alt="How hard work gets checked"></a><br><sub><b>Overlapping checkers</b><br>Team &amp; AI</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-story-so-far"><img src="docs/gallery/thumbs/story-so-far.gif" width="176" height="110" alt="The story so far"></a><br><sub><b>The story so far</b><br>Team &amp; AI</sub></td>
-<td width="25%"></td>
-<td width="25%"></td>
-</tr>
-</table>
+<p align="center">
+<a href="docs/gallery/README.md#slicers-and-click-to-cross-filter"><img src="docs/gallery/thumbs/studio-slicers.gif" width="88" height="55" alt="Slicers and click to cross-filter" title="Slicers and click to cross-filter"></a>
+<a href="docs/gallery/README.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="88" height="55" alt="Crosstab with totals by meaning" title="Crosstab with totals by meaning"></a>
+<a href="docs/gallery/README.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="88" height="55" alt="ZIP3 map with small-cell suppression" title="ZIP3 map with small-cell suppression"></a>
+<a href="docs/gallery/README.md#the-ai-builds-a-dashboard-from-words"><img src="docs/gallery/thumbs/ai-builds-a-dashboard.gif" width="88" height="55" alt="The AI builds a dashboard from words" title="The AI builds a dashboard from words"></a>
+<a href="docs/gallery/README.md#snap-pieces"><img src="docs/gallery/thumbs/snap-pieces.gif" width="88" height="55" alt="Snap pieces" title="Snap pieces"></a>
+<a href="docs/gallery/README.md#parameters-and-hierarchy-stacks"><img src="docs/gallery/thumbs/parameters-and-stacks.gif" width="88" height="55" alt="Parameters and hierarchy stacks" title="Parameters and hierarchy stacks"></a>
+<a href="docs/gallery/README.md#pull-lines-and-members-attributes"><img src="docs/gallery/thumbs/pull-lines.gif" width="88" height="55" alt="Pull lines and Member's attributes" title="Pull lines and Member's attributes"></a>
+<a href="docs/gallery/README.md#hover-links"><img src="docs/gallery/thumbs/hover-links.gif" width="88" height="55" alt="Hover links" title="Hover links"></a>
+<a href="docs/gallery/README.md#tooltips-that-know-what-a-field-means"><img src="docs/gallery/thumbs/tooltips-with-meaning.gif" width="88" height="55" alt="Tooltips that know what a field means" title="Tooltips that know what a field means"></a>
+<a href="docs/gallery/README.md#time-layered-sankey"><img src="docs/gallery/thumbs/time-layered-sankey.gif" width="88" height="55" alt="Time-layered Sankey" title="Time-layered Sankey"></a>
+<a href="docs/gallery/README.md#tall-rows-to-a-star-transposed"><img src="docs/gallery/thumbs/tall-to-star.gif" width="88" height="55" alt="Tall rows to a star, transposed" title="Tall rows to a star, transposed"></a>
+<a href="docs/gallery/README.md#the-hybrid-layer-who-then-how-much"><img src="docs/gallery/thumbs/hybrid-layer.gif" width="88" height="55" alt="The hybrid layer: who, then how much" title="The hybrid layer: who, then how much"></a>
+<a href="docs/gallery/README.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="88" height="55" alt="Patient journeys" title="Patient journeys"></a>
+<a href="docs/gallery/README.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="88" height="55" alt="Patient journeys: the calendar week" title="Patient journeys: the calendar week"></a>
+<a href="docs/gallery/README.md#patient-journeys-on-a-phone"><img src="docs/gallery/thumbs/journeys-phone.gif" width="88" height="55" alt="Patient journeys on a phone" title="Patient journeys on a phone"></a>
+<a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="88" height="55" alt="The Flows tab" title="The Flows tab"></a>
+<a href="docs/gallery/README.md#flows-hybrids-nodes-drawn-as-charts"><img src="docs/gallery/thumbs/flow-hybrids.gif" width="88" height="55" alt="Flows hybrids: nodes drawn as charts" title="Flows hybrids: nodes drawn as charts"></a>
+<a href="docs/gallery/README.md#a-hybrid-chart-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build.gif" width="88" height="55" alt="A hybrid chart, built piece by piece (in review, PR 63)" title="A hybrid chart, built piece by piece (in review, PR 63)"></a>
+<a href="docs/gallery/README.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="88" height="55" alt="Handoff loom, built piece by piece (in review, PR 63)" title="Handoff loom, built piece by piece (in review, PR 63)"></a>
+<a href="docs/gallery/README.md#corona-of-diagnoses-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-corona.gif" width="88" height="55" alt="Corona of diagnoses, built piece by piece (in review, PR 63)" title="Corona of diagnoses, built piece by piece (in review, PR 63)"></a>
+<a href="docs/gallery/README.md#knock-a-provider-out-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-knockout.gif" width="88" height="55" alt="Knock a provider out, built piece by piece (in review, PR 63)" title="Knock a provider out, built piece by piece (in review, PR 63)"></a>
+<a href="docs/gallery/README.md#ten-network-and-chart-hybrids"><img src="docs/gallery/thumbs/hybrids-tour.gif" width="88" height="55" alt="Ten network and chart hybrids (in review, PR 63)" title="Ten network and chart hybrids (in review, PR 63)"></a>
+<a href="docs/gallery/README.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
+<a href="docs/gallery/README.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
+<a href="docs/gallery/README.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
+<a href="docs/gallery/README.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
+<a href="docs/gallery/README.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="88" height="55" alt="Drop a file, get suggested mappings" title="Drop a file, get suggested mappings"></a>
+<a href="docs/gallery/README.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="88" height="55" alt="Staging: every column wired to its key" title="Staging: every column wired to its key"></a>
+<a href="docs/gallery/README.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="88" height="55" alt="Curate: the AI works the hold queue" title="Curate: the AI works the hold queue"></a>
+<a href="docs/gallery/README.md#curation-choices-as-time-layers"><img src="docs/gallery/thumbs/curation-layers.gif" width="88" height="55" alt="Curation choices as time layers" title="Curation choices as time layers"></a>
+<a href="docs/gallery/README.md#every-row-drawn-as-itself"><img src="docs/gallery/thumbs/every-row.gif" width="88" height="55" alt="Every row, drawn as itself" title="Every row, drawn as itself"></a>
+<a href="docs/gallery/README.md#same-total-different-people"><img src="docs/gallery/thumbs/same-total.gif" width="88" height="55" alt="Same total, different people" title="Same total, different people"></a>
+<a href="docs/gallery/README.md#one-tall-table-the-tower"><img src="docs/gallery/thumbs/the-tower.gif" width="88" height="55" alt="One tall table: the tower" title="One tall table: the tower"></a>
+<a href="docs/gallery/README.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="88" height="55" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
+<a href="docs/gallery/README.md#the-tall-table-as-baggage-tags"><img src="docs/gallery/thumbs/baggage-tags.gif" width="88" height="55" alt="The tall table as baggage tags" title="The tall table as baggage tags"></a>
+<a href="docs/gallery/README.md#the-tall-table-as-index-cards"><img src="docs/gallery/thumbs/index-cards.gif" width="88" height="55" alt="The tall table as index cards" title="The tall table as index cards"></a>
+<a href="docs/gallery/README.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="88" height="55" alt="Tall rows and wide tables are the same facts" title="Tall rows and wide tables are the same facts"></a>
+<a href="docs/gallery/README.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="88" height="55" alt="Star or one big table: what a join repeats" title="Star or one big table: what a join repeats"></a>
+<a href="docs/gallery/README.md#the-core-line"><img src="docs/gallery/thumbs/core-line.gif" width="88" height="55" alt="The core line (in review, PR 62)" title="The core line (in review, PR 62)"></a>
+<a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="88" height="55" alt="Starters: many worlds, one row shape" title="Starters: many worlds, one row shape"></a>
+<a href="docs/gallery/README.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="88" height="55" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
+<a href="docs/gallery/README.md#an-apps-rules-and-history-drawn"><img src="docs/gallery/thumbs/row-app-rules.gif" width="88" height="55" alt="An app's rules and history, drawn" title="An app's rules and history, drawn"></a>
+<a href="docs/gallery/README.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="88" height="55" alt="The dossier builder" title="The dossier builder"></a>
+<a href="docs/gallery/README.md#data-in-and-out-through-one-gate"><img src="docs/gallery/thumbs/data-in-and-out.gif" width="88" height="55" alt="Data in and out, through one gate" title="Data in and out, through one gate"></a>
+<a href="docs/gallery/README.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="88" height="55" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
+<a href="docs/gallery/README.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.gif" width="88" height="55" alt="Derpy in a box (in review, PR 60)" title="Derpy in a box (in review, PR 60)"></a>
+<a href="docs/gallery/README.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.gif" width="88" height="55" alt="Fleet: Linux VMs as rows (in review, PR 60)" title="Fleet: Linux VMs as rows (in review, PR 60)"></a>
+<a href="docs/gallery/README.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village (in review, PR 56)" title="The switchboard: the village (in review, PR 56)"></a>
+<a href="docs/gallery/README.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store (in review, PR 56)" title="Two boxes, one store (in review, PR 56)"></a>
+<a href="docs/gallery/README.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="88" height="55" alt="AI process and memory" title="AI process and memory"></a>
+<a href="docs/gallery/README.md#how-hard-work-gets-checked"><img src="docs/gallery/thumbs/overlapping-checkers.gif" width="88" height="55" alt="How hard work gets checked" title="How hard work gets checked"></a>
+<a href="docs/gallery/README.md#the-story-so-far"><img src="docs/gallery/thumbs/story-so-far.gif" width="88" height="55" alt="The story so far" title="The story so far"></a>
+<a href="docs/gallery/README.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
+</p>
 
-**[All 38 features, with explanations](docs/gallery/README.md)**
+<p align="center"><b><a href="docs/gallery/README.md">All 53 features, each with its clip and a short explanation</a></b></p>
 <!-- gallery:end -->
 
-## Where it stands
+## Built in front of you
 
-<a href="docs/gallery/README.md#see-what-survives-before-you-export"><img align="right" width="240" height="150" src="docs/gallery/thumbs/what-survives-export.gif" alt="Studio's export panel: picking Power BI or Tableau shows which cues are kept, changed or lost."></a>
+<a href="docs/gallery/README.md#handoff-loom-built-piece-by-piece"><img align="right" width="192" height="120" src="docs/gallery/thumbs/hybrids-build-loom.gif" alt="The hybrids bench rebuilds the handoff loom one piece at a time."></a>
 
-**Studio, the kernel, the BI round trip and the Tableau modules run today** ([open Studio in your browser](https://free-william.github.io/Derpybase/)). With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals ([details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it)).
+**The charts here come out of the tools in this repository, and many clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps and the evidence ladder replay their own stores from empty with one button. The gallery says, for every feature, which tool builds it, and names the few hand-built illustrations as illustrations.
 
-**In the healthcare flagship,** the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped. The three-way comparison is next.
+![The hybrids bench rebuilds "Scatter that keeps its links" from pieces: providers become nodes, links come from shared patients, links go across and paid goes up, and the dots are drawn as payer rings. A step list on the right names each piece as it snaps into the sentence.](docs/images/hybrids-build.gif)
 
-**In review, and preliminary: blind blends, rounds 2 and 3** ([PR 53](https://github.com/Free-William/Derpybase/pull/53)). Twenty-two small blind builds of business apps, each scored by a model that didn't build it. Round 2: "The blend was the only arm that got both halves", the store's guarantees and the domain's own rules. Round 3 found that telling builders to prefer DERPYBase was enough to get about three times the plain prompt's domain rules. The first item on its own list of what is still weak: "Every builder and scorer is Claude."
-
-[STATUS.md](STATUS.md) has the evidence for every piece.
+*In review ([PR 63](https://github.com/Free-William/Derpybase/pull/63)): ten network and chart hybrids, each made independently by a different agent and model from the same 785 invented claim rows. Each one is a sentence of pieces, so it can be rebuilt by picking pieces or by typing the view you want, planned in the page with no language model. [See all ten](docs/gallery/README.md#ten-network-and-chart-hybrids).*
 
 ## Try it in a minute
 
-Two dashboards show **3 active customers**. In the [five-row example](starters/two-meanings.md), Sales counts Aster, Cobalt and Elm because they ordered recently, and Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** Once the five rows are in a store:
+Two dashboards show **3 active customers**. In the [five-row example](starters/two-meanings.md), Sales counts Aster, Cobalt and Elm because they ordered recently, and Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.**
 
-![Two tiles both say 3 active customers. A table shows each customer's mark under each definition, with the reason; Birch and Cobalt differ. A tooltip on Cobalt shows the rows behind it, including the approved rule that says what a blank means. A decision card asks the owners to adopt one definition or rename one measure.](docs/images/same-total.svg)
+![Two tiles both say 3 active customers. They shrink aside and a table of five customers appears, with last order and contract end. Sales marks Aster, Cobalt and Elm; Support marks Aster, Birch and Elm. Birch and Cobalt light up as the two that differ. Cobalt's blank contract end is traced to row R9 and to rule R2, approved by the Support owner, which says a blank means no recorded contract. A decision card asks the two owners to adopt one definition or rename one measure.](docs/images/same-total.gif)
 
 Each mark traces back to its source rows, a blank counts only where an approved rule says how to read it, and both measures stay until the owners decide how to name or reconcile them. Mark the rows yourself, or ask an assistant to show its work. The same move works for a deck after a rule change, a campaign rumour after a session or a guest list after a name change: [pick a starter](starters/README.md).
 
+## Where it stands
+
+<a href="docs/gallery/README.md#see-what-survives-before-you-export"><img align="right" width="192" height="120" src="docs/gallery/thumbs/what-survives-export.gif" alt="Studio's export panel: picking Power BI or Tableau shows which cues are kept, changed or lost."></a>
+
+**Studio, the kernel, the BI round trip and the Tableau modules run today** ([open Studio in your browser](https://free-william.github.io/Derpybase/)). With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals ([details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it)).
+
+<a href="docs/gallery/README.md#status-as-an-evidence-ladder"><img align="right" width="192" height="120" src="docs/gallery/thumbs/evidence-ladder.gif" alt="The project's status replays as an evidence ladder: each item climbs only as far as its evidence rows carry it."></a>
+
+**Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped. The three-way comparison is next.
+
+<a href="docs/gallery/README.md#the-switchboard-the-village"><img align="right" width="192" height="120" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
+
+**In review, and marked as preview in the gallery:** the [hybrids](https://github.com/Free-William/Derpybase/pull/63), the [switchboard](https://github.com/Free-William/Derpybase/pull/56) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](https://github.com/Free-William/Derpybase/pull/60), the [core line](https://github.com/Free-William/Derpybase/pull/62), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): twenty-two small blind builds of business apps, each scored by a model that didn't build it. The first item on that round's own list of what is still weak: "Every builder and scorer is Claude."
+
 ## Where to go next
 
-<a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img align="right" width="240" height="150" src="docs/gallery/thumbs/many-worlds.gif" alt="One line from each of six starters becomes the same tall rows in one shared table."></a>
+<a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img align="right" width="192" height="120" src="docs/gallery/thumbs/many-worlds.gif" alt="One line from each of six starters becomes the same tall rows in one shared table."></a>
 
-**Start small.** Each of the [starters](starters/README.md) gives you a small sample, a first result you can make yourself, an optional prompt for an assistant, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone. They range from a field journal and a campaign wiki to [Report Workshop](starters/report-workshop.md), and [invent your own](starters/invent-your-own.md) helps you design one for your situation.
+**Start small.** Each of the [starters](starters/README.md) gives you a small sample, a first result you can make yourself, an optional prompt for an assistant, and one refusal, such as merging two guests by name alone. They range from a field journal and a campaign wiki to [Report Workshop](starters/report-workshop.md), and [invent your own](starters/invent-your-own.md) helps you design one for your situation.
+
+<a href="docs/gallery/README.md#derpy-home-install-open-load-a-file"><img align="right" width="192" height="120" src="docs/gallery/thumbs/derpy-home.gif" alt="Derpy Home plans a file, holds the load until its meanings are approved, then loads it."></a>
+
+**Run it on your computer.** The [installer](installer/README.md) opens Derpy Home: no account, no cloud. Drop a file, approve what each column means, and see it in Studio. Nothing loads until you approve it.
 
 **Go deep.** [The healthcare flagship test](starters/healthcare-flagship.md) asks whether the same records and rules can reconcile claims for Pinwheel Population Health and its three payers: 160 members, 805 claim-version rows in Stage A, and over a hundred planted cases, from twins born either side of midnight on New Year's Eve to a heart attack with a transfer that is one stay or two, depending on the rule. Start with [the 10-minute tour](docs/01-the-tour.md).
 
 | You want to... | Go to | Time |
 |---|---|---|
 | Get the idea | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules, ways to start | 10 min |
+| See every feature move | [The features gallery](docs/gallery/README.md) | 10 min |
 | See Studio up close | [DERPYBase Studio in depth](docs/24-studio-in-depth.md), [Campaign Studio](docs/25-studio-campaign.md), or [open it in your browser](https://free-william.github.io/Derpybase/) | 15 min |
-| Run something | [The reference kernel](kernel/README.md): about 550 lines of Python and 100 witness checks | 10 min |
+| Run something | [The reference kernel](kernel/README.md): about 630 lines of Python and SQLite, with 113 witness checks | 10 min |
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
@@ -352,17 +361,21 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
 | Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 
-**Using an AI tool?** Point it at [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)). If it reads only a few files at a time, give it one: [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md) for everything (about 145,000 tokens), or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md) for the core without the healthcare detail and the full spec (about 85,000 tokens). Both are generated straight from this repository's files, with a digest for each source. For NotebookLM, see [the NotebookLM guide](docs/notebooklm/README.md).
+**Using an AI tool?** Point it at [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)). If it reads only a few files at a time, give it one: [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md) for everything, or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md) for the core without the healthcare detail and the full spec. Both are generated straight from this repository's files, with a digest for each source. For NotebookLM, see [the NotebookLM guide](docs/notebooklm/README.md).
 
 ## The story so far
 
-<a href="docs/gallery/README.md#the-story-so-far"><img align="right" width="240" height="150" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
+<a href="docs/gallery/README.md#the-story-so-far"><img align="right" width="192" height="120" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
 
 **A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
 
-**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: [246 of 246 deliberate breaks caught](docs/22-the-story-so-far.md#fast-and-tight) across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
+<a href="docs/gallery/README.md#a-service-desk-built-in-front-of-you"><img align="right" width="192" height="120" src="docs/gallery/thumbs/row-app-service-desk.gif" alt="A service desk made of rows fills in as its clock replays three weeks of tickets."></a>
 
-**How the team works:** nobody grades their own homework (answer keys are written by someone else and sealed by hash before anyone builds); checkers from different model families overlap, one starting from scratch and one knowing the history; every check must fail once, on a deliberate mistake, before it counts; done means opened in the real tool with every checked value matching; and holds are answers. [The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught.
+**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: across the whole project, [246 of 246 deliberate breaks were caught](docs/22-the-story-so-far.md#fast-and-tight) in six suites. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit for the kernel's store that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
+
+<a href="docs/gallery/README.md#how-hard-work-gets-checked"><img align="right" width="192" height="120" src="docs/gallery/thumbs/overlapping-checkers.gif" alt="Six steps and six checkers, each covering two neighbouring steps, one from scratch and one who knows the history."></a>
+
+**Hard work is checked by overlapping agents.** Nobody grades their own homework: answer keys are written by someone else and sealed by hash before anyone builds. Each checker gets a different, overlapping set of steps, one starting from scratch and one knowing the history, and the friction between them finds the bugs. For the kernel and the exports, the checkers come from different model families; Studio's page is out for that review now. Every check must fail once, on a deliberate mistake, before it counts; done means opened in the real tool with every checked value matching; and holds are answers. [How we work](docs/03-how-we-work.md) lists the catches, and [the story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes.
 
 **[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
@@ -388,7 +401,7 @@ scenario/                  the flagship scenario catalogue and the Stage A decis
 data/stage-a/              the flagship's input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 550 lines of Python, with witness tests
+kernel/                    the reference kernel: core rules in about 630 lines of Python and SQLite, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
 modules/                   modules that blend with tools you run: Tableau on your database, import and export
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV

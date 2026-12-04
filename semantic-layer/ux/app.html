@@ -1431,7 +1431,7 @@ function targetsFor(spec, Q){
   return {rows, pbi:worst(1), tab:worst(2)};
 }
 // The tile's meta line in plain words: an estimate of whether its view and measures have a direct equivalent in each tool.
-const TGT_WORD = {native:'direct equivalent', fallback:'close equivalent', blocked:'can\u2019t be built from the export'};
+const TGT_WORD = {native:'direct equivalent', fallback:'close equivalent', blocked:'can\u2019t be built from the export', extension:'needs an add-on visual', drawn:'drawn only by DERPYBase'};
 const TGT_TIP = 'An estimate from rules of thumb, not tested in the tool: whether this tile\u2019s view and measures have a direct equivalent in Studio\u2019s Power BI and Tableau exports. Open the receipt for the reason behind each.';
 function tgtWords(T){ return `Power BI: ${TGT_WORD[T.pbi]} · Tableau: ${TGT_WORD[T.tab]}`; }
 function receiptHTML(spec, Q, P){

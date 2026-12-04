@@ -19,7 +19,7 @@ const M = [
   ['ghosts land in the wrong rail', "const rail = $(`.shelf[data-shelf=\"${SNAP.home(a.id)}\"] .chips`);", "const rail = $(`.shelf[data-shelf=\"filters\"] .chips`);"],
   ['lines during the replay', "clearPull(); clearTimeout(PULL.keep); if (!SNAP.on || SNAP.busy) return;", "clearPull(); clearTimeout(PULL.keep); if (!SNAP.on) return;"],
   ['"only these" narrows by the wrong attribute', "{op: same ? 'OR' : 'AND', attr:d.tallonly, value:d.v}", "{op: same ? 'OR' : 'AND', attr:'payer', value:d.v}"],
-  ['the drawer drops keyboard focus', "if (keepFocus){ const f = $(keepFocus); f && f.focus(); }", ""],
+  ['the drawer drops keyboard focus', "if (keepFocus){ const f = $(keepFocus); f && f.focus(); }", "if (keepFocus){ }"],   // keeps the else branch valid: an empty replacement was a syntax error, caught only as a crash
   ['roll-ups flattened in the drawer', "+ (KIDS[a] || []).map(k => row(k, depth + 1)).join('');", "+ (KIDS[a] || []).map(k => row(k, depth)).join('');"],
   ['a cancelled drag still throws lines', "if (id && PULL.dropped && onBoard().has(id))", "if (id && onBoard().has(id))"],
   ['a piece that won\'t fit still pulls', "if (!PULL.fromBoard && !SNAP.fit(id).ok){ clearPull(); return; }", ""],

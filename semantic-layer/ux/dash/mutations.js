@@ -40,6 +40,12 @@ const M = [
   ['a member set is applied to part of a tile that reads intake rows', 'if (!facts.length || miss.length) out.cfNot =', 'if (!facts.length) out.cfNot ='],
   ['a tile with no measure gets "don\'t carry it" with an empty list', "const notWhy = x => x.none ? 'it has no measure to filter' :", "const notWhy = x => false ? '' :"],
   ['slicer activity reads the Build tab\'s cutoff, not the tile\'s', 'if (!DS.active(s, cut)) continue;', 'if (!DS.active(s, state.cutoff)) continue;'],
+  // the calm first screen and the 11px label floor (test_dash.js sections 9 and 10)
+  ['the provenance line is always shown', "box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:normal;flex-wrap:wrap;row-gap:2px;line-height:18px;overflow:visible;opacity:0;", "box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:normal;flex-wrap:wrap;row-gap:2px;line-height:18px;overflow:visible;opacity:1;"],
+  ['the provenance line drops out of the tab order', ".tile:not(:hover):not(:focus-within)>.meta.dsl-meta{pointer-events:none}", ".tile:not(:hover):not(:focus-within)>.meta.dsl-meta{display:none}"],
+  ['the filter badges hide until hover too', ".tile:not(:hover):not(:focus-within) .dsl-badge.part{display:none}", ".tile:not(:hover):not(:focus-within) .dsl-badge{display:none}"],
+  ['chart labels shrink with their box', "if (!svg.clientWidth || svg.closest('[hidden]')) return;", "return;"],
+  ['every small chart label is hidden', "      if (fits){ kept.push(r); delete t.dataset.fitDrop; }", "      if (false){ kept.push(r); delete t.dataset.fitDrop; }"],
 ];
 const {verdict, why, tally} = require('../mut_verdict.js');
 const T = tally();

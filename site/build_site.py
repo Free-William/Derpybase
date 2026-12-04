@@ -69,7 +69,7 @@ def native_table(data):
         for k, e in entries.items():
             note = e.get("note") or {}
             same = ' class="same"' if e.get("tableau") == e.get("powerbi") == "native" else ""
-            rows.append(f'<tr{same}><td>{html.escape(labs.get(k, k))}</td>{level_cell(e.get("tableau"), note.get("tableau", ""))}'
+            rows.append(f'<tr{same}><td>{html.escape(e.get("label") or labs.get(k, k))}</td>{level_cell(e.get("tableau"), note.get("tableau", ""))}'
                         f'{level_cell(e.get("powerbi"), note.get("powerbi", ""))}</tr>')
     rows.append("</tbody></table>")
     total = sum(len(N.get(g, {})) for g, _ in GROUPS)

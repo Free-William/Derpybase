@@ -57,6 +57,13 @@ VERSION = "bi_roundtrip v0.1 (draft)"
 DATATYPES = ("string", "int64", "double", "decimal", "date", "datetime", "boolean")
 AUDIENCE = {"public": 0, "internal": 1, "restricted": 2}
 SYNTH_LABEL = "SYNTHETIC: shaped like the data, not an answer"
+# What has been opened in the real tools, and what hasn't. Update this when a Desktop run happens (STATUS.md, docs/14 s7).
+OPENED_EXPORT = "ce4c328 (2026-12-01)"
+OPENED = ("Last opened in the real tools: the export as of commit %s, in Power BI Desktop 2.160 and Tableau Desktop 2026.2 "
+          "and Tableau Desktop 2026.3, checked by hand on separate machines; every value checked matched. "
+          "Changes since then (the PMPM chasm guard and contribution measure, the conformed Plan and Age band, the date table, "
+          "the contribution denominator that keeps payer and period, and real zeros) are checked by the kernel tests only, "
+          "not yet in Desktop." % OPENED_EXPORT)
 
 # ------------------------------------------------------------------------------------------------ small helpers
 
@@ -288,7 +295,9 @@ def to_dax(ir, tree):
         return "[%s]" % caption(_find_measure(ir, tree["measure"])[1]).replace("]", "]]")
     if op == "ratio":
         # Money stays fixed decimal (exact sums); the ratio divides as double so it isn't cut to 4 places (BEAST 434 #3)
-        return "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
+        # '+ 0' on the numerator: where the denominator exists and the numerator has no rows (enrolled members with no
+        # claims), the ratio is a real 0, as Studio computes it; with no denominator DIVIDE still returns BLANK
+        return "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, tree["args"][0]), to_dax(ir, tree["args"][1]))
     t = table(ir, tree["table"])
     if op == "count_rows":
         return "COUNTROWS(%s)" % _qt(t["name"])
@@ -331,6 +340,29 @@ def chasm_tables(ir, m):
     return sorted(t for t in one if not table(ir, t).get("hidden"))
 
 
+def _pbi_columns(ir, t):
+    """The column captions the TMDL writes for a table, value-label columns included."""
+    out = []
+    for c in visible_columns(ir, t):
+        if exportable(c, "dax"):
+            out.append(caption(c))
+            if c.get("value_labels") and not c.get("calc"):
+                out.append(caption(c) + " (label)")
+    return out
+
+
+def _remove_filters(ir, tname):
+    """REMOVEFILTERS for one table the denominator can't carry. A table with many-to-one relationships of its own
+    (a fact such as Claim) is cleared column by column: REMOVEFILTERS('Claim') clears its EXPANDED table, which
+    takes Payer, Calendar and every other dimension it relates to with it, so the denominator would lose the
+    payer and the period too (practitioner review, 2026-12-04: Heronwood read $306,190 / 2,646 instead of / 827).
+    A dimension at the end of the star (Provider) expands to itself, so the table form is exact there."""
+    t = table(ir, tname)
+    if not any(r["from_table"] == tname and r.get("active", True) for r in ir["relationships"]):
+        return "REMOVEFILTERS(%s)" % _qt(tname)
+    return "REMOVEFILTERS(%s)" % ", ".join("%s[%s]" % (_qt(tname), c.replace("]", "]]")) for c in _pbi_columns(ir, t))
+
+
 def measure_dax(ir, m):
     """A measure's DAX: its override, its typed formula, or its carried expression; a cross-fact ratio is guarded
     against slicing by a table that reaches one side only, and an all-member denominator removes those filters."""
@@ -343,8 +375,8 @@ def measure_dax(ir, m):
         free = sorted(t for t in _reach(ir, _tree_tables(ir, num)) - _reach(ir, _tree_tables(ir, den)) if not table(ir, t).get("hidden"))
         d = to_dax(ir, den)
         if free:
-            d = "CALCULATE(%s, %s)" % (d, ", ".join("REMOVEFILTERS(%s)" % _qt(x) for x in free))
-        expr = "DIVIDE(CONVERT(%s, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
+            d = "CALCULATE(%s, %s)" % (d, ", ".join(_remove_filters(ir, x) for x in free))
+        expr = "DIVIDE(CONVERT(%s + 0, DOUBLE), CONVERT(%s, DOUBLE))" % (to_dax(ir, num), d)
     g = chasm_tables(ir, m)
     if g and m.get("formula"):
         expr = "IF(%s, BLANK(), %s)" % (" || ".join("ISFILTERED(%s)" % _qt(x) for x in g), expr)
@@ -355,13 +387,19 @@ def _tab_ref(ir, tname, cname):
     return "[%s]" % tableau_names(ir)[(tname, cname)]
 
 
-def to_tableau_calc(ir, tree):
+def to_tableau_calc(ir, tree, inline=False):
+    """inline=True writes a measure reference as the referenced measure's own formula (a multi-fact data source
+    can't publish nested calculations)."""
     op = tree["op"]
     if op == "measure":
+        if inline:
+            sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == tree["measure"])
+            if sub.get("formula"):
+                return to_tableau_calc(ir, parse_formula(ir, sub["formula"]), inline=True)
         return "[%s]" % tableau_measure_name(ir, tree["table"], tree["measure"])
     if op == "ratio":
         # SUM over no rows is NULL and x / 0 is NULL in Tableau, as DIVIDE gives BLANK in DAX: same result states
-        return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0]), to_tableau_calc(ir, tree["args"][1]))
+        return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0], inline), to_tableau_calc(ir, tree["args"][1], inline))
     if op == "count_rows":
         t = table(ir, tree["table"])
         key = t["columns"][0]["name"]
@@ -404,6 +442,7 @@ def _unq(s):
 
 
 _DAX_CONV = re.compile(r"^CONVERT\s*\((.*),\s*DOUBLE\s*\)$", re.I | re.S)
+_DAX_PLUS0 = re.compile(r"^(.*?)\s*\+\s*0$", re.S)   # a numerator's '+ 0' (BLANK becomes a real 0 over an existing denominator)
 
 
 _DAX_GUARD = re.compile(r"^IF\(\s*ISFILTERED\('(?:[^']|'')+'\)(?:\s*\|\|\s*ISFILTERED\('(?:[^']|'')+'\))*\s*,\s*BLANK\(\)\s*,\s*(.*)\)$", re.S)
@@ -434,6 +473,9 @@ def dax_to_formula(ir, text, seen=()):
         tt, mm = _find_measure(ir, m.group(1))
         return ("[%s]" % mm["name"], "recognized") if mm else (None, "unresolved measure [%s]" % m.group(1))
     m = _DAX_CONV.match(t)
+    if m:
+        return dax_to_formula(ir, m.group(1), seen)
+    m = _DAX_PLUS0.match(t)
     if m:
         return dax_to_formula(ir, m.group(1), seen)
     m = _DAX_DIV.match(t)
@@ -792,6 +834,8 @@ def tmdl_files(ir):
         lines.append("table %s" % _q(t["name"]))
         if t.get("hidden"):
             lines.append("\tisHidden")
+        if t.get("data_category"):   # Time: the date table (Mark as date table), keyed by its is_key date column
+            lines.append("\tdataCategory: %s" % t["data_category"])
         lines.append("")
         cols = [c for c in visible_columns(ir, t) if exportable(c, "dax")]
         for m in [m for m in visible_measures(ir, t) if exportable(m, "dax")]:
@@ -828,6 +872,8 @@ def tmdl_files(ir):
             else:
                 lines.append("\tcolumn %s" % _q(caption(c)))
             lines.append("\t\tdataType: %s" % _TMDL_TYPE[c["datatype"]])
+            if c.get("is_key"):
+                lines.append("\t\tisKey")
             if fmt_to_pbi(c.get("format")):
                 lines.append("\t\tformatString: %s" % fmt_to_pbi(c["format"]))
             if c.get("hidden"):
@@ -1092,6 +1138,8 @@ def to_bim(ir):
             tj["description"] = d
         if t.get("hidden"):
             tj["isHidden"] = True
+        if t.get("data_category"):
+            tj["dataCategory"] = t["data_category"]
         for c in [c for c in visible_columns(ir, t) if exportable(c, "dax")]:
             cj = {"name": caption(c), "dataType": _TMDL_TYPE[c["datatype"]],
                   "summarizeBy": _SUMMARIZE.get(c.get("summarize") or "none", "none")}
@@ -1106,6 +1154,8 @@ def to_bim(ir):
                     cj[key] = val
             if c.get("hidden"):
                 cj["isHidden"] = True
+            if c.get("is_key"):
+                cj["isKey"] = True
             cj["annotations"] = [{"name": "DERPY", "value": json.dumps(_derpy_payload(c))}]
             tj["columns"].append(cj)
         ms = []
@@ -1260,9 +1310,16 @@ def tableau_split(ir):
     """One Tableau data source per fact table when the model isn't a tree (Power BI's star with several facts
     sharing dimensions has cycles in Tableau's terms). Each part holds one fact, the dimensions it reaches, its
     measures, and the measures of other parts it doesn't need. A measure that reads two facts is left out of
-    every part (blocked: Tableau would need blending)."""
+    every part (blocked: Tableau would need blending).
+
+    Opt-in: ir["tableau_split"] = "multi-fact" (or with_split(ir, "multi-fact")) writes ONE data source holding every
+    fact instead, for Tableau 2024.2.1 and later (multi_fact_part)."""
     if is_tree(ir):
         return [ir]
+    if ir.get("tableau_split", "per-fact") == "multi-fact":
+        return [multi_fact_part(ir)]
+    if ir.get("tableau_split", "per-fact") != "per-fact":
+        raise ValueError("tableau_split must be 'per-fact' or 'multi-fact', not %r" % ir.get("tableau_split"))
     facts = [t["name"] for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
     parts = []
     for f in facts:
@@ -1282,6 +1339,181 @@ def tableau_split(ir):
             t["measures"] = [m for m in t.get("measures", []) if _reads_only(part, m)]
         parts.append(part)
     return parts
+
+
+TABLEAU_SPLITS = ("per-fact", "multi-fact")
+
+
+def with_split(ir, split):
+    """The IR with a Tableau split mode set, for the writers that call tableau_split() (to_twb, write_twbx, write_tdsx,
+    tableau_sheets, tableau_data_files, receipt). 'per-fact' is the default and the shape Desktop has opened since
+    2025.1; 'multi-fact' needs Tableau 2024.2.1 or later."""
+    if split not in TABLEAU_SPLITS:
+        raise ValueError("split must be one of %s, not %r" % (", ".join(TABLEAU_SPLITS), split))
+    return dict(ir, tableau_split=split)
+
+
+def _facts(ir):
+    return sorted({r["from_table"] for r in ir["relationships"] if r.get("active", True)})
+
+
+def _fact_reach(ir, fact):
+    """The tables a fact reaches along active many-to-one relationships, stopping at other facts: in a multi-fact data
+    source the facts are base tables, and a base table doesn't relate to another base table."""
+    facts = set(_facts(ir))
+    keep, todo = {fact}, [fact]
+    while todo:
+        n = todo.pop()
+        for r in ir["relationships"]:
+            if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
+                keep.add(r["to_table"])
+                todo.append(r["to_table"])
+    return keep
+
+
+def _side_reach(ir, tree):
+    return set().union(*[_fact_reach(ir, f) for f in _tree_tables(ir, tree)])
+
+
+def _tableau_dim_fields(ir, tables):
+    """Tableau names of the fields a person could put on a shelf from these tables: every visible, non-calculated
+    column that isn't summed by default (a measure field can't sit in an EXCLUDE list)."""
+    names, out = tableau_names(ir), []
+    for t in ir["tables"]:
+        if t["name"] not in tables:
+            continue
+        for c in visible_columns(ir, t):
+            if c.get("calc") or not exportable(c, "tableau"):
+                continue
+            if c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal"):
+                continue
+            out.append("[%s]" % names[(t["name"], c["name"])])
+    return out
+
+
+MF_TOLERANCE = "0.0000005"   # SUM against the same SUM summed in another order: equal well inside this; one cent apart isn't
+
+
+def mf_ratio_sides(ir, m):
+    """(numerator tree, denominator tree, fields only the numerator's facts reach, fields only the denominator's facts
+    reach, tables neither side reaches) for a ratio whose sides read different facts; None otherwise."""
+    if not m.get("formula"):
+        return None
+    try:
+        tree = parse_formula(ir, m["formula"])
+    except ValueError:
+        return None
+    if tree["op"] != "ratio":
+        return None
+    num, den = tree["args"]
+    if _tree_tables(ir, num) == _tree_tables(ir, den):
+        return None
+    rn, rd = _side_reach(ir, num), _side_reach(ir, den)
+    neither = sorted(t["name"] for t in ir["tables"] if t["name"] not in rn | rd and not t.get("hidden"))
+    return num, den, _tableau_dim_fields(ir, rn - rd), _tableau_dim_fields(ir, rd - rn), neither
+
+
+def _same_at_grain(agg, fields, zn=False):
+    """True in a view that has none of `fields` on a shelf: EXCLUDE of a field that isn't in the view changes nothing,
+    and EXCLUDE of one that is gives the total across it, which differs unless the cell holds all of it. zn=True
+    reads a side with no rows as 0, so an enrolled member with no claims passes the guard and shows a real 0."""
+    if zn:
+        return "ABS(ZN(%s) - ZN(MIN({EXCLUDE %s : %s}))) < %s" % (agg, ", ".join(fields), agg, MF_TOLERANCE)
+    return "ABS(%s - MIN({EXCLUDE %s : %s})) < %s" % (agg, ", ".join(fields), agg, MF_TOLERANCE)
+
+
+def mf_calc(ir, m):
+    """A cross-fact ratio's Tableau calculation in a multi-fact data source, written inline (a published multi-fact
+    data source can't hold nested calculations, Tableau's docs) and guarded:
+
+    - a plain ratio (PMPM, claims per 1,000) is NULL when a field only one side's facts reach is on a shelf. There,
+      Tableau repeats the other side's total on every row, so PMPM by Specialty would be paid by specialty over ALL
+      member months: Studio's chasm trap, silently. Tableau has no ISFILTERED, so the guard compares each side with
+      itself EXCLUDE-ing those fields; the two differ exactly when one of them splits the view.
+    - an all-member-denominator measure (den_all) is the plain ratio: the multi-fact repeat IS its denominator
+      (member months not split by claim-only fields, still split by shared ones, as REMOVEFILTERS does in DAX). It
+      is guarded only against fields the denominator alone reaches (member-month plan), which split it alone.
+
+    Neither guard sees the Filters shelf: a filter on a claim-only field filters claims and not member months, and an
+    EXCLUDE can't tell (the receipt says so). Returns None when the measure isn't a cross-fact ratio."""
+    sides = mf_ratio_sides(ir, m)
+    if not sides:
+        return None
+    num, den, num_only, den_only, _neither = sides
+    a, d = to_tableau_calc(ir, num, inline=True), to_tableau_calc(ir, den, inline=True)
+    # ZN on the numerator: where the denominator exists and the numerator has no rows (enrolled members with no
+    # claims) the ratio is a real 0, as Studio computes it and the DAX's '+ 0' does; no denominator stays NULL
+    if m.get("_tableau"):
+        value = _inline_tableau(ir, m["_tableau"])
+        value = value.replace("(%s)" % a, "ZN(%s)" % a, 1) if "(%s)" % a in value else value
+    else:
+        value = "(ZN(%s)) / (%s)" % (a, d)
+    conds = []
+    if num_only and not m.get("den_all"):
+        conds.append(_same_at_grain(a, num_only, zn=True))
+    if den_only:
+        conds.append(_same_at_grain(d, den_only))
+    return "IF %s THEN %s END" % (" AND ".join(conds), value) if conds else value
+
+
+def _inline_tableau(ir, text, depth=0):
+    """[Calculation_x] references replaced by the referenced measure's formula, in parentheses."""
+    calcs = {}
+    for t, mm in _all_measures(ir):
+        calcs["[%s]" % tableau_measure_name(ir, t["name"], mm["name"])] = mm
+
+    def sub(mt):
+        mm = calcs.get(mt.group(0))
+        if mm is None or depth > 8:
+            return mt.group(0)
+        inner = mm.get("_tableau") or to_tableau_calc(ir, parse_formula(ir, mm["formula"]), inline=True)
+        return "(%s)" % _inline_tableau(ir, inner, depth + 1)
+    return re.sub(r"\[Calculation_[0-9a-f]+\]", sub, text)
+
+
+def multi_fact_part(ir):
+    """Every fact and the dimensions they reach as ONE Tableau data source (Tableau 2024.2.1 and later: multi-fact
+    relationships, several base tables related through the dimensions they share). The XML is the same shape the
+    T1c module (modules/bi-blend, --several-facts) wrote and Tableau Desktop 2026.2 opened on Postgres (Habitat 480);
+    here it reads the CSV files. Inactive relationships stay out (Tableau has no inactive state). A cross-fact ratio
+    gets mf_calc(); a measure that refers to another is written inline; each cross-fact ratio's description says
+    which fields it can be split by."""
+    part = json.loads(json.dumps(ir, default=str))
+    part.pop("tableau_split", None)
+    part["relationships"] = [r for r in part["relationships"] if r.get("active", True)]
+    facts = _facts(part)
+    keep = set().union(*(_fact_reach(part, f) for f in facts)) if facts else set()
+    part["tables"] = [t for t in part["tables"] if t["name"] in keep]
+    part["_multi_fact"] = True
+    for t in part["tables"]:
+        for m in t.get("measures", []):
+            calc = mf_calc(part, m)
+            if calc is None and m.get("formula"):
+                try:
+                    tree = parse_formula(part, m["formula"])
+                except ValueError:
+                    continue
+                if m.get("_tableau"):
+                    calc = _inline_tableau(part, m["_tableau"])
+                elif tree["op"] in ("measure", "ratio"):
+                    calc = to_tableau_calc(part, tree, inline=True)
+            if calc is not None:
+                m["_tableau"] = calc
+            sides = mf_ratio_sides(part, m)
+            if sides:
+                num, den = sides[0], sides[1]
+                shared = sorted((_side_reach(part, num) & _side_reach(part, den)) - set(facts))
+                d = m.setdefault("derpy", {})
+                d["how_to_use"] = []      # advice written for the split model doesn't hold here; the caveat says what does
+                note = ("In this Tableau data source it reads %s, so split or filter it only by fields from %s. A field "
+                        "from one side only makes it NULL (Tableau would repeat the other side's total). A filter on such a "
+                        "field isn't caught: it filters one side and not the other." if not m.get("den_all") else
+                        "In this Tableau data source the denominator isn't split by claim-only fields (Tableau repeats it), "
+                        "which is what this measure means; it is still split by fields from %s. A member-month-only field "
+                        "on a shelf makes it NULL.")
+                d["caveats"] = [note % ((" and ".join(sorted(_tree_tables(part, num) | _tree_tables(part, den))), ", ".join(shared) or "none")
+                                        if not m.get("den_all") else ", ".join(shared) or "none")] + list(d.get("caveats") or [])
+    return part
 
 
 def _reads_only(part, m):
@@ -1807,7 +2039,9 @@ def receipt(ir, target):
             add(name, "fallback", "Tableau relationships filter both ways by default; the direction setting has no equivalent")
         else:
             add(name, "native", "relationship")
-    if not pbi and not is_tree(ir):
+    if not pbi and not is_tree(ir) and ir.get("tableau_split") == "multi-fact":
+        _multi_fact_receipt(ir, add)
+    elif not pbi and not is_tree(ir):
         parts = tableau_split(ir)
         add("model shape", "fallback", "Tableau relationships must form a tree; the model is split into %d data sources, one per fact: %s"
             % (len(parts), ", ".join(p["name"] for p in parts)))
@@ -1815,9 +2049,10 @@ def receipt(ir, target):
         for t in ir["tables"]:
             for m in t.get("measures", []):
                 if m["name"] not in kept and (m.get("formula") or (m.get("expression") or {}).get("tableau")):
-                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table, and this export writes one Tableau "
-                        "data source per fact, so it is left out. Tableau 2024.2.1 and later can hold several facts in one data source "
-                        "(modules/bi-blend, T1c, --several-facts); this export doesn't do that yet")
+                    add("%s.[%s]" % (t["name"], caption(m)), "blocked", "reads more than one fact table, and this plain export writes one "
+                        "Tableau data source per fact, so it is left out (no ratio across facts is in the file). It needs the T1c module "
+                        "(modules/bi-blend, --several-facts), which puts the facts in one data source (Tableau 2024.2.1 and later); "
+                        "the plain export doesn't include that")
     if ir.get("synthetic"):
         add("data", "native", "file is labelled SYNTHETIC in its caption/description and model annotation")
     blocked = {i["item"] for i in items if i["status"] == "blocked"}
@@ -1832,6 +2067,44 @@ def receipt(ir, target):
                 ("opens with no dialog", "not yet"),
                 ("every page draws correctly, numbers match witness.json", "not yet"),
                 ("the published web view draws correctly", "not yet"))]}
+
+
+def _multi_fact_receipt(ir, add):
+    """Receipt lines for split='multi-fact': what the one data source does, what each cross-fact ratio's guard
+    catches, and what it can't."""
+    part = multi_fact_part(ir)
+    facts = _facts(part)
+    add("model shape", "fallback", "one Tableau data source with %d base tables (%s) related through the dimensions they "
+        "share: multi-fact relationships, Tableau 2024.2.1 or later. Earlier versions can't open it (export with "
+        "split='per-fact' for them). Not yet opened in Tableau Desktop from CSV files; the same XML shape opened on "
+        "Postgres (modules/bi-blend T1c, Habitat 480)" % (len(facts), ", ".join(facts)))
+    for t in part["tables"]:
+        for m in t.get("measures", []):
+            sides = mf_ratio_sides(part, m)
+            if not sides:
+                continue
+            name = "%s.[%s]" % (t["name"], caption(m))
+            num, den, num_only, den_only, neither = sides
+            one = sorted((_side_reach(part, num) ^ _side_reach(part, den)) - set(facts))
+            if m.get("den_all"):
+                add(name + " denominator", "fallback", "all-member denominator from the multi-fact relationships themselves: "
+                    "Tableau repeats member months on fields only claims reach (%s and the claim columns), as the DAX "
+                    "denominator's REMOVEFILTERS on those columns does, and still splits them by shared fields. A FIXED LOD isn't used: it would ignore the shared "
+                    "fields and filters too, and differ from Studio by payer" % ", ".join(t2 for t2 in one if t2 in _side_reach(part, num)))
+            else:
+                add(name + " chasm guard", "fallback", "NULL when a field from %s or a column of one fact only is on a shelf "
+                    "(EXCLUDE comparison; Tableau has no ISFILTERED). Studio refuses the same cells. Unverified in Desktop: "
+                    "Tableau's docs say EXCLUDE may be wrongly marked invalid in multi-fact data sources" % (", ".join(one) or "no table"))
+            if m.get("den_all"):
+                add(name + " filters", "fallback", "a filter on a claim-only field filters paid and not member months, which is "
+                    "this measure's meaning; a filter on one of Member month's own columns (%s) splits the denominator alone and no "
+                    "calculation can see it" % ", ".join(f.strip("[]") for f in den_only))
+            else:
+                add(name + " filters", "fallback", "a filter on a field only one side reaches filters that side and not the other, "
+                    "and no calculation can see it: the description says to filter only by shared fields")
+            if neither:
+                add(name + " unrelated tables", "fallback", "neither side reaches %s: Tableau repeats the whole ratio on every "
+                    "row of it (shown, not refused)" % ", ".join(neither))
 
 
 # ------------------------------------------------------------------------------------------------ import: Power BI
@@ -2731,10 +3004,12 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
 
     Studio answers questions in the browser from fact rows plus its DIM/MEAS mapping (a dimension reaches a fact
     natively, via a conformed key, or as a role-playing date). This adapter mirrors that mapping in tables:
-      facts: Member month, Claim (settled), Held chain; dimensions: Payer, Calendar, Member, Provider.
-      Plan, age band and dual status live on Member month; claims carry 'Plan on service date' and 'Age band on
-      service date' precomputed with Studio's own anchor-date lookup, so a claim isn't counted under a plan it
-      wasn't in. Paid month is a role-playing (inactive) relationship to Calendar.
+      facts: Member month, Claim (settled), Held chain; dimensions: Payer, Calendar, Member, Provider, Plan, Age band.
+      Plan and Age band are conformed, as Studio conforms them: member months relate by their own plan and age band,
+      claims by the plan and age band on the service date (Studio's anchor-date lookup, precomputed), so a claim
+      isn't counted under a plan it wasn't in and PMPM by Plan divides like with like. Dual status lives on Member
+      month only (Studio refuses PMPM by it too). Paid month is a role-playing (inactive) relationship to Calendar.
+      Calendar carries a Month start date and is marked as the date table.
     Money is converted from integer cents to dollars. Every field's meaning, folder, notes, pairings, value
     meanings, sensitivity and hold count travel. The four held chains at the cutoff become the holds table, so
     'Paid amount state' says partial for the payer and month a held chain falls in."""
@@ -2788,6 +3063,10 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
     members = {}
     for r in model["facts"]["member_month"]:
         members.setdefault(r["member_key"], r.get("sex"))
+    plan_of = lambda r: (mm_index.get("%s|%s|%s" % (r.get("member_key"), r["payer"], r["svc_month"])) or {}).get("plan") or "(none on anchor date)"
+    band_of = lambda r: (mm_index.get("%s|%s" % (r.get("member_key"), r["svc_month"])) or {}).get("age_band") or "(none on anchor date)"
+    plans = sorted({r.get("plan") for r in mm if r.get("plan")} | {plan_of(r) for r in ce})
+    bands = sorted({r.get("age_band") for r in mm if r.get("age_band")} | {band_of(r) for r in ce})
     provs = {}
     for r in ce + ch:
         if r.get("provider"):
@@ -2800,9 +3079,14 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
          "rows": [{"payer": p, "payer_name": (model.get("sources", {}).get(p) or {}).get("name", p)} for p in payers]},
         {"name": "Calendar", "description": "One row per month in the window. Maturity is as of cutoff %s." % cutoff,
          "source": {"kind": "csv", "file": "calendar.csv"},
-         "columns": [fld("month"), fld("year", datatype="int64"), fld("maturity")],
+         "data_category": "Time", "date_key": "date",   # marked as the date table, so YTD, SPLY and rolling 12 work on it
+         "columns": [fld("month"), fld("year", datatype="int64"), fld("maturity"),
+                     {"name": "date", "caption": "Month start", "datatype": "date", "format": "date", "is_key": True, "folder": paths.get("month"),
+                      "description": "The first day of the month, as a date: the date table's key, so time intelligence (year to "
+                                     "date, same period last year, rolling 12 months) works on the exported model. One row per month, "
+                                     "so DAX time intelligence works at month grain."}],
          "measures": [], "hierarchies": [{"name": "Year > Month", "levels": ["year", "month"], "folder": paths.get("month")}],
-         "rows": [{"month": m, "year": int(m[:4]), "maturity": cut["maturity"].get(m, "incomplete")} for m in months]},
+         "rows": [{"month": m, "year": int(m[:4]), "maturity": cut["maturity"].get(m, "incomplete"), "date": m + "-01"} for m in months]},
         {"name": "Member", "description": "One row per person (Pinwheel's own key).", "source": {"kind": "csv", "file": "member.csv"},
          "columns": [fld("member_key"), fld("sex")], "measures": [], "hierarchies": [],
          "rows": [{"member_key": k, "sex": v} for k, v in sorted(members.items())]},
@@ -2810,9 +3094,18 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
          "columns": [fld("provider"), fld("specialty")], "measures": [],
          "hierarchies": [{"name": "Specialty > Provider", "levels": ["specialty", "provider"], "folder": paths.get("provider")}],
          "rows": [{"provider": k, "specialty": v} for k, v in sorted(provs.items())]},
+        {"name": "Plan", "description": "One row per plan. Conformed: member months relate by the plan they cover, claims by the "
+                                     "plan the member held on the service date (Studio's anchor-date lookup), so PMPM by Plan "
+                                     "divides each plan's paid by that plan's own member months.",
+         "source": {"kind": "csv", "file": "plan.csv"}, "columns": [fld("plan")], "measures": [], "hierarchies": [],
+         "rows": [{"plan": v} for v in plans]},
+        {"name": "Age band", "description": "One row per age band. Conformed: member months relate by the member's age band that "
+                                        "month, claims by the age band on the service date, so PMPM by Age band divides like with like.",
+         "source": {"kind": "csv", "file": "age_band.csv"}, "columns": [fld("age_band")], "measures": [], "hierarchies": [],
+         "rows": [{"age_band": v} for v in bands]},
         {"name": "Member month", "description": "One row per member, payer and month of coverage.", "source": {"kind": "csv", "file": "member_month.csv"},
          "columns": [fld("member_key", hidden=True), fld("payer", hidden=True), fld("month", hidden=True),
-                     fld("plan"), fld("age_band"), fld("dual"),
+                     fld("plan", hidden=True), fld("age_band", hidden=True), fld("dual"),
                      {"name": "mm_any_v", "caption": "Member months, any day (row)", "datatype": "int64", "hidden": True, "summarize": "sum"},
                      {"name": "mm_mid_v", "caption": "Member months, mid-month (row)", "datatype": "int64", "hidden": True, "summarize": "sum"},
                      {"name": "member_days_v", "caption": "Member days (row)", "datatype": "int64", "hidden": True, "summarize": "sum"}],
@@ -2827,8 +3120,8 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                      {"name": "svc_month", "caption": "Service month", "datatype": "string", "hidden": True},
                      {"name": "paid_month", "caption": "Paid month (key)", "datatype": "string", "hidden": True},
                      fld("bill_kind"), fld("claim_status", name="status"), fld("settle_rule", name="rule"), fld("dx"),
-                     fld("plan", name="plan_on_svc", caption="Plan on service date", folder=paths.get("plan")),
-                     fld("age_band", name="age_band_on_svc", caption="Age band on service date", folder=paths.get("age_band")),
+                     fld("plan", name="plan_on_svc", caption="Plan on service date", hidden=True),
+                     fld("age_band", name="age_band_on_svc", caption="Age band on service date", hidden=True),
                      {"name": "paid_v", "caption": "Paid (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
                      {"name": "allowed_v", "caption": "Allowed (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
                      {"name": "billed_v", "caption": "Billed (row, USD)", "datatype": "decimal", "hidden": True, "summarize": "sum"},
@@ -2838,14 +3131,13 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                       meas("billed", "sum(Claim.billed_v)", "currency:USD:2"), meas("claim_events", "sum(Claim.counts_v)", "integer"),
                       meas("pmpm", "ratio([paid], [mm_any])", "currency:USD:2"),
                       meas("per_1000", "ratio([claim_events], [mm_any])", "decimal:1",
-                           _dax="DIVIDE([Claims (settled)] * 12000, [Member months (any day)])",
+                           _dax="DIVIDE(([Claims (settled)] + 0) * 12000, [Member months (any day)])",
                            _tableau="([%s] * 12000) / ([%s])")],
          "hierarchies": [],
          "rows": [{"chain": r["chain"], "member_key": r.get("member_key"), "payer": r["payer"], "provider": r.get("provider"),
                    "svc_month": r["svc_month"], "paid_month": r.get("paid_month"), "bill_kind": r.get("bill_kind"), "status": r.get("status"),
                    "rule": r.get("rule"), "dx": r.get("dx"),
-                   "plan_on_svc": (mm_index.get("%s|%s|%s" % (r.get("member_key"), r["payer"], r["svc_month"])) or {}).get("plan") or "(none on anchor date)",
-                   "age_band_on_svc": (mm_index.get("%s|%s" % (r.get("member_key"), r["svc_month"])) or {}).get("age_band") or "(none on anchor date)",
+                   "plan_on_svc": plan_of(r), "age_band_on_svc": band_of(r),
                    "paid_v": usd(r.get("paid")), "allowed_v": usd(r.get("allowed")), "billed_v": usd(r.get("billed")),
                    "counts_v": 0 if r.get("status") == "void" else 1} for r in ce]},
         {"name": "Held chain", "description": "One row per claim chain held at cutoff %s, with the reason. Held values are never in the paid totals." % cutoff,
@@ -2887,8 +3179,11 @@ def ir_from_studio(model, cutoff="CUT-FINAL", audience="internal", include_rows=
                                                         "cardinality": "many_to_one", "active": active, "cross_filter": "single", "role": role}
     ir["relationships"] = [R("Member month", "member_key", "Member", "member_key"), R("Member month", "payer", "Payer", "payer"),
                            R("Member month", "month", "Calendar", "month", role="coverage month"),
+                           R("Member month", "plan", "Plan", "plan"), R("Member month", "age_band", "Age band", "age_band"),
                            R("Claim", "member_key", "Member", "member_key"), R("Claim", "payer", "Payer", "payer"),
                            R("Claim", "provider", "Provider", "provider"),
+                           R("Claim", "plan_on_svc", "Plan", "plan", role="plan on service date"),
+                           R("Claim", "age_band_on_svc", "Age band", "age_band", role="age band on service date"),
                            R("Claim", "svc_month", "Calendar", "month", role="service month (period anchor)"),
                            R("Claim", "paid_month", "Calendar", "month", active=False, role="paid month (role-playing)"),
                            R("Held chain", "payer", "Payer", "payer"), R("Held chain", "svc_month", "Calendar", "month"),
@@ -3040,7 +3335,7 @@ def evaluate(ir, measure, by=None):
             return calc(parse_formula(ir, sub["formula"]), g)
         if op == "ratio":
             a, b2 = calc(node["args"][0], g), calc(node["args"][1], None if node is tree and den_all else g)
-            return None if a is None or not b2 else a / b2
+            return None if not b2 else (a or 0) / b2   # a denominator with no numerator rows is a real 0 (DAX: '+ 0')
         fact = table(ir, node["table"])
         rows = [r for r in fact.get("rows") or [] if g is None or not by or path_value(fact, r) == g]
         if op == "count_rows":
@@ -3087,7 +3382,7 @@ def witness(ir, requests):
     canonical values and states before formatted text (Codex 929)."""
     return {"by": VERSION, "synthetic": ir.get("synthetic", False), "model": ir["name"],
             "note": "Reference results from the DERPY typed formulas over the exported rows. Open the file in the target, "
-                    "build the same grouping, and compare values and states. Not yet compared against a real tool.",
+                    "build the same grouping, and compare values and states. " + OPENED,
             "checks": [{"measure": m, "by": by, "precision": _precision(ir, m), "results": evaluate(ir, m, by)} for m, by in requests]}
 
 

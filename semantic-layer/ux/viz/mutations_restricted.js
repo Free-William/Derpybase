@@ -12,7 +12,8 @@ const M = [
   // review finding 1: table views read ZIP3 with no suppression
   ['the Build table shows small cells', 'const sc = supCell(Q, r.k); if (sc) return', 'const sc = null; if (sc) return'],
   ['the Build table shows a total that holds suppressed cells', 'if (totWhy) return `<td class="n na"', 'if (false) return `<td class="n na"'],
-  ['a tile\'s table prints ZIP3 labels in clear', "r.kv.map((v,i)=>rx(Q.dims[i]) ? '<td>•••</td>' :", "r.kv.map((v,i)=>false ? '' :"],
+  ['the Build table masks ZIP3 labels again, unlike the Crosstab and the Map', 'if (restricted(d)) return `<td class="rx" title="Restricted: shown as the Crosstab and the Map show it; small cells are suppressed">${esc(v)}</td>`;', "if (restricted(d)) return '<td>•••</td>';"],
+  ['the map prints its total over suppressed areas (the old complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
   ['a tile\'s table shows small cells', 'const sc = supCell(Q, r.k); return `<td>', 'const sc = null; return `<td>'],
   ['the drill opens a ZIP3 cell\'s member rows', "if (rd){ $('#wiki').innerHTML", "if (false){ $('#wiki').innerHTML"],
   // review finding 2: held counts that a suppressed cell could be worked out from

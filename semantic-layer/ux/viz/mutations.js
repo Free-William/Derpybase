@@ -100,6 +100,8 @@ const M = [
   // the native-support table is pinned level by level
   ['NATIVE: hierarchy blocks claimed native', "tree: N('drawn', 'drawn'", "tree: N('native', 'native'"],
   ['NATIVE: result states claimed native', "states: N('drawn', 'drawn'", "states: N('native', 'native'"],
+  ['the map prints its total over hidden areas again (complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
+  ['CSV says every period is complete', "return (F.periodOf && F.periodOf(c, own)) || own; };", "return 'yes'; };"],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viz-mut-'));
 const {verdict, why, tally} = require('../mut_verdict.js');

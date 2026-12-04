@@ -10,6 +10,8 @@ core (core/plugin_core.js). Nothing is copied by hand, so the plugins draw exact
                                          needs the file beside it when served.
   python build.py powerbi                powerbi/dist/*.pbiviz via Microsoft's pbiviz (npm install first), then the
                                          certification audit (no fetch, XMLHttpRequest or eval)
+  python build.py tableau-hybrids [--lib PATH]   recipes/tableau/dist: Studio's hybrid cards as a second viz extension
+  python build.py powerbi-hybrids                recipes/powerbi/dist/*.pbiviz: the same cards as a second visual
 """
 import glob
 import os
@@ -51,11 +53,73 @@ def powerbi(audit=True):
     return sorted(glob.glob(os.path.join(root, "dist", "*.pbiviz")))[-1]
 
 
+HYB = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "hybrids")
+
+
+def hybrid_entries():
+    """Studio's hybrid cards, in the gallery's order (order.json), as one script; the kit beside it."""
+    import json
+    order = json.load(open(os.path.join(HYB, "order.json")))
+    files = sorted(glob.glob(os.path.join(HYB, "entries", "*.js")))
+    stem = lambda f: os.path.basename(f)[:-3]
+    files.sort(key=lambda f: (order.index(stem(f)) if stem(f) in order else len(order), stem(f)))
+    return "\n".join("// ---- %s\n%s" % (os.path.basename(f), open(f).read()) for f in files)
+
+
+HYB_SHARED = [(os.path.join(HYB, "kit.js"), "hybrid_kit.js"), (os.path.join(HERE, "core", "recipe_rows.js"), "recipe_rows.js"),
+              (os.path.join(HERE, "core", "hybrids_view.js"), "hybrids_view.js"), (os.path.join(HERE, "core", "hybrids.css"), "hybrids.css")]
+
+
+def tableau_hybrids(lib=None):
+    out = os.path.join(HERE, "recipes", "tableau", "dist")
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    for src, name in HYB_SHARED:
+        shutil.copy(src, os.path.join(out, name))
+    open(os.path.join(out, "hybrid_entries.js"), "w").write(hybrid_entries())
+    for name in ("hybrids.html", "hybrids_main.js", "derpy-hybrids.trex"):
+        shutil.copy(os.path.join(HERE, "recipes", "tableau", name), os.path.join(out, name))
+    if lib:
+        shutil.copy(lib, os.path.join(out, "tableau.extensions.1.latest.js"))
+    return out
+
+
+def powerbi_hybrids(audit=True):
+    import json
+    root = os.path.join(HERE, "recipes", "powerbi")
+    vend = os.path.join(root, "src", "vendor")
+    shutil.rmtree(vend, ignore_errors=True)
+    os.makedirs(vend)
+    for src, name in HYB_SHARED:
+        shutil.copy(src, os.path.join(vend, name))
+    open(os.path.join(vend, "hybrid_entries.js"), "w").write(hybrid_entries())
+    # the format pane's card list comes from the entries themselves, so a new card appears without editing JSON
+    cards = subprocess.run(["node", "-e", "global.window=global;require(process.argv[1]);require(process.argv[2]);"
+                            "console.log(JSON.stringify(HYBRIDS.map(h=>({value:h.id,displayName:h.title}))))",
+                            os.path.join(vend, "hybrid_kit.js"), os.path.join(vend, "hybrid_entries.js")],
+                           capture_output=True, text=True, check=True).stdout
+    cap_path = os.path.join(root, "capabilities.json")
+    cap = json.load(open(cap_path))
+    cap["objects"]["view"]["properties"]["card"]["type"]["enumeration"] = json.loads(cards)
+    json.dump(cap, open(cap_path, "w"), indent=2)
+    if not os.path.isdir(os.path.join(root, "node_modules")):
+        nm = os.path.join(HERE, "powerbi", "node_modules")
+        if os.path.isdir(nm):
+            os.symlink(nm, os.path.join(root, "node_modules"))
+        else:
+            subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=root, check=True)
+    subprocess.run(["npx", "pbiviz", "package"], cwd=root, check=True)
+    if audit:
+        subprocess.run(["npx", "pbiviz", "package", "--certification-audit"], cwd=root, check=True)
+    return sorted(glob.glob(os.path.join(root, "dist", "*.pbiviz")))[-1]
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if not a or a[0] not in ("tableau", "powerbi"):
+    targets = {"tableau": tableau, "powerbi": powerbi, "tableau-hybrids": tableau_hybrids, "powerbi-hybrids": powerbi_hybrids}
+    if not a or a[0] not in targets:
         sys.exit(__doc__)
-    if a[0] == "tableau":
-        print(tableau(a[a.index("--lib") + 1] if "--lib" in a else None))
+    if a[0].startswith("tableau"):
+        print(targets[a[0]](a[a.index("--lib") + 1] if "--lib" in a else None))
     else:
-        print(powerbi())
+        print(targets[a[0]]())

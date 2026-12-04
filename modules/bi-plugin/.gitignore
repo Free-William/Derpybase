@@ -4,3 +4,9 @@ powerbi/src/vendor/
 powerbi/.tmp/
 powerbi/webpack.statistics.*
 powerbi/dist/package.json
+recipes/tableau/dist/
+recipes/powerbi/node_modules
+recipes/powerbi/src/vendor/
+recipes/powerbi/.tmp/
+recipes/powerbi/webpack.statistics.*
+recipes/powerbi/dist/package.json

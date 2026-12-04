@@ -401,7 +401,7 @@ for (const mark of ['bar', 'line', 'area']) {
   check('a calculation over a restricted dimension is refused', /restricted/.test(DV.render(Z, {mark: 'crosstab', y: ['mm'], calc: {op: 'pct_total'}}).refused || ''));
   const opt = Object.fromEntries(DV.options(Z, {y: ['mm']}).map(o => [o.id, o]));
   check('options: the map is offered and suggested for a geographic dimension', opt.map.ok && DV.suggest(Z, {y: ['mm']}) === 'map');
-  check('native table: both new views are native in both tools, with notes that say how', ['crosstab', 'map'].every(id => DV.NATIVE.view[id].tableau === 'native' && DV.NATIVE.view[id].powerbi === 'native') && /preview/.test(DV.NATIVE.view.map.note.powerbi) && /spatial file/.test(DV.NATIVE.view.map.note.tableau));
+  check('native table: the crosstab is native in both tools; the ZIP3 map needs an extra shape file in both, with notes that say how', DV.NATIVE.view.crosstab.tableau === 'native' && DV.NATIVE.view.crosstab.powerbi === 'native' && DV.NATIVE.view.map.tableau === 'extension' && DV.NATIVE.view.map.powerbi === 'extension' && /preview/.test(DV.NATIVE.view.map.note.powerbi) && /spatial file/.test(DV.NATIVE.view.map.note.tableau));
 }
 // 19. exports in display units: money stored in cents leaves in dollars to the cent, with the unit in the header;
 // a ratio's numerator and denominator in the same units; members by display name with the code beside; spoken parts in words

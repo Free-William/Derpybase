@@ -340,10 +340,13 @@ DS.after = function(){
   // the cross-filter sits in the strip as one chip, so a click never pushes the tiles down; Clear is the chip's ×
   const F = state.dashFocus;
   if (fo){ fo.className = 'dsl-cfwrap'; const bar = host().querySelector('.dsl-chips'); bar && bar.after(fo);
+    // a dashboard parameter (snap/links.js) sits in the same row and survives the chip being drawn or cleared
+    const keep = [...fo.querySelectorAll('.dashparam')];
     const f = DS.focus();
     if (f){ const src = f.src != null && state.dash.find(t => t.id === f.src);
       fo.innerHTML = `<span class="dsl-cfchip" role="status" title="${esc(`Cross-filter: ${src ? 'the other tiles' : 'every tile'} keep only ${f.kind === 'members' ? '' : 'rows with '} ${fText(f)}${src ? `; “${src.title}” highlights it` : ''}. ${f.kind === 'members' ? 'A member set: only these members’ rows are kept, on every fact that carries a member key.' : 'Like a slicer on every dimension of the clicked mark, row by row; a tile those dimensions don’t fully reach is left untouched and says why.'} Ctrl or ⌘-click adds marks; Esc clears.`)}"><span class="k">Cross-filter</span><span class="v">${esc(fShort(f))}</span><span class="dsl-sr">Cross-filter: ${src ? 'the other tiles' : 'every tile'} keep only ${f.kind === 'members' ? '' : 'rows with '} ${esc(fText(f))}${src ? `; “${esc(src.title)}” highlights it` : ''}. Ctrl or ⌘-click adds marks; Esc clears.</span><button class="dsl-x" data-cfclear aria-label="Clear the cross-filter" title="Clear (Esc)">×</button></span>`; }
-    else fo.innerHTML = ''; }
+    else fo.innerHTML = '';
+    fo.prepend(...keep); }
   highlight(); keyboardMarks();
   if (DS.open) placePop();
 };

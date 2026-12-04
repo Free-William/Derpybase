@@ -41,7 +41,7 @@ function fit(id, from){
   if (state[sh].includes(id)) return {ok:true, dup:true, why:`${nameOf(id)} is already in the sentence.`};
   if (f.status==='deprecated') return {ok:false, why:`${f.name} is retired.${(CTX[id]||[])[0] ? ' ' + CTX[id][0].text : ''}`, swapTo:f.deprecated_by};
   if (f.status==='not_built') return {ok:false, why:`${f.name} is designed but not built in this draft${f.came_from ? ' (' + f.came_from + ')' : ''}.`};
-  if (f.sensitivity==='restricted') return {ok:false, why:`${f.name} is restricted: the read layer refuses it without authorization.`, alt: FB.age_band && id!=='age_band' ? 'age_band' : null};
+  if (f.sensitivity==='restricted' && !(typeof RELEASE!=='undefined' && RELEASE[id])) return {ok:false, why:`${f.name} is restricted: the read layer refuses it without authorization.`, alt: FB.age_band && id!=='age_band' ? 'age_band' : null};
   const missing = {};
   if (sh==='vals' && MEAS[id]){
     const cl = state.rows.filter(d => DIM[d] && !dimOK(d, id));

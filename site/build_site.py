@@ -46,7 +46,7 @@ LABELS = {"table": "Table", "line": "Line", "area": "Area", "bar": "Bars", "comb
           "ref_iqr": "Middle-half band", "ghost": "Ghost at a prior cutoff", "nest": "Nested axis",
           "facet": "Small multiples", "top_n": "Top N with Other", "labels": "Data labels",
           "replay": "Replay the build", "states": "Result states on every mark",
-          "slicer": "Slicers", "cross_filter": "Click a chart to cross-filter", "param": "Parameters",
+          "slicer": "Slicers", "slicer_range": "Range slicer on a date", "cross_filter": "Click a chart to cross-filter", "cross_highlight": "Cross-highlight", "slicer_reach": "Says when a slicer can't reach a tile, and why", "param": "Parameters",
           "hier_drill": "Drill down a hierarchy", "hier_reach": "Hierarchy levels that reach other facts",
           "suppress": "Small-cell suppression"}
 

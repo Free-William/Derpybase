@@ -25,7 +25,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);ou
 button.go{background:var(--accent);border-color:var(--accent);color:#fff}
 @media (prefers-color-scheme:dark){button.go{color:#08130c}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.seg button{border:0;border-radius:0;padding:6px 12px;font-weight:600;background:transparent}
+.seg button{border:0;outline-offset:-3px;border-radius:0;padding:6px 12px;font-weight:600;background:transparent}
 .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
 .clock{font-variant-numeric:tabular-nums;font-weight:600;min-width:120px;color:var(--sub)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
@@ -53,7 +53,13 @@ button.go{background:var(--accent);border-color:var(--accent);color:#fff}
 .side h3{margin:0 0 4px;font-size:15px}
 .side .m{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:8px;font-variant-numeric:tabular-nums}
 .side .m span:nth-child(odd){color:var(--sub)}
-.tag{font-size:11.5px;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.tag{font-size:11.5px;border-radius:6px;padding:1px 6px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+tr{scroll-margin-top:70px}
+.prog{flex:1 1 160px;max-width:260px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s cubic-bezier(.2,.8,.2,1)}
+.dot:hover,.dot:focus,.dot.pin{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ink) 25%,transparent))}
+.dot .ring{transition:stroke-width .15s}.dot:hover .ring,.dot.pin .ring{stroke-width:3}
+.dot:active{opacity:.8}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 .c{padding:14px 16px;border-top:5px solid var(--line);transition:border-color .4s,opacity .4s;opacity:.55}
 .c.shown{opacity:1}
@@ -90,21 +96,22 @@ tr.hl{background:color-mix(in srgb,var(--accent) 12%,transparent)}
   <span class="seg" role="group" aria-label="Measure">
     <button data-m="wh" aria-pressed="true">Energy</button><button data-m="g" aria-pressed="false">Carbon</button><button data-m="ml" aria-pressed="false">Water</button>
   </span>
-  <button id="snd" aria-pressed="false" title="Soft sounds as tasks land (off by default)">Sound: off</button>
-  <span class="clock" id="clock" aria-live="polite"></span>
+  <button id="snd" aria-pressed="false" aria-label="Sound" title="Soft sounds as tasks land (off by default)">Sound: off</button>
+  <span class="prog" role="progressbar" aria-label="Replay progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="progi"></i></span>
+  <span class="clock" id="clock"></span>
 </div>
 
 <section class="tiles" aria-label="Totals">
   <div class="card tile"><div class="k">Energy</div><div class="v" id="tv-wh">0</div><div class="r" id="tr-wh"></div><div class="range" id="rg-wh"><i></i><b></b></div></div>
   <div class="card tile"><div class="k">Carbon, location-based</div><div class="v" id="tv-g">0</div><div class="r" id="tr-g"></div><div class="range" id="rg-g"><i></i><b></b></div></div>
   <div class="card tile"><div class="k">Water, on-site</div><div class="v" id="tv-ml">0</div><div class="r" id="tr-ml"></div><div class="range" id="rg-ml"><i></i><b></b></div></div>
-  <div class="card tile"><div class="k">Done on our own boxes</div><div class="v" id="tv-local">0%</div><div class="r" id="tr-local">goal 50% by March (G2)</div><div class="range" id="rg-local"><i></i><b></b><span class="goal" style="left:50%"></span></div></div>
+  <div class="card tile"><div class="k">Done on our own boxes</div><div class="v" id="tv-local">0%</div><div class="r" id="tr-local">goal 50% by March (G2)</div><div class="r" id="tr-model"></div><div class="range" id="rg-local"><i></i><b></b><span class="goal" style="left:50%"></span></div></div>
 </section>
 
 <h2>Where the work ran</h2>
 <p class="sub">One dot per task. The solid core is the low estimate, the ring the mid, the soft halo the high. Hover, tab to, or click a dot for its row.</p>
 <section class="card stage">
-  <svg id="lanes" viewBox="0 0 900 420" role="img" aria-label="Tasks by day in three lanes: our own boxes, clean sites, premium cloud"></svg>
+  <svg id="lanes" viewBox="0 0 900 420" role="group" aria-label="Tasks by day in three lanes: our own boxes, clean sites, premium cloud"></svg>
   <aside class="side" id="side" aria-live="polite"><h3>Pick a task</h3><p class="sub">Each dot is a row in the ledger. Its numbers come from the factor and site rows named here, and every factor names its sources below.</p></aside>
 </section>
 
@@ -125,21 +132,22 @@ const L=D.ledger, T=L.tasks, KINDS=["local","clean","premium"];
 const NAMES={local:"Our own boxes",clean:"Clean sites",premium:"Premium cloud"};
 const UNIT={wh:"Wh",g:"gCO₂e",ml:"mL"};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let M="wh", shown=T.length, timer=null, sound=localStorage.getItem("green-sound")==="on", ac=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let M="wh", shown=T.length, timer=null, sound=store.get("green-sound")==="on", ac=null, pinned=null;
 const $=s=>document.querySelector(s), css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const nice=v=>v>=1e6?(v/1e6).toFixed(2)+"M":v>=1e4?(v/1e3).toFixed(1)+"k":v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(1):v.toFixed(2);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 if(L.demo) $("#demo").hidden=false;
 
 /* sound: tiny, original, muted by default */
-function blip(kind){ if(!sound||reduce) return; try{
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-  const o=ac.createOscillator(), g=ac.createGain(), f={local:523.25,clean:659.25,premium:392}[kind];
+function blip(kind,f2){ if(!sound) return; try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume();
+  const o=ac.createOscillator(), g=ac.createGain(), f=f2||{local:523.25,clean:659.25,premium:392}[kind];
   o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0,ac.currentTime);
   g.gain.linearRampToValueAtTime(.05,ac.currentTime+.01); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.25);
   o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+.3);}catch(e){} }
-function setSound(on){sound=on;localStorage.setItem("green-sound",on?"on":"off");$("#snd").textContent="Sound: "+(on?"on":"off");$("#snd").setAttribute("aria-pressed",on);}
-$("#snd").onclick=()=>setSound(!sound); setSound(sound);
+function setSound(on){sound=on;store.set("green-sound",on?"on":"off");$("#snd").textContent="Sound: "+(on?"on":"off");$("#snd").setAttribute("aria-pressed",on);if(on)blip("clean");}
+$("#snd").onclick=()=>setSound(!sound); $("#snd").textContent="Sound: "+(sound?"on":"off"); $("#snd").setAttribute("aria-pressed",sound);
 
 /* lanes */
 const W=900,H=420,X0=150,X1=860,LH=118,Y0=40;
@@ -174,8 +182,11 @@ function drawDots(){
     el("circle",{r:rad(e[2]),fill:c,class:"halo"},g);
     el("circle",{r:rad(e[1]),stroke:c,class:"ring"},g);
     el("circle",{r:Math.max(2,rad(e[0])),fill:c},g);
+    if(pinned===i) g.classList.add("pin");
     g.addEventListener("mouseenter",()=>detail(i)); g.addEventListener("focus",()=>detail(i));
-    g.addEventListener("click",()=>{svg.querySelectorAll(".pin").forEach(x=>x.classList.remove("pin"));g.classList.add("pin");detail(i);});
+    g.addEventListener("mouseleave",()=>{if(pinned!==null&&pinned!==i)detail(pinned);});
+    g.addEventListener("click",()=>{svg.querySelectorAll(".pin").forEach(x=>x.classList.remove("pin"));g.classList.add("pin");pinned=i;detail(i);
+      if(innerWidth<900)$("#side").scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});});
     g.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();g.dispatchEvent(new Event("click"));}});
   });
 }
@@ -194,6 +205,8 @@ function totals(){
     const r=$("#rg-"+k); r.querySelector("i").style.left=(100*s[0]/hi)+"%"; r.querySelector("i").style.width=(100*(s[2]-s[0])/hi)+"%"; r.querySelector("b").style.left=(100*s[1]/hi)+"%";});
   const loc=vis.length?vis.filter(t=>t.est.kind==="local").length/vis.length:0;
   $("#tv-local").textContent=Math.round(100*loc)+"%";
+  const mt=vis.filter(t=>t.model_class!=="no-model"); $("#tr-model").textContent=mt.length?("model tasks alone: "+Math.round(100*mt.filter(t=>t.est.kind==="local").length/mt.length)+"%"):"";
+  $("#progi").style.width=(100*shown/T.length)+"%"; document.querySelector(".prog").setAttribute("aria-valuenow",Math.round(100*shown/T.length));
   const r=$("#rg-local"); r.querySelector("i").style.left="0"; r.querySelector("i").style.width=(100*loc)+"%"; r.querySelector("b").style.left=(100*loc)+"%";
   KINDS.forEach(k=>{const v=vis.filter(t=>t.est.kind===k), s=sum(v,M);
     $("#lt-"+k).textContent=v.length+" task"+(v.length===1?"":"s");
@@ -205,12 +218,12 @@ function detail(i){const t=T[i], e=t.est, f=D.factors.find(x=>x.model_class===t.
   $("#side").innerHTML=`<h3>${esc(t.title)}</h3><span class="tag" style="--c:${css("--"+e.kind)}">${NAMES[e.kind]}</span> <span class="tag" style="--c:${css("--sub")}">${esc(e.method)}</span>
   <div class="m"><span>Site</span><span>${esc(s.name)}</span><span>Model</span><span>${esc(t.model_class)}</span>
   ${+t.tokens_in||+t.tokens_out?`<span>Tokens</span><span>${nice(+t.tokens_in)} in (${nice(+t.tokens_in_cached||0)} cached), ${nice(+t.tokens_out)} out</span>`:""}
-  ${t.watts?`<span>Meter</span><span>${t.watts} W × ${t.seconds} s</span>`:""}
+  ${t.watts?`<span>Meter</span><span>${esc(t.watts)} W × ${esc(t.seconds)} s</span>`:""}
   <span>Energy</span><span>${nice(e.wh[0])}–${nice(e.wh[2])} Wh (mid ${nice(e.wh[1])})</span>
   <span>Carbon</span><span>${nice(e.g[0])}–${nice(e.g[2])} g (mid ${nice(e.g[1])})</span>
   <span>Water</span><span>${nice(e.ml[0])}–${nice(e.ml[2])} mL (mid ${nice(e.ml[1])})</span></div>
   <p class="sub">Factor ${esc(f.id)}: ${esc(f.basis)}</p><p class="sub">Site: ${esc(s.notes)}</p>
-  <p class="sub">Sources: ${src.map(x=>`<a href="#src-${x}" data-src="${x}">${x}</a>`).join(", ")}</p>`;
+  <p class="sub">Sources: ${src.map(x=>`<a href="#src-${esc(x)}" data-src="${esc(x)}">${esc(x)}</a>`).join(", ")}</p>`;
   $("#side").querySelectorAll("[data-src]").forEach(a=>a.onclick=()=>{document.querySelectorAll("tr.hl").forEach(r=>r.classList.remove("hl"));$("#src-"+a.dataset.src).classList.add("hl");});
 }
 /* commitments */
@@ -222,20 +235,22 @@ function cards(final){
     <div class="sub">${esc(c.check)}</div><div style="margin-top:6px;font-variant-numeric:tabular-nums"><b>${v}</b> <span class="sub">target ${esc(c.op)} ${esc(c.target)} by ${esc(c.by)}</span></div>
     <div class="sub" style="margin-top:4px">${esc(c.why)}</div></div>`;}).join("");
 }
-function revealCards(){ document.querySelectorAll(".c").forEach((c,i)=>setTimeout(()=>{c.classList.add("shown");if(c.dataset.st==="met"&&!reduce)c.classList.add("pop");},reduce?0:i*140)); }
+function revealCards(){ document.querySelectorAll(".c").forEach((c,i)=>setTimeout(()=>{c.classList.add("shown");if(c.dataset.st==="met"){if(!reduce)c.classList.add("pop");blip("",[659.25,783.99,987.77,1046.5,1174.66,1318.51][i%6]);}},reduce?0:i*140)); }
 /* gate */
+$("#gatestate").textContent=L.gates_passed.length?("passed gates: "+L.gates_passed.join(", ")):"no model in training, gate closed";
 $("#gate").innerHTML=D.gate.map(g=>`<div class="step" title="${esc(g.evidence)}"><b>${esc(g.id)} ${esc(g.question)}</b><span class="sub">${esc(g.evidence)}</span><div class="sub" style="margin-top:4px">checker: ${esc(g.checker)}</div></div>`).join("");
 /* sources */
 $("#srcs tbody").innerHTML=D.sources.map(s=>`<tr id="src-${esc(s.id)}"><td><b>${esc(s.id)}</b></td><td><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a><div class="sub">${esc(s.publisher)}, ${esc(s.date)}</div></td><td>${esc(s.says)}</td><td>${esc(s.limit)}</td></tr>`).join("");
 
 /* replay: build it in front of me */
-function step(){ if(shown>=T.length){clearInterval(timer);timer=null;$("#play").innerHTML="&#9654; Replay the week";revealCards();return;}
+function label(running){$("#play").innerHTML=running?"&#10073;&#10073; Skip to the end":"&#9654; Replay the week";$("#play").setAttribute("aria-label",running?"Skip to the end of the replay":"Replay the week from an empty picture");}
+function step(){ if(shown>=T.length){clearInterval(timer);timer=null;label(false);revealCards();$("#clock").textContent="Whole week";return;}
   $("#d"+shown).style.visibility="visible"; flowTo(shown); blip(T[shown].est.kind); shown++; totals(); }
-$("#play").onclick=()=>{ if(timer){clearInterval(timer);timer=null;shown=T.length;drawDots();totals();cards(true);$("#play").innerHTML="&#9654; Replay the week";return;}
-  if(reduce){shown=T.length;drawDots();totals();cards(true);return;}
-  shown=0; drawDots(); totals(); cards(false); $("#play").innerHTML="&#10073;&#10073; Skip to the end"; timer=setInterval(step,260); };
+$("#play").onclick=()=>{ if(timer){clearInterval(timer);timer=null;shown=T.length;drawDots();totals();cards(true);label(false);return;}
+  shown=0; drawDots(); totals(); cards(false); label(true); timer=setInterval(step,reduce?400:260); };
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{M=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawDots();totals();});
 drawFrame(); drawDots(); totals(); cards(true);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{drawFrame();drawDots();totals();cards(true);if(pinned!==null)detail(pinned);});
 window.greenLedger=()=>({tasks:T.length,shown,commitments:L.commitments.map(c=>c.id+":"+c.state),sources:D.sources.length,
   dotsDrawn:svg.querySelectorAll(".dot").length,total:L.total});
 </script>

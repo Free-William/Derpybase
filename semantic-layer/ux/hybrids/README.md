@@ -108,3 +108,12 @@ Checks:
 - `node test_plan.js`: each entry's own prompt plans back to that entry with its default recipe. It also checks 26 paraphrases, the reviewers' repros, that each of the 130 non-default piece options can be reached by typing (`HPlan.askFor`), refusals and both fix forms, and that "Show me how" rebuilds the recipe.
 - `node test_studio_rows.js`: on studio.html's model at CUT-FINAL, `fromModel` gives exactly rows.json.
 - `NODE_PATH=$(npm root -g) node test_studio.js gallery.html [shots]`: drives the workbench at 1360 and 400 px with the keyboard. It changes a piece, takes a refusal and its fix, runs a prompt replay, opens every card in pieces, and checks there is no sideways scroll.
+
+### Scene forms that draw from pipeline.json
+
+`scene-tower` and `scene-hourglass` redraw the tall-table tower and the architecture hourglass from pieces. They carry `data: 'pipeline'` and read `K.PIPE`, not `K.R`. `build.py` inlines `../pipeline.json` trimmed to the fields they read, as `window.PIPE` (the same shapes as pipeline.json, so the whole file works too), plus the output half of the hourglass as `architecture_bridge.build()` makes it (`PIPE.arch`). Its boot code sets `K.PIPE`.
+
+- `entries/_scene-kit.js` is shared by both. It pushes no form. `K.scene.facts(K.PIPE)` is the one place counts come from (22,388 intake rows, 21,897 tall rows, and so on), the way the two bridges read them.
+- Pieces: tower = stack up to (intake rows, tags, tall rows, report columns), coloured by (nothing, source, kind of file, date learned, gate result), grouping (every row, a block per 100, a block per 1000), drawn as (tower, baggage tags, index cards). Hourglass = layers (whole, input half, neck, output half), width shows (rows, fields, sources), the gate shows (only what passes, held rows, held and refused), runs (left to right, top to bottom).
+- "Build it" replays the stacking from empty. Nothing animates under `prefers-reduced-motion`.
+- Optional entry fields `hint` and `glyph` give the workbench an example ask and a picker icon.

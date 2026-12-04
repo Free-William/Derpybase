@@ -50,13 +50,13 @@
 <tr>
 <td align="center" valign="top" width="25%"><a href="#tall-rows-and-wide-tables-are-the-same-facts"><img src="thumbs/tall-and-wide.gif" width="176" height="110" alt="Tall rows and wide tables are the same facts"></a><br><sub><b>Tall and wide</b><br>Architecture</sub></td>
 <td align="center" valign="top" width="25%"><a href="#star-or-one-big-table-what-a-join-repeats"><img src="thumbs/star-or-big-table.gif" width="176" height="110" alt="Star or one big table: what a join repeats"></a><br><sub><b>Star or one big table</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="#the-core-line"><img src="thumbs/core-line.png" width="176" height="110" alt="The core line"></a><br><sub><b>The core line</b><br>in review, PR 62</sub></td>
+<td align="center" valign="top" width="25%"><a href="#the-core-line"><img src="thumbs/core-line.png" width="176" height="110" alt="The core line"></a><br><sub><b>The core line</b><br>Architecture, preview</sub></td>
 <td align="center" valign="top" width="25%"><a href="#starters-many-worlds-one-row-shape"><img src="thumbs/many-worlds.gif" width="176" height="110" alt="Starters: many worlds, one row shape"></a><br><sub><b>Many worlds</b><br>Modules</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%"><a href="#derpy-in-a-box"><img src="thumbs/derpy-in-a-box.png" width="176" height="110" alt="Derpy in a box"></a><br><sub><b>Derpy in a box</b><br>in review, PR 60</sub></td>
-<td align="center" valign="top" width="25%"><a href="#fleet-linux-vms-as-rows"><img src="thumbs/fleet.png" width="176" height="110" alt="Fleet: Linux VMs as rows"></a><br><sub><b>Fleet</b><br>in review, PR 60</sub></td>
-<td align="center" valign="top" width="25%"><a href="#fleet-a-real-vm-end-to-end"><img src="thumbs/fleet-live-run.png" width="176" height="110" alt="Fleet: a real VM, end to end"></a><br><sub><b>Fleet: a live run</b><br>in review, PR 60</sub></td>
+<td align="center" valign="top" width="25%"><a href="#derpy-in-a-box"><img src="thumbs/derpy-in-a-box.png" width="176" height="110" alt="Derpy in a box"></a><br><sub><b>Derpy in a box</b><br>Modules, preview</sub></td>
+<td align="center" valign="top" width="25%"><a href="#fleet-linux-vms-as-rows"><img src="thumbs/fleet.png" width="176" height="110" alt="Fleet: Linux VMs as rows"></a><br><sub><b>Fleet</b><br>Modules, preview</sub></td>
+<td align="center" valign="top" width="25%"><a href="#fleet-a-real-vm-end-to-end"><img src="thumbs/fleet-live-run.png" width="176" height="110" alt="Fleet: a real VM, end to end"></a><br><sub><b>Fleet: a live run</b><br>Modules, preview</sub></td>
 <td align="center" valign="top" width="25%"><a href="#ai-process-and-memory"><img src="thumbs/process-and-memory.gif" width="176" height="110" alt="AI process and memory"></a><br><sub><b>Process and memory</b><br>Team &amp; AI</sub></td>
 </tr>
 <tr>

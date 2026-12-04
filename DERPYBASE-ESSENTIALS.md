@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-04T21:10Z from commit `002a28f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-04T21:13Z from commit `e876175` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-378dc3871beea1c2c0b74efd6ba6f4f8cd7455ce130b6499d9cbe891ddacd173  README.md
+29a8912e932f0cf82545b00b4c03ed41e7485ac1a80a9c10349d7414f2ac7858  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
@@ -270,13 +270,13 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 <tr>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="176" height="110" alt="Tall rows and wide tables are the same facts"></a><br><sub><b>Tall and wide</b><br>Architecture</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="176" height="110" alt="Star or one big table: what a join repeats"></a><br><sub><b>Star or one big table</b><br>Architecture</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-core-line"><img src="docs/gallery/thumbs/core-line.png" width="176" height="110" alt="The core line"></a><br><sub><b>The core line</b><br>in review, PR 62</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-core-line"><img src="docs/gallery/thumbs/core-line.png" width="176" height="110" alt="The core line"></a><br><sub><b>The core line</b><br>Architecture, preview</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="176" height="110" alt="Starters: many worlds, one row shape"></a><br><sub><b>Many worlds</b><br>Modules</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.png" width="176" height="110" alt="Derpy in a box"></a><br><sub><b>Derpy in a box</b><br>in review, PR 60</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.png" width="176" height="110" alt="Fleet: Linux VMs as rows"></a><br><sub><b>Fleet</b><br>in review, PR 60</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-a-real-vm-end-to-end"><img src="docs/gallery/thumbs/fleet-live-run.png" width="176" height="110" alt="Fleet: a real VM, end to end"></a><br><sub><b>Fleet: a live run</b><br>in review, PR 60</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.png" width="176" height="110" alt="Derpy in a box"></a><br><sub><b>Derpy in a box</b><br>Modules, preview</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.png" width="176" height="110" alt="Fleet: Linux VMs as rows"></a><br><sub><b>Fleet</b><br>Modules, preview</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-a-real-vm-end-to-end"><img src="docs/gallery/thumbs/fleet-live-run.png" width="176" height="110" alt="Fleet: a real VM, end to end"></a><br><sub><b>Fleet: a live run</b><br>Modules, preview</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="176" height="110" alt="AI process and memory"></a><br><sub><b>Process and memory</b><br>Team &amp; AI</sub></td>
 </tr>
 <tr>
@@ -294,11 +294,11 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 <a href="docs/gallery/README.md#see-what-survives-before-you-export"><img align="right" width="240" height="150" src="docs/gallery/thumbs/what-survives-export.gif" alt="Studio's export panel: picking Power BI or Tableau shows which cues are kept, changed or lost."></a>
 
-**Studio, the kernel, the BI round trip and the Tableau modules run today.** With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The Tableau modules (T1, T1b, T1c: [our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals ([details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it)).
+**Studio, the kernel, the BI round trip and the Tableau modules run today** ([open Studio in your browser](https://free-william.github.io/Derpybase/)). With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals ([details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it)).
 
-**In the healthcare flagship,** the Stage A decisions and inputs are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped. The three-way comparison is next.
+**In the healthcare flagship,** the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped. The three-way comparison is next.
 
-**In review: blind blends, rounds 2 and 3** ([PR 53](https://github.com/Free-William/Derpybase/pull/53)). Twenty-two blind builds of business apps, each scored by a model that didn't build it. Round 2: "The blend was the only arm that got both halves", the store's guarantees and the domain's own rules. Round 3 found that telling builders to prefer DERPYBase was enough to get about three times the plain prompt's domain rules. The first item on its own list of what is still weak: "Every builder and scorer is Claude."
+**In review, and preliminary: blind blends, rounds 2 and 3** ([PR 53](https://github.com/Free-William/Derpybase/pull/53)). Twenty-two small blind builds of business apps, each scored by a model that didn't build it. Round 2: "The blend was the only arm that got both halves", the store's guarantees and the domain's own rules. Round 3 found that telling builders to prefer DERPYBase was enough to get about three times the plain prompt's domain rules. The first item on its own list of what is still weak: "Every builder and scorer is Claude."
 
 [STATUS.md](STATUS.md) has the evidence for every piece.
 
@@ -339,9 +339,9 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/README.md#the-story-so-far"><img align="right" width="240" height="150" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
 
-**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. A finance-close app is 52 lines of CSV on a shared engine and kernel of about 1,100 lines; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
 
-**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
+**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: [246 of 246 deliberate breaks caught](docs/22-the-story-so-far.md#fast-and-tight) across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
 
 **How the team works:** nobody grades their own homework (answer keys are written by someone else and sealed by hash before anyone builds); checkers from different model families overlap, one starting from scratch and one knowing the history; every check must fail once, on a deliberate mistake, before it counts; done means opened in the real tool with every checked value matching; and holds are answers. [The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught.
 
@@ -374,7 +374,8 @@ semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline pa
 modules/                   modules that blend with tools you run: Tableau on your database, import and export
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
 bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
-semantic-layer/ux/journeys/ Patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
+semantic-layer/ux/journeys/
+                           patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
 tools/code-size/           the line counter and figures behind "how little code it takes"
 team/                      Team DERPY as rows: the generator for the team picture and the roster
 project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)

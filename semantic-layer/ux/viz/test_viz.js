@@ -294,10 +294,10 @@ for (const mark of ['bar', 'line', 'area']) {
   // pinned: every entry's level in each tool (t = Tableau, p = Power BI; n native, e extension, d drawn). A change here is a
   // claim about the tools, so it has to be made in this table on purpose.
   const PIN = {
-    view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn waterfall:nn pie:nn tree:dd sankey:ee graph:dd ' +
+    view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn waterfall:en pie:en tree:dd sankey:ee graph:dd ' +
       'crosstab:nn map:ee belief:ee',
     calc: 'pct_total:nn running:nn pop:nn pop_pct:nn sply:nn ytd:nn rolling3:nn rolling12:nn rank:nn',
-    feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:nn labels:nn replay:dd suppress:dd slicer:nn ' +
+    feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:ee labels:nn replay:dd suppress:dd slicer:nn ' +
       'slicer_range:nn cross_filter:nn cross_highlight:nn slicer_reach:dd flow_map:nn flow_bubbles:nn flow_network:dd flow_sankey:ee flow_alluvial:ee ' +
       'flow_dots:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne states:dd',
   };
@@ -307,6 +307,7 @@ for (const mark of ['bar', 'line', 'area']) {
     const diff = have.filter(x => !want.includes(x)).concat(want.filter(x => !have.includes(x)).map(x => 'missing ' + x));
     check(`native table (${k}) matches the pinned levels for both tools${diff.length ? ': ' + diff.join(', ') : ''}`, !diff.length);
   }
+  check('every native entry has a plain-words label, never its id', ['view', 'calc', 'feature'].every(k => Object.entries(DV.NATIVE[k]).every(([id, e]) => e.label && e.label !== id && DV.NATIVE_LABELS[id] === e.label)));
   check('known facts: Power BI box plots are extension-only, Sankey is an extension in both, the network is drawn', lv('view', 'box', 'powerbi') === 'extension' && lv('view', 'box', 'tableau') === 'native' && lv('view', 'sankey', 'tableau') === 'extension' && lv('view', 'graph', 'powerbi') === 'drawn');
   const tall = DV.frame(Object.assign({}, F, {dims: ['payer'], cells: [{k: 'A', kv: {payer: 'A'}, v: {paid: 5, pmpm: 1}}, {k: 'B', kv: {payer: 'B'}, v: {paid: -2, pmpm: 1}}], rowsOf: () => [1, 2, 3, 4, 5, 6]}));
   const pbi = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'powerbi'}).map(o => [o.id, o])), tab = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'tableau'}).map(o => [o.id, o])), adv = Object.fromEntries(DV.options(tall, {y: ['paid']}).map(o => [o.id, o]));

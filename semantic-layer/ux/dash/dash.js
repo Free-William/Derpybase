@@ -1,0 +1,348 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Dashboard slicers and click-to-cross-filter for DERPYBase Studio's Dashboard tab.
+//  - Slicers: a strip above the tiles. A slicer on a dimension becomes one more FILT entry, applied only to the tiles
+//    whose facts that dimension reaches (DIM, the same join graph dimOK() reads). A tile it can't reach keeps its
+//    numbers and says why on a badge; it is never filtered halfway (a ratio filtered on one side only would be wrong).
+//  - Cross-filter: clicking a mark (bar, point, treemap or icicle block, heatmap cell, Sankey node, donut slice) or a
+//    table cell sets state.dashFocus, the page's existing cross-filter, which is a key-set term on the tall side.
+//    The other tiles keep only members with that value; the source tile keeps every mark and highlights the pick.
+//    Ctrl or Cmd adds values (they widen with OR); Esc or Clear resets.
+// Runs after app.html's script and the snap modules, and wraps their globals the way snap.js does: withSpec (applies
+// slicers and the cross-filter per tile), evalKeyset and ksText (the OR of picked values), runQuery and receiptHTML (the
+// receipt names the dashboard filters), renderDash (draws the strip, badges and highlight), vizPie and vizTree (marks
+// get the data-cfd / data-cfv attributes the chart engine already puts on its own marks). Nothing is computed a new way.
+'use strict';
+(function(){
+if (typeof renderDash !== 'function' || typeof withSpec !== 'function') return;
+const DS = window.DASH = {cf: null, now: null};
+state.slicers = state.slicers || [];
+const ENT = {member_month:'member months', claim_event:'claims', claim_held:'held chains', intake:'intake rows'};
+const RANGE = ['month', 'year'];
+const OFFER = ['payer', 'month', 'year', 'plan', 'age_band', 'sex', 'dual', 'specialty', 'provider', 'bill_kind', 'claim_status', 'settle_rule', 'dx'].filter(d => DIM[d]);
+const nameOf = d => KEY_ATTRS[d] || (FB[d] && (FB[d].caption || FB[d].name)) || d;
+const cfAble = d => !!(d && KEY_ATTRS[d] && !NO_CF.includes(d));
+const and = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const valLab = (d, v) => lab(d, v);
+
+// ------------------------------------------------------------------ slicer model
+DS.valuesOf = function(d){
+  const key = state.cutoff + '|' + d; if (DS.valuesOf.cache[key]) return DS.valuesOf.cache[key];
+  const s = new Set();
+  for (const f of Object.keys(DIM[d])) for (const r of factRows(f)){ const v = DIM[d][f][1](r); if (v != null) s.add(String(v)); }
+  const out = [...s].sort((a, b) => RANGE.includes(d) ? a.localeCompare(b) : valLab(d, a).localeCompare(valLab(d, b), 'en', {numeric: true}));
+  return DS.valuesOf.cache[key] = out;
+};
+DS.valuesOf.cache = {};
+const isRange = s => RANGE.includes(s.dim);
+DS.active = s => isRange(s) ? (() => { const v = DS.valuesOf(s.dim); return !!(s.lo && s.hi) && (s.lo > v[0] || s.hi < v[v.length - 1]); })() : !!(s.values && s.values.length);
+DS.pass = (s, v) => isRange(s) ? String(v) >= s.lo && String(v) <= s.hi : s.values.includes(String(v));
+DS.find = d => state.slicers.find(s => s.dim === d);
+DS.text = s => {
+  if (!DS.active(s)) return 'All';
+  if (isRange(s)) return s.lo === s.hi ? valLab(s.dim, s.lo) : `${valLab(s.dim, s.lo)} to ${valLab(s.dim, s.hi)}`;
+  return s.values.length === 1 ? valLab(s.dim, s.values[0]) : `${valLab(s.dim, s.values[0])} +${s.values.length - 1}`;
+};
+// One FILT entry per slicer dimension, exactly like a predefined filter: it applies to the facts the dimension reaches.
+const fid = d => 'dsl:' + d;
+OFFER.forEach(d => { FILT[fid(d)] = {applies: Object.keys(DIM[d]), slicer: d, test: (fact, r) => { const s = DS.find(d); return !s || !DS.active(s) || DS.pass(s, DIM[d][fact][1](r)); }}; });
+
+// Which facts a tile reads, and whether a dimension reaches all of them.
+DS.factsOf = spec => [...new Set(spec.vals.filter(v => MEAS[v] && !['deprecated', 'not_built'].includes((FB[v] || {}).status)).flatMap(factsOf))];
+DS.reach = (spec, d) => { const facts = DS.factsOf(spec), miss = facts.filter(f => !DIM[d][f]);
+  return {ok: facts.length > 0 && !miss.length, miss, heldMiss: facts.includes('claim_event') && !DIM[d].claim_held}; };
+// What the dashboard does to one tile: the slicers it honours, the ones it can't, and the cross-filter.
+DS.plan = function(spec){
+  const out = {filters: [], on: [], notOn: [], held: [], cf: null, src: false, cfMiss: []};
+  for (const s of state.slicers){ if (!DS.active(s)) continue;
+    const r = DS.reach(spec, s.dim);
+    if (r.ok){ out.filters.push(fid(s.dim)); out.on.push(s.dim); if (r.heldMiss) out.held.push(s.dim); }
+    else out.notOn.push({dim: s.dim, miss: r.miss}); }
+  const F = state.dashFocus;
+  if (F){ const values = F.values || [F.value];
+    if (F.src != null && spec.id === F.src) out.src = true;
+    else { out.cf = {attr: F.attr, values}; out.cfMiss = DS.factsOf(spec).filter(f => f === 'intake'); } }
+  return out;
+};
+
+// ------------------------------------------------------------------ per-tile query: the page's own engine, with the dashboard's filters
+withSpec = function(spec, fn){
+  const save = specOf(), pv = state.preview, prev = [DS.cf, DS.now];
+  const P = DS.plan(spec);
+  Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
+  state.filters = [...state.filters, ...P.filters];
+  DS.cf = P.cf; DS.now = P;
+  try { return fn(); } finally { Object.assign(state, save); state.preview = pv; [DS.cf, DS.now] = prev; }
+};
+// The cross-filter is the key set intersected with the OR of the picked values: one atomSet per value, as before.
+const baseEval = evalKeyset;
+evalKeyset = function(){
+  const b = baseEval.apply(this, arguments), C = DS.cf; if (!C) return b;
+  const U = new Set(); C.values.forEach(v => atomSet({attr: C.attr, value: v}).forEach(k => U.add(k)));
+  return b ? new Set([...b].filter(k => U.has(k))) : U;
+};
+const atomText = (a, v) => `${a}=${/^[\w.-]+$/.test(v) ? v : "'" + v + "'"}`;
+const baseKs = ksText;
+ksText = function(){
+  const t = baseKs.apply(this, arguments), C = DS.cf; if (!C) return t;
+  const f = C.values.length > 1 ? '(' + C.values.map(v => atomText(C.attr, v)).join(' or ') + ')' : atomText(C.attr, C.values[0]);
+  return t ? `(${t}) and ${f}` : f;
+};
+const sliceText = d => { const s = DS.find(d); return `${nameOf(d)} ${isRange(s) ? `from ${s.lo} to ${s.hi}` : 'in {' + s.values.map(v => valLab(d, v)).join(', ') + '}'}`; };
+const baseRun = runQuery;
+runQuery = function(){
+  const Q = baseRun.apply(this, arguments), P = DS.now;
+  if (P && P.on.length) Q.steps.splice(1, 0, `Dashboard slicer${P.on.length > 1 ? 's' : ''}: ${P.on.map(sliceText).join('; ')}, applied to every fact the dimension reaches`);
+  if (P) DS.lastQ = Q;
+  if (P && P.cf) Q.steps.splice(1, 0, `Dashboard cross-filter: members with ${nameOf(P.cf.attr)} = ${P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or ')}`);
+  return Q;
+};
+// A tile the dashboard's filters leave with no rows says so. It is never drawn as an empty shape or an "All · 0" block.
+const baseTile = tileBody;
+tileBody = function(spec){
+  DS.lastQ = null; const P = DS.plan(spec), b = baseTile.apply(this, arguments), Q = DS.lastQ;
+  if (Q && !Q.rows.length && (P.on.length || P.cf)){
+    const why = [...P.on.map(sliceText), P.cf ? `members with ${nameOf(P.cf.attr)} = ${P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or ')}` : ''].filter(Boolean);
+    b.body = `<div class="dsl-none" data-dslnone-tile><b>No eligible result.</b> No ${esc(and(DS.factsOf(spec).map(f => ENT[f])))} match ${esc(why.join(' and '))}. Nothing is drawn, because this is not a zero.</div>`; b.res = null;
+  }
+  return b;
+};
+const baseReceipt = receiptHTML;
+receiptHTML = function(){
+  const h = baseReceipt.apply(this, arguments), P = DS.now; if (!P) return h;
+  const rows = [...P.on.map(d => `${esc(sliceText(d))}${P.held.includes(d) ? ' <span class="small">(held chains don’t carry it, so the held count is not filtered)</span>' : ''}`),
+    ...P.notOn.map(x => `<span class="dsl-no">not filtered by ${esc(nameOf(x.dim))}</span>: ${esc(and(x.miss.map(f => ENT[f])))} don’t carry it`),
+    P.cf ? `cross-filter: members with ${esc(nameOf(P.cf.attr))} = ${esc(P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or '))}` : '', P.src ? 'source of the cross-filter: keeps every mark, highlights the pick' : ''].filter(Boolean);
+  return rows.length ? h.replace('</dl>', `<dt>Dashboard</dt><dd>${rows.join('<br>')}</dd></dl>`) : h;
+};
+
+// ------------------------------------------------------------------ donut slices and icicle blocks carry their member, like the engine's marks
+const basePie = vizPie;
+vizPie = function(D){
+  const h = basePie.apply(this, arguments), d = D.dims[0]; if (!cfAble(d)) return h;
+  const items = D.rows.map((r, i) => ({k: r.kv[0], v: Math.max(0, r.v), i})).sort((a, b) => b.v - a.v); let j = 0;
+  return h.replace(/<path d=/g, m => { const it = items[j++]; return it ? `<path data-cfd="${esc(d)}" data-cfv="${esc(it.k)}" d=` : m; });
+};
+const baseTree = vizTree;
+vizTree = function(D){
+  const h = baseTree.apply(this, arguments), order = [];
+  const walk = (n, depth, path) => { const me = depth ? [n.d, n.name] : null, p = me ? [...path, me] : path; order.push({me, path: p});
+    [...n.ch.values()].sort((a, b) => b.v - a.v).forEach(c => walk(c, depth + 1, p)); };
+  walk(nest(D), 0, []); let j = 0;
+  return h.replace(/<rect x=/g, m => { const o = order[j++]; if (!o || !o.me || !cfAble(o.me[0])) return m;
+    return `<rect data-cfd="${esc(o.me[0])}" data-cfv="${esc(o.me[1])}" data-dslpath="${esc(JSON.stringify(o.path.filter(x => cfAble(x[0]))))}" x=`; });
+};
+
+// ------------------------------------------------------------------ the cross-filter pick
+DS.pick = function(ti, attr, v, add){
+  const spec = state.dash[ti]; if (!spec || !cfAble(attr)) return;
+  if (spec.id == null) spec.id = Date.now() + Math.random();
+  const F = state.dashFocus, cur = F ? (F.values || [F.value]) : [];
+  let next;
+  if (add && F && F.attr === attr) next = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v];
+  else if (F && F.attr === attr && cur.length === 1 && cur[0] === v && !add) next = [];
+  else next = [v];
+  state.dashFocus = next.length ? {attr, value: next[0], values: next, src: spec.id} : null;
+  renderDash();
+  if (!next.length) return say('Cross-filter cleared. Every tile shows all members again.');
+  const others = state.dash.filter(t => t.id !== spec.id).length;
+  say(`Cross-filter: ${nameOf(attr)} = ${next.map(x => valLab(attr, x)).join(' or ')}. ${plural(others, 'other tile')} keep only those members; “${spec.title}” highlights the pick. Escape clears.`);
+};
+DS.clear = function(){ if (!state.dashFocus) return false; state.dashFocus = null; renderDash(); say('Cross-filter cleared. Every tile shows all members again.'); return true; };
+
+// ------------------------------------------------------------------ live region
+function say(t){ let l = document.getElementById('dsllive'); if (!l){ l = document.createElement('div'); l.id = 'dsllive'; l.className = 'dsl-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); DS.said = t; }
+DS.say = say;
+
+// ------------------------------------------------------------------ the strip
+function stripHTML(){
+  const n = state.dash.length, act = state.slicers.filter(DS.active);
+  const plans = state.dash.map(DS.plan), filtered = plans.filter(p => p.on.length).length, cant = plans.filter(p => p.notOn.length).length, cantDims = [...new Set(plans.flatMap(p => p.notOn.map(x => nameOf(x.dim))))];
+  const chips = state.slicers.map(s => { const on = DS.active(s);
+    return `<span class="dsl-chip${on ? ' on' : ''}" data-dslwrap="${s.dim}"><button class="dsl-open" data-dsl="${s.dim}" aria-haspopup="dialog" aria-expanded="${DS.open === s.dim}" title="${esc(nameOf(s.dim))}: ${esc(on ? DS.text(s) : 'all values')}"><span class="k">${esc(nameOf(s.dim))}</span><span class="v">${esc(DS.text(s))}</span><span class="car" aria-hidden="true">▾</span></button><button class="dsl-x" data-dslx="${s.dim}" aria-label="Remove the ${esc(nameOf(s.dim))} slicer" title="Remove">×</button></span>`; }).join('');
+  const sum = !n ? '' : act.length ? `<span class="dsl-sum"><b>${filtered}</b> of ${n} tiles filtered${cant ? ` · <span class="dsl-cant">${cant} can’t use ${esc(and(cantDims))}</span>` : ''}</span>` : state.slicers.length ? '<span class="dsl-sum">Pick values to filter the tiles</span>' : '<span class="dsl-sum">Filter every tile by one dimension. A tile that can’t use it says why.</span>';
+  return `<div class="dsl-bar" role="toolbar" aria-label="Dashboard slicers"><span class="dsl-lab">Slicers</span><span class="dsl-chips">${chips}<button class="dsl-add" data-dsladd aria-haspopup="dialog" aria-expanded="${DS.open === '+'}">+ Slicer</button></span>${sum}</div>`;
+}
+function host(){
+  let h = document.getElementById('dashslicers');
+  if (!h){ h = document.createElement('div'); h.id = 'dashslicers'; const t = document.getElementById('tiles'); t.parentNode.insertBefore(h, t); }
+  return h;
+}
+function badgesHTML(spec){
+  const P = DS.plan(spec), b = [];
+  if (P.on.length) b.push(`<span class="dsl-badge yes" title="${esc(P.on.map(sliceText).join('; '))}">Filtered by ${esc(P.on.map(nameOf).join(' · '))}</span>`);
+  P.notOn.forEach(x => b.push(`<span class="dsl-badge no" data-dslnot="${x.dim}" title="This tile's numbers are unchanged: ${esc(and(x.miss.map(f => ENT[f])))} have no ${esc(nameOf(x.dim).toLowerCase())}, so filtering would change one side of the tile and not the other.">⊘ Not filtered by ${esc(nameOf(x.dim))}: ${esc(and(x.miss.map(f => ENT[f])))} don’t carry it</span>`));
+  P.held.forEach(d => b.push(`<span class="dsl-badge part" title="Held chains have no ${esc(nameOf(d).toLowerCase())}">⏸ held count not filtered by ${esc(nameOf(d))}</span>`));
+  if (P.src) b.push(`<span class="dsl-badge src">Selecting ${esc(nameOf(state.dashFocus.attr))}: highlights, doesn’t filter itself</span>`);
+  if (P.cf) b.push(`<span class="dsl-badge cf">Cross-filtered: ${esc(nameOf(P.cf.attr))} = ${esc(P.cf.values.map(v => valLab(P.cf.attr, v)).join(' or '))}</span>`);
+  if (P.cf && P.cfMiss.length) b.push(`<span class="dsl-badge no" data-dslnot="cf">⊘ Intake rows aren’t cross-filtered: they carry no member key</span>`);
+  return b.length ? `<div class="dsl-badges">${b.join('')}</div>` : '';
+}
+function highlight(){
+  const F = state.dashFocus; if (!F || F.src == null) return;
+  const i = state.dash.findIndex(t => t.id === F.src); const el = i < 0 ? null : document.querySelector(`#tiles .tile[data-ti="${i}"]`); if (!el) return;
+  const vals = F.values || [F.value]; el.classList.add('dsl-src');
+  const inSel = x => { if (x.dataset.cfd === F.attr) return vals.includes(x.dataset.cfv);
+    if (x.dataset.dslpath){ const p = JSON.parse(x.dataset.dslpath), hit = p.find(q => q[0] === F.attr); if (hit) return vals.includes(String(hit[1])); }
+    return null; };
+  el.querySelectorAll('[data-cfd]').forEach(x => { const s = inSel(x); if (s === null) return; x.classList.toggle('dsl-sel', s); x.classList.toggle('dsl-dim', !s); if (x.matches('td')) x.setAttribute('aria-pressed', s); });
+  el.querySelectorAll('tr').forEach(tr => { const c = tr.querySelector(`td[data-cfd="${F.attr}"]`); if (c) tr.classList.toggle('dsl-dim', !vals.includes(c.dataset.cfv)); });
+  // a line or area series drawn for the picked member stays lit; the others fade with their points
+  const pts = [...el.querySelectorAll(`[data-cfd="${F.attr}"][data-series]`)];
+  if (pts.length && pts.every(x => x.dataset.series === x.dataset.cfv)) el.querySelectorAll('.dv-seg[data-series],.dv-area[data-series]').forEach(x => x.classList.toggle('dsl-dim', !vals.includes(x.dataset.series)));
+  // Sankey flows: lit when they leave or reach a picked node
+  const labs = vals.map(v => valLab(F.attr, v));
+  el.querySelectorAll('path').forEach(p => { if (p.dataset.cfd) return; const t = (p.querySelector('title') || {}).textContent || ''; if (!t.includes(' → ')) return;
+    const [a, rest] = t.split(' → '), b = rest.split(': ')[0]; p.classList.toggle('dsl-dim', !(labs.includes(a) || labs.includes(b))); });
+}
+function keyboardMarks(){
+  $$('#tiles .tile').forEach(el => {
+    el.querySelectorAll('td[data-cfd]').forEach(td => { td.tabIndex = 0; td.setAttribute('role', 'button'); if (!td.hasAttribute('aria-pressed')) td.setAttribute('aria-pressed', 'false'); td.setAttribute('aria-label', `${nameOf(td.dataset.cfd)} ${valLab(td.dataset.cfd, td.dataset.cfv)}: cross-filter the other tiles`); });
+    el.querySelectorAll('svg [data-cfd]:not([data-dv])').forEach(x => { x.setAttribute('tabindex', '0'); x.setAttribute('role', 'button'); x.setAttribute('aria-label', `${(x.querySelector('title') || {}).textContent || valLab(x.dataset.cfd, x.dataset.cfv)}. Enter cross-filters the other tiles`); });
+  });
+}
+DS.after = function(){
+  if (!document.getElementById('tiles')) return;
+  const hadFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest('#dashslicers') ? (document.activeElement.dataset.dsl || document.activeElement.dataset.dslx || (document.activeElement.hasAttribute('data-dsladd') ? '+' : null)) : null;
+  host().innerHTML = stripHTML();
+  if (hadFocus){ const f = hadFocus === '+' ? host().querySelector('[data-dsladd]') : host().querySelector(`[data-dsl="${hadFocus}"]`) || host().querySelector('[data-dsladd]'); f && f.focus(); }
+  $$('#tiles .tile').forEach(el => { const t = state.dash[+el.dataset.ti]; if (!t) return; const m = el.querySelector('.meta'); const h = badgesHTML(t); if (h && m) m.insertAdjacentHTML('afterend', h); });
+  // the page's own note gets the multi-value wording, the source tile, and the way out
+  const F = state.dashFocus, clr = document.querySelector('#dashfocus [data-cfclear]');
+  if (F && clr){ const vals = F.values || [F.value], src = state.dash.find(t => t.id === F.src);
+    clr.parentNode.innerHTML = `<span>Cross-filter: ${src ? 'the other tiles' : 'every tile'} keep only members with <b>${esc(nameOf(F.attr))} = ${esc(vals.map(v => valLab(F.attr, v)).join(' or '))}</b>${src ? `; “${esc(src.title)}” highlights it` : ''}. It is one more key-set term on the tall side, so tiles at different grains stay consistent. Ctrl or ⌘-click adds values; Esc clears.</span> <button class="chipbtn" data-cfclear>Clear</button>`; }
+  highlight(); keyboardMarks();
+  if (DS.open) placePop();
+};
+const baseRender = renderDash;
+renderDash = function(){ const r = baseRender.apply(this, arguments); DS.after(); return r; };
+
+// ------------------------------------------------------------------ the popover: values (list or range) or the dimension picker
+function pop(){ let p = document.getElementById('dslpop'); if (!p){ p = document.createElement('div'); p.id = 'dslpop'; p.className = 'dsl-pop'; p.setAttribute('role', 'dialog'); const d = document.querySelector('#v-dash .dash'); (d || document.body).appendChild(p); } return p; }
+function placePop(){
+  const p = pop(), a = DS.open === '+' ? host().querySelector('[data-dsladd]') : host().querySelector(`[data-dsl="${DS.open}"]`), d = p.parentNode;
+  if (!a){ closePop(); return; }
+  const r = a.getBoundingClientRect(), dr = d.getBoundingClientRect();
+  p.style.top = (r.bottom - dr.top + 6) + 'px'; p.style.left = Math.max(0, Math.min(dr.width - p.offsetWidth - 4, r.left - dr.left)) + 'px';
+  host().querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', (b.dataset.dsl || (b.hasAttribute('data-dsladd') ? '+' : '')) === DS.open));
+}
+function closePop(back){ const p = document.getElementById('dslpop'); const was = DS.open; DS.open = null; if (p){ p.classList.remove('on'); p.innerHTML = ''; }
+  host().querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (back && was){ const f = was === '+' ? host().querySelector('[data-dsladd]') : host().querySelector(`[data-dsl="${was}"]`); f && f.focus(); } }
+DS.closePop = closePop;
+function reachLine(d){ const n = state.dash.length; if (!n) return ''; const ok = state.dash.filter(t => DS.reach(t, d).ok).length; return ok === n ? `every tile can use it` : `${ok} of ${n} tiles can use it`; }
+function openPicker(){
+  DS.open = '+'; const p = pop(), left = OFFER.filter(d => !DS.find(d));
+  p.setAttribute('aria-label', 'Add a slicer');
+  p.innerHTML = `<div class="dsl-ph">Add a slicer on</div><div class="dsl-list" role="listbox" aria-label="Dimensions" tabindex="0">${left.map((d, i) => `<div role="option" id="dslo-${d}" class="dsl-opt${i === 0 ? ' act' : ''}" data-dslpick="${d}" aria-selected="false"><span class="nm">${esc(nameOf(d))}</span><span class="rc">${esc(reachLine(d))}${RANGE.includes(d) ? ' · range' : ''}</span></div>`).join('')}</div>`;
+  p.classList.add('on'); placePop(); const L = p.querySelector('.dsl-list'); setAct(L, 0); L.focus({preventScroll: true});
+}
+function openValues(d){
+  DS.open = d; const s = DS.find(d), p = pop(); p.setAttribute('aria-label', nameOf(d) + ' slicer');
+  if (isRange(s)) p.innerHTML = rangeHTML(s); else p.innerHTML = `<div class="dsl-ph">${esc(nameOf(d))}<span class="rc">${esc(reachLine(d))}</span></div><input type="search" class="dsl-q" placeholder="Search ${DS.valuesOf(d).length} values" aria-label="Search ${esc(nameOf(d))} values"><div class="dsl-acts"><button class="dsl-lnk" data-dslall>Select all</button><button class="dsl-lnk" data-dslnone>Clear</button><span class="dsl-n"></span></div><div class="dsl-list" role="listbox" aria-multiselectable="true" aria-label="${esc(nameOf(d))} values" tabindex="0"></div>`;
+  p.classList.add('on'); placePop(); // placed before focus, so focusing never scrolls the page to a stale spot
+  if (!isRange(s)){ listFill(); const L = p.querySelector('.dsl-list'); setAct(L, 0); p.querySelector('.dsl-q').focus({preventScroll: true}); }
+  else p.querySelector('select').focus({preventScroll: true});
+}
+function rangeHTML(s){
+  const vs = DS.valuesOf(s.dim), lo = s.lo || vs[0], hi = s.hi || vs[vs.length - 1], a = vs.indexOf(lo), b = vs.indexOf(hi);
+  const opt = sel => vs.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(valLab(s.dim, v))}</option>`).join('');
+  return `<div class="dsl-ph">${esc(nameOf(s.dim))}<span class="rc">${esc(reachLine(s.dim))}</span></div><div class="dsl-range"><label>From <select data-dsllo aria-label="${esc(nameOf(s.dim))} from">${opt(lo)}</select></label><label>to <select data-dslhi aria-label="${esc(nameOf(s.dim))} to">${opt(hi)}</select></label></div>
+    <div class="dsl-track" aria-hidden="true">${vs.map((v, i) => `<i class="${i >= a && i <= b ? 'on' : ''}${maturityOf(v) === 'incomplete' && s.dim === 'month' ? ' inc' : ''}" data-dslv="${esc(v)}" title="${esc(valLab(s.dim, v))}"></i>`).join('')}</div>
+    <div class="dsl-acts"><span class="dsl-n">${b - a + 1} of ${vs.length} ${s.dim === 'month' ? 'months' : 'values'}</span><button class="dsl-lnk" data-dslreset>All</button></div>`;
+}
+function listFill(){
+  const p = pop(), d = DS.open, s = DS.find(d), q = (p.querySelector('.dsl-q').value || '').toLowerCase(), L = p.querySelector('.dsl-list');
+  const vs = DS.valuesOf(d).filter(v => !q || valLab(d, v).toLowerCase().includes(q));
+  L.innerHTML = vs.map((v, i) => `<div role="option" id="dslv-${i}" class="dsl-opt" data-dslv="${esc(v)}" aria-selected="${s.values.includes(v)}"><i class="box" aria-hidden="true"></i><span class="nm">${d === 'payer' ? `<span class="sw" style="background:${SRC_COL[v] || '#999'}"></span>` : ''}${esc(valLab(d, v))}</span></div>`).join('') || '<div class="dsl-empty">No value matches</div>';
+  p.querySelector('.dsl-n').textContent = s.values.length ? `${s.values.length} selected` : 'All (none picked)';
+  setAct(L, Math.min(DS.act || 0, vs.length - 1));
+}
+function setAct(L, i){ const os = [...L.querySelectorAll('[role=option]')]; if (!os.length){ L.removeAttribute('aria-activedescendant'); return; } i = (i + os.length) % os.length; DS.act = i; os.forEach((o, j) => o.classList.toggle('act', j === i)); L.setAttribute('aria-activedescendant', os[i].id); const o = os[i]; if (o.offsetTop < L.scrollTop) L.scrollTop = o.offsetTop; else if (o.offsetTop + o.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = o.offsetTop + o.offsetHeight - L.clientHeight; } // never scrolls the page
+function applySlicer(d, msg){
+  renderDash(); const s = DS.find(d), plans = state.dash.map(DS.plan), on = plans.filter(p => p.on.includes(d)).length, no = state.dash.filter((t, i) => plans[i].notOn.some(x => x.dim === d));
+  if (msg) return say(msg);
+  say(`${nameOf(d)} slicer: ${DS.active(s) ? DS.text(s) : 'all values'}. ${DS.active(s) ? `${plural(on, 'tile')} filtered${no.length ? `; not filtered: ${no.map(t => t.title).join(', ')}, which can’t use ${nameOf(d)}` : ''}.` : 'No tile is filtered by it.'}`);
+}
+function toggleValue(v){ const d = DS.open, s = DS.find(d); s.values = s.values.includes(v) ? s.values.filter(x => x !== v) : [...s.values, v]; listFill(); applySlicer(d); }
+DS.addSlicer = function(d, opts){ if (!OFFER.includes(d)) return null; let s = DS.find(d); if (!s){ s = isRange({dim: d}) ? {dim: d, lo: null, hi: null} : {dim: d, values: []}; state.slicers.push(s); } Object.assign(s, opts || {}); renderDash(); return s; };
+DS.removeSlicer = function(d){ state.slicers = state.slicers.filter(s => s.dim !== d); if (DS.open === d) closePop(); renderDash(); say(`${nameOf(d)} slicer removed. No tile is filtered by it.`); };
+
+// ------------------------------------------------------------------ events
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#dashslicers')){
+    const x = t.closest('[data-dslx]'); if (x){ DS.removeSlicer(x.dataset.dslx); const a = host().querySelector('[data-dsladd]'); a && a.focus(); return; }
+    const o = t.closest('[data-dsl]'); if (o){ if (DS.open === o.dataset.dsl) closePop(); else openValues(o.dataset.dsl); return; }
+    if (t.closest('[data-dsladd]')){ if (DS.open === '+') closePop(); else openPicker(); return; }
+    return;
+  }
+  const p = t.closest('#dslpop');
+  if (p){
+    const pk = t.closest('[data-dslpick]'); if (pk){ const d = pk.dataset.dslpick; closePop(); DS.addSlicer(d); openValues(d); say(`${nameOf(d)} slicer added: ${reachLine(d)}. Pick values.`); return; }
+    const v = t.closest('.dsl-list [data-dslv]'); if (v){ const os = [...p.querySelectorAll('[role=option]')]; setAct(p.querySelector('.dsl-list'), os.indexOf(v)); toggleValue(v.dataset.dslv); return; }
+    const tv = t.closest('.dsl-track [data-dslv]'); if (tv){ const s = DS.find(DS.open), vs = DS.valuesOf(s.dim), w = tv.dataset.dslv, lo = s.lo || vs[0], hi = s.hi || vs[vs.length - 1];
+      if (w < lo) s.lo = w; else if (w > hi) s.hi = w; else if (w <= lo || Math.abs(vs.indexOf(w) - vs.indexOf(lo)) < Math.abs(vs.indexOf(hi) - vs.indexOf(w))) s.lo = w; else s.hi = w; s.hi = s.hi || hi; s.lo = s.lo || lo; p.innerHTML = rangeHTML(s); applySlicer(s.dim); return; }
+    if (t.closest('[data-dslall]')){ const s = DS.find(DS.open); s.values = DS.valuesOf(s.dim).slice(); listFill(); applySlicer(s.dim); return; }
+    if (t.closest('[data-dslnone]')){ const s = DS.find(DS.open); s.values = []; listFill(); applySlicer(s.dim); return; }
+    if (t.closest('[data-dslreset]')){ const s = DS.find(DS.open); s.lo = s.hi = null; p.innerHTML = rangeHTML(s); applySlicer(s.dim); return; }
+    return;
+  }
+  if (DS.open) closePop();
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.matches('#dslpop [data-dsllo], #dslpop [data-dslhi]')) return; // a search box fires change on blur too
+  const s = DS.find(DS.open); if (!s) return; const vs = DS.valuesOf(s.dim);
+  if (t.matches('[data-dsllo]')){ s.lo = t.value; s.hi = s.hi || vs[vs.length - 1]; if (s.hi < s.lo) s.hi = s.lo; }
+  if (t.matches('[data-dslhi]')){ s.hi = t.value; s.lo = s.lo || vs[0]; if (s.lo > s.hi) s.lo = s.hi; }
+  const which = t.matches('[data-dsllo]') ? 'lo' : 'hi'; pop().innerHTML = rangeHTML(s); applySlicer(s.dim); const f = pop().querySelector(which === 'lo' ? '[data-dsllo]' : '[data-dslhi]'); f && f.focus();
+});
+document.addEventListener('input', e => { if (e.target.matches('#dslpop .dsl-q')){ DS.act = 0; listFill(); } });
+document.addEventListener('keydown', e => {
+  const t = e.target, p = t.closest && t.closest('#dslpop');
+  if (p){
+    const L = p.querySelector('.dsl-list');
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closePop(true); return; }
+    if (!L) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if (t.matches('.dsl-q') && e.key === 'ArrowDown'){ L.focus(); setAct(L, DS.act || 0); return; } setAct(L, (DS.act || 0) + (e.key === 'ArrowDown' ? 1 : -1)); return; }
+    if (t === L && (e.key === 'Home' || e.key === 'End')){ e.preventDefault(); setAct(L, e.key === 'Home' ? 0 : -1); return; }
+    if ((t === L && (e.key === ' ' || e.key === 'Enter')) || (t.matches('.dsl-q') && e.key === 'Enter')){
+      e.preventDefault(); const o = L.querySelectorAll('[role=option]')[DS.act || 0]; if (!o) return;
+      if (o.dataset.dslpick){ const d = o.dataset.dslpick; closePop(); DS.addSlicer(d); openValues(d); say(`${nameOf(d)} slicer added: ${reachLine(d)}. Pick values.`); }
+      else toggleValue(o.dataset.dslv);
+      return;
+    }
+    return;
+  }
+  if (e.key === 'Escape' && state.tab === 'dash'){
+    if (DS.open){ closePop(true); return; }
+    const rp = document.getElementById('rpop'); if (rp && rp.classList.contains('on')) return;
+    if (DS.clear()) e.preventDefault();
+    return;
+  }
+  // Enter or Space on a focused mark or cell picks it (ctrl or cmd adds); a chart's focused mark comes from its arrow keys
+  if ((e.key === 'Enter' || e.key === ' ') && t.closest && t.closest('#tiles')){
+    let m = t.closest('[data-cfd]'); const svg = t.matches && t.matches('svg.dv-svg') ? t : null;
+    if (!m && svg) m = svg.querySelector('.dv-focus[data-cfd]');
+    if (!m || !cfAble(m.dataset.cfd)) return;
+    e.preventDefault(); e.stopPropagation();
+    const ti = +m.closest('.tile').dataset.ti, attr = m.dataset.cfd, v = m.dataset.cfv, isTd = m.matches('td');
+    DS.pick(ti, attr, v, e.ctrlKey || e.metaKey);
+    const el = document.querySelector(`#tiles .tile[data-ti="${ti}"]`); if (!el) return;
+    const back = svg ? el.querySelector('svg.dv-svg') : el.querySelector(`${isTd ? 'td' : '[data-cfd]'}[data-cfd="${CSS.escape(attr)}"][data-cfv="${CSS.escape(v)}"]`); back && back.focus();
+  }
+}, true);
+// a click on any mark or cell with a member cross-filters (the capture runs before the page's own cell handler)
+const tilesEl = document.getElementById('tiles');
+tilesEl && tilesEl.addEventListener('click', e => {
+  const m = e.target.closest('[data-cfd]'); if (!m || !cfAble(m.dataset.cfd)) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  DS.pick(+m.closest('.tile').dataset.ti, m.dataset.cfd, m.dataset.cfv, e.ctrlKey || e.metaKey);
+}, true);
+// the page's Clear button announces too
+const fo = document.getElementById('dashfocus');
+fo && fo.addEventListener('click', e => { if (e.target.closest('[data-cfclear]')) say('Cross-filter cleared. Every tile shows all members again.'); });
+if (state.tab === 'dash') renderDash();
+})();

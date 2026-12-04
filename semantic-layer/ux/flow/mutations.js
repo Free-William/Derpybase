@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Break one rule of the Flows tab at a time, in a copy of the built studio.html, and check that test_flow.js fails
+// (or, for a rule in core.js, that test_core.js fails on the same change).
+// A mutation that passes the tests is a check that can't fail, so it counts against the suite.
+// Run: node mutations.js [path/to/studio.html]
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), {spawnSync} = require('child_process');
+const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
+const src = fs.readFileSync(PAGE, 'utf8'), core = fs.readFileSync(path.join(__dirname, 'core.js'), 'utf8');
+const M = [
+  ['void claims become visits', "if (r.status === 'void'){ out.dropped.void++; continue; }", 'if (false){}'],
+  ['every claim is its own visit', 'if (last && last.node === c.n)', 'if (false && last && last.node === c.n)'],
+  ['a hidden node joins the visits either side of it', "if (c.n === null){ cut = vs.length > 0; continue; }", 'if (c.n === null){ continue; }'],
+  ['same-day claims ordered by claim number', 'a.rank - b.rank || String(a.r.chain)', 'String(a.r.chain)'],
+  ['a pinned flow follows the page cutoff', "if (o.cutoff && M.cutoffs[o.cutoff]) state.cutoff = o.cutoff;", ''],
+  ['an alluvial pick means anyone who ever visited', "if (a === 'care_node') return P.k == null ? C.membersAt(V, P.a) : C.membersAtStep(V, P.a, P.k);", "if (a === 'care_node') return C.membersAt(V, P.a);"],
+  ['undo keeps a pick on a node that is gone', "if (state.dashFocus && /^(care_)/.test(state.dashFocus.attr)) pruneFocus(); draw(true);", 'draw(true);'],
+  ['old shapes are left behind on fast switches', "(this.pending || []).forEach(k => {", "[].forEach(k => {"],
+  ['paused dots keep redrawing', "if (!FL.playing && moved < .05 && !snap && VIEW.settle++ > 30){ VIEW.loop = 0; return; }", ''],
+  ['members weight counts visits', "  return new Set(list.map(v => v.member)).size;\n}\nfunction graph", '  return list.length;\n}\nfunction graph'],
+  ['links alone draw a Sankey', "if (F.links && F.weight) return 'sankey';", "if (F.links) return 'sankey';"],
+  ['a pick elsewhere does not filter the flow', 'if (P.cf){ keep = new Set();', 'if (false){ keep = new Set();'],
+  ['flow picks are not key-set terms', "return ['care_node', 'care_path', 'flow_member'].includes(c.attr) ? FL.memberSet(c.attr, c.value) : baseAtom.apply(this, arguments);", 'return baseAtom.apply(this, arguments);'],
+  ['a band pick ignores where the move came from', 'if (!vs[i].cut && vs[i - 1].node === a && vs[i].node === b){ s.add(m); break; }', 'if (vs[i].node === b){ s.add(m); break; }'],
+  ['returns cross the chart instead of a "back to" copy', 'const isBack = l => colOf[l.b] <= colOf[l.a], back = links.filter(isBack);', 'const isBack = l => false, back = links.filter(isBack);'],
+  ['dropping a node on another does not merge', 'if (D.over){ const into', 'if (false){ const into'],
+  ['hidden nodes keep their claims', 'if (n.hidden){ out.dropped.hidden++;', 'if (false){ out.dropped.hidden++;'],
+  ['Ctrl-click replaces instead of adding', 'let next = add ? (cur.includes(value)', 'let next = false ? (cur.includes(value)'],
+  ['Esc does nothing', 'if (FL.clear()) e.stopPropagation();', ''],
+  ['slicers do not reach the flow', "let rows = all.filter(r => P.filters.every(f => FILT[f].test('claim_event', r)));", 'let rows = all.slice();'],
+  ['the source flow does not highlight its pick', 'const F = state.dashFocus; if (!F || !ctx.P.src) return null;', 'const F = state.dashFocus; if (true) return null;'],
+  ['visit order without links is allowed', "if (id === 'o_visit' && !(st.links || []).length) return {ok: false", 'if (false) return {ok: false'],
+  ['taking links out leaves visit order on', 'if (!(st.links || []).length) st.order = [];', ''],
+  ['dots sit at the first claim, not the latest', 'let i = 0; while (i + 1 < vs.length && t(vs[i + 1].start) <= T) i++;', 'let i = 0;'],
+  ['band widths are not proportional', 'w = Math.max(.8, l.w * k), sy = A.y + outOff[l.key]', 'w = Math.max(.8, Math.sqrt(l.w) * k), sy = A.y + outOff[l.key]'],
+  ['Edit on a pinned flow opens Build', "if (!t || t.special !== 'flow') return;", 'return;'],
+  ['arrow keys do not move a node', "if (t.dataset.node && /^Arrow/.test(e.key) && draggable()){", 'if (false){'],
+  ['members who moved keeps everyone', 'if (movers){ for (const [mm, vs]', 'if (false){ for (const [mm, vs]'],
+  ['a slicer the claims lack is applied anyway', "if (r.ok){ out.filters.push(fid(s.dim));", "if (true){ out.filters.push(fid(s.dim));"],
+];
+let caught = 0; const missed = [];
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flowmut-'));
+for (const [name, from, to] of M){
+  const k = src.split(from).length - 1;
+  if (k !== 1){ console.log(`SKIP ${name}: the snippet occurs ${k} times`); missed.push(name + ' (snippet)'); continue; }
+  const f = path.join(tmp, 'studio.html'); fs.writeFileSync(f, src.replace(from, to));
+  let r = spawnSync(process.execPath, [path.join(__dirname, 'test_flow.js'), f], {encoding: 'utf8', timeout: 300000});
+  // a rule that lives in core.js is also checked by test_core.js on the store (node, no browser)
+  if (r.status === 0 && core.includes(from)){ const cf = path.join(tmp, 'core.js'); fs.writeFileSync(cf, core.replace(from, to)); r = spawnSync(process.execPath, [path.join(__dirname, 'test_core.js')], {encoding: 'utf8', env: Object.assign({}, process.env, {FLOW_CORE: cf})}); }
+  const ok = r.status !== 0; ok ? caught++ : missed.push(name);
+  console.log(`${ok ? 'caught' : 'MISSED'}  ${name}${ok ? '  (' + ((r.stdout.match(/^FAIL .*/m) || ['ERROR'])[0].slice(5, 90)) + ')' : ''}`);
+}
+fs.rmSync(tmp, {recursive: true, force: true});
+console.log(`${caught}/${M.length} mutations caught`);
+process.exit(missed.length ? 1 : 0);

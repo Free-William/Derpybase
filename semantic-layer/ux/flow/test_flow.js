@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// The Flows tab in a real browser, on the built studio.html and the real draft store. Every check has a known-bad case
+// it must reject:
+//  - each snap of a field draws the mode the grammar says, and the drawing is the rows (bands = the core's links,
+//    a return flows into the "back to" copy, the alluvial's 1st column holds every member);
+//  - a pick in the flow is the dashboard's cross-filter: the linked charts give exactly what Build gives with the same
+//    key-set term, and exactly the sums over the store rows for those members (known-bad: the unfiltered sums);
+//  - a pick anywhere else filters the flow to the same members; a flow pinned to the dashboard cross-filters both ways;
+//    the dashboard's slicers reach it, or it says it can't use one;
+//  - node edits (drag to merge, undo, rename, hide, move a value) change the drawing and the pick's meaning;
+//  - refusals leave the board as it was; dots sit at the node of each member's latest claim; keyboard and Esc work.
+// Run: node test_flow.js [path/to/studio.html]
+'use strict';
+const path = require('path');
+let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
+const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
+let n = 0; const failed = [];
+const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 500) : ''); } };
+
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 900}});
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.emulateMedia({reducedMotion: 'reduce'});   // morphs finish at once, so the DOM can be read right away
+  await p.goto('file://' + path.resolve(PAGE) + '#flows'); await p.waitForFunction(() => window.FLOWS && window.FlowCore && document.querySelector('.fl-mode'));
+  await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
+  const mode = m => p.evaluate(m => { document.querySelector(`[data-flmode="${m}"]`).click(); return FLOWS.last.mode; }, m);
+
+  // ---------------------------------------------------------------- the grammar
+  check('tab opens on a Sankey (nodes + links + weight)', await p.evaluate(() => FLOWS.last.mode) === 'sankey');
+  for (const m of ['map', 'bubbles', 'network', 'sankey', 'alluvial', 'dots']) check(`mode chip ${m} draws ${m}`, await mode(m) === m);
+  const drawn = await p.evaluate(() => { const svg = document.querySelector('.fl-canvas svg'); return {cls: svg.getAttribute('class'), nodes: svg.querySelectorAll('rect.fl-node').length}; });
+  check('dots: a soft node per visible node', drawn.cls.includes('fl-dots') && drawn.nodes === 6, drawn);
+  // snapping one field at a time through the board walks the grammar
+  const walk = await p.evaluate(() => { const B = document.querySelector('.fl-board'), out = [];
+    const tray = id => B.querySelector(`.skit-tray .chip[data-id="${id}"]`);
+    FLOWS_set({nodes: ['n_setting']}); out.push(FLOWS.last.mode);
+    tray('w_members').click(); out.push(FLOWS.last.mode);
+    tray('l_next').click(); out.push(FLOWS.last.mode);
+    tray('o_visit').click(); out.push(FLOWS.last.mode);
+    return out;
+    function FLOWS_set(st){ document.querySelector('[data-flmode="map"]').click(); } });
+  check('snapping weight, links, order walks map → bubbles → sankey → alluvial', JSON.stringify(walk) === JSON.stringify(['map', 'bubbles', 'sankey', 'alluvial']), walk);
+
+  // ---------------------------------------------------------------- the drawing is the rows
+  await mode('sankey');
+  const sk = await p.evaluate(() => { const ctx = FLOWS.compute(FLOWS.board, 'flows'); const keys = Object.keys(ctx.G.links).sort();
+    const bands = [...document.querySelectorAll('.fl-canvas path.fl-link')].map(x => x.dataset.cfv.split('|')[1]).sort();
+    const ghosts = [...document.querySelectorAll('.fl-canvas rect.fl-node.ghost')].map(x => x.dataset.cfv.split('|')[1]);
+    const backTargets = [...new Set([...document.querySelectorAll('.fl-canvas path.fl-link.back')].map(x => x.dataset.cfv.split('>')[1]))].sort();
+    return {keys, bands, ghosts: ghosts.sort(), backTargets, back: document.querySelectorAll('.fl-canvas path.fl-link.back').length}; });
+  check('Sankey: one band per move in the rows', JSON.stringify(sk.keys) === JSON.stringify(sk.bands), sk);
+  check('Sankey: returns flow into a "back to" copy of exactly their targets', sk.back > 0 && JSON.stringify(sk.ghosts) === JSON.stringify(sk.backTargets), sk);
+  const widths = await p.evaluate(() => { const L = FLOWS.layout(FLOWS.compute(FLOWS.board, 'flows'), 900, 500); const a = L.links.find(l => l.a === 'office' && l.b === 'ed'), c = L.links.find(l => l.a === 'inpt' && l.b === 'snf');
+    return {r: (a.w0 * 2) / (c.w0 * 2), want: a.data.w / c.data.w}; });
+  check('Sankey: band widths are proportional to the weight', Math.abs(widths.r - widths.want) < 1e-6, widths);
+  await mode('alluvial');
+  const al = await p.evaluate(() => { const ctx = FLOWS.compute(FLOWS.board, 'flows'); const first = [...document.querySelectorAll('.fl-canvas rect.fl-node')].filter(r => r.dataset.key.endsWith('@0'));
+    return {cols: ctx.S.K, heads: document.querySelectorAll('.fl-canvas .fl-head').length, firstSum: Object.values(ctx.S.cols[0]).reduce((s, x) => s + x.w, 0), members: Object.keys(ctx.V.byMember).length, firstRects: first.length, firstNodes: Object.keys(ctx.S.cols[0]).length}; });
+  check('alluvial: a column per step, 1st column = every member', al.heads === al.cols && al.firstSum === al.members && al.firstRects === al.firstNodes, al);
+  const movers = await p.evaluate(() => { document.querySelector('.fl-note [data-flmovers="1"]').click(); const a = FLOWS.last.members; const ctx = FLOWS.compute(FLOWS.board, 'flows');
+    const ok = Object.values(ctx.V.byMember).every(vs => vs.length > 1); document.querySelector('[data-flmovers="0"]').click(); return {a, b: FLOWS.last.members, ok}; });
+  check('only members who moved: drops one-visit members, Everyone restores them', movers.ok && movers.a < movers.b && movers.b === 152, movers);
+
+  // the core, recomputed in the page by a different route (straight from the claim rows)
+  const indep = await p.evaluate(() => {
+    const rows = factRows('claim_event'), live = rows.filter(r => r.status !== 'void' && r.member_key), node = {OFFICE: 'office', OUTPT: 'outpt', ED: 'ed', 'ED-PROF': 'ed', OBS: 'obs', INPT: 'inpt', 'INPT-PROF': 'inpt', SNF: 'snf', 'SNF-PROF': 'snf'};
+    const seq = {}; live.slice().sort((a, b) => a.svc < b.svc ? -1 : a.svc > b.svc ? 1 : String(a.chain).localeCompare(String(b.chain))).forEach(r => (seq[r.member_key] = seq[r.member_key] || []).push([node[r.bill_kind], r.svc]));
+    const runs = Object.fromEntries(Object.entries(seq).map(([m, s]) => [m, s.filter((x, i) => !i || s[i - 1][0] !== x[0])]));
+    const onMove = new Set(Object.entries(runs).filter(([m, r]) => r.some((x, i) => i && r[i - 1][0] === 'inpt' && x[0] === 'office')).map(([m]) => m));
+    const atEd = new Set(live.filter(r => node[r.bill_kind] === 'ed').map(r => r.member_key));
+    const ctx = FLOWS.compute({nodes: ['n_setting'], links: ['l_next'], weight: ['w_members']}, 'indep');
+    const T = FlowCore.t('2024-10-01'), latest = {}; for (const [m, s] of Object.entries(seq)){ const past = s.filter(x => FlowCore.t(x[1]) <= T); if (past.length) latest[m] = past[past.length - 1][0]; }
+    const lastCount = {}; Object.values(latest).forEach(n => lastCount[n] = (lastCount[n] || 0) + 1);
+    return {claims: ctx.V.claims, live: live.length, edW: ctx.G.nodes.ed.w, atEd: atEd.size, moveSet: atomSet({attr: 'care_path', value: 'bill_kind|inpt>office'}).size, onMove: onMove.size, lastCount}; });
+  check('page: a void claim is never a visit', indep.claims === indep.live, indep);
+  check('page: Members at a node = distinct members with a claim there', indep.edW === indep.atEd, indep);
+  check('page: a band pick = members whose next visit after a hospital stay was the office (other ways into Office don’t count)', indep.moveSet === indep.onMove, indep);
+  // ---------------------------------------------------------------- a pick is the dashboard's cross-filter
+  await mode('network');
+  await p.click('.fl-canvas rect[data-node="ed"]');
+  const pick = await p.evaluate(() => state.dashFocus);
+  check('clicking a node picks it as a key-set term', pick && pick.attr === 'care_node' && pick.value === 'bill_kind|ed' && pick.src === 'flows', pick);
+  const lk = await p.evaluate(() => {
+    // the linked "Paid by payer" chart, against Build with the same key-set term, against the store rows
+    const spec = Object.assign(specOf(), {rows: ['payer'], vals: ['paid'], filters: [], viz: 'table', keyset: [], id: 'flk-payer'});
+    DASH.lastQ = null; tileBody(spec); const TQ = DASH.lastQ || {rows: []}, got = Object.fromEntries(TQ.rows.map(r => [r.kv[0], val(TQ, 'paid', r.k)]));
+    const save = specOf(), pv = state.preview, F = state.dashFocus; state.dashFocus = null;
+    Object.assign(state, {rows: ['payer'], vals: ['paid'], filters: [], keyset: [{op: 'AND', attr: 'care_node', value: 'bill_kind|ed'}], preview: 'live'});
+    const Q = runQuery(), build = Object.fromEntries(Q.rows.map(r => [r.kv[0], val(Q, 'paid', r.k)])); Object.assign(state, save); state.preview = pv; state.dashFocus = F;
+    const ms = new Set(), rows = factRows('claim_event'); rows.forEach(r => { if (r.status !== 'void' && (r.bill_kind === 'ED' || r.bill_kind === 'ED-PROF')) ms.add(r.member_key); });
+    const store = {}; rows.forEach(r => { if (ms.has(r.member_key)) store[r.payer] = (store[r.payer] || 0) + r.paid; });
+    const all = {}; rows.forEach(r => { all[r.payer] = (all[r.payer] || 0) + r.paid; });
+    return {got, build, store, all, members: ms.size, set: atomSet({attr: 'care_node', value: 'bill_kind|ed'}).size}; });
+  check('a node pick = members who visited it (key set)', lk.set === lk.members && lk.members > 0, lk);
+  check('linked chart = Build with the same key-set term', JSON.stringify(lk.got) === JSON.stringify(lk.build), lk);
+  check('linked chart = sums over the store rows for those members', Object.keys(lk.store).every(k => Math.abs((lk.got[k] || 0) - lk.store[k]) < 1) && Object.keys(lk.got).length === Object.keys(lk.store).length, lk);
+  check('known-bad: the unfiltered sums differ', JSON.stringify(lk.got) !== JSON.stringify(lk.all));
+  const lit = await p.evaluate(() => ({lit: document.querySelectorAll('.fl-canvas .fl-lit').length, dim: document.querySelectorAll('.fl-canvas .fl-dim').length, note: document.querySelector('.fl-note').textContent}));
+  check('the flow highlights its own pick and isn’t filtered by it', lit.lit > 0 && lit.dim > 0 && /highlights it/.test(lit.note), lit);
+  check('the pick is announced', /Flow node = Emergency/.test(await p.evaluate(() => FLOWS.said)));
+  // Ctrl-click adds (OR); clicking the only pick again clears
+  await p.click('.fl-canvas rect[data-node="inpt"]', {modifiers: ['Control']});
+  const or = await p.evaluate(() => ({v: state.dashFocus.values, n: atomSet({attr: 'care_node', value: 'bill_kind|ed'}).size + atomSet({attr: 'care_node', value: 'bill_kind|inpt'}).size}));
+  check('Ctrl-click adds a second node (OR)', JSON.stringify(or.v) === JSON.stringify(['bill_kind|ed', 'bill_kind|inpt']), or);
+  await p.keyboard.press('Escape');
+  check('Esc clears the cross-filter', await p.evaluate(() => state.dashFocus) === null);
+  // a band pick: members who made that move
+  const band = await p.evaluate(() => { const el = document.querySelector('.fl-canvas path.fl-link[data-cfv="bill_kind|office>ed"]'); el.dispatchEvent(new MouseEvent('click', {bubbles: true})); const F = state.dashFocus; const s = atomSet({attr: F.attr, value: F.value}).size; const ctx = FLOWS.compute(FLOWS.board, 'other'); return {F, s, want: ctx.G.links['office>ed'].members}; });
+  check('a band pick = members who made that move', band.F.attr === 'care_path' && band.s === band.want, band);
+  await p.evaluate(() => FLOWS.clear());
+
+  // a pick elsewhere filters the flow: a payer bar in the linked strip
+  const back = await p.evaluate(() => { const bar = document.querySelector('.fl-ltile[data-flk="flk-payer"] [data-cfd="payer"][data-cfv="HW"]'); if (!bar) return null; bar.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    const ctx = FLOWS.compute(FLOWS.board, 'flows'), hw = atomSet({attr: 'payer', value: 'HW'});
+    const withClaims = new Set(factRows('claim_event').filter(r => r.status !== 'void' && hw.has(r.member_key)).map(r => r.member_key));
+    const r = {F: state.dashFocus, members: Object.keys(ctx.V.byMember).sort(), want: [...withClaims].sort(), note: document.querySelector('.fl-note').textContent, src: !!document.querySelector('.fl-ltile.dsl-src')}; FLOWS.clear(); return r; });
+  check('a linked bar exists to click', !!back);
+  check('a payer bar filters the flow to exactly those members', back && JSON.stringify(back.members) === JSON.stringify(back.want) && back.members.length < 152, back && {n: back.members.length, w: back.want.length});
+  check('the source chart highlights, the note says the flow is filtered', back && back.src && /this flow, the linked charts/.test(back.note), back && back.note);
+
+  // ---------------------------------------------------------------- pinned to the dashboard
+  await mode('sankey');
+  const dash = await p.evaluate(() => { const spec = FLOWS.pin(); switchTab('dash'); const i = state.dash.indexOf(spec), el = document.querySelector(`#tiles .tile[data-ti="${i}"]`);
+    return {i, id: spec.id, svg: !!el.querySelector('.fl-tilebox svg'), bands: el.querySelectorAll('path.fl-link').length}; });
+  check('pin puts the flow on the dashboard as a tile', dash.svg && dash.bands > 0, dash);
+  const dpick = await p.evaluate(i => { const el = document.querySelector(`#tiles .tile[data-ti="${i}"] rect[data-cfv="bill_kind|inpt"]`); el.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    const F = state.dashFocus, others = [...document.querySelectorAll('#tiles .tile')].filter(t => +t.dataset.ti !== i).map(t => t.textContent.includes('Flow node')), src = document.querySelector(`#tiles .tile[data-ti="${i}"]`).classList.contains('dsl-src'); return {F, others, src}; }, dash.i);
+  check('a node in the pinned flow cross-filters the other tiles', dpick.F && dpick.F.src === dash.id && dpick.others.every(Boolean), dpick);
+  check('the pinned flow is the source and highlights', dpick.src);
+  const dfil = await p.evaluate(i => { DASH.clear(); const bar = document.querySelector('#tiles [data-cfd="payer"][data-cfv="EC"]'); bar.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    const el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const r = {meta: el.querySelector('.meta').textContent, badge: el.textContent.includes('Cross-filtered')}; DASH.clear(); return r; }, dash.i);
+  check('a payer bar on the dashboard filters the pinned flow', dfil.badge && /\d+ members/.test(dfil.meta) && !/152 members/.test(dfil.meta), dfil);
+  const sl = await p.evaluate(i => { DASH.addSlicer('payer', {values: ['HW']}); const el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const m1 = el.querySelector('.meta').textContent;
+    DASH.removeSlicer('payer'); DASH.addSlicer('dual', {values: ['multiple payers']}); const el2 = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const r = {m1, badge2: el2.textContent.includes('Not filtered by Coverage overlap'), m2: el2.querySelector('.meta').textContent}; DASH.removeSlicer('dual'); return r; }, dash.i);
+  check('a Payer slicer reaches the pinned flow', !/152 members/.test(sl.m1), sl);
+  check('a slicer claims don’t carry is refused with a badge, numbers unchanged', sl.badge2 && /152 members/.test(sl.m2), sl);
+  const edit = await p.evaluate(i => { document.querySelector(`#tiles .tile[data-ti="${i}"] [data-tedit]`).click(); return {tab: state.tab, mode: FLOWS.last.mode}; }, dash.i);
+  check('Edit on a pinned flow opens it in Flows', edit.tab === 'flows' && edit.mode === 'sankey', edit);
+
+  // ---------------------------------------------------------------- node edits
+  await mode('network');
+  const box = async id => { await p.evaluate(() => document.querySelector('.fl-canvas').scrollIntoView({block: 'center'})); return (await p.$(`.fl-canvas rect[data-node="${id}"]`)).boundingBox(); };
+  const a = await box('snf'), t = await box('inpt');
+  await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down(); await p.mouse.move(a.x + 30, a.y - 20, {steps: 4}); await p.mouse.move(t.x + t.width / 2, t.y + t.height / 2, {steps: 8}); await p.mouse.up();
+  const mg = await p.evaluate(() => ({nodes: FLOWS.nodes.bill_kind.length, inpt: FLOWS.nodes.bill_kind.find(n => n.id === 'inpt').values, moves: FLOWS.last.moves, rects: document.querySelectorAll('.fl-canvas rect[data-node]').length}));
+  check('drag a node onto another merges them', mg.nodes === 5 && mg.inpt.includes('SNF') && mg.rects === 5, mg);
+  check('merging folds the moves between them', mg.moves < 83, mg);
+  await p.click('[data-flundo]');
+  check('Undo node edit splits them again', await p.evaluate(() => FLOWS.nodes.bill_kind.length === 6 && FLOWS.last.moves === 83));
+  const o = await box('obs'); await p.mouse.move(o.x + o.width / 2, o.y + o.height / 2); await p.mouse.down(); await p.mouse.move(o.x + 80, o.y - 60, {steps: 6}); await p.mouse.up();
+  const mvd = await p.evaluate(() => { const n = FLOWS.nodes.bill_kind.find(x => x.id === 'obs'); return {x: n.x, y: n.y, len: FLOWS.nodes.bill_kind.length, said: FLOWS.said}; });
+  check('drag to empty space moves the node', mvd.x !== .58 && mvd.y !== .60 && mvd.len === 6, mvd);
+  await p.fill('li[data-row="ed"] .fl-name', 'ER'); await p.press('li[data-row="ed"] .fl-name', 'Enter');
+  check('rename shows on the chart and in a pick label', await p.evaluate(() => [...document.querySelectorAll('.fl-canvas .fl-lab')].some(t => t.textContent.startsWith('ER')) && lab('care_node', 'bill_kind|ed') === 'ER'));
+  await p.click('[data-flhide="office"]');
+  const hd = await p.evaluate(() => ({rects: document.querySelectorAll('.fl-canvas rect[data-node]').length, members: FLOWS.last.members, rc: document.querySelector('.fl-receipt').textContent}));
+  check('hiding a node drops it and its claims, and the receipt says so', hd.rects === 5 && hd.members < 152 && /at hidden nodes left out/.test(hd.rc), hd);
+  await p.click('[data-flhide="office"]');
+  await p.click('li[data-row="obs"] [data-flval="OBS"]'); await p.click('.fl-menu [data-flmove="ed"]');
+  check('moving a value: OBS joins ER and its empty node goes', await p.evaluate(() => FLOWS.nodes.bill_kind.find(n => n.id === 'ed').values.includes('OBS') && !FLOWS.nodes.bill_kind.find(n => n.id === 'obs')));
+  const csv = await p.evaluate(() => FlowCore.toCSV(FLOWS.nodes.bill_kind, 'bill_kind'));
+  check('the node rows download says what the map says', /bill_kind,OBS,ER,/.test(csv) && /bill_kind,ED-PROF,ER,/.test(csv), csv);
+  await p.click('[data-flreset]');
+  check('Reset nodes restores the starting set', await p.evaluate(() => FLOWS.nodes.bill_kind.length === 6 && FLOWS.nodes.bill_kind[2].label === 'Emergency'));
+
+  // ---------------------------------------------------------------- refusals
+  const rf = await p.evaluate(() => { document.querySelector('[data-flmode="network"]').click(); document.querySelector('.fl-board .chip[data-id="l_next"] [data-out]').click();
+    const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="o_visit"]').click();
+    return {pop: !!document.querySelector('.fl-board .snappop'), text: (document.querySelector('.fl-board .snappop') || {}).textContent || '', same: before === JSON.stringify(FLOWS.board)}; });
+  check('Visit order without links is refused, board unchanged, fix offered', rf.pop && rf.same && /Snap in Next visit/.test(rf.text), rf);
+  const fx = await p.evaluate(() => { document.querySelector('.fl-board .snappop [data-fix]').click(); return FLOWS.last.mode; });
+  check('the fix snaps both in and draws the alluvial', fx === 'alluvial');
+  const rf2 = await p.evaluate(() => { document.querySelector('.fl-board .skit-tray .chip[data-id="f_member"]').click(); return {pop: !!document.querySelector('.fl-board .snappop'), mode: FLOWS.last.mode}; });
+  check('dots and visit order conflict: refused with a choice', rf2.pop && rf2.mode === 'alluvial', rf2);
+  await p.keyboard.press('Escape');
+  const cascade = await p.evaluate(() => { document.querySelector('.fl-board .chip[data-id="l_next"] [data-out]').click(); return FLOWS.board; });
+  check('taking links out takes visit order out too', !(cascade.order || []).length && !(cascade.links || []).length, cascade);
+
+  // ---------------------------------------------------------------- dots and time
+  await mode('dots');
+  const dots = await p.evaluate(() => { FLOWS.playing = false; const ctx = FLOWS.compute(FLOWS.board, 'flows'), T = FlowCore.t('2024-10-01');
+    FLOWS.T = T; const want = {}; for (const [m, vs] of Object.entries(ctx.V.byMember)){ const w = FlowCore.whereAt(vs, T, 6); if (w && w.at) want[w.at] = (want[w.at] || 0) + 1; }
+    return new Promise(res => setTimeout(() => { const got = {}; document.querySelectorAll('.fl-canvas .fl-labels text[data-for]').forEach(t => got[t.dataset.for] = parseInt(t.lastChild.textContent, 10) || 0); res({want, got}); }, 250)); });
+  check('dots: each node counts the members whose latest claim is there', Object.entries(dots.want).every(([k, v]) => dots.got[k] === v), dots);
+  check('dots: those counts match the claim rows directly (none travelling on that day aside)', Object.entries(indep.lastCount).every(([k, v]) => (dots.got[k] || 0) <= v && v - (dots.got[k] || 0) <= 3) && Object.values(dots.got).reduce((a, x) => a + x, 0) >= Object.values(indep.lastCount).reduce((a, x) => a + x, 0) - 3, {got: dots.got, rows: indep.lastCount});
+  const dpk = await p.evaluate(() => { const d = document.querySelector('.fl-canvas circle.fl-dot'); d.dispatchEvent(new MouseEvent('click', {bubbles: true})); const F = state.dashFocus; const r = {F, s: atomSet({attr: F.attr, value: F.value}).size}; FLOWS.clear(); return r; });
+  check('a dot picks its member', dpk.F.attr === 'flow_member' && dpk.s === 1, dpk);
+  const still = await p.evaluate(() => { document.querySelector('.fl-board .chip[data-id="f_date"] [data-out]').click(); return {mode: FLOWS.last.mode, time: document.querySelector('.fl-time').textContent}; });
+  check('Member without a date: still dots, last seen, no clock', still.mode === 'dots' && /Last seen/.test(still.time), still);
+
+  // ---------------------------------------------------------------- keyboard, target, specialty nodes
+  await mode('network');
+  const kb = await p.evaluate(() => { const r = document.querySelector('.fl-canvas rect[data-node="ed"]'); r.focus(); const x0 = FLOWS.nodes.bill_kind.find(n => n.id === 'ed').x;
+    r.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})); const x1 = FLOWS.nodes.bill_kind.find(n => n.id === 'ed').x;
+    const r2 = document.querySelector('.fl-canvas rect[data-node="ed"]'); r2.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    const r3 = {dx: +(x1 - x0).toFixed(3), F: state.dashFocus, focus: document.activeElement && document.activeElement.dataset.node}; FLOWS.clear(); return r3; });
+  check('arrow keys move a focused node; Enter picks it; focus stays', kb.dx === .02 && kb.F && kb.F.value === 'bill_kind|ed' && kb.focus === 'ed', kb);
+  const tg = await p.evaluate(() => { state.vz.tool = 'powerbi'; document.querySelector('[data-flmode="sankey"]').click(); const r = {note: document.querySelector('.fl-note').textContent, badge: document.querySelector('.fl-mode.on .lvl').textContent}; state.vz.tool = 'advanced'; FLOWS.draw(false); return r; });
+  check('target Power BI: the Sankey says it is an add-on there', /add-on/.test(tg.note) && tg.badge === 'add-on', tg);
+  const spc = await p.evaluate(() => { document.querySelector('.fl-board .skit-tray .chip[data-id="n_specialty"]').click(); const r = {rows: document.querySelector('.fl-rows h4').textContent, n: document.querySelectorAll('.fl-canvas rect[data-node]').length, mode: FLOWS.last.mode}; return r; });
+  check('Specialty group swaps the nodes and keeps the fields', /Specialty group/.test(spc.rows) && spc.n === 7 && spc.mode === 'sankey', spc);
+
+  // ---------------------------------------------------------------- fixes from the fresh-context reviews
+  await mode('alluvial');
+  const step = await p.evaluate(() => { const r = [...document.querySelectorAll('.fl-canvas rect.fl-node')].find(x => x.dataset.key.endsWith('@2')); const ctx = FLOWS.compute(FLOWS.board, 'x'); const [id] = r.dataset.key.slice(2).split('@');
+    r.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, clientX: 5, clientY: 5})); document.querySelector('.fl-canvas svg').dispatchEvent(new PointerEvent('pointerup', {bubbles: true, clientX: 5, clientY: 5})); const F = state.dashFocus, got = atomSet({attr: F.attr, value: F.value}).size, ever = FlowCore.membersAt(FLOWS.allVisits('specialty'), id).size; FLOWS.clear();
+    return {v: F.value, got, shown: ctx.S.cols[2][id].members, ever}; });
+  check('an alluvial node pick = the members drawn there (that step), not everyone who ever visited', step.got === step.shown && /@2$/.test(step.v), step);
+  const und = await p.evaluate(() => { document.querySelector('[data-flmode="network"]').click(); const sp = document.querySelector('[data-flsplit]'); const id = sp.dataset.flsplit; sp.click();
+    const child = FLOWS.nodes.specialty.find(n => n.id.startsWith(id + '-')); document.querySelector(`.fl-canvas rect[data-node="${child.id}"]`).dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, clientX: 5, clientY: 5}));
+    document.querySelector('.fl-canvas svg').dispatchEvent(new PointerEvent('pointerup', {bubbles: true, clientX: 5, clientY: 5})); const before = state.dashFocus && state.dashFocus.value;
+    document.querySelector('[data-flundo]').click(); return {before, after: state.dashFocus}; });
+  check('undoing a split drops a pick on the node that no longer exists', und.before && und.after === null, und);
+  const esc = await p.evaluate(() => { document.querySelector('.fl-canvas rect[data-node]').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0, clientX: 5, clientY: 5})); document.querySelector('.fl-canvas svg').dispatchEvent(new PointerEvent('pointerup', {bubbles: true, clientX: 5, clientY: 5}));
+    const a = !!state.dashFocus; document.body.focus(); document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); return {a, b: state.dashFocus}; });
+  check('Esc from anywhere on the tab clears the pick', esc.a && esc.b === null, esc);
+  const cut = await p.evaluate(() => { document.querySelector('.fl-board .skit-tray .chip[data-id="n_setting"]') && document.querySelector('.fl-board .skit-tray .chip[data-id="n_setting"]').click(); document.querySelector('[data-flmode="sankey"]').click();
+    state.cutoff = 'CUT-FINAL'; const spec = FLOWS.pin(); const want = Object.keys(FLOWS.compute(spec.flow, 'z', {cutoff: 'CUT-FINAL'}).V.byMember).length;
+    state.cutoff = 'CUT-2024-YE'; const other = Object.keys(FLOWS.compute(spec.flow, 'z').V.byMember).length; switchTab('dash'); const i = state.dash.indexOf(spec);
+    const meta = document.querySelector(`#tiles .tile[data-ti="${i}"] .meta`).textContent; state.cutoff = 'CUT-2025-H1'; switchTab('flows'); return {want, other, meta}; });
+  check('a pinned flow stays on the cutoff it was pinned at', cut.want !== cut.other && cut.meta.includes(cut.want + ' members'), cut);
+  const pb = await b.newPage({viewport: {width: 1440, height: 900}});
+  await pb.goto('file://' + path.resolve(PAGE) + '#flows'); await pb.waitForFunction(() => window.FLOWS && document.querySelector('.fl-mode'));
+  const leak = await pb.evaluate(async () => { for (const m of ['alluvial', 'map', 'network', 'sankey', 'alluvial', 'network']){ document.querySelector(`[data-flmode="${m}"]`).click(); await new Promise(r => setTimeout(r, 90)); }
+    await new Promise(r => setTimeout(r, 1500)); return {rects: document.querySelectorAll('.fl-canvas rect.fl-node').length, faded: [...document.querySelectorAll('.fl-canvas .fl-links path, .fl-canvas rect.fl-node')].filter(e => e.style.opacity !== '').length}; });
+  check('rapid mode switches leave exactly the last view (no leftover shapes)', leak.rects === 6 && leak.faded === 0, leak);
+  const idle = await pb.evaluate(async () => { document.querySelector('[data-flmode="dots"]').click(); FLOWS.playing = false; await new Promise(r => setTimeout(r, 2500));
+    let n = 0; const o = new MutationObserver(ms => n += ms.length); o.observe(document.querySelector('.fl-canvas svg'), {attributes: true, subtree: true}); await new Promise(r => setTimeout(r, 600)); o.disconnect(); return n; });
+  check('paused dots stop redrawing once settled', idle === 0, idle);
+  await pb.close();
+
+  check('no page errors', !errs.length, errs);
+  await b.close();
+  console.log(`${n - failed.length}/${n} checks passed`);
+  process.exit(failed.length ? 1 : 0);
+})().catch(e => { console.log('ERROR', e.message); process.exit(1); });

@@ -87,6 +87,11 @@ M = [
     ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
     ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),
     ("pack/rules.csv", ",guard\n", ",\n"),
+    # the game layer (page.html): every change answers back, and reduced motion keeps sound and captions
+    ("page.html", "s=sound(e.k,panOf(at),sounds*.07)", "s=false"),
+    ("page.html", "if(e.k!='batch'&&toasts<2){toast(e,s);toasts++}", ""),
+    ("page.html", "function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(RM||!p)return;", "function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(!p)return;"),
+    ("page.html", "if(k=='m'||k=='M')setSound(!SND.on)", "if(k=='m'||k=='M')0"),
     ("pack/rules.csv", "status,claimed,done,result != ''", "status,claimed,done,"),
 ]
 def suite():

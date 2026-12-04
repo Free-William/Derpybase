@@ -1,0 +1,7 @@
+id,title,metric,op,target,by,why,check
+G1,Every task leaves a compute row,method_known,>=,1.0,2027-01-31,You cannot cut what you do not count,"Share of ledger rows with a site, a model class and either tokens or a meter reading"
+G2,Local first,local_share,>=,0.5,2027-03-31,"Our own boxes are already on; small models on them cost far less per task than frontier models (S08)","Share of tasks (by count) done on local sites"
+G3,Fewer premium tokens per task,premium_out_trend,<=,0.75,2027-03-31,"The process, not the model, is the bottleneck: a good process needs fewer premium tokens","Median premium output tokens per task, second half of the window over the first half"
+G4,Deferrable heavy work only at clean sites,deferrable_clean_share,>=,0.9,2027-03-31,"Batch, eval and training work can wait for a clean site and hour","Share of deferrable tasks run at a clean site"
+G5,No model trained without the gate,train_without_gate,<=,0,always,"An occasional new model, only when we know what to make","Count of training rows without a passed gate"
+G6,Honest numbers,ranges_shown,>=,1.0,always,"No single made-up number: low, mid and high, location-based first","Share of estimates shown with a range and a method"

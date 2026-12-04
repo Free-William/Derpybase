@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: Apache-2.0
+   SnapKit layout: what a page without Studio's Build shelves needs around snap.css (which it loads as-is).
+   Pieces, teeth, refusals, the forecast line, the gap and the snap animations all come from snap.css. */
+.skit{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px;margin:6px 0 10px}
+.skit .skit-sentence{display:flex;flex-wrap:wrap;gap:0;row-gap:6px;align-items:stretch}
+.skit .skit-rail{flex:1 1 220px;min-width:180px;padding:4px 8px 8px;border-radius:10px}
+.skit .skit-rail + .skit-rail{border-left:1px dashed var(--line)}
+.skit .skit-rail[data-wide]{flex-basis:100%}
+.skit .chips{min-height:44px;padding-top:2px}
+.skit .skit-empty{font-size:11.5px;color:var(--muted);font-style:italic;align-self:center}
+.skit .skit-tray{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px dashed var(--line);padding:9px 2px 4px;margin-top:4px}
+.skit .skit-traylab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
+.skit .skit-tools{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+.skit .chip{max-width:100%}
+.skit .chip .skit-lab{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.skit .skit-note{font-size:10.5px;color:var(--muted);margin-left:-2px}
+body.snap .skit .chip[data-kind="plain"]{min-width:0;padding-right:8px}
+body.snap .skit .chip[data-kind="meas"]{margin-bottom:11px}
+body.snap .skit .chip[data-kind="dim"]{margin-top:2px}
+body.snap .skit .chip.skit-in-tray{cursor:grab}
+body.snap .skit .chip.skit-nofit{opacity:.62;border-style:dashed}
+body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:10px}
+.skit .chip .teeth{left:26px}
+.skit .snapcast{top:-12px}
+.skit.busy .skit-tray,.skit.busy .skit-sentence{pointer-events:none}
+/* a result drawn under a board: every part of it is itself a small data picture */
+.skit-out{margin:4px 0 14px}
+.skit-out table{border-collapse:collapse;font-size:12px}
+.skit-out th,.skit-out td{border:1px solid var(--line);padding:3px 7px;text-align:left;white-space:nowrap}
+.skit-out th{background:#f6f6f9;font-weight:600}
+.skit-out td.num{text-align:right;font-variant-numeric:tabular-nums}
+.skit-out td.rep{background:var(--held-soft);color:var(--held)}
+.skit-out td.new{background:var(--accent-soft)}
+.skit-out .skit-kpis{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.skit-out .skit-kpi{border:1px solid var(--line);border-radius:9px;padding:5px 10px;min-width:96px;background:#fff}
+.skit-out .skit-kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.skit-out .skit-kpi span{font-size:11px;color:var(--muted)}
+.skit-out .skit-kpi.bad b{color:var(--held)}
+.skit-out .skit-kpi.good b{color:var(--ok)}
+@media (prefers-reduced-motion: reduce){ .skit *{transition:none!important;animation:none!important} }
+.skit .skit-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);padding:2px 8px 4px}
+.skit .skit-key:empty{display:none}
+.skit .skit-key svg{vertical-align:-1px;margin-right:3px}
+.skit .skit-key b{color:var(--ink2);margin-right:2px}
+.teeth .s.miss.clash{fill:var(--held);stroke:var(--held)}
+.skit .skit-toast{position:absolute;left:12px;bottom:8px;background:#16161c;color:#f2f2f5;font-size:11.5px;padding:3px 10px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.skit .skit-toast.on{opacity:1}

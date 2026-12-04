@@ -626,6 +626,7 @@ body.lens-custom #encs{display:flex}
 #agentlog code.op{display:none}#agentlog.ops code.op{display:block;margin-top:2px}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
 /*VIZCSS*/
+/*SNAPCSS*/
 </style>
 </head>
 <body>
@@ -701,7 +702,7 @@ body.lens-custom #encs{display:flex}
     <!-- BUILD -->
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
-        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>New here?</b> This is Studio, a semantic layer over an invented health plan's data (three payers, their members and claims). The fields on the left are the dictionary: drag one onto the shelves to build a view, and hover it to see what it means. <b>Dashboard</b> has a starter dashboard and an AI box that plans from your words. <b>Power BI · Tableau</b> exports native files, and reads your own model file. Everything runs in this page; nothing is uploaded.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
+        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>New here?</b> This is Studio, a semantic layer over an invented health plan's data (three payers, their members and claims). The fields on the left are the dictionary: drag one into the sentence (Show … by … only … as …) and it snaps in where its teeth fit; a piece that can't combine with what's there says why and offers the fix. Hover a field to see what it means. <b>Dashboard</b> has a starter dashboard and an AI box that plans from your words. <b>Power BI · Tableau</b> exports native files, and reads your own model file. Everything runs in this page; nothing is uploaded.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
         <div class="bar">
           <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
@@ -718,9 +719,9 @@ body.lens-custom #encs{display:flex}
           <button class="chipbtn" id="clear">Clear</button>
         </div>
         <div class="shelves">
-          <div class="shelf" data-shelf="rows"><h4>Rows · dimensions</h4><div class="chips" id="sh-rows"></div></div>
-          <div class="shelf" data-shelf="vals"><h4>Values · measures</h4><div class="chips" id="sh-vals"></div></div>
-          <div class="shelf" data-shelf="filters"><h4>Filters · predefined conditions</h4><div class="chips" id="sh-filters"></div></div>
+          <div class="shelf" data-shelf="rows"><h4><span class="kw">by</span><span class="cl">Rows · dimensions</span></h4><div class="chips" id="sh-rows"></div></div>
+          <div class="shelf" data-shelf="vals"><h4><span class="kw">Show</span><span class="cl">Values · measures</span></h4><div class="chips" id="sh-vals"></div></div>
+          <div class="shelf" data-shelf="filters"><h4><span class="kw">only</span><span class="cl">Filters · predefined conditions</span></h4><div class="chips" id="sh-filters"></div></div>
         </div>
         <div class="keyset" id="keyset"></div>
         <div class="lane on" id="lane"><div class="nodes" id="nodes"></div></div>
@@ -3132,9 +3133,10 @@ function init(){
     PAIRS.filter(p => p.from===o.dataset.id).forEach(p => $$(`.obj[data-id="${p.to}"]`).forEach(x => x.classList.add(p.kind==='avoid_with'?'clash':'pair')));
   });
   $$('.shelf').forEach(sh => {
-    sh.addEventListener('dragover', e => { e.preventDefault(); sh.classList.add('drop'); });
+    // with snap pieces on (snap/snap.js), the board handles its own drops: pieces snap only where their teeth fit
+    sh.addEventListener('dragover', e => { if (window.SNAP && SNAP.on) return; e.preventDefault(); sh.classList.add('drop'); });
     sh.addEventListener('dragleave', () => sh.classList.remove('drop'));
-    sh.addEventListener('drop', e => { e.preventDefault(); sh.classList.remove('drop'); addToCanvas(e.dataTransfer.getData('text/plain')); });
+    sh.addEventListener('drop', e => { if (window.SNAP && SNAP.on) return; e.preventDefault(); sh.classList.remove('drop'); addToCanvas(e.dataTransfer.getData('text/plain')); });
   });
   $('#buildpane').addEventListener('click', e => {
     const rm = e.target.closest('[data-rm]'); if (rm){ state[rm.dataset.shelf] = state[rm.dataset.shelf].filter(x => x!==rm.dataset.rm); renderAll(); return; }
@@ -3361,6 +3363,7 @@ $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); rend
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
 if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
 </script>
+<script>/*SNAPJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

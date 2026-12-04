@@ -15,8 +15,8 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 1000}});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
-  const set = (o) => p.evaluate(o => { Object.assign(state, o); state.vz = Object.assign({calc: '', ref: [], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared'}, o.vz || {}); renderBuild(); return {viz: state.viz, refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', svg: !!document.querySelector('#vizbox svg.dv-svg, #vizbox .cyhost, #vizbox .dv-kpis, #vizbox svg')}; }, o);
+  await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
+  const set = (o) => p.evaluate(o => { Object.assign(state, o); state.vz = Object.assign({calc: '', ref: [], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared'}, o.vz || {}); renderBuild(); return {viz: state.viz, refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', svg: !!document.querySelector('#vizbox svg.dv-svg, #vizbox .cyhost, #vizbox .dv-kpis, #vizbox svg, #vizbox table[role="grid"]')}; }, o);
 
   // 1. every view, on several questions: it draws, or the picker greys it with a reason; nothing throws
   const QS = [
@@ -28,6 +28,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     {rows: ['bill_kind'], vals: ['paid'], filters: []},
     {rows: [], vals: ['paid', 'pmpm'], filters: []},
     {rows: ['payer', 'bill_kind', 'month'], vals: ['claim_events'], filters: []},
+    {rows: ['zip3'], vals: ['mm_any'], filters: []},
   ];
   const views = await p.evaluate(() => VIZ_ORDER);
   let drawn = 0, greyed = 0;
@@ -87,7 +88,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('the focused mark is announced', /Paid amount/.test(kb.live), kb);
   check('the chart has a summary label', /Line of Paid amount \(settled\), by Month, coloured by Payer/.test(kb.label), kb);
   const picker = await p.evaluate(() => ({radios: document.querySelectorAll('#vizbar .vpick [role="radio"]').length, checked: document.querySelectorAll('#vizbar .vpick [aria-checked="true"]').length, tool: document.querySelectorAll('#vizbar .vtool [aria-checked="true"]').length}));
-  check('the view picker is a radio group with one checked', picker.radios >= 17 && picker.checked === 1 && picker.tool === 1, picker);
+  check('the view picker is a radio group with one checked', picker.radios >= 19 && picker.checked === 1 && picker.tool === 1, picker);
 
   // 7. network view: Cytoscape lays out the same nodes the GEXF export carries
   await set({rows: ['specialty', 'bill_kind'], vals: ['paid'], filters: [], viz: 'graph'});
@@ -151,6 +152,33 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const nt = await tgt('tableau', qNet);
   check('native modes grey the network and Sankey (drawn, extension) with reasons', !nt.o.graph.ok && /isn't built into Tableau/.test(nt.o.graph.why) && !nt.o.sankey.ok && /extension/.test(nt.o.sankey.why), nt.o);
   await p.evaluate(() => { state.vz.tool = 'advanced'; renderBuild(); });
+
+  // 8d. crosstab: totals by meaning on the real store, a keyboard grid, header sort
+  await set({rows: ['payer', 'month'], vals: ['paid', 'mm_any', 'pmpm'], filters: [], viz: 'crosstab', vz: {heat: '1'}});
+  const xt = await p.evaluate(() => { const res = window.__lastViz, X = res.xt, Q = window.__lastQ, gc = X.colE.find(c => c.kind === 'grand'), g = m => X.get(X.grand, gc, m);
+    const own = Q.sums.paid.__tot / Q.sums.mm_any.__tot; const cells = res.frame.cells.filter(c => DViz.hasVal(c.st.pmpm)).map(c => c.v.pmpm);
+    return {grid: !!document.querySelector('#vizbox table[role="grid"]'), pmpm: g('pmpm').v, own, sum: cells.reduce((a, b) => a + b, 0), mean: cells.reduce((a, b) => a + b, 0) / cells.length, paid: g('paid').v, paidOwn: Q.sums.paid.__tot, paidSt: g('paid').st, none: document.querySelectorAll('#vizbox td.st-none .dv-xn').length, noneCells: res.frame.cells.filter(c => c.st.pmpm === 'none' || c.st.paid === 'none').length, badges: document.querySelectorAll('#vizbox td.st-partial svg.dv-xb').length, tabs: document.querySelectorAll('#vizbox table [tabindex="0"]').length}; });
+  check('crosstab draws as an ARIA grid with one tab stop', xt.grid && xt.tabs === 1, xt);
+  check('crosstab: the PMPM grand total is total paid / total member months, not a sum or mean of cells', Math.abs(xt.pmpm - xt.own) < 1e-6 && Math.abs(xt.pmpm - xt.sum) > 1 && Math.abs(xt.pmpm - xt.mean) > 1e-3, xt);
+  check('crosstab: the paid grand total is the store\'s settled total, partial because chains are held', Math.abs(xt.paid - xt.paidOwn) < 1e-6 && xt.paidSt === 'partial', xt);
+  check('crosstab: no-result cells are written as such and partial cells carry the badge', xt.none >= 1 && xt.badges >= 1, xt);
+  await p.focus('#vizbox table[role="grid"] [tabindex="0"]'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowDown');
+  const xk = await p.evaluate(() => ({active: document.activeElement && document.activeElement.getAttribute('role'), live: (document.querySelector('#vizbox .dv-live') || {}).textContent || '', tabs: document.querySelectorAll('#vizbox table [tabindex="0"]').length}));
+  check('crosstab: arrow keys move the focus by cell and announce it', xk.active === 'gridcell' && xk.tabs === 1 && /Member months|Paid|PMPM/.test(xk.live), xk);
+  const xs = await p.evaluate(() => { const first = () => document.querySelector('#vizbox tbody tr').dataset.xr; const before = [...document.querySelectorAll('#vizbox tbody tr')].map(r => r.dataset.xr).join(); const th = [...document.querySelectorAll('#vizbox th[data-xs]')].find(t => /Paid/.test(t.textContent) && t.dataset.xs.startsWith('cG')); th.click(); const after = [...document.querySelectorAll('#vizbox tbody tr')].map(r => r.dataset.xr); return {changed: before !== after.join(), last: after[after.length - 1], sort: th.getAttribute('aria-sort'), saved: state.vz.xtSort}; });
+  check('crosstab: clicking a header sorts the rows, keeps the total last, and says so', xs.changed && xs.last === 'rG' && xs.sort === 'descending' && xs.saved && xs.saved.dir === 'desc', xs);
+
+  // 8e. map: ZIP3 is restricted, so small areas are suppressed and shown as such; a non-geographic dimension is refused
+  r = await set({rows: ['zip3'], vals: ['mm_any'], filters: [], viz: 'map'});
+  const mp = await p.evaluate(() => { const res = window.__lastViz, F = res.frame; return {svg: !!document.querySelector('#vizbox svg.dv-svg'), sup: F.cells.filter(c => c.st.mm_any === 'suppressed').length, small: F.cells.filter(c => c.st.mm_any !== 'suppressed' && c.pop != null && c.pop < 11 && DViz.hasVal(c.st.mm_any)).length, k: F.suppression && F.suppression.k, drill: res.marks.filter(m => m.k != null).length, label: /fewer than 11 members/.test(document.querySelector('#vizbox').textContent), masked: (() => { state.viz = 'table'; renderBuild(); const t = [...document.querySelectorAll('#res td')].some(td => td.textContent === '•••'); state.viz = 'map'; renderBuild(); return t; })()}; });
+  check('map: draws ZIP3 tiles, suppresses every area under 11 members and says so', !r.refused && mp.svg && mp.sup >= 1 && mp.small === 0 && mp.k === 11 && mp.label, mp);
+  check('map: no area of a restricted dimension can be drilled to its member rows', mp.drill === 0, mp);
+  check('map: the plain table still masks ZIP3', mp.masked, mp);
+  const geoNo = await p.evaluate(() => { Object.assign(state, {rows: ['payer'], vals: ['mm_any'], filters: []}); state.viz = 'table'; renderBuild(); const o = vizOptions(window.__lastQ).find(x => x[0] === 'map'); Object.assign(state, {rows: ['zip3'], vals: ['mm_any']}); renderBuild(); const b = vizOptions(window.__lastQ).find(x => x[0] === 'bars'); return {ok: o[2], why: o[3], barsOk: b[2], barsWhy: b[3]}; });
+  check('map: a non-geographic dimension is greyed with the reason', !geoNo.ok && /not a geographic dimension/.test(geoNo.why), geoNo);
+  check('ZIP3 keeps every other chart refused, and says which views read it', !geoNo.barsOk && /restricted/.test(geoNo.barsWhy) && /Map read it/.test(geoNo.barsWhy), geoNo);
+  const tiles2 = await p.evaluate(() => { state.dash = []; Object.assign(state, {rows: ['payer', 'month'], vals: ['paid', 'pmpm'], filters: [], viz: 'crosstab'}); renderBuild(); pin('xt'); Object.assign(state, {rows: ['zip3'], vals: ['mm_any'], filters: [], viz: 'map'}); renderBuild(); pin('map'); switchTab('dash'); const t = [...document.querySelectorAll('#tiles .tile')]; const out = {xt: !!(t[0] && t[0].querySelector('table[role="grid"]')), map: !!(t[1] && t[1].querySelector('svg.dv-svg polygon.dv-tile'))}; switchTab('build'); return out; });
+  check('both new views draw as dashboard tiles', tiles2.xt && tiles2.map, tiles2);
 
   // 9. optional: axe-core on the chart area
   if (process.env.AXE_JS && fs.existsSync(process.env.AXE_JS)) {

@@ -32,7 +32,11 @@
   const num = v => { if (isNull(v) || typeof v === 'boolean') return null; const x = typeof v === 'number' ? v : +String(v).trim(); return Number.isFinite(x) ? x : null; };
   // dates arrive as Date objects from both hosts; key them as ISO text so they sort and read as time
   const pad = n => String(n).padStart(2, '0');
-  const iso = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  // A date cell as a calendar day. Hosts hand dates over as Date objects: at UTC midnight, or (Power BI) at the viewer's
+  // local midnight, which is the previous UTC day east of Greenwich. Read UTC midnight as UTC, anything else as local.
+  const cal = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds())
+    ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
+  const iso = d => { const [y, m, dd] = cal(d); return `${y}-${pad(m)}-${pad(dd)}`; };
   const key = v => isNull(v) ? '(null)' : v instanceof Date ? (isNaN(v) ? '(null)' : iso(v)) : String(v);
   // text that is a period on its face; a bare 4-digit value (a ZIP code, a product code) counts as a year only when
   // the host says the field is a date or a year
@@ -75,7 +79,7 @@
     if (m.truncated) notes.push(`The host sent the first ${m.truncated} rows only; the chart may be missing data. Filter the view to fewer rows.`);
     const xs = [], seen = new Set();
     let monthly = true;
-    rows.forEach(r => { const v = r[m.x]; if (v instanceof Date && !isNaN(v) && v.getUTCDate() !== 1) monthly = false; });
+    rows.forEach(r => { const v = r[m.x]; if (v instanceof Date && !isNaN(v) && cal(v)[2] !== 1) monthly = false; });
     const xkey = v => { const k = key(v); return v instanceof Date && monthly && k !== '(null)' ? k.slice(0, 7) : k; };
     rows.forEach(r => { const k = xkey(r[m.x]); if (!seen.has(k)) { seen.add(k); xs.push(k); } });
     const real = xs.filter(v => v !== '(null)');

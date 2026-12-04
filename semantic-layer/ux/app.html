@@ -534,6 +534,7 @@ body.lens-custom #encs{display:flex}
 /* result states (Codex 929) */
 .st0{font-size:10px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
 .stnone{font-size:11px;color:#8a8478;font-style:italic}
+.stsup{font-size:11px;color:#6a6458;background:repeating-linear-gradient(135deg,#eceae4 0 4px,#f6f5f1 4px 8px);border-radius:4px;padding:0 5px}
 .stpart{font-size:10px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
 /* routing receipt */
 .rchip{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit}
@@ -851,8 +852,26 @@ const mmIndex = {}; M.facts.member_month.forEach(r => { mmIndex[r.member_key+'|'
 const memSex = {}; M.facts.member_month.forEach(r => memSex[r.member_key] = r.sex);
 const ZIP3 = M.member_zip3 || {};
 // Restricted fields that may be released as suppressed aggregates. ZIP3: the crosstab and the map read it with cells
-// under k members suppressed (k = 11, the CMS cell-size rule); the table masks it and every other view refuses it.
+// under k members suppressed (k = 11, the CMS cell-size rule); the table masks its labels and suppresses the same
+// cells, the drill refuses it, and every other view refuses it.
 const RELEASE = {zip3:{k:11, unit:'members', geo:'zip3'}};
+// The paths drawn outside DViz (the Build table, a tile's table, the receipts, held counts and the drill) read a
+// restricted dimension through the same small-cell rule as the crosstab: DViz.suppress with no complementary cells, so
+// any total that holds a suppressed cell is withheld. supOf(Q) is null for a question with no restricted dimension.
+// This is presentation-level: the whole store ships in the page, and a real deployment enforces it in the server's read layer.
+function supOf(Q){
+  if (!Q || Q.synthetic || !(Q.dims || []).some(d => RELEASE[d])) return null;
+  if (!Q.__sup){ const F = DViz.suppress(frameOf(Q), {complementary:false}), byK = new Map(), S = F.suppression || {k:RELEASE[Q.dims.find(d => RELEASE[d])].k, primary:0, complementary:0};
+    F.cells.forEach(c => byK.set((c.__orig || c).k, c));
+    Object.defineProperty(Q, '__sup', {value: {F, byK, k: S.k, info: S, hid: (S.primary + S.complementary) > 0, dims: Q.dims.filter(d => RELEASE[d])}, enumerable: false}); }
+  return Q.__sup;
+}
+const supCell = (Q, k) => { const S = supOf(Q), c = S && S.byK.get(k); return c && c.sup ? c : null; };
+const supHTML = (Q, c) => `<span class="stsup" data-sup="${c.sup}" title="${c.sup==='complementary' ? 'Hidden to protect a smaller area' : `Suppressed: fewer than ${c.supK} members, so the value is not shown (small-cell rule)`}">suppressed · &lt;${c.supK}</span>`;
+const supTotWhy = Q => { const S = supOf(Q); return S && S.hid ? `Withheld: ${S.dims.map(d => FB[d].name).join(', ')} is restricted and ${S.info.primary} cell${S.info.primary === 1 ? ' is' : 's are'} suppressed, so a total would give ${S.info.primary === 1 ? 'it' : 'them'} away by subtraction` : ''; };
+const restrictedDrill = Q => { const d = (Q && Q.dims || []).find(x => FB[x] && FB[x].sensitivity==='restricted'); return d ? `${FB[d].name} is restricted: no drill to member rows` : ''; };
+// What a viewer may read about held chains: their count, or why it is withheld (Q.heldWithheld)
+const heldLine = (Q, n) => Q.heldWithheld ? `Held chains kept out of totals (count withheld: ${Q.heldWithheld}).` : n ? `${n} held chain(s) kept out of totals; affected cells are marked partial.` : 'No held chains in scope.';
 const maturityOf = m => (M.cutoffs[state.cutoff].maturity[m] || 'incomplete');
 // how: native = column of the fact; via = reached through a conformed key (member, month); role = role-playing date
 const DIM = {
@@ -965,7 +984,14 @@ function runQuery(){
   steps.push(`Return ${merged.size} rows with a receipt`);
   if (popSets) steps.push(`Count distinct members per cell for the small-cell rule (${dims.filter(d => RELEASE[d]).map(d => FB[d].name).join(', ')} is restricted)`);
   const pop = popSets ? Object.fromEntries(Object.entries(popSets).map(([k, s]) => [k, s.size])) : null;
-  return {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps, pop};
+  const Q = {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps, pop};
+  // a suppressed cell's held chains must not be recoverable as the held total minus the visible cells' held counts
+  // (and the row counts after filters must not give a suppressed cell's size away when it is the only cell)
+  if (popSets && supOf(Q) && supOf(Q).hid){
+    steps.forEach((x, i) => { steps[i] = x.replace(/^(\w+): (\d+) rows, \d+ after filters/, '$1: $2 rows, filtered (the count after filters is withheld, because small cells are suppressed)').replace(/give \d+ member keys/, 'give a set of member keys (its size is withheld here, because small cells are suppressed)'); });
+    if (claimMeas.length){ Q.heldWithheld = 'small cells are suppressed';
+      const i = steps.findIndex(x => /^Holds: /.test(x)); if (i >= 0) steps[i] = 'Holds: held chains excluded from totals (F-A4); their count is withheld, because small cells are suppressed'; } }
+  return Q;
 }
 function val(Q, id, k){
   const m = MEAS[id];
@@ -1334,7 +1360,7 @@ function receiptHTML(spec, Q, P){
       <dt>Definitions</dt><dd>${used.map(f => `${esc(f.caption||f.name)} <span class="small">(${f.approval}${f.status!=='built'?', '+f.status.replace('_',' '):''})</span>`).join(', ') || '—'}</dd>
       ${(spec.keyset||[]).length ? `<dt>Key set</dt><dd><code>${esc(ksTextOf(spec.keyset))}</code>${ksExploration(spec.keyset) ? ' <span class="pill pr" style="display:inline-block">exploration</span><div class="small">Cost band is derived in this draft, not an approved attribute. PR 1 refuses such a key set in governed answers.</div>' : ''}${ksReceipt(spec.keyset)}</dd>` : ''}
       <dt>Versions</dt><dd class="small">data cutoff ${esc(spec.cutoff)} · data rev ${DATA_REV} · definition rev ${DEF_REV} · holds as of ${esc(spec.cutoff)} · audience internal</dd>
-      <dt>Holds scope</dt><dd>${Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
+      <dt>Holds scope</dt><dd>${Q.heldWithheld ? `held chains inside this question's scope are kept out of totals (count withheld: ${esc(Q.heldWithheld)})` : Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
       <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned (Codex 928 #1).</dd>
       <dt>Witness</dt><dd>Not run in this draft. PR 1's equivalence witness would compare this surface with the reference on anchor dates.</dd>
     </dl>
@@ -1591,7 +1617,7 @@ function renderBuild(){
   if (Q.facts.includes('intake')) W.push(['caution', 'Raw intake rows are versions and deltas. Use them to reconcile against the settled amount, never to report.']);
   for (const fid of state.filters){ const fl = FILT[fid]; const skip = Q.facts.filter(x => !fl.applies.includes(x)); if (skip.length) W.push(['info', `${FB[fid].name} doesn't apply to ${skip.join(', ')}; it was applied to the other facts only.`]); }
   for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted'){
-    if (RELEASE[id]) W.push(['caution', `${FB[id].name} is restricted. The table masks it and charts refuse it; the Crosstab and the Map read it only with cells under ${RELEASE[id].k} ${RELEASE[id].unit} suppressed.`, state.viz==='map' ? '' : 'viz:map', 'Show as map']);
+    if (RELEASE[id]) W.push(['caution', `${FB[id].name} is restricted. The table masks its labels and suppresses cells under ${RELEASE[id].k} ${RELEASE[id].unit}, charts refuse it, the Crosstab and the Map read it with the same suppression, and no cell drills to member rows.`, state.viz==='map' ? '' : 'viz:map', 'Show as map']);
     else W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]); }
   const inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m,v]) => v==='incomplete' && m>=M.cutoffs[state.cutoff].window[0] && m<=M.cutoffs[state.cutoff].window[1]).map(([m])=>m);
   if (state.keyset.length && Q.facts.includes('intake')) W.push(['info', 'Raw intake rows have no member key yet, so the key set does not filter them.']);
@@ -1616,15 +1642,18 @@ function renderBuild(){
       return `<td>${v==null?'<span class="small">—</span>':/^\(.*\)$/.test(v)?`<span class="stv" title="A state, not a value: shown, never hidden">${esc(v)}</span>`:esc(v)}${i===monthIdx && isInc?'<span class="tag">incomplete</span>':''}</td>`;
     }).join('') + meas.map(m => {
       if (Q.dims.some(d => DIM[d] && MEAS[m] && !dimOK(d, m))) return `<td class="na" title="${esc(whyNot(Q.dims.find(d=>!dimOK(d,m)), m))}">refused</td>`;
+      const sc = supCell(Q, r.k); if (sc) return `<td class="n sup">${supHTML(Q, sc)}</td>`;
       const v = val(Q, m, r.k);
       const hb = factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0;
       let dl = '';
-      if (Q2){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
+      if (Q2 && !supOf(Q)){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
       return `<td class="n" data-k="${esc(r.k)}" data-m="${m}">${cellHTML(Q, m, r.k, hb)}${dl}</td>`;
     }).join('') + '</tr>';
   }
   if (meas.length && Q.rows.length){
+    const totWhy = supTotWhy(Q);
     h += '<tr class="tot">' + Q.dims.map((d,i) => `<td>${i===0?'Total':''}</td>`).join('') + meas.map(m => {
+      if (totWhy) return `<td class="n na" title="${esc(totWhy)}" aria-label="${esc(totWhy)}">withheld</td>`;
       const M2 = MEAS[m]; let v;
       if (M2.ratio){ const [a,b] = M2.ratio; v = (Q.sums[b]||{}).__tot ? M2.k*(Q.sums[a]||{}).__tot/(Q.sums[b]||{}).__tot : null; }
       else v = (Q.sums[m]||{}).__tot;
@@ -1632,15 +1661,16 @@ function renderBuild(){
       if (Q2){ let v2; if (M2.ratio){ const [a,b] = M2.ratio; v2 = (Q2.sums[b]||{}).__tot ? M2.k*(Q2.sums[a]||{}).__tot/(Q2.sums[b]||{}).__tot : null; } else v2 = (Q2.sums[m]||{}).__tot; if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
       return `<td class="n" data-k="__tot" data-m="${m}" title="${M2.ratio?'Ratio of the summed numerator to the summed denominator, not the average of rows':''}">${fmt(m, v)}${dl}</td>`;
     }).join('') + '</tr>';
-    if (Q.held.length){
+    if (Q.held.length && Q.heldWithheld) h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (count withheld: ${esc(Q.heldWithheld)})`:''}</td>`).join('') + meas.map(() => '<td></td>').join('') + '</tr>';
+    else if (Q.held.length){
       const amt = Q.held.reduce((a,h)=>a+(h.held_source_amount||0),0);
       h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (${Q.held.length} chains)`:''}</td>`).join('') + meas.map(m => `<td class="n">${m==='paid'?'diag. '+fmt('paid', amt):m==='claim_events'?Q.held.length:''}</td>`).join('') + '</tr>';
     }
   }
   if (!Q.dims.length && !meas.length) h += '<tr><td class="hint">Add fields to see real numbers from the store.</td></tr>';
   $('#res').innerHTML = h + '</tbody>';
-  const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1);
-  $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
+  const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1); const totWhy0 = supTotWhy(Q);
+  $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${totWhy0 ? esc(totWhy0) + '. ' : ''}${Q.held.length && Q.heldWithheld ? `Held chains at ${state.cutoff} are kept out of totals; their count and codes are withheld, because small cells are suppressed. ` : Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
     Numbers are computed live in your browser from the draft store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
   renderLane(Q);
   renderViz(Q, Q2);
@@ -1756,7 +1786,7 @@ function vizOptions(Q){
   const dvo = Object.fromEntries(DViz.options(F, {}, {target: tool}).map(o => [o.id, o]));
   for (const id of VIZ_ORDER.slice(1)){
     let ok = false, why = '';
-    if (restricted && !(RELEASE[restricted] && ['crosstab','map'].includes(id))) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it${RELEASE[restricted] ? '; the Crosstab and the Map read it with small cells suppressed' : ''}`;
+    if (restricted && !(RELEASE[restricted] && ['crosstab','map'].includes(id))) why = `${FB[restricted].name} is restricted; charts would expose it. The table masks it${RELEASE[restricted] ? ' and suppresses small cells; the Crosstab and the Map read it with small cells suppressed' : ''}`;
     else if (VIZ_DV[id]){ const o = dvo[VIZ_DV[id]]; ok = o.ok; why = o.why; if (ok && id==='scatter' && Q.synthetic){} }
     else if (id==='belief'){ ok = !!m.length && Q.dims.includes('month') && nd <= 2 && !Q.synthetic; why = !m.length ? 'needs a measure' : Q.synthetic ? 'needs live numbers at every cutoff' : !Q.dims.includes('month') ? 'needs Month on rows: it shows each service month as we knew it at every cutoff' : 'needs Month and at most one other dimension'; }
     else if (id==='pie'){ ok = nd===1 && !!add && !neg; why = nd!==1 ? 'needs exactly one dimension' : !add ? 'needs an additive measure (ratios do not make slices)' : 'has negative values, and a slice can\'t be negative; bars draw them below the axis'; }
@@ -1879,7 +1909,7 @@ function chartTitle(){ const v = state.vals.map(x => FB[x] ? (FB[x].caption || F
 function receiptLines(){
   const P = window.__lastPlan || {served_by:{}}, Q = window.__lastQ || {held:[]};
   return [chartTitle(), `Served by ${P.served_by.surface || ''} · ${P.served_by.tier || ''} · as of ${state.cutoff} · data rev ${DATA_REV} · definition rev ${DEF_REV}${state.keyset.length ? ' · key set ' + ksText() : ''}`,
-    `${Q.held.length ? Q.held.length + ' held chain(s) kept out of totals; affected cells are marked partial.' : 'No held chains in scope.'} Checked by Studio's browser planner (K1 pending). DERPYBase Studio, draft; invented data.`];
+    `${heldLine(Q, Q.held.length)} Checked by Studio's browser planner (K1 pending). DERPYBase Studio, draft; invented data.`];
 }
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -2107,6 +2137,8 @@ function hideTip(){ clearTimeout(TIP.t); setTimeout(() => { if (!TIP.over) $('#t
 // ------------------------------------------------------------ drill: the rows behind any number
 function drill(k, m){
   const Q = window.__lastQ; if (!Q || Q.synthetic){ toast('Synthetic values have no rows behind them'); return; }
+  const rd = restrictedDrill(Q);
+  if (rd){ $('#wiki').innerHTML = `<div class="wiki drill" data-drill-refused><div class="small">The rows behind this number</div><h2>${esc(FB[m] ? FB[m].name : m)}</h2><div class="sub">${Q.dims.map(d => `${esc(FB[d].name)} = <b>${FB[d].sensitivity==='restricted' ? '•••' : '…'}</b>`).join(' · ')}</div><div class="ctx caveat">Refused: ${esc(rd)}. The rows behind any area would name its members; the Crosstab and the Map show it only as aggregates with small cells suppressed.</div></div>`; toast(rd); return; }
   const kv = k==='__tot' ? null : JSON.parse(k);
   const bases = MEAS[m].ratio ? MEAS[m].ratio : (MEAS[m].bases || [m]);
   const facts = [...new Set(bases.map(b => MEAS[b].fact))];
@@ -2153,10 +2185,10 @@ function tileBody(spec){
     let res = null;
     if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260, tile: true}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
     else {
-      const meas = Q.meas;
-      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
+      const meas = Q.meas, rx = d => FB[d] && FB[d].sensitivity==='restricted', S = supOf(Q);
+      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>rx(Q.dims[i]) ? '<td>•••</td>' : `<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>{ const sc = supCell(Q, r.k); return `<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':sc?supHTML(Q, sc):cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`; }).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}${S ? `<div class="small" data-sup-note>${esc(S.dims.map(d => FB[d].name).join(', '))} is restricted: labels are masked${S.info.primary ? `, ${S.info.primary} cell${S.info.primary === 1 ? '' : 's'} with fewer than ${S.k} members ${S.info.primary === 1 ? 'is' : 'are'} suppressed` : ''}, and no cell can be drilled.</div>` : ''}`;
     }
-    const held = Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
+    const held = Q.heldWithheld ? ` · ⏸ held count withheld (${Q.heldWithheld})` : Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
     return {body, res, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
   });
 }

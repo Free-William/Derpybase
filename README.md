@@ -139,7 +139,7 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 We don't need any more data centers making models until we know what to make. It is wrong on many levels to ruin the planet and lives. Our mission is to make a green Derpy, and we know this is achievable.
 
-The plan is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
+[The plan](docs/30-green-derpy.md) is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
 
 ## The communities
 

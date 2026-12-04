@@ -4,8 +4,9 @@
 
 features.csv has one row per feature. This script, using only the standard library and ffmpeg:
   1. makes a small looping thumbnail per feature in thumbs/ (192x120),
-  2. writes README.md here, the gallery page, grouped by area, with each feature's full animation, what it shows and
-     which of our tools builds it,
+  2. writes the gallery here: README.md, a light index of every feature (thumbnail, what it shows, which of our tools
+     builds it), and one page per area (studio.md, pipeline.md, ...) with each feature's full clip and explanation, so
+     opening the gallery from GitHub loads thumbnails, not every clip at once,
   3. rewrites the front README's block between <!-- gallery:start --> and <!-- gallery:end -->: a dense grid of
      thumbnails with no captions, sized so the whole grid stays under half a desktop screen. Up to README_MAX features
      it shows every one; past that it shows only the rows marked best, and the gallery page keeps them all.
@@ -40,6 +41,8 @@ FIELDS = ['id', 'title', 'caption', 'area', 'shows', 'explanation', 'animation',
           'added', 'best', 'thumb_start', 'thumb_seconds', 'thumb_focus']
 TW, TH, PER_ROW, SHOW_W = 192, 120, 6, 124      # the gallery page's captioned table
 MAX_THUMB = 150_000
+AREA_FILE = {'Studio': 'studio.md', 'BI tools': 'bi-tools.md', 'Pipeline': 'pipeline.md', 'Architecture': 'architecture.md',
+             'Modules': 'modules.md', 'Team & AI': 'team-and-ai.md'}
 # The front page's grid. GitHub draws a README 800 to 830 px wide on a desktop, so 88 px thumbnails with a 4 px gap
 # run at least 8 to a line and each line is 61 px tall: README_MAX of 56 is 7 lines, about 430 px, under half of a
 # 900 px screen. More features than that and the front page shows only the rows marked best.
@@ -94,6 +97,11 @@ def slug(title):
 
 def thumb_rel(r):
     return f'thumbs/{r["id"]}.gif'
+
+
+def clip_href(r):
+    """Where a feature's full clip lives, from inside docs/gallery/: its area's page, at its heading."""
+    return f'{AREA_FILE[r["area"]]}#{slug(r["title"])}'
 
 
 def pr_of(r):
@@ -219,7 +227,7 @@ def front_height(n):
 
 def readme_block(rows):
     shown = front_rows(rows)
-    imgs = '\n'.join(f'<a href="docs/gallery/README.md#{slug(r["title"])}"><img src="docs/gallery/{thumb_rel(r)}" '
+    imgs = '\n'.join(f'<a href="docs/gallery/{clip_href(r)}"><img src="docs/gallery/{thumb_rel(r)}" '
                      f'width="{FRONT_W}" height="{FRONT_H}" alt="{esc(front_title(r))}" title="{esc(front_title(r))}"></a>'
                      for r in shown)
     link = '<a href="docs/gallery/README.md">'
@@ -234,36 +242,66 @@ def readme_block(rows):
 
 
 def gallery_page(rows):
+    """The index: every feature with its thumbnail, what it shows and which tool builds it. Light enough to open anywhere."""
     by = {a: [r for r in rows if r['area'] == a] for a, _ in AREAS}
     review = [r for r in rows if pr_of(r)]
     L = ['# DERPYBase features gallery', '',
-         f'{len(rows)} features, each in a short clip, grouped by area. Click a thumbnail to jump to its clip, what it '
-         'shows, which of our tools builds it and where to read more.'
+         f'{len(rows)} features, each in a short clip. This page is the index: a thumbnail of every feature, what it shows '
+         'and which of our tools builds it. Click a thumbnail or a title for the full clip and the explanation.'
          + (f' {len(review)} of them are in review: their pull requests are open, so they are marked here and aren\'t on '
             '`master` yet.' if review else ''), '',
-         ' · '.join(f'[{a}](#{slug(a)}) ({len(by[a])})' for a, _ in AREAS if by[a]), '',
-         grid(rows, lambda r: f'#{slug(r["title"])}', lambda r: thumb_rel(r)), '']
+         ' · '.join(f'[{a}](#{slug(a)}) ({len(by[a])})' for a, _ in AREAS if by[a]), '']
     for area, blurb in AREAS:
         if not by[area]: continue
-        L += [f'## {area}', '', blurb, '']
+        L += [f'## {area}', '', f'{blurb} [All {len(by[area])} full clips on one page]({AREA_FILE[area]}).', '', '<table>']
         for r in by[area]:
+            mark = f' <sub>(in review, <a href="{REPO}/pull/{pr_of(r)}">PR {pr_of(r)}</a>)</sub>' if pr_of(r) else ''
+            L.append(f'<tr><td width="{TW + 16}" valign="top"><a href="{clip_href(r)}"><img src="{thumb_rel(r)}" width="{TW}" '
+                     f'height="{TH}" alt="{esc(r["title"])}"></a></td><td valign="top"><b><a href="{clip_href(r)}">'
+                     f'{esc(r["title"])}</a></b>{mark}<br>{esc(r["shows"])}<br><sub>Built with: {esc(r["built_with"])}.</sub></td></tr>')
+        L += ['</table>', '']
+    L += ['---', '',
+          '*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). To add a feature, add a row '
+          'and run `python3 docs/gallery/build_gallery.py`; `test_gallery.py` checks that every clip, thumbnail and link '
+          'is there and that these pages and the front page\'s grid are up to date.*', '']
+    return '\n'.join(L)
+
+
+def area_pages(rows):
+    """One page per area, {file name: text}, with every feature's full clip, what it shows and where to read more."""
+    out = {}
+    for area, blurb in AREAS:
+        mine = [r for r in rows if r['area'] == area]
+        if not mine: continue
+        L = [f'# DERPYBase features: {area}', '', f'{blurb} {len(mine)} features, each with its full clip. '
+             f'[Back to the whole gallery](README.md#{slug(area)}).', '',
+             ' · '.join(f'[{r["caption"]}](#{slug(r["title"])})' for r in mine), '']
+        for r in mine:
             src = link(r['animation'], HERE)
             w, h = probe(os.path.join(ROOT, r['animation']))
             width = 320 if h > w else 720
-            L += [f'### {r["title"]}', '']
+            L += [f'## {r["title"]}', '']
             if pr_of(r):
-                L += [f'> **In review, [PR {pr_of(r)}]({REPO}/pull/{pr_of(r)}).** Not on `master` yet: the image comes '
+                L += [f'> **In review, [PR {pr_of(r)}]({REPO}/pull/{pr_of(r)}).** Not on `master` yet: the clip comes '
                       'from the pull request\'s branch.', '']
             L += [f'<img src="{src}" width="{width}" alt="{esc(r["shows"])}">', '',
                   f'**{r["shows"]}**', '',
                   r['explanation'], '',
                   f'Built with: {r["built_with"]}.', '',
                   f'Read more: [{doc_title(r["read_next"])}]({link(r["read_next"], HERE)}) · added {r["added"]}', '']
-    L += ['---', '',
-          '*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). To add a feature, add a row '
-          'and run `python3 docs/gallery/build_gallery.py`; `test_gallery.py` checks that every clip, thumbnail and link '
-          'is there and that this page and the front page\'s grid are up to date.*', '']
-    return '\n'.join(L)
+        L += ['---', '', f'*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). '
+              f'[Back to the whole gallery](README.md).*', '']
+        out[AREA_FILE[area]] = '\n'.join(L)
+    return out
+
+
+def pages(rows):
+    """Every generated page of the gallery, {file name in docs/gallery/: text}."""
+    return {'README.md': gallery_page(rows), **area_pages(rows)}
+
+
+def read_pages():
+    return {f: read(os.path.join(HERE, f)) for f in ['README.md'] + list(AREA_FILE.values())}
 
 
 def splice(text, block):
@@ -285,14 +323,15 @@ def check_files(rows, root=ROOT, gal=HERE):
     return out
 
 
-def check_links(readme_text, page_text):
-    """Every gallery link on the front page and on the gallery page lands on a heading of the gallery page."""
-    have, out = anchors(page_text), []
-    for a in re.findall(r'href="docs/gallery/README\.md#([^"]+)"', readme_text):
-        if a not in have: out.append(f'README links to #{a}, which the gallery page has no heading for')
-    for a in re.findall(r'\]\(#([^)]+)\)|href="#([^"]+)"', page_text):
-        a = a[0] or a[1]
-        if a not in have: out.append(f'the gallery page links to #{a}, which it has no heading for')
+def check_links(readme_text, page_texts):
+    """Every thumbnail and title link, on the front page and in the gallery's own pages, lands on a heading that exists."""
+    have, out = {f: anchors(t) for f, t in page_texts.items()}, []
+    for f, a in re.findall(r'href="docs/gallery/([\w-]+\.md)#([^"]+)"', readme_text):
+        if a not in have.get(f, ()): out.append(f'README links to {f}#{a}, which has no such heading')
+    for name, text in page_texts.items():
+        for m in re.finditer(r'\]\(([\w-]+\.md)?#([^)]+)\)|href="([\w-]+\.md)?#([^"]+)"', text):
+            f, a = (m.group(1) or m.group(3) or name), (m.group(2) or m.group(4))
+            if a not in have.get(f, ()): out.append(f'{name} links to {f}#{a}, which has no such heading')
     return out
 
 
@@ -326,13 +365,14 @@ def check_no_stills(readme_text, keep=('derpy-tiger.png', 'always-has-been-meme.
     return out
 
 
-def check_fresh(rows, readme_text, page_text):
+def check_fresh(rows, readme_text, page_texts):
     out = []
     try:
         if splice(readme_text, readme_block(rows)) != readme_text: out.append('the README gallery block is out of date')
     except ValueError as e:
         out.append(str(e))
-    if gallery_page(rows) != page_text: out.append('docs/gallery/README.md is out of date')
+    for f, text in pages(rows).items():
+        if page_texts.get(f) != text: out.append(f'docs/gallery/{f} is out of date')
     return out
 
 
@@ -344,7 +384,7 @@ def read(p):
 def main(argv):
     rows = load()
     if '--check' in argv:
-        front, page = read(FRONT), read(PAGE)
+        front, page = read(FRONT), read_pages()
         probs = (check_files(rows) + check_read_next(rows) + check_links(front, page) + check_front_fits(rows)
                  + check_no_stills(front) + check_fresh(rows, front, page))
         print('\n'.join(probs) or f'gallery: {len(rows)} features, all present and up to date')
@@ -356,10 +396,11 @@ def main(argv):
     for r in rows:
         if (redo is not None and r['id'] in redo) or not os.path.exists(os.path.join(HERE, thumb_rel(r))):
             print(f'thumbnail {thumb_rel(r)}: {make_thumb(r):,} bytes')
-    page, front = gallery_page(rows), splice(read(FRONT), readme_block(rows))  # both built before either is written
-    with open(PAGE, 'w', encoding='utf-8', newline='\n') as f: f.write(page)
+    built, front = pages(rows), splice(read(FRONT), readme_block(rows))  # all built before any is written
+    for name, text in built.items():
+        with open(os.path.join(HERE, name), 'w', encoding='utf-8', newline='\n') as f: f.write(text)
     with open(FRONT, 'w', encoding='utf-8', newline='\n') as f: f.write(front)
-    print(f'wrote docs/gallery/README.md and the README block: {len(rows)} features')
+    print(f'wrote docs/gallery/README.md, {len(built) - 1} area pages and the README block: {len(rows)} features')
     return 0
 
 

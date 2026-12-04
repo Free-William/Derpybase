@@ -1,0 +1,17 @@
+key,value
+id,handover
+version,0.1.0
+kind,pack
+title,Handover
+for,"A model-neutral kit (memory, playbook, state, adapters) and a usage-window budget, so Claude, Codex/ChatGPT and Antigravity can each pick up the work"
+needs,
+python,
+depends,switchboard
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/handover/handover.py budget --bus BUS"
+tests,"python modules/handover/test_handover.py"
+status_design,proposed
+status_source,first pass
+status_run,"25 tests and 19/19 mutations in a cloud container; no non-Claude agent has used it yet"

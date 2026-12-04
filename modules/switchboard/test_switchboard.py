@@ -617,6 +617,27 @@ class Convergence(unittest.TestCase):
         self.assertEqual(sorted(r["state"] for r in f.ledger[-2:]), ["listed", "waiting"])
 
 
+    def test_a_file_written_here_folds_before_it_is_listed_and_lands_in_the_same_place(self):
+        d = tempfile.mkdtemp(prefix="sb-")
+        bus, c = new_bus()
+        sb.say(bus, "codex", "one", community="community:green", written_at=c.at(1))
+        es = bus.entries()
+        for e in es:
+            shutil.copy(os.path.join(bus.path, e["name"]), d)
+        p = os.path.join(d, "l.json")
+        with open(p, "w") as fh:
+            json.dump([{"name": e["name"], "id": e["id"], "createdTime": sb.utc(e["at"])} for e in es], fh)
+        lb = sb.ListingBus(p, d)
+        sb.say(lb, "codex", "two, not pushed yet", community="community:green", written_at=c.at(2))
+        ents = lb.entries()
+        local = [e["name"] for e in ents if e.get("local")]
+        self.assertEqual([n.split(".")[:2] for n in local], [["codex", "000002"]])
+        here = sb.fold(ents)
+        self.assertEqual(here.ledger[-1]["state"], "admitted")
+        shutil.copy(os.path.join(d, local[0]), bus.path)   # pushed: the folder bus gets the same store
+        self.assertEqual(sb.fold(bus.entries()).digest, here.digest)
+
+
 class Loop(unittest.TestCase):
     def test_tick_beats_when_quiet_and_starts_only_settled_claims(self):
         bus, c = new_bus()

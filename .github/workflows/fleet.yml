@@ -1,0 +1,89 @@
+# The fleet (modules/fleet), run for real: the tests, a real QEMU VM on Linux, and a real WSL distro on Windows.
+# Each live job asks for a VM through the rows, lets the host make it, waits for the VM to join the bus and do its
+# job (the kernel's witness suite), asks for it gone, and fails if any step doesn't happen. No step needs a person.
+name: fleet
+
+on:
+  pull_request:
+    paths: ["modules/fleet/**", "modules/switchboard/**", "kernel/**", "apps/rowapp/**", ".github/workflows/fleet.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Playwright for the page checks
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Switchboard tests
+        run: python -W ignore modules/switchboard/test_switchboard.py
+      - name: Fleet tests
+        run: python -W ignore modules/fleet/test_fleet.py
+
+  qemu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: QEMU (and KVM, if the runner offers it)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 qemu-utils
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          fi
+      - name: A real VM, end to end
+        run: python3 modules/fleet/live_run.py --provider qemu --out "$RUNNER_TEMP/live" --every 10
+      - name: Derpy in a box (QEMU), from this checkout, and Home answers from inside it
+        run: |
+          export DERPY_BOX_HOME="$RUNNER_TEMP/box" DERPY_NO_BROWSER=1
+          python3 modules/fleet/box.py up --no-open
+          U=$(python3 modules/fleet/box.py url); T=${U##*t=}; P=$(echo "$U" | sed -E 's#.*:([0-9]+)/.*#\1#')
+          curl -fsS -H "X-Derpy-Token: $T" "http://127.0.0.1:$P/api/status" | head -c 300
+          python3 modules/fleet/box.py stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fleet-qemu-run, path: "${{ runner.temp }}/live/**/*.log\n${{ runner.temp }}/live/summary.json\n${{ runner.temp }}/live/bus/**" }
+
+  wsl:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      DERPY_WSL_VERSION: "1"   # hosted Windows runners have no nested virtualization; WSL 1 needs none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Is WSL here?
+        shell: pwsh
+        run: wsl.exe --status; wsl.exe --list --verbose; exit 0
+      - name: BEAST's setup script, without the scheduled task
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\fleet-beast.ps1 -NoTask -Python (Get-Command python).Source
+      - name: The scheduled task registers for the signed-in user, without admin
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\fleet-beast.ps1 -Python (Get-Command python).Source
+          Get-ScheduledTask -TaskName "DERPYBase fleet" | Format-List TaskName,State
+          Unregister-ScheduledTask -TaskName "DERPYBase fleet" -Confirm:$false
+      - name: A real WSL distro, end to end
+        run: python modules/fleet/live_run.py --provider wsl --out "${{ runner.temp }}\live" --every 10
+      - name: Derpy in a box (WSL), from this checkout, and Home answers from inside it
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Source . -Version 1 -NoTask -NoOpen
+          $u = powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Action url
+          $t = ($u -split "t=")[1]; $p = ([uri]$u).Port
+          (Invoke-WebRequest -UseBasicParsing -Headers @{ "X-Derpy-Token" = $t } "http://127.0.0.1:$p/api/status").Content.Substring(0, 200)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fleet-wsl-run, path: "${{ runner.temp }}\\live\\host.log" }

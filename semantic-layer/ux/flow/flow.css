@@ -120,3 +120,40 @@
 .fl-undo2{font-size:11px;padding:2px 8px}
 .tile.fl-flash{box-shadow:0 0 0 3px var(--accent);transition:box-shadow .3s}
 .fl-ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* hybrids: nodes drawn as charts */
+.fl-svg .fl-node.card{fill-opacity:.1;stroke:var(--nc);stroke-width:1.6;filter:drop-shadow(0 1px 2px rgba(30,30,60,.18))}
+.fl-svg .fl-node.card.fl-lit{stroke:var(--ink);stroke-width:2.2}
+.fl-glyphs{pointer-events:none}
+.fl-glyphs.in{opacity:0;animation:flIn .35s ease .5s forwards}
+.fl-glyph{transition:opacity .18s}
+.fl-glyph.fl-dim{opacity:.25}
+.fl-gbase{stroke:rgba(30,30,60,.35);stroke-width:1}
+.fl-gtick{font:600 8px/1 system-ui,sans-serif;fill:rgba(30,30,60,.55)}
+@keyframes flIn{to{opacity:1}}
+.fl-sent .fl-hy{color:#b4236b;font-weight:600}
+/* hybrids: the journey strip under the dots */
+.fl-strip{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 6px 6px}
+.fl-shead{font-size:13px;margin:0 0 4px 4px}
+.fl-ssvg{display:block;max-height:480px}
+.fl-shit{fill:transparent;cursor:pointer}
+.fl-srow{transition:opacity .15s}
+.fl-srow.fl-dim{opacity:.14}
+.fl-srow:hover .fl-shit,.fl-srow.fl-hover .fl-shit{fill:rgba(75,63,209,.1)}
+.fl-svis{pointer-events:none}
+.fl-sgrid{stroke:rgba(30,30,60,.09);stroke-width:1}
+.fl-stick,.fl-slab{font:11px/1 system-ui,sans-serif;fill:rgba(30,30,60,.55)}
+.fl-scur{stroke:var(--ink,#1d1b2e);stroke-width:1.4;stroke-dasharray:3 2}
+.fl-svg .fl-dot.fl-hover{r:6;stroke:var(--ink,#1d1b2e);stroke-width:1.5}
+.fl-gtick{font-size:9.5px}
+.fl-gval{font:600 10px/1 system-ui,sans-serif;fill:var(--ink,#1d1b2e)}
+.fl-shead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.fl-skey{display:inline-flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;margin-left:auto}
+.fl-skey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.fl-sscroll{max-height:440px;overflow-y:auto}
+.fl-ssvg{max-height:none}
+.fl-stick.yr{font-weight:700;fill:var(--ink,#1d1b2e)}
+.fl-ssep{font:12px/1 system-ui,sans-serif;fill:rgba(30,30,60,.6)}
+.fl-hyoff{color:#b4236b}
+.fl-tstrip .fl-sscroll{max-height:240px}
+.fl-tkey{margin:2px 0 0}

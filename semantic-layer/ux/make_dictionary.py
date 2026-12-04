@@ -205,7 +205,7 @@ field('f_hw', 'Medicare Advantage only', 'filter', 'payer', origin='inferred', a
       meaning='Keeps Heronwood Advantage.', formula='[Payer] = "HW"', paths=['Filters'], came_from='docs/02')
 
 # ------------------------------------------------------------------ pairings
-pair('pmpm', 'needs', 'month', 'A ratio needs a period: PMPM without Month or Year sums every month into one figure.')
+pair('pmpm', 'needs', 'month', 'A ratio needs a period: without Month or Year, PMPM is one figure for the whole window (total paid over total member months), and it takes in service months that are still filling, which understate paid. Add Month or Year, or keep Mature months only.')
 pair('pmpm', 'use_with', 'payer', 'Both inputs carry payer.')
 pair('pmpm', 'use_with', 'f_mature', 'Immature months understate paid.')
 pair('pmpm', 'avoid_with', 'provider', 'Member months have no provider; needs an attribution rule (stage C).')

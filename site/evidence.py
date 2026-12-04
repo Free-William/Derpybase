@@ -83,6 +83,9 @@ def count(kind, out):
 
 def main():
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "semantic-layer", "kernel"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if dirty:   # the figures are stamped with HEAD, so they must describe HEAD
+        sys.exit("stopped: semantic-layer/ or kernel/ has uncommitted changes; commit or revert them first\n" + dirty)
     runs, tot = [], {"checks": [0, 0], "mutations": [0, 0], "tests": [0, 0]}
     for kind, cwd, cmd in SUITES:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3600)
@@ -104,8 +107,8 @@ def main():
              "chromium": subprocess.run(["node", "-e", "require('playwright').chromium.launch().then(async b=>{console.log(b.version());await b.close()})"],
                                         capture_output=True, text=True).stdout.strip()}
     ev = {"commit": commit, "date": datetime.date.today().isoformat(), "tools": tools,
-          "figures": [{"value": tot["checks"][0], "label": "browser and engine checks, each with a known-bad case"},
-                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, each caught by a test"},
+          "figures": [{"value": tot["checks"][0], "label": "browser and engine checks run"},
+                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"},
                       {"value": tot["tests"][0], "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"},
                       {"value": FACTS["desktop_runs"]["value"], "label": FACTS["desktop_runs"]["label"]}],
           "facts": FACTS, "not_yet": NOT_YET, "runs": runs}

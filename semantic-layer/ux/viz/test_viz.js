@@ -371,10 +371,17 @@ for (const mark of ['bar', 'line', 'area']) {
   check('suppression: the CSV leaves it blank with its state, numerator and denominator too', /^010,,suppressed,0,,suppressed,0,,,yes$/m.test(csv));
   const xt = DV.render(Z, {mark: 'crosstab', y: ['mm']}), xg = xt.xt.get(xt.xt.grand, xt.xt.colE[0], 'mm');
   check('suppression: a crosstab total containing a suppressed cell is withheld with the reason', xg.st === 'refused' && /suppressed/.test(xg.why) && /suppressed<\/span>/.test(xt.html));
-  check('suppression: known-bad, that total minus the visible cells would give the hidden one back', 920 - (160 + 330 + 200 + 180) === 50);
   // the map shows a total, so it suppresses more until the hidden areas are two or more and hold k members together
   const m = DV.render(Z, {mark: 'map', y: ['mm']}, {width: 900, height: 420});
   const sup = m.frame.cells.filter(c => c.st.mm === 'suppressed');
+  // subtraction attack, recomputed from what is drawn: the map's own total minus every visible area must not equal any
+  // single hidden area. Known-bad: with the crosstab's suppression (no complementary cells) and the same total, it does.
+  const shownTotal = G => { const t = G.marks.find(k => /^All areas/.test(k.lines[0])); return t ? +t.lines[0].split(': ').pop().replace(/[^\d.-]/g, '') : null; };
+  const leaks = (cells, tot) => { const rest = tot - cells.filter(c => DV.hasVal(c.st.mm)).reduce((a, c) => a + c.v.mm, 0);
+    return cells.filter(c => c.st.mm === 'suppressed' && c.__orig && c.__orig.v.mm === rest).map(c => c.__orig.kv.z); };
+  const mTot = shownTotal(m);
+  check('map: the shown total minus the visible areas gives no single hidden area back', mTot === 920 && sup.length >= 2 && leaks(m.frame.cells, mTot).length === 0, {mTot, leak: leaks(m.frame.cells, mTot)});
+  check('map: known-bad, without complementary suppression the same subtraction gives the hidden area back', leaks(S1.cells, mTot).join() === '010', leaks(S1.cells, mTot));
   check('map: complementary suppression hides one more area when a single small one would leak through the total', !m.refused && sup.length === 2 && m.frame.suppression.complementary === 1 && at(m.frame, '011').sup === 'complementary');
   check('map: so the total is shown, and it is the full total', /All areas/.test(m.html) && />920</.test(m.html));
   check('map: the hidden areas together hold at least k members', sup.reduce((a, c) => a + c.__orig.pop, 0) >= 11);

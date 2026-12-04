@@ -53,6 +53,7 @@ META = ("writer", "seq", "prev", "written_at")
 LOG = "_order.log"
 POLICY = {"name": "switchboard-v1", "auto_approve": ("observed", "supplied")}
 csv.field_size_limit(2 ** 31 - 1)   # a memory can be as large as its writer's store (100 MB after a year)
+BATCH_MAX = 1024 * 1024   # bytes of messages, work and notes in one batch; memories count against the store
 
 
 def sha(b):
@@ -104,12 +105,19 @@ def decode(name, data):
         raise ValueError("not readable as UTF-8 CSV (%s)" % e)
     if not rows or set(rows[0]) != {"entity", "attr", "value", "origin"}:
         raise ValueError("the header must be entity,attr,value,origin")
+    for i, r in enumerate(rows):
+        if None in r or any(v is None for v in r.values()):
+            raise ValueError("row %d doesn't have exactly four cells" % (i + 2))
     meta = {r["attr"]: r["value"] for r in rows if r["entity"] == "#batch"}
     body = [r for r in rows if r["entity"] != "#batch"]
     if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):
         raise ValueError("its #batch rows don't match its name")
     if not body:
         raise ValueError("it has no rows")
+    talk = sum(len(r["value"].encode("utf-8")) for r in body if not r["entity"].startswith("mem:"))
+    if talk > BATCH_MAX:
+        raise ValueError("its rows other than memories hold %d bytes; a batch may hold %d (memories count "
+                         "against their writer's store instead)" % (talk, BATCH_MAX))
     return meta, body
 
 
@@ -166,8 +174,12 @@ class FolderBus:
     def entries(self):
         out = []
         for n, at, name in self._log():
-            with open(os.path.join(self.path, name), "rb") as f:
-                out.append({"name": name, "at": at, "id": "%08d" % n, "data": f.read()})
+            p = os.path.join(self.path, name)
+            data = None
+            if os.path.exists(p):   # a synced folder can list a file before its bytes arrive
+                with open(p, "rb") as f:
+                    data = f.read()
+            out.append({"name": name, "at": at, "id": "%08d" % n, "data": data})
         return out
 
 
@@ -229,10 +241,13 @@ def quota_bytes(ents, member, at, app, first):
     """A member's permanent store: quota_kb when it joins (10 MB unless our human sets another), growing evenly
     every day to quota_year_kb (100 MB) a year later, and holding there until our human raises it."""
     m = ents.get(member, {})
-    start = int(m.get("quota_kb") or app.get("quota_start_kb", 10240))
-    year = int(app.get("quota_year_kb", 102400))
     base = int(app.get("quota_start_kb", 10240))
-    joined = parse_time(m["joined"] + "T00:00:00Z") if m.get("joined") else first
+    year = int(app.get("quota_year_kb", 102400))
+    try:
+        start = int(m.get("quota_kb") or base)
+        joined = parse_time(m["joined"] + "T00:00:00Z") if m.get("joined") else first
+    except ValueError:
+        start, joined = base, first
     days = min(365.0, max(0.0, (at - joined) / 86400))
     return int((start + (year - base) * days / 365) * 1024)
 
@@ -277,7 +292,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             return "the author of a message is whoever writes it"
         if attr == "speaks_for" and value:
             if not belongs(mine, value, ents):
-                return "only %s's own members (its home or parent families) speak for it" % value
+                return "only %s's own members (it lives there, or joined it as a guild) speak for it" % value
         return None
     if kind == "box":
         return "only our human declares boxes"
@@ -290,7 +305,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
     if kind in ("holding", "persona"):
         home = ent.split(":", 1)[1].split("/", 1)[0]
         if not belongs(mine, "community:" + home, ents):
-            return "only %s's own members (its home or parent families) add to its Self" % home
+            return "only %s's own members (it lives there, or joined it as a guild) add to its Self" % home
         if attr == "holder" and value != "community:" + home:
             return "a %s's id starts with the community that keeps it" % kind
         return None
@@ -320,8 +335,26 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             return "only the item's checker gives a verdict"
         if attr in ("result", "receipt", "blocked_on") and new.get("owner", cur.get("owner")) != me:
             return "only the item's owner reports on it"
-        if attr == "posted_by" and value != me:
-            return "the poster of a work item is whoever writes it"
+        if not cur:   # a new item: its id is the poster's own, and the poster is whoever writes it
+            if not ent.startswith("work:%s/" % writer):
+                return "a new work item's id starts with its poster's own id (work:%s/...)" % writer
+            if attr == "posted_by" and value != me:
+                return "the poster of a work item is whoever writes it"
+            return None
+        poster = cur.get("posted_by")
+        if attr in ("title", "needs_box", "needs", "community", "mode", "posted_by"):
+            return None if poster == me and (attr != "posted_by" or value == me) else \
+                "only the item's poster changes what it asks for"
+        if attr in ("status", "release_note"):
+            owner_now, owner_next = cur.get("owner", ""), new.get("owner", cur.get("owner", ""))
+            if me in (owner_now, owner_next, poster):
+                return None
+            if attr == "status" and new.get("checker", cur.get("checker")) == me and cur.get("status") == "done" \
+                    and value in ("checked", "running"):
+                return None
+            if owner_now and owner_next == "" and (attr == "release_note" or value == "open"):
+                return None   # a release: the owner row's own check decides whether the claim is stale
+            return "only the item's owner, poster or checker moves it"
         return None
     return "%s isn't a kind of entity the switchboard knows" % kind
 
@@ -425,6 +458,15 @@ def fold(entries, pack=PACK, upto=None):
         else:
             note(e, "admitted", "every row held", meta, at, held=len(held))
 
+    def safe_admit(e, meta, body):
+        """One bad file never stops the fold: anything the gates didn't foresee refuses that file alone.
+        Its writer's chain still moves on, because the file is on the bus and the next one names it."""
+        try:
+            admit(e, meta, body)
+        except Exception as err:   # noqa: BLE001 - recorded on the file, never swallowed silently
+            chains[meta["writer"]] = (int(meta["seq"]), sha(e["data"]))
+            note(e, "refused", "the fold couldn't admit it: %s: %s" % (type(err).__name__, err), meta)
+
     def drain():
         progress = True
         while progress:
@@ -434,7 +476,7 @@ def fold(entries, pack=PACK, upto=None):
                 why = ready(e, meta)
                 if why is None:
                     waiting.remove(item)
-                    admit(e, meta, body)
+                    safe_admit(e, meta, body)
                     progress = True
                 elif not why.startswith("waiting"):
                     waiting.remove(item)
@@ -458,7 +500,7 @@ def fold(entries, pack=PACK, upto=None):
             continue
         why = ready(e, meta)
         if why is None:
-            admit(e, meta, body)
+            safe_admit(e, meta, body)
             drain()
         elif why.startswith("waiting"):
             waiting.append((e, meta, body))
@@ -851,11 +893,17 @@ def genesis_rows(joined):
 
 
 # ---------------------------------------------------------------- portable Selves
+SELF_LOCAL = ("writer", "box", "quota_kb", "joined", "seat", "plot", "guilds")   # set by the DERPYBase it lands in
+HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+
+
 def export_self(f, home):
     """One Self as a portable row set: its persona (archetype, voice, specialty), what its Self keeps
     (unless a holding is marked shared = no), the residents who live there, and only the memories its members
-    chose to share (shared = yes). Another DERPYBase brings it in with import_self, and the two copies then grow
-    apart or merge back, row by row, like any other rows."""
+    chose to share (shared = yes). A shared memory travels as one of the Self's holdings (holding_type memory),
+    so it never lands in anyone's store where it arrives. Who may write, where they run, store sizes, seats,
+    plots and guild lists stay behind: the DERPYBase it lands in decides those. Another DERPYBase brings it in
+    with import_self, and the two copies then grow apart or merge back, row by row, like any other rows."""
     cid = "community:" + home
     ents = current(f)
     homes = {e["id"] for e in ents.values() if e.get("kind") == "member" and e.get("home") == cid}
@@ -873,29 +921,74 @@ def export_self(f, home):
             return ent.split(":", 1)[1].split("/", 1)[0] in writers and e.get("shared") == "yes"
         return False
 
-    out = [(r["entity"], r["attr"], r["value"], r["origin"], r["source"], r["learned_at"]) for r in f.data["store"]
-           if r["superseded_at"] is None and travels(r["entity"]) and r["attr"] not in ("box", "writer")]
+    out = []
+    for r in f.data["store"]:
+        ent, attr = r["entity"], r["attr"]
+        if r["superseded_at"] is not None or not travels(ent) or attr in SELF_LOCAL:
+            continue
+        if ent.startswith("mem:"):
+            w, key = ent.split(":", 1)[1].split("/", 1)
+            hid = "holding:%s/mem.%s.%s" % (home, w, key.replace("/", "."))
+            m = ents[ent]
+            if attr == "kind":
+                out += [(hid, "kind", "holding", r["origin"], r["source"], r["learned_at"]),
+                        (hid, "holder", cid, r["origin"], r["source"], r["learned_at"]),
+                        (hid, "holding_type", "memory", r["origin"], r["source"], r["learned_at"]),
+                        (hid, "title", m.get("description") or key, r["origin"], r["source"], r["learned_at"]),
+                        (hid, "description", "shared by member:%s (%s)" % (w, m.get("mem_type", "memory")),
+                         r["origin"], r["source"], r["learned_at"])]
+            elif attr == "body":
+                out.append((hid, "body", r["value"], r["origin"], r["source"], r["learned_at"]))
+            continue
+        out.append((ent, attr, r["value"], r["origin"], r["source"], r["learned_at"]))
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(("entity", "attr", "value", "origin", "from_source", "from_learned_at"))
-    w.writerows(sorted(out))
+    w.writerows(sorted(set(out)))
     data = buf.getvalue().encode("utf-8")
     return "self-%s.%s.csv" % (home, sha(data)[:12]), data
 
 
 def import_self(bus, writer, data, written_at=None, state_path=None):
     """Bring a shared Self in as one batch by our human (who declares communities and members). Every row keeps
-    its origin. Imported residents never write here (writer = no), and nothing about where they ran comes along."""
+    its origin. An export names one home and nothing outside it: that community, its holdings and personas, and
+    residents whose home it is. It can't say who may write, where anyone runs, store sizes, seats, plots or
+    guilds; it can't touch a member who already writes here or lives elsewhere; and a colour must be a colour.
+    Imported residents never write here (writer = no)."""
     rows = list(csv.DictReader(io.StringIO(data.decode("utf-8"))))
     if not rows or set(rows[0]) != {"entity", "attr", "value", "origin", "from_source", "from_learned_at"}:
         raise ValueError("not a Self export")
-    kinds = {r["entity"].split(":", 1)[0] for r in rows}
-    if not kinds <= {"community", "holding", "persona", "member", "mem"}:
-        raise ValueError("a Self export holds only community, holding, persona, member and memory rows")
-    if any(r["attr"] in ("writer", "box", "quota_kb") for r in rows):
-        raise ValueError("a Self export can't carry who may write, where they run, or store sizes")
+    if any(None in r or any(v is None for v in r.values()) for r in rows):
+        raise ValueError("a Self export's rows have exactly six cells")
+    cids = {r["entity"] for r in rows if r["entity"].startswith("community:")}
+    if len(cids) != 1:
+        raise ValueError("a Self export names exactly one community")
+    cid = cids.pop()
+    home = cid.split(":", 1)[1]
+    if any(r["attr"] in SELF_LOCAL for r in rows):
+        raise ValueError("a Self export can't carry who may write, where they run, store sizes, seats, plots or guilds")
+    members = {r["entity"] for r in rows if r["entity"].startswith("member:")}
+    for r in rows:
+        ent = r["entity"]
+        if not (ent == cid or ent.startswith("holding:%s/" % home) or ent.startswith("persona:%s/" % home)
+                or ent in members):
+            raise ValueError("a Self export holds only its own community's rows (%s isn't %s's)" % (ent, home))
+        if ent in members and r["attr"] == "home" and r["value"] != cid:
+            raise ValueError("%s doesn't live in %s" % (ent, home))
+        if ent.startswith("holding:") and r["attr"] == "holder" and r["value"] != cid:
+            raise ValueError("%s is held by %s, not %s" % (ent, r["value"], cid))
+        if r["attr"] == "colour" and not HEX.match(r["value"]):
+            raise ValueError("%r isn't a colour" % r["value"])
+    homed = {r["entity"] for r in rows if r["entity"] in members and r["attr"] == "home"}
+    if members - homed:
+        raise ValueError("every resident in a Self export says it lives there")
+    here = current(fold(bus.entries()))
+    for m in sorted(members):
+        e = here.get(m)
+        if e and (e.get("writer") == "yes" or e.get("home") != cid):
+            raise ValueError("%s already belongs here as someone else; a Self can't overwrite them" % m)
     out = [(r["entity"], r["attr"], r["value"], r["origin"]) for r in rows]
-    out += [(m, "writer", "no", "supplied") for m in sorted({r["entity"] for r in rows if r["entity"].startswith("member:")})]
+    out += [(m, "writer", "no", "supplied") for m in sorted(members)]
     return publish(bus, writer, out, written_at=written_at, state_path=state_path)[0]
 
 

@@ -221,6 +221,28 @@ class Work(unittest.TestCase):
                   written_at=self.c.at(51))
         self.assertEqual(state(sb.fold(self.bus.entries()), self.any)["status"], "open")
 
+    def test_only_the_poster_changes_what_an_item_asks_for(self):
+        sb.change(self.bus, "codex", self.any, [("title", "Something easier")], written_at=self.c.at(3))
+        sb.change(self.bus, "codex", self.beast, [("needs_box", "any")], written_at=self.c.at(4))
+        sb.change(self.bus, "codex", self.any, [("status", "dropped")], written_at=self.c.at(5))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["title"], "Review something")
+        self.assertEqual(state(f, self.beast)["needs_box"], "box:beast")
+        self.assertEqual(state(f, self.any)["status"], "open")
+        reasons = {h["reason"] for h in holds(f, "HOLD-SCOPE")}
+        self.assertIn("only the item's poster changes what it asks for", reasons)
+        self.assertIn("only the item's owner, poster or checker moves it", reasons)
+        mine = sb.post_work(self.bus, "codex", "Codex's own", written_at=self.c.at(6))
+        sb.change(self.bus, "codex", mine, [("title", "Codex's own, renamed")], written_at=self.c.at(7))
+        self.assertEqual(state(sb.fold(self.bus.entries()), mine)["title"], "Codex's own, renamed")
+
+    def test_a_new_item_carries_its_poster_s_id(self):
+        sb.publish(self.bus, "codex", [("work:will/99", "kind", "work", "supplied"), ("work:will/99", "title", "x", "supplied"),
+                                       ("work:will/99", "status", "open", "supplied")], written_at=self.c.at(3))
+        f = sb.fold(self.bus.entries())
+        self.assertNotIn("work:will/99", sb.current(f))
+        self.assertTrue(any("starts with its poster's own id" in h["reason"] for h in holds(f, "HOLD-SCOPE")))
+
     def test_a_claim_settles_by_the_bus_clock(self):
         self.claim("codex", self.any, 3)
         f = sb.fold(self.bus.entries())
@@ -305,6 +327,62 @@ class Voices(unittest.TestCase):
         self.assertEqual(ents["holding:lantern/tally"]["title"], "Tally Burrowmint")
 
 
+class BadFiles(unittest.TestCase):
+    def test_a_short_row_never_stops_the_fold(self):
+        bus, c = new_bus()
+        sb.say(bus, "codex", "first", written_at=c.at(1))
+        prev = sb.last_of(bus.entries(), "codex")[1]
+        _, data = sb.encode("codex", 2, prev, c.at(2), [("msg:codex/2", "body", "x", "supplied")])
+        data = data.replace(b"msg:codex/2,body,x,supplied", b"msg:codex/2,body")   # a short row
+        bus.write("codex.000002.%s.csv" % sb.sha(data)[:12], data)
+        sb.say(bus, "argon", "still here", written_at=c.at(3))
+        f = sb.fold(bus.entries())
+        self.assertTrue(any(r["writer"] == "argon" and r["state"] == "admitted" for r in f.ledger))
+        bad = next(r for r in f.ledger if r["writer"] == "codex" and r["seq"] == 2)
+        self.assertEqual(bad["state"], "refused")
+        self.assertIn("exactly four cells", bad["why"])
+
+    def test_a_listed_file_whose_bytes_are_gone_waits(self):
+        bus, c = new_bus()
+        sb.say(bus, "codex", "first", written_at=c.at(1))
+        sb.say(bus, "argon", "second", written_at=c.at(2))
+        gone = next(e["name"] for e in bus.entries() if e["name"].startswith("codex."))
+        os.remove(os.path.join(bus.path, gone))
+        f = sb.fold(bus.entries())   # no exception
+        self.assertTrue(any(r["writer"] == "argon" and r["state"] == "admitted" for r in f.ledger))
+        self.assertFalse(any(r["name"] == gone and r["state"] == "admitted" for r in f.ledger))
+
+    def test_an_unforeseen_error_refuses_only_its_file(self):
+        bus, c = new_bus()
+        real = sb.k.stage
+        def boom(conn, bid, rows):
+            if any(r["entity"] == "msg:codex/1" for r in rows):
+                raise RuntimeError("surprise")
+            return real(conn, bid, rows)
+        sb.say(bus, "codex", "trips the wire", written_at=c.at(1))
+        sb.say(bus, "codex", "after it", written_at=c.at(2))
+        sb.k.stage = boom
+        try:
+            f = sb.fold(bus.entries())
+        finally:
+            sb.k.stage = real
+        rec = [r for r in f.ledger if r["writer"] == "codex"]
+        self.assertEqual([r["state"] for r in rec], ["refused", "admitted"])
+        self.assertIn("surprise", rec[0]["why"])
+
+    def test_a_batch_of_talk_has_a_size_cap(self):
+        bus, c = new_bus()
+        sb.say(bus, "codex", "x" * (sb.BATCH_MAX + 1), written_at=c.at(1))
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, f.ledger[-1]["name"])["state"], "refused")
+        self.assertIn("a batch may hold", f.ledger[-1]["why"])
+
+    def test_a_garbled_quota_falls_back_to_the_start_size(self):
+        app = sb.load_pack()["app"]
+        self.assertEqual(sb.quota_bytes({"member:x": {"quota_kb": "lots"}}, "member:x", T0, app, T0), 10 * 1024 * 1024)
+        self.assertEqual(sb.quota_bytes({"member:x": {"joined": "soon"}}, "member:x", T0, app, T0), 10 * 1024 * 1024)
+
+
 class SharedSelves(unittest.TestCase):
     def test_a_self_travels_to_another_derpybase_and_back(self):
         a, ca = new_bus()
@@ -330,8 +408,9 @@ class SharedSelves(unittest.TestCase):
         sb.remember(a, "argon", "private", "Our human's phone number is not a sketch", written_at=ca.at(2))
         name, data = sb.export_self(sb.fold(a.entries()), "kite")
         text = data.decode()
-        self.assertIn("mem:argon/open", text)
-        self.assertNotIn("mem:argon/private", text)
+        self.assertIn("holding:kite/mem.argon.open,body,Kite sketches in pairs", text)   # travels as the Self's
+        self.assertNotIn("mem:", text)                                                   # never into a store
+        self.assertNotIn("private", text)
         self.assertIn("member:zip", text)            # residents travel
         self.assertFalse([l for l in text.splitlines() if l.startswith("member:argon,")])   # an account, not a persona
         self.assertNotIn(",writer,", text)
@@ -340,10 +419,35 @@ class SharedSelves(unittest.TestCase):
         sb.import_self(b, "will", data, written_at=cb.at(1))
         ents = sb.current(sb.fold(b.entries()))
         self.assertEqual(ents["member:zip"]["writer"], "no")
+        kept = ents["holding:kite/mem.argon.open"]
+        self.assertEqual((kept["kind"], kept["holding_type"], kept["holder"]), ("holding", "memory", "community:kite"))
         with self.assertRaises(ValueError):
             sb.import_self(b, "will", data.replace(b"member:zip,family", b"member:zip,writer"))
         with self.assertRaises(ValueError):   # a Self can't smuggle in work, boxes or beats
             sb.import_self(b, "will", data + b"work:x/1,status,open,supplied,member:will,2026-12-04T03:00:00Z\n")
+
+    def test_a_self_can_t_reach_past_its_own_home(self):
+        a, ca = new_bus()
+        _, data = sb.export_self(sb.fold(a.entries()), "kite")
+        self.assertNotIn(b",plot,", data)
+        self.assertNotIn(b",seat,", data)
+        b, cb = new_bus()
+        row = b"%s,supplied,member:will,2026-12-04T03:00:00Z\n"
+        for bad in (b"member:codex,home,community:kite",                  # an account here
+                    b"member:steward,role,demoted",
+                    b"community:hearth,voice,mine now",                   # another home
+                    b"holding:hearth/x,title,borrowed",
+                    b"member:zip,guilds,community:hearth",                # guilds are decided here
+                    b"community:kite,seat,square",
+                    b"community:kite,colour,red;background:url(x)",       # a colour is a colour
+                    b"mem:argon/x,body,into a store",
+                    b"member:newbie,home,community:hearth"):             # a resident of another home
+            with self.assertRaises(ValueError, msg=bad):
+                sb.import_self(b, "will", data + row % bad)
+        sb.publish(b, "will", [("member:gloop", "kind", "member", "supplied"), ("member:gloop", "home", "community:hearth", "supplied")],
+                   written_at=cb.at(1))
+        with self.assertRaises(ValueError):   # a resident who lives elsewhere here isn't overwritten
+            sb.import_self(b, "will", data + row % b"member:gloop,home,community:kite")
 
 
 class Stores(unittest.TestCase):
@@ -385,7 +489,7 @@ class Stores(unittest.TestCase):
 class Convergence(unittest.TestCase):
     """The point of it all: any box that folds the same bus gets the same store."""
 
-    def test_racing_writers_in_two_processes_converge(self):
+    def test_racing_writers_in_four_processes_converge(self):
         bus, c = new_bus()
         w = [sb.post_work(bus, "will", "item %d" % i, "any", written_at=c.at(1 + i)) for i in range(6)]
         script = ("import sys,random;sys.path.insert(0,%r);import switchboard as sb\n"
@@ -406,10 +510,15 @@ class Convergence(unittest.TestCase):
         self.assertEqual(f1.digest, f2.digest)
         self.assertEqual(sum(1 for r in f1.ledger if r["state"] != "admitted"), 0)
         ents = sb.current(f1)
+        owner_holds = [h for h in f1.data["holds"] if h["attr"] == "owner"]
         for wid in w:   # each claimed item has exactly one owner, and every other claim on it is held
             e = ents[wid]
+            claims = [r for r in f1.data["store"] if r["entity"] == wid and r["attr"] == "owner"]
+            self.assertLessEqual(len(claims), 1)
             if e.get("owner"):
                 self.assertEqual(e["status"], "claimed")
+                for h in [h for h in owner_holds if h["entity"] == wid]:
+                    self.assertEqual(h["reason"], "already claimed by " + e["owner"])
 
     def test_a_drive_listing_folds_to_the_same_store_as_the_folder(self):
         d = tempfile.mkdtemp(prefix="sb-demo-")

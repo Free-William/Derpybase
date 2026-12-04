@@ -42,8 +42,8 @@ SUITES = [
 
 # Facts that are runs by other agents on other machines, not suites here. Each names where it is recorded.
 FACTS = {
-    "desktop_runs": {"value": 3, "label": "native runs in Power BI and Tableau Desktop, every checked value matching",
-                     "source": "STATUS.md, Habitat 447, 449 and 450 (BEAST-Claude)"},
+    "desktop_runs": {"value": 2, "label": "passing runs in Power BI and Tableau Desktop, every checked value matching, after a first run found two faults that were fixed",
+                     "source": "STATUS.md: BEAST-Claude on another machine, Habitat 449 (Power BI Desktop 2.160, Tableau Desktop 2026.2) and 450 (Tableau 2026.3); run 447 found the two faults, fixed in c077eea"},
 }
 
 NOT_YET = [
@@ -64,7 +64,9 @@ def count(kind, out):
         m = re.search(r"Ran (\d+) tests?", out)
         if not m or not re.search(r"^OK", out, re.M):
             return None
-        return int(m.group(1)), int(m.group(1))
+        sk = re.search(r"skipped=(\d+)", out)
+        ran = int(m.group(1)) - (int(sk.group(1)) if sk else 0)   # a skipped test is not a passed one
+        return ran, ran
     m = re.search(r"(\d+)\s*/\s*(\d+)", last_line(out)) or re.search(r"(\d+) checks?, (\d+) failed", last_line(out))
     if not m:
         return None
@@ -84,13 +86,20 @@ def main():
         if p.returncode != 0 or c is None or c[0] != c[1]:
             sys.exit(f"stopped: {' '.join(cmd)} did not pass cleanly; no evidence.json written")
         tot[kind][0] += c[0]; tot[kind][1] += c[1]
+        log = re.sub(r"[^a-z0-9]+", "-", (rel + "-" + cmd[-1]).lower()).strip("-") + ".log"
+        os.makedirs(os.path.join(ROOT, "site", "evidence"), exist_ok=True)
+        open(os.path.join(ROOT, "site", "evidence", log), "w").write(f"$ (cd {rel} && {' '.join(cmd)})\n# exit {p.returncode}\n" + out)
         runs.append({"kind": kind, "cwd": rel, "cmd": " ".join(os.path.basename(x) if x == sys.executable else x for x in cmd),
                      "last_line": last_line(out) if kind != "tests" else re.search(r"Ran \d+ tests? in [\d.]+s", out).group(0),
-                     "passed": c[0], "of": c[1], "exit": p.returncode})
-    ev = {"commit": commit, "date": datetime.date.today().isoformat(),
+                     "passed": c[0], "of": c[1], "exit": p.returncode, "log": "site/evidence/" + log})
+    tools = {"node": subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip(),
+             "python": sys.version.split()[0],
+             "chromium": subprocess.run(["node", "-e", "require('playwright').chromium.launch().then(async b=>{console.log(b.version());await b.close()})"],
+                                        capture_output=True, text=True).stdout.strip()}
+    ev = {"commit": commit, "date": datetime.date.today().isoformat(), "tools": tools,
           "figures": [{"value": tot["checks"][0], "label": "browser and engine checks, each with a known-bad case"},
-                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks caught by the tests"},
-                      {"value": tot["tests"][0], "label": "kernel, BI export and page-builder tests"},
+                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, each caught by a test"},
+                      {"value": tot["tests"][0], "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"},
                       {"value": FACTS["desktop_runs"]["value"], "label": FACTS["desktop_runs"]["label"]}],
           "facts": FACTS, "not_yet": NOT_YET, "runs": runs}
     json.dump(ev, open(os.path.join(ROOT, "site", "evidence.json"), "w"), indent=1)

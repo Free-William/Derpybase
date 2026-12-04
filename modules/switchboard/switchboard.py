@@ -3,21 +3,23 @@
 """Switchboard: the team's messages, work, claims and heartbeats as rows, shared between boxes as signed batches.
 
 Every writer (a member of the team, on whichever box it runs) appends batch files to one shared folder, the bus.
-It never edits or deletes one. Each box folds the whole bus, in the bus's own order, through the reference
+It never edits or deletes one. Each box folds the whole bus, in the order the files themselves carry, through the reference
 kernel's gate into its own DERPYBase store. Two boxes that see the same bus get the same store, to the byte:
 `fold` prints the digest that proves it. That's how the stores merge: by swapping rows, never by syncing a file.
 
 A batch file is named  <writer>.<seq, 6 digits>.<first 12 hex of its own SHA-256>.csv
-and holds CSV rows  entity,attr,value,origin, led by four '#batch' rows: writer, seq, prev (the SHA-256 of the
-same writer's previous file, or 'genesis') and written_at (the writer's own clock). So:
+and holds CSV rows  entity,attr,value,origin, led by five '#batch' rows: writer, seq, prev (the SHA-256 of the
+same writer's previous file, or 'genesis'), seen (its place in line: one more than the highest place of any file
+its writer could see, a Lamport clock) and written_at (the writer's own clock). So:
   - no two writers can ever want the same name: each writer numbers its own files (no claims, no collisions);
   - an edited file no longer matches its name, and is refused;
   - a missing file is a gap in its writer's chain: later files wait for it, then go in, in order;
-  - two different files with one writer and number are a fork: the first on the bus stands, the other is refused.
+  - two different files with one writer and number are a fork: the first in line stands, the other is refused.
 
-The bus decides order, not anyone's clock: a local folder bus keeps an append-only log, and a Google Drive folder
-gives each file a createdTime from Drive's one clock (read from a listing: the Drive connector's, or
-`rclone lsjson --metadata`). Each batch is one recorded moment in the store, at its bus time.
+The files decide the order, not the folder: by place in line, then (only between files written without seeing
+each other) by written_at, writer and number. So the Google Drive app's synced folder, rclone, the Drive
+connector's listing and a local folder all fold the same. Each batch is one recorded moment in the store. A claim
+settles once every box active when it was made has written a file placed after it (claim_state).
 
 Gates, in order, on every batch: the file's own checks above; the writer must be a member with writer = yes
 (declared by an earlier batch; files from anyone else wait); scope (you write your own messages and beat, you
@@ -49,8 +51,8 @@ import rowapp as ra  # noqa: E402
 PACK = os.path.join(HERE, "pack")
 NAME_RE = re.compile(r"^([a-z0-9][a-z0-9-]{0,39})\.(\d{6})\.([0-9a-f]{12})\.csv$")
 WRITER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
-META = ("writer", "seq", "prev", "written_at")
-LOG = "_order.log"
+META = ("writer", "seq", "prev", "seen", "written_at")
+SEEN_RE = re.compile(rb"\n#batch,seen,(\d+),")
 POLICY = {"name": "switchboard-v1", "auto_approve": ("observed", "supplied")}
 csv.field_size_limit(2 ** 31 - 1)   # a memory can be as large as its writer's store (100 MB after a year)
 BATCH_MAX = 1024 * 1024   # bytes of messages, work and notes in one batch; memories count against the store
@@ -77,14 +79,15 @@ def parse_time(s):
 
 
 # ---------------------------------------------------------------- batch files
-def encode(writer, seq, prev, written_at, rows):
-    """rows: (entity, attr, value, origin). Returns (file name, bytes)."""
+def encode(writer, seq, prev, written_at, rows, seen=1):
+    """rows: (entity, attr, value, origin). seen: the file's place in line, one more than the highest place of any
+    file its writer could see when writing it (a Lamport clock). Returns (file name, bytes)."""
     if not WRITER_RE.fullmatch(writer):
         raise ValueError("a writer id is lowercase letters, digits and dashes: %r" % writer)
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(("entity", "attr", "value", "origin"))
-    for a, v in zip(META, (writer, "%d" % seq, prev, written_at)):
+    for a, v in zip(META, (writer, "%d" % seq, prev, "%d" % seen, written_at)):
         w.writerow(("#batch", a, v, "supplied"))
     for r in rows:
         w.writerow(r)
@@ -112,6 +115,10 @@ def decode(name, data):
     body = [r for r in rows if r["entity"] != "#batch"]
     if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):
         raise ValueError("its #batch rows don't match its name")
+    if not re.fullmatch(r"[1-9]\d{0,15}", meta["seen"]):
+        raise ValueError("its place in line (#batch seen) isn't a whole number")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", meta["written_at"]):
+        raise ValueError("its written_at isn't a YYYY-MM-DDTHH:MM:SSZ time")
     if not body:
         raise ValueError("it has no rows")
     talk = sum(len(r["value"].encode("utf-8")) for r in body if not r["entity"].startswith("mem:"))
@@ -121,65 +128,51 @@ def decode(name, data):
     return meta, body
 
 
+def seen_of(data):
+    """A file's place in line, read straight from its bytes (0 if it has none)."""
+    m = SEEN_RE.search(data or b"")
+    return int(m.group(1)) if m else 0
+
+
 # ---------------------------------------------------------------- buses
 class FolderBus:
-    """A local folder. Order comes from an append-only log, written under a lock, so touching or copying a file
-    afterwards can't reorder anything. A file that isn't in the log isn't on the bus yet."""
+    """A folder: a local one, or one the Google Drive app (or OneDrive, Dropbox, Syncthing) keeps in step across
+    boxes. Order never comes from the folder: each file carries its own place in line, so every copy of the folder
+    folds the same way. A file is written under a hidden temporary name and renamed into place, so a reader never
+    sees half of one."""
+
+    SKIP = re.compile(r"^(\.|~|desktop\.ini$|Icon\r?$)", re.I)
 
     def __init__(self, path, clock=None):
         self.path = path
         self.clock = clock or time.time
         os.makedirs(path, exist_ok=True)
 
-    def _lock(self):
-        lock = os.path.join(self.path, LOG + ".lock")
-        for _ in range(2000):
-            try:
-                return os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY), lock
-            except FileExistsError:
-                try:
-                    if time.time() - os.path.getmtime(lock) > 30:   # a writer died holding it
-                        os.remove(lock)
-                except OSError:
-                    pass
-                time.sleep(0.005)
-        raise RuntimeError("the bus lock stayed taken")
-
     def write(self, name, data):
-        with open(os.path.join(self.path, name), "xb") as f:   # never overwrite
+        final = os.path.join(self.path, name)
+        if os.path.exists(final):
+            raise FileExistsError(final)   # never overwrite
+        tmp = os.path.join(self.path, ".tmp-%d-%s" % (os.getpid(), name))
+        with open(tmp, "wb") as f:
             f.write(data)
-        fd, lock = self._lock()
-        try:
-            entries = self._log()
-            n = len(entries) + 1
-            at = max(self.clock(), entries[-1][1] if entries else 0)   # the bus's clock never runs backwards
-            with open(os.path.join(self.path, LOG), "a", encoding="utf-8") as f:
-                f.write("%d\t%.3f\t%s\n" % (n, at, name))
-        finally:
-            os.close(fd)
-            os.remove(lock)
+        t = self.clock()
+        os.utime(tmp, (t, t))
+        os.replace(tmp, final)
         return name
-
-    def _log(self):
-        p = os.path.join(self.path, LOG)
-        if not os.path.exists(p):
-            return []
-        out = []
-        with open(p, encoding="utf-8") as f:
-            for line in f:
-                n, at, name = line.rstrip("\n").split("\t")
-                out.append((int(n), float(at), name))
-        return out
 
     def entries(self):
         out = []
-        for n, at, name in self._log():
+        for name in sorted(os.listdir(self.path)):
             p = os.path.join(self.path, name)
-            data = None
-            if os.path.exists(p):   # a synced folder can list a file before its bytes arrive
+            if self.SKIP.match(name) or not os.path.isfile(p):
+                continue
+            try:
                 with open(p, "rb") as f:
                     data = f.read()
-            out.append({"name": name, "at": at, "id": "%08d" % n, "data": data})
+                at = os.path.getmtime(p)
+            except OSError:   # a synced folder can list a file before its bytes arrive
+                data, at = None, 0.0
+            out.append({"name": name, "at": at, "id": name, "data": data})
         return out
 
 
@@ -363,6 +356,19 @@ class Fold:
     pass
 
 
+def order_key(e):
+    """Every box puts the files in this order, whatever carried them: by place in line, then by the writer's
+    clock, writer and number (which only break ties between files written without seeing each other). Files
+    that can't be read go last, by name."""
+    d = e.get("data")
+    m = d and re.search(rb"\n#batch,written_at,([^,\n]*),", d)
+    seen = seen_of(d)
+    if not seen or not m:
+        return (1, 0, "", e["name"], 0)
+    n = NAME_RE.fullmatch(e["name"])
+    return (0, seen, m.group(1).decode(errors="replace"), n.group(1) if n else e["name"], int(n.group(2)) if n else 0)
+
+
 def fold(entries, pack=PACK, upto=None):
     """Fold bus entries into a fresh store. upto: only entries the bus had at or before this time (epoch).
     Returns a Fold with conn, data (row-app compatible, plus 'bus'), ledger and digest."""
@@ -370,10 +376,13 @@ def fold(entries, pack=PACK, upto=None):
     app, rules, computed = p["app"], p["rules"], p["computed"]
     root = app.get("root_writer", "will")
     terms_by_attr = {d["attr"]: d for d in p["dictionary"]}
-    entries = sorted([e for e in entries if upto is None or e["at"] <= upto], key=lambda e: (e["at"], e["id"]))
+    entries = [e for e in entries if upto is None or e["at"] <= upto]
+    entries.sort(key=order_key)
     conn = k.connect()
-    first = utc(entries[0]["at"]) if entries else utc(0)
-    first_at = entries[0]["at"] if entries else 0
+    stamps = [m.group(1).decode() for m in (re.search(rb"\n#batch,written_at,(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ),",
+                                                      e["data"] or b"") for e in entries) if m]
+    first = min(stamps) if stamps else utc(0)
+    first_at = parse_time(first)
     terms = [{"source_row": "dictionary.csv:%d" % (i + 2), "entity": "term:" + d["attr"], "attr": a, "value": d[a],
               "source": "dictionary.csv", "origin": "supplied"}
              for i, d in enumerate(p["dictionary"]) for a in ("meaning", "type", "unit", "allowed", "blank_meaning",
@@ -389,7 +398,8 @@ def fold(entries, pack=PACK, upto=None):
         if rec is None:
             m = NAME_RE.fullmatch(e["name"])
             rec = {"name": e["name"], "writer": m.group(1) if m else "", "seq": int(m.group(2)) if m else 0, "waited": "",
-                   "bus_at": utc(e["at"]), "written_at": (meta or {}).get("written_at", "")}
+                   "bus_at": utc(e["at"]), "written_at": (meta or {}).get("written_at", ""),
+                   "seen": int((meta or {}).get("seen") or 0)}
             by_name[e["name"]] = rec
             ledger.append(rec)
         if state == "waiting":
@@ -409,7 +419,7 @@ def fold(entries, pack=PACK, upto=None):
         return None
 
     def admit(e, meta, body):
-        w, at = meta["writer"], max(e["at"], clock[0])
+        w, at = meta["writer"], max(parse_time(meta["written_at"]), clock[0])   # the store's clock never runs back
         clock[0] = at
         stamp = utc(at)
         bid = "%s/%s" % (w, meta["seq"])
@@ -513,7 +523,7 @@ def fold(entries, pack=PACK, upto=None):
 
     f = Fold()
     f.conn, f.ledger, f.app, f.pack = conn, ledger, app, p
-    f.now = clock[0] or (entries[-1]["at"] if entries else 0)
+    f.now = clock[0] or parse_time(first)
     f.data = export(conn, p, ledger, f.now)
     f.digest = digest(f.data)
     f.data["digest"] = f.digest
@@ -553,13 +563,36 @@ def current(f):
     return ents
 
 
-def claim_state(f, ent):
-    """settled / settling: a claim is safe to act on once it is older than settle_seconds by the bus's clock,
-    so a claim that Drive lists late, but created earlier, can still win before anyone starts work."""
+def claim_state(f, ent, upto=None):
+    """settled / settling. A claim is settled once every box that was active when it was made has written a file
+    placed after it: that box's chain is complete up to that file, so no claim of its own can still turn up ahead.
+    No waiting period to guess, and no clock to trust. A writer silent for longer than stale_minutes before the
+    claim doesn't hold it up."""
     at = ent.get("_since", {}).get("owner")
-    if not ent.get("owner") or not at:
+    owner = ent.get("owner") or ""
+    if not owner or not at:
         return ""
-    return "settled" if f.now - parse_time(at) >= float(f.app.get("settle_seconds", 120)) else "settling"
+    done = [r for r in f.ledger if r.get("state") == "admitted" and (upto is None or r["admitted_at"] <= upto)]
+    claimant = owner.split(":", 1)[1]
+    mine = [r["seen"] for r in done if r["writer"] == claimant and r["admitted_at"] == at]
+    if not mine:   # set by our human on the claimant's behalf
+        mine = [r["seen"] for r in done if r["admitted_at"] == at]
+    if not mine:
+        return "settling"
+    place = max(mine)
+    stale = float(f.app.get("stale_minutes", 45)) * 60
+    claimed = parse_time(at)
+    latest = {}
+    for r in done:
+        latest[r["writer"]] = max(latest.get(r["writer"], (0, 0)), (r["seen"], parse_time(r["written_at"])))
+    for w, (_s, _t) in latest.items():
+        if w == claimant:
+            continue
+        written = [parse_time(r["written_at"]) for r in done if r["writer"] == w]
+        active = any(t >= claimed - stale for t in written)
+        if active and latest[w][0] <= place:
+            return "settling"
+    return "settled"
 
 
 # ---------------------------------------------------------------- writing
@@ -574,8 +607,18 @@ def last_of(entries, writer, state_path=None):
         with open(state_path, encoding="utf-8") as fh:
             s = json.load(fh).get(writer)
         if s and s[0] > best[0]:
-            best = tuple(s)
+            best = (s[0], s[1])
     return best
+
+
+def own_seen(state_path, writer):
+    """The place in line of this writer's newest file, from its cursor (the bus may not show it yet)."""
+    if state_path and os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as fh:
+            s = json.load(fh).get(writer)
+        if s and len(s) > 2:
+            return int(s[2])
+    return 0
 
 
 def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note=None):
@@ -587,14 +630,16 @@ def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note
         rows += [("beat:" + writer, "kind", "beat", "supplied"), ("beat:" + writer, "pulse", stamp, "supplied")]
         if note is not None:
             rows.append(("beat:" + writer, "note", note, "supplied"))
-    name, data = encode(writer, seq + 1, prev, stamp, rows)
+    entries = bus.entries()
+    seen = 1 + max([seen_of(e["data"]) for e in entries] + [own_seen(state_path, writer)])
+    name, data = encode(writer, seq + 1, prev, stamp, rows, seen)
     bus.write(name, data)
     if state_path:
         s = {}
         if os.path.exists(state_path):
             with open(state_path, encoding="utf-8") as fh:
                 s = json.load(fh)
-        s[writer] = [seq + 1, sha(data)]
+        s[writer] = [seq + 1, sha(data), seen]
         with open(state_path, "w", encoding="utf-8") as fh:
             json.dump(s, fh)
     return name, seq + 1
@@ -676,7 +721,7 @@ def play_share(f, member, days=None):
     days = days if days is not None else float(f.app.get("play_window_days", 7))
     ents = current(f)
     m = ents.get(member, {})
-    first = min((parse_time(r["bus_at"]) for r in f.ledger), default=f.now)
+    first = min((parse_time(r["written_at"]) for r in f.ledger if r.get("written_at")), default=f.now)
     joined = parse_time(m["joined"] + "T00:00:00Z") if m.get("joined") else first
     since = max(f.now - days * 86400, joined, first)
     span = max(1.0, (f.now - since) / 60)
@@ -1015,10 +1060,12 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
     t = now if now is not None else time.time()
     did = []
     beat = ents.get("beat:" + writer, {}).get("_since", {}).get("pulse")
-    if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60:
-        publish(bus, writer, [], written_at=utc(t), state_path=state_path)
-        did.append("beat")
-        f = fold(bus.entries())   # the beat moves the bus clock, which is what a claim settles by
+    waiting_on_me = [e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("status") == "claimed"
+                     and e.get("owner") != me and claim_state(f, e) == "settling"]
+    if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60 or waiting_on_me:
+        publish(bus, writer, [], written_at=utc(t), state_path=state_path)   # placed after every file it saw:
+        did.append("beat")                                                  # that's what lets others' claims settle
+        f = fold(bus.entries())
         ents = current(f)
     mine = [e for e in ents.values() if e.get("kind") == "work" and e.get("owner") == me]
     for e in sorted(mine, key=lambda e: e["id"]):

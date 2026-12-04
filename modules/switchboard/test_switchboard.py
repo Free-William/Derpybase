@@ -90,12 +90,12 @@ class Chain(unittest.TestCase):
         bus.write(n2, d2)
         f = sb.fold(bus.entries())
         self.assertEqual(ledger(f, n2)["state"], "waiting")
+        self.assertIn("hasn't arrived", ledger(f, n2)["waited"])
         self.assertNotIn("msg:codex/1", sb.current(f))
         c.at(4)
         bus.write(n1, d1)
         f = sb.fold(bus.entries())
         self.assertEqual([ledger(f, n)["state"] for n in (n1, n2)], ["admitted", "admitted"])
-        self.assertIn("hasn't arrived", ledger(f, n2)["waited"])
         self.assertEqual(state(f, "msg:codex/1")["body"], "second")   # applied in the writer's order, not the bus's
 
     def test_a_fork_is_refused_and_the_first_stands(self):
@@ -243,13 +243,38 @@ class Work(unittest.TestCase):
         self.assertNotIn("work:will/99", sb.current(f))
         self.assertTrue(any("starts with its poster's own id" in h["reason"] for h in holds(f, "HOLD-SCOPE")))
 
-    def test_a_claim_settles_by_the_bus_clock(self):
+    def test_a_claim_settles_once_every_active_box_has_written_past_it(self):
         self.claim("codex", self.any, 3)
         f = sb.fold(self.bus.entries())
-        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")   # our human posted at 1, 2
         sb.publish(self.bus, "argon", [], written_at=self.c.at(6))
         f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")
+        sb.publish(self.bus, "will", [], written_at=self.c.at(7))
+        f = sb.fold(self.bus.entries())
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
+
+    def test_a_slow_clock_can_t_jump_the_line(self):
+        self.claim("codex", self.any, 5)
+        self.claim("argon", self.any, 4)   # argon saw codex's claim, but its clock runs two minutes behind
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["owner"], "member:codex")
+
+    def test_a_claim_written_without_seeing_another_can_lose_until_it_settles(self):
+        # two boxes claim with the same view of the bus; codex's copy reaches a reader late. Whichever reader,
+        # once both files are there, the earlier-written claim wins, and neither settled before the other arrived
+        a = self.claim("argon", self.any, 4)
+        late_dir = tempfile.mkdtemp(prefix="sb-late-")
+        shutil.copytree(self.bus.path, late_dir, dirs_exist_ok=True)
+        os.remove(os.path.join(late_dir, a))
+        late = sb.FolderBus(late_dir, clock=self.c)
+        sb.change(late, "codex", self.any, sb.ACTIONS["claim"]("member:codex", None), written_at=self.c.at(3.5))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")
+        both = self.bus.entries() + [e for e in late.entries() if e["name"].startswith("codex.")]
+        f = sb.fold(both)
+        self.assertEqual(state(f, self.any)["owner"], "member:codex")
+        self.assertEqual(sb.fold(list(reversed(both))).digest, f.digest)
 
 
 class Voices(unittest.TestCase):
@@ -524,23 +549,53 @@ class Convergence(unittest.TestCase):
         d = tempfile.mkdtemp(prefix="sb-demo-")
         bus = demo.night(d)
         f1 = sb.fold(bus.entries())
-        listing = [{"name": e["name"], "id": "drive-%s" % e["id"],
-                    "createdTime": sb.utc(e["at"]).replace("Z", ".%03dZ" % (int(e["id"]) % 1000))}
-                   for e in bus.entries()]
+        es = bus.entries()
+        random.Random(3).shuffle(es)   # Drive's own times say nothing about the order: any listing folds the same
+        listing = [{"name": e["name"], "id": "drive-%d" % i,
+                    "createdTime": sb.utc(T0 + 60 * i).replace("Z", ".%03dZ" % (i % 1000))}
+                   for i, e in enumerate(es)]
         rclone = [{"Name": x["name"], "ID": x["id"], "Metadata": {"btime": x["createdTime"]}} for x in listing]
         for i, lst in enumerate((listing, rclone)):
             p = os.path.join(d, "listing-%d.json" % i)
             with open(p, "w") as fh:
                 json.dump(lst, fh)
             f2 = sb.fold(sb.ListingBus(p, d).entries())
-            self.assertEqual(f1.data["store"], f2.data["store"])
-            self.assertEqual(f1.data["holds"], f2.data["holds"])
+            self.assertEqual(f1.digest, f2.digest)
+
+    def test_a_drive_app_folder_folds_the_same_whatever_its_dates_say(self):
+        d = tempfile.mkdtemp(prefix="sb-demo-")
+        f1 = sb.fold(demo.night(d).entries())
+        copy = tempfile.mkdtemp(prefix="sb-drive-")
+        names = sorted(n for n in os.listdir(d) if n.endswith(".csv"))
+        for i, n in enumerate(reversed(names)):   # the Drive app gives files whatever dates it likes
+            shutil.copy(os.path.join(d, n), copy)
+            os.utime(os.path.join(copy, n), (T0 + i, T0 + i))
+        for junk in ("desktop.ini", ".tmp-99-codex.000009.x.csv", "~$lock"):
+            open(os.path.join(copy, junk), "w").write("not a batch")
+        os.makedirs(os.path.join(copy, ".tmp.drivedownload"))
+        f2 = sb.fold(sb.FolderBus(copy).entries())
+        self.assertEqual(f1.digest, f2.digest)
+
+    def test_a_file_s_place_in_line_is_checked(self):
+        for seen, at in (("0", "2026-12-04T03:00:00Z"), ("x", "2026-12-04T03:00:00Z"), ("1", "yesterday")):
+            name, data = sb.encode("codex", 1, "genesis", at, [("msg:codex/1", "body", "hi", "supplied")])
+            data = data.replace(b"#batch,seen,1,", b"#batch,seen,%s," % seen.encode())
+            name = "codex.000001.%s.csv" % sb.sha(data)[:12]
+            with self.assertRaises(ValueError):
+                sb.decode(name, data)
+
+    def test_each_file_is_placed_after_everything_its_writer_saw(self):
+        bus, c = new_bus()
+        sb.say(bus, "codex", "one", written_at=c.at(1))
+        sb.say(bus, "argon", "two", written_at=c.at(2))
+        sb.say(bus, "codex", "three", written_at=c.at(3))
+        self.assertEqual([sb.seen_of(e["data"]) for e in sorted(bus.entries(), key=lambda e: e["at"])], [1, 2, 3, 4])
 
     def test_a_lagging_box_catches_up_to_the_same_digest(self):
         bus, c = new_bus()
         for i in range(10):
             sb.say(bus, ["codex", "argon"][i % 2], "m%d" % i, community="community:green", written_at=c.at(1 + i))
-        entries = bus.entries()
+        entries = sorted(bus.entries(), key=lambda e: e["at"])
         behind = sb.fold(entries[:-3])
         caught = sb.fold(entries)
         self.assertNotEqual(behind.digest, caught.digest)
@@ -552,14 +607,14 @@ class Convergence(unittest.TestCase):
         bus, c = new_bus()
         sb.say(bus, "codex", "one", community="community:green", written_at=c.at(1))
         sb.say(bus, "codex", "two", community="community:green", written_at=c.at(2))
-        es = bus.entries()
+        es = sorted(bus.entries(), key=lambda e: e["at"])
         for e in es[:-2] + es[-1:]:
             shutil.copy(os.path.join(bus.path, e["name"]), d)
         p = os.path.join(d, "l.json")
         with open(p, "w") as fh:
             json.dump([{"name": e["name"], "id": e["id"], "createdTime": sb.utc(e["at"])} for e in es], fh)
         f = sb.fold(sb.ListingBus(p, d).entries())
-        self.assertEqual([r["state"] for r in f.ledger[-2:]], ["listed", "waiting"])
+        self.assertEqual(sorted(r["state"] for r in f.ledger[-2:]), ["listed", "waiting"])
 
 
 class Loop(unittest.TestCase):
@@ -568,25 +623,33 @@ class Loop(unittest.TestCase):
         w = sb.post_work(bus, "will", "Run it", "box:beast", written_at=c.at(1))
         sb.change(bus, "beast-claude", w, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=c.at(2))
         r = sb.tick(bus, "beast-claude", now=c.t + 30)
-        self.assertEqual(r["did"], [])
+        self.assertEqual(r["did"], [])   # our human was active and hasn't written past the claim yet
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "claimed")
-        c.at(20)
+        sb.publish(bus, "steward", [], written_at=c.at(1.5))   # the steward beat a moment before the claim
+        c.at(3)
+        r = sb.tick(bus, "steward", now=c.t)
+        self.assertEqual(r["did"], ["beat"])   # another box beats at once, so the claim can settle
+        sb.say(bus, "will", "go on then", written_at=c.at(4))
+        c.at(5)
         r = sb.tick(bus, "beast-claude", now=c.t)
-        self.assertIn("beat", r["did"])
+        self.assertNotIn("beat", r["did"])
         self.assertIn("started " + w, r["did"])
         self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "running")
 
 
 class Demo(unittest.TestCase):
     def test_the_demo_night_is_the_same_every_time(self):
-        f1 = sb.fold(demo.night(tempfile.mkdtemp()).entries())
+        night = demo.night(tempfile.mkdtemp())
+        f1 = sb.fold(night.entries())
         f2 = sb.fold(demo.night(tempfile.mkdtemp()).entries())
         self.assertEqual(f1.digest, f2.digest)
         codes = {h["code"] for h in f1.data["holds"]}
         self.assertEqual(codes, {"HOLD-SCOPE", "HOLD-TRANSITION"})
         states = [r["state"] for r in f1.ledger]
         self.assertEqual(states.count("refused"), 1)
-        self.assertTrue(any(r["waited"] for r in f1.ledger))
+        self.assertFalse([r for r in f1.ledger if "couldn't admit" in r["why"]])   # no error hidden as a refusal
+        between = sb.fold(night.entries(), upto=demo.START + 184 * 60)   # beast-claude's second file, before its first
+        self.assertTrue(any(r["state"] == "waiting" and r["writer"] == "beast-claude" for r in between.ledger))
 
     def test_the_page_draws_without_errors(self):
         out = tempfile.mkdtemp(prefix="sb-page-")

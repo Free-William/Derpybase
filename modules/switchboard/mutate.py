@@ -14,9 +14,6 @@ M = [
     (S, '        if meta["prev"] != last[1]:', '        if False:'),
     (S, '        if int(meta["seq"]) != last[0] + 1:', '        if int(meta["seq"]) > last[0] + 1 and False:'),
     (S, '        if seq <= done[0] or any(', '        if False and any('),
-    (S, 'entries = sorted([e for e in entries if upto is None or e["at"] <= upto], key=lambda e: (e["at"], e["id"]))',
-     'entries = sorted([e for e in entries if upto is None or e["at"] <= upto], key=lambda e: e["name"])'),
-    (S, '    w, at = meta["writer"], max(e["at"], clock[0])', '    w, at = meta["writer"], e["at"]'),
     # the writer gate
     (S, 'if w != root and _ents(conn).get("member:" + w, {}).get("writer") != "yes":', 'if False:'),
     # scope
@@ -43,9 +40,7 @@ M = [
     (S, '            return ent.split(":", 1)[1].split("/", 1)[0] in writers and e.get("shared") == "yes"', '            return ent.split(":", 1)[1].split("/", 1)[0] in writers'),
     (S, '                if e.get("mode") == "work":', '                if True:'),
     # claims and the loop
-    (S, '    return "settled" if f.now - parse_time(at) >= float(f.app.get("settle_seconds", 120)) else "settling"', '    return "settled"'),
     (S, '        if e.get("status") == "claimed" and claim_state(f, e) == "settled":', '        if e.get("status") == "claimed":'),
-    (S, '    if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60:', '    if False:'),
     # listings and exports
     (S, '            data = open(p, "rb").read() if os.path.exists(p) else None', '            data = open(p, "rb").read() if os.path.exists(p) else b""'),
     (S, '        if ent in members and r["attr"] == "home" and r["value"] != cid:', '        if False:'),
@@ -55,7 +50,6 @@ M = [
     (S, '            return None if poster == me and (attr != "posted_by" or value == me) else \\', '            return None if True else \\'),
     (S, '            if me in (owner_now, owner_next, poster):', '            if True:'),
     (S, '        if None in r or any(v is None for v in r.values()):\n            raise ValueError("row %d', '        if False:\n            raise ValueError("row %d'),
-    (S, '            if os.path.exists(p):', '            if True:'),
     (S, '            safe_admit(e, meta, body)\n            drain()', '            admit(e, meta, body)\n            drain()'),
     (S, '    if talk > BATCH_MAX:', '    if False:'),
     (S, '    except ValueError:\n        start, joined = base, first', '    except KeyError:\n        start, joined = base, first'),
@@ -65,6 +59,16 @@ M = [
     (S, '        if e and (e.get("writer") == "yes" or e.get("home") != cid):', '        if False:'),
     (S, '    if any(r["attr"] in SELF_LOCAL for r in rows):', '    if False:'),
     (S, '        if r["superseded_at"] is not None or not travels(ent) or attr in SELF_LOCAL:', '        if r["superseded_at"] is not None or not travels(ent):'),
+    # order from the files, and settling
+    (S, "        return (1, 0, \"\", e[\"name\"], 0)\n    n = NAME_RE", "        return (0, 0, \"\", e[\"name\"], 0)\n    n = NAME_RE"),
+    (S, "    return (0, seen, m.group(1).decode(errors=\"replace\"),", "    return (0, 0, m.group(1).decode(errors=\"replace\"),"),
+    (S, "    seen = 1 + max([seen_of(e[\"data\"]) for e in entries] + [own_seen(state_path, writer)])", "    seen = 1"),
+    (S, "    if not re.fullmatch(r\"[1-9]\\d{0,15}\", meta[\"seen\"]):", "    if False:"),
+    (S, "        if active and latest[w][0] <= place:", "        if False:"),
+    (S, "        active = any(t >= claimed - stale for t in written)", "        active = False"),
+    (S, "    if not beat or t - parse_time(beat) >= float(f.app.get(\"beat_minutes\", 15)) * 60 or waiting_on_me:", "    if not beat or t - parse_time(beat) >= float(f.app.get(\"beat_minutes\", 15)) * 60:"),
+    (S, "            if self.SKIP.match(name) or not os.path.isfile(p):", "            if not os.path.isfile(p):"),
+    (S, "        w, at = meta[\"writer\"], max(parse_time(meta[\"written_at\"]), clock[0])", "        w, at = meta[\"writer\"], parse_time(meta[\"written_at\"])"),
     # the rules
     ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
     ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),

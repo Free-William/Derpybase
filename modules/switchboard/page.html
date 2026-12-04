@@ -137,7 +137,7 @@ a{color:var(--accent)}
 const DATA=/*DATA*/null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ms=s=>Date.parse(s);
-const APP=DATA.app,SETTLE=+APP.settle_seconds||120,STALE=(+APP.stale_minutes||45)*60e3,GOAL=+APP.play_goal||.5;
+const APP=DATA.app,STALE=(+APP.stale_minutes||45)*60e3,GOAL=+APP.play_goal||.5;
 const TIMES=[...new Set([...DATA.store.map(r=>r.learned_at),...DATA.holds.map(h=>h.held_at),...DATA.bus.map(b=>b.bus_at)].filter(Boolean))].sort();
 let T=TIMES[TIMES.length-1];
 function stateAt(t){const E={};for(const r of DATA.store){if(r.learned_at>t||(r.superseded_at&&r.superseded_at<=t))continue;const e=E[r.entity]??={id:r.entity,_s:{}};e[r.attr]=r.value??'';e._s[r.attr]=r.learned_at}return E}
@@ -156,6 +156,11 @@ function play(E,w,t){/* play fills idle time: every minute in the window that is
 const holdsAt=t=>DATA.holds.filter(h=>h.held_at<=t);
 const primary=hs=>hs.filter(h=>!/^waits with/.test(h.reason));
 
+// a claim settles once every box active when it was made has written a file placed after it (switchboard.py claim_state)
+function settled(w){const at=w._s.owner,me=w.owner.split(':')[1],done=DATA.bus.filter(b=>b.state=='admitted'&&b.admitted_at<=T);
+ let mine=done.filter(b=>b.writer==me&&b.admitted_at==at);if(!mine.length)mine=done.filter(b=>b.admitted_at==at);if(!mine.length)return false;
+ const place=Math.max(...mine.map(b=>b.seen)),t0=ms(at),by={};for(const b of done)(by[b.writer]=by[b.writer]||[]).push(b);
+ return Object.entries(by).every(([k,bs])=>k==me||!bs.some(b=>ms(b.written_at)>=t0-STALE)||Math.max(...bs.map(b=>b.seen))>place)}
 function chips(E){const bus=DATA.bus.filter(b=>b.bus_at<=T),writers=new Set(bus.map(b=>b.writer));
  document.getElementById('chips').innerHTML=[[bus.length,'files on the bus'],[writers.size,'writers'],[kindOf(E,'box').length,'boxes'],[kindOf(E,'community').length,'communities'],[kindOf(E,'message').length,'messages'],[kindOf(E,'work').length,'work items'],[primary(holdsAt(T)).length,'held']].map(([n,l])=>`<span class="chip"><b>${n}</b> ${l}</span>`).join('')}
 
@@ -195,7 +200,7 @@ function bus(E){const items=DATA.bus,writers=[...new Set(items.map(b=>b.writer))
 function board(E){const cols=['open','claimed','running','done','checked','dropped'],work=kindOf(E,'work'),hs=primary(holdsAt(T));
  document.getElementById('board').innerHTML=cols.map(c=>{const ws=work.filter(w=>w.status==c||(c=='running'&&w.status=='blocked'));if(c=='dropped'&&!ws.length)return'';
   return `<div class="col"><h4>${c} · ${ws.length}</h4>${ws.map(w=>{const bounce=hs.filter(h=>h.entity==w.id&&(h.attr=='owner'||h.attr=='status'));
-   const claim=w.owner?(ms(T)-ms(w._s.owner)>=SETTLE*1e3?'':'<span class="tag" style="--c:var(--warn)">settling</span>'):'';
+   const claim=w.owner&&!settled(w)?'<span class="tag" style="--c:var(--warn)">settling</span>':'';
    const cross=w.checker?(E[w.checker]?.family!=E[w.owner]?.family?'<span class="tag" style="--c:var(--ok)">checked across families</span>':'<span class="tag" style="--c:var(--warn)">same family</span>'):'';
    return `<div class="card w ${w.mode=='play'?'play':''}" style="--c:${w.mode=='play'?'#7c3aed':col(E,w.community)}"><div class="ti">${esc(w.title)}</div><div class="row">${w.mode=='play'?'<span class="tag" style="--c:#7c3aed">play</span>':''}<span class="tag">${esc(w.needs_box=='any'?'any box':nm(E,w.needs_box))}</span>${w.owner?`<span class="tag" style="--c:${famC[E[w.owner]?.family]}">${esc(short(E,w.owner))}</span>`:''}${claim}${w.checker?`<span class="tag" style="--c:${famC[E[w.checker]?.family]}">✓ ${esc(short(E,w.checker))}</span>`:''}${cross}${w.status=='blocked'?'<span class="tag" style="--c:var(--bad)">blocked</span>':''}</div>${w.result?`<div class="res">${esc(w.result)}${w.receipt?` <span class="code" style="color:var(--sub)">${esc(w.receipt)}</span>`:''}</div>`:''}${w.verdict=='disagrees'?`<div class="res" style="color:var(--warn)">Checker disagrees: back to running</div>`:''}${w.release_note&&w.status=='open'||w.release_note&&w._s.release_note?`<div class="res">Released: ${esc(w.release_note)}</div>`:''}${bounce.map(h=>`<div class="bounce">Held: ${esc(h.batch.split('/')[0])}'s ${esc(h.attr=='owner'&&h.value===''?'release':h.attr=='owner'?'claim':'change')}. ${esc(h.reason)}</div>`).join('')}</div>`}).join('')||'<div class="sub">none</div>'}</div>`}).join('')}
 

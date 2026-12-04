@@ -120,21 +120,23 @@ def night(path):
     sb.say(bus, "cloud", "The replay does show the first frame on a cold start; it's skipped only after a reload. "
            "Back to you.", community="community:lantern", about=review, written_at=at(151))
 
-    # Drive lists a file late: beast-claude's next two files arrive out of order, and wait for each other
+    # sync is late: beast-claude's second file reaches the bus before its first. A box that folds in between
+    # sees the second wait for the first; once both are there, they go in in the writer's order
     seq, prev = sb.last_of(bus.entries(), "beast-claude")
+    place = 1 + max(sb.seen_of(e["data"]) for e in bus.entries())
     n1, d1 = sb.encode("beast-claude", seq + 1, prev, at(180), [
         ("msg:beast-claude/%d" % (seq + 1), "kind", "message", "supplied"),
         ("msg:beast-claude/%d" % (seq + 1), "author", "member:beast-claude", "supplied"),
         ("msg:beast-claude/%d" % (seq + 1), "community", "community:lantern", "supplied"),
         ("msg:beast-claude/%d" % (seq + 1), "body", "Label sweep done on the bus folder: 0 crooked names.", "supplied"),
-        ("beat:beast-claude", "pulse", at(180), "supplied")])
+        ("beat:beast-claude", "pulse", at(180), "supplied")], place)
     n2, d2 = sb.encode("beast-claude", seq + 2, sb.sha(d1), at(181), [
         ("msg:beast-claude/%d" % (seq + 2), "kind", "message", "supplied"),
         ("msg:beast-claude/%d" % (seq + 2), "author", "member:beast-claude", "supplied"),
         ("msg:beast-claude/%d" % (seq + 2), "community", "community:green", "supplied"),
         ("msg:beast-claude/%d" % (seq + 2), "body", "Going to play with the residents' riddle night now.",
          "supplied"),
-        ("beat:beast-claude", "pulse", at(181), "supplied")])
+        ("beat:beast-claude", "pulse", at(181), "supplied")], place + 1)
     at(182)
     bus.write(n2, d2)
     at(186)

@@ -315,7 +315,7 @@
         G.cells.forEach(x => { if (!hasVal(x.st[m])) return; const key = scope === 'x' ? String(x.kv[along]) : '*'; tot[key] = (tot[key] || 0) + x.v[m]; });
         const anyPartial = {}; G.cells.forEach(x => { if (x.st[m] === 'partial') anyPartial[scope === 'x' ? String(x.kv[along]) : '*'] = true; });
         G.cells.forEach(x => { if (!hasVal(x.st[m])) return; const key = scope === 'x' ? String(x.kv[along]) : '*'; x.v[m] = tot[key] ? x.v[m] / tot[key] : null; if (x.v[m] == null) x.st[m] = 'none'; else if (anyPartial[key] && x.st[m] !== 'partial') { x.st[m] = 'partial'; x.note = 'a share of a partial total'; } });
-        Object.assign(f, {name: `${orig.name} · % of total${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => (100 * v).toFixed(1) + '%', additive: true, ratio: false, unit: '%', derived: op});
+        Object.assign(f, {name: `${orig.name} · % of total${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => (100 * v).toFixed(1) + '%', additive: true, ratio: false, unit: '%', exp: {mul: 100, dp: 2, unit: 'percent'}, derived: op});
       } else if (op === 'running' || op === 'pop' || op === 'pop_pct') {
         const groups = {};
         G.cells.forEach(x => { (groups[groupKey(x, along)] = groups[groupKey(x, along)] || {})[String(x.kv[along])] = x; });
@@ -347,7 +347,7 @@
         });
         if (op === 'running') Object.assign(f, {name: `${orig.name} · running total`, derived: op, cumulative: true});
         if (op === 'pop') Object.assign(f, {name: `${orig.name} · change vs previous ${nameOf(F, along).toLowerCase()}`, derived: op, additive: false, signed: true});
-        if (op === 'pop_pct') Object.assign(f, {name: `${orig.name} · % change vs previous ${nameOf(F, along).toLowerCase()}`, fmt: v => (v >= 0 ? '+' : '') + (100 * v).toFixed(1) + '%', derived: op, additive: false, ratio: false, signed: true, unit: '%'});
+        if (op === 'pop_pct') Object.assign(f, {name: `${orig.name} · % change vs previous ${nameOf(F, along).toLowerCase()}`, fmt: v => (v >= 0 ? '+' : '') + (100 * v).toFixed(1) + '%', derived: op, additive: false, ratio: false, signed: true, unit: '%', exp: {mul: 100, dp: 2, unit: 'percent'}});
       } else if (op === 'ytd' || op === 'rolling3' || op === 'rolling12' || op === 'sply') {
         const N = op === 'rolling3' ? 3 : 12, groups = {};
         G.cells.forEach(x => { (groups[groupKey(x, along)] = groups[groupKey(x, along)] || {})[String(x.kv[along])] = x; });
@@ -383,7 +383,7 @@
         const scope = R.color && along ? 'x' : 'all', groups = {};
         G.cells.forEach(x => { if (hasVal(x.st[m])) (groups[scope === 'x' ? String(x.kv[along]) : '*'] = groups[scope === 'x' ? String(x.kv[along]) : '*'] || []).push(x); });
         Object.values(groups).forEach(g => { g.sort((a, b) => b.base[m] - a.base[m]); let rank = 0, last = null; g.forEach((x, i) => { if (x.base[m] !== last) rank = i + 1; last = x.base[m]; x.v[m] = rank; }); });
-        Object.assign(f, {name: `${orig.name} · rank${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => '#' + v, additive: false, ratio: false, derived: op, rank: true});
+        Object.assign(f, {name: `${orig.name} · rank${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => '#' + v, additive: false, ratio: false, derived: op, rank: true, exp: {dp: 0, unit: 'rank'}});
       }
     }
     G.calcApplied = op;
@@ -467,10 +467,13 @@
     out.held = src.reduce((a, c) => a + (+c.held[m] || 0), 0); out.inc = src.some(c => incOf(F, c));
     const partial = out.held > 0 || src.some(c => c.st[m] === 'partial');
     if (f.ratio) {
-      let A = null, B = null;
+      // a denominator shared by several cells (parts[4], its group key: an all-member denominator not split by a
+      // dimension it doesn't carry) is counted once per group, so the total is the overall ratio, not N times it
+      let A = null, B = null; const denSeen = new Set();
       for (const c of src) { const p = c.parts && c.parts[m];
         if (!p) { if (hasVal(c.st[m])) return no(`${nameOf(F, m)} is a ratio of sums, and a cell in this total carries no numerator and denominator; a ratio total is never a sum or an average of ratios`); continue; }
-        if (p[0] != null) A = (A || 0) + p[0]; if (p[1] != null) B = (B || 0) + p[1]; }
+        if (p[0] != null) A = (A || 0) + p[0];
+        if (p[1] != null && !(p[4] != null && denSeen.has(p[4]))) { if (p[4] != null) denSeen.add(p[4]); B = (B || 0) + p[1]; } }
       if (A == null || !B) return out;
       let k = f.scale; if (k == null) { const c = src.find(x => hasVal(x.st[m]) && x.parts[m] && x.parts[m][0] && x.parts[m][1]); k = c ? c.v[m] * c.parts[m][1] / c.parts[m][0] : 1; }
       return Object.assign(out, {v: k * A / B, parts: [A, B], st: partial ? 'partial' : 'ok'});
@@ -577,6 +580,9 @@
     const i = ctx.marks.push(mk) - 1;
     return ` data-dv="${i}" role="graphics-symbol" aria-label="${esc(mk.aria || mk.lines.join(', '))}"${mk.cf ? ` data-cfd="${esc(mk.cf[0])}" data-cfv="${esc(mk.cf[1])}"` : ''}${ctx.anim ? ` class="dv-in ${mk.cls || ''}" style="--d:${Math.round(mk.delay || 0)}ms"` : mk.cls ? ` class="${mk.cls}"` : ''}`;
   }
+  // a ratio's numerator or denominator in words and display units ("Paid amount (settled) $18,570"), never raw storage units
+  const partTxt = (F, m, i, v) => { const p = (fld(F, m).partsOf || [])[i]; if (v == null) return (p ? p.name + ' ' : '') + 'none'; return p ? `${p.name} ${p.fmt ? p.fmt(v) : expV(p.exp, v)}` : String(+(+v).toFixed(2)); };
+  DV.partTxt = partTxt;
   function stateLine(F, m, c) {
     const st = c.st[m], out = [];
     if (st === 'partial') out.push(`⏸ partial: ${c.held[m] ? c.held[m] + ' held chain(s) not counted' : 'held chains not counted'}`);
@@ -587,7 +593,7 @@
     if (st === 'suppressed') out.push(c.sup === 'complementary' ? 'suppressed to protect a smaller area: with it shown, a hidden cell could be worked out from the total (complementary suppression)' : `suppressed: fewer than ${c.supK || DV.SUPPRESS_K} members, so the value is not shown (small-cell rule)`);
     if (c.note && st !== 'none') out.push(c.note);
     if (c.note && st === 'none' && c.note !== 'no eligible result') out.push(c.note);
-    const p = c.parts && c.parts[m]; if (p && p[0] != null) out.push(`= ${p[2] || ''}${p[0]} ÷ ${p[3] || ''}${p[1]}, each summed first`);
+    const p = c.parts && c.parts[m]; if (p && p[0] != null) out.push(`= ${p[2] || partTxt(F, m, 0, p[0])} ÷ ${p[3] || partTxt(F, m, 1, p[1])}, each summed first`);
     return out;
   }
 
@@ -991,7 +997,7 @@
         if (g.absent) lines.push('no eligible result (not a zero): no fact has this combination');
         if (st === 'partial') lines.push(`⏸ partial: ${g.held ? g.held + ' held chain(s) not counted' : 'held chains not counted'}`);
         if (st === 'unknown') lines.push(g.why);
-        if (hasVal(st) && g.parts) lines.push(`= ${g.parts[0]} ÷ ${g.parts[1]}: numerators and denominators summed first, then divided`);
+        if (hasVal(st) && g.parts) lines.push(`= ${partTxt(F, m, 0, g.parts[0])} ÷ ${partTxt(F, m, 1, g.parts[1])}: numerators and denominators summed first, then divided`);
         else if (hasVal(st) && tot) lines.push('sum of the cells that have a value');
       }
       if (g.inc) lines.push('includes an incomplete period');
@@ -1071,7 +1077,7 @@
     const sx = box.x + mw + 20, sw = side; let y = box.y + 14;
     const tot = aggregate(F, F.cells, [d], m);
     g += T(sx, y, 'All areas', {c: 'dv-t dv-axname'}); y += 22;
-    if (hasVal(tot.st)) { g += `<text x="${r1(sx)}" y="${r1(y)}" class="dv-t" style="font-size:20px;font-weight:700;fill:#1c1c21"${markAttrs(ctx, {lines: [`All areas · ${nameOf(F, m)}: ${fmtOf(F, m, tot.v)}`, tot.parts ? `= ${tot.parts[0]} ÷ ${tot.parts[1]}: numerators and denominators summed first, then divided` : 'sum of the areas with a value', ...(tot.st === 'partial' ? [`⏸ partial: ${tot.held} held chain(s) not counted`] : []), ...(F.suppression && F.suppression.primary ? ['includes the suppressed areas, which are protected by complementary suppression'] : [])], k: null, m, cls: 'dv-tot'})}>${esc(fmtOf(F, m, tot.v))}</text>`; if (tot.st === 'partial') g += badge(sx + 8 + 11 * fmtOf(F, m, tot.v).length, y - 7); y += 16; }
+    if (hasVal(tot.st)) { g += `<text x="${r1(sx)}" y="${r1(y)}" class="dv-t" style="font-size:20px;font-weight:700;fill:#1c1c21"${markAttrs(ctx, {lines: [`All areas · ${nameOf(F, m)}: ${fmtOf(F, m, tot.v)}`, tot.parts ? `= ${partTxt(F, m, 0, tot.parts[0])} ÷ ${partTxt(F, m, 1, tot.parts[1])}: numerators and denominators summed first, then divided` : 'sum of the areas with a value', ...(tot.st === 'partial' ? [`⏸ partial: ${tot.held} held chain(s) not counted`] : []), ...(F.suppression && F.suppression.primary ? ['includes the suppressed areas, which are protected by complementary suppression'] : [])], k: null, m, cls: 'dv-tot'})}>${esc(fmtOf(F, m, tot.v))}</text>`; if (tot.st === 'partial') g += badge(sx + 8 + 11 * fmtOf(F, m, tot.v).length, y - 7); y += 16; }
     else { g += T(sx, y, tot.st === 'refused' ? 'withheld' : DV.STATES[tot.st] || tot.st, {c: 'dv-t', fs: 14, w: 600, fill: '#6a6458'}); y += 15; wrap((tot.why || '').replace(/^withheld: /, ''), 40).forEach(l => { g += T(sx, y, l, {c: 'dv-t dv-note'}); y += 12; }); }
     g += T(sx, y, nameOf(F, m), {c: 'dv-t dv-ax'}); y += 24;
     if (off.length) {
@@ -1250,11 +1256,27 @@
 
   // ------------------------------------------------------------------ exports
   const csvQ = s => { if (typeof s !== 'number') { s = String(s ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; } else s = String(s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  // Values leave in display units, never storage units: a field may declare exp = {div, mul, dp, unit} (money stored
+  // in cents carries div:100, dp:2, unit:'USD'), and a ratio declares partsOf = [{name, exp}, {name, exp}] for its
+  // numerator and denominator. Dimension members leave as their display names (field.label), with a code column
+  // beside them when a name differs from its code.
+  const expV = (e, v) => { if (v == null || v === '' || Number.isNaN(+v)) return ''; e = e || {}; const x = +v * (e.mul || 1) / (e.div || 1); return e.dp == null ? +x.toFixed(6) : x.toFixed(e.dp); };
+  const expH = (name, e) => name + (e && e.unit ? ', ' + e.unit : '');
+  DV.expValue = (F, m, v) => expV(fld(F, m).exp, v);
   DV.csv = function (F, R, meta = {}) {
     const ms = (R && R.y) || F.meas;
-    const head = [...F.dims.map(d => nameOf(F, d)), ...ms.flatMap(m => [nameOf(F, m), nameOf(F, m) + ' state', nameOf(F, m) + ' held chains', ...(F.cells.some(c => c.parts[m]) ? [nameOf(F, m) + ' numerator', nameOf(F, m) + ' denominator'] : [])]), 'Period complete'];
+    const labOf = (d, v) => { const f = fld(F, d); return meta.lab ? meta.lab(d, v) : f.label ? f.label(v) : v; };
+    const coded = F.dims.filter(d => F.cells.some(c => String(labOf(d, c.kv[d])) !== String(c.kv[d])));
+    const hasParts = m => !fld(F, m).derived && F.cells.some(c => c.parts[m] && c.parts[m][0] !== undefined);
+    const pOf = (m, i) => (fld(F, m).partsOf || [])[i] || {};
+    const head = [...F.dims.flatMap(d => coded.includes(d) ? [nameOf(F, d), nameOf(F, d) + ' code'] : [nameOf(F, d)]),
+      ...ms.flatMap(m => [expH(nameOf(F, m), fld(F, m).exp), nameOf(F, m) + ' state', nameOf(F, m) + ' held chains',
+        ...(hasParts(m) ? [0, 1].map(i => `${nameOf(F, m)} ${i ? 'denominator' : 'numerator'}${pOf(m, i).name ? ': ' + expH(pOf(m, i).name, pOf(m, i).exp) : ''}`) : [])]), 'Period complete'];
     const lines = [head.map(csvQ).join(',')];
-    F.cells.forEach(c => lines.push([...F.dims.map(d => c.kv[d]), ...ms.flatMap(m => [hasVal(c.st[m]) ? +(+c.v[m]).toFixed(6) : '', c.st[m], c.held[m] || 0, ...(F.cells.some(x => x.parts[m]) ? [c.parts[m] ? c.parts[m][0] : '', c.parts[m] ? c.parts[m][1] : ''] : [])]), F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'].map(csvQ).join(',')));
+    F.cells.forEach(c => lines.push([...F.dims.flatMap(d => coded.includes(d) ? [labOf(d, c.kv[d]), c.kv[d]] : [c.kv[d]]),
+      ...ms.flatMap(m => [hasVal(c.st[m]) ? expV(fld(F, m).exp, c.v[m]) : '', c.st[m], c.held[m] || 0,
+        ...(hasParts(m) ? [0, 1].map(i => c.parts[m] ? expV(pOf(m, i).exp, c.parts[m][i]) : '') : [])]),
+      F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'].map(csvQ).join(',')));
     const foot = meta.receipt ? ['', '# ' + meta.receipt.replace(/\n/g, ' ')] : [];
     return lines.concat(foot).join('\n') + '\n';
   };

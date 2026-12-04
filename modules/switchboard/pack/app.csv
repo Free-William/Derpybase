@@ -3,7 +3,6 @@ title,Switchboard
 subtitle,"Team DERPY's messages, work and boxes as rows: every box folds the same bus into the same store"
 accent,#c2410c
 root_writer,will
-settle_seconds,120
 beat_minutes,15
 stale_minutes,45
 quota_start_kb,10240

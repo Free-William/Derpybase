@@ -15,14 +15,14 @@
 
   // the flow cards a person can pick: each is the smallest board for one view, the Flows tab's own recipe
   F.CARDS = [
-    {id: 'flow-map', title: 'Flow: where care happens (map)', mode: 'map'},
-    {id: 'flow-bubbles', title: 'Flow: members at each setting (bubbles)', mode: 'bubbles'},
-    {id: 'flow-network', title: 'Flow: who moves where (network)', mode: 'network'},
-    {id: 'flow-sankey', title: 'Flow: moves as bands (Sankey)', mode: 'sankey'},
-    {id: 'flow-alluvial', title: 'Flow: 1st, 2nd, 3rd visit (alluvial)', mode: 'alluvial'},
-    {id: 'flow-dots', title: 'Flow: each member as a dot (dots)', mode: 'dots'},
-    {id: 'flow-cards', title: 'Flow: nodes drawn as paid-by-payer charts', mode: 'network', as: 'payer'},
-    {id: 'flow-strip', title: 'Flow: dots with a journey strip', mode: 'dots', as: 'strip'},
+    {id: 'flow-map', title: 'Flow: where care happens (map)', mode: 'map', prompt: 'Where members get care: one node per care setting, placed like a map.'},
+    {id: 'flow-bubbles', title: 'Flow: members at each setting (bubbles)', mode: 'bubbles', prompt: 'How many members reach each care setting: bubble area is members.'},
+    {id: 'flow-network', title: 'Flow: who moves where (network)', mode: 'network', prompt: 'Who moves where: each line is members going from one setting to their next.'},
+    {id: 'flow-sankey', title: 'Flow: moves as bands (Sankey)', mode: 'sankey', prompt: 'The same moves as bands, left to right; returns land in a "back to" column.'},
+    {id: 'flow-alluvial', title: 'Flow: 1st, 2nd, 3rd visit (alluvial)', mode: 'alluvial', prompt: 'Each member\'s 1st, 2nd and 3rd visit as columns, so paths read in order.'},
+    {id: 'flow-dots', title: 'Flow: each member as a dot (dots)', mode: 'dots', prompt: 'Each member as a dot, sitting where they were on the chosen day.'},
+    {id: 'flow-cards', title: 'Flow: nodes drawn as paid-by-payer charts', mode: 'network', as: 'payer', prompt: 'The moves network with every node drawn as paid by payer, on one scale.'},
+    {id: 'flow-strip', title: 'Flow: dots with a journey strip', mode: 'dots', as: 'strip', prompt: 'The dots, with each member\'s journey as a strip underneath.'},
   ];
   F.board = (FC, card, nodesPiece) => { const b = FC.recipe(card.mode, {nodes: [nodesPiece || 'n_setting']}); if (card.as) b.as = ['g_' + card.as]; return b; };
 
@@ -34,21 +34,24 @@
     if (need.length) return {rows: null, notes, refused: `Put ${need.map(r => r.replace('_', ' ')).join(' and ')} on the view: a flow follows each member from one visit to the next.`};
     const attr = roles.bill_kind ? 'bill_kind' : roles.specialty ? 'specialty' : null;
     if (!attr) return {rows: null, notes, refused: 'Put bill kind (care setting) or specialty on the view: those are the flow\'s nodes.'};
-    let undated = 0, held = 0, noMember = 0;
+    let undated = 0, held = 0, noMember = 0, voided = 0;
     const out = [];
     rows.forEach((r, i) => {
       const svc = day(r[roles.service_date]);
       if (!svc) { undated++; return; }
       if (roles.held && heldOf(r[roles.held])) { held++; return; }
+      const st = roles.status && !isNull(r[roles.status]) ? String(r[roles.status]).trim().toLowerCase() : 'settled';
+      if (st === 'void') voided++;
       const m = r[roles.member];
       if (isNull(m)) noMember++;
       const paid = roles.paid && !isNull(r[roles.paid]) && Number.isFinite(+r[roles.paid]) ? Math.round(+r[roles.paid] * 100) : 0;
       out.push({member_key: isNull(m) ? null : String(m), svc, svc_month: svc.slice(0, 7), bill_kind: roles.bill_kind ? String(r[roles.bill_kind]) : undefined,
         specialty: roles.specialty ? String(r[roles.specialty]) : undefined, paid, payer: roles.payer && !isNull(r[roles.payer]) ? String(r[roles.payer]) : '(not given)',
-        status: 'settled', chain: roles.claim && !isNull(r[roles.claim]) ? String(r[roles.claim]) : 'row' + i});
+        status: st, chain: roles.claim && !isNull(r[roles.claim]) ? String(r[roles.claim]) : 'row' + i});
     });
     if (undated) notes.push(`${undated} row(s) have no service day and are left out (a flow orders visits by day).`);
     if (held) notes.push(`${held} held claim(s) are left out: a flow draws settled visits.`);
+    if (voided) notes.push(`${voided} void claim(s) are left out, as in Studio: a voided claim is not a visit.`);
     if (noMember) notes.push(`${noMember} claim(s) have no member and can't be followed.`);
     if (!roles.paid) notes.push('No paid on the view: bubbles and bands can be sized by members or visits, not paid.');
     return {rows: out, attr, notes, refused: null};

@@ -1,0 +1,9 @@
+id,question,evidence,checker
+M1,Is there a recorded gap?,"At least 20 logged task failures of one kind under our process, as rows, with the failing outputs kept",a model family other than the builder's
+M2,Did we try process fixes first?,"At least two process forks tried on their own branches and recorded as data (kept or not), and the gap is still there",a model family other than the builder's
+M3,Is it the smallest model that could work?,"A written size choice: prompt or retrieval change, then fine-tune or distil, and pretraining only if those fail, each with a reason",any checker
+M4,Is the energy capped before we start?,"An estimate of training energy (low, mid, high) and a hard cap in kWh written as a row; the run stops at the cap",any checker
+M5,Is it a clean site?,"The site row says clean, with a reading taken at booking (CFE 90% or more, or under 100 gCO2/kWh)",any checker
+M6,Does it pay back?,"Inference energy it saves (moving work local or to a smaller model) is estimated to exceed its training energy within 12 months",any checker
+M7,Will it be shared and scored?,"A model card with training energy, carbon and water ranges, an SCI for AI provider score (S18) and an AI Energy Score submission (S19)",any checker
+M8,Did a human sign it off?,"Will signs: it spends money and changes what we run",Will

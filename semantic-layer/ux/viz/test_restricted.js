@@ -7,7 +7,8 @@
 //  - the Build table (rows = ZIP3): small cells read "suppressed", labels are masked, the total is withheld;
 //  - a pinned ZIP3 tile, drawn as a table and as a refused chart that falls back to a table;
 //  - the drill behind a ZIP3 cell is refused, and its header masks the label;
-//  - the receipt, the steps and the tile meta under key set plan = ABD at CUT-2025-H1 (one ZIP3 cell, suppressed).
+//  - the receipt, the steps and the tile meta under key set plan = ABD at CUT-2025-H1 (one ZIP3 cell, suppressed);
+//  - the key set's own member counts (its size, each step, the receipt, each value's count) read "<11" under 11 members.
 // Every check has a known-bad case: the same detector run with the rule switched off in the page must find the leak.
 // Suppression here is presentation-level (the whole store ships in the page); a real deployment enforces it in the
 // server's read layer.
@@ -92,12 +93,26 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('held: the repro holds (a suppressed cell has held chains the visible cells don\'t)', held.sup >= 1 && held.held > held.visHeld, held);
   check('held: no receipt, step, table row, footer or tile meta gives a held count that the suppressed cell could be worked out from', held.counts.length === 0 && held.withheld, held);
   check('held: the steps don\'t give the suppressed cell\'s size away as a row or member count', held.sizes.length === 0, held);
-  const heldBad = await p.evaluate(o => __T.off(() => { const save = state.cutoff; state.cutoff = 'CUT-2025-H1';
+  const heldBad = await p.evaluate(o => __T.off(() => { const save = state.cutoff, saveK = window.kCount; state.cutoff = 'CUT-2025-H1'; window.kCount = n => String(n);
     try { const Q = __T.ask(o); const rec = receiptLines().join(' '); state.dash = []; pin('abd'); switchTab('dash'); const meta = document.querySelector('#tiles .tile .meta').textContent; switchTab('build');
-      return {counts: __T.heldCounts(rec + ' | ' + meta + ' | ' + Q.steps.join(' ')), sizes: (Q.steps.join(' ').match(/\d+ after filters|give \d+ member keys/g) || []).length}; } finally { state.cutoff = save; } }), ABD);
+      return {counts: __T.heldCounts(rec + ' | ' + meta + ' | ' + Q.steps.join(' ')), sizes: (Q.steps.join(' ').match(/\d+ after filters|give \d+ member keys/g) || []).length}; } finally { state.cutoff = save; window.kCount = saveK; } }), ABD);
   check('known-bad: with the rule off, the receipt and the tile meta give the held count and the steps the cell\'s size', heldBad.counts.length >= 2 && heldBad.sizes >= 2, heldBad);
   const notRestricted = await p.evaluate(() => { const save = state.cutoff; state.cutoff = 'CUT-2025-H1'; try { const Q = __T.ask({rows: ['payer'], vals: ['paid'], keyset: [{op: 'AND', attr: 'plan', value: 'ABD'}]}); return {counts: __T.heldCounts(receiptLines().join(' ')), held: Q.held.length}; } finally { state.cutoff = save; } });
   check('known-bad: a question without a restricted dimension still gives its held count', notRestricted.held >= 1 && notRestricted.counts.length === 1, notRestricted);
+
+  // 4b. the key set's own member counts: under plan = ABD the key set is a handful of members, all in one suppressed ZIP3
+  // cell, so printing its size (or a step's, or a value's) beside a ZIP3 crosstab gives the suppressed cell's size away
+  const ksLeak = fn => p.evaluate(([o, bad]) => { const save = state.cutoff, saveK = window.kCount; state.cutoff = 'CUT-2025-H1'; if (bad) window.kCount = n => String(n);
+    try { const Q = __T.ask(Object.assign({}, o, {viz: 'crosstab'})); renderKeyset(); const n = evalKeyset().size;
+      const t = [document.getElementById('keyset').textContent, ksReceipt(state.keyset), Q.steps.join(' ')].join(' | ');
+      const nums = []; for (const re of [/(?:^|[^<\d])(\d+) of \d+ members/g, /\[(\d+)\]/g, /→ (\d+)/g, /give (\d+) member keys/g, / · (\d+)\b/g, /combine left to right: ([\d →]+)/g])
+        for (const m of t.matchAll(re)) m[1].split(/\D+/).filter(Boolean).forEach(x => nums.push(+x));
+      return {n, small: nums.filter(x => x > 0 && x < 11), masked: (t.match(/<11/g) || []).length, keys: /fewer than 11 members: keys not listed/.test(t)}; }
+    finally { state.cutoff = save; window.kCount = saveK; } }, [ABD, fn]);
+  const ks = await ksLeak(false), ksBad = await ksLeak(true);
+  check('key set: the repro holds (plan = ABD at CUT-2025-H1 is fewer than 11 members)', ks.n > 0 && ks.n < 11, ks);
+  check('key set: no member count under 11 is printed (size, steps, receipt, value counts); they read "<11" and the keys are not listed', ks.small.length === 0 && ks.masked >= 3 && ks.keys, ks);
+  check('known-bad: printing counts as they are shows the key set\'s size', ksBad.small.includes(ks.n), ksBad);
 
   // 5. the map's text matches the store once ZIPs are five digits: nothing outside New England but the held members
   const outside = () => p.evaluate(() => { __T.ask({rows: ['zip3'], vals: ['mm_any'], viz: 'map'}); return {outside: (document.querySelector('#vizbox').textContent.match(/\d{3} \(outside New England\)/g) || []).length, zips: __T.zips()}; });

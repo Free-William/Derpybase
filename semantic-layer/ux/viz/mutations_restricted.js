@@ -22,6 +22,8 @@ const M = [
   ['the tile meta gives the held count anyway', 'const held = Q.heldWithheld ?', 'const held = false ?'],
   ['the table footer lists held codes with counts anyway', 'Q.held.length && Q.heldWithheld ? `Held chains at', 'false ? `Held chains at'],
   ['the steps give the suppressed cell\'s row and member counts', "steps.forEach((x, i) => { steps[i] = x.replace(/^(\\w+): (\\d+) rows, \\d+ after filters/", "steps.forEach((x, i) => { steps[i] = x.replace(/^NEVER/"],
+  // the key set's member counts: a small key set's size would be a suppressed cell's size
+  ['the key set prints member counts under 11', "function kCount(n){ return n > 0 && n < SUPPRESS_K ?", "function kCount(n){ return false ?"],
 ];
 let caught = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'restrmut-'));

@@ -50,7 +50,7 @@ const $=q=>document.querySelector(q), term=$('#term'), chips=[...document.queryS
 const line=(h,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=h;term.appendChild(d);return d};
 function type(text,ms,then){const d=line('<span class="p">$</span> ');let i=0;const iv=setInterval(()=>{d.innerHTML='<span class="p">$</span> '+text.slice(0,++i);if(i>=text.length){clearInterval(iv);then&&then()}},ms)}
 const T=[[700,()=>type('python3 modules/fleet/box.py up',38)],
-[2700,()=>line('starting from Ubuntu 24.04 (checked against its pinned SHA-256)','d')],
+[2700,()=>line('starting from Ubuntu 24.04 (pinned SHA-256 checked)','d')],
 [3600,()=>{line('starting the box (2 CPUs, 4096 MB)','d');$('#vm').classList.add('show')}],
 [4700,()=>chips[0].classList.add('show')],[5300,()=>chips[1].classList.add('show')],
 [6400,()=>{line('Derpy Home is open at http://127.0.0.1:8765');$('#wire').classList.add('show');$('#win').classList.add('show')}],

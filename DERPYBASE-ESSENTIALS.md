@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-04T21:09Z from commit `9d78164` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-04T21:10Z from commit `002a28f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-68b26db38fd7deb26c06bffa7ce23837aabf0bde982468214c9ef3eb88bf4095  README.md
+378dc3871beea1c2c0b74efd6ba6f4f8cd7455ce130b6499d9cbe891ddacd173  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
@@ -247,7 +247,7 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="176" height="110" alt="Patient journeys"></a><br><sub><b>Patient journeys</b><br>Studio</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="176" height="110" alt="Patient journeys: the calendar week"></a><br><sub><b>Journeys: one week</b><br>Studio</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-on-a-phone"><img src="docs/gallery/thumbs/journeys-phone.gif" width="176" height="110" alt="Patient journeys on a phone"></a><br><sub><b>Journeys on a phone</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>in review, PR 61</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>Studio</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="176" height="110" alt="See what survives, before you export"></a><br><sub><b>What survives export</b><br>BI tools</sub></td>

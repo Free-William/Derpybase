@@ -1,6 +1,6 @@
 # DERPYBase features gallery
 
-38 features, each in a short clip, grouped by area. Click a thumbnail to jump to its clip, what it shows and where to read more. 5 of them are in review: their pull requests are open, so they are marked here and aren't on `master` yet.
+38 features, each in a short clip, grouped by area. Click a thumbnail to jump to its clip, what it shows and where to read more. 4 of them are in review: their pull requests are open, so they are marked here and aren't on `master` yet.
 
 [Studio](#studio) (16) · [BI tools](#bi-tools) (3) · [Pipeline](#pipeline) (5) · [Architecture](#architecture) (7) · [Modules](#modules) (4) · [Team & AI](#team--ai) (3)
 
@@ -27,7 +27,7 @@
 <td align="center" valign="top" width="25%"><a href="#patient-journeys"><img src="thumbs/patient-journeys.gif" width="176" height="110" alt="Patient journeys"></a><br><sub><b>Patient journeys</b><br>Studio</sub></td>
 <td align="center" valign="top" width="25%"><a href="#patient-journeys-the-calendar-week"><img src="thumbs/journeys-week.gif" width="176" height="110" alt="Patient journeys: the calendar week"></a><br><sub><b>Journeys: one week</b><br>Studio</sub></td>
 <td align="center" valign="top" width="25%"><a href="#patient-journeys-on-a-phone"><img src="thumbs/journeys-phone.gif" width="176" height="110" alt="Patient journeys on a phone"></a><br><sub><b>Journeys on a phone</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="#the-flows-tab"><img src="thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>in review, PR 61</sub></td>
+<td align="center" valign="top" width="25%"><a href="#the-flows-tab"><img src="thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>Studio</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="#see-what-survives-before-you-export"><img src="thumbs/what-survives-export.gif" width="176" height="110" alt="See what survives, before you export"></a><br><sub><b>What survives export</b><br>BI tools</sub></td>
@@ -223,15 +223,13 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 ### The Flows tab
 
-> **In review, [PR 61](https://github.com/Free-William/Derpybase/pull/61).** Not on `master` yet: the image comes from the pull request's branch.
-
 <img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.">
 
 **One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.**
 
 The Flows tab draws where members go between care settings: a person edits one thing, the nodes, and each field snapped onto them changes what the same rows are drawn as. It reads the settled claim chains Studio already has, so nothing new is computed for it.
 
-Read more: [PR 61](https://github.com/Free-William/Derpybase/pull/61) · added 2026-12-04
+Read more: [Flows: flow charts built from nodes (`core.js`, `flow.js`, `flow.css`)](../../semantic-layer/ux/flow/README.md) · added 2026-12-04
 
 ## BI tools
 

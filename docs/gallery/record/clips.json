@@ -61,7 +61,7 @@
    ],
    [
     "eval",
-    "show('.col.core .card',220)"
+    "show('.studio');show('.col.core .card',220)"
    ],
    [
     "wait",
@@ -82,14 +82,6 @@
    [
     "wait",
     2600
-   ],
-   [
-    "eval",
-    "show('.studio')"
-   ],
-   [
-    "wait",
-    1800
    ],
    [
     "eval",
@@ -375,15 +367,8 @@
   "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
   "steps": [
    [
-    "click",
-    {
-     "text": "Handoff loom",
-     "in": ".hs-forms button, .hs-form, button"
-    }
-   ],
-   [
     "wait",
-    1500
+    900
    ],
    [
     "click",
@@ -403,7 +388,25 @@
     2000
    ]
   ],
-  "w": 1200
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Handoff loom",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ]
  },
  "hybrids-build-corona": {
   "page": "semantic-layer/ux/hybrids/out/gallery.html",
@@ -411,6 +414,30 @@
   "h": 860,
   "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
   "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
    [
     "click",
     {
@@ -420,7 +447,24 @@
    ],
    [
     "wait",
-    1500
+    1200
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ]
+ },
+ "hybrids-build-knockout": {
+  "page": "semantic-layer/ux/hybrids/out/gallery.html",
+  "branch": "hybrids-gallery",
+  "h": 860,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
    ],
    [
     "click",
@@ -440,14 +484,8 @@
     2000
    ]
   ],
-  "w": 1200
- },
- "hybrids-build-knockout": {
-  "page": "semantic-layer/ux/hybrids/out/gallery.html",
-  "branch": "hybrids-gallery",
-  "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
-  "steps": [
+  "w": 1200,
+  "pre": [
    [
     "click",
     {
@@ -457,27 +495,14 @@
    ],
    [
     "wait",
-    1500
+    1200
    ],
    [
-    "click",
-    ".hs-how"
-   ],
-   [
-    "wait",
-    1000
-   ],
-   [
-    "until",
-    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
-    40000
-   ],
-   [
-    "wait",
-    2000
+    "move",
+    1100,
+    700
    ]
-  ],
-  "w": 1200
+  ]
  },
  "derpy-home": {
   "page": "$DERPY_HOME_URL",
@@ -486,7 +511,7 @@
   "steps": [
    [
     "wait",
-    600
+    1200
    ],
    [
     "click",
@@ -494,7 +519,7 @@
    ],
    [
     "wait",
-    1300
+    1200
    ],
    [
     "click",
@@ -502,32 +527,16 @@
    ],
    [
     "wait",
-    1300
-   ],
-   [
-    "click",
-    "#cNext"
-   ],
-   [
-    "wait",
-    1300
-   ],
-   [
-    "click",
-    "#cNext"
-   ],
-   [
-    "wait",
-    1600
+    1800
    ],
    [
     "scroll",
     1290,
-    1600
+    1400
    ],
    [
     "wait",
-    400
+    300
    ],
    [
     "click",
@@ -538,16 +547,20 @@
    ],
    [
     "wait",
-    3500
+    3000
+   ],
+   [
+    "eval",
+    "(()=>{const x=document.querySelector('#logClose');if(x)x.click()})()"
    ],
    [
     "scroll",
     1600,
-    900
+    800
    ],
    [
     "wait",
-    1200
+    900
    ],
    [
     "click",
@@ -555,12 +568,12 @@
    ],
    [
     "wait",
-    3200
+    2600
    ],
    [
     "scroll",
     1760,
-    700
+    600
    ],
    [
     "click",
@@ -568,12 +581,30 @@
    ],
    [
     "wait",
-    7500
+    5500
    ]
   ],
   "colours": 80,
   "fps": 8,
-  "width": 800
+  "width": 800,
+  "pre": [
+   [
+    "click",
+    "#cNext"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    "#cNext"
+   ],
+   [
+    "wait",
+    500
+   ]
+  ]
  },
  "same-total": {
   "page": "docs/images/src/same_total_visual.html",

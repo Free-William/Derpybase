@@ -66,6 +66,26 @@ const M = [
   ['squarify loses area', "if (w >= h) { const cw = s / h;", "if (w >= h) { const cw = s / h * .9;"],
   ['KPI compares the filling period', "const done = xs.filter(v => mature(F, td, v))", "const done = xs.filter(v => true)"],
   ['several measures: only the first drawn', "mv = multiM ? R.y : [R.y[0]];", "mv = [R.y[0]];"],
+  // crosstab and map (each rule has its witness in test_viz.js sections 17 and 18)
+  ['ratio total summed', "return Object.assign(out, {v: k * A / B, parts: [A, B]", "return Object.assign(out, {v: src.filter(c => hasVal(c.st[m])).reduce((a, c) => a + c.v[m], 0), parts: [A, B]"],
+  ['ratio total averaged', "return Object.assign(out, {v: k * A / B, parts: [A, B]", "return Object.assign(out, {v: src.filter(c => hasVal(c.st[m])).reduce((a, c, i, l) => a + c.v[m] / l.length, 0), parts: [A, B]"],
+  ['ratio total skips a cell without parts', "if (!p) { if (hasVal(c.st[m])) return no(", "if (!p) { if (false) return no("],
+  ['crosstab absent cell is zero', "{v: null, st: 'none', held: 0, inc: false, absent: true}", "{v: 0, st: 'zero', held: 0, inc: false, absent: true}"],
+  ['crosstab no-result written as 0', "st === 'none' ? '<span class=\"dv-xn\">no result</span>'", "st === 'none' ? '0'"],
+  ['crosstab total forgets held', "return Object.assign(out, {v, st: partial ? 'partial' : v === 0 ? 'zero' : 'ok'});", "return Object.assign(out, {v, st: v === 0 ? 'zero' : 'ok'});"],
+  ['crosstab partial loses its badge', "${st === 'partial' ? BADGE_IN : ''}", ""],
+  ['multi-valued totals allowed', "if (mv) return no(", "if (false) return no("],
+  ['crosstab sort ignores direction', "const sg = sort.dir === 'asc' ? 1 : -1;", "const sg = 1;"],
+  ['small cells shown', "if ((valued(c) || pop(c) > 0) && pop(c) < k) prim.add(i);", "if (false) prim.add(i);"],
+  ['suppressed cell keeps its parts', "{v: {}, st: {}, held: {}, parts: {}, n: {}, pop: null,", "{v: {}, st: {}, held: {}, n: {}, pop: null,"],
+  ['suppressed cell drillable', "sup: kind, supK: k, k: null}", "sup: kind, supK: k}"],
+  ['no complementary suppression', "while ((prim.size + comp.size < 2 || sum() < k) && cand.length) comp.add(cand.shift());", ""],
+  ['totals leak suppressed cells', "if (sup.length && !(F.suppression && F.suppression.protected)) return no(", "if (false) return no("],
+  ['suppressed tile looks like a value', "else if (st === 'suppressed') { fill = '#eceae4';", "else if (st === 'suppressed') { fill = seqP(0);"],
+  ['map takes any dimension', "if (!geoIn(F).length) return", "if (false) return"],
+  ['map drills a restricted area', "k: c && !restricted ? c.k : null, m, cls: 'dv-tile'", "k: c ? c.k : null, m, cls: 'dv-tile'"],
+  ['map suppresses without member counts', "c.pop == null)) return `${nameOf(F, d)} is restricted, and this source", "false)) return `${nameOf(F, d)} is restricted, and this source"],
+  ['restricted read by any view', "if (rdims.length && S.mark !== 'crosstab' && S.mark !== 'map') return", "if (false) return"],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viz-mut-'));
 let caught = 0; const survived = [], stale = [];

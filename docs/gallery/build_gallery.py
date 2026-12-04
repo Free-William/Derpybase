@@ -184,7 +184,7 @@ def grid(rows, href, img):
     """The thumbnail table: PER_ROW to a row, every cell the same size, a two-line caption under each."""
     cells = []
     for r in rows:
-        under = f'in review, PR {pr_of(r)}' if pr_of(r) else r['area']
+        under = f'{r["area"]}, preview' if pr_of(r) else r['area']
         cells.append(f'<td align="center" valign="top" width="{100 // PER_ROW}%"><a href="{href(r)}">'
                      f'<img src="{img(r)}" width="{SHOW_W}" height="{SHOW_W * TH // TW}" alt="{esc(r["title"])}"></a>'
                      f'<br><sub><b>{esc(r["caption"])}</b><br>{esc(under)}</sub></td>')

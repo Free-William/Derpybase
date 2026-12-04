@@ -299,7 +299,7 @@ function markKeys(){
     const Q = o.Q, tb = el.querySelector(':scope > table'); if (!Q || !tb || el.querySelector('table [data-dv]')) return;
     [...tb.querySelectorAll('tr')].slice(1).forEach((tr, j) => { const r = Q.rows[j]; if (!r) return; const kv = clean(Object.fromEntries(Q.dims.map((d, i) => [d, r.kv[i]])));
       [...tr.children].slice(0, Q.dims.length).forEach((td, i) => { const d = Q.dims[i];
-        if (kv && kv[d] != null && td.textContent !== '•••'){ td.dataset.cfd = d; td.dataset.cfv = kv[d]; td.dataset.cfk = JSON.stringify(kv); td.title = `Click to cross-filter the other tiles by ${pickText(kv)}`; }
+        if (kv && kv[d] != null && !(FB[d] && FB[d].sensitivity==='restricted')){ td.dataset.cfd = d; td.dataset.cfv = kv[d]; td.dataset.cfk = JSON.stringify(kv); td.title = `Click to cross-filter the other tiles by ${pickText(kv)}`; }
         else { delete td.dataset.cfd; delete td.dataset.cfv; delete td.dataset.cfk; } }); });
   });
 }

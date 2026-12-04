@@ -351,7 +351,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 **A scroll through all ten: a handoff loom, a corona of diagnoses, who was seen next after the ER, patient threads, a payer exit test, hubs taken out, a provider knocked out, a scatter that keeps its links, codes that share patients, and bars that open into their network.**
 
-Ten hybrids, each made independently by a different agent and model, all drawn from the same 785 claim rows. Every card carries its recipe in one shared format, the sentence you would type to get it, and an "Open in pieces" button that loads it into the bench.
+Ten hybrids, each built independently by a different Claude agent (Haiku, Sonnet or Opus), all drawn from the same 785 claim rows. Every card carries its recipe in one shared format, the sentence you would type to get it, and an "Open in pieces" button that loads it into the bench.
 
 Built with: The hybrids bench: pieces, or a typed sentence.
 
@@ -633,7 +633,7 @@ Read more: [Dossier: your working life as sourced rows](../../modules/dossier/RE
 
 **Five sources come in through one gate and nine targets go out, each read back and checked. The pharmacy feed is shown as of delivery 1 and now, with its held cells, and the licences view says how close each wrapped tool may sit.**
 
-Anything a team already runs comes in through the gate the kernel has always had, and goes out with its meaning, its holds and a read-back check: 14,782 rows admitted, 3 held and kept, in the invented demo.
+Anything a team already runs comes in through the gate the kernel has always had, and goes out with its meaning, its holds and a read-back check. The counts on the page (14,782 rows admitted, 3 held and kept) come from the module's run on its invented demo.
 
 Built with: The module's own page, drawn from its run.
 
@@ -655,11 +655,11 @@ Read more: [Install DERPYBase (no AI agents needed)](../../installer/README.md) 
 
 > **In review, [PR 60](https://github.com/Free-William/Derpybase/pull/60).** Not on `master` yet: the image comes from the pull request's branch.
 
-<img src="../images/derpy-in-a-box.gif" width="720" alt="One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. Postgres, data tools and a local model land in the box, and stopping the box keeps everything in it.">
+<img src="../images/derpy-in-a-box.gif" width="720" alt="One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. The box is a sandbox you can install Postgres, data tools or a local model into, and stopping it keeps everything in it.">
 
-**One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. Postgres, data tools and a local model land in the box, and stopping the box keeps everything in it.**
+**One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. The box is a sandbox you can install Postgres, data tools or a local model into, and stopping it keeps everything in it.**
 
-Your whole DERPYBase can live in a VM of its own: a WSL distro on Windows, or a QEMU VM on Linux and Mac. The terminal lines are the script's own messages, and the browser window is Derpy Home as it was served from a QEMU VM.
+Your whole DERPYBase can live in a VM of its own. The Linux path has run, Windows (a WSL distro) runs in CI, and the Mac path is written but has not booted yet. The terminal lines are the script's own messages, and the browser window is Derpy Home as it was served from a QEMU VM.
 
 Built with: An illustration of box.py, with its real output.
 

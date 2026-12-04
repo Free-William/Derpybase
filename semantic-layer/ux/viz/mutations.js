@@ -38,6 +38,7 @@ const M = [
   ['options ignore the target', "if (!why && !DV.allowed('view', m.id, o.target)) why", "if (false) why"],
   ['native mode keeps the ghost', "if (ctx.ghost && !DV.allowed('feature', 'ghost', tg)) ctx.ghost = null;", ""],
   ['fromRows reads blank as zero', "v[m] = x == null || x === '' || Number.isNaN(+x) ? null : +x;", "v[m] = +x || 0;"],
+  ['line over categories', "if (!isTime(F, R.x) && !fld(F, R.x).order) return `${nameOf(F, R.x)} has no order", "if (false) return `${nameOf(F, R.x)} has no order"],
   ['windows sum ratios', "if (['ytd', 'rolling3', 'rolling12'].includes(op) && (!additive(F, m) || f.semiAdditive)) return", "if (false) return"],
   ['confirmed zero not drawn', "if (v === 0) { g += `<rect x=\"${r1(x)}\" y=\"${r1(baseY - 1)}\"", "if (v === 0) { return; g += `<rect x=\"${r1(x)}\" y=\"${r1(baseY - 1)}\""],
   ['ratios stack', "const additive = (F, m) => { const f = fld(F, m); return f.additive !== false && !f.ratio; };", "const additive = (F, m) => true;"],

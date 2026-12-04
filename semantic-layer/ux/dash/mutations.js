@@ -27,6 +27,12 @@ const M = [
   ['a table cell click bypasses the shared cross-filter (old single-value handler)', "e.stopImmediatePropagation(); e.preventDefault();\n  DS.pick(", "if (m.matches('td')) return; e.stopImmediatePropagation(); e.preventDefault();\n  DS.pick("],
   ['Enter on a focused cell does nothing', "if (!m || !cfAble(m.dataset.cfd)) return;\n    e.preventDefault(); e.stopPropagation();", "return;\n    e.preventDefault(); e.stopPropagation();"],
   ['the icicle\'s children aren\'t lit with their parent', 'if (hit) return vals.includes(String(hit[1])); }', '}'],
+  // a tile is either fully filtered or untouched (review findings 3, 4 and 7)
+  ['a Plan slicer leaves the unfiltered held count and partial flags beside filtered claims', 'if (P && P.held.length){ Q.heldWithheld =', 'if (false){ Q.heldWithheld ='],
+  ['the held-count badge is missing under a slicer held chains don\'t carry', 'if (P.held.length) b.push(`<span class="dsl-badge part"', 'if (false) b.push(`<span class="dsl-badge part"'],
+  ['the cross-filter is applied to part of a tile that reads intake rows', 'if (!out.cfMiss.length) out.cf = {attr: F.attr, values};', 'out.cf = {attr: F.attr, values};'],
+  ['a tile with no measure gets "don\'t carry it" with an empty list', "const notWhy = x => x.none ? 'it has no measure to filter' :", "const notWhy = x => false ? '' :"],
+  ['slicer activity reads the Build tab\'s cutoff, not the tile\'s', 'if (!DS.active(s, cut)) continue;', 'if (!DS.active(s, state.cutoff)) continue;'],
 ];
 let caught = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dashmut-'));

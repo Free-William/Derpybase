@@ -16,7 +16,7 @@ fs.mkdirSync(OUT, {recursive: true});
     await p.evaluate(() => { const x = document.getElementById('welcome'); x && x.remove(); switchTab('dash');
       DASH.addSlicer('payer', {values: ['HW', 'EC']}); DASH.addSlicer('month', {lo: '2024-03', hi: '2024-12'}); DASH.addSlicer('specialty', {values: ['Family medicine']}); });
     await p.click('#tiles .tile[data-ti="0"] [data-dv][data-cfd="payer"][data-cfv="HW"]');
-    await p.mouse.move(w - 10, h - 10); await p.evaluate(() => document.getElementById('dashfocus').scrollIntoView({block: 'start'}));
+    await p.mouse.move(w - 10, h - 10); await p.evaluate(() => document.getElementById('dashslicers').scrollIntoView({block: 'start'}));
     await p.screenshot({path: path.join(OUT, `dash-${w}x${h}.png`)});
     await p.click('#dashslicers [data-dsl="payer"]');
     await p.screenshot({path: path.join(OUT, `dash-${w}x${h}-open.png`)});

@@ -1120,6 +1120,176 @@ body:not(.snap) .snaptall,body:not(.snap) .snapghost{display:none}
 .dsl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .dsl-none{border:1px dashed #d6d4ce;border-radius:8px;padding:18px 14px;color:var(--ink2);font-size:12px;background:#fbfbfa;margin-top:4px}
 
+/* SPDX-License-Identifier: Apache-2.0
+   SnapKit layout: what a page without Studio's Build shelves needs around snap.css (which it loads as-is).
+   Pieces, teeth, refusals, the forecast line, the gap and the snap animations all come from snap.css. */
+.skit{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px;margin:6px 0 10px}
+.skit .skit-sentence{display:flex;flex-wrap:wrap;gap:0;row-gap:6px;align-items:stretch}
+.skit .skit-rail{flex:1 1 220px;min-width:180px;padding:4px 8px 8px;border-radius:10px}
+.skit .skit-rail + .skit-rail{border-left:1px dashed var(--line)}
+.skit .skit-rail[data-wide]{flex-basis:100%}
+.skit .chips{min-height:44px;padding-top:2px}
+.skit .skit-empty{font-size:11.5px;color:var(--muted);font-style:italic;align-self:center}
+.skit .skit-tray{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px dashed var(--line);padding:9px 2px 4px;margin-top:4px}
+.skit .skit-traylab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-right:2px}
+.skit .skit-tools{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
+.skit .chip{max-width:100%}
+.skit .chip .skit-lab{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.skit .skit-note{font-size:10.5px;color:var(--muted);margin-left:-2px}
+body.snap .skit .chip[data-kind="plain"]{min-width:0;padding-right:8px}
+body.snap .skit .chip[data-kind="meas"]{margin-bottom:11px}
+body.snap .skit .chip[data-kind="dim"]{margin-top:2px}
+body.snap .skit .chip.skit-in-tray{cursor:grab}
+body.snap .skit .chip.skit-nofit{opacity:.62;border-style:dashed}
+body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:10px}
+.skit .chip .teeth{left:26px}
+.skit .snapcast{top:-12px}
+.skit.busy .skit-tray,.skit.busy .skit-sentence{pointer-events:none}
+/* a result drawn under a board: every part of it is itself a small data picture */
+.skit-out{margin:4px 0 14px}
+.skit-out table{border-collapse:collapse;font-size:12px}
+.skit-out th,.skit-out td{border:1px solid var(--line);padding:3px 7px;text-align:left;white-space:nowrap}
+.skit-out th{background:#f6f6f9;font-weight:600}
+.skit-out td.num{text-align:right;font-variant-numeric:tabular-nums}
+.skit-out td.rep{background:var(--held-soft);color:var(--held)}
+.skit-out td.new{background:var(--accent-soft)}
+.skit-out .skit-kpis{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.skit-out .skit-kpi{border:1px solid var(--line);border-radius:9px;padding:5px 10px;min-width:96px;background:#fff}
+.skit-out .skit-kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.skit-out .skit-kpi span{font-size:11px;color:var(--muted)}
+.skit-out .skit-kpi.bad b{color:var(--held)}
+.skit-out .skit-kpi.good b{color:var(--ok)}
+@media (prefers-reduced-motion: reduce){ .skit *{transition:none!important;animation:none!important} }
+.skit .skit-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);padding:2px 8px 4px}
+.skit .skit-key:empty{display:none}
+.skit .skit-key svg{vertical-align:-1px;margin-right:3px}
+.skit .skit-key b{color:var(--ink2);margin-right:2px}
+.teeth .s.miss.clash{fill:var(--held);stroke:var(--held)}
+.skit .skit-toast{position:absolute;left:12px;bottom:8px;background:#16161c;color:#f2f2f5;font-size:11.5px;padding:3px 10px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}
+.skit .skit-toast.on{opacity:1}
+/* SPDX-License-Identifier: Apache-2.0
+   Flows tab: node map, snap board, the six views and the linked charts. Pieces and teeth come from snap.css and kit.css. */
+#v-flows{overflow:auto}
+.fl-wrap{max-width:1500px;margin:0 auto;padding:16px 22px 40px;position:relative}
+.fl-top{display:flex;gap:18px;align-items:flex-start;justify-content:space-between}
+.fl-top h2{margin:0 0 2px;font-size:20px;letter-spacing:-.2px}
+.fl-tag{font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:2px 8px;vertical-align:3px;margin-left:4px}
+.fl-lede{margin:0;color:var(--ink2);max-width:880px;font-size:13px}
+.fl-acts{display:flex;gap:6px;flex:none;padding-top:4px}
+.fl-board .skit{margin:0}
+.fl-board .skit .skit-rail{flex:1 1 100%;border-left:0 !important;border-top:1px dashed var(--line);padding:5px 4px 4px;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:0}
+.fl-board .skit .skit-rail:first-child{border-top:0}
+.fl-board .skit .skit-rail h4{flex:0 0 96px;margin:0 !important;display:flex !important;flex-direction:column;align-items:flex-start !important;gap:0 !important;line-height:1.15}
+.fl-board .shelf h4 .kw{display:inline !important;font-size:14px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0}
+.fl-board .shelf h4 .what{font-size:11px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+.fl-board .skit .skit-rail .chips{flex:1;min-height:34px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.fl-board .skit-key{display:none}
+.fl-modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:stretch;margin:0 0 6px}
+.fl-mode{display:grid;grid-template-columns:40px auto;grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px 5px 6px;color:var(--ink2);position:relative;transition:border-color .15s,box-shadow .15s,transform .15s}
+.fl-mode svg{grid-row:1/3;width:40px;height:30px;fill:currentColor;color:#9a98b8}
+.fl-mode b{font-size:12.5px;color:var(--ink)}
+.fl-mode span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.fl-mode span i{font-style:normal;padding:0 1px;border-radius:3px}
+.fl-mode span i.on{color:var(--ink);font-weight:600}
+.fl-mode:hover{border-color:#c9c6f2;transform:translateY(-1px)}
+.fl-mode.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);background:linear-gradient(#fff,#faf9ff)}
+.fl-mode.on svg{color:var(--accent)}
+.fl-mode .lvl{position:absolute;top:-7px;right:6px;font-style:normal;font-size:9.5px;border-radius:6px;padding:0 5px;background:#eee;color:#555}
+.fl-mode .lvl.native{background:#e3f4ea;color:#1d7a4f}.fl-mode .lvl.extension{background:#fbf0db;color:#8a5a00}.fl-mode .lvl.drawn{background:var(--accent-soft);color:var(--accent)}
+.fl-sent{grid-column:1/-1;margin:4px 2px 0;font-size:13.5px;font-weight:500;color:var(--ink)}
+.fl-mode span{white-space:normal;line-height:1.25}
+.fl-note{display:flex;min-height:36px;border-color:transparent !important;background:transparent !important;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:6px 10px;margin:4px 0 8px}
+.fl-note.on{border-color:var(--line) !important;border-left-color:var(--accent) !important;background:#fff !important}
+.fl-target{color:var(--prop)}
+.fl-main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start;margin-top:10px}
+.fl-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.fl-stagecol{min-width:0}
+.fl-canvas{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 6px 8px;position:relative;min-width:0}
+.fl-svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;overflow:visible}
+.fl-svg .fl-link{opacity:.42;transition:opacity .18s,filter .18s;cursor:pointer}
+.fl-svg.fl-network .fl-link{opacity:.62}
+.fl-svg.fl-dots .fl-link{opacity:.16}
+.fl-svg .fl-link.back{opacity:.3}
+.fl-svg .fl-node.ghost{fill-opacity:.18;stroke:var(--nc);stroke-width:1.5;stroke-dasharray:3 2;cursor:pointer}
+.fl-svg .fl-link:hover,.fl-svg .fl-link:focus{opacity:.78;outline:none}
+.fl-svg .fl-node{cursor:grab;stroke:#fff;stroke-width:2;transition:opacity .18s;filter:drop-shadow(0 1px 1.5px rgba(30,30,60,.25))}
+.fl-svg.fl-sankey .fl-node,.fl-svg.fl-alluvial .fl-node{stroke-width:0;filter:none}
+.fl-svg .fl-node.empty{fill-opacity:.25;stroke:#bbb;stroke-dasharray:3 2}
+.fl-svg .fl-node:focus{outline:none;stroke:var(--ink);stroke-width:2.5}
+.fl-svg.fl-nodes-soft .fl-node{fill-opacity:.13;stroke-opacity:.9;stroke-width:1.5;filter:none}
+.fl-svg.fl-nodes-soft .fl-node{stroke:var(--nc)}
+.fl-svg .fl-node.fl-merge{stroke:var(--ink);stroke-width:3;stroke-dasharray:5 3;animation:flMerge .8s linear infinite}
+@keyframes flMerge{to{stroke-dashoffset:-16}}
+.fl-svg .fl-dim{opacity:.13 !important}
+.fl-svg .fl-link.fl-lit{opacity:.85}
+.fl-svg .fl-node.fl-lit{stroke:var(--ink);stroke-width:2}
+.fl-svg .fl-lab{font-size:12px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.fl-svg .fl-lab.side{font-size:12px}
+.fl-svg .fl-lab.note{font-weight:500;font-size:11.5px;fill:var(--muted)}
+.fl-svg .fl-sub{font-weight:500;font-size:11px;fill:var(--muted)}
+.fl-svg .fl-head{font-size:11px;font-weight:600;fill:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.fl-svg .fl-labels{opacity:0}
+.fl-svg .fl-labels.now{opacity:1}
+.fl-svg .fl-labels.in{animation:flIn .45s .38s ease-out forwards}
+@keyframes flIn{to{opacity:1}}
+.fl-svg .fl-dot{stroke:#fff;stroke-width:.7;cursor:pointer;transition:opacity .3s}
+.fl-svg .fl-dot.moving{stroke:#1c1c21;stroke-width:.6}
+.fl-svg .fl-dot.fl-lit{stroke:#1c1c21;stroke-width:1.4;r:4}
+.fl-time{display:flex;align-items:center;gap:10px;padding:4px 10px 2px;border-top:1px dashed var(--line);margin-top:2px}
+.fl-time[hidden]{display:none}
+.fl-play{width:34px;font-size:13px}
+.fl-scrub{flex:1;accent-color:var(--accent)}
+.fl-asof{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;min-width:118px}
+.fl-legend{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:11.5px;padding:4px 10px 0;color:var(--ink2)}
+.fl-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.fl-rows{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:relative}
+.fl-rows h4{margin:0 0 2px;font-size:13px}
+.fl-rows .fl-how{margin:2px 0 8px}
+.fl-rowlist{list-style:none;margin:0;padding:0}
+.fl-rowlist li{display:grid;grid-template-columns:12px 1fr auto;gap:2px 7px;align-items:center;padding:7px 0;border-top:1px solid var(--line2)}
+.fl-rowlist li.hid{opacity:.55}
+.fl-rowlist .sw,.fl-menu .sw{width:11px;height:11px;border-radius:50%;display:inline-block}
+.fl-name{border:1px solid transparent;border-radius:6px;padding:2px 5px;font-weight:600;min-width:0;background:transparent}
+.fl-name:hover,.fl-name:focus{border-color:var(--line);background:#fff;outline:none}
+.fl-show{font-size:11px;color:var(--muted);white-space:nowrap}
+.fl-vals{grid-column:2/4;display:flex;flex-wrap:wrap;gap:4px}
+.fl-val,.fl-split{font-size:10.5px;font-family:var(--mono);border:1px solid var(--line);background:var(--line2);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+.fl-split{font-family:var(--sans);background:#fff}
+.fl-cnt{grid-column:2/4}
+.fl-rowacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line2)}
+.fl-menu{position:absolute;left:10px;right:10px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,20,40,.15);padding:6px;display:flex;flex-direction:column;gap:2px}
+.fl-menu[hidden]{display:none}
+.fl-menu b{font-size:11.5px;padding:2px 6px 4px}
+.fl-menu button{text-align:left;border:0;background:none;border-radius:6px;padding:4px 6px;display:flex;gap:7px;align-items:center}
+.fl-menu button:hover,.fl-menu button:focus{background:var(--accent-soft);outline:none}
+.fl-linked{margin-top:14px}
+.fl-linked h3{font-size:13.5px;margin:0 0 6px}
+.fl-ltiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fl-ltile .vizbox,.fl-ltile svg{max-width:100%}
+.fl-ltile.dsl-src svg .dsl-dim{opacity:.18}
+.fl-ltile.dsl-src svg .dsl-sel{stroke:#1c1c21;stroke-width:1.6px}
+.fl-receipt{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--ink2)}
+.fl-receipt summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.fl-receipt ul{margin:6px 0 4px;padding-left:18px}
+.fl-tip{position:absolute;z-index:6;max-width:300px;background:#16161c;color:#f2f2f5;font-size:11.5px;line-height:1.35;padding:6px 9px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity .12s}
+.fl-tip.on{opacity:.96}
+.fl-tilebox svg{display:block;max-width:100%}
+.tile .fl-svg .fl-lab{font-size:11px}
+@media (max-width:1100px){.fl-main{grid-template-columns:1fr}.fl-stagecol{order:-1}.fl-ltiles{grid-template-columns:1fr}.fl-modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.fl-svg .fl-labels.now{opacity:1}
+.fl-svg .fl-labels.in{animation:none;opacity:1}.fl-mode{transition:none}}
+.fl-board .skit{padding-bottom:6px}
+.fl-board .skit-tray{gap:6px 8px}
+.fl-who{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.fl-who button{border:0;background:#fff;font-size:11px;padding:3px 8px;color:var(--ink2)}
+.fl-who button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fl-svg .fl-lab.top{font-size:12px}
+.fl-ltile .dsl-badge{display:inline-block;margin:0 0 4px}
+.fl-golinked{margin-left:auto}
+.fl-undo2{font-size:11px;padding:2px 8px}
+.tile.fl-flash{box-shadow:0 0 0 3px var(--accent);transition:box-shadow .3s}
+.fl-ltiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 </style>
 </head>
 <body>
@@ -1131,6 +1301,7 @@ body:not(.snap) .snaptall,body:not(.snap) .snapghost{display:none}
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
     <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
+    <button data-tab="flows" title="Flow charts built from nodes: edit the nodes, snap on fields, and the same rows become a map, bubbles, a network, a Sankey, an alluvial chart or moving dots">Flows</button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
@@ -1290,6 +1461,7 @@ body:not(.snap) .snaptall,body:not(.snap) .snapghost{display:none}
     <div class="view" id="v-bar"><div class="barpage" id="barpage"></div></div>
     <div class="view" id="v-trip"><div class="barpage trip" id="trip"></div></div>
     <div class="view" id="v-flow"><div id="flowmount"></div></div>
+    <div class="view" id="v-flows"><div id="flowsmount"></div></div>
   </section>
 
   <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
@@ -1577,6 +1749,15 @@ body:not(.snap) .snaptall,body:not(.snap) .snapghost{display:none}
       cross_filter: N('native', 'native', ['rows'], {tableau: 'dashboard filter action', powerbi: 'cross-filter interaction'}),
       cross_highlight: N('native', 'native', ['rows'], {tableau: 'dashboard highlight action', powerbi: 'cross-highlight interaction'}),
       slicer_reach: N('drawn', 'drawn', ['rows'], {tableau: 'a filter that does not apply to a sheet is silent on that sheet', powerbi: 'edit interactions can turn a slicer off for a visual, but the visual does not say so or why'}),
+      // Flows (flow/flow.js): one grammar from nodes up. Checked 2026-12-04: neither tool lays out a node-link graph;
+      // Sankey and multi-step (alluvial) flows ship as Tableau viz extensions and AppSource custom visuals.
+      flow_map: N('native', 'native', ['rows'], {tableau: 'circle marks on two position fields', powerbi: 'scatter chart on two position columns'}),
+      flow_bubbles: N('native', 'native', ['rows'], {tableau: 'circle marks sized by a measure at fixed positions', powerbi: 'scatter chart with a size field'}),
+      flow_network: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout; links are hand-built paths from a densified table', powerbi: 'no built-in network visual'}),
+      flow_sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension; returns to an earlier column are not drawn", powerbi: 'AppSource Sankey custom visual'}),
+      flow_alluvial: N('extension', 'extension', ['rows'], {tableau: 'a multi-level Sankey viz extension, with the steps built in a calculated table first', powerbi: 'AppSource multi-level Sankey or alluvial custom visual'}),
+      flow_dots: N('drawn', 'drawn', ['row_level'], {tableau: 'the Pages shelf steps marks through time, but marks do not travel along links or keep seats', powerbi: 'the play axis animates a scatter chart, but points do not travel along links'}),
+      flow_nodes: N('drawn', 'drawn', ['rows'], {tableau: 'groups can merge values, but not by dragging one node onto another on the chart', powerbi: 'groups can merge values in the field list, not on the chart'}),
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };
@@ -5263,7 +5444,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip','flows'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }
@@ -5314,7 +5495,7 @@ seedDash();
 try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
 $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
-if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
+if (/^#(map|dash|studio|bar|trip|flow|flows)$/.test(location.hash)) switchTab(location.hash.slice(1));
 // A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
 else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
 </script>
@@ -6664,6 +6845,1212 @@ tilesEl && tilesEl.addEventListener('click', e => {
 const fo = document.getElementById('dashfocus');
 fo && fo.addEventListener('click', e => { if (e.target.closest('[data-cfclear]')) say('Cross-filter cleared. Every tile shows all members again.'); });
 if (state.tab === 'dash') renderDash();
+})();
+</script>
+<script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// SnapKit: Studio's snap pieces (snap.js, draft PR 52) as a small kit any DERPYBase page can use, so intake, staging,
+// Curate and the "how it works" explainers speak the same language as the Build tab instead of a fork of it.
+//
+// What is shared with snap.js, on purpose:
+//  - the look: the same .chip / .teeth / .snappop / .snapcast / .gap / .snapin / .clash / .snapfly classes, styled by
+//    snap.css itself (kit.css adds only the board layout a page without Build's shelves needs);
+//  - the tooth geometry: four-ish slots 18px apart, 14px wide, 8px deep, tabs hanging under a "tab" piece and sockets cut
+//    into the top of a "socket" piece (SnapKit.cup is the same path snap.js keySVG draws; test_kit.js checks they match);
+//  - the rule that the picture is the refusal: a page gives the kit the rows a piece's teeth are read from and one
+//    fit(id, rail, state) function; the kit draws the teeth from the same rows and refuses with fit()'s words, so the
+//    two can't disagree; a refusal leaves the board exactly as it was and offers the fix as a button;
+//  - the "build it in front of me" replay: clear the board, fly each piece in from the tray, snap them in order, and
+//    end with exactly the board you started with.
+//
+// Nothing here computes a number. A page draws its own result from board.state in onChange.
+//
+// SnapKit.board(root, spec) -> board
+//   spec.slots   [{id, label}]                       tooth positions, left to right
+//   spec.rails   [{id, kw, what, kind:'tab'|'socket'|'plain', max, empty, flex}]   the sentence, in reading order
+//   spec.pieces  {id: {label, rail, teeth:[slotId], hue, tip, note}}    every piece the board knows
+//   spec.tray    [pieceId]                            pieces offered to snap in (the rest only arrive by a fix)
+//   spec.state   {railId: [pieceId]}                  starting board
+//   spec.fit(id, railId, state) -> {ok, plain, why, fixes:[{label, go:true|false, apply(state)}], forecast}
+//   spec.tooth(id, slotId, state) -> 'lock'|'clash'|'plug'|''           optional: is this tooth plugged in now
+//   spec.onChange(state, ev)                          draw the result; ev = {type:'snap'|'unsnap'|'move'|'fix'|'set'|'replay', id}
+//   spec.name                                         used in announcements ("Reshape board")
+//   spec.toothWords {tab, socket}                     what a tooth means here (default needs / has); spec.keyLabel heads the slot key
+(function(){
+'use strict';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, reduced() ? 0 : ms));
+const clone = s => JSON.parse(JSON.stringify(s));
+// the tooth: identical to snap.js keySVG's cup (x = 2 + i*18; 14 wide; 8 deep)
+const cup = x => `M${x},0 V3 Q${x},8 ${x+5},8 H${x+9} Q${x+14},8 ${x+14},3 V0`;
+
+function teethSVG(spec, id, st){
+  const P = spec.pieces[id], rail = railOf(spec, P.rail), kind = rail ? rail.kind : 'plain';
+  if (kind === 'plain' || !spec.slots.length) return '';
+  const have = new Set(teethOf(spec, id, st)), w = 2 + spec.slots.length * 18;
+  const parts = spec.slots.map((s, i) => {
+    const x = 2 + i*18, t = spec.tooth ? (spec.tooth(id, s.id, st) || '') : '';
+    if (kind === 'tab') return have.has(s.id) ? `<path class="t need${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>` : '';
+    return have.has(s.id) ? `<path class="s reach${t ? ' ' + t : ''}" data-f="${esc(s.id)}" d="${cup(x)}"><title>${esc(s.label)}</title></path>`
+      : (t === 'clash' ? `<path class="s miss clash" data-f="${esc(s.id)}" d="M${x+2},0 L${x+12},0 L${x+7},7 Z"><title>${esc(s.label)}: missing</title></path>`   // the failed check, loud
+      : `<rect class="s miss${t ? ' ' + t : ''}" data-f="${esc(s.id)}" x="${x+3}" y="0" width="8" height="2.5"/>`);
+  }).join('');
+  const list = spec.slots.filter(s => have.has(s.id)).map(s => s.label).join(', ') || 'none';
+  const words = spec.toothWords || {tab: 'needs', socket: 'has'};
+  return `<svg class="teeth" viewBox="0 0 ${w} 9" width="${w}" height="9" style="width:${w}px" aria-hidden="true"><title>${esc(P.label)} ${kind === 'tab' ? words.tab : words.socket}: ${esc(list)}</title>${parts}</svg>`;
+}
+const railOf = (spec, r) => spec.rails.find(x => x.id === r);
+// a piece's teeth: a list, or a function of the board (an "as of" piece can add a socket to the grain, say)
+const teethOf = (spec, id, st) => { const t = spec.pieces[id].teeth; return (typeof t === 'function' ? t(st) : t) || []; };
+
+function board(root, spec){
+  const B = {spec, state: clone(spec.state || {}), busy: false, history: []};
+  spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; });
+  root.classList.add('skit', 'snapboard');
+  root.innerHTML = `<div class="skit-sentence" role="group" aria-label="${esc(spec.name || 'Snap board')}"></div><div class="skit-key" aria-hidden="true"></div>
+    <div class="skit-tray" aria-label="Pieces you can snap in"></div>
+    <div class="skit-tools"><button class="chipbtn skit-replay" type="button" title="Rebuild this board piece by piece, in front of you. You end with the same board.">▶ Snap it together</button><button class="chipbtn skit-undo" type="button" disabled>Undo</button></div>
+    <div class="snapcast"></div><div class="snapsr" aria-live="polite"></div>`;
+  const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
+  const cast = $('.snapcast'), live = $('.snapsr');
+  const say = t => { live.textContent = ''; setTimeout(() => live.textContent = t, 30); };
+  const where = id => spec.rails.find(r => B.state[r.id].includes(id));
+  const onBoard = id => !!where(id);
+
+  function pieceHTML(id, inTray){
+    const P = spec.pieces[id], rail = railOf(spec, P.rail), kind = rail ? rail.kind : 'plain';
+    const dk = kind === 'tab' ? 'meas' : kind === 'socket' ? 'dim' : 'plain';
+    const F = inTray ? spec.fit(id, P.rail, B.state) : {ok: true};
+    const words = spec.toothWords || {tab: 'needs', socket: 'has'}, tl = (spec.slots || []).filter(s => teethOf(spec, id, B.state).includes(s.id)).map(s => s.label);
+    const aria = `${P.label}${P.tip ? ', ' + P.tip : ''}.${tl.length && kind !== 'plain' ? ` It ${kind === 'tab' ? words.tab : words.socket} ${tl.join(', ')}.` : ''} ${inTray ? (F.ok ? 'Enter snaps it in.' : 'Won’t fit: ' + (F.plain || F.why)) : 'Delete takes it out, Alt and an arrow key moves it.'}`;
+    return `<span class="chip${inTray ? ' skit-in-tray' : ''}${inTray && !F.ok ? ' skit-nofit' : ''}" draggable="true" tabindex="0" role="group" aria-label="${esc(aria)}" data-kind="${dk}" data-id="${esc(id)}" title="${esc(P.tip || '')}">` +
+      `<span class="cb"><i style="background:${esc((typeof P.hue === 'function' ? P.hue(B.state) : P.hue) || '#9c9ca8')}"></i></span><span class="skit-lab">${esc(P.label)}</span>${P.note ? `<span class="skit-note">${esc(P.note)}</span>` : ''}` +
+      (inTray ? '' : `<button class="x" type="button" tabindex="-1" data-out="${esc(id)}" aria-label="Take out ${esc(P.label)}">×</button>`) + teethSVG(spec, id, B.state) + '</span>';
+  }
+  function render(fresh){
+    closePop();   // a refusal's words and fixes describe the board it was raised on; any redraw retires it
+    $('.skit-sentence').innerHTML = spec.rails.map(r => `<div class="shelf skit-rail" data-rail="${esc(r.id)}"${r.flex ? ` style="flex:${esc(r.flex)}"` : ''}><h4><span class="kw">${esc(r.kw)}</span><span class="what">${esc(r.what || '')}</span></h4><div class="chips">${B.state[r.id].map(id => pieceHTML(id)).join('') || `<span class="skit-empty">${esc(r.empty || 'drop a piece here')}</span>`}</div></div>`).join('');
+    const sk = root.querySelector('.skit-key');
+    if (sk) sk.innerHTML = spec.slots.length ? `<span>${esc(spec.keyLabel || 'Tooth positions, left to right')}:</span>` + spec.slots.map((s, i) => `<span><svg width="15" height="9" aria-hidden="true"><path d="${cup(0.5)}" fill="#e4e4ee" stroke="#55556a" stroke-width="1.2"/></svg><b>${i + 1}</b> ${esc(s.label)}</span>`).join('') : '';
+    const tray = (spec.tray || []).filter(id => !onBoard(id));
+    $('.skit-tray').innerHTML = tray.length ? `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span>` + tray.map(id => pieceHTML(id, true)).join('') : `<span class="skit-traylab">${esc(spec.trayLabel || 'Pieces')}</span><span class="skit-empty">every piece is on the board</span>`;
+    if (fresh){ const c = $(`.skit-sentence .chip[data-id="${CSS.escape(fresh)}"]`); if (c && !reduced()) c.classList.add('snapin'); }
+    $('.skit-undo').disabled = !B.history.length || B.busy;
+  }
+  function changed(ev){ render(ev && (ev.type === 'snap' || ev.type === 'fix') ? ev.id : null); if (spec.onChange) spec.onChange(B.state, ev || {type: 'set'}); }
+  function push(){ B.history.push(clone(B.state)); if (B.history.length > 60) B.history.shift(); }
+
+  // ------------------------------------------------------------ the three moves: snap, refuse, unsnap
+  function snap(id, idx){
+    const P = spec.pieces[id]; if (!P) return {ok: false, why: 'Not a piece on this board.'};
+    if (onBoard(id)) return {ok: true, dup: true};
+    const F = spec.fit(id, P.rail, B.state);
+    if (!F.ok) return F;
+    push();
+    const r = B.state[P.rail]; const rail = railOf(spec, P.rail);
+    let swapped = [];
+    if (rail.max && r.length >= rail.max) swapped = r.splice(0, r.length - rail.max + 1); // a one-piece rail swaps its piece
+    r.splice(idx == null ? r.length : Math.max(0, Math.min(idx, r.length)), 0, id);
+    changed({type: 'snap', id}); tick(true);
+    say(`${P.label} snapped into ${rail.kw}.${swapped.length ? ' ' + swapped.map(x => spec.pieces[x].label).join(', ') + ' went back to the tray (one at a time here).' : ''} ${F.forecast || ''}`);
+    if (swapped.length) toastIn(`${P.label} replaced ${swapped.map(x => spec.pieces[x].label).join(', ')}: ${rail.kw} holds one piece`);
+    return F;
+  }
+  // a short visible note inside the board (the live region says the same for screen readers)
+  function toastIn(t){ let n = root.querySelector('.skit-toast'); if (!n){ n = document.createElement('div'); n.className = 'skit-toast'; root.appendChild(n); } n.textContent = t; n.classList.remove('on'); void n.offsetWidth; n.classList.add('on'); clearTimeout(B.tt); B.tt = setTimeout(() => n.classList.remove('on'), 2600); }
+  function unsnap(id){
+    const w = where(id); if (!w) return false;
+    push(); B.state[w.id] = B.state[w.id].filter(x => x !== id);
+    if (spec.after) spec.after(B.state, {type: 'unsnap', id});
+    changed({type: 'unsnap', id}); say(`${spec.pieces[id].label} taken out.`);
+    return true;
+  }
+  function move(id, d){
+    const w = where(id); if (!w) return; const a = B.state[w.id], i = a.indexOf(id), j = i + d;
+    if (j < 0 || j >= a.length) return; push(); a.splice(i, 1); a.splice(j, 0, id); changed({type: 'move', id});
+    const c = $(`.skit-sentence .chip[data-id="${CSS.escape(id)}"]`); c && c.focus();
+  }
+  function refuse(id, F, x, y){
+    closePop();
+    const P = spec.pieces[id];
+    $$('.skit-sentence .chip').forEach(c => c.classList.toggle('clash', (F.clashes || []).includes(c.dataset.id)));
+    const pop = document.createElement('div'); pop.className = 'snappop'; pop.setAttribute('role', 'alertdialog'); pop.setAttribute('aria-label', `${P.label} won’t fit`);
+    pop.innerHTML = `<b>${esc(P.label)} won’t fit</b><p>${esc(F.plain || F.why)}</p>${F.plain && F.why && F.why !== F.plain ? `<details><summary>The technical reason</summary>${esc(F.why)}</details>` : ''}` +
+      `<div class="acts">${(F.fixes || []).map((f, i) => `<button type="button" class="${f.go === false ? '' : 'go'}" data-fix="${i}">${esc(f.label)}</button>`).join('')}<button type="button" data-close>Leave it</button></div>`;
+    const r = root.getBoundingClientRect();
+    pop.style.left = Math.max(4, Math.min((x == null ? r.width / 3 : x - r.left), r.width - 390)) + 'px';
+    pop.style.top = Math.max(4, (y == null ? 40 : y - r.top) + 8) + 'px';
+    root.appendChild(pop);
+    pop.addEventListener('click', e => {
+      const fb = e.target.closest('[data-fix]');
+      if (fb){ const f = F.fixes[+fb.dataset.fix]; push(); f.apply(B.state); closePop(); changed({type: 'fix', id}); tick(true); say(`${f.label}. Done.`); return; }
+      if (e.target.closest('[data-close]')) closePop(true);
+    });
+    B.popFrom = document.activeElement;
+    const first = pop.querySelector('button'); first && first.focus();
+    tick(false); say(`${P.label} won’t fit. ${F.plain || F.why}`);
+    if (spec.onRefuse) spec.onRefuse(id, F);
+  }
+  function closePop(restore){ const had = $$('.snappop'); had.forEach(p => p.remove()); $$('.chip.clash').forEach(c => c.classList.remove('clash')); if (restore && had.length && B.popFrom && document.contains(B.popFrom)) B.popFrom.focus(); }
+  function tick(ok){
+    if (!B.sound) return;
+    try { const C = B.ac || (B.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain();
+      o.frequency.value = ok ? 880 : 140; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.05, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + (ok ? .07 : .2));
+      o.connect(g); g.connect(C.destination); o.start(); o.stop(C.currentTime + .25); } catch (e) {}
+  }
+  // a piece parked off its home rail (a held value, say) goes home only if it fits now
+  function goHome(id, idx, x, y){
+    const P = spec.pieces[id], w = where(id); if (!w || w.id === P.rail) return {ok: true};
+    const F = spec.fit(id, P.rail, B.state);
+    if (!F.ok){ refuse(id, F, x, y); return F; }
+    push(); B.state[w.id] = B.state[w.id].filter(x2 => x2 !== id); const r = B.state[P.rail];
+    r.splice(idx == null ? r.length : Math.min(idx, r.length), 0, id);
+    changed({type: 'snap', id}); tick(true); say(`${P.label} snapped in. ${F.forecast || ''}`);
+    return F;
+  }
+  function attempt(id, idx, x, y){
+    const F = snap(id, idx);
+    if (!F.ok) refuse(id, F, x, y);
+    return F;
+  }
+
+  // ------------------------------------------------------------ drag and drop (same feel as Build: gap, forecast, glow)
+  let gap = null;
+  function indexAt(chips, x, y, skip){
+    const cs = [...chips.querySelectorAll('.chip')].filter(c => c.dataset.id !== skip);
+    let i = 0; for (const c of cs){ const r = c.getBoundingClientRect(); if (y > r.bottom + 4) { i++; continue; } if (y >= r.top - 6 && x > r.left + r.width / 2) i++; }
+    return i;
+  }
+  root.addEventListener('dragstart', e => {
+    const c = e.target.closest('.chip'); if (!c || B.busy) return;
+    const id = c.dataset.id, from = c.classList.contains('skit-in-tray') ? 'tray' : 'board';
+    const parked = from === 'board' && where(id) && where(id).id !== spec.pieces[id].rail;
+    const F = from === 'board' && !parked ? {ok: true} : spec.fit(id, spec.pieces[id].rail, B.state);
+    B.drag = {id, from, F};
+    try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+    root.classList.add('dragging'); c.classList.add('lifted');
+    const rail = $(`.skit-rail[data-rail="${CSS.escape(spec.pieces[id].rail)}"]`); rail && rail.classList.add('target', F.ok ? 'fits' : 'locked');
+    cast.innerHTML = from === 'board' && !parked ? '<b>Move it</b> · or drop it off the board to take it out' : F.ok ? `<b>Snaps in</b>${F.forecast ? ' · ' + esc(F.forecast) : ''}` : `<b>Won’t fit</b> · ${esc(F.plain || F.why)}`;
+    cast.classList.toggle('no', !F.ok); cast.classList.add('on');
+  });
+  root.addEventListener('dragover', e => {
+    if (!B.drag) return; e.preventDefault();
+    const rail = e.target.closest('.skit-rail'), home = spec.pieces[B.drag.id].rail;
+    $$('.skit-rail').forEach(r => r.classList.toggle('over', r === rail));
+    if (rail && rail.dataset.rail === home && B.drag.F.ok){
+      const chips = rail.querySelector('.chips'), i = indexAt(chips, e.clientX, e.clientY, B.drag.id);
+      if (B.drag.idx !== i || !gap){ gap && gap.remove(); gap = document.createElement('span'); gap.className = 'gap';
+        const cs = [...chips.querySelectorAll('.chip')].filter(c => c.dataset.id !== B.drag.id); chips.insertBefore(gap, cs[i] || null); requestAnimationFrame(() => gap && gap.classList.add('open')); B.drag.idx = i; }
+    }
+  });
+  root.addEventListener('drop', e => {
+    if (!B.drag) return; e.preventDefault();
+    const {id, from, idx} = B.drag; const inSentence = e.target.closest('.skit-sentence');
+    cleanup();
+    if (from === 'board'){
+      if (!inSentence) { unsnap(id); return; }
+      const tr = e.target.closest('.skit-rail');
+      if (tr && tr.dataset.rail === spec.pieces[id].rail && where(id).id !== tr.dataset.rail){ goHome(id, idx, e.clientX, e.clientY); return; }
+      const w = where(id), a = B.state[w.id], i = a.indexOf(id); const j = idx == null ? i : idx;
+      if (j !== i){ push(); a.splice(i, 1); a.splice(Math.min(j, a.length), 0, id); changed({type: 'move', id}); }
+      return;
+    }
+    if (inSentence || e.target.closest('.skit-tray') === null) attempt(id, idx, e.clientX, e.clientY);
+  });
+  // a page can redraw a board's container (Staging does, per file): a detached board ignores the document from then on
+  // a page can redraw a board's container (Staging does, per file): a detached board unhooks itself from the document
+  const docOver = e => { if (!document.contains(root)) return unhook(); if (B.drag && B.drag.from === 'board' && !root.contains(e.target)) e.preventDefault(); };
+  const docDrop = e => { if (!document.contains(root)) return unhook(); if (B.drag && B.drag.from === 'board' && !root.contains(e.target)){ e.preventDefault(); const id = B.drag.id; cleanup(); unsnap(id); } };
+  const docEnd = () => { if (!document.contains(root)) return unhook(); if (B.drag) cleanup(); };
+  function unhook(){ document.removeEventListener('dragover', docOver); document.removeEventListener('drop', docDrop); document.removeEventListener('dragend', docEnd); }
+  document.addEventListener('dragover', docOver); document.addEventListener('drop', docDrop); document.addEventListener('dragend', docEnd);
+  function cleanup(){ B.drag = null; root.classList.remove('dragging'); cast.classList.remove('on'); gap && gap.remove(); gap = null; $$('.skit-rail').forEach(r => r.classList.remove('target', 'fits', 'locked', 'over')); $$('.lifted').forEach(c => c.classList.remove('lifted')); }
+
+  // ------------------------------------------------------------ clicks and keys (every move works without a mouse)
+  root.addEventListener('click', e => {
+    const out = e.target.closest('[data-out]'); if (out){ unsnap(out.dataset.out); return; }
+    if (e.target.closest('.skit-replay')){ B.busy ? B.stop = true : replay(); return; }
+    if (e.target.closest('.skit-undo')){ undo(); return; }
+    const pk = e.target.closest('.skit-sentence .chip'); if (pk && !B.busy && where(pk.dataset.id) && where(pk.dataset.id).id !== spec.pieces[pk.dataset.id].rail){ const r = pk.getBoundingClientRect(); goHome(pk.dataset.id, null, r.left, r.bottom); return; }
+    const t = e.target.closest('.skit-in-tray'); if (t && !B.busy){ const r = t.getBoundingClientRect(); attempt(t.dataset.id, null, r.left, r.bottom); }
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && root.querySelector('.snappop')){ closePop(true); return; }
+    const c = e.target.classList && e.target.classList.contains('chip') ? e.target : null; if (!c || B.busy) return;
+    const id = c.dataset.id;
+    if (c.classList.contains('skit-in-tray') && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); const r = c.getBoundingClientRect(); const F = attempt(id, null, r.left, r.bottom);
+      if (F.ok){ const n = root.querySelector(`.skit-sentence .chip[data-id="${CSS.escape(id)}"]`); n && n.focus(); } return; }
+    if (!c.classList.contains('skit-in-tray')){
+      if ((e.key === 'Enter' || e.key === ' ') && where(id) && where(id).id !== spec.pieces[id].rail){ e.preventDefault(); const r = c.getBoundingClientRect(); goHome(id, null, r.left, r.bottom); return; }
+      if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault();
+        const all = [...root.querySelectorAll('.skit-sentence .chip')], i = all.indexOf(c), next = (all[i + 1] || all[i - 1] || {}).dataset;
+        unsnap(id); const n = (next && root.querySelector(`.skit-sentence .chip[data-id="${CSS.escape(next.id)}"]`)) || root.querySelector('.skit-tray .chip'); n && n.focus(); }
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); move(id, e.key === 'ArrowLeft' ? -1 : 1); }
+    }
+  });
+  function undo(){ if (B.busy || !B.history.length) return; B.state = B.history.pop(); closePop(); changed({type: 'set'}); say('Undone.'); }
+
+  // ------------------------------------------------------------ build it in front of me
+  async function fly(id, rid){
+    const src = root.querySelector(`.skit-tray .chip[data-id="${CSS.escape(id)}"]`) || root.querySelector('.skit-tray');
+    const rail = root.querySelector(`.skit-rail[data-rail="${CSS.escape(rid || spec.pieces[id].rail)}"] .chips`);
+    if (!src || !rail || reduced()) return;
+    const a = src.getBoundingClientRect(), b = rail.getBoundingClientRect();
+    const f = document.createElement('div'); f.className = 'snapfly'; f.textContent = spec.pieces[id].label;
+    f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; document.body.appendChild(f);
+    await sleep(20); f.style.left = (b.left + Math.min(b.width - 80, rail.querySelectorAll('.chip').length * 130)) + 'px'; f.style.top = b.top + 'px';
+    await sleep(440); f.remove();
+  }
+  async function replay(){
+    if (B.busy) return; closePop();
+    const target = clone(B.state), order = spec.rails.flatMap(r => target[r.id].map(id => [r.id, id]));
+    B.busy = true; B.stop = false; root.classList.add('busy');
+    const btn = $('.skit-replay'); btn.textContent = '■ Stop the replay';
+    spec.rails.forEach(r => B.state[r.id] = []); changed({type: 'replay'});
+    for (const [rid, id] of order){
+      if (B.stop) break;
+      await sleep(160); await fly(id, rid);
+      B.state[rid].push(id); // back on the rail it was on (a fix can park a piece off its home rail, say in holds)
+      changed({type: 'snap', id}); tick(true); await sleep(spec.replayPause || 380);
+    }
+    if (B.stop){ B.state = target; changed({type: 'set'}); }
+    B.busy = false;   // the replay ends on the board it started from, so it adds no undo step
+    root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
+    if (spec.onChange) spec.onChange(B.state, {type: 'replayed'});
+    say('Snapped together.');
+    return B.state;
+  }
+
+  Object.assign(B, {snap, unsnap, goHome, attempt, refuse, move, undo, replay, render, closePop, where, onBoard,
+    set(st){ if (B.busy) return; push(); B.state = clone(st); spec.rails.forEach(r => { if (!B.state[r.id]) B.state[r.id] = []; }); changed({type: 'set'}); },
+    // the page changed the board's state from outside (Curate's cards, say): one undo step, no onChange echo
+    adopt(st){ if (B.busy) return; push(); B.state = clone(st); render(); },
+    fitOf: id => spec.fit(id, spec.pieces[id].rail, B.state), sound: false});
+  render(); if (spec.onChange) spec.onChange(B.state, {type: 'set'});
+  return B;
+}
+
+window.SnapKit = {board, cup, teethSVG, teethOf, esc};
+})();
+
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// FlowCore: one grammar for flow charts, with no DOM. A person edits the nodes; each field they add changes what the
+// same rows are drawn as:
+//   nodes                        -> a map of the nodes
+//   nodes + weight               -> bubbles (each node sized by the weight)
+//   nodes + links                -> a network (who moves where)
+//   nodes + links + weight       -> a Sankey (the links become bands)
+//   ... + order (visit order)    -> an alluvial chart (one column per step)
+//   nodes + member (+ date)      -> dots: each member a dot at their last node (and, with a date, moving over time)
+// The rows underneath never change: an entity (a member) is at a node (a care setting) at a time (a service date),
+// with a weight (a claim's paid amount). Node rows say which source values make up each node.
+//
+// Everything here is a pure function of (claim rows, node rows, pieces), so the same code runs in the page, in the
+// dashboard tile and in node tests. Nothing invents a value: a member with no claims has no visits, a void claim is not
+// a visit, and a dot between two claims is drawn where its member was last seen, because that is all the store knows.
+(function(root){
+'use strict';
+
+// ------------------------------------------------------------------ node presets (each is just a starting set of node rows)
+// x and y are 0..1 on the map. Left to right is also the Sankey's column order; top to bottom is the stacking order.
+const PRESETS = {
+  bill_kind: {label: 'Care setting', nodes: [
+    {id: 'office', label: 'Office', values: ['OFFICE'], x: .07, y: .30, color: '#4b3fd1'},
+    {id: 'outpt', label: 'Outpatient', values: ['OUTPT'], x: .26, y: .74, color: '#2a86c7'},
+    {id: 'ed', label: 'Emergency', values: ['ED', 'ED-PROF'], x: .45, y: .22, color: '#d55e00'},
+    {id: 'obs', label: 'Observation', values: ['OBS'], x: .58, y: .60, color: '#b65c9b'},
+    {id: 'inpt', label: 'Hospital stay', values: ['INPT', 'INPT-PROF'], x: .74, y: .30, color: '#7a4fb0'},
+    {id: 'snf', label: 'Skilled nursing', values: ['SNF', 'SNF-PROF'], x: .93, y: .66, color: '#3d7d6a'},
+  ]},
+  specialty: {label: 'Specialty group', nodes: [
+    {id: 'primary', label: 'Primary care', values: ['Family medicine'], x: .07, y: .34, color: '#4b3fd1'},
+    {id: 'behav', label: 'Behavioral health', values: ['Psychiatry'], x: .22, y: .78, color: '#2a86c7'},
+    {id: 'dialysis', label: 'Dialysis', values: ['Outpatient dialysis'], x: .36, y: .56, color: '#8a6d12'},
+    {id: 'spec', label: 'Specialists', values: ['Orthopedics', 'Obstetrics', 'Cardiology', 'Clinical laboratory'], x: .38, y: .14, color: '#b65c9b'},
+    {id: 'emerg', label: 'Emergency', values: ['Emergency medicine'], x: .56, y: .30, color: '#d55e00'},
+    {id: 'hosp', label: 'Hospital', values: ['Acute care hospital', 'Hospitalist', 'Neonatology'], x: .76, y: .40, color: '#7a4fb0'},
+    {id: 'snf', label: 'Skilled nursing', values: ['Skilled nursing facility'], x: .93, y: .70, color: '#3d7d6a'},
+  ]},
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const preset = attr => clone(PRESETS[attr].nodes).map(n => Object.assign({hidden: false}, n));
+// Same-day claims at two nodes: order them the way care runs (office before the ED, the ED before a stay, a stay
+// before skilled nursing), never by claim number, which means nothing clinically.
+const RANK = {OFFICE: 1, OUTPT: 2, ED: 3, 'ED-PROF': 3, OBS: 4, INPT: 5, 'INPT-PROF': 5, SNF: 6, 'SNF-PROF': 6,
+  'Family medicine': 1, Psychiatry: 1, 'Outpatient dialysis': 2, Orthopedics: 2, Obstetrics: 2, Cardiology: 2, 'Clinical laboratory': 2,
+  'Emergency medicine': 3, 'Acute care hospital': 5, Hospitalist: 5, Neonatology: 5, 'Skilled nursing facility': 6};
+const valueOf = (attr, r) => attr === 'bill_kind' ? r.bill_kind : attr === 'specialty' ? r.specialty : r[attr];
+
+// ------------------------------------------------------------------ the pieces and the grammar
+// Pieces live on five rails (the snap board's sentence): nodes, links, weight, order, follow.
+const MODES = ['map', 'bubbles', 'network', 'sankey', 'alluvial', 'dots'];
+const MODE_NAME = {map: 'Map', bubbles: 'Bubbles', network: 'Network', sankey: 'Sankey', alluvial: 'Alluvial', dots: 'Dots'};
+function fields(board){
+  const b = board || {}, has = r => (b[r] || []).length > 0;
+  const nodes = (b.nodes || [])[0] || null;
+  return {nodes, attr: nodes === 'n_specialty' ? 'specialty' : nodes ? 'bill_kind' : null,
+    links: has('links'), weight: ((b.weight || [])[0] || '').replace('w_', '') || null, order: has('order'),
+    member: (b.follow || []).includes('f_member'), date: (b.follow || []).includes('f_date')};
+}
+function mode(board){
+  const F = fields(board);
+  if (!F.nodes) return 'empty';
+  if (F.member) return 'dots';
+  if (F.order && F.links) return 'alluvial';
+  if (F.links && F.weight) return 'sankey';
+  if (F.links) return 'network';
+  if (F.weight) return 'bubbles';
+  return 'map';
+}
+// The smallest board that draws a mode, keeping the node piece and weight the person already chose.
+function recipe(m, board){
+  const F = fields(board), n = F.nodes || 'n_setting', w = 'w_' + (F.weight || 'members');
+  return {map: {nodes: [n]}, bubbles: {nodes: [n], weight: [w]}, network: {nodes: [n], links: ['l_next']},
+    sankey: {nodes: [n], links: ['l_next'], weight: [w]}, alluvial: {nodes: [n], links: ['l_next'], weight: [w], order: ['o_visit']},
+    dots: {nodes: [n], links: ['l_next'], follow: ['f_member', 'f_date']}}[m];
+}
+
+// ------------------------------------------------------------------ rows -> visits -> moves
+// A visit is a run of a member's consecutive claims (by service date) at one node. Moving between nodes is a move.
+// Void claims are not utilization (R-UTIL-VOID), so they are not visits; claims with no member key can't be followed.
+function visits(rows, nodes, attr){
+  const nodeOf = {}, out = {byMember: {}, nVisits: 0, nMoves: 0, dropped: {void: 0, unmatched: 0, hidden: 0, unmapped: 0}, claims: 0, payerOf: {}};
+  nodes.forEach(n => n.values.forEach(v => nodeOf[v] = n));
+  const per = {};
+  for (const r of rows){
+    if (r.status === 'void'){ out.dropped.void++; continue; }
+    if (!r.member_key){ out.dropped.unmatched++; continue; }
+    const n = nodeOf[valueOf(attr, r)];
+    if (!n){ out.dropped.unmapped++; continue; }
+    if (n.hidden){ out.dropped.hidden++; (per[r.member_key] = per[r.member_key] || []).push({r, n: null, rank: 0}); continue; }
+    (per[r.member_key] = per[r.member_key] || []).push({r, n: n.id, rank: RANK[valueOf(attr, r)] || 9});
+  }
+  for (const m of Object.keys(per).sort()){
+    const cs = per[m].sort((a, b) => a.r.svc < b.r.svc ? -1 : a.r.svc > b.r.svc ? 1 : a.rank - b.rank || String(a.r.chain).localeCompare(String(b.r.chain)));
+    const vs = []; let cut = false;
+    for (const c of cs){
+      // a claim at a hidden node is a break: the visits either side of it are not joined by a move that didn't happen
+      if (c.n === null){ cut = vs.length > 0; continue; }
+      const last = cut ? null : vs[vs.length - 1];
+      if (last && last.node === c.n){ last.end = c.r.svc; last.claims++; last.paid += c.r.paid || 0; last.chains.push(c.r.chain); }
+      else { vs.push({member: m, node: c.n, start: c.r.svc, end: c.r.svc, claims: 1, paid: c.r.paid || 0, payer: c.r.payer, chains: [c.r.chain], cut: cut || undefined}); cut = false; }
+      out.claims++;
+    }
+    if (!vs.length) continue;
+    vs.forEach((v, i) => v.i = i);
+    out.byMember[m] = vs; out.nVisits += vs.length; out.nMoves += vs.filter((v, i) => i && !v.cut).length;
+    out.payerOf[m] = vs[0].payer;
+  }
+  return out;
+}
+// One weight for nodes and links, defined once so every chart agrees:
+//   members: distinct members who visited the node / made the move
+//   visits:  visits at the node / moves along the link
+//   paid:    settled paid of the claims in those visits (a link carries the paid of the visit it arrives at)
+function weigh(kind, list){
+  if (kind === 'paid') return list.reduce((s, v) => s + v.paid, 0);
+  if (kind === 'visits') return list.length;
+  return new Set(list.map(v => v.member)).size;
+}
+function graph(V, kind){
+  const nodes = {}, links = {};
+  for (const vs of Object.values(V.byMember)){
+    vs.forEach((v, i) => {
+      (nodes[v.node] = nodes[v.node] || []).push(v);
+      if (i && !v.cut) { const k = vs[i - 1].node + '>' + v.node; (links[k] = links[k] || []).push(v); }
+    });
+  }
+  const N = {}, L = {};
+  for (const [id, list] of Object.entries(nodes)) N[id] = {id, w: weigh(kind || 'members', list), members: new Set(list.map(v => v.member)).size, visits: list.length, paid: weigh('paid', list)};
+  for (const [k, list] of Object.entries(links)){ const [a, b] = k.split('>'); L[k] = {key: k, a, b, w: weigh(kind || 'members', list), members: new Set(list.map(v => v.member)).size, moves: list.length, paid: weigh('paid', list)}; }
+  return {nodes: N, links: L};
+}
+// Visit order: column k holds every member's k-th visit; a link joins a member's k-th and (k+1)-th visits.
+function steps(V, kind, K){
+  const cols = [], links = {};
+  let longest = 0, beyond = 0;
+  for (const vs of Object.values(V.byMember)){ longest = Math.max(longest, vs.length); if (vs.length > K) beyond++; }
+  // a column where fewer than 3 members (and under 5%) remain is noise: stop before it, and say how many go further
+  const N = Object.keys(V.byMember).length, reach = k => Object.values(V.byMember).filter(vs => vs.length > k).length;
+  let n = Math.min(K, longest); while (n > 2 && reach(n - 1) < Math.max(3, .05 * N)) n--;
+  beyond = Object.values(V.byMember).filter(vs => vs.length > n).length;
+  for (let k = 0; k < n; k++) cols.push({});
+  for (const vs of Object.values(V.byMember)){
+    vs.slice(0, n).forEach((v, k) => {
+      (cols[k][v.node] = cols[k][v.node] || []).push(v);
+      if (k && !v.cut) { const key = vs[k - 1].node + '>' + v.node + '@' + k; (links[key] = links[key] || []).push(v); }
+    });
+  }
+  return {K: n, beyond, longest,
+    cols: cols.map(c => Object.fromEntries(Object.entries(c).map(([id, list]) => [id, {id, w: weigh(kind || 'members', list), members: new Set(list.map(v => v.member)).size}]))),
+    links: Object.entries(links).map(([key, list]) => { const [ab, k] = key.split('@'), [a, b] = ab.split('>'); return {key, a, b, k: +k, w: weigh(kind || 'members', list), members: new Set(list.map(v => v.member)).size}; })};
+}
+// Members behind a node, a move, or a node at a step: the key set a pick cross-filters by.
+function membersAt(V, nodeId){ const s = new Set(); for (const [m, vs] of Object.entries(V.byMember)) if (vs.some(v => v.node === nodeId)) s.add(m); return s; }
+function membersOn(V, a, b){ const s = new Set(); for (const [m, vs] of Object.entries(V.byMember)) for (let i = 1; i < vs.length; i++) if (!vs[i].cut && vs[i - 1].node === a && vs[i].node === b){ s.add(m); break; } return s; }
+// Members whose k-th visit (0-based) is at a node, or whose k-th and (k+1)-th visits are a move: an alluvial pick.
+function membersAtStep(V, nodeId, k){ const s = new Set(); for (const [m, vs] of Object.entries(V.byMember)) if (vs[k] && vs[k].node === nodeId) s.add(m); return s; }
+function membersOnStep(V, a, b, k){ const s = new Set(); for (const [m, vs] of Object.entries(V.byMember)) if (vs[k] && !vs[k].cut && vs[k - 1].node === a && vs[k].node === b) s.add(m); return s; }
+
+// ------------------------------------------------------------------ time: where each member is on a given day
+const DAY = 86400000;
+const t = s => Date.parse(s + 'T00:00:00Z');
+// Position of one member at time T: before their first claim they aren't drawn; after it they sit at the node of their
+// latest visit, and travel to the next node over the `travel` days before its first claim (never longer than half the gap).
+function whereAt(vs, T, travel){
+  if (!vs.length || T < t(vs[0].start)) return null;
+  let i = 0; while (i + 1 < vs.length && t(vs[i + 1].start) <= T) i++;
+  const nx = vs[i + 1];
+  if (nx){
+    const arrive = t(nx.start), gap = arrive - t(vs[i].end), go = Math.min(travel * DAY, Math.max(DAY, gap / 2));
+    if (T > arrive - go) return {from: vs[i].node, to: nx.node, u: (T - (arrive - go)) / go, visit: vs[i]};
+  }
+  return {at: vs[i].node, visit: vs[i], seen: vs[i].end};
+}
+function span(V){
+  let lo = null, hi = null;
+  for (const vs of Object.values(V.byMember)) for (const v of vs){ if (!lo || v.start < lo) lo = v.start; if (!hi || v.end > hi) hi = v.end; }
+  return lo ? {lo, hi, t0: t(lo), t1: t(hi)} : null;
+}
+
+// ------------------------------------------------------------------ node edits (each returns new rows; the old rows are kept by the caller for undo)
+function merge(nodes, fromId, intoId){
+  if (fromId === intoId) return nodes;
+  const a = nodes.find(n => n.id === fromId), b = nodes.find(n => n.id === intoId); if (!a || !b) return nodes;
+  return nodes.filter(n => n.id !== fromId).map(n => n.id === intoId ? Object.assign({}, n, {label: b.label + ' + ' + a.label, values: [...b.values, ...a.values], merged: [...(b.merged || [b.label]), a.label]}) : n);
+}
+function split(nodes, id, attr){
+  const n = nodes.find(x => x.id === id); if (!n || n.values.length < 2) return nodes;
+  const base = PRESETS[attr].nodes;
+  const parts = n.values.map((v, i) => {
+    const home = base.find(b => b.values.includes(v));
+    return {id: i ? n.id + '-' + Math.abs(hash(v)).toString(36) : n.id, label: home && home.values.length === 1 ? home.label : prettify(v),
+      values: [v], x: Math.min(.97, Math.max(.03, n.x + (i - (n.values.length - 1) / 2) * .07)), y: Math.min(.95, Math.max(.05, n.y + (i % 2 ? .1 : -.02))), color: home ? home.color : n.color, hidden: false};
+  });
+  const out = []; nodes.forEach(x => x.id === id ? out.push(...parts) : out.push(x)); return out;
+}
+const prettify = v => ({OFFICE: 'Office', OUTPT: 'Outpatient', ED: 'Emergency (facility)', 'ED-PROF': 'Emergency (professional)', OBS: 'Observation', INPT: 'Hospital (facility)', 'INPT-PROF': 'Hospital (professional)', SNF: 'Skilled nursing (facility)', 'SNF-PROF': 'Skilled nursing (professional)'})[v] || v;
+function moveValue(nodes, value, toId){
+  const src = nodes.find(n => n.values.includes(value)); if (!src) return nodes;
+  let out = nodes.map(n => n.id === src.id ? Object.assign({}, n, {values: n.values.filter(v => v !== value)}) : n);
+  if (toId === '*own*'){ out.push({id: 'v' + Math.abs(hash(value)).toString(36), label: prettify(value), values: [value], x: Math.min(.97, src.x + .06), y: Math.min(.95, src.y + .12), color: src.color, hidden: false}); }
+  else out = out.map(n => n.id === toId ? Object.assign({}, n, {values: [...n.values, value]}) : n);
+  return out.filter(n => n.values.length);
+}
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h | 0; }
+// The node rows as a CSV a person can keep: one row per source value.
+function toCSV(nodes, attr){
+  const q = s => /[",\n]/.test(String(s)) ? '"' + String(s).replace(/"/g, '""') + '"' : String(s);
+  return ['source_field,source_value,node,x,y,hidden', ...nodes.flatMap(n => n.values.map(v => [attr, v, n.label, n.x.toFixed(3), n.y.toFixed(3), n.hidden ? 1 : 0].map(q).join(',')))].join('\n') + '\n';
+}
+
+const FlowCore = {RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
+root.FlowCore = FlowCore;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Flows: DERPYBase Studio's flow charts, built from the nodes up. The person edits one thing, the node map (drag a node,
+// drop one on another to merge, rename, hide, move a source value between nodes), and snaps fields onto it. Each field
+// changes what the same rows are drawn as (FlowCore.mode): a map, bubbles, a network, a Sankey, an alluvial chart, or
+// dots that move member by member. Every view morphs into the next, so the person sees that it is one chart.
+//
+// Interconnected: a node, a band, a step or a dot is a pick. A pick is the page's own cross-filter (state.dashFocus),
+// one key-set term on the tall side, so the dashboard tiles, the linked charts under the flow and any flow pinned to the
+// dashboard all keep the same members. A pick anywhere else (a payer bar, an age band) filters the flow the same way,
+// and the dashboard's slicers reach it like any tile (claims carry the dimension, or the flow says it can't use it).
+//
+// Runs after app.html's script, snap and dash.js, and wraps their globals the same way they do: atomSet and lab (the
+// three flow attributes), tileBody (a flow pinned to the dashboard), renderAll and switchTab (the Flows tab).
+'use strict';
+(function(){
+if (typeof state === 'undefined' || !window.FlowCore || !window.SnapKit) return;
+const C = window.FlowCore, NS = 'http://www.w3.org/2000/svg';
+const FL = window.FLOWS = {
+  nodes: {bill_kind: C.preset('bill_kind'), specialty: C.preset('specialty')},
+  hist: [], board: {nodes: ['n_setting'], links: ['l_next'], weight: ['w_members']},
+  T: null, playing: false, speed: 1, K: 5,
+};
+const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W8 = {members: {name: 'Members', unit: 'members', meas: 'claim_events'}, visits: {name: 'Visits', unit: 'visits', meas: 'claim_events'}, paid: {name: 'Paid', unit: 'paid', meas: 'paid'}};
+const fmtW = (kind, v) => kind === 'paid' ? fmt('paid', v) : fmtN.format(v) + ' ' + W8[kind].unit.replace(/s$/, v === 1 ? '' : 's');
+const plural = (n, w) => `${fmtN.format(n)} ${w}${n === 1 ? '' : 's'}`;
+const ATTR_NAME = {bill_kind: 'Care setting', specialty: 'Specialty group'};
+const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// ------------------------------------------------------------------ the three flow attributes, as key-set terms
+// care_node = "attr|nodeId" (members who visited the node), care_path = "attr|a>b" (members who made the move),
+// flow_member = a member key. They resolve through the current node rows, so editing the nodes updates the pick.
+// Not enumerable: Build's key-set editor lists KEY_ATTRS, and these terms are made by picking in a flow, not typed there.
+Object.entries({care_node: 'Flow node', care_path: 'Flow move', flow_member: 'Member'}).forEach(([k, v]) => Object.defineProperty(KEY_ATTRS, k, {value: v, enumerable: false, configurable: true}));
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+// "attr|a", "attr|a@k", "attr|a>b", "attr|a>b@k": a node, a node at a step, a move, a move into step k
+function parsePick(v){ const [attr, rest = ''] = String(v).split('|'), [ab, k] = rest.split('@'), [a, b] = ab.split('>'); return {attr, a, b: b || null, k: k == null ? null : +k}; }
+const nodeRow = (attr, id) => (FL.nodes[attr] || []).find(n => n.id === id);
+const baseLab = lab;
+lab = function(d, v){
+  if (d === 'care_node'){ const P = parsePick(v), n = nodeRow(P.attr, P.a); return (n ? n.label : P.a) + (P.k != null ? ` (${ORD[P.k]} visit)` : ''); }
+  if (d === 'care_path'){ const P = parsePick(v); return `${(nodeRow(P.attr, P.a) || {label: P.a}).label} → ${(nodeRow(P.attr, P.b) || {label: P.b}).label}${P.k != null ? ` (into the ${ORD[P.k]} visit)` : ''}`; }
+  if (d === 'flow_member') return 'member ' + v;
+  return baseLab.apply(this, arguments);
+};
+// All of a cutoff's claims under the current node rows (no filters): what a pick means, wherever it was made.
+FL.allVisits = function(attr){
+  const key = state.cutoff + '|' + attr + '|' + JSON.stringify(FL.nodes[attr]);
+  if (FL.allVisits.key !== key){ FL.allVisits.key = key; FL.allVisits.v = C.visits(factRows('claim_event'), FL.nodes[attr], attr); }
+  return FL.allVisits.v;
+};
+FL.memberSet = function(a, v){
+  if (a === 'flow_member') return new Set(keyIndex().all.has(v) || FL.allVisits('bill_kind').byMember[v] ? [v] : []);
+  const P = parsePick(v); if (!FL.nodes[P.attr]) return new Set();
+  const V = FL.allVisits(P.attr);
+  if (a === 'care_node') return P.k == null ? C.membersAt(V, P.a) : C.membersAtStep(V, P.a, P.k);
+  return P.k == null ? C.membersOn(V, P.a, P.b) : C.membersOnStep(V, P.a, P.b, P.k);
+};
+const baseAtom = atomSet;
+atomSet = function(c){ return ['care_node', 'care_path', 'flow_member'].includes(c.attr) ? FL.memberSet(c.attr, c.value) : baseAtom.apply(this, arguments); };
+
+// ------------------------------------------------------------------ one flow, computed: the rows it reads after the dashboard's slicers and cross-filter
+function compute(board, srcId, o){
+  o = o || {}; const saveCut = state.cutoff; if (o.cutoff && M.cutoffs[o.cutoff]) state.cutoff = o.cutoff;
+  try { return computeAt(board, srcId, o); } finally { state.cutoff = saveCut; }
+}
+function computeAt(board, srcId, o){
+  const F = C.fields(board), m = C.mode(board), attr = F.attr || 'bill_kind', nodes = FL.nodes[attr];
+  const movers = o.movers != null ? o.movers : FL.movers;
+  const kind = F.weight || 'members';
+  const spec = {id: srcId, vals: [W8[kind].meas], rows: [attr]};
+  const P = window.DASH && DASH.plan ? DASH.plan(spec) : {filters: [], on: [], notOn: [], cf: null, src: false};
+  const all = factRows('claim_event');
+  let rows = all.filter(r => P.filters.every(f => FILT[f].test('claim_event', r)));
+  let keep = null;
+  if (P.cf){ keep = new Set(); P.cf.values.forEach(v => atomSet({attr: P.cf.attr, value: v}).forEach(k => keep.add(k))); rows = rows.filter(r => keep.has(r.member_key)); }
+  const V = C.visits(rows, nodes, attr);
+  V.stayers = Object.values(V.byMember).filter(vs => vs.length < 2).length;
+  if (movers){ for (const [mm, vs] of Object.entries(V.byMember)) if (vs.length < 2){ delete V.byMember[mm]; V.nVisits--; V.claims -= vs[0].claims; } }
+  const out = {F, m, attr, nodes, kind, P, V, keep, nAll: all.length, nRows: rows.length, movers, T: 'T' in o ? o.T : FL.T, cutoff: state.cutoff};
+  out.G = C.graph(V, kind);
+  if (m === 'alluvial') out.S = C.steps(V, kind, FL.K);
+  return out;
+}
+
+// ------------------------------------------------------------------ layouts: every mode as the same kind of glyphs, so one morphs into the next
+// node glyph {key, base, x, y, w, h, rx, fill}  (x, y = centre; a circle is a square with rx = w/2)
+// link glyph {key, base, p: [x0,y0,x1,y1,x2,y2,x3,y3], w0, w1, fill}  (a band around a cubic centreline)
+const PAD = {l: 64, r: 64, t: 34, b: 42};
+const posOf = (n, W, H) => ({x: PAD.l + n.x * (W - PAD.l - PAD.r), y: PAD.t + n.y * (H - PAD.t - PAD.b)});
+function bentLink(a, b, ra, rb, bend){
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, px = -uy, py = ux, k = d * (bend == null ? .1 : bend);
+  const x0 = a.x + ux * ra, y0 = a.y + uy * ra, x3 = b.x - ux * rb, y3 = b.y - uy * rb;
+  return [x0, y0, x0 + dx * .3 + px * k, y0 + dy * .3 + py * k, x3 - dx * .3 + px * k, y3 - dy * .3 + py * k, x3, y3];
+}
+function layout(ctx, W, H){
+  const {m, nodes, G, kind} = ctx, vis = nodes.filter(n => !n.hidden), out = {nodes: [], links: [], labels: [], heads: [], m};
+  if (m === 'empty') return out;
+  const lab = (x, y, t, s, anchor, cls) => out.labels.push({x, y, t, s, anchor: anchor || 'middle', cls: cls || ''});
+  if (m === 'map' || m === 'bubbles' || m === 'network' || m === 'dots'){
+    const maxw = Math.max(1, ...vis.map(n => (G.nodes[n.id] || {}).w || 0));
+    const R = {};
+    vis.forEach(n => {
+      const p = posOf(n, W, H), g = G.nodes[n.id], w = g ? g.w : 0;
+      const r = m === 'bubbles' ? 7 + 50 * Math.sqrt(w / maxw) : m === 'dots' ? 22 : 17;
+      R[n.id] = r;
+      out.nodes.push({key: 'n:' + n.id, base: 'n:' + n.id, id: n.id, x: p.x, y: p.y, w: 2 * r, h: 2 * r, rx: r, fill: n.color, empty: !g});
+      lab(p.x, p.y + r + 14, n.label, m === 'bubbles' ? fmtW(kind, w) : '', 'middle');
+    });
+    if (m === 'network' || m === 'dots'){
+      const maxl = Math.max(1, ...Object.values(G.links).map(l => l.w));
+      for (const l of Object.values(G.links)){
+        const a = vis.find(n => n.id === l.a), b = vis.find(n => n.id === l.b); if (!a || !b) continue;
+        const pa = posOf(a, W, H), pb = posOf(b, W, H);
+        const wide = m === 'dots' && ctx.F.weight ? 1 + 9 * l.w / maxl : 0;
+        out.links.push({key: 'l:' + l.key, base: 'l:' + l.key, a: l.a, b: l.b, p: bentLink(pa, pb, R[l.a] + 2, R[l.b] + 6), w0: wide || (m === 'dots' ? 1.3 : 2.1), w1: wide || (m === 'dots' ? 1.3 : 1), fill: a.color, data: l});
+      }
+    }
+    return out;
+  }
+  if (m === 'sankey') return sankey(ctx, W, H, out, lab);
+  return alluvial(ctx, W, H, out, lab);
+}
+// Columns come from the map: nodes whose x positions are close share a column, left to right as the person placed them.
+function columnsOf(vis){
+  const s = vis.slice().sort((a, b) => a.x - b.x), cols = [];
+  s.forEach(n => { const c = cols[cols.length - 1]; if (c && n.x - c[0].x < .075) c.push(n); else cols.push([n]); });
+  cols.forEach(c => c.sort((a, b) => a.y - b.y));
+  return cols;
+}
+function sankey(ctx, W, H, out, lab){
+  const {nodes, G, kind} = ctx, vis = nodes.filter(n => !n.hidden && G.nodes[n.id]);
+  const cols = columnsOf(vis), colOf = {}; cols.forEach((c, i) => c.forEach(n => colOf[n.id] = i));
+  const links = Object.values(G.links).filter(l => colOf[l.a] != null && colOf[l.b] != null);
+  // A move back to an earlier column (a return) would cross the whole chart. It goes forward instead, into a hollow
+  // copy of its node in a "back to" column on the right, so every band reads left to right. Visit order unrolls them.
+  const isBack = l => colOf[l.b] <= colOf[l.a], back = links.filter(isBack);
+  const ghosts = vis.filter(n => back.some(l => l.b === n.id)).sort((a, b) => a.y - b.y);
+  const all = ghosts.length ? [...cols, ghosts.map(n => Object.assign({}, n, {ghost: true}))] : cols;
+  const top = PAD.t + 34, gap = 38, bw = 13, bottom = H - PAD.b - 4;
+  const tgt = l => isBack(l) ? 'g:' + l.b : l.b;
+  const inW = {}, outW = {}; links.forEach(l => { outW[l.a] = (outW[l.a] || 0) + l.w; inW[tgt(l)] = (inW[tgt(l)] || 0) + l.w; });
+  const kOf = (n) => n.ghost ? 'g:' + n.id : n.id;
+  const val = n => n.ghost ? inW[kOf(n)] || 0 : Math.max(inW[n.id] || 0, outW[n.id] || 0);
+  const k = Math.min(...all.map(c => (bottom - top - gap * (c.length - 1)) / Math.max(1e-9, c.reduce((s, n) => s + val(n), 0))));
+  const x0 = PAD.l + 70, x1 = W - PAD.r - 100, step = all.length > 1 ? (x1 - x0) / (all.length - 1) : 0;
+  const box = {};
+  all.forEach((c, i) => {
+    const tot = c.reduce((s, n) => s + Math.max(3, val(n) * k), 0) + gap * (c.length - 1);
+    let y = top + (bottom - top - tot) / 2;
+    c.forEach(n => { const h = Math.max(3, val(n) * k), x = x0 + i * step, id = kOf(n); box[id] = {x, y, h}; y += h + gap;
+      out.nodes.push({key: n.ghost ? 'n:' + id : 'n:' + n.id, base: 'n:' + n.id, id: n.id, ghost: !!n.ghost, x: x + bw / 2, y: box[id].y + h / 2, w: bw, h, rx: 3, fill: n.color});
+      // labels sit beside the bar, away from the middle of the chart; the sub-line says what the bar is (what flows
+      // through it) and what the node holds in all, so a short bar beside a big number is not a surprise
+      const first = i === 0, last = i === all.length - 1 && all.length > 1, through = val(n), total = n.ghost ? through : G.nodes[n.id].w;
+      const short = v => kind === 'paid' ? fmt('paid', v) : fmtN.format(v);
+      const sub = n.ghost ? `back here: ${fmtW(kind, through)}` : through < total ? `${short(through)} moving · ${short(total)} in all` : fmtW(kind, total);
+      if (first || last) lab(first ? x - 7 : x + bw + 7, box[id].y + h / 2 - 6, (n.ghost ? '↺ ' : '') + n.label, sub, first ? 'end' : 'start', 'side');
+      else lab(x + bw / 2, box[id].y - 24, n.label, sub, 'middle', 'top'); });
+  });
+  if (ghosts.length) out.heads.push({x: x1 + bw / 2, y: PAD.t - 2, t: 'Back to'});
+  // ports: bands leave and arrive in the order of the other end's height, so they don't cross at the node
+  const yOf = id => box[id].y, outOff = {}, inOff = {};
+  vis.forEach(n => { let o = 0; links.filter(l => l.a === n.id).sort((a, b) => yOf(tgt(a)) - yOf(tgt(b))).forEach(l => { outOff[l.key] = o; o += l.w * k; }); });
+  Object.keys(box).forEach(id => { let i = 0; links.filter(l => tgt(l) === id).sort((a, b) => yOf(a.a) - yOf(b.a)).forEach(l => { inOff[l.key] = i; i += l.w * k; }); });
+  links.forEach(l => {
+    const A = box[l.a], B = box[tgt(l)], w = Math.max(.8, l.w * k), sy = A.y + outOff[l.key] + w / 2, ty = B.y + inOff[l.key] + w / 2;
+    const sx = A.x + bw, tx = B.x, mx = sx + (tx - sx) / 2;
+    out.links.push({key: 'l:' + l.key, base: 'l:' + l.key, a: l.a, b: l.b, p: [sx, sy, mx, sy, mx, ty, tx, ty], w0: w / 2, w1: w / 2, fill: (nodes.find(n => n.id === l.a) || {}).color, back: isBack(l), data: l});
+  });
+  out.back = back.length;
+  return out;
+}
+function alluvial(ctx, W, H, out, lab){
+  const {nodes, S, kind} = ctx, vis = nodes.filter(n => !n.hidden), yOrder = vis.slice().sort((a, b) => a.y - b.y).map(n => n.id);
+  const top = PAD.t + 18, bottom = H - PAD.b, gap = 12, bw = 13;
+  const colTot = S.cols.map(c => Object.values(c).reduce((s, n) => s + n.w, 0));
+  const k = Math.min(...S.cols.map((c, i) => (bottom - top - gap * (Object.keys(c).length - 1)) / Math.max(1e-9, colTot[i])));
+  const x0 = PAD.l + 20, x1 = W - PAD.r - 70, step = S.K > 1 ? (x1 - x0) / (S.K - 1) : 0, box = {};
+  S.cols.forEach((c, i) => {
+    const ids = yOrder.filter(id => c[id]); let y = top + (bottom - top - (ids.reduce((s2, id) => s2 + Math.max(1.5, c[id].w * k), 0) + gap * (ids.length - 1))) / 2;
+    const x = x0 + i * step;
+    out.heads.push({x: x + bw / 2, y: PAD.t - 6, t: ORD[i] + ' visit'});
+    ids.forEach(id => { const h = Math.max(1.5, c[id].w * k), n = nodes.find(q => q.id === id), key = id + '@' + i; box[key] = {x, y, h};
+      out.nodes.push({key: 'n:' + key, base: 'n:' + id, id, step: i, x: x + bw / 2, y: y + h / 2, w: bw, h, rx: 3, fill: n.color});
+      if (h >= 8) lab(i === S.K - 1 && S.K > 1 ? x - 5 : x + bw + 5, y + h / 2 - 1, n.label, h >= 24 ? fmtW(kind, c[id].w) : '', i === S.K - 1 && S.K > 1 ? 'end' : 'start', 'side');
+      y += h + gap; });
+  });
+  const outOff = {}, inOff = {};
+  const yb = key => (box[key] || {y: 0}).y;
+  S.cols.forEach((c, i) => Object.keys(c).forEach(id => {
+    let o = 0; S.links.filter(l => l.k === i + 1 && l.a === id).sort((a, b) => yb(a.b + '@' + (i + 1)) - yb(b.b + '@' + (i + 1))).forEach(l => { outOff[l.key] = o; o += l.w * k; });
+    let q = 0; S.links.filter(l => l.k === i && l.b === id).sort((a, b) => yb(a.a + '@' + (i - 1)) - yb(b.a + '@' + (i - 1))).forEach(l => { inOff[l.key] = q; q += l.w * k; });
+  }));
+  S.links.forEach(l => {
+    const A = box[l.a + '@' + (l.k - 1)], B = box[l.b + '@' + l.k]; if (!A || !B) return;
+    const w = Math.max(.6, l.w * k), sy = A.y + outOff[l.key] + w / 2, ty = B.y + inOff[l.key] + w / 2, sx = A.x + bw, tx = B.x, mx = (sx + tx) / 2;
+    out.links.push({key: 'l:' + l.key, base: 'l:' + l.a + '>' + l.b, a: l.a, b: l.b, k: l.k, p: [sx, sy, mx, sy, mx, ty, tx, ty], w0: w / 2, w1: w / 2, fill: (nodes.find(n => n.id === l.a) || {}).color, data: l});
+  });
+  if (S.beyond) lab(PAD.l + 6, H - PAD.b + 22, `${plural(S.beyond, 'member')} had more than ${S.K} visits; later visits aren’t drawn (columns stop where fewer than 3 members are left)`, '', 'start', 'note');
+  return out;
+}
+
+// ------------------------------------------------------------------ drawing: a band around a cubic centreline
+function bandPath(g){
+  const [x0, y0, x1, y1, x2, y2, x3, y3] = g.p;
+  const n = (ax, ay, bx, by) => { let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy); if (d < 1e-6) return [0, -1]; return [-dy / d, dx / d]; };
+  const [n0x, n0y] = Math.hypot(x1 - x0, y1 - y0) > 1e-6 ? n(x0, y0, x1, y1) : n(x0, y0, x3, y3);
+  const [n1x, n1y] = Math.hypot(x3 - x2, y3 - y2) > 1e-6 ? n(x2, y2, x3, y3) : n(x0, y0, x3, y3);
+  const a = g.w0, b = g.w1, f = v => v.toFixed(1);
+  return `M${f(x0 + n0x * a)},${f(y0 + n0y * a)}C${f(x1 + n0x * a)},${f(y1 + n0y * a)} ${f(x2 + n1x * b)},${f(y2 + n1y * b)} ${f(x3 + n1x * b)},${f(y3 + n1y * b)}L${f(x3 - n1x * b)},${f(y3 - n1y * b)}C${f(x2 - n1x * b)},${f(y2 - n1y * b)} ${f(x1 - n0x * a)},${f(y1 - n0y * a)} ${f(x0 - n0x * a)},${f(y0 - n0y * a)}Z`;
+}
+const bez = (p, u) => { const v = 1 - u; return [v*v*v*p[0] + 3*v*v*u*p[2] + 3*v*u*u*p[4] + u*u*u*p[6], v*v*v*p[1] + 3*v*v*u*p[3] + 3*v*u*u*p[5] + u*u*u*p[7]]; };
+
+// What a glyph stands for, as a pick and in words.
+function nodeTitle(ctx, id, step){
+  const n = ctx.nodes.find(q => q.id === id), g = ctx.G.nodes[id];
+  if (step != null && ctx.S){ const c = ctx.S.cols[step][id]; return `${n.label}, ${['1st','2nd','3rd','4th','5th'][step]} visit: ${fmtW(ctx.kind, c.w)}${ctx.kind !== 'members' ? ` (${plural(c.members, 'member')})` : ''}`; }
+  return g ? `${n.label}: ${plural(g.members, 'member')}, ${plural(g.visits, 'visit')}, ${fmt('paid', g.paid)} paid. Source values: ${n.values.join(', ')}` : `${n.label}: no visits${n.values.length ? '' : ' (no source values)'}. Source values: ${n.values.join(', ') || 'none'}`;
+}
+function linkTitle(ctx, g){
+  const a = ctx.nodes.find(q => q.id === g.a), b = ctx.nodes.find(q => q.id === g.b), d = g.data;
+  if (g.k != null) return `${a.label} then ${b.label} (${['','2nd','3rd','4th','5th'][g.k]} visit): ${fmtW(ctx.kind, d.w)}`;
+  return `${a.label} then ${b.label}: ${plural(d.members, 'member')}, ${plural(d.moves, 'move')}, ${fmt('paid', d.paid)} paid at the visit it reaches${g.back ? ' (goes back to an earlier column)' : ''}`;
+}
+const pickOf = (ctx, g) => g.p ? {attr: 'care_path', value: `${ctx.attr}|${g.a}>${g.b}${g.k != null ? '@' + g.k : ''}`} : {attr: 'care_node', value: `${ctx.attr}|${g.id}${g.step != null ? '@' + g.step : ''}`};
+// Highlight for the view that made the pick: lit or dim, never filtered.
+function litOf(ctx, g){
+  const F = state.dashFocus; if (!F || !ctx.P.src) return null;
+  const vals = (F.values || [F.value]);
+  if (F.attr === 'flow_member'){ const vs = vals.flatMap(v => (ctx.V.byMember[v] || [])); return g.p ? vs.some((v, i) => i && !v.cut && vs[i - 1].node === g.a && v.node === g.b && (g.k == null || v.i === g.k)) : vs.some(v => v.node === g.id && (g.step == null || v.i === g.step)); }
+  const P = vals.map(parsePick).filter(q => q.attr === ctx.attr), sameStep = (k, q) => q.k == null || k == null || k === q.k;
+  if (F.attr === 'care_node') return g.p ? P.some(q => (g.a === q.a && sameStep(g.k - 1, q)) || (g.b === q.a && sameStep(g.k, q))) : P.some(q => g.id === q.a && sameStep(g.step, q));
+  if (F.attr === 'care_path') return g.p ? P.some(q => g.a === q.a && g.b === q.b && sameStep(g.k, q)) : P.some(q => (g.id === q.a && sameStep(g.step == null ? null : g.step + 1, q)) || (g.id === q.b && sameStep(g.step, q)));
+  return null;
+}
+// ------------------------------------------------------------------ the static picture (a flow pinned to the dashboard, the GIF's first frame, tests)
+function staticSVG(ctx, W, H){
+  const L = layout(ctx, W, H);
+  if (ctx.m === 'dots') return dotsStatic(ctx, L, W, H);
+  return wrapSVG(W, H, L, ctx, '');
+}
+function wrapSVG(W, H, L, ctx, extra){
+  const cls = g => { const s = litOf(ctx, g); return s === null ? '' : s ? ' dsl-sel fl-lit' : ' dsl-dim fl-dim'; };
+  const ln = L.links.map(g => `<path class="fl-link${g.back ? ' back' : ''}${cls(g)}" d="${bandPath(g)}" fill="${g.fill}" data-cfd="care_path" data-cfv="${esc(pickOf(ctx, g).value)}" data-key="${esc(g.key)}"><title>${esc(linkTitle(ctx, g))}</title></path>`).join('');
+  const nd = L.nodes.map(g => `<rect class="fl-node${g.empty ? ' empty' : ''}${g.ghost ? ' ghost' : ''}${cls(g)}" x="${(g.x - g.w / 2).toFixed(1)}" y="${(g.y - g.h / 2).toFixed(1)}" width="${g.w.toFixed(1)}" height="${g.h.toFixed(1)}" rx="${g.rx.toFixed(1)}" fill="${g.fill}" style="--nc:${g.fill}" data-cfd="care_node" data-cfv="${esc(pickOf(ctx, g).value)}" data-key="${esc(g.key)}"><title>${esc(nodeTitle(ctx, g.id, g.step))}</title></rect>`).join('');
+  return `<svg class="fl-svg fl-${L.m}" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(C.MODE_NAME[L.m] || '')} of ${esc(ATTR_NAME[ctx.attr])}">${ln}${nd}${extra}${labelsSVG(L)}</svg>`;
+}
+function labelsSVG(L){
+  return L.heads.map(h => `<text class="fl-head" x="${h.x.toFixed(1)}" y="${h.y.toFixed(1)}" text-anchor="middle">${esc(h.t)}</text>`).join('') +
+    L.labels.map(l => `<text class="fl-lab ${l.cls}" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}"${l.cls === 'side' ? ' dominant-baseline="middle"' : ''}>${esc(l.t)}${l.s ? `<tspan class="fl-sub" ${l.cls === 'side' ? `x="${l.x.toFixed(1)}" dy="13"` : `x="${l.x.toFixed(1)}" dy="13"`}>${esc(l.s)}</tspan>` : ''}</text>`).join('');
+}
+// Dots at rest: every member where they were last seen at the end of the window (or at FL.T when time is on).
+function seats(n){ const out = []; for (let i = 0; i < n; i++){ const r = 3.5 * Math.sqrt(i + .5), a = i * 2.39996; out.push([r * Math.cos(a), r * Math.sin(a)]); } return out; }
+function dotsAt(ctx, L, T){
+  const span = C.span(ctx.V); if (!span) return {dots: [], occ: {}};
+  const at = T == null || !ctx.F.date ? span.t1 : T, pos = {}; L.nodes.forEach(g => pos[g.id] = g);
+  const occ = {}, dots = [], byKey = new Map();
+  for (const m of Object.keys(ctx.V.byMember)){
+    const w = C.whereAt(ctx.V.byMember[m], at, 6); if (!w) continue;
+    if (w.at){ if (!pos[w.at]) continue; (occ[w.at] = occ[w.at] || []).push(m); const d = {m, at: w.at, visit: w.visit}; dots.push(d); byKey.set(m, d); }
+    else { const a = pos[w.from], b = pos[w.to]; if (!a || !b) continue; const lk = L.links.find(g => g.a === w.from && g.b === w.to); const p = lk ? lk.p : bentLink(a, b, 0, 0);
+      const u = w.u < .5 ? 2 * w.u * w.u : 1 - Math.pow(-2 * w.u + 2, 2) / 2, [x, y] = bez(p, u); dots.push({m, x, y, moving: true, from: w.from, to: w.to, visit: w.visit}); }
+  }
+  for (const [id, ms] of Object.entries(occ)){ const s = seats(ms.length), g = pos[id]; ms.sort().forEach((m, i) => { const d = byKey.get(m); d.x = g.x + s[i][0]; d.y = g.y + s[i][1]; }); }
+  return {dots, occ, at};
+}
+const occR = n => Math.max(18, 3.5 * Math.sqrt(n + .5) + 9);
+function dotsStatic(ctx, L, W, H){
+  const D = dotsAt(ctx, L, ctx.T);
+  L.nodes.forEach(g => { const n = (D.occ[g.id] || []).length, r = occR(n); g.w = g.h = 2 * r; g.rx = r; });
+  L.labels = L.nodes.map(g => ({x: g.x, y: g.y + g.h / 2 + 14, t: ctx.nodes.find(n => n.id === g.id).label, s: plural((D.occ[g.id] || []).length, 'member'), anchor: 'middle', cls: ''}));
+  const lit = ctx.P.src && state.dashFocus && state.dashFocus.attr === 'flow_member' ? new Set(state.dashFocus.values || [state.dashFocus.value]) : null;
+  const dots = D.dots.map(d => `<circle data-dv="1" class="fl-dot${lit ? (lit.has(d.m) ? ' fl-lit' : ' fl-dim') : ''}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="2.7" fill="${SRC_COL[ctx.V.payerOf[d.m]] || '#666'}" data-cfd="flow_member" data-cfv="${esc(d.m)}"><title>${esc(memberTitle(ctx, d.m))}</title></circle>`).join('');
+  return wrapSVG(W, H, L, ctx, `<g class="fl-dots">${dots}</g>`).replace('class="fl-svg', 'class="fl-svg fl-nodes-soft');
+}
+function memberTitle(ctx, m){
+  const vs = ctx.V.byMember[m] || [], nm = id => (ctx.nodes.find(n => n.id === id) || {label: id}).label;
+  return `Member ${m} (${SRC_NAME[ctx.V.payerOf[m]] || ''}): ${vs.map(v => `${nm(v.node)} ${v.start.slice(5).replace('-', '/')}`).join(' → ')}`;
+}
+
+// ------------------------------------------------------------------ the live stage: persistent elements, tweened from frame to frame
+function Stage(svg){ this.svg = svg; this.gL = svgEl('g', {class: 'fl-links'}); this.gN = svgEl('g', {class: 'fl-nodes'}); this.gD = svgEl('g', {class: 'fl-dots'}); this.gT = svgEl('g', {class: 'fl-labels'});
+  svg.append(this.gL, this.gN, this.gD, this.gT); this.cur = new Map(); this.els = new Map(); this.anim = 0; }
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+Stage.prototype.show = function(L, ctx, animate){
+  (this.pending || []).forEach(k => { if (!this.cur.has(k)){ const e = this.els.get(k); e && e.remove(); this.els.delete(k); } }); this.pending = [];
+  const prev = this.cur, next = new Map(), from = new Map(), byBase = new Map();
+  prev.forEach((g, k) => { if (!byBase.has(g.base)) byBase.set(g.base, g); });
+  const all = [...L.links, ...L.nodes];
+  all.forEach(g => { next.set(g.key, g); from.set(g.key, prev.get(g.key) || byBase.get(g.base) || null); });
+  const exits = [...prev.values()].filter(g => !next.has(g.key)); this.pending = exits.map(g => g.key);
+  // elements
+  all.forEach(g => {
+    let e = this.els.get(g.key);
+    if (!e){ e = svgEl(g.p ? 'path' : 'rect', {}); e.appendChild(svgEl('title', {})); (g.p ? this.gL : this.gN).appendChild(e); this.els.set(g.key, e); }
+    const s = litOf(ctx, g);
+    e.setAttribute('class', (g.p ? 'fl-link' + (g.back ? ' back' : '') : 'fl-node' + (g.empty ? ' empty' : '') + (g.ghost ? ' ghost' : '')) + (s === null ? '' : s ? ' fl-lit' : ' fl-dim'));
+    e.setAttribute('fill', g.fill); e.style.setProperty('--nc', g.fill); const pk = pickOf(ctx, g); e.dataset.cfd = pk.attr; e.dataset.cfv = pk.value; e.dataset.key = g.key;
+    if (!g.p && !g.ghost){ e.dataset.node = g.id; e.setAttribute('tabindex', '0'); e.setAttribute('role', 'button'); } else { e.setAttribute('tabindex', '0'); e.setAttribute('role', 'button'); }
+    const t = g.p ? linkTitle(ctx, g) : nodeTitle(ctx, g.id, g.step); e.firstChild.textContent = t; e.setAttribute('aria-label', t + '. Enter cross-filters by it' + (g.p ? '' : '; arrow keys move it'));
+  });
+  exits.forEach(g => { const e = this.els.get(g.key); if (e){ e.style.pointerEvents = 'none'; e.removeAttribute('tabindex'); } });
+  this.gT.innerHTML = labelsSVG(L); this.gT.classList.remove('in', 'now'); if (animate && prev.size){ void this.gT.getBoundingClientRect(); this.gT.classList.add('in'); } else this.gT.classList.add('now');
+  const draw = u => {
+    const k = ease(u);
+    all.forEach(g => { const e = this.els.get(g.key), f = from.get(g.key);
+      if (g.p){ const s = f && f.p ? f : null, gg = s ? {p: g.p.map((v, i) => lerp(s.p[i], v, k)), w0: lerp(s.w0, g.w0, k), w1: lerp(s.w1, g.w1, k)} : g;
+        e.setAttribute('d', bandPath(gg)); e.style.opacity = s || k >= 1 ? '' : k; }
+      else { const s = f && !f.p ? f : {x: g.x, y: g.y, w: 0, h: 0, rx: 0};
+        const x = lerp(s.x, g.x, k), y = lerp(s.y, g.y, k), w = lerp(s.w, g.w, k), h = lerp(s.h, g.h, k), rx = lerp(s.rx, g.rx, k);
+        e.setAttribute('x', (x - w / 2).toFixed(1)); e.setAttribute('y', (y - h / 2).toFixed(1)); e.setAttribute('width', Math.max(0, w).toFixed(1)); e.setAttribute('height', Math.max(0, h).toFixed(1)); e.setAttribute('rx', Math.min(rx, w / 2, h / 2).toFixed(1)); } });
+    exits.forEach(g => { const e = this.els.get(g.key); if (!e) return; const t = g.ghost ? null : next.get(g.base) || [...next.values()].find(x => x.base === g.base); e.style.opacity = Math.max(0, 1 - u / .45);
+      if (g.p){ if (t && t.p) e.setAttribute('d', bandPath({p: g.p.map((v, i) => lerp(v, t.p[i], k)), w0: lerp(g.w0, t.w0, k), w1: lerp(g.w1, t.w1, k)})); }
+      else if (t && !t.p){ const x = lerp(g.x, t.x, k), y = lerp(g.y, t.y, k), w = lerp(g.w, t.w, k), h = lerp(g.h, t.h, k); e.setAttribute('x', x - w / 2); e.setAttribute('y', y - h / 2); e.setAttribute('width', w); e.setAttribute('height', h); } });
+  };
+  cancelAnimationFrame(this.anim);
+  const done = () => { exits.forEach(g => { if (next.has(g.key)) return; const e = this.els.get(g.key); e && e.remove(); this.els.delete(g.key); }); this.pending = []; };
+  if (!animate || reduced() || !prev.size){ draw(1); done(); }
+  else { const t0 = performance.now(), D = 720; const tick = now => { const u = Math.min(1, (now - t0) / D); draw(u); if (u < 1) this.anim = requestAnimationFrame(tick); else done(); }; this.anim = requestAnimationFrame(tick); }
+  this.cur = next; this.L = L;
+};
+
+// ------------------------------------------------------------------ the board: fields snap onto the nodes
+const HUE = {node: '#4b3fd1', link: '#2a86c7', weight: '#c2410c', order: '#7a4fb0', who: '#3d7d6a', when: '#3d7d6a'};
+const PIECES = {
+  n_setting: {label: 'Care setting', rail: 'nodes', teeth: ['node'], hue: HUE.node, tip: 'Nodes: Office, Emergency, Hospital stay … (from Bill kind)'},
+  n_specialty: {label: 'Specialty group', rail: 'nodes', teeth: ['node'], hue: HUE.node, tip: 'Nodes: Primary care, Emergency, Hospital … (from the billing provider’s specialty)'},
+  l_next: {label: 'Next visit', rail: 'links', teeth: ['node'], hue: HUE.link, tip: 'Links: from one visit to the member’s next visit at another node'},
+  w_members: {label: 'Members', rail: 'weight', teeth: ['node'], hue: HUE.weight, tip: 'Weight: distinct members'},
+  w_visits: {label: 'Visits', rail: 'weight', teeth: ['node'], hue: HUE.weight, tip: 'Weight: visits at a node, moves along a link'},
+  w_paid: {label: 'Paid', rail: 'weight', teeth: ['node'], hue: HUE.weight, tip: 'Weight: settled paid amount'},
+  o_visit: {label: 'Visit order', rail: 'order', teeth: ['node', 'link'], hue: HUE.order, tip: 'Order: 1st visit, 2nd visit … as columns'},
+  f_member: {label: 'Member', rail: 'follow', teeth: ['node'], hue: HUE.who, tip: 'Entity: one dot per member'},
+  f_date: {label: 'Service date', rail: 'follow', teeth: ['node', 'who'], hue: HUE.when, tip: 'Time: the dots move on the calendar'},
+};
+const has = (st, r, id) => (st[r] || []).includes(id);
+function fit(id, rail, st){
+  const nm = id2 => PIECES[id2].label;
+  if (rail === 'nodes') return {ok: true, forecast: (st.nodes || []).length ? `swaps the nodes; the fields stay on` : 'draws the nodes on the map'};
+  if (!(st.nodes || []).length) return {ok: false, plain: 'Every flow starts from nodes. Snap in what the nodes are first.', why: `${nm(id)} attaches to nodes, and the board has none.`, clashes: [],
+    fixes: [{label: 'Snap in Care setting, then this', apply: s => { s.nodes = ['n_setting']; s[rail] = rail === 'follow' && id === 'f_date' ? ['f_member', 'f_date'] : rail === 'order' ? (s.links = ['l_next'], [id]) : [id]; }}]};
+  if (id === 'o_visit' && (st.follow || []).length) return {ok: false, plain: 'Visit order and the dots both say where a member is next. Columns by visit order line every member up at their own 1st, 2nd and 3rd visits; dots follow the calendar. Pick one.', why: 'order conflicts with an entity on the follow rail', clashes: st.follow.slice(),
+    fixes: [{label: 'Use Visit order (take the dots off)', apply: s => { s.follow = []; s.order = ['o_visit']; if (!(s.links || []).length) s.links = ['l_next']; }}]};
+  if (rail === 'follow' && (st.order || []).length) return {ok: false, plain: 'Dots follow the calendar; Visit order lines every member up at their own 1st, 2nd and 3rd visits. Pick one.', why: 'an entity conflicts with the order rail', clashes: st.order.slice(),
+    fixes: [{label: 'Use the dots (take Visit order off)', apply: s => { s.order = []; s.follow = id === 'f_date' ? ['f_member', 'f_date'] : uniq([...(s.follow || []), id]); }}]};
+  if (id === 'o_visit' && !(st.links || []).length) return {ok: false, plain: 'Visit order puts each step in its own column, and the links are what join one step to the next. Snap in Next visit too.', why: 'order needs links', clashes: [],
+    fixes: [{label: 'Snap in Next visit and Visit order', apply: s => { s.links = ['l_next']; s.order = ['o_visit']; }}]};
+  if (id === 'f_date' && !has(st, 'follow', 'f_member')) return {ok: false, plain: 'A date moves something, and nothing is following yet. Snap in Member first: one dot per member.', why: 'time needs an entity', clashes: [],
+    fixes: [{label: 'Snap in Member and Service date', apply: s => { s.follow = ['f_member', 'f_date']; }}]};
+  const F = C.fields(Object.assign({}, st, {[rail]: rail === 'follow' ? uniq([...(st.follow || []), id]) : [id]}));
+  const m = C.mode(Object.assign({}, st, {[rail]: rail === 'follow' ? uniq([...(st.follow || []), id]) : [id]}));
+  return {ok: true, forecast: `draws a ${C.MODE_NAME[m].toLowerCase()}${F.weight && m === 'sankey' ? ': the links become bands' : ''}`};
+}
+// Taking a piece out takes out what depends on it.
+function after(st, ev){
+  if (!(st.nodes || []).length){ ['links', 'weight', 'order', 'follow'].forEach(r => st[r] = []); return; }
+  if (!(st.links || []).length) st.order = [];
+  if (!has(st, 'follow', 'f_member')) st.follow = [];
+}
+
+// ------------------------------------------------------------------ the tab
+const VIEW = {};
+function mount(){
+  const host = document.getElementById('flowsmount'); if (!host || VIEW.host === host) return !!VIEW.host;
+  VIEW.host = host;
+  host.innerHTML = `<div class="fl-wrap">
+    <div class="fl-top"><div><h2>Flows <span class="fl-tag">from nodes</span></h2><p class="fl-lede">Where members go between care settings. <b>Add a field and the chart changes</b>: nodes are a map, links make a network, a weight turns links into Sankey bands, members make dots. Edit the nodes and every view follows.</p></div>
+      <div class="fl-acts"><button class="chipbtn" data-flpin title="Add this flow to the Dashboard, where it cross-filters the other tiles">📌 Pin to dashboard</button></div></div>
+    <div class="fl-main"><div class="fl-side"><div class="fl-board"></div><aside class="fl-rows" aria-label="Node rows"></aside></div>
+      <div class="fl-stagecol"><div class="fl-modes" role="group" aria-label="What the fields draw"></div><div class="fl-note" aria-live="polite"></div>
+      <div class="fl-canvas"><svg class="fl-svg" role="img"></svg><div class="fl-time" hidden></div><div class="fl-legend"></div></div>
+      <div class="fl-linked"><h3>Linked charts <span class="small">pick a node, a band or a dot and these keep only those members; click a bar and the flow does the same</span></h3><div class="fl-ltiles"></div></div></div></div>
+    <details class="fl-receipt"><summary>How this is drawn</summary><div></div></details>
+    <div class="fl-tip" role="tooltip"></div><div class="dsl-sr" aria-live="polite" id="fllive"></div></div>`;
+  VIEW.svg = host.querySelector('.fl-canvas svg'); VIEW.stage = new Stage(VIEW.svg);
+  VIEW.board = SnapKit.board(host.querySelector('.fl-board'), {
+    name: 'Flow board', slots: [{id: 'node', label: 'nodes'}, {id: 'link', label: 'links'}, {id: 'who', label: 'an entity'}], keyLabel: 'Teeth: what a piece needs',
+    rails: [{id: 'nodes', kw: 'Draw', what: 'nodes', kind: 'socket', max: 1, empty: 'what are the nodes?'},
+      {id: 'links', kw: 'linked by', what: 'links', kind: 'tab', max: 1, empty: 'add links for a network'},
+      {id: 'weight', kw: 'sized by', what: 'weight', kind: 'tab', max: 1, empty: 'add a weight for bands or bubbles'},
+      {id: 'order', kw: 'in order of', what: 'visits as columns', kind: 'tab', max: 1, empty: 'visit order unrolls loops'},
+      {id: 'follow', kw: 'following', what: 'members over time', kind: 'tab', max: 2, empty: 'members make dots'}],
+    pieces: PIECES, tray: Object.keys(PIECES), state: FL.board, fit, after, trayLabel: 'Fields',
+    toothWords: {tab: 'needs', socket: 'gives'},
+    tooth: (id, slot, st) => { const t = (PIECES[id].teeth || []); if (!t.includes(slot)) return ''; const ok = slot === 'node' ? (st.nodes || []).length : slot === 'link' ? (st.links || []).length : has(st, 'follow', 'f_member'); return ok ? 'lock' : 'clash'; },
+    onChange: (st, ev) => { FL.board = JSON.parse(JSON.stringify(st)); if (ev.type !== 'replay') draw(true); else draw(true); },
+    replayPause: 900,
+  });
+  wire(host);
+  return true;
+}
+function say(t){ const l = document.getElementById('fllive'); if (l){ l.textContent = ''; setTimeout(() => l.textContent = t, 30); } FL.said = t; }
+const modeRecipe = {map: ['nodes'], bubbles: ['nodes', 'weight'], network: ['nodes', 'links'], sankey: ['nodes', 'links', 'weight'], alluvial: ['nodes', 'links', 'weight', 'order'], dots: ['nodes', 'member', 'date']};
+const ICON = {
+  map: '<circle cx="12" cy="14" r="4"/><circle cx="30" cy="8" r="4"/><circle cx="40" cy="24" r="4"/><circle cx="22" cy="28" r="4"/>',
+  bubbles: '<circle cx="13" cy="15" r="8"/><circle cx="31" cy="9" r="3.5"/><circle cx="40" cy="24" r="5"/><circle cx="23" cy="29" r="2.5"/>',
+  network: '<path d="M12 14 L30 8 L40 24 L22 28 Z M12 14 L40 24" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="14" r="3.5"/><circle cx="30" cy="8" r="3.5"/><circle cx="40" cy="24" r="3.5"/><circle cx="22" cy="28" r="3.5"/>',
+  sankey: '<rect x="6" y="5" width="4" height="26"/><rect x="38" y="4" width="4" height="12"/><rect x="38" y="20" width="4" height="12"/><path d="M10 6 C24 6 24 5 38 5 L38 15 C24 15 24 16 10 16Z M10 18 C24 18 24 21 38 21 L38 31 C24 31 24 30 10 30Z" opacity=".45"/>',
+  alluvial: '<rect x="5" y="4" width="3.5" height="28"/><rect x="22" y="4" width="3.5" height="12"/><rect x="22" y="20" width="3.5" height="12"/><rect x="39" y="4" width="3.5" height="28"/><path d="M8.5 5 C15 5 15 5 22 5 L22 15 C15 15 15 15 8.5 15Z M8.5 17 C15 17 15 21 22 21 L22 31 C15 31 15 31 8.5 31Z M25.5 5 C32 5 32 5 39 5 L39 31 C32 31 32 31 25.5 31Z" opacity=".45"/>',
+  dots: '<circle cx="13" cy="16" r="9" opacity=".18"/><circle cx="36" cy="20" r="9" opacity=".18"/>' + [[10,14],[14,18],[16,13],[11,19],[33,18],[38,22],[36,16],[24,12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8"/>`).join(''),
+};
+function modesHTML(ctx){
+  const m = ctx.m, F = ctx.F, tool = (state.vz || {}).tool || 'advanced';
+  const words = {nodes: ATTR_NAME[ctx.attr] || 'nodes', links: 'Next visit', weight: W8[ctx.kind].name, order: 'Visit order', member: 'Member', date: 'Service date'};
+  return C.MODES.map(id => {
+    const lvl = tool === 'advanced' ? null : DViz.native('feature', 'flow_' + id, tool);
+    return `<button type="button" class="fl-mode${m === id ? ' on' : ''}" data-flmode="${id}" aria-pressed="${m === id}" title="${esc(modeRecipe[id].map(r => words[r]).join(' + '))}${lvl ? ` · ${DViz.TOOLS[tool]}: ${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by DERPYBase'}` : ''}">
+      <svg viewBox="0 0 48 36" aria-hidden="true">${ICON[id]}</svg><b>${C.MODE_NAME[id]}</b><span>${modeRecipe[id].map(r => `<i class="${(r === 'member' ? F.member : r === 'date' ? F.date : r === 'nodes' ? !!F.nodes : r === 'weight' ? !!F.weight : F[r]) ? 'on' : ''}">${esc(r === 'nodes' ? 'nodes' : r === 'member' ? 'member' : r)}</i>`).join('+')}</span>${lvl ? `<em class="lvl ${lvl.level}">${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by us'}</em>` : ''}</button>`;
+  }).join('');
+}
+const SENT = {
+  empty: () => 'Snap in what the nodes are to start.',
+  map: c => `${ATTR_NAME[c.attr]} alone is a map: ${plural(c.nodes.filter(n => !n.hidden).length, 'node')} where you put them. Drag one onto another to merge them.`,
+  bubbles: c => `${ATTR_NAME[c.attr]} + ${W8[c.kind].name} = bubbles: each node as big as its ${c.kind === 'paid' ? 'paid amount' : W8[c.kind].unit}.`,
+  network: c => `${ATTR_NAME[c.attr]} + Next visit = a network: ${plural(Object.keys(c.G.links).length, 'kind')} of move between nodes. Add a weight and the links become bands.`,
+  sankey: c => `${ATTR_NAME[c.attr]} + Next visit + ${W8[c.kind].name} = a Sankey: each band as wide as the ${c.kind === 'paid' ? 'paid amount at the visit it reaches (paid isn’t conserved through a node, so bands in and out of it need not match)' : c.kind === 'members' ? 'members who made the move' : 'moves'}. Columns follow your map, left to right.`,
+  alluvial: c => `+ Visit order = an alluvial chart: every member’s 1st, 2nd, 3rd … visit in its own column, so loops unroll left to right.`,
+  dots: c => c.F.date ? `+ Member + Service date = dots: ${plural(Object.keys(c.V.byMember).length, 'member')}, each moving to the next node at its next claim.` : `+ Member = dots: each member where they were last seen. Add Service date to watch them move.`,
+};
+
+function draw(animate){
+  if (!mount()) return;
+  const ctx = compute(FL.board, 'flows'); VIEW.ctx = ctx;
+  const host = VIEW.host, cv = host.querySelector('.fl-canvas');
+  const W = Math.max(640, Math.round(cv.clientWidth || 900)), H = Math.max(400, Math.min(600, Math.round(W * .56), window.innerHeight - 330));
+  VIEW.W = W; VIEW.H = H; VIEW.svg.setAttribute('viewBox', `0 0 ${W} ${H}`); VIEW.svg.setAttribute('class', 'fl-svg fl-' + ctx.m + (ctx.m === 'dots' ? ' fl-nodes-soft' : ''));
+  VIEW.svg.setAttribute('aria-label', `${C.MODE_NAME[ctx.m] || 'Empty board'} of ${ATTR_NAME[ctx.attr]}`);
+  host.querySelector('.fl-modes').innerHTML = modesHTML(ctx) + `<p class="fl-sent">${esc(SENT[ctx.m](ctx))}</p>`;
+  const L = layout(ctx, W, H); VIEW.L = L;
+  VIEW.stage.show(L, ctx, animate);
+  timeUI(ctx);
+  if (ctx.m === 'dots') startDots(ctx, L); else stopDots();
+  timeButton();
+  rowsUI(ctx); noteUI(ctx); legendUI(ctx); linkedUI(ctx); receiptUI(ctx);
+  FL.last = {mode: ctx.m, visits: ctx.V.nVisits, moves: ctx.V.nMoves, members: Object.keys(ctx.V.byMember).length};
+}
+FL.draw = draw; FL.compute = compute; FL.layout = layout; FL.staticSVG = staticSVG;
+
+// ------------------------------------------------------------------ dots, live: positions glide toward where the store says each member is
+function startDots(ctx, L){
+  const sp = C.span(ctx.V); if (!sp){ VIEW.stage.gD.innerHTML = ''; return; }
+  const entering = VIEW.dmode !== (ctx.F.date ? 'timed' : 'still'); VIEW.dmode = ctx.F.date ? 'timed' : 'still';
+  if (entering && ctx.F.date){ FL.T = sp.t0; FL.playing = !reduced() && !FL.noAutoplay; }
+  if (FL.T == null || FL.T < sp.t0 || FL.T > sp.t1) FL.T = ctx.F.date ? sp.t0 : sp.t1;
+  if (!ctx.F.date) FL.T = sp.t1;
+  const g = VIEW.stage.gD; VIEW.dots = VIEW.dots || new Map();
+  const lit = ctx.P.src && state.dashFocus && state.dashFocus.attr === 'flow_member' ? new Set(state.dashFocus.values || [state.dashFocus.value]) : null;
+  const keep = new Set(Object.keys(ctx.V.byMember));
+  [...VIEW.dots.keys()].forEach(m => { if (!keep.has(m)){ VIEW.dots.get(m).e.remove(); VIEW.dots.delete(m); } });
+  keep.forEach(m => { let d = VIEW.dots.get(m); if (!d){ const e = svgEl('circle', {r: 2.7, class: 'fl-dot'}); e.appendChild(svgEl('title', {})); g.appendChild(e); d = {e, x: null, y: null}; VIEW.dots.set(m, d); }
+    d.e.setAttribute('fill', SRC_COL[ctx.V.payerOf[m]] || '#666'); d.e.dataset.cfd = 'flow_member'; d.e.dataset.cfv = m; d.e.firstChild.textContent = memberTitle(ctx, m);
+    d.e.setAttribute('class', 'fl-dot' + (lit ? (lit.has(m) ? ' fl-lit' : ' fl-dim') : '')); });
+  VIEW.sp = sp; VIEW.dctx = ctx; VIEW.dL = L;
+  kick();
+}
+function stopDots(){ if (VIEW.loop) cancelAnimationFrame(VIEW.loop); VIEW.loop = 0; FL.playing = false; VIEW.dmode = null; if (VIEW.dots){ VIEW.dots.forEach(d => d.e.remove()); VIEW.dots.clear(); } }
+function dotsTick(now){
+  const ctx = VIEW.dctx, L = VIEW.dL, sp = VIEW.sp; if (!ctx || state.tab !== 'flows'){ VIEW.loop = 0; return; }
+  const dt = Math.min(80, now - VIEW.last); VIEW.last = now;
+  if (FL.playing && ctx.F.date){ FL.T += dt * FL.speed * (30 * C.DAY / 1300); if (FL.T >= sp.t1){ FL.T = sp.t1; FL.playing = false; timeButton(); } timeSync(); }
+  const D = dotsAt(ctx, L, FL.T), snap = reduced() || VIEW.jump; VIEW.jump = false;
+  const where = new Map(D.dots.map(d => [d.m, d])); let moved = 0;
+  VIEW.dots.forEach((d, m) => { const t = where.get(m);
+    if (!t){ d.e.style.display = 'none'; d.x = null; return; }
+    d.e.style.display = '';
+    if (d.x == null || snap){ d.x = t.x; d.y = t.y; } else { const a = t.moving ? .5 : .2; moved = Math.max(moved, Math.abs(t.x - d.x), Math.abs(t.y - d.y)); d.x += (t.x - d.x) * a; d.y += (t.y - d.y) * a; }
+    d.e.style.opacity = ''; d.e.setAttribute('cx', d.x.toFixed(1)); d.e.setAttribute('cy', d.y.toFixed(1)); d.e.classList.toggle('moving', !!t.moving); });
+  // node bubbles breathe with who is there now
+  VIEW.occ = {}; L.nodes.forEach(g => { const n = (D.occ[g.id] || []).length; VIEW.occ[g.id] = n; const e = VIEW.stage.els.get(g.key); if (!e) return;
+    const r0 = +e.getAttribute('width') / 2 || 0, r = r0 + (occR(n) - r0) * (snap ? 1 : .2); e.setAttribute('x', (g.x - r).toFixed(1)); e.setAttribute('y', (g.y - r).toFixed(1)); e.setAttribute('width', (2 * r).toFixed(1)); e.setAttribute('height', (2 * r).toFixed(1)); e.setAttribute('rx', r.toFixed(1));
+    const lab = VIEW.stage.gT.querySelector(`text[data-for="${CSS.escape(g.id)}"]`); if (lab){ lab.setAttribute('y', (g.y + r + 14).toFixed(1)); lab.lastChild.textContent = plural(n, 'member'); lab.lastChild.setAttribute('x', g.x.toFixed(1)); } });
+  // settled and paused: stop drawing until something changes (play, scrub, a redraw)
+  if (!FL.playing && moved < .05 && !snap && VIEW.settle++ > 30){ VIEW.loop = 0; return; }
+  if (FL.playing || moved >= .05) VIEW.settle = 0;
+  VIEW.loop = requestAnimationFrame(dotsTick);
+}
+function kick(){ VIEW.settle = 0; if (!VIEW.loop && VIEW.dctx && state.tab === 'flows' && VIEW.dctx.m === 'dots'){ VIEW.last = performance.now(); VIEW.loop = requestAnimationFrame(dotsTick); } }
+function timeUI(ctx){
+  const el = VIEW.host.querySelector('.fl-time'), sp = C.span(ctx.V);
+  // dots get their own labels: name + who is there now, re-written every frame
+  if (ctx.m === 'dots') VIEW.stage.gT.innerHTML = VIEW.L.nodes.map(g => `<text class="fl-lab" data-for="${esc(g.id)}" x="${g.x.toFixed(1)}" y="${(g.y + 36).toFixed(1)}" text-anchor="middle">${esc(ctx.nodes.find(n => n.id === g.id).label)}<tspan class="fl-sub" x="${g.x.toFixed(1)}" dy="13"></tspan></text>`).join('');
+  if (ctx.m !== 'dots' || !sp){ el.hidden = true; return; }
+  el.hidden = false;
+  if (!ctx.F.date){ el.innerHTML = `<span class="fl-asof">Last seen by ${esc(sp.hi)}</span><span class="small">Each dot is a member at the node of their latest claim. Snap in <b>Service date</b> to watch them move.</span>`; return; }
+  const days = Math.round((sp.t1 - sp.t0) / C.DAY);
+  el.innerHTML = `<button type="button" class="chipbtn fl-play" aria-label="Play">▶</button><input type="range" class="fl-scrub" min="0" max="${days}" step="1" aria-label="Date"><span class="fl-asof" aria-live="off"></span>
+    <label class="small">Speed <select class="fl-speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><span class="small fl-seen"></span>`;
+  el.querySelector('.fl-speed').value = String(FL.speed);
+  timeSync(); timeButton();
+}
+function timeSync(){
+  const el = VIEW.host && VIEW.host.querySelector('.fl-time'); if (!el || el.hidden || !VIEW.sp) return;
+  const s = el.querySelector('.fl-scrub'); if (!s) return;
+  s.value = Math.round((FL.T - VIEW.sp.t0) / C.DAY);
+  const d = new Date(FL.T), lab = `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  el.querySelector('.fl-asof').textContent = lab;
+  if (VIEW.dctx){ const seen = Object.values(VIEW.dctx.V.byMember).filter(vs => C.t(vs[0].start) <= FL.T).length; el.querySelector('.fl-seen').textContent = `${fmtN.format(seen)} of ${fmtN.format(Object.keys(VIEW.dctx.V.byMember).length)} members seen so far`; }
+}
+function timeButton(){ const b = VIEW.host && VIEW.host.querySelector('.fl-play'); if (b){ b.textContent = FL.playing ? '❚❚' : '▶'; b.setAttribute('aria-label', FL.playing ? 'Pause' : 'Play'); } }
+
+// ------------------------------------------------------------------ node rows: the map is rows a person edits
+function rowsUI(ctx){
+  const el = VIEW.host.querySelector('.fl-rows'), attr = ctx.attr, G = ctx.G;
+  el.innerHTML = `<h4>Node rows <span class="small">${esc(ATTR_NAME[attr])}, from ${esc(attr === 'bill_kind' ? 'Bill kind' : 'Specialty')}</span></h4>
+    <p class="small fl-how">Drag a node to move it (left to right is the Sankey’s column order). Drop one node on another to merge them. Rename a node here; move a source value with its chip.</p>
+    <ol class="fl-rowlist">${ctx.nodes.map(n => { const g = G.nodes[n.id];
+      return `<li data-row="${esc(n.id)}" class="${n.hidden ? 'hid' : ''}"><span class="sw" style="background:${n.color}"></span><input class="fl-name" value="${esc(n.label)}" aria-label="Name of node ${esc(n.label)}"><label class="fl-show" title="Show or hide this node"><input type="checkbox" ${n.hidden ? '' : 'checked'} data-flhide="${esc(n.id)}"> show</label>
+        <div class="fl-vals">${n.values.map(v => `<button type="button" class="fl-val" data-flval="${esc(v)}" title="Move ${esc(v)} to another node">${esc(v)} ▾</button>`).join('')}${n.values.length > 1 ? `<button type="button" class="fl-split" data-flsplit="${esc(n.id)}">Split</button>` : ''}</div>
+        <div class="small fl-cnt">${n.hidden ? 'hidden: its claims are left out' : g ? `${plural(g.members, 'member')} · ${plural(g.visits, 'visit')} · ${fmt('paid', g.paid)}` : 'no visits'}</div></li>`; }).join('')}</ol>
+    <div class="fl-rowacts"><button type="button" class="chipbtn" data-flundo ${FL.hist.length ? '' : 'disabled'}>Undo node edit</button><button type="button" class="chipbtn" data-flreset>Reset nodes</button><button type="button" class="chipbtn" data-flcsv>⇩ Node rows (CSV)</button></div>
+    <div class="fl-menu" hidden></div>`;
+}
+function editNodes(attr, next, msg){ FL.hist.push({attr, nodes: JSON.parse(JSON.stringify(FL.nodes[attr]))}); if (FL.hist.length > 50) FL.hist.shift(); setNodes(attr, next, msg); }
+function setNodes(attr, next, msg){ FL.nodes[attr] = next; if (state.dashFocus && /^(care_)/.test(state.dashFocus.attr)) pruneFocus(); draw(true); if (msg) say(msg); }
+FL.undoNodes = () => { const h = FL.hist.pop(); if (h) setNodes(h.attr, h.nodes, 'Node edit undone.'); return !!h; };
+function pruneFocus(){ const F = state.dashFocus, ok = (F.values || [F.value]).filter(v => { const P = parsePick(v); return nodeRow(P.attr, P.a) && (!P.b || nodeRow(P.attr, P.b)); }); state.dashFocus = ok.length ? Object.assign({}, F, {value: ok[0], values: ok}) : null; }
+
+// ------------------------------------------------------------------ the note above the canvas: cross-filter and slicers, said the same way the dashboard says them
+function noteUI(ctx){
+  const el = VIEW.host.querySelector('.fl-note'), F = state.dashFocus, P = ctx.P, bits = [];
+  if (F){ const vals = F.values || [F.value];
+    bits.push(`<span>Cross-filter: ${P.src ? 'the linked charts and the dashboard keep' : 'this flow, the linked charts and the dashboard keep'} only members with <b>${esc(KEY_ATTRS[F.attr] || F.attr)} = ${esc(vals.map(v => lab(F.attr, v)).join(' or '))}</b>${P.src ? '; the flow highlights it' : ` (${plural(ctx.keep ? ctx.keep.size : 0, 'member')})`}. Ctrl or ⌘-click adds; Esc clears.</span> <button class="chipbtn" data-flclear>Clear</button>`); }
+  P.on.forEach(d => bits.push(`<span class="dsl-badge on">Filtered by the ${esc(KEY_ATTRS[d] || (FB[d] || {}).name || d)} slicer</span>`));
+  P.notOn.forEach(x => bits.push(`<span class="dsl-badge no">⊘ Not filtered by ${esc(KEY_ATTRS[x.dim] || (FB[x.dim] || {}).name || x.dim)}: claims don’t carry it</span>`));
+  if (!FL.movers && ['alluvial', 'sankey', 'network'].includes(ctx.m) && ctx.V.stayers > Object.keys(ctx.V.byMember).length / 2) bits.push(`<span>${plural(ctx.V.stayers, 'member')} of ${fmtN.format(Object.keys(ctx.V.byMember).length)} never leave their first node${ctx.m === 'alluvial' ? ', so the 1st column is mostly them' : ''}.</span> <button class="chipbtn" data-flmovers="1">Show only the ${plural(Object.keys(ctx.V.byMember).length - ctx.V.stayers, 'member')} who moved</button>`);
+  if (FL.movers) bits.push(`<span>Only members who moved: ${plural(ctx.V.stayers, 'member')} with one visit are left out.</span> <button class="chipbtn" data-flmovers="0">Show everyone</button>`);
+  if (VIEW.pinned && state.dash.some(t => t.id === VIEW.pinned)) bits.push(`<span>Pinned to the dashboard, where it cross-filters the other tiles.</span> <button class="chipbtn" data-flgo>Open dashboard →</button>`);
+  if (F && !P.src || (F && P.src)) bits.push(`<button class="chipbtn fl-golinked" data-flscroll>↓ ${LINKED.length} linked charts filtered</button>`);
+  const tool = (state.vz || {}).tool || 'advanced';
+  if (tool !== 'advanced'){ const lv = DViz.native('feature', 'flow_' + ctx.m, tool); bits.push(`<span class="fl-target">Target ${esc(DViz.TOOLS[tool])}: ${esc(C.MODE_NAME[ctx.m] || '')} is ${lv.level === 'native' ? 'built in' : lv.level === 'extension' ? 'an add-on' : 'drawn by DERPYBase'} (${esc(lv.note)}). Node editing is drawn by DERPYBase.</span>`); }
+  el.innerHTML = bits.join(' '); el.classList.toggle('on', bits.length > 0);
+}
+function legendUI(ctx){
+  const el = VIEW.host.querySelector('.fl-legend');
+  const who = ctx.m === 'empty' ? '' : `<span class="fl-who" role="group" aria-label="Who is drawn"><button type="button" data-flmovers="0" aria-pressed="${!FL.movers}">Everyone</button><button type="button" data-flmovers="1" aria-pressed="${!!FL.movers}">Only members who moved</button></span>`;
+  if (ctx.m === 'dots') el.innerHTML = `<span class="small">Dot colour = payer:</span>${['BB', 'HW', 'EC'].map(p => `<span><i style="background:${SRC_COL[p]}"></i>${esc(SRC_NAME[p])}</span>`).join('')}<span class="small">· a dot sits where its member was last seen; the store records claims, not where people are between them</span>`;
+  else if (ctx.m === 'sankey' && VIEW.L.back) el.innerHTML = `<span class="small">Band colour = the node it leaves. A move back to an earlier column (a return) flows into the hollow “↺ Back to” copy of its node on the right; Visit order unrolls these.</span>`;
+  else el.innerHTML = ctx.m === 'empty' ? '' : `<span class="small">${ctx.m === 'network' ? 'Every link has the same weight until you add one; it narrows toward where members went next' : ctx.m === 'alluvial' ? 'Band colour = the node it leaves' : 'Node colour = node; size = ' + (ctx.F.weight ? W8[ctx.kind].name.toLowerCase() : 'the same for every node (no weight yet)')}.</span>`;
+  el.insertAdjacentHTML('beforeend', (FL.hist.length ? '<button type="button" class="chipbtn fl-undo2" data-flundo>↶ Undo node edit</button>' : '') + who);
+}
+
+// ------------------------------------------------------------------ linked charts: the page's own tiles, cross-filtered by the same key set
+const LINKED = [
+  {id: 'flk-payer', title: 'Paid by payer', rows: ['payer'], vals: ['paid'], viz: 'bars'},
+  {id: 'flk-age', title: 'PMPM by age band', rows: ['age_band'], vals: ['pmpm'], viz: 'bars'},
+  {id: 'flk-month', title: 'Paid by month', rows: ['month'], vals: ['paid'], viz: 'line'},
+];
+function linkedSpec(t){ return Object.assign(specOf(), {rows: t.rows, vals: t.vals, filters: [], viz: t.viz, vz: Object.assign({}, state.vz, {calc: '', ref: [], target: '', topN: 0, sort: ''}), keyset: [], id: t.id, title: t.title}); }
+function linkedUI(ctx){
+  const el = VIEW.host.querySelector('.fl-ltiles'), F = state.dashFocus;
+  el.innerHTML = LINKED.map(t => { let b; try { b = tileBody(linkedSpec(t)); } catch (e) { b = {body: `<div class="small">${esc(e.message)}</div>`}; }
+    const chip = !F ? '' : F.src === t.id ? `<span class="dsl-badge src">Selecting ${esc(KEY_ATTRS[F.attr] || F.attr)}: highlights, doesn’t filter itself</span>` : `<span class="dsl-badge cf">Cross-filtered: ${esc(KEY_ATTRS[F.attr] || F.attr)} = ${esc((F.values || [F.value]).map(v => lab(F.attr, v)).join(' or '))}</span>`;
+    return `<div class="tile fl-ltile${F && F.src === t.id ? ' dsl-src' : ''}" data-flk="${t.id}"><h5>${esc(t.title)}</h5>${chip}${b.body}</div>`; }).join('');
+  el.querySelectorAll('.fl-ltile').forEach(tile => { if (!F || F.src !== tile.dataset.flk) return; const vals = F.values || [F.value];
+    tile.querySelectorAll('[data-cfd]').forEach(x => { if (x.dataset.cfd !== F.attr) return; const s = vals.includes(x.dataset.cfv); x.classList.toggle('dsl-sel', s); x.classList.toggle('dsl-dim', !s); }); });
+}
+function receiptUI(ctx){
+  const el = VIEW.host.querySelector('.fl-receipt > div'), V = ctx.V, d = V.dropped;
+  const base = [`Reads <b>${fmtN.format(ctx.nRows)}</b> of ${fmtN.format(ctx.nAll)} settled claim chains at ${esc(state.cutoff)}${ctx.nRows < ctx.nAll ? ' (after the dashboard’s slicers and cross-filter)' : ''}.`,
+    `${d.void ? `${plural(d.void, 'void claim')} left out: voided claims are not utilization (R-UTIL-VOID). ` : ''}${d.hidden ? `${plural(d.hidden, 'claim')} at hidden nodes left out. ` : ''}${d.unmatched ? `${plural(d.unmatched, 'claim')} with no member key left out. ` : ''}${d.unmapped ? `${plural(d.unmapped, 'claim')} whose value is on no node left out. ` : ''}`,
+    `<b>${fmtN.format(V.claims)}</b> claims → <b>${fmtN.format(Object.keys(V.byMember).length)}</b> members → <b>${fmtN.format(V.nVisits)}</b> visits → <b>${fmtN.format(V.nMoves)}</b> moves. A visit is a run of a member’s consecutive claims (by service date) at one node; a move is the step to their next visit at a different node. Same-day claims at two nodes count as a move: merge the nodes to fold them.`,
+    FL.movers ? `Only members who moved: ${plural(V.stayers, 'member')} with a single visit are left out.` : '',
+    `Weight <b>${esc(W8[ctx.kind].name)}</b>: ${ctx.kind === 'members' ? 'distinct members at a node or on a move. A member who makes the same move twice counts once on it, so band widths need not add up to a node' : ctx.kind === 'visits' ? 'visits at a node, moves on a link' : 'settled paid of the claims in the visits at a node; a band carries the paid of the visit it reaches'}.`,
+    `Nodes are rows (⇩ CSV): each source value belongs to one node. A pick is one key-set term (care_node, care_path or flow_member) resolved through these rows, so the dashboard and the linked charts read the same members.`];
+  el.innerHTML = '<ul>' + base.filter(Boolean).map(x => `<li>${x}</li>`).join('') + '</ul>';
+}
+
+// ------------------------------------------------------------------ picks
+FL.pick = function(attr, value, add){
+  const F = state.dashFocus, cur = F && F.src === 'flows' && F.attr === attr ? (F.values || [F.value]) : [];
+  let next = add ? (cur.includes(value) ? cur.filter(v => v !== value) : [...cur, value]) : (cur.length === 1 && cur[0] === value ? [] : [value]);
+  state.dashFocus = next.length ? {attr, value: next[0], values: next, src: 'flows'} : null;
+  draw(false);
+  say(next.length ? `Cross-filter: ${KEY_ATTRS[attr]} = ${next.map(v => lab(attr, v)).join(' or ')}. The linked charts and the dashboard keep only those members. Escape clears.` : 'Cross-filter cleared.');
+};
+function pickLinked(src, attr, value, add){
+  const F = state.dashFocus, cur = F && F.src === src && F.attr === attr ? (F.values || [F.value]) : [];
+  const next = add ? (cur.includes(value) ? cur.filter(v => v !== value) : [...cur, value]) : (cur.length === 1 && cur[0] === value ? [] : [value]);
+  state.dashFocus = next.length ? {attr, value: next[0], values: next, src} : null;
+  draw(true); say(next.length ? `Cross-filter: ${KEY_ATTRS[attr]} = ${next.map(v => lab(attr, v)).join(' or ')}. The flow keeps only those members.` : 'Cross-filter cleared.');
+}
+FL.clear = () => { if (!state.dashFocus) return false; state.dashFocus = null; draw(true); say('Cross-filter cleared.'); return true; };
+
+// ------------------------------------------------------------------ events
+function svgPoint(e){ const r = VIEW.svg.getBoundingClientRect(); return {x: (e.clientX - r.left) * VIEW.W / r.width, y: (e.clientY - r.top) * VIEW.H / r.height}; }
+const draggable = () => ['map', 'bubbles', 'network', 'dots', 'sankey'].includes(VIEW.ctx.m);
+const mergeable = () => ['map', 'bubbles', 'network', 'dots'].includes(VIEW.ctx.m);
+function nodeAt(p, skip){ return (VIEW.L.nodes || []).find(g => g.id !== skip && Math.hypot(g.x - p.x, g.y - p.y) < Math.max(18, g.w / 2 + 6)); }
+function wire(host){
+  const tip = host.querySelector('.fl-tip');
+  VIEW.svg.addEventListener('pointerdown', e => {
+    const t = e.target.closest('rect[data-node]'); if (!t || e.button !== 0) return;
+    const id = t.dataset.node, n = nodeRow(VIEW.ctx.attr, id); if (!n) return;
+    VIEW.drag = {id, x0: e.clientX, y0: e.clientY, moved: false, start: {x: n.x, y: n.y}, add: e.ctrlKey || e.metaKey, cfv: t.dataset.cfv};
+    try { VIEW.svg.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  VIEW.svg.addEventListener('pointermove', e => {
+    const D = VIEW.drag;
+    if (!D){ const t = e.target.closest('[data-cfd]'); if (t){ const r = host.getBoundingClientRect(); tip.textContent = (t.querySelector('title') || {}).textContent || ''; tip.style.left = Math.min(r.width - 300, e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); return; }
+    if (!D.moved && Math.hypot(e.clientX - D.x0, e.clientY - D.y0) < 5) return;
+    if (!draggable()) return;
+    D.moved = true; tip.classList.remove('on');
+    const p = svgPoint(e), n = nodeRow(VIEW.ctx.attr, D.id);
+    n.x = Math.min(.99, Math.max(.01, (p.x - PAD.l) / (VIEW.W - PAD.l - PAD.r))); n.y = Math.min(.99, Math.max(.01, (p.y - PAD.t) / (VIEW.H - PAD.t - PAD.b)));
+    if (VIEW.ctx.m === 'sankey'){ const L = layout(VIEW.ctx, VIEW.W, VIEW.H); VIEW.L = L; VIEW.stage.show(L, VIEW.ctx, false); }
+    else { const L = layout(VIEW.ctx, VIEW.W, VIEW.H); VIEW.L = L; VIEW.stage.show(L, VIEW.ctx, false); if (VIEW.ctx.m === 'dots'){ VIEW.dL = L; timeUI(VIEW.ctx); } }
+    const over = mergeable() && nodeAt(p, D.id); VIEW.svg.querySelectorAll('.fl-merge').forEach(x => x.classList.remove('fl-merge'));
+    if (over){ const el = VIEW.stage.els.get(over.key); el && el.classList.add('fl-merge'); }
+    D.over = over ? over.id : null;
+  });
+  const end = e => {
+    const D = VIEW.drag; if (!D) return; VIEW.drag = null; VIEW.svg.querySelectorAll('.fl-merge').forEach(x => x.classList.remove('fl-merge'));
+    if (!D.moved){ FL.pick('care_node', D.cfv, D.add); return; }
+    const attr = VIEW.ctx.attr, n = nodeRow(attr, D.id), now = {x: n.x, y: n.y};
+    n.x = D.start.x; n.y = D.start.y;   // put it back so the edit is one undo step
+    if (D.over){ const into = nodeRow(attr, D.over); editNodes(attr, C.merge(FL.nodes[attr], D.id, D.over), `Merged ${n.label} into ${into.label}. Undo node edit splits them again.`); return; }
+    editNodes(attr, FL.nodes[attr].map(x => x.id === D.id ? Object.assign({}, x, now) : x), `Moved ${n.label}.`);
+  };
+  VIEW.svg.addEventListener('pointerup', end); VIEW.svg.addEventListener('pointercancel', () => { const D = VIEW.drag; VIEW.drag = null; if (D && D.moved){ const n = nodeRow(VIEW.ctx.attr, D.id); if (n){ n.x = D.start.x; n.y = D.start.y; } } draw(false); });
+  VIEW.svg.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  VIEW.svg.addEventListener('click', e => { const t = e.target.closest('[data-cfd]'); if (!t || t.matches('rect[data-node]')) return; FL.pick(t.dataset.cfd, t.dataset.cfv, e.ctrlKey || e.metaKey); });
+  VIEW.svg.addEventListener('dblclick', e => { const t = e.target.closest('rect[data-node]'); if (!t) return; const i = host.querySelector(`li[data-row="${CSS.escape(t.dataset.node)}"] .fl-name`); i && (i.focus(), i.select()); });
+  VIEW.svg.addEventListener('keydown', e => {
+    const t = e.target.closest('[data-cfd]'); if (!t) return;
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); FL.pick(t.dataset.cfd, t.dataset.cfv, e.ctrlKey || e.metaKey); const again = VIEW.svg.querySelector(`[data-key="${CSS.escape(t.dataset.key || '')}"]`); again && again.focus(); return; }
+    if (t.dataset.node && /^Arrow/.test(e.key) && draggable()){ e.preventDefault(); const attr = VIEW.ctx.attr, s = e.shiftKey ? .08 : .02, dx = e.key === 'ArrowLeft' ? -s : e.key === 'ArrowRight' ? s : 0, dy = e.key === 'ArrowUp' ? -s : e.key === 'ArrowDown' ? s : 0, id = t.dataset.node;
+      editNodes(attr, FL.nodes[attr].map(x => x.id === id ? Object.assign({}, x, {x: Math.min(.99, Math.max(.01, x.x + dx)), y: Math.min(.99, Math.max(.01, x.y + dy))}) : x), `Moved ${nodeRow(attr, id).label}.`);
+      const again = VIEW.svg.querySelector(`rect[data-node="${CSS.escape(id)}"]`); again && again.focus(); return; }
+    if (t.dataset.node && e.key === 'F2'){ e.preventDefault(); const i = host.querySelector(`li[data-row="${CSS.escape(t.dataset.node)}"] .fl-name`); i && (i.focus(), i.select()); }
+  });
+  host.addEventListener('click', e => {
+    const md = e.target.closest('[data-flmode]'); if (md){ const r = C.recipe(md.dataset.flmode, FL.board); VIEW.board.set(r); say(`${C.MODE_NAME[md.dataset.flmode]}: ${SENT[md.dataset.flmode](VIEW.ctx)}`); return; }
+    if (e.target.closest('[data-flclear]')){ FL.clear(); return; }
+    if (e.target.closest('[data-flscroll]')){ host.querySelector('.fl-linked').scrollIntoView({block: 'start', behavior: reduced() ? 'auto' : 'smooth'}); return; }
+    const mvr = e.target.closest('[data-flmovers]'); if (mvr){ FL.movers = mvr.dataset.flmovers === '1'; VIEW.jump = true; draw(true); say(FL.movers ? 'Showing only members who moved between nodes.' : 'Showing every member.'); return; }
+    if (e.target.closest('[data-flpin]')){ FL.pin(); return; }
+    if (e.target.closest('[data-flgo]')){ const id = VIEW.pinned; VIEW.pinned = null; switchTab('dash'); const i = state.dash.findIndex(t => t.id === id), el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); if (el){ el.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); el.classList.add('fl-flash'); setTimeout(() => el.classList.remove('fl-flash'), 1600); } return; }
+    if (e.target.closest('.fl-play')){ const sp = VIEW.sp; if (!FL.playing && sp && FL.T >= sp.t1) FL.T = sp.t0; FL.playing = !FL.playing; timeButton(); kick(); return; }
+    const attr = VIEW.ctx.attr;
+    if (e.target.closest('[data-flundo]')){ FL.undoNodes(); return; }
+    if (e.target.closest('[data-flreset]')){ editNodes(attr, C.preset(attr), 'Nodes reset to the starting set.'); return; }
+    if (e.target.closest('[data-flcsv]')){ download(`flow-nodes-${attr}.csv`, C.toCSV(FL.nodes[attr], attr), 'text/csv'); return; }
+    const sp = e.target.closest('[data-flsplit]'); if (sp){ const n = nodeRow(attr, sp.dataset.flsplit); editNodes(attr, C.split(FL.nodes[attr], sp.dataset.flsplit, attr), `Split ${n.label} into ${n.values.length} nodes.`); return; }
+    const mv = e.target.closest('[data-flmove]'); if (mv){ const v = mv.dataset.flv, to = mv.dataset.flmove; const tl = to === '*own*' ? 'its own node' : nodeRow(attr, to).label; editNodes(attr, C.moveValue(FL.nodes[attr], v, to), `Moved ${v} to ${tl}.`); return; }
+    const vb = e.target.closest('[data-flval]'), menu = host.querySelector('.fl-menu');
+    if (vb){ const v = vb.dataset.flval, cur = FL.nodes[attr].find(n => n.values.includes(v));
+      menu.innerHTML = `<b>Move ${esc(v)} to</b>${FL.nodes[attr].filter(n => n !== cur).map(n => `<button type="button" data-flmove="${esc(n.id)}" data-flv="${esc(v)}"><span class="sw" style="background:${n.color}"></span>${esc(n.label)}</button>`).join('')}${cur.values.length > 1 ? `<button type="button" data-flmove="*own*" data-flv="${esc(v)}">↳ its own node</button>` : ''}`;
+      const r = vb.getBoundingClientRect(), hr = host.querySelector('.fl-rows').getBoundingClientRect(); menu.style.top = (r.bottom - hr.top + 4) + 'px'; menu.hidden = false; const f = menu.querySelector('button'); f && f.focus(); return; }
+    if (!e.target.closest('.fl-menu')) menu && (menu.hidden = true);
+    const lt = e.target.closest('.fl-ltile [data-cfd]'); if (lt){ pickLinked(lt.closest('.fl-ltile').dataset.flk, lt.dataset.cfd, lt.dataset.cfv, e.ctrlKey || e.metaKey); }
+  });
+  host.addEventListener('change', e => {
+    const attr = VIEW.ctx.attr;
+    if (e.target.matches('.fl-name')){ const id = e.target.closest('li').dataset.row, v = e.target.value.trim() || nodeRow(attr, id).label; editNodes(attr, FL.nodes[attr].map(n => n.id === id ? Object.assign({}, n, {label: v}) : n), `Renamed to ${v}.`); }
+    if (e.target.matches('[data-flhide]')){ const id = e.target.dataset.flhide; editNodes(attr, FL.nodes[attr].map(n => n.id === id ? Object.assign({}, n, {hidden: !e.target.checked}) : n), `${nodeRow(attr, id).label} ${e.target.checked ? 'shown' : 'hidden; its claims are left out'}.`); }
+    if (e.target.matches('.fl-speed')) FL.speed = +e.target.value;
+  });
+  host.addEventListener('input', e => { if (e.target.matches('.fl-scrub')){ FL.T = VIEW.sp.t0 + (+e.target.value) * C.DAY; FL.playing = false; timeButton(); timeSync(); kick(); } });
+  host.addEventListener('keydown', e => { if (e.key === 'Escape'){ const m = host.querySelector('.fl-menu'); if (m && !m.hidden){ m.hidden = true; return; } if (FL.clear()) e.stopPropagation(); } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || state.tab !== 'flows' || host.contains(e.target)) return; if (document.querySelector('.snappop')) return; FL.clear(); });
+  window.addEventListener('resize', () => { if (state.tab === 'flows') { clearTimeout(VIEW.rt); VIEW.rt = setTimeout(() => draw(false), 120); } });
+}
+
+// ------------------------------------------------------------------ a flow pinned to the dashboard: one more tile, cross-filtering both ways
+FL.pin = function(){
+  const F = C.fields(FL.board), kind = F.weight || 'members', m = C.mode(FL.board); if (m === 'empty'){ toast('Snap in nodes first.'); return null; }
+  const spec = Object.assign(specOf(), {special: 'flow', flow: Object.assign(JSON.parse(JSON.stringify(FL.board)), {movers: !!FL.movers}), rows: [F.attr], vals: [W8[kind].meas], filters: [], viz: 'flow', keyset: [], id: Date.now() + Math.random(),
+    title: `${C.MODE_NAME[m]}: ${ATTR_NAME[F.attr].toLowerCase()} moves${F.weight ? ' by ' + W8[kind].name.toLowerCase() : ''}`});
+  spec.fresh = true; state.dash.push(spec); $('#dashn').textContent = state.dash.length; toast('Pinned: ' + spec.title); VIEW.pinned = spec.id; if (VIEW.host) noteUI(VIEW.ctx); say(`Pinned “${spec.title}” to the dashboard. Picks there cross-filter it, and its nodes cross-filter the other tiles.`);
+  return spec;
+};
+const baseTile = tileBody;
+tileBody = function(spec){
+  if (spec.special !== 'flow') return baseTile.apply(this, arguments);
+  const ctx = compute(spec.flow, spec.id, {cutoff: spec.cutoff, movers: !!spec.flow.movers, T: null}), m = ctx.m;
+  const empty = !Object.keys(ctx.V.byMember).length;
+  const body = empty ? `<div class="dsl-none"><b>No eligible result.</b> No members’ claims match the dashboard’s filters. Nothing is drawn, because this is not a zero.</div>` : `<div class="fl-tilebox">${staticSVG(ctx, 640, 300)}</div>`;
+  const nt = DViz.native('feature', 'flow_' + m, 'tableau'), np = DViz.native('feature', 'flow_' + m, 'powerbi'), w = s => s === 'native' ? 'native' : s === 'extension' ? 'extension' : 'drawn';
+  const receipt = `<div class="receipt"><b>${esc(spec.title)}</b><dl><dt>Drawn as</dt><dd>${esc(C.MODE_NAME[m])} (${esc(SENT[m](ctx))})</dd><dt>Reads</dt><dd>${fmtN.format(ctx.nRows)} of ${fmtN.format(ctx.nAll)} settled claim chains at ${esc(spec.cutoff)}: ${fmtN.format(Object.keys(ctx.V.byMember).length)} members, ${fmtN.format(ctx.V.nVisits)} visits, ${fmtN.format(ctx.V.nMoves)} moves</dd><dt>Nodes</dt><dd>${esc(ctx.nodes.filter(n => !n.hidden).map(n => `${n.label} (${n.values.join(', ')})`).join('; '))}</dd><dt>Tableau · Power BI</dt><dd>${esc(nt.note)} · ${esc(np.note)}</dd></dl></div>`;
+  return {body, res: null, meta: `${spec.cutoff} · ${C.MODE_NAME[m]} · ${plural(Object.keys(ctx.V.byMember).length, 'member')}`, surface: 'drawn by DERPYBase', receipt, tgt: {pbi: w(np.level), tab: w(nt.level)}};
+};
+// Edit on a pinned flow opens it in the Flows tab (the dashboard's own Edit would open Build).
+document.addEventListener('click', e => {
+  const ed = e.target.closest && e.target.closest('#tiles [data-tedit]'); if (!ed) return;
+  const t = state.dash[+ed.dataset.tedit]; if (!t || t.special !== 'flow') return;
+  e.stopPropagation(); e.preventDefault(); FL.board = JSON.parse(JSON.stringify(t.flow)); if (VIEW.board) VIEW.board.adopt(FL.board); switchTab('flows');
+}, true);
+
+// ------------------------------------------------------------------ the tab in the page
+const baseAll = renderAll;
+renderAll = function(){ const r = baseAll.apply(this, arguments); if (state.tab === 'flows') draw(false); else stopDots(); return r; };
+const baseSwitch = switchTab;
+switchTab = function(t){ const r = baseSwitch.apply(this, arguments); document.body.classList.toggle('wide', ['bar', 'trip', 'flow', 'flows'].includes(t)); if (t === 'flows' && VIEW.board) VIEW.board.adopt(FL.board); if (t === 'flows') draw(false); return r; };
+if (/^#flows$/.test(location.hash)) switchTab('flows');
 })();
 </script>
 <script>// SPDX-License-Identifier: Apache-2.0

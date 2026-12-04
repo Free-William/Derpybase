@@ -39,6 +39,11 @@ function Wsl([string[]]$a, [switch]$Quiet) {
   if ($LASTEXITCODE -ne 0 -and -not $Quiet) { throw "wsl $($a -join ' '): $out" }
   return $out
 }
+function B64([string]$t) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($t)) }
+function Sh([string]$script, [string]$user = "root") {
+  # the script goes in as base64, so no quote or space in it can be bent by Windows' argument passing
+  Wsl @("-d", $Name, "-u", $user, "--", "sh", "-c", "echo $(B64 $script) | base64 -d | sh")
+}
 function Has-Box { (Wsl @("--list", "--quiet") -Quiet).Split([Environment]::NewLine) -contains $Name }
 function Home-Url {
   $cfg = Wsl @("-d", $Name, "-u", "derpy", "--", "cat", "/home/derpy/.derpybase/config.json") -Quiet
@@ -97,29 +102,33 @@ if (-not (Has-Box)) {
     Move-Item -Force "$tar.part" $tar
   }
   $sha = (Get-FileHash -Algorithm SHA256 $tar).Hash.ToLower()
-  if ($sha -ne $RootfsSha) { Remove-Item $tar; throw "the download's SHA-256 is $sha, not the pinned $RootfsSha: refused" }
+  if ($sha -ne $RootfsSha) { Remove-Item $tar; throw "the download's SHA-256 is $sha, not the pinned ${RootfsSha}: refused" }
   Say "making the box (WSL $Version)"
   Wsl @("--import", $Name, (Join-Path $BoxHome "disk"), $tar, "--version", "$Version") | Out-Null
-  $root = @("-d", $Name, "-u", "root", "--")
   $conf = "[automount]`nenabled=false`nmountFsTab=false`n[interop]`nenabled=false`nappendWindowsPath=false`n[user]`ndefault=derpy`n"
   $start = "#!/bin/sh`n# Derpy Home from the installer if it finished, else from the box's own Python (Home is standard library only).`nexport DERPY_NO_BROWSER=1`nif [ -x `"`$HOME/.local/bin/derpy`" ]; then exec `"`$HOME/.local/bin/derpy`" home --no-open; fi`nexec python3 /opt/derpybase-src/derpybase/installer/derpy.py home --no-open`n"
-  Wsl ($root + @("sh", "-c", "id derpy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash derpy; mkdir -p /opt/derpybase-src")) | Out-Null
-  Wsl ($root + @("sh", "-c", "printf '%s' '$($conf -replace "'", "")' > /etc/wsl.conf")) | Out-Null
-  Wsl ($root + @("sh", "-c", "printf '%s' '$($start -replace "'", "")' > /usr/local/bin/derpy-start && chmod 755 /usr/local/bin/derpy-start")) | Out-Null
+  Sh "id derpy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash derpy; mkdir -p /opt/derpybase-src" | Out-Null
+  Sh "echo $(B64 $conf) | base64 -d > /etc/wsl.conf" | Out-Null
+  Sh "echo $(B64 $start) | base64 -d > /usr/local/bin/derpy-start && chmod 755 /usr/local/bin/derpy-start" | Out-Null
   if ($Source) {
     Say "copying DERPYBase from $Source into the box"
     $tgz = Join-Path $BoxHome "src.tgz"
     & tar.exe -czf $tgz --exclude=.git --exclude=__pycache__ --exclude=node_modules -C (Split-Path -Parent (Resolve-Path $Source)) (Split-Path -Leaf (Resolve-Path $Source))
     if ($LASTEXITCODE -ne 0) { throw "tar couldn't pack $Source" }
-    cmd.exe /c "wsl.exe -d $Name -u root -- sh -c `"mkdir -p /opt/derpybase-src/x && tar -xzf - -C /opt/derpybase-src/x && rm -rf /opt/derpybase-src/derpybase && mv /opt/derpybase-src/x/* /opt/derpybase-src/derpybase && chmod -R a+rX /opt/derpybase-src`" < `"$tgz`""
-    if ($LASTEXITCODE -ne 0) { throw "couldn't copy DERPYBase into the box" }
+    # Windows drives are still mounted until the box restarts with its wsl.conf, so the box reads the archive there
+    $inbox = (Wsl @("-d", $Name, "-u", "root", "--", "wslpath", "-a", ($tgz -replace "\\", "/"))).Trim()
+    Sh ("set -e; mkdir -p /opt/derpybase-src/x; tar -xzf '$inbox' -C /opt/derpybase-src/x; rm -rf /opt/derpybase-src/derpybase; " +
+        "mv /opt/derpybase-src/x/* /opt/derpybase-src/derpybase; rmdir /opt/derpybase-src/x; chmod -R a+rX /opt/derpybase-src") | Out-Null
   } else {
     Say "fetching the latest DERPYBase from GitHub inside the box"
-    Wsl ($root + @("sh", "-c", "cd /opt/derpybase-src && python3 -c `"import urllib.request as u;open('src.zip','wb').write(u.urlopen('https://codeload.github.com/$Repo/zip/master',timeout=300).read())`" && python3 -m zipfile -e src.zip x && mv x/* derpybase && rm -rf x src.zip && chmod -R a+rX /opt/derpybase-src")) | Out-Null
+    Sh ("set -e; cd /opt/derpybase-src; python3 -c `"import urllib.request as u; open('src.zip', 'wb').write(" +
+        "u.urlopen('https://codeload.github.com/$Repo/zip/master', timeout=300).read())`"; python3 -m zipfile -e src.zip x; " +
+        "mv x/* derpybase; rm -rf x src.zip; chmod -R a+rX /opt/derpybase-src") | Out-Null
   }
   Wsl @("--terminate", $Name) -Quiet | Out-Null   # wsl.conf takes effect on the next start
   Say "running DERPYBase's installer inside the box (a few minutes)"
-  $inst = Wsl @("-d", $Name, "-u", "derpy", "--", "sh", "-c", "timeout 1200 sh /opt/derpybase-src/derpybase/installer/install.sh --source /opt/derpybase-src/derpybase --yes --no-open > /home/derpy/install.log 2>&1; echo `$?") -Quiet
+  $inst = Sh ("cd; timeout 1200 sh /opt/derpybase-src/derpybase/installer/install.sh --source /opt/derpybase-src/derpybase " +
+              "--yes --no-open > /home/derpy/install.log 2>&1; echo `$?") "derpy"
   if ($inst.Trim().EndsWith("0")) { Say "installed" } else { Say "the installer couldn't finish (its log: /home/derpy/install.log in the box), so Home runs on the box's own Python" }
 }
 

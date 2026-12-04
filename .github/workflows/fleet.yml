@@ -81,6 +81,7 @@ jobs:
         shell: pwsh
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Source . -Version 1 -NoTask -NoOpen
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $u = powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Action url
           $t = ($u -split "t=")[1]; $p = ([uri]$u).Port
           (Invoke-WebRequest -UseBasicParsing -Headers @{ "X-Derpy-Token" = $t } "http://127.0.0.1:$p/api/status").Content.Substring(0, 200)

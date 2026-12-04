@@ -101,7 +101,7 @@ These are the only steps that need a person, and each is one a person should wan
 
 ## Limits
 
-- **BEAST hasn't run it yet.** The WSL path runs in CI on a hosted Windows runner under WSL 1; WSL 2 on BEAST is owed, and so is the `rclone` loop against the real Drive folder.
+- **BEAST hasn't run it yet.** The WSL path runs in CI on a hosted Windows runner under WSL 1: its first run there made the distro, joined, ran the kernel suite and took it down in 64 s. Two of the kernel's concurrency checks fail under WSL 1 (several processes writing one SQLite file at once; WSL 1's file locking is known to be weak), which WSL 2 should not share; WSL 2 on BEAST is owed, and so is the `rclone` loop against the real Drive folder.
 - **Emulated VMs are slow.** Without KVM a VM takes 3 to 4 minutes to join (the fifth run: joined at 251 s, done and taken down at 265 s); with KVM (BEAST's Hyper-V-backed WSL 2, or a Linux host with `/dev/kvm`) it's seconds.
 - **A pipe VM runs only when its host ticks.** On BEAST that's every 5 minutes, so a claim settles and starts on the next pass.
 - **The box on a Mac hasn't booted yet.** The arm64 image and the Apple hypervisor path are written but not run; Linux has run (see the picture), and Windows runs in CI under WSL 1.

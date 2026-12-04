@@ -9,7 +9,11 @@
   const F = {};
   const isNull = v => v == null || v === '%null%' || (typeof v === 'string' && v.trim() === '') || (typeof v === 'number' && isNaN(v));
   const pad = n => String(n).padStart(2, '0');
-  const day = v => { if (v instanceof Date && !isNaN(v)) return `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}-${pad(v.getUTCDate())}`;
+// A date cell as a calendar day. Hosts hand dates over as Date objects: at UTC midnight, or (Power BI) at the viewer's
+  // local midnight, which is the previous UTC day east of Greenwich. Read UTC midnight as UTC, anything else as local.
+  const cal = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds())
+    ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
+  const day = v => { if (v instanceof Date && !isNaN(v)) { const [y, m, d] = cal(v); return `${y}-${pad(m)}-${pad(d)}`; }
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v).trim()); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
   const heldOf = v => !isNull(v) && (typeof v === 'number' ? !!v : ['1', 'true', 'yes', 'held', 'partial'].includes(String(v).trim().toLowerCase()));
 
@@ -34,23 +38,32 @@
     if (need.length) return {rows: null, notes, refused: `Put ${need.map(r => r.replace('_', ' ')).join(' and ')} on the view: a flow follows each member from one visit to the next.`};
     const attr = roles.bill_kind ? 'bill_kind' : roles.specialty ? 'specialty' : null;
     if (!attr) return {rows: null, notes, refused: 'Put bill kind (care setting) or specialty on the view: those are the flow\'s nodes.'};
-    let undated = 0, held = 0, noMember = 0, voided = 0;
+    let undated = 0, held = 0, noMember = 0, voided = 0, noNode = 0, joined = 0;
+    const byChain = new Map();
     const out = [];
     rows.forEach((r, i) => {
       const svc = day(r[roles.service_date]);
       if (!svc) { undated++; return; }
       if (roles.held && heldOf(r[roles.held])) { held++; return; }
+      const chain = roles.claim && !isNull(r[roles.claim]) ? String(r[roles.claim]) : null;
+      const paidC = roles.paid && !isNull(r[roles.paid]) && Number.isFinite(+r[roles.paid]) ? Math.round(+r[roles.paid] * 100) : 0;
+      // a claim the view splits over several rows (one per line, say) is one claim, as in Studio: its paid is summed
+      if (chain != null && byChain.has(chain)) { byChain.get(chain).paid += paidC; joined++; return; }
       const st = roles.status && !isNull(r[roles.status]) ? String(r[roles.status]).trim().toLowerCase() : 'settled';
       if (st === 'void') voided++;
       const m = r[roles.member];
       if (isNull(m)) noMember++;
-      const paid = roles.paid && !isNull(r[roles.paid]) && Number.isFinite(+r[roles.paid]) ? Math.round(+r[roles.paid] * 100) : 0;
-      out.push({member_key: isNull(m) ? null : String(m), svc, svc_month: svc.slice(0, 7), bill_kind: roles.bill_kind ? String(r[roles.bill_kind]) : undefined,
-        specialty: roles.specialty ? String(r[roles.specialty]) : undefined, paid, payer: roles.payer && !isNull(r[roles.payer]) ? String(r[roles.payer]) : '(not given)',
-        status: st, chain: roles.claim && !isNull(r[roles.claim]) ? String(r[roles.claim]) : 'row' + i});
+      const key = role => { if (!roles[role]) return undefined; const v = r[roles[role]]; if (isNull(v)) { if (role === attr) noNode++; return null; } return String(v); };
+      const row = {member_key: isNull(m) ? null : String(m), svc, svc_month: svc.slice(0, 7), bill_kind: key('bill_kind'),
+        specialty: key('specialty'), paid: paidC, payer: roles.payer && !isNull(r[roles.payer]) ? String(r[roles.payer]) : '(not given)',
+        status: st, chain: chain != null ? chain : 'row' + i};
+      if (chain != null) byChain.set(chain, row);
+      out.push(row);
     });
     if (undated) notes.push(`${undated} row(s) have no service day and are left out (a flow orders visits by day).`);
     if (held) notes.push(`${held} held claim(s) are left out: a flow draws settled visits.`);
+    if (noNode) notes.push(`${noNode} claim(s) have no ${attr.replace('_', ' ')} and are left out: there's no node to put them on.`);
+    if (joined) notes.push(`${joined} row(s) share a claim id with an earlier row and are joined into that claim (paid summed).`);
     if (voided) notes.push(`${voided} void claim(s) are left out, as in Studio: a voided claim is not a visit.`);
     if (noMember) notes.push(`${noMember} claim(s) have no member and can't be followed.`);
     if (!roles.paid) notes.push('No paid on the view: bubbles and bands can be sized by members or visits, not paid.');

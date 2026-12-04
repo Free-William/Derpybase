@@ -25,18 +25,23 @@
       pick = id;
       try { tableau.extensions.settings.set('hybrid', id); tableau.extensions.settings.saveAsync().catch(() => {}); } catch (e) { /* viewers can't save settings; the pick still applies here */ }
       redraw();
-    }, onSelect: p => select(ws, ms, p)});
+    }, onSelect: p => select(ws, ms, p, rows)});
     document.body.dataset.drawn = String(Date.now());
   }
   // a pick in a flow (a node, a band, a dot) selects those members' marks, so the dashboard's other sheets follow it
-  function select(ws, ms, p) {
+  // (Other sheets follow only through a dashboard filter or highlight action from this sheet, as with any sheet.)
+  function select(ws, ms, p, rows) {
     const f = (ms.encodings || []).find(e => e.id === 'member' && e.field);
     if (!f || !p) return;
-    const done = p.members.length
-      ? ws.selectMarksByValueAsync([{fieldName: f.field.name, value: p.members}], p.additive ? tableau.SelectionUpdateType.Add : tableau.SelectionUpdateType.Replace)
+    // the flow keys members as text; Tableau matches the field's own values, so hand back the native ones (a numeric
+    // member id stays a number)
+    const col = Object.keys(rows[0] || {}).find(c => c === f.field.name || c.replace(/^[A-Z]+\((.*)\)$/, '$1') === f.field.name);
+    const native = new Map(rows.map(r => [String(r[col]), r[col]])), values = p.members.map(m => native.has(m) ? native.get(m) : m);
+    const done = values.length
+      ? ws.selectMarksByValueAsync([{fieldName: f.field.name, value: values}], tableau.SelectionUpdateType.Replace)
       : ws.clearSelectedMarksAsync();
-    window.__derpySelected = {field: f.field.name, members: p.members, additive: !!p.additive};
-    Promise.resolve(done).catch(() => {});
+    window.__derpySelected = {field: f.field.name, members: values};
+    Promise.resolve(done).catch(e => { window.__derpySelectError = String(e && e.message || e); });
   }
   const redraw = () => { const n = ++seq; return draw(n).catch(e => { if (n === seq) fail(e); }); };
   function fail(e) {

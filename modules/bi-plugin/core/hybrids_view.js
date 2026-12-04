@@ -56,9 +56,26 @@
     const spare = ['#CC79A7', '#56B4E9', '#8f8f9c', '#7a4fb0', '#3d7d6a'];
     known.filter(p => seen.includes(p)).concat(seen.filter(p => !known.includes(p)))
       .forEach((p, i) => { payers[p] = {name: p, color: known.includes(p) ? FV.DEFAULT.payerColor(p) : spare[i % spare.length]}; });
-    const res = FV.draw(draw, out.rows, N.nodes, board, {width: draw.clientWidth || 640, height: draw.clientHeight || 360, T: o.T, payers,
-      onPick: p => o.onSelect && o.onSelect(p)});
-    return {card, roles, notes, flow: res, rows: out.rows.length, flowRows: out.rows, board};
+    // a pick lights what was picked (FlowView's focus) and hands the host the members to select. ctrl-click adds a pick
+    // or takes it away again; a click on empty space clears. The host always gets the whole set, so Tableau and Power BI
+    // behave the same.
+    const W = draw.clientWidth || 640, H = draw.clientHeight || 360, picked = new Map();
+    let pickAttr = null, res;
+    const tell = () => { if (!o.onSelect) return; const m = new Set(); picked.forEach(ms => ms.forEach(x => m.add(x)));
+      o.onSelect({attr: pickAttr, values: [...picked.keys()], members: [...m].sort()}); };
+    const paint = () => { res = FV.draw(draw, out.rows, N.nodes, board, {width: W, height: H, T: o.T, payers,
+      focus: picked.size ? {attr: pickAttr, values: [...picked.keys()]} : null, onPick}); };
+    const onPick = p => {
+      if (!(p.additive && p.attr === pickAttr)) { picked.clear(); pickAttr = p.attr; picked.set(p.value, p.members); }
+      else if (picked.has(p.value)) picked.delete(p.value);
+      else picked.set(p.value, p.members);
+      if (!picked.size) pickAttr = null;
+      paint(); tell();
+    };
+    draw.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-cfd]')) return;
+      if (!picked.size) return; picked.clear(); pickAttr = null; paint(); tell(); });
+    paint();
+    return {card, roles, notes, get flow() { return res; }, rows: out.rows.length, flowRows: out.rows, board};
   };
 
   root.DerpyHybridsView = V;

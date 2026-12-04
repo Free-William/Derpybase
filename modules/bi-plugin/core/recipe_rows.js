@@ -44,8 +44,12 @@
 
   const pad = n => String(n).padStart(2, '0');
   // a service date as {month: 'YYYY-MM', day}; a month-only value has no day
+  // A date cell as a calendar day. Hosts hand dates over as Date objects: at UTC midnight, or (Power BI) at the viewer's
+  // local midnight, which is the previous UTC day east of Greenwich. Read UTC midnight as UTC, anything else as local.
+  const cal = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds())
+    ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
   function when(v) {
-    if (v instanceof Date && !isNaN(v)) return {month: `${v.getUTCFullYear()}-${pad(v.getUTCMonth() + 1)}`, day: v.getUTCDate()};
+    if (v instanceof Date && !isNaN(v)) { const [y, m, d] = cal(v); return {month: `${y}-${pad(m)}`, day: d}; }
     const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(v).trim());
     return m ? {month: `${m[1]}-${m[2]}`, day: m[3] ? +m[3] : null} : null;
   }

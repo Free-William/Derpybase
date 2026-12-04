@@ -101,7 +101,7 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="176" height="110" alt="Patient journeys"></a><br><sub><b>Patient journeys</b><br>Studio</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="176" height="110" alt="Patient journeys: the calendar week"></a><br><sub><b>Journeys: one week</b><br>Studio</sub></td>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-on-a-phone"><img src="docs/gallery/thumbs/journeys-phone.gif" width="176" height="110" alt="Patient journeys on a phone"></a><br><sub><b>Journeys on a phone</b><br>Studio</sub></td>
-<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>in review, PR 61</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>Studio</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="176" height="110" alt="See what survives, before you export"></a><br><sub><b>What survives export</b><br>BI tools</sub></td>

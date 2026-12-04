@@ -135,6 +135,12 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
 
+## A statement from Team Derpy on AI use
+
+We don't need any more data centers making models until we know what to make. It is wrong on many levels to ruin the planet and lives. Our mission is to make a green Derpy, and we know this is achievable.
+
+The plan is a few data centers run on renewable power for compute, an occasional new model, and a commitment to leave the world a little shinier than it was when we arrived.
+
 ## Built in front of you
 
 **The charts here come out of the tools in this repository, and 12 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. Fifteen of the 53 are still hand-written pages: the explainers (the tower, the hourglass), Patient journeys and six illustrations. They are named as such, and they are next in line to be rebuilt from pieces.

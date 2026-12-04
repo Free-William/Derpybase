@@ -87,5 +87,22 @@ check('just before the next visit: travelling to it', w && w.to === vs[1].node &
 check('after the last claim: stays where last seen', (C.whereAt(vs, C.t(vs[vs.length - 1].end) + 90 * C.DAY, 6) || {}).at === vs[vs.length - 1].node);
 check(`span covers every visit (${m})`, (() => { const s = C.span(V0); return Object.values(V0.byMember).flat().every(v => v.start >= s.lo && v.end <= s.hi); })());
 
+// ---------------------------------------------------------------- hybrids
+{
+  const nodes = C.preset('bill_kind'), V = C.visits(rows, nodes, 'bill_kind'), B = C.breakdown(V), G = C.graph(V, 'paid');
+  // a node drawn as a chart sums to the node's paid (known-bad: giving a whole visit to its first claim's payer)
+  check('hybrid: payer split sums to each node’s paid', Object.keys(G.nodes).every(id => Object.values(B[id]).reduce((s, c) => s + c.paid, 0) === G.nodes[id].paid));
+  const byStore = {}; live.forEach(r => { const id = nodes.find(n => n.values.includes(r.bill_kind)).id; byStore[id + '|' + r.payer] = (byStore[id + '|' + r.payer] || 0) + r.paid; });
+  check('hybrid: each bar equals the store’s paid for that node and payer', Object.entries(byStore).every(([k, v]) => { const [id, p] = k.split('|'); return B[id][p] && B[id][p].paid === v; }), byStore);
+  check('hybrid: bar members are distinct members at that node with that payer', Object.keys(B).every(id => Object.entries(B[id]).every(([p, c]) => c.members === new Set(live.filter(r => nodes.find(n => n.values.includes(r.bill_kind)).id === id && r.payer === p).map(r => r.member_key)).size)));
+  const order = C.stripOrder(V, nodes), y = {}; nodes.forEach(n => y[n.id] = n.y);
+  check('strip: one row per member, no repeats', order.length === Object.keys(V.byMember).length && new Set(order).size === order.length);
+  check('strip: rows grouped by first node, top to bottom as on the map', order.every((m, i) => !i || y[V.byMember[order[i - 1]][0].node] <= y[V.byMember[m][0].node]));
+  check('hybridOK: charts fit places, not flow bars or dots', C.hybridOK('payer', 'network') && C.hybridOK('payer', 'bubbles') && !C.hybridOK('payer', 'sankey') && !C.hybridOK('payer', 'alluvial') && !C.hybridOK('payer', 'dots'));
+  check('hybridOK: the strip goes with the dots only', C.hybridOK('strip', 'dots') && !C.hybridOK('strip', 'network'));
+  check('recipe keeps a hybrid that fits and drops one that doesn’t', (C.recipe('bubbles', {nodes: ['n_setting'], as: ['g_payer']}).as || [])[0] === 'g_payer' && !C.recipe('sankey', {nodes: ['n_setting'], as: ['g_payer']}).as);
+  check('hybrid(board) is null when the hybrid doesn’t fit the mode', C.hybrid({nodes: ['n_setting'], links: ['l_next'], weight: ['w_paid'], as: ['g_payer']}) === null && C.hybrid({nodes: ['n_setting'], links: ['l_next'], as: ['g_payer']}) === 'payer');
+}
+
 console.log(`${n - failed.length}/${n} checks passed`);
 process.exit(failed.length ? 1 : 0);

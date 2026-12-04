@@ -231,6 +231,60 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
   check('paused dots stop redrawing once settled', idle === 0, idle);
   await pb.close();
 
+  // ---------------------------------------------------------------- hybrids: nodes drawn as charts, dots + journey strip
+  await p.evaluate(() => { FLOWS.clear(); FLOWS.movers = false; document.querySelector('[data-flmode="sankey"]').click(); });
+  const hy1 = await p.evaluate(() => { const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="g_payer"]').click();
+    return {pop: (document.querySelector('.fl-board .snappop') || {}).textContent || '', same: before === JSON.stringify(FLOWS.board)}; });
+  check('a chart inside a Sankey node is refused, board unchanged', /can’t sit inside/.test(hy1.pop) && hy1.same, hy1);
+  const hy2 = await p.evaluate(() => { document.querySelector('.fl-board .snappop [data-fix]').click();
+    const ctx = FLOWS.compute(FLOWS.board, 'flows'), glyphs = [...document.querySelectorAll('.fl-canvas .fl-glyph')];
+    const sums = glyphs.map(g => ({id: g.dataset.for, bars: [...g.querySelectorAll('.fl-gbar')].map(b => ({p: b.dataset.payer, paid: +b.dataset.paidCents, h: +b.getAttribute('height')}))}));
+    return {mode: FLOWS.last.mode, cards: document.querySelectorAll('.fl-canvas rect.fl-node.card').length, sums, node: Object.fromEntries(Object.entries(ctx.G.nodes).map(([k, v]) => [k, v.paid]))}; });
+  check('the fix draws a network of charts, one card per node', hy2.mode === 'network' && hy2.cards === 6 && hy2.sums.length === 6, hy2.cards);
+  check('each card’s bars sum to the node’s paid', hy2.sums.every(g => Math.abs(g.bars.reduce((s, b) => s + b.paid, 0) - hy2.node[g.id]) < .01), hy2);
+  const bars = hy2.sums.flatMap(g => g.bars).filter(b => b.paid > 0), big = bars.reduce((a, b) => b.paid > a.paid ? b : a), small = bars.find(b => b.paid > big.paid * .05 && b !== big);
+  check('one scale for every card: bar heights are proportional to paid across nodes', Math.abs(small.h / big.h - small.paid / big.paid) < .02, {big, small});
+  const fitIn = await p.evaluate(() => [...document.querySelectorAll('.fl-canvas .fl-glyph')].every(g => { const card = document.querySelector(`.fl-canvas rect.card[data-node="${CSS.escape(g.dataset.for)}"]`), cb = card.getBBox(); return [...g.querySelectorAll('.fl-gbar')].every(b => { const bb = b.getBBox(); return bb.y >= cb.y - .5 && bb.y + bb.height <= cb.y + cb.height + .5; }); }));
+  check('every bar fits inside its card', fitIn);
+  // the cross-filter is by member: a payer bar keeps the members who had that coverage, and their claims under any payer
+  const hy3 = await p.evaluate(() => { const tot = () => [...document.querySelectorAll('.fl-canvas .fl-gbar')].reduce((s, b) => s + +b.dataset.paidCents, 0), all = tot();
+    const bar = document.querySelector('.fl-ltile[data-flk="flk-payer"] [data-cfd]'); bar.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    const F = state.dashFocus, keep = new Set(); (F.values || [F.value]).forEach(v => atomSet({attr: F.attr, value: v}).forEach(k => keep.add(k)));
+    const want = factRows('claim_event').filter(r => r.status !== 'void' && keep.has(r.member_key)).reduce((s, r) => s + r.paid, 0), got = tot(); FLOWS.clear(); return {all, got, want}; });
+  check('a payer bar in a linked chart redraws every card from exactly those members’ claims', Math.abs(hy3.got - hy3.want) < .01 && hy3.got < hy3.all, hy3);
+  const hy4 = await p.evaluate(() => { const spec = FLOWS.pin(); switchTab('dash'); const i = state.dash.indexOf(spec), t = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const n = t.querySelectorAll('.fl-gbar').length; state.dash.splice(i, 1); switchTab('flows'); return n; });
+  check('a pinned network of charts keeps its charts on the dashboard', hy4 >= 12, hy4);
+  const hy5 = await p.evaluate(() => { document.querySelector('.fl-board .skit-tray .chip[data-id="w_paid"]').click(); return {mode: FLOWS.last.mode, as: FLOWS.board.as, said: FLOWS.said, glyphs: document.querySelectorAll('.fl-canvas .fl-glyph').length}; });
+  check('adding a weight makes a Sankey and takes the charts off, saying so', hy5.mode === 'sankey' && !(hy5.as || []).length && /came off/.test(hy5.said) && hy5.glyphs === 0, hy5);
+  const hy6 = await p.evaluate(() => { const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="g_strip"]').click();
+    const pop = (document.querySelector('.fl-board .snappop') || {}).textContent || '', same = before === JSON.stringify(FLOWS.board); document.querySelector('.fl-board .snappop [data-fix]').click();
+    const ctx = FLOWS.compute(FLOWS.board, 'flows'); return {pop, same, mode: FLOWS.last.mode, rows: document.querySelectorAll('.fl-ssvg .fl-srow').length, vis: document.querySelectorAll('.fl-ssvg .fl-svis').length, members: Object.keys(ctx.V.byMember).length, visits: ctx.V.nVisits}; });
+  check('the strip without members is refused; its fix draws dots + strip', /needs members/.test(hy6.pop) && hy6.same && hy6.mode === 'dots', hy6);
+  check('strip: one row per member and one bar per visit', hy6.rows === hy6.members && hy6.vis === hy6.visits && hy6.rows === 152, hy6);
+  const hy7 = await p.evaluate(() => { document.querySelector('[data-flmovers="1"]').click(); const r = document.querySelectorAll('.fl-ssvg .fl-srow').length; document.querySelector('[data-flmovers="0"]').click(); return r; });
+  check('strip follows “only members who moved” (41 rows)', hy7 === 41, hy7);
+  const hy8 = await p.evaluate(() => { const row = document.querySelectorAll('.fl-ssvg .fl-srow')[30], m = row.dataset.cfv; row.querySelector('.fl-shit').dispatchEvent(new MouseEvent('click', {bubbles: true}));
+    const lit = [...document.querySelectorAll('.fl-ssvg .fl-srow.fl-lit')].map(r => r.dataset.cfv), dots = [...document.querySelectorAll('.fl-dot.fl-lit')].length, chip = (document.querySelector('.fl-ltile[data-flk="flk-payer"] .dsl-badge') || {}).textContent || '';
+    FLOWS.clear(); return {m, f: state.dashFocus, lit, dots, chip}; });
+  check('a strip row is a member pick: its row and its dot light, linked charts filter', hy8.lit.length === 1 && hy8.lit[0] === hy8.m && hy8.dots === 1 && /Cross-filtered/.test(hy8.chip), hy8);
+  const hy9 = await p.evaluate(() => { FLOWS.pick('care_node', 'bill_kind|ed', false); const lit = [...document.querySelectorAll('.fl-ssvg .fl-srow.fl-lit')].map(r => r.dataset.cfv).sort(); const want = [...FLOWS.memberSet('care_node', 'bill_kind|ed')].sort(); FLOWS.clear(); return {lit, want}; });
+  check('a node pick lights exactly the strip rows of members who visited it', hy9.lit.length > 0 && JSON.stringify(hy9.lit) === JSON.stringify(hy9.want), hy9);
+  const hy10 = await p.evaluate(() => { const s = document.querySelector('.fl-scrub'), c = () => +document.querySelector('.fl-ssvg .fl-scur').getAttribute('x1'); s.value = 10; s.dispatchEvent(new Event('input', {bubbles: true})); const a = c(); s.value = s.max; s.dispatchEvent(new Event('input', {bubbles: true})); return {a, b: c()}; });
+  check('the strip’s date line follows the dots’ clock', hy10.b > hy10.a + 300, hy10);
+  // fixes from the review of the hybrids
+  const hy11 = await p.evaluate(() => { const rows = [...document.querySelectorAll('.fl-ssvg .fl-srow')].map(r => r.dataset.cfv), ctx = FLOWS.compute(FLOWS.board, 'flows'), firstStay = rows.findIndex(m => ctx.V.byMember[m].length < 2);
+    return {moversFirst: rows.slice(0, firstStay).every(m => ctx.V.byMember[m].length > 1) && rows.slice(firstStay).every(m => ctx.V.byMember[m].length < 2), sep: (document.querySelector('.fl-ssep') || {}).textContent || '', yr: [...document.querySelectorAll('.fl-stick.yr')].map(t => t.textContent),
+      h: +document.querySelector('.fl-ssvg .fl-shit').getAttribute('height')}; });
+  check('strip: movers first, then a labelled block of members who never moved', hy11.moversFirst && /111 members with one visit/.test(hy11.sep), hy11);
+  check('strip: January ticks carry the year; rows are at least 6 px to click', hy11.yr.length >= 1 && hy11.yr.every(t => /^20\d\d$/.test(t)) && hy11.h >= 6, hy11);
+  const hy12 = await p.evaluate(() => { document.querySelector('[data-flmode="network"]').click(); document.querySelector('.fl-board .skit-tray .chip[data-id="g_payer"]').click();
+    const vals = [...document.querySelectorAll('.fl-canvas .fl-gval')].map(t => t.textContent); document.querySelector('[data-flmode="alluvial"]').click();
+    const note = (document.querySelector('.fl-note .fl-hyoff') || {}).textContent || ''; document.querySelector('.fl-board .skit-tray .chip[data-id="g_payer"]').click(); const pop = (document.querySelector('.fl-board .snappop') || {}).textContent || '';
+    document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); return {vals, note, pop}; });
+  check('each card prints its tallest bar’s value', hy12.vals.length >= 5 && hy12.vals.every(v => /^\$[\d.]+[kM]?$/.test(v)), hy12.vals);
+  check('a mode switch that drops a hybrid says so in the note', /Paid by payer came off: it doesn’t fit an alluvial/.test(hy12.note), hy12.note);
+  check('the refusal says “An alluvial”, not “A Alluvial”', /An alluvial node is a bar/.test(hy12.pop), hy12.pop.slice(0, 120));
+
   check('no page errors', !errs.length, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} checks passed`);

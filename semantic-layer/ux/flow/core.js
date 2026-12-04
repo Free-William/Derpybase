@@ -57,7 +57,31 @@ function fields(board){
   const nodes = (b.nodes || [])[0] || null;
   return {nodes, attr: nodes === 'n_specialty' ? 'specialty' : nodes ? 'bill_kind' : null,
     links: has('links'), weight: ((b.weight || [])[0] || '').replace('w_', '') || null, order: has('order'),
-    member: (b.follow || []).includes('f_member'), date: (b.follow || []).includes('f_date')};
+    member: (b.follow || []).includes('f_member'), date: (b.follow || []).includes('f_date'),
+    as: ((b.as || [])[0] || '').replace('g_', '') || null};
+}
+// Hybrids: the "drawn as" field puts a second chart on the same rows. 'payer' draws each node as a small chart of paid
+// by payer (map, bubbles, network); 'strip' puts every member's visits on a calendar strip under the dots. A hybrid is
+// legal only where its host draws nodes as places or members as dots: hybridOK says which, so the board can refuse.
+const HYBRID_NAME = {payer: 'Nodes as charts', strip: 'Dots + journey strip'};
+function hybridOK(as, m){ return as === 'payer' ? ['map', 'bubbles', 'network'].includes(m) : as === 'strip' ? m === 'dots' : true; }
+function hybrid(board){ const F = fields(board), m = mode(board); return F.as && hybridOK(F.as, m) ? F.as : null; }
+// Paid, visits and members at each node, split by payer: what a node drawn as a chart shows. Sums to graph()'s node paid.
+function breakdown(V){
+  const out = {};
+  for (const vs of Object.values(V.byMember)) for (const v of vs){
+    // a visit's claims can carry more than one payer (coverage changed mid-run): each payer gets its own claims' paid
+    const n = out[v.node] = out[v.node] || {};
+    for (const [p, paid] of Object.entries(v.pp)){ const c = n[p] = n[p] || {paid: 0, visits: 0, members: new Set()}; c.paid += paid; c.visits++; c.members.add(v.member); }
+  }
+  for (const n of Object.values(out)) for (const c of Object.values(n)) c.members = c.members.size;
+  return out;
+}
+// Strip order: members grouped by the node of their first visit (top to bottom as the map has them), then by first date.
+function stripOrder(V, nodes){
+  const y = {}; nodes.forEach(n => y[n.id] = n.y);
+  return Object.keys(V.byMember).sort((a, b) => { const A = V.byMember[a][0], B = V.byMember[b][0];
+    return (y[A.node] - y[B.node]) || (A.start < B.start ? -1 : A.start > B.start ? 1 : 0) || (a < b ? -1 : 1); });
 }
 function mode(board){
   const F = fields(board);
@@ -72,9 +96,12 @@ function mode(board){
 // The smallest board that draws a mode, keeping the node piece and weight the person already chose.
 function recipe(m, board){
   const F = fields(board), n = F.nodes || 'n_setting', w = 'w_' + (F.weight || 'members');
-  return {map: {nodes: [n]}, bubbles: {nodes: [n], weight: [w]}, network: {nodes: [n], links: ['l_next']},
+  const r = {map: {nodes: [n]}, bubbles: {nodes: [n], weight: [w]}, network: {nodes: [n], links: ['l_next']},
     sankey: {nodes: [n], links: ['l_next'], weight: [w]}, alluvial: {nodes: [n], links: ['l_next'], weight: [w], order: ['o_visit']},
     dots: {nodes: [n], links: ['l_next'], follow: ['f_member', 'f_date']}}[m];
+  // a hybrid that still fits the new mode stays on
+  if (F.as && hybridOK(F.as, m)) r.as = ['g_' + F.as];
+  return r;
 }
 
 // ------------------------------------------------------------------ rows -> visits -> moves
@@ -99,8 +126,8 @@ function visits(rows, nodes, attr){
       // a claim at a hidden node is a break: the visits either side of it are not joined by a move that didn't happen
       if (c.n === null){ cut = vs.length > 0; continue; }
       const last = cut ? null : vs[vs.length - 1];
-      if (last && last.node === c.n){ last.end = c.r.svc; last.claims++; last.paid += c.r.paid || 0; last.chains.push(c.r.chain); }
-      else { vs.push({member: m, node: c.n, start: c.r.svc, end: c.r.svc, claims: 1, paid: c.r.paid || 0, payer: c.r.payer, chains: [c.r.chain], cut: cut || undefined}); cut = false; }
+      if (last && last.node === c.n){ last.end = c.r.svc; last.claims++; last.paid += c.r.paid || 0; last.pp[c.r.payer] = (last.pp[c.r.payer] || 0) + (c.r.paid || 0); last.chains.push(c.r.chain); }
+      else { vs.push({member: m, node: c.n, start: c.r.svc, end: c.r.svc, claims: 1, paid: c.r.paid || 0, pp: {[c.r.payer]: c.r.paid || 0}, payer: c.r.payer, chains: [c.r.chain], cut: cut || undefined}); cut = false; }
       out.claims++;
     }
     if (!vs.length) continue;
@@ -211,7 +238,7 @@ function toCSV(nodes, attr){
   return ['source_field,source_value,node,x,y,hidden', ...nodes.flatMap(n => n.values.map(v => [attr, v, n.label, n.x.toFixed(3), n.y.toFixed(3), n.hidden ? 1 : 0].map(q).join(',')))].join('\n') + '\n';
 }
 
-const FlowCore = {RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+const FlowCore = {HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
 root.FlowCore = FlowCore;
 })(typeof window !== 'undefined' ? window : globalThis);

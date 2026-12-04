@@ -59,3 +59,5 @@ escalate_minutes,"Our human's choice: how long local models get a community's lo
 suggested_escalate_minutes,"What the routing learned from outcomes: the wait that local models' checked results support",decimal,minutes,,nothing learned yet,the switchboard
 local_agrees,"Local models' finished items in this community that a checker agreed with",integer,,,,the switchboard
 local_disagrees,"Local models' finished items in this community that a checker sent back",integer,,,,the switchboard
+fork_of,"The work item this one forks: a risky idea tried quickly on its own, alongside the main line",text,,,not a fork,the poster
+outcome,"What a fork came to: kept (folded into the main line) or data (it didn't work, and that's worth knowing)",code,,kept|data,not settled yet,the owner

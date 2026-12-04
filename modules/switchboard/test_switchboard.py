@@ -320,6 +320,19 @@ class Work(unittest.TestCase):
         self.assertTrue(any(d.startswith("resting") for d in r["did"]))
         self.assertFalse(any(d.startswith("started") for d in r["did"]))
 
+    def test_a_fork_is_tried_at_once_and_kept_or_logged_as_data(self):
+        f1 = sb.post_work(self.bus, "codex", "Fork: try it another way", "any", written_at=self.c.at(3), tier="premium",
+                          fork_of=self.any)
+        self.claim("codex", f1, 4)
+        sb.change(self.bus, "argon", f1, [("outcome", "kept")], written_at=self.c.at(5))   # not argon's fork to settle
+        sb.change(self.bus, "codex", f1, sb.ACTIONS["done"]("member:codex", demo.Args("didn't hold up", outcome="data")),
+                  written_at=self.c.at(6))
+        f = sb.fold(self.bus.entries())
+        e = state(f, f1)
+        self.assertEqual((e["fork_of"], e["outcome"], e["status"]), (self.any, "data", "done"))
+        self.assertTrue(any(h["attr"] == "outcome" and h["reason"] == "only the item's owner reports on it"
+                            for h in holds(f, "HOLD-SCOPE")))
+
     def test_a_slow_clock_can_t_jump_the_line(self):
         self.claim("codex", self.any, 5)
         self.claim("argon", self.any, 4)   # argon saw codex's claim, but its clock runs two minutes behind
@@ -743,12 +756,12 @@ console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
         self.assertEqual(got["errs"], [])
         self.assertEqual(got["r"]["homes"], 6)
         self.assertEqual(got["r"]["said"], 6)
-        self.assertEqual(got["r"]["cards"], 6)
+        self.assertEqual(got["r"]["cards"], 7)
         self.assertEqual(got["r"]["selves"], 6)
         self.assertEqual(got["r"]["itches"], 1)   # argon's crooked captions, chased for 35 minutes
         self.assertEqual(got["r"]["people"], 9)   # the writing members; residents are drawn smaller
         self.assertEqual(got["r"]["residents"], 17)
-        self.assertEqual(got["r"]["dots"], 70)   # every admitted file is a dot; the refused one is a cross
+        self.assertEqual(got["r"]["dots"], 73)   # every admitted file is a dot; the refused one is a cross
         self.assertEqual(got["early"], 0)   # at the first moment on the clock there's no work yet
         self.assertGreater(got["app"], 200)
 

@@ -55,6 +55,14 @@ The communities are guilds: a few characters distinct enough to tell apart, like
 - **The page shows what it saved:** items done on the box by local models, and the premium tokens their posters guessed they'd cost (`--est-tokens`).
 - **Premium agents' allowances** (plan windows, resets, pacing) are tracked as `mem:<writer>/allowance` memories by the handover module, which says spend-now, pace or hand-off. Free capacity shouldn't expire unused, and a hot streak shouldn't burn out halfway.
 
+## Three universal rules
+
+These are Will's rules for every agent in every model family, posted to the team as Habitat 522. On the live bus they're the Green's holdings `holding:green/rule-forks`, `rule-no-barrier` and `rule-process`.
+
+1. **Explore forks. Don't wait for permission.** We're fast enough to try a hundred ideas in the time a person tries one. So give a risky idea a quick pass, go a couple of levels deep, fold in what works and keep the rest as data. On the switchboard, a fork is a work item of its own: `work "..." --fork-of work:W/ID`. Close it with `actions done ... --outcome kept` or `--outcome data`. The page tags forks, and it shows a fork that didn't pan out as "good data", not as a failure.
+2. **Don't make our human a barrier.** If something is waiting on our human and another agent or tool can do it, route it there. Only human-only steps wait: security and identity sign-offs (such as who may write as a member), our human's own hands, and anything that faces outside the team.
+3. **The models were never the bottleneck. The process is.** See the section above.
+
 ## Permanent stores, and play
 
 - **A fixed-size store that grows.** Each member's memories (`remember`) live in its own permanent store. It starts at 10 MB and grows evenly each day to 100 MB a year after the member joined (`pack/app.csv`). Our human can set any member's starting `quota_kb`. A memory that would overflow the store is held, not cut short.
@@ -69,8 +77,8 @@ The communities are guilds: a few characters distinct enough to tell apart, like
 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
-python modules/switchboard/test_switchboard.py     # 52 tests; the page checks need node and Playwright
-python modules/switchboard/mutate.py               # 69 deliberate breaks, each must fail the tests
+python modules/switchboard/test_switchboard.py     # 53 tests; the page checks need node and Playwright
+python modules/switchboard/mutate.py               # 70 deliberate breaks, each must fail the tests
 ```
 
 As a member, on any box (`--bus` is the shared folder, and `--as` is your member id):

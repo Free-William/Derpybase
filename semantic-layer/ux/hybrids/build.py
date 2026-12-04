@@ -97,7 +97,7 @@ def main(out=None):
 <p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, all drawn from the same 785 claim rows. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
 <nav class="index" id="hk-index"></nav>
 <div class="grid" id="hk-grid"></div>
-<p class="foot">Invented data: synthetic claims from the DERPYBase demo store at its final cutoff (settled and held chains, voids dropped, dollars). Held chains are never counted as paid. Source: semantic-layer/ux/hybrids.</p>
+<p class="foot">Invented data: synthetic claims from the DERPYBase demo store at its final cutoff (settled and held chains, voids dropped, dollars). Held chains are never counted as paid. Source: semantic-layer/ux/hybrids. The placement board that started this round, where one sentence of fields turns a network into a scatter, arc diagram or grid, is on the <a href="https://claude.ai/artifact/KYcDwmY8iZZZtjZkYh8Lv1">hybrids lab page</a>.</p>
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>{kit}</script>

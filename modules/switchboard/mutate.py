@@ -82,6 +82,7 @@ M = [
     (S, "        return max(PLAY_FLOOR, float(app.get(\"play_floor\", PLAY_FLOOR)))", "        return float(app.get(\"play_floor\", PLAY_FLOOR))"),
     (S, "        if not resting and e.get(\"status\") == \"claimed\" and", "        if e.get(\"status\") == \"claimed\" and"),
     (S, "            and is_local(ents.get(e.get(\"owner\", \"\"), {}))]", "            ]"),
+    (S, "        if attr in (\"result\", \"receipt\", \"blocked_on\", \"outcome\") and", "        if attr in (\"result\", \"receipt\", \"blocked_on\") and"),
     # the rules
     ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
     ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),

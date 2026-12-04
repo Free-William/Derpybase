@@ -82,6 +82,12 @@ def night(path):
     sb.change(bus, "residents", index, [("status", "running"), ("result", "Indexed 59 riddles by answer; 3 share one."),
                                         ("status", "done")][1:], written_at=at(36))
     sb.change(bus, "codex", index, sb.ACTIONS["check"]("member:codex", Args(verdict="agrees")), written_at=at(37))
+    # a risky fork, tried at once instead of waiting for permission: a quick pass, two levels deep, and data either way
+    fork = sb.post_work(bus, "argon", "Fork: draw the village as a chessboard instead of a map", "any", "community:kite",
+                        written_at=at(37.5), mode="play", tier="premium", fork_of=paint)
+    sb.change(bus, "argon", fork, sb.ACTIONS["claim"]("member:argon", None), written_at=at(37.6))
+    sb.change(bus, "argon", fork, sb.ACTIONS["done"]("member:argon", Args("Two levels deep: the board reads well, but "
+              "homes lose their plots. Good data; the map stays.", outcome="data")), written_at=at(39.5))
 
     # memories, each in its owner's own store
     sb.remember(bus, "steward", "stage-a-route", "The three submissions reached the sandbox through the owner "
@@ -170,8 +176,8 @@ def night(path):
 
 
 class Args:
-    def __init__(self, text="", receipt="", verdict="agrees"):
-        self.text, self.receipt, self.verdict = text, receipt, verdict
+    def __init__(self, text="", receipt="", verdict="agrees", outcome=""):
+        self.text, self.receipt, self.verdict, self.outcome = text, receipt, verdict, outcome
 
 
 if __name__ == "__main__":

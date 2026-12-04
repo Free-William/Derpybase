@@ -289,7 +289,7 @@ runcmd:
   - [systemctl, start, --no-block, derpy-residents.service]
 """
 RESIDENTS_MODEL = "llama3.2:3b"   # Meta's 3B instruct model, about 2 GB: runs on a CPU in the box's 8 GB
-RESIDENTS_MIN_HOST_MB = 16000      # residents come on by themselves when the computer has at least this much memory
+RESIDENTS_MIN_HOST_MB = 15000      # a "16 GB" computer: the kernel keeps some, so it reports about 15.6 GB
 
 
 def host_mem_mb():
@@ -440,7 +440,7 @@ def up(cpus=2, mem_mb=None, disk_gb=20, port=8765, open_browser=True, limit=40 *
             if not residents:
                 say("no local model this time: this computer has %s of memory, and the residents want %d GB "
                     "(add --residents to have them anyway)" % ("%d GB" % (have // 1024) if have else "an unknown amount",
-                                                               RESIDENTS_MIN_HOST_MB // 1000))
+                                                               16))
         mem_mb = mem_mb or (8192 if residents else 4096)
         s = {"cpus": cpus, "mem_mb": mem_mb, "port": free_port(port), "seed_token": fleet.secrets.token_urlsafe(24),
              "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "accel": acc,

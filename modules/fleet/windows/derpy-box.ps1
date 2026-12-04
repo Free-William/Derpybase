@@ -142,7 +142,7 @@ if (-not (Home-Answers $u)) { $u = Start-Home }
 # The residents: a local model in the box, so Derpy works local-first. Set up after Home is up, in the background.
 $ResidentsModel = "llama3.2:3b"   # also in modules/fleet/box.py
 $hostMb = [int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB)
-$want = if ($NoResidents) { $false } elseif ($Residents) { $true } else { $hostMb -ge 16000 }
+$want = if ($NoResidents) { $false } elseif ($Residents) { $true } else { $hostMb -ge 15000 }
 $hasRes = (Wsl @("-d", $Name, "-u", "derpy", "--", "sh", "-c", "test -f ~/.derpybase/residents.json && echo yes") -Quiet).Trim() -eq "yes"
 if ($want -and -not $hasRes) {
   Say "the residents come along: $ResidentsModel, a local model, so Derpy works local-first (downloading now, in the background)"

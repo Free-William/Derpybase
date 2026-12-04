@@ -5,25 +5,26 @@ HYBRIDS.push({
   id: 'skye-corona',
   title: 'Corona of diagnoses',
   by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
-  finding: 'Circulatory, Injury and Cancer carry most of the money, but the hub is Checkups ($23k): it shares patients with 11 of the other 14 chapters, while Cancer’s $141k rests on one patient.',
+  finding: 'Circulatory, Injury and Cancer carry most of the money, but the hub is Checkups ($23k): it shares patients with 10 of the other 14 chapters (paid claims only; 11 if held ones count), while Cancer’s $141k rests on one patient.',
   prompt: 'Draw diagnosis chapters around a circle as payer-stacked bars of paid, with chords inside for patients they share; when I pick one, fill the other bars with what its patients cost there.',
   recipe: {
     nodes: {by: 'chapter'},
-    links: {via: 'member', min: 1},
-    place: {angle: 'paid', radius: 'fixed'},
+    links: {via: 'member', min: 1, filter: 'paid only'},
+    place: {layout: 'radial', angle: 'paid', radius: 'fixed'},
     draw: {mark: 'radial-bar', stack: 'payer', of: 'paid'},
     size: 'patients',
     with: [{chart: 'bars', by: 'chapter', of: 'paid', join: 'filter', where: 'patients shared with focus'}],
   },
-  needs: ['place: radial (angle slot per node, fixed radius)', 'mark: radial-bar (node drawn as an outward stacked bar)', 'links drawn as chords through the centre', 'join: filter by the focused node’s patients, drawn as an overlay on each bar'],
+  needs: ['links: filter (paid claims only)', 'place: radial (angle slot per node, fixed radius)', 'mark: radial-bar (node drawn as an outward stacked bar)', 'links drawn as chords through the centre', 'join: filter by the focused node’s patients, drawn as an overlay on each bar'],
   height: 520,
   render(el, K) {
-    const G = K.relate(K.R, {node: 'chapter', via: 'member'}), N = G.nodes, n = N.length;
+    const G = K.relate(K.R, {node: 'chapter', via: 'member', filter: r => !r.held}), N = G.nodes, n = N.length;
     const at = new Map(N.map((d, i) => [d.id, i]));
     // paid in each chapter by the patients of each other chapter
     const share = new Map();
     for (const a of N) { const v = new Array(n).fill(0); for (const r of K.R) if (!r.held && a.mem.has(r.m)) v[at.get(r.ch)] += r.paid; share.set(a.id, v); }
-    const mx = Math.max(...N.map(d => d.paid)), totPat = new Set(K.R.map(r => r.m)).size;
+    const mx = Math.max(...N.map(d => d.paid)), totPat = new Set(K.R.filter(r => !r.held).map(r => r.m)).size,
+      pl = (v, one, many) => v + ' ' + (v === 1 ? one : many);
     let hover = null, pin = null;
     const arc = (cx, cy, r0, r1, a0, a1) => {
       const p = (r, a) => (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1), L = a1 - a0 > Math.PI ? 1 : 0;
@@ -51,7 +52,7 @@ HYBRIDS.push({
       s += N.map((d, i) => {
         const a = ang(i), w = slot * .34, a0 = a - w, a1 = a + w, dim = F && F !== d && !F.nb.has(d.id);
         let r = R0, g = '';
-        if (d.paid) for (const p of [0, 1, 2]) { if (!d.py[p]) continue; const r2 = r + Math.max(len(d.py[p]), .8); g += `<path d="${arc(cx, cy, r, r2, a0, a1)}" fill="${K.payCol(p)}" opacity="${F && F !== d ? .28 : 1}"/>`; r = r2; }
+        if (d.paid) for (const p of [0, 1, 2]) { if (!d.py[p]) continue; const r2 = r + Math.max(len(d.py[p]), .8); g += `<path d="${arc(cx, cy, r, r2, a0, a1)}" fill="${K.payCol(p)}" opacity="${F && F !== d ? .75 : 1}"/>`; r = r2; }
         if (sh && F !== d && sh[i] > 0) { const r2 = R0 + Math.max(len(sh[i]), 1.5); g += `<path d="${arc(cx, cy, R0, r2, a - w * .45, a + w * .45)}" fill="var(--accent)"/>`; }
         const [bx, by] = pt(i, rc), nr = 1.6 + Math.sqrt(d.mem.size) * (narrow ? .38 : .5);
         g += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${nr.toFixed(1)}" fill="${F === d ? 'var(--accent)' : 'var(--panel)'}" stroke="${F === d || (F && !dim) ? 'var(--accent)' : 'var(--ink2)'}" stroke-width="1.2"/>`;
@@ -61,22 +62,22 @@ HYBRIDS.push({
         g += `<text transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${(left ? deg + 180 : deg).toFixed(1)})" text-anchor="${left ? 'end' : 'start'}" dy="4" style="font-size:${narrow ? 10.5 : 11.5}px;${F === d ? 'font-weight:700;fill:var(--ink)' : ''}" opacity="${dim ? .35 : 1}">${left && val ? `<tspan style="fill:var(--muted)">${val} </tspan>` : ''}${name}${!left && val ? `<tspan style="fill:var(--muted)"> ${val}</tspan>` : ''}</text>`;
         // hit area: the whole wedge from centre to label ring
         g += `<path d="${arc(cx, cy, R0 * .55, Rl + 4, a - slot / 2, a + slot / 2)}" fill="transparent"/>`;
-        return `<g data-i="${i}" style="cursor:pointer" opacity="${dim ? .45 : 1}">${g}</g>`;
+        return `<g data-i="${i}" style="cursor:pointer" opacity="${dim ? .6 : 1}">${g}</g>`;
       }).join('');
       // centre caption
-      const c1 = F ? K.esc(K.short(F.id, 14)) : `${n} chapters`, c2 = F ? `${F.mem.size} patients · ${F.deg} chords` : `${totPat} patients`, c3 = F ? (pin != null ? 'click again to release' : 'click to pin') : 'chords: shared patients';
-      s += `<g pointer-events="none"><text x="${cx}" y="${cy - 6}" text-anchor="middle" style="font-weight:700;fill:var(--ink);font-size:${narrow ? 12 : 13}px">${c1}</text><text x="${cx}" y="${cy + 9}" text-anchor="middle" style="font-size:${narrow ? 10 : 11}px">${c2}</text>${R0 > 54 ? `<text x="${cx}" y="${cy + 23}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${c3}</text>` : ''}</g>`;
+      const c1 = F ? K.esc(K.short(F.id, 14)) : `${n} chapters`, c2 = F ? `${pl(F.mem.size, 'patient', 'patients')} · ${pl(F.deg, 'chord', 'chords')}` : `${pl(totPat, 'patient', 'patients')}`;
+      s += `<g pointer-events="none"><text x="${cx}" y="${cy - 6}" text-anchor="middle" style="font-weight:700;fill:var(--ink);font-size:${narrow ? 12 : 13}px">${c1}</text><text x="${cx}" y="${cy + 9}" text-anchor="middle" style="font-size:${narrow ? 10 : 11}px">${c2}</text></g>`;
       // legend
       const lg = [0, 1, 2].map(p => [K.payCol(p), K.payName(p)]).concat(F ? [['var(--accent)', (narrow ? 'its patients' : 'from ' + K.short(F.id, 12) + ' patients')]] : []);
-      let lx = 10; s += lg.map(([c, t]) => { const x = lx; lx += 18 + t.length * 6.2; return `<rect x="${x}" y="9" width="9" height="9" rx="2" fill="${c}"/><text x="${x + 13}" y="17" style="font-size:11px">${K.esc(t)}</text>`; }).join('');
-      s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">bar = paid · dot = patients</text>`;
+      let lx = 10; s += lg.map(([c, t]) => { const x = lx; lx += 24 + t.length * 6.4; return `<rect x="${x}" y="9" width="9" height="9" rx="2" fill="${c}"/><text x="${x + 13}" y="17" style="font-size:11px">${K.esc(t)}</text>`; }).join('');
+      s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">${F ? (pin != null ? 'click again to release' : 'click to pin') : 'chords = shared patients'} · bar = paid · dot = patients</text>`;
       svg.innerHTML = s;
     });
     const tipFor = (e, i) => {
       const d = N[i], fi = pin ?? hover, F = fi != null && N[fi] !== d ? N[fi] : null;
       const pays = [0, 1, 2].filter(p => d.py[p]).map(p => `${K.esc(K.payName(p))} ${K.usd(d.py[p])}`).join(' · ');
-      const extra = F ? `<br>${F.nb.get(d.id) || 0} patients shared with ${K.esc(F.id)}, who cost ${K.usd(share.get(F.id)[i])} here` : '';
-      K.tip(e, `<b>${K.esc(d.id)}</b>${K.usd(d.paid)} paid · ${d.mem.size} patients${d.held ? ` · ${d.held} held` : ''}<br>${pays || 'no paid claims'}<br>shares patients with ${d.deg} chapters${extra}`);
+      const extra = F ? `<br>${pl(F.nb.get(d.id) || 0, 'patient', 'patients')} shared with ${K.esc(F.id)}, who cost ${K.usd(share.get(F.id)[i])} here` : '';
+      K.tip(e, `<b>${K.esc(d.id)}</b>${K.usd(d.paid)} paid · ${pl(d.mem.size, 'patient', 'patients')}${d.held ? ` · ${d.held} held` : ''}<br>${pays || 'no paid claims'}<br>shares patients with ${pl(d.deg, 'chapter', 'chapters')}${extra}`);
     };
     svg.addEventListener('pointermove', e => { const g = e.target.closest('[data-i]'), i = g ? +g.dataset.i : null; if (i !== hover) { hover = i; if (pin == null) svg.redraw(); } if (g) tipFor(e, i); else K.hideTip(); });
     svg.addEventListener('pointerleave', () => { hover = null; K.hideTip(); svg.redraw(); });

@@ -20,12 +20,12 @@ HYBRIDS.push({
     let open = fam || null, t = 1, raf = 0, lay = {};
     const svg = K.stage(el, (svg, W, H) => draw(svg, W, H));
     function draw(svg, W, H) {
-      const lw = Math.min(170, W * .34), bmax = W - lw - 70, ex = H - SPECS.length * 26 - 12, rh = 26, sc = v => v / SPECS[0].paid * bmax;
+      const lw = Math.min(170, W * .38), bmax = W - lw - 70, ex = H - SPECS.length * 26 - 12, rh = 26, sc = v => v / SPECS[0].paid * bmax;
       let y = 4, s = '', o = null;
       const rows = SPECS.map(sp => { const r = {sp, y}; y += rh; if (sp === open) { r.area = {y0: y, y1: y + ex * t}; y += ex * t; o = r; } return r; });
       rows.forEach(({sp, y}) => {
         const on = sp === open, dim = open && !on; let x = lw;
-        s += `<g data-s="${sp.i}" style="cursor:pointer"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/><text x="${lw - 8}" y="${y + rh / 2 + 4}" text-anchor="end" style="${on ? 'font-weight:600;fill:var(--ink)' : ''}">${K.esc(K.short(sp.name, Math.floor(lw / 7)))}</text>`;
+        s += `<g data-s="${sp.i}" style="cursor:pointer"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/><text x="${lw - 8}" y="${y + rh / 2 + 4}" text-anchor="end" style="${on ? 'font-weight:600;fill:var(--ink)' : ''}">${K.esc(K.short(sp.name, Math.floor((lw - 10) / 6.6)))}</text>`;
         const segs = [...sp.prov.entries()].sort((a, b) => b[1] - a[1]);
         segs.forEach(([p, v]) => { const w = sc(v); s += `<rect x="${x}" y="${y + 4}" width="${Math.max(0, w - (segs.length > 1 ? 1 : 0))}" height="${rh - 8}" fill="var(--accent)" opacity="${dim ? .3 : on ? 1 - t * .75 : .85}"/>`; x += w; });
         s += `<text x="${lw + sc(sp.paid) + 6}" y="${y + rh / 2 + 4}">${K.usd(sp.paid)}</text></g>`;
@@ -34,9 +34,9 @@ HYBRIDS.push({
         const sp = o.sp, a = o.area, nodes = [...sp.prov.entries()].sort((p, q) => q[1] - p[1]).map(([p, v]) => ({p, v, key: 'b' + p}));
         const links = []; for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { let w = 0; for (const m of PMEM[nodes[i].p]) if (PMEM[nodes[j].p].has(m)) w++; if (w) links.push({a: nodes[i], b: nodes[j], w}); }
         const rad = nodes.map(n => 5 + Math.sqrt(n.v / MAXP) * 14);
-        const box = {x0: lw + 10, x1: Math.min(W - 10, lw + Math.max(bmax * .7, 300)), y0: 4, y1: ex - 16};
+        const box = W < 500 ? {x0: 8, x1: W - 8, y0: 4, y1: ex - 18} : {x0: lw + 10, x1: Math.min(W - 10, lw + Math.max(bmax * .7, 300)), y0: 4, y1: ex - 18};
         const sig = sp.i + '|' + W + '|' + H;
-        if (!lay[sig]) { const n = nodes.length, cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2, rx = Math.max(30, (box.x1 - box.x0) / 2 - (W < 500 ? 70 : 130)), ry = (box.y1 - box.y0) / 2 - 14;
+        if (!lay[sig]) { const n = nodes.length, cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2, rx = Math.max(24, (box.x1 - box.x0) / 2 - (W < 500 ? 80 : 150)), ry = (box.y1 - box.y0) / 2 - 14;
           lay[sig] = nodes.map((d, i) => n === 1 ? {x: cx, y: cy} : {x: cx + rx * Math.cos(-Math.PI / 2 + i / n * Math.PI * 2 + (n === 2 ? Math.PI / 2 : 0)), y: cy + ry * Math.sin(-Math.PI / 2 + i / n * Math.PI * 2 + (n === 2 ? Math.PI / 2 : 0))}); }
         const L = lay[sig], mid = (box.x0 + box.x1) / 2;
         let x = lw; const start = nodes.map(n => { const w = sc(n.v), c = {x: x + w / 2, y: o.y + rh / 2}; x += w; return c; });
@@ -48,8 +48,8 @@ HYBRIDS.push({
         s += [...recv].map(([q, w]) => { const r = rows.find(z => z.sp === q), lab = `${w} patients in common`, xx = lw + sc(q.paid) + 12 + K.usd(q.paid).length * 7.4, inside = xx + lab.length * 6.8 > W - 4; return `<text x="${inside ? lw + sc(q.paid) - 8 : xx}" y="${r.y + rh / 2 + 4}" text-anchor="${inside ? 'end' : 'start'}" style="font-weight:600;fill:${inside ? 'var(--ink)' : 'var(--accent)'};${inside ? 'stroke:none' : ''}">${lab}</text>`; }).join('');
         s += links.map(l => { const i = nodes.indexOf(l.a), j = nodes.indexOf(l.b); return `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="var(--ink2)" stroke-opacity=".35" stroke-width="${Math.min(6, .8 + Math.sqrt(l.w) * 1.1)}"/>`; }).join('');
         s += nodes.map((n, i) => `<circle cx="${pos[i].x}" cy="${pos[i].y}" r="${rad[i] * (.4 + .6 * t)}" fill="var(--accent)" stroke="var(--panel)" stroke-width="1.5"/>`).join('');
-        s += nodes.map((n, i) => { const left = L[i].x < mid - 1; return `<text text-anchor="${left ? 'end' : 'start'}" x="${pos[i].x + (left ? -1 : 1) * (rad[i] + 4)}" y="${pos[i].y + 4}" style="font-weight:600;fill:var(--ink)">${K.esc(K.short(K.D.dict.provider[n.p].replace(/^Dr\. /, ''), W < 500 ? 12 : 22))}${W < 500 ? '' : ` <tspan style="font-weight:400;fill:var(--muted)">${K.usd(n.v)}</tspan>`}</text>`; }).join('') + '</g>';
-        if (t === 1) s += `<text x="${box.x0}" y="${a.y1 - 4}" style="fill:var(--muted)">${links.length ? `${links.length} pair${links.length > 1 ? 's' : ''} inside share patients · click the bar again to close` : 'No two providers here share a patient · click the bar again to close'}</text>`;
+        s += nodes.map((n, i) => { const left = L[i].x < mid - 1, nm = K.short(K.D.dict.provider[n.p].replace(/^Dr\. /, ''), W < 500 ? 12 : 22), tw = (nm.length + (W < 500 ? 0 : 6)) * 7.6; return `<text text-anchor="${left ? 'end' : 'start'}" x="${left ? Math.max(tw + 2, pos[i].x - rad[i] - 4) : Math.min(W - tw - 2, pos[i].x + rad[i] + 4)}" y="${pos[i].y + 4}" style="font-weight:600;fill:var(--ink)">${K.esc(K.short(K.D.dict.provider[n.p].replace(/^Dr\. /, ''), W < 500 ? 12 : 22))}${W < 500 ? '' : ` <tspan style="font-weight:400;fill:var(--muted)">${K.usd(n.v)}</tspan>`}</text>`; }).join('') + '</g>';
+        if (t === 1) s += `<text x="${box.x0}" y="${a.y1 - 2}" style="fill:var(--muted)">${links.length ? `${links.length} pair${links.length > 1 ? 's' : ''} inside share patients` : 'No two providers here share a patient'}${W < 500 ? '' : ' · click the bar again to close'}</text>`;
       } else s += `<text x="${lw}" y="${H - 8}" style="fill:var(--muted)">Click a bar to open it into its providers’ network</text>`;
       svg.innerHTML = s;
     }

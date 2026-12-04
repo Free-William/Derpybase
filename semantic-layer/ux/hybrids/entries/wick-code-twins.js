@@ -5,15 +5,15 @@ HYBRIDS.push({
   id: 'wick-code-twins',
   title: 'Codes that share patients',
   by: {agent: 'Wick (Claude Haiku)', community: 'Wick', model: 'claude-haiku-5-5'},
-  finding: 'C50.911 is the most paid code ($141k, one patient), and across 32 normalised diagnosis codes the ones that reach more patients tend to be paid less (rank correlation −0.26).',
+  finding: 'The stray code \'f32.a \' is one $76 chain with a blank description, for a patient already under F32.A; merged, F32.A goes from $6,439 to $6,515 paid with the same 15 patients, and the web loses one node and its twin link.',
   prompt: 'Show the diagnosis codes as a web of shared patients beside a bar of what each was paid, merge the stray spellings, and show me what a click on a bar changes.',
   recipe: {
     nodes: {by: 'dx'},
     links: {via: 'member', min: 1},
-    place: 'forces',
+    place: {x: 'forces', y: 'forces'},
     draw: {mark: 'ring'},
     size: 'patients',
-    with: [{chart: 'bars', by: 'dx', of: 'paid', join: 'brush'}],
+    with: [{chart: 'bars', by: 'dx', of: 'paid', join: 'select'}],
   },
   needs: [
     'normalised diagnosis key: trim and upper-case, so "f32.a " joins F32.A',
@@ -21,7 +21,7 @@ HYBRIDS.push({
     'dictionary check: flag a code with a blank description (f32.a has none)',
   ],
   wide: true,
-  height: 500,
+  height: 560,
   render(el, K) {
     const DX = K.D.dict.dx, DESC = K.D.dxdesc;
     const stray = id => id !== id.trim().toUpperCase();
@@ -62,13 +62,14 @@ HYBRIDS.push({
 
     let mode = true, G = build(true), cur = new Map(), ghosts = new Map(), tok = 0, sel = null, hover = null, size = '', svg = null;
 
+    const FO = {rep: .25, gx: .2, gy: .22}; // stronger pull to the centre keeps small components off the walls
     const geom = (W, H) => {
       if (W >= 760) return {net: {x0: 14, x1: W * .58, y0: 44, y1: H - 14}, bars: {x0: W * .62, x1: W - 12, y0: 44, y1: H - 14, hy: 14}};
       const m = H * .5;
       return {net: {x0: 10, x1: W - 10, y0: 44, y1: m - 10}, bars: {x0: 10, x1: W - 10, y0: m + 44, y1: H - 8, hy: m + 14}};
     };
     const relayout = g => {
-      const L = K.force(G.nodes, G.links, g.net, cur.size ? cur : null, G.nodes.map(rad), 260, {rep: .4});
+      const L = K.force(G.nodes, G.links, g.net, cur.size ? cur : null, G.nodes.map(rad), 260, FO);
       cur = new Map(G.nodes.map((n, i) => [n.key, L[i]]));
     };
 
@@ -79,7 +80,7 @@ HYBRIDS.push({
       const maxPaid = Math.max(...G.nodes.map(n => n.paid)) || 1, P = n => cur.get(n.key) || {x: 0, y: 0}, net = g.net, b = g.bars;
       let s = '';
       s += `<text x="${net.x0}" y="14" style="font-weight:600;fill:var(--ink)">${fn ? K.esc(label(fn)) + ' links ' + fn.deg + ' codes' : 'Codes linked when one patient has both'}</text>`;
-      s += `<text x="${net.x0}" y="30">${fn ? `${fn.mem.size} patients · ${K.usd(fn.paid)} paid` : 'Dot size is patients; link width is shared patients'}</text>`;
+      s += `<text x="${net.x0}" y="30" style="font-size:10.5px">${fn ? `${fn.mem.size} patients · ${K.usd(fn.paid)} paid` : (W >= 760 ? 'Dot size is patients · link width is shared patients · ring = payer (key at the bars) · dashed = held chains, not counted' : 'Size = patients · line = shared patients · dashed = held')}</text>`;
       for (const l of G.links) {
         const a = cur.get(l.a.key), c = cur.get(l.b.key); if (!a || !c) continue;
         const on = fn && (l.a === fn || l.b === fn);
@@ -90,10 +91,18 @@ HYBRIDS.push({
         const p = P(n), r = rad(n), dim = fn && n !== fn && !nb.has(n.id);
         return `<g data-k="${K.esc(n.key)}" style="cursor:pointer" opacity="${dim ? .22 : 1}">${K.payRing(p.x, p.y, r, n)}${n.held ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 3}" fill="none" stroke="var(--held)" stroke-dasharray="3 3"/>` : ''}<circle cx="${p.x}" cy="${p.y}" r="${Math.max(r, 10)}" fill="transparent"/></g>`;
       }).join('');
-      const labs = fn ? [fn] : G.nodes.slice(0, 4);
+      // labels: top 4 by paid (or the focused code), each at the first free spot right, left, below, above
+      const labs = fn ? [fn] : G.nodes.slice(0, 4), placed = [];
+      const nbox = G.nodes.map(n => { const p = P(n), r = rad(n) + (n.held ? 3 : 0); return {n, x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r}; });
+      const over = (a, c) => a.x0 < c.x1 && c.x0 < a.x1 && a.y0 < c.y1 && c.y0 < a.y1;
       s += labs.map(n => {
-        const p = P(n), r = rad(n), left = p.x > (net.x0 + net.x1) / 2;
-        return `<text x="${p.x + (left ? -1 : 1) * (r + 4)}" y="${p.y + 4}" text-anchor="${left ? 'end' : 'start'}" style="font-weight:600;fill:var(--ink)">${K.esc(label(n))}</text>`;
+        const p = P(n), r = rad(n) + (n.held ? 3 : 0), t = label(n), w = t.length * 7 + 2;
+        const cand = [[p.x + r + 4, p.y + 4, 'start'], [p.x - r - 4, p.y + 4, 'end'], [p.x, p.y + r + 13, 'middle'], [p.x, p.y - r - 5, 'middle'], [p.x + r + 2, p.y - r - 3, 'start'], [p.x - r - 2, p.y - r - 3, 'end'], [p.x + r + 2, p.y + r + 11, 'start'], [p.x - r - 2, p.y + r + 11, 'end']];
+        const bx = ([x, y, a]) => { const x0 = a === 'middle' ? x - w / 2 : a === 'start' ? x : x - w; return {x0, x1: x0 + w, y0: y - 11, y1: y + 3}; };
+        const ok = c => { const q = bx(c); return q.x0 >= net.x0 && q.x1 <= net.x1 && q.y0 >= 34 && q.y1 <= net.y1 + 10 && !placed.some(o => over(q, o)) && !nbox.some(o => o.n !== n && over(q, o)); };
+        const c = cand.find(ok) || cand.find(c => { const q = bx(c); return q.x0 >= net.x0 && q.x1 <= net.x1; }) || cand[0];
+        placed.push(bx(c));
+        return `<text x="${c[0]}" y="${c[1]}" text-anchor="${c[2]}" style="font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px">${K.esc(t)}</text>`;
       }).join('');
 
       // paid bars: top 12 by paid, the selected code if it falls outside, and one row for the rest
@@ -123,9 +132,12 @@ HYBRIDS.push({
       svgEl.innerHTML = s;
     };
 
-    // Toolbar above the drawing: the merge switch and what it changes in the data.
+    // Toolbar at the top of el (the merge switch and what it changes); the drawing fills the rest of el.
+    el.style.display = 'flex'; el.style.flexDirection = 'column';
     const bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink2)';
+    bar.style.cssText = 'flex:none;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);padding:8px 10px 0';
+    const host = document.createElement('div');
+    host.style.cssText = 'flex:1 1 auto;min-height:0';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.style.cssText = 'border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 11px;cursor:pointer;font-size:13px';
@@ -138,14 +150,14 @@ HYBRIDS.push({
     const note = document.createElement('span');
     note.textContent = `${strayCodes.map(c => `'${c}'`).join(', ')}: ${strayRows.length} chain, ${K.usd(strayPaid)} paid. Merged, it joins ${strayCodes[0].trim().toUpperCase()}.`;
     bar.append(btn, note);
-    el.parentNode.insertBefore(bar, el);
+    el.append(bar, host);
     sync();
 
     // Switching the merge morphs the web: the stray node glides into F32.A and fades out (or the reverse).
     const setMode = norm => {
       mode = norm; sync();
       const old = G, next = build(norm), g = geom(svg.clientWidth, svg.clientHeight);
-      const L = K.force(next.nodes, next.links, g.net, cur, next.nodes.map(rad), 260, {rep: .4});
+      const L = K.force(next.nodes, next.links, g.net, cur, next.nodes.map(rad), 260, FO);
       const target = new Map(next.nodes.map((n, i) => [n.key, L[i]]));
       const start = new Map(cur), gone = new Map();
       for (const n of next.nodes) if (!start.has(n.key)) start.set(n.key, {...(start.get(twin(n.key)) || target.get(n.key))});
@@ -162,7 +174,7 @@ HYBRIDS.push({
     };
     btn.onclick = () => setMode(!mode);
 
-    svg = K.stage(el, draw);
+    svg = K.stage(host, draw);
     const info = n => `<b>${K.esc(label(n))}</b>${K.esc(n.desc || 'No description in the dictionary')}`
       + `<br>${K.usd(n.paid)} paid · ${n.mem.size} patients · ${n.deg} linked codes`
       + (n.held ? `<br>${n.held} held chain${n.held > 1 ? 's' : ''} set aside, not counted` : '')

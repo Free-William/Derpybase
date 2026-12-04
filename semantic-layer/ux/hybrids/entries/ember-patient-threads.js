@@ -1,4 +1,5 @@
 // Ember: a unit chart (one dot per patient, per provider) where a patient's dots are threaded together into a care team.
+// The network side: an arc gutter on the right links two provider rows when they share patients (K.relate, via member).
 HYBRIDS.push({
   id: 'ember-patient-threads',
   title: 'Patient threads',
@@ -8,15 +9,15 @@ HYBRIDS.push({
   recipe: {
     nodes: {by: 'provider'},
     links: {via: 'member', min: 1},
-    place: {x: 'patients', y: 'patients'},
-    draw: {mark: 'dot'},
-    size: null,
-    with: [{chart: 'dots', by: 'provider', of: 'patients', join: 'path'}],
+    place: {x: 'team', y: 'provider'},
+    draw: {mark: 'unit'},
+    with: [{chart: 'arcs', by: 'provider', of: 'links', join: 'path'}],
   },
   needs: [
-    'a unit-chart row per node (one dot per member, grouped by a per-member measure: number of providers seen)',
-    'join: path (hover a dot to thread that member through every row they appear in; hover a row label to show shared patients with every other row)',
-    'a per-member measure: distinct providers seen, and main payer by claim count',
+    'place x: team, a per-member measure (distinct providers seen, binned 1 to 5+) used as a column axis inside each node row',
+    'colour a unit by a per-member measure: main payer by claim count; hollow when the member sees only this node',
+    'an arc-gutter chart of the links beside the rows (arc width = shared patients)',
+    'join: path (hover a dot to thread that member through every row they appear in and light the links they make; hover a row to light its links and count shared patients)',
   ],
   height: 560,
   render(el, K) {
@@ -37,26 +38,35 @@ HYBRIDS.push({
     let hover = null, pin = null;
 
     const svg = K.stage(el, (svg, W, H) => {
-      const narrow = W < 520, lab = narrow ? 104 : 168, top = 58, bot = 10, rh = (H - top - bot) / provs.length;
-      const right = narrow ? 10 : 56, gapB = 8, avail = W - lab - right - gapB * 4 - 8;
+      const narrow = W < 520, lab = narrow ? 104 : 168, top = narrow ? 82 : 70, bot = 10, rh = (H - top - bot) / provs.length;
+      const right = narrow ? 40 : 64, gapB = 8, avail = W - lab - right - gapB * 4 - 8;
       const sp = Math.min(8, avail / binMax.reduce((a, b) => a + b, 0)), r = Math.max(1.8, Math.min(3.4, sp * .42));
       const bx = []; let x = lab; bins.forEach((b, i) => { bx.push(x); x += binMax[i] * sp + gapB; });
       const X = (p, m) => { const a = rowsPts[row.get(p)], b = team(m), i = a.filter(q => team(q) === b && q < m || team(q) === b && q === m).findIndex(q => q === m); return bx[b - 1] + (a.filter(q => team(q) === b).indexOf(m) + .5) * sp; };
       const Y = p => top + (row.get(p) + .5) * rh;
-      const f = hover || pin, fp = f && f.p != null ? f.p : null, fm = f && f.m != null ? f.m : null;
+      // a dot focuses its patient only; a row label focuses its provider
+      const f = hover || pin, fm = f && f.m != null ? f.m : null, fp = fm == null && f && f.p != null ? f.p : null;
       const mem = fm != null ? mp.get(fm) : null, shareSet = fp != null ? pm.get(fp) : null;
       let s = '';
       s += `<text x="8" y="16" style="font-weight:600;fill:var(--ink)">One dot per patient, in each provider's row</text>`;
-      s += `<text x="${lab - 8}" y="${top - 8}" text-anchor="end" style="fill:var(--muted);font-size:10px">providers seen →</text><text x="8" y="31" style="fill:var(--muted);font-size:10.5px">${narrow ? 'providers per patient · colour = payer' : 'columns = providers each patient sees · colour = main payer · hover a dot or a name'}</text>`;
+      s += `<text x="${lab - 8}" y="${top - 8}" text-anchor="end" style="fill:var(--muted);font-size:10px">providers seen →</text><text x="8" y="31" style="fill:var(--muted);font-size:10.5px">${narrow ? 'columns = providers per patient · arcs = shared patients' : 'columns = providers each patient sees · arcs = providers sharing patients · hover a dot or a name'}</text>`;
+      s += `<text x="8" y="46" style="fill:var(--ink2);font-size:10.5px">main payer ${[0, 1, 2].map(j => `<tspan fill="${K.payCol(j)}">●</tspan> ${K.esc(K.payName(j))}`).join(' ')}${narrow ? '' : '  ○ hollow = sees only this provider'}</text>`;
+      if (narrow) s += `<text x="8" y="60" style="fill:var(--ink2);font-size:10.5px">○ hollow = sees only this provider</text>`;
       bins.forEach((b, i) => { s += `<text x="${bx[i]}" y="${top - 8}" style="fill:var(--ink2);font-size:10.5px;font-weight:600">${b === 1 ? 'alone' : b === 5 ? '5+' : b}</text><line x1="${bx[i]}" x2="${bx[i]}" y1="${top - 3}" y2="${H - bot}" stroke="var(--line)"/>`; });
       provs.forEach((p, i) => {
         const y = Y(p), isF = fp === p, rel = fp != null && (isF || [...pm.get(p)].some(m => shareSet.has(m))), dim = (fp != null && !rel) || (fm != null && !mem.has(p));
         s += `<g data-p="${p}" style="cursor:pointer" opacity="${dim ? .3 : 1}"><rect x="0" y="${y - rh / 2}" width="${lab - 6}" height="${rh}" fill="${isF ? 'var(--accent-soft)' : 'transparent'}"/><text x="${lab - 8}" y="${y + 3.5}" text-anchor="end" style="fill:var(--ink);font-size:${narrow ? 10 : 11}px;font-weight:${isF ? 700 : 500}">${K.esc(K.short(nm(p), narrow ? 16 : 26))}</text></g>`;
-        if (!narrow) {
-          const shared = fp != null && !isF ? [...pm.get(p)].filter(m => shareSet.has(m)).length : null;
-          s += `<text x="${W - 8}" y="${y + 3.5}" text-anchor="end" style="font-size:10.5px;fill:${shared ? 'var(--accent)' : 'var(--muted)'};font-weight:${shared ? 700 : 400}">${shared != null ? (shared ? shared + ' shared' : '') : nodeOf.get(p).deg + ' links'}</text>`;
-        }
       });
+      // arc gutter: one arc per pair of providers sharing patients (the links of K.relate)
+      const xr = x - gapB + 6, gw = W - xr - 4;
+      const lOn = l => fm != null ? mem.has(l.a.id) && mem.has(l.b.id) : fp != null ? l.a.id === fp || l.b.id === fp : true;
+      const arcs = [...G.links].sort((a, b) => lOn(a) - lOn(b));
+      for (const l of arcs) {
+        const y1 = Y(l.a.id), y2 = Y(l.b.id), b = 2 + (gw - 6) / 2 * Math.abs(y2 - y1) / (H - top - bot - rh), on = lOn(l), hi = f && on;
+        s += `<path d="M${xr} ${y1}Q${xr + b * 2} ${(y1 + y2) / 2} ${xr} ${y2}" fill="none" stroke="${hi ? 'var(--accent)' : 'var(--ink2)'}" stroke-opacity="${hi ? .85 : f ? .05 : .13}" stroke-width="${(.4 + Math.sqrt(l.w) * (hi ? .55 : .3)).toFixed(2)}"/>`;
+      }
+      if (fp != null) provs.forEach(p => { if (p === fp) return; const w = nodeOf.get(fp).nb.get(p); if (w) s += `<text x="${W - 4}" y="${Y(p) + 3}" text-anchor="end" style="font-size:9.5px;font-weight:700;fill:var(--accent);paint-order:stroke;stroke:var(--panel);stroke-width:3px">${w}</text>`; });
+      s += `<text x="${W - 4}" y="${top - 8}" text-anchor="end" style="fill:var(--muted);font-size:10px">links</text>`;
       // thread(s)
       const thread = m => { const ps = [...mp.get(m)].sort((a, b) => row.get(a) - row.get(b)); return ps.length < 2 ? '' : 'M' + ps.map(p => X(p, m).toFixed(1) + ' ' + Y(p).toFixed(1)).join('L'); };
       if (fm != null) s += `<path d="${thread(fm)}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;

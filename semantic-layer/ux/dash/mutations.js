@@ -12,7 +12,7 @@ const M = [
   ['a slicer is silently ignored by table tiles (no badge)', "if (r.ok){ out.filters.push(fid(s.dim));", "if (r.ok){ if (spec.viz !== 'table') out.filters.push(fid(s.dim));"],
   ['a slicer is applied to a tile it only half reaches', 'return {ok: facts.length > 0 && !miss.length, miss,', 'return {ok: facts.length > 0 && miss.length < facts.length, miss,'],
   ['a tile that can\'t use the slicer shows no badge', 'P.notOn.forEach(x => b.push(', '[].forEach(x => b.push('],
-  ['cross-filter leaves the source tile undimmed', "x.classList.toggle('dsl-dim', !s);", ''],
+  ['cross-filter leaves the source tile undimmed', "if (s === null) return; x.classList.toggle('dsl-sel', s); x.classList.toggle('dsl-dim', !s);", "if (s === null) return; x.classList.toggle('dsl-sel', s);"],
   ['the source tile filters itself', "if (f && f.kind === 'rows'){\n    if (f.src != null && spec.id === f.src) out.src = true;", "if (f && f.kind === 'rows'){\n    if (false) out.src = true;"],
   ['Ctrl-click replaces instead of adding', 'if (add && mine) next =', 'if (false) next ='],
   ['two picked marks intersect instead of widening with OR', 'return !C || C.picks.some(p =>', 'return !C || C.picks.every(p =>'],

@@ -77,6 +77,17 @@ const P = [
   ['same but stacked by bill kind', 'skye-corona', {'draw.stack': 'kind'}, 'skye-corona'],
   ['same but follow diagnoses, from Jul 2024', 'skye-loom', {'links.via': 'dx', 'window.from': 6}, 'skye-loom'],
   ['same but bars of claims', 'wick-code-twins', {'with.0.of': 'claims'}, 'wick-code-twins'],
+  // the scene forms (data: 'pipeline')
+  ['Show the tall table tower', 'scene-tower'],
+  ['Stack intake rows into tags coloured by source', 'scene-tower', {'stage.upto': 'tags', 'tag.by': 'source'}],
+  ['The hourglass from sources to reports', 'scene-hourglass', {'layers.show': 'whole'}],
+  ['same but drawn as baggage tags', 'scene-tower', {'scene.as': 'bags', 'scale.per': 100}, 'scene-tower'],
+  ['same but coloured by gate result, one block per 1000 rows', 'scene-tower', {'tag.by': 'approval', 'scale.per': 1000}, 'scene-tower'],
+  ['same but stacked up to the tall table, coloured by kind of file', 'scene-tower', {'stage.upto': 'table', 'tag.by': 'origin'}, 'scene-tower'],
+  ['Stack the tall table tower up to intake rows, coloured by date learned', 'scene-tower', {'stage.upto': 'tags', 'tag.by': 'time'}],
+  ['Hourglass with the width showing fields, top to bottom, hiding the held rows', 'scene-hourglass', {'width.by': 'fields', 'orient.is': 'vertical', 'gate.show': 'hide'}],
+  ['same but only the output half', 'scene-hourglass', {'layers.show': 'out', 'gate.show': 'hide'}, 'scene-hourglass'],
+  ['same but the neck with the width showing rows', 'scene-hourglass', {'layers.show': 'neck', 'width.by': 'rows'}, 'scene-hourglass'],
 ];
 const rows2 = [];
 for (const [ask, want, pieces, ctxForm] of P) {
@@ -100,6 +111,8 @@ console.log('\n3. Refusals get their fix');
 const R = [
   ['scatter of providers linked by shared providers', S, 'links.via', 'member'],
   ['plot paid against paid', S, 'place.y', 'links'],
+  ['show the tall table tower as index cards with no colour', 'scene-tower', 'tag.by', 'source'],
+  ['the whole hourglass with the width showing rows', 'scene-hourglass', 'layers.show', 'in'],
 ];
 for (const [ask, form, fixPath, fixVal] of R) {
   const h = byId(form); if (!h.slots) { console.log(`  skipped "${ask}": ${form} has no pieces`); continue; }

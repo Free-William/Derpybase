@@ -57,7 +57,24 @@
   const bag = text => new Set(tokens(text).map(x => x.t).filter(t => !STOP.has(t) && t.length > 1));
 
   // ---------------------------------------------------------------- the plain words for a piece's value
+  // the scene forms (data: 'pipeline'): their pieces have their own words
+  const SCENE_PH = {
+    'stage.upto': {intake: 'intake rows', tags: 'tags', table: 'tall rows', reports: 'report columns'},
+    'tag.by': {none: 'nothing', source: 'source', origin: 'kind of file', time: 'date learned', approval: 'gate result'},
+    'scale.per': {1: 'one mark per row', 100: 'one block per 100 rows', 1000: 'one block per 1000 rows'},
+    'scene.as': {tower: 'a tower', bags: 'baggage tags', cards: 'index cards'},
+    'layers.show': {whole: 'the whole thing', in: 'the input half', neck: 'the neck', out: 'the output half'},
+    'width.by': {rows: 'rows', fields: 'fields', sources: 'sources'},
+    'gate.show': {hide: 'only what passes', held: 'the held rows', both: 'held and refused rows'},
+    'orient.is': {horizontal: 'left to right', vertical: 'top to bottom'},
+  };
+  const SCENE_ASK = {
+    'stage.upto': v => 'stacked up to ' + SCENE_PH['stage.upto'][v], 'tag.by': v => v === 'none' ? 'with no colour' : 'coloured by ' + SCENE_PH['tag.by'][v],
+    'scale.per': v => SCENE_PH['scale.per'][v], 'scene.as': v => 'drawn as ' + SCENE_PH['scene.as'][v], 'layers.show': v => 'showing ' + SCENE_PH['layers.show'][v] + ' of the hourglass',
+    'width.by': v => 'width showing ' + v, 'gate.show': v => 'the gate showing ' + SCENE_PH['gate.show'][v], 'orient.is': v => 'running ' + SCENE_PH['orient.is'][v],
+  };
   function phrase(v, path, K) {
+    if (SCENE_PH[path] && SCENE_PH[path][v] != null) return SCENE_PH[path][v];
     const last = String(path || '').split('.').pop();
     const KE = K && K.KEYS && K.KEYS[v], ME = K && K.MEAS && K.MEAS[v];
     if (last === 'ticks') return v === 'none' ? 'no claim ticks' : v === 'claims' ? 'claim ticks' : String(v);
@@ -197,7 +214,43 @@
 
   const nearest = (slot, n) => { const xs = slot.options.filter(o => typeof o === 'number'); return xs.length ? xs.reduce((b, o) => Math.abs(o - n) < Math.abs(b - n) ? o : b) : null; };
   // the value a cue gives one slot, or null. h.slots options are the only values a piece can take.
+  // the scene forms read their pieces from plain phrases, not from keys and measures
+  const SCENE_CUES = {
+    'stage.upto': n => { const re = /(?:up to|up through|through|into|to|until|as far as|onto) (?:the )?(intake rows?|intake|tags?|tall rows?|tall table|report columns?|reports?) /g; let m, last = null; while ((m = re.exec(n))) last = m;
+      if (last) return [/^intake/.test(last[1]) ? 'intake' : /^tag/.test(last[1]) ? 'tags' : /^tall/.test(last[1]) ? 'table' : 'reports', last[0].trim()];
+      const j = n.match(/ (?:just|only) (?:the )?(intake|tags?|tall rows?|tall table) /); return j ? [/^intake/.test(j[1]) ? 'intake' : /^tag/.test(j[1]) ? 'tags' : 'table', j[0].trim()] : null; },
+    'tag.by': n => { let m;
+      if ((m = n.match(/ (?:no colou?rs?|uncolou?red|not colou?red|colou?rs? off|without colou?r) /))) return ['none', m[0].trim()];
+      m = n.match(/ (?:colou?r(?:ed|ing)?|split|tagged?|shaded|tinted|coloured|painted|grouped) (?:it |them |the rows |rows )?(?:by|on) (?:the )?(source family|source|sources|payer|who sent it|kind of file|file kind|origin|date learned|learned date|when it was learned|time|approval|gate result|outcome|approved) /);
+      if (!m) return null; const w = m[1];
+      return [/source|payer|who sent/.test(w) ? 'source' : /kind|origin/.test(w) ? 'origin' : /date|learned|time/.test(w) ? 'time' : 'approval', m[0].trim()]; },
+    'scale.per': n => { let m;
+      if ((m = n.match(/ (?:one|1|a|each) (?:block|mark|bag|card|dot|square)? ?(?:per|for every|for each|of) (?:1000|1 000|a thousand) rows? /)) || (m = n.match(/ (?:per|blocks? of|bags? of|cards? of) (?:1000|1 000|a thousand) /))) return [1000, m[0].trim()];
+      if ((m = n.match(/ (?:per|blocks? of|bags? of|cards? of|for every|for each) (?:100|a hundred) (?!0)/))) return [100, m[0].trim()];
+      if ((m = n.match(/ (?:every row|each row|one mark per row|a mark per row|one per row|row by row) /))) return [1, m[0].trim()];
+      return null; },
+    'scene.as': n => { let m; if ((m = n.match(/ (?:index cards?|cards?|drawers?) /))) return ['cards', m[0].trim()]; if ((m = n.match(/ (?:baggage tags?|baggage|luggage|bags?|carousel) /))) return ['bags', m[0].trim()]; if ((m = n.match(/ (?:a )?tower /))) return ['tower', m[0].trim()]; return null; },
+    'layers.show': n => { let m;
+      if ((m = n.match(/ (?:output half|output side|store out|fan(?:s|ning)? out|store to (?:the )?(?:reports?|readers|tools|outputs)) /))) return ['out', m[0].trim()];
+      if ((m = n.match(/ (?:input half|input side|inputs?|messy in|files to (?:the )?store|from (?:the )?files to (?:the )?store) /))) return ['in', m[0].trim()];
+      if ((m = n.match(/ (?:neck|narrow part|narrowest part|middle) /))) return ['neck', m[0].trim()];
+      if ((m = n.match(/ (?:whole|entire|end to end|everything|all of it|all the layers|from (?:the )?(?:sources|files) to (?:the )?(?:reports?|readers|outputs|tools)) /))) return ['whole', m[0].trim()];
+      return null; },
+    'width.by': n => { const m = n.match(/ (?:width|widths|wide|sized|sizing|measured)(?: (?:shows?|showing|by|is|as|in|of|means?|measures?|the number of|number of|the))* (rows?|fields?|sources?) /);
+      return m ? [m[1].replace(/s$/, '') + 's', m[0].trim()] : null; },
+    'gate.show': n => { let m;
+      if ((m = n.match(/ (?:held and refused|refused and held|held or refused|both held and refused) /))) return ['both', m[0].trim()];
+      if ((m = n.match(/ (?:only what passes|just what passes|passed only|only the passed|(?:hide|hiding|without|skip|no) (?:the )?(?:held|refused)(?: rows?)?) /))) return ['hide', m[0].trim()];
+      if ((m = n.match(/ (?:the )?held rows? /))) return ['held', m[0].trim()];
+      return null; },
+    'orient.is': n => { let m; if ((m = n.match(/ (?:horizontal(?:ly)?|left to right|sideways) /))) return ['horizontal', m[0].trim()]; if ((m = n.match(/ (?:vertical(?:ly)?|top to bottom|upright|downward|portrait) /))) return ['vertical', m[0].trim()]; return null; },
+  };
   function valueFor(slot, c, h, recipe, K, claimed) {
+    if (h.data === 'pipeline') {
+      const f = SCENE_CUES[slot.path], r = f && f(c.norm); if (!r) return null;
+      const v = r[0], ok = slot.options.some(o => JSON.stringify(o) === JSON.stringify(v));
+      return ok ? {v, s: r[1]} : null;
+    }
     const p = slot.path, last = p.split('.').pop(), has = v => slot.options.some(o => JSON.stringify(o) === JSON.stringify(v));
     const def = K.get(recipe, p), free = n => !claimed || !claimed.has(n.i);
     const keyCands = list => list.filter(n => has(n.v) && free(n));
@@ -304,6 +357,7 @@
   // ---------------------------------------------------------------- the words a person would type to ask for one option
   // The planner reads every one of these back (test_plan.js walks them): it is the list of ways to reach each piece.
   function askFor(slot, v, K) {
+    if (SCENE_ASK[slot.path]) return SCENE_ASK[slot.path](v);
     const p = slot.path, last = p.split('.').pop(), ph = phrase(v, p, K), KE = K.KEYS[v];
     if (p === 'nodes.by') return `nodes are ${ph}`;
     if (last === 'via') return `linked by ${ph}`;
@@ -335,7 +389,15 @@
     const p = slot.path, last = p.split('.').pop(), ph = phrase(v, p, K), n = typeof v === 'number' ? v : null;
     const because = cue ? (p === 'nodes.by' ? `, because you asked about ${quote(cue.s)}` : `, because you said ${quote(cue.s)}`) : '';
     let s;
-    if (p === 'nodes.by') s = `The nodes are ${ph}`;
+    if (p === 'stage.upto') s = `The stack goes up to ${ph}`;
+    else if (p === 'tag.by') s = v === 'none' ? 'Rows are not coloured' : `Rows are coloured by ${ph}`;
+    else if (p === 'scale.per') s = v === 1 ? 'Every row is its own mark' : `Rows are grouped, ${ph}`;
+    else if (p === 'scene.as') s = `Drawn as ${ph}`;
+    else if (p === 'layers.show') s = `The picture shows ${ph}`;
+    else if (p === 'width.by') s = `Width shows ${ph}`;
+    else if (p === 'gate.show') s = `The gate shows ${ph}`;
+    else if (p === 'orient.is') s = `It runs ${ph}`;
+    else if (p === 'nodes.by') s = `The nodes are ${ph}`;
     else if (last === 'merge') s = v === 'on' ? 'Stray spellings are merged' : 'Stray spellings are kept apart';
     else if (last === 'via') s = `Links follow ${ph}`;
     else if (last === 'min') s = `A link needs at least ${ph} in common`;

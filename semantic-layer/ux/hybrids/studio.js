@@ -33,6 +33,8 @@
     'opus-bars-open': 'Show bars of {with.0.of}| by {with.0.by}| that open into {nodes.by}| linked by {links.via}| at least {links.min} in common|, from {window.from} on|, drawn as {draw.mark}',
     'skye-corona': 'Put {nodes.by} around a circle| as bars of {draw.of}| stacked by {draw.stack}|, with chords for {links.via}| at least {links.min} in common|, dots sized by {size}',
     'skye-loom': 'Lay out {nodes.by} as lanes|, follow {links.via:plain} from one to the next| with at least {links.min} threads between a pair|, draw {draw.ticks}|, side bars of {with.1.of}|, from {window.from} on',
+    'scene-tower': 'Stack up to {stage.upto}| coloured by {tag.by}|, showing {scale.per}|, drawn as {scene.as}',
+    'scene-hourglass': 'Draw the hourglass: {layers.show}|, its width showing {width.by}|, the gate showing {gate.show}|, running {orient.is}',
     'wick-code-twins': 'Show {nodes.by}| linked by {links.via}| at least {links.min} in common|, sized by {size}|, bars of {with.0.of} beside them|, stray spellings {nodes.merge}',
   };
   function sentenceOf(h) {
@@ -67,6 +69,7 @@
   const HUE = {dim: 'var(--accent, #4b3fd1)', meas: '#009E73', plain: '#9c9ca8'};
   // a tiny picture of each form for the picker, read off its recipe
   function glyph(h) {
+    if (h.glyph) return h.glyph;
     const r = h.recipe || {}, pl = r.place || {}, w = (r.with || [])[0] || {}, c = 'currentColor';
     if (pl.layout === 'radial') return `<circle cx="14" cy="10" r="7" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M9 6 Q14 11 19 6 M9 14 Q14 9 18 15" fill="none" stroke="${c}" stroke-width="1" opacity=".7"/>`;
     if (pl.layout === 'lanes') return [4, 9, 14].map(y => `<line x1="3" x2="25" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.2"/>`).join('') + `<path d="M8 4 C10 9 12 9 13 14 M17 4 C19 9 20 9 22 9" fill="none" stroke="${c}" opacity=".7"/>`;
@@ -129,7 +132,7 @@
       $('.hs-title').textContent = h.title;
       { let ex = ''; const sl = (h.slots || []).find(x => x.path === 'links.via') || (h.slots || [])[0];
         if (sl && P && P.askFor) { const alt = sl.options.find(o => !same(o, K.get(h.recipe, sl.path))); if (alt != null) ex = ` or “same but ${P.askFor(sl, alt, K)}”`; }
-        $('.hs-hint').textContent = `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
+        $('.hs-hint').textContent = h.hint ? `Try ${h.hint} Planned in the page from your words, with no language model.` : `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
       $$('.hs-tab').forEach(t => { const on = t.dataset.form === h.id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
       });
       if (!h.slots || !h.slots.length) {

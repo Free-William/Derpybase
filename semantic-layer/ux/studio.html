@@ -8348,6 +8348,10 @@ function draw(animate){
   if (FL.hyOff){ const t = `${FL.hyOff} came off: it doesn’t fit ${aAn(C.MODE_NAME[ctx.m] || '')}. ${FL.hyOff === PIECES.g_payer.label ? 'Charts fit in a map, bubbles or a network.' : 'The strip goes with the dots.'}`; say(t); VIEW.hyNote = {t, m: ctx.m}; FL.hyOff = null; noteUI(ctx); }
   FL.last = {mode: ctx.m, visits: ctx.V.nVisits, moves: ctx.V.nMoves, members: Object.keys(ctx.V.byMember).length};
 }
+// A prompt hook: a recipe in the gallery's format (FlowCore.fromRecipe) becomes the board, through the board, so it
+// can be undone and replayed like a person's snaps. Returns {board} or {why, fix} and leaves the board alone then.
+FL.apply = function(recipe){ const r = C.fromRecipe(recipe); if (!r.board) return r; if (state.tab !== 'flows') switchTab('flows'); mount(); VIEW.board.set(r.board); return {board: FL.board, mode: C.mode(FL.board), hybrid: C.hybrid(FL.board)}; };
+FL.recipe = () => C.toRecipe(FL.board);
 FL.draw = draw; FL.compute = compute; FL.layout = layout; FL.staticSVG = staticSVG;
 
 // ------------------------------------------------------------------ dots, live: positions glide toward where the store says each member is

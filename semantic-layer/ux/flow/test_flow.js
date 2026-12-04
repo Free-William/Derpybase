@@ -290,6 +290,12 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
   check('a mode switch that drops a hybrid says so in the note', /Paid by payer came off: it doesn’t fit an alluvial/.test(hy12.note), hy12.note);
   check('the refusal says “An alluvial”, not “A Alluvial”', /An alluvial node is a bar/.test(hy12.pop), hy12.pop.slice(0, 120));
 
+  // the prompt hook: a recipe becomes the board (and can be undone); an unfit recipe is refused and changes nothing
+  const ap = await p.evaluate(() => { const r1 = FLOWS.apply({nodes: {by: 'kind'}, links: {via: 'member', seq: 'next'}, place: {layout: 'map'}, draw: {mark: 'card'}, with: [{chart: 'bars', by: 'payer', of: 'paid', join: 'inside'}]});
+    const drawn = {mode: FLOWS.last.mode, cards: document.querySelectorAll('.fl-canvas .fl-glyph').length, back: JSON.stringify(FLOWS.recipe())};
+    const before = JSON.stringify(FLOWS.board), r2 = FLOWS.apply({nodes: {by: 'provider'}}), same = before === JSON.stringify(FLOWS.board); return {r1, drawn, r2, same}; });
+  check('FLOWS.apply draws a recipe through the board (network of charts)', ap.r1.mode === 'network' && ap.r1.hybrid === 'payer' && ap.drawn.mode === 'network' && ap.drawn.cards === 6 && /"join":"inside"/.test(ap.drawn.back), ap);
+  check('FLOWS.apply refuses an unfit recipe with a fix and leaves the board', !ap.r2.board && ap.r2.fix && ap.same, ap.r2);
   check('no page errors', !errs.length, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} checks passed`);

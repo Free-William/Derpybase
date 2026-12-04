@@ -195,6 +195,58 @@ write_files:
         fi
         sleep 2
       done
+  - path: /usr/local/bin/derpy-residents
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # The residents: a local model in the box, so Derpy works local-first. Runs after Home is up; never blocks it.
+      M="{model}"
+      [ -n "$M" ] || exit 0
+      exec >> /var/log/derpy-residents.log 2>&1
+      trap 'echo "DERPY-BOX-STEP the residents could not be set up (see /var/log/derpy-residents.log in the box): $(tail -n 2 /var/log/derpy-residents.log | tr "\n" " ")" > /dev/ttyS0 2>/dev/null' EXIT
+      set -e
+      echo "DERPY-BOX-STEP fetching the residents' runtime (Ollama) and $M" > /dev/ttyS0 2>/dev/null || true
+      if ! command -v zstd >/dev/null || ! command -v curl >/dev/null; then
+        apt-get update -q && apt-get install -y -q zstd curl
+      fi
+      if ! [ -x /usr/bin/ollama ]; then
+        A=$(uname -m); case "$A" in aarch64|arm64) A=arm64;; *) A=amd64;; esac
+        curl -fsSL "https://ollama.com/download/ollama-linux-$A.tar.zst" | tar x --zstd -C /usr
+        id ollama >/dev/null 2>&1 || useradd -r -s /bin/false -U -m -d /usr/share/ollama ollama
+      fi
+      systemctl daemon-reload; systemctl enable --now derpy-ollama.service
+      for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; sleep 2; done
+      OLLAMA_HOST=127.0.0.1:11434 ollama pull "$M"
+      mkdir -p ~derpy/.derpybase
+      printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "%s", "family": "open-models", "tier": "local-first"}}\n' "$M" > ~derpy/.derpybase/residents.json
+      chown derpy: ~derpy/.derpybase/residents.json
+      trap - EXIT
+      echo "DERPY-BOX-STEP residents ready: $M" > /dev/ttyS0 2>/dev/null || true
+  - path: /etc/systemd/system/derpy-ollama.service
+    content: |
+      [Unit]
+      Description=The residents' model runtime (Ollama), on the box's own loopback only
+      After=network-online.target
+      [Service]
+      User=ollama
+      Group=ollama
+      Environment=OLLAMA_HOST=127.0.0.1:11434
+      ExecStart=/usr/bin/ollama serve
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/derpy-residents.service
+    content: |
+      [Unit]
+      Description=Set up the residents (a local model) in the box; tried again each start until it's done
+      After=derpy-home.service network-online.target
+      ConditionPathExists=!/home/derpy/.derpybase/residents.json
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/derpy-residents
+      TimeoutStartSec=3600
+      [Install]
+      WantedBy=multi-user.target
   - path: /etc/systemd/system/derpy-home.service
     content: |
       [Unit]
@@ -233,21 +285,36 @@ runcmd:
   - [sh, -c, "echo DERPY-BOX-STEP running the installer > /dev/ttyS0; timeout 1200 su - derpy -c 'sh /opt/derpybase-src/derpybase/installer/install.sh --source /opt/derpybase-src/derpybase --yes --no-open' > /var/log/derpy-install.log 2>&1 && echo DERPY-BOX-STEP installed > /dev/ttyS0 || echo DERPY-BOX-STEP the installer could not finish, so Home runs on the box's own Python > /dev/ttyS0"]
   - [systemctl, daemon-reload]
   - [systemctl, enable, --now, derpy-forward.service, derpy-home.service, derpy-say-token.service]
+  - [systemctl, enable, derpy-residents.service]
+  - [systemctl, start, --no-block, derpy-residents.service]
 """
+RESIDENTS_MODEL = "llama3.2:3b"   # Meta's 3B instruct model, about 2 GB: runs on a CPU in the box's 8 GB
+RESIDENTS_MIN_HOST_MB = 16000      # residents come on by themselves when the computer has at least this much memory
+
+
+def host_mem_mb():
+    """This computer's memory, in MB (0 if it can't tell)."""
+    try:
+        if sys.platform == "darwin":
+            return int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout) // 2**20
+        with open("/proc/meminfo") as f:
+            return int(f.readline().split()[1]) // 1024
+    except (OSError, ValueError):
+        return 0
 
 
 class Seed:
     """What the box reads on its first boot, from 127.0.0.1 through QEMU's guest forward: its cloud-init seed and
     this copy of DERPYBase. Asked for with the box's own token; nothing else is served."""
 
-    def __init__(self, token, port):
-        self.token, self.port, self.tar = token, port, None
+    def __init__(self, token, port, model=""):
+        self.token, self.port, self.model, self.tar = token, port, model, None
 
     def seed(self, tok):
         if tok != self.token:
             return None
         return {"meta-data": "instance-id: derpy-box\nlocal-hostname: derpy-box\n",
-                "user-data": USER_DATA.format(guest=GUEST, token=self.token, port=self.port),
+                "user-data": USER_DATA.format(guest=GUEST, token=self.token, port=self.port, model=self.model),
                 "vendor-data": "", "network-config": ""}
 
     def member_for(self, tok):
@@ -342,7 +409,8 @@ def wait_for_token(s, limit):
     raise RuntimeError("Derpy Home didn't answer within %d minutes; the box's console is in %s" % (limit // 60, log))
 
 
-def up(cpus=2, mem_mb=4096, disk_gb=20, port=8765, open_browser=True, limit=40 * 60):
+def up(cpus=2, mem_mb=None, disk_gb=20, port=8765, open_browser=True, limit=40 * 60, residents=None):
+    """residents: True, False, or None (on when this computer has the memory for a local model)."""
     todo = needs()
     if todo:
         say("one thing first, and it needs you:")
@@ -366,10 +434,22 @@ def up(cpus=2, mem_mb=4096, disk_gb=20, port=8765, open_browser=True, limit=40 *
         say("starting from %s (checked against its pinned SHA-256)" % img["os"])
         subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-b", os.path.abspath(base), "-F", "qcow2",
                         os.path.join(BOX, "disk.qcow2"), "%dG" % disk_gb], check=True)
+        have = host_mem_mb()
+        if residents is None:
+            residents = have >= RESIDENTS_MIN_HOST_MB
+            if not residents:
+                say("no local model this time: this computer has %s of memory, and the residents want %d GB "
+                    "(add --residents to have them anyway)" % ("%d GB" % (have // 1024) if have else "an unknown amount",
+                                                               RESIDENTS_MIN_HOST_MB // 1000))
+        mem_mb = mem_mb or (8192 if residents else 4096)
         s = {"cpus": cpus, "mem_mb": mem_mb, "port": free_port(port), "seed_token": fleet.secrets.token_urlsafe(24),
-             "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "accel": acc}
+             "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "accel": acc,
+             "residents": RESIDENTS_MODEL if residents else ""}
         save(s)
-        relay = serve_seed(Seed(s["seed_token"], s["port"]))
+        if residents:
+            say("the residents come along: %s, a local model, so Derpy works local-first (it downloads after Home "
+                "is up)" % RESIDENTS_MODEL)
+        relay = serve_seed(Seed(s["seed_token"], s["port"], s["residents"]))
     if os.path.exists(os.path.join(BOX, "serial.log")):
         os.replace(os.path.join(BOX, "serial.log"), os.path.join(BOX, "serial.previous.log"))
     say("starting the box (%s, %d CPUs, %d MB)%s" % (acc, s["cpus"], s["mem_mb"],
@@ -434,7 +514,11 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     u = sub.add_parser("up", help="make the box (first time) or start it, then open Derpy Home")
     u.add_argument("--cpus", type=int, default=2)
-    u.add_argument("--mem-mb", type=int, default=4096)
+    u.add_argument("--mem-mb", type=int, default=None, help="default 8192 with the residents, else 4096")
+    r = u.add_mutually_exclusive_group()
+    r.add_argument("--residents", dest="residents", action="store_true", default=None,
+                   help="put a local model in the box (on by itself with 16 GB of memory or more)")
+    r.add_argument("--no-residents", dest="residents", action="store_false")
     u.add_argument("--disk-gb", type=int, default=20)
     u.add_argument("--port", type=int, default=8765)
     u.add_argument("--no-open", action="store_true")
@@ -445,13 +529,14 @@ def main(argv=None):
     d.add_argument("--yes", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "up":
-        return up(a.cpus, a.mem_mb, a.disk_gb, a.port, not a.no_open)
+        return up(a.cpus, a.mem_mb, a.disk_gb, a.port, not a.no_open, residents=a.residents)
     if a.cmd == "url":
         print(url(state()) or "the box hasn't started Derpy Home yet")
         return 0
     if a.cmd == "status":
         s = state()
         print(json.dumps({"running": bool(pid()), "url": url(s), "made": s.get("made"), "accel": accel()[0],
+                          "residents": s.get("residents", ""),
                           "needs": [line for _w, line in needs()]}, indent=1))
         return 0
     if a.cmd == "stop":

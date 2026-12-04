@@ -493,6 +493,17 @@ class Box(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_the_residents_come_along_only_with_a_model_named(self):
+        import box
+        off = box.Seed("tok", 8765).seed("tok")["user-data"]
+        on = box.Seed("tok", 8765, box.RESIDENTS_MODEL).seed("tok")["user-data"]
+        self.assertIn('M=""', off)                          # the script exits at once: no runtime, no download
+        self.assertIn('M="%s"' % box.RESIDENTS_MODEL, on)
+        self.assertIn("OLLAMA_HOST=127.0.0.1:11434", on)     # the runtime listens on the box's own loopback only
+        self.assertIn('"tier": "local-first"', on)
+        self.assertNotIn("{model}", on)
+        self.assertGreater(box.host_mem_mb(), 0)
+
     def test_it_names_the_one_step_a_person_has_to_take(self):
         import box
         real = box.shutil.which

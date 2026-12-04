@@ -89,6 +89,8 @@ The same pieces, turned around for everyone who downloads DERPYBase: instead of 
 
 Each script checks for its step first, prints the exact line and stops if it's needed, and otherwise asks nothing. Inside, the box runs DERPYBase's own installer from that copy (or, on Windows without `-Source`, the latest from GitHub). If the box can't reach the internet, Home still starts on the box's own Python, because Home is standard library only, and the add-ons wait until it can. After that, `box.py stop` and `url` (or `derpy-box.ps1 -Action stop` and `url`); `down --yes` deletes the box. On Windows, Home starts by itself when you sign in.
 
+**The residents come along.** When your computer has 16 GB of memory or more, the box also gets a local model: [Ollama](https://ollama.com) and Meta's Llama 3.2 3B (about 2 GB), downloaded after Home is up so it never holds Home back, and listening only on the box's own loopback. The box then gets 8 GB of memory instead of 4. It writes `~/.derpybase/residents.json` in the box (`runtime`, `url`, `model`, `family: open-models`, `tier: local-first`), which is what the switchboard's local-first routing looks for: work goes to the residents first, and a premium model only when they can't take it. `--residents` / `--no-residents` (`-Residents` / `-NoResidents` on Windows) overrides the memory check. Smaller computers get a one-line note instead of a slow box.
+
 ![Derpy Home served from inside a box: a QEMU VM in a cloud container, opened in a browser outside it](../../docs/images/box-home.png)
 
 ## The sign-offs that stay with our human

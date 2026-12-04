@@ -49,7 +49,19 @@ jobs:
           python3 modules/fleet/box.py up --no-open
           U=$(python3 modules/fleet/box.py url); T=${U##*t=}; P=$(echo "$U" | sed -E 's#.*:([0-9]+)/.*#\1#')
           curl -fsS -H "X-Derpy-Token: $T" "http://127.0.0.1:$P/api/status" | head -c 300
-          python3 modules/fleet/box.py stop
+          python3 modules/fleet/box.py status
+      - name: The residents (a local model) come along on a 16 GB runner, and say they're ready
+        run: |
+          export DERPY_BOX_HOME="$RUNNER_TEMP/box"
+          for i in $(seq 1 120); do
+            if grep -a "DERPY-BOX-STEP residents ready" "$DERPY_BOX_HOME/serial.log"; then break; fi
+            sleep 10
+          done
+          grep -a "DERPY-BOX-STEP" "$DERPY_BOX_HOME/serial.log"
+          grep -aq "DERPY-BOX-STEP residents ready" "$DERPY_BOX_HOME/serial.log"
+      - name: Stop the box
+        if: always()
+        run: DERPY_BOX_HOME="$RUNNER_TEMP/box" python3 modules/fleet/box.py stop
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fleet-qemu-run, path: "${{ runner.temp }}/live/**/*.log\n${{ runner.temp }}/live/summary.json\n${{ runner.temp }}/live/bus/**" }
@@ -80,7 +92,7 @@ jobs:
       - name: Derpy in a box (WSL), from this checkout, and Home answers from inside it
         shell: pwsh
         run: |
-          powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Source . -Version 1 -NoTask -NoOpen
+          powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Source . -Version 1 -NoTask -NoOpen -NoResidents
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $u = powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\derpy-box.ps1 -Action url
           $t = ($u -split "t=")[1]; $p = ([uri]$u).Port

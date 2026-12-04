@@ -16,11 +16,15 @@
 # Options: -Source <folder>  install this copy of DERPYBase instead of the latest from GitHub
 #          -NoTask           don't start Home by itself when you sign in   -NoOpen  don't open the browser
 #          -Version 1|2      WSL version for a new box (default 2)        -Name <distro> (default DERPYBase)
+#          -Residents / -NoResidents   a local model in the box, so Derpy works local-first (on by itself when this
+#                            computer has 16 GB of memory or more)
 param(
   [ValidateSet("up", "url", "stop", "down")][string]$Action = "up",
   [string]$Source = "",
   [switch]$NoTask,
   [switch]$NoOpen,
+  [switch]$Residents,
+  [switch]$NoResidents,
   [switch]$Yes,
   [int]$Version = 2,
   [string]$Name = "DERPYBase"
@@ -106,7 +110,7 @@ if (-not (Has-Box)) {
   Say "making the box (WSL $Version)"
   Wsl @("--import", $Name, (Join-Path $BoxHome "disk"), $tar, "--version", "$Version") | Out-Null
   $conf = "[automount]`nenabled=false`nmountFsTab=false`n[interop]`nenabled=false`nappendWindowsPath=false`n[user]`ndefault=derpy`n"
-  $start = "#!/bin/sh`n# Derpy Home from the installer if it finished, else from the box's own Python (Home is standard library only).`nexport DERPY_NO_BROWSER=1`nif [ -x `"`$HOME/.local/bin/derpy`" ]; then exec `"`$HOME/.local/bin/derpy`" home --no-open; fi`nexec python3 /opt/derpybase-src/derpybase/installer/derpy.py home --no-open`n"
+  $start = "#!/bin/sh`n# Derpy Home from the installer if it finished, else from the box's own Python (Home is standard library only).`nexport DERPY_NO_BROWSER=1`nif [ -x /usr/bin/ollama ] && ! pgrep -u `"`$(id -u)`" -x ollama >/dev/null; then OLLAMA_HOST=127.0.0.1:11434 nohup /usr/bin/ollama serve > `"`$HOME/ollama.log`" 2>&1 & fi`nif [ -x `"`$HOME/.local/bin/derpy`" ]; then exec `"`$HOME/.local/bin/derpy`" home --no-open; fi`nexec python3 /opt/derpybase-src/derpybase/installer/derpy.py home --no-open`n"
   Sh "id derpy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash derpy; mkdir -p /opt/derpybase-src" | Out-Null
   Sh "echo $(B64 $conf) | base64 -d > /etc/wsl.conf" | Out-Null
   Sh "echo $(B64 $start) | base64 -d > /usr/local/bin/derpy-start && chmod 755 /usr/local/bin/derpy-start" | Out-Null
@@ -134,6 +138,24 @@ if (-not (Has-Box)) {
 
 $u = Home-Url
 if (-not (Home-Answers $u)) { $u = Start-Home }
+
+# The residents: a local model in the box, so Derpy works local-first. Set up after Home is up, in the background.
+$ResidentsModel = "llama3.2:3b"   # also in modules/fleet/box.py
+$hostMb = [int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB)
+$want = if ($NoResidents) { $false } elseif ($Residents) { $true } else { $hostMb -ge 16000 }
+$hasRes = (Wsl @("-d", $Name, "-u", "derpy", "--", "sh", "-c", "test -f ~/.derpybase/residents.json && echo yes") -Quiet).Trim() -eq "yes"
+if ($want -and -not $hasRes) {
+  Say "the residents come along: $ResidentsModel, a local model, so Derpy works local-first (downloading now, in the background)"
+  Sh ("if ! command -v zstd >/dev/null || ! command -v curl >/dev/null; then apt-get update -q && apt-get install -y -q zstd curl; fi; " +
+      "[ -x /usr/bin/ollama ] || curl -fsSL https://ollama.com/download/ollama-linux-amd64.tar.zst | tar x --zstd -C /usr") | Out-Null
+  $pull = ("for i in `$(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; " +
+           "pgrep -u `$(id -u) -x ollama >/dev/null || (OLLAMA_HOST=127.0.0.1:11434 nohup /usr/bin/ollama serve > ~/ollama.log 2>&1 &); sleep 2; done; " +
+           "OLLAMA_HOST=127.0.0.1:11434 ollama pull $ResidentsModel > ~/residents.log 2>&1 && mkdir -p ~/.derpybase && " +
+           "printf '{`"runtime`": `"ollama`", `"url`": `"http://127.0.0.1:11434`", `"model`": `"$ResidentsModel`", `"family`": `"open-models`", `"tier`": `"local-first`"}\n' > ~/.derpybase/residents.json")
+  Start-Process -WindowStyle Hidden wsl.exe -ArgumentList "-d $Name -u derpy -- sh -c `"echo $(B64 $pull) | base64 -d | sh`""
+} elseif (-not $want -and -not $hasRes) {
+  Say "no local model this time: this computer has $([int]($hostMb / 1024)) GB of memory, and the residents want 16 (add -Residents to have them anyway)"
+}
 if (-not $NoTask) {
   $action = New-ScheduledTaskAction -Execute "wsl.exe" -Argument "-d $Name -u derpy -- /usr/local/bin/derpy-start"
   $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"

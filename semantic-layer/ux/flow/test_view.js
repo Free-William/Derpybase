@@ -18,6 +18,7 @@ let n = 0; const failed = [];
 const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); } };
 
 check('view.js assigns no innerHTML', !/\.innerHTML\s*=/.test(view) && !/outerHTML\s*=|insertAdjacentHTML|document\.write/.test(view));
+check('view.js uses no `arguments` (Power BI lint: no-banned-terms)', !/\barguments\b/.test(view.replace(/\/\/.*$/gm, '')));
 check('view.js reads no Studio global', !/\b(state|atomSet|DASH|FLOWS|factRows|SRC_COL|SRC_NAME|fmtN|KEY_ATTRS)\b/.test(view.replace(/\/\/.*$/gm, '')));
 
 const BOARDS = {

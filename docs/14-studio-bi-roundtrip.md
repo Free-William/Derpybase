@@ -53,12 +53,18 @@ Columns carry DERPY's context in `derpy`: meaning, unit, how-to-use notes, cavea
 | Hierarchies (`hierarchy_parent`) | native (hierarchy) | native (drill path) |
 | Formats | native (format strings) | native for numbers; dates left to Tableau's default |
 | Typed measures | native (DAX: `SUM`, `DISTINCTCOUNT`, `COUNTROWS`, `DIVIDE`) | native (calculations: `SUM`, `COUNTD`, ratio of sums) |
-| Several facts sharing dimensions | native (a star) | fallback: Tableau's relationships must form a tree, so the model is split into one data source per fact; a measure reading two facts (PMPM) is **blocked** |
+| Several facts sharing dimensions | native (a star); a ratio across two facts is refused where a table reaches one fact only (see below) | fallback: Tableau's relationships must form a tree, so the model is split into one data source per fact; a measure reading two facts (PMPM) is **blocked**. Tableau 2024.2.1 and later can hold several facts in one data source, and the [T1c module](../modules/bi-blend/README.md) builds that; this export doesn't yet |
 | Role-playing date (paid month) | native (inactive relationship) | **blocked**: Tableau relationships have no inactive state |
 | Restricted fields | **blocked**: left out of the file for a narrower audience (hiding isn't access control), and descriptions that would name them are scrubbed | same |
 | Held values and result states | native: see section 5 | fallback: NULL vs 0 is native; "partial" is in the description only |
 
-For the real Studio model at CUT-FINAL the receipts read: **Power BI 29 native · 25 fallback · 0 blocked**, **Tableau 23 native · 47 fallback · 3 blocked**.
+For the real Studio model at CUT-FINAL the receipts read: **Power BI 34 native · 25 fallback · 0 blocked**, **Tableau 23 native · 48 fallback · 4 blocked** (2026-12-04, after the PMPM-by-specialty change below; it added the contribution measure and the guard items).
+
+**PMPM by Specialty: Studio and the export now agree (2026-12-04).** A practitioner review found that Studio refused PMPM by Specialty as a chasm trap while the Power BI export computed it silently: in a star, a filter on Provider (or on a claim column such as Bill kind) reaches the claims but not the member months, so `DIVIDE(SUM(paid), SUM(member months))` became paid by specialty over *all* member months, under the name PMPM. Health-plan analysts do report that figure on purpose, as a contribution with the total member months as the denominator, so Studio now offers it explicitly and the export matches:
+
+- **Studio:** the refusal (snap popover and classic shelves) keeps "take out Specialty" and adds **Use all member months as the denominator**, which swaps in **PMPM contribution (all-member denominator)**: each group's paid over the member months of every member in scope for the same period, payer and filters (the denominator isn't split by a dimension member months don't carry). Its receipt and export footer state the denominator scope; its parts add up to the overall PMPM, and a crosstab total counts the shared denominator once. Claims per 1,000 has the same option.
+- **Power BI:** `PMPM` and `Claims per 1,000` are guarded: `IF(ISFILTERED('Claim') || ISFILTERED('Member month') || ISFILTERED('Provider'), BLANK(), DIVIDE(...))`, any table that reaches only one of the two facts. Their state measures say `refused: ...` there, and `evaluate()` (the witness) says `refused` too. The model also gets the explicit measure `PMPM contribution (all-member denominator)` = `DIVIDE(SUM(paid), CALCULATE(SUM(member months), REMOVEFILTERS('Claim'), REMOVEFILTERS('Provider')))`, refused only by a filter that splits its denominator alone (Member month columns). The importer recognizes the guard, so a round trip stays lossless. Not yet opened in Power BI Desktop: the guard and the new measure are checked by the kernel tests only.
+- **Tableau:** unchanged in substance and now worded consistently: both PMPM measures read two facts, and this export writes one data source per fact, so they're blocked with that reason (the receipt used to say "needs blending, not attempted"). Studio's tile receipts now say the same instead of calling the Tableau ratio native. To carry PMPM to Tableau, the export would need T1c's one-data-source shape (`split=` in the kernel, then the Desktop run that T1c already passed), plus a refusal for unrelated fields: in a multi-fact data source Tableau repeats a fact's total on a field it has no relationship to, which is the same silent contribution as above.
 
 ## 5. Codex 929's result states
 
@@ -183,7 +189,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 | BI-2 | Opaque expressions are kept verbatim and **blocked** for the other tool, never translated by guess and never shipped as a placeholder | 3, 6 |
 | BI-3 | Receipts with three statuses (Codex 929), computed before writing, and shown in Studio as a meter | 4 |
 | BI-4 | Power BI result states through a held-candidates table and a companion `state` measure per held measure | 5 |
-| BI-5 | Tableau: one data source per fact when the model isn't a tree; cross-fact measures blocked until blending is designed | 4 |
+| BI-5 | Tableau: one data source per fact when the model isn't a tree; cross-fact measures blocked; the likely route is T1c's several-facts data source rather than blending | 4 |
 | BI-6 | Context travels twice: readable description text plus a structured payload (annotation or `user:` attribute) for lossless re-import | 3 |
 | BI-7 | The gathering pack's single result shape (`tbl, col, metric, v, n`), and "what you send back is what DERPYBase knows" | 2 |
 | BI-8 | Synthetic data labelled SYNTHETIC in every file it reaches, and never mixed with governed rows (a separate model, not the store) | 2 |

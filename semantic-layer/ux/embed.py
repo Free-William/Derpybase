@@ -16,7 +16,7 @@ page=page.replace('/*DASHCSS*/',open(os.path.join('dash','dash.css')).read())
 page=page.replace('<script>/*DASHJS*/</script>','<script>'+open(os.path.join('dash','dash.js')).read().replace('</script','<\\/script')+'</script>')
 # Flows: flow charts built from nodes (flow/core.js is the grammar, flow/flow.js the tab; SnapKit draws the board).
 page=page.replace('/*FLOWCSS*/',''.join(open(f).read() for f in (os.path.join('snap','kit.css'), os.path.join('flow','flow.css'))))
-page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','flow.js'))).replace('</script','<\\/script')+'</script>')
+page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','view.js'), os.path.join('flow','flow.js'))).replace('</script','<\\/script')+'</script>')
 page=page.replace('<script>/*CYTOSCAPE*/</script>','<script>'+open(os.path.join('viz','vendor','cytoscape-3.35.0.min.js')).read().replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.

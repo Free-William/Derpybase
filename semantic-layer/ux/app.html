@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYBase Studio · semantic layer (draft)</title>
+<title>DERPYBase Studio</title>
 <style>
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
@@ -634,7 +634,7 @@ body.lens-custom #encs{display:flex}
 <div class="app">
 <header>
   <div class="logo">DERPYBase Studio<small>semantic layer · Pinwheel stage A</small></div>
-  <span class="draft">DRAFT</span>
+  <span class="draft" title="Every payer, member, provider and claim here is invented. The numbers are computed live from that invented store; no real data is in this page.">Invented data</span>
   <nav id="tabs">
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
@@ -703,7 +703,7 @@ body.lens-custom #encs{display:flex}
     <!-- BUILD -->
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
-        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>New here?</b> This is Studio, a semantic layer over an invented health plan's data (three payers, their members and claims). The fields on the left are the dictionary: drag one into the sentence (Show … by … only … as …) and it snaps in where its teeth fit; a piece that can't combine with what's there says why and offers the fix. Hover a field to see what it means. <b>Dashboard</b> has a starter dashboard and an AI box that plans from your words. <b>Power BI · Tableau</b> exports native files, and reads your own model file. Everything runs in this page; nothing is uploaded.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
+        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>Build a view as a sentence.</b> Drag a field from the dictionary on the left into Show … by … only … as …; it snaps in only where its teeth fit, and a piece that can't combine says why and offers the fix. Hover any field to see what it means.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
         <div class="bar">
           <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
@@ -2162,7 +2162,7 @@ function tileBody(spec){
 }
 function renderDash(){
   const F = state.dashFocus;
-  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px">A starter dashboard: the four tiles the AI builds for <b>“Cost and care network across both layers”</b>. Hover a field on the left to see which tiles it feeds, press ▶ Replay on a tile to watch it being built, or × to clear it and build your own.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
+  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px"><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These four tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
   const used = [...new Set(state.dash.flatMap(specLayers))]; clearLinks();
   $('#dashlayers').innerHTML = used.length > 1 ? `<div class="layerlegend"><b>This dashboard draws on two semantic layers</b>${Object.entries(LAYERS).map(([k,L]) => `<span><span class="lyr" style="background:${L.col}"></span>${esc(L.name)} <span class="small">(${esc(L.note)}; owner: ${esc(L.owner)})</span></span>`).join('')}<span><span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>ring = a key both layers share (Payer, Month)</span><span><span class="lyr both" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>stripes = a field or tile that combines both</span><span class="small">Hover a field on the left to see every tile it feeds.</span></div>` : '';
   const tileRes = [];
@@ -3374,12 +3374,15 @@ function seedDash(){
   Object.assign(state, keep);
   $('#dashn').textContent = state.dash.length;
 }
+const LANDING_HASH = location.hash; // read before init() writes the tab into it
 init();
 seedDash();
 try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
 $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
 if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
+// A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
+else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
 </script>
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>

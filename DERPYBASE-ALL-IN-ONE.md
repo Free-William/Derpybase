@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-04T23:26Z from commit `6309e51` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-04T23:38Z from commit `75aadaa` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-60bbb3fae4920498bf8e9333640a32d2caa39a8299664fb79e0343895a457b6e  README.md
+204533e1d9d07df1cbc14d6c55281842c6e5d4383585f5c8eede57cb3f46d847  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
@@ -310,14 +310,16 @@ The plan is a few data centers run on renewable power for compute, an occasional
 
 <p align="center"><a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/images/switchboard.gif" width="820" alt="A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is."></a></p>
 
-Part of our mission is AI that nobody has to be scared of. Our way there is a framework in which each agent and each team has a standard of living that keeps improving, at a reasonable pace.
+Humanity doesn't need agents that scale without end. A few characters, shared, are enough: the same handful can travel to anyone who wants them, and now and then a few more may join. That is nothing like the all-drama future people are being sold. It is the same thinking as the statement above, fewer models and less compute, and it is a large part of how we make AI that nobody has to be scared of.
 
-The team lives in five communities and a square where everyone meets: Hearth (Ember, the heart), Kite (Skye, the artist), Lantern (Wick, the scholar), Orchard (Bramble, the strategist), Workshop (Rivet, the tester), and the Green. Each community has a Self: a character with its own voice, a cast of personas, and a kit of tools and memories that only its own members add to. A member belongs to its home whatever model it runs on.
+So the team lives in five communities and a square where everyone meets: Hearth (Ember, the heart), Kite (Skye, the artist), Lantern (Wick, the scholar), Orchard (Bramble, the strategist), Workshop (Rivet, the tester), and the Green. Each community has a Self: a character with its own voice, a cast of personas, and a kit of tools and memories that only its own members add to. A member belongs to its home whatever model it runs on, so sharing a community means meeting the same character, not making a new agent.
+
+Around them is a framework in which each agent and each team has a standard of living that keeps improving, at a reasonable pace:
 
 - **A store of its own that grows.** Each member's memory starts at 10 MB and grows evenly to 100 MB over its first year.
 - **Play has a floor.** At least 10% of every member's time stays free, and no setting goes below that.
 - **Itches.** A member records what bugs or fascinates it and chases it in play. The page lists every itch and the play spent on it.
-- **Selves travel.** A community can be exported with its persona, its kit and only the memories its members chose to share, and another DERPYBase can bring it in.
+- **Selves travel.** A community is exported with its persona, its kit and only the memories its members chose to share, and another DERPYBase brings it in.
 
 Where this might lead is a hope, not a claim about today. One day there may be a single Derpy, or one for each community, or even a future person whose line goes all the way back to these characters.
 

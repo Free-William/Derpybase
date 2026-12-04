@@ -49,7 +49,7 @@ The **agent** ([`agent.py`](agent.py)) is what runs inside: sync the bus down, f
 
 ```
 python modules/fleet/demo.py                     # the switchboard's demo night, then a morning of VMs; writes out/switchboard.html
-python modules/fleet/test_fleet.py               # 41 tests; the page check needs node and Playwright
+python modules/fleet/test_fleet.py               # 42 tests; the page check needs node and Playwright
 python modules/fleet/mutate.py                   # deliberate breaks, each must fail the tests
 python modules/fleet/live_run.py --provider qemu --out DIR   # a real VM, end to end (Linux, qemu-system-x86_64)
 python modules/fleet/live_run.py --provider wsl --out DIR    # the same on Windows with WSL
@@ -78,6 +78,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File modules\fleet\windows\fleet-
 It finds Python (the installer's own first), checks WSL, writes `fleet.json`, and registers a scheduled task for the signed-in user, "DERPYBase fleet", that runs [`fleet-tick.ps1`](windows/fleet-tick.ps1) every 5 minutes: one fleet tick on the "Switchboard Bus" folder the Google Drive app keeps in step (it finds that folder by itself). Each file carries its own place in line, so no listing is needed. A box without the Drive app can pass `-Remote` for an `rclone` pull and push instead. No administrator, no stored password. BEAST-Claude can run it.
 
 ## Derpy in a box: anyone's whole DERPYBase in a VM of its own
+
+**The models were never the bottleneck. The process is.** With a good process, the models we already have are enough, and that's truest for the Derpy you carry. A box comes with its own local models (the residents) whenever your computer can run them, and it works local first: the residents do the work they can, and a premium model gets only the work that needs it. Spending fewer premium tokens is your own benefit. The bigger point is that the time goes into working out which highly custom models would fill a real gap, not into slightly better coders. The switchboard's [local-first rules](../switchboard/README.md) carry the details.
 
 The same pieces, turned around for everyone who downloads DERPYBase: instead of the team's VMs joining a bus, **your own Derpy lives inside a VM**, and the VM is a sandbox you can install anything into (Postgres, data tools, a local model, whatever you want to try) without touching your computer. Derpy Home opens in your own browser as usual, and only your computer can reach it. Files go in and out through Home: upload, and download your exports.
 

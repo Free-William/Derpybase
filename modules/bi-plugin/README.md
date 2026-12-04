@@ -99,10 +99,36 @@ is generated from the entries at build time.
 - `test_hybrids.js`: 30 checks. All 10 cards in both mocked hosts are identical to the gallery, plus the known-bad
   cases.
 
+### The Flows views
+
+The same extension and visual also hold the eight Flows cards: map, bubbles, network, Sankey, alluvial, dots, nodes drawn
+as paid-by-payer charts, and dots with a journey strip. They draw with the Flows tab's own code
+(`semantic-layer/ux/flow`: `FlowCore` for the grammar, `FlowView` for the picture).
+
+The view needs:
+- Member and Service date in their wells.
+- Bill kind (or specialty) among the keys: those are the nodes.
+- Paid, payer, claim id and status where the view has them. A void claim is left out, as in Studio, and a note says so.
+
+`core/flow_rows.js` reshapes the host's rows into the Flows tab's claim rows.
+
+A click on a node, band or dot selects exactly the members it means, in the host's own terms. Tableau gets
+`selectMarksByValueAsync` on the member field. Power BI gets selection ids for those members' rows. Either way the
+dashboard's other sheets or visuals follow, and a ctrl-click adds to the selection.
+
+`test_flows.js` makes 31 checks against Studio's own claim rows:
+- Every card draws exactly what `FlowView` draws from Studio's raw rows, in both mocked hosts. `flow/test_view.js`
+  proves separately that `FlowView` draws the Flows tab's picture.
+- The reshaped rows equal Studio's.
+- A node or band pick selects exactly Studio's members.
+- A view with no care setting is refused with what to add.
+
+`mutations_flows.js` makes 10 deliberate breaks, and all 10 are caught.
+
 Limits:
-- The hybrids visual isn't lint-clean yet. The cards set `innerHTML`, and the hybrids thread is moving them to
-  `K.mount`. The certification audit already passes, with no network calls.
-- The Flows views come next, from the Flows tab's own drawing code.
+- The visual isn't lint-clean yet: 11 errors, all in the hybrid cards, which set `innerHTML`. The hybrids thread is
+  moving them to `K.mount`. The flows code is clean. The certification audit already passes, with no network calls.
+- The dots show one day as a still frame. They don't play over time inside the tools yet.
 
 ## How the states travel
 
@@ -131,6 +157,8 @@ python3 build.py powerbi                                          # powerbi/dist
 node test_plugin.js     # 44 mapping checks against the warehouse fixture, no host needed
 node mutations.js       # 32 deliberate breaks of the core; each must fail a check
 node test_hosts.js      # 27 checks: both built plugins in Chromium, mocked Tableau and Power BI hosts
+node test_flows.js      # 31 checks: the 8 Flows cards in both hosts equal FlowView on Studio's rows; picks select members
+node mutations_flows.js # 10 deliberate breaks of the flow cards; each must fail a check
 python3 fixtures/make_fixture.py   # rebuilds fixtures/rows.json from the demo warehouse with plain SQL
 ```
 

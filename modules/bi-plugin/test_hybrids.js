@@ -110,14 +110,14 @@ const pView = (card, rows = named, o = {}) => ({metadata: {columns: [], objects:
 async function powerbi(browser, ids) {
   const pkg = pbivizContent();
   const caps = pkg.capabilities.objects.view.properties.card.type.enumeration.map(e => e.value);
-  check('Power BI hybrids: the format pane lists every card, in the gallery order', JSON.stringify(caps) === JSON.stringify(ids));
+  check('Power BI hybrids: the format pane lists every card, in the gallery order, then the flow cards', JSON.stringify(caps.slice(0, ids.length)) === JSON.stringify(ids) && caps.slice(ids.length).every(c => c.startsWith('flow-')));
   const page = await browser.newPage({viewport: {width: 900, height: 620}, deviceScaleFactor: SHOTS ? 2 : 1});
   const errors = []; page.on('pageerror', e => errors.push(String(e)));
   await page.setContent(`<!doctype html><html><head><style>${pkg.content.css}</style></head><body style="margin:0"><div id="v" style="width:900px;height:620px"></div></body></html>`);
   await page.evaluate(js => { window.powerbi = {}; (0, eval)(js); }, pkg.content.js);
   await page.evaluate(g => {
     window.__ev = []; window.__more = [];
-    const host = {fetchMoreData: a => { window.__more.push(a); return false; }, eventService: {renderingStarted: () => __ev.push('s'), renderingFinished: () => __ev.push('f'), renderingFailed: (o, r) => __ev.push('failed ' + r)}};
+    const host = {fetchMoreData: a => { window.__more.push(a); return false; }, createSelectionManager: () => ({select: () => Promise.resolve([]), clear: () => Promise.resolve()}), eventService: {renderingStarted: () => __ev.push('s'), renderingFinished: () => __ev.push('f'), renderingFailed: (o, r) => __ev.push('failed ' + r)}};
     window.__vis = window.powerbi.visuals.plugins[g].create({element: document.getElementById('v'), host});
   }, pkg.visual.guid);
   const update = dv => page.evaluate(dv => {

@@ -54,6 +54,7 @@ def powerbi(audit=True):
 
 
 HYB = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "hybrids")
+FLOW = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "flow")
 
 
 def hybrid_entries():
@@ -67,7 +68,10 @@ def hybrid_entries():
 
 
 HYB_SHARED = [(os.path.join(HYB, "kit.js"), "hybrid_kit.js"), (os.path.join(HERE, "core", "recipe_rows.js"), "recipe_rows.js"),
-              (os.path.join(HERE, "core", "hybrids_view.js"), "hybrids_view.js"), (os.path.join(HERE, "core", "hybrids.css"), "hybrids.css")]
+              (os.path.join(HERE, "core", "hybrids_view.js"), "hybrids_view.js"), (os.path.join(HERE, "core", "hybrids.css"), "hybrids.css"),
+              # the Flows tab's own grammar and drawing (semantic-layer/ux/flow), and the host-rows adapter for them
+              (os.path.join(FLOW, "core.js"), "flow_core.js"), (os.path.join(FLOW, "view.js"), "flow_view.js"),
+              (os.path.join(FLOW, "flow.css"), "flow.css"), (os.path.join(HERE, "core", "flow_rows.js"), "flow_rows.js")]
 
 
 def tableau_hybrids(lib=None):
@@ -95,8 +99,9 @@ def powerbi_hybrids(audit=True):
     open(os.path.join(vend, "hybrid_entries.js"), "w").write(hybrid_entries())
     # the format pane's card list comes from the entries themselves, so a new card appears without editing JSON
     cards = subprocess.run(["node", "-e", "global.window=global;require(process.argv[1]);require(process.argv[2]);"
-                            "console.log(JSON.stringify(HYBRIDS.map(h=>({value:h.id,displayName:h.title}))))",
-                            os.path.join(vend, "hybrid_kit.js"), os.path.join(vend, "hybrid_entries.js")],
+                            "const F=require(process.argv[3]);"
+                            "console.log(JSON.stringify(HYBRIDS.map(h=>({value:h.id,displayName:h.title})).concat(F.CARDS.map(c=>({value:c.id,displayName:c.title})))))",
+                            os.path.join(vend, "hybrid_kit.js"), os.path.join(vend, "hybrid_entries.js"), os.path.join(vend, "flow_rows.js")],
                            capture_output=True, text=True, check=True).stdout
     cap_path = os.path.join(root, "capabilities.json")
     cap = json.load(open(cap_path))

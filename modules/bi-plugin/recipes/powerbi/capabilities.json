@@ -17,7 +17,7 @@
     },
     {
       "name": "keys",
-      "displayName": "Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id, held)",
+      "displayName": "Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id, held, status)",
       "kind": "Grouping"
     }
   ],
@@ -115,6 +115,38 @@
               {
                 "value": "opus-bars-open",
                 "displayName": "Bars that open into their network"
+              },
+              {
+                "value": "flow-map",
+                "displayName": "Flow: where care happens (map)"
+              },
+              {
+                "value": "flow-bubbles",
+                "displayName": "Flow: members at each setting (bubbles)"
+              },
+              {
+                "value": "flow-network",
+                "displayName": "Flow: who moves where (network)"
+              },
+              {
+                "value": "flow-sankey",
+                "displayName": "Flow: moves as bands (Sankey)"
+              },
+              {
+                "value": "flow-alluvial",
+                "displayName": "Flow: 1st, 2nd, 3rd visit (alluvial)"
+              },
+              {
+                "value": "flow-dots",
+                "displayName": "Flow: each member as a dot (dots)"
+              },
+              {
+                "value": "flow-cards",
+                "displayName": "Flow: nodes drawn as paid-by-payer charts"
+              },
+              {
+                "value": "flow-strip",
+                "displayName": "Flow: dots with a journey strip"
               }
             ]
           }

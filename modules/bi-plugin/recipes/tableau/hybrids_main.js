@@ -25,8 +25,18 @@
       pick = id;
       try { tableau.extensions.settings.set('hybrid', id); tableau.extensions.settings.saveAsync().catch(() => {}); } catch (e) { /* viewers can't save settings; the pick still applies here */ }
       redraw();
-    }});
+    }, onSelect: p => select(ws, ms, p)});
     document.body.dataset.drawn = String(Date.now());
+  }
+  // a pick in a flow (a node, a band, a dot) selects those members' marks, so the dashboard's other sheets follow it
+  function select(ws, ms, p) {
+    const f = (ms.encodings || []).find(e => e.id === 'member' && e.field);
+    if (!f || !p) return;
+    const done = p.members.length
+      ? ws.selectMarksByValueAsync([{fieldName: f.field.name, value: p.members}], p.additive ? tableau.SelectionUpdateType.Add : tableau.SelectionUpdateType.Replace)
+      : ws.clearSelectedMarksAsync();
+    window.__derpySelected = {field: f.field.name, members: p.members, additive: !!p.additive};
+    Promise.resolve(done).catch(() => {});
   }
   const redraw = () => { const n = ++seq; return draw(n).catch(e => { if (n === seq) fail(e); }); };
   function fail(e) {

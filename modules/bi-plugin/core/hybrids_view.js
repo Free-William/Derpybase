@@ -14,7 +14,7 @@
     host.replaceChildren();
     const box = el(doc, 'div', 'hy-root'); host.appendChild(box);
     const FR = root.DerpyFlowRows, FC = root.FlowCore, FV = root.FlowView;
-    const flows = FR && FC && FV ? FR.CARDS.map(c => Object.assign({prompt: 'Follow each member from one care setting to the next.', flow: true}, c)) : [];
+    const flows = FR && FC && FV ? FR.CARDS.map(c => Object.assign({flow: true}, c)) : [];
     const cards = R.cards(HY).concat(flows), card = cards.find(c => c.id === pick) || cards[0];
     if (!card) { box.appendChild(el(doc, 'div', 'hy-refused', 'No hybrid cards are in this build.')); return {card: null}; }
     const bar = el(doc, 'div', 'hy-bar'); box.appendChild(bar);
@@ -51,11 +51,14 @@
     if (notes.length) box.appendChild(nbox());
     const draw = el(doc, 'div', 'hy-draw'); box.appendChild(draw);
     const board = FR.board(FC, card, out.attr === 'specialty' ? 'n_specialty' : 'n_setting');
-    const payers = {};
-    [...new Set(out.rows.map(r => r.payer))].forEach((p, i) => { payers[p] = {name: p, color: ['#0072B2', '#009E73', '#D08C00', '#CC79A7', '#56B4E9', '#8f8f9c'][i % 6]}; });
+    // payers: Studio's colours for Studio's codes (in Studio's order), then the rest in the order they first appear
+    const payers = {}, known = (FV.DEFAULT && FV.DEFAULT.payers) || [], seen = [...new Set(out.rows.map(r => r.payer))];
+    const spare = ['#CC79A7', '#56B4E9', '#8f8f9c', '#7a4fb0', '#3d7d6a'];
+    known.filter(p => seen.includes(p)).concat(seen.filter(p => !known.includes(p)))
+      .forEach((p, i) => { payers[p] = {name: p, color: known.includes(p) ? FV.DEFAULT.payerColor(p) : spare[i % spare.length]}; });
     const res = FV.draw(draw, out.rows, N.nodes, board, {width: draw.clientWidth || 640, height: draw.clientHeight || 360, T: o.T, payers,
       onPick: p => o.onSelect && o.onSelect(p)});
-    return {card, roles, notes, flow: res, rows: out.rows.length, board};
+    return {card, roles, notes, flow: res, rows: out.rows.length, flowRows: out.rows, board};
   };
 
   root.DerpyHybridsView = V;

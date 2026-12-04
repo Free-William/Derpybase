@@ -58,3 +58,28 @@ Keep to these words where they fit. When a hybrid needs something new (a new mar
 - No libraries. No network calls. Must work at 400 px wide and in dark mode (use the CSS variables).
 - The finding must be true for these rows, and no stronger than the data: say "about" where a count depends on tie order, and don't call a weak correlation a trend.
 - Every colour and mark needs a key on the card or a direct label. Labels never overlap or clip at 400 px.
+
+## v2: pieces and prompts
+
+Will asked for every hybrid to be buildable from pieces and from a prompt. An entry is v2 when it adds these fields to v1:
+
+- `slots`: `[{path, label, options}]`. Each slot is one piece. `path` is a dotted path into `recipe`, such as `links.via`. `options` lists the values the piece can take, and it must include the default.
+- `fits(recipe, K)`: returns `null` when the recipe can be drawn. Otherwise it returns `{why, fix: {path, value}}`. `why` is one plain sentence. `fix` is one piece change that makes the recipe fit again. Refusals leave the board unchanged, as Studio's snap pieces do.
+- `words`: extra words the prompt planner should match for this form, such as `scatter` or `against`.
+- `render(el, K, recipe)`: reads every slot from `recipe`, falling back to `this.recipe`. Each option must draw something different from the default.
+
+Kit helpers for v2:
+- `K.get(o, path)` and `K.set(o, path, v)`. `K.set` returns a copy and does not change `o`.
+- `K.MEAS`: the measures (paid, patients, claims, avg, links, held), each with `label`, `f(node)`, `fmt` and `log`.
+- `K.label(v)`: the human name for a key or measure.
+- `K.mount(el, markup)`: mounts markup through DOMParser. Never assign `innerHTML`, because Power BI's certification lint rejects it.
+- `K.NP` and `K.payers()`: the payer count and indexes. Never hard-code 3 payers.
+- `K.fromRows(objs)`: builds `K` from objects keyed by role, for hosts such as Tableau and Power BI.
+
+Checks:
+- `node check_slots.js gallery.html [id]` changes one piece at a time and fails on four things:
+  - a render throws,
+  - a render draws nothing,
+  - a change draws exactly what the default drew,
+  - a refusal has no reason, or its fix is refused too.
+- `node test_fromrows.js` checks that `K.fromRows` reproduces `K.init` on rows.json.

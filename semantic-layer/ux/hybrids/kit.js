@@ -5,7 +5,7 @@
   const K = {};
   K.init = function (data) {
     const D = K.D = data;
-    K.months = D.months; K.NM = D.months.length;
+    K.months = D.months; K.NM = D.months.length; K.NP = D.dict.payer.length;
     K.kindG = D.dict.bill_kind.map(n => KGRP[n] ?? 5);
     K.R = D.rows.map((a, i) => ({i, p:a[0], pr:a[1], sp:a[2], m:a[3], py:a[4], mo:a[5], day:a[6], paid:a[7], dx:a[8], k:a[9], held:a[10]}));
     K.R.forEach(r => { r.kg = K.kindG[r.k]; r.ch = chapter(D.dict.dx[r.dx]); });
@@ -20,8 +20,37 @@
   K.int = v => Math.round(v).toLocaleString('en-US');
   K.PCOL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00'};
   K.PNAME = {BB:'Bluebonnet', HW:'Heronwood', EC:'East Calder'};
-  K.payCol = i => i < 0 ? 'var(--muted)' : K.PCOL[K.D.dict.payer[i]];
-  K.payName = i => i < 0 ? 'none (held only)' : K.PNAME[K.D.dict.payer[i]];
+  K.payCol = i => i < 0 ? 'var(--muted)' : K.PCOL[K.D.dict.payer[i]] || K.CAT[i % K.CAT.length];
+  K.payName = i => i < 0 ? 'none (held only)' : K.PNAME[K.D.dict.payer[i]] || String(K.D.dict.payer[i]);
+  K.payers = () => K.D.dict.payer.map((_, i) => i);
+  // Mount SVG or HTML markup through DOMParser, never by assigning markup to an element (Power BI certification lint rejects that).
+  K.mount = (el, markup) => {
+    const svg = el.namespaceURI === 'http://www.w3.org/2000/svg';
+    const doc = new DOMParser().parseFromString(svg ? `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>` : `<!DOCTYPE html><body>${markup}`, svg ? 'image/svg+xml' : 'text/html');
+    const src = svg ? doc.documentElement : doc.body;
+    el.replaceChildren(...[...src.childNodes].map(n => document.importNode(n, true)));
+    return el;
+  };
+  // Build the rows.json shape from plain objects keyed by role (for hosts such as Tableau or Power BI).
+  // {provider, practice, specialty, member, payer, service_date, paid, dx, dxdesc, bill_kind, held}; missing -> '(not given)'.
+  K.fromRows = function (objs) {
+    const NG = '(not given)', dict = {}, idx = {}, cols = ['provider','practice','specialty','member_key','payer','dx','bill_kind'];
+    cols.forEach(c => { dict[c] = []; idx[c] = new Map(); });
+    const id = (c, v) => { v = v == null || v === '' ? NG : String(v); let i = idx[c].get(v); if (i == null) { i = dict[c].length; dict[c].push(v); idx[c].set(v, i); } return i; };
+    const iso = v => { const d = v instanceof Date ? v : new Date(String(v).length <= 10 ? v + 'T00:00:00Z' : v); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
+    const dates = objs.map(o => iso(o.service_date)), ok = dates.filter(Boolean).sort();
+    const months = [];
+    if (ok.length) { let [y, m] = ok[0].slice(0, 7).split('-').map(Number); const end = ok[ok.length - 1].slice(0, 7);
+      for (;;) { const k = y + '-' + String(m).padStart(2, '0'); months.push(k); if (k >= end) break; if (++m > 12) { m = 1; y++; } } }
+    const dxdesc = [];
+    const rows = objs.map((o, j) => {
+      const dx = id('dx', o.dx); if (dxdesc[dx] == null) dxdesc[dx] = o.dxdesc ? String(o.dxdesc) : '';
+      const ds = dates[j] || ok[0] || '1970-01-01';
+      return [id('provider', o.provider), id('practice', o.practice), id('specialty', o.specialty), id('member_key', o.member), id('payer', o.payer),
+        Math.max(0, months.indexOf(ds.slice(0, 7))), +ds.slice(8, 10), +o.paid || 0, dx, id('bill_kind', o.bill_kind), o.held ? 1 : 0];
+    });
+    return K.init({months: months.length ? months : ['1970-01'], dict, dxdesc, rows});
+  };
   const KGRP = {OFFICE:0, OUTPT:1, ED:2, 'ED-PROF':2, INPT:3, 'INPT-PROF':3, SNF:4, 'SNF-PROF':4};
   K.kindG = [];
   K.KNAMES = ['Office','Outpatient','ER','Inpatient','Nursing facility','Other'];
@@ -53,7 +82,7 @@
     for (const r of rows) {
       if (r.mo < from || r.mo > to || (s.filter && !s.filter(r))) continue;
       const id = r[col]; let n = nodes.get(id);
-      if (!n) { n = {id, key:s.node + ':' + id, name:N.name(id), cl:0, held:0, paid:0, mem:new Set(), rows:[], py:[0, 0, 0], kind:[0, 0, 0, 0, 0, 0], mon:new Array(K.NM).fill(0), deg:0, nb:new Map()}; nodes.set(id, n); }
+      if (!n) { n = {id, key:s.node + ':' + id, name:N.name(id), cl:0, held:0, paid:0, mem:new Set(), rows:[], py:new Array(K.NP).fill(0), kind:[0, 0, 0, 0, 0, 0], mon:new Array(K.NM).fill(0), deg:0, nb:new Map()}; nodes.set(id, n); }
       n.rows.push(r); n.mem.add(r.m);
       if (r.held) n.held++; else { n.cl++; n.paid += r.paid; n.py[r.py] += r.paid; n.kind[r.kg] += r.paid; n.mon[r.mo] += r.paid; }
       if (V) { const v = r[V]; let set = byVia.get(v); if (!set) byVia.set(v, set = new Set()); set.add(id); }
@@ -65,6 +94,20 @@
     for (const n of nodes.values()) n.mainPy = n.paid > 0 ? n.py.indexOf(Math.max(...n.py)) : -1; // -1: only held chains
     return {nodes:[...nodes.values()].sort((a, b) => b.paid - a.paid), links, spec:s};
   };
+
+  // ---- recipes: read and change a slot by its path ('nodes.by', 'place.x', 'with.0.by')
+  K.get = (o, path) => path.split('.').reduce((v, k) => v == null ? v : v[k], o);
+  K.set = (o, path, val) => { const c = JSON.parse(JSON.stringify(o)), ks = path.split('.'); let t = c; ks.slice(0, -1).forEach((k, i) => { if (t[k] == null) t[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; t = t[k]; }); t[ks[ks.length - 1]] = val; return c; };
+  // measures a recipe can name, read off a relate() node
+  K.MEAS = {
+    paid: {label:'Paid', f:n => n.paid, fmt:v => K.usd(v), log:1},
+    patients: {label:'Patients', f:n => n.mem.size, fmt:v => K.int(v), log:1},
+    claims: {label:'Claims', f:n => n.cl + n.held, fmt:v => K.int(v), log:1},
+    avg: {label:'Paid per claim', f:n => n.cl ? n.paid / n.cl : 0, fmt:v => K.usd(v), log:1},
+    links: {label:'Links', f:n => n.deg, fmt:v => K.int(v), log:0},
+    held: {label:'Held chains', f:n => n.held, fmt:v => K.int(v), log:0},
+  };
+  K.label = v => (K.KEYS[v] && K.KEYS[v].many) || (K.MEAS[v] && K.MEAS[v].label) || String(v);
 
   // ---- layout and drawing helpers
   K.seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -130,7 +173,7 @@
   };
   // tooltip shared by every entry
   let tip = null;
-  K.tip = function (e, html) { if (!tip) { tip = document.createElement('div'); tip.className = 'hk-tip'; document.body.appendChild(tip); } tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; };
+  K.tip = function (e, html) { if (!tip) { tip = document.createElement('div'); tip.className = 'hk-tip'; document.body.appendChild(tip); } K.mount(tip, html); tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; };
   K.hideTip = () => { if (tip) tip.style.display = 'none'; };
   root.HK = K; root.HYBRIDS = root.HYBRIDS || [];
 })(typeof window !== 'undefined' ? window : globalThis);

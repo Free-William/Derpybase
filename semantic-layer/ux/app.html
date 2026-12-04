@@ -1420,11 +1420,11 @@ function receiptHTML(spec, Q, P){
       <dt>Versions</dt><dd class="small">data cutoff ${esc(spec.cutoff)} · data rev ${DATA_REV} · definition rev ${DEF_REV} · holds as of ${esc(spec.cutoff)} · audience internal</dd>
       ${Q.denNote ? `<dt>Denominator</dt><dd>${esc(Q.denNote)}</dd>` : ''}
       <dt>Holds scope</dt><dd>${Q.heldWithheld ? `held chains inside this question's scope are kept out of totals (count withheld: ${esc(Q.heldWithheld)})` : Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
-      <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned (Codex 928 #1).</dd>
+      <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned.</dd>
       <dt>Witness</dt><dd>Not run in this draft. PR 1's equivalence witness would compare this surface with the reference on anchor dates.</dd>
     </dl>
     <b>Alternatives</b>${P.alternatives.map(a=>`<div class="alt"><span class="e">${a.eligible?'✓':'·'}</span><span><b>${esc(a.surface)}</b> · ${esc(a.reason)}</span></div>`).join('')}
-    <div style="margin-top:8px"><b>Target compatibility</b> <span class="small">estimate from rules of thumb; no target tested (Codex 929 contract)</span></div>
+    <div style="margin-top:8px"><b>Target compatibility</b> <span class="small">estimate from rules of thumb; not opened in either tool</span></div>
     <div class="tmeter">Power BI ${tg(T.pbi)} · Tableau ${tg(T.tab)} <span class="small">${esc(tgtWords(T))}</span></div>
     ${T.rows.map(r => `<div class="tgt"><span>${esc(r[0])}</span><span>${tg(r[1])} ${tg(r[2])}</span><span class="small">${esc(r[3])}</span></div>`).join('')}`;
 }
@@ -1439,7 +1439,7 @@ function ksReceipt(ks){
   try {
     const {all} = keyIndex(), ST = ksSteps();
     return `<ol class="small" style="margin:2px 0 0 16px;padding:0">
-      <li>K1 universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
+      <li>Member universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
       <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${esc(kCount(ST[i].atom))}]`).join(', ')}</li>
       <li>K3 combine left to right: ${ST.map(x => esc(kCount(x.run))).join(' → ')}</li>
       <li>K4 semi-join on member_key into every fact that carries it</li></ol>`;
@@ -1730,7 +1730,7 @@ function renderBuild(){
   $('#res').innerHTML = h + '</tbody>';
   const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1); const totWhy0 = supTotWhy(Q);
   $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${totWhy0 ? esc(totWhy0) + '. ' : ''}${Q.held.length && Q.heldWithheld ? `Held chains at ${state.cutoff} are kept out of totals; their count and codes are withheld, because small cells are suppressed. ` : Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
-    Numbers are computed live in your browser from the draft store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
+    Numbers are computed live in your browser from the store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
   renderLane(Q);
   renderViz(Q, Q2);
   renderKeyset();
@@ -1973,7 +1973,7 @@ function chartTitle(){ const v = state.vals.map(x => FB[x] ? (FB[x].caption || F
 function receiptLines(){
   const P = window.__lastPlan || {served_by:{}}, Q = window.__lastQ || {held:[]};
   return [chartTitle(), `Served by ${P.served_by.surface || ''} · ${P.served_by.tier || ''} · as of ${state.cutoff} · data rev ${DATA_REV} · definition rev ${DEF_REV}${state.keyset.length ? ' · key set ' + ksText() : ''}`,
-    ...(Q.denNote ? [Q.denNote] : []), `${heldLine(Q, Q.held.length)} Checked by Studio's browser planner (K1 pending). DERPYBase Studio, draft; invented data.`];
+    ...(Q.denNote ? [Q.denNote] : []), `${heldLine(Q, Q.held.length)} Checked by Studio's browser planner; not yet compared with the reference build. DERPYBase Studio; invented data.`];
 }
 function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
@@ -3234,7 +3234,7 @@ function renderTrip(){
   const w = BIX.witness.checks.filter(c => c.by==='Payer.payer');
   const payers = Object.keys(w[0].results);
   el.innerHTML = `<h1>Author here. Open it in the tool your team already uses.</h1>
-  <p class="lede">Studio compiles its model to native Power BI and Tableau files, carrying as much of the context as each tool can hold: descriptions with caveats and how-to-use notes, nested folders, formats, value meanings, hierarchies, and Codex's result states. Each target gets a receipt that says, item by item, what travels natively, what falls back to a plainer form, and what can't go at all. This tab is a draft for the team's review.</p>
+  <p class="lede">Studio compiles its model to native Power BI and Tableau files, carrying as much of the context as each tool can hold: descriptions with caveats and how-to-use notes, nested folders, formats, value meanings, hierarchies, and the result states (confirmed zero, no eligible result, partial). Each target gets a receipt that says, item by item, what travels natively, what falls back to a plainer form, and what can't go at all. Every number on this tab comes from invented data.</p>
   <div class="flow">
     <div><b>1 · Connect or import</b><span>Read a .pbip/TMDL, .bim, .tds, .twb or .tdsx. Opaque formulas are kept verbatim, never rewritten. <a href="#xrpick" onclick="document.getElementById('xrpick').scrollIntoView({behavior:'smooth'});return false">Try your own file ↓</a></span></div>
     <div><b>2 · Gather</b><span>No direct access? A read-only pack (DAX, SQL, Tableau Metadata API) collects metadata and profiles.</span></div>

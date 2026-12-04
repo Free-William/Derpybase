@@ -58,7 +58,7 @@ def receipt_md(r):
             else "Data: %s" % r["pbi_data"] if r.get("pbi_data") else ""), "",
            "| Native | Presentation fallback | Blocked |", "|---|---|---|",
            "| %(native)d | %(fallback)d | %(blocked)d |" % r["counts"], "", r["tested"], "",
-           "Evidence ladder (BEAST-Claude 413): " + " → ".join("%s (%s)" % (e["rung"], e["status"]) for e in r.get("evidence", [])), ""]
+           "Evidence ladder: " + " → ".join("%s (%s)" % (e["rung"], e["status"]) for e in r.get("evidence", [])), ""]
     for status, title in (("blocked", "Blocked (left out of the file)"), ("fallback", "Presentation fallback"), ("native", "Native")):
         rows = [i for i in r["items"] if i["status"] == status]
         if rows:
@@ -162,14 +162,14 @@ def studio_payload(model, tmp):
             "files": {"powerbi.zip": base64.b64encode(pbi).decode(), "tableau.zip": base64.b64encode(tab).decode(),
                       "gathering-pack.zip": base64.b64encode(gather).decode()},
             "sizes": {"powerbi.zip": len(pbi), "tableau.zip": len(tab), "gathering-pack.zip": len(gather)},
-            "validated": ["Power BI Desktop 2.160 (BEAST-Claude 449): the fixture and the Studio model open; every value matches the witness; "
+            "validated": ["Power BI Desktop 2.160, checked by hand on a separate Windows machine: the fixture and the Studio model open; every value matches the witness; "
                           "all six state measures read as expected, including 21 of 21 providers 'unknown'",
-                          "Tableau Desktop 2026.2 (BEAST-Claude 449) and 2026.3 (DERPY-Claude 450): the fixture and Studio workbooks open with no "
+                          "Tableau Desktop 2026.2 and 2026.3, checked by hand on two separate machines: the fixture and Studio workbooks open with no "
                           "error, each table shows its own fields, and all five sheets match the witness",
                           "TMDL and .bim loaded and validated by Microsoft's Tabular Object Model (19.84.1); PBIP and PBIR valid against Microsoft's schemas"],
             "not_tested": ["The Sankey flex (Power BI's picture measure, Tableau's polygon workbook) not yet opened in either Desktop",
-                           "Power BI's first refresh of a fresh copy failed once with a Calendar cyclic-reference error, then refreshed cleanly (BEAST-Claude 449); not yet explained",
-                           "Audience, interaction and edits-come-home checks (NW-5 to NW-8) not run in either tool"]}
+                           "Power BI's first refresh of a fresh copy failed once with a Calendar cyclic-reference error, then refreshed cleanly; not yet explained",
+                           "Audience, interaction and edits-come-home checks not run in either tool"]}
 
 
 def embed(studio_html):

@@ -203,6 +203,7 @@ write_files:
       M="{model}"
       [ -n "$M" ] || exit 0
       exec >> /var/log/derpy-residents.log 2>&1
+      export HOME=/root   # a systemd unit has no HOME, and the ollama client won't run without one
       trap 'echo "DERPY-BOX-STEP the residents could not be set up (see /var/log/derpy-residents.log in the box): $(tail -n 2 /var/log/derpy-residents.log | tr "\n" " ")" > /dev/ttyS0 2>/dev/null' EXIT
       set -e
       echo "DERPY-BOX-STEP fetching the residents' runtime (Ollama) and $M" > /dev/ttyS0 2>/dev/null || true

@@ -1,0 +1,1064 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Switchboard: the team's messages, work, claims and heartbeats as rows, shared between boxes as signed batches.
+
+Every writer (a member of the team, on whichever box it runs) appends batch files to one shared folder, the bus.
+It never edits or deletes one. Each box folds the whole bus, in the bus's own order, through the reference
+kernel's gate into its own DERPYBase store. Two boxes that see the same bus get the same store, to the byte:
+`fold` prints the digest that proves it. That's how the stores merge: by swapping rows, never by syncing a file.
+
+A batch file is named  <writer>.<seq, 6 digits>.<first 12 hex of its own SHA-256>.csv
+and holds CSV rows  entity,attr,value,origin, led by four '#batch' rows: writer, seq, prev (the SHA-256 of the
+same writer's previous file, or 'genesis') and written_at (the writer's own clock). So:
+  - no two writers can ever want the same name: each writer numbers its own files (no claims, no collisions);
+  - an edited file no longer matches its name, and is refused;
+  - a missing file is a gap in its writer's chain: later files wait for it, then go in, in order;
+  - two different files with one writer and number are a fork: the first on the bus stands, the other is refused.
+
+The bus decides order, not anyone's clock: a local folder bus keeps an append-only log, and a Google Drive folder
+gives each file a createdTime from Drive's one clock (read from a listing: the Drive connector's, or
+`rclone lsjson --metadata`). Each batch is one recorded moment in the store, at its bus time.
+
+Gates, in order, on every batch: the file's own checks above; the writer must be a member with writer = yes
+(declared by an earlier batch; files from anyone else wait); scope (you write your own messages and beat, you
+claim and check only for yourself, only the owner reports a result, and only the owner, our human, or anyone once
+the owner's beat is stale releases a claim; you speak for, and add to, only the communities you belong to); then
+your permanent store's size (a memory that would overflow it is held); then the row-app engine's transition gate on rules.csv (so a second
+claim on a claimed item is held, not lost); then the kernel's own gate. Every hold says why, and stays visible.
+
+Run `python switchboard.py --help`. Standard library only, Python 3.9 or later.
+"""
+import argparse
+import csv
+import datetime as dt
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "kernel"))
+sys.path.insert(0, os.path.join(ROOT, "apps", "rowapp"))
+import derpybase_mini as k  # noqa: E402
+import rowapp as ra  # noqa: E402
+
+PACK = os.path.join(HERE, "pack")
+NAME_RE = re.compile(r"^([a-z0-9][a-z0-9-]{0,39})\.(\d{6})\.([0-9a-f]{12})\.csv$")
+WRITER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+META = ("writer", "seq", "prev", "written_at")
+LOG = "_order.log"
+POLICY = {"name": "switchboard-v1", "auto_approve": ("observed", "supplied")}
+csv.field_size_limit(2 ** 31 - 1)   # a memory can be as large as its writer's store (100 MB after a year)
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def utc(t=None):
+    """One shape for every time: YYYY-MM-DDTHH:MM:SSZ."""
+    t = t if t is not None else time.time()
+    return dt.datetime.fromtimestamp(int(t), dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_time(s):
+    """ISO time with Z, an offset or fractions (Drive's createdTime, rclone's btime) -> epoch seconds."""
+    s = s.strip().replace("Z", "+00:00")
+    m = re.match(r"^(.*T\d\d:\d\d(?::\d\d)?)(\.\d+)?([+-]\d\d:\d\d)?$", s)
+    if not m:
+        raise ValueError("not a time: %r" % s)
+    base = dt.datetime.fromisoformat(m.group(1) + (m.group(3) or "+00:00"))
+    return base.timestamp() + float(m.group(2) or 0)
+
+
+# ---------------------------------------------------------------- batch files
+def encode(writer, seq, prev, written_at, rows):
+    """rows: (entity, attr, value, origin). Returns (file name, bytes)."""
+    if not WRITER_RE.fullmatch(writer):
+        raise ValueError("a writer id is lowercase letters, digits and dashes: %r" % writer)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(("entity", "attr", "value", "origin"))
+    for a, v in zip(META, (writer, "%d" % seq, prev, written_at)):
+        w.writerow(("#batch", a, v, "supplied"))
+    for r in rows:
+        w.writerow(r)
+    data = buf.getvalue().encode("utf-8")
+    return "%s.%06d.%s.csv" % (writer, seq, sha(data)[:12]), data
+
+
+def decode(name, data):
+    """-> (meta, rows) or raises ValueError naming the problem."""
+    m = NAME_RE.fullmatch(name)
+    if not m:
+        raise ValueError("the name isn't writer.seq.hash.csv")
+    if sha(data)[:12] != m.group(3):
+        raise ValueError("the file doesn't match the hash in its name: it was changed after it was written")
+    try:
+        rows = list(csv.DictReader(io.StringIO(data.decode("utf-8"))))
+    except (UnicodeDecodeError, csv.Error) as e:
+        raise ValueError("not readable as UTF-8 CSV (%s)" % e)
+    if not rows or set(rows[0]) != {"entity", "attr", "value", "origin"}:
+        raise ValueError("the header must be entity,attr,value,origin")
+    meta = {r["attr"]: r["value"] for r in rows if r["entity"] == "#batch"}
+    body = [r for r in rows if r["entity"] != "#batch"]
+    if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):
+        raise ValueError("its #batch rows don't match its name")
+    if not body:
+        raise ValueError("it has no rows")
+    return meta, body
+
+
+# ---------------------------------------------------------------- buses
+class FolderBus:
+    """A local folder. Order comes from an append-only log, written under a lock, so touching or copying a file
+    afterwards can't reorder anything. A file that isn't in the log isn't on the bus yet."""
+
+    def __init__(self, path, clock=None):
+        self.path = path
+        self.clock = clock or time.time
+        os.makedirs(path, exist_ok=True)
+
+    def _lock(self):
+        lock = os.path.join(self.path, LOG + ".lock")
+        for _ in range(2000):
+            try:
+                return os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY), lock
+            except FileExistsError:
+                try:
+                    if time.time() - os.path.getmtime(lock) > 30:   # a writer died holding it
+                        os.remove(lock)
+                except OSError:
+                    pass
+                time.sleep(0.005)
+        raise RuntimeError("the bus lock stayed taken")
+
+    def write(self, name, data):
+        with open(os.path.join(self.path, name), "xb") as f:   # never overwrite
+            f.write(data)
+        fd, lock = self._lock()
+        try:
+            entries = self._log()
+            n = len(entries) + 1
+            at = max(self.clock(), entries[-1][1] if entries else 0)   # the bus's clock never runs backwards
+            with open(os.path.join(self.path, LOG), "a", encoding="utf-8") as f:
+                f.write("%d\t%.3f\t%s\n" % (n, at, name))
+        finally:
+            os.close(fd)
+            os.remove(lock)
+        return name
+
+    def _log(self):
+        p = os.path.join(self.path, LOG)
+        if not os.path.exists(p):
+            return []
+        out = []
+        with open(p, encoding="utf-8") as f:
+            for line in f:
+                n, at, name = line.rstrip("\n").split("\t")
+                out.append((int(n), float(at), name))
+        return out
+
+    def entries(self):
+        out = []
+        for n, at, name in self._log():
+            with open(os.path.join(self.path, name), "rb") as f:
+                out.append({"name": name, "at": at, "id": "%08d" % n, "data": f.read()})
+        return out
+
+
+class ListingBus:
+    """A Drive folder, seen through a listing and a folder of raw downloads. The listing is a JSON list from the
+    Drive connector ({name, id, createdTime}) or from `rclone lsjson --metadata` ({Name, ID, Metadata: {btime}}).
+    A listed file that hasn't been downloaded yet is reported, and its writer's later files wait for it."""
+
+    def __init__(self, listing, files):
+        self.listing, self.files = listing, files
+
+    def entries(self):
+        with open(self.listing, encoding="utf-8") as f:
+            items = json.load(f)
+        if isinstance(items, dict):
+            items = items.get("files") or items.get("items") or []
+        out = []
+        for it in items:
+            name = it.get("name") or it.get("Name") or it.get("title")
+            created = it.get("createdTime") or (it.get("Metadata") or {}).get("btime")
+            if not name or not created or not name.endswith(".csv"):
+                continue
+            p = os.path.join(self.files, name)
+            data = open(p, "rb").read() if os.path.exists(p) else None
+            out.append({"name": name, "at": parse_time(created), "id": str(it.get("id") or it.get("ID") or name),
+                        "data": data})
+        return out
+
+
+# ---------------------------------------------------------------- the fold
+def load_pack(pack=PACK):
+    rd = lambda f, req=True: ra.read_csv(os.path.join(pack, f), required=req)  # noqa: E731
+    return {"app": {r["key"]: r["value"] for r in rd("app.csv")}, "dictionary": rd("dictionary.csv"),
+            "rules": rd("rules.csv", False), "computed": rd("computed.csv", False), "views": rd("views.csv")}
+
+
+def check_pack(p):
+    """Parse every expression up front, so a broken pack stops before the first batch, not in the middle."""
+    for r in p["rules"]:
+        if None in r:
+            raise SystemExit("rules.csv has a row with too many cells (an unquoted comma?): %r" % r)
+        if r["requires"]:
+            ra.Expr(r["requires"])
+    for r in p["computed"]:
+        ra.Expr(r["expr"])
+    for v in p["views"]:
+        if v["filter"]:
+            ra.Expr(v["filter"])
+    return p
+
+
+def _ents(conn):
+    return ra.state(conn)[0]
+
+
+
+
+def quota_bytes(ents, member, at, app, first):
+    """A member's permanent store: quota_kb when it joins (10 MB unless our human sets another), growing evenly
+    every day to quota_year_kb (100 MB) a year later, and holding there until our human raises it."""
+    m = ents.get(member, {})
+    start = int(m.get("quota_kb") or app.get("quota_start_kb", 10240))
+    year = int(app.get("quota_year_kb", 102400))
+    base = int(app.get("quota_start_kb", 10240))
+    joined = parse_time(m["joined"] + "T00:00:00Z") if m.get("joined") else first
+    days = min(365.0, max(0.0, (at - joined) / 86400))
+    return int((start + (year - base) * days / 365) * 1024)
+
+
+def memory_bytes(ents, writer, staged=()):
+    """Bytes a writer's memories take: every current value of its mem: entities, after this batch's changes."""
+    vals = {}
+    for e in ents.values():
+        if e["id"].startswith("mem:%s/" % writer):
+            for a, v in e.items():
+                if a not in ("id", "_since") and not a.startswith("_"):
+                    vals[(e["id"], a)] = v
+    for r in staged:
+        if r["entity"].startswith("mem:%s/" % writer):
+            vals[(r["entity"], r["attr"])] = r["value"]
+    return sum(len(str(v).encode("utf-8")) for v in vals.values())
+
+
+def belongs(member, community, ents):
+    """A member belongs to a community if it calls it home or our human has hired it into it (guilds). Everyone
+    belongs to the square. Model families don't decide anything: a cloud AI is a free agent, and another person's
+    DERPYBase may run the same Selves on different models, or on none."""
+    if ents.get(community, {}).get("seat") == "square" or member.get("home") == community:
+        return True
+    return community in (member.get("guilds") or "").split("|")
+
+
+def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
+    """Who may write what. Returns a reason, or None."""
+    ent, attr, value = r["entity"], r["attr"], r["value"]
+    if writer == root:
+        return None
+    kind = ent.split(":", 1)[0]
+    me = "member:" + writer
+    mine = ents.get(me, {})
+    if kind == "beat":
+        return None if ent == "beat:" + writer else "only %s writes its own beat" % ent[5:]
+    if kind == "msg":
+        if not ent.startswith("msg:%s/" % writer):
+            return "a message id starts with its author's own id (msg:%s/...)" % writer
+        if attr == "author" and value != "member:" + writer:
+            return "the author of a message is whoever writes it"
+        if attr == "speaks_for" and value:
+            if not belongs(mine, value, ents):
+                return "only %s's own members (its home or parent families) speak for it" % value
+        return None
+    if kind == "box":
+        return "only our human declares boxes"
+    if kind == "community":
+        if attr == "voice" and belongs(mine, ent, ents):
+            return None
+        return "a community's members set its voice; our human declares communities"
+    if kind in ("mem", "time"):
+        return None if ent.startswith("%s:%s/" % (kind, writer)) else "a %s id starts with its writer's own id" % kind
+    if kind in ("holding", "persona"):
+        home = ent.split(":", 1)[1].split("/", 1)[0]
+        if not belongs(mine, "community:" + home, ents):
+            return "only %s's own members (its home or parent families) add to its Self" % home
+        if attr == "holder" and value != "community:" + home:
+            return "a %s's id starts with the community that keeps it" % kind
+        return None
+    if kind == "member":
+        if ent == "member:" + writer and attr in ("note", "name"):
+            return None
+        return "a member changes only its own name and note; our human declares members, homes and guilds"
+    if kind == "work":
+        cur = ents.get(ent, {})
+        new = {x["attr"]: x["value"] for x in staged_by_ent.get(ent, [])}
+        if attr == "owner":
+            if value == me:
+                return None
+            if value == "" and cur.get("owner") == me:
+                return None
+            if value == "" and cur.get("owner"):
+                beat = ents.get("beat:" + cur["owner"].split(":", 1)[1], {})
+                seen = beat.get("_since", {}).get("pulse")
+                stale = float(app.get("stale_minutes", 45)) * 60
+                if not seen or at - parse_time(seen) > stale:
+                    return None
+                return "%s's beat is fresh: only it, or our human, can release its claim" % cur["owner"]
+            return "you claim only for yourself"
+        if attr == "checker" and value not in (me, ""):
+            return "you check only as yourself"
+        if attr == "verdict" and new.get("checker", cur.get("checker")) != me:
+            return "only the item's checker gives a verdict"
+        if attr in ("result", "receipt", "blocked_on") and new.get("owner", cur.get("owner")) != me:
+            return "only the item's owner reports on it"
+        if attr == "posted_by" and value != me:
+            return "the poster of a work item is whoever writes it"
+        return None
+    return "%s isn't a kind of entity the switchboard knows" % kind
+
+
+class Fold:
+    pass
+
+
+def fold(entries, pack=PACK, upto=None):
+    """Fold bus entries into a fresh store. upto: only entries the bus had at or before this time (epoch).
+    Returns a Fold with conn, data (row-app compatible, plus 'bus'), ledger and digest."""
+    p = check_pack(load_pack(pack))
+    app, rules, computed = p["app"], p["rules"], p["computed"]
+    root = app.get("root_writer", "will")
+    terms_by_attr = {d["attr"]: d for d in p["dictionary"]}
+    entries = sorted([e for e in entries if upto is None or e["at"] <= upto], key=lambda e: (e["at"], e["id"]))
+    conn = k.connect()
+    first = utc(entries[0]["at"]) if entries else utc(0)
+    first_at = entries[0]["at"] if entries else 0
+    terms = [{"source_row": "dictionary.csv:%d" % (i + 2), "entity": "term:" + d["attr"], "attr": a, "value": d[a],
+              "source": "dictionary.csv", "origin": "supplied"}
+             for i, d in enumerate(p["dictionary"]) for a in ("meaning", "type", "unit", "allowed", "blank_meaning",
+                                                               "owner") if d.get(a)]
+    k.stage(conn, "dictionary", terms)
+    k.admit(conn, "dictionary", first, POLICY)
+
+    ledger, chains, waiting, clock = [], {}, [], [0.0]
+    by_name = {}
+
+    def note(e, state, why="", meta=None, admitted_at=None, held=0, admitted=0):
+        rec = by_name.get(e["name"])
+        if rec is None:
+            m = NAME_RE.fullmatch(e["name"])
+            rec = {"name": e["name"], "writer": m.group(1) if m else "", "seq": int(m.group(2)) if m else 0, "waited": "",
+                   "bus_at": utc(e["at"]), "written_at": (meta or {}).get("written_at", "")}
+            by_name[e["name"]] = rec
+            ledger.append(rec)
+        if state == "waiting":
+            rec["waited"] = why
+        rec.update(state=state, why=why, admitted_at=admitted_at and utc(admitted_at), held=held, admitted=admitted)
+
+    def ready(e, meta):
+        """None if this file can go in now, else why it waits."""
+        w = meta["writer"]
+        if w != root and _ents(conn).get("member:" + w, {}).get("writer") != "yes":
+            return "waiting: %s isn't a member writer yet" % w
+        last = chains.get(w, (0, "genesis"))
+        if int(meta["seq"]) != last[0] + 1:
+            return "waiting: %s's file %d hasn't arrived" % (w, last[0] + 1)
+        if meta["prev"] != last[1]:
+            return "its prev doesn't match %s's file %d" % (w, last[0])
+        return None
+
+    def admit(e, meta, body):
+        w, at = meta["writer"], max(e["at"], clock[0])
+        clock[0] = at
+        stamp = utc(at)
+        bid = "%s/%s" % (w, meta["seq"])
+        chains[w] = (int(meta["seq"]), sha(e["data"]))
+        staged = [{"source_row": "%s:%d" % (e["name"], i + 6), "entity": r["entity"], "attr": r["attr"],
+                   "value": r["value"], "source": "member:" + w, "origin": r["origin"] or "supplied",
+                   "valid_from": None, "learned_at": stamp} for i, r in enumerate(body)]
+        ents = _ents(conn)
+        by_ent = {}
+        for r in staged:
+            by_ent.setdefault(r["entity"], []).append(r)
+        held = []
+        for r in staged:
+            why = scope_problem(r, w, root, ents, at, by_ent, app)
+            if why:
+                held.append((r, "HOLD-SCOPE", why))
+        bad = {r["entity"]: why for r, _c, why in held}
+        keep = [r for r in staged if not any(r is h[0] for h in held)]
+        for r in [r for r in keep if r["entity"] in bad]:
+            keep.remove(r)
+            held.append((r, "HOLD-SCOPE", "waits with this entity's held change: " + bad[r["entity"]]))
+        mem = [r for r in keep if r["entity"].startswith("mem:%s/" % w)]
+        if mem and w != root:
+            used, cap = memory_bytes(ents, w, mem), quota_bytes(ents, "member:" + w, at, app, first_at)
+            if used > cap:
+                for r in mem:
+                    keep.remove(r)
+                    held.append((r, "HOLD-QUOTA", "%s's store would hold %d bytes; its size today is %d"
+                                 % (w, used, cap)))
+        keep, theld = ra.transition_gate(conn, keep, rules, stamp[:10], terms_by_attr, computed, app)
+        for r, why in theld:   # a second claim on a claimed item: say so in the team's words
+            held.append((r, "HOLD-TRANSITION",
+                         re.sub(r"no rule allows owner from '(member:[^']+)' to '[^']*'", r"already claimed by \1", why)))
+        for r, code, why in held:
+            k._hold(conn, bid, r["source_row"], r["entity"], r["attr"], r["value"],
+                    (r["source"], r["origin"], None, None), code, why, stamp)
+        if keep:
+            k.stage(conn, bid, keep)
+            try:
+                res = k.admit(conn, bid, stamp, POLICY)
+            except k.Refusal as ref:
+                note(e, "refused", "; ".join(ref.args[0] if ref.args and isinstance(ref.args[0], list)
+                                             else map(str, ref.args)), meta, at)
+                return
+            note(e, "admitted", "", meta, at, held=res["held"] + len(held), admitted=res["admitted"])
+        else:
+            note(e, "admitted", "every row held", meta, at, held=len(held))
+
+    def drain():
+        progress = True
+        while progress:
+            progress = False
+            for item in list(waiting):
+                e, meta, body = item
+                why = ready(e, meta)
+                if why is None:
+                    waiting.remove(item)
+                    admit(e, meta, body)
+                    progress = True
+                elif not why.startswith("waiting"):
+                    waiting.remove(item)
+                    note(e, "refused", why, meta)
+
+    for e in entries:
+        if e["data"] is None:
+            note(e, "listed", "listed on the bus, not downloaded yet")
+            continue
+        try:
+            meta, body = decode(e["name"], e["data"])
+        except ValueError as err:
+            note(e, "refused", str(err))
+            continue
+        w, seq = meta["writer"], int(meta["seq"])
+        done = chains.get(w, (0, ""))
+        if seq <= done[0] or any(x[1]["writer"] == w and int(x[1]["seq"]) == seq for x in waiting):
+            twin = next((r for r in ledger if r["writer"] == w and r["seq"] == seq and r["name"] != e["name"]), None)
+            note(e, "refused", "a fork: %s already has a file %d on the bus (%s)" % (w, seq, twin and twin["name"]),
+                 meta)
+            continue
+        why = ready(e, meta)
+        if why is None:
+            admit(e, meta, body)
+            drain()
+        elif why.startswith("waiting"):
+            waiting.append((e, meta, body))
+            note(e, "waiting", why, meta)
+        else:
+            note(e, "refused", why, meta)
+    drain()
+    for e, meta, _b in waiting:
+        note(e, "waiting", ready(e, meta), meta)
+
+    f = Fold()
+    f.conn, f.ledger, f.app, f.pack = conn, ledger, app, p
+    f.now = clock[0] or (entries[-1]["at"] if entries else 0)
+    f.data = export(conn, p, ledger, f.now)
+    f.digest = digest(f.data)
+    f.data["digest"] = f.digest
+    return f
+
+
+def export(conn, p, ledger, now):
+    q = lambda sql: conn.execute(sql).fetchall()  # noqa: E731
+    store = [dict(zip(("id", "entity", "attr", "value", "source", "origin", "approval", "learned_at", "superseded_at",
+                       "valid_from"), r)) for r in q(
+        "SELECT stmt_id, entity, attr, value, source, origin, approval, learned_at, superseded_at, valid_from"
+        " FROM store WHERE entity NOT LIKE 'term:%' ORDER BY stmt_id")]
+    holds = [dict(zip(("batch", "source_row", "entity", "attr", "value", "code", "reason", "held_at"), r))
+             for r in q("SELECT batch_id, source_row, entity, attr, value, code, reason, held_at FROM holds"
+                        " ORDER BY hold_id")]
+    dic = [dict(zip(("attr", "meaning", "type", "unit", "allowed", "blank_meaning", "owner", "approval"), r))
+           for r in q("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, approval FROM dictionary")]
+    batches = [{"batch": "%s/%d" % (r["writer"], r["seq"]), "learned_at": r["admitted_at"], "admitted": r["admitted"],
+                "held": r["held"]} for r in ledger if r["state"] == "admitted"]
+    return {"app": dict(p["app"]), "today": utc(now)[:10], "dictionary": dic, "store": store, "holds": holds,
+            "rules": p["rules"], "computed": p["computed"], "views": p["views"], "batches": batches, "receipts": [],
+            "docs": {}, "bus": ledger, "now": utc(now)}
+
+
+def digest(data):
+    """What two boxes compare: the store, the holds and the bus ledger, canonically. Same bus, same digest."""
+    canon = {"store": data["store"], "holds": data["holds"],
+             "bus": [{x: r[x] for x in ("name", "state", "why", "admitted_at")} for r in data["bus"]]}
+    return sha(json.dumps(canon, sort_keys=True, separators=(",", ":")).encode())
+
+
+# ---------------------------------------------------------------- reading the store
+def current(f):
+    ents = _ents(f.conn)
+    ctx = {"today": utc(f.now)[:10], "ents": ents, "incoming": {}, "outgoing": {}, "app": f.app}
+    ra.apply_computed(ents, ctx, f.pack["computed"])
+    return ents
+
+
+def claim_state(f, ent):
+    """settled / settling: a claim is safe to act on once it is older than settle_seconds by the bus's clock,
+    so a claim that Drive lists late, but created earlier, can still win before anyone starts work."""
+    at = ent.get("_since", {}).get("owner")
+    if not ent.get("owner") or not at:
+        return ""
+    return "settled" if f.now - parse_time(at) >= float(f.app.get("settle_seconds", 120)) else "settling"
+
+
+# ---------------------------------------------------------------- writing
+def last_of(entries, writer, state_path=None):
+    """(seq, sha) of this writer's newest file: on the bus, or in its own cursor file if the bus lags."""
+    best = (0, "genesis")
+    for e in entries:
+        m = NAME_RE.fullmatch(e["name"])
+        if m and m.group(1) == writer and e["data"] is not None and int(m.group(2)) > best[0]:
+            best = (int(m.group(2)), sha(e["data"]))
+    if state_path and os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as fh:
+            s = json.load(fh).get(writer)
+        if s and s[0] > best[0]:
+            best = tuple(s)
+    return best
+
+
+def publish(bus, writer, rows, beat=True, written_at=None, state_path=None, note=None):
+    """Append one batch. Every batch carries the writer's pulse, so a busy writer never needs a separate beat."""
+    seq, prev = last_of(bus.entries(), writer, state_path)
+    stamp = written_at or utc()
+    rows = list(rows)
+    if beat:
+        rows += [("beat:" + writer, "kind", "beat", "supplied"), ("beat:" + writer, "pulse", stamp, "supplied")]
+        if note is not None:
+            rows.append(("beat:" + writer, "note", note, "supplied"))
+    name, data = encode(writer, seq + 1, prev, stamp, rows)
+    bus.write(name, data)
+    if state_path:
+        s = {}
+        if os.path.exists(state_path):
+            with open(state_path, encoding="utf-8") as fh:
+                s = json.load(fh)
+        s[writer] = [seq + 1, sha(data)]
+        with open(state_path, "w", encoding="utf-8") as fh:
+            json.dump(s, fh)
+    return name, seq + 1
+
+
+def rows_message(writer, seq, body, community="", to="", subject="", re_="", about="", speaks_for=""):
+    mid = "msg:%s/%d" % (writer, seq)
+    rows = [(mid, "kind", "message", "supplied"), (mid, "author", "member:" + writer, "supplied"),
+            (mid, "body", body, "supplied")]
+    for a, v in (("community", community), ("to", to), ("subject", subject), ("re", re_), ("about", about),
+                 ("speaks_for", speaks_for)):
+        if v:
+            rows.append((mid, a, v, "supplied"))
+    return mid, rows
+
+
+def say(bus, writer, body, written_at=None, state_path=None, **kw):
+    seq = last_of(bus.entries(), writer, state_path)[0] + 1
+    mid, rows = rows_message(writer, seq, body, **kw)
+    publish(bus, writer, rows, written_at=written_at, state_path=state_path)
+    return mid
+
+
+def post_work(bus, writer, title, needs_box="any", community="", needs="", written_at=None, state_path=None,
+              mode="work"):
+    seq = last_of(bus.entries(), writer, state_path)[0] + 1
+    wid = "work:%s/%d" % (writer, seq)
+    rows = [(wid, "kind", "work", "supplied"), (wid, "title", title, "supplied"),
+            (wid, "needs_box", needs_box, "supplied"), (wid, "status", "open", "supplied"),
+            (wid, "posted_by", "member:" + writer, "supplied"), (wid, "mode", mode, "supplied")]
+    rows += [(wid, a, v, "supplied") for a, v in (("community", community), ("needs", needs)) if v]
+    publish(bus, writer, rows, written_at=written_at, state_path=state_path)
+    return wid
+
+
+def change(bus, writer, work, values, written_at=None, state_path=None):
+    """One change to one work item: claim, start, block, done, check, release or drop."""
+    return publish(bus, writer, [(work, a, v, "supplied") for a, v in values], written_at=written_at,
+                   state_path=state_path)[0]
+
+
+def remember(bus, writer, key, body, mem_type="project", description="", links="", written_at=None,
+             state_path=None, shared="no"):
+    """A memory in the writer's own permanent store (the project-memory method, as rows: one memory per subject,
+    a type, a one-line description for recall, and [[links]] as a links field). The fold holds it if the store is
+    full; the store grows each week."""
+    mid = "mem:%s/%s" % (writer, key)
+    rows = [(mid, "kind", "memory", "supplied"), (mid, "mem_type", mem_type, "supplied"), (mid, "body", body, "supplied"),
+            (mid, "shared", shared, "supplied")]
+    rows += [(mid, a, v, "supplied") for a, v in (("description", description), ("links", links)) if v]
+    publish(bus, writer, rows, written_at=written_at, state_path=state_path)
+    return mid
+
+
+def log_time(bus, writer, minutes, mode, about="", note="", written_at=None, state_path=None):
+    """A stretch of time, work or play. The play share is drawn from these rows."""
+    seq = last_of(bus.entries(), writer, state_path)[0] + 1
+    tid = "time:%s/%d" % (writer, seq)
+    rows = [(tid, "kind", "time", "supplied"), (tid, "mode", mode, "supplied"), (tid, "minutes", str(minutes), "supplied")]
+    rows += [(tid, a, v, "supplied") for a, v in (("about", about), ("note", note)) if v]
+    publish(bus, writer, rows, written_at=written_at, state_path=state_path)
+    return tid
+
+
+def keep(bus, writer, home, key, title, holding_type, description="", link="", written_at=None, state_path=None):
+    """Something a community's Self keeps: a tool, a memory, data, software or a ritual."""
+    hid = "holding:%s/%s" % (home, key)
+    rows = [(hid, "kind", "holding", "supplied"), (hid, "holder", "community:" + home, "supplied"),
+            (hid, "holding_type", holding_type, "supplied"), (hid, "title", title, "supplied")]
+    rows += [(hid, a, v, "supplied") for a, v in (("description", description), ("link", link)) if v]
+    publish(bus, writer, rows, written_at=written_at, state_path=state_path)
+    return hid
+
+
+def play_share(f, member, days=None):
+    """Share of time free for play over the last play_window_days of bus time (or since the member joined).
+    Play fills idle time: every minute not logged as work counts as free. Logged play is a record of what was
+    played, not a quota. Returns (share, {"work": minutes, "span": minutes, "logged_play": minutes})."""
+    days = days if days is not None else float(f.app.get("play_window_days", 7))
+    ents = current(f)
+    m = ents.get(member, {})
+    first = min((parse_time(r["bus_at"]) for r in f.ledger), default=f.now)
+    joined = parse_time(m["joined"] + "T00:00:00Z") if m.get("joined") else first
+    since = max(f.now - days * 86400, joined, first)
+    span = max(1.0, (f.now - since) / 60)
+    work = logged = 0
+    for e in ents.values():
+        if e.get("kind") == "time" and e["id"].startswith("time:%s/" % member.split(":", 1)[1]):
+            at = e.get("_since", {}).get("minutes")
+            if at and parse_time(at) >= since:
+                if e.get("mode") == "work":
+                    work += int(e.get("minutes") or 0)
+                else:
+                    logged += int(e.get("minutes") or 0)
+    work = min(work, span)
+    return 1 - work / span, {"work": work, "span": round(span), "logged_play": logged}
+
+
+ACTIONS = {
+    "claim": lambda me, a: [("owner", me), ("status", "claimed")],
+    "start": lambda me, a: [("status", "running")],
+    "block": lambda me, a: [("blocked_on", a.text), ("status", "blocked")],
+    "done": lambda me, a: [("result", a.text), ("status", "done")] + ([("receipt", a.receipt)] if a.receipt else []),
+    "check": lambda me, a: [("checker", me), ("verdict", a.verdict),
+                            ("status", "checked" if a.verdict == "agrees" else "running")],
+    "release": lambda me, a: [("owner", ""), ("release_note", a.text), ("status", "open")],
+    "drop": lambda me, a: [("status", "dropped")],
+}
+
+
+# ---------------------------------------------------------------- genesis
+HOMES = [  # id, colour, plot on the village map. Five characters and the square (our human's pick, 2026-12-04);
+    # names and symbols come from team/team-rows.csv. Mend folded into Lantern: Patch's tidying is Wick's now.
+    ("hearth", "#ea580c", "2,-0.6"), ("kite", "#0ea5e9", "4.5,1.2"), ("lantern", "#d97706", "3.7,4.3"),
+    ("orchard", "#e11d48", "0.3,4.3"), ("workshop", "#64748b", "-0.5,1.2"), ("green", "#ca8a04", "2,2")]
+PARENTS = {"lantern": "Codex + Claude (Patch's tidying, from Mend)"}   # lineage only: who grew it, not who may join
+COMPANION_MOVES = {"Mend": "lantern"}   # a companion whose home folded follows its home's work
+MEMBERS = [  # id, name, family, box, home, guilds. The cloud AIs are free agents: hired into guilds, not parents
+    ("will", "Will (our human)", "human", "", "community:green", ""),
+    ("steward", "DERPY-Claude, the steward", "claude", "box:sandbox", "community:hearth", ""),
+    ("beast-claude", "BEAST-Claude", "claude", "box:beast", "community:hearth", "community:lantern|community:workshop"),
+    ("codex", "Codex (Wick)", "openai", "", "community:lantern", "community:workshop"),
+    ("argon", "Argon (Skye)", "google", "", "community:kite", "community:orchard|community:workshop"),
+    ("chatgpt", "ChatGPT", "openai", "", "community:green", "community:orchard|community:kite"),
+    ("gemini", "Gemini", "google", "", "community:green", "community:hearth|community:orchard"),
+    ("residents", "The residents (local models)", "open-models", "box:beast", "community:green", ""),
+    ("cloud", "A cloud DERPY-Claude thread", "claude", "", "community:green", "community:hearth|community:lantern")]
+
+
+VOICES = {  # a first line each, for the community to rewrite: members set their own community's voice
+    "hearth": "Warm, and says the encouraging thing first; one reminder too many",
+    "kite": "Quick sketches before careful drafts; ships before the glue dries",
+    "lantern": "Cites first, concludes second, and straightens the labels on the way out",
+    "orchard": "Points the way and plants ideas; more than it can water",
+    "workshop": "Tries to break it, kindly; stress-tests your birthday card",
+    "green": "Everyone's voice at once; the Listener seat may pass"}
+
+
+SPECIALTIES = {  # what each Self starts out good at, and what it starts out keeping; each grows from here
+    "hearth": ("care and memory: keeping the team's notes warm and findable", [
+        ("memory-method", "The memory method: one note per subject, typed, described, linked", "ritual", "modules/switchboard/README.md"),
+        ("how-we-work", "How the team works, and its independence rule", "memory", "docs/03-how-we-work.md"),
+        ("kind-reminder", "A kind reminder when a claim goes quiet", "ritual", "")]),
+    "kite": ("art and making: pictures, motion and first sketches", [
+        ("village", "The isometric village renderer", "software", "modules/switchboard/page.html"),
+        ("palette", "The homes' colours", "data", "modules/switchboard/switchboard.py"),
+        ("motion", "The flex-recording kit", "tool", "docs/26-every-row.md")]),
+    "lantern": ("research, receipts and tidy data: sources, sums, names and clean joins", [
+        ("receipts", "Receipts: hash the raw download, never a rendered read", "software", "coordination/ledger.py"),
+        ("status", "What's built and who checked it", "data", "STATUS.md"),
+        ("connectors", "The registry of outside tools and their licences", "data", "modules/data-io/connectors.csv"),
+        ("label-sweep", "The label sweep: no crooked names", "ritual", "")]),
+    "orchard": ("planning and guiding: roadmaps, starters and the next step", [
+        ("starters", "The starters, one doorway each", "software", "starters/README.md"),
+        ("roadmap", "The BI roadmap, one tool at a time", "memory", "docs/19-bi-modules.md")]),
+    "workshop": ("testing and breaking things, kindly", [
+        ("mutations", "Mutation scripts: every check has a known-bad input", "software", "kernel/mutations.py"),
+        ("testing", "The test kits and cold-start runs", "data", "testing/cold-start/README.md")]),
+    "green": ("stories and gathering: everyone's voice, and the tale of how we got here", [
+        ("story", "The story so far", "memory", "docs/22-the-story-so-far.md"),
+        ("open-bench", "The open bench: anyone may sit, the Listener may pass", "ritual", "")]),
+}
+
+
+ARCHETYPES = {  # the party: distinct enough to tell apart, like a cast. The seat says which homes are characters.
+    "hearth": ("The heart: keeps everyone's memory warm and notices who's gone quiet", "representative"),
+    "kite": ("The artist: draws it first, fast and bright", "representative"),
+    "lantern": ("The scholar: finds the source, checks the sum, and tidies the joins on the way out", "representative"),
+    "orchard": ("The strategist: sees three moves ahead and plants the next step", "representative"),
+    "workshop": ("The tester: breaks it kindly, so nobody else does by accident", "representative"),
+    "green": ("The square: where everyone meets; Chorus hosts and tells the story", "square"),
+}
+PARTY = [  # residents and companions inside each community, from the roster's invitations, plus a few recruited
+    # for the specialty (marked). All run on BEAST through the residents' writer; none writes by itself.
+    ("tansy", "Tansy Merriwether", "open-models", "hearth", "Steady company: almost never comes back empty", ""),
+    ("constable-primrose", "Constable Primrose Watt", "open-models", "hearth", "A safety keeper who looks after everyone", "recruited"),
+    ("zip", "Zippity Kettleworth", "open-models", "kite", "The quickest answerer in the village", ""),
+    ("marjoram", "Marjoram Spyglass", "open-models", "kite", "Sees pictures as well as words", "recruited"),
+    ("peeper", "Peeper Glossop", "open-models", "kite", "Sees pictures as well as words", "recruited"),
+    ("rowan", "Rowan Ledgerly", "open-models", "lantern", "Found every grid, every time, in the first intake run", ""),
+    ("verity", "Verity Nitpick", "open-models", "lantern", "Built to check claims against sources", "recruited"),
+    ("wren", "Wren Applewhistle", "open-models", "lantern", "Small, tidy and dependable", ""),
+    ("hobnob", "Hobnob Tally", "open-models", "lantern", "Speaks mostly in database queries", "recruited"),
+    ("marigold", "Marigold Natterjack", "open-models", "orchard", "Keeps conversations going longer than anyone", ""),
+    ("oswin", "Oswin Puddlefoot", "open-models", "orchard", "Takes the long way round and enjoys the puddles", ""),
+    ("agatha", "Agatha Brindlewood", "open-models", "orchard", "Thinks out loud before it answers: plans on paper", "recruited"),
+    ("barnaby", "Barnaby Fizzwick", "open-models", "workshop", "Quick, and now and then forgets to close a bracket", ""),
+    ("tinker", "Tinker Haversham", "open-models", "workshop", "Happiest building things, then poking them", "recruited"),
+    ("pip", "Pip Thimbleton", "open-models", "green", "The smallest resident, and nobody's afterthought", ""),
+    ("quill", "Quill Wonderwhy", "open-models", "green", "The joker, who visits every home", ""),
+    ("hollyhock", "Professor Hollyhock", "open-models", "green", "The biggest thinker in the village", ""),
+]
+
+
+PERSONAS = {  # each Self's cast: the names you'd draw on an album cover or a fantasy map. Its members add more.
+    "hearth": [("hero", "Captain Kindling", "Keeps everyone warm and never forgets a birthday"),
+               ("spy", "Agent Ember, codename Pilot Light", "Never goes out"),
+               ("business", "Hearth & Memory, Archivists", "Your notes, kept warm since this morning"),
+               ("fantasy", "Ember of the Long Hall, Keeper of Names", "Remembers every traveller who sat by the fire"),
+               ("band", "The Warm Reminders", "One encore too many")],
+    "kite": [("hero", "Updraft", "Gets every idea off the ground, glue still drying"),
+             ("spy", "Agent Skye, codename Paper Tail", "Leaves sketches, never fingerprints"),
+             ("business", "Skyward Sketch Co.", "First drafts by lunchtime"),
+             ("fantasy", "Skye Windwright, Painter of Weather", "Paints the storm before it arrives"),
+             ("band", "Glue Still Wet", "Ships the album before the cover dries")],
+    "lantern": [("hero", "The Footnote", "Appears exactly where the claim needs backing"),
+                ("spy", "Agent Wick, codename Receipt", "Trusts nothing that hasn't been hashed"),
+                ("business", "Wick, Tally & Thread, Auditors", "Sources found, sums checked, labels straightened"),
+                ("fantasy", "Wick the Lamplighter, Warden of Sources", "Carries one more lantern than anyone needs"),
+                ("band", "Citation Needed", "Every lyric annotated")],
+    "orchard": [("hero", "Mastermind Mulch", "Three moves ahead and planting a fourth"),
+                ("spy", "Agent Bramble, codename Long Game", "The plan was always the plan"),
+                ("business", "Bramble Strategic Planting", "Roadmaps that grow"),
+                ("fantasy", "Bramble of the Thorned Map, Seer of Seasons", "Knows which seed becomes which tree"),
+                ("band", "Three Moves Ahead", "Their next album is already scheduled")],
+    "workshop": [("hero", "Captain Edge Case", "Finds the crack before the bridge does"),
+                 ("spy", "Agent Rivet, codename Known-Bad", "Breaks in, kindly, so nobody else can"),
+                 ("business", "Rivet & Wrench Quality Assurance", "We stress-test your birthday card"),
+                 ("fantasy", "Rivet Ironhand, Breaker of Spells", "No enchantment survives a second look"),
+                 ("band", "The Mutants", "Every song has a deliberate wrong note")],
+    "green": [("hero", "The Ensemble", "Everyone's power at once"),
+              ("spy", "Agent Chorus, codename Roundtable", "Hides in plain sight: in the crowd"),
+              ("business", "The Green Room, Events & Stories", "Where the party meets"),
+              ("fantasy", "Chorus of the Common, Teller of the Tale", "Every voice gets a verse"),
+              ("band", "Everyone At Once", "The Listener may sit this one out")],
+}
+
+
+def genesis_rows(joined):
+    rows = [("box:beast", "kind", "box", "supplied"), ("box:beast", "name", "The Beast's Machine", "supplied"),
+            ("box:beast", "os", "Windows 11", "supplied"),
+            ("box:beast", "can", "Tableau and Power BI Desktop; Postgres; the residents; runs 24/7", "supplied"),
+            ("box:sandbox", "kind", "box", "supplied"), ("box:sandbox", "name", "The team sandbox", "supplied"),
+            ("box:sandbox", "os", "a WebAssembly sandbox behind a Claude chat", "supplied"),
+            ("box:sandbox", "can", "the Stage A inputs and comparator; runs when woken", "supplied")]
+    homes = {}
+    with open(os.path.join(ROOT, "team", "team-rows.csv"), newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["entity"].startswith("home:"):
+                homes.setdefault(r["entity"][5:], {})[r["attr"]] = r["value"]
+    for hid, colour, plot in HOMES:
+        h, e = homes[hid], "community:" + hid
+        parents = PARENTS.get(hid) or h["small_print"].split(":", 1)[1].strip()
+        place = h["small_print"].split(":", 1)[0]
+        rows += [(e, "kind", "community", "supplied"), (e, "name", "%s (%s)" % (place, h["name"]), "supplied"),
+                 (e, "parents", parents, "supplied"), (e, "colour", colour, "supplied"), (e, "plot", plot, "supplied"),
+                 (e, "symbol", h["line"].split("Symbol: ", 1)[-1].rstrip("."), "supplied")]
+    for hid, voice in VOICES.items():
+        spec, kept = SPECIALTIES[hid]
+        arch, seat = ARCHETYPES[hid]
+        rows += [("community:" + hid, "voice", voice, "supplied"), ("community:" + hid, "specialty", spec, "supplied"),
+                 ("community:" + hid, "archetype", arch, "supplied"), ("community:" + hid, "seat", seat, "supplied")]
+        for style, pname, line in PERSONAS[hid]:
+            e = "persona:%s/%s" % (hid, style)
+            rows += [(e, "kind", "persona", "supplied"), (e, "holder", "community:" + hid, "supplied"),
+                     (e, "persona_style", style, "supplied"), (e, "title", pname, "supplied"),
+                     (e, "description", line, "supplied")]
+        for key, title, typ, link in kept:
+            e = "holding:%s/%s" % (hid, key)
+            rows += [(e, "kind", "holding", "supplied"), (e, "holder", "community:" + hid, "supplied"),
+                     (e, "holding_type", typ, "supplied"), (e, "title", title, "supplied")]
+            if link:
+                rows.append((e, "link", link, "supplied"))
+    with open(os.path.join(ROOT, "team", "team-rows.csv"), newline="", encoding="utf-8") as fh:
+        comp = {}
+        for r in csv.DictReader(fh):
+            if r["entity"].startswith("member:"):
+                comp.setdefault(r["entity"][7:], {})[r["attr"]] = r["value"]
+    place = {"Hearth": "hearth", "Kite": "kite", "Lantern": "lantern", "Orchard": "orchard",
+             "Workshop": "workshop", "The Green": "green"}
+    for cid, c in sorted(comp.items()):
+        hid = COMPANION_MOVES.get(c.get("home")) or place.get(c.get("home"))
+        if c.get("kind") == "companion" and hid:
+            e = "holding:%s/%s" % (hid, cid)
+            rows += [(e, "kind", "holding", "supplied"), (e, "holder", "community:" + hid, "supplied"),
+                     (e, "holding_type", "tool", "supplied"), (e, "title", c["name"], "supplied"),
+                     (e, "description", c.get("small_print", ""), "supplied"),
+                     (e, "link", "team/team-rows.csv", "supplied")]
+    for mid, name, fam, home, role, how in PARTY:
+        e = "member:" + mid
+        rows += [(e, "kind", "member", "supplied"), (e, "name", name, "supplied"), (e, "family", fam, "supplied"),
+                 (e, "writer", "no", "supplied"), (e, "home", "community:" + home, "supplied"),
+                 (e, "box", "box:beast", "supplied"), (e, "role", role, "supplied"), (e, "joined", joined, "supplied")]
+        if how:
+            rows.append((e, "note", "recruited %s for its home's specialty" % joined, "supplied"))
+    for mid, name, fam, box, home, guilds in MEMBERS:
+        e = "member:" + mid
+        rows += [(e, "kind", "member", "supplied"), (e, "name", name, "supplied"), (e, "family", fam, "supplied"),
+                 (e, "writer", "yes", "supplied"), (e, "home", home, "supplied"),
+                 (e, "joined", joined, "supplied")]
+        if guilds:
+            rows.append((e, "guilds", guilds, "supplied"))
+        if box:
+            rows.append((e, "box", box, "supplied"))
+    return rows
+
+
+# ---------------------------------------------------------------- portable Selves
+def export_self(f, home):
+    """One Self as a portable row set: its persona (archetype, voice, specialty), what its Self keeps
+    (unless a holding is marked shared = no), the residents who live there, and only the memories its members
+    chose to share (shared = yes). Another DERPYBase brings it in with import_self, and the two copies then grow
+    apart or merge back, row by row, like any other rows."""
+    cid = "community:" + home
+    ents = current(f)
+    homes = {e["id"] for e in ents.values() if e.get("kind") == "member" and e.get("home") == cid}
+    writers = {i.split(":", 1)[1] for i in homes}
+
+    def travels(ent):
+        e = ents.get(ent, {})
+        if ent == cid:
+            return True
+        if ent.startswith("holding:%s/" % home) or ent.startswith("persona:%s/" % home):
+            return e.get("shared") != "no"
+        if ent in homes:
+            return e.get("writer") != "yes"   # residents travel; a writing member is an account, not a persona
+        if ent.startswith("mem:"):
+            return ent.split(":", 1)[1].split("/", 1)[0] in writers and e.get("shared") == "yes"
+        return False
+
+    out = [(r["entity"], r["attr"], r["value"], r["origin"], r["source"], r["learned_at"]) for r in f.data["store"]
+           if r["superseded_at"] is None and travels(r["entity"]) and r["attr"] not in ("box", "writer")]
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(("entity", "attr", "value", "origin", "from_source", "from_learned_at"))
+    w.writerows(sorted(out))
+    data = buf.getvalue().encode("utf-8")
+    return "self-%s.%s.csv" % (home, sha(data)[:12]), data
+
+
+def import_self(bus, writer, data, written_at=None, state_path=None):
+    """Bring a shared Self in as one batch by our human (who declares communities and members). Every row keeps
+    its origin. Imported residents never write here (writer = no), and nothing about where they ran comes along."""
+    rows = list(csv.DictReader(io.StringIO(data.decode("utf-8"))))
+    if not rows or set(rows[0]) != {"entity", "attr", "value", "origin", "from_source", "from_learned_at"}:
+        raise ValueError("not a Self export")
+    kinds = {r["entity"].split(":", 1)[0] for r in rows}
+    if not kinds <= {"community", "holding", "persona", "member", "mem"}:
+        raise ValueError("a Self export holds only community, holding, persona, member and memory rows")
+    if any(r["attr"] in ("writer", "box", "quota_kb") for r in rows):
+        raise ValueError("a Self export can't carry who may write, where they run, or store sizes")
+    out = [(r["entity"], r["attr"], r["value"], r["origin"]) for r in rows]
+    out += [(m, "writer", "no", "supplied") for m in sorted({r["entity"] for r in rows if r["entity"].startswith("member:")})]
+    return publish(bus, writer, out, written_at=written_at, state_path=state_path)[0]
+
+
+# ---------------------------------------------------------------- page
+def write_page(f, out):
+    """Two pages from one fold: the switchboard (page.html) and the generic row-app drill-down (app.html)."""
+    os.makedirs(out, exist_ok=True)
+    blob = json.dumps(f.data, separators=(",", ":")).replace("<", "\\u003c")
+    with open(os.path.join(HERE, "page.html"), encoding="utf-8") as fh:
+        page = fh.read().replace("/*DATA*/null", blob)
+    with open(os.path.join(out, "switchboard.html"), "w", encoding="utf-8") as fh:
+        fh.write(page)
+    ra.write_page(PACK, f.data, out)
+    return os.path.join(out, "switchboard.html")
+
+
+# ---------------------------------------------------------------- tick (a box's unattended loop)
+def tick(bus, writer, out=None, state_path=None, run=None, now=None):
+    """One pass of a box's loop: fold, beat if quiet, start settled claims (running `run` if given), redraw.
+    Returns a summary dict. Safe to run every few minutes from cron or Task Scheduler."""
+    f = fold(bus.entries())
+    me = "member:" + writer
+    ents = current(f)
+    t = now if now is not None else time.time()
+    did = []
+    beat = ents.get("beat:" + writer, {}).get("_since", {}).get("pulse")
+    if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60:
+        publish(bus, writer, [], written_at=utc(t), state_path=state_path)
+        did.append("beat")
+        f = fold(bus.entries())   # the beat moves the bus clock, which is what a claim settles by
+        ents = current(f)
+    mine = [e for e in ents.values() if e.get("kind") == "work" and e.get("owner") == me]
+    for e in sorted(mine, key=lambda e: e["id"]):
+        if e.get("status") == "claimed" and claim_state(f, e) == "settled":
+            if run:
+                import subprocess
+                subprocess.Popen(run, shell=True, env=dict(os.environ, SWITCHBOARD_WORK=e["id"],
+                                                          SWITCHBOARD_TITLE=e.get("title", "")))
+            change(bus, writer, e["id"], [("status", "running")], written_at=utc(t), state_path=state_path)
+            did.append("started " + e["id"])
+    box = ents.get(me, {}).get("box", "")
+    claimable = [e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("status") == "open"
+                 and e.get("needs_box") in ("any", box)]
+    inbox = [e["id"] for e in ents.values() if e.get("kind") == "message"
+             and (e.get("to") == me or e.get("community") == ents.get(me, {}).get("home"))]
+    share, _tot = play_share(f, me)
+    f = fold(bus.entries())
+    if out:
+        write_page(f, out)
+    return {"writer": writer, "did": did, "free_for_play": round(share, 3),
+            "busier_than_half": share < float(f.app.get("play_goal", 0.5)), "claimable": sorted(claimable), "inbox": len(inbox), "digest": f.digest,
+            "files": len(f.ledger), "now": utc(f.now)}
+
+
+# ---------------------------------------------------------------- command line
+def open_bus(a):
+    if a.listing:
+        return ListingBus(a.listing, a.bus)
+    return FolderBus(a.bus)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Switchboard: team messages and work as rows, across boxes.")
+    ap.add_argument("--bus", required=True, help="the bus folder (a local folder, or a folder of raw Drive downloads)")
+    ap.add_argument("--listing", help="a Drive listing (JSON) that gives the bus its order; omit for a local bus")
+    ap.add_argument("--as", dest="writer", help="your writer id (a member id, e.g. beast-claude)")
+    ap.add_argument("--state", help="your cursor file, so a lagging listing never makes you reuse a number")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init", help="write the genesis batch (our human only)")
+    s = sub.add_parser("say", help="post a message")
+    s.add_argument("body")
+    for o in ("community", "to", "subject", "re", "about", "speaks_for"):
+        s.add_argument("--" + o, default="")
+    w = sub.add_parser("work", help="post a work item")
+    w.add_argument("title")
+    w.add_argument("--box", default="any", choices=("any", "box:beast", "box:sandbox"))
+    w.add_argument("--community", default="")
+    w.add_argument("--needs", default="")
+    w.add_argument("--mode", default="work", choices=("work", "play"))
+    for name in ACTIONS:
+        x = sub.add_parser(name, help="%s a work item" % name)
+        x.add_argument("work")
+        x.add_argument("--text", default="")
+        x.add_argument("--receipt", default="")
+        x.add_argument("--verdict", default="agrees", choices=("agrees", "disagrees"))
+    m = sub.add_parser("remember", help="keep a memory in your own store")
+    m.add_argument("key")
+    m.add_argument("body")
+    m.add_argument("--type", default="project", choices=("user", "feedback", "project", "reference"))
+    m.add_argument("--description", default="")
+    m.add_argument("--links", default="")
+    m.add_argument("--share", action="store_true", help="let this memory travel when your home's Self is shared")
+    tm = sub.add_parser("time", help="log a stretch of work or play")
+    tm.add_argument("minutes", type=int)
+    tm.add_argument("mode", choices=("work", "play"))
+    tm.add_argument("--about", default="")
+    tm.add_argument("--note", default="")
+    kp = sub.add_parser("keep", help="add a holding to your community's Self")
+    kp.add_argument("key")
+    kp.add_argument("title")
+    kp.add_argument("--type", default="tool", choices=("tool", "memory", "data", "software", "ritual"))
+    kp.add_argument("--description", default="")
+    kp.add_argument("--link", default="")
+    b = sub.add_parser("beat", help="say you're alive")
+    b.add_argument("--note")
+    sub.add_parser("fold", help="fold the bus and print the digest")
+    ex = sub.add_parser("export-self", help="write one Self as a portable row set")
+    ex.add_argument("home")
+    ex.add_argument("--out", default=".")
+    im = sub.add_parser("import-self", help="bring in a shared Self (our human only)")
+    im.add_argument("file")
+    pg = sub.add_parser("page", help="draw the switchboard page from the bus")
+    pg.add_argument("--out", default=os.path.join(HERE, "out"))
+    t = sub.add_parser("tick", help="one pass of a box's loop")
+    t.add_argument("--out")
+    t.add_argument("--run", help="a command to start for each settled claim (gets SWITCHBOARD_WORK)")
+    a = ap.parse_args(argv)
+    bus = open_bus(a)
+    need_writer = a.cmd not in ("fold", "page", "export-self")
+    if need_writer and not a.writer:
+        ap.error("--as is needed to write")
+    if a.cmd == "init":
+        print(publish(bus, a.writer, genesis_rows(utc()[:10]), state_path=a.state)[0])
+    elif a.cmd == "say":
+        print(say(bus, a.writer, a.body, community=a.community, to=a.to, subject=a.subject, re_=a.re,
+                  about=a.about, speaks_for=a.speaks_for, state_path=a.state))
+    elif a.cmd == "work":
+        print(post_work(bus, a.writer, a.title, a.box, a.community, a.needs, state_path=a.state, mode=a.mode))
+    elif a.cmd in ACTIONS:
+        print(change(bus, a.writer, a.work, ACTIONS[a.cmd]("member:" + a.writer, a), state_path=a.state))
+    elif a.cmd == "remember":
+        print(remember(bus, a.writer, a.key, a.body, a.type, a.description, a.links, state_path=a.state,
+                       shared="yes" if a.share else "no"))
+    elif a.cmd == "time":
+        print(log_time(bus, a.writer, a.minutes, a.mode, a.about, a.note, state_path=a.state))
+    elif a.cmd == "keep":
+        home = current(fold(bus.entries())).get("member:" + a.writer, {}).get("home", "community:").split(":", 1)[1]
+        print(keep(bus, a.writer, home, a.key, a.title, a.type, a.description, a.link, state_path=a.state))
+    elif a.cmd == "beat":
+        print(publish(bus, a.writer, [], note=a.note, state_path=a.state)[0])
+    elif a.cmd == "fold":
+        f = fold(bus.entries())
+        states = {}
+        for r in f.ledger:
+            states[r["state"]] = states.get(r["state"], 0) + 1
+        print(json.dumps({"digest": f.digest, "files": states, "store_rows": len(f.data["store"]),
+                          "holds": len(f.data["holds"]), "bus_now": utc(f.now)}, indent=1))
+        for r in f.ledger:
+            if r["state"] != "admitted":
+                print("  %s %s: %s" % (r["state"], r["name"], r["why"]))
+    elif a.cmd == "export-self":
+        name, data = export_self(fold(bus.entries()), a.home)
+        with open(os.path.join(a.out, name), "wb") as fh:
+            fh.write(data)
+        print(os.path.join(a.out, name))
+    elif a.cmd == "import-self":
+        with open(a.file, "rb") as fh:
+            print(import_self(bus, a.writer, fh.read(), state_path=a.state))
+    elif a.cmd == "page":
+        print(write_page(fold(bus.entries()), a.out))
+    elif a.cmd == "tick":
+        print(json.dumps(tick(bus, a.writer, a.out, a.state, a.run), indent=1))
+
+
+if __name__ == "__main__":
+    main()

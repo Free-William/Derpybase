@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Build the DERPYBase Studio launch site into _site/ (served by GitHub Pages).
+
+Nothing on the landing page is typed twice:
+  - the Tableau / Power BI / DERPYBase table is read from DViz.NATIVE in semantic-layer/ux/viz/viz.js,
+    the same list Studio's view picker reads;
+  - the evidence figures come from site/evidence.json, which `python3 site/evidence.py` writes by running
+    the suites and recording what they printed, with the commit they ran on.
+The Studio pages themselves are copied as committed (they are rebuilt from the store by their bridges).
+
+Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
+"""
+import html
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UX = os.path.join(ROOT, "semantic-layer", "ux")
+PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
+IMAGES = ["studio-snap.gif", "semantic-cost-heat.png", "semantic-bi-roundtrip.png", "tall-table-tower.gif"]
+GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
+LEVEL_WORD = {"native": "native", "extension": "extension", "drawn": "drawn"}
+
+
+def native():
+    js = ("const D=require(process.argv[1]);"
+          "const lab={};try{for(const m of D.options({dims:[],fields:{},cells:[]},{}))lab[m.id]=m.label}catch(e){}"
+          "console.log(JSON.stringify({N:D.NATIVE,labels:lab}))")
+    out = subprocess.run(["node", "-e", js, os.path.join(UX, "viz", "viz.js")], check=True, capture_output=True, text=True)
+    return json.loads(out.stdout)
+
+
+LABELS = {"table": "Table", "line": "Line", "area": "Area", "bar": "Bars", "combo": "Combo (two axes)", "point": "Scatter and bubble",
+          "heat": "Heatmap", "kpi": "KPI cards", "box": "Box and strip", "hist": "Histogram", "treemap": "Treemap",
+          "waterfall": "Waterfall", "pie": "Donut", "tree": "Tree blocks", "sankey": "Sankey", "graph": "Network",
+          "belief": "Belief over time", "crosstab": "Crosstab (matrix)", "map": "Filled map",
+          "pct_total": "Percent of total", "running": "Running total", "pop": "Change vs previous",
+          "pop_pct": "% change vs previous", "sply": "Same period last year", "ytd": "Year to date",
+          "rolling3": "Rolling 3 periods", "rolling12": "Rolling 12 periods", "rank": "Rank",
+          "ref_avg": "Average line", "ref_median": "Median line", "ref_target": "Target line",
+          "ref_iqr": "Middle-half band", "ghost": "Ghost at a prior cutoff", "nest": "Nested axis",
+          "facet": "Small multiples", "top_n": "Top N with Other", "labels": "Data labels",
+          "replay": "Replay the build", "states": "Result states on every mark",
+          "slicer": "Slicers", "cross_filter": "Click a chart to cross-filter", "param": "Parameters",
+          "hier_drill": "Drill down a hierarchy", "hier_reach": "Hierarchy levels that reach other facts",
+          "suppress": "Small-cell suppression"}
+
+
+def level_cell(level, note):
+    word = LEVEL_WORD.get(level, level)
+    title = f' title="{html.escape(note)}"' if note else ""
+    return f'<td class="lv lv-{html.escape(word)}"{title}>{html.escape(word)}</td>'
+
+
+def native_table(data):
+    N, labs = data["N"], dict(LABELS, **{k: v for k, v in data.get("labels", {}).items() if k not in LABELS})
+    rows = ['<table><thead><tr><th scope="col">What</th><th scope="col">Tableau</th><th scope="col">Power BI</th>'
+            '<th scope="col">Studio</th></tr></thead><tbody>']
+    for g, gname in GROUPS:
+        entries = N.get(g, {})
+        if not entries:
+            continue
+        rows.append(f'<tr class="grp"><td colspan="4">{gname} ({len(entries)})</td></tr>')
+        for k, e in entries.items():
+            note = e.get("note") or {}
+            rows.append(f'<tr><td>{html.escape(labs.get(k, k))}</td>{level_cell(e.get("tableau"), note.get("tableau", ""))}'
+                        f'{level_cell(e.get("powerbi"), note.get("powerbi", ""))}<td class="lv lv-native">yes</td></tr>')
+    rows.append("</tbody></table>")
+    return "\n".join(rows)
+
+
+def evidence_html(ev):
+    figs = "".join(f'<div><b>{html.escape(str(f["value"]))}</b><span>{html.escape(f["label"])}</span></div>' for f in ev["figures"])
+    when = html.escape(f'Measured by running the suites at commit {ev["commit"][:7]} on {ev["date"]}.')
+    return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/blob/master/site/evidence.json">Every suite and its output</a>.</p>'
+
+
+def notyet_html(ev):
+    return '<ul class="plain">' + "".join(f"<li>{html.escape(x)}</li>" for x in ev["not_yet"]) + "</ul>"
+
+
+def hero_html():
+    if os.path.exists(os.path.join(ROOT, "docs", "images", "studio-hero.mp4")):
+        return ('<video src="images/studio-hero.mp4" poster="images/studio-hero.png" autoplay muted loop playsinline '
+                'aria-label="A walk through DERPYBase Studio"></video>'
+                '<img class="still" src="images/studio-hero.png" alt="DERPYBase Studio">')
+    return '<img src="images/semantic-motion-ai-builds.gif" alt="An AI pointer builds a dashboard tile in Studio from a typed request.">'
+
+
+def main(out):
+    src = open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()
+    ev = json.load(open(os.path.join(ROOT, "site", "evidence.json"), encoding="utf-8"))
+    page = (src.replace("<!--NATIVE-->", native_table(native())).replace("<!--EVIDENCE-->", evidence_html(ev))
+            .replace("<!--NOTYET-->", notyet_html(ev)).replace("<!--HERO-->", hero_html()))
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--NOTYET-->", "<!--HERO-->"):
+        assert marker not in page, marker
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    os.makedirs(os.path.join(out, "images"))
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
+    for p in PAGES:
+        shutil.copy(os.path.join(UX, p), os.path.join(out, p))
+    imgs = set(IMAGES) | {"semantic-motion-ai-builds.gif"}
+    for extra in ("studio-hero.mp4", "studio-hero.png", "og-card.png"):
+        if os.path.exists(os.path.join(ROOT, "docs", "images", extra)):
+            imgs.add(extra)
+    for i in sorted(imgs):
+        shutil.copy(os.path.join(ROOT, "docs", "images", i), os.path.join(out, "images", i))
+    open(os.path.join(out, ".nojekyll"), "w").close()
+    print(f"wrote {out}: index.html, {len(PAGES)} pages, {len(imgs)} images")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "_site"))

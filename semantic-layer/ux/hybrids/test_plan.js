@@ -25,10 +25,11 @@ function replay(p, start) {
   const h = byId(p.form);
   for (const s of p.steps) {
     if (s.op === 'form') { if (s.value !== p.form) bad(`form step ${s.value} differs from plan form ${p.form}`); continue; }
-    if (s.op !== 'slot') continue;
-    r = K.set(r, s.path, s.value); if (s.fix) r = K.set(r, s.fix.path, s.fix.value);
-    const f = h.fits && h.fits(r, K); if (f) bad(`${p.form}: step ${s.path}=${J(s.value)} is refused when replayed: ${f.why}`);
-    if (!s.say || /—/.test(s.say)) bad(`${p.form}: step ${s.path} has no plain sentence`);
+    if (s.op !== 'slot' && s.op !== 'slots') continue;
+    if (s.op === 'slots') for (const it of s.items) r = K.set(r, it.path, it.value);
+    else { r = K.set(r, s.path, s.value); r = HPlan.applyList(K, r, HPlan.fixList(s.fix)); }
+    const f = h.fits && h.fits(r, K); if (f) bad(`${p.form}: step ${s.path || 'slots'}=${J(s.value)} is refused when replayed: ${f.why}`);
+    if (!s.say || /—/.test(s.say)) bad(`${p.form}: step ${s.path || 'slots'} has no plain sentence`);
   }
   return r;
 }
@@ -121,7 +122,110 @@ for (const h of H.filter(h => h.slots)) {
 const none = HPlan.plan('purple elephants dancing', H, K);
 if (none.steps[0].op !== 'note') bad('nonsense should only get a note'); else console.log('  ok   nonsense gets a note and changes nothing: ' + none.steps[0].say);
 
-console.log(fail ? `\n${fail} failures` : `\nall planner checks pass (${H.length} entries, ${P.length} paraphrases)`);
+
+// ------------------------------------------------------------------ 5. the review's repros
+console.log('\n5. Follow-ups, form switches, node keys, wrong forms, slot values, build log');
+let nrepro = 0;
+const T = (name, ok, note) => { nrepro++; if (!ok) bad(`${name}${note ? ': ' + note : ''}`); else console.log('  ok   ' + name); };
+const planOn = (ask, form) => HPlan.plan(ask, H, K, form ? {form, recipe: byId(form).recipe} : null);
+const rec = (p, k) => J(K.get(p.recipe, k));
+const fitsOk = p => { const h = byId(p.form); return !(h && h.fits && h.slots && h.fits(p.recipe, K)); };
+const noteSay = p => p.steps.filter(s => s.op === 'note').map(s => s.say).join(' ');
+const MON = K.NM;
+
+// 1. "same but ..." follow-ups
+{ let p = planOn('same but for last year only', 'skye-loom'); T('same but for last year only (loom: window starts 12 months back)', p.form === 'skye-loom' && K.get(p.recipe, 'window.from') === 6, rec(p, 'window.from'));
+  p = planOn('same but for last year only', 'opus-scatter-net'); T('same but for last year only on a form with no window says what it can change', p.form === 'opus-scatter-net' && /pieces are/.test(noteSay(p)) && /try “same but/.test(noteSay(p)), noteSay(p));
+  p = planOn('same but for ER visits', 'ember-er-handoff'); T('same but for ER visits (ER form keeps it)', p.form === 'ember-er-handoff' && rec(p, 'window.after') === '"er"');
+  p = planOn('same but for ER visits', 'opus-scatter-net'); T('same but for ER visits on scatter switches to the ER form', p.form === 'ember-er-handoff', p.form);
+  p = planOn('same but 3 in common', 'opus-scatter-net'); T('same but 3 in common', rec(p, 'links.min') === '3', rec(p, 'links.min'));
+  p = planOn('same but at least 3', 'opus-scatter-net'); T('same but at least 3', rec(p, 'links.min') === '3');
+  p = planOn('same but drawn as dots', 'opus-scatter-net'); T('same but drawn as dots (scatter)', rec(p, 'draw.mark') === '"dot"');
+  p = planOn('same but drawn as dots', 'ember-er-handoff'); T('same but drawn as dots (ER form has a mark piece)', rec(p, 'draw.mark') === '"dot"');
+  p = planOn('same but drawn as dots', 'wick-code-twins'); T('same but drawn as dots on the Codes form (no mark piece) names its pieces', p.form === 'wick-code-twins' && /pieces are/.test(noteSay(p)) && /“same but linked by/.test(noteSay(p)), noteSay(p));
+  p = planOn('same but a dot per patient', 'ember-patient-threads'); T('same but a dot per patient reads as the unit mark', rec(p, 'draw.mark') === '"unit"', rec(p, 'draw.mark'));
+}
+// 2. a leading "now", "instead", "also", "and", "but" names another form
+for (const [ask, notForm] of [['now show me what happens after an ER visit within 30 days', null], ['instead show the handoff timeline', null], ['also remove the top 4 providers', null], ['and show a waterfall of what is lost when the hubs go', null], ['but as bars that open into their providers', null]]) {
+  const p = planOn(ask, 'opus-scatter-net'); T(`"${ask}" leaves scatter`, p.form !== 'opus-scatter-net', p.form);
+}
+{ const p = planOn('now linked by diagnosis', 'opus-scatter-net'); T('"now linked by diagnosis" stays on scatter and changes the link', p.form === 'opus-scatter-net' && rec(p, 'links.via') === '"dx"');
+  const q = planOn('and drawn as dots', 'opus-scatter-net'); T('"and drawn as dots" stays', q.form === 'opus-scatter-net' && rec(q, 'draw.mark') === '"dot"'); }
+// 3. the node key without a verb in front
+const NODE_ASKS = [
+  ['knock out a practice', 'practice'], ['knock out a specialty', 'specialty'], ['take out practices one at a time', 'practice'], ['scatter of specialties', 'specialty'],
+  ['network of practices', 'practice'], ['claims against paid for practices', 'practice'], ['paid against links for each specialty', 'specialty'],
+  ['handoffs between practices', 'practice'], ['a ring of bars for specialties', 'specialty'], ['ER follow up for practices', 'practice']];
+for (const [ask, key] of NODE_ASKS) {
+  const p = planOn(ask), h = byId(p.form), keyPaths = (h.slots || []).filter(sl => sl.options.includes(key) && /^(nodes\.by|links\.to|with\.\d+\.by)$/.test(sl.path)).map(sl => sl.path);
+  T(`"${ask}" -> ${key} on ${p.form}`, keyPaths.some(k => K.get(p.recipe, k) === key) && fitsOk(p), keyPaths.map(k => k + '=' + K.get(p.recipe, k)).join(' '));
+}
+// 4. a key named only as the link key does not move the nodes
+{ let p = planOn('scatter of practices, links by shared providers'); T('scatter of practices, links by shared providers keeps the practices as nodes (the board then refuses providers as the link: a provider is in one practice)', p.form === 'opus-scatter-net' && rec(p, 'nodes.by') === '"practice"' && fitsOk(p), rec(p, 'nodes.by') + ' ' + rec(p, 'links.via'));
+  p = planOn('scatter of practices, links by shared diagnoses'); T('scatter of practices, links by shared diagnoses', rec(p, 'nodes.by') === '"practice"' && rec(p, 'links.via') === '"dx"', rec(p, 'nodes.by') + ' ' + rec(p, 'links.via'));
+  p = planOn('scatter of practices, links by shared providers'); T('the default key named only as the link key leaves the nodes alone', rec(planOn('doctors linked by shared providers'), 'nodes.by') !== '"practice"'); }
+// 5. wrong form for plausible asks
+{ let p = planOn('handoffs after January 2025'); T('handoffs after January 2025 -> the loom, with a window', p.form === 'skye-loom' && K.get(p.recipe, 'window.from') >= 6, p.form + ' ' + rec(p, 'window.from'));
+  p = planOn('bars by practice into providers linked by shared diagnoses'); T('bars by practice into providers linked by shared diagnoses -> bars open', p.form === 'opus-bars-open' && rec(p, 'with.0.by') === '"practice"' && rec(p, 'links.via') === '"dx"', p.form + ' ' + rec(p, 'with.0.by'));
+  p = planOn('who sees patients after they leave the hospital'); T('after they leave the hospital -> inpatient', p.form === 'ember-er-handoff' && rec(p, 'window.after') === '"inpatient"', p.form + ' ' + rec(p, 'window.after'));
+  for (const w of ['after a discharge', 'after being admitted']) { p = planOn('who do patients see next ' + w); T(`"${w}" -> inpatient`, p.form === 'ember-er-handoff' && rec(p, 'window.after') === '"inpatient"', rec(p, 'window.after')); }
+  p = planOn('bars of paid by specialty that open into providers, last 6 months'); T('last 6 months -> window.from = NM - 6', K.get(p.recipe, 'window.from') === 12, rec(p, 'window.from') + ' (NM=' + MON + ')');
+  p = planOn('bars of paid by specialty that open into providers, last 3 months'); T('last 3 months -> nearest option (12)', K.get(p.recipe, 'window.from') === 12, rec(p, 'window.from'));
+  p = planOn('bars of paid by specialty that open into providers, last year'); T('last year -> the last 12 months', K.get(p.recipe, 'window.from') === 6, rec(p, 'window.from'));
+  p = planOn('who do patients see next after an ER visit, within a month'); T('within a month -> 30 days', rec(p, 'window.days') === '30', rec(p, 'window.days'));
+}
+// 6. every slot value is reachable by typing
+{ let p = planOn('remove the providers with the most patients first'); T('remove the providers with the most patients first -> remove.by patients', p.form === 'bramble-hub-fragility' && rec(p, 'remove.by') === '"patients"', p.form + ' ' + rec(p, 'remove.by'));
+  p = planOn('take out 8 providers by patients'); T('take out 8 providers by patients -> patients, 8', p.form === 'bramble-hub-fragility' && rec(p, 'remove.by') === '"patients"' && rec(p, 'remove.upto') === '8', p.form + ' ' + rec(p, 'remove.by') + ' ' + rec(p, 'remove.upto'));
+  p = planOn('who do ER patients see next, by practice'); T('who do ER patients see next, by practice -> links.to practice', p.form === 'ember-er-handoff' && rec(p, 'links.to') === '"practice"', p.form + ' ' + rec(p, 'links.to'));
+}
+let reach = 0, reachTotal = 0;
+for (const h of H.filter(h => h.slots && h.slots.length)) for (const s of h.slots) for (const o of s.options) {
+  const cur = K.get(h.recipe, s.path); if (J(o) === J(cur)) continue;
+  reachTotal++;
+  const tail = HPlan.askFor(s, o, K), ask = 'same but ' + tail, p = HPlan.plan(ask, H, K, {form: h.id, recipe: h.recipe});
+  const accepted = !h.fits || !h.fits(K.set(h.recipe, s.path, o), K);
+  const ok = p.form === h.id && fitsOk(p) && (accepted ? J(K.get(p.recipe, s.path)) === J(o) : p.steps.some(x => /won’t fit/.test(x.say)));
+  if (ok) reach++; else bad(`${h.id} ${s.path}=${J(o)}: “${ask}” gave ${p.form} ${s.path}=${J(K.get(p.recipe, s.path))}`);
+}
+T(`every slot option is reachable from its own words (${reach} of ${reachTotal})`, reach === reachTotal);
+// ...and also as a fresh ask on its form (no "same but"): the form's own prompt plus the words
+let reachFresh = 0, freshTotal = 0;
+for (const h of H.filter(h => h.slots && h.slots.length)) for (const s of h.slots) for (const o of s.options) {
+  if (J(o) === J(K.get(h.recipe, s.path))) continue;
+  if (!(h.fits ? !h.fits(K.set(h.recipe, s.path, o), K) : true)) continue;
+  freshTotal++;
+  const ask = h.prompt.replace(/[.?]$/, '') + ', ' + HPlan.askFor(s, o, K), p = HPlan.plan(ask, H, K);
+  if (p.form === h.id && J(K.get(p.recipe, s.path)) === J(o)) reachFresh++; 
+}
+console.log(`  info ${reachFresh} of ${freshTotal} options also read from the form's own prompt plus those words`);
+// 7. the build log
+{ const BAD = [/ is (an|a) .*, because you said/, /Stray spellings is/, /Keep [A-Z]/, /as this view starts\.?$/];
+  let lines = 0, dupe = 0;
+  const asks = [['doctors linked by shared patients', null], ['scatter of practices, links by shared providers', null], ['who do patients see next after an ER visit', null], ['same but nodes are practices', 'opus-scatter-net'], ...H.map(h => [h.prompt, null])];
+  for (const [ask, f] of asks) {
+    const p = planOn(ask, f), say = p.steps.map(s => s.say);
+    for (const t of say) { lines++; for (const re of BAD) if (re.test(t) && !/^The rest stays/.test(t)) bad(`log grammar: “${t}” (${ask})`); }
+    if (say.filter(t => /as this view starts/.test(t)).length > 1) { dupe++; bad(`"as this view starts" repeats in the log for “${ask}”`); }
+    if (say.some(t => /^Starting from is|\bis is\b/.test(t))) bad('broken sentence in ' + ask);
+  }
+  T(`the build log reads right and says the defaults once (${lines} lines over ${asks.length} asks)`, true);
+  const p = planOn('doctors linked by shared patients'); T('all-default plan has one combined line for the rest', p.steps.filter(s => s.op === 'slots').length === 1 && /^The rest stays as this view starts: /.test(p.steps.find(s => s.op === 'slots').say));
+}
+// both fix forms: {path, value} and {set: [...]} are read the same way
+{ const h = byId('opus-scatter-net'), one = HPlan.fixList({path: 'a.b', value: 1}), many = HPlan.fixList({set: [{path: 'a.b', value: 1}, {path: 'c', value: 2}], label: 'x'});
+  T('fixList reads {path, value} and {set: [...]}', one.length === 1 && many.length === 2 && HPlan.fixList(null).length === 0);
+  // The entries emit {set: [...]} only for refusals that need two pieces. To drive that path through the planner end to end, wrap one entry's fits()
+  // so its "at least 5 payers" refusal asks for two pieces at once (min -> 1 and linked by -> patients), and plan an ask that hits it.
+  const bo = byId('opus-bars-open');
+  const wrapped = {...bo, fits(r, K2) { const f = bo.fits(r, K2); return f && f.fix && f.fix.path === 'links.min' ? {why: f.why, label: 'Fewer in common, linked by patients', fix: {set: [{path: 'links.min', value: 1}, {path: 'links.via', value: 'member'}]}} : f; }};
+  const H2 = H.map(h => h === bo ? wrapped : h), ask = 'bars by specialty that open into providers linked by shared payers, at least 5';
+  const p = HPlan.plan(ask, H2, K), fx = p.steps.filter(x => x.fix && HPlan.fixList(x.fix).length), A = bo.recipe;
+  let r = JSON.parse(J(A)); for (const st of p.steps) { if (st.op === 'slot') { r = K.set(r, st.path, st.value); r = HPlan.applyList(K, r, HPlan.fixList(st.fix)); } else if (st.op === 'slots') for (const it of st.items) r = K.set(r, it.path, it.value); }
+  T(`a multi-piece refusal is applied by the planner (min 5 payers -> ${fx.map(x => J(x.fix)).join(' ')}), and the steps replay to its recipe`, p.form === bo.id && fx.length === 1 && !bo.fits(p.recipe, K) === true && J(r) === J(p.recipe) && rec(p, 'links.via') === '"member"', noteSay(p) + ' ' + J(p.recipe));
+}
+
+console.log(fail ? `\n${fail} failures` : `\nall planner checks pass (${H.length} entries, ${P.length} paraphrases, ${nrepro} repro and reachability checks)`);
 process.exit(fail ? 1 : 0);
 
 function table(head, rows) {

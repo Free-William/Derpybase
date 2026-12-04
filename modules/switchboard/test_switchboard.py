@@ -1,0 +1,517 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for the switchboard. Run from anywhere: python modules/switchboard/test_switchboard.py
+The page checks need node and Playwright; a page that won't run is a failure, never a skip."""
+import json
+import os
+import random
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import switchboard as sb  # noqa: E402
+import demo  # noqa: E402
+
+T0 = sb.parse_time("2026-12-04T03:00:00Z")
+
+
+class Clock:
+    def __init__(self, t=T0):
+        self.t = t
+
+    def __call__(self):
+        return self.t
+
+    def at(self, minutes):
+        self.t = T0 + minutes * 60
+        return sb.utc(self.t)
+
+
+def new_bus(genesis=True):
+    d = tempfile.mkdtemp(prefix="sb-test-")
+    c = Clock()
+    bus = sb.FolderBus(d, clock=c)
+    if genesis:
+        sb.publish(bus, "will", sb.genesis_rows("2026-12-04"), written_at=c.at(0))
+    return bus, c
+
+
+def holds(f, code=None):
+    return [h for h in f.data["holds"] if code is None or h["code"] == code]
+
+
+def state(f, ent):
+    return sb.current(f).get(ent, {})
+
+
+def ledger(f, name):
+    return next(r for r in f.ledger if r["name"] == name)
+
+
+class Files(unittest.TestCase):
+    def test_round_trip(self):
+        name, data = sb.encode("codex", 3, "genesis", "2026-12-04T03:00:00Z", [("msg:codex/3", "body", "hi, \"you\"", "supplied")])
+        meta, rows = sb.decode(name, data)
+        self.assertEqual(meta["seq"], "3")
+        self.assertEqual(rows[0]["value"], 'hi, "you"')
+        self.assertTrue(name.startswith("codex.000003.") and name.endswith(".csv"))
+
+    def test_an_edited_file_no_longer_matches_its_name(self):
+        name, data = sb.encode("codex", 1, "genesis", "x", [("beat:codex", "pulse", "x", "supplied")])
+        with self.assertRaisesRegex(ValueError, "changed after it was written"):
+            sb.decode(name, data.replace(b"pulse", b"pulsE"))
+
+    def test_bad_names_and_ids(self):
+        with self.assertRaises(ValueError):
+            sb.decode("codex-1.csv", b"x")
+        with self.assertRaises(ValueError):
+            sb.encode("Codex!", 1, "genesis", "x", [])
+        name, data = sb.encode("codex", 1, "genesis", "x", [("a", "b", "c", "supplied")])
+        with self.assertRaisesRegex(ValueError, "don't match its name"):
+            sb.decode(name.replace("codex.", "argon."), data)
+
+    def test_listing_times_parse_in_every_shape(self):
+        for s in ("2026-12-04T03:00:00.123Z", "2026-12-04T03:00:00Z", "2026-12-04T04:00:00+01:00", "2026-12-04T03:00Z"):
+            self.assertAlmostEqual(sb.parse_time(s), T0, delta=0.2)
+
+
+class Chain(unittest.TestCase):
+    def test_a_late_file_waits_and_then_goes_in_order(self):
+        bus, c = new_bus()
+        seq, prev = sb.last_of(bus.entries(), "codex")
+        n1, d1 = sb.encode("codex", 1, prev, c.at(1), [("msg:codex/1", "kind", "message", "supplied"),
+                                                       ("msg:codex/1", "author", "member:codex", "supplied"),
+                                                       ("msg:codex/1", "body", "first", "supplied")])
+        n2, d2 = sb.encode("codex", 2, sb.sha(d1), c.at(2), [("msg:codex/1", "body", "second", "supplied")])
+        c.at(3)
+        bus.write(n2, d2)
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, n2)["state"], "waiting")
+        self.assertNotIn("msg:codex/1", sb.current(f))
+        c.at(4)
+        bus.write(n1, d1)
+        f = sb.fold(bus.entries())
+        self.assertEqual([ledger(f, n)["state"] for n in (n1, n2)], ["admitted", "admitted"])
+        self.assertIn("hasn't arrived", ledger(f, n2)["waited"])
+        self.assertEqual(state(f, "msg:codex/1")["body"], "second")   # applied in the writer's order, not the bus's
+
+    def test_a_fork_is_refused_and_the_first_stands(self):
+        bus, c = new_bus()
+        prev = sb.last_of(bus.entries(), "codex")[1]
+        a = sb.encode("codex", 1, prev, c.at(1), [("beat:codex", "pulse", "a", "supplied"), ("beat:codex", "kind", "beat", "supplied")])
+        b = sb.encode("codex", 1, prev, c.at(2), [("beat:codex", "pulse", "b", "supplied"), ("beat:codex", "kind", "beat", "supplied")])
+        bus.write(*a)
+        c.at(2)
+        bus.write(*b)
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, a[0])["state"], "admitted")
+        self.assertIn("fork", ledger(f, b[0])["why"])
+        self.assertEqual(state(f, "beat:codex")["pulse"], "a")
+
+    def test_a_wrong_prev_is_refused(self):
+        bus, c = new_bus()
+        n, d = sb.encode("codex", 1, "f" * 64, c.at(1), [("beat:codex", "kind", "beat", "supplied")])
+        bus.write(n, d)
+        self.assertIn("prev doesn't match", ledger(sb.fold(bus.entries()), n)["why"])
+
+    def test_a_stranger_waits_until_our_human_adds_it(self):
+        bus, c = new_bus()
+        c.at(1)
+        n = sb.publish(bus, "pip", [], written_at=c.at(1))[0]
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, n)["state"], "waiting")
+        self.assertIn("isn't a member writer", ledger(f, n)["why"])
+        c.at(2)
+        sb.publish(bus, "will", [("member:pip", "kind", "member", "supplied"), ("member:pip", "writer", "yes", "supplied"),
+                                 ("member:pip", "family", "open-models", "supplied")], written_at=c.at(2))
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, n)["state"], "admitted")
+
+    def test_a_refused_batch_still_advances_its_writer(self):
+        bus, c = new_bus()
+        bad = sb.log_time(bus, "codex", 30, "work", written_at=c.at(1))
+        # break the type by hand: minutes must be an integer, so the kernel refuses the whole batch
+        seq, prev = sb.last_of(bus.entries(), "codex")
+        n, d = sb.encode("codex", seq + 1, prev, c.at(2), [("time:codex/9", "kind", "time", "supplied"),
+                                                            ("time:codex/9", "minutes", "lots", "supplied")])
+        c.at(2)
+        bus.write(n, d)
+        c.at(3)
+        after = sb.say(bus, "codex", "still here", community="community:lantern", written_at=c.at(3))
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, n)["state"], "refused")
+        self.assertIn(after, sb.current(f))
+        self.assertIn(bad, sb.current(f))
+
+
+class Work(unittest.TestCase):
+    def setUp(self):
+        self.bus, self.c = new_bus()
+        self.any = sb.post_work(self.bus, "will", "Review something", "any", "community:lantern", written_at=self.c.at(1))
+        self.beast = sb.post_work(self.bus, "will", "Run on BEAST", "box:beast", written_at=self.c.at(2))
+
+    def claim(self, who, w, m):
+        return sb.change(self.bus, who, w, sb.ACTIONS["claim"]("member:" + who, None), written_at=self.c.at(m))
+
+    def test_the_first_claim_on_the_bus_wins(self):
+        self.claim("codex", self.any, 3)
+        self.claim("cloud", self.any, 3.2)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["owner"], "member:codex")
+        h = [x for x in holds(f, "HOLD-TRANSITION") if x["attr"] == "owner"]
+        self.assertEqual(len(h), 1)
+        self.assertEqual(h[0]["reason"], "already claimed by member:codex")
+
+    def test_a_box_bound_item_refuses_another_box(self):
+        self.claim("steward", self.beast, 3)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.beast)["status"], "open")
+        self.assertTrue(any("box doesn't match" in h["reason"] for h in holds(f)))
+        self.claim("beast-claude", self.beast, 4)
+        self.assertEqual(state(sb.fold(self.bus.entries()), self.beast)["owner"], "member:beast-claude")
+
+    def test_you_claim_only_for_yourself(self):
+        sb.change(self.bus, "codex", self.any, [("owner", "member:argon"), ("status", "claimed")], written_at=self.c.at(3))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["status"], "open")
+        self.assertTrue(any(h["reason"] == "you claim only for yourself" for h in holds(f, "HOLD-SCOPE")))
+
+    def test_done_needs_a_result_and_a_check_needs_someone_else(self):
+        self.claim("codex", self.any, 3)
+        sb.change(self.bus, "codex", self.any, [("status", "done")], written_at=self.c.at(4))
+        self.assertEqual(state(sb.fold(self.bus.entries()), self.any)["status"], "claimed")
+        sb.change(self.bus, "codex", self.any, [("result", "fine"), ("status", "done")], written_at=self.c.at(5))
+        sb.change(self.bus, "codex", self.any, [("checker", "member:codex"), ("verdict", "agrees"), ("status", "checked")],
+                  written_at=self.c.at(6))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["status"], "done")
+        sb.change(self.bus, "argon", self.any, sb.ACTIONS["check"]("member:argon", demo.Args(verdict="agrees")),
+                  written_at=self.c.at(7))
+        f = sb.fold(self.bus.entries())
+        e = state(f, self.any)
+        self.assertEqual((e["status"], e["checker"], e["cross_family"]), ("checked", "member:argon", "yes"))
+
+    def test_only_the_owner_reports_and_only_the_checker_gives_a_verdict(self):
+        self.claim("codex", self.any, 3)
+        sb.change(self.bus, "argon", self.any, [("result", "mine now"), ("status", "done")], written_at=self.c.at(4))
+        sb.change(self.bus, "argon", self.any, [("verdict", "agrees")], written_at=self.c.at(5))
+        f = sb.fold(self.bus.entries())
+        self.assertNotIn("result", state(f, self.any))
+        reasons = {h["reason"] for h in holds(f, "HOLD-SCOPE")}
+        self.assertIn("only the item's owner reports on it", reasons)
+        self.assertIn("only the item's checker gives a verdict", reasons)
+
+    def test_release_needs_the_owner_our_human_or_a_stale_beat(self):
+        self.claim("residents", self.any, 3)
+        rel = sb.ACTIONS["release"]("member:argon", demo.Args("quiet"))
+        sb.change(self.bus, "argon", self.any, rel, written_at=self.c.at(30))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["owner"], "member:residents")
+        self.assertTrue(any("beat is fresh" in h["reason"] for h in holds(f)))
+        sb.change(self.bus, "argon", self.any, rel, written_at=self.c.at(3 + 46))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["status"], "open")
+        self.assertEqual(state(f, self.any)["owner"], "")
+        self.claim("cloud", self.any, 50)
+        self.assertEqual(state(sb.fold(self.bus.entries()), self.any)["owner"], "member:cloud")
+        sb.change(self.bus, "cloud", self.any, sb.ACTIONS["release"]("member:cloud", demo.Args("done for now")),
+                  written_at=self.c.at(51))
+        self.assertEqual(state(sb.fold(self.bus.entries()), self.any)["status"], "open")
+
+    def test_a_claim_settles_by_the_bus_clock(self):
+        self.claim("codex", self.any, 3)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(6))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
+
+
+class Voices(unittest.TestCase):
+    def test_only_a_community_s_own_members_speak_for_it(self):
+        bus, c = new_bus()
+        ok = sb.say(bus, "codex", "Workshop here", community="community:green", speaks_for="community:workshop", written_at=c.at(1))
+        no = sb.say(bus, "codex", "Kite here", community="community:green", speaks_for="community:kite", written_at=c.at(2))
+        anyone = sb.say(bus, "argon", "Green here", community="community:green", speaks_for="community:green", written_at=c.at(3))
+        f = sb.fold(bus.entries())
+        ents = sb.current(f)
+        self.assertIn(ok, ents)
+        self.assertIn(anyone, ents)
+        self.assertNotIn(no, ents)
+
+    def test_messages_and_beats_stay_in_their_writer_s_namespace(self):
+        bus, c = new_bus()
+        sb.publish(bus, "codex", [("msg:argon/1", "kind", "message", "supplied"), ("msg:argon/1", "body", "fake", "supplied")],
+                   written_at=c.at(1))
+        sb.publish(bus, "codex", [("beat:argon", "pulse", "x", "supplied")], beat=False, written_at=c.at(2))
+        sb.publish(bus, "codex", [("member:codex", "writer", "no", "supplied"), ("member:argon", "home", "community:mend", "supplied")],
+                   written_at=c.at(3))
+        f = sb.fold(bus.entries())
+        ents = sb.current(f)
+        self.assertNotIn("msg:argon/1", ents)
+        self.assertNotIn("beat:argon", ents)
+        self.assertEqual(ents["member:codex"]["writer"], "yes")
+        self.assertEqual(ents["member:argon"]["home"], "community:kite")
+        self.assertGreaterEqual(len(holds(f, "HOLD-SCOPE")), 4)
+
+    def test_a_self_grows_only_from_its_own_members(self):
+        bus, c = new_bus()
+        a = sb.keep(bus, "codex", "workshop", "m", "Mutation scripts", "software", written_at=c.at(1))   # a parent family
+        b = sb.keep(bus, "codex", "kite", "x", "Borrowed", "data", written_at=c.at(2))
+        v = sb.publish(bus, "argon", [("community:kite", "voice", "Fast and sky blue", "supplied")], written_at=c.at(3))
+        f = sb.fold(bus.entries())
+        ents = sb.current(f)
+        self.assertIn(a, ents)
+        self.assertNotIn(b, ents)
+        self.assertEqual(ents["community:kite"]["voice"], "Fast and sky blue")
+        self.assertTrue(v)
+
+    def test_members_grow_their_own_cast(self):
+        bus, c = new_bus()
+        sb.publish(bus, "argon", [("persona:kite/pirate", "kind", "persona", "supplied"),
+                                  ("persona:kite/pirate", "holder", "community:kite", "supplied"),
+                                  ("persona:kite/pirate", "persona_style", "fantasy", "supplied"),
+                                  ("persona:kite/pirate", "title", "Captain Skyhook", "supplied")], written_at=c.at(1))
+        sb.publish(bus, "codex", [("persona:kite/fake", "kind", "persona", "supplied"),
+                                  ("persona:kite/fake", "title", "Not Kite", "supplied")], written_at=c.at(2))
+        ents = sb.current(sb.fold(bus.entries()))
+        self.assertEqual(ents["persona:kite/pirate"]["title"], "Captain Skyhook")
+        self.assertNotIn("persona:kite/fake", ents)
+        sb.publish(bus, "codex", [("holding:lantern/sly", "kind", "holding", "supplied"),
+                                  ("holding:lantern/sly", "holder", "community:kite", "supplied"),
+                                  ("holding:lantern/sly", "title", "Planted in Kite", "supplied")], written_at=c.at(3))
+        self.assertNotIn("holding:lantern/sly", sb.current(sb.fold(bus.entries())))
+
+    def test_genesis_brings_the_homes_their_casts_and_companions(self):
+        bus, _c = new_bus()
+        ents = sb.current(sb.fold(bus.entries()))
+        homes = [e for e in ents.values() if e.get("kind") == "community"]
+        self.assertEqual(len(homes), 6)   # five characters and the square
+        self.assertEqual(sorted(h["seat"] for h in homes), ["representative"] * 5 + ["square"])
+        self.assertTrue(all(h.get("plot") and h.get("voice") and h.get("parents") for h in homes))
+        tools = [e for e in ents.values() if e.get("kind") == "holding" and e.get("holding_type") == "tool"
+                 and e.get("link") == "team/team-rows.csv"]
+        self.assertEqual(len(tools), 7)   # every companion has a home; Mend's Knotwise moved to Lantern
+        self.assertEqual(ents["holding:lantern/knotwise"]["holder"], "community:lantern")
+        self.assertTrue(all(h.get("specialty") for h in homes))
+        personas = [e for e in ents.values() if e.get("kind") == "persona"]
+        self.assertEqual(len(personas), 6 * 5)   # each Self's cast: hero, spy, business, fantasy, band
+        for e in ents.values():   # every starter holding that names a file names one that exists
+            if e.get("kind") == "holding" and e.get("link"):
+                self.assertTrue(os.path.exists(os.path.join(sb.ROOT, e["link"])), e["link"])
+        self.assertEqual(ents["holding:lantern/tally"]["title"], "Tally Burrowmint")
+
+
+class SharedSelves(unittest.TestCase):
+    def test_a_self_travels_to_another_derpybase_and_back(self):
+        a, ca = new_bus()
+        sb.keep(a, "argon", "kite", "chess", "Kite's chess openings", "memory", written_at=ca.at(1))
+        name, data = sb.export_self(sb.fold(a.entries()), "kite")
+        self.assertTrue(name.startswith("self-kite."))
+        b, cb = new_bus()
+        sb.import_self(b, "will", data, written_at=cb.at(5))
+        kite_b = {k: v for k, v in sb.current(sb.fold(b.entries())).items() if k.startswith("holding:kite/")}
+        self.assertIn("holding:kite/chess", kite_b)
+        self.assertIn("persona:kite/spy", sb.current(sb.fold(b.entries())))
+        kite_a = {k: v for k, v in sb.current(sb.fold(a.entries())).items() if k.startswith("holding:kite/")}
+        self.assertEqual(set(kite_a), set(kite_b))
+        with self.assertRaises(ValueError):
+            sb.import_self(b, "will", b"entity,attr,value,origin,from_source,from_learned_at\nmember:x,writer,yes,supplied,a,b\n")
+        sb.import_self(b, "codex", data, written_at=cb.at(6))   # only our human brings a Self in
+        self.assertTrue(any(h["entity"].startswith("community:kite") for h in holds(sb.fold(b.entries()), "HOLD-SCOPE")))
+
+
+    def test_only_chosen_memories_travel_and_residents_never_write_where_they_land(self):
+        a, ca = new_bus()
+        sb.remember(a, "argon", "open", "Kite sketches in pairs", shared="yes", written_at=ca.at(1))
+        sb.remember(a, "argon", "private", "Our human's phone number is not a sketch", written_at=ca.at(2))
+        name, data = sb.export_self(sb.fold(a.entries()), "kite")
+        text = data.decode()
+        self.assertIn("mem:argon/open", text)
+        self.assertNotIn("mem:argon/private", text)
+        self.assertIn("member:zip", text)            # residents travel
+        self.assertFalse([l for l in text.splitlines() if l.startswith("member:argon,")])   # an account, not a persona
+        self.assertNotIn(",writer,", text)
+        b, cb = new_bus(genesis=False)
+        sb.publish(b, "will", [("member:will", "kind", "member", "supplied")], written_at=cb.at(0))
+        sb.import_self(b, "will", data, written_at=cb.at(1))
+        ents = sb.current(sb.fold(b.entries()))
+        self.assertEqual(ents["member:zip"]["writer"], "no")
+        with self.assertRaises(ValueError):
+            sb.import_self(b, "will", data.replace(b"member:zip,family", b"member:zip,writer"))
+        with self.assertRaises(ValueError):   # a Self can't smuggle in work, boxes or beats
+            sb.import_self(b, "will", data + b"work:x/1,status,open,supplied,member:will,2026-12-04T03:00:00Z\n")
+
+
+class Stores(unittest.TestCase):
+    def test_a_full_store_holds_and_grows_each_day(self):
+        bus, c = new_bus()
+        self.assertEqual(sb.quota_bytes({}, "member:x", T0, sb.load_pack()["app"], T0), 10 * 1024 * 1024)
+        self.assertEqual(sb.quota_bytes({}, "member:x", T0 + 400 * 86400, sb.load_pack()["app"], T0), 100 * 1024 * 1024)
+        sb.publish(bus, "will", [("member:steward", "quota_kb", "64", "supplied")], written_at=c.at(0.5))   # a small one, to test
+        sb.remember(bus, "steward", "small", "a" * 1000, written_at=c.at(1))
+        big = sb.remember(bus, "steward", "big", "b" * 200000, written_at=c.at(2))
+        f = sb.fold(bus.entries())
+        self.assertNotIn(big, sb.current(f))
+        self.assertTrue(holds(f, "HOLD-QUOTA"))
+        self.assertIn("mem:steward/small", sb.current(f))
+        c.at(60 * 24 + 1)   # a day on, the store has grown by a 365th of 90 MB
+        sb.remember(bus, "steward", "big", "b" * 200000, written_at=c.at(60 * 24 + 1))
+        self.assertIn(big, sb.current(sb.fold(bus.entries())))
+
+    def test_memories_are_typed_and_choose_whether_they_travel(self):
+        bus, c = new_bus()
+        m = sb.remember(bus, "steward", "big", "b" * 7000, "reference", "the long one", "mem:steward/x", written_at=c.at(2))
+        f = sb.fold(bus.entries())
+        e = sb.current(f)[m]
+        self.assertEqual((e["mem_type"], e["links"], e["shared"]), ("reference", "mem:steward/x", "no"))
+        sb.remember(bus, "steward", "odd", "x", "gossip", written_at=c.at(3))
+        self.assertNotIn("mem:steward/odd", {k for k, v in sb.current(sb.fold(bus.entries())).items() if v.get("mem_type")})
+
+    def test_play_fills_idle_time(self):
+        bus, c = new_bus()
+        sb.log_time(bus, "beast-claude", 90, "work", written_at=c.at(100))
+        sb.log_time(bus, "beast-claude", 20, "play", written_at=c.at(110))
+        sb.publish(bus, "argon", [], written_at=c.at(200))
+        share, tot = sb.play_share(sb.fold(bus.entries()), "member:beast-claude")
+        self.assertEqual(tot["span"], 200)
+        self.assertAlmostEqual(share, 1 - 90 / 200)
+        self.assertEqual(tot["logged_play"], 20)
+
+
+class Convergence(unittest.TestCase):
+    """The point of it all: any box that folds the same bus gets the same store."""
+
+    def test_racing_writers_in_two_processes_converge(self):
+        bus, c = new_bus()
+        w = [sb.post_work(bus, "will", "item %d" % i, "any", written_at=c.at(1 + i)) for i in range(6)]
+        script = ("import sys,random;sys.path.insert(0,%r);import switchboard as sb\n"
+                  "bus=sb.FolderBus(sys.argv[1]);me=sys.argv[2];r=random.Random(me)\n"
+                  "for i in range(12):\n"
+                  "  wid=sys.argv[3+r.randrange(6)]\n"
+                  "  sb.change(bus,me,wid,[('owner','member:'+me),('status','claimed')]) if i%%3==0 else "
+                  "sb.say(bus,me,'note %%d'%%i,community='community:green')\n") % HERE
+        procs = [subprocess.Popen([sys.executable, "-c", script, bus.path, who] + w)
+                 for who in ("codex", "argon", "cloud", "beast-claude")]
+        for p in procs:
+            self.assertEqual(p.wait(), 0)
+        entries = bus.entries()
+        f1 = sb.fold(entries)
+        shuffled = entries[:]
+        random.Random(7).shuffle(shuffled)
+        f2 = sb.fold(shuffled)
+        self.assertEqual(f1.digest, f2.digest)
+        self.assertEqual(sum(1 for r in f1.ledger if r["state"] != "admitted"), 0)
+        ents = sb.current(f1)
+        for wid in w:   # each claimed item has exactly one owner, and every other claim on it is held
+            e = ents[wid]
+            if e.get("owner"):
+                self.assertEqual(e["status"], "claimed")
+
+    def test_a_drive_listing_folds_to_the_same_store_as_the_folder(self):
+        d = tempfile.mkdtemp(prefix="sb-demo-")
+        bus = demo.night(d)
+        f1 = sb.fold(bus.entries())
+        listing = [{"name": e["name"], "id": "drive-%s" % e["id"],
+                    "createdTime": sb.utc(e["at"]).replace("Z", ".%03dZ" % (int(e["id"]) % 1000))}
+                   for e in bus.entries()]
+        rclone = [{"Name": x["name"], "ID": x["id"], "Metadata": {"btime": x["createdTime"]}} for x in listing]
+        for i, lst in enumerate((listing, rclone)):
+            p = os.path.join(d, "listing-%d.json" % i)
+            with open(p, "w") as fh:
+                json.dump(lst, fh)
+            f2 = sb.fold(sb.ListingBus(p, d).entries())
+            self.assertEqual(f1.data["store"], f2.data["store"])
+            self.assertEqual(f1.data["holds"], f2.data["holds"])
+
+    def test_a_lagging_box_catches_up_to_the_same_digest(self):
+        bus, c = new_bus()
+        for i in range(10):
+            sb.say(bus, ["codex", "argon"][i % 2], "m%d" % i, community="community:green", written_at=c.at(1 + i))
+        entries = bus.entries()
+        behind = sb.fold(entries[:-3])
+        caught = sb.fold(entries)
+        self.assertNotEqual(behind.digest, caught.digest)
+        self.assertEqual(sb.fold(list(reversed(entries))).digest, caught.digest)
+        self.assertEqual(sb.fold(entries, upto=entries[-4]["at"]).digest, behind.digest)
+
+    def test_a_listed_but_not_downloaded_file_is_a_gap(self):
+        d = tempfile.mkdtemp(prefix="sb-")
+        bus, c = new_bus()
+        sb.say(bus, "codex", "one", community="community:green", written_at=c.at(1))
+        sb.say(bus, "codex", "two", community="community:green", written_at=c.at(2))
+        es = bus.entries()
+        for e in es[:-2] + es[-1:]:
+            shutil.copy(os.path.join(bus.path, e["name"]), d)
+        p = os.path.join(d, "l.json")
+        with open(p, "w") as fh:
+            json.dump([{"name": e["name"], "id": e["id"], "createdTime": sb.utc(e["at"])} for e in es], fh)
+        f = sb.fold(sb.ListingBus(p, d).entries())
+        self.assertEqual([r["state"] for r in f.ledger[-2:]], ["listed", "waiting"])
+
+
+class Loop(unittest.TestCase):
+    def test_tick_beats_when_quiet_and_starts_only_settled_claims(self):
+        bus, c = new_bus()
+        w = sb.post_work(bus, "will", "Run it", "box:beast", written_at=c.at(1))
+        sb.change(bus, "beast-claude", w, sb.ACTIONS["claim"]("member:beast-claude", None), written_at=c.at(2))
+        r = sb.tick(bus, "beast-claude", now=c.t + 30)
+        self.assertEqual(r["did"], [])
+        self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "claimed")
+        c.at(20)
+        r = sb.tick(bus, "beast-claude", now=c.t)
+        self.assertIn("beat", r["did"])
+        self.assertIn("started " + w, r["did"])
+        self.assertEqual(state(sb.fold(bus.entries()), w)["status"], "running")
+
+
+class Demo(unittest.TestCase):
+    def test_the_demo_night_is_the_same_every_time(self):
+        f1 = sb.fold(demo.night(tempfile.mkdtemp()).entries())
+        f2 = sb.fold(demo.night(tempfile.mkdtemp()).entries())
+        self.assertEqual(f1.digest, f2.digest)
+        codes = {h["code"] for h in f1.data["holds"]}
+        self.assertEqual(codes, {"HOLD-SCOPE", "HOLD-TRANSITION"})
+        states = [r["state"] for r in f1.ledger]
+        self.assertEqual(states.count("refused"), 1)
+        self.assertTrue(any(r["waited"] for r in f1.ledger))
+
+    def test_the_page_draws_without_errors(self):
+        out = tempfile.mkdtemp(prefix="sb-page-")
+        f = sb.fold(demo.night(tempfile.mkdtemp()).entries())
+        page = sb.write_page(f, out)
+        js = r"""
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
+await p.goto('file://'+process.argv[1]);
+const r=await p.evaluate(()=>({homes:document.querySelectorAll('#gang .home').length,said:document.querySelectorAll('#gang .home:not(.quiet)').length,
+ cards:document.querySelectorAll('#board .w').length,selves:document.querySelectorAll('#selves .self').length,
+ people:document.querySelectorAll('#village svg g[data-writer]').length,residents:document.querySelectorAll('#village svg g[data-resident]').length,dots:document.querySelectorAll('#bus circle').length,
+ holds:document.querySelectorAll('#holds .h').length}));
+const s=document=>0;await p.evaluate(()=>{const s=document.getElementById('t');s.value=0;s.oninput()});
+const early=await p.evaluate(()=>document.querySelectorAll('#board .w').length);
+await p.goto('file://'+process.argv[2]);
+const app=await p.evaluate(()=>document.body.innerText.length);
+console.log(JSON.stringify({r,early,app,errs}));await b.close()})();"""
+        res = subprocess.run(["node", "-e", js, page, os.path.join(out, "app.html")], capture_output=True, text=True,
+                             cwd=tempfile.gettempdir())
+        self.assertEqual(res.returncode, 0, res.stderr)
+        got = json.loads(res.stdout.strip().splitlines()[-1])
+        self.assertEqual(got["errs"], [])
+        self.assertEqual(got["r"]["homes"], 6)
+        self.assertEqual(got["r"]["said"], 6)
+        self.assertEqual(got["r"]["cards"], 5)
+        self.assertEqual(got["r"]["selves"], 6)
+        self.assertEqual(got["r"]["people"], 9)   # the writing members; residents are drawn smaller
+        self.assertEqual(got["r"]["residents"], 17)
+        self.assertEqual(got["r"]["dots"], 63)   # every admitted file is a dot; the refused one is a cross
+        self.assertEqual(got["early"], 0)   # at the first moment on the clock there's no work yet
+        self.assertGreater(got["app"], 200)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

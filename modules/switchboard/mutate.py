@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Deliberate breaks: each must fail test_switchboard. Run: python mutate.py"""
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+S = "switchboard.py"
+M = [
+    # the file's own checks
+    (S, 'if sha(data)[:12] != m.group(3):', 'if False:'),
+    (S, 'if set(meta) != set(META) or meta["writer"] != m.group(1) or meta["seq"] != str(int(m.group(2))):', 'if set(meta) != set(META):'),
+    (S, '        if meta["prev"] != last[1]:', '        if False:'),
+    (S, '        if int(meta["seq"]) != last[0] + 1:', '        if int(meta["seq"]) > last[0] + 1 and False:'),
+    (S, '        if seq <= done[0] or any(', '        if False and any('),
+    (S, 'entries = sorted([e for e in entries if upto is None or e["at"] <= upto], key=lambda e: (e["at"], e["id"]))',
+     'entries = sorted([e for e in entries if upto is None or e["at"] <= upto], key=lambda e: e["name"])'),
+    (S, '    w, at = meta["writer"], max(e["at"], clock[0])', '    w, at = meta["writer"], e["at"]'),
+    # the writer gate
+    (S, 'if w != root and _ents(conn).get("member:" + w, {}).get("writer") != "yes":', 'if False:'),
+    # scope
+    (S, '        return None if ent == "beat:" + writer else', '        return None if True else'),
+    (S, '        if not ent.startswith("msg:%s/" % writer):', '        if False:'),
+    (S, '            if value == "" and cur.get("owner") == me:\n                return None', '            if value == "":\n                return None'),
+    (S, '                if not seen or at - parse_time(seen) > stale:', '                if True:'),
+    (S, '            return "you claim only for yourself"', '            return None'),
+    (S, '        if attr == "verdict" and new.get("checker", cur.get("checker")) != me:', '        if False:'),
+    (S, '        if attr in ("result", "receipt", "blocked_on") and new.get("owner", cur.get("owner")) != me:', '        if False:'),
+    (S, '            if not belongs(mine, value, ents):', '            if False:'),
+    (S, '        if not belongs(mine, "community:" + home, ents):', '        if False:'),
+    (S, '    return community in (member.get("guilds") or "").split("|")', '    return True'),
+    (S, '        if ent == "member:" + writer and attr in ("note", "name"):', '        if ent == "member:" + writer:'),
+    (S, '        return "a member changes only its own name and note; our human declares members, homes and guilds"', '        return None'),
+    (S, '        for r in [r for r in keep if r["entity"] in bad]:', '        for r in []:'),
+    (S, '    if kind in ("holding", "persona"):', '    if kind == "holding":'),
+    (S, '        if attr == "holder" and value != "community:" + home:', '        if False:'),
+    # quota and play
+    (S, '            if used > cap:', '            if False:'),
+    (S, '    days = min(365.0, max(0.0, (at - joined) / 86400))', '    days = 0.0'),
+    (S, 'csv.field_size_limit(2 ** 31 - 1)', 'pass'),
+    (S, '        if ent in homes:\n            return e.get("writer") != "yes"', '        if ent in homes:\n            return True'),
+    (S, '            return ent.split(":", 1)[1].split("/", 1)[0] in writers and e.get("shared") == "yes"', '            return ent.split(":", 1)[1].split("/", 1)[0] in writers'),
+    (S, '    if any(r["attr"] in ("writer", "box", "quota_kb") for r in rows):', '    if False:'),
+    (S, '                if e.get("mode") == "work":', '                if True:'),
+    # claims and the loop
+    (S, '    return "settled" if f.now - parse_time(at) >= float(f.app.get("settle_seconds", 120)) else "settling"', '    return "settled"'),
+    (S, '        if e.get("status") == "claimed" and claim_state(f, e) == "settled":', '        if e.get("status") == "claimed":'),
+    (S, '    if not beat or t - parse_time(beat) >= float(f.app.get("beat_minutes", 15)) * 60:', '    if False:'),
+    # listings and exports
+    (S, '            data = open(p, "rb").read() if os.path.exists(p) else None', '            data = open(p, "rb").read() if os.path.exists(p) else b""'),
+    (S, '    if not kinds <= {"community", "holding", "persona", "member", "mem"}:', '    if False:'),
+    (S, '        if ent.startswith("holding:%s/" % home) or ent.startswith("persona:%s/" % home):\n            return e.get("shared") != "no"', '        if False:\n            return False'),
+    # the rules
+    ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
+    ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),
+    ("pack/rules.csv", ",guard\n", ",\n"),
+    ("pack/rules.csv", "status,claimed,done,result != ''", "status,claimed,done,"),
+]
+def suite():
+    return subprocess.run([sys.executable, "-W", "ignore", "-m", "unittest", "test_switchboard"], capture_output=True,
+                          text=True, cwd=HERE, timeout=600)
+
+
+base = suite()
+if base.returncode != 0:   # a mutation only counts as caught against a suite that passes unmutated
+    sys.exit("the unmutated suite fails, so no mutation can be judged:\n" + base.stderr[-2000:])
+caught = 0
+for f, old, new in M:
+    p = os.path.join(HERE, f)
+    src = open(p, encoding="utf-8").read()
+    assert src.count(old) == 1, (f, old)
+    shutil.copy(p, p + ".bak")
+    open(p, "w", encoding="utf-8").write(src.replace(old, new))
+    try:
+        r = suite()
+    finally:
+        shutil.move(p + ".bak", p)
+    ok = r.returncode != 0
+    caught += ok
+    print("CAUGHT " if ok else "MISSED ", f, old[:80].replace("\n", " "))
+print("%d of %d mutations caught" % (caught, len(M)))
+sys.exit(0 if caught == len(M) else 1)

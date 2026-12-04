@@ -10,6 +10,15 @@ const fs = require('fs'), path = require('path'), os = require('os'), {spawnSync
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const src = fs.readFileSync(PAGE, 'utf8'), core = fs.readFileSync(path.join(__dirname, 'core.js'), 'utf8');
 const M = [
+  ["a visit's paid goes to its first claim's payer", "for (const [p, paid] of Object.entries(v.pp)){", "for (const [p, paid] of [[v.payer, v.paid]]){"],
+  ['each card has its own bar scale', "h = c && c.paid > 0 ? Math.max(3, ih * c.paid / max) : 0", "h = c && c.paid > 0 ? Math.max(3, ih * c.paid / Math.max(...PAYERS.map(q => b[q] ? b[q].paid : 1))) : 0"],
+  ['bars are not scaled at all', "const max = glyphMax(ctx);\n  return L.nodes", "const max = 1;\n  return L.nodes"],
+  ['a chart is allowed inside a Sankey node', "if (id === 'g_payer' && (m0 === 'sankey' || m0 === 'alluvial')) return {ok: false", "if (false) return {ok: false"],
+  ['a snap that leaves a hybrid without its host keeps it', "if (ev.type === 'snap' || ev.type === 'fix'){ const was", "if (false){ const was"],
+  ['the strip drops members with one visit', "return `<g class=\"fl-srow${cls}\"", "if (vs.length < 2) return ''; return `<g class=\"fl-srow${cls}\""],
+  ['a strip row is not a member pick', "strip.addEventListener('click', e => { const r = e.target.closest('[data-cfd]'); if (r) FL.pick(", "strip.addEventListener('click', e => { const r = null; if (r) FL.pick("],
+  ['the strip ignores node picks', "else if (/^care_/.test(F.attr)) vals.forEach(v => FL.memberSet(F.attr, v).forEach(k => out.add(k)));", "else if (/^care_/.test(F.attr)) return null;"],
+  ['the strip date line stands still', "el.querySelector('.fl-asof').textContent = lab; stripCursor();", "el.querySelector('.fl-asof').textContent = lab;"],
   ['void claims become visits', "if (r.status === 'void'){ out.dropped.void++; continue; }", 'if (false){}'],
   ['every claim is its own visit', 'if (last && last.node === c.n)', 'if (false && last && last.node === c.n)'],
   ['a hidden node joins the visits either side of it', "if (c.n === null){ cut = vs.length > 0; continue; }", 'if (c.n === null){ continue; }'],

@@ -28,6 +28,27 @@ The flow reads the settled claim chains Studio already has (`factRows('claim_eve
 - A dot sits where its member was last seen. The store records claims, not where people are between them. A dot travels to its next node over the 6 days before that claim (never more than half the gap).
 - 111 of the 152 members never leave their first node. "Only members who moved" leaves them out and says so.
 
+## Hybrids: a second chart on the same rows
+
+The **drawn with** rail takes one hybrid piece. Each draws a second chart from the same visits, so the two can't disagree:
+
+| Piece | Fits | Draws |
+|---|---|---|
+| **Paid by payer** | map, bubbles, network | each node as a card holding a bar chart of paid by payer at that node. Every card uses one scale, so bars compare across cards. Each card prints its tallest bar, and the legend gives the tallest bar anywhere. |
+| **Journey strip** | dots | one row per member under the canvas, movers first. Each visit is a bar on the calendar in its node's colour. A dashed line follows the dots' clock. |
+
+![The two hybrids: a chart inside a Sankey node is refused and the fix draws a network of charts, then the dots get a journey strip](../../../docs/images/flow-hybrids.gif)
+
+- A card is still the node. You can drag it, drop it on another node to merge, or pick it. A payer bar in the linked charts redraws every card from exactly those members' claims.
+- A visit whose claims carry more than one payer gives each payer its own claims' paid (`FlowCore.breakdown`). The bars add up to the node's paid.
+- A strip row is a member pick, the same `flow_member` term as a dot. Hovering a row enlarges its dot, and hovering a dot highlights its row. A node or band pick lights the rows of exactly the members it means.
+- Refusals come with fixes:
+  - a chart inside a Sankey or alluvial node: a Sankey or alluvial node is a bar as tall as its flow, so the fixes offer a network or bubbles of charts;
+  - charts inside dots, which crowd the node: the fix offers the strip;
+  - a strip with no members: the fix snaps in Member and Service date.
+- A board change that leaves a hybrid without a mode it fits takes the hybrid off and says so in the note. That covers snapping on a weight and a mode button alike.
+- A pinned flow keeps its hybrid. A pinned card tile gets its own payer legend, and a pinned strip scrolls inside the tile.
+
 ## Nodes are rows a person edits
 
 The node map is one row per source value (`source_field, source_value, node, x, y, hidden`). You can download it as CSV from the node rows panel. Two starting sets ship: **Care setting** (from Bill kind; ED and ED-PROF are one node, and so on) and **Specialty group** (from the billing provider's specialty). Both are just rows.
@@ -66,6 +87,8 @@ These are the `DViz.NATIVE` `flow_*` entries. The comparison table and the targe
 | Alluvial | add-on (multi-level Sankey extension, steps prepared first) | add-on (AppSource custom visual) |
 | Dots | drawn (the Pages shelf steps marks through time, but marks don't travel along links) | drawn (the play axis animates a scatter, but points don't travel along links) |
 | Editing nodes on the chart | drawn (groups merge values in the data pane, not by dragging on the chart) | drawn (groups live in the field list) |
+| Nodes as charts (hybrid) | drawn (Viz in Tooltip shows a chart on hover, not inside a mark) | drawn (no visual draws a chart inside each node) |
+| Journey strip (hybrid) | built in as a Gantt bar chart; linking rows to travelling dots is drawn | add-on (Gantt custom visual); linking rows to dots is drawn |
 
 With the target set to Tableau native or Power BI native, each mode button shows its level, and the note says what the tool would need.
 
@@ -75,7 +98,7 @@ With the target set to Tableau native or Power BI native, each mode button shows
 
 ## Tests
 
-- `node test_core.js`: 54 checks on the real draft store, in node, each with a known-bad case. They cover:
+- `node test_core.js`: 63 checks on the real draft store, in node, each with a known-bad case. They cover:
   - void claims;
   - runs folding into visits;
   - weights summing across nodes and links;
@@ -83,8 +106,9 @@ With the target set to Tableau native or Power BI native, each mode button shows
   - the mode table and the recipes;
   - merge, split, move and hide, including no invented moves across a hidden node;
   - care-order ties;
-  - where a member is on a given day.
-- `node test_flow.js`: 64 checks in Chromium on the built page. They cover:
+  - where a member is on a given day;
+  - the hybrids: payer bars equal the store's paid for each node and payer, the strip order, and which modes each hybrid fits.
+- `node test_flow.js`: 82 checks in Chromium on the built page. They cover:
   - every mode;
   - bands equal to the core's moves, and returns flowing into exactly their "back to" copies;
   - band widths proportional to the weight;
@@ -95,9 +119,10 @@ With the target set to Tableau native or Power BI native, each mode button shows
   - refusals and their fixes;
   - dots against the claim rows;
   - the keyboard, Esc, the Power BI target and the Specialty nodes;
+  - the hybrids: refusals and fixes, card bars summing to node paid on one scale, a payer pick redrawing the cards, pinned charts, hybrids coming off with a note, strip rows and bars equal to members and visits, strip picks both ways, the date line;
   - fixes from the reviews: alluvial step picks, undo dropping a stale pick, Esc from anywhere, the pinned cutoff, no leftover shapes after fast switches, and paused dots going idle.
 - `node mutations.js`: breaks one rule at a time in a copy of the page (or of `core.js`) and checks that a test fails. All 29 are caught.
-- `record/record_flows.js` records `docs/images/flows.gif` (`./encode.sh flows 960 12 160`).
+- `record/record_flows.js` records `docs/images/flows.gif` (`./encode.sh flows 960 12 160`). `record/record_hybrids.js` records `docs/images/flow-hybrids.gif` (`./encode.sh hybrids 960 12 160`, then copy `out/hybrids.gif`).
 
 ## Reviews
 
@@ -125,6 +150,19 @@ Three fresh-context Claude reviews ran on 2026-12-04: a code review (Sonnet), a 
 - Pin didn't link to the dashboard.
 - The note pushed the canvas down.
 - The mode buttons changed width.
+
+**Review of the hybrids** (Sonnet, fresh context) found no wrong numbers and 12 visual or UX problems, all fixed:
+- unreadable small bars, now with printed values, a 3 px minimum and larger cards;
+- a 3 px strip dominated by people who never moved, now 6 px rows with movers first and a labelled block for those who stayed;
+- no year on the strip axis;
+- a hybrid dropping silently on a mode switch;
+- pinned tiles with no legend, crowded cards and a tall strip;
+- "A Alluvial";
+- a bubbles fix that drew a map;
+- card size unexplained in bubbles;
+- `data-paid` in cents, now named `data-paid-cents`;
+- a stale hover after a redraw;
+- the strip header length.
 
 **Still open:**
 - Dots are picked by mouse only (a roving keyboard focus over 152 dots is not built).

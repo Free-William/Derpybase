@@ -274,6 +274,8 @@
       flow_alluvial: N('extension', 'extension', ['rows'], {tableau: 'a multi-level Sankey viz extension, with the steps built in a calculated table first', powerbi: 'AppSource multi-level Sankey or alluvial custom visual'}),
       flow_dots: N('drawn', 'drawn', ['row_level'], {tableau: 'the Pages shelf steps marks through time, but marks do not travel along links or keep seats', powerbi: 'the play axis animates a scatter chart, but points do not travel along links'}),
       flow_nodes: N('drawn', 'drawn', ['rows'], {tableau: 'groups can merge values, but not by dragging one node onto another on the chart', powerbi: 'groups can merge values in the field list, not on the chart'}),
+      flow_hy_payer: N('drawn', 'drawn', ['rows'], {tableau: 'Viz in Tooltip shows a chart on hover, but a chart cannot be drawn inside a mark on the canvas', powerbi: 'no visual draws a chart inside each node of a network or map'}),
+      flow_hy_strip: N('native', 'extension', ['row_level'], {tableau: 'the strip alone is a Gantt bar chart; linking its rows to travelling dots is drawn', powerbi: 'a Gantt-style strip needs an AppSource custom visual; linking it to travelling dots is drawn'}),
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };

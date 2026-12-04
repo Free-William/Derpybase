@@ -29,7 +29,7 @@ class Rows(unittest.TestCase):
 
     def test_in_review_rows_say_so_on_both_pages(self):
         for r in (r for r in ROWS if g.pr_of(r)):
-            self.assertIn(f'in review, PR {g.pr_of(r)}', g.readme_block(ROWS))
+            self.assertIn(f'{r["area"]}, preview', g.readme_block(ROWS))
             self.assertIn(f'**In review, [PR {g.pr_of(r)}]', PAGE)
         # known-bad: the same row marked on master gets no note
         r = copy.deepcopy(next(r for r in ROWS if g.pr_of(r))); r['status'] = 'on master'

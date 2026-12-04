@@ -68,10 +68,14 @@ def native_table(data):
         rows.append(f'<tr class="grp"><td colspan="3">{gname} ({len(entries)})</td></tr>')
         for k, e in entries.items():
             note = e.get("note") or {}
-            rows.append(f'<tr><td>{html.escape(labs.get(k, k))}</td>{level_cell(e.get("tableau"), note.get("tableau", ""))}'
+            same = ' class="same"' if e.get("tableau") == e.get("powerbi") == "native" else ""
+            rows.append(f'<tr{same}><td>{html.escape(labs.get(k, k))}</td>{level_cell(e.get("tableau"), note.get("tableau", ""))}'
                         f'{level_cell(e.get("powerbi"), note.get("powerbi", ""))}</tr>')
     rows.append("</tbody></table>")
-    return "\n".join(rows)
+    total = sum(len(N.get(g, {})) for g, _ in GROUPS)
+    same = sum(1 for g, _ in GROUPS for e in N.get(g, {}).values() if e.get("tableau") == e.get("powerbi") == "native")
+    rows.insert(0, f'<p class="cap" style="margin:10px 12px">Showing the {total - same} where Tableau or Power BI needs help; {same} more are built into both.</p>')
+    return "\n".join(rows), total
 
 
 def evidence_html(ev):
@@ -104,7 +108,7 @@ def main(out):
     if stale(ev) and "--allow-stale" not in sys.argv:
         sys.exit(f"site/evidence.json was measured at {ev['commit'][:7]}, and semantic-layer/ or kernel/ changed since "
                  "(or that commit isn't in this checkout): re-run python3 site/evidence.py")
-    page = (src.replace("<!--NATIVE-->", native_table(native())).replace("<!--EVIDENCE-->", evidence_html(ev))
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev))
             .replace("<!--NOTYET-->", notyet_html(ev)).replace("<!--HERO-->", hero_html()))
     for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--NOTYET-->", "<!--HERO-->"):
         assert marker not in page, marker

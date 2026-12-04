@@ -1,0 +1,112 @@
+"""Build the hybrids gallery: one self-contained HTML page with every entry live.
+
+python3 build.py [out.html]   (default: gallery.html beside this file)
+Inlines rows.json, kit.js and entries/*.js. Each entry renders in its own card; an entry that
+throws shows its error in its card and the rest still draw."""
+import html, json, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+CSS = r"""
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f2,#121216);--panel:light-dark(#ffffff,#1b1b22);--ink:light-dark(#1c1c21,#ececf1);--ink2:light-dark(#45454d,#b9b9c4);--muted:light-dark(#76767f,#8f8f9a);
+--line:light-dark(#e4e2dc,#2d2d37);--line2:light-dark(#efede8,#24242c);--accent:light-dark(#4b3fd1,#9a92ff);--accent-soft:light-dark(#eeecff,#27244a);
+--held:light-dark(#b4372b,#ff7d6e);--held-soft:light-dark(#fbe9e7,#3a1f1c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+a{color:var(--accent)}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px max(16px,3vw);background:#16161c;color:#f2f2f5}
+header.top small{color:#a8a8b8;font-size:13px}
+header.top .tag{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:12px;padding:2px 8px;border-radius:4px;margin-left:auto}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw) 40px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 40px;align-items:end;margin:28px 0 18px}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{font-size:16px;color:var(--ink2);margin:0;max-width:72ch}
+.index{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.index a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;text-decoration:none;color:var(--ink)}
+.index a:hover{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:12px}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:20px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.by{font-size:13px;color:var(--muted)}
+.by b{color:var(--ink2);font-weight:600}
+.finding{margin:0;font-size:15px;color:var(--ink)}
+.draw{position:relative;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.prompt{font-size:14px;color:var(--ink2);margin:0}
+.prompt q{color:var(--ink);font-style:italic}
+details{font-size:13px;color:var(--ink2)}
+details summary{cursor:pointer;color:var(--muted)}
+pre{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--line2);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:6px 0 0;color:var(--ink)}
+.needs{display:flex;flex-wrap:wrap;gap:4px}
+.needs span{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px}
+.err{color:var(--held);font:12px ui-monospace,monospace;padding:12px;white-space:pre-wrap}
+svg text{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}
+.hk-tip{position:fixed;pointer-events:none;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:280px;display:none;color:var(--ink2)}
+.hk-tip b{display:block;font-size:14px;color:var(--ink)}
+.foot{color:var(--muted);font-size:13px;margin-top:24px}
+"""
+
+BOOT = r"""
+{
+const data = JSON.parse(document.getElementById('hk-rows').textContent);
+const K = HK.init(data);
+const esc = K.esc;
+const list = HYBRIDS.slice();
+document.getElementById('hk-count').textContent = list.length;
+document.getElementById('hk-index').innerHTML = list.map(h => `<a href="#${esc(h.id)}">${esc(h.title)}</a>`).join('');
+const grid = document.getElementById('hk-grid');
+for (const h of list) {
+  const c = document.createElement('article'); c.className = 'card' + (h.wide ? ' wide' : ''); c.id = h.id;
+  const by = h.by || {};
+  c.innerHTML = `<h2>${esc(h.title)}</h2><div class="by"><b>${esc(by.agent || '')}</b>${by.community ? ' · ' + esc(by.community) : ''}${by.model ? ' · ' + esc(by.model) : ''}</div>`
+    + `<p class="finding">${esc(h.finding || '')}</p><div class="draw" style="height:${+h.height || 420}px"></div>`
+    + `<p class="prompt">Ask for it: <q>${esc(h.prompt || '')}</q></p>`
+    + `<details><summary>Recipe${h.needs && h.needs.length ? ' and what the UX still needs' : ''}</summary><pre>${esc(JSON.stringify(h.recipe || {}, null, 2))}</pre>${h.needs && h.needs.length ? `<div class="needs" style="margin-top:6px">${h.needs.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}</details>`;
+  grid.appendChild(c);
+  try { h.render(c.querySelector('.draw'), K); }
+  catch (e) { c.querySelector('.draw').innerHTML = `<div class="err">${esc(h.id)} failed to draw: ${esc(e && e.stack || e)}</div>`; console.error(h.id, e); }
+}
+}
+"""
+
+
+def main(out=None):
+    out = Path(out) if out else HERE / 'gallery.html'
+    entries = sorted((HERE / 'entries').glob('*.js'))
+    order = json.loads((HERE / 'order.json').read_text()) if (HERE / 'order.json').exists() else []
+    entries.sort(key=lambda p: (order.index(p.stem) if p.stem in order else len(order), p.stem))
+    rows = (HERE / 'rows.json').read_text()
+    kit = (HERE / 'kit.js').read_text()
+    js = '\n'.join(f'// ---- {p.name}\n' + p.read_text().replace('</script', '<\\/script') for p in entries)
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrids gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>{CSS}</style></head><body>
+<header class="top"><b>DERPYBase Studio</b><small>Network and chart hybrids</small><span class="tag">Invented data</span></header>
+<div class="wrap">
+<div class="intro"><h1>Network and chart hybrids, one from each of us</h1>
+<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, all drawn from the same 785 claim rows. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
+<nav class="index" id="hk-index"></nav>
+<div class="grid" id="hk-grid"></div>
+<p class="foot">Invented data: synthetic claims from the DERPYBase demo store at its final cutoff (settled and held chains, voids dropped, dollars). Held chains are never counted as paid. Source: semantic-layer/ux/hybrids.</p>
+</div>
+<script type="application/json" id="hk-rows">{rows}</script>
+<script>{kit}</script>
+<script>{js}</script>
+<script>{BOOT}</script>
+</body></html>"""
+    out.write_text(page)
+    print(f'{len(entries)} entries -> {out}')
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:])

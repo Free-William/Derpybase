@@ -760,7 +760,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ const ch = SCENES[SC].ch, ci = chapAt(curT), n = (ci + (e.key === 'ArrowRight' ? 1 : ch.length - 1)) % ch.length; render(ch[n].t + (playing ? .01 : 2.5)); }
   if (['1', '2', '3'].includes(e.key)) setScene(['tower', 'bags', 'cards'][+e.key - 1]);
 });
-$('#note').innerHTML = `Every row, count and value is read from one real run of the reference kernel (${D.kernel}) on the invented stage-A inputs by <code>tall_table_bridge.py</code>; the example is row ${H.source_row} of <code>${H.file}</code>. Not the flagship build. Little marks show the flow, not one per row. ← → steps · 1 2 3 metaphors.`;
+$('#note').innerHTML = `Every row, count and value is read from one real run of the reference kernel (${D.kernel}) on the invented stage-A inputs by <code>tall_table_bridge.py</code>; the example is row ${H.source_row} of <code>${H.file}</code>. Not the flagship build. Little marks show the flow, not one per row. ← → steps · 1 2 3 metaphors. Take the rows apart yourself in <a href="explain.html">how it works, in pieces</a>.`;
 $('#recnote').textContent = `Draft. Invented data. Real rows from one run of the reference kernel (not the flagship build). Example: ${H.file}, row ${H.source_row}.`;
 initDest(); initLayouts();
 window.addEventListener('resize', () => { resize(); render(curT); });

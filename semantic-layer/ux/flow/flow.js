@@ -73,9 +73,13 @@ function computeAt(board, srcId, o){
   const spec = {id: srcId, vals: [W8[kind].meas], rows: [attr]};
   const P = window.DASH && DASH.plan ? DASH.plan(spec) : {filters: [], on: [], notOn: [], cf: null, src: false};
   const all = factRows('claim_event');
-  let rows = all.filter(r => P.filters.every(f => FILT[f].test('claim_event', r)));
+  // the dashboard's focus has two kinds: picked rows (a temporary slicer, in P.filters as 'dsl:cf', read from DASH.cf)
+  // and a member set (a key-set term). The flow honours both, the way every other tile does.
+  const saveCf = window.DASH ? DASH.cf : null; if (window.DASH) DASH.cf = P.cf && P.cf.kind === 'rows' ? P.cf : null;
+  let rows; try { rows = all.filter(r => P.filters.every(f => FILT[f].test('claim_event', r))); } finally { if (window.DASH) DASH.cf = saveCf; }
   let keep = null;
-  if (P.cf){ keep = new Set(); P.cf.values.forEach(v => atomSet({attr: P.cf.attr, value: v}).forEach(k => keep.add(k))); rows = rows.filter(r => keep.has(r.member_key)); }
+  if (P.cf && P.cf.kind === 'members'){ keep = new Set(); P.cf.values.forEach(v => atomSet({attr: P.cf.attr, value: v}).forEach(k => keep.add(k))); rows = rows.filter(r => keep.has(r.member_key)); }
+  else if (P.cf && P.cf.kind === 'rows') keep = new Set(rows.map(r => r.member_key).filter(Boolean));
   const V = C.visits(rows, nodes, attr);
   V.stayers = Object.values(V.byMember).filter(vs => vs.length < 2).length;
   if (movers){ for (const [mm, vs] of Object.entries(V.byMember)) if (vs.length < 2){ delete V.byMember[mm]; V.nVisits--; V.claims -= vs[0].claims; } }
@@ -517,13 +521,13 @@ function rowsUI(ctx){
 function editNodes(attr, next, msg){ FL.hist.push({attr, nodes: JSON.parse(JSON.stringify(FL.nodes[attr]))}); if (FL.hist.length > 50) FL.hist.shift(); setNodes(attr, next, msg); }
 function setNodes(attr, next, msg){ FL.nodes[attr] = next; if (state.dashFocus && /^(care_)/.test(state.dashFocus.attr)) pruneFocus(); draw(true); if (msg) say(msg); }
 FL.undoNodes = () => { const h = FL.hist.pop(); if (h) setNodes(h.attr, h.nodes, 'Node edit undone.'); return !!h; };
-function pruneFocus(){ const F = state.dashFocus, ok = (F.values || [F.value]).filter(v => { const P = parsePick(v); return nodeRow(P.attr, P.a) && (!P.b || nodeRow(P.attr, P.b)); }); state.dashFocus = ok.length ? Object.assign({}, F, {value: ok[0], values: ok}) : null; }
+function pruneFocus(){ const F = state.dashFocus, ok = (F.values || [F.value]).filter(v => { const P = parsePick(v); return nodeRow(P.attr, P.a) && (!P.b || nodeRow(P.attr, P.b)); }); state.dashFocus = ok.length ? (F.kind === 'members' ? memberFocus(F.attr, ok, F.src) : Object.assign({}, F, {value: ok[0], values: ok})) : null; }
 
 // ------------------------------------------------------------------ the note above the canvas: cross-filter and slicers, said the same way the dashboard says them
 function noteUI(ctx){
   const el = VIEW.host.querySelector('.fl-note'), F = state.dashFocus, P = ctx.P, bits = [];
   if (F){ const vals = F.values || [F.value];
-    bits.push(`<span>Cross-filter: ${P.src ? 'the linked charts and the dashboard keep' : 'this flow, the linked charts and the dashboard keep'} only members with <b>${esc(KEY_ATTRS[F.attr] || F.attr)} = ${esc(vals.map(v => lab(F.attr, v)).join(' or '))}</b>${P.src ? '; the flow highlights it' : ` (${plural(ctx.keep ? ctx.keep.size : 0, 'member')})`}. Ctrl or ⌘-click adds; Esc clears.</span> <button class="chipbtn" data-flclear>Clear</button>`); }
+    bits.push(`<span>Cross-filter: ${P.src ? 'the linked charts and the dashboard keep' : 'this flow, the linked charts and the dashboard keep'} only ${F.picks ? 'claims' : 'members'} with <b>${esc(KEY_ATTRS[F.attr] || F.attr)} = ${esc(vals.map(v => lab(F.attr, v)).join(' or '))}</b>${P.src ? '; the flow highlights it' : ` (${plural(ctx.keep ? ctx.keep.size : 0, 'member')})`}. Ctrl or ⌘-click adds; Esc clears.</span> <button class="chipbtn" data-flclear>Clear</button>`); }
   P.on.forEach(d => bits.push(`<span class="dsl-badge on">Filtered by the ${esc(KEY_ATTRS[d] || (FB[d] || {}).name || d)} slicer</span>`));
   P.notOn.forEach(x => bits.push(`<span class="dsl-badge no">⊘ Not filtered by ${esc(KEY_ATTRS[x.dim] || (FB[x.dim] || {}).name || x.dim)}: claims don’t carry it</span>`));
   if (!FL.movers && ['alluvial', 'sankey', 'network'].includes(ctx.m) && ctx.V.stayers > Object.keys(ctx.V.byMember).length / 2) bits.push(`<span>${plural(ctx.V.stayers, 'member')} of ${fmtN.format(Object.keys(ctx.V.byMember).length)} never leave their first node${ctx.m === 'alluvial' ? ', so the 1st column is mostly them' : ''}.</span> <button class="chipbtn" data-flmovers="1">Show only the ${plural(Object.keys(ctx.V.byMember).length - ctx.V.stayers, 'member')} who moved</button>`);
@@ -570,18 +574,21 @@ function receiptUI(ctx){
 }
 
 // ------------------------------------------------------------------ picks
+// A flow pick is a member set (members who visited the node, made the move, or one member), with words for the chips
+function memberFocus(attr, values, src){ return {kind: 'members', attr, value: values[0], values, src, label: `${KEY_ATTRS[attr]}: ${values.map(v => lab(attr, v)).join(' or ')}`}; }
 FL.pick = function(attr, value, add){
   const F = state.dashFocus, cur = F && F.src === 'flows' && F.attr === attr ? (F.values || [F.value]) : [];
   let next = add ? (cur.includes(value) ? cur.filter(v => v !== value) : [...cur, value]) : (cur.length === 1 && cur[0] === value ? [] : [value]);
-  state.dashFocus = next.length ? {attr, value: next[0], values: next, src: 'flows'} : null;
+  state.dashFocus = next.length ? memberFocus(attr, next, 'flows') : null;
   draw(false);
   say(next.length ? `Cross-filter: ${KEY_ATTRS[attr]} = ${next.map(v => lab(attr, v)).join(' or ')}. The linked charts and the dashboard keep only those members. Escape clears.` : 'Cross-filter cleared.');
 };
 function pickLinked(src, attr, value, add){
-  const F = state.dashFocus, cur = F && F.src === src && F.attr === attr ? (F.values || [F.value]) : [];
+  // a bar in a linked chart is a picked mark, row-level like the dashboard's: the flow keeps only those rows' claims
+  const F = state.dashFocus, cur = F && F.src === src && F.picks ? F.picks.map(p => p[attr]).filter(v => v != null) : [];
   const next = add ? (cur.includes(value) ? cur.filter(v => v !== value) : [...cur, value]) : (cur.length === 1 && cur[0] === value ? [] : [value]);
-  state.dashFocus = next.length ? {attr, value: next[0], values: next, src} : null;
-  draw(true); say(next.length ? `Cross-filter: ${KEY_ATTRS[attr]} = ${next.map(v => lab(attr, v)).join(' or ')}. The flow keeps only those members.` : 'Cross-filter cleared.');
+  state.dashFocus = next.length ? {picks: next.map(v => ({[attr]: String(v)})), src, attr, value: next[0], values: next} : null;
+  draw(true); say(next.length ? `Cross-filter: ${KEY_ATTRS[attr] || (FB[attr] || {}).name || attr} = ${next.map(v => lab(attr, v)).join(' or ')}. The flow keeps only those claims.` : 'Cross-filter cleared.');
 }
 FL.clear = () => { if (!state.dashFocus) return false; state.dashFocus = null; draw(true); say('Cross-filter cleared.'); return true; };
 
@@ -683,6 +690,16 @@ tileBody = function(spec){
   const receipt = `<div class="receipt"><b>${esc(spec.title)}</b><dl><dt>Drawn as</dt><dd>${esc(C.MODE_NAME[m])} (${esc(SENT[m](ctx))})</dd><dt>Reads</dt><dd>${fmtN.format(ctx.nRows)} of ${fmtN.format(ctx.nAll)} settled claim chains at ${esc(spec.cutoff)}: ${fmtN.format(Object.keys(ctx.V.byMember).length)} members, ${fmtN.format(ctx.V.nVisits)} visits, ${fmtN.format(ctx.V.nMoves)} moves</dd><dt>Nodes</dt><dd>${esc(ctx.nodes.filter(n => !n.hidden).map(n => `${n.label} (${n.values.join(', ')})`).join('; '))}</dd><dt>Tableau · Power BI</dt><dd>${esc(nt.note)} · ${esc(np.note)}</dd></dl></div>`;
   return {body, res: null, meta: `${spec.cutoff} · ${C.MODE_NAME[m]} · ${plural(Object.keys(ctx.V.byMember).length, 'member')}`, surface: 'drawn by DERPYBase', receipt, tgt: {pbi: w(np.level), tab: w(nt.level)}};
 };
+// A node, band or dot in a pinned flow is a member set with the tile as its source (DASH.focusMembers).
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('#tiles .fl-tilebox [data-cfd]'); if (!el || !/^(care_node|care_path|flow_member)$/.test(el.dataset.cfd)) return;
+  const tile = el.closest('.tile'), t = state.dash[+tile.dataset.ti]; if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  const F = state.dashFocus, attr = el.dataset.cfd, v = el.dataset.cfv, add = e.ctrlKey || e.metaKey;
+  const cur = F && F.kind === 'members' && F.src === t.id && F.attr === attr ? F.values : [];
+  const next = add ? (cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]) : (cur.length === 1 && cur[0] === v ? [] : [v]);
+  const f = memberFocus(attr, next, t.id); DASH.focusMembers(attr, next, {label: f.label, src: t.id});
+}, true);
 // Edit on a pinned flow opens it in the Flows tab (the dashboard's own Edit would open Build).
 document.addEventListener('click', e => {
   const ed = e.target.closest && e.target.closest('#tiles [data-tedit]'); if (!ed) return;

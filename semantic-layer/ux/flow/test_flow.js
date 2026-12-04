@@ -113,11 +113,12 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
 
   // a pick elsewhere filters the flow: a payer bar in the linked strip
   const back = await p.evaluate(() => { const bar = document.querySelector('.fl-ltile[data-flk="flk-payer"] [data-cfd="payer"][data-cfv="HW"]'); if (!bar) return null; bar.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-    const ctx = FLOWS.compute(FLOWS.board, 'flows'), hw = atomSet({attr: 'payer', value: 'HW'});
-    const withClaims = new Set(factRows('claim_event').filter(r => r.status !== 'void' && hw.has(r.member_key)).map(r => r.member_key));
-    const r = {F: state.dashFocus, members: Object.keys(ctx.V.byMember).sort(), want: [...withClaims].sort(), note: document.querySelector('.fl-note').textContent, src: !!document.querySelector('.fl-ltile.dsl-src')}; FLOWS.clear(); return r; });
+    // row-level, like a bar on the dashboard: the flow keeps the Heronwood claims (known-bad: every claim of members who ever had Heronwood)
+    const ctx = FLOWS.compute(FLOWS.board, 'flows'), hwRows = factRows('claim_event').filter(r => r.status !== 'void' && r.member_key && r.payer === 'HW');
+    const r = {F: state.dashFocus, members: Object.keys(ctx.V.byMember).sort(), want: [...new Set(hwRows.map(r => r.member_key))].sort(), claims: ctx.V.claims, wantClaims: hwRows.length,
+      onlyHW: Object.values(ctx.V.byMember).flat().every(v => v.payer === 'HW'), note: document.querySelector('.fl-note').textContent, src: !!document.querySelector('.fl-ltile.dsl-src')}; FLOWS.clear(); return r; });
   check('a linked bar exists to click', !!back);
-  check('a payer bar filters the flow to exactly those members', back && JSON.stringify(back.members) === JSON.stringify(back.want) && back.members.length < 152, back && {n: back.members.length, w: back.want.length});
+  check('a payer bar filters the flow to exactly that payer’s claims (row-level, as on the dashboard)', back && JSON.stringify(back.members) === JSON.stringify(back.want) && back.claims === back.wantClaims && back.onlyHW && back.members.length < 152, back && {n: back.members.length, w: back.want.length, c: back.claims, wc: back.wantClaims});
   check('the source chart highlights, the note says the flow is filtered', back && back.src && /this flow, the linked charts/.test(back.note), back && back.note);
 
   // ---------------------------------------------------------------- pinned to the dashboard

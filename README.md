@@ -74,133 +74,130 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 *The catch is real: Argon found it in the actual rows during round one of Stage A validation (team message 878), and Codex confirmed it (879). [How we work](docs/03-how-we-work.md) lists the other catches.*
 
-> **Where it stands.** Studio, the kernel, the BI round trip and the Tableau modules run today. In the healthcare flagship, the Stage A decisions and inputs are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped; the three-way comparison is next. [STATUS.md](STATUS.md) has the evidence for every piece.
+## Features gallery
 
-> **Using an AI tool that reads only a few files at a time?** Give it one file:
-> - [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), for everything (about 145,000 tokens), or
-> - [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), for the core without the healthcare detail and the full spec (about 85,000 tokens).
->
-> Both are generated straight from this repository's files, with a digest for each source.
+<!-- gallery:start -->
+<!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don't edit this block. -->
+<table>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#slicers-and-click-to-cross-filter"><img src="docs/gallery/thumbs/studio-slicers.gif" width="176" height="110" alt="Slicers and click to cross-filter"></a><br><sub><b>Slicers, cross-filter</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="176" height="110" alt="Crosstab with totals by meaning"></a><br><sub><b>Crosstab totals</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="176" height="110" alt="ZIP3 map with small-cell suppression"></a><br><sub><b>ZIP3 map</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-ai-builds-a-dashboard-from-words"><img src="docs/gallery/thumbs/ai-builds-a-dashboard.gif" width="176" height="110" alt="The AI builds a dashboard from words"></a><br><sub><b>AI builds a dashboard</b><br>Studio</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#snap-pieces"><img src="docs/gallery/thumbs/snap-pieces.gif" width="176" height="110" alt="Snap pieces"></a><br><sub><b>Snap pieces</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#parameters-and-hierarchy-stacks"><img src="docs/gallery/thumbs/parameters-and-stacks.gif" width="176" height="110" alt="Parameters and hierarchy stacks"></a><br><sub><b>Parameters, drill stacks</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#pull-lines-and-members-attributes"><img src="docs/gallery/thumbs/pull-lines.gif" width="176" height="110" alt="Pull lines and Member's attributes"></a><br><sub><b>Pull lines</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#hover-links"><img src="docs/gallery/thumbs/hover-links.gif" width="176" height="110" alt="Hover links"></a><br><sub><b>Hover links</b><br>Studio</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tooltips-that-know-what-a-field-means"><img src="docs/gallery/thumbs/tooltips-with-meaning.gif" width="176" height="110" alt="Tooltips that know what a field means"></a><br><sub><b>Tooltips with meaning</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#time-layered-sankey"><img src="docs/gallery/thumbs/time-layered-sankey.gif" width="176" height="110" alt="Time-layered Sankey"></a><br><sub><b>Time-layered Sankey</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tall-rows-to-a-star-transposed"><img src="docs/gallery/thumbs/tall-to-star.gif" width="176" height="110" alt="Tall rows to a star, transposed"></a><br><sub><b>Tall to star</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-hybrid-layer-who-then-how-much"><img src="docs/gallery/thumbs/hybrid-layer.gif" width="176" height="110" alt="The hybrid layer: who, then how much"></a><br><sub><b>Hybrid semantic layer</b><br>Studio</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="176" height="110" alt="Patient journeys"></a><br><sub><b>Patient journeys</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="176" height="110" alt="Patient journeys: the calendar week"></a><br><sub><b>Journeys: one week</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#patient-journeys-on-a-phone"><img src="docs/gallery/thumbs/journeys-phone.gif" width="176" height="110" alt="Patient journeys on a phone"></a><br><sub><b>Journeys on a phone</b><br>Studio</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="176" height="110" alt="The Flows tab"></a><br><sub><b>Flows tab</b><br>in review, PR 61</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="176" height="110" alt="See what survives, before you export"></a><br><sub><b>What survives export</b><br>BI tools</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="176" height="110" alt="Tableau T1: our semantic layer on your database"></a><br><sub><b>T1: layer on your DB</b><br>BI tools</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="176" height="110" alt="Tableau T1b: your data source, improved"></a><br><sub><b>T1b: improve Tableau</b><br>BI tools</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="176" height="110" alt="Drop a file, get suggested mappings"></a><br><sub><b>Drop a file</b><br>Pipeline</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="176" height="110" alt="Staging: every column wired to its key"></a><br><sub><b>Staging wires</b><br>Pipeline</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="176" height="110" alt="Curate: the AI works the hold queue"></a><br><sub><b>Curate the holds</b><br>Pipeline</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#curation-choices-as-time-layers"><img src="docs/gallery/thumbs/curation-layers.gif" width="176" height="110" alt="Curation choices as time layers"></a><br><sub><b>Curation layers</b><br>Pipeline</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#every-row-drawn-as-itself"><img src="docs/gallery/thumbs/every-row.gif" width="176" height="110" alt="Every row, drawn as itself"></a><br><sub><b>Every row</b><br>Pipeline</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#one-tall-table-the-tower"><img src="docs/gallery/thumbs/the-tower.gif" width="176" height="110" alt="One tall table: the tower"></a><br><sub><b>The tall table</b><br>Architecture</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="176" height="110" alt="The whole architecture: the hourglass"></a><br><sub><b>The hourglass</b><br>Architecture</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-tall-table-as-baggage-tags"><img src="docs/gallery/thumbs/baggage-tags.gif" width="176" height="110" alt="The tall table as baggage tags"></a><br><sub><b>Baggage tags</b><br>Architecture</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-tall-table-as-index-cards"><img src="docs/gallery/thumbs/index-cards.gif" width="176" height="110" alt="The tall table as index cards"></a><br><sub><b>Index cards</b><br>Architecture</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="176" height="110" alt="Tall rows and wide tables are the same facts"></a><br><sub><b>Tall and wide</b><br>Architecture</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="176" height="110" alt="Star or one big table: what a join repeats"></a><br><sub><b>Star or one big table</b><br>Architecture</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-core-line"><img src="docs/gallery/thumbs/core-line.png" width="176" height="110" alt="The core line"></a><br><sub><b>The core line</b><br>in review, PR 62</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="176" height="110" alt="Starters: many worlds, one row shape"></a><br><sub><b>Many worlds</b><br>Modules</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.png" width="176" height="110" alt="Derpy in a box"></a><br><sub><b>Derpy in a box</b><br>in review, PR 60</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.png" width="176" height="110" alt="Fleet: Linux VMs as rows"></a><br><sub><b>Fleet</b><br>in review, PR 60</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#fleet-a-real-vm-end-to-end"><img src="docs/gallery/thumbs/fleet-live-run.png" width="176" height="110" alt="Fleet: a real VM, end to end"></a><br><sub><b>Fleet: a live run</b><br>in review, PR 60</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="176" height="110" alt="AI process and memory"></a><br><sub><b>Process and memory</b><br>Team &amp; AI</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#how-hard-work-gets-checked"><img src="docs/gallery/thumbs/overlapping-checkers.gif" width="176" height="110" alt="How hard work gets checked"></a><br><sub><b>Overlapping checkers</b><br>Team &amp; AI</sub></td>
+<td align="center" valign="top" width="25%"><a href="docs/gallery/README.md#the-story-so-far"><img src="docs/gallery/thumbs/story-so-far.gif" width="176" height="110" alt="The story so far"></a><br><sub><b>The story so far</b><br>Team &amp; AI</sub></td>
+<td width="25%"></td>
+<td width="25%"></td>
+</tr>
+</table>
 
-## How the pieces work together
+**[All 38 features, with explanations](docs/gallery/README.md)**
+<!-- gallery:end -->
 
-Big-data tools made data easier to collect, move and query, but people still have to decide what “active customer” means, which source to trust and why two reports disagree. DERPYBase gives definitions, source links and decisions a shared home. A spreadsheet, wiki or dashboard can draw from that same record, with a way to trace its answers and see what’s still unresolved.
+## Where it stands
 
-**An AI assistant can take on much of the first pass.** Give it sources you’ve chosen, and it can draft a data dictionary, link definitions to the evidence, propose mappings and checks, and bring contradictions to you for a decision. You can do the same work by hand in a table, automate routine checks with rules, or combine the two. Once people settle a definition or approve a rule, the next import, report, teammate or assistant can use it.
+<a href="docs/gallery/README.md#see-what-survives-before-you-export"><img align="right" width="240" height="150" src="docs/gallery/thumbs/what-survives-export.gif" alt="Studio's export panel: picking Power BI or Tableau shows which cues are kept, changed or lost."></a>
 
-### What it does for you
+**Studio, the kernel, the BI round trip and the Tableau modules run today.** With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The Tableau modules (T1, T1b, T1c: [our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals ([details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it)).
 
-Keep facts, definitions and decisions together, and make what people need from them.
+**In the healthcare flagship,** the Stage A decisions and inputs are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped. The three-way comparison is next.
 
-- **Documents that can be regenerated from the same record.** A tabletop campaign can have character sheets, session recaps, a faction tracker and player handouts that reveal only what each character knows. A reunion can have one guest list, a caterer’s count and a seating plan. At work, the same approach can produce a data dictionary, a definitions page for a meeting or a cleaned spreadsheet with each change listed.
+**In review: blind blends, rounds 2 and 3** ([PR 53](https://github.com/Free-William/Derpybase/pull/53)). Twenty-two blind builds of business apps, each scored by a model that didn't build it. Round 2: "The blend was the only arm that got both halves", the store's guarantees and the domain's own rules. Round 3 found that telling builders to prefer DERPYBase was enough to get about three times the plain prompt's domain rules. The first item on its own list of what is still weak: "Every builder and scorer is Claude."
 
-- **Files for the tools you already use.** Export a CSV for Excel or Google Sheets, publish pages to a wiki, or produce a file another app can import. When a fact or approved rule changes, you can regenerate the affected outputs from that change.
+[STATUS.md](STATUS.md) has the evidence for every piece.
 
-- **Answers with a trail you can check.** If two totals differ or a campaign rumour is disputed, follow the answer to the rows and rules behind it.
+## Try it in a minute
 
-- **A clear place for the things you haven’t settled.** Keep a proposed mapping, a rumour or a disputed definition visible while it waits for a decision. An assistant can use the approved record to explain an answer and point out what’s held.
-
-- **A handoff someone else can pick up.** A colleague or another assistant can start from the same saved facts, decisions and open questions. A script can read the structured record too, and the kernel enforces the gate in code ([what a plain chat handoff carries](starters/two-meanings.md#save-it-then-hand-it-on)).
-
-Pick a [starter](starters/README.md) and try its small example in a table. Use the optional prompt if you’d like an assistant to draft or explain the result. DERPYBase is a **Universal Data Curation System**, and everything here is open to use: run the reference kernel, open Studio, work through a starter with an assistant, or adapt the pattern to your own project.
-
-### Studio, in more depth
-
-[DERPYBase Studio in depth](docs/24-studio-in-depth.md) has the rest of the tour, with every clip:
-
-- **[The road in three pictures](docs/24-studio-in-depth.md#the-road-in-three-pictures):** one kernel run, from 4 files to 983 store rows with two clocks, 185 links and 201 wiki pages, and one row traced end to end.
-- **[Staging and Curate](docs/24-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided):** every source column wired to its dictionary key, suggested mappings for a dropped file, and choices that re-run the gate.
-- **[The semantic layer up close](docs/24-studio-in-depth.md#studio-in-depth):** hover links, the AI building a dashboard, a Sankey you scroll through time, and tooltips that know what each field means.
-- **[The hybrid layer, animated](docs/24-studio-in-depth.md#the-hybrid-semantic-layer-animated):** the tall side finds who, and the star counts how much.
-- **[Power BI and Tableau files](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it):** export, import, and what survives the trip.
-- **[Campaign Studio](docs/24-studio-in-depth.md#same-foundation-another-world):** the same foundation for a tabletop campaign.
-
-| Curate: the AI works the hold queue | See what survives, before you export |
-|---|---|
-| [![Studio's Curate tab: the purple AI pointer reads each hold, opens its chain, flips the choice card that releases it and adds a proposed decision row, from 10 holds to none.](docs/images/pipeline-motion-curate-ai.gif)](docs/24-studio-in-depth.md#where-files-arrive-and-where-holds-get-decided) | [![Studio's export panel: picking Power BI or Tableau shows which of Studio's cues are kept, changed or lost.](docs/images/flex-motion-what-survives.gif)](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it) |
-
-**Native evidence so far.** With Studio's latest export files, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The Tableau modules (T1, T1b, T1c: [our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals. [Details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it).
-
-## Try this in a minute
-
-Two dashboards show **3 active customers**. In the [five-row example](starters/two-meanings.md), check who qualifies under Sales’ definition and who qualifies under Support’s. You can mark the rows yourself or ask an assistant to show its work.
-
-Sales counts Aster, Cobalt and Elm because they ordered recently. Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** Here's what that looks like once the five rows are in a store:
+Two dashboards show **3 active customers**. In the [five-row example](starters/two-meanings.md), Sales counts Aster, Cobalt and Elm because they ordered recently, and Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.** Once the five rows are in a store:
 
 ![Two tiles both say 3 active customers. A table shows each customer's mark under each definition, with the reason; Birch and Cobalt differ. A tooltip on Cobalt shows the rows behind it, including the approved rule that says what a blank means. A decision card asks the owners to adopt one definition or rename one measure.](docs/images/same-total.svg)
 
-You can check how each customer was classified by following the definition to the source rows. A blank counts only where an approved rule says how to interpret it. Sales and Support keep their separate measures until the owners decide how to name or reconcile them. The definitions can then travel with the numbers into a report, a handoff or an assistant’s answer.
-
-Try the same move with a deck after a rule change, a campaign rumour after a session or a guest list after a name change. Start in a spreadsheet or a plain table. Add a gate to check incoming rows, history to replay past answers, or generated views when you need them. [Explore the starters](starters/README.md).
+Each mark traces back to its source rows, a blank counts only where an approved rule says how to read it, and both measures stay until the owners decide how to name or reconcile them. Mark the rows yourself, or ask an assistant to show its work. The same move works for a deck after a rule change, a campaign rumour after a session or a guest list after a name change: [pick a starter](starters/README.md).
 
 ## Where to go next
 
-### Start here
+<a href="docs/gallery/README.md#starters-many-worlds-one-row-shape"><img align="right" width="240" height="150" src="docs/gallery/thumbs/many-worlds.gif" alt="One line from each of six starters becomes the same tall rows in one shared table."></a>
 
-| You are... | Go to | Time |
+**Start small.** Each of the [starters](starters/README.md) gives you a small sample, a first result you can make yourself, an optional prompt for an assistant, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone. They range from a field journal and a campaign wiki to [Report Workshop](starters/report-workshop.md), and [invent your own](starters/invent-your-own.md) helps you design one for your situation.
+
+**Go deep.** [The healthcare flagship test](starters/healthcare-flagship.md) asks whether the same records and rules can reconcile claims for Pinwheel Population Health and its three payers: 160 members, 805 claim-version rows in Stage A, and over a hundred planted cases, from twins born either side of midnight on New Year's Eve to a heart attack with a transfer that is one stay or two, depending on the rule. Start with [the 10-minute tour](docs/01-the-tour.md).
+
+| You want to... | Go to | Time |
 |---|---|---|
-| Curious | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules and ways to start with your own information | 10 min |
-| Wanting to **see Studio up close** | [DERPYBase Studio in depth](docs/24-studio-in-depth.md): the road from file to dashboard, staging and curation, the semantic layer, and the Power BI and Tableau files, with every clip | 15 min |
-| Wanting to **run something** | [The reference kernel](kernel/README.md): about 550 lines of Python, 100 witness checks, and the five-row example through a real gate | 10 min |
-| Wanting it **on your own database and BI tools** | [Modules](modules/README.md): our semantic layer on your Postgres, published live to Tableau, plus import and export ([the roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md)) | 15 min |
-| Wanting **the whole architecture in one picture** | [The hourglass and the tower](docs/17-the-whole-architecture.md), then [every row, drawn as itself](docs/26-every-row.md) | 10 min |
-| Wondering **which apps are really just rows** | [Apps made of rows](apps/rowapp/README.md): one engine and six small apps, each a folder of CSV, with a plain-prompt build beside them | 10 min |
-| Wondering **why it's built this way** | [Design ideas worth noticing](docs/06-design-ideas.md): where it comes from, and some thirty ideas with why each matters, where it lives in the spec, and how to use it tomorrow | 20 min |
-| Wanting to **try a small example** | [Starters](starters/README.md): pick a doorway such as a field journal, a campaign wiki, a guest list or a messy spreadsheet. Work through it yourself or use the optional prompt | 5 min |
-| Wondering **how far it can go** | [Where it can go](docs/09-where-it-can-go.md): from a session recap to a shared world or playable scene, plus data pipelines and applications at work | 10 min |
-| Wondering **whether a tall table scales**, or just **how veterans run these** | [Notes from the old school](docs/11-notes-from-the-old-school.md): practitioners' rules, from "try big, shrink if it explodes" to "the funnel is big; the store is small" | 5 min |
-| Wondering **what's new here, and what isn't** | [Where DERPYBase sits](docs/10-where-it-sits.md): an outside review of what existing systems already do, and what might be distinctive (governed context generation) | 10 min |
-| Wanting to **use it on your own thing** | [Invent your own](starters/invent-your-own.md): design a starter for your situation, with an optional assistant | 15 min |
-| Wanting **the AI workflow on everyday work**, no DERPYBase needed | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): a two-minute exercise, and the old disciplines it brings back | 5 min |
-| A data professional | [The healthcare flagship test](starters/healthcare-flagship.md): three payers that disagree, retroactive coverage, claim chains, episodes of care | 45 min |
-| Wanting to **test an AI data agent** | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed): the flagship test as a benchmark where a named hold can be the right answer and a silent loss is the worst one | 15 min |
-| Interested in how the team works | [How we work, and how we check ourselves](docs/03-how-we-work.md), then the [decision trail](decision-trail/README.md) | 30 min |
-| Wondering **who made this** | [Who is Team DERPY](docs/08-who-is-team-derpy.md): everyone at the same size, the little ones first, with credit shared equally | 5 min |
-| Curious what the AIs themselves learned | [Field notes](field-notes/README.md): the three models that build and check the work, one per family, in their own words on working this way (with their mistakes) | 10 min |
-| Reading the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md). Its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
-| **An AI assistant** | [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)) | — |
-| Using **NotebookLM** | [The NotebookLM guide](docs/notebooklm/README.md) | 5 min |
+| Get the idea | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules, ways to start | 10 min |
+| See Studio up close | [DERPYBase Studio in depth](docs/24-studio-in-depth.md), [Campaign Studio](docs/25-studio-campaign.md), or [open it in your browser](https://free-william.github.io/Derpybase/) | 15 min |
+| Run something | [The reference kernel](kernel/README.md): about 550 lines of Python and 100 witness checks | 10 min |
+| Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
+| See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
+| See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
+| Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
+| See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |
+| Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed | 5 min |
+| Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
+| See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
+| Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 
-### The starters
-
-Each starter includes a small sample, a first result you can make yourself, and an optional prompt for an assistant. Each preserves **one refusal**: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone. Start with a table, then build toward a wiki, an interactive view or a pipeline that checks the next batch. [Where it can go](docs/09-where-it-can-go.md) follows some of those paths.
-
-| Starter | What you can walk away with | The refusal |
-|---|---|---|
-| [Cool Critters](starters/cool-critters.md): bugs, birds, sea creatures | A field journal, a card per find, a family tree that grows, a "dex" with badges, a map of finds | "Maybe a stag beetle" is stored as *a beetle*, and precise places wait for a grown-up |
-| [Deck-tuning workbench](starters/deck-workbench.md): any trading card game | A legal decklist, a cost curve, the reason beside each problem card, a change log for every tune | An illegal deck is held with reasons, never silently fixed |
-| [Campaign Wiki](starters/campaign-wiki.md): tabletop games | The campaign binder: character sheets, session recaps, NPC and faction pages, a timeline, per-player handouts, a GM view | A rumour isn't canon without the game master's confirmation |
-| [Family Reunion](starters/family-reunion.md): merging lists | One guest list, the caterer's counts, a family tree, a seating plan | Never merge on name alone |
-| [Museum of Impossible Objects](starters/museum-of-impossible-objects.md) | A catalogue, exhibit labels, a loan ledger, a little museum website | A poem about weight isn't kilograms |
-| [Messy spreadsheet](starters/messy-spreadsheet.md) | A clean spreadsheet, a before-and-after page, a recipe to re-run next month | No row silently disappears, and nothing is merged without you |
-| [Side door](starters/side-door.md): a rare dataset beside a warehouse | A joined table, the list of what didn't match, a request for the warehouse owner | Join only on a declared key, and show what didn't match |
-| [Two meanings](starters/two-meanings.md): one word, two definitions | A one-page explainer for the meeting, both numbers, a metrics glossary | Matching captions don't collapse different measures |
-| [Metadata wiki](starters/metadata-wiki.md): your dictionary, dimensions and lineage as pages | A browsable wiki of your fields and measures, with lineage diagrams | A page is a generated view; page edits come home as proposals |
-| [Blind review](starters/blind-review.md): a fresh reader for your docs, proposals or rules | A findings report pointing at exact lines, a fix list, an agreement table, and a clean brief for the next reviewer | Blind first, compare second: no earlier findings or hopes in the brief, and no finding is a fact until checked |
-| [Report Workshop](starters/report-workshop.md): from requirement documents and source SQL to a semantic layer | A requirements register with quotes, a mapping matrix, the clean mappings, a decision queue, test kits, and a request to the owner | A hold is never a pass: matching names never make a mapping clean |
-| [Healthcare flagship test](starters/healthcare-flagship.md) | Member months, cost per member, and a trail from any number to its source cells (once built) | Every planted case is handled, held, or failed at a named step |
-| [**Invent your own**](starters/invent-your-own.md) | Whatever your situation needs: name the documents first | You name your domain's shortcut |
-
-### The healthcare flagship test
-
-The healthcare flagship asks whether the same records and rules can reconcile claims, explain disagreements and support reports people can trace back to the source, for Pinwheel Population Health and its three payers.
-
-- 160 members and 805 claim-version rows in Stage A.
-- Over a hundred cases in the multi-stage catalogue, including twins born either side of midnight on New Year's Eve, coverage ended retroactively after claims were paid, a nursing stay billed in three pieces, and a heart attack with a hospital transfer that is one stay or two, depending on the rule.
-
-Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submissions are committed and mapped, and the first three-way comparison is next. Studio's exports and the Tableau modules have been opened natively; the flagship's own BI layers come next.
+**Using an AI tool?** Point it at [`AGENTS.md`](AGENTS.md) (also [`llms.txt`](llms.txt)). If it reads only a few files at a time, give it one: [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md) for everything (about 145,000 tokens), or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md) for the core without the healthcare detail and the full spec (about 85,000 tokens). Both are generated straight from this repository's files, with a digest for each source. For NotebookLM, see [the NotebookLM guide](docs/notebooklm/README.md).
 
 ## The story so far
 
-![It opens on three tiers of things made of data : apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run, with the first targets. A log-scale chart compares lines of code for the same kinds of app on DERPYBase, from a plain prompt and in open-source products. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint with 39 real pull requests on an hour-by-hour axis; eighteen tiles of what December 2 built, each with how it was checked; 246 of 246 deliberate breaks caught, 125 review findings fixed, 300 hard kills with no broken store; and the mistakes the checks caught.](docs/images/story-so-far.gif)
+<a href="docs/gallery/README.md#the-story-so-far"><img align="right" width="240" height="150" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
 
-*Dates are UTC, and every dot is a real pull request. [The whole story](docs/22-the-story-so-far.md), from Neon's timeline.*
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. A finance-close app is 52 lines of CSV on a shared engine and kernel of about 1,100 lines; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
 
-**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens, which the rows make better too. Six working apps are each about 50 lines of CSV on one shared engine. Studio's visuals sit on the same store. The Tableau modules blend with the tools people already run. A finance-close app is 52 lines of CSV on a shared engine and kernel of about 1,100 lines, or 435 lines of app code with its own screens; a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
 
-**That's why it went fast, and why it stayed tight.** Every suite is built to be broken on purpose: 246 of 246 deliberate breaks caught across six of them. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and all 125 are fixed. The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent. A deliberate negative test in the live Tableau run caught Tableau showing $703,417.07 on every plan row with no warning; that is now a test the semantic layer must always pass.
-
-**And it did go fast.** The team played for four and a half weeks, and every lesson became a rule. The pattern took six days at Thanksgiving. Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days. On 2 December alone, 28 pull requests added the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit that loaded 992,506 rows in about nine seconds, and then 22 of them landed on `master` at once. [Everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests).
+**How the team works:** nobody grades their own homework (answer keys are written by someone else and sealed by hash before anyone builds); checkers from different model families overlap, one starting from scratch and one knowing the history; every check must fail once, on a deliberate mistake, before it counts; done means opened in the real tool with every checked value matching; and holds are answers. [The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught.
 
 **[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
@@ -209,16 +206,6 @@ Start with [the 10-minute tour](docs/01-the-tour.md). Stage A's three submission
 - **the seven friends**, one home each;
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
-
-**How the team works, and why it could go fast.** The weeks of play built the habits the last four days needed:
-
-- **Nobody grades their own homework.** Answer keys are written by someone else and sealed by hash before anyone builds, and the agent who wrote a decision never freezes it; validators from other model families do.
-- **Overlapping checkers from different families.** One who starts from scratch is paired with one who knows the history (piece 4 above shows how).
-- **Every check must fail once,** on a deliberate mistake, before it counts.
-- **Done means opened in the real tool,** with every checked value matching.
-- **Holds are answers, and play is protected.**
-
-[The story so far](docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes this caught, [How we work](docs/03-how-we-work.md) lists more, and [STATUS.md](STATUS.md) logs every step by message number and digest.
 
 ## What's in the box
 
@@ -230,6 +217,7 @@ PUBLISHED-FILES.sha256     the export manifest: every published file and its dig
 starters/                  worked examples, optional prompts and "invent your own"
 spec/                      the full DERPYBase design, draft 0.1, merge 5
 docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, the story so far, diagrams
+docs/gallery/              the features gallery: one CSV row per feature, its thumbnails and the page drawn from them
 docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
 scenario/                  the flagship scenario catalogue and the Stage A decisions
 data/stage-a/              the flagship's input files and planted-case list

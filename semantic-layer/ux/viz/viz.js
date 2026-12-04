@@ -265,6 +265,17 @@
       cross_filter: N('native', 'native', ['rows'], {tableau: 'dashboard filter action', powerbi: 'cross-filter interaction'}),
       cross_highlight: N('native', 'native', ['rows'], {tableau: 'dashboard highlight action', powerbi: 'cross-highlight interaction'}),
       slicer_reach: N('drawn', 'drawn', ['rows'], {tableau: 'a filter that does not apply to a sheet is silent on that sheet', powerbi: 'edit interactions can turn a slicer off for a visual, but the visual does not say so or why'}),
+      // Flows (flow/flow.js): one grammar from nodes up. Checked 2026-12-04: neither tool lays out a node-link graph;
+      // Sankey and multi-step (alluvial) flows ship as Tableau viz extensions and AppSource custom visuals.
+      flow_map: N('native', 'native', ['rows'], {tableau: 'circle marks on two position fields', powerbi: 'scatter chart on two position columns'}),
+      flow_bubbles: N('native', 'native', ['rows'], {tableau: 'circle marks sized by a measure at fixed positions', powerbi: 'scatter chart with a size field'}),
+      flow_network: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout; links are hand-built paths from a densified table', powerbi: 'no built-in network visual'}),
+      flow_sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension; returns to an earlier column are not drawn", powerbi: 'AppSource Sankey custom visual'}),
+      flow_alluvial: N('extension', 'extension', ['rows'], {tableau: 'a multi-level Sankey viz extension, with the steps built in a calculated table first', powerbi: 'AppSource multi-level Sankey or alluvial custom visual'}),
+      flow_dots: N('drawn', 'drawn', ['row_level'], {tableau: 'the Pages shelf steps marks through time, but marks do not travel along links or keep seats', powerbi: 'the play axis animates a scatter chart, but points do not travel along links'}),
+      flow_nodes: N('drawn', 'drawn', ['rows'], {tableau: 'groups can merge values, but not by dragging one node onto another on the chart', powerbi: 'groups can merge values in the field list, not on the chart'}),
+      flow_hy_payer: N('drawn', 'drawn', ['rows'], {tableau: 'Viz in Tooltip shows a chart on hover, but a chart cannot be drawn inside a mark on the canvas', powerbi: 'no visual draws a chart inside each node of a network or map'}),
+      flow_hy_strip: N('native', 'extension', ['row_level'], {tableau: 'the strip alone is a Gantt bar chart; linking its rows to travelling dots is drawn', powerbi: 'a Gantt-style strip needs an AppSource custom visual; linking it to travelling dots is drawn'}),
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };

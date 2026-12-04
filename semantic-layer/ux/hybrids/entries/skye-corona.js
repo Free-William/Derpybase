@@ -32,7 +32,9 @@
       if (r.nodes.by === r.links.via) return {why: `${K.label(r.nodes.by)} can't share themselves, so there would be nothing to link.`, fix: {path: 'links.via', value: 'member'}};
       if (r.draw.stack === 'kind' && r.nodes.by === 'kind') return {why: 'Each bar is already one bill kind, so stacking it by bill kind adds nothing.', fix: {path: 'draw.stack', value: 'payer'}};
       if (r.size === r.draw.of) return {why: 'The dot size and the bar length are the same measure, so the dots would only repeat the bars.', fix: {path: 'size', value: r.draw.of === 'claims' ? 'patients' : 'claims'}};
-      if (!graph(K, r).links.length) return {why: `No two ${K.label(r.nodes.by).toLowerCase()} share any ${K.KEYS[r.links.via].many}${(r.links.min || 1) > 1 ? ' that many times' : ''}, so there would be no chords.`, fix: (r.links.min || 1) > 1 ? {path: 'links.min', value: 1} : {path: 'links.via', value: 'member'}};
+      const NK = K.KEYS[r.nodes.by], VK = K.KEYS[r.links.via], min = r.links.min || 1;
+      if (!graph(K, {...r, links: {...r.links, min: 1}}).links.length) return {why: `No two ${NK.many} share a ${VK.one}: each ${VK.one} belongs to only one ${NK.one}, so there would be no chords.`, fix: {path: 'links.via', value: 'member'}};
+      if (min > 1 && !graph(K, r).links.length) return {why: `No two ${NK.many} share at least ${min} ${VK.many}, so there would be no chords.`, fix: {path: 'links.min', value: 1}};
       return null;
     },
     needs: ['links: filter (paid claims only)', 'place: radial (angle slot per node, fixed radius)', 'mark: radial-bar (node drawn as an outward stacked bar)', 'links drawn as chords through the centre', 'join: filter by the focused node’s patients, drawn as an overlay on each bar'],
@@ -40,6 +42,8 @@
     render(el, K, recipe) {
       const r = recipe || this.recipe, NK = K.KEYS[r.nodes.by], VK = K.KEYS[r.links.via], ncol = NK.col, vcol = VK.col;
       const of = r.draw.of || 'paid', stack = r.draw.stack || 'payer', sizeKey = r.size || 'patients', OM = K.MEAS[of], SZ = K.MEAS[sizeKey];
+      // the chords and bars are built from paid claims only (held chains are left out), so say so
+      const mlab = (M, k) => k === 'claims' ? 'paid claims' : M.label.toLowerCase(), olab = mlab(OM, of), slab = mlab(SZ, sizeKey);
       const G = graph(K, r), N = G.nodes, n = N.length, minW = r.links.min || 1;
       const at = new Map(N.map((d, i) => [d.id, i]));
       // what each bar is made of: dollars or claims, split by payer or bill kind
@@ -120,14 +124,14 @@
         const line2 = hub && hub.deg ? (narrow ? `Hub: ${K.short(hub.name, 14)} (${hub.deg} of ${n - 1}).` : `Hub: ${hub.name} shares ${VK.many} with ${hub.deg} of the other ${n - 1}.`) : 'No chords.';
         const cap = wrap(line1 + ' ' + line2, Math.floor((W - 20) / 6.2));
         s += cap.map((t, k) => `<text x="10" y="${ly0 + 16 + k * 13}" style="font-size:11px;font-weight:600;fill:var(--ink)">${K.esc(t)}</text>`).join('');
-        s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">${F ? (pin != null ? 'click again to release' : 'click to pin') : 'chords = shared ' + VK.many} · bar = ${K.esc(OM.label.toLowerCase())} · dot = ${K.esc(SZ.label.toLowerCase())}</text>`;
+        s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" style="font-size:10.5px;fill:var(--muted)">${F ? (pin != null ? 'click again to release' : 'click to pin') : 'chords = shared ' + VK.many} · bar = ${K.esc(olab)} · dot = ${K.esc(slab)}</text>`;
         K.mount(svg, s);
       });
       const tipFor = (e, i) => {
         const d = N[i], fi = pin ?? hover, F = fi != null && N[fi] !== d ? N[fi] : null;
         const pays = stack === 'none' ? '' : PT[i].map((v, p) => v ? `${K.esc(names[p])} ${OM.fmt(v)}` : '').filter(Boolean).join(' · ') + '<br>';
-        const extra = F ? `<br>${pl(F.nb.get(d.id) || 0, VK.one, VK.many)} shared with ${K.esc(F.name)}, who account for ${OM.fmt(share.get(F.id)[i])} ${K.esc(OM.label.toLowerCase())} here` : '';
-        K.tip(e, `<b>${K.esc(d.name)}</b>${OM.fmt(OM.f(d))} ${K.esc(OM.label.toLowerCase())} · ${pl(d.mem.size, 'patient', 'patients')}<br>${pays}shares ${K.esc(VK.many)} with ${pl(d.deg, 'other', 'others')}${extra}`);
+        const extra = F ? `<br>${pl(F.nb.get(d.id) || 0, VK.one, VK.many)} shared with ${K.esc(F.name)}, who account for ${OM.fmt(share.get(F.id)[i])} ${K.esc(olab)} here` : '';
+        K.tip(e, `<b>${K.esc(d.name)}</b>${OM.fmt(OM.f(d))} ${K.esc(olab)} · ${pl(d.mem.size, 'patient', 'patients')}<br>${pays}shares ${K.esc(VK.many)} with ${pl(d.deg, 'other', 'others')}${extra}`);
       };
       svg.addEventListener('pointermove', e => { const g = e.target.closest('[data-i]'), i = g ? +g.dataset.i : null; if (i !== hover) { hover = i; if (pin == null) svg.redraw(); } if (g) tipFor(e, i); else K.hideTip(); });
       svg.addEventListener('pointerleave', () => { hover = null; K.hideTip(); svg.redraw(); });

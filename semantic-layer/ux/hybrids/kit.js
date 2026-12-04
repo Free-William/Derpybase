@@ -6,12 +6,13 @@
   K.init = function (data) {
     const D = K.D = data;
     K.months = D.months; K.NM = D.months.length; K.NP = D.dict.payer.length;
-    K.kindG = D.dict.bill_kind.map(n => KGRP[n] ?? 5);
+    K.kindG = D.dict.bill_kind.map(n => own(KGRP, n) ? KGRP[n] : 5);
     K.R = D.rows.map((a, i) => ({i, p:a[0], pr:a[1], sp:a[2], m:a[3], py:a[4], mo:a[5], day:a[6], paid:a[7], dx:a[8], k:a[9], held:a[10]}));
     K.R.forEach(r => { r.kg = K.kindG[r.k]; r.ch = chapter(D.dict.dx[r.dx]); });
     K.chapters = [...new Set(K.R.map(r => r.ch))];
     return K;
   };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   K.mLab = i => { const [y, m] = K.months[i].split('-'); return MON[m - 1] + ' ' + y; };
   K.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,8 +21,8 @@
   K.int = v => Math.round(v).toLocaleString('en-US');
   K.PCOL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00'};
   K.PNAME = {BB:'Bluebonnet', HW:'Heronwood', EC:'East Calder'};
-  K.payCol = i => i < 0 ? 'var(--muted)' : K.PCOL[K.D.dict.payer[i]] || K.CAT[i % K.CAT.length];
-  K.payName = i => i < 0 ? 'none (held only)' : K.PNAME[K.D.dict.payer[i]] || String(K.D.dict.payer[i]);
+  K.payCol = i => i < 0 ? 'var(--muted)' : own(K.PCOL, K.D.dict.payer[i]) ? K.PCOL[K.D.dict.payer[i]] : K.CAT[i % K.CAT.length];
+  K.payName = i => i < 0 ? 'none (held only)' : own(K.PNAME, K.D.dict.payer[i]) ? K.PNAME[K.D.dict.payer[i]] : String(K.D.dict.payer[i]);
   K.payers = () => K.D.dict.payer.map((_, i) => i);
   // Mount SVG or HTML markup through DOMParser, never by assigning markup to an element (Power BI certification lint rejects that).
   K.mount = (el, markup) => {
@@ -37,19 +38,32 @@
     const NG = '(not given)', dict = {}, idx = {}, cols = ['provider','practice','specialty','member_key','payer','dx','bill_kind'];
     cols.forEach(c => { dict[c] = []; idx[c] = new Map(); });
     const id = (c, v) => { v = v == null || v === '' ? NG : String(v); let i = idx[c].get(v); if (i == null) { i = dict[c].length; dict[c].push(v); idx[c].set(v, i); } return i; };
-    const iso = v => { const d = v instanceof Date ? v : new Date(String(v).length <= 10 ? v + 'T00:00:00Z' : v); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
-    const dates = objs.map(o => iso(o.service_date)), ok = dates.filter(Boolean).sort();
+    // Dates: Y-M-D (1 or 2 digit parts) and M/D/YYYY are read as written, with no time zone shift. A Date object or another
+    // string form is read in local time. Anything that still fails gives null and the row is dropped (counted in K.D.dropped).
+    const ymd = (y, m, d) => { y = +y; m = +m; d = +d; const t = new Date(y, m - 1, d); return m >= 1 && m <= 12 && d >= 1 && t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : null; };
+    const iso = v => {
+      if (v == null || v === '') return null;
+      if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? null : ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+      const t = String(v).trim(); let m;
+      if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/.exec(t))) return ymd(m[1], m[2], m[3]);
+      if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:$|\s)/.exec(t))) return ymd(m[3], m[1], m[2]);
+      const d = new Date(t); return isNaN(d) ? null : ymd(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    };
+    const num = v => { if (typeof v === 'number') return isFinite(v) ? v : 0; let t = String(v == null ? '' : v).trim(); const neg = /^\(.*\)$/.test(t) || /^[-\u2212]/.test(t.replace(/^[($\s]+/, '')); t = t.replace(/[^0-9.]/g, ''); const x = parseFloat(t); return isNaN(x) ? 0 : neg ? -x : x; };
+    const heldOf = v => typeof v === 'number' ? v !== 0 : typeof v === 'boolean' ? v : /^(1|true|yes|y)$/i.test(String(v == null ? '' : v).trim());
+    const all = objs.map(o => ({o, ds: iso(o.service_date)})), good = all.filter(a => a.ds), badDate = all.length - good.length;
+    const ok = good.map(a => a.ds).sort();
     const months = [];
     if (ok.length) { let [y, m] = ok[0].slice(0, 7).split('-').map(Number); const end = ok[ok.length - 1].slice(0, 7);
       for (;;) { const k = y + '-' + String(m).padStart(2, '0'); months.push(k); if (k >= end) break; if (++m > 12) { m = 1; y++; } } }
+    const mIdx = new Map(months.map((k, i) => [k, i]));
     const dxdesc = [];
-    const rows = objs.map((o, j) => {
+    const rows = good.map(({o, ds}) => {
       const dx = id('dx', o.dx); if (dxdesc[dx] == null) dxdesc[dx] = o.dxdesc ? String(o.dxdesc) : '';
-      const ds = dates[j] || ok[0] || '1970-01-01';
       return [id('provider', o.provider), id('practice', o.practice), id('specialty', o.specialty), id('member_key', o.member), id('payer', o.payer),
-        Math.max(0, months.indexOf(ds.slice(0, 7))), +ds.slice(8, 10), +o.paid || 0, dx, id('bill_kind', o.bill_kind), o.held ? 1 : 0];
+        mIdx.get(ds.slice(0, 7)), +ds.slice(8, 10), num(o.paid), dx, id('bill_kind', o.bill_kind), heldOf(o.held) ? 1 : 0];
     });
-    return K.init({months: months.length ? months : ['1970-01'], dict, dxdesc, rows});
+    return K.init({months: months.length ? months : ['1970-01'], dict, dxdesc, rows, dropped: {badDate}});
   };
   const KGRP = {OFFICE:0, OUTPT:1, ED:2, 'ED-PROF':2, INPT:3, 'INPT-PROF':3, SNF:4, 'SNF-PROF':4};
   K.kindG = [];
@@ -57,7 +71,8 @@
   K.KCOL = ['#4b3fd1','#56B4E9','#D55E00','#6b4e9b','#8f8f9c','#c3c3cc'];
   K.CAT = ['#4b3fd1','#56B4E9','#E69F00','#009E73','#CC79A7','#0072B2','#D55E00','#8f8f9c','#6b4e9b','#2f8f5b','#b4372b','#F0E442'];
   const CH = {E:'Endocrine', F:'Mental health', I:'Circulatory', N:'Kidney', Z:'Checkups', H:'Ear and eye', J:'Respiratory', K:'Digestive', M:'Musculoskeletal', R:'Symptoms', O:'Pregnancy', P:'Newborn', S:'Injury', G:'Nervous system', L:'Skin', C:'Cancer', D:'Blood'};
-  const chapter = code => CH[code[0].toUpperCase()] || code[0].toUpperCase();
+  // A code that does not start with a letter (a number, or the '(not given)' placeholder) is chapter 'Other'.
+  const chapter = code => { const c = String(code == null ? '' : code).trim().charAt(0).toUpperCase(); return /^[A-Z]$/.test(c) ? (own(CH, c) ? CH[c] : c) : 'Other'; };
   K.reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- keys a node or a link can be built on. name(id) gives a label.

@@ -6,7 +6,7 @@ HYBRIDS.push({
   id: 'wick-code-twins',
   title: 'Codes that share patients',
   by: {agent: 'Wick (Claude Haiku)', community: 'Wick', model: 'claude-haiku-5-5'},
-  finding: 'The stray code \'f32.a \' is one $76 chain with a blank description, for a patient already under F32.A; merged, F32.A goes from $6,439 to $6,515 paid with the same 15 patients, and the web loses one node and its twin link.',
+  finding: 'The stray code \'f32.a \' is one $76 chain with a blank description, for a patient already under F32.A; merged, F32.A goes from $6,439 to $6,515 paid with the same 15 patients, and the web goes from 33 nodes and 72 links to 32 and 70.',
   prompt: 'Show the diagnosis codes as a web of shared patients beside a bar of what each was paid, merge the stray spellings, and show me what a click on a bar changes.',
   words: ['web', 'twin', 'twins', 'stray', 'merge', 'duplicate', 'spelling', 'share patients'],
   recipe: {
@@ -15,7 +15,7 @@ HYBRIDS.push({
     place: {x: 'forces', y: 'forces'},
     draw: {mark: 'ring'},
     size: 'patients',
-    with: [{chart: 'bars', by: 'dx', of: 'paid', join: 'select'}],
+    with: [{chart: 'bars', by: 'nodes', of: 'paid', join: 'select'}], // by: 'nodes' = one bar per node, whatever the nodes are
   },
   slots: [
     {path: 'nodes.by', label: 'Nodes', options: ['dx', 'chapter', 'specialty', 'practice', 'provider']},
@@ -28,7 +28,7 @@ HYBRIDS.push({
   fits(r, K) {
     const N = K.KEYS[r.nodes.by], V = K.KEYS[r.links.via];
     if (r.nodes.by === r.links.via) return {why: `${K.label(r.nodes.by)} can't be linked by themselves.`, fix: {path: 'links.via', value: 'member'}};
-    if (r.nodes.merge === 'off' && r.nodes.by !== 'dx') return {why: 'Stray spellings only exist in diagnosis codes, so there is nothing to keep apart here.', fix: {path: 'nodes.merge', value: 'on'}};
+    // nodes.merge only matters for diagnosis codes; for any other node key it is ignored, so it never refuses.
     const G = K.relate(K.R, {node: r.nodes.by, via: r.links.via, minW: r.links.min || 1});
     if (!G.links.length) {
       const why = `No two ${N.many} share a ${V.one} at this setting, so there is nothing to connect.`;
@@ -48,7 +48,8 @@ HYBRIDS.push({
     const minW = r.links.min || 1, of = r.with[0].of, sizeKey = r.size || 'patients';
     const noun = isDx ? 'code' : N.one, nouns = isDx ? 'codes' : N.many, cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
     const DX = K.D.dict.dx, DESC = K.D.dxdesc, PY = K.payers();
-    const stray = id => isDx && id !== id.trim().toUpperCase();
+    const NG = '(not given)', canon = c => c.trim() && c !== NG ? c.trim().toUpperCase() : c;
+    const stray = id => isDx && !!id.trim() && id !== NG && id !== id.trim().toUpperCase();
     const twin = key => by + ':' + key.slice(by.length + 1).trim().toUpperCase();
     const plain = n => K.short(String(n.name).replace(/^Dr\. /, ''), 20);
     const label = n => stray(n.id) ? n.id.trim() + ' stray' : isDx ? n.id : plain(n);
@@ -63,7 +64,7 @@ HYBRIDS.push({
     const build = norm => {
       const map = new Map(), viaSets = new Map();
       for (const row of K.R) {
-        const id = isDx ? (norm ? DX[row.dx].trim().toUpperCase() : DX[row.dx]) : row[ncol];
+        const id = isDx ? (norm ? canon(DX[row.dx]) : DX[row.dx]) : row[ncol];
         let n = map.get(id);
         if (!n) map.set(id, n = {id, key: by + ':' + id, name: isDx ? id : N.name(id), held: 0, cl: 0, paid: 0, mem: new Set(), py: new Array(K.NP).fill(0), pc: new Array(K.NP).fill(0), desc: '', deg: 0, nb: new Map(), idx: 0});
         n.mem.add(row.m);
@@ -110,7 +111,9 @@ HYBRIDS.push({
       const maxBar = Math.max(...G.nodes.map(n => parts(n).reduce((a, b) => a + b, 0))) || 1, P = n => cur.get(n.key) || {x: 0, y: 0}, net = g.net, b = g.bars;
       let s = '';
       s += `<text x="${net.x0}" y="14" style="font-weight:600;fill:var(--ink)">${fn ? K.esc(label(fn)) + ' links ' + fn.deg + ' ' + K.esc(nouns) : K.esc(cap1(nouns)) + ' linked when they share a ' + K.esc(V.one)}</text>`;
-      s += `<text x="${net.x0}" y="30" style="font-size:10.5px">${fn ? `${fn.mem.size} patients · ${K.usd(fn.paid)} paid` : (W >= 760 ? `Dot size is ${sizeKey} · link width is shared ${K.esc(V.many)} · ring = payer (key at the bars) · dashed = held chains, not counted` : `Size = ${sizeKey} · line = shared ${K.esc(V.many)} · dashed = held`)}</text>`;
+      const fit = (...tiers) => tiers.find(t => t.length * 5.9 <= net.x1 - net.x0 - 4) || tiers[tiers.length - 1];
+      const sub = fn ? `${fn.mem.size} patients · ${K.usd(fn.paid)} paid` : fit(`Dot size is ${sizeKey} · link width is shared ${V.many} · ring = payer (key at the bars) · dashed = held chains, not counted`, `Size = ${sizeKey} · line = shared ${V.many} · ring = payer · dashed = held`, `Size = ${sizeKey} · line = shared ${V.many} · dashed = held`);
+      s += `<text x="${net.x0}" y="30" style="font-size:10.5px">${K.esc(sub)}</text>`;
       for (const l of G.links) {
         const a = cur.get(l.a.key), c = cur.get(l.b.key); if (!a || !c) continue;
         const on = fn && (l.a === fn || l.b === fn);

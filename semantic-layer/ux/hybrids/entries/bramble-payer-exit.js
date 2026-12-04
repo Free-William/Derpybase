@@ -32,9 +32,12 @@ HYBRIDS.push({
     if (from === to) return {why: `${K.label(from)[0].toUpperCase() + K.label(from).slice(1)} can't be linked to themselves.`, fix: {path: 'links.to', value: 'provider'}};
     if (r.window && r.window.from > K.NM - 1) return {why: 'That window starts after the last month in these rows.', fix: {path: 'window.from', value: 0}};
     const lo = r.window ? r.window.from : 0, hi = r.window ? Math.min(r.window.to, K.NM - 1) : K.NM - 1;
-    const right = new Set(K.R.filter(x => x.mo >= lo && x.mo <= hi && (r.links.of !== 'paid' || !x.held)).map(x => x[K.KEYS[to].col])).size;
+    // the right-hand nodes that actually received something: paid dollars above zero, or claims (render drops the rest)
+    const sum = new Map(); K.R.forEach(x => { if (x.mo >= lo && x.mo <= hi && (r.links.of !== 'paid' || !x.held)) { const id = x[K.KEYS[to].col]; sum.set(id, (sum.get(id) || 0) + (r.links.of === 'paid' ? x.paid : 1)); } });
+    const right = [...sum.values()].filter(v => v > 0).length;
     const take = (r.remove && r.remove.upto) || 0;
-    if (take >= right) return {why: `Taking out ${take} of the ${right} ${K.KEYS[to].many} leaves nothing to compare.`, fix: {path: 'remove.upto', value: 1}};
+    if (!right) return {why: `No ${K.KEYS[to].many} were paid any dollars in this window, so there is nothing to draw.`, fix: lo > 0 ? {path: 'window.from', value: 0} : {path: 'links.of', value: 'claims'}};
+    if (take >= right) return {why: `Taking out ${take} of the ${right} ${right === 1 ? K.KEYS[to].one : K.KEYS[to].many} leaves nothing to compare.`, fix: {path: 'remove.upto', value: Math.min(1, right - 1)}};
     return null;
   },
   needs: [
@@ -65,6 +68,7 @@ HYBRIDS.push({
     const pv = bIds.map((_, i) => ({i, name: B.name(bIds[i]), paid: paid.reduce((s, a) => s + a[i], 0)})).filter(p => p.paid > 0).sort((a, b) => b.paid - a.paid), NB = pv.length;
     const curve = L.map((_, y) => { const o = pv.map(p => p.i).sort((a, b) => paid[y][b] - paid[y][a]); let c = 0; const cum = [0], rank = new Map(); o.forEach((i, k) => { c += paid[y][i]; cum.push(c / ptot[y]); rank.set(i, k + 1); }); return {cum, rank}; });
     const lmax = Math.max(1e-9, ...paid.map(a => Math.max(...a)));
+    if (!NB) { K.mount(el, `<p style="padding:16px;color:var(--muted)">No ${K.esc(B.many)} were paid in this window.</p>`); return; }
     const take = Math.min((r.remove && r.remove.upto) || 0, NB - 1);
     const gone = new Set(pv.slice(0, take).map(p => p.i)); let hp = null, hy = null;
     const pc = v => v <= 0 ? '0%' : v < .005 ? '<1%' : Math.round(v * 100) + '%';
@@ -144,7 +148,7 @@ HYBRIDS.push({
       const ex = eb, bw = ex.x1 - ex.x0 - (wide ? 40 : 52);
       s += `<text x="${ex.x0}" y="${ex.y0 - 18}" style="font-weight:600;fill:var(--ink)">${gone.size ? `Share of each ${K.esc(A.one)}'s ${word} lost` : `Share of each ${K.esc(A.one)}'s ${word} at the top ${K.esc(B.one)}`}</text>`;
       L.forEach((_, y) => {
-        const v = gone.size ? lost(y) : paid[y][pv[0].i] / ptot[y], yy = ex.y0 + y * gap;
+        const v = gone.size ? lost(y) : pv.length ? paid[y][pv[0].i] / ptot[y] : 0, yy = ex.y0 + y * gap;
         s += `<g data-y="${y}" style="cursor:pointer"><text x="${ex.x0}" y="${yy + bh - 2}" style="fill:var(--ink2)">${K.esc(tag(y, W < 480 ? 13 : 17))}</text><rect x="${ex.x0 + bl}" y="${yy}" width="${bw - bl}" height="${bh}" rx="2" fill="var(--line)"/><rect x="${ex.x0 + bl}" y="${yy}" width="${(bw - bl) * v}" height="${bh}" rx="2" fill="${col(y)}"/><text x="${ex.x0 + bw + 6}" y="${yy + bh - 2}" style="font-weight:700;fill:var(--ink)">${gone.size && v > 0 ? '−' : ''}${pc(v)}</text></g>`;
       });
       const lostAll = [...gone].reduce((a, i) => a + pv.find(p => p.i === i).paid, 0) / tot;
@@ -159,7 +163,7 @@ HYBRIDS.push({
     });
     svg.addEventListener('pointerleave', () => { hp = hy = null; K.hideTip(); svg.redraw(); });
     svg.addEventListener('click', e => {
-      if (e.target.closest('[data-reset]')) { if (gone.size) gone.clear(); else gone.add(pv[0].i); svg.redraw(); return; }
+      if (e.target.closest('[data-reset]')) { if (gone.size) gone.clear(); else if (pv.length) gone.add(pv[0].i); svg.redraw(); return; }
       const g = e.target.closest('[data-p]'); if (!g) return; const i = +g.dataset.p; gone.has(i) ? gone.delete(i) : gone.add(i); svg.redraw();
     });
   },

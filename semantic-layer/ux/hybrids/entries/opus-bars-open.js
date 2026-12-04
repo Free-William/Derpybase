@@ -19,14 +19,41 @@ HYBRIDS.push({
     {path: 'window.from', label: 'From month', options: [0, 6, 12]},
     {path: 'draw.mark', label: 'Drawn as', options: ['dot', 'ring']},
   ],
-  fits(r, K) {
-    const B = r.with[0].by, N = r.nodes.by, V = r.links.via;
-    if (B === N) return {why: `Each bar is already one ${K.KEYS[B].one}, so it can't be split into ${K.KEYS[N].many}.`, fix: {path: 'nodes.by', value: B === 'provider' ? 'practice' : 'provider'}};
-    if (V === N) return {why: `${K.label(N)} can't be linked by sharing themselves.`, fix: {path: 'links.via', value: 'member'}};
-    if (V === B) return {why: `Bars of ${K.KEYS[B].many} can't be linked by shared ${K.KEYS[B].many}, because a bar is exactly one of them.`, fix: {path: 'links.via', value: 'member'}};
-    if (V === 'dx' && B === 'chapter') return {why: 'Each diagnosis sits in exactly one chapter, so no two chapters can share a diagnosis.', fix: {path: 'links.via', value: 'member'}};
-    if (V === 'payer' && (r.links.min || 1) > K.NP) return {why: `There are only ${K.NP} payers, so no two things can share ${r.links.min} of them.`, fix: {path: 'links.min', value: 1}};
+  // Is there any link to draw at all? A link is two nodes of one bar sharing a value of V, or an opened node sharing one with another bar.
+  // Looks at every bar and every node in the window (the drawing only shows the biggest few, so this never refuses a form that could draw one).
+  linked(r, K, min) {
+    const B = K.KEYS[r.with[0].by].col, N = K.KEYS[r.nodes.by].col, V = K.KEYS[r.links.via].col, w0 = r.window ? r.window.from || 0 : 0, w1 = r.window && r.window.to != null ? r.window.to : K.NM - 1;
+    const bars = new Map(), BV = new Map(), add = (m, k, v) => { let t = m.get(k); if (!t) m.set(k, t = new Set()); t.add(v); };
+    for (const x of K.R) { if (x.mo < w0 || x.mo > w1) continue; let nm = bars.get(x[B]); if (!nm) bars.set(x[B], nm = new Map()); add(nm, x[N], x[V]); add(BV, x[B], x[V]); }
+    const inter = (a, b) => { let w = 0; for (const v of a) if (b.has(v)) w++; return w; };
+    for (const [b, nm] of bars) {
+      const sets = [...nm.values()];
+      for (let i = 0; i < sets.length; i++) { for (let j = i + 1; j < sets.length; j++) if (inter(sets[i], sets[j]) >= min) return true; for (const [q, qs] of BV) if (q !== b && inter(sets[i], qs) >= min) return true; }
+    }
+    return false;
+  },
+  // the refusal alone (no fix): {why} or null
+  check(r, K) {
+    const B = r.with[0].by, N = r.nodes.by, V = r.links.via, min = r.links.min || 1;
+    if (B === N) return {why: `Each bar is already one ${K.KEYS[B].one}, so it can't be split into ${K.KEYS[N].many}.`, pf: [['nodes.by', B === 'provider' ? 'practice' : 'provider']]};
+    if (V === N) return {why: `${K.label(N)} can't be linked by sharing themselves.`, pf: [['links.via', 'member']]};
+    if (V === B) return {why: `Bars of ${K.KEYS[B].many} can't be linked by shared ${K.KEYS[B].many}, because a bar is exactly one of them.`, pf: [['links.via', 'member']]};
+    if (V === 'dx' && B === 'chapter') return {why: 'Each diagnosis sits in exactly one chapter, so no two chapters can share a diagnosis.', pf: [['links.via', 'member']]};
+    if (V === 'payer' && min > K.NP) return {why: `There are only ${K.NP} payers, so no two things can share ${min} of them.`, pf: [['links.min', 1]]};
+    if (!this.linked(r, K, min)) return min > 1 && this.linked(r, K, 1) ? {why: `No two ${K.KEYS[N].many} share ${min} or more ${K.KEYS[V].many}, so no link could ever be drawn.`, pf: [['links.min', 1]]}
+      : {why: `A ${K.KEYS[V].one} belongs to only one ${K.KEYS[N].one} and one ${K.KEYS[B].one} here, so no link could ever be drawn.`, pf: [['links.via', 'member']]};
     return null;
+  },
+  fits(r, K) {
+    const bad = this.check(r, K); if (!bad) return null;
+    const apply = f => f.reduce((q, [p, v]) => K.set(q, p, v), r), good = f => !this.check(apply(f), K);
+    // the plain fix if it works; otherwise the first single change that does, then the first pair (a new key plus linking by patients)
+    const sl = h => h.slots.filter(s => ['nodes.by', 'with.0.by', 'links.via', 'links.min'].includes(s.path));
+    const singles = sl(this).flatMap(s => s.options.map(o => [[s.path, o]])).filter(f => K.get(r, f[0][0]) !== f[0][1]);
+    const pairs = sl(this).flatMap(s => s.options.map(o => [[s.path, o], ['links.via', 'member']])).filter(f => f[0][0] !== 'links.via' && K.get(r, f[0][0]) !== f[0][1]);
+    const fix = [bad.pf, ...singles, ...pairs].find(good) || bad.pf;
+    return fix.length === 1 ? {why: bad.why, fix: {path: fix[0][0], value: fix[0][1]}}
+      : {why: bad.why, label: fix.some(([p]) => p === 'links.via') ? 'Link by shared patients instead' : 'Change both pieces', fix: {set: fix.map(([path, value]) => ({path, value}))}};
   },
   needs: ['join "open": a bar segment becomes its node, the bar row makes room for the subnetwork', 'links from an opened node to other bars (distinct shared values in common)'],
   height: 560,
@@ -58,12 +85,13 @@ HYBRIDS.push({
     let svg;
     // wrap a sentence into lines of at most n characters
     const wrap = (txt, n) => { const out = []; let cur = ''; for (const w of txt.split(' ')) { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } if (cur) out.push(cur); return out; };
+    const win = w0 > 0 || w1 < K.NM - 1 ? `${w1 < K.NM - 1 ? K.mLab(w0) + ' to ' + K.mLab(w1) : 'From ' + K.mLab(w0)}: ` : '';
     function caption(W, shownNodes, allNodes, pairs, best) {
-      if (!open) return `${BARS.length} ${BK.many} by ${unit === 'claims' ? 'claims' : 'dollars paid'}${allBars.length > BARS.length ? `, top ${BARS.length} of ${allBars.length} shown` : ''}. Click a bar to open it into its ${NK.many} and see who they share ${VK.many} with.`;
+      if (!open) return `${win}${BARS.length} ${BK.many} by ${unit === 'claims' ? 'claims' : 'dollars paid'}${allBars.length > BARS.length ? `, top ${BARS.length} of ${allBars.length} shown` : ''}. Click a bar to open it into its ${NK.many} and see who they share ${VK.many} with.`;
       const nn = allNodes > shownNodes ? `the top ${shownNodes} of ${allNodes} ${NK.many}` : `${allNodes} ${allNodes === 1 ? NK.one : NK.many}`;
       const a = shownNodes < 2 ? `${open.name} has ${nn}, so there are no pairs to link.` : pairs ? `${open.name} has ${nn}, and ${pairs} pair${pairs > 1 ? 's' : ''} of them share${pairs > 1 ? '' : 's'} ${minW > 1 ? 'at least ' + minW + ' ' : ''}${VK.many}.` : `${open.name} has ${nn}, and no two of them share ${minW > 1 ? 'at least ' + minW + ' ' : ''}${VK.many}.`;
       const b = best ? ` ${best.w} ${vName(best.w)} also appear${best.w === 1 ? 's' : ''} at ${best.bar.name}, the most of any other bar.` : ` No other bar shares ${minW > 1 ? 'at least ' + minW + ' ' : ''}${VK.many} with it.`;
-      return a + b + (W < 500 ? '' : ' Click the bar again to close.');
+      return win + a + b + (W < 500 ? '' : ' Click the bar again to close.');
     }
     function draw(svg, W, H) {
       const nB = BARS.length, lw = Math.min(170, W * .38), bmax = W - lw - 70, rh = 26, sc = v => v / BARS[0].val * bmax;

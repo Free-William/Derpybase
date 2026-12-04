@@ -1,0 +1,8 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All incidents,table,incident,,,,number,
+open,Open,table,incident,,,is_open == 1,priority,
+mine,Assigned to me,table,incident,,,assignee == me() and is_open == 1,priority,
+unassigned,Unassigned,table,incident,,,status == 'New' and assignee == '',priority,
+p1,Open P1,table,incident,,,live_p1 == 'yes',number,
+breached,SLA breached,table,incident,,,breached == 'yes',number,
+hold,On hold,table,incident,,,status == 'On hold',number,

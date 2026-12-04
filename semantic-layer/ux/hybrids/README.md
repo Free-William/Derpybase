@@ -100,11 +100,11 @@ The gallery opens with a **Build one yourself** workbench, and each card has an 
   - It then fills pieces from cues such as "linked by diagnosis", "at least 3", "claims against paid", "drawn as dots", "within 30 days" and "from Jul 2024".
   - Every change passes `fits()`. If it doesn't, the plan applies the fix and says so.
   - Pass `ctx` (the open form and recipe) and "same but ..." keeps the form and changes only the pieces named.
-  - The workbench replays the steps 450 ms apart, with a sentence for each. "Show me how" replays the current recipe from empty pieces.
+  - The workbench replays the steps about 250 ms apart, with a sentence for each; pieces that keep their defaults fill in together. Esc, a click on the board or Skip to end jumps to the finished recipe. "Show me how" replays the current recipe from empty pieces.
   - To use a real model later, replace `HPlan.plan` with an async function that returns the same shape.
 - `studio_rows.js` (`HStudioRows.fromModel(model, cutoff)`) builds rows.json's shape from Studio's in-page model, so the workbench can run on live data. It ports `make_rows.py`.
 
 Checks:
-- `node test_plan.js`: each entry's own prompt plans back to that entry with its default recipe. It also checks 26 paraphrases, refusals and their fixes, and that "Show me how" rebuilds the recipe.
+- `node test_plan.js`: each entry's own prompt plans back to that entry with its default recipe. It also checks 26 paraphrases, the reviewers' repros, that each of the 130 non-default piece options can be reached by typing (`HPlan.askFor`), refusals and both fix forms, and that "Show me how" rebuilds the recipe.
 - `node test_studio_rows.js`: on studio.html's model at CUT-FINAL, `fromModel` gives exactly rows.json.
 - `NODE_PATH=$(npm root -g) node test_studio.js gallery.html [shots]`: drives the workbench at 1360 and 400 px with the keyboard. It changes a piece, takes a refusal and its fix, runs a prompt replay, opens every card in pieces, and checks there is no sideways scroll.

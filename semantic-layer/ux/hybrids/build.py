@@ -54,7 +54,7 @@ svg text{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);
 .hk-tip{position:fixed;pointer-events:none;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:280px;display:none;color:var(--ink2)}
 .hk-tip b{display:block;font-size:14px;color:var(--ink)}
 .foot{color:var(--muted);font-size:13px;margin-top:24px}
-.bench{margin:0 0 26px}
+.bench{margin:0 0 26px;scroll-margin-top:8px}
 .bench h2{font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
 .bench>p{margin:0 0 10px;color:var(--ink2);max-width:80ch}
 .openp{align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);display:inline-flex;gap:6px;align-items:center}
@@ -94,8 +94,10 @@ try {
   const bench = window.HSTUDIO = HStudio.mount(benchEl, {K, hybrids: list, start: 'opus-scatter-net'});
   grid.addEventListener('click', e => {
     const b = e.target.closest('[data-open]'); if (!b) return;
-    bench.select(b.dataset.open);
-    document.getElementById('build').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+    const card = document.getElementById(b.dataset.open), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const to = () => { const top = document.getElementById('build').getBoundingClientRect().top + scrollY - 8; scrollTo({top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth'}); };
+    bench.arrive(b.dataset.open, () => { card.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); b.focus({preventScroll: true}); });
+    to();
     const t = benchEl.querySelector('.hs-tab[aria-selected="true"]'); t && t.focus({preventScroll: true});
   });
 } catch (e) { benchEl.textContent = 'The workbench failed to load: ' + (e && e.message || e); console.error(e); }

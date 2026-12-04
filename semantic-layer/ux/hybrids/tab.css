@@ -2,7 +2,7 @@
    (--bg --panel --ink --ink2 --muted --line --line2 --accent --accent-soft --held), with fallbacks so it also
    mounts on a page that sets none. The pieces copy Studio's snap.css: 40px pieces, a colour bar, the same tooth path,
    a snap-in ring, a shake on a clash, and a refusal with the fix one click away. */
-.hstudio{--hs-chip:light-dark(#f6f6f9,#25252e);--hs-chipline:light-dark(#d9d9e2,#3a3a46);--hs-tooth:light-dark(#55556a,#a9a9b8);--hs-ok:#009E73;
+.hstudio{--hs-tab:light-dark(#e4e4ee,#3a3a4c);--hs-notch:light-dark(#cfcfdd,#12121a);--hs-chip:light-dark(#f6f6f9,#25252e);--hs-chipline:light-dark(#d9d9e2,#3a3a46);--hs-tooth:light-dark(#55556a,#a9a9b8);--hs-ok:#009E73;
   position:relative;display:grid;gap:12px;background:var(--panel,#fff);color:var(--ink,#1c1c21);border:1px solid var(--line,#e4e2dc);border-radius:14px;padding:14px;font-size:14px;line-height:1.45}
 .hstudio *{box-sizing:border-box;min-width:0}
 .hstudio button,.hstudio input{font:inherit;color:inherit}
@@ -53,10 +53,11 @@
 .hstudio .hs-caret{font-size:10px;color:var(--muted,#76767f);margin-left:auto}
 .hstudio .hs-teeth{position:absolute;left:14px;width:74px;height:9px;pointer-events:none;overflow:visible}
 .hstudio .hs-piece[data-kind="meas"] .hs-teeth{bottom:-9px}
-.hstudio .hs-piece[data-kind="dim"] .hs-teeth{top:-1px}
-.hstudio .hs-teeth .t.need{fill:var(--hs-chip);stroke:var(--hs-tooth);stroke-width:1.4}
-.hstudio .hs-teeth .s.reach{fill:var(--panel,#fff);stroke:var(--hs-tooth);stroke-width:1.4}
+.hstudio .hs-piece[data-kind="dim"] .hs-teeth{top:0}
+.hstudio .hs-teeth .t.need{fill:var(--hs-tab);stroke:var(--hs-tooth);stroke-width:1.4}
+.hstudio .hs-teeth .s.reach{fill:var(--hs-notch);stroke:none}
 .hstudio .hs-teeth .clash{fill:var(--held,#b4372b);stroke:var(--held,#b4372b)}
+.hstudio .hs-teeth .s.reach.clash{stroke:none}
 .hstudio .hs-piece.hs-ghost{border-style:dashed;background:var(--panel,#fff);box-shadow:none;color:var(--muted,#76767f)}
 .hstudio .hs-piece.hs-ghost .hs-cb{opacity:.25}
 .hstudio .hs-piece.hs-snapin{animation:hsSnapIn .38s cubic-bezier(.2,1.6,.4,1)}
@@ -111,10 +112,20 @@
 .hstudio svg text{font-size:12px;fill:var(--ink2,#45454d);paint-order:stroke;stroke:var(--panel,#fff);stroke-width:3px;stroke-linejoin:round}
 .hstudio .hs-teeth path{paint-order:normal}
 
+/* the way back from a card, the arrival flash, and the key to the teeth */
+.hstudio .hs-back{font-size:13px;color:var(--accent,#4b3fd1);font-weight:600;text-decoration:none;border:1px solid var(--line,#e4e2dc);border-radius:8px;padding:3px 9px;background:var(--panel,#fff)}
+.hstudio .hs-back:hover{border-color:var(--accent,#4b3fd1)}
+.hstudio .hs-back[hidden]{display:none}
+.hstudio .hs-board.hs-flash{animation:hsFlash 1.1s ease-out}
+.hstudio .hs-key{margin:2px 0 0;font-size:11.5px;color:var(--muted,#76767f);background:var(--panel,#fff);width:fit-content;max-width:100%;padding:0 4px;border-radius:3px}
+.hstudio .hs-menu li.hs-nofix{opacity:.6;cursor:not-allowed}
+.hstudio .hs-menu li.hs-nofix:hover{background:none}
+@keyframes hsFlash{0%{box-shadow:0 0 0 0 var(--accent,#4b3fd1),0 0 0 6px var(--accent-soft,#eeecff)}100%{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}}
 @media(max-width:640px){
   .hstudio{padding:10px;gap:10px}
-  .hstudio .hs-forms{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;margin:0 -2px}
-  .hstudio .hs-tab{flex:none;scroll-snap-align:start}
+  .hstudio .hs-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .hstudio .hs-tab{white-space:normal;text-align:left;line-height:1.2;min-height:40px;padding:4px 8px 4px 6px}
+  .hstudio .hs-tab .hs-soon{display:none}
   .hstudio .hs-sentence{font-size:15px;gap:10px 3px}
   .hstudio .hs-piece{font-size:13.5px}
   .hstudio .hs-btn{padding:0 11px}

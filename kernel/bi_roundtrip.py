@@ -355,13 +355,19 @@ def _tab_ref(ir, tname, cname):
     return "[%s]" % tableau_names(ir)[(tname, cname)]
 
 
-def to_tableau_calc(ir, tree):
+def to_tableau_calc(ir, tree, inline=False):
+    """inline=True writes a measure reference as the referenced measure's own formula (a multi-fact data source
+    can't publish nested calculations)."""
     op = tree["op"]
     if op == "measure":
+        if inline:
+            sub = next(mm for _t, mm in _all_measures(ir) if mm["name"] == tree["measure"])
+            if sub.get("formula"):
+                return to_tableau_calc(ir, parse_formula(ir, sub["formula"]), inline=True)
         return "[%s]" % tableau_measure_name(ir, tree["table"], tree["measure"])
     if op == "ratio":
         # SUM over no rows is NULL and x / 0 is NULL in Tableau, as DIVIDE gives BLANK in DAX: same result states
-        return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0]), to_tableau_calc(ir, tree["args"][1]))
+        return "(%s) / (%s)" % (to_tableau_calc(ir, tree["args"][0], inline), to_tableau_calc(ir, tree["args"][1], inline))
     if op == "count_rows":
         t = table(ir, tree["table"])
         key = t["columns"][0]["name"]
@@ -1260,9 +1266,16 @@ def tableau_split(ir):
     """One Tableau data source per fact table when the model isn't a tree (Power BI's star with several facts
     sharing dimensions has cycles in Tableau's terms). Each part holds one fact, the dimensions it reaches, its
     measures, and the measures of other parts it doesn't need. A measure that reads two facts is left out of
-    every part (blocked: Tableau would need blending)."""
+    every part (blocked: Tableau would need blending).
+
+    Opt-in: ir["tableau_split"] = "multi-fact" (or with_split(ir, "multi-fact")) writes ONE data source holding every
+    fact instead, for Tableau 2024.2.1 and later (multi_fact_part)."""
     if is_tree(ir):
         return [ir]
+    if ir.get("tableau_split", "per-fact") == "multi-fact":
+        return [multi_fact_part(ir)]
+    if ir.get("tableau_split", "per-fact") != "per-fact":
+        raise ValueError("tableau_split must be 'per-fact' or 'multi-fact', not %r" % ir.get("tableau_split"))
     facts = [t["name"] for t in ir["tables"] if any(r["from_table"] == t["name"] for r in ir["relationships"])]
     parts = []
     for f in facts:
@@ -1282,6 +1295,175 @@ def tableau_split(ir):
             t["measures"] = [m for m in t.get("measures", []) if _reads_only(part, m)]
         parts.append(part)
     return parts
+
+
+TABLEAU_SPLITS = ("per-fact", "multi-fact")
+
+
+def with_split(ir, split):
+    """The IR with a Tableau split mode set, for the writers that call tableau_split() (to_twb, write_twbx, write_tdsx,
+    tableau_sheets, tableau_data_files, receipt). 'per-fact' is the default and the shape Desktop has opened since
+    2025.1; 'multi-fact' needs Tableau 2024.2.1 or later."""
+    if split not in TABLEAU_SPLITS:
+        raise ValueError("split must be one of %s, not %r" % (", ".join(TABLEAU_SPLITS), split))
+    return dict(ir, tableau_split=split)
+
+
+def _facts(ir):
+    return sorted({r["from_table"] for r in ir["relationships"] if r.get("active", True)})
+
+
+def _fact_reach(ir, fact):
+    """The tables a fact reaches along active many-to-one relationships, stopping at other facts: in a multi-fact data
+    source the facts are base tables, and a base table doesn't relate to another base table."""
+    facts = set(_facts(ir))
+    keep, todo = {fact}, [fact]
+    while todo:
+        n = todo.pop()
+        for r in ir["relationships"]:
+            if r["from_table"] == n and r.get("active", True) and r["to_table"] not in keep and r["to_table"] not in facts:
+                keep.add(r["to_table"])
+                todo.append(r["to_table"])
+    return keep
+
+
+def _side_reach(ir, tree):
+    return set().union(*[_fact_reach(ir, f) for f in _tree_tables(ir, tree)])
+
+
+def _tableau_dim_fields(ir, tables):
+    """Tableau names of the fields a person could put on a shelf from these tables: every visible, non-calculated
+    column that isn't summed by default (a measure field can't sit in an EXCLUDE list)."""
+    names, out = tableau_names(ir), []
+    for t in ir["tables"]:
+        if t["name"] not in tables:
+            continue
+        for c in visible_columns(ir, t):
+            if c.get("calc") or not exportable(c, "tableau"):
+                continue
+            if c.get("summarize") not in (None, "none") and c["datatype"] in ("int64", "double", "decimal"):
+                continue
+            out.append("[%s]" % names[(t["name"], c["name"])])
+    return out
+
+
+MF_TOLERANCE = "0.0000005"   # SUM against the same SUM summed in another order: equal well inside this; one cent apart isn't
+
+
+def mf_ratio_sides(ir, m):
+    """(numerator tree, denominator tree, fields only the numerator's facts reach, fields only the denominator's facts
+    reach, tables neither side reaches) for a ratio whose sides read different facts; None otherwise."""
+    if not m.get("formula"):
+        return None
+    try:
+        tree = parse_formula(ir, m["formula"])
+    except ValueError:
+        return None
+    if tree["op"] != "ratio":
+        return None
+    num, den = tree["args"]
+    if _tree_tables(ir, num) == _tree_tables(ir, den):
+        return None
+    rn, rd = _side_reach(ir, num), _side_reach(ir, den)
+    neither = sorted(t["name"] for t in ir["tables"] if t["name"] not in rn | rd and not t.get("hidden"))
+    return num, den, _tableau_dim_fields(ir, rn - rd), _tableau_dim_fields(ir, rd - rn), neither
+
+
+def _same_at_grain(agg, fields):
+    """True in a view that has none of `fields` on a shelf: EXCLUDE of a field that isn't in the view changes nothing,
+    and EXCLUDE of one that is gives the total across it, which differs unless the cell holds all of it."""
+    return "ABS(%s - MIN({EXCLUDE %s : %s})) < %s" % (agg, ", ".join(fields), agg, MF_TOLERANCE)
+
+
+def mf_calc(ir, m):
+    """A cross-fact ratio's Tableau calculation in a multi-fact data source, written inline (a published multi-fact
+    data source can't hold nested calculations, Tableau's docs) and guarded:
+
+    - a plain ratio (PMPM, claims per 1,000) is NULL when a field only one side's facts reach is on a shelf. There,
+      Tableau repeats the other side's total on every row, so PMPM by Specialty would be paid by specialty over ALL
+      member months: Studio's chasm trap, silently. Tableau has no ISFILTERED, so the guard compares each side with
+      itself EXCLUDE-ing those fields; the two differ exactly when one of them splits the view.
+    - an all-member-denominator measure (den_all) is the plain ratio: the multi-fact repeat IS its denominator
+      (member months not split by claim-only fields, still split by shared ones, as REMOVEFILTERS does in DAX). It
+      is guarded only against fields the denominator alone reaches (member-month plan), which split it alone.
+
+    Neither guard sees the Filters shelf: a filter on a claim-only field filters claims and not member months, and an
+    EXCLUDE can't tell (the receipt says so). Returns None when the measure isn't a cross-fact ratio."""
+    sides = mf_ratio_sides(ir, m)
+    if not sides:
+        return None
+    num, den, num_only, den_only, _neither = sides
+    a, d = to_tableau_calc(ir, num, inline=True), to_tableau_calc(ir, den, inline=True)
+    if m.get("_tableau"):
+        value = _inline_tableau(ir, m["_tableau"])
+    else:
+        value = "(%s) / (%s)" % (a, d)
+    conds = []
+    if num_only and not m.get("den_all"):
+        conds.append(_same_at_grain(a, num_only))
+    if den_only:
+        conds.append(_same_at_grain(d, den_only))
+    return "IF %s THEN %s END" % (" AND ".join(conds), value) if conds else value
+
+
+def _inline_tableau(ir, text, depth=0):
+    """[Calculation_x] references replaced by the referenced measure's formula, in parentheses."""
+    calcs = {}
+    for t, mm in _all_measures(ir):
+        calcs["[%s]" % tableau_measure_name(ir, t["name"], mm["name"])] = mm
+
+    def sub(mt):
+        mm = calcs.get(mt.group(0))
+        if mm is None or depth > 8:
+            return mt.group(0)
+        inner = mm.get("_tableau") or to_tableau_calc(ir, parse_formula(ir, mm["formula"]), inline=True)
+        return "(%s)" % _inline_tableau(ir, inner, depth + 1)
+    return re.sub(r"\[Calculation_[0-9a-f]+\]", sub, text)
+
+
+def multi_fact_part(ir):
+    """Every fact and the dimensions they reach as ONE Tableau data source (Tableau 2024.2.1 and later: multi-fact
+    relationships, several base tables related through the dimensions they share). The XML is the same shape the
+    T1c module (modules/bi-blend, --several-facts) wrote and Tableau Desktop 2026.2 opened on Postgres (Habitat 480);
+    here it reads the CSV files. Inactive relationships stay out (Tableau has no inactive state). A cross-fact ratio
+    gets mf_calc(); a measure that refers to another is written inline; each cross-fact ratio's description says
+    which fields it can be split by."""
+    part = json.loads(json.dumps(ir, default=str))
+    part.pop("tableau_split", None)
+    part["relationships"] = [r for r in part["relationships"] if r.get("active", True)]
+    facts = _facts(part)
+    keep = set().union(*(_fact_reach(part, f) for f in facts)) if facts else set()
+    part["tables"] = [t for t in part["tables"] if t["name"] in keep]
+    part["_multi_fact"] = True
+    for t in part["tables"]:
+        for m in t.get("measures", []):
+            calc = mf_calc(part, m)
+            if calc is None and m.get("formula"):
+                try:
+                    tree = parse_formula(part, m["formula"])
+                except ValueError:
+                    continue
+                if m.get("_tableau"):
+                    calc = _inline_tableau(part, m["_tableau"])
+                elif tree["op"] in ("measure", "ratio"):
+                    calc = to_tableau_calc(part, tree, inline=True)
+            if calc is not None:
+                m["_tableau"] = calc
+            sides = mf_ratio_sides(part, m)
+            if sides:
+                num, den = sides[0], sides[1]
+                shared = sorted((_side_reach(part, num) & _side_reach(part, den)) - set(facts))
+                d = m.setdefault("derpy", {})
+                d["how_to_use"] = []      # advice written for the split model doesn't hold here; the caveat says what does
+                note = ("In this Tableau data source it reads %s, so split or filter it only by fields from %s. A field "
+                        "from one side only makes it NULL (Tableau would repeat the other side's total). A filter on such a "
+                        "field isn't caught: it filters one side and not the other." if not m.get("den_all") else
+                        "In this Tableau data source the denominator isn't split by claim-only fields (Tableau repeats it), "
+                        "which is what this measure means; it is still split by fields from %s. A member-month-only field "
+                        "on a shelf makes it NULL.")
+                d["caveats"] = [note % ((" and ".join(sorted(_tree_tables(part, num) | _tree_tables(part, den))), ", ".join(shared) or "none")
+                                        if not m.get("den_all") else ", ".join(shared) or "none")] + list(d.get("caveats") or [])
+    return part
 
 
 def _reads_only(part, m):
@@ -1807,7 +1989,9 @@ def receipt(ir, target):
             add(name, "fallback", "Tableau relationships filter both ways by default; the direction setting has no equivalent")
         else:
             add(name, "native", "relationship")
-    if not pbi and not is_tree(ir):
+    if not pbi and not is_tree(ir) and ir.get("tableau_split") == "multi-fact":
+        _multi_fact_receipt(ir, add)
+    elif not pbi and not is_tree(ir):
         parts = tableau_split(ir)
         add("model shape", "fallback", "Tableau relationships must form a tree; the model is split into %d data sources, one per fact: %s"
             % (len(parts), ", ".join(p["name"] for p in parts)))
@@ -1832,6 +2016,44 @@ def receipt(ir, target):
                 ("opens with no dialog", "not yet"),
                 ("every page draws correctly, numbers match witness.json", "not yet"),
                 ("the published web view draws correctly", "not yet"))]}
+
+
+def _multi_fact_receipt(ir, add):
+    """Receipt lines for split='multi-fact': what the one data source does, what each cross-fact ratio's guard
+    catches, and what it can't."""
+    part = multi_fact_part(ir)
+    facts = _facts(part)
+    add("model shape", "fallback", "one Tableau data source with %d base tables (%s) related through the dimensions they "
+        "share: multi-fact relationships, Tableau 2024.2.1 or later. Earlier versions can't open it (export with "
+        "split='per-fact' for them). Not yet opened in Tableau Desktop from CSV files; the same XML shape opened on "
+        "Postgres (modules/bi-blend T1c, Habitat 480)" % (len(facts), ", ".join(facts)))
+    for t in part["tables"]:
+        for m in t.get("measures", []):
+            sides = mf_ratio_sides(part, m)
+            if not sides:
+                continue
+            name = "%s.[%s]" % (t["name"], caption(m))
+            num, den, num_only, den_only, neither = sides
+            one = sorted((_side_reach(part, num) ^ _side_reach(part, den)) - set(facts))
+            if m.get("den_all"):
+                add(name + " denominator", "fallback", "all-member denominator from the multi-fact relationships themselves: "
+                    "Tableau repeats member months on fields only claims reach (%s and the claim columns), as REMOVEFILTERS "
+                    "does in DAX, and still splits them by shared fields. A FIXED LOD isn't used: it would ignore the shared "
+                    "fields and filters too, and differ from Studio by payer" % ", ".join(t2 for t2 in one if t2 in _side_reach(part, num)))
+            else:
+                add(name + " chasm guard", "fallback", "NULL when a field from %s or a column of one fact only is on a shelf "
+                    "(EXCLUDE comparison; Tableau has no ISFILTERED). Studio refuses the same cells. Unverified in Desktop: "
+                    "Tableau's docs say EXCLUDE may be wrongly marked invalid in multi-fact data sources" % (", ".join(one) or "no table"))
+            if m.get("den_all"):
+                add(name + " filters", "fallback", "a filter on a claim-only field filters paid and not member months, which is "
+                    "this measure's meaning; a filter on a member-month-only field (%s) splits the denominator alone and no "
+                    "calculation can see it" % ", ".join(f.strip("[]") for f in den_only))
+            else:
+                add(name + " filters", "fallback", "a filter on a field only one side reaches filters that side and not the other, "
+                    "and no calculation can see it: the description says to filter only by shared fields")
+            if neither:
+                add(name + " unrelated tables", "fallback", "neither side reaches %s: Tableau repeats the whole ratio on every "
+                    "row of it (shown, not refused)" % ", ".join(neither))
 
 
 # ------------------------------------------------------------------------------------------------ import: Power BI

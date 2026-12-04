@@ -6,12 +6,12 @@ HYBRIDS.push({
   id: 'skye-loom',
   title: 'Handoff loom',
   by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
-  finding: 'Of 188 patient handoffs between providers, 75 pass through Copperbeech Regional Hospital; the heaviest single thread is the hospital to Dr. Ivo Brandt (13), and handoffs peak in Nov 2024 (22).',
+  finding: 'About 190 handoffs (a patient’s next claim is at a different provider, not a referral; some are months apart), and the hospital is in about 70 of them; the hospital and Dr. Ivo Brandt are the heaviest pair, about 20 both ways combined, and handoffs peak in Nov 2024 (22).',
   prompt: 'Lay providers out as lanes on a timeline with their claims as ticks, weave a thread between lanes each time a patient moves to a different provider, and put handoffs per month on top so I can brush a window.',
   recipe: {
     nodes: {by: 'provider'},
     links: {via: 'member', as: 'next-claim', directed: true},
-    place: {x: 'day', y: 'lane'},
+    place: {layout: 'lanes', x: 'day', y: 'lane'},
     draw: {mark: 'lane', ticks: 'claims', size: 'paid'},
     with: [
       {chart: 'bars', by: 'month', of: 'handoffs', join: 'brush'},
@@ -49,7 +49,7 @@ HYBRIDS.push({
     const inWin = mo => mo >= win[0] && mo <= win[1];
 
     const svg = K.stage(el, (svg, W, H) => {
-      const narrow = W < 560, m = {l: 10, r: narrow ? 122 : 230, t: 76, b: 26}, hx0 = m.l, hx1 = W - m.r - 8;
+      const narrow = W < 560, m = {l: 10, r: narrow ? 122 : 230, t: 76, b: 42}, hx0 = m.l, hx1 = W - m.r - 8;
       const tx = mo => hx0 + (mo / K.NM) * (hx1 - hx0), xd = r => tx(r.mo + (r.day - .5) / 31);
       const LH = (H - m.t - m.b) / NP, ly = p => m.t + (lane[p] + .5) * LH, histY0 = 30, histY1 = m.t - 14;
       geo = {tx, hx0, hx1, histY0, histY1, W};
@@ -60,8 +60,8 @@ HYBRIDS.push({
       let s = '';
       // month grid and labels
       for (let mo = 0; mo <= K.NM; mo++) { const x = tx(mo); s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${histY1}" y2="${H - m.b}" stroke="var(--line2)"/>`; }
-      for (let mo = 0; mo < K.NM; mo += narrow ? 3 : 1) { const x = tx(mo + .5), [mn, y] = K.mLab(mo).split(' '); s += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" style="font-size:10.5px;fill:var(--muted)">${narrow || mo % 6 ? mn : mn + ' ’' + y.slice(2)}</text>`; }
-      if (narrow) s += `<text x="${tx(0)}" y="${H - 0}" style="font-size:9.5px;fill:var(--muted)">2024</text><text x="${tx(12)}" y="${H - 0}" style="font-size:9.5px;fill:var(--muted)">2025</text>`;
+      for (let mo = 0; mo < K.NM; mo += narrow ? 3 : 1) { const x = tx(mo + .5), [mn, y] = K.mLab(mo).split(' '); s += `<text x="${x.toFixed(1)}" y="${H - 26}" text-anchor="middle" style="font-size:10.5px;fill:var(--muted)">${narrow || mo % 6 ? mn : mn + ' ’' + y.slice(2)}</text>`; }
+      if (narrow) s += `<text x="${tx(0)}" y="${H - 15}" style="font-size:9.5px;fill:var(--muted)">2024</text><text x="${tx(12)}" y="${H - 15}" style="font-size:9.5px;fill:var(--muted)">2025</text>`;
       // window shade
       if (!full) { const a = tx(win[0]), b = tx(win[1] + 1); s += `<rect x="${hx0}" y="${histY0 - 4}" width="${(a - hx0).toFixed(1)}" height="${H - m.b - histY0 + 4}" fill="var(--bg)" opacity=".7"/><rect x="${b.toFixed(1)}" y="${histY0 - 4}" width="${(hx1 - b).toFixed(1)}" height="${H - m.b - histY0 + 4}" fill="var(--bg)" opacity=".7"/>`; }
       // histogram of handoffs per month (and the focused provider's share)
@@ -108,6 +108,7 @@ HYBRIDS.push({
       }
       // payer key
       if (!narrow) { let lx = hx1 - [0, 1, 2].reduce((t, p) => t + 22 + K.payName(p).length * 6.4, 0); s += [0, 1, 2].map(p => { const x = lx; lx += 22 + K.payName(p).length * 6.4; return `<line x1="${x}" x2="${x + 12}" y1="8" y2="8" stroke="${K.payCol(p)}" stroke-width="2"/><text x="${x + 16}" y="12" style="font-size:10.5px">${K.payName(p)}</text>`; }).join(''); }
+      s += `<text x="${hx0}" y="${H - 3}" style="font-size:10.5px;fill:var(--muted)">${narrow ? 'handoff = next claim, other provider' : 'handoff = a patient’s next claim at a different provider (not a referral; can be months apart)'}</text>`;
       svg.innerHTML = s;
     });
 

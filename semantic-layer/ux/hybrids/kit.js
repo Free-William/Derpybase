@@ -6,8 +6,8 @@
   K.init = function (data) {
     const D = K.D = data;
     K.months = D.months; K.NM = D.months.length;
-    K.R = D.rows.map((a, i) => ({i, p:a[0], pr:a[1], sp:a[2], m:a[3], py:a[4], mo:a[5], day:a[6], paid:a[7], dx:a[8], k:a[9], held:a[10], kg:K.kindG[a[9]]}));
     K.kindG = D.dict.bill_kind.map(n => KGRP[n] ?? 5);
+    K.R = D.rows.map((a, i) => ({i, p:a[0], pr:a[1], sp:a[2], m:a[3], py:a[4], mo:a[5], day:a[6], paid:a[7], dx:a[8], k:a[9], held:a[10]}));
     K.R.forEach(r => { r.kg = K.kindG[r.k]; r.ch = chapter(D.dict.dx[r.dx]); });
     K.chapters = [...new Set(K.R.map(r => r.ch))];
     return K;
@@ -20,8 +20,8 @@
   K.int = v => Math.round(v).toLocaleString('en-US');
   K.PCOL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00'};
   K.PNAME = {BB:'Bluebonnet', HW:'Heronwood', EC:'East Calder'};
-  K.payCol = i => K.PCOL[K.D.dict.payer[i]];
-  K.payName = i => K.PNAME[K.D.dict.payer[i]];
+  K.payCol = i => i < 0 ? 'var(--muted)' : K.PCOL[K.D.dict.payer[i]];
+  K.payName = i => i < 0 ? 'none (held only)' : K.PNAME[K.D.dict.payer[i]];
   const KGRP = {OFFICE:0, OUTPT:1, ED:2, 'ED-PROF':2, INPT:3, 'INPT-PROF':3, SNF:4, 'SNF-PROF':4};
   K.kindG = [];
   K.KNAMES = ['Office','Outpatient','ER','Inpatient','Nursing facility','Other'];
@@ -62,7 +62,7 @@
     for (const set of byVia.values()) { const a = [...set].sort((x, y) => (x > y) - (x < y)); for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const k = JSON.stringify([a[i], a[j]]); L.set(k, (L.get(k) || 0) + 1); } }
     const links = [];
     for (const [k, w] of L) { if (w < (s.minW || 1)) continue; const [a, b] = JSON.parse(k); const A = nodes.get(a), B = nodes.get(b); links.push({a:A, b:B, w}); A.deg++; B.deg++; A.nb.set(b, w); B.nb.set(a, w); }
-    for (const n of nodes.values()) n.mainPy = n.py.indexOf(Math.max(...n.py));
+    for (const n of nodes.values()) n.mainPy = n.paid > 0 ? n.py.indexOf(Math.max(...n.py)) : -1; // -1: only held chains
     return {nodes:[...nodes.values()].sort((a, b) => b.paid - a.paid), links, spec:s};
   };
 

@@ -93,6 +93,37 @@ class Rules(unittest.TestCase):
         self.t.put("semantic-layer/ux/page.html", '<script src="../../modules/tab/panel.js"></script>')
         self.assertIn("R1", self.t.rules())
 
+    def test_r1_core_names_a_module_path(self):
+        self.t.put("installer/home.py", 'from pathlib import Path\nREPO = Path(".")\nIO = REPO / "modules" / "tab"\n')
+        self.assertIn("R1", self.t.rules())
+
+    def test_r1_module_path_in_a_docstring_is_not_a_link(self):
+        self.t.put("installer/home.py", '"""Reads stores written by modules/tab/ (see its README)."""\n# also modules/tab/\nx = 1\n')
+        self.assertNotIn("R1", self.t.rules())
+
+    def test_r1_sys_path_append(self):
+        self.t.put("kernel/gate.py", "import os, sys\nsys.path.append(os.path.join(ROOT, 'modules', 'tab'))\nimport tab\n")
+        self.assertIn("R1", self.t.rules())
+
+    def test_r1_shipped_check_file_is_not_a_test(self):
+        self.t.put("kernel/check_gate.py", "import sys\nsys.path.insert(0, os.path.join(HERE, '..', 'modules', 'tab'))\nimport tab\n")
+        self.assertIn("R1", self.t.rules())
+
+    def test_r1_core_script_fetches_from_a_module(self):
+        self.t.put("semantic-layer/ux/viz.js", "// see ../../modules/tab/ for more\nfetch('../../modules/tab/data.json')\n")
+        self.assertIn("R1", self.t.rules())
+        self.t.put("semantic-layer/ux/viz.js", "// see ../../modules/tab/ for more\n")
+        self.assertNotIn("R1", self.t.rules())
+
+    def test_r1_page_loads_module_script_with_a_query(self):
+        self.t.put("modules/tab/panel.js", "")
+        self.t.put("semantic-layer/ux/page.html", '<script src="../../modules/tab/panel.js?v=3"></script>')
+        self.assertIn("R1", self.t.rules())
+
+    def test_r1_hash_inside_a_string_hides_nothing(self):
+        self.t.put("installer/home.py", 'IO = "#1 " + "modules/tab/run.py"\n')
+        self.assertIn("R1", self.t.rules())
+
     def test_r1_ignores_core_tests(self):
         self.t.put("kernel/test_gate.py", "import sys\nsys.path.insert(0, os.path.join(HERE, '..', 'modules', 'tab'))\nimport tab\n")
         self.assertNotIn("R1", self.t.rules())

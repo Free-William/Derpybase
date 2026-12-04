@@ -12,7 +12,8 @@ Every file is placed by tools/core-line/parts.csv (longest path prefix wins). Ev
 carries modules/<id>/module.csv. The checker reads Python imports (including sys.path inserts
 by name) and the scripts and styles an HTML page loads, then applies:
 
-  R1  core never depends on a module or a pack
+  R1  core never depends on a module or a pack (by import, by a page it loads, or by a module
+      path it names in code: a script it runs, a file it reads, a page it serves)
   R2  a module depends on another part only if its manifest declares it
   R3  shipped code (not a test) never depends on workshop tools
   R4  a part sits in a folder of its own side (no adapter code under kernel/, no core under modules/)
@@ -29,6 +30,8 @@ Standard library only.
 """
 import ast
 import csv
+import io
+import tokenize
 import json
 import os
 import re
@@ -41,7 +44,7 @@ MODULE_FOLDER = "modules/"
 REQUIRED = ("id", "version", "kind", "title", "for", "needs", "depends", "core_contract", "licence",
             "tests", "status_design", "status_source", "status_run")
 CODE = (".py", ".js", ".html")
-TESTISH = re.compile(r"(^|/)(test_[^/]*|mutat[^/]*|check_[^/]*|shots\.js|record[^/]*)$")
+TESTISH = re.compile(r"(^|/)(test_[^/]*|[^/]*_test\.[a-z]+|mutat[^/]*|check_page\.js|shots\.js)$")
 
 
 def read_csv(path):
@@ -111,7 +114,7 @@ def py_path_dirs(src, rel):
     """Folders a script adds to sys.path, from the string literals it joins (HERE, '..', 'modules', 'x')."""
     base = os.path.dirname(rel)
     dirs = set()
-    for m in re.finditer(r"sys\.path\.insert\(\s*0\s*,\s*([^\n]*)\)", src):
+    for m in re.finditer(r"sys\.path\.(?:insert\(\s*-?\d+\s*,|append\()\s*([^\n]*)\)", src):
         lits = re.findall(r"""["']([^"']+)["']""", m.group(1))
         if not lits:
             continue
@@ -120,10 +123,37 @@ def py_path_dirs(src, rel):
     return dirs
 
 
+PATH_LIT = re.compile(r"""["']modules["']\s*[,/]\s*["']([\w-]+)["']|["'](?:\.\./)*modules/([\w-]+)""")
+JS_PATH = re.compile(r"""["'`](?:\.\./)+modules/([\w-]+)|["'`]/?modules/([\w-]+)/""")
+
+
+def py_module_paths(src):
+    """Module folders a script names in code (paths it runs, reads or serves), docstrings and comments left out."""
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return set()
+    lines = src.splitlines()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and isinstance(getattr(first, "value", None), ast.Constant) \
+                    and isinstance(first.value.value, str):
+                for i in range(first.lineno - 1, first.end_lineno):
+                    lines[i] = ""
+    text = "\n".join(lines)
+    try:
+        toks = [t for t in tokenize.generate_tokens(io.StringIO(text).readline) if t.type != tokenize.COMMENT]
+        text = tokenize.untokenize(toks)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        pass
+    return {"modules/%s/" % (m.group(1) or m.group(2)) for m in PATH_LIT.finditer(text)}
+
+
 def html_refs(src, rel):
     base = os.path.dirname(rel)
     out = set()
-    for m in re.finditer(r"""<(?:script|link)[^>]+(?:src|href)=["']([^"'#?]+\.(?:js|css))["']""", src):
+    for m in re.finditer(r"""<(?:script|link)[^>]+(?:src|href)=["']([^"'#?]+\.(?:js|css))(?:[?#][^"']*)?["']""", src):
         u = m.group(1)
         if "://" in u or u.startswith("//") or u.startswith("data:"):
             continue
@@ -152,10 +182,19 @@ def edges(root, files):
                     target = hits[0]
                 if target and target != f:
                     out.append((f, target, "import " + name))
+            for t in sorted(py_module_paths(src)):
+                if os.path.isdir(os.path.join(root, t)):
+                    out.append((f, t, "names " + t))
         else:
-            for t in sorted(html_refs(src, f)):
-                if os.path.exists(os.path.join(root, t)):
-                    out.append((f, t, "loads " + os.path.basename(t)))
+            if f.endswith(".html"):
+                for t in sorted(html_refs(src, f)):
+                    if os.path.exists(os.path.join(root, t)):
+                        out.append((f, t, "loads " + os.path.basename(t)))
+            code = re.sub(r"(?m)^\s*//.*$", "", src)
+            for m in JS_PATH.finditer(code):
+                t = "modules/%s/" % (m.group(1) or m.group(2))
+                if os.path.isdir(os.path.join(root, t)):
+                    out.append((f, t, "names " + t))
     return out
 
 
@@ -237,7 +276,7 @@ def run(root):
         in_mod = f.startswith(MODULE_FOLDER)
         if r["side"] in ("adapter", "pack") and in_core and (key, "core") not in seen:
             seen.add((key, "core"))
-            findings.append(("R4", r["part"], f.split("/")[0] + "/",
+            findings.append(("R4", r["part"], next(c for c in CORE_FOLDERS if f.startswith(c)).split("/")[0] + "/",
                              "%s part %r has files under a core folder (%s)" % (r["side"], r["part"], f)))
         if r["side"] == "core" and in_mod and (key, "mod") not in seen:
             seen.add((key, "mod"))
@@ -246,11 +285,13 @@ def run(root):
     # R1-R3, R6 on edges, folded to part level
     by_part = {}
     for a, b, how in edges(root, files):
-        pa, pb = placed.get(a), placed.get(b)
+        pa, pb = placed.get(a), placed.get(b) or place(parts, b)
         if not pa or not pb or pa["part"] == pb["part"]:
             continue
         by_part.setdefault((pa["part"], pb["part"]), []).append((a, b, how))
     part_side = {r["part"]: r["side"] for r in parts}
+    folder_of = {r["part"]: r["path"].split("/")[1] for r in parts
+                 if r["path"].startswith(MODULE_FOLDER) and r["path"].count("/") >= 2}
     graph = []
     for (A, B), ev in sorted(by_part.items()):
         sa, sb = part_side[A], part_side[B]
@@ -262,7 +303,7 @@ def run(root):
         if sa == "core" and sb in ("adapter", "pack") and shipped:
             findings.append(("R1", A, B, "core reaches into %s %r: %s -> %s" % (sb, B, shipped[0][0], shipped[0][1])))
         if sa in ("adapter", "pack") and sb in ("adapter", "pack"):
-            m = manifests.get(A)
+            m = manifests.get(A) or manifests.get(folder_of.get(A, ""))
             declared = split(m.get("depends")) if m else []
             if B not in declared:
                 findings.append(("R2", A, B, "%r uses %r without declaring it: %s -> %s"

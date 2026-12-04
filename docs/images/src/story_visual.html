@@ -55,27 +55,28 @@ const D=s=>Date.parse(s)/864e5; // days since epoch, UTC
 const X0=32,X1=1248;
 
 // Views: [startDay, endDay]
-const V={all:[D('2026-10-18T00:00Z'),D('2026-12-03T06:00Z')],play:[D('2026-10-16T12:00Z'),D('2026-11-23T12:00Z')],pat:[D('2026-11-23T08:00Z'),D('2026-11-30T20:00Z')],spr:[D('2026-11-30T12:00Z'),D('2026-12-03T07:00Z')]};
+const V={all:[D('2026-10-18T00:00Z'),D('2026-12-04T02:00Z')],play:[D('2026-10-16T12:00Z'),D('2026-11-23T12:00Z')],pat:[D('2026-11-23T08:00Z'),D('2026-11-30T20:00Z')],spr:[D('2026-11-30T12:00Z'),D('2026-12-04T00:00Z')]};
 
 // Chapters: [start, label, title, sub, view]
 const C=[[0,'True scale','Six weeks, drawn to scale','Most of it was play. The fast part came last.','all'],
 [9,'Play','Oct 18 to Nov 22: play built the habits','Half play, half work, on purpose. Every lesson became a rule.','play'],
 [21,'The pattern','Nov 24 to 29: six days to one pattern','Everything learned so far compressed into one tall table and a small kernel.','pat'],
-[31,'Studio','Nov 30 to Dec 3: 39 pull requests in 84 hours','Every dot is a real pull request, placed when it opened. Filled ones are merged.','spr'],
-[44,'One day','Dec 2: one day, 28 pull requests','05:00 Dec 2 to 05:00 Dec 3 UTC. Green: how each piece was checked. Filled tiles are on master.','spr'],
-[57,'Tight','Fast, and tight','Every piece is built to be broken on purpose, and checked by someone who didn’t write it.','spr'],
-[69,'The catches','The mistakes we kept','Each one was caught by a check, and each one left a rule behind.','spr']];
-const T=79, TH0=12, TH=26; window.__T=T+TH;
+[31,'Studio','Nov 30 to Dec 3: 54 pull requests in 75 hours','Every dot is a real pull request, placed when it opened. Filled ones are merged.','spr'],
+[44,'One day','Dec 2: one day, 28 pull requests','05:00 Dec 2 to 05:00 Dec 3 UTC. Green: how each piece was checked. Filled tiles are on master now.','spr'],
+[57,'Dec 3','Dec 3: Power BI, real charts, and a test we lost on purpose','Drafts opened that day, each with how it was checked. Filled tiles are on master.','spr'],
+[70,'Tight','Fast, and tight','Every piece is built to be broken on purpose, and checked by someone who didn’t write it.','spr'],
+[82,'The catches','The mistakes we kept','Each one was caught by a check, and each one left a rule behind.','spr']];
+const T=92, TH0=12, TH=26; window.__T=T+TH;
 const ch=$('#chaps'); {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Made of data'; ch.appendChild(d);} {const d=document.createElement('div'); d.innerHTML='<i><u></u></i>Less code'; ch.appendChild(d);} C.forEach(c=>{const d=document.createElement('div'); d.innerHTML='<i><u></u></i>'+c[1]; ch.appendChild(d);});
 
 // Phase segments
 const PH=[{a:'2026-10-18T00:00Z',b:'2026-11-23T00:00Z',c:'var(--play)',n:'Play and habits'},
 {a:'2026-11-24T00:00Z',b:'2026-11-30T00:00Z',c:'var(--pat)',n:'Pattern'},
-{a:'2026-11-30T00:00Z',b:'2026-12-03T05:00Z',c:'var(--sprint)',n:'Studio'}];
+{a:'2026-11-30T00:00Z',b:'2026-12-04T00:00Z',c:'var(--sprint)',n:'Studio'}];
 PH.forEach(p=>{p.el=el('seg','<span>'+p.n+'</span>',{background:p.c});});
 const lab1=el('seglab','<b>4½ weeks</b>local models, games, Tableau tooling, and the checking habits',{width:'330px'});
 const lab2=el('seglab','<b>6 days</b>the pattern and its kernel',{width:'200px'});
-const lab3=el('seglab','<b>3½ days</b>Studio, native BI, scale',{width:'200px'});
+const lab3=el('seglab','<b>4 days</b>Studio, native BI, scale, Power BI',{width:'200px'});
 const before=el('seglab','<b>Before Oct 18</b>twenty years of doing this work by hand in healthcare BI',{width:'420px'});
 const stats=[['480+','Habitat posts: the team’s shared notebook'],['1,000+','team messages between the models'],['59','small local models in the village'],['3','cloud model families checking each other']].map((s,i)=>el('stat','<b>'+s[0]+'</b><span>'+s[1]+'</span>',{left:(32+i*310)+'px'}));
 
@@ -102,13 +103,15 @@ const P=[
 ['2026-12-01T15:00Z','spr',2,'<span class="d">Dec 1, round 3</span><b>Power BI 2.160, Tableau 2026.2 and 2026.3</b> open clean; every checked value matches.','var(--ok)'],
 ['2026-12-02T17:14Z','spr',0,'<span class="d">Dec 2</span><b>Patient journeys</b> merged: 1,414 patients, 17 witness tests.','var(--sprint)'],
 ['2026-12-02T21:00Z','spr',1,'<span class="d">Dec 2 to 3</span><b>Live Postgres + Tableau:</b> T1, T1b, T1c to the cent. 992,506 rows load in about 9 s.','var(--sprint)'],
-['2026-12-03T04:43Z','spr',2,'<span class="d">Dec 3, 04:43</span><b>The whole stack lands</b> on master (PR 34).','var(--sprint)']];
+['2026-12-03T04:43Z','spr',2,'<span class="d">Dec 3, 04:43</span><b>The whole stack lands</b> on master (PR 34).','var(--sprint)'],
+['2026-12-03T16:10Z','spr',0,'<span class="d">Dec 3, 16:10</span><b>The overnight drafts land</b> too (PR 46).','var(--sprint)'],
+['2026-12-03T20:02Z','spr',1,'<span class="d">Dec 3, 20:02</span><b>Blind round 2:</b> the rules gap holds; the code gap doesn’t.','var(--held)']];
 const ROWY=[278,376,474], ROWY2=[262,340,418];
 const SV=document.createElementNS('http://www.w3.org/2000/svg','svg');SV.setAttribute('width','1280');SV.setAttribute('height','720');SV.style.cssText='position:absolute;inset:0;z-index:1;pointer-events:none';L.appendChild(SV);
 P.forEach(p=>{p.t=D(p[0]);p.pin=el('pin','',{color:p[4],background:p[4]});p.ln=document.createElementNS('http://www.w3.org/2000/svg','line');p.ln.setAttribute('stroke',p[4].replace('var(--','').replace(')','')==p[4]?p[4]:getComputedStyle(document.documentElement).getPropertyValue(p[4].slice(4,-1)).trim());p.ln.setAttribute('stroke-width','2');SV.appendChild(p.ln);p.cap=el('cap',p[3]);});
 
 // PR dots (real): [number, opened, merged?]
-const PR='1,2026-11-30T17:21Z,1 2,2026-11-30T19:45Z,0 3,2026-11-30T20:21Z,1 4,2026-11-30T20:35Z,0 5,2026-11-30T20:39Z,0 6,2026-11-30T21:25Z,0 7,2026-11-30T22:29Z,0 8,2026-12-01T18:33Z,0 9,2026-12-01T19:18Z,0 10,2026-12-01T19:33Z,0 11,2026-12-01T19:43Z,1 12,2026-12-02T04:50Z,0 13,2026-12-02T05:28Z,0 14,2026-12-02T05:40Z,1 15,2026-12-02T05:47Z,0 16,2026-12-02T05:55Z,0 17,2026-12-02T15:18Z,1 18,2026-12-02T16:01Z,1 19,2026-12-02T16:10Z,1 20,2026-12-02T17:05Z,1 21,2026-12-02T17:27Z,1 22,2026-12-02T17:27Z,0 23,2026-12-02T18:01Z,0 24,2026-12-02T18:01Z,0 25,2026-12-02T18:02Z,0 26,2026-12-02T19:17Z,0 27,2026-12-02T19:29Z,0 28,2026-12-03T03:21Z,1 29,2026-12-03T04:11Z,0 30,2026-12-03T04:28Z,0 31,2026-12-03T04:34Z,0 32,2026-12-03T04:34Z,0 33,2026-12-03T04:39Z,0 34,2026-12-03T04:42Z,1 35,2026-12-03T04:49Z,0 36,2026-12-03T04:51Z,0 37,2026-12-03T04:58Z,0 38,2026-12-03T05:02Z,0 39,2026-12-03T05:15Z,0'.split(' ').map(s=>{const [n,o,m]=s.split(',');return {n:+n,t:D(o),m:m==='1'};});
+const PR='1,2026-11-30T17:21Z,1 2,2026-11-30T19:45Z,0 3,2026-11-30T20:21Z,1 4,2026-11-30T20:35Z,1 5,2026-11-30T20:39Z,0 6,2026-11-30T21:25Z,0 7,2026-11-30T22:29Z,0 8,2026-12-01T18:33Z,0 9,2026-12-01T19:18Z,0 10,2026-12-01T19:33Z,0 11,2026-12-01T19:43Z,1 12,2026-12-02T04:50Z,0 13,2026-12-02T05:28Z,0 14,2026-12-02T05:40Z,1 15,2026-12-02T05:47Z,0 16,2026-12-02T05:55Z,0 17,2026-12-02T15:18Z,1 18,2026-12-02T16:01Z,1 19,2026-12-02T16:10Z,1 20,2026-12-02T17:05Z,1 21,2026-12-02T17:27Z,1 22,2026-12-02T17:27Z,0 23,2026-12-02T18:01Z,0 24,2026-12-02T18:01Z,0 25,2026-12-02T18:02Z,0 26,2026-12-02T19:17Z,0 27,2026-12-02T19:29Z,0 28,2026-12-03T03:21Z,1 29,2026-12-03T04:11Z,0 30,2026-12-03T04:28Z,1 31,2026-12-03T04:34Z,1 32,2026-12-03T04:34Z,1 33,2026-12-03T04:39Z,1 34,2026-12-03T04:42Z,1 35,2026-12-03T04:49Z,1 36,2026-12-03T04:51Z,1 37,2026-12-03T04:58Z,1 38,2026-12-03T05:02Z,1 39,2026-12-03T05:15Z,1 40,2026-12-03T05:35Z,1 41,2026-12-03T06:08Z,1 42,2026-12-03T06:22Z,1 43,2026-12-03T06:35Z,1 44,2026-12-03T06:42Z,1 45,2026-12-03T06:43Z,1 46,2026-12-03T15:59Z,1 47,2026-12-03T16:12Z,0 48,2026-12-03T16:31Z,0 49,2026-12-03T16:31Z,0 50,2026-12-03T16:32Z,0 51,2026-12-03T17:36Z,0 52,2026-12-03T17:49Z,0 53,2026-12-03T20:02Z,0 54,2026-12-03T20:30Z,0'.split(' ').map(s=>{const [n,o,m]=s.split(',');return {n:+n,t:D(o),m:m==='1'};});
 const BIN=3/24, stackN={};
 PR.forEach(p=>{const b=Math.floor((p.t-V.spr[0])/BIN);p.k=stackN[b]=(stackN[b]||0);stackN[b]++;p.b=b;
  p.el=el('dot','',{background:p.m?'var(--sprint)':'#fff',border:'2.5px solid var(--sprint)'});});
@@ -117,16 +120,23 @@ const prLab=el('seglab','<b style="font-size:17px;display:inline">38 pull reques
 
 // One day's tiles: [title, detail, PRs, on master?]
 const DAY=[['PR 12','The tower','tall tables, as the “how it works” picture','12 bridge tests; counts from one kernel run',1],['PR 13','A plan for Studio’s charts','to pass Tableau and Power BI','',1],['PR 14, 17 to 19','DERPYBase, every word','casing sweep, four-piece README','',1],['PR 15','Every row','the store drawn as its own rows','',1],['PR 16, 20','Patient journeys','a new viz type, on master','17 witness tests, 3 review rounds',1],['PR 21','Caveats paid off','blind starter runs, outside checks','28/28 breaks caught, 18 review fixes',1],
-['PR 22, 32','Kernel durability','a file store that survives kills','300 hard kills, 0 broken stores',1],['PR 23, 24','Every architecture','from one tall table','136 checks, 7 review bugs fixed',1],['PR 25 to 27','Tableau modules','T1, T1b, T1c live on Postgres','113/113 breaks caught, to the cent',1],['Habitat 474 to 482','Scale kit','992,506 rows loaded in about 9 s','329 equivalence passes',1],['PR 28, 37','Apps made of rows','six apps, ~50 lines of CSV each','1,290 values match; 8 review bugs fixed',1],['PR 29','Data in and out','import and export, licence-checked','63/63 breaks, 24 review fixes',1],
-['PR 30, 35','Cold-start kit','and Studio for newcomers','25 findings from stand-in novices',0],['PR 31','Coordination as rows','claimed numbers and receipts','27/27 breaks; 8 racers, 0 clashes',0],['PR 33','The installer','one double-click, then Derpy Home','real installs on 3 OSes; 30 fixes',0],['PR 34','Everything lands','22 pull requests onto master','STATUS rewritten from evidence',1],['PR 36','Sankey fixes','and a Desktop diagnostic kit','the test now reproduces the old bug',0],['PR 38, 39','The front door','a confident README, and this story','',0]];
+['PR 22, 32','Kernel durability','a file store that survives kills','300 hard kills, 0 broken stores',1],['PR 23, 24','Every architecture','from one tall table','136 checks, 7 review bugs fixed',1],['PR 25 to 27','Tableau modules','T1, T1b, T1c live on Postgres','113/113 breaks caught, to the cent',1],['Habitat 474 to 482','Scale kit','992,506 rows loaded in about 9 s','329 equivalence passes',1],['PR 28, 37','Apps made of rows','six apps, ~50 lines of CSV each','1,290 values match; 8 review bugs fixed',1],['PR 29','Data in and out','import and export, licence-checked','68/68 breaks, 24 review fixes',1],
+['PR 30, 35','Cold-start kit','and Studio for newcomers','25 findings from stand-in novices',1],['PR 31','Coordination as rows','claimed numbers and receipts','27/27 breaks; 8 racers, 0 clashes',1],['PR 33','The installer','one double-click, then Derpy Home','real installs on 3 OSes; 30 fixes',1],['PR 34','Everything lands','22 pull requests onto master','STATUS rewritten from evidence',1],['PR 36','Sankey fixes','and a Desktop diagnostic kit','the test now reproduces the old bug',1],['PR 38, 39','The front door','a confident README, and this story','',1]];
 DAY.forEach((d,i)=>{d.el=el('card','<div class="h" style="color:var(--sprint);margin-bottom:2px">'+d[0]+'</div><div style="font-size:17px;font-weight:750;line-height:1.2">'+d[1]+'</div><div style="font-size:14px;line-height:1.3;color:var(--ink2);margin-top:2px">'+d[2]+'</div>'+(d[3]?'<div style="position:absolute;left:13px;right:10px;bottom:9px;font-size:13.5px;line-height:1.25;font-weight:700;color:var(--ok)">'+d[3]+'</div>':''),
  {left:(32+(i%6)*204)+'px',top:(148+Math.floor(i/6)*150)+'px',width:'192px',height:'140px',padding:'10px 13px',borderRadius:'12px',background:d[4]?'#fdf1ea':'#fff',borderColor:d[4]?'var(--sprint)':'var(--line)'});});
+// Dec 3 tiles
+const DAY3=[['PR 40','Exports','that look like what came in','68/68 breaks; 65 live-Postgres tests',1],['PR 42, 43','Drawn from rows','rules, history and status as charts','16/16 breaks; headlines recounted',1],['PR 45','Dossier builder','a working life as sourced rows','65 checks, Python = browser',1],['PR 49','Power BI P1, P1b','plus Tableau T6 publish, T7 lint','79 tests, 102/102 breaks',0],['PR 50','Studio’s charts','at the Tableau and Power BI bar','346 checks, 58/58 breaks',0],['PR 51','Charts inside both tools','Tableau extension, Power BI visual','71 checks, 32/32 breaks',0],
+['PR 52','Snap pieces','shapes drawn from the join graph','140 checks, 49/49 breaks',0],['PR 54','How it works, in pieces','intake, staging, Curate','72 checks, 32/32 breaks',0],['PR 53','Blind round 2','ten builds, scored by other models','protocol sealed before builds',0],['PR 46','Overnight drafts land','PRs 30 to 45 on master','bundles and digests rebuilt',1]];
+DAY3.forEach((d,i)=>{d.el=el('card','<div class="h" style="color:var(--sprint);margin-bottom:2px">'+d[0]+'</div><div style="font-size:17px;font-weight:750;line-height:1.2">'+d[1]+'</div><div style="font-size:14px;line-height:1.3;color:var(--ink2);margin-top:2px">'+d[2]+'</div>'+(d[3]?'<div style="position:absolute;left:13px;right:10px;bottom:9px;font-size:13.5px;line-height:1.25;font-weight:700;color:var(--ok)">'+d[3]+'</div>':''),
+ {left:(32+(i%6)*204)+'px',top:(148+Math.floor(i/6)*150)+'px',width:'192px',height:'140px',padding:'10px 13px',borderRadius:'12px',background:d[4]?'#fdf1ea':'#fff',borderColor:d[4]?'var(--sprint)':'var(--line)'});});
+const d3Say=el('card','<div class="h" style="color:var(--held)">The test we lost on purpose</div><div style="font-size:15.5px;line-height:1.35;color:var(--ink)">Only the blend held both the domain’s rules and the store’s guarantees. The code gap didn’t repeat: plain builders stopped early and wrote small apps.</div>',{left:(32+4*204)+'px',top:'298px',width:'396px',height:'140px',padding:'10px 13px',borderRadius:'12px',background:'#fff',borderColor:'var(--held)'});
+const d3Tot=el('say','<b>273 of 273</b> <span style="color:var(--ink2)">deliberate breaks caught across the day’s new drafts. Each says what it hasn’t proven yet: the Power BI and Tableau pieces still have to open in the real tools.</span>',{top:'478px'});
 // Tight: deliberate breaks caught per piece, and four proofs
-const BR=[['Kernel (v0.3.3)',43],['Tableau T1',34],['Tableau T1b',36],['Tableau T1c',43],['Data in and out',63],['Coordination',27]];
+const BR=[['Kernel (v0.3.3)',43],['Tableau T1',34],['Tableau T1b',36],['Tableau T1c',43],['Data in and out',68],['Coordination',27],['Evidence ladder',16]];
 const brHead=el('seglab','<b style="font-size:20px">Deliberate breaks caught</b>each suite must fail on every planted bug',{left:'32px',top:'150px',width:'560px'});
-BR.forEach((r,i)=>{r.el=el('seglab','<div style="display:flex;align-items:center;gap:12px"><div style="width:150px;font-size:16px;font-weight:650;color:var(--ink)">'+r[0]+'</div><div style="flex:1;height:22px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--ok);border-radius:6px"></i></div><div style="width:84px;text-align:right;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ok)">'+r[1]+' / '+r[1]+'</div></div>',{left:'32px',top:(222+i*42)+'px',width:'570px'});});
-const brTot=el('seglab','<b style="font-size:20px;display:inline">246 of 246</b> caught',{left:'32px',top:'478px',width:'560px'});
-const PF=[['125','findings from fresh reviewers who didn’t write the code, all fixed'],['300','hard kills in the middle of writes; 0 broken stores'],['to the cent','Postgres, Studio and Tableau Desktop agree on every sheet'],['435 vs 891','lines for a finance-close app on rows: 8 of 8 rules held, against 5']];
+BR.forEach((r,i)=>{r.el=el('seglab','<div style="display:flex;align-items:center;gap:12px"><div style="width:150px;font-size:16px;font-weight:650;color:var(--ink)">'+r[0]+'</div><div style="flex:1;height:22px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--ok);border-radius:6px"></i></div><div style="width:84px;text-align:right;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ok)">'+r[1]+' / '+r[1]+'</div></div>',{left:'32px',top:(214+i*38)+'px',width:'570px'});});
+const brTot=el('seglab','<b style="font-size:20px;display:inline">267 of 267</b> caught on master',{left:'32px',top:'490px',width:'560px'});
+const PF=[['134','findings from fresh reviewers who didn’t write the code, all fixed'],['300','hard kills in the middle of writes; 0 broken stores'],['to the cent','Postgres, Studio and Tableau Desktop agree on every sheet'],['435 vs 891','lines for a finance-close app on rows: 8 of 8 rules held, against 5']];
 PF.forEach((f,i)=>{f.el=el('stat','<b style="font-size:38px;color:var(--ink)">'+f[0]+'</b><span>'+f[1]+'</span>',{left:(660+(i%2)*300)+'px',top:(150+Math.floor(i/2)*170)+'px',width:'280px'});});
 const tightSay=el('say','<span style="font-size:19px;color:var(--ink2)">Caught before merge: a script-injection hole, a way past a rules gate, drill-down showing claims to an audience that can’t read them, and backdated approvals.</span>',{top:'540px'});
 // Catches
@@ -135,7 +145,7 @@ const K=[['A rule that read well','“Latest non-void version wins” kept voide
 ['Valid isn’t working','Files passed every schema check, then Tableau Desktop refused all of them.','Opening in the real tool is the top rung of the evidence ladder','var(--accent)'],
 ['The silent repeat','Tableau showed $703,417.07 on every plan row, with no warning at all.','A negative test the semantic layer must always pass','var(--prop)']];
 K.forEach((k,i)=>{k.el=el('card','<div class="h" style="color:'+k[3]+'">'+k[0]+'</div><div class="w">'+k[1]+'</div><div class="f">'+k[2]+'</div>',{left:(32+(i%2)*632)+'px',top:(158+Math.floor(i/2)*204)+'px'});});
-const endSay=el('say','<b>Next:</b> people from outside the team try it cold, and the scale tests climb from one million rows to ten million.',{top:'582px'});
+const endSay=el('say','<b>Next:</b> people from outside the team try it cold, other model families re-score the blind test, and the new modules open in the real tools.',{top:'582px'});
 
 const seekInner=function(t){
  t=cl(t,0,T-0.001);
@@ -184,20 +194,22 @@ const seekInner=function(t){
  // PR dots in the Studio chapter
  const sprOn=ci===3;
  PR.forEach((p,i)=>{const o=sprOn?ease((t-c[0]-1.2-(p.t-V.spr[0])/(V.spr[1]-V.spr[0])*8)/.25):0;const binMid=V.spr[0]+(p.b+.5)*BIN;
-  p.el.style.left=x(binMid)+'px';p.el.style.top=(640-12-p.k*12)+'px';p.el.style.opacity=o;});
+  p.el.style.left=x(binMid)+'px';p.el.style.top=(640-12-p.k*10)+'px';p.el.style.opacity=o;});
  prBase.style.top='644px';prBase.style.opacity=sprOn?1:0;
  prLab.style.left='32px';prLab.style.top='604px';prLab.style.fontSize='15px';prLab.style.opacity=0;
  // one day
+ DAY3.forEach((d,i)=>{const o=ci===5?ease((t-c[0]-.4-i*.5)/.4):0;d.el.style.opacity=o;d.el.style.transform='translateY('+((1-o)*10)+'px)';});
+ d3Say.style.opacity=ci===5?ease((t-c[0]-5.6)/.5):0; d3Tot.style.opacity=ci===5?ease((t-c[0]-7.4)/.6):0;
  DAY.forEach((d,i)=>{const o=ci===4?ease((t-c[0]-.4-i*.5)/.4):0;d.el.style.opacity=o;d.el.style.transform='translateY('+((1-o)*10)+'px)';});
  // tight
- const tg=ci===5;brHead.style.opacity=tg?ease((t-c[0]-.3)/.5):0;
+ const tg=ci===6;brHead.style.opacity=tg?ease((t-c[0]-.3)/.5):0;
  BR.forEach((r,i)=>{const o=tg?ease((t-c[0]-.6-i*.35)/.4):0;r.el.style.opacity=o;r.el.querySelector('i').style.width=(tg?ease((t-c[0]-.8-i*.35)/.9)*100:0)+'%';});
  brTot.style.opacity=tg?ease((t-c[0]-3.4)/.5):0;
  PF.forEach((f,i)=>{f.el.style.opacity=tg?ease((t-c[0]-3.8-i*.9)/.5):0;});
  tightSay.style.opacity=tg?ease((t-c[0]-7.6)/.6):0;
  // catches
- K.forEach((k,i)=>{const o=ci===6?ease((t-c[0]-.4-i*1.6)/.5):0;k.el.style.opacity=o;k.el.style.transform='translateY('+((1-o)*10)+'px)';});
- endSay.style.opacity=ci===6?ease((t-c[0]-7.4)/.6):0;
+ K.forEach((k,i)=>{const o=ci===7?ease((t-c[0]-.4-i*1.6)/.5):0;k.el.style.opacity=o;k.el.style.transform='translateY('+((1-o)*10)+'px)';});
+ endSay.style.opacity=ci===7?ease((t-c[0]-7.4)/.6):0;
 };
 
 // Opening: the thesis
@@ -216,8 +228,8 @@ const CS=[['Work tracking',[[57,'rows: 57 lines of CSV','o'],[1332,'plain-prompt
 ['CRM',[[55,'rows','o'],[1341710,'Twenty','x']]],
 ['Finance close',[[52,'rows','o'],[435,'rows + screens (blend)','o'],[891,'plain-prompt build','p'],[91655,'ERPNext accounting module','x']]],
 ['Data catalogue',[[43,'rows','o'],[1415,'plain-prompt build','p'],[1358826,'DataHub','x']]],
-['BI + semantic layer',[[12074,'Studio, round trip, whole road, kernel','o'],[784068,'Superset','x'],[1116833,'Metabase','x']]],
-['Data in and out',[[1780,'ours','o'],[32569,'Meltano','x']]]];
+['BI + semantic layer',[[12497,'Studio, round trip, whole road, kernel','o'],[784068,'Superset','x'],[1116833,'Metabase','x']]],
+['Data in and out',[[1811,'ours','o'],[32569,'Meltano','x']]]];
 const COL={o:'var(--accent)',p:'var(--prop)',x:'#8b8b93'};
 const LX=262,LW=760,lg=v=>Math.log10(v),LMIN=1,LMAX=lg(2000000);
 const bx=v=>LX+(lg(v)-LMIN)/(LMAX-LMIN)*LW;
@@ -229,7 +241,7 @@ CS.forEach(([cat,bars])=>{const h=bars.length*17+14;const lab=el3('seglab','<b s
  yy+=h+4;});
 [[10,'10'],[100,'100'],[1000,'1,000'],[10000,'10k'],[100000,'100k'],[1000000,'1M']].forEach(([v,l])=>{el3('seglab','',{left:bx(v)+'px',top:'140px',width:'1px',height:(yy-140)+'px',background:'var(--line)'});el3('tick',l,{left:bx(v)+'px',top:(yy+4)+'px'});});
 const csLeg=el3('seglab','<span style="color:var(--accent);font-weight:800">■</span> DERPYBase &nbsp; <span style="color:var(--prop);font-weight:800">■</span> “make an app like this” build &nbsp; <span style="color:#8b8b93;font-weight:800">■</span> open-source product',{left:'32px',top:(yy+30)+'px',width:'760px',fontSize:'15px'});
-const csNote=el3('seglab','Lines of code, log scale, tests excluded. The six row apps share one 597-line engine and the 494-line kernel. The products do far more: users, scale, years of features.',{left:'32px',top:(yy+56)+'px',width:'1216px',fontSize:'14px',color:'var(--muted)'});
+const csNote=el3('seglab','Lines of code, log scale, tests excluded. The six row apps share one 1,019-line engine and the 567-line kernel. The products do far more: users, scale, years of features. A blind second round didn’t repeat the plain-build gap; it did repeat the rules gap.',{left:'32px',top:(yy+56)+'px',width:'1216px',fontSize:'14px',color:'var(--muted)'});
 window.__seek=function(t){
  t=cl(t,0,T+TH-0.001);
  const ph=t<TH0?0:(t<TH?1:2);

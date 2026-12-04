@@ -15,7 +15,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 1000}});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
+  await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.DViz && typeof renderBuild === 'function');
   const set = (o) => p.evaluate(o => { Object.assign(state, o); state.vz = Object.assign({calc: '', ref: [], target: '', layout: 'color', topN: 0, sort: '', scale: 'shared'}, o.vz || {}); renderBuild(); return {viz: state.viz, refused: (document.querySelector('#vizbox .vrefuse') || {}).textContent || '', svg: !!document.querySelector('#vizbox svg.dv-svg, #vizbox .cyhost, #vizbox .dv-kpis, #vizbox svg, #vizbox table[role="grid"]')}; }, o);
 
   // 1. every view, on several questions: it draws, or the picker greys it with a reason; nothing throws
@@ -162,6 +162,14 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('crosstab: the PMPM grand total is total paid / total member months, not a sum or mean of cells', Math.abs(xt.pmpm - xt.own) < 1e-6 && Math.abs(xt.pmpm - xt.sum) > 1 && Math.abs(xt.pmpm - xt.mean) > 1e-3, xt);
   check('crosstab: the paid grand total is the store\'s settled total, partial because chains are held', Math.abs(xt.paid - xt.paidOwn) < 1e-6 && xt.paidSt === 'partial', xt);
   check('crosstab: no-result cells are written as such and partial cells carry the badge', xt.none >= 1 && xt.badges >= 1, xt);
+  // 8d'. the CSV says what the screen says: dollars to the cent with the unit in the header, payer names, spoken parts in words
+  const xc = await p.evaluate(() => { const res = window.__lastViz, csv = DViz.csv(res.frame, res.resolved, {}), L = csv.split('\n'), cols = L[0].match(/("[^"]*"|[^,]+)/g), row = L.find(l => /^Bluebonnet Mutual,BB,2024-01,/.test(l)).split(',');
+    const at = re => row[cols.findIndex(c => re.test(c))], td = [...document.querySelectorAll('#vizbox td[aria-label]')].find(t => /^2024-01 · Bluebonnet Mutual\. PMPM/.test(t.getAttribute('aria-label'))), tp = [...document.querySelectorAll('#vizbox td[aria-label]')].find(t => /^2024-01 · Bluebonnet Mutual\. Paid/.test(t.getAttribute('aria-label')));
+    return {head: L[0], pmpm: at(/^"PMPM.*, USD per member month"$/), paid: at(/^"Paid amount \(settled\), USD"$/), num: at(/numerator/), den: at(/denominator/), screen: td.textContent.replace(/[^\d.]/g, ''), screenPaid: tp.textContent.replace(/[^\d.]/g, ''), aria: td.getAttribute('aria-label')}; });
+  check('CSV: the PMPM equals the on-screen PMPM to the cent (known-bad: 100 times too big)', xc.pmpm === xc.screen && +xc.pmpm !== 100 * +xc.screen && /^\d+\.\d\d$/.test(xc.pmpm), xc);
+  check('CSV: paid is in dollars with cents, rounding to what the screen shows, and the parts divide to the PMPM', Math.round(+xc.paid) === +xc.screenPaid && xc.num === xc.paid && Math.abs(+xc.num / +xc.den - +xc.pmpm) < .005, xc);
+  check('CSV: the payer is its name with the code beside it, and the header carries units', /^Payer,Payer code,Month,"Paid amount \(settled\), USD"/.test(xc.head), xc.head);
+  check('a PMPM cell speaks its numerator and denominator in words and display units', /= Paid amount \(settled\) \$[\d,]+ ÷ Member months \(any day\) [\d,]+, each summed first/.test(xc.aria) && !/\$[\d,]+\d{4,} ÷/.test(xc.aria), xc.aria);
   await p.focus('#vizbox table[role="grid"] [tabindex="0"]'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowDown');
   const xk = await p.evaluate(() => ({active: document.activeElement && document.activeElement.getAttribute('role'), live: (document.querySelector('#vizbox .dv-live') || {}).textContent || '', tabs: document.querySelectorAll('#vizbox table [tabindex="0"]').length}));
   check('crosstab: arrow keys move the focus by cell and announce it', xk.active === 'gridcell' && xk.tabs === 1 && /Member months|Paid|PMPM/.test(xk.live), xk);
@@ -180,6 +188,41 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const tiles2 = await p.evaluate(() => { state.dash = []; Object.assign(state, {rows: ['payer', 'month'], vals: ['paid', 'pmpm'], filters: [], viz: 'crosstab'}); renderBuild(); pin('xt'); Object.assign(state, {rows: ['zip3'], vals: ['mm_any'], filters: [], viz: 'map'}); renderBuild(); pin('map'); switchTab('dash'); const t = [...document.querySelectorAll('#tiles .tile')]; const out = {xt: !!(t[0] && t[0].querySelector('table[role="grid"]')), map: !!(t[1] && t[1].querySelector('svg.dv-svg polygon.dv-tile'))}; switchTab('build'); return out; });
   check('both new views draw as dashboard tiles', tiles2.xt && tiles2.map, tiles2);
 
+  // 10. the AI box: every content word is used or named, never silently dropped; the step log says what is drawn
+  const ai = await p.evaluate(() => {
+    const words = q => q.toLowerCase().replace(/[“”"?!.;:(),]/g, ' ').split(/\s+/).filter(w => w && !AG_STOP.has(w));
+    const missing = (q, steps) => { const txt = steps.map(s => s.say || '').join(' ').toLowerCase(); return words(q).filter(w => !txt.includes(w)); };
+    const run = q => { const pl = agentPlan(q), st = agentSteps(pl); return {pl, st, missing: missing(q, st)}; };
+    const a = run('PMPM by payer for Medicare Advantage in 2024'), t = run('top 5 providers by allowed amount in 2024'), e = run('expensive claims by specialty for medicaid in 2023');
+    const slicer = r => (r.pl.after || []).find(x => x.op === 'set_slicer' && x.dim === 'year') || null;
+    const bad = missing('PMPM by payer for Medicare Advantage in 2024', a.st.filter(x => x.op !== 'set_slicer'));
+    const pm = agentSteps(agentPlan('PMPM by payer and month')).find(x => x.op === 'set_viz'), pd = agentSteps(agentPlan('paid by payer and month')).find(x => x.op === 'set_viz');
+    const net = agentPlan('cost and care network across both layers'), sk = agentPlan('cost by category sankey over time');
+    return {aMiss: a.missing, tMiss: t.missing, eMiss: e.missing, aF: a.pl.tiles[0].filtersExtra, aS: slicer(a), tN: t.pl.tiles[0].topN, tS: slicer(t), eS: slicer(e), eNotes: e.pl.preface, bad,
+      pm: pm.say, pd: pd.say, net: net.tiles.map(x => x.title), sk: sk.tiles.map(x => x.special + ':' + x.viz)};
+  });
+  check('AI box: "PMPM by payer for Medicare Advantage in 2024" uses or names every content word', ai.aMiss.length === 0, ai.aMiss);
+  check('AI box: Medicare Advantage applies the predefined "Medicare Advantage only" filter', (ai.aF || []).includes('f_hw'), ai.aF);
+  check('AI box: 2024 sets the dashboard Year slicer to 2024', ai.aS && ai.aS.lo === '2024' && ai.aS.hi === '2024', ai.aS);
+  check('AI box: known-bad, a plan that drops the year is caught by the word check', ai.bad.length === 1 && ai.bad[0] === '2024', ai.bad);
+  check('AI box: "top 5 providers by allowed amount in 2024" uses or names every content word', ai.tMiss.length === 0, ai.tMiss);
+  check('AI box: "top 5" sets the engine\'s Top N to 5, and 2024 the Year slicer', ai.tN === 5 && ai.tS && ai.tS.lo === '2024', {tN: ai.tN, tS: ai.tS});
+  check('AI box: a payer with no filter, a scripted-only word and a year outside the window are each named, not dropped', ai.eMiss.length === 0 && !ai.eS && ai.eNotes.some(x => /“medicaid” is a payer/.test(x)) && ai.eNotes.some(x => /“2023” is outside/.test(x)) && ai.eNotes.some(x => /“expensive”/.test(x)), {miss: ai.eMiss, notes: ai.eNotes});
+  check('AI box: a ratio is never called stacked; grouped bars are named as drawn, an additive measure stacks', /grouped bars/.test(ai.pm) && !/stacked/.test(ai.pm) && /stacked bars/.test(ai.pd), {pm: ai.pm, pd: ai.pd});
+  check('AI box: the two showcase prompts keep their fixed plans', ai.net.length === 4 && /PMPM by payer \(Finance layer\)/.test(ai.net[0]) && ai.sk.join() === 's3d:sankey', {net: ai.net, sk: ai.sk});
+  const ran = await p.evaluate(async () => { state.dash = []; state.slicers = []; AG.speed = 200; await runAgent('top 5 providers by allowed amount in 2024'); while (AG.running) await new Promise(r => setTimeout(r, 50));
+    const t = state.dash[state.dash.length - 1]; const s = state.slicers.find(x => x.dim === 'year'); const out = {n: state.dash.length, topN: t && t.vz.topN, rows: t && t.rows, slicer: s && [s.lo, s.hi], tileNote: (document.querySelector('#tiles .tile:last-child') || {}).textContent || ''}; state.slicers = []; state.dash = []; switchTab('build'); return out; });
+  check('AI box run: the pinned tile keeps Top 5 and the Year slicer is on 2024', ran.n === 1 && ran.topN === 5 && ran.rows.join() === 'provider' && ran.slicer && ran.slicer.join() === '2024,2024' && /Top 5/.test(ran.tileNote), ran);
+
+  // 11. the export line on each tile, in plain words that carry information; tile and export receipts agree on Tableau ratios
+  const tg = await p.evaluate(() => { const T = q => { const save = specOf(); Object.assign(state, q, {filters: q.filters || []}); const Q = runQuery(), t = targetsFor(specOf(), Q); Object.assign(state, save); return t; };
+    const pm = T({rows: ['payer', 'month'], vals: ['pmpm'], viz: 'bars'}), mm = T({rows: ['payer'], vals: ['mm_any'], viz: 'table'}), pd = T({rows: ['payer'], vals: ['paid'], viz: 'table'});
+    state.dash = []; Object.assign(state, {rows: ['payer'], vals: ['pmpm'], filters: [], viz: 'table'}); pin('p'); switchTab('dash'); const meta = (document.querySelector('#tiles .tile .meta') || {}).textContent || ''; state.dash = []; switchTab('build');
+    return {pm, mm, pd, meta, words: [tgtWords(pm), tgtWords(mm), tgtWords(pd)]}; });
+  check('tile export line: plain words, never the bare "PBI fallback · Tableau fallback"', !/PBI (native|fallback|blocked)/.test(tg.meta) && /Power BI: direct equivalent · Tableau: can.t be built from the export/.test(tg.meta), tg.meta);
+  check('tile export line carries information: member months by payer is direct in both, paid with holds is approximated in Tableau only', tg.words[1] === 'Power BI: direct equivalent · Tableau: direct equivalent' && tg.pd.pbi === 'native' && tg.pd.tab === 'fallback', tg.words);
+  const pr = tg.pm.rows.find(r => /^PMPM/.test(r[0]));
+  check('PMPM tile receipt: Tableau needs both facts in one data source (the export splits per fact), Power BI DIVIDE(SUM, SUM)', pr && pr[1] === 'native' && pr[2] === 'blocked' && /one data source/.test(pr[3]) && !/SUM\(\)\/SUM\(\)/.test(pr[3]), pr);
   // 9. optional: axe-core on the chart area
   if (process.env.AXE_JS && fs.existsSync(process.env.AXE_JS)) {
     await set({rows: ['payer', 'month'], vals: ['paid'], filters: [], viz: 'bars'});

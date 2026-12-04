@@ -19,7 +19,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 1000}});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForFunction(() => window.SNAP && window.DViz);
+  await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.SNAP && window.DViz);
   await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
   const board = () => p.evaluate(() => ({rows: state.rows.slice(), vals: state.vals.slice(), filters: state.filters.slice(), viz: state.viz}));
   const setB = o => p.evaluate(o => { Object.assign(state, {rows: [], vals: [], filters: [], viz: 'table'}, o); renderAll(); }, o);
@@ -88,6 +88,37 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('the clashing piece is named in the refusal', await p.evaluate(() => /won.t fit with Billing provider/.test((document.querySelector('.snappop') || {}).textContent || '')));
   await p.keyboard.press('Escape');
   check('Escape closes the refusal', await p.evaluate(() => !document.querySelector('.snappop')));
+  check('known-bad: a refusal with no ratio offers no all-member denominator', !(pop && /all member months as the denominator/i.test(pop.text)), pop);
+
+  // PMPM by Specialty: refused as a chasm trap, with a second, explicit fix: the all-member denominator
+  await setB({rows: ['specialty'], vals: [], viz: 'table'});
+  await reveal('pmpm');
+  await p.dragAndDrop('#tree .obj[data-id="pmpm"]', '#sh-vals');
+  const ap = await p.evaluate(() => { const e = document.querySelector('.snappop'); return e && {text: e.textContent, swap: !!e.querySelector('[data-snapswap]'), all: (e.querySelector('[data-snapallden]') || {}).textContent || ''}; });
+  check('PMPM by Specialty is still refused as a chasm trap', (await board()).vals.length === 0 && ap && /chasm trap/.test(ap.text), ap);
+  check('the refusal offers a second fix: all member months as the denominator, by its full name', ap && ap.swap && /Use all member months as the denominator: PMPM contribution \(all-member denominator\)/.test(ap.all), ap);
+  await p.click('.snappop [data-snapallden]');
+  const ad = await p.evaluate(() => { const Q = runQuery(), parts = Q.rows.map(r => val(Q, 'pmpm_allmm', r.k)).filter(v => v != null);
+    const sv = {rows: state.rows, vals: state.vals}; state.rows = []; state.vals = ['pmpm']; const Q0 = runQuery(), all = val(Q0, 'pmpm', '[]'); Object.assign(state, sv);
+    state.viz = 'crosstab'; renderBuild(); const X = window.__lastViz.xt, g = X.get(X.grand, X.colE.find(c => c.kind === 'grand'), 'pmpm_allmm');
+    const rc = receiptHTML(specOf(), Q, plan(Q)); state.viz = 'table'; renderBuild();
+    return {rows: state.rows.slice(), vals: state.vals.slice(), n: parts.length, sum: parts.reduce((a, b) => a + b, 0), all, grand: g.v, name: FB.pmpm_allmm.name, unit: FB.pmpm_allmm.unit, meaning: FB.pmpm_allmm.meaning, rc: /<dt>Denominator<\/dt><dd>[^<]*NOT split by Specialty/.test(rc), lines: receiptLines().join(' | ')}; });
+  check('the fix builds the separately named measure, PMPM itself stays off the board', ad.rows.join() === 'specialty' && ad.vals.join() === 'pmpm_allmm', ad);
+  check('it is labelled as a contribution with an all-member denominator, not a per-specialty-member rate', /contribution/.test(ad.name) && /all-member denominator/.test(ad.name) && /all members in scope/.test(ad.unit) && /not a rate for the group's own members/.test(ad.meaning), ad);
+  check('its parts by specialty add up to the overall PMPM, to the cent', ad.n > 3 && Math.abs(ad.sum - ad.all) < 1e-6, {sum: ad.sum, all: ad.all, n: ad.n});
+  check('the crosstab total is the overall PMPM (known-bad: the shared denominator counted once per specialty)', Math.abs(ad.grand - ad.all) < 1e-6 && Math.abs(ad.grand - ad.all / ad.n) > 1, {grand: ad.grand, all: ad.all});
+  check('the receipt and the export footer say the denominator scope', ad.rc && /Denominator scope for PMPM contribution \(all-member denominator\).*NOT split by Specialty/.test(ad.lines), ad.lines.slice(0, 400));
+  // the other direction: Specialty dropped onto PMPM
+  await setB({rows: ['payer'], vals: ['pmpm'], viz: 'table'});
+  await reveal('specialty');
+  await p.dragAndDrop('#tree .obj[data-id="specialty"]', '#sh-rows');
+  check('Specialty dropped onto PMPM offers the same second fix', await p.evaluate(() => !!document.querySelector('.snappop [data-snapallden]')));
+  await p.click('.snappop [data-snapallden]');
+  check('and it swaps PMPM for the contribution measure and snaps Specialty in', JSON.stringify(await board()).includes('"rows":["payer","specialty"],"vals":["pmpm_allmm"]'), await board());
+  // the classic shelves offer it too
+  const cls = await p.evaluate(() => { Object.assign(state, {rows: ['specialty'], vals: ['pmpm'], filters: [], viz: 'table'}); renderBuild(); const b = document.querySelector('#warns [data-act="swap:pmpm:pmpm_allmm"]'); return {b: b && b.textContent, rm: !!document.querySelector('#warns [data-act="rm:rows:specialty"]')}; });
+  check('the classic shelves offer "Use all member months as the denominator" beside Remove', cls.b === 'Use all member months as the denominator' && cls.rm, cls);
+  await setB({rows: ['payer'], vals: ['paid'], viz: 'table'});
 
   // a retired field offers its successor
   const dep = await p.evaluate(() => { const f = FIELDS.find(f => f.status === 'deprecated' && f.deprecated_by && FB[f.deprecated_by]); if (!f) return null; Object.assign(state, {rows: [], vals: [], filters: []}); renderAll(); addToCanvas(f.id); const e = document.querySelector('.snappop'); return {id: f.id, by: f.deprecated_by, on: state.vals.includes(f.id), use: e && e.querySelector('[data-snapuse]') && e.querySelector('[data-snapuse]').dataset.snapuse}; });

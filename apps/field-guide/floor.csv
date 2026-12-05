@@ -1,0 +1,25 @@
+id,area,capability,typical_explorer_depth,our_depth,probe
+F01,find,search by name or number,1,1,search
+F02,find,filter by type,1,1,type_filter
+F03,find,filter by generation,1,1,gen_filter
+F04,find,sort by any base stat,2,2,sort_stat
+F05,find,step to next or previous entry,1,1,keys_next
+F06,read,six base stats with total,0,0,card_stats
+F07,read,stat chart (radar or bars),0,0,radar
+F08,read,numbers as a table,0,1,table
+F09,read,type effectiveness (weak / resist / immune),1,0,matchups
+F10,read,evolution line with links,1,0,evolution
+F11,read,alternate forms (mega / regional / other),1,1,forms
+F12,compare,compare two or more side by side,2,1,pin_compare
+F13,compare,type advantage between two,3,1,type_edge
+F14,context,where a stat sits among peers (percentile),n/a,0,percentile
+F15,context,choose the peer group,n/a,1,peer_group
+F16,context,similar stat builds,n/a,0,twins
+F17,context,scatter of all with chosen axes,n/a,1,atlas_axes
+F18,act,right-click / Shift+F10 actions menu,n/a,1,context_menu
+F19,act,download the listed rows,n/a,1,csv
+F20,act,shareable link to the exact view,1,0,hash
+F21,trust,source row and licence for every value,n/a,1,receipts
+F22,feel,motion respects reduced-motion,n/a,0,calm
+F23,feel,sound off until asked,n/a,0,sound_off
+F24,access,type chip text contrast 4.5:1 or better,n/a,0,contrast

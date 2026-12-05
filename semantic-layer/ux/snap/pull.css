@@ -4,7 +4,7 @@
 #snappull .pd{fill:var(--accent);opacity:calc(.35 + .6 * var(--k))}
 @keyframes pullIn{to{stroke-dashoffset:0}}
 .snapghost{height:30px;border:1.5px dashed var(--accent);background:rgba(238,236,255,.85);color:var(--accent);border-radius:8px;padding:0 9px;font-size:12px;white-space:nowrap;cursor:pointer;animation:ghostIn .3s ease-out}
-.snapghost .why{font-size:10.5px;color:#6b63b5;margin-left:3px}
+.snapghost .why{font-size:11px;color:#6b63b5;margin-left:3px}
 .snapghost:hover,.snapghost:focus-visible{background:var(--accent-soft);border-style:solid}
 @keyframes ghostIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 body.snap .chip.pulled{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent)}
@@ -16,17 +16,17 @@ body.snap .chip.pulled{box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--a
 .snaptall .talls{margin-top:6px;background:#fbfaff;border:1px solid #e6e3fb;border-radius:10px;padding:6px 8px;min-width:330px}
 .snaptall .tallhead{font-size:11px;color:var(--muted);margin-bottom:4px;display:flex;gap:6px;align-items:center}
 .snaptall .tallhead .nat{display:inline-flex;gap:2px}
-.snaptall .tg{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:#8a85b8;margin:5px 0 2px}
+.snaptall .tg{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#8a85b8;margin:5px 0 2px}
 .snaptall .tattr,.snaptall .tval{display:flex;align-items:center;gap:6px;font-size:12px;padding:1px 0 1px calc(var(--d,0) * 16px);white-space:nowrap}
 .snaptall .tval{font-size:11.5px;color:var(--ink2)}
 .snaptall .tog{border:0;background:none;width:16px;cursor:pointer;color:#6b63b5;padding:0}
 .snaptall .tn{min-width:120px}
 .snaptall .bar{width:60px;height:6px;background:#ece9fb;border-radius:3px;overflow:hidden;display:inline-block}
 .snaptall .bar i{display:block;height:100%;background:#8f86df}
-.snaptall .tc{font-size:10.5px;color:var(--muted)}
-.snaptall .tlock{font-size:10.5px;color:var(--held);cursor:help}
+.snaptall .tc{font-size:11px;color:var(--muted)}
+.snaptall .tlock{font-size:11px;color:var(--held);cursor:help}
 .snaptall .tc.on{color:var(--accent);font-weight:600}
-.snaptall .tby,.snaptall .tonly{border:1px dashed #a9a2ea;background:#fff;border-radius:6px;font-size:10.5px;padding:0 6px;line-height:17px;color:#3b2e95;cursor:pointer}
+.snaptall .tby,.snaptall .tonly{border:1px dashed #a9a2ea;background:#fff;border-radius:6px;font-size:11px;padding:0 6px;line-height:17px;color:#3b2e95;cursor:pointer}
 .snaptall .tby:hover,.snaptall .tonly:hover{border-style:solid;background:var(--accent-soft)}
 .snaptall .tval > span:first-child{min-width:150px;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 body:not(.snap) .snaptall,body:not(.snap) .snapghost{display:none}

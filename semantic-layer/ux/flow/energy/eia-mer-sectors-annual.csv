@@ -1,0 +1,661 @@
+table,MSN,YYYYMM,Value,Description,Unit
+T02.02,CLRCBUS,201513,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,201613,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,201713,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,201813,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,201913,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,202013,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,202113,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,202213,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,202313,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,202413,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,CLRCBUS,202513,Not Available,Coal Consumed by the Residential Sector,Trillion Btu
+T02.02,NNRCBUS,201513,4776.927,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,201613,4505.844,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,201713,4564.486,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,201813,5174.394,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,201913,5208.032,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,202013,4845.681,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,202113,4888.885,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,202213,5139.938,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,202313,4682.467,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,202413,4545.452,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,NNRCBUS,202513,5005.913,Natural Gas Consumed by the Residential Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.02,PARCBUS,201513,1007.152,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,201613,878.282,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,201713,871.493,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,201813,1022.352,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,201913,1044.742,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,202013,914.096,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,202113,967.482,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,202213,991.798,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,202313,955.281,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,202413,925.075,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,PARCBUS,202513,993.919,Petroleum Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,201513,5784.079,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,201613,5384.127,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,201713,5435.979,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,201813,6196.746,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,201913,6252.774,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,202013,5759.778,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,202113,5856.367,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,202213,6131.735,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,202313,5637.748,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,202413,5470.527,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,FFRCBUS,202513,5999.831,Total Fossil Fuels Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,201513,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,201613,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,201713,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,201813,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,201913,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,202013,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,202113,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,202213,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,202313,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,202413,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,GERCBUS,202513,39.6,Geothermal Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,201513,87.253,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,201613,101.379,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,201713,115.266,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,201813,127.312,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,201913,141.379,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,202013,156.25,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,202113,178.326,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,202213,219.063,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,202313,260.03,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,202413,297.88,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,SORCBUS,202513,326.845,Solar Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,201513,512.736,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,201613,445.103,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,201713,430.355,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,201813,526.433,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,201913,547.427,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,202013,345.091,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,202113,356.392,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,202213,449.006,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,202313,381.043,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,202413,347.196,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,BMRCBUS,202513,372.046,Biomass Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,201513,6423.668,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,201613,5970.209,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,201713,6021.199,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,201813,6890.092,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,201913,6981.181,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,202013,6300.719,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,202113,6430.685,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,202213,6839.405,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,202313,6318.421,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,202413,6155.203,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TXRCBUS,202513,6738.322,Total Primary Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,201513,4790.777,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,201613,4814.53,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,201713,4703.946,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,201813,5012.546,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,201913,4914.266,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,202013,4997.232,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,202113,5017.301,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,202213,5149.504,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,202313,4947.486,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,202413,5059.565,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,ESRCBUS,202513,5169.157,Electricity Sales to Ultimate Customers in the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,201513,11214.445,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,201613,10784.74,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,201713,10725.145,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,201813,11902.637,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,201913,11895.447,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,202013,11297.951,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,202113,11447.986,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,202213,11988.909,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,202313,11265.907,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,202413,11214.768,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TNRCBUS,202513,11907.478,End-Use Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,LORCBUS,201513,8306.213,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,201613,8145.93,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,201713,7750.516,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,201813,8125.917,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,201913,7686.368,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,202013,7502.853,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,202113,7564.495,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,202213,7552.861,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,202313,7082.695,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,202413,7162.939,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,LORCBUS,202513,7348.335,Electricity System Energy Losses Proportioned to the Residential Sector,Trillion Btu
+T02.02,TERCBUS,201513,19520.658,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,201613,18930.669,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,201713,18475.662,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,201813,20028.554,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,201913,19581.814,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,202013,18800.804,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,202113,19012.481,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,202213,19541.77,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,202313,18348.603,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,202413,18377.707,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.02,TERCBUS,202513,19255.813,Total Energy Consumed by the Residential Sector,Trillion Btu
+T02.03,CLCCBUS,201513,31.119,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,201613,23.746,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,201713,20.657,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,201813,18.721,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,201913,16.716,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,202013,14.512,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,202113,14.915,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,202213,14.461,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,202313,11.601,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,202413,10.891,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,CLCCBUS,202513,11.251,Coal Consumed by the Commercial Sector,Trillion Btu
+T02.03,NNCCBUS,201513,3315.591,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,201613,3223.517,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,201713,3273.007,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,201813,3638.296,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,201913,3647.286,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,202013,3278.512,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,202113,3409.175,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,202213,3634.857,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,202313,3447.386,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,202413,3436.15,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,NNCCBUS,202513,3727.277,Natural Gas Consumed by the Commercial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.03,PMCCBUS,201513,864.289,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,201613,831.876,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,201713,819.512,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,201813,844.742,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,201913,856.766,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,202013,826.581,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,202113,898.078,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,202213,947.001,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,202313,872.04,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,202413,804.721,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,PMCCBUS,202513,832.367,Petroleum Consumed by the Commercial Sector (Excluding Biofuels),Trillion Btu
+T02.03,FFCCBUS,201513,4210.999,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,201613,4079.14,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,201713,4113.177,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,201813,4501.759,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,201913,4520.769,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,202013,4119.604,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,202113,4322.167,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,202213,4596.319,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,202313,4331.027,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,202413,4251.762,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,FFCCBUS,202513,4570.895,Total Fossil Fuels Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,201513,0.119,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,201613,0.741,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,201713,0.818,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,201813,0.776,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,201913,0.642,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,202013,0.729,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,202113,0.879,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,202213,0.898,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,202313,0.999,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,202413,1.06,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,HVCCBUS,202513,1.158,Conventional Hydroelectric Power Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,201513,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,201613,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,201713,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,201813,19.814,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,201913,21.207,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,202013,21.232,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,202113,21.412,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,202213,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,202313,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,202413,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,GECCBUS,202513,19.7,Geothermal Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,201513,20.832,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,201613,22.816,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,201713,27.998,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,201813,35.224,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,201913,39.54,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,202013,45.875,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,202113,53.645,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,202213,62.756,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,202313,69.489,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,202413,75.809,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,SOCCBUS,202513,87.017,Solar Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,201513,0.404,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,201613,0.449,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,201713,0.492,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,201813,0.594,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,201913,0.61,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,202013,0.573,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,202113,0.572,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,202213,0.59,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,202313,0.443,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,202413,0.455,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,WYCCBUS,202513,0.477,Wind Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,201513,145.514,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,201613,147.6,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,201713,146.316,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,201813,146.405,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,201913,139.204,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,202013,136.917,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,202113,138.563,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,202213,179.542,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,202313,171.872,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,202413,166.97,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,BMCCBUS,202513,162.798,Biomass Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,201513,4397.568,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,201613,4270.445,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,201713,4308.501,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,201813,4704.571,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,201913,4721.972,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,202013,4324.93,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,202113,4537.239,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,202213,4859.805,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,202313,4593.53,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,202413,4515.755,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TXCCBUS,202513,4842.045,Total Primary Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,201513,4642.884,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,201613,4664.857,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,201713,4616.053,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,201813,4714.548,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,201913,4643.311,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,202013,4392.744,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,202113,4532.636,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,202213,4745.658,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,202313,4804.467,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,202413,4950.611,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,ESCCBUS,202513,5095.775,Electricity Sales to Ultimate Customers in the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,201513,9040.452,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,201613,8935.302,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,201713,8924.554,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,201813,9419.119,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,201913,9365.283,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,202013,8717.674,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,202113,9069.875,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,202213,9605.464,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,202313,9397.997,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,202413,9466.366,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TNCCBUS,202513,9937.819,End-Use Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,201513,8049.797,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,201613,7892.69,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,201713,7605.698,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,201813,7642.828,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,201913,7262.569,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,202013,6595.273,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,202113,6833.773,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,202213,6960.534,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,202313,6877.953,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,202413,7008.691,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,LOCCBUS,202513,7244.017,Electrical System Energy Losses Proportioned to the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,201513,17090.249,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,201613,16827.992,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,201713,16530.252,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,201813,17061.947,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,201913,16627.852,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,202013,15312.947,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,202113,15903.648,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,202213,16565.998,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,202313,16275.95,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,202413,16475.058,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.03,TECCBUS,202513,17181.836,Total Energy Consumed by the Commercial Sector,Trillion Btu
+T02.04,NNICBUS,201513,9425.681,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,201613,9617.459,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,201713,9856.581,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,201813,10473.767,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,201913,10630.355,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,202013,10437.261,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,202113,10603.391,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,202213,10781.657,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,202313,10859.636,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,202413,10913.167,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,NNICBUS,202513,11030.96,Natural Gas Consumed by the Industrial Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.04,PMICBUS,201513,8135.047,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,201613,8242.546,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,201713,8427.269,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,201813,8747.078,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,201913,8784.164,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,202013,8475.883,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,202113,8880.6,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,202213,8455.396,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,202313,8586.118,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,202413,8735.452,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,PMICBUS,202513,8903.487,Petroleum Consumed by the Industrial Sector (Excluding Biofuels),Trillion Btu
+T02.04,FFICBUS,201513,18922.706,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,201613,19046.202,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,201713,19450.064,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,201813,20374.707,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,201913,20510.645,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,202013,19838.217,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,202113,20471.279,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,202213,20168.066,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,202313,20325.017,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,202413,20498.497,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,FFICBUS,202513,20748.818,Total Fossil Fuels Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,201513,4.809,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,201613,4.331,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,201713,4.717,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,201813,3.92,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,201913,3.526,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,202013,3.415,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,202113,3.194,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,202213,3.067,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,202313,2.88,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,202413,2.765,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,HVICBUS,202513,2.671,Conventional Hydroelectric Power Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,201513,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,201613,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,201713,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,201813,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,201913,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,202013,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,202113,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,202213,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,202313,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,202413,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,GEICBUS,202513,4.2,Geothermal Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,201513,5.024,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,201613,7.121,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,201713,8.21,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,201813,9.156,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,201913,10.668,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,202013,12.234,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,202113,13.629,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,202213,14.754,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,202313,16.063,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,202413,17.964,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,SOICBUS,202513,22.328,Solar Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,201513,0.182,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,201613,0.241,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,201713,0.288,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,201813,0.331,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,201913,0.34,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,202013,0.354,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,202113,0.381,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,202213,0.444,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,202313,0.382,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,202413,0.339,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,WYICBUS,202513,0.562,Wind Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,201513,2474.329,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,201613,2487.061,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,201713,2475.439,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,201813,2471.371,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,201913,2416.49,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,202013,2269.993,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,202113,2335.632,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,202213,2403.8,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,202313,2333.555,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,202413,2357.847,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,BMICBUS,202513,2317.544,Biomass Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,201513,21411.25,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,201613,21549.156,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,201713,21942.918,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,201813,22863.684,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,201913,22945.869,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,202013,22128.413,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,202113,22828.315,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,202213,22594.331,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,202313,22682.096,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,202413,22881.612,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TXICBUS,202513,23096.123,Total Primary Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,201513,3365.964,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,201613,3332.552,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,201713,3358.425,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,201813,3414.295,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,201913,3420.028,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,202013,3272.388,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,202113,3414.093,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,202213,3481.823,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,202313,3443.58,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,202413,3530.001,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,ESICBUS,202513,3556.044,Electricity Sales to Ultimate Customers in the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,201513,24777.215,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,201613,24881.708,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,201713,25301.343,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,201813,26277.979,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,201913,26365.897,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,202013,25400.801,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,202113,26242.408,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,202213,26076.154,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,202313,26125.677,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,202413,26411.614,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TNICBUS,202513,26652.167,End-Use Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,201513,5835.883,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,201613,5638.501,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,201713,5533.551,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,201813,5534.968,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,201913,5349.241,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,202013,4913.169,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,202113,5147.367,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,202213,5106.847,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,202313,4929.742,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,202413,4997.502,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,LOICBUS,202513,5055.177,Electrical System Energy Losses Proportioned to the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,201513,30613.098,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,201613,30520.209,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,201713,30834.893,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,201813,31812.947,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,201913,31715.138,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,202013,30313.969,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,202113,31389.776,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,202213,31183.001,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,202313,31055.419,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,202413,31409.115,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.04,TEICBUS,202513,31707.344,Total Energy Consumed by the Industrial Sector,Trillion Btu
+T02.05,CLACBUS,201513,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,201613,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,201713,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,201813,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,201913,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,202013,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,202113,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,202213,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,202313,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,202413,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,CLACBUS,202513,0,Coal Consumed by the Transportation Sector,Trillion Btu
+T02.05,NGACBUS,201513,744.841,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,201613,757.182,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,201713,798.752,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,201813,962.172,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,201913,1114.111,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,202013,1111.211,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,202113,1232.225,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,202213,1367.142,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,202313,1358.248,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,202413,1393.648,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,NGACBUS,202513,1398.884,Natural Gas Consumed by the Transportation Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.05,PMACBUS,201513,25085.674,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,201613,25515.3,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,201713,25707.161,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,201813,26017.298,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,201913,25992.122,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,202013,21930.177,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,202113,24291.562,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,202213,24680.572,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,202313,24859.284,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,202413,24958.946,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,PMACBUS,202513,25184.506,Petroleum Consumed by the Transportation Sector (Excluding Biofuels),Trillion Btu
+T02.05,FFACBUS,201513,25830.515,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,201613,26272.482,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,201713,26505.912,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,201813,26979.47,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,201913,27106.233,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,202013,23041.388,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,202113,25523.787,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,202213,26047.714,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,202313,26217.532,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,202413,26352.594,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,FFACBUS,202513,26583.391,Total Fossil Fuels Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,201513,1351.038,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,201613,1468.612,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,201713,1473.653,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,201813,1455.725,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,201913,1496.591,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,202013,1355.487,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,202113,1495.955,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,202213,1573.096,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,202313,1792.103,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,202413,1909.086,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,REACBUS,202513,1682.777,Biomass Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,201513,27181.553,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,201613,27741.094,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,201713,27979.566,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,201813,28435.195,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,201913,28602.824,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,202013,24396.875,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,202113,27019.742,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,202213,27620.811,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,202313,28009.635,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,202413,28261.68,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TXACBUS,202513,28266.167,Total Primary Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,201513,26.056,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,201613,25.579,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,201713,25.667,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,201813,26.152,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,201913,26.041,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,202013,22.341,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,202113,21.613,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,202213,22.516,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,202313,23.419,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,202413,23.825,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,ESACBUS,202513,24.945,Electricity Sales to Ultimate Customers in the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,201513,27207.609,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,201613,27766.673,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,201713,28005.233,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,201813,28461.347,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,201913,28628.865,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,202013,24419.216,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,202113,27041.355,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,202213,27643.327,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,202313,28033.055,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,202413,28285.505,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TNACBUS,202513,28291.112,End-Use Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,201513,45.176,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,201613,43.279,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,201713,42.291,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,201813,42.396,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,201913,40.73,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,202013,33.543,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,202113,32.585,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,202213,33.025,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,202313,33.526,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,202413,33.73,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,LOACBUS,202513,35.461,Electrical System Energy Losses Proportioned to the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,201513,27252.785,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,201613,27809.952,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,201713,28047.523,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,201813,28503.743,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,201913,28669.596,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,202013,24452.759,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,202113,27073.94,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,202213,27676.351,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,202313,28066.581,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,202413,28319.235,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.05,TEACBUS,202513,28326.573,Total Energy Consumed by the Transportation Sector,Trillion Btu
+T02.06,CLEIBUS,201513,14138.25,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,201613,12996.354,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,201713,12622.233,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,201813,12052.957,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,201913,10181.262,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,202013,8229.283,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,202113,9497.672,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,202213,8885.491,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,202313,7247.322,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,202413,7014.268,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,CLEIBUS,202513,7839.5,Coal Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NNEIBUS,201513,9926.459,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,201613,10301.311,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,201713,9555.201,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,201813,10921.508,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,201913,11658.399,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,202013,11999.767,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,202113,11582.585,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,202213,12459.154,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,202313,13328.647,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,202413,13889.654,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,NNEIBUS,202513,13455.55,Natural Gas Consumed by the Electric Power Sector (Excluding Supplemental Gaseous Fuels),Trillion Btu
+T02.06,PAEIBUS,201513,275.965,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,201613,243.899,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,201713,217.721,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,201813,260.35,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,201913,188.586,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,202013,184.397,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,202113,205.015,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,202213,243.862,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,202313,175.508,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,202413,165.746,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,PAEIBUS,202513,200.94,Petroleum Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,201513,8336.886,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,201613,8426.753,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,201713,8418.968,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,201813,8438.068,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,201913,8451.852,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,202013,8251.075,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,202113,8130.913,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,202213,8061.02,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,202313,8098.974,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,202413,8165.019,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,NUEGBUS,202513,8195.465,Nuclear Electric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,201513,844.933,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,201613,908.704,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,201713,1019.202,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,201813,993.396,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,201913,978.057,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,202013,969.21,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,202113,854.334,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,202213,865.374,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,202313,832.069,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,202413,824.936,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,HVEGBUS,202513,839.015,Conventional Hydroelectric Power Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,201513,54.311,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,201613,53.998,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,201713,54.342,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,201813,54.366,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,201913,51.286,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,202013,52.684,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,202113,52.795,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,202213,54.889,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,202313,55.846,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,202413,52.569,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,GEEGBUS,202513,53.462,Geothermal Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,201513,83.442,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,201613,121.117,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,201713,179.893,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,201813,215.819,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,201913,243.155,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,202013,302.001,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,202113,390.754,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,202213,487.394,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,202313,561.58,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,202413,746.281,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,SOEGBUS,202513,1001.418,Solar Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,201513,650.146,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,201613,773.808,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,201713,866.901,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,201813,929.417,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,201913,1008.601,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,202013,1152.117,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,202113,1289.454,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,202213,1480.788,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,202313,1436.109,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,202413,1541.104,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,WYEGBUS,202513,1583.461,Wind Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,201513,524.879,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,201613,505.069,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,201713,509.541,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,201813,496.085,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,201913,448.137,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,202013,427.573,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,202113,426.211,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,202213,374.181,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,202313,342.313,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,202413,320.142,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,BMEIBUS,202513,317.933,Biomass Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,ELNIBUS,201513,227.48,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,201613,226.906,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,201713,192.144,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,201813,151.684,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,201913,133.22,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,202013,161.436,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,202113,134.131,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,202213,140.615,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,202313,64.501,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,202413,47.145,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,ELNIBUS,202513,42.166,Electric Power Sector Electricity Net Imports,Trillion Btu
+T02.06,TXEIBUS,201513,35062.751,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,201613,34557.919,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,201713,33636.146,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,201813,34513.649,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,201913,33342.553,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,202013,31729.543,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,202113,32563.864,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,202213,33052.768,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,202313,32142.869,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,202413,32766.865,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu
+T02.06,TXEIBUS,202513,33528.91,Total Primary Energy Consumed by the Electric Power Sector,Trillion Btu

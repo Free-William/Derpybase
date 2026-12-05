@@ -19,7 +19,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 1000}});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForFunction(() => window.SNAP && window.LINKS && window.DViz);
+  await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.SNAP && window.LINKS && window.DViz);
   await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
   const st = () => p.evaluate(() => ({rows: state.rows.slice(), vals: state.vals.slice(), filters: state.filters.slice(), links: state.links.slice(), params: Object.assign({}, state.params)}));
   const setB = o => p.evaluate(o => { Object.assign(state, {rows: [], vals: [], filters: [], viz: 'table', links: [], params: {p_payer: 'HW'}}, o); renderAll(); }, o);

@@ -1,0 +1,17 @@
+key,value
+id,bi-improve
+version,0.1.0
+kind,adapter
+title,"Tableau: fix up a data source you already have"
+for,"Bring in a Tableau data source, see what's missing, fill it in, and get one file back for Tableau"
+needs,tableau
+python,
+depends,bi-blend connect
+core_contract,merge-5
+licence,Apache-2.0
+panel,"improve.html|Tableau: fix up a data source you already have|BI module · Tableau"
+command,"python modules/bi-improve/improve.py --help"
+tests,"python modules/bi-improve/test_improve.py"
+status_design,proposed
+status_source,reviewed by fresh-context Claude checkers
+status_run,"opened in Tableau Desktop 2026.2, every sheet matching (BEAST-Claude, Habitat 480)"

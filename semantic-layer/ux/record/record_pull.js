@@ -7,12 +7,13 @@
 const path = require('path');
 const {open} = require('./capture');
 (async () => {
-  const url = 'file://' + path.resolve(__dirname, '..', 'studio.html');
+  const url = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '#build';
   const cap = await open(url, {name: 'studio-pull', W: 1280, H: 900, settle: 1200});
   const p = cap.page;
   await p.evaluate(() => {
     document.getElementById('welcome') && document.getElementById('welcome').remove();
     Object.assign(state, {rows: [], vals: ['paid'], filters: [], viz: 'table', wiring: false, links: []});
+    window.PICKER && PICKER.toggle('member_key', true, true); // Member is dragged from the field list, so it's in the project set
     document.getElementById('wiretoggle').classList.remove('on'); renderAll();
     // the held piece, following the real pointer, and the drag events the browser would send
     window.__fd = null;

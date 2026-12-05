@@ -182,13 +182,13 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 ## Time-layered Sankey
 
-<img src="../images/semantic-motion-sankey-sheets.gif" width="720" alt="Paid cost flows from payer to kind of bill to specialty, one month per translucent sheet, and each turn of the mouse wheel brings a month to the front.">
+<img src="../images/semantic-motion-sankey-sheets.gif" width="720" alt="US energy flows from source to route to end use, one translucent sheet every other year from 2001 to 2025 (EIA data), and each turn of the mouse wheel brings a year to the front.">
 
-**Paid cost flows from payer to kind of bill to specialty, one month per translucent sheet, and each turn of the mouse wheel brings a month to the front.**
+**US energy flows from source to route to end use, one translucent sheet every other year from 2001 to 2025 (EIA data), and each turn of the mouse wheel brings a year to the front.**
 
-A Sankey usually shows one period. Here every month is a layer in depth, so you scroll through time and watch the flows change, and at rest the months settle back into a stack with the one you stopped on outlined.
+A Sankey usually shows one period. Here every year is a layer in depth, so you scroll through time and watch coal's band thin while natural gas, wind and solar grow, and at rest the years settle back into a stack. The chart's Data switch flips between these sample rows and the health plan's own months.
 
-Built with: Studio: the Build tab, drawn as a Sankey.
+Built with: Studio: the Build tab, drawn as a Sankey, Data: US energy.
 
 Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
 

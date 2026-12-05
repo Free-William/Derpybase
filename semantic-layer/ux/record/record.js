@@ -43,10 +43,12 @@ const SCENES = {
     await p.waitForFunction(() => !document.querySelector('#agentlog').classList.contains('on'), null, {timeout: 20000});   // the step log closes itself
     await c.stop(3400);                    // hold on the new tile, beside the starter dashboard
   },
-  // ./encode.sh sankey-sheets 0 10 96   (cropped to the chart, 1:1) semantic-motion-sankey-sheets
+  // ./encode.sh sankey-sheets 0 6 64 semantic-motion-sankey-sheets   (cropped to the chart, 1:1)
   'sankey-sheets': async () => {
-    const c = await open(U, {name: 'sankey-sheets', W, H}), p = c.page;
-    await p.evaluate(() => { Object.assign(state, {rows:['payer','bill_kind','specialty','month'], vals:['paid'], filters:[], keyset:[], viz:'sankey', s3scale:'shared', s3cur:null}); switchTab('build'); });
+    // in the Night shift theme: the dark ground shows the soft sheets off (Will, 2026-12-05)
+    const c = await open(U.replace('?cursor=1', '?cursor=1&feel=night'), {name: 'sankey-sheets', W, H}), p = c.page;
+    // the sample rows with a real trend: US energy (EIA) every other year 2001-2025, set with the chart's Data switch
+    await p.evaluate(() => { Object.assign(state, {rows:['payer','bill_kind','specialty','year'], vals:['paid'], filters:[], keyset:[], viz:'sankey', s3scale:'shared', s3cur:null, s3data:'energy'}); switchTab('build'); });
     await c.wait(300); await p.evaluate(() => { document.querySelector('#vizbox').scrollIntoView({block:'start'}); window.scrollBy(0, -8); });
     await c.wait(1800);
     const b = await (await p.$('#vizbox .s3stage')).boundingBox();
@@ -54,9 +56,9 @@ const SCENES = {
     await c.move(b.x + b.width * .5, b.y + b.height * .85, 300);
     await c.start(); await c.wait(1300);
     await p.mouse.down(); await p.mouse.up(); await c.wait(300); await c.move(b.x + b.width * .55, b.y + b.height * .5);
-    for (let i = 0; i < 8; i++){ await p.mouse.wheel(0, -60); await c.wait(520); }
-    await c.wait(900);
-    for (let i = 0; i < 3; i++){ await p.mouse.wheel(0, 60); await c.wait(520); }
+    for (let i = 0; i < 12; i++){ await p.mouse.wheel(0, -60); await c.wait(i ? 430 : 700); }   // back to 2001: coal's band is thick
+    await c.wait(1500);
+    for (let i = 0; i < 12; i++){ await p.mouse.wheel(0, 60); await c.wait(430); }    // forward to 2025: it thins, gas and solar grow
     await c.move(b.x + b.width * .9, b.y + 6); await c.wait(600);
     await c.stop(2600);
   },

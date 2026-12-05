@@ -9,6 +9,8 @@ You don't need a store, an install or any tool access to use the discipline behi
 3. **Try one example that should fail,** and show that the check catches it.
 4. **Leave a short handoff:** the sources and their versions, the result, the check, and any decision still open.
 
+**Why this matters more than a better model.** Models were never the bottleneck; process is. These four steps need no new model, no install and no extra compute: they get careful, checkable work out of whatever assistant you already use. That's the point of the portable version above all. The gain comes from the habit, so there's no reason to wait for, or rush out, a slightly better coder; the time is better spent finding the few custom models that would fill real gaps. ([The story so far](22-the-story-so-far.md#process-not-models) has the evidence so far, and its limits.)
+
 If you later adopt DERPYBase, its dictionary, gate and views give those decisions somewhere durable to live. The next assistant can then pick up the approved rule, and the reason for it, without rereading the whole conversation.
 
 ## Try it on a release note (two minutes)

@@ -1,0 +1,209 @@
+{
+ "title": "Wood to synthetic natural gas: energy flows through one plant",
+ "unit": "MJ per MJ of wood",
+ "source": "Paul Scherrer Institut (PSI) and EPFL: energy-flow diagram of a wood-to-synthetic-natural-gas (SNG) process",
+ "source_url": "https://www.psi.ch/en/news/psi-stories/producing-synthetic-natural-gas-from-wood",
+ "note": "Values as printed on the published diagram, per 1 MJ of wood at 50% humidity, rounded to 0.01 MJ (electricity to 0.005). Every step balances within that rounding; the test checks it.",
+ "carriers": {
+  "wood": {
+   "label": "Wood",
+   "color": "#8f9426"
+  },
+  "gas": {
+   "label": "Gas",
+   "color": "#f0a01e"
+  },
+  "heat": {
+   "label": "Heat",
+   "color": "#e5483b"
+  },
+  "elec": {
+   "label": "Electricity",
+   "color": "#3a52d6"
+  }
+ },
+ "nodes": [
+  {
+   "id": "wood",
+   "label": "Wood, 50% humidity",
+   "kind": "source",
+   "col": 0,
+   "lane": "main"
+  },
+  {
+   "id": "dry",
+   "label": "Drying",
+   "kind": "step",
+   "col": 1,
+   "lane": "main"
+  },
+  {
+   "id": "gasify",
+   "label": "Gasification",
+   "kind": "step",
+   "col": 2,
+   "lane": "main"
+  },
+  {
+   "id": "methan",
+   "label": "Methanation",
+   "kind": "step",
+   "col": 3,
+   "lane": "main"
+  },
+  {
+   "id": "co2",
+   "label": "CO2 removal",
+   "kind": "step",
+   "col": 4,
+   "lane": "main"
+  },
+  {
+   "id": "sng",
+   "label": "Synthetic natural gas",
+   "kind": "product",
+   "col": 5,
+   "lane": "main"
+  },
+  {
+   "id": "steam",
+   "label": "Steam network",
+   "kind": "hub",
+   "col": 2.5,
+   "lane": "hub"
+  },
+  {
+   "id": "loss_dry",
+   "label": "Lost: drying",
+   "kind": "loss",
+   "col": 1.45,
+   "lane": "top"
+  },
+  {
+   "id": "loss_gasify",
+   "label": "Lost: gasification",
+   "kind": "loss",
+   "col": 2.45,
+   "lane": "top"
+  },
+  {
+   "id": "loss_co2",
+   "label": "Lost: CO2 removal",
+   "kind": "loss",
+   "col": 4.45,
+   "lane": "top"
+  },
+  {
+   "id": "district",
+   "label": "District heating",
+   "kind": "exit",
+   "col": 5,
+   "lane": "low"
+  },
+  {
+   "id": "grid",
+   "label": "Electricity grid",
+   "kind": "exit",
+   "col": 5,
+   "lane": "mid"
+  }
+ ],
+ "links": [
+  {
+   "from": "wood",
+   "to": "dry",
+   "mj": 1.0,
+   "carrier": "wood"
+  },
+  {
+   "from": "dry",
+   "to": "gasify",
+   "mj": 1.11,
+   "carrier": "wood"
+  },
+  {
+   "from": "dry",
+   "to": "loss_dry",
+   "mj": 0.07,
+   "carrier": "heat"
+  },
+  {
+   "from": "gasify",
+   "to": "methan",
+   "mj": 0.83,
+   "carrier": "gas"
+  },
+  {
+   "from": "gasify",
+   "to": "loss_gasify",
+   "mj": 0.1,
+   "carrier": "heat"
+  },
+  {
+   "from": "gasify",
+   "to": "steam",
+   "mj": 0.23,
+   "carrier": "heat"
+  },
+  {
+   "from": "methan",
+   "to": "co2",
+   "mj": 0.72,
+   "carrier": "gas"
+  },
+  {
+   "from": "methan",
+   "to": "steam",
+   "mj": 0.16,
+   "carrier": "heat"
+  },
+  {
+   "from": "co2",
+   "to": "sng",
+   "mj": 0.71,
+   "carrier": "gas"
+  },
+  {
+   "from": "co2",
+   "to": "loss_co2",
+   "mj": 0.01,
+   "carrier": "heat"
+  },
+  {
+   "from": "steam",
+   "to": "dry",
+   "mj": 0.17,
+   "carrier": "heat"
+  },
+  {
+   "from": "steam",
+   "to": "gasify",
+   "mj": 0.05,
+   "carrier": "heat"
+  },
+  {
+   "from": "steam",
+   "to": "dry",
+   "mj": 0.01,
+   "carrier": "elec"
+  },
+  {
+   "from": "steam",
+   "to": "methan",
+   "mj": 0.05,
+   "carrier": "elec"
+  },
+  {
+   "from": "steam",
+   "to": "grid",
+   "mj": 0.015,
+   "carrier": "elec"
+  },
+  {
+   "from": "steam",
+   "to": "district",
+   "mj": 0.1,
+   "carrier": "heat"
+  }
+ ]
+}

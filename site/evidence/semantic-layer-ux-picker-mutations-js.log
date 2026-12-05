@@ -1,0 +1,26 @@
+$ (cd semantic-layer/ux && node picker/mutations.js)
+# exit 0
+caught   pieces on the shelves drop out of Build · a piece put on the shelves from outside the project (a preset, a tile) is listed while it is there {"was":fals
+caught   unticking a piece on the shelves is allowed · unticking a piece on the shelves keeps it, ticked {"on":true,"inSet":false,"box":true,"msg":"Took out Paid amo
+caught   the choice is not saved · the choice is saved in localStorage {}
+caught   the field tree ignores the project set · the field tree lists exactly the project set {"t1":["age_band","allowed","bill_kind","billed","claim_events","
+caught   the command palette ignores the project set · the palette does not offer Add for a field outside the project ["Add: Skilled nursing days","Pick: Add Skilled
+caught   fits next offers pieces outside the project · fits next never offers a piece taken out of the project {"wide":["mm_any","payer","month","f_mature"],"narrow"
+caught   a held piece pulls toward pieces outside the project · a held piece pulls only toward project pieces {"held":["plan","age_band","payer"],"wide":["plan","age_band","p
+caught   select-all ticks only the first field of a group · select-all ticks every field in the group and the count says 3 of 3 {"n":"1 of 3","all":false,"rows":false,"ms
+caught   search reads names only, not meanings or caveats · …and the tree says there are matches in the full layer {"obj":false,"more":""}
+caught   / opens the palette while picking · / while picking focuses the layer search, not the palette {"focus":"","cmd":false}
+caught   Escape does not close the picker · Escape closes the picker and says what Build now offers {"open":true,"body":true,"msg":"Showing everything."}
+caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2270.5},"tFull":23
+caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":355.40000000037253}
+caught   the mute is not remembered · the sound switch turns sound on, shared with the snap sound, and saves it {"store":"off","cap":"♪ piece untick
+caught   a sound plays without its caption · each sound shows its caption {"store":"on","cap":"","snap":true,"pressed":"true"}
+caught   the AI build skips the pick step · the AI build picks the pieces it needs into the project, shown ticked first {"had":[false,false],"now":[false,
+caught   the snap replay skips the pick step · the snap replay opens the picker and shows each piece found and ticked {"hot":[],"seen":{"rehearse":false,"pic
+caught   the snap replay keeps the pieces it borrowed · …and hands back the same board and the same project set, picker closed {"hot":["paid","pmpm","allowed","payer"
+caught   All leaves the layer narrowed · All puts the whole layer in the project, and saves it {"head":"14 of 38","chosen":["age_band","payer","mm_any"
+caught   the starter set forgets the palette presets · the starter set is exactly the pieces the examples use (opening board, presets, starter dashboard) {"loaded":"
+caught   a broken saved value empties the project · a broken saved value falls back to the starter set 
+caught   a part-ticked group shows as ticked · a part-ticked group shows a mixed box and 2 of 3 {"n":"2 of 3","ind":false,"chk":true}
+22/22 picker mutations caught
+

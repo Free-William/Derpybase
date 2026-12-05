@@ -6,8 +6,6 @@ Starters and modules: doorways in, and where DERPYBase runs. 10 features, each w
 
 ## Same total, different people, built from a sentence
 
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/build-same-total.gif" width="720" alt="&quot;Crosstab of the five customers, drill into Birch under Sales&quot; opens the rows behind one cell of the five-row starter; &quot;same but customers across&quot; turns the table and keeps the drill.">
 
 **"Crosstab of the five customers, drill into Birch under Sales" opens the rows behind one cell of the five-row starter; "same but customers across" turns the table and keeps the drill.**
@@ -19,8 +17,6 @@ Built with: The hybrids bench: pieces, or a typed sentence.
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## Many worlds, built from a sentence
-
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/build-many-worlds.gif" width="720" alt="&quot;The messy spreadsheet as the shared table, up to its rows&quot; takes one starter from the six worlds and lays its rows in the shared shape; &quot;same but only the held rows&quot; keeps the one row that was held.">
 

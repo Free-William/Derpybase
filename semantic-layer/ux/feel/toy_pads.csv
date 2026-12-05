@@ -1,0 +1,16 @@
+pad,player,label,voice,hz,x,y
+kick,Beat,Kick,kick,52,0.10,0.74
+snare,Beat,Snare,snare,190,0.27,0.52
+clap,Tops,Clap,clap,1100,0.22,0.26
+hat,Tops,Hat,hat,3200,0.40,0.14
+ohat,Tops,Open hat,ohat,3000,0.58,0.10
+shake,Tops,Shaker,shake,2400,0.50,0.32
+bass_a,Bass,A,pluck,110,0.36,0.88
+bass_c,Bass,C,pluck,130.81,0.52,0.72
+bass_d,Bass,D,pluck,146.83,0.68,0.88
+bass_e,Bass,E,pluck,164.81,0.84,0.72
+lead_a,Lead,A,chime,440,0.66,0.52
+lead_c,Lead,C,chime,523.25,0.78,0.34
+lead_d,Lead,D,chime,587.33,0.92,0.48
+lead_e,Lead,E,chime,659.25,0.90,0.22
+lead_g,Lead,G,chime,783.99,0.74,0.12

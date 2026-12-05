@@ -656,7 +656,7 @@
   },
   {
    "number": 37,
-   "title": "Plain-prompt baselines and blend test: finance close, prior auth, data catalog",
+   "title": "Plain-prompt baselines and blend test: three rules-heavy categories",
    "created_at": "2026-12-03T04:58:10Z",
    "merged_at": "2026-12-03T16:09:55Z",
    "closed_at": "2026-12-03T16:09:55Z",

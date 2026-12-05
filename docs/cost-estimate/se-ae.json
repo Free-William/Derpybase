@@ -126,20 +126,18 @@
     },
     {
       "rank": 8,
-      "requirement": "Prior-authorization and claims analytics (CMS-0057-F metrics, PMPM, eligibility)",
+      "requirement": "Claims analytics (PMPM, eligibility, payer reporting)",
       "segment": "Small MA plans, Medicaid MCOs, QHP issuers, state employee health plans, TPAs",
-      "value_note": "CMS-0057-F: annual public prior-auth metrics (first due 2026-03-31) and Prior Authorization APIs by 2027-01-01; state RFPs (e.g. Delaware HDW, ~130k lives, contract from 2026-07-01) score feed QA and dashboards",
+      "value_note": "State RFPs (e.g. Delaware HDW, ~130k lives, contract from 2026-07-01) score feed QA and dashboards",
       "capabilities": [
         "Spec section 2 synthetic claims scenario",
         "WP2 PMPM by payer, member-month, chasm-trap refusal",
-        "WP12 prior-authorisation app",
         "WP4 flows and patient journeys",
         "WP3 k=11 suppression"
       ],
       "verdict": "close",
       "gap_note": "Reference or demo kit only. No X12 837/835 or FHIR intake (~4-6 weeks), no PHI/access controls, suppression is presentation-only: dies at HIPAA security review.",
       "sources": [
-        "https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f",
         "https://dhr.delaware.gov/benefits/sebc/documents/2025/0729-health-data-warehouse-rfp.pdf"
       ]
     },
@@ -233,8 +231,8 @@
       ]
     },
     {
-      "name": "CMS-0057-F prior-auth metrics kit (synthetic)",
-      "what": "WP12 prior-auth app plus a metrics page with approval/denial rates, decision-time percentiles, per-number lineage, an as-of view of what was posted on 2026-03-31 vs today, and build-time small-cell suppression so only aggregates ship",
+      "name": "Claims metrics kit (synthetic)",
+      "what": "A payer metrics page on the reference scenario with PMPM and member-months by payer, completeness by cutoff, per-number lineage, an as-of view of what was reported at an earlier cutoff vs today, and build-time small-cell suppression so only aggregates ship",
       "proves": [
         "R7",
         "R8",

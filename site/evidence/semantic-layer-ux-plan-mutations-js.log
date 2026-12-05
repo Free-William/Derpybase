@@ -5,7 +5,7 @@ caught  map is tried before heat, so "heat map" is a map
 caught  "distribution of" is a box, not a histogram
          caught by: "distribution of paid by payer" routes to hist (got box)
 caught  a hybrid is named by its score alone, with no cue word
-         caught by: "crosstab of paid by payer and specialty" routes to crosstab (got hybrid bramble-payer-exit)
+         caught by: "crosstab of paid by payer and specialty" routes to crosstab (got hybrid scene-same-total)
 caught  the scripted dashboards' words no longer keep their plans
          caught by: "cost and care network across both layers" does not route (got [])
 caught  an unmatched word no longer sends the ask back to agentPlan

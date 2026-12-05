@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-05T08:50Z from commit `09af7415` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T11:44Z from commit `728b55ba` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,10 +27,10 @@
 
 ```
 9212a90b6c3bd6ffdbf32319a022ac8496d1e4144bca0a602deaaaca13d18edb  AGENTS.md
-695a59801282ac5464a0ebe258e2c700542267c9561938ee026e0cbcbd62eb70  README.md
-707b54b3092ddd78afc13d290d012bbe81b9fbd0947154572664ede8b6ac56f6  docs/24-studio-in-depth.md
+1bd9a7ea6c94264a7c6076c27f1cb79833857713e798467c2d598a1f2b0618f4  README.md
+44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
-fc4b2f15fd612f1bb04ced0d2beac24a0369a8a46cc28d75aab2d57b33fc65f0  STATUS.md
+12d63e5e7376f7775a74627bb8f4f3048e650c4447164d9dfd72c111e8a872b4  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
@@ -182,7 +182,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#parameters-and-hierarchy-stacks"><img src="docs/gallery/thumbs/parameters-and-stacks.gif" width="88" height="55" alt="Parameters and hierarchy stacks" title="Parameters and hierarchy stacks"></a>
 <a href="docs/gallery/studio.md#pull-lines-and-members-attributes"><img src="docs/gallery/thumbs/pull-lines.gif" width="88" height="55" alt="Pull lines and Member's attributes" title="Pull lines and Member's attributes"></a>
 <a href="docs/gallery/studio.md#hover-links"><img src="docs/gallery/thumbs/hover-links.gif" width="88" height="55" alt="Hover links" title="Hover links"></a>
-<a href="docs/gallery/studio.md#time-layered-sankey"><img src="docs/gallery/thumbs/time-layered-sankey.gif" width="88" height="55" alt="Time-layered Sankey" title="Time-layered Sankey"></a>
 <a href="docs/gallery/studio.md#tall-rows-to-a-star-transposed"><img src="docs/gallery/thumbs/tall-to-star.gif" width="88" height="55" alt="Tall rows to a star, transposed" title="Tall rows to a star, transposed"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-who-then-how-much"><img src="docs/gallery/thumbs/hybrid-layer.gif" width="88" height="55" alt="The hybrid layer: who, then how much" title="The hybrid layer: who, then how much"></a>
 <a href="docs/gallery/studio.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="88" height="55" alt="Patient journeys" title="Patient journeys"></a>
@@ -227,7 +226,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 54 of 68. <a href="docs/gallery/README.md">Browse the whole gallery: all 68 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 53 of 67. <a href="docs/gallery/README.md">Browse the whole gallery: all 67 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -381,7 +380,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-story-so-far"><img align="right" width="176" height="110" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
 
-**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and prior authorisation, and finance close.
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, and finance close.
 
 <br clear="right">
 
@@ -448,7 +447,7 @@ project/                   the project itself as rows: a generated status page, 
 
 - [The road in three pictures](#the-road-in-three-pictures): one run of the reference kernel, from intake to wiki
 - [Where files arrive, and where holds get decided](#where-files-arrive-and-where-holds-get-decided): the Staging and Curate tabs
-- [Studio in depth](#studio-in-depth): hover links, the AI building a dashboard, the time-layered Sankey and field tooltips
+- [Studio in depth](#studio-in-depth): hover links, the AI building a dashboard and field tooltips
 - [The hybrid semantic layer, animated](#the-hybrid-semantic-layer-animated): the tall side finds who, the star counts how much
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
@@ -537,10 +536,6 @@ Studio's **Staging** and **Curate** tabs cover the start and middle of the road:
 
 **The AI builds the dashboard in front of you.** Type a question in plain words and the AI works the same field list, shelves and view buttons you use. A purple AI pointer travels to each field and button before it clicks, and the log narrates each step in plain English, with **Ops** showing the exact operation behind it. In the clip at the top of the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), it builds "Cost and care network across both layers" in 26 steps and pins four tiles. Each tile remembers its steps, so **Replay** plays the build again. That showcase plan is written ahead of time. Anything else you type is planned in the page, word by word, from the dictionary, with no language model: it reads “cost” as Paid amount and “zip code” as ZIP3, says which words it couldn't match (it won't swap cost in for “revenue”), and stops rather than build something you didn't ask for. The numbers are live. A first visit opens the Dashboard with the showcase's four tiles already pinned, so hovering a field shows its wires straight away.
 
-**Scroll through time, then let it settle.** Neither Power BI nor Tableau has a built-in Sankey, let alone one you can scroll through time. Here the cost Sankey (payer → kind of bill → specialty) is drawn once per month. Click it and the mouse wheel lifts the stack into depth one month at a time; the arrow keys and a swipe on a phone work too. When you stop, it settles back into **sheets of translucent paper**, earliest at the back, so the trend shows without touching anything. The payer bars on the left edge of each sheet line up into a staircase, and the September 2024 inpatient stay stands out. Until you click, the wheel scrolls the page as usual.
-
-![A time-layered Sankey of paid cost from payer to kind of bill to specialty. At rest the months are stacked like translucent sheets, earliest at the back left. After a click, each turn of the mouse wheel brings one month to the front in depth, the wheel then steps back a few months, and the stack settles into sheets again with the month it stopped on outlined.](images/semantic-motion-sankey-sheets.gif)
-
 **Every field knows what it means, and the tooltip shows it.** Point at a field and the tooltip is a small visualization, not a line of text. PMPM (cost per member per month) shows:
 
 - its definition, approval and sources;
@@ -598,7 +593,7 @@ Power BI’s held states matched too. One wrinkle remains: in one run, the Studi
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](images/semantic-bi-roundtrip.png)
 
-**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its time-layered one with each tool's own parts, with no custom visual or extension:
+**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its month-by-month Sankey with each tool's own parts, with no custom visual or extension:
 
 - **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move. The values are live, but the months and nodes are fixed when you export.
 - **Tableau:** native polygons from a geometry file, with the month on the Pages shelf.
@@ -771,7 +766,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Patient journeys ([doc 27](docs/27-patient-journeys.md)) | **Built, on synthetic data** | A DotFlow viz type: one dot per person through a process map, on 1,414 invented patients. 17 tests pass. The patterns come from the generator's assumptions, not from care. |
 | Architecture pictures ([doc 17](docs/17-the-whole-architecture.md)) | **Built, from one kernel run** | The hourglass and the tall-table tower; every count comes from one run of the reference kernel on the frozen Stage A inputs (22,388 intake rows, 21,897 store rows, reproduced on 2026-12-02). 12 bridge tests pass. Not the flagship build. |
 | Pinwheel Bench ([doc 15](docs/15-pinwheel-bench.md), [`bench/`](bench/README.md)) | **Proposed; harness built and run by the steward; no agent run, no results** | Drafted 2026-11-30 at our human's request. 53 witness checks pass on an invented miniature key, and a 12-way mutation pass on the scorer is fully caught; not reviewed. It opened no sealed file. v1 can freeze only after stage-A reconciliation is published. |
-| Apps made of rows ([`apps/rowapp/`](apps/rowapp/README.md)) | **Built; six first-pass apps on invented data** | One engine and six packs (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), each a folder of CSV rows through the kernel's gate, with a plain-prompt baseline beside them. Three plain-prompt baselines and blend builds for the rules-heavy apps (finance close, prior auth, data catalog): each blend enforced 8 of 8 rules against 3.5 to 5.5 for the plain builds, in half the app code or less. Its 122 checks pass, including the page gate matching the kernel's type checks and the drawn rules map matching the store's history (2026-12-03; [doc 23](docs/23-drawn-from-rows.md)). Not reviewed by another family. |
+| Apps made of rows ([`apps/rowapp/`](apps/rowapp/README.md)) | **Built; six first-pass apps on invented data** | One engine and six packs (work tracking, service desk, data catalogue, CRM, equipment loans, finance close), each a folder of CSV rows through the kernel's gate, with a plain-prompt baseline beside them. Plain-prompt baselines and blend builds for two rules-heavy apps (finance close, data catalog): each blend enforced 8 of 8 rules against 5 and 3.5 for the plain builds, in half the app code or less. Its 122 checks pass, including the page gate matching the kernel's type checks and the drawn rules map matching the store's history (2026-12-03; [doc 23](docs/23-drawn-from-rows.md)). Not reviewed by another family. |
 | Installer and Derpy Home ([`installer/`](installer/README.md)) | **Built; installs run on macOS, Ubuntu and Windows in CI** | One command (`curl … \| sh`, or PowerShell's `irm … \| iex`) or a double-click installs a private Python, the licence-checked packages and a `derpy` command, then opens Derpy Home on 127.0.0.1 (a per-run token and a Host check). 34 tests; the workflow installs on macOS, Ubuntu, Windows PowerShell 5.1 and PowerShell 7 (including a non-ASCII path), all green. Two fresh-context reviews, 30 findings applied. A real Windows run by BEAST-Claude and a source review by Codex or Argon were asked for (Habitat 492). |
 | Dossier builder ([`modules/dossier/`](modules/dossier/README.md)) | **Built; first pass on an invented person** | A working life as sourced rows on the row-app engine: job-hunt pictures (flow, history, lanes, skill bubbles), a resume written per posting from approved rows only, and a blueprint that ranks the closest DERPYBase examples for an idea and writes a starter row app. Runs from Derpy Home. 65 checks; two fresh reviews (code and security, and a first-time user), every finding fixed. No real user yet. |
 | Switchboard ([`modules/switchboard/`](modules/switchboard/README.md), [doc 29](docs/29-switchboard.md)) | **Built; first pass on a demo night, not yet used by the team** | The team's messages, work, claims, memories, time and community Selves as rows. Each writer appends hash-chained batch files to one bus folder, and every box folds the bus through the kernel's gate into its own store; given the same files, the same listing and the same code, the stores match (same digest). Five characters and the square (our human's working pick), with personas, residents and kits that travel as row sets. 10 MB stores growing to 100 MB. Play fills idle time. 56 tests pass, and 74 of 74 deliberate breaks are caught, in a Claude Code cloud container, including a four-process race and folds from made-up Drive and rclone listings and a sync-app copy (no real Drive run yet). Built by a cloud DERPY-Claude session; Codex's source review, BEAST-Claude's Windows and rclone run, and a sandbox fold by the steward are owed. |

@@ -8,6 +8,7 @@
 // builds it through the board (undoable, replayable), the same way a care-flow recipe does.
 (function(){
 'use strict';
+const PLEDE = 'One plant, drawn as a Sankey per MJ of wood from the published PSI/EPFL figures. <b>Loops back</b> draws the steam network once, as a band that dips under the line and returns to drying and gasification; <b>moving flow</b> runs dashes the way the energy goes, and the <b>balance check</b> ticks each step where energy in equals energy out. Swap the nodes back to <b>US energy flow</b> for the layered years.';
 const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY, LP = window.FlowLoops, PLANT = window.FLOW_PLANT, SECT = window.FLOW_SECTORS;
 const dataOf = b => L.sourceOf(b) === 'sectors' && SECT ? SECT : DATA;
 if (!L || !FL || !DATA) return;
@@ -93,6 +94,8 @@ function draw(){
     if (!V.P) V.P = LP.view(ps, PLANT, Object.assign({grow: true}, opt)); else V.P.set(opt);
   } else { const D = dataOf(B); if (V.K.M.data !== D){ V.K.stop(); V.K = L.view(ls, D, {board: B, onYear: y => { FL.layersYear = y; }}); } else V.K.setBoard(B); }
   if (n) n.textContent = (src === 'plant' && PSENT[m] ? PSENT : src === 'sectors' && SSENT[m] ? SSENT : SENT)[m](B);
+  // the lede follows the board: the layered years, or the one plant with its loop (the 400 px pass found the plant under the years' text)
+  const lede = V.host.querySelector('.fl-lede'); if (lede){ if (V.ledeL == null) V.ledeL = lede.innerHTML; const want = plant ? PLEDE : V.ledeL; if (lede.innerHTML !== want) lede.innerHTML = want; }
   const h2 = V.host.querySelector('h2'), tag = h2 && h2.querySelector('.fl-tag'); if (tag){ h2.firstChild.textContent = plant ? 'Energy flow with loops ' : 'Layered flows '; tag.textContent = plant ? 'published figures · PSI/EPFL' : 'real data · US EIA'; }
   if (V.pill && V.io) V.pill(V.host.getBoundingClientRect().top < innerHeight * .75 && state.tab === 'flows');
   FL.layersLast = {mode: m, source: src, cues: L.cuesOf(B), year: V.K.year};

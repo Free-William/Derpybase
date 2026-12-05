@@ -6,7 +6,7 @@ Counts: blocked 3, fallback 7, native 34, withheld 1
 
 | Item | Kind | Status | Detail |
 |---|---|---|---|
-| 1 field(s) | audience | withheld | above the internal audience; absent from the file, names included |
+| audience | audience | withheld | built for the internal audience: anything above it (fields, their dictionary entries, notes, values, pairings, join keys, and facts or holds on attributes it can't read) is absent from the file. A dataset's source table can hold columns this file doesn't name: the file isn't access control, so grant its consumer this audience in the database |
 | tall | dataset | native | the tall table (S0) as an Ossie dataset; attribute filtering is native FILTER (WHERE ...) |
 | hwclm | dataset | native | Entity kind hwclm, the fact table of the star generated from the tall table (witnessed, built at revision 4212). |
 | member | dataset | native | Entity kind member, the dated dimension of the star generated from the tall table: one row per entity and validity span (witnessed, built at revision 4212). |

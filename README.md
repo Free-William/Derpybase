@@ -50,6 +50,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
+<a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="88" height="55" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table (in review, PR 95)" title="Our Sankey inside Power BI Desktop, cross-filtering a native table (in review, PR 95)"></a>
+<a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="88" height="55" alt="Our Sankey inside Tableau Desktop, filtering a native sheet (in review, PR 95)" title="Our Sankey inside Tableau Desktop, filtering a native sheet (in review, PR 95)"></a>
 <a href="docs/gallery/pipeline.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="88" height="55" alt="Drop a file, get suggested mappings" title="Drop a file, get suggested mappings"></a>
 <a href="docs/gallery/pipeline.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="88" height="55" alt="Staging: every column wired to its key" title="Staging: every column wired to its key"></a>
 <a href="docs/gallery/pipeline.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="88" height="55" alt="Curate: the AI works the hold queue" title="Curate: the AI works the hold queue"></a>
@@ -78,7 +80,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 53 of 67. <a href="docs/gallery/README.md">Browse the whole gallery: all 67 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 55 of 69. <a href="docs/gallery/README.md">Browse the whole gallery: all 69 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces

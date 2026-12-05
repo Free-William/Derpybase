@@ -1,8 +1,8 @@
 /* DERPYBase Studio chart engine styles (viz/viz.js). Embedded into studio.html by embed.py. */
 .vizbar{display:block;margin:10px 0 6px}
-.vpick{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:8px 2px 8px;scrollbar-width:thin}
+.vpick{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:8px 36px 8px 2px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
 .vgroup{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
-.vgroup .vg{font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-left:2px}
+.vgroup .vg{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);white-space:nowrap;padding-left:2px}
 .vrow{display:flex;gap:5px}
 .vizbar .vcard{position:relative;flex:0 0 auto;width:78px;height:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 6px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--accent);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s}
 .vcard:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(40,30,120,.10);border-color:#cfcbe9}
@@ -13,8 +13,8 @@
 .vcard .th{width:64px;height:40px;display:block}
 .vcard .th svg{width:64px;height:40px;display:block;overflow:visible}
 .vcard .vl{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}
-.vcard[aria-disabled="true"] .vl{color:#a9a7b2}
-.vcard .sb{position:absolute;top:-7px;right:-4px;background:var(--accent);color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.3px;border-radius:7px;padding:1px 5px;text-transform:uppercase}
+.vcard[aria-disabled="true"] .vl{color:#6e6c79}
+.vcard .sb{position:absolute;top:-7px;right:-4px;background:var(--accent);color:#fff;font-size:11px;line-height:13px;font-weight:700;letter-spacing:.3px;border-radius:7px;padding:0 5px;text-transform:uppercase}
 .vizbar .why{font-size:11.5px;color:var(--muted);margin:2px 2px 0}
 .vizbox{padding:12px 14px 10px}
 .vctl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--ink2);padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--line2)}
@@ -56,20 +56,20 @@
 .dv-ax2{fill:#45454d;font-weight:600}
 .dv-ax-r{fill:#b2541a}
 .dv-axname{fill:#45454d;font-weight:600;font-size:11px}
-.dv-note{fill:#8a5a00;font-size:10px}
+.dv-note{fill:#8a5a00;font-size:11px}
 div.dv-note{font-size:11.5px;color:#8a5a00;margin-top:4px}
 .dv-grid{stroke:#efede8}
 .dv-zero{stroke:#a9a7a0;stroke-width:1}
 .dv-bracket{fill:none;stroke:#c9c6bd}
 .dv-facet{font-weight:700;fill:#1c1c21;font-size:12px}
 .dv-end{font-weight:600;font-size:11px}
-.dv-lbl{fill:#45454d;font-size:10px}
-.dv-held{fill:#8a5a00;font-size:10px}
-.dv-cellv{font-size:10.5px;font-variant-numeric:tabular-nums}
+.dv-lbl{fill:#45454d;font-size:11px}
+.dv-held{fill:#8a5a00;font-size:11px}
+.dv-cellv{font-size:11px;font-variant-numeric:tabular-nums}
 .dv-tml{fill:#fff;font-weight:600;font-size:11px}
-.dv-tmv{fill:#fff;opacity:.92;font-size:10.5px}
+.dv-tmv{fill:#fff;opacity:.92;font-size:11px}
 .dv-tmh{font-weight:700;fill:#45454d;font-size:11px}
-.dv-ref{fill:#1c1c21;font-weight:600;font-size:10.5px;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.dv-ref{fill:#1c1c21;font-weight:600;font-size:11px;paint-order:stroke;stroke:#fff;stroke-width:3px}
 .dv-refline{stroke:#1c1c21;stroke-dasharray:6 3;stroke-width:1.2;opacity:.75}
 .dv-refline.target{stroke:#b4372b;opacity:1}
 .dv-band{fill:#4b3fd1;fill-opacity:.07}
@@ -98,7 +98,7 @@ div.dv-note{font-size:11.5px;color:#8a5a00;margin-top:4px}
 .dv-sw-p{background:#8a5a00 radial-gradient(circle,transparent 0,transparent 0);border-radius:50%;position:relative;box-shadow:inset 3.4px 0 0 -1.6px #8a5a00}
 .dv-sw-p::before,.dv-sw-p::after{content:'';position:absolute;top:3px;width:1.6px;height:5px;background:#fff}.dv-sw-p::before{left:3.3px}.dv-sw-p::after{left:6.1px}
 .dv-sw-d2{background:radial-gradient(circle,#8e86e6 1.1px,#fff 1.3px) 0 0/4px 4px;border:1px solid #d8d6dc}
-.dv-lbl{font-size:10.5px;fill:#1c1c21;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.dv-lbl{font-size:11px;fill:#1c1c21;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .dv-badge circle{stroke:#fff;stroke-width:1.2}
 .dv-axname{font-size:11px}
 .dv-sw-n{background:#fff;border:1.6px solid #8f8f9c;border-radius:50%}
@@ -126,7 +126,7 @@ div.dv-note{font-size:11.5px;color:#8a5a00;margin-top:4px}
 .dv-table caption{text-align:left;font-size:11.5px;color:var(--muted);padding:6px 8px}
 .dv-table th,.dv-table td{padding:3px 8px;border-bottom:1px solid var(--line2);text-align:left}
 .dv-table td.n,.dv-table th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tile .dv-legend{font-size:10.5px}
+.tile .dv-legend{font-size:11px}
 .tile .vrefuse{padding:8px 10px}
 /* "build it in front of me": marks arrive in recorded order */
 .dv-in{animation:dvIn .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
@@ -143,12 +143,12 @@ line.dv-seg.dv-in{animation-name:dvFade}
 .vtb.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .vtb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vtoolwhy{color:var(--muted);margin-left:8px;display:inline-flex;align-items:center;gap:3px}
-.vns{display:flex;gap:2px;height:12px}
-.vn{font-style:normal;font-size:8.5px;line-height:11px;font-weight:700;padding:0 3px;border-radius:3px;letter-spacing:.02em}
+.vns{display:flex;gap:2px;height:15px}
+.vn{font-style:normal;font-size:11px;line-height:13px;font-weight:700;padding:0 3px;border-radius:3px;letter-spacing:.02em}
 .vn-native{background:#e7f4ec;color:#1d6b3f;border:1px solid #bfe0cb}
 .vn-extension{background:#fff;color:#8a5a00;border:1px dashed #d8b46a}
-.vn-drawn{background:#fff;color:#a8a6b4;border:1px solid #e3e1e8;text-decoration:line-through}
-.vcard[aria-disabled="true"] .vns{opacity:.6}
+.vn-drawn{background:#fff;color:#6e6c79;border:1px solid #e3e1e8;text-decoration:line-through}
+.vcard[aria-disabled="true"] .vns{opacity:1}
 .vcard .vns{flex:0 0 auto}.vcard .vn{overflow:visible;text-overflow:clip;flex:0 0 auto;max-width:none;width:auto}
 
 /* once a view is chosen the gallery folds to one line of chips, so the chart starts on screen */
@@ -174,7 +174,7 @@ line.dv-seg.dv-in{animation-name:dvFade}
 .dv-xtt thead th.dv-xm{cursor:pointer;user-select:none}
 .dv-xtt thead th.dv-xm:hover{background:#f1f0fb;color:var(--accent)}
 .dv-xtt th.dv-xcorner{text-align:left;left:0;z-index:3;cursor:pointer;vertical-align:bottom;color:var(--muted);font-weight:600}
-.dv-xa{margin-left:4px;font-size:9px;color:#b4b2bd}
+.dv-xa{margin-left:4px;font-size:11px;color:#b4b2bd}
 .dv-xtt th[aria-sort="ascending"] .dv-xa,.dv-xtt th[aria-sort="descending"] .dv-xa{color:var(--accent)}
 .dv-xtt tbody th{position:sticky;left:0;background:#fff;text-align:left;font-weight:500;color:var(--ink);z-index:1;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .dv-xtt tbody tr.dv-xk-sub th,.dv-xtt tbody tr.dv-xk-sub td{font-weight:650;background:#f7f6f2}
@@ -185,9 +185,9 @@ line.dv-seg.dv-in{animation-name:dvFade}
 .dv-xtt td.st-immature{text-decoration:underline dotted #8e86e6;text-underline-offset:3px}
 .dv-xtt td:hover{box-shadow:inset 0 0 0 1px #cfcbe9}
 .dv-xtt td:focus,.dv-xtt th:focus{outline:2px solid var(--accent);outline-offset:-2px}
-.dv-xn{color:#8f8f9c;font-size:10.5px;font-style:italic;font-weight:400}
-.dv-xs{display:inline-block;font-size:10.5px;font-weight:500;color:#45454d;padding:0 5px;border-radius:4px;background:repeating-linear-gradient(-45deg,#e3e1db 0 1.5px,#f6f5f1 1.5px 4px)}
-.dv-xr{color:#a0261b;font-size:10.5px;font-weight:500;border-bottom:1px dotted #a0261b;cursor:help}
+.dv-xn{color:#8f8f9c;font-size:11px;font-style:italic;font-weight:400}
+.dv-xs{display:inline-block;font-size:11px;font-weight:500;color:#45454d;padding:0 5px;border-radius:4px;background:repeating-linear-gradient(-45deg,#e3e1db 0 1.5px,#f6f5f1 1.5px 4px)}
+.dv-xr{color:#a0261b;font-size:11px;font-weight:500;border-bottom:1px dotted #a0261b;cursor:help}
 .dv-xb{vertical-align:-1px;margin-left:4px}
 .dv-sw-x{background:#f1f0ec;border:1.5px solid #cfccc4}
 /* map */

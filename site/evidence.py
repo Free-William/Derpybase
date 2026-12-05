@@ -29,12 +29,29 @@ SUITES = [
     ("checks", UX, ["node", "snap/test_pull.js"]),
     ("checks", UX, ["node", "snap/test_kit.js"]),
     ("checks", UX, ["node", "dash/test_dash.js"]),
+    ("checks", UX, ["node", "dash/test_first_open.js"]),
+    ("checks", UX, ["node", "viz/test_restricted.js"]),
+    ("checks", UX, ["node", "flow/test_core.js"]),
+    ("checks", UX, ["node", "flow/test_flow.js"]),
+    ("checks", UX, ["node", "flow/test_view.js"]),
+    ("checks", UX, ["node", "flow/test_layers.js"]),
+    ("checks", UX, ["node", "flow/test_loops.js"]),
+    ("checks", UX, ["node", "hybtab/test_tab.js"]),
+    ("checks", UX, ["node", "plan/test_routes.js"]),
+    ("checks", UX, ["node", "picker/test_picker.js"]),
     ("mutations", UX, ["node", "viz/mutations.js"]),
     ("mutations", UX, ["node", "snap/mutations.js"]),
     ("mutations", UX, ["node", "snap/mutations_links.js"]),
     ("mutations", UX, ["node", "snap/mutations_pull.js"]),
     ("mutations", UX, ["node", "snap/mutations_kit.js"]),
     ("mutations", UX, ["node", "dash/mutations.js"]),
+    ("mutations", UX, ["node", "viz/mutations_restricted.js"]),
+    ("mutations", UX, ["node", "viz/mutations_page.js"]),
+    ("mutations", UX, ["node", "flow/mutations.js"]),
+    ("mutations", UX, ["node", "flow/mutations_layers.js"]),
+    ("mutations", UX, ["node", "flow/mutations_loops.js"]),
+    ("mutations", UX, ["node", "plan/mutations.js"]),
+    ("mutations", UX, ["node", "picker/mutations.js"]),
     ("tests", os.path.join(ROOT, "kernel"), [sys.executable, "-m", "unittest", "test_derpybase_mini", "test_semantic_layer",
                                              "test_bi_roundtrip", "test_bi_flex"]),
     ("tests", UX, [sys.executable, "-m", "unittest", "test_pipeline_bridge", "test_architecture_bridge", "test_tall_table_bridge"]),
@@ -76,6 +93,9 @@ def count(kind, out):
 
 def main():
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "semantic-layer", "kernel"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if dirty:   # the figures are stamped with HEAD, so they must describe HEAD
+        sys.exit("stopped: semantic-layer/ or kernel/ has uncommitted changes; commit or revert them first\n" + dirty)
     runs, tot = [], {"checks": [0, 0], "mutations": [0, 0], "tests": [0, 0]}
     for kind, cwd, cmd in SUITES:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3600)
@@ -97,8 +117,8 @@ def main():
              "chromium": subprocess.run(["node", "-e", "require('playwright').chromium.launch().then(async b=>{console.log(b.version());await b.close()})"],
                                         capture_output=True, text=True).stdout.strip()}
     ev = {"commit": commit, "date": datetime.date.today().isoformat(), "tools": tools,
-          "figures": [{"value": tot["checks"][0], "label": "browser and engine checks, each with a known-bad case"},
-                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, each caught by a test"},
+          "figures": [{"value": tot["checks"][0], "label": "browser and engine checks run"},
+                      {"value": f'{tot["mutations"][0]}/{tot["mutations"][1]}', "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"},
                       {"value": tot["tests"][0], "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"},
                       {"value": FACTS["desktop_runs"]["value"], "label": FACTS["desktop_runs"]["label"]}],
           "facts": FACTS, "not_yet": NOT_YET, "runs": runs}

@@ -464,7 +464,7 @@ def _built_at():
         pass
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 model['build'] = {
-    'status': 'DRAFT prototype computation. Not a flagship build; not compared with the sealed answer key.',
+    'status': 'Invented data, computed in this page by a simplified build (not the flagship build); not compared with the sealed answer key.',
     'built_at': _built_at(),
     'inputs_sha256': src_digest.hexdigest(),
     'receipts': receipts,

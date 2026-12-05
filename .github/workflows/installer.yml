@@ -120,7 +120,8 @@ jobs:
         run: |
           $H = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
           & (Join-Path $H "bin\derpy.cmd") uninstall
-          Start-Sleep -Seconds 15
+          # the running venv's python can't delete itself; a detached cleaner removes it after exit, which can take a while on a busy runner
+          for ($i = 0; ($i -lt 60) -and (Test-Path $H); $i++) { Start-Sleep -Seconds 1 }
           if (Test-Path $H) { Write-Host "still there:"; Get-ChildItem -Recurse $H | Select-Object -First 20; exit 1 }
           if (-not (Test-Path (Join-Path $env:USERPROFILE "DERPYBase\postgres-data\PG_VERSION"))) { exit 1 }
 

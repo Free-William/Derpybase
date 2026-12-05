@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Hybrids tab inside Studio: it opens, lists the 10 forms, draws a scatter whose caption is counted from Studio's own
+// The Hybrids tab inside Studio: it opens, lists every form in hybrids/order.json (the hybrids and the scene forms), draws a scatter whose caption is counted from Studio's own
 // rows, redraws when a piece changes, replays a typed prompt, rebuilds when the cutoff changes, has no page errors and no
 // sideways scroll at 400 px. Each check has a known-bad twin run on a page with the fault put in.
 // Run: NODE_PATH=$(npm root -g) node hybtab/test_tab.js [studio.html] [shots dir]
@@ -10,6 +10,7 @@ const shots = process.argv[3] || '';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 const CAP = /^(\d+) providers, (\d+) links/;
+const NFORMS = require(path.resolve(__dirname, '..', 'hybrids', 'order.json')).length;
 // the scatter's caption as drawn on the open tab
 const caption = p => p.evaluate(() => { const t = [...document.querySelectorAll('#hybstudio .hs-draw text')].map(x => x.textContent).find(x => /providers?, \d+ links?/.test(x)); return t || ''; });
 const sig = p => p.$eval('#hybstudio .hs-draw', d => d.innerHTML.length + ':' + [...d.querySelectorAll('text')].map(t => t.textContent).join('|'));
@@ -33,8 +34,19 @@ const setCutoff = async (p, c) => { await p.selectOption('#cutoff', c); await p.
     ok(open.hash === '#hybrids', `the link says #hybrids (got ${open.hash})`);
     ok(open.builds === 1, `mounted once on first open (builds ${open.builds})`);
     const forms = await p.$$eval('#hybstudio .hs-tab', ts => ts.map(t => t.textContent.trim()));
-    ok(forms.length === 10, `10 forms are listed (got ${forms.length})`);
-    ok(new Set(forms).size === 10, 'the 10 forms have 10 different names');
+    ok(forms.length === NFORMS, `${NFORMS} forms are listed (got ${forms.length})`);
+    ok(new Set(forms).size === NFORMS, `the ${NFORMS} forms have ${NFORMS} different names`);
+    // the scene forms draw from the pipeline counts, clips and figures embed.py inlines; each must draw in Studio, and a
+    // scene without its data must fail here (known-bad: drawing one with its data taken away throws or draws nothing)
+    const scenes = await p.evaluate(async () => {
+      const K = HYBTAB.kit(), out = [];
+      const draw = (h, KK) => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-5000px;width:900px;height:' + (h.height || 480) + 'px'; document.body.appendChild(d); let r; try { h.render(d, KK, h.recipe); r = d.querySelectorAll('svg *, canvas').length; } catch (e) { r = -1; } d.remove(); return r; };
+      for (const h of HYBRIDS.filter(x => x.data)) out.push({id: h.id, n: draw(h, K)});
+      const h0 = HYBRIDS.find(x => x.data), bare = Object.assign(Object.create(K), {PIPE: undefined, HD: undefined, TWO: undefined, EXPL: undefined, WORLDS: undefined});
+      return {out, bare: draw(h0, bare)};
+    });
+    ok(scenes.out.length >= 7 && scenes.out.every(x => x.n > 20), `every scene form draws inside Studio (${scenes.out.map(x => x.id + ':' + x.n).join(' ')})`);
+    ok(scenes.bare <= 20, `known-bad: a scene with its data taken away does not draw (${scenes.bare})`);
     const cap = await caption(p), m = CAP.exec(cap);
     ok(cap.startsWith('21 providers, 79 links'), `the default scatter caption reads "21 providers, 79 links" (got "${cap}")`);
     ok(!(m && +m[2] === 78), 'known-bad: the caption would not pass if it read 78 links');
@@ -120,7 +132,7 @@ const setCutoff = async (p, c) => { await p.selectOption('#cutoff', c); await p.
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(url + '#hybrids'); await p.waitForTimeout(1200);
     const s = await p.evaluate(() => ({on: document.querySelector('#tabs button.on').dataset.tab, n: document.querySelectorAll('#hybstudio .hs-tab').length}));
-    ok(s.on === 'hybrids' && s.n === 10, `#hybrids opens the tab on a first visit, mounted (${s.on}, ${s.n} forms)`);
+    ok(s.on === 'hybrids' && s.n === NFORMS, `#hybrids opens the tab on a first visit, mounted (${s.on}, ${s.n} forms)`);
     ok(s.on !== 'dash', 'known-bad: #hybrids on a first visit is not sent to the dashboard');
     ok(errs.length === 0, `no page errors from the #hybrids link (${errs.join('; ')})`);
     await ctx.close();

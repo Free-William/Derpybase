@@ -1,0 +1,17 @@
+$ (cd semantic-layer/ux && node viz/mutations_restricted.js)
+# exit 0
+caught   the Build table shows small cells Build table: no small cell's value appears; small cells read "suppressed" {"small":16,"smallCells":8,"leaks":[
+caught   the Build table shows a total that holds suppressed cells Build table: the total is withheld, so the hidden cells can't be had by subtraction {"small":16,"smallCells":8
+caught   the Build table masks ZIP3 labels again, unlike the Crosstab and the Map Build table: areas are named as the Crosstab and the Map name them, in the query's order (one rule, no "•••") 
+caught   the map prints its total over suppressed areas (the old complementary rule) one rule: the Table, the Crosstab and the Map all withhold the ZIP3 total {"tbl":"withheld","xt":"refused","ma
+caught   a tile's table shows small cells tile: a pinned ZIP3 table shows no small cell; small cells read "suppressed"; no ZIP3 cross-filters {"out":[{"
+caught   the drill opens a ZIP3 cell's member rows drill: a ZIP3 cell refuses to open its member rows and says why {"refused":false,"why":false,"rows":true,"zips
+caught   the query never withholds the held count held: no receipt, step, table row, footer or tile meta gives a held count that the suppressed cell could be wo
+caught   the receipt lines give the held count anyway held: no receipt, step, table row, footer or tile meta gives a held count that the suppressed cell could be wo
+caught   the routing receipt gives the held count anyway held: no receipt, step, table row, footer or tile meta gives a held count that the suppressed cell could be wo
+caught   the tile meta gives the held count anyway held: no receipt, step, table row, footer or tile meta gives a held count that the suppressed cell could be wo
+caught   the table footer lists held codes with counts anyway held: no receipt, step, table row, footer or tile meta gives a held count that the suppressed cell could be wo
+caught   the steps give the suppressed cell's row and member counts held: the steps don't give the suppressed cell's size away as a row or member count {"held":1,"visHeld":0,"sup
+caught   the key set prints member counts under 11 key set: no member count under 11 is printed (size, steps, receipt, value counts); they read "<11" and the key
+13/13 restricted-field mutations caught
+

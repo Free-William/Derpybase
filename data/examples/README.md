@@ -11,8 +11,8 @@ used twice), it is listed in `holds.csv` and its cell in the table is left blank
 | Set | Rows | Shape | Good for | Licence |
 |---|---|---|---|---|
 | [hotel-bookings](hotel-bookings/) | 119,390 bookings, two hotels in Portugal, 2015-07 to 2017-08 | Star: 1 fact, 6 dimensions, date used in two roles | Measures and BI parity, combo charts (ADR against cancellations), cohorts by lead time | CC BY 4.0, verified on the article |
-| [erasmus-mobility](erasmus-mobility/) | 164,635 Erasmus+ youth mobilities, 2014-15 to 2019-20 | Fact plus organisations, projects; one country table in three roles; a country-to-country flow table | Sankey and alluvial flows, networks, relate() hybrids | EC reuse policy (CC BY 4.0 by default); **verify**, the file page does not state it |
-| [squirrel-census](squirrel-census/) | 3,023 sightings, Central Park, October 2018 | Fact plus a 339-hectare grid and 22 sessions | Holds on real dirty values, small multiples, every-row apps ([row app](../../apps/rowapp/examples/squirrel-census/)) | NYC Open Data, public; no licence named; **verify** |
+| [erasmus-mobility](erasmus-mobility/) | 164,635 Erasmus+ youth mobilities, 2014-15 to 2019-20 | Fact plus organisations, projects; one country table in three roles; a country-to-country flow table | Sankey and alluvial flows, networks, relate() hybrids | CC BY 4.0 (European Commission default for its content), verified |
+| [squirrel-census](squirrel-census/) | 3,023 sightings, Central Park, October 2018 | Fact plus a 339-hectare grid and 22 sessions | Holds on real dirty values, small multiples, every-row apps ([row app](../../apps/rowapp/examples/squirrel-census/)) | No restrictions on use (NYC Admin. Code 23-502(d)), verified; name the source and changes |
 
 ## Layout of a set
 

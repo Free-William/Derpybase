@@ -91,9 +91,15 @@ class Export(unittest.TestCase):
         tall = self.ds(self.doc, "tall")
         self.assertEqual(tall["primary_key"], ["stmt_id"])
         n = self.conn.execute(ob.ossie_query(self.doc, "fact_count", dataset="tall")).fetchone()[0]
-        want = self.conn.execute("SELECT COUNT(*) FROM current WHERE approval = 'approved' AND learned_at <= ? AND entity NOT LIKE "
-                                 "'surface:%' AND entity NOT LIKE 'proposal:%'", (self.at,)).fetchone()[0]
+        # every approved fact on an attribute some field open to this audience reads (the planner's deny-by-default rule)
+        want = self.conn.execute(
+            "SELECT COUNT(*) FROM current c WHERE approval = 'approved' AND learned_at <= ? AND EXISTS (SELECT 1 FROM sem_fields f "
+            "WHERE f.source_attr = c.attr AND c.entity LIKE f.entity_kind || ':%') AND NOT EXISTS (SELECT 1 FROM sem_fields f "
+            "WHERE f.source_attr = c.attr AND c.entity LIKE f.entity_kind || ':%' AND (f.sensitivity IS NULL OR f.sensitivity = 'restricted'))",
+            (self.at,)).fetchone()[0]
         self.assertEqual(n, want)
+        self.assertIn("source_name", [f["name"] for f in tall["fields"]])
+        self.assertNotIn("source", [f["name"] for f in tall["fields"] + self.ds(self.doc, "holds")["fields"]])   # R3
 
     def test_attribute_filter_on_tall_matches_planner(self):
         for m in ("paid_amount", "claim_count", "claimant_count"):
@@ -129,7 +135,6 @@ class Export(unittest.TestCase):
         for r in bad["relationships"]:
             if r["name"] == "join_hwclm_provider":
                 r["from_columns"] = ["member_key"]
-        ob.ossie_query(bad, "paid_amount", ["specialty"])
         self.ds(bad, "hwclm")["fields"].append({"name": "member_key", "expression": {"sql": "member_key"}})
         res = ob.witness(self.conn, bad, [{"measures": ["paid_amount"], "dimensions": ["specialty"]}])
         self.assertEqual(res[0]["result"], "MISMATCH")
@@ -200,6 +205,67 @@ class Export(unittest.TestCase):
                          audience="restricted")
         self.assertEqual(res[0]["result"], "match")
 
+    def test_public_file_carries_nothing_above_public(self):   # R1, R2
+        pub, rec = ob.export(self.conn, self.at, "public")
+        text = json.dumps(pub)
+        for name in ("birth_year", "birth_date", "date of birth", "plan_code", "paid_delta", "claim_form"):
+            self.assertNotIn(name, text)
+        for ds in ("tall", "holds"):
+            q = ob.ossie_query(pub, "fact_count" if ds == "tall" else "open_holds", dataset=ds)
+            self.assertEqual(self.conn.execute(q).fetchone()[0], 0)
+        self.assertNotIn("field(s)", json.dumps(rec))   # no count of what was withheld
+        # internal: restricted attributes are nowhere, not even in tall's rows
+        q = ob.ossie_query(self.doc, "fact_count", ["attr"], dataset="tall")
+        self.assertNotIn("birth_date", dict(self.conn.execute(q).fetchall()))
+        self.assertNotIn("member's date of birth", json.dumps(self.doc))
+
+    def test_field_with_no_sensitivity_is_withheld(self):   # R10
+        conn, d = ob.demo_store()
+        sl.admit_rows(conn, "nosens", [("field:tin_plain", "label", "TIN"), ("field:tin_plain", "role", "dimension"),
+                                       ("field:tin_plain", "entity_kind", "provider"), ("field:tin_plain", "source_attr", "tin")], d.LATER_AT)
+        doc, _ = ob.export(conn, d.LATER_AT, "restricted")
+        self.assertNotIn("tin_plain", json.dumps(doc))
+
+    def test_time_series_key_is_a_field(self):   # R6
+        mm = self.ds(self.doc, "member_month")
+        names = {f["name"] for f in mm["fields"]}
+        self.assertTrue(set(mm["primary_key"]) <= names)
+        for d in self.doc["datasets"]:
+            self.assertTrue(set(d.get("primary_key") or []) <= {f["name"] for f in d.get("fields", [])}, d["name"])
+
+    def test_past_cutoff_blocks_later_surfaces(self):   # R5
+        early, rec = ob.export(self.conn, "2025-10-06T00:30:00Z")
+        st = {i["item"]: i for i in rec["items"]}
+        self.assertEqual(st["surface:star"]["status"], "blocked")
+        self.assertIn("after the knowledge cutoff", st["surface:star"]["detail"])
+        self.assertNotIn("member", [x["name"] for x in early["datasets"]])
+        res = ob.witness(self.conn, early, requests(self.d), known_at="2025-10-06T00:30:00Z")
+        self.assertFalse([w for w in res if w["result"] == "MISMATCH"], res)
+        self.assertGreaterEqual(sum(w["result"] == "match" for w in res), 6)
+
+    def test_tall_at_a_past_cutoff_keeps_superseded_facts(self):   # R4
+        conn, d = ob.demo_store()
+        e = "hwclm:HW-DEMO-1#1"
+        before = conn.execute("SELECT value FROM current WHERE entity = ? AND attr = 'paid_delta'", (e,)).fetchone()[0]
+        sl.admit_rows(conn, "fix-paid", [(e, "paid_delta", "65.00")], "2025-11-15T00:00:00Z", origin="observed", source="correction")
+        doc, _ = ob.export(conn, d.LATER_AT)   # a cutoff before the correction
+        got = conn.execute(ob.ossie_query(doc, "paid_amount", dataset="tall")).fetchone()[0]
+        want = sl.plan(conn, {"measures": ["paid_amount"], "known_at": d.LATER_AT}, record=False)["rows"][0]["paid_amount"]
+        self.assertAlmostEqual(float(got), float(want), places=6)
+        q = ob.ossie_query(doc, "fact_count", filters={"entity": e, "attr": "paid_delta"}, dataset="tall")
+        self.assertEqual(conn.execute(q).fetchone()[0], 1)
+        self.assertEqual(before, "64.00")
+
+    def test_surfaces_built_for_a_narrower_audience_are_not_used(self):   # R1
+        conn, d = ob.demo_store(surface_audience="internal")
+        doc, rec = ob.export(conn, d.LATER_AT, "restricted")
+        st = {i["item"]: i for i in rec["items"]}
+        self.assertEqual(st["surface:star"]["status"], "blocked")
+        self.assertIn("narrower", st["surface:star"]["detail"])
+        self.assertNotIn("member", [x["name"] for x in doc["datasets"]])
+        ok, _ = ob.export(conn, d.LATER_AT, "internal")   # control: the same surfaces serve an internal file
+        self.assertIn("member", [x["name"] for x in ok["datasets"]])
+
     def test_shape_change_moves_towards_safety(self):
         conn, d = ob.demo_store(plan_change=True)   # a plan change mid-2025 breaks the star's shared-spans assumption
         doc, rec = ob.export(conn, d.LATER_AT)
@@ -229,8 +295,9 @@ class RoundTrip(unittest.TestCase):
         cls.doc, _ = ob.export(cls.conn, cls.d.LATER_AT, "restricted")
 
     def test_rows_come_back_exactly(self):
+        # the restricted file carries the whole layer, less dictionary entries for attributes no field reads
         rows, rec = ob.import_doc(rt(self.doc))
-        self.assertEqual(sorted(rows), sorted(ob.semantic_rows(self.conn)))
+        self.assertEqual(sorted(rows), sorted(ob.layer_rows(self.conn, "restricted")[0]))
         self.assertEqual(rec["counts"], {"native": 1})
         self.assertGreater(rec["approved_in_file"], 0)
 
@@ -240,7 +307,7 @@ class RoundTrip(unittest.TestCase):
         res = ob.admit(c, rows, "ossie-in", "2025-12-01T00:00:00Z")
         self.assertEqual(sum(r["held"] for r in res), 0)
         key = lambda r: r[:5]   # noqa: E731
-        self.assertEqual(sorted(map(key, ob.semantic_rows(c))), sorted(map(key, ob.semantic_rows(self.conn))))
+        self.assertEqual(sorted(map(key, ob.semantic_rows(c))), sorted(map(key, ob.layer_rows(self.conn, "restricted")[0])))
         self.assertEqual({r[5] for r in ob.semantic_rows(c)}, {"proposed"})   # nothing imported is approved
 
     @unittest.skipUnless(HAVE_YAML, "PyYAML not installed")
@@ -249,7 +316,7 @@ class RoundTrip(unittest.TestCase):
             p = os.path.join(t, "m.yaml")
             ob.dump(self.doc, p)
             rows, rec = ob.import_doc(ob.load(p))
-        self.assertEqual(sorted(rows), sorted(ob.semantic_rows(self.conn)))
+        self.assertEqual(sorted(rows), sorted(ob.layer_rows(self.conn, "restricted")[0]))
 
     def test_tampered_extension_is_refused(self):
         bad = rt(self.doc)
@@ -276,11 +343,25 @@ class RoundTrip(unittest.TestCase):
         unchanged, rec2 = ob.import_doc(rt(self.doc))   # known-bad's control: no edit, no proposal
         self.assertFalse([i for i in rec2["items"] if i["status"] == "proposed"])
 
+    def test_fields_added_or_removed_elsewhere_are_reported(self):   # R9
+        ed = rt(self.doc)
+        hw = next(d for d in ed["datasets"] if d["name"] == "hwclm")
+        hw["fields"].append({"name": "paid_year", "expression": {"sql": "SUBSTRING(paid_date, 1, 4)"}, "dimension": {"is_time": True}})
+        hw["fields"] = [f for f in hw["fields"] if f["name"] != "adj_type"]
+        rows, rec = ob.import_doc(ed)
+        st = {i["item"]: i["status"] for i in rec["items"]}
+        self.assertEqual(st.get("hwclm.paid_year"), "proposed")
+        self.assertEqual(st.get("hwclm.adj_type"), "not applied")
+        self.assertIn(("field:paid_year", sl.P + "formula", "SUBSTRING(paid_date, 1, 4)"), {r[:3] for r in rows})
+        self.assertNotIn(("field:adj_type", sl.P + "role", "dimension"), {r[:3] for r in rows})   # its rows left with it
+        self.assertFalse([i for i in rec["items"] if i["status"] == "refused"])   # a removal isn't tampering
+        self.assertFalse(any(r[0] == "kind:hwclm" for r in rows if r[7] and r[7].startswith("ossie import")))
+
     def test_object_added_elsewhere_is_mapped(self):
         ed = rt(self.doc)
         ed["datasets"].append({"name": "budget", "source": "finance.public.budget", "primary_key": ["month"],
                                "fields": [{"name": "month", "expression": {"sql": "month"}, "dimension": {"is_time": True}}],
-                               "metrics": [{"name": "budget_usd", "expression": {"sql": "SUM(amount)"}}]})
+                               "metrics": [{"name": "budget_usd", "expression": {"sql": "SUM(source.amount)"}}]})
         rows, rec = ob.import_doc(ed)
         got = {r[:3] for r in rows}
         self.assertIn(("field:budget_usd", sl.P + "aggregation", "sum"), got)
@@ -304,6 +385,26 @@ class ApacheModels(unittest.TestCase):
                 self.assertEqual(rt(back[0]), rt(doc))
                 if HAVE_JSONSCHEMA:
                     self.assertEqual(ob.check_schema(back[0]), [])
+
+    def test_import_reads_source_columns_and_fields_apart(self):   # R7, R8
+        doc = {"version": ob.OSSIE_VERSION, "name": "m", "datasets": [{"name": "o", "source": "s.o", "primary_key": ["id"], "fields": [
+            {"name": "id", "expression": {"sql": "id"}}, {"name": "gross", "expression": {"sql": "net"}},
+            {"name": "amount", "expression": {"sql": "amt_usd"}}, {"name": "calc", "expression": {"sql": "a + b"}}],
+            "metrics": [{"name": "m_src", "expression": {"sql": "SUM(source.gross)"}},
+                        {"name": "m_fld", "expression": {"sql": "SUM(gross)"}},
+                        {"name": "m_dist", "expression": {"sql": "SUM(DISTINCT gross)"}},
+                        {"name": "m_calc", "expression": {"sql": "SUM(calc)"}}]}],
+               "metrics": [{"name": "m_model", "expression": {"sql": "SUM(o.amount)"}}]}
+        rows, rec = ob.import_doc(doc)
+        by = {}
+        for r in rows:
+            by.setdefault(r[0], {})[r[1].replace(sl.P, "")] = r[2]
+        self.assertEqual(by["field:m_src"]["source_attr"], "gross")   # source.x is a column as written
+        self.assertEqual(by["field:m_fld"]["source_attr"], "net")     # a field maps through its expression
+        self.assertEqual(by["field:m_model"]["source_attr"], "amt_usd")
+        for n in ("m_dist", "m_calc"):
+            self.assertNotIn("aggregation", by["field:" + n])
+            self.assertEqual(by["field:" + n]["status"], "not_built")
 
     @unittest.skipUnless(HAVE_YAML, "PyYAML not installed")
     def test_tpcds_mapping_and_receipt(self):

@@ -899,7 +899,7 @@ id,name,species_id,form_kind,type_1,type_2,hp,attack,defense,special_attack,spec
 10096,pikachu-sinnoh-cap,25,costume,electric,,35,55,40,50,50,90,320,0.4,6,112,ground,fairy,,1,899
 10097,pikachu-unova-cap,25,costume,electric,,35,55,40,50,50,90,320,0.4,6,112,ground,fairy,,1,900
 10098,pikachu-kalos-cap,25,costume,electric,,35,55,40,50,50,90,320,0.4,6,112,ground,fairy,,1,901
-10099,pikachu-alola-cap,25,regional,electric,,35,55,40,50,50,90,320,0.4,6,112,ground,fairy,,1,902
+10099,pikachu-alola-cap,25,costume,electric,,35,55,40,50,50,90,320,0.4,6,112,ground,fairy,,1,902
 10100,raichu-alola,26,regional,electric,psychic,60,85,50,95,85,110,485,0.7,21,218,ground,fairy,,1,903
 10101,sandshrew-alola,27,regional,ice,steel,50,75,90,10,35,40,300,0.7,40,60,ground,,,1,904
 10102,sandslash-alola,28,regional,ice,steel,75,100,120,25,65,65,450,1.2,55,158,ground,,,1,905

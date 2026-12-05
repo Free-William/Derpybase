@@ -46,9 +46,8 @@ def data():
     manifest = rows('raw', 'MANIFEST.csv')
     with open(os.path.join(SET, 'raw', 'SHA256SUMS')) as f:
         sums = dict(reversed(l.split()) for l in f if l.strip())
-    holds_reason = H[0]['reason'].split(';')[1].strip() if H else ''
     return {'types': types, 'kinds': kinds, 'eggs': eggs, 'P': out_p, 'S': out_s, 'E': eff, 'C': cov,
-            'holds': len(H), 'holdWhy': holds_reason,
+            'holds': len(H),
             'manifest': [{k: m[k] for k in ('file', 'source_url', 'pinned_commit', 'fetched', 'licence', 'publisher')} for m in manifest],
             'sums': sums}
 
@@ -59,8 +58,10 @@ def main(argv):
     blob = json.dumps(data(), separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
     assert shell.count('/*__DATA__*/null') == 1
     html = shell.replace('/*__DATA__*/null', blob)
-    for bad in ('bulbagarden', 'HybridShivam', '.png', 'pokeapi.co/media'):
-        assert bad not in html, f'image source {bad!r} leaked into the page'
+    import re
+    for bad in ('bulbagarden', 'HybridShivam', 'pokeapi.co/media', 'serebii', 'pokemon.com'):
+        assert bad.lower() not in html.lower(), f'image source {bad!r} leaked into the page'
+    assert not re.search(r'<img\b|\.(png|jpe?g|gif|webp|bmp)\b', html, re.I), 'an image or image link leaked into the page'
     path = os.path.join(HERE, 'index.html')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else None
     if '--check' in argv:

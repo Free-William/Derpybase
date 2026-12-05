@@ -9,7 +9,7 @@
 | habitat | 483 | 484 |
 | codex | 1039 | 1040 |
 
-Docs: highest `docs/NN` in use on any open branch is 29; the next to claim is **30**.
+Docs: highest `docs/NN` in use on any open branch is 30; the next to claim is **31**.
 
 ## Numbers used twice
 

@@ -1,6 +1,6 @@
 # Studio's own charts: a plan to close the gap with Tableau and Power BI, and go further where the architecture allows (draft plan)
 
-> **Status: a plan, not a build.** Nothing in this document has been built or measured. Comparisons with Tableau and Power BI are readings of their public documentation and 2026 release notes (sources at the end), not tests. Under the repository's rule on comparative claims (AGENTS.md), "pass" is our human's goal and a target with gates (section 8), not a result. Every "they can't" below means "they don't enforce it from metadata by default", read from documentation.
+> **Status: Waves 1 and 2 built in the browser (2026-12-03, section 13); Waves 3 to 5 and the kernel track are still a plan.** Comparisons below were written before the build and are left as written; section 13 says what changed. Comparisons with Tableau and Power BI are readings of their public documentation and 2026 release notes (sources at the end), not tests. Under the repository's rule on comparative claims (AGENTS.md), "pass" is our human's goal and a target with gates (section 8), not a result. Every "they can't" below means "they don't enforce it from metadata by default", read from documentation.
 >
 > **Scope.** Studio's data visualization: chart types, encodings, analytics, interaction, AI authoring, dashboards and delivery. Out of scope: performance (the steward's work), and the end-to-end UX pass running in another thread. Where the two touch, this plan names the seam and stops.
 
@@ -278,6 +278,33 @@ Two reviewers read this plan cold, without our notes (Will's independence policy
 - **The gap table** gained rows analysts rely on (LOD, user calculations, sets and bins, Excel and CSV export, subscriptions, explain-a-change, security, embedding, certification), split Tableau's and Power BI's chart lists where they differ, and stopped understating Copilot and both tools' accessibility.
 - **The code review found** that Studio's charts never go through the kernel's `plan()`, that `plan()` silently treats unknown shapes as tables, that the kernel has no per-cell state or maturity, and five more losses in `vizData`. Section 5's "rules it mostly has" became the kernel track K1 to K6.
 - **Order.** Accessibility and the full spec no longer block the first new chart; CSV and image export and "belief over time" moved into Wave 1.
+
+## 13. What's built (2026-12-03)
+
+Our human, starting the build: "Be sure not to lock it into their approach too much, we're going to want to add the ability to use tall tables and nested dimensions on the attributes incorporated with regular stars and DMs and we'll also want to add all the node/vector type vizzes they can't do. We're just making sure we have everything they do to establish that bar." And later: "I think we can also just include Gephi or Cytoscape."
+
+**The engine.** `semantic-layer/ux/viz/viz.js` (model and tests in `viz/README.md`). A chart reads a frame of cells that carry values and states, built from a star, from tall rows (with nested attribute paths and multi-valued attributes), or from nodes and edges. That's the shape Will asked to keep open: section 5's viz spec is in place, but browser-checked, not yet compiled through `plan()` (K1).
+
+| Plan item | State |
+|---|---|
+| 1.1 `vizData` losses | Fixed. No-result cells are hollow markers (never zero) in every view. Negatives draw below the axis, and donut, tree, Sankey and network refuse negative values with a reason. Extra measures become panels. Missing dimension values are kept. Each state has one cue: partial (held chains not counted) is a ⏸ badge, no result is a hollow ring in a strip under the plot, an incomplete period is hatched, a comparison against one is dotted. The tree climb holds a child with two parents. The tree is offered only along a declared hierarchy. The kernel's `_graph()` now counts no-result rows (test t20) instead of adding zero, and still records their parents for the tree check |
+| 1.2 shared renderer | `viz/viz.js`, embedded by `embed.py`; the pipeline page's reused Sankey functions keep their names |
+| 1.3 line and area | Built, with maturity hatching, dotted segments through held points, ratio tooltips with numerator and denominator |
+| 1.4 quick calculations | Percent of total, running total, change and % change vs previous, change vs same period last year, year to date, rolling 3 and 12 months, rank. Refusals come from additivity, balances, order and multi-valued dimensions, each with a known-bad case. Running and windowed totals are marked cumulative, so treemaps and waterfalls refuse them |
+| 1.5 reference lines | Average and median over complete periods (stack totals on stacked bars), middle-half band, target, prior cutoff as a ghost (cut to the same top N) |
+| 1.6 belief over time | Built. The page checks itself against the kernel: claim versions known per service month at each cutoff equal `believed()`'s counts (463 · 745 · 804). Definitions are still read as current (K6) |
+| 1.7 export | One Download menu: CSV with states and holds (formula text neutralised), SVG and PNG with the receipt footer, GEXF and GraphML for graph views |
+| 1.8 accessibility floor | Summary labels, labelled marks, keyboard walk with a live region, data table behind every chart, reduced motion. WCAG 2.2 AA (V5) is not claimed; the axe-core scan hook exists but hasn't run here |
+| 2.1 to 2.9 | Scatter and bubble, heatmap with a small-cell guard, small multiples, KPI cards, top N with ties, sort, box and strip, histogram, combo. Also treemap, waterfall and nested axes. 2.6 (fixed-grain calculations in the formula studio) and 2.8's drill paths across views are not done; highlight from the legend is |
+| 2.10 / K2 | Not done: Studio's browser planner still checks every chart |
+| Network | Cytoscape.js 3.35.0 (MIT, vendored) lays out the network view; Gephi by GEXF |
+| Target setting | Advanced, Tableau native, Power BI native (Will, 2026-12-03). `DViz.NATIVE` grades every view, calculation and feature native, extension or drawn per tool, with what data it needs. Native modes grey and refuse what the tool lacks and keep result states. The in-tool plugin reads the same table |
+
+**Evidence.** 124 engine checks; 58 of 58 deliberate mutations caught; 222 checks in Chromium on the real draft store (every view draws or refuses on eight questions, chart and table agree on result states, belief matches the kernel, exports and keyboard work); kernel semantic-layer tests 20 of 20 (140 checks). Two fresh-context reviews (a code review and a BI practitioner's read) found 9 confirmed bugs and a list of chrome problems; each fix has a new witness check, and the pull request lists them. A cross-family review is still owed.
+
+**Still to do from the practitioner's read.** Slicers and filters across a dashboard, rich tooltips with row counts, cross-filter on the canvas, a crosstab with conditional formatting and subtotals, calculated fields and parameters, maps, box plots that show only a strip below five rows, scatter label collision.
+
+**Not claimed.** Nothing here was compared with Tableau or Power BI by running them. Gate V1 (the agreed visual list), V2 (the misleading-chart set run natively), V3 (usability) and V4 (native survival of the new charts) are still open.
 
 ## Sources
 

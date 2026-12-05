@@ -1,0 +1,112 @@
+# Feel: sound, motion and themes for DERPYBase Studio
+
+Studio's charts and pieces already said what happened. This layer makes it felt, the way a good game does: every
+action answers, a filter is seen travelling to what it changes, a refusal sounds like one, and a flow chart shows
+which way it flows. It changes no number. It is one script (`feel.js`), one style sheet (`feel.css`) and six small
+tables of rows.
+
+Open `../studio.html`. The header has two new controls: **Sound** (off until you press it) and **Feel**, the menu for
+themes, sound packs and which interactions run.
+
+## What you get
+
+| Where | What happens | Why it helps |
+|---|---|---|
+| Dashboard | A slicer or a click on a mark sends a **wave**: a ring where it starts, a line to every tile it reaches, a pulse as it lands and a rising note per tile. Cells whose text changed flash once. | You see what one click changed, and in which tiles. |
+| Dashboard | A tile the filter can't reach gets a grey line that stops short, a low knock, and its "not filtered" badge nods. | The refusal is the honest part of the dashboard. Now it can't be missed. |
+| Flows | Light dashes **stream** along a band from the node members leave to the node they reach: after each redraw, on hover, and on a picked band. Changing the chart's mode has its own cue. | A Sankey or a network shows direction without a legend. |
+| Build, Flows board | A piece that snaps in clicks and gets a ring. A piece that won't fit gets a double knock (and the fix it already offered). | Same cue everywhere a piece snaps. |
+| Any tile | **♪** opens the tile's own theme, and **Hear this chart**: its marks play left to right, higher for bigger. | A chart you can listen to. |
+| Everywhere | Press ripples, hover lift, a sliding tab marker, pop-in menus, a progress strip while the AI builds or a replay runs, one focus ring style. | The low bar set by games and consumer apps. |
+
+## Sound
+
+Every sound is synthesised in the page with the Web Audio API: oscillators, filtered noise and, for the Starship
+pack, a small formant voice. There are no samples and no audio files, and nothing is borrowed from a show or a game.
+
+- Off by default. The header button turns it on, and the choice, the volume and the theme are remembered in the
+  browser.
+- **Captions**: tick Captions in the Feel menu and a short line at the bottom left names each sound ("♪ piece snaps
+  in", "♪ won't fit"). They work with the sound off too. The captions are rows in `cues.csv`.
+- Less motion doesn't mute anything, and muting doesn't stop anything moving: they are separate switches.
+- Screen-reader announcements are unchanged. They come from the modules' own live regions, not from this layer.
+
+## Themes are rows
+
+A theme is a row in `themes.csv` that names a **look**, a **sound pack** and a **motion set**.
+
+| File | One row is |
+|---|---|
+| `themes.csv` | a theme: its name, look, sound pack, motion set, and whether it is professional or fun |
+| `looks.csv` | one variable of a look: a colour, the corner radius, the font |
+| `sound_packs.csv` | what one cue plays in one pack: which voice, transposed how far, how loud, how long, which wave |
+| `motion_sets.csv` | one interaction switched on or off in one set |
+| `tricks.csv` | the name of an interaction, as the menu shows it |
+| `cues.csv` | a cue's caption and when it plays |
+
+Fourteen themes ship. Professional: **Studio** (the default), **Boardroom**, **Paper**, **Night shift**, **High
+contrast**, and **Quiet** (no sound, nothing moves). Fun: **Amber** (amber phosphor, all rectangles, relay clicks),
+**Starship** (a console whose sounds are an AI doing them with its mouth: "wooo-eeee-ooo", "dooblydo", "nuh-uh"),
+**Mycelium**, **Greenhouse**, **Meat**, **Fuzzy**, **Arcade** and **Blueprint**.
+
+To add one, add a row to `themes.csv` (and rows for a new look or pack if it needs them) and run `embed.py`.
+
+**Choosing.** The Feel menu sets the theme for the whole of Studio, and lets you swap the sound pack or untick any
+interaction on top of it. A tile's ♪ menu gives that tile its own theme, so one dashboard can hold an amber tile and a
+fuzzy one. The tile's choice is a field on its spec (`feelTheme`).
+
+**For other pages, the hybrids and the plugins.** Any element with `data-feel="<theme>"` takes that theme for
+everything inside it: sounds, tricks and, with `data-feel-look`, the look. `FEEL.play(cue, {el})` plays a cue in
+whatever theme is in force at `el`. `window.FEEL_ROWS` is the six tables. On a page without Studio's globals,
+`feel.js` still gives sound, ripples and the header controls.
+
+### How a look reaches every surface
+
+Studio's style sheets write most colours as literals. `skin.py` reads them when `embed.py` runs and writes a second
+sheet: every rule that sets a colour, in the same order and with the same specificity, under `[data-feel-look]`. Grey
+becomes the look's variable. A saturated colour (a payer, a status, a layer) is data, so it is repeated as it was. On
+dark looks, light tinted boxes become dark tints and dark status text is lightened. The original sheets are not
+edited, so a module's own tests still find its CSS in the page byte for byte.
+
+Chart marks keep their data colours in every theme. A theme changes the room, not the data.
+
+## Accessibility
+
+- **Reduced motion.** The system setting, or "Less motion" in the menu, removes everything that moves: lines, rings,
+  ripples, pulses, streams, slides. Badges and colour still mark what changed. "Less motion" also answers the other
+  modules' reduced-motion question, so snap pieces, charts and the flow morph go still too.
+- **Contrast.** `FEEL.audit()` measures every visible piece of text against the background behind it. The tests run
+  it on Dashboard, Build and Flows in all fourteen themes and require WCAG AA (4.5:1, 3:1 for large text) with no
+  exceptions. Writing it also found five places where the default look was under 4.5:1; those are fixed here.
+- **Nothing in the way.** Everything this layer draws is `pointer-events:none` and `aria-hidden`, and it adds no
+  class or attribute to another module's elements.
+- **Keyboard.** The menu, the tile menu and both buttons work from the keyboard, close on Escape and return focus.
+
+## The gamer check
+
+Checked against the interface habits of these games (from how they are known to work, not from a play session):
+
+| Check | The habit | In Studio | State |
+|---|---|---|---|
+| Every action answers | Slay the Spire: every card hover, pick and play has its own motion and sound | press ripple, tap, snap, pin, tab and menu cues | done |
+| Flow is visible | Factorio and Mini Metro: you read direction from movement, not from a legend | streams on bands; the wave on the dashboard | done |
+| A refusal teaches | Into the Breach: the game shows what will not work before and when you try | grey line, knock, nodding badge, on top of the written reason and the fix | done |
+| State at a glance | Mini Metro: the whole network's state is in one look | badges per tile; the Feel button names the theme and motion state | done |
+| Sound is optional, with captions | The Last of Us Part II: captions for sounds, separate switches | mute, volume, captions for every cue | done |
+| Motion is optional | Celeste's assist menu: turn things down without shame or loss | Less motion, per-interaction ticks, the Quiet theme | done |
+| Themes | Tetris Effect and Baba Is You: one set of rules, many skins | fourteen themes as rows | done |
+| Controller and haptics | console games | none | not done |
+| Per-cue volume | most games' audio menus | one master volume | not done |
+
+## Recording with sound
+
+Headless browsers don't capture audio. With sound on, `FEEL.log` keeps every cue with its time, and `FEEL.wav(from,
+to)` renders those cues with the same voices to a WAV file. `../record/record_feel.js` records the screen, asks the
+page for its soundtrack, and puts the two together, so the video's audio is what the page played.
+
+## Tests
+
+- `node test_feel.js` : browser checks on the built page (counts are printed by the run).
+- `node mutations.js` : breaks one rule at a time and requires the checks to fail.
+- `python ../test_studio_feel.py` : runs both, and checks the page embeds these files and that `skin.py` leaves the
+  original sheets alone.

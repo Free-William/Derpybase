@@ -21,7 +21,7 @@ if (window.FEEL) return;
 const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const mm = window.matchMedia ? window.matchMedia.bind(window) : null;
 const osCalm = () => !!(mm && mm('(prefers-reduced-motion: reduce)').matches);
-const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: .5};
+const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .5 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
 FEEL.calm = () => FEEL.less || osCalm();
 // ------------------------------------------------------------------ themes are rows
 // feel/themes.csv, sound_packs.csv, motion_sets.csv and tricks.csv, embedded by embed.py as window.FEEL_ROWS. A theme
@@ -38,8 +38,9 @@ const saved = (() => { try { return JSON.parse(store.get('derpy-feel') || '{}') 
 FEEL.theme = THEME[saved.theme] ? saved.theme : ROWS.themes[0].theme; FEEL.pack = PACK[saved.pack] ? saved.pack : null; FEEL.tricks = saved.tricks && typeof saved.tricks === 'object' ? saved.tricks : {};
 const save = () => store.set('derpy-feel', JSON.stringify({theme: FEEL.theme, pack: FEEL.pack, tricks: FEEL.tricks}));
 // the theme in force at an element: its own or its nearest ancestor's data-feel, else the dashboard's
-FEEL.themeAt = el => { const h = el && el.closest && el.closest('[data-feel]'), id = h && h.dataset.feel; return THEME[id] ? id : FEEL.theme; };
-const own = el => { const h = el && el.closest && el.closest('[data-feel]'); return !!(h && THEME[h.dataset.feel]); };
+const host = el => el && el.closest ? el.closest('[data-feel]') : null; // the nearest element that carries its own theme
+FEEL.themeAt = el => { const h = host(el), id = h && h.dataset.feel; return THEME[id] ? id : FEEL.theme; };
+const own = el => { const h = host(el); return !!(h && THEME[h.dataset.feel]); };
 FEEL.packAt = el => own(el) ? THEME[FEEL.themeAt(el)].sound_pack : FEEL.pack || THEME[FEEL.theme].sound_pack;
 // whether a trick runs at an element. Less motion wins over everything (mark tones are sound, not motion).
 FEEL.on = (trick, el) => { if (trick !== 'mark_tones' && FEEL.calm()) return false; const s = SET[THEME[FEEL.themeAt(el)].motion_set] || {};
@@ -49,7 +50,7 @@ function isDark(look){ const p = ((window.FEEL_ROWS && window.FEEL_ROWS.looks) |
 FEEL.isDark = isDark;
 function paintBody(){ const b = document.body; if (!b) return; b.classList.toggle('feel-calm', FEEL.calm()); b.dataset.feelTheme = FEEL.theme; const lk = THEME[FEEL.theme].look || ''; if (lk) b.dataset.feelLook = lk; else delete b.dataset.feelLook; if (isDark(lk)) b.dataset.feelDark = '1'; else delete b.dataset.feelDark;
   ['tab_slide', 'view_fade', 'pop_in', 'tile_pulse'].forEach(t => b.classList.toggle('feel-no-' + t, !FEEL.on(t, null))); }
-FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); paintBody(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); return true; };
+FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); return true; };
 FEEL.setPack = function(p){ FEEL.pack = PACK[p] && p !== THEME[FEEL.theme].sound_pack ? p : null; save(); paintCtl(); FEEL.play('snap'); };
 FEEL.setTrick = function(t, on){ const s = SET[THEME[FEEL.theme].motion_set] || {}; if ((t in s ? s[t] : true) === !!on) delete FEEL.tricks[t]; else FEEL.tricks[t] = !!on; save(); paintBody(); movePill(true); paintCtl(); };
 // Every module asks matchMedia whether to animate. With "Less motion" on, that question gets a yes from here too.
@@ -136,7 +137,15 @@ function cueOf(pack, name){ const P = PACK[pack] || {}, r = P[name] || P['*'] ||
 FEEL.cueOf = cueOf;
 function voice(C, out, t, e){ MOD = e.m; try { VOICES[e.v](C, out, t, e.p || {}); } finally { MOD = {k: 1, g: 1, d: 1, wave: ''}; } }
 // p.el (optional) is the element the cue is about: its theme decides the pack. p.delay is seconds from now.
+// A caption per sound, as games do: a short line at the bottom left says what the cue was (cues.csv). Captions have
+// their own switch, so they also work with the sound off.
+const CAP = {}; (ROWS.cues || []).forEach(r => { CAP[r.cue] = r.caption; });
+FEEL.captions = store.get('derpy-captions') === 'on';
+let capT = 0;
+function caption(name){ const t = CAP[name]; if (!FEEL.captions || !t) return; let c = document.getElementById('feelcap'); if (!c){ c = document.createElement('div'); c.id = 'feelcap'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); }
+  c.textContent = '♪ ' + t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 1500); FEEL.lastCaption = t; }
 FEEL.play = function(name, p){
+  const late = p && p.delay; if (!late) caption(name); else if (FEEL.captions && CAP[name] && name !== 'note') setTimeout(() => caption(name), late * 1000);
   if (!FEEL.sound) return false;
   const c = cueOf(FEEL.packAt(p && p.el), name); lastAt = performance.now(); if (!c) return false;
   const at = (p && p.delay) || 0, q = Object.assign({}, p); delete q.el; delete q.delay;
@@ -176,7 +185,7 @@ function menuHTML(){
     return `<label class="feel-tr" title="${escH(t.what)}"><input type="checkbox" data-feeltrick="${escH(t.trick)}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${escH(t.label)}</span></label>`; }).join('');
   const changed = FEEL.pack || Object.keys(FEEL.tricks).length;
   return `<h4>Theme <small>for the whole of Studio; a tile can take its own from its ♪ menu</small></h4><div class="feel-ths" role="radiogroup" aria-label="Theme">${themes}</div>
-    <h4>Sounds <small>all made in the page, no files</small></h4><div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelsound${FEEL.sound ? ' checked' : ''}><span>Sound on</span></label><label>Pack <select data-feelpack aria-label="Sound pack">${packs}</select></label><button type="button" class="feel-lnk" data-feeltry>▶ Try it</button></div>
+    <h4>Sounds <small>all made in the page, no files</small></h4><div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelsound${FEEL.sound ? ' checked' : ''}><span>Sound on</span></label><label class="feel-tr" title="A short line at the bottom left names each sound, with the sound on or off"><input type="checkbox" data-feelcap${FEEL.captions ? ' checked' : ''}><span>Captions</span></label><label>Pack <select data-feelpack aria-label="Sound pack">${packs}</select></label><label>Volume <input type="range" data-feelvol min="0" max="100" step="5" value="${Math.round(FEEL.volume * 100)}" aria-label="Volume"></label><button type="button" class="feel-lnk" data-feeltry>▶ Try it</button></div>
     <h4>Interactions <small>${os && !FEEL.less ? 'your system asks for reduced motion, so the moving ones are off' : 'tick what you want'}</small></h4><div class="feel-trs">${tricks}</div>
     <div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelless${FEEL.calm() ? ' checked' : ''}${os && !FEEL.less ? ' disabled' : ''}><span>Less motion (turns off everything that moves)</span></label>${changed ? '<button type="button" class="feel-lnk" data-feelreset>Back to the theme’s own</button>' : ''}</div>`;
 }
@@ -185,10 +194,10 @@ function paintCtl(){
   s.setAttribute('aria-pressed', FEEL.sound); s.innerHTML = `<span aria-hidden="true">${FEEL.sound ? '\u{1F50A}' : '\u{1F507}'}</span><span class="lb">Sound ${FEEL.sound ? 'on' : 'off'}</span>`;
   s.title = FEEL.sound ? 'Sound is on: snaps, filters and refusals each have a cue. Click to mute.' : 'Sound is off. Click for soft cues on snaps, filters and refusals (all made in the page, no files).';
   m.innerHTML = `<span aria-hidden="true">✦</span><span class="lb">Feel: ${escH(THEME[FEEL.theme].name)}${FEEL.calm() ? ' · less motion' : ''}</span><span aria-hidden="true">▾</span>`;
-  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, key = f && pop.contains(f) ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelless]') ? '[data-feelless]' : null) : null;
+  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, key = f && pop.contains(f) ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : null) : null;
     pop.innerHTML = menuHTML(); const again = key && $(key, pop); again && again.focus(); }
 }
-function announce(t){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); }
+function announce(say){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } l.textContent = ''; setTimeout(() => { l.textContent = say; }, 40); }
 function openMenu(on){
   const pop = $('#feelmenu'), b = $('#feelopen'); if (!pop) return; on = on == null ? pop.hidden : on; pop.hidden = !on; b.setAttribute('aria-expanded', on);
   if (on){ pop.innerHTML = menuHTML(); const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right) + 'px'; const f = $('input:checked', pop) || $('input', pop); f && f.focus(); FEEL.play('open'); } else FEEL.play('close');
@@ -204,7 +213,9 @@ function mountCtl(){
   $('#feelsound').addEventListener('click', () => setSound(!FEEL.sound)); $('#feelopen').addEventListener('click', () => openMenu());
   pop.addEventListener('change', e => { const t = e.target;
     if (t.name === 'feeltheme') FEEL.setTheme(t.value); else if (t.matches('[data-feelpack]')) FEEL.setPack(t.value); else if (t.dataset.feeltrick) FEEL.setTrick(t.dataset.feeltrick, t.checked);
-    else if (t.matches('[data-feelsound]')) setSound(t.checked); else if (t.matches('[data-feelless]')) setLess(t.checked); });
+    else if (t.matches('[data-feelsound]')) setSound(t.checked); else if (t.matches('[data-feelless]')) setLess(t.checked);
+    else if (t.matches('[data-feelcap]')){ FEEL.captions = t.checked; store.set('derpy-captions', t.checked ? 'on' : 'off'); if (t.checked) caption('toggle'); announce(t.checked ? 'Sound captions on.' : 'Sound captions off.'); } });
+  pop.addEventListener('input', e => { if (e.target.matches('[data-feelvol]')){ FEEL.volume = +e.target.value / 100; store.set('derpy-volume', String(FEEL.volume)); if (OUT) OUT.gain.value = FEEL.volume * 2.2; } });
   pop.addEventListener('click', e => { if (e.target.closest('[data-feelreset]')){ FEEL.pack = null; FEEL.tricks = {}; save(); paintBody(); paintCtl(); }
     if (e.target.closest('[data-feeltry]')){ const was = FEEL.sound; FEEL.sound = true; FEEL.play('snap'); [0, 1, 2, 3].forEach(i => FEEL.play('note', {i, delay: .25 + i * .11})); FEEL.play('refuse', {delay: .9}); FEEL.play('done', {delay: 1.35}); FEEL.sound = was; } });
   document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#feelmenu,#feelopen')) openMenu(false); if (!e.target.closest('#feeltile,[data-feeltile]')) closeTileMenu(); });
@@ -318,7 +329,24 @@ function line(a, b, o){
   requestAnimationFrame(step);
   return end;
 }
-function restart(el, cls, delay){ el.classList.remove(cls); void el.offsetWidth; el.style.setProperty('--feel-d', (delay || 0) + 'ms'); el.classList.add(cls); later((delay || 0) + 1400, () => el.classList.remove(cls)); }
+// One-shot effects run through the Web Animations API, so no class or attribute of the page's own elements changes
+// (other modules and their tests read those).
+const FRAMES = {
+  'feel-hit': a => [[{boxShadow: `0 0 0 0 color-mix(in srgb,${a} 70%,transparent)`}, {boxShadow: `0 0 0 4px color-mix(in srgb,${a} 55%,transparent),0 8px 26px rgba(40,30,120,.16)`, offset: .35}, {boxShadow: '0 0 0 12px transparent'}], {duration: 900}],
+  'feel-chg': a => [[{backgroundColor: 'transparent'}, {backgroundColor: `color-mix(in srgb,${a} 28%,transparent)`, offset: .18}, {backgroundColor: 'transparent'}], {duration: 1100, easing: 'ease-out'}],
+  'feel-nod': () => [[{transform: 'none'}, {transform: 'translateX(-4px)', offset: .2}, {transform: 'translateX(4px)', offset: .45}, {transform: 'translateX(-2px)', offset: .7}, {transform: 'none'}], {duration: 500, easing: 'ease-in-out'}],
+  'feel-pop': () => [[{transform: 'scale(.7)', opacity: .2}, {transform: 'none', opacity: 1}], {duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+  'feel-bump': () => [[{transform: 'scale(1)'}, {transform: 'scale(1.6)', offset: .4}, {transform: 'scale(1)'}], {duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+  'feel-in': () => [[{opacity: .25, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}], {duration: 200}],
+  'feel-toast': () => [[{marginBottom: '-14px', opacity: 0}, {marginBottom: '0', opacity: 1}], {duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+};
+const RUN = new WeakMap();
+function restart(el, name, delay){
+  if (FEEL.calm() || !el.animate) return null; const k = RUN.get(el) || {}; if (k[name]) try { k[name].cancel(); } catch (e) {}
+  const accent = getComputedStyle(el).getPropertyValue('--accent').trim() || '#4b3fd1', [frames, o] = FRAMES[name](accent);
+  if (name === 'feel-bump' && getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+  const a = anim(el, frames, Object.assign({delay: delay || 0, fill: 'none'}, o)); k[name] = a; RUN.set(el, k); FEEL.ran = (FEEL.ran || 0) + 1; (FEEL.last = FEEL.last || {})[name] = el; return a;
+}
 function wave(before, sigBefore, why){
   const tiles = $$('#tiles .tile'), after = tileSnap(), sigNow = filterSig(), filterChanged = sigNow !== sigBefore;
   if (!before || before.length !== after.length || !tiles.length) return;
@@ -329,7 +357,7 @@ function wave(before, sigBefore, why){
   if (chip){ const r = chip.getBoundingClientRect(); o = {x: r.left + r.width / 2, y: r.top + r.height / 2}; }
   else if (fresh && document.elementFromPoint(PTR.x, PTR.y) && $('#v-dash') && $('#v-dash').contains(document.elementFromPoint(PTR.x, PTR.y))) o = {x: PTR.x, y: PTR.y};
   else { const si = plans.findIndex(p => p.src), el = si >= 0 ? tiles[si] : $('#dashslicers'); if (el){ const r = el.getBoundingClientRect(); o = {x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 120)}; } }
-  let hits = 0, cant = 0; const order = [];
+  let hits = 0, cant = 0, drawn = 0; const order = [];
   tiles.forEach((el, i) => { const P = plans[i] || {};
     // a tile the change can't reach: the slicer that changed misses one of its facts, or the pick does
     const refused = filterChanged && !P.src && !!(why.dim ? (P.notOn || []).some(x => x.dim === why.dim) : P.cfNot);
@@ -341,7 +369,7 @@ function wave(before, sigBefore, why){
   if (filterChanged && o && order.length && FEEL.on('origin_ring', $('#tiles'))) ring(o.x, o.y, {r: 34});
   order.forEach(w => { const delay = filterChanged && o ? Math.round(60 + Math.min(520, w.d * .42)) : 0, ms = 380 + Math.min(260, w.d * .25);
     const end = filterChanged && o && FEEL.on('wave_lines', w.el) ? edgePoint(w.r, o.x, o.y) : null;
-    if (end) line(o, end, {col: w.refused ? '#9a9aa3' : 'var(--accent,#4b3fd1)', delay, ms, short: w.refused});
+    if (end){ drawn++; line(o, end, {col: w.refused ? '#9a9aa3' : 'var(--accent,#4b3fd1)', delay, ms, short: w.refused}); }
     const land = delay + (end ? ms * .58 : 0);
     if (w.refused){ cant++; const b = $('.dsl-badge.no', w.el); if (b && FEEL.on('refusal_nod', w.el)) restart(b, 'feel-nod', land); if (filterChanged) FEEL.play('bonk', {delay: land / 1000, el: w.el}); return; }
     if (FEEL.on('tile_pulse', w.el)) restart(w.el, 'feel-hit', land); const flash = FEEL.on('cell_flash', w.el);
@@ -354,7 +382,7 @@ function wave(before, sigBefore, why){
   if (cleared && sigBefore !== sigNow) FEEL.play('clear'); else if (order.length) FEEL.play('wave');
   // a slicer chip that just arrived pops in
   if (why.added){ const c = $(`#dashslicers [data-dslwrap="${why.added}"]`); c && restart(c, 'feel-pop', 0); }
-  FEEL.lastWave = {hits, cant, lines: order.filter(w => w.changed || w.refused).length, at: FEEL.now()};
+  FEEL.lastWave = {hits, cant, lines: drawn, at: FEEL.now()};
 }
 if (hasDash){
   const baseDash = renderDash; let lastTab = state.tab;
@@ -455,7 +483,7 @@ function start(){
   document.body.classList.add('feel'); paintBody();
   if (window.SNAP) window.SNAP.sound = FEEL.sound;
   mountCtl(); movePill(true); flowsWire(); if (hasDash && state.tab === 'dash') tileButtons(); later(400, () => movePill(true));
-  const sb = $('#snapsound'); if (sb) sb.remove(); // one sound button, in the header
+  const sb = $('#snapsound'); if (sb){ sb.hidden = true; sb.classList.add('feel-gone'); } // one sound button, in the header (the piece board still owns this one, so it stays in the page, hidden)
   if (mm){ const q = mm('(prefers-reduced-motion: reduce)'); const on = () => { paintBody(); paintCtl(); }; q.addEventListener ? q.addEventListener('change', on) : q.addListener && q.addListener(on); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

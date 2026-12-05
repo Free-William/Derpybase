@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
-  await p.goto('file://' + path.resolve(__dirname, '../studio.html')); await p.waitForTimeout(600);
+  await p.goto('file://' + path.resolve(__dirname, '../studio.html') + '#build'); await p.waitForTimeout(600);
   const D = await p.evaluate(() => {
     const cutoff = state.cutoff, {idx, all} = keyIndex();
     const hf = Object.keys(idx.dx).find(k => k.startsWith('I50.9'));

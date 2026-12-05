@@ -693,9 +693,14 @@ def plan(conn, req, record=True, _witness=False, _gate_only=False, _allow_propos
 def _graph(rows, dims, measure, shape):
     """Nodes and weighted edges from the same governed rows: a flow (Sankey) links each dimension to the next; a tree
     also checks each child value has exactly one parent value."""
-    nodes, edges, parents = {}, {}, {}
+    nodes, edges, parents, no_result = {}, {}, {}, 0
     for r in rows:
-        w = r[measure] or 0
+        w = r[measure]
+        for i in range(1, len(dims)):  # the hierarchy is a fact about the members, whatever the measure says
+            parents.setdefault("%s=%s" % (dims[i], r[dims[i]]), set()).add("%s=%s" % (dims[i - 1], r[dims[i - 1]]))
+        if w is None:  # no eligible result: left out of the shape and counted, never drawn as a zero-weight flow
+            no_result += 1
+            continue
         for i, d in enumerate(dims):
             nid = "%s=%s" % (d, r[d])
             n = nodes.setdefault(nid, {"id": nid, "field": d, "value": r[d], "level": i, "weight": 0})
@@ -704,8 +709,7 @@ def _graph(rows, dims, measure, shape):
                 pid = "%s=%s" % (dims[i - 1], r[dims[i - 1]])
                 e = edges.setdefault((pid, nid), {"source": pid, "target": nid, "weight": 0})
                 e["weight"] = round(e["weight"] + w, 2)
-                parents.setdefault(nid, set()).add(pid)
-    out = {"shape": shape, "nodes": list(nodes.values()), "edges": list(edges.values())}
+    out = {"shape": shape, "nodes": list(nodes.values()), "edges": list(edges.values()), "no_eligible_result": no_result}
     if shape == "tree":
         out["conflicts"] = sorted("%s has parents %s" % (n, sorted(p)) for n, p in parents.items() if len(p) > 1)
     return out

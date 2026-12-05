@@ -256,6 +256,27 @@ class Work(unittest.TestCase):
         f = sb.fold(self.bus.entries())
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
 
+    def test_a_box_that_goes_silent_after_a_claim_holds_it_until_it_writes_again(self):
+        """No timeout yet, on purpose: a box that was active and then goes quiet keeps the claim settling,
+        however long the others write. A timeout would let a late file overturn a claim already started."""
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(2.5))
+        self.claim("codex", self.any, 3)
+        for k in range(1, 6):
+            sb.publish(self.bus, "steward", [], written_at=self.c.at(3 + 60 * k))   # five hours of others writing
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")
+        did = sb.tick(self.bus, "codex", now=sb.parse_time(self.c.at(400)))["did"]
+        self.assertFalse([d for d in did if d.startswith("started")])   # so the claimant never starts outside effects
+
+    def test_a_box_that_comes_back_late_settles_the_claim_or_wins_it_by_order(self):
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(2.5))
+        self.claim("codex", self.any, 3)
+        # argon comes back hours later having synced: its file is placed after the claim, so the claim settles
+        sb.publish(self.bus, "argon", [], written_at=self.c.at(300))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
+        self.assertEqual(state(f, self.any)["owner"], "member:codex")
+
     def test_a_claim_only_its_own_box_could_make_settles_at_once(self):
         wid = sb.post_work(self.bus, "will", "on the sandbox", "box:sandbox", written_at=self.c.at(2.5))
         self.claim("steward", wid, 3)

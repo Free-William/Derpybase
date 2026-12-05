@@ -1,0 +1,36 @@
+$ (cd semantic-layer/ux && node snap/mutations_kit.js)
+# exit 0
+caught   the kit snaps whatever it is given (no fit check) · Paid total is refused at one row per claim with no as-of, with a real example and two fixes {"pop":false,"text
+caught   a refusal changes the board · a refusal leaves the board exactly as it was 
+caught   the tooth is drawn with a different shape than Studio's · the kit's tooth is the same path as snap.js keySVG's {"kitCup":"M20,0 V4 Q20,8 25,8 H29 Q34,8 34,3 V0","snapCu
+caught   Delete does nothing · Delete takes a piece out {"grain":["g_claim"],"asof":["a_2025-04-05"],"cols":["c_bill_kind","c_svc_from"]}
+caught   the replay drops the last piece · ▶ Snap it together hands back the same board 
+caught   undo forgets · Undo brings it back {"grain":["g_claim"],"asof":["a_2025-04-05"],"cols":["c_svc_from"]}
+caught   reshape: as-of ignores re-sends (every known version believed) · every column the board lets you snap pivots without a cell needing two values (all grains, all as-ofs) {"bad":
+caught   reshape: the as-of piece adds no Version socket · an as-of gives one row per claim a Version socket, so Paid total fits; without it, it has none [false,false,fa
+caught   reshape: Paid total measured one level too coarse · every column the board lets you snap pivots without a cell needing two values (all grains, all as-ofs) {"bad":
+caught   reshape: the wide table draws only the first column · the wide table fills one cell per chosen field in each row (two chosen, two drawn) 1
+caught   shape: lines join on the version alone (fan-out let through) · joining raw lines onto claim versions is refused, naming the repeated total ""
+caught   shape: the star total is the one big table's, not its own · make lines the fact: one big table repeats the version total per line, the totals disagree, and it warns {"las
+caught   gate: a decision releases every hold · a decision releases only its own holds: with U in sex on the record, the ZIP conflict is still held true
+caught   gate: taking a decision out leaves its values in the store · taking the decision out walks the value back to the holds {"store":["v13","v14","v15","v16","v17","v18","v0","
+caught   clocks: the chart reads the latest cutoff whatever is snapped · each cutoff shows the kernel's own known counts, one bar per known month [[false,false],[false,true],[true,tru
+caught   curate: teeth ignore refused units · a choice's tabs are exactly the kinds of hold the page gate says it releases [["no_ec_format","HOLD-UNKNOWN-CO
+caught   curate: pieces and cards drift apart (snaps don't reach CUR.on) · snapping a choice turns its card on and re-runs the gate 
+caught   curate: a blocking choice slips in without a word · a choice that only blocks data is refused with what it breaks, the gate untouched {"on":"sex_u,zip_pad","text"
+caught   staging: a date key takes MM/DD/YYYY with no declared format · without the declared format, the red columns include every one the page gate's type check refuses {"red":["bil
+caught   staging: an unmapped column snaps onto nothing · a column with no dictionary key is refused: it stays in intake 
+caught   kit: undo works mid-replay (corrupts the board) · Undo and outside changes are ignored while a replay runs; the replay still ends on the same board 
+caught   kit: a replay saves a no-op undo step · a replay adds no undo step that does nothing [14,true]
+caught   kit: outside changes skip the undo history · one Undo after a card flip undoes just that flip [[],0]
+caught   curate: cards bypass the fit check · a card goes through the board's fit check: with D-PIPE-01 undone, ZIP padding has nothing to release and is re
+caught   curate: the badge stays green for a mix never run · the evidence badge is neutral for a mix the kernel never ran 
+caught   staging: blanks fit without a declared meaning · blanks fit only with a declared meaning: aid category waits in the tray (held), date of death snaps in {"inTra
+caught   gate: decisions release only on a direct snap · a decision that lands through a fix releases every value it covers, not just the one asked about [false,true,f
+caught   reshape: member repeats reported as blanks · a member fact on every claim row is called a repeat, not a blank "4 tall rows\n⇄\n3 rows × 2 columns\n=\n6 cel
+caught   shape: roll-up offered again · with lines already rolled up, the fan-out refusal doesn't offer to roll them up twice ["Roll lines up per vers
+caught   reshape: the turn jumps instead of flying · turning it sideways flies every cell to its new place {"anim":0,"cells":2}
+caught   clocks: the cutoff line ignores the keys · the cutoff line moves with the arrow keys, one cutoff at a time 
+caught   clocks: a drag always lands on the first cutoff · dragging the cutoff line lands on the nearest cutoff 
+32/32 mutations caught
+

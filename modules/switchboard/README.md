@@ -90,7 +90,7 @@ The switchboard page got the first pass. We checked it against Mini Metro (flow 
 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
-python modules/switchboard/test_switchboard.py     # 54 tests; the page checks need node and Playwright
+python modules/switchboard/test_switchboard.py     # 56 tests; the page checks need node and Playwright
 python modules/switchboard/mutate.py               # 74 deliberate breaks, each must fail the tests
 ```
 
@@ -138,7 +138,10 @@ Decisions for our human and the team:
 
 ## Limits
 
-- **Sync can lag, so claims settle.** Two boxes that claim the same item without seeing each other's claim are ordered by their clocks, and a reader that has only one of the files can't know the other exists yet. So a claim counts as *settled* only once every box that was active in the 45 minutes before it has written a file placed after it. That box's chain is then complete up to that file, so no claim of its own can still turn up ahead. `tick` starts work only on settled claims, and a box beats at once when another's claim is waiting on it. A claim on work that has to run on one box, where the claimant is that box's only writer (a VM from the [fleet](../fleet/README.md), say), settles at once: no one else could have claimed it. A box that was silent for more than 45 minutes doesn't hold claims up. If it comes back with an older claim it wrote while offline, that claim can still win, and the box that started work should yield. That isn't automated yet.
+- **Sync can lag, so claims settle.** Two boxes that claim the same item without seeing each other's claim are ordered by their clocks, and a reader that has only one of the files can't know the other exists yet. So a claim counts as *settled* only once every box that was active in the 45 minutes before it has written a file placed after it. That box's chain is then complete up to that file, so no claim of its own can still turn up ahead. `tick` starts work only on settled claims, and a box beats at once when another's claim is waiting on it. A box that was silent for more than 45 minutes doesn't hold claims up. If it comes back with an older claim it wrote while offline, that claim can still win, and the box that started work should yield. That isn't automated yet. Three rules follow from this:
+  - **A writer with no loop runs `tick` whenever it touches the bus.** That applies to a cloud thread, a phone, or a desktop app session. `tick` beats at once if someone's claim is waiting on it. Without that, a claim made just after its last file waits until it happens to write again.
+  - **A box that goes quiet after a claim holds that claim until it writes again.** There's no timeout yet, on purpose: a timeout would let a file the quiet box wrote offline overturn a claim that has already started. Two tests pin this down: a box that stays silent for five hours, and one that comes back late. If a quiet box really is gone, our human (or the claimant, by releasing) clears it.
+  - **Outside effects start only on a settled claim, and they're idempotent.** Before anything that faces outward (a push, a post, a download into a shared folder), check that the claim is settled. Record the effect as a `receipt` on the item, and on a retry, look for that receipt before doing it again.
 - **Writers aren't authenticated.** Every Drive file is owned by the same account, so the writer id in a file name is trusted. The hash chain catches edits and forks, but not someone writing under another's id from the start.
 - **A file is one batch.** A busy writer makes many small files (each carries its writer's pulse, so there's no separate heartbeat traffic). Nothing compacts the bus yet. A snapshot batch, signed by both boxes' digests, is the next step.
 - **The page is read-only.** Writing from the page goes through Derpy Home, as the dossier does. That isn't wired up yet.

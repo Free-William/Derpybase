@@ -9,7 +9,7 @@ Output: one JSON file shaped like the architecture thread's export_model():
   sem_fields, sem_display_paths, sem_context, sem_pairings, sem_relationships,
   hold_counts, plus facts (member_month rows, claim_event rows per cutoff) for the static app.
 """
-import csv, glob, json, os, sys, hashlib, datetime as dt
+import csv, glob, json, os, re, sys, hashlib, datetime as dt
 from collections import defaultdict, Counter
 
 IN = sys.argv[1]
@@ -117,10 +117,29 @@ receipt(2, 'bb/hw/ec_eligibility',
         f'{sum(len(v) for v in spans.values())} normalized spans for {len({k[0] for k in spans})} members',
         'end dates by R-ENDDATE-BB/HW/EC, open ends by R-OPEN-END, reversed spans held')
 
+def zip5(v):
+    """A five-digit ZIP, or None. EC's export drops the leading zero (1625 for 01625), so digits are zero-padded
+    back to five; anything that still isn't five digits is not a ZIP and is not used."""
+    v = (v or '').strip()
+    if v.isdigit():
+        v = v.zfill(5)
+    return v if re.fullmatch(r'\d{5}', v) else None
+
+def zip3_of(attrs):
+    """ZIP3 from every source's ZIP. Never picked: sources that disagree are held, and a member with no usable ZIP in
+    any source is '(not recorded)'."""
+    z = {z5[:3] for z5 in (zip5(v) for v in attrs['zip'].values()) if z5}
+    return z.pop() if len(z) == 1 else '(held: sources disagree)' if z else '(not recorded)'
+
+bad_zip = sorted({v for a in member_attr.values() for v in a['zip'].values() if v and not zip5(v)})
+padded_zip = sorted({v for a in member_attr.values() for v in a['zip'].values() if v and zip5(v) and zip5(v) != v.strip()})
+receipt(2, 'bb/hw/ec_eligibility zip', f'ZIP3 for {len(member_attr)} members; {len(padded_zip)} ZIPs zero-padded to five digits, '
+        f'{len(bad_zip)} not five digits and not used', 'a ZIP is five digits; disagreeing sources are held, never picked')
+
 members = {}
 for mk, attrs in member_attr.items():
     dobs = set(attrs['dob'].values())
-    rec = {'member_key': mk, 'sex': sorted(set(attrs['sex'].values()))[0], 'zip3': sorted(attrs['zip'].values())[0][:3]}
+    rec = {'member_key': mk, 'sex': sorted(set(attrs['sex'].values()))[0], 'zip3': zip3_of(attrs)}
     if len(dobs) > 1:
         rec['dob'] = None
         holds.append({'code': 'HOLD-DOB-CONFLICT', 'payer': '+'.join(sorted(attrs['dob'])), 'entity': mk, 'field': 'dob',
@@ -421,6 +440,9 @@ model['facts'] = {
     'claim_held': held_by_cutoff,
 }
 model['members'] = len(members)
+# ZIP3 per member, for the map. Restricted in the dictionary: Studio's read layer masks it in tables, and only the
+# map and crosstab read it, as areas suppressed below k members. Sources that disagree are held, never picked.
+model['member_zip3'] = {mk: rec['zip3'] for mk, rec in members.items()}
 model['cutoffs'] = cut_meta
 model['months'] = ALL_MONTHS
 src_digest = hashlib.sha256()
@@ -442,7 +464,7 @@ def _built_at():
         pass
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 model['build'] = {
-    'status': 'DRAFT prototype computation. Not a flagship build; not compared with the sealed answer key.',
+    'status': 'Invented data, computed in this page by a simplified build (not the flagship build); not compared with the sealed answer key.',
     'built_at': _built_at(),
     'inputs_sha256': src_digest.hexdigest(),
     'receipts': receipts,

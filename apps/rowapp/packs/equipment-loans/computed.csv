@@ -1,0 +1,11 @@
+kind,name,label,expr
+loan,borrower,Borrower,out('for_borrower')
+loan,item,Item,out('for_item')
+loan,limit_d,Loan length (days),"iff(loan_term == 'Day', 1, iff(loan_term == 'Week', 7, 28))"
+loan,wait_h,Hours to approve,"iff(approved_at == '', '', hours(requested_at, approved_at))"
+loan,days_out,Days out,"iff(out_on == '', '', days(out_on, coalesce(returned_on, today())))"
+loan,open,Out now,"iff(status == 'Out' or status == 'Overdue', 'out', '')"
+loan,clock,Due back,"iff(open != '' and days(due_on, today()) > 0, 'late', iff(open != '' and days(today(), due_on) <= 1, 'due soon', ''))"
+item,loans,Loans,incoming('for_item')
+item,damaged,Came back damaged,"count_in('for_item', 'condition', 'Damaged')"
+borrower,loans,Loans,incoming('for_borrower')

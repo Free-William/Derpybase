@@ -1,0 +1,48 @@
+attr,from,to,requires,message,mode
+status,(new),New,kind == 'lead',a new lead starts as New,
+status,(new),Open,kind == 'case',a new case starts Open,
+status,(new),Open,kind == 'activity',a new activity starts Open,
+status,New,Working,,,
+status,New,Disqualified,,,
+status,Working,Disqualified,,,
+status,Disqualified,Working,,,
+status,Working,Qualified,,,
+status,Working,Qualified,email != '',a qualified lead needs an email address,guard
+status,Qualified,Working,,,
+status,Qualified,Disqualified,,,
+status,Qualified,Converted,,,
+status,Qualified,Converted,out('converted_to') != '',convert the lead by creating its account first,guard
+status,Open,Waiting,,,
+status,Waiting,Open,,,
+status,Open,Resolved,,,
+status,Waiting,Resolved,,,
+status,Open,Resolved,resolution != '',a case needs a resolution before it is resolved,guard
+status,Waiting,Resolved,resolution != '',a case needs a resolution before it is resolved,guard
+status,Resolved,Closed,,,
+status,Resolved,Open,,,
+status,Open,Done,,,
+status,Done,Open,,,
+stage,(new),Prospecting,,a new opportunity starts at Prospecting,
+stage,Prospecting,Qualification,,,
+stage,Qualification,Prospecting,,,
+stage,Qualification,Proposal,,,
+stage,Qualification,Proposal,amount != '' and num(amount) > 0,a proposal needs an amount above zero,guard
+stage,Qualification,Proposal,close_date != '',a proposal needs a close date,guard
+stage,Proposal,Qualification,,,
+stage,Proposal,Negotiation,,,
+stage,Proposal,Negotiation,next_step != '',name the next step before negotiating,guard
+stage,Negotiation,Proposal,,,
+stage,Negotiation,Closed Won,,,
+stage,Negotiation,Closed Won,contract_signed == 'Yes',a won deal needs a signed contract,guard
+stage,Negotiation,Closed Won,"discount_pct == '' or num(discount_pct) <= param('discount_limit') or (get(approved_by, 'role') == 'Sales manager' and approved_by != owner)",a discount over the limit needs a sales manager who is not the owner,guard
+stage,Prospecting,Closed Lost,,,
+stage,Qualification,Closed Lost,,,
+stage,Proposal,Closed Lost,,,
+stage,Negotiation,Closed Lost,,,
+stage,*,Closed Lost,loss_reason != '',name the loss reason,guard
+stage,Closed Lost,Prospecting,,,
+lifecycle,(new),Prospect,kind == 'account',a new account starts as Prospect,
+lifecycle,Prospect,Customer,,,
+lifecycle,Prospect,Customer,won_total > 0,an account becomes a customer with a won deal,guard
+lifecycle,Customer,Churned,,,
+lifecycle,Churned,Customer,,,

@@ -1,0 +1,55 @@
+tx(mk('control:k1',{kind:'control',name:'K1',owner:'person:lena',status:'Draft',frequency:'Daily'}));
+CK('D2pre activate control', tx(mk('control:k1',{status:'Active'})));
+const mt=(id,o)=>tx([...mk(id,{kind:'test',name:'T',status:'Planned',...o}),...E(id,'tests','control:k1')]);
+mt('test:t1',{tester:'person:lena'});
+CK('D2 tester = control owner', tx(mk('test:t1',{status:'In progress'})));
+mt('test:t3',{tester:'person:hollis'});
+CK('D2 start ok', tx(mk('test:t3',{status:'In progress'})));
+CK('D2 complete Pass no evidence', tx(mk('test:t3',{status:'Completed',result:'Pass',sample_size:10,exceptions_found:0})));
+CK('D2 complete Pass with evidence', tx(mk('test:t3',{status:'Completed',result:'Pass',sample_size:10,exceptions_found:0,evidence:'a.pdf'})));
+CK('D2 swap tester to owner after', tx(mk('test:t3',{tester:'person:lena'})));
+CK('D2 blank evidence after', tx(mk('test:t3',{evidence:''})));
+mt('test:t4',{tester:'person:hollis'});tx(mk('test:t4',{status:'In progress'}));
+CK('D3 complete Fail no issue', tx(mk('test:t4',{status:'Completed',result:'Fail',sample_size:10,exceptions_found:3,evidence:'x'})));
+log('t4',getv('test:t4','status'),'ctl eff',getv('control:k1','effectiveness'));
+CK('D3 review failed test with no issue', tx(mk('test:t4',{status:'Reviewed',reviewer:'person:wren'})));
+log('t4',getv('test:t4','status'),'ctl eff',getv('control:k1','effectiveness'),'issues',getv('control:k1','open_issues'));
+// D4
+tx(mk('issue:i1x',{kind:'issue',name:'I',status:'Open',severity:'Medium',owner:'person:lena'}));
+CK('D4 skip to Closed', tx(mk('issue:i1x',{status:'Closed',validator:'person:hollis'})));
+CK('D4 ->Remediation no plan', tx(mk('issue:i1x',{status:'Remediation'})));
+CK('D4 ->Remediation plan', tx(mk('issue:i1x',{status:'Remediation',plan:'fix',due:'2027-01-01'})));
+CK('D4 ->Validation no evidence', tx(mk('issue:i1x',{status:'Validation'})));
+CK('D4 ->Validation', tx(mk('issue:i1x',{status:'Validation',evidence:'e'})));
+CK('D4 close validator owner', tx(mk('issue:i1x',{status:'Closed',validator:'person:lena'})));
+CK('D4 close validator risk owner deepak', tx(mk('issue:i1x',{status:'Closed',validator:'person:deepak'})));
+CK('D4 close hollis', tx(mk('issue:i1x',{status:'Closed',validator:'person:hollis'})));
+log('i1x',getv('issue:i1x','status'));
+// D5
+tx(mk('policy:q1',{kind:'policy',name:'Q',status:'Draft',author:'person:femi',owner:'person:femi',description:'d'}));
+CK('D5 Draft->Approved', tx(mk('policy:q1',{status:'Approved',approver:'person:odile',review_by:'2027-01-01'})));
+CK('D5 ->In review', tx(mk('policy:q1',{status:'In review'})));
+CK('D5 approve author', tx(mk('policy:q1',{status:'Approved',approver:'person:femi',review_by:'2027-01-01'})));
+CK('D5 approve by control owner', tx(mk('policy:q1',{status:'Approved',approver:'person:lena',review_by:'2027-01-01'})));
+CK('D5 approve no review date', tx(mk('policy:q1',{status:'Approved',approver:'person:odile'})));
+CK('D5 approve ok', tx(mk('policy:q1',{status:'Approved',approver:'person:odile',review_by:'2027-01-01'})));
+// exceptions
+const ex=(id,o)=>tx([...mk(id,{kind:'exception',name:'X',status:'Requested',owner:'person:lena',...o}),...E(id,'against','policy:q1')]);
+ex('exception:e1',{});
+CK('D5x approve by requester(owner), full', tx(mk('exception:e1',{status:'Approved',approver:'person:lena',justification:'j',expires:'2027-03-01'})));
+CK('D5x approve no justification', tx(mk('exception:e1',{status:'Approved',approver:'person:femi',expires:'2027-03-01'})));
+CK('D5x approve no expiry', tx(mk('exception:e1',{status:'Approved',approver:'person:femi',justification:'j'})));
+CK('D5x approve w/o risk assessment (no field)', tx(mk('exception:e1',{status:'Approved',approver:'person:lena2',justification:'j',expires:'2027-03-01'})));
+CK('D5x approve by control owner marisol', tx(mk('exception:e1',{status:'Approved',approver:'person:marisol',justification:'j',expires:'2027-03-01'})));
+CK('D5x approve beyond 180d', tx(mk('exception:e1',{status:'Approved',approver:'person:femi',justification:'j',expires:'2028-03-01'})));
+CK('D5x approve ok by femi', tx(mk('exception:e1',{status:'Approved',approver:'person:femi',justification:'j',expires:'2027-03-01'})));
+// D6
+CK('D6 extend expires beyond max after approval', tx(mk('exception:e1',{expires:'2030-01-01'})));
+log('e1 expires',getv('exception:e1','expires'),'status',getv('exception:e1','status'),'days_left',getv('exception:e1','days_left'));
+CK('D6 mark Expired', tx(mk('exception:e1',{status:'Expired'})));
+CK('D6 Expired->Approved re-approve', tx(mk('exception:e1',{status:'Approved',approver:'person:lena'})));
+tx(mk('risk:rr',{kind:'risk',name:'RR',category:'Cyber',likelihood:2,impact:2,owner:'person:deepak',status:'Identified'}));
+tx(E('control:k1','mitigates','risk:rr'));
+tx(mk('risk:rr',{status:'Assessed'}));
+CK('D6 retire mapped control', tx(mk('control:k1',{status:'Retired'})));
+log('k1',getv('control:k1','status'));

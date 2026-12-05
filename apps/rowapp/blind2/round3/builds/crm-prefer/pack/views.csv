@@ -1,0 +1,9 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+opps,All opportunities,table,opp,,,,close_date,
+mine,My opportunities,table,opp,,,owner == me(),close_date,
+open,Open pipeline,table,opp,,,open == 'yes',close_date,
+overdue,Past close date,table,opp,,,overdue != '',close_date,
+won,Closed won,table,opp,,,status == 'Closed won',close_date,
+accounts,All accounts,table,account,,,,name,
+leads,Open leads,table,lead,,,status == 'New' or status == 'Working' or status == 'Qualified',name,
+activities,Planned activities,table,activity,,,status == 'Planned',activity_date,

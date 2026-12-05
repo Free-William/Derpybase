@@ -1,0 +1,203 @@
+{
+  "method": "Bottom-up per work package (construction PM per WP from requirements and density-adjusted reference size) plus explicit overheads (discovery, PM, QA, UX/visual, DevOps, BI specialist, independent review, Brooks coordination); cross-checked with COCOMO; priced with sourced blended rate cards; risk-adjusted with Standish/McKinsey-Oxford/Flyvbjerg benchmarks. Excludes production hardening (optional 100/160/260 PM).",
+  "total_person_months": {
+    "low": 220,
+    "likely": 315,
+    "high": 470
+  },
+  "calendar_months": {
+    "low": 17,
+    "likely": 22,
+    "high": 30
+  },
+  "team_size_peak": 16,
+  "cost_usd_by_vendor": {
+    "offshore": {
+      "low": 1300000,
+      "likely": 2430000,
+      "high": 4760000
+    },
+    "nearshore": {
+      "low": 1660000,
+      "likely": 3070000,
+      "high": 5920000
+    },
+    "boutique": {
+      "low": 3870000,
+      "likely": 7310000,
+      "high": 13910000
+    },
+    "big4_si": {
+      "low": 7920000,
+      "likely": 15120000,
+      "high": 30080000
+    },
+    "startup_inhouse": {
+      "low": 3420000,
+      "likely": 6040000,
+      "high": 11090000
+    }
+  },
+  "overrun_adjusted_likely_usd": 9870000,
+  "p_full_scope_on_time": 0.15,
+  "per_package": [
+    {
+      "wp": 1,
+      "name": "Core curation kernel and row store",
+      "pm_low": 4,
+      "pm_likely": 6,
+      "pm_high": 9
+    },
+    {
+      "wp": 2,
+      "name": "Polyglot semantic layer engine",
+      "pm_low": 7,
+      "pm_likely": 10,
+      "pm_high": 15
+    },
+    {
+      "wp": 3,
+      "name": "Studio workbench: build, chart engine, dashboards",
+      "pm_low": 20,
+      "pm_likely": 28,
+      "pm_high": 40
+    },
+    {
+      "wp": 4,
+      "name": "Flows tab and patient journeys",
+      "pm_low": 8,
+      "pm_likely": 11,
+      "pm_high": 16
+    },
+    {
+      "wp": 5,
+      "name": "Network-and-chart hybrids workbench",
+      "pm_low": 7,
+      "pm_likely": 10,
+      "pm_high": 14
+    },
+    {
+      "wp": 6,
+      "name": "Theming and sound / game-feel layer",
+      "pm_low": 2.5,
+      "pm_likely": 4,
+      "pm_high": 6
+    },
+    {
+      "wp": 7,
+      "name": "Staging, gate and curation pipeline pages",
+      "pm_low": 6,
+      "pm_likely": 8,
+      "pm_high": 12
+    },
+    {
+      "wp": 8,
+      "name": "Tableau and Power BI round trip incl. Sankey export",
+      "pm_low": 9,
+      "pm_likely": 13,
+      "pm_high": 19
+    },
+    {
+      "wp": 9,
+      "name": "In-tool plugins (Tableau extensions, Power BI visuals)",
+      "pm_low": 3,
+      "pm_likely": 4.5,
+      "pm_high": 7
+    },
+    {
+      "wp": 10,
+      "name": "BI integration modules: blend, improve, lint, publish",
+      "pm_low": 12,
+      "pm_likely": 16,
+      "pm_high": 24
+    },
+    {
+      "wp": 11,
+      "name": "Import and export connectors",
+      "pm_low": 6,
+      "pm_likely": 8,
+      "pm_high": 12
+    },
+    {
+      "wp": 12,
+      "name": "Row-defined apps engine and sample apps",
+      "pm_low": 9,
+      "pm_likely": 13,
+      "pm_high": 19
+    },
+    {
+      "wp": 13,
+      "name": "Personal dossier builder",
+      "pm_low": 2,
+      "pm_likely": 3,
+      "pm_high": 4.5
+    },
+    {
+      "wp": 14,
+      "name": "Multi-machine switchboard",
+      "pm_low": 5,
+      "pm_likely": 7,
+      "pm_high": 11
+    },
+    {
+      "wp": 15,
+      "name": "VM fleet provisioning and appliance",
+      "pm_low": 5,
+      "pm_likely": 7,
+      "pm_high": 11
+    },
+    {
+      "wp": 16,
+      "name": "Assistant handover kit",
+      "pm_low": 1.5,
+      "pm_likely": 2.5,
+      "pm_high": 4
+    },
+    {
+      "wp": 17,
+      "name": "Installer, home app, demo site, CI",
+      "pm_low": 6,
+      "pm_likely": 8,
+      "pm_high": 12
+    },
+    {
+      "wp": 18,
+      "name": "Governance, evidence, conformance tooling",
+      "pm_low": 5,
+      "pm_likely": 7,
+      "pm_high": 10
+    },
+    {
+      "wp": 19,
+      "name": "Benchmark, reference scenario, usability harness",
+      "pm_low": 5,
+      "pm_likely": 7,
+      "pm_high": 10
+    },
+    {
+      "wp": 20,
+      "name": "Docs, galleries, animated demos, worked examples, spec",
+      "pm_low": 20,
+      "pm_likely": 27,
+      "pm_high": 38
+    }
+  ],
+  "sources": [
+    "https://fullscale.io/offshore-developer-rates-by-country/",
+    "https://clutch.co/developers/pricing",
+    "https://www.fullstack.com/blog/software-development-price-guide-hourly-rate-comparison",
+    "https://www.fullstack.com/resources/nearshore-engineering-economics-2026",
+    "https://www.hireinsouth.com/post/nearshore-development-rates",
+    "https://www.consulting.us/consulting-industry/fees-rates",
+    "https://unanswered.io/guide/big-4-consulting-hourly-rates",
+    "https://builtin.com/salaries/us/senior-software-engineer",
+    "https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value",
+    "https://arxiv.org/abs/1304.0265",
+    "https://people.eecs.ku.edu/~saiedian/Teaching/811/Papers/Proj-Success-Failure/standish-2013-report.pdf",
+    "https://simpleisbetterthancomplex.com/media/2016/10/chaos-report.pdf",
+    "https://www.datamation.com/applications/most-business-intelligence-projects-fail-why/",
+    "https://www.techrepublic.com/article/85-of-big-data-projects-fail-but-your-developers-can-help-yours-succeed/",
+    "https://www.construx.com/wp-content/uploads/2019/02/CxWhitePaper_ConeOfUncertainty.pdf",
+    "https://www.Wikipedia.org/wiki/Cone_of_uncertainty"
+  ]
+}

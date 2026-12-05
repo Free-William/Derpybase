@@ -1,0 +1,32 @@
+Larkspur Sales (BLEND experiment, CRM): what changed where, against template/finance-close.
+Build: python3 build.py -> out/app.html (runs pack/make_sample.py first in test.js).  Test: node test.js.
+
+ENGINE (engine/; diff engine/rowapp.py and engine/rowcore.js against template/finance-close/engine/)
+- derpybase_mini.py: unchanged.
+- expr.js: unchanged.
+- rowapp.py (BLEND, marked "BLEND"):
+  1. Guarantee 1, across batches. New dictionary column `disagree` (value `hold`). For such an attribute, a staged
+     value that differs from the stored value and comes from a different source is held as HOLD-CONFLICT
+     ("X says a, Y says b; a person must resolve it") instead of replacing the stored value. Same-source
+     corrections still replace and archive (C6). Previously the kernel only held conflicts inside one batch.
+  2. transition_gate() takes `disagree` and reads (source, value) of every current fact from the store.
+  3. build(): reads `disagree` from the dictionary; holds with a reason that starts "CONFLICT" get code
+     HOLD-CONFLICT (others stay HOLD-TRANSITION); the reason text no longer carries the marker.
+  4. build(): the holds table now includes the source of each hold (the page needs it to show who said what).
+  5. build(): data["disagree"] is written into the page data.
+- rowcore.js (page store, BLEND):
+  1. gate(rows, me, source, resolve): the same conflict rule for page changes. A page edit to a `disagree` fact from
+     another source is held (HOLD-CONFLICT); a resolution (resolve=true) passes it.
+  2. commit(rows, {resolve}): resolve is passed through and kept in the persisted log so replay gives the same result.
+  No other change to the gate, the expression language or the store.
+
+PACK (pack/): every file is new for this domain.
+  app.csv (title, approval_limit, today), dictionary.csv (adds the `disagree` column), rules.csv (stage paths and
+  guards, task status), computed.csv (account totals, deal flags: restated, overdue; task overdue),
+  views.csv (saved deal views), make_sample.py + rows.csv (invented sales data, 14 planted holds).
+
+APP CODE (app/): page.html (shell, styles from the template; title and header changed; period selector removed),
+  app.js (CRM screens: home, accounts, account, opportunities, deal, tasks, holds and conflicts, audit, rules).
+  Business logic is in the pack. app.js only shapes the screens and calls core.commit().
+
+TESTS: test.js (new; Playwright, no install). build.py (text only: the header comment).

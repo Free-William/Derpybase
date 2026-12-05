@@ -68,4 +68,4 @@ body[data-feel-look=arcade]{background-image:linear-gradient(rgba(255,63,164,.10
 [data-feel-dark] .fl-svg path.fl-link{filter:brightness(1.9) saturate(1.2)}
 [data-feel-look=contrast] .fl-svg path.fl-link{filter:brightness(2.6) saturate(1.4)}
 
-[data-feel-look] .chip.skit-nofit{opacity:.76}
+body[data-feel-look] .skit .chip.skit-nofit,[data-feel-look] .skit .chip.skit-nofit.skit-nofit{opacity:.78}

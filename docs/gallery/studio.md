@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 23 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 25 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
+[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
 
 ## Slicers and click to cross-filter
 
@@ -14,7 +14,7 @@ Slicers sit above the dashboard's tiles, and clicking a mark filters the other t
 
 Built with: Studio: the Dashboard tab.
 
-Read more: [Dashboard slicers and click-to-cross-filter (`dash.js`, `dash.css`)](../../semantic-layer/ux/dash/README.md) · added 2026-12-04
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
 
 ## Crosstab with totals by meaning
 
@@ -26,7 +26,7 @@ The crosstab computes totals by what each measure means, never by adding up what
 
 Built with: Studio: the Build tab, drawn as a crosstab.
 
-Read more: [Studio's chart engine (`viz.js`): Crosstab](../../semantic-layer/ux/viz/README.md#crosstab) · added 2026-12-04
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
 
 ## ZIP3 map with small-cell suppression
 
@@ -38,7 +38,7 @@ ZIP3 is a restricted field, shown only as aggregates: any area with fewer than 1
 
 Built with: Studio: the Build tab, drawn as a map.
 
-Read more: [Studio's chart engine (`viz.js`): Map, and restricted fields](../../semantic-layer/ux/viz/README.md#map-and-restricted-fields) · added 2026-12-04
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
 
 ## The AI builds a dashboard from words
 
@@ -132,7 +132,7 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 The tall side and the star hold the same facts in two shapes. Transposing gives one row per member with a column per attribute, which joins to the facts on the member key; the semantic layer then names each column and marks what a measure needs, such as PMPM needing Month or Year.
 
-Built with: An explainer page, drawn from the Studio sample.
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
@@ -144,7 +144,7 @@ Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../2
 
 The tall side finds who, and the star counts how much. Conditions on attributes combine cheaply on tall rows, and the resulting key set is semi-joined into the facts, where measures are computed as usual.
 
-Built with: An explainer page, drawn from the Studio sample.
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
@@ -194,7 +194,7 @@ The Flows tab draws where members go between care settings: a person edits one t
 
 Built with: Studio: the Flows tab.
 
-Read more: [Flows: flow charts built from nodes (`core.js`, `flow.js`, `flow.css`)](../../semantic-layer/ux/flow/README.md) · added 2026-12-04
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
 
 ## Flows hybrids: nodes drawn as charts
 
@@ -206,25 +206,21 @@ A node can be drawn as a chart of the rows inside it, so the network and the cha
 
 Built with: Studio: the Flows tab.
 
-Read more: [Flows: flow charts built from nodes (`core.js`, `flow.js`, `flow.css`)](../../semantic-layer/ux/flow/README.md) · added 2026-12-04
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
 
 ## A hybrid chart, built piece by piece
 
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+<img src="../images/hybrids-build.gif" width="720" alt="Someone types &quot;doctors linked by shared diagnoses, claims against paid&quot; and the pieces snap in one by one as the scatter redraws. Then &quot;same but linked by shared providers&quot; is refused with the reason, and the bench offers shared patients instead.">
 
-<img src="../images/hybrids-build.gif" width="720" alt="The bench rebuilds &quot;Scatter that keeps its links&quot; in front of you: providers as nodes, links by shared patients, placed by links across and paid up, drawn as payer rings. Each piece snaps into the sentence and the picture follows.">
+**Someone types "doctors linked by shared diagnoses, claims against paid" and the pieces snap in one by one as the scatter redraws. Then "same but linked by shared providers" is refused with the reason, and the bench offers shared patients instead.**
 
-**The bench rebuilds "Scatter that keeps its links" in front of you: providers as nodes, links by shared patients, placed by links across and paid up, drawn as payer rings. Each piece snaps into the sentence and the picture follows.**
-
-Every hybrid is a sentence of pieces over the same 785 claim rows, so any of them can be rebuilt by picking pieces, or by typing the view you want. The plan comes from your words in the page, with no language model, and a piece that won't fit says why and offers the fix.
+The words are planned in the page, with no language model. Each step says which word set which piece, and a piece that will not fit says why and offers the fix.
 
 Built with: The hybrids bench: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
 
 ## Handoff loom, built piece by piece
-
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/hybrids-build-loom.gif" width="720" alt="Providers laid out as lanes, a thread woven each time a patient moves to a different provider, claim ticks, and side bars of paid, assembled one piece at a time until the full loom is back.">
 
@@ -238,8 +234,6 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 ## Corona of diagnoses, built piece by piece
 
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/hybrids-build-corona.gif" width="720" alt="Diagnosis chapters go around a circle as payer-stacked bars of paid, chords join chapters that share patients, and dots are sized by patients, each added as a piece.">
 
 **Diagnosis chapters go around a circle as payer-stacked bars of paid, chords join chapters that share patients, and dots are sized by patients, each added as a piece.**
@@ -251,8 +245,6 @@ Built with: The hybrids bench: pieces, or a typed sentence.
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
 
 ## Knock a provider out, built piece by piece
-
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/hybrids-build-knockout.gif" width="720" alt="A web of providers linked by shared patients, sized by paid, with a chart of paid by month under it, assembled from pieces; knocking out the hub shows what the network loses.">
 
@@ -266,8 +258,6 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 ## Ten network and chart hybrids
 
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/hybrids-tour.gif" width="720" alt="A scroll through all ten: a handoff loom, a corona of diagnoses, who was seen next after the ER, patient threads, a payer exit test, hubs taken out, a provider knocked out, a scatter that keeps its links, codes that share patients, and bars that open into their network.">
 
 **A scroll through all ten: a handoff loom, a corona of diagnoses, who was seen next after the ER, patient threads, a payer exit test, hubs taken out, a provider knocked out, a scatter that keeps its links, codes that share patients, and bars that open into their network.**
@@ -277,6 +267,30 @@ Ten hybrids, each built independently by a different Claude agent (Haiku, Sonnet
 Built with: The hybrids bench: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Tall to star, built from a sentence
+
+<img src="../images/build-tall-to-star.gif" width="720" alt="&quot;Fold the tall rows up to the star, centred on claims&quot; joins a member table to 32 claims worth $65,229; &quot;same but one big table&quot; copies every member column onto each claim row, with the same total.">
+
+**"Fold the tall rows up to the star, centred on claims" joins a member table to 32 claims worth $65,229; "same but one big table" copies every member column onto each claim row, with the same total.**
+
+The fold from tall rows to a star or to one big table is a form on the hybrids bench, so the join's shape is a piece anyone can swap.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## The hybrid layer, built from a sentence
+
+<img src="../images/build-hybrid-layer.gif" width="720" alt="&quot;Run the hybrid layer up to the semi-join&quot; lights 8 member keys that are 65+ and have heart failure; &quot;same but 65+ or heart failure, with no maturity guard&quot; widens the set to 58 and the bench says what switching the guard off lets in.">
+
+**"Run the hybrid layer up to the semi-join" lights 8 member keys that are 65+ and have heart failure; "same but 65+ or heart failure, with no maturity guard" widens the set to 58 and the bench says what switching the guard off lets in.**
+
+Who is in the set and how much they cost are separate steps, and each is a piece: where the run stops, AND or OR, and the maturity guard. The bench explains a piece it had to move.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## Campaign Studio builds a level-up advisor
 

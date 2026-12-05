@@ -50,12 +50,22 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   }
   check('views were exercised both ways', drawn > 40 && greyed > 20, {drawn, greyed});
 
-  // 2. a real no-result case exists and is drawn as such: per 1,000 by plan and month has months with members but no claims
-  await set({rows: ['plan', 'month'], vals: ['per_1000'], filters: [], viz: 'bars'});
-  const st = await p.evaluate(() => { const F = window.__lastViz.frame; const c = {}; F.cells.forEach(x => c[x.st.per_1000] = (c[x.st.per_1000] || 0) + 1); return {c, hollow: document.querySelectorAll('#vizbox circle.dv-none').length, table: (() => { state.viz = 'table'; renderBuild(); return document.querySelectorAll('#res .stnone').length; })()}; });
-  check('the real store has no-result cells for this question', (st.c.none || 0) > 0, st);
-  check('each is a hollow marker in the chart', st.hollow === st.c.none, st);
-  check('and the chart and the table agree on how many', st.table === st.c.none, st);
+  // 2. zero versus no eligible result, in the real store (CUT-FINAL, per 1,000 by plan and month): a month with members
+  // but no claims is a real 0 (the denominator exists), a filled mark at zero; only a cell with no denominator (claims
+  // with no coverage on the anchor date) is "no eligible result", a hollow marker. A month with no fact at all has no cell.
+  const st = await p.evaluate(() => { const save = state.cutoff; state.cutoff = 'CUT-FINAL';
+    try { Object.assign(state, {rows: ['plan', 'month'], vals: ['per_1000'], filters: [], keyset: [], viz: 'bars'}); renderBuild();
+      const F = window.__lastViz.frame, Q = window.__lastQ; const c = {}; F.cells.forEach(x => c[x.st.per_1000] = (c[x.st.per_1000] || 0) + 1);
+      const den = st => F.cells.filter(x => x.st.per_1000 === st).map(x => (x.parts.per_1000 || [])[1]);
+      const hollow = document.querySelectorAll('#vizbox circle.dv-none').length;
+      state.viz = 'table'; renderBuild();
+      return {c, hollow, table: document.querySelectorAll('#res .stnone').length, zeroTbl: [...document.querySelectorAll('#res td.n .st0')].length,
+        zeroDen: den('zero'), noneDen: den('none'), zeroNum: F.cells.filter(x => x.st.per_1000 === 'zero').map(x => x.parts.per_1000[0])}; }
+    finally { state.cutoff = save; } });
+  check('the real store has months with members but no claims, and they are a real 0 with a denominator', (st.c.zero || 0) > 3 && st.zeroDen.every(d => d > 0) && st.zeroNum.every(n => n == null), st);
+  check('known-bad: the no-result cell is the one with no denominator (claims with no coverage on the anchor date)', st.c.none === 1 && st.noneDen.every(d => d == null), st);
+  check('each no-result cell is a hollow marker in the chart, and a zero is not', st.hollow === st.c.none, st);
+  check('and the table agrees: "no eligible result" only there, "confirmed 0" on every zero', st.table === st.c.none && st.zeroTbl === st.c.zero, st);
 
   // 3. belief over time agrees with the kernel's believed()
   await set({rows: ['month'], vals: ['paid'], filters: [], viz: 'belief'});
@@ -178,10 +188,10 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 
   // 8e. map: ZIP3 is restricted, so small areas are suppressed and shown as such; a non-geographic dimension is refused
   r = await set({rows: ['zip3'], vals: ['mm_any'], filters: [], viz: 'map'});
-  const mp = await p.evaluate(() => { const res = window.__lastViz, F = res.frame; return {svg: !!document.querySelector('#vizbox svg.dv-svg'), sup: F.cells.filter(c => c.st.mm_any === 'suppressed').length, small: F.cells.filter(c => c.st.mm_any !== 'suppressed' && c.pop != null && c.pop < 11 && DViz.hasVal(c.st.mm_any)).length, k: F.suppression && F.suppression.k, drill: res.marks.filter(m => m.k != null).length, label: /fewer than 11 members/.test(document.querySelector('#vizbox').textContent), masked: (() => { state.viz = 'table'; renderBuild(); const t = [...document.querySelectorAll('#res td')].some(td => td.textContent === '•••'); state.viz = 'map'; renderBuild(); return t; })()}; });
+  const mp = await p.evaluate(() => { const res = window.__lastViz, F = res.frame; return {svg: !!document.querySelector('#vizbox svg.dv-svg'), sup: F.cells.filter(c => c.st.mm_any === 'suppressed').length, small: F.cells.filter(c => c.st.mm_any !== 'suppressed' && c.pop != null && c.pop < 11 && DViz.hasVal(c.st.mm_any)).length, k: F.suppression && F.suppression.k, drill: res.marks.filter(m => m.k != null).length, label: /fewer than 11 members/.test(document.querySelector('#vizbox').textContent), side: document.querySelector('#vizbox').textContent.replace(/\s+/g, ' ').match(/All areas.{0,40}/)?.[0] || '', tbl: (() => { state.viz = 'table'; renderBuild(); const t = [...document.querySelectorAll('#res td')].some(td => td.textContent === '•••'), tot = (document.querySelector('#res tr.tot td.n') || {}).textContent; state.viz = 'map'; renderBuild(); return {masked: t, tot}; })()}; });
   check('map: draws ZIP3 tiles, suppresses every area under 11 members and says so', !r.refused && mp.svg && mp.sup >= 1 && mp.small === 0 && mp.k === 11 && mp.label, mp);
   check('map: no area of a restricted dimension can be drilled to its member rows', mp.drill === 0, mp);
-  check('map: the plain table still masks ZIP3', mp.masked, mp);
+  check('map: the plain table names the areas as the map and the crosstab do (one rule), and withholds its total like the map', !mp.tbl.masked && mp.tbl.tot === 'withheld' && /All areas\s*withheld/.test(mp.side), mp);
   const geoNo = await p.evaluate(() => { Object.assign(state, {rows: ['payer'], vals: ['mm_any'], filters: []}); state.viz = 'table'; renderBuild(); const o = vizOptions(window.__lastQ).find(x => x[0] === 'map'); Object.assign(state, {rows: ['zip3'], vals: ['mm_any']}); renderBuild(); const b = vizOptions(window.__lastQ).find(x => x[0] === 'bars'); return {ok: o[2], why: o[3], barsOk: b[2], barsWhy: b[3]}; });
   check('map: a non-geographic dimension is greyed with the reason', !geoNo.ok && /not a geographic dimension/.test(geoNo.why), geoNo);
   check('ZIP3 keeps every other chart refused, and says which views read it', !geoNo.barsOk && /restricted/.test(geoNo.barsWhy) && /Map read it/.test(geoNo.barsWhy), geoNo);
@@ -223,6 +233,45 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('tile export line carries information: member months by payer is direct in both, paid with holds is approximated in Tableau only', tg.words[1] === 'Power BI: direct equivalent · Tableau: direct equivalent' && tg.pd.pbi === 'native' && tg.pd.tab === 'fallback', tg.words);
   const pr = tg.pm.rows.find(r => /^PMPM/.test(r[0]));
   check('PMPM tile receipt: Tableau needs both facts in one data source (the export splits per fact), Power BI DIVIDE(SUM, SUM)', pr && pr[1] === 'native' && pr[2] === 'blocked' && /one data source/.test(pr[3]) && !/SUM\(\)\/SUM\(\)/.test(pr[3]), pr);
+  // 12. the practitioner's launch review (2026-12-04): each finding with its known-bad case
+  const lr = await p.evaluate(() => {
+    const save = specOf(), cut = state.cutoff, out = {};
+    const ask = o => { Object.assign(state, {rows: [], vals: [], filters: [], keyset: [], viz: 'table', compare: null}, o); state.vz = Object.assign({}, state.vz, {calc: '', topN: 0, tool: o.tool || 'advanced'}); renderBuild(); return window.__lastQ; };
+    try {
+      // 4: the Build table's total for the all-member denominator equals the crosstab's grand total (the overall PMPM)
+      let Q = ask({rows: ['specialty'], vals: ['pmpm_allmm']});
+      out.tot = (document.querySelector('#res tr.tot td.n') || {}).textContent;
+      state.viz = 'crosstab'; renderBuild(); const X = window.__lastViz.xt; out.grand = fmt('pmpm_allmm', X.get(X.grand, X.colE.find(c => c.kind === 'grand'), 'pmpm_allmm').v);
+      const Q0 = ask({rows: [], vals: ['pmpm']}); out.overall = fmt('pmpm', val(Q0, 'pmpm', Q0.rows[0].k));
+      out.oldTot = (() => { const [a, b] = MEAS.pmpm_allmm.ratio; return (Q.sums[b] || {}).__tot ? 'shown' : 'blank'; })();   // known-bad: the old total read the split denominator
+      // 6: all-period PMPM's CSV says partial while months in scope are still filling; mature-only says yes
+      Q = ask({rows: ['payer'], vals: ['pmpm']}); out.csvAll = DViz.csv(frameOf(Q), {y: ['pmpm']}).trim().split('\n').slice(1).map(l => l.split(',').pop());
+      out.inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m, v]) => v === 'incomplete' && inWin(m)).length;
+      out.warnNeeds = /needs Month/.test(document.getElementById('warns').textContent);
+      Q = ask({rows: ['payer'], vals: ['pmpm'], filters: ['f_mature']}); out.csvMature = DViz.csv(frameOf(Q), {y: ['pmpm']}).trim().split('\n').slice(1).map(l => l.split(',').pop());
+      Q = ask({rows: ['payer', 'month'], vals: ['pmpm']}); out.csvMonth = [...new Set(DViz.csv(frameOf(Q), {y: ['pmpm']}).trim().split('\n').slice(1).map(l => l.split(',').pop()))].sort();
+      out.pairs = PAIRS.some(x => x.from === 'pmpm' && x.kind === 'needs' && x.to === 'month');
+      // 10: Tableau native refuses every chart of a cross-fact ratio and names the T1c module; a one-fact measure still charts
+      Q = ask({rows: ['payer'], vals: ['pmpm'], tool: 'tableau'}); out.tabViews = vizOptions(Q).filter(o => o[2]).map(o => o[0]); out.tabWhy = (vizOptions(Q).find(o => o[0] === 'bars') || [])[3] || '';
+      out.tabWarn = /T1c module \(modules\/bi-blend\)/.test(document.getElementById('warns').textContent);
+      Q = ask({rows: ['payer'], vals: ['pmpm'], tool: 'powerbi'}); out.pbiViews = vizOptions(Q).filter(o => o[2]).map(o => o[0]);
+      Q = ask({rows: ['payer'], vals: ['paid'], tool: 'tableau'}); out.tabPaid = vizOptions(Q).filter(o => o[2]).map(o => o[0]);
+      // 5: the AI box swaps a refused PMPM for the contribution measure, says so, then applies top 5
+      const P = agentPlan('PMPM for Medicare Advantage in 2024, top 5 specialties'); out.ai = {rows: P.tiles[0].rows, vals: P.tiles[0].vals, topN: P.tiles[0].topN, said: P.preface.some(x => /uses PMPM contribution \(all-member denominator\) instead/.test(x))};
+      // 9 and 11: the BI tab reads what the export wrote, and says which export Desktop opened
+      switchTab('trip'); const t = document.getElementById('trip').textContent; out.bi = {visuals: new RegExp(`${BIX.contents.powerbi.visuals} visuals on ${BIX.contents.powerbi.pages} pages`).test(t), noCsv: BIX.contents.powerbi.csv === 0 && /no CSV files/.test(t),
+        four: /four visuals/.test(t), stale: /aren't re-opened yet/.test(t), opened: t.includes(BIX.opened_export) && /checked by hand/.test(t) && !/Habitat|BEAST-Claude|DERPY-Claude/.test(t) && /kernel tests only/.test(t), contribRow: /PMPM contribution \(all-member denominator\)/.test(document.querySelector('#trip table.wit').textContent)};
+      switchTab('build');
+    } finally { state.cutoff = cut; Object.assign(state, save); state.vz.tool = 'advanced'; renderBuild(); }
+    return out; });
+  check('4: the table total of the contribution measure is the overall PMPM, as the crosstab grand total', lr.tot === lr.grand && lr.tot === lr.overall && /^\$/.test(lr.tot) && lr.oldTot === 'blank', lr);
+  check('6: all-period PMPM with months still filling exports "Period complete: partial"; mature-only exports yes', lr.inc > 0 && lr.csvAll.every(x => x === 'partial') && lr.csvMature.every(x => x === 'yes'), lr);
+  check('6: by month, each month answers for itself (yes or no, never partial)', lr.csvMonth.join() === 'no,yes', lr.csvMonth);
+  check('9: a valid period PMPM gets no "needs Month" warning; known-bad: the pairing is still in the dictionary', !lr.warnNeeds && lr.pairs, lr);
+  check('10: Tableau native draws no chart of PMPM and names the T1c module; Power BI native and a one-fact measure still chart', lr.tabViews.join() === 'table' && /T1c module \(modules\/bi-blend\)/.test(lr.tabWhy) && lr.tabWarn && lr.pbiViews.includes('bars') && lr.tabPaid.includes('bars'), lr);
+  check('5: the AI box uses the contribution measure for PMPM by specialty, says so, and keeps top 5', lr.ai.rows.join() === 'specialty' && lr.ai.vals.join() === 'pmpm_allmm' && lr.ai.topN === 5 && lr.ai.said, lr.ai);
+  check('9: the BI tab counts the visuals and pages written and says the rows are embedded; no "four visuals"', lr.bi.visuals && lr.bi.noCsv && !lr.bi.four, lr.bi);
+  check('11: the BI tab names the export Desktop opened and that later changes are kernel-tested only; the contribution has a witness row', lr.bi.opened && !lr.bi.stale && lr.bi.contribRow, lr.bi);
   // 9. optional: axe-core on the chart area
   if (process.env.AXE_JS && fs.existsSync(process.env.AXE_JS)) {
     await set({rows: ['payer', 'month'], vals: ['paid'], filters: [], viz: 'bars'});

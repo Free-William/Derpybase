@@ -228,8 +228,8 @@
       box: N('native', 'extension', ['row_level'], {tableau: 'box plot from Show Me', powerbi: 'no built-in box plot; AppSource custom visuals only'}),
       hist: N('native', 'native', ['row_level'], {tableau: 'bins on a bar mark', powerbi: 'bin group on a column chart'}),
       treemap: N('native', 'native', ['rows'], {tableau: 'square mark (treemap)', powerbi: 'treemap'}),
-      waterfall: N('native', 'native', ['rows'], {tableau: 'Gantt bars on a running total', powerbi: 'waterfall chart'}),
-      pie: N('native', 'native', ['rows'], {tableau: 'pie mark (donut by dual axis)', powerbi: 'donut chart'}),
+      waterfall: N('extension', 'native', ['rows'], {tableau: 'no waterfall mark: a workaround of Gantt bars sized by a running total table calculation', powerbi: 'waterfall chart'}),
+      pie: N('extension', 'native', ['rows'], {tableau: 'the pie mark is built in; a donut is a workaround of two pies on a dual axis with a blank one on top', powerbi: 'donut chart'}),
       tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
       sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
       graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
@@ -256,7 +256,7 @@
       ghost: N('drawn', 'drawn', ['rows', 'prior_cutoff'], {tableau: 'no prior-cutoff overlay', powerbi: 'no prior-cutoff overlay'}),
       nest: N('native', 'native', ['rows'], {tableau: 'nested headers', powerbi: 'hierarchical axis'}),
       facet: N('native', 'native', ['rows'], {tableau: 'panes on rows or columns', powerbi: 'small multiples'}),
-      top_n: N('native', 'native', ['rows'], {tableau: 'top N filter', powerbi: 'top N filter'}),
+      top_n: N('extension', 'extension', ['rows'], {tableau: 'the top N filter drops the rest; an Other bucket needs a set and a calculated field that folds the rest into it', powerbi: 'the Top N filter drops the rest; an Other bucket needs a calculated table or a DAX measure over a disconnected member list'}),
       labels: N('native', 'native', ['rows'], {tableau: 'mark labels', powerbi: 'data labels'}),
       replay: N('drawn', 'drawn', ['rows'], {tableau: 'no recorded replay', powerbi: 'no recorded replay'}),
       suppress: N('drawn', 'drawn', ['rows'], {tableau: 'no built-in small-cell suppression; a calculated field can blank small cells, and complementary suppression is left to the author', powerbi: 'no built-in small-cell suppression; a measure can blank small cells, and complementary suppression is left to the author'}),
@@ -279,6 +279,23 @@
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };
+  // a plain-words name for every entry (the landing page's table prints these)
+  DV.NATIVE_LABELS = {
+    table: 'Table', line: 'Line', area: 'Area', bar: 'Bars', combo: 'Combo (two axes)', point: 'Scatter and bubble', heat: 'Heatmap', kpi: 'KPI cards',
+    box: 'Box and strip', hist: 'Histogram', treemap: 'Treemap', waterfall: 'Waterfall', pie: 'Donut', tree: 'Tree blocks', sankey: 'Sankey',
+    graph: 'Network', crosstab: 'Crosstab (matrix)', map: 'Filled map', belief: 'Belief over time',
+    pct_total: 'Percent of total', running: 'Running total', pop: 'Change vs previous', pop_pct: '% change vs previous', sply: 'Same period last year',
+    ytd: 'Year to date', rolling3: 'Rolling 3 periods', rolling12: 'Rolling 12 periods', rank: 'Rank',
+    ref_avg: 'Average line', ref_median: 'Median line', ref_target: 'Target line', ref_iqr: 'Middle-half band', ghost: 'Ghost at a prior cutoff',
+    nest: 'Nested axis', facet: 'Small multiples', top_n: 'Top N with Other', labels: 'Data labels', replay: 'Replay the build',
+    suppress: 'Small-cell suppression', slicer: 'Slicers', slicer_range: 'Range slicer on a date', cross_filter: 'Click a chart to cross-filter',
+    cross_highlight: 'Cross-highlight', slicer_reach: "Says when a slicer can't reach a tile, and why",
+    flow_map: 'Flows: nodes on a map', flow_bubbles: 'Flows: bubbles sized by a measure', flow_network: 'Flows: network of links',
+    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots',
+    flow_nodes: 'Flows: merge nodes by dragging', flow_hy_payer: 'Flows: a chart inside each node', flow_hy_strip: 'Flows: journey strip beside the dots',
+    states: 'Result states on every mark',
+  };
+  Object.values(DV.NATIVE).forEach(g => Object.entries(g).forEach(([id, e]) => { e.label = DV.NATIVE_LABELS[id] || id; }));
   // {level, note, needs} for one item and tool; target 'advanced' allows everything
   DV.native = (kind, id, tool) => { const e = (DV.NATIVE[kind] || {})[id]; return e ? {level: e[tool], note: e.note[tool], needs: e.needs} : {level: 'drawn', note: 'not in the native-support table', needs: ['rows']}; };
   DV.allowed = (kind, id, target) => !target || target === 'advanced' || DV.native(kind, id, target).level === 'native';
@@ -431,9 +448,10 @@
   // A field marked restricted (Studio: ZIP3) is read only by the crosstab and the map, and only after this runs. A cell
   // with a value and fewer than k members behind it (c.pop) is suppressed: its value, numerator, denominator, held count
   // and member count are removed, and it can't be drilled. k defaults to 11, the CMS cell-size rule (no cell of 1 to 10).
-  // With complementary: true (the map, which shows a total), more cells are suppressed, smallest first, until the hidden
-  // cells are at least two and hold at least k members together, so the total minus the visible areas reveals no single
-  // area and no small group. Without it (the crosstab), any total that contains a suppressed cell is refused instead.
+  // With complementary: true, more cells are suppressed, smallest first, until the hidden cells are at least two and hold
+  // at least k members together, so a total minus the visible areas reveals no single area and no small group; it still
+  // reveals the hidden block's sum, so no view uses it to show a total. Every view (Table, Crosstab, Map) suppresses
+  // without it, and any total that contains a suppressed cell is withheld instead.
   DV.SUPPRESS_K = 11;
   function restrictedIn(F) { return F.dims.filter(d => fld(F, d).restricted); }
   function kOf(F, d) { const s = fld(F, d).suppress; return s ? (typeof s === 'object' && s.k) || DV.SUPPRESS_K : 0; }
@@ -1100,7 +1118,7 @@
     }
     const sup = F.suppression;
     const note = [`Tiles are ${nameOf(F, d)} areas placed on a hex grid near each area's centre (the mean of its ZIP Code Tabulation Area centres, moved up to ${Math.ceil(Math.max(...G.tiles.map(t => t.moved)))} km to fit); they are not ${nameOf(F, d)} boundaries. State and county lines: US Census Bureau, via us-atlas.`,
-      sup && (sup.primary || sup.complementary) ? `${nameOf(F, d)} is restricted: ${sup.primary} area${sup.primary === 1 ? '' : 's'} with fewer than ${sup.k} ${sup.unit} ${sup.primary === 1 ? 'is' : 'are'} suppressed${sup.complementary ? `, and ${sup.complementary} more ${sup.complementary === 1 ? 'is' : 'are'} hidden so the suppressed ones can't be worked out from the total (complementary suppression)` : ''}.` : restricted ? `${nameOf(F, d)} is restricted: areas with fewer than ${kOf(F, d)} members would be suppressed; none are here.` : ''].filter(Boolean).join(' ');
+      sup && (sup.primary || sup.complementary) ? `${nameOf(F, d)} is restricted: ${sup.primary} area${sup.primary === 1 ? '' : 's'} with fewer than ${sup.k} ${sup.unit} ${sup.primary === 1 ? 'is' : 'are'} suppressed${sup.complementary ? `, and ${sup.complementary} more ${sup.complementary === 1 ? 'is' : 'are'} hidden so the suppressed ones can't be worked out from the total (complementary suppression)` : ', and the total of all areas is withheld, so they can\'t be worked out by subtraction'}.` : restricted ? `${nameOf(F, d)} is restricted: areas with fewer than ${kOf(F, d)} members would be suppressed; none are here.` : ''].filter(Boolean).join(' ');
     const legend = `<span class="dv-ramp"><i style="background:linear-gradient(90deg,${seqP(0)},${seqP(.5)},${seqP(1)})"></i>${esc(vals.length ? `${fld(F, m).axisFmt ? fld(F, m).axisFmt(lo) : fmtOf(F, m, lo)} → ${fld(F, m).axisFmt ? fld(F, m).axisFmt(hi) : fmtOf(F, m, hi)}` : 'no values')} ${esc(nameOf(F, m))}</span><span class="dv-cue"><i class="dv-sw dv-sw-n"></i>no member in this area</span>`;
     return {svg: g, legend, note: esc(note)};
   }
@@ -1152,7 +1170,10 @@
     if (S.topN) F = DV.topN(F, S);
     const R = DV.resolve(F, S); R.mark = S.mark;
     const why = mark.check(F, R); if (why) return {refused: `${mark.label}: ${why}.`.replace(/\.\.$/, '.'), marks: []};
-    if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});
+    // one rule for every view that reads a restricted dimension (Table, Crosstab, Map): small cells are suppressed and
+    // any total that contains one is withheld, so the hidden block can't be worked out by subtraction (practitioner
+    // review 2026-12-04: the map printed "All areas 2,646" beside 2,153 visible, giving the suppressed 493 away)
+    if (rdims.length) F = DV.suppress(F, {complementary: false});
     if (ctx.ghost && S.calc && S.calc.op) { const gc = DV.calc(ctx.ghost, S); ctx.ghost = gc.refused ? null : gc; }
     if (ctx.ghost && F.topKeep) { const {d, keep} = F.topKeep; ctx.ghost = Object.assign({}, ctx.ghost, {cells: ctx.ghost.cells.filter(c => keep.has(String(c.kv[d])) || keep.has(c.kv[d]))}); }
     const W = ctx.width || 800, mini = ctx.mini;
@@ -1274,6 +1295,10 @@
   const expV = (e, v) => { if (v == null || v === '' || Number.isNaN(+v)) return ''; e = e || {}; const x = +v * (e.mul || 1) / (e.div || 1); return e.dp == null ? +x.toFixed(6) : x.toFixed(e.dp); };
   const expH = (name, e) => name + (e && e.unit ? ', ' + e.unit : '');
   DV.expValue = (F, m, v) => expV(fld(F, m).exp, v);
+  // 'Period complete': no when the cell's own period is still filling; a frame may say more with F.periodOf(c, own),
+  // e.g. 'partial' for a figure over several months when any month in its scope is immature (Studio: all-period PMPM).
+  const periodOf = (F, c) => { const own = F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'; return (F.periodOf && F.periodOf(c, own)) || own; };
+  DV.periodOf = periodOf;
   DV.csv = function (F, R, meta = {}) {
     const ms = (R && R.y) || F.meas;
     const labOf = (d, v) => { const f = fld(F, d); return meta.lab ? meta.lab(d, v) : f.label ? f.label(v) : v; };
@@ -1287,7 +1312,7 @@
     F.cells.forEach(c => lines.push([...F.dims.flatMap(d => coded.includes(d) ? [labOf(d, c.kv[d]), c.kv[d]] : [c.kv[d]]),
       ...ms.flatMap(m => [hasVal(c.st[m]) ? expV(fld(F, m).exp, c.v[m]) : '', c.st[m], c.held[m] || 0,
         ...(hasParts(m) ? [0, 1].map(i => c.parts[m] ? expV(pOf(m, i).exp, c.parts[m][i]) : '') : [])]),
-      F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'].map(csvQ).join(',')));
+      periodOf(F, c)].map(csvQ).join(',')));
     const foot = meta.receipt ? ['', '# ' + meta.receipt.replace(/\n/g, ' ')] : [];
     return lines.concat(foot).join('\n') + '\n';
   };

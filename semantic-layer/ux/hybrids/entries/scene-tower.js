@@ -54,7 +54,7 @@ HYBRIDS.push({
     const svg = K.stage(el, (svg, W, H) => {
       const narrow = W < 640, m = 12, gap = narrow ? 12 : 22, px = narrow ? 10.5 : 12;
       const cap = S.wrap(caption, W - 2 * m - 92, 12.5), hy = 18 + cap.length * 16 + 12, wideTable = !narrow && nst >= 3;
-      const y0 = hy + (wideTable ? 44 : 30);
+      const y0 = hy + (wideTable ? 62 : 30);
       // the key under the stacks
       const items = RI.key.map(e => ({e, w: 22 + `${e.label} ${int(e.n)}`.length * 6.1}));
       const kr = []; { let row = [], used = 0; for (const it of items) { if (used + it.w > W - 2 * m && row.length) { kr.push(row); row = []; used = 0; } row.push(it); used += it.w; } if (row.length) kr.push(row); }
@@ -111,7 +111,7 @@ HYBRIDS.push({
             const lx = tx + 5 + i * (lw + 2);
             if (i === hot) s += per === 1 ? S.mosaic(RT, lx, y0 + 5, lw, hh - 10, col(RT)).svg : blocks(RT, lx, y0 + 5, lw, hh - 10, col(RT));
             else s += `<rect x="${lx}" y="${y0 + 5}" width="${lw}" height="${hh - 10}" fill="${i < 3 ? '#8f8f9c' : '#b6b4be'}" opacity="${hot == null ? .55 : .4}"/><rect x="${lx}" y="${y0 + 5}" width="${lw}" height="${hh - 10}" fill="url(#${uid}h)"/>`;
-            if (!narrow) names += S.text(K, lx + lw / 2, y0 - 8, n, {px: 9.5, w: i === hot ? 800 : 650, c: i === hot ? 'var(--accent)' : 'var(--ink2)', a: 'middle'});
+            if (!narrow) { const hi = i % 2 === 1; names += (hi ? `<line x1="${(lx + lw / 2).toFixed(1)}" x2="${(lx + lw / 2).toFixed(1)}" y1="${y0 - 19}" y2="${y0 - 2}" stroke="var(--line)"/>` : '') + S.text(K, lx + lw / 2, y0 - (hi ? 22 : 8), n, {px: 9.5, w: i === hot ? 800 : 650, c: i === hot ? 'var(--accent)' : 'var(--ink2)', a: 'middle'}); }   // alternate rows, so neighbours never overlap down to 640 px
           });
           s += '</g>' + names;
         } else {
@@ -130,7 +130,10 @@ HYBRIDS.push({
           const tl = S.wrap(narrow ? p.s : p.t, rw - 14, narrow ? 10.5 : 12.5).slice(0, 2); tl.forEach((t, j) => { s += S.text(K, rx + 8, yy + 15 + j * 13, t, {px: narrow ? 10.5 : 12.5, w: 750, c: 'var(--ink)'}); });
           let ty = yy + 15 + tl.length * 13 + 2;
           if (narrow) s += S.text(K, rx + 8, Math.min(ty, yy + ch - 6), p.n, {px: 10, w: 600, c: 'var(--muted)'});
-          else { S.wrap(p.b, rw - 16, 10.5).slice(0, 2).forEach((t, j) => { s += S.text(K, rx + 8, ty + j * 12, t, {px: 10.5, w: 500, c: 'var(--ink2)'}); }); s += S.text(K, rx + rw - 8, yy + 15, 'reads: ' + p.lane, {px: 9.5, w: 650, c: 'var(--accent)', a: 'end'}); }
+          else {   // the title, then the body, then the column it reads on the last line, so the tag never sits on the title
+            const nb = Math.max(1, Math.min(2, Math.floor((yy + ch - 20 - ty) / 12) + 1));
+            S.wrap(p.b, rw - 16, 10.5).slice(0, nb).forEach((t, j) => { s += S.text(K, rx + 8, ty + j * 12, t, {px: 10.5, w: 500, c: 'var(--ink2)'}); });
+            s += S.text(K, rx + 8, yy + ch - 8, 'reads: ' + p.lane, {px: 9.5, w: 650, c: 'var(--accent)'}); }
         });
         s += '</g>';
       }

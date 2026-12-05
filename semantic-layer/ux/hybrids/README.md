@@ -105,7 +105,7 @@ The gallery opens with a **Build one yourself** workbench, and each card has an 
 - `studio_rows.js` (`HStudioRows.fromModel(model, cutoff)`) builds rows.json's shape from Studio's in-page model, so the workbench can run on live data. It ports `make_rows.py`.
 
 Checks:
-- `node test_plan.js`: each entry's own prompt plans back to that entry with its default recipe. It also checks 26 paraphrases, the reviewers' repros, that each of the 130 non-default piece options can be reached by typing (`HPlan.askFor`), refusals and both fix forms, and that "Show me how" rebuilds the recipe.
+- `node test_plan.js`: each entry's own prompt plans back to that entry with its default recipe. It also checks 26 paraphrases, the reviewers' repros, that all 211 piece options are reachable by typing (`HPlan.askFor`), refusals and both fix forms, and that "Show me how" rebuilds the recipe.
 - `node test_studio_rows.js`: on studio.html's model at CUT-FINAL, `fromModel` gives exactly rows.json.
 - `NODE_PATH=$(npm root -g) node test_studio.js gallery.html [shots]`: drives the workbench at 1360 and 400 px with the keyboard. It changes a piece, takes a refusal and its fix, runs a prompt replay, opens every card in pieces, and checks there is no sideways scroll.
 

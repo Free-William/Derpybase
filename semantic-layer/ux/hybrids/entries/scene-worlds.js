@@ -117,7 +117,7 @@ HYBRIDS.push({
         s += T(x + 12, by0 + 30, by.map(([k, n]) => `${n} ${k}`).join('  ·  '), {px: 11, w: 600, c: 'var(--ink2)'});
         return {svg: s, h: items.length * 58 + 70};
       };
-      let s = '', y = 6;
+      let s = '', y = 42;   // the Build it button sits in the top 36 px
       const foot = (x, yy, cw) => T(x + cw / 2, yy, nRows ? `${nRows} row${nRows === 1 ? '' : 's'} from ${nW} world${nW === 1 ? '' : 's'}, one shape` : `no ${only} rows in this world`, {px: 12.5, w: 650, c: 'var(--ink2)', a: 'middle'});
       let bottom = 0;
       if (wide) {

@@ -62,13 +62,17 @@ HYBRIDS.push({
     let prog = 1, cancel = null;
     const svg = K.stage(el, (svg, W, H0) => {
       const narrow = W < 760, m = narrow ? 8 : 14, ink = 'var(--ink)', mut = 'var(--muted)';
-      let s = '', y = 6;
+      let s = '', y = 42;   // the Build it button sits in the top 36 px
       const T = (x, yy, t, o) => S.text(K, x, yy, t, o);
       const card = (x, yy, w, h, edge) => `<rect x="${x}" y="${yy}" width="${w}" height="${h}" rx="11" fill="var(--panel)" stroke="${edge || 'var(--line)'}" stroke-width="${edge ? 1.8 : 1}"/>`;
       const chip = (x, yy, t, col, o = {}) => { const w = t.length * 6.3 + 16; return {svg: `<rect x="${x}" y="${yy - 12}" width="${w}" height="18" rx="9" fill="${o.fill || tint(col, 14)}" stroke="${o.stroke || tint(col, 40)}"/>` + T(x + w / 2, yy + 1, t, {px: 10.5, w: 700, c: col, a: 'middle'}), w: w + 5}; };
       const wrapT = (x, yy, t, w, px, o = {}) => S.wrap(t, w, px).map((l, i) => T(x, yy + i * (px + 4), l, Object.assign({px, w: 500, c: ink}, o))).join('');
       // 1. tiles
-      const tw = narrow ? (W - 2 * m - 8) / ms.length : 250, tilesH = 126; let tx = m;
+      const tw = narrow ? (W - 2 * m - 8) / ms.length : 250; let tx = m;
+      const so = F.customers.filter(c => c.sales && !c.support).map(c => c.short), su = F.customers.filter(c => c.support && !c.sales).map(c => c.short);
+      const hideText = `Same caption, same number, different customers. ${su.join(', ')} counts only for Support, and ${so.join(', ')} only for Sales. A dashboard that just said “${F.total.sales}” would hide both. The two measures stay apart, each naming its definition, until their owners decide (${F.decision.thing.replace('decision:', '')}).`;
+      const hideW = W - (m + ms.length * (tw + 12) + 6) - m - 36, hideL = both && !narrow ? S.wrap(hideText, hideW, 12.5) : [];
+      const tilesH = Math.max(126, 46 + hideL.length * 16.5 + 16);
       ms.forEach(k => {
         const rule = RULE[k], col = COL[k], a = K.TWO.store.find(x => x.id === rule.id).approval;
         s += card(tx, y, tw, tilesH, col) + T(tx + 14, y + 24, (narrow ? 'ACTIVE · ' : 'ACTIVE CUSTOMERS · ') + NAME[k].toUpperCase(), {px: 9.5, w: 750, c: mut})
@@ -78,9 +82,9 @@ HYBRIDS.push({
         tx += tw + (narrow ? 8 : 12);
       });
       if (both && !narrow) {
-        const cx = tx + 6, cw = W - cx - m, so = F.customers.filter(c => c.sales && !c.support).map(c => c.short), su = F.customers.filter(c => c.support && !c.sales).map(c => c.short);
+        const cx = tx + 6, cw = W - cx - m;
         s += card(cx, y, cw, tilesH, AMBER).replace('fill="var(--panel)"', `fill="${tint(AMBER, 6)}"`) + T(cx + 18, y + 24, 'WHAT MATCHING CAPTIONS HIDE', {px: 9.5, w: 750, c: mut})
-          + wrapT(cx + 18, y + 46, `Same caption, same number, different customers. ${su.join(', ')} counts only for Support, and ${so.join(', ')} only for Sales. A dashboard that just said “${F.total.sales}” would hide both. The two measures stay apart, each naming its definition, until their owners decide (${F.decision.thing.replace('decision:', '')}).`, cw - 36, 12.5, {c: ink});
+          + wrapT(cx + 18, y + 46, hideText, cw - 36, 12.5, {c: ink});
       }
       y += tilesH + 14;
       let g2 = '', g3 = '', g4 = '';
@@ -88,22 +92,23 @@ HYBRIDS.push({
       let tableY = y, tableH = 0;
       if (up >= 1) {
         const showTip = up >= 2 && cell !== 'none', tabW = narrow || !showTip ? W - 2 * m : Math.round((W - 2 * m) * .6), n = F.customers.length;
-        const rh = narrow ? 44 : 52, head = 30;
+        const rh = narrow ? 44 : 56, head = 30;
         g2 += T(m + 18, y + 26, `WHO COUNTS, AND WHY · REPORT DATE ${longDate(F.report).toUpperCase()}`, {px: 9.5, w: 750, c: mut});
         const hit = (c, k) => dc && dcust && c.key === dcust.key && k === dmz;
         const mark = (x, yy, yes) => `<circle cx="${x}" cy="${yy}" r="7" fill="${yes ? GREEN : 'none'}" stroke="${yes ? GREEN : mut}" stroke-width="1.5"/>` + (yes ? `<path d="M${x - 3} ${yy} l2.4 2.6 l4.2 -5" fill="none" stroke="#fff" stroke-width="1.8"/>` : `<path d="M${x - 2.6} ${yy - 2.6} l5.2 5.2 M${x + 2.6} ${yy - 2.6} l-5.2 5.2" stroke="${mut}" stroke-width="1.4"/>`);
         if (!across) {
-          const cols = [['Customer', 0], ...(narrow ? [] : [['last_order', .25], ['contract_end', .42]]), ...ms.map((k, i) => [`${NAME[k]}  (${RULE[k].id})`, (narrow ? .34 : .58) + i * (narrow ? .3 : .21)])];
+          const tc = narrow || W < 1010;   // too tight for the two date columns beside the names
+          const cols = [['Customer', 0], ...(tc ? [] : [['last_order', .27], ['contract_end', .45]]), ...ms.map((k, i) => [`${NAME[k]}  (${RULE[k].id})`, (tc ? .34 : .62) + i * (tc ? .3 : .19)])];
           const cx = c => 18 + c * (tabW - 36);
           cols.forEach(([h, f], i) => { g2 += T(m + cx(f), y + 52, h, {px: 11.5, w: 700, c: mut}); });
           g2 += `<line x1="${m + 14}" x2="${m + tabW - 14}" y1="${y + 62}" y2="${y + 62}" stroke="var(--line)"/>`;
           F.customers.forEach((c, i) => {
             const yy = y + head + 36 + i * rh, d = differs(c) && both;
             if (d) g2 += `<rect x="${m + 8}" y="${yy - 2}" width="${tabW - 16}" height="${rh - 4}" rx="7" fill="${tint(INDIGO, 8)}"/>`;
-            g2 += T(m + cx(0), yy + 22, narrow ? c.short : c.name, {px: 13, w: d ? 750 : 500, c: ink});
-            if (d && !narrow) g2 += chip(m + cx(0) + c.name.length * 8.2 + 10, yy + 22, 'differs', INDIGO, {fill: 'var(--panel)'}).svg;
-            if (!narrow) g2 += T(m + cx(.25), yy + 22, c.last_order, {px: 12, w: 500, c: ink}) + T(m + cx(.42), yy + 22, c.contract_end || '(blank)', {px: 12, w: 500, c: c.blank ? mut : ink});
-            ms.forEach((k, j) => { const x = m + cx(cols[cols.length - ms.length + j][1]), yes = c[k]; if (hit(c, k)) g2 += `<rect x="${x - 8}" y="${yy - 1}" width="${narrow ? 104 : 132}" height="${rh - 6}" rx="7" fill="none" stroke="${INDIGO}" stroke-width="2" stroke-dasharray="5 3"/>`;
+            g2 += T(m + cx(0), yy + 22, tc ? c.short : c.name, {px: 13, w: d ? 750 : 500, c: ink});
+            if (d && !tc) g2 += chip(m + cx(0), yy + 40, 'differs', INDIGO, {fill: 'var(--panel)'}).svg;
+            if (!tc) g2 += T(m + cx(.25), yy + 22, c.last_order, {px: 12, w: 500, c: ink}) + T(m + cx(.42), yy + 22, c.contract_end || '(blank)', {px: 12, w: 500, c: c.blank ? mut : ink});
+            ms.forEach((k, j) => { const x = m + cx(cols[cols.length - ms.length + j][1]), yes = c[k]; if (hit(c, k)) g2 += `<rect x="${x - 8}" y="${yy - 1}" width="${tc ? 104 : 132}" height="${rh - 6}" rx="7" fill="none" stroke="${INDIGO}" stroke-width="2" stroke-dasharray="5 3"/>`;
               g2 += mark(x + 7, yy + 15, yes) + T(x + 20, yy + 19.5, yes ? 'yes' : 'no', {px: 12.5, w: yes ? 750 : 500, c: yes ? ink : mut}) + T(x, yy + 36, reason(c, k), {px: narrow ? 9.5 : 10.5, w: 500, c: mut}); });
           });
           tableH = head + 36 + n * rh + 28;
@@ -128,7 +133,7 @@ HYBRIDS.push({
             : differs(c) ? `${c.short} counts for ${NAME[k]} ${yes ? 'but not for ' + NAME[otherK] : ''}${!yes ? 'only under ' + NAME[otherK] : ''}: this is one of the people the two “${F.total[k]}”s hide.` : `${c.short} counts the same under both definitions.`;
           const nl = S.wrap(note, tw0 - 60, 12), th = 86 + wl.length * 17 + 26 + rowsB.length * 30 + 6 + nl.length * 16 + 14 + 16;
           g3 += card(tx0, ty, tw0, th) + T(tx0 + 18, ty + 30, `${c.name}  ·  ${NAME[k]}`, {px: 16, w: 750, c: ink});
-          let cx = tx0 + 18; for (const [t, col] of [[yes ? 'active' : 'not active', yes ? GREEN : RED], [narrow ? rule.id + ' approved' : `rule ${rule.id} approved`, GREEN], [(narrow ? 'row ' : 'source: sample row ') + K.TWO.customers.find(z => z.name === c.name).row, BLUE]]) { const q = chip(cx, ty + 56, t, col); g3 += q.svg; cx += q.w; }
+          let cx = tx0 + 18; for (const [t, col] of [[yes ? 'active' : 'not active', yes ? GREEN : RED], [tw0 < 420 ? rule.id + ' approved' : `rule ${rule.id} approved`, GREEN], [(tw0 < 420 ? 'row ' : 'source: sample row ') + K.TWO.customers.find(z => z.name === c.name).row, BLUE]]) { const q = chip(cx, ty + 56, t, col); g3 += q.svg; cx += q.w; }
           g3 += wl.map((l, i) => T(tx0 + 18, ty + 86 + i * 17, l, {px: 12.5, w: 500, c: ink})).join('');
           let ry = ty + 86 + wl.length * 17 + 16; g3 += T(tx0 + 18, ry, 'ROWS BEHIND IT', {px: 9.5, w: 750, c: mut}); ry += 10;
           rowsB.forEach(([id, th0, a, v], i) => { const q = tw0 > 380; g3 += `<rect x="${tx0 + 18}" y="${ry + i * 30}" width="${tw0 - 36}" height="26" rx="5" fill="${tint('#888', 6)}" stroke="var(--line)"/>` + T(tx0 + 26, ry + i * 30 + 17.5, id, {px: 11, w: 750, c: INDIGO}) + T(tx0 + 54, ry + i * 30 + 17.5, th0, {px: q ? 11 : 9.5, w: 500, c: ink}) + T(tx0 + (q ? tw0 * .46 : tw0 * .5), ry + i * 30 + 17.5, a, {px: q ? 11 : 9.5, w: 500, c: mut}) + T(tx0 + tw0 - 26, ry + i * 30 + 17.5, v, {px: q ? 11 : 9.5, w: 500, c: ink, a: 'end'}); });
@@ -141,9 +146,9 @@ HYBRIDS.push({
       // 4. decision card
       if (up >= 3 && both) {
         const opts = [['A', 'Adopt Sales’s rule', 'Support tile becomes ' + names('sales').join(', ')], ['B', 'Adopt Support’s rule', 'Sales tile becomes ' + names('support').join(', ')], ['C', 'Keep both, renamed', '“Ordering” and “Contracted” customers']];
-        const cols = narrow ? 1 : 3, ow = (W - 2 * m - 36 - (cols - 1) * 10) / cols, hdr = `proposed by the ${F.decision.source}, for the ${NAME.sales} and ${NAME.support} owners:  adopt one definition, or rename one measure?`, hl = S.wrap(hdr, narrow ? W - 2 * m - 36 : W - 2 * m - 120, 13.5), dh = (narrow ? 64 : 40) + hl.length * 17 + (narrow ? 3 * 52 : 52) + 16;
+        const cols = narrow ? 1 : 3, ow = (W - 2 * m - 36 - (cols - 1) * 10) / cols, hdr = `proposed by the ${F.decision.source}, for the ${NAME.sales} and ${NAME.support} owners:  adopt one definition, or rename one measure?`, hl = S.wrap(hdr, narrow ? W - 2 * m - 36 : W - 2 * m - 120, 13.5), dh = (narrow ? 64 : 40) + hl.length * 17 + (narrow ? 3 * 66 : 66) + 16;
         g4 += card(m, y, W - 2 * m, dh, INDIGO) + chip(m + 18, y + 28, `${F.decision.thing.replace('decision:', '')}  ·  open`, INDIGO, {}).svg + hl.map((l, i) => T(narrow ? m + 18 : m + 112, y + (narrow ? 52 : 28) + i * 17, l, {px: 13.5, w: 750, c: ink})).join('');
-        opts.forEach(([k, h, sub], i) => { const x = m + 18 + (i % cols) * (ow + 10), yy = y + (narrow ? 52 : 24) + hl.length * 17 + 8 + Math.floor(i / cols) * 52; g4 += `<rect x="${x}" y="${yy}" width="${ow}" height="42" rx="7" fill="${tint('#888', 5)}" stroke="var(--line)"/>` + T(x + 12, yy + 26, k, {px: 14, w: 750, c: INDIGO}) + T(x + 32, yy + 18, h, {px: 12.5, w: 750, c: ink}) + T(x + 32, yy + 34, S.wrap(sub, ow - 40, narrow ? 10.5 : 11.5)[0], {px: narrow ? 10.5 : 11.5, w: 500, c: mut}); });
+        opts.forEach(([k, h, sub], i) => { const x = m + 18 + (i % cols) * (ow + 10), yy = y + (narrow ? 52 : 24) + hl.length * 17 + 8 + Math.floor(i / cols) * 66; g4 += `<rect x="${x}" y="${yy}" width="${ow}" height="58" rx="7" fill="${tint('#888', 5)}" stroke="var(--line)"/>` + T(x + 12, yy + 26, k, {px: 14, w: 750, c: INDIGO}) + T(x + 32, yy + 18, h, {px: 12.5, w: 750, c: ink}) + S.wrap(sub, ow - 40, narrow ? 10.5 : 11.5).slice(0, 2).map((l, j) => T(x + 32, yy + 34 + j * 13, l, {px: narrow ? 10.5 : 11.5, w: 500, c: mut})).join(''); });
         y += dh + 8;
       }
       s += g2 + g3 + g4;

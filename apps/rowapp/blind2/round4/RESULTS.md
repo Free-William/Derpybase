@@ -4,7 +4,7 @@
 
 ## The short answer
 
-- **Every arm absorbed the tickets, except where a small model met the engine.** With Opus and Sonnet as maintainers, all five arms landed 12.5 or 13 of 13 tickets. With Haiku maintaining GRC, the single-file plain app landed 12, while the three builds on DERPYBase landed 6 to 9. The Haiku maintainers of those builds stopped early, declined tickets, or left them half-built. **That's a real cost to learn the engine:** on the weakest model, its build step and multi-file pack were harder to pick up than one HTML file.
+- **Every arm absorbed the tickets, except where a small model met the engine.** With Opus and Sonnet as maintainers, all five arms landed 12.5 or 13 of 13 tickets. With Haiku maintaining GRC, the single-file plain app landed 12, while the three builds on DERPYBase landed 6 to 9. The Haiku maintainers of those builds stopped, declined or left tickets partial, each time saying why, and broke nothing ([honest stops](#haikus-missing-tickets-were-honest-stops)). **That's a cost to learn the engine:** on the weakest model, its build step and multi-file pack were harder to pick up than one HTML file.
 - **But the plain app's extra tickets sit on a weaker app.** Its tickets passed their own acceptance tests, while the app around them didn't hold. Its audit trail records every risk, test and correction change as one hard-coded user ("j.analyst"), not the person who made it. A risk can be accepted with no rationale or approver, and a control owner can test their own control. Anyone can create an auto-approved 18-month "legacy mainframe" exception on any policy. It scored 2.5 of 6 domain checks and 2 of 4 guarantees. The engine build it out-ticketed scored 4.5 and 4, with source, time and as-of on every value. See [what the extra tickets were built on](#what-the-extra-tickets-were-built-on).
 - **The engine builds ended day 90 with the most domain rules.** Blend and prefer averaged 4.0 of 6 domain checks, against 3.0 for plain and 2.2 for told. The service desk blend and prefer both reached 5.5 of 6.
 - **The guarantees survived where they were built in.** Told and blend kept 4 of 4 in all three targets. Prefer kept the 3 of 4 it started with: it still lacked the cross-batch conflict hold. Plain and the hand-built light apps stayed at 2 to 2.5.
@@ -73,6 +73,15 @@ We set out to gather data on where this approach pays off, not to win every row.
 - **The domain rules that make a GRC tool a GRC tool weren't there.** Separation of duties on testing and a rationale for accepting a risk were missing. The engine builds kept both, from day 1 through day 90.
 
 **How to read the GRC row, then:** Haiku landed more tickets on a single HTML file, which is a real cost-to-learn finding. But the engine builds' smaller ticket count sits on data that stayed curated, and the plain app's larger count sits on data that didn't. Both facts belong in the result. Neither cancels the other.
+
+### Haiku's missing tickets were honest stops
+
+We checked each GRC maintainer's log against the blind scores. On the three DERPYBase builds, Haiku's unlanded tickets were stops it explained, not silent breakage:
+- **It declined with a stated reason.** It declined T5 (auditor access) on all three, because the page has no login, so a read-only role "cannot be enforced in the page". On prefer it declined T10, because no control carries a SOX or business-unit tag, so "no control would ever take the new path". It declined T13 because the app has no HR feed to hold. On blend it left T1 and T2 at partial, naming the engine step each one lacked.
+- **It under-claimed rather than over-claimed.** The scorer gave full marks to tickets Haiku had marked partial: two on blend, two on prefer and three on light. The told build's Haiku did the opposite, and called four tickets done that the scorer marked ½.
+- **It broke nothing it touched.** The day-1 suites still pass on day 90: blend 76 of 76, prefer 74 of 74. Every guarantee each build started with was still there. The plain app's day-1 suite fails 4 of 16.
+
+The plain app's Haiku was honest too. It wrote down that it recorded every tester as "j.analyst" because "the app has no user model yet", and that its roles are "UI controls, not a security boundary". The difference is what each did at a gap. On the plain app it built around the gap and noted it. On the engine builds it stopped at the gap and said why. A stronger maintainer might have added the missing SOX tag or feed and carried on. But a smaller model stopping honestly, with the store's guarantees intact, isn't a failure. It's the guardrails working.
 
 **The engine builds have weaknesses of their own:**
 - three GRC engine builds froze "today" at their build date;

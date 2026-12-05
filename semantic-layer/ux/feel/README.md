@@ -57,7 +57,7 @@ Fifteen themes ship. Professional: **Studio** (the default: the one pack of soft
 (clicks only), **Paper** (woody knocks), **Night shift** (the same notes, lower and softer), **High contrast** (clicks
 only), and **Quiet** (no sound, nothing moves). Fun: **Amber** (amber phosphor, all rectangles, relay clicks),
 **8-bit** (a dark console where a small synthesised voice does every noise itself: "pew", "zoooom", "vwoo",
-"whee!", "ta-da", "uh-oh"; it began as a Starship theme and Will renamed it for how it sounds), **Music toy** (below), **Mycelium**, **Greenhouse**, **Meat**, **Fuzzy**, **Arcade** and
+"whee!", "ta-da", "uh-oh"), **Music toy** (below), **Mycelium**, **Greenhouse**, **Meat**, **Fuzzy**, **Arcade** and
 **Blueprint**. The first voice made for it ("doo", "dooblydo", "wooo-eee-ooo") is still there as the Derp sound pack.
 
 **Music toy.** In Flows' dots mode every dot that reaches a node rings that node's bell, about three a second while

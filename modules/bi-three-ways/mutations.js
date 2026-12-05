@@ -20,6 +20,8 @@ const M = [
   ['held claims dropped instead of marked partial', 'app', 'if (r.held) { o.held++; return; }', 'if (r.held) { return; }'],
   ['Power BI loses the colour encoding (one line, not one per payer)', 'py', 'extra = {"Series": [(_pbi_dim(ir, s["color"]), True)]} if isd("color") else {}', 'extra = {}'],
   ['the workbook renames the team\'s calculations', 'py', 'twb, calcs = keep_calc_names(twb, dest, iir)', 'calcs = keep_calc_names(twb, dest, iir)[1]'],
+  ['the workbook addresses tables by the team\'s Postgres names', 'py', '"tableau_table": "[%s#csv]" % rel, "file": rel + ".csv"}', '"tableau_table": "[heronwood].[%s]" % rel}'],
+  ['the caption counts held rows as settled', 'app', '`${NF.format(C.length - h)} settled', '`${NF.format(C.length)} settled'],
   ['the theme rows ignored', 'app', `root.style.setProperty('--' + v, val)`, `void v`],
 ];
 

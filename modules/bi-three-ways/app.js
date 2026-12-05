@@ -183,6 +183,9 @@
 
   // ------------------------------------------------------------------ the rows every picture draws
   const C = D.claims;
+  // the files carry the settled rows; held chains ride along to mark their cells partial, so they're counted apart
+  // (BEAST-Claude, Habitat 534: the caption said 789 where the workbook holds 785)
+  const claimCount = () => { const h = C.filter(r => r.held).length; return `${NF.format(C.length - h)} settled claim rows${h ? ` (+${NF.format(h)} held)` : ''}`; };
   const DIM = {payer: r => r.payer_name || r.payer_code, month: r => r.svc_month, bill_kind: r => r.bill_kind, specialty: r => r.specialty, provider: r => r.provider_name, dx: r => r.dx_code};
   const DNAME = {payer: 'Payer', month: 'Service month', bill_kind: 'Care setting', specialty: 'Specialty', provider: 'Provider', dx: 'Diagnosis code'};
   const MNAME = {paid: 'Paid', claims: 'Claims', members: 'Members'};
@@ -282,7 +285,7 @@
     $('#ptitle').textContent = v.title;
     drawViz($('#pstage'), v);
     const fate = t => { const l = level(v, t); return `<span class="chip lv-${l}" style="background:transparent">${esc(DV.TOOLS[t])}: ${l}</span><span>${esc(noteOf(v, t) || '')}</span>`; };
-    $('#pwhy').innerHTML = `<h3>${esc(v.title)}</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${esc({chart: "Studio's chart engine", hybrid: "the hybrids gallery's own code", flow: "the Flows tab's own drawing"}[v.family])}, from ${NF.format(C.length)} claim rows.</div>
+    $('#pwhy').innerHTML = `<h3>${esc(v.title)}</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${esc({chart: "Studio's chart engine", hybrid: "the hybrids gallery's own code", flow: "the Flows tab's own drawing"}[v.family])}, from ${claimCount()}.</div>
       <div class="fate">${fate('tableau')}${fate('powerbi')}</div>
       <button class="btn go3" id="go3">See it leave three ways ▾</button>`;
     $('#go3').onclick = () => { document.getElementById('out').scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'}); if (S.gathered) rail(3, 1); };
@@ -381,7 +384,7 @@
     'Opening these exact files in Tableau Desktop and Power BI Desktop: the sheets with marks and the Power BI visuals beyond bars, lines, tables and cards are new. That run is booked for Sunday on the Windows box',
     'Connecting to a live published data source: today Studio reads the downloaded file. Tableau\'s REST and Metadata APIs come with T6',
     'Placing the frozen picture on a dashboard for you: the workbook holds the native sheet; the image is a download you place'].map(x => `<li>${esc(x)}</li>`).join('');
-  $('#foot').innerHTML = `${esc(D.by)} · ${NF.format(C.length)} invented claim rows (SYNTHETIC) · built from rows: vizzes.csv, sheets.csv, looks.csv`;
+  $('#foot').innerHTML = `${esc(D.by)} · ${claimCount()} (invented, SYNTHETIC) · built from rows: vizzes.csv, sheets.csv, looks.csv`;
 
   pickViz(S.viz, true);
 })();

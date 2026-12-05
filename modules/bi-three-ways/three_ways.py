@@ -150,6 +150,10 @@ def with_rows(ir, db_path):
         cols = [c for c in t["columns"] if not c.get("calc")]
         q = 'SELECT %s FROM "%s"' % (", ".join('"%s"' % (c.get("source_column") or c["name"]).strip("[]") for c in cols), rel)
         t["rows"] = [{c["name"]: v for c, v in zip(cols, r)} for r in con.execute(q)]
+        # the rows travel as packaged CSV files, so the table is addressed as one ([fct_claim#csv], rows in fct_claim.csv),
+        # not by the team's Postgres name ([heronwood].[fct_claim]), which Desktop can't find in a text connection
+        # (BEAST-Claude, Habitat 534 T1)
+        t["source"] = {"kind": "table", "tableau_relation": rel, "tableau_table": "[%s#csv]" % rel, "file": rel + ".csv"}
     con.close()
     return ir
 

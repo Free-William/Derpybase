@@ -1,9 +1,11 @@
 id,label,kind,entity_kind,group_by,columns,filter,sort,extra
 queue,Queue,board,ticket,status,title|priority|assignee|age_h|breach,status != 'Closed',,wip=In progress:6
-tickets,All tickets,table,ticket,,title|priority|status|category|channel|service|assignee|opened|age_h|target|breach,,-age_h,
+tickets,All tickets,table,ticket,,title|priority|status|category|channel|service|site|department|users_affected|assignee|opened|age_h|target|breach,,-age_h,
 breaches,Breaches by priority,bars,ticket,priority,,breach == 'breached',,
 open,Open tickets over time,trend,ticket,,,open != '',,
 load,Open tickets by agent,bars,ticket,assignee,,open != '',,
 cats,Tickets by category,bars,ticket,category,,,,
 services,Services,table,service,,name|tickets|open_now|resolved,,-open_now,
 sla,SLA policy,table,sla,,name|target_hours,,name,
+bysite,Open tickets by site,bars,ticket,site,,open != '',,
+csat,Satisfaction answers by score,bars,ticket,csat,,csat != '',,

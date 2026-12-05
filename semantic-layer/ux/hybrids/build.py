@@ -113,7 +113,7 @@ try {
 def pipe_data():
     """pipeline.json trimmed to the fields the scene forms read (data: 'pipeline'), plus the output half of the hourglass
     exactly as architecture_bridge.py builds it. Same shapes as pipeline.json, so the whole file would work too."""
-    p = json.loads((HERE.parent / 'pipeline.json').read_text())
+    p = json.loads((HERE.parent / 'pipeline.json').read_text(encoding='utf-8'))
     loaded = set(p['intake_batches'])
     arch = None
     try:
@@ -144,14 +144,14 @@ def pipe_data():
 
 def hybrid_data():
     """record/hybrid-data.js as the object it assigns to window.HD (made by record/extract_hybrid.js from studio.html)."""
-    src = (HERE.parent / 'record' / 'hybrid-data.js').read_text()
+    src = (HERE.parent / 'record' / 'hybrid-data.js').read_text(encoding='utf-8')
     return json.loads(src[src.index('window.HD = ') + len('window.HD = '):].rstrip().rstrip(';'))
 
 
 def two_meanings():
     """The five-row sample, the store rows R1 to R14 and the report date, read from starters/two-meanings.md."""
     import re
-    md = (HERE.parents[2] / 'starters' / 'two-meanings.md').read_text()
+    md = (HERE.parents[2] / 'starters' / 'two-meanings.md').read_text(encoding='utf-8')
     csv = md.split('customer,last_order,contract_end\n', 1)[1].split('```', 1)[0].strip().splitlines()
     customers = []
     for i, line in enumerate(csv, 1):
@@ -215,12 +215,12 @@ def worlds_data():
     (starters/README.md's table), the sample the messy-spreadsheet world counts, and the stage-A claim row the last world shows."""
     import csv, io, re
     root = HERE.parents[2]
-    html = (root / 'docs/images/src/modules_visual.html').read_text()
+    html = (root / 'docs/images/src/modules_visual.html').read_text(encoding='utf-8')
     a = html.index('const M=[') + len('const M=')
     worlds, _ = _js_literal(html, a)
     also = re.search(r'Also: ([^<]*?), and <b>invent your own</b>', html).group(1).split(', ')
     index = []
-    for line in (root / 'starters/README.md').read_text().splitlines():
+    for line in (root / 'starters/README.md').read_text(encoding='utf-8').splitlines():
         m = re.match(r'^\| \[(\*\*)?(.+?)(\*\*)?\]\(([\w-]+)\.md\) \| (.*?) \| (.*?) \| (.*?) \|$', line)
         if m:
             index.append({'name': m.group(2), 'file': m.group(4) + '.md', 'for': m.group(5), 'refusal': m.group(6), 'level': m.group(7)})
@@ -228,16 +228,16 @@ def worlds_data():
         stem = WORLD_FILES[w['n']]
         w['slug'] = stem
         w['file'] = 'data/stage-a/inputs/bb_claims_header_2024Q1.csv' if stem == 'healthcare-flagship' else f'starters/{stem}.md'
-    md = (root / 'starters/messy-spreadsheet.md').read_text()
+    md = (root / 'starters/messy-spreadsheet.md').read_text(encoding='utf-8')
     block = md.split('## A sample to start from', 1)[1].split('```')[1].strip().splitlines()
-    claim = next(csv.DictReader(io.StringIO((root / 'data/stage-a/inputs/bb_claims_header_2024Q1.csv').read_text())))
+    claim = next(csv.DictReader(io.StringIO((root / 'data/stage-a/inputs/bb_claims_header_2024Q1.csv').read_text(encoding='utf-8'))))
     keep = ('source_row_id', 'claim_id', 'version_no', 'claim_form', 'bill_kind', 'statement_from', 'total_billed', 'total_paid', 'admit_date')
     return {'worlds': worlds, 'also': also, 'index': index, 'sample_rows': len(block) - 1, 'claim': {k: claim[k] for k in keep}}
 
 
 def explain_data():
     """The reshape and shape boards' rows, as explain_bridge.py wrote them into explain.html (const D = {...})."""
-    t = (HERE.parent / 'explain.html').read_text()
+    t = (HERE.parent / 'explain.html').read_text(encoding='utf-8')
     D, _ = json.JSONDecoder().raw_decode(t, t.index('const D = ') + len('const D = '))
     return {'payers': D['payers'], 'store_rows': D['store_rows'], 'kernel': D['kernel'], 'reshape': D['reshape'], 'shape': D['shape']}
 
@@ -245,14 +245,14 @@ def explain_data():
 def main(out=None):
     out = Path(out) if out else HERE / 'gallery.html'
     entries = sorted((HERE / 'entries').glob('*.js'))
-    order = json.loads((HERE / 'order.json').read_text()) if (HERE / 'order.json').exists() else []
+    order = json.loads((HERE / 'order.json').read_text(encoding='utf-8')) if (HERE / 'order.json').exists() else []
     entries.sort(key=lambda p: (order.index(p.stem) if p.stem in order else len(order), p.stem))
-    rows = (HERE / 'rows.json').read_text()
-    kit = (HERE / 'kit.js').read_text()
+    rows = (HERE / 'rows.json').read_text(encoding='utf-8')
+    kit = (HERE / 'kit.js').read_text(encoding='utf-8')
     safe = lambda t: t.replace('</script', '<\\/script')
-    js = '\n'.join(f'<script>// ---- {p.name}\n' + safe(p.read_text()) + '</script>' for p in entries)
-    bench_js = safe((HERE / 'plan.js').read_text()) + '\n' + safe((HERE / 'studio.js').read_text())
-    tab_css = (HERE / 'tab.css').read_text()
+    js = '\n'.join(f'<script>// ---- {p.name}\n' + safe(p.read_text(encoding='utf-8')) + '</script>' for p in entries)
+    bench_js = safe((HERE / 'plan.js').read_text(encoding='utf-8')) + '\n' + safe((HERE / 'studio.js').read_text(encoding='utf-8'))
+    tab_css = (HERE / 'tab.css').read_text(encoding='utf-8')
     pipe = safe(json.dumps(pipe_data(), separators=(',', ':')))
     hd = safe(json.dumps(hybrid_data(), separators=(',', ':')))
     two = safe(json.dumps(two_meanings(), separators=(',', ':')))
@@ -282,7 +282,7 @@ def main(out=None):
 <script>{bench_js}</script>
 <script>{BOOT}</script>
 </body></html>"""
-    out.write_text(page)
+    out.write_text(page, encoding='utf-8')
     print(f'{len(entries)} entries -> {out}')
 
 

@@ -163,6 +163,18 @@
     memo.set(T, F); return F;
   };
 
+  // ------------------------------------------------------------ the modules picture's six worlds (K.WORLDS, from build.py's worlds_data)
+  S.STATUSES = ['approved', 'proposed', 'held'];
+  S.worldFacts = function (D) {
+    if (memo.has(D)) return memo.get(D);
+    const worlds = D.worlds, rows = worlds.flatMap(w => w.rows.map(r => ({w: w.slug, about: r[0], word: r[1], value: r[2], status: r[3]})));
+    const by = Object.fromEntries(S.STATUSES.map(s => [s, rows.filter(r => r.status === s).length]));
+    const idx = D.index.filter(x => !/^Healthcare flagship|^Invent your own/.test(x.name));
+    const F = {worlds, rows, by, nRows: rows.length, nWorlds: worlds.length, starters: idx.length, also: D.also, sampleRows: D.sample_rows, claim: D.claim,
+      shapes: new Set(worlds.flatMap(w => w.rows.map(r => r.length))).size};
+    memo.set(D, F); return F;
+  };
+
   // ------------------------------------------------------------ small drawing helpers
   const esc = K => K.esc;
   S.text = (K, x, y, s, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${o.a || 'start'}" style="font-size:${o.px || 12}px;font-weight:${o.w || 600};fill:${o.c || 'var(--ink2)'};stroke:none${o.op != null ? ';opacity:' + o.op : ''}">${K.esc(s)}</text>`;

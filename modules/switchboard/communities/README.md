@@ -10,9 +10,10 @@ Each of the five communities and the Green has a roster of agents that suit its 
 | `rows/workflow.csv` | Each community's craft step by step, with the check each step must pass and the case it must refuse |
 | `rows/self.csv` | The parts of each Self that lean into its specialty: rubric, house memory, the bar |
 | `rows/companions.csv` | Non-LLM companions. A companion that has a module *is* that module, carried in its Self |
+| `rows/custom-models.csv` | Small models of our own where off-the-shelf ones fall short: gap, cheapest method, data and provenance, the bar to beat, how each explains itself |
 | `rows/portfolio.csv` | Skye's portfolio. The first six pieces are the crests on the board, waiting for their critics |
 | `communities.py` | `check`, `space`, `batch`, `page` |
-| `test_communities.py`, `mutate.py` | 37 tests; 26 deliberate breaks, all caught |
+| `test_communities.py`, `mutate.py` | 38 tests; 28 deliberate breaks, all caught |
 
 ## Who works where
 
@@ -43,6 +44,29 @@ The art plan follows how illustrators work: brief, thumbnails, critique, refine,
 **The bar** (in `self.csv`): in blind pairs judged by people outside the team, a finished Skye piece beats a frontier model's single shot from the same brief at least half the time.
 
 The first six pieces are the crests on the board. A cloud Claude drew them by hand in SVG, which covers only the finish step. Pinny won't sign them until two critics on BEAST have scored them. That refusal is the system working as intended.
+
+## Our own small models, where off-the-shelf ones fall short
+
+Where a community's off-the-shelf models can't be customised enough, we train small models of our own (`rows/custom-models.csv`). Every one is the cheapest fix that could work: a LoRA, a fine-tuned embedding model, a small scoring head, or no training at all.
+
+| Community | Gap | Cheapest fix | Starts when |
+|---|---|---|---|
+| Skye | Open painters don't know our house style or the homes' characters | A style and character LoRA on Lindy, trained only on Skye's signed ship-lane pieces and the reference sheets | 20 pieces are signed |
+| Skye | The critics score the rubric, not taste | A small preference head on image embeddings, fitted on outsiders' blind picks | The first bake-off |
+| Ember | General embeddings mix up our words (pack, Self, holding) | A contrastive fine-tune of Keepsake on question-to-note pairs | Keepsake is installed |
+| Wick | Checkers don't know the row contract | A LoRA on Cobble, trained on claims from our stores with planted errors of kinds we've recorded | Now |
+| Rivet | General coders write breaks the tests already catch | A LoRA on Tinker, trained on every mutate.py break and whether it survived | Now |
+| Bramble | Reasoners are overconfident | No new model: a calibration curve fitted to the Almanac's resolved forecasts | 20 forecasts have resolved |
+| Chorus | One voice reads every home | No training: blend Hollis's existing voices, one per home | Hollis is installed |
+
+**How each one keeps the community able to explain itself.** Rule C12 refuses a custom model unless it states:
+- its **data**, and where every example comes from (**provenance** rows: source row, licence, who made it);
+- the **bar** it must beat on a held-out set (the community's own bar, against its base model);
+- **how it explains its outputs**: it signs what it touched, cites the row or rule it used, and writes a score beside a person's or critic's score, never in place of it.
+
+The base model stays installed, so a custom model that slips can be switched off without losing the step.
+
+Training compute goes through Green Derpy's gate for a new model (`modules/green/rows/gate.csv`, M1 to M8): a recorded gap, process fixes tried first, the smallest model that could work, an energy cap, a clean site and payback. M8 is our human's sign-off. Odd experiments, such as a community trained on a differently curated dataset, go in as forks with `--fork-of` and an outcome of `kept` or `data`, so a failed idea is still recorded.
 
 ## The fork: a companion is a module carried in a Self
 

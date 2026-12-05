@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bastion GRC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f8;color:#1d2533}
+header{background:#1f2f4a;color:#fff;padding:10px 18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;letter-spacing:.5px}
+header label{font-size:12px;opacity:.9}
+header select,header input{margin-left:4px}
+nav{background:#2b4166;display:flex;gap:2px;padding:0 12px}
+nav button{background:none;border:0;color:#cfd9ea;padding:10px 14px;cursor:pointer;font-size:14px}
+nav button.on{background:#f3f5f8;color:#1f2f4a;font-weight:600}
+main{padding:18px;max-width:1300px}
+.banner{background:#fff3cd;border:1px solid #e6c65c;padding:8px 12px;margin-bottom:12px;border-radius:4px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid #e1e6ee;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#e9eef6;font-size:12px;text-transform:uppercase;color:#4a5872}
+tr.click{cursor:pointer} tr.click:hover{background:#f5f8fd}
+.card{background:#fff;border:1px solid #dbe1ea;border-radius:6px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kpi{font-size:28px;font-weight:700}
+.prov{font-size:11px;color:#66738a}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#e1e6ee;margin-left:4px}
+.b-warn{background:#ffe1b3;color:#7a4500}.b-bad{background:#f8c9c9;color:#8a1010}.b-ok{background:#cdeccd;color:#195c19}
+.signed{background:#fff6e0;border-left:3px solid #e0a020;padding:4px 8px;margin-top:4px;font-size:12px}
+button.act{background:#2b5fb4;color:#fff;border:0;border-radius:4px;padding:5px 10px;cursor:pointer}
+button.act:disabled{background:#9aa7bd;cursor:not-allowed}
+button.sec{background:#fff;border:1px solid #9aa7bd;border-radius:4px;padding:4px 9px;cursor:pointer}
+textarea{width:100%;font-family:monospace;font-size:12px}
+.heat td{width:56px;height:44px;text-align:center;font-weight:700;border:1px solid #fff}
+.muted{color:#66738a}
+h2{margin:4px 0 12px;font-size:18px} h3{margin:0 0 8px;font-size:15px}
+.msg{padding:6px 10px;margin:8px 0;background:#e3f0ff;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bastion GRC</h1>
+  <label>Acting as
+    <select id="user"></select>
+  </label>
+  <label>View as of
+    <input type="datetime-local" id="asof" step="60">
+  </label>
+  <button class="sec" id="live">Back to live</button>
+  <span id="mode" class="badge"></span>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+'use strict';
+// ---------------------------------------------------------------------------
+// Schema: declared lists for every enumerated field
+// ---------------------------------------------------------------------------
+const SCALE = ['1','2','3','4','5'];
+const SCHEMA = {
+  risk: { label:'Risks', one:'Risk', prefix:'RSK', fields:{
+    title:{label:'Title'}, category:{label:'Category', list:['Operational','Strategic','Financial','Compliance','Technology','Third-Party']},
+    status:{label:'Status', list:['Identified','Assessed','Treating','Accepted','Closed']},
+    likelihood:{label:'Likelihood', list:SCALE}, impact:{label:'Impact', list:SCALE},
+    owner:{label:'Owner'}, treatment:{label:'Treatment plan'}, assessment:{label:'Assessment', list:['Assessed','Needs re-assessment']} } },
+  control: { label:'Controls', one:'Control', prefix:'CTL', fields:{
+    title:{label:'Title'}, code:{label:'Framework code', list:['ISO27001-A.5.15','ISO27001-A.5.16','ISO27001-A.5.18','ISO27001-A.8.2','ISO27001-A.8.8','ISO27001-A.8.13','ISO27001-A.8.16','ISO27001-A.8.32','SOX-ITGC-01','SOX-ITGC-04','SOX-FIN-04','SOX-FIN-07','NIST-PR.AC-1','NIST-DE.CM-7','PCI-DSS-8.3','GDPR-ART5-1E']},
+    type:{label:'Type', list:['Preventive','Detective','Corrective']},
+    frequency:{label:'Frequency', list:['Continuous','Daily','Weekly','Monthly','Quarterly','Semi-annual','Annual']},
+    status:{label:'Lifecycle status', list:['Draft','Active','Retired']}, audit_scope:{label:'In audit scope this year', list:['In scope','Out of scope'], optional:true},
+    effectiveness:{label:'Effectiveness', list:['Effective','Partially Effective','Ineffective','Not Tested']},
+    last_tested:{label:'Last tested', date:true, long:true}, bu:{label:'Business unit', list:['US','EU','Other'], optional:true},
+    owner:{label:'Owner'} } },
+  finding: { label:'Findings', one:'Finding', prefix:'FND', fields:{
+    title:{label:'Title'}, severity:{label:'Severity', list:['Low','Medium','High','Critical']},
+    status:{label:'Status', list:['Open','Remediating','Validated','Closed']},
+    control:{label:'Related control'}, due:{label:'Due date', date:true}, owner:{label:'Owner'} } },
+  test: { label:'Control tests', one:'Test', prefix:'TST', fields:{
+    control:{label:'Control'}, result:{label:'Result', list:['Effective','Ineffective']}, date:{label:'Test date', date:true},
+    tester:{label:'Tester'}, finding:{label:'Finding description'},
+    status:{label:'Review status', list:['Final','Pending review','Returned to tester']}, reviewer:{label:'Reviewed by'}, reviewed_on:{label:'Reviewed on', date:true}, reviewer_comment:{label:'Reviewer comment'} } },
+  policy: { label:'Policies', one:'Policy', prefix:'POL', fields:{
+    title:{label:'Title'}, owner:{label:'Policy owner'}, classification:{label:'Classification', list:['Standard','Critical']} } },
+  exception: { label:'Policy exceptions', one:'Exception', prefix:'EXC', fields:{
+    title:{label:'Exception'}, policy:{label:'Policy'}, justification:{label:'Business justification'}, compensating:{label:'Compensating controls'},
+    expiry:{label:'Expiry date', date:true}, requester:{label:'Requester'}, renews:{label:'Renews'},
+    asset:{label:'Asset'}, board_approval:{label:'Board approval by'}, board_approved_on:{label:'Board approval date', date:true},
+    board_minutes:{label:'Board minutes reference'}, conditions:{label:'Conditions'},
+    stage:{label:'Approval stage', list:['Awaiting policy owner','Awaiting CISO','Approved','Rejected']}, decision_note:{label:'Decision note'} } },
+  issue: { label:'Issues', one:'Issue', prefix:'ISS', fields:{
+    title:{label:'Title'}, status:{label:'Status', list:['Open','Closed','Closed – Asset Decommissioned']}, control:{label:'Control'}, test:{label:'Raised from test'},
+    validation:{label:'Validation test', list:['None','Passed','Failed']}, evidence:{label:'Decommission evidence'}, closure_approved_by:{label:'Closure approved by'}, closed_on:{label:'Closed on', date:true},
+    committee_decision:{label:'Committee review', list:['Not reviewed','Accepted','Reopened']}, committee_comment:{label:'Committee comment'},
+    owner:{label:'Assigned to'}, due:{label:'Due date', date:true}, review:{label:'Compliance review', list:['None','For compliance review']} } }
+};
+const PEOPLE = ['Priya Nandakumar (Risk Manager)','Tomasz Weller (Control Owner)','Ama Oduya (Compliance Lead)','Lucas Ferreira-Holm (Internal Audit)','Sofia Lindahl (CISO)'];
+
+function validate(entity, field, value){
+  const sch = SCHEMA[entity];
+  if(!sch) return 'Unknown record type "'+entity+'"';
+  const def = sch.fields[field];
+  if(!def) return 'Unknown field "'+field+'" for '+sch.one;
+  if(typeof value!=='string') return 'Value is not text';
+  if(def.list && !def.list.includes(value)) return '"'+value+'" is not in the declared list for '+def.label+' ('+def.list.join(', ')+')';
+  if(def.date && value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '"'+value+'" is not a date (YYYY-MM-DD)';
+  if(field==='title' && !value.trim()) return 'Title cannot be empty';
+  return null;
+}
+const sameSrc=(a,b)=>a&&b&&a.kind===b.kind&&a.name===b.name;
+
+// ---------------------------------------------------------------------------
+// Event log (append-only) and fold. Every value is derived from the log, so
+// the app can be replayed to any earlier moment.
+// ---------------------------------------------------------------------------
+const KEY='bastion-grc-log-v1';
+let LOG = [];
+function load(){ try{ LOG = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ LOG=[]; } if(!LOG.length){ LOG=seed(); save(); } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(LOG)); }
+function nextAt(){ const last = LOG.length?LOG[LOG.length-1].at:0; return Math.max(Date.now(), last+1); }
+function append(ev){ ev.id='E'+(LOG.length+1); ev.at = ev.at||nextAt(); LOG.push(ev); save(); return ev; }
+
+function fold(events, until){
+  const S={rec:{risk:{},control:{},finding:{},test:{},issue:{},policy:{},exception:{}}, conflicts:[], quarantine:[], signoffs:{}, results:{}, libloads:[], reminders:{}, normalized:{}};
+  for(const e of events){ if(until!=null && e.at>until) break; applyEv(S,e); }
+  return S;
+}
+function applyEv(S,e){
+  if(e.type==='assert') return applyAssert(S,e);
+  if(e.type==='libload'){ S.libloads.push(e); return; }
+  if(e.type==='reminder'){ S.reminders[e.entity+'|'+e.rec]=e; return; }
+  if(e.type==='resolve'){
+    const c=S.conflicts.find(x=>x.id===e.cid); if(!c||c.status!=='open'){ S.results[e.id]='ignored'; return; }
+    const ch=c.cands[e.pick]; if(!ch){ S.results[e.id]='ignored'; return; }
+    const r=S.rec[c.entity][c.rec]; const prev=r.f[c.field];
+    r.f[c.field]={value:ch.value, src:ch.src, at:ch.at, ev:e.id, resolvedBy:e.src, resolvedAt:e.at, hist:(prev?[...(prev.hist||[]),strip(prev)]:[])};
+    c.status='resolved'; c.resolvedBy=e.src; c.resolvedAt=e.at; c.chosen=e.pick; S.results[e.id]='resolved';
+    return;
+  }
+  if(e.type==='qfix'||e.type==='qdismiss'){
+    const q=S.quarantine.find(x=>x.id===e.qid); if(!q||q.status!=='held'){ S.results[e.id]='ignored'; return; }
+    if(e.type==='qdismiss'){ q.status='dismissed'; q.closedBy=e.src; q.closedAt=e.at; S.results[e.id]='dismissed'; return; }
+    const reason=validate(q.ev.entity,q.ev.field,e.value);
+    if(reason){ S.results[e.id]='invalid'; return; }
+    q.status='corrected'; q.closedBy=e.src; q.closedAt=e.at; q.fixed=e.value;
+    const cur=S.rec[q.ev.entity][q.ev.rec]&&S.rec[q.ev.entity][q.ev.rec].f[q.ev.field];
+    applyAssert(S,{id:e.id,type:'assert',entity:q.ev.entity,rec:q.ev.rec,field:q.ev.field,value:e.value,src:e.src,at:e.at,base:cur?cur.ev:null,note:'Corrected held value "'+q.ev.value+'" from '+q.ev.src.name});
+    return;
+  }
+  if(e.type==='signoff'){
+    const r=S.rec[e.entity][e.rec]; if(!r) return;
+    const snap={}; for(const f in r.f) snap[f]={value:r.f[f].value, src:r.f[f].src, at:r.f[f].at};
+    (S.signoffs[e.entity+'|'+e.rec] ||= []).push({by:e.src, at:e.at, note:e.note||'', snap});
+    S.results[e.id]='signed';
+  }
+}
+function strip(v){ return {value:v.value, src:v.src, at:v.at, ev:v.ev, resolvedBy:v.resolvedBy}; }
+// Control status used to mean two things. Old values map to the lifecycle; "Inactive" is split by who set it:
+// internal audit -> Active and out of scope; compliance -> Retired; anyone else -> held for a person.
+const LEGACY_STATUS={Design:'Draft', Operating:'Active', Deficient:'Active'};
+function applyAssert(S,e){
+  if(e.entity==='control'&&e.field==='status'&&typeof e.value==='string'){
+    const v0=e.value.trim();
+    if(LEGACY_STATUS[v0]){ S.normalized[e.id]=LEGACY_STATUS[v0]; e={...e, value:LEGACY_STATUS[v0]}; }
+    else if(v0==='Inactive'&&!e.migrated){
+      if(/internal audit/i.test(e.src.name)){ S.normalized[e.id]='Active'; applyAssert(S,{...e,value:'Active',migrated:true}); applyAssert(S,{...e,field:'audit_scope',value:'Out of scope',migrated:true}); return; }
+      if(/compliance/i.test(e.src.name)){ S.normalized[e.id]='Retired'; applyAssert(S,{...e,value:'Retired',migrated:true}); return; }
+    }
+  }
+  const v = typeof e.value==='string'? e.value.trim() : e.value;
+  const reason=validate(e.entity,e.field,v);
+  if(reason){ S.quarantine.push({id:'Q-'+e.id, ev:e, reason, status:'held', at:e.at}); S.results[e.id]='held'; return; }
+  const r = (S.rec[e.entity][e.rec] ||= {id:e.rec, f:{}});
+  const key=e.entity+'|'+e.rec+'|'+e.field;
+  const cand={value:v, src:e.src, at:e.at, ev:e.id, note:e.note};
+  const open=S.conflicts.find(c=>c.status==='open'&&c.key===key);
+  if(open){
+    const same=open.cands.find(c=>c.value===v);
+    if(same) (same.also ||= []).push({src:e.src,at:e.at}); else open.cands.push(cand);
+    S.results[e.id]='conflict'; return;
+  }
+  const cur=r.f[e.field];
+  if(!cur){ r.f[e.field]={...cand, hist:[]}; S.results[e.id]='stored'; return; }
+  if(cur.value===v){ (cur.also ||= []).push({src:e.src,at:e.at}); S.results[e.id]='corroborated'; return; }
+  // A person who edited while looking at the current value is making a deliberate change.
+  const deliberate = e.src.kind==='person' && e.base===cur.ev;
+  // A non-person source may update a value it supplied itself.
+  const ownUpdate = e.src.kind!=='person' && sameSrc(cur.src,e.src) && !cur.resolvedBy;
+  if(deliberate||ownUpdate){ r.f[e.field]={...cand, hist:[...(cur.hist||[]),strip(cur)]}; S.results[e.id]='stored'; return; }
+  S.conflicts.push({id:'C-'+e.id, key, entity:e.entity, rec:e.rec, field:e.field, status:'open', openedAt:e.at,
+    cands:[{value:cur.value, src:cur.src, at:cur.at, ev:cur.ev, current:true}, cand]});
+  S.results[e.id]='conflict';
+}
+
+// ---------------------------------------------------------------------------
+// Seed data (invented). Goes through the same validation as everything else.
+// ---------------------------------------------------------------------------
+function seed(){
+  const now=Date.now(), D=86400000, out=[];
+  let t=now-40*D;
+  const P=(n)=>({kind:'person',name:PEOPLE[n]});
+  const IMP={kind:'import',name:'Seed: 2026 risk workshop register'};
+  const HR={kind:'import',name:'Seed: Org directory feed'};
+  const BOT={kind:'automation',name:'ControlMonitor nightly job'};
+  const add=(src,entity,rec,obj,step=60000)=>{ for(const f in obj){ out.push({type:'assert',entity,rec,field:f,value:obj[f],src,at:t}); t+=step; } };
+  add(IMP,'risk','RSK-001',{title:'Payment gateway outage during peak trading',category:'Technology',status:'Assessed',likelihood:'3',impact:'5',owner:'Henrik Solberg',treatment:'Active-active failover across two regions'});
+  add(IMP,'risk','RSK-002',{title:'Supplier data breach at outsourced payroll provider',category:'Third-Party',status:'Treating',likelihood:'2',impact:'4',owner:'Mireille Achterberg',treatment:'Annual SOC 2 review and contract DPA'});
+  add(IMP,'risk','RSK-003',{title:'Late regulatory filing for quarterly capital return',category:'Compliance',status:'Identified',likelihood:'2',impact:'5',owner:'Dario Velasquez-Kim',treatment:'Filing calendar with two-person check'});
+  add(IMP,'risk','RSK-004',{title:'Privileged access misuse in core ledger',category:'Operational',status:'Treating',likelihood:'3',impact:'4',owner:'Henrik Solberg',treatment:'Quarterly access recertification'});
+  add(IMP,'risk','RSK-005',{title:'FX exposure on unhedged supplier contracts',category:'Financial',status:'Accepted',likelihood:'4',impact:'2',owner:'Oluwaseun Brandt',treatment:'Accepted within appetite through Q2'});
+  add(IMP,'risk','RSK-006',{title:'Ransomware on warehouse scanning devices',category:'Cyber',status:'Pending review',likelihood:'3',impact:'4',owner:'Henrik Solberg',treatment:'Device hardening baseline'}); // two values outside declared lists
+  t+=D;
+  add(P(1),'control','CTL-001',{title:'Quarterly privileged access recertification',code:'SOX-ITGC-01',type:'Detective',frequency:'Quarterly',status:'Operating',effectiveness:'Effective',owner:'Tomasz Weller'});
+  add(P(1),'control','CTL-002',{title:'Backups encrypted and restore-tested',code:'ISO27001-A.8.13',type:'Corrective',frequency:'Monthly',status:'Operating',effectiveness:'Partially Effective',owner:'Tomasz Weller'});
+  add(BOT,'control','CTL-003',{title:'SIEM alerting on admin logins',code:'NIST-DE.CM-7',type:'Detective',frequency:'Continuous',status:'Operating',effectiveness:'Effective',owner:'Grete Lindqvist'});
+  add(P(1),'control','CTL-004',{title:'MFA for remote administrative access',code:'PCI-DSS-8.3',type:'Preventive',frequency:'Continuous',status:'Operating',effectiveness:'Effective',owner:'Grete Lindqvist'});
+  add(P(1),'control','CTL-005',{title:'Vendor security due diligence',code:'ISO27001-A.5.99',type:'Preventive',frequency:'Annual',status:'Design',effectiveness:'Not Tested',owner:'Mireille Achterberg'}); // bad code
+  t+=D;
+  add(P(3),'finding','FND-001',{title:'Two leavers retained ledger admin rights for 30+ days',severity:'High',status:'Remediating',control:'CTL-001',due:'2026-12-20',owner:'Tomasz Weller'});
+  add(P(3),'finding','FND-002',{title:'Restore test not evidenced for August',severity:'Medium',status:'Open',control:'CTL-002',due:'2026-12-31',owner:'Tomasz Weller'});
+  add(P(3),'finding','FND-003',{title:'Payroll provider SOC 2 report expired',severity:'Low',status:'Closed',control:'CTL-005',due:'2026-11-01',owner:'Mireille Achterberg'});
+  t+=2*D;
+  // A second source disagrees about an owner: held as a conflict.
+  out.push({type:'assert',entity:'risk',rec:'RSK-004',field:'owner',value:'Grete Lindqvist',src:HR,at:t}); t+=D;
+  // Sign-off by compliance lead on RSK-001, later the import updates it.
+  out.push({type:'signoff',entity:'risk',rec:'RSK-001',src:P(2),note:'Q4 risk committee approval',at:t}); t+=5*D;
+  out.push({type:'assert',entity:'risk',rec:'RSK-001',field:'likelihood',value:'4',src:IMP,at:t}); t+=D;
+  out.push({type:'assert',entity:'control',rec:'CTL-003',field:'effectiveness',value:'Partially Effective',src:BOT,at:t});
+  return out.map((e,i)=>({...e,id:'E'+(i+1)}));
+}
+
+// ---------------------------------------------------------------------------
+// Commands
+// ---------------------------------------------------------------------------
+const me=()=>({kind:'person',name:document.getElementById('user').value});
+function cmdEdit(entity,rec,field,value,base){
+  if(entity==='issue'&&field==='status'&&value!=='Open'&&!allowIssueStatus) return 'closure-refused';
+  if(base===undefined){ const S=fold(LOG); const cur=S.rec[entity][rec]&&S.rec[entity][rec].f[field]; base=cur?cur.ev:null; }
+  const prev=(fold(LOG).rec[entity][rec]||{f:{}}).f[field];
+  const ev=append({type:'assert',entity,rec,field,value,src:me(),base});
+  // A returned test goes back into review when the tester changes its result.
+  if(entity==='test'&&field==='result'&&prev&&prev.value!==value){
+    const T=fold(LOG); const t=T.rec.test[rec];
+    if(t&&t.f.status&&t.f.status.value==='Returned to tester') cmdEdit('test',rec,'status','Pending review');
+  }
+  // A person saving a new likelihood or impact confirms the assessment.
+  if(entity==='risk'&&(field==='likelihood'||field==='impact')&&ev.src.kind==='person'){
+    const S=fold(LOG); const a=S.rec.risk[rec]&&S.rec.risk[rec].f.assessment;
+    if(a&&a.value==='Needs re-assessment') cmdEdit('risk',rec,'assessment','Assessed');
+  }
+  // An Ineffective test corrected to Effective keeps its issues, flagged for compliance.
+  if(entity==='test'&&field==='result'&&prev&&prev.value==='Ineffective'&&value==='Effective'){
+    const S=fold(LOG);
+    for(const iid in S.rec.issue){ const i=S.rec.issue[iid]; if(i.f.test&&i.f.test.value===rec&&!(i.f.review&&i.f.review.value==='For compliance review')) cmdEdit('issue',iid,'review','For compliance review'); }
+  }
+  return fold(LOG).results[ev.id];
+}
+const addDays=(iso,n)=>{ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const todayISO=()=>{ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+// Overdue = open and due before today (due today is not overdue).
+// Control state as of the end of a chosen day. State (owner, status, open issues) comes from the log
+// as it stood at that time. The last test is the latest test dated on or before that day.
+function reportRows(dateISO){
+  const until=new Date(dateISO+'T23:59:59.999').getTime();
+  const S=fold(LOG, until), F=fold(LOG);
+  return Object.values(S.rec.control).sort((a,b)=>a.id.localeCompare(b.id)).map(c=>{
+    const v=k=>((c.f[k])||{}).value||'';
+    const tests=Object.values(F.rec.test).filter(t=>t.f.control&&t.f.control.value===c.id&&t.f.date&&t.f.date.value<=dateISO&&t.f.result&&isFinal(t))
+      .sort((a,b)=>(a.f.date.value+a.id).localeCompare(b.f.date.value+b.id));
+    const last=tests[tests.length-1];
+    const open=Object.values(S.rec.issue).filter(i=>i.f.control&&i.f.control.value===c.id&&(i.f.status||{}).value==='Open').map(i=>i.id);
+    return {id:c.id, title:v('title'), owner:v('owner'), status:v('status'), frequency:v('frequency'),
+      lastTest: last? last.f.result.value+' ('+last.f.date.value+', '+last.id+')' : '', openIssues: open.join(' ')};
+  });
+}
+const REPORT_COLS=[['id','Control'],['title','Title'],['owner','Owner'],['status','Status'],['frequency','Frequency'],['lastTest','Last test on or before date'],['openIssues','Open issues']];
+function reportView(){
+  const d=reportDate||todayISO(), rows=reportRows(d);
+  return '<h2>Control state as of '+esc(d)+'</h2><p><label>As of <input type="date" id="rep-date" value="'+esc(d)+'"></label> <button class="act" id="rep-export">Export CSV</button> <span class="muted">Generated '+fmt(Date.now())+'</span></p>'+
+    '<table id="report"><tr>'+REPORT_COLS.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+REPORT_COLS.map(c=>'<td>'+esc(r[c[0]])+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+function exportReportCSV(){
+  const d=reportDate||todayISO(), rows=reportRows(d);
+  const lines=[['As of',d].map(x=>'"'+x+'"').join(','), REPORT_COLS.map(c=>c[1]).join(',')].concat(rows.map(r=>REPORT_COLS.map(c=>'"'+String(r[c[0]]).replace(/"/g,'""')+'"').join(',')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/csv'})); a.download='control-state-'+d+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+// Every accepted change to a control, in order: field, old value, new value, who, when. The log is append-only.
+function controlHistory(id){
+  const S=fold(LOG), out=[], cur={};
+  LOG.forEach(e=>{
+    if(e.type==='assert'&&e.entity==='control'&&e.rec===id&&S.results[e.id]==='stored'){
+      const shown=S.normalized[e.id]!==undefined?(e.value+' (stored as '+S.normalized[e.id]+')'):e.value;
+      out.push({field:e.field, old:cur[e.field]==null?'':cur[e.field], value:shown, user:e.src.name, at:e.at}); cur[e.field]=S.normalized[e.id]!==undefined?S.normalized[e.id]:e.value;
+    }
+    if(e.type==='resolve'&&S.results[e.id]==='resolved'){
+      const c=S.conflicts.find(x=>x.id===e.cid); if(c&&c.entity==='control'&&c.rec===id){
+        const v=c.cands[e.pick].value; out.push({field:c.field, old:cur[c.field]==null?'':cur[c.field], value:v, user:e.src.name, at:e.at}); cur[c.field]=v; }
+    }
+  });
+  return out;
+}
+function overdueIssues(S){ const t=todayISO(); return Object.values(S.rec.issue).filter(i=>{ const st=(i.f.status||{}).value, due=(i.f.due||{}).value; return st==='Open' && due && due<t; }); }
+const personName=label=>label.replace(/\s*\(.*\)$/,'');
+let issueFilter='all', riskFilter='all', excFilter='all', reportDate=null, ctlStatusF='all', ctlScopeF='all';
+// An Ineffective test raises an issue against its control, assigned to the control owner, due 30 days after the test.
+function autoIssue(testId,obj){
+  if(obj.result!=='Ineffective') return null;
+  const S=fold(LOG); const ctl=S.rec.control[obj.control]; const owner=ctl&&ctl.f.owner?ctl.f.owner.value:'';
+  const date=obj.date||todayISO();
+  return cmdCreate('issue',{title:'Ineffective test '+testId+(obj.finding?': '+obj.finding:''), status:'Open', control:obj.control||'', test:testId, owner, due:addDays(date,30), review:'None'});
+}
+function cmdRenew(oldId,expiry){
+  const S=fold(LOG); const ex=S.rec.exception[oldId]; if(!ex) return {error:'Exception not found.'};
+  return cmdCreate('exception',{title:val(S,'exception',oldId,'title'), policy:val(S,'exception',oldId,'policy'), justification:val(S,'exception',oldId,'justification'), compensating:val(S,'exception',oldId,'compensating'), expiry, renews:oldId});
+}
+// SOX controls owned by the US business unit need an independent reviewer before a test counts as final.
+const REVIEWERS=['Ama Oduya (Compliance Lead)'];
+const needsReview=(ctl)=>!!ctl&&/^SOX/.test((ctl.f.code||{}).value||'')&&(ctl.f.bu||{}).value==='US';
+const isFinal=t=>!t.f.status||t.f.status.value==='Final';
+function cmdReview(tid,action,comment){
+  const S=fold(LOG); const t=S.rec.test[tid]; if(!t) return 'Test not found.';
+  if(((t.f.status||{}).value)!=='Pending review') return 'This test is not waiting for review.';
+  const who=me().name, ctl=S.rec.control[t.f.control.value];
+  if(personName(who)===personName((t.f.tester||{}).value||'')) return 'The tester cannot review their own test.';
+  if(ctl&&ctl.f.owner&&personName(who)===personName(ctl.f.owner.value)) return 'The control owner cannot review this test.';
+  if(!REVIEWERS.includes(who)) return 'Only a user with the reviewer role can sign off this test.';
+  if(action==='reject'){
+    if(!comment||!comment.trim()) return 'A comment is required to return a test.';
+    cmdEdit('test',tid,'reviewer_comment',comment.trim()); cmdEdit('test',tid,'status','Returned to tester'); return 'Returned to the tester with your comment.';
+  }
+  cmdEdit('test',tid,'reviewer',who); cmdEdit('test',tid,'reviewed_on',todayISO()); cmdEdit('test',tid,'status','Final');
+  return 'Signed off by '+who+'.';
+}
+// Issues closed as "Asset Decommissioned" need evidence and the compliance lead's approval, and go to the committee.
+const DECOM='Closed – Asset Decommissioned', COMPLIANCE_LEAD='Ama Oduya (Compliance Lead)';
+const COMMITTEE=['Priya Nandakumar (Risk Manager)','Lucas Ferreira-Holm (Internal Audit)'];
+let allowIssueStatus=false; // only the closure commands may move an issue out of Open
+function setIssueStatus(id,st){ allowIssueStatus=true; try{ return cmdEdit('issue',id,'status',st); } finally { allowIssueStatus=false; } }
+function cmdCloseIssue(id,status,evidence,validation){
+  const S=fold(LOG); const iss=S.rec.issue[id]; if(!iss) return 'Issue not found.';
+  if((iss.f.status||{}).value!=='Open') return 'Only an open issue can be closed.';
+  const who=me().name;
+  if(status==='Closed'){
+    if(validation!=='Passed') return 'Normal closure needs a passed validation test.';
+    cmdEdit('issue',id,'validation',validation); setIssueStatus(id,'Closed'); return 'Closed.';
+  }
+  if(status!==DECOM) return 'Unknown closure type.';
+  if(!evidence||!evidence.trim()) return 'Decommission evidence must be attached before closing as Asset Decommissioned.';
+  if(personName(who)!==personName(COMPLIANCE_LEAD)) return 'The compliance lead must approve this closure.';
+  cmdEdit('issue',id,'evidence',evidence.trim()); cmdEdit('issue',id,'closure_approved_by',who); cmdEdit('issue',id,'closed_on',todayISO());
+  cmdEdit('issue',id,'committee_decision','Not reviewed'); setIssueStatus(id,DECOM);
+  return 'Closed as Asset Decommissioned; listed for the committee review.';
+}
+function cmdCommittee(id,decision,comment){
+  const S=fold(LOG); const iss=S.rec.issue[id]; if(!iss) return 'Issue not found.';
+  if(!COMMITTEE.includes(me().name)) return 'Only a committee member can review this closure.';
+  if((iss.f.status||{}).value!==DECOM) return 'Only a decommissioned closure needs committee review.';
+  if(((iss.f.committee_decision||{}).value||'Not reviewed')!=='Not reviewed') return 'This closure has already been reviewed.';
+  if(decision==='Accepted'){ cmdEdit('issue',id,'committee_decision','Accepted'); if(comment&&comment.trim()) cmdEdit('issue',id,'committee_comment',comment.trim()); return 'Accepted.'; }
+  if(!comment||!comment.trim()) return 'A comment is required to reopen an issue.';
+  cmdEdit('issue',id,'committee_comment',comment.trim()); cmdEdit('issue',id,'committee_decision','Reopened'); setIssueStatus(id,'Open');
+  return 'Reopened; the issue is Open again with the committee comment in its history.';
+}
+const addMonths=(iso,n)=>{ const d=new Date(iso+'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10); };
+// Exception rules: justification and compensating controls required; expiry in the future and at most 12 months out.
+// From the regulator's effective date, exceptions are capped at 6 months (12 before it).
+const EXC_EFFECTIVE='2026-07-01';
+const excMaxMonths=t=>t>=EXC_EFFECTIVE?6:12;
+// The one board-approved extension: the legacy mainframe against the Critical "Encryption at rest" policy,
+// until 31 May 2028, with the Board Risk Committee approval, its date, minutes and conditions recorded.
+const EXT_EXPIRY='2028-05-31', EXT_ASSET='Legacy mainframe';
+function isExtendedOk(obj,S){
+  const pol=S.rec.policy[obj.policy]; if(!pol) return false;
+  return obj.asset===EXT_ASSET && /^encryption at rest$/i.test(pol.f.title?pol.f.title.value:'') && pol.f.classification&&pol.f.classification.value==='Critical'
+    && obj.board_approval==='Board Risk Committee' && obj.board_approved_on && obj.board_minutes&&obj.board_minutes.trim() && obj.conditions&&obj.conditions.trim()
+    && obj.expiry<=EXT_EXPIRY;
+}
+function excCheck(obj){
+  const S=fold(LOG);
+  if(!obj.justification||!obj.justification.trim()) return 'A business justification is required.';
+  if(!obj.compensating||!obj.compensating.trim()) return 'Compensating controls are required.';
+  if(!obj.expiry) return 'An expiry date is required.';
+  const t=todayISO();
+  if(obj.expiry<=t) return 'The expiry date must be in the future.';
+  if(obj.expiry>addMonths(t,excMaxMonths(t))&&!isExtendedOk(obj,S)) return 'The expiry date can be at most '+excMaxMonths(t)+' months away. Only the board-approved mainframe extension may go longer.';
+  if(!S.rec.policy[obj.policy]) return 'Policy "'+obj.policy+'" does not exist.';
+  return null;
+}
+const isExtended=(S,id)=>!!((S.rec.exception[id].f.board_approval||{}).value);
+// Quarterly compensating-control checks, counted from the board approval date until expiry.
+function extChecks(S,id){
+  const ex=S.rec.exception[id]; const from=(ex.f.board_approved_on||{}).value, to=(ex.f.expiry||{}).value; if(!from||!to) return [];
+  const out=[]; for(let k=1;k<=40;k++){ const d=addMonths(from,3*k); if(d>to) break; out.push(d); } return out;
+}
+function excStage(S,id){ const ex=S.rec.exception[id]; const st=(ex.f.stage||{}).value||''; if(st==='Approved'&&ex.f.expiry&&ex.f.expiry.value<todayISO()) return 'Expired'; return st; }
+// Two steps: the policy owner, then the CISO. A rejection at either step ends it.
+function cmdExcAction(id,action,note){
+  const S=fold(LOG); const ex=S.rec.exception[id]; if(!ex) return 'Exception not found.';
+  const stage=ex.f.stage.value; const pol=S.rec.policy[ex.f.policy.value]; const who=me().name;
+  const step=stage==='Awaiting policy owner'?'owner':stage==='Awaiting CISO'?'ciso':null;
+  if(!step) return 'This exception is not waiting for an approval.';
+  if(step==='owner'&&(!pol||personName(pol.f.owner.value)!==personName(who))) return 'Only the policy owner can decide this step.';
+  if(step==='ciso'&&!/\(CISO\)$/.test(who)) return 'Only the CISO can decide this step.';
+  if(action==='reject'){
+    if(!note||!note.trim()) return 'A reason is required to reject.';
+    cmdEdit('exception',id,'decision_note',note.trim()); cmdEdit('exception',id,'stage','Rejected'); return 'Rejected.';
+  }
+  cmdEdit('exception',id,'stage',step==='owner'?'Awaiting CISO':'Approved');
+  return step==='owner'?'Approved by the policy owner; now awaiting the CISO.':'Approved.';
+}
+// Reminder job: approved exceptions expiring within 30 days get one reminder to the requester and policy owner.
+function runReminders(){
+  const S=fold(LOG); const t=todayISO();
+  for(const id in S.rec.exception){
+    if(excStage(S,id)!=='Approved'||S.reminders['exception|'+id]) continue;
+    const ex=S.rec.exception[id]; const days=(Date.parse(ex.f.expiry.value)-Date.parse(t))/86400000;
+    if(days>=0&&days<=30) append({type:'reminder', entity:'exception', rec:id, src:{kind:'automation',name:'Exception expiry reminder job'}});
+  }
+}
+function cmdCreate(entity,obj){
+  if(entity==='issue'&&obj.status&&obj.status!=='Open') return {error:'A new issue starts Open. Use Close on the issue to close it.'};
+  if(entity==='test'){ const ctl=fold(LOG).rec.control[obj.control]; obj={...obj, status:needsReview(ctl)?'Pending review':'Final'}; }
+  if(entity==='exception'){
+    const why=excCheck(obj); if(why) return {error:why};
+    const pol=fold(LOG).rec.policy[obj.policy]; const critical=!!(pol&&pol.f.classification&&pol.f.classification.value==='Critical');
+    // Critical policies go straight to the CISO; nobody else can approve them.
+    obj={...obj, stage:critical?'Awaiting CISO':'Awaiting policy owner', requester:me().name};
+  }
+  if(entity==='risk'&&(!obj.likelihood||!obj.impact)) return {error:'Likelihood and impact are both required (1-5).'};
+  const S=fold(LOG); const ids=Object.keys(S.rec[entity]).concat(S.quarantine.filter(q=>q.ev.entity===entity).map(q=>q.ev.rec));
+  let n=1; const p=SCHEMA[entity].prefix; while(ids.includes(p+'-'+String(n).padStart(3,'0'))) n++;
+  const id=p+'-'+String(n).padStart(3,'0'); const at=nextAt(); const res=[];
+  let k=0; for(const f in obj){ if(obj[f]!=='') res.push(append({type:'assert',entity,rec:id,field:f,value:obj[f],src:me(),base:null,at:at+(k++)})); }
+  if(entity==='test') autoIssue(id,obj);
+  return id;
+}
+function parseCSV(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=ch; }
+    else if(ch==='"') q=true; else if(ch===','){row.push(cell);cell='';}
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=ch; }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+function cmdImport(entity,source,text){
+  const rows=parseCSV(text); if(rows.length<2) return {error:'Need a header row and at least one data row'};
+  const hdr=rows[0].map(h=>h.trim()); const idc=hdr.indexOf('id'); if(idc<0) return {error:'Header must include an "id" column'};
+  const src={kind:'import',name:source||'Unnamed import'}; const ids=[]; const at=nextAt(); let k=0;
+  for(const r of rows.slice(1)){ const id=(r[idc]||'').trim(); if(!id) continue;
+    hdr.forEach((h,i)=>{ if(i===idc) return; ids.push(append({type:'assert',entity,rec:id,field:h,value:(r[i]||'').trim(),src,at:at+(k++)}).id); }); }
+  const R=fold(LOG).results; const tally={};
+  ids.forEach(id=>tally[R[id]]=(tally[R[id]]||0)+1); return tally;
+}
+// 5x5 score: likelihood x impact. Bands: Low 1-4, Medium 5-9, High 10-16, Critical 20-25.
+const bandOf=n=>n>=20?'Critical':n>=10?'High':n>=5?'Medium':'Low';
+function riskScore(S,id){ const L=+val(S,'risk',id,'likelihood'), I=+val(S,'risk',id,'impact'); if(!L||!I) return null; return L*I; }
+function riskBand(S,id){ const n=riskScore(S,id); return n==null?'':bandOf(n); }
+// Control library load (compliance spreadsheet). Rows that fail a check are
+// not loaded at all; the rest go through the normal per-field pipeline, so
+// disagreements with existing values become conflicts for a person.
+const LIB_COLS=['control_id','control_name','framework_ref','owner_email','frequency','control_type','status','last_tested'];
+const LIB_FREQ=['Daily','Weekly','Monthly','Quarterly','Semi-annual','Annual']; // Continuous is not a library frequency
+const LIB_STATUS={active:'Active', draft:'Draft', retired:'Retired'};
+const canonIn=(list,v)=>list.find(x=>x.toLowerCase()===String(v).trim().toLowerCase());
+function normDate(s){
+  s=(s||'').trim(); if(!s) return '';
+  let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s), y, mo, d;
+  if(m){ y=+m[1]; mo=+m[2]; d=+m[3]; }
+  else if((m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))){ d=+m[1]; mo=+m[2]; y=+m[3]; }
+  else return null;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d) return null;
+  return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function libRow(r,hdr){
+  const g=k=>{ const i=hdr.indexOf(k); return i<0?'':(r[i]||'').trim(); };
+  const rec=g('control_id'); if(!rec) return {rec:'', reason:'control_id is blank'};
+  const why=[];
+  if(!g('control_name')) why.push('control_name is blank');
+  if(!g('owner_email')) why.push('owner_email is blank');
+  const fw=g('framework_ref'); if(!SCHEMA.control.fields.code.list.includes(fw)) why.push('framework reference "'+fw+'" is not set up in the tool');
+  const fq=canonIn(LIB_FREQ,g('frequency')); if(!fq) why.push('frequency "'+g('frequency')+'" is not a library frequency ('+LIB_FREQ.join(', ')+')');
+  const ty=canonIn(SCHEMA.control.fields.type.list,g('control_type')); if(!ty) why.push('control_type "'+g('control_type')+'" is not recognised');
+  const st=LIB_STATUS[g('status').toLowerCase()]; if(!st) why.push('status "'+g('status')+'" is not Active, Draft or Retired');
+  const lt=normDate(g('last_tested')); if(lt===null) why.push('last_tested "'+g('last_tested')+'" is not a date (use YYYY-MM-DD or DD/MM/YYYY)');
+  if(why.length) return {rec, reason:why.join('; ')};
+  const vals={title:g('control_name'), code:fw, owner:g('owner_email'), frequency:fq, type:ty, status:st};
+  if(lt) vals.last_tested=lt;
+  return {rec, vals};
+}
+function cmdLoadLibrary(source, text){
+  const rows=parseCSV(text); if(rows.length<2) return {error:'Need a header row and at least one data row'};
+  const hdr=rows[0].map(h=>h.trim()); const miss=LIB_COLS.filter(c=>!hdr.includes(c));
+  if(miss.length) return {error:'Missing columns: '+miss.join(', ')};
+  const src={kind:'import',name:source||'Unnamed library load'}; const at=nextAt(); let k=0;
+  const rejected=[], asserted=[]; let loaded=0;
+  rows.slice(1).forEach((r,idx)=>{
+    const row=libRow(r,hdr);
+    if(row.reason){ rejected.push({line:idx+2, rec:row.rec||'(no id)', reason:row.reason}); return; }
+    loaded++;
+    for(const f in row.vals) asserted.push({rec:row.rec, f, value:row.vals[f], id:append({type:'assert',entity:'control',rec:row.rec,field:f,value:row.vals[f],src,at:at+(k++)}).id});
+  });
+  // Conflicts this load opened or added to, with the value each side holds.
+  const S=fold(LOG); const conflicts=[], seen=new Set(), tally={};
+  asserted.forEach(a=>{
+    const res=S.results[a.id]; tally[res]=(tally[res]||0)+1;
+    if(res!=='conflict') return;
+    const key='control|'+a.rec+'|'+a.f;
+    if(seen.has(key)) return; seen.add(key);
+    const c=S.conflicts.find(x=>x.status==='open'&&x.key===key); if(!c) return;
+    conflicts.push({rec:a.rec, field:a.f, current:c.cands.find(x=>x.current).value, incoming:a.value});
+  });
+  append({type:'libload', source:src.name, src, loaded, rejected, conflicts});
+  return {loaded, rejected, conflicts, tally};
+}
+function cmdAutomation(){
+  const src={kind:'automation',name:'ControlMonitor nightly job'}; const at=nextAt();
+  const ids=[ append({type:'assert',entity:'control',rec:'CTL-004',field:'effectiveness',value:'Ineffective',src,at}).id,
+              append({type:'assert',entity:'control',rec:'CTL-003',field:'status',value:'Active',src,at:at+1}).id ];
+  return ids.map(i=>fold(LOG).results[i]);
+}
+function cmdResolve(cid,pick){ return fold(LOG).results[append({type:'resolve',cid,pick,src:me()}).id]; }
+function cmdQfix(qid,value){ return fold(LOG).results[append({type:'qfix',qid,value,src:me()}).id]; }
+function cmdQdismiss(qid){ return fold(LOG).results[append({type:'qdismiss',qid,src:me()}).id]; }
+function cmdSignoff(entity,rec,note){ return fold(LOG).results[append({type:'signoff',entity,rec,note,src:me()}).id]; }
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{ const d=new Date(t), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+const srcTxt=s=>esc(s.kind)+': '+esc(s.name);
+let view={tab:'dashboard', entity:null, rec:null}, asOf=null, flash='';
+const TABS=[['dashboard','Dashboard'],['risk','Risks'],['control','Controls'],['finding','Findings'],['policy','Policies'],['exception','Exceptions'],['test','Tests'],['issue','Issues'],['report','Audit report'],['review','Review queue'],['import','Import'],['audit','Audit trail']];
+
+function provHtml(fv){
+  let h='<div class="prov" data-prov>from '+srcTxt(fv.src)+' &middot; learned '+fmt(fv.at);
+  if(fv.resolvedBy) h+=' &middot; chosen in conflict review by '+esc(fv.resolvedBy.name)+' '+fmt(fv.resolvedAt);
+  if(fv.note) h+=' &middot; '+esc(fv.note);
+  if(fv.also&&fv.also.length) h+=' &middot; confirmed by '+fv.also.map(a=>srcTxt(a.src)).join(', ');
+  return h+'</div>';
+}
+function lastSign(S,entity,rec){ const a=S.signoffs[entity+'|'+rec]; return a&&a[a.length-1]; }
+function driftFields(S,entity,rec){
+  const so=lastSign(S,entity,rec); if(!so) return [];
+  const r=S.rec[entity][rec]; const out=[];
+  const fs=new Set([...Object.keys(so.snap),...Object.keys(r.f)]);
+  fs.forEach(f=>{ const a=so.snap[f], b=r.f[f]; if((a&&a.value)!==(b&&b.value)) out.push(f); });
+  return out;
+}
+function render(){
+  const S=fold(LOG, asOf);
+  const openC=S.conflicts.filter(c=>c.status==='open').length, held=S.quarantine.filter(q=>q.status==='held').length;
+  document.getElementById('nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" class="'+(view.tab===k?'on':'')+'">'+l+(k==='review'?' <span class="badge b-warn" id="qcount">'+(openC+held)+'</span>':'')+'</button>').join('');
+  document.getElementById('mode').textContent= asOf==null?'LIVE':'HISTORICAL VIEW — read only';
+  document.getElementById('mode').className='badge '+(asOf==null?'b-ok':'b-warn');
+  let h='';
+  if(asOf!=null) h+='<div class="banner" id="asof-banner">Showing the register as it was known at <b>'+fmt(asOf)+'</b>. Editing is disabled.</div>';
+  if(flash){ h+='<div class="msg" id="flash">'+esc(flash)+'</div>'; flash=''; }
+  const ro=asOf!=null;
+  if(view.tab==='dashboard') h+=dash(S,openC,held);
+  else if(SCHEMA[view.tab]) h+= view.rec? detail(S,view.tab,view.rec,ro) : list(S,view.tab,ro);
+  else if(view.tab==='review') h+=review(S,ro);
+  else if(view.tab==='import') h+=importView(S,ro);
+  else if(view.tab==='audit') h+=audit();
+  else if(view.tab==='report') h+=reportView();
+  document.getElementById('main').innerHTML=h;
+}
+function val(S,e,r,f){ const x=S.rec[e][r]&&S.rec[e][r].f[f]; return x?x.value:''; }
+function dash(S,openC,held){
+  const risks=Object.values(S.rec.risk); const grid={};
+  risks.forEach(r=>{ if(r.f.status&&r.f.status.value==='Closed') return; const k=(r.f.likelihood||{}).value+'|'+(r.f.impact||{}).value; grid[k]=(grid[k]||0)+1; });
+  let heat='<table class="heat" style="width:auto"><tr><th>L \\ I</th>'+SCALE.map(i=>'<th>'+i+'</th>').join('')+'</tr>';
+  for(let l=5;l>=1;l--){ heat+='<tr><th>'+l+'</th>'; for(let i=1;i<=5;i++){ const s=l*i, c=s>=15?'#e57373':s>=8?'#ffb74d':'#aed581'; heat+='<td style="background:'+c+'" data-cell="'+l+'-'+i+'">'+(grid[l+'|'+i]||'')+'</td>'; } heat+='</tr>'; }
+  heat+='</table>';
+  const sev={}; Object.values(S.rec.finding).forEach(f=>{ if((f.f.status||{}).value!=='Closed'){ const s=(f.f.severity||{}).value||'?'; sev[s]=(sev[s]||0)+1; } });
+  const ctl={}; Object.values(S.rec.control).forEach(c=>{ const s=(c.f.effectiveness||{}).value||'?'; ctl[s]=(ctl[s]||0)+1; });
+  const drift=[]; for(const e in SCHEMA) for(const id in S.rec[e]) if(driftFields(S,e,id).length) drift.push(e+':'+id);
+  const mine=personName(document.getElementById('user').value), odAll=overdueIssues(S), odMine=odAll.filter(i=>(i.f.owner||{}).value===mine);
+  const panel='<div class="card" id="my-overdue"><h3>My Overdue Issues</h3><div class="kpi" id="kpi-my-overdue">'+odMine.length+'</div>'+(odMine.length?'<div class="muted">'+odMine.map(i=>esc(i.id)+' due '+esc(i.f.due.value)).join(', ')+'</div>':'')+'</div>';
+  return '<h2>Dashboard</h2><div class="grid">'+panel+
+   '<div class="card"><h3>Open risks</h3><div class="kpi" id="kpi-risks">'+risks.filter(r=>(r.f.status||{}).value!=='Closed').length+'</div></div>'+
+   '<div class="card"><h3>Conflicts awaiting a person</h3><div class="kpi" id="kpi-conflicts">'+openC+'</div></div>'+
+   '<div class="card"><h3>Values held (invalid)</h3><div class="kpi" id="kpi-held">'+held+'</div></div>'+
+   '<div class="card"><h3>Changed since sign-off</h3><div class="kpi" id="kpi-drift">'+drift.length+'</div><div class="muted">'+esc(drift.join(', '))+'</div></div>'+
+   '</div><div class="grid"><div class="card"><h3>Inherent risk heat map</h3>'+heat+'</div>'+
+   '<div class="card"><h3>Open findings by severity</h3>'+SCHEMA.finding.fields.severity.list.map(s=>'<div>'+s+': <b>'+(sev[s]||0)+'</b></div>').join('')+
+   '<h3 style="margin-top:12px">Controls by effectiveness</h3>'+SCHEMA.control.fields.effectiveness.list.map(s=>'<div>'+s+': <b>'+(ctl[s]||0)+'</b></div>').join('')+'</div></div>';
+}
+function list(S,entity,ro){
+  const sch=SCHEMA[entity]; const cols=Object.keys(sch.fields).filter(f=>f!=='treatment');
+  const conf=new Set(S.conflicts.filter(c=>c.status==='open'&&c.entity===entity).map(c=>c.rec));
+  const heldR=new Set(S.quarantine.filter(q=>q.status==='held'&&q.ev.entity===entity).map(q=>q.ev.rec));
+  let h='<h2>'+sch.label+'</h2>';
+  if(entity==='control'&&!ro) h+='<p><button class="act" id="run-bot">Run ControlMonitor automation now</button></p>';
+  if(entity==='control'){ h+='<p><label>Lifecycle <select id="ctl-status-filter">'+['all','Draft','Active','Retired'].map(k=>'<option value="'+k+'"'+(ctlStatusF===k?' selected':'')+'>'+(k==='all'?'All':k)+'</option>').join('')+'</select></label> <label>Audit scope <select id="ctl-scope-filter">'+['all','In scope','Out of scope'].map(k=>'<option value="'+k+'"'+(ctlScopeF===k?' selected':'')+'>'+(k==='all'?'All':k)+'</option>').join('')+'</select></label></p>'; }
+  if(entity==='exception'){ h+='<p><label>Show <select id="exc-filter">'+[['all','All exceptions'],['active','Active (approved, not expired)'],['awaiting','Awaiting approval'],['expired','Expired'],['extended','Extended / overridden']].map(([k,l])=>'<option value="'+k+'"'+(excFilter===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></p>'; }
+  if(entity==='risk'){ h+='<p><label>Show <select id="risk-filter">'+[['all','All risks'],['Critical','Band: Critical'],['High','Band: High'],['Medium','Band: Medium'],['Low','Band: Low'],['reassess','Needs re-assessment']].map(([k,l])=>'<option value="'+k+'"'+(riskFilter===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label></p>'; }
+  if(entity==='issue'){ const mine=personName(document.getElementById('user').value); h+='<p><label>Show <select id="iss-filter"><option value="all"'+(issueFilter==='all'?' selected':'')+'>All issues</option><option value="overdue"'+(issueFilter==='overdue'?' selected':'')+'>Overdue open issues</option><option value="mine"'+(issueFilter==='mine'?' selected':'')+'>My overdue issues ('+esc(mine)+')</option><option value="committee"'+(issueFilter==='committee'?' selected':'')+'>Decommissioned closures for committee review</option></select></label></p>'; }
+  h+='<table id="list-'+entity+'"><tr><th>ID</th>'+cols.map(f=>'<th>'+sch.fields[f].label+'</th>').join('')+(entity==='risk'?'<th>Score</th><th>Band</th>':'')+'<th>Flags</th></tr>';
+  let rows=Object.values(S.rec[entity]).sort((a,b)=>a.id.localeCompare(b.id));
+  if(entity==='risk'&&riskFilter!=='all'){ rows=rows.filter(r=>riskFilter==='reassess'?((r.f.assessment||{}).value==='Needs re-assessment'):riskBand(S,r.id)===riskFilter); }
+  if(entity==='control'){ rows=rows.filter(r=>(ctlStatusF==='all'||(r.f.status||{}).value===ctlStatusF)&&(ctlScopeF==='all'||(r.f.audit_scope||{}).value===ctlScopeF)); }
+  if(entity==='exception'){ rows=rows.filter(r=>{ const st=excStage(S,r.id); return excFilter==='all'||(excFilter==='active'&&st==='Approved')||(excFilter==='awaiting'&&/^Awaiting/.test(st))||(excFilter==='expired'&&st==='Expired')||(excFilter==='extended'&&isExtended(S,r.id)); }); }
+  if(entity==='issue'&&issueFilter==='committee'){ rows=rows.filter(r=>(r.f.status||{}).value===DECOM&&((r.f.committee_decision||{}).value||'Not reviewed')==='Not reviewed'); }
+  else if(entity==='issue'&&issueFilter!=='all'){ const od=new Set(overdueIssues(S).map(i=>i.id)); const mine=personName(document.getElementById('user').value); rows=rows.filter(r=>od.has(r.id)&&(issueFilter==='overdue'||((r.f.owner||{}).value===mine))); }
+  rows.forEach(r=>{
+    const flags=[]; if(entity==='exception'&&isExtended(S,r.id)) flags.push('<span class="badge b-bad" data-extended>EXTENDED</span>'); if(conf.has(r.id)) flags.push('<span class="badge b-warn">conflict</span>');
+    if(heldR.has(r.id)) flags.push('<span class="badge b-bad">held value</span>');
+    if(lastSign(S,entity,r.id)) flags.push(driftFields(S,entity,r.id).length?'<span class="badge b-warn">changed since sign-off</span>':'<span class="badge b-ok">signed off</span>');
+    const sc=entity==='risk'?riskScore(S,r.id):null;
+    h+='<tr class="click" data-open="'+esc(r.id)+'"><td>'+esc(r.id)+'</td>'+cols.map(f=>'<td>'+esc(entity==='exception'&&f==='stage'?excStage(S,r.id):sch.fields[f].long?longDate(val(S,entity,r.id,f)):val(S,entity,r.id,f))+'</td>').join('')+(entity==='risk'?'<td>'+(sc==null?'':sc)+'</td><td>'+esc(riskBand(S,r.id))+'</td>':'')+'<td>'+flags.join('')+'</td></tr>';
+  });
+  h+='</table>';
+  if(!ro){
+    h+='<div class="card" style="margin-top:14px"><h3>New '+sch.one.toLowerCase()+'</h3><form id="create" data-entity="'+entity+'">'+
+     Object.keys(sch.fields).map(f=>{ const d=sch.fields[f]; return '<label style="display:inline-block;margin:4px 10px 4px 0">'+d.label+'<br>'+(d.list?'<select name="'+f+'">'+(entity==='risk'&&(f==='likelihood'||f==='impact')?'<option value="">choose 1-5</option>':d.optional?'<option value="">(not set)</option>':'')+d.list.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>':'<input name="'+f+'" '+(d.date?'type="date"':'')+'>')+'</label>'; }).join('')+
+     '<br><button class="act" type="submit">Create</button></form></div>';
+  }
+  return h;
+}
+function detail(S,entity,id,ro){
+  const sch=SCHEMA[entity]; const r=S.rec[entity][id];
+  let h='<p><button class="sec" data-back>&larr; '+sch.label+'</button></p>';
+  if(!r) return h+'<p>'+esc(id)+' did not exist at this moment.</p>';
+  const so=lastSign(S,entity,id); const drift=driftFields(S,entity,id);
+  h+='<h2 id="detail-title">'+esc(id)+' &mdash; '+esc(val(S,entity,id,'title'))+'</h2>';
+  if(so) h+='<div class="card"><b>Signed off</b> by '+esc(so.by.name)+' on '+fmt(so.at)+(so.note?' &mdash; '+esc(so.note):'')+(drift.length?' <span class="badge b-warn" id="drift-badge">'+drift.length+' field(s) changed since sign-off</span>':' <span class="badge b-ok">unchanged since sign-off</span>')+'</div>';
+  if(entity==='risk'){ const sc=riskScore(S,id); h+='<p>Score: <b>'+(sc==null?'not assessed':sc)+'</b> &middot; Band: <b>'+esc(riskBand(S,id)||'n/a')+'</b> <span class="muted">(likelihood x impact, 5x5)</span></p>'; }
+  h+='<table id="detail"><tr><th style="width:180px">Field</th><th>Value and provenance</th>'+(ro?'':'<th style="width:260px">Change</th>')+'</tr>';
+  for(const f in sch.fields){
+    const d=sch.fields[f], fv=r.f[f];
+    const c=S.conflicts.find(x=>x.status==='open'&&x.entity===entity&&x.rec===id&&x.field===f);
+    const q=S.quarantine.filter(x=>x.status==='held'&&x.ev.entity===entity&&x.ev.rec===id&&x.ev.field===f);
+    h+='<tr data-field="'+f+'"><td>'+d.label+'</td><td><span class="v">'+(fv?esc(d.long?longDate(fv.value):fv.value):'<i class="muted">no accepted value</i>')+'</span>'+(fv?provHtml(fv):'');
+    if(c) h+='<div class="signed">Conflict awaiting review: '+c.cands.map(x=>'"'+esc(x.value)+'" ('+esc(x.src.name)+')').join(' vs ')+'</div>';
+    q.forEach(x=>{ h+='<div class="signed" style="border-color:#c33">Held value "'+esc(x.ev.value)+'" from '+esc(x.ev.src.name)+': '+esc(x.reason)+'</div>'; });
+    if(so && drift.includes(f)){ const sv=so.snap[f]; h+='<div class="signed" data-drift>Signed-off value: <b>'+(sv?esc(sv.value):'(none)')+'</b>'+(sv?' (from '+esc(sv.src.name)+')':'')+' &rarr; current: <b>'+(fv?esc(fv.value):'(none)')+'</b></div>'; }
+    if(fv&&fv.hist&&fv.hist.length) h+='<details class="prov"><summary>'+fv.hist.length+' earlier value(s)</summary>'+fv.hist.map(x=>'<div>"'+esc(x.value)+'" from '+srcTxt(x.src)+' learned '+fmt(x.at)+'</div>').join('')+'</details>';
+    h+='</td>';
+    if(!ro) h+='<td><form class="edit" data-field="'+f+'" data-base="'+(fv?fv.ev:'')+'">'+(d.list?'<select name="v">'+d.list.map(o=>'<option'+(fv&&fv.value===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input name="v" '+(d.date?'type="date"':'')+' value="'+(fv?esc(fv.value):'')+'">')+' <button class="sec">Save</button></form></td>';
+    h+='</tr>';
+  }
+  h+='</table>';
+  if(entity==='control'){
+    const fin=Object.values(S.rec.test).filter(t=>t.f.control&&t.f.control.value===id&&isFinal(t)&&t.f.date&&t.f.result).sort((a,b)=>(a.f.date.value+a.id).localeCompare(b.f.date.value+b.id));
+    h+='<p>Latest final test result: <b id="latest-result">'+(fin.length?esc(fin[fin.length-1].f.result.value):'none')+'</b> <span class="muted">(pending and returned tests do not count)</span></p>';
+    const hist=controlHistory(id);
+    h+='<div class="card" style="margin-top:14px"><h3>Change history (append-only)</h3>'+(hist.length?'<table id="ctl-history"><tr><th>Field</th><th>Old value</th><th>New value</th><th>Changed by</th><th>When</th></tr>'+hist.map(x=>'<tr><td>'+esc(x.field)+'</td><td>'+esc(x.old)+'</td><td>'+esc(x.value)+'</td><td>'+esc(x.user)+'</td><td>'+fmt(x.at)+'</td></tr>').join('')+'</table>':'<p class="muted">No changes recorded.</p>')+'</div>';
+    const tests=Object.values(S.rec.test).filter(t=>t.f.control&&t.f.control.value===id).sort((a,b)=>a.id.localeCompare(b.id));
+    const iss=Object.values(S.rec.issue).filter(i=>i.f.control&&i.f.control.value===id).sort((a,b)=>a.id.localeCompare(b.id));
+    h+='<div class="card" style="margin-top:14px"><h3>Test history</h3>'+(tests.length?'<table><tr><th>Test</th><th>Date</th><th>Result</th><th>Tester</th><th>Finding</th><th>Issues raised</th></tr>'+tests.map(t=>{
+      const raised=iss.filter(i=>i.f.test&&i.f.test.value===t.id).map(i=>esc(i.id)+' ('+esc((i.f.status||{}).value)+(i.f.review&&i.f.review.value!=='None'?', '+esc(i.f.review.value.toLowerCase()):'')+', assigned to '+esc((i.f.owner||{}).value)+', due '+esc((i.f.due||{}).value)+')').join('<br>');
+      const v=k=>esc(((t.f[k])||{}).value||'');
+      return '<tr><td>'+esc(t.id)+'</td><td>'+v('date')+'</td><td>'+v('result')+'</td><td>'+v('tester')+'</td><td>'+v('finding')+'</td><td>'+(raised||'<span class="muted">none</span>')+'</td></tr>'; }).join('')+'</table>':'<p class="muted">No tests recorded.</p>')+'</div>';
+  }
+  if(entity==='issue'&&!ro){
+    const st=(r.f.status||{}).value;
+    if(st==='Open') h+='<div class="card"><h3>Close issue</h3><select id="close-status"><option>Closed</option><option>'+esc(DECOM)+'</option></select> <label>Validation test <select id="close-validation"><option>None</option><option>Passed</option><option>Failed</option></select></label> <input id="close-evidence" placeholder="Decommission evidence reference" style="width:30%"> <button class="act" id="iss-close">Close issue</button><p class="muted">Normal closure needs a passed validation test. Asset Decommissioned needs evidence and the compliance lead.</p></div>';
+    if(st===DECOM&&((r.f.committee_decision||{}).value||'Not reviewed')==='Not reviewed') h+='<div class="card"><h3>Committee review</h3><input id="com-comment" placeholder="Comment (required to reopen)" style="width:50%"> <button class="act" id="com-accept">Accept</button> <button class="sec" id="com-reopen">Reopen</button></div>';
+  }
+  if(entity==='test'&&((r.f.status||{}).value==='Pending review')&&!ro){
+    h+='<div class="card"><b>Pending review</b> &middot; a reviewer must sign off before this test counts as final.<div style="margin-top:8px"><input id="rev-comment" placeholder="Comment (required to return)" style="width:50%"> <button class="act" id="rev-approve">Sign off</button> <button class="sec" id="rev-reject">Return to tester</button></div></div>';
+  }
+  if(entity==='exception'&&isExtended(S,id)){
+    const f=k=>esc((r.f[k]||{}).value||'');
+    h+='<div class="card" style="border-color:#c33"><b>EXTENDED EXCEPTION</b> &middot; approved by '+f('board_approval')+' on '+f('board_approved_on')+' &middot; minutes '+f('board_minutes')+'<br>Conditions: '+f('conditions')+'<h3 style="margin-top:8px">Scheduled tasks</h3>'+
+      (extChecks(S,id).length?'<ul>'+extChecks(S,id).map(d=>'<li>Quarterly compensating-control check due '+esc(d)+'</li>').join('')+'</ul>':'<p class="muted">None.</p>')+'</div>';
+  }
+  if(entity==='exception'){
+    const st=excStage(S,id), rem=S.reminders['exception|'+id];
+    h+='<div class="card"><b>Status: '+esc(st)+'</b>'+(rem?' &middot; <span id="reminder-note">reminder sent '+fmt(rem.at)+' to the requester ('+esc(r.f.requester?r.f.requester.value:'')+') and the policy owner</span>':'')+
+      ((st==='Approved'||st==='Expired')&&!ro?'<div style="margin-top:8px">Renew (new expiry, up to the current cap): <input type="date" id="renew-date"> <button class="sec" id="exc-renew">Renew</button></div>':'')+
+      (st==='Awaiting policy owner'||st==='Awaiting CISO'?(ro?'':'<div style="margin-top:8px"><input id="exc-note" placeholder="Reason (required to reject)" style="width:50%"> <button class="act" id="exc-approve">Approve</button> <button class="sec" id="exc-reject">Reject</button></div>'):'')+'</div>';
+  }
+  if(!ro) h+='<div class="card" style="margin-top:14px"><h3>Sign off / approve</h3><input id="so-note" placeholder="Approval note" style="width:60%"> <button class="act" id="signoff">Sign off current values</button></div>';
+  if(entity==='policy'){ const ex=Object.values(S.rec.exception).filter(x=>x.f.policy&&x.f.policy.value===id); h+='<div class="card"><h3>Exceptions against this policy</h3>'+(ex.length?ex.map(x=>'<div>'+esc(x.id)+' &middot; '+esc(excStage(S,x.id))+' &middot; until '+esc((x.f.expiry||{}).value)+(isExtended(S,x.id)?' <span class="badge b-bad">EXTENDED</span>':'')+'</div>').join(''):'<p class="muted">None.</p>')+'</div>'; }
+  const hist=S.signoffs[entity+'|'+id]||[];
+  if(hist.length) h+='<div class="card"><h3>Sign-off history</h3>'+hist.map(s=>'<div>'+fmt(s.at)+' &mdash; '+esc(s.by.name)+(s.note?': '+esc(s.note):'')+'</div>').join('')+'</div>';
+  return h;
+}
+function review(S,ro){
+  const open=S.conflicts.filter(c=>c.status==='open'), held=S.quarantine.filter(q=>q.status==='held');
+  let h='<h2>Review queue</h2><div class="card"><h3>Conflicting values ('+open.length+')</h3><p class="muted">Two sources disagree. The current value stays in place until a person chooses.</p>';
+  if(!open.length) h+='<p class="muted">None.</p>';
+  open.forEach(c=>{
+    h+='<div class="card" data-conflict="'+c.id+'"><b>'+esc(c.rec)+'</b> &middot; '+esc(SCHEMA[c.entity].fields[c.field].label)+' <span class="muted">opened '+fmt(c.openedAt)+'</span><table>';
+    c.cands.forEach((x,i)=>{ h+='<tr><td><b>'+esc(x.value)+'</b>'+(x.current?' <span class="badge">current</span>':'')+'</td><td class="prov">'+srcTxt(x.src)+' &middot; learned '+fmt(x.at)+(x.also?' &middot; also '+x.also.map(a=>esc(a.src.name)).join(', '):'')+'</td><td>'+(ro?'':'<button class="act" data-resolve="'+c.id+'" data-pick="'+i+'">Accept this</button>')+'</td></tr>'; });
+    h+='</table></div>';
+  });
+  h+='</div><div class="card"><h3>Held values ('+held.length+')</h3><p class="muted">Values outside a declared list are never stored. Correct them to an allowed value or dismiss them.</p>';
+  if(!held.length) h+='<p class="muted">None.</p>';
+  held.forEach(q=>{ const d=SCHEMA[q.ev.entity]&&SCHEMA[q.ev.entity].fields[q.ev.field];
+    h+='<div class="card" data-held="'+q.id+'"><b>'+esc(q.ev.rec)+'</b> &middot; '+esc(q.ev.field)+' = "'+esc(q.ev.value)+'"<div class="prov">from '+srcTxt(q.ev.src)+' &middot; learned '+fmt(q.ev.at)+'</div><div style="color:#8a1010" class="reason">'+esc(q.reason)+'</div>';
+    if(!ro){ h+='<form class="qfix" data-q="'+q.id+'">'+(d&&d.list?'<select name="v">'+d.list.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>':'<input name="v">')+' <button class="act">Correct and accept</button> <button type="button" class="sec" data-dismiss="'+q.id+'">Dismiss</button></form>'; }
+    h+='</div>'; });
+  return h+'</div>';
+}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const longDate=s=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m?(+m[3])+' '+MONTHS[+m[2]-1]+' '+m[1]:s; };
+function libSummary(S){
+  const L=S.libloads[S.libloads.length-1]; if(!L) return '';
+  let h='<h3>Last control library load: '+esc(L.source)+' &middot; '+fmt(L.at)+'</h3><div>Loaded rows: <b>'+L.loaded+'</b> &middot; rejected rows: <b>'+L.rejected.length+'</b> &middot; conflicts for a person: <b>'+L.conflicts.length+'</b></div>';
+  if(L.rejected.length) h+='<h4>Rejected rows (not loaded)</h4><table><tr><th>Line</th><th>Control</th><th>Reason</th></tr>'+L.rejected.map(r=>'<tr><td>'+r.line+'</td><td>'+esc(r.rec)+'</td><td>'+esc(r.reason)+'</td></tr>').join('')+'</table>';
+  if(L.conflicts.length) h+='<h4>Conflicts (current value kept; decide in Review queue)</h4><table><tr><th>Control</th><th>Field</th><th>Current</th><th>Loaded</th></tr>'+L.conflicts.map(c=>'<tr><td>'+esc(c.rec)+'</td><td>'+esc(SCHEMA.control.fields[c.field].label)+'</td><td>'+esc(c.current)+'</td><td>'+esc(c.incoming)+'</td></tr>').join('')+'</table>';
+  return h;
+}
+function importView(S,ro){
+  if(ro) return '<p>Imports are disabled in historical view.</p>';
+  const lib='<div class="card"><h3>Control library (compliance spreadsheet)</h3><p class="muted">Columns: control_id, control_name, framework_ref, owner_email, frequency, control_type, status, last_tested. A row that fails a check is not loaded and is listed with its reason. Loading the same file again creates no duplicates.</p>'+
+   '<label>Source name <input id="lib-src" value="Library: compliance team spreadsheet" size="40"></label><br><br>'+
+   '<textarea id="lib-text" rows="6">control_id,control_name,framework_ref,owner_email,frequency,control_type,status,last_tested</textarea><br>'+
+   '<button class="act" id="lib-go">Load control library</button><div id="lib-result">'+libSummary(S)+'</div></div>';
+  return '<h2>Import</h2>'+lib+'<div class="card"><p class="muted">CSV with a header row; one column must be <code>id</code>. Every value is validated and checked for conflicts before it is stored.</p>'+
+   '<label>Record type <select id="imp-entity">'+Object.keys(SCHEMA).map(e=>'<option value="'+e+'">'+SCHEMA[e].label+'</option>').join('')+'</select></label> '+
+   '<label>Source name <input id="imp-src" value="Import: quarterly RCSA workbook" size="40"></label><br><br>'+
+   '<textarea id="imp-text" rows="8">id,status,likelihood,owner\nRSK-003,Assessed,3,Dario Velasquez-Kim\nRSK-002,Treating,2,Ines Okafor\nRSK-005,Parked,4,Oluwaseun Brandt</textarea><br>'+
+   '<button class="act" id="imp-go">Import</button><div id="imp-result"></div></div>';
+}
+function audit(){
+  return '<h2>Audit trail</h2><table id="audit"><tr><th>When learned</th><th>Event</th><th>Source</th><th>Detail</th></tr>'+
+   LOG.slice().reverse().map(e=>'<tr><td>'+fmt(e.at)+'</td><td>'+e.type+'</td><td>'+srcTxt(e.src)+'</td><td>'+esc(e.type==='assert'?e.entity+' '+e.rec+'.'+e.field+' = "'+e.value+'"':e.type==='resolve'?e.cid+' pick #'+e.pick:e.type==='signoff'?e.entity+' '+e.rec+' '+(e.note||''):(e.qid||'')+' '+(e.value||''))+'</td></tr>').join('')+'</table>';
+}
+
+// events
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-tab],[data-open],[data-back],[data-resolve],[data-dismiss],#run-bot,#signoff,#imp-go,#lib-go,#exc-approve,#exc-reject,#exc-renew,#rep-export,#rev-approve,#rev-reject,#iss-close,#com-accept,#com-reopen'); if(!t) return;
+  if(t.dataset.tab){ view={tab:t.dataset.tab,rec:null}; }
+  else if(t.dataset.open){ view.rec=t.dataset.open; }
+  else if(t.hasAttribute('data-back')){ view.rec=null; }
+  else if(t.dataset.resolve){ cmdResolve(t.dataset.resolve,+t.dataset.pick); flash='Conflict resolved.'; }
+  else if(t.dataset.dismiss){ cmdQdismiss(t.dataset.dismiss); flash='Held value dismissed.'; }
+  else if(t.id==='run-bot'){ const r=cmdAutomation(); flash='Automation ran: '+r.join(', '); }
+  else if(t.id==='signoff'){ cmdSignoff(view.tab,view.rec,document.getElementById('so-note').value); flash='Signed off.'; }
+  else if(t.id==='iss-close'){ flash=cmdCloseIssue(view.rec,document.getElementById('close-status').value,document.getElementById('close-evidence').value,document.getElementById('close-validation').value); }
+  else if(t.id==='com-accept'||t.id==='com-reopen'){ flash=cmdCommittee(view.rec,t.id==='com-accept'?'Accepted':'Reopen',document.getElementById('com-comment').value); }
+  else if(t.id==='rev-approve'||t.id==='rev-reject'){ flash=cmdReview(view.rec,t.id==='rev-approve'?'approve':'reject',document.getElementById('rev-comment')?document.getElementById('rev-comment').value:''); }
+  else if(t.id==='rep-export'){ exportReportCSV(); flash='Exported control state CSV.'; }
+  else if(t.id==='exc-renew'){ const r=cmdRenew(view.rec,document.getElementById('renew-date').value); if(r&&r.error){ flash=r.error; } else { view.rec=r; flash='Renewal submitted as '+r+'; it follows the approval path for its policy.'; } }
+  else if(t.id==='exc-approve'||t.id==='exc-reject'){ const r=cmdExcAction(view.rec,t.id==='exc-approve'?'approve':'reject',document.getElementById('exc-note')?document.getElementById('exc-note').value:''); flash=r; }
+  else if(t.id==='lib-go'){ const r=cmdLoadLibrary(document.getElementById('lib-src').value,document.getElementById('lib-text').value);
+    flash=r.error?r.error:'Control library loaded: '+r.loaded+' rows loaded, '+r.rejected.length+' rejected, '+r.conflicts.length+' conflict(s) for a person.'; }
+  else if(t.id==='imp-go'){ const r=cmdImport(document.getElementById('imp-entity').value,document.getElementById('imp-src').value,document.getElementById('imp-text').value);
+    flash='Import result: '+(r.error?r.error:Object.entries(r).map(([k,v])=>v+' '+k).join(', ')); }
+  render();
+});
+document.addEventListener('change',ev=>{ if(ev.target.id==='ctl-status-filter'){ ctlStatusF=ev.target.value; render(); } if(ev.target.id==='ctl-scope-filter'){ ctlScopeF=ev.target.value; render(); } if(ev.target.id==='rep-date'){ reportDate=ev.target.value||null; render(); } if(ev.target.id==='iss-filter'){ issueFilter=ev.target.value; render(); } if(ev.target.id==='risk-filter'){ riskFilter=ev.target.value; render(); } if(ev.target.id==='exc-filter'){ excFilter=ev.target.value; render(); } });
+document.addEventListener('submit',ev=>{
+  ev.preventDefault(); const f=ev.target;
+  if(f.classList.contains('edit')){ const r=cmdEdit(view.tab,view.rec,f.dataset.field,f.v.value,f.dataset.base||null); flash={stored:'Saved.',corroborated:'No change.',conflict:'Someone else changed this value; held as a conflict for review.',held:'Value rejected and held.','closure-refused':'Use Close on the issue so the closure rules are checked.'}[r]||r; }
+  else if(f.classList.contains('qfix')){ const r=cmdQfix(f.dataset.q,f.v.value); flash=r==='invalid'?'Still not an allowed value.':'Held value corrected.'; }
+  else if(f.id==='create'){ const o={}; new FormData(f).forEach((v,k)=>o[k]=v); const id=cmdCreate(f.dataset.entity,o); if(id&&id.error){ flash=id.error; } else { view.rec=id; flash='Created '+id+'.'; } }
+  render();
+});
+const userSel=document.getElementById('user'); userSel.innerHTML=PEOPLE.map(p=>'<option>'+esc(p)+'</option>').join('');
+document.getElementById('asof').addEventListener('change',e=>{ asOf=e.target.value?new Date(e.target.value).getTime()+59999:null; render(); });
+document.getElementById('live').addEventListener('click',()=>{ asOf=null; document.getElementById('asof').value=''; render(); });
+load(); runReminders(); render();
+window.grc={fold:()=>fold(LOG),log:()=>LOG,cmdEdit,cmdImport,reset:()=>{localStorage.removeItem(KEY);load();render();}};
+</script>
+</body>
+</html>

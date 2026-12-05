@@ -1,0 +1,13 @@
+let n=0;
+const rk=(o)=>{const id='risk:r'+(++n);tx(mk(id,{kind:'risk',name:'P',category:'Cyber',likelihood:5,impact:5,res_likelihood:5,res_impact:5,status:'Identified',owner:'person:wes',...o}));tx(mk(id,{status:'Assessed'}));return id};
+const acc=(label,o)=>{const id=rk({});CK('D1 '+label,tx(mk(id,{status:'Monitored',treatment:'Accept',...o})));};
+acc('high accept by Risk Manager theo',{acceptor:'person:theo',accept_until:'2027-06-01'});
+acc('high accept by control owner',{acceptor:'person:mina',accept_until:'2027-06-01'});
+acc('high accept by CRO',{acceptor:'person:rhea',accept_until:'2027-06-01'});
+const id=rk({treatment:'Mitigate'});
+CK('D1 Mitigate monitored w/o control',tx(mk(id,{status:'Monitored'})));
+const a=rk({treatment:'Accept',acceptor:'person:rhea',accept_until:'2027-06-01'});tx(mk(a,{status:'Monitored'}));
+CK('D1 close above-appetite monitored',tx(mk(a,{status:'Closed'})));
+const lo=rk({likelihood:2,impact:2,res_likelihood:1,res_impact:1,treatment:'Accept',acceptor:'person:mina',accept_until:'2027-06-01'});tx(mk(lo,{status:'Monitored'}));
+CK('D1 close low accepted risk',tx(mk(lo,{status:'Closed'})));
+CK('D1 owner edit to acceptor after',tx(mk(lo,{owner:'person:mina'})));

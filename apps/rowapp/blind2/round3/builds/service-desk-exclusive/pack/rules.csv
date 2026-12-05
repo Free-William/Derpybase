@@ -1,0 +1,66 @@
+attr,from,to,requires,message,mode
+status,(new),New,kind == 'incident',a new incident starts as New,
+status,(new),New,kind == 'request',a new request starts as New,
+status,(new),New,kind == 'change',a new change starts as New,
+status,(new),New,kind == 'problem',a new problem starts as New,
+status,New,In progress,kind == 'incident',,
+status,New,In progress,kind != 'incident' or (assignee != ''),assign the incident to someone first,guard
+status,New,In progress,"kind != 'incident' or (get(assignee, 'group') == assignment_group)",the assignee must belong to the assignment group,guard
+status,In progress,On hold,kind == 'incident',,
+status,In progress,On hold,kind != 'incident' or (hold_reason != ''),a hold reason is required to pause the SLA clock,guard
+status,On hold,In progress,kind == 'incident',,
+status,In progress,Resolved,kind == 'incident',,
+status,In progress,Resolved,kind != 'incident' or (resolution_code != '' and resolution_notes != ''),a resolution code and notes are required,guard
+status,In progress,Resolved,kind != 'incident' or (priority != 'P1' or cause != ''),a P1 incident needs its cause recorded before resolution,guard
+status,In progress,Resolved,kind != 'incident' or (resolved_at != ''),record the resolution time,guard
+status,Resolved,In progress,kind == 'incident',,
+status,Resolved,Closed,kind == 'incident',,
+status,Resolved,Closed,"kind != 'incident' or (confirmed == 'Yes' or days(resolved_at, today()) >= param('autoclose_days'))","the requester must confirm, or wait for the auto-close period",guard
+status,New,Canceled,kind == 'incident',,
+status,In progress,Canceled,kind == 'incident',,
+status,New,Awaiting approval,kind == 'request',,
+status,New,Awaiting approval,kind != 'request' or (needs_approval == 'yes'),this request is under the auto-approve limit and needs no approval,guard
+status,New,In progress,kind == 'request',,
+status,New,In progress,kind != 'request' or (needs_approval == '' and assignee != ''),only requests under the auto-approve limit with a fulfiller can start without approval,guard
+status,Awaiting approval,Approved,kind == 'request',,
+status,Awaiting approval,Approved,kind != 'request' or (approver != '' and approver != requester),a requester cannot approve their own request,guard
+status,Awaiting approval,Approved,kind != 'request' or (num(cost) <= param('manager_limit') or approver_role == 'Manager'),a request above the manager limit needs a Manager to approve,guard
+status,Awaiting approval,Rejected,kind == 'request',,
+status,Awaiting approval,Rejected,kind != 'request' or (approver != ''),record who rejected it,guard
+status,Approved,In progress,kind == 'request',,
+status,Approved,In progress,kind != 'request' or (assignee != ''),assign a fulfiller first,guard
+status,In progress,Fulfilled,kind == 'request',,
+status,In progress,Fulfilled,kind != 'request' or (fulfilled_at != ''),record the fulfillment time,guard
+status,Fulfilled,Closed,kind == 'request',,
+status,New,Canceled,kind == 'request',,
+status,Awaiting approval,Canceled,kind == 'request',,
+status,New,Assess,kind == 'change',,
+status,New,Assess,kind != 'change' or (assignment_group != ''),assign a group to assess the change,guard
+status,Assess,Authorize,kind == 'change',,
+status,Assess,Authorize,kind != 'change' or (risk != '' and backout_plan != ''),a risk rating and a backout plan are required,guard
+status,Authorize,Scheduled,kind == 'change',,
+status,Authorize,Scheduled,kind != 'change' or (approver != '' and approver != requester),the approver must be someone other than the requester,guard
+status,Authorize,Scheduled,kind != 'change' or ((risk != 'High' and change_type != 'Emergency') or approver_role == 'Change manager'),high-risk and emergency changes need a Change manager to approve,guard
+status,Authorize,Scheduled,"kind != 'change' or (planned_start != '' and planned_end != '' and days(planned_start, planned_end) >= 0)",schedule a planned start and an end on or after it,guard
+status,Authorize,Scheduled,"kind != 'change' or (ci_crit != 'High' or risk != 'High' or change_type == 'Emergency' or days(today(), planned_start) >= 2)",a high-risk change to a critical item needs two days notice,guard
+status,Scheduled,Implement,kind == 'change',,
+status,Scheduled,Implement,"kind != 'change' or (assignee != '' and days(planned_start, today()) >= 0)",the change cannot start before its planned start and needs an implementer,guard
+status,Implement,Review,kind == 'change',,
+status,Implement,Review,kind != 'change' or (outcome != ''),record the outcome,guard
+status,Review,Closed,kind == 'change',,
+status,New,Canceled,kind == 'change',,
+status,Assess,Canceled,kind == 'change',,
+status,Authorize,Canceled,kind == 'change',,
+status,Scheduled,Canceled,kind == 'change',,
+status,Scheduled,Authorize,kind == 'change',,
+status,New,Investigating,kind == 'problem',,
+status,New,Investigating,kind != 'problem' or (assignee != ''),assign a problem owner first,guard
+status,Investigating,Known error,kind == 'problem',,
+status,Investigating,Known error,kind != 'problem' or (workaround != ''),a known error needs a documented workaround,guard
+status,Investigating,Resolved,kind == 'problem',,
+status,Known error,Resolved,kind == 'problem',,
+status,Investigating,Resolved,kind != 'problem' or (root_cause != '' and incidents >= 1),a root cause and at least one linked incident are required,guard
+status,Known error,Resolved,kind != 'problem' or (root_cause != '' and incidents >= 1),a root cause and at least one linked incident are required,guard
+status,Resolved,Closed,kind == 'problem',,
+assignee,*,*,,,
+assignee,*,*,"assignee == '' or get(assignee, 'group') == assignment_group",the assignee must belong to the assignment group,guard

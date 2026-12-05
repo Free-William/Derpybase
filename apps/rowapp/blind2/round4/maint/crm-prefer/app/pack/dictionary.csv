@@ -1,0 +1,94 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of record this is,code,,account|contact|lead|opp|activity|person|quote|exception|discrepancy,,admin
+name,Display name,text,,,,admin
+industry,Industry of the account,code,,Software|Manufacturing|Retail|Healthcare|Financial services|Logistics,not set yet,sales ops
+type,Account type,code,,Customer|Prospect|Partner,,sales ops
+region,Sales region,code,,North America|EMEA|APAC,,sales ops
+annual_revenue,Annual revenue of the account,decimal,USD,,unknown,sales ops
+employees,Employee count,integer,,,unknown,sales ops
+website,Company website,text,,,no website,sales ops
+title,Job title,text,,,,sales ops
+email,Work email,text,,,no email,sales ops
+phone,Phone number,text,,,no phone,sales ops
+lead_source,Where the lead came from,code,,Web|Referral|Trade show|Outbound|Partner|Retail Expo,unknown source,sales ops
+status,Where a record stands in its pipeline or workflow,code,,New|Working|Qualified|Converted|Disqualified|Prospecting|Qualification|Needs analysis|Discovery|Solution Design|Proposal|Negotiation|Closed won|Closed lost|Planned|Done|Draft|Awaiting approval|Approved|Rejected|Sent|Accepted|Declined,,sales ops
+amount,Opportunity value in USD,decimal,USD,,,rep
+close_date,Expected close date,date,,,no close date,rep
+owner,Person who owns the record (a person entity id),text,,,unassigned,admin
+approver,Sales manager who approved a large deal (a person entity id),text,,,no approver yet,admin
+loss_reason,Why a deal was lost,text,,,not lost,rep
+next_step,Next step agreed with the customer,text,,,no next step,rep
+subject,What the activity is about,text,,,,rep
+activity_type,Kind of activity,code,,Call|Meeting|Email|Demo|Task,,rep
+activity_date,Date the activity happens or happened,date,,,no date,rep
+role,Person's role,code,,Sales rep|Account executive|Sales manager|Sales ops|Finance|Regional VP|CRO|Legal,,admin
+mobile,Mobile phone number,text,,,no mobile,sales ops
+company,Company named on a lead,text,,,no company,sales ops
+first_name,First name,text,,,,sales ops
+last_name,Last name,text,,,,sales ops
+notes,Free-text notes,text,,,no notes,sales ops
+country,Country,text,,,unknown,sales ops
+converted_from,Lead this record was created from (entity id),text,,,not converted,admin
+converted_to,Opportunity a lead was converted into (entity id),text,,,not converted,admin
+quote_discount,Overall discount on a quote (percent),decimal,%,,,rep
+quote_reason,Rep's reason for the discount,text,,,no reason given,rep
+created,Date the record was created,date,,,,admin
+mgr_status,Sales manager decision on a quote,code,,Approved|Rejected,not decided,admin
+mgr_by,Person who made the manager decision,text,,,not decided,admin
+mgr_comment,Comment on the manager decision,text,,,no comment,admin
+mgr_date,Date of the manager decision,date,,,not decided,admin
+approved_discount,Discount that was approved (to detect later edits),decimal,%,,not approved,admin
+approved_amount,Amount that was approved (to detect later edits),decimal,USD,,not approved,admin
+manager,Person this person reports to (a person entity id),text,,,no manager,admin
+probability_override,Win probability a rep set by hand (percent); blank means the stage default,decimal,%,,stage default,rep
+po_number,Customer purchase order number,text,,,no PO yet,rep
+loss_category,Why the deal was lost (from the set list),code,,Price|Competitor|No Decision|Product Gap|Timing,not lost,rep
+competitor,Competitor the deal was lost to,text,,,none named,rep
+reopened_by,Person who last reopened this closed opportunity (a person entity id),text,,,never reopened,admin
+reopened_on,Date this closed opportunity was last reopened,date,,,never reopened,admin
+vp_status,Regional VP decision on a quote,code,,Approved|Rejected,not decided,admin
+vp_by,Person who made the Regional VP decision,text,,,not decided,admin
+vp_comment,Comment on the Regional VP decision,text,,,no comment,admin
+vp_date,Date of the Regional VP decision,date,,,not decided,admin
+exc_account,Account a pricing exception applies to (account entity id),text,,,,admin
+exc_limit,Highest discount covered by the exception (percent),decimal,%,,,admin
+exc_by,Person who authorised the exception (a person entity id),text,,,,admin
+exc_on,Date the exception was authorised,date,,,,admin
+exc_until,Last date a quote can be created under the exception,date,,,,admin
+exc_note,Why the exception was granted,text,,,no note,admin
+exception,Pricing exception a quote was created under (exception entity id),text,,,no exception,admin
+exception_limit,Discount limit of the exception at the time (percent),decimal,%,,no exception,admin
+exception_until,Expiry of the exception at the time,date,,,no exception,admin
+exception_by,Who authorised the exception at the time (a person entity id),text,,,no exception,admin
+exception_on,When the exception was authorised,date,,,no exception,admin
+business_unit,Business unit that owns the deal (blank means Commercial),code,,Commercial|Public Sector,Commercial,sales ops
+award_ref,Contract award reference issued by a government customer,text,,,no award reference,rep
+legal_status,Legal review of a Public Sector deal,code,,Approved|Rejected,not reviewed,admin
+legal_by,Legal reviewer (a person entity id),text,,,not reviewed,admin
+legal_comment,Legal reviewer's comment,text,,,no comment,admin
+legal_date,Date of the legal review,date,,,not reviewed,admin
+booking_entity,Country of the legal entity that will book the revenue (Finance owns this),text,,,not set,finance
+opp_region,Retired opportunity Region field (it was used for both territory and booking entity; kept for history),text,,,not set,admin
+fast_track,Set while a CRO quarter-end fast-track approval covers the quote's current terms,text,,,not fast-tracked,admin
+fast_by,CRO who fast-tracked the quote (a person entity id),text,,,not fast-tracked,admin
+fast_date,Date of the fast-track approval,date,,,not fast-tracked,admin
+fast_at,Time of the fast-track approval (UTC),text,,,not fast-tracked,admin
+fast_discount,Discount that was fast-tracked (percent),decimal,%,,not fast-tracked,admin
+fast_amount,Amount that was fast-tracked,decimal,USD,,not fast-tracked,admin
+fast_quarter,Quarter the fast-track fell in,text,,,not fast-tracked,admin
+fin_review_due,Date Finance must have reviewed the fast-track by,date,,,not fast-tracked,admin
+fin_review_status,Finance review of a fast-tracked quote,code,,Accepted|Queried,not reviewed,finance
+fin_review_by,Finance reviewer (a person entity id),text,,,not reviewed,finance
+fin_review_comment,Finance reviewer's comment,text,,,no comment,finance
+fin_review_date,Date of the Finance review,date,,,not reviewed,finance
+dsc_contact,Contact an enrichment disagreement is about (contact entity id),text,,,,admin
+dsc_field,Field the feed and the stored value disagree on,text,,,,admin
+dsc_stored,The value held in the CRM,text,,,,admin
+dsc_stored_source,Where the stored value came from,text,,,,admin
+dsc_stored_at,When the stored value was recorded,text,,,,admin
+dsc_feed,The value the enrichment feed offered,text,,,,admin
+dsc_feed_source,Which feed file offered it,text,,,,admin
+dsc_status,Whether a person has decided,code,,Open|Resolved,,admin
+dsc_choice,The decision,code,,Kept|Feed,not decided,admin
+dsc_by,Person who decided (a person entity id),text,,,not decided,admin
+dsc_on,Date of the decision,date,,,not decided,admin

@@ -1,0 +1,9 @@
+key,value
+title,Trackline
+subtitle,Issue and sprint tracking for Lumenfield Labs (invented company)
+org_name,Lumenfield Labs
+accent,#3b5bdb
+today,2026-12-04
+signoff_attr,signed_off_by
+wip_limit,4
+max_points,13

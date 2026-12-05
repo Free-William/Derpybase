@@ -1,0 +1,12 @@
+const {open}=require('./lib');
+(async()=>{const {b,p}=await open('V');
+const r=await p.evaluate(()=>{const c=__core;const m=(id,o)=>Object.entries(o).map(([attr,value])=>({entity:id,attr,value}));
+c.commit(m('risk:s1',{kind:'risk',name:'S',category:'Cyber',likelihood:2,impact:2,owner:'person:priya',treatment:'Accept',status:'Identified'}),{source:'person:priya',me:''});
+c.commit(m('risk:s1',{status:'Assessed'}),{source:'person:priya',me:''});
+c.commit(m('risk:s1',{status:'Accepted',approver:'person:helena',acceptance_rationale:'Original rationale'}),{source:'person:helena',me:'person:helena'});
+c.commit(m('risk:s1',{acceptance_rationale:'Quietly changed rationale'}),{source:'person:priya',me:'person:priya'});
+return 1});
+await p.evaluate(()=>{window.bastion.setMe('person:priya');window.bastion.open('risk:s1')});
+await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>(document.querySelector('#signoff')||{innerText:'NO SIGNOFF CARD'}).innerText));
+await b.close()})();

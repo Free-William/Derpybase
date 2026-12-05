@@ -1,0 +1,56 @@
+attr,from,to,requires,message,mode
+status,(new),Identified,kind == 'risk',a new risk starts as Identified,
+status,(new),Draft,kind == 'control' or kind == 'policy',a new control or policy starts as Draft,
+status,(new),Planned,kind == 'test',a new test starts as Planned,
+status,(new),Open,kind == 'issue',a new issue starts as Open,
+status,(new),Requested,kind == 'exception',a new exception starts as Requested,
+status,(new),Active,kind == 'requirement',a requirement starts Active,
+status,Identified,Assessed,,,
+status,Identified,Assessed,likelihood != '' and impact != '',score inherent likelihood and impact first,guard
+status,Identified,Assessed,owner != '',assign a risk owner first,guard
+status,Assessed,Treated,,,
+status,Assessed,Treated,treatment != '' and treatment != 'Accept',choose a treatment other than Accept,guard
+status,Assessed,Treated,controls > 0 or treatment != 'Mitigate',a mitigated risk needs at least one linked control,guard
+status,Assessed,Treated,res_likelihood != '' and res_impact != '',score residual likelihood and impact first,guard
+status,Assessed,Accepted,,,
+status,Assessed,Accepted,treatment == 'Accept',set treatment to Accept first,guard
+status,Assessed,Accepted,accepted_by != '' and accepted_by != owner,the risk owner can't accept their own risk,guard
+status,Assessed,Accepted,"residual <= param('appetite') or get(accepted_by, 'role') == 'Chief risk officer'",over appetite: only the chief risk officer can accept it,guard
+status,Treated,Assessed,,,
+status,Accepted,Assessed,,,
+status,Treated,Closed,,,
+status,Accepted,Closed,,,
+status,Draft,Active,,,
+status,Draft,Active,owner != '' and frequency != '',assign an owner and a frequency first,guard
+status,Active,Retired,,,
+status,Planned,In progress,,,
+status,Planned,In progress,tester != '',assign a tester first,guard
+status,Planned,In progress,tester != control_owner,testing must be independent: the tester can't own the control,guard
+status,In progress,Completed,,,
+status,In progress,Completed,result != '' and sample_size != '' and evidence != '',record a result; sample size and evidence first,guard
+status,In progress,Completed,result != 'Pass' or num(exceptions_found) == 0,a test with exceptions can't pass,guard
+status,Completed,Reviewed,,,
+status,Completed,Reviewed,reviewer != '' and reviewer != tester,the reviewer can't be the tester,guard
+status,Completed,In progress,,,
+status,Open,Remediation,,,
+status,Open,Remediation,plan != '' and due != '' and owner != '',agree a remediation plan; owner and due date first,guard
+status,Remediation,Validation,,,
+status,Remediation,Validation,evidence != '',attach remediation evidence first,guard
+status,Validation,Remediation,,,
+status,Validation,Closed,,,
+status,Validation,Closed,validator != '' and validator != owner,the validator can't be the issue owner,guard
+status,Validation,Closed,"get(validator, 'role') == 'Internal auditor' or get(validator, 'role') == 'Chief risk officer'",only internal audit or the CRO can validate closure,guard
+status,Draft,In review,,,
+status,Draft,In review,description != '' and owner != '',write the policy text and name an owner first,guard
+status,In review,Draft,,,
+status,In review,Approved,,,
+status,In review,Approved,approver != '' and approver != author,the approver can't be the author,guard
+status,In review,Approved,review_by != '',set the next review date first,guard
+status,Approved,Draft,,,
+status,Approved,Retired,,,
+status,Requested,Approved,,,
+status,Requested,Approved,approver != '' and approver != owner,the requester can't approve their own exception,guard
+status,Requested,Approved,"expires != '' and days(today(), expires) > 0 and days(today(), expires) <= param('max_exception_days')",an exception must expire within the policy maximum (180 days),guard
+status,Requested,Approved,justification != '',give a justification first,guard
+status,Requested,Rejected,,,
+status,Approved,Expired,,,

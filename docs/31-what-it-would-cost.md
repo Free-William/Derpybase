@@ -27,7 +27,7 @@ The likely outcome is "challenged": the core gets delivered and the breadth (hyb
 ## Against what happened
 
 - **The project clock** starts on **24 November**, when the DERPYBase spec work began (the eight core rules, C1 to C8, in [doc 22](22-the-story-so-far.md)). Eleven days later all 20 packages exist: 18 to 22 months against 11 days is about **50 to 60 times faster** in calendar time.
-- **Training time, not project time:** from 18 October to the spec, Will was training himself as an AI developer through exploratory learning and theory testing, on top of twenty years of BI work. The fair comparison is a vendor's onboarding and upskilling, which the estimates leave out too: they assume a team that is already trained and staffed.
+- **Training time, not project time:** before 18 October Will used AI only for documentation and research. From 18 October to the spec was his first time using AI as a developer, starting from zero: exploratory learning and theory testing, on top of twenty years of BI work. The fair comparison is a vendor's onboarding and upskilling, which the estimates leave out too: they assume a team that is already trained and staffed.
 - **Not used for ratios:** the repository's own clock (first commit 29 Nov 21:03 UTC, 5.1 days, 443 commits, 73 PRs) flatters us.
 - **One human,** plus AI agents, mostly Claude. Our own cost isn't measured; compute is ledgered only from 4 December (doc 30).
 

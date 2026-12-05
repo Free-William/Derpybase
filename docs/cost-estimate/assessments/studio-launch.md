@@ -1,0 +1,9 @@
+# Studio launch thread: honest assessment
+
+**What I built or integrated (2026-12-04 to 05).** Draft PR 58 (branch studio-launch) carries the public launch of DERPYBase Studio: dashboard slicers and row-level cross-filter that say when they can't reach a tile; crosstab with totals by meaning; a ZIP3 map with k=11 suppression; a GitHub Pages landing site whose comparison table and evidence figures are generated, not typed; a hero clip and social card. I merged nine other branches into it (export fixes, Flows, Hybrids tab and prompt routes, README rebuild, polish, BI fixes, a Tableau multi-fact fork). Suites on head 1c5ce4e: about 1,300 browser and engine checks, 10 mutation harnesses (about 290 breaks) that now count a break as caught only when a check fails, not on a crash; kernel tests green; CI green on four OS jobs.
+
+**Above typical.** Three fresh reviews (designer, skeptic, BI practitioner, on a different model) found real faults and every one was fixed or reworded within hours: a Power BI DAX denominator that cleared Payer filters, a map total that leaked a suppressed block (493 = 2,646 − 2,153), seven mutations that slipped past the suites, and overclaims on the landing page. Claims that couldn't be backed were cut rather than caveated.
+
+**Typical or weaker.** All the data is invented. Tonight's export changes are checked by the kernel's own evaluators only; nothing since commit ce4c328 has been opened in Power BI or Tableau Desktop. The mutation breaks are chosen by us, so 100% caught is a floor, not proof. Every builder and most checkers are Claude. The prompt planner is rule-based.
+
+**What a skeptic would rightly knock.** Volume over depth: nine branches merged in one evening means no human has read most of this code, and our tests encode our own understanding of Tableau and Power BI semantics, which a Desktop run could still contradict.

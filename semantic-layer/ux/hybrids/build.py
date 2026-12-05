@@ -1,8 +1,10 @@
 """Build the hybrids gallery: one self-contained HTML page with every entry live.
 
 python3 build.py [out.html]   (default: gallery.html beside this file)
-Inlines rows.json, kit.js and entries/*.js. Each entry renders in its own card; an entry that
-throws shows its error in its card and the rest still draw."""
+Inlines rows.json, kit.js, entries/*.js, and the workbench (plan.js, studio.js, tab.css). Each entry renders in its
+own card; an entry that throws shows its error in its card and the rest still draw. Each entry is its own <script>,
+so one that doesn't parse leaves the others working. The "Build one yourself" workbench at the top mounts HStudio
+with every entry, and each card's "Open in pieces" button loads its form there."""
 import html, json, sys
 from pathlib import Path
 
@@ -52,12 +54,24 @@ svg text{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel);
 .hk-tip{position:fixed;pointer-events:none;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:280px;display:none;color:var(--ink2)}
 .hk-tip b{display:block;font-size:14px;color:var(--ink)}
 .foot{color:var(--muted);font-size:13px;margin-top:24px}
+.bench{margin:0 0 26px;scroll-margin-top:8px}
+.bench h2{font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
+.bench>p{margin:0 0 10px;color:var(--ink2);max-width:80ch}
+.openp{align-self:flex-start;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:5px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);display:inline-flex;gap:6px;align-items:center}
+.openp:hover{border-color:var(--accent);background:var(--accent-soft)}
+.openp:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.openp .soon{color:var(--muted);font-weight:400}
 """
 
 BOOT = r"""
 {
 const data = JSON.parse(document.getElementById('hk-rows').textContent);
 const K = HK.init(data);
+K.PIPE = window.PIPE;   // pipeline.json, trimmed: the forms marked data: 'pipeline' read this, not the rows
+K.HD = window.HD;       // record/hybrid-data.js: the real rows behind the hybrid-layer clips (scene-star, scene-hybrid)
+K.TWO = window.TWO;     // starters/two-meanings.md: the five-row sample and its store rows (scene-same-total)
+K.EXPL = window.EXPL;   // explain.html's data: one member's tall rows and claim lines (scene-reshape)
+K.WORLDS = window.WORLDS;   // the modules picture's six worlds and the starters' index (scene-worlds)
 const esc = K.esc;
 const list = HYBRIDS.slice();
 document.getElementById('hk-count').textContent = list.length;
@@ -71,11 +85,154 @@ for (const h of list) {
     + `<p class="prompt">Ask for it: <q>${esc(h.prompt || '')}</q></p>`
     + `<details><summary>Recipe${h.needs && h.needs.length ? ' and what the UX still needs' : ''}</summary><pre>${esc(JSON.stringify(h.recipe || {}, null, 2))}</pre>${h.needs && h.needs.length ? `<div class="needs" style="margin-top:6px">${h.needs.map(n => `<span>${esc(n)}</span>`).join('')}</div>` : ''}</details>`;
   grid.appendChild(c);
+  // load this form into the workbench at the top
+  const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'openp'; ob.dataset.open = h.id;
+  ob.textContent = 'Open in pieces';
+  if (!(h.slots && h.slots.length)) { const s = document.createElement('span'); s.className = 'soon'; s.textContent = '(pieces coming)'; ob.appendChild(s); }
+  c.querySelector('.prompt').after(ob);
   try { h.render(c.querySelector('.draw'), K); }
   catch (e) { c.querySelector('.draw').innerHTML = `<div class="err">${esc(h.id)} failed to draw: ${esc(e && e.stack || e)}</div>`; console.error(h.id, e); }
 }
+// the workbench: every entry, buildable from pieces or from a prompt
+const benchEl = document.getElementById('hk-studio');
+try {
+  const bench = window.HSTUDIO = HStudio.mount(benchEl, {K, hybrids: list, start: 'opus-scatter-net'});
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]'); if (!b) return;
+    const card = document.getElementById(b.dataset.open), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const to = () => { const top = document.getElementById('build').getBoundingClientRect().top + scrollY - 8; scrollTo({top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth'}); };
+    bench.arrive(b.dataset.open, () => { card.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'}); b.focus({preventScroll: true}); });
+    to();
+    const t = benchEl.querySelector('.hs-tab[aria-selected="true"]'); t && t.focus({preventScroll: true});
+  });
+} catch (e) { benchEl.textContent = 'The workbench failed to load: ' + (e && e.message || e); console.error(e); }
 }
 """
+
+
+def pipe_data():
+    """pipeline.json trimmed to the fields the scene forms read (data: 'pipeline'), plus the output half of the hourglass
+    exactly as architecture_bridge.py builds it. Same shapes as pipeline.json, so the whole file would work too."""
+    p = json.loads((HERE.parent / 'pipeline.json').read_text())
+    loaded = set(p['intake_batches'])
+    arch = None
+    try:
+        sys.path.insert(0, str(HERE.parent))
+        import architecture_bridge as ab
+        a = ab.build()
+        arch = {'surfaces': [{k: s[k] for k in ('id', 'name', 'short', 'tiny', 'rows', 'form')} for s in a['surfaces']],
+                'layers': {k: {kk: v[kk] for kk in v if kk in ('name', 'col', 'fields', 'sample')} for k, v in a['layers'].items() if k != 'shared'},
+                'shared': a['layers']['shared'], 'fields': a['fields'], 'outputs': a['outputs']}
+    except Exception as e:  # the tower still draws without the output half
+        print('architecture_bridge unavailable, hourglass output half will say so:', e)
+    return {'generated': {'store_rows': p['generated']['store_rows']}, 'payers': p['payers'],
+            'log': [{k: x[k] for k in ('batch', 'at', 'ok', 'kind', 'src', 'rows', 'admitted', 'held')} for x in p['log']],
+            'outcomes': p['outcomes'], 'intake_batches': p['intake_batches'],
+            'files': [{'file': f['file'], 'src': f['src'], 'kind': f['kind'], 'batch': f['batch'], 'rows': f['rows'], 'cols': [c['name'] for c in f['cols']]}
+                      for f in p['files'] if f.get('batch') in loaded],
+            'holds': [h[6] for h in p['holds']], 'pre_holds': [h['code'] for h in p['pre_holds']],
+            'terms': [t[0] for t in p['terms']], 'wiki': list(p['wiki']), 'known': p['known'],
+            'cutoffs': [{'cutoff_id': c['cutoff_id'], 'as_of_utc': c['as_of_utc']} for c in p['cutoffs']], 'arch': arch}
+
+
+def hybrid_data():
+    """record/hybrid-data.js as the object it assigns to window.HD (made by record/extract_hybrid.js from studio.html)."""
+    src = (HERE.parent / 'record' / 'hybrid-data.js').read_text()
+    return json.loads(src[src.index('window.HD = ') + len('window.HD = '):].rstrip().rstrip(';'))
+
+
+def two_meanings():
+    """The five-row sample, the store rows R1 to R14 and the report date, read from starters/two-meanings.md."""
+    import re
+    md = (HERE.parents[2] / 'starters' / 'two-meanings.md').read_text()
+    csv = md.split('customer,last_order,contract_end\n', 1)[1].split('```', 1)[0].strip().splitlines()
+    customers = []
+    for i, line in enumerate(csv, 1):
+        name, lo, ce = line.split(',')
+        customers.append({'row': i, 'name': name, 'last_order': lo, 'contract_end': ce})
+    store = []
+    for line in md.splitlines():
+        if re.match(r'^R\d+\s+\|', line):
+            c = [x.strip() for x in line.split('|')]
+            store.append({'id': c[0], 'thing': c[1], 'attr': c[2], 'value': c[3], 'source': c[4], 'origin': c[5], 'approval': c[6]})
+    return {'customers': customers, 'store': store}
+
+
+def _js_literal(src, i=0):
+    """Reads one JavaScript array/object/string/number literal from src at i (single-quoted strings, bare keys). Returns (value, next index)."""
+    import re
+    while src[i].isspace():
+        i += 1
+    c = src[i]
+    if c == '[':
+        out, i = [], i + 1
+        while True:
+            while src[i].isspace() or src[i] == ',':
+                i += 1
+            if src[i] == ']':
+                return out, i + 1
+            v, i = _js_literal(src, i)
+            out.append(v)
+    if c == '{':
+        out, i = {}, i + 1
+        while True:
+            while src[i].isspace() or src[i] == ',':
+                i += 1
+            if src[i] == '}':
+                return out, i + 1
+            k = re.compile(r'[A-Za-z_]\w*').match(src, i)
+            i = k.end()
+            while src[i] in ': ':
+                i += 1
+            out[k.group()], i = _js_literal(src, i)
+    if c in "'\"":
+        out, i = '', i + 1
+        while src[i] != c:
+            if src[i] == '\\':
+                i += 1
+                out += {'n': '\n', 't': '\t'}.get(src[i], src[i])
+            else:
+                out += src[i]
+            i += 1
+        return out, i + 1
+    m = re.compile(r'-?\d+(?:\.\d+)?').match(src, i)
+    return float(m.group()) if '.' in m.group() else int(m.group()), m.end()
+
+
+WORLD_FILES = {'Cool Critters': 'cool-critters', 'Deck workbench': 'deck-workbench', 'Campaign wiki': 'campaign-wiki',
+               'Family reunion': 'family-reunion', 'Messy spreadsheet': 'messy-spreadsheet', 'Healthcare flagship': 'healthcare-flagship'}
+
+
+def worlds_data():
+    """The modules picture's six worlds (docs/images/src/modules_visual.html's own list M, read as data), the starters' index
+    (starters/README.md's table), the sample the messy-spreadsheet world counts, and the stage-A claim row the last world shows."""
+    import csv, io, re
+    root = HERE.parents[2]
+    html = (root / 'docs/images/src/modules_visual.html').read_text()
+    a = html.index('const M=[') + len('const M=')
+    worlds, _ = _js_literal(html, a)
+    also = re.search(r'Also: ([^<]*?), and <b>invent your own</b>', html).group(1).split(', ')
+    index = []
+    for line in (root / 'starters/README.md').read_text().splitlines():
+        m = re.match(r'^\| \[(\*\*)?(.+?)(\*\*)?\]\(([\w-]+)\.md\) \| (.*?) \| (.*?) \| (.*?) \|$', line)
+        if m:
+            index.append({'name': m.group(2), 'file': m.group(4) + '.md', 'for': m.group(5), 'refusal': m.group(6), 'level': m.group(7)})
+    for w in worlds:
+        stem = WORLD_FILES[w['n']]
+        w['slug'] = stem
+        w['file'] = 'data/stage-a/inputs/bb_claims_header_2024Q1.csv' if stem == 'healthcare-flagship' else f'starters/{stem}.md'
+    md = (root / 'starters/messy-spreadsheet.md').read_text()
+    block = md.split('## A sample to start from', 1)[1].split('```')[1].strip().splitlines()
+    claim = next(csv.DictReader(io.StringIO((root / 'data/stage-a/inputs/bb_claims_header_2024Q1.csv').read_text())))
+    keep = ('source_row_id', 'claim_id', 'version_no', 'claim_form', 'bill_kind', 'statement_from', 'total_billed', 'total_paid', 'admit_date')
+    return {'worlds': worlds, 'also': also, 'index': index, 'sample_rows': len(block) - 1, 'claim': {k: claim[k] for k in keep}}
+
+
+def explain_data():
+    """The reshape and shape boards' rows, as explain_bridge.py wrote them into explain.html (const D = {...})."""
+    t = (HERE.parent / 'explain.html').read_text()
+    D, _ = json.JSONDecoder().raw_decode(t, t.index('const D = ') + len('const D = '))
+    return {'payers': D['payers'], 'store_rows': D['store_rows'], 'kernel': D['kernel'], 'reshape': D['reshape'], 'shape': D['shape']}
 
 
 def main(out=None):
@@ -85,23 +242,37 @@ def main(out=None):
     entries.sort(key=lambda p: (order.index(p.stem) if p.stem in order else len(order), p.stem))
     rows = (HERE / 'rows.json').read_text()
     kit = (HERE / 'kit.js').read_text()
-    js = '\n'.join(f'// ---- {p.name}\n' + p.read_text().replace('</script', '<\\/script') for p in entries)
+    safe = lambda t: t.replace('</script', '<\\/script')
+    js = '\n'.join(f'<script>// ---- {p.name}\n' + safe(p.read_text()) + '</script>' for p in entries)
+    bench_js = safe((HERE / 'plan.js').read_text()) + '\n' + safe((HERE / 'studio.js').read_text())
+    tab_css = (HERE / 'tab.css').read_text()
+    pipe = safe(json.dumps(pipe_data(), separators=(',', ':')))
+    hd = safe(json.dumps(hybrid_data(), separators=(',', ':')))
+    two = safe(json.dumps(two_meanings(), separators=(',', ':')))
+    expl = safe(json.dumps(explain_data(), separators=(',', ':')))
+    worlds = safe(json.dumps(worlds_data(), separators=(',', ':')))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>{CSS}</style></head><body>
+<style>{CSS}</style><style>{tab_css}</style></head><body>
 <header class="top"><b>DERPYBase Studio</b><small>Network and chart hybrids</small><span class="tag">Invented data</span></header>
 <div class="wrap">
 <div class="intro"><h1>Network and chart hybrids, one from each of us</h1>
-<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, all drawn from the same 785 claim rows. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
+<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, ten drawn from the same 785 claim rows and six scenes drawn from the repo's own pipeline counts, clips and figures. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
+<section class="bench" id="build" aria-labelledby="build-h"><h2 id="build-h">Build one yourself</h2>
+<p>Pick a form, then click any piece of its sentence to change it, or describe the view you want and watch the pieces snap in. A piece that won’t fit says why and offers the fix.</p>
+<div id="hk-studio"></div></section>
 <nav class="index" id="hk-index"></nav>
 <div class="grid" id="hk-grid"></div>
 <p class="foot">Invented data: synthetic claims from the DERPYBase demo store at its final cutoff (settled and held chains, voids dropped, dollars). Held chains are never counted as paid. Source: semantic-layer/ux/hybrids. The placement board that started this round, where one sentence of fields turns a network into a scatter, arc diagram or grid, is on the <a href="https://claude.ai/artifact/KYcDwmY8iZZZtjZkYh8Lv1">hybrids lab page</a>.</p>
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
+<script>window.PIPE = {pipe};</script>
+<script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl}; window.WORLDS = {worlds};</script>
 <script>{kit}</script>
-<script>{js}</script>
+{js}
+<script>{bench_js}</script>
 <script>{BOOT}</script>
 </body></html>"""
     out.write_text(page)

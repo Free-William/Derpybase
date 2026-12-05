@@ -35,7 +35,18 @@ for n in p.namelist():
             try: title = o['properties']['text']['expr']['Literal']['Value'].strip("'")
             except Exception: pass
         vis.append({'type': v.get('visualType'), 'title': title, 'roles': sorted(v.get('query', {}).get('queryState', {}).keys())})
-print(json.dumps({'worksheets': ws, 'marks': marks, 'wsmark': wsmark, 'wsenc': wsenc, 'calcs': calcs, 'visuals': vis}))`;
+import csv, io
+names = set(z.namelist())
+rels = [r for r in root.iter('relation') if r.get('type') == 'table']
+badrel = [r.get('table') for r in rels if not (r.get('table') or '').endswith('#csv]') or 'Data/derpy/' + (r.get('table') or '')[1:-5] + '.csv' not in names]
+badconn = [c.get('filename') for c in root.iter('connection') if c.get('class') == 'textscan' and 'Data/derpy/' + (c.get('filename') or '') not in names]
+factrows = len(list(csv.reader(io.StringIO(z.read('Data/derpy/fct_claim.csv').decode())))) - 1 if 'Data/derpy/fct_claim.csv' in names else -1
+model = p.read([n for n in p.namelist() if n.endswith('definition/model.tmdl')][0]).decode().split(chr(10))
+pages = [json.loads(p.read(n)) for n in p.namelist() if n.endswith('/page.json')]
+bottom = max([json.loads(p.read(n)).get('position', {}).get('y', 0) + json.loads(p.read(n)).get('position', {}).get('height', 0) for n in p.namelist() if n.endswith('/visual.json')] or [0])
+print(json.dumps({'worksheets': ws, 'marks': marks, 'wsmark': wsmark, 'wsenc': wsenc, 'calcs': calcs, 'visuals': vis,
+                  'rels': len(rels), 'badrel': badrel, 'badconn': badconn, 'factrows': factrows, 'model2': model[:2],
+                  'pageh': min([pg.get('height', 0) for pg in pages] or [0]), 'bottom': bottom}))`;
   return JSON.parse(execFileSync('python3', ['-c', py, out]).toString());
 }
 
@@ -133,6 +144,14 @@ async function run(out, html, opts = {}) {
   // the Power BI file holds a real waterfall for the waterfall viz
   check(facts.visuals.some(x => x.type === 'waterfallChart'), 'the Power BI project holds a native waterfall');
   check(!facts.marks.includes('Pie'), 'no pie sheet the page cannot draw');
+  // BEAST-Claude's Desktop run (Habitat 534): what stopped each file opening, checked in the files themselves
+  check(facts.rels > 0 && !facts.badrel.length, 'the workbook addresses each table as its packaged CSV file', facts.badrel.join(','));
+  check(!facts.badconn.length, 'the text connection names a file the workbook carries', facts.badconn.join(','));
+  check(/^\/\/\/ /.test(facts.model2[0]) && facts.model2[1] === 'model Model', "the model's description sits above 'model Model'", facts.model2.join(' | '));
+  check(facts.pageh >= facts.bottom, 'the Power BI page is tall enough for its bottom row', `page ${facts.pageh}, bottom ${facts.bottom}`);
+  const held = D.claims.filter(r => r.held).length;
+  check(facts.factrows === D.claims.length - held, 'the workbook carries the settled claim rows', `${facts.factrows} vs ${D.claims.length - held}`);
+  check((await p.textContent('#foot')).includes(`${(D.claims.length - held).toLocaleString('en-US')} settled claim rows (+${held} held)`), 'the claim count separates settled from held');
   // theme rows: switching a look changes the page's colours
   const bg0 = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--f-bg').trim());
   await p.selectOption('#theme', 'paper');

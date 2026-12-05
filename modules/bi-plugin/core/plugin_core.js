@@ -42,13 +42,20 @@
   // the host says the field is a date or a year
   const PERIOD = /^\d{4}-\d{2}(-\d{2})?$|^\d{4}-Q[1-4]$/, YEAR = /^\d{4}$/;
 
+  // Power BI names a field in the well after its summarization ("Sum of Paid held", "First Paid state"); used only to
+  // find companions, so a field that is really called "First visit" keeps its name everywhere else
+  const PBI_AGG = /^(?:sum|count|count \(distinct\)|average|min|max|minimum|maximum|median|standard deviation|variance) of (.+)$|^(?:first|last|earliest|latest) (.+)$/i;
+  const unsummarized = name => { const t = P.bare(name), m = PBI_AGG.exec(t); return m ? (m[1] || m[2]) : t; };
+
   // mapping: {x, color?, y: [measure names]} plus companions found by name: '<y> state' and '<y> held'
   P.companions = function (columns, y) {
-    const by = {};
+    const by = {}, loose = {};
     columns.forEach(c => { by[P.bare(c).toLowerCase()] = c; });
+    columns.forEach(c => { const k = unsummarized(c).toLowerCase(); if (!(k in by) && !(k in loose)) loose[k] = c; });
+    const find = name => by[name.toLowerCase()] || loose[name.toLowerCase()];
     const state = {}, held = {};
     y.forEach(m => {
-      const s = by[(P.bare(m) + ' state').toLowerCase()], h = by[(P.bare(m) + ' held').toLowerCase()];
+      const s = find(P.bare(m) + ' state') || find(unsummarized(m) + ' state'), h = find(P.bare(m) + ' held') || find(unsummarized(m) + ' held');
       if (s) state[m] = s;
       if (h) held[m] = h;
     });
@@ -74,7 +81,7 @@
     if (!m.x || !y.length) return {frame: null, notes: ['Put a field on the axis and a measure on the values to draw.']};
     const comp = m.state && m.held ? {state: m.state, held: m.held} : P.companions(Object.keys(rows[0] || {}), y);
     const missing = y.filter(v => !comp.state[v]);
-    if (missing.length) notes.push(`No state field for ${missing.map(P.bare).join(', ')}: blanks show as "no eligible result", and held values can't be marked partial. Add '${P.bare(missing[0])} state' (P1 and T1 write it) to Tooltip or Detail.`);
+    if (missing.length) notes.push(`No state field for ${missing.map(P.bare).join(', ')}: blanks show as "no eligible result", and held values can't be marked partial. Add '${unsummarized(missing[0])} state' (P1 and T1 write it) to Tooltip or Detail in Tableau, or to the 'States and held counts' well in Power BI.`);
     if (m.color && y.length > 1) notes.push(`With a series on the legend, one measure is drawn: ${P.bare(y[0])}. ${y.slice(1).map(P.bare).join(', ')} left out; remove the series to compare measures.`);
     if (m.truncated) notes.push(`The host sent the first ${m.truncated} rows only; the chart may be missing data. Filter the view to fewer rows.`);
     const xs = [], seen = new Set();

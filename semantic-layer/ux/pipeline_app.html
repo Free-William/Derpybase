@@ -10,6 +10,12 @@
 /*STUDIO_CSS*/
 </style>
 <style>
+/*SNAPCSS*/
+</style>
+<style>
+/*KITCSS*/
+</style>
+<style>
 /* ---------- the road: additions on top of Studio's stylesheet ---------- */
 header a.out{color:#bdbdc9;text-decoration:none;padding:6px 10px;border-radius:6px;font-size:12.5px}
 header a.out:hover{background:#2c2c38;color:#fff}
@@ -229,7 +235,7 @@ details.coldet{margin-top:12px}
 .hqt td:nth-child(4){max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .chipbtn.mini{font-size:11px;padding:1px 7px}
 .wit{border-radius:10px;padding:10px 12px;border:1px solid}
-.wit.ok{border-color:#1d7a4f;background:#f1f8f3}.wit.bad{border-color:#b4372b;background:#fbeceb}
+.wit.ok{border-color:#1d7a4f;background:#f1f8f3}.wit.bad{border-color:#b4372b;background:#fbeceb}.wit.unv{border-color:#c9c9d6;background:#fff}
 .wit details{margin-top:6px}
 .pcard{border:1px solid var(--line);border-left:4px solid #4b3fd1;border-radius:8px;padding:6px 9px;margin:0 0 6px;background:#fff;animation:pop .3s ease-out}
 .pcard .ph{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
@@ -281,7 +287,7 @@ details.coldet{margin-top:12px}
 
 </style>
 </head>
-<body>
+<body class="snap">
 <div class="app" style="grid-template-rows:auto 1fr">
 <header>
   <div class="logo">DERPYBase Studio<small>the whole road · Pinwheel stage A</small></div>
@@ -343,7 +349,7 @@ details.coldet{margin-top:12px}
 <div class="pmain pv" id="v-curate">
   <aside class="pane left"><div class="treehead"><b>Choices</b><div class="small">Each card is a decision a person could make about the holds. Turn any mix on and the page re-runs the gate; nothing is recorded.</div><div class="small" style="margin-top:4px"><b style="color:#1d7a4f">green</b> frees holds · <b style="color:var(--held)">red</b> blocks more data</div></div>
     <div style="padding:8px 10px" id="adjs"></div></aside>
-  <div class="pane center"><div class="inner" id="curpane"></div></div>
+  <div class="pane center"><div class="inner"><div id="curhead"></div><div id="cursnapbox"><h3 class="sh3">Snap the choices together</h3><div class="small" style="margin:-4px 0 2px">The same choices as the cards, as pieces. A choice's tabs are the kinds of hold it releases, read from the page's own gate. One that blocks more data than it frees says so before it lands. ▶ Snap it together replays your choices one at a time, and the gate below re-routes after each.</div><div id="cursnap"></div></div><div id="curpane"></div></div></div>
   <aside class="pane right"><div class="wiki" id="curside"></div></aside>
 </div>
 
@@ -369,6 +375,7 @@ details.coldet{margin-top:12px}
 <svg id="fcursor" viewBox="0 0 18 18" style="display:none"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" fill="#111" stroke="#fff" stroke-width="1.3"/></svg>
 
 <script id="pipeline" type="application/json">/*PIPELINE*/</script>
+<script>/*KITJS*/</script>
 <script>
 'use strict';
 const D = JSON.parse(document.getElementById('pipeline').textContent);
@@ -559,6 +566,60 @@ function renderIntake(){
   if (SEL.intake === '§drop' && DROP) return renderDropped();
   renderFile(FILES.find(f => f.file === SEL.intake) || FILES[0]);
 }
+// ------------------------------------------------------------ staging as snap pieces (snap/kit.js)
+// A column is a piece whose tabs are the shapes its values come in (shape_of() in pipeline_bridge.py, over every row,
+// not a sample). Its key takes the shapes its type admits: a date key takes YYYY-MM-DD, and MM/DD/YYYY only while the
+// source's format is declared (D-PIPE-01 for East Calder); an amount takes numbers, and $ amounts only with the declared
+// format; a code or text key takes anything. That's the page gate's own typeOk rule, so a refusal here is the gate's.
+const SHAPES = [['iso', 'YYYY-MM-DD'], ['mdy', 'MM/DD/YYYY'], ['dollar', '$ amount'], ['num', 'number'], ['text', 'other text'], ['blank', 'blank']];
+function shapesOf(c){
+  const sh = c.shape || {}, out = [];
+  if (sh.iso > 0) out.push('iso'); if (sh.mdy > 0) out.push('mdy'); if (sh.dollar > 0) out.push('dollar');
+  if (sh.num - (sh.dollar || 0) > 0) out.push('num');
+  if (1 - (sh.iso || 0) - (sh.mdy || 0) - (sh.num || 0) > 0.0005 && c.distinct) out.push('text');
+  if (c.blank) out.push('blank');
+  return out;
+}
+function keyTakes(key, src, declared){
+  const T = termsFor(new Set(CUR.on))[key] || {}, t = T.type, blank = T.blank ? ['blank'] : [];   // a blank fits only with a declared meaning
+  if (t === 'date') return ['iso'].concat(declared && src === 'EC' ? ['mdy'] : [], blank);
+  if (t === 'decimal' || t === 'integer') return ['num'].concat(declared && src === 'EC' ? ['dollar'] : [], blank);
+  return ['iso', 'mdy', 'dollar', 'num', 'text'].concat(blank);
+}
+function stageSnap(f, map){
+  const root = $('#stagesnap'); if (!root || typeof SnapKit === 'undefined') return;
+  const pieces = {}, mapped = f.cols.filter(c => map[c.name]), loose = f.cols.filter(c => !map[c.name] && c.distinct);
+  f.cols.filter(c => c.distinct || map[c.name]).forEach(c => pieces['c:' + c.name] = {label: map[c.name] ? `${c.name} → ${map[c.name]}` : c.name, rail: 'cols', hue: SRC_COL[f.src], teeth: shapesOf(c), col: c, key: map[c.name],
+    tip: map[c.name] ? `${(D.gate_terms[map[c.name]] || {}).type || 'unknown'} key; values: ${shapesOf(c).map(x => SHAPES.find(y => y[0] === x)[1]).join(', ')}` : 'No dictionary key: kept in intake only'});
+  const ec = f.src === 'EC', decl = 'd:D-PIPE-01';
+  if (ec) pieces[decl] = {label: 'D-PIPE-01 · EC formats', note: 'MM/DD/YYYY, $', rail: 'with', hue: '#1d7a4f', tip: (D.decisions.find(x => x[0] === 'D-PIPE-01') || [])[2]};
+  const declared = st => ec && st.with.includes(decl);
+  const name = x => SHAPES.find(y => y[0] === x)[1];
+  SnapKit.board(root, {name: 'Staging mapping for ' + f.file, slots: SHAPES.map(([id, label]) => ({id, label})), toothWords: {tab: 'comes in', socket: 'has'}, keyLabel: 'A tab is a shape the column’s values come in',
+    rails: [{id: 'with', kw: 'Read with', kind: 'plain', flex: '1 1 200px', empty: ec ? 'no declared format' : 'no declared format needed: this source sends YYYY-MM-DD'},
+            {id: 'cols', kw: 'Staged onto keys', kind: 'tab', flex: '4 1 420px', empty: 'snap a column onto its key'}],
+    pieces, tray: Object.keys(pieces), trayLabel: 'Columns of ' + f.file,
+    state: {with: ec && !CUR.on.includes('no_ec_format') ? [decl] : [], cols: mapped.map(c => 'c:' + c.name).filter(id => pieces[id] && pieces[id].teeth.every(x => keyTakes(pieces[id].key, f.src, ec && !CUR.on.includes('no_ec_format')).includes(x)))},
+    fit(id, rail, st){
+      const P = pieces[id];
+      if (rail === 'with') return {ok: true, forecast: 'declares the format, so the gate parses it'};
+      if (!P.key) return {ok: false, plain: `${P.col.name} has no dictionary key, so it stays in intake as raw rows and never reaches the gate. A person, or the AI on a drifted file, proposes a key first.`, fixes: []};
+      const takes = keyTakes(P.key, f.src, declared(st)), miss = P.teeth.filter(x => !takes.includes(x));
+      if (!miss.length) return {ok: true, forecast: `${P.key} takes ${P.teeth.map(name).join(' and ')}`};
+      if (miss.length === 1 && miss[0] === 'blank') return {ok: false, plain: `${P.col.name} has ${P.col.blank} blank value${P.col.blank > 1 ? 's' : ''}, and nobody has said what a blank means for ${P.key}. The gate holds each one (HOLD-BLANK) rather than guess. Declaring a meaning is a choice on the Curate tab.`, fixes: []};
+      return {ok: false, plain: `${P.key} is a ${(D.gate_terms[P.key] || {}).type} key and ${P.col.name} has ${miss.map(name).join(' and ')} values. The gate would refuse the whole unit rather than guess what ${miss.includes('mdy') ? '03/04/2024' : 'they'} means.`,
+        fixes: ec && !declared(st) ? [{label: 'Snap in D-PIPE-01, the declared format', apply: s2 => { s2.with = [decl]; s2.cols.push(id); }}] : []};
+    },
+    tooth(id, slot, st){ const P = pieces[id]; if (!P.key || !st.cols.includes(id)) return ''; return keyTakes(P.key, f.src, declared(st)).includes(slot) ? 'lock' : 'clash'; },
+    onChange(st){
+      const bad = st.cols.filter(id => pieces[id].key && pieces[id].teeth.some(x => !keyTakes(pieces[id].key, f.src, declared(st)).includes(x)));
+      let note = root.parentNode.querySelector('.stagenote'); if (!note){ note = document.createElement('div'); note.className = 'stagenote small'; root.after(note); }
+      const held = mapped.filter(c => pieces['c:' + c.name] && !st.cols.includes('c:' + c.name) && pieces['c:' + c.name].teeth.includes('blank') && !keyTakes(c.key || map[c.name], f.src, declared(st)).includes('blank'));
+      note.innerHTML = (bad.length ? `<span style="color:var(--held)"><b>${bad.length} column${bad.length > 1 ? 's' : ''} the gate would refuse</b> (red tabs): ${bad.map(id => esc(pieces[id].col.name)).join(', ')}. That's what <a href="#" data-go="curate">undoing D-PIPE-01 on the Curate tab</a> shows: the whole unit is refused.</span>` : `${st.cols.length} of ${mapped.length} mapped columns staged, every tab on a key that takes it.`)
+        + (held.length ? ` ${held.map(c => esc(c.name)).join(', ')} ${held.length > 1 ? 'have' : 'has'} blanks with no declared meaning: those values are held, so the piece waits in the tray.` : '')
+        + ' The counts on the right are the recorded run.';
+    }});
+}
 function driftOf(f){
   const fam = FILES.filter(x => famOfFile(x) === famOfFile(f)).sort((a,b) => a.file.localeCompare(b.file)), i = fam.indexOf(f);
   if (i <= 0) return null; const a = fam[i-1].cols.map(c => c.name), b = f.cols.map(c => c.name);
@@ -576,6 +637,7 @@ function renderFile(f){
     h += `<h3 class="sh3">Mapping · source columns to dictionary keys ${layerLegend()}</h3>`;
     if (drift) h += `<div class="bar"><button class="chipbtn on" id="playdrift">▶ Watch the AI map the new column</button><span class="small">A scripted demo of how a drifted column gets a proposed mapping: by name and by the shape of its values, never by position.</span></div>`;
     h += canvasHTML(f.cols, map, {drift, foot:'Hover a column or a key. Wires take the key’s layer colour; a dashed second colour marks a key both layers share.'}) + '<div id="driftbox"></div><div id="colstory"></div>';
+    h += `<h3 class="sh3">The same mapping as snap pieces</h3><div class="small" style="margin:-4px 0 2px">A column's tabs are the shapes its values come in, counted over every row of the file. It snaps onto its key only if the key takes every one of those shapes. A declared format is a piece too: take it out and see which columns the gate would refuse.</div><div id="stagesnap"></div>`;
     h += `<details class="coldet"><summary class="small">Every column in detail</summary>`;
   }
   h += `<table class="cols"><tr><th>Source column</th><th></th><th>Dictionary key</th><th>Blank</th><th>Distinct</th><th>Most common values</th></tr>`;
@@ -590,6 +652,7 @@ function renderFile(f){
   h += '</table>' + (map ? '</details>' : '');
   $('#filepane').innerHTML = h;
   if (map){ wireCanvas($('#mapcv')); const c0 = f.cols.find(c => map[c.name]); if (c0) $('#colstory').innerHTML = columnStory(f, c0, map[c0.name]); }
+  if (map) stageSnap(f, map);
   // side: where its rows went
   const T = Object.values(out).reduce((a,b)=>a+b,0);
   const runs = LOG.filter(l => baseBatch(l.batch) === f.batch);
@@ -1270,7 +1333,7 @@ function proposalHTML(){
 function witnessHTML(){
   const W = gateWitness(), ok = W.filter(w => !w.why.length).length, cur = [...CUR.on].sort().join(',');
   const match = W.find(w => [...w.adj].sort().join(',') === cur);
-  return `<div class="wit ${ok === W.length ? 'ok' : 'bad'}"><b>${ok === W.length ? '✓' : '✗'} The page's gate agrees with the kernel on ${ok} of ${W.length} kernel runs</b>
+  return `<div class="wit ${ok !== W.length ? 'bad' : match ? 'ok' : 'unv'}"><b>${ok !== W.length ? '✗' : match ? '✓' : '○'} The page's gate agrees with the kernel on ${ok} of ${W.length} kernel runs</b>
     <div class="small">${match ? `This mix is one of them (${esc(match.label)}): the real kernel produced the same counts when this page was built.` : ok === W.length ? `This mix was not run through the kernel. The page's gate is the same code that matched every single choice and all five fixes together.` : `This mix was not run through the kernel, and the page's gate does not match every run above, so treat these numbers with care.`}</div>
     <details><summary class="small">What is compared</summary><div class="small">The runs: the recorded run, plus the kernel run once per single choice and once with all five fixes when this page was built. Compared per admission unit: admitted or refused, values admitted, values held; holds by code; approved and proposed rows in the store. Not compared: each row's outcome, stored values and valid times, and the dictionary unit. A witness test compares stored rows separately for three more mixes.</div>
     ${W.map(w => `<div class="vrow"><span class="heat" style="background:${w.why.length ? '#b4372b' : '#1d7a4f'}"></span><span class="vn">${esc(w.label)}</span><span class="vc">${w.why.length ? esc(w.why[0]) : 'same'}</span></div>`).join('')}</details></div>`;
@@ -1278,9 +1341,10 @@ function witnessHTML(){
 function renderCurate(){
   const s = simulate(CUR.on), b = simulate([]);
   $('#adjs').innerHTML = ADJ_IDS.map(adjCard).join('');
-  $('#curpane').innerHTML = `<h2 class="t">Curate: try a choice, watch the road re-route <button class="chipbtn mini rwjump" data-go="rows" data-sel="gate">Watch the rows walk</button></h2>
-    <div class="sub">Every hold on stage A is waiting on a choice someone has to make: a code to add, a blank to declare, a transform to allow. Turn choices on and the page re-runs all ${fmtN.format(INTAKE.length)} staged values through its own copy of the gate, then shows what moves. Nothing is recorded.</div><div style="margin:4px 0 2px">${layerLegend()}</div>
-    <div class="kpis" id="ckpi" aria-live="polite">${kpiTiles(s, b)}</div>
+  $('#curhead').innerHTML = `<h2 class="t">Curate: try a choice, watch the road re-route <button class="chipbtn mini rwjump" data-go="rows" data-sel="gate">Watch the rows walk</button></h2>
+    <div class="sub">Every hold on stage A is waiting on a choice someone has to make: a code to add, a blank to declare, a transform to allow. Turn choices on and the page re-runs all ${fmtN.format(INTAKE.length)} staged values through its own copy of the gate, then shows what moves. Nothing is recorded.</div><div style="margin:4px 0 2px">${layerLegend()}</div>`;
+  // the snap board sits between the heading and the results, and is never redrawn with them (focus stays put)
+  $('#curpane').innerHTML = `<div class="kpis" id="ckpi" aria-live="polite">${kpiTiles(s, b)}</div>
     ${CUR.on.length ? '' : '<div class="small" style="margin:-6px 0 8px">As recorded, the one refused unit is East Calder’s first eligibility load (fixed by D-PIPE-01 as a new batch). Flip a card on the left to see these tiles move.</div>'}
     <h3 class="sh3">The gate, one layer per choice · click it, then scroll through the steps</h3>
     <div class="sankeybox" id="cur3d" data-s3k="curate">${stepsSankey()}</div>
@@ -1294,13 +1358,56 @@ function renderCurate(){
     <div class="small">The AI run is a scripted demo: its steps are fixed in this page, no model is running, and it can only propose.</div>
     <h3>Proposal for a person</h3><div id="proposal">${proposalHTML()}</div>`;
   const el = $('#cur3d .s3d'); if (el) s3dLayout(el);
+  syncCurateSnap();
 }
 function setAdj(a, on){
+  if (CSNAP && CSNAP.busy) return toast('The choices are replaying; try again when it finishes.');
+  if (on && CSNAP && !CUR.on.includes(a) && !CUR.playing){ const F = CSNAP.fitOf(a); if (!F.ok){ CSNAP.refuse(a, F); return; } }   // a card is the same piece: same check, same words
   const i = CUR.on.indexOf(a); if (on && i < 0) CUR.on.push(a); if (!on && i >= 0) CUR.on.splice(i, 1);
   if (ADJ_KEY[a] !== undefined && on) CUR.key = ADJ_KEY[a];
   renderCurate();
   const el = $('#cur3d .s3d'); if (el) s3dWake(el);
 }
+// ------------------------------------------------------------ Curate as snap pieces (snap/kit.js, the same pieces as Studio's Build)
+// Each choice is a piece. Its tabs are the kinds of hold it releases, read from the page's own gate (simulate, checked
+// against the kernel above), so the picture and the result can't disagree. A choice that blocks more data than it frees
+// is refused with what it would break, and "snap it in anyway" is the fix, so the cost is said before it lands. Snapping
+// and the cards are one state (CUR.on): flip a card and the piece moves; snap a piece and the card turns on.
+const CSNAP_SLOTS = [['HOLD-UNKNOWN-CODE', 'Unknown code'], ['HOLD-BLANK', 'Blank'], ['HOLD-CONFLICT', 'Conflict']];
+function releasesOf(a, others){
+  const b = simulate(others.filter(x => x !== a)), s = simulate(others.filter(x => x !== a).concat([a]));
+  const newRef = s.refusedUnits.length - b.refusedUnits.length;
+  // holds that vanish because their whole unit is now refused aren't released, so a choice that refuses units frees nothing
+  const out = newRef > 0 ? [] : CSNAP_SLOTS.filter(([c]) => (s.holds[c] || 0) < (b.holds[c] || 0)).map(([c]) => c);
+  const freed = newRef > 0 ? 0 : Object.keys(b.holds).reduce((n, c) => n + Math.max(0, (b.holds[c] || 0) - (s.holds[c] || 0)), 0);
+  return {teeth: out, freed, newRef, newHolds: Math.max(0, s.holdList.length - b.holdList.length), proposed: s.proposed - b.proposed};
+}
+let CSNAP = null;
+function curateSnap(){
+  if (CSNAP || typeof SnapKit === 'undefined' || !$('#cursnap')) return CSNAP;
+  const pieces = {};
+  ADJ_IDS.forEach(a => pieces[a] = {label: ADJ_SHORT[a], rail: 'on', hue: ADJ[a].kind === 'policy' ? '#8a5a00' : ADJ[a].kind === 'intake' ? '#4b3fd1' : '#1d7a4f', tip: ADJ[a].title,
+    note: KIND_LABEL[ADJ[a].kind].split(' ')[0].toLowerCase(), teeth: st => releasesOf(a, st.on).teeth});
+  CSNAP = SnapKit.board($('#cursnap'), {name: 'Curate choices', slots: CSNAP_SLOTS.map(([id, label]) => ({id, label})), toothWords: {tab: 'releases', socket: 'has'}, keyLabel: 'A tab is a kind of hold the choice releases',
+    rails: [{id: 'on', kw: 'Run the gate with', kind: 'tab', empty: 'no choices: the gate as recorded'}],
+    pieces, tray: ADJ_IDS.slice(), trayLabel: 'Choices', state: {on: CUR.on.slice()}, replayPause: 900,
+    fit(a, rail, st){
+      const r = releasesOf(a, st.on);
+      const cost = [r.newRef > 0 ? `refuses ${r.newRef} more unit${r.newRef > 1 ? 's' : ''}` : '', r.proposed > 0 ? `${fmtN.format(r.proposed)} more rows wait for a person` : ''].filter(Boolean);
+      if (cost.length && !r.freed) return {ok: false, plain: `${ADJ[a].title} frees nothing on stage A and ${cost.join(', and ')}. ${ADJ[a].what}`,
+        fixes: [{label: 'Snap it in anyway, to see what breaks', go: false, apply: s => s.on.push(a)}]};
+      if (!r.freed && !r.teeth.length) return {ok: false, plain: `Nothing left for ${ADJ_SHORT[a]} to do: the choices already in release what it would.`, fixes: []};
+      return {ok: true, forecast: `releases ${r.freed} hold${r.freed === 1 ? '' : 's'}${cost.length ? ' · ' + cost.join(' · ') : ''}`};
+    },
+    tooth: (a, slot, st) => st.on.includes(a) ? 'lock' : '',
+    onChange(st, ev){
+      if (!ev || ev.type === 'set' && st.on.join() === CUR.on.join()) return;
+      CUR.on = st.on.slice(); const last = st.on[st.on.length - 1]; if (last && ADJ_KEY[last] !== undefined && ADJ_KEY[last]) CUR.key = ADJ_KEY[last];
+      renderCurate(); const el = $('#cur3d .s3d'); if (el) s3dWake(el);
+    }});
+  return CSNAP;
+}
+function syncCurateSnap(){ const B = curateSnap(); if (B && B.state.on.join() !== CUR.on.join() && !B.busy) B.adopt({on: CUR.on.slice()}); }
 async function aiClear(){
   if (CUR.playing) return; CUR.playing = true; CUR.on = []; renderCurate();
   $('#scriptnote').classList.add('on');
@@ -1723,7 +1830,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ RWS.filt = {}; RWS.ent = null; RWS.match = null; RWS.only ? rwRelayout(true) : (rwSide(), rwKick()); rwAnnounce('Key set cleared.'); }
 });
 if (window.ResizeObserver) new ResizeObserver(() => { if (TAB === 'rows' && rwCanvas() && rwCanvas().clientWidth) rwRelayout(false); }).observe(document.body);
-function setAdjQuiet(a){ const i = CUR.on.indexOf(a); if (i < 0) CUR.on.push(a); else CUR.on.splice(i, 1); }
+function setAdjQuiet(a){ if (CSNAP && CSNAP.busy) return; const i = CUR.on.indexOf(a); if (i < 0) CUR.on.push(a); else CUR.on.splice(i, 1); }
 document.addEventListener('change', e => {
   if (TAB !== 'rows') return;
   const id = e.target.id;

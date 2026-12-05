@@ -1,0 +1,305 @@
+# DERPYBase features: Studio
+
+The semantic layer and the dashboards, charts and views drawn on it. 23 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+
+[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
+
+## Slicers and click to cross-filter
+
+> **In review, [PR 58](https://github.com/Free-William/Derpybase/pull/58).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why.">
+
+**A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why.**
+
+Slicers sit above the dashboard's tiles, and clicking a mark filters the other tiles on every dimension it stands for. A tile is either fully filtered or untouched: when a dimension can't reach every fact a tile reads, the tile keeps its numbers and its badge names the reason, because filtering one side of a ratio like PMPM would give a number that looks right and isn't.
+
+Built with: Studio: the Dashboard tab.
+
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## Crosstab with totals by meaning
+
+> **In review, [PR 58](https://github.com/Free-William/Derpybase/pull/58).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last.">
+
+**Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last.**
+
+The crosstab computes totals by what each measure means, never by adding up what's on screen: an additive measure sums the cells that have a value, and a ratio like PMPM is re-divided from its summed parts. Every cell shows its state with the same cues as the charts (no result, partial, incomplete).
+
+Built with: Studio: the Build tab, drawn as a crosstab.
+
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## ZIP3 map with small-cell suppression
+
+> **In review, [PR 58](https://github.com/Free-William/Derpybase/pull/58).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/studio-map.gif" width="720" alt="PMPM by ZIP3 on hex tiles over New England: areas with fewer than 11 members are hatched and marked &lt;11 with no value, and an area with no member is an outline, not a zero.">
+
+**PMPM by ZIP3 on hex tiles over New England: areas with fewer than 11 members are hatched and marked <11 with no value, and an area with no member is an outline, not a zero.**
+
+ZIP3 is a restricted field, shown only as aggregates: any area with fewer than 11 members behind it is suppressed, following the CMS cell-size rule, and no area can be drilled to member rows. This is presentation-level suppression, the way a governed release would look; a real deployment enforces the rule in the server's read layer.
+
+Built with: Studio: the Build tab, drawn as a map.
+
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## The AI builds a dashboard from words
+
+<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile.">
+
+**A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile.**
+
+Studio plans the dashboard from the words and the dictionary, live and without a language model: a word it can't match is named, never guessed. The AI builds through the same field list and shelves you use, so you can watch, stop and edit any step.
+
+Built with: Studio: typed words, read by the rule-based planner.
+
+Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
+
+## Snap pieces
+
+<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.">
+
+**A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.**
+
+Build reads as one sentence: Show measures by dimensions only filters as chart. Each piece's teeth are drawn from the join graph, so a piece fits exactly when Studio's own rule says the view is sound, and a refusal comes with one plain sentence and a fix button.
+
+Built with: Studio: the Build tab.
+
+Read more: [Snap pieces (`snap.js`, `snap.css`)](../../semantic-layer/ux/snap/README.md) · added 2026-12-03
+
+## Parameters and hierarchy stacks
+
+<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy.">
+
+**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy.**
+
+A parameter is a value you pick once, wired into every piece that uses it: change it and the filter, the calculation and every pinned sheet follow. Hierarchy stacks drill by stacking dimension pieces from the declared roll-ups, and each level keeps its own sockets, so you can see reach narrow as you drill.
+
+Built with: Studio: the Build tab and the Fields tab.
+
+Read more: [Snap pieces (`snap.js`, `snap.css`): Parameters and hierarchy stacks (links.js)](../../semantic-layer/ux/snap/README.md#parameters-and-hierarchy-stacks-linksjs) · added 2026-12-03
+
+## Pull lines and Member's attributes
+
+<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread.">
+
+**Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread.**
+
+While you hold a piece, up to four faint lines run to its strongest partners, each with its reason: a dictionary pairing, a declared roll-up, sheets that used both, or how much PMPM spreads across an attribute. With Member on the board, a drawer lists its attributes grouped by where each is recorded.
+
+Built with: Studio: the Build tab.
+
+Read more: [Snap pieces (`snap.js`, `snap.css`): Pull lines and Member's attributes (pull.js)](../../semantic-layer/ux/snap/README.md#pull-lines-and-members-attributes-pulljs) · added 2026-12-03
+
+## Hover links
+
+<img src="../images/semantic-motion-hover-links.gif" width="720" alt="Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don't use it dim.">
+
+**Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don't use it dim.**
+
+Every field in the list knows which tiles it feeds. A key both layers share, like Payer, lights tiles in both, while a field of one layer lights only its own, so the shape of a dashboard shows at a glance.
+
+Built with: Studio: the Dashboard tab.
+
+Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
+
+## Tooltips that know what a field means
+
+<img src="../images/semantic-motion-tooltips.gif" width="720" alt="PMPM's tooltip shows its definition, approval, sources, value, sparkline and caveat; Age band's shows its spread; Specialty's warns of a chasm trap; one click opens the field's page.">
+
+**PMPM's tooltip shows its definition, approval, sources, value, sparkline and caveat; Age band's shows its spread; Specialty's warns of a chasm trap; one click opens the field's page.**
+
+Hovering a field shows what it means and how far to trust it, drawn as small charts rather than a paragraph. All values opens a page with every value, its share and its cost per claim.
+
+Built with: Studio: the Fields tab.
+
+Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
+
+## Time-layered Sankey
+
+<img src="../images/semantic-motion-sankey-sheets.gif" width="720" alt="Paid cost flows from payer to kind of bill to specialty, one month per translucent sheet, and each turn of the mouse wheel brings a month to the front.">
+
+**Paid cost flows from payer to kind of bill to specialty, one month per translucent sheet, and each turn of the mouse wheel brings a month to the front.**
+
+A Sankey usually shows one period. Here every month is a layer in depth, so you scroll through time and watch the flows change, and at rest the months settle back into a stack with the one you stopped on outlined.
+
+Built with: Studio: the Build tab, drawn as a Sankey.
+
+Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
+
+## Tall rows to a star, transposed
+
+<img src="../images/semantic-motion-hybrid-transpose.gif" width="720" alt="Twenty tall rows slide into a five-row member table, fan out on member_key into member-month, claim and paid facts, and each column gets its semantic label.">
+
+**Twenty tall rows slide into a five-row member table, fan out on member_key into member-month, claim and paid facts, and each column gets its semantic label.**
+
+The tall side and the star hold the same facts in two shapes. Transposing gives one row per member with a column per attribute, which joins to the facts on the member key; the semantic layer then names each column and marks what a measure needs, such as PMPM needing Month or Year.
+
+Built with: An explainer page, drawn from the Studio sample.
+
+Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
+
+## The hybrid layer: who, then how much
+
+<img src="../images/semantic-motion-hybrid-layer.gif" width="720" alt="Two attributes on the tall side narrow 160 members to 8, a semi-join lights their rows in the star, immature months grey out, and PMPM bars appear by payer.">
+
+**Two attributes on the tall side narrow 160 members to 8, a semi-join lights their rows in the star, immature months grey out, and PMPM bars appear by payer.**
+
+The tall side finds who, and the star counts how much. Conditions on attributes combine cheaply on tall rows, and the resulting key set is semi-joined into the facts, where measures are computed as usual.
+
+Built with: An explainer page, drawn from the Studio sample.
+
+Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
+
+## Patient journeys
+
+<img src="../images/patient-journeys.gif" width="720" alt="Dots leave home through five ways in, fill the ER, switch to swim-lanes by way in, follow one early step-down back to the ER, and end on the day-30 card.">
+
+**Dots leave home through five ways in, fill the ER, switch to swim-lanes by way in, follow one early step-down back to the ER, and end on the day-30 card.**
+
+Patient journeys is a Studio viz type: one dot per person, moving through a process map. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots.
+
+Built with: Its own Studio page today; the Flows tab draws the same moving dots from nodes.
+
+Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-patient-journeys.md) · added 2026-12-02
+
+## Patient journeys: the calendar week
+
+<img src="../images/patient-journeys-week.gif" width="720" alt="A week at an emergency department on real time, Monday to Sunday, with nights darkening the map and the ER's daily tide on the strip below.">
+
+**A week at an emergency department on real time, Monday to Sunday, with nights darkening the map and the ER's daily tide on the strip below.**
+
+1,414 patients from one week, each followed for 30 days. Dashed loops count the patients who came back after an early step-down, KPI tiles track census, beds, returns and allowed cost, and the week ends on two heat strips, hour by hour.
+
+Built with: Its own Studio page today; the Flows tab draws the same moving dots from nodes.
+
+Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-patient-journeys.md) · added 2026-12-02
+
+## Patient journeys on a phone
+
+<img src="../images/patient-journeys-phone.gif" width="320" alt="The same viz on a phone: the map turns to flow top to bottom, and the clip ends on the day-30 card.">
+
+**The same viz on a phone: the map turns to flow top to bottom, and the clip ends on the day-30 card.**
+
+On a narrow screen the map flows top to bottom, and the swim-lane layout is hidden because it can't be read at that size. The recorders step a paused page frame by frame, so every run gives the same clip.
+
+Built with: Its own Studio page today; the Flows tab draws the same moving dots from nodes.
+
+Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-patient-journeys.md) · added 2026-12-02
+
+## The Flows tab
+
+> **In review, [PR 58](https://github.com/Free-William/Derpybase/pull/58).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.">
+
+**One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.**
+
+The Flows tab draws where members go between care settings: a person edits one thing, the nodes, and each field snapped onto them changes what the same rows are drawn as. It reads the settled claim chains Studio already has, so nothing new is computed for it.
+
+Built with: Studio: the Flows tab.
+
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## Flows hybrids: nodes drawn as charts
+
+> **In review, [PR 58](https://github.com/Free-William/Derpybase/pull/58).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/flow-hybrids.gif" width="320" alt="In the Flows tab, each node of the care map becomes a small chart of its own rows, and moving dots carry a journey strip of where each member has been.">
+
+**In the Flows tab, each node of the care map becomes a small chart of its own rows, and moving dots carry a journey strip of where each member has been.**
+
+A node can be drawn as a chart of the rows inside it, so the network and the charts share one space and one selection. The same rows and the same node grammar draw every form.
+
+Built with: Studio: the Flows tab.
+
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## A hybrid chart, built piece by piece
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/hybrids-build.gif" width="720" alt="The bench rebuilds &quot;Scatter that keeps its links&quot; in front of you: providers as nodes, links by shared patients, placed by links across and paid up, drawn as payer rings. Each piece snaps into the sentence and the picture follows.">
+
+**The bench rebuilds "Scatter that keeps its links" in front of you: providers as nodes, links by shared patients, placed by links across and paid up, drawn as payer rings. Each piece snaps into the sentence and the picture follows.**
+
+Every hybrid is a sentence of pieces over the same 785 claim rows, so any of them can be rebuilt by picking pieces, or by typing the view you want. The plan comes from your words in the page, with no language model, and a piece that won't fit says why and offers the fix.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Handoff loom, built piece by piece
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/hybrids-build-loom.gif" width="720" alt="Providers laid out as lanes, a thread woven each time a patient moves to a different provider, claim ticks, and side bars of paid, assembled one piece at a time until the full loom is back.">
+
+**Providers laid out as lanes, a thread woven each time a patient moves to a different provider, claim ticks, and side bars of paid, assembled one piece at a time until the full loom is back.**
+
+About 190 handoffs between 21 providers in one picture, with handoffs per month on top to brush a window. The clip is the bench replaying its own recipe: the same pieces a person would pick.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Corona of diagnoses, built piece by piece
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/hybrids-build-corona.gif" width="720" alt="Diagnosis chapters go around a circle as payer-stacked bars of paid, chords join chapters that share patients, and dots are sized by patients, each added as a piece.">
+
+**Diagnosis chapters go around a circle as payer-stacked bars of paid, chords join chapters that share patients, and dots are sized by patients, each added as a piece.**
+
+Fifteen diagnosis chapters and 33 chords from the same claim rows. The hub is Checkups, which shares patients with 10 of the other 14 chapters.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Knock a provider out, built piece by piece
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/hybrids-build-knockout.gif" width="720" alt="A web of providers linked by shared patients, sized by paid, with a chart of paid by month under it, assembled from pieces; knocking out the hub shows what the network loses.">
+
+**A web of providers linked by shared patients, sized by paid, with a chart of paid by month under it, assembled from pieces; knocking out the hub shows what the network loses.**
+
+Copperbeech Regional Hospital holds 52% of paid. Click a provider to remove it and the chart under the web shows what is left. The recipe is a sentence, so the same view can be asked for in words.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Ten network and chart hybrids
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/hybrids-tour.gif" width="720" alt="A scroll through all ten: a handoff loom, a corona of diagnoses, who was seen next after the ER, patient threads, a payer exit test, hubs taken out, a provider knocked out, a scatter that keeps its links, codes that share patients, and bars that open into their network.">
+
+**A scroll through all ten: a handoff loom, a corona of diagnoses, who was seen next after the ER, patient threads, a payer exit test, hubs taken out, a provider knocked out, a scatter that keeps its links, codes that share patients, and bars that open into their network.**
+
+Ten hybrids, each built independently by a different Claude agent (Haiku, Sonnet or Opus), all drawn from the same 785 claim rows. Every card carries its recipe in one shared format, the sentence you would type to get it, and an "Open in pieces" button that loads it into the bench.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Campaign Studio builds a level-up advisor
+
+<img src="../images/campaign-studio.gif" width="720" alt="On a tabletop campaign, &quot;Build it in front of me&quot; drives the Build tab: fields go onto the shelves one step at a time, a rumour is filtered out because it is not canon, and tiles are pinned to the Level up page.">
+
+**On a tabletop campaign, "Build it in front of me" drives the Build tab: fields go onto the shelves one step at a time, a rumour is filtered out because it is not canon, and tiles are pinned to the Level up page.**
+
+The same Studio on a second world: one character's sheet, nine sessions and the wizard rules from the SRD 5.2.1. Every tile is built through the field list and shelves a person uses; in this example the build steps are scripted, and each is shown in the step log.
+
+Built with: Studio: the Build tab, driven by a scripted build.
+
+Read more: [DERPYBase Studio, second example: a level-up advisor for a tabletop campaign](../25-studio-campaign.md) · added 2026-12-04
+
+---
+
+*Drawn from [`features.csv`](features.csv) by [`build_gallery.py`](build_gallery.py). [Back to the whole gallery](README.md).*

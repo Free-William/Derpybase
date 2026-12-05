@@ -1,5 +1,5 @@
 key,value
 title,Atlas data catalog
-subtitle,"A data catalog built from rows: datasets, columns, glossary terms, owners and reports, with certification as rules (invented data)"
+subtitle,"A data catalog built from rows: datasets, columns, glossary terms, owners and reports, with certification as rules (invented data, with synthetic depth added so there is enough to explore)"
 accent,#0f766e
 today,2026-11-30

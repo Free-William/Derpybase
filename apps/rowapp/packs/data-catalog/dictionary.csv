@@ -6,6 +6,11 @@ owner,Accountable person,text,,,no owner,data governance
 cert,Certification status,code,,Draft|Proposed|Certified|Deprecated,,data governance
 data_type,Physical type of a column,code,,integer|decimal|text|date|boolean,,scanner
 sensitivity,How sensitive the values are,code,,Public|Internal|Confidential|PHI,not classified yet,data governance
-system,Where a dataset lives,code,,Warehouse|Lake|CRM|Billing,,scanner
+system,Where a dataset lives,code,,Warehouse|Lake|CRM|Billing|Marketing platform|Product events|HRIS,,scanner
 refreshed,When the data last refreshed (ISO date),date,,,never,scanner
 tool,Which BI tool a report lives in,code,,Tableau|Power BI|Sheets,,report owner
+layer,Where a dataset sits in the pipeline (synthetic depth),code,,Raw|Staging|Core|Mart,,scanner
+row_count,Rows at the last scan (synthetic depth),integer,rows,,not counted yet,scanner
+quality,Share of data-quality tests passing (synthetic depth),integer,percent,,no tests yet,scanner
+null_pct,Share of a column's values that are blank (synthetic depth),decimal,percent,,not profiled yet,scanner
+views_30d,How often a report was opened in the last 30 days (synthetic depth),integer,views,,not tracked,report owner

@@ -64,23 +64,14 @@ HYBRIDS.push({
     const PRETTY = {payer: 'Payer', sex: 'Sex', dob: 'Birth date', zip: 'ZIP', svc_from: 'Service date', bill_kind: 'Bill kind', billing_name: 'Billing provider', billed_total: 'Billed total', paid_total: 'Paid total', paid_date: 'Paid date'}, MONEY = new Set(['billed_total', 'paid_total']);
     const fmt = (a, v) => v == null ? '—' : MONEY.has(a) ? '$' + Number(v).toFixed(2) : String(v);
     const claimOf = e => e.split('#')[0], short = e => e.replace(/^clm:BB:/, '').replace(/^mbr:BB:/, 'member '), day = s => String(s).slice(0, 10), verNo = e => +(e.split('#v')[1] || 0);
-    const replacedBy = {}; R.replaces.forEach(([from, to]) => { replacedBy[to] = from; });
-    const known = new Set(R.versions.filter(v => !d || R.rows.some(x => x.entity === v && day(x.learned_at) <= d)));
-    const believed = new Set([...known].filter(v => !(replacedBy[v] && known.has(replacedBy[v]))));
-    const V = R.rows.filter(x => cols.includes(x.attr)).map(x => x.entity === R.member ? {r: x, on: !d || day(x.learned_at) <= d} : !known.has(x.entity) ? {r: x, on: false, why: 'not learned yet'} : d && !believed.has(x.entity) ? {r: x, on: false, why: 'replaced by v' + verNo(replacedBy[x.entity])} : {r: x, on: true});
-    const keyAt = e => e === R.member || g === 'member' ? 'm' : g === 'claim' ? claimOf(e) : e;
-    const keys = []; V.filter(x => x.on && x.r.entity !== R.member).forEach(({r: x}) => { const k = keyAt(x.entity); if (!keys.includes(k)) keys.push(k); });
-    const rows = g === 'member' ? ['m'] : keys, PAL = ['#4b3fd1', '#c06a2b', '#2f7d8c', '#7a5cc7', '#4d8a3a', '#9c6b9e'], colour = {}; rows.forEach((k, i) => { colour[k] = PAL[i % 6]; });
-    const cell = (k, a) => V.filter(x => x.on && x.r.attr === a && (x.r.entity === R.member || keyAt(x.r.entity) === k)).map(x => x.r);
-    const used = new Set(), rowOf = {}; rows.forEach(k => cols.forEach(a => cell(k, a).forEach(x => { used.add(x.stmt); rowOf[x.stmt] = rowOf[x.stmt] || k; })));
-    const nCells = rows.length * cols.length, filled = rows.reduce((a, k) => a + cols.filter(c => cell(k, c).length).length, 0), blanks = nCells - filled, copies = filled - used.size;
+    const {V, rows, keyAt, cell, used, rowOf, nCells, filled, blanks, copies, replacedBy} = S.reshapeFacts(R, g, cols, d), PAL = ['#4b3fd1', '#c06a2b', '#2f7d8c', '#7a5cc7', '#4d8a3a', '#9c6b9e'], colour = {}; rows.forEach((k, i) => { colour[k] = PAL[i % 6]; });
     const why = [copies > 0 ? `${copies} cell${copies > 1 ? 's' : ''} repeat${copies > 1 ? '' : 's'} a member row (a member fact rides along on each of their claims)` : '', blanks ? `${blanks} cell${blanks > 1 ? 's are' : ' is'} blank: a fact that was never sent` : ''].filter(Boolean).join('; ') || 'One tall row per wide cell: nothing added, nothing lost';
     const gl = {member: 'member', claim: 'claim', version: 'claim version'}[g], sideways = dir === 'sideways';
     const caption = `${used.size} tall rows ${dir === 'unpivot' ? '⇄' : '→'} ${rows.length} row${rows.length === 1 ? '' : 's'} × ${cols.length} column${cols.length === 1 ? '' : 's'} = ${nCells} cells (one row per ${gl}${d ? ', as of ' + d : ', everything ever recorded'}). ${why}.`.replace('→', dir === 'unpivot' ? '←' : '→');
     let prog = 1, cancel = null, geo = [];
     const svg = K.stage(el, (svg, W) => {
       const narrow = W < 760, m = 12, px = narrow ? 10 : 11.5, cap = S.wrap(caption, W - 2 * m - 92, 12.5), hy = 18 + cap.length * 16 + 10;
-      let s = '', trunc = (t, w, p) => { t = String(t); const per = Math.max(2, Math.floor((w - 8) / (p * .56))); return t.length > per ? t.slice(0, per - 1) + '…' : t; };
+      let s = '', trunc = (t, w, p) => { t = String(t); const per = Math.max(2, Math.floor((w - 8) / (p * .62))); return t.length > per ? t.slice(0, per - 1) + '…' : t; };
       cap.forEach((l, i) => { s += S.text(K, m, 18 + i * 16, l, {px: 12.5, w: 700, c: 'var(--ink)'}); });
       const box = (x, y, w, h, o = {}) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="${o.rx == null ? 4 : o.rx}" fill="${o.fill || 'var(--panel)'}" stroke="${o.stroke || 'var(--line)'}"/>`;
       const tallW = narrow ? W - 2 * m : (W - 2 * m) * .46, wideW = narrow ? W - 2 * m : (W - 2 * m) * .5 - 24;
@@ -103,7 +94,10 @@ HYBRIDS.push({
       let wb = S.text(K, wx, titleY, dir === 'unpivot' ? 'Wide table, unpivoted back to tall rows' : 'As you asked for it' + (sideways ? ' (sideways)' : ''), {px: 13, w: 750, c: 'var(--ink)'});
       const head = sideways ? ['', ...rows.map(k => k === 'm' ? R.member_id : short(k))] : [gl[0].toUpperCase() + gl.slice(1), ...cols.map(a => PRETTY[a])];
       const body = sideways ? cols.map(a => [PRETTY[a], ...rows.map(k => [k, a])]) : rows.map(k => [k === 'm' ? R.member_id : short(k), ...cols.map(a => [k, a])]);
-      const ncol = head.length, cw0 = Math.min(150, (wideW - 4 * (ncol - 1)) / ncol), cwa = (wideW - 4 * (ncol - 1)) / ncol, cwid = Math.min(cwa, cw0 + 40);
+      // too many columns for a narrow drawing would cut every cell to a character or two: show the first few and say so
+      const allCols = head.length, maxCols = narrow ? Math.max(2, Math.floor((wideW + 4) / 74)) : allCols, ncol = Math.min(allCols, maxCols);
+      head.length = ncol; body.forEach(rw => { rw.length = ncol; });
+      const cw0 = Math.min(150, (wideW - 4 * (ncol - 1)) / ncol), cwa = (wideW - 4 * (ncol - 1)) / ncol, cwid = Math.min(cwa, cw0 + 40);
       const hr = 24; head.forEach((h, i) => { wb += box(wx + i * (cwid + 4), wy, cwid, hr, {fill: 'var(--ink)', stroke: 'var(--ink)'}) + S.text(K, wx + i * (cwid + 4) + 6, wy + 16, trunc(h, cwid, px), {px, w: 650, c: 'var(--bg)'}); });
       geo = [];
       body.forEach((rw, ri) => rw.forEach((c, ci) => {
@@ -116,7 +110,9 @@ HYBRIDS.push({
       let lines = '';
       if (showMove && !narrow) geo.forEach((q, i) => { const mx = (q.x1 + q.x2) / 2; lines += `<path class="mv" data-i="${i}" d="M${q.x1.toFixed(1)} ${q.y1.toFixed(1)} C${mx} ${q.y1.toFixed(1)} ${mx} ${q.y2.toFixed(1)} ${q.x2.toFixed(1)} ${q.y2.toFixed(1)}" fill="none" stroke="${q.col}" stroke-width="1.4" opacity=".55"/>`; });
       if (showMove && narrow) geo.forEach(q => { lines += `<path d="M${tx + 12} ${q.y1.toFixed(1)} h-6" stroke="${q.col}" stroke-width="2" opacity=".6"/>`; });
-      const wideEnd = wy + hr + 4 + body.length * (rh + 4) + 6;
+      const dropNote = allCols > ncol ? S.wrap(`Showing ${ncol - 1} of ${allCols - 1} ${sideways ? 'rows' : 'columns'} at this width; the counts above cover all ${allCols - 1}. Widen the drawing to see the rest.`, wideW, 10.5) : [];
+      dropNote.forEach((l, i) => { wb += S.text(K, wx, wy + hr + 4 + body.length * (rh + 4) + 12 + i * 13, l, {px: 10.5, w: 600, c: 'var(--muted)'}); });
+      const wideEnd = wy + hr + 4 + body.length * (rh + 4) + 6 + dropNote.length * 13 + (dropNote.length ? 4 : 0);
       const end = Math.max(narrow ? wideEnd : Math.max(tallEnd, wideEnd), 120) + 8;
       let dots = ''; if (showMove) geo.forEach((q, i) => { dots += `<circle class="dt" data-i="${i}" r="3.2" fill="${q.col}" cx="${q.x1}" cy="${q.y1}" opacity="0"/>`; });
       el.style.height = (narrow ? Math.max(end + 8, 260) : Math.max(end + 8, 300)) + 'px';

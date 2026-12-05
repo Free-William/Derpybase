@@ -41,6 +41,7 @@ HYBRIDS.push({
       const D = K.WORLDS && K.scene.worldFacts(K.WORLDS), w = q.worlds.which, st = q.status.only, up = q.beat.upto;
       if (up === 'raw' && (q.core.shows !== 'table' || st !== 'all')) return {why: 'The rows come after the raw lines, and the figure stops before them.', label: 'Show up to the rows', c: {path: 'beat.upto', value: 'rows'}};
       if (w !== 'all' && st !== 'all' && D && !D.worlds.find(x => x.slug === w).rows.some(x => x[3] === st)) { const x = D.worlds.find(y => y.slug === w); return {why: `${x.n} has no ${st} rows (its rows are ${x.rows.map(y => y[3]).join(' and ')}).`, label: 'Keep every status', c: {path: 'status.only', value: 'all'}}; }
+      if (w !== 'all' && st !== 'all' && D) { const x = D.worlds.find(y => y.slug === w); if (x.rows.every(y => y[3] === st)) return {why: `Every row of ${x.n} is already ${st}, so keeping ${st} rows only would draw exactly what keeping every status draws.`, label: 'Keep every status', c: {path: 'status.only', value: 'all'}}; }
       if (w !== 'all' && q.core.shows === 'perworld') return {why: 'One world has no others to put a table beside.', label: 'Show one shared table', c: {path: 'core.shows', value: 'table'}};
       return null;
     };
@@ -158,7 +159,7 @@ HYBRIDS.push({
         if (showRows && shape) s += foot(mx, y + 4 + 4 * 58 + 70 + 22, Mw);
         yb += 22;
         if (!one && up >= 3) { const t = S.wrap(`Also in the starters: ${F.also.join(', ')}, and invent your own. ${F.starters} starters in all, from the starters index.`, W - 2 * m - 8, 12.5); s += t.map((l, i) => T(m + 4, yb + 6 + i * 17, l, {px: 12.5, w: 500, c: 'var(--ink2)'})).join(''); yb += t.length * 17 + 8; }
-        bottom = yb;
+        bottom = showRows && shape ? Math.max(yb, y + 4 + 4 * 58 + 70 + 22 + 10) : yb;   // the four-column card and its footer are taller than one world's card
       } else {
         // narrow: stacked. the worlds, then the rows, then what they make
         const cw = W - 2 * m; let yy = y;

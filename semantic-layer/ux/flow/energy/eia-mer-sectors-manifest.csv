@@ -1,0 +1,7 @@
+file,table_id,source_url,fetched_utc,sha256,units
+T02.02-fetched-2026-12-05.csv,T02.02,https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.02,2026-12-05T01:32Z (per-file within that minute),49890c3b80c4f2452fde844986ab354e86995349a2e5852a91fab76438a1b80c,Trillion Btu
+T02.03-fetched-2026-12-05.csv,T02.03,https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.03,2026-12-05T01:32Z (per-file within that minute),872a46384bdde9cc3659d4a6dc2423b6e0260954020d8ad60553f1499aa8fbca,Trillion Btu
+T02.04-fetched-2026-12-05.csv,T02.04,https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.04,2026-12-05T01:32Z (per-file within that minute),7aec0a58c1ac03de4ad5e4289eae246d62e2909394e201b2953493e7044b01bf,Trillion Btu
+T02.05-fetched-2026-12-05.csv,T02.05,https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.05,2026-12-05T01:32Z (per-file within that minute),5b5469e1002810b75c44acb8fc4d9a49299c2bba53be222f6969c18e8719baeb,Trillion Btu
+T02.06-fetched-2026-12-05.csv,T02.06,https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T02.06,2026-12-05T01:32Z (per-file within that minute),ea5b6e3b3451d60fc30614629ec1bd670b994bb81acc3abe46cca729c2ac2317,Trillion Btu
+T07.06-fetched-2026-12-05.csv,T07.06,https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T07.06,2026-12-05T01:32Z (per-file within that minute),2a3e1cfc6b0de5be9ba1be463363e4c9d194d24c14fe24aab3f24a137f52c764,Million Kilowatthours

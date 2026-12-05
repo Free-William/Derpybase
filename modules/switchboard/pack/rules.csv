@@ -1,0 +1,17 @@
+attr,from,to,requires,message,mode
+status,(new),open,title != '',a work item starts open and needs a title,
+status,open,claimed,owner != '',claim it for someone,
+status,open,claimed,"needs_box == 'any' or get(owner, 'box') == needs_box or get(get(owner, 'box'), 'vm') == needs_box",this item has to run on its own box: the claimant's box doesn't match,guard
+status,claimed,running,owner != '',,
+status,claimed,open,owner == '' and release_note != '',a release clears the owner and says why,
+status,running,open,owner == '' and release_note != '',a release clears the owner and says why,
+status,running,blocked,blocked_on != '',say what it waits for,
+status,blocked,running,,,
+status,claimed,done,result != '',a finished item needs a result,
+status,running,done,result != '',a finished item needs a result,
+status,done,checked,checker != '' and checker != owner and verdict == 'agrees',a check needs a checker who isn't the owner and agrees,
+status,done,running,verdict == 'disagrees',reopened by a checker who disagrees,
+status,open,dropped,,,
+status,claimed,dropped,,,
+owner,,*,,,
+owner,*,,status == 'open',an owner is cleared only by releasing the item,

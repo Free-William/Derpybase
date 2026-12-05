@@ -61,7 +61,10 @@ def hybrid_entries():
     """Studio's hybrid cards, in the gallery's order (order.json), as one script; the kit beside it."""
     import json
     order = json.load(open(os.path.join(HYB, "order.json")))
-    files = sorted(glob.glob(os.path.join(HYB, "entries", "*.js")))
+    # the claim-row cards only: the pipeline scenes (scene-*.js and their _scene-kit.js) draw the pipeline's own facts,
+    # not rows a Tableau or Power BI view can hand over
+    files = sorted(f for f in glob.glob(os.path.join(HYB, "entries", "*.js"))
+                   if not os.path.basename(f).startswith(("scene-", "_")))
     stem = lambda f: os.path.basename(f)[:-3]
     files.sort(key=lambda f: (order.index(stem(f)) if stem(f) in order else len(order), stem(f)))
     return "\n".join("// ---- %s\n%s" % (os.path.basename(f), open(f).read()) for f in files)

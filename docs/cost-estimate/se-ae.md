@@ -82,10 +82,10 @@ Verdict key: **CAN DO NOW** means evidence exists in the spec or repo. **CLOSE**
 - **Capabilities:** WP2 output gate and planner (refuses ambiguous joins, fan-out and chasm traps; excludes immature periods; attaches caveats); WP3 deterministic request box with a visible step log; WP16 assistant handover kit; WP19 benchmark harness.
 - **Verdict: CLOSE.** The refusal logic is the differentiator and already exists. Missing: an MCP or HTTP tool server over the output gate, about 2 to 4 weeks. Note that the same paper shows semantics alone do not stop row-level leaks, so the access-control gap (Gap 1 below) blocks anything over sensitive data.
 
-### R7. "Prior-authorization and claims analytics (CMS-0057-F metrics, PMPM, eligibility)"
-- **Buyer and segment:** small Medicare Advantage plans, Medicaid MCOs, QHP issuers and state employee health plans. CMS-0057-F requires impacted payers to post prior-authorization metrics publicly every year (the first set was due 2026-03-31) and to build Prior Authorization APIs by 2027-01-01. Delaware's Health Data Warehouse RFP (contract from 2026-07-01; about 130k covered lives; feeds from Highmark, Aetna, CVS Caremark and others) scores per-feed quality review, dashboards and an AI roadmap.
+### R7. "Claims analytics (PMPM, eligibility, payer reporting)"
+- **Buyer and segment:** small Medicare Advantage plans, Medicaid MCOs, QHP issuers and state employee health plans. State health data warehouse RFPs score feed quality and dashboards: Delaware's Health Data Warehouse RFP (contract from 2026-07-01; about 130k covered lives; feeds from Highmark, Aetna, CVS Caremark and others) scores per-feed quality review, dashboards and an AI roadmap.
 - **Value:** these buyers pay incumbents for warehousing plus analytics. A free, reproducible reference implementation gives TPAs, small plans and state analysts a starting point.
-- **Capabilities:** the whole reference scenario is claims (spec §2: 3 payers, eligibility, claim versions, planted anomalies); WP2 PMPM by payer, member-month and chasm-trap refusal; WP12 prior-authorisation app; WP4 patient flows and journeys; WP3 k = 11 suppression (CMS-style).
+- **Capabilities:** the whole reference scenario is claims (spec §2: 3 payers, eligibility, claim versions, planted anomalies); WP2 PMPM by payer, member-month and chasm-trap refusal; WP4 patient flows and journeys; WP3 k = 11 suppression (CMS-style).
 - **Verdict: CLOSE as a demo or reference kit. GAP for production.** There are no X12 837/835 or FHIR intake connectors, no PHI controls, no access control, and suppression is presentation-only. A HIPAA deal dies at security review. FHIR or 837 intake is about 4 to 6 weeks; a security model is Gap 1.
 
 ### R8. "Show what we believed and reported at the time" (bitemporal as-of and restatement)
@@ -119,7 +119,7 @@ Verdict key: **CAN DO NOW** means evidence exists in the spec or repo. **CLOSE**
 
 ### R13. "Self-service app building from tables (trackers, service desk, catalogue, CRM)"
 - **Buyer and segment:** operations teams in small organisations; citizen developers.
-- **Capabilities:** WP12 engine (an app is about 50 CSV lines; 122 checks; browser and Python agree on 1,290 values; injection and gate-bypass packs blocked); 6 sample apps.
+- **Capabilities:** WP12 engine (an app is about 50 CSV lines; 122 checks; browser and Python agree on 1,242 values; injection and gate-bypass packs blocked); 6 sample apps.
 - **Verdict: CAN DO NOW** for single-user prototypes. **GAP** for teams: no concurrent editing, users or permissions. No competitor price evidence was gathered for this line.
 
 ### R14. "Audit-ready close for finance"
@@ -145,7 +145,7 @@ Verdict key: **CAN DO NOW** means evidence exists in the spec or repo. **CLOSE**
 | 5 | AI-agent-ready governed data (R6) | Platform teams piloting LLM analytics | close | Hottest budget line; refusal planner exists; MCP wrapper is small |
 | 6 | DQ hold queue with human approval (R4) | Data ops and stewardship | can_do | Unique "hold, don't drop" model; blocked at team scale by auth |
 | 7 | Bitemporal as-of and restatement (R8) | Insurance reserving, finance, statistics | can_do | Rare differentiator, fully demoable |
-| 8 | Claims and prior-auth analytics reference (R7) | Small payers, state health plans, TPAs | close | Reference data is already claims; CMS-0057-F gives a deadline; production blocked by PHI and security |
+| 8 | Claims analytics reference (R7) | Small payers, state health plans, TPAs | close | Reference data is already claims; production blocked by PHI and security |
 | 9 | Open-standard semantic interchange (R11) | Ossie adopters | gap | Small effort, large distribution lever |
 | 10 | Offline and air-gapped analytics (R9) | Defence, field and research | can_do | Technically strong; accreditation is the blocker |
 
@@ -165,7 +165,7 @@ Verdict key: **CAN DO NOW** means evidence exists in the spec or repo. **CLOSE**
 
 1. **"One number, two tools, one receipt."** Governed PMPM (a ratio of sums) and a held-count metric defined once. Export to Tableau and Power BI, open both live against Postgres, show every check sheet matching, plus the compatibility receipt and an Ossie YAML export. Owed first: a Desktop run of the Power BI modules, the Tableau Sankey re-run (spec WP8), and the Ossie converter. Proves R1, R5 and R11.
 2. **"The governed agent refuses."** An MCP server over the WP2 output gate. Run it side by side with plain text-to-SQL on the reference scenario: ask "member-months by claim specialty" (a chasm trap) and "PMPM including immature months". Score both with the WP19 harness against the sealed key, GROUND-style. Publish the hash-committed results. Proves R6 and R15, and gives the first real benchmark numbers.
-3. **"CMS-0057-F prior-auth metrics kit, synthetic data."** The prior-auth app (WP12) plus a metrics page: approval and denial rates, decision-time percentiles, per-number lineage, and an as-of view showing what was posted on 2026-03-31 against today. Add build-time small-cell suppression so the published artefact contains only aggregates. Label it clearly as synthetic. Proves R7, R8, R3 and R12, and speaks directly to small payers and state analysts.
+3. **"Claims metrics kit, synthetic data."** A payer metrics page on the reference scenario: PMPM and member-months by payer, completeness by cutoff, per-number lineage, and an as-of view showing what was reported at an earlier cutoff against today. Add build-time small-cell suppression so the published artefact contains only aggregates. Label it clearly as synthetic. Proves R7, R8, R3 and R12, and speaks directly to small payers and state analysts.
 
 ---
 
@@ -200,7 +200,6 @@ Verdict key: **CAN DO NOW** means evidence exists in the spec or repo. **CLOSE**
 - Monte Carlo TEI (vendor-commissioned): https://tei.forrester.com/go/montecarlo/dataaiobservabilityplatform
 - GROUND paper: https://arxiv.org/pdf/2608.26157
 - Semantic layer for AI agents: https://cube.dev/articles/semantic-layer-for-ai-agents-2026 ; https://atlan.com/know/ai-agent/semantic-layer/mcp-semantic-layer-for-ai-agents/
-- CMS-0057-F: https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f
 - Delaware Health Data Warehouse RFP: https://dhr.delaware.gov/benefits/sebc/documents/2025/0729-health-data-warehouse-rfp.pdf
 - Apache Ossie / OSI: https://ossie.apache.org/ ; https://thenewstack.io/snowflake-salesforce-launch-new-standard-to-unify-data-for-ai/ ; https://www.snowflake.com/en/blog/open-semantic-interchanges-specs-finalized/
 - Tableau-to-Power BI SI offerings: https://marketplace.microsoft.com/en-us/product/winwire-1937601.tableau-to-power-bi-migration-services-4-week-poc ; https://marketplace.microsoft.com/da-dk/product/maqsoftware.tableaupbibasicmigration ; https://marketplace.microsoft.com/en-sa/product/kpipartners.powerbi_migration_accelerator

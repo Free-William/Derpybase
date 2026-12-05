@@ -9,6 +9,8 @@
   async function rowsOf(ws) {
     const reader = await ws.getSummaryDataReaderAsync(undefined, {ignoreSelection: true});
     try {
+      // an empty sheet has no pages, and Desktop throws on reading page 0 of 0 (BEAST-Claude 535): hand over no rows
+      if (!reader.totalRowCount) return {columns: reader.columns || [], data: []};
       const table = await reader.getAllPagesAsync();
       return table;
     } finally {

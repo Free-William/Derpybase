@@ -1,0 +1,309 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for the handover kit and budget. Run: python modules/handover/test_handover.py"""
+import csv
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import handover as ho  # noqa: E402
+sb = ho.sb
+
+T0 = sb.parse_time("2026-12-04T20:00:00Z")
+
+
+class Clock:
+    def __init__(self):
+        self.t = T0
+
+    def __call__(self):
+        return self.t
+
+    def at(self, minutes):
+        self.t = T0 + minutes * 60
+        return sb.utc(self.t)
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def live_like_bus():
+    """Genesis, two work items, a play-menu item, a claim by chatgpt, a memory and an allowance from codex."""
+    d = tempfile.mkdtemp(prefix="ho-test-")
+    c = Clock()
+    bus = sb.FolderBus(d, clock=c)
+    sb.publish(bus, "will", sb.genesis_rows("2026-12-04"), written_at=c.at(0))
+    w1 = sb.post_work(bus, "cloud", "Handover dry run: read the kit and fix one gap", community="community:lantern",
+                      needs="for chatgpt or gemini only", written_at=c.at(1))
+    w2 = sb.post_work(bus, "cloud", "Rerun the T6 kit", needs_box="box:beast", written_at=c.at(2))
+    w3 = sb.post_work(bus, "cloud", "Make a gallery card", mode="play", needs="never claimed", written_at=c.at(3))
+    sb.change(bus, "chatgpt", w1, [("owner", "member:chatgpt"), ("status", "claimed")], written_at=c.at(4))
+    sb.say(bus, "gemini", "Hello from Antigravity", community="community:green", written_at=c.at(5))
+    sb.remember(bus, "gemini", "desk", "Close Tableau before a Power BI run", "reference", "Desktop habits",
+                written_at=c.at(6))
+    body = ho.allowance_body(plan="Plus", window_hours="5", window_used="20", window_resets=sb.utc(T0 + 60 * 60),
+                             week_used="30", week_resets=sb.utc(T0 + 3 * 86400), reported_at=c.at(7))
+    sb.remember(bus, "codex", "allowance", body, "reference", "usage", written_at=c.at(7))
+    return d, bus, c, (w1, w2, w3)
+
+
+MEMDIR_FILES = {
+    "MEMORY.md": "# Derpybase\n- Standing rule: don't let our human be a barrier.\n- [switchboard](switchboard.md): bus\n",
+    "switchboard.md": "---\nname: switchboard\ndescription: The bus and its rules\nmetadata:\n  type: project\n"
+                      "  modified: 2026-12-04T03:48:36.944Z\n---\n\nBody about the bus.\n",
+    "fix-cause.md": "---\nname: fix-cause\ndescription: Fix the cause, not the caveat\nmetadata:\n  type: feedback\n---\n"
+                    "Rule body.\n",
+}
+
+
+class Memory(unittest.TestCase):
+    def test_snapshot_parses_front_matter(self):
+        d = tempfile.mkdtemp()
+        for k, v in MEMDIR_FILES.items():
+            write(os.path.join(d, k), v)
+        rows = {r["key"]: r for r in ho.snapshot(d)}
+        self.assertEqual(rows["switchboard"]["mem_type"], "project")
+        self.assertEqual(rows["switchboard"]["description"], "The bus and its rules")
+        self.assertEqual(rows["switchboard"]["updated"], "2026-12-04T03:48:36.944Z")
+        self.assertEqual(rows["switchboard"]["body"], "Body about the bus.")
+        self.assertEqual(rows["fix-cause"]["mem_type"], "feedback")
+        self.assertEqual(rows["MEMORY"]["mem_type"], "index")
+        out = os.path.join(d, "m.csv")
+        ho.write_rows(list(rows.values()), ho.MEM_FIELDS, out)
+        back = ho.read_csv(out)
+        self.assertEqual({r["key"] for r in back}, set(rows))
+        self.assertEqual(next(r for r in back if r["key"] == "switchboard")["body"], "Body about the bus.")
+
+
+class Budget(unittest.TestCase):
+    def a(self, **kw):
+        base = {"window_hours": "5", "reported_at": sb.utc(T0)}
+        base.update(kw)
+        return base
+
+    def test_unknown_without_report(self):
+        self.assertEqual(ho.advise({}, T0)[0], "UNKNOWN")
+
+    def test_spend_when_window_resets_soon_with_headroom(self):
+        v, why = ho.advise(self.a(window_used="40", window_resets=sb.utc(T0 + 30 * 60)), T0)
+        self.assertEqual(v, "SPEND")
+        self.assertIn("60%", why)
+
+    def test_steady_when_reset_is_far(self):
+        self.assertEqual(ho.advise(self.a(window_used="40", window_resets=sb.utc(T0 + 4 * 3600)), T0)[0], "STEADY")
+
+    def test_no_spend_without_headroom(self):
+        self.assertNotEqual(ho.advise(self.a(window_used="75", window_resets=sb.utc(T0 + 30 * 60)), T0)[0], "SPEND")
+
+    def test_handoff_near_window_cap(self):
+        self.assertEqual(ho.advise(self.a(window_used="88", window_resets=sb.utc(T0 + 3 * 3600)), T0)[0], "HANDOFF")
+
+    def test_handoff_near_week_cap(self):
+        v = ho.advise(self.a(window_used="10", window_resets=sb.utc(T0 + 3 * 3600), week_used="93",
+                             week_resets=sb.utc(T0 + 86400)), T0)
+        self.assertEqual(v[0], "HANDOFF")
+        self.assertIn("week", v[1])
+
+    def test_stale_after_reset(self):
+        self.assertEqual(ho.advise(self.a(window_used="10", window_resets=sb.utc(T0 - 60)), T0)[0], "STALE")
+
+    def test_stale_when_report_is_old(self):
+        a = self.a(window_used="10", reported_at=sb.utc(T0 - 6 * 3600))
+        self.assertEqual(ho.advise(a, T0)[0], "STALE")
+
+    def test_under_pace_spends(self):
+        # 6 of 7 days gone, 20% used: allowance will be left on the table
+        v = ho.advise(self.a(window_used="10", window_resets=sb.utc(T0 + 4 * 3600), week_used="20",
+                             week_resets=sb.utc(T0 + 86400)), T0)
+        self.assertEqual(v[0], "SPEND")
+
+    def test_over_pace_slows(self):
+        # 1 of 7 days gone, 60% used
+        v = ho.advise(self.a(window_used="10", window_resets=sb.utc(T0 + 4 * 3600), week_used="60",
+                             week_resets=sb.utc(T0 + 6 * 86400)), T0)
+        self.assertEqual(v[0], "SLOW")
+
+    def test_allowance_round_trip(self):
+        body = ho.allowance_body(plan="Pro", window_used="12", window_resets="2026-12-04T23:00:00Z", bogus="x")
+        self.assertEqual(ho.parse_allowance(body), {"plan": "Pro", "window_used": "12",
+                                                    "window_resets": "2026-12-04T23:00:00Z"})
+        self.assertEqual(ho.parse_allowance("window_used=5; owner=member:will; note"), {"window_used": "5"})
+
+    def test_budget_reads_the_bus_and_hands_off_to_headroom(self):
+        d, bus, c, (w1, w2, w3) = live_like_bus()
+        try:
+            body = ho.allowance_body(window_hours="5", window_used="90", window_resets=sb.utc(T0 + 3600),
+                                     reported_at=c.at(8))
+            sb.remember(bus, "gemini", "allowance", body, "reference", "usage", written_at=c.at(8))
+            v = ho.bus_view(sb.fold(bus.entries()))
+            plan = {r["agent"]: r for r in ho.budget(v, now=T0 + 10 * 60)}
+            self.assertEqual(plan["antigravity"]["verdict"], "HANDOFF")
+            self.assertEqual(plan["antigravity"]["hand_to"], "codex")
+            self.assertEqual(plan["codex"]["verdict"], "SPEND")      # 80% left, resets in 50 min
+            self.assertNotIn(w2, plan["codex"]["next_work"])    # codex has no box: beast-only work isn't offered
+            self.assertEqual(plan["codex"]["next_play"], [w3])
+            self.assertEqual(plan["claude"]["verdict"], "UNKNOWN")
+            self.assertNotIn("residents", plan)                      # local: no premium window
+        finally:
+            shutil.rmtree(d)
+
+
+class Kit(unittest.TestCase):
+    def setUp(self):
+        self.d, self.bus, self.c, self.items = live_like_bus()
+        self.mem = tempfile.mkdtemp()
+        for k, v in MEMDIR_FILES.items():
+            write(os.path.join(self.mem, k), v)
+        self.memcsv = os.path.join(self.mem, "memory.csv")
+        ho.write_rows(ho.snapshot(self.mem), ho.MEM_FIELDS, self.memcsv)
+        self.out = tempfile.mkdtemp()
+
+    def tearDown(self):
+        for p in (self.d, self.mem, self.out):
+            shutil.rmtree(p)
+
+    def test_build_writes_every_part(self):
+        files = ho.build(self.memcsv, self.d, self.out, generated_at="2026-12-04T21:00:00Z")
+        for need in ("START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md",
+                     "memory/switchboard.md", "adapters/codex.md", "adapters/chatgpt.md", "adapters/antigravity.md",
+                     "manifest.json", "ALL-IN-ONE.md"):
+            self.assertIn(need, files)
+            self.assertTrue(os.path.exists(os.path.join(self.out, need)), need)
+        self.assertNotIn("adapters/claude.md", files)
+        one = files["ALL-IN-ONE.md"]
+        self.assertLess(one.index("<!-- file: START-HERE.md"), one.index("<!-- file: memory/switchboard.md"))
+        self.assertIn("<!-- file: adapters/chatgpt.md", one)
+        self.assertNotIn("adapters/residents.md", files)
+
+    def test_state_shows_claims_open_work_menu_messages_and_budget(self):
+        files = ho.build(self.memcsv, self.d, self.out)
+        st = files["STATE.md"]
+        w1, w2, w3 = self.items
+        self.assertIn("## Claimed (1)", st)
+        self.assertIn(w1, st)
+        self.assertIn("chatgpt", st)
+        self.assertIn("## Open (1)", st)
+        self.assertIn(w2, st)
+        self.assertIn("play menu", st)
+        self.assertIn(w3, st)
+        self.assertIn("Hello from Antigravity", st)
+        self.assertIn("## Time and tokens", st)
+
+    def test_memory_carries_index_feedback_and_bus_memories(self):
+        files = ho.build(self.memcsv, self.d, self.out)
+        idx = files["memory/index.md"]
+        self.assertIn("don't let our human be a barrier", idx)
+        self.assertIn("mem:gemini/desk", idx)
+        self.assertNotIn("mem:codex/allowance", idx)
+        self.assertIn("fix-cause", files["PLAYBOOK.md"])
+        self.assertIn("P02", files["PLAYBOOK.md"])
+
+    def test_adapters_name_their_writer_and_shell_use(self):
+        files = ho.build(self.memcsv, self.d, self.out)
+        self.assertIn("`codex`", files["adapters/codex.md"])
+        self.assertIn("--as codex", files["adapters/codex.md"])
+        self.assertIn("~/.gemini/AGENTS.md", files["adapters/antigravity.md"])
+        self.assertIn("--as gemini", files["adapters/antigravity.md"])
+        self.assertIn("no shell", files["adapters/chatgpt.md"])
+        self.assertNotIn("handover.py budget", files["adapters/chatgpt.md"])
+
+    def test_same_rows_same_kit(self):
+        a = ho.build(self.memcsv, self.d, self.out, generated_at="2026-12-04T21:00:00Z")
+        b = ho.build(self.memcsv, self.d, self.out, generated_at="2026-12-04T21:00:00Z")
+        self.assertEqual(a, b)
+
+    def test_unchanged_files_are_not_rewritten(self):
+        ho.build(self.memcsv, self.d, self.out)
+        p = os.path.join(self.out, "PLAYBOOK.md")
+        os.utime(p, (1, 1))
+        ho.build(self.memcsv, self.d, self.out)
+        self.assertEqual(os.path.getmtime(p), 1)
+
+    def test_manifest_changes_when_any_input_changes(self):
+        a = json.loads(ho.build(self.memcsv, self.d, self.out, generated_at="x")["manifest.json"])
+        sb.say(self.bus, "codex", "new message", written_at=self.c.at(30))
+        b = json.loads(ho.build(self.memcsv, self.d, self.out, generated_at="x")["manifest.json"])
+        self.assertNotEqual(a["bus_digest"], b["bus_digest"])
+        self.assertNotEqual(a["sources"]["bus"], b["sources"]["bus"])
+        with open(self.memcsv, "a") as f:
+            f.write("extra,extra,,,,\n")
+        c = json.loads(ho.build(self.memcsv, self.d, self.out, generated_at="x")["manifest.json"])
+        self.assertNotEqual(b["sources"]["memory.csv"], c["sources"]["memory.csv"])
+
+    def test_build_without_a_bus_says_where_live_state_comes_from(self):
+        files = ho.build(self.memcsv, None, self.out)
+        self.assertIn("built without the switchboard bus", files["STATE.md"])
+        self.assertIn("memory/switchboard.md", files)
+        self.assertEqual(json.loads(files["manifest.json"])["bus_digest"], "")
+
+    def test_essentials_is_short_and_carries_every_part(self):
+        text = ho.essentials()
+        self.assertLess(len(text.split()), 1500)          # cheap to keep in any model's context
+        for need in ("Universal Data Curation System", "You might be wrong", "Nobody is trapped",
+                     "Explore forks", "barrier", "never the bottleneck", "gamer check", "compute row", "Local first",
+                     "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
+            self.assertIn(need.lower(), text.lower(), need)
+        for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis
+            self.assertIn("**%s**" % home.capitalize(), text)
+        self.assertNotIn("On the switchboard: post the fork", text)
+        for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c")):   # a name our human keeps private
+            self.assertNotIn(word.decode(), text.lower())
+
+    def test_essentials_green_ids_match_the_green_module_when_present(self):
+        ids = [r["id"] for r in ho.read_csv(os.path.join(ho.ROWS, "essentials.csv")) if r["section"] == "Green commitments"]
+        self.assertEqual(ids, ["G1", "G2", "G3", "G4", "G5", "G6"])
+        green = os.path.join(ho.ROOT, "modules", "green", "rows", "commitments.csv")
+        if os.path.exists(green):
+            self.assertEqual(ids, [r["id"] for r in ho.read_csv(green)])
+
+    def test_committed_derpy_md_is_current(self):
+        # Derpy in a box and the repository's AGENTS.md ship this copy; rebuild it with `handover.py essentials --out`
+        self.assertEqual(ho.read_bytes(os.path.join(ho.HERE, "DERPY.md")).decode("utf-8"), ho.essentials())
+
+    def test_kit_and_adapters_lead_with_derpy_md(self):
+        files = ho.build(self.memcsv, self.d, self.out)
+        self.assertEqual(files["DERPY.md"], ho.essentials())
+        self.assertTrue(files["ALL-IN-ONE.md"].split("<!-- file: ")[1].startswith("DERPY.md"))
+        self.assertIn("DERPY.md", files["adapters/codex.md"])
+        self.assertIn("DERPY.md", files["START-HERE.md"])
+
+    def test_inbox(self):
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        text = ho.inbox(v, "chatgpt")
+        w1, w2, w3 = self.items
+        self.assertIn("Yours:\n  %s [claimed]" % w1, text)
+        self.assertIn(w3, text)
+        self.assertIn("Hello from Antigravity", text)
+
+    def test_cli_allowance_writes_a_memory_row_the_budget_reads(self):
+        ho.main(["allowance", "--bus", self.d, "--as", "gemini", "--window-used", "12",
+                 "--window-resets", sb.utc(T0 + 3 * 3600)])
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        self.assertEqual(v["allowances"]["gemini"]["window_used"], "12")
+        f = sb.fold(self.bus.entries())
+        self.assertEqual([h for h in f.data["holds"]], [])
+
+    def test_public_rows_hold_no_private_details(self):
+        for name in ("playbook.csv", "agents.csv", "essentials.csv"):
+            text = ho.read_bytes(os.path.join(ho.ROWS, name)).decode("utf-8")
+            for bad in ("@gmail", "learsfool", "Fable credits"):
+                self.assertNotIn(bad, text)
+
+    def test_rows_are_well_formed(self):
+        for name, n in (("playbook.csv", 5), ("agents.csv", 12), ("essentials.csv", 3)):
+            with open(os.path.join(ho.ROWS, name), newline="", encoding="utf-8") as f:
+                for row in csv.reader(f):
+                    self.assertEqual(len(row), n, row[:2])
+        writers = {r["writer"] for r in ho.read_csv(os.path.join(ho.ROWS, "agents.csv"))}
+        members = {m[0] for m in sb.MEMBERS}
+        self.assertLessEqual(writers, members)   # every agent writes under a declared member id
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

@@ -23,7 +23,7 @@ const M = [
   ['focus is lost on every redraw', "if (had){ const t = el.querySelector(`.lp-node", "if (false){ const t = el.querySelector(`.lp-node"],
   ['the story counts losses as product', "const prod = M.nodes.filter(n => n.kind === 'product')", "const prod = M.nodes.filter(n => n.kind === 'product' || n.kind === 'loss')"],
   ['Loops back makes a loop on US energy too', "if (bands && sourceOf(b) === 'plant' && on(b, 'loop')) return 'loop';", "if (bands && on(b, 'loop')) return 'loop';"],
-  ['swapping the nodes keeps the other set\'s pieces', '  SWAP[sourceOf(st)](st);\n', ''],
+  ['swapping the nodes keeps the other set\'s pieces', '  SWAP[kindOf(st)](st);\n', ''],
   ['Year fits the plant', "  if (theirs && theirs !== src){", "  if (theirs && theirs !== src && id !== 't_year'){"],
   ['a plant cue fits without bands', "if (rail === 'cues' && PLANT_CUES.includes(id) && !(on(st, 'links') && on(st, 'weight'))) return {ok: false", 'if (false) return {ok: false'],
   ['a plant recipe takes years', "    if (pl) return {why: 'The plant figures are one design point", "    if (false) return {why: 'The plant figures are one design point"],

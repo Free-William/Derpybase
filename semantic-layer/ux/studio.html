@@ -1850,6 +1850,42 @@ body.snap #buildpane>.shelves .shelf>.chips{flex-wrap:nowrap;overflow-x:auto;ove
 body.snap #buildpane>.shelves .shelf>.chips>*{flex:0 0 auto}
 body.snap #buildpane>.shelves .chip{height:30px}
 body.snap #buildpane>.shelves .chips .gap{height:30px}
+/* a name typed inside a menu (folder, group, sheet) */
+.ctxmenu .dminl{display:flex;flex-direction:column;gap:3px;padding:4px 9px 6px;font-size:11.5px;color:var(--muted)}
+.ctxmenu .dmin{font:inherit;font-size:13px;color:var(--ink);padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.ctxmenu .dmin:focus{outline:2px solid var(--accent);outline-offset:0}
+/* a piece whose aggregation isn't its sum */
+.chip .dagg{font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--accent);border-radius:4px;padding:1px 4px}
+/* filter controls on the view, for the reader */
+.dvslicers{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px}
+.dvsl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px}
+.dvsl b{margin-right:4px;font-weight:600}
+.dvsl .vchip{padding:1px 8px}
+.dvsl .dvslx{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;margin-left:2px}
+/* the tooltip editor */
+.dtip{position:fixed;z-index:310;width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(20,20,40,.22);padding:10px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.dtip label{display:flex;gap:6px;align-items:center}
+.dtip .dtipn{flex-direction:column;align-items:stretch;margin-top:4px;color:var(--muted);font-size:11.5px}
+.dtip .dtipn input{font:inherit;font-size:12.5px;color:var(--ink);padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+.dtip .dtipb{text-align:right;margin-top:4px}
+/* sheet tabs under the chart, as in Tableau */
+.dsheets{display:flex;align-items:center;gap:2px;margin-top:4px;min-height:24px;font-size:12px;overflow-x:auto;scrollbar-width:thin}
+.dsheet{flex:0 0 auto;border:1px solid var(--line);border-top:0;background:#f6f6f9;color:var(--muted);padding:2px 12px;border-radius:0 0 7px 7px;cursor:pointer;font:inherit;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsheet.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 2px 0 var(--accent) inset}
+.dsheet.dnew{padding:2px 9px}
+.dsheets .dsaved{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap;padding-left:8px}
+body.dfull .dsheets{display:none}
+/* layer chips: one click browses one layer */
+.treehead .dlayers{display:flex;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.treehead .dlayers::-webkit-scrollbar{display:none}
+.treehead .dlayers .dlay{flex:0 0 auto;font:inherit;font-size:11.5px;padding:1px 6px;border-radius:5px;border:0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.treehead .dlayers .dlay.on{color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--line)}
+.treehead .dlayers .dlay:hover{color:var(--ink)}
+.treehead .viewopts:not([open])>summary::before{content:"⚙" / ""}
+.treehead .viewopts .dsortbox{display:flex;align-items:center;gap:6px;margin:4px 0}
+.treehead .viewopts .dexample{display:block;margin-top:6px;font-size:11.5px}
+.dbar .dcalc{font-weight:700;font-style:italic}
+.treehead .dopts:has(.viewopts[open]){flex-wrap:wrap}
 
 /* HStudio workbench (studio.js). Everything is scoped under .hstudio and coloured from Studio's CSS variables
    (--bg --panel --ink --ink2 --muted --line --line2 --accent --accent-soft --held), with fallbacks so it also
@@ -2929,6 +2965,19 @@ body:where([data-feel-look]).snap #buildpane>.shelves>.snapplate{border:0;border
 :where([data-feel-look]) #tree .obj .dren{border:1px solid var(--accent)}
 :where([data-feel-look]) .dbar .dhidn{border:0;background:none;color:var(--accent)}
 :where([data-feel-look]) .ctxmenu .chk label:hover{background:var(--f-panel)}
+:where([data-feel-look]) .ctxmenu .dminl{color:var(--muted)}
+:where([data-feel-look]) .ctxmenu .dmin{color:var(--ink);border:1px solid var(--line)}
+:where([data-feel-look]) .chip .dagg{color:var(--f-hink);background:var(--accent);color:var(--f-on-accent)}
+:where([data-feel-look]) .dvsl .dvslx{border:0;background:none;color:var(--muted)}
+:where([data-feel-look]) .dtip{background:var(--f-panel);border:1px solid var(--line)}
+:where([data-feel-look]) .dtip .dtipn{color:var(--muted)}
+:where([data-feel-look]) .dtip .dtipn input{color:var(--ink);border:1px solid var(--line)}
+:where([data-feel-look]) .dsheet{border:1px solid var(--line);border-top:0;background:var(--f-panel);color:var(--muted)}
+:where([data-feel-look]) .dsheet.on{background:var(--f-panel);color:var(--ink)}
+:where([data-feel-look]) .dsheets .dsaved{color:var(--muted)}
+:where([data-feel-look]) .treehead .dlayers .dlay{border:0;background:none;color:var(--muted)}
+:where([data-feel-look]) .treehead .dlayers .dlay.on{color:var(--ink);background:var(--f-panel)}
+:where([data-feel-look]) .treehead .dlayers .dlay:hover{color:var(--ink)}
 :where([data-feel-look]) .hstudio{background:var(--f-panel);color:var(--f-ink);border:1px solid var(--line,#e4e2dc);border-color:var(--f-line)}
 :where([data-feel-look]) .hstudio button,:where([data-feel-look]) .hstudio input{color:inherit}
 :where([data-feel-look]) .hstudio .hs-tab{border:1px solid var(--line,#e4e2dc);border-color:var(--f-line);background:var(--f-panel);color:var(--f-ink2)}
@@ -4971,6 +5020,11 @@ function runQuery(){
   const facts = [...new Set(base.map(id => MEAS[id].fact))];
   const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
+  // aggregation other than the governed sum (right-click a piece): average, minimum or maximum per group of rows; never
+  // on a ratio, and never on a measure another ratio on the view divides, so the ratio keeps its own sums
+  const comp = new Set(meas.filter(m => MEAS[m].ratio).flatMap(m => MEAS[m].ratio)), AGG = {}, cnts = {};
+  Object.entries(state.agg || {}).forEach(([id, a]) => { if (meas.includes(id) && !MEAS[id].ratio && !comp.has(id) && ['avg','min','max'].includes(a)) AGG[id] = a; });
+  Object.entries(AGG).forEach(([id, a]) => steps.push(`Aggregation: ${({avg:'average', min:'minimum', max:'maximum'})[a]} of ${FB[id].name} per group of ${MEAS[id].fact.replace('_',' ')} rows, instead of its sum`));
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
   (state.vfil || []).filter(v => DIM[v.d]).forEach(v => steps.push(`${v.keep ? 'Keep only' : 'Exclude'} ${FB[v.d].name} = ${v.vals.join(', ')} (a value filter on the only shelf)`));
   if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
@@ -4988,11 +5042,15 @@ function runQuery(){
       if (!keys.has(k)) keys.set(k, kv);
       if (popSets && r.member_key) (popSets[k] = popSets[k] || new Set()).add(r.member_key);
       for (const id of base.filter(b => MEAS[b].fact === fact)){
-        sums[id] = sums[id] || {}; sums[id][k] = (sums[id][k]||0) + MEAS[id].f(r);
-        sums[id].__tot = (sums[id].__tot||0) + MEAS[id].f(r);
+        sums[id] = sums[id] || {};
+        const v = MEAS[id].f(r), a = AGG[id];
+        if (!a){ sums[id][k] = (sums[id][k]||0) + v; sums[id].__tot = (sums[id].__tot||0) + v; continue; }
+        const c = cnts[id] = cnts[id] || {};
+        for (const kk of [k, '__tot']){ c[kk] = (c[kk]||0) + 1; const o = sums[id][kk]; sums[id][kk] = a==='min' ? (o==null ? v : Math.min(o, v)) : a==='max' ? (o==null ? v : Math.max(o, v)) : (o||0) + v; }
       }
     }
   }
+  Object.keys(AGG).forEach(id => { if (AGG[id]==='avg' && sums[id]) Object.keys(sums[id]).forEach(kk => { sums[id][kk] = sums[id][kk] / (cnts[id][kk] || 1); }); });
   if (facts.length > 1) steps.push(`Stitch ${facts.length} fact queries on the dimensions they share (drill-across), never one SQL join`);
   let allDen = null, denNote = '';
   const adm = meas.filter(id => MEAS[id].allDen);
@@ -18216,18 +18274,23 @@ document.addEventListener('keydown', e => {
 
 // ------------------------------------------------------------ the panel's own bar: how many objects, fold all, tuck
 const bar = document.createElement('div'); bar.className = 'dbar'; bar.id = 'dbar';
-bar.innerHTML = `<span class="dn" id="dn" aria-live="polite"></span><button type="button" class="dhidn" data-dhid hidden></button><button type="button" data-dfold="0" title="Fold every folder">Fold all</button><button type="button" data-dfold="1" title="Open every folder">Open all</button>` +
+bar.innerHTML = `<span class="dn" id="dn" aria-live="polite"></span><button type="button" class="dhidn" data-dhid hidden></button><button type="button" class="dcalc" data-dcalc title="New calculation (opens formula studio)" aria-label="New calculation"><span aria-hidden="true">ƒ+</span></button><button type="button" data-dfold="0" title="Fold every folder">Fold all</button><button type="button" data-dfold="1" title="Open every folder">Open all</button>` +
   `<button type="button" class="dpin" id="dtuckbtn" data-dtuck title="Hide the Data panel: tuck it into a rail (Ctrl+B)" aria-label="Hide the Data panel"><span aria-hidden="true">⇤</span></button>`;
 const head = left.querySelector('.treehead');
 head.insertBefore(bar, head.firstChild);
 // View options and the legend button share one row
 // the sort order, View options and the legend button share one row, so the objects start higher up
-{ const vo = $('#viewopts'), lb = $('#legendbtn'), so = $('#sort'); if (vo && lb){ const row = document.createElement('div'); row.className = 'dopts'; (so || vo).before(row); if (so) row.append(so); row.append(vo, lb); } }
+// the row under the search box: one chip per semantic layer (one click browses one layer, as Tableau's data source list),
+// then View options (which now also hold the sort order) and the legend
+const lchips = document.createElement('div'); lchips.className = 'dlayers'; lchips.id = 'dlayer'; lchips.setAttribute('role', 'group'); lchips.setAttribute('aria-label', 'Which semantic layer to browse');
+{ const vo = $('#viewopts'), lb = $('#legendbtn'), so = $('#sort'); if (vo && lb){ const row = document.createElement('div'); row.className = 'dopts'; (so || vo).before(row); row.append(lchips, vo, lb);
+  if (so){ const box = vo.querySelector('summary') ? vo : null; const wrap = document.createElement('div'); wrap.className = 'dsortbox'; wrap.innerHTML = '<span class="small">Sort the list</span>'; wrap.append(so); box ? box.querySelector('summary').after(wrap) : row.append(wrap); } } }
 // long toolbar labels get a short form for a laptop-width Build (dock.css shows it; the full name stays the button's name)
 [['#wiretoggle', 'Wiring'], ['#srctoggle', 'Sources'], ['#snapreplay', '▶ Snap'], ['#snapmode', 'Classic'], ['#pin', '📌 Pin']].forEach(([q, t]) => { const b = $(q); if (b){ b.dataset.short = t; if (!b.title) b.title = b.textContent.trim(); } });
 bar.addEventListener('click', e => {
   const f = e.target.closest('[data-dfold]'); if (f) return foldAll(f.dataset.dfold === '1');
   if (e.target.closest('[data-dhid]')){ body.classList.toggle('dshowhid'); return renderTree(); }
+  if (e.target.closest('[data-dcalc]')) return blankCalc();
   if (e.target.closest('[data-dtuck]')){ if (body.classList.contains('dpop')) return tuck(false); return tuck(!body.classList.contains('dtuck')); }
 });
 function foldAll(open){
@@ -18244,8 +18307,8 @@ function counts(){
 }
 function paintBar(){
   const c = counts(), q = (state.q || '').trim();
-  const t = window.PICKER && PICKER.isOpen ? `${c.all} objects in the layer` : q ? `${c.unique} of ${c.project} match “${q}”` : `${c.project} objects · ${c.folders} folders`;
-  const dn = $('#dn'); if (dn) dn.textContent = t;
+  const t = window.PICKER && PICKER.isOpen ? `${c.all} objects in the layer` : q ? `${c.unique} of ${c.project} match “${q}”` : `${c.project} objects`;
+  const dn = $('#dn'); if (dn){ dn.textContent = t; dn.title = `${c.project} objects in ${c.folders} folders`; }
   const dc = $('#dcount'); if (dc) dc.textContent = String(c.project);
   bar.querySelectorAll('[data-dfold]').forEach(b => b.hidden = !!(window.PICKER && PICKER.isOpen));
   const pin = bar.querySelector('[data-dtuck]'), popped = body.classList.contains('dpop');
@@ -18270,7 +18333,7 @@ function sift(){
 function stick(){
   const sh = document.querySelector('#buildpane>.shelves'), pane = document.querySelector('.pane.center');
   if (!sh || !pane) return;
-  const ok = body.classList.contains('snap') && sh.offsetHeight > 0 && sh.offsetHeight <= pane.clientHeight * .45;
+  const ok = state.tab === 'build' && body.classList.contains('snap') && sh.offsetHeight > 0 && sh.offsetHeight <= pane.clientHeight * .45;
   sh.classList.toggle('dstick', ok);
   // anything scrolled into view (focus, a search hit, a drag) lands below the stuck zones, not under them
   pane.style.scrollPaddingTop = ok ? (sh.offsetHeight + 8) + 'px' : '';
@@ -18282,7 +18345,8 @@ function fitBox(){
   const vb = $('#vizbox'), pane = document.querySelector('.pane.center');
   if (!vb || !pane || state.tab !== 'build' || !vb.classList.contains('on') || body.classList.contains('dfull') && false){ vb && vb.classList.remove('dfit'); if (vb) vb.style.height = ''; return null; }
   const pr = pane.getBoundingClientRect(), top = vb.getBoundingClientRect().top - pr.top + pane.scrollTop;
-  const avail = Math.max(280, Math.floor(pane.clientHeight - top - 12));
+  const st = document.getElementById('dsheets'), sh = st && st.offsetParent ? st.offsetHeight + 4 : 0;
+  const avail = Math.max(280, Math.floor(pane.clientHeight - top - 12 - sh));
   vb.classList.add('dfit'); vb.style.height = avail + 'px';
   return avail;
 }
@@ -18298,11 +18362,16 @@ function fit(){
   if ($('#vizbox').scrollHeight > avail + 2){ FIT.scale *= Math.max(.35, (avail - 8) / $('#vizbox').scrollHeight); FIT.busy = true; try { renderViz.apply(null, FIT.args); } catch (e) {} finally { FIT.busy = false; } }
 }
 const baseViz = renderViz;
-renderViz = function(){ FIT.args = [...arguments]; const r = baseViz.apply(this, arguments); try { paintFull(); } catch (e) {} return r; };
+renderViz = function(){ FIT.args = [...arguments]; const r = baseViz.apply(this, arguments); try { paintFull(); paintVbar(); paintSlicers(); paintAgg(); } catch (e) {} return r; };
+// a piece whose aggregation isn't its sum says so on the piece
+function paintAgg(){ document.querySelectorAll('#buildpane .shelves .chip[data-id]').forEach(c => { const a = (state.agg || {})[c.dataset.id]; let t = c.querySelector('.dagg'); if (!a){ if (t) t.outerHTML = ''; return; } if (!t){ t = document.createElement('span'); t.className = 'dagg'; const x = c.querySelector('.x'); x ? x.before(t) : c.append(t); } t.textContent = ({avg: 'AVG', min: 'MIN', max: 'MAX'})[a]; t.title = AGGS.find(g => g[0] === a)[1] + ' instead of the sum'; }); }
 const chartH = h => Math.max(150, Math.round(h * FIT.scale));
 const baseBuild = typeof renderBuild === 'function' ? renderBuild : null;
-if (baseBuild) renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paintVfil(); } catch (e) {} if (!FIT.busy){ stick(); fit(); } return r; };
-if (window.DViz && DViz.wire){ const bw = DViz.wire; DViz.wire = function(el, res){ if (el) el.__res = res; return bw.apply(this, arguments); }; }
+if (baseBuild) renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paintVfil(); paintAgg(); if (WB.sheets.length) paintSheets(); } catch (e) {} if (!FIT.busy){ stick(); fit(); } return r; };
+if (window.DViz && DViz.wire){ const bw = DViz.wire; DViz.wire = function(el, res){ if (el){ el.__res = res; if (el.classList && el.classList.contains('vchart')) try { tipLines(res); } catch (e) {} } return bw.apply(this, arguments); }; }
+
+// the padding belongs to Build only: another tab scrolled with it would land things lower than they should be
+if (typeof switchTab === 'function'){ const baseTab = switchTab; switchTab = function(){ const r = baseTab.apply(this, arguments); stick(); return r; }; }
 let rz = 0; addEventListener('resize', () => { stick(); cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (state.tab === 'build') renderBuild(); }); });
 
 // ------------------------------------------------------------ right-click menus
@@ -18321,18 +18390,20 @@ function onMap(id){
   const f = FB[id]; switchTab('map'); if (state.map !== 'graph'){ const b = document.querySelector('#mapmode button[data-m="graph"]'); b && b.click(); }
   const g = f && document.querySelector(`#gsvg .gnode[data-ent="${f.entity}"]`); if (g){ g.dispatchEvent(new MouseEvent('mouseenter')); g.scrollIntoView({block: 'nearest', inline: 'center'}); }
 }
-function fieldItems(id){
-  const f = FB[id]; if (!f) return null;
+function fieldItems(id, ctx){
+  const f = FB[id]; if (!f) return null; const piece = ctx === 'piece';
   const on = shelfOf(id), to = targetShelf(f), it = [];
   if (on) it.push({ic: '×', t: `Take off ${SHELF[on]}`, run: () => removeFrom(id)});
   else it.push({ic: '+', t: `Add to ${SHELF[to]}`, kb: 'Enter', run: () => { addToCanvas(id); if (state.tab !== 'build') switchTab('build'); toast(`${nameOf(id)} added to ${SHELF[to]}`); play('snap'); }});
   if (on && (state[on] || []).length > 1){ it.push({ic: '↑', t: 'Move earlier', off: state[on].indexOf(id) === 0, run: () => move(id, -1)}); it.push({ic: '↓', t: 'Move later', off: state[on].indexOf(id) === state[on].length - 1, run: () => move(id, 1)}); }
-  if (on) it.push(...pieceItems(id, on, f));
+  if (on && piece) it.push(...pieceItems(id, on, f));
   it.push('-');
   it.push({ic: '▤', t: 'Open its field page', run: () => page(id)});
-  if (!on){ it.push({ic: '✎', t: 'Rename…', kb: 'F2', run: () => rename(id)});
-    it.push(D.hid.has(id) ? {ic: '◉', t: 'Unhide', run: () => hide(id, false)} : {ic: '◌', t: 'Hide', why: 'Takes it out of the list; the bar at the top shows how many are hidden', run: () => hide(id, true)}); }
+  if (!piece){ it.push({ic: '✎', t: 'Rename…', kb: 'F2', run: () => rename(id)});
+    it.push(D.hid.has(id) ? {ic: '◉', t: 'Unhide', run: () => hide(id, false)} : {ic: '◌', t: 'Hide', off: !!on, why: on ? 'It is on the shelves: take it off first' : 'Takes it out of the list; the bar at the top shows how many are hidden', run: () => hide(id, true)}); }
   it.push({ic: 'ƒ', t: 'New calculation from it…', run: () => newCalc(id)});
+  if (DIM[id]) it.push({ic: '⊕', t: 'Group values…', sub: () => groupMenu(id)});
+  if (!piece) it.push({ic: '🗀', t: 'Move to a folder…', sub: () => folderMenu(id)});
   if (MEAS[id]) it.push({ic: '#', t: 'Number format', sub: () => fmtMenu(id)});
   it.push({ic: '⌗', t: 'Show it on the model map', run: () => onMap(id)});
   if (f.formula) it.push({ic: 'ƒ', t: 'Open its formula in formula studio', run: () => { $('#fname').value = f.name + ' (copy)'; $('#fmean').value = f.meaning; $('#expr').value = f.formula; switchTab('studio'); }});
@@ -18346,9 +18417,9 @@ function fieldItems(id){
 }
 const MENUS = [
   // a piece on the shelves
-  {sel: '#buildpane .shelves .chip[data-id]', of: el => fieldItems(el.dataset.id)},
+  {sel: '#buildpane .shelves .chip[data-id]', of: el => fieldItems(el.dataset.id, 'piece')},
   // a field in the Data panel (also while the picker is open)
-  {sel: '#tree .obj[data-id], #tree .pkrow[data-id]', of: el => fieldItems(el.dataset.id)},
+  {sel: '#tree .obj[data-id], #tree .pkrow[data-id]', of: el => fieldItems(el.dataset.id, 'tree')},
   // a chart piece on the as shelf, or a chart chip under the shelves
   {sel: '#sh-viz .vpiece, #vizbar [data-v]', of: el => ({head: `<b>${esc(el.textContent.trim().replace(/\s+/g, ' ').replace(/\s*(T|PBI)(\s|$)/g, ' ').trim())}</b> · chart`, items: [
     {ic: '▦', t: el.classList.contains('on') ? 'This chart is in use' : 'Draw the view as this chart', off: el.classList.contains('on') || el.disabled, run: () => el.click()},
@@ -18360,6 +18431,12 @@ const MENUS = [
     '-', {ic: '×', t: 'Remove this filter', run: () => { state.vfil.splice(+el.dataset.vf, 1); renderAll(); toast('Filter removed'); }}]}; }},
   // the chart, or one mark in it
   {sel: '#vizbox', of: (el, t) => chartItems(t)},
+  // a sheet tab
+  {sel: '#dsheets [data-dsheet]', of: el => { const i = +el.dataset.dsheet, sh = WB.sheets[i]; if (!sh) return null; return {head: `<b>${esc(sh.name)}</b> · sheet`, items: [
+    {ic: '⧉', t: 'Duplicate', run: () => newSheet(i)},
+    {ic: '✎', t: 'Rename…', sub: () => inputMenu(`<b>${esc(sh.name)}</b> · rename`, 'Sheet name', sh.name, v => renameSheet(i, v))},
+    {ic: '📌', t: 'Pin to the dashboard', run: () => { if (i !== WB.cur) useSheet(i); $('#pin') && $('#pin').click(); }},
+    '-', {ic: '×', t: 'Delete the sheet', off: WB.sheets.length < 2, why: 'A workbook keeps at least one sheet', run: () => delSheet(i)}]}; }},
   // a dashboard tile
   {sel: '#tiles .tile[data-ti]', of: el => { const i = el.dataset.ti, b = s => el.querySelector(s), title = (b('h5') || {}).textContent || 'Tile';
     return {head: `<b>${esc(title)}</b> · tile`, items: [
@@ -18388,13 +18465,14 @@ function paintMenu(spec, x, y){
   const el = menu.target; menu.spec = spec;
   menu.items = spec.items.filter(i => i !== '-');
   menu.el.setAttribute('aria-label', el.textContent.trim().slice(0, 60) + ' menu');
-  menu.el.innerHTML = `<div class="ch" aria-hidden="true">${spec.head}</div>` + spec.items.map(i => i === '-' ? '<div class="sep" role="separator"></div>' :
+  menu.el.innerHTML = `<div class="ch" aria-hidden="true">${spec.head}</div>` + (spec.input ? `<label class="dminl">${esc(spec.input.label)}<input class="dmin" type="text" value="${esc(spec.input.value || '')}"></label>` : '') + spec.items.map(i => i === '-' ? '<div class="sep" role="separator"></div>' :
     `<button type="button" role="${i.tick != null ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-mi="${menu.items.indexOf(i)}"${i.tick != null ? ` aria-checked="${!!i.tick}"` : ''}${i.off ? ' aria-disabled="true"' : ''}${i.why ? ` title="${esc(i.why)}"` : ''}><span class="ic" aria-hidden="true">${i.tick != null ? (i.tick ? '☑' : '☐') : (i.ic || '')}</span>${esc(i.t)}${i.kb ? `<span class="kb">${i.kb}</span>` : i.sub ? '<span class="kb">▸</span>' : ''}</button>`).join('');
   menu.el.hidden = false;
   const r = menu.el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
   menu.el.style.left = Math.max(4, Math.min(x, vw - r.width - 4)) + 'px';
   menu.el.style.top = Math.max(4, Math.min(y, vh - r.height - 4)) + 'px';
-  const first = menu.el.querySelector('[role^=menuitem]:not([aria-disabled="true"])'); first && first.focus();
+  const first = menu.el.querySelector('.dmin') || menu.el.querySelector('[role^=menuitem]:not([aria-disabled="true"])'); first && first.focus(); if (first && first.select) first.select();
+  const mi = menu.el.querySelector('.dmin'); if (mi) mi.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); const it = menu.items.find(i => i.t && !i.off && !i.sub && i.tick == null && i.ic !== '←'); const v = mi.value; closeMenu(true); it ? it.run() : spec.input.ok(v); } if (e.key === 'Escape'){ e.preventDefault(); closeMenu(true); } if (e.key === 'ArrowDown'){ e.preventDefault(); const f = menu.el.querySelector('[role^=menuitem]'); f && f.focus(); } });
   D.last = spec.head.replace(/<[^>]+>/g, ''); play('open');
   return true;
 }
@@ -18437,7 +18515,9 @@ function sortItems(){
 // a piece on a drop zone: filter, sort, quick calculation, format, remove (remove and move come first, above)
 function pieceItems(id, on, f){
   const it = [];
-  if (DIM[id]) it.push({ic: '☰', t: 'Filter: choose values…', sub: () => valuesMenu(id)});
+  if (DIM[id]){ it.push({ic: '☰', t: 'Filter: choose values…', sub: () => valuesMenu(id)});
+    const sl = (state.vslicers || []).includes(id); it.push({ic: '⧉', t: sl ? 'Take the filter control off the view' : 'Show a filter control on the view', run: () => slicer(id, !sl)}); }
+  if (MEAS[id] && on === 'vals'){ const am = aggMenu(id); am.items.forEach(x => it.push(Object.assign({}, x, {t: x.off && x.ic === '⊘' ? x.t : 'Aggregation: ' + x.t}))); }
   if (on !== 'filters') it.push({ic: '⇅', t: 'Sort', sub: () => ({head: `<b>${esc(nameOf(id))}</b> · sort`, items: sortItems()})});
   if (MEAS[id] && on === 'vals'){ const tool = typeof toolOf === 'function' ? toolOf(state.vz) : null, ok = typeof CALC_VIEWS === 'function' ? CALC_VIEWS(state.viz) : true;
     it.push({ic: '∑', t: 'Quick calculation', off: !ok, why: ok ? '' : 'This chart takes no quick calculation', sub: () => calcMenu(id, tool)}); }
@@ -18508,7 +18588,10 @@ function chartItems(t){
     const up = typeof parentOf === 'function' ? parentOf(d) : null;
     if (up && FB[up] && !state.rows.includes(up)) it.push({ic: '⤒', t: `Drill up to ${nameOf(up)}`, run: () => { state.rows[state.rows.indexOf(d)] = up; renderAll(); toast(`Drilled up to ${nameOf(up)}`); }});
   });
+  const fm = mk && MEAS[mk.mk.m] ? mk.mk.m : null;
+  if (fm){ const money = /^usd/.test(MEAS[fm].fmt0 || MEAS[fm].fmt); (money ? ['usd', 'usd2'] : ['int', 'dec1']).forEach(k => it.push({ic: MEAS[fm].fmt === k ? '✓' : '#', t: `Format ${nameOf(fm)} as ${FMTS[k][1]}`, off: MEAS[fm].fmt === k, run: () => setFmt(fm, k)})); }
   it.push({ic: '⇅', t: 'Sort', sub: () => ({head: '<b>Sort</b> · the chart', items: sortItems()})});
+  it.push({ic: '💬', t: 'Edit the tooltip…', run: () => { const b = $('#vizbox [data-dtipbtn]'); b && tipPanel(b); }});
   if ((state.vfil || []).length) it.push({ic: '×', t: `Clear ${state.vfil.length} keep / exclude filter${state.vfil.length > 1 ? 's' : ''}`, run: () => { state.vfil = []; renderAll(); toast('Keep / exclude filters cleared'); }});
   it.push('-');
   const tb = $('#vizbox [data-vztable]'); if (tb) it.push({ic: '▦', t: state.vzTable ? 'Back to the chart' : 'Show it as a table', run: () => tb.click()});
@@ -18585,34 +18668,188 @@ function paintFull(){
   b.textContent = on ? '⤡ Exit full screen' : '⤢ Full screen'; b.onclick = () => full(!body.classList.contains('dfull'));
   vr.appendChild(b);
 }
-// the layer switcher sits beside the search box: browse every layer, or one
-const srch = document.createElement('div'); srch.className = 'dsrch';
-{ const q = $('#q'); if (q){ q.before(srch); srch.append(q); } }
-const lsel = document.createElement('select'); lsel.id = 'dlayer'; lsel.setAttribute('aria-label', 'Which semantic layer to browse'); lsel.title = 'Which semantic layer to browse';
-srch.append(lsel);
+const lsel = lchips;
 function paintLayers(){
   if (typeof LAYERS === 'undefined') return;
   const n = {}; FIELDS.forEach(f => { if (!inProject(f.id)) return; layersOf(f.id).forEach(k => n[k] = (n[k] || 0) + 1); });
   const keys = Object.keys(LAYERS); if (D.layer && !LAYERS[D.layer]) D.layer = '';
-  lsel.innerHTML = `<option value="">All ${keys.length} layers</option>` + keys.map(k => `<option value="${k}"${D.layer === k ? ' selected' : ''}>${esc(LAYERS[k].name)} (${n[k] || 0})</option>`).join('') +
-    (window.XLAYERS ? (XLAYERS.loaded ? `<option value="-example">− Leave out the ${XLAYERS.count()} example fields (reloads)</option>` : '<option value="+example">＋ Example workspace: 3 more layers, 300+ designed fields</option>') : '');
-  lsel.value = D.layer;
+  const chip = (k, t, title) => `<button type="button" class="dlay${D.layer === k ? ' on' : ''}" data-dlayer="${k}" aria-pressed="${D.layer === k}" title="${esc(title)}">${esc(t)}</button>`;
+  lchips.innerHTML = chip('', 'All', `Every layer (${keys.length})`) + keys.map(k => chip(k, LAYERS[k].name.replace(/ layer$/, '').split(' ')[0], `${LAYERS[k].name}: ${n[k] || 0} fields in this project${LAYERS[k].example ? ' (example, invented, no rows yet)' : ''}`)).join('');
+  const ex = $('#dexample'); if (ex && window.XLAYERS) ex.textContent = XLAYERS.loaded ? `Leave out the ${XLAYERS.count()} example fields (reloads)` : 'Add the example workspace: 3 more layers, 300+ designed fields';
 }
-lsel.addEventListener('change', () => {
-  if (lsel.value === '+example'){ lsel.value = D.layer; XLAYERS.setOn(true); paintLayers(); return; }
-  if (lsel.value === '-example'){ D.layer = ''; store.set(KL, ''); XLAYERS.setOn(false); return; }
-  D.layer = lsel.value; store.set(KL, D.layer); renderTree();
+lchips.addEventListener('click', e => {
+  const b = e.target.closest('[data-dlayer]'); if (!b) return;
+  D.layer = b.dataset.dlayer; store.set(KL, D.layer); renderTree();
   toast(D.layer ? `Browsing the ${LAYERS[D.layer].name}` : 'Browsing every layer');
 });
+// the example workspace's switch lives in View options
+{ const vo = $('#viewopts'); if (vo && window.XLAYERS){ const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn dexample'; b.id = 'dexample';
+  b.onclick = () => { if (XLAYERS.loaded){ D.layer = ''; store.set(KL, ''); XLAYERS.setOn(false); } else { XLAYERS.setOn(true); paintLayers(); } }; vo.append(b); } }
+// a blank new calculation, one click from the panel (Power BI: Home > New measure)
+function blankCalc(){
+  $('#fname').value = 'New calculation'; $('#fmean').value = 'Say what it means.'; $('#expr').value = '';
+  switchTab('studio'); const ex = $('#expr'); if (ex) ex.focus(); toast('Formula studio: a new calculation');
+}
+
+// ------------------------------------------------------------ the rest of the parity floor
+// Undo and redo cover these too: they ride in the page's history snapshot.
+if (typeof snapKeys !== 'undefined') ['agg', 'vslicers', 'tipx'].forEach(k => { if (!snapKeys.includes(k)) snapKeys.push(k); });
+if (!state.agg) state.agg = {}; if (!state.vslicers) state.vslicers = []; if (!state.tipx) state.tipx = {hide: [], note: ''};
+// a text box inside the menu, for a name (a folder, a group, a sheet): Enter applies, Esc closes
+function inputMenu(head, label, value, ok){
+  return {head, input: {label, value, ok}, items: [{ic: '✓', t: 'Apply', run: () => { const i = menu.el.querySelector('.dmin'); ok(i ? i.value : value); }}]};
+}
+// aggregation: sum is each measure's governed default; average, minimum, maximum and count are per group of rows.
+// A ratio (a ratio of sums) refuses them: averaging a rate row by row gives the wrong answer.
+const AGGS = [['', 'Sum (its definition)'], ['avg', 'Average'], ['min', 'Minimum'], ['max', 'Maximum']];
+function aggMenu(id){
+  const m = MEAS[id], cur = (state.agg || {})[id] || '';
+  if (m && m.ratio) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation', off: true, why: 'Averaging a rate row by row gives the wrong answer, so the layer refuses it'}]};
+  const by = state.vals.filter(v => MEAS[v] && MEAS[v].ratio && MEAS[v].ratio.includes(id));
+  if (by.length) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: `${nameOf(by[0])} divides it: it stays a sum while that ratio is on the view`, off: true, why: 'The ratio needs the sum; take the ratio off to average this'}]};
+  return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: AGGS.map(([v, t]) => ({ic: cur === v ? '✓' : '', t, off: cur === v, run: () => { state.agg = Object.assign({}, state.agg); if (v) state.agg[id] = v; else delete state.agg[id]; renderAll(); toast(`${nameOf(id)}: ${t}`); }}))};
+}
+// folders: move a field into a new or existing folder (saved in this browser)
+const KFD = 'derpy-dock-folders';
+let FOLD = {}; try { FOLD = JSON.parse(store.get(KFD) || '{}') || {}; } catch (e) { FOLD = {}; }
+function setFolder(id, name, quiet){
+  name = String(name || '').trim(); if (!FB[id]) return;
+  if (!FB[id].path0) FB[id].path0 = JSON.stringify(PATHS[id] || [['Unfiled']]);
+  if (!name){ PATHS[id] = JSON.parse(FB[id].path0); delete FOLD[id]; }
+  else { const top = (JSON.parse(FB[id].path0)[0] || ['Unfiled'])[0]; PATHS[id] = [[top, name]]; FOLD[id] = name; }
+  store.set(KFD, JSON.stringify(FOLD));
+  if (!quiet){ if (state.lens !== 'folders'){ const b = document.querySelector('#lens [data-l="folders"]'); b && b.click(); } renderTree(); toast(name ? `${nameOf(id)} moved to the folder “${name}”` : `${nameOf(id)} back in its own folder`); }
+}
+function folderMenu(id){
+  const mine = [...new Set(Object.values(FOLD))].sort();
+  return Object.assign(inputMenu(`<b>${esc(nameOf(id))}</b> · folder`, 'New folder name', '', v => setFolder(id, v)), {items: [
+    {ic: '✓', t: 'Make the folder and move it there', run: () => { const i = menu.el.querySelector('.dmin'); setFolder(id, i ? i.value : ''); }},
+    ...mine.map(n => ({ic: '▸', t: `Move to “${n}”`, run: () => setFolder(id, n)})),
+    ...(FOLD[id] ? [{ic: '↩', t: 'Back to its own folder', run: () => setFolder(id, '')}] : [])]});
+}
+// groups: tick values of a dimension, name them, and a new field "X (group)" puts them together (Tableau: Create > Group)
+const KG = 'derpy-dock-groups';
+let GRPS = []; try { GRPS = JSON.parse(store.get(KG) || '[]') || []; } catch (e) { GRPS = []; }
+function makeGroup(g, quiet){
+  const base = DIM[g.d], f0 = FB[g.d]; if (!base || !f0) return null;
+  let gid = g.id; if (!gid){ let i = 1; do { gid = g.d + '_grp' + i++; } while (FB[gid]); g.id = gid; }
+  const S = new Set(g.vals.map(String));
+  DIM[gid] = Object.fromEntries(Object.entries(base).map(([fact, [kind, fn]]) => [fact, ['via', r => { const v = fn(r); return S.has(String(v)) ? g.name : v; }]]));
+  if (!FB[gid]){ const f = Object.assign({}, f0, {id: gid, name: `${f0.name} (group)`, caption: `${f0.caption || f0.name} (group)`, bases: [g.d], hierarchy_parent: null, hierarchy_capable: 0, approval: 'proposed', origin: 'group',
+      meaning: `${f0.name}, with ${g.vals.join(', ')} put together as “${g.name}”; every other value stays as it is. Made in this browser from the field's own values.`, formula: `GROUP([${f0.name}], {${g.vals.map(v => JSON.stringify(v)).join(', ')}} AS ${JSON.stringify(g.name)})`});
+    FIELDS.push(f); FB[gid] = f; PATHS[gid] = (PATHS[g.d] || [['Groups']]).map(p => p.slice()); }
+  if (!quiet){ GRPS = GRPS.filter(x => x.id !== gid).concat([g]); store.set(KG, JSON.stringify(GRPS)); renderAll(); toast(`New field: ${FB[gid].name}. Drag it to by, or right-click it`); }
+  return gid;
+}
+function groupMenu(d){
+  const V = valuesOf(d).slice(0, 60), pick = new Set();
+  return Object.assign(inputMenu(`<b>${esc(nameOf(d))}</b> · group values`, 'Name of the group', 'Group 1', () => {}), {items: [
+    ...V.map(v => ({t: v, tick: false, toggle: on => on ? pick.add(v) : pick.delete(v)})), '-',
+    {ic: '⊕', t: 'Group the ticked values', run: () => { if (pick.size < 1) return toast('Tick the values to put together first'); const i = menu.el.querySelector('.dmin'); const gid = makeGroup({d, vals: [...pick], name: (i && i.value.trim()) || 'Group'});
+      if (gid && state.rows.includes(d)){ state.rows[state.rows.indexOf(d)] = gid; renderAll(); } }}]});
+}
+// a filter control on the view, for the reader (Tableau: Show Filter; Power BI: a slicer)
+function slicer(d, on){ state.vslicers = (state.vslicers || []).filter(x => x !== d); if (on) state.vslicers.push(d); renderAll(); toast(on ? `Filter control for ${nameOf(d)} on the view` : 'Filter control taken off'); }
+function paintSlicers(){
+  const vb = $('#vizbox'), ch = vb && vb.querySelector('.vchart'); if (!vb) return; vb.querySelectorAll('.dvslicers').forEach(x => x.remove());
+  const L = (state.vslicers || []).filter(d => DIM[d] && FB[d]); if (!L.length || !ch) return;
+  const box = document.createElement('div'); box.className = 'dvslicers';
+  box.innerHTML = L.map(d => { const vf = (state.vfil || []).find(v => v.d === d), V = valuesOf(d).slice(0, 24), on = v => !vf || (vf.keep ? vf.vals.includes(v) : !vf.vals.includes(v));
+    return `<div class="dvsl" role="group" aria-label="Filter ${esc(nameOf(d))}"><b>${esc(nameOf(d))}</b><button type="button" class="vchip${!vf ? ' on' : ''}" data-dvsl="${d}" data-all aria-pressed="${!vf}">All</button>${V.map(v => `<button type="button" class="vchip${vf && on(v) ? ' on' : ''}" data-dvsl="${d}" data-v="${esc(v)}" aria-pressed="${!!(vf && on(v))}">${esc(v)}</button>`).join('')}<button type="button" class="dvslx" data-dvslx="${d}" aria-label="Take the ${esc(nameOf(d))} control off" title="Take this control off">×</button></div>`; }).join('');
+  ch.before(box);
+}
+document.addEventListener('click', e => {
+  const x = e.target.closest('[data-dvslx]'); if (x){ slicer(x.dataset.dvslx, false); return; }
+  const b = e.target.closest('[data-dvsl]'); if (!b) return; const d = b.dataset.dvsl;
+  if ('all' in b.dataset){ state.vfil = (state.vfil || []).filter(v => v.d !== d); renderAll(); return; }
+  const v = b.dataset.v, cur = (state.vfil || []).find(f => f.d === d && f.keep);
+  const vals = new Set(cur ? cur.vals : []); vals.has(v) ? vals.delete(v) : vals.add(v);
+  state.vfil = (state.vfil || []).filter(f => f.d !== d); if (vals.size) state.vfil.push({d, vals: [...vals], keep: true}); renderAll();
+});
+// the tooltip: choose which lines the hover card shows, and add a line of your own
+function tipPanel(btn){
+  closeTipPanel(); const T = state.tipx || {hide: [], note: ''};
+  const mk = (($('#vizbox .vchart') || {}).__res || {}).marks || [], lines = (mk[0] && mk[0].lines0) || (mk[0] && mk[0].lines) || [];
+  const p = document.createElement('div'); p.className = 'dtip'; p.id = 'dtip'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Edit the tooltip');
+  p.innerHTML = `<b>Tooltip</b><div class="small">What the hover card shows on each mark</div>` + lines.map((l, i) => `<label><input type="checkbox" data-tl="${i}"${T.hide.includes(i) ? '' : ' checked'}${i === 0 ? ' disabled' : ''}> ${esc(String(l).split(':')[0] || 'line ' + (i + 1))}</label>`).join('') +
+    `<label class="dtipn">Your own line <input type="text" data-tn value="${esc(T.note || '')}" placeholder="e.g. Source: settled claims"></label><div class="dtipb"><button type="button" class="chipbtn" data-tok>Done</button></div>`;
+  document.body.appendChild(p); const r = btn.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, r.right - p.offsetWidth)) + 'px'; p.style.top = Math.min(innerHeight - p.offsetHeight - 8, r.bottom + 6) + 'px';
+  const apply = () => { state.tipx = {hide: [...p.querySelectorAll('[data-tl]')].filter(c => !c.checked).map(c => +c.dataset.tl), note: p.querySelector('[data-tn]').value.trim()}; renderBuild(); };
+  p.addEventListener('change', apply); p.querySelector('[data-tok]').onclick = () => { apply(); closeTipPanel(); btn.focus(); };
+  p.addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopPropagation(); closeTipPanel(); btn.focus(); } });
+  const f = p.querySelector('input:not([disabled])'); f && f.focus();
+}
+function closeTipPanel(){ const p = $('#dtip'); p && p.remove(); }
+document.addEventListener('pointerdown', e => { const p = $('#dtip'); if (p && !p.contains(e.target) && !e.target.closest('[data-dtipbtn]')) closeTipPanel(); }, true);
+function tipLines(res){
+  const T = state.tipx || {}; if (!res || !res.marks) return;
+  res.marks.forEach(m => { if (!m || !m.lines) return; if (!m.lines0) m.lines0 = m.lines.slice(); m.lines = m.lines0.filter((l, i) => !(T.hide || []).includes(i)); if (T.note) m.lines.push(T.note); });
+}
+// buttons on the chart's own bar: swap, tooltip, full screen (one click each, as on Tableau's toolbar)
+function paintVbar(){
+  const vr = $('#vizbox .vctl .vright'); if (!vr) return;
+  if (state.rows.length >= 2 && !vr.querySelector('[data-dswap]')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip'; b.dataset.dswap = '1'; b.title = 'Swap the first two dimensions (Ctrl+W)'; b.textContent = '⇄ Swap'; b.onclick = swap; vr.prepend(b); }
+  if (!vr.querySelector('[data-dtipbtn]')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip'; b.dataset.dtipbtn = '1'; b.title = 'Choose what the hover card shows'; b.textContent = 'Tooltip…'; b.onclick = () => $('#dtip') ? closeTipPanel() : tipPanel(b); vr.prepend(b); }
+}
+function swap(){ if (state.rows.length < 2) return toast('Swap needs two dimensions on by'); [state.rows[0], state.rows[1]] = [state.rows[1], state.rows[0]]; renderAll(); toast(`Swapped: ${nameOf(state.rows[0])} first`); }
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'w' || e.key === 'W') && state.tab === 'build' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); swap(); } });
+// sheets: tabs under the chart, as in Tableau; + makes a new one, right-click duplicates, renames, deletes or pins
+const SK = ['rows', 'vals', 'filters', 'viz', 'vz', 'keyset', 'vfil', 'agg', 'vslicers', 'tipx', 'cutoff'];
+const KS = 'derpy-dock-workbook';
+const WB = {sheets: [], cur: 0, saved: null};
+const specNow = () => JSON.parse(JSON.stringify(Object.fromEntries(SK.map(k => [k, state[k]]))));
+function useSheet(i){
+  WB.sheets[WB.cur].spec = specNow(); WB.cur = i; const sp = JSON.parse(JSON.stringify(WB.sheets[i].spec));
+  SK.forEach(k => { if (k in sp) state[k] = sp[k]; }); if (sp.cutoff && $('#cutoff')) $('#cutoff').value = sp.cutoff;
+  renderAll(); paintSheets(); toast(WB.sheets[i].name);
+}
+function newSheet(copyOf){
+  WB.sheets[WB.cur].spec = specNow();
+  const base = copyOf != null ? WB.sheets[copyOf] : null, n = WB.sheets.length + 1;
+  const spec = base ? JSON.parse(JSON.stringify(base.spec)) : Object.assign(specNow(), {rows: [], vals: [], filters: [], vfil: [], agg: {}, vslicers: [], tipx: {hide: [], note: ''}, keyset: [], viz: 'bars'});
+  let name = base ? base.name + ' (copy)' : 'Sheet ' + n; while (WB.sheets.some(s => s.name === name)) name += '′';
+  WB.sheets.splice(base ? copyOf + 1 : WB.sheets.length, 0, {name, spec});
+  useSheet(base ? copyOf + 1 : WB.sheets.length - 1);
+}
+function delSheet(i){ if (WB.sheets.length < 2) return toast('A workbook keeps at least one sheet'); const nm = WB.sheets[i].name; WB.sheets.splice(i, 1); WB.cur = Math.min(WB.cur > i ? WB.cur - 1 : WB.cur, WB.sheets.length - 1); const sp = WB.sheets[WB.cur].spec; SK.forEach(k => { if (k in sp) state[k] = JSON.parse(JSON.stringify(sp[k])); }); renderAll(); paintSheets(); toast(`${nm} deleted (Ctrl+Z won't bring a sheet back; Duplicate first to keep a copy)`); }
+const strip = document.createElement('div'); strip.className = 'dsheets'; strip.id = 'dsheets'; strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', 'Sheets');
+function paintSheets(){
+  const vb = $('#vizbox'); if (vb && strip.previousElementSibling !== vb) vb.after(strip);
+  strip.innerHTML = WB.sheets.map((s, i) => `<button type="button" role="tab" class="dsheet${i === WB.cur ? ' on' : ''}" aria-selected="${i === WB.cur}" data-dsheet="${i}" title="${esc(s.name)} · right-click for Duplicate, Rename, Delete">${esc(s.name)}</button>`).join('') +
+    `<button type="button" class="dsheet dnew" data-dnewsheet title="New sheet" aria-label="New sheet">＋</button><span class="dsaved" aria-live="polite">${WB.saved ? 'Saved ' + WB.saved : 'Ctrl+S saves the workbook in this browser'}</span>`;
+}
+strip.addEventListener('click', e => { const t = e.target.closest('[data-dsheet]'); if (t){ const i = +t.dataset.dsheet; if (i !== WB.cur) useSheet(i); return; } if (e.target.closest('[data-dnewsheet]')) newSheet(); });
+function renameSheet(i, n){ n = String(n || '').trim(); if (!n) return; WB.sheets[i].name = n; paintSheets(); toast('Sheet renamed'); }
+function save(){
+  WB.sheets[WB.cur].spec = specNow(); const t = new Date(); WB.saved = t.toTimeString().slice(0, 5);
+  store.set(KS, JSON.stringify({v: 1, sheets: WB.sheets, cur: WB.cur, dash: state.dash || [], at: t.toISOString()}));
+  paintSheets(); toast(`Saved: ${WB.sheets.length} sheet${WB.sheets.length > 1 ? 's' : ''} and the dashboard, in this browser`); play('pin');
+}
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 's' || e.key === 'S')){ e.preventDefault(); save(); } });
+function loadWB(){
+  let o = null; try { o = JSON.parse(store.get(KS) || 'null'); } catch (e) { o = null; }
+  if (o && o.v === 1 && Array.isArray(o.sheets) && o.sheets.length){
+    WB.sheets = o.sheets; WB.cur = Math.min(o.cur || 0, o.sheets.length - 1); WB.saved = (o.at || '').slice(11, 16);
+    const sp = WB.sheets[WB.cur].spec || {}; SK.forEach(k => { if (k in sp) state[k] = JSON.parse(JSON.stringify(sp[k])); });
+    if (Array.isArray(o.dash) && o.dash.length) state.dash = o.dash;
+    return true;
+  }
+  WB.sheets = [{name: 'Sheet 1', spec: specNow()}]; WB.cur = 0; return false;
+}
 
 // ------------------------------------------------------------ start
 { const w = +store.get(KW); setW(w >= MINW && w <= MAXW ? w : W0, true); }
 if (store.get(KT) === '1') tuck(true, true);
+GRPS.forEach(g => { try { makeGroup(g, true); } catch (e) {} });
+Object.keys(FOLD).forEach(id => FB[id] && setFolder(id, FOLD[id], true));
 Object.keys(D.names).forEach(id => FB[id] && setName(id, D.names[id], true));
+const hadWB = loadWB();
 try { const o = JSON.parse(store.get(KF) || '{}') || {}; Object.keys(o).forEach(id => MEAS[id] && FMTS[o[id]] && setFmt(id, o[id], true)); } catch (e) {}
 paintLayers(); paintBar(); stick();
+if (hadWB || GRPS.length || Object.keys(FOLD).length || Object.keys(D.names).length || D.hid.size || D.layer) try { renderAll(); } catch (e) {}
+else try { renderBuild(); } catch (e) {}
 window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick, counts, MENUS, rename, setName, hide, full, keepOnly, setFmt, valuesOf, newCalc,
-  get hidden(){ return [...D.hid]; }, get layer(){ return D.layer; }, get full(){ return body.classList.contains('dfull'); }, get w(){ return D.w; }, get tucked(){ return body.classList.contains('dtuck'); }, get popped(){ return body.classList.contains('dpop'); },
+  get hidden(){ return [...D.hid]; }, save, newSheet, useSheet, delSheet, renameSheet, swap, slicer, makeGroup, setFolder, tipPanel, aggMenu, get WB(){ return WB; }, get layer(){ return D.layer; }, get full(){ return body.classList.contains('dfull'); }, get w(){ return D.w; }, get tucked(){ return body.classList.contains('dtuck'); }, get popped(){ return body.classList.contains('dpop'); },
   get menuOpen(){ return !menu.el.hidden; }, get last(){ return D.last; }, MINW, MAXW, KW, KT};
 })();
 </script>

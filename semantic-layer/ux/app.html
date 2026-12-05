@@ -1048,6 +1048,11 @@ function runQuery(){
   const facts = [...new Set(base.map(id => MEAS[id].fact))];
   const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
+  // aggregation other than the governed sum (right-click a piece): average, minimum or maximum per group of rows; never
+  // on a ratio, and never on a measure another ratio on the view divides, so the ratio keeps its own sums
+  const comp = new Set(meas.filter(m => MEAS[m].ratio).flatMap(m => MEAS[m].ratio)), AGG = {}, cnts = {};
+  Object.entries(state.agg || {}).forEach(([id, a]) => { if (meas.includes(id) && !MEAS[id].ratio && !comp.has(id) && ['avg','min','max'].includes(a)) AGG[id] = a; });
+  Object.entries(AGG).forEach(([id, a]) => steps.push(`Aggregation: ${({avg:'average', min:'minimum', max:'maximum'})[a]} of ${FB[id].name} per group of ${MEAS[id].fact.replace('_',' ')} rows, instead of its sum`));
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
   (state.vfil || []).filter(v => DIM[v.d]).forEach(v => steps.push(`${v.keep ? 'Keep only' : 'Exclude'} ${FB[v.d].name} = ${v.vals.join(', ')} (a value filter on the only shelf)`));
   if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
@@ -1065,11 +1070,15 @@ function runQuery(){
       if (!keys.has(k)) keys.set(k, kv);
       if (popSets && r.member_key) (popSets[k] = popSets[k] || new Set()).add(r.member_key);
       for (const id of base.filter(b => MEAS[b].fact === fact)){
-        sums[id] = sums[id] || {}; sums[id][k] = (sums[id][k]||0) + MEAS[id].f(r);
-        sums[id].__tot = (sums[id].__tot||0) + MEAS[id].f(r);
+        sums[id] = sums[id] || {};
+        const v = MEAS[id].f(r), a = AGG[id];
+        if (!a){ sums[id][k] = (sums[id][k]||0) + v; sums[id].__tot = (sums[id].__tot||0) + v; continue; }
+        const c = cnts[id] = cnts[id] || {};
+        for (const kk of [k, '__tot']){ c[kk] = (c[kk]||0) + 1; const o = sums[id][kk]; sums[id][kk] = a==='min' ? (o==null ? v : Math.min(o, v)) : a==='max' ? (o==null ? v : Math.max(o, v)) : (o||0) + v; }
       }
     }
   }
+  Object.keys(AGG).forEach(id => { if (AGG[id]==='avg' && sums[id]) Object.keys(sums[id]).forEach(kk => { sums[id][kk] = sums[id][kk] / (cnts[id][kk] || 1); }); });
   if (facts.length > 1) steps.push(`Stitch ${facts.length} fact queries on the dimensions they share (drill-across), never one SQL join`);
   let allDen = null, denNote = '';
   const adm = meas.filter(id => MEAS[id].allDen);

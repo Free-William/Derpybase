@@ -50,6 +50,23 @@ const M = [
   ['arrow keys do not move a node', "if (t.dataset.node && /^Arrow/.test(e.key) && draggable()){", 'if (false){'],
   ['members who moved keeps everyone', 'if (movers){ for (const [mm, vs]', 'if (false){ for (const [mm, vs]'],
   ['a slicer the claims lack is applied anyway', "if (r.ok){ out.filters.push(fid(s.dim));", "if (true){ out.filters.push(fid(s.dim));"],
+  // Journeys
+  ['a colour the data source lacks is accepted on the board', "if ((rail === 'colour' || rail === 'sizeby') && !S[rail === 'colour' ? 'colour' : 'size'].includes(word)){", 'if (false){'],
+  ['links are accepted on a journeys board', "if (jOn && PLAIN.includes(rail)) return {ok: false", 'if (false) return {ok: false'],
+  ['a colour is accepted with no clock on the board', "if (rail !== 'clock' && !jOn) return {ok: false", 'if (false) return {ok: false'],
+  ['swapping the nodes keeps a colour the new source lacks', "if (F.colour && !S.colour.includes(F.colour)){", 'if (false){'],
+  ['triage zones without a clock draw a map', "(nodes === 'n_triage' ? 'aligned' : null)", 'null'],
+  ['a recipe may colour claims by acuity', "if (!S.colour.includes(color)) return {why:", 'if (false) return {why:'],
+  ['a piece change mounts a fresh engine', "if (!VIEW.jv || VIEW.jv.sig !== sig){", 'if (true){'],
+  ['KPI tiles stay on when the piece is off (triage)', "  if (!F.kpis) cfg.kpis = () => [];\n  if (!F.finale){ cfg.finale = null; if", "  if (false) cfg.kpis = () => [];\n  if (!F.finale){ cfg.finale = null; if"],
+  ['the claims finale stays off when asked for', "if (!F.finale){ cfg.finale = null; }\n  else {", "if (true){ cfg.finale = null; }\n  else {"],
+  ['a choice on the engine’s side panel never reaches the board', "setTimeout(() => journeyToBoard(), 0);", "setTimeout(() => {}, 0);"],
+  ['journeys ignore reduced motion', "playing: !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches),", "playing: true,"],
+  ['a journey can be pinned', "if (m === 'journeys'){ toast('Journeys play on the Flows tab.", "if (false){ toast('Journeys play on the Flows tab."],
+  ['another mode keeps the triage zones', "n = F.nodes && F.nodes !== 'n_triage' ? F.nodes : 'n_setting'", "n = F.nodes || 'n_setting'"],
+  ['leaving journeys leaves the engine running', "if (VIEW.jv){ VIEW.jv.ctl.destroy(); VIEW.jv = null; }\n  const w = VIEW.host", "if (false){ VIEW.jv.ctl.destroy(); VIEW.jv = null; }\n  const w = VIEW.host"],
+  ['paid so far counts half of each visit', "paid.push([a, cum]); cum += v.paid / 100;", "paid.push([a, cum]); cum += v.paid / 200;"],
+  ['a journey’s path skips its first visit', "path.push([v.node, a]); here.push([a, v.node]);", "if (i) path.push([v.node, a]); here.push([a, v.node]);"],
 ];
 const {verdict, why, tally} = require('../mut_verdict.js');
 const T = tally(), missed = [];

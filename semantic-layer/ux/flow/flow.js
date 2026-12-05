@@ -18,7 +18,7 @@
 if (typeof state === 'undefined' || !window.FlowCore || !window.FlowView || !window.SnapKit) return;
 const C = window.FlowCore, NS = 'http://www.w3.org/2000/svg';
 const FL = window.FLOWS = {
-  nodes: {bill_kind: C.preset('bill_kind'), specialty: C.preset('specialty')},
+  nodes: {bill_kind: C.preset('bill_kind'), specialty: C.preset('specialty'), triage: C.preset('triage')},
   hist: [], board: {nodes: ['n_setting'], links: ['l_next'], weight: ['w_members']},
   T: null, playing: false, speed: 1, K: 5,
 };
@@ -26,7 +26,7 @@ const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: 
 const W8 = {members: {name: 'Members', unit: 'members', meas: 'claim_events'}, visits: {name: 'Visits', unit: 'visits', meas: 'claim_events'}, paid: {name: 'Paid', unit: 'paid', meas: 'paid'}};
 const fmtW = (kind, v) => kind === 'paid' ? fmt('paid', v) : fmtN.format(v) + ' ' + W8[kind].unit.replace(/s$/, v === 1 ? '' : 's');
 const plural = (n, w) => `${fmtN.format(n)} ${w}${n === 1 ? '' : 's'}`;
-const ATTR_NAME = {bill_kind: 'Care setting', specialty: 'Specialty group'};
+const ATTR_NAME = {bill_kind: 'Care setting', specialty: 'Specialty group', triage: 'ER triage zones'};
 const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 
 // ------------------------------------------------------------------ the three flow attributes, as key-set terms
@@ -146,10 +146,11 @@ Stage.prototype.show = function(L, ctx, animate){
 };
 
 // ------------------------------------------------------------------ the board: fields snap onto the nodes
-const HUE = {as: '#b4236b', node: '#4b3fd1', link: '#2a86c7', weight: '#c2410c', order: '#7a4fb0', who: '#3d7d6a', when: '#3d7d6a'};
+const HUE = {clock: '#0e7490', colour: '#be185d', size: '#a16207', show: '#6d28d9', as: '#b4236b', node: '#4b3fd1', link: '#2a86c7', weight: '#c2410c', order: '#7a4fb0', who: '#3d7d6a', when: '#3d7d6a'};
 const PIECES = {
   n_setting: {label: 'Care setting', rail: 'nodes', teeth: ['node'], hue: HUE.node, tip: 'Nodes: Office, Emergency, Hospital stay … (from Bill kind)'},
   n_specialty: {label: 'Specialty group', rail: 'nodes', teeth: ['node'], hue: HUE.node, tip: 'Nodes: Primary care, Emergency, Hospital … (from the billing provider’s specialty)'},
+  n_triage: {label: 'ER triage zones', rail: 'nodes', teeth: ['node'], hue: HUE.node, tip: 'Nodes: Home, Ambulance, Door and triage, Treatment bays, Ward … (the synthetic journeys scenario, a second data source)'},
   l_next: {label: 'Next visit', rail: 'links', teeth: ['node'], hue: HUE.link, tip: 'Links: from one visit to the member’s next visit at another node'},
   w_members: {label: 'Members', rail: 'weight', teeth: ['node'], hue: HUE.weight, tip: 'Weight: distinct members'},
   w_visits: {label: 'Visits', rail: 'weight', teeth: ['node'], hue: HUE.weight, tip: 'Weight: visits at a node, moves along a link'},
@@ -157,13 +158,47 @@ const PIECES = {
   o_visit: {label: 'Visit order', rail: 'order', teeth: ['node', 'link'], hue: HUE.order, tip: 'Order: 1st visit, 2nd visit … as columns'},
   f_member: {label: 'Member', rail: 'follow', teeth: ['node'], hue: HUE.who, tip: 'Entity: one dot per member'},
   f_date: {label: 'Service date', rail: 'follow', teeth: ['node', 'who'], hue: HUE.when, tip: 'Time: the dots move on the calendar'},
+  c_aligned: {label: 'From first contact', rail: 'clock', teeth: ['node'], hue: HUE.clock, tip: 'Journeys clock: every member’s own clock starts at their first contact (first claim in claims), so journeys line up'},
+  c_week: {label: 'Calendar week', rail: 'clock', teeth: ['node'], hue: HUE.clock, tip: 'Journeys clock: everyone on real dates (the week as it happened for the triage scenario), so daily rhythms show'},
+  k_status: {label: 'Status now', rail: 'colour', teeth: ['clock'], hue: HUE.colour, tip: 'Colour by: on track, delayed, stepped down early, danger (triage scenario)'},
+  k_esi: {label: 'Acuity (ESI)', rail: 'colour', teeth: ['clock'], hue: HUE.colour, tip: 'Colour by: Emergency Severity Index from triage (triage scenario)'},
+  k_channel: {label: 'Way in', rail: 'colour', teeth: ['clock'], hue: HUE.colour, tip: 'Colour by: ambulance, walk-in, urgent care, clinic, nursing facility (triage scenario)'},
+  k_payer: {label: 'Payer', rail: 'colour', teeth: ['clock'], hue: HUE.colour, tip: 'Colour by: the payer of the member’s first visit (triage scenario and claims)'},
+  k_here: {label: 'Where now', rail: 'colour', teeth: ['clock'], hue: HUE.colour, tip: 'Colour by: the node of the member’s latest visit, which changes as they move (claims)'},
+  s_none: {label: 'Same size', rail: 'sizeby', teeth: ['clock'], hue: HUE.size, tip: 'Size by: every dot the same'},
+  s_cost: {label: 'Cost so far', rail: 'sizeby', teeth: ['clock'], hue: HUE.size, tip: 'Size by: allowed (triage scenario) or settled paid (claims) accrued so far'},
+  s_visits: {label: 'Visits so far', rail: 'sizeby', teeth: ['clock'], hue: HUE.size, tip: 'Size by: visits so far (claims)'},
+  p_kpis: {label: 'KPI tiles', rail: 'show', teeth: ['clock'], hue: HUE.show, tip: 'Shows: headline numbers above the map that follow the clock'},
+  x_finale: {label: 'Finale', rail: 'show', teeth: ['clock'], hue: HUE.show, tip: 'Shows: at the end of the clock, a card: the week as heat strips (calendar), how each way in went (first contact), visits by setting and period (claims)'},
   g_payer: {label: 'Paid by payer', rail: 'as', teeth: ['node'], hue: HUE.as, tip: 'Hybrid: each node drawn as a small chart of paid by payer, one scale for every node'},
   g_strip: {label: 'Journey strip', rail: 'as', teeth: ['who'], hue: HUE.as, tip: 'Hybrid: every member’s visits on a calendar strip under the dots; pick a row or a dot and the other lights up'},
 };
 const has = (st, r, id) => (st[r] || []).includes(id);
 function fit(id, rail, st){
   const nm = id2 => PIECES[id2].label;
-  if (rail === 'nodes') return {ok: true, forecast: (st.nodes || []).length ? `swaps the nodes; the fields stay on` : 'draws the nodes on the map'};
+  const JR = ['clock', 'colour', 'sizeby', 'show'], PLAIN = ['links', 'weight', 'order', 'follow', 'as'], jOn = C.fields(st).clock, mixed = PLAIN.filter(r => (st[r] || []).length);
+  const clearJ = s => JR.forEach(r => s[r] = []), clearPlain = s => PLAIN.forEach(r => s[r] = []);
+  if (rail === 'nodes' && id === 'n_triage' && mixed.length) return {ok: false, plain: 'The triage zones come from the journeys scenario, which draws journeys: patients on their own paths, on a clock. Links, weights, visit order, dots and hybrids belong to the claims flows. Clear them to draw the triage journeys.', why: 'triage zones draw journeys only', clashes: mixed.flatMap(r => st[r]),
+    fixes: [{label: 'Draw the triage journeys (take those fields off)', apply: s => { clearPlain(s); s.nodes = ['n_triage']; }}]};
+  if (rail === 'nodes') return {ok: true, forecast: id === 'n_triage' ? 'draws the triage scenario’s patients as journeys' : (st.nodes || []).length ? `swaps the nodes; the fields stay on` : 'draws the nodes on the map'};
+  if (JR.includes(rail)){
+    const src = C.journeySource(st), S = C.JOURNEY.SUPPORT[src], word = C.JOURNEY[rail === 'sizeby' ? 'size' : rail][id], D = C.JOURNEY.DEFAULT[src];
+    if (!(st.nodes || []).length) return {ok: false, plain: 'Journeys follow members through nodes. Snap in what the nodes are first: care settings, or the ER triage zones.', why: `${nm(id)} attaches to a journey, and the board has no nodes.`, clashes: [],
+      fixes: [{label: 'Snap in Care setting and a clock, then this', apply: s => { s.nodes = ['n_setting']; s.clock = ['c_aligned']; if (rail !== 'clock') s[rail] = [id]; else s.clock = [id]; }}, {label: 'Snap in the ER triage zones, then this', apply: s => { s.nodes = ['n_triage']; if (rail !== 'clock') s[rail] = [id]; else s.clock = [id]; }}]};
+    if (mixed.length) return {ok: false, plain: `Journeys follow each member on a clock of their own, so links, weights, visit order, dots and hybrids have nothing to add. ${nm(id)} belongs to a journey: take those fields off to draw one.`, why: 'journeys carry their own path, so the other fields clash', clashes: mixed.flatMap(r => st[r]),
+      fixes: [{label: 'Draw journeys (take those fields off)', apply: s => { clearPlain(s); if (rail !== 'clock') s.clock = (s.clock || []).length ? s.clock : ['c_aligned']; s[rail] = [id]; }}]};
+    if (rail !== 'clock' && !jOn) return {ok: false, plain: `${nm(id)} colours, sizes or adds to a journey, and a journey needs a clock. Snap in From first contact or Calendar week too.`, why: 'no clock on the board', clashes: [],
+      fixes: [{label: 'Snap in From first contact and this', apply: s => { s.clock = ['c_aligned']; s[rail] = rail === 'show' ? uniq([...(s.show || []), id]) : [id]; }}]};
+    if ((rail === 'colour' || rail === 'sizeby') && !S[rail === 'colour' ? 'colour' : 'size'].includes(word)){
+      const other = src === 'triage' ? 'claims' : 'triage', what = rail === 'colour' ? 'colour' : 'size', have = S[what];
+      return {ok: false, plain: `${src === 'triage' ? 'The triage scenario' : 'Claims'} carry no ${word} to ${what} by. ${src === 'triage' ? 'It has' : 'They have'}: ${have.join(', ')}. ${nm(id)} is a field of the ${other === 'claims' ? 'claims' : 'triage scenario'}.`, why: `${word} is not in this data source`, clashes: st.nodes.slice(),
+        fixes: [{label: `Use ${have[0]} instead`, apply: s => { const tab = C.JOURNEY[what]; s[rail] = [Object.keys(tab).find(k => tab[k] === have[0])]; }},
+          {label: other === 'triage' ? 'Switch to the ER triage zones' : 'Switch to Care setting', apply: s => { s.nodes = [other === 'triage' ? 'n_triage' : 'n_setting']; s[rail] = [id]; }}]};
+    }
+    return {ok: true, forecast: rail === 'clock' ? 'follows each member on this clock' : rail === 'show' ? (word === 'kpis' ? 'puts headline numbers over the map' : 'shows a card at the end of the clock') : `${rail === 'colour' ? 'colours' : 'sizes'} the dots by ${word}`};
+  }
+  if (jOn && PLAIN.includes(rail)) return {ok: false, plain: `The board draws journeys, which follow each member on a clock of their own, so ${nm(id)} has nothing to add. To draw ${id === 'f_member' || id === 'f_date' ? 'the plain dots' : 'this'}, take the journey off.`, why: 'journeys carry their own clock and path', clashes: (st.clock || []).slice(),
+    fixes: [{label: `Take the journey off and snap in ${nm(id)}`, apply: s => { clearJ(s); if (s.nodes && s.nodes[0] === 'n_triage') s.nodes = ['n_setting']; if (id === 'o_visit' && !(s.links || []).length) s.links = ['l_next']; if (id === 'f_date'){ s.follow = ['f_member', 'f_date']; if (!(s.links || []).length) s.links = ['l_next']; } else s[rail] = rail === 'follow' ? uniq([...(s.follow || []), id]) : [id]; }}]};
   if (!(st.nodes || []).length) return {ok: false, plain: 'Every flow starts from nodes. Snap in what the nodes are first.', why: `${nm(id)} attaches to nodes, and the board has none.`, clashes: [],
     fixes: [{label: 'Snap in Care setting, then this', apply: s => { s.nodes = ['n_setting']; s[rail] = rail === 'follow' && id === 'f_date' ? ['f_member', 'f_date'] : rail === 'order' ? (s.links = ['l_next'], [id]) : [id]; }}]};
   if (id === 'o_visit' && (st.follow || []).length) return {ok: false, plain: 'Visit order and the dots both say where a member is next. Columns by visit order line every member up at their own 1st, 2nd and 3rd visits; dots follow the calendar. Pick one.', why: 'order conflicts with an entity on the follow rail', clashes: st.follow.slice(),
@@ -190,7 +225,14 @@ function fit(id, rail, st){
 }
 // Taking a piece out takes out what depends on it.
 function after(st, ev){
-  if (!(st.nodes || []).length){ ['links', 'weight', 'order', 'follow'].forEach(r => st[r] = []); return; }
+  if (!(st.nodes || []).length){ ['links', 'weight', 'order', 'follow', 'clock', 'colour', 'sizeby', 'show'].forEach(r => st[r] = []); return; }
+  // journeys: a colour, size or panel needs a clock, and only the fields the data source carries stay on
+  { const F = C.fields(st), S = C.JOURNEY.SUPPORT[C.journeySource(st)];
+    if (!F.clock){ ['colour', 'sizeby', 'show'].forEach(r => st[r] = []); }
+    else { const out = [];
+      if (F.colour && !S.colour.includes(F.colour)){ out.push(PIECES[st.colour[0]].label); st.colour = []; }
+      if (F.sizeby && !S.size.includes(F.sizeby)){ out.push(PIECES[st.sizeby[0]].label); st.sizeby = []; }
+      if (out.length) FL.jOff = out.join(' and '); } }
   if (!(st.links || []).length) st.order = [];
   if (!has(st, 'follow', 'f_member')) st.follow = [];
   const as = ((st.as || [])[0] || '').replace('g_', ''); if (as && !C.hybridOK(as, C.mode(st))){ st.as = []; FL.hyOff = PIECES['g_' + as].label; }
@@ -206,22 +248,26 @@ function mount(){
       <div class="fl-acts"><button class="chipbtn" data-flpin title="Add this flow to the Dashboard, where it cross-filters the other tiles">📌 Pin to dashboard</button></div></div>
     <div class="fl-main"><div class="fl-side"><div class="fl-board"></div><aside class="fl-rows" aria-label="Node rows"></aside></div>
       <div class="fl-stagecol"><div class="fl-modes" role="group" aria-label="What the fields draw"></div><div class="fl-note" aria-live="polite"></div>
-      <div class="fl-canvas"><svg class="fl-svg" role="img"></svg><div class="fl-time" hidden></div><div class="fl-legend"></div></div><div class="fl-strip" hidden></div>
+      <div class="fl-journeys" hidden></div><div class="fl-canvas"><svg class="fl-svg" role="img"></svg><div class="fl-time" hidden></div><div class="fl-legend"></div></div><div class="fl-strip" hidden></div>
       <div class="fl-linked"><h3>Linked charts <span class="small">pick a node, a band or a dot and these keep only those members; click a bar and the flow does the same</span></h3><div class="fl-ltiles"></div></div></div></div>
     <details class="fl-receipt"><summary>How this is drawn</summary><div></div></details>
     <div class="fl-tip" role="tooltip"></div><div class="dsl-sr" aria-live="polite" id="fllive"></div></div>`;
   VIEW.svg = host.querySelector('.fl-canvas svg'); VIEW.stage = new Stage(VIEW.svg);
   VIEW.board = SnapKit.board(host.querySelector('.fl-board'), {
-    name: 'Flow board', slots: [{id: 'node', label: 'nodes'}, {id: 'link', label: 'links'}, {id: 'who', label: 'an entity'}], keyLabel: 'Teeth: what a piece needs',
+    name: 'Flow board', slots: [{id: 'node', label: 'nodes'}, {id: 'link', label: 'links'}, {id: 'who', label: 'an entity'}, {id: 'clock', label: 'a clock'}], keyLabel: 'Teeth: what a piece needs',
     rails: [{id: 'nodes', kw: 'Draw', what: 'nodes', kind: 'socket', max: 1, empty: 'what are the nodes?'},
       {id: 'links', kw: 'linked by', what: 'links', kind: 'tab', max: 1, empty: 'add links for a network'},
       {id: 'weight', kw: 'sized by', what: 'weight', kind: 'tab', max: 1, empty: 'add a weight for bands or bubbles'},
       {id: 'order', kw: 'in order of', what: 'visits as columns', kind: 'tab', max: 1, empty: 'visit order unrolls loops'},
       {id: 'follow', kw: 'following', what: 'members over time', kind: 'tab', max: 2, empty: 'members make dots'},
-      {id: 'as', kw: 'drawn with', what: 'a second chart', kind: 'tab', max: 1, empty: 'hybrids: a chart in each node, or a journey strip'}],
+      {id: 'as', kw: 'drawn with', what: 'a second chart', kind: 'tab', max: 1, empty: 'hybrids: a chart in each node, or a journey strip'},
+      {id: 'clock', kw: 'on a clock', what: 'journeys', kind: 'tab', max: 1, empty: 'a clock makes journeys: dots on each member’s own path'},
+      {id: 'colour', kw: 'coloured by', what: 'a field', kind: 'tab', max: 1, empty: 'journeys: acuity, status, payer …'},
+      {id: 'sizeby', kw: 'sized by', what: 'a field', kind: 'tab', max: 1, empty: 'journeys: cost or visits so far'},
+      {id: 'show', kw: 'showing', what: 'tiles and a finale', kind: 'tab', max: 2, empty: 'journeys: KPI tiles, a finale heat strip'}],
     pieces: PIECES, tray: Object.keys(PIECES), state: FL.board, fit, after, trayLabel: 'Fields',
     toothWords: {tab: 'needs', socket: 'gives'},
-    tooth: (id, slot, st) => { const t = (PIECES[id].teeth || []); if (!t.includes(slot)) return ''; const ok = slot === 'node' ? (st.nodes || []).length : slot === 'link' ? (st.links || []).length : has(st, 'follow', 'f_member'); return ok ? 'lock' : 'clash'; },
+    tooth: (id, slot, st) => { const t = (PIECES[id].teeth || []); if (!t.includes(slot)) return ''; const ok = slot === 'node' ? (st.nodes || []).length : slot === 'link' ? (st.links || []).length : slot === 'clock' ? C.fields(st).clock : has(st, 'follow', 'f_member'); return ok ? 'lock' : 'clash'; },
     onChange: (st, ev) => {
       // the kit runs after() on removals only; a snap that leaves a hybrid without its host takes the hybrid off too
       if (ev.type === 'snap' || ev.type === 'fix'){ const was = JSON.stringify(st.as || []); after(st, ev); if (JSON.stringify(st.as || []) !== was && VIEW.board) VIEW.board.render(); }
@@ -232,24 +278,26 @@ function mount(){
   return true;
 }
 function say(t){ const l = document.getElementById('fllive'); if (l){ l.textContent = ''; setTimeout(() => l.textContent = t, 30); } FL.said = t; }
-const modeRecipe = {map: ['nodes'], bubbles: ['nodes', 'weight'], network: ['nodes', 'links'], sankey: ['nodes', 'links', 'weight'], alluvial: ['nodes', 'links', 'weight', 'order'], dots: ['nodes', 'member', 'date']};
+const modeRecipe = {map: ['nodes'], bubbles: ['nodes', 'weight'], network: ['nodes', 'links'], sankey: ['nodes', 'links', 'weight'], alluvial: ['nodes', 'links', 'weight', 'order'], dots: ['nodes', 'member', 'date'], journeys: ['nodes', 'clock']};
 const ICON = {
   map: '<circle cx="12" cy="14" r="4"/><circle cx="30" cy="8" r="4"/><circle cx="40" cy="24" r="4"/><circle cx="22" cy="28" r="4"/>',
   bubbles: '<circle cx="13" cy="15" r="8"/><circle cx="31" cy="9" r="3.5"/><circle cx="40" cy="24" r="5"/><circle cx="23" cy="29" r="2.5"/>',
   network: '<path d="M12 14 L30 8 L40 24 L22 28 Z M12 14 L40 24" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="14" r="3.5"/><circle cx="30" cy="8" r="3.5"/><circle cx="40" cy="24" r="3.5"/><circle cx="22" cy="28" r="3.5"/>',
   sankey: '<rect x="6" y="5" width="4" height="26"/><rect x="38" y="4" width="4" height="12"/><rect x="38" y="20" width="4" height="12"/><path d="M10 6 C24 6 24 5 38 5 L38 15 C24 15 24 16 10 16Z M10 18 C24 18 24 21 38 21 L38 31 C24 31 24 30 10 30Z" opacity=".45"/>',
   alluvial: '<rect x="5" y="4" width="3.5" height="28"/><rect x="22" y="4" width="3.5" height="12"/><rect x="22" y="20" width="3.5" height="12"/><rect x="39" y="4" width="3.5" height="28"/><path d="M8.5 5 C15 5 15 5 22 5 L22 15 C15 15 15 15 8.5 15Z M8.5 17 C15 17 15 21 22 21 L22 31 C15 31 15 31 8.5 31Z M25.5 5 C32 5 32 5 39 5 L39 31 C32 31 32 31 25.5 31Z" opacity=".45"/>',
+  journeys: '<circle cx="9" cy="18" r="6" opacity=".18"/><circle cx="24" cy="9" r="5" opacity=".18"/><circle cx="39" cy="22" r="7" opacity=".18"/><path d="M9 18 C15 8 18 8 24 9 S34 14 39 22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="7" cy="17" r="1.8"/><circle cx="11" cy="19" r="1.8"/><circle cx="25" cy="8" r="1.8"/><circle cx="37" cy="21" r="1.8"/><circle cx="41" cy="23" r="1.8"/><circle cx="31" cy="12" r="2.4" fill="#be185d"/>',
   dots: '<circle cx="13" cy="16" r="9" opacity=".18"/><circle cx="36" cy="20" r="9" opacity=".18"/>' + [[10,14],[14,18],[16,13],[11,19],[33,18],[38,22],[36,16],[24,12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8"/>`).join(''),
 };
 function modesHTML(ctx){
   const m = ctx.m, F = ctx.F, tool = (state.vz || {}).tool || 'advanced';
-  const words = {nodes: ATTR_NAME[ctx.attr] || 'nodes', links: 'Next visit', weight: W8[ctx.kind].name, order: 'Visit order', member: 'Member', date: 'Service date'};
+  const words = {nodes: ATTR_NAME[ctx.attr] || 'nodes', links: 'Next visit', weight: W8[ctx.kind].name, order: 'Visit order', member: 'Member', date: 'Service date', clock: 'Clock'};
   return C.MODES.map(id => {
     const lvl = tool === 'advanced' ? null : DViz.native('feature', 'flow_' + id, tool);
     return `<button type="button" class="fl-mode${m === id ? ' on' : ''}" data-flmode="${id}" aria-pressed="${m === id}" title="${esc(modeRecipe[id].map(r => words[r]).join(' + '))}${lvl ? ` · ${DViz.TOOLS[tool]}: ${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by DERPYBase'}` : ''}">
       <svg viewBox="0 0 48 36" aria-hidden="true">${ICON[id]}</svg><b>${C.MODE_NAME[id]}</b><span>${modeRecipe[id].map(r => `<i class="${(r === 'member' ? F.member : r === 'date' ? F.date : r === 'nodes' ? !!F.nodes : r === 'weight' ? !!F.weight : F[r]) ? 'on' : ''}">${esc(r === 'nodes' ? 'nodes' : r === 'member' ? 'member' : r)}</i>`).join('<wbr>+')}</span>${lvl ? `<em class="lvl ${lvl.level}">${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by us'}</em>` : ''}</button>`;
   }).join('');
 }
+const JNAME = {colour: {status: 'status now', esi: 'acuity', channel: 'way in', payer: 'payer', here: 'where they are now'}, size: {none: 'nothing', cost: 'cost so far', visits: 'visits so far'}};
 const SENT = {
   empty: () => 'Snap in what the nodes are to start.',
   map: c => `${ATTR_NAME[c.attr]} alone is a map: ${plural(c.nodes.filter(n => !n.hidden).length, 'node')} where you put them. Drag one onto another to merge them.`,
@@ -257,6 +305,8 @@ const SENT = {
   network: c => `${ATTR_NAME[c.attr]} + Next visit = a network: ${plural(Object.keys(c.G.links).length, 'kind')} of move between nodes. Add a weight and the links become bands.`,
   sankey: c => `${ATTR_NAME[c.attr]} + Next visit + ${W8[c.kind].name} = a Sankey: each band as wide as the ${c.kind === 'paid' ? 'paid amount at the visit it reaches (paid isn’t conserved through a node, so bands in and out of it need not match)' : c.kind === 'members' ? 'members who made the move' : 'moves'}. Columns follow your map, left to right.`,
   alluvial: c => `+ Visit order = an alluvial chart: every member’s 1st, 2nd, 3rd … visit in its own column, so loops unroll left to right.`,
+  journeys: () => { const F = C.fields(FL.board), src = C.journeySource(FL.board), nm = ATTR_NAME[F.attr || 'bill_kind'].toLowerCase();
+    return `${ATTR_NAME[F.attr || 'bill_kind']} + ${F.clock === 'week' ? (src === 'triage' ? 'Calendar week' : 'Calendar') : 'From ' + (src === 'triage' ? 'first contact' : 'first claim')} = journeys: each ${src === 'triage' ? 'patient' : 'member'} a dot on their own path through the ${F.attr === 'triage' ? 'ER triage zones' : nm}${F.colour ? ', coloured by ' + JNAME.colour[F.colour] : ''}${F.sizeby && F.sizeby !== 'none' ? ', sized by ' + JNAME.size[F.sizeby] : ''}${F.kpis ? ', with KPI tiles' : ''}${F.finale ? ' and a finale' : ''}.`; },
   dots: c => c.F.date ? `+ Member + Service date = dots: ${plural(Object.keys(c.V.byMember).length, 'member')}, each moving to the next node at its next claim.` : `+ Member = dots: each member where they were last seen. Add Service date to watch them move.`,
 };
 
@@ -286,6 +336,8 @@ function stripCursor(){
 }
 function draw(animate){
   if (!mount()) return;
+  if (C.mode(FL.board) === 'journeys') return drawJourneys(animate);
+  leaveJourneys();
   const ctx = compute(FL.board, 'flows'); VIEW.ctx = ctx;
   const host = VIEW.host, cv = host.querySelector('.fl-canvas');
   const W = Math.max(640, Math.round(cv.clientWidth || 900)), H = Math.max(400, Math.min(600, Math.round(W * .56), window.innerHeight - 330));
@@ -301,10 +353,81 @@ function draw(animate){
   if (FL.hyOff){ const t = `${FL.hyOff} came off: it doesn’t fit ${aAn(C.MODE_NAME[ctx.m] || '')}. ${FL.hyOff === PIECES.g_payer.label ? 'Charts fit in a map, bubbles or a network.' : 'The strip goes with the dots.'}`; say(t); VIEW.hyNote = {t, m: ctx.m}; FL.hyOff = null; noteUI(ctx); }
   FL.last = {mode: ctx.m, visits: ctx.V.nVisits, moves: ctx.V.nMoves, members: Object.keys(ctx.V.byMember).length};
 }
+
+// ------------------------------------------------------------------ Journeys: the DotFlow engine, configured by the board's pieces
+// The pieces (clock, colour, size, KPIs, finale) become one DotFlow config (FlowJourneys). Colour, size and clock redraw in
+// place; a change to the data (the node rows, the source, the cutoff, slicers) or to the tiles and finale mounts a fresh one.
+function journeyData(){
+  if (FL.jdata !== undefined) return FL.jdata;
+  const el = document.getElementById('journeys'); let d = null;
+  try { if (el && !el.textContent.startsWith('/*') && window.DotFlow && window.TriageJourneys) d = JSON.parse(el.textContent); } catch (e) { d = null; }
+  return FL.jdata = d;
+}
+function leaveJourneys(){
+  if (!VIEW.jv && !VIEW.host.querySelector('.fl-wrap.fl-isj')) return;
+  if (VIEW.jv){ VIEW.jv.ctl.destroy(); VIEW.jv = null; }
+  const w = VIEW.host.querySelector('.fl-wrap'); w.classList.remove('fl-isj'); VIEW.host.querySelector('.fl-journeys').hidden = true;
+  if (VIEW.host.querySelector('.fl-sent')) VIEW.host.querySelector('.fl-note').classList.remove('on');
+}
+function drawJourneys(animate){
+  const host = VIEW.host, wrap = host.querySelector('.fl-wrap'), el = host.querySelector('.fl-journeys'), F = C.fields(FL.board), src = C.journeySource(FL.board), D = C.JOURNEY.DEFAULT[src];
+  stopDots(); wrap.classList.add('fl-isj'); wrap.dataset.jsrc = src; el.hidden = false;
+  const attr = F.attr || 'bill_kind', nodes = FL.nodes[attr];
+  let ctx, J = null, sig;
+  if (src === 'claims'){
+    ctx = compute(FL.board, 'flows', {movers: false}); J = C.journeyItems(ctx.V);
+    sig = ['claims', F.kpis, F.finale, attr, JSON.stringify(nodes), state.cutoff, ctx.nRows, ctx.V.nVisits, ctx.V.claims].join('|');
+  } else {
+    const V0 = {byMember: {}, nVisits: 0, nMoves: 0, claims: 0, dropped: {void: 0, unmatched: 0, hidden: 0, unmapped: 0}, payerOf: {}, stayers: 0};
+    ctx = {F, m: 'journeys', attr, nodes, kind: 'members', V: V0, G: {nodes: {}, links: {}}, P: {on: [], notOn: [], cf: null, src: false, filters: []}, keep: null, nAll: 0, nRows: 0, hy: null, cutoff: state.cutoff, E: STUDIO_ENV};
+    sig = ['triage', F.kpis, F.finale].join('|');
+  }
+  VIEW.ctx = ctx; VIEW.L = {nodes: [], links: []};
+  host.querySelector('.fl-modes').innerHTML = modesHTML(ctx) + `<p class="fl-sent">${esc(SENT.journeys())}</p>`;
+  VIEW.svg.setAttribute('class', 'fl-svg fl-journeys-off');
+  const data = src === 'triage' ? journeyData() : null;
+  const bits = [];
+  if (FL.jOff){ const t = `${FL.jOff} came off: ${src === 'triage' ? 'the triage scenario' : 'claims'} carry no such field.`; say(t); bits.push(`<span class="fl-hyoff">${esc(t)}</span>`); FL.jOff = null; }
+  if (src === 'triage') bits.push(`<span>The ER triage scenario is a second data source: 2,772 invented patients, not Studio’s claims. Zones are places, a dot follows a patient’s path.</span>`);
+  else { bits.push(`<span>Claims journeys: the same visits as the Dots mode, with the ${esc(ATTR_NAME[attr].toLowerCase())} as zones. A dot sits where its member was last seen.</span>`);
+    ctx.P.on.forEach(d => bits.push(`<span class="dsl-badge on">Filtered by the ${esc(KEY_ATTRS[d] || (FB[d] || {}).name || d)} slicer</span>`)); }
+  const note = host.querySelector('.fl-note'); note.innerHTML = bits.join(' '); note.classList.toggle('on', true);
+  host.querySelector('.fl-ltiles').innerHTML = ''; host.querySelector('.fl-strip').hidden = true;
+  const rc = host.querySelector('.fl-receipt > div');
+  if (src === 'claims') rc.innerHTML = `<ul><li>Reads <b>${fmtN.format(ctx.nRows)}</b> of ${fmtN.format(ctx.nAll)} settled claim chains at ${esc(state.cutoff)}: <b>${fmtN.format(ctx.V.claims)}</b> claims → <b>${fmtN.format(Object.keys(ctx.V.byMember).length)}</b> members → <b>${fmtN.format(ctx.V.nVisits)}</b> visits, the same visits every other mode draws.</li><li>Each member’s path is their visits in order, entered on the day of the visit’s first claim. Before their first claim they are “not yet seen”; after their last they stay where last seen (the store records claims, not where people are between them).</li><li>Paid so far is the settled paid of the claims in each visit, accrued across the visit’s days. Colour by payer is the payer of the member’s first visit.</li></ul>`;
+  else rc.innerHTML = `<ul><li>Reads journeys/journeys.json, a <b>synthetic</b> scenario of ${data ? fmtN.format(data.items.filter(i => !i.lead).length) : '1,414'} patients (plus a lead-in week) from first contact for 30 days. It is not Studio’s claims and has no claim rows; the zones are ER triage zones (FlowCore.PRESETS.triage).</li><li>The pieces are the dotflow’s own options: clock (first contact or the calendar week), colour by, size by, KPI tiles, and the finale (outcomes by way in; on the calendar week, the heat strips of arrivals and crowding).</li></ul>`;
+  if (src === 'triage' ? !data : !J.span){
+    if (VIEW.jv){ VIEW.jv.ctl.destroy(); VIEW.jv = null; } VIEW.jsig = null;
+    el.innerHTML = `<p class="fl-none"><b>${src === 'triage' ? 'The journeys data is not in this page.' : 'No eligible result.'}</b> ${src === 'triage' ? 'Run journeys/make_journeys.py, then embed.py.' : 'No members’ claims match the dashboard’s filters. Nothing is drawn, because this is not a zero.'}</p>`; return;
+  }
+  const want = {color: F.colour || D.colour, size: F.sizeby || D.size, clock: F.clock === 'week' ? 'wall' : 'aligned'};
+  if (!VIEW.jv || VIEW.jv.sig !== sig){
+    if (VIEW.jv) VIEW.jv.ctl.destroy(); el.innerHTML = '';
+    const cfg = src === 'triage' ? FlowJourneys.triage(data, F) : FlowJourneys.claims(J, nodes, F, {money: c => fmt('paid', c), payers: PAYERS, payerName: p => SRC_NAME[p], payerColor: p => SRC_COL[p]});
+    const ctl = DotFlow.mount(el, cfg); VIEW.jv = {sig, ctl};
+    if (want.clock !== 'aligned') ctl.set({clock: want.clock});
+    if (reduced()){ ctl.seek(.55); ctl.render(); }   // the engine starts paused under reduced motion; show a frame with people in it
+    // a choice made on the engine's own side panel is a board change too: the board follows it
+    el.addEventListener('click', e => { if (!e.target.closest('[data-k="color"],[data-k="size"],[data-clk]')) return; setTimeout(() => journeyToBoard(), 0); });
+  }
+  const S = VIEW.jv.ctl.state, diff = {};
+  if (S.color !== want.color) diff.color = want.color; if (S.size !== want.size) diff.size = want.size; if (S.clockMode !== want.clock) diff.clock = want.clock;
+  if (Object.keys(diff).length) VIEW.jv.ctl.set(diff);
+  FL.last = {mode: 'journeys', source: src, members: src === 'triage' ? data.items.length : Object.keys(ctx.V.byMember).length, visits: ctx.V.nVisits, moves: ctx.V.nMoves};
+}
+function journeyToBoard(){
+  const j = VIEW.jv; if (!j) return; const S = j.ctl.state, b = JSON.parse(JSON.stringify(FL.board)), J = C.JOURNEY;
+  const pc = (rail, word) => Object.keys(J[rail]).find(k => J[rail][k] === word);
+  b.colour = [pc('colour', S.color)]; b.sizeby = [pc('size', S.size)]; b.clock = [pc('clock', S.clockMode === 'wall' ? 'week' : 'aligned')];
+  if (JSON.stringify(b) === JSON.stringify(FL.board)) return;
+  FL.board = b; VIEW.board.adopt(b); host_sentence();
+}
+function host_sentence(){ const p = VIEW.host.querySelector('.fl-sent'); if (p) p.textContent = SENT.journeys(); }
 // A prompt hook: a recipe in the gallery's format (FlowCore.fromRecipe) becomes the board, through the board, so it
 // can be undone and replayed like a person's snaps. Returns {board} or {why, fix} and leaves the board alone then.
 FL.apply = function(recipe){ const r = C.fromRecipe(recipe); if (!r.board) return r; if (state.tab !== 'flows') switchTab('flows'); mount(); VIEW.board.set(r.board); return {board: FL.board, mode: C.mode(FL.board), hybrid: C.hybrid(FL.board)}; };
 FL.recipe = () => C.toRecipe(FL.board);
+FL.journeys = () => VIEW.jv ? {ctl: VIEW.jv.ctl, sig: VIEW.jv.sig, source: C.journeySource(FL.board)} : null;
 FL.draw = draw; FL.compute = compute; FL.layout = layout; FL.staticSVG = staticSVG;
 
 // ------------------------------------------------------------------ dots, live: positions glide toward where the store says each member is
@@ -546,6 +669,7 @@ function wire(host){
 // ------------------------------------------------------------------ a flow pinned to the dashboard: one more tile, cross-filtering both ways
 FL.pin = function(){
   const F = C.fields(FL.board), kind = F.weight || 'members', m = C.mode(FL.board); if (m === 'empty'){ toast('Snap in nodes first.'); return null; }
+  if (m === 'journeys'){ toast('Journeys play on the Flows tab. Pin a map, network, Sankey or dots to the dashboard.'); say('Journeys are a moving picture with its own clock, so they stay on the Flows tab. Pin a map, network, Sankey or dots instead.'); return null; }
   const spec = Object.assign(specOf(), {special: 'flow', flow: Object.assign(JSON.parse(JSON.stringify(FL.board)), {movers: !!FL.movers}), rows: [F.attr], vals: [W8[kind].meas], filters: [], viz: 'flow', keyset: [], id: Date.now() + Math.random(),
     title: `${C.MODE_NAME[m]}: ${ATTR_NAME[F.attr].toLowerCase()} moves${F.weight ? ' by ' + W8[kind].name.toLowerCase() : ''}`});
   spec.fresh = true; state.dash.push(spec); $('#dashn').textContent = state.dash.length; toast('Pinned: ' + spec.title); VIEW.pinned = spec.id; if (VIEW.host) noteUI(VIEW.ctx); say(`Pinned “${spec.title}” to the dashboard. Picks there cross-filter it, and its nodes cross-filter the other tiles.`);

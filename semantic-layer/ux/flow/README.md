@@ -10,10 +10,11 @@ DERPYBase Studio's **Flows** tab draws where members go between care settings. A
 | nodes + links + weight | **Sankey** | the links become bands as wide as the weight |
 | ... + visit order | **Alluvial** | each member's 1st, 2nd, 3rd visit in its own column, so loops unroll |
 | nodes + member (+ service date) | **Dots** | one dot per member at their latest claim; with a date, they move |
+| nodes + a clock (+ colour, size, tiles, finale) | **Journeys** | every member a dot on their own path on a clock, coloured and sized by a field, with KPI tiles and a finale |
 
 ![The Flows tab: one set of rows becomes a map, bubbles, a Sankey, an alluvial chart and moving dots as fields are snapped on, then two nodes are merged by dragging](../../../docs/images/flows.gif)
 
-Every view morphs into the next, so it reads as one chart. The six mode buttons are shortcuts: each sets the smallest board that draws that view and keeps the node piece and weight you chose. `FlowCore.mode(board)` is the whole grammar, in eight lines.
+Every view morphs into the next, so it reads as one chart. The seven mode buttons are shortcuts: each sets the smallest board that draws that view and keeps the node piece and weight you chose. `FlowCore.mode(board)` is the whole grammar, in eight lines.
 
 ## The rows underneath
 
@@ -27,6 +28,26 @@ The flow reads the settled claim chains Studio already has (`factRows('claim_eve
 - The alluvial stops at the last column that still holds 3 members and 5% of them, and says how many members go further.
 - A dot sits where its member was last seen. The store records claims, not where people are between them. A dot travels to its next node over the 6 days before that claim (never more than half the gap).
 - 111 of the 152 members never leave their first node. "Only members who moved" leaves them out and says so.
+
+## Journeys: the patient-journey dot flow, built from the board
+
+The patient-journey page (`journeys/`, the README's dot flow) is the **Journeys** mode. It is the DotFlow engine (`journeys/dotflow.js`) configured by pieces on four more rails of the board, so each piece redraws and the whole thing is a recipe:
+
+| Rail | Pieces | Meaning |
+|---|---|---|
+| nodes (the zones) | Care setting, Specialty group, **ER triage zones** | the places. Triage zones are `PRESETS.triage`, the 15 zones of `journeys.json`, in the same node-row shape |
+| on a clock | From first contact, Calendar week | every member's own clock starts at their first contact (first claim, in claims), or everyone on real dates, so daily rhythms show |
+| coloured by | Status now, Acuity (ESI), Way in, Payer, Where now | triage: status, acuity, way in, payer. Claims: payer, where they are now |
+| sized by | Same size, Cost so far, Visits so far | triage: same or cost. Claims: same, paid so far, visits so far |
+| showing | KPI tiles, Finale | headline numbers that follow the clock; at the end of the clock a card (calendar week: heat strips of arrivals and crowding; first contact: how each way in went; claims: visits by setting and period) |
+
+- **Two data sources.** Triage zones read the synthetic scenario (`journeys.json`, 1,414 patients and a lead-in week), a second source with no claim rows. Care settings and specialty groups read Studio's own visits (`FlowCore.journeyItems(visits)`), so the same pieces build a journey on the claims: zones are the node rows (edit, merge or hide them and the journey remounts), a member is "not yet seen" until their first claim, and a dot sits where the member was last seen. The dashboard's slicers reach claims journeys like any other mode.
+- **Pieces redraw in place.** Colour, size and clock go to the running engine (`ctl.set`), so the dots keep playing. Taking KPI tiles or the finale off, a node edit, a cutoff or a slicer mounts a fresh engine. A choice made on the engine's own side panel moves the board's piece too.
+- **Refusals with fixes.** A colour or size the source lacks (acuity on claims, visits on triage): fixes offer the source's own field or the other source. Links, weights, visit order, dots and hybrids on a journeys board: the fix takes the journey off. A colour, size or tile with no clock: the fix snaps in a clock. A recipe that mixes them is refused the same way. Swapping the nodes to a source that lacks a colour takes it off and says so.
+- **Prompt.** `FlowCore.wordsFor(mode)` lists a mode's recipe words with the phrases that ask for them (no argument: all). `FlowCore.recipeFromWords(text)` is a small reference matcher over those phrases; "patients moving through ER triage over a week, coloured by acuity" becomes `{nodes: {by: 'triage'}, draw: {mark: 'journey'}, window: {by: 'week'}, encode: {color: 'esi'}}`, which `FLOWS.apply` draws. The new words are `draw.mark: 'journey'`, `nodes.by: 'triage'`, `window.by: 'first_contact' | 'week'`, `encode: {color, size}` and `with: [{chart: 'kpis'}, {chart: 'heat', join: 'finale'}]` (in `RECIPE_NEEDS`).
+- **Not pinned.** A journey is a moving picture with its own clock, so Pin to dashboard says so and pins nothing. `FlowView` (view.js) draws a journeys board as its still frame, the dots at the date, coloured by payer; the coloured-and-sized moving version is the Studio tab's.
+- **Reduced motion.** The engine starts paused under `prefers-reduced-motion` (the Flows tab shows a frame with people in it); transitions in the engine's panels are off.
+- `journeys/triage.js` and `dotflow.js` are unchanged except that the engine honours reduced motion. The glue is `flow/journeys.js` (`FlowJourneys.triage`, `FlowJourneys.claims`).
 
 ## Hybrids: a second chart on the same rows
 
@@ -192,7 +213,7 @@ In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through t
 - `test_loops.js` (37 checks: the published figures balance, one scale, loops and lanes that never cross, unrolling, the grammar and recipes, the board in Studio, keyboard, sound hook) and `mutations_loops.js` (23/23 caught).
 - `test_layers.js` (50 checks: rows against the EIA CSV, one scale, cues against the data, board, prompt hook, keyboard, pulses, sound hook) and `mutations_layers.js` (26/26 caught).
 
-- `node test_core.js`: 67 checks on the real draft store, in node, each with a known-bad case. They cover:
+- `node test_core.js`: 96 checks on the real draft store, in node, each with a known-bad case. They cover:
   - void claims;
   - runs folding into visits;
   - weights summing across nodes and links;
@@ -202,8 +223,9 @@ In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through t
   - care-order ties;
   - where a member is on a given day;
   - the hybrids: payer bars equal the store's paid for each node and payer, the strip order, and which modes each hybrid fits;
-  - recipes: 88 boards round-trip through `toRecipe` and `fromRecipe`; unfit recipes are refused with fixes that fit.
-- `node test_flow.js`: 86 checks in Chromium on the built page. They cover:
+  - recipes: 88 boards round-trip through `toRecipe` and `fromRecipe`; unfit recipes are refused with fixes that fit;
+  - journeys: the triage preset is the zones the scenario visits; a clock makes journeys; every journeys board the sources can draw round-trips (with the new words); unfit journeys recipes are refused with fixes that fit; `wordsFor` and the "ER triage over a week, coloured by acuity" ask; claims as journey items (a path entry per visit, paid and visits accruing to the store's totals, calendar starts).
+- `node test_flow.js`: 112 checks in Chromium on the built page. They cover:
   - every mode;
   - bands equal to the core's moves, and returns flowing into exactly their "back to" copies;
   - band widths proportional to the weight;
@@ -215,9 +237,10 @@ In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through t
   - dots against the claim rows;
   - the keyboard, Esc, the Power BI target and the Specialty nodes;
   - the hybrids: refusals and fixes, card bars summing to node paid on one scale, a payer pick redrawing the cards, pinned charts, hybrids coming off with a note, strip rows and bars equal to members and visits, strip picks both ways, the date line;
+  - journeys: `FLOWS.apply` of a triage recipe (15 zones, 2,772 items, the pieces as engine state, recipe read back), a piece change redrawing the same engine in place, the first-contact clock (1,414 patients), the tiles and finale as pieces on both sources, the engine's side panel moving the board, reduced motion paused, leaving unmounting the engine, claims journeys (one dot per member, paid and visits equal the store's, last node), node hiding, refusals and their fixes (acuity on claims, links on a journey, a colour with no clock, a swap that drops a colour), and Pin refused;
   - fixes from the reviews: alluvial step picks, undo dropping a stale pick, Esc from anywhere, the pinned cutoff, no leftover shapes after fast switches, and paused dots going idle.
-- `node test_view.js`: 15 checks. It loads core.js and view.js on a blank page with no Studio. It checks that every mode and both hybrids draw byte for byte what Studio draws, that picks return exactly the members Studio means, and that view.js assigns no innerHTML and reads no Studio global.
-- `node mutations.js`: breaks one rule at a time in a copy of the page (or of `core.js`) and checks that a test fails. All 40 are caught.
+- `node test_view.js`: 18 checks. It loads core.js and view.js on a blank page with no Studio. It checks that every mode and both hybrids draw byte for byte what Studio draws, that picks return exactly the members Studio means, and that view.js assigns no innerHTML and reads no Studio global.
+- `node mutations.js`: breaks one rule at a time in a copy of the page (or of `core.js`) and checks that a test fails. All 56 are caught (16 are the journeys' pieces, refusals, data and teardown).
 - `record/record_flows.js` records `docs/images/flows.gif` (`./encode.sh flows 960 12 160`). `record/record_hybrids.js` records `docs/images/flow-hybrids.gif` (`./encode.sh hybrids 960 12 160`, then copy `out/hybrids.gif`).
 
 ## Reviews

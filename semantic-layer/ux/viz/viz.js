@@ -273,6 +273,7 @@
       flow_sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension; returns to an earlier column are not drawn", powerbi: 'AppSource Sankey custom visual'}),
       flow_alluvial: N('extension', 'extension', ['rows'], {tableau: 'a multi-level Sankey viz extension, with the steps built in a calculated table first', powerbi: 'AppSource multi-level Sankey or alluvial custom visual'}),
       flow_dots: N('drawn', 'drawn', ['row_level'], {tableau: 'the Pages shelf steps marks through time, but marks do not travel along links or keep seats', powerbi: 'the play axis animates a scatter chart, but points do not travel along links'}),
+      flow_journeys: N('drawn', 'drawn', ['row_level'], {tableau: 'the Pages shelf steps marks through time, but dots do not travel between zones on their own paths, and a clock that starts at each member\'s first contact is a calculated field', powerbi: 'the play axis animates a scatter chart, but points do not follow each member\'s path between zones'}),
       flow_nodes: N('drawn', 'drawn', ['rows'], {tableau: 'groups can merge values, but not by dragging one node onto another on the chart', powerbi: 'groups can merge values in the field list, not on the chart'}),
       flow_hy_payer: N('drawn', 'drawn', ['rows'], {tableau: 'Viz in Tooltip shows a chart on hover, but a chart cannot be drawn inside a mark on the canvas', powerbi: 'no visual draws a chart inside each node of a network or map'}),
       flow_hy_strip: N('native', 'extension', ['row_level'], {tableau: 'the strip alone is a Gantt bar chart; linking its rows to travelling dots is drawn', powerbi: 'a Gantt-style strip needs an AppSource custom visual; linking it to travelling dots is drawn'}),
@@ -291,7 +292,7 @@
     suppress: 'Small-cell suppression', slicer: 'Slicers', slicer_range: 'Range slicer on a date', cross_filter: 'Click a chart to cross-filter',
     cross_highlight: 'Cross-highlight', slicer_reach: "Says when a slicer can't reach a tile, and why",
     flow_map: 'Flows: nodes on a map', flow_bubbles: 'Flows: bubbles sized by a measure', flow_network: 'Flows: network of links',
-    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots',
+    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots', flow_journeys: 'Flows: journeys through zones on a clock',
     flow_nodes: 'Flows: merge nodes by dragging', flow_hy_payer: 'Flows: a chart inside each node', flow_hy_strip: 'Flows: journey strip beside the dots',
     states: 'Result states on every mark',
   };

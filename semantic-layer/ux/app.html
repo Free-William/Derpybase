@@ -256,6 +256,9 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .barpage h1{font-size:30px;margin:0 0 4px;letter-spacing:-.4px}
 .barpage .lede{font-size:15px;color:var(--ink2);max-width:860px}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:22px;align-items:start}
+/* when a field page opens beside it, the bar page gets a narrow column: stack the three eras instead of squeezing them */
+.barpage{container-type:inline-size}
+@container (max-width:860px){.trio{grid-template-columns:1fr}.barpage{padding:20px 16px 48px}}
 .era{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .era .eh{padding:12px 14px;border-bottom:1px solid var(--line)}
 .era .eh b{font-size:14px}

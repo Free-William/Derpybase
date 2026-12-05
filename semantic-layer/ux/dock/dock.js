@@ -186,13 +186,6 @@ const baseBuild = typeof renderBuild === 'function' ? renderBuild : null;
 if (baseBuild) renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paintVfil(); paintAgg(); if (WB.sheets.length) paintSheets(); } catch (e) {} if (!FIT.busy){ stick(); fit(); } return r; };
 if (window.DViz && DViz.wire){ const bw = DViz.wire; DViz.wire = function(el, res){ if (el){ el.__res = res; if (el.classList && el.classList.contains('vchart')) try { tipLines(res); } catch (e) {} } return bw.apply(this, arguments); }; }
 
-if (typeof snapshot === 'function' && typeof HIST !== 'undefined'){ const baseSnap = snapshot; snapshot = function(){
-  if (HIST.restoring) return baseSnap.apply(this, arguments);
-  // a double-click is one gesture: the click before it and the double-click itself make one undo step (other quick changes stay separate)
-  const now = performance.now(), top = HIST.i === HIST.stack.length - 1, n0 = HIST.stack.length, ev = window.event, tg = ev && ev.target && ev.target.closest ? ev.target.closest('[data-id]') : null;
-  const same = ev && (ev === HIST.eo || (ev.type === 'dblclick' && HIST.ev === 'click' && tg && tg === HIST.tg));
-  if (top && HIST.i > 0 && same && now - (HIST.t || 0) < 600){ const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]]))); if (HIST.stack[HIST.i] !== s2){ HIST.stack[HIST.i] = s2; HIST.t = now; } return; }
-  const r = baseSnap.apply(this, arguments); if (HIST.stack.length !== n0){ HIST.t = now; HIST.ev = ev && ev.type; HIST.eo = ev; HIST.tg = tg; } return r; }; }
 // the padding belongs to Build only: another tab scrolled with it would land things lower than they should be
 if (typeof switchTab === 'function'){ const baseTab = switchTab; switchTab = function(){ const r = baseTab.apply(this, arguments); stick(); return r; }; }
 let rz = 0; addEventListener('resize', () => { stick(); cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (state.tab === 'build') renderBuild(); }); });

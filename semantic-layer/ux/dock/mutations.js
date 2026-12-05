@@ -42,7 +42,6 @@ const M = [
   ['the table fallback becomes its own undo step', "if (state.viz !== v0 && typeof HIST !== 'undefined'", "if (false && typeof HIST !== 'undefined'"],
   ['Sort cycles nowhere', "const nx = ({'': 'desc', desc: 'asc', asc: ''})", "const nx = ({'': '', desc: '', asc: ''})"],
   ['a time axis gets sorted anyway', "if (!Q || !SORT_VIEWS(Q, state.viz)) return toast('A time axis", "if (!Q) return toast('A time axis"],
-  ['one action takes two undo steps', 'if (top && HIST.i > 0 && same && now - (HIST.t || 0) < 600){', 'if (false){'],
   ['the Swap button is rebuilt on every redraw', "const vbtn = (k, attr, title, text, on) => { let b = VB[k]; if (!b){", "const vbtn = (k, attr, title, text, on) => { let b = null; if (!b){"],
   ['a ratio offers an aggregation it can\'t have', "  if (m && m.ratio) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation'", "  if (false) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation'"],
   ['the number format never changes', 'if (!m.fmt0) m.fmt0 = m.fmt; m.fmt = k;', 'if (!m.fmt0) m.fmt0 = m.fmt;'],
@@ -59,7 +58,7 @@ const M = [
   ['Ctrl+S saves nothing', 'store.set(KS, JSON.stringify({v: 1, sheets: WB.sheets', '(String({v: 1, sheets: WB.sheets'],
   ['a saved workbook is not opened again', "  if (o && o.v === 1 && Array.isArray(o.sheets) && o.sheets.length){", '  if (false){'],
   ['Aggregation hides behind a submenu again', "if (MEAS[id] && on === 'vals'){ const am = aggMenu(id); am.items.forEach(", "if (MEAS[id] && on === 'vals'){ const am = {items: []}; am.items.forEach("],
-  ['the zones\' scroll padding follows you to other tabs', "  const ok = state.tab === 'build' && body.classList.contains('snap')", "  const ok = body.classList.contains('snap')"],
+  ['the zones\' scroll padding follows you to other tabs', "switchTab = function(){ const r = baseTab.apply(this, arguments); stick(); return r; };", "switchTab = function(){ return baseTab.apply(this, arguments); };"],
   ['a layer chip browses nothing', "D.layer = b.dataset.dlayer; store.set(KL, D.layer); renderTree();", "store.set(KL, D.layer); renderTree();"],
   ['New calculation needs the menu again', "if (e.target.closest('[data-dcalc]')) return blankCalc();", ''],
   ['a command leaves its menu open', '  closeMenu(false); it.run();\n});', '  it.run();\n});'],
@@ -67,14 +66,23 @@ const M = [
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(), broken = [];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dockmut-'));
-for (const [name, a, b] of M) {
+// three at a time, each test run stops at its first failed check (DOCK_FAILFAST), so the run fits in the evidence pass
+const {spawn} = require('child_process');
+const run = (f) => new Promise(res => { const c = spawn(process.execPath, [path.join(__dirname, 'test_dock.js'), f], {env: Object.assign({}, process.env, {DOCK_FAILFAST: '1'})});
+  let stdout = '', stderr = '', done = false; c.stdout.on('data', d => stdout += d); c.stderr.on('data', d => stderr += d);
+  const t = setTimeout(() => { if (!done){ done = true; c.kill('SIGKILL'); res({status: null, stdout, stderr, error: {code: 'ETIMEDOUT'}}); } }, 300000);
+  c.on('close', code => { if (!done){ done = true; clearTimeout(t); res({status: code, stdout, stderr}); } }); });
+const jobs = [];
+M.forEach(([name, a, b], i) => {
   const hits = src.split(a).length - 1;
-  if (hits !== 1) { broken.push(name); console.log(`MISSING or repeated anchor (${hits} hits) for mutation:`, name); continue; }
-  const f = path.join(dir, 'studio.html'); fs.writeFileSync(f, src.replace(a, () => b));
-  const r = spawnSync(process.execPath, [path.join(__dirname, 'test_dock.js'), f], {encoding: 'utf8', timeout: 300000});
-  const v = T.add(name, r);
-  console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, '·', why(r));
-}
-fs.rmSync(dir, {recursive: true, force: true});
-console.log(T.line('dock mutations', M.length));
-process.exit(T.ok(M.length) && !broken.length ? 0 : 1);
+  if (hits !== 1) { broken.push(name); console.log(`MISSING or repeated anchor (${hits} hits) for mutation:`, name); return; }
+  const f = path.join(dir, `studio-${i}.html`); fs.writeFileSync(f, src.replace(a, () => b)); jobs.push([name, f]);
+});
+(async () => {
+  let k = 0; const res = new Array(jobs.length);
+  await Promise.all([0, 1, 2].map(async () => { while (k < jobs.length){ const j = k++; res[j] = await run(jobs[j][1]); } }));
+  jobs.forEach(([name], j) => { const r = res[j], v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, '·', why(r)); });
+  fs.rmSync(dir, {recursive: true, force: true});
+  console.log(T.line('dock mutations', M.length));
+  process.exit(T.ok(M.length) && !broken.length ? 0 : 1);
+})();

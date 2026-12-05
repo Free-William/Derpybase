@@ -1,0 +1,16 @@
+trick,label,what
+press_ripple,Press ripple,A ring where you press
+origin_ring,Filter ring,A ring opens where a filter starts
+wave_lines,Wave lines,A line runs from the click to every tile the filter reaches
+tile_pulse,Tile pulse,A tile glows as the filter lands on it
+cell_flash,Changed cells,Cells whose text changed flash once
+refusal_nod,Refusal nod,A tile the filter can't reach nods its badge
+flow_streams,Flow streams,Dashes run along a flow band the way members move
+snap_ring,Snap ring,A ring around a piece that snaps in
+tab_slide,Sliding tab marker,The tab marker slides to the tab you open
+view_fade,View fade,A tab's view fades in
+pop_in,Pop-in,Menus and toasts pop in
+mark_tones,Mark tones,With sound on a mark plays a note as high as its value when you point at it
+stream_auto,Streams after a redraw,Flow bands stream once every time the chart redraws (they always stream under the pointer and on a pick)
+ui_sounds,Button and menu sounds,With sound on presses and tabs and menus and switches each make a small sound
+tile_notes,A note per tile,With sound on each tile a filter reaches plays its own rising note

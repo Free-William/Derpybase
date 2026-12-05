@@ -377,7 +377,7 @@ class Step5Publish(Base):
         self.assertNotEqual(listed, sorted(listed))
         self.assertFalse([c for c in listed if re.match(r"\d", c)])            # no "01 " prefixes anywhere
         # the database's undescribed columns come last, in the database's order
-        self.assertEqual(listed[-5:], ["plan_on_svc", "age_band_on_svc", "load_batch", "paid_date", "loaded_at"])
+        self.assertEqual(listed[-3:], ["load_batch", "paid_date", "loaded_at"])
         # folders follow their first field, so Membership / Coverage leads, as in Studio
         fc = next(e for e in ds if e.tag.endswith("folders-common"))
         names = [f.get("name") for f in fc]
@@ -464,7 +464,7 @@ class Step5Publish(Base):
         self.assertFalse([i for i in rec["items"] if i["item"] == "model shape"])             # the split note doesn't apply
         self.assertFalse([i for i in rec["items"] if "Raw header" in i["item"]])               # only cross-fact measures
         desc = next(c for c in ds.findall("column") if c.get("caption") == "PMPM (paid per member per month)")
-        self.assertIn("split or filter it only by fields from Calendar, Member, Payer", ET.tostring(desc, encoding="unicode"))
+        self.assertIn("split or filter it only by fields from Age band, Calendar, Member, Payer, Plan", ET.tostring(desc, encoding="unicode"))
         self.assertTrue(rec["blend"]["several_facts"])
         self.assertIn("PMPM (paid per member per month) by Payer", [w.get("name") for w in wb.iter("worksheet")])
         d = tempfile.mkdtemp(dir=self.tmp)

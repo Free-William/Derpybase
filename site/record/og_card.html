@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The 1200x630 social card for site/index.html, in the landing page's palette (its --band, --bandink and accent).
+     record_hero.js og renders it with Playwright into docs/images/og-card.png; the Studio crop is the hero's poster. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+:root{--band:#16161c;--bandink:#f2f2f5;--ink2:#c9c9d6;--accent:#4b3fd1;--line:#2c2c38}
+*{box-sizing:border-box}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--band);color:var(--bandink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.copy{position:absolute;left:64px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.name{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:700;letter-spacing:.2px}
+.name i{width:14px;height:14px;border-radius:4px;background:var(--accent);box-shadow:18px 0 0 #9d94ff;margin-right:18px}
+h1{margin:0;font-size:50px;line-height:1.06;letter-spacing:-.02em;font-weight:800}
+.sub{margin:0;font-size:21px;line-height:1.4;color:var(--ink2)}
+.shot{position:absolute;left:640px;top:76px;width:620px;height:600px;border-radius:14px 0 0 0;border:1px solid var(--line);border-right:0;border-bottom:0;
+  background:#0d0d11 url("../../docs/images/studio-hero.png") no-repeat;background-size:1100px auto;background-position:-218px -52px;
+  box-shadow:0 -12px 60px rgba(75,63,209,.28)}
+</style>
+</head>
+<body>
+<div class="copy">
+  <div class="name"><i></i>DERPYBase Studio</div>
+  <h1>Build dashboards from pieces that only fit when the numbers are right.</h1>
+  <p class="sub">A semantic layer and dashboard builder that exports native Power BI and Tableau files.</p>
+</div>
+<div class="shot" role="img" aria-label="Studio's Dashboard"></div>
+</body>
+</html>

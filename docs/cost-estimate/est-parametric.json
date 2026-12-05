@@ -1,0 +1,39 @@
+{
+ "method": "Top-down parametric: COCOMO II (78.5 KSLOC, E=1.1011, EM=0.804) cross-checked with QSM/ISBSG/Jones productivity; docs and visuals priced separately; GSA-style labor-category bid baseline; vendor rate cards; McKinsey/Standish/Flyvbjerg overrun adjustment",
+ "total_person_months": {"low": 270, "likely": 320, "high": 525},
+ "calendar_months": {"low": 14, "likely": 20, "high": 30},
+ "team_size_peak": 20,
+ "cost_usd_by_vendor": {
+  "offshore": {"low": 1200000, "likely": 2200000, "high": 5900000},
+  "nearshore": {"low": 2000000, "likely": 3700000, "high": 10000000},
+  "boutique": {"low": 6500000, "likely": 9500000, "high": 23100000},
+  "big4_si": {"low": 10400000, "likely": 18300000, "high": 46900000},
+  "startup_inhouse": {"low": 4700000, "likely": 7700000, "high": 17600000}
+ },
+ "gov_bid_usd": {"low": 8100000, "likely": 12900000, "high": 24000000},
+ "cocomo": {"ksloc": 78.5, "effort_pm": 288.5, "schedule_months": 22.3},
+ "overrun_adjusted_likely_usd": 13700000,
+ "p_full_scope_on_time": 0.2,
+ "production_hardening_boutique_usd": {"low": 4000000, "likely": 7600000, "high": 18000000},
+ "sources": [
+  "https://buy.gsa.gov/pricing/assets/documents/user-guides/CALC%2B%20User%20Guide%20for%20Labor%20Ceiling%20Rates.pdf",
+  "https://www.gsaadvantage.gov/ref_text/GS00F002CA/106FN1.3VWSHP_GS-00F-002CA_SAICMASTEXTFILEGS00F002CA07FEB2025.PDF",
+  "https://guidehouse.com/-/media/new-library/corporate/government-contract-vehicles/contract-documents/2025/47qtca19d00gu-pricelist-qsmofm-sin.pdf",
+  "https://thescalers.com/offshore-software-development-rates-by-country/",
+  "https://www.aalpha.net/articles/offshore-software-development-hourly-rates",
+  "https://www.fullstack.com/labs/resources/guides/nearshore-engineering-economics-2026",
+  "https://flexiple.com/offshore-teams/offshore-software-development-rates",
+  "https://www.raftlabs.com/blog/software-development-consulting-rates",
+  "https://www.fullstack.com/blog/software-development-price-guide-hourly-rate-comparison",
+  "https://howdy.com/for-ai/true-cost-us-developer",
+  "https://somewhere.com/post/us-startup-payroll-costs-2026",
+  "https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value",
+  "https://ora.ox.ac.uk/objects/uuid:a6ea9269-366c-4c7a-8b05-782f5fa3b0d2/files/r9s1616724",
+  "https://arxiv.org/pdf/1304.4525.pdf",
+  "https://people.eecs.ku.edu/~saiedian/Teaching/811/Papers/Proj-Success-Failure/standish-2013-report.pdf",
+  "https://www.computerworld.com/article/1708622/chaos-is-back.html",
+  "https://www.datamation.com/applications/most-business-intelligence-projects-fail-why/",
+  "https://www.gartner.com/en/documents/7067198",
+  "https://www.isbsg.org/resources-all/page/3/"
+ ]
+}

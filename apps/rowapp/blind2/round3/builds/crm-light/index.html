@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidewater CRM (sample data)</title>
+<style>
+:root{--ink:#1d2433;--mute:#667085;--line:#e3e7ee;--brand:#0b6e7f;--bg:#f5f7fa;--bad:#b42318;--good:#067647}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh}
+nav{width:200px;background:#0f2b36;color:#cfe3ea;padding:16px 0;flex:none}
+nav .brand{font-weight:700;color:#fff;padding:0 18px 16px;font-size:16px}
+nav a{display:block;padding:9px 18px;color:#cfe3ea;text-decoration:none}
+nav a.on,nav a:hover{background:#17404d;color:#fff}
+main{flex:1;padding:24px 28px;min-width:0}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:24px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.grow{flex:1}
+input,select{font:inherit;padding:7px 9px;border:1px solid #cfd6e0;border-radius:6px;background:#fff}
+button{font:inherit;padding:7px 12px;border:0;border-radius:6px;background:var(--brand);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid #cfd6e0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#f9fafb;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+.right{text-align:right;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}
+.kpi span{display:block;color:var(--mute);font-size:12px}
+.kpi b{font-size:22px}
+.stage{display:grid;grid-template-columns:200px 1fr 110px;gap:10px;align-items:center;margin:6px 0}
+.track{background:#e8edf3;border-radius:4px;height:14px;overflow:hidden}
+.fill{background:var(--brand);height:100%}
+.overdue{color:var(--bad);font-weight:600}
+tr.done td{color:var(--mute);text-decoration:line-through}
+.flash{padding:10px 12px;border-radius:6px;margin:0 0 12px;background:#e6f4ea;color:var(--good)}
+.flash.bad{background:#fdecea;color:var(--bad)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef2f6;font-size:12px}
+.modal-wrap{position:fixed;inset:0;background:rgba(15,43,54,.45);display:flex;align-items:center;justify-content:center}
+.modal-wrap[hidden]{display:none}
+#modal{background:#fff;border-radius:10px;padding:20px;width:min(480px,92vw);max-height:90vh;overflow:auto}
+#modal label{display:block;margin:10px 0;font-weight:600;font-size:13px}
+#modal label input,#modal label select{display:block;width:100%;margin-top:4px;font-weight:400}
+#modal label.inline{display:flex;gap:8px;align-items:center}
+#modal label.inline input{width:auto;margin:0}
+.err{color:var(--bad);margin-top:8px;font-size:13px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+dl.facts{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0}
+dl.facts dt{color:var(--mute)}
+dl.facts dd{margin:0}
+.empty{color:var(--mute);padding:14px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">Tidewater CRM</div>
+  <a href="#/home" data-v="home">Home</a>
+  <a href="#/accounts" data-v="accounts">Accounts</a>
+  <a href="#/contacts" data-v="contacts">Contacts</a>
+  <a href="#/leads" data-v="leads">Leads</a>
+  <a href="#/opps" data-v="opps">Opportunities</a>
+  <a href="#/tasks" data-v="tasks">Tasks</a>
+  <a href="#/home" id="reset" style="margin-top:24px;font-size:12px;color:#9fb8c1">Reset sample data</a>
+</nav>
+<main id="main"></main>
+<div class="modal-wrap" id="modalWrap" hidden><div id="modal" role="dialog" aria-modal="true"></div></div>
+<script>
+(function(){
+'use strict';
+var KEY = 'tidewater-crm-v1';
+var STAGES = [['Prospecting',10],['Qualification',25],['Proposal',50],['Negotiation',75],['Closed Won',100],['Closed Lost',0]];
+var STAGE_PROB = {};
+STAGES.forEach(function(s){ STAGE_PROB[s[0]] = s[1]; });
+var STAGE_NAMES = STAGES.map(function(s){ return s[0]; });
+var OPEN = ['Prospecting','Qualification','Proposal','Negotiation'];
+var INDUSTRIES = ['Food & Beverage','Professional Services','Logistics','Healthcare','Manufacturing','Technology','Retail','Other'];
+var SOURCES = ['Web','Referral','Trade show','Partner','Cold outreach'];
+var LEAD_STATUSES = ['New','Working','Qualified','Converted','Disqualified'];
+var PRIORITIES = ['Low','Normal','High'];
+var TASK_STATUSES = ['Open','Done'];
+var DEFAULTS = { opps: {stage:'Prospecting'}, leads: {status:'New'}, tasks: {status:'Open', priority:'Normal'} };
+
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var money = function(n){ return '$' + Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 0}); };
+var today = function(){ return new Date().toISOString().slice(0, 10); };
+var addDays = function(d, n){ var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+var uidN = 0;
+var uid = function(p){ return p + Date.now().toString(36) + (uidN++); };
+var fullName = function(r){ return [r.firstName, r.lastName].filter(Boolean).join(' '); };
+
+function seed(){
+  return {
+    accounts: [
+      {id:'a1', name:'Bramblewood Foods', industry:'Food & Beverage', city:'Portland', phone:'555-0101', website:'bramblewood.example', annualRevenue:48000000},
+      {id:'a2', name:'Lark & Vale Architects', industry:'Professional Services', city:'Boston', phone:'555-0142', website:'larkvale.example', annualRevenue:12500000},
+      {id:'a3', name:'Corvid Freight Partners', industry:'Logistics', city:'Memphis', phone:'555-0177', website:'corvidfreight.example', annualRevenue:93000000},
+      {id:'a4', name:'Summit Ridge Dental', industry:'Healthcare', city:'Denver', phone:'555-0119', website:'summitridgedental.example', annualRevenue:6400000},
+      {id:'a5', name:'Halcyon Print Works', industry:'Manufacturing', city:'Columbus', phone:'555-0163', website:'halcyonprint.example', annualRevenue:22000000}
+    ],
+    contacts: [
+      {id:'c1', firstName:'Mira', lastName:'Solano', email:'mira.solano@bramblewood.example', phone:'555-0102', title:'Procurement Lead', accountId:'a1'},
+      {id:'c2', firstName:'Devon', lastName:'Okafor', email:'devon.okafor@larkvale.example', phone:'555-0143', title:'Managing Partner', accountId:'a2'},
+      {id:'c3', firstName:'Imani', lastName:'Brandt', email:'imani.brandt@corvidfreight.example', phone:'', title:'VP Operations', accountId:'a3'},
+      {id:'c4', firstName:'Felix', lastName:'Ng', email:'felix.ng@corvidfreight.example', phone:'', title:'IT Director', accountId:'a3'},
+      {id:'c5', firstName:'Rosa', lastName:'Lindqvist', email:'rosa.l@summitridgedental.example', phone:'', title:'Office Manager', accountId:'a4'},
+      {id:'c6', firstName:'Owen', lastName:'Mbeki', email:'owen.mbeki@halcyonprint.example', phone:'555-0164', title:'Plant Manager', accountId:'a5'}
+    ],
+    leads: [
+      {id:'l1', firstName:'Sana', lastName:'Whitcombe', company:'Pinecrest Bakery Co', email:'sana@pinecrest.example', source:'Trade show', status:'New'},
+      {id:'l2', firstName:'Hugo', lastName:'Dalca', company:'Northfield Clinics', email:'hugo.dalca@northfield.example', source:'Web', status:'Working'},
+      {id:'l3', firstName:'Lena', lastName:'Park', company:'Cobalt Fleet Services', email:'lena@cobaltfleet.example', source:'Referral', status:'Qualified'},
+      {id:'l4', firstName:'Jonah', lastName:'Ferris', company:'Bramblewood Foods', email:'jonah.ferris@bramblewood.example', source:'Partner', status:'Working'}
+    ],
+    opps: [
+      {id:'o1', name:'Bramblewood - Warehouse Scheduling', accountId:'a1', stage:'Proposal', amount:185000, closeDate:'2027-01-22'},
+      {id:'o2', name:'Lark & Vale - Studio Website', accountId:'a2', stage:'Negotiation', amount:64000, closeDate:'2026-12-18'},
+      {id:'o3', name:'Corvid - Fleet Telematics', accountId:'a3', stage:'Qualification', amount:410000, closeDate:'2027-03-31'},
+      {id:'o4', name:'Summit Ridge - Patient Portal', accountId:'a4', stage:'Closed Won', amount:38000, closeDate:'2026-11-14'},
+      {id:'o5', name:'Halcyon - Press Upgrade', accountId:'a5', stage:'Prospecting', amount:120000, closeDate:'2027-02-10'},
+      {id:'o6', name:'Corvid - Dock Sensors', accountId:'a3', stage:'Closed Lost', amount:52000, closeDate:'2026-10-30'},
+      {id:'o7', name:'Bramblewood - Cold Chain Audit', accountId:'a1', stage:'Negotiation', amount:27500, closeDate:'2026-12-30'},
+      {id:'o8', name:'Lark & Vale - Office Fit-out', accountId:'a2', stage:'Prospecting', amount:15000, closeDate:'2027-04-15'}
+    ],
+    tasks: [
+      {id:'t1', subject:'Send revised SOW to Mira', dueDate:'2026-12-01', priority:'High', status:'Open', accountId:'a1'},
+      {id:'t2', subject:'Call Devon about signature', dueDate:'2026-12-08', priority:'Normal', status:'Open', accountId:'a2'},
+      {id:'t3', subject:'Demo fleet dashboard to Imani', dueDate:'2026-12-15', priority:'High', status:'Open', accountId:'a3'},
+      {id:'t4', subject:'Send onboarding checklist', dueDate:'2026-11-25', priority:'Low', status:'Done', accountId:'a4'},
+      {id:'t5', subject:'Qualify press budget with Owen', dueDate:'2026-11-28', priority:'Normal', status:'Open', accountId:'a5'},
+      {id:'t6', subject:'Follow up with Sana after trade show', dueDate:'2026-12-10', priority:'Normal', status:'Open', accountId:''}
+    ]
+  };
+}
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var d = JSON.parse(raw); if (d && d.accounts) return d; }
+  } catch (e) {}
+  var s = seed();
+  localStorage.setItem(KEY, JSON.stringify(s));
+  return s;
+}
+var S = load();
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+var FLASH = null; // {msg, bad, hash}: shown while the hash it was set on is still current
+function flash(msg, bad){ FLASH = {msg: msg, bad: !!bad, hash: location.hash}; route(); }
+function flashHtml(){
+  if (!FLASH) return '';
+  if (FLASH.hash !== location.hash) { FLASH = null; return ''; }
+  return '<div class="flash ' + (FLASH.bad ? 'bad' : '') + '" role="status">' + esc(FLASH.msg) + '</div>';
+}
+
+function labelOf(obj, r){
+  if (obj === 'contacts' || obj === 'leads') return fullName(r);
+  if (obj === 'tasks') return r.subject;
+  if (obj === 'opps') return r.name;
+  return r.name;
+}
+function link(r){ return '<a href="#/accounts/' + esc(r.id) + '">' + esc(r.name) + '</a>'; }
+function refLink(id){
+  var a = S.accounts.find(function(x){ return x.id === id; });
+  return a ? '<a href="#/accounts/' + esc(a.id) + '">' + esc(a.name) + '</a>' : '<span class="sub">-</span>';
+}
+function isOverdue(t){ return t.status === 'Open' && !!t.dueDate && t.dueDate < today(); }
+function dueCell(t){ return isOverdue(t) ? '<span class="overdue">' + esc(t.dueDate) + ' (overdue)</span>' : esc(t.dueDate); }
+
+var OBJ = {
+  accounts: {
+    label: 'Accounts', one: 'Account',
+    fields: [
+      {k:'name', label:'Account name', req:true},
+      {k:'industry', label:'Industry', type:'select', options:INDUSTRIES},
+      {k:'city', label:'City'},
+      {k:'phone', label:'Phone'},
+      {k:'website', label:'Website'},
+      {k:'annualRevenue', label:'Annual revenue', type:'number'}
+    ],
+    head: ['Account', 'Industry', 'City', 'Annual revenue'],
+    cells: function(r){ return [link(r), esc(r.industry), esc(r.city), money(r.annualRevenue)]; }
+  },
+  contacts: {
+    label: 'Contacts', one: 'Contact',
+    fields: [
+      {k:'firstName', label:'First name', req:true},
+      {k:'lastName', label:'Last name', req:true},
+      {k:'email', label:'Email', type:'email'},
+      {k:'phone', label:'Phone'},
+      {k:'title', label:'Title'},
+      {k:'accountId', label:'Account', type:'ref', ref:'accounts'}
+    ],
+    head: ['Name', 'Title', 'Email', 'Account'],
+    cells: function(r){ return [esc(fullName(r)), esc(r.title), esc(r.email), refLink(r.accountId)]; }
+  },
+  leads: {
+    label: 'Leads', one: 'Lead',
+    fields: [
+      {k:'firstName', label:'First name', req:true},
+      {k:'lastName', label:'Last name', req:true},
+      {k:'company', label:'Company', req:true},
+      {k:'email', label:'Email', type:'email'},
+      {k:'source', label:'Source', type:'select', options:SOURCES},
+      {k:'status', label:'Status', type:'select', options:LEAD_STATUSES.filter(function(s){ return s !== 'Converted'; })}
+    ],
+    head: ['Name', 'Company', 'Source', 'Status'],
+    cells: function(r){ return [esc(fullName(r)), esc(r.company), esc(r.source), '<span class="pill">' + esc(r.status) + '</span>']; },
+    filter: {k:'status', label:'Status', options:LEAD_STATUSES}
+  },
+  opps: {
+    label: 'Opportunities', one: 'Opportunity',
+    fields: [
+      {k:'name', label:'Opportunity name', req:true},
+      {k:'accountId', label:'Account', type:'ref', ref:'accounts', req:true},
+      {k:'stage', label:'Stage', type:'select', options:STAGE_NAMES, req:true},
+      {k:'amount', label:'Amount', type:'number', req:true},
+      {k:'closeDate', label:'Close date', type:'date', req:true}
+    ],
+    head: ['Opportunity', 'Account', 'Stage', 'Amount', 'Prob.', 'Close date'],
+    cells: function(r){ return [esc(r.name), refLink(r.accountId), '<span class="pill">' + esc(r.stage) + '</span>', money(r.amount), (STAGE_PROB[r.stage] || 0) + '%', esc(r.closeDate)]; },
+    filter: {k:'stage', label:'Stage', options:STAGE_NAMES}
+  },
+  tasks: {
+    label: 'Tasks', one: 'Task',
+    fields: [
+      {k:'subject', label:'Subject', req:true},
+      {k:'dueDate', label:'Due date', type:'date', req:true},
+      {k:'priority', label:'Priority', type:'select', options:PRIORITIES},
+      {k:'status', label:'Status', type:'select', options:TASK_STATUSES},
+      {k:'accountId', label:'Related account', type:'ref', ref:'accounts'}
+    ],
+    head: ['', 'Subject', 'Due', 'Priority', 'Account'],
+    cells: function(r){ return ['<input type="checkbox" data-act="toggle" data-id="' + esc(r.id) + '"' + (r.status === 'Done' ? ' checked' : '') + ' aria-label="Mark done">', esc(r.subject), dueCell(r), esc(r.priority), refLink(r.accountId)]; },
+    rowClass: function(r){ return r.status === 'Done' ? 'done' : ''; },
+    filter: {k:'status', label:'Status', options:TASK_STATUSES}
+  }
+};
+
+function actionsHtml(obj, r){
+  var h = '';
+  if (obj === 'leads' && r.status !== 'Converted') h += '<button class="ghost" data-act="convert" data-id="' + esc(r.id) + '">Convert</button> ';
+  h += '<button class="ghost" data-act="edit" data-obj="' + obj + '" data-id="' + esc(r.id) + '">Edit</button> ';
+  h += '<button class="ghost" data-act="del" data-obj="' + obj + '" data-id="' + esc(r.id) + '">Delete</button>';
+  return h;
+}
+
+function tableHtml(obj, rows, emptyText){
+  var cfg = OBJ[obj];
+  var body = rows.length ? rows.map(function(r){
+    return '<tr data-r="' + esc(r.id) + '" class="' + (cfg.rowClass ? cfg.rowClass(r) : '') + '">' +
+      cfg.cells(r).map(function(c){ return '<td>' + c + '</td>'; }).join('') +
+      '<td class="right">' + actionsHtml(obj, r) + '</td></tr>';
+  }).join('') : '<tr><td colspan="' + (cfg.head.length + 1) + '" class="empty">' + esc(emptyText) + '</td></tr>';
+  return '<table><thead><tr>' + cfg.head.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') +
+    '<th></th></tr></thead><tbody>' + body + '</tbody></table>';
+}
+
+function route(){
+  var parts = (location.hash || '#/home').replace(/^#\/?/, '').split('/').filter(Boolean);
+  var a = parts[0], b = parts[1];
+  $$('nav a[data-v]').forEach(function(x){ x.classList.toggle('on', x.dataset.v === (a || 'home')); });
+  if (!a || a === 'home') return home();
+  if (a === 'accounts' && b) return detail(b);
+  if (OBJ[a]) return list(a);
+  return home();
+}
+
+function home(){
+  var open = S.opps.filter(function(o){ return OPEN.indexOf(o.stage) >= 0; });
+  var sum = function(xs){ return xs.reduce(function(s, x){ return s + Number(x.amount || 0); }, 0); };
+  var openAmt = sum(open);
+  var weighted = open.reduce(function(s, o){ return s + Number(o.amount || 0) * (STAGE_PROB[o.stage] || 0) / 100; }, 0);
+  var won = sum(S.opps.filter(function(o){ return o.stage === 'Closed Won'; }));
+  var overdue = S.tasks.filter(isOverdue).length;
+  var openLeads = S.leads.filter(function(l){ return l.status !== 'Converted' && l.status !== 'Disqualified'; }).length;
+  var perStage = OPEN.map(function(s){ return sum(open.filter(function(o){ return o.stage === s; })); });
+  var max = Math.max.apply(null, [1].concat(perStage));
+  var bars = OPEN.map(function(s, i){
+    var n = open.filter(function(o){ return o.stage === s; }).length;
+    return '<div class="stage" data-stage="' + esc(s) + '"><span>' + esc(s) + ' <span class="sub">(' + n + ')</span></span>' +
+      '<div class="track"><div class="fill" style="width:' + (perStage[i] / max * 100).toFixed(1) + '%"></div></div><span>' + money(perStage[i]) + '</span></div>';
+  }).join('');
+  var upcoming = S.tasks.filter(function(t){ return t.status === 'Open'; })
+    .sort(function(a, b){ return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0; }).slice(0, 6);
+  $('#main').innerHTML = flashHtml() +
+    '<h1>Home</h1><p class="sub">Sample data for an invented company. Today is ' + today() + '.</p>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><span>Open pipeline</span><b id="kpi-open">' + money(openAmt) + '</b></div>' +
+      '<div class="kpi"><span>Weighted pipeline</span><b id="kpi-weighted">' + money(weighted) + '</b></div>' +
+      '<div class="kpi"><span>Closed won</span><b id="kpi-won">' + money(won) + '</b></div>' +
+      '<div class="kpi"><span>Overdue tasks</span><b id="kpi-overdue">' + overdue + '</b></div>' +
+      '<div class="kpi"><span>Open leads</span><b id="kpi-leads">' + openLeads + '</b></div>' +
+    '</div>' +
+    '<h2>Pipeline by stage</h2><div id="pipeline">' + bars + '</div>' +
+    '<h2>Next open tasks</h2>' + (upcoming.length ? tableHtml('tasks', upcoming, '') : '<p class="empty">No open tasks.</p>');
+}
+
+var listState = {};
+function list(obj){
+  var cfg = OBJ[obj];
+  var ls = listState[obj] = listState[obj] || {q:'', f:''};
+  var rows = S[obj].slice();
+  if (cfg.filter && ls.f) rows = rows.filter(function(r){ return r[cfg.filter.k] === ls.f; });
+  if (ls.q) {
+    var q = ls.q.toLowerCase();
+    rows = rows.filter(function(r){
+      return cfg.cells(r).map(function(c){ var d = document.createElement('div'); d.innerHTML = c; return d.textContent; }).join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  var filterHtml = cfg.filter ? '<select id="flt" aria-label="' + esc(cfg.filter.label) + '"><option value="">Any ' + esc(cfg.filter.label.toLowerCase()) + '</option>' +
+    cfg.filter.options.map(function(o){ return '<option value="' + esc(o) + '"' + (ls.f === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '';
+  $('#main').innerHTML = flashHtml() +
+    '<h1>' + esc(cfg.label) + '</h1><p class="sub">' + S[obj].length + ' total</p>' +
+    '<div class="bar"><input id="q" type="search" placeholder="Search ' + esc(cfg.label.toLowerCase()) + '" value="' + esc(ls.q) + '" aria-label="Search">' +
+    filterHtml + '<span class="grow"></span><button data-act="new" data-obj="' + obj + '">New ' + esc(cfg.one.toLowerCase()) + '</button></div>' +
+    tableHtml(obj, rows, 'No ' + cfg.label.toLowerCase() + ' match.');
+}
+
+function detail(id){
+  var a = S.accounts.find(function(x){ return x.id === id; });
+  if (!a) { $('#main').innerHTML = '<h1>Not found</h1><p class="empty">No account with that id.</p>'; return; }
+  var cons = S.contacts.filter(function(c){ return c.accountId === id; });
+  var opps = S.opps.filter(function(o){ return o.accountId === id; });
+  var tasks = S.tasks.filter(function(t){ return t.accountId === id; });
+  var openOpp = opps.filter(function(o){ return OPEN.indexOf(o.stage) >= 0; }).reduce(function(s, o){ return s + Number(o.amount || 0); }, 0);
+  $('#main').innerHTML = flashHtml() +
+    '<h1>' + esc(a.name) + '</h1><p class="sub">' + esc(a.industry || 'No industry') + ' &middot; ' + esc(a.city || 'No city') + '</p>' +
+    '<div class="bar"><button class="ghost" data-act="edit" data-obj="accounts" data-id="' + esc(a.id) + '">Edit account</button></div>' +
+    '<dl class="facts"><dt>Phone</dt><dd>' + esc(a.phone || '-') + '</dd><dt>Website</dt><dd>' + esc(a.website || '-') + '</dd>' +
+    '<dt>Annual revenue</dt><dd>' + (a.annualRevenue === '' || a.annualRevenue == null ? '-' : money(a.annualRevenue)) + '</dd>' +
+    '<dt>Open pipeline</dt><dd id="acc-open">' + money(openOpp) + '</dd></dl>' +
+    '<h2>Contacts (' + cons.length + ')</h2><div class="bar"><button data-act="new" data-obj="contacts" data-acc="' + esc(a.id) + '">New contact</button></div>' +
+    tableHtml('contacts', cons, 'No contacts yet.') +
+    '<h2>Opportunities (' + opps.length + ')</h2><div class="bar"><button data-act="new" data-obj="opps" data-acc="' + esc(a.id) + '">New opportunity</button></div>' +
+    tableHtml('opps', opps, 'No opportunities yet.') +
+    '<h2>Tasks (' + tasks.length + ')</h2>' +
+    tableHtml('tasks', tasks, 'No tasks yet.');
+}
+
+/* ---- records: create, edit, delete ---- */
+function openModal(html){
+  $('#modal').innerHTML = html;
+  $('#modalWrap').hidden = false;
+  var first = $('#modal input:not([type=checkbox]), #modal select');
+  if (first) first.focus();
+}
+function closeModal(){ $('#modalWrap').hidden = true; $('#modal').innerHTML = ''; }
+
+function validate(obj, d, rec){
+  var errs = [];
+  OBJ[obj].fields.forEach(function(f){
+    var v = d[f.k];
+    var empty = v === '' || v == null || (typeof v === 'number' && Number.isNaN(v));
+    if (empty) { if (f.req) errs.push(f.label + ' is required.'); return; }
+    if (f.type === 'number' && (!Number.isFinite(v) || v < 0)) errs.push(f.label + ' must be zero or more.');
+    if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errs.push(f.label + ' must look like name@example.com.');
+    if (f.type === 'date' && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v + 'T00:00:00Z')))) errs.push(f.label + ' must be a valid date.');
+    if (f.type === 'ref' && !S[f.ref].some(function(r){ return r.id === v; })) errs.push(f.label + ' must point to an existing record.');
+  });
+  if (obj === 'leads' && d.status === 'Converted' && !(rec && rec.convertedAccountId)) errs.push('Use Convert to mark a lead as converted.');
+  return errs;
+}
+
+function openForm(obj, id, prefill){
+  var cfg = OBJ[obj];
+  var rec = id ? S[obj].find(function(r){ return r.id === id; }) : null;
+  if (id && !rec) return flash('Record not found.', true);
+  var vals = Object.assign({}, rec ? {} : (DEFAULTS[obj] || {}), rec || prefill || {});
+  var inp = function(f){
+    var v = vals[f.k] == null ? '' : vals[f.k];
+    var lab = esc(f.label) + (f.req ? ' *' : '');
+    if (f.type === 'select') return '<label>' + lab + '<select name="' + f.k + '">' + (f.req ? '' : '<option value="">-</option>') +
+      f.options.map(function(o){ return '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
+    if (f.type === 'ref') return '<label>' + lab + '<select name="' + f.k + '"><option value="">-</option>' +
+      S[f.ref].map(function(r){ return '<option value="' + esc(r.id) + '"' + (r.id === v ? ' selected' : '') + '>' + esc(labelOf(f.ref, r)) + '</option>'; }).join('') + '</select></label>';
+    var type = f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : 'text';
+    return '<label>' + lab + '<input name="' + f.k + '" type="' + type + '" value="' + esc(v) + '"' + (f.type === 'number' ? ' step="any"' : '') + '></label>';
+  };
+  openModal('<form id="rform" novalidate><h2 style="margin-top:0">' + (rec ? 'Edit' : 'New') + ' ' + esc(cfg.one) + '</h2>' +
+    cfg.fields.map(inp).join('') +
+    '<div class="err" id="ferr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Save</button></div></form>');
+  $('#rform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var data = {};
+    cfg.fields.forEach(function(f){
+      var raw = $('#rform [name="' + f.k + '"]').value.trim();
+      data[f.k] = f.type === 'number' ? (raw === '' ? '' : Number(raw)) : raw;
+    });
+    var errs = validate(obj, data, rec);
+    if (errs.length) { $('#ferr').innerHTML = errs.map(esc).join('<br>'); return; }
+    if (rec) Object.assign(rec, data);
+    else S[obj].push(Object.assign({id: uid(obj.charAt(0))}, data));
+    save();
+    closeModal();
+    flash(cfg.one + ' saved.');
+  });
+}
+
+function remove(obj, id){
+  var rec = S[obj].find(function(r){ return r.id === id; });
+  if (!rec) return;
+  if (obj === 'accounts') {
+    var c = S.contacts.filter(function(x){ return x.accountId === id; }).length;
+    var o = S.opps.filter(function(x){ return x.accountId === id; }).length;
+    if (c || o) return flash('Cannot delete ' + rec.name + ': it has ' + c + ' contact(s) and ' + o + ' opportunit' + (o === 1 ? 'y' : 'ies') + '. Remove or reassign them first.', true);
+    S.tasks.forEach(function(t){ if (t.accountId === id) t.accountId = ''; });
+  }
+  S[obj] = S[obj].filter(function(r){ return r.id !== id; });
+  save();
+  flash(OBJ[obj].one + ' deleted.');
+}
+
+function toggleTask(id, checked){
+  var t = S.tasks.find(function(x){ return x.id === id; });
+  if (!t) return;
+  t.status = checked ? 'Done' : 'Open';
+  save();
+  route();
+}
+
+/* ---- lead conversion ---- */
+function findAccountByName(name){
+  var n = String(name || '').trim().toLowerCase();
+  return S.accounts.find(function(a){ return a.name.trim().toLowerCase() === n; }) || null;
+}
+function openConvert(id){
+  var l = S.leads.find(function(x){ return x.id === id; });
+  if (!l || l.status === 'Converted') return;
+  var match = findAccountByName(l.company);
+  openModal('<form id="cform" novalidate><h2 style="margin-top:0">Convert lead</h2>' +
+    '<p>' + esc(fullName(l)) + ' at <b>' + esc(l.company) + '</b></p>' +
+    '<p class="sub" id="cmatch">' + (match ? 'Will link to existing account <b>' + esc(match.name) + '</b>.' : 'Will create a new account <b>' + esc(l.company) + '</b>.') + '</p>' +
+    '<label class="inline"><input type="checkbox" name="mkopp" checked> Create an opportunity</label>' +
+    '<label>Opportunity name<input name="oname" value="' + esc(l.company + ' - New business') + '"></label>' +
+    '<label>Amount<input name="oamount" type="number" min="0" step="any" value="0"></label>' +
+    '<div class="err" id="cerr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Convert lead</button></div></form>');
+  $('#cform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var mk = $('#cform [name=mkopp]').checked;
+    var oname = $('#cform [name=oname]').value.trim();
+    var raw = $('#cform [name=oamount]').value.trim();
+    var amount = raw === '' ? NaN : Number(raw);
+    var errs = [];
+    if (mk && !oname) errs.push('Opportunity name is required.');
+    if (mk && (!Number.isFinite(amount) || amount < 0)) errs.push('Amount must be zero or more.');
+    if (errs.length) { $('#cerr').innerHTML = errs.map(esc).join('<br>'); return; }
+    var acc = match;
+    if (!acc) {
+      acc = {id: uid('a'), name: l.company, industry: '', city: '', phone: '', website: '', annualRevenue: ''};
+      S.accounts.push(acc);
+    }
+    S.contacts.push({id: uid('c'), firstName: l.firstName, lastName: l.lastName, email: l.email || '', phone: '', title: '', accountId: acc.id});
+    if (mk) S.opps.push({id: uid('o'), name: oname, accountId: acc.id, stage: 'Prospecting', amount: amount, closeDate: addDays(today(), 90)});
+    l.status = 'Converted';
+    l.convertedAccountId = acc.id;
+    save();
+    closeModal();
+    location.hash = '#/accounts/' + acc.id;
+    flash('Lead converted.');
+  });
+}
+
+/* ---- events ---- */
+document.addEventListener('click', function(e){
+  if (e.target.id === 'mcancel' || e.target.id === 'modalWrap') return closeModal();
+  var t = e.target.closest('[data-act]');
+  if (!t || t.dataset.act === 'toggle') return;
+  var act = t.dataset.act;
+  if (act === 'new') return openForm(t.dataset.obj, null, t.dataset.acc ? {accountId: t.dataset.acc} : {});
+  if (act === 'edit') return openForm(t.dataset.obj, t.dataset.id);
+  if (act === 'del') return remove(t.dataset.obj, t.dataset.id);
+  if (act === 'convert') return openConvert(t.dataset.id);
+});
+document.addEventListener('change', function(e){
+  if (e.target.dataset && e.target.dataset.act === 'toggle') return toggleTask(e.target.dataset.id, e.target.checked);
+  if (e.target.id === 'flt') {
+    var obj = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    listState[obj].f = e.target.value;
+    list(obj);
+  }
+});
+document.addEventListener('input', function(e){
+  if (e.target.id !== 'q') return;
+  var obj = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+  listState[obj].q = e.target.value;
+  list(obj);
+  var q = $('#q');
+  q.focus();
+  q.setSelectionRange(q.value.length, q.value.length);
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#modalWrap').hidden) closeModal(); });
+$('#reset').addEventListener('click', function(e){
+  e.preventDefault();
+  S = seed();
+  save();
+  location.hash = '#/home';
+  flash('Sample data reset.');
+});
+window.addEventListener('hashchange', route);
+window.tidewater = { state: function(){ return S; }, today: today };
+route();
+})();
+</script>
+</body>
+</html>

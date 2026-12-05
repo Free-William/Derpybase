@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Pelican CRM</title>
+<style>
+:root { --brand:#1d4e89; --bg:#f4f6f9; --card:#fff; --text:#1c2430; --muted:#6b7689; --line:#dde2ea; --good:#2e7d4f; --bad:#b3261e; }
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text); }
+header { background:var(--brand); color:#fff; display:flex; align-items:center; gap:24px; padding:0 24px; height:56px; position:sticky; top:0; z-index:5; }
+header h1 { font-size:18px; margin:0; font-weight:700; white-space:nowrap; }
+nav { display:flex; gap:4px; flex:1; flex-wrap:wrap; }
+nav a { color:#dbe7f5; text-decoration:none; padding:8px 12px; border-radius:6px; }
+nav a:hover, nav a.active { background:rgba(255,255,255,.16); color:#fff; }
+main { max-width:1100px; margin:24px auto; padding:0 16px; }
+h2 { font-size:22px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 16px; }
+.toolbar { display:flex; gap:12px; align-items:center; margin:16px 0; flex-wrap:wrap; }
+.toolbar input[type=search] { flex:1; min-width:220px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; color:var(--text); }
+button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+button.danger { color:var(--bad); }
+button:disabled { opacity:.5; cursor:default; }
+header button { background:transparent; border-color:rgba(255,255,255,.5); color:#fff; }
+table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); }
+th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+th { background:#eef2f7; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+td.num, th.num { text-align:right; }
+td.actions { white-space:nowrap; text-align:right; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; }
+.kpi .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+.kpi .value { font-size:24px; font-weight:700; margin-top:4px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:20px; }
+.panel h3 { margin:0 0 12px; font-size:15px; }
+.stage-row { display:grid; grid-template-columns:190px 1fr 110px; gap:10px; align-items:center; margin:8px 0; }
+.bar { background:#e9eef5; border-radius:4px; height:12px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--brand); }
+.overdue { color:var(--bad); font-weight:600; }
+.tag { display:inline-block; padding:2px 8px; border-radius:10px; background:#e3f3ea; color:var(--good); font-size:12px; }
+.empty { text-align:center; color:var(--muted); padding:24px; background:var(--card); border:1px solid var(--line); }
+ul.upcoming { margin:0; padding-left:18px; }
+#modal { position:fixed; inset:0; background:rgba(15,23,35,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+#modal[hidden] { display:none; }
+.dialog { background:#fff; border-radius:10px; width:min(480px,100%); padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+.dialog h3 { margin:0 0 12px; }
+.field { display:flex; flex-direction:column; margin-bottom:12px; }
+.field label { font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+.field input, .field select { padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+.field input.invalid, .field select.invalid { border-color:var(--bad); }
+.err { color:var(--bad); font-size:12px; margin-top:3px; min-height:0; }
+.form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pelican CRM</h1>
+  <nav id="nav" aria-label="Main">
+    <a href="#/dashboard" data-route="dashboard">Dashboard</a>
+    <a href="#/accounts" data-route="accounts">Accounts</a>
+    <a href="#/contacts" data-route="contacts">Contacts</a>
+    <a href="#/opportunities" data-route="opportunities">Opportunities</a>
+    <a href="#/leads" data-route="leads">Leads</a>
+    <a href="#/tasks" data-route="tasks">Tasks</a>
+  </nav>
+  <button type="button" data-action="reset" data-testid="reset">Reset sample data</button>
+</header>
+<main id="main"></main>
+<div id="modal" hidden></div>
+<script>
+(function () {
+  'use strict';
+
+  const KEY = 'pelican-crm-v1';
+  const STAGES = ['Prospecting', 'Qualification', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+  const OPEN_STAGES = ['Prospecting', 'Qualification', 'Proposal', 'Negotiation'];
+  const INDUSTRIES = ['Manufacturing', 'Healthcare', 'Retail', 'Software', 'Logistics', 'Finance'];
+  const LEAD_STATUSES = ['New', 'Working', 'Qualified', 'Converted', 'Unqualified'];
+  const LEAD_SOURCES = ['Web', 'Referral', 'Trade Show', 'Partner', 'Cold Call'];
+  const COLLECTIONS = ['accounts', 'contacts', 'opportunities', 'leads', 'tasks'];
+
+  const ENTITIES = {
+    accounts: {
+      label: 'Account', plural: 'Accounts', prefix: 'acc', sort: 'name',
+      fields: [
+        { key: 'name', label: 'Name', type: 'text', required: true, maxLength: 120 },
+        { key: 'industry', label: 'Industry', type: 'select', options: INDUSTRIES },
+        { key: 'city', label: 'City', type: 'text' },
+        { key: 'employees', label: 'Employees', type: 'number', min: 0, integer: true, format: 'count' }
+      ],
+      columns: ['name', 'industry', 'city', 'employees']
+    },
+    contacts: {
+      label: 'Contact', plural: 'Contacts', prefix: 'con', sort: 'lastName',
+      fields: [
+        { key: 'firstName', label: 'First name', type: 'text', required: true },
+        { key: 'lastName', label: 'Last name', type: 'text', required: true },
+        { key: 'email', label: 'Email', type: 'email' },
+        { key: 'title', label: 'Title', type: 'text' },
+        { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts' }
+      ],
+      columns: ['lastName', 'firstName', 'email', 'title', 'accountId']
+    },
+    opportunities: {
+      label: 'Opportunity', plural: 'Opportunities', prefix: 'opp', sort: 'closeDate',
+      fields: [
+        { key: 'name', label: 'Name', type: 'text', required: true },
+        { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts', required: true },
+        { key: 'amount', label: 'Amount (USD)', type: 'number', min: 0, required: true, format: 'money' },
+        { key: 'stage', label: 'Stage', type: 'select', options: STAGES, required: true, inline: true },
+        { key: 'closeDate', label: 'Close date', type: 'date', required: true }
+      ],
+      columns: ['name', 'accountId', 'amount', 'stage', 'closeDate']
+    },
+    leads: {
+      label: 'Lead', plural: 'Leads', prefix: 'lead', sort: 'lastName',
+      fields: [
+        { key: 'firstName', label: 'First name', type: 'text', required: true },
+        { key: 'lastName', label: 'Last name', type: 'text', required: true },
+        { key: 'company', label: 'Company', type: 'text' },
+        { key: 'email', label: 'Email', type: 'email' },
+        { key: 'source', label: 'Source', type: 'select', options: LEAD_SOURCES },
+        { key: 'status', label: 'Status', type: 'select', options: LEAD_STATUSES, required: true, inline: true }
+      ],
+      columns: ['lastName', 'firstName', 'company', 'email', 'source', 'status']
+    },
+    tasks: {
+      label: 'Task', plural: 'Tasks', prefix: 'task', sort: 'dueDate',
+      fields: [
+        { key: 'subject', label: 'Subject', type: 'text', required: true },
+        { key: 'dueDate', label: 'Due date', type: 'date', required: true },
+        { key: 'done', label: 'Done', type: 'checkbox' },
+        { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts' }
+      ],
+      columns: ['done', 'subject', 'dueDate', 'accountId']
+    }
+  };
+
+  const ROUTES = ['dashboard'].concat(COLLECTIONS);
+  const ui = { query: {} };
+
+  // ---------- helpers ----------
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$' + Number(n || 0).toLocaleString('en-US');
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoDay = (offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  };
+  const todayIso = () => isoDay(0);
+  const newId = (prefix) => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const sum = (arr, key) => arr.reduce((s, x) => s + (Number(x[key]) || 0), 0);
+  const slug = (s) => s.toLowerCase().replace(/\s+/g, '-');
+  const kpi = (testid, label, value) => `<div class="kpi" data-testid="${testid}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div></div>`;
+
+  // ---------- data ----------
+  function seedData() {
+    return {
+      accounts: [
+        { id: 'acc-1', name: 'Larkspur Tooling Ltd', industry: 'Manufacturing', city: 'Dayton', employees: 340 },
+        { id: 'acc-2', name: 'Kestrel Medical Group', industry: 'Healthcare', city: 'Boise', employees: 1200 },
+        { id: 'acc-3', name: 'Maple Row Outfitters', industry: 'Retail', city: 'Asheville', employees: 85 },
+        { id: 'acc-4', name: 'Ironbridge Logistics', industry: 'Logistics', city: 'Memphis', employees: 610 },
+        { id: 'acc-5', name: 'Tidewater Software Labs', industry: 'Software', city: 'Norfolk', employees: 145 }
+      ],
+      contacts: [
+        { id: 'con-1', accountId: 'acc-1', firstName: 'Elena', lastName: 'Marsh', email: 'elena.marsh@larkspur.example', title: 'Procurement Lead' },
+        { id: 'con-2', accountId: 'acc-2', firstName: 'Tomasz', lastName: 'Okafor', email: 't.okafor@kestrel.example', title: 'Operations Director' },
+        { id: 'con-3', accountId: 'acc-3', firstName: 'Priya', lastName: 'Raman', email: 'priya@maplerow.example', title: 'Owner' },
+        { id: 'con-4', accountId: 'acc-4', firstName: 'Daniel', lastName: 'Ferreira', email: 'daniel.f@ironbridge.example', title: 'VP Sales' },
+        { id: 'con-5', accountId: 'acc-5', firstName: 'Hannah', lastName: 'Lindqvist', email: 'hannah@tidewater.example', title: 'CTO' }
+      ],
+      opportunities: [
+        { id: 'opp-1', accountId: 'acc-1', name: 'Fleet tooling refresh', amount: 48000, stage: 'Proposal', closeDate: isoDay(21) },
+        { id: 'opp-2', accountId: 'acc-2', name: 'Clinic scheduling rollout', amount: 125000, stage: 'Negotiation', closeDate: isoDay(14) },
+        { id: 'opp-3', accountId: 'acc-3', name: 'Point-of-sale upgrade', amount: 18500, stage: 'Prospecting', closeDate: isoDay(45) },
+        { id: 'opp-4', accountId: 'acc-4', name: 'Route planning licences', amount: 76000, stage: 'Qualification', closeDate: isoDay(60) },
+        { id: 'opp-5', accountId: 'acc-5', name: 'Analytics add-on', amount: 32000, stage: 'Closed Won', closeDate: isoDay(-10) },
+        { id: 'opp-6', accountId: 'acc-2', name: 'Patient portal pilot', amount: 22000, stage: 'Closed Lost', closeDate: isoDay(-25) }
+      ],
+      leads: [
+        { id: 'lead-1', firstName: 'Omar', lastName: 'Haddad', company: 'Cedar Point Dental', email: 'omar@cedarpoint.example', source: 'Web', status: 'New' },
+        { id: 'lead-2', firstName: 'Grace', lastName: 'Nakamura', company: 'Brightline Freight', email: 'grace@brightline.example', source: 'Trade Show', status: 'Working' },
+        { id: 'lead-3', firstName: 'Lukas', lastName: 'Brandt', company: 'Oakhaven Bakeries', email: 'lukas@oakhaven.example', source: 'Referral', status: 'Qualified' }
+      ],
+      tasks: [
+        { id: 'task-1', subject: 'Send revised proposal', dueDate: isoDay(2), done: false, accountId: 'acc-1' },
+        { id: 'task-2', subject: 'Call about contract redlines', dueDate: isoDay(-1), done: false, accountId: 'acc-2' },
+        { id: 'task-3', subject: 'Intro call with Cedar Point', dueDate: isoDay(0), done: false, accountId: null },
+        { id: 'task-4', subject: 'Send onboarding checklist', dueDate: isoDay(-5), done: true, accountId: 'acc-5' }
+      ]
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (COLLECTIONS.every((k) => Array.isArray(s[k]))) return s;
+      }
+    } catch (e) { /* unreadable storage: fall back to sample data */ }
+    return seedData();
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in memory */ }
+  }
+
+  let state = load();
+
+  const findRow = (key, id) => state[key].find((r) => r.id === id);
+  const refName = (id) => { const a = id && state.accounts.find((x) => x.id === id); return a ? a.name : ''; };
+  const recordLabel = (key, r) => (key === 'accounts' || key === 'opportunities') ? r.name : (key === 'tasks' ? r.subject : `${r.firstName} ${r.lastName}`);
+
+  function displayValue(f, row) {
+    const v = row[f.key];
+    if (f.type === 'ref') return refName(v);
+    if (f.type === 'checkbox') return v ? 'Yes' : 'No';
+    if (v === null || v === undefined || v === '') return '';
+    if (f.format === 'money') return money(v);
+    if (f.format === 'count') return Number(v).toLocaleString('en-US');
+    return String(v);
+  }
+
+  // ---------- dashboard ----------
+  function renderDashboard() {
+    const today = todayIso();
+    const openOpps = state.opportunities.filter((o) => OPEN_STAGES.includes(o.stage));
+    const won = state.opportunities.filter((o) => o.stage === 'Closed Won');
+    const lost = state.opportunities.filter((o) => o.stage === 'Closed Lost');
+    const rate = won.length + lost.length ? Math.round((won.length / (won.length + lost.length)) * 100) : 0;
+    const openTasks = state.tasks.filter((t) => !t.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const overdue = openTasks.filter((t) => t.dueDate < today).length;
+    const stageRows = STAGES.map((s) => {
+      const items = state.opportunities.filter((o) => o.stage === s);
+      return { stage: s, count: items.length, total: sum(items, 'amount') };
+    });
+    const maxTotal = Math.max(1, ...stageRows.map((r) => r.total));
+    const upcoming = openTasks.slice(0, 5).map((t) =>
+      `<li data-testid="upcoming-task"><span class="${t.dueDate < today ? 'overdue' : ''}">${esc(t.dueDate)}</span> &mdash; ${esc(t.subject)}</li>`).join('');
+    return `
+      <h2>Dashboard</h2>
+      <p class="sub">Snapshot as of ${esc(today)}</p>
+      <div class="kpis">
+        ${kpi('kpi-pipeline', 'Open pipeline', money(sum(openOpps, 'amount')))}
+        ${kpi('kpi-won', 'Closed won', money(sum(won, 'amount')))}
+        ${kpi('kpi-winrate', 'Win rate', rate + '%')}
+        ${kpi('kpi-open-tasks', 'Open tasks', openTasks.length)}
+        ${kpi('kpi-overdue', 'Overdue tasks', overdue)}
+        ${kpi('kpi-accounts', 'Accounts', state.accounts.length)}
+      </div>
+      <div class="panel">
+        <h3>Pipeline by stage</h3>
+        ${stageRows.map((r) => `
+          <div class="stage-row" data-testid="stage-${slug(r.stage)}">
+            <span>${esc(r.stage)} (${r.count})</span>
+            <div class="bar"><span style="width:${(r.total / maxTotal * 100).toFixed(1)}%"></span></div>
+            <span style="text-align:right">${money(r.total)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        <h3>Upcoming open tasks</h3>
+        ${openTasks.length ? `<ul class="upcoming">${upcoming}</ul>` : '<p class="sub">No open tasks.</p>'}
+      </div>`;
+  }
+
+  // ---------- entity lists ----------
+  function renderEntityPage(key) {
+    const ent = ENTITIES[key];
+    let extra = '';
+    if (key === 'opportunities') {
+      const open = state.opportunities.filter((o) => OPEN_STAGES.includes(o.stage));
+      extra = `<p class="sub" data-testid="opp-summary">Open pipeline: ${money(sum(open, 'amount'))} across ${open.length} open opportunities</p>`;
+    }
+    return `
+      <h2>${esc(ent.plural)}</h2>
+      ${extra}
+      <div class="toolbar">
+        <input type="search" data-search="${key}" data-testid="search" placeholder="Search ${esc(ent.plural.toLowerCase())}" aria-label="Search ${esc(ent.plural)}" value="${esc(ui.query[key] || '')}">
+        <button type="button" class="primary" data-action="new" data-entity="${key}" data-testid="new-${key}">New ${esc(ent.label)}</button>
+      </div>
+      <div id="list"></div>`;
+  }
+
+  function inlineSelect(key, row, f) {
+    return `<select data-action="inline" data-entity="${key}" data-id="${row.id}" data-field="${f.key}" aria-label="${esc(f.label)}">` +
+      f.options.map((o) => `<option value="${esc(o)}" ${o === row[f.key] ? 'selected' : ''}>${esc(o)}</option>`).join('') +
+      '</select>';
+  }
+
+  function rowHtml(key, row) {
+    const ent = ENTITIES[key];
+    const cells = ent.columns.map((c) => {
+      const f = ent.fields.find((x) => x.key === c);
+      if (f.type === 'checkbox') {
+        return `<td><input type="checkbox" data-action="toggle" data-entity="${key}" data-id="${row.id}" data-field="${f.key}" ${row[f.key] ? 'checked' : ''} aria-label="${esc(f.label)}"></td>`;
+      }
+      if (f.inline) return `<td>${inlineSelect(key, row, f)}</td>`;
+      const overdue = key === 'tasks' && f.key === 'dueDate' && !row.done && row.dueDate < todayIso();
+      const cls = [f.format ? 'num' : '', overdue ? 'overdue' : ''].filter(Boolean).join(' ');
+      return `<td class="${cls}">${esc(displayValue(f, row))}</td>`;
+    }).join('');
+    const convert = key === 'leads'
+      ? (row.status === 'Converted'
+        ? '<span class="tag">Converted</span> '
+        : `<button type="button" data-action="convert" data-entity="leads" data-id="${row.id}">Convert</button> `)
+      : '';
+    return `<tr data-id="${row.id}">${cells}<td class="actions">${convert}` +
+      `<button type="button" data-action="edit" data-entity="${key}" data-id="${row.id}">Edit</button> ` +
+      `<button type="button" class="danger" data-action="delete" data-entity="${key}" data-id="${row.id}">Delete</button></td></tr>`;
+  }
+
+  function renderList(key) {
+    const list = $('#list');
+    if (!list) return;
+    const ent = ENTITIES[key];
+    const q = (ui.query[key] || '').trim().toLowerCase();
+    const rows = state[key]
+      .filter((r) => !q || ent.fields.some((f) => displayValue(f, r).toLowerCase().includes(q)))
+      .sort((a, b) => String(a[ent.sort] || '').localeCompare(String(b[ent.sort] || '')));
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty" data-testid="empty">No ${esc(ent.plural.toLowerCase())} match.</div>`;
+      return;
+    }
+    const head = ent.columns.map((c) => {
+      const f = ent.fields.find((x) => x.key === c);
+      return `<th class="${f.format ? 'num' : ''}">${esc(f.label)}</th>`;
+    }).join('');
+    list.innerHTML = `<table data-testid="table-${key}"><thead><tr>${head}<th></th></tr></thead>` +
+      `<tbody>${rows.map((r) => rowHtml(key, r)).join('')}</tbody></table>` +
+      `<p class="sub" data-testid="count-${key}">${rows.length} of ${state[key].length} shown</p>`;
+  }
+
+  // ---------- forms ----------
+  function fieldControl(f, val, fid) {
+    const attrs = `id="${fid}" name="${f.key}" data-testid="field-${f.key}"`;
+    if (f.type === 'checkbox') return `<input type="checkbox" ${attrs} ${val ? 'checked' : ''}>`;
+    if (f.type === 'select' || f.type === 'ref') {
+      const options = f.type === 'ref'
+        ? state[f.ref].slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => [r.id, r.name])
+        : f.options.map((o) => [o, o]);
+      const blank = f.required ? '' : '<option value="">— none —</option>';
+      const opts = blank + options.map(([v, l]) => `<option value="${esc(v)}" ${v === (val ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('');
+      return `<select ${attrs}>${opts}</select>`;
+    }
+    const extra = f.type === 'number' ? ' step="any"' + (f.min != null ? ` min="${f.min}"` : '') : '';
+    return `<input type="${f.type}" ${attrs} value="${esc(val ?? '')}"${extra}>`;
+  }
+
+  function openForm(key, id) {
+    const ent = ENTITIES[key];
+    const row = id ? findRow(key, id) : null;
+    if (id && !row) return;
+    const fields = ent.fields.map((f) => {
+      const fid = `f-${f.key}`;
+      const val = row ? row[f.key] : f.default;
+      return `<div class="field"><label for="${fid}">${esc(f.label)}${f.required ? ' *' : ''}</label>` +
+        `${fieldControl(f, val, fid)}<div class="err" data-error="${f.key}"></div></div>`;
+    }).join('');
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" data-testid="modal">
+      <h3 id="dlg-title">${row ? 'Edit' : 'New'} ${esc(ent.label)}</h3>
+      <form id="rec-form" novalidate data-entity="${key}" data-id="${row ? row.id : ''}" data-testid="record-form">
+        ${fields}
+        <div class="form-actions">
+          <button type="button" data-action="close-modal" data-testid="cancel">Cancel</button>
+          <button type="submit" class="primary" data-testid="save">Save</button>
+        </div>
+      </form></div>`;
+    modal.hidden = false;
+    const first = modal.querySelector('input, select');
+    if (first) first.focus();
+  }
+
+  function closeModal() {
+    const modal = $('#modal');
+    modal.hidden = true;
+    modal.innerHTML = '';
+  }
+
+  function validateField(f, v) {
+    const empty = v === '' || v === null || v === undefined;
+    if (f.type !== 'checkbox' && f.required && empty) return `${f.label} is required`;
+    if (empty || f.type === 'checkbox') return null;
+    if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address';
+    if (f.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Enter a valid date';
+    if (f.type === 'number') {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 'Enter a number';
+      if (f.min != null && n < f.min) return `${f.label} must be at least ${f.min}`;
+      if (f.integer && !Number.isInteger(n)) return `${f.label} must be a whole number`;
+    }
+    if (f.maxLength && v.length > f.maxLength) return `${f.label} must be ${f.maxLength} characters or fewer`;
+    if (f.type === 'select' && !f.options.includes(v)) return 'Choose a valid option';
+    if (f.type === 'ref' && !state[f.ref].some((r) => r.id === v)) return 'Choose an existing record';
+    return null;
+  }
+
+  function submitForm(form) {
+    const key = form.dataset.entity;
+    const id = form.dataset.id;
+    const ent = ENTITIES[key];
+    const errors = {};
+    const values = {};
+    ent.fields.forEach((f) => {
+      const el = form.querySelector(`[name="${f.key}"]`);
+      let raw = f.type === 'checkbox' ? el.checked : el.value;
+      if (typeof raw === 'string') raw = raw.trim();
+      const err = validateField(f, raw);
+      if (err) errors[f.key] = err;
+      if (f.type === 'checkbox') values[f.key] = !!raw;
+      else if (f.type === 'number') values[f.key] = raw === '' ? null : Number(raw);
+      else if (f.type === 'ref') values[f.key] = raw || null;
+      else values[f.key] = raw;
+    });
+    if (key === 'accounts' && !errors.name) {
+      const dup = state.accounts.some((a) => a.id !== id && a.name.toLowerCase() === values.name.toLowerCase());
+      if (dup) errors.name = 'An account with this name already exists';
+    }
+    form.querySelectorAll('[data-error]').forEach((div) => {
+      const k = div.dataset.error;
+      div.textContent = errors[k] || '';
+      const input = form.querySelector(`[name="${k}"]`);
+      if (input) input.classList.toggle('invalid', !!errors[k]);
+    });
+    if (Object.keys(errors).length) {
+      const firstBad = form.querySelector('.invalid');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+    const row = id ? findRow(key, id) : null;
+    if (row) Object.assign(row, values);
+    else state[key].push(Object.assign({ id: newId(ent.prefix) }, values));
+    save();
+    closeModal();
+    render();
+  }
+
+  // ---------- actions ----------
+  function deleteRecord(key, id) {
+    const row = findRow(key, id);
+    if (!row) return;
+    let extra = '';
+    if (key === 'accounts') {
+      const c = state.contacts.filter((x) => x.accountId === id).length;
+      const o = state.opportunities.filter((x) => x.accountId === id).length;
+      if (c || o) extra = `\n\nThis also deletes ${c} contact(s) and ${o} opportunit${o === 1 ? 'y' : 'ies'}.`;
+    }
+    if (!confirm(`Delete ${ENTITIES[key].label.toLowerCase()} "${recordLabel(key, row)}"?${extra}`)) return;
+    if (key === 'accounts') {
+      state.contacts = state.contacts.filter((x) => x.accountId !== id);
+      state.opportunities = state.opportunities.filter((x) => x.accountId !== id);
+      state.tasks.forEach((t) => { if (t.accountId === id) t.accountId = null; });
+    }
+    state[key] = state[key].filter((r) => r.id !== id);
+    save();
+    render();
+  }
+
+  function convertLead(id) {
+    const lead = findRow('leads', id);
+    if (!lead || lead.status === 'Converted') return;
+    const company = (lead.company || '').trim();
+    let account = company ? state.accounts.find((a) => a.name.toLowerCase() === company.toLowerCase()) : null;
+    if (company && !account) {
+      account = { id: newId('acc'), name: company, industry: '', city: '', employees: null };
+      state.accounts.push(account);
+    }
+    state.contacts.push({
+      id: newId('con'), accountId: account ? account.id : null,
+      firstName: lead.firstName, lastName: lead.lastName, email: lead.email || '', title: ''
+    });
+    lead.status = 'Converted';
+    save();
+    render();
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    const route = location.hash.replace(/^#\/?/, '') || 'dashboard';
+    const key = ROUTES.includes(route) ? route : 'dashboard';
+    document.querySelectorAll('#nav a').forEach((a) => {
+      const on = a.dataset.route === key;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const main = $('#main');
+    if (key === 'dashboard') {
+      main.innerHTML = renderDashboard();
+    } else {
+      main.innerHTML = renderEntityPage(key);
+      renderList(key);
+    }
+    document.title = (key === 'dashboard' ? 'Dashboard' : ENTITIES[key].plural) + ' · Pelican CRM';
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    const key = el.dataset.entity;
+    const id = el.dataset.id;
+    if (action === 'new') openForm(key);
+    else if (action === 'edit') openForm(key, id);
+    else if (action === 'delete') deleteRecord(key, id);
+    else if (action === 'convert') convertLead(id);
+    else if (action === 'close-modal') closeModal();
+    else if (action === 'reset') {
+      if (confirm('Replace all data with the sample data set?')) {
+        state = seedData();
+        save();
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    const action = el.dataset.action;
+    if (action !== 'toggle' && action !== 'inline') return;
+    const row = findRow(el.dataset.entity, el.dataset.id);
+    if (!row) return;
+    row[el.dataset.field] = action === 'toggle' ? el.checked : el.value;
+    save();
+    render();
+  });
+
+  document.addEventListener('input', (e) => {
+    const key = e.target.dataset.search;
+    if (!key) return;
+    ui.query[key] = e.target.value;
+    renderList(key);
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'rec-form') return;
+    e.preventDefault();
+    submitForm(e.target);
+  });
+
+  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+  window.addEventListener('hashchange', render);
+
+  render();
+})();
+</script>
+</body>
+</html>

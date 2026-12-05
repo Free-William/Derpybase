@@ -1,0 +1,13 @@
+key,value
+title,Northgate Service Desk
+subtitle,IT service management for Meridian Freight Co-op (invented company)
+entity_name,Meridian Freight Co-op
+accent,#2457a6
+today,2026-12-04T09:00
+sla_p1,4
+sla_p2,8
+sla_p3,24
+sla_p4,72
+autoclose_days,3
+manager_limit,1000
+auto_approve,100

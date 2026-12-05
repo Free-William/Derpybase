@@ -22,7 +22,7 @@ page=page.replace('<script>/*CYTOSCAPE*/</script>','<script>'+open(os.path.join(
 # files in feel/ go into the page as window.FEEL_ROWS, and each look's variables become one CSS block.
 import csv
 def _rows(n): return list(csv.DictReader(open(os.path.join('feel', n + '.csv'), newline='', encoding='utf-8')))
-feel_rows = {n: _rows(n) for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks')}
+feel_rows = {n: _rows(n) for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues')}
 _looks = {}
 for r in feel_rows['looks']: _looks.setdefault(r['look'], []).append('--%s:%s' % (r['var'], r['value']))
 look_css = '\n'.join('[data-feel-look="%s"]{%s}' % (k, ';'.join(v)) for k, v in _looks.items())

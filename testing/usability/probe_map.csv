@@ -1,0 +1,19 @@
+row,probe,how
+N01,P24-undo-keyboard,"double-click a field onto the board, then Ctrl+Z puts the board back"
+N02,P26-change-chart-type,one click on a chart in the gallery redraws the view
+N03,P9-rename-f2,"focus a field, F2, type, Enter: the tree shows the new name"
+N04,P10-hide-field,"right-click a field > Hide: the row hides and the panel counts it"
+N05,P11-new-calc-from-field,right-click a field > New calculation: the formula editor opens with [Field]
+S02,P12-switch-layer,"choose another layer: the tree shows other fields"
+F01,P18-keep-only-from-mark,right-click a mark > Keep only: a filter pill lands on the filters zone
+F02,P20-filter-control,right-click a piece > Show a filter control: a control appears on the view
+F04,P19-aggregation,right-click a measure piece > Average: the piece shows its aggregation
+F05,P13-swap,"one press swaps the board, a second puts it back"
+F08,P14-tooltip-editor,one press opens the tooltip editor dialog
+F13,P21-group-values,right-click a field > Group values: the group editor opens
+W08,P22-move-to-folder,right-click a field > Move to a folder: the folder editor opens
+C04,P25-double-click-adds,double-click a field: it lands on the board
+D01,P15-new-sheet,one press adds a sheet tab
+D02,P16-duplicate-sheet,right-click a tab > Duplicate: one more tab
+D03,P27-tile-cross-filter,click a mark in a dashboard tile: the dashboard takes it as its focus
+E01,P17-save-ctrl-s,"Ctrl+S saves, and a reload brings the board back"

@@ -1,0 +1,40 @@
+Bastion GRC (built on the Ledgerline Close BLEND template): what changed where.
+Build: python3 build.py -> out/app.html.  Test: node test.js (rebuilds first).
+
+ENGINE (engine/)
+- derpybase_mini.py: unchanged.
+- rowapp.py (all changes marked "GRC"):
+  1. source_kind(): a source names what it is, "person:<id>", "import:<name>" or "automation:<name>"; anything
+     else counts as an import.
+  2. cross_source_conflicts(): the kernel only holds disagreements inside one batch. Now a row from an import or
+     automation whose value differs from a non-blank current value recorded by a different source is held as
+     HOLD-CONFLICT for a person. A person's own edit replaces (it is a decision); a source updating its own value
+     replaces; filling a blank is not a disagreement. Conflicted rows are left out of the after state, and the rest
+     of that source's change to the record waits with them (existing one-unit rule).
+  3. transition_gate() returns (row, reason, code) so holds keep their real code (HOLD-CONFLICT or HOLD-TRANSITION).
+  4. expression function changed_after(attr): how many of the record's stored fields were learned after the
+     current value of attr (used for "changed after sign-off").
+  5. build() exports each hold with an id ("h<n>"), its source and origin.
+- expr.js: changed_after(attr), same meaning as in Python (parity checked by test.js).
+- rowcore.js:
+  1. same cross-source conflict check in the page gate (gate(rows, me, source)); plus a stale-edit check: a row may
+     carry `base` (the value the person saw); if the stored value has changed since, the edit is held HOLD-CONFLICT.
+  2. holds get stable ids; page holds carry source and origin.
+  3. resolve(holdId, {choice: accept|reject, value, me}): a person settles a hold and the rows waiting with it.
+     accept re-submits the held (or corrected) value through the gate as that person, with `via` naming the
+     original source and hold time; reject keeps the stored value. Nothing is marked resolved unless the
+     re-submission passes the gate whole. Resolutions persist in the same localStorage log and replay on load.
+  4. signoff(id, t): pack-agnostic sign-off view. app.csv names signoff_attr and signoff_states; for a signed-off
+     record it lists every field learned after the sign-off moment with the signed value (from stateAt(sign-off
+     time)) beside the current one. Works at any as-of time.
+  5. store rows written by the page may carry `via`; times() includes resolution times.
+
+PACK (pack/): app.csv (title, scoring bands, appetite, sign-off states, which person field each sign-off stamps,
+  editable fields and list columns per kind), dictionary.csv (38 attributes; scores are coded 1-5 so 7 is held),
+  rules.csv (61 rows: 5 starts, 23 paths, 33 guards: segregation of duties, role limits, evidence required,
+  failed tests need issues, residual <= inherent, no reliance on ineffective controls), computed.csv (scores,
+  ratings, appetite, control effectiveness from tests, overdue, changed-after-sign-off), views.csv (saved filters),
+  make_sample.py + rows.csv (invented data; 34 build-time holds, including planted conflicts and bad codes).
+
+APP CODE (app/): page.html (layout + CSS), app.js (screens). Code-only logic: which buttons to draw (read from
+  rules.csv paths), id allocation for new records, the CSV parser on the import screen, heat-map layout.

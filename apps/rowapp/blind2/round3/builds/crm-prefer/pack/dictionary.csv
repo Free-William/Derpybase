@@ -1,0 +1,24 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of record this is,code,,account|contact|lead|opp|activity|person,,admin
+name,Display name,text,,,,admin
+industry,Industry of the account,code,,Software|Manufacturing|Retail|Healthcare|Financial services|Logistics,not set yet,sales ops
+type,Account type,code,,Customer|Prospect|Partner,,sales ops
+region,Sales region,code,,North America|EMEA|APAC,,sales ops
+annual_revenue,Annual revenue of the account,decimal,USD,,unknown,sales ops
+employees,Employee count,integer,,,unknown,sales ops
+website,Company website,text,,,no website,sales ops
+title,Job title,text,,,,sales ops
+email,Work email,text,,,no email,sales ops
+phone,Phone number,text,,,no phone,sales ops
+lead_source,Where the lead came from,code,,Web|Referral|Trade show|Outbound|Partner,unknown source,sales ops
+status,Where a record stands in its pipeline or workflow,code,,New|Working|Qualified|Converted|Disqualified|Prospecting|Qualification|Needs analysis|Proposal|Negotiation|Closed won|Closed lost|Planned|Done,,sales ops
+amount,Opportunity value in USD,decimal,USD,,,rep
+close_date,Expected close date,date,,,no close date,rep
+owner,Person who owns the record (a person entity id),text,,,unassigned,admin
+approver,Sales manager who approved a large deal (a person entity id),text,,,no approver yet,admin
+loss_reason,Why a deal was lost,text,,,not lost,rep
+next_step,Next step agreed with the customer,text,,,no next step,rep
+subject,What the activity is about,text,,,,rep
+activity_type,Kind of activity,code,,Call|Meeting|Email|Demo|Task,,rep
+activity_date,Date the activity happens or happened,date,,,no date,rep
+role,Person's role,code,,Sales rep|Account executive|Sales manager|Sales ops,,admin

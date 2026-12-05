@@ -1,0 +1,108 @@
+pack written: 1773 rows
+out/app.html: 1739 store rows, 34 holds, 13 batches, 482 KB
+Dashboard and navigation
+  ok   page title is set
+  ok   app name comes from app.csv
+  ok   open-incident KPI matches the computed rows (15)
+  ok   P1/P2 (4), breached (6) and unassigned (5) KPIs match
+  ok   open-incident trend chart is drawn
+  ok   view incidents renders
+  ok   view requests renders
+  ok   view changes renders
+  ok   view problems renders
+  ok   view kb renders
+  ok   view cmdb renders
+  ok   view holds renders
+  ok   view audit renders
+  ok   view rules renders
+  ok   view dashboard renders
+  ok   browser and Python agree on all 614 computed values
+  ok   build-time holds (34 planted bad changes and their waiting rows) are listed: 34
+  ok   held changes show the rule message
+  ok   held changes can be filtered
+Lists, saved views, search, sort
+  ok   all 26 incidents listed
+  ok   saved view "P1 and P2 open" (a views.csv filter) shows 4
+  ok   saved view "SLA breached" shows 6
+  ok   saved view "Unassigned" shows 5
+  ok   search "printer" narrows to 2 incidents
+  ok   sorting by priority puts P1 first
+  ok   second click reverses the sort
+  ok   all 12 requests listed
+  ok   all 8 changes listed
+  ok   all 4 problems listed
+  ok   all 16 configuration items listed
+  ok   Tier 1 view shows 7 items
+Incident workflow and the gate
+  ok   impact 3 + urgency 3 computes P4
+  ok   starting work with no assignee is held with the rule message
+  ok   the held change did not reach the store
+  ok   "Assign to me" assigns the acting agent
+  ok   with an assignee it moves to In progress
+  ok   resolving without a code and notes is held
+  ok   resolution fields plus status commit as one unit
+  ok   SLA turns to Met once resolved in time
+  ok   an employee cannot close a ticket
+  ok   a network resolver cannot close an incident (service desk rule)
+  ok   service desk agent closes it and is stamped as closer
+  ok   closed ticket offers no field editing
+  ok   history keeps replaced values, struck through
+  ok   stored value carries source, origin, approval and learned time
+P1 rule, priority, reassignment
+  ok   INC0010412 is P1
+  ok   a P1 cannot be resolved without a problem record
+  ok   linking a problem in the same change lets it resolve
+  ok   raising urgency re-computes priority (3+1 is P3)
+  ok   assignee outside the group is held
+  ok   assignee inside the group is accepted
+  ok   the gate refuses an employee as assignee (API check)
+Hold and reopen
+  ok   INC0010409 starts on hold (sample data)
+  ok   SLA is paused while on hold
+  ok   hold released
+  ok   holding without a reason is held
+  ok   INC0010405 is closed
+  ok   no workflow buttons are offered on a closed incident
+Requests: approval
+  ok   REQ0020104 awaits approval
+  ok   a resolver cannot approve a request
+  ok   the manager approves and is stamped
+  ok   a request that needs approval cannot start work first
+  ok   it goes to approval instead
+Changes: risk and approval rules
+  ok   a manager cannot schedule a Tier 1 change
+  ok   the change manager schedules it
+  ok   implementing without an implementer is held
+  ok   CHG0030106 is still a draft
+  ok   a draft with no plan or window cannot go to approval
+  ok   a window that ends before it starts is held
+  ok   with plan, back-out plan and window it goes to approval
+Problems and configuration items
+  ok   a known error needs a root cause and workaround
+  ok   with both it becomes a known error
+  ok   linked incidents are listed on the problem
+  ok   the CI counts its open tickets (sum_in)
+  ok   a CI with open tickets cannot be retired
+  ok   but it can go to maintenance
+Create, comment
+  ok   creating without a description is refused by the form
+  ok   new incident INC0010427 is created as New and computes P3
+  ok   its CI link and unassigned flag come from the rows
+  ok   a work note is saved as rows and shown
+  ok   a new request REQ0020113 is created
+  ok   incident count after the session (14 open: 15, +1 new, -2 resolved or closed)
+Time travel and persistence
+  ok   moving the clock back shows the as-of banner
+  ok   at an earlier recorded time only 7 incidents existed
+  ok   changes are disabled while viewing the past
+  ok   a ticket raised later does not exist yet at that time
+  ok   back to Live shows everything again
+  ok   page changes persist across a reload (replayed through the gate)
+  ok   held changes still listed after reload
+  ok   audit trail lists every stored value for a record
+  ok   rules screen shows the rows that drive the app
+  ok   dark mode toggles
+  ok   no console or page errors
+
+93 passed, 0 failed
+exit 0

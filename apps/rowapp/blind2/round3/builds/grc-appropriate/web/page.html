@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bastion GRC</title>
+<style>
+:root{--bg:#f4f5f8;--panel:#fff;--ink:#1b1f2a;--soft:#5f6677;--rule:#dfe2ea;--chip:#eef0f5;--acc:#3a4fa0;--acc2:#e9ecf8;
+--red:#b3261e;--redbg:#fbeceb;--amber:#8a5a00;--amberbg:#fdf2dc;--green:#1d7a46;--greenbg:#e4f4ea;--blue:#285e9e;--bluebg:#e8f0fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand{display:flex;gap:10px;align-items:center}.brand small{display:block;color:var(--soft);font-size:12px}
+.sp{flex:1}.top label{font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center}
+select,input,textarea{padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
+.banner{display:none;background:var(--amberbg);color:var(--amber);padding:8px 18px;border-bottom:1px solid var(--rule)}.banner.on{display:block}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 54px)}
+nav{background:var(--panel);border-right:1px solid var(--rule);padding:12px 10px}
+nav button{display:flex;width:100%;justify-content:space-between;padding:9px 10px;border:0;background:none;border-radius:7px;cursor:pointer;text-align:left;margin-bottom:2px}
+nav button:hover{background:var(--chip)}nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+nav .cnt{font-size:11px;background:var(--chip);border-radius:9px;padding:1px 7px;color:var(--soft)}nav .cnt.bad{background:var(--redbg);color:var(--red)}
+main{padding:20px 24px;max-width:1400px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.lede{color:var(--soft);margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}.kpi b{font-size:24px;display:block}.kpi span{color:var(--soft);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.card h2{margin-top:0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+td:first-child{white-space:nowrap}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;color:var(--soft);font-weight:600;background:var(--chip);cursor:pointer;white-space:nowrap}
+tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover{background:var(--acc2)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--chip);white-space:nowrap}
+.pill.red{background:var(--redbg);color:var(--red)}.pill.amber{background:var(--amberbg);color:var(--amber)}.pill.green{background:var(--greenbg);color:var(--green)}.pill.blue{background:var(--bluebg);color:var(--blue)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tabs button,.btn{border:1px solid var(--rule);background:var(--panel);padding:6px 12px;border-radius:7px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.warn{color:var(--red)}
+.heat{display:grid;grid-template-columns:28px repeat(5,1fr);gap:4px;max-width:420px}
+.heat div{aspect-ratio:1.4;display:grid;place-items:center;border-radius:6px;font-weight:600}
+.heat .ax{background:none;color:var(--soft);font-size:12px;font-weight:400;aspect-ratio:auto}
+.heat button{aspect-ratio:1.4;border:0;border-radius:6px;font-weight:700;cursor:pointer;font-size:15px}
+.hbar{display:flex;align-items:center;gap:8px;margin:5px 0}.hbar span:first-child{width:110px;font-size:13px}
+.hbar .track{flex:1;height:14px;background:var(--chip);border-radius:7px;overflow:hidden;display:flex}.hbar .track i{display:block;height:100%}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,96vw);background:var(--panel);border-left:1px solid var(--rule);box-shadow:-8px 0 24px rgba(0,0,0,.08);transform:translateX(105%);transition:transform .15s;z-index:9;overflow:auto;padding:18px 22px}
+#drawer.open{transform:none}
+.dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:13px}.dl dt{color:var(--soft)}.dl dd{margin:0}
+.prop{background:var(--amberbg);color:var(--amber);font-size:11px;padding:0 6px;border-radius:8px;margin-left:6px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0;align-items:end}
+.form label{display:flex;flex-direction:column;font-size:12px;color:var(--soft);gap:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#verdict{margin:8px 0;padding:8px 10px;border-radius:7px;display:none}#verdict.on{display:block}
+#verdict.ok{background:var(--greenbg);color:var(--green)}#verdict.bad{background:var(--redbg);color:var(--red)}
+.hist{font-size:12px}.hist .old td{color:var(--soft);text-decoration:line-through}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20;max-width:80vw}
+.toast.bad{background:var(--red)}
+.muted{color:var(--soft)}.small{font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="brand"><div class="logo">B</div><div><b id="title"></b><small id="subtitle"></small></div></div>
+ <div class="sp"></div>
+ <label>Acting as <select id="me"></select></label>
+ <label>As of <select id="asof"></select></label>
+ <button class="btn" id="reset" title="Forget changes made in this browser">Reset demo</button>
+</div>
+<div class="banner" id="banner"></div>
+<div class="layout">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<aside id="drawer"></aside>
+<div class="toast" id="toast"></div>
+<script>
+/*EXPR*/
+/*ROWCORE*/
+const DATA=/*DATA*/null;
+/*APP*/
+</script>
+</body>
+</html>

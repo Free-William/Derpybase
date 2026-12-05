@@ -1,0 +1,311 @@
+{
+  "top10": [
+    {
+      "rank": 1,
+      "requirement": "Single governed metric definitions across Tableau and Power BI",
+      "segment": "Mid-market/enterprise BI centres of excellence running both tools",
+      "value_note": "Displaces AtScale (six figures), Looker (~$150k/yr avg), dbt Semantic Layer (~$100/dev/mo + metric fees), Cube Premium ($10k commit); writes native files, no runtime middle tier",
+      "capabilities": [
+        "WP2 measure semantics and planner",
+        "WP8 export + compatibility receipt (opened in Power BI Desktop 2.160, Tableau 2026.2/2026.3)",
+        "WP10 #1 and #5 metadata-on-your-database",
+        "repo modules/bi-blend/",
+        "STATUS.md rows 25-26"
+      ],
+      "verdict": "close",
+      "gap_note": "Power BI modules validated only against TOM, not opened in Desktop; no Fabric/service publish; no shared dimensions across two facts or multi-column keys. ~2-4 weeks.",
+      "sources": [
+        "https://colrows.com/blogs/semantic-layer-pricing-comparison/",
+        "https://www.tableau.com/pricing/cloud",
+        "https://theregister.com/2025/04/02/microsoft_power_bi_hikes/"
+      ]
+    },
+    {
+      "rank": 2,
+      "requirement": "Audit and improve existing Tableau data sources; lint misleading workbook calculations",
+      "segment": "Tableau shops facing on-prem price rises of 9-33%; Tableau consultancies",
+      "value_note": "Free first-day win with no tool change; services wedge (in-place .tds improvement with review.md and receipts) against Tableau Creator $75 / Explorer $42 / Viewer $15 seats",
+      "capabilities": [
+        "WP10 #2 improve (34 tests, 36/36 mutations, opened in Desktop 2026.2 to the cent)",
+        "WP10 #3 lint (4 rules with must-not-flag twins)",
+        "repo modules/bi-improve/"
+      ],
+      "verdict": "can_do",
+      "gap_note": "Lint is a first pass, never run on real customer workbooks; run it on a few anonymised real files.",
+      "sources": [
+        "https://www.ciodive.com/news/salesforces-on-prem-clients-face-cloud-migration-pressure-gartner/692130/",
+        "https://www.tableau.com/pricing/cloud"
+      ]
+    },
+    {
+      "rank": 3,
+      "requirement": "BI migration Tableau to Power BI (semantic model and calculation validation)",
+      "segment": "Organisations consolidating on Microsoft 365/Fabric",
+      "value_note": "Power BI Pro $14 vs Tableau Creator $75; many paid SI migration offers on the Microsoft marketplace show demand; validating calculations is the costly step",
+      "capabilities": [
+        "WP8 import X-ray of .tds/.twb/.bim/.tmdl",
+        "WP8 'See what survives' panel",
+        "WP8 check sheets per expected value",
+        "WP10 #6 improve-TMDL round trip"
+      ],
+      "verdict": "close",
+      "gap_note": "Semantic model and validation only; no .twb to PBIR report/dashboard conversion (~8-12 weeks); Power BI modules not opened in Desktop.",
+      "sources": [
+        "https://theregister.com/2025/04/02/microsoft_power_bi_hikes/",
+        "https://www.tableau.com/pricing/cloud",
+        "https://marketplace.microsoft.com/en-us/product/winwire-1937601.tableau-to-power-bi-migration-services-4-week-poc",
+        "https://marketplace.microsoft.com/da-dk/product/maqsoftware.tableaupbibasicmigration"
+      ]
+    },
+    {
+      "rank": 4,
+      "requirement": "Lineage and provenance for every reported number",
+      "segment": "Data governance / CDO office; regulated reporting (insurance, health plans, statistics)",
+      "value_note": "Catalogue/lineage incumbents cost ~$50k (Atlan median) to ~$197k (Collibra median) per year; here provenance is per row and per number, with receipts on every tile and export",
+      "capabilities": [
+        "WP1 row fields (source, origin, approval, two clocks, supersession)",
+        "WP7 lineage trace file digest to consuming view",
+        "Spec section 4.2 receipts",
+        "WP3 field pages"
+      ],
+      "verdict": "can_do",
+      "gap_note": "Only for data passing through the System; no dbt manifest reading or OpenLineage emitter for an existing estate (~3-5 weeks).",
+      "sources": [
+        "https://www.costbench.com/compare/atlan-vs-collibra/"
+      ]
+    },
+    {
+      "rank": 5,
+      "requirement": "AI-agent-ready governed data (no invented metrics, no wrong joins)",
+      "segment": "Data platform teams piloting LLM analytics",
+      "value_note": "GROUND study: any-hallucination 0.79 for direct LLM, 0.40 with semantics alone, 0.00 with enforced policy + validate-retry; Cube/Atlan/Strategy now sell MCP access to governed metrics",
+      "capabilities": [
+        "WP2 output gate refuses ambiguous joins, fan-out, chasm traps; excludes immature periods; caveats",
+        "WP3 deterministic request box with step log",
+        "WP16 handover kit",
+        "WP19 benchmark harness"
+      ],
+      "verdict": "close",
+      "gap_note": "No MCP/HTTP tool server over the output gate (~2-4 weeks); without access control (semantics alone leak rows per GROUND) it cannot touch sensitive data.",
+      "sources": [
+        "https://arxiv.org/pdf/2608.26157",
+        "https://cube.dev/articles/semantic-layer-for-ai-agents-2026"
+      ]
+    },
+    {
+      "rank": 6,
+      "requirement": "Data-quality hold queue with human approval",
+      "segment": "Data operations and stewardship (claims, finance, master data)",
+      "value_note": "Commissioned Monte Carlo TEI: 80-90% faster issue resolution, ~$1.25M PV avoided downtime; this product holds values and releases them only by scoped decision, rather than just alerting",
+      "capabilities": [
+        "WP1 holds released only by covering decision in same unit",
+        "WP2 build-time holds",
+        "WP7 Curate tab with in-browser gate (9/9 agreement with kernel)",
+        "Spec section 4.1 honest results"
+      ],
+      "verdict": "can_do",
+      "gap_note": "Single steward only; no authenticated approvers, signed decisions, assignment or notifications. Kills SOX-style sign-off. ~6-10 weeks for basic auth/roles/signing.",
+      "sources": [
+        "https://tei.forrester.com/go/montecarlo/dataaiobservabilityplatform"
+      ]
+    },
+    {
+      "rank": 7,
+      "requirement": "Show what we believed and reported at the time (bitemporal as-of / restatement)",
+      "segment": "Insurance reserving and actuarial, finance restatement, public statistics revisions",
+      "value_note": "A rare native two-clock model answers the auditor's question 'what did you know when you reported X'; no dollar benchmark gathered",
+      "capabilities": [
+        "WP1 believed(T,D)",
+        "WP3 belief-over-time view and prior-cutoff ghost",
+        "WP7 two-clock bars, runout triangle, three-cutoff self-check",
+        "WP12 as-of clock with replay"
+      ],
+      "verdict": "can_do",
+      "gap_note": "Recorded time is caller-supplied and unsigned, so not tamper-evident.",
+      "sources": []
+    },
+    {
+      "rank": 8,
+      "requirement": "Prior-authorization and claims analytics (CMS-0057-F metrics, PMPM, eligibility)",
+      "segment": "Small MA plans, Medicaid MCOs, QHP issuers, state employee health plans, TPAs",
+      "value_note": "CMS-0057-F: annual public prior-auth metrics (first due 2026-03-31) and Prior Authorization APIs by 2027-01-01; state RFPs (e.g. Delaware HDW, ~130k lives, contract from 2026-07-01) score feed QA and dashboards",
+      "capabilities": [
+        "Spec section 2 synthetic claims scenario",
+        "WP2 PMPM by payer, member-month, chasm-trap refusal",
+        "WP12 prior-authorisation app",
+        "WP4 flows and patient journeys",
+        "WP3 k=11 suppression"
+      ],
+      "verdict": "close",
+      "gap_note": "Reference or demo kit only. No X12 837/835 or FHIR intake (~4-6 weeks), no PHI/access controls, suppression is presentation-only: dies at HIPAA security review.",
+      "sources": [
+        "https://www.cms.gov/newsroom/fact-sheets/cms-interoperability-prior-authorization-final-rule-cms-0057-f",
+        "https://dhr.delaware.gov/benefits/sebc/documents/2025/0729-health-data-warehouse-rfp.pdf"
+      ]
+    },
+    {
+      "rank": 9,
+      "requirement": "Semantic model on an open standard (Apache Ossie / Open Semantic Interchange)",
+      "segment": "Enterprises following Snowflake/Salesforce/dbt's OSI initiative",
+      "value_note": "Distribution lever: being an Ossie converter and reference implementation puts a free tool in front of every adopter",
+      "capabilities": [
+        "WP1 dictionary rows (meaning, type, unit, grain, owner)",
+        "WP2 measure semantics map to Ossie metrics/relationships"
+      ],
+      "verdict": "gap",
+      "gap_note": "No Ossie import or export; converter ~2-4 weeks.",
+      "sources": [
+        "https://ossie.apache.org/",
+        "https://thenewstack.io/snowflake-salesforce-launch-new-standard-to-unify-data-for-ai/"
+      ]
+    },
+    {
+      "rank": 10,
+      "requirement": "Offline / air-gapped analytics",
+      "segment": "Defence and intelligence units, field research, labs, journalists, NGOs",
+      "value_note": "Single self-contained HTML with no network calls, localhost home app with token, one-command VM appliance; hyperscalers' air-gapped IL6 offerings show the demand",
+      "capabilities": [
+        "WP3 self-contained workbench",
+        "Spec section 4.7 offline posture",
+        "WP17 installers (CI on macOS, Ubuntu, Windows)",
+        "WP15 personal appliance"
+      ],
+      "verdict": "can_do",
+      "gap_note": "Not accreditable: unsigned launchers, no SBOM/STIG/FIPS, curl|sh installs, no access control. ~3-6 weeks for signing, SBOM and offline bundle; accreditation is separate.",
+      "sources": [
+        "https://cloud.google.com/blog/topics/public-sector/google-distributed-cloud-gdc-gdc-air-gapped-appliance-achieve-dod-impact-level-6-il6-authorization"
+      ]
+    }
+  ],
+  "partnerships": [
+    {
+      "name": "Apache Ossie (incubating; formerly Open Semantic Interchange)",
+      "why": "Contribute an Ossie <-> dictionary-rows converter and propose honest-result conventions; become the free reference that writes Ossie models into native Tableau/Power BI files with receipts",
+      "ask": "Converter listing in apache/ossie-converters; working-group participation",
+      "sources": [
+        "https://ossie.apache.org/",
+        "https://thenewstack.io/snowflake-salesforce-launch-new-standard-to-unify-data-for-ai/"
+      ]
+    },
+    {
+      "name": "A Microsoft-marketplace Tableau-to-Power BI migration SI (e.g. MAQ Software, WinWire, Pomerol, KPI Partners)",
+      "why": "The System gives them a free calculation-validation and 'what survives' layer; they bring real customer workbooks, closing the real-world-proof gap through paid services",
+      "ask": "Joint pilot on 2-3 anonymised customer migrations",
+      "sources": [
+        "https://marketplace.microsoft.com/en-us/product/winwire-1937601.tableau-to-power-bi-migration-services-4-week-poc",
+        "https://marketplace.microsoft.com/da-dk/product/maqsoftware.tableaupbibasicmigration"
+      ]
+    },
+    {
+      "name": "dltHub (dlt)",
+      "why": "dlt is already wrapped under the licence policy (WP11); a joint 'governed landing' recipe (dlt -> gate with holds -> Postgres with column comments -> BI files) adds a governance story for dlt and brings its users to the System",
+      "ask": "Co-authored recipe and docs listing",
+      "sources": [
+        "spec WP11; /home/user/derpybase/modules/data-io/"
+      ]
+    }
+  ],
+  "demos": [
+    {
+      "name": "One number, two tools, one receipt",
+      "what": "Governed PMPM (ratio of sums) and a held-count metric defined once; exported to Tableau and Power BI live on Postgres with matching check sheets, a compatibility receipt and an Ossie YAML export",
+      "proves": [
+        "R1",
+        "R5",
+        "R11"
+      ],
+      "prerequisites": [
+        "Desktop run of Power BI modules",
+        "Tableau Sankey re-run (WP8)",
+        "Ossie converter"
+      ]
+    },
+    {
+      "name": "The governed agent refuses",
+      "what": "MCP server over the WP2 output gate vs plain text-to-SQL on the reference scenario (chasm trap: member-months by claim specialty; immature months); scored by the WP19 harness against the sealed key, hash-committed and published",
+      "proves": [
+        "R6",
+        "R15"
+      ],
+      "prerequisites": [
+        "MCP server (~2-4 weeks)",
+        "Benchmark runs across model families"
+      ]
+    },
+    {
+      "name": "CMS-0057-F prior-auth metrics kit (synthetic)",
+      "what": "WP12 prior-auth app plus a metrics page with approval/denial rates, decision-time percentiles, per-number lineage, an as-of view of what was posted on 2026-03-31 vs today, and build-time small-cell suppression so only aggregates ship",
+      "proves": [
+        "R7",
+        "R8",
+        "R3",
+        "R12"
+      ],
+      "prerequisites": [
+        "Build-time suppressed-aggregate emitter",
+        "Clear synthetic labelling"
+      ]
+    }
+  ],
+  "blocking_gaps": [
+    {
+      "rank": 1,
+      "gap": "No identity, access control or multi-user model (auth, roles, row-level security, signed/scoped decisions, concurrency)",
+      "blocks": [
+        "DQ approval at team scale",
+        "agents over sensitive data",
+        "healthcare production",
+        "public suppression",
+        "team apps",
+        "finance close",
+        "government ATO"
+      ],
+      "effort": "8-12 weeks for a basic reviewed model; production much longer"
+    },
+    {
+      "rank": 2,
+      "gap": "No real-world proof: invented data only, no real users, plugins only in mocks, Power BI modules not opened in Desktop, no benchmark results, review mostly within one model family",
+      "blocks": [
+        "every enterprise evaluation"
+      ],
+      "effort": "4-8 weeks with 2-3 design partners; ongoing"
+    },
+    {
+      "rank": 3,
+      "gap": "Scale and warehouse reach: validated at ~22k rows in browser, no query pushdown, Snowflake untested, SQL Server/Databricks/BigQuery absent",
+      "blocks": [
+        "enterprise semantic layer",
+        "lineage and migration at scale"
+      ],
+      "effort": "6-10 weeks"
+    },
+    {
+      "rank": 4,
+      "gap": "No interop with incumbent semantic definitions: dbt manifest/MetricFlow, LookML, Ossie import; Power BI service/Fabric publish; .twb to PBIR report conversion",
+      "blocks": [
+        "cross-BI metrics",
+        "lineage over existing estates",
+        "migration",
+        "open-standard buyers"
+      ],
+      "effort": "2-4 weeks each for Ossie/dbt import; 8-12 weeks for report conversion"
+    },
+    {
+      "rank": 5,
+      "gap": "No server/API surface (MCP/HTTP) and no procurement hardening (unsigned launchers, no SBOM, curl|sh, no external security review)",
+      "blocks": [
+        "AI agents",
+        "air-gapped/government",
+        "enterprise security review"
+      ],
+      "effort": "2-4 weeks MCP; 3-6 weeks signing/SBOM/review"
+    }
+  ],
+  "programs": [
+    {
+      "name": "NSF PESOSE (NSF 26-506)",
+      "note": "Track 1 up to $300k/1yr; Tracks 2-3 up to $1.5M/2yr; ~$40M total; next deadline 2027-03-02; needs an eligible US organisation, not an individual",
+      "source": "https://www.nsf.gov/funding/opportunities/pesose-pathways-enable-secure-open-source-ecosystems/nsf26-506/solicitation"
+    }
+  ]
+}

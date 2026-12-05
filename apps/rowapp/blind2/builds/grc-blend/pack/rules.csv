@@ -1,0 +1,62 @@
+attr,from,to,requires,message,mode
+status,(new),Identified,kind == 'risk',a new risk starts as Identified,
+status,(new),Design,kind == 'control',a new control starts in Design,
+status,(new),Planned,kind == 'test',a new test starts as Planned,
+status,(new),Open,kind == 'issue',a new issue starts Open,
+status,(new),Drafting,kind == 'policy',a new policy starts in Drafting,
+status,Identified,Assessed,kind == 'risk',,
+status,Identified,Assessed,owner != '',assign a risk owner first,guard
+status,Identified,Assessed,likelihood != '' and impact != '',rate likelihood and impact first,guard
+status,Assessed,Treatment planned,kind == 'risk',,
+status,Assessed,Treatment planned,treatment == 'Mitigate' or treatment == 'Transfer' or treatment == 'Avoid',choose Mitigate; Transfer or Avoid as the treatment,guard
+status,Assessed,Treatment planned,controls > 0,link at least one mitigating control first,guard
+status,Assessed,Accepted,kind == 'risk',,
+status,Assessed,Accepted,treatment == 'Accept',set the treatment to Accept first,guard
+status,Assessed,Accepted,acceptance_rationale != '',a risk acceptance needs a written rationale,guard
+status,Assessed,Accepted,approver != '' and approver != owner,the risk owner can't accept their own risk,guard
+status,Assessed,Accepted,"get(approver, 'role') == 'CRO' or (inherent < param('high') and get(approver, 'role') == 'Compliance officer')",a high inherent risk can only be accepted by the CRO,guard
+status,Treatment planned,Monitored,kind == 'risk',,
+status,Treatment planned,Monitored,residual != '',rate the residual likelihood and impact first,guard
+status,Treatment planned,Monitored,residual <= inherent,residual risk can't be higher than inherent risk,guard
+status,Treatment planned,Monitored,controls_ineffective == 0,a mitigating control failed testing; fix it before relying on it,guard
+status,Treatment planned,Assessed,kind == 'risk',,
+status,Accepted,Assessed,kind == 'risk',,
+status,Monitored,Assessed,kind == 'risk',,
+status,Monitored,Closed,kind == 'risk',,
+status,Closed,Identified,kind == 'risk',,
+status,Design,Operating,kind == 'control',,
+status,Design,Operating,owner != '' and description != '',a control needs an owner and a description before it operates,guard
+status,Operating,Design,kind == 'control',,
+status,Operating,Retired,kind == 'control',,
+status,Design,Retired,kind == 'control',,
+status,*,Retired,retire_reason != '',give a reason for retiring the control,guard
+status,Planned,Fieldwork,kind == 'test',,
+status,Planned,Fieldwork,tester != '',assign a tester first,guard
+status,Planned,Fieldwork,tester != control_owner,the tester can't be the control owner (independence),guard
+status,Fieldwork,Completed,kind == 'test',,
+status,Fieldwork,Completed,result != '' and evidence != '',record a result and attach evidence first,guard
+status,Fieldwork,Completed,result == 'Pass' or issues > 0,a failed or partial test must raise an issue first,guard
+status,Completed,Fieldwork,kind == 'test',,
+status,Completed,Reviewed,kind == 'test',,
+status,Completed,Reviewed,reviewer != '' and reviewer != tester,the reviewer can't be the tester,guard
+status,Completed,Reviewed,"get(reviewer, 'role') == 'Internal auditor'",only internal audit can sign off a control test,guard
+status,Reviewed,Fieldwork,kind == 'test',,
+status,Open,Remediating,kind == 'issue',,
+status,Open,Remediating,owner != '' and action_plan != '',an issue needs an owner and an action plan,guard
+status,Remediating,Ready for validation,kind == 'issue',,
+status,Remediating,Ready for validation,closure_evidence != '',attach closure evidence first,guard
+status,Ready for validation,Remediating,kind == 'issue',,
+status,Ready for validation,Closed,kind == 'issue',,
+status,Ready for validation,Closed,validator != '' and validator != owner,the issue owner can't validate their own fix,guard
+status,Ready for validation,Closed,"get(validator, 'role') == 'Internal auditor' or get(validator, 'role') == 'CRO'",only internal audit or the CRO can validate a fix,guard
+status,Ready for validation,Closed,"severity != 'Critical' or get(validator, 'role') == 'CRO'",a critical issue can only be closed by the CRO,guard
+status,Closed,Remediating,kind == 'issue',,
+status,Drafting,In review,kind == 'policy',,
+status,Drafting,In review,author != '' and version != '',a policy needs an author and a version,guard
+status,In review,Drafting,kind == 'policy',,
+status,In review,Published,kind == 'policy',,
+status,In review,Published,approver != '' and approver != author,the author can't approve their own policy,guard
+status,In review,Published,"get(approver, 'role') == 'CRO' or get(approver, 'role') == 'Compliance officer'",only the CRO or the compliance officer can publish a policy,guard
+status,In review,Published,next_review != '',set the next review date first,guard
+status,Published,Drafting,kind == 'policy',,
+status,Published,Retired,kind == 'policy',,

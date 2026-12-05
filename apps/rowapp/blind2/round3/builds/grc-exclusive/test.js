@@ -1,0 +1,188 @@
+// Playwright checks for Bastion GRC: views, parity with the Python engine, gate holds on every workflow,
+// segregation of duties, time travel, history and persistence. Run: node test.js (it rebuilds first).
+const { chromium } = require('playwright');
+const path = require('path');
+const { execFileSync } = require('child_process');
+execFileSync('python3', [path.join(__dirname, 'build.py')], { stdio: 'inherit' });
+const URL = 'file://' + path.join(__dirname, 'out', 'app.html');
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) { pass++; console.log('  ok   ' + m) } else { fail++; console.log('  FAIL ' + m) } };
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) });
+  await page.goto(URL);
+  await page.evaluate(() => localStorage.clear()); await page.reload();
+  const st = (id, a) => page.evaluate(([id, a]) => (window.grc.state().ents[id] || {})[a], [id, a]);
+  const me = p => page.selectOption('#me', p);
+  const go = v => page.click(`nav button[data-v=${v}]`);
+  const open = async (v, id) => { await go(v); await page.click(`tr[data-r="${id}"]`); await page.waitForSelector('#ws.open'); };
+  const fill = async (a, v) => { const tag = await page.$eval('#f-' + a, e => e.tagName); if (tag === 'SELECT') await page.selectOption('#f-' + a, v); else await page.fill('#f-' + a, v); };
+  const btn = to => page.click(`#actions [data-to="${to}"]`);
+  const msg = () => page.textContent('#wsmsg');
+  const holds = () => page.textContent('nav button[data-v=holds] .cnt').then(Number);
+
+  console.log('Dashboard and views');
+  ok(await page.title() === 'Bastion GRC', 'title comes from app.csv');
+  const main = await page.textContent('main');
+  ok(main.includes('risks over appetite') && main.includes('requirements compliant'), 'dashboard KPIs render');
+  ok(await page.locator('#heat [data-heat]').count() === 25, '5x5 heat map drawn');
+  ok(await page.textContent('#heat [data-heat="2-4"]') === '4', 'residual heat cell L2 x I4 holds 4 open risks');
+  await page.click('[data-heatm=inherent]');
+  ok(await page.textContent('#heat [data-heat="4-5"]') === '2', 'inherent heat map: two risks at L4 x I5');
+  for (const v of ['risks', 'controls', 'tests', 'issues', 'policies', 'exceptions', 'compliance', 'holds', 'audit', 'rules', 'dashboard']) {
+    await go(v); ok(await page.locator('main h1').count() === 1, `view ${v} renders`);
+  }
+  const py = require('./out/computed.json');
+  const diffs = await page.evaluate(py => { const S = window.grc.state(); const out = []; let n = 0;
+    for (const [id, f] of Object.entries(py)) for (const [k, v] of Object.entries(f)) { n++; const b = S.ents[id] && S.ents[id][k];
+      const same = (typeof v === 'number' || typeof b === 'number') ? Math.abs(Number(v) - Number(b)) < 1e-6 : String(v) === String(b);
+      if (!same) out.push(id + '.' + k + ' py=' + v + ' js=' + b) } return { n, out } }, py);
+  ok(diffs.out.length === 0 && diffs.n > 300, `browser and Python engine agree on all ${diffs.n} computed values ${diffs.out.slice(0, 3).join('; ')}`);
+  ok(await holds() === 20, 'the 20 build-time gate holds are listed');
+  await go('holds');
+  const ht = await page.textContent('#htable');
+  ok(ht.includes('HOLD-UNKNOWN-CODE') && ht.includes('Reputational'), 'unknown risk category from the import is held');
+  ok(ht.includes('tester must be independent'), 'import that made the control owner its own tester is held');
+  ok(ht.includes("critical issue can't be risk-accepted"), 'acceptance of a critical issue is held');
+  ok(ht.includes('HOLD-BLANK'), 'blank severity is held');
+
+  console.log('Risk register: saved views, search, compliance');
+  await go('risks');
+  ok(await page.locator('#rtable tbody tr').count() === 13, '13 risks listed');
+  await page.click('[data-rv=over]');
+  ok(await page.locator('#rtable tbody tr').count() === 2, 'saved view "Over appetite" shows R-07 and R-11');
+  await page.click('[data-rv=all]');
+  await page.fill('#q', 'vendor');
+  ok(await page.locator('#rtable tbody tr').count() === 1, 'search narrows to the vendor risk');
+  await page.fill('#q', '');
+  ok(await st('req:soc2-cc6.1', 'compliance') === 'Deficient', 'SOC 2 CC6.1 is deficient while C-03 has an open issue');
+
+  console.log('New risk through the assessment workflow');
+  await me('person:theo');
+  await go('risks'); await page.click('#newrisk');
+  await fill('name', 'Actuarial model error in pricing'); await fill('category', 'Financial'); await fill('business_unit', 'Underwriting');
+  await page.click('#ncreate');
+  ok(await st('risk:R-15', 'status') === 'Identified', 'new risk R-15 created as Identified (R-14 is held, so its number is skipped)');
+  await btn('Assessed');
+  ok((await msg()).includes('score inherent and residual'), 'assessing without scores is held');
+  ok(await st('risk:R-15', 'status') === 'Identified', 'status unchanged after the hold');
+  await fill('likelihood', '3'); await fill('impact', '4'); await fill('res_likelihood', '4'); await fill('res_impact', '4');
+  await btn('Assessed');
+  ok((await msg()).includes("can't be higher than inherent"), 'residual above inherent is held');
+  await fill('res_likelihood', '2'); await fill('res_impact', '3');
+  await btn('Assessed');
+  ok(await st('risk:R-15', 'status') === 'Assessed' && await st('risk:R-15', 'residual') === 6, 'assessed with residual 6');
+  await fill('treatment', 'Mitigate'); await btn('Monitored');
+  ok((await msg()).includes('at least one linked control'), 'mitigation without controls is held');
+  await fill('treatment', 'Transfer'); await btn('Monitored');
+  ok(await st('risk:R-15', 'status') === 'Monitored', 'treatment Transfer approved: Monitored');
+
+  console.log('Risk acceptance above appetite');
+  await open('risks', 'risk:R-11');
+  await fill('treatment', 'Accept'); await fill('acceptor', 'person:theo'); await fill('accept_until', '2027-06-30');
+  await btn('Monitored');
+  ok((await msg()).includes('only the Chief Risk Officer'), 'risk manager cannot accept a risk above appetite');
+  await fill('acceptor', 'person:rhea'); await btn('Monitored');
+  ok(await st('risk:R-11', 'status') === 'Monitored' && await st('risk:R-11', 'acceptor') === 'person:rhea', 'CRO acceptance admitted');
+
+  console.log('Control testing with independence');
+  await me('person:lena');
+  await open('tests', 'test:T-15');
+  await fill('tester', 'person:darius'); await btn('In progress');
+  ok((await msg()).includes('independent of the control owner'), 'control owner cannot test his own control');
+  await fill('tester', 'person:lena'); await btn('In progress');
+  ok(await st('test:T-15', 'status') === 'In progress', 'independent tester starts the test');
+  await fill('sample_size', '5'); await fill('exceptions_found', '0'); await fill('evidence', 'uw-limits.xlsx'); await fill('conclusion', 'No exceptions.');
+  await btn('Passed');
+  ok((await msg()).includes('minimum sample'), 'a pass on 5 samples is held');
+  await fill('sample_size', '25'); await fill('exceptions_found', '2'); await fill('conclusion', '2 of 25 bound above authority.');
+  await btn('Passed');
+  ok((await msg()).includes("exceptions can't pass"), 'a test with exceptions cannot pass');
+  await page.selectOption('#failsev', 'High');
+  await btn('Failed');
+  ok(await st('test:T-15', 'status') === 'Failed', 'test failed');
+  ok(await st('issue:I-06', 'status') === 'Open' && await st('issue:I-06', 'owner') === 'person:darius', 'the failure raised issue I-06, owned by the control owner, in the same change');
+  ok(await st('control:C-15', 'effectiveness') === 'Ineffective', 'C-15 is now ineffective');
+  ok(await st('risk:R-09', 'attention') === 'control failing', 'R-09 is flagged: its control is failing');
+
+  console.log('Issue remediation and validation');
+  await me('person:grace');
+  await open('issues', 'issue:I-01');
+  await btn('Pending validation');
+  ok((await msg()).includes('describe what was remediated'), 'submitting without a remediation note is held');
+  await fill('remediation_note', 'Shared admin accounts removed; vault onboarding ticket SEC-881.');
+  await btn('Pending validation');
+  ok(await st('issue:I-01', 'status') === 'Pending validation', 'submitted for validation');
+  await btn('Closed');
+  ok((await msg()).includes('validator must be independent'), 'owner cannot validate her own remediation');
+  await me('person:jonah');
+  await btn('Closed');
+  ok(await st('issue:I-01', 'status') === 'Closed' && await st('issue:I-01', 'validator') === 'person:jonah', 'internal auditor validates and closes');
+  ok(await st('control:C-03', 'effectiveness') === 'Retest due', 'C-03 moves to retest due');
+  await me('person:rhea');
+  await open('issues', 'issue:I-02');
+  await btn('Risk accepted');
+  ok((await msg()).includes("critical issue can't be"), 'even the CRO cannot accept a critical issue');
+
+  console.log('Policies and exceptions');
+  await me('person:mina');
+  await open('policies', 'pol:claims');
+  await fill('effective', '2026-12-05'); await fill('next_review', '2028-12-05');
+  await btn('Approved');
+  ok((await msg()).includes("approver can't be the author"), 'author cannot approve her own policy');
+  await me('person:priya');
+  await fill('effective', '2026-12-05'); await fill('next_review', '2028-12-05');
+  await btn('Approved');
+  ok((await msg()).includes('no more than a year'), 'a two-year review cycle is held');
+  await fill('next_review', '2027-12-01'); await btn('Approved');
+  if (await st('pol:claims', 'status') !== 'Approved') console.log('    ' + await msg());
+  ok(await st('pol:claims', 'status') === 'Approved' && await st('pol:claims', 'approver') === 'person:priya', 'Compliance Officer approves the policy');
+  await open('exceptions', 'exception:E-03');
+  await fill('expires', '2027-12-31'); await btn('Granted');
+  ok((await msg()).includes('at most the maximum'), 'a 13-month exception is held');
+  await fill('expires', '2026-12-31'); await btn('Granted');
+  ok(await st('exception:E-03', 'status') === 'Granted', 'exception granted until year end');
+  await open('policies', 'pol:vendor');
+  await btn('Retired');
+  ok((await msg()).includes('granted exceptions'), 'a policy with a granted exception cannot be retired');
+  await page.fill('#cbody', 'Retire after E-03 lapses.'); await page.click('[data-act=comment]');
+  ok((await page.textContent('#wsin')).includes('Retire after E-03 lapses.'), 'comment posted on the policy');
+
+  console.log('Refusal at the dictionary');
+  const ref = await page.evaluate(() => window.grc.core.commit([{ entity: 'risk:R-01', attr: 'mood', value: 'gloomy' }], { source: 'test' }).refused.length);
+  ok(ref === 1, 'an attribute with no dictionary entry is refused');
+
+  console.log('History and time travel');
+  await open('risks', 'risk:R-07');
+  const hist = await page.textContent('#hist');
+  ok(await page.locator('#hist td.old').count() >= 3 && hist.includes('Risk register'), 'R-07 history keeps superseded statuses and scores');
+  await page.click('#wsclose');
+  const idx = await page.evaluate(() => window.grc.core.times().indexOf('2026-10-13T10:00Z'));
+  await page.$eval('#asof', (el, i) => { el.value = i; el.dispatchEvent(new Event('input')) }, idx);
+  ok(await page.isVisible('#banner.on'), 'time-travel banner shown');
+  ok(await st('risk:R-01', 'status') === 'Assessed', 'on 13 Oct R-01 was only Assessed');
+  ok(await st('risk:R-15', 'kind') === undefined, 'the risk created today did not exist then');
+  await page.click('tr[data-r="risk:R-01"]');
+  await btn('Monitored');
+  ok(await page.textContent('#toast').then(t => t.includes('Back to Live') || t.includes('back to Live')), 'changes are disabled in the past');
+  await page.click('#live');
+  ok(await st('risk:R-01', 'status') === 'Monitored', 'back to live');
+
+  console.log('Persistence through the gate');
+  const before = await holds();
+  await page.reload();
+  ok(await st('issue:I-01', 'status') === 'Closed' && await st('pol:claims', 'status') === 'Approved' && await st('issue:I-06', 'kind') === 'issue', 'page changes replay through the gate after reload');
+  ok(await holds() === before, `held page changes are replayed as holds too (${before})`);
+  await go('audit');
+  ok((await page.textContent('#atable')).includes('Bastion page (Jonah Mbeki)'), 'audit trail names who made each change');
+
+  ok(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+  await browser.close();
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1) });

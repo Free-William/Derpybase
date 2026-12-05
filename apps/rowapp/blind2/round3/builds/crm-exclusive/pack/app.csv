@@ -1,0 +1,11 @@
+key,value
+title,Anchorpoint Sales Cloud
+subtitle,Accounts; leads; opportunities and cases for an invented software vendor (Lumen Harbor Systems; invented)
+entity_name,Lumen Harbor Systems (invented)
+accent,#2b5fb3
+today,2026-12-04
+prob_prospecting,10
+prob_qualification,25
+prob_proposal,50
+prob_negotiation,75
+discount_limit,10

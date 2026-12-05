@@ -108,6 +108,9 @@
 .tile .fl-svg .fl-lab{font-size:11px}
 @media (max-width:1100px){.fl-main{grid-template-columns:1fr}.fl-stagecol{order:-1}.fl-ltiles{grid-template-columns:1fr}.fl-modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.fl-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* phones (400 px pass): the title row stacks so the lede gets the full width, and the drawing keeps a readable size and
+   scrolls sideways inside its card instead of shrinking its labels to a few pixels */
+@media (max-width:640px){.fl-top{flex-direction:column;gap:8px}.fl-top>div:last-child{display:flex;flex-wrap:wrap;gap:6px}.fl-canvas{overflow-x:auto;-webkit-overflow-scrolling:touch}.fl-canvas>.fl-svg{min-width:620px}}
 @media (prefers-reduced-motion:reduce){.fl-svg .fl-labels.now{opacity:1}
 .fl-svg .fl-labels.in{animation:none;opacity:1}.fl-mode{transition:none}}
 .fl-board .skit{padding-bottom:6px}

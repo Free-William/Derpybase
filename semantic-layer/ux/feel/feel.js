@@ -21,7 +21,7 @@ if (window.FEEL) return;
 const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const mm = window.matchMedia ? window.matchMedia.bind(window) : null;
 const osCalm = () => !!(mm && mm('(prefers-reduced-motion: reduce)').matches);
-const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .3 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
+const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .12 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
 FEEL.calm = () => FEEL.less || osCalm();
 // ------------------------------------------------------------------ themes are rows
 // feel/themes.csv, sound_packs.csv, motion_sets.csv and tricks.csv, embedded by embed.py as window.FEEL_ROWS. A theme
@@ -44,7 +44,7 @@ FEEL.themeAt = el => { const h = host(el), id = h && h.dataset.feel; return THEM
 const own = el => { const h = host(el); return !!(h && THEME[h.dataset.feel]); };
 FEEL.packAt = el => own(el) ? THEME[FEEL.themeAt(el)].sound_pack : FEEL.pack || THEME[FEEL.theme].sound_pack;
 // whether a trick runs at an element. Less motion wins over everything (mark tones are sound, not motion).
-const SOUND_TRICK = {mark_tones: 1, ui_sounds: 1, tile_notes: 1, dot_notes: 1}; // these are sound, not motion
+const SOUND_TRICK = {mark_tones: 1, ui_sounds: 1, tile_notes: 1}; // these are sound, not motion
 FEEL.on = (trick, el) => { if (!SOUND_TRICK[trick] && FEEL.calm()) return false; const s = SET[THEME[FEEL.themeAt(el)].motion_set] || {};
   if (!own(el) && trick in FEEL.tricks) return !!FEEL.tricks[trick]; return trick in s ? s[trick] : true; };
 // a look is dark when its panel is: dark looks get lightened status colours and dark tints (feel/skin.py)
@@ -60,7 +60,7 @@ function surfaceLook(){ if (!variedNow()) return ''; const tab = typeof state !=
 FEEL.setVaried = function(on){ FEEL.varied = !!on; store.set('derpy-varied', on ? 'on' : 'off'); paintBody(); if (typeof renderDash === 'function') renderDash(); paintCtl(); announce(on ? 'Varied colours on: each area and each chart has its own.' : 'Varied colours off.'); };
 function paintBody(){ const b = document.body; if (!b) return; b.classList.toggle('feel-calm', FEEL.calm()); b.dataset.feelTheme = FEEL.theme; const lk = THEME[FEEL.theme].look || surfaceLook(); if (lk) b.dataset.feelLook = lk; else delete b.dataset.feelLook; if (isDark(lk)) b.dataset.feelDark = '1'; else delete b.dataset.feelDark;
   ['tab_slide', 'view_fade', 'pop_in', 'tile_pulse'].forEach(t => b.classList.toggle('feel-no-' + t, !FEEL.on(t, null))); }
-FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); tileButtons(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); return true; };
+FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); tileButtons(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); if (FEEL.toyOpen) id === 'musictoy' ? FEEL.toyOpen() : FEEL.toyClose(); return true; };
 FEEL.setPack = function(p){ FEEL.pack = PACK[p] && p !== THEME[FEEL.theme].sound_pack ? p : null; save(); paintCtl(); FEEL.play('snap'); };
 FEEL.setTrick = function(t, on){ const s = SET[THEME[FEEL.theme].motion_set] || {}; if ((t in s ? s[t] : true) === !!on) delete FEEL.tricks[t]; else FEEL.tricks[t] = !!on; save(); paintBody(); movePill(true); paintCtl(); };
 // Every module asks matchMedia whether to animate. With "Less motion" on, that question gets a yes from here too.
@@ -153,6 +153,15 @@ const VOICES = {
   swish:  (C, o, t, p) => hiss(C, o, t, {f: 600, f2: 1800 + ((p && p.i) || 0) * 320, q: 1.1, g: .2, a: .03, d: .16}),
   bell:   (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))]; tone(C, o, t, {f, g: .075, a: .006, d: .5}); tone(C, o, t, {f: f * 2, g: .028, a: .006, d: .3}); tone(C, o, t, {f: f * 3.01, g: .012, a: .004, d: .15}); },
   jingle: (C, o, t, p) => { const n = Math.max(2, Math.min(7, (p && p.n) || 3)); for (let k = 0; k < n; k++) VOICES.bell(C, o, t + k * .075, {i: (k * 2 + ((p && p.i) || 0)) % 8}); hiss(C, o, t, {f: 7000, g: .012, d: .05 + n * .03}); },
+  // the music toy's pads: a drum kit, a plucked bass and a chime, each at the pitch its pad row gives
+  kick:   (C, o, t, p) => { const f = (p && p.f) || 52; tone(C, o, t, {f: f * 2.6, f2: f, g: .5, a: .003, d: .2}); },
+  snare:  (C, o, t, p) => { const f = (p && p.f) || 190; hiss(C, o, t, {f: 1700, q: .7, g: .22, a: .002, d: .11}); tone(C, o, t, {f, f2: f * .75, g: .14, a: .002, d: .08}); },
+  clap:   (C, o, t, p) => { for (const k of [0, .012, .026]) hiss(C, o, t + k, {f: (p && p.f) || 1100, q: 1.4, g: .2, a: .001, d: k === .026 ? .09 : .012}); },
+  hat:    (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 3200, q: 1.1, g: .3, a: .001, d: .03}),
+  ohat:   (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 3000, q: .9, g: .26, a: .002, d: .2}),
+  shake:  (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 2400, q: 1.2, g: .2, a: .012, d: .05}),
+  pluck:  (C, o, t, p) => { const f = (p && p.f) || 110; tone(C, o, t, {f, type: 'triangle', g: .3, a: .006, d: .26}); tone(C, o, t, {f: f * 2, g: .06, a: .006, d: .12}); },
+  chime:  (C, o, t, p) => { const f = (p && p.f) || 523.25; tone(C, o, t, {f, g: .2, a: .008, d: .5}); tone(C, o, t, {f: f * 2, g: .05, a: .008, d: .28}); },
   note:   (C, o, t, p) => mallet(C, o, t, SCALE[Math.max(0, Math.min(SCALE.length - 1, (p && p.i) || 0))]),
   clear:  (C, o, t) => { mallet(C, o, t, 880, .06, .22); mallet(C, o, t + .08, 659.25, .06, .26); },
   pin:    (C, o, t) => { tone(C, o, t, {f: 1318.5, g: .06, d: .5}); tone(C, o, t + .03, {f: 1975.5, g: .035, d: .6}); hiss(C, o, t, {f: 5000, g: .02, d: .02}); },
@@ -162,7 +171,9 @@ const VOICES = {
   drop:   (C, o, t) => { tone(C, o, t, {f: 300, f2: 190, g: .09, d: .07}); hiss(C, o, t, {f: 900, g: .03, d: .02, kind: 'lowpass'}); },
 };
 FEEL.voices = Object.keys(VOICES);
-function master(C){ const g = C.createGain(), c = C.createDynamicsCompressor(); g.gain.value = FEEL.volume * 2.2; c.threshold.value = -16; c.ratio.value = 4; c.attack.value = .003; c.release.value = .12; g.connect(c); c.connect(C.destination); return g; }
+// Every sound goes through one soft low-pass (the mute felt on a piano), then the volume, then a limiter.
+const MUTE_HZ = 1900;
+function master(C){ const g = C.createGain(), c = C.createDynamicsCompressor(), lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = MUTE_HZ; lp.Q.value = .5; g.gain.value = FEEL.volume * 2.2; c.threshold.value = -16; c.ratio.value = 4; c.attack.value = .003; c.release.value = .12; lp.connect(g); g.connect(c); c.connect(C.destination); g.input = lp; return g; }
 let AC = null, OUT = null, lastAt = 0;
 // What a cue plays in a pack: its own row, else the pack's * row. voice "=" is the cue's own voice, "none" is silence.
 function cueOf(pack, name){ const P = PACK[pack] || {}, r = P[name] || P['*'] || {voice: '=', k: 1, g: 1, d: 1, wave: ''}; const v = r.voice === '=' ? name : r.voice, lv = P.level ? P.level.g : 1; return VOICES[v] ? {v, m: lv === 1 ? r : Object.assign({}, r, {g: r.g * lv})} : null; }
@@ -187,13 +198,23 @@ FEEL.play = function(name, p){
   FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
   try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
     if (AC.state === 'suspended') AC.resume();
-    voice(AC, OUT, AC.currentTime + .005 + at, e); } catch (err) {}
+    voice(AC, OUT.input, AC.currentTime + .005 + at, e); } catch (err) {}
+  return true;
+};
+// One note of an instrument, outside the cue packs (the music toy's pads). v is a voice, p.f its pitch in Hz, g its level.
+FEEL.note = function(v, p, g, delay){
+  if (!FEEL.sound || !VOICES[v]) return false;
+  const e = {t: FEEL.now() + (delay || 0), name: 'pad', v, m: {k: 1, g: g == null ? 1 : g, d: 1, wave: ''}, p: p || {}};
+  FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
+  try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
+    if (AC.state === 'suspended') AC.resume();
+    voice(AC, OUT.input, AC.currentTime + .005 + (delay || 0), e); } catch (err) {}
   return true;
 };
 // The log as a WAV file (16-bit stereo, 48 kHz), rendered offline with the voices above. from/to are seconds on the log's clock.
 FEEL.wav = async function(from, to){
   const sr = 48000, len = Math.max(1, Math.ceil((to - from) * sr)), C = new OfflineAudioContext(2, len, sr), out = master(C);
-  FEEL.log.filter(e => e.t >= from - .01 && e.t < to).forEach(e => voice(C, out, Math.max(0, e.t - from), e));
+  FEEL.log.filter(e => e.t >= from - .01 && e.t < to).forEach(e => voice(C, out.input, Math.max(0, e.t - from), e));
   const buf = await C.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + len * 4));
   const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
   w(0, 'RIFF'); dv.setUint32(4, 36 + len * 4, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 4, true);
@@ -233,6 +254,7 @@ function paintCtl(){
     pop.innerHTML = menuHTML(); const again = (key && $(key, pop)) || (inside && ($('input[name=feeltheme]:checked', pop) || $('input', pop))); again && again.focus(); }
 }
 function liveEl(){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } return l; }
+FEEL.announce = say => announce(say);
 function announce(say){ const l = liveEl(); l.textContent = ''; setTimeout(() => { l.textContent = say; }, 40); }
 function openMenu(on){
   const pop = $('#feelmenu'), b = $('#feelopen'); if (!pop) return; on = on == null ? pop.hidden : on; pop.hidden = !on; b.setAttribute('aria-expanded', on);
@@ -420,7 +442,6 @@ function wave(before, sigBefore, why){
   if (!filterChanged) return;
   const cleared = !F && !state.slicers.some(s => window.DASH.active(s));
   if (cleared && sigBefore !== sigNow) FEEL.play('clear'); else if (order.length) FEEL.play('wave');
-  if (filterChanged) channelCue($('#tiles'));
   // a slicer chip that just arrived pops in
   if (why.added){ const c = $(`#dashslicers [data-dslwrap="${why.added}"]`); c && restart(c, 'feel-pop', 0); }
   FEEL.lastWave = {hits, cant, lines: drawn, at: FEEL.now()};
@@ -480,7 +501,7 @@ function flowsWire(){
 // picks on the Flows tab and its linked charts
 if (window.FLOWS){
   const F = window.FLOWS, basePick = F.pick, baseClear = F.clear;
-  if (basePick) F.pick = function(){ const had = !!state.dashFocus, r = basePick.apply(this, arguments); FEEL.play(state.dashFocus ? 'wave' : had ? 'clear' : 'tap'); channelCue($('.fl-wrap')); if (state.dashFocus && FEEL.on('origin_ring', $('.fl-wrap')) && performance.now() - PTR.t < 700) ring(PTR.x, PTR.y, {r: 30}); later(60, () => { $$('.fl-ltile').forEach((t, i) => { if (FEEL.on('tile_pulse', t)) restart(t, 'feel-hit', 120 + i * 90); if (state.dashFocus) FEEL.play('note', {i, delay: (120 + i * 90) / 1000}); }); }); return r; };
+  if (basePick) F.pick = function(){ const had = !!state.dashFocus, r = basePick.apply(this, arguments); FEEL.play(state.dashFocus ? 'wave' : had ? 'clear' : 'tap'); if (state.dashFocus && FEEL.on('origin_ring', $('.fl-wrap')) && performance.now() - PTR.t < 700) ring(PTR.x, PTR.y, {r: 30}); later(60, () => { $$('.fl-ltile').forEach((t, i) => { if (FEEL.on('tile_pulse', t)) restart(t, 'feel-hit', 120 + i * 90); if (state.dashFocus) FEEL.play('note', {i, delay: (120 + i * 90) / 1000}); }); }); return r; };
   if (baseClear) F.clear = function(){ const r = baseClear.apply(this, arguments); if (r) FEEL.play('clear'); return r; };
 }
 
@@ -492,29 +513,6 @@ if (typeof window.aiPoint === 'function'){ const base = aiPoint; aiPoint = async
 if (typeof window.toast === 'function'){ const base = toast; toast = function(t){ const el = $('#toast'), was = el && el.classList.contains('on'); const r = base.apply(this, arguments); if (el && !was && FEEL.on('pop_in', null)) restart(el, 'feel-toast', 0); return r; }; }
 // A piece that snaps in (Build shelves, the Flows board, any SnapKit board) gets a ring; a refusal gets a low double knock.
 // snap.js and kit.js call FEEL.snapped(ok) from their tick() when this module is on the page.
-// Channels are what is selected: each slicer value, and a pick in Flows. In a theme with dot notes, selecting one more
-// plays a longer jingle, and the dots' notes gain a bell an octave up per channel (up to two).
-function channels(){ let n = 0; try { (state.slicers || []).forEach(x => { n += (x.values || []).length; if (x.lo != null || x.hi != null) n++; }); if (state.dashFocus) n++; } catch (e) {} return n; }
-FEEL.channels = channels;
-const TOY = {inside: new Map(), last: new Map(), played: 0, lastN: 0};
-FEEL.toy = TOY;
-function toyTick(){
-  const svg = $('.fl-canvas svg.fl-svg'), on = svg && typeof state !== 'undefined' && state.tab === 'flows' && svg.classList.contains('fl-dots') && FEEL.on('dot_notes', svg);
-  if (!on){ if (TOY.inside.size) TOY.inside.clear(); return void setTimeout(toyTick, 400); }
-  const nodes = $$('.fl-nodes rect.fl-node[data-node]', svg).map((e, i) => { const x = +e.getAttribute('x'), y = +e.getAttribute('y'), w = +e.getAttribute('width'), h = +e.getAttribute('height'); return {e, i, cx: x + w / 2, cy: y + h / 2, r: Math.max(w, h) / 2 + 3}; });
-  const now = performance.now(), ch = Math.min(2, channels()), seen = new Set();
-  $$('.fl-dots circle.fl-dot', svg).forEach(d => { if (d.style.display === 'none' || !d.hasAttribute('cx')) return; const x = +d.getAttribute('cx'), y = +d.getAttribute('cy'); seen.add(d);
-    const at = nodes.find(n => Math.hypot(x - n.cx, y - n.cy) <= n.r), was = TOY.inside.get(d);
-    if (at && was !== undefined && was !== at.i && !d.classList.contains('fl-dim')){ // it has just come through this gate
-      if (now - (TOY.last.get(at.i) || 0) > 110 && now - TOY.lastAny > 45){ TOY.last.set(at.i, now); TOY.lastAny = now; TOY.played++;
-        FEEL.play('bell', {el: svg, i: at.i % 8}); for (let k = 1; k <= ch; k++) FEEL.play('bell', {el: svg, i: (at.i + 2 * k) % 8, delay: .05 * k});
-        if (FEEL.on('snap_ring', svg) && at.e.animate) at.e.animate([{filter: 'brightness(1.5)'}, {filter: 'none'}], {duration: 260}); } }
-    TOY.inside.set(d, at ? at.i : -1); });
-  TOY.inside.forEach((v, d) => { if (!seen.has(d)) TOY.inside.delete(d); });
-  requestAnimationFrame(toyTick);
-}
-TOY.lastAny = 0; setTimeout(toyTick, 600);
-function channelCue(el){ const n = channels(); if (n > TOY.lastN && FEEL.on('dot_notes', el || document.body)) FEEL.play('jingle', {el, n: 2 + n, delay: .12}); TOY.lastN = n; }
 FEEL.snapped = function(ok){
   FEEL.play(ok ? 'snap' : 'refuse');
   later(30, () => { const c = $('.chip.snapin') || $('.ppiece.snapin'); if (ok && c && FEEL.on('snap_ring', c)){ const r = c.getBoundingClientRect(); if (r.width) ring(r.left + r.width / 2, r.top + r.height / 2, {r: Math.max(30, r.width * .6), ms: 460, w: 1.6}); } });

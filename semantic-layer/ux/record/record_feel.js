@@ -6,7 +6,7 @@
 //                                   hear-a-chart, snap pieces, Flows and its hybrids, themes per tile)
 //   node record_feel.js 8bit        the same kind of session in the 8-bit theme, whose sounds are a small voice's play noises
 //   node record_feel.js themes      every theme in turn on one dashboard
-//   node record_feel.js toy         the Music toy theme: selections add bells, dots ring the gates in Flows
+//   node record_feel.js toy         the Music toy: beats that are rows of notes, as a step mixer and as a flow
 // Writes out/feel-<name>.mp4 (1920x1080, H.264 + AAC) and out/feel-<name>.wav.
 const path = require('path'), fs = require('fs'), {spawnSync} = require('child_process');
 const {open} = require('./capture');
@@ -120,19 +120,18 @@ const SCENES = {
     await dashboard(cap, {hear: 5200}); await build(cap); await flows(cap, {dots: 5000}); await finale(cap, [[1, 'arcade']]);
     await finish(cap, '8bit', 2200);
   },
-  // the music toy: each thing selected adds bells, and in Flows every dot rings the gate it passes
+  // the music toy: beats are rows of notes, played as a step mixer and drawn as a flow
   async toy(){
     const cap = await begin('toy', 'musictoy'); const p = cap.page; await cap.start(); await cap.wait(900);
     await cap.click('#feelsound'); await cap.wait(900);
-    await cap.click('[data-dsladd]'); await cap.wait(800); await cap.click('[data-dslpick="payer"]'); await cap.wait(800);
-    for (const v of ['HW', 'EC', 'BB']){ await cap.click(`.dsl-list [data-dslv="${v}"]`); await cap.wait(1900); }
-    await cap.move(1500, 150); await p.keyboard.press('Escape'); await cap.wait(700);
-    await cap.click('[data-dslx="payer"]'); await cap.wait(1400);
-    await cap.click('#tabs [data-tab="flows"]'); await cap.wait(2600);
-    await cap.click('[data-flmode="dots"]'); await cap.move(1500, 420, 500); await cap.wait(9000);
-    // pick a node: one more channel, so the bells double
-    const node = await p.$('.fl-nodes rect.fl-node[data-node="ed"]'); if (node){ await cap.click(node, {scroll: false}); await cap.move(1500, 420, 500); await cap.wait(9000); }
-    await p.keyboard.press('Escape'); await cap.wait(1500);
+    await cap.click('[data-toyplay]'); await cap.move(900, 880, 400); await cap.wait(6500);
+    // mute the lead, bring it back, then write a snare into the beat: each click is a row
+    await cap.click('[data-toymute="Lead"]'); await cap.wait(3800); await cap.click('[data-toymute="Lead"]'); await cap.wait(2200);
+    for (const s of [4, 12]){ await cap.click(`.toy-cell[data-pad="snare"][data-step="${s}"]`); await cap.wait(900); }
+    await cap.move(900, 880, 400); await cap.wait(5200);
+    for (const beat of ['boombap', 'bossa', 'waltz', 'musicbox']){ await cap.move(1090, 104, 300); await p.selectOption('[data-toypat]', beat); await cap.wait(6200); }
+    await cap.click('.toy-rows summary'); await cap.wait(3500);
+    await cap.click('[data-toyplay]'); await cap.wait(1200);
     await finish(cap, 'toy', 1800);
   },
   async themes(){
@@ -143,6 +142,7 @@ const SCENES = {
       await cap.click('#feelopen', {pause: 80}); await cap.wait(450);
       await cap.click(`#feelmenu input[name=feeltheme][value="${t}"]`, {pause: 80}); await cap.wait(900);
       await p.keyboard.press('Escape'); await cap.wait(200);
+      if (t === 'musictoy'){ await cap.click('[data-toyplay]', {pause: 80}); await cap.wait(4200); await cap.click('[data-toyplay]', {pause: 80}); await cap.wait(300); continue; }
       await cap.click(await hwBar(p), {scroll: false, dy: 6, pause: 80}); await cap.wait(1700);
       await p.keyboard.press('Escape'); await cap.wait(450);
     }

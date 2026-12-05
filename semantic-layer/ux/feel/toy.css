@@ -1,0 +1,49 @@
+/* The music toy (toy.js): a full view under the header. Colours come from the look in force, with plain fallbacks. */
+body:not([data-feel-theme=musictoy]) #feeltoybtn{display:none}
+#feeltoy{position:fixed;left:0;right:0;bottom:0;top:48px;z-index:880;overflow:auto;padding:14px 18px 22px;background:var(--f-bg,#f6f5f2);color:var(--f-ink,#1c1c21);font-family:var(--f-font,inherit)}
+#feeltoy[hidden]{display:none}
+#feeltoy button,#feeltoy select,#feeltoy input[type=number]{font:inherit;color:var(--f-ink,#1c1c21);background:var(--f-panel,#fff);border:1.5px solid var(--f-line,#c9c6bd);border-radius:8px;padding:4px 10px;cursor:pointer}
+#feeltoy input[type=number]{width:64px;cursor:text}
+#feeltoy :focus-visible{outline:2px solid var(--f-accent,#4b3fd1);outline-offset:2px}
+.toy-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+.toy-bar h2{margin:0;font-size:20px}
+.toy-sub{flex:1 1 320px;color:var(--f-muted,#5a5a66);font-size:13px}
+.toy-bar label{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+#feeltoy .toy-play{background:var(--f-accent,#4b3fd1);border-color:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);font-weight:700;min-width:92px}
+#feeltoy .toy-x{margin-left:auto}
+.toy-quiet{margin:0 0 10px;font-size:13px;color:var(--f-ink2,#33333c)}
+.toy-main{display:grid;grid-template-columns:minmax(320px,5fr) minmax(520px,7fr);gap:16px;align-items:start}
+@media (max-width:1100px){.toy-main{grid-template-columns:1fr}}
+.toy-flow{margin:0;background:var(--f-panel,#fff);border:1.5px solid var(--f-line,#c9c6bd);border-radius:var(--f-r,10px);padding:10px}
+.toy-flow figcaption{font-size:12.5px;color:var(--f-muted,#5a5a66);margin-bottom:4px}
+.toy-flow svg{display:block;width:100%;height:auto}
+.toy-link{fill:none;opacity:.42;stroke-linecap:round}
+.toy-link.loop{stroke-dasharray:2 7}
+.toy-node{cursor:pointer}
+.toy-node circle{stroke:var(--f-panel,#fff);stroke-width:2;transition:transform .16s,filter .16s;transform-box:fill-box;transform-origin:center}
+.toy-node.idle circle{opacity:.28}
+.toy-node text{font-size:11.5px;fill:var(--f-ink,#1c1c21);paint-order:stroke;stroke:var(--f-panel,#fff);stroke-width:3px}
+.toy-node.ring circle{transform:scale(1.28);filter:brightness(1.25)}
+.toy-node:focus-visible{outline:none}.toy-node:focus-visible circle{stroke:var(--f-ink,#1c1c21);stroke-width:3}
+.toy-dot{stroke:#fff;stroke-width:2.5;pointer-events:none}
+body.feel-calm .toy-node circle{transition:none}body.feel-calm .toy-node.ring circle{transform:none}
+.toy-mix{background:var(--f-panel,#fff);border:1.5px solid var(--f-line,#c9c6bd);border-radius:var(--f-r,10px);padding:10px;overflow-x:auto}
+.toy-ch{margin-bottom:10px;min-width:500px}.toy-ch:last-child{margin-bottom:0}
+.toy-strip{display:flex;gap:14px;align-items:center;font-size:12.5px;margin-bottom:4px}
+.toy-strip b{display:inline-flex;gap:6px;align-items:center;min-width:64px;font-size:13.5px}
+.toy-strip b i{width:11px;height:11px;border-radius:50%;background:var(--pc)}
+.toy-strip label{display:inline-flex;gap:5px;align-items:center}
+.toy-strip input[type=range]{width:110px;accent-color:var(--pc)}
+.toy-row{display:grid;grid-template-columns:78px repeat(16,minmax(20px,1fr));gap:3px;margin-bottom:3px}
+#feeltoy .toy-pad{padding:2px 6px;font-size:12px;text-align:left;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feeltoy .toy-cell{height:24px;padding:0;border-radius:5px;border:1.5px solid var(--f-line2,#dcd9d0);background:var(--f-panel2,#f1efe9)}
+#feeltoy .toy-cell.beat{border-color:var(--f-muted,#8a8894)}
+#feeltoy .toy-cell[aria-pressed=true]{background:var(--pc);border-color:var(--pc)}
+#feeltoy .toy-cell.now{outline:3px solid var(--f-accent,#4b3fd1);outline-offset:0}
+.toy-ch.muted .toy-cell[aria-pressed=true]{opacity:.35}
+.toy-rows{margin-top:12px;font-size:12.5px}
+.toy-rows summary{cursor:pointer;color:var(--f-ink2,#33333c)}
+.toy-table{max-height:220px;overflow:auto;margin-top:6px;background:var(--f-panel,#fff);border:1.5px solid var(--f-line,#c9c6bd);border-radius:8px}
+.toy-table table{border-collapse:collapse;width:100%}
+.toy-table th,.toy-table td{text-align:left;padding:2px 10px;border-bottom:1px solid var(--f-line2,#e6e3da);font-variant-numeric:tabular-nums}
+.toy-table th{position:sticky;top:0;background:var(--f-panel,#fff)}

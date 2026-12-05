@@ -21,11 +21,15 @@ themes, sound packs and which interactions run.
 
 ## Sound
 
+Every sound is muted on purpose. The volume starts at 12%, and everything goes through one soft low-pass filter
+(1.9 kHz) before it reaches the speaker, so no cue has a bright edge. The tests measure both: the loudest moment of a
+rendered cue is under a tenth of full scale, and an 8 kHz hiss comes out far quieter than a low note.
+
 Every sound is synthesised in the page with the Web Audio API: oscillators, filtered noise and, for the 8-bit
 theme's pack, a small formant voice. There are no samples and no audio files, nothing is borrowed from a show or a game, and
 that voice is not anyone's recorded or cloned voice: it is a buzz through three moving filters.
 
-**Calm by default.** After the first listen the default was turned down: the volume starts at 30%, a filter is one
+**Calm by default.** After the first listen the default was turned down: the volume starts low, a filter is one
 soft sound (not a note per tile), and presses, tabs, menus and switches are silent. Press ripples and snap rings are
 off, and flow bands stream under the pointer and on a pick instead of after every redraw. Each of these is a tick
 under "Choose each interaction" for anyone who wants more, and the fun themes keep the per-tile notes.
@@ -51,6 +55,7 @@ A theme is a row in `themes.csv` that names a **look**, a **sound pack** and a *
 | `motion_sets.csv` | one interaction switched on or off in one set |
 | `tricks.csv` | the name of an interaction, as the menu shows it |
 | `cues.csv` | a cue's caption and when it plays |
+| `toy_pads.csv`, `toy_patterns.csv`, `toy_notes.csv` | the music toy: its pads, its beats and every note |
 | `surfaces.csv` | which look an area of Studio or a chart on a dashboard takes when the theme has none of its own |
 
 Fifteen themes ship. Professional: **Studio** (the default: the one pack of soft round notes), **Boardroom**
@@ -60,10 +65,16 @@ only), and **Quiet** (no sound, nothing moves). Fun: **Amber** (amber phosphor, 
 "whee!", "ta-da", "uh-oh"), **Music toy** (below), **Mycelium**, **Greenhouse**, **Meat**, **Fuzzy**, **Arcade** and
 **Blueprint**. The first voice made for it ("doo", "dooblydo", "wooo-eee-ooo") is still there as the Derp sound pack.
 
-**Music toy.** In Flows' dots mode every dot that reaches a node rings that node's bell, about three a second while
-the calendar plays. Each thing you select (a slicer value, a picked node) plays a jingle one bell longer than the
-last and adds a bell an octave step up to every dot's note, up to two. All of it is one pentatonic scale, so any
-notes that meet sound right together. It follows mute, and Less motion keeps the bells and drops the flashes.
+**Music toy.** A step mixer whose music is rows, not the health plan's data. `toy_notes.csv` says which player
+hits which pad at which step and how hard, `toy_pads.csv` says what each pad is (its player, instrument and pitch),
+and `toy_patterns.csv` names five beats with their tempo and length. Choosing the theme opens it (the ♫ Mixer button
+in the header brings it back). The same rows are drawn two ways. As a mixer: a grid of steps per pad, a mute and a
+level per player, a tempo, Clear and Reset; a click on a cell adds or removes a row. As a flow: `FlowCore`, the Flows
+tab's own grammar, reads a note as "a player is at a pad at a step", so pads are nodes, a player's moves between pads
+are links as wide as how often they happen, and each player is a dot that travels to its next pad and sounds it on
+arrival. A player is at one pad per step, so a second note at the same step moves the first. Bass and lead pads are
+one pentatonic scale. It follows mute (the beat then runs silently and says so), and with Less motion the dots sit at
+their pads.
 
 **Varied colours.** Themes that name no look of their own (Studio, Quiet) used to leave every area
 the same off-white. Now each area has its own tint (Build sky, Dashboard slate, Flows mint, Hybrids lilac, Formula
@@ -84,7 +95,7 @@ fuzzy one. The tile's choice is a field on its spec (`feelTheme`).
 
 **For other pages, the hybrids and the plugins.** Any element with `data-feel="<theme>"` takes that theme for
 everything inside it: sounds, tricks and, with `data-feel-look`, the look. `FEEL.play(cue, {el})` plays a cue in
-whatever theme is in force at `el`. `window.FEEL_ROWS` is the seven tables. On a page without Studio's globals,
+whatever theme is in force at `el`. `window.FEEL_ROWS` is the ten tables. On a page without Studio's globals,
 `feel.js` still gives sound, ripples and the header controls.
 
 ### How a look reaches every surface
@@ -132,7 +143,7 @@ Checked against the interface habits of these games (from how they are known to 
 | Motion is optional | Celeste's assist menu: turn things down without shame or loss | Less motion, per-interaction ticks, the Quiet theme | done |
 | Themes | Tetris Effect and Baba Is You: one set of rules, many skins | fifteen themes as rows | done |
 | It doesn't nag | Hades and Celeste: constant actions are quiet, rare ones are heard | calm default: one sound per filter, silent presses | done after Will's first listen |
-| Play | Electroplankton, Tetris Effect: the system is an instrument | Music toy: dots ring gates, selections add bells, one scale | done |
+| Play | Electroplankton, Tetris Effect: the system is an instrument | Music toy: a step mixer of note rows that is also a flow chart, one scale | done |
 | Controller and haptics | console games | none | not done |
 | Per-cue volume | most games' audio menus | one master volume | not done |
 

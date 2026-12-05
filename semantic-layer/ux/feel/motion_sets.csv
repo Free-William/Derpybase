@@ -38,15 +38,12 @@ still,mark_tones,0
 full,stream_auto,1
 full,ui_sounds,0
 full,tile_notes,1
-full,dot_notes,0
 subtle,stream_auto,0
 subtle,ui_sounds,0
 subtle,tile_notes,0
-subtle,dot_notes,0
 still,stream_auto,0
 still,ui_sounds,0
 still,tile_notes,0
-still,dot_notes,0
 calm,press_ripple,0
 calm,origin_ring,0
 calm,wave_lines,1
@@ -62,7 +59,6 @@ calm,mark_tones,0
 calm,stream_auto,0
 calm,ui_sounds,0
 calm,tile_notes,0
-calm,dot_notes,0
 toy,press_ripple,1
 toy,origin_ring,1
 toy,wave_lines,1
@@ -78,4 +74,3 @@ toy,mark_tones,1
 toy,stream_auto,1
 toy,ui_sounds,1
 toy,tile_notes,1
-toy,dot_notes,1

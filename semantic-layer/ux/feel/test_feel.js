@@ -11,6 +11,7 @@ const path = require('path');
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const QUICK = process.env.FEEL_QUICK === '1'; // the mutation run skips the slow all-themes audit unless it is the target
+const MUTED = .15; // an 8 kHz hiss's peak over a low note's, after the master low-pass
 let pass = 0, fail = 0;
 const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 400) : '')); } };
 (async () => {
@@ -55,7 +56,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   await p.evaluate(() => { switchTab('build'); switchTab('dash'); FEEL.openMenu(true); FEEL.openMenu(false); }); await p.waitForTimeout(300);
   const calm = await p.evaluate(() => FEEL.log.map(e => e.name));
   ok(calm.filter(n => n === 'wave').length === 1 && !calm.some(n => ['note', 'tap', 'tab', 'open', 'close', 'toggle', 'mark'].includes(n)), 'by default a cross-filter is one sound, and presses, tabs and menus are silent', calm);
-  ok(await p.evaluate(() => FEEL.volume <= .3 && !FEEL.on('ui_sounds', null) && !FEEL.on('tile_notes', null) && !FEEL.on('press_ripple', null) && FEEL.on('wave_lines', null)), 'the default is calm: lower volume, no press ripples, the wave lines stay');
+  ok(await p.evaluate(() => FEEL.volume <= .15 && !FEEL.on('ui_sounds', null) && !FEEL.on('tile_notes', null) && !FEEL.on('press_ripple', null) && FEEL.on('wave_lines', null)), 'the default is calm: a low volume, no press ripples, the wave lines stay');
   await p.keyboard.press('Escape'); await p.waitForTimeout(400); await p.evaluate(() => FEEL.setTheme('studio')); // also clears the last wave's lines
 
   // ---- 2. a refusal is felt: Specialty can't reach member months (with "A note per tile" ticked)
@@ -79,31 +80,69 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
 
   // ---- 4. sound: the mute is remembered, packs are rows, the soundtrack is the log
   ok(await p.evaluate(() => localStorage.getItem('derpy-sound') === 'on'), 'turning sound on is remembered');
-  ok(await p.evaluate(() => FEEL.rows.cues.filter(c => c.caption).every(c => FEEL.voices.includes(c.cue))) && await p.evaluate(() => FEEL.voices.filter(v => !FEEL.rows.cues.some(c => c.cue === v)).every(v => FEEL.rows.sound_packs.some(r => r.voice === v))), 'every cue with a caption has a voice, and every other voice is used by a pack');
+  ok(await p.evaluate(() => FEEL.rows.cues.filter(c => c.caption).every(c => FEEL.voices.includes(c.cue))) && await p.evaluate(() => FEEL.voices.filter(v => !FEEL.rows.cues.some(c => c.cue === v)).every(v => FEEL.rows.sound_packs.some(r => r.voice === v) || FEEL.rows.toy_pads.some(r => r.voice === v))), 'every cue with a caption has a voice, and every other voice is used by a pack or by a pad of the music toy');
   ok(await p.evaluate(() => FEEL.rows.sound_packs.every(r => r.voice === '=' || r.voice === 'none' || FEEL.voices.includes(r.voice))), 'every sound-pack row names a voice that exists');
   ok(await p.evaluate(() => FEEL.rows.themes.every(t => FEEL.rows.sound_packs.some(r => r.pack === t.sound_pack && r.cue === '*') && FEEL.rows.motion_sets.some(r => r.set === t.motion_set) && (!t.look || FEEL.rows.looks.some(r => r.look === t.look)))), 'every theme row points at a pack, a motion set and a look that exist');
   ok(await p.evaluate(() => FEEL.cueOf('mouth', 'snap').v === 'pew' && FEEL.cueOf('mouth', 'wave').v === 'zoom' && FEEL.cueOf('mouth', 'refuse').v === 'uhoh' && FEEL.cueOf('silent', 'snap') === null), 'the 8-bit pack maps snap, the filter wave and refuse to its mouth voices; the silent pack maps to nothing');
   const wav = await p.evaluate(async () => { FEEL.log.length = 0; const t = FEEL.now(); FEEL.play('snap'); FEEL.play('note', {i: 2, delay: .2}); const b = atob(await FEEL.wav(t - .05, t + 1)); let peak = 0; for (let i = 44; i < b.length; i += 2){ let v = b.charCodeAt(i) | (b.charCodeAt(i + 1) << 8); if (v > 32767) v -= 65536; peak = Math.max(peak, Math.abs(v)); } return {head: b.slice(0, 4) + b.slice(8, 12), bytes: b.length, peak}; });
   ok(wav.head === 'RIFFWAVE' && Math.abs(wav.bytes - (44 + 50400 * 4)) <= 8, 'FEEL.wav renders the log as a 48 kHz stereo WAV', wav);
-  ok(wav.peak > 800 && wav.peak < 32000, 'the rendered soundtrack is audible and does not clip', wav);
+  ok(wav.peak > 150 && wav.peak < 3300, 'the rendered soundtrack is there, and muted: at the default volume its loudest moment is under a tenth of full scale', wav);
+  const BR = await p.evaluate(async () => { const pk = async f => { FEEL.log.length = 0; const t = FEEL.now(); f(); const b = atob(await FEEL.wav(t - .02, t + .4)); let m = 0; for (let i = 44; i < b.length; i += 2){ let v = b.charCodeAt(i) | (b.charCodeAt(i + 1) << 8); if (v > 32767) v -= 65536; m = Math.max(m, Math.abs(v)); } return m; };
+    const bright = await pk(() => FEEL.note('hat', {f: 8000}, 1)), round = await pk(() => FEEL.note('pluck', {f: 110}, 1)); FEEL.log.length = 0; return {bright, round, ratio: bright / round}; });
+  ok(BR.ratio < MUTED, 'every sound goes through the soft filter: a hiss at 8 kHz comes out far quieter than a low plucked note', BR);
   const silent = await p.evaluate(async () => { FEEL.setTheme('quiet'); FEEL.log.length = 0; const r = FEEL.play('snap'); FEEL.setTheme('studio'); FEEL.log.length = 0; return r; });
   ok(silent === false, 'the Quiet theme plays nothing even with sound on');
   // every pack tells a refusal from a success, and a refused tile from a refused piece (reviewers found packs where they were one sound)
   ok(await p.evaluate(() => [...new Set(FEEL.rows.sound_packs.map(r => r.pack))].filter(k => k !== 'silent').every(k => { const sig = n => { const c = FEEL.cueOf(k, n); return c && [c.v, c.m.k, c.m.d].join(); }; return sig('refuse') && sig('bonk') && sig('refuse') !== sig('bonk') && sig('refuse') !== sig('snap') && sig('wave') !== sig('refuse') && new Set(['tap', 'tab', 'snap', 'pin', 'note'].map(sig)).size === 5; })), 'in every pack refuse, bonk, snap and the wave differ, and tap, tab, snap, pin and note are five sounds');
-  // the music toy: one more thing selected is a longer jingle, a dot through a gate is that gate's bell, and every note is in one scale
-  await p.evaluate(() => { FEEL.setTheme('musictoy'); switchTab('dash'); FEEL.log.length = 0; DASH.addSlicer('payer', {values: ['HW']}); }); await p.waitForTimeout(300);
-  await p.evaluate(() => DASH.addSlicer('payer', {values: ['HW', 'EC']})); await p.waitForTimeout(300);
-  const J = await p.evaluate(() => FEEL.log.filter(e => e.name === 'jingle').map(e => e.p.n));
-  ok(J.length === 2 && J[1] > J[0], 'Music toy: each thing selected plays a jingle, longer than the last', J);
-  await p.evaluate(() => DASH.removeSlicer('payer')); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => FEEL.log.filter(e => e.name === 'jingle').length) === 2, 'taking a selection away plays no jingle');
-  await p.evaluate(() => switchTab('flows')); await p.waitForTimeout(900); await p.click('[data-flmode="dots"]'); await p.evaluate(() => { FEEL.log.length = 0; }); await p.waitForTimeout(5000);
-  const B = await p.evaluate(() => ({bells: FEEL.log.filter(e => e.name === 'bell').length, played: FEEL.toy.played, rate: FEEL.log.filter(e => e.name === 'bell').length / 5}));
-  ok(B.bells >= 3 && B.rate <= 25, 'Music toy: dots that reach a node in Flows ring it, at a rate you can follow', B);
-  await p.evaluate(() => { FEEL.setTheme('studio'); FEEL.log.length = 0; }); await p.waitForTimeout(2500);
-  ok(await p.evaluate(() => FEEL.log.filter(e => e.name === 'bell').length) === 0, 'in the default theme the dots are silent');
-  await p.click('[data-flmode="sankey"]'); await p.waitForTimeout(600);
-  await p.evaluate(() => { switchTab('dash'); });
+  // ---- the music toy: its own rows of notes, played as a step mixer and drawn as a flow by FlowCore
+  await p.evaluate(() => { switchTab('dash'); FEEL.setTheme('musictoy'); FEEL.log.length = 0; }); await p.waitForTimeout(300);
+  const TY = await p.evaluate(() => { const T = FEEL.toy, R = FEEL_ROWS, rows = R.toy_notes.filter(r => r.pattern === T.pattern), per = {}, want = new Set();
+    rows.forEach(r => (per[r.player] = per[r.player] || []).push(r));
+    Object.values(per).forEach(l => { l.sort((a, b) => a.step - b.step); l.forEach((r, i) => { const nx = l[(i + 1) % l.length]; if (nx.pad !== r.pad) want.add(r.pad + '>' + nx.pad); }); });
+    const got = [...document.querySelectorAll('#feeltoy .toy-link')].map(l => l.dataset.key).sort(), pent = [110, 130.81, 146.83, 164.81, 196];
+    const inKey = R.toy_pads.filter(r => /pluck|chime/.test(r.voice)).every(r => pent.some(f => { const o = Math.log2(+r.hz / f); return Math.abs(o - Math.round(o)) < .002; }));
+    return {open: T.open && !document.getElementById('feeltoy').hidden, rows: rows.length, on: document.querySelectorAll('#feeltoy .toy-cell[aria-pressed=true]').length, want: [...want].sort(), got, inKey, health: /payer|member|claim/i.test(JSON.stringify([R.toy_notes, R.toy_pads, R.toy_patterns])), inert: [...document.body.children].filter(e => e.inert).length, table: document.querySelectorAll('#feeltoy .toy-table tbody tr').length, audit: FEEL.audit(document.getElementById('feeltoy')).slice(0, 3)}; });
+  ok(TY.open && TY.rows > 10 && TY.on === TY.rows && TY.table === TY.rows && !TY.health, 'choosing Music toy opens the mixer on its own rows of notes: one lit cell and one table row per note, nothing from the health plan', TY);
+  ok(TY.want.length > 5 && JSON.stringify(TY.want) === JSON.stringify(TY.got), 'the flow is the same rows: one link for each move a player makes between two pads, with the move back to the start of the bar', TY);
+  ok(TY.inKey && TY.inert > 0 && TY.audit.length === 0, 'every bass and lead pad is a note of one pentatonic scale, the page behind the toy is inert, and the toy passes the contrast audit', TY);
+  await p.evaluate(() => { FEEL.log.length = 0; FEEL.toy.level.Bass = .5; }); await p.click('[data-toyplay]'); await p.waitForTimeout(1700);
+  const PL = await p.evaluate(() => { const T = FEEL.toy, ev = FEEL.log.filter(e => e.name === 'pad'), rs = T.rows[T.pattern], exp = [];
+    for (let k = 0; exp.length < ev.length && k < 400; k++) rs.filter(r => r.step === k % 16).forEach(r => exp.push(r));
+    const seq = ev.every((e, i) => exp[i] && e.p.f === T.pads.find(q => q.pad === exp[i].pad).hz && Math.abs(e.m.g - exp[i].velocity * T.level[exp[i].player]) < 1e-9);
+    const cl = []; ev.forEach(e => { const ms = e.t * 1000; if (!cl.length || ms - cl[cl.length - 1] > 30) cl.push(ms); });
+    const gaps = cl.slice(1).map((c, i) => c - cl[i]), onGrid = gaps.every(g => { const n = Math.round(g / 125); return n >= 1 && Math.abs(g - n * 125) < 25; });
+    return {n: ev.length, seq, bass: ev.filter(e => e.v === 'pluck').map(e => e.m.g), gaps: gaps.map(Math.round), onGrid, dots: [...document.querySelectorAll('.toy-dot')].filter(d => d.style.display !== 'none').length, now: document.querySelectorAll('.toy-cell.now').length, pressed: document.querySelector('[data-toyplay]').getAttribute('aria-pressed')}; });
+  ok(PL.n >= 8 && PL.seq && PL.bass.length > 0 && PL.bass.every(g => g < .45), 'Play sounds each row at its step, in order, at its pad’s pitch, at its velocity times its player’s level', PL);
+  ok(PL.onGrid && PL.gaps.length >= 4, 'the notes land on the tempo’s grid (sixteenth notes at 120 beats a minute)', PL);
+  ok(PL.dots === 4 && PL.now > 0 && PL.pressed === 'true', 'while it plays each player is a dot on the flow and the grid marks the step', PL);
+  const MU = await p.evaluate(async () => { const T = FEEL.toy, w = ms => new Promise(r => setTimeout(r, ms)), dots = () => [...document.querySelectorAll('.toy-dot')].filter(d => d.style.display !== 'none');
+    document.querySelector('[data-toymute="Lead"]').click(); await w(250); FEEL.log.length = 0; await w(1100);
+    const lead = FEEL.log.filter(e => e.name === 'pad' && e.v === 'chime').length, other = FEEL.log.filter(e => e.name === 'pad').length, leadDot = dots().some(d => d.dataset.player === 'Lead'); document.querySelector('[data-toymute="Lead"]').click();
+    let moving = 0; for (let i = 0; i < 25; i++){ await w(40); moving += dots().filter(d => !d.dataset.at).length; }
+    FEEL.setSound(false); await w(200); const f0 = T.fired; FEEL.log.length = 0; await w(700); const silent = {fired: T.fired - f0, log: FEEL.log.length, hint: !document.querySelector('.toy-quiet').hidden};
+    FEEL.setSound(true); FEEL.setLess(true); await w(300); let still = 0; for (let i = 0; i < 25; i++){ await w(40); still += dots().filter(d => !d.dataset.at).length; } FEEL.setLess(false);
+    return {lead, other, leadDot, moving, silent, still}; });
+  ok(MU.lead === 0 && MU.other > 0 && !MU.leadDot, 'a muted player makes no sound and has no dot, while the others play on', MU);
+  ok(MU.silent.fired > 0 && MU.silent.log === 0 && MU.silent.hint, 'with sound off the beat still runs, silently, and the toy says so', MU);
+  ok(MU.moving > 0 && MU.still === 0, 'dots travel between pads, and with less motion a dot sits at its pad and does not travel', MU);
+  await p.click('[data-toyplay]');
+  const ED = await p.evaluate(() => { const T = FEEL.toy, n0 = T.rows[T.pattern].length, cell = (pad, s) => document.querySelector(`.toy-cell[data-pad="${pad}"][data-step="${s}"]`);
+    cell('snare', 2).click(); const added = T.rows[T.pattern].length - n0, link = !!document.querySelector('.toy-link[data-key="kick>snare"]');
+    cell('snare', 0).click(); // the Beat player already hits the kick at step 0: the note moves, it doesn't double
+    const at0 = T.rows[T.pattern].filter(r => r.player === 'Beat' && r.step === 0).map(r => r.pad), kickOff = cell('kick', 0).getAttribute('aria-pressed');
+    document.querySelector('[data-toyreset]').click();
+    const back = JSON.stringify(T.rows[T.pattern].map(r => [r.pad, r.step])) === JSON.stringify(FEEL_ROWS.toy_notes.filter(r => r.pattern === T.pattern).map(r => [r.pad, +r.step]));
+    const sel = document.querySelector('[data-toypat]'); sel.value = 'waltz'; sel.dispatchEvent(new Event('change', {bubbles: true}));
+    const waltz = {cells: document.querySelector('.toy-row').querySelectorAll('.toy-cell').length, bpm: T.bpm, on: document.querySelectorAll('.toy-cell[aria-pressed=true]').length, rows: FEEL_ROWS.toy_notes.filter(r => r.pattern === 'waltz').length};
+    sel.value = 'four'; sel.dispatchEvent(new Event('change', {bubbles: true})); return {playing: T.playing, added, link, at0, kickOff, back, waltz}; });
+  ok(!ED.playing && ED.added === 1 && ED.link, 'clicking a cell adds a row, and the flow gains the link that note makes', ED);
+  ok(ED.at0.join() === 'snare' && ED.kickOff === 'false', 'a player is at one pad at a step: a second note at the same step moves it', ED);
+  ok(ED.back && ED.waltz.cells === 12 && ED.waltz.bpm === 96 && ED.waltz.on === ED.waltz.rows, 'Reset puts the shipped rows back, and another beat brings its own length, tempo and notes', ED);
+  await p.click('[data-toyplay]'); await p.waitForTimeout(300); await p.keyboard.press('Escape');
+  const CL = await p.evaluate(() => ({hidden: document.getElementById('feeltoy').hidden, inert: [...document.body.children].filter(e => e.inert).length, playing: FEEL.toy.playing}));
+  ok(CL.hidden && CL.inert === 0 && !CL.playing, 'Escape closes the toy, stops the beat and gives the page back', CL);
+  await p.evaluate(() => { FEEL.setTheme('studio'); FEEL.log.length = 0; }); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => FEEL.log.filter(e => e.name === 'pad').length === 0 && document.getElementById('feeltoy').hidden && getComputedStyle(document.getElementById('feeltoybtn')).display === 'none'), 'in the default theme there is no mixer and nothing plays');
   // captions
   await p.click('#feelopen'); await p.check('#feelmenu [data-feelcap]'); await p.evaluate(() => FEEL.openMenu(false));
   await p.evaluate(() => FEEL.play('refuse')); ok(await p.evaluate(() => document.getElementById('feelcap').classList.contains('on') && /won.t fit/.test(document.getElementById('feelcap').textContent)), 'with captions on a sound shows its caption');

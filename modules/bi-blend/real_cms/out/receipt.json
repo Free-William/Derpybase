@@ -15,67 +15,67 @@
    "why": "Tableau drill path"
   },
   {
-   "item": "Inpatient stays.[Charge per discharge]",
+   "item": "Inpatient discharges.[Charge per discharge]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Covered charges]",
+   "item": "Inpatient discharges.[Covered charges]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Discharges]",
+   "item": "Inpatient discharges.[Discharges]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Hospitals reporting]",
+   "item": "Inpatient discharges.[Hospitals reporting]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Medicare payments]",
+   "item": "Inpatient discharges.[Medicare payments]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Medicare payment per discharge]",
+   "item": "Inpatient discharges.[Medicare payment per discharge]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Medicare share of payment]",
+   "item": "Inpatient discharges.[Medicare share of payment]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Payment per discharge]",
+   "item": "Inpatient discharges.[Payment per discharge]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Total payments]",
+   "item": "Inpatient discharges.[Total payments]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.[Lines in CMS's files]",
+   "item": "Inpatient discharges.[Lines in CMS's files]",
    "status": "native",
    "why": "typed formula compiles to a Tableau calculation"
   },
   {
-   "item": "Inpatient stays.ccn -> Hospital.ccn",
+   "item": "Inpatient discharges.ccn -> Hospital.ccn",
    "status": "native",
    "why": "relationship"
   },
   {
-   "item": "Inpatient stays.data_year -> Year.data_year",
+   "item": "Inpatient discharges.data_year -> Year.data_year",
    "status": "native",
    "why": "relationship"
   },
   {
-   "item": "Inpatient stays.drg_code -> DRG.drg_code",
+   "item": "Inpatient discharges.drg_code -> DRG.drg_code",
    "status": "native",
    "why": "relationship"
   },
@@ -165,22 +165,22 @@
    {
     "field": "fct_inpatient.drg_code",
     "from": "DRG",
-    "to": "DRG (Inpatient stays)"
+    "to": "DRG (Inpatient discharges)"
    },
    {
     "field": "fct_inpatient.covered_charges",
     "from": "Covered charges",
-    "to": "Covered charges (Inpatient stays)"
+    "to": "Covered charges (Inpatient discharges)"
    },
    {
     "field": "fct_inpatient.total_payments",
     "from": "Total payments",
-    "to": "Total payments (Inpatient stays)"
+    "to": "Total payments (Inpatient discharges)"
    },
    {
     "field": "fct_inpatient.medicare_payments",
     "from": "Medicare payments",
-    "to": "Medicare payments (Inpatient stays)"
+    "to": "Medicare payments (Inpatient discharges)"
    }
   ]
  }

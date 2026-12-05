@@ -1,5 +1,5 @@
 subject,attr,value
-table:fct_inpatient,caption,Inpatient stays
+table:fct_inpatient,caption,Inpatient discharges
 table:dim_hospital,caption,Hospital
 table:dim_drg,caption,DRG
 table:dim_year,caption,Year
@@ -16,9 +16,9 @@ column:dim_hospital.ruca_code,caption,Rural-urban code
 column:dim_hospital.ruca_desc,caption,Rural-urban area
 column:dim_hospital.ruca_desc,description,"Rural-Urban Commuting Area of the hospital's ZIP, in words, as of the most recent year."
 column:dim_drg.drg_code,caption,DRG code
-column:dim_drg.drg_code,description,"Medicare Severity Diagnosis Related Group, three characters with leading zeros. A few codes were redefined between years."
+column:dim_drg.drg_code,description,"Medicare Severity Diagnosis Related Group, three characters with leading zeros."
 column:dim_drg.drg_desc,caption,DRG
-column:dim_drg.drg_desc,description,"CMS's wording for the DRG in the most recent year it appears."
+column:dim_drg.drg_desc,description,"CMS's wording for the DRG, cut off at 88 characters in CMS's file (some end mid-word)."
 column:fct_inpatient.ccn,hidden,true
 column:fct_inpatient.drg_code,hidden,true
 column:fct_inpatient.data_year,hidden,true
@@ -31,7 +31,7 @@ column:fct_inpatient.total_payments,hidden,true
 column:fct_inpatient.medicare_payments,hidden,true
 measure:fct_inpatient.discharges,formula,sum(fct_inpatient.total_discharges)
 measure:fct_inpatient.discharges,caption,Discharges
-measure:fct_inpatient.discharges,description,"Original Medicare inpatient discharges. A hospital and DRG with fewer than 11 in a year isn't in CMS's file, so totals run below all Medicare stays."
+measure:fct_inpatient.discharges,description,"Original Medicare inpatient discharges. A hospital and DRG with fewer than 11 in a year isn't in CMS's file, so totals run below all Medicare discharges."
 measure:fct_inpatient.discharges,folder,Volume
 measure:fct_inpatient.discharges,format,integer
 measure:fct_inpatient.hospitals,formula,count_distinct(fct_inpatient.ccn)
@@ -41,7 +41,7 @@ measure:fct_inpatient.hospitals,folder,Volume
 measure:fct_inpatient.hospitals,format,integer
 measure:fct_inpatient.payments,formula,sum(fct_inpatient.total_payments)
 measure:fct_inpatient.payments,caption,Total payments
-measure:fct_inpatient.payments,description,"Paid to hospitals from all payers, the patient's share included: CMS's average total payment times discharges, line by line."
+measure:fct_inpatient.payments,description,"Paid to hospitals from all payers, the patient's share included: CMS's average total payment times discharges, line by line. Not Medicare's spending, and not a national total: lines under 11 discharges are missing."
 measure:fct_inpatient.payments,folder,Dollars
 measure:fct_inpatient.payments,format,currency:USD:0
 measure:fct_inpatient.medicare_paid,formula,sum(fct_inpatient.medicare_payments)
@@ -56,23 +56,23 @@ measure:fct_inpatient.charges,folder,Dollars
 measure:fct_inpatient.charges,format,currency:USD:0
 measure:fct_inpatient.pay_per_discharge,formula,"ratio(sum(fct_inpatient.total_payments), sum(fct_inpatient.total_discharges))"
 measure:fct_inpatient.pay_per_discharge,caption,Payment per discharge
-measure:fct_inpatient.pay_per_discharge,description,"Total payments over discharges, so every stay counts once. Averaging CMS's per-line averages instead overstates it by about 5%."
-measure:fct_inpatient.pay_per_discharge,folder,Per discharge
+measure:fct_inpatient.pay_per_discharge,description,"Total payments over discharges, so every discharge counts once. Averaging CMS's per-line averages instead overstates it by about 5%. It moves with the mix of DRGs: 2020 and 2021 had fewer, costlier discharges."
+measure:fct_inpatient.pay_per_discharge,folder,Rates
 measure:fct_inpatient.pay_per_discharge,format,currency:USD:0
 measure:fct_inpatient.medicare_per_discharge,formula,"ratio(sum(fct_inpatient.medicare_payments), sum(fct_inpatient.total_discharges))"
 measure:fct_inpatient.medicare_per_discharge,caption,Medicare payment per discharge
 measure:fct_inpatient.medicare_per_discharge,description,"Medicare payments over discharges."
-measure:fct_inpatient.medicare_per_discharge,folder,Per discharge
+measure:fct_inpatient.medicare_per_discharge,folder,Rates
 measure:fct_inpatient.medicare_per_discharge,format,currency:USD:0
 measure:fct_inpatient.charge_per_discharge,formula,"ratio(sum(fct_inpatient.covered_charges), sum(fct_inpatient.total_discharges))"
 measure:fct_inpatient.charge_per_discharge,caption,Charge per discharge
 measure:fct_inpatient.charge_per_discharge,description,"Covered charges over discharges. A list price."
-measure:fct_inpatient.charge_per_discharge,folder,Per discharge
+measure:fct_inpatient.charge_per_discharge,folder,Rates
 measure:fct_inpatient.charge_per_discharge,format,currency:USD:0
 measure:fct_inpatient.medicare_share,formula,"ratio(sum(fct_inpatient.medicare_payments), sum(fct_inpatient.total_payments))"
 measure:fct_inpatient.medicare_share,caption,Medicare share of payment
 measure:fct_inpatient.medicare_share,description,"Medicare payments over total payments. The rest is the patient's share and other payers."
-measure:fct_inpatient.medicare_share,folder,Per discharge
+measure:fct_inpatient.medicare_share,folder,Rates
 measure:fct_inpatient.medicare_share,format,percent:1
 measure:fct_inpatient.row_count,caption,Lines in CMS's files
 measure:fct_inpatient.row_count,description,"One line per hospital, DRG and year. Not a count of stays."

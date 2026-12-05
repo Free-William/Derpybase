@@ -25,8 +25,9 @@ create table stg (data_year int, ccn text, hospital_name text, city text, street
                   avg_covered_charge numeric(14,2), avg_total_payment numeric(14,2), avg_medicare_payment numeric(14,2));
 """
 
-# A hospital's name, a DRG's wording and a hospital's rural-urban code change between years: each dimension keeps the
-# most recent year's, and the fact table keeps none of them.
+# A hospital's name (628 of them) and its rural-urban code (37) change between years: the dimension keeps the most
+# recent year's, and the fact table keeps neither. In these five files no hospital changes state and no DRG code
+# changes its wording, so that rule decides nothing for State or DRG.
 MODEL = """
 set search_path to {s};
 create table dim_year (data_year int primary key);
@@ -70,7 +71,10 @@ def decode(raw):
 
     def cp1252(e):
         n[0] += e.end - e.start
-        return e.object[e.start:e.end].decode("cp1252"), e.end
+        try:
+            return e.object[e.start:e.end].decode("cp1252"), e.end
+        except UnicodeDecodeError:
+            sys.exit("byte %r at %d is neither UTF-8 nor Windows-1252: not guessing" % (e.object[e.start:e.end], e.start))
     codecs.register_error("cp1252_stray", cp1252)
     return raw.decode("utf-8-sig", errors="cp1252_stray"), n[0]
 

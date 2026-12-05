@@ -26,7 +26,9 @@ The likely outcome is "challenged": the core gets delivered and the breadth (hyb
 
 ## Against what happened
 
-- **Two clocks.** The repository's first commit was 29 Nov 21:03 UTC; 5.1 days later it holds 443 commits and 73 PRs. But the team space opened on 18 October, the core pattern and kernel came on 24 to 26 November, and the healthcare scenario arrived in the first commit. The honest comparison uses the 48-day clock: 18 to 22 months against 48 days is about 11 to 14 times faster in calendar time.
+- **Three clocks.** The headline clock starts on **24 November**, when the spec work began (the eight core rules, C1 to C8, in [doc 22](22-the-story-so-far.md)). Before that, by Will's account, it was play and Tableau pipelines. Eleven days later all 20 packages exist: 18 to 22 months against 11 days is about **50 to 60 times faster** in calendar time.
+- **The conservative bound** starts on 18 October, when the team space opened, because that play built habits and Tableau lessons that fed in: 48 days, still **11 to 14 times faster**.
+- **Not used for ratios:** the repository's own clock (first commit 29 Nov 21:03 UTC, 5.1 days, 443 commits, 73 PRs) flatters us. Will's twenty years of BI experience is on no clock at all.
 - **One human,** plus AI agents, mostly Claude. Our own cost isn't measured; compute is ledgered only from 4 December (doc 30).
 
 ## What a skeptic should knock

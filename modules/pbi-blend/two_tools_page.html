@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio · One semantic layer, two tools (draft)</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#fff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --accent:#4b3fd1; --accent-soft:#eeecff; --tab:#1f5fa8; --tab-soft:#e8f0fa; --pbi:#a87b00; --pbi-soft:#fbf3dc;
+  --ok:#1d7a4f; --ok-soft:#e3f3ea; --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --prop-soft:#fdf3dc;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 var(--sans)}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;min-height:660px}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#16161c;color:#f2f2f5}
+header .logo{font-weight:700}
+header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:#1d4d3a;color:#bff0d8}
+header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
+header .sp{flex:1}
+header .src{font-size:11.5px;color:#a8a8b8}
+.lede{display:flex;align-items:center;gap:18px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.lede h1{font-size:17px;margin:0;font-weight:650;flex:1}
+.lede h1 em{font-style:normal;color:var(--accent)}
+.score{display:flex;gap:10px}
+.score>div{border:1px solid var(--line);border-radius:9px;padding:5px 10px;background:#fbfbfa;min-width:190px}
+.score b{font-size:11px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);display:block}
+.score .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:5px 0 3px;background:var(--line2)}
+.score .bar i{display:block}
+.score small{color:var(--ink2);font-size:11.5px}
+.main{display:grid;grid-template-columns:1fr 380px 1fr;min-height:0}
+.col{min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--panel)}
+.col.mid{background:var(--bg);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.col>.hd{padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.col>.hd h2{margin:0;font-size:13px;font-weight:650;display:flex;gap:8px;align-items:center}
+.col>.hd p{margin:3px 0 0;color:var(--muted);font-size:11.5px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+.body{overflow:auto;padding:8px 10px 18px;flex:1}
+.part{margin:4px 0 12px}
+.part>h3{font-size:11px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted);margin:6px 4px}
+.fold{margin:2px 0}
+.fold>.fn{display:flex;align-items:center;gap:6px;padding:3px 6px;color:var(--ink2);font-weight:600;font-size:12.5px}
+.fold>.fn:before{content:"";width:13px;height:10px;border-radius:2px;background:#d9d6cf;display:inline-block}
+.fold .kids{margin-left:16px;border-left:1px dashed var(--line);padding-left:6px}
+.f{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:6px;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f:hover,.f.lit{background:var(--accent-soft)}
+.f.lit{outline:1.5px solid var(--accent)}
+.f .k{font:600 10px var(--mono);width:18px;text-align:center;border-radius:3px;padding:1px 0}
+.f .k.dim{background:#e7eef8;color:#2e5c8a}.f .k.num{background:#e6f3ec;color:#1d7a4f}.f .k.drill{background:#efe9fb;color:#5b3fb5}
+.f .role{font:600 10px var(--mono);color:var(--pbi);background:var(--pbi-soft);border-radius:3px;padding:1px 5px;margin-left:auto}
+.tname{font-weight:650;font-size:12.5px;margin:10px 4px 2px;display:flex;gap:6px;align-items:center}
+.tname:before{content:"";width:12px;height:12px;border-radius:2px;border:2px solid #b7b3aa;display:inline-block}
+.out{margin:12px 4px 0;border:1px solid #f0d6d2;background:var(--held-soft);border-radius:8px;padding:8px 10px}
+.out b{color:var(--held);font-size:11.5px}
+.out div{font-size:12px;color:var(--ink2);margin-top:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:10px 12px;padding:10px 12px}
+.card h4{margin:0 0 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)}
+.subj{font:600 12px var(--mono);color:var(--accent);word-break:break-all}
+.row{display:grid;grid-template-columns:92px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line2);font-size:12px}
+.row:first-of-type{border-top:0}
+.row .a{font:600 11px var(--mono);color:var(--ink2)}
+.row .v{color:var(--ink)}
+.row .meta{grid-column:2;display:flex;gap:6px}
+.pill{font-size:10.5px;border-radius:9px;padding:0 7px;border:1px solid var(--line)}
+.pill.approved{background:var(--ok-soft);color:var(--ok);border-color:#c5e5d3}
+.pill.proposed{background:var(--prop-soft);color:var(--prop);border-color:#f0dcae}
+.hint{color:var(--muted);font-size:12px}
+table.w{width:100%;border-collapse:collapse;font-size:12px}
+table.w th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;padding:3px 4px}
+table.w td{padding:3px 4px;border-top:1px solid var(--line2);font-variant-numeric:tabular-nums}
+table.w td.eq{color:var(--ok);font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+<header><span class="logo">DERPYBase Studio<small>BI modules</small></span><span class="tag">BLEND</span><span class="draft">DRAFT</span><span class="sp"></span><span class="src" id="src"></span></header>
+<div class="lede"><h1>One <em>metadata.csv</em>, published to Tableau and Power BI. Hover a field on either side.</h1><div class="score" id="score"></div></div>
+<div class="main">
+  <div class="col"><div class="hd"><h2><span class="dot" style="background:var(--tab)"></span>Tableau data pane (T1)</h2><p>One folder level: nested folders are flattened, folders list A to Z, a drill path sits inside its folder.</p></div><div class="body" id="tab"></div></div>
+  <div class="col mid"><div class="hd"><h2>The rows behind it</h2><p>One row per fact, with origin and status. The latest row wins; nothing is overwritten.</p></div><div class="body" id="mid"></div></div>
+  <div class="col"><div class="hd"><h2><span class="dot" style="background:var(--pbi)"></span>Power BI field list (P1)</h2><p>Read back from the TMDL written: display folders at any depth, names A to Z inside each folder.</p></div><div class="body" id="pbi"></div></div>
+</div>
+</div>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const K={dim:"Abc",num:"#",drill:"⇣"};
+function field(f){return `<div class="f" data-s="${esc(f.subject)}"><span class="k ${f.kind}">${K[f.kind]}</span>${esc(f.label)}${f.role?'<span class="role">USERELATIONSHIP</span>':""}</div>`}
+function tab(){
+  let h="";
+  for(const p of D.tableau.parts){
+    h+=`<div class="part"><h3>Data source · ${esc(p.name)}</h3>`;
+    for(const fo of p.folders){
+      h+= fo.name?`<div class="fold"><div class="fn">${esc(fo.name)}</div><div class="kids">${fo.fields.map(field).join("")}</div></div>`:fo.fields.map(field).join("");
+    }
+    h+="</div>";
+  }
+  if(D.tableau.left_out.length){
+    h+=`<div class="out"><b>Left out of Tableau (${D.tableau.left_out.length})</b>`+D.tableau.left_out.map(x=>`<div><b style="color:var(--ink)">${esc(x.item)}</b>: ${esc(x.why)}</div>`).join("")+"</div>";
+  }
+  $("#tab").innerHTML=h;
+}
+function tree(items){return items.map(i=>i.folder!==undefined?`<div class="fold"><div class="fn">${esc(i.folder)}</div><div class="kids">${tree(i.children)}</div></div>`:field(i)).join("")}
+function pbi(){$("#pbi").innerHTML=D.powerbi.map(t=>`<div class="tname">${esc(t.name)}</div><div class="kids" style="margin-left:8px">${tree(t.items)}</div>`).join("")}
+function bar(c){const n=c.native+c.fallback+c.blocked;return `<div class="bar"><i style="width:${100*c.native/n}%;background:var(--ok)"></i><i style="width:${100*c.fallback/n}%;background:#e2b33c"></i><i style="width:${100*c.blocked/n}%;background:var(--held)"></i></div><small>${c.native} native · ${c.fallback} fallback · ${c.blocked} left out</small>`}
+function score(){$("#score").innerHTML=`<div><b style="color:var(--tab)">Tableau receipt</b>${bar(D.tableau.counts)}</div><div><b style="color:var(--pbi)">Power BI receipt</b>${bar(D.pbi_counts)}</div>`;
+  $("#src").textContent=`From one run on the demo warehouse (${D.db}); Power BI in ${D.mode}. Invented data.`}
+function idle(){
+  const t=D.witness.tableau, p=D.witness.powerbi;
+  let h=`<div class="card"><h4>Check numbers, computed by the database</h4><table class="w"><tr><th>Measure by payer</th><th></th><th>Tableau</th><th>Power BI</th><th></th></tr>`;
+  for(const c of t){const q=p.find(x=>x.measure===c.measure&&x.by===c.by);if(!q)continue;
+    for(const k of Object.keys(c.results)){const a=c.results[k].value,bb=q.results[k]&&q.results[k].value;
+      h+=`<tr><td>${esc(c.measure.replace(/ \(.*\)$/,""))}</td><td>${esc(k)}</td><td>${a==null?"—":(+a).toLocaleString(undefined,{maximumFractionDigits:2})}</td><td>${bb==null?"—":(+bb).toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="eq">${a===bb?"=":"≠"}</td></tr>`}}
+  h+=`</table></div>`;
+  const role=p.find(x=>/by paid month/.test(x.measure));
+  if(role){h+=`<div class="card"><h4>Only Power BI: ${esc(role.measure)}</h4><table class="w"><tr><th>Year</th><th>Paid</th></tr>`+Object.entries(role.results).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${(+v.value).toLocaleString(undefined,{maximumFractionDigits:2})}</td></tr>`).join("")+`</table><p class="hint">Paid month is an inactive relationship. Tableau's relationships have no inactive state, so T1 leaves it out; Power BI turns it on per measure.</p></div>`}
+  h+=`<div class="card hint">Hover any field. The same field lights up in the other tool, and its rows show here.</div>`;
+  $("#mid").innerHTML=h;
+}
+function show(s){
+  document.querySelectorAll(".f").forEach(e=>e.classList.toggle("lit",e.dataset.s===s));
+  const rs=D.rows[s]||[];
+  if(!s){idle();return}
+  $("#mid").innerHTML=`<div class="card"><h4>Subject</h4><div class="subj">${esc(s)}</div></div><div class="card"><h4>${rs.length} rows</h4>`+
+    (rs.length?rs.map(r=>`<div class="row"><span class="a">${esc(r.attr)}</span><span class="v">${esc(r.value)}</span><span class="meta"><span class="pill ${esc(r.status)}">${esc(r.status)}</span><span class="pill">${esc(r.origin)}</span></span></div>`).join(""):'<span class="hint">No rows: the database names it, nothing describes it yet.</span>')+`</div>`;
+}
+tab();pbi();score();idle();
+document.addEventListener("mouseover",e=>{const f=e.target.closest(".f");if(f)show(f.dataset.s)});
+document.addEventListener("mouseleave",()=>show(null));
+</script>
+</body>
+</html>

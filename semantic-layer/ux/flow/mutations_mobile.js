@@ -12,7 +12,9 @@ const M = [
   ['the title row stays side by side on a phone', ".fl-top{flex-direction:column;gap:8px}", ".fl-top{gap:8px}"],
   ['the care drawing shrinks to the screen again', ".fl-canvas>.fl-svg{min-width:620px}", ".fl-canvas>.fl-svg{}"],
   ['the care drawing cannot scroll sideways', ".fl-canvas{overflow-x:auto;-webkit-overflow-scrolling:touch}", ".fl-canvas{}"],
-  ['the energy board grows to its widest drawing', ".fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div{min-width:0}", ".fl-layers .fl-lmain{grid-template-columns:1fr}"],
+  // two rules keep the board in the screen (the phone media query and the narrow-tab container query): break both
+  ['the energy board grows to its widest drawing', ".fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div{min-width:0}", ".fl-layers .fl-lmain{grid-template-columns:1fr}",
+   "@container (max-width:900px){.fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}", "@container (max-width:900px){.fl-layers .fl-lmain{grid-template-columns:1fr}"],
   ['the layered drawing shrinks to the screen again', ".lx-stage>.lx-svg{min-width:640px}", ".lx-stage>.lx-svg{}"],
   ['the plant drawing shrinks to the screen again', ".lp-stage .lp-svg{min-width:900px}", ".lp-stage .lp-svg{}"],
   ['the layered drawing cannot scroll sideways', ".lx-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}", ".lx-stage{}"],
@@ -27,10 +29,15 @@ const M = [
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(); let missing = 0;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mobmut-'));
-for (const [name, a, b] of M) {
-  const k = src.split(a).length - 1;
-  if (k !== 1) { console.log(k ? 'AMBIGUOUS anchor for mutation:' : 'MISSING anchor for mutation:', name); missing++; continue; }
-  const f = path.join(dir, 'studio.html'); fs.writeFileSync(f, src.replace(a, b));
+for (const [name, ...pairs] of M) {
+  let out = src, bad = 0;
+  for (let i = 0; i < pairs.length; i += 2) {
+    const k = src.split(pairs[i]).length - 1;
+    if (k !== 1) { console.log(k ? 'AMBIGUOUS anchor for mutation:' : 'MISSING anchor for mutation:', name); bad = 1; break; }
+    out = out.replace(pairs[i], pairs[i + 1]);
+  }
+  if (bad) { missing++; continue; }
+  const f = path.join(dir, 'studio.html'); fs.writeFileSync(f, out);
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_mobile.js'), f], {encoding: 'utf8', timeout: 300000});
   const v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, why(r));
 }

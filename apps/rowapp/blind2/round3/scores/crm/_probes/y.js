@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:1000}});
+p.on('pageerror',e=>console.log('PAGEERR',e.message));
+await p.goto('file:///home/user/score3/crm/Y/app/out/app.html');await p.waitForTimeout(500);
+const T=async()=>(await p.innerText('#toast').catch(()=>'')).trim();
+const go=async(v)=>{await p.click(`nav [data-go=${v}], nav [data-v=${v}]`);await p.waitForTimeout(150)};
+const pick=async(sel,n)=>{const v=await p.$$eval(sel+' option',(o,n)=>{const x=o.find(e=>e.textContent.includes(n));return x&&x.value},n);await p.selectOption(sel,v)};
+await go('opps');
+await p.fill('#n-name','Probe deal');await p.click('[data-a=newopp]');await p.waitForTimeout(250);console.log('create no amount:',await T());
+const stage=async(s)=>{await p.click(`[data-a=stage][data-to="${s}"]`);await p.waitForTimeout(150);console.log(' ->',s,await T())};
+await stage('Closed Won');await stage('Qualification');await stage('Proposal');
+await p.evaluate(()=>{const i=[...document.querySelectorAll('#oppForm [data-f],#oppForm input,#oppForm select')];console.log});
+console.log(await p.$$eval('#oppForm input, #oppForm select',x=>x.map(i=>i.id||i.name||i.dataset.f)));
+await b.close()})();

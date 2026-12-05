@@ -1,0 +1,33 @@
+attr,from,to,requires,message,mode
+status,(new),New,kind == 'lead',a new lead starts as New,
+status,(new),Planned,kind == 'activity',a new activity starts as Planned,
+status,(new),Prospecting,kind == 'opp',a new opportunity starts at Prospecting,
+status,New,Working,,,
+status,New,Disqualified,,,
+status,Working,Qualified,email != '',a qualified lead needs an email address,guard
+status,Working,Qualified,,,
+status,Working,Disqualified,,,
+status,Qualified,Converted,owner != '',a converted lead needs an owner,guard
+status,Qualified,Converted,,,
+status,Qualified,Working,,,
+status,Disqualified,Working,,,
+status,Planned,Done,,,
+status,Done,Planned,,,
+status,Prospecting,Qualification,,,
+status,Qualification,Needs analysis,,,
+status,Needs analysis,Proposal,,,
+status,Proposal,Negotiation,,,
+status,Qualification,Prospecting,,,
+status,Needs analysis,Qualification,,,
+status,Proposal,Needs analysis,,,
+status,Negotiation,Proposal,,,
+status,Prospecting,Closed lost,,,
+status,Qualification,Closed lost,,,
+status,Needs analysis,Closed lost,,,
+status,Proposal,Closed lost,,,
+status,Negotiation,Closed lost,,,
+status,*,Closed lost,loss_reason != '',a lost deal needs a loss reason,guard
+status,Closed lost,Qualification,,,
+status,Negotiation,Closed won,,,
+status,Negotiation,Closed won,amount != '' and num(amount) > 0 and owner != '',a won deal needs an amount and an owner,guard
+status,Negotiation,Closed won,"num(amount) < param('approval_limit') or get(approver, 'role') == 'Sales manager'",a deal at or over the approval limit needs a sales manager's approval,guard

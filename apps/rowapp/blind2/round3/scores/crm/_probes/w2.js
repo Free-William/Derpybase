@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+await p.goto('file:///home/user/score3/crm/W/app/index.html#/accounts');await p.waitForTimeout(300);
+await p.click('tr:has-text("Bramblewood Foods") button:has-text("Delete")');await p.waitForTimeout(200);
+console.log(await p.innerText('.flash'));
+await p.goto('file:///home/user/score3/crm/W/app/index.html#/leads');await p.waitForTimeout(300);
+await p.click('tr:has-text("Jonah") button:has-text("Convert")');await p.waitForTimeout(200);console.log(await p.innerText('#cmatch'));
+await p.click('#cform button[type=submit]');await p.waitForTimeout(300);
+await p.goto('file:///home/user/score3/crm/W/app/index.html#/contacts');await p.waitForTimeout(200);console.log('contacts w/ Jonah:',(await p.innerText('body')).split('Jonah').length-1);
+await b.close()})();

@@ -1,0 +1,77 @@
+attr,from,to,requires,message,mode
+status,(new),Identified,kind == 'risk',a new risk starts as Identified,
+status,(new),Draft,kind == 'control' or kind == 'policy',a new control or policy starts as Draft,
+status,(new),Planned,kind == 'test',a new control test starts as Planned,
+status,(new),Open,kind == 'issue',a new issue starts as Open,
+status,(new),Requested,kind == 'waiver',a new policy exception starts as Requested,
+status,Identified,Assessed,kind == 'risk',,
+status,Identified,Assessed,owner != '',assign a risk owner first,guard
+status,Identified,Assessed,likelihood != '' and impact != '',rate inherent likelihood and impact first,guard
+status,Assessed,Treatment,,,
+status,Assessed,Treatment,treatment != '',choose a treatment first,guard
+status,Treatment,Assessed,,,
+status,Treatment,Mitigated,treatment != 'Accept',a risk with treatment Accept must be formally accepted,
+status,Treatment,Mitigated,controls > 0,link at least one control before marking the risk mitigated,guard
+status,Treatment,Mitigated,controls_failing == 0,an ineffective control is relied on; remediate or replace it first,guard
+status,Treatment,Mitigated,residual != '',rate residual likelihood and impact first,guard
+status,Treatment,Mitigated,residual <= param('appetite'),residual risk is above appetite; add controls or accept it formally,guard
+status,Treatment,Accepted,treatment == 'Accept',set the treatment to Accept first,
+status,Treatment,Accepted,residual != '',rate residual likelihood and impact first,guard
+status,Treatment,Accepted,acceptance_reason != '',record why the risk is being accepted,guard
+status,Treatment,Accepted,approver != '' and approver != owner,the approver can't be the risk owner,guard
+status,Treatment,Accepted,"get(approver, 'role') == 'Chief risk officer' or get(approver, 'role') == 'Risk manager'",only a risk manager or the CRO can accept a risk,guard
+status,Treatment,Accepted,"residual < param('cro_limit') or get(approver, 'role') == 'Chief risk officer'",residual at or above the CRO limit needs the Chief risk officer to accept it,guard
+status,Mitigated,Assessed,,,
+status,Accepted,Assessed,,,
+status,Mitigated,Closed,,,
+status,Accepted,Closed,,,
+status,Mitigated,Closed,open_issues == 0,close the risk's open issues first,guard
+status,Accepted,Closed,open_issues == 0,close the risk's open issues first,guard
+status,Closed,Identified,kind == 'risk',,
+status,Draft,Active,kind == 'control',,
+status,Draft,Active,owner != '',assign a control owner first,guard
+status,Active,Retired,kind == 'control',,
+status,Retired,Active,kind == 'control',,
+status,Planned,In progress,,,
+status,Planned,In progress,tester != '',assign a tester first,guard
+status,Planned,In progress,tester != control_owner,a control owner can't test their own control,guard
+status,Planned,In progress,"get(tester, 'role') == 'Internal auditor' or get(tester, 'role') == 'Compliance officer'",only internal audit or compliance can test a control,guard
+status,In progress,Planned,,,
+status,In progress,Completed,,,
+status,In progress,Completed,result != '' and sample_size != '' and exceptions_found != '',record the sample size and exceptions and the result first,guard
+status,In progress,Completed,result != 'Pass' or num(exceptions_found) == 0,a test with exceptions can't be a clean pass,guard
+status,In progress,Completed,result == 'Pass' or issues_raised > 0,a test that didn't pass must raise an issue,guard
+status,Completed,In progress,,,
+status,Open,Remediation,,,
+status,Open,Remediation,owner != '' and action_plan != '',agree an owner and an action plan first,guard
+status,Open,Remediation,due != '',set a remediation due date,guard
+status,Remediation,Pending validation,,,
+status,Remediation,Pending validation,closure_evidence != '',attach closure evidence first,guard
+status,Pending validation,Remediation,,,
+status,Pending validation,Closed,,,
+status,Pending validation,Closed,validator != '' and validator != owner,the validator can't be the issue owner,guard
+status,Pending validation,Closed,"get(validator, 'role') == 'Internal auditor' or get(validator, 'role') == 'Chief risk officer'",only internal audit or the CRO can validate an issue's closure,guard
+status,Closed,Open,kind == 'issue',,
+status,Draft,In review,kind == 'policy',,
+status,Draft,In review,owner != '' and version != '',a policy needs an owner and a version label,guard
+status,In review,Draft,,,
+status,In review,Approved,kind == 'policy',,
+status,In review,Approved,approver != '' and approver != owner,the approver can't be the policy owner,guard
+status,In review,Approved,"get(approver, 'role') == 'Chief risk officer' or get(approver, 'role') == 'Compliance officer'",only the CRO or a compliance officer can approve a policy,guard
+status,In review,Approved,next_review != '',set the next review date,guard
+status,Approved,In review,kind == 'policy',,
+status,Approved,Retired,kind == 'policy',,
+status,Approved,Retired,active_waivers == 0,end the policy's active exceptions first,guard
+status,Requested,Approved,kind == 'waiver',,
+status,Requested,Approved,approver != '' and approver != requested_by,you can't approve your own exception,guard
+status,Requested,Approved,justification != '' and compensating != '',an exception needs a justification and a compensating control,guard
+status,Requested,Approved,days_left > 0 and days_left <= param('max_waiver_days'),an exception must end in the future and within the maximum term,guard
+status,Requested,Approved,"get(policy, 'status') == 'Approved'",the policy must be in force,guard
+status,Requested,Approved,"get(approver, 'role') == 'Chief risk officer' or get(approver, 'role') == 'Compliance officer'",only the CRO or a compliance officer can approve an exception,guard
+status,Requested,Denied,kind == 'waiver',,
+status,Approved,Closed,kind == 'waiver',,
+effectiveness,(new),Not tested,,a new control starts Not tested,
+effectiveness,*,*,,,
+effectiveness,*,Effective,tests_passed > 0,a control can only be rated Effective after a passing test,guard
+severity,*,*,,,
+severity,*,*,status != 'Closed',a closed issue's severity is final,guard

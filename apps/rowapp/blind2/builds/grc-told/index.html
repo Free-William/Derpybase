@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bastion GRC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f5f8;color:#1d2533}
+header{background:#1f2f4a;color:#fff;padding:10px 18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;letter-spacing:.5px}
+header label{font-size:12px;opacity:.9}
+header select,header input{margin-left:4px}
+nav{background:#2b4166;display:flex;gap:2px;padding:0 12px}
+nav button{background:none;border:0;color:#cfd9ea;padding:10px 14px;cursor:pointer;font-size:14px}
+nav button.on{background:#f3f5f8;color:#1f2f4a;font-weight:600}
+main{padding:18px;max-width:1300px}
+.banner{background:#fff3cd;border:1px solid #e6c65c;padding:8px 12px;margin-bottom:12px;border-radius:4px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border-bottom:1px solid #e1e6ee;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#e9eef6;font-size:12px;text-transform:uppercase;color:#4a5872}
+tr.click{cursor:pointer} tr.click:hover{background:#f5f8fd}
+.card{background:#fff;border:1px solid #dbe1ea;border-radius:6px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.kpi{font-size:28px;font-weight:700}
+.prov{font-size:11px;color:#66738a}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#e1e6ee;margin-left:4px}
+.b-warn{background:#ffe1b3;color:#7a4500}.b-bad{background:#f8c9c9;color:#8a1010}.b-ok{background:#cdeccd;color:#195c19}
+.signed{background:#fff6e0;border-left:3px solid #e0a020;padding:4px 8px;margin-top:4px;font-size:12px}
+button.act{background:#2b5fb4;color:#fff;border:0;border-radius:4px;padding:5px 10px;cursor:pointer}
+button.act:disabled{background:#9aa7bd;cursor:not-allowed}
+button.sec{background:#fff;border:1px solid #9aa7bd;border-radius:4px;padding:4px 9px;cursor:pointer}
+textarea{width:100%;font-family:monospace;font-size:12px}
+.heat td{width:56px;height:44px;text-align:center;font-weight:700;border:1px solid #fff}
+.muted{color:#66738a}
+h2{margin:4px 0 12px;font-size:18px} h3{margin:0 0 8px;font-size:15px}
+.msg{padding:6px 10px;margin:8px 0;background:#e3f0ff;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bastion GRC</h1>
+  <label>Acting as
+    <select id="user"></select>
+  </label>
+  <label>View as of
+    <input type="datetime-local" id="asof" step="60">
+  </label>
+  <button class="sec" id="live">Back to live</button>
+  <span id="mode" class="badge"></span>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+'use strict';
+// ---------------------------------------------------------------------------
+// Schema: declared lists for every enumerated field
+// ---------------------------------------------------------------------------
+const SCALE = ['1','2','3','4','5'];
+const SCHEMA = {
+  risk: { label:'Risks', one:'Risk', prefix:'RSK', fields:{
+    title:{label:'Title'}, category:{label:'Category', list:['Operational','Strategic','Financial','Compliance','Technology','Third-Party']},
+    status:{label:'Status', list:['Identified','Assessed','Treating','Accepted','Closed']},
+    likelihood:{label:'Likelihood', list:SCALE}, impact:{label:'Impact', list:SCALE},
+    owner:{label:'Owner'}, treatment:{label:'Treatment plan'} } },
+  control: { label:'Controls', one:'Control', prefix:'CTL', fields:{
+    title:{label:'Title'}, code:{label:'Framework code', list:['ISO27001-A.5.15','ISO27001-A.8.13','ISO27001-A.8.16','SOX-ITGC-01','SOX-ITGC-04','NIST-PR.AC-1','NIST-DE.CM-7','PCI-DSS-8.3']},
+    type:{label:'Type', list:['Preventive','Detective','Corrective']},
+    frequency:{label:'Frequency', list:['Continuous','Daily','Weekly','Monthly','Quarterly','Annual']},
+    status:{label:'Status', list:['Design','Operating','Deficient','Retired']},
+    effectiveness:{label:'Effectiveness', list:['Effective','Partially Effective','Ineffective','Not Tested']},
+    owner:{label:'Owner'} } },
+  finding: { label:'Findings', one:'Finding', prefix:'FND', fields:{
+    title:{label:'Title'}, severity:{label:'Severity', list:['Low','Medium','High','Critical']},
+    status:{label:'Status', list:['Open','Remediating','Validated','Closed']},
+    control:{label:'Related control'}, due:{label:'Due date', date:true}, owner:{label:'Owner'} } }
+};
+const PEOPLE = ['Priya Nandakumar (Risk Manager)','Tomasz Weller (Control Owner)','Ama Oduya (Compliance Lead)','Lucas Ferreira-Holm (Internal Audit)'];
+
+function validate(entity, field, value){
+  const sch = SCHEMA[entity];
+  if(!sch) return 'Unknown record type "'+entity+'"';
+  const def = sch.fields[field];
+  if(!def) return 'Unknown field "'+field+'" for '+sch.one;
+  if(typeof value!=='string') return 'Value is not text';
+  if(def.list && !def.list.includes(value)) return '"'+value+'" is not in the declared list for '+def.label+' ('+def.list.join(', ')+')';
+  if(def.date && value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '"'+value+'" is not a date (YYYY-MM-DD)';
+  if(field==='title' && !value.trim()) return 'Title cannot be empty';
+  return null;
+}
+const sameSrc=(a,b)=>a&&b&&a.kind===b.kind&&a.name===b.name;
+
+// ---------------------------------------------------------------------------
+// Event log (append-only) and fold. Every value is derived from the log, so
+// the app can be replayed to any earlier moment.
+// ---------------------------------------------------------------------------
+const KEY='bastion-grc-log-v1';
+let LOG = [];
+function load(){ try{ LOG = JSON.parse(localStorage.getItem(KEY)||'[]'); }catch(e){ LOG=[]; } if(!LOG.length){ LOG=seed(); save(); } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(LOG)); }
+function nextAt(){ const last = LOG.length?LOG[LOG.length-1].at:0; return Math.max(Date.now(), last+1); }
+function append(ev){ ev.id='E'+(LOG.length+1); ev.at = ev.at||nextAt(); LOG.push(ev); save(); return ev; }
+
+function fold(events, until){
+  const S={rec:{risk:{},control:{},finding:{}}, conflicts:[], quarantine:[], signoffs:{}, results:{}};
+  for(const e of events){ if(until!=null && e.at>until) break; applyEv(S,e); }
+  return S;
+}
+function applyEv(S,e){
+  if(e.type==='assert') return applyAssert(S,e);
+  if(e.type==='resolve'){
+    const c=S.conflicts.find(x=>x.id===e.cid); if(!c||c.status!=='open'){ S.results[e.id]='ignored'; return; }
+    const ch=c.cands[e.pick]; if(!ch){ S.results[e.id]='ignored'; return; }
+    const r=S.rec[c.entity][c.rec]; const prev=r.f[c.field];
+    r.f[c.field]={value:ch.value, src:ch.src, at:ch.at, ev:e.id, resolvedBy:e.src, resolvedAt:e.at, hist:(prev?[...(prev.hist||[]),strip(prev)]:[])};
+    c.status='resolved'; c.resolvedBy=e.src; c.resolvedAt=e.at; c.chosen=e.pick; S.results[e.id]='resolved';
+    return;
+  }
+  if(e.type==='qfix'||e.type==='qdismiss'){
+    const q=S.quarantine.find(x=>x.id===e.qid); if(!q||q.status!=='held'){ S.results[e.id]='ignored'; return; }
+    if(e.type==='qdismiss'){ q.status='dismissed'; q.closedBy=e.src; q.closedAt=e.at; S.results[e.id]='dismissed'; return; }
+    const reason=validate(q.ev.entity,q.ev.field,e.value);
+    if(reason){ S.results[e.id]='invalid'; return; }
+    q.status='corrected'; q.closedBy=e.src; q.closedAt=e.at; q.fixed=e.value;
+    const cur=S.rec[q.ev.entity][q.ev.rec]&&S.rec[q.ev.entity][q.ev.rec].f[q.ev.field];
+    applyAssert(S,{id:e.id,type:'assert',entity:q.ev.entity,rec:q.ev.rec,field:q.ev.field,value:e.value,src:e.src,at:e.at,base:cur?cur.ev:null,note:'Corrected held value "'+q.ev.value+'" from '+q.ev.src.name});
+    return;
+  }
+  if(e.type==='signoff'){
+    const r=S.rec[e.entity][e.rec]; if(!r) return;
+    const snap={}; for(const f in r.f) snap[f]={value:r.f[f].value, src:r.f[f].src, at:r.f[f].at};
+    (S.signoffs[e.entity+'|'+e.rec] ||= []).push({by:e.src, at:e.at, note:e.note||'', snap});
+    S.results[e.id]='signed';
+  }
+}
+function strip(v){ return {value:v.value, src:v.src, at:v.at, ev:v.ev, resolvedBy:v.resolvedBy}; }
+function applyAssert(S,e){
+  const v = typeof e.value==='string'? e.value.trim() : e.value;
+  const reason=validate(e.entity,e.field,v);
+  if(reason){ S.quarantine.push({id:'Q-'+e.id, ev:e, reason, status:'held', at:e.at}); S.results[e.id]='held'; return; }
+  const r = (S.rec[e.entity][e.rec] ||= {id:e.rec, f:{}});
+  const key=e.entity+'|'+e.rec+'|'+e.field;
+  const cand={value:v, src:e.src, at:e.at, ev:e.id, note:e.note};
+  const open=S.conflicts.find(c=>c.status==='open'&&c.key===key);
+  if(open){
+    const same=open.cands.find(c=>c.value===v);
+    if(same) (same.also ||= []).push({src:e.src,at:e.at}); else open.cands.push(cand);
+    S.results[e.id]='conflict'; return;
+  }
+  const cur=r.f[e.field];
+  if(!cur){ r.f[e.field]={...cand, hist:[]}; S.results[e.id]='stored'; return; }
+  if(cur.value===v){ (cur.also ||= []).push({src:e.src,at:e.at}); S.results[e.id]='corroborated'; return; }
+  // A person who edited while looking at the current value is making a deliberate change.
+  const deliberate = e.src.kind==='person' && e.base===cur.ev;
+  // A non-person source may update a value it supplied itself.
+  const ownUpdate = e.src.kind!=='person' && sameSrc(cur.src,e.src) && !cur.resolvedBy;
+  if(deliberate||ownUpdate){ r.f[e.field]={...cand, hist:[...(cur.hist||[]),strip(cur)]}; S.results[e.id]='stored'; return; }
+  S.conflicts.push({id:'C-'+e.id, key, entity:e.entity, rec:e.rec, field:e.field, status:'open', openedAt:e.at,
+    cands:[{value:cur.value, src:cur.src, at:cur.at, ev:cur.ev, current:true}, cand]});
+  S.results[e.id]='conflict';
+}
+
+// ---------------------------------------------------------------------------
+// Seed data (invented). Goes through the same validation as everything else.
+// ---------------------------------------------------------------------------
+function seed(){
+  const now=Date.now(), D=86400000, out=[];
+  let t=now-40*D;
+  const P=(n)=>({kind:'person',name:PEOPLE[n]});
+  const IMP={kind:'import',name:'Seed: 2026 risk workshop register'};
+  const HR={kind:'import',name:'Seed: Org directory feed'};
+  const BOT={kind:'automation',name:'ControlMonitor nightly job'};
+  const add=(src,entity,rec,obj,step=60000)=>{ for(const f in obj){ out.push({type:'assert',entity,rec,field:f,value:obj[f],src,at:t}); t+=step; } };
+  add(IMP,'risk','RSK-001',{title:'Payment gateway outage during peak trading',category:'Technology',status:'Assessed',likelihood:'3',impact:'5',owner:'Henrik Solberg',treatment:'Active-active failover across two regions'});
+  add(IMP,'risk','RSK-002',{title:'Supplier data breach at outsourced payroll provider',category:'Third-Party',status:'Treating',likelihood:'2',impact:'4',owner:'Mireille Achterberg',treatment:'Annual SOC 2 review and contract DPA'});
+  add(IMP,'risk','RSK-003',{title:'Late regulatory filing for quarterly capital return',category:'Compliance',status:'Identified',likelihood:'2',impact:'5',owner:'Dario Velasquez-Kim',treatment:'Filing calendar with two-person check'});
+  add(IMP,'risk','RSK-004',{title:'Privileged access misuse in core ledger',category:'Operational',status:'Treating',likelihood:'3',impact:'4',owner:'Henrik Solberg',treatment:'Quarterly access recertification'});
+  add(IMP,'risk','RSK-005',{title:'FX exposure on unhedged supplier contracts',category:'Financial',status:'Accepted',likelihood:'4',impact:'2',owner:'Oluwaseun Brandt',treatment:'Accepted within appetite through Q2'});
+  add(IMP,'risk','RSK-006',{title:'Ransomware on warehouse scanning devices',category:'Cyber',status:'Pending review',likelihood:'3',impact:'4',owner:'Henrik Solberg',treatment:'Device hardening baseline'}); // two values outside declared lists
+  t+=D;
+  add(P(1),'control','CTL-001',{title:'Quarterly privileged access recertification',code:'SOX-ITGC-01',type:'Detective',frequency:'Quarterly',status:'Operating',effectiveness:'Effective',owner:'Tomasz Weller'});
+  add(P(1),'control','CTL-002',{title:'Backups encrypted and restore-tested',code:'ISO27001-A.8.13',type:'Corrective',frequency:'Monthly',status:'Operating',effectiveness:'Partially Effective',owner:'Tomasz Weller'});
+  add(BOT,'control','CTL-003',{title:'SIEM alerting on admin logins',code:'NIST-DE.CM-7',type:'Detective',frequency:'Continuous',status:'Operating',effectiveness:'Effective',owner:'Grete Lindqvist'});
+  add(P(1),'control','CTL-004',{title:'MFA for remote administrative access',code:'PCI-DSS-8.3',type:'Preventive',frequency:'Continuous',status:'Operating',effectiveness:'Effective',owner:'Grete Lindqvist'});
+  add(P(1),'control','CTL-005',{title:'Vendor security due diligence',code:'ISO27001-A.5.99',type:'Preventive',frequency:'Annual',status:'Design',effectiveness:'Not Tested',owner:'Mireille Achterberg'}); // bad code
+  t+=D;
+  add(P(3),'finding','FND-001',{title:'Two leavers retained ledger admin rights for 30+ days',severity:'High',status:'Remediating',control:'CTL-001',due:'2026-12-20',owner:'Tomasz Weller'});
+  add(P(3),'finding','FND-002',{title:'Restore test not evidenced for August',severity:'Medium',status:'Open',control:'CTL-002',due:'2026-12-31',owner:'Tomasz Weller'});
+  add(P(3),'finding','FND-003',{title:'Payroll provider SOC 2 report expired',severity:'Low',status:'Closed',control:'CTL-005',due:'2026-11-01',owner:'Mireille Achterberg'});
+  t+=2*D;
+  // A second source disagrees about an owner: held as a conflict.
+  out.push({type:'assert',entity:'risk',rec:'RSK-004',field:'owner',value:'Grete Lindqvist',src:HR,at:t}); t+=D;
+  // Sign-off by compliance lead on RSK-001, later the import updates it.
+  out.push({type:'signoff',entity:'risk',rec:'RSK-001',src:P(2),note:'Q4 risk committee approval',at:t}); t+=5*D;
+  out.push({type:'assert',entity:'risk',rec:'RSK-001',field:'likelihood',value:'4',src:IMP,at:t}); t+=D;
+  out.push({type:'assert',entity:'control',rec:'CTL-003',field:'effectiveness',value:'Partially Effective',src:BOT,at:t});
+  return out.map((e,i)=>({...e,id:'E'+(i+1)}));
+}
+
+// ---------------------------------------------------------------------------
+// Commands
+// ---------------------------------------------------------------------------
+const me=()=>({kind:'person',name:document.getElementById('user').value});
+function cmdEdit(entity,rec,field,value,base){
+  if(base===undefined){ const S=fold(LOG); const cur=S.rec[entity][rec]&&S.rec[entity][rec].f[field]; base=cur?cur.ev:null; }
+  const ev=append({type:'assert',entity,rec,field,value,src:me(),base});
+  return fold(LOG).results[ev.id];
+}
+function cmdCreate(entity,obj){
+  const S=fold(LOG); const ids=Object.keys(S.rec[entity]).concat(S.quarantine.filter(q=>q.ev.entity===entity).map(q=>q.ev.rec));
+  let n=1; const p=SCHEMA[entity].prefix; while(ids.includes(p+'-'+String(n).padStart(3,'0'))) n++;
+  const id=p+'-'+String(n).padStart(3,'0'); const at=nextAt(); const res=[];
+  let k=0; for(const f in obj){ if(obj[f]!=='') res.push(append({type:'assert',entity,rec:id,field:f,value:obj[f],src:me(),base:null,at:at+(k++)})); }
+  return id;
+}
+function parseCSV(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=ch; }
+    else if(ch==='"') q=true; else if(ch===','){row.push(cell);cell='';}
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=ch; }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()!==''));
+}
+function cmdImport(entity,source,text){
+  const rows=parseCSV(text); if(rows.length<2) return {error:'Need a header row and at least one data row'};
+  const hdr=rows[0].map(h=>h.trim()); const idc=hdr.indexOf('id'); if(idc<0) return {error:'Header must include an "id" column'};
+  const src={kind:'import',name:source||'Unnamed import'}; const ids=[]; const at=nextAt(); let k=0;
+  for(const r of rows.slice(1)){ const id=(r[idc]||'').trim(); if(!id) continue;
+    hdr.forEach((h,i)=>{ if(i===idc) return; ids.push(append({type:'assert',entity,rec:id,field:h,value:(r[i]||'').trim(),src,at:at+(k++)}).id); }); }
+  const R=fold(LOG).results; const tally={};
+  ids.forEach(id=>tally[R[id]]=(tally[R[id]]||0)+1); return tally;
+}
+function cmdAutomation(){
+  const src={kind:'automation',name:'ControlMonitor nightly job'}; const at=nextAt();
+  const ids=[ append({type:'assert',entity:'control',rec:'CTL-004',field:'effectiveness',value:'Ineffective',src,at}).id,
+              append({type:'assert',entity:'control',rec:'CTL-003',field:'status',value:'Operating',src,at:at+1}).id ];
+  return ids.map(i=>fold(LOG).results[i]);
+}
+function cmdResolve(cid,pick){ return fold(LOG).results[append({type:'resolve',cid,pick,src:me()}).id]; }
+function cmdQfix(qid,value){ return fold(LOG).results[append({type:'qfix',qid,value,src:me()}).id]; }
+function cmdQdismiss(qid){ return fold(LOG).results[append({type:'qdismiss',qid,src:me()}).id]; }
+function cmdSignoff(entity,rec,note){ return fold(LOG).results[append({type:'signoff',entity,rec,note,src:me()}).id]; }
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{ const d=new Date(t), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+const srcTxt=s=>esc(s.kind)+': '+esc(s.name);
+let view={tab:'dashboard', entity:null, rec:null}, asOf=null, flash='';
+const TABS=[['dashboard','Dashboard'],['risk','Risks'],['control','Controls'],['finding','Findings'],['review','Review queue'],['import','Import'],['audit','Audit trail']];
+
+function provHtml(fv){
+  let h='<div class="prov" data-prov>from '+srcTxt(fv.src)+' &middot; learned '+fmt(fv.at);
+  if(fv.resolvedBy) h+=' &middot; chosen in conflict review by '+esc(fv.resolvedBy.name)+' '+fmt(fv.resolvedAt);
+  if(fv.note) h+=' &middot; '+esc(fv.note);
+  if(fv.also&&fv.also.length) h+=' &middot; confirmed by '+fv.also.map(a=>srcTxt(a.src)).join(', ');
+  return h+'</div>';
+}
+function lastSign(S,entity,rec){ const a=S.signoffs[entity+'|'+rec]; return a&&a[a.length-1]; }
+function driftFields(S,entity,rec){
+  const so=lastSign(S,entity,rec); if(!so) return [];
+  const r=S.rec[entity][rec]; const out=[];
+  const fs=new Set([...Object.keys(so.snap),...Object.keys(r.f)]);
+  fs.forEach(f=>{ const a=so.snap[f], b=r.f[f]; if((a&&a.value)!==(b&&b.value)) out.push(f); });
+  return out;
+}
+function render(){
+  const S=fold(LOG, asOf);
+  const openC=S.conflicts.filter(c=>c.status==='open').length, held=S.quarantine.filter(q=>q.status==='held').length;
+  document.getElementById('nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" class="'+(view.tab===k?'on':'')+'">'+l+(k==='review'?' <span class="badge b-warn" id="qcount">'+(openC+held)+'</span>':'')+'</button>').join('');
+  document.getElementById('mode').textContent= asOf==null?'LIVE':'HISTORICAL VIEW — read only';
+  document.getElementById('mode').className='badge '+(asOf==null?'b-ok':'b-warn');
+  let h='';
+  if(asOf!=null) h+='<div class="banner" id="asof-banner">Showing the register as it was known at <b>'+fmt(asOf)+'</b>. Editing is disabled.</div>';
+  if(flash){ h+='<div class="msg" id="flash">'+esc(flash)+'</div>'; flash=''; }
+  const ro=asOf!=null;
+  if(view.tab==='dashboard') h+=dash(S,openC,held);
+  else if(SCHEMA[view.tab]) h+= view.rec? detail(S,view.tab,view.rec,ro) : list(S,view.tab,ro);
+  else if(view.tab==='review') h+=review(S,ro);
+  else if(view.tab==='import') h+=importView(ro);
+  else if(view.tab==='audit') h+=audit();
+  document.getElementById('main').innerHTML=h;
+}
+function val(S,e,r,f){ const x=S.rec[e][r]&&S.rec[e][r].f[f]; return x?x.value:''; }
+function dash(S,openC,held){
+  const risks=Object.values(S.rec.risk); const grid={};
+  risks.forEach(r=>{ if(r.f.status&&r.f.status.value==='Closed') return; const k=(r.f.likelihood||{}).value+'|'+(r.f.impact||{}).value; grid[k]=(grid[k]||0)+1; });
+  let heat='<table class="heat" style="width:auto"><tr><th>L \\ I</th>'+SCALE.map(i=>'<th>'+i+'</th>').join('')+'</tr>';
+  for(let l=5;l>=1;l--){ heat+='<tr><th>'+l+'</th>'; for(let i=1;i<=5;i++){ const s=l*i, c=s>=15?'#e57373':s>=8?'#ffb74d':'#aed581'; heat+='<td style="background:'+c+'" data-cell="'+l+'-'+i+'">'+(grid[l+'|'+i]||'')+'</td>'; } heat+='</tr>'; }
+  heat+='</table>';
+  const sev={}; Object.values(S.rec.finding).forEach(f=>{ if((f.f.status||{}).value!=='Closed'){ const s=(f.f.severity||{}).value||'?'; sev[s]=(sev[s]||0)+1; } });
+  const ctl={}; Object.values(S.rec.control).forEach(c=>{ const s=(c.f.effectiveness||{}).value||'?'; ctl[s]=(ctl[s]||0)+1; });
+  const drift=[]; for(const e in SCHEMA) for(const id in S.rec[e]) if(driftFields(S,e,id).length) drift.push(e+':'+id);
+  return '<h2>Dashboard</h2><div class="grid">'+
+   '<div class="card"><h3>Open risks</h3><div class="kpi" id="kpi-risks">'+risks.filter(r=>(r.f.status||{}).value!=='Closed').length+'</div></div>'+
+   '<div class="card"><h3>Conflicts awaiting a person</h3><div class="kpi" id="kpi-conflicts">'+openC+'</div></div>'+
+   '<div class="card"><h3>Values held (invalid)</h3><div class="kpi" id="kpi-held">'+held+'</div></div>'+
+   '<div class="card"><h3>Changed since sign-off</h3><div class="kpi" id="kpi-drift">'+drift.length+'</div><div class="muted">'+esc(drift.join(', '))+'</div></div>'+
+   '</div><div class="grid"><div class="card"><h3>Inherent risk heat map</h3>'+heat+'</div>'+
+   '<div class="card"><h3>Open findings by severity</h3>'+SCHEMA.finding.fields.severity.list.map(s=>'<div>'+s+': <b>'+(sev[s]||0)+'</b></div>').join('')+
+   '<h3 style="margin-top:12px">Controls by effectiveness</h3>'+SCHEMA.control.fields.effectiveness.list.map(s=>'<div>'+s+': <b>'+(ctl[s]||0)+'</b></div>').join('')+'</div></div>';
+}
+function list(S,entity,ro){
+  const sch=SCHEMA[entity]; const cols=Object.keys(sch.fields).filter(f=>f!=='treatment');
+  const conf=new Set(S.conflicts.filter(c=>c.status==='open'&&c.entity===entity).map(c=>c.rec));
+  const heldR=new Set(S.quarantine.filter(q=>q.status==='held'&&q.ev.entity===entity).map(q=>q.ev.rec));
+  let h='<h2>'+sch.label+'</h2>';
+  if(entity==='control'&&!ro) h+='<p><button class="act" id="run-bot">Run ControlMonitor automation now</button></p>';
+  h+='<table id="list-'+entity+'"><tr><th>ID</th>'+cols.map(f=>'<th>'+sch.fields[f].label+'</th>').join('')+'<th>Flags</th></tr>';
+  Object.values(S.rec[entity]).sort((a,b)=>a.id.localeCompare(b.id)).forEach(r=>{
+    const flags=[]; if(conf.has(r.id)) flags.push('<span class="badge b-warn">conflict</span>');
+    if(heldR.has(r.id)) flags.push('<span class="badge b-bad">held value</span>');
+    if(lastSign(S,entity,r.id)) flags.push(driftFields(S,entity,r.id).length?'<span class="badge b-warn">changed since sign-off</span>':'<span class="badge b-ok">signed off</span>');
+    h+='<tr class="click" data-open="'+esc(r.id)+'"><td>'+esc(r.id)+'</td>'+cols.map(f=>'<td>'+esc(val(S,entity,r.id,f))+'</td>').join('')+'<td>'+flags.join('')+'</td></tr>';
+  });
+  h+='</table>';
+  if(!ro){
+    h+='<div class="card" style="margin-top:14px"><h3>New '+sch.one.toLowerCase()+'</h3><form id="create" data-entity="'+entity+'">'+
+     Object.keys(sch.fields).map(f=>{ const d=sch.fields[f]; return '<label style="display:inline-block;margin:4px 10px 4px 0">'+d.label+'<br>'+(d.list?'<select name="'+f+'">'+d.list.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>':'<input name="'+f+'" '+(d.date?'type="date"':'')+'>')+'</label>'; }).join('')+
+     '<br><button class="act" type="submit">Create</button></form></div>';
+  }
+  return h;
+}
+function detail(S,entity,id,ro){
+  const sch=SCHEMA[entity]; const r=S.rec[entity][id];
+  let h='<p><button class="sec" data-back>&larr; '+sch.label+'</button></p>';
+  if(!r) return h+'<p>'+esc(id)+' did not exist at this moment.</p>';
+  const so=lastSign(S,entity,id); const drift=driftFields(S,entity,id);
+  h+='<h2 id="detail-title">'+esc(id)+' &mdash; '+esc(val(S,entity,id,'title'))+'</h2>';
+  if(so) h+='<div class="card"><b>Signed off</b> by '+esc(so.by.name)+' on '+fmt(so.at)+(so.note?' &mdash; '+esc(so.note):'')+(drift.length?' <span class="badge b-warn" id="drift-badge">'+drift.length+' field(s) changed since sign-off</span>':' <span class="badge b-ok">unchanged since sign-off</span>')+'</div>';
+  h+='<table id="detail"><tr><th style="width:180px">Field</th><th>Value and provenance</th>'+(ro?'':'<th style="width:260px">Change</th>')+'</tr>';
+  for(const f in sch.fields){
+    const d=sch.fields[f], fv=r.f[f];
+    const c=S.conflicts.find(x=>x.status==='open'&&x.entity===entity&&x.rec===id&&x.field===f);
+    const q=S.quarantine.filter(x=>x.status==='held'&&x.ev.entity===entity&&x.ev.rec===id&&x.ev.field===f);
+    h+='<tr data-field="'+f+'"><td>'+d.label+'</td><td><span class="v">'+(fv?esc(fv.value):'<i class="muted">no accepted value</i>')+'</span>'+(fv?provHtml(fv):'');
+    if(c) h+='<div class="signed">Conflict awaiting review: '+c.cands.map(x=>'"'+esc(x.value)+'" ('+esc(x.src.name)+')').join(' vs ')+'</div>';
+    q.forEach(x=>{ h+='<div class="signed" style="border-color:#c33">Held value "'+esc(x.ev.value)+'" from '+esc(x.ev.src.name)+': '+esc(x.reason)+'</div>'; });
+    if(so && drift.includes(f)){ const sv=so.snap[f]; h+='<div class="signed" data-drift>Signed-off value: <b>'+(sv?esc(sv.value):'(none)')+'</b>'+(sv?' (from '+esc(sv.src.name)+')':'')+' &rarr; current: <b>'+(fv?esc(fv.value):'(none)')+'</b></div>'; }
+    if(fv&&fv.hist&&fv.hist.length) h+='<details class="prov"><summary>'+fv.hist.length+' earlier value(s)</summary>'+fv.hist.map(x=>'<div>"'+esc(x.value)+'" from '+srcTxt(x.src)+' learned '+fmt(x.at)+'</div>').join('')+'</details>';
+    h+='</td>';
+    if(!ro) h+='<td><form class="edit" data-field="'+f+'" data-base="'+(fv?fv.ev:'')+'">'+(d.list?'<select name="v">'+d.list.map(o=>'<option'+(fv&&fv.value===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>':'<input name="v" '+(d.date?'type="date"':'')+' value="'+(fv?esc(fv.value):'')+'">')+' <button class="sec">Save</button></form></td>';
+    h+='</tr>';
+  }
+  h+='</table>';
+  if(!ro) h+='<div class="card" style="margin-top:14px"><h3>Sign off / approve</h3><input id="so-note" placeholder="Approval note" style="width:60%"> <button class="act" id="signoff">Sign off current values</button></div>';
+  const hist=S.signoffs[entity+'|'+id]||[];
+  if(hist.length) h+='<div class="card"><h3>Sign-off history</h3>'+hist.map(s=>'<div>'+fmt(s.at)+' &mdash; '+esc(s.by.name)+(s.note?': '+esc(s.note):'')+'</div>').join('')+'</div>';
+  return h;
+}
+function review(S,ro){
+  const open=S.conflicts.filter(c=>c.status==='open'), held=S.quarantine.filter(q=>q.status==='held');
+  let h='<h2>Review queue</h2><div class="card"><h3>Conflicting values ('+open.length+')</h3><p class="muted">Two sources disagree. The current value stays in place until a person chooses.</p>';
+  if(!open.length) h+='<p class="muted">None.</p>';
+  open.forEach(c=>{
+    h+='<div class="card" data-conflict="'+c.id+'"><b>'+esc(c.rec)+'</b> &middot; '+esc(SCHEMA[c.entity].fields[c.field].label)+' <span class="muted">opened '+fmt(c.openedAt)+'</span><table>';
+    c.cands.forEach((x,i)=>{ h+='<tr><td><b>'+esc(x.value)+'</b>'+(x.current?' <span class="badge">current</span>':'')+'</td><td class="prov">'+srcTxt(x.src)+' &middot; learned '+fmt(x.at)+(x.also?' &middot; also '+x.also.map(a=>esc(a.src.name)).join(', '):'')+'</td><td>'+(ro?'':'<button class="act" data-resolve="'+c.id+'" data-pick="'+i+'">Accept this</button>')+'</td></tr>'; });
+    h+='</table></div>';
+  });
+  h+='</div><div class="card"><h3>Held values ('+held.length+')</h3><p class="muted">Values outside a declared list are never stored. Correct them to an allowed value or dismiss them.</p>';
+  if(!held.length) h+='<p class="muted">None.</p>';
+  held.forEach(q=>{ const d=SCHEMA[q.ev.entity]&&SCHEMA[q.ev.entity].fields[q.ev.field];
+    h+='<div class="card" data-held="'+q.id+'"><b>'+esc(q.ev.rec)+'</b> &middot; '+esc(q.ev.field)+' = "'+esc(q.ev.value)+'"<div class="prov">from '+srcTxt(q.ev.src)+' &middot; learned '+fmt(q.ev.at)+'</div><div style="color:#8a1010" class="reason">'+esc(q.reason)+'</div>';
+    if(!ro){ h+='<form class="qfix" data-q="'+q.id+'">'+(d&&d.list?'<select name="v">'+d.list.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>':'<input name="v">')+' <button class="act">Correct and accept</button> <button type="button" class="sec" data-dismiss="'+q.id+'">Dismiss</button></form>'; }
+    h+='</div>'; });
+  return h+'</div>';
+}
+function importView(ro){
+  if(ro) return '<p>Imports are disabled in historical view.</p>';
+  return '<h2>Import</h2><div class="card"><p class="muted">CSV with a header row; one column must be <code>id</code>. Every value is validated and checked for conflicts before it is stored.</p>'+
+   '<label>Record type <select id="imp-entity">'+Object.keys(SCHEMA).map(e=>'<option value="'+e+'">'+SCHEMA[e].label+'</option>').join('')+'</select></label> '+
+   '<label>Source name <input id="imp-src" value="Import: quarterly RCSA workbook" size="40"></label><br><br>'+
+   '<textarea id="imp-text" rows="8">id,status,likelihood,owner\nRSK-003,Assessed,3,Dario Velasquez-Kim\nRSK-002,Treating,2,Ines Okafor\nRSK-005,Parked,4,Oluwaseun Brandt</textarea><br>'+
+   '<button class="act" id="imp-go">Import</button><div id="imp-result"></div></div>';
+}
+function audit(){
+  return '<h2>Audit trail</h2><table id="audit"><tr><th>When learned</th><th>Event</th><th>Source</th><th>Detail</th></tr>'+
+   LOG.slice().reverse().map(e=>'<tr><td>'+fmt(e.at)+'</td><td>'+e.type+'</td><td>'+srcTxt(e.src)+'</td><td>'+esc(e.type==='assert'?e.entity+' '+e.rec+'.'+e.field+' = "'+e.value+'"':e.type==='resolve'?e.cid+' pick #'+e.pick:e.type==='signoff'?e.entity+' '+e.rec+' '+(e.note||''):(e.qid||'')+' '+(e.value||''))+'</td></tr>').join('')+'</table>';
+}
+
+// events
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-tab],[data-open],[data-back],[data-resolve],[data-dismiss],#run-bot,#signoff,#imp-go'); if(!t) return;
+  if(t.dataset.tab){ view={tab:t.dataset.tab,rec:null}; }
+  else if(t.dataset.open){ view.rec=t.dataset.open; }
+  else if(t.hasAttribute('data-back')){ view.rec=null; }
+  else if(t.dataset.resolve){ cmdResolve(t.dataset.resolve,+t.dataset.pick); flash='Conflict resolved.'; }
+  else if(t.dataset.dismiss){ cmdQdismiss(t.dataset.dismiss); flash='Held value dismissed.'; }
+  else if(t.id==='run-bot'){ const r=cmdAutomation(); flash='Automation ran: '+r.join(', '); }
+  else if(t.id==='signoff'){ cmdSignoff(view.tab,view.rec,document.getElementById('so-note').value); flash='Signed off.'; }
+  else if(t.id==='imp-go'){ const r=cmdImport(document.getElementById('imp-entity').value,document.getElementById('imp-src').value,document.getElementById('imp-text').value);
+    flash='Import result: '+(r.error?r.error:Object.entries(r).map(([k,v])=>v+' '+k).join(', ')); }
+  render();
+});
+document.addEventListener('submit',ev=>{
+  ev.preventDefault(); const f=ev.target;
+  if(f.classList.contains('edit')){ const r=cmdEdit(view.tab,view.rec,f.dataset.field,f.v.value,f.dataset.base||null); flash={stored:'Saved.',corroborated:'No change.',conflict:'Someone else changed this value; held as a conflict for review.',held:'Value rejected and held.'}[r]||r; }
+  else if(f.classList.contains('qfix')){ const r=cmdQfix(f.dataset.q,f.v.value); flash=r==='invalid'?'Still not an allowed value.':'Held value corrected.'; }
+  else if(f.id==='create'){ const o={}; new FormData(f).forEach((v,k)=>o[k]=v); const id=cmdCreate(f.dataset.entity,o); view.rec=id; flash='Created '+id+'.'; }
+  render();
+});
+const userSel=document.getElementById('user'); userSel.innerHTML=PEOPLE.map(p=>'<option>'+esc(p)+'</option>').join('');
+document.getElementById('asof').addEventListener('change',e=>{ asOf=e.target.value?new Date(e.target.value).getTime()+59999:null; render(); });
+document.getElementById('live').addEventListener('click',()=>{ asOf=null; document.getElementById('asof').value=''; render(); });
+load(); render();
+window.grc={fold:()=>fold(LOG),log:()=>LOG,cmdEdit,cmdImport,reset:()=>{localStorage.removeItem(KEY);load();render();}};
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+key,value
+title,Bastion GRC
+subtitle,"Governance, risk and compliance for Calloway Mutual Insurance (invented company)"
+entity_name,Calloway Mutual Insurance Co. (invented)
+accent,#3b4fa0
+today,2026-12-04
+appetite,12
+high_score,15
+medium_score,8
+min_sample,10
+review_max_days,366
+exception_max_days,180

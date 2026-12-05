@@ -13,7 +13,7 @@
   --accent:#4b3fd1; --accent-soft:#eeecff;
   --BB:#0072B2; --HW:#009E73; --EC:#D08C00; --RF:#CC79A7; --NONE:#9a9aa3;
   --BBs:#e3eff8; --HWs:#e0f4ee; --ECs:#fbf0db; --RFs:#f8e9f1;
-  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --ok:#1d7a4f;
+  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --ok:#186e47;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -36,6 +36,8 @@ header .desk b{background:var(--accent);color:#fff;border-radius:9px;padding:0 6
 /* Below 1700px the tabs take their own row, so no label ever wraps into a second or third line. */
 header{white-space:nowrap}
 @media (max-width:1700px){header{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}header nav{order:9;flex-basis:100%;margin-left:-8px;overflow-x:auto}}
+/* below 1366px the logo's subtitle gives way, so the header buttons stay on one row even when the data pill reads "Published figures · PSI/EPFL" */
+@media (max-width:1365px){header .logo small{display:none}}
 .main{display:grid;grid-template-columns:330px 1fr 380px;min-height:0}
 .pane{min-height:0;overflow:auto;background:var(--panel)}
 .left{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -168,6 +170,8 @@ td.na{color:#c3c3ca;text-align:center!important}
 .wiki h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 6px;font-weight:600}
 .pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .pill{font-size:11px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);background:#fafaf8;color:var(--ink2)}
+/* a payer pill keeps its colour in the border and a dot; its words stay in the ink colour so they read on every theme */
+.pill .pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
 .pill.ap{background:#e8f5ee;border-color:#bfe3cf;color:var(--ok)}
 .pill.pr{background:#fff3dc;border-color:#f0d49a;color:var(--prop)}
 .pill.rj{background:var(--held-soft);border-color:#f0c4be;color:var(--held)}
@@ -204,6 +208,9 @@ td.na{color:#c3c3ca;text-align:center!important}
 .mapwrap{padding:14px 16px 40px}
 .maptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
+/* the model map never shrinks its boxes past readable: below 1000 px it keeps its size and scrolls sideways inside the tab */
+svg.graph{min-width:1000px}
+#mapbody{overflow-x:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
 .gnode .gg{font-size:11px;fill:var(--muted)}
@@ -227,6 +234,13 @@ table.bus td{width:34px;height:30px;text-align:center;border-radius:5px;font-siz
 
 /* ---------- formula studio ---------- */
 .studio{display:grid;grid-template-columns:1fr 310px;gap:14px;padding:14px 16px 40px}.studio>.tplcard{grid-column:1/-1}#tpls{display:flex;flex-wrap:wrap;gap:6px}#tpls .tpl{width:auto;margin:0}
+/* the editor never pushes the live checks off the page: a wide preview scrolls inside its card, the checks column slims when the tab is narrow so every edit's verdict stays in view, and drops below the editor only on a phone-width tab */
+#v-studio{container-type:inline-size}
+.studio{grid-template-columns:minmax(0,1fr) 310px}
+.studio>.card{min-width:0}
+#fprev{overflow-x:auto}
+@container (max-width:760px){.studio{grid-template-columns:minmax(0,1fr) 230px}#fshape{grid-template-columns:1fr;row-gap:0}#fshape dd{margin-bottom:6px}}
+@container (max-width:540px){.studio{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .card h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
 .tpl{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:12.5px}
@@ -243,6 +257,8 @@ textarea#expr{font-family:var(--mono);font-size:13px;min-height:96px;line-height
 .tk{border-radius:5px;padding:1px 5px;margin:0 1px}
 .tk-fn{background:#eee9ff;color:#3b2e95}.tk-bad{background:var(--held-soft);color:var(--held);text-decoration:underline wavy}
 .tk-ref{color:#fff}
+/* a field token reads in the ink colour on a light tint of its payer colour(s), with the full colour (or all three payers' colours) as an underline bar */
+.tk.tk-ref{color:var(--ink);background-color:color-mix(in srgb,var(--tkc) 16%,var(--panel));border-bottom:3px solid var(--tkc)}
 .ops{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .ops button{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:2px 6px;font-family:var(--mono);font-size:11px}
 .checks{display:flex;flex-direction:column;gap:6px}
@@ -259,6 +275,11 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .barpage h1{font-size:30px;margin:0 0 4px;letter-spacing:-.4px}
 .barpage .lede{font-size:15px;color:var(--ink2);max-width:860px}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:22px;align-items:start}
+/* the mock field pane's struck-out and exploration rows, as classes so every theme recolours them */
+.row.mockdim{color:#6e6e78}.row.mockraw{color:#7a4a00}
+/* when a field page opens beside it, the bar page gets a narrow column: stack the three eras instead of squeezing them */
+.barpage{container-type:inline-size}
+@container (max-width:860px){.trio{grid-template-columns:1fr}}
 .era{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .era .eh{padding:12px 14px;border-bottom:1px solid var(--line)}
 .era .eh b{font-size:14px}
@@ -351,6 +372,11 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .trip .surv .pics img{width:100%;display:block;border-radius:6px;transition:opacity .4s}
 .trip .surv .pics figcaption{font-size:12px;color:#555;margin-top:6px}
 @media (max-width:900px){.trip .flow{grid-template-columns:1fr 1fr}.trip .targets,.trip .imports,.trip .honest{grid-template-columns:1fr}.trip .flow div:after{display:none}}
+/* the five import-to-export steps never get narrower than about 200 px: three to a row, then two, then one, as the page narrows (the arrows only read in one row) */
+@container (max-width:1080px){.trip .flow{grid-template-columns:repeat(3,minmax(0,1fr))}.trip .flow div:after{display:none}}
+@container (max-width:860px){.trip .targets,.trip .imports,.trip .honest{grid-template-columns:1fr}}
+@container (max-width:660px){.trip .flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:440px){.trip .flow{grid-template-columns:1fr}}
 
 
 body.wide .main{grid-template-columns:1fr}
@@ -429,6 +455,18 @@ table.res td.n:hover{background:#f4f3ff}
 /* layout: folders left, wide canvas, field pages in a drawer */
 .main{grid-template-columns:310px 1fr 0}
 body.drawer .main{grid-template-columns:310px 1fr 390px}
+/* The field-page drawer shares space like a game's side panel: it never makes the page beside it unreadable.
+   Wide tabs hide the folder column, so the page keeps every pixel the drawer does not take (it used to land in the 310 px folder slot). */
+body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}
+/* the header button shows at a glance whether the drawer is open */
+body.drawer #drawerbtn{background:#3a3a4c;box-shadow:inset 0 -2px 0 var(--accent)}
+.main>.center{min-width:0}
+/* Under 1260 px the folders, the page and the drawer cannot all fit with the page at 560 px or more, so the drawer floats over the page's right edge instead. */
+@media (min-width:821px) and (max-width:1259px){
+  .main{position:relative}
+  body.drawer .main{grid-template-columns:310px minmax(0,1fr) 0}
+  body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 0}
+  body.drawer .right{position:absolute;top:0;right:0;bottom:0;width:390px;z-index:40;overflow:auto;background:var(--panel);box-shadow:-14px 0 34px rgba(20,20,40,.18)}}
 .right{display:none;position:relative}
 body.drawer .right{display:block;animation:slidein .18s ease-out}
 @keyframes slidein{from{transform:translateX(30px);opacity:.3}to{transform:none;opacity:1}}
@@ -473,6 +511,8 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .ask{display:flex;gap:6px;flex:1;min-width:320px}
 .ask input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13.5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+/* on a big screen the tiles share the row four at most, so four tiles fill a 2560 px screen instead of leaving a fifth of it empty */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(max(420px,calc((100% - 36px) / 4)),1fr))}
 .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
 .tile h5{margin:0 0 2px;font-size:13.5px}
 .tile .meta{font-size:11px;color:var(--muted);margin-bottom:6px}

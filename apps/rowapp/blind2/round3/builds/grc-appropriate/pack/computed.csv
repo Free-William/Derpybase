@@ -1,0 +1,30 @@
+kind,name,label,expr
+control,owner_name,Owner,"get(owner, 'name')"
+control,open_issues,Open issues,"count_in('affects', 'status', 'Open') + count_in('affects', 'status', 'Remediation') + count_in('affects', 'status', 'Validation')"
+control,reviewed_tests,Reviewed tests,"count_in('tests', 'status', 'Reviewed')"
+control,effectiveness,Effectiveness,"iff(status != 'Active', 'Not operating', iff(open_issues > 0, 'Ineffective', iff(reviewed_tests > 0, 'Effective', 'Not tested')))"
+control,comments,Comments,incoming('on')
+test,control,Control,out('tests')
+test,control_owner,Control owner,"get(control, 'owner')"
+test,control_name,Control name,"get(control, 'name')"
+risk,owner_name,Owner,"get(owner, 'name')"
+risk,inherent,Inherent score,"iff(likelihood != '' and impact != '', num(likelihood) * num(impact), '')"
+risk,residual,Residual score,"iff(res_likelihood != '' and res_impact != '', num(res_likelihood) * num(res_impact), inherent)"
+risk,rating,Residual rating,"iff(residual == '', '', iff(residual >= 15, 'Critical', iff(residual >= 10, 'High', iff(residual >= 5, 'Medium', 'Low'))))"
+risk,controls,Linked controls,incoming('mitigates')
+risk,effective_controls,Effective controls,"count_in('mitigates', 'effectiveness', 'Effective')"
+risk,over_appetite,Appetite,"iff(residual != '' and residual > param('appetite'), 'over', '')"
+risk,comments,Comments,incoming('on')
+issue,control,Control,out('affects')
+issue,owner_name,Owner,"get(owner, 'name')"
+issue,overdue,Overdue,"iff(status != 'Closed' and due != '' and days(due, today()) > 0, 'overdue', '')"
+issue,age,Age (days),"iff(opened == '', '', days(opened, today()))"
+issue,comments,Comments,incoming('on')
+requirement,controls,Mapped controls,incoming('satisfies')
+requirement,effective,Effective controls,"count_in('satisfies', 'effectiveness', 'Effective')"
+requirement,compliance,Compliance,"iff(controls == 0, 'Gap', iff(effective == controls, 'Compliant', 'Partial'))"
+policy,owner_name,Owner,"get(owner, 'name')"
+policy,exceptions,Active exceptions,"count_in('against', 'status', 'Approved')"
+policy,review_due,Review due,"iff(review_by != '' and days(today(), review_by) < 30, 'due', '')"
+exception,policy,Policy,out('against')
+exception,days_left,Days left,"iff(expires == '', '', days(today(), expires))"

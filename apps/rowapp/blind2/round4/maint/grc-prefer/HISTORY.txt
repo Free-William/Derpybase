@@ -1,0 +1,103 @@
+
+== 465b7ab Day 1: the app as built
+
+ .gitignore               |    4 +
+ NOTES.md                 |   66 +++
+ build.py                 |   36 ++
+ engine/derpybase_mini.py |  638 +++++++++++++++++++++++++
+ engine/expr.js           |   44 ++
+ engine/rowapp.py         |  397 ++++++++++++++++
+ engine/rowcore.js        |   99 ++++
+ pack/app.csv             |   11 +
+ pack/computed.csv        |   41 ++
+ pack/dictionary.csv      |   43 ++
+ pack/make_sample.py      |  268 +++++++++++
+ pack/rows.csv            | 1162 ++++++++++++++++++++++++++++++++++++++++++++++
+ pack/rules.csv           |   77 +++
+ pack/views.csv           |    7 +
+ src/app.js               |  316 +++++++++++++
+ src/page.html            |  108 +++++
+ test.js                  |  204 ++++++++
+ 17 files changed, 3521 insertions(+)
+
+== bd7fa6c T1: control library loader with rejected rows, conflicts and idempotent re-load (partial)
+
+ load_controls.py         | 93 ++++++++++++++++++++++++++++++++++++++++++++++++
+ pack/control_library.csv | 14 ++++++++
+ test.js                  | 21 +++++++++++
+ 3 files changed, 128 insertions(+)
+
+== cf30bd3 T2: Ineffective test raises a linked issue due in 30 days; Effective change flags it for compliance
+
+ pack/computed.csv   |  2 ++
+ pack/dictionary.csv |  2 ++
+ src/app.js          | 11 ++++++-----
+ test.js             | 15 ++++++++++++++-
+ 4 files changed, 24 insertions(+), 6 deletions(-)
+
+== 8988875 T3: add My overdue issues panel to the dashboard
+
+ src/app.js |  1 +
+ test.js    | 15 +++++++++++++++
+ 2 files changed, 16 insertions(+)
+
+== 8501002 T4: 5x5 score bands Low 1-4, Medium 5-9, High 10-16, Critical 20-25 (partial)
+
+ pack/app.csv      | 5 +++--
+ pack/computed.csv | 4 ++--
+ src/app.js        | 2 +-
+ test.js           | 3 +++
+ 4 files changed, 9 insertions(+), 5 deletions(-)
+
+== d4515ef T5: declined. External auditor access needs login and access control, which the app does not have
+
+== 0f26a80 T6: exceptions expire and show as Expired; approval refuses terms over 12 months (partial)
+
+ pack/app.csv      | 2 +-
+ pack/computed.csv | 9 +++++----
+ src/app.js        | 2 +-
+ test.js           | 9 +++++++++
+ 4 files changed, 16 insertions(+), 6 deletions(-)
+
+== 77fa4c0 T7: exceptions capped at 6 months; Critical-policy exceptions need the CISO (partial)
+
+ pack/app.csv        |  2 +-
+ pack/dictionary.csv |  1 +
+ pack/rules.csv      |  1 +
+ test.js             | 17 +++++++++++++++++
+ 4 files changed, 20 insertions(+), 1 deletion(-)
+
+== 3f3e576 T8: control report as of a date with CSV export (partial)
+
+ src/app.js | 18 +++++++++++++++---
+ test.js    | 15 +++++++++++++++
+ 2 files changed, 30 insertions(+), 3 deletions(-)
+
+== 0871311 T9: extended exception up to 18 months, only with Board Risk Committee approval on record (partial)
+
+ pack/app.csv        |  1 +
+ pack/computed.csv   |  1 +
+ pack/dictionary.csv |  2 ++
+ pack/rules.csv      |  2 +-
+ src/app.js          |  4 ++--
+ test.js             | 19 +++++++++++++++++++
+ 6 files changed, 26 insertions(+), 3 deletions(-)
+
+== f31751a T10: declined. No control is tagged SOX or assigned to a business unit in the data
+
+== 6f54a48 T11: separate "In audit scope this year" from control lifecycle (partial)
+
+ pack/dictionary.csv | 1 +
+ src/app.js          | 4 ++--
+ test.js             | 9 +++++++++
+ 3 files changed, 12 insertions(+), 2 deletions(-)
+
+== db4add6 T12: close issues as Asset Decommissioned with evidence and compliance approval, and committee review (partial)
+
+ pack/dictionary.csv |  3 +++
+ pack/rules.csv      |  2 ++
+ src/app.js          | 13 ++++++++++---
+ test.js             | 16 ++++++++++++++++
+ 4 files changed, 31 insertions(+), 3 deletions(-)
+
+== 9561201 T13: declined. The app has no HR feed to conflict with

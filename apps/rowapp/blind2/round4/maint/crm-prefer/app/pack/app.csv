@@ -1,0 +1,12 @@
+key,value
+title,Derpy CRM
+subtitle,Sales pipeline for Kestrel Works Ltd (invented company)
+entity_name,Kestrel Works Ltd.
+accent,#285e9e
+today,2026-12-04
+approval_limit,50000
+stale_days,14
+mgr_limit,15
+mgr_limit_new,10
+vp_limit_new,25
+holidays,

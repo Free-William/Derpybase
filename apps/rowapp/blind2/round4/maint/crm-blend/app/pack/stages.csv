@@ -1,0 +1,9 @@
+stage,order,probability,open,status,maps_to
+Prospecting,1,10,yes,current,
+Discovery,2,20,yes,current,
+Solution Design,3,40,yes,current,
+Proposal,4,60,yes,current,
+Negotiation,5,80,yes,current,
+Closed Won,6,100,no,current,
+Closed Lost,7,0,no,current,
+Qualification,0,20,yes,legacy,Discovery

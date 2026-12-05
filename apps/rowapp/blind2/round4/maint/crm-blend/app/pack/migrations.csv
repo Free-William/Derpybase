@@ -1,0 +1,5 @@
+id,learned_at,attr,from,to,source
+T5-1,2026-12-04T08:00,stage,Qualification,Discovery,Stage migration T5 (5 to 7 stages)
+T5-2,2026-12-04T08:00,stage,Qualify,Discovery,Stage migration T5 (5 to 7 stages)
+T5-3,2026-12-04T08:00,stage,Develop,Solution Design,Stage migration T5 (5 to 7 stages)
+T5-4,2026-12-04T08:00,stage,Propose,Proposal,Stage migration T5 (5 to 7 stages)

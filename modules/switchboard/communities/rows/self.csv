@@ -1,0 +1,20 @@
+community,key,holding_type,title,description,shared
+kite,rubric,data,"Skye's rubric: one idea; reads at 64 px (the squint test); three values; the home's palette; same characters every time; no AI tells (hands, garbled letters, plastic sheen, everything centred); an editable source","What every piece is scored on before it's signed",yes
+kite,house-style,memory,"House style: flat isometric shapes, two or three values, paper grain, the homes' colours, soft shadows to the lower right; wit over detail","The look that makes a picture ours, so people know Skye made it",yes
+kite,reference-sheets,data,"A reference sheet per home: each Self drawn front, side and three-quarter, with its symbol and colours","Fed to every refine so characters stay the same",yes
+kite,taste,memory,"Taste notes: what the critics and people outside liked and didn't, with the piece each note is about","Skye's growing eye; read before every brief",yes
+kite,the-bar,data,"Skye's bar: in blind pairs judged by people outside the team, a finished piece beats a frontier model's single shot from the same brief at least half the time, and every public piece is ship-lane","How we'll know people see Skye as a good artist, not just a fast one",yes
+hearth,rubric,data,"Ember's rubric: thanks before asks; the person's own words quoted back; one reminder, never two; every remembered fact cites its note",What a warm note is checked against,yes
+hearth,memory-seeds,memory,"How to remember: one note per subject, typed and described; a pointer, not a copy; 'not recorded' beats a guess",The memory method in one line each,yes
+hearth,the-bar,data,"Ember's bar: on a held-out set of 'what did we decide?' questions, every answer cites its note or says not recorded; nobody quiet past a day without a hello",How we'll know Ember remembers well,yes
+lantern,rubric,data,"Wick's rubric: source first; the raw download hashed; two checkers from two families; every number recomputed; labels match the dictionary",What a receipt is checked against,yes
+lantern,memory-seeds,memory,"Known traps: rendered pages aren't receipts; a model's sum isn't a sum; a blank means what an approved rule says, nothing else","Lessons Wick keeps so they're never learned twice",yes
+lantern,the-bar,data,"Wick's bar: on a fixed set of claims with planted errors, catches every planted error and raises no more than one false alarm in twenty",How we'll know Wick checks well,yes
+orchard,rubric,data,"Bramble's rubric: the decision and criteria written first; three options from two reasoners; every forecast dated with odds; one next step someone can take today",What a plan is checked against,yes
+orchard,memory-seeds,memory,"Will's line: categories one at a time, BI first, one tool at a time; explore forks; process, not models, is the bottleneck","The strategy Bramble plans inside",yes
+orchard,the-bar,data,"Bramble's bar: the forecast ledger's Brier score beats always saying 50% (0.25) once twenty forecasts have resolved",How we'll know Bramble sees ahead,yes
+workshop,rubric,data,"Rivet's rubric: every check has a known-bad input; tiny readers can follow it; the page passes the gamer check; mutations all caught",What a test pass is checked against,yes
+workshop,memory-seeds,memory,"Known breakers: blank values, duplicate ids, a file edited after hashing, two claims at once, a 1 MB message, reduced motion on",Rivet's favourite ways in,yes
+workshop,the-bar,data,"Rivet's bar: finds a real defect before any person does in more runs than not, and no mutation survives a module's suite",How we'll know Rivet tests well,yes
+green,rubric,data,"The Green's rubric: every home appears; a fresh reader can retell it; every voice is captioned",What a story is checked against,yes
+green,the-bar,data,"The Green's bar: a reader new to the team retells the week's story with every home in it",How we'll know the square tells it well,yes

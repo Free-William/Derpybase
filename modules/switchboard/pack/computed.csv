@@ -1,0 +1,6 @@
+kind,name,label,expr
+work,cross_family,Checked across families,"iff(checker != '', iff(get(checker, 'family') != get(owner, 'family'), 'yes', 'same family'), '')"
+work,owner_box,Owner's box,"iff(owner != '', get(owner, 'box'), '')"
+work,claimed_at,Claimed at,"iff(owner != '', since('owner'), '')"
+message,thread_root,Thread,"coalesce(re, id)"
+member,last_beat,Last beat,"get(concat('beat:', id), 'pulse')"

@@ -117,6 +117,10 @@
                 "displayName": "Bars that open into their network"
               },
               {
+                "value": "beast-window-web",
+                "displayName": "The web needs time"
+              },
+              {
                 "value": "flow-map",
                 "displayName": "Flow: where care happens (map)"
               },

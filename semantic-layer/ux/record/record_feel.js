@@ -4,19 +4,21 @@
 // the soundtrack is what the page played, cue for cue. ffmpeg puts the two together.
 //   node record_feel.js session     a long dashboard session in the default theme (slicers, cross-filter, a refusal,
 //                                   hear-a-chart, snap pieces, Flows and its hybrids, themes per tile)
-//   node record_feel.js starship    the same kind of session in the Starship theme, whose sounds are mouth-made
+//   node record_feel.js 8bit        the same kind of session in the 8-bit theme, whose sounds are a small voice's play noises
 //   node record_feel.js themes      every theme in turn on one dashboard
+//   node record_feel.js toy         the Music toy theme: selections add bells, dots ring the gates in Flows
 // Writes out/feel-<name>.mp4 (1920x1080, H.264 + AAC) and out/feel-<name>.wav.
 const path = require('path'), fs = require('fs'), {spawnSync} = require('child_process');
 const {open} = require('./capture');
 const W = 1920, H = 1080;
 const which = process.argv[2] || 'session';
 
-async function begin(name, theme){
+async function begin(name, theme, opts){
   const url = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '?cursor=1#dash';
   const cap = await open(url, {name: 'feel-' + name, W, H, settle: 1800});
   const p = cap.page;
   await p.evaluate(theme => { localStorage.clear(); const w = document.getElementById('welcome'); w && w.remove(); FEEL.setTheme(theme); FEEL.captions = true; FEEL.log.length = 0; }, theme);
+  if (opts && opts.extras) await p.evaluate(() => { FEEL.setTrick('tile_notes', true); FEEL.setTrick('stream_auto', true); FEEL.log.length = 0; });
   await cap.move(1500, 420, 30); await p.evaluate(() => clearLinks()); await cap.wait(500);
   return cap;
 }
@@ -93,8 +95,8 @@ async function flows(cap, o = {}){
   await cap.click('[data-flmode="network"]'); await cap.wait(2400);
   const g = await p.$('.fl-board .chip[data-id="g_payer"]'); if (g){ await cap.click(g); await cap.wait(3200); }
   // members and dates: dots that move between the nodes, with the journey strip under them
-  await cap.click('[data-flmode="dots"]'); await cap.wait(2600);
-  const play = await p.$('.fl-play'); if (play){ await cap.click(play); await cap.wait(o.dots || 6500); const again = await p.$('.fl-play'); again && await cap.click(again); await cap.wait(700); }
+  await cap.click('[data-flmode="dots"]'); await cap.wait(600);
+  await cap.wait(o.dots || 6500); const pause = await p.$('.fl-play'); if (pause && /Pause/.test(await pause.getAttribute('aria-label') || '')){ await cap.click(pause); await cap.wait(700); }
   await cap.click('[data-flmode="sankey"]'); await cap.wait(2600);
   await cap.click('[data-flpin]'); await cap.wait(1600);
 }
@@ -113,10 +115,25 @@ const SCENES = {
     await dashboard(cap); await build(cap); await flows(cap); await finale(cap, [[1, 'amber'], [3, 'fuzzy']]);
     await finish(cap, 'session', 2200);
   },
-  async starship(){
-    const cap = await begin('starship', 'starship'); await cap.start(); await cap.wait(900);
+  async '8bit'(){
+    const cap = await begin('8bit', 'eightbit'); await cap.start(); await cap.wait(900);
     await dashboard(cap, {hear: 5200}); await build(cap); await flows(cap, {dots: 5000}); await finale(cap, [[1, 'arcade']]);
-    await finish(cap, 'starship', 2200);
+    await finish(cap, '8bit', 2200);
+  },
+  // the music toy: each thing selected adds bells, and in Flows every dot rings the gate it passes
+  async toy(){
+    const cap = await begin('toy', 'musictoy'); const p = cap.page; await cap.start(); await cap.wait(900);
+    await cap.click('#feelsound'); await cap.wait(900);
+    await cap.click('[data-dsladd]'); await cap.wait(800); await cap.click('[data-dslpick="payer"]'); await cap.wait(800);
+    for (const v of ['HW', 'EC', 'BB']){ await cap.click(`.dsl-list [data-dslv="${v}"]`); await cap.wait(1900); }
+    await cap.move(1500, 150); await p.keyboard.press('Escape'); await cap.wait(700);
+    await cap.click('[data-dslx="payer"]'); await cap.wait(1400);
+    await cap.click('#tabs [data-tab="flows"]'); await cap.wait(2600);
+    await cap.click('[data-flmode="dots"]'); await cap.move(1500, 420, 500); await cap.wait(9000);
+    // pick a node: one more channel, so the bells double
+    const node = await p.$('.fl-nodes rect.fl-node[data-node="ed"]'); if (node){ await cap.click(node, {scroll: false}); await cap.move(1500, 420, 500); await cap.wait(9000); }
+    await p.keyboard.press('Escape'); await cap.wait(1500);
+    await finish(cap, 'toy', 1800);
   },
   async themes(){
     const cap = await begin('themes', 'studio'); const p = cap.page; await cap.start(); await cap.wait(700);

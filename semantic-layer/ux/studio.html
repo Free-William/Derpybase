@@ -2536,11 +2536,11 @@ body:not([data-feel-theme=musictoy]) #feeltoybtn{display:none}
 #feeltoy .toy-play{background:var(--f-accent,#4b3fd1);border-color:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);font-weight:700;min-width:92px}
 #feeltoy .toy-x{margin-left:auto}
 .toy-quiet{margin:0 0 10px;font-size:13px;color:var(--f-ink2,#33333c)}
-.toy-main{display:grid;grid-template-columns:minmax(320px,5fr) minmax(520px,7fr);gap:16px;align-items:start}
+.toy-main{display:grid;grid-template-columns:minmax(320px,5fr) minmax(520px,7fr);gap:16px;align-items:stretch}
 @media (max-width:1100px){.toy-main{grid-template-columns:1fr}}
 .toy-flow{margin:0;background:var(--f-panel,#fff);border:1.5px solid var(--f-line,#c9c6bd);border-radius:var(--f-r,10px);padding:10px}
 .toy-flow figcaption{font-size:12.5px;color:var(--f-muted,#5a5a66);margin-bottom:4px}
-.toy-flow svg{display:block;width:100%;height:auto}
+.toy-flow{display:flex;flex-direction:column}.toy-flow svg{display:block;width:100%;flex:1 1 auto;min-height:300px}
 .toy-link{fill:none;opacity:.42;stroke-linecap:round}
 .toy-link.loop{stroke-dasharray:2 7}
 .toy-node{cursor:pointer}
@@ -2559,8 +2559,8 @@ body.feel-calm .toy-node circle{transition:none}body.feel-calm .toy-node.ring ci
 .toy-strip label{display:inline-flex;gap:5px;align-items:center}
 .toy-strip input[type=range]{width:110px;accent-color:var(--pc)}
 .toy-row{display:grid;grid-template-columns:78px repeat(16,minmax(20px,1fr));gap:3px;margin-bottom:3px}
-#feeltoy .toy-pad{padding:2px 6px;font-size:12px;text-align:left;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#feeltoy .toy-cell{height:24px;padding:0;border-radius:5px;border:1.5px solid var(--f-line2,#dcd9d0);background:var(--f-panel2,#f1efe9)}
+#feeltoy .toy-pad{padding:2px 6px;font-size:12.5px;text-align:left;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feeltoy .toy-cell{height:clamp(22px,3.1vh,38px);padding:0;border-radius:5px;border:1.5px solid var(--f-line2,#dcd9d0);background:var(--f-panel2,#f1efe9)}
 #feeltoy .toy-cell.beat{border-color:var(--f-muted,#8a8894)}
 #feeltoy .toy-cell[aria-pressed=true]{background:var(--pc);border-color:var(--pc)}
 #feeltoy .toy-cell.now{outline:3px solid var(--f-accent,#4b3fd1);outline-offset:0}
@@ -13858,7 +13858,9 @@ T.start = start; T.stop = stop;
 function fit(){ const h = $('header'); host.style.top = (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px'; }
 function open(){
   if (!host) build(); if (T.open) return; T.open = true; host.hidden = false; fit(); redraw();
-  inerted = [...document.body.children].filter(el => el !== host && el.tagName !== 'HEADER' && !/^feel/.test(el.id) && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName) && !el.inert); inerted.forEach(el => { el.inert = true; });
+  // everything but the header (its Sound and Feel buttons still work) and this layer's own pieces goes inert
+  const keep = []; for (let h = $('header'); h && h !== document.body; h = h.parentElement) keep.push(h);
+  inerted = (keep.length ? keep : [host]).flatMap(k => [...(k.parentElement || document.body).children]).filter(el => el !== host && !keep.includes(el) && !/^feel/.test(el.id) && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName) && !el.inert); inerted.forEach(el => { el.inert = true; });
   document.body.classList.add('feel-toy-open'); btn(); $('[data-toyplay]', host).focus(); say('Music toy open. Play starts the beat; each cell is a note.');
 }
 function close(){ if (!T.open) return; stop(); T.open = false; host.hidden = true; inerted.forEach(el => { el.inert = false; }); inerted = []; document.body.classList.remove('feel-toy-open'); btn(); const b = $('#feeltoybtn'); if (b && b.offsetParent) b.focus(); }

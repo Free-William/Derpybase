@@ -101,10 +101,12 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
     Object.values(per).forEach(l => { l.sort((a, b) => a.step - b.step); l.forEach((r, i) => { const nx = l[(i + 1) % l.length]; if (nx.pad !== r.pad) want.add(r.pad + '>' + nx.pad); }); });
     const got = [...document.querySelectorAll('#feeltoy .toy-link')].map(l => l.dataset.key).sort(), pent = [110, 130.81, 146.83, 164.81, 196];
     const inKey = R.toy_pads.filter(r => /pluck|chime/.test(r.voice)).every(r => pent.some(f => { const o = Math.log2(+r.hz / f); return Math.abs(o - Math.round(o)) < .002; }));
-    return {open: T.open && !document.getElementById('feeltoy').hidden, rows: rows.length, on: document.querySelectorAll('#feeltoy .toy-cell[aria-pressed=true]').length, want: [...want].sort(), got, inKey, health: /payer|member|claim/i.test(JSON.stringify([R.toy_notes, R.toy_pads, R.toy_patterns])), inert: [...document.body.children].filter(e => e.inert).length, table: document.querySelectorAll('#feeltoy .toy-table tbody tr').length, audit: FEEL.audit(document.getElementById('feeltoy')).slice(0, 3)}; });
+    return {open: T.open && !document.getElementById('feeltoy').hidden, rows: rows.length, on: document.querySelectorAll('#feeltoy .toy-cell[aria-pressed=true]').length, want: [...want].sort(), got, inKey, health: /payer|member|claim/i.test(JSON.stringify([R.toy_notes, R.toy_pads, R.toy_patterns])), inert: document.querySelectorAll('[inert]').length, table: document.querySelectorAll('#feeltoy .toy-table tbody tr').length, audit: FEEL.audit(document.getElementById('feeltoy')).slice(0, 3)}; });
   ok(TY.open && TY.rows > 10 && TY.on === TY.rows && TY.table === TY.rows && !TY.health, 'choosing Music toy opens the mixer on its own rows of notes: one lit cell and one table row per note, nothing from the health plan', TY);
   ok(TY.want.length > 5 && JSON.stringify(TY.want) === JSON.stringify(TY.got), 'the flow is the same rows: one link for each move a player makes between two pads, with the move back to the start of the bar', TY);
   ok(TY.inKey && TY.inert > 0 && TY.audit.length === 0, 'every bass and lead pad is a note of one pentatonic scale, the page behind the toy is inert, and the toy passes the contrast audit', TY);
+  await p.click('#feelsound', {timeout: 3000}).catch(() => {}); const hdrOff = await p.evaluate(() => FEEL.sound); await p.click('#feelsound', {timeout: 3000}).catch(() => {});
+  ok(hdrOff === false && await p.evaluate(() => FEEL.sound) === true, 'the header’s Sound button still works while the toy is open');
   await p.evaluate(() => { FEEL.log.length = 0; FEEL.toy.level.Bass = .5; }); await p.click('[data-toyplay]'); await p.waitForTimeout(1700);
   const PL = await p.evaluate(() => { const T = FEEL.toy, ev = FEEL.log.filter(e => e.name === 'pad'), rs = T.rows[T.pattern], exp = [];
     for (let k = 0; exp.length < ev.length && k < 400; k++) rs.filter(r => r.step === k % 16).forEach(r => exp.push(r));
@@ -139,7 +141,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(ED.at0.join() === 'snare' && ED.kickOff === 'false', 'a player is at one pad at a step: a second note at the same step moves it', ED);
   ok(ED.back && ED.waltz.cells === 12 && ED.waltz.bpm === 96 && ED.waltz.on === ED.waltz.rows, 'Reset puts the shipped rows back, and another beat brings its own length, tempo and notes', ED);
   await p.click('[data-toyplay]'); await p.waitForTimeout(300); await p.keyboard.press('Escape');
-  const CL = await p.evaluate(() => ({hidden: document.getElementById('feeltoy').hidden, inert: [...document.body.children].filter(e => e.inert).length, playing: FEEL.toy.playing}));
+  const CL = await p.evaluate(() => ({hidden: document.getElementById('feeltoy').hidden, inert: document.querySelectorAll('[inert]').length, playing: FEEL.toy.playing}));
   ok(CL.hidden && CL.inert === 0 && !CL.playing, 'Escape closes the toy, stops the beat and gives the page back', CL);
   await p.evaluate(() => { FEEL.setTheme('studio'); FEEL.log.length = 0; }); await p.waitForTimeout(700);
   ok(await p.evaluate(() => FEEL.log.filter(e => e.name === 'pad').length === 0 && document.getElementById('feeltoy').hidden && getComputedStyle(document.getElementById('feeltoybtn')).display === 'none'), 'in the default theme there is no mixer and nothing plays');

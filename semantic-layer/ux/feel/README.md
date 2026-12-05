@@ -29,6 +29,8 @@ pack, a small formant voice. There are no samples and no audio files, and nothin
 - **Captions**: tick Captions in the Feel menu and a short line at the bottom left names each sound ("♪ piece snaps
   in", "♪ won't fit"). They work with the sound off too. The captions are rows in `cues.csv`.
 - Less motion doesn't mute anything, and muting doesn't stop anything moving: they are separate switches.
+- In every pack a refusal is lower and longer than a success, a refused piece and a refused tile are two sounds, and
+  tap, tab, snap, pin and the per-tile note are five. A test holds each pack to that.
 - Screen-reader announcements are unchanged. They come from the modules' own live regions, not from this layer.
 
 ## Themes are rows
@@ -75,12 +77,21 @@ Chart marks keep their data colours in every theme. A theme changes the room, no
 - **Reduced motion.** The system setting, or "Less motion" in the menu, removes everything that moves: lines, rings,
   ripples, pulses, streams, slides. Badges and colour still mark what changed. "Less motion" also answers the other
   modules' reduced-motion question, so snap pieces, charts and the flow morph go still too.
-- **Contrast.** `FEEL.audit()` measures every visible piece of text against the background behind it. The tests run
-  it on Dashboard, Build and Flows in all fourteen themes and require WCAG AA (4.5:1, 3:1 for large text) with no
-  exceptions. Writing it also found five places where the default look was under 4.5:1; those are fixed here.
+- **Contrast.** `FEEL.audit()` measures the visible HTML text against what is behind it, with each element's
+  opacity counted and solid gradients measured at their worst colour. The tests run it on Dashboard, Build and Flows
+  in all fourteen themes and require WCAG AA (4.5:1, 3:1 for large text). Writing it also found five places where
+  the default look was under 4.5:1; those are fixed here. What it does not cover: text inside charts (SVG), disabled
+  controls, and things dimmed below 60% on purpose, such as a faded field or tiles that step back while you hover a
+  field (it lists those in `FEEL.audit.dimmed`). For chart text this layer does two things by rule instead: labels
+  over marks get an outline in the panel colour on every look, and white labels inside treemap blocks get a dark
+  outline, because some blocks are pale.
 - **Nothing in the way.** Everything this layer draws is `pointer-events:none` and `aria-hidden`, and it adds no
   class or attribute to another module's elements.
 - **Keyboard.** The menu, the tile menu and both buttons work from the keyboard, close on Escape and return focus.
+  Tab stays inside the open menu. The single interactions are folded under "Choose each interaction" so the menu
+  opens on three choices: theme, sound, less motion.
+- **Small screens.** Below 1,400 px the two header buttons show their icons only; on a phone the menu is one column
+  and scrolls inside the screen.
 
 ## The gamer check
 
@@ -97,6 +108,30 @@ Checked against the interface habits of these games (from how they are known to 
 | Themes | Tetris Effect and Baba Is You: one set of rules, many skins | fourteen themes as rows | done |
 | Controller and haptics | console games | none | not done |
 | Per-cue volume | most games' audio menus | one master volume | not done |
+
+## Reviews
+
+Two fresh reviewers on other models went through the built page before this was offered for merge: a gamer check of
+each theme (Claude Sonnet) and a designer and accessibility review (Claude Opus). A third (Claude Haiku) returned
+nothing. What they found and what was done:
+
+| Finding | Done |
+|---|---|
+| In the Meat pack a successful filter played the refusal sound | fixed; a test now forbids it in every pack |
+| Refusals silent or identical in four packs; one voice for five actions in three packs | packs rewritten; held by the same test |
+| Starship's "woo" ran 0.85 s on every filter | 0.3 s on a filter; the long one is kept for a chart changing shape |
+| Loudness differed up to 16 times between packs | quiet voices raised; packs now peak within about 2 times of each other |
+| Tab left the open menu; focus was lost after "Back to the theme's own" | Tab wraps inside; focus is restored |
+| Header wrapped to a third row at 1,280 px; menu ran off a phone screen | icons only below 1,400 px; one column and scrolling on a phone |
+| The contrast claim said "no exceptions" but skipped chart text, opacity and gradients | audit tightened; the claim above now says what it covers |
+| Flow bands nearly invisible on High contrast and other dark looks | bands lifted on dark looks |
+| Mycelium, Greenhouse and Meat were recolours | each now has its shape in the tiles (cap and gills, leaf and midrib, marbling) |
+| The sound button's name changed with its state; four tile buttons shared one name | fixed name plus pressed state; the tile's title is in the name |
+
+Not done, and why: one reviewer asked to drop the Meat theme as a risk beside health data. It stays because an
+organic theme was asked for by name; it is a fun theme nobody gets unless they pick it. Layout is the same in every
+theme (a theme changes colour, shape, type, texture, sound and motion, not where things are). Arrow keys in the theme
+list apply each theme as they pass, as radio buttons do.
 
 ## Recording with sound
 

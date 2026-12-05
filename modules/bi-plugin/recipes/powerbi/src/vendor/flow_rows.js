@@ -14,7 +14,10 @@
   const cal = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds())
     ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
   const day = v => { if (v instanceof Date && !isNaN(v)) { const [y, m, d] = cal(v); return `${y}-${pad(m)}-${pad(d)}`; }
-    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v).trim()); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
+    // a day (anything may follow it, as before), or a bare month, read as its 1st
+    const t = String(v).trim(), m = /^(\d{4})-(0[1-9]|1[0-2])-(\d{2})(?!\d)/.exec(t) || /^(\d{4})-(0[1-9]|1[0-2])()$/.exec(t);
+    return m ? `${m[1]}-${m[2]}-${m[3] || '01'}` : null; };
+  const monthOnly = v => !(v instanceof Date) && /^\d{4}-(0[1-9]|1[0-2])$/.test(String(v == null ? '' : v).trim());
   const heldOf = v => !isNull(v) && (typeof v === 'number' ? !!v : ['1', 'true', 'yes', 'held', 'partial'].includes(String(v).trim().toLowerCase()));
 
   // the flow cards a person can pick: each is the smallest board for one view, the Flows tab's own recipe
@@ -38,12 +41,13 @@
     if (need.length) return {rows: null, notes, refused: `Put ${need.map(r => r.replace('_', ' ')).join(' and ')} on the view: a flow follows each member from one visit to the next.`};
     const attr = roles.bill_kind ? 'bill_kind' : roles.specialty ? 'specialty' : null;
     if (!attr) return {rows: null, notes, refused: 'Put bill kind (care setting) or specialty on the view: those are the flow\'s nodes.'};
-    let undated = 0, held = 0, noMember = 0, voided = 0, noNode = 0, joined = 0;
+    let monthly = 0, undated = 0, held = 0, noMember = 0, voided = 0, noNode = 0, joined = 0;
     const byChain = new Map();
     const out = [];
     rows.forEach((r, i) => {
       const svc = day(r[roles.service_date]);
       if (!svc) { undated++; return; }
+      if (monthOnly(r[roles.service_date])) monthly++;
       if (roles.held && heldOf(r[roles.held])) { held++; return; }
       const chain = roles.claim && !isNull(r[roles.claim]) ? String(r[roles.claim]) : null;
       const paidC = roles.paid && !isNull(r[roles.paid]) && Number.isFinite(+r[roles.paid]) ? Math.round(+r[roles.paid] * 100) : 0;
@@ -60,6 +64,7 @@
       if (chain != null) byChain.set(chain, row);
       out.push(row);
     });
+    if (monthly) notes.push(`${monthly} row(s) give a service month, not a day: each is read as the 1st, so visits in the same month keep the view's row order.`);
     if (undated) notes.push(`${undated} row(s) have no service day and are left out (a flow orders visits by day).`);
     if (held) notes.push(`${held} held claim(s) are left out: a flow draws settled visits.`);
     if (noNode) notes.push(`${noNode} claim(s) have no ${attr.replace('_', ' ')} and are left out: there's no node to put them on.`);

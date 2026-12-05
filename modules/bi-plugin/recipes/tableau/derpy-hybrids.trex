@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. -->
+<!-- DERPYBase hybrids inside a Tableau worksheet (viz extension, DRAFT): the network and chart hybrids from Studio,
+     drawn on the worksheet's claim-level rows. Tableau's data and security layers decide which rows arrive. The URL is
+     a local test server: point it at wherever your site hosts dist/ (HTTPS, and on your site's allow list). -->
+<manifest manifest-version="0.1" xmlns="http://www.tableau.com/xml/extension_manifest">
+  <worksheet-extension id="com.derpybase.viz.hybrids" extension-version="0.1.0">
+    <default-locale>en_US</default-locale>
+    <name resource-id="name"/>
+    <description>DERPYBase network and chart hybrids, drawn from claim-level rows</description>
+    <author name="Team DERPY" website="https://github.com/Free-William/Derpybase"/>
+    <min-api-version>1.12</min-api-version>
+    <source-location>
+      <url>http://localhost:8765/hybrids.html</url>
+    </source-location>
+    <encoding id="member">
+      <display-name resource-id="member">Member</display-name>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="1"/>
+    </encoding>
+    <encoding id="date">
+      <display-name resource-id="date">Service date</display-name>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="1"/>
+    </encoding>
+    <encoding id="paid">
+      <display-name resource-id="paid">Paid</display-name>
+      <role-spec><role-type>continuous-measure</role-type></role-spec>
+      <fields max-count="1"/>
+    </encoding>
+    <encoding id="keys">
+      <display-name resource-id="keys">Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id, held, status)</display-name>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="10"/>
+    </encoding>
+  </worksheet-extension>
+  <resources>
+    <resource id="name"><text locale="en_US">DERPYBase hybrids</text></resource>
+    <resource id="member"><text locale="en_US">Member</text></resource>
+    <resource id="date"><text locale="en_US">Service date</text></resource>
+    <resource id="paid"><text locale="en_US">Paid</text></resource>
+    <resource id="keys"><text locale="en_US">Keys</text></resource>
+  </resources>
+</manifest>

@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 32 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 40 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-built-piece-by-piece) · [Take the hubs out](#take-the-hubs-out-built-piece-by-piece) · [Scatter with links](#a-scatter-that-keeps-its-links-built-piece-by-piece) · [Seen next after the ER](#seen-next-after-the-er-built-piece-by-piece) · [Payer exit test](#payer-exit-test-built-piece-by-piece) · [Patient threads](#patient-threads-built-piece-by-piece) · [Codes sharing patients](#codes-that-share-patients-built-piece-by-piece) · [Bars that open](#bars-that-open-into-their-network-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
 
 ## Game feel: a filter you can watch and hear
 
@@ -323,6 +323,102 @@ Copperbeech Regional Hospital holds 52% of paid. Click a provider to remove it a
 Built with: The hybrids bench: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## The web needs time, built piece by piece
+
+<img src="../images/beast-window-web.gif" width="720" alt="Providers linked by shared patients over a paid-by-month bar chart. After the pieces snap in, the window grows from one month to three, six and all 18, and the scattered groups join into one web.">
+
+**Providers linked by shared patients over a paid-by-month bar chart. After the pieces snap in, the window grows from one month to three, six and all 18, and the scattered groups join into one web.**
+
+Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month links more than 10 of them: every month splits into 8 to 11 groups. Brush the bars, or use the keyboard, to set the window. BEAST-Claude built it on the Windows box, and a second session recounted its numbers.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 94](https://github.com/Free-William/Derpybase/pull/94) · added 2026-12-05
+
+## Take the hubs out, built piece by piece
+
+<img src="../images/bramble-hub-fragility.gif" width="720" alt="A web of providers linked by shared patients beside a waterfall of paid dollars, assembled from pieces; the providers come out one at a time, biggest paid first.">
+
+**A web of providers linked by shared patients beside a waterfall of paid dollars, assembled from pieces; the providers come out one at a time, biggest paid first.**
+
+Money falls faster than the web: taking out the top 4 providers by paid leaves only 14% of paid dollars, but 39% of the 44 provider pairs that share two or more patients, and strands none of the 153 patients.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## A scatter that keeps its links, built piece by piece
+
+<img src="../images/opus-scatter-net.gif" width="720" alt="Providers placed by how many others they share patients with against what they were paid, with the shared-patient links still drawn, assembled from pieces.">
+
+**Providers placed by how many others they share patients with against what they were paid, with the shared-patient links still drawn, assembled from pieces.**
+
+Providers who share patients with more others tend to be paid more (rank correlation 0.64 across 21 providers), and the hospital leads on both. A scatter and a network in one picture: placing a network by two measures is one piece.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## Seen next after the ER, built piece by piece
+
+<img src="../images/ember-er-handoff.gif" width="720" alt="Each patient with an ER visit gets a timeline of the 45 days after it, and a network shows who they were seen by next, with a node for nobody, assembled from pieces.">
+
+**Each patient with an ER visit gets a timeline of the 45 days after it, and a network shows who they were seen by next, with a node for nobody, assembled from pieces.**
+
+Of 26 patients with an ER visit, 18 had no office or outpatient visit in the next 45 days. The 8 who did were seen next by 7 different providers. The node for nobody is the point: a gap is drawn, not left out.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## Payer exit test, built piece by piece
+
+<img src="../images/bramble-payer-exit.gif" width="720" alt="Each payer linked to the providers it pays, sized by dollars, beside each payer's exposure if one provider left, assembled from pieces.">
+
+**Each payer linked to the providers it pays, sized by dollars, beside each payer's exposure if one provider left, assembled from pieces.**
+
+Copperbeech Regional Hospital alone carries 52% of all paid dollars: 86% of East Calder's paid, 47% of Bluebonnet's and 28% of Heronwood's, so its exit would hit East Calder three times as hard as Heronwood.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## Patient threads, built piece by piece
+
+<img src="../images/ember-patient-threads.gif" width="720" alt="Each provider gets a row of dots, one per patient, grouped by how many providers that patient sees; pulling a patient draws their whole care team.">
+
+**Each provider gets a row of dots, one per patient, grouped by how many providers that patient sees; pulling a patient draws their whole care team.**
+
+All 94 of the 153 patients who saw only one provider belong to nine office doctors. Not one patient of the other 12 providers (hospitals, ER, specialists) is theirs alone.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## Codes that share patients, built piece by piece
+
+<img src="../images/wick-code-twins.gif" width="720" alt="Diagnosis codes as a web of shared patients beside a bar of paid per code, with the stray spellings merged, assembled from pieces.">
+
+**Diagnosis codes as a web of shared patients beside a bar of paid per code, with the stray spellings merged, assembled from pieces.**
+
+The stray code 'f32.a ' is one $76 chain with a blank description, for a patient already under F32.A. Merged, F32.A goes from $6,439 to $6,515 with the same 15 patients, and the web goes from 33 nodes to 32.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## Bars that open into their network, built piece by piece
+
+<img src="../images/opus-bars-open.gif" width="720" alt="Paid by specialty as bars cut into their providers; a bar opens into its providers' shared-patient network, with lines to the specialties that see the same patients.">
+
+**Paid by specialty as bars cut into their providers; a bar opens into its providers' shared-patient network, with lines to the specialties that see the same patients.**
+
+Family medicine's eight providers barely share patients with each other (one pair), yet 44 of their patients also show up at the acute care hospital.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## Ten network and chart hybrids
 

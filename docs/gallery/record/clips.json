@@ -1567,5 +1567,482 @@
   "width": 900,
   "fps": 10,
   "colours": 128
+ },
+ "beast-window-web": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "click",
+    {
+     "text": "3 mo",
+     "in": "button[data-bw=\"len\"]"
+    }
+   ],
+   [
+    "wait",
+    1600
+   ],
+   [
+    "click",
+    {
+     "text": "6 mo",
+     "in": "button[data-bw=\"len\"]"
+    }
+   ],
+   [
+    "wait",
+    1600
+   ],
+   [
+    "click",
+    {
+     "text": "All 18",
+     "in": "button[data-bw=\"len\"]"
+    }
+   ],
+   [
+    "wait",
+    1600
+   ],
+   [
+    "wait",
+    1500
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "The web needs time",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "bramble-hub-fragility": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Take the hubs out",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "opus-scatter-net": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Scatter that keeps its links",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "ember-er-handoff": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Seen next after the ER",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "bramble-payer-exit": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Payer exit test",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "ember-patient-threads": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Patient threads",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "wick-code-twins": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Codes that share patients",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
+ },
+ "opus-bars-open": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "h": 1000,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "eval",
+    "document.querySelector('.hs-how').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Bars that open into their network",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "move",
+    1100,
+    900
+   ]
+  ]
  }
 }

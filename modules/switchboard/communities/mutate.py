@@ -26,6 +26,7 @@ MUTANTS = [
     (C, "elif size <= left:", "elif True:"),
     (C, '"home", "community:" + r["community"]', '"home", "community:green"'),
     (C, "min(1.0, days / 365.0)", "days / 365.0"),
+    (C, 'if p["light"] != p["was"]:', "if False:"),
     (S, "return (la + 0.05) / (lb + 0.05)", "return (la + 0.05) / (lb + 0.5)"),
     (S, "if d < min_de:", "if d < 0:"),
     (S, '"deutan": ((0.367322', '"deutan": ((1, 0, 0), (0, 1, 0), (0, 0, 1)), "x": ((0.367322'),

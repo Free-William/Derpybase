@@ -40,7 +40,7 @@ def read(name, root=ROWS):
 
 
 def load(root=ROWS):
-    return {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions")}
+    return {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette")}
 
 
 def residents(d):
@@ -211,6 +211,10 @@ def batch_rows(d, joined=JOINED):
                      (e, "description", comp["what"], "supplied"), (e, "shared", "yes", "supplied")]
             if comp["module"]:
                 add((e, "link", comp["module"] + "/module.csv", "supplied"))
+    # The colour-blind-safe palette (rows/palette.csv; Swatch's first catch). The bus keeps the light-page colour.
+    for p in d["palette"]:
+        if p["light"] != p["was"]:
+            add(("community:" + p["community"], "colour", p["light"], "supplied"))
     # Thimble moved from the Orchard to the Green: the old holding stays, marked so it doesn't travel twice.
     rows += [("holding:orchard/thimble", "shared", "no", "supplied"),
              ("holding:orchard/thimble", "description", "Moved to the Green on %s" % joined, "supplied")]
@@ -239,10 +243,11 @@ CREST = {  # Skye's first finish-stage pieces: hand-drawn SVG in the house style
 
 def page_data(d):
     ss = {(x["community"], x["id"]): x for x in space(d)}
+    pal = {p["community"]: p for p in d["palette"]}
     out = {"communities": [], "space": self_space(0)}
     for c in COMMUNITIES:
         out["communities"].append({
-            "id": c, "crest": CREST[c],
+            "id": c, "crest": CREST[c], "light": pal[c]["light"], "dark": pal[c]["dark"],
             "roster": [r for r in d["roster"] if r["community"] == c],
             "workflow": [w for w in d["workflow"] if w["community"] == c],
             "self": [s for s in d["self"] if s["community"] == c],

@@ -1298,5 +1298,90 @@
     5200
    ]
   ]
+ },
+ "build-many-worlds": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Many worlds",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "the messy spreadsheet as the shared table, up to its rows"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but only the held rows"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
  }
 }

@@ -15,8 +15,15 @@ d = sys.argv[1] + '/downloads/'
 z = zipfile.ZipFile(d + 'DERPYBase native sheets - open me in Tableau.twbx')
 twb = [n for n in z.namelist() if n.endswith('.twb')][0]
 x = z.read(twb).decode()
-ws = re.findall(r"<worksheet name='([^']+)'", x) + re.findall(r'<worksheet name="([^"]+)"', x)
-marks = re.findall(r"<mark class='([^']+)'", x) + re.findall(r'<mark class="([^"]+)"', x)
+import xml.etree.ElementTree as ET
+root = ET.fromstring(x)
+ws, marks, wsmark, wsenc = [], [], {}, {}
+for w in root.iter('worksheet'):
+    ws.append(w.get('name'))
+    m = w.find('.//mark'); wsmark[w.get('name')] = m.get('class') if m is not None else None
+    if m is not None: marks.append(m.get('class'))
+    wsenc[w.get('name')] = sorted({e.tag for e in w.iter() if e.tag in ('color', 'size', 'text', 'lod', 'wedge-size')})
+calcs = sorted(set(re.findall(r'Calculation_[0-9A-Za-z_]+', x)))
 p = zipfile.ZipFile(d + 'DERPYBase native visuals - Power BI project.zip')
 vis = []
 for n in p.namelist():
@@ -27,10 +34,16 @@ for n in p.namelist():
         for o in t:
             try: title = o['properties']['text']['expr']['Literal']['Value'].strip("'")
             except Exception: pass
-        vis.append({'type': v.get('visualType'), 'title': title})
-print(json.dumps({'worksheets': ws, 'marks': marks, 'visuals': vis}))`;
+        vis.append({'type': v.get('visualType'), 'title': title, 'roles': sorted(v.get('query', {}).get('queryState', {}).keys())})
+print(json.dumps({'worksheets': ws, 'marks': marks, 'wsmark': wsmark, 'wsenc': wsenc, 'calcs': calcs, 'visuals': vis}))`;
   return JSON.parse(execFileSync('python3', ['-c', py, out]).toString());
 }
+
+// what a native sheet must hold to "draw as itself", per mark
+const WANT = {bar: {mark: 'Bar', pbi: 'clusteredColumnChart', roles: ['Category', 'Y']}, line: {mark: 'Line', pbi: 'lineChart', roles: ['Category', 'Series', 'Y']},
+  area: {mark: 'Area', pbi: 'areaChart', roles: ['Category', 'Series', 'Y']}, heat: {mark: 'Square', pbi: 'pivotTable', roles: ['Rows', 'Columns', 'Values']},
+  treemap: {mark: 'Square', pbi: 'treemap', roles: ['Group', 'Values']}, point: {mark: 'Circle', pbi: 'scatterChart', roles: ['Category', 'X', 'Y']},
+  waterfall: {pbi: 'waterfallChart', roles: ['Category', 'Y']}};
 
 async function run(out, html, opts = {}) {
   const fails = [], ok = [];
@@ -75,7 +88,9 @@ async function run(out, html, opts = {}) {
       const v = V[id];
       const L = await p.evaluate(() => {
         const lane = i => document.querySelector(`#lane${i}`);
-        const has = e => !!(e && (e.querySelector('svg') || e.querySelector('table') || e.querySelector('.vrefuse,.hy-refused,.plg-refused') || e.textContent.trim()));
+        // drawn means a picture, a table, or a refusal said in words; an error message alone is not a drawing
+        const has = e => !!(e && (e.querySelector('svg') || e.querySelector('table') || e.querySelector('.vrefuse,.hy-refused,.plg-refused')
+          || /needs row-level values/.test(e.textContent)));
         return {v1: document.querySelectorAll('.verdict')[0].textContent, s1: has(lane(1)), s2: has(lane(2)), s3: has(lane(3)),
           svg2: !!(lane(2) && lane(2).querySelector('svg')), t3: lane(3) ? lane(3).textContent : '', t2: lane(2) ? lane(2).textContent : '',
           dls: [...document.querySelectorAll('#lanes a.dl')].map(a => decodeURIComponent(a.getAttribute('href')))};
@@ -86,7 +101,20 @@ async function run(out, html, opts = {}) {
       const sheet = SH[v['sheet_' + tool]];
       const inFile = tool === 'tableau' ? facts.worksheets.includes(sheet.title) : facts.visuals.some(x => x.title === sheet.title);
       check(inFile, `${tag}: lane 1's sheet "${sheet.title}" is in the ${tool} file`);
-      if (/Draws as itself/.test(L.v1)) check(v.family === 'chart' && sheet.mark === v.engine, `${tag}: "draws as itself" is true of the file`, `sheet mark ${sheet.mark}`);
+      if (/Draws as itself/.test(L.v1)) {
+        check(v.family === 'chart' && sheet.mark === v.engine, `${tag}: "draws as itself" names the same mark`, `sheet mark ${sheet.mark}`);
+        // and the file itself draws it that way: the mark class / visual type, and every encoding the picture uses
+        const want = WANT[sheet.mark] || {};
+        if (tool === 'tableau') {
+          check(facts.wsmark[sheet.title] === want.mark, `${tag}: the workbook's mark is ${want.mark}`, facts.wsmark[sheet.title]);
+          const need = [sheet.color && !sheet.color.includes(':') ? 'color' : null, sheet.size ? 'size' : null, sheet.text ? 'text' : null, sheet.detail ? 'lod' : null].filter(Boolean);
+          check(need.every(e => facts.wsenc[sheet.title].includes(e)), `${tag}: the workbook keeps the sheet's encodings`, `${need} vs ${facts.wsenc[sheet.title]}`);
+        } else {
+          const vis = facts.visuals.find(x => x.title === sheet.title) || {roles: []};
+          check(vis.type === want.pbi, `${tag}: the Power BI visual is ${want.pbi}`, vis.type);
+          check((want.roles || []).every(r => vis.roles.includes(r)), `${tag}: the Power BI visual has roles ${want.roles}`, vis.roles.join(','));
+        }
+      }
       check(L.dls.every(h => fs.existsSync(path.join(out, h))), `${tag}: every download link points at a real file`, L.dls.filter(h => !fs.existsSync(path.join(out, h))).join(','));
       if (v.family === 'chart' && id !== 'box') check(!/No state field/.test(L.t3), `${tag}: the plugin finds its state fields`, L.t3.slice(0, 120));
       if (id === 'box') check(/needs row-level values/.test(L.t3), `${tag}: the plugin refuses a box plot in words`);
@@ -95,6 +123,13 @@ async function run(out, html, opts = {}) {
       if (v.family !== 'chart') check(await p.$eval('#lanes', e => e.classList.contains('wide')), `${tag}: bands and threads get a full-width lane`);
     }
   }
+  // our layer keeps every name the team's workbooks refer to, in the .tds and in the workbook
+  check(D.improved.names_kept === true, 'the improved .tds keeps every original column name');
+  check(D.improved.calcs_kept.length > 0 && D.improved.calcs_kept.every(c => facts.calcs.includes(c)) && facts.calcs.length === D.improved.calcs_kept.length,
+    'the workbook keeps the calculations\' original names', facts.calcs.join(','));
+  // held chains show as partial on a chart that has them
+  await p.click('.toolsw button[data-tool="tableau"]'); await p.click('.vz[data-v="bar"]');
+  check(await p.$eval('#lane2', e => /partial|held/i.test(e.textContent) || !!e.querySelector('[class*="partial"]')), 'held claims show as partial on the bar chart');
   // the Power BI file holds a real waterfall for the waterfall viz
   check(facts.visuals.some(x => x.type === 'waterfallChart'), 'the Power BI project holds a native waterfall');
   check(!facts.marks.includes('Pie'), 'no pie sheet the page cannot draw');

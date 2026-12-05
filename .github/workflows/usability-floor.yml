@@ -1,0 +1,38 @@
+# The usability floor (testing/usability): Will's parity line as a ratchet. Probes Studio's Build tab in a real
+# browser at three window sizes, proves the probe on a known-good conventional workspace, then fails the PR if any
+# authoring feature falls below Tableau / Power BI that wasn't already a known gap in baseline.json.
+name: usability-floor
+
+on:
+  pull_request:
+    paths: ["semantic-layer/ux/**", "testing/usability/**", ".github/workflows/usability-floor.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  floor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Playwright
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: The classifier rejects its known-bad rows
+        run: python testing/usability/check_floor.py --self-test
+      - name: The probe passes a conventional workspace (or the probe is wrong)
+        run: |
+          node testing/usability/probe_workspace.js testing/usability/fixture_conventional.html "$RUNNER_TEMP/fixture.json"
+          python -c "import json,sys; p=json.load(open(sys.argv[1]))['probes']; bad=[k for k,v in p.items() if not v['pass']]; sys.exit('probe fails the known-good fixture: '+', '.join(bad) if bad else 0)" "$RUNNER_TEMP/fixture.json"
+      - name: Probe Studio's Build tab
+        run: node testing/usability/probe_workspace.js
+      - name: The ratchet (no new gaps below the floor)
+        run: python testing/usability/check_floor.py
+      - name: The hard gate, for information (must be clean before any parity claim)
+        run: python testing/usability/check_floor.py --gate || true

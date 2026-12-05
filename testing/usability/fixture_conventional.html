@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The probe's known-good twin: a bare workspace laid out the way Tableau and Power BI authors expect (full-height
+     field pane that collapses, thin drop zones above the view, the view filling the rest, right-click menus), with
+     320 fields from 2 semantic layers. probe_workspace.js must pass every probe on this page, or the probe is wrong.
+     It uses the same element ids as Studio's Build tab so the probe needs no special case. -->
+<html lang="en"><head><meta charset="utf-8"><title>Probe fixture: conventional workspace</title>
+<style>
+ *{box-sizing:border-box} body{margin:0;font:13px system-ui;height:100vh;display:grid;grid-template-rows:40px 1fr;overflow:hidden}
+ header{background:#234;color:#fff;display:flex;align-items:center;gap:12px;padding:0 10px}
+ .app{display:grid;grid-template-columns:var(--pane,280px) 1fr;min-height:0}
+ body.collapsed .app{--pane:0px} #side{overflow:hidden}
+ #side{display:grid;grid-template-rows:auto auto 1fr;min-height:0;border-right:1px solid #ccc}
+ #tree{overflow:auto;min-height:0} #tree div{height:22px;padding:2px 8px;cursor:grab}
+ .work{display:grid;grid-template-rows:auto 1fr;min-height:0}
+ .shelf{display:flex;align-items:center;gap:6px;height:30px;border-bottom:1px solid #ddd;padding:0 8px}
+ .shelf b{width:70px} #vizbox{min-height:0;padding:8px} #vizbox svg{width:100%;height:100%}
+ [role=menu]{position:fixed;background:#fff;border:1px solid #999;box-shadow:0 2px 8px #0003;padding:4px 0}
+ [role=menuitem]{padding:4px 14px}
+</style></head><body>
+<header>Fixture <button id="panebtn" aria-label="Hide data pane" aria-expanded="true">◀</button></header>
+<div class="app">
+ <div id="side">
+  <input type="search" placeholder="Search fields" aria-label="Search fields">
+  <div id="pickhead">Project pieces: 320 of 320 · 2 semantic layers</div>
+  <div id="tree"></div>
+ </div>
+ <div class="work">
+  <div id="zones">
+   <div class="shelf" id="sh-vals"><b>Columns</b></div>
+   <div class="shelf" id="sh-rows"><b>Rows</b></div>
+   <div class="shelf" id="sh-filters"><b>Filters</b></div>
+  </div>
+  <div id="vizbox"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><rect x="10" y="10" width="20" height="40" fill="#4a7"/></svg></div>
+ </div>
+</div>
+<script>
+const tree = document.getElementById('tree');
+for (let l = 1; l <= 2; l++) for (let i = 1; i <= 160; i++) {
+  const d = document.createElement('div'); d.draggable = true; d.textContent = `Layer ${l} field ${i}`;
+  d.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', d.textContent)); tree.appendChild(d);
+}
+for (const s of document.querySelectorAll('.shelf')) {
+  s.addEventListener('dragover', e => e.preventDefault());
+  s.addEventListener('drop', e => { e.preventDefault(); const p = document.createElement('span'); p.draggable = true; p.textContent = e.dataTransfer.getData('text/plain'); s.appendChild(p); });
+}
+document.querySelector('#sh-rows').insertAdjacentHTML('beforeend', '<span draggable="true">Layer 1 field 1</span>');
+document.getElementById('panebtn').onclick = e => { const c = document.body.classList.toggle('collapsed'); e.target.setAttribute('aria-expanded', String(!c)); };
+let menu = null;
+document.addEventListener('contextmenu', e => {
+  if (!e.target.closest('#tree, .shelf, #vizbox')) return;
+  e.preventDefault(); if (menu) menu.remove();
+  menu = document.createElement('div'); menu.setAttribute('role', 'menu');
+  menu.innerHTML = ['Add to Rows', 'Rename', 'Hide', 'Describe'].map(t => `<div role="menuitem" tabindex="-1">${t}</div>`).join('');
+  menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'; document.body.appendChild(menu);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu) { menu.remove(); menu = null; } });
+</script></body></html>

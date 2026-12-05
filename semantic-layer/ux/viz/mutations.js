@@ -26,6 +26,11 @@ const M = [
   ['click skips cross-filter marks', "if (mk && mk.k != null) h.onDrill(mk.k, mk.m); }", "if (mk && mk.k != null && !e.target.closest('[data-cfd]')) h.onDrill(mk.k, mk.m); }"],
   ['CSV ignores per-cell incomplete', "F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'", "F.dims.every(d => mature(F, d, c.kv[d])) ? 'yes' : 'no'"],
   ['table ignores per-cell incomplete', "ds.some(d => !mature(F, d, c.kv[d])) || c.inc ?", "ds.some(d => !mature(F, d, c.kv[d])) ?"],
+  ['CSV writes storage units (cents)', "const x = +v * (e.mul || 1) / (e.div || 1);", "const x = +v * (e.mul || 1);"],
+  ['CSV writes member codes, not names', "return meta.lab ? meta.lab(d, v) : f.label ? f.label(v) : v; };", "return v; };"],
+  ['crosstab speaks raw cents for a ratio total', "lines.push(`= ${partTxt(F, m, 0, g.parts[0])} ÷ ${partTxt(F, m, 1, g.parts[1])}:", "lines.push(`= ${g.parts[0]} ÷ ${g.parts[1]}:"],
+  ['percent of total keeps the money unit', "unit: '%', exp: {mul: 100, dp: 2, unit: 'percent'}, derived: op});", "unit: '%', derived: op});"],
+  ['a shared denominator is summed once per cell', "if (p[1] != null && !(p[4] != null && denSeen.has(p[4]))) {", "if (p[1] != null) {"],
   ['CSV runs formulas', "if (/^[=+\\-@\\t\\r]/.test(s)", "if (false"],
   ['waterfall total hides held steps', ".concat(heldSteps.length ? [`⏸ partial:", ".concat(false ? [`⏸ partial:"],
   ['year to date never restarts', "xs.slice(0, i + 1).filter(v => yearOf(v) === yearOf(xv))", "xs.slice(0, i + 1)"],
@@ -59,22 +64,54 @@ const M = [
   ['averages include incomplete periods', "(!xd || mature(F, xd, c.kv[xd])) && !c.inc);", "true);"],
   ['marks lose their label', "role=\"graphics-symbol\" aria-label=\"${esc(mk.aria || mk.lines.join(', '))}\"", "role=\"graphics-symbol\""],
   ['summary forgets holds', "if (st.partial) s += ` ${st.partial} partial because chains are held.`;", ""],
-  ['CSV writes no-result as 0', "hasVal(c.st[m]) ? +(+c.v[m]).toFixed(6) : ''", "+(+(c.v[m] || 0)).toFixed(6)"],
+  ['CSV writes no-result as 0', "hasVal(c.st[m]) ? expV(fld(F, m).exp, c.v[m]) : ''", "expV(fld(F, m).exp, c.v[m] || 0)"],
   ['CSV drops held count', "c.st[m], c.held[m] || 0,", "c.st[m], 0,"],
   ['GEXF drops state', "<attvalue for=\"n2\" value=\"${x(n.state || 'ok')}\"/>", "<attvalue for=\"n2\" value=\"ok\"/>"],
   ['GEXF does not escape', "const x = s => esc(s);\n    return `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gexf", "const x = s => s;\n    return `<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gexf"],
   ['squarify loses area', "if (w >= h) { const cw = s / h;", "if (w >= h) { const cw = s / h * .9;"],
   ['KPI compares the filling period', "const done = xs.filter(v => mature(F, td, v))", "const done = xs.filter(v => true)"],
   ['several measures: only the first drawn', "mv = multiM ? R.y : [R.y[0]];", "mv = [R.y[0]];"],
+  // crosstab and map (each rule has its witness in test_viz.js sections 17 and 18)
+  ['ratio total summed', "return Object.assign(out, {v: k * A / B, parts: [A, B]", "return Object.assign(out, {v: src.filter(c => hasVal(c.st[m])).reduce((a, c) => a + c.v[m], 0), parts: [A, B]"],
+  ['ratio total averaged', "return Object.assign(out, {v: k * A / B, parts: [A, B]", "return Object.assign(out, {v: src.filter(c => hasVal(c.st[m])).reduce((a, c, i, l) => a + c.v[m] / l.length, 0), parts: [A, B]"],
+  ['ratio total skips a cell without parts', "if (!p) { if (hasVal(c.st[m])) return no(", "if (!p) { if (false) return no("],
+  ['crosstab absent cell is zero', "{v: null, st: 'none', held: 0, inc: false, absent: true}", "{v: 0, st: 'zero', held: 0, inc: false, absent: true}"],
+  ['crosstab no-result written as 0', "st === 'none' ? '<span class=\"dv-xn\">no result</span>'", "st === 'none' ? '0'"],
+  ['crosstab total forgets held', "return Object.assign(out, {v, st: partial ? 'partial' : v === 0 ? 'zero' : 'ok'});", "return Object.assign(out, {v, st: v === 0 ? 'zero' : 'ok'});"],
+  ['crosstab partial loses its badge', "${st === 'partial' ? BADGE_IN : ''}", ""],
+  ['multi-valued totals allowed', "if (mv) return no(", "if (false) return no("],
+  ['crosstab sort ignores direction', "const sg = sort.dir === 'asc' ? 1 : -1;", "const sg = 1;"],
+  ['small cells shown', "if ((valued(c) || pop(c) > 0) && pop(c) < k) prim.add(i);", "if (false) prim.add(i);"],
+  ['suppressed cell keeps its parts', "{v: {}, st: {}, held: {}, parts: {}, n: {}, pop: null,", "{v: {}, st: {}, held: {}, n: {}, pop: null,"],
+  ['suppressed cell drillable', "sup: kind, supK: k, k: null}", "sup: kind, supK: k}"],
+  ['no complementary suppression', "while ((prim.size + comp.size < 2 || sum() < k) && cand.length) comp.add(cand.shift());", ""],
+  ['totals leak suppressed cells', "if (sup.length && !(F.suppression && F.suppression.protected)) return no(", "if (false) return no("],
+  ['suppressed tile looks like a value', "else if (st === 'suppressed') { fill = '#eceae4';", "else if (st === 'suppressed') { fill = seqP(0);"],
+  ['map takes any dimension', "if (!geoIn(F).length) return", "if (false) return"],
+  ['map drills a restricted area', "k: c && !restricted ? c.k : null, m, cls: 'dv-tile'", "k: c ? c.k : null, m, cls: 'dv-tile'"],
+  ['map suppresses without member counts', "c.pop == null)) return `${nameOf(F, d)} is restricted, and this source", "false)) return `${nameOf(F, d)} is restricted, and this source"],
+  ['restricted read by any view', "if (rdims.length && S.mark !== 'crosstab' && S.mark !== 'map') return", "if (false) return"],
+  // incomplete periods and partial points (each has a check in test_viz.js section 21)
+  ['incomplete band not hatched', "if (incIdx.length) {", "if (false) {"],
+  ['bar: no hatch on incomplete or immature', "if (inc || st === 'immature') g += `<rect", "if (false) g += `<rect"],
+  ['line: not dashed through incomplete', "const inc = !mature(F, xd, JSON.parse(b.xk)[xs.length - 1]) || b.st === 'immature' || (b.c && b.c.inc);", "const inc = false;"],
+  ['rolling window over an incomplete period not flagged', "else if (inc) { x.st[m] = 'immature'; x.note = 'the window includes an incomplete period'; }", "else if (false) {}"],
+  ['scatter tooltip drops partial', ".concat(partial ? ['⏸ partial: held chains not counted'] : [])", ""],
+  // the native-support table is pinned level by level
+  ['NATIVE: hierarchy blocks claimed native', "tree: N('drawn', 'drawn'", "tree: N('native', 'native'"],
+  ['NATIVE: result states claimed native', "states: N('drawn', 'drawn'", "states: N('native', 'native'"],
+  ['the map prints its total over hidden areas again (complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
+  ['CSV says every period is complete', "return (F.periodOf && F.periodOf(c, own)) || own; };", "return 'yes'; };"],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viz-mut-'));
-let caught = 0; const survived = [], stale = [];
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally(), stale = [];
 M.forEach(([name, from, to], i) => {
   if (!SRC.includes(from)) { stale.push(name); return; }
   const f = path.join(tmp, `viz-${i}.js`); fs.writeFileSync(f, SRC.replace(from, to));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_viz.js')], {env: Object.assign({}, process.env, {VIZ_JS: f}), encoding: 'utf8'});
-  if (r.status !== 0) caught++; else survived.push(name);
+  const v = T.add(name, r); if (v !== 'caught') console.log(v.toUpperCase().padEnd(8), name, why(r));
 });
 fs.rmSync(tmp, {recursive: true, force: true});
-console.log(`${caught}/${M.length} mutations caught` + (survived.length ? `; survived: ${survived.join('; ')}` : '') + (stale.length ? `; no longer apply: ${stale.join('; ')}` : ''));
-process.exit(survived.length || stale.length ? 1 : 0);
+console.log(T.line('mutations', M.length) + (stale.length ? `; no longer apply: ${stale.join('; ')}` : ''));
+process.exit(T.ok(M.length) && !stale.length ? 0 : 1);

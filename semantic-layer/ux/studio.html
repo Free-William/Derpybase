@@ -9403,6 +9403,7 @@ function tween(A, B, u){
 // nodes swaps them (after() does it), and a piece that belongs to the other set is refused with the swap as its fix.
 const PIECES = {
   n_energy: {label: 'US energy', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Fossil fuels, Nuclear, Renewables, then the US total (EIA Table 1.3)'},
+  n_sectors: {label: 'US energy flow', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Electric power, then Residential, Commercial, Industrial, Transportation and the electricity losses (EIA Tables 2.2–2.6)'},
   n_plant: {label: 'Wood-to-gas plant', rail: 'nodes', teeth: ['node'], tip: 'Nodes: wood, drying, gasification, methanation, CO2 removal, gas; the steam network; losses and exits (PSI/EPFL published figures)'},
   l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each flow row joins its from node to its to node'},
   w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu (US energy); links become bands as wide as the energy they carry'},
@@ -9419,12 +9420,13 @@ const MODES = ['nodes', 'network', 'sankey', 'layered', 'loop'];
 const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey', loop: 'Sankey with loops'};
 const PLANT_CUES = ['c_flow', 'c_balance'], YEAR_CUES = ['c_ghost', 'c_trend', 'c_tint'];
 const on = (b, r) => ((b || {})[r] || []).length > 0;
-const sourceOf = b => ((b || {}).nodes || [])[0] === 'n_plant' ? 'plant' : 'energy';
+const sourceOf = b => { const n = ((b || {}).nodes || [])[0]; return n === 'n_plant' ? 'plant' : n === 'n_sectors' ? 'sectors' : 'energy'; };
+const kindOf = b => sourceOf(b) === 'plant' ? 'plant' : 'energy';
 function mode(b){
   if (!on(b, 'nodes')) return 'empty';
   const bands = on(b, 'links') && on(b, 'weight');
   if (bands && sourceOf(b) === 'plant' && on(b, 'loop')) return 'loop';
-  if (bands && sourceOf(b) === 'energy' && on(b, 'layer')) return 'layered';
+  if (bands && kindOf(b) === 'energy' && on(b, 'layer')) return 'layered';
   if (bands) return 'sankey';
   if (on(b, 'links')) return 'network';
   return 'nodes';
@@ -9432,12 +9434,13 @@ function mode(b){
 const cuesOf = b => { const m = mode(b), has = c => ((b || {}).cues || []).includes(c), pl = sourceOf(b) === 'plant' && (m === 'loop' || m === 'sankey');
   return {ghost: m === 'layered' && has('c_ghost'), trend: m === 'layered' && has('c_trend'), tint: m === 'layered' && has('c_tint'), flow: pl && has('c_flow'), balance: pl && has('c_balance')}; };
 const SWAP = {plant: s => { s.nodes = ['n_plant']; if (on(s, 'weight')) s.weight = ['w_mj']; s.layer = []; s.cues = (s.cues || []).filter(c => PLANT_CUES.includes(c)); },
-  energy: s => { s.nodes = ['n_energy']; if (on(s, 'weight')) s.weight = ['w_quads']; s.loop = []; s.cues = (s.cues || []).filter(c => YEAR_CUES.includes(c)); }};
+  energy: s => { if (s.nodes[0] !== 'n_sectors') s.nodes = ['n_energy']; if (on(s, 'weight')) s.weight = ['w_quads']; s.loop = []; s.cues = (s.cues || []).filter(c => YEAR_CUES.includes(c)); }};
 // Whether a piece fits, and if not, why and the one change that makes it fit (the board shows both).
 function fit(id, rail, st){
-  const P = PIECES[id], src = sourceOf(st), bands = s => { s.links = ['l_flow']; s.weight = [s.nodes[0] === 'n_plant' ? 'w_mj' : 'w_quads']; };
+  const P = PIECES[id], src = kindOf(st), bands = s => { s.links = ['l_flow']; s.weight = [s.nodes[0] === 'n_plant' ? 'w_mj' : 'w_quads']; };
   if (rail === 'nodes'){
     if (!on(st, 'nodes') || st.nodes[0] === id) return {ok: true, forecast: 'draws the nodes in their columns'};
+    if (id !== 'n_plant' && st.nodes[0] !== 'n_plant') return {ok: true, forecast: id === 'n_sectors' ? 'swaps to the US energy flow: sources into electric power and the four sectors, with the losses' : 'swaps to US primary energy by source and group'};
     return {ok: true, forecast: id === 'n_plant' ? 'swaps to the plant: Quads becomes MJ, and Year and its cues come off (one design point, no years)' : 'swaps to US energy: MJ becomes Quads, and Loops back and the plant cues come off (no flow goes back)'};
   }
   if (!on(st, 'nodes')){ const want = id === 'r_loop' || id === 'w_mj' || PLANT_CUES.includes(id) ? 'n_plant' : 'n_energy', nm = PIECES[want].label;
@@ -9465,26 +9468,26 @@ function fit(id, rail, st){
 // Taking a piece out takes out what depends on it; swapping the nodes swaps what belongs to them.
 function after(st){
   if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'loop', 'cues'].forEach(r => st[r] = []); return; }
-  SWAP[sourceOf(st)](st);
+  SWAP[kindOf(st)](st);
   if (!(on(st, 'links') && on(st, 'weight'))){ st.layer = []; st.loop = []; st.cues = (st.cues || []).filter(() => false); }
   if (!on(st, 'layer')) st.cues = (st.cues || []).filter(c => !YEAR_CUES.includes(c));
 }
 // Recipes in the gallery's shared format (semantic-layer/ux/hybrids/README.md), with the words it lacks listed.
-const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows) or 'plant' (the wood-to-gas plant's steps, hub, losses and exits)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads' or 'MJ'", "layers: {by: 'year'} (one Sankey per year, stacked)", "loops: true (flows that go back drawn as loops)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change) or ['flow', 'balance'] (the plant)"];
+const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows), 'sectors' (EIA sources, electric power, the four sectors and the losses) or 'plant' (the wood-to-gas plant's steps, hub, losses and exits)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads' or 'MJ'", "layers: {by: 'year'} (one Sankey per year, stacked)", "loops: true (flows that go back drawn as loops)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change) or ['flow', 'balance'] (the plant)"];
 const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint', flow: 'c_flow', balance: 'c_balance'};
 function toRecipe(b){
   const m = mode(b); if (m === 'empty') return null;
   const pl = sourceOf(b) === 'plant';
-  const r = {nodes: {by: pl ? 'plant' : 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'bar'}};
+  const r = {nodes: {by: sourceOf(b)}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'bar'}};
   if (on(b, 'weight')) r.size = pl ? 'MJ' : 'quads';
   if (m === 'layered'){ r.layers = {by: 'year'}; r.cues = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); }
   if (pl && (m === 'loop' || m === 'sankey')){ if (m === 'loop') r.loops = true; const c = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); if (c.length) r.cues = c; }
   return r;
 }
 function fromRecipe(r){
-  if (!r || !r.nodes || (r.nodes.by !== 'energy' && r.nodes.by !== 'plant')) return {why: 'Layered flows have node rows for US energy (EIA) and for a wood-to-gas plant.', fix: {path: 'nodes.by', value: 'energy'}};
+  if (!r || !r.nodes || !['energy', 'sectors', 'plant'].includes(r.nodes.by)) return {why: 'Layered flows have node rows for US energy (EIA, by source or by sector) and for a wood-to-gas plant.', fix: {path: 'nodes.by', value: 'sectors'}};
   const pl = r.nodes.by === 'plant', unit = pl ? 'MJ' : 'quads';
-  const b = {nodes: [pl ? 'n_plant' : 'n_energy'], links: [], weight: [], layer: [], loop: [], cues: []}, mark = (r.draw || {}).mark;
+  const b = {nodes: [pl ? 'n_plant' : r.nodes.by === 'sectors' ? 'n_sectors' : 'n_energy'], links: [], weight: [], layer: [], loop: [], cues: []}, mark = (r.draw || {}).mark;
   if (r.links){ if (r.links.via !== 'flow') return {why: pl ? 'Plant links are flow rows: from a step to the next, to a loss, to the steam network or back.' : 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
   if (r.size){ if (String(r.size).toLowerCase() !== unit.toLowerCase()) return {why: pl ? `The plant is sized in MJ per MJ of wood, not ${r.size}.` : `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: unit}}; b.weight = [pl ? 'w_mj' : 'w_quads']; }
   if ((mark === 'band' || r.layers || r.loops) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
@@ -9558,9 +9561,9 @@ function stageSVG(M, Fr, y, m, cues, o){
     }
   });
   out.push(`<g class="lx-labels">${lab.join('')}</g>`);
-  const heads = ['Sources', 'Groups', 'Total'];
+  const heads = M.data.heads || ['Sources', 'Groups', 'Total'];
   out.push(heads.map((h, i) => `<text class="lx-head" x="${Fr.X[i] + Fr.bw / 2}" y="16" text-anchor="middle">${h}</text>`).join(''));
-  return `<svg class="lx-svg lx-${m}" viewBox="0 0 ${Fr.W} ${Fr.H}" width="100%" role="img" aria-label="${esc(MODE_NAME[m])} of US primary energy${m === 'layered' ? ', ' + y + ' in front' : ''}">${out.join('')}</svg>`;
+  return `<svg class="lx-svg lx-${m}" viewBox="0 0 ${Fr.W} ${Fr.H}" width="100%" role="img" aria-label="${esc(MODE_NAME[m])} of ${esc(M.data.short || 'US primary energy')}${m === 'layered' ? ', ' + y + ' in front' : ''}">${out.join('')}</svg>`;
 }
 // The deck: every layer as a card. Behind the front year, a card's bands are tinted by change against it.
 function deckHTML(M, y, cues){
@@ -9602,9 +9605,9 @@ function view(el, data, o){
     const {W, H} = size(), m = mode(C.board), cues = cuesOf(C.board);
     C.Fr = frame(M, W, H, {X: [Math.round(W * (cues.trend ? .27 : .2)), Math.round(W * .55), Math.round(W * (cues.trend ? .79 : .8))]});
     if (m !== 'layered') C.year = M.years[M.years.length - 1];
-    const head = `<div class="lx-top"><div class="lx-title"><b>US primary energy</b> <span>by source, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
+    const head = `<div class="lx-top"><div class="lx-title"><b>${esc(data.short || 'US primary energy')}</b> <span>${esc(data.sub || 'by source')}, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
       (m === 'layered' ? `<p class="lx-say" aria-hidden="true">${esc(movers(M, C.year).text)}</p>` : '') + (m === 'layered' ? `<div class="lx-ctl"><button type="button" data-lx="prev" aria-label="Earlier year">◀</button><button type="button" data-lx="play" aria-pressed="${C.playing}">${C.playing ? '❚❚ Pause' : '▶ Play the years'}</button><button type="button" data-lx="next" aria-label="Later year">▶</button></div>` : '') + '</div>';
-    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)} Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)}${data.heads ? '' : ' Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).'}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
   }
@@ -9674,7 +9677,7 @@ function view(el, data, o){
   return C;
 }
 
-const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, sourceOf, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
+const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, sourceOf, kindOf, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowLayers;
 root.FlowLayers = FlowLayers;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -11301,6 +11304,4221 @@ window.FLOW_ENERGY={
  ]
 }
 ;
+// US energy flow by sector (flow/energy/build_sectors.py from EIA MER Tables 2.2-2.6)
+window.FLOW_SECTORS={
+"title": "US energy flow: sources, electric power, end-use sectors, 2015-2025",
+"short": "US energy flow",
+"sub": "sources \u2192 electric power \u2192 sectors",
+"heads": [
+"Sources",
+"Electric power",
+"Sectors"
+],
+"unit": "quadrillion Btu (quads)",
+"source": "US Energy Information Administration, Monthly Energy Review, Tables 2.2\u20132.6 Energy Consumption by Sector",
+"source_url": "https://www.eia.gov/totalenergy/data/monthly/index.php#consumption",
+"licence": "US federal government work, public domain (https://www.eia.gov/about/copyrights_reuse.php)",
+"note": "Fetched 2026-12-05; 2025 is EIA's first annual figure and may be revised. Every band is a published EIA series; electricity losses are EIA's electrical system energy losses. Industrial coal carries coal coke net trade.",
+"years": [
+2015,
+2016,
+2017,
+2018,
+2019,
+2020,
+2021,
+2022,
+2023,
+2024,
+2025
+],
+"nodes": [
+{
+"id": "solar",
+"label": "Solar",
+"col": 0,
+"color": "#d6a600"
+},
+{
+"id": "wind",
+"label": "Wind",
+"col": 0,
+"color": "#6a4ce2"
+},
+{
+"id": "hydro",
+"label": "Hydro",
+"col": 0,
+"color": "#1f8fbf"
+},
+{
+"id": "geo",
+"label": "Geothermal",
+"col": 0,
+"color": "#b65c3a"
+},
+{
+"id": "bio",
+"label": "Biomass",
+"col": 0,
+"color": "#2f8a3a"
+},
+{
+"id": "nuclear",
+"label": "Nuclear",
+"col": 0,
+"color": "#d64545"
+},
+{
+"id": "gas",
+"label": "Natural gas",
+"col": 0,
+"color": "#257de0"
+},
+{
+"id": "coal",
+"label": "Coal",
+"col": 0,
+"color": "#55595f"
+},
+{
+"id": "oil",
+"label": "Petroleum",
+"col": 0,
+"color": "#8a5a2b"
+},
+{
+"id": "imports",
+"label": "Electricity imports",
+"col": 0,
+"color": "#9aa0a6",
+"note": "Net imports of electricity into the electric power sector (EIA Table 2.6)"
+},
+{
+"id": "power",
+"label": "Electric power",
+"col": 1,
+"color": "#c2185b",
+"note": "The electric power sector: fuels in, electricity sold to the four sectors out, the rest lost"
+},
+{
+"id": "res",
+"label": "Residential",
+"col": 2,
+"color": "#4a4e69"
+},
+{
+"id": "com",
+"label": "Commercial",
+"col": 2,
+"color": "#22577a"
+},
+{
+"id": "ind",
+"label": "Industrial",
+"col": 2,
+"color": "#6b4f3a"
+},
+{
+"id": "tra",
+"label": "Transportation",
+"col": 2,
+"color": "#386641"
+},
+{
+"id": "lost",
+"label": "Electricity losses",
+"col": 2,
+"color": "#b0b4ba",
+"note": "Conversion, plant use, transmission and distribution losses (EIA: electrical system energy losses)"
+}
+],
+"rows": [
+{
+"year": 2015,
+"from": "solar",
+"to": "res",
+"quads": 0.087253,
+"msn": "SORCBUS"
+},
+{
+"year": 2015,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2015,
+"from": "bio",
+"to": "res",
+"quads": 0.512736,
+"msn": "BMRCBUS"
+},
+{
+"year": 2015,
+"from": "gas",
+"to": "res",
+"quads": 4.776927,
+"msn": "NNRCBUS"
+},
+{
+"year": 2015,
+"from": "oil",
+"to": "res",
+"quads": 1.007152,
+"msn": "PARCBUS"
+},
+{
+"year": 2015,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2015,
+"from": "power",
+"to": "res",
+"quads": 4.790777,
+"msn": "ESRCBUS"
+},
+{
+"year": 2015,
+"from": "solar",
+"to": "com",
+"quads": 0.020832,
+"msn": "SOCCBUS"
+},
+{
+"year": 2015,
+"from": "wind",
+"to": "com",
+"quads": 0.000404,
+"msn": "WYCCBUS"
+},
+{
+"year": 2015,
+"from": "hydro",
+"to": "com",
+"quads": 0.000119,
+"msn": "HVCCBUS"
+},
+{
+"year": 2015,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2015,
+"from": "bio",
+"to": "com",
+"quads": 0.145514,
+"msn": "BMCCBUS"
+},
+{
+"year": 2015,
+"from": "gas",
+"to": "com",
+"quads": 3.315591,
+"msn": "NNCCBUS"
+},
+{
+"year": 2015,
+"from": "oil",
+"to": "com",
+"quads": 0.864289,
+"msn": "PMCCBUS"
+},
+{
+"year": 2015,
+"from": "coal",
+"to": "com",
+"quads": 0.031119,
+"msn": "CLCCBUS"
+},
+{
+"year": 2015,
+"from": "power",
+"to": "com",
+"quads": 4.642884,
+"msn": "ESCCBUS"
+},
+{
+"year": 2015,
+"from": "solar",
+"to": "ind",
+"quads": 0.005024,
+"msn": "SOICBUS"
+},
+{
+"year": 2015,
+"from": "wind",
+"to": "ind",
+"quads": 0.000182,
+"msn": "WYICBUS"
+},
+{
+"year": 2015,
+"from": "hydro",
+"to": "ind",
+"quads": 0.004809,
+"msn": "HVICBUS"
+},
+{
+"year": 2015,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2015,
+"from": "bio",
+"to": "ind",
+"quads": 2.474329,
+"msn": "BMICBUS"
+},
+{
+"year": 2015,
+"from": "gas",
+"to": "ind",
+"quads": 9.425681,
+"msn": "NNICBUS"
+},
+{
+"year": 2015,
+"from": "oil",
+"to": "ind",
+"quads": 8.135047,
+"msn": "PMICBUS"
+},
+{
+"year": 2015,
+"from": "coal",
+"to": "ind",
+"quads": 1.361978,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2015,
+"from": "power",
+"to": "ind",
+"quads": 3.365964,
+"msn": "ESICBUS"
+},
+{
+"year": 2015,
+"from": "bio",
+"to": "tra",
+"quads": 1.351038,
+"msn": "REACBUS"
+},
+{
+"year": 2015,
+"from": "gas",
+"to": "tra",
+"quads": 0.744841,
+"msn": "NGACBUS"
+},
+{
+"year": 2015,
+"from": "oil",
+"to": "tra",
+"quads": 25.085674,
+"msn": "PMACBUS"
+},
+{
+"year": 2015,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2015,
+"from": "power",
+"to": "tra",
+"quads": 0.026056,
+"msn": "ESACBUS"
+},
+{
+"year": 2015,
+"from": "solar",
+"to": "power",
+"quads": 0.083442,
+"msn": "SOEGBUS"
+},
+{
+"year": 2015,
+"from": "wind",
+"to": "power",
+"quads": 0.650146,
+"msn": "WYEGBUS"
+},
+{
+"year": 2015,
+"from": "hydro",
+"to": "power",
+"quads": 0.844933,
+"msn": "HVEGBUS"
+},
+{
+"year": 2015,
+"from": "geo",
+"to": "power",
+"quads": 0.054311,
+"msn": "GEEGBUS"
+},
+{
+"year": 2015,
+"from": "bio",
+"to": "power",
+"quads": 0.524879,
+"msn": "BMEIBUS"
+},
+{
+"year": 2015,
+"from": "nuclear",
+"to": "power",
+"quads": 8.336886,
+"msn": "NUEGBUS"
+},
+{
+"year": 2015,
+"from": "gas",
+"to": "power",
+"quads": 9.926459,
+"msn": "NNEIBUS"
+},
+{
+"year": 2015,
+"from": "coal",
+"to": "power",
+"quads": 14.13825,
+"msn": "CLEIBUS"
+},
+{
+"year": 2015,
+"from": "oil",
+"to": "power",
+"quads": 0.275965,
+"msn": "PAEIBUS"
+},
+{
+"year": 2015,
+"from": "imports",
+"to": "power",
+"quads": 0.22748,
+"msn": "ELNIBUS"
+},
+{
+"year": 2015,
+"from": "power",
+"to": "lost",
+"quads": 22.237069,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2016,
+"from": "solar",
+"to": "res",
+"quads": 0.101379,
+"msn": "SORCBUS"
+},
+{
+"year": 2016,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2016,
+"from": "bio",
+"to": "res",
+"quads": 0.445103,
+"msn": "BMRCBUS"
+},
+{
+"year": 2016,
+"from": "gas",
+"to": "res",
+"quads": 4.505844,
+"msn": "NNRCBUS"
+},
+{
+"year": 2016,
+"from": "oil",
+"to": "res",
+"quads": 0.878282,
+"msn": "PARCBUS"
+},
+{
+"year": 2016,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2016,
+"from": "power",
+"to": "res",
+"quads": 4.81453,
+"msn": "ESRCBUS"
+},
+{
+"year": 2016,
+"from": "solar",
+"to": "com",
+"quads": 0.022816,
+"msn": "SOCCBUS"
+},
+{
+"year": 2016,
+"from": "wind",
+"to": "com",
+"quads": 0.000449,
+"msn": "WYCCBUS"
+},
+{
+"year": 2016,
+"from": "hydro",
+"to": "com",
+"quads": 0.000741,
+"msn": "HVCCBUS"
+},
+{
+"year": 2016,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2016,
+"from": "bio",
+"to": "com",
+"quads": 0.1476,
+"msn": "BMCCBUS"
+},
+{
+"year": 2016,
+"from": "gas",
+"to": "com",
+"quads": 3.223517,
+"msn": "NNCCBUS"
+},
+{
+"year": 2016,
+"from": "oil",
+"to": "com",
+"quads": 0.831876,
+"msn": "PMCCBUS"
+},
+{
+"year": 2016,
+"from": "coal",
+"to": "com",
+"quads": 0.023746,
+"msn": "CLCCBUS"
+},
+{
+"year": 2016,
+"from": "power",
+"to": "com",
+"quads": 4.664857,
+"msn": "ESCCBUS"
+},
+{
+"year": 2016,
+"from": "solar",
+"to": "ind",
+"quads": 0.007121,
+"msn": "SOICBUS"
+},
+{
+"year": 2016,
+"from": "wind",
+"to": "ind",
+"quads": 0.000241,
+"msn": "WYICBUS"
+},
+{
+"year": 2016,
+"from": "hydro",
+"to": "ind",
+"quads": 0.004331,
+"msn": "HVICBUS"
+},
+{
+"year": 2016,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2016,
+"from": "bio",
+"to": "ind",
+"quads": 2.487061,
+"msn": "BMICBUS"
+},
+{
+"year": 2016,
+"from": "gas",
+"to": "ind",
+"quads": 9.617459,
+"msn": "NNICBUS"
+},
+{
+"year": 2016,
+"from": "oil",
+"to": "ind",
+"quads": 8.242546,
+"msn": "PMICBUS"
+},
+{
+"year": 2016,
+"from": "coal",
+"to": "ind",
+"quads": 1.186197,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2016,
+"from": "power",
+"to": "ind",
+"quads": 3.332552,
+"msn": "ESICBUS"
+},
+{
+"year": 2016,
+"from": "bio",
+"to": "tra",
+"quads": 1.468612,
+"msn": "REACBUS"
+},
+{
+"year": 2016,
+"from": "gas",
+"to": "tra",
+"quads": 0.757182,
+"msn": "NGACBUS"
+},
+{
+"year": 2016,
+"from": "oil",
+"to": "tra",
+"quads": 25.5153,
+"msn": "PMACBUS"
+},
+{
+"year": 2016,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2016,
+"from": "power",
+"to": "tra",
+"quads": 0.025579,
+"msn": "ESACBUS"
+},
+{
+"year": 2016,
+"from": "solar",
+"to": "power",
+"quads": 0.121117,
+"msn": "SOEGBUS"
+},
+{
+"year": 2016,
+"from": "wind",
+"to": "power",
+"quads": 0.773808,
+"msn": "WYEGBUS"
+},
+{
+"year": 2016,
+"from": "hydro",
+"to": "power",
+"quads": 0.908704,
+"msn": "HVEGBUS"
+},
+{
+"year": 2016,
+"from": "geo",
+"to": "power",
+"quads": 0.053998,
+"msn": "GEEGBUS"
+},
+{
+"year": 2016,
+"from": "bio",
+"to": "power",
+"quads": 0.505069,
+"msn": "BMEIBUS"
+},
+{
+"year": 2016,
+"from": "nuclear",
+"to": "power",
+"quads": 8.426753,
+"msn": "NUEGBUS"
+},
+{
+"year": 2016,
+"from": "gas",
+"to": "power",
+"quads": 10.301311,
+"msn": "NNEIBUS"
+},
+{
+"year": 2016,
+"from": "coal",
+"to": "power",
+"quads": 12.996354,
+"msn": "CLEIBUS"
+},
+{
+"year": 2016,
+"from": "oil",
+"to": "power",
+"quads": 0.243899,
+"msn": "PAEIBUS"
+},
+{
+"year": 2016,
+"from": "imports",
+"to": "power",
+"quads": 0.226906,
+"msn": "ELNIBUS"
+},
+{
+"year": 2016,
+"from": "power",
+"to": "lost",
+"quads": 21.7204,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2017,
+"from": "solar",
+"to": "res",
+"quads": 0.115266,
+"msn": "SORCBUS"
+},
+{
+"year": 2017,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2017,
+"from": "bio",
+"to": "res",
+"quads": 0.430355,
+"msn": "BMRCBUS"
+},
+{
+"year": 2017,
+"from": "gas",
+"to": "res",
+"quads": 4.564486,
+"msn": "NNRCBUS"
+},
+{
+"year": 2017,
+"from": "oil",
+"to": "res",
+"quads": 0.871493,
+"msn": "PARCBUS"
+},
+{
+"year": 2017,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2017,
+"from": "power",
+"to": "res",
+"quads": 4.703946,
+"msn": "ESRCBUS"
+},
+{
+"year": 2017,
+"from": "solar",
+"to": "com",
+"quads": 0.027998,
+"msn": "SOCCBUS"
+},
+{
+"year": 2017,
+"from": "wind",
+"to": "com",
+"quads": 0.000492,
+"msn": "WYCCBUS"
+},
+{
+"year": 2017,
+"from": "hydro",
+"to": "com",
+"quads": 0.000818,
+"msn": "HVCCBUS"
+},
+{
+"year": 2017,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2017,
+"from": "bio",
+"to": "com",
+"quads": 0.146316,
+"msn": "BMCCBUS"
+},
+{
+"year": 2017,
+"from": "gas",
+"to": "com",
+"quads": 3.273007,
+"msn": "NNCCBUS"
+},
+{
+"year": 2017,
+"from": "oil",
+"to": "com",
+"quads": 0.819512,
+"msn": "PMCCBUS"
+},
+{
+"year": 2017,
+"from": "coal",
+"to": "com",
+"quads": 0.020657,
+"msn": "CLCCBUS"
+},
+{
+"year": 2017,
+"from": "power",
+"to": "com",
+"quads": 4.616053,
+"msn": "ESCCBUS"
+},
+{
+"year": 2017,
+"from": "solar",
+"to": "ind",
+"quads": 0.00821,
+"msn": "SOICBUS"
+},
+{
+"year": 2017,
+"from": "wind",
+"to": "ind",
+"quads": 0.000288,
+"msn": "WYICBUS"
+},
+{
+"year": 2017,
+"from": "hydro",
+"to": "ind",
+"quads": 0.004717,
+"msn": "HVICBUS"
+},
+{
+"year": 2017,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2017,
+"from": "bio",
+"to": "ind",
+"quads": 2.475439,
+"msn": "BMICBUS"
+},
+{
+"year": 2017,
+"from": "gas",
+"to": "ind",
+"quads": 9.856581,
+"msn": "NNICBUS"
+},
+{
+"year": 2017,
+"from": "oil",
+"to": "ind",
+"quads": 8.427269,
+"msn": "PMICBUS"
+},
+{
+"year": 2017,
+"from": "coal",
+"to": "ind",
+"quads": 1.166214,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2017,
+"from": "power",
+"to": "ind",
+"quads": 3.358425,
+"msn": "ESICBUS"
+},
+{
+"year": 2017,
+"from": "bio",
+"to": "tra",
+"quads": 1.473653,
+"msn": "REACBUS"
+},
+{
+"year": 2017,
+"from": "gas",
+"to": "tra",
+"quads": 0.798752,
+"msn": "NGACBUS"
+},
+{
+"year": 2017,
+"from": "oil",
+"to": "tra",
+"quads": 25.707161,
+"msn": "PMACBUS"
+},
+{
+"year": 2017,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2017,
+"from": "power",
+"to": "tra",
+"quads": 0.025667,
+"msn": "ESACBUS"
+},
+{
+"year": 2017,
+"from": "solar",
+"to": "power",
+"quads": 0.179893,
+"msn": "SOEGBUS"
+},
+{
+"year": 2017,
+"from": "wind",
+"to": "power",
+"quads": 0.866901,
+"msn": "WYEGBUS"
+},
+{
+"year": 2017,
+"from": "hydro",
+"to": "power",
+"quads": 1.019202,
+"msn": "HVEGBUS"
+},
+{
+"year": 2017,
+"from": "geo",
+"to": "power",
+"quads": 0.054342,
+"msn": "GEEGBUS"
+},
+{
+"year": 2017,
+"from": "bio",
+"to": "power",
+"quads": 0.509541,
+"msn": "BMEIBUS"
+},
+{
+"year": 2017,
+"from": "nuclear",
+"to": "power",
+"quads": 8.418968,
+"msn": "NUEGBUS"
+},
+{
+"year": 2017,
+"from": "gas",
+"to": "power",
+"quads": 9.555201,
+"msn": "NNEIBUS"
+},
+{
+"year": 2017,
+"from": "coal",
+"to": "power",
+"quads": 12.622233,
+"msn": "CLEIBUS"
+},
+{
+"year": 2017,
+"from": "oil",
+"to": "power",
+"quads": 0.217721,
+"msn": "PAEIBUS"
+},
+{
+"year": 2017,
+"from": "imports",
+"to": "power",
+"quads": 0.192144,
+"msn": "ELNIBUS"
+},
+{
+"year": 2017,
+"from": "power",
+"to": "lost",
+"quads": 20.932056,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2018,
+"from": "solar",
+"to": "res",
+"quads": 0.127312,
+"msn": "SORCBUS"
+},
+{
+"year": 2018,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2018,
+"from": "bio",
+"to": "res",
+"quads": 0.526433,
+"msn": "BMRCBUS"
+},
+{
+"year": 2018,
+"from": "gas",
+"to": "res",
+"quads": 5.174394,
+"msn": "NNRCBUS"
+},
+{
+"year": 2018,
+"from": "oil",
+"to": "res",
+"quads": 1.022352,
+"msn": "PARCBUS"
+},
+{
+"year": 2018,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2018,
+"from": "power",
+"to": "res",
+"quads": 5.012546,
+"msn": "ESRCBUS"
+},
+{
+"year": 2018,
+"from": "solar",
+"to": "com",
+"quads": 0.035224,
+"msn": "SOCCBUS"
+},
+{
+"year": 2018,
+"from": "wind",
+"to": "com",
+"quads": 0.000594,
+"msn": "WYCCBUS"
+},
+{
+"year": 2018,
+"from": "hydro",
+"to": "com",
+"quads": 0.000776,
+"msn": "HVCCBUS"
+},
+{
+"year": 2018,
+"from": "geo",
+"to": "com",
+"quads": 0.019814,
+"msn": "GECCBUS"
+},
+{
+"year": 2018,
+"from": "bio",
+"to": "com",
+"quads": 0.146405,
+"msn": "BMCCBUS"
+},
+{
+"year": 2018,
+"from": "gas",
+"to": "com",
+"quads": 3.638296,
+"msn": "NNCCBUS"
+},
+{
+"year": 2018,
+"from": "oil",
+"to": "com",
+"quads": 0.844742,
+"msn": "PMCCBUS"
+},
+{
+"year": 2018,
+"from": "coal",
+"to": "com",
+"quads": 0.018721,
+"msn": "CLCCBUS"
+},
+{
+"year": 2018,
+"from": "power",
+"to": "com",
+"quads": 4.714548,
+"msn": "ESCCBUS"
+},
+{
+"year": 2018,
+"from": "solar",
+"to": "ind",
+"quads": 0.009156,
+"msn": "SOICBUS"
+},
+{
+"year": 2018,
+"from": "wind",
+"to": "ind",
+"quads": 0.000331,
+"msn": "WYICBUS"
+},
+{
+"year": 2018,
+"from": "hydro",
+"to": "ind",
+"quads": 0.00392,
+"msn": "HVICBUS"
+},
+{
+"year": 2018,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2018,
+"from": "bio",
+"to": "ind",
+"quads": 2.471371,
+"msn": "BMICBUS"
+},
+{
+"year": 2018,
+"from": "gas",
+"to": "ind",
+"quads": 10.473767,
+"msn": "NNICBUS"
+},
+{
+"year": 2018,
+"from": "oil",
+"to": "ind",
+"quads": 8.747078,
+"msn": "PMICBUS"
+},
+{
+"year": 2018,
+"from": "coal",
+"to": "ind",
+"quads": 1.153862,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2018,
+"from": "power",
+"to": "ind",
+"quads": 3.414295,
+"msn": "ESICBUS"
+},
+{
+"year": 2018,
+"from": "bio",
+"to": "tra",
+"quads": 1.455725,
+"msn": "REACBUS"
+},
+{
+"year": 2018,
+"from": "gas",
+"to": "tra",
+"quads": 0.962172,
+"msn": "NGACBUS"
+},
+{
+"year": 2018,
+"from": "oil",
+"to": "tra",
+"quads": 26.017298,
+"msn": "PMACBUS"
+},
+{
+"year": 2018,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2018,
+"from": "power",
+"to": "tra",
+"quads": 0.026152,
+"msn": "ESACBUS"
+},
+{
+"year": 2018,
+"from": "solar",
+"to": "power",
+"quads": 0.215819,
+"msn": "SOEGBUS"
+},
+{
+"year": 2018,
+"from": "wind",
+"to": "power",
+"quads": 0.929417,
+"msn": "WYEGBUS"
+},
+{
+"year": 2018,
+"from": "hydro",
+"to": "power",
+"quads": 0.993396,
+"msn": "HVEGBUS"
+},
+{
+"year": 2018,
+"from": "geo",
+"to": "power",
+"quads": 0.054366,
+"msn": "GEEGBUS"
+},
+{
+"year": 2018,
+"from": "bio",
+"to": "power",
+"quads": 0.496085,
+"msn": "BMEIBUS"
+},
+{
+"year": 2018,
+"from": "nuclear",
+"to": "power",
+"quads": 8.438068,
+"msn": "NUEGBUS"
+},
+{
+"year": 2018,
+"from": "gas",
+"to": "power",
+"quads": 10.921508,
+"msn": "NNEIBUS"
+},
+{
+"year": 2018,
+"from": "coal",
+"to": "power",
+"quads": 12.052957,
+"msn": "CLEIBUS"
+},
+{
+"year": 2018,
+"from": "oil",
+"to": "power",
+"quads": 0.26035,
+"msn": "PAEIBUS"
+},
+{
+"year": 2018,
+"from": "imports",
+"to": "power",
+"quads": 0.151684,
+"msn": "ELNIBUS"
+},
+{
+"year": 2018,
+"from": "power",
+"to": "lost",
+"quads": 21.346109,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2019,
+"from": "solar",
+"to": "res",
+"quads": 0.141379,
+"msn": "SORCBUS"
+},
+{
+"year": 2019,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2019,
+"from": "bio",
+"to": "res",
+"quads": 0.547427,
+"msn": "BMRCBUS"
+},
+{
+"year": 2019,
+"from": "gas",
+"to": "res",
+"quads": 5.208032,
+"msn": "NNRCBUS"
+},
+{
+"year": 2019,
+"from": "oil",
+"to": "res",
+"quads": 1.044742,
+"msn": "PARCBUS"
+},
+{
+"year": 2019,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2019,
+"from": "power",
+"to": "res",
+"quads": 4.914266,
+"msn": "ESRCBUS"
+},
+{
+"year": 2019,
+"from": "solar",
+"to": "com",
+"quads": 0.03954,
+"msn": "SOCCBUS"
+},
+{
+"year": 2019,
+"from": "wind",
+"to": "com",
+"quads": 0.00061,
+"msn": "WYCCBUS"
+},
+{
+"year": 2019,
+"from": "hydro",
+"to": "com",
+"quads": 0.000642,
+"msn": "HVCCBUS"
+},
+{
+"year": 2019,
+"from": "geo",
+"to": "com",
+"quads": 0.021207,
+"msn": "GECCBUS"
+},
+{
+"year": 2019,
+"from": "bio",
+"to": "com",
+"quads": 0.139204,
+"msn": "BMCCBUS"
+},
+{
+"year": 2019,
+"from": "gas",
+"to": "com",
+"quads": 3.647286,
+"msn": "NNCCBUS"
+},
+{
+"year": 2019,
+"from": "oil",
+"to": "com",
+"quads": 0.856766,
+"msn": "PMCCBUS"
+},
+{
+"year": 2019,
+"from": "coal",
+"to": "com",
+"quads": 0.016716,
+"msn": "CLCCBUS"
+},
+{
+"year": 2019,
+"from": "power",
+"to": "com",
+"quads": 4.643311,
+"msn": "ESCCBUS"
+},
+{
+"year": 2019,
+"from": "solar",
+"to": "ind",
+"quads": 0.010668,
+"msn": "SOICBUS"
+},
+{
+"year": 2019,
+"from": "wind",
+"to": "ind",
+"quads": 0.00034,
+"msn": "WYICBUS"
+},
+{
+"year": 2019,
+"from": "hydro",
+"to": "ind",
+"quads": 0.003526,
+"msn": "HVICBUS"
+},
+{
+"year": 2019,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2019,
+"from": "bio",
+"to": "ind",
+"quads": 2.41649,
+"msn": "BMICBUS"
+},
+{
+"year": 2019,
+"from": "gas",
+"to": "ind",
+"quads": 10.630355,
+"msn": "NNICBUS"
+},
+{
+"year": 2019,
+"from": "oil",
+"to": "ind",
+"quads": 8.784164,
+"msn": "PMICBUS"
+},
+{
+"year": 2019,
+"from": "coal",
+"to": "ind",
+"quads": 1.096126,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2019,
+"from": "power",
+"to": "ind",
+"quads": 3.420028,
+"msn": "ESICBUS"
+},
+{
+"year": 2019,
+"from": "bio",
+"to": "tra",
+"quads": 1.496591,
+"msn": "REACBUS"
+},
+{
+"year": 2019,
+"from": "gas",
+"to": "tra",
+"quads": 1.114111,
+"msn": "NGACBUS"
+},
+{
+"year": 2019,
+"from": "oil",
+"to": "tra",
+"quads": 25.992122,
+"msn": "PMACBUS"
+},
+{
+"year": 2019,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2019,
+"from": "power",
+"to": "tra",
+"quads": 0.026041,
+"msn": "ESACBUS"
+},
+{
+"year": 2019,
+"from": "solar",
+"to": "power",
+"quads": 0.243155,
+"msn": "SOEGBUS"
+},
+{
+"year": 2019,
+"from": "wind",
+"to": "power",
+"quads": 1.008601,
+"msn": "WYEGBUS"
+},
+{
+"year": 2019,
+"from": "hydro",
+"to": "power",
+"quads": 0.978057,
+"msn": "HVEGBUS"
+},
+{
+"year": 2019,
+"from": "geo",
+"to": "power",
+"quads": 0.051286,
+"msn": "GEEGBUS"
+},
+{
+"year": 2019,
+"from": "bio",
+"to": "power",
+"quads": 0.448137,
+"msn": "BMEIBUS"
+},
+{
+"year": 2019,
+"from": "nuclear",
+"to": "power",
+"quads": 8.451852,
+"msn": "NUEGBUS"
+},
+{
+"year": 2019,
+"from": "gas",
+"to": "power",
+"quads": 11.658399,
+"msn": "NNEIBUS"
+},
+{
+"year": 2019,
+"from": "coal",
+"to": "power",
+"quads": 10.181262,
+"msn": "CLEIBUS"
+},
+{
+"year": 2019,
+"from": "oil",
+"to": "power",
+"quads": 0.188586,
+"msn": "PAEIBUS"
+},
+{
+"year": 2019,
+"from": "imports",
+"to": "power",
+"quads": 0.13322,
+"msn": "ELNIBUS"
+},
+{
+"year": 2019,
+"from": "power",
+"to": "lost",
+"quads": 20.338908,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2020,
+"from": "solar",
+"to": "res",
+"quads": 0.15625,
+"msn": "SORCBUS"
+},
+{
+"year": 2020,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2020,
+"from": "bio",
+"to": "res",
+"quads": 0.345091,
+"msn": "BMRCBUS"
+},
+{
+"year": 2020,
+"from": "gas",
+"to": "res",
+"quads": 4.845681,
+"msn": "NNRCBUS"
+},
+{
+"year": 2020,
+"from": "oil",
+"to": "res",
+"quads": 0.914096,
+"msn": "PARCBUS"
+},
+{
+"year": 2020,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2020,
+"from": "power",
+"to": "res",
+"quads": 4.997232,
+"msn": "ESRCBUS"
+},
+{
+"year": 2020,
+"from": "solar",
+"to": "com",
+"quads": 0.045875,
+"msn": "SOCCBUS"
+},
+{
+"year": 2020,
+"from": "wind",
+"to": "com",
+"quads": 0.000573,
+"msn": "WYCCBUS"
+},
+{
+"year": 2020,
+"from": "hydro",
+"to": "com",
+"quads": 0.000729,
+"msn": "HVCCBUS"
+},
+{
+"year": 2020,
+"from": "geo",
+"to": "com",
+"quads": 0.021232,
+"msn": "GECCBUS"
+},
+{
+"year": 2020,
+"from": "bio",
+"to": "com",
+"quads": 0.136917,
+"msn": "BMCCBUS"
+},
+{
+"year": 2020,
+"from": "gas",
+"to": "com",
+"quads": 3.278512,
+"msn": "NNCCBUS"
+},
+{
+"year": 2020,
+"from": "oil",
+"to": "com",
+"quads": 0.826581,
+"msn": "PMCCBUS"
+},
+{
+"year": 2020,
+"from": "coal",
+"to": "com",
+"quads": 0.014512,
+"msn": "CLCCBUS"
+},
+{
+"year": 2020,
+"from": "power",
+"to": "com",
+"quads": 4.392744,
+"msn": "ESCCBUS"
+},
+{
+"year": 2020,
+"from": "solar",
+"to": "ind",
+"quads": 0.012234,
+"msn": "SOICBUS"
+},
+{
+"year": 2020,
+"from": "wind",
+"to": "ind",
+"quads": 0.000354,
+"msn": "WYICBUS"
+},
+{
+"year": 2020,
+"from": "hydro",
+"to": "ind",
+"quads": 0.003415,
+"msn": "HVICBUS"
+},
+{
+"year": 2020,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2020,
+"from": "bio",
+"to": "ind",
+"quads": 2.269993,
+"msn": "BMICBUS"
+},
+{
+"year": 2020,
+"from": "gas",
+"to": "ind",
+"quads": 10.437261,
+"msn": "NNICBUS"
+},
+{
+"year": 2020,
+"from": "oil",
+"to": "ind",
+"quads": 8.475883,
+"msn": "PMICBUS"
+},
+{
+"year": 2020,
+"from": "coal",
+"to": "ind",
+"quads": 0.925073,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2020,
+"from": "power",
+"to": "ind",
+"quads": 3.272388,
+"msn": "ESICBUS"
+},
+{
+"year": 2020,
+"from": "bio",
+"to": "tra",
+"quads": 1.355487,
+"msn": "REACBUS"
+},
+{
+"year": 2020,
+"from": "gas",
+"to": "tra",
+"quads": 1.111211,
+"msn": "NGACBUS"
+},
+{
+"year": 2020,
+"from": "oil",
+"to": "tra",
+"quads": 21.930177,
+"msn": "PMACBUS"
+},
+{
+"year": 2020,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2020,
+"from": "power",
+"to": "tra",
+"quads": 0.022341,
+"msn": "ESACBUS"
+},
+{
+"year": 2020,
+"from": "solar",
+"to": "power",
+"quads": 0.302001,
+"msn": "SOEGBUS"
+},
+{
+"year": 2020,
+"from": "wind",
+"to": "power",
+"quads": 1.152117,
+"msn": "WYEGBUS"
+},
+{
+"year": 2020,
+"from": "hydro",
+"to": "power",
+"quads": 0.96921,
+"msn": "HVEGBUS"
+},
+{
+"year": 2020,
+"from": "geo",
+"to": "power",
+"quads": 0.052684,
+"msn": "GEEGBUS"
+},
+{
+"year": 2020,
+"from": "bio",
+"to": "power",
+"quads": 0.427573,
+"msn": "BMEIBUS"
+},
+{
+"year": 2020,
+"from": "nuclear",
+"to": "power",
+"quads": 8.251075,
+"msn": "NUEGBUS"
+},
+{
+"year": 2020,
+"from": "gas",
+"to": "power",
+"quads": 11.999767,
+"msn": "NNEIBUS"
+},
+{
+"year": 2020,
+"from": "coal",
+"to": "power",
+"quads": 8.229283,
+"msn": "CLEIBUS"
+},
+{
+"year": 2020,
+"from": "oil",
+"to": "power",
+"quads": 0.184397,
+"msn": "PAEIBUS"
+},
+{
+"year": 2020,
+"from": "imports",
+"to": "power",
+"quads": 0.161436,
+"msn": "ELNIBUS"
+},
+{
+"year": 2020,
+"from": "power",
+"to": "lost",
+"quads": 19.044838,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2021,
+"from": "solar",
+"to": "res",
+"quads": 0.178326,
+"msn": "SORCBUS"
+},
+{
+"year": 2021,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2021,
+"from": "bio",
+"to": "res",
+"quads": 0.356392,
+"msn": "BMRCBUS"
+},
+{
+"year": 2021,
+"from": "gas",
+"to": "res",
+"quads": 4.888885,
+"msn": "NNRCBUS"
+},
+{
+"year": 2021,
+"from": "oil",
+"to": "res",
+"quads": 0.967482,
+"msn": "PARCBUS"
+},
+{
+"year": 2021,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2021,
+"from": "power",
+"to": "res",
+"quads": 5.017301,
+"msn": "ESRCBUS"
+},
+{
+"year": 2021,
+"from": "solar",
+"to": "com",
+"quads": 0.053645,
+"msn": "SOCCBUS"
+},
+{
+"year": 2021,
+"from": "wind",
+"to": "com",
+"quads": 0.000572,
+"msn": "WYCCBUS"
+},
+{
+"year": 2021,
+"from": "hydro",
+"to": "com",
+"quads": 0.000879,
+"msn": "HVCCBUS"
+},
+{
+"year": 2021,
+"from": "geo",
+"to": "com",
+"quads": 0.021412,
+"msn": "GECCBUS"
+},
+{
+"year": 2021,
+"from": "bio",
+"to": "com",
+"quads": 0.138563,
+"msn": "BMCCBUS"
+},
+{
+"year": 2021,
+"from": "gas",
+"to": "com",
+"quads": 3.409175,
+"msn": "NNCCBUS"
+},
+{
+"year": 2021,
+"from": "oil",
+"to": "com",
+"quads": 0.898078,
+"msn": "PMCCBUS"
+},
+{
+"year": 2021,
+"from": "coal",
+"to": "com",
+"quads": 0.014915,
+"msn": "CLCCBUS"
+},
+{
+"year": 2021,
+"from": "power",
+"to": "com",
+"quads": 4.532636,
+"msn": "ESCCBUS"
+},
+{
+"year": 2021,
+"from": "solar",
+"to": "ind",
+"quads": 0.013629,
+"msn": "SOICBUS"
+},
+{
+"year": 2021,
+"from": "wind",
+"to": "ind",
+"quads": 0.000381,
+"msn": "WYICBUS"
+},
+{
+"year": 2021,
+"from": "hydro",
+"to": "ind",
+"quads": 0.003194,
+"msn": "HVICBUS"
+},
+{
+"year": 2021,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2021,
+"from": "bio",
+"to": "ind",
+"quads": 2.335632,
+"msn": "BMICBUS"
+},
+{
+"year": 2021,
+"from": "gas",
+"to": "ind",
+"quads": 10.603391,
+"msn": "NNICBUS"
+},
+{
+"year": 2021,
+"from": "oil",
+"to": "ind",
+"quads": 8.8806,
+"msn": "PMICBUS"
+},
+{
+"year": 2021,
+"from": "coal",
+"to": "ind",
+"quads": 0.987288,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2021,
+"from": "power",
+"to": "ind",
+"quads": 3.414093,
+"msn": "ESICBUS"
+},
+{
+"year": 2021,
+"from": "bio",
+"to": "tra",
+"quads": 1.495955,
+"msn": "REACBUS"
+},
+{
+"year": 2021,
+"from": "gas",
+"to": "tra",
+"quads": 1.232225,
+"msn": "NGACBUS"
+},
+{
+"year": 2021,
+"from": "oil",
+"to": "tra",
+"quads": 24.291562,
+"msn": "PMACBUS"
+},
+{
+"year": 2021,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2021,
+"from": "power",
+"to": "tra",
+"quads": 0.021613,
+"msn": "ESACBUS"
+},
+{
+"year": 2021,
+"from": "solar",
+"to": "power",
+"quads": 0.390754,
+"msn": "SOEGBUS"
+},
+{
+"year": 2021,
+"from": "wind",
+"to": "power",
+"quads": 1.289454,
+"msn": "WYEGBUS"
+},
+{
+"year": 2021,
+"from": "hydro",
+"to": "power",
+"quads": 0.854334,
+"msn": "HVEGBUS"
+},
+{
+"year": 2021,
+"from": "geo",
+"to": "power",
+"quads": 0.052795,
+"msn": "GEEGBUS"
+},
+{
+"year": 2021,
+"from": "bio",
+"to": "power",
+"quads": 0.426211,
+"msn": "BMEIBUS"
+},
+{
+"year": 2021,
+"from": "nuclear",
+"to": "power",
+"quads": 8.130913,
+"msn": "NUEGBUS"
+},
+{
+"year": 2021,
+"from": "gas",
+"to": "power",
+"quads": 11.582585,
+"msn": "NNEIBUS"
+},
+{
+"year": 2021,
+"from": "coal",
+"to": "power",
+"quads": 9.497672,
+"msn": "CLEIBUS"
+},
+{
+"year": 2021,
+"from": "oil",
+"to": "power",
+"quads": 0.205015,
+"msn": "PAEIBUS"
+},
+{
+"year": 2021,
+"from": "imports",
+"to": "power",
+"quads": 0.134131,
+"msn": "ELNIBUS"
+},
+{
+"year": 2021,
+"from": "power",
+"to": "lost",
+"quads": 19.57822,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2022,
+"from": "solar",
+"to": "res",
+"quads": 0.219063,
+"msn": "SORCBUS"
+},
+{
+"year": 2022,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2022,
+"from": "bio",
+"to": "res",
+"quads": 0.449006,
+"msn": "BMRCBUS"
+},
+{
+"year": 2022,
+"from": "gas",
+"to": "res",
+"quads": 5.139938,
+"msn": "NNRCBUS"
+},
+{
+"year": 2022,
+"from": "oil",
+"to": "res",
+"quads": 0.991798,
+"msn": "PARCBUS"
+},
+{
+"year": 2022,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2022,
+"from": "power",
+"to": "res",
+"quads": 5.149504,
+"msn": "ESRCBUS"
+},
+{
+"year": 2022,
+"from": "solar",
+"to": "com",
+"quads": 0.062756,
+"msn": "SOCCBUS"
+},
+{
+"year": 2022,
+"from": "wind",
+"to": "com",
+"quads": 0.00059,
+"msn": "WYCCBUS"
+},
+{
+"year": 2022,
+"from": "hydro",
+"to": "com",
+"quads": 0.000898,
+"msn": "HVCCBUS"
+},
+{
+"year": 2022,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2022,
+"from": "bio",
+"to": "com",
+"quads": 0.179542,
+"msn": "BMCCBUS"
+},
+{
+"year": 2022,
+"from": "gas",
+"to": "com",
+"quads": 3.634857,
+"msn": "NNCCBUS"
+},
+{
+"year": 2022,
+"from": "oil",
+"to": "com",
+"quads": 0.947001,
+"msn": "PMCCBUS"
+},
+{
+"year": 2022,
+"from": "coal",
+"to": "com",
+"quads": 0.014461,
+"msn": "CLCCBUS"
+},
+{
+"year": 2022,
+"from": "power",
+"to": "com",
+"quads": 4.745658,
+"msn": "ESCCBUS"
+},
+{
+"year": 2022,
+"from": "solar",
+"to": "ind",
+"quads": 0.014754,
+"msn": "SOICBUS"
+},
+{
+"year": 2022,
+"from": "wind",
+"to": "ind",
+"quads": 0.000444,
+"msn": "WYICBUS"
+},
+{
+"year": 2022,
+"from": "hydro",
+"to": "ind",
+"quads": 0.003067,
+"msn": "HVICBUS"
+},
+{
+"year": 2022,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2022,
+"from": "bio",
+"to": "ind",
+"quads": 2.4038,
+"msn": "BMICBUS"
+},
+{
+"year": 2022,
+"from": "gas",
+"to": "ind",
+"quads": 10.781657,
+"msn": "NNICBUS"
+},
+{
+"year": 2022,
+"from": "oil",
+"to": "ind",
+"quads": 8.455396,
+"msn": "PMICBUS"
+},
+{
+"year": 2022,
+"from": "coal",
+"to": "ind",
+"quads": 0.931013,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2022,
+"from": "power",
+"to": "ind",
+"quads": 3.481823,
+"msn": "ESICBUS"
+},
+{
+"year": 2022,
+"from": "bio",
+"to": "tra",
+"quads": 1.573096,
+"msn": "REACBUS"
+},
+{
+"year": 2022,
+"from": "gas",
+"to": "tra",
+"quads": 1.367142,
+"msn": "NGACBUS"
+},
+{
+"year": 2022,
+"from": "oil",
+"to": "tra",
+"quads": 24.680572,
+"msn": "PMACBUS"
+},
+{
+"year": 2022,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2022,
+"from": "power",
+"to": "tra",
+"quads": 0.022516,
+"msn": "ESACBUS"
+},
+{
+"year": 2022,
+"from": "solar",
+"to": "power",
+"quads": 0.487394,
+"msn": "SOEGBUS"
+},
+{
+"year": 2022,
+"from": "wind",
+"to": "power",
+"quads": 1.480788,
+"msn": "WYEGBUS"
+},
+{
+"year": 2022,
+"from": "hydro",
+"to": "power",
+"quads": 0.865374,
+"msn": "HVEGBUS"
+},
+{
+"year": 2022,
+"from": "geo",
+"to": "power",
+"quads": 0.054889,
+"msn": "GEEGBUS"
+},
+{
+"year": 2022,
+"from": "bio",
+"to": "power",
+"quads": 0.374181,
+"msn": "BMEIBUS"
+},
+{
+"year": 2022,
+"from": "nuclear",
+"to": "power",
+"quads": 8.06102,
+"msn": "NUEGBUS"
+},
+{
+"year": 2022,
+"from": "gas",
+"to": "power",
+"quads": 12.459154,
+"msn": "NNEIBUS"
+},
+{
+"year": 2022,
+"from": "coal",
+"to": "power",
+"quads": 8.885491,
+"msn": "CLEIBUS"
+},
+{
+"year": 2022,
+"from": "oil",
+"to": "power",
+"quads": 0.243862,
+"msn": "PAEIBUS"
+},
+{
+"year": 2022,
+"from": "imports",
+"to": "power",
+"quads": 0.140615,
+"msn": "ELNIBUS"
+},
+{
+"year": 2022,
+"from": "power",
+"to": "lost",
+"quads": 19.653267,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2023,
+"from": "solar",
+"to": "res",
+"quads": 0.26003,
+"msn": "SORCBUS"
+},
+{
+"year": 2023,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2023,
+"from": "bio",
+"to": "res",
+"quads": 0.381043,
+"msn": "BMRCBUS"
+},
+{
+"year": 2023,
+"from": "gas",
+"to": "res",
+"quads": 4.682467,
+"msn": "NNRCBUS"
+},
+{
+"year": 2023,
+"from": "oil",
+"to": "res",
+"quads": 0.955281,
+"msn": "PARCBUS"
+},
+{
+"year": 2023,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2023,
+"from": "power",
+"to": "res",
+"quads": 4.947486,
+"msn": "ESRCBUS"
+},
+{
+"year": 2023,
+"from": "solar",
+"to": "com",
+"quads": 0.069489,
+"msn": "SOCCBUS"
+},
+{
+"year": 2023,
+"from": "wind",
+"to": "com",
+"quads": 0.000443,
+"msn": "WYCCBUS"
+},
+{
+"year": 2023,
+"from": "hydro",
+"to": "com",
+"quads": 0.000999,
+"msn": "HVCCBUS"
+},
+{
+"year": 2023,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2023,
+"from": "bio",
+"to": "com",
+"quads": 0.171872,
+"msn": "BMCCBUS"
+},
+{
+"year": 2023,
+"from": "gas",
+"to": "com",
+"quads": 3.447386,
+"msn": "NNCCBUS"
+},
+{
+"year": 2023,
+"from": "oil",
+"to": "com",
+"quads": 0.87204,
+"msn": "PMCCBUS"
+},
+{
+"year": 2023,
+"from": "coal",
+"to": "com",
+"quads": 0.011601,
+"msn": "CLCCBUS"
+},
+{
+"year": 2023,
+"from": "power",
+"to": "com",
+"quads": 4.804467,
+"msn": "ESCCBUS"
+},
+{
+"year": 2023,
+"from": "solar",
+"to": "ind",
+"quads": 0.016063,
+"msn": "SOICBUS"
+},
+{
+"year": 2023,
+"from": "wind",
+"to": "ind",
+"quads": 0.000382,
+"msn": "WYICBUS"
+},
+{
+"year": 2023,
+"from": "hydro",
+"to": "ind",
+"quads": 0.00288,
+"msn": "HVICBUS"
+},
+{
+"year": 2023,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2023,
+"from": "bio",
+"to": "ind",
+"quads": 2.333555,
+"msn": "BMICBUS"
+},
+{
+"year": 2023,
+"from": "gas",
+"to": "ind",
+"quads": 10.859636,
+"msn": "NNICBUS"
+},
+{
+"year": 2023,
+"from": "oil",
+"to": "ind",
+"quads": 8.586118,
+"msn": "PMICBUS"
+},
+{
+"year": 2023,
+"from": "coal",
+"to": "ind",
+"quads": 0.879263,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2023,
+"from": "power",
+"to": "ind",
+"quads": 3.44358,
+"msn": "ESICBUS"
+},
+{
+"year": 2023,
+"from": "bio",
+"to": "tra",
+"quads": 1.792103,
+"msn": "REACBUS"
+},
+{
+"year": 2023,
+"from": "gas",
+"to": "tra",
+"quads": 1.358248,
+"msn": "NGACBUS"
+},
+{
+"year": 2023,
+"from": "oil",
+"to": "tra",
+"quads": 24.859284,
+"msn": "PMACBUS"
+},
+{
+"year": 2023,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2023,
+"from": "power",
+"to": "tra",
+"quads": 0.023419,
+"msn": "ESACBUS"
+},
+{
+"year": 2023,
+"from": "solar",
+"to": "power",
+"quads": 0.56158,
+"msn": "SOEGBUS"
+},
+{
+"year": 2023,
+"from": "wind",
+"to": "power",
+"quads": 1.436109,
+"msn": "WYEGBUS"
+},
+{
+"year": 2023,
+"from": "hydro",
+"to": "power",
+"quads": 0.832069,
+"msn": "HVEGBUS"
+},
+{
+"year": 2023,
+"from": "geo",
+"to": "power",
+"quads": 0.055846,
+"msn": "GEEGBUS"
+},
+{
+"year": 2023,
+"from": "bio",
+"to": "power",
+"quads": 0.342313,
+"msn": "BMEIBUS"
+},
+{
+"year": 2023,
+"from": "nuclear",
+"to": "power",
+"quads": 8.098974,
+"msn": "NUEGBUS"
+},
+{
+"year": 2023,
+"from": "gas",
+"to": "power",
+"quads": 13.328647,
+"msn": "NNEIBUS"
+},
+{
+"year": 2023,
+"from": "coal",
+"to": "power",
+"quads": 7.247322,
+"msn": "CLEIBUS"
+},
+{
+"year": 2023,
+"from": "oil",
+"to": "power",
+"quads": 0.175508,
+"msn": "PAEIBUS"
+},
+{
+"year": 2023,
+"from": "imports",
+"to": "power",
+"quads": 0.064501,
+"msn": "ELNIBUS"
+},
+{
+"year": 2023,
+"from": "power",
+"to": "lost",
+"quads": 18.923916,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2024,
+"from": "solar",
+"to": "res",
+"quads": 0.29788,
+"msn": "SORCBUS"
+},
+{
+"year": 2024,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2024,
+"from": "bio",
+"to": "res",
+"quads": 0.347196,
+"msn": "BMRCBUS"
+},
+{
+"year": 2024,
+"from": "gas",
+"to": "res",
+"quads": 4.545452,
+"msn": "NNRCBUS"
+},
+{
+"year": 2024,
+"from": "oil",
+"to": "res",
+"quads": 0.925075,
+"msn": "PARCBUS"
+},
+{
+"year": 2024,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2024,
+"from": "power",
+"to": "res",
+"quads": 5.059565,
+"msn": "ESRCBUS"
+},
+{
+"year": 2024,
+"from": "solar",
+"to": "com",
+"quads": 0.075809,
+"msn": "SOCCBUS"
+},
+{
+"year": 2024,
+"from": "wind",
+"to": "com",
+"quads": 0.000455,
+"msn": "WYCCBUS"
+},
+{
+"year": 2024,
+"from": "hydro",
+"to": "com",
+"quads": 0.00106,
+"msn": "HVCCBUS"
+},
+{
+"year": 2024,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2024,
+"from": "bio",
+"to": "com",
+"quads": 0.16697,
+"msn": "BMCCBUS"
+},
+{
+"year": 2024,
+"from": "gas",
+"to": "com",
+"quads": 3.43615,
+"msn": "NNCCBUS"
+},
+{
+"year": 2024,
+"from": "oil",
+"to": "com",
+"quads": 0.804721,
+"msn": "PMCCBUS"
+},
+{
+"year": 2024,
+"from": "coal",
+"to": "com",
+"quads": 0.010891,
+"msn": "CLCCBUS"
+},
+{
+"year": 2024,
+"from": "power",
+"to": "com",
+"quads": 4.950611,
+"msn": "ESCCBUS"
+},
+{
+"year": 2024,
+"from": "solar",
+"to": "ind",
+"quads": 0.017964,
+"msn": "SOICBUS"
+},
+{
+"year": 2024,
+"from": "wind",
+"to": "ind",
+"quads": 0.000339,
+"msn": "WYICBUS"
+},
+{
+"year": 2024,
+"from": "hydro",
+"to": "ind",
+"quads": 0.002765,
+"msn": "HVICBUS"
+},
+{
+"year": 2024,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2024,
+"from": "bio",
+"to": "ind",
+"quads": 2.357847,
+"msn": "BMICBUS"
+},
+{
+"year": 2024,
+"from": "gas",
+"to": "ind",
+"quads": 10.913167,
+"msn": "NNICBUS"
+},
+{
+"year": 2024,
+"from": "oil",
+"to": "ind",
+"quads": 8.735452,
+"msn": "PMICBUS"
+},
+{
+"year": 2024,
+"from": "coal",
+"to": "ind",
+"quads": 0.849878,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2024,
+"from": "power",
+"to": "ind",
+"quads": 3.530001,
+"msn": "ESICBUS"
+},
+{
+"year": 2024,
+"from": "bio",
+"to": "tra",
+"quads": 1.909086,
+"msn": "REACBUS"
+},
+{
+"year": 2024,
+"from": "gas",
+"to": "tra",
+"quads": 1.393648,
+"msn": "NGACBUS"
+},
+{
+"year": 2024,
+"from": "oil",
+"to": "tra",
+"quads": 24.958946,
+"msn": "PMACBUS"
+},
+{
+"year": 2024,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2024,
+"from": "power",
+"to": "tra",
+"quads": 0.023825,
+"msn": "ESACBUS"
+},
+{
+"year": 2024,
+"from": "solar",
+"to": "power",
+"quads": 0.746281,
+"msn": "SOEGBUS"
+},
+{
+"year": 2024,
+"from": "wind",
+"to": "power",
+"quads": 1.541104,
+"msn": "WYEGBUS"
+},
+{
+"year": 2024,
+"from": "hydro",
+"to": "power",
+"quads": 0.824936,
+"msn": "HVEGBUS"
+},
+{
+"year": 2024,
+"from": "geo",
+"to": "power",
+"quads": 0.052569,
+"msn": "GEEGBUS"
+},
+{
+"year": 2024,
+"from": "bio",
+"to": "power",
+"quads": 0.320142,
+"msn": "BMEIBUS"
+},
+{
+"year": 2024,
+"from": "nuclear",
+"to": "power",
+"quads": 8.165019,
+"msn": "NUEGBUS"
+},
+{
+"year": 2024,
+"from": "gas",
+"to": "power",
+"quads": 13.889654,
+"msn": "NNEIBUS"
+},
+{
+"year": 2024,
+"from": "coal",
+"to": "power",
+"quads": 7.014268,
+"msn": "CLEIBUS"
+},
+{
+"year": 2024,
+"from": "oil",
+"to": "power",
+"quads": 0.165746,
+"msn": "PAEIBUS"
+},
+{
+"year": 2024,
+"from": "imports",
+"to": "power",
+"quads": 0.047145,
+"msn": "ELNIBUS"
+},
+{
+"year": 2024,
+"from": "power",
+"to": "lost",
+"quads": 19.202862,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+},
+{
+"year": 2025,
+"from": "solar",
+"to": "res",
+"quads": 0.326845,
+"msn": "SORCBUS"
+},
+{
+"year": 2025,
+"from": "geo",
+"to": "res",
+"quads": 0.0396,
+"msn": "GERCBUS"
+},
+{
+"year": 2025,
+"from": "bio",
+"to": "res",
+"quads": 0.372046,
+"msn": "BMRCBUS"
+},
+{
+"year": 2025,
+"from": "gas",
+"to": "res",
+"quads": 5.005913,
+"msn": "NNRCBUS"
+},
+{
+"year": 2025,
+"from": "oil",
+"to": "res",
+"quads": 0.993919,
+"msn": "PARCBUS"
+},
+{
+"year": 2025,
+"from": "coal",
+"to": "res",
+"quads": 0.0,
+"msn": "CLRCBUS"
+},
+{
+"year": 2025,
+"from": "power",
+"to": "res",
+"quads": 5.169157,
+"msn": "ESRCBUS"
+},
+{
+"year": 2025,
+"from": "solar",
+"to": "com",
+"quads": 0.087017,
+"msn": "SOCCBUS"
+},
+{
+"year": 2025,
+"from": "wind",
+"to": "com",
+"quads": 0.000477,
+"msn": "WYCCBUS"
+},
+{
+"year": 2025,
+"from": "hydro",
+"to": "com",
+"quads": 0.001158,
+"msn": "HVCCBUS"
+},
+{
+"year": 2025,
+"from": "geo",
+"to": "com",
+"quads": 0.0197,
+"msn": "GECCBUS"
+},
+{
+"year": 2025,
+"from": "bio",
+"to": "com",
+"quads": 0.162798,
+"msn": "BMCCBUS"
+},
+{
+"year": 2025,
+"from": "gas",
+"to": "com",
+"quads": 3.727277,
+"msn": "NNCCBUS"
+},
+{
+"year": 2025,
+"from": "oil",
+"to": "com",
+"quads": 0.832367,
+"msn": "PMCCBUS"
+},
+{
+"year": 2025,
+"from": "coal",
+"to": "com",
+"quads": 0.011251,
+"msn": "CLCCBUS"
+},
+{
+"year": 2025,
+"from": "power",
+"to": "com",
+"quads": 5.095775,
+"msn": "ESCCBUS"
+},
+{
+"year": 2025,
+"from": "solar",
+"to": "ind",
+"quads": 0.022328,
+"msn": "SOICBUS"
+},
+{
+"year": 2025,
+"from": "wind",
+"to": "ind",
+"quads": 0.000562,
+"msn": "WYICBUS"
+},
+{
+"year": 2025,
+"from": "hydro",
+"to": "ind",
+"quads": 0.002671,
+"msn": "HVICBUS"
+},
+{
+"year": 2025,
+"from": "geo",
+"to": "ind",
+"quads": 0.0042,
+"msn": "GEICBUS"
+},
+{
+"year": 2025,
+"from": "bio",
+"to": "ind",
+"quads": 2.317544,
+"msn": "BMICBUS"
+},
+{
+"year": 2025,
+"from": "gas",
+"to": "ind",
+"quads": 11.03096,
+"msn": "NNICBUS"
+},
+{
+"year": 2025,
+"from": "oil",
+"to": "ind",
+"quads": 8.903487,
+"msn": "PMICBUS"
+},
+{
+"year": 2025,
+"from": "coal",
+"to": "ind",
+"quads": 0.814371,
+"msn": "FFICBUS-NNICBUS-PMICBUS"
+},
+{
+"year": 2025,
+"from": "power",
+"to": "ind",
+"quads": 3.556044,
+"msn": "ESICBUS"
+},
+{
+"year": 2025,
+"from": "bio",
+"to": "tra",
+"quads": 1.682777,
+"msn": "REACBUS"
+},
+{
+"year": 2025,
+"from": "gas",
+"to": "tra",
+"quads": 1.398884,
+"msn": "NGACBUS"
+},
+{
+"year": 2025,
+"from": "oil",
+"to": "tra",
+"quads": 25.184506,
+"msn": "PMACBUS"
+},
+{
+"year": 2025,
+"from": "coal",
+"to": "tra",
+"quads": 0.0,
+"msn": "CLACBUS"
+},
+{
+"year": 2025,
+"from": "power",
+"to": "tra",
+"quads": 0.024945,
+"msn": "ESACBUS"
+},
+{
+"year": 2025,
+"from": "solar",
+"to": "power",
+"quads": 1.001418,
+"msn": "SOEGBUS"
+},
+{
+"year": 2025,
+"from": "wind",
+"to": "power",
+"quads": 1.583461,
+"msn": "WYEGBUS"
+},
+{
+"year": 2025,
+"from": "hydro",
+"to": "power",
+"quads": 0.839015,
+"msn": "HVEGBUS"
+},
+{
+"year": 2025,
+"from": "geo",
+"to": "power",
+"quads": 0.053462,
+"msn": "GEEGBUS"
+},
+{
+"year": 2025,
+"from": "bio",
+"to": "power",
+"quads": 0.317933,
+"msn": "BMEIBUS"
+},
+{
+"year": 2025,
+"from": "nuclear",
+"to": "power",
+"quads": 8.195465,
+"msn": "NUEGBUS"
+},
+{
+"year": 2025,
+"from": "gas",
+"to": "power",
+"quads": 13.45555,
+"msn": "NNEIBUS"
+},
+{
+"year": 2025,
+"from": "coal",
+"to": "power",
+"quads": 7.8395,
+"msn": "CLEIBUS"
+},
+{
+"year": 2025,
+"from": "oil",
+"to": "power",
+"quads": 0.20094,
+"msn": "PAEIBUS"
+},
+{
+"year": 2025,
+"from": "imports",
+"to": "power",
+"quads": 0.042166,
+"msn": "ELNIBUS"
+},
+{
+"year": 2025,
+"from": "power",
+"to": "lost",
+"quads": 19.68299,
+"msn": "LORCBUS+LOCCBUS+LOICBUS+LOACBUS"
+}
+],
+"checks": [
+{
+"year": 2015,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6423.7,
+"total": 6423.668
+},
+{
+"year": 2015,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11214.4,
+"total": 11214.445
+},
+{
+"year": 2015,
+"check": "Residential: + losses = Total Energy",
+"parts": 19520.7,
+"total": 19520.658
+},
+{
+"year": 2015,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4397.6,
+"total": 4397.568
+},
+{
+"year": 2015,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9040.5,
+"total": 9040.452
+},
+{
+"year": 2015,
+"check": "Commercial: + losses = Total Energy",
+"parts": 17090.2,
+"total": 17090.249
+},
+{
+"year": 2015,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 21411.2,
+"total": 21411.25
+},
+{
+"year": 2015,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 24777.2,
+"total": 24777.215
+},
+{
+"year": 2015,
+"check": "Industrial: + losses = Total Energy",
+"parts": 30613.1,
+"total": 30613.098
+},
+{
+"year": 2015,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 27181.6,
+"total": 27181.553
+},
+{
+"year": 2015,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 27207.6,
+"total": 27207.609
+},
+{
+"year": 2015,
+"check": "Transportation: + losses = Total Energy",
+"parts": 27252.8,
+"total": 27252.785
+},
+{
+"year": 2015,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 35062.8,
+"total": 35062.751
+},
+{
+"year": 2015,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 35062.8,
+"total": 35062.751
+},
+{
+"year": 2016,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 5970.2,
+"total": 5970.209
+},
+{
+"year": 2016,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 10784.7,
+"total": 10784.74
+},
+{
+"year": 2016,
+"check": "Residential: + losses = Total Energy",
+"parts": 18930.7,
+"total": 18930.669
+},
+{
+"year": 2016,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4270.4,
+"total": 4270.445
+},
+{
+"year": 2016,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 8935.3,
+"total": 8935.302
+},
+{
+"year": 2016,
+"check": "Commercial: + losses = Total Energy",
+"parts": 16828.0,
+"total": 16827.992
+},
+{
+"year": 2016,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 21549.2,
+"total": 21549.156
+},
+{
+"year": 2016,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 24881.7,
+"total": 24881.708
+},
+{
+"year": 2016,
+"check": "Industrial: + losses = Total Energy",
+"parts": 30520.2,
+"total": 30520.209
+},
+{
+"year": 2016,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 27741.1,
+"total": 27741.094
+},
+{
+"year": 2016,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 27766.7,
+"total": 27766.673
+},
+{
+"year": 2016,
+"check": "Transportation: + losses = Total Energy",
+"parts": 27810.0,
+"total": 27809.952
+},
+{
+"year": 2016,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 34557.9,
+"total": 34557.919
+},
+{
+"year": 2016,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 34557.9,
+"total": 34557.919
+},
+{
+"year": 2017,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6021.2,
+"total": 6021.199
+},
+{
+"year": 2017,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 10725.1,
+"total": 10725.145
+},
+{
+"year": 2017,
+"check": "Residential: + losses = Total Energy",
+"parts": 18475.7,
+"total": 18475.662
+},
+{
+"year": 2017,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4308.5,
+"total": 4308.501
+},
+{
+"year": 2017,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 8924.6,
+"total": 8924.554
+},
+{
+"year": 2017,
+"check": "Commercial: + losses = Total Energy",
+"parts": 16530.3,
+"total": 16530.252
+},
+{
+"year": 2017,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 21942.9,
+"total": 21942.918
+},
+{
+"year": 2017,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 25301.3,
+"total": 25301.343
+},
+{
+"year": 2017,
+"check": "Industrial: + losses = Total Energy",
+"parts": 30834.9,
+"total": 30834.893
+},
+{
+"year": 2017,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 27979.6,
+"total": 27979.566
+},
+{
+"year": 2017,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 28005.2,
+"total": 28005.233
+},
+{
+"year": 2017,
+"check": "Transportation: + losses = Total Energy",
+"parts": 28047.5,
+"total": 28047.523
+},
+{
+"year": 2017,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 33636.1,
+"total": 33636.146
+},
+{
+"year": 2017,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 33636.1,
+"total": 33636.146
+},
+{
+"year": 2018,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6890.1,
+"total": 6890.092
+},
+{
+"year": 2018,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11902.6,
+"total": 11902.637
+},
+{
+"year": 2018,
+"check": "Residential: + losses = Total Energy",
+"parts": 20028.6,
+"total": 20028.554
+},
+{
+"year": 2018,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4704.6,
+"total": 4704.571
+},
+{
+"year": 2018,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9419.1,
+"total": 9419.119
+},
+{
+"year": 2018,
+"check": "Commercial: + losses = Total Energy",
+"parts": 17061.9,
+"total": 17061.947
+},
+{
+"year": 2018,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22863.7,
+"total": 22863.684
+},
+{
+"year": 2018,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26278.0,
+"total": 26277.979
+},
+{
+"year": 2018,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31812.9,
+"total": 31812.947
+},
+{
+"year": 2018,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 28435.2,
+"total": 28435.195
+},
+{
+"year": 2018,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 28461.3,
+"total": 28461.347
+},
+{
+"year": 2018,
+"check": "Transportation: + losses = Total Energy",
+"parts": 28503.7,
+"total": 28503.743
+},
+{
+"year": 2018,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 34513.7,
+"total": 34513.649
+},
+{
+"year": 2018,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 34513.7,
+"total": 34513.649
+},
+{
+"year": 2019,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6981.2,
+"total": 6981.181
+},
+{
+"year": 2019,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11895.4,
+"total": 11895.447
+},
+{
+"year": 2019,
+"check": "Residential: + losses = Total Energy",
+"parts": 19581.8,
+"total": 19581.814
+},
+{
+"year": 2019,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4722.0,
+"total": 4721.972
+},
+{
+"year": 2019,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9365.3,
+"total": 9365.283
+},
+{
+"year": 2019,
+"check": "Commercial: + losses = Total Energy",
+"parts": 16627.9,
+"total": 16627.852
+},
+{
+"year": 2019,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22945.9,
+"total": 22945.869
+},
+{
+"year": 2019,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26365.9,
+"total": 26365.897
+},
+{
+"year": 2019,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31715.1,
+"total": 31715.138
+},
+{
+"year": 2019,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 28602.8,
+"total": 28602.824
+},
+{
+"year": 2019,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 28628.9,
+"total": 28628.865
+},
+{
+"year": 2019,
+"check": "Transportation: + losses = Total Energy",
+"parts": 28669.6,
+"total": 28669.596
+},
+{
+"year": 2019,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 33342.6,
+"total": 33342.553
+},
+{
+"year": 2019,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 33342.6,
+"total": 33342.553
+},
+{
+"year": 2020,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6300.7,
+"total": 6300.719
+},
+{
+"year": 2020,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11298.0,
+"total": 11297.951
+},
+{
+"year": 2020,
+"check": "Residential: + losses = Total Energy",
+"parts": 18800.8,
+"total": 18800.804
+},
+{
+"year": 2020,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4324.9,
+"total": 4324.93
+},
+{
+"year": 2020,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 8717.7,
+"total": 8717.674
+},
+{
+"year": 2020,
+"check": "Commercial: + losses = Total Energy",
+"parts": 15312.9,
+"total": 15312.947
+},
+{
+"year": 2020,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22128.4,
+"total": 22128.413
+},
+{
+"year": 2020,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 25400.8,
+"total": 25400.801
+},
+{
+"year": 2020,
+"check": "Industrial: + losses = Total Energy",
+"parts": 30314.0,
+"total": 30313.969
+},
+{
+"year": 2020,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 24396.9,
+"total": 24396.875
+},
+{
+"year": 2020,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 24419.2,
+"total": 24419.216
+},
+{
+"year": 2020,
+"check": "Transportation: + losses = Total Energy",
+"parts": 24452.8,
+"total": 24452.759
+},
+{
+"year": 2020,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 31729.5,
+"total": 31729.543
+},
+{
+"year": 2020,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 31729.5,
+"total": 31729.543
+},
+{
+"year": 2021,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6430.7,
+"total": 6430.685
+},
+{
+"year": 2021,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11448.0,
+"total": 11447.986
+},
+{
+"year": 2021,
+"check": "Residential: + losses = Total Energy",
+"parts": 19012.5,
+"total": 19012.481
+},
+{
+"year": 2021,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4537.2,
+"total": 4537.239
+},
+{
+"year": 2021,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9069.9,
+"total": 9069.875
+},
+{
+"year": 2021,
+"check": "Commercial: + losses = Total Energy",
+"parts": 15903.6,
+"total": 15903.648
+},
+{
+"year": 2021,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22828.3,
+"total": 22828.315
+},
+{
+"year": 2021,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26242.4,
+"total": 26242.408
+},
+{
+"year": 2021,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31389.8,
+"total": 31389.776
+},
+{
+"year": 2021,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 27019.7,
+"total": 27019.742
+},
+{
+"year": 2021,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 27041.4,
+"total": 27041.355
+},
+{
+"year": 2021,
+"check": "Transportation: + losses = Total Energy",
+"parts": 27073.9,
+"total": 27073.94
+},
+{
+"year": 2021,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 32563.9,
+"total": 32563.864
+},
+{
+"year": 2021,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 32563.9,
+"total": 32563.864
+},
+{
+"year": 2022,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6839.4,
+"total": 6839.405
+},
+{
+"year": 2022,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11988.9,
+"total": 11988.909
+},
+{
+"year": 2022,
+"check": "Residential: + losses = Total Energy",
+"parts": 19541.8,
+"total": 19541.77
+},
+{
+"year": 2022,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4859.8,
+"total": 4859.805
+},
+{
+"year": 2022,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9605.5,
+"total": 9605.464
+},
+{
+"year": 2022,
+"check": "Commercial: + losses = Total Energy",
+"parts": 16566.0,
+"total": 16565.998
+},
+{
+"year": 2022,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22594.3,
+"total": 22594.331
+},
+{
+"year": 2022,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26076.2,
+"total": 26076.154
+},
+{
+"year": 2022,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31183.0,
+"total": 31183.001
+},
+{
+"year": 2022,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 27620.8,
+"total": 27620.811
+},
+{
+"year": 2022,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 27643.3,
+"total": 27643.327
+},
+{
+"year": 2022,
+"check": "Transportation: + losses = Total Energy",
+"parts": 27676.4,
+"total": 27676.351
+},
+{
+"year": 2022,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 33052.8,
+"total": 33052.768
+},
+{
+"year": 2022,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 33052.8,
+"total": 33052.768
+},
+{
+"year": 2023,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6318.4,
+"total": 6318.421
+},
+{
+"year": 2023,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11265.9,
+"total": 11265.907
+},
+{
+"year": 2023,
+"check": "Residential: + losses = Total Energy",
+"parts": 18348.6,
+"total": 18348.603
+},
+{
+"year": 2023,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4593.5,
+"total": 4593.53
+},
+{
+"year": 2023,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9398.0,
+"total": 9397.997
+},
+{
+"year": 2023,
+"check": "Commercial: + losses = Total Energy",
+"parts": 16276.0,
+"total": 16275.95
+},
+{
+"year": 2023,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22682.1,
+"total": 22682.096
+},
+{
+"year": 2023,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26125.7,
+"total": 26125.677
+},
+{
+"year": 2023,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31055.4,
+"total": 31055.419
+},
+{
+"year": 2023,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 28009.6,
+"total": 28009.635
+},
+{
+"year": 2023,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 28033.1,
+"total": 28033.055
+},
+{
+"year": 2023,
+"check": "Transportation: + losses = Total Energy",
+"parts": 28066.6,
+"total": 28066.581
+},
+{
+"year": 2023,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 32142.9,
+"total": 32142.869
+},
+{
+"year": 2023,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 32142.9,
+"total": 32142.869
+},
+{
+"year": 2024,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6155.2,
+"total": 6155.203
+},
+{
+"year": 2024,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11214.8,
+"total": 11214.768
+},
+{
+"year": 2024,
+"check": "Residential: + losses = Total Energy",
+"parts": 18377.7,
+"total": 18377.707
+},
+{
+"year": 2024,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4515.8,
+"total": 4515.755
+},
+{
+"year": 2024,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9466.4,
+"total": 9466.366
+},
+{
+"year": 2024,
+"check": "Commercial: + losses = Total Energy",
+"parts": 16475.1,
+"total": 16475.058
+},
+{
+"year": 2024,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 22881.6,
+"total": 22881.612
+},
+{
+"year": 2024,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26411.6,
+"total": 26411.614
+},
+{
+"year": 2024,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31409.1,
+"total": 31409.115
+},
+{
+"year": 2024,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 28261.7,
+"total": 28261.68
+},
+{
+"year": 2024,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 28285.5,
+"total": 28285.505
+},
+{
+"year": 2024,
+"check": "Transportation: + losses = Total Energy",
+"parts": 28319.2,
+"total": 28319.235
+},
+{
+"year": 2024,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 32766.9,
+"total": 32766.865
+},
+{
+"year": 2024,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 32766.9,
+"total": 32766.865
+},
+{
+"year": 2025,
+"check": "Residential: direct fuels = Total Primary",
+"parts": 6738.3,
+"total": 6738.322
+},
+{
+"year": 2025,
+"check": "Residential: + electricity sales = End-Use",
+"parts": 11907.5,
+"total": 11907.478
+},
+{
+"year": 2025,
+"check": "Residential: + losses = Total Energy",
+"parts": 19255.8,
+"total": 19255.813
+},
+{
+"year": 2025,
+"check": "Commercial: direct fuels = Total Primary",
+"parts": 4842.0,
+"total": 4842.045
+},
+{
+"year": 2025,
+"check": "Commercial: + electricity sales = End-Use",
+"parts": 9937.8,
+"total": 9937.819
+},
+{
+"year": 2025,
+"check": "Commercial: + losses = Total Energy",
+"parts": 17181.8,
+"total": 17181.836
+},
+{
+"year": 2025,
+"check": "Industrial: direct fuels = Total Primary",
+"parts": 23096.1,
+"total": 23096.123
+},
+{
+"year": 2025,
+"check": "Industrial: + electricity sales = End-Use",
+"parts": 26652.2,
+"total": 26652.167
+},
+{
+"year": 2025,
+"check": "Industrial: + losses = Total Energy",
+"parts": 31707.3,
+"total": 31707.344
+},
+{
+"year": 2025,
+"check": "Transportation: direct fuels = Total Primary",
+"parts": 28266.2,
+"total": 28266.167
+},
+{
+"year": 2025,
+"check": "Transportation: + electricity sales = End-Use",
+"parts": 28291.1,
+"total": 28291.112
+},
+{
+"year": 2025,
+"check": "Transportation: + losses = Total Energy",
+"parts": 28326.6,
+"total": 28326.573
+},
+{
+"year": 2025,
+"check": "Electric power: fuels + net imports = Total Primary",
+"parts": 33528.9,
+"total": 33528.91
+},
+{
+"year": 2025,
+"check": "Electric power: sales + losses = Total Primary",
+"parts": 33528.9,
+"total": 33528.91
+}
+]
+};
 // Energy flow with loops: a wood-to-gas plant (PSI/EPFL published figures; flow/energy/wood_to_gas.json)
 window.FLOW_PLANT={
  "title": "Wood to synthetic natural gas: energy flows through one plant",
@@ -11522,12 +15740,15 @@ window.FLOW_PLANT={
 // builds it through the board (undoable, replayable), the same way a care-flow recipe does.
 (function(){
 'use strict';
-const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY, LP = window.FlowLoops, PLANT = window.FLOW_PLANT;
+const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY, LP = window.FlowLoops, PLANT = window.FLOW_PLANT, SECT = window.FLOW_SECTORS;
+const dataOf = b => L.sourceOf(b) === 'sectors' && SECT ? SECT : DATA;
 if (!L || !FL || !DATA) return;
 const HUE = {nodes: '#4b3fd1', links: '#2a86c7', weight: '#c2410c', layer: '#7a4fb0', loop: '#be185d', cues: '#b4236b'};
 const PIECES = {}; Object.entries(L.PIECES).forEach(([id, p]) => { if (LP && PLANT || !(id === 'n_plant' || id === 'w_mj' || id === 'r_loop' || id === 'c_flow' || id === 'c_balance')) PIECES[id] = Object.assign({hue: HUE[p.rail]}, p); });
+if (!SECT) delete PIECES.n_sectors;
+const BY_SOURCE = {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], loop: [], cues: ['c_ghost', 'c_trend', 'c_tint']};
 const PLANT_FULL = {nodes: ['n_plant'], links: ['l_flow'], weight: ['w_mj'], layer: [], loop: ['r_loop'], cues: ['c_flow', 'c_balance']};
-const FULL = {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], cues: ['c_ghost', 'c_trend', 'c_tint']};
+const FULL = {nodes: [SECT ? 'n_sectors' : 'n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], cues: ['c_ghost', 'c_trend', 'c_tint']};
 FL.layersBoard = FL.layersBoard || JSON.parse(JSON.stringify(FULL));
 const V = {};
 const SENT = {
@@ -11537,6 +15758,10 @@ const SENT = {
   sankey: () => '+ Quads = a Sankey for one year. Snap in Year and every year from 2015 to 2025 becomes a layer.',
   layered: b => `+ Year = a layered Sankey: eleven years stacked, the front one in full.${(b.cues || []).length ? '' : ' Add cues so the layers behind show how the flow changes.'}`,
   loop: b => `+ Loops back = the steam network drawn once: heat it recovers runs under the line and back into drying and gasification.${(b.cues || []).length ? '' : ' Add Moving flow or Balance check.'}`,
+};
+const SSENT = {
+  nodes: () => 'The US energy flow alone is its nodes: the sources, electric power, then the four sectors and the electricity losses.',
+  network: () => '+ Flows into = a network: each source into electric power or straight into a sector, electric power into the sectors and the losses. Add Quads and the links become bands.',
 };
 const PSENT = {
   nodes: () => 'The plant alone is its nodes: the steps along the line, the steam network under it, the losses above and the exits on the right.',
@@ -11549,8 +15774,8 @@ function mountLayers(){
   const sec = document.createElement('section'); sec.className = 'fl-layers'; sec.id = 'fllayers';
   const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>
     <h2>Layered flows <span class="fl-tag">real data · US EIA</span></h2>
-    <p class="fl-lede">One Sankey per year, stacked like cards. The year in front is drawn in full; the years behind it show the drift: <b>ghost outlines</b>, <b>trend badges</b> and a <b>tinted deck</b>. Coal shrinks, solar and wind grow, and every width is on one scale. Arrow keys or the deck change the year.${LP && PLANT ? ' Swap the nodes for the <b>wood-to-gas plant</b> and snap in <b>Loops back</b>: its steam network sends recovered heat back to earlier steps.' : ''}</p>
-    ${LP && PLANT ? '<p class="fl-lpre"><button type="button" class="chipbtn" data-lpre="energy">US energy, one layer per year</button> <button type="button" class="chipbtn" data-lpre="plant">Wood-to-gas plant, with loops</button></p>' : ''}
+    <p class="fl-lede">One Sankey per year, stacked like cards. The year in front is drawn in full; the years behind it show the drift: <b>ghost outlines</b>, <b>trend badges</b> and a <b>tinted deck</b>. Coal into electric power shrinks, gas, solar and wind grow, about three fifths of what goes into power is lost on the way, and every width is on one scale. Arrow keys or the deck change the year.${LP && PLANT ? ' Swap the nodes for the <b>wood-to-gas plant</b> and snap in <b>Loops back</b>: its steam network sends recovered heat back to earlier steps.' : ''}</p>
+    ${LP && PLANT ? '<p class="fl-lpre">' + (SECT ? '<button type="button" class="chipbtn" data-lpre="energy">US energy flow by year: sources → electricity → sectors</button> <button type="button" class="chipbtn" data-lpre="source">US energy by source</button>' : '<button type="button" class="chipbtn" data-lpre="energy">US energy, one layer per year</button>') + ' <button type="button" class="chipbtn" data-lpre="plant">Wood-to-gas plant, with loops</button></p>' : ''}
     <div class="fl-lmain"><div><div class="fl-lboard"></div><p class="fl-lnote" aria-live="polite"></p></div><div><div class="fl-lstage"></div><div class="fl-pstage" hidden></div></div></div></body></html>`, 'text/html');
   [...doc.body.childNodes].forEach(n => sec.appendChild(document.importNode(n, true)));
   wrap.appendChild(sec);
@@ -11569,7 +15794,7 @@ function mountLayers(){
     V.io = new IntersectionObserver(es => es.forEach(e => set(e.isIntersecting && e.intersectionRatio > .25 && state.tab === 'flows')), {threshold: [0, .25, .5]});
     V.io.observe(sec); V.pill = set;
   }
-  V.K = L.view(sec.querySelector('.fl-lstage'), DATA, {board: FL.layersBoard, onYear: y => { FL.layersYear = y; }});
+  V.K = L.view(sec.querySelector('.fl-lstage'), dataOf(FL.layersBoard), {board: FL.layersBoard, onYear: y => { FL.layersYear = y; }});
   V.board = SnapKit.board(sec.querySelector('.fl-lboard'), {
     name: 'Layered flow board', slots: [{id: 'node', label: 'nodes'}, {id: 'link', label: 'bands'}, {id: 'layer', label: 'layers'}], keyLabel: 'Teeth: what a piece needs',
     rails: [{id: 'nodes', kw: 'Draw', what: 'nodes', kind: 'socket', max: 1, empty: 'what are the nodes?'},
@@ -11586,7 +15811,7 @@ function mountLayers(){
       FL.layersBoard = JSON.parse(JSON.stringify(st)); draw(); },
     replayPause: 800,
   });
-  sec.querySelectorAll('[data-lpre]').forEach(b => b.addEventListener('click', () => V.board.set(JSON.parse(JSON.stringify(b.dataset.lpre === 'plant' ? PLANT_FULL : FULL)))));
+  sec.querySelectorAll('[data-lpre]').forEach(b => b.addEventListener('click', () => V.board.set(JSON.parse(JSON.stringify(b.dataset.lpre === 'plant' ? PLANT_FULL : b.dataset.lpre === 'source' ? BY_SOURCE : FULL)))));
   draw();
   return true;
 }
@@ -11598,8 +15823,8 @@ function draw(){
   if (plant){
     const opt = {loops: m === 'loop', mark: m === 'sankey' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'none', cues: L.cuesOf(B)};
     if (!V.P) V.P = LP.view(ps, PLANT, Object.assign({grow: true}, opt)); else V.P.set(opt);
-  } else V.K.setBoard(B);
-  if (n) n.textContent = (src === 'plant' && PSENT[m] ? PSENT : SENT)[m](B);
+  } else { const D = dataOf(B); if (V.K.M.data !== D){ V.K.stop(); V.K = L.view(ls, D, {board: B, onYear: y => { FL.layersYear = y; }}); } else V.K.setBoard(B); }
+  if (n) n.textContent = (src === 'plant' && PSENT[m] ? PSENT : src === 'sectors' && SSENT[m] ? SSENT : SENT)[m](B);
   const h2 = V.host.querySelector('h2'), tag = h2 && h2.querySelector('.fl-tag'); if (tag){ h2.firstChild.textContent = plant ? 'Energy flow with loops ' : 'Layered flows '; tag.textContent = plant ? 'published figures · PSI/EPFL' : 'real data · US EIA'; }
   if (V.pill && V.io) V.pill(V.host.getBoundingClientRect().top < innerHeight * .75 && state.tab === 'flows');
   FL.layersLast = {mode: m, source: src, cues: L.cuesOf(B), year: V.K.year};
@@ -11607,7 +15832,7 @@ function draw(){
 // The prompt hook: an energy recipe builds the layered board; any other recipe goes to the care-flow board as before.
 const baseApply = FL.apply;
 FL.apply = function(recipe){
-  if (!(recipe && recipe.nodes && (recipe.nodes.by === 'energy' || recipe.nodes.by === 'plant' && LP && PLANT))) return baseApply.apply(this, [recipe]);
+  if (!(recipe && recipe.nodes && (recipe.nodes.by === 'energy' || recipe.nodes.by === 'sectors' && SECT || recipe.nodes.by === 'plant' && LP && PLANT))) return baseApply.apply(this, [recipe]);
   const r = L.fromRecipe(recipe); if (!r.board) return r;
   if (state.tab !== 'flows') switchTab('flows');
   mountLayers(); V.board.set(r.board);
@@ -14923,9 +19148,10 @@ HYBRIDS.push({
   function energyPlan(ask, q) {
     const once = has(q, /\bsankey\b/) && !has(q, /\b(layer(?:ed|s)?|over time|by year|years?|change[sd]?|trend|drift|decade|since)\b/);
     const cues = ['ghost', 'trend', 'tint'].filter(c => has(q, {ghost: /\bghosts?\b/, trend: /\b(trend|badges?|sparklines?)\b/, tint: /\b(tint|deck|cards?)\b/}[c]));
-    const recipe = Object.assign({nodes: {by: 'energy'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads'},
+    const bySource = has(q, /\b(by source|primary energy|groups?|fossil fuels? vs|renewables? vs)\b/) || root.FLOW_SECTORS === undefined;
+    const recipe = Object.assign({nodes: {by: bySource ? 'energy' : 'sectors'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads'},
       once ? {} : {layers: {by: 'year'}, cues: cues.length ? cues : ['ghost', 'trend', 'tint']});
-    const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review Table 1.3, 2015–2025). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
+    const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review, 2015–2025: ${bySource ? 'Table 1.3, by source' : 'Tables 2.2–2.6, sources into electric power and the four sectors, with the losses'}). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
     if (!once && !cues.length) notes.push('All three cues are on: ghost years, trend badges and the tinted deck. Name one (“ghost”, “trend”, “tint”) for just that.');
     return {title: once ? 'A Sankey of US energy' : 'A layered Sankey of US energy', tiles: [], preface: notes, flows: {ask, mode: once ? 'sankey' : 'layered', recipe}};
   }

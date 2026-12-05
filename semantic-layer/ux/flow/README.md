@@ -94,6 +94,8 @@ With the target set to Tableau native or Power BI native, each mode button shows
 
 ## Layered flows: one Sankey per year, real US energy
 
+The board opens on the **US energy flow**: sources into electric power and straight into the four end-use sectors (residential, commercial, industrial, transportation), electric power into the sectors and the electricity losses, one layer per year, 2015–2025. The rows come from EIA's Monthly Energy Review Tables 2.2–2.6 and 7.6: `energy/build_sectors.py --raw DIR` checks each download's sha256 against its manifest, keeps the annual rows it uses in `energy/eia-mer-sectors-annual.csv` (hashes in `eia-mer-sectors-manifest.csv`), and writes `energy/sectors_rows.json`. The build stops unless every sector's fuels plus electricity plus losses equal EIA's Total Energy for it, and the electric power sector's fuels plus net imports equal its sales plus losses (154 checks). Each source summed across power and the sectors matches Table 1.3 within 0.03 quads (coal coke, supplemental gas). The **US energy** piece (by source and group, Table 1.3, below) is still a chip away.
+
 ![The layered board snaps itself together, then the years play from 2015 to 2025](../../../docs/images/flow-layers.gif)
 
 A second board in the Flows tab (open `studio.html#layers`) draws real data: US primary energy consumption from the

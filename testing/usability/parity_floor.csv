@@ -19,7 +19,7 @@ N04,navigation,Hide a field from the list,Right-click > Hide,2,Right-click > Hid
 N05,navigation,Start a new calculation,Analysis > Create Calculated Field,2,Home ribbon > New measure,1,ƒ+ on the Data panel's bar (or the Formula studio tab),1,,docs
 F01,analysis,Filter the view on a field's values,Drag to Filters > pick values,2,Drag to the Filters pane > tick values,2,Right-click a piece > Filter: choose values > tick (or right-click a mark > Keep only),2,,docs
 F02,analysis,Put a filter control on the view for the reader,Right-click the filter pill > Show Filter,2,Add a slicer visual > drop the field,2,Right-click a piece > Show a filter control on the view,2,,docs
-F03,analysis,Sort the view,Sort icon on the axis or toolbar,1,Visual's More options > Sort axis,2,⇅ Sort on the chart's bar: one press cycles largest, smallest, natural (a time axis says why it stays in time order),1,,docs
+F03,analysis,Sort the view,Sort icon on the axis or toolbar,1,Visual's More options > Sort axis,2,"⇅ Sort on the chart's bar: one press cycles largest, smallest, natural (a time axis says why it keeps time order)",1,,docs
 F04,analysis,Change a measure's aggregation,Pill arrow > Measure > Average,3,Well item arrow > Average,2,"Right-click a piece > Aggregation: Average / Minimum / Maximum (a ratio refuses, with the reason)",2,,docs
 F05,analysis,Swap rows and columns,Toolbar Swap button (Ctrl+W),1,-,-,"⇄ Swap on the chart's bar, or Ctrl+W",1,,docs
 F06,analysis,Colour the marks by a field,Drag to Color on the Marks card,1,Drag to the Legend well,1,Drag a second dimension to by: colour is its default encoding,1,,docs

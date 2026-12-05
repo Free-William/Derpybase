@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node dash/test_first_open.js)
+# exit 0
+17/17 first-open checks passed
+

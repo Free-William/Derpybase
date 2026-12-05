@@ -1,0 +1,63 @@
+path,part,side,needs,note
+kernel/derpybase_mini.py,kernel,core,,The gate and the store (SQLite in the standard library)
+kernel/semantic_layer.py,kernel,core,,"Planner, relationships, transposing, result states"
+kernel/semantic_demo.py,kernel,core,,
+kernel/derpybase_cli.py,kernel,core,,
+kernel/demo_two_meanings.py,kernel,core,,
+kernel/durability.py,kernel,core,,
+kernel/mutations.py,kernel,core,,
+kernel/test_derpybase_mini.py,kernel,core,,
+kernel/test_semantic_layer.py,kernel,core,,
+kernel/examples/,kernel,core,,
+kernel/runs/,kernel,core,,
+kernel/fixtures/bi/,bi-roundtrip,adapter,power-bi tableau,Power BI and Tableau fixtures; live under kernel/ today
+kernel/fixtures/,kernel,core,,
+kernel/bi_roundtrip.py,bi-roundtrip,adapter,power-bi tableau,Writes .pbip and .twb; lives under kernel/ today
+kernel/bi_flex.py,bi-roundtrip,adapter,power-bi tableau,Lives under kernel/ today
+kernel/bi_demo.py,bi-roundtrip,adapter,power-bi tableau,Lives under kernel/ today
+kernel/test_bi_roundtrip.py,bi-roundtrip,adapter,power-bi tableau,Lives under kernel/ today
+kernel/test_bi_flex.py,bi-roundtrip,adapter,power-bi tableau,Lives under kernel/ today
+kernel/,kernel,core,,
+semantic-layer/ux/record/,recorder,workshop,node chrome ffmpeg,Records the flex GIFs; never installed
+semantic-layer/ux/store_studio.py,viewer,core,,Studio on your own store
+semantic-layer/ux/,viewer,core,,"Studio and the drawn pages: the default viewer that ships with the core (Cytoscape and map shapes are vendored, no network)"
+semantic-layer/campaign/srd_extract.py,campaign-build,workshop,pyyaml npm,Builds the campaign's JSON from the 5e SRD package; only its output ships
+semantic-layer/campaign/,campaign,pack,,Example world for the viewer
+semantic-layer/,viewer,core,,
+apps/rowapp/baseline/,rowapp-baseline,workshop,,The plain-prompt comparison build
+apps/rowapp/packs/,rowapp-packs,pack,,"Six apps, each a pack of CSV"
+apps/,rowapp,core,,The row-app engine
+modules/bi-blend/dbconnect.py,connect,adapter,postgres,"Database connections; lives in bi-blend, used by data-io too"
+modules/bi-blend/,bi-blend,adapter,tableau postgres,
+modules/bi-improve/,bi-improve,adapter,tableau,
+modules/data-io/io_core.py,io-basics,core,,"Licence rule and the standard-library parts of in and out; lives in data-io today"
+modules/data-io/,data-io,adapter,duckdb pyarrow openpyxl dlt singer postgres,
+modules/dossier/,dossier,pack,,
+modules/switchboard/,switchboard,pack,,On draft PR 56; standard library only. A Drive-synced folder is one optional way to carry the bus
+modules/fleet/,fleet,adapter,qemu wsl,Linux VMs as rows (not on master yet)
+modules/pbi-blend/,pbi-blend,adapter,power-bi,On draft PR 49
+modules/pbi-improve/,pbi-improve,adapter,power-bi,On draft PR 49
+modules/bi-lint/,bi-lint,adapter,tableau power-bi,On draft PR 49
+modules/bi-publish/,bi-publish,adapter,tableau-server,On draft PR 49; needs a Tableau Server or Cloud account
+modules/bi-plugin/,bi-plugin,adapter,tableau power-bi node,On draft PR 51; draws with the viewer's viz.js
+modules/,modules-index,content,,
+installer/,installer,core,,"Derpy Home and the install scripts: standard-library code that downloads uv, Python and the chosen options by design; its Postgres management belongs to an adapter (F10)"
+project/,project,workshop,,The team's own status and briefs from rows; built with the core but never installed for a user
+coordination/,coordination,workshop,,The team's ledger as rows; never installed for a user
+team/,team,workshop,,
+bench/,bench,workshop,,Pinwheel Bench
+tools/bi-check/,bi-check,workshop,jsonschema lxml,Validators for the BI modules' files
+tools/core-line/,core-line,workshop,,This checker
+tools/,tools,workshop,,
+docs/drawn/,docs-drawn,workshop,,
+testing/,testing,workshop,,
+docs/,docs,content,,
+spec/,spec,content,,
+starters/,starters,pack,,Guides people hand to their AI
+data/,data,content,,
+scenario/,scenario,content,,
+decision-trail/,decision-trail,content,,
+field-notes/,field-notes,content,,
+cast/,cast,content,,
+.github/,ci,workshop,,
+site/,site,content,,The launch site for GitHub Pages (draft PR 58)

@@ -1,0 +1,488 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Dock: Build shaped like Tableau and Power BI, and right-click menus on every object.
+//  - The Data panel (field list) resizes from its right edge (drag, or arrow keys on the grip; double-click resets),
+//    tucks into a 40 px rail (the ⇤ button or Ctrl+B) and pops out over the page from that rail, so every object is one
+//    click away whatever the page is scrolled to. Esc or a click outside puts a popped panel away; 📌 docks it again.
+//  - Fold all / Open all for long lists; folder headings stick (dock.css), so hundreds of objects from several semantic
+//    layers stay navigable.
+//  - The drop zones run as rows across the top of Build and stay in view while the chart scrolls, but only while they
+//    take no more than 45% of the frame, so the chart always keeps most of it.
+//  - Right-click (or the menu key / Shift+F10 on a focused object) opens a menu for: fields in the list, pieces on the
+//    shelves, chart pieces, dashboard tiles and model-map boxes. Arrow keys move, Enter runs, Esc closes.
+// Runs after the picker, and uses the page's globals (state, FB, FIELDS, renderAll, renderTree, addToCanvas, ...).
+(function(){
+'use strict';
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const KW = 'derpy-dock-w', KT = 'derpy-dock-tuck', MINW = 220, MAXW = 560, W0 = 310;
+const left = document.querySelector('.pane.left'), body = document.body;
+const play = (n, o) => { if (window.FEEL && FEEL.play) try { FEEL.play(n, o || {}); } catch (e) {} };
+const D = {w: W0, last: '', hid: new Set(), layer: '', names: {}};
+const KH = 'derpy-dock-hidden', KN = 'derpy-dock-names', KL = 'derpy-dock-layer';
+try { (JSON.parse(store.get(KH) || '[]') || []).forEach(id => D.hid.add(id)); } catch (e) {}
+try { D.names = JSON.parse(store.get(KN) || '{}') || {}; } catch (e) { D.names = {}; }
+D.layer = store.get(KL) || '';
+const inLayer = id => !D.layer || (typeof layersOf === 'function' && layersOf(id).includes(D.layer));
+
+// ------------------------------------------------------------ width
+function setW(w, quiet){
+  D.w = Math.round(Math.max(MINW, Math.min(MAXW, w)));
+  body.style.setProperty('--dockw', D.w + 'px');
+  if (!quiet) store.set(KW, String(D.w));
+  if (grip) grip.setAttribute('aria-valuenow', String(D.w));
+  if (state.tab === 'build' && !body.classList.contains('dresizing')) requestAnimationFrame(() => { try { renderBuild(); } catch (e) {} });
+}
+const grip = document.createElement('button');
+grip.className = 'dgrip'; grip.type = 'button'; grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
+grip.setAttribute('aria-label', 'Resize the Data panel (arrow keys; double-click resets)'); grip.setAttribute('aria-valuemin', String(MINW)); grip.setAttribute('aria-valuemax', String(MAXW));
+grip.title = 'Drag to resize the Data panel · double-click resets';
+left.appendChild(grip);
+grip.addEventListener('pointerdown', e => {
+  if (body.classList.contains('dtuck') && !body.classList.contains('dpop')) return;
+  e.preventDefault(); grip.setPointerCapture && grip.setPointerCapture(e.pointerId);
+  const x0 = e.clientX, w0 = D.w; body.classList.add('dresizing');
+  const mv = ev => setW(w0 + ev.clientX - x0, true);
+  const up = () => { grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); body.classList.remove('dresizing'); setW(D.w); };
+  grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+});
+grip.addEventListener('dblclick', () => { setW(W0); toast('Data panel back to its usual width'); });
+grip.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); setW(D.w + (e.key === 'ArrowRight' ? 24 : -24)); }
+  if (e.key === 'Home'){ e.preventDefault(); setW(MINW); } if (e.key === 'End'){ e.preventDefault(); setW(MAXW); }
+});
+
+// ------------------------------------------------------------ tuck, pop out, dock
+const rail = document.createElement('div'); rail.className = 'drail';
+rail.innerHTML = `<button type="button" data-dopen title="Show the Data panel over the page (Ctrl+B docks it)" aria-label="Show the Data panel"><span aria-hidden="true">▸</span></button>` +
+  `<button type="button" class="dlabel" data-dopen aria-label="Data: show every object">Data</button><span class="dcount" id="dcount"></span>` +
+  `<button type="button" data-dsearch title="Search the objects" aria-label="Search the objects"><span aria-hidden="true">⌕</span></button>`;
+left.prepend(rail);
+function tuck(on, quiet){
+  body.classList.toggle('dtuck', on); body.classList.remove('dpop');
+  store.set(KT, on ? '1' : '0'); paintBar();
+  if (!quiet){ toast(on ? 'Data panel tucked away: the rail on the left brings it back (Ctrl+B)' : 'Data panel docked'); play(on ? 'close' : 'open'); }
+  requestAnimationFrame(() => { try { state.tab === 'build' ? renderBuild() : null; } catch (e) {} });
+}
+function pop(on, focusSearch){
+  if (!body.classList.contains('dtuck')) return;
+  body.classList.toggle('dpop', on);
+  if (on){ play('open'); const q = $('#q'); if (focusSearch && q){ q.focus(); q.select(); } else { const t = left.querySelector('.treebody .obj, .treebody .pkrow input'); (t || q).focus(); } }
+  else { const b = rail.querySelector('[data-dopen]'); b && b.focus(); }
+}
+rail.addEventListener('click', e => {
+  if (e.target.closest('[data-dopen]')) return pop(true);
+  if (e.target.closest('[data-dsearch]')) return pop(true, true);
+});
+// a click outside a popped panel puts it away; a drag out of it (onto the shelves) leaves it open
+document.addEventListener('pointerdown', e => {
+  if (!body.classList.contains('dpop')) return;
+  if (left.contains(e.target) || e.target.closest('.ctxmenu, #cmdk, .tip, #tip')) return;
+  pop(false);
+}, true);
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'b' || e.key === 'B')){ e.preventDefault(); tuck(!body.classList.contains('dtuck')); return; }
+  if (e.key === 'Escape' && body.classList.contains('dpop') && !(window.PICKER && PICKER.isOpen) && !$('#cmdk.on') && menu.el.hidden){ e.preventDefault(); pop(false); }
+});
+
+// ------------------------------------------------------------ the panel's own bar: how many objects, fold all, tuck
+const bar = document.createElement('div'); bar.className = 'dbar'; bar.id = 'dbar';
+bar.innerHTML = `<span class="dn" id="dn" aria-live="polite"></span><button type="button" class="dhidn" data-dhid hidden></button><button type="button" data-dfold="0" title="Fold every folder">Fold all</button><button type="button" data-dfold="1" title="Open every folder">Open all</button>` +
+  `<button type="button" class="dpin" id="dtuckbtn" data-dtuck title="Hide the Data panel: tuck it into a rail (Ctrl+B)" aria-label="Hide the Data panel"><span aria-hidden="true">⇤</span></button>`;
+const head = left.querySelector('.treehead');
+head.insertBefore(bar, head.firstChild);
+// View options and the legend button share one row
+// the sort order, View options and the legend button share one row, so the objects start higher up
+{ const vo = $('#viewopts'), lb = $('#legendbtn'), so = $('#sort'); if (vo && lb){ const row = document.createElement('div'); row.className = 'dopts'; (so || vo).before(row); if (so) row.append(so); row.append(vo, lb); } }
+// long toolbar labels get a short form for a laptop-width Build (dock.css shows it; the full name stays the button's name)
+[['#wiretoggle', 'Wiring'], ['#srctoggle', 'Sources'], ['#snapreplay', '▶ Snap'], ['#snapmode', 'Classic'], ['#pin', '📌 Pin']].forEach(([q, t]) => { const b = $(q); if (b){ b.dataset.short = t; if (!b.title) b.title = b.textContent.trim(); } });
+bar.addEventListener('click', e => {
+  const f = e.target.closest('[data-dfold]'); if (f) return foldAll(f.dataset.dfold === '1');
+  if (e.target.closest('[data-dhid]')){ body.classList.toggle('dshowhid'); return renderTree(); }
+  if (e.target.closest('[data-dtuck]')){ if (body.classList.contains('dpop')) return tuck(false); return tuck(!body.classList.contains('dtuck')); }
+});
+function foldAll(open){
+  const keys = [...document.querySelectorAll('#tree .folder')].map(f => f.dataset.key).filter(Boolean);
+  if (!keys.length) return;
+  keys.forEach(k => { if (open) delete state.open[k]; else state.open[k] = false; });
+  renderTree(); toast(open ? `Opened ${keys.length} folders` : `Folded ${keys.length} folders`);
+}
+function counts(){
+  const all = typeof FIELDS !== 'undefined' ? FIELDS : [], seen = id => !D.hid.has(id) && inLayer(id), inP = all.filter(f => inProject(f.id) && seen(f.id)).length;
+  const vis = [...document.querySelectorAll('#tree .obj')].filter(o => !o.classList.contains('dlay') && (!o.classList.contains('dhid') || body.classList.contains('dshowhid')));
+  const ids = new Set(vis.map(o => o.dataset.id));
+  return {all: all.length, project: inP, shown: vis.length, unique: ids.size, folders: document.querySelectorAll('#tree .folder:not(.dempty)').length, hidden: D.hid.size, layer: D.layer};
+}
+function paintBar(){
+  const c = counts(), q = (state.q || '').trim();
+  const t = window.PICKER && PICKER.isOpen ? `${c.all} objects in the layer` : q ? `${c.unique} of ${c.project} match “${q}”` : `${c.project} objects · ${c.folders} folders`;
+  const dn = $('#dn'); if (dn) dn.textContent = t;
+  const dc = $('#dcount'); if (dc) dc.textContent = String(c.project);
+  bar.querySelectorAll('[data-dfold]').forEach(b => b.hidden = !!(window.PICKER && PICKER.isOpen));
+  const pin = bar.querySelector('[data-dtuck]'), popped = body.classList.contains('dpop');
+  if (pin){ pin.innerHTML = popped ? '<span aria-hidden="true">📌</span>' : '<span aria-hidden="true">⇤</span>'; pin.title = popped ? 'Dock the Data panel beside the page' : 'Hide the Data panel: tuck it into a rail (Ctrl+B)'; pin.setAttribute('aria-label', popped ? 'Dock the Data panel' : 'Hide the Data panel'); }
+  const hn = bar.querySelector('.dhidn'), nh = [...D.hid].filter(id => FB[id]).length;
+  if (hn){ hn.hidden = !nh; hn.textContent = body.classList.contains('dshowhid') ? `Hide ${nh} again` : `${nh} hidden`; hn.title = body.classList.contains('dshowhid') ? 'Put the hidden fields away again' : 'Show the fields you hid (right-click a field to hide it)'; }
+}
+new MutationObserver(paintBar).observe(body, {attributes: true, attributeFilter: ['class']});
+// the hover card would sit on top of an open menu
+if (typeof showTip === 'function'){ const baseTip = showTip; showTip = function(){ if (!menu.el.hidden) return; return baseTip.apply(this, arguments); }; }
+const baseTree = renderTree;
+renderTree = function(){ const r = baseTree.apply(this, arguments); sift(); paintBar(); if (typeof paintLayers === 'function' && lsel) paintLayers(); return r; };
+// hidden fields and the layer switcher: mark the rows, then fold away folders left with nothing to show
+function sift(){
+  const tb = $('#tree'); if (!tb || (window.PICKER && PICKER.isOpen)) return;
+  const showH = body.classList.contains('dshowhid');
+  tb.querySelectorAll('.obj[data-id]').forEach(o => { const id = o.dataset.id; o.dataset.layer = typeof layersOf === 'function' ? layersOf(id).join('+') : ''; o.classList.toggle('dhid', D.hid.has(id)); o.classList.toggle('dlay', !inLayer(id)); if (D.hid.has(id)) o.title = 'Hidden: right-click > Unhide'; });
+  [...tb.querySelectorAll('.folder')].reverse().forEach(fd => { const any = [...fd.querySelectorAll('.obj[data-id]')].some(o => !o.classList.contains('dlay') && (showH || !o.classList.contains('dhid'))); fd.classList.toggle('dempty', !any); });
+}
+
+// ------------------------------------------------------------ drop zones on top: sticky while they leave the chart room
+function stick(){
+  const sh = document.querySelector('#buildpane>.shelves'), pane = document.querySelector('.pane.center');
+  if (!sh || !pane) return;
+  const ok = body.classList.contains('snap') && sh.offsetHeight > 0 && sh.offsetHeight <= pane.clientHeight * .45;
+  sh.classList.toggle('dstick', ok);
+  // anything scrolled into view (focus, a search hit, a drag) lands below the stuck zones, not under them
+  pane.style.scrollPaddingTop = ok ? (sh.offsetHeight + 8) + 'px' : '';
+}
+// the chart fills the rest of the window, as in Tableau and Power BI: its box ends at the window's bottom edge, and the
+// chart is drawn at the height that fits (two tries at most: draw, measure, redraw scaled)
+const FIT = {scale: 1, busy: false};
+function fitBox(){
+  const vb = $('#vizbox'), pane = document.querySelector('.pane.center');
+  if (!vb || !pane || state.tab !== 'build' || !vb.classList.contains('on') || body.classList.contains('dfull') && false){ vb && vb.classList.remove('dfit'); if (vb) vb.style.height = ''; return null; }
+  const pr = pane.getBoundingClientRect(), top = vb.getBoundingClientRect().top - pr.top + pane.scrollTop;
+  const avail = Math.max(280, Math.floor(pane.clientHeight - top - 12));
+  vb.classList.add('dfit'); vb.style.height = avail + 'px';
+  return avail;
+}
+function fit(){
+  if (FIT.busy) return; const avail = fitBox(); if (!avail) return;
+  const vb = $('#vizbox'), need = vb.scrollHeight;
+  let next = FIT.scale;
+  if (need > avail + 2) next = FIT.scale * Math.max(.35, (avail - 8) / need);
+  else if (need < avail - 60 && FIT.scale < 1.6) next = Math.min(1.6, FIT.scale * (avail - 8) / need);
+  if (Math.abs(next - FIT.scale) < .03) return;
+  FIT.scale = next; FIT.busy = true;
+  try { renderViz.apply(null, FIT.args); } catch (e) {} finally { FIT.busy = false; }
+  if ($('#vizbox').scrollHeight > avail + 2){ FIT.scale *= Math.max(.35, (avail - 8) / $('#vizbox').scrollHeight); FIT.busy = true; try { renderViz.apply(null, FIT.args); } catch (e) {} finally { FIT.busy = false; } }
+}
+const baseViz = renderViz;
+renderViz = function(){ FIT.args = [...arguments]; const r = baseViz.apply(this, arguments); try { paintFull(); } catch (e) {} return r; };
+const chartH = h => Math.max(150, Math.round(h * FIT.scale));
+const baseBuild = typeof renderBuild === 'function' ? renderBuild : null;
+if (baseBuild) renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paintVfil(); } catch (e) {} if (!FIT.busy){ stick(); fit(); } return r; };
+if (window.DViz && DViz.wire){ const bw = DViz.wire; DViz.wire = function(el, res){ if (el) el.__res = res; return bw.apply(this, arguments); }; }
+let rz = 0; addEventListener('resize', () => { stick(); cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (state.tab === 'build') renderBuild(); }); });
+
+// ------------------------------------------------------------ right-click menus
+const menu = {el: document.createElement('div'), target: null, items: []};
+menu.el.className = 'ctxmenu'; menu.el.id = 'ctxmenu'; menu.el.setAttribute('role', 'menu'); menu.el.hidden = true;
+document.body.appendChild(menu.el);
+const shelfOf = id => ['vals', 'rows', 'filters'].find(s => (state[s] || []).includes(id));
+const SHELF = {vals: 'Show', rows: 'by', filters: 'only'};
+const nameOf = id => { const f = FB[id]; return f ? (f.caption || f.name) : id; };
+const targetShelf = f => f.role === 'measure' ? 'vals' : f.role === 'filter' ? 'filters' : 'rows';
+function copy(t){ const done = () => toast(`Copied “${t}”`); try { navigator.clipboard.writeText(t).then(done, () => toast(t)); } catch (e) { toast(t); } }
+function removeFrom(id){ const s = shelfOf(id); if (!s) return; state[s] = state[s].filter(x => x !== id); renderAll(); toast(`${nameOf(id)} taken off ${SHELF[s]}`); }
+function move(id, d){ const s = shelfOf(id); if (!s) return; const a = state[s], i = a.indexOf(id), j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; renderAll(); toast(`${nameOf(id)} moved ${d < 0 ? 'earlier' : 'later'} on ${SHELF[s]}`); }
+function page(id){ state.sel = id; renderWiki(); if (!state.drawer) openDrawer(true); }
+function onMap(id){
+  const f = FB[id]; switchTab('map'); if (state.map !== 'graph'){ const b = document.querySelector('#mapmode button[data-m="graph"]'); b && b.click(); }
+  const g = f && document.querySelector(`#gsvg .gnode[data-ent="${f.entity}"]`); if (g){ g.dispatchEvent(new MouseEvent('mouseenter')); g.scrollIntoView({block: 'nearest', inline: 'center'}); }
+}
+function fieldItems(id){
+  const f = FB[id]; if (!f) return null;
+  const on = shelfOf(id), to = targetShelf(f), it = [];
+  if (on) it.push({ic: '×', t: `Take off ${SHELF[on]}`, run: () => removeFrom(id)});
+  else it.push({ic: '+', t: `Add to ${SHELF[to]}`, kb: 'Enter', run: () => { addToCanvas(id); if (state.tab !== 'build') switchTab('build'); toast(`${nameOf(id)} added to ${SHELF[to]}`); play('snap'); }});
+  if (on && (state[on] || []).length > 1){ it.push({ic: '↑', t: 'Move earlier', off: state[on].indexOf(id) === 0, run: () => move(id, -1)}); it.push({ic: '↓', t: 'Move later', off: state[on].indexOf(id) === state[on].length - 1, run: () => move(id, 1)}); }
+  if (on) it.push(...pieceItems(id, on, f));
+  it.push('-');
+  it.push({ic: '▤', t: 'Open its field page', run: () => page(id)});
+  if (!on){ it.push({ic: '✎', t: 'Rename…', kb: 'F2', run: () => rename(id)});
+    it.push(D.hid.has(id) ? {ic: '◉', t: 'Unhide', run: () => hide(id, false)} : {ic: '◌', t: 'Hide', why: 'Takes it out of the list; the bar at the top shows how many are hidden', run: () => hide(id, true)}); }
+  it.push({ic: 'ƒ', t: 'New calculation from it…', run: () => newCalc(id)});
+  if (MEAS[id]) it.push({ic: '#', t: 'Number format', sub: () => fmtMenu(id)});
+  it.push({ic: '⌗', t: 'Show it on the model map', run: () => onMap(id)});
+  if (f.formula) it.push({ic: 'ƒ', t: 'Open its formula in formula studio', run: () => { $('#fname').value = f.name + ' (copy)'; $('#fmean').value = f.meaning; $('#expr').value = f.formula; switchTab('studio'); }});
+  it.push({ic: '⧉', t: 'Copy its name', run: () => copy(f.caption || f.name)});
+  if (window.PICKER){
+    it.push('-');
+    const inS = PICKER.inSet(id);
+    it.push(inS ? {ic: '−', t: 'Take out of this project', off: !!on, why: on ? 'It is on the shelves: take it off first' : '', run: () => PICKER.toggle(id, false)} : {ic: '+', t: 'Keep it in this project', run: () => PICKER.toggle(id, true)});
+  }
+  return {head: `<b>${esc(f.caption || f.name)}</b> · ${esc(f.role)}`, items: it};
+}
+const MENUS = [
+  // a piece on the shelves
+  {sel: '#buildpane .shelves .chip[data-id]', of: el => fieldItems(el.dataset.id)},
+  // a field in the Data panel (also while the picker is open)
+  {sel: '#tree .obj[data-id], #tree .pkrow[data-id]', of: el => fieldItems(el.dataset.id)},
+  // a chart piece on the as shelf, or a chart chip under the shelves
+  {sel: '#sh-viz .vpiece, #vizbar [data-v]', of: el => ({head: `<b>${esc(el.textContent.trim().replace(/\s+/g, ' ').replace(/\s*(T|PBI)(\s|$)/g, ' ').trim())}</b> · chart`, items: [
+    {ic: '▦', t: el.classList.contains('on') ? 'This chart is in use' : 'Draw the view as this chart', off: el.classList.contains('on') || el.disabled, run: () => el.click()},
+    {ic: '?', t: 'Why it fits or not', run: () => toast(el.title || el.getAttribute('aria-label') || 'Every chart says on hover what it needs')}]})},
+  // a value filter on the only shelf
+  {sel: '#sh-filters .chip.dvf', of: el => { const v = (state.vfil || [])[+el.dataset.vf]; if (!v) return null; return {head: `<b>${esc(nameOf(v.d))}</b> · ${v.keep ? 'keep only' : 'exclude'}`, items: [
+    {ic: '⇄', t: v.keep ? 'Turn it into Exclude' : 'Turn it into Keep only', run: () => { v.keep = !v.keep; renderAll(); }},
+    {ic: '☰', t: 'Choose values…', sub: () => valuesMenu(v.d)},
+    '-', {ic: '×', t: 'Remove this filter', run: () => { state.vfil.splice(+el.dataset.vf, 1); renderAll(); toast('Filter removed'); }}]}; }},
+  // the chart, or one mark in it
+  {sel: '#vizbox', of: (el, t) => chartItems(t)},
+  // a dashboard tile
+  {sel: '#tiles .tile[data-ti]', of: el => { const i = el.dataset.ti, b = s => el.querySelector(s), title = (b('h5') || {}).textContent || 'Tile';
+    return {head: `<b>${esc(title)}</b> · tile`, items: [
+      ...(b(`[data-treplay="${i}"]`) ? [{ic: '▶', t: 'Replay how it was built', run: () => b(`[data-treplay="${i}"]`).click()}] : []),
+      {ic: '✎', t: 'Edit on the Build tab', run: () => b(`[data-tedit="${i}"]`).click()},
+      {ic: '⛁', t: 'Routing receipt', run: () => b(`[data-rt="${i}"]`).click()},
+      '-',
+      {ic: '×', t: 'Remove from the dashboard', run: () => b(`[data-tdel="${i}"]`).click()}]}; }},
+  // a model-map box
+  {sel: '#gsvg .gnode[data-ent]', of: el => { const e = el.dataset.ent, E = (typeof ENT !== 'undefined' && ENT[e]) || {}, fs = FIELDS.filter(f => f.entity === e);
+    return {head: `<b>${esc(E.name || e)}</b> · ${esc(E.layer || 'table')}`, items: [
+      {ic: '◎', t: 'Light up its neighbours', run: () => el.dispatchEvent(new MouseEvent('mouseenter'))},
+      {ic: '▤', t: fs.length ? `Open a field page (${fs.length} field${fs.length > 1 ? 's' : ''} live here)` : 'No field lives here', off: !fs.length, run: () => page(fs[0].id)},
+      ...(fs.length ? [{ic: '+', t: `Add ${esc(fs[0].caption || fs[0].name)} to Build`, run: () => { addToCanvas(fs[0].id); switchTab('build'); }}] : []),
+      {ic: '◐', t: $('#onlyused').checked ? 'Stop highlighting what my canvas uses' : 'Highlight what my canvas uses', run: () => { const c = $('#onlyused'); c.checked = !c.checked; c.onchange && c.onchange(); }}]}; }},
+];
+function openMenu(target, x, y){
+  const m = MENUS.find(m => target.closest(m.sel)); if (!m) return false;
+  const el = target.closest(m.sel), spec = m.of(el, target); if (!spec) return false;
+  if (typeof TIP !== 'undefined'){ clearTimeout(TIP.t); TIP.over = false; } { const tp = $('#tip'); tp && tp.classList.remove('on'); }
+  menu.target = el; menu.x = x; menu.y = y; menu.stack = [];
+  return paintMenu(spec, x, y);
+}
+// a submenu replaces the menu's items where it stands ("← Back" returns), one level, as Tableau's own submenus do
+function paintMenu(spec, x, y){
+  const el = menu.target; menu.spec = spec;
+  menu.items = spec.items.filter(i => i !== '-');
+  menu.el.setAttribute('aria-label', el.textContent.trim().slice(0, 60) + ' menu');
+  menu.el.innerHTML = `<div class="ch" aria-hidden="true">${spec.head}</div>` + spec.items.map(i => i === '-' ? '<div class="sep" role="separator"></div>' :
+    `<button type="button" role="${i.tick != null ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-mi="${menu.items.indexOf(i)}"${i.tick != null ? ` aria-checked="${!!i.tick}"` : ''}${i.off ? ' aria-disabled="true"' : ''}${i.why ? ` title="${esc(i.why)}"` : ''}><span class="ic" aria-hidden="true">${i.tick != null ? (i.tick ? '☑' : '☐') : (i.ic || '')}</span>${esc(i.t)}${i.kb ? `<span class="kb">${i.kb}</span>` : i.sub ? '<span class="kb">▸</span>' : ''}</button>`).join('');
+  menu.el.hidden = false;
+  const r = menu.el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+  menu.el.style.left = Math.max(4, Math.min(x, vw - r.width - 4)) + 'px';
+  menu.el.style.top = Math.max(4, Math.min(y, vh - r.height - 4)) + 'px';
+  const first = menu.el.querySelector('[role^=menuitem]:not([aria-disabled="true"])'); first && first.focus();
+  D.last = spec.head.replace(/<[^>]+>/g, ''); play('open');
+  return true;
+}
+function closeMenu(back){ if (menu.el.hidden) return; menu.el.hidden = true; const t = menu.target; menu.target = null; if (back && t && document.contains(t) && t.focus) t.focus(); }
+document.addEventListener('contextmenu', e => {
+  if (e.target.closest('input, textarea, select, .ctxmenu')) return;
+  const kb = e.button !== 2;   // the menu key or Shift+F10 (a mouse's right button is button 2)
+  let x = e.clientX, y = e.clientY;
+  if (kb){ const r = e.target.getBoundingClientRect(); x = r.left + Math.min(24, r.width / 2); y = r.bottom + 2; }
+  if (openMenu(e.target, x, y)) e.preventDefault();
+});
+menu.el.addEventListener('click', e => {
+  const b = e.target.closest('[data-mi]'); if (!b) return;
+  const it = menu.items[+b.dataset.mi]; if (!it || it.off){ if (it && it.why) toast(it.why); return; }
+  if (it.tick != null){ it.tick = !it.tick; it.toggle && it.toggle(it.tick); b.setAttribute('aria-checked', String(it.tick)); b.querySelector('.ic').textContent = it.tick ? '☑' : '☐'; return; }
+  if (it.sub){ const sp = it.sub(); menu.stack.push(menu.spec); sp.items = [{ic: '←', t: 'Back', run: () => paintMenu(menu.stack.pop(), menu.x, menu.y), keep: true}, '-', ...sp.items]; return paintMenu(sp, menu.x, menu.y); }
+  if (it.keep) return it.run();
+  closeMenu(false); it.run();
+});
+menu.el.addEventListener('keydown', e => {
+  const L = [...menu.el.querySelectorAll('[role^=menuitem]')], i = L.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const n = L.length; L[(i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n].focus(); }
+  else if (e.key === 'Home'){ e.preventDefault(); L[0].focus(); } else if (e.key === 'End'){ e.preventDefault(); L[L.length - 1].focus(); }
+  else if ((e.key === 'ArrowLeft' || e.key === 'Backspace') && menu.stack.length){ e.preventDefault(); paintMenu(menu.stack.pop(), menu.x, menu.y); }
+  else if (e.key === 'ArrowRight' && menu.items[+document.activeElement.dataset.mi] && menu.items[+document.activeElement.dataset.mi].sub){ e.preventDefault(); document.activeElement.click(); }
+  else if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+  else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); document.activeElement.click(); }
+});
+document.addEventListener('pointerdown', e => { if (!menu.el.hidden && !menu.el.contains(e.target)) closeMenu(false); }, true);
+addEventListener('resize', () => closeMenu(false));
+document.addEventListener('scroll', () => closeMenu(false), true);
+
+// ------------------------------------------------------------ what Tableau and Power BI put on a right-click, and more
+const sortable = () => { try { return SORT_VIEWS(window.__lastQ || runQuery(), state.viz); } catch (e) { return false; } };
+const setVz = o => { state.vz = Object.assign({}, state.vz, o); renderBuild(); };
+function sortItems(){
+  const cur = (state.vz || {}).sort || '', ok = sortable(), why = ok ? '' : 'This chart keeps its natural order (time runs left to right; only bars and treemaps sort)';
+  return [['desc', 'Sort largest first', '↓'], ['asc', 'Sort smallest first', '↑'], ['', 'Natural order', '↕']].map(([v, t, ic]) => ({ic, t: t + (cur === v && ok ? ' ✓' : ''), off: !ok || cur === v, why, run: () => { setVz({sort: v}); toast(t); }}));
+}
+// a piece on a drop zone: filter, sort, quick calculation, format, remove (remove and move come first, above)
+function pieceItems(id, on, f){
+  const it = [];
+  if (DIM[id]) it.push({ic: '☰', t: 'Filter: choose values…', sub: () => valuesMenu(id)});
+  if (on !== 'filters') it.push({ic: '⇅', t: 'Sort', sub: () => ({head: `<b>${esc(nameOf(id))}</b> · sort`, items: sortItems()})});
+  if (MEAS[id] && on === 'vals'){ const tool = typeof toolOf === 'function' ? toolOf(state.vz) : null, ok = typeof CALC_VIEWS === 'function' ? CALC_VIEWS(state.viz) : true;
+    it.push({ic: '∑', t: 'Quick calculation', off: !ok, why: ok ? '' : 'This chart takes no quick calculation', sub: () => calcMenu(id, tool)}); }
+  return it;
+}
+function calcMenu(id, tool){
+  const L = [['', 'None'], ['pct_total', '% of total'], ['running', 'Running total'], ['pop', 'Change vs previous'], ['pop_pct', '% change vs previous'], ['sply', 'Change vs same period last year'], ['ytd', 'Year to date'], ['rolling3', 'Rolling 3 months'], ['rolling12', 'Rolling 12 months'], ['rank', 'Rank']]
+    .filter(([v]) => !v || !window.DViz || !tool || DViz.allowed('calc', v, tool));
+  const cur = (state.vz || {}).calc || '';
+  return {head: `<b>${esc(nameOf(id))}</b> · quick calculation`, items: L.map(([v, t]) => ({ic: cur === v ? '✓' : '', t, off: cur === v, run: () => { setVz({calc: v}); toast(v ? `Quick calculation: ${t}` : 'Quick calculation off'); }}))};
+}
+// the default number format of a measure (Tableau: Default Properties > Number Format), saved in this browser
+const FMTS = {usd: ['usd', '$1,234 (whole dollars)'], usd2: ['usd2', '$1,234.56 (with cents)'], int: ['int', '1,234 (whole number)'], dec1: ['dec1', '1,234.5 (one decimal)']};
+const KF = 'derpy-dock-fmt';
+function fmtMenu(id){
+  const m = MEAS[id], money = /^usd/.test(m.fmt0 || m.fmt), opts = money ? ['usd', 'usd2'] : ['int', 'dec1'];
+  return {head: `<b>${esc(nameOf(id))}</b> · number format`, items: opts.map(k => ({ic: m.fmt === k ? '✓' : '', t: FMTS[k][1], off: m.fmt === k, run: () => setFmt(id, k)}))};
+}
+function setFmt(id, k, quiet){
+  const m = MEAS[id]; if (!m) return; if (!m.fmt0) m.fmt0 = m.fmt; m.fmt = k;
+  let o = {}; try { o = JSON.parse(store.get(KF) || '{}') || {}; } catch (e) {} if (k === m.fmt0) delete o[id]; else o[id] = k; store.set(KF, JSON.stringify(o));
+  if (!quiet){ renderAll(); toast(`${nameOf(id)}: ${FMTS[k][1]}`); }
+}
+// values of a dimension, from the store's own rows (the first fact that carries it), for Filter and Keep only
+function valuesOf(d){
+  const D = DIM[d]; if (!D) return [];
+  const fact = Object.keys(D).find(k => Array.isArray(D[k]) && typeof D[k][1] === 'function'); if (!fact) return [];
+  const s = new Set(); for (const r of factRows(fact)){ const v = D[fact][1](r); if (v != null && v !== '') s.add(String(v)); if (s.size > 400) break; }
+  return [...s].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+}
+function valuesMenu(d){
+  const V = valuesOf(d), cur = (state.vfil || []).find(v => v.d === d), pick = new Set(cur ? cur.vals : []);
+  const vals = V.slice(0, 60), more = V.length - vals.length;
+  const apply = keep => { state.vfil = (state.vfil || []).filter(v => v.d !== d); if (pick.size) state.vfil.push({d, vals: V.filter(v => pick.has(v)), keep}); renderAll();
+    toast(pick.size ? `${keep ? 'Keeping only' : 'Excluding'} ${pick.size} value${pick.size > 1 ? 's' : ''} of ${nameOf(d)}` : `No filter on ${nameOf(d)}`); };
+  return {head: `<b>${esc(nameOf(d))}</b> · ${V.length} values${more > 0 ? ` (first ${vals.length})` : ''}`, items: [
+    ...vals.map(v => ({t: v, tick: pick.has(v), toggle: on => on ? pick.add(v) : pick.delete(v)})), '-',
+    {ic: '✓', t: 'Keep only the ticked values', run: () => apply(true)},
+    {ic: '⊘', t: 'Exclude the ticked values', run: () => apply(false)},
+    ...(cur ? [{ic: '×', t: 'Remove the filter', run: () => { pick.clear(); apply(true); }}] : [])]};
+}
+// the chart: on a mark, keep only / exclude / the rows behind it; anywhere, sort, drill, table, pin, download, full screen
+function markOf(t){
+  const m = t && t.closest && t.closest('#vizbox [data-dv]'), host = m && m.closest('.vchart'); if (!m || !host || !host.__res) return null;
+  const mk = (host.__res.marks || [])[+m.dataset.dv]; if (!mk || mk.k == null) return null;
+  let kv = null; try { const k = String(mk.k).includes('§') ? String(mk.k).split('§')[1] : mk.k; kv = JSON.parse(k); } catch (e) { kv = null; }
+  const dims = (window.__lastQ && window.__lastQ.dims) || state.rows.filter(d => DIM[d]);
+  const pairs = Array.isArray(kv) ? dims.map((d, i) => [d, kv[i]]).filter(([d, v]) => v != null && DIM[d]) : [];
+  return {mk, pairs, label: pairs.map(([, v]) => v).join(' · ') || (mk.lines && mk.lines[0]) || 'this mark'};
+}
+function keepOnly(pairs, keep){
+  state.vfil = (state.vfil || []).filter(v => !pairs.some(([d]) => d === v.d));
+  pairs.forEach(([d, v]) => state.vfil.push({d, vals: [String(v)], keep}));
+  renderAll(); toast(`${keep ? 'Keeping only' : 'Excluding'} ${pairs.map(([d, v]) => `${nameOf(d)} = ${v}`).join(' and ')}`); play('snap');
+}
+function chartItems(t){
+  const it = [], mk = markOf(t), Q = window.__lastQ || {};
+  if (mk && mk.pairs.length){
+    it.push({ic: '✓', t: `Keep only ${mk.label}`, run: () => keepOnly(mk.pairs, true)});
+    mk.pairs.forEach(p => it.push({ic: '⊘', t: `Exclude ${nameOf(p[0])} = ${p[1]}`, run: () => keepOnly([p], false)}));
+    it.push({ic: '▤', t: 'View the rows behind it', run: () => vizDrill(mk.mk.k, mk.mk.m)});
+    it.push('-');
+  } else if (mk){ it.push({ic: '▤', t: 'View the rows behind it', run: () => vizDrill(mk.mk.k, mk.mk.m)}, '-'); }
+  // drill down / up the declared hierarchies (rolls_up_to rows)
+  state.rows.forEach(d => {
+    const kids = (typeof childrenOf === 'function' ? childrenOf(d) : []).filter(c => !state.rows.includes(c) && FB[c]);
+    if (kids.length) it.push({ic: '⤓', t: `Drill down to ${nameOf(kids[0])}`, run: () => { state.rows.splice(state.rows.indexOf(d) + 1, 0, kids[0]); renderAll(); toast(`Drilled down: ${nameOf(d)} › ${nameOf(kids[0])}`); }});
+    const up = typeof parentOf === 'function' ? parentOf(d) : null;
+    if (up && FB[up] && !state.rows.includes(up)) it.push({ic: '⤒', t: `Drill up to ${nameOf(up)}`, run: () => { state.rows[state.rows.indexOf(d)] = up; renderAll(); toast(`Drilled up to ${nameOf(up)}`); }});
+  });
+  it.push({ic: '⇅', t: 'Sort', sub: () => ({head: '<b>Sort</b> · the chart', items: sortItems()})});
+  if ((state.vfil || []).length) it.push({ic: '×', t: `Clear ${state.vfil.length} keep / exclude filter${state.vfil.length > 1 ? 's' : ''}`, run: () => { state.vfil = []; renderAll(); toast('Keep / exclude filters cleared'); }});
+  it.push('-');
+  const tb = $('#vizbox [data-vztable]'); if (tb) it.push({ic: '▦', t: state.vzTable ? 'Back to the chart' : 'Show it as a table', run: () => tb.click()});
+  const sw = state.rows.length === 2; if (sw) it.push({ic: '⇄', t: 'Swap the two dimensions', run: () => { state.rows.reverse(); renderAll(); toast('Swapped'); }});
+  if ($('#pin')) it.push({ic: '📌', t: 'Pin to the dashboard', run: () => $('#pin').click()});
+  const ex = $('#vizbox details.vexp'); if (ex) it.push({ic: '⤓', t: 'Download…', run: () => { ex.open = true; const s0 = ex.querySelector('summary'); s0 && s0.focus(); }});
+  it.push({ic: '⤢', t: body.classList.contains('dfull') ? 'Leave full screen' : 'Full screen', kb: body.classList.contains('dfull') ? 'Esc' : '', run: () => full(!body.classList.contains('dfull'))});
+  const head = mk ? `<b>${esc(mk.label)}</b> · mark` : `<b>${esc(typeof chartTitle === 'function' ? chartTitle() : 'Chart')}</b>`;
+  return {head, items: it};
+}
+// full screen: the chart alone; Esc or the button brings everything back
+function full(on){
+  body.classList.toggle('dfull', on); FIT.scale = 1;
+  requestAnimationFrame(() => { try { renderBuild(); } catch (e) {} const b = $('#vizbox [data-dfull]'); b && b.focus(); });
+  toast(on ? 'Full screen: Esc brings everything back' : 'Back to Build');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('dfull') && menu.el.hidden && !$('#cmdk.on')){ e.preventDefault(); full(false); } });
+// rename a field where it sits (F2 or the menu); the new name is saved in this browser; an empty name restores it
+function rename(id){
+  const o = document.querySelector(`#tree .obj[data-id="${CSS.escape(id)}"]`), f = FB[id]; if (!f) return;
+  if (!o){ const n = prompt('Rename ' + (f.caption || f.name), f.caption || f.name); if (n != null) setName(id, n); return; }
+  const nm = o.querySelector('.nm'); if (!nm) return;
+  const inp = document.createElement('input'); inp.className = 'dren'; inp.value = f.caption || f.name; inp.setAttribute('aria-label', 'New name for ' + f.name);
+  nm.replaceWith(inp); o.draggable = false; inp.focus(); inp.select();
+  let done = false;
+  const end = ok => { if (done) return; done = true; if (ok) setName(id, inp.value); else renderTree(); const o2 = document.querySelector(`#tree .obj[data-id="${CSS.escape(id)}"]`); o2 && o2.focus(); };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter'){ e.preventDefault(); end(true); } if (e.key === 'Escape'){ e.preventDefault(); end(false); } });
+  inp.addEventListener('blur', () => end(true));
+  inp.addEventListener('pointerdown', e => e.stopPropagation()); inp.addEventListener('click', e => e.stopPropagation());
+}
+function setName(id, n, quiet){
+  const f = FB[id]; if (!f) return; n = String(n || '').trim();
+  if (!('cap0' in f)) f.cap0 = f.caption;
+  if (!n || n === (f.cap0 || f.name)){ f.caption = f.cap0; delete D.names[id]; } else { f.caption = n; D.names[id] = n; }
+  store.set(KN, JSON.stringify(D.names));
+  if (!quiet){ renderAll(); toast(D.names[id] ? `Renamed to “${n}” (in this browser; the field page keeps its real name)` : `${f.name}: name restored`); }
+}
+function hide(id, on){
+  if (on) D.hid.add(id); else D.hid.delete(id);
+  store.set(KH, JSON.stringify([...D.hid])); renderTree();
+  toast(on ? `${nameOf(id)} hidden: “${D.hid.size} hidden” at the top of the panel brings it back` : `${nameOf(id)} is back in the list`);
+}
+// a new calculation that starts from this field, in formula studio
+function newCalc(id){
+  const f = FB[id]; if (!f) return; const ref = `[${f.name}]`;
+  $('#fname').value = `New calculation from ${f.caption || f.name}`;
+  $('#fmean').value = `Starts from ${f.name}: say what it means.`;
+  $('#expr').value = MEAS[id] ? `SUM(${ref})` : f.role === 'filter' ? `IF(${ref}, 1, 0)` : `COUNT_DISTINCT(${ref})`;
+  switchTab('studio'); const ex = $('#expr'); if (ex){ ex.focus(); ex.setSelectionRange(ex.value.length, ex.value.length); }
+  toast('Formula studio: a new calculation from ' + (f.caption || f.name));
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'F2') return; const o = e.target.closest && e.target.closest('#tree .obj[data-id]'); if (!o) return;
+  e.preventDefault(); rename(o.dataset.id);
+});
+// value filters show on the only shelf as pills you can right-click or take off, like Tableau's filter pills
+function paintVfil(){
+  const sh = $('#sh-filters'); if (!sh) return;
+  sh.querySelectorAll('.chip.dvf').forEach(c => c.remove());
+  (state.vfil || []).forEach((v, i) => {
+    if (!FB[v.d]) return;
+    const c = document.createElement('span'); c.className = 'chip dvf'; c.dataset.vf = i; c.tabIndex = 0;
+    c.title = `${v.keep ? 'Keep only' : 'Exclude'} ${v.vals.join(', ')} (right-click for more)`;
+    c.innerHTML = `<span class="role r-filter" style="width:16px;height:16px">${v.keep ? '✓' : '⊘'}</span>${esc(nameOf(v.d))}: ${esc(v.vals.length > 2 ? v.vals.length + ' values' : v.vals.join(', '))}<button type="button" class="x dvx" aria-label="Remove this filter">×</button>`;
+    const nx = sh.querySelector(':scope > .snapnext'); nx ? sh.insertBefore(c, nx) : sh.appendChild(c);
+  });
+}
+document.addEventListener('click', e => { const x = e.target.closest('#sh-filters .dvx'); if (!x) return; e.stopPropagation(); const c = x.closest('.chip.dvf'); state.vfil.splice(+c.dataset.vf, 1); renderAll(); toast('Filter removed'); }, true);
+// the full-screen button rides on the chart's own bar
+function paintFull(){
+  const vr = $('#vizbox .vctl .vright'); if (!vr || vr.querySelector('[data-dfull]')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip dfullbtn'; b.dataset.dfull = '1';
+  const on = body.classList.contains('dfull'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Leave full screen (Esc)' : 'The chart alone, full screen (Esc comes back)';
+  b.textContent = on ? '⤡ Exit full screen' : '⤢ Full screen'; b.onclick = () => full(!body.classList.contains('dfull'));
+  vr.appendChild(b);
+}
+// the layer switcher sits beside the search box: browse every layer, or one
+const srch = document.createElement('div'); srch.className = 'dsrch';
+{ const q = $('#q'); if (q){ q.before(srch); srch.append(q); } }
+const lsel = document.createElement('select'); lsel.id = 'dlayer'; lsel.setAttribute('aria-label', 'Which semantic layer to browse'); lsel.title = 'Which semantic layer to browse';
+srch.append(lsel);
+function paintLayers(){
+  if (typeof LAYERS === 'undefined') return;
+  const n = {}; FIELDS.forEach(f => { if (!inProject(f.id)) return; layersOf(f.id).forEach(k => n[k] = (n[k] || 0) + 1); });
+  const keys = Object.keys(LAYERS); if (D.layer && !LAYERS[D.layer]) D.layer = '';
+  lsel.innerHTML = `<option value="">All ${keys.length} layers</option>` + keys.map(k => `<option value="${k}"${D.layer === k ? ' selected' : ''}>${esc(LAYERS[k].name)} (${n[k] || 0})</option>`).join('') +
+    (window.XLAYERS ? (XLAYERS.loaded ? `<option value="-example">− Leave out the ${XLAYERS.count()} example fields (reloads)</option>` : '<option value="+example">＋ Example workspace: 3 more layers, 300+ designed fields</option>') : '');
+  lsel.value = D.layer;
+}
+lsel.addEventListener('change', () => {
+  if (lsel.value === '+example'){ lsel.value = D.layer; XLAYERS.setOn(true); paintLayers(); return; }
+  if (lsel.value === '-example'){ D.layer = ''; store.set(KL, ''); XLAYERS.setOn(false); return; }
+  D.layer = lsel.value; store.set(KL, D.layer); renderTree();
+  toast(D.layer ? `Browsing the ${LAYERS[D.layer].name}` : 'Browsing every layer');
+});
+
+// ------------------------------------------------------------ start
+{ const w = +store.get(KW); setW(w >= MINW && w <= MAXW ? w : W0, true); }
+if (store.get(KT) === '1') tuck(true, true);
+Object.keys(D.names).forEach(id => FB[id] && setName(id, D.names[id], true));
+try { const o = JSON.parse(store.get(KF) || '{}') || {}; Object.keys(o).forEach(id => MEAS[id] && FMTS[o[id]] && setFmt(id, o[id], true)); } catch (e) {}
+paintLayers(); paintBar(); stick();
+window.DOCK = {chartH, fit, setW, tuck, pop, foldAll, openMenu, closeMenu, stick, counts, MENUS, rename, setName, hide, full, keepOnly, setFmt, valuesOf, newCalc,
+  get hidden(){ return [...D.hid]; }, get layer(){ return D.layer; }, get full(){ return body.classList.contains('dfull'); }, get w(){ return D.w; }, get tucked(){ return body.classList.contains('dtuck'); }, get popped(){ return body.classList.contains('dpop'); },
+  get menuOpen(){ return !menu.el.hidden; }, get last(){ return D.last; }, MINW, MAXW, KW, KT};
+})();

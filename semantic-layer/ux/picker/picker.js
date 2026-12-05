@@ -141,11 +141,13 @@ const headline = () => { const c = counts(); return `${c.n} of ${c.of} fields in
 function paintHead(){
   const h = $('#pickhead'); if (!h) return;
   const c = counts(), pct = Math.round(100 * c.n / Math.max(1, c.of)), snd = soundOn();
+  // how many semantic layers the fields come from (the page's layersOf; the example workspace adds more)
+  const nL = typeof layersOf === 'function' ? new Set(FIELDS.flatMap(f => layersOf(f.id))).size : 0;
   const meter = `<span class="pkmeter" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
   const roles = `<span class="pkroles" title="Measures, dimensions and filters in the project"><span class="role r-measure">${ROLE_CH.measure}</span>${c.roles.measure} <span class="role r-dimension">${ROLE_CH.dimension}</span>${c.roles.dimension} <span class="role r-filter">${ROLE_CH.filter}</span>${c.roles.filter} · ${c.tables} of ${c.tablesOf} tables</span>`;
   if (!P.open){
     h.className = 'pickhead';
-    h.innerHTML = `<div class="pkline"><span class="pktitle">Project pieces: <b id="pkcount">${c.n} of ${c.of}</b></span><button class="pkbtn go" id="pkopen" aria-expanded="false" title="Search the whole semantic layer and tick the pieces this project uses">Choose pieces…</button></div>${meter}` +
+    h.innerHTML = `<div class="pkline"><span class="pktitle" title="Fields in this project, of every field in the semantic layers"><span class="pkl">Project pieces: </span><b id="pkcount">${c.n} of ${c.of}</b>${nL > 1 ? `<span class="pklyr"> · ${nL} layers</span>` : ''}</span>${meter}<button class="pkbtn go" id="pkopen" aria-expanded="false" title="Search the whole semantic layer and tick the pieces this project uses">Choose pieces…</button></div>` +
       `<div class="pksub">${roles}${P.set === null ? ' · <i>whole layer</i>' : ''}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last)}</div>`;
   } else {
     h.className = 'pickhead open';
@@ -342,7 +344,7 @@ async function rehearse(list, opts){
 }
 function release(){ if (!P.hold.size) return; P.hold.clear(); refresh(); }
 
-window.PICKER = {shows, inSet, inUse, open, close, toggle, setMany, all, starter, clear, commands, rehearse, release, counts, headline, setSound,
+window.PICKER = {shows, inSet, inUse, open, close, toggle, setMany, all, starter, clear, commands, rehearse, release, counts, headline, setSound, refresh,
   get chosen(){ return P.set === null ? null : [...P.set]; }, get isOpen(){ return P.open; }, get last(){ return P.last; }, get lastCaption(){ return P.lastCaption; },
   get held(){ return [...P.hold]; }, STARTER: STARTER.slice(), loaded: P0, KEY};
 renderTree();

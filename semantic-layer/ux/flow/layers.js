@@ -48,8 +48,18 @@ function trend(s){
   return {first: f, last: l, pct, ratio: f ? l / f : null, slope: den ? num / den : 0, steady: n > 1 ? Math.max(up, down) / (n - 1) : 1, up, down, dir};
 }
 // A badge in words and a glyph, so direction is never colour alone.
+// The year the cues compare against: the first year, or the last one when the first is in front.
+const refYear = (M, y) => y === M.years[0] ? M.years[M.years.length - 1] : M.years[0];
+// The biggest movers between the front year and the reference year, in words (the line over the chart), earlier → later.
+function movers(M, y, k){
+  const r = refYear(M, y), i = M.years.indexOf(y), j = M.years.indexOf(r);
+  const list = M.nodes.filter(n => n.col === 0 && n.id !== 'imports').map(n => { const lo = Math.min(i, j), hi = Math.max(i, j), a = M.nodeSeries[n.id][lo], b = M.nodeSeries[n.id][hi]; return {id: n.id, label: n.label, a, b, lr: a > .05 && b > .05 ? Math.log(b / a) : 0}; })
+    .filter(x => Math.abs(x.lr) > Math.log(1.03)).sort((p, q) => Math.abs(q.lr) - Math.abs(p.lr)).slice(0, k || 4);
+  const word = x => { const t = x.b / x.a; return t >= 2 ? t.toFixed(1) + '×' : (t >= 1 ? '+' : '−') + Math.round(Math.abs(t - 1) * 100) + '%'; };
+  return {ref: r, list, text: (y === M.years[0] ? `From ${y} to ${r}: ` : `Since ${r}: `) + list.map(x => `${x.label} ${word(x)}`).join(', ') + '.'};
+}
 function badge(t){
-  if (t.dir === 'flat') return {glyph: '≈', text: 'same', cls: 'flat'};
+  if (t.dir === 'flat') return {glyph: '≈', text: 'flat', cls: 'flat'};
   if (t.dir === 'up') return {glyph: '▲', text: t.ratio >= 2 ? t.ratio.toFixed(1) + '×' : '+' + Math.round(t.pct * 100) + '%', cls: 'up'};
   return {glyph: '▼', text: '−' + Math.round(-t.pct * 100) + '%', cls: 'down'};
 }
@@ -176,7 +186,8 @@ function fromRecipe(r){
 }
 
 // ------------------------------------------------------------------ drawing
-const DIV = {up: '#257de0', down: '#e0484a', flat: '#aab0b8'};
+// change has its own pair, teal for more and orange for less, used by no fuel, so a tint never reads as a category
+const DIV = {up: '#0e9f9a', down: '#ef6c00', flat: '#aab0b8'};
 function spark(s, x, y, w, h, at){
   const lo = Math.min(...s), hi = Math.max(...s), sx = i => x + i * w / (s.length - 1), sy = v => y + h - (hi > lo ? (v - lo) / (hi - lo) : .5) * h;
   return `<g class="lx-spark"><path d="${s.map((v, i) => (i ? 'L' : 'M') + sx(i).toFixed(1) + ',' + sy(v).toFixed(1)).join('')}"/><circle cx="${sx(at).toFixed(1)}" cy="${sy(s[at]).toFixed(1)}" r="2.4"/></g>`;
@@ -198,8 +209,10 @@ function stageSVG(M, Fr, y, m, cues, o){
     const g = [];
     M.years.forEach((yy, j) => {
       if (yy === y) return;
-      const L = layoutYear(M, Fr, yy), d = Math.abs(j - yi), op = Math.max(.1, .62 - d * .055), fut = j > yi;
-      L.links.forEach(l => g.push(`<path class="lx-ghost${fut ? ' fut' : ''}" d="${bandPath(l.p, l.hw)}" stroke="${col(l.a)}" stroke-opacity="${op.toFixed(2)}" data-year="${yy}"/>`));
+      // each other year is a faint fill (they pile up where years agree, so the spread of a band is the change) and an
+      // outline; the reference year (the first, or the last when the first is in front) gets a stronger outline
+      const L = layoutYear(M, Fr, yy), d = Math.abs(j - yi), op = Math.max(.2, .75 - d * .06), fut = j > yi, ref = yy === refYear(M, y);
+      L.links.forEach(l => g.push(`<path class="lx-ghost${fut ? ' fut' : ''}${ref ? ' ref' : ''}" d="${bandPath(l.p, l.hw)}" fill="${col(l.a)}" stroke="${col(l.a)}" stroke-opacity="${(ref ? .95 : op).toFixed(2)}" data-year="${yy}"/>`));
       Object.values(L.nodes).forEach(n => n.h && g.push(`<rect class="lx-ghost${fut ? ' fut' : ''}" x="${n.x}" y="${n.y.toFixed(1)}" width="${Fr.bw}" height="${n.h.toFixed(1)}" stroke="${col(n.id)}" stroke-opacity="${op.toFixed(2)}"/>`));
     });
     out.push(`<g class="lx-ghosts" aria-hidden="true">${g.join('')}</g>`);
@@ -220,8 +233,9 @@ function stageSVG(M, Fr, y, m, cues, o){
     if (cues.trend && val){
       // the badge and sparkline sit on the value line, beyond the value: left of it for sources, right of it otherwise
       const bd = badge(trend(M.nodeSeries[n.id])), vy = cy + 13, sw = 38, vw = 64;
-      const sx = left ? x - vw - sw - 4 : x + vw + 4, tx = left ? sx - 6 : sx + sw + 6;
-      lab.push(`<g class="lx-badge ${bd.cls}">${spark(M.nodeSeries[n.id], sx, vy - 9, sw, 10, yi)}<text x="${tx}" y="${vy.toFixed(1)}" text-anchor="${left ? 'end' : 'start'}"><tspan class="g" fill="${DIV[bd.cls]}">${bd.glyph}</tspan> ${esc(bd.text)}</text></g>`);
+      const sx = left ? x - vw - sw - 4 : x + vw + 4, tx = left ? sx - 6 : n.col === 1 ? x + vw + 8 : sx + sw + 6;
+      const mid = n.col === 1;   // the groups sit among the bands: a badge, no sparkline
+      lab.push(`<g class="lx-badge ${bd.cls}">${mid ? '' : spark(M.nodeSeries[n.id], sx, vy - 9, sw, 10, yi)}<text x="${tx}" y="${vy.toFixed(1)}" text-anchor="${left ? 'end' : 'start'}"><tspan class="g" fill="${DIV[bd.cls]}">${bd.glyph}</tspan> ${esc(bd.text)}</text></g>`);
     }
   });
   out.push(`<g class="lx-labels">${lab.join('')}</g>`);
@@ -244,10 +258,11 @@ function deckHTML(M, y, cues){
 }
 function legendHTML(M, y, m, cues){
   if (m !== 'layered') return `<p class="lx-legend">${m === 'sankey' ? `One year (${y}). Snap in <b>Year</b> to stack every year as a layer.` : m === 'empty' ? 'Snap in US energy to start.' : 'Snap in a weight and the links become bands.'}</p>`;
-  const parts = [`<span><b>${y}</b> in front: bands as wide as the energy they carry, one scale for every year</span>`];
-  if (cues.ghost) parts.push('<span><i class="sw ghost"></i>outlines = the other years (solid before, dotted after; fainter = farther)</span>');
-  if (cues.trend) parts.push(`<span><i class="sw" style="background:${DIV.up}"></i>▲ grew · <i class="sw" style="background:${DIV.down}"></i>▼ shrank, ${M.years[0]}–${M.years[M.years.length - 1]}; the dot marks ${y}</span>`);
-  if (cues.tint) parts.push(`<span>Deck: <i class="sw" style="background:${DIV.up}"></i>more than ${y} · <i class="sw" style="background:${DIV.down}"></i>less · <i class="sw" style="background:${DIV.flat}"></i>within 3%</span>`);
+  const fy = `<b class="lx-fy">${y}</b>`, r = refYear(M, y);
+  const parts = [`<span>${fy} in front: bands as wide as the energy they carry, one scale for every year (1 quad = 10¹⁵ Btu)</span>`];
+  if (cues.ghost) parts.push(`<span><i class="sw ghost"></i>shadows and outlines = the other years (dotted after the front year); <i class="sw ghost ref"></i><b class="lx-ry">${r}</b> outlined bold</span>`);
+  if (cues.trend) parts.push(`<span><b style="color:${DIV.up}">▲</b> grew · <b style="color:${DIV.down}">▼</b> shrank · ≈ flat (within 3%), ${M.years[0]} to ${M.years[M.years.length - 1]}; the sparkline's dot is the year in front</span>`);
+  if (cues.tint) parts.push(`<span>Deck: <i class="sw" style="background:${DIV.up}"></i>more than ${fy} · <i class="sw" style="background:${DIV.down}"></i>less · <i class="sw" style="background:${DIV.flat}"></i>within 3%</span>`);
   return `<p class="lx-legend">${parts.join('')}</p>`;
 }
 function mountMarkup(el, markup){
@@ -261,7 +276,7 @@ const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-mo
 function view(el, data, o){
   o = o || {};
   const M = model(data), C = {M, year: o.year || M.years[M.years.length - 1], board: o.board || {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], cues: ['c_ghost', 'c_trend', 'c_tint']}, playing: false, timer: 0, raf: 0};
-  const size = () => { const W = Math.max(640, Math.round(o.width || el.clientWidth || 960)); return {W, H: o.height || Math.round(Math.min(640, Math.max(500, W * .6)))}; };
+  const size = () => { const W = Math.max(640, Math.round(o.width || el.clientWidth || 960)); return {W, H: o.height || Math.round(Math.min(560, Math.max(460, W * .5)))}; };
   function render(){
     // a redraw replaces the markup: keep keyboard focus where it was (the wrap, or the card in front)
     const doc = el.ownerDocument, act = doc && doc.activeElement, had = act && el.contains(act), onCard = had && act.closest('.lx-card'), onBtn = had && act.dataset && act.dataset.lx;
@@ -269,7 +284,7 @@ function view(el, data, o){
     C.Fr = frame(M, W, H, {X: [Math.round(W * (cues.trend ? .27 : .2)), Math.round(W * .55), Math.round(W * (cues.trend ? .79 : .8))]});
     if (m !== 'layered') C.year = M.years[M.years.length - 1];
     const head = `<div class="lx-top"><div class="lx-title"><b>US primary energy</b> <span>by source, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
-      (m === 'layered' ? `<div class="lx-ctl"><button type="button" data-lx="prev" aria-label="Earlier year">◀</button><button type="button" data-lx="play" aria-pressed="${C.playing}">${C.playing ? '❚❚ Pause' : '▶ Play the years'}</button><button type="button" data-lx="next" aria-label="Later year">▶</button></div>` : '') + '</div>';
+      (m === 'layered' ? `<p class="lx-say" aria-hidden="true">${esc(movers(M, C.year).text)}</p>` : '') + (m === 'layered' ? `<div class="lx-ctl"><button type="button" data-lx="prev" aria-label="Earlier year">◀</button><button type="button" data-lx="play" aria-pressed="${C.playing}">${C.playing ? '❚❚ Pause' : '▶ Play the years'}</button><button type="button" data-lx="next" aria-label="Later year">▶</button></div>` : '') + '</div>';
     mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)} Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
@@ -284,19 +299,27 @@ function view(el, data, o){
     const grew = moved.filter(x => x.d > 0).map(x => x.key), shrank = moved.filter(x => x.d < 0).map(x => x.key);
     const big = moved.slice(0, 4), top = big[0] ? `${M.node(big[0].key.split('>')[0]).label} ${big[0].d > 0 ? '+' : '−'}${fq(Math.abs(big[0].d))}` : 'no change';
     say(`${y} in front. Biggest change from ${from}: ${top} quads.`);
+    labelsTo(y);
     const done = () => { cancelAnimationFrame(C.raf); C.raf = 0; render(); pulse(grew, shrank, big); if (o.onYear) o.onYear(y, why); };
     if (reduced() || !A){ done(); return C; }
-    const svg = el.querySelector('.lx-svg'), gh = svg && svg.querySelector('.lx-ghosts'); if (gh) gh.style.opacity = '0';
+    const svg = el.querySelector('.lx-svg');   // the ghosts stay up while the front layer glides: they are the cue
     const paths = {}; svg && svg.querySelectorAll('.lx-band').forEach(p => paths[p.dataset.key] = p);
     const bars = {}; svg && svg.querySelectorAll('.lx-node').forEach(r => bars[r.dataset.node] = r);
     const t0 = performance.now(), dur = 520;
     const step = now => { const u = Math.min(1, (now - t0) / dur), T = tween(A, B, u);
       T.links.forEach(l => paths[l.key] && paths[l.key].setAttribute('d', bandPath(l.p, l.hw)));
       Object.values(T.nodes).forEach(n => { const r = bars[n.id]; if (r){ r.setAttribute('y', n.y.toFixed(1)); r.setAttribute('height', Math.max(0, n.h).toFixed(1)); } });
-      const ym = svg && svg.querySelector('.lx-yearmark'); if (ym) ym.textContent = y;
       if (u < 1) C.raf = requestAnimationFrame(step); else done(); };
     cancelAnimationFrame(C.raf); C.raf = requestAnimationFrame(step);
     return C;
+  }
+  // every label that names the front year changes the moment the step starts, so the caption, the deck and the watermark agree
+  function labelsTo(y){
+    el.querySelectorAll('.lx-card').forEach(c => { const on = +c.dataset.year === y; c.classList.toggle('on', on); c.setAttribute('aria-selected', String(on)); });
+    el.querySelectorAll('.lx-fy').forEach(b => b.textContent = y);
+    el.querySelectorAll('.lx-ry').forEach(b => b.textContent = refYear(M, y));
+    const s1 = el.querySelector('.lx-say'); if (s1) s1.textContent = movers(M, y).text;
+    const ym = el.querySelector('.lx-yearmark'); if (ym) ym.textContent = y;
   }
   // grew: a brief glow; shrank: a brief fade. The biggest movers also sound, through the game-feel layer if it is there.
   function pulse(grew, shrank, big){
@@ -332,7 +355,7 @@ function view(el, data, o){
   return C;
 }
 
-const FlowLayers = {model, trend, badge, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
+const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowLayers;
 root.FlowLayers = FlowLayers;
 })(typeof window !== 'undefined' ? window : globalThis);

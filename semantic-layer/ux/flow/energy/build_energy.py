@@ -19,7 +19,7 @@ YEARS = list(range(2015, 2026))  # eleven layers; 2025 is EIA's first annual fig
 
 # Columns left to right. Order inside a column is top to bottom. Colours follow the fuel, never the rank.
 NODES = [
-    {'id': 'solar', 'label': 'Solar', 'col': 0, 'color': '#e09b00', 'msn': 'SOTCBUS', 'group': 'renew'},
+    {'id': 'solar', 'label': 'Solar', 'col': 0, 'color': '#d6a600', 'msn': 'SOTCBUS', 'group': 'renew'},
     {'id': 'wind', 'label': 'Wind', 'col': 0, 'color': '#6a4ce2', 'msn': 'WYTCBUS', 'group': 'renew'},
     {'id': 'hydro', 'label': 'Hydro', 'col': 0, 'color': '#1f8fbf', 'msn': 'HVTCBUS', 'group': 'renew'},
     {'id': 'geo', 'label': 'Geothermal', 'col': 0, 'color': '#b65c3a', 'msn': 'GETCBUS', 'group': 'renew'},

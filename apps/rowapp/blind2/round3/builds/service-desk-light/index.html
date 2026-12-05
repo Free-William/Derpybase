@@ -1,0 +1,133 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Helmsman Service Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f3f5f7;color:#1c2630;display:flex;height:100vh}
+nav{width:190px;background:#1f3a4d;color:#fff;padding:12px 0;flex:none}nav h1{font-size:16px;margin:0 14px 14px}
+nav a{display:block;padding:9px 14px;color:#cfe0ea;cursor:pointer}nav a.on{background:#2f5873;color:#fff}
+main{flex:1;overflow:auto;padding:16px}h2{margin:0 0 12px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:7px 9px;border-bottom:1px solid #e3e8ec;text-align:left}
+th{background:#e9eef2;font-size:12px;text-transform:uppercase}tr.row{cursor:pointer}tr.row:hover{background:#f0f7fb}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.card{background:#fff;padding:12px 18px;border-radius:6px;min-width:130px;box-shadow:0 1px 2px #0002}
+.card b{font-size:26px;display:block}.badge{padding:2px 7px;border-radius:9px;font-size:12px;color:#fff;background:#789}
+.p1{background:#c0392b}.p2{background:#e67e22}.p3{background:#d4ac0d}.p4{background:#5d8aa8}.breach{color:#c0392b;font-weight:600}
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}input,select,textarea,button{font:inherit;padding:6px 8px;border:1px solid #b9c4cc;border-radius:4px}
+button{background:#2f6f9a;color:#fff;border-color:#2f6f9a;cursor:pointer}button.sec{background:#fff;color:#2f6f9a}
+.panel{background:#fff;padding:14px;border-radius:6px;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:#567}label>*{display:block;width:100%;margin-top:3px}
+.note{border-left:3px solid #9bb;padding:4px 8px;margin:6px 0;background:#f8fafb}.note.work{border-color:#e67e22}
+.err{color:#c0392b}
+</style></head><body>
+<nav><h1>Helmsman ITSM</h1>
+<a data-v="dash" class="on">Dashboard</a><a data-v="list">Tickets</a><a data-v="new">New ticket</a><a data-v="kb">Knowledge base</a><a data-v="cmdb">Config items</a></nav>
+<main id="main"></main>
+<script>
+const NOW=Date.parse('2026-03-10T09:00:00Z');
+const GROUPS=['Service Desk','Network Ops','Database Team','Field Support','Security'];
+const AGENTS=['Priya Nair','Tomas Weber','Lena Okafor','Marco Silva','Hana Kobayashi','Dev Raman'];
+const STATES=['New','In Progress','On Hold','Resolved','Closed'];
+const SLA_H={1:4,2:8,3:24,4:72};
+const PRIO={'1-1':1,'1-2':2,'1-3':3,'2-1':2,'2-2':3,'2-3':4,'3-1':3,'3-2':4,'3-3':4};
+const prio=(i,u)=>PRIO[i+'-'+u];
+const H=3600e3;
+const seed=[
+['Email not syncing on mobile','Incident',2,2,'Service Desk','Priya Nair','In Progress','Marta Quill',30],
+['VPN drops every 10 minutes','Incident',2,1,'Network Ops','Tomas Weber','In Progress','Oskar Lind',50],
+['Payroll database timeouts','Incident',1,1,'Database Team','Lena Okafor','In Progress','Ingrid Falk',3],
+['New laptop for contractor','Request',3,3,'Field Support','Marco Silva','New','Jonas Brandt',20],
+['Access to finance share','Request',3,2,'Service Desk','','New','Sana Iqbal',5],
+['Printer on floor 3 jammed','Incident',3,3,'Field Support','Marco Silva','On Hold','Ruth Maddox',60],
+['Phishing email reported','Incident',2,1,'Security','Hana Kobayashi','Resolved','Felix Moreau',26],
+['Upgrade core switch firmware','Change',2,3,'Network Ops','Tomas Weber','New','Change Board',10],
+['Password reset','Request',3,3,'Service Desk','Dev Raman','Closed','Alma Reyes',100],
+['Wi-Fi weak in meeting room B','Incident',3,2,'Network Ops','','New','Kofi Mensah',2],
+['Database index maintenance','Change',3,3,'Database Team','Lena Okafor','In Progress','Change Board',40],
+['Monitor flickering','Incident',3,3,'Field Support','','New','Elin Voss',70]];
+const KB=[
+['KB0001','Reset a forgotten password','Use the self-service portal at the sign-in page. If locked out for more than 30 minutes, contact the Service Desk.'],
+['KB0002','Connect to the VPN','Install the Helmsman client, sign in with your directory account and approve the prompt on your phone. If it drops, switch to UDP mode.'],
+['KB0003','Configure mobile email','Add an Exchange-type account, enter your work address and accept the device policy.'],
+['KB0004','Report a phishing message','Use the Report button in your mail client; never forward the message.'],
+['KB0005','Request new hardware','Submit a Request ticket with manager approval attached. Standard lead time is 5 working days.']];
+const CI=[
+['srv-pay-db01','Database server','Production','Database Team','Ingrid Falk'],['sw-core-01','Network switch','Production','Network Ops','Oskar Lind'],
+['vpn-gw-02','VPN gateway','Production','Network Ops','Oskar Lind'],['mail-edge-01','Mail relay','Production','Service Desk','Marta Quill'],
+['prn-f3-07','Printer','Office','Field Support','Ruth Maddox'],['lap-4471','Laptop','In stock','Field Support','']];
+let tickets=[],kb=KB.map(x=>x.slice()),cmdb=CI.map(x=>x.slice()),seq=1000,filt={q:'',state:'',prio:'',group:''},sel=null;
+function mk(t,type,i,u,g,a,s,caller,age,desc){const id='INC';const p=prio(i,u);const n=++seq;
+ const pre=type==='Incident'?'INC':type==='Request'?'REQ':'CHG';
+ return {id:pre+String(n).padStart(7,'0'),title:t,type,impact:i,urgency:u,priority:p,group:g,assignee:a,state:s,caller,
+  opened:NOW-age*H,resolvedAt:(s==='Resolved'||s==='Closed')?NOW-(age-2)*H:null,desc:desc||t,notes:[{kind:'comment',by:caller,at:NOW-age*H,text:'Ticket opened.'}]};}
+seed.forEach(r=>tickets.push(mk(...r)));
+const dueAt=t=>t.opened+SLA_H[t.priority]*H;
+function slaInfo(t){const end=t.resolvedAt||NOW;const left=dueAt(t)-end;
+ if(t.resolvedAt)return left<0?{txt:'Breached',b:true}:{txt:'Met',b:false};
+ if(t.state==='On Hold')return{txt:'Paused',b:false};
+ if(left<0)return{txt:'Breached by '+Math.ceil(-left/H)+'h',b:true};return{txt:Math.floor(left/H)+'h left',b:false};}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ');
+const $=s=>document.querySelector(s),M=()=>$('#main');
+function view(v){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));sel=null;({dash,list,new:newForm,kb:kbView,cmdb:cmdbView})[v]();}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>view(a.dataset.v));
+function dash(){const open=tickets.filter(t=>!['Resolved','Closed'].includes(t.state));
+ const br=tickets.filter(t=>slaInfo(t).b).length,un=open.filter(t=>!t.assignee).length;
+ const byP=[1,2,3,4].map(p=>`<tr><td><span class="badge p${p}">P${p}</span></td><td>${open.filter(t=>t.priority===p).length}</td></tr>`).join('');
+ const byG=GROUPS.map(g=>`<tr><td>${g}</td><td>${open.filter(t=>t.group===g).length}</td></tr>`).join('');
+ M().innerHTML=`<h2>Dashboard</h2><div class="cards"><div class="card"><b id="c-open">${open.length}</b>Open tickets</div>
+ <div class="card"><b id="c-breach">${br}</b>SLA breaches</div><div class="card"><b id="c-unas">${un}</b>Unassigned</div>
+ <div class="card"><b>${tickets.filter(t=>t.state==='Resolved').length}</b>Awaiting closure</div></div>
+ <div class="grid"><div><h3>Open by priority</h3><table>${byP}</table></div><div><h3>Open by group</h3><table>${byG}</table></div></div>`;}
+function opts(a,cur,blank){return (blank!==undefined?`<option value="">${blank}</option>`:'')+a.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');}
+function list(){const f=filt;const rows=tickets.filter(t=>(!f.q||(t.id+t.title+t.caller).toLowerCase().includes(f.q.toLowerCase()))&&(!f.state||t.state===f.state)&&(!f.prio||t.priority==f.prio)&&(!f.group||t.group===f.group))
+ .sort((a,b)=>a.priority-b.priority||a.opened-b.opened);
+ M().innerHTML=`<h2>Tickets</h2><div class="bar"><input id="q" placeholder="Search" value="${esc(f.q)}"><select id="fs">${opts(STATES,f.state,'All states')}</select>
+ <select id="fp"><option value="">All priorities</option>${[1,2,3,4].map(p=>`<option value="${p}"${f.prio==p?' selected':''}>P${p}</option>`).join('')}</select>
+ <select id="fg">${opts(GROUPS,f.group,'All groups')}</select></div>
+ <table id="tt"><tr><th>Number</th><th>Title</th><th>Type</th><th>Pri</th><th>State</th><th>Group</th><th>Assignee</th><th>SLA</th></tr>
+ ${rows.map(t=>{const s=slaInfo(t);return `<tr class="row" data-id="${t.id}"><td>${t.id}</td><td>${esc(t.title)}</td><td>${t.type}</td><td><span class="badge p${t.priority}">P${t.priority}</span></td><td>${t.state}</td><td>${t.group}</td><td>${esc(t.assignee||'—')}</td><td class="${s.b?'breach':''}">${s.txt}</td></tr>`}).join('')}</table><p>${rows.length} ticket(s)</p>`;
+ const bind=(id,k)=>{$(id).oninput=e=>{filt[k]=e.target.value;const p=e.target.selectionStart;list();if(k==='q'){$('#q').focus();$('#q').setSelectionRange(p,p)}}};
+ bind('#q','q');bind('#fs','state');bind('#fp','prio');bind('#fg','group');
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>detail(r.dataset.id));}
+// valid transitions
+const NEXT={New:['In Progress','On Hold','Resolved'],'In Progress':['On Hold','Resolved'],'On Hold':['In Progress'],Resolved:['In Progress','Closed'],Closed:[]};
+function detail(id,msg){const t=tickets.find(x=>x.id===id);sel=id;const s=slaInfo(t);
+ M().innerHTML=`<p><a href="#" id="back">&larr; All tickets</a></p><h2>${t.id}: ${esc(t.title)}</h2>${msg?`<p class="err" id="msg">${msg}</p>`:''}
+ <div class="panel grid"><div>Type: <b>${t.type}</b></div><div>Priority: <span class="badge p${t.priority}" id="d-prio">P${t.priority}</span></div>
+ <div>State: <b id="d-state">${t.state}</b></div><div>SLA: <span class="${s.b?'breach':''}" id="d-sla">${s.txt}</span> (due ${fmt(dueAt(t))})</div>
+ <div>Caller: ${esc(t.caller)}</div><div>Opened: ${fmt(t.opened)}</div>
+ <label>Impact<select id="e-imp">${[1,2,3].map(n=>`<option${n===t.impact?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Urgency<select id="e-urg">${[1,2,3].map(n=>`<option${n===t.urgency?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Assignment group<select id="e-grp">${opts(GROUPS,t.group)}</select></label>
+ <label>Assigned to<select id="e-asg">${opts(AGENTS,t.assignee,'(unassigned)')}</select></label></div>
+ <div class="panel"><p>${esc(t.desc)}</p><div class="bar">${NEXT[t.state].map(n=>`<button data-st="${n}">${n==='Resolved'?'Resolve':n==='Closed'?'Close':n==='In Progress'?(t.state==='New'?'Start work':'Reopen / resume'):'Put on hold'}</button>`).join('')}
+ <button class="sec" id="assign-me">Assign to me (Priya Nair)</button></div></div>
+ <div class="panel"><h3>Activity</h3><div id="notes">${t.notes.map(n=>`<div class="note ${n.kind}"><small>${fmt(n.at)} · ${esc(n.by)} · ${n.kind==='work'?'Work note':'Comment'}</small><br>${esc(n.text)}</div>`).join('')}</div>
+ <textarea id="nt" rows="2" style="width:100%" placeholder="Add a note"></textarea><div class="bar"><button id="addc">Add comment</button><button class="sec" id="addw">Add work note</button></div></div>
+ <div class="panel"><h3>Suggested knowledge</h3>${kb.filter(k=>t.title.toLowerCase().split(/\W+/).some(w=>w.length>3&&(k[1]+k[2]).toLowerCase().includes(w))).map(k=>`<div><b>${k[0]}</b> ${esc(k[1])}</div>`).join('')||'<i>None</i>'}</div>`;
+ $('#back').onclick=e=>{e.preventDefault();view('list')};
+ const reprio=()=>{t.impact=+$('#e-imp').value;t.urgency=+$('#e-urg').value;t.priority=prio(t.impact,t.urgency);note(t,'work','Impact/urgency set to '+t.impact+'/'+t.urgency+' → P'+t.priority);detail(id)};
+ $('#e-imp').onchange=reprio;$('#e-urg').onchange=reprio;
+ $('#e-grp').onchange=e=>{t.group=e.target.value;note(t,'work','Group changed to '+t.group);detail(id)};
+ $('#e-asg').onchange=e=>{t.assignee=e.target.value;if(t.assignee&&t.state==='New')t.state='In Progress';note(t,'work','Assigned to '+(t.assignee||'nobody'));detail(id)};
+ $('#assign-me').onclick=()=>{t.assignee='Priya Nair';if(t.state==='New')t.state='In Progress';note(t,'work','Assigned to Priya Nair');detail(id)};
+ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const n=b.dataset.st;
+  if(n==='Resolved'&&!t.assignee)return detail(id,'Assign the ticket before resolving it.');
+  if(n==='Resolved'&&!t.notes.some(x=>x.kind==='comment'&&x.by==='Priya Nair'))return detail(id,'Add a resolution comment before resolving.');
+  if(n==='In Progress'&&!t.assignee)return detail(id,'Assign the ticket before starting work.');
+  t.state=n;if(n==='Resolved')t.resolvedAt=NOW;if(n==='In Progress')t.resolvedAt=null;note(t,'work','State changed to '+n);detail(id)});
+ const add=k=>()=>{const v=$('#nt').value.trim();if(!v)return detail(id,'Note cannot be empty.');note(t,k,v,'Priya Nair');detail(id)};
+ $('#addc').onclick=add('comment');$('#addw').onclick=add('work');}
+function note(t,kind,text,by){t.notes.push({kind,by:by||'System',at:NOW,text})}
+function newForm(){M().innerHTML=`<h2>New ticket</h2><div class="panel grid"><label>Caller<input id="n-caller"></label><label>Type<select id="n-type"><option>Incident</option><option>Request</option><option>Change</option></select></label>
+ <label>Short description<input id="n-title"></label><label>Assignment group<select id="n-grp">${opts(GROUPS,'Service Desk')}</select></label>
+ <label>Impact (1 high - 3 low)<select id="n-imp"><option>1</option><option>2</option><option selected>3</option></select></label>
+ <label>Urgency (1 high - 3 low)<select id="n-urg"><option>1</option><option>2</option><option selected>3</option></select></label>
+ <label style="grid-column:span 2">Description<textarea id="n-desc" rows="3"></textarea></label></div><p class="err" id="n-err"></p><button id="n-save">Submit</button>`;
+ $('#n-save').onclick=()=>{const c=$('#n-caller').value.trim(),ti=$('#n-title').value.trim();
+  if(!c||!ti){$('#n-err').textContent='Caller and short description are required.';return}
+  const t=mk(ti,$('#n-type').value,+$('#n-imp').value,+$('#n-urg').value,$('#n-grp').value,'','New',c,0,$('#n-desc').value.trim()||ti);
+  tickets.push(t);filt={q:'',state:'',prio:'',group:''};detail(t.id)}}
+function kbView(){M().innerHTML=`<h2>Knowledge base</h2><div class="bar"><input id="kq" placeholder="Search articles"></div><div id="kl"></div>`;
+ const r=()=>{const q=$('#kq').value.toLowerCase();$('#kl').innerHTML=kb.filter(k=>(k[1]+k[2]).toLowerCase().includes(q)).map(k=>`<div class="panel"><b>${k[0]}</b> ${esc(k[1])}<br>${esc(k[2])}</div>`).join('')||'<p>No articles.</p>'};$('#kq').oninput=r;r()}
+function cmdbView(){M().innerHTML=`<h2>Configuration items</h2><table id="ct"><tr><th>Name</th><th>Class</th><th>Status</th><th>Support group</th><th>Owner</th><th>Open tickets</th></tr>
+ ${cmdb.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${esc(c[4]||'—')}</td><td>${tickets.filter(t=>!['Resolved','Closed'].includes(t.state)&&t.group===c[3]).length}</td></tr>`).join('')}</table>`}
+view('dash');
+</script></body></html>

@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor CRM</title>
+<style>
+  :root { --ink:#1d2330; --muted:#6b7385; --line:#dfe3ec; --bg:#f6f7fb; --accent:#1f5fbf; --warn:#9a5b00; --warnbg:#fff4df; --bad:#9b1c1c; --badbg:#fde8e8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#16325c; color:#fff; padding:10px 16px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  header nav { display:flex; gap:2px; flex-wrap:wrap; }
+  header nav button { background:none; border:0; color:#cfe0ff; padding:6px 8px; cursor:pointer; border-radius:4px; font:inherit; }
+  header nav button.on, header nav button:hover { background:#24487f; color:#fff; }
+  header label { font-size:12px; color:#cfe0ff; display:flex; flex-direction:column; gap:2px; }
+  header input { font:inherit; padding:3px 6px; border-radius:4px; border:1px solid #3a5f93; width:190px; }
+  header .row button { background:#24487f; color:#fff; border:1px solid #3a5f93; }
+  .banner { background:#fff3c4; border-bottom:1px solid #e6c34d; padding:8px 16px; display:flex; gap:12px; align-items:center; }
+  main { padding:16px; max-width:1200px; margin:0 auto; }
+  h2 { margin:8px 0 12px; font-size:20px; } h3 { font-size:16px; margin:20px 0 8px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  .card.warn { border-color:#f0c36d; background:var(--warnbg); }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); margin-bottom:8px; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef2f9; font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:#44506a; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#f1f6ff; }
+  tr.future td { color:var(--muted); }
+  .muted { color:var(--muted); }
+  .badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; margin-left:4px; }
+  .badge.warn { background:var(--warnbg); color:var(--warn); border:1px solid #f0c36d; }
+  .badge.bad { background:var(--badbg); color:var(--bad); }
+  .notice { background:#e7f7ec; border:1px solid #9fd8b1; padding:8px 12px; border-radius:6px; margin-bottom:12px; }
+  button { font:inherit; padding:5px 10px; border-radius:5px; border:1px solid #9fb3d6; background:#fff; cursor:pointer; margin:2px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  input, select, textarea { font:inherit; padding:5px 7px; border:1px solid #b9c2d3; border-radius:5px; background:#fff; }
+  form.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; align-items:end; background:#fff; border:1px solid var(--line); padding:12px; border-radius:8px; }
+  form.grid label { display:flex; flex-direction:column; font-size:12px; color:#44506a; gap:3px; }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 16px; min-width:150px; }
+  .stat b { font-size:24px; display:block; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Harbor CRM</h1>
+  <nav id="nav"></nav>
+  <label>Signed in as<span class="row"><input id="me" value="Alex Morgan" style="width:140px"><select id="user" title="Pick a person from the directory"></select></span></label>
+  <label>Today (YYYY-MM-DD, blank = real date)<input id="today" placeholder="real clock" style="width:120px"></label>
+  <label>View as of (ISO time, blank = now)
+    <span class="row"><input id="asof" placeholder="2026-12-03T10:00:00.000Z"><button data-act="asof-apply">Go</button><button data-act="asof-now">Now</button></span>
+  </label>
+</header>
+<div id="banner"></div>
+<div style="padding:8px 16px 0;max-width:1200px;margin:0 auto"><input id="gsearch" placeholder="Search accounts, contacts, opportunities, leads, quotes, cases (Enter)" style="width:420px"></div>
+<main id="main"></main>
+
+<script>
+(function () {
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Declared schema. Enumerated fields only accept values in these lists.
+// ---------------------------------------------------------------------------
+var STAGES = ['Prospecting', 'Discovery', 'Solution Design', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+var STAGE_PROB = { 'Prospecting': 10, 'Discovery': 20, 'Solution Design': 40, 'Proposal': 60, 'Negotiation': 80, 'Closed Won': 100, 'Closed Lost': 0 };
+// Names used before the seven-stage process, and what they became.
+var STAGE_MAP = { 'Qualification': 'Discovery', 'Needs Analysis': 'Solution Design', 'Qualify': 'Discovery', 'Develop': 'Solution Design', 'Propose': 'Proposal' };
+function stageNorm(v) { return STAGE_MAP[v] || v; }
+var LOSS_REASONS = ['Price', 'Competitor', 'No Decision', 'Product Gap', 'Timing'];
+var TERRITORIES = ['North America', 'EMEA', 'APAC'];
+var LEAD_SOURCES = ['Web', 'Referral', 'Trade show', 'Partner', 'Cold call', 'Retail Expo'];
+var SCHEMA = {
+  Account: { plural: 'Accounts', fields: {
+    name:     { type: 'text', label: 'Name', required: true },
+    industry: { type: 'enum', label: 'Industry', values: ['Software', 'Retail', 'Healthcare', 'Manufacturing', 'Finance', 'Education'] },
+    type:     { type: 'enum', label: 'Type', values: ['Prospect', 'Customer', 'Partner'] },
+    currency: { type: 'enum', label: 'Currency code', values: ['USD', 'EUR', 'GBP'] },
+    revenue:  { type: 'number', label: 'Annual revenue' },
+    city:     { type: 'text', label: 'City' },
+    country:  { type: 'text', label: 'Country' },
+    territory: { type: 'enum', label: 'Territory', values: TERRITORIES }
+  } },
+  Contact: { plural: 'Contacts', fields: {
+    name:       { type: 'text', label: 'Name', required: true },
+    email:      { type: 'text', label: 'Email' },
+    title:      { type: 'text', label: 'Title' },
+    account:    { type: 'ref', ref: 'Account', label: 'Account' },
+    phone:      { type: 'text', label: 'Phone' },
+    mobile:     { type: 'text', label: 'Mobile' },
+    country:    { type: 'text', label: 'Country' },
+    notes:      { type: 'text', label: 'Notes' },
+    leadSource: { type: 'enum', label: 'Lead source', values: LEAD_SOURCES }
+  } },
+  Lead: { plural: 'Leads', fields: {
+    firstName: { type: 'text', label: 'First name' },
+    lastName:  { type: 'text', label: 'Last name', required: true },
+    company:   { type: 'text', label: 'Company' },
+    title:     { type: 'text', label: 'Title' },
+    email:     { type: 'text', label: 'Email' },
+    phone:     { type: 'text', label: 'Phone' },
+    mobile:    { type: 'text', label: 'Mobile' },
+    leadSource: { type: 'enum', label: 'Lead source', values: LEAD_SOURCES },
+    country:   { type: 'text', label: 'Country' },
+    revenue:   { type: 'number', label: 'Annual revenue (USD)', thousands: true },
+    notes:     { type: 'text', label: 'Notes' },
+    status:    { type: 'enum', label: 'Status', values: ['New', 'Qualified', 'Converted'] },
+    team:      { type: 'enum', label: 'Team (territory)', values: TERRITORIES },
+    convertedAccount:     { type: 'ref', ref: 'Account', label: 'Converted to account', hidden: true },
+    convertedContact:     { type: 'ref', ref: 'Contact', label: 'Converted to contact', hidden: true },
+    convertedOpportunity: { type: 'ref', ref: 'Opportunity', label: 'Converted to opportunity', hidden: true },
+    convertedBy:          { type: 'text', label: 'Converted by', hidden: true }
+  } },
+  Opportunity: { plural: 'Opportunities', fields: {
+    name:      { type: 'text', label: 'Name', required: true },
+    account:   { type: 'ref', ref: 'Account', label: 'Account', required: true },
+    stage:     { type: 'enum', label: 'Stage', values: STAGES, aliases: STAGE_MAP },
+    probability: { type: 'number', label: 'Win probability % (override)', min: 0, max: 100 },
+    businessUnit: { type: 'enum', label: 'Business unit', values: ['Commercial', 'Public Sector'] },
+    bookingEntity: { type: 'text', label: 'Booking Entity (country of the legal entity booking revenue)' },
+    region:     { type: 'text', label: 'Region (legacy: split into Sales Territory and Booking Entity)', hidden: true },
+    salesTerritory: { type: 'enum', label: 'Sales Territory (carried over from old Region; follows the account once it has one)', values: TERRITORIES, hidden: true },
+    regionReview: { type: 'text', label: 'Region needs review', hidden: true },
+    poNumber:   { type: 'text', label: 'Customer PO number' },
+    contractAwardRef: { type: 'text', label: 'Contract award reference (Public Sector)' },
+    lossReason: { type: 'enum', label: 'Loss reason', values: LOSS_REASONS },
+    competitor: { type: 'text', label: 'Competitor (if reason is Competitor)' },
+    amount:    { type: 'number', label: 'Amount' },
+    closeDate: { type: 'date', label: 'Close date' }
+  } },
+  Quote: { plural: 'Quotes', fields: {
+    name:     { type: 'text', label: 'Name', required: true },
+    account:  { type: 'ref', ref: 'Account', label: 'Account', required: true },
+    opportunity: { type: 'ref', ref: 'Opportunity', label: 'Opportunity' },
+    owner:    { type: 'text', label: 'Owner (rep)' },
+    amount:   { type: 'number', label: 'Deal size (amount)' },
+    discount: { type: 'number', label: 'Overall discount %', min: 0, max: 100 },
+    reason:   { type: 'text', label: 'Reason for discount' },
+    status:   { type: 'enum', label: 'Status', values: ['Draft', 'Sent', 'Accepted', 'Declined'] }
+  } },
+  PricingException: { plural: 'Pricing exceptions', fields: {
+    account:   { type: 'ref', ref: 'Account', label: 'Account', required: true },
+    limit:     { type: 'number', label: 'Maximum discount % allowed without VP approval', min: 0, max: 100, required: true },
+    startDate: { type: 'date', label: 'Valid from' },
+    expires:   { type: 'date', label: 'Expires (last day)', required: true },
+    authoriser: { type: 'text', label: 'Authorised by', required: true },
+    note:      { type: 'text', label: 'Basis (e.g. CRO sign-off reference)' }
+  } },
+  Case: { plural: 'Cases', fields: {
+    subject:  { type: 'text', label: 'Subject', required: true },
+    account:  { type: 'ref', ref: 'Account', label: 'Account' },
+    priority: { type: 'enum', label: 'Priority', values: ['Low', 'Medium', 'High', 'Critical'] },
+    status:   { type: 'enum', label: 'Status', values: ['New', 'Working', 'Escalated', 'Closed'] }
+  } }
+};
+var TYPES = Object.keys(SCHEMA);
+function fieldsFor(type, user) {
+  var f = formFields(type);
+  if (type !== 'Opportunity') return f;
+  if (user.role === 'Finance') return ['bookingEntity'];
+  if (user.role !== 'Sales Operations') f = f.filter(function (x) { return x !== 'bookingEntity'; });
+  return f;
+}
+function formFields(type) { var f = SCHEMA[type].fields; return Object.keys(f).filter(function (k) { return !f[k].hidden; }); }
+var STORE_KEY = 'harbor-crm.events.v1';
+var SESSION_KEY = 'harbor-crm.session.v1';
+
+// ---------------------------------------------------------------------------
+// People directory: who each person is, their role and who manages them.
+// (Held in the page; sign-in is by picking or typing a name, as before.)
+// ---------------------------------------------------------------------------
+var USERS = [
+  { name: 'Alex Morgan', role: 'Sales Operations' },
+  { name: 'Rita Alvarez', role: 'Sales Rep', territory: 'EMEA', manager: 'Max Keller' },
+  { name: 'Sam Okafor', role: 'Sales Rep', territory: 'North America', manager: 'Nora Blake' },
+  { name: 'Aiko Tanaka', role: 'Sales Rep', territory: 'APAC', manager: 'Ken Ito' },
+  { name: 'Max Keller', role: 'Sales Manager', territory: 'EMEA', manager: 'Elena Rossi' },
+  { name: 'Nora Blake', role: 'Sales Manager', territory: 'North America', manager: 'Victor Hale' },
+  { name: 'Ken Ito', role: 'Sales Manager', territory: 'APAC', manager: 'Vera Lim' },
+  { name: 'Elena Rossi', role: 'Regional VP', territory: 'EMEA', manager: 'Carla Diaz' },
+  { name: 'Victor Hale', role: 'Regional VP', territory: 'North America', manager: 'Carla Diaz' },
+  { name: 'Vera Lim', role: 'Regional VP', territory: 'APAC', manager: 'Carla Diaz' },
+  { name: 'Carla Diaz', role: 'CRO' },
+  { name: 'Fiona Grant', role: 'Finance' },
+  { name: 'Leo Park', role: 'Legal Reviewer' }
+];
+function userInfo(name) {
+  var n = String(name || '').trim().toLowerCase();
+  return USERS.find(function (u) { return u.name.toLowerCase() === n; }) || { name: name, role: 'Sales Rep', unlisted: true };
+}
+
+// ---------------------------------------------------------------------------
+// Clock. The business date can be set in the header to test date-dependent
+// policy (quarter-end, effective dates). Event times follow it, forwards only.
+// ---------------------------------------------------------------------------
+var session = (function () { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || {}; } catch (e) { return {}; } })();
+function saveSession() { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }
+function nowMs() {
+  if (session.sim) return Date.parse(session.sim + 'T12:00:00.000Z') + (Date.now() - (session.simSetAt || Date.now()));
+  return Date.now();
+}
+function ymd(d) { return d.toISOString().slice(0, 10); }
+function isWeekday(d) { var w = d.getUTCDay(); return w !== 0 && w !== 6; }
+function quarterEnd(dateStr) {
+  var y = Number(dateStr.slice(0, 4)), m = Number(dateStr.slice(5, 7)), qm = Math.ceil(m / 3) * 3;
+  return ymd(new Date(Date.UTC(y, qm, 0)));   // day 0 of the next month = last day of the quarter
+}
+// The last two business days (Mon to Fri; no holiday calendar) of the quarter containing dateStr.
+function lastTwoBusinessDays(dateStr) {
+  var d = new Date(quarterEnd(dateStr) + 'T00:00:00Z'), out = [];
+  while (out.length < 2) { if (isWeekday(d)) out.push(ymd(d)); d = new Date(d.getTime() - 86400000); }
+  return out;
+}
+function isQuarterEndWindow(dateStr) { return lastTwoBusinessDays(dateStr).indexOf(dateStr) >= 0; }
+function addBusinessDays(dateStr, n) {
+  var d = new Date(dateStr + 'T00:00:00Z');
+  while (n > 0) { d = new Date(d.getTime() + 86400000); if (isWeekday(d)) n--; }
+  return ymd(d);
+}
+function dateOf(ms) { return new Date(ms).toISOString().slice(0, 10); }
+function todayStr() { return dateOf(nowMs()); }
+
+
+// ---------------------------------------------------------------------------
+// Storage: an append-only event log. Every value, conflict, held value,
+// resolution and sign-off is an event. Current state is a projection of it.
+// ---------------------------------------------------------------------------
+var events = loadEvents();
+var ui = { view: 'home', type: 'Account', sel: null, asOf: null, notice: '' };
+
+function loadEvents() {
+  try { var v = JSON.parse(localStorage.getItem(STORE_KEY)); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function append(ev) {
+  var last = events.length ? events[events.length - 1].at : 0;
+  var seq = events.length + 1;
+  var full = Object.assign({}, ev, { seq: seq, id: 'e' + seq, at: Math.max(nowMs(), last + 1) });
+  events.push(full);
+  localStorage.setItem(STORE_KEY, JSON.stringify(events));
+  return full;
+}
+
+// Project the log into the state visible at asOf (null = now).
+function project(asOf) {
+  var S = { entities: {}, conflicts: [], held: [], signoffs: {}, qdecisions: {}, legal: {}, regionReviewed: {}, fastReviews: {} };
+  for (var i = 0; i < events.length; i++) {
+    var e = events[i];
+    if (asOf !== null && e.at > asOf) break;
+    if (e.type === 'claim') applyClaim(S, e);
+    else if (e.type === 'held') S.held.push({ id: e.id, etype: e.etype, entity: e.entity, field: e.field, raw: e.raw, reason: e.reason, source: e.source, at: e.at, status: 'held' });
+    else if (e.type === 'dismiss') {
+      var h = S.held.find(function (x) { return x.id === e.held; });
+      if (h) { h.status = e.how; h.by = e.by; h.resolvedAt = e.at; }
+    }
+    else if (e.type === 'resolve') applyResolve(S, e);
+    else if (e.type === 'signoff') applySignoff(S, e);
+    else if (e.type === 'fastreview') S.fastReviews[e.decision] = e;
+    else if (e.type === 'regionreviewed') S.regionReviewed[e.entity] = e;
+    else if (e.type === 'legal') (S.legal[e.entity] = S.legal[e.entity] || []).push(e);
+    else if (e.type === 'qdecision') (S.qdecisions[e.quote] = S.qdecisions[e.quote] || []).push(e);
+  }
+  return S;
+}
+
+function sameSource(a, b) { return a.kind === b.kind && a.name === b.name; }
+
+function applyClaim(S, e) {
+  var ent = S.entities[e.entity] || (S.entities[e.entity] = { id: e.entity, type: e.etype, createdAt: e.at, fields: {}, changes: [] });
+  var cur = ent.fields[e.field];
+  var src = e.source;
+  if (!cur) {
+    ent.fields[e.field] = { value: e.value, source: src, at: e.at, id: e.id, agreed: [] };
+  } else if (sameSource(cur.source, src) || src.kind === 'system' || cur.source.kind === 'system' || src.kind === 'person') {
+    // A person's explicit edit applies directly; feeds and imports are what get held when they disagree with it.
+    // The same source updating its own value is an ordinary change.
+    ent.fields[e.field] = { value: e.value, source: src, at: e.at, id: e.id, agreed: [] };
+  } else if (cur.value === e.value) {
+    cur.agreed.push({ source: src, at: e.at });   // corroboration, not a conflict
+    return;
+  } else {
+    // Two different sources disagree: hold the conflict; the current value stays.
+    // The same disagreement is listed once: not again while open, nor after a person kept the current value.
+    var again = S.conflicts.some(function (c) {
+      return c.entity === e.entity && c.field === e.field && c.incoming.value === e.value && c.current.value === cur.value && (c.status === 'open' || c.choice === 'current');
+    });
+    if (again) return;
+    S.conflicts.push({ id: 'cf-' + e.id, entity: e.entity, etype: e.etype, field: e.field,
+      current: { value: cur.value, source: cur.source, at: cur.at },
+      incoming: { value: e.value, source: src, at: e.at }, status: 'open' });
+    return;
+  }
+  ent.changes.push({ field: e.field, value: e.value, source: src, at: e.at });
+  notePrice(ent, e.field, cur, e.value, e.at);
+}
+// A change to a quote's price or discount starts a new version: earlier approvals no longer count.
+function notePrice(ent, field, prev, value, at) {
+  if (ent.type !== 'Quote' || (field !== 'discount' && field !== 'amount')) return;
+  if (prev && prev.value === value) return;
+  ent.priceVersion = (ent.priceVersion || 0) + 1; ent.pricedAt = at;
+}
+
+function applyResolve(S, e) {
+  var c = S.conflicts.find(function (x) { return x.id === e.conflict; });
+  if (!c || c.status !== 'open') return;
+  c.status = 'resolved'; c.choice = e.choose; c.resolvedBy = e.by; c.resolvedAt = e.at;
+  if (e.choose === 'incoming') {
+    var ent = S.entities[c.entity];
+    var src = { kind: 'person', name: e.by };
+    ent.fields[c.field] = { value: c.incoming.value, source: src, at: e.at, id: e.id, agreed: [], origin: c.incoming.source };
+    ent.changes.push({ field: c.field, value: c.incoming.value, source: src, at: e.at });
+  }
+}
+
+function applySignoff(S, e) {
+  var ent = S.entities[e.entity];
+  if (!ent) return;
+  var snap = {};
+  Object.keys(ent.fields).forEach(function (f) {
+    var v = ent.fields[f];
+    snap[f] = { value: v.value, source: v.source, at: v.at };
+  });
+  (S.signoffs[e.entity] = S.signoffs[e.entity] || []).push({ id: e.id, at: e.at, by: e.by, snapshot: snap });
+}
+
+// ---------------------------------------------------------------------------
+// Validation: every stored value passes here. Failures become held items.
+// ---------------------------------------------------------------------------
+function validate(S, type, field, raw) {
+  var def = SCHEMA[type].fields[field];
+  if (!def) return { ok: false, reason: '"' + field + '" is not a declared field of ' + type };
+  var s = raw === undefined || raw === null ? '' : String(raw).trim();
+  if (s === '') return def.required ? { ok: false, reason: def.label + ' is required' } : { ok: true, skip: true };
+  if (def.type === 'enum' && def.aliases && def.aliases[s]) s = def.aliases[s];
+  if (def.type === 'enum') return def.values.indexOf(s) >= 0 ? { ok: true, value: s }
+    : { ok: false, reason: '"' + s + '" is not in the declared ' + def.label + ' list' };
+  if (def.type === 'number') {
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return { ok: false, reason: '"' + s + '" is not a number' };
+    var nv = Number(s);
+    if ((def.min !== undefined && nv < def.min) || (def.max !== undefined && nv > def.max)) return { ok: false, reason: '"' + s + '" is outside ' + def.min + ' to ' + def.max + ' for ' + def.label };
+    return { ok: true, value: nv };
+  }
+  if (def.type === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) ? { ok: true, value: s }
+    : { ok: false, reason: '"' + s + '" is not a date (YYYY-MM-DD)' };
+  if (def.type === 'ref') {
+    var t = S.entities[s];
+    return t && t.type === def.ref ? { ok: true, value: s } : { ok: false, reason: 'no ' + def.ref + ' record matches "' + s + '"' };
+  }
+  return { ok: true, value: s };
+}
+
+// Write a set of raw values for one record, from one source.
+function writeRecord(type, id, values, source) {
+  var S = project(null), out = { claims: 0, held: 0, refused: [] };
+  var before0 = S.entities[id], versionBefore = before0 && { version: before0.priceVersion, stage: before0.fields.stage && before0.fields.stage.value };
+  var last = { Opportunity: 'stage', Quote: 'status' }[type];
+  var keys = Object.keys(values).sort(function (a, b) { return (a === last) - (b === last); });
+  keys.forEach(function (field) {
+    var raw = values[field];
+    var v = validate(S, type, field, raw);
+    if (!v.ok) {
+      append({ type: 'held', etype: type, entity: id, field: field, raw: String(raw == null ? '' : raw), reason: v.reason, source: source });
+      out.held++; return;
+    }
+    if (v.skip) return;
+    var why = checkRules(type, id, field, v.value, source);
+    if (why) {
+      if (source.kind === 'person') { out.refused.push(why); return; }
+      append({ type: 'held', etype: type, entity: id, field: field, raw: String(raw), reason: why, source: source });
+      out.held++; return;
+    }
+    append({ type: 'claim', etype: type, entity: id, field: field, value: v.value, source: source });
+    out.claims++;
+  });
+  afterWrite(type, id, versionBefore, source);
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Territory access. Accounts carry a territory; contacts, opportunities,
+// quotes and cases follow their account; leads carry a team.
+// ---------------------------------------------------------------------------
+var ALL_ACCESS = { 'Sales Operations': 1, 'CRO': 1 };
+function terrOf(S, ent) {
+  if (ent.type === 'Account') return ent.fields.territory ? ent.fields.territory.value : null;
+  if (ent.type === 'Lead') return ent.fields.team ? ent.fields.team.value : null;
+  var a = ent.fields.account && (S.all || S.entities)[ent.fields.account.value];
+  return a && a.fields.territory ? a.fields.territory.value : null;
+}
+function salesTerritoryOf(S, ent) {
+  return terrOf(S, ent) || (ent.fields.salesTerritory ? ent.fields.salesTerritory.value : null);
+}
+function creatorOf(ent) { var c = ent.changes && ent.changes[0]; return c && c.source.kind === 'person' ? c.source.name : null; }
+function canSee(S, ent, user) {
+  if (ent.type === 'PricingException') return !!(ALL_ACCESS[user.role] || user.role === 'Finance');
+  if (ALL_ACCESS[user.role]) return true;
+  if (user.role === 'Finance') return ent.type === 'Opportunity' && ent.fields.stage && ent.fields.stage.value === 'Closed Won';
+  if (user.role === 'Legal Reviewer') return ent.type === 'Opportunity' && ent.fields.businessUnit && ent.fields.businessUnit.value === 'Public Sector';
+  var t = terrOf(S, ent);
+  return t ? t === user.territory : creatorOf(ent) === user.name;
+}
+function canEdit(S, ent, user) {
+  if (user.role === 'Sales Operations') return true;
+  if (user.role === 'CRO' || user.role === 'Finance' || user.role === 'Legal Reviewer') return false;
+  return canSee(S, ent, user);
+}
+// The projection a given person is allowed to see. Everything in the views is built from this.
+function filterView(raw, user) {
+  var out = { regionReviewed: raw.regionReviewed, fastReviews: raw.fastReviews, entities: {}, all: raw.entities, conflicts: [], held: [], signoffs: {}, qdecisions: {}, legal: {} };
+  Object.keys(raw.entities).forEach(function (id) { if (canSee(raw, raw.entities[id], user)) out.entities[id] = raw.entities[id]; });
+  out.conflicts = raw.conflicts.filter(function (c) { return out.entities[c.entity]; });
+  out.held = raw.held.filter(function (h) { return out.entities[h.entity] || (!raw.entities[h.entity] && ALL_ACCESS[user.role]); });
+  Object.keys(raw.signoffs).forEach(function (id) { if (out.entities[id]) out.signoffs[id] = raw.signoffs[id]; });
+  Object.keys(raw.legal).forEach(function (id) { if (out.entities[id]) out.legal[id] = raw.legal[id]; });
+  Object.keys(raw.qdecisions).forEach(function (id) { if (out.entities[id]) out.qdecisions[id] = raw.qdecisions[id]; });
+  return out;
+}
+
+function legalApproved(S, id) {
+  var l = S.legal && S.legal[id];
+  return !!(l && l.length && l[l.length - 1].decision === 'approved');
+}
+function isClosed(st) { return st === 'Closed Won' || st === 'Closed Lost'; }
+
+// Business rules on writes. Each returns a reason (the write is refused) or null.
+function checkRules(type, id, field, value, source) {
+  var S = project(null);
+  if (source.kind === 'person' && type === 'PricingException' && userInfo(source.name).role !== 'Sales Operations') return 'Only Sales Operations can create or change pricing exceptions.';
+  if (source.kind === 'person') {
+    var user = userInfo(source.name), cur0 = S.entities[id];
+    var tf = type === 'Account' ? 'territory' : type === 'Lead' ? 'team' : null;
+    var fin = type === 'Opportunity' && field === 'bookingEntity';
+    if (fin && user.role !== 'Finance' && user.role !== 'Sales Operations') return 'Only Finance (or Sales Operations) can edit Booking Entity.';
+    if (fin && user.role === 'Finance') {
+      if (!(cur0 && canSee(S, cur0, user))) return 'Finance can edit Booking Entity on the Closed Won opportunities it can see.';
+    } else if (cur0) {
+      if (!canEdit(S, cur0, user)) return user.role === 'Finance' || user.role === 'CRO' || user.role === 'Legal Reviewer'
+        ? 'Your role (' + user.role + ') cannot edit this record.' : 'This record is outside your territory (' + (user.territory || 'none') + '); you cannot edit it.';
+      if (field === tf && user.role !== 'Sales Operations' && cur0.fields[tf] && cur0.fields[tf].value !== value) return 'Only Sales Operations can move a record between territories.';
+    } else {
+      if (field === tf && !ALL_ACCESS[user.role] && value !== user.territory) return 'You can only create records in your own territory (' + (user.territory || 'none') + ').';
+      if (field === 'account') {
+        var tgt = S.entities[value];
+        if (tgt && !canEdit(S, tgt, user)) return 'That account is outside your territory; you cannot add records to it.';
+      }
+      if (user.role === 'Finance' || user.role === 'CRO' || user.role === 'Legal Reviewer') return 'Your role (' + user.role + ') cannot create records.';
+    }
+  }
+  if (type === 'Opportunity' && field === 'stage') {
+    var o = S.entities[id], ov = function (k) { return o && o.fields[k] ? String(o.fields[k].value).trim() : ''; };
+    var curStage = ov('stage');
+    if (curStage && isClosed(curStage) && curStage !== value && !(source.kind === 'person' && userInfo(source.name).role === 'Sales Operations'))
+      return 'This opportunity is ' + curStage + '. Only Sales Operations can reopen a closed opportunity.';
+    var missing = [], ps = ov('businessUnit') === 'Public Sector';
+    if (ps && (value === 'Proposal' || value === 'Negotiation' || value === 'Closed Won') && !legalApproved(S, id))
+      return 'Public Sector opportunities need a recorded legal review approval before reaching ' + value + '.';
+    if (value === 'Closed Won') {
+      if (ps) { if (!ov('contractAwardRef')) missing.push('a contract award reference'); }
+      else if (!ov('poNumber')) missing.push('a customer PO number');
+      var hasQ = Object.values(S.entities).some(function (x) { return x.type === 'Quote' && x.fields.opportunity && x.fields.opportunity.value === id && x.fields.status && x.fields.status.value === 'Accepted'; });
+      if (!hasQ) missing.push('an accepted quote attached to this opportunity');
+      if (missing.length) return 'Cannot mark Closed Won: missing ' + missing.join(' and ') + '.';
+    }
+    if (value === 'Closed Lost') {
+      if (!ov('lossReason')) return 'Cannot mark Closed Lost: a loss reason is required (' + LOSS_REASONS.join(', ') + ').';
+      if (ov('lossReason') === 'Competitor' && !ov('competitor')) return 'Cannot mark Closed Lost: the reason is Competitor, so name the competitor.';
+    }
+  }
+  if (type === 'Quote' && field === 'status') {
+    var q = S.entities[id], cur = q && q.fields.status && q.fields.status.value;
+    if ((value === 'Sent' || value === 'Accepted') && q) {
+      var ap = approvalOf(S, q);
+      if (!ap.ok) return 'Cannot mark the quote ' + value + ': ' + ap.status + '.';
+    }
+    if (value === 'Accepted' && cur !== 'Sent') return 'A quote must be Sent before it can be Accepted.';
+  }
+  if (type === 'Quote' && (field === 'discount' || field === 'amount')) {
+    var q2 = S.entities[id];
+    if (q2 && q2.fields.status && q2.fields.status.value === 'Accepted' && q2.fields[field] && q2.fields[field].value !== value)
+      return 'An accepted quote\'s price cannot be changed; create a new quote.';
+  }
+  return null;
+}
+// After a save: a quote whose price changed after it was sent goes back to Draft and needs approval again.
+function afterWrite(type, id, before, source) {
+  var q = project(null).entities[id];
+  if (type === 'Opportunity' && q && before && before.stage && isClosed(before.stage) && q.fields.stage && q.fields.stage.value !== before.stage)
+    append({ type: 'reopen', entity: id, from: before.stage, to: q.fields.stage.value, by: source.name, role: source.kind === 'person' ? userInfo(source.name).role : source.kind });
+  if (type !== 'Quote') return;
+  if (q && before && before.version && q.priceVersion !== before.version && q.fields.status && q.fields.status.value === 'Sent')
+    append({ type: 'claim', etype: 'Quote', entity: id, field: 'status', value: 'Draft', source: { kind: 'system', name: 'price changed after sending' } });
+}
+
+// ---------------------------------------------------------------------------
+// Discount approval policy and the approval state of a quote.
+// ---------------------------------------------------------------------------
+var POLICY_EFFECTIVE_DEFAULT = '2027-04-01';
+function cfg(key, dflt) {
+  for (var i = events.length - 1; i >= 0; i--) if (events[i].type === 'config' && events[i].key === key) return events[i].value;
+  return dflt;
+}
+// Pricing policy in force on a date. Before the CFO's policy: manager approval above 15%.
+// From its effective date: manager above 10%, and a Regional VP as well above 25%.
+function policyFor(date) {
+  return date >= cfg('policyEffective', POLICY_EFFECTIVE_DEFAULT) ? { mgr: 10, vp: 25, name: 'CFO pricing policy' } : { mgr: 15, vp: null, name: 'original policy' };
+}
+function stepsFor(d, pol) {
+  var steps = [];
+  if (d > pol.mgr) steps.push('Manager');
+  if (pol.vp !== null && d > pol.vp) steps.push('VP');
+  return steps;
+}
+function approvalOf(S, q) {
+  var d = Number(q.fields.discount ? q.fields.discount.value : 0) || 0;
+  var all = S.qdecisions[q.id] || [];
+  var valid = all.filter(function (x) { return x.version === (q.priceVersion || 0); });
+  // An approval given under an earlier policy stays good until the price is edited.
+  var firstOk = valid.find(function (x) { return x.decision === 'approved'; });
+  var pol = policyFor(firstOk ? dateOf(firstOk.at) : todayStr());
+  var steps = stepsFor(d, pol);
+  var exc = exceptionFor(S, q, d);
+  if (exc) steps = steps.filter(function (x) { return x !== 'VP'; });
+  var res = { exception: exc, steps: steps, all: all, valid: valid, ok: false, next: null, status: '', policy: pol.name, discount: d };
+  if (!steps.length) {
+    res.ok = true; res.status = firstOk ? 'Approved' : 'No approval needed';
+    res.voluntary = d > 0 && !firstOk;
+    return res;
+  }
+  var fast = valid.find(function (x) { return x.fast && x.decision === 'approved'; });
+  if (fast) { res.ok = true; res.fast = fast; res.status = 'Approved (Quarter-end fast-track by ' + fast.by + ')'; return res; }
+  var rej = valid.find(function (x) { return x.decision === 'rejected'; });
+  if (rej) { res.status = 'Rejected by ' + rej.by; return res; }
+  for (var i = 0; i < steps.length; i++) {
+    var done = valid.find(function (x) { return x.step === steps[i] && x.decision === 'approved'; });
+    if (!done) { res.next = steps[i]; res.status = 'Awaiting ' + steps[i] + ' approval'; return res; }
+  }
+  res.ok = true; res.status = 'Approved'; return res;
+}
+// A pricing exception: a dated, account-specific ceiling the CRO has agreed. It covers discounts
+// above the normal VP threshold (25%) up to its limit, for quotes priced within its dates.
+var VP_THRESHOLD = 25;
+function exceptionFor(S, q, d) {
+  if (d <= VP_THRESHOLD || !q.fields.account) return null;
+  var priced = dateOf(q.pricedAt || q.createdAt), hit = null;
+  Object.values(S.all || S.entities).forEach(function (x) {
+    if (hit || x.type !== 'PricingException' || !x.fields.account || x.fields.account.value !== q.fields.account.value) return;
+    var lim = Number(x.fields.limit ? x.fields.limit.value : 0), from = x.fields.startDate ? x.fields.startDate.value : '0000-00-00', to = x.fields.expires ? x.fields.expires.value : '';
+    if (d <= lim && priced >= from && to && priced <= to) hit = { id: x.id, name: nameOf(x), limit: lim, authoriser: x.fields.authoriser ? x.fields.authoriser.value : '', expires: to, from: from === '0000-00-00' ? '' : from, note: x.fields.note ? x.fields.note.value : '' };
+  });
+  return hit;
+}
+
+// Why the signed-in person may not decide this step now (null = allowed).
+function oi0(owner) { return userInfo(owner); }
+function canDecide(S, q, step, user) {
+  var ap = approvalOf(S, q);
+  if (ap.next !== step && !(ap.voluntary && step === 'Manager')) return 'This quote is not waiting for ' + step + ' approval.';
+  var owner = q.fields.owner ? String(q.fields.owner.value) : '';
+  if (user.name === owner) return 'You cannot approve your own quote.';
+  var prior = ap.valid.some(function (d) { return d.by === user.name && d.decision === 'approved'; });
+  if (prior) return 'You already approved an earlier step of this quote.';
+  if (step === 'Manager') {
+    var oi = userInfo(owner);
+    if (oi.manager ? oi.manager === user.name : user.role === 'Sales Manager') return null;
+    return 'Only ' + (oi.manager || 'the rep\'s sales manager') + ' (the rep\'s manager) can give this approval.';
+  }
+  if (step === 'VP') {
+    var terr = terrOf(S, q) || oi0(owner).territory;
+    if (user.role === 'CRO' || (user.role === 'Regional VP' && user.territory === terr)) return null;
+    return 'Only the Regional VP for ' + (terr || 'the territory') + ' (or the CRO) can give this approval.';
+  }
+  return 'Unknown approval step.';
+}
+function canFastTrack(S, q, user) {
+  if (user.role !== 'CRO') return 'Only the CRO can fast-track approvals.';
+  if (!isQuarterEndWindow(todayStr())) return 'Fast-track is only available on the last two business days of a quarter (' + lastTwoBusinessDays(todayStr()).reverse().join(' and ') + ' this quarter).';
+  var ap = approvalOf(S, q);
+  if (ap.ok || !ap.steps.length) return 'This quote does not need approval.';
+  if (/^Rejected/.test(ap.status)) return 'This quote was rejected; it needs to be changed first.';
+  if (q.fields.owner && q.fields.owner.value === user.name) return 'You cannot approve your own quote.';
+  return null;
+}
+function fastTrack(quoteId, comment) {
+  var S = project(null), q = S.entities[quoteId], user = me();
+  if (!q) return 'Quote not found.';
+  var why = canFastTrack(S, q, user);
+  if (why) return why;
+  append({ type: 'qdecision', quote: quoteId, step: 'ALL', fast: true, decision: 'approved', by: user.name, role: user.role, comment: String(comment || '').trim(),
+    version: q.priceVersion || 0, discount: Number(q.fields.discount ? q.fields.discount.value : 0), amount: Number(q.fields.amount ? q.fields.amount.value : 0) });
+  return null;
+}
+function decide(quoteId, step, decision, comment) {
+  var S = project(null), q = S.entities[quoteId], user = me();
+  if (!q) return 'Quote not found.';
+  if (decision === 'rejected' && !String(comment || '').trim()) return 'A comment is required when rejecting.';
+  var why = canDecide(S, q, step, user);
+  if (why) return why;
+  append({ type: 'qdecision', quote: quoteId, step: step, decision: decision, by: user.name, role: user.role, comment: String(comment || '').trim(),
+    version: q.priceVersion || 0, discount: Number(q.fields.discount ? q.fields.discount.value : 0), amount: Number(q.fields.amount ? q.fields.amount.value : 0) });
+  return null;
+}
+
+function keyField(type) {
+  var f = SCHEMA[type].fields;
+  return Object.keys(f).filter(function (k) { return f[k].required; })[0];
+}
+function newId(type) { return type.slice(0, 3).toLowerCase() + '-' + Math.random().toString(36).slice(2, 8); }
+function findByKey(S, type, field, key) {
+  var k = String(key == null ? '' : key).trim().toLowerCase();
+  if (!k) return null;
+  var hit = Object.values(S.entities).find(function (e) {
+    return e.type === type && e.fields[field] && String(e.fields[field].value).toLowerCase() === k;
+  });
+  return hit ? hit.id : null;
+}
+
+function contactByEmail(S, email) {
+  var em = String(email || '').trim().toLowerCase();
+  if (!em) return null;
+  var hit = Object.values(S.entities).find(function (e) { return e.type === 'Contact' && e.fields.email && String(e.fields.email.value).toLowerCase() === em; });
+  return hit ? hit.id : null;
+}
+
+// Enrichment feed: marketing's weekly file. It fills gaps and corroborates; where it disagrees with a
+// stored value (especially one a person entered) the disagreement is held for a person, not applied.
+var ENRICH_FIELDS = ['title', 'phone', 'mobile', 'country', 'notes', 'leadSource'];
+function loadEnrichment(csv, label, by) {
+  var rows = parseCsv(csv), src = { kind: 'automation', name: label };
+  var rep = { label: label, by: by, rows: rows.length, filled: [], agreed: [], conflicts: [], listed: [], unmatched: [] };
+  rows.forEach(function (r, i) {
+    var S0 = project(null);
+    var id = contactByEmail(S0, r.email) || (r.name ? findByKey(S0, 'Contact', 'name', r.name) : null);
+    var label_ = r.email || r.name || '(blank)';
+    if (!id) { rep.unmatched.push({ row: i + 2, who: label_, why: 'No contact with this email or name; nothing created' }); return; }
+    ENRICH_FIELDS.forEach(function (f) {
+      var v = String(r[f] == null ? '' : r[f]).trim();
+      if (!v) return;
+      var before = project(null), cur = before.entities[id].fields[f], c0 = before.conflicts.length;
+      var vals = {}; vals[f] = v;
+      var w = writeRecord('Contact', id, vals, src);
+      var after = project(null), now = after.entities[id].fields[f];
+      var item = { row: i + 2, who: nameOf(before.entities[id]), field: f, value: v, kept: cur ? String(cur.value) : '', from: cur ? srcLabel(cur.source) : '' };
+      if (w.held) return;
+      if (after.conflicts.length > c0) rep.conflicts.push(item);
+      else if (!cur) rep.filled.push(item);
+      else if (String(cur.value) === v) rep.agreed.push(item);
+      else if (now && String(now.value) === String(cur.value)) rep.listed.push(item);
+      else rep.filled.push(item);
+    });
+  });
+  append({ type: 'enrichment', report: rep, by: by });
+  return rep;
+}
+function enrichHtml(rp) {
+  var t = function (items, cols, role) {
+    return items.length ? '<table><tr>' + cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' + items.map(function (it) {
+      return '<tr data-role="' + role + '">' + cols.map(function (c) { return '<td>' + esc(c[1](it)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '<p class="muted">None.</p>'; };
+  var base = [['Row', function (i) { return i.row; }], ['Contact', function (i) { return i.who; }], ['Field', function (i) { return i.field; }], ['Feed says', function (i) { return i.value; }]];
+  return '<div class="card" data-role="enrich-report"><b>Enrichment "' + esc(rp.label) + '"</b>: ' + rp.rows + ' row(s); ' + rp.filled.length + ' value(s) loaded, ' + rp.agreed.length + ' agreed, ' + rp.conflicts.length + ' new disagreement(s) held for a person, ' +
+    rp.listed.length + ' already listed or decided, ' + rp.unmatched.length + ' row(s) with no matching contact.' +
+    '<h3>Disagreements held for a person (see Review)</h3>' + t(rp.conflicts, base.concat([['Stored value', function (i) { return i.kept; }], ['Stored value from', function (i) { return i.from; }]]), 'enrich-conflict') +
+    '<h3>Loaded (filled a gap)</h3>' + t(rp.filled, base, 'enrich-filled') + '<h3>Unmatched rows</h3>' + t(rp.unmatched, [['Row', function (i) { return i.row; }], ['Who', function (i) { return i.who; }], ['Why', function (i) { return i.why; }]], 'enrich-unmatched') + '</div>';
+}
+function importRows(type, rows, source) {
+  var kf = keyField(type), res = { records: 0, claims: 0, held: 0 };
+  rows.forEach(function (row) {
+    var S = project(null);
+    var id = (type === 'Contact' && row.email && contactByEmail(S, row.email)) || findByKey(S, type, kf, row[kf]) || newId(type);
+    var values = {};
+    Object.keys(row).forEach(function (f) {
+      var fd = SCHEMA[type].fields[f], raw = row[f];
+      if (fd && fd.type === 'ref' && String(raw).trim() !== '') {
+        var target = findByKey(S, fd.ref, keyField(fd.ref), raw);
+        if (!target) {
+          append({ type: 'held', etype: type, entity: id, field: f, raw: String(raw), reason: 'no ' + fd.ref + ' named "' + String(raw).trim() + '" exists', source: source });
+          res.held++; return;
+        }
+        values[f] = target; return;
+      }
+      values[f] = raw;
+    });
+    var w = writeRecord(type, id, values, source);
+    res.records++; res.claims += w.claims; res.held += w.held;
+  });
+  return res;
+}
+
+// One value from one source (automation feed, manual entry, or import).
+function recordValue(type, key, field, raw, source) {
+  var S = project(null), kf = keyField(type);
+  var existing = findByKey(S, type, kf, key);
+  var id = existing || newId(type);
+  var values = {};
+  if (!existing) values[kf] = key;
+  var fd = SCHEMA[type].fields[field];
+  if (fd && fd.type === 'ref') values[field] = findByKey(S, fd.ref, keyField(fd.ref), raw) || raw;
+  else values[field] = raw;
+  return writeRecord(type, id, values, source);
+}
+
+// Quoted-field CSV parser (commas and doubled quotes inside quotes; CRLF or LF).
+function parseCsvRows(text) {
+  var rows = [], row = [], cell = '', q = false, i, c, t = String(text);
+  for (i = 0; i < t.length; i++) {
+    c = t[i];
+    if (q) {
+      if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c;
+    } else if (c === '"' && cell === '') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && t[i + 1] === '\n') i++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (x) { return x.trim() !== ''; }); });
+}
+function parseCsv(text) {
+  var rows = parseCsvRows(text);
+  if (rows.length < 2) return [];
+  var head = rows[0].map(function (h) { return h.trim(); });
+  return rows.slice(1).map(function (cells) {
+    var row = {};
+    head.forEach(function (h, i) { row[h] = (cells[i] || '').trim(); });
+    return row;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Lead import (badge scans, event lists): match, normalise, load or report.
+// ---------------------------------------------------------------------------
+var SOURCE_ALIASES = { 'expo-retail': 'Retail Expo', 'retail expo': 'Retail Expo' };
+LEAD_SOURCES.forEach(function (x) { SOURCE_ALIASES[x.toLowerCase()] = x; });
+var COUNTRY_ALIASES = { 'uk': 'United Kingdom', 'u.k.': 'United Kingdom', 'gb': 'United Kingdom', 'great britain': 'United Kingdom', 'england': 'United Kingdom',
+  'us': 'United States', 'usa': 'United States', 'u.s.': 'United States', 'u.s.a.': 'United States', 'united states of america': 'United States',
+  'españa': 'Spain', 'espana': 'Spain', 'deutschland': 'Germany', 'italia': 'Italy', 'eire': 'Ireland', 'republic of ireland': 'Ireland', 'holland': 'Netherlands' };
+var COUNTRY_TERRITORY = { 'United Kingdom': 'EMEA', 'Ireland': 'EMEA', 'Italy': 'EMEA', 'Germany': 'EMEA', 'Spain': 'EMEA', 'France': 'EMEA', 'Netherlands': 'EMEA',
+  'Belgium': 'EMEA', 'Sweden': 'EMEA', 'Norway': 'EMEA', 'Denmark': 'EMEA', 'Portugal': 'EMEA', 'Switzerland': 'EMEA', 'United Arab Emirates': 'EMEA', 'South Africa': 'EMEA',
+  'United States': 'North America', 'Canada': 'North America', 'Mexico': 'North America',
+  'Singapore': 'APAC', 'Australia': 'APAC', 'Japan': 'APAC', 'India': 'APAC', 'New Zealand': 'APAC', 'China': 'APAC', 'Hong Kong': 'APAC', 'South Korea': 'APAC' };
+var DIAL = { 'United Kingdom': '+44' };
+
+function normCountry(raw) {
+  var t = String(raw || '').trim();
+  return COUNTRY_ALIASES[t.toLowerCase()] || t;
+}
+function normPhone(raw, country) {
+  var t = String(raw || '').trim();
+  if (!t || /^(n\/?a|none|null|-+|tbc|unknown)$/i.test(t)) return { value: '', dropped: t };
+  if (DIAL[country] && /^0\d/.test(t)) t = DIAL[country] + ' ' + t.replace(/^0/, '');
+  return { value: t };
+}
+function accountNameOf(S, contactEnt) {
+  var a = contactEnt.fields.account && S.entities[contactEnt.fields.account.value];
+  return a ? nameOf(a) : '';
+}
+function sameCo(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+
+function importLeads(csv, label, by) {
+  var rows = parseCsv(csv), report = { label: label, by: by, rows: rows.length, loaded: [], skipped: [], review: [], rejected: [] };
+  var src = { kind: 'import', name: 'Lead import: ' + label };
+  rows.forEach(function (r, i) {
+    var n = i + 2, g = function (k) { return String(r[k] == null ? '' : r[k]).trim(); };
+    var name = (g('first_name') + ' ' + g('last_name')).trim() || '(no name)';
+    var item = { row: n, name: name, company: g('company'), email: g('email') };
+    var rej = [];
+    if (!g('last_name')) rej.push('Last name is blank');
+    if (!g('company')) rej.push('Company is blank');
+    var source = SOURCE_ALIASES[g('lead_source').toLowerCase()];
+    if (!g('lead_source')) rej.push('Lead source is blank');
+    else if (!source) rej.push('Unknown lead source "' + g('lead_source') + '"');
+    if (rej.length) { item.reason = rej.join('; '); report.rejected.push(item); return; }
+
+    var S = project(null), email = g('email').toLowerCase();
+    var hit = null;
+    Object.values(S.entities).forEach(function (e) {
+      if (hit || (e.type !== 'Lead' && e.type !== 'Contact')) return;
+      var em = e.fields.email ? String(e.fields.email.value).toLowerCase() : '';
+      if (email && em === email) hit = e;
+    });
+    if (!hit && !email) {
+      Object.values(S.entities).forEach(function (e) {
+        if (!hit && e.type === 'Lead' && nameOf(e).toLowerCase() === name.toLowerCase() && sameCo(e.fields.company && e.fields.company.value, g('company'))) hit = e;
+      });
+    }
+    if (hit) {
+      var theirCo = hit.type === 'Contact' ? accountNameOf(S, hit) : (hit.fields.company ? String(hit.fields.company.value) : '');
+      item.existing = hit.type + ' ' + nameOf(hit) + (theirCo ? ' at ' + theirCo : '');
+      item.existingId = hit.id; item.existingType = hit.type;
+      if (sameCo(theirCo, g('company'))) { item.reason = 'Already in the CRM as ' + item.existing + '; nothing changed'; report.skipped.push(item); }
+      else { item.reason = 'Matches existing ' + item.existing + ' but the row says "' + g('company') + '". Not loaded; existing record untouched. A person should review.'; report.review.push(item); }
+      return;
+    }
+    var country = normCountry(g('country')), warnings = [];
+    var ph = normPhone(g('phone'), country);
+    if (ph.dropped) warnings.push('Phone "' + ph.dropped + '" is not a number, left blank');
+    var revRaw = g('annual_revenue_usd').replace(/[,\s$]/g, '');
+    var team = COUNTRY_TERRITORY[country];
+    if (!team) warnings.push('No team known for country "' + country + '"; lead is unassigned');
+    var id = newId('Lead');
+    var values = { firstName: g('first_name'), lastName: g('last_name'), company: g('company'), email: email, phone: ph.value, leadSource: source,
+      country: country, revenue: revRaw, notes: g('notes'), status: 'New', team: team || '' };
+    var w = writeRecord('Lead', id, values, src);
+    if (w.held) warnings.push(w.held + ' value(s) held for review');
+    item.leadId = id; item.team = team || ''; item.warnings = warnings;
+    report.loaded.push(item);
+  });
+  append({ type: 'leadimport', report: report, by: by });
+  return report;
+}
+
+function reportHtml(rep) {
+  function tbl(items, cols, role) {
+    if (!items.length) return '<p class="muted">None.</p>';
+    return '<table><tr><th>Row</th><th>Person</th><th>Company</th>' + cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' +
+      items.map(function (it) {
+        return '<tr data-role="' + role + '"><td>' + it.row + '</td><td>' + esc(it.name) + '</td><td>' + esc(it.company) + '</td>' +
+          cols.map(function (c) { return '<td>' + esc(c[1](it)) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table>';
+  }
+  return '<div class="card" data-role="import-report"><b>Lead import "' + esc(rep.label) + '"</b>: ' + rep.rows + ' row(s). ' +
+    rep.loaded.length + ' loaded, ' + rep.skipped.length + ' skipped as duplicates, ' + rep.review.length + ' for review, ' + rep.rejected.length + ' rejected.' +
+    '<h3>Rejected rows (not loaded)</h3>' + tbl(rep.rejected, [['Reason', function (i) { return i.reason; }]], 'rejected-row') +
+    '<h3>Matches an existing record at a different company: for a person to review</h3>' + tbl(rep.review, [['Reason', function (i) { return i.reason; }]], 'review-row') +
+    '<h3>Skipped as duplicates</h3>' + tbl(rep.skipped, [['Reason', function (i) { return i.reason; }]], 'skipped-row') +
+    '<h3>Loaded</h3>' + tbl(rep.loaded, [['Team', function (i) { return i.team || '(unassigned)'; }], ['Notes', function (i) { return (i.warnings || []).join('; '); }]], 'loaded-row') + '</div>';
+}
+
+function seed() {
+  var src = { kind: 'import', name: 'sample CRM export (2026-11)' };
+  importRows('Account', [
+    { name: 'Bluefern Logistics', industry: 'Software', type: 'Customer', currency: 'USD', revenue: '4200000', city: 'Dayton' },
+    { name: 'Harrow & Vale Foods', industry: 'Retail', type: 'Prospect', currency: 'GBP', revenue: '980000', city: 'Bristol' },
+    { name: 'Quillmark Systems', industry: 'Software', type: 'Partner', currency: 'EUR', revenue: '15500000', city: 'Leiden' },
+    { name: 'Pinecrest Dental Group', industry: 'Healthcare', type: 'Customer', currency: 'USD', revenue: '2750000', city: 'Tacoma' },
+    { name: 'Tessellate Labs', industry: 'Tech', type: 'Prospect', currency: 'USD', revenue: '310000', city: 'Austin' }
+  ], src);
+  importRows('Contact', [
+    { name: 'Dana Whitfield', email: 'dana.whitfield@example.com', title: 'Operations Director', account: 'Bluefern Logistics', leadSource: 'Referral' },
+    { name: 'Oliver Sato', email: 'oliver.sato@example.com', title: 'Procurement Lead', account: 'Harrow & Vale Foods', leadSource: 'Trade show' },
+    { name: 'Priya Raman', email: 'priya.raman@example.com', title: 'CTO', account: 'Quillmark Systems', leadSource: 'Web' }
+  ], src);
+  importRows('Opportunity', [
+    { name: 'Bluefern fleet telematics', account: 'Bluefern Logistics', stage: 'Proposal', amount: '185000', closeDate: '2027-02-15' },
+    { name: 'Harrow & Vale POS rollout', account: 'Harrow & Vale Foods', stage: 'Closed-Won', amount: '64000', closeDate: '2026-12-20' },
+    { name: 'Quillmark data platform', account: 'Quillmark Systems', stage: 'Negotiation', amount: '420000', closeDate: '2027-03-31' },
+    { name: 'Pinecrest intake portal', account: 'Pinecrest Dental Group', stage: 'Qualification', amount: '58000', closeDate: '2027-01-10' }
+  ], src);
+  importRows('Case', [
+    { subject: 'Dashboard export failing for EU region', account: 'Quillmark Systems', priority: 'High', status: 'Working' },
+    { subject: 'Invoice mismatch Q3', account: 'Bluefern Logistics', priority: 'Urgent', status: 'New' }
+  ], src);
+  // An automation disagrees with the import: this becomes a held conflict.
+  recordValue('Account', 'Bluefern Logistics', 'industry', 'Retail', { kind: 'automation', name: 'enrichment-bot' });
+}
+if (events.length === 0) seed();
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function iso(ms) { return new Date(ms).toISOString(); }
+function person() { return { kind: 'person', name: document.getElementById('me').value.trim() || 'unnamed user' }; }
+function me() { return userInfo(person().name); }
+function srcLabel(s) { return s.kind + ': ' + s.name; }
+var RAW = null;
+function S() { RAW = project(ui.asOf); return filterView(RAW, me()); }
+function nameOf(ent) {
+  if (ent.type === 'PricingException') {
+    var ac = ent.fields.account && (RAW ? RAW.entities[ent.fields.account.value] : null);
+    return (ac ? nameOf(ac) : 'Exception') + ' up to ' + (ent.fields.limit ? ent.fields.limit.value : '?') + '%';
+  }
+  if (ent.type === 'Lead') {
+    var fv = function (f) { return ent.fields[f] ? String(ent.fields[f].value) : ''; };
+    return (fv('firstName') + ' ' + fv('lastName')).trim() || ent.id;
+  }
+  var kf = keyField(ent.type); return ent.fields[kf] ? String(ent.fields[kf].value) : ent.id;
+}
+function byName(a, b) { return nameOf(a).localeCompare(nameOf(b)); }
+function openConf(s, id, f) { return s.conflicts.filter(function (c) { return c.status === 'open' && c.entity === id && c.field === f; }); }
+function heldFor(s, id, f) { return s.held.filter(function (h) { return h.status === 'held' && h.entity === id && h.field === f; }); }
+function valText(s, type, field, value) {
+  var fd = SCHEMA[type].fields[field];
+  if (fd && fd.type === 'ref') { var t = (RAW || s).entities[value]; return esc(t ? nameOf(t) : value); }
+  if (fd && fd.thousands && typeof value === 'number') return esc(value.toLocaleString('en-US'));
+  return esc(value);
+}
+function guard() {
+  if (ui.asOf !== null) {
+    ui.notice = 'Read-only: you are viewing the app as of ' + iso(ui.asOf) + '. Go back to now to make changes.';
+    return false;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Views
+// ---------------------------------------------------------------------------
+function navHtml(s) {
+  var openC = s.conflicts.filter(function (c) { return c.status === 'open'; }).length;
+  var heldC = s.held.filter(function (h) { return h.status === 'held'; }).length;
+  var items = [
+    ['home', '', 'Home'], ['list', 'Lead', 'Leads'], ['list', 'Account', 'Accounts'], ['list', 'Contact', 'Contacts'],
+    ['list', 'Opportunity', 'Opportunities'], ['list', 'Quote', 'Quotes'], ['approvals', '', 'Approvals'], ['fasttrack', '', 'Fast-track review'], ['reports', '', 'Commission and revenue'], ['regionreview', '', 'Region review'], ['exceptions', '', 'Pricing exceptions'], ['pipeline', '', 'Pipeline report'], ['policy', '', 'Policy'], ['list', 'Case', 'Cases'],
+    ['review', '', 'Review (' + openC + ' conflicts, ' + heldC + ' held)'],
+    ['history', '', 'History'], ['import', '', 'Import & feeds']
+  ];
+  return items.map(function (it) {
+    var on = ui.view === it[0] && (it[0] !== 'list' || ui.type === it[1]);
+    return '<button class="' + (on ? 'on' : '') + '" data-act="nav" data-view="' + it[0] + '" data-type="' + it[1] + '">' + esc(it[2]) + '</button>';
+  }).join('');
+}
+
+function homeView(s) {
+  var counts = TYPES.map(function (t) {
+    var n = Object.values(s.entities).filter(function (e) { return e.type === t; }).length;
+    return '<div class="stat"><span class="muted">' + esc(SCHEMA[t].plural) + '</span><b>' + n + '</b></div>';
+  }).join('');
+  var openC = s.conflicts.filter(function (c) { return c.status === 'open'; }).length;
+  var heldC = s.held.filter(function (h) { return h.status === 'held'; }).length;
+  var stat = '<div class="stat"><span class="muted">Open conflicts</span><b>' + openC + '</b></div>' +
+             '<div class="stat"><span class="muted">Held values</span><b>' + heldC + '</b></div>';
+  var rows = STAGES.map(function (st) {
+    var ops = Object.values(s.entities).filter(function (e) { return e.type === 'Opportunity' && e.fields.stage && stageNorm(e.fields.stage.value) === st; });
+    var old = ops.filter(function (e) { return e.fields.stage.value !== st; }).length;
+    var sum = ops.reduce(function (a, e) { return a + (Number(e.fields.amount && e.fields.amount.value) || 0); }, 0);
+    return '<tr><td>' + esc(st) + (old ? ' <span class="muted">(' + old + ' recorded under the old name)</span>' : '') + '</td><td>' + ops.length + '</td><td>' + sum + '</td></tr>';
+  }).join('');
+  return '<h2>Overview</h2><div class="cards">' + counts + stat + '</div>' +
+    '<h3>Pipeline by stage</h3><table><tr><th>Stage</th><th>Opportunities</th><th>Amount</th></tr>' + rows + '</table>' +
+    unassignedBlock(s) +
+    '<p><button data-act="reset">Reset to sample data</button></p>';
+}
+
+function matchesQ(s, ent, q) {
+  var needle = q.toLowerCase();
+  return Object.keys(ent.fields).some(function (f) {
+    var v = ent.fields[f].value, def = SCHEMA[ent.type].fields[f];
+    var text = def && def.type === 'ref' ? (s.entities[v] ? nameOf(s.entities[v]) : '') : String(v);
+    return text.toLowerCase().indexOf(needle) >= 0;
+  });
+}
+function searchView(s) {
+  var q = ui.q || '';
+  var hits = Object.values(s.entities).filter(function (e) { return q && matchesQ(s, e, q); }).sort(byName);
+  return '<h2>Search: ' + esc(q) + '</h2>' + (hits.length ? '<table>' + hits.map(function (e) {
+    return '<tr class="click" data-role="row" data-act="open" data-type="' + e.type + '" data-id="' + esc(e.id) + '"><td>' + esc(e.type) + '</td><td>' + esc(nameOf(e)) + '</td></tr>';
+  }).join('') + '</table>' : '<p class="muted">No visible records match.</p>');
+}
+function unassignedBlock(s) {
+  if (!ALL_ACCESS[me().role]) return '';
+  var un = Object.values(s.entities).filter(function (e) { return e.type === 'Account' && !e.fields.territory; });
+  if (!un.length) return '';
+  return '<h3>Accounts without a territory (' + un.length + ')</h3><p class="muted">Only Sales Operations and the CRO can see these until a territory is set.</p><table data-role="unassigned">' + un.map(function (e) {
+    return '<tr class="click" data-role="row" data-act="open" data-type="Account" data-id="' + esc(e.id) + '"><td>' + esc(nameOf(e)) + '</td></tr>';
+  }).join('') + '</table>';
+}
+function listView(s, type) {
+  var def = SCHEMA[type], fields = formFields(type);
+  var ents = Object.values(s.entities).filter(function (e) { return e.type === type; }).sort(byName);
+  var head = fields.map(function (f) { return '<th>' + esc(def.fields[f].label) + '</th>'; }).join('');
+  var body = ents.map(function (e) {
+    return '<tr class="click" data-role="row" data-act="open" data-type="' + type + '" data-id="' + esc(e.id) + '">' +
+      fields.map(function (f) {
+        var c = e.fields[f];
+        return '<td>' + (c ? valText(s, type, f, c.value) : '<span class="muted">—</span>') +
+          (openConf(s, e.id, f).length ? ' <span class="badge warn">conflict</span>' : '') + '</td>';
+      }).join('') + '</tr>';
+  }).join('');
+  return '<div class="row"><h2 class="grow">' + esc(def.plural) + '</h2>' +
+    '<button class="primary" data-act="new" data-type="' + type + '">New ' + esc(type) + '</button></div>' +
+    '<table><tr>' + head + '</tr>' + (body || '<tr><td class="muted" colspan="' + fields.length + '">No accepted records.</td></tr>') + '</table>';
+}
+
+function fieldInput(s, type, field, value) {
+  var fd = SCHEMA[type].fields[field];
+  var v = value === undefined ? '' : String(value);
+  if (fd.type === 'enum') {
+    return '<select name="' + field + '"><option value="">— not set —</option>' +
+      fd.values.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>';
+  }
+  if (fd.type === 'ref') {
+    var opts = Object.values(s.entities).filter(function (e) { return e.type === fd.ref; }).sort(byName)
+      .map(function (e) { return '<option value="' + esc(e.id) + '"' + (e.id === v ? ' selected' : '') + '>' + esc(nameOf(e)) + '</option>'; }).join('');
+    return '<select name="' + field + '"><option value="">— not set —</option>' + opts + '</select>';
+  }
+  return '<input name="' + field + '" value="' + esc(v) + '" placeholder="' + esc(fd.type) + '">';
+}
+
+function relatedBlock(s, childType, field, parentId) {
+  var kids = Object.values(s.entities).filter(function (e) {
+    return e.type === childType && e.fields[field] && e.fields[field].value === parentId;
+  }).sort(byName);
+  var out = '<h3>' + esc(SCHEMA[childType].plural) + ' (' + kids.length + ')</h3>';
+  if (!kids.length) return out + '<p class="muted">None accepted.</p>';
+  return out + '<table>' + kids.map(function (k) {
+    return '<tr class="click" data-role="row" data-act="open" data-type="' + childType + '" data-id="' + esc(k.id) + '"><td>' + esc(nameOf(k)) + '</td></tr>';
+  }).join('') + '</table>';
+}
+
+function probOf(ent) {
+  if (ent.fields.probability) return { v: ent.fields.probability.value, overridden: true };
+  var st = ent.fields.stage && stageNorm(ent.fields.stage.value);
+  return st && STAGE_PROB[st] !== undefined ? { v: STAGE_PROB[st], overridden: false } : null;
+}
+function regionBlock(s, id, ent) {
+  var rows = events.filter(function (e) { return e.type === 'claim' && e.entity === id && e.field === 'region' && (ui.asOf === null || e.at <= ui.asOf); });
+  var rev = ent.fields.regionReview && !s.regionReviewed[id];
+  return '<h3>Old Region field</h3><div class="card" data-role="region-block"><p>Original Region value: <b data-role="region-original">' + esc(ent.fields.region ? ent.fields.region.value : '(none)') + '</b> <span class="muted">(kept as recorded)</span></p>' +
+    (rows.length ? '<table data-role="region-history"><tr><th>When</th><th>Region said</th><th>Who</th></tr>' + rows.map(function (e) { return '<tr><td>' + iso(e.at) + '</td><td>' + esc(e.value) + '</td><td>' + esc(srcLabel(e.source)) + '</td></tr>'; }).join('') + '</table>' : '') +
+    (ent.fields.regionReview ? '<p data-role="region-review-note">' + (rev ? '<span class="badge warn">needs review</span> ' : '<span class="badge">reviewed</span> ') + esc(ent.fields.regionReview.value) + '</p>' : '') + '</div>';
+}
+function legalPanel(s, id) {
+  var l = (s.legal && s.legal[id]) || [], last = l[l.length - 1];
+  var out = '<h3>Legal review (Public Sector)</h3><div class="card" data-role="legal"><p>Status: <b data-role="legal-status">' + (last ? (last.decision === 'approved' ? 'Approved' : 'Rejected') + ' by ' + esc(last.by) : 'Not reviewed') + '</b>' +
+    ' <span class="muted">· required before Proposal</span></p>';
+  if (l.length) out += '<table>' + l.map(function (x) { return '<tr data-role="legal-row"><td>' + esc(x.decision) + '</td><td>' + esc(x.by) + '</td><td>' + esc(x.comment) + '</td><td>' + iso(x.at) + '</td></tr>'; }).join('') + '</table>';
+  if (me().role === 'Legal Reviewer' && ui.asOf === null)
+    out += '<span class="row" data-role="legal-controls"><input placeholder="Comment" data-role="comment" style="width:220px"><button class="primary" data-act="legal" data-id="' + esc(id) + '" data-decision="approved">Record approval</button><button data-act="legal" data-id="' + esc(id) + '" data-decision="rejected">Record rejection</button></span>';
+  return out + '</div>';
+}
+function stageHistory(id) {
+  var rows = events.filter(function (e) { return e.type === 'claim' && e.entity === id && e.field === 'stage' && (ui.asOf === null || e.at <= ui.asOf); });
+  if (!rows.length) return '';
+  return '<h3>Stage history</h3><table data-role="stage-history"><tr><th>When</th><th>Stage recorded</th><th>Who</th><th>Note</th></tr>' + rows.map(function (e) {
+    var legacy = STAGE_MAP[e.value] !== undefined;
+    var note = e.note ? e.note : (legacy ? 'Recorded under the old stage list; it is now called ' + STAGE_MAP[e.value] + '.' : '');
+    return '<tr data-role="stage-row"><td>' + iso(e.at) + '</td><td>' + esc(e.value) + (legacy ? ' <span class="badge warn">old stage name</span>' : '') + '</td><td>' + esc(srcLabel(e.source)) + '</td><td>' + esc(note) + '</td></tr>';
+  }).join('') + '</table>';
+}
+function detailView(s, type, id) {
+  var def = SCHEMA[type], ent = s.entities[id];
+  if (!ent && RAW && RAW.entities[id]) return '<h2 data-role="refused">Access refused</h2><p class="muted">This record is outside what your role and territory (' + esc(me().role + (me().territory ? ', ' + me().territory : '')) + ') may see.</p>';
+  if (!ent) return '<h2>Not found</h2><p class="muted">No accepted value exists for this record at this moment.</p>';
+  var out = '<h2>' + esc(nameOf(ent)) + ' <span class="muted">' + esc(type) + '</span></h2>' +
+    '<p class="muted">Record ' + esc(id) + ' · first stored ' + iso(ent.createdAt) + '</p>';
+  if (type === 'Opportunity') { out += '<p data-role="sales-territory">Sales Territory: <b>' + esc(salesTerritoryOf(s, ent) || 'unassigned') + '</b> <span class="muted">(follows the account) · Booking Entity: <b data-role="booking-entity">' + esc(ent.fields.bookingEntity ? ent.fields.bookingEntity.value : 'not set') + '</b> (set by Finance)</span></p>'; }
+  else if (type !== 'Account' && type !== 'Lead') { var tt = terrOf(s, ent); out += '<p data-role="territory">Territory: <b>' + esc(tt || 'unassigned') + '</b> <span class="muted">(follows the account)</span></p>'; }
+
+  out += '<table><tr><th>Field</th><th>Value</th><th>Came from</th><th>Learned at</th><th>Status</th></tr>';
+  Object.keys(def.fields).forEach(function (f) {
+    var c = ent.fields[f], open = openConf(s, id, f), held = heldFor(s, id, f);
+    var from = c ? esc(srcLabel(c.source)) +
+      (c.origin ? ' <span class="muted">(via ' + esc(srcLabel(c.origin)) + ')</span>' : '') +
+      (c.agreed.length ? ' <span class="muted">· agreed by ' + c.agreed.length + ' more</span>' : '') : '';
+    var status = (open.length ? '<span class="badge warn">conflict held</span>' : '') +
+      (held.length ? '<span class="badge bad">' + held.length + ' held</span>' : '');
+    out += '<tr data-field="' + f + '"><td>' + esc(def.fields[f].label) + '</td><td>' +
+      (c ? valText(s, type, f, c.value) : '<span class="muted">not stored</span>') + '</td><td>' + from +
+      '</td><td>' + (c ? iso(c.at) : '') + '</td><td>' + status + '</td></tr>';
+  });
+  out += '</table>';
+  if (type === 'Opportunity') {
+    var pr = probOf(ent), reopens = events.filter(function (e) { return e.type === 'reopen' && e.entity === id && (ui.asOf === null || e.at <= ui.asOf); });
+    if (ent.fields.businessUnit && ent.fields.businessUnit.value === 'Public Sector') out += legalPanel(s, id);
+    if (ent.fields.region || ent.fields.regionReview) out += regionBlock(s, id, ent);
+    out += '<p data-role="probability">Win probability: <b>' + (pr ? pr.v + '%' : 'n/a') + '</b> <span class="muted">' + (pr ? (pr.overridden ? '(set by a person, kept when the stage changes)' : '(default for the stage)') : '') + '</span></p>' +
+      (reopens.length ? '<h3>Reopened</h3><table data-role="reopens">' + reopens.map(function (r) { return '<tr data-role="reopen"><td>Reopened by <b>' + esc(r.by) + '</b> (' + esc(r.role) + ')</td><td>' + esc(r.from) + ' to ' + esc(r.to) + '</td><td>' + iso(r.at) + '</td></tr>'; }).join('') + '</table>' : '') + stageHistory(id);
+  }
+
+  s.conflicts.filter(function (c) { return c.status === 'open' && c.entity === id; }).forEach(function (c) {
+    out += '<div class="card warn" data-role="conflict"><b>Conflict on ' + esc(def.fields[c.field].label) + '</b>. ' +
+      'Two sources disagree, so neither value is replaced silently. The current value stays until a person decides.<br>' +
+      'Current: <b>' + valText(s, type, c.field, c.current.value) + '</b> from ' + esc(srcLabel(c.current.source)) + ' at ' + iso(c.current.at) + '<br>' +
+      'Incoming: <b>' + valText(s, type, c.field, c.incoming.value) + '</b> from ' + esc(srcLabel(c.incoming.source)) + ' at ' + iso(c.incoming.at) + '<br>' +
+      '<button class="primary" data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="current">Keep current</button>' +
+      '<button data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="incoming">Use incoming</button></div>';
+  });
+
+  var decided = s.conflicts.filter(function (c) { return c.status === 'resolved' && c.entity === id; });
+  if (decided.length) {
+    out += '<h3>Decisions on disagreements</h3><table data-role="decisions"><tr><th>Field</th><th>Stored value</th><th>Other value</th><th>Decision</th><th>Decided by</th><th>When</th></tr>' + decided.map(function (c) {
+      return '<tr data-role="decision-row"><td>' + esc(def.fields[c.field].label) + '</td><td>' + valText(s, c.etype, c.field, c.current.value) + '<br><span class="muted">' + esc(srcLabel(c.current.source)) + '</span></td><td>' +
+        valText(s, c.etype, c.field, c.incoming.value) + '<br><span class="muted">' + esc(srcLabel(c.incoming.source)) + '</span></td><td>' + (c.choice === 'incoming' ? 'Used the other value' : 'Kept the stored value') + '</td><td>' + esc(c.resolvedBy) + '</td><td>' + iso(c.resolvedAt) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  var heldHere = s.held.filter(function (h) { return h.status === 'held' && h.entity === id; });
+  if (heldHere.length) {
+    out += '<h3>Held values (not stored)</h3>' + heldHere.map(function (h) {
+      var label = def.fields[h.field] ? def.fields[h.field].label : h.field;
+      return '<div class="card" data-role="held-on-record">' + esc(label) + ': "' + esc(h.raw) + '" — ' + esc(h.reason) + '</div>';
+    }).join('');
+  }
+
+  var finEdit = type === 'Opportunity' && me().role === 'Finance';
+  if (!canEdit(s, ent, me()) && !finEdit) out += '<h3>Edit</h3><p class="muted" data-role="readonly">Read-only for ' + esc(me().role) + '.</p>';
+  else out += '<h3>Edit</h3><form id="edit-form" data-form="edit" data-type="' + type + '" data-id="' + esc(id) + '" class="grid">' +
+    fieldsFor(type, me()).map(function (f) {
+      return '<label>' + esc(def.fields[f].label) + fieldInput(s, type, f, ent.fields[f] ? ent.fields[f].value : undefined) + '</label>';
+    }).join('') +
+    '<div><button class="primary" type="submit">Save changes as ' + esc(person().name) + '</button></div></form>';
+
+  if (type === 'Quote') out += approvalPanel(s, id, ent);
+  if (type === 'Lead') out += convertPanel(s, id, ent);
+  if (type === 'Contact' || type === 'Opportunity') out += convertedFromCard(s, type, id);
+  if (type === 'Account') {
+    out += relatedBlock(s, 'Contact', 'account', id) + relatedBlock(s, 'Opportunity', 'account', id) + relatedBlock(s, 'Case', 'account', id);
+  }
+
+  var sos = s.signoffs[id] || [], last = sos[sos.length - 1];
+  out += '<h3>Sign-off</h3><div class="row"><button data-act="signoff" data-type="' + type + '" data-id="' + esc(id) + '">Sign off current values as ' + esc(person().name) + '</button></div>';
+  if (last) {
+    out += '<p>Last signed off by <b>' + esc(last.by) + '</b> at ' + iso(last.at) + '.</p>' +
+      '<table data-role="signoff"><tr><th>Field</th><th>Signed value</th><th>Current value</th><th>Changed after sign-off</th></tr>';
+    Object.keys(def.fields).forEach(function (f) {
+      var sg = last.snapshot[f], cur = ent.fields[f];
+      if (!sg && !cur) return;
+      var after = ent.changes.filter(function (ch) { return ch.field === f && ch.at > last.at; });
+      out += '<tr data-field="' + f + '" data-role="signoff-row"><td>' + esc(def.fields[f].label) + '</td>' +
+        '<td>' + (sg ? valText(s, type, f, sg.value) + '<br><span class="muted">' + esc(srcLabel(sg.source)) + ' · ' + iso(sg.at) + '</span>' : '<span class="muted">—</span>') + '</td>' +
+        '<td>' + (cur ? valText(s, type, f, cur.value) + '<br><span class="muted">' + esc(srcLabel(cur.source)) + ' · ' + iso(cur.at) + '</span>' : '<span class="muted">—</span>') + '</td>' +
+        '<td>' + (after.length
+          ? '<span class="badge warn">changed after sign-off</span><br>' + after.map(function (ch) {
+              return valText(s, type, f, ch.value) + ' by ' + esc(srcLabel(ch.source)) + ' at ' + iso(ch.at);
+            }).join('<br>')
+          : '<span class="muted">no</span>') + '</td></tr>';
+    });
+    out += '</table>';
+  }
+  return out;
+}
+
+function decisionControls(q, step) {
+  return '<span class="row" data-role="decide-controls"><input placeholder="Comment" data-role="comment" style="width:200px">' +
+    '<button class="primary" data-act="decide" data-quote="' + esc(q.id) + '" data-step="' + step + '" data-decision="approved">Approve</button>' +
+    '<button data-act="decide" data-quote="' + esc(q.id) + '" data-step="' + step + '" data-decision="rejected">Reject</button></span>';
+}
+function approvalPanel(s, id, q) {
+  var ap = approvalOf(s, q), st = q.fields.status ? q.fields.status.value : 'Draft';
+  var out = '<h3>Discount approval</h3><div class="card" data-role="approval">' +
+    '<p>Status: <b data-role="approval-status">' + esc(ap.status) + '</b>' +
+    (ap.steps.length ? ' <span class="muted">· required: ' + esc(ap.steps.join(' then ')) + '</span>' : '') + '</p>';
+  if (ap.fast) out += '<p class="badge warn" data-role="fasttrack" style="display:block;padding:6px 10px;border-radius:6px"><b>Quarter-end fast-track</b>: approved in one step on behalf of the whole chain by ' + esc(ap.fast.by) + ' (' + esc(ap.fast.role) + ') at ' + iso(ap.fast.at) + '. Finance reviews it after quarter-end.</p>';
+  if (ap.exception) out += '<p class="badge warn" data-role="exception" style="display:block;padding:6px 10px;border-radius:6px">Special arrangement (pricing exception): up to ' + ap.exception.limit + '% without Regional VP approval, authorised by <b>' + esc(ap.exception.authoriser) + '</b>, expires <b>' + esc(ap.exception.expires) + '</b>' + (ap.exception.note ? ' (' + esc(ap.exception.note) + ')' : '') + '.</p>';
+  if (ap.all.length) {
+    out += '<table><tr><th>Step</th><th>Decision</th><th>Approver</th><th>Comment</th><th>Date</th><th>Counts now</th></tr>' + ap.all.map(function (d) {
+      return '<tr data-role="decision"><td>' + esc(d.step) + '</td><td>' + esc(d.decision) + '</td><td>' + esc(d.by) + ' <span class="muted">(' + esc(d.role) + ')</span></td><td>' +
+        esc(d.comment) + '</td><td>' + iso(d.at) + '</td><td>' + (d.version === (q.priceVersion || 0) ? 'yes' : '<span class="muted">no, price changed since</span>') + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  if ((ap.next || ap.voluntary) && ui.asOf === null) {
+    var stepNow = ap.next || 'Manager';
+    var why = canDecide(s, q, stepNow, me());
+    out += why ? (ap.next ? '<p class="muted" data-role="cannot-decide">You cannot decide this step: ' + esc(why) + '</p>' : '') : (ap.next ? '' : '<p class="muted">Approval is not required under the ' + esc(ap.policy) + ' (discount ' + ap.discount + '%). The rep\'s manager may still record an approval.</p>') + decisionControls(q, stepNow);
+  }
+  if (ui.asOf === null && me().role === 'CRO' && ap.steps.length && !ap.ok && !canFastTrack(s, q, me()))
+    out += '<span class="row" data-role="fast-controls"><input placeholder="Comment" data-role="comment" style="width:200px"><button class="primary" data-act="fasttrack" data-quote="' + esc(q.id) + '">Approve all steps (quarter-end fast-track)</button></span>';
+  out += '<p><button data-act="gendoc" data-id="' + esc(id) + '">Generate customer document</button> <span class="muted">Status ' + esc(st) + '.</span></p></div>';
+  return out;
+}
+function approvalsView(s) {
+  var me_ = me(), rows = [];
+  Object.values(s.entities).filter(function (e) { return e.type === 'Quote'; }).sort(byName).forEach(function (q) {
+    var ap = approvalOf(s, q);
+    if (ap.next && !canDecide(s, q, ap.next, me_)) rows.push({ q: q, ap: ap });
+  });
+  var fastRows = [];
+  if (me_.role === 'CRO' && isQuarterEndWindow(todayStr()))
+    Object.values(s.entities).filter(function (e) { return e.type === 'Quote'; }).sort(byName).forEach(function (q) { if (!canFastTrack(s, q, me_)) fastRows.push(q); });
+  var fastHtml = me_.role !== 'CRO' ? '' : '<h3>Quarter-end fast-track</h3>' + (fastRows.length ?
+    '<table><tr><th>Quote</th><th>Account</th><th>Rep</th><th>Discount %</th><th>Deal size</th><th>Reason</th><th>Status</th><th></th></tr>' + fastRows.map(function (q) {
+      var f = function (k) { return q.fields[k] ? valText(s, 'Quote', k, q.fields[k].value) : ''; };
+      return '<tr data-role="fast-row" data-id="' + esc(q.id) + '"><td>' + esc(nameOf(q)) + '</td><td>' + f('account') + '</td><td>' + f('owner') + '</td><td>' + f('discount') + '</td><td>' + f('amount') + '</td><td>' + f('reason') + '</td><td>' + esc(approvalOf(s, q).status) + '</td>' +
+        '<td data-role="fast-controls"><input placeholder="Comment" data-role="comment" style="width:160px"><button class="primary" data-act="fasttrack" data-quote="' + esc(q.id) + '">Fast-track approve</button></td></tr>';
+    }).join('') + '</table>' : '<p class="muted">' + (isQuarterEndWindow(todayStr()) ? 'No quotes are waiting.' : 'Available only on the last two business days of a quarter.') + '</p>');
+  return '<h2>Approvals waiting for ' + esc(me_.name) + '</h2>' + (rows.length ?
+    '<table><tr><th>Quote</th><th>Account</th><th>Rep</th><th>Discount %</th><th>Deal size</th><th>Rep\'s reason</th><th>Step</th><th>Decision</th></tr>' + rows.map(function (r) {
+      var q = r.q, f = function (k) { return q.fields[k] ? valText(s, 'Quote', k, q.fields[k].value) : ''; };
+      return '<tr data-role="approval-row" data-id="' + esc(q.id) + '"><td><a href="#Quote/' + esc(q.id) + '" data-act="open" data-type="Quote" data-id="' + esc(q.id) + '">' + esc(nameOf(q)) + '</a></td><td>' + f('account') + '</td><td>' + f('owner') + '</td><td>' + f('discount') +
+        '</td><td>' + f('amount') + '</td><td>' + f('reason') + '</td><td>' + r.ap.next + '</td><td>' + decisionControls(q, r.ap.next) + '</td></tr>';
+    }).join('') + '</table>' : '<p class="muted">Nothing is waiting for you.</p>') + fastHtml;
+}
+
+function convertPanel(s, id, ent) {
+  var st = ent.fields.status && ent.fields.status.value;
+  if (st === 'Converted') {
+    var link = function (f, t) { var c = ent.fields[f]; return c ? '<a href="#' + t + '/' + esc(c.value) + '" data-act="open" data-type="' + t + '" data-id="' + esc(c.value) + '">' + valText(s, 'Lead', f, c.value) + '</a>' : ''; };
+    return '<h3>Converted</h3><div class="card" data-role="converted">Converted by ' + esc(ent.fields.convertedBy ? ent.fields.convertedBy.value : '') + ': account ' +
+      link('convertedAccount', 'Account') + ', contact ' + link('convertedContact', 'Contact') + ', opportunity ' + link('convertedOpportunity', 'Opportunity') + '.</div>';
+  }
+  var opts = Object.values(s.entities).filter(function (e) { return e.type === 'Account'; }).sort(byName)
+    .map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(nameOf(e)) + '</option>'; }).join('');
+  return '<h3>Convert lead</h3><form id="convert-form" data-form="convert" data-id="' + esc(id) + '" class="grid">' +
+    '<label>Account<select name="account"><option value="">Create a new account from the company</option>' + opts + '</select></label>' +
+    '<label>Opportunity name<input name="opp" placeholder="(defaults to company + Opportunity)"></label>' +
+    '<div><button class="primary" type="submit">Convert to account, contact and opportunity</button></div></form>';
+}
+
+// Everything captured on the lead stays reachable from the contact and the opportunity it became.
+function convertedFromCard(s, type, id) {
+  var f = type === 'Contact' ? 'convertedContact' : 'convertedOpportunity';
+  var lead = Object.values(s.entities).find(function (e) { return e.type === 'Lead' && e.fields[f] && e.fields[f].value === id; });
+  if (!lead) return '';
+  var rows = Object.keys(SCHEMA.Lead.fields).filter(function (k) { return !SCHEMA.Lead.fields[k].hidden && lead.fields[k]; }).map(function (k) {
+    return '<tr data-lead-field="' + k + '"><td>' + esc(SCHEMA.Lead.fields[k].label) + '</td><td>' + valText(s, 'Lead', k, lead.fields[k].value) + '</td><td>' + esc(srcLabel(lead.fields[k].source)) + '</td></tr>';
+  }).join('');
+  return '<h3>Converted from lead</h3><div data-role="from-lead"><p class="muted">Lead <a href="#Lead/' + esc(lead.id) + '" data-act="open" data-type="Lead" data-id="' + esc(lead.id) + '">' + esc(nameOf(lead)) + '</a>. All values captured on the lead:</p>' +
+    '<table><tr><th>Lead field</th><th>Value</th><th>Came from</th></tr>' + rows + '</table></div>';
+}
+
+function convertLead(leadId, accountId) {
+  var S0 = project(null), lead = S0.entities[leadId];
+  if (!lead) return 'Lead not found.';
+  if (lead.fields.status && lead.fields.status.value === 'Converted') return 'This lead is already converted.';
+  var v = function (k) { return lead.fields[k] ? String(lead.fields[k].value) : ''; };
+  var src = person(), full = nameOf(lead);
+  var accId = accountId || '';
+  if (accId && !(S0.entities[accId] && S0.entities[accId].type === 'Account')) return 'Account not found.';
+  if (!accId) {
+    accId = newId('Account');
+    var av = { name: v('company') || full + ' (account)' };
+    if (v('revenue')) av.revenue = v('revenue');
+    if (v('country')) av.country = v('country');
+    if (v('team') || me().territory) av.territory = v('team') || me().territory;
+    writeRecord('Account', accId, av, src);
+  }
+  var conId = newId('Contact'), cv = { name: full, account: accId };
+  ['email', 'title', 'phone', 'mobile', 'country', 'notes', 'leadSource'].forEach(function (k) { if (v(k)) cv[k] = v(k); });
+  writeRecord('Contact', conId, cv, src);
+  var oppId = newId('Opportunity');
+  writeRecord('Opportunity', oppId, { name: (arguments[2] || '').trim() || ((v('company') || full) + ' opportunity'), account: accId, stage: 'Prospecting' }, src);
+  writeRecord('Lead', leadId, { status: 'Converted', convertedAccount: accId, convertedContact: conId, convertedOpportunity: oppId, convertedBy: src.name }, { kind: 'system', name: 'lead conversion' });
+  return null;
+}
+
+function newView(s, type) {
+  var def = SCHEMA[type];
+  return '<h2>New ' + esc(type) + '</h2>' +
+    '<form id="new-form" data-form="new" data-type="' + type + '" class="grid">' +
+    fieldsFor(type, me()).map(function (f) {
+      return '<label>' + esc(def.fields[f].label) + (def.fields[f].required ? ' *' : '') + fieldInput(s, type, f, undefined) + '</label>';
+    }).join('') +
+    '<div><button class="primary" type="submit">Create as ' + esc(person().name) + '</button></div></form>' +
+    '<p class="muted">Values that fail validation, and required values left empty, are held in Review and not stored.</p>';
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline as of a date: replays the event log to the end of that day.
+// ---------------------------------------------------------------------------
+function quarterOf(d) { var m = Number(d.slice(5, 7)); return d.slice(0, 4) + '-Q' + Math.ceil(m / 3); }
+function snapshot(dateStr) {
+  var raw = project(Date.parse(dateStr + 'T23:59:59.999Z')), v = filterView(raw, me());
+  return Object.values(v.entities).filter(function (e) { return e.type === 'Opportunity'; }).map(function (e) {
+    var a = e.fields.account && raw.entities[e.fields.account.value];
+    return { id: e.id, name: nameOf(e), account: a ? nameOf(a) : '', terr: terrOf(raw, e) || 'Unassigned',
+      rawStage: e.fields.stage ? e.fields.stage.value : '', stage: e.fields.stage ? stageNorm(e.fields.stage.value) : '(no stage)',
+      amount: Number(e.fields.amount ? e.fields.amount.value : 0) || 0, close: e.fields.closeDate ? e.fields.closeDate.value : '' };
+  }).sort(function (x, y) { return x.terr.localeCompare(y.terr) || STAGES.indexOf(x.stage) - STAGES.indexOf(y.stage) || x.name.localeCompare(y.name); });
+}
+function pipelineView() {
+  var pp = ui.pipe || { asof: todayStr(), cmp: '', closed: false };
+  var form = '<form id="pipeline-form" data-form="pipeline" class="grid">' +
+    '<label>Pipeline as of (close of business, YYYY-MM-DD)<input name="asof" value="' + esc(pp.asof) + '"></label>' +
+    '<label>Compare with (YYYY-MM-DD, blank = none)<input name="cmp" value="' + esc(pp.cmp) + '" placeholder="' + esc(todayStr()) + '"></label>' +
+    '<label><span>Include closed opportunities</span><input type="checkbox" name="closed"' + (pp.closed ? ' checked' : '') + '></label>' +
+    '<div><button class="primary" type="submit">Run report</button> <button type="button" data-act="pipe-today">Compare with today</button></div></form>';
+  var out = '<h2>Pipeline report</h2>' + form;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pp.asof) || (pp.cmp && !/^\d{4}-\d{2}-\d{2}$/.test(pp.cmp))) return out + '<p class="muted">Dates must be YYYY-MM-DD.</p>';
+  var keep = function (o) { return pp.closed || !isClosed(o.stage); };
+  var A = snapshot(pp.asof).filter(keep);
+  var groups = {}, total = { n: 0, amt: 0 };
+  A.forEach(function (o) { var k = o.terr + '|' + o.stage; var g = groups[k] = groups[k] || { terr: o.terr, stage: o.stage, n: 0, amt: 0, old: 0 }; g.n++; g.amt += o.amount; if (o.rawStage !== o.stage) g.old++; total.n++; total.amt += o.amount; });
+  out += '<h3 data-role="pipe-heading">Pipeline as of ' + esc(pp.asof) + ' (end of day, UTC)</h3><table data-role="pipe-groups"><tr><th>Territory</th><th>Stage</th><th>Count</th><th>Total amount</th></tr>' +
+    Object.keys(groups).sort().map(function (k) { var g = groups[k]; return '<tr data-role="pipe-group"><td>' + esc(g.terr) + '</td><td>' + esc(g.stage) + (g.old ? ' <span class="muted">(' + g.old + ' recorded under an old stage name)</span>' : '') + '</td><td>' + g.n + '</td><td>' + g.amt + '</td></tr>'; }).join('') +
+    '<tr data-role="pipe-total"><th colspan="2">Total</th><th>' + total.n + '</th><th>' + total.amt + '</th></tr></table>' +
+    '<h3>Opportunities included (' + A.length + ', summing to ' + total.amt + ')</h3><table><tr><th>Opportunity</th><th>Account</th><th>Territory</th><th>Stage</th><th>Amount</th><th>Close date</th></tr>' +
+    A.map(function (o) { return '<tr data-role="pipe-opp"><td>' + esc(o.name) + '</td><td>' + esc(o.account) + '</td><td>' + esc(o.terr) + '</td><td>' + esc(o.stage) + '</td><td>' + o.amount + '</td><td>' + esc(o.close) + '</td></tr>'; }).join('') + '</table>';
+  if (pp.cmp) {
+    var B = {}; snapshot(pp.cmp).forEach(function (o) { B[o.id] = o; });
+    var rows = [];
+    A.forEach(function (a) {
+      var b = B[a.id]; if (!b) return;
+      var why = [];
+      if (a.close && (!b.close || quarterOf(b.close) > quarterOf(a.close))) why.push('close date moved out of ' + quarterOf(a.close) + ' (' + a.close + ' to ' + (b.close || 'none') + ')');
+      if (b.amount < a.amount) why.push('amount dropped (' + a.amount + ' to ' + b.amount + ')');
+      if (why.length) rows.push({ a: a, b: b, why: why });
+    });
+    out += '<h3>What slipped between ' + esc(pp.asof) + ' and ' + esc(pp.cmp) + ' (' + rows.length + ')</h3>' + (rows.length ? '<table data-role="pipe-compare"><tr><th>Opportunity</th><th>Territory</th><th>Stage then</th><th>Stage now</th><th>Amount then</th><th>Amount now</th><th>Close then</th><th>Close now</th><th>Why</th></tr>' +
+      rows.map(function (r) { return '<tr data-role="cmp-row"><td>' + esc(r.a.name) + '</td><td>' + esc(r.b.terr) + '</td><td>' + esc(r.a.stage) + '</td><td>' + esc(r.b.stage) + '</td><td>' + r.a.amount + '</td><td>' + r.b.amount + '</td><td>' + esc(r.a.close) + '</td><td>' + esc(r.b.close) + '</td><td>' + esc(r.why.join('; ')) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Nothing slipped.</p>');
+  }
+  return out;
+}
+function fastTrackItems(raw) {
+  var items = [];
+  Object.keys(raw.qdecisions).forEach(function (qid) {
+    var q = raw.entities[qid]; if (!q) return;
+    raw.qdecisions[qid].filter(function (d) { return d.fast && d.decision === 'approved'; }).forEach(function (d) {
+      var date = dateOf(d.at), qe = quarterEnd(date), rv = raw.fastReviews[d.id];
+      var due = addBusinessDays(qe, 10);
+      items.push({ d: d, q: q, date: date, quarter: quarterOf(date), qe: qe, due: due, review: rv,
+        outcome: rv ? rv.outcome : (todayStr() > due ? 'Overdue' : 'Pending') });
+    });
+  });
+  return items.sort(function (a, b) { return a.d.at - b.d.at; });
+}
+function fastTrackView() {
+  var u = me();
+  if (u.role !== 'Finance' && u.role !== 'Sales Operations' && u.role !== 'CRO') return '<h2>Fast-track review</h2><p class="muted">Visible to Finance, Sales Operations and the CRO.</p>';
+  var raw = project(ui.asOf), items = fastTrackItems(raw);
+  var qf = function (it, k) { return it.q.fields[k] ? valText(raw, 'Quote', k, it.q.fields[k].value) : ''; };
+  var pending = items.filter(function (i) { return !i.review; });
+  var out = '<h2>Quarter-end fast-track review</h2><p class="muted">On the last two business days of a quarter the CRO may approve a discounted quote in one step. Finance reviews each within 10 business days after quarter-end and records Accepted or Queried.</p>' +
+    '<h3>Finance review list (' + pending.length + ' to review)</h3>' + (pending.length ? '<table data-role="fast-review-list"><tr><th>Quote</th><th>Account</th><th>Discount %</th><th>Deal size</th><th>CRO approved</th><th>Review due</th><th>Status</th><th>Review</th></tr>' + pending.map(function (it) {
+      return '<tr data-role="fast-review-row" data-id="' + esc(it.d.id) + '"><td>' + esc(nameOf(it.q)) + '</td><td>' + qf(it, 'account') + '</td><td>' + it.d.discount + '</td><td>' + it.d.amount + '</td><td>' + esc(it.date) + ' by ' + esc(it.d.by) + '</td><td data-role="due">' + esc(it.due) + '</td><td>' + it.outcome + '</td><td>' +
+        (u.role === 'Finance' ? '<span class="row" data-role="review-controls"><input placeholder="Comment" data-role="comment" style="width:160px"><button class="primary" data-act="fastreview" data-decision="' + esc(it.d.id) + '" data-outcome="Accepted">Accepted</button><button data-act="fastreview" data-decision="' + esc(it.d.id) + '" data-outcome="Queried">Queried</button></span>' : '<span class="muted">Finance records the outcome</span>') + '</td></tr>';
+    }).join('') + '</table>' : '<p class="muted">Nothing waiting for review.</p>');
+  var byQ = {};
+  items.forEach(function (i) { (byQ[i.quarter] = byQ[i.quarter] || []).push(i); });
+  out += '<h3>Report by quarter</h3>' + (items.length ? Object.keys(byQ).sort().map(function (qk) {
+    return '<h4>' + esc(qk) + '</h4><table data-role="fast-report" data-quarter="' + esc(qk) + '"><tr><th>Quote</th><th>Discount %</th><th>Deal size</th><th>CRO approval date</th><th>Finance review</th></tr>' + byQ[qk].map(function (it) {
+      return '<tr data-role="fast-report-row"><td>' + esc(nameOf(it.q)) + '</td><td>' + it.d.discount + '</td><td>' + it.d.amount + '</td><td>' + esc(it.date) + ' (' + esc(it.d.by) + ')</td><td>' +
+        (it.review ? esc(it.review.outcome) + ' by ' + esc(it.review.by) + ' on ' + esc(dateOf(it.review.at)) + (it.review.comment ? ': ' + esc(it.review.comment) : '') : esc(it.outcome) + ' (due ' + esc(it.due) + ')') + '</td></tr>';
+    }).join('') + '</table>';
+  }).join('') : '<p class="muted">No fast-tracked quotes.</p>');
+  return out;
+}
+function wonOpps(s) { return Object.values(s.entities).filter(function (e) { return e.type === 'Opportunity' && e.fields.stage && e.fields.stage.value === 'Closed Won'; }).sort(byName); }
+function groupTable(s, opps, keyFn, role, title) {
+  var g = {};
+  opps.forEach(function (o) { var k = keyFn(o) || 'Unassigned'; var x = g[k] = g[k] || { n: 0, amt: 0 }; x.n++; x.amt += Number(o.fields.amount ? o.fields.amount.value : 0) || 0; });
+  return '<table data-role="' + role + '"><tr><th>' + title + '</th><th>Closed Won</th><th>Amount</th></tr>' + Object.keys(g).sort().map(function (k) {
+    return '<tr data-role="' + role + '-row"><td>' + esc(k) + '</td><td>' + g[k].n + '</td><td>' + g[k].amt + '</td></tr>'; }).join('') + '</table>';
+}
+function reportsView(s) {
+  var opps = wonOpps(s);
+  var detail = '<table><tr><th>Opportunity</th><th>Sales Territory</th><th>Booking Entity</th><th>Amount</th></tr>' + opps.map(function (o) {
+    return '<tr data-role="won-row"><td>' + esc(nameOf(o)) + '</td><td>' + esc(salesTerritoryOf(s, o) || 'Unassigned') + '</td><td>' + esc(o.fields.bookingEntity ? o.fields.bookingEntity.value : 'Unassigned') + '</td><td>' + (o.fields.amount ? o.fields.amount.value : 0) + '</td></tr>'; }).join('') + '</table>';
+  return '<h2>Commission and revenue reports</h2><p class="muted">Closed Won opportunities you can see. Commission follows Sales Territory (the account\'s territory); revenue follows Booking Entity (set by Finance). The two can differ on cross-border deals.</p>' +
+    '<h3>Commission report: by Sales Territory</h3>' + groupTable(s, opps, function (o) { return salesTerritoryOf(s, o); }, 'commission', 'Sales Territory') +
+    '<h3>Revenue report: by Booking Entity</h3>' + groupTable(s, opps, function (o) { return o.fields.bookingEntity && o.fields.bookingEntity.value; }, 'revenue', 'Booking Entity') +
+    '<h3>Opportunities in both reports</h3>' + detail;
+}
+function regionReviewView() {
+  var u = me();
+  if (u.role !== 'Sales Operations' && u.role !== 'Finance') return '<h2>Region review</h2><p class="muted">Visible to Sales Operations and Finance.</p>';
+  var raw = project(ui.asOf);
+  var list = Object.values(raw.entities).filter(function (e) { return e.type === 'Opportunity' && e.fields.regionReview && !raw.regionReviewed[e.id]; }).sort(byName);
+  return '<h2>Region review</h2><p class="muted">Opportunities whose old Region value could not be sorted into Sales Territory or Booking Entity with confidence. Set the right values on the opportunity (Sales Ops: territory via the account; Finance: Booking Entity), then mark it reviewed.</p>' +
+    (list.length ? '<table data-role="region-review"><tr><th>Opportunity</th><th>Old Region</th><th>Why flagged</th><th>Account territory</th><th></th></tr>' + list.map(function (e) {
+      var a = raw.entities[e.fields.account && e.fields.account.value];
+      return '<tr data-role="region-review-row" data-id="' + esc(e.id) + '"><td>' + (canSee(raw, e, u) ? '<a href="#Opportunity/' + esc(e.id) + '" data-act="open" data-type="Opportunity" data-id="' + esc(e.id) + '">' + esc(nameOf(e)) + '</a>' : esc(nameOf(e))) + '</td><td>' + esc(e.fields.region ? e.fields.region.value : '') + '</td><td>' + esc(e.fields.regionReview.value) + '</td><td>' + esc((a && a.fields.territory && a.fields.territory.value) || 'unassigned') + '</td><td><button data-act="region-reviewed" data-id="' + esc(e.id) + '">Mark reviewed</button></td></tr>';
+    }).join('') + '</table>' : '<p class="muted">Nothing to review.</p>');
+}
+function exceptionsView() {
+  var u = me();
+  if (!(ALL_ACCESS[u.role] || u.role === 'Finance')) return '<h2>Pricing exceptions</h2><p class="muted">Visible to Sales Operations, the CRO and Finance.</p>';
+  var raw = project(ui.asOf), today = todayStr();
+  var quotes = Object.values(raw.entities).filter(function (e) { return e.type === 'Quote'; });
+  var rows = Object.values(raw.entities).filter(function (e) { return e.type === 'PricingException'; }).map(function (x) {
+    var f = function (k) { return x.fields[k] ? x.fields[k].value : ''; };
+    var from = f('startDate'), to = f('expires');
+    var status = to && today > to ? 'Expired' : (from && today < from ? 'Not yet active' : 'Active');
+    var used = quotes.filter(function (q) { var ex = exceptionFor(raw, q, Number(q.fields.discount ? q.fields.discount.value : 0) || 0); return ex && ex.id === x.id; });
+    return { x: x, status: status, f: f, used: used };
+  }).sort(function (a, b) { return (a.status === 'Expired') - (b.status === 'Expired'); });
+  var accName = function (id) { var a = raw.entities[id]; return a ? nameOf(a) : id; };
+  return '<div class="row"><h2 class="grow">Pricing exceptions</h2>' + (u.role === 'Sales Operations' ? '<button class="primary" data-act="new" data-type="PricingException">New pricing exception</button>' : '') + '</div>' +
+    '<p class="muted">Quotes within an exception skip Regional VP approval for discounts up to its limit, while it is valid. Sales manager approval still applies.</p>' +
+    (rows.length ? '<table data-role="exceptions"><tr><th>Status</th><th>Account</th><th>Limit %</th><th>Authorised by</th><th>From</th><th>Expires</th><th>Basis</th><th>Quotes that used it</th></tr>' + rows.map(function (r) {
+      return '<tr data-role="exception-row" data-status="' + r.status + '"><td>' + r.status + '</td><td>' + esc(accName(r.f('account'))) + '</td><td>' + esc(r.f('limit')) + '</td><td>' + esc(r.f('authoriser')) + '</td><td>' + esc(r.f('startDate')) + '</td><td>' + esc(r.f('expires')) + '</td><td>' + esc(r.f('note')) + '</td><td>' +
+        (r.used.length ? r.used.map(function (q) { return esc(nameOf(q)) + ' (' + (q.fields.discount ? q.fields.discount.value : 0) + '%, ' + approvalOf(raw, q).status + ')'; }).join('<br>') : '<span class="muted">none</span>') + '</td></tr>';
+    }).join('') + '</table>' : '<p class="muted">No pricing exceptions.</p>');
+}
+function policyView() {
+  var eff = cfg('policyEffective', POLICY_EFFECTIVE_DEFAULT), canSet = me().role === 'Sales Operations';
+  return '<h2>Discount approval policy</h2><table data-role="policy"><tr><th>Applies</th><th>Manager approval above</th><th>Regional VP approval above</th></tr>' +
+    '<tr><td>Before ' + esc(eff) + '</td><td>15%</td><td>none</td></tr><tr><td>From ' + esc(eff) + '</td><td>10%</td><td>25% (after the manager)</td></tr></table>' +
+    '<p class="muted">A quote follows the policy in force when it was approved; an approval stays valid until the price or discount is edited. Nobody can approve a quote they own: the approval passes to their own manager.</p>' +
+    (canSet ? '<form id="policy-form" data-form="policy" class="grid"><label>Policy effective date<input name="eff" value="' + esc(eff) + '"></label><div><button class="primary" type="submit">Set effective date</button></div></form>' : '');
+}
+function documentView(s, id) {
+  var q = s.entities[id]; if (!q) return '<h2>Not found</h2>';
+  var f = function (k) { return q.fields[k] ? valText(s, 'Quote', k, q.fields[k].value) : ''; };
+  var d = Number(q.fields.discount ? q.fields.discount.value : 0) || 0, a = Number(q.fields.amount ? q.fields.amount.value : 0) || 0;
+  return '<h2>Quotation: ' + esc(nameOf(q)) + '</h2><div class="card" data-role="customer-document"><p>Prepared for <b>' + f('account') + '</b></p>' +
+    '<table><tr><td>List amount</td><td>' + a + '</td></tr><tr><td>Discount</td><td>' + d + '%</td></tr><tr><td>Net amount</td><td>' + (a * (100 - d) / 100) + '</td></tr></table>' +
+    '<p class="muted">Generated ' + iso(nowMs()) + ' by ' + esc(person().name) + '.</p></div><p><button data-act="open" data-type="Quote" data-id="' + esc(id) + '">Back to quote</button></p>';
+}
+function reviewView(s, all) {
+  var open = s.conflicts.filter(function (c) { return c.status === 'open'; });
+  var held = s.held.filter(function (h) { return h.status === 'held'; });
+  var resolved = s.conflicts.filter(function (c) { return c.status === 'resolved'; }).slice(-5).reverse();
+  var out = '<h2>Review</h2><h3>Conflicts held for a person (' + open.length + ')</h3>';
+  if (open.length) {
+    out += '<table><tr><th>Record</th><th>Field</th><th>Current (kept until decided)</th><th>Incoming</th><th></th></tr>' +
+      open.map(function (c) {
+        var ent = s.entities[c.entity], def = SCHEMA[c.etype];
+        return '<tr data-role="conflict"><td>' + esc(ent ? nameOf(ent) : c.entity) + '</td><td>' + esc(def.fields[c.field].label) + '</td>' +
+          '<td>' + valText(s, c.etype, c.field, c.current.value) + '<br><span class="muted">' + esc(srcLabel(c.current.source)) + ' · ' + iso(c.current.at) + '</span></td>' +
+          '<td>' + valText(s, c.etype, c.field, c.incoming.value) + '<br><span class="muted">' + esc(srcLabel(c.incoming.source)) + ' · ' + iso(c.incoming.at) + '</span></td>' +
+          '<td><button data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="current">Keep current</button>' +
+          '<button data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="incoming">Use incoming</button></td></tr>';
+      }).join('') + '</table>';
+  } else out += '<p class="muted">No open conflicts.</p>';
+
+  out += '<h3>Held values, not stored (' + held.length + ')</h3>';
+  if (held.length) {
+    out += '<table><tr><th>Record</th><th>Field</th><th>Raw value</th><th>Reason</th><th>Came from</th><th>Correct or dismiss</th></tr>' +
+      held.map(function (h) {
+        var ent = s.entities[h.entity];
+        return '<tr data-role="held"><td>' + esc(ent ? nameOf(ent) : '(not stored)') + '</td><td>' + esc(h.etype ? SCHEMA[h.etype].fields[h.field] ? SCHEMA[h.etype].fields[h.field].label : h.field : h.field) + '</td>' +
+          '<td>' + esc(h.raw) + '</td><td>' + esc(h.reason) + '</td>' +
+          '<td>' + esc(srcLabel(h.source)) + '<br><span class="muted">' + iso(h.at) + '</span></td>' +
+          '<td><input value="' + esc(h.raw) + '"><button data-act="correct" data-held="' + esc(h.id) + '">Correct</button>' +
+          '<button data-act="dismiss" data-held="' + esc(h.id) + '">Dismiss</button></td></tr>';
+      }).join('') + '</table>';
+  } else out += '<p class="muted">Nothing held.</p>';
+
+  if (resolved.length) {
+    out += '<h3>Recently resolved</h3><table>' + resolved.map(function (c) {
+      return '<tr><td>' + esc(c.field) + '</td><td>kept ' + esc(c.choice) + '</td><td>by ' + esc(c.resolvedBy) + ' at ' + iso(c.resolvedAt) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  return out;
+}
+
+function describe(e, all) {
+  function nm(id) { var en = all.entities[id]; return en ? nameOf(en) : id; }
+  switch (e.type) {
+    case 'claim': return esc(e.etype) + ' ' + esc(nm(e.entity)) + ': ' + esc(e.field) + ' = ' + valText(all, e.etype, e.field, e.value) + (e.note ? ' <span class="muted">(' + esc(e.note) + ')</span>' : '');
+    case 'held': return '<span class="badge bad">HELD</span> ' + esc(e.etype) + ' ' + esc(nm(e.entity)) + ' · ' + esc(e.field) + ' "' + esc(e.raw) + '" — ' + esc(e.reason);
+    case 'resolve': return 'Conflict ' + esc(e.conflict) + ' resolved: kept ' + esc(e.choose);
+    case 'signoff': return esc(e.etype) + ' ' + esc(nm(e.entity)) + ' signed off';
+    case 'leadimport': return 'Lead import "' + esc(e.report.label) + '": ' + e.report.loaded.length + ' loaded, ' + e.report.rejected.length + ' rejected';
+    case 'migration': return '<span class="badge warn">MIGRATION</span> ' + esc(e.id_) + ': ' + esc(e.note || '');
+    case 'qdecision': return (e.fast ? 'Quarter-end fast-track: ' : '') + esc(e.step) + ' approval ' + esc(e.decision) + ' on quote ' + esc(nm(e.quote)) + (e.comment ? ': ' + esc(e.comment) : '');
+    case 'reopen': return 'Opportunity ' + esc(nm(e.entity)) + ' reopened from ' + esc(e.from) + ' to ' + esc(e.to) + ' by ' + esc(e.by);
+    case 'config': return 'Setting ' + esc(e.key) + ' = ' + esc(e.value) + ' by ' + esc(e.by);
+    case 'legal': return 'Legal review ' + esc(e.decision) + ' on ' + esc(nm(e.entity)) + (e.comment ? ': ' + esc(e.comment) : '');
+    case 'regionreviewed': return 'Region review closed on ' + esc(nm(e.entity)) + ' by ' + esc(e.by);
+    case 'fastreview': return 'Finance review of fast-tracked approval ' + esc(e.decision) + ': ' + esc(e.outcome) + (e.comment ? ' (' + esc(e.comment) + ')' : '');
+    case 'enrichment': return 'Enrichment feed "' + esc(e.report.label) + '": ' + e.report.filled.length + ' loaded, ' + e.report.conflicts.length + ' disagreement(s) held';
+    case 'qdoc': return 'Customer document generated for quote ' + esc(nm(e.quote));
+    case 'dismiss': return 'Held item ' + esc(e.held) + ' ' + esc(e.how);
+  }
+  return '';
+}
+
+function historyView(all) {
+  var vis = function (e) {
+    if (ALL_ACCESS[me().role]) return true;
+    var id = e.entity || e.quote;
+    return !!(id && RAW && (RAW.entities[id] ? true : false) && canSee(RAW, RAW.entities[id], me()));
+  };
+  var rows = events.slice().reverse().filter(vis).map(function (e) {
+    var who = e.source ? srcLabel(e.source) : (e.by ? 'person: ' + e.by : '');
+    var future = ui.asOf !== null && e.at > ui.asOf;
+    return '<tr data-role="event" data-at="' + e.at + '" class="' + (future ? 'future' : '') + '">' +
+      '<td>' + iso(e.at) + '</td><td>' + e.seq + '</td><td>' + esc(e.type) + '</td>' +
+      '<td>' + describe(e, all) + '</td><td>' + esc(who) + '</td>' +
+      '<td><button data-act="asof" data-at="' + e.at + '">View as of this moment</button></td></tr>';
+  }).join('');
+  return '<h2>History</h2><p class="muted">Every event is kept. "View as of" shows the app as it stood at that moment; later events are greyed out.</p>' +
+    '<table><tr><th>Time (UTC)</th><th>#</th><th>Kind</th><th>What happened</th><th>Source</th><th></th></tr>' + rows + '</table>';
+}
+
+function lastEnrichment() {
+  var r = events.filter(function (e) { return e.type === 'enrichment'; });
+  return r.length ? '<h3>Latest enrichment report</h3>' + enrichHtml(r[r.length - 1].report) : '';
+}
+function lastReports() {
+  var reps = events.filter(function (e) { return e.type === 'leadimport'; });
+  return reps.length ? '<h3>Latest lead import report</h3>' + reportHtml(reps[reps.length - 1].report) : '';
+}
+function importView() {
+  if (me().role !== 'Sales Operations') return '<h2>Import and feeds</h2><p class="muted" data-role="import-denied">Only Sales Operations can run imports and feeds.</p>';
+  var typeOpts = TYPES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+  return '<h2>Import and feeds</h2>' +
+    '<form id="import-form" data-form="import" class="grid">' +
+    '<label>Record type<select name="type">' + typeOpts + '</select></label>' +
+    '<label>Source label<input name="source" value="CSV upload"></label>' +
+    '<label style="grid-column:1/-1">CSV (first line = field names)<textarea name="csv" rows="5" placeholder="name,industry,currency&#10;Kestrel Foods,Retail,JPY"></textarea></label>' +
+    '<div><button class="primary" type="submit">Import rows</button></div></form>' +
+    '<p class="muted">Rows match existing records by the required field (name or subject). A reference column takes the name of the related record. Values that fail validation are held in Review and not stored.</p>' +
+    '<h3>Import leads (event or badge-scan list)</h3>' +
+    '<form id="leadimport-form" data-form="leadimport" class="grid">' +
+    '<label>List name<input name="label" value="Lead list"></label>' +
+    '<label style="grid-column:1/-1">CSV with first_name, last_name, company, email, phone, lead_source, country, annual_revenue_usd, notes<textarea name="csv" rows="5"></textarea></label>' +
+    '<div><button class="primary" type="submit">Import leads</button></div></form>' +
+    '<p class="muted">Rows with a blank last name, blank company or unknown lead source are rejected with a reason. A lead whose email already exists (any letter case) is not loaded twice, and a match at a different company is reported for review without touching the existing record.</p>' +
+    lastReports() +
+    '<h3>Contact enrichment feed (marketing weekly file)</h3>' +
+    '<form id="enrich-form" data-form="enrich" class="grid">' +
+    '<label>Feed name<input name="label" value="marketing enrichment feed"></label>' +
+    '<label style="grid-column:1/-1">CSV with email (or name) plus any of title, phone, mobile, country, notes, leadSource<textarea name="csv" rows="4"></textarea></label>' +
+    '<div><button class="primary" type="submit">Load feed</button></div></form>' +
+    '<p class="muted">The feed fills empty fields and confirms matching ones. Where it disagrees with a stored value, the stored value stays and the disagreement is listed in Review for a person to decide.</p>' + lastEnrichment() +
+    '<h3>Record one value from a source</h3>' +
+    '<form id="feed-form" data-form="feed" class="grid">' +
+    '<label>Source kind<select name="kind"><option value="automation">automation</option><option value="import">import</option><option value="person">person</option></select></label>' +
+    '<label>Source name<input name="sourceName" value="enrichment-bot"></label>' +
+    '<label>Record type<select name="type">' + typeOpts + '</select></label>' +
+    '<label>Record name<input name="key" placeholder="Pinecrest Dental Group"></label>' +
+    '<label>Field<input name="field" placeholder="industry"></label>' +
+    '<label>Value<input name="value"></label>' +
+    '<div><button class="primary" type="submit">Record value</button></div></form>';
+}
+
+function render() {
+  var s = S(), all = project(null);
+  document.getElementById('nav').innerHTML = navHtml(s);
+  document.getElementById('banner').innerHTML = ui.asOf === null ? '' :
+    '<div class="banner" data-role="asof-banner"><span>Viewing the app as of <b>' + esc(iso(ui.asOf)) + '</b>. Read-only.</span>' +
+    '<button data-act="asof-now">Back to now</button></div>';
+  var body = '';
+  if (ui.notice) { body += '<div class="notice" data-role="notice">' + esc(ui.notice) + '</div>'; ui.notice = ''; }
+  switch (ui.view) {
+    case 'home': body += homeView(s); break;
+    case 'list': body += listView(s, ui.type); break;
+    case 'detail': body += detailView(s, ui.type, ui.sel); break;
+    case 'new': body += newView(s, ui.type); break;
+    case 'review': body += reviewView(s, all); break;
+    case 'approvals': body += approvalsView(s); break;
+    case 'search': body += searchView(s); break;
+    case 'policy': body += policyView(); break;
+    case 'pipeline': body += pipelineView(); break;
+    case 'exceptions': body += exceptionsView(); break;
+    case 'reports': body += reportsView(s); break;
+    case 'fasttrack': body += fastTrackView(); break;
+    case 'regionreview': body += regionReviewView(); break;
+    case 'document': body += documentView(s, ui.sel); break;
+    case 'history': body += historyView(all); break;
+    case 'import': body += importView(); break;
+  }
+  document.getElementById('main').innerHTML = body;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+function submitEdit(f) {
+  if (!guard()) return;
+  var type = f.dataset.type, id = f.dataset.id, ent = project(null).entities[id];
+  var values = {};
+  fieldsFor(type, me()).forEach(function (fld) {
+    var raw = f.querySelector('[name="' + fld + '"]').value;
+    var cur = ent && ent.fields[fld] ? String(ent.fields[fld].value) : '';
+    if (raw.trim() !== cur) values[fld] = raw;
+  });
+  var r = writeRecord(type, id, values, person());
+  ui.view = 'detail'; ui.type = type; ui.sel = id;
+  ui.notice = 'Saved: ' + r.claims + ' change(s) from ' + person().name + '.' +
+    (r.held ? ' ' + r.held + ' value(s) held for review and not stored.' : '') +
+    (r.refused.length ? ' Refused: ' + r.refused.join(' ') : '') +
+    ' If another source already holds a different value, the change is raised as a conflict.';
+}
+
+function submitNew(f) {
+  if (!guard()) return;
+  var type = f.dataset.type, id = newId(type), values = {};
+  fieldsFor(type, me()).forEach(function (fld) {
+    values[fld] = f.querySelector('[name="' + fld + '"]').value;
+  });
+  if (type === 'Quote') {
+    if (!String(values.owner).trim()) values.owner = person().name;
+    if (!String(values.status).trim()) values.status = 'Draft';
+  }
+  var r = writeRecord(type, id, values, person());
+  if (project(null).entities[id]) {
+    ui.view = 'detail'; ui.type = type; ui.sel = id;
+    ui.notice = 'Created by ' + person().name + '. ' + r.held + ' value(s) held for review.' + (r.refused.length ? ' Refused: ' + r.refused.join(' ') : '');
+  } else {
+    ui.view = 'review';
+    ui.notice = 'Not stored: the record has no accepted values. See Review.';
+  }
+}
+
+function submitImport(f) {
+  if (!guard()) return;
+  if (me().role !== 'Sales Operations') { ui.notice = 'Only Sales Operations can run imports and feeds.'; return; }
+  var type = f.querySelector('[name="type"]').value;
+  var label = f.querySelector('[name="source"]').value.trim() || 'CSV upload';
+  var rows = parseCsv(f.querySelector('[name="csv"]').value);
+  if (!rows.length) { ui.notice = 'Nothing to import: paste a CSV with a header line and at least one row.'; return; }
+  var before = events.length;
+  importRows(type, rows, { kind: 'import', name: label });
+  var held = events.slice(before).filter(function (e) { return e.type === 'held'; }).length;
+  ui.notice = 'Imported ' + rows.length + ' ' + type + ' row(s) from "' + label + '". ' + held + ' value(s) held for review and not stored.';
+}
+
+function submitFeed(f) {
+  if (!guard()) return;
+  if (me().role !== 'Sales Operations') { ui.notice = 'Only Sales Operations can run imports and feeds.'; return; }
+  var kind = f.querySelector('[name="kind"]').value;
+  var sname = f.querySelector('[name="sourceName"]').value.trim() || kind;
+  var type = f.querySelector('[name="type"]').value;
+  var key = f.querySelector('[name="key"]').value;
+  var field = f.querySelector('[name="field"]').value.trim();
+  var value = f.querySelector('[name="value"]').value;
+  var before = events.length;
+  recordValue(type, key, field, value, { kind: kind, name: sname });
+  var held = events.slice(before).filter(function (e) { return e.type === 'held'; }).length;
+  var openC = project(null).conflicts.filter(function (c) { return c.status === 'open'; }).length;
+  ui.notice = 'Recorded from ' + kind + ' "' + sname + '". Open conflicts: ' + openC + '. Held: ' + held + '.';
+}
+
+function correctHeld(el) {
+  var hid = el.dataset.held;
+  var all = project(null);
+  var h = all.held.find(function (x) { return x.id === hid; });
+  if (!h) return;
+  var raw = el.closest('tr').querySelector('input').value;
+  var fd = SCHEMA[h.etype].fields[h.field];
+  if (fd && fd.type === 'ref') { var t = findByKey(all, fd.ref, keyField(fd.ref), raw); if (t) raw = t; }
+  append({ type: 'dismiss', held: hid, how: 'corrected', by: person().name });
+  var values = {}; values[h.field] = raw;
+  var r = writeRecord(h.etype, h.entity, values, person());
+  ui.notice = r.held ? 'The corrected value is still held. See the reason in its row.' : 'Corrected value stored from ' + person().name + '.';
+}
+
+function applyAsOf(text) {
+  var v = String(text || '').trim();
+  if (!v) { ui.asOf = null; ui.notice = ''; return; }
+  var t = /^\d+$/.test(v) ? Number(v) : Date.parse(v);
+  if (isNaN(t)) { ui.notice = 'That is not a time. Use ISO format, for example 2026-12-03T10:00:00.000Z.'; return; }
+  ui.asOf = t; ui.notice = '';
+}
+
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act]');
+  if (!el) return;
+  var a = el.dataset.act, d = el.dataset;
+  if (a === 'nav') { ui.view = d.view; if (d.type) ui.type = d.type; ui.sel = null; }
+  else if (a === 'open') { ui.view = 'detail'; ui.type = d.type; ui.sel = d.id; history.replaceState(null, '', '#' + d.type + '/' + d.id); }
+  else if (a === 'new') { ui.view = 'new'; ui.type = d.type; ui.sel = null; }
+  else if (a === 'signoff') {
+    if (guard()) {
+      if (!project(null).entities[d.id]) ui.notice = 'Nothing to sign off.';
+      else {
+        append({ type: 'signoff', etype: d.type, entity: d.id, by: person().name });
+        ui.notice = 'Signed off by ' + person().name + '. Later changes stay visible beside these values.';
+      }
+    }
+  }
+  else if (a === 'resolve') {
+    if (guard()) {
+      var rawNow = project(null), cf = rawNow.conflicts.find(function (x) { return x.id === d.conflict; }), ce = cf && rawNow.entities[cf.entity];
+      if (!cf || cf.status !== 'open') ui.notice = 'That disagreement is no longer open.';
+      else if (!ce || !canEdit(rawNow, ce, me())) ui.notice = 'You cannot decide this: the record is outside your territory or role.';
+      else {
+        append({ type: 'resolve', conflict: d.conflict, choose: d.choose, by: person().name });
+        ui.notice = 'Conflict resolved: kept the ' + d.choose + ' value, decided by ' + person().name + '.';
+      }
+    }
+  }
+  else if (a === 'decide') {
+    if (guard()) {
+      var cm = el.closest('[data-role="decide-controls"]').querySelector('[data-role="comment"]').value;
+      var err = decide(d.quote, d.step, d.decision, cm);
+      ui.notice = err || (d.decision === 'approved' ? 'Approved' : 'Rejected') + ' by ' + person().name + '.';
+    }
+  }
+  else if (a === 'legal') {
+    if (guard()) {
+      var cmt = el.closest('[data-role="legal-controls"]').querySelector('[data-role="comment"]').value.trim();
+      if (me().role !== 'Legal Reviewer') ui.notice = 'Only a legal reviewer can record legal review.';
+      else if (d.decision === 'rejected' && !cmt) ui.notice = 'A comment is required when rejecting.';
+      else { append({ type: 'legal', entity: d.id, decision: d.decision, by: person().name, comment: cmt }); ui.notice = 'Legal review recorded: ' + d.decision + ' by ' + person().name + '.'; }
+    }
+  }
+  else if (a === 'fasttrack') {
+    if (guard()) {
+      var cmf = el.closest('[data-role="fast-controls"]').querySelector('[data-role="comment"]').value;
+      var errf = fastTrack(d.quote, cmf);
+      ui.notice = errf || 'Fast-track approval recorded for ' + person().name + '. It is listed for Finance review.';
+    }
+  }
+  else if (a === 'fastreview') {
+    if (guard()) {
+      var cmr = el.closest('[data-role="review-controls"]').querySelector('[data-role="comment"]').value.trim();
+      if (me().role !== 'Finance') ui.notice = 'Only Finance can record the review.';
+      else if (d.outcome === 'Queried' && !cmr) ui.notice = 'A comment is required when querying.';
+      else { append({ type: 'fastreview', decision: d.decision, outcome: d.outcome, comment: cmr, by: person().name }); ui.notice = 'Review recorded: ' + d.outcome + '.'; }
+    }
+  }
+  else if (a === 'region-reviewed') {
+    if (guard()) {
+      if (me().role !== 'Sales Operations' && me().role !== 'Finance') ui.notice = 'Only Sales Operations or Finance can close a region review.';
+      else { append({ type: 'regionreviewed', entity: d.id, by: person().name }); ui.notice = 'Marked reviewed by ' + person().name + '.'; }
+    }
+  }
+  else if (a === 'gendoc') {
+    if (guard()) {
+      var Sx = project(null), qx = Sx.entities[d.id], apx = qx && approvalOf(Sx, qx);
+      if (!qx) ui.notice = 'Quote not found.';
+      else if (!apx.ok) ui.notice = 'Cannot generate the customer document: ' + apx.status + '.';
+      else { append({ type: 'qdoc', quote: d.id, by: person().name }); ui.view = 'document'; ui.sel = d.id; }
+    }
+  }
+  else if (a === 'correct') { if (guard()) correctHeld(el); }
+  else if (a === 'dismiss') {
+    if (guard()) { append({ type: 'dismiss', held: d.held, how: 'dismissed', by: person().name }); ui.notice = 'Held item dismissed.'; }
+  }
+  else if (a === 'pipe-today') { var pf = document.getElementById('pipeline-form'); ui.pipe = { asof: pf.querySelector('[name="asof"]').value.trim(), cmp: todayStr(), closed: pf.querySelector('[name="closed"]').checked }; }
+  else if (a === 'asof-apply') applyAsOf(document.getElementById('asof').value);
+  else if (a === 'asof-now') { ui.asOf = null; ui.notice = 'Showing the app as it is now.'; }
+  else if (a === 'asof') { ui.asOf = Number(d.at); ui.notice = ''; }
+  else if (a === 'reset') {
+    if (window.confirm('Erase all local data and reload the sample data?')) {
+      events = []; localStorage.removeItem(STORE_KEY); seed(); migrate();
+      ui.view = 'home'; ui.asOf = null; ui.notice = 'Sample data reloaded.';
+    }
+  }
+  render();
+});
+
+document.getElementById('gsearch').addEventListener('keydown', function (ev) {
+  if (ev.key === 'Enter') { ui.q = this.value.trim(); ui.view = 'search'; ui.sel = null; render(); }
+});
+// Direct links: #Account/<id> opens that record (subject to the same access rules).
+function routeHash() {
+  var m = /^#(\w+)\/([\w-]+)$/.exec(location.hash);
+  if (m && SCHEMA[m[1]]) { ui.view = 'detail'; ui.type = m[1]; ui.sel = m[2]; }
+}
+window.addEventListener('hashchange', function () { routeHash(); render(); });
+(function initHeader() {
+  var sel = document.getElementById('user'), meEl = document.getElementById('me'), tEl = document.getElementById('today');
+  sel.innerHTML = '<option value="">(directory)</option>' + USERS.map(function (u) {
+    return '<option value="' + esc(u.name) + '">' + esc(u.name) + ' · ' + esc(u.role) + (u.territory ? ' · ' + esc(u.territory) : '') + '</option>';
+  }).join('');
+  if (session.user) meEl.value = session.user;
+  if (session.sim) tEl.value = session.sim;
+  function syncSel() { var u = USERS.find(function (x) { return x.name === meEl.value.trim(); }); sel.value = u ? u.name : ''; }
+  syncSel();
+  sel.addEventListener('change', function () { if (sel.value) { meEl.value = sel.value; session.user = sel.value; saveSession(); } ui.view = ui.view === 'detail' ? 'detail' : ui.view; render(); });
+  meEl.addEventListener('change', function () { session.user = meEl.value.trim(); saveSession(); syncSel(); render(); });
+  tEl.addEventListener('change', function () {
+    var v = tEl.value.trim();
+    if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { ui.notice = 'Date must be YYYY-MM-DD.'; tEl.value = session.sim || ''; render(); return; }
+    var last = events.length ? events[events.length - 1].at : 0;
+    if (v && Date.parse(v + 'T12:00:00.000Z') < last) { ui.notice = 'The clock can only move forward past the last recorded event (' + iso(last) + ').'; tEl.value = session.sim || ''; render(); return; }
+    session.sim = v || ''; session.simSetAt = Date.now(); saveSession(); render();
+  });
+})();
+
+document.addEventListener('submit', function (ev) {
+  var f = ev.target;
+  if (!f.dataset || !f.dataset.form) return;
+  ev.preventDefault();
+  var k = f.dataset.form;
+  if (k === 'edit') submitEdit(f);
+  else if (k === 'new') submitNew(f);
+  else if (k === 'import') submitImport(f);
+  else if (k === 'feed') submitFeed(f);
+  else if (k === 'pipeline') {
+    ui.pipe = { asof: f.querySelector('[name="asof"]').value.trim(), cmp: f.querySelector('[name="cmp"]').value.trim(), closed: f.querySelector('[name="closed"]').checked };
+  }
+  else if (k === 'policy') {
+    if (guard() && me().role === 'Sales Operations') {
+      var ev = f.querySelector('[name="eff"]').value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ev)) ui.notice = 'Use YYYY-MM-DD.';
+      else { append({ type: 'config', key: 'policyEffective', value: ev, by: person().name }); ui.notice = 'Policy effective date set to ' + ev + '.'; }
+    }
+  }
+  else if (k === 'enrich') {
+    if (guard()) {
+      if (me().role !== 'Sales Operations') ui.notice = 'Only Sales Operations can run imports and feeds.';
+      else {
+        var er = loadEnrichment(f.querySelector('[name="csv"]').value, f.querySelector('[name="label"]').value.trim() || 'enrichment feed', person().name);
+        ui.notice = 'Feed loaded: ' + er.filled.length + ' loaded, ' + er.agreed.length + ' agreed, ' + er.conflicts.length + ' disagreement(s) held for a person.';
+      }
+    }
+  }
+  else if (k === 'leadimport') {
+    if (guard() && me().role !== 'Sales Operations') ui.notice = 'Only Sales Operations can run imports and feeds.';
+    else if (guard()) {
+      var rp = importLeads(f.querySelector('[name="csv"]').value, f.querySelector('[name="label"]').value.trim() || 'Lead list', person().name);
+      ui.notice = 'Lead import finished: ' + rp.loaded.length + ' loaded, ' + rp.skipped.length + ' duplicate(s), ' + rp.review.length + ' for review, ' + rp.rejected.length + ' rejected.';
+    }
+  }
+  else if (k === 'convert') {
+    if (guard()) {
+      var id = f.dataset.id, err = convertLead(id, f.querySelector('[name="account"]').value, f.querySelector('[name="opp"]').value);
+      ui.view = 'detail'; ui.type = 'Lead'; ui.sel = id;
+      ui.notice = err || 'Lead converted by ' + person().name + '. The contact carries the lead\'s phone, mobile, email and title; everything else is on the contact and opportunity under "Converted from lead".';
+    }
+  }
+  render();
+});
+
+// ---------------------------------------------------------------------------
+// Migrations: run once per database, recorded in the log, so existing data is
+// brought forward when a new version of the page opens it.
+// ---------------------------------------------------------------------------
+var MIGRATIONS = [];
+function migrate() {
+  MIGRATIONS.forEach(function (m) {
+    if (events.some(function (e) { return e.type === 'migration' && e.id_ === m.id; })) return;
+    var note = m.run();
+    append({ type: 'migration', id_: m.id, note: note || '' });
+  });
+}
+MIGRATIONS.push({ id: 'T2-setup', run: function () {
+  var S = project(null), src = { kind: 'import', name: 'setup (T2)' }, did = [];
+  var acc = findByKey(S, 'Account', 'name', 'Globex Ltd');
+  if (!acc) { acc = newId('Account'); writeRecord('Account', acc, { name: 'Globex Ltd' }, src); did.push('created account Globex Ltd'); }
+  var has = Object.values(project(null).entities).some(function (e) { return e.type === 'Contact' && e.fields.email && String(e.fields.email.value).toLowerCase() === 'grace.lee@acme.example'; });
+  if (!has) { writeRecord('Contact', newId('Contact'), { name: 'Grace Lee', email: 'grace.lee@acme.example', account: acc }, src); did.push('created contact Grace Lee'); }
+  return did.join('; ') || 'already present';
+} });
+var CITY_TERRITORY = { 'dayton': 'North America', 'tacoma': 'North America', 'austin': 'North America', 'new york': 'North America', 'chicago': 'North America', 'boston': 'North America', 'toronto': 'North America', 'seattle': 'North America',
+  'bristol': 'EMEA', 'leiden': 'EMEA', 'london': 'EMEA', 'manchester': 'EMEA', 'paris': 'EMEA', 'berlin': 'EMEA', 'amsterdam': 'EMEA', 'madrid': 'EMEA', 'dublin': 'EMEA', 'milan': 'EMEA',
+  'singapore': 'APAC', 'sydney': 'APAC', 'tokyo': 'APAC', 'mumbai': 'APAC', 'melbourne': 'APAC' };
+MIGRATIONS.push({ id: 'T4-territories', run: function () {
+  var S = project(null), set = 0, unknown = [];
+  Object.values(S.entities).filter(function (e) { return e.type === 'Account' && !e.fields.territory; }).forEach(function (a) {
+    var city = a.fields.city ? String(a.fields.city.value).toLowerCase() : '', ctry = a.fields.country ? normCountry(a.fields.country.value) : '';
+    var t = CITY_TERRITORY[city] || COUNTRY_TERRITORY[ctry];
+    if (!t) { unknown.push(nameOf(a)); return; }
+    append({ type: 'claim', etype: 'Account', entity: a.id, field: 'territory', value: t, source: { kind: 'system', name: 'territory migration (T4), inferred from city/country' } });
+    set++;
+  });
+  return 'assigned ' + set + ' account(s) a territory from city or country; left unassigned for Sales Operations: ' + (unknown.join(', ') || 'none');
+} });function roleOfSource(src) {
+  if (src.kind === 'person') { var u = userInfo(src.name); return u.unlisted ? null : u.role; }
+  if (/finance/i.test(src.name)) return 'Finance';
+  if (/sales ?op/i.test(src.name)) return 'Sales Operations';
+  return null;
+}
+MIGRATIONS.push({ id: 'T11-region', run: function () {
+  var S = project(null), toBooking = 0, toTerr = 0, flagged = 0;
+  Object.values(S.entities).filter(function (e) { return e.type === 'Opportunity' && e.fields.region; }).forEach(function (o) {
+    var val = String(o.fields.region.value).trim(), role = roleOfSource(o.fields.region.source), sys = { kind: 'system', name: 'region split (T11)' };
+    var acct = o.fields.account && S.entities[o.fields.account.value], at = acct && acct.fields.territory ? acct.fields.territory.value : null;
+    var put = function (f, v, note) { append({ type: 'claim', etype: 'Opportunity', entity: o.id, field: f, value: v, note: note, source: sys }); };
+    var flag = function (why) { put('regionReview', why, why); flagged++; };
+    var who = srcLabel(o.fields.region.source);
+    if (role === 'Finance') { put('bookingEntity', val, 'From old Region, last set by Finance (' + who + ')'); toBooking++; }
+    else if (role === 'Sales Operations') {
+      if (TERRITORIES.indexOf(val) < 0) { flag('Region "' + val + '" was last set by Sales Operations (' + who + ') but is not one of our territories.'); }
+      else if (at && at !== val) { put('salesTerritory', val, 'From old Region, last set by Sales Operations (' + who + ')'); flag('Region "' + val + '" was last set by Sales Operations but the account is in ' + at + '. Sales Territory follows the account.'); toTerr++; }
+      else { put('salesTerritory', val, 'From old Region, last set by Sales Operations (' + who + ')'); toTerr++; }
+    } else flag('Region "' + val + '" was last set by ' + who + ', which is neither Finance nor Sales Operations, so it could not be assigned with confidence.');
+  });
+  return 'Region split: ' + toBooking + ' to Booking Entity, ' + toTerr + ' to Sales Territory, ' + flagged + ' flagged for review; original Region values and history kept';
+} });
+MIGRATIONS.push({ id: 'T5-stages', run: function () {
+  var S = project(null), n = 0;
+  Object.values(S.entities).filter(function (e) { return e.type === 'Opportunity' && e.fields.stage && STAGE_MAP[e.fields.stage.value]; }).forEach(function (o) {
+    var from = o.fields.stage.value;
+    append({ type: 'claim', etype: 'Opportunity', entity: o.id, field: 'stage', value: STAGE_MAP[from], note: 'Stage list changed from 5/7-stage to the seven-stage process (T5): "' + from + '" became "' + STAGE_MAP[from] + '". Earlier entries keep the old name.',
+      source: { kind: 'system', name: 'stage migration (T5)' } });
+    n++;
+  });
+  return 'moved ' + n + ' opportunity(ies) to the new stage names; closed opportunities, close dates and probability overrides untouched';
+} });
+migrate();
+routeHash();
+
+render();
+})();
+</script>
+</body>
+</html>

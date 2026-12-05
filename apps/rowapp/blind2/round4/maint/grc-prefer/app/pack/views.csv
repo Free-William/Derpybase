@@ -1,0 +1,7 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All risks,table,risk,,,,ref,
+mine,Owned by me,table,risk,,,owner == me() or approver == me(),ref,
+above,Above appetite,table,risk,,,residual > param('appetite'),ref,
+high,High inherent,table,risk,,,inherent >= param('high_score'),ref,
+unassessed,Not yet assessed,table,risk,,,status == 'Identified',ref,
+review,Review overdue,table,risk,,,review_late != '',review_due,

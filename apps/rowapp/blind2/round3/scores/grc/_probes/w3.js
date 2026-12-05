@@ -1,0 +1,27 @@
+let n=0;
+const pol=(o)=>{const id='policy:p'+(++n);tx(mk(id,{kind:'policy',name:'Q',status:'Draft',author:'person:femi',owner:'person:femi',description:'d'}));tx(mk(id,{status:'In review'}));return id};
+const polTry=(label,o)=>{const id=pol();CK('D5 '+label,tx(mk(id,{status:'Approved',...o})));};
+polTry('approve author',{approver:'person:femi',review_by:'2027-01-01'});
+polTry('approve by control owner',{approver:'person:lena',review_by:'2027-01-01'});
+polTry('approve by risk owner jonas',{approver:'person:jonas',review_by:'2027-01-01'});
+polTry('approve no approver',{review_by:'2027-01-01'});
+polTry('approve no review date',{approver:'person:odile'});
+polTry('approve ok CRO',{approver:'person:odile',review_by:'2027-01-01'});
+const P=pol();tx(mk(P,{status:'Approved',approver:'person:odile',review_by:'2027-01-01'}));
+const exn=(o)=>{const id='exception:e'+(++n);tx([...mk(id,{kind:'exception',name:'X',status:'Requested',owner:'person:lena'}),...E(id,'against',P)]);return id};
+const exTry=(label,o)=>{const id=exn();CK('D5x '+label,tx(mk(id,{status:'Approved',...o})));return id};
+exTry('requester approves',{approver:'person:lena',justification:'j',expires:'2027-03-01'});
+exTry('no justification',{approver:'person:femi',expires:'2027-03-01'});
+exTry('no expiry',{approver:'person:femi',justification:'j'});
+exTry('control owner approves (no authority)',{approver:'person:marisol',justification:'j',expires:'2027-03-01'});
+exTry('no approver',{justification:'j',expires:'2027-03-01'});
+exTry('beyond 180d',{approver:'person:femi',justification:'j',expires:'2028-03-01'});
+exTry('past expiry',{approver:'person:femi',justification:'j',expires:'2025-03-01'});
+const e1=exTry('ok femi',{approver:'person:femi',justification:'j',expires:'2027-03-01'});
+CK('D6 edit expires beyond max after approval',tx(mk(e1,{expires:'2030-01-01'})));
+log('e1 expires',getv(e1,'expires'),getv(e1,'status'));
+CK('D6 Expired->Approved',tx(mk(e1,{status:'Expired'})));
+CK('D6 re-approve by requester', tx(mk(e1,{status:'Approved',approver:'person:lena'})));
+log('policy exceptions count',getv(P,'exceptions'));
+// expired exception effect on policy / control compliance
+const ec=getv(e1,'status');log('exception status',ec);

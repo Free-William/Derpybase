@@ -1,0 +1,105 @@
+out/app.html: 965 store rows, 71 holds, 14 batches, 338 KB
+Dashboard and navigation
+  ok   title comes from app.csv
+  ok   dashboard KPIs render
+  ok   incident trend chart is drawn
+  ok   view incidents renders
+  ok   view requests renders
+  ok   view changes renders
+  ok   view cmdb renders
+  ok   view kb renders
+  ok   view exceptions renders
+  ok   view audit renders
+  ok   view rules renders
+  ok   view dashboard renders
+  ok   browser and Python agree on all 346 computed values
+  ok   High/High incident is P1 and past its 4h SLA (computed.csv + app.csv)
+  ok   Low/Low resolved in time is P4, SLA met
+  ok   build-time holds are listed in the queue: 24
+Guarantee 2: values outside a declared list are held with a reason, not stored
+  ok   seeded impact 'Critical' is held with its reason
+  ok   imported status 'Escalated' is held
+  ok   imported ci_class 'Mainframe' is held
+  ok   the held record is not in the store
+  ok   the stored status was not replaced by the held one
+  ok   other bad codes (role, catalog item) were not stored either
+  ok   a blank summary with no declared meaning is held
+  ok   a code outside the list is held when typed into the page too
+  ok   an undefined attribute is refused
+  ok   a bad decimal is refused
+Guarantee 3: every value carries its source and the time it was learned
+  ok   all 765 stored values have source, origin and learned time
+  ok   an automation-created value names the automation
+  ok   a person-made value names the person
+Guarantee 1: disagreeing sources are held for a person, never silently replaced
+  ok   discovery scan disagreed with the asset import: stored value kept
+  ok   the disagreeing value is held as a conflict with both sources named
+  ok   incident impact, CI group and email conflicts all kept the first value
+  ok   two values for one fact inside one import are both held
+  ok   a person's edit of a fact another source gave is held as a conflict
+  ok   the earlier value stays until a person chooses
+  ok   open conflicts are listed with both sides: 8
+  ok   accepting stores the held value
+  ok   and records who resolved it
+  ok   keeping leaves the stored value
+  ok   resolved conflicts leave the open list
+  ok   the decision stays on the hold
+Incident lifecycle and its rules
+  ok   created as New and computed as P1: incident:INC0010427
+  ok   creator is recorded as source
+  ok   starting work with no assignee is held
+  ok   assigning to an ordinary employee is held
+  ok   assigned to a service agent and started
+  ok   on hold needs a reason
+  ok   resolving with no code is held
+  ok   a P1 cannot be resolved without a root-cause note
+  ok   resolved once the rules are met; SLA computed
+  ok   the resolver cannot close it
+  ok   the caller closes it
+  ok   history keeps the replaced statuses
+  ok   comment saved as rows and shown
+  ok   saved view "SLA breached" (a views.csv filter) lists breached incidents
+  ok   search narrows to the two VPN incidents
+Service requests
+  ok   a request over the manager limit cannot be approved by the service desk lead
+  ok   a manager approves it
+  ok   a request approved by the person it is for stayed held
+  ok   self-approval is held live too
+Change management and sign-off
+  ok   a change cannot be approved by its requester
+  ok   a complete change goes to CAB
+  ok   the change manager approves it
+  ok   nothing is flagged yet
+  ok   editing the window and risk after approval flags the change
+  ok   the signed values sit beside the new ones, with who changed them
+  ok   seeded: the high-risk core switch change shows what was signed against what it became
+  ok   implementation before the window opens is held
+  ok   and the implementer was not stored with it
+  ok   a closed incident whose resolution was edited shows the closed text beside the new text
+  ok   saved view "Amended after approval" finds both
+  ok   the dashboard calls them out
+  ok   a change with no backout plan cannot go to CAB
+  ok   a status move with no rule is held (closed incidents stay closed)
+Guarantee 4: view as of an earlier moment
+  ok   as-of banner shows
+  ok   as of the approval the change shows the signed risk and window
+  ok   and was not yet flagged
+  ok   incidents opened later are not there
+  ok   conflicting values appear as they were then
+  ok   workspace is read-only in the past
+  ok   live: the later values are current, the change is flagged
+  ok   the slider also moves the clock
+  ok   holds recorded later are not in the past queue
+Persistence through the gate
+  ok   page changes replay through the gate after reload
+  ok   conflict resolution replays
+  ok   a kept decision replays
+  ok   amended flags replay
+  ok   open conflicts after reload match
+  ok   audit trail reports the replay
+  ok   page changes export as rows.csv lines
+  ok   reset returns to the built store
+  ok   no page errors
+
+92 passed, 0 failed
+exit 0

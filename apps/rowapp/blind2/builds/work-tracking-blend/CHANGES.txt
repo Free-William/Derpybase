@@ -1,0 +1,40 @@
+Trackline (work-tracking BLEND): what changed where, starting from template/finance-close.
+Build: python3 build.py -> out/app.html.  Test: node test.js (regenerates pack/rows.csv and rebuilds first).
+
+ENGINE (engine/). Changes inherited from finance-close are listed in its CHANGES.txt ("BLEND" marks). New here,
+all marked "WTB" in the source:
+- derpybase_mini.py: unchanged.
+- expr.js: unchanged.
+- rowapp.py:
+  1. Cross-batch conflicts (guarantee 1). Before the transition gate, a staged row whose value differs from the
+     current value AND comes from a different source than the current value is held as HOLD-CONFLICT, unless the
+     row names the value it replaces in a new optional rows.csv column `base` ("(blank)" = it saw a blank). The
+     kernel alone only caught conflicts inside one batch; a later batch from another source silently replaced.
+  2. Held rows carry their own code (HOLD-CONFLICT or HOLD-TRANSITION) instead of always HOLD-TRANSITION.
+  3. '(new)' start rules also apply to the first value of a ruled attr on an existing entity (the browser already
+     did this; Python only did it for brand-new entities, so the two gates disagreed).
+  4. holds export includes source and origin, so every held row shows who sent it.
+- rowcore.js:
+  1. gate(rows, me, source): the same cross-source conflict check as rowapp.py, using each row's `base`.
+  2. holdsAt(t), resolve(hold, value), dismiss(hold): a person resolves a hold. Resolving re-submits the whole held
+     unit (the chosen value replaces the held one; base = what the person sees now) through the same gate; the hold
+     records resolved_at / resolved_by / resolution. Dismiss keeps the stored value. Both are persisted in the
+     localStorage log and replayed on load; time travel shows holds open as of the chosen moment.
+  3. signoff(id, t): generic sign-off. app.csv `signoff_attr` names the attr that records who signed; every value
+     on the record learned after that moment is listed beside the value as signed (guarantee 4), at any as-of time.
+  4. A repeated sign-off with the same value is stored as a new row (not skipped as corroboration), so re-signing
+     moves the sign-off moment.
+  5. times() includes hold resolution moments, so the as-of slider can stop on them.
+
+PACK (pack/): app.csv (title, today, signoff_attr, max_points), dictionary.csv (23 attrs, 6 code lists),
+  rules.csv (issue workflow, sprint start/close, estimate limit, sign-off rules: 27 rows, paths + guards),
+  computed.csv (19 fields: sprint/epic links, progress, overdue, awaiting sign-off), views.csv (7 saved filters),
+  make_sample.py -> rows.csv (invented team at invented Lumenfield Labs; 8 planted holds: 2 cross-source
+  conflicts, 2 unknown codes, 1 blank summary, 1 illegal transition, 1 over-limit estimate, 1 non-PO sign-off;
+  1 issue changed after sign-off; 2 proposed bot suggestions).
+
+APP CODE (app/): page.html (layout + CSS), app.js (screens: sprint board, issues + saved views + create, issue
+  drawer with transitions/fields/sign-off/comments/history, sprints, holds & conflicts with resolve, sign-offs,
+  audit trail, rules & dictionary; as-of slider; acting-as switcher). Code-only logic: which buttons to offer
+  (read from rules.csv paths), auto-assigning the actor when starting unassigned work, issue key allocation,
+  which fields the Save button sends and the `base` it attaches (the values shown when the drawer opened).

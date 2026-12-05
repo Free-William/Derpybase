@@ -133,7 +133,7 @@ FEEL.voices = Object.keys(VOICES);
 function master(C){ const g = C.createGain(), c = C.createDynamicsCompressor(); g.gain.value = FEEL.volume * 2.2; c.threshold.value = -16; c.ratio.value = 4; c.attack.value = .003; c.release.value = .12; g.connect(c); c.connect(C.destination); return g; }
 let AC = null, OUT = null, lastAt = 0;
 // What a cue plays in a pack: its own row, else the pack's * row. voice "=" is the cue's own voice, "none" is silence.
-function cueOf(pack, name){ const P = PACK[pack] || {}, r = P[name] || P['*'] || {voice: '=', k: 1, g: 1, d: 1, wave: ''}; const v = r.voice === '=' ? name : r.voice; return VOICES[v] ? {v, m: r} : null; }
+function cueOf(pack, name){ const P = PACK[pack] || {}, r = P[name] || P['*'] || {voice: '=', k: 1, g: 1, d: 1, wave: ''}; const v = r.voice === '=' ? name : r.voice, lv = P.level ? P.level.g : 1; return VOICES[v] ? {v, m: lv === 1 ? r : Object.assign({}, r, {g: r.g * lv})} : null; }
 FEEL.cueOf = cueOf;
 function voice(C, out, t, e){ MOD = e.m; try { VOICES[e.v](C, out, t, e.p || {}); } finally { MOD = {k: 1, g: 1, d: 1, wave: ''}; } }
 // p.el (optional) is the element the cue is about: its theme decides the pack. p.delay is seconds from now.
@@ -186,18 +186,19 @@ function menuHTML(){
   const changed = FEEL.pack || Object.keys(FEEL.tricks).length;
   return `<h4>Theme <small>for the whole of Studio; a tile can take its own from its ♪ menu</small></h4><div class="feel-ths" role="radiogroup" aria-label="Theme">${themes}</div>
     <h4>Sounds <small>all made in the page, no files</small></h4><div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelsound${FEEL.sound ? ' checked' : ''}><span>Sound on</span></label><label class="feel-tr" title="A short line at the bottom left names each sound, with the sound on or off"><input type="checkbox" data-feelcap${FEEL.captions ? ' checked' : ''}><span>Captions</span></label><label>Pack <select data-feelpack aria-label="Sound pack">${packs}</select></label><label>Volume <input type="range" data-feelvol min="0" max="100" step="5" value="${Math.round(FEEL.volume * 100)}" aria-label="Volume"></label><button type="button" class="feel-lnk" data-feeltry>▶ Try it</button></div>
-    <h4>Interactions <small>${os && !FEEL.less ? 'your system asks for reduced motion, so the moving ones are off' : 'tick what you want'}</small></h4><div class="feel-trs">${tricks}</div>
-    <div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelless${FEEL.calm() ? ' checked' : ''}${os && !FEEL.less ? ' disabled' : ''}><span>Less motion (turns off everything that moves)</span></label>${changed ? '<button type="button" class="feel-lnk" data-feelreset>Back to the theme’s own</button>' : ''}</div>`;
+    <div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelless${FEEL.calm() ? ' checked' : ''}${os && !FEEL.less ? ' disabled' : ''}><span>Less motion (turns off everything that moves)</span></label>${changed ? '<button type="button" class="feel-lnk" data-feelreset>Back to the theme’s own</button>' : ''}</div>
+    <details class="feel-more"${FEEL.moreOpen ? ' open' : ''}><summary>Choose each interaction <small>${os && !FEEL.less ? 'your system asks for reduced motion, so the moving ones are off' : ROWS.tricks.length + ' effects you can switch on or off'}</small></summary><div class="feel-trs">${tricks}</div></details>`;
 }
 function paintCtl(){
   const s = $('#feelsound'), m = $('#feelopen'); if (!s) return;
-  s.setAttribute('aria-pressed', FEEL.sound); s.innerHTML = `<span aria-hidden="true">${FEEL.sound ? '\u{1F50A}' : '\u{1F507}'}</span><span class="lb">Sound ${FEEL.sound ? 'on' : 'off'}</span>`;
+  s.setAttribute('aria-pressed', FEEL.sound); s.setAttribute('aria-label', 'Sound'); s.innerHTML = `<span aria-hidden="true">${FEEL.sound ? '\u{1F50A}' : '\u{1F507}'}</span><span class="lb">Sound ${FEEL.sound ? 'on' : 'off'}</span>`;
   s.title = FEEL.sound ? 'Sound is on: snaps, filters and refusals each have a cue. Click to mute.' : 'Sound is off. Click for soft cues on snaps, filters and refusals (all made in the page, no files).';
   m.innerHTML = `<span aria-hidden="true">✦</span><span class="lb">Feel: ${escH(THEME[FEEL.theme].name)}${FEEL.calm() ? ' · less motion' : ''}</span><span aria-hidden="true">▾</span>`;
-  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, key = f && pop.contains(f) ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : null) : null;
-    pop.innerHTML = menuHTML(); const again = key && $(key, pop); again && again.focus(); }
+  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, inside = !!(f && pop.contains(f)), key = inside ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : null) : null;
+    pop.innerHTML = menuHTML(); const again = (key && $(key, pop)) || (inside && ($('input[name=feeltheme]:checked', pop) || $('input', pop))); again && again.focus(); }
 }
-function announce(say){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } l.textContent = ''; setTimeout(() => { l.textContent = say; }, 40); }
+function liveEl(){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } return l; }
+function announce(say){ const l = liveEl(); l.textContent = ''; setTimeout(() => { l.textContent = say; }, 40); }
 function openMenu(on){
   const pop = $('#feelmenu'), b = $('#feelopen'); if (!pop) return; on = on == null ? pop.hidden : on; pop.hidden = !on; b.setAttribute('aria-expanded', on);
   if (on){ pop.innerHTML = menuHTML(); const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right) + 'px'; const f = $('input:checked', pop) || $('input', pop); f && f.focus(); FEEL.play('open'); } else FEEL.play('close');
@@ -220,7 +221,11 @@ function mountCtl(){
     if (e.target.closest('[data-feeltry]')){ const was = FEEL.sound; FEEL.sound = true; FEEL.play('snap'); [0, 1, 2, 3].forEach(i => FEEL.play('note', {i, delay: .25 + i * .11})); FEEL.play('refuse', {delay: .9}); FEEL.play('done', {delay: 1.35}); FEEL.sound = was; } });
   document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#feelmenu,#feelopen')) openMenu(false); if (!e.target.closest('#feeltile,[data-feeltile]')) closeTileMenu(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!pop.hidden){ e.stopPropagation(); openMenu(false); $('#feelopen').focus(); } else if ($('#feeltile')){ e.stopPropagation(); const b = closeTileMenu(); b && b.focus(); } }, true);
-  paintCtl();
+  // the menu is a dialog: Tab stays inside it until it is closed
+  pop.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const fs = $$('input,select,button,summary', pop).filter(x => !x.disabled && x.offsetParent && (x.type !== 'radio' || x.checked)); if (!fs.length) return;
+    const k = fs.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === fs.length - 1){ e.preventDefault(); fs[e.shiftKey ? fs.length - 1 : 0].focus(); } });
+  pop.addEventListener('toggle', e => { if (e.target.matches('details')) FEEL.moreOpen = e.target.open; }, true);
+  liveEl(); paintCtl();
 }
 // ------------------------------------------------------------------ a tile's own theme, and "hear this chart"
 function closeTileMenu(){ const m = $('#feeltile'); if (!m) return null; const i = m.dataset.ti; m.remove(); const b = $(`#tiles .tile[data-ti="${i}"] [data-feeltile]`); b && b.setAttribute('aria-expanded', 'false'); return b; }
@@ -238,7 +243,7 @@ function tileMenu(btn){
   ($('[aria-checked=true]', m) || $('button', m)).focus();
 }
 function tileButtons(){ $$('#tiles .tile').forEach(el => { const i = +el.dataset.ti, t = state.dash[i] || {}; if (t.feelTheme && THEME[t.feelTheme]){ el.dataset.feel = t.feelTheme; const lk = THEME[t.feelTheme].look || 'studio'; el.dataset.feelLook = lk; if (isDark(lk)){ el.dataset.feelDark = '1'; delete el.dataset.feelLight; } else { el.dataset.feelLight = '1'; delete el.dataset.feelDark; } } else { delete el.dataset.feel; delete el.dataset.feelLook; delete el.dataset.feelDark; delete el.dataset.feelLight; }
-  const tb = $('.tb', el); if (!tb || $('[data-feeltile]', tb)) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.feeltile = i; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Feel and sound for this tile'); b.title = 'This tile’s theme, and hear the chart'; b.textContent = '♪'; if (t.feelTheme) b.classList.add('own');
+  const tb = $('.tb', el); if (!tb || $('[data-feeltile]', tb)) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.feeltile = i; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Feel and sound for ' + (t.title || 'this tile')); b.title = 'This tile’s theme, and hear the chart'; b.textContent = '♪'; if (t.feelTheme) b.classList.add('own');
   tb.insertBefore(b, $('[data-tedit]', tb) || tb.firstChild); }); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-feeltile]'); if (b){ e.stopPropagation(); tileMenu(b); } }, true);
 // A mark's height on the page stands for its value: 0 (lowest) to 7 (highest) on the pack's scale.
@@ -467,15 +472,21 @@ FEEL.audit = function(root){
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
   const parse = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const v = m[1].split(/[, /]+/).map(Number); return [v[0], v[1], v[2], v[3] == null || isNaN(v[3]) ? 1 : v[3]]; };
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
-  const bgOf = el => { let c = [0, 0, 0, 0], grad = false; for (let e = el; e && e.nodeType === 1; e = e.parentElement){ const cs = getComputedStyle(e), b = parse(cs.backgroundColor); if (cs.backgroundImage !== 'none' && e !== document.body) grad = true; if (b && b[3] > 0){ c = c[3] ? over(c, b) : b; if (c[3] >= .999 || b[3] >= .999){ c = c[3] >= .999 ? c : over(c, b); break; } } } if (c[3] < .999) c = over(c, [255, 255, 255, 1]); return {c, grad}; };
-  const out = [], seen = new Set(), w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+  // what is behind a piece of text: the nearest solid colour, or, where a solid gradient is nearer, each of its colours (the text must clear the worst one).
+  // A see-through gradient is a texture over the colour beneath it and is looked through.
+  const bgOf = el => { let c = [0, 0, 0, 0]; for (let e = el; e && e.nodeType === 1; e = e.parentElement){ const cs = getComputedStyle(e), b = parse(cs.backgroundColor);
+      if (/gradient/.test(cs.backgroundImage)){ const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse); if (stops.length && stops.every(x => x[3] >= .9)) return stops.map(x => c[3] ? over(c, x) : x); }
+      if (b && b[3] > 0){ c = c[3] ? over(c, b) : b; if (c[3] >= .999 || b[3] >= .999){ c = c[3] >= .999 ? c : over(c, b); break; } } } if (c[3] < .999) c = over(c, [255, 255, 255, 1]); return [c]; };
+  const ratioOf = (fg0, bg) => { const fg = over(fg0, bg), L1 = lum(fg), L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
+  const out = [], dimmed = [], seen = new Set(), w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()){ const t = n.nodeValue.trim(), el = n.parentElement; if (t.length < 2 || !el || seen.has(el) || el.closest('svg,script,style,[aria-hidden=true],.feel-sr,.dsl-sr,.snapsr,option')) continue; seen.add(el);
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
-    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < .6 || el.closest(':disabled,[aria-disabled=true]')) continue; // dimmed and disabled items are exempt
-    const fg0 = parse(cs.color), B = bgOf(el); if (!fg0 || B.grad) continue; const fg = over(fg0, B.c), L1 = lum(fg), L2 = lum(B.c), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (el.closest(':disabled,[aria-disabled=true]')) continue; // only a disabled control is exempt
+    const dim = op < .6; // dimmed on purpose (a faded field, a tile that stepped back): counted apart, as FEEL.audit.dimmed
+    const fg0 = parse(cs.color); if (!fg0) continue; fg0[3] *= op; const B = bgOf(el).map(c => ({c, r: ratioOf(fg0, c)})).sort((x, y) => x.r - y.r)[0], ratio = B.r;
     const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
-    if (ratio < (big ? 3 : 4.49)) out.push({r: ratio.toFixed(2), fg: cs.color, bg: `rgb(${B.c.slice(0, 3).map(Math.round)})`, sel: (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' < ' + (el.parentElement.className || el.parentElement.id || el.parentElement.tagName), text: t.slice(0, 28)}); }
-  return out;
+    if (ratio < (big ? 3 : 4.49)) (dim ? dimmed : out).push({r: ratio.toFixed(2), fg: cs.color, bg: `rgb(${B.c.slice(0, 3).map(Math.round)})`, sel: (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' < ' + (el.parentElement.className || el.parentElement.id || el.parentElement.tagName), text: t.slice(0, 28)}); }
+  FEEL.audit.dimmed = dimmed; return out;
 };
 
 // ------------------------------------------------------------------ start

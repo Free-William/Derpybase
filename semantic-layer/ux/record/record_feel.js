@@ -140,6 +140,7 @@ const SCENES = {
     const ids = await p.evaluate(() => FEEL.rows.themes.map(t => t.theme).filter(t => t !== 'studio'));
     for (const t of ids){
       await cap.click('#feelopen', {pause: 80}); await cap.wait(450);
+      if (!(await p.evaluate(() => document.querySelector('#feelmenu details.feel-fun').open))){ await cap.click('#feelmenu details.feel-fun summary', {pause: 80}); await cap.wait(300); }
       await cap.click(`#feelmenu input[name=feeltheme][value="${t}"]`, {pause: 80}); await cap.wait(900);
       await p.keyboard.press('Escape'); await cap.wait(200);
       if (t === 'musictoy'){ await cap.click('[data-toyplay]', {pause: 80}); await cap.wait(4200); await cap.click('[data-toyplay]', {pause: 80}); await cap.wait(300); continue; }

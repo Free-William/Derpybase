@@ -1,5 +1,5 @@
 {
- "commit": "35a4d6979d32cbb9b44a9aa5aa3950222e52d416",
+ "commit": "f37a2e7cc0c439015f64cbebc5c0ea41eb5d599c",
  "date": "2026-12-05",
  "tools": {
   "node": "v22.23.5",
@@ -362,7 +362,7 @@
    "kind": "tests",
    "cwd": "kernel",
    "cmd": "python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex",
-   "last_line": "Ran 60 tests in 15.539s",
+   "last_line": "Ran 60 tests in 15.947s",
    "passed": 56,
    "of": 56,
    "exit": 0,
@@ -372,7 +372,7 @@
    "kind": "tests",
    "cwd": "semantic-layer/ux",
    "cmd": "python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel",
-   "last_line": "Ran 40 tests in 1070.319s",
+   "last_line": "Ran 40 tests in 1068.552s",
    "passed": 40,
    "of": 40,
    "exit": 0,

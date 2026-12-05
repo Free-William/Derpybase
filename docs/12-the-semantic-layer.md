@@ -218,7 +218,7 @@ Our human: "All other semantic models can be spun up from our second funnel." Ea
 
 | Target | Roughly what it receives | What it usually can't carry |
 |---|---|---|
-| OSI / Apache Ossie YAML | Datasets, fields, relationships, metrics, descriptions | Holds, both clocks, origin and approval per definition, pairing rules as enforcement |
+| OSI / Apache Ossie YAML (**built, draft:** [modules/ossie](../modules/ossie/README.md)) | The tall table as a dataset with native attribute filters, witnessed surfaces as datasets, fields, relationships, metrics, descriptions, holds as a dataset; every row exactly in a DERPYBASE extension | Result states, both clocks, pairing rules as enforcement, stitched ratios, key sets (the module's receipt names each one) |
 | dbt MetricFlow semantic models | Semantic models, entities, measures, metrics | As above; rollups become its own caching concern |
 | Snowflake semantic views; Databricks metric views | Tables, relationships, dimensions, facts and metrics for one platform | Cross-platform surfaces; history beyond current |
 | Power BI (TMDL) and Tableau data sources | Tables from S2 or S3, relationships, measures, display folders, descriptions | Holds as anything but a footnote; per-value pages |
@@ -393,7 +393,7 @@ Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/t
 |---|---|---|
 | **Floor** | S0 and a generated wide view; Q1, Q2, Q7 and Q9; witnesses 1 and 2 | **Built (draft)**, with more than the floor: S1, S3, S4, Q3 to Q6, pages, profiles, trees and flows |
 | **Typical** | All three payers' folds as derived rules; stitch queries; integrity levels; definitions bound as of the cutoff | Not started |
-| **Stretch** | The layout advisor on real query receipts; one emitter (OSI or Power BI) with its loss contract; a columnar engine at a size worth measuring | Not started |
+| **Stretch** | The layout advisor on real query receipts; one emitter (OSI or Power BI) with its loss contract; a columnar engine at a size worth measuring | Emitter: the Power BI and Tableau round trip (doc 14) and the Apache Ossie module (draft, [modules/ossie](../modules/ossie/README.md)); the rest not started |
 
 ## 17. Open, and whose call
 

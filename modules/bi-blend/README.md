@@ -6,7 +6,7 @@
 
 ![The blend in five scenes: cold start, the semantic layer we hold, the database changing, a person approving the remap, several facts in one data source](../../docs/images/bi-blend-metadata-on-your-database.gif)
 
-**On real data:** [`real_cms/`](real_cms/README.md) runs this module cold on five years of CMS's Medicare inpatient public use files (886,238 lines), and 122 of 122 check numbers match the files themselves. Not opened in Desktop yet.
+**On real data:** [`real_cms/`](real_cms/README.md) runs this module cold on five years of CMS's Medicare inpatient public use files (886,238 lines), and 623 of 623 check numbers match the files themselves to the cent. Not opened in Desktop yet.
 
 Open [`blend.html`](blend.html) to try it: hover any field in the Tableau column to see the rows behind it and the database column it reads, and switch that column between **Tableau** (one level of folders, as Tableau draws them) and **Studio** (folders at any depth). A 1280×760 video: [`docs/videos/bi-blend-metadata-on-your-database.mp4`](../../docs/videos/bi-blend-metadata-on-your-database.mp4).
 

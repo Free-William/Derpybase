@@ -1,0 +1,1327 @@
+{
+ "title": "US primary energy consumption by source, 2015-2025",
+ "unit": "quadrillion Btu (quads)",
+ "source": "US Energy Information Administration, Monthly Energy Review (October 2026), Table 1.3 Primary Energy Consumption by Source",
+ "source_url": "https://www.eia.gov/totalenergy/data/browser/index.php?tbl=T01.03",
+ "csv_url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T01.03",
+ "sha256": "cdd863a7954933ba441d0946c6a06a32a91b6c193390eb65f53b46903179ed0e",
+ "licence": "US federal government work, public domain (https://www.eia.gov/about/copyrights_reuse.php)",
+ "note": "2025 is EIA's first annual figure and may be revised. Biomass includes biofuels; petroleum excludes them, as EIA reports it.",
+ "years": [
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "nodes": [
+  {
+   "id": "solar",
+   "label": "Solar",
+   "col": 0,
+   "color": "#e09b00",
+   "msn": "SOTCBUS"
+  },
+  {
+   "id": "wind",
+   "label": "Wind",
+   "col": 0,
+   "color": "#6a4ce2",
+   "msn": "WYTCBUS"
+  },
+  {
+   "id": "hydro",
+   "label": "Hydro",
+   "col": 0,
+   "color": "#1f8fbf",
+   "msn": "HVTCBUS"
+  },
+  {
+   "id": "geo",
+   "label": "Geothermal",
+   "col": 0,
+   "color": "#b65c3a",
+   "msn": "GETCBUS"
+  },
+  {
+   "id": "bio",
+   "label": "Biomass",
+   "col": 0,
+   "color": "#2f8a3a",
+   "msn": "BMTCBUS"
+  },
+  {
+   "id": "nuclear",
+   "label": "Nuclear",
+   "col": 0,
+   "color": "#d64545",
+   "msn": "NUETBUS"
+  },
+  {
+   "id": "gas",
+   "label": "Natural gas",
+   "col": 0,
+   "color": "#257de0",
+   "msn": "NNTCBUS"
+  },
+  {
+   "id": "coal",
+   "label": "Coal",
+   "col": 0,
+   "color": "#55595f",
+   "msn": "CLTCBUS"
+  },
+  {
+   "id": "oil",
+   "label": "Petroleum",
+   "col": 0,
+   "color": "#8a5a2b",
+   "msn": "PMTCBUS"
+  },
+  {
+   "id": "imports",
+   "label": "Net imports",
+   "col": 0,
+   "color": "#9aa0a6",
+   "msn": null,
+   "note": "What the total holds beyond the sources drawn: net imports of electricity and coal coke (EIA Table 1.3 footnotes)"
+  },
+  {
+   "id": "renew",
+   "label": "Renewables",
+   "col": 1,
+   "color": "#1f9e74",
+   "msn": "RETCBUS"
+  },
+  {
+   "id": "nuke",
+   "label": "Nuclear power",
+   "col": 1,
+   "color": "#d64545",
+   "msn": "NUETBUS"
+  },
+  {
+   "id": "fossil",
+   "label": "Fossil fuels",
+   "col": 1,
+   "color": "#5d5f66",
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "id": "total",
+   "label": "US primary energy",
+   "col": 2,
+   "color": "#3b3f46",
+   "msn": "TETCBUS"
+  }
+ ],
+ "rows": [
+  {
+   "year": 2015,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.196551,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.650732,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.849861,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117811,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.008496,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.336886,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2015,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 28.191095,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 15.54887,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.368127,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "renew",
+   "to": "total",
+   "quads": 6.823451,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.336886,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2015,
+   "from": "fossil",
+   "to": "total",
+   "quads": 79.108092,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.209699,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2016,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.252434,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.774499,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.913775,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117498,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.053445,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.426753,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2016,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 28.400352,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 14.225905,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.711903,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.111651,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.426753,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2016,
+   "from": "fossil",
+   "to": "total",
+   "quads": 78.33816,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.207766,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2017,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.331366,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.867681,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 1.024736,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117842,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.035305,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.418968,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2017,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 28.048685,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 13.837465,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.043156,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.37693,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.418968,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2017,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.929306,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.163546,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2018,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.38751,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.930341,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.998092,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.11798,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.096018,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.438068,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2018,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 31.162834,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 13.251532,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.89182,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.529941,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.438068,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2018,
+   "from": "fossil",
+   "to": "total",
+   "quads": 81.306186,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.126031,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2019,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.434742,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.009551,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.982225,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.116293,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.047849,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.451852,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2019,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 32.263692,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 11.315595,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.866381,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.59066,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.451852,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2019,
+   "from": "fossil",
+   "to": "total",
+   "quads": 80.445668,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.112097,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2020,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.516361,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.153045,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.973355,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117716,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.535061,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.251075,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2020,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 31.669385,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 9.181109,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 32.331134,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.295536,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.251075,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2020,
+   "from": "fossil",
+   "to": "total",
+   "quads": 73.181628,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.148497,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2021,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.636353,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.290407,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.858407,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.118007,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.752753,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.130913,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2021,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 31.711113,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 10.548526,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.242737,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.655928,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.130913,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2021,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.502376,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.085375,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2022,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.783967,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.481823,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.869339,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.118389,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.979625,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.06102,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2022,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 33.378622,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 9.887939,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.31863,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.233143,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.06102,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2022,
+   "from": "fossil",
+   "to": "total",
+   "quads": 78.585191,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.084789,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2023,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.907162,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.436934,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.835948,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.119346,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.020887,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.098974,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2023,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 33.675905,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 8.170788,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.44823,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.320277,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.098974,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2023,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.294923,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.032066,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2024,
+   "from": "solar",
+   "to": "renew",
+   "quads": 1.137933,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.541898,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.828761,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.116069,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.101241,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.165019,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2024,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 34.179341,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 7.912213,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.58994,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.725902,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.165019,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2024,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.681494,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.009922,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2025,
+   "from": "solar",
+   "to": "renew",
+   "quads": 1.437607,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.584501,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.842843,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.116962,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.853097,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.195465,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2025,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 34.623877,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 8.670671,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.115218,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.835011,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.195465,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2025,
+   "from": "fossil",
+   "to": "total",
+   "quads": 79.409766,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.025474,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  }
+ ],
+ "checks": [
+  {
+   "year": 2015,
+   "check": "renew sources = group total",
+   "parts": 6.823451,
+   "total": 6.823451
+  },
+  {
+   "year": 2015,
+   "check": "fossil sources = group total",
+   "parts": 79.108092,
+   "total": 79.090311
+  },
+  {
+   "year": 2015,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.478128,
+   "total": 94.478128
+  },
+  {
+   "year": 2016,
+   "check": "renew sources = group total",
+   "parts": 7.111651,
+   "total": 7.111651
+  },
+  {
+   "year": 2016,
+   "check": "fossil sources = group total",
+   "parts": 78.33816,
+   "total": 78.31902
+  },
+  {
+   "year": 2016,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.08433,
+   "total": 94.08433
+  },
+  {
+   "year": 2017,
+   "check": "renew sources = group total",
+   "parts": 7.37693,
+   "total": 7.37693
+  },
+  {
+   "year": 2017,
+   "check": "fossil sources = group total",
+   "parts": 77.929306,
+   "total": 77.900709
+  },
+  {
+   "year": 2017,
+   "check": "bands into the total = TETCBUS",
+   "parts": 93.88875,
+   "total": 93.88875
+  },
+  {
+   "year": 2018,
+   "check": "renew sources = group total",
+   "parts": 7.529941,
+   "total": 7.529941
+  },
+  {
+   "year": 2018,
+   "check": "fossil sources = group total",
+   "parts": 81.306186,
+   "total": 81.280532
+  },
+  {
+   "year": 2018,
+   "check": "bands into the total = TETCBUS",
+   "parts": 97.400226,
+   "total": 97.400226
+  },
+  {
+   "year": 2019,
+   "check": "renew sources = group total",
+   "parts": 7.59066,
+   "total": 7.59066
+  },
+  {
+   "year": 2019,
+   "check": "fossil sources = group total",
+   "parts": 80.445668,
+   "total": 80.424546
+  },
+  {
+   "year": 2019,
+   "check": "bands into the total = TETCBUS",
+   "parts": 96.600277,
+   "total": 96.600277
+  },
+  {
+   "year": 2020,
+   "check": "renew sources = group total",
+   "parts": 7.295538,
+   "total": 7.295536
+  },
+  {
+   "year": 2020,
+   "check": "fossil sources = group total",
+   "parts": 73.181628,
+   "total": 73.168689
+  },
+  {
+   "year": 2020,
+   "check": "bands into the total = TETCBUS",
+   "parts": 88.876736,
+   "total": 88.876736
+  },
+  {
+   "year": 2021,
+   "check": "renew sources = group total",
+   "parts": 7.655927,
+   "total": 7.655928
+  },
+  {
+   "year": 2021,
+   "check": "fossil sources = group total",
+   "parts": 77.502376,
+   "total": 77.45362
+  },
+  {
+   "year": 2021,
+   "check": "bands into the total = TETCBUS",
+   "parts": 93.374592,
+   "total": 93.374592
+  },
+  {
+   "year": 2022,
+   "check": "renew sources = group total",
+   "parts": 8.233143,
+   "total": 8.233143
+  },
+  {
+   "year": 2022,
+   "check": "fossil sources = group total",
+   "parts": 78.585191,
+   "total": 78.529365
+  },
+  {
+   "year": 2022,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.964143,
+   "total": 94.964143
+  },
+  {
+   "year": 2023,
+   "check": "renew sources = group total",
+   "parts": 8.320277,
+   "total": 8.320277
+  },
+  {
+   "year": 2023,
+   "check": "fossil sources = group total",
+   "parts": 77.294923,
+   "total": 77.262487
+  },
+  {
+   "year": 2023,
+   "check": "bands into the total = TETCBUS",
+   "parts": 93.74624,
+   "total": 93.74624
+  },
+  {
+   "year": 2024,
+   "check": "renew sources = group total",
+   "parts": 8.725902,
+   "total": 8.725902
+  },
+  {
+   "year": 2024,
+   "check": "fossil sources = group total",
+   "parts": 77.681494,
+   "total": 77.644271
+  },
+  {
+   "year": 2024,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.582337,
+   "total": 94.582337
+  },
+  {
+   "year": 2025,
+   "check": "renew sources = group total",
+   "parts": 8.83501,
+   "total": 8.835011
+  },
+  {
+   "year": 2025,
+   "check": "fossil sources = group total",
+   "parts": 79.409766,
+   "total": 79.393074
+  },
+  {
+   "year": 2025,
+   "check": "bands into the total = TETCBUS",
+   "parts": 96.465716,
+   "total": 96.465716
+  }
+ ]
+}

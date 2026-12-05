@@ -1,0 +1,21 @@
+$ (cd semantic-layer/ux && node snap/mutations_links.js)
+# exit 0
+caught   the linked filter reads a baked value, not the parameter the linked filter follows the pick: only the picked payer is left 
+caught   popping a value out forgets the baked value popping it out swaps the filter for Payer = ◆ and adds the parameter, set to the baked value {"rows":["month"]
+caught   the linked calculation ignores the pick PMPM, ◆ payer by month is exactly PMPM for the picked payer (numerator and denominator both follow the pick) {
+caught   a pick is not an undo step undo puts the previous pick back 
+caught   taking the parameter out strands its pieces taking the parameter out takes the pieces it drives with it {"rows":["payer"],"vals":["pmpm","pm_pmpm_sel"],"f
+caught   the dashboard has no control for its pinned sheets the dashboard shows the parameter once for its pinned sheets 
+caught   the replay drops parameters the replay snaps the parameter in as its own step, after the pieces that wait for it ["0:0","0:0","0:0","0:0",
+caught   stacks ignore the declared roll-ups the two levels share one stack null
+caught   a locked level can still be drilled into drilling to a locked level is refused and leaves the board as it was 
+caught   proposed roll-ups look approved a proposed roll-up is drawn dashed and says so {"ids":["payer","plan"],"dashed":false,"narrow":"reaches 2 of 4
+caught   each level shows its parent's sockets the stack shows reach narrowing: Plan reaches 2 of Payer's 4 facts {"ids":["payer","plan"],"dashed":true,"prop
+caught   native Power BI claims a parameter it doesn't have native Power BI shows a slicer on a disconnected table, not a parameter it doesn't have {"on":false,"stacks":0
+caught   a parameter can be taken out from under its pinned sheets a parameter that still drives pinned sheets stays on the board 
+caught   a pick drops keyboard focus focus stays on the parameter after a pick 
+caught   a pick lands in the middle of the replay a pick during the replay is held off 
+caught   a linked piece can sit on the board without its parameter editing a pinned sheet brings its parameter back with its wires 
+caught   a wire goes missing one wire per piece the parameter drives 
+17/17 link mutations caught
+

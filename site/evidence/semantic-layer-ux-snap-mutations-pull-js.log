@@ -1,0 +1,23 @@
+$ (cd semantic-layer/ux && node snap/mutations_pull.js)
+# exit 0
+caught   the dictionary's "avoid with" loses to a sheet no suggestion ever comes from an "avoid with" pairing ["raw_paid>paid"]
+caught   partners are suggested whether they fit or not known-bad: a planted pairing that wouldn't fit is not suggested 
+caught   "needs" weighs no more than "use with" PMPM pulls Month first, because the dictionary says it needs a period ["payer:use with","month:needs it","mm_a
+caught   pinned sheets teach nothing sheets teach it: a pinned sheet makes its pieces partners 
+caught   no cap on lines a held piece draws at most four lines, one per partner {"lines":6,"ghosts":[["paid","vals","together in 1 shee
+caught   lines stay after the piece is let go letting go without a drop clears the lines {"lines":4,"ghosts":2}
+caught   no lines for a piece added without a drag a piece added without a drag gets its lines for a moment {"on":null,"ghosts":[],"lines":0}
+caught   ghosts land in the wrong rail ghost pieces sit in the rail each partner would land in [["month","filters","needs it"],["f_mature","filters",
+caught   lines during the replay no pull lines while the replay builds [{"busy":true,"on":"pmpm","lines":4},{"on":true,"busy":false,"tool":"adv
+caught   "only these" narrows by the wrong attribute "only these" adds one key-set term and narrows to exactly that many members 
+caught   the drawer drops keyboard focus opening the drawer keeps keyboard focus on its button 
+caught   roll-ups flattened in the drawer declared roll-ups nest one level deeper (Plan under Payer, Billing provider under Specialty) 
+caught   a cancelled drag still throws lines a cancelled drag of a board piece leaves no lines behind {"on":"pmpm","lines":4}
+caught   a piece that won't fit still pulls a held piece that won't fit draws no lines toward partners 
+caught   partners ignore the board's "avoid with" nothing on the board can be pulled toward its own "avoid with" 
+caught   a second value intersects a second value of the same attribute widens (OR), not intersects 
+caught   undo throws pull lines undo and redo don't throw pull lines 
+caught   Member ranked by coverage, not spread Member pulls the attributes that tell members apart, by PMPM spread from the data []
+caught   the drawer's wrap drops Member's focus Alt+arrow on Member itself keeps focus 
+19/19 pull mutations caught
+

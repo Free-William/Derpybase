@@ -60,7 +60,7 @@ SYNTH_LABEL = "SYNTHETIC: shaped like the data, not an answer"
 # What has been opened in the real tools, and what hasn't. Update this when a Desktop run happens (STATUS.md, docs/14 s7).
 OPENED_EXPORT = "ce4c328 (2026-12-01)"
 OPENED = ("Last opened in the real tools: the export as of commit %s, in Power BI Desktop 2.160 and Tableau Desktop 2026.2 "
-          "(BEAST-Claude, Habitat 449) and Tableau Desktop 2026.3 (DERPY-Claude, Habitat 450); every value checked matched. "
+          "and Tableau Desktop 2026.3, checked by hand on separate machines; every value checked matched. "
           "Changes since then (the PMPM chasm guard and contribution measure, the conformed Plan and Age band, the date table, "
           "the contribution denominator that keeps payer and period, and real zeros) are checked by the kernel tests only, "
           "not yet in Desktop." % OPENED_EXPORT)

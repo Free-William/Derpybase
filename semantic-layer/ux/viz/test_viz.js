@@ -304,7 +304,7 @@ for (const mark of ['bar', 'line', 'area']) {
     calc: 'pct_total:nn running:nn pop:nn pop_pct:nn sply:nn ytd:nn rolling3:nn rolling12:nn rank:nn',
     feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:ee labels:nn replay:dd suppress:dd slicer:nn ' +
       'slicer_range:nn cross_filter:nn cross_highlight:nn slicer_reach:dd flow_map:nn flow_bubbles:nn flow_network:dd flow_sankey:ee flow_alluvial:ee ' +
-      'flow_dots:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne states:dd',
+      'flow_dots:dd flow_journeys:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne states:dd',
   };
   const L = {native: 'n', extension: 'e', drawn: 'd'};
   for (const k of ['view', 'calc', 'feature']) {

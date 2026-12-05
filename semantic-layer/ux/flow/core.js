@@ -38,6 +38,25 @@ const PRESETS = {
     {id: 'hosp', label: 'Hospital', values: ['Acute care hospital', 'Hospitalist', 'Neonatology'], x: .76, y: .40, color: '#7a4fb0'},
     {id: 'snf', label: 'Skilled nursing', values: ['Skilled nursing facility'], x: .93, y: .70, color: '#3d7d6a'},
   ]},
+  // ER triage zones: where the synthetic journeys data (journeys/journeys.json) puts a patient. Same node-row shape, so a
+  // zone can be dragged, merged or hidden like a care setting. Positions are triage.js's map, as fractions of its 1000 x 560.
+  triage: {label: 'ER triage zones', source: 'journeys', nodes: [
+    {id: 'home', label: 'Home', values: ['home'], x: 0.088, y: 0.536, color: '#8a8a80', group: 'community'},
+    {id: 'amb', label: 'Ambulance', values: ['amb'], x: 0.238, y: 0.193, color: '#6b5fd6', group: 'ways'},
+    {id: 'walk', label: 'Walk-in', values: ['walk'], x: 0.238, y: 0.379, color: '#6b5fd6', group: 'ways'},
+    {id: 'uc', label: 'Urgent care', values: ['uc'], x: 0.238, y: 0.616, color: '#6b5fd6', group: 'ways'},
+    {id: 'clinic', label: 'Clinic appointment', values: ['clinic'], x: 0.238, y: 0.839, color: '#6b5fd6', group: 'ways'},
+    {id: 'door', label: 'Door and triage', values: ['door'], x: 0.362, y: 0.357, color: '#d9583a', group: 'er'},
+    {id: 'wait', label: 'Waiting room', values: ['wait'], x: 0.420, y: 0.723, color: '#d9583a', group: 'er'},
+    {id: 'treat', label: 'Treatment bays', values: ['treat'], x: 0.512, y: 0.396, color: '#d9583a', group: 'er'},
+    {id: 'tests', label: 'Imaging and labs', values: ['tests'], x: 0.592, y: 0.171, color: '#d9583a', group: 'er'},
+    {id: 'board', label: 'Boarding', values: ['board'], x: 0.596, y: 0.732, color: '#d9583a', group: 'er'},
+    {id: 'icu', label: 'ICU', values: ['icu'], x: 0.732, y: 0.221, color: '#4b3fd1', group: 'hosp'},
+    {id: 'ward', label: 'Ward', values: ['ward'], x: 0.732, y: 0.491, color: '#4b3fd1', group: 'hosp'},
+    {id: 'obs', label: 'Observation', values: ['obs'], x: 0.732, y: 0.812, color: '#4b3fd1', group: 'hosp'},
+    {id: 'xfer', label: 'Another hospital', values: ['xfer'], x: 0.905, y: 0.211, color: '#a08a3a', group: 'lower'},
+    {id: 'snf', label: 'Nursing facility', values: ['snf'], x: 0.905, y: 0.589, color: '#a08a3a', group: 'lower'},
+  ]},
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 const preset = attr => clone(PRESETS[attr].nodes).map(n => Object.assign({hidden: false}, n));
@@ -49,13 +68,33 @@ const RANK = {OFFICE: 1, OUTPT: 2, ED: 3, 'ED-PROF': 3, OBS: 4, INPT: 5, 'INPT-P
 const valueOf = (attr, r) => attr === 'bill_kind' ? r.bill_kind : attr === 'specialty' ? r.specialty : r[attr];
 
 // ------------------------------------------------------------------ the pieces and the grammar
-// Pieces live on five rails (the snap board's sentence): nodes, links, weight, order, follow.
-const MODES = ['map', 'bubbles', 'network', 'sankey', 'alluvial', 'dots'];
-const MODE_NAME = {map: 'Map', bubbles: 'Bubbles', network: 'Network', sankey: 'Sankey', alluvial: 'Alluvial', dots: 'Dots'};
+// Pieces live on rails (the snap board's sentence): nodes, links, weight, order, follow, as, and the journeys rails
+// clock, colour, sizeby, show (see JOURNEY below).
+const MODES = ['map', 'bubbles', 'network', 'sankey', 'alluvial', 'dots', 'journeys'];
+const MODE_NAME = {map: 'Map', bubbles: 'Bubbles', network: 'Network', sankey: 'Sankey', alluvial: 'Alluvial', dots: 'Dots', journeys: 'Journeys'};
+// Journeys: every member a dot that follows their own path through the nodes on a clock, coloured and sized by a field,
+// with KPI tiles and a finale. Each piece is a word of the board: the clock (aligned: each member's own clock starts at
+// their first contact; week: the calendar, so daily rhythms show), colour by, size by, KPIs on or off, and the finale.
+// Two data sources: 'triage' is the synthetic journeys scenario (journeys/journeys.json, zones = ER triage zones) and
+// 'claims' is Studio's own visits, where the zones are care settings. SUPPORT says which fields each source carries.
+const JOURNEY = {
+  clock: {c_aligned: 'aligned', c_week: 'week'},
+  colour: {k_status: 'status', k_esi: 'esi', k_channel: 'channel', k_payer: 'payer', k_here: 'here'},
+  size: {s_none: 'none', s_cost: 'cost', s_visits: 'visits'},
+  show: {p_kpis: 'kpis', x_finale: 'finale'},
+  SUPPORT: {triage: {colour: ['status', 'esi', 'channel', 'payer'], size: ['none', 'cost']}, claims: {colour: ['payer', 'here'], size: ['none', 'cost', 'visits']}},
+  DEFAULT: {triage: {colour: 'status', size: 'cost'}, claims: {colour: 'payer', size: 'cost'}},
+};
+const jPiece = (rail, word) => Object.keys(JOURNEY[rail]).find(k => JOURNEY[rail][k] === word);
+const journeySource = board => ((board || {}).nodes || [])[0] === 'n_triage' ? 'triage' : 'claims';
 function fields(board){
   const b = board || {}, has = r => (b[r] || []).length > 0;
-  const nodes = (b.nodes || [])[0] || null;
-  return {nodes, attr: nodes === 'n_specialty' ? 'specialty' : nodes ? 'bill_kind' : null,
+  const nodes = (b.nodes || [])[0] || null, one = r => ((b[r] || [])[0] || '');
+  const show = (b.show || []).map(p => JOURNEY.show[p]);
+  // triage zones only ever draw journeys, so they carry the first-contact clock even if none is snapped
+  const clock = JOURNEY.clock[one('clock')] || (nodes === 'n_triage' ? 'aligned' : null);
+  return {nodes, attr: nodes === 'n_triage' ? 'triage' : nodes === 'n_specialty' ? 'specialty' : nodes ? 'bill_kind' : null,
+    clock, colour: JOURNEY.colour[one('colour')] || null, sizeby: JOURNEY.size[one('sizeby')] || null, kpis: show.includes('kpis'), finale: show.includes('finale'),
     links: has('links'), weight: ((b.weight || [])[0] || '').replace('w_', '') || null, order: has('order'),
     member: (b.follow || []).includes('f_member'), date: (b.follow || []).includes('f_date'),
     as: ((b.as || [])[0] || '').replace('g_', '') || null};
@@ -86,6 +125,7 @@ function stripOrder(V, nodes){
 function mode(board){
   const F = fields(board);
   if (!F.nodes) return 'empty';
+  if (F.clock) return 'journeys';
   if (F.member) return 'dots';
   if (F.order && F.links) return 'alluvial';
   if (F.links && F.weight) return 'sankey';
@@ -94,11 +134,21 @@ function mode(board){
   return 'map';
 }
 // The smallest board that draws a mode, keeping the node piece and weight the person already chose.
+function journeyRecipe(board){
+  const F = fields(board), src = journeySource(board), n = F.nodes || 'n_setting', S = JOURNEY.SUPPORT[src], D = JOURNEY.DEFAULT[src];
+  const colour = F.colour && S.colour.includes(F.colour) ? F.colour : D.colour, size = F.sizeby && S.size.includes(F.sizeby) ? F.sizeby : D.size;
+  const shown = ((board || {}).show || []).slice();
+  return {nodes: [n], clock: [jPiece('clock', F.clock || 'aligned')], colour: [jPiece('colour', colour)], sizeby: [jPiece('size', size)],
+    show: shown.length ? shown : ['p_kpis', 'x_finale']};
+}
 function recipe(m, board){
-  const F = fields(board), n = F.nodes || 'n_setting', w = 'w_' + (F.weight || 'members');
+  // the triage zones only draw journeys, so any other mode starts from the care settings
+  const F = fields(board), n = F.nodes && F.nodes !== 'n_triage' ? F.nodes : 'n_setting', w = 'w_' + (F.weight || 'members');
   const r = {map: {nodes: [n]}, bubbles: {nodes: [n], weight: [w]}, network: {nodes: [n], links: ['l_next']},
     sankey: {nodes: [n], links: ['l_next'], weight: [w]}, alluvial: {nodes: [n], links: ['l_next'], weight: [w], order: ['o_visit']},
-    dots: {nodes: [n], links: ['l_next'], follow: ['f_member', 'f_date']}}[m];
+    dots: {nodes: [n], links: ['l_next'], follow: ['f_member', 'f_date']},
+    // journeys keep the node piece, and the clock, colour, size and panels the person already chose when they fit its source
+    journeys: journeyRecipe(board)}[m];
   // a hybrid that still fits the new mode stays on
   if (F.as && hybridOK(F.as, m)) r.as = ['g_' + F.as];
   return r;
@@ -207,6 +257,31 @@ function span(V){
   return lo ? {lo, hi, t0: t(lo), t1: t(hi)} : null;
 }
 
+// ------------------------------------------------------------------ journeys: the visits as DotFlow items
+// One item per member: a path of [node, minutes since their first visit], with 'unseen' before it (the store records
+// claims, not where people are before their first), and two linear series that accrue across each visit (paid so far in
+// dollars, visits so far) plus a step series of where they are. `start` is the member's first visit on the shared calendar,
+// in minutes from the first claim in view, so the calendar clock can put every member back on real time.
+function journeyItems(V, payerName){
+  const sp = span(V); if (!sp) return {items: [], span: null, horizon: 0, wallHorizon: 0};
+  const MIN = 60000, items = []; let horizon = 0;
+  for (const m of Object.keys(V.byMember).sort()){
+    const vs = V.byMember[m], t0 = t(vs[0].start), at = d => (t(d) - t0) / MIN;
+    const path = [['unseen', -60]], paid = [[-60, 0]], seen = [[-60, 0]], here = [[-60, 'unseen']];
+    let cum = 0, nv = 0;
+    vs.forEach((v, i) => {
+      const a = at(v.start), nx = vs[i + 1], b = Math.max(a, Math.min(at(v.end) + 1440, nx ? at(nx.start) : Infinity));
+      path.push([v.node, a]); here.push([a, v.node]);
+      paid.push([a, cum]); cum += v.paid / 100; paid.push([b, cum]);
+      seen.push([a, nv]); nv++; seen.push([b, nv]);
+    });
+    const end = paid[paid.length - 1][0]; horizon = Math.max(horizon, end);
+    items.push({id: m, start: (t0 - sp.t0) / MIN, path, a: {payer: V.payerOf[m], visits: vs.length, moves: vs.filter((v, i) => i && !v.cut).length, first: vs[0].node, paid_total: cum, claims: vs.reduce((s, v) => s + v.claims, 0)},
+      s: {allowed: paid, visits: seen, here}});
+  }
+  return {items, span: sp, horizon: Math.ceil(horizon + 1440), wallHorizon: Math.ceil((sp.t1 - sp.t0) / MIN + 1440)};
+}
+
 // ------------------------------------------------------------------ node edits (each returns new rows; the old rows are kept by the caller for undo)
 function merge(nodes, fromId, intoId){
   if (fromId === intoId) return nodes;
@@ -242,9 +317,16 @@ function toCSV(nodes, attr){
 // (semantic-layer/ux/hybrids/README.md: nodes, links, place, draw, size, with, window). New words the format lacks are
 // listed in RECIPE_NEEDS: links.seq 'next', order 'visit', place.layout 'map' | 'columns', with.join 'inside'.
 const SIZE_OF = {members: 'patients', visits: 'claims', paid: 'paid'}, WEIGHT_OF = {patients: 'members', claims: 'visits', paid: 'paid'};
-const RECIPE_NEEDS = ["links.seq: 'next' (a member's next visit at another node)", "order: 'visit' (columns by visit number)", "place.layout: 'map' (the node rows' x, y) and 'columns' (Sankey, alluvial)", "with.join: 'inside' (a chart drawn inside each node)"];
+const RECIPE_NEEDS_JOURNEYS = ["draw.mark: 'journey' (every member a dot on their own path, on a clock)", "nodes.by: 'triage' (the ER triage zones of the synthetic journeys data)", "window.by: 'first_contact' | 'week' (each member's own clock, or the calendar)", "encode: {color, size} (what colours and sizes a dot)", "with.chart: 'kpis' (tiles) and 'heat' (the finale heat strip)"];
+const RECIPE_NEEDS = [].concat(["links.seq: 'next' (a member's next visit at another node)", "order: 'visit' (columns by visit number)", "place.layout: 'map' (the node rows' x, y) and 'columns' (Sankey, alluvial)", "with.join: 'inside' (a chart drawn inside each node)"], RECIPE_NEEDS_JOURNEYS);
 function toRecipe(board){
   const F = fields(board), m = mode(board); if (m === 'empty') return null;
+  if (m === 'journeys'){
+    const src = journeySource(board), r = {nodes: {by: F.attr === 'triage' ? 'triage' : F.attr === 'specialty' ? 'specialty' : 'kind'}, links: null, place: {layout: 'map'}, draw: {mark: 'journey'},
+      window: {by: F.clock === 'week' ? 'week' : 'first_contact'}, encode: {color: F.colour || JOURNEY.DEFAULT[src].colour, size: F.sizeby || JOURNEY.DEFAULT[src].size}};
+    const w = []; if (F.kpis) w.push({chart: 'kpis'}); if (F.finale) w.push({chart: 'heat', join: 'finale'}); if (w.length) r.with = w;
+    return r;
+  }
   const r = {nodes: {by: F.attr === 'specialty' ? 'specialty' : 'kind'}, links: F.links ? {via: 'member', seq: 'next'} : null,
     place: {layout: m === 'sankey' || m === 'alluvial' ? 'columns' : 'map'},
     draw: {mark: m === 'dots' ? 'unit' : m === 'sankey' || m === 'alluvial' ? 'band' : F.as === 'payer' && hybridOK('payer', m) ? 'card' : 'dot'}};
@@ -256,8 +338,35 @@ function toRecipe(board){
   if (hy === 'strip') r.with = [{chart: 'strip', join: 'path'}];
   return r;
 }
+// A journeys recipe: nodes.by (triage | kind | specialty), draw.mark 'journey', window.by (first_contact | week),
+// encode {color, size}, with [{chart: 'kpis'}, {chart: 'heat', join: 'finale'}].
+function journeyFromRecipe(r){
+  const by = r.nodes.by, mark = (r.draw || {}).mark || 'journey';
+  if (by !== 'triage' && by !== 'kind' && by !== 'specialty') return {why: `Journeys follow members through care settings (kind), specialties, or the ER triage zones, not ${by}.`, fix: {path: 'nodes.by', value: 'kind'}};
+  if (mark !== 'journey') return {why: 'Triage zones, a clock and encodings draw journeys: every member a dot on their own path. Other marks are for the other flows.', fix: {path: 'draw.mark', value: 'journey'}};
+  if (r.links) return {why: 'Journeys follow each member’s own path on a clock, so they carry no links of their own. Links are for a network, a Sankey or an alluvial chart.', fix: {path: 'links', value: null}};
+  if (r.order) return {why: 'Journeys follow a clock; visit order lines members up by visit number. Pick one.', fix: {path: 'order', value: null}};
+  if (r.size) return {why: 'A journey’s dot is sized by encode.size (cost, visits), not by a weight on the nodes.', fix: {path: 'size', value: null}};
+  const src = by === 'triage' ? 'triage' : 'claims', S = JOURNEY.SUPPORT[src], D = JOURNEY.DEFAULT[src], E = r.encode || {};
+  const b = {nodes: [by === 'triage' ? 'n_triage' : by === 'specialty' ? 'n_specialty' : 'n_setting'], links: [], weight: [], order: [], follow: [], as: [], clock: [], colour: [], sizeby: [], show: []};
+  const wb = (r.window || {}).by || 'first_contact';
+  if (wb !== 'week' && wb !== 'first_contact') return {why: `A journeys clock is each member’s own (first_contact) or the calendar (week), not ${wb}.`, fix: {path: 'window.by', value: 'first_contact'}};
+  b.clock = [jPiece('clock', wb === 'week' ? 'week' : 'aligned')];
+  const color = E.color || D.colour, size = E.size || D.size;
+  if (!jPiece('colour', color)) return {why: `A journey can be coloured by ${Object.values(JOURNEY.colour).join(', ')}, not ${color}.`, fix: {path: 'encode.color', value: D.colour}};
+  if (!S.colour.includes(color)) return {why: `${src === 'triage' ? 'The triage scenario' : 'Claims'} carry no ${color} to colour by: they carry ${S.colour.join(', ')}.`, fix: {path: 'encode.color', value: D.colour}};
+  if (!jPiece('size', size)) return {why: `A journey can be sized by ${Object.values(JOURNEY.size).join(', ')}, not ${size}.`, fix: {path: 'encode.size', value: D.size}};
+  if (!S.size.includes(size)) return {why: `${src === 'triage' ? 'The triage scenario' : 'Claims'} carry no ${size} to size by: they carry ${S.size.join(', ')}.`, fix: {path: 'encode.size', value: D.size}};
+  b.colour = [jPiece('colour', color)]; b.sizeby = [jPiece('size', size)];
+  for (const w of r.with || []){
+    if (w.chart === 'kpis') b.show.push('p_kpis'); else if (w.chart === 'heat') b.show.push('x_finale');
+    else return {why: `Journeys show KPI tiles (kpis) and a finale heat strip (heat), not ${w.chart}.`, fix: {path: 'with', value: []}};
+  }
+  return {board: b};
+}
 // The board a recipe asks for, or {why, fix} when the Flows grammar can't draw it (fix: one change that makes it fit).
 function fromRecipe(r){
+  if (r && r.nodes && (((r.draw || {}).mark === 'journey') || r.encode || (r.window && (r.window.by === 'week' || r.window.by === 'first_contact')) || r.nodes.by === 'triage')) return journeyFromRecipe(r);
   if (!r || !r.nodes) return {why: 'A flow starts from nodes: say what they are (nodes.by).', fix: {path: 'nodes.by', value: 'kind'}};
   const by = r.nodes.by; if (by !== 'kind' && by !== 'specialty') return {why: `Flows have node rows for care setting (kind) and specialty, not ${by}.`, fix: {path: 'nodes.by', value: 'kind'}};
   const b = {nodes: [by === 'specialty' ? 'n_specialty' : 'n_setting'], links: [], weight: [], order: [], follow: [], as: []};
@@ -277,7 +386,51 @@ function fromRecipe(r){
   return {board: b};
 }
 
-const FlowCore = {toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+// ------------------------------------------------------------------ the words of a recipe, per mode (for whatever routes a typed ask)
+// Each word is one recipe path and value, the modes it belongs to, and phrases that ask for it. wordsFor(mode) lists a
+// mode's words (no argument: all of them); recipeFromWords(text) is a small reference matcher over `says`, so an ask like
+// "patients moving through ER triage over a week, coloured by acuity" becomes a recipe. fromRecipe still has the last word.
+const ALL_MODES = MODES.slice(), NO_J = MODES.filter(m => m !== 'journeys');
+const WORDS = [
+  {path: 'nodes.by', value: 'kind', modes: ALL_MODES, says: ['care setting', 'care settings', 'setting', 'bill kind']},
+  {path: 'nodes.by', value: 'specialty', modes: ALL_MODES, says: ['specialty', 'specialties', 'provider type']},
+  {path: 'nodes.by', value: 'triage', modes: ['journeys'], says: ['triage', 'er', 'emergency department', 'emergency room', 'ed arrivals']},
+  {path: 'links', value: {via: 'member', seq: 'next'}, modes: ['network', 'sankey', 'alluvial', 'dots'], says: ['moves between', 'who goes where', 'next visit', 'transitions']},
+  {path: 'size', value: 'patients', modes: ['bubbles', 'sankey', 'alluvial'], says: ['by patients', 'by members', 'how many people']},
+  {path: 'size', value: 'claims', modes: ['bubbles', 'sankey', 'alluvial'], says: ['by visits', 'by claims']},
+  {path: 'size', value: 'paid', modes: ['bubbles', 'sankey', 'alluvial'], says: ['by paid', 'by spend', 'by cost']},
+  {path: 'order', value: 'visit', modes: ['alluvial'], says: ['visit order', '1st visit', 'step by step', 'unroll']},
+  {path: 'draw.mark', value: 'unit', modes: ['dots'], says: ['dots', 'one dot per']},
+  {path: 'window.by', value: 'day', modes: ['dots'], says: ['moving over time', 'day by day']},
+  {path: 'draw.mark', value: 'journey', modes: ['journeys'], says: ['journey', 'journeys', 'moving through', 'patients moving', 'follow patients', 'pathways']},
+  {path: 'window.by', value: 'week', modes: ['journeys'], says: ['over a week', 'calendar week', 'calendar', 'weekly', 'hour by hour', 'week']},
+  {path: 'window.by', value: 'first_contact', modes: ['journeys'], says: ['from first contact', 'since first contact', 'aligned', 'thirty days', '30 days']},
+  {path: 'encode.color', value: 'esi', modes: ['journeys'], says: ['acuity', 'esi', 'severity', 'urgency']},
+  {path: 'encode.color', value: 'status', modes: ['journeys'], says: ['status', 'on track', 'delayed']},
+  {path: 'encode.color', value: 'channel', modes: ['journeys'], says: ['way in', 'arrival mode', 'how they arrived']},
+  {path: 'encode.color', value: 'payer', modes: ['journeys'], says: ['payer', 'insurer', 'coverage']},
+  {path: 'encode.color', value: 'here', modes: ['journeys'], says: ['where they are', 'where now', 'setting now']},
+  {path: 'encode.size', value: 'cost', modes: ['journeys'], says: ['sized by cost', 'size by cost', 'sized by spend', 'allowed so far', 'paid so far']},
+  {path: 'encode.size', value: 'visits', modes: ['journeys'], says: ['sized by visits', 'visits so far']},
+  {path: 'with', value: {chart: 'kpis'}, modes: ['journeys'], says: ['kpi', 'kpis', 'tiles', 'headline numbers']},
+  {path: 'with', value: {chart: 'heat', join: 'finale'}, modes: ['journeys'], says: ['heat strip', 'heatmap', 'heat map', 'busiest hours', 'finale']},
+  {path: 'with', value: {chart: 'bars', by: 'payer', of: 'paid', join: 'inside'}, modes: ['map', 'bubbles', 'network'], says: ['paid by payer', 'bars inside']},
+  {path: 'with', value: {chart: 'strip', join: 'path'}, modes: ['dots'], says: ['journey strip', 'strip']},
+];
+function wordsFor(mode){ return WORDS.filter(w => !mode || w.modes.includes(mode)).map(w => Object.assign({}, w, {modes: w.modes.slice(), says: w.says.slice()})); }
+function recipeFromWords(text){
+  const q = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const hits = WORDS.map(w => ({w, n: Math.max(0, ...w.says.map(p => q.includes(' ' + p + ' ') ? p.length : 0))})).filter(h => h.n);
+  // the mode is the one whose words matched most; ties go to journeys (it has the most words of its own)
+  const score = {}; hits.forEach(h => h.w.modes.forEach(m => score[m] = (score[m] || 0) + (h.w.modes.length < 4 ? 1 : .01)));
+  const mode = Object.keys(score).sort((a, b) => score[b] - score[a] || (b === 'journeys') - (a === 'journeys'))[0]; if (!mode) return null;
+  const r = {nodes: {by: 'kind'}}, put = (path, v) => { const ks = path.split('.'); let o = r; ks.slice(0, -1).forEach(k => o = o[k] = o[k] || {}); const k = ks[ks.length - 1];
+    if (k === 'with') (o.with = o.with || []).push(v); else o[k] = v; };
+  hits.filter(h => h.w.modes.includes(mode)).sort((a, b) => b.n - a.n).forEach(h => { const ks = h.w.path; if (ks !== 'with' && ks.split('.').reduce((o, k) => o && o[k], r) !== undefined && ks !== 'nodes.by') return; put(ks, h.w.value); });
+  if (mode === 'journeys') r.draw = Object.assign({mark: 'journey'}, r.draw);
+  return r;
+}
+const FlowCore = {wordsFor, recipeFromWords, JOURNEY, journeySource, journeyItems, toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
 root.FlowCore = FlowCore;
 })(typeof window !== 'undefined' ? window : globalThis);

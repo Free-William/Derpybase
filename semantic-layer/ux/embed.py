@@ -15,9 +15,43 @@ page=page.replace('<script>/*SNAPJS*/</script>','<script>'+'\n'.join(open(os.pat
 page=page.replace('/*DASHCSS*/',open(os.path.join('dash','dash.css')).read())
 page=page.replace('<script>/*DASHJS*/</script>','<script>'+open(os.path.join('dash','dash.js')).read().replace('</script','<\\/script')+'</script>')
 # Flows: flow charts built from nodes (flow/core.js is the grammar, flow/flow.js the tab; SnapKit draws the board).
-page=page.replace('/*FLOWCSS*/',''.join(open(f).read() for f in (os.path.join('snap','kit.css'), os.path.join('flow','flow.css'))))
-page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','view.js'), os.path.join('flow','flow.js'))).replace('</script','<\\/script')+'</script>')
+page=page.replace('/*FLOWCSS*/',''.join(open(f).read() for f in (os.path.join('snap','kit.css'), os.path.join('flow','flow.css'), os.path.join('flow','layers.css'))))
+page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','view.js'), os.path.join('flow','journeys.js'), os.path.join('flow','flow.js'), os.path.join('flow','layers.js'), os.path.join('flow','loops.js'))).replace('</script','<\\/script')+'\n// Layered flows: real US energy rows (flow/energy/build_energy.py from EIA MER Table 1.3)\nwindow.FLOW_ENERGY='+open(os.path.join('flow','energy','energy_rows.json')).read().replace('</','<\\/')+';\n// US energy flow by sector (flow/energy/build_sectors.py from EIA MER Tables 2.2-2.6)\nwindow.FLOW_SECTORS='+open(os.path.join('flow','energy','sectors_rows.json')).read().replace('</','<\\/')+';\n// Energy flow with loops: a wood-to-gas plant (PSI/EPFL published figures; flow/energy/wood_to_gas.json)\nwindow.FLOW_PLANT='+open(os.path.join('flow','energy','wood_to_gas.json')).read().replace('</','<\\/')+';\n'+open(os.path.join('flow','layers_tab.js')).read().replace('</script','<\\/script')+'</script>')
+# The piece picker: the whole semantic layer, searched and ticked down to a project set that Build's field list, snap
+# pieces and command palette offer (picker/picker.js runs after snap, dash and flow, and uses the page's globals).
+page=page.replace('/*PICKERCSS*/',open(os.path.join('picker','picker.css')).read())
+page=page.replace('<script>/*PICKERJS*/</script>','<script>'+open(os.path.join('picker','picker.js')).read().replace('</script','<\\/script')+'</script>')
+# Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;
+# hybtab/tab.js mounts it on Studio's own rows). Each form is its own <script>, as in the gallery, so one that fails to
+# parse leaves the others working. The .hk-tip rule is the gallery's tooltip style, which kit.js's K.tip needs.
+HYB = 'hybrids'
+HYB_TIP = '.hk-tip{position:fixed;pointer-events:none;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-width:280px;display:none;color:var(--ink2)}\n.hk-tip b{display:block;font-size:14px;color:var(--ink)}\n'
+hyb_order = json.load(open(os.path.join(HYB, 'order.json')))
+hyb_entries = sorted((f for f in os.listdir(os.path.join(HYB, 'entries')) if f.endswith('.js')), key=lambda f: (hyb_order.index(f[:-3]) if f[:-3] in hyb_order else len(hyb_order), f))
+hyb_js = lambda t: t.replace('</script', '<\\/script')
+hyb_parts = [open(os.path.join(HYB, 'kit.js')).read()] + [open(os.path.join(HYB, 'entries', f)).read() for f in hyb_entries] + [open(os.path.join(HYB, f)).read() for f in ('plan.js', 'studio.js', 'studio_rows.js')] + [open(os.path.join('hybtab', 'tab.js')).read()]
+page=page.replace('/*HYBCSS*/',open(os.path.join(HYB, 'tab.css')).read()+open(os.path.join('hybtab', 'tab.css')).read()+HYB_TIP)
+page=page.replace('<script>/*HYBJS*/</script>','\n'.join('<script>'+hyb_js(t)+'</script>' for t in hyb_parts))
+# Prompt routes: crosstab, map, KPI, heatmap, box and histogram asks, and asks that name a hybrid, answered before the
+# word plan (plan/routes.js; agentPlan calls it first and falls through when it returns nothing).
+page=page.replace('<script>/*ROUTESJS*/</script>','<script>'+open(os.path.join('plan','routes.js')).read().replace('</script','<\\/script')+'</script>')
 page=page.replace('<script>/*CYTOSCAPE*/</script>','<script>'+open(os.path.join('viz','vendor','cytoscape-3.35.0.min.js')).read().replace('</script','<\\/script')+'</script>')
+# Feel: sound, motion and themes (feel/feel.js runs last and wraps the globals above). Themes are rows: the four CSV
+# files in feel/ go into the page as window.FEEL_ROWS, and each look's variables become one CSS block.
+import csv
+def _rows(n): return list(csv.DictReader(open(os.path.join('feel', n + '.csv'), newline='', encoding='utf-8')))
+feel_rows = {n: _rows(n) for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces', 'toy_pads', 'toy_patterns', 'toy_notes')}
+_looks = {}
+for r in feel_rows['looks']: _looks.setdefault(r['look'], []).append('--%s:%s' % (r['var'], r['value']))
+look_css = '\n'.join('[data-feel-look="%s"]{%s}' % (k, ';'.join(v)) for k, v in _looks.items())
+# The skin: a second sheet made from Studio's own (feel/skin.py), its colour rules under a look with the look's
+# variables. feel/looks.css adds each look's shapes and textures. The original sheets stay as they are.
+sys.path.insert(0, 'feel')
+from skin import skin  # noqa: E402
+import re as _re
+_own = '\n'.join(_re.findall(r'<style>(.*?)</style>', page, flags=_re.S)).replace('/*FEELCSS*/', '')
+page=page.replace('/*FEELCSS*/',open(os.path.join('feel','feel.css'), encoding='utf-8').read().replace('/*FEELLOOKS*/', look_css + '\n' + skin(_own) + '\n' + open(os.path.join('feel','looks.css'), encoding='utf-8').read()) + '\n' + open(os.path.join('feel','toy.css'), encoding='utf-8').read())
+page=page.replace('<script>/*FEELJS*/</script>','<script>window.FEEL_ROWS='+json.dumps(feel_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+(open(os.path.join('feel','feel.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','toy.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.
 known = json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}

@@ -58,7 +58,11 @@ HYBRIDS.push({
     const F = S.starFacts(K.HD), up = ['tall', 'wide', 'star', 'named'].indexOf(r.fold.upto), centre = r.centre.fact, split = r.split.out, obt = r.shape.as === 'one-big-table';
     const int = S.int, FIN = '#4b3fd1', CARE = '#e76f51', n = F.members.length;
     const LAB = {payer: 'payer', plan: 'plan', age_band: 'age_band', heart_failure: 'heart_failure'}, PRETTY = {payer: 'Payer', plan: 'Plan or aid category', age_band: 'Age band', heart_failure: 'Heart failure (I50.9)'};
-    const LAYER = {member: 'both', payer: 'both', plan: 'fin', age_band: 'fin', heart_failure: 'care'}, LNAME = {both: 'both layers share it', fin: 'Finance layer', care: 'Care layer'};
+    // Studio's layer list (studio.html LAYER_IDS: the fields each layer owns; the Finance and Care names are its LAYERS)
+    const LAYER_IDS = {fin: ['sex', 'age_band', 'dob', 'zip3', 'plan', 'dual', 'mm_any', 'mm_mid', 'member_days', 'paid', 'allowed', 'billed', 'pmpm'], care: ['claim_events', 'held_chains', 'claim_status', 'bill_kind', 'provider', 'specialty', 'dx'], both: ['payer', 'month', 'year', 'member_key', 'per_1000']};
+    const layerOf = id => LAYER_IDS.both.includes(id) ? 'both' : LAYER_IDS.care.includes(id) ? 'care' : 'fin';
+    const LAYER = {member: 'both', payer: layerOf('payer'), plan: layerOf('plan'), age_band: layerOf('age_band'), heart_failure: 'care'}, LNAME = {both: 'both layers share it', fin: 'Finance layer', care: 'Care layer'};
+    const OWNER = {paid: LNAME[layerOf('paid')], months: LNAME[layerOf('mm_any')]};
     const attrs = S.TALL_ATTRS, kept = attrs.filter(a => a !== split);
     const pname = (a, v) => a === 'payer' ? F.payers[v] || v : v;
     const val = (m, a) => m.val[a];
@@ -70,8 +74,24 @@ HYBRIDS.push({
       obt ? `One big table repeats the member columns ${centre === 'claim_event' ? int(F.claims) : int(F.months)} times; the semantic layer still names each column and says which layer owns it`
         : `The semantic layer names each column and says which layer owns it${showMM && showCE ? '; PMPM needs Month or Year' : ''}`][up];
     let prog = 1, cancel = null;
-    const svg = K.stage(el, (svg, W, H) => {
+    const svg = K.stage(el, (svg, W, H0) => {
       const narrow = W < 640, m = 12, px = narrow ? 10 : 11.5, cap = S.wrap(caption, W - 2 * m - 92, 12.5), hy = 18 + cap.length * 16 + 8;
+      // Where things sit below the tables depends on how many values a split-out attribute has, and how many lines the notes wrap to, so a narrow
+      // drawing grows to fit them (the drawing area's own height is the floor).
+      const base = el.__h0 || (el.__h0 = H0), nvals = split === 'none' ? 0 : new Set(F.members.map(mem => val(mem, split))).size;
+      const splitH = !obt && up >= 1 && split !== 'none' ? (narrow ? 8 : 14) + 6 + nvals * 24 : 0, rs0 = (narrow ? 18 : 26) + 3, ry00 = hy + (narrow ? 80 : 84);
+      const hasPM = !obt && showMM && showCE, hasNote = !obt && !hasPM;
+      const pmText = 'PMPM = paid (settled) per member month · needs Month or Year', pmPx = narrow ? 10 : 11.5, pmLines = S.wrap(pmText, Math.min(W - 2 * m, narrow ? W - 2 * m : 440) - 28, pmPx);
+      const noteText = showMM ? 'Member months: a count that needs Month or Year to mean anything' : `Paid (settled): a measure from claim_event, owned by the ${OWNER.paid}`, noteLines = S.wrap(noteText, W - 2 * m, 10.5);
+      const keyOff = hasPM ? 8 + pmLines.length * 14 + 8 + 10 : hasNote ? 10 + (noteLines.length - 1) * 13 + 20 : 16;   // the key's baseline, up from the bottom
+      const factTop = ry00 + n * rs0 + splitH + 70, narrowFacts = factTop + n * rs0 + 24;
+      const nList = centre === 'claim_event' ? F.claims : F.months, obtTotal = centre === 'claim_event' ? `Σ paid ${usd(F.members.reduce((a, mem) => a + mem.paid, 0))} on the big table's rows, the same ${usd(F.paid)} as the star's per-member sums (each member sits on the one side of the join)` : `${int(nList)} member months, the same ${int(F.months)} as the star`;
+      const obtMore = n0 => `… ${int(nList - n0)} more rows. ${int(nList)} rows in all; shaded cells are copies of a member's first row.`;
+      const obtTextH = (S.wrap(obtMore(9), W - 2 * m, 10.5).length + Math.min(3, S.wrap(obtTotal, W - 2 * m, 10.5).length)) * 13 + 14, obtTail = up >= 3 ? keyOff + 14 : 6;
+      let need = base;
+      if (narrow && !obt) need = Math.max(base, (up >= 2 ? narrowFacts : ry00 + n * rs0 + splitH + 10) + (up >= 3 ? keyOff + 14 : 0));
+      if (narrow && obt) need = Math.max(base, ry00 + 6 * 21 + obtTextH + obtTail);
+      let H = need; if (narrow) el.style.height = H + 'px'; else if (el.__h0) el.style.height = base + 'px';
       const trunc = (s, w, p) => { s = String(s); const per = Math.max(2, Math.floor((w - 10) / (p * .56))); return s.length > per ? s.slice(0, per - 1) + '…' : s; };
       let s = '';
       cap.forEach((l, i) => { s += S.text(K, m, 18 + i * 16, l, {px: 12.5, w: 700, c: 'var(--ink)'}); });
@@ -126,7 +146,7 @@ HYBRIDS.push({
         const x0 = narrow ? m : tx + tallW + 26, availW = W - x0 - m, dimW = obt ? availW : (narrow ? availW : availW * .6 - 16);
         if (!obt) {
           const fx = narrow ? m : x0 + dimW + 40, fw = narrow ? availW : W - fx - m, cols = [...(showMM ? [['Member months', .9]] : []), ...(showCE ? [['Claims', .7], ['Paid (settled)', 1.1]] : [])], tot = cols.reduce((a, c) => a + c[1], 0), gap = 3;
-          const ry0 = hy + (narrow ? 80 : 84), rh = narrow ? 18 : 26, rs = rh + 3, fy = narrow ? ry0 + n * rs + (split !== 'none' ? 24 + 2 * 22 + 56 : 70) : ry0;
+          const ry0 = hy + (narrow ? 80 : 84), rh = narrow ? 18 : 26, rs = rh + 3, fy = narrow ? ry0 + n * rs + splitH + 70 : ry0;
           g3 += `<rect x="${fx - 8}" y="${fy - 38}" width="${fw + 16}" height="${n * rs + 46}" rx="9" fill="none" stroke="var(--line)" stroke-width="1.4"/>`;
           const tn = `${showMM ? 'member_month' : ''}${showMM && showCE ? ', ' : ''}${showCE ? 'claim_event' : ''}`, ty = narrow ? fy - 46 : hy + 4;
           g3 += S.text(K, fx, ty, 'Facts', {px: narrow ? 12 : 13.5, w: 750, c: 'var(--ink)'});
@@ -139,14 +159,14 @@ HYBRIDS.push({
             vals.forEach((v, j) => { g3 += cell(fcx[j][0], y, fcx[j][1], rh, v, {px: narrow ? 10 : 11.5, a: 'end', c: 'var(--ink)'}); });
             if (!narrow) g3 += `<path d="M${tx + tallW + 26 + dimW + 2 - 1} ${ry0 + i * rs + rh / 2} C${(tx + tallW + 26 + dimW + fx) / 2} ${ry0 + i * rs + rh / 2} ${(tx + tallW + 26 + dimW + fx) / 2} ${y + rh / 2} ${fx} ${y + rh / 2}" fill="none" stroke="${FIN}" stroke-width="1.5" opacity=".6"/>`;
           });
-          if (narrow) g3 += `<path d="M${m + 40} ${ry0 + n * rs - 3} V${fy - 40}" fill="none" stroke="${FIN}" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/>`;
+          if (narrow) g3 += `<path d="M${m + 40} ${ry0 + n * rs + splitH - 4} V${fy - 40}" fill="none" stroke="${FIN}" stroke-width="1.4" stroke-dasharray="3 3" opacity=".7"/>`;
           g3 += S.text(K, fx, fy + n * rs + 16, `Σ ${[showMM ? int(F.months) + ' months' : '', showCE ? int(F.claims) + ' claims, ' + usd(F.paid) : ''].filter(Boolean).join(' · ')}`, {px: 10.5, w: 650, c: 'var(--ink2)'});
         } else {
           // one big table: the member columns beside each fact row. The first rows of the first members, then the count.
           const dimCols = ['member_key', ...kept.map(a => LAB[a]), ...(split !== 'none' ? [LAB[split] + '_key'] : [])], factC = centre === 'claim_event' ? ['paid'] : ['month'];
-          const cols = [...dimCols, ...factC], wts = {member_key: .8, payer: 1.6, plan: 1.1, age_band: .9, heart_failure: 1.2, paid: 1, month: 1}, tw = cols.map(c => wts[c] || 1), tt = tw.reduce((a, b) => a + b, 0), gp = 3;
+          const cols = [...dimCols, ...factC], wts = {member_key: .8, payer: 1.6, plan: 1.1, age_band: .9, heart_failure: 1.2, paid: 1, month: narrow ? 1.7 : 1.2}, tw = cols.map(c => wts[c] || 1), tt = tw.reduce((a, b) => a + b, 0), gp = 3;
           const cwid = tw.map(w => w / tt * (availW - gp * (cols.length - 1))), cxs = []; { let x = x0; cwid.forEach(w => { cxs.push(x); x += w + gp; }); }
-          const ry0 = hy + (narrow ? 80 : 84), rh = narrow ? 18 : 24, nRows = Math.max(4, Math.min(centre === 'claim_event' ? 14 : 11, Math.floor((H - ry0 - 70) / (rh + 3))));
+          const ry0 = hy + (narrow ? 80 : 84), rh = narrow ? 18 : 24, nRows = Math.max(4, Math.min(centre === 'claim_event' ? 14 : 11, Math.floor((H - ry0 - obtTextH - obtTail) / (rh + 3))));
           cols.forEach((c, i) => { g3 += cell(cxs[i], ry0 - 30, cwid[i], 24, c, {head: 1, px: narrow ? 9.5 : 11, a: i >= dimCols.length ? 'end' : 'start'}); });
           const mi = K.HD.members.reduce((o, k, i) => (o[k] = i, o), {}), list = [];
           F.members.forEach(mem => { const idx = mi[mem.k]; (centre === 'claim_event' ? K.HD.ce.filter(c => c[0] === idx).map(c => usd(c[2])) : Array.from({length: mem.months}, (_, j) => K.mLabHD ? '' : '')).forEach((f, j) => list.push({mem, first: j === 0, f: centre === 'claim_event' ? f : monthName(K.HD, j)})); });
@@ -159,9 +179,8 @@ HYBRIDS.push({
             });
           });
           const yEnd = ry0 + nRows * (rh + 3);
-          g3 += S.text(K, x0, yEnd + 14, `… ${int(list.length - nRows)} more rows. ${int(list.length)} rows in all; shaded cells are copies of a member's first row.`, {px: 10.5, w: 600, c: 'var(--muted)'});
-          const total = centre === 'claim_event' ? `Σ paid ${usd(F.members.reduce((a, mem) => a + mem.paid, 0))} on the big table's rows, the same ${usd(F.paid)} as the star's per-member sums (each member sits on the one side of the join)` : `${int(list.length)} member months, the same ${int(F.months)} as the star`;
-          S.wrap(total, availW, 10.5).slice(0, 3).forEach((l, j) => { g3 += S.text(K, x0, yEnd + 30 + j * 13, l, {px: 10.5, w: 650, c: 'var(--ink2)'}); });
+          const more = S.wrap(obtMore(nRows), availW, 10.5); more.forEach((l, j) => { g3 += S.text(K, x0, yEnd + 14 + j * 13, l, {px: 10.5, w: 600, c: 'var(--muted)'}); });
+          S.wrap(obtTotal, availW, 10.5).slice(0, 3).forEach((l, j) => { g3 += S.text(K, x0, yEnd + 14 + (more.length + j) * 13 + 3, l, {px: 10.5, w: 650, c: 'var(--ink2)'}); });
         }
       }
       if (up >= 3) {
@@ -176,15 +195,13 @@ HYBRIDS.push({
             + S.text(K, x + 16, cy + 4, trunc(narrow ? nameT.replace('Plan or aid category', 'Plan').replace(' (I50.9)', '') : nameT, cw[i] - 14, narrow ? 9.5 : 10.5), {px: narrow ? 9.5 : 10.5, w: 650, c: 'var(--ink2)'});
           x += cw[i] + gap;
         });
-        const ly = Math.max(H - 56, ry0 + n * 30 + 40);
-        const key = [['both', 'both layers share it'], ['fin', 'Finance layer'], ['care', 'Care layer']];
-        let kx = m; key.forEach(([k, t]) => { g4 += (k === 'both' ? `<circle cx="${kx + 5}" cy="${H - 38}" r="4.2" fill="var(--panel)" stroke="${CARE}" stroke-width="2" stroke-dasharray="6.6 6.6"/><circle cx="${kx + 5}" cy="${H - 38}" r="4.2" fill="none" stroke="${FIN}" stroke-width="2" stroke-dasharray="6.6 6.6" stroke-dashoffset="6.6" transform="rotate(45 ${kx + 5} ${H - 38})"/>` : `<rect x="${kx + 1}" y="${H - 42}" width="8" height="8" rx="2.4" fill="${k === 'fin' ? FIN : CARE}"/>`) + S.text(K, kx + 15, H - 34.5, t, {px: 10.5, w: 600, c: 'var(--ink2)'}); kx += 24 + t.length * 5.6; });
-        if (!obt && showMM && showCE) {
-          const pm = 'PMPM = paid (settled) per member month · needs Month or Year';
-          const w = Math.min(W - 2 * m, narrow ? W - 2 * m : 440), px2 = narrow ? 10 : 11.5, lines = S.wrap(pm, w - 28, px2);
-          g4 += `<rect x="${m}" y="${H - 28 - (lines.length - 1) * 13 + 6}" width="${w}" height="${lines.length * 14 + 8}" rx="8" fill="var(--panel)" stroke="var(--line)"/><rect x="${m + 8}" y="${H - 28 - (lines.length - 1) * 13 + 15}" width="8" height="8" rx="2.4" fill="${FIN}"/>` + lines.map((l, j) => S.text(K, m + 22, H - 28 - (lines.length - 1) * 13 + 21 + j * 13, l, {px: px2, w: 650, c: 'var(--ink)'})).join('');
-        } else if (!obt) {
-          g4 += S.text(K, m, H - 12, showMM ? 'Member months: a count that needs Month or Year to mean anything' : 'Paid (settled): a measure from claim_event, owned by the Care layer', {px: 10.5, w: 600, c: 'var(--muted)'});
+        const key = [['both', 'both layers share it'], ['fin', 'Finance layer'], ['care', 'Care layer']], kb = H - keyOff;   // the key's baseline
+        let kx = m; key.forEach(([k, t]) => { g4 += (k === 'both' ? `<circle cx="${kx + 5}" cy="${kb - 3.5}" r="4.2" fill="var(--panel)" stroke="${CARE}" stroke-width="2" stroke-dasharray="6.6 6.6"/><circle cx="${kx + 5}" cy="${kb - 3.5}" r="4.2" fill="none" stroke="${FIN}" stroke-width="2" stroke-dasharray="6.6 6.6" stroke-dashoffset="6.6" transform="rotate(45 ${kx + 5} ${kb - 3.5})"/>` : `<rect x="${kx + 1}" y="${kb - 7.5}" width="8" height="8" rx="2.4" fill="${k === 'fin' ? FIN : CARE}"/>`) + S.text(K, kx + 15, kb, t, {px: 10.5, w: 600, c: 'var(--ink2)'}); kx += 24 + t.length * 5.6; });
+        if (hasPM) {
+          const w = Math.min(W - 2 * m, narrow ? W - 2 * m : 440), top = H - 8 - (pmLines.length * 14 + 8);
+          g4 += `<rect x="${m}" y="${top}" width="${w}" height="${pmLines.length * 14 + 8}" rx="8" fill="var(--panel)" stroke="var(--line)"/><rect x="${m + 8}" y="${top + 9}" width="8" height="8" rx="2.4" fill="${FIN}"/>` + pmLines.map((l, j) => S.text(K, m + 22, top + 15 + j * 13, l, {px: pmPx, w: 650, c: 'var(--ink)'})).join('');
+        } else if (hasNote) {
+          noteLines.forEach((l, j) => { g4 += S.text(K, m, H - 10 - (noteLines.length - 1 - j) * 13, l, {px: 10.5, w: 600, c: 'var(--muted)'}); });
         }
       }
       s += `<g class="g2">${g2}</g><g class="g3">${g3}</g><g class="g4">${g4}</g>`;
@@ -192,7 +209,7 @@ HYBRIDS.push({
       svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `Tall to star, folded up to ${r.fold.upto}. ${caption}.`);
       apply(svg);
     });
-    function monthName(H0, j) { const [y, mo] = H0.window[0].split('-').map(Number), t = y * 12 + mo - 1 + j, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return MON[t % 12] + ' ' + Math.floor(t / 12); }
+    function monthName(H0, j) { return 'month ' + (j + 1); }   // the member-month rows carry no date, only their order, so they are numbered, not named
     function apply(svg) { [['.g2', .25], ['.g3', .55], ['.g4', .82]].forEach(([c, at]) => { const g = svg.querySelector(c); if (g) g.setAttribute('opacity', S.clamp((prog - at) / .12)); }); }
     const play = () => { if (cancel) cancel(); cancel = S.animate(2800, p => { prog = p; apply(svg); }, () => { prog = 1; apply(svg); }); };
     S.replayButton(el, K, play);

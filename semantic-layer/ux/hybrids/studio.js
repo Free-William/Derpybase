@@ -174,11 +174,14 @@
       const before = S.recipe; S.recipe = r; hideRefusal();
       renderSentence([path].concat(fl.map(x => x.path)));
       if (!same(before, r) && !f) draw();
+      feel('snap', sentence.querySelector(`.hs-piece[data-path="${cssq(path)}"]`));
       if (!o.quiet) say(`${s.label} is now ${phrase(value, path)}${fl.filter(x => x.path !== path).map(x => `, and ${(slotOf(x.path) || {label: x.path}).label} is ${phrase(x.value, x.path)}`).join('')}. The drawing is updated.`);
       if (!o.keepFocus && !S.busy) { const c = sentence.querySelector(`.hs-piece[data-path="${cssq(path)}"]`); c && c.focus(); }
       if (opts.onChange) opts.onChange({form: S.h.id, recipe: clone(S.recipe)});
       return {ok: true};
     }
+    // Studio's feel rows (game-feel thread): a sound cue when the person has sound on; silent otherwise or outside Studio.
+    const feel = (cue, el) => { try { root.FEEL && FEEL.play && FEEL.play(cue, {el}); } catch (e) {} };
     const cssq = s => (root.CSS && CSS.escape) ? CSS.escape(s) : s.replace(/"/g, '\\"');
     // plain words for one change, for a fix button: "put paid across", "move links up", "set linked by to shared patients"
     function changeWords(path, value, first) {
@@ -198,7 +201,7 @@
     function refuse(path, value, f) {
       const s = slotOf(path), rf = realFix(path, value, f), fixLabel = rf ? rf.label : '';
       K.mount(refuseEl, `<b>${esc(s.label)}: ${esc(phrase(value, path))} won’t fit.</b><p>${esc(f.why)}</p><div class="hs-acts">${rf ? `<button type="button" class="hs-btn hs-fix">${esc(fixLabel)}</button>` : ''}<button type="button" class="hs-btn hs-leave">${rf ? 'Leave it' : 'Got it'}</button></div>`);
-      refuseEl.hidden = false;
+      refuseEl.hidden = false; feel('refuse', refuseEl);
       refuseEl._fix = rf ? {path, value, list: rf.list} : null; refuseEl._from = path;
       renderSentence(null, [path].concat(rf ? rf.list.map(x => x.path) : []));
       refuseEl.hidden = false;

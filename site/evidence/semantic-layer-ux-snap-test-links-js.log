@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node snap/test_links.js)
+# exit 0
+43/43 link checks passed
+

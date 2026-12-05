@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-05T00:48Z from commit `a3b68a5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T01:12Z from commit `5f89b0b` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-afc5dc1b581467b82a4f6822c790320d4747414e54e1c0a75692d929ad15264f  README.md
+d52ac3268eeb52eb93ecabd4f9a43601eeac2fa01479fcf9c3a49752b06080db  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
@@ -189,6 +189,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#ten-network-and-chart-hybrids"><img src="docs/gallery/thumbs/hybrids-tour.gif" width="88" height="55" alt="Ten network and chart hybrids" title="Ten network and chart hybrids"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
+<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="88" height="55" alt="Game feel: a filter you can watch and hear (in review, PR 80)" title="Game feel: a filter you can watch and hear (in review, PR 80)"></a>
+<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="88" height="55" alt="Themes: a look, a sound pack and a motion set (in review, PR 80)" title="Themes: a look, a sound pack and a motion set (in review, PR 80)"></a>
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
@@ -220,7 +222,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 49 of 59. <a href="docs/gallery/README.md">Browse the whole gallery: all 59 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 51 of 62. <a href="docs/gallery/README.md">Browse the whole gallery: all 62 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces

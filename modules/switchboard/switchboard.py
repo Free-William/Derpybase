@@ -200,7 +200,21 @@ class ListingBus:
             data = open(p, "rb").read() if os.path.exists(p) else None
             out.append({"name": name, "at": parse_time(created), "id": str(it.get("id") or it.get("ID") or name),
                         "data": data})
+        listed = {e["name"] for e in out}
+        for name in sorted(os.listdir(self.files)) if os.path.isdir(self.files) else ():
+            if name not in listed and NAME_RE.fullmatch(name):   # written here, not pushed and listed yet: it folds
+                p = os.path.join(self.files, name)                   # here at the place it carries, as it will
+                with open(p, "rb") as fh:                            # everywhere once it's listed
+                    out.append({"name": name, "at": os.path.getmtime(p), "id": name, "data": fh.read(), "local": True})
         return out
+
+    def write(self, name, data):
+        """A new file goes into the downloads folder; `rclone copy` (or the connector's create-file) puts it on
+        Drive, and it joins the fold once a listing shows it with Drive's createdTime."""
+        os.makedirs(self.files, exist_ok=True)
+        with open(os.path.join(self.files, name), "xb") as f:
+            f.write(data)
+        return name
 
 
 # ---------------------------------------------------------------- the fold
@@ -376,6 +390,9 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
     kind = ent.split(":", 1)[0]
     me = "member:" + writer
     mine = ents.get(me, {})
+    fl = fleet_scope(r, writer, ents, at, staged_by_ent)
+    if fl is not False:
+        return fl
     if kind == "beat":
         return None if ent == "beat:" + writer else "only %s writes its own beat" % ent[5:]
     if kind == "msg":
@@ -454,6 +471,140 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             return "only the item's owner, poster or checker moves it"
         return None
     return "%s isn't a kind of entity the switchboard knows" % kind
+
+
+# ---------------------------------------------------------------- the fleet: VMs our human lets a box make
+VM_ASK = ("kind", "name", "host", "provider", "image", "cpus", "mem_mb", "want", "purpose", "ttl_hours",
+          "requested_by")
+VM_FIXED = ("host", "provider", "image", "cpus", "mem_mb")   # a different VM is a new request, not a change
+VM_SEEN = ("state", "as_member", "seen", "boot_seconds", "last_error")
+MINT = {"box": ("kind", "name", "os", "can", "vm"), "member": ("kind", "name", "family", "writer", "box", "home", "joined",
+                                                         "role", "note")}
+
+
+def grants(ents, box=None, grantee=None, at=None):
+    """Grants to run VMs, from our human: one per box, each with a grantee, an id prefix and caps.
+    With at, only the grants still in force then (an expired grant mints nothing new, but its host still
+    reports on, and takes down, the VMs it already has)."""
+    out = []
+    for e in ents.values():
+        if e.get("kind") != "grant" or e.get("may") != "run-vms":
+            continue
+        if (box and e.get("box") != box) or (grantee and e.get("grantee") != grantee):
+            continue
+        if at is not None and e.get("expires") and utc(at)[:10] > e["expires"]:
+            continue
+        out.append(e)
+    return sorted(out, key=lambda e: e["id"])
+
+
+def minted_by(ent, writer, ents, at):
+    """The grant that lets this writer declare this box or member (a VM joining the bus), or None."""
+    eid = ent.split(":", 1)[1]
+    for g in grants(ents, grantee="member:" + writer, at=at):
+        if g.get("prefix") and eid.startswith(g["prefix"]) and len(eid) > len(g["prefix"]):
+            return g
+    return None
+
+
+def vm_active(e):
+    return e.get("kind") == "vm" and e.get("want") != "gone" and e.get("state") not in ("gone", "failed")
+
+
+def fleet_scope(r, writer, ents, at, staged_by_ent):
+    """Who may write grants, VMs, and the boxes and members a grant mints. Returns a reason, or None (allowed),
+    or False (not a fleet row: the other gates decide)."""
+    ent, attr, value = r["entity"], r["attr"], r["value"]
+    kind = ent.split(":", 1)[0]
+    me = "member:" + writer
+    new = {x["attr"]: x["value"] for x in staged_by_ent.get(ent, [])}
+    if kind == "grant":
+        return "only our human writes grants: a grant is a security sign-off"
+    if kind == "vm":
+        cur = ents.get(ent, {})
+        host = new.get("host", cur.get("host", ""))
+        if attr in VM_SEEN:
+            if grants(ents, box=host, grantee=me):
+                return None
+            return "only the member our human's grant names for %s reports what its VMs are doing" % (host or "a host")
+        if not ent.startswith("vm:%s/" % writer):
+            return "a VM's id starts with the id of the member who asks for it (vm:%s/...)" % writer
+        if attr not in VM_ASK:
+            return "%s isn't something a VM's requester sets" % attr
+        if attr == "requested_by" and value != me:
+            return "whoever asks for a VM is its requester"
+        if cur and attr in VM_FIXED and value != cur.get(attr):
+            return "a VM's %s is fixed once asked for: ask for a new VM instead" % attr
+        if not cur:
+            g = grants(ents, box=host, at=at)
+            if not g:
+                return "no grant from our human lets %s run VMs right now" % (host or "that box")
+            if new.get("provider") not in (g[0].get("providers") or "").split("|"):
+                return "%s's grant doesn't allow the %s provider" % (host, new.get("provider") or "blank")
+        return None
+    if kind in MINT and not (kind == "member" and ent in ents and ents[ent].get("family") != "tool"):
+        g = minted_by(ent, writer, ents, at)
+        if not g:
+            return False
+        eid = ent.split(":", 1)[1]
+        if attr not in MINT[kind]:
+            return "a grant lets %s declare a VM's %s, not its %s" % (writer, " and ".join(MINT[kind]), attr)
+        if kind == "box" and attr == "vm" and ents.get(value, {}).get("host") != g["box"]:
+            return "a VM's box names a VM that %s was asked to run" % g["box"]
+        if kind == "member" and attr == "family" and value != "tool":
+            return "a VM joins as family tool: the models that run on it join as themselves"
+        if kind == "member" and attr == "box" and value != "box:" + eid:
+            return "a VM's member runs on the VM's own box (box:%s)" % eid
+        if kind == "member" and attr == "home" and value != g.get("home", ""):
+            return "a VM's member lives where the grant says (%s)" % g.get("home", "")
+        if kind == "member" and attr == "writer" and value == "yes" and ents.get(ent, {}).get("writer") != "yes":
+            up = [e for e in ents.values() if e.get("kind") == "member" and e.get("writer") == "yes"
+                  and e["id"].startswith("member:" + g["prefix"])]
+            if len(up) >= int(g.get("max_vms") or 0):
+                return "%s's grant lets %d VMs write at once, and %d already do" % (g["box"], int(g.get("max_vms") or 0),
+                                                                                 len(up))
+        return None
+    return False
+
+
+def fleet_caps(keep, ents, at):
+    """New VMs must fit their host's grant: how many at once, and how many CPUs and MB of memory between them.
+    Returns [(row, reason)] for the rows to hold (HOLD-QUOTA)."""
+    held, seen = [], {}
+    for r in keep:
+        if r["entity"].startswith("vm:") and r["entity"] not in ents:
+            seen.setdefault(r["entity"], {})[r["attr"]] = r["value"]
+    taken = {}
+    for ent, v in sorted(seen.items()):
+        if v.get("want") == "gone":
+            continue
+        g = grants(ents, box=v.get("host"), at=at)
+        if not g:
+            continue
+        g = g[0]
+        if g["box"] not in taken:
+            up = [e for e in ents.values() if vm_active(e) and e.get("host") == g["box"]]
+            taken[g["box"]] = [len(up), sum(int(e.get("cpus") or 0) for e in up),
+                               sum(int(e.get("mem_mb") or 0) for e in up)]
+        n, cpus, mem = taken[g["box"]]
+        try:
+            c, m = int(v.get("cpus") or 0), int(v.get("mem_mb") or 0)
+        except ValueError:
+            continue   # the kernel refuses a non-integer
+        why = None
+        if n + 1 > int(g.get("max_vms") or 0):
+            why = "%s's grant allows %s VMs at once, and %d are up" % (g["box"], g.get("max_vms") or 0, n)
+        elif cpus + c > int(g.get("max_cpus") or 0):
+            why = "%s's grant allows %s CPUs across its VMs; %d are in use and this asks for %d" % (
+                g["box"], g.get("max_cpus") or 0, cpus, c)
+        elif mem + m > int(g.get("max_mem_mb") or 0):
+            why = "%s's grant allows %s MB across its VMs; %d are in use and this asks for %d" % (
+                g["box"], g.get("max_mem_mb") or 0, mem, m)
+        if why:
+            held += [(r, why) for r in keep if r["entity"] == ent]
+        else:
+            taken[g["box"]] = [n + 1, cpus + c, mem + m]
+    return held
 
 
 class Fold:
@@ -553,6 +704,10 @@ def fold(entries, pack=PACK, upto=None):
                     keep.remove(r)
                     held.append((r, "HOLD-QUOTA", "%s's store would hold %d bytes; its size today is %d"
                                  % (w, used, cap)))
+        if w != root:
+            for r, why in fleet_caps(keep, ents, at):
+                keep.remove(r)
+                held.append((r, "HOLD-QUOTA", why))
         keep, theld = ra.transition_gate(conn, keep, rules, stamp[:10], terms_by_attr, computed, app)
         for r, why in theld:   # a second claim on a claimed item: say so in the team's words
             held.append((r, "HOLD-TRANSITION",
@@ -683,6 +838,13 @@ def claim_state(f, ent, upto=None):
         mine = [r["seen"] for r in done if r["admitted_at"] == at]
     if not mine:
         return "settling"
+    need = ent.get("needs_box") or "any"
+    if need != "any":   # only members on that box may claim it: with no other writer there, no rival can turn up
+        ents = _ents(f.conn)
+        rivals = [m for m in ents.values() if m.get("kind") == "member" and m.get("writer") == "yes"
+                  and m["id"] != owner and need in (m.get("box"), ents.get(m.get("box") or "-", {}).get("vm"))]
+        if not rivals:
+            return "settled"
     place = max(mine)
     stale = float(f.app.get("stale_minutes", 45)) * 60
     claimed = parse_time(at)
@@ -1184,7 +1346,7 @@ def tick(bus, writer, out=None, state_path=None, run=None, now=None):
             did.append("started " + e["id"])
     box = ents.get(me, {}).get("box", "")
     claimable = [e["id"] for e in ents.values() if e.get("kind") == "work" and e.get("status") == "open"
-                 and e.get("needs_box") in ("any", box)]
+                 and e.get("needs_box") in ("any", box, ents.get(box, {}).get("vm", "-"))]
     inbox = [e["id"] for e in ents.values() if e.get("kind") == "message"
              and (e.get("to") == me or e.get("community") == ents.get(me, {}).get("home"))]
     style = ents.get(me, {}).get("play_style") or "mixed"
@@ -1220,7 +1382,7 @@ def main(argv=None):
         s.add_argument("--" + o, default="")
     w = sub.add_parser("work", help="post a work item")
     w.add_argument("title")
-    w.add_argument("--box", default="any", choices=("any", "box:beast", "box:sandbox"))
+    w.add_argument("--box", default="any", help="any, or the box it must run on (box:beast, box:vm-beast-1...)")
     w.add_argument("--community", default="")
     w.add_argument("--needs", default="")
     w.add_argument("--mode", default="work", choices=("work", "play"))

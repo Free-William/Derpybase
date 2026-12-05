@@ -68,7 +68,7 @@ function mountLayers(){
     toothWords: {tab: 'needs', socket: 'gives'},
     tooth: (id, slot, st) => { if (!(PIECES[id].teeth || []).includes(slot)) return ''; const ok = slot === 'node' ? (st.nodes || []).length : slot === 'link' ? (st.links || []).length && (st.weight || []).length : (st.layer || []).length; return ok ? 'lock' : 'clash'; },
     onChange: (st, ev) => {
-      if (ev.type === 'snap' || ev.type === 'fix'){ const was = JSON.stringify(st); L.after(st); if (JSON.stringify(st) !== was && V.board) V.board.render(); }
+      if (['snap', 'fix'].includes(ev.type)){ const was = JSON.stringify(st); L.after(st); if (JSON.stringify(st) !== was && V.board) V.board.render(); }
       FL.layersBoard = JSON.parse(JSON.stringify(st)); draw(); },
     replayPause: 800,
   });

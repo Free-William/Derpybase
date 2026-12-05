@@ -37,6 +37,6 @@ The menu key or Shift+F10 opens the same menu under a focused object. The arrow 
 
 ## Tests
 
-- `node dock/test_dock.js` runs 83 checks. They cover the strips and the sticky rule, with a short-window known-bad. They also cover the grip, tuck and pop-out, folding, and every menu and its keyboard. The parity commands are checked against independent arithmetic (keep only, exclude, average, groups), along with two ratio known-bads. The checks also cover sheets, save and reload, full screen, swap, tooltip, the layer chips, ƒ+, the example workspace with and without `?workspace=small`, and a 600-object stress test across four layers.
-- `node dock/mutations.js` makes 51 deliberate breaks, and each one must be caught.
+- `node dock/test_dock.js` runs 84 checks. They cover the strips and the sticky rule, with a short-window known-bad. They also cover the grip, tuck and pop-out, folding, and every menu and its keyboard. The parity commands are checked against independent arithmetic (keep only, exclude, average, groups), along with two ratio known-bads. The checks also cover sheets, save and reload, full screen, swap, tooltip, the layer chips, ƒ+, the example workspace with and without `?workspace=small`, and a 600-object stress test across four layers.
+- `node dock/mutations.js` makes 50 deliberate breaks, and each one must be caught.
 - `node testing/usability/probe_workspace.js`, then `python3 testing/usability/check_floor.py`, run from the repository root, measure Build against the parity floor.

@@ -16,7 +16,8 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const URL = 'file://' + path.resolve(PAGE) + '#build';
 let n = 0; const failed = [];
-const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); } };
+// DOCK_FAILFAST=1 (the mutation run) stops at the first failed check: one FAIL line is the witness, the rest is wait
+const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); if (process.env.DOCK_FAILFAST) process.exit(1); } };
 
 (async () => {
   const b = await chromium.launch();
@@ -179,7 +180,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const rclick = async sel => { const bx = await p.evaluate(s => { const e = typeof s === 'string' ? document.querySelector(s) : null; if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return {x: r.left + Math.min(12, r.width / 2), y: r.top + Math.min(8, r.height / 2)}; }, sel); if (!bx) throw new Error('nothing at ' + sel); await p.mouse.click(bx.x, bx.y, {button: 'right'}); await p.waitForTimeout(150); };
   // the example workspace: hundreds of designed fields from five layers, labelled as invented
   const ws = await p.evaluate(() => ({n: XLAYERS.count(), all: FIELDS.length, layers: new Set(FIELDS.flatMap(f => layersOf(f.id))).size, head: document.getElementById('pickhead').textContent,
-    honest: FIELDS.filter(f => f.example).every(f => f.status === 'not_built' && /invented/.test(f.meaning)), same: XLAYERS.ids.rx.slice(0, 3)}));
+    honest: FIELDS.filter(f => f.example).every(f => f.status === 'not_built' && /invented/.test(f.meaning)), same: ((XLAYERS.ids || {}).rx || []).slice(0, 3)}));
   check('the example workspace adds 300+ designed fields in three more layers (five in all)', ws.n >= 300 && ws.layers === 5, ws);
   check('…every example field says it is invented and designed, with no rows', ws.honest, ws);
   check('…and the picker head says "N of M · 5 layers"', new RegExp(`\\d+ of ${ws.all}`).test(ws.head) && /5 layers/.test(ws.head), ws.head);
@@ -216,6 +217,10 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await pick('New calculation from it…');
   const nc = await p.evaluate(() => ({tab: state.tab, expr: document.getElementById('expr').value, name: document.getElementById('fname').value}));
   check('New calculation opens formula studio with the field already in the formula', nc.tab === 'studio' && /\[Payer\]/.test(nc.expr) && /Payer/.test(nc.name), nc);
+  await p.evaluate(() => switchTab('build'));
+  await rclick('#tree .obj[data-id="paid"]'); await pick('New calculation from it…');
+  const nm = await p.evaluate(() => document.getElementById('expr').value);
+  check('…from a measure it starts as SUM of that measure', /^SUM\(\[[^\]]+\]\)$/.test(nm), nm);
   await p.evaluate(() => switchTab('build'));
   // folders and groups
   await p.evaluate(() => DOCK.setFolder('sex', 'My folder'));
@@ -310,10 +315,12 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   // a text box inside the chart keeps the browser's own menu; the hover card never sits on top of a menu
   const tb = await p.evaluate(() => { const s = document.querySelector('#vizbox select'); const ev = new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2, clientX: 5, clientY: 5}); s.dispatchEvent(ev); return {prevented: ev.defaultPrevented, open: DOCK.menuOpen}; });
   check('a list or text box inside the chart keeps the browser\'s own menu', !tb.prevented && !tb.open, tb);
-  await p.evaluate(() => { const t = document.getElementById('tip'); if (t){ t.classList.add('on'); } });
-  await rclick('#tree .obj[data-id="paid"]');
+  // from the keyboard (no mouse move to hide it on its own): the menu itself must put the card away
+  await p.keyboard.press('Escape'); await p.evaluate(() => { const t = document.getElementById('tip'); if (t){ t.classList.add('on'); } });
+  await p.focus('#tree .obj[data-id="paid"]'); await p.keyboard.press('Shift+F10'); await p.waitForTimeout(100);
   const tip = await p.evaluate(() => { const t = document.getElementById('tip'); return t ? t.classList.contains('on') : false; });
-  check('opening a menu puts the hover card away', !tip);
+  check('opening a menu puts the hover card away', !tip && await p.evaluate(() => DOCK.menuOpen));
+  await p.keyboard.press('Escape');
   // one action is one undo step: a double-click add, then Ctrl+Z, puts the board back
   const u0 = await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; renderAll(); return JSON.stringify([state.rows, state.vals]); });
   await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="month"]'); await p.waitForTimeout(350);
@@ -322,12 +329,13 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const u2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
   check('a double-click add is one undo step: Ctrl+Z puts the board back', u1 !== u0 && u2 === u0, {u0, u1, u2});
   // the same when the add makes the chart fall back to a table (a dimension alone): the fallback is part of the step
-  const ub0 = await p.evaluate(() => { state.rows = []; state.vals = []; state.filters = []; state.viz = 'bars'; renderAll(); return JSON.stringify([state.rows, state.vals]); });
-  await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="payer"]'); await p.waitForTimeout(350);
-  const ub1 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
+  const ub0 = await p.evaluate(() => { state.rows = ['payer', 'month']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); return JSON.stringify([state.rows, state.vals, state.viz]); });
+  await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="age_band"]'); await p.waitForTimeout(350);
+  // any later redraw (a resize, a fit) must not turn the fallback into a step of its own
+  const ub1 = await p.evaluate(() => { renderBuild(); return JSON.stringify([state.rows, state.vals, state.viz]); });
   await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
-  const ub2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
-  check('an add that turns the chart into a table is still one undo step', ub1 !== ub0 && ub2 === ub0, {ub0, ub1, ub2});
+  const ub2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals, state.viz]));
+  check('an add that turns the chart into a table is still one undo step', ub1 !== ub0 && /table/.test(ub1) && ub2 === ub0, {ub0, ub1, ub2});
   await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); }); await p.waitForTimeout(200);
   // one press on the chart bar's sort button sorts (largest, smallest, natural); a time axis refuses with a reason
   const so = await p.evaluate(async () => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; state.vz = Object.assign({}, state.vz, {sort: ''}); renderAll(); await new Promise(r => setTimeout(r, 200));

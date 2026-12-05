@@ -1,0 +1,21 @@
+{
+  "visual": {
+    "name": "derpyStates",
+    "displayName": "DERPYBase states",
+    "guid": "derpyStates7F3C2A9B1E4D4C8A9B6E2D1F0A3C5B7E",
+    "visualClassName": "Visual",
+    "version": "0.1.0.0",
+    "description": "DERPYBase chart with result states: partial, no eligible result and confirmed zero drawn apart. Draws only the rows the report hands it; no network calls.",
+    "supportUrl": "https://github.com/Free-William/Derpybase",
+    "gitHubUrl": "https://github.com/Free-William/Derpybase"
+  },
+  "apiVersion": "5.11.1",
+  "author": {"name": "Team DERPY", "email": "derpy@example.invalid"},
+  "assets": {"icon": "assets/icon.png"},
+  "externalJS": null,
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [],
+  "version": "0.1.0.0"
+}

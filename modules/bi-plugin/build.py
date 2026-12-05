@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Build both plugins from the same two files: Studio's chart engine (semantic-layer/ux/viz/viz.js) and the plugin
+core (core/plugin_core.js). Nothing is copied by hand, so the plugins draw exactly what Studio draws.
+
+  python build.py tableau [--lib PATH]   tableau/dist/: index.html, the manifest, engine, core, glue. --lib copies
+                                         Tableau's tableau.extensions.1.latest.js (Apache-2.0, from
+                                         github.com/tableau/extensions-api, lib/) into dist; without it the page
+                                         needs the file beside it when served.
+  python build.py powerbi                powerbi/dist/*.pbiviz via Microsoft's pbiviz (npm install first), then the
+                                         certification audit (no fetch, XMLHttpRequest or eval)
+  python build.py tableau-hybrids [--lib PATH]   recipes/tableau/dist: Studio's hybrid cards as a second viz extension
+  python build.py powerbi-hybrids                recipes/powerbi/dist/*.pbiviz: the same cards as a second visual
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VIZ = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "viz")
+SHARED = [(os.path.join(VIZ, "viz.js"), "viz.js"), (os.path.join(VIZ, "viz.css"), "viz.css"),
+          (os.path.join(HERE, "core", "plugin_core.js"), "plugin_core.js"), (os.path.join(HERE, "core", "plugin.css"), "plugin.css")]
+
+
+def tableau(lib=None):
+    out = os.path.join(HERE, "tableau", "dist")
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    for src, name in SHARED:
+        shutil.copy(src, os.path.join(out, name))
+    for name in ("index.html", "tableau_main.js", "derpy-states.trex"):
+        shutil.copy(os.path.join(HERE, "tableau", name), os.path.join(out, name))
+    if lib:
+        shutil.copy(lib, os.path.join(out, "tableau.extensions.1.latest.js"))
+    return out
+
+
+def powerbi(audit=True):
+    root = os.path.join(HERE, "powerbi")
+    vend = os.path.join(root, "src", "vendor")
+    shutil.rmtree(vend, ignore_errors=True)
+    os.makedirs(vend)
+    for src, name in SHARED:
+        shutil.copy(src, os.path.join(vend, name))
+    if not os.path.isdir(os.path.join(root, "node_modules")):
+        subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=root, check=True)
+    subprocess.run(["npx", "pbiviz", "package"], cwd=root, check=True)
+    if audit:
+        subprocess.run(["npx", "pbiviz", "package", "--certification-audit"], cwd=root, check=True)
+    return sorted(glob.glob(os.path.join(root, "dist", "*.pbiviz")))[-1]
+
+
+HYB = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "hybrids")
+FLOW = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "flow")
+
+
+def hybrid_entries():
+    """Studio's hybrid cards, in the gallery's order (order.json), as one script; the kit beside it."""
+    import json
+    order = json.load(open(os.path.join(HYB, "order.json")))
+    # the claim-row cards only: the pipeline scenes (scene-*.js and their _scene-kit.js) draw the pipeline's own facts,
+    # not rows a Tableau or Power BI view can hand over
+    files = sorted(f for f in glob.glob(os.path.join(HYB, "entries", "*.js"))
+                   if not os.path.basename(f).startswith(("scene-", "_")))
+    stem = lambda f: os.path.basename(f)[:-3]
+    files.sort(key=lambda f: (order.index(stem(f)) if stem(f) in order else len(order), stem(f)))
+    return "\n".join("// ---- %s\n%s" % (os.path.basename(f), open(f).read()) for f in files)
+
+
+HYB_SHARED = [(os.path.join(HYB, "kit.js"), "hybrid_kit.js"), (os.path.join(HERE, "core", "recipe_rows.js"), "recipe_rows.js"),
+              (os.path.join(HERE, "core", "hybrids_view.js"), "hybrids_view.js"), (os.path.join(HERE, "core", "hybrids.css"), "hybrids.css"),
+              # the Flows tab's own grammar and drawing (semantic-layer/ux/flow), and the host-rows adapter for them
+              (os.path.join(FLOW, "core.js"), "flow_core.js"), (os.path.join(FLOW, "view.js"), "flow_view.js"),
+              (os.path.join(FLOW, "flow.css"), "flow.css"), (os.path.join(HERE, "core", "flow_rows.js"), "flow_rows.js")]
+
+
+def tableau_hybrids(lib=None):
+    out = os.path.join(HERE, "recipes", "tableau", "dist")
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    for src, name in HYB_SHARED:
+        shutil.copy(src, os.path.join(out, name))
+    open(os.path.join(out, "hybrid_entries.js"), "w").write(hybrid_entries())
+    for name in ("hybrids.html", "hybrids_main.js", "derpy-hybrids.trex"):
+        shutil.copy(os.path.join(HERE, "recipes", "tableau", name), os.path.join(out, name))
+    if lib:
+        shutil.copy(lib, os.path.join(out, "tableau.extensions.1.latest.js"))
+    return out
+
+
+def powerbi_hybrids(audit=True):
+    import json
+    root = os.path.join(HERE, "recipes", "powerbi")
+    vend = os.path.join(root, "src", "vendor")
+    shutil.rmtree(vend, ignore_errors=True)
+    os.makedirs(vend)
+    for src, name in HYB_SHARED:
+        shutil.copy(src, os.path.join(vend, name))
+    open(os.path.join(vend, "hybrid_entries.js"), "w").write(hybrid_entries())
+    # the format pane's card list comes from the entries themselves, so a new card appears without editing JSON
+    cards = subprocess.run(["node", "-e", "global.window=global;require(process.argv[1]);require(process.argv[2]);"
+                            "const F=require(process.argv[3]);"
+                            "console.log(JSON.stringify(HYBRIDS.map(h=>({value:h.id,displayName:h.title})).concat(F.CARDS.map(c=>({value:c.id,displayName:c.title})))))",
+                            os.path.join(vend, "hybrid_kit.js"), os.path.join(vend, "hybrid_entries.js"), os.path.join(vend, "flow_rows.js")],
+                           capture_output=True, text=True, check=True).stdout
+    cap_path = os.path.join(root, "capabilities.json")
+    cap = json.load(open(cap_path))
+    cap["objects"]["view"]["properties"]["card"]["type"]["enumeration"] = json.loads(cards)
+    json.dump(cap, open(cap_path, "w"), indent=2)
+    if not os.path.isdir(os.path.join(root, "node_modules")):
+        nm = os.path.join(HERE, "powerbi", "node_modules")
+        if os.path.isdir(nm):
+            os.symlink(nm, os.path.join(root, "node_modules"))
+        else:
+            subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=root, check=True)
+    subprocess.run(["npx", "pbiviz", "package"], cwd=root, check=True)
+    if audit:
+        subprocess.run(["npx", "pbiviz", "package", "--certification-audit"], cwd=root, check=True)
+    return sorted(glob.glob(os.path.join(root, "dist", "*.pbiviz")))[-1]
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    targets = {"tableau": tableau, "powerbi": powerbi, "tableau-hybrids": tableau_hybrids, "powerbi-hybrids": powerbi_hybrids}
+    if not a or a[0] not in targets:
+        sys.exit(__doc__)
+    if a[0].startswith("tableau"):
+        print(targets[a[0]](a[a.index("--lib") + 1] if "--lib" in a else None))
+    else:
+        print(targets[a[0]]())

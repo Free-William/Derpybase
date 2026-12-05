@@ -66,12 +66,14 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => FEEL.rows.cues.filter(c => c.caption).every(c => FEEL.voices.includes(c.cue))) && await p.evaluate(() => FEEL.voices.filter(v => !FEEL.rows.cues.some(c => c.cue === v)).every(v => FEEL.rows.sound_packs.some(r => r.voice === v))), 'every cue with a caption has a voice, and every other voice is used by a pack');
   ok(await p.evaluate(() => FEEL.rows.sound_packs.every(r => r.voice === '=' || r.voice === 'none' || FEEL.voices.includes(r.voice))), 'every sound-pack row names a voice that exists');
   ok(await p.evaluate(() => FEEL.rows.themes.every(t => FEEL.rows.sound_packs.some(r => r.pack === t.sound_pack && r.cue === '*') && FEEL.rows.motion_sets.some(r => r.set === t.motion_set) && (!t.look || FEEL.rows.looks.some(r => r.look === t.look)))), 'every theme row points at a pack, a motion set and a look that exist');
-  ok(await p.evaluate(() => FEEL.cueOf('mouth', 'snap').v === 'doobly' && FEEL.cueOf('mouth', 'done').v === 'woo' && FEEL.cueOf('mouth', 'refuse').v === 'nuhuh' && FEEL.cueOf('silent', 'snap') === null), 'the Starship pack maps snap, done and refuse to its mouth voices; the silent pack maps to nothing');
+  ok(await p.evaluate(() => FEEL.cueOf('mouth', 'snap').v === 'doobly' && FEEL.cueOf('mouth', 'wave').v === 'woo' && FEEL.cueOf('mouth', 'refuse').v === 'nuhuh' && FEEL.cueOf('silent', 'snap') === null), 'the Starship pack maps snap, the filter wave and refuse to its mouth voices; the silent pack maps to nothing');
   const wav = await p.evaluate(async () => { FEEL.log.length = 0; const t = FEEL.now(); FEEL.play('snap'); FEEL.play('note', {i: 2, delay: .2}); const b = atob(await FEEL.wav(t - .05, t + 1)); let peak = 0; for (let i = 44; i < b.length; i += 2){ let v = b.charCodeAt(i) | (b.charCodeAt(i + 1) << 8); if (v > 32767) v -= 65536; peak = Math.max(peak, Math.abs(v)); } return {head: b.slice(0, 4) + b.slice(8, 12), bytes: b.length, peak}; });
   ok(wav.head === 'RIFFWAVE' && wav.bytes === 44 + Math.ceil(1.05 * 48000) * 4, 'FEEL.wav renders the log as a 48 kHz stereo WAV', wav);
   ok(wav.peak > 800 && wav.peak < 32000, 'the rendered soundtrack is audible and does not clip', wav);
   const silent = await p.evaluate(async () => { FEEL.setTheme('quiet'); FEEL.log.length = 0; const r = FEEL.play('snap'); FEEL.setTheme('studio'); FEEL.log.length = 0; return r; });
   ok(silent === false, 'the Quiet theme plays nothing even with sound on');
+  // every pack tells a refusal from a success, and a refused tile from a refused piece (reviewers found packs where they were one sound)
+  ok(await p.evaluate(() => [...new Set(FEEL.rows.sound_packs.map(r => r.pack))].filter(k => k !== 'silent').every(k => { const sig = n => { const c = FEEL.cueOf(k, n); return c && [c.v, c.m.k, c.m.d].join(); }; return sig('refuse') && sig('bonk') && sig('refuse') !== sig('bonk') && sig('refuse') !== sig('snap') && sig('wave') !== sig('refuse') && new Set(['tap', 'tab', 'snap', 'pin', 'note'].map(sig)).size === 5; })), 'in every pack refuse, bonk, snap and the wave differ, and tap, tab, snap, pin and note are five sounds');
   // captions
   await p.click('#feelopen'); await p.check('#feelmenu [data-feelcap]'); await p.evaluate(() => FEEL.openMenu(false));
   await p.evaluate(() => FEEL.play('refuse')); ok(await p.evaluate(() => document.getElementById('feelcap').classList.contains('on') && /won.t fit/.test(document.getElementById('feelcap').textContent)), 'with captions on a sound shows its caption');
@@ -80,7 +82,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
 
   // ---- 5. Build: a snap rings and sounds through the one master; the old snap sound button is gone
   await p.evaluate(() => { FEEL.log.length = 0; switchTab('build'); }); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => !document.getElementById('snapsound')), 'there is one sound button, in the header');
+  ok(await p.evaluate(() => (() => { const s = document.getElementById('snapsound'); return !s || getComputedStyle(s).display === 'none'; })() && document.querySelectorAll('#feelsound').length === 1), 'there is one sound button, in the header');
   await p.click('.snapnext button'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => FEEL.log.some(e => e.name === 'snap')), 'snapping a piece in plays the snap cue', await p.evaluate(() => FEEL.log.map(e => e.name)));
   ok(await p.evaluate(() => { const t = document.querySelector('#tabs button.on'), q = document.querySelector('.feel-pill').getBoundingClientRect(), r = t.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 2; }) || await p.waitForTimeout(400).then(() => p.evaluate(() => { const t = document.querySelector('#tabs button.on'), q = document.querySelector('.feel-pill').getBoundingClientRect(), r = t.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 2; })), 'the tab marker sits on the open tab');
@@ -122,7 +124,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => document.querySelectorAll('#feelmenu input[name=feeltheme]').length === FEEL.rows.themes.length && document.querySelectorAll('#feelmenu [data-feeltrick]').length === FEEL.rows.tricks.length && document.querySelectorAll('#feelmenu [data-feelpack] option').length === new Set(FEEL.rows.sound_packs.map(r => r.pack)).size), 'the Feel menu lists every theme, every interaction and every sound pack from the rows');
   await p.check('#feelmenu input[name=feeltheme][value=starship]'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.body.dataset.feelLook === 'starship' && document.body.dataset.feelDark === '1' && FEEL.packAt(null) === 'mouth' && (JSON.parse(localStorage.getItem('derpy-feel') || '{}')).theme === 'starship'), 'picking Starship puts its look on the page, its mouth pack on the sounds, and is remembered');
-  await p.uncheck('#feelmenu [data-feeltrick=wave_lines]'); await p.evaluate(() => FEEL.openMenu(false));
+  await p.click('#feelmenu details.feel-more summary'); await p.uncheck('#feelmenu [data-feeltrick=wave_lines]'); await p.evaluate(() => FEEL.openMenu(false));
   await (await hwBar(p)).click(); await p.waitForTimeout(250);
   ok(await p.evaluate(() => !document.querySelector('#feelfx .feel-line') && FEEL.lastWave.hits === 3), 'unticking Wave lines removes the lines and keeps the rest', await p.evaluate(() => FEEL.lastWave));
   await p.keyboard.press('Escape');

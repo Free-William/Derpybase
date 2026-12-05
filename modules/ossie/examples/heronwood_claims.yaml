@@ -1,0 +1,5183 @@
+version: 0.3.0.dev0
+name: heronwood_claims
+description: A DERPYBase semantic layer for the internal audience, as known at 2025-11-01T00:00:00Z. One tall table is the
+  source of truth; every other dataset here is generated from it and witnessed against it.
+ai_context:
+  instructions: 'Blank is not zero: a NULL dimension value means DERPYBase would show (conflict), (held), (none on anchor
+    date) or (not recorded) there. Held values are listed in the holds dataset; a question that touches them is partial. Don''t
+    compute a ratio of measures from different datasets by joining them: DERPYBase answers each part on its own grain and
+    joins the results on shared dimensions. Every value in `tall` is approved; proposed definitions aren''t offered.'
+datasets:
+- name: tall
+  source: SELECT stmt_id, entity, kind, attr, value, valid_from, valid_to, origin, source AS source_name, learned_at FROM
+    (SELECT *, substr(entity, 1, instr(entity, ':') - 1) AS kind FROM store WHERE approval = 'approved' AND learned_at <=
+    '2025-11-01T00:00:00Z' AND (superseded_at IS NULL OR superseded_at > '2025-11-01T00:00:00Z')) AS s WHERE ((kind = 'hwclm'
+    AND attr IN ('adj_type', 'bill_kind', 'claim_form', 'encounter_flag', 'hw_claim_id', 'member_key', 'paid_date', 'paid_delta',
+    'prior_version', 'provider_key', 'service_from')) OR (kind = 'member' AND attr IN ('plan_code', 'sex', 'zip3')) OR (kind
+    = 'practice' AND attr IN ('practice_name')) OR (kind = 'provider' AND attr IN ('practice_key', 'provider_kind', 'provider_name',
+    'specialty')))
+  primary_key:
+  - stmt_id
+  description: 'The tall table every other dataset here is generated from: one row per approved fact, with where it came from.
+    Filter on attr and kind to read one attribute; group by attr, origin or source_name to see the store itself. Facts are
+    as known at the cutoff; only attributes this audience may read are here.'
+  fields:
+  - name: stmt_id
+    expression:
+      sql: stmt_id
+    datatype: Integer
+    description: 'the fact''s statement id in the store: what receipts cite'
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+    description: the entity a fact is about (kind:id)
+  - name: kind
+    expression:
+      sql: kind
+    datatype: String
+    description: entity kind
+    dimension:
+      is_time: false
+  - name: attr
+    expression:
+      sql: attr
+    datatype: String
+    description: the attribute
+    dimension:
+      is_time: false
+  - name: value
+    expression:
+      sql: value
+    datatype: String
+    description: the value as written
+  - name: valid_from
+    expression:
+      sql: valid_from
+    datatype: Date
+    description: 'valid time start (blank: always)'
+  - name: valid_to
+    expression:
+      sql: valid_to
+    datatype: Date
+    description: valid time end, exclusive
+  - name: origin
+    expression:
+      sql: origin
+    datatype: String
+    description: observed, inferred, inherited or supplied
+    dimension:
+      is_time: false
+  - name: source_name
+    expression:
+      sql: source_name
+    datatype: String
+    description: source file or rule
+    dimension:
+      is_time: false
+  - name: learned_at
+    expression:
+      sql: learned_at
+    datatype: String
+    description: when the store learned it
+  metrics:
+  - name: fact_count
+    expression:
+      sql: COUNT(*)
+    datatype: Integer
+    description: approved facts; group by attr, origin or source_name for a picture of the store
+  - name: entity_count
+    expression:
+      sql: COUNT(DISTINCT entity)
+    datatype: Integer
+    description: distinct entities with at least one approved fact
+  - name: claim_count
+    display_name: Claims
+    datatype: Integer
+    expression:
+      sql: COUNT(DISTINCT source.value) FILTER (WHERE attr = 'hw_claim_id' AND kind = 'hwclm')
+    description: 'The same measure read straight off the tall table, for totals and attribute filters. To group by another
+      kind''s attribute, use hwclm.claim_count: it follows the joins and validity spans the planner uses. number of distinct
+      Heronwood claims with at least one version Unit: claims. Caveat: Don''t split by Paid month: a claim''s versions can
+      be paid in different months, so the months add up to more than the distinct count.'
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        copy_of: claim_count
+  - name: claimant_count
+    display_name: Members with a claim
+    datatype: Integer
+    expression:
+      sql: COUNT(DISTINCT source.value) FILTER (WHERE attr = 'member_key' AND kind = 'hwclm')
+    description: 'The same measure read straight off the tall table, for totals and attribute filters. To group by another
+      kind''s attribute, use hwclm.claimant_count: it follows the joins and validity spans the planner uses. number of distinct
+      members with at least one claim version Unit: members.'
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        copy_of: claimant_count
+  - name: paid_amount
+    display_name: Paid amount (settled)
+    datatype: Decimal
+    expression:
+      sql: SUM(CAST(source.value AS DECIMAL)) FILTER (WHERE attr = 'paid_delta' AND kind = 'hwclm')
+    description: 'The same measure read straight off the tall table, for totals and attribute filters. To group by another
+      kind''s attribute, use hwclm.paid_amount: it follows the joins and validity spans the planner uses. Settled paid amount:
+      the signed sum of paid_delta over every version of a claim (Heronwood''s delta fold, F-A2) Unit: USD. What breaks: Summing
+      paid_delta is right for Heronwood only, because it sends deltas (F-A2). Bluebonnet replaces versions (F-A1) and East
+      Calder voids and rebills (F-A3); the same sum would double count there. This demo loads Heronwood only. What breaks:
+      This demo uses the header''s paid_delta and doesn''t apply R-HDR-LINE (header and line totals must agree). The flagship
+      store holds versions where they differ. Caveat: Capitated encounters (Encounter type CAP) are $0 paid by design. Keep
+      them in visit counts; leave them out of cost-per-visit denominators.'
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        copy_of: paid_amount
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: tall
+      objects:
+      - attr
+      - claim_count
+      - claimant_count
+      - entity
+      - entity_count
+      - fact_count
+      - kind
+      - learned_at
+      - origin
+      - paid_amount
+      - source_name
+      - stmt_id
+      - valid_from
+      - valid_to
+      - value
+- name: hwclm
+  source: star_fact_hwclm
+  primary_key:
+  - entity
+  fields:
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+    description: the entity (kind:id)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: adj_type
+    display_name: Version type
+    description: 'Heronwood version type: original, delta adjustment or reversal Values: ADJ = delta adjustment; ORIG = original;
+      REV = reversal of the named adj_seq.'
+    expression:
+      sql: adj_type
+    datatype: String
+    extended_metadata:
+      group_labels: &id001
+      - Claims/Claim type/Versions
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Version type
+          description: 'Heronwood version type: original, delta adjustment or reversal Values: ADJ = delta adjustment; ORIG
+            = original; REV = reversal of the named adj_seq.'
+          group_labels: *id001
+        rows:
+        - - term:adj_type
+          - allowed
+          - ORIG|ADJ|REV
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:adj_type
+          - meaning
+          - 'Heronwood version type: original, delta adjustment or reversal'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:adj_type
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:adj_type
+          - type
+          - code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ADJ
+          - local.sem.dim_field
+          - adj_type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ADJ
+          - local.sem.dim_value
+          - ADJ
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ADJ
+          - local.sem.label
+          - delta adjustment
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ADJ
+          - local.sem.value_meaning
+          - delta adjustment
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ORIG
+          - local.sem.dim_field
+          - adj_type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ORIG
+          - local.sem.dim_value
+          - ORIG
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ORIG
+          - local.sem.label
+          - original
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/ORIG
+          - local.sem.value_meaning
+          - original
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/REV
+          - local.sem.dim_field
+          - adj_type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/REV
+          - local.sem.dim_value
+          - REV
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/REV
+          - local.sem.label
+          - reversal of the named adj_seq
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:adj_type/REV
+          - local.sem.value_meaning
+          - reversal of the named adj_seq
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-adj_type-0
+          - from
+          - field:adj_type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-adj_type-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-adj_type-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-adj_type-0
+          - to
+          - folder:Claims/Claim type/Versions
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.label
+          - Version type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.role
+          - attribute
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.source_attr
+          - adj_type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:adj_type
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: bill_kind
+    display_name: Bill kind
+    description: 'kind of bill: office, ED, outpatient, inpatient, nursing and so on Rolls up to claim_form (each value has
+      one parent value). Values: ED = emergency department, facility; ED-PROF = emergency department, professional; INPT =
+      inpatient stay, facility; INPT-PROF = inpatient physician care; OBS = observation stay (outpatient; never inpatient
+      days); OFFICE = office or clinic visit; OUTPT = outpatient facility; SNF = skilled nursing stay, facility; SNF-PROF
+      = nursing facility physician visit. Held: 1 value(s) (HOLD-UNKNOWN-CODE) are held, not guessed, and aren''t counted.
+      DERPYBase marks answers that touch them partial; this file can''t carry that state, so read the holds dataset beside
+      it.'
+    expression:
+      sql: bill_kind
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id002
+      - Claims/Claim type
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Bill kind
+          description: 'kind of bill: office, ED, outpatient, inpatient, nursing and so on Rolls up to claim_form (each value
+            has one parent value). Values: ED = emergency department, facility; ED-PROF = emergency department, professional;
+            INPT = inpatient stay, facility; INPT-PROF = inpatient physician care; OBS = observation stay (outpatient; never
+            inpatient days); OFFICE = office or clinic visit; OUTPT = outpatient facility; SNF = skilled nursing stay, facility;
+            SNF-PROF = nursing facility physician visit. Held: 1 value(s) (HOLD-UNKNOWN-CODE) are held, not guessed, and aren''t
+            counted. DERPYBase marks answers that touch them partial; this file can''t carry that state, so read the holds
+            dataset beside it.'
+          group_labels: *id002
+        rows:
+        - - term:bill_kind
+          - allowed
+          - OFFICE|ED|ED-PROF|OUTPT|OBS|INPT|INPT-PROF|SNF|SNF-PROF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:bill_kind
+          - meaning
+          - 'kind of bill: office, ED, outpatient, inpatient, nursing and so on'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:bill_kind
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:bill_kind
+          - type
+          - code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED
+          - local.sem.dim_value
+          - ED
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED
+          - local.sem.label
+          - emergency department, facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED
+          - local.sem.value_meaning
+          - emergency department, facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED-PROF
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED-PROF
+          - local.sem.dim_value
+          - ED-PROF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED-PROF
+          - local.sem.label
+          - emergency department, professional
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/ED-PROF
+          - local.sem.value_meaning
+          - emergency department, professional
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT
+          - local.sem.dim_value
+          - INPT
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT
+          - local.sem.label
+          - inpatient stay, facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT
+          - local.sem.value_meaning
+          - inpatient stay, facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT-PROF
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT-PROF
+          - local.sem.dim_value
+          - INPT-PROF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT-PROF
+          - local.sem.label
+          - inpatient physician care
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/INPT-PROF
+          - local.sem.value_meaning
+          - inpatient physician care
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OBS
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OBS
+          - local.sem.dim_value
+          - OBS
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OBS
+          - local.sem.label
+          - observation stay (outpatient; never inpatient days)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OBS
+          - local.sem.value_meaning
+          - observation stay (outpatient; never inpatient days)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OFFICE
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OFFICE
+          - local.sem.dim_value
+          - OFFICE
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OFFICE
+          - local.sem.label
+          - office or clinic visit
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OFFICE
+          - local.sem.value_meaning
+          - office or clinic visit
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OUTPT
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OUTPT
+          - local.sem.dim_value
+          - OUTPT
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OUTPT
+          - local.sem.label
+          - outpatient facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/OUTPT
+          - local.sem.value_meaning
+          - outpatient facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF
+          - local.sem.dim_value
+          - SNF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF
+          - local.sem.label
+          - skilled nursing stay, facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF
+          - local.sem.value_meaning
+          - skilled nursing stay, facility
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF-PROF
+          - local.sem.dim_field
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF-PROF
+          - local.sem.dim_value
+          - SNF-PROF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF-PROF
+          - local.sem.label
+          - nursing facility physician visit
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:bill_kind/SNF-PROF
+          - local.sem.value_meaning
+          - nursing facility physician visit
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-bill_kind-0
+          - from
+          - field:bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-bill_kind-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-bill_kind-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-bill_kind-0
+          - to
+          - folder:Claims/Claim type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.hierarchy_parent
+          - claim_form
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.label
+          - Bill kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.source_attr
+          - bill_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:bill_kind
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: claim_form
+    display_name: Claim form
+    description: 'professional or facility (institutional) claim Values: INST = facility (institutional) claim; PROF = professional
+      claim.'
+    expression:
+      sql: claim_form
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id003
+      - Claims/Claim type
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Claim form
+          description: 'professional or facility (institutional) claim Values: INST = facility (institutional) claim; PROF
+            = professional claim.'
+          group_labels: *id003
+        rows:
+        - - term:claim_form
+          - allowed
+          - PROF|INST
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_form
+          - meaning
+          - professional or facility (institutional) claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_form
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_form
+          - type
+          - code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/INST
+          - local.sem.dim_field
+          - claim_form
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/INST
+          - local.sem.dim_value
+          - INST
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/INST
+          - local.sem.label
+          - facility (institutional) claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/INST
+          - local.sem.value_meaning
+          - facility (institutional) claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/PROF
+          - local.sem.dim_field
+          - claim_form
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/PROF
+          - local.sem.dim_value
+          - PROF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/PROF
+          - local.sem.label
+          - professional claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:claim_form/PROF
+          - local.sem.value_meaning
+          - professional claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_form-0
+          - from
+          - field:claim_form
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_form-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_form-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_form-0
+          - to
+          - folder:Claims/Claim type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.label
+          - Claim form
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.source_attr
+          - claim_form
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_form
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: encounter_flag
+    display_name: Encounter type
+    description: 'fee for service, or capitated encounter paid $0 by design Values: CAP = capitated encounter: $0 paid by
+      design; FFS = fee for service.'
+    expression:
+      sql: encounter_flag
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id004
+      - Claims/Claim type
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Encounter type
+          description: 'fee for service, or capitated encounter paid $0 by design Values: CAP = capitated encounter: $0 paid
+            by design; FFS = fee for service.'
+          group_labels: *id004
+        rows:
+        - - term:encounter_flag
+          - allowed
+          - FFS|CAP
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:encounter_flag
+          - meaning
+          - fee for service, or capitated encounter paid $0 by design
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:encounter_flag
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:encounter_flag
+          - type
+          - code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/CAP
+          - local.sem.dim_field
+          - encounter_flag
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/CAP
+          - local.sem.dim_value
+          - CAP
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/CAP
+          - local.sem.label
+          - 'capitated encounter: $0 paid by design'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/CAP
+          - local.sem.value_meaning
+          - 'capitated encounter: $0 paid by design'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/FFS
+          - local.sem.dim_field
+          - encounter_flag
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/FFS
+          - local.sem.dim_value
+          - FFS
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/FFS
+          - local.sem.label
+          - fee for service
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - dimval:encounter_flag/FFS
+          - local.sem.value_meaning
+          - fee for service
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-encounter_flag-0
+          - from
+          - field:encounter_flag
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-encounter_flag-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-encounter_flag-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-encounter_flag-0
+          - to
+          - folder:Claims/Claim type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.label
+          - Encounter type
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.source_attr
+          - encounter_flag
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:encounter_flag
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:dimval-cap
+          - local.sem.note_kind
+          - caveat
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:dimval-cap
+          - local.sem.note_link
+          - null
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:dimval-cap
+          - local.sem.note_text
+          - $0 paid by design; not a denial.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:dimval-cap
+          - local.sem.subject
+          - dimval:encounter_flag/CAP
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: paid_month
+    display_name: Paid month
+    description: calendar month Heronwood paid the claim version
+    expression:
+      sql: SUBSTRING(paid_date, 1, 7)
+    datatype: String
+    dimension:
+      is_time: true
+    extended_metadata:
+      group_labels: &id005
+      - Claims/Dates
+      - Finance/Cash view
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Paid month
+          description: calendar month Heronwood paid the claim version
+          group_labels: *id005
+        rows:
+        - - term:paid_month
+          - grain
+          - claim version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_month
+          - meaning
+          - calendar month Heronwood paid the claim version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_month
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_month
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-0
+          - from
+          - field:paid_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-0
+          - to
+          - folder:Claims/Dates
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-1
+          - from
+          - field:paid_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-1
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-1
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_month-1
+          - to
+          - folder:Finance/Cash view
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.label
+          - Paid month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.role_play
+          - month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.source_attr
+          - paid_date
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_month
+          - local.sem.transform
+          - month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: prior_version
+    display_name: Adjusts version
+    description: 'the claim version this version adjusts or reverses (hwclm: entity); originals have none'
+    expression:
+      sql: prior_version
+    datatype: String
+    extended_metadata:
+      group_labels: &id006
+      - Claims/Claim type/Versions
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Adjusts version
+          description: 'the claim version this version adjusts or reverses (hwclm: entity); originals have none'
+          group_labels: *id006
+        rows:
+        - - term:prior_version
+          - meaning
+          - 'the claim version this version adjusts or reverses (hwclm: entity); originals have none'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:prior_version
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:prior_version
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-prior_version-0
+          - from
+          - field:prior_version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-prior_version-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-prior_version-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-prior_version-0
+          - to
+          - folder:Claims/Claim type/Versions
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.label
+          - Adjusts version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.role
+          - attribute
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.source_attr
+          - prior_version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:prior_version
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: provider_key
+    display_name: Billing provider (key)
+    description: 'the billing provider of this claim version (provider: entity, keyed by NPI)'
+    expression:
+      sql: provider_key
+    datatype: String
+    extended_metadata:
+      group_labels: &id007
+      - Claims/Providers
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Billing provider (key)
+          description: 'the billing provider of this claim version (provider: entity, keyed by NPI)'
+          group_labels: *id007
+        rows:
+        - - term:provider_key
+          - meaning
+          - 'the billing provider of this claim version (provider: entity, keyed by NPI)'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_key
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_key
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_key-0
+          - from
+          - field:provider_key
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_key-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_key-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_key-0
+          - to
+          - folder:Claims/Providers
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.label
+          - Billing provider (key)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.role
+          - attribute
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.source_attr
+          - provider_key
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_key
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: service_month
+    display_name: Service month
+    description: calendar month of the claim version's first service date
+    expression:
+      sql: SUBSTRING(service_from, 1, 7)
+    datatype: String
+    dimension:
+      is_time: true
+    ai_context:
+      examples:
+      - 'Paid amount by service month, served by the rollup: python semantic_demo.py'
+    extended_metadata:
+      group_labels: &id008
+      - Claims/Dates
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Service month
+          description: calendar month of the claim version's first service date
+          group_labels: *id008
+        rows:
+        - - term:service_month
+          - grain
+          - claim version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:service_month
+          - meaning
+          - calendar month of the claim version's first service date
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:service_month
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:service_month
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-service_month-0
+          - from
+          - field:service_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-service_month-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-service_month-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-service_month-0
+          - to
+          - folder:Claims/Dates
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.label
+          - Service month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.role_play
+          - month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.source_attr
+          - service_from
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:service_month
+          - local.sem.transform
+          - month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:service_month-5
+          - local.sem.note_kind
+          - demo
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:service_month-5
+          - local.sem.note_link
+          - semantic_demo.py
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:service_month-5
+          - local.sem.note_text
+          - 'Paid amount by service month, served by the rollup: python semantic_demo.py'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:service_month-5
+          - local.sem.subject
+          - field:service_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: dim_sk
+    expression:
+      sql: dim_sk
+    datatype: String
+    description: key column (dim_sk)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  metrics:
+  - name: claim_count
+    display_name: Claims
+    description: 'number of distinct Heronwood claims with at least one version Unit: claims. Caveat: Don''t split by Paid
+      month: a claim''s versions can be paid in different months, so the months add up to more than the distinct count.'
+    expression:
+      sql: COUNT(DISTINCT source.hw_claim_id)
+    datatype: Integer
+    ai_context:
+      instructions: 'Don''t use with paid_month: A claim''s versions can be paid in different months, so counting claims by
+        paid month counts a claim once in each month it had a payment.'
+    extended_metadata:
+      group_labels: &id009
+      - Claims/Measures
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Claims
+          description: 'number of distinct Heronwood claims with at least one version Unit: claims. Caveat: Don''t split by
+            Paid month: a claim''s versions can be paid in different months, so the months add up to more than the distinct
+            count.'
+          group_labels: *id009
+        rows:
+        - - term:claim_count
+          - grain
+          - claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_count
+          - meaning
+          - number of distinct Heronwood claims with at least one version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_count
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_count
+          - period_anchor
+          - service_from
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_count
+          - type
+          - integer
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claim_count
+          - unit
+          - claims
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_count-0
+          - from
+          - field:claim_count
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_count-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_count-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claim_count-0
+          - to
+          - folder:Claims/Measures
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-0
+          - from
+          - field:claim_count
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-0
+          - kind
+          - local.sem.avoid_with
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-0
+          - rule
+          - A claim's versions can be paid in different months, so counting claims by paid month counts a claim once in each
+            month it had a payment.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-0
+          - to
+          - field:paid_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.additivity
+          - non_additive
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.aggregation
+          - count_distinct
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.label
+          - Claims
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.role
+          - measure
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.source_attr
+          - hw_claim_id
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claim_count
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:claim_count-4
+          - local.sem.note_kind
+          - caveat
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:claim_count-4
+          - local.sem.note_link
+          - null
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:claim_count-4
+          - local.sem.note_text
+          - 'Don''t split by Paid month: a claim''s versions can be paid in different months, so the months add up to more
+            than the distinct count.'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:claim_count-4
+          - local.sem.subject
+          - field:claim_count
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: claimant_count
+    display_name: Members with a claim
+    description: 'number of distinct members with at least one claim version Unit: members.'
+    expression:
+      sql: COUNT(DISTINCT source.member_key)
+    datatype: Integer
+    extended_metadata:
+      group_labels: &id010
+      - Claims/Measures
+      - Members/Measures
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Members with a claim
+          description: 'number of distinct members with at least one claim version Unit: members.'
+          group_labels: *id010
+        rows:
+        - - term:claimant_count
+          - grain
+          - member
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claimant_count
+          - meaning
+          - number of distinct members with at least one claim version
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claimant_count
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claimant_count
+          - period_anchor
+          - service_from
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claimant_count
+          - type
+          - integer
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:claimant_count
+          - unit
+          - members
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-0
+          - from
+          - field:claimant_count
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-0
+          - to
+          - folder:Claims/Measures
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-1
+          - from
+          - field:claimant_count
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-1
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-1
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-claimant_count-1
+          - to
+          - folder:Members/Measures
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.additivity
+          - non_additive
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.aggregation
+          - count_distinct
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.label
+          - Members with a claim
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.role
+          - measure
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.source_attr
+          - member_key
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:claimant_count
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: paid_amount
+    display_name: Paid amount (settled)
+    description: 'Settled paid amount: the signed sum of paid_delta over every version of a claim (Heronwood''s delta fold,
+      F-A2) Unit: USD. What breaks: Summing paid_delta is right for Heronwood only, because it sends deltas (F-A2). Bluebonnet
+      replaces versions (F-A1) and East Calder voids and rebills (F-A3); the same sum would double count there. This demo
+      loads Heronwood only. What breaks: This demo uses the header''s paid_delta and doesn''t apply R-HDR-LINE (header and
+      line totals must agree). The flagship store holds versions where they differ. Caveat: Capitated encounters (Encounter
+      type CAP) are $0 paid by design. Keep them in visit counts; leave them out of cost-per-visit denominators.'
+    expression:
+      sql: SUM(CAST(source.paid_delta AS DECIMAL))
+    datatype: Decimal
+    ai_context:
+      instructions: 'Use for cost by service month (its period anchor). For cash by the month it was paid, group by Paid month
+        and title the report as a cash view. Use with service_month: Service month is paid_amount''s period anchor.'
+    extended_metadata:
+      group_labels: &id011
+      - Claims/Measures
+      - Finance/Cash view
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Paid amount (settled)
+          description: 'Settled paid amount: the signed sum of paid_delta over every version of a claim (Heronwood''s delta
+            fold, F-A2) Unit: USD. What breaks: Summing paid_delta is right for Heronwood only, because it sends deltas (F-A2).
+            Bluebonnet replaces versions (F-A1) and East Calder voids and rebills (F-A3); the same sum would double count
+            there. This demo loads Heronwood only. What breaks: This demo uses the header''s paid_delta and doesn''t apply
+            R-HDR-LINE (header and line totals must agree). The flagship store holds versions where they differ. Caveat: Capitated
+            encounters (Encounter type CAP) are $0 paid by design. Keep them in visit counts; leave them out of cost-per-visit
+            denominators.'
+          group_labels: *id011
+        rows:
+        - - term:paid_amount
+          - grain
+          - claim version (sums to the settled claim)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_amount
+          - meaning
+          - 'Settled paid amount: the signed sum of paid_delta over every version of a claim (Heronwood''s delta fold, F-A2)'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_amount
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_amount
+          - period_anchor
+          - service_from
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_amount
+          - type
+          - decimal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:paid_amount
+          - unit
+          - USD
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-0
+          - from
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-0
+          - to
+          - folder:Claims/Measures
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-1
+          - from
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-1
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-1
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-paid_amount-1
+          - to
+          - folder:Finance/Cash view
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-1
+          - from
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-1
+          - kind
+          - local.sem.use_with
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-1
+          - rule
+          - Service month is paid_amount's period anchor.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:pair-1
+          - to
+          - field:service_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.additivity
+          - additive
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.aggregation
+          - sum
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.entity_kind
+          - hwclm
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.label
+          - Paid amount (settled)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.role
+          - measure
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.source_attr
+          - paid_delta
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:paid_amount
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-0
+          - local.sem.note_kind
+          - how_to_use
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-0
+          - local.sem.note_link
+          - null
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-0
+          - local.sem.note_text
+          - Use for cost by service month (its period anchor). For cash by the month it was paid, group by Paid month and
+            title the report as a cash view.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-0
+          - local.sem.subject
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-1
+          - local.sem.note_kind
+          - breaks
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-1
+          - local.sem.note_link
+          - ../scenario/freeze-decisions-stage-a.md
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-1
+          - local.sem.note_text
+          - Summing paid_delta is right for Heronwood only, because it sends deltas (F-A2). Bluebonnet replaces versions (F-A1)
+            and East Calder voids and rebills (F-A3); the same sum would double count there. This demo loads Heronwood only.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-1
+          - local.sem.subject
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-2
+          - local.sem.note_kind
+          - breaks
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-2
+          - local.sem.note_link
+          - ../data/stage-a/inputs/rules.csv
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-2
+          - local.sem.note_text
+          - This demo uses the header's paid_delta and doesn't apply R-HDR-LINE (header and line totals must agree). The flagship
+            store holds versions where they differ.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-2
+          - local.sem.subject
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-3
+          - local.sem.note_kind
+          - caveat
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-3
+          - local.sem.note_link
+          - null
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-3
+          - local.sem.note_text
+          - Capitated encounters (Encounter type CAP) are $0 paid by design. Keep them in visit counts; leave them out of
+            cost-per-visit denominators.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:paid_amount-3
+          - local.sem.subject
+          - field:paid_amount
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  description: Entity kind hwclm, the fact table of the star generated from the tall table (witnessed, built at revision 4212).
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: star
+      kind: hwclm
+      objects:
+      - adj_type
+      - bill_kind
+      - claim_count
+      - claim_form
+      - claimant_count
+      - dim_sk
+      - encounter_flag
+      - entity
+      - paid_amount
+      - paid_month
+      - prior_version
+      - provider_key
+      - service_month
+- name: member
+  source: star_dim_member
+  primary_key:
+  - dim_sk
+  fields:
+  - name: dim_sk
+    expression:
+      sql: dim_sk
+    datatype: Integer
+    description: row key
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+    description: the entity (kind:id)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: valid_from
+    expression:
+      sql: valid_from
+    datatype: Date
+    description: this row's validity span start (exclusive end)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: valid_to
+    expression:
+      sql: valid_to
+    datatype: Date
+    description: this row's validity span end (exclusive end)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: plan_code
+    display_name: Plan
+    description: Heronwood plan the member is enrolled in
+    expression: &id021
+      sql: plan_code
+    datatype: String
+    dimension: &id022
+      is_time: false
+    extended_metadata: &id023
+      group_labels: &id012
+      - Members/Coverage
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Plan
+          description: Heronwood plan the member is enrolled in
+          group_labels: *id012
+        rows:
+        - - term:plan_code
+          - meaning
+          - Heronwood plan the member is enrolled in
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:plan_code
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:plan_code
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-plan_code-0
+          - from
+          - field:plan_code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-plan_code-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-plan_code-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-plan_code-0
+          - to
+          - folder:Members/Coverage
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.entity_kind
+          - member
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.label
+          - Plan
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.source_attr
+          - plan_code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:plan_code
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: sex
+    display_name: Sex (as recorded by the payer)
+    description: sex as recorded by the payer
+    expression: &id024
+      sql: sex
+    datatype: String
+    dimension: &id025
+      is_time: false
+    extended_metadata: &id026
+      group_labels: &id013
+      - Members/Demographics
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Sex (as recorded by the payer)
+          description: sex as recorded by the payer
+          group_labels: *id013
+        rows:
+        - - term:sex
+          - allowed
+          - M|F
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:sex
+          - meaning
+          - sex as recorded by the payer
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:sex
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:sex
+          - type
+          - code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-sex-0
+          - from
+          - field:sex
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-sex-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-sex-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-sex-0
+          - to
+          - folder:Members/Demographics
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.entity_kind
+          - member
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.label
+          - Sex (as recorded by the payer)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.source_attr
+          - sex
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:sex
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: zip3
+    display_name: ZIP3 region
+    description: first three digits of the member's ZIP code
+    expression: &id027
+      sql: zip3
+    datatype: String
+    dimension: &id028
+      is_time: false
+    extended_metadata: &id029
+      group_labels: &id014
+      - Members/Geography
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: ZIP3 region
+          description: first three digits of the member's ZIP code
+          group_labels: *id014
+        rows:
+        - - term:zip3
+          - meaning
+          - first three digits of the member's ZIP code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:zip3
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:zip3
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-zip3-0
+          - from
+          - field:zip3
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-zip3-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-zip3-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-zip3-0
+          - to
+          - folder:Members/Geography
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.entity_kind
+          - member
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.label
+          - ZIP3 region
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.source_attr
+          - zip3
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:zip3
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  metrics: []
+  description: 'Entity kind member, the dated dimension of the star generated from the tall table: one row per entity and
+    validity span (witnessed, built at revision 4212).'
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: star
+      kind: member
+      objects:
+      - dim_sk
+      - entity
+      - plan_code
+      - sex
+      - valid_from
+      - valid_to
+      - zip3
+- name: practice
+  source: sf_practice
+  primary_key:
+  - entity
+  fields:
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+    description: the entity (kind:id)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: practice_name
+    display_name: Practice
+    description: practice name as listed in the provider reference file
+    expression:
+      sql: practice_name
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id015
+      - Providers/Practices
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Practice
+          description: practice name as listed in the provider reference file
+          group_labels: *id015
+        rows:
+        - - term:practice_name
+          - meaning
+          - practice name as listed in the provider reference file
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:practice_name
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:practice_name
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_name-0
+          - from
+          - field:practice_name
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_name-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_name-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_name-0
+          - to
+          - folder:Providers/Practices
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.entity_kind
+          - practice
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.label
+          - Practice
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.source_attr
+          - practice_name
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_name
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  metrics: []
+  description: Entity kind practice, a snowflake table generated from the tall table (witnessed, built at revision 4212).
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: snowflake
+      kind: practice
+      objects:
+      - entity
+      - practice_name
+- name: provider
+  source: sf_provider
+  primary_key:
+  - entity
+  fields:
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+    description: the entity (kind:id)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: practice_key
+    display_name: Practice (key)
+    description: 'the practice a provider belongs to (practice: entity)'
+    expression:
+      sql: practice_key
+    datatype: String
+    extended_metadata:
+      group_labels: &id016
+      - Providers/Practices
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Practice (key)
+          description: 'the practice a provider belongs to (practice: entity)'
+          group_labels: *id016
+        rows:
+        - - term:practice_key
+          - meaning
+          - 'the practice a provider belongs to (practice: entity)'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:practice_key
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:practice_key
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_key-0
+          - from
+          - field:practice_key
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_key-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_key-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-practice_key-0
+          - to
+          - folder:Providers/Practices
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.entity_kind
+          - provider
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.label
+          - Practice (key)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.role
+          - attribute
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.source_attr
+          - practice_key
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:practice_key
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: provider_kind
+    display_name: Provider kind
+    description: 'kind of provider: primary care, specialist, hospital, lab, therapy, skilled nursing'
+    expression:
+      sql: provider_kind
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id017
+      - Providers
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Provider kind
+          description: 'kind of provider: primary care, specialist, hospital, lab, therapy, skilled nursing'
+          group_labels: *id017
+        rows:
+        - - term:provider_kind
+          - allowed
+          - PCP|SPEC|HOSP|LAB|PT|SNF
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_kind
+          - meaning
+          - 'kind of provider: primary care, specialist, hospital, lab, therapy, skilled nursing'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_kind
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_kind
+          - type
+          - code
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_kind-0
+          - from
+          - field:provider_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_kind-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_kind-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_kind-0
+          - to
+          - folder:Providers
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.entity_kind
+          - provider
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.label
+          - Provider kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.source_attr
+          - provider_kind
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_kind
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: provider_name
+    display_name: Provider
+    description: provider's name as listed in the provider reference file
+    expression:
+      sql: provider_name
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id018
+      - Providers
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Provider
+          description: provider's name as listed in the provider reference file
+          group_labels: *id018
+        rows:
+        - - term:provider_name
+          - meaning
+          - provider's name as listed in the provider reference file
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_name
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:provider_name
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_name-0
+          - from
+          - field:provider_name
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_name-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_name-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-provider_name-0
+          - to
+          - folder:Providers
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.entity_kind
+          - provider
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.label
+          - Provider
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.source_attr
+          - provider_name
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:provider_name
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: specialty
+    display_name: Specialty
+    description: provider's specialty as listed in the provider reference file
+    expression:
+      sql: specialty
+    datatype: String
+    dimension:
+      is_time: false
+    extended_metadata:
+      group_labels: &id019
+      - Providers
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Specialty
+          description: provider's specialty as listed in the provider reference file
+          group_labels: *id019
+        rows:
+        - - term:specialty
+          - meaning
+          - provider's specialty as listed in the provider reference file
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:specialty
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:specialty
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-specialty-0
+          - from
+          - field:specialty
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-specialty-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-specialty-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-specialty-0
+          - to
+          - folder:Providers
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.entity_kind
+          - provider
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.label
+          - Specialty
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.source_attr
+          - specialty
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:specialty
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  metrics: []
+  description: Entity kind provider, a snowflake table generated from the tall table (witnessed, built at revision 4212).
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: snowflake
+      kind: provider
+      objects:
+      - entity
+      - practice_key
+      - provider_kind
+      - provider_name
+      - specialty
+- name: member_month
+  source: ts_member
+  primary_key:
+  - entity
+  - month
+  fields:
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+    description: the entity (kind:id)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: month
+    expression:
+      sql: month
+    datatype: String
+    dimension:
+      is_time: true
+    description: calendar month (YYYY-MM)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: coverage_month
+    display_name: Coverage month
+    description: calendar month a member holds a plan in, from eligibility spans
+    expression:
+      sql: month
+    datatype: String
+    dimension:
+      is_time: true
+    extended_metadata:
+      group_labels: &id020
+      - Members/Coverage
+      - Finance/Membership
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Coverage month
+          description: calendar month a member holds a plan in, from eligibility spans
+          group_labels: *id020
+        rows:
+        - - term:coverage_month
+          - grain
+          - member-month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:coverage_month
+          - meaning
+          - calendar month a member holds a plan in, from eligibility spans
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:coverage_month
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:coverage_month
+          - type
+          - text
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-0
+          - from
+          - field:coverage_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-0
+          - to
+          - folder:Members/Coverage
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-1
+          - from
+          - field:coverage_month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-1
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-1
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-coverage_month-1
+          - to
+          - folder:Finance/Membership
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.entity_kind
+          - member
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.label
+          - Coverage month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.role
+          - dimension
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.role_play
+          - month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.source_attr
+          - '@month'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:coverage_month
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  - name: plan_code
+    display_name: Plan
+    description: Heronwood plan the member is enrolled in
+    expression: *id021
+    datatype: String
+    dimension: *id022
+    extended_metadata: *id023
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        copy_of: plan_code
+  - name: sex
+    display_name: Sex (as recorded by the payer)
+    description: sex as recorded by the payer
+    expression: *id024
+    datatype: String
+    dimension: *id025
+    extended_metadata: *id026
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        copy_of: sex
+  - name: zip3
+    display_name: ZIP3 region
+    description: first three digits of the member's ZIP code
+    expression: *id027
+    datatype: String
+    dimension: *id028
+    extended_metadata: *id029
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        copy_of: zip3
+  metrics:
+  - name: member_months
+    display_name: Member months
+    description: 'Member months: distinct member and calendar month pairs in which the member holds a plan (eligibility spans)
+      Unit: member months.'
+    expression:
+      sql: COUNT(*)
+    datatype: Integer
+    ai_context:
+      instructions: Counts a member once in each calendar month any eligibility span overlaps. A member with two overlapping
+        plans in one month shows Plan as (conflict) for that month.
+    extended_metadata:
+      group_labels: &id030
+      - Members/Measures
+      - Finance/Membership
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        core:
+          display_name: Member months
+          description: 'Member months: distinct member and calendar month pairs in which the member holds a plan (eligibility
+            spans) Unit: member months.'
+          group_labels: *id030
+        rows:
+        - - term:member_months
+          - grain
+          - member-month
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:member_months
+          - meaning
+          - 'Member months: distinct member and calendar month pairs in which the member holds a plan (eligibility spans)'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:member_months
+          - owner
+          - claims analytics (invented)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:member_months
+          - period_anchor
+          - '@month'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:member_months
+          - type
+          - integer
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - term:member_months
+          - unit
+          - member months
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-0
+          - from
+          - field:member_months
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-0
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-0
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-0
+          - to
+          - folder:Members/Measures
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-1
+          - from
+          - field:member_months
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-1
+          - kind
+          - local.sem.in_folder
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-1
+          - rule
+          - display path
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - edge:folder-member_months-1
+          - to
+          - folder:Finance/Membership
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.additivity
+          - additive
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.aggregation
+          - count_distinct
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.entity_kind
+          - member
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.label
+          - Member months
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.role
+          - measure
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.sensitivity
+          - internal
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.source_attr
+          - '@entity_month'
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.source_family
+          - Heronwood (HW)
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - field:member_months
+          - local.sem.transform
+          - none
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:member_months-7
+          - local.sem.note_kind
+          - how_to_use
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:member_months-7
+          - local.sem.note_link
+          - null
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:member_months-7
+          - local.sem.note_text
+          - Counts a member once in each calendar month any eligibility span overlaps. A member with two overlapping plans
+            in one month shows Plan as (conflict) for that month.
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+        - - note:member_months-7
+          - local.sem.subject
+          - field:member_months
+          - null
+          - null
+          - approved
+          - supplied
+          - semantic-model
+  description: Entity kind member_month, one row per member and calendar month it holds plan_code in, generated from validity
+    spans in the tall table (witnessed, built at revision 4212).
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: timeseries
+      kind: member_month
+      objects:
+      - coverage_month
+      - entity
+      - member_months
+      - month
+      - plan_code
+      - sex
+      - zip3
+- name: holds
+  source: SELECT hold_id, entity, kind, attr, value, code, reason, source AS source_name, origin, held_at FROM (SELECT *,
+    substr(entity, 1, instr(entity, ':') - 1) AS kind FROM holds WHERE held_at <= '2025-11-01T00:00:00Z' AND (released_at
+    IS NULL OR released_at > '2025-11-01T00:00:00Z')) AS h WHERE ((kind = 'hwclm' AND attr IN ('adj_type', 'bill_kind', 'claim_form',
+    'encounter_flag', 'hw_claim_id', 'member_key', 'paid_date', 'paid_delta', 'prior_version', 'provider_key', 'service_from'))
+    OR (kind = 'member' AND attr IN ('plan_code', 'sex', 'zip3')) OR (kind = 'practice' AND attr IN ('practice_name')) OR
+    (kind = 'provider' AND attr IN ('practice_key', 'provider_kind', 'provider_name', 'specialty')))
+  primary_key:
+  - hold_id
+  description: 'Values held, not guessed, as of 2025-11-01T00:00:00Z: each with its code, reason and evidence. A field with
+    held values says so; DERPYBase marks its answers partial.'
+  fields:
+  - name: hold_id
+    expression:
+      sql: hold_id
+    datatype: Integer
+  - name: entity
+    expression:
+      sql: entity
+    datatype: String
+  - name: kind
+    expression:
+      sql: kind
+    datatype: String
+    dimension:
+      is_time: false
+  - name: attr
+    expression:
+      sql: attr
+    datatype: String
+    dimension:
+      is_time: false
+  - name: value
+    expression:
+      sql: value
+    datatype: String
+  - name: code
+    expression:
+      sql: code
+    datatype: String
+    dimension:
+      is_time: false
+  - name: reason
+    expression:
+      sql: reason
+    datatype: String
+  - name: source_name
+    expression:
+      sql: source_name
+    datatype: String
+  - name: origin
+    expression:
+      sql: origin
+    datatype: String
+  - name: held_at
+    expression:
+      sql: held_at
+    datatype: String
+  metrics:
+  - name: open_holds
+    expression:
+      sql: COUNT(*)
+    datatype: Integer
+    description: open holds
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: holds
+      objects:
+      - attr
+      - code
+      - entity
+      - held_at
+      - hold_id
+      - kind
+      - open_holds
+      - origin
+      - reason
+      - source_name
+      - value
+relationships:
+- name: join_hwclm_member
+  from: hwclm
+  to: member
+  from_columns:
+  - dim_sk
+  to_columns:
+  - dim_sk
+  cardinality: ManyToOne
+  ai_context:
+    instructions: a claim version's member_key names its member. the star resolved member_key to the member row valid on service_from,
+      once, at build
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      rows:
+      - - edge:join-hwclm-member
+        - from
+        - kind:hwclm
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-member
+        - kind
+        - local.sem.joins
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-member
+        - local.sem.cardinality
+        - many_to_one
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-member
+        - local.sem.join_from
+        - member_key
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-member
+        - rule
+        - a claim version's member_key names its member
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-member
+        - to
+        - kind:member
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+- name: join_hwclm_prior
+  from: hwclm
+  to: hwclm
+  from_columns:
+  - prior_version
+  to_columns:
+  - entity
+  cardinality: OneToOne
+  ai_context:
+    instructions: an adjustment or reversal names the version it changes. prior_version names the hwclm
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      rows:
+      - - edge:join-hwclm-prior
+        - from
+        - kind:hwclm
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-prior
+        - kind
+        - local.sem.joins
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-prior
+        - local.sem.cardinality
+        - one_to_one
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-prior
+        - local.sem.join_from
+        - prior_version
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-prior
+        - rule
+        - an adjustment or reversal names the version it changes
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-prior
+        - to
+        - kind:hwclm
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+- name: join_hwclm_provider
+  from: hwclm
+  to: provider
+  from_columns:
+  - provider_key
+  to_columns:
+  - entity
+  cardinality: ManyToOne
+  ai_context:
+    instructions: a claim version's provider_key names its billing provider. provider_key names the provider
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      rows:
+      - - edge:join-hwclm-provider
+        - from
+        - kind:hwclm
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-provider
+        - kind
+        - local.sem.joins
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-provider
+        - local.sem.cardinality
+        - many_to_one
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-provider
+        - local.sem.join_from
+        - provider_key
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-provider
+        - rule
+        - a claim version's provider_key names its billing provider
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-hwclm-provider
+        - to
+        - kind:provider
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+- name: join_provider_practice
+  from: provider
+  to: practice
+  from_columns:
+  - practice_key
+  to_columns:
+  - entity
+  cardinality: ManyToOne
+  ai_context:
+    instructions: a provider's practice_key names its practice. practice_key names the practice
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      rows:
+      - - edge:join-provider-practice
+        - from
+        - kind:provider
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-provider-practice
+        - kind
+        - local.sem.joins
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-provider-practice
+        - local.sem.cardinality
+        - many_to_one
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-provider-practice
+        - local.sem.join_from
+        - practice_key
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-provider-practice
+        - rule
+        - a provider's practice_key names its practice
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+      - - edge:join-provider-practice
+        - to
+        - kind:practice
+        - null
+        - null
+        - approved
+        - supplied
+        - semantic-model
+nonportable_extensions:
+- vendor_name: DERPYBASE
+  data:
+    generated_from:
+      known_at: '2025-11-01T00:00:00Z'
+      audience: internal
+      data_revision: 4212
+      definition_revision: 4226
+      spec: DERPYBase spec 18.8 (emitter with a loss contract)
+      surfaces:
+        snowflake:
+          form: snowflake
+          built_at: '4212'
+          witness: passed
+        star:
+          form: star
+          built_at: '4212'
+          witness: passed
+        timeseries_member:
+          form: timeseries
+          built_at: '4212'
+          witness: passed
+      row_count: 521
+      rows_sha256: 7911d272cca4b477a926206e54b3f4ea5bf61be4eb08362a18ce241c8f2d043d
+      receipt_sha256: 2a563c9e0fb1d0e9f5050881665053c6bdf61342f98446e08baf7f70068115b7
+      objects:
+        model: 2fb03a0185b463eaee6022485ff5aa8f6452201e63f3eccec97326d6a426f7c7
+        hwclm.adj_type: dee53ae88b221848046f638725abcdb5d1136e6508b6e784efa4b686d23766a5
+        hwclm.bill_kind: 1ccb5b9d6d6ed3d75f74e05b4250f5a80ac783f488754ef93c3d97626f9d18d9
+        hwclm.claim_form: 59c158075531a62f6ced217d1c9fcab3625f73c5322cc62ee7e86671e21dd722
+        hwclm.encounter_flag: e54a601bf719d6eac283ca077736521048724bee76b3ec4f704f15061cd2ea0d
+        hwclm.paid_month: a74a83dfb15e68df4cbe5c71008dbb303da12406b25147dee353ae45268b83ef
+        hwclm.prior_version: 26f8c519416ebc968f465888ddb99e676253e8bf779868a04d21c5f2bcf03913
+        hwclm.provider_key: 84ea14fc764527d484e147214482ee7cb8562d5de97b5a778973b54ba356f7a6
+        hwclm.service_month: 80d105ed61b6831f59a3b7cd8edcd1ef4883e8a774d88a274ee3014d36e2196f
+        hwclm.claim_count: e3a6634e30525df7aa6e3ff44e11576f4017c015dc90a19695a0b803d2ded2fd
+        hwclm.claimant_count: 7e77be881bfef0e4dfce2c658d51194618b4d782664c4abc8c41b7a66bfb0eab
+        hwclm.paid_amount: 7ff9dd8d36c7d3caa1524f961867ac64d76b8cdf9a78ab175a97d9f188a33387
+        member.plan_code: e632fa459ebab1f815a6f201f7f3f5254937f58cb8bc88b6fad6b0d5d0aed81a
+        member.sex: 5303808fd369b65d145b5dc28635c6c27f30a8d5809b1c9063e175bd5d8cf530
+        member.zip3: c0dbd69016e984cbfb01ef862d5ebdf44c5373d2e9b968b8b3fc15fff84e9d3c
+        practice.practice_name: 64f857e242b8fdaeae973ecce31d7eefb07f2cd0a0b1ab0aa8556e1f5c8ae440
+        provider.practice_key: 942060f95f7424482c03cb7b62d69e48468a07c6c01f5b6cbe183f0b4596b53b
+        provider.provider_kind: 906825c10cd5267291953395440f1ba90d6fe7ef78777c9c8b41a70664caea92
+        provider.provider_name: 71b86f447023fdc2f2d4d94334575550f5e6b86a02b68f82d613f6320d5d8d07
+        provider.specialty: 53b5c445788dfd6dca5b74e21e581daadd7b59a9204453e055059c0e8907208c
+        member_month.coverage_month: 2f9e9145711aab8a20b0f8682cfe032d551a8274a40132afd2998d0cc6e66c73
+        member_month.member_months: 4871971cb5c0cb01d4ae085aac913a15dbcde8528581c6ec3560878a53dff257
+        rel:join_hwclm_member: 2326373888e48b3370106eed23de8ff1d59f8615a0f278945ff6555cd142119c
+        rel:join_hwclm_prior: 58b3c977b6cacc92f27371814d43aae6b690377d19b4ae0035494291be5cd4d0
+        rel:join_hwclm_provider: a4fc4284849fd73898a77e82989ce1440065e8532050b18183a2b546b43cba90
+        rel:join_provider_practice: 058272069e3efd715bf4b3012953704ecfdcd0f5e8b5fcab191850416b857de8
+    rows:
+    - - term:hw_claim_id
+      - meaning
+      - Heronwood's claim number, shared by every version of one claim
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:hw_claim_id
+      - owner
+      - claims analytics (invented)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:hw_claim_id
+      - type
+      - text
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:member_key
+      - meaning
+      - 'the member this claim version is for (member: entity)'
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:member_key
+      - owner
+      - claims analytics (invented)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:member_key
+      - type
+      - text
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_date
+      - meaning
+      - date Heronwood paid this version
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_date
+      - owner
+      - claims analytics (invented)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_date
+      - type
+      - date
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_delta
+      - meaning
+      - signed change in paid amount this version makes (Heronwood sends deltas, F-A2)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_delta
+      - owner
+      - claims analytics (invented)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_delta
+      - type
+      - decimal
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:paid_delta
+      - unit
+      - USD
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:pmpm
+      - grain
+      - per member month, on conformed dimensions
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:pmpm
+      - meaning
+      - 'Paid per member per month: settled paid amount over member months, joined on month and any other shared dimension'
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:pmpm
+      - owner
+      - claims analytics (invented)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:pmpm
+      - period_anchor
+      - 'month: service month for paid amount, coverage month for members'
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:pmpm
+      - type
+      - decimal
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:pmpm
+      - unit
+      - USD per member month
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:service_from
+      - meaning
+      - first date of service on the claim version
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:service_from
+      - owner
+      - claims analytics (invented)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - term:service_from
+      - type
+      - date
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-0
+      - from
+      - field:pmpm
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-0
+      - kind
+      - local.sem.in_folder
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-0
+      - rule
+      - display path
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-0
+      - to
+      - folder:Finance/Membership
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-1
+      - from
+      - field:pmpm
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-1
+      - kind
+      - local.sem.in_folder
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-1
+      - rule
+      - display path
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - edge:folder-pmpm-1
+      - to
+      - folder:Claims/Measures
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.additivity
+      - non_additive
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.aggregation
+      - ratio
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.entity_kind
+      - hwclm
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.label
+      - Paid PMPM
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.ratio_of
+      - paid_amount|member_months
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.role
+      - measure
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.sensitivity
+      - internal
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.source_attr
+      - '@ratio'
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.source_family
+      - Heronwood (HW)
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - field:pmpm
+      - local.sem.transform
+      - none
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - kind:member
+      - local.sem.series_on
+      - plan_code
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - kind:member
+      - local.sem.series_window
+      - 2024-01|2025-09
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - note:pmpm-6
+      - local.sem.note_kind
+      - how_to_use
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - note:pmpm-6
+      - local.sem.note_link
+      - null
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - note:pmpm-6
+      - local.sem.note_text
+      - 'Ask by month (or plan, or both): paid amount is answered by service month on the claims side, member months by coverage
+        month on the eligibility side, each on its own surface, then joined on the shared values.'
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model
+    - - note:pmpm-6
+      - local.sem.subject
+      - field:pmpm
+      - null
+      - null
+      - approved
+      - supplied
+      - semantic-model

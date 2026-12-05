@@ -1,8 +1,8 @@
 # DERPYBase features: Modules
 
-Starters and modules: doorways in, and where DERPYBase runs. 9 features, each with its full clip. [Back to the whole gallery](README.md#modules).
+Starters and modules: doorways in, and where DERPYBase runs. 10 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Typed: same total](#same-total-different-people-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
 ## Same total, different people, built from a sentence
 
@@ -16,6 +16,18 @@ Built with: The hybrids bench: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
+## Many worlds, built from a sentence
+
+<img src="../images/build-many-worlds.gif" width="720" alt="&quot;The messy spreadsheet as the shared table, up to its rows&quot; takes one starter from the six worlds and lays its rows in the shared shape; &quot;same but only the held rows&quot; keeps the one row that was held.">
+
+**"The messy spreadsheet as the shared table, up to its rows" takes one starter from the six worlds and lays its rows in the shared shape; "same but only the held rows" keeps the one row that was held.**
+
+Six starters and the healthcare flagship put very different things into one row shape, and each keeps a refusal of its own. On the bench the world, how far to go, the shape and which statuses to keep are pieces of one sentence.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
 ## Starters: many worlds, one row shape
 
 <img src="../images/modules-many-worlds.gif" width="720" alt="One line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.">
@@ -24,7 +36,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Eleven starters each give a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone.
 
-Built with: An illustration, hand-built.
+Built with: An illustration, hand-built. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [Starters: pick a doorway, or invent one](../../starters/README.md) · added 2026-12-02
 

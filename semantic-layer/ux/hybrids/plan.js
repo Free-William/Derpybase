@@ -73,7 +73,21 @@
     'scale.per': v => SCENE_PH['scale.per'][v], 'scene.as': v => 'drawn as ' + SCENE_PH['scene.as'][v], 'layers.show': v => 'showing ' + SCENE_PH['layers.show'][v] + ' of the hourglass',
     'width.by': v => 'width showing ' + v, 'gate.show': v => 'the gate showing ' + SCENE_PH['gate.show'][v], 'orient.is': v => 'running ' + SCENE_PH['orient.is'][v],
   };
+  // A form may carry its own words: pl: {ph, ask, say, cue}, each keyed by slot path (paths are unique across forms).
+  // They are read from the loaded entries at call time, so the planner needs no edit per form.
+  const SCENE_SAY = {}, SCENE_CUES = {};
+  let regN = -1;
+  function reg() {
+    const L = (root.HYBRIDS || []); if (L.length === regN) return; regN = L.length;
+    for (const h of L) if (h.pl) {
+      Object.assign(SCENE_PH, h.pl.ph || {});
+      for (const [p, f] of Object.entries(h.pl.ask || {})) SCENE_ASK[p] = v => f(v, (SCENE_PH[p] || {})[v]);
+      for (const [p, f] of Object.entries(h.pl.say || {})) SCENE_SAY[p] = v => f(v, (SCENE_PH[p] || {})[v]);
+      Object.assign(SCENE_CUES, h.pl.cue || {});
+    }
+  }
   function phrase(v, path, K) {
+    reg();
     if (SCENE_PH[path] && SCENE_PH[path][v] != null) return SCENE_PH[path][v];
     const last = String(path || '').split('.').pop();
     const KE = K && K.KEYS && K.KEYS[v], ME = K && K.MEAS && K.MEAS[v];
@@ -215,7 +229,7 @@
   const nearest = (slot, n) => { const xs = slot.options.filter(o => typeof o === 'number'); return xs.length ? xs.reduce((b, o) => Math.abs(o - n) < Math.abs(b - n) ? o : b) : null; };
   // the value a cue gives one slot, or null. h.slots options are the only values a piece can take.
   // the scene forms read their pieces from plain phrases, not from keys and measures
-  const SCENE_CUES = {
+  Object.assign(SCENE_CUES, {
     'stage.upto': n => { const re = /(?:up to|up through|through|into|to|until|as far as|onto) (?:the )?(intake rows?|intake|tags?|tall rows?|tall table|report columns?|reports?) /g; let m, last = null; while ((m = re.exec(n))) last = m;
       if (last) return [/^intake/.test(last[1]) ? 'intake' : /^tag/.test(last[1]) ? 'tags' : /^tall/.test(last[1]) ? 'table' : 'reports', last[0].trim()];
       const j = n.match(/ (?:just|only) (?:the )?(intake|tags?|tall rows?|tall table) /); return j ? [/^intake/.test(j[1]) ? 'intake' : /^tag/.test(j[1]) ? 'tags' : 'table', j[0].trim()] : null; },
@@ -244,9 +258,10 @@
       if ((m = n.match(/ (?:the )?held rows? /))) return ['held', m[0].trim()];
       return null; },
     'orient.is': n => { let m; if ((m = n.match(/ (?:horizontal(?:ly)?|left to right|sideways) /))) return ['horizontal', m[0].trim()]; if ((m = n.match(/ (?:vertical(?:ly)?|top to bottom|upright|downward|portrait) /))) return ['vertical', m[0].trim()]; return null; },
-  };
+  });
   function valueFor(slot, c, h, recipe, K, claimed) {
-    if (h.data === 'pipeline') {
+    reg();
+    if (h.data) {
       const f = SCENE_CUES[slot.path], r = f && f(c.norm); if (!r) return null;
       const v = r[0], ok = slot.options.some(o => JSON.stringify(o) === JSON.stringify(v));
       return ok ? {v, s: r[1]} : null;
@@ -357,6 +372,7 @@
   // ---------------------------------------------------------------- the words a person would type to ask for one option
   // The planner reads every one of these back (test_plan.js walks them): it is the list of ways to reach each piece.
   function askFor(slot, v, K) {
+    reg();
     if (SCENE_ASK[slot.path]) return SCENE_ASK[slot.path](v);
     const p = slot.path, last = p.split('.').pop(), ph = phrase(v, p, K), KE = K.KEYS[v];
     if (p === 'nodes.by') return `nodes are ${ph}`;
@@ -389,7 +405,9 @@
     const p = slot.path, last = p.split('.').pop(), ph = phrase(v, p, K), n = typeof v === 'number' ? v : null;
     const because = cue ? (p === 'nodes.by' ? `, because you asked about ${quote(cue.s)}` : `, because you said ${quote(cue.s)}`) : '';
     let s;
-    if (p === 'stage.upto') s = `The stack goes up to ${ph}`;
+    reg();
+    if (SCENE_SAY[p]) s = SCENE_SAY[p](v);
+    else if (p === 'stage.upto') s = `The stack goes up to ${ph}`;
     else if (p === 'tag.by') s = v === 'none' ? 'Rows are not coloured' : `Rows are coloured by ${ph}`;
     else if (p === 'scale.per') s = v === 1 ? 'Every row is its own mark' : `Rows are grouped, ${ph}`;
     else if (p === 'scene.as') s = `Drawn as ${ph}`;
@@ -473,6 +491,7 @@
     return `This view’s pieces are: ${h.slots.map(s => s.label.toLowerCase()).join(', ')}; try ${quote('same but ' + askFor(ex, alt, K))}.`;
   }
   function plan(ask, hybrids, K, ctx) {
+    reg();
     ask = String(ask || '').trim();
     const steps = [], list = hybrids.filter(Boolean);
     if (!ask) return {form: null, recipe: null, steps: [{op: 'note', say: 'Type what you want to see, such as “providers linked by shared patients, paid against links”.'}], why: 'Nothing was asked.'};

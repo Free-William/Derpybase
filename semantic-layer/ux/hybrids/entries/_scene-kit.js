@@ -103,6 +103,66 @@
     return cells.map((c, i) => ({x: x0 + (i % cols) * cw, y: y0 + h - (Math.floor(i / cols) + 1) * ch, w: cw, h: ch, cell: c}));
   };
 
+
+  // ------------------------------------------------------------ the hybrid-layer clips' rows (K.HD = record/hybrid-data.js)
+  S.TALL_ATTRS = ['payer', 'plan', 'age_band', 'heart_failure'];
+  S.usdc = c => '$' + Math.round(c / 100).toLocaleString('en-US');   // the clips' dollars: cents, rounded
+  // the tall rows of the five sample members, and what each member's facts add up to: all of it read from the arrays
+  S.starFacts = function (H) {
+    if (memo.has(H)) return memo.get(H);
+    const mi = Object.fromEntries(H.members.map((k, i) => [k, i]));
+    const members = H.sample.map(k => {
+      const val = {}; H.tall.filter(t => t.k === k).forEach(t => { val[t.a] = t.v; });
+      const ce = H.ce.filter(c => c[0] === mi[k]);
+      return {k, val, months: H.mm.filter(m => m[0] === mi[k]).length, claims: ce.length, paid: ce.reduce((a, c) => a + c[2], 0)};
+    });
+    const sum = f => members.reduce((a, m) => a + m[f], 0);
+    const F = {members, nTall: H.tall.length, months: sum('months'), claims: sum('claims'), paid: sum('paid'), cutoff: H.cutoff, asOf: H.as_of.slice(0, 10), revision: H.revision, payers: H.payers};
+    // a month with no claims at all would not make a row in a month-by-claim join; every pairing is what one table holding both would repeat
+    F.pairs = members.reduce((a, m) => a + m.months * m.claims, 0);
+    memo.set(H, F); return F;
+  };
+  // the key set for an operator, and the star facts it lights, from the member sets and the two fact arrays
+  const lmemo = new WeakMap();
+  S.OPS = {and: 'AND', or: 'OR', a_not_b: 'AND NOT'};
+  S.layerFacts = function (H, op, guard) {
+    const key = op + '|' + guard; if (!lmemo.has(H)) lmemo.set(H, {}); const c = lmemo.get(H);
+    if (c[key]) return c[key];
+    const mi = Object.fromEntries(H.members.map((k, i) => [k, i])), A = new Set(H.A.keys.map(k => mi[k])), B = new Set(H.B.keys.map(k => mi[k]));
+    const inK = m => op === 'and' ? A.has(m) && B.has(m) : op === 'or' ? A.has(m) || B.has(m) : op === 'a_not_b' ? A.has(m) && !B.has(m) : B.has(m) && !A.has(m);
+    const Ks = H.members.map((_, i) => i).filter(inK), ks = new Set(Ks);
+    const keepM = H.mm.filter(m => ks.has(m[0])), keepC = H.ce.filter(x => ks.has(x[0]));
+    const okM = keepM.filter(m => m[2]), okC = keepC.filter(x => x[3]), useM = guard ? okM : keepM, useC = guard ? okC : keepC;
+    const by = {}; Object.keys(H.payers).filter(p => p !== 'RF').forEach(p => { const m = useM.filter(x => x[1] === p), x = useC.filter(y => y[1] === p); by[p] = {mm: m.length, claims: x.length, paid: x.reduce((a, y) => a + y[2], 0)}; });
+    const all = {mm: useM.length, claims: useC.length, paid: useC.reduce((a, y) => a + y[2], 0)};
+    return c[key] = {A, B, keys: Ks, keepM, keepC, nIncM: keepM.length - okM.length, nIncC: keepC.length - okC.length, by, all, mi};
+  };
+
+  // ------------------------------------------------------------ the five-row sample (K.TWO = starters/two-meanings.md)
+  // The two definitions as code, read from rows R1 and R2: Sales counts a last order from its window start to the report date;
+  // Support counts a contract not ended by the report date, and a blank counts only as R2 declares.
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  const iso = (d, m, y) => `${y}-${String(MONTHS.indexOf(m.toLowerCase()) + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  S.twoFacts = function (T) {
+    if (memo.has(T)) return memo.get(T);
+    const row = id => T.store.find(r => r.id === id), R1 = row('R1'), R2 = row('R2'), R3 = row('R3'), R14 = row('R14');
+    const m = R1.value.match(/from (\d+) (\w+) (\d{4})/), report = R3.value;
+    const sales = {id: 'R1', from: iso(m[1], m[2], m[3]), text: R1.value, owner: R1.source};
+    const support = {id: 'R2', blank: /blank contract_end means no recorded contract/.test(R2.value) ? 'none' : 'unknown', text: R2.value, owner: R2.source};
+    const customers = T.customers.map(c => {
+      const key = 'cust:' + c.name.split(/[ &]/)[0].toLowerCase(), mine = T.store.filter(r => r.thing === key);
+      const out = {name: c.name, key, short: c.name.split(/[ &]/)[0], last_order: c.last_order, contract_end: c.contract_end, rows: {}};
+      for (const r of mine) out.rows[r.attr] = r.id;
+      out.sales = c.last_order >= sales.from && c.last_order <= report;
+      out.support = c.contract_end ? c.contract_end >= report : false;   // a blank: no recorded contract (R2), so it does not qualify
+      out.blank = !c.contract_end; return out;
+    });
+    const F = {report, sales, support, customers, store: T.store, decision: R14,
+      total: {sales: customers.filter(c => c.sales).length, support: customers.filter(c => c.support).length},
+      differ: customers.filter(c => c.sales !== c.support).map(c => c.name)};
+    memo.set(T, F); return F;
+  };
+
   // ------------------------------------------------------------ small drawing helpers
   const esc = K => K.esc;
   S.text = (K, x, y, s, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${o.a || 'start'}" style="font-size:${o.px || 12}px;font-weight:${o.w || 600};fill:${o.c || 'var(--ink2)'};stroke:none${o.op != null ? ';opacity:' + o.op : ''}">${K.esc(s)}</text>`;

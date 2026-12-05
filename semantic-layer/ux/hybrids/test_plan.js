@@ -88,6 +88,19 @@ const P = [
   ['Hourglass with the width showing fields, top to bottom, hiding the held rows', 'scene-hourglass', {'width.by': 'fields', 'orient.is': 'vertical', 'gate.show': 'hide'}],
   ['same but only the output half', 'scene-hourglass', {'layers.show': 'out', 'gate.show': 'hide'}, 'scene-hourglass'],
   ['same but the neck with the width showing rows', 'scene-hourglass', {'layers.show': 'neck', 'width.by': 'rows'}, 'scene-hourglass'],
+  // the second round of scene forms (data: 'hybrid', 'two-meanings', 'explain')
+  ['Fold the tall rows into a star with a member dimension and facts', 'scene-star'],
+  ['Tall to star, centred on claims, with payer split out', 'scene-star', {'centre.fact': 'claim_event', 'split.out': 'payer'}],
+  ['same but folded up to the member table', 'scene-star', {'fold.upto': 'wide'}, 'scene-star'],
+  ['same but joined as one big table, centred on member months', 'scene-star', {'shape.as': 'one-big-table', 'centre.fact': 'member_month'}, 'scene-star'],
+  ['The hybrid layer: 65+ and heart failure into the star facts with pmpm by payer', 'scene-hybrid'],
+  ['same but 65+ or heart failure, with no maturity guard', 'scene-hybrid', {'keys.op': 'or', 'guard.is': 'off'}, 'scene-hybrid'],
+  ['same but run up to the semi-join', 'scene-hybrid', {'run.upto': 'semijoin'}, 'scene-hybrid'],
+  ['Two active customer counts that both say 3, as a crosstab with a drill into the rows behind', 'scene-same-total'],
+  ['same but drill into Birch under Sales, customers across', 'scene-same-total', {'drill.cell': 'birch:sales', 'layout.is': 'across'}, 'scene-same-total'],
+  ['same but with Support only, shown up to the drill', 'scene-same-total', {'measures.show': 'support', 'figure.upto': 'drill'}, 'scene-same-total'],
+  ['Pivot one member tall rows into a wide table, one row per claim version', 'scene-reshape', {'grain.is': 'version'}],
+  ['Unpivot the wide table back to tall rows, one row per claim version, every column, as of everything ever recorded', 'scene-reshape', {'direction.is': 'unpivot', 'cols.set': 'all', 'asof.is': 'ever', 'grain.is': 'version'}],
 ];
 const rows2 = [];
 for (const [ask, want, pieces, ctxForm] of P) {
@@ -113,6 +126,11 @@ const R = [
   ['plot paid against paid', S, 'place.y', 'links'],
   ['show the tall table tower as index cards with no colour', 'scene-tower', 'tag.by', 'source'],
   ['the whole hourglass with the width showing rows', 'scene-hourglass', 'layers.show', 'in'],
+  ['same but one big table centred on member months and claims', 'scene-star', 'centre.fact', 'claim_event'],
+  ['tall to star centred on claims, folded up to the tall rows', 'scene-star', 'fold.upto', 'star'],
+  ['the hybrid layer with pmpm for everyone together, run up to the key set', 'scene-hybrid', 'run.upto', 'measure'],
+  ['two counts shown up to the tiles, drill into Dune under Support', 'scene-same-total', 'figure.upto', 'drill'],
+  ['pivot at one row per member with service date and paid total columns', 'scene-reshape', 'grain.is', 'version'],
 ];
 for (const [ask, form, fixPath, fixVal] of R) {
   const h = byId(form); if (!h.slots) { console.log(`  skipped "${ask}": ${form} has no pieces`); continue; }

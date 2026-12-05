@@ -1049,9 +1049,9 @@ function runQuery(){
   const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
   // aggregation other than the governed sum (right-click a piece): average, minimum or maximum per group of rows; never
-  // on a ratio, and never on a measure another ratio on the view divides, so the ratio keeps its own sums
-  const comp = new Set(meas.filter(m => MEAS[m].ratio).flatMap(m => MEAS[m].ratio)), AGG = {}, cnts = {};
-  Object.entries(state.agg || {}).forEach(([id, a]) => { if (meas.includes(id) && !MEAS[id].ratio && !comp.has(id) && ['avg','min','max'].includes(a)) AGG[id] = a; });
+  // on a ratio; a ratio on the view that divides an averaged measure keeps that measure's own sums (rsums)
+  const comp = new Set(meas.filter(m => MEAS[m].ratio).flatMap(m => MEAS[m].ratio)), AGG = {}, cnts = {}, rsums = {};
+  Object.entries(state.agg || {}).forEach(([id, a]) => { if (meas.includes(id) && !MEAS[id].ratio && ['avg','min','max'].includes(a)) AGG[id] = a; });
   Object.entries(AGG).forEach(([id, a]) => steps.push(`Aggregation: ${({avg:'average', min:'minimum', max:'maximum'})[a]} of ${FB[id].name} per group of ${MEAS[id].fact.replace('_',' ')} rows, instead of its sum`));
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
   (state.vfil || []).filter(v => DIM[v.d]).forEach(v => steps.push(`${v.keep ? 'Keep only' : 'Exclude'} ${FB[v.d].name} = ${v.vals.join(', ')} (a value filter on the only shelf)`));
@@ -1075,6 +1075,7 @@ function runQuery(){
         if (!a){ sums[id][k] = (sums[id][k]||0) + v; sums[id].__tot = (sums[id].__tot||0) + v; continue; }
         const c = cnts[id] = cnts[id] || {};
         for (const kk of [k, '__tot']){ c[kk] = (c[kk]||0) + 1; const o = sums[id][kk]; sums[id][kk] = a==='min' ? (o==null ? v : Math.min(o, v)) : a==='max' ? (o==null ? v : Math.max(o, v)) : (o||0) + v; }
+        if (comp.has(id)){ const rs = rsums[id] = rsums[id] || {}; rs[k] = (rs[k]||0) + v; rs.__tot = (rs.__tot||0) + v; } // a ratio on the view keeps its own sums
       }
     }
   }
@@ -1121,7 +1122,7 @@ function runQuery(){
   steps.push(`Return ${merged.size} rows with a receipt`);
   if (popSets) steps.push(`Count distinct members per cell for the small-cell rule (${dims.filter(d => RELEASE[d]).map(d => FB[d].name).join(', ')} is restricted)`);
   const pop = popSets ? Object.fromEntries(Object.entries(popSets).map(([k, s]) => [k, s.size])) : null;
-  const Q = {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps, pop, allDen, denNote};
+  const Q = {dims, meas, base, facts, sums, rsums, rows:[...merged.values()], held, heldBy, steps, pop, allDen, denNote};
   // a suppressed cell's held chains must not be recoverable as the held total minus the visible cells' held counts
   // (and the row counts after filters must not give a suppressed cell's size away when it is the only cell)
   if (popSets && supOf(Q) && supOf(Q).hid){
@@ -1134,10 +1135,12 @@ function runQuery(){
 // all-member denominator's total is every member's member months in scope (Q.allDen.__tot), never a missing sum.
 function totalOf(Q, id){
   const m = MEAS[id]; if (!m.ratio) return (Q.sums[id]||{}).__tot;
-  const [a, b] = m.ratio, A = (Q.sums[a]||{}).__tot, B = m.allDen ? (Q.allDen||{}).__tot : (Q.sums[b]||{}).__tot;
+  const [a, b] = m.ratio, A = RS(Q, a).__tot, B = m.allDen ? (Q.allDen||{}).__tot : RS(Q, b).__tot;
   return B ? m.k * (A || 0) / B : null;
 }
-function ratioAB(Q, id, k){ const m = MEAS[id], [a, b] = m.ratio; return [(Q.sums[a]||{})[k], m.allDen ? (Q.allDen||{})[k] : (Q.sums[b]||{})[k]]; }
+// a ratio's parts are always sums, even when one of them is shown averaged on the same view
+const RS = (Q, a) => (Q.rsums && Q.rsums[a]) || Q.sums[a] || {};
+function ratioAB(Q, id, k){ const m = MEAS[id], [a, b] = m.ratio; return [RS(Q, a)[k], m.allDen ? (Q.allDen||{})[k] : RS(Q, b)[k]]; }
 function val(Q, id, k){
   const m = MEAS[id];
   // a ratio with a denominator and no numerator rows (enrolled members, no claims) is a real 0; with no denominator
@@ -2341,7 +2344,7 @@ function drill(k, m){
   const match = (fact, r) => !kv || Q.dims.every((d,i) => !DIM[d][fact] || DIM[d][fact][1](r) === kv[i]);
   const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return rows; };
   let h = `<div class="wiki drill"><div class="small">The rows behind this number · answers show their working</div><h2>${esc(FB[m].name)}</h2><div class="sub">${kv ? Q.dims.map((d,i)=>`${esc(FB[d].name)} = <b>${esc(d==='payer'?SRC_NAME[kv[i]]:kv[i])}</b>`).join(' · ') : 'Total'} · ${state.cutoff}</div>`;
-  if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [(Q.sums[ra]||{}).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : (Q.sums[rb]||{}).__tot] : ratioAB(Q, m, k);
+  if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [RS(Q, ra).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : RS(Q, rb).__tot] : ratioAB(Q, m, k);
     h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(ra, A ?? 0)} ÷ ${MEAS[m].allDen ? 'all members\' ' : ''}${fmt(rb, B)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`; }
   for (const fact of facts){
     const rows = filt(fact, factRows(fact)).filter(r => match(fact, r));

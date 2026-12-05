@@ -147,7 +147,7 @@ function paintHead(){
   const roles = `<span class="pkroles" title="Measures, dimensions and filters in the project"><span class="role r-measure">${ROLE_CH.measure}</span>${c.roles.measure} <span class="role r-dimension">${ROLE_CH.dimension}</span>${c.roles.dimension} <span class="role r-filter">${ROLE_CH.filter}</span>${c.roles.filter} · ${c.tables} of ${c.tablesOf} tables</span>`;
   if (!P.open){
     h.className = 'pickhead';
-    h.innerHTML = `<div class="pkline"><span class="pktitle" title="Fields in this project, of every field in the semantic layers"><span class="pkl">Project pieces: </span><b id="pkcount">${c.n} of ${c.of}</b>${nL > 1 ? `<span class="pklyr"> · ${nL} layers</span>` : ''}</span>${meter}<button class="pkbtn go" id="pkopen" aria-expanded="false" title="Search the whole semantic layer and tick the pieces this project uses">Choose pieces…</button></div>` +
+    h.innerHTML = `<div class="pkline"><span class="pktitle" title="Fields in this project, of every field in the semantic layers (${c.tables} of ${c.tablesOf} tables)"><span class="pkl">Project pieces: </span><b id="pkcount">${c.n} of ${c.of}</b>${nL > 1 ? `<span class="pklyr"> · ${nL} layers</span>` : ''}<span class="pkl"> · ${c.tables} of ${c.tablesOf} tables</span></span>${meter}<button class="pkbtn go" id="pkopen" aria-expanded="false" title="Search the whole semantic layer and tick the pieces this project uses">Choose pieces…</button></div>` +
       `<div class="pksub">${roles}${P.set === null ? ' · <i>whole layer</i>' : ''}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last)}</div>`;
   } else {
     h.className = 'pickhead open';

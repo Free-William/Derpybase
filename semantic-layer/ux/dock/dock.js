@@ -48,7 +48,7 @@ grip.addEventListener('pointerdown', e => {
 });
 grip.addEventListener('dblclick', () => { setW(W0); toast('Data panel back to its usual width'); });
 grip.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); setW(D.w + (e.key === 'ArrowRight' ? 24 : -24)); }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); setW(D.w + (e.key === 'ArrowRight' ? 24 : -24)); }
   if (e.key === 'Home'){ e.preventDefault(); setW(MINW); } if (e.key === 'End'){ e.preventDefault(); setW(MAXW); }
 });
 
@@ -175,7 +175,10 @@ function fit(){
   if ($('#vizbox').scrollHeight > avail + 2){ FIT.scale *= Math.max(.35, (avail - 8) / $('#vizbox').scrollHeight); FIT.busy = true; try { renderViz.apply(null, FIT.args); } catch (e) {} finally { FIT.busy = false; } }
 }
 const baseViz = renderViz;
-renderViz = function(){ FIT.args = [...arguments]; const r = baseViz.apply(this, arguments); try { paintFull(); paintVbar(); paintSlicers(); paintAgg(); } catch (e) {} return r; };
+// when the view can't draw the chosen chart it falls back to a table: that is part of the change that caused it, so the
+// current undo step takes the fallback in (otherwise one double-click would need two undos)
+renderViz = function(){ FIT.args = [...arguments]; const v0 = state.viz; const r = baseViz.apply(this, arguments);
+  if (state.viz !== v0 && typeof HIST !== 'undefined' && !HIST.restoring && HIST.i === HIST.stack.length - 1 && HIST.i >= 0){ try { HIST.stack[HIST.i] = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]]))); } catch (e) {} } try { paintFull(); paintVbar(); paintSlicers(); paintAgg(); } catch (e) {} return r; };
 // a piece whose aggregation isn't its sum says so on the piece
 function paintAgg(){ document.querySelectorAll('#buildpane .shelves .chip[data-id]').forEach(c => { const a = (state.agg || {})[c.dataset.id]; let t = c.querySelector('.dagg'); if (!a){ if (t) t.outerHTML = ''; return; } if (!t){ t = document.createElement('span'); t.className = 'dagg'; const x = c.querySelector('.x'); x ? x.before(t) : c.append(t); } t.textContent = ({avg: 'AVG', min: 'MIN', max: 'MAX'})[a]; t.title = AGGS.find(g => g[0] === a)[1] + ' instead of the sum'; }); }
 const chartH = h => Math.max(150, Math.round(h * FIT.scale));
@@ -183,6 +186,13 @@ const baseBuild = typeof renderBuild === 'function' ? renderBuild : null;
 if (baseBuild) renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paintVfil(); paintAgg(); if (WB.sheets.length) paintSheets(); } catch (e) {} if (!FIT.busy){ stick(); fit(); } return r; };
 if (window.DViz && DViz.wire){ const bw = DViz.wire; DViz.wire = function(el, res){ if (el){ el.__res = res; if (el.classList && el.classList.contains('vchart')) try { tipLines(res); } catch (e) {} } return bw.apply(this, arguments); }; }
 
+if (typeof snapshot === 'function' && typeof HIST !== 'undefined'){ const baseSnap = snapshot; snapshot = function(){
+  if (HIST.restoring) return baseSnap.apply(this, arguments);
+  // a double-click is one gesture: the click before it and the double-click itself make one undo step (other quick changes stay separate)
+  const now = performance.now(), top = HIST.i === HIST.stack.length - 1, n0 = HIST.stack.length, ev = window.event, tg = ev && ev.target && ev.target.closest ? ev.target.closest('[data-id]') : null;
+  const same = ev && (ev === HIST.eo || (ev.type === 'dblclick' && HIST.ev === 'click' && tg && tg === HIST.tg));
+  if (top && HIST.i > 0 && same && now - (HIST.t || 0) < 600){ const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]]))); if (HIST.stack[HIST.i] !== s2){ HIST.stack[HIST.i] = s2; HIST.t = now; } return; }
+  const r = baseSnap.apply(this, arguments); if (HIST.stack.length !== n0){ HIST.t = now; HIST.ev = ev && ev.type; HIST.eo = ev; HIST.tg = tg; } return r; }; }
 // the padding belongs to Build only: another tab scrolled with it would land things lower than they should be
 if (typeof switchTab === 'function'){ const baseTab = switchTab; switchTab = function(){ const r = baseTab.apply(this, arguments); stick(); return r; }; }
 let rz = 0; addEventListener('resize', () => { stick(); cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (state.tab === 'build') renderBuild(); }); });
@@ -279,7 +289,7 @@ function paintMenu(spec, x, y){
   menu.items = spec.items.filter(i => i !== '-');
   menu.el.setAttribute('aria-label', el.textContent.trim().slice(0, 60) + ' menu');
   menu.el.innerHTML = `<div class="ch" aria-hidden="true">${spec.head}</div>` + (spec.input ? `<label class="dminl">${esc(spec.input.label)}<input class="dmin" type="text" value="${esc(spec.input.value || '')}"></label>` : '') + spec.items.map(i => i === '-' ? '<div class="sep" role="separator"></div>' :
-    `<button type="button" role="${i.tick != null ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-mi="${menu.items.indexOf(i)}"${i.tick != null ? ` aria-checked="${!!i.tick}"` : ''}${i.off ? ' aria-disabled="true"' : ''}${i.why ? ` title="${esc(i.why)}"` : ''}><span class="ic" aria-hidden="true">${i.tick != null ? (i.tick ? '☑' : '☐') : (i.ic || '')}</span>${esc(i.t)}${i.kb ? `<span class="kb">${i.kb}</span>` : i.sub ? '<span class="kb">▸</span>' : ''}</button>`).join('');
+    `<button type="button" role="${i.tick != null ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-mi="${menu.items.indexOf(i)}"${i.tick != null ? ` aria-checked="${!!i.tick}"` : ''}${i.off ? ' aria-disabled="true"' : ''}${i.why ? ` title="${esc(i.why)}"` : ''}><span class="ic" aria-hidden="true" data-ic="${esc(i.tick != null ? (i.tick ? '☑' : '☐') : (i.ic || ''))}"></span>${esc(i.t)}${i.kb ? `<span class="kb">${i.kb}</span>` : i.sub ? '<span class="kb">▸</span>' : ''}</button>`).join('');
   menu.el.hidden = false;
   const r = menu.el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
   menu.el.style.left = Math.max(4, Math.min(x, vw - r.width - 4)) + 'px';
@@ -300,7 +310,7 @@ document.addEventListener('contextmenu', e => {
 menu.el.addEventListener('click', e => {
   const b = e.target.closest('[data-mi]'); if (!b) return;
   const it = menu.items[+b.dataset.mi]; if (!it || it.off){ if (it && it.why) toast(it.why); return; }
-  if (it.tick != null){ it.tick = !it.tick; it.toggle && it.toggle(it.tick); b.setAttribute('aria-checked', String(it.tick)); b.querySelector('.ic').textContent = it.tick ? '☑' : '☐'; return; }
+  if (it.tick != null){ it.tick = !it.tick; it.toggle && it.toggle(it.tick); b.setAttribute('aria-checked', String(it.tick)); b.querySelector('.ic').dataset.ic = it.tick ? '☑' : '☐'; return; }
   if (it.sub){ const sp = it.sub(); menu.stack.push(menu.spec); sp.items = [{ic: '←', t: 'Back', run: () => paintMenu(menu.stack.pop(), menu.x, menu.y), keep: true}, '-', ...sp.items]; return paintMenu(sp, menu.x, menu.y); }
   if (it.keep) return it.run();
   closeMenu(false); it.run();
@@ -475,10 +485,10 @@ function paintVfil(){
 document.addEventListener('click', e => { const x = e.target.closest('#sh-filters .dvx'); if (!x) return; e.stopPropagation(); const c = x.closest('.chip.dvf'); state.vfil.splice(+c.dataset.vf, 1); renderAll(); toast('Filter removed'); }, true);
 // the full-screen button rides on the chart's own bar
 function paintFull(){
-  const vr = $('#vizbox .vctl .vright'); if (!vr || vr.querySelector('[data-dfull]')) return;
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip dfullbtn'; b.dataset.dfull = '1';
+  const vr = $('#vizbox .vctl .vright'); if (!vr) return;
+  const b = vbtn('full', 'dfull', '', '', () => full(!body.classList.contains('dfull'))); b.classList.add('dfullbtn');
   const on = body.classList.contains('dfull'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Leave full screen (Esc)' : 'The chart alone, full screen (Esc comes back)';
-  b.textContent = on ? '⤡ Exit full screen' : '⤢ Full screen'; b.onclick = () => full(!body.classList.contains('dfull'));
+  b.textContent = on ? '⤡ Exit full screen' : '⤢ Full screen';
   vr.appendChild(b);
 }
 const lsel = lchips;
@@ -518,8 +528,6 @@ const AGGS = [['', 'Sum (its definition)'], ['avg', 'Average'], ['min', 'Minimum
 function aggMenu(id){
   const m = MEAS[id], cur = (state.agg || {})[id] || '';
   if (m && m.ratio) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation', off: true, why: 'Averaging a rate row by row gives the wrong answer, so the layer refuses it'}]};
-  const by = state.vals.filter(v => MEAS[v] && MEAS[v].ratio && MEAS[v].ratio.includes(id));
-  if (by.length) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: `${nameOf(by[0])} divides it: it stays a sum while that ratio is on the view`, off: true, why: 'The ratio needs the sum; take the ratio off to average this'}]};
   return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: AGGS.map(([v, t]) => ({ic: cur === v ? '✓' : '', t, off: cur === v, run: () => { state.agg = Object.assign({}, state.agg); if (v) state.agg[id] = v; else delete state.agg[id]; renderAll(); toast(`${nameOf(id)}: ${t}`); }}))};
 }
 // folders: move a field into a new or existing folder (saved in this browser)
@@ -599,10 +607,13 @@ function tipLines(res){
   res.marks.forEach(m => { if (!m || !m.lines) return; if (!m.lines0) m.lines0 = m.lines.slice(); m.lines = m.lines0.filter((l, i) => !(T.hide || []).includes(i)); if (T.note) m.lines.push(T.note); });
 }
 // buttons on the chart's own bar: swap, tooltip, full screen (one click each, as on Tableau's toolbar)
+const VB = {};
+const vbtn = (k, attr, title, text, on) => { let b = VB[k]; if (!b){ b = VB[k] = document.createElement('button'); b.type = 'button'; b.className = 'vchip'; b.dataset[attr] = '1'; b.title = title; b.textContent = text; b.onclick = on; } return b; };
 function paintVbar(){
   const vr = $('#vizbox .vctl .vright'); if (!vr) return;
-  if (state.rows.length >= 2 && !vr.querySelector('[data-dswap]')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip'; b.dataset.dswap = '1'; b.title = 'Swap the first two dimensions (Ctrl+W)'; b.textContent = '⇄ Swap'; b.onclick = swap; vr.prepend(b); }
-  if (!vr.querySelector('[data-dtipbtn]')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip'; b.dataset.dtipbtn = '1'; b.title = 'Choose what the hover card shows'; b.textContent = 'Tooltip…'; b.onclick = () => $('#dtip') ? closeTipPanel() : tipPanel(b); vr.prepend(b); }
+  const tip = vbtn('tip', 'dtipbtn', 'Choose what the hover card shows', 'Tooltip…', () => $('#dtip') ? closeTipPanel() : tipPanel(VB.tip));
+  if (state.rows.length >= 2) vr.prepend(vbtn('swap', 'dswap', 'Swap the first two dimensions (Ctrl+W)', '⇄ Swap', swap)); else if (VB.swap) VB.swap.remove();
+  vr.prepend(tip);
 }
 function swap(){ if (state.rows.length < 2) return toast('Swap needs two dimensions on by'); [state.rows[0], state.rows[1]] = [state.rows[1], state.rows[0]]; renderAll(); toast(`Swapped: ${nameOf(state.rows[0])} first`); }
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'w' || e.key === 'W') && state.tab === 'build' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); swap(); } });

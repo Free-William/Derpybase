@@ -41,7 +41,7 @@ function make(key){
   const add = (name, role, folder, meaning, extra) => {
     const id = 'ex_' + key + '_' + slug(name);
     if (FB[id]) return;
-    const f = Object.assign({id, name, caption: name, role, entity: 'example_' + key, grain: '', additivity: role === 'measure' ? 'designed' : '', period_anchor: '', datatype: '', unit: '',
+    const f = Object.assign({id, name, caption: name, role, entity: `${L.name} (example)`, grain: '', additivity: role === 'measure' ? 'designed' : '', period_anchor: '', datatype: '', unit: '',
       origin: 'example', approval: 'proposed', sensitivity: 'internal', owner: L.owner, source_family: [], status: 'not_built',
       meaning: `Example field (invented, designed, no rows yet) in the ${L.name}: ${meaning}`, formula: '', deprecated_by: null, came_from: 'example workspace',
       hierarchy_parent: null, hierarchy_capable: 0, example: key}, extra || {});

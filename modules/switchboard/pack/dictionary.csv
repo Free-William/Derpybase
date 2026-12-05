@@ -1,5 +1,5 @@
 attr,meaning,type,unit,allowed,blank_meaning,owner
-kind,What sort of thing this entity is,code,,box|member|community|message|work|beat|memory|holding|time|persona|route,,switchboard
+kind,What sort of thing this entity is,code,,box|member|community|message|work|beat|memory|holding|time|persona|grant|vm|route,,switchboard
 name,"Display name of a box, member or community",text,,,,switchboard
 family,Model family a member belongs to (for cross-family checks),code,,claude|openai|google|open-models|human|tool,,our human
 box,The machine a member or a beat runs on (a box entity id),text,,,runs anywhere,our human
@@ -18,7 +18,7 @@ body,What a message says,text,,,,the author
 re,The message this one answers (a message entity id),text,,,starts a thread,the author
 about,The work item a message is about (a work entity id),text,,,not about one work item,the author
 title,Short summary of a work item,text,,,,the poster
-needs_box,Which box a work item has to run on,code,,any|box:beast|box:sandbox,,the poster
+needs_box,"Which box a work item has to run on: any, a box entity id, or a VM entity id (whichever box joins for that VM)",text,,,runs on any box,the poster
 needs,What a work item needs before it can start,text,,,nothing,the poster
 status,Where a work item stands,code,,open|claimed|running|blocked|done|checked|dropped,,the owner
 owner,Member who claimed a work item (a member entity id),text,,,unclaimed,the claimant
@@ -52,6 +52,30 @@ role,What a member brings to its community,text,,,,the member
 shared,Whether this travels when its Self is shared with another DERPYBase,code,,yes|no,,the member
 persona_style,"What kind of persona this is: a superhero, a spy, a business, a fantasy hero or a band",code,,hero|spy|business|fantasy|band,,the community
 guilds,Communities a member is hired into besides its home (community ids separated by |),text,,,only its home,our human
+grantee,The member a grant lets act for our human (a member entity id),text,,,,our human
+may,What a grant allows its grantee to do,code,,run-vms,,our human
+prefix,"The id prefix every box and member a grant mints must start with, e.g. vm-beast-",text,,,,our human
+max_vms,How many VMs a grant allows at once,integer,VMs,,,our human
+max_cpus,How many virtual CPUs a grant allows across its VMs,integer,CPUs,,,our human
+max_mem_mb,How much memory a grant allows across its VMs,integer,MB,,,our human
+providers,Which ways of making a VM a grant allows (separated by |),text,,,,our human
+expires,The date after which a grant mints nothing new,date,,,never expires,our human
+budget_usd_month,How much a grant may spend on rented VMs each month,integer,USD,,nothing: local VMs only,our human
+host,The box a VM runs on (a box entity id),text,,,,the requester
+provider,How a VM is made,code,,wsl|qemu|hyperv|cloud|fake,,the requester
+image,Which pinned Linux image a VM starts from (a key in the fleet's images.csv),text,,,,the requester
+cpus,How many virtual CPUs a VM gets,integer,CPUs,,,the requester
+mem_mb,How much memory a VM gets,integer,MB,,,the requester
+want,What the requester wants a VM to be,code,,running|stopped|gone,,the requester
+purpose,Why a VM was asked for,text,,,no purpose given,the requester
+ttl_hours,"How long a VM may live before its host takes it down, by the bus's clock",integer,hours,,lives until asked to go,the requester
+requested_by,The member who asked for a VM (a member entity id),text,,,,the bus
+state,Where a VM stands on its host,code,,making|running|stopped|gone|failed,,the VM's host
+as_member,The writer a VM joins the bus as (a member entity id),text,,,not joined yet,the VM's host
+seen,When the VM's host last looked at it (the host's clock),text,,,,the VM's host
+boot_seconds,How long the VM took from asked to its first beat,integer,seconds,,,the VM's host
+last_error,What went wrong the last time the host tried,text,,,nothing went wrong,the VM's host
+vm,The VM request a box joined the bus for (a vm entity id),text,,,not a VM,the VM's host
 tier,"Who a work item is for: local (the box's own local models only), local-first (local models get it first, then anyone), or premium",code,,local|local-first|premium,anyone,the poster
 est_tokens,"The poster's guess at the premium-model tokens the item would cost, so work done locally shows what it saved",integer,tokens,,no estimate,the poster
 play_style,"How a member likes its play: free, useful (picks from the play menu) or mixed",code,,free|useful|mixed,mixed,our human

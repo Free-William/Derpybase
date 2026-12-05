@@ -9,7 +9,7 @@ body[data-feel-look]{background:var(--f-bg)}
 [data-feel-look] .tile,.tile[data-feel-look]{border-radius:var(--f-r);border-left-width:var(--f-bw);border-right-width:var(--f-bw);border-bottom-width:var(--f-bw);box-shadow:var(--f-shadow)}
 [data-feel-look] :is(button,select,input,textarea,.chip,.uchip,.dsl-chip,.dsl-badge,.vcard,.vchip,.fl-mode,.rchip,.note,.seg,.kbd,.feel-th),[data-feel-look].feel-menu{border-radius:var(--f-rs)}
 [data-feel-look] :is(.dsl-bar,.fl-canvas,.fl-board,.fl-note,.fl-ltile,.dsl-pop,.rpop,.snappop,.layerlegend,.fl-rows,.fl-strip),[data-feel-look].feel-menu{border-radius:var(--f-r);border-width:var(--f-bw)}
-[data-feel-look] :is(h1,h2,h3,h4,h5,.logo,#tabs button,.dsl-lab,.fl-head,th){font-family:var(--f-hfont);text-transform:var(--f-case)}
+[data-feel-look] :is(h1,h2,h3,h4,h5,.logo,#tabs button,#tabs a,.dsl-lab,.fl-head,th){font-family:var(--f-hfont);text-transform:var(--f-case)}
 [data-feel-look] :is(h2,h5,.logo,#tabs button.on){text-shadow:var(--f-glow)}
 body[data-feel-look] header{background:var(--f-hbg);color:var(--f-hink);border-bottom-color:var(--f-line)}
 body[data-feel-look] header .logo small,body[data-feel-look] header label{color:var(--f-hmut)!important}
@@ -50,3 +50,22 @@ body[data-feel-look=arcade]{background-image:linear-gradient(rgba(255,63,164,.10
 [data-feel-look] .dsl-badge.cf,[data-feel-look] .dsl-chip.on,[data-feel-look] .dsl-badge.src{background:var(--f-accent-soft);color:var(--f-ink);border-color:var(--f-accent)}
 [data-feel-dark]{--held:#ff9a8f;--held-soft:#4a1f1b;--prop:#f0b860;--ok:#6fdca6;--BBs:#12324a;--HWs:#0f3a2e;--ECs:#3d2c08;--RFs:#3f1f30}
 [data-feel-light]{--held:#b4372b;--held-soft:#fbe9e7;--prop:#8a5a00;--ok:#1d7a4f;--BBs:#e3eff8;--HWs:#e0f4ee;--ECs:#fbf0db;--RFs:#f8e9f1}
+
+/* what the second sheet can't reach: a gradient behind a chosen button, and the paper-coloured outline that keeps chart labels readable over marks */
+[data-feel-look] .fl-mode.on{background:var(--f-panel)}
+[data-feel-look] :is(.fl-svg .fl-lab,.dv-ref,.dv-lbl){stroke:var(--f-panel);fill:var(--f-ink)}
+[data-feel-look] :is(.fl-svg .fl-node,.fl-svg .fl-dot,.dv-badge circle){stroke:var(--f-panel)}
+
+/* the three organic looks carry their shape in the tiles as well as the page: a cap and gills, a leaf and its midrib, a cut with its marbling.
+   Every texture is see-through, so the text keeps the contrast of the panel colour under it. */
+[data-feel-look=mycelium] .tile,.tile[data-feel-look=mycelium]{border-top-width:7px;background-image:repeating-linear-gradient(90deg,rgba(122,62,157,.13) 0 2px,transparent 2px 9px),radial-gradient(circle at 92% 86%,rgba(122,62,157,.10) 0 22px,transparent 23px),radial-gradient(circle at 80% 94%,rgba(150,110,60,.12) 0 12px,transparent 13px),radial-gradient(circle at 96% 70%,rgba(150,110,60,.10) 0 8px,transparent 9px);background-size:100% 12px,auto,auto,auto;background-repeat:no-repeat}
+[data-feel-look=mycelium] :is(.dsl-bar,.fl-canvas,.fl-board){border-style:dotted;border-width:2px}
+[data-feel-look=greenhouse] .tile,.tile[data-feel-look=greenhouse]{border-left-width:5px;background-image:linear-gradient(118deg,transparent calc(50% - 1px),rgba(20,96,47,.10) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),repeating-linear-gradient(28deg,rgba(20,96,47,.045) 0 1.5px,transparent 1.5px 26px)}
+[data-feel-look=greenhouse] :is(.dsl-bar,.fl-canvas,.fl-board){border-left-width:5px}
+[data-feel-look=meat] .tile,.tile[data-feel-look=meat]{border-width:3px;background-image:radial-gradient(ellipse 46% 9% at 22% 12%,rgba(255,255,255,.75),transparent 72%),radial-gradient(ellipse 58% 7% at 70% 55%,rgba(255,255,255,.6),transparent 72%),radial-gradient(ellipse 36% 6% at 35% 92%,rgba(255,255,255,.7),transparent 72%),radial-gradient(ellipse 20% 30% at 98% 20%,rgba(255,255,255,.5),transparent 72%)}
+[data-feel-look=meat] :is(.dsl-bar,.fl-canvas,.fl-board){border-width:3px}
+/* flow bands on the dark looks: the band colours were mixed for white paper, so they are lifted to stay visible */
+[data-feel-dark] .fl-svg path.fl-link{filter:brightness(1.9) saturate(1.2)}
+[data-feel-look=contrast] .fl-svg path.fl-link{filter:brightness(2.6) saturate(1.4)}
+
+[data-feel-look] .chip.skit-nofit{opacity:.76}

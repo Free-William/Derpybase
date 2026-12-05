@@ -13,13 +13,18 @@ body.feel{--feel-out:cubic-bezier(.2,.8,.2,1);--feel-spring:cubic-bezier(.34,1.5
 .feel-btn[aria-pressed=true]{background:#3b3698;border-color:#6e66e8;color:#fff}
 .feel-btn:disabled{opacity:.6;cursor:default}
 .feel-btn:focus-visible,.feel-menu :focus-visible,[data-feeltile]:focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
-@media (max-width:1100px){.feel-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:1400px){.feel-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .feel-menu{position:fixed;z-index:9003;width:470px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);overflow:auto;background:var(--panel,#fff);color:var(--ink,#1c1c21);border:1px solid var(--line,#e4e2dc);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:10px 12px 12px;font-size:12.5px}
 .feel-menu[hidden]{display:none}
 .feel-menu h4{margin:10px 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2,#45454d)}
 .feel-menu h4:first-child{margin-top:2px}
 .feel-menu h4 small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted,#6b6b74);margin-left:4px}
 .feel-ths{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+@media (max-width:520px){.feel-ths{grid-template-columns:1fr}.feel-trs{grid-template-columns:1fr!important}.feel-menu:not(.tile){left:8px;right:8px!important;width:auto}}
+.feel-more{margin-top:8px}.feel-more summary{cursor:pointer;font-weight:600;padding:4px 0}.feel-more summary small{font-weight:400;color:var(--muted,#6b6b74);margin-left:4px}
+.tile .tb [data-feeltile]{min-width:24px;min-height:24px}
+body.feel-calm .tile{transition:none}
+@media (prefers-reduced-motion: reduce){body.feel .tile{transition:none}}
 .feel-kind{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--muted,#6b6b74);margin-top:2px}
 .feel-th{display:flex;gap:6px;align-items:flex-start;border:1px solid var(--line,#e4e2dc);border-radius:8px;padding:5px 7px;cursor:pointer}
 .feel-th.on{border-color:var(--accent,#4b3fd1);box-shadow:inset 0 0 0 1px var(--accent,#4b3fd1)}
@@ -86,6 +91,8 @@ body.feel-no-tab_slide .feel-pill{transition:none}
 @media (prefers-reduced-motion: reduce){.feel-stream,#feelbar i,.dsl-pop.on,.feel-menu{animation:none!important}.feel-pill{transition:none}}
 /* the header's one-row layout needs about 2,330 px with these controls in it (2,070 without); below that the tabs take their own row, as they already did below 1,700 px */
 @media (min-width:1701px) and (max-width:2360px){header{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}header nav{order:9;flex-basis:100%;margin-left:-8px;overflow-x:auto}}
+/* labels inside treemap and icicle blocks are white on whatever colour the block has; a dark outline keeps them readable on the pale ones */
+body.feel :is(.dv-tml,.dv-tmv){paint-order:stroke;stroke:rgba(20,20,30,.62);stroke-width:2.4px;stroke-linejoin:round}
 .feel-gone{display:none!important}
 /*FEELLOOKS*/
 /* contrast floor for the default look: small grey text reaches 4.5:1 on the page background too */

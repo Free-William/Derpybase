@@ -64,7 +64,7 @@ class Rows(unittest.TestCase):
         cues = {r["cue"] for r in rows("cues")}
         for p, got in by.items():
             self.assertIn("*", got, p)
-            self.assertLessEqual(got - {"*"}, cues, p)
+            self.assertLessEqual(got - {"*", "level"}, cues, p)  # "level" trims a whole pack
 
     def test_each_look_has_every_variable_and_readable_pairs(self):
         by = {}

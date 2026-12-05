@@ -20,7 +20,7 @@ const M = [
   ['a stream runs against its band', "const m = P.map((p, i) => [(p[0] + Q[i][0]) / 2, (p[1] + Q[i][1]) / 2]),", "const m = P.map((p, i) => [(p[0] + Q[i][0]) / 2, (p[1] + Q[i][1]) / 2]).reverse(),"],
   ['a tile’s own theme leaks to the dashboard', "const host = el => el && el.closest ? el.closest('[data-feel]') : null;", "const host = el => document.querySelector('[data-feel]');"],
   ['a menu choice is not remembered', "FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx();", "FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; clearFx();"],
-  ['the Quiet theme makes sound', "return VOICES[v] ? {v, m: r} : null; }", "return VOICES[v] ? {v, m: r} : {v: name, m: r}; }"],
+  ['the Quiet theme makes sound', "{g: r.g * lv})} : null; }", "{g: r.g * lv})} : {v: name, m: {k: 1, g: 1, d: 1, wave: ''}}; }"],
   ['the soundtrack drops delayed cues', "const e = {t: (lastAt - FEEL.t0) / 1000 + at, name,", "if (at) return true; const e = {t: (lastAt - FEEL.t0) / 1000 + at, name,"],
   ['captions need the sound on', "if (!late) caption(name); else", "if (!late){ if (FEEL.sound) caption(name); } else"],
   ['"Hear this chart" leaves sound switched on', "FEEL.hearing = false; FEEL.sound = was; return marks.length;", "FEEL.hearing = false; return marks.length;"],

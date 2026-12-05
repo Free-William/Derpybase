@@ -170,17 +170,17 @@
    {
     "field": "fct_inpatient.covered_charges",
     "from": "Covered charges",
-    "to": "Covered charges (Inpatient discharges)"
+    "to": "Covered charges (column)"
    },
    {
     "field": "fct_inpatient.total_payments",
     "from": "Total payments",
-    "to": "Total payments (Inpatient discharges)"
+    "to": "Total payments (column)"
    },
    {
     "field": "fct_inpatient.medicare_payments",
     "from": "Medicare payments",
-    "to": "Medicare payments (Inpatient discharges)"
+    "to": "Medicare payments (column)"
    }
   ]
  }

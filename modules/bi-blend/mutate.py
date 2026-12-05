@@ -44,14 +44,23 @@ M = [
  ("blend.py", '                if "_shared" not in m:\n                    continue', '                if False:\n                    continue'),
  ("blend.py", '                os.remove(os.path.join(out, name))', '                pass'),
  # what CMS's real files turned up (real_cms/)
- ("blend.py", '        if cap.lower() in taken:', '        if False:'),
- ("blend.py", '    for rank, it, f in sorted(fields, key=lambda x: x[0]):', '    for rank, it, f in fields[::-1]:'),
+ ("blend.py", '        if rank and cap.lower() in taken:', '        if False:'),
+ ("blend.py", '    for rank, it, f, kind in sorted(fields, key=lambda x: x[0]):', '    for rank, it, f, kind in fields[::-1]:'),
+ ("blend.py", '    fields = [(0 if not f.get("caption") else rank, it, f, kind) for rank, it, f, kind in fields]', '    fields = [x for x in fields if x[2].get("caption")]'),
+ ("blend.py", '                m["formula"] = m["formula"].replace("[%s]" % was, "[%s]" % cap)', '                pass'),
+ ("blend.py", 'first = "%s (column)" % was if kind == "c" and taken[was.lower()] == it["name"] else', 'first = "%s (column)" % was if False else'),
+ ("blend.py", 'and is_fact and not NOT_AMOUNT.search(c["name"]):', 'and is_fact:'),
+ ("blend.py", '    if who in RESERVED_ORIGINS or not who.strip():', '    if False:'),
+ ("blend.py", '        if not {"subject", "attr", "value"} <= set(rd.fieldnames or ()):', '        if False:'),
+ ("blend.py", '        if kind not in TYPED_SUBJECT or not re.fullmatch(TYPED_SUBJECT[kind], rest):', '        if kind not in TYPED_SUBJECT:'),
+ ("blend.py", '        if a not in TYPED_ATTRS[kind] and not (a.startswith("derpy.") and kind in ("column", "measure")):', '        if a.startswith("_"):'),
+ ("blend.py", '        elif a == "position" and _position(v) == float("inf"):', '        elif False:'),
+ ("blend.py", '        elif a in TYPED_VALUES and v not in TYPED_VALUES[a]:', '        elif False:'),
  ("blend.py", '    words = [SPELL.get(w.lower(), w) for w in n.replace("_", " ").split()]', '    words = n.replace("_", " ").split()'),
  ("blend.py", 'words = [w.upper() if re.fullmatch(', 'words = [w.lower() if re.fullmatch('),
  ("blend.py", 'hours|minutes|payment|payments|discharges|admissions|visits)', 'hours|minutes)'),
  ("blend.py", '    if bad:\n        raise ValueError("nothing added:', '    if False:\n        raise ValueError("nothing added:'),
  ("blend.py", "                v = json.loads(v)\n            except ValueError:\n                bad.append(", "                v = json.loads(v)\n            except KeyError:\n                bad.append("),
- ("blend.py", ' or a.startswith("_"):\n            bad.append(', ':\n            bad.append('),
 ]
 caught = 0
 for f, old, new in M:

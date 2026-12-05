@@ -446,7 +446,9 @@
         const x0 = X(g.x0), x1 = X(g.x1), y0 = Y(g.y0 ?? 14), y1 = Y(g.y1 ?? H0 - 14);
         cx.fillStyle = g.tint; roundRect(cx, x0, y0, x1 - x0, y1 - y0, 14 * S.scale); cx.fill();
         cx.fillStyle = g.ink || '#76767f'; cx.font = `700 ${Math.max(7.5, 10.5 * S.scale)}px Inter,system-ui,sans-serif`; cx.textAlign = 'left';
-        cx.fillText((S.scale < 0.62 && g.short ? g.short : g.label).toUpperCase(), x0 + 8 * S.scale, y0 + 17 * S.scale);
+        // the band's name fits its band: the short name when the long one would run past the edge
+        const room = x1 - x0 - 16 * S.scale, long = g.label.toUpperCase();
+        cx.fillText(g.short && (S.scale < 0.62 || cx.measureText(long).width > room) ? g.short.toUpperCase() : long, x0 + 8 * S.scale, y0 + 17 * S.scale);
       });
       // night on a calendar clock: a faint veil over the whole map
       const nv = CC.night ? CC.night(t) : 0;

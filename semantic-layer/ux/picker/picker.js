@@ -9,7 +9,7 @@
 //    examples use (the opening board, the palette presets and the starter dashboard), read from the page, not listed here.
 //  - Every action answers: the row pulses, a line says what happened, and an optional sound plays with its caption
 //    (the snap sound's remembered mute; studio-feel's FEEL.play when that layer is on the page).
-//  - Keyboard: / searches, arrows move, Space ticks, Enter ticks the first match, Escape closes.
+//  - Keyboard: / searches, arrows move, Space ticks, Enter ticks the first match, Escape clears a search, then closes.
 //  - Replays and the AI build show the pieces found and ticked here first (PICKER.rehearse) before they snap in.
 // It runs after app.html's script, snap, dash and flow, and uses their globals (state, FIELDS, FB, CTX, ENT, PRESETS,
 // lensPaths, renderTree, renderAll, ROLE_CH, esc, $, $$, toast, SNAP).
@@ -158,7 +158,7 @@ function paintHead(){
         `<span class="pkgap"></span><span class="pkseg" role="group" aria-label="Group by"><button class="pkbtn${lens === 'folders' ? ' on' : ''}" data-pklens="folders" aria-pressed="${lens === 'folders'}">Folders</button><button class="pkbtn${lens === 'tables' ? ' on' : ''}" data-pklens="tables" aria-pressed="${lens === 'tables'}">Tables</button></span>` +
         `<button class="pkbtn pksnd" data-pksound aria-pressed="${snd}" aria-label="Picker sound" title="Sound for each tick, with a caption (remembered)">${snd ? '\u{1F50A}' : '\u{1F507}'}</button></div>` +
       `<div class="pkbar pkfilt" role="group" aria-label="Show">${[['all', 'Everything'], ['measure', ROLE_CH.measure + ' Measures'], ['dimension', ROLE_CH.dimension + ' Dimensions'], ['filter', ROLE_CH.filter + ' Filters']].map(([k, l]) => `<button class="pkbtn${P.role === k ? ' on' : ''}" data-pkrole="${k}" aria-pressed="${P.role === k}">${l}</button>`).join('')}<label class="pkonly"><input type="checkbox" data-pkonly${P.only ? ' checked' : ''}> Ticked only</label></div>` +
-      `<div class="pksub">${roles}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last || 'Search above, tick what this project needs. / searches, Space ticks, Esc is done.')}</div>`;
+      `<div class="pksub">${roles}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last || 'Search above, tick what this project needs. / searches, Space ticks, Esc clears, then is done.')}</div>`;
   }
   h.appendChild(CAP); // the caption survives a repaint
 }
@@ -206,7 +206,8 @@ function renderPicker(){
   }
   P.groups = [...G.keys()].map(g => (full.get(g) || []).map(f => f.id));
   tb.className = 'treebody picking';
-  tb.innerHTML = html.join('') || `<div class="hint pkempty">No field in the layer matches “${esc(q)}”${P.role !== 'all' || P.only ? ' with these filters' : ''}.</div>`;
+  const narrowed = P.role !== 'all' || P.only;
+  tb.innerHTML = html.join('') || `<div class="hint pkempty">${q ? `No field in the layer matches “${esc(q)}”${narrowed ? ' with these filters' : ''}. Try a meaning, like “cost” or “held”.` : 'No field shows with these filters.'}<span class="pkempty-acts">${q ? '<button type="button" class="chipbtn" data-pkclearq>Clear the search</button>' : ''}${narrowed ? '<button type="button" class="chipbtn" data-pkwhole>Show the whole layer</button>' : ''}</span></div>`;
   $$('#tree input[data-pkgroup]').forEach(i => { const g = P.groups[+i.dataset.pkgroup], on = g.filter(shows).length; i.indeterminate = on > 0 && on < g.length; });
 }
 // update ticks and counts in place, so focus stays on the row being ticked
@@ -235,7 +236,7 @@ renderTree = function(){
 const Q = $('#q'), PH0 = Q.placeholder;
 function open(quiet){
   if (P.open) return; P.open = true; document.body.classList.add('picking');
-  Q.placeholder = `Search all ${FIELDS.length} fields: names, meanings, caveats…`;
+  Q.placeholder = `Search all ${FIELDS.length} fields…`;
   Q.setAttribute('aria-controls', 'tree');
   renderPicker(); $('#tree').scrollTop = 0;
   if (!quiet){ tell(`Choosing pieces from the whole layer. ${headline()}.`); cue('open'); }
@@ -268,7 +269,14 @@ $('#tree').addEventListener('change', e => {
   if (i.dataset.pk) return void toggle(i.dataset.pk, i.checked);
   if (i.dataset.pkgroup != null){ const g = P.groups[+i.dataset.pkgroup] || [], name = i.closest('.pkgrp').dataset.g; setMany(g, i.checked, name); pulse(i.closest('.pkgrp'), 'pk-pulse'); }
 });
-$('#tree').addEventListener('click', e => { const m = e.target.closest('[data-pkfind]'); if (m){ open(); Q.focus(); } });
+$('#tree').addEventListener('click', e => {
+  const m = e.target.closest('[data-pkfind]'); if (m){ open(); Q.focus(); return; }
+  if (!P.open) return;
+  if (e.target.closest('[data-pkclearq]')){ clearQ(); return; }
+  if (e.target.closest('[data-pkwhole]')){ P.role = 'all'; P.only = false; renderPicker(); paintHead(); Q.focus(); tell('Showing the whole layer.'); }
+});
+// clearing the search keeps the picker open: Esc backs out one step at a time, like a game menu
+function clearQ(){ state.q = ''; Q.value = ''; renderPicker(); Q.focus(); tell('Search cleared. Esc again is done.'); }
 const boxes = () => $$('#tree .pkrow input, #tree .pkgh input').filter(x => x.offsetParent);
 $('#tree').addEventListener('keydown', e => {
   if (!P.open || !e.target.matches('input[type=checkbox]')) return;
@@ -285,7 +293,7 @@ document.addEventListener('keydown', e => {
   if (!P.open) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !(document.activeElement.type === 'checkbox');
   if (e.key === '/' && !typing){ e.preventDefault(); e.stopImmediatePropagation(); Q.focus(); Q.select(); tell('Search the whole layer.'); return; }
-  if (e.key === 'Escape' && !$('#cmdk.on')){ e.preventDefault(); close(); $('#pkopen') && $('#pkopen').focus(); }
+  if (e.key === 'Escape' && !$('#cmdk.on')){ e.preventDefault(); if (state.q.trim()) return void clearQ(); close(); $('#pkopen') && $('#pkopen').focus(); }
 }, true);
 const qInput = () => { if (P.open){ const n = $$('#tree .pkrow').length; tell(state.q.trim() ? `${plural(n, 'match')} in the layer for “${state.q.trim()}”.` : 'The whole layer.'); } };
 Q.addEventListener('input', qInput);

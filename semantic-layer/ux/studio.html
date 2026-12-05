@@ -205,8 +205,9 @@ td.na{color:#c3c3ca;text-align:center!important}
 .mapwrap{padding:14px 16px 40px}
 .maptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
-/* the model map never shrinks its boxes past readable: below 1000 px it keeps its size and scrolls sideways inside the tab */
-svg.graph{min-width:1000px}
+/* the model map never shrinks its boxes past readable: below 920 px it keeps its size and scrolls sideways inside the tab
+   (920 fits the tab at a 1280 px window, so a laptop sees the whole map with no sideways scroll) */
+svg.graph{min-width:920px}
 #mapbody{overflow-x:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
@@ -455,6 +456,10 @@ body.drawer .main{grid-template-columns:310px 1fr 390px}
 /* The field-page drawer shares space like a game's side panel: it never makes the page beside it unreadable.
    Wide tabs hide the folder column, so the page keeps every pixel the drawer does not take (it used to land in the 310 px folder slot). */
 body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}
+/* the field-page switcher shows only where the field list is hidden (wide tabs) */
+.wikipick{display:none;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:0 36px 10px 0}
+body.wide .wikipick{display:flex}
+.wikipick select{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 /* the header button shows at a glance whether the drawer is open */
 body.drawer #drawerbtn{background:#3a3a4c;box-shadow:inset 0 -2px 0 var(--accent)}
 .main>.center{min-width:0}
@@ -1572,7 +1577,7 @@ rect.lx-ghost{fill:none}
 .lp-val{font-size:11px;font-weight:500;fill:var(--lx-ink2)}
 .lp-bv{font-size:11px;font-weight:600;fill:var(--lx-ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
 .lp-call{font-size:12px;font-weight:700;fill:#b3261e;paint-order:stroke;stroke:#fff;stroke-width:3.5px}.lp-call tspan{font-weight:500;font-size:11px;fill:var(--lx-ink2)}
-.lp-stage{overflow-x:auto}.lp-stage .lp-svg{min-width:900px}
+.lp-stage{overflow-x:auto}.lp-stage .lp-svg{min-width:960px}
 .lp-bal{font-size:10.5px;font-weight:600;fill:#0b7f7b}.lp-bal.bad{fill:#c0392b}
 .lp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 2px;font-size:12px;color:var(--lx-ink2)}
 .lp-legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
@@ -1636,7 +1641,8 @@ body.picking .treehead #q{border-color:var(--accent);box-shadow:0 0 0 3px var(--
 .pkrow.pk-shake{animation:pkshake .4s ease-in-out}
 @keyframes pkpulse{0%{background:#dcd8ff}100%{background:transparent}}
 @keyframes pkshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.pkempty{padding:14px 12px}
+.pkempty{padding:14px 12px;line-height:1.6}
+.pkempty-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .pkmore{display:block;width:calc(100% - 24px);margin:8px 12px;border:1px dashed var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 10px;font-size:12px;text-align:left}
 body.pk-rehearse .pickhead{box-shadow:inset 0 -2px 0 var(--accent)}
 @media (prefers-reduced-motion: reduce){
@@ -2154,6 +2160,8 @@ body.feel :is(.dv-tml,.dv-tmv){paint-order:stroke;stroke:rgba(20,20,30,.62);stro
 :where([data-feel-look]) .drill td,:where([data-feel-look]) .drill th{border-bottom:1px solid var(--line2)}
 :where([data-feel-look]) .drill tr.h td{background:repeating-linear-gradient(135deg,#fff 0 6px,#fdf1ef 6px 9px);color:var(--held)}
 :where([data-feel-look]) .toast{background:var(--f-hbg);color:var(--f-hink)}
+:where([data-feel-look]) .wikipick{color:var(--ink2)}
+:where([data-feel-look]) .wikipick select{border:1px solid var(--line);background:var(--f-panel);color:var(--ink)}
 body:where([data-feel-look]).drawer #drawerbtn{background:var(--f-hbg2,var(--f-hbg))}
 @media (min-width:821px) and (max-width:1259px){body:where([data-feel-look]).drawer .right{background:var(--panel)}}
 :where([data-feel-look]) .drawerx{border:1px solid var(--line);background:var(--f-panel)}
@@ -6503,7 +6511,10 @@ function renderWiki(){
   const ent = ENT[f.entity] || {};
   const lin = RELS.filter(r => r.to===f.entity && ['derivation','intake','identity'].includes(r.kind));
   const status = f.status!=='built' ? `<span class="pill rj">${({deprecated:'retired', not_built:'designed, not built', exploration:'exploration only'})[f.status]}</span>` : '';
-  $('#wiki').innerHTML = `<div class="wiki">
+  // wide tabs hide the field list, so the page carries its own way to another field: every project piece, by role
+  const pickable = FIELDS.filter(g => g.id === f.id || !window.PICKER || PICKER.inSet(g.id));
+  const wpick = `<label class="wikipick">Field page for <select id="wikipick" aria-label="Show the field page for">${['measure','dimension','attribute','filter'].map(r => { const g = pickable.filter(x => x.role === r); return g.length ? `<optgroup label="${({measure:'Measures',dimension:'Dimensions',attribute:'Attributes',filter:'Filters'})[r]}">${g.map(x => `<option value="${x.id}"${x.id===f.id?' selected':''}>${esc(x.caption || x.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>`;
+  $('#wiki').innerHTML = `<div class="wiki">${wpick}
     <div class="small">Field page · generated from the dictionary, never typed</div>
     ${f.description ? `<div class="ctx demo" style="margin-top:6px">${esc(f.description)}<span class="cf">Advanced description · display override, proposed</span></div>` : ''}
     <h2><span class="role r-${f.role}">${ROLE_CH[f.role]}</span>${esc(f.name)}</h2>
@@ -6564,13 +6575,17 @@ function usedEntities(){ const s = new Set(); [...state.rows, ...state.vals, ...
 // a box's second line (grain · form) is cut to the 150 px box with an ellipsis; the whole line is in the box's tooltip
 function fitGrain(E){ const t = E.grain + (E.form ? ' · ' + E.form.replace('_',' ') : ''); return t.length > 25 ? t.slice(0,24).trimEnd() + '…' : t; }
 function renderGraph(){
-  const W = 1120, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
+  const W = 1100, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
   let s = `<svg class="graph${used?' dim':''}" viewBox="0 0 ${W} ${H}" id="gsvg"><defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#f2f2f2"/></pattern></defs>`;
   // lanes
   // lanes: each payer's name sits at the foot of its lane, below its boxes, so no box covers it
   [['BB',30,150],['HW',185,132],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+h-9}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
   s += `<text x="470" y="20" font-size="11" fill="#999" text-anchor="middle">STORE (through the gate)</text><text x="930" y="20" font-size="11" fill="#999" text-anchor="middle">CONFORMED DIMENSIONS</text>`;
   const relMax = Math.max(1, ...RELS.map(r => relStats(r)?.rows || 0)), placed = Object.values(GPOS).map(([x,y]) => [x, y, 75, 20]);
+  // every line, sampled, so a join's small chart lands where the fewest other lines cross it
+  const curve = r => { const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return null; const x1 = a[0]+75, x2 = b[0]-75, [sx, ex] = x1 < x2 ? [x1, x2] : [a[0]-75, b[0]+75];
+    return t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, a[1] + (b[1]-a[1])*(3*t*t*u + t*t*t)]; }; };
+  const samples = RELS.map(r => { const c = curve(r); return c ? Array.from({length: 41}, (_, i) => c(i/40)) : []; });
   RELS.forEach(r => {
     const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return;
     const hi = !used || (used.has(r.from) && used.has(r.to));
@@ -6584,7 +6599,9 @@ function renderGraph(){
     if (st){ // put the glyph on its own line, at the first spot along it that is clear of boxes and of other glyphs
       const at = t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, y1 + (y2-y1)*(3*t*t*u + t*t*t)]; };
       const clear = ([x,y]) => !placed.some(([px,py,pw,ph]) => Math.abs(px-x) < pw+31 && Math.abs(py-y) < ph+11);
-      const [gx, gy] = [.5,.4,.6,.3,.7,.22,.78,.15,.85].map(at).find(clear) || at(.5), bm = Math.max(...st.bins);
+      const ri = RELS.indexOf(r), crossings = ([x,y]) => samples.reduce((n, pts, j) => n + (j === ri ? 0 : pts.filter(([qx,qy]) => Math.abs(qx-x) < 33 && Math.abs(qy-y) < 12).length), 0);
+      const spots = [.5,.4,.6,.3,.7,.22,.78,.15,.85,.35,.65,.45,.55].map(at).filter(clear);
+      const [gx, gy] = spots.length ? spots.reduce((b, p) => crossings(p) < crossings(b) ? p : b) : at(.5), bm = Math.max(...st.bins);
       placed.push([gx, gy, 29, 9]);
       s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}${st.keys>=10?'\nBars: how many keys fan out to few rows (left) or many (right).':''}`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.keys<10 ? '' : st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="${st.keys<10?8:33}" y="12.5">${st.keys<10?'~'+st.med+'/key':'~'+st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
     if (r.cardinality==='1:N'){ const d = ex > sx ? -1 : 1; s += `<path d="M${ex+d*10},${y2-5} L${ex},${y2} L${ex+d*10},${y2+5}" stroke="${col}" fill="none" stroke-width="1.3"/><path d="M${sx-d*7},${y1-5} L${sx-d*7},${y1+5}" stroke="${col}" stroke-width="1.5"/>`; }
@@ -7193,6 +7210,7 @@ function init(){
   document.addEventListener('input', e => { if (!e.target.matches('[data-s3depth]')) return; const el = e.target.closest('.s3d'); el.dataset.depth = e.target.value; if (el.closest('#vizbox')) state.s3depth = +e.target.value; s3dLayout(el); });
   // drawer
   $('#drawerbtn').onclick = () => openDrawer(!state.drawer);
+  $('#wiki').addEventListener('change', e => { if (e.target.id === 'wikipick'){ state.sel = e.target.value; renderWiki(); const n = $('#wikipick'); n && n.focus(); } });
   $('#drawerx').onclick = () => openDrawer(false);
   // tooltips
   tree.addEventListener('mouseover', e => { const o = e.target.closest('.obj'); if (!o || o.dataset.id===TIP.id && $('#tip').classList.contains('on')) return; clearTimeout(TIP.t); TIP.t = setTimeout(() => showTip(o), state.tab==='dash' ? 1200 : 280); });
@@ -7235,6 +7253,10 @@ function init(){
   $('#pin').onclick = () => pin();
   $('#askbtn').onclick = () => runAgent($('#askq').value);
   $('#askq').addEventListener('keydown', e => { if (e.key==='Enter') runAgent($('#askq').value); });
+  // the ask box keeps its hint whole: the longest wording that fits the box's width (the drawer or a narrow window shrinks it)
+  { const q = $('#askq'), H = [q.placeholder, 'Ask for a dashboard, e.g. "cost for Medicare Advantage"', 'Ask the AI for a dashboard…', 'Ask the AI…'], cv = document.createElement('canvas').getContext('2d');
+    const fit = () => { const w = q.clientWidth - 24; if (w <= 0) return; const cs = getComputedStyle(q); cv.font = `${cs.fontSize} ${cs.fontFamily}`; q.placeholder = H.find(h => cv.measureText(h).width <= w) || H[H.length - 1]; };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(q); fit(); }
   $('#dashfocus').addEventListener('click', e => { if (e.target.closest('[data-cfclear]')){ state.dashFocus = null; renderDash(); } });
   $('#tiles').addEventListener('click', e => { const rp = e.target.closest('[data-treplay]');
     if (rp){ const t = state.dash[+rp.dataset.treplay]; runAgent('replay', {title:'Replay: ' + t.title, steps:t.steps}); return; }
@@ -11416,6 +11438,27 @@ function stageSVG(M, P, cues, o){
       lab.push(`<text class="lp-lab" x="${x.toFixed(1)}" y="${(g.ly != null ? g.ly : g.y + Math.max(8, g.h / 2) - 1).toFixed(1)}">${esc(n.label)}<tspan class="lp-val" x="${x.toFixed(1)}" dy="14">${esc(fm(n.in))}</tspan></text>`);
     }
   }
+  // labels must not sit on another band or a box (a value may sit on its own band, haloed): every band run and box is a
+  // rectangle to keep clear of, and a label that lands on one tries nearby spots (the other side of a drop, a step
+  // along its run) before it gives up
+  const keep = [], box = (x, y, anc, t, fs) => { const w = t.length * (fs || 11) * .56, x0 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x; return [x0 - 2, y - (fs || 11) * .8, x0 + w + 2, y + 3]; };
+  const hit = (r, s) => Math.max(0, Math.min(r[2], s[2]) - Math.max(r[0], s[0])) * Math.max(0, Math.min(r[3], s[3]) - Math.max(r[1], s[1]));
+  const clash = (r, skip) => keep.reduce((a, k) => a + (k.own === skip ? 0 : hit(r, k.r)), 0);
+  if (mark === 'band'){
+    for (const b of P.bands) for (let i = 1; i < b.pts.length; i++){ const [ax, ay] = b.pts[i - 1], [bx, by] = b.pts[i], h = b.sw / 2 + 1;
+      keep.push({own: b.key, r: [Math.min(ax, bx) - h, Math.min(ay, by) - h, Math.max(ax, bx) + h, Math.max(ay, by) + h]}); }
+    for (const n of M.nodes){ const g = P.G[n.id]; if (!g.bar) continue;
+      keep.push({own: n.id, r: g.hub ? [g.x - 6, g.y, g.x + g.len + 6, g.y + P.hubT] : [g.x, g.y - 6, g.x + P.bw, g.y + g.h + 6]}); }
+  }
+  const place = (x, y, anc, t, own, flip) => {
+    const tries = [[0, 0, anc]];
+    for (const d of [8, 16, 24, 32, 44]) tries.push([0, -d, anc], [0, d, anc]);
+    if (flip) for (const d of [0, -12, 12, -24, 24]) tries.push([flip.dx, d, flip.anc]);
+    for (const d of [30, 60]) tries.push([-d, 0, anc], [d, 0, anc]);
+    let best = null;
+    for (const [dx, dy, a] of tries){ const r = box(x + dx, y + dy, a, t), c = clash(r, own); if (!best || c < best.c) best = {x: x + dx, y: y + dy, a, r, c}; if (!c) break; }
+    keep.push({own: 'label', r: best.r}); return best;
+  };
   // the band values: inside a wide band on the line; beside the last run of a lane or a drop into the hub
   for (const b of mark === 'band' ? P.bands : []){
     const tb = M.node(b.b), sb = M.node(b.a);
@@ -11427,13 +11470,22 @@ function stageSVG(M, P, cues, o){
     else if (b.lane){ const p = b.pts[0], q = b.pts[1]; x = Math.max(p[0] + 60, q[0] - 70); y = p[1] - b.sw / 2 - 3; }
     else if (n === 2){ x = sb.kind === 'source' ? b.pts[0][0] * .35 + b.pts[1][0] * .65 : (b.pts[0][0] + b.pts[1][0]) / 2; y = b.pts[0][1] + (inside ? 4 : -(b.sw / 2) - 4); }
     else { const p = b.pts[n - 2], q = b.pts[n - 1]; x = (p[0] + q[0]) / 2; y = q[1] + (inside ? 4 : -(b.sw / 2) - 4); }
+    if (!(inside && !b.lane && tb.kind !== 'hub')){ const pl = place(x, y, anc, t, b.key, tb.kind === 'hub' ? {dx: b.sw + 8, anc: 'start'} : null); x = pl.x; y = pl.y; anc = pl.a; }
     lab.push(`<text class="lp-bv" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" data-key="${esc(b.key)}">${esc(t)}</text>`);
   }
   // what the loop is, said on the chart: inside the widest loop with loops, a banner without
   if (mark === 'band'){
     const big = P.bands.filter(b => b.back).sort((a, b) => b.w - a.w)[0];
-    if (M.loops && big){ const xl = big.pts[3][0], xr = big.pts[1][0], yy = (P.yMain + P.G[M.nodes.find(n => n.kind === 'hub').id].y) / 2 + 34;
-      lab.push(`<text class="lp-call" x="${((xl + xr) / 2 - 40).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle">↺ Loop<tspan x="${((xl + xr) / 2 - 40).toFixed(1)}" dy="15">recovered heat goes back</tspan><tspan x="${((xl + xr) / 2 - 40).toFixed(1)}" dy="14">to drying and gasification</tspan></text>`); }
+    if (M.loops && big){ const xl = big.pts[3][0], xr = big.pts[1][0], y0 = (P.yMain + P.G[M.nodes.find(n => n.kind === 'hub').id].y) / 2 + 34;
+      // the note sits inside the widest loop, clear of the bands and the values: three lines, about 150 px wide
+      let cx = (xl + xr) / 2 - 40, yy, best = null;
+      // when the loop is too tight for it, it moves out to the left of the lanes, still level with the loop
+      const minX = Math.min(...P.bands.filter(b => b.back).flatMap(b => b.pts.map(q => q[0]))), spots = [];
+      for (const dx of [0, -20, -40, 20, -60]) for (const dy of [0, 12, -12, 24]) spots.push([cx + dx, y0 + dy]);
+      if (minX - 170 > 0) for (const dy of [0, 24, 48]) spots.push([minX - 92, y0 + dy]);
+      for (const [sx, sy] of spots){ const r = [sx - 76, sy - 12, sx + 76, sy + 32], c = clash(r); if (!best || c < best.c) best = {c, x: sx, y: sy}; if (!c) break; }
+      cx = best.x; yy = best.y;
+      lab.push(`<text class="lp-call" x="${cx.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle">↺ Loop<tspan x="${cx.toFixed(1)}" dy="15">recovered heat goes back</tspan><tspan x="${cx.toFixed(1)}" dy="14">to drying and gasification</tspan></text>`); }
     if (!M.loops) lab.push(`<text class="lp-call" x="16" y="${(P.top - 44).toFixed(1)}" text-anchor="start">No loops: the steam network is drawn twice</text>`);
   }
   out.push(`<g class="lp-labels">${lab.join('')}</g>`);
@@ -11458,7 +11510,7 @@ function view(el, data, o){
   const C = {data, loops: o.loops !== false, mark: o.mark || 'band', cues: Object.assign({flow: true, balance: true}, o.cues || {}), focus: null};
   function render(grow){
     const doc = el.ownerDocument, act = doc && doc.activeElement, had = act && el.contains(act) && act.dataset && act.dataset.node;
-    const W = Math.max(720, Math.round(o.width || el.clientWidth || 1000)), H = o.height || Math.round(Math.min(520, Math.max(420, W * .46)));
+    const W = Math.max(960, Math.round(o.width || el.clientWidth || 1000)), H = o.height || Math.round(Math.min(520, Math.max(420, W * .46)));
     const M = model(data, {loops: C.loops}), P = layout(M, W, H), st = story(M);
     C.M = M; C.P = P; C.story = st;
     mountMarkup(el, `<div class="lp-wrap" aria-label="Energy flows through a wood-to-gas plant. Tab to a step to read its balance."><div class="lx-top"><div class="lx-title"><b>Wood to gas</b> <span>energy through one plant, per MJ of wood</span></div><p class="lx-say">${esc(st.text)}</p></div>` +
@@ -17400,7 +17452,7 @@ else if (state.tab === 'flows') mountLayers();
 //    examples use (the opening board, the palette presets and the starter dashboard), read from the page, not listed here.
 //  - Every action answers: the row pulses, a line says what happened, and an optional sound plays with its caption
 //    (the snap sound's remembered mute; studio-feel's FEEL.play when that layer is on the page).
-//  - Keyboard: / searches, arrows move, Space ticks, Enter ticks the first match, Escape closes.
+//  - Keyboard: / searches, arrows move, Space ticks, Enter ticks the first match, Escape clears a search, then closes.
 //  - Replays and the AI build show the pieces found and ticked here first (PICKER.rehearse) before they snap in.
 // It runs after app.html's script, snap, dash and flow, and uses their globals (state, FIELDS, FB, CTX, ENT, PRESETS,
 // lensPaths, renderTree, renderAll, ROLE_CH, esc, $, $$, toast, SNAP).
@@ -17549,7 +17601,7 @@ function paintHead(){
         `<span class="pkgap"></span><span class="pkseg" role="group" aria-label="Group by"><button class="pkbtn${lens === 'folders' ? ' on' : ''}" data-pklens="folders" aria-pressed="${lens === 'folders'}">Folders</button><button class="pkbtn${lens === 'tables' ? ' on' : ''}" data-pklens="tables" aria-pressed="${lens === 'tables'}">Tables</button></span>` +
         `<button class="pkbtn pksnd" data-pksound aria-pressed="${snd}" aria-label="Picker sound" title="Sound for each tick, with a caption (remembered)">${snd ? '\u{1F50A}' : '\u{1F507}'}</button></div>` +
       `<div class="pkbar pkfilt" role="group" aria-label="Show">${[['all', 'Everything'], ['measure', ROLE_CH.measure + ' Measures'], ['dimension', ROLE_CH.dimension + ' Dimensions'], ['filter', ROLE_CH.filter + ' Filters']].map(([k, l]) => `<button class="pkbtn${P.role === k ? ' on' : ''}" data-pkrole="${k}" aria-pressed="${P.role === k}">${l}</button>`).join('')}<label class="pkonly"><input type="checkbox" data-pkonly${P.only ? ' checked' : ''}> Ticked only</label></div>` +
-      `<div class="pksub">${roles}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last || 'Search above, tick what this project needs. / searches, Space ticks, Esc is done.')}</div>`;
+      `<div class="pksub">${roles}</div><div class="pkmsg${P.kind ? ' ' + P.kind : ''}" id="pkmsg" aria-hidden="true">${esc(P.last || 'Search above, tick what this project needs. / searches, Space ticks, Esc clears, then is done.')}</div>`;
   }
   h.appendChild(CAP); // the caption survives a repaint
 }
@@ -17597,7 +17649,8 @@ function renderPicker(){
   }
   P.groups = [...G.keys()].map(g => (full.get(g) || []).map(f => f.id));
   tb.className = 'treebody picking';
-  tb.innerHTML = html.join('') || `<div class="hint pkempty">No field in the layer matches “${esc(q)}”${P.role !== 'all' || P.only ? ' with these filters' : ''}.</div>`;
+  const narrowed = P.role !== 'all' || P.only;
+  tb.innerHTML = html.join('') || `<div class="hint pkempty">${q ? `No field in the layer matches “${esc(q)}”${narrowed ? ' with these filters' : ''}. Try a meaning, like “cost” or “held”.` : 'No field shows with these filters.'}<span class="pkempty-acts">${q ? '<button type="button" class="chipbtn" data-pkclearq>Clear the search</button>' : ''}${narrowed ? '<button type="button" class="chipbtn" data-pkwhole>Show the whole layer</button>' : ''}</span></div>`;
   $$('#tree input[data-pkgroup]').forEach(i => { const g = P.groups[+i.dataset.pkgroup], on = g.filter(shows).length; i.indeterminate = on > 0 && on < g.length; });
 }
 // update ticks and counts in place, so focus stays on the row being ticked
@@ -17626,7 +17679,7 @@ renderTree = function(){
 const Q = $('#q'), PH0 = Q.placeholder;
 function open(quiet){
   if (P.open) return; P.open = true; document.body.classList.add('picking');
-  Q.placeholder = `Search all ${FIELDS.length} fields: names, meanings, caveats…`;
+  Q.placeholder = `Search all ${FIELDS.length} fields…`;
   Q.setAttribute('aria-controls', 'tree');
   renderPicker(); $('#tree').scrollTop = 0;
   if (!quiet){ tell(`Choosing pieces from the whole layer. ${headline()}.`); cue('open'); }
@@ -17659,7 +17712,14 @@ $('#tree').addEventListener('change', e => {
   if (i.dataset.pk) return void toggle(i.dataset.pk, i.checked);
   if (i.dataset.pkgroup != null){ const g = P.groups[+i.dataset.pkgroup] || [], name = i.closest('.pkgrp').dataset.g; setMany(g, i.checked, name); pulse(i.closest('.pkgrp'), 'pk-pulse'); }
 });
-$('#tree').addEventListener('click', e => { const m = e.target.closest('[data-pkfind]'); if (m){ open(); Q.focus(); } });
+$('#tree').addEventListener('click', e => {
+  const m = e.target.closest('[data-pkfind]'); if (m){ open(); Q.focus(); return; }
+  if (!P.open) return;
+  if (e.target.closest('[data-pkclearq]')){ clearQ(); return; }
+  if (e.target.closest('[data-pkwhole]')){ P.role = 'all'; P.only = false; renderPicker(); paintHead(); Q.focus(); tell('Showing the whole layer.'); }
+});
+// clearing the search keeps the picker open: Esc backs out one step at a time, like a game menu
+function clearQ(){ state.q = ''; Q.value = ''; renderPicker(); Q.focus(); tell('Search cleared. Esc again is done.'); }
 const boxes = () => $$('#tree .pkrow input, #tree .pkgh input').filter(x => x.offsetParent);
 $('#tree').addEventListener('keydown', e => {
   if (!P.open || !e.target.matches('input[type=checkbox]')) return;
@@ -17676,7 +17736,7 @@ document.addEventListener('keydown', e => {
   if (!P.open) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !(document.activeElement.type === 'checkbox');
   if (e.key === '/' && !typing){ e.preventDefault(); e.stopImmediatePropagation(); Q.focus(); Q.select(); tell('Search the whole layer.'); return; }
-  if (e.key === 'Escape' && !$('#cmdk.on')){ e.preventDefault(); close(); $('#pkopen') && $('#pkopen').focus(); }
+  if (e.key === 'Escape' && !$('#cmdk.on')){ e.preventDefault(); if (state.q.trim()) return void clearQ(); close(); $('#pkopen') && $('#pkopen').focus(); }
 }, true);
 const qInput = () => { if (P.open){ const n = $$('#tree .pkrow').length; tell(state.q.trim() ? `${plural(n, 'match')} in the layer for “${state.q.trim()}”.` : 'The whole layer.'); } };
 Q.addEventListener('input', qInput);
@@ -23635,7 +23695,9 @@ btn();
         const x0 = X(g.x0), x1 = X(g.x1), y0 = Y(g.y0 ?? 14), y1 = Y(g.y1 ?? H0 - 14);
         cx.fillStyle = g.tint; roundRect(cx, x0, y0, x1 - x0, y1 - y0, 14 * S.scale); cx.fill();
         cx.fillStyle = g.ink || '#76767f'; cx.font = `700 ${Math.max(7.5, 10.5 * S.scale)}px Inter,system-ui,sans-serif`; cx.textAlign = 'left';
-        cx.fillText((S.scale < 0.62 && g.short ? g.short : g.label).toUpperCase(), x0 + 8 * S.scale, y0 + 17 * S.scale);
+        // the band's name fits its band: the short name when the long one would run past the edge
+        const room = x1 - x0 - 16 * S.scale, long = g.label.toUpperCase();
+        cx.fillText(g.short && (S.scale < 0.62 || cx.measureText(long).width > room) ? g.short.toUpperCase() : long, x0 + 8 * S.scale, y0 + 17 * S.scale);
       });
       // night on a calendar clock: a faint veil over the whole map
       const nv = CC.night ? CC.night(t) : 0;
@@ -24321,7 +24383,7 @@ btn();
       width: 1000, height: 560, loopSeconds: 54, holdEnd: 0.13, transit: 0.013, returnColor: RET,
       narrow: PORTRAIT, layouts: [LANE_LAYOUT], wall: data.items.length && data.items[0].start != null ? { ...WALL, beats: weekBeats(data.items) } : null,
       // the lead-in week's patients are background on the calendar clock only
-      inMode: (it, m) => m === 'wall' || !it.lead, search, searchHint: 'Find: patient, code, condition, payer, clinician',
+      inMode: (it, m) => m === 'wall' || !it.lead, search, searchHint: 'Find a patient, code, payer…',
       finale, finaleAt: 0.9997,
       clock: {
         // log time to day 10 (90% of the loop), then days 10 to 30 run straight through in the last tenth

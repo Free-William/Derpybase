@@ -58,9 +58,11 @@ rect.lx-ghost{fill:none}
 .fl-layers h2{margin:0 0 2px;font-size:18px}
 .fl-layers .fl-lmain{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
 .fl-layers .fl-lnote{min-height:20px;font-size:12.5px;color:var(--ink2,#4a4860);margin:4px 0}
-@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:1fr}.fl-layers .fl-lmain>div:last-child{order:-1}}
+@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div{min-width:0}.fl-layers .fl-lmain>div:last-child{order:-1}}
 /* stacked too when the Flows tab itself is narrow (a field page open beside it) */
 @container (max-width:900px){.fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div:last-child{order:-1}}
+/* phones (400 px pass): text wraps to the screen; only the drawing scrolls sideways, at a size its labels can be read */
+@media (max-width:640px){.lx-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.lx-stage>.lx-svg{min-width:640px}.lx-stage::before,.lp-stage::before{content:'⇆ swipe the chart';position:sticky;left:6px;display:inline-block;margin:6px 0 0 6px;padding:2px 8px;border-radius:999px;background:rgba(14,159,154,.12);color:#0b6f6b;font-size:11px;font-weight:600;z-index:2}.fl-layers h3,.fl-layers .lx-head{overflow-wrap:anywhere}}
 .draft.real{background:#0e9f9a !important;color:#fff !important}
 /* loops (loops.js): an energy-flow Sankey whose recovered heat runs back under the line */
 .lp-wrap{--lx-ink:var(--ink,#1d1b2e);--lx-ink2:var(--ink2,#4a4860);--lx-muted:var(--muted,#6f6c85);--lx-line:var(--line,#e3e1ee);--lx-accent:var(--accent,#4b3fd1);position:relative;color:var(--lx-ink);font-size:13px}

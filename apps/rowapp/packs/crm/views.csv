@@ -1,9 +1,11 @@
 id,label,kind,entity_kind,group_by,columns,filter,sort,extra
 pipeline,Pipeline,board,opportunity,stage,title|amount|owner|days_in_stage|stale,,,
-opps,Opportunities,table,opportunity,,title|account|stage|amount|weighted|owner|close_date|days_in_stage|touches|stale,,-amount,
+opps,Opportunities,table,opportunity,,title|account|industry|product|stage|amount|weighted|owner|competitor|close_date|days_in_stage|touches|stale,,-amount,
 forecast,Weighted forecast by stage,bars,opportunity,stage,,open != '',,measure=weighted
 byrep,Open pipeline by rep,bars,opportunity,owner,,open != '',,measure=amount
 trend,Open pipeline over time,trend,opportunity,,,open != '',,measure=amount
-accounts,Accounts,table,account,,name|industry|region|owner|contacts|pipeline|won|lost,,-pipeline,
+accounts,Accounts,table,account,,name|industry|tier|region|employees|owner|contacts|pipeline|won|lost,,-pipeline,
 contacts,Contacts,table,contact,,name|account|email|phone|consent|owner,,name,
 activities,Activities,table,activity,,when|activity_type|opportunity|note|owner,,-when,
+byindustry,Open pipeline by industry,bars,opportunity,industry,,open != '',,measure=amount
+bysource,Won by lead source,bars,opportunity,lead_source,,stage == 'Closed Won',,measure=amount

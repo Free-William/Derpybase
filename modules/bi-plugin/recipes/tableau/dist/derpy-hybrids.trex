@@ -8,11 +8,12 @@
     <default-locale>en_US</default-locale>
     <name resource-id="name"/>
     <description>DERPYBase network and chart hybrids, drawn from claim-level rows</description>
-    <author name="Team DERPY" website="https://github.com/Free-William/Derpybase"/>
+    <author name="Team DERPY" email="noreply@derpybase.com" website="https://github.com/Free-William/Derpybase"/>
     <min-api-version>1.12</min-api-version>
     <source-location>
       <url>http://localhost:8765/hybrids.html</url>
     </source-location>
+    <icon>iVBORw0KGgoAAAANSUhEUgAAAEYAAABGCAYAAABxLuKEAAABHklEQVR42u3byw3CMAyA4cRiHhgB7jAu3GEEuhDci/JqCMT272tbJH+1E6soIRBES8QtD52Pz5emJG+PQxwGow2jF0k8obTkEr2AtFaPeEUp5SheUUq5SiDqKsZTteRyjhZQrvd98trltGxajNW3Ug6l5nrXHON6jfG4tuTWGiqGVgIGGGCAmSd2miZTUxUzajKllYABBhhggGGO+WvMMPeIJpRfzj20EjDAAAMMMMrnGI3fV4ZXjNbvK7QSMMAAAwwwwAADDDAEMMAAAwwwwAADDDCeYLYcwbUWXcdySv8CrK/Pdn9tmDjINbxiPLfTOncp3eARhV2pdbv2VDWpXKX1AQ8oH7tSKqztVjUvXb71Q5ZQqitGewUx1RPj4w1RHGvQfYs3gwAAAABJRU5ErkJggg==</icon>
     <encoding id="member">
       <display-name resource-id="member">Member</display-name>
       <role-spec><role-type>discrete-dimension</role-type></role-spec>

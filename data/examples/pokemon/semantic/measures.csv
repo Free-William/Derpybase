@@ -1,0 +1,6 @@
+id,name,expression,meaning
+M1,total,hp + attack + defense + special_attack + special_defense + speed,base stat total
+M2,"percentile(stat, peers)",share of peers with a lower value + half the ties,where one value sits among a comparison group
+M3,"defence(t1, t2, attacker)","factor(attacker, t1) x factor(attacker, t2 or 1)",damage multiplier a Pokémon takes from one attacking type
+M4,"shape_twin(a, b)","Pearson correlation of the six stats, each divided by the default-form mean for that stat","how alike two stat shapes are, regardless of total"
+M5,stage_gain(a -> b),"total(b) - total(a), and the stat with the biggest rise",what an evolution step adds

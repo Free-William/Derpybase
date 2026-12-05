@@ -73,10 +73,10 @@ HYBRIDS.push({
       </div>
       <div data-bw="read" aria-live="polite"></div>
       <div style="display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;line-height:1.35;color:var(--muted)">
-        <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="var(--accent)"/></svg> largest group</span>
-        <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="var(--ink2)"/></svg> other group</span>
-        <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.5"/></svg> alone</span>
-        <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="var(--line)"/></svg> not in the window</span>
+        <span><i aria-hidden="true" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);vertical-align:middle"></i> largest group</span>
+        <span><i aria-hidden="true" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink2);vertical-align:middle"></i> other group</span>
+        <span><i aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--panel);box-sizing:border-box;border:1.5px solid var(--muted);vertical-align:middle"></i> alone</span>
+        <span><i aria-hidden="true" style="display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--line);margin:0 3px;vertical-align:middle"></i> not in the window</span>
         <span>Line: shared ${K.esc(KV.many)} (thicker is more). Dot: paid in the window (same scale in every window). Bars: paid by month, held chains excluded (tallest ${K.esc(K.usd(Math.max(1, ...monthPaid)))}); drag across them to set the window.</span>
       </div>
     </div><div class="bw-stage" style="position:relative;flex:1 1 auto;min-height:0"></div>`);
@@ -130,6 +130,8 @@ HYBRIDS.push({
       const P = K.force(full.nodes, full.links, box, null, rad, 260); K.dodge(P, rad, box, null, 60);
       lay = {W, H, BH, bx0, pos: new Map(full.nodes.map((n, i) => [n.key, P[i]]))};
       paint();
+      // the first paint fills the label and readout above the stage, which can change its height: lay out again at once, so one render settles
+      const H2 = s.clientHeight; if (H2 && Math.abs(H2 - H) > 1 && !draw.again) { draw.again = true; try { draw(s, W, H2); } finally { draw.again = false; } }
     };
     svg = K.stage(stageEl, draw);
     // K.stage redraws on width changes; this one catches height-only changes (the card's legend wrapping), and it lives as long as the card

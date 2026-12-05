@@ -1,0 +1,5 @@
+key,provider,os,url,sha256,note
+ubuntu-24.04,qemu,Ubuntu 24.04 LTS (minimal cloud image),https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261203/ubuntu-24.04-minimal-cloudimg-amd64.img,104057a8e744fa36b713544e6b8e73dc7af2ecbfd4fc24914b518b708906041d,Canonical's dated release; booted in a cloud container under QEMU on 2026-12-04
+ubuntu-24.04-arm64,qemu,Ubuntu 24.04 LTS (minimal cloud image for arm64),https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261203/ubuntu-24.04-minimal-cloudimg-arm64.img,2918d259f1cf0139b452a6c77d780bda5bffd32368f9065931273947737910f7,for Apple silicon Macs and arm64 Linux (Derpy in a box); not booted yet
+ubuntu-24.04,wsl,Ubuntu 24.04 LTS (WSL root filesystem),https://cloud-images.ubuntu.com/wsl/releases/24.04/20240423/ubuntu-noble-wsl-amd64-wsl.rootfs.tar.gz,8251e27ffff381a4af5f41dcb94d867de3e0d9774a9241908ab34555d99315ea,Canonical's dated WSL release; imported with wsl --import
+local,fake,The box's own Python (tests and demos only),,,no VM at all: the agent runs as a child process through the same pipe a WSL VM uses

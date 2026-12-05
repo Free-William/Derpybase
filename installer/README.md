@@ -22,6 +22,10 @@ It asks two questions (both have sensible defaults, so pressing Return all the w
 
 ![Derpy Home: tiles for every piece, a drop zone for your own files, demos, badges](../docs/images/installer-derpy-home.png)
 
+## Rather keep it in a sandbox?
+
+Derpy can live inside a Linux VM of its own, so everything it installs (and anything you try alongside it) stays in there: [Derpy in a box](../modules/fleet/README.md#derpy-in-a-box-anyones-whole-derpybase-in-a-vm-of-its-own). One script per computer; Home still opens in your browser.
+
 ## What Derpy Home does
 
 | | |

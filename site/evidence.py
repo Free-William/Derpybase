@@ -54,7 +54,7 @@ SUITES = [
     ("mutations", UX, ["node", "picker/mutations.js"]),
     ("tests", os.path.join(ROOT, "kernel"), [sys.executable, "-m", "unittest", "test_derpybase_mini", "test_semantic_layer",
                                              "test_bi_roundtrip", "test_bi_flex"]),
-    ("tests", UX, [sys.executable, "-m", "unittest", "test_pipeline_bridge", "test_architecture_bridge", "test_tall_table_bridge"]),
+    ("tests", UX, [sys.executable, "-m", "unittest", "test_pipeline_bridge", "test_architecture_bridge", "test_tall_table_bridge", "test_studio_feel"]),
 ]
 
 # Facts that are runs by other agents on other machines, not suites here. Each names where it is recorded.

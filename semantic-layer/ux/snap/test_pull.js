@@ -21,7 +21,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({viewport: {width: 1440, height: 1000}});
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file://' + path.resolve(PAGE)); await p.waitForFunction(() => window.PULL && window.DViz);
+  await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.PULL && window.DViz);
   await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
   const setB = o => p.evaluate(o => { PULL.clearPull(); Object.assign(state, {rows: [], vals: [], filters: [], viz: 'table', links: [], keyset: [], dash: []}, o); renderAll(); PULL.clearPull(); }, o);
 

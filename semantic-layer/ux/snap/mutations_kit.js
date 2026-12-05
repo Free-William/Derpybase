@@ -45,7 +45,8 @@ const M = [
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kitmut-'));
 const ex = fs.readFileSync(EX, 'utf8'), pl = fs.readFileSync(PL, 'utf8');
-let caught = 0; const survived = [], broken = [];
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally(), broken = [];
 for (const [name, where, find, repl] of M){
   let e = ex, p = pl, hit = 0;
   if ((where === 'ex' || where === 'both') && e.includes(find)){ e = e.split(find).join(repl); hit++; }
@@ -54,8 +55,7 @@ for (const [name, where, find, repl] of M){
   const fe = path.join(tmp, 'explain.html'), fp = path.join(tmp, 'pipeline.html');
   fs.writeFileSync(fe, e); fs.writeFileSync(fp, p);
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_kit.js'), fe, fp], {encoding: 'utf8', timeout: 240000});
-  if (r.status !== 0){ caught++; console.log('caught  ', name, '·', (r.stdout.match(/FAIL [^\n{]+/) || ['(error)'])[0].slice(0, 110)); }
-  else { survived.push(name); console.log('SURVIVED', name); }
+  const v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, '·', why(r));
 }
-console.log(`${caught}/${M.length} mutations caught`);
-process.exit(survived.length || broken.length ? 1 : 0);
+console.log(T.line('mutations', M.length));
+process.exit(T.ok(M.length) && !broken.length ? 0 : 1);

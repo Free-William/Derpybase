@@ -90,10 +90,12 @@ async function dragTo(p, from, to){
   await setS('reshape', {grain: ['g_claim'], asof: ['a_' + (await p.evaluate(() => D.reshape.learned[0].slice(0, 10)))], cols: ['c_svc_from', 'c_paid_total']});
   const early = await p.evaluate(() => [...document.querySelectorAll('#o-reshape table.wide tr')].length - 1);
   check('as of the first learned date, only the claim known then has a row', early === 1, early);
+  const wcols = await p.evaluate(() => { const tr = document.querySelectorAll('#o-reshape table.wide tr')[1]; return tr ? tr.querySelectorAll('td.cell').length : -1; });
+  check('the wide table fills one cell per chosen field in each row (two chosen, two drawn)', wcols === 2, wcols);
   const believed = await p.evaluate(() => {
     const R = D.reshape, d = R.learned[0], known = R.versions.filter(v => R.rows.some(r => r.entity === v && r.learned_at <= d));
     const top = known.find(v => !R.replaces.some(([from, to]) => to === v && known.includes(from)));   // not replaced by anything known then
-    return [document.querySelector('#o-reshape table.wide td.cell.num').textContent, '$' + Number(R.rows.find(r => r.attr === 'paid_total' && r.entity === top).value).toFixed(2), known.length];
+    return [(document.querySelector('#o-reshape table.wide td.cell.num') || {}).textContent, '$' + Number(R.rows.find(r => r.attr === 'paid_total' && r.entity === top).value).toFixed(2), known.length];
   });
   check('as of then, the claim shows the version believed then (the last re-send known by that date)', believed[0] === believed[1] && believed[2] > 1, believed);
   await p.evaluate(() => { window.matchMedia = () => ({matches: false}); });

@@ -25,7 +25,7 @@ SHOW = {
     "installer": ("Derpy Home", "Install, open, drop a file, load it through the gate"),
     "dossier": ("Dossier", "Your working life as sourced rows, a resume per posting"),
     "switchboard": ("Switchboard", "The team's talk, work and memory as rows; any folder carries the bus"),
-    "rowapp-packs": ("Six row apps", "Work tracking, CRM, catalog, finance close, service desk, prior auth"),
+    "rowapp-packs": ("Six row apps", "Work tracking, CRM, catalog, finance close, service desk, equipment loans"),
     "campaign": ("Campaign Studio", "The viewer on a tabletop world"),
     "starters": ("Starters", "Doorways people hand to their AI"),
     "project": ("The team's own store", "Status, briefs and the coordination ledger, drawn from rows"),

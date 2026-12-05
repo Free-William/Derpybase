@@ -1,0 +1,86 @@
+attr,from,to,requires,message,mode
+status,(new),Identified,kind == 'risk',a new risk starts as Identified,
+status,(new),Draft,kind == 'control' or kind == 'policy',a new control or policy starts as Draft,
+status,(new),Planned,kind == 'test',a new test starts as Planned,
+status,(new),Open,kind == 'issue',a new issue starts Open,
+status,Identified,Assessed,kind == 'risk',,
+status,Identified,Assessed,owner != '',assign a risk owner first,guard
+status,Identified,Assessed,inherent > 0,rate inherent likelihood and impact first,guard
+status,Assessed,Treatment planned,,,
+status,Assessed,Treatment planned,treatment != '',choose a treatment first,guard
+status,Treatment planned,Monitored,,,
+status,Treatment planned,Monitored,residual != '',rate residual likelihood and impact first,guard
+status,Treatment planned,Monitored,residual == '' or residual <= inherent,residual risk can't be higher than inherent risk,guard
+status,Treatment planned,Monitored,treatment != 'Mitigate' or active_controls > 0,a Mitigate treatment needs at least one active control linked,guard
+status,Treatment planned,Monitored,ineffective == 0,a linked control is ineffective; remediate it before relying on it,guard
+status,Treatment planned,Monitored,residual == '' or residual <= param('appetite') or treatment == 'Transfer',residual risk is above appetite; keep treating or accept it formally,guard
+status,Assessed,Accepted,,,
+status,Treatment planned,Accepted,,,
+status,*,Accepted,treatment == 'Accept',only a risk with an Accept treatment can be accepted,guard
+status,*,Accepted,acceptance_reason != '',write the acceptance rationale first,guard
+status,*,Accepted,accepted_by != owner,the risk owner can't accept their own risk,guard
+status,*,Accepted,"(inh_rating != 'High' and inh_rating != 'Critical') or get(accepted_by, 'role') == 'Chief risk officer'",a high inherent risk can only be accepted by the Chief risk officer,guard
+status,Monitored,Assessed,kind == 'risk',,
+status,Accepted,Assessed,,,
+status,Monitored,Closed,,,
+status,Accepted,Closed,,,
+status,Monitored,Closed,closure_reason != '',write a closure reason first,guard
+status,Accepted,Closed,closure_reason != '',write a closure reason first,guard
+status,Draft,Active,kind == 'control',,
+status,Draft,Active,owner != '' and description != '',a control needs an owner and a description,guard
+status,Active,Retired,,,
+status,Retired,Draft,,,
+status,Planned,In progress,,,
+status,Planned,In progress,tester != '',assign a tester first,guard
+status,Planned,In progress,tester != control_owner,the tester must be independent of the control owner,guard
+status,In progress,Completed,,,
+status,In progress,Completed,result != '' and test_date != '',record the result and the test date,guard
+status,In progress,Completed,result != 'Fail' or issues > 0,a failed test must raise an issue,guard
+status,In progress,Completed,result != 'Pass' or exceptions_found == '' or num(exceptions_found) == 0,a test with exceptions can't pass,guard
+status,Completed,In progress,,,
+status,Completed,Reviewed,,,
+status,Completed,Reviewed,reviewer != '' and reviewer != tester,the reviewer can't be the tester,guard
+status,Completed,Reviewed,"get(reviewer, 'role') == 'Audit manager'",only an audit manager can sign off a test,guard
+status,Open,Remediating,,,
+status,Open,Remediating,owner != '' and plan != '' and due != '',"an issue needs an owner, a plan and a due date",guard
+status,Remediating,Validation,,,
+status,Remediating,Validation,evidence != '',attach remediation evidence first,guard
+status,Validation,Remediating,,,
+status,Validation,Closed,kind == 'issue',,
+status,Validation,Closed,close_reason == 'Asset Decommissioned' or (validator != '' and validator != owner),a validated closure needs a validator other than the issue owner,guard
+status,Validation,Closed,"get(validator, 'role') == 'Internal auditor' or get(validator, 'role') == 'Audit manager'",only internal audit can validate a fix,guard
+status,Closed,Open,kind == 'issue',,
+status,Closed,Open,close_reason != 'Asset Decommissioned' or (committee_decision == 'Reopen' and committee_comment != ''),"only the risk committee can reopen a decommissioned-asset closure, with a comment",guard
+status,Draft,In review,kind == 'policy',,
+status,Draft,In review,body != '' and author != '',a policy needs text and an author,guard
+status,In review,Draft,,,
+status,In review,Approved,,,
+status,In review,Approved,approver != '' and approver != author,the author can't approve their own policy,guard
+status,In review,Approved,"get(approver, 'role') == 'Chief compliance officer'",only the Chief compliance officer can approve a policy,guard
+status,In review,Approved,review_due != '',set the next review date,guard
+status,Approved,Draft,,,
+status,Approved,Retired,,,
+status,(new),Draft,kind == 'exception',a new policy exception starts as Draft,
+status,Draft,Submitted,justification != '',write the business justification first,guard
+status,Draft,Submitted,compensating != '',name the compensating controls first,guard
+status,Draft,Submitted,"expiry != '' and days(today(), expiry) > 0 and (days(today(), expiry) <= cap_days or (board_ref == 'EX-MF' and board_minutes != '' and expiry == '2028-05-31'))","an exception must expire within its maximum term: 6 months for requests from 1 July 2026, 12 months before",guard
+status,Draft,Submitted,,,
+status,Submitted,Owner approved,"get(out('against'), 'classification') != 'Critical' and me() == get(out('against'), 'author')",only the policy owner can give the first approval; a Critical policy skips this step,guard
+status,Submitted,Owner approved,,,
+status,Submitted,Approved,"get(out('against'), 'classification') == 'Critical' and get(me(), 'role') == 'Chief information security officer'",a Critical policy exception can only be approved by the CISO,guard
+status,Submitted,Approved,,,
+status,Owner approved,Approved,"get(me(), 'role') == 'Chief information security officer'",only the CISO can give the final approval,guard
+status,Owner approved,Approved,,,
+status,Submitted,Rejected,"decision_reason != '' and (me() == get(out('against'), 'author') or get(me(), 'role') == 'Chief information security officer')",the policy owner or CISO must write the reason for rejecting,guard
+status,Submitted,Rejected,,,
+status,Owner approved,Rejected,"decision_reason != '' and get(me(), 'role') == 'Chief information security officer'",the CISO must write the reason for rejecting,guard
+status,Owner approved,Rejected,,,
+status,Completed,Reviewed,"get(control, 'sox_us') != 'yes' or reviewer != get(control, 'owner')",the control owner can't sign off a test of their own SOX control in the US,guard
+status,Completed,In progress,"get(control, 'sox_us') != 'yes' or reviewer_comment != ''",a SOX test sent back by the reviewer needs the reviewer's comment,guard
+status,Open,Closed,,,
+status,Open,Closed,close_reason == 'Asset Decommissioned',only a decommissioned-asset closure can skip validation,guard
+status,Remediating,Closed,,,
+status,Remediating,Closed,close_reason == 'Asset Decommissioned',only a decommissioned-asset closure can skip validation,guard
+status,Open,Closed,"close_reason != 'Asset Decommissioned' or (decom_evidence != '' and get(decom_approver, 'role') == 'Chief compliance officer')",a decommissioned-asset closure needs evidence and approval by the compliance lead,guard
+status,Remediating,Closed,"close_reason != 'Asset Decommissioned' or (decom_evidence != '' and get(decom_approver, 'role') == 'Chief compliance officer')",a decommissioned-asset closure needs evidence and approval by the compliance lead,guard
+status,Validation,Closed,"close_reason != 'Asset Decommissioned' or (decom_evidence != '' and get(decom_approver, 'role') == 'Chief compliance officer')",a decommissioned-asset closure needs evidence and approval by the compliance lead,guard

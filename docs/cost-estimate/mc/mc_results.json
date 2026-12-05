@@ -1,0 +1,62 @@
+{
+ "n": 200000,
+ "base_person_months_likely_quote": 219.0,
+ "base_months": 18.0,
+ "effort_pm": {
+  "p10": 183.0,
+  "p50": 280.0,
+  "p90": 462.0,
+  "p99": 823.0
+ },
+ "months": {
+  "p10": 15.6,
+  "p50": 20.7,
+  "p90": 28.3,
+  "p99": 39.3
+ },
+ "calibration": {
+  "median_overrun_factor": 1.28,
+  "mean_overrun_factor": 1.42,
+  "p_overrun_gt_50pct": 0.329,
+  "p_overrun_gt_200pct": 0.0254
+ },
+ "vendors": {
+  "offshore": {
+   "likely_quote_usd": 1960000.0,
+   "p10_usd": 1580000.0,
+   "p50_usd": 2500000.0,
+   "p90_usd": 4210000.0,
+   "p_on_time_on_budget_full_scope": 0.278
+  },
+  "nearshore": {
+   "likely_quote_usd": 2890000.0,
+   "p10_usd": 2350000.0,
+   "p50_usd": 3650000.0,
+   "p90_usd": 6070000.0,
+   "p_on_time_on_budget_full_scope": 0.288
+  },
+  "boutique": {
+   "likely_quote_usd": 6130000.0,
+   "p10_usd": 5090000.0,
+   "p50_usd": 7840000.0,
+   "p90_usd": 13000000.0,
+   "p_on_time_on_budget_full_scope": 0.281
+  },
+  "big4_si": {
+   "likely_quote_usd": 13670000.0,
+   "p10_usd": 11510000.0,
+   "p50_usd": 17890000.0,
+   "p90_usd": 29890000.0,
+   "p_on_time_on_budget_full_scope": 0.264
+  },
+  "startup_inhouse": {
+   "likely_quote_usd": 4160000.0,
+   "p10_usd": 3460000.0,
+   "p50_usd": 5320000.0,
+   "p90_usd": 8800000.0,
+   "p_on_time_on_budget_full_scope": 0.281
+  }
+ },
+ "p_on_budget_only_effort": 0.328,
+ "p_on_time_only": 0.424
+}

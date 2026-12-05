@@ -1,0 +1,17 @@
+let n=0;
+const rk=(o)=>{const id='risk:r'+(++n);tx(mk(id,{kind:'risk',name:'P',category:'Cyber',likelihood:2,impact:2,res_likelihood:1,res_impact:1,status:'Identified',...o}));return id};
+const asm=(o)=>{const id=rk(o);tx(mk(id,{status:'Assessed'}));return id};
+CK('D1 risk no owner->Assessed',tx(mk(rk({}),{status:'Assessed'})));
+const acc=(label,o,ro)=>{const id=asm({owner:'person:wes',...ro});CK('D1 '+label,tx(mk(id,{status:'Monitored',treatment:'Accept',...o})));return id};
+acc('accept by owner',{acceptor:'person:wes',accept_until:'2027-06-01'});
+acc('accept no acceptor',{accept_until:'2027-06-01'});
+acc('accept by control owner mina low residual',{acceptor:'person:mina',accept_until:'2027-06-01'});
+acc('accept no end date',{acceptor:'person:rhea'});
+acc('accept no rationale (no field) by CRO',{acceptor:'person:rhea',accept_until:'2027-06-01'});
+acc('accept high residual by Risk Manager theo',{acceptor:'person:theo',accept_until:'2027-06-01'},{res_likelihood:5,res_impact:5});
+acc('accept high residual by CRO',{acceptor:'person:rhea',accept_until:'2027-06-01'},{res_likelihood:5,res_impact:5});
+const mid=asm({owner:'person:wes',treatment:'Mitigate'});
+CK('D1 close from Assessed',tx(mk(mid,{status:'Closed'})));
+const hi=asm({owner:'person:wes',res_likelihood:5,res_impact:5,treatment:'Mitigate'});
+tx(mk(hi,{status:'Monitored'}));
+CK('D1 monitored without controls mitigate',tx(mk(hi,{status:'Monitored'})));

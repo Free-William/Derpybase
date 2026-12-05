@@ -26,6 +26,11 @@ const M = [
   ['the AI box drops Specialty instead of using the contribution measure', "if (alt && !meas.includes(alt) && dimOK(d, alt)){", "if (false){"],
   ['the BI tab says four visuals and CSV again', "a report with ${n('visuals', 'visual', 'visuals')} on ${n('pages', 'page', 'pages')}", "a report page with four visuals"],
   ['the BI tab hides which export Desktop opened', "${esc(BIX.opened || 'Not yet opened in Power BI or Tableau Desktop.')}", "This export's two fixes aren't re-opened yet."],
+  // the field-page drawer squeezed the wide tabs into the 310 px folder slot (2026-12-05)
+  ['a wide tab lands in the folder column when the drawer opens', "body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}", "body.wide.drawer .main{}"],
+  ['the five BI steps stay in one row of 150 px cards beside the drawer', "@container (max-width:1080px){.trip .flow{grid-template-columns:repeat(3,minmax(0,1fr))}", "@container (max-width:10px){.trip .flow{grid-template-columns:repeat(3,minmax(0,1fr))}"],
+  ['the three eras stay side by side beside the drawer', "@container (max-width:860px){.trio{grid-template-columns:1fr}}", "@container (max-width:10px){.trio{grid-template-columns:1fr}}"],
+  ['under 1260 px the drawer shrinks the page instead of floating over it', "body.drawer .main{grid-template-columns:310px minmax(0,1fr) 0}", "body.drawer .main{}"],
 ];
 const {verdict, why, tally} = require('../mut_verdict.js');
 const T = tally(); let missing = 0;

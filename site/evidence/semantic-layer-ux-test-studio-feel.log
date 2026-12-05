@@ -142,28 +142,28 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 /home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf3f3790>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa337457970>
   staged.append((batch, r))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf3f3880>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa337457a60>
   staged.append((batch, r))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf34c130>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa337328310>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf34c310>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa3373284f0>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf3f3880>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa337457a60>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf3f3790>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa337457970>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf34c5e0>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa3373287c0>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf34c6d0>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa3373288b0>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 /home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv' mode='r' encoding='UTF-8'>
@@ -358,16 +358,16 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ..../home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py' mode='r' encoding='UTF-8'>
   src = open(os.path.join(HERE, "pipeline_bridge.py")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fefcf34dd50>
+./home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fa337329f30>
   staged.append((batch, r))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 /home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:119: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
   page = open(os.path.join(HERE, "pipeline_app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:123: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1nxk7fpa/d.json' mode='w' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:123: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpp6balpch/d.json' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "d.json"), "w").write(json.dumps(d))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:124: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1nxk7fpa/gate.js' mode='w' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:124: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpp6balpch/gate.js' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "gate.js"), "w").write(gate)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ./home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
@@ -549,6 +549,6 @@ ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .............
 ----------------------------------------------------------------------
-Ran 40 tests in 1093.863s
+Ran 40 tests in 1123.256s
 
 OK

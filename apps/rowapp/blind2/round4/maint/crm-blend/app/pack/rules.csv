@@ -1,0 +1,44 @@
+attr,from,to,requires,message,mode
+stage,(new),Prospecting,kind == 'opportunity',a new opportunity starts as Prospecting,
+task_status,(new),Open,kind == 'task',a new task starts as Open,
+stage,Prospecting,Qualification,,,
+stage,Prospecting,Qualification,owner != '',assign an owner before qualifying the deal,guard
+stage,Qualification,Proposal,,,
+stage,Qualification,Proposal,amount != '' and close_date != '',a proposal needs an amount and a close date,guard
+stage,Proposal,Negotiation,,,
+stage,Negotiation,Proposal,,,
+stage,Proposal,Qualification,,,
+stage,Qualification,Prospecting,,,
+stage,Prospecting,Closed Lost,loss_reason != '',record why the deal was lost,
+stage,Qualification,Closed Lost,loss_reason != '',record why the deal was lost,
+stage,Proposal,Closed Lost,loss_reason != '',record why the deal was lost,
+stage,Negotiation,Closed Lost,loss_reason != '',record why the deal was lost,
+stage,Closed Lost,Prospecting,,,
+stage,Negotiation,Closed Won,,,
+stage,Negotiation,Closed Won,amount != '',a closed-won deal needs an amount,guard
+stage,Negotiation,Closed Won,approver != '' and approver != owner,a deal must be signed off by someone other than its owner,guard
+stage,Negotiation,Closed Won,"get(approver, 'role') == 'Sales manager' or abs(num(amount)) < param('approval_limit')",a deal at or over the approval limit needs a sales manager to sign it off,guard
+task_status,Open,In progress,,,
+task_status,In progress,Open,,,
+task_status,In progress,Done,,,
+task_status,Done,Open,,,
+lead_status,(new),New,kind == 'lead',a new lead starts as New,
+lead_status,New,Converted,,,
+quote_status,(new),Draft,kind == 'quote',a new quote starts as Draft,
+quote_status,Draft,Sent,,,
+quote_status,Sent,Draft,,,
+quote_status,Sent,Accepted,,,
+quote_status,Sent,Declined,,,
+quote_status,Declined,Draft,,,
+stage,Qualification,Discovery,,,
+stage,Prospecting,Discovery,,,
+stage,Prospecting,Discovery,owner != '',assign an owner before moving to Discovery,guard
+stage,Discovery,Solution Design,,,
+stage,Solution Design,Proposal,,,
+stage,Solution Design,Proposal,amount != '' and close_date != '',a proposal needs an amount and a close date,guard
+stage,Discovery,Prospecting,,,
+stage,Solution Design,Discovery,,,
+stage,Proposal,Solution Design,,,
+stage,Discovery,Closed Lost,loss_reason != '',record why the deal was lost,
+stage,Solution Design,Closed Lost,loss_reason != '',record why the deal was lost,
+stage,Closed Won,Negotiation,,,

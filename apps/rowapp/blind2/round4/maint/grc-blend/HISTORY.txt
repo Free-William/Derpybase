@@ -1,0 +1,105 @@
+
+== 8a55007 Day 1: the app as built
+
+ .gitignore               |   6 +
+ CHANGES.txt              |  40 +++
+ NOTES.md                 |  37 +++
+ app/app.js               | 267 ++++++++++++++++
+ app/page.html            | 112 +++++++
+ build.py                 |  30 ++
+ engine/derpybase_mini.py | 638 +++++++++++++++++++++++++++++++++++++
+ engine/expr.js           |  44 +++
+ engine/rowapp.py         | 437 +++++++++++++++++++++++++
+ engine/rowcore.js        | 136 ++++++++
+ pack/app.csv             |  25 ++
+ pack/computed.csv        |  29 ++
+ pack/dictionary.csv      |  39 +++
+ pack/make_sample.py      | 213 +++++++++++++
+ pack/rows.csv            | 810 +++++++++++++++++++++++++++++++++++++++++++++++
+ pack/rules.csv           |  62 ++++
+ pack/views.csv           |  16 +
+ test.js                  | 222 +++++++++++++
+ 18 files changed, 3163 insertions(+)
+
+== b2b086f T3: show my overdue issues on the dashboard
+
+ app/app.js |  4 +++-
+ test.js    | 21 +++++++++++++++++++++
+ 2 files changed, 24 insertions(+), 1 deletion(-)
+
+== 900a072 T4: 5x5 risk bands with Critical (partial)
+
+ app/app.js        |  2 +-
+ pack/app.csv      |  5 +++--
+ pack/computed.csv |  4 ++--
+ pack/views.csv    |  4 ++++
+ test.js           | 19 +++++++++++++++++++
+ 5 files changed, 29 insertions(+), 5 deletions(-)
+
+== b5093a5 T6: policy exceptions with justification, expiry and two-step approval
+
+ app/app.js          | 13 +++++-----
+ pack/app.csv        |  5 ++++
+ pack/computed.csv   |  2 ++
+ pack/dictionary.csv | 13 +++++++---
+ pack/rules.csv      | 12 +++++++++
+ pack/views.csv      |  4 +++
+ test.js             | 73 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 113 insertions(+), 9 deletions(-)
+
+== e7bc909 T7: exceptions capped at 6 months; critical policies need the CISO
+
+ pack/app.csv        |  3 ++-
+ pack/dictionary.csv |  1 +
+ pack/rules.csv      |  8 ++++++--
+ test.js             | 53 ++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 61 insertions(+), 4 deletions(-)
+
+== 01b7989 T8: controls as of a date, control change history, CSV export
+
+ app/app.js | 34 +++++++++++++++++++++++++++++++---
+ test.js    | 36 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 67 insertions(+), 3 deletions(-)
+
+== 91cf381 T9: board-approved extended exception for the legacy mainframe (partial)
+
+ app/app.js          |  4 ++--
+ pack/app.csv        |  4 ++--
+ pack/computed.csv   |  1 +
+ pack/dictionary.csv |  5 +++++
+ pack/rules.csv      |  2 +-
+ pack/views.csv      |  1 +
+ test.js             | 33 +++++++++++++++++++++++++++++++++
+ 7 files changed, 45 insertions(+), 5 deletions(-)
+
+== 16b6a51 T10: US SOX control tests need an independent reviewer (partial)
+
+ pack/app.csv        |  2 +-
+ pack/computed.csv   |  1 +
+ pack/dictionary.csv |  2 ++
+ pack/rules.csv      |  1 +
+ test.js             | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 51 insertions(+), 1 deletion(-)
+
+== 440a0ea T11: audit scope kept separate from control lifecycle (partial)
+
+ pack/app.csv        |  4 ++--
+ pack/dictionary.csv |  1 +
+ pack/views.csv      |  2 ++
+ test.js             | 24 ++++++++++++++++++++++++
+ 4 files changed, 29 insertions(+), 2 deletions(-)
+
+== f6472c3 T12: close issues as Asset Decommissioned with evidence and compliance approval (partial)
+
+ pack/app.csv        |  4 ++--
+ pack/computed.csv   |  1 +
+ pack/dictionary.csv |  3 +++
+ pack/rules.csv      | 10 +++++++++-
+ pack/views.csv      |  1 +
+ test.js             | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 62 insertions(+), 3 deletions(-)
+
+== 20a1846 T13: HR feed cannot silently overwrite a hand-entered control owner
+
+ test.js | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)

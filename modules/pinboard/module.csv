@@ -1,0 +1,21 @@
+key,value
+id,pinboard
+version,0.1.0
+kind,pack
+title,Pinboard (a companion)
+for,"Signs finished art into the portfolio with its brief, makers, critics, licence lane and editable source, or says why not"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/pinboard/pinboard.py check portfolio.csv --roster modules/switchboard/communities/rows/roster.csv
+tests,python modules/switchboard/communities/test_communities.py
+status_design,proposed
+status_source,first pass
+status_run,tests in a cloud container; the first portfolio is the six crests
+companion_name,Pinny Corkwell
+companion_creature,portfolio jay
+companion_home,kite
+audience,user

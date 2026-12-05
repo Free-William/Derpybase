@@ -99,6 +99,14 @@ const [,, page = path.join(__dirname, 'gallery.html'), shots = ''] = process.arg
     ok(await p.$$eval('.hstudio .hs-piece.hs-ghost', l => l.length) > 0, 'Show me how starts from empty pieces');
     await p.waitForFunction(() => !window.HSTUDIO.busy(), null, {timeout: 15000});
     ok(JSON.stringify(await p.evaluate(() => window.HSTUDIO.recipe())) === r1, 'Show me how ends on the same recipe');
+    // on an untouched form it is still the full replay: one numbered step per slot, plus the form step
+    await p.evaluate(() => window.HSTUDIO.select('opus-scatter-net'));
+    const nSlots = await p.evaluate(() => HYBRIDS.find(h => h.id === 'opus-scatter-net').slots.length);
+    const tH = Date.now(); await p.click('.hstudio .hs-how'); await p.waitForTimeout(100);
+    await p.waitForFunction(() => !window.HSTUDIO.busy(), null, {timeout: 15000}); const dH = Date.now() - tH;
+    const nums = await p.$$eval('.hstudio .hs-steps li:not(.hs-note) .hs-n', l => l.length);
+    ok(nums === nSlots + 1, `Show me how on an untouched form shows one step per slot (${nums} steps for ${nSlots} slots + the form), in ${dH} ms`);
+    ok(/usual start/.test(await p.$eval('.hstudio .hs-steps', e => e.textContent)), 'defaults get a "the usual start" sentence');
     // 10. Esc (and a click on the board) skips to the end, on the planned recipe
     for (const how of ['Escape', 'click']) {
       await p.evaluate(() => window.HSTUDIO.select('opus-scatter-net'));

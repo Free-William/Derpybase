@@ -29,7 +29,14 @@ HYB_TIP = '.hk-tip{position:fixed;pointer-events:none;z-index:9;background:var(-
 hyb_order = json.load(open(os.path.join(HYB, 'order.json')))
 hyb_entries = sorted((f for f in os.listdir(os.path.join(HYB, 'entries')) if f.endswith('.js')), key=lambda f: (hyb_order.index(f[:-3]) if f[:-3] in hyb_order else len(hyb_order), f))
 hyb_js = lambda t: t.replace('</script', '<\\/script')
-hyb_parts = [open(os.path.join(HYB, 'kit.js')).read()] + [open(os.path.join(HYB, 'entries', f)).read() for f in hyb_entries] + [open(os.path.join(HYB, f)).read() for f in ('plan.js', 'studio.js', 'studio_rows.js')] + [open(os.path.join('hybtab', 'tab.js')).read()]
+# The scene forms (tower, hourglass, tall to star, hybrid layer, pivot, same total, many worlds) draw from the repo's own
+# pipeline counts, clips and figures, not the claim rows: hybrids/build.py gathers that data for the gallery, and the tab
+# takes the very same objects, so a scene in Studio and in the gallery can never disagree.
+import importlib.util as _ilu
+_hb_spec = _ilu.spec_from_file_location('hybrids_build', os.path.join(HYB, 'build.py')); _hb = _ilu.module_from_spec(_hb_spec); _hb_spec.loader.exec_module(_hb)
+_hb_json = lambda o: json.dumps(o, separators=(',', ':')).replace('</', '<\\/')
+hyb_data = 'window.PIPE=' + _hb_json(_hb.pipe_data()) + ';window.HD=' + _hb_json(_hb.hybrid_data()) + ';window.TWO=' + _hb_json(_hb.two_meanings()) + ';window.EXPL=' + _hb_json(_hb.explain_data()) + ';window.WORLDS=' + _hb_json(_hb.worlds_data()) + ';'
+hyb_parts = [hyb_data, open(os.path.join(HYB, 'kit.js')).read()] + [open(os.path.join(HYB, 'entries', f)).read() for f in hyb_entries] + [open(os.path.join(HYB, f)).read() for f in ('plan.js', 'studio.js', 'studio_rows.js')] + [open(os.path.join('hybtab', 'tab.js')).read()]
 page=page.replace('/*HYBCSS*/',open(os.path.join(HYB, 'tab.css')).read()+open(os.path.join('hybtab', 'tab.css')).read()+HYB_TIP)
 page=page.replace('<script>/*HYBJS*/</script>','\n'.join('<script>'+hyb_js(t)+'</script>' for t in hyb_parts))
 # Prompt routes: crosstab, map, KPI, heatmap, box and histogram asks, and asks that name a hybrid, answered before the

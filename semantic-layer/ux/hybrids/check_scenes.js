@@ -10,7 +10,7 @@ require('./kit.js'); require('./entries/_scene-kit.js');
 const S = HK.scene; let fail = 0, n = 0;
 const eq = (what, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { fail++; console.log(`  FAIL ${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); } else console.log(`  ok   ${what}: ${JSON.stringify(got)}`); };
 // what build.py inlines
-const data = JSON.parse(cp.execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps({'hd': build.hybrid_data(), 'two': build.two_meanings(), 'expl': build.explain_data()}))`], {maxBuffer: 1 << 26}).toString());
+const data = JSON.parse(cp.execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps({'hd': build.hybrid_data(), 'two': build.two_meanings(), 'expl': build.explain_data(), 'worlds': build.worlds_data()}))`], {maxBuffer: 1 << 26}).toString());
 
 console.log('1. Tall to star (record/hybrid.html, docs/24: five members, 20 tall rows)');
 { const src = fs.readFileSync(path.join(UX, 'record/hybrid-data.js'), 'utf8'), HD = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
@@ -62,6 +62,43 @@ console.log('4. Pivot and unpivot (explain_app.html: 12 tall rows for BBM001112-
   eq('3 claims believed, one row each, 6 cells', [believed.length, believed.length * 2], [3, 6]);
   eq('tall rows used', rows.filter(r => believed.includes(r.entity)).length, 6);
   eq('paid total teeth (changes with the claim version)', D.reshape.teeth.paid_total, ['member', 'claim', 'version']); }
+
+
+console.log('5. Many worlds (docs/images/src/modules_visual.html, starters/, the stage-A claim row)');
+{ const html = fs.readFileSync(path.join(ROOT, 'docs/images/src/modules_visual.html'), 'utf8');
+  const lit = html.slice(html.indexOf('const M=[') + 8, html.indexOf('\n];', html.indexOf('const M=[')) + 2), M = new Function('return ' + lit)();
+  const F = S.worldFacts(data.worlds), st = f => fs.readFileSync(path.join(ROOT, 'starters', f + '.md'), 'utf8'), alnum = t => t.replace(/[^A-Za-z0-9]/g, '');
+  eq('six worlds, in the picture\'s order', F.worlds.map(w => w.n), M.map(m => m.n));
+  eq('two rows per world, 12 rows', [F.worlds.map(w => w.rows.length), F.nRows], [[2, 2, 2, 2, 2, 2], M.reduce((a, m) => a + m.rows.length, 0)]);
+  eq('the footer says "12 rows from 6 worlds" (n rows, ceil(n/2) worlds)', [F.nRows, Math.ceil(F.nRows / 2), F.nWorlds], [12, 6, 6]);
+  const tally = k => M.flatMap(m => m.rows).filter(r => r[3] === k).length;
+  eq('6 approved, 3 proposed, 3 held (counted from the picture\'s rows)', [F.by.approved, F.by.proposed, F.by.held], [tally('approved'), tally('proposed'), tally('held')]);
+  eq('...which are', [tally('approved'), tally('proposed'), tally('held')], [6, 3, 3]);
+  eq('rows, raw lines, refusals and outputs are the picture\'s own', JSON.stringify(F.worlds.map(w => [w.raw, w.rows, w.st, w.out])) === JSON.stringify(M.map(m => [m.raw, m.rows, m.st, m.out])), true);
+  // each world's raw line is in its starter, letters and digits only (the picture breaks and respaces lines)
+  const cc = alnum(st('cool-critters')), dk = st('deck-workbench'), cw = alnum(st('campaign-wiki')), fr = alnum(st('family-reunion')), ms = st('messy-spreadsheet');
+  eq('Cool Critters: the sample line is in its starter', cc.includes(alnum(M[0].raw)), true);
+  eq('Deck: Snail Rush runs 4 Thunder Snails (HB-003), Open Meadow max_copies=3', [dk.includes('"Snail Rush",HB-003,4'), dk.includes('HB-003,Thunder Snail'), dk.includes('Open Meadow,max_copies=3')], [true, true, true]);
+  eq('Campaign wiki: session 2 line is in its starter', cw.includes(alnum(M[2].raw)), true);
+  eq('Family reunion: Dev\'s list and Pat Lee, 555-0142, yes', [fr.includes(alnum('Uncle Dev’s list')), fr.includes(alnum('Pat Lee, 555-0142, yes'))], [true, true]);
+  eq('Messy spreadsheet: the row 3 line is in its starter', ms.includes('3/4/26,Ana,bus pass,"$1,20.00",Transport'), true);
+  const sample = ms.split('## A sample to start from')[1].split('```')[1].trim().split('\n');
+  eq('Messy spreadsheet: 6 rows in (a header and 6 lines in the sample)', [sample.length - 1, F.sampleRows, /6 in, 6 accounted for/.test(M[4].st)], [6, 6, true]);
+  eq('...and the starter says "6 rows in, and all 6 accounted for"', ms.includes('6 rows in, and all 6 accounted for'), true);
+  // the statuses the picture gives are the starters' own words
+  eq('refusals in the starters: stag beetle proposed, Snail Rush held, Dev\'s Pat Lee held, "$1,20.00" held, rumour', [/proposed refinement/.test(st('cool-critters')), /held with that reason/.test(dk), /Dev.s .Pat Lee.:\*\* \*\*held\*\*/.test(st('family-reunion')), /"\$1,20\.00":\*\* held/.test(ms), /rumour/.test(st('campaign-wiki'))], [true, true, true, true, true]);
+  // the stage-A claim row: claim 1761 v1, OFFICE, 2024-01-21, $73.50 billed, $28.00 paid, no admit date
+  const csv = fs.readFileSync(path.join(ROOT, 'data/stage-a/inputs/bb_claims_header_2024Q1.csv'), 'utf8').split('\n'), head = csv[0].split(','), row = csv[1].split(','), at = k => row[head.indexOf(k)];
+  eq('claim row BBH-000001', [at('source_row_id'), at('claim_id').slice(-4), +at('version_no'), at('bill_kind'), at('statement_from'), +at('total_billed'), +at('total_paid'), at('admit_date')], ['BBH-000001', '1761', 1, 'OFFICE', '2024-01-21', 73.5, 28, '']);
+  eq('the world\'s rows say claim 1761 v1, $28.00 and no admit_date value', [M[5].rows[0].slice(0, 3), M[5].rows[1].slice(0, 3), F.claim.source_row_id], [['claim 1761 v1', 'paid_total', '$28.00'], ['claim 1761 v1', 'admit_date', 'no value'], 'BBH-000001']);
+  // "Eleven starters, two bigger worked examples, and invent your own": the starters folder and the picture's "Also" line
+  const files = fs.readdirSync(path.join(ROOT, 'starters')).filter(f => f.endsWith('.md') && f !== 'README.md').map(f => f.slice(0, -3)), nonStarter = ['healthcare-flagship', 'invent-your-own'];
+  eq('eleven starters in the folder (the flagship and invent-your-own are the other two)', [files.filter(f => !nonStarter.includes(f)).length, F.starters], [11, 11]);
+  eq('five shown as starters + six in "Also" = 11', [M.filter(m => /^Starter/.test(m.k)).length, F.also.length - 1, M.filter(m => /^Starter/.test(m.k)).length + F.also.length - 1], [5, 6, 11]);
+  eq('the "Also" line is read from the picture', html.includes('Also: ' + F.also.join(', ') + ', and <b>invent your own</b>'), true);
+  eq('Campaign Studio is a worked example in docs/24 (the second bigger one)', fs.readFileSync(path.join(ROOT, 'docs/24-studio-in-depth.md'), 'utf8').includes('Campaign Studio'), true);
+  const fnd = require('fs').readFileSync(path.join(__dirname, 'entries/scene-worlds.js'), 'utf8');
+  eq('the card\'s finding says 12 rows, 6 approved, 3 proposed, 3 held', ['12 rows, 6 approved, 3 proposed and 3 held', '6 rows in, 6 accounted for'].every(t => fnd.includes(t)), true); }
 
 console.log(fail ? `\n${fail} of ${n} checks failed` : `\nall ${n} scene checks match the originals`);
 process.exit(fail ? 1 : 0);

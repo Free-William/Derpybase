@@ -8,6 +8,8 @@ const fs = require('fs'), path = require('path');
 global.window = global; global.DOMParser = class {};
 require('./kit.js'); require('./plan.js');
 const K = HK.init(JSON.parse(fs.readFileSync(path.join(__dirname, 'rows.json'), 'utf8')));
+// scene-worlds' refusals read the six worlds, which build.py inlines as K.WORLDS: get them the same way
+K.WORLDS = JSON.parse(require('child_process').execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps(build.worlds_data()))`], {maxBuffer: 1 << 26}).toString());
 const order = JSON.parse(fs.readFileSync(path.join(__dirname, 'order.json'), 'utf8'));
 const files = fs.readdirSync(path.join(__dirname, 'entries')).filter(f => f.endsWith('.js')).sort((a, b) => {
   const ia = order.indexOf(a.slice(0, -3)), ib = order.indexOf(b.slice(0, -3)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
@@ -101,6 +103,10 @@ const P = [
   ['same but with Support only, shown up to the drill', 'scene-same-total', {'measures.show': 'support', 'figure.upto': 'drill'}, 'scene-same-total'],
   ['Pivot one member tall rows into a wide table, one row per claim version', 'scene-reshape', {'grain.is': 'version'}],
   ['Unpivot the wide table back to tall rows, one row per claim version, every column, as of everything ever recorded', 'scene-reshape', {'direction.is': 'unpivot', 'cols.set': 'all', 'asof.is': 'ever', 'grain.is': 'version'}],
+  ['Show all six worlds as one shared table of about word value and status', 'scene-worlds'],
+  ['Many worlds, one row shape, but only the held rows', 'scene-worlds', {'status.only': 'held'}],
+  ['same but for the family reunion, shown up to the rows', 'scene-worlds', {'worlds.which': 'family-reunion', 'beat.upto': 'rows'}, 'scene-worlds'],
+  ['same but as a table for each world', 'scene-worlds', {'core.shows': 'perworld'}, 'scene-worlds'],
 ];
 const rows2 = [];
 for (const [ask, want, pieces, ctxForm] of P) {
@@ -131,6 +137,8 @@ const R = [
   ['the hybrid layer with pmpm for everyone together, run up to the key set', 'scene-hybrid', 'run.upto', 'measure'],
   ['two counts shown up to the tiles, drill into Dune under Support', 'scene-same-total', 'figure.upto', 'drill'],
   ['pivot at one row per member with service date and paid total columns', 'scene-reshape', 'grain.is', 'version'],
+  ['many worlds as the four columns only, up to the raw lines', 'scene-worlds', 'beat.upto', 'rows'],
+  ['many worlds: just cool critters, keeping held rows only', 'scene-worlds', 'status.only', 'all'],
 ];
 for (const [ask, form, fixPath, fixVal] of R) {
   const h = byId(form); if (!h.slots) { console.log(`  skipped "${ask}": ${form} has no pieces`); continue; }

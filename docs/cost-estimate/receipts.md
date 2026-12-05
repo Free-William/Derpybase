@@ -72,7 +72,7 @@ Author names: Claude (330), Free-William (58), DERPY-Claude (40), DERPY-Claude (
 | 34 | Land the open PR stack on master, and bring STATUS.md up to date | merged | 2026-12-03T04:42 | 2026-12-03T04:43 | +115091/-549 | 281 | 114 | 0 | 0 | master <- land-the-stack |
 | 35 | Studio for newcomers: plan from your words, X-ray your own model, open | merged | 2026-12-03T04:49 | 2026-12-03T16:09 | +1041/-29 | 12 | 4 | 0 | 0 | master <- studio-cold-start |
 | 36 | Flex: Power BI blank heights fixed, Tableau blank-sheet causes address | merged | 2026-12-03T04:51 | 2026-12-03T16:09 | +160/-32 | 9 | 1 | 0 | 0 | master <- sankey-fix |
-| 37 | Plain-prompt baselines and blend test: finance close, prior auth, data | merged | 2026-12-03T04:58 | 2026-12-03T16:09 | +13516/-27 | 66 | 7 | 0 | 0 | master <- rules-baselines |
+| 37 | Plain-prompt baselines and blend test: three rules-heavy categories | merged | 2026-12-03T04:58 | 2026-12-03T16:09 | +13516/-27 | 66 | 7 | 0 | 0 | master <- rules-baselines |
 | 38 | README: read confidently, keep only load-bearing caveats | merged | 2026-12-03T05:02 | 2026-12-03T16:09 | +102/-87 | 11 | 3 | 0 | 0 | master <- readme-confident |
 | 39 | The story so far: an animated timeline, doc 22, and a fresh team secti | draft | 2026-12-03T05:15 |  | +538/-35 | 9 | 11 | 0 | 0 | readme-confident <- story-so-far |
 | 40 | data-io: exports that look like what came in | merged | 2026-12-03T05:35 | 2026-12-03T16:09 | +83/-13 | 8 | 1 | 0 | 0 | master <- export-first-impressions |
@@ -135,7 +135,7 @@ Most counts are self-reported in STATUS.md, READMEs and PR bodies (the sources a
 | Pinwheel Bench: witness checks | 53 | STATUS.md; PR 3 |
 | Pinwheel Bench scorer: mutation pass caught | 12/12 | STATUS.md |
 | Row apps: checks | 122 | STATUS.md; PR 46 |
-| Row apps blends: rules enforced (blend vs plain build) | 8/8 vs 3.5 to 5.5 | STATUS.md |
+| Row apps blends: rules enforced (blend vs plain build) | 8/8 vs 3.5 to 5 | STATUS.md |
 | Installer: tests | 34 | STATUS.md; CI on macOS, Ubuntu, Windows PS 5.1 and 7 |
 | Installer: review findings applied from two fresh-context reviews | 30 | STATUS.md; PR 33 |
 | Dossier builder: checks | 65 | STATUS.md; PR 45 |

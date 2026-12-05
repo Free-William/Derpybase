@@ -64,7 +64,7 @@ Person-months, before the 15-30% overhead.
 | 9 In-tool plugins | 4 custom visuals at ~2 weeks each (Tallan) plus shared-engine port | Mock hosts only, so cheap | 2 | 4 | 8 |
 | 10 Six BI integration modules | BI tooling vendors (lint, publish, metadata sync) | Six modules, about 100 deliberate-break tests, live Postgres | 9 | 15 | 28 |
 | 11 Connectors | dlt / Singer / Airbyte wrappers | 19 built connectors, read-back checks | 4 | 7 | 12 |
-| 12 Apps engine and 6 apps | Low-code/internal-tool engine | Engine small; three custom "blend" builds are most of the cost | 6 | 10 | 17 |
+| 12 Apps engine and 6 apps | Low-code/internal-tool engine | Engine small; two custom "blend" builds are most of the cost | 6 | 10 | 17 |
 | 13 Dossier | App on WP12 | Small | 1.5 | 2.5 | 5 |
 | 14 Switchboard | Git-like append-only log, file-based bus | Hash chain, Lamport order, deterministic fold, replay page | 4 | 7 | 13 |
 | 15 VM fleet | Vagrant/Multipass-style provisioning | QEMU + WSL, three host OSes | 4 | 7 | 14 |

@@ -73,7 +73,7 @@ const TABLEAU_MOCK = `(() => {
   const S = window.__host = {released: 0, handlers: {}, settings: {}, saved: 0, selected: [], cleared: 0};
   const ws = {
     getVisualSpecificationAsync: async () => S.spec,
-    getSummaryDataReaderAsync: async () => ({getAllPagesAsync: async () => S.table, releaseAsync: async () => { S.released++; }}),
+    getSummaryDataReaderAsync: async () => ({totalRowCount: (S.table.data || []).length, columns: S.table.columns, getAllPagesAsync: async () => { if (!(S.table.data || []).length) throw new Error('invalid-parameter: 0 is invalid value for range: [0..0]'); return S.table; }, releaseAsync: async () => { S.released++; }}),
     addEventListener: (t, f) => { (S.handlers[t] = S.handlers[t] || []).push(f); return () => {}; },
     selectMarksByValueAsync: async (sel, how) => { S.selected.push({sel: JSON.parse(JSON.stringify(sel)), how}); },
     clearSelectedMarksAsync: async () => { S.cleared++; },

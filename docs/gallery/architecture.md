@@ -6,9 +6,9 @@ One tall table, told several ways, and the shapes it turns into. 10 features, ea
 
 ## The tower, built from a sentence
 
-<img src="../images/build-tower.gif" width="720" alt="Someone types &quot;stack intake rows into tags coloured by source&quot; and the tower's sentence snaps to match; then &quot;same but drawn as baggage tags&quot; turns the same 22,388 rows into bags, one per block of 100 rows.">
+<img src="../images/build-tower.gif" width="720" alt="Someone types &quot;stack intake rows into tags coloured by source&quot; and the tower's sentence snaps to match; then &quot;same but drawn as baggage tags&quot; turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.">
 
-**Someone types "stack intake rows into tags coloured by source" and the tower's sentence snaps to match; then "same but drawn as baggage tags" turns the same 22,388 rows into bags, one per block of 100 rows.**
+**Someone types "stack intake rows into tags coloured by source" and the tower's sentence snaps to match; then "same but drawn as baggage tags" turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.**
 
 The tower, the baggage tags and the index cards are one form on the hybrids bench with a "drawn as" piece. The words are planned in the page, with no language model, and the step list says which word set which piece. The counts match the hand-written explainer.
 

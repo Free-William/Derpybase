@@ -12,7 +12,8 @@ const M = [
   // review finding 1: table views read ZIP3 with no suppression
   ['the Build table shows small cells', 'const sc = supCell(Q, r.k); if (sc) return', 'const sc = null; if (sc) return'],
   ['the Build table shows a total that holds suppressed cells', 'if (totWhy) return `<td class="n na"', 'if (false) return `<td class="n na"'],
-  ['a tile\'s table prints ZIP3 labels in clear', "r.kv.map((v,i)=>rx(Q.dims[i]) ? '<td>•••</td>' :", "r.kv.map((v,i)=>false ? '' :"],
+  ['the Build table masks ZIP3 labels again, unlike the Crosstab and the Map', 'if (restricted(d)) return `<td class="rx" title="Restricted: shown as the Crosstab and the Map show it; small cells are suppressed">${esc(v)}</td>`;', "if (restricted(d)) return '<td>•••</td>';"],
+  ['the map prints its total over suppressed areas (the old complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
   ['a tile\'s table shows small cells', 'const sc = supCell(Q, r.k); return `<td>', 'const sc = null; return `<td>'],
   ['the drill opens a ZIP3 cell\'s member rows', "if (rd){ $('#wiki').innerHTML", "if (false){ $('#wiki').innerHTML"],
   // review finding 2: held counts that a suppressed cell could be worked out from
@@ -25,16 +26,17 @@ const M = [
   // the key set's member counts: a small key set's size would be a suppressed cell's size
   ['the key set prints member counts under 11', "function kCount(n){ return n > 0 && n < SUPPRESS_K ?", "function kCount(n){ return false ?"],
 ];
-let caught = 0;
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'restrmut-'));
 for (const [name, a, b] of M) {
   const at = src.indexOf(a);
   if (at < 0 || src.indexOf(a, at + 1) >= 0) { console.log(at < 0 ? 'MISSING anchor for mutation:' : 'AMBIGUOUS anchor for mutation:', name); process.exitCode = 1; continue; }
   const f = path.join(dir, 'm.html'); fs.writeFileSync(f, src.replace(a, b));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_restricted.js'), f], {encoding: 'utf8', timeout: 300000});
-  const ok = r.status !== 0; caught += ok;
-  console.log(ok ? 'caught  ' : 'SURVIVED', name, ok ? (r.stdout.split('\n').find(l => /^FAIL|^ERROR/.test(l)) || '').slice(0, 110) : r.stdout.slice(-300));
+  const v = T.add(name, r);
+  console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, why(r));
 }
 fs.rmSync(dir, {recursive: true, force: true});
-console.log(`${caught}/${M.length} restricted-field mutations caught`);
-if (caught !== M.length) process.exitCode = 1;
+console.log(T.line('restricted-field mutations', M.length));
+if (!T.ok(M.length)) process.exitCode = 1;

@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node dash/test_dash.js)
+# exit 0
+99/99 dashboard checks passed
+

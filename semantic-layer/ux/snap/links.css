@@ -26,7 +26,7 @@
 .ppiece:focus-visible{outline:2px solid #c98a1b;outline-offset:2px}
 .ppiece.snapin{animation:snapIn .38s cubic-bezier(.3,1.6,.5,1)}
 body.snap .chip.linked{border-color:#d9a441}
-.chip .psock{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 2px 0 4px;border-radius:50%;border:1.5px dashed #d9a441;color:#d9a441;font-size:10px;line-height:1}
+.chip .psock{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 2px 0 4px;border-radius:50%;border:1.5px dashed #d9a441;color:#d9a441;font-size:11px;line-height:1}
 .chip .psock.on{background:#c98a1b;border:1.5px solid #c98a1b;color:#fff}
 body.snap .chip.lpulse{animation:lpulse .9s ease-out 2}
 @keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(201,138,27,.55)}100%{box-shadow:0 0 0 10px rgba(201,138,27,0)}}
@@ -39,7 +39,7 @@ body.snap .chip.lpulse{animation:lpulse .9s ease-out 2}
 .snapstack .elbow{width:14px;height:24px;flex:none;margin-top:-18px;fill:none;stroke:#8f86df;stroke-width:1.8}
 .snapstack .elbow.proposed{stroke-dasharray:3 2.5}
 .snapstack .narrow{font-size:11px;color:#8a6420;background:#fff6e2;border-radius:6px;padding:1px 5px;white-space:nowrap}
-.snapstack .proptag{font-size:10.5px;color:#7a4a00;border:1px dashed #e3b45d;border-radius:6px;padding:0 4px}
+.snapstack .proptag{font-size:11px;color:#7a4a00;border:1px dashed #e3b45d;border-radius:6px;padding:0 4px}
 .snapctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .snapstack.multi .snapctl{margin-left:calc(var(--depth,1) * 18px)}
 .snapctl button{height:26px;border:1px dashed #a9a2ea;background:#fff;border-radius:8px;font-size:11.5px;padding:0 8px;color:#3b2e95;cursor:pointer;white-space:nowrap}

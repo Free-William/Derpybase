@@ -23,6 +23,7 @@ Python 3.9+, standard library only.
 """
 import json
 import os
+import re
 
 import pipeline_bridge as pb
 
@@ -152,6 +153,7 @@ def build_page(data):
     """explain.html = Studio's stylesheet (read from app.html, not copied) + snap.css + the snap kit + the page."""
     app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
     css = app[app.index("<style>") + 7: app.index("</style>")]
+    css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
     rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
     page = rd("explain_app.html")
     for marker in ("/*STUDIO_CSS*/", "/*SNAPCSS*/", "/*KITCSS*/", "<script>/*KITJS*/</script>", "/*DATA*/null"):

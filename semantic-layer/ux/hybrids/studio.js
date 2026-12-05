@@ -39,6 +39,7 @@
     'scene-hybrid': 'Run the hybrid layer up to {run.upto}|, combining 65+ and heart failure with {keys.op}|, with the maturity guard {guard.is}|, PMPM by {view.by}',
     'scene-same-total': 'Show the two counts up to {figure.upto}|, for {measures.show}|, with customers {layout.is}|, drilling into {drill.cell}',
     'scene-reshape': 'Run {direction.is}|, one row per {grain.is}|, with columns {cols.set}|, {asof.is}|, with {motion.is}',
+    'scene-worlds': 'Show {worlds.which}| up to {beat.upto}|, with the shared shape as {core.shows}|, keeping {status.only}',
     'wick-code-twins': 'Show {nodes.by}| linked by {links.via}| at least {links.min} in common|, sized by {size}|, bars of {with.0.of} beside them|, stray spellings {nodes.merge}',
   };
   function sentenceOf(h) {

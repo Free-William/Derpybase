@@ -71,6 +71,7 @@ K.PIPE = window.PIPE;   // pipeline.json, trimmed: the forms marked data: 'pipel
 K.HD = window.HD;       // record/hybrid-data.js: the real rows behind the hybrid-layer clips (scene-star, scene-hybrid)
 K.TWO = window.TWO;     // starters/two-meanings.md: the five-row sample and its store rows (scene-same-total)
 K.EXPL = window.EXPL;   // explain.html's data: one member's tall rows and claim lines (scene-reshape)
+K.WORLDS = window.WORLDS;   // the modules picture's six worlds and the starters' index (scene-worlds)
 const esc = K.esc;
 const list = HYBRIDS.slice();
 document.getElementById('hk-count').textContent = list.length;
@@ -157,6 +158,76 @@ def two_meanings():
     return {'customers': customers, 'store': store}
 
 
+def _js_literal(src, i=0):
+    """Reads one JavaScript array/object/string/number literal from src at i (single-quoted strings, bare keys). Returns (value, next index)."""
+    import re
+    while src[i].isspace():
+        i += 1
+    c = src[i]
+    if c == '[':
+        out, i = [], i + 1
+        while True:
+            while src[i].isspace() or src[i] == ',':
+                i += 1
+            if src[i] == ']':
+                return out, i + 1
+            v, i = _js_literal(src, i)
+            out.append(v)
+    if c == '{':
+        out, i = {}, i + 1
+        while True:
+            while src[i].isspace() or src[i] == ',':
+                i += 1
+            if src[i] == '}':
+                return out, i + 1
+            k = re.compile(r'[A-Za-z_]\w*').match(src, i)
+            i = k.end()
+            while src[i] in ': ':
+                i += 1
+            out[k.group()], i = _js_literal(src, i)
+    if c in "'\"":
+        out, i = '', i + 1
+        while src[i] != c:
+            if src[i] == '\\':
+                i += 1
+                out += {'n': '\n', 't': '\t'}.get(src[i], src[i])
+            else:
+                out += src[i]
+            i += 1
+        return out, i + 1
+    m = re.compile(r'-?\d+(?:\.\d+)?').match(src, i)
+    return float(m.group()) if '.' in m.group() else int(m.group()), m.end()
+
+
+WORLD_FILES = {'Cool Critters': 'cool-critters', 'Deck workbench': 'deck-workbench', 'Campaign wiki': 'campaign-wiki',
+               'Family reunion': 'family-reunion', 'Messy spreadsheet': 'messy-spreadsheet', 'Healthcare flagship': 'healthcare-flagship'}
+
+
+def worlds_data():
+    """The modules picture's six worlds (docs/images/src/modules_visual.html's own list M, read as data), the starters' index
+    (starters/README.md's table), the sample the messy-spreadsheet world counts, and the stage-A claim row the last world shows."""
+    import csv, io, re
+    root = HERE.parents[2]
+    html = (root / 'docs/images/src/modules_visual.html').read_text()
+    a = html.index('const M=[') + len('const M=')
+    worlds, _ = _js_literal(html, a)
+    also = re.search(r'Also: ([^<]*?), and <b>invent your own</b>', html).group(1).split(', ')
+    index = []
+    for line in (root / 'starters/README.md').read_text().splitlines():
+        m = re.match(r'^\| \[(\*\*)?(.+?)(\*\*)?\]\(([\w-]+)\.md\) \| (.*?) \| (.*?) \| (.*?) \|$', line)
+        if m:
+            index.append({'name': m.group(2), 'file': m.group(4) + '.md', 'for': m.group(5), 'refusal': m.group(6), 'level': m.group(7)})
+    for w in worlds:
+        stem = WORLD_FILES[w['n']]
+        w['slug'] = stem
+        w['file'] = 'data/stage-a/inputs/bb_claims_header_2024Q1.csv' if stem == 'healthcare-flagship' else f'starters/{stem}.md'
+    md = (root / 'starters/messy-spreadsheet.md').read_text()
+    block = md.split('## A sample to start from', 1)[1].split('```')[1].strip().splitlines()
+    claim = next(csv.DictReader(io.StringIO((root / 'data/stage-a/inputs/bb_claims_header_2024Q1.csv').read_text())))
+    keep = ('source_row_id', 'claim_id', 'version_no', 'claim_form', 'bill_kind', 'statement_from', 'total_billed', 'total_paid', 'admit_date')
+    return {'worlds': worlds, 'also': also, 'index': index, 'sample_rows': len(block) - 1, 'claim': {k: claim[k] for k in keep}}
+
+
 def explain_data():
     """The reshape and shape boards' rows, as explain_bridge.py wrote them into explain.html (const D = {...})."""
     t = (HERE.parent / 'explain.html').read_text()
@@ -179,6 +250,7 @@ def main(out=None):
     hd = safe(json.dumps(hybrid_data(), separators=(',', ':')))
     two = safe(json.dumps(two_meanings(), separators=(',', ':')))
     expl = safe(json.dumps(explain_data(), separators=(',', ':')))
+    worlds = safe(json.dumps(worlds_data(), separators=(',', ':')))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
@@ -197,7 +269,7 @@ def main(out=None):
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>window.PIPE = {pipe};</script>
-<script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl};</script>
+<script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl}; window.WORLDS = {worlds};</script>
 <script>{kit}</script>
 {js}
 <script>{bench_js}</script>

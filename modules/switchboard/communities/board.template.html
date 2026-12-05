@@ -94,15 +94,17 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
 const DATA = /*DATA*/null;
 const TEAM = "https://github.com/Free-William/Derpybase#the-communities";
 const META = {
-  hearth:{self:"Ember",place:"Hearth",arch:"The heart: keeps everyone's memory warm and notices who's gone quiet",c:"#ea580c"},
-  kite:{self:"Skye",place:"Kite",arch:"The artist: draws it first, then draws it well",c:"#0ea5e9"},
-  lantern:{self:"Wick",place:"Lantern",arch:"The scholar: finds the source, checks the sum, tidies the joins",c:"#d97706"},
-  orchard:{self:"Bramble",place:"Orchard",arch:"The strategist: sees three moves ahead and plants the next step",c:"#e11d48"},
-  workshop:{self:"Rivet",place:"Workshop",arch:"The tester: breaks it kindly, so nobody else does by accident",c:"#64748b"},
-  green:{self:"Chorus",place:"The Green",arch:"The square: where everyone meets and the story gets told",c:"#ca8a04"}};
+  hearth:{self:"Ember",place:"Hearth",arch:"The heart: keeps everyone's memory warm and notices who's gone quiet"},
+  kite:{self:"Skye",place:"Kite",arch:"The artist: draws it first, then draws it well"},
+  lantern:{self:"Wick",place:"Lantern",arch:"The scholar: finds the source, checks the sum, tidies the joins"},
+  orchard:{self:"Bramble",place:"Orchard",arch:"The strategist: sees three moves ahead and plants the next step"},
+  workshop:{self:"Rivet",place:"Workshop",arch:"The tester: breaks it kindly, so nobody else does by accident"},
+  green:{self:"Chorus",place:"The Green",arch:"The square: where everyone meets and the story gets told"}};
 const MAKER_COL = ["#2563eb","#db2777","#16a34a","#ea580c","#7c3aed","#0891b2","#ca8a04","#dc2626","#4b5563","#059669","#9333ea","#0d9488","#c2410c","#4f46e5","#be123c","#65a30d","#0284c7","#a21caf","#b45309","#475569","#15803d","#e11d48"];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
+const DARK = matchMedia("(prefers-color-scheme: dark)").matches;
+const col = c => DARK ? c.dark : c.light;
 const crest = (svg, label) => `<svg viewBox="0 0 64 64" role="img" aria-label="${esc(label)}">${svg}</svg>`;
 let cur = 0, step = -1, sound = false, ac = null;
 const makers = [...new Set(DATA.communities.flatMap(c => c.roster.map(r => r.maker)))];
@@ -126,10 +128,10 @@ $("snd").onclick = () => setSound(!sound);
 
 function tabs(){
   $("tabs").innerHTML = DATA.communities.map((c,i)=>{const m=META[c.id];
-    return `<button class="tab" role="tab" aria-selected="${i===cur}" style="--c:${m.c}" data-i="${i}">${crest(c.crest, m.self+" crest")}<b>${m.self}</b><small>${m.place}</small></button>`}).join("");
+    return `<button class="tab" role="tab" aria-selected="${i===cur}" style="--c:${col(c)}" data-i="${i}">${crest(c.crest, m.self+" crest")}<b>${m.self}</b><small>${m.place}</small></button>`}).join("");
   $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
 }
-function pick(i){ cur=i; step=-1; document.documentElement.style.setProperty("--c", META[DATA.communities[i].id].c); tone(i,.18,"sine","open "+META[DATA.communities[i].id].self); draw(); }
+function pick(i){ cur=i; step=-1; document.documentElement.style.setProperty("--c", col(DATA.communities[i])); tone(i,.18,"sine","open "+META[DATA.communities[i].id].self); draw(); }
 function draw(){
   tabs();
   const c = DATA.communities[cur], m = META[c.id];

@@ -160,6 +160,21 @@ class Space(unittest.TestCase):
             self.assertEqual(m["needs"], "")
 
 
+class Palette(unittest.TestCase):
+    def test_homes_palette_passes_for_every_eye_on_both_themes(self):
+        light = [p["light"] for p in D["palette"]]
+        dark = [p["dark"] for p in D["palette"]]
+        self.assertEqual(swatch.check(light, "#ffffff"), [])
+        self.assertEqual(swatch.check(dark, "#211c17"), [])
+
+    def test_old_palette_fails(self):
+        self.assertTrue(swatch.check([p["was"] for p in D["palette"]], "#ffffff"))
+
+    def test_batch_carries_changed_colours_only(self):
+        got = {r[0]: r[2] for r in cm.batch_rows(D) if r[1] == "colour"}
+        self.assertEqual(got, {"community:hearth": "#9a3412", "community:kite": "#0284c7", "community:green": "#a16207"})
+
+
 class Swatch(unittest.TestCase):
     def test_contrast_known_values(self):
         self.assertAlmostEqual(swatch.contrast(swatch.parse("#000"), swatch.parse("#fff")), 21.0, places=2)

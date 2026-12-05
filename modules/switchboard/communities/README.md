@@ -12,7 +12,7 @@ Each of the five communities and the Green has a roster of agents that suit its 
 | `rows/companions.csv` | Non-LLM companions. A companion that has a module *is* that module, carried in its Self |
 | `rows/portfolio.csv` | Skye's portfolio. The first six pieces are the crests on the board, waiting for their critics |
 | `communities.py` | `check`, `space`, `batch`, `page` |
-| `test_communities.py`, `mutate.py` | 34 tests; 25 deliberate breaks, all caught |
+| `test_communities.py`, `mutate.py` | 37 tests; 26 deliberate breaks, all caught |
 
 ## Who works where
 
@@ -79,16 +79,21 @@ When a Self is shared, its modules go with it. `module.csv` was added for green 
 
 Still open: a companion that's only a *slice* of a module (Bellwether is just the switchboard's quiet-claim check) carries the whole module for now.
 
-## What Swatch found on its first run
+## What Swatch found on its first run, and the fix
 
-The homes' own palette has two problems:
-- **Colour blindness.** Hearth orange, Lantern amber and the Green's gold become nearly the same colour for deuteranopes (CIE76 distances of 1.5 to 3.4, where 12 is needed). Orange and amber are also close for protanopes.
-- **Contrast.** Kite blue and the Green's gold fall under 3:1 on white.
+The homes' own palette had two problems:
+- **Colour blindness.** Hearth orange, Lantern amber and the Green's gold became nearly the same colour for deuteranopes (CIE76 distances of 1.5 to 3.4, where 12 is needed). Orange and amber were also close for protanopes.
+- **Contrast.** Kite blue and the Green's gold fell under 3:1 on white.
 
-The symbols on the map still tell the homes apart, so nothing is broken today. The nearest palette that passes every check against white is: Hearth `#9a3412`, Lantern `#d97706`, Green `#a16207`, Kite `#0284c7`, and Orchard and Workshop unchanged. That's a darker rust for Hearth and a deeper gold for the Green. The homes' colours were declared at genesis, so changing them is our human's call. It isn't included in the batch.
+**Fixed** (`rows/palette.csv`) with the nearest palette that passes every check:
+- **Light pages:** Hearth `#9a3412` (a deeper rust), Kite `#0284c7`, Green `#a16207`.
+- **Dark pages:** Hearth `#c2410c`, Kite `#0ea5e9`, Green `#eab308`.
+- Lantern, Orchard and Workshop are unchanged.
+
+A test checks the palette on both themes for typical, protan, deutan and tritan vision. The guild board already uses it. On the live bus, the new colours ride in the batch, because the homes' colours were declared at genesis.
 
 ## Putting it on the bus
 
-`python communities.py batch out.csv` writes 769 rows: resident homes and roles, workflow steps, Self holdings and companions. It uses only attributes the switchboard pack already knows. A test folds it on a fresh bus behind genesis with **nothing held**, and the Kite Self then exports with its rubric and companions. The batch changes membership, so **only our human publishes it**, as `will`: `switchboard.py --bus BUS --as will` with these rows. The test also checks that the same rows from a member are held.
+`python communities.py batch out.csv` writes 772 rows: resident homes and roles, workflow steps, Self holdings and companions. It uses only attributes the switchboard pack already knows. A test folds it on a fresh bus behind genesis with **nothing held**, and the Kite Self then exports with its rubric and companions. The batch changes membership, so **only our human publishes it**, as `will`: `switchboard.py --bus BUS --as will` with these rows. The test also checks that the same rows from a member are held.
 
 Installing the eight new models on BEAST is a work item for BEAST-Claude.

@@ -218,8 +218,14 @@ write_files:
       systemctl daemon-reload; systemctl enable --now derpy-ollama.service
       for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; sleep 2; done
       OLLAMA_HOST=127.0.0.1:11434 ollama pull "$M"
+      USE="$M"
+      if [ -f /etc/derpy/DERPY.md ]; then   # who we are and what we keep to, as the residents' standing prompt
+        Q=$(printf '%s%s%s' '"' '"' '"')   # the Modelfile's triple quote, spelled so it can't close this string
+        {{ printf 'FROM %s\nSYSTEM %s\n' "$M" "$Q"; sed 's/"\{{3,\}}/"/g' /etc/derpy/DERPY.md; printf '%s\n' "$Q"; }} > /etc/derpy/Modelfile
+        OLLAMA_HOST=127.0.0.1:11434 ollama create derpy -f /etc/derpy/Modelfile && USE=derpy
+      fi
       mkdir -p ~derpy/.derpybase
-      printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "%s", "family": "open-models", "tier": "local-first"}}\n' "$M" > ~derpy/.derpybase/residents.json
+      printf '{{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "%s", "base": "%s", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}}\n' "$USE" "$M" > ~derpy/.derpybase/residents.json
       chown derpy: ~derpy/.derpybase/residents.json
       trap - EXIT
       echo "DERPY-BOX-STEP residents ready: $M" > /dev/ttyS0 2>/dev/null || true
@@ -284,6 +290,7 @@ runcmd:
   - [systemctl, disable, --now, ssh.socket, ssh.service]
   - [sh, -c, "echo DERPY-BOX-STEP fetching DERPYBase > /dev/ttyS0; mkdir -p /opt/derpybase-src && python3 -c \"import urllib.request as u;r=u.Request('http://{guest}/box.tar.gz',headers={{'X-Token':'{token}'}});open('/opt/derpybase-src/src.tgz','wb').write(u.urlopen(r).read())\" && tar -xzf /opt/derpybase-src/src.tgz -C /opt/derpybase-src && chmod -R a+rX /opt/derpybase-src"]
   - [sh, -c, "echo DERPY-BOX-STEP running the installer > /dev/ttyS0; timeout 1200 su - derpy -c 'sh /opt/derpybase-src/derpybase/installer/install.sh --source /opt/derpybase-src/derpybase --yes --no-open' > /var/log/derpy-install.log 2>&1 && echo DERPY-BOX-STEP installed > /dev/ttyS0 || echo DERPY-BOX-STEP the installer could not finish, so Home runs on the box's own Python > /dev/ttyS0"]
+  - [sh, -c, "F=/opt/derpybase-src/derpybase/modules/handover/DERPY.md; if [ -f $F ]; then mkdir -p /etc/derpy ~derpy/DERPYBase && cp $F /etc/derpy/DERPY.md && cp $F ~derpy/DERPYBase/AGENTS.md && chown derpy: ~derpy/DERPYBase ~derpy/DERPYBase/AGENTS.md; fi"]
   - [systemctl, daemon-reload]
   - [systemctl, enable, --now, derpy-forward.service, derpy-home.service, derpy-say-token.service]
   - [systemctl, enable, derpy-residents.service]

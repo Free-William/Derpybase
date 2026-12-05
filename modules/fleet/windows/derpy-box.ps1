@@ -129,6 +129,9 @@ if (-not (Has-Box)) {
         "u.urlopen('https://codeload.github.com/$Repo/zip/master', timeout=300).read())`"; python3 -m zipfile -e src.zip x; " +
         "mv x/* derpybase; rm -rf x src.zip; chmod -R a+rX /opt/derpybase-src") | Out-Null
   }
+  # who we are and what we keep to (modules/handover/DERPY.md): the box's AGENTS.md and the residents' standing prompt
+  Sh ("F=/opt/derpybase-src/derpybase/modules/handover/DERPY.md; if [ -f `$F ]; then mkdir -p /etc/derpy /home/derpy/DERPYBase && " +
+      "cp `$F /etc/derpy/DERPY.md && cp `$F /home/derpy/DERPYBase/AGENTS.md && chown derpy: /home/derpy/DERPYBase /home/derpy/DERPYBase/AGENTS.md; fi") | Out-Null
   Wsl @("--terminate", $Name) -Quiet | Out-Null   # wsl.conf takes effect on the next start
   Say "running DERPYBase's installer inside the box (a few minutes)"
   $inst = Sh ("cd; timeout 1200 sh /opt/derpybase-src/derpybase/installer/install.sh --source /opt/derpybase-src/derpybase " +
@@ -148,10 +151,22 @@ if ($want -and -not $hasRes) {
   Say "the residents come along: $ResidentsModel, a local model, so Derpy works local-first (downloading now, in the background)"
   Sh ("if ! command -v zstd >/dev/null || ! command -v curl >/dev/null; then apt-get update -q && apt-get install -y -q zstd curl; fi; " +
       "[ -x /usr/bin/ollama ] || curl -fsSL https://ollama.com/download/ollama-linux-amd64.tar.zst | tar x --zstd -C /usr") | Out-Null
-  $pull = ("for i in `$(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; " +
-           "pgrep -u `$(id -u) -x ollama >/dev/null || (OLLAMA_HOST=127.0.0.1:11434 nohup /usr/bin/ollama serve > ~/ollama.log 2>&1 &); sleep 2; done; " +
-           "OLLAMA_HOST=127.0.0.1:11434 ollama pull $ResidentsModel > ~/residents.log 2>&1 && mkdir -p ~/.derpybase && " +
-           "printf '{`"runtime`": `"ollama`", `"url`": `"http://127.0.0.1:11434`", `"model`": `"$ResidentsModel`", `"family`": `"open-models`", `"tier`": `"local-first`"}\n' > ~/.derpybase/residents.json")
+  $pull = @'
+for i in $(seq 1 60); do
+  curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break
+  pgrep -u $(id -u) -x ollama >/dev/null || (OLLAMA_HOST=127.0.0.1:11434 nohup /usr/bin/ollama serve > ~/ollama.log 2>&1 &)
+  sleep 2
+done
+export OLLAMA_HOST=127.0.0.1:11434
+ollama pull MODEL > ~/residents.log 2>&1 || exit 1
+USE=MODEL
+if [ -f /etc/derpy/DERPY.md ]; then
+  { printf 'FROM %s\nSYSTEM """\n' MODEL; sed 's/"""/"/g' /etc/derpy/DERPY.md; printf '"""\n'; } > ~/.derpy-Modelfile
+  ollama create derpy -f ~/.derpy-Modelfile >> ~/residents.log 2>&1 && USE=derpy
+fi
+mkdir -p ~/.derpybase
+printf '{"runtime": "ollama", "url": "http://127.0.0.1:11434", "model": "%s", "base": "MODEL", "family": "open-models", "tier": "local-first", "preamble": "/etc/derpy/DERPY.md"}\n' "$USE" > ~/.derpybase/residents.json
+'@ -replace "MODEL", $ResidentsModel
   Start-Process -WindowStyle Hidden wsl.exe -ArgumentList "-d $Name -u derpy -- sh -c `"echo $(B64 $pull) | base64 -d | sh`""
 } elseif (-not $want -and -not $hasRes) {
   Say "no local model this time: this computer has $([int]($hostMb / 1024)) GB of memory, and the residents want 16 (add -Residents to have them anyway)"

@@ -501,6 +501,9 @@ class Box(unittest.TestCase):
         self.assertIn('M="%s"' % box.RESIDENTS_MODEL, on)
         self.assertIn("OLLAMA_HOST=127.0.0.1:11434", on)     # the runtime listens on the box's own loopback only
         self.assertIn('"tier": "local-first"', on)
+        self.assertIn("modules/handover/DERPY.md", on)        # who we are: the box's AGENTS.md and the residents' prompt
+        self.assertIn("~derpy/DERPYBase/AGENTS.md", on)
+        self.assertIn("ollama create derpy", on)
         self.assertNotIn("{model}", on)
         self.assertGreater(box.host_mem_mb(), 0)
 

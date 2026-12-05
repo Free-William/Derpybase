@@ -81,10 +81,10 @@ footer{border-top:1px solid var(--rule)}
 <header class="band top">
 <div class="wrap">
 <h1>A vendor would quote $6&ndash;10M and about 20 months for what we built in 11 days</h1>
-<p class="lede">Three blind estimators priced a neutral spec of DERPYBase (20 work packages, priced at its real maturity: working prototypes and first passes, nothing production-grade). They never saw the repo, the dates or who built it. The spec work began on 24 November; 11 days later all of it exists. Counting from the day the team space opened (18 October) instead, it is 48 days, and we show that bound too. DERPYBase is still free.</p>
+<p class="lede">Three blind estimators priced a neutral spec of DERPYBase (20 work packages, priced at its real maturity: working prototypes and first passes, nothing production-grade). They never saw the repo, the dates or who built it. The spec work began on 24 November; 11 days later all of it exists. DERPYBase is still free.</p>
 <div class="clockcard">
 <div class="clockhead"><h3>Their clocks and ours, one axis, true scale</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="play">Run the clocks</button><button class="btn" id="snd" aria-pressed="false">Sound off</button></div></div>
-<div class="fig" id="clockfig" style="min-height:270px"><svg id="clocks" role="img" aria-label="Vendor schedules of 18 to 22 months next to our 48-day, 11-day and 5-day clocks"></svg></div>
+<div class="fig" id="clockfig" style="min-height:270px"><svg id="clocks" role="img" aria-label="Vendor schedules of 18 to 22 months next to our 11-day and 5-day clocks"></svg></div>
 <p class="cap" id="cap" aria-live="polite"></p>
 </div>
 <div class="figs">
@@ -93,7 +93,7 @@ footer{border-top:1px solid var(--rule)}
 <div><b>219&ndash;320</b><span>person-months (18&ndash;27 person-years)</span></div>
 <div><b>15&ndash;28%</b><span>chance a vendor delivers full scope on time</span></div>
 <div class="us"><b>11 days</b><span>since the spec work began, 24 Nov; 443 commits, 73 PRs</span></div>
-<div class="us"><b>48 days</b><span>conservative bound: since the team space opened, 18 Oct</span></div>
+<div class="us"><b>50&ndash;60x</b><span>faster in calendar time than the vendor estimates</span></div>
 </div>
 </div>
 </header>
@@ -155,7 +155,7 @@ footer{border-top:1px solid var(--rule)}
 <div>
 <h2>What a skeptic should knock, before they do</h2>
 <ol class="knock">
-<li><b>Which clock?</b> The headline clock starts 24 Nov, when the spec work began (the eight core rules); before that, Will says, it was play and Tableau pipelines. But that play built habits and Tableau lessons that fed in, so the 48-day clock from 18 Oct is shown as the conservative bound. The 5.1-day repo clock flatters us and isn't used for ratios. Twenty years of Will's BI experience is on no clock at all.</li>
+<li><b>Which clock?</b> The project clock starts 24 Nov, when the DERPYBase spec work began (the eight core rules). Before that came personal exploratory learning and theory testing, plus Will's twenty years of BI work: prior experience, the way any team brings it, not project time. The 5.1-day repo clock flatters us and isn't used for ratios.</li>
 <li><b>The spec was written from a finished system.</b> Unknowns were already solved. A vendor would pay for discovery we did along the way.</li>
 <li><b>Reviews are self-reported.</b> GitHub shows 0 formal reviews and 0 inline comments across 73 PRs; the 125 fixed review findings live in PR bodies and STATUS.md. Most checkers were Claude.</li>
 <li><b>Nothing is production-grade.</b> Invented data, about 22,000 rows at most, no logins or multi-user model, plugins run only in mock hosts, Power BI modules not opened in Desktop.</li>
@@ -167,8 +167,8 @@ footer{border-top:1px solid var(--rule)}
 </div>
 <div class="panel">
 <h3>So what survives?</h3>
-<p>Even on the slow clock and the cheap vendor, a conventional team quotes about 18 months and $2M+ for scope that exists here now, at its real maturity, with tests and deliberate-break checks a vendor would usually skip (the analogue estimator adds 25&ndash;35% for that discipline alone).</p>
-<p>Calendar ratio: 18&ndash;22 months against 11 days is about <b>50&ndash;60x</b>. On the conservative 48-day bound it is still <b>11&ndash;14x</b>. The 5.1-day repo burst would give over 100x; we don't use it.</p>
+<p>Even the cheapest vendor quotes about 18 months and $2M+ for scope that exists here now, at its real maturity, with tests and deliberate-break checks a vendor would usually skip (the analogue estimator adds 25&ndash;35% for that discipline alone).</p>
+<p>Calendar ratio: 18&ndash;22 months against 11 days is about <b>50&ndash;60x</b>. The 5.1-day repo burst would give over 100x; we don't use it.</p>
 <p class="mut small">Not claimed: market value, production readiness, or that a vendor would have built the same thing.</p>
 </div>
 </div></section>
@@ -264,7 +264,7 @@ sb.addEventListener("click",()=>{snd=!snd;setS();try{localStorage.setItem("vq-sn
 const beep=(f,d,cap)=>{if(cap)$("cap").textContent=cap;if(!snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
 
 /* clocks */
-const CL=[["Vendor, analogue estimate","18 months",548,"ven"],["Vendor, bottom-up estimate","22 months",670,"ven"],["Vendor, parametric estimate","20 months",608,"ven"],["Ours, since team space opened","48 days",48,"mag"],["Ours, since spec work began","11 days",11,"mag"],["Ours, first repo commit to now","5.1 days",5.1,"mag"]];
+const CL=[["Vendor, analogue estimate","18 months",548,"ven"],["Vendor, bottom-up estimate","22 months",670,"ven"],["Vendor, parametric estimate","20 months",608,"ven"],["Ours, since spec work began","11 days",11,"mag"],["Ours, first repo commit to now","5.1 days",5.1,"mag"]];
 let prog=1;
 const cs=$("clocks");
 const drawClocks=()=>{const W=cs.clientWidth,H=cs.clientHeight;const narrow=W<560;const lw=narrow?0:230,top=narrow?8:10,rh=(H-top-24)/CL.length,bh=Math.min(18,rh*.36),x0=lw+(narrow?18:8),x1=W-70,max=700;let s="";

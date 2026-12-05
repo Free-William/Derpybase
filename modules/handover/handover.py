@@ -492,14 +492,17 @@ def start_here(agents, plan, v, stamp):
         "## While your claim settles", "",
         "A claim settles once every box that wrote to the bus in the 45 minutes before it has written a later file "
         "(modules/switchboard/README.md). Until then it shows as claimed but isn't yours yet. Usually a box's next "
-        "tick settles it within 5 minutes; a cloud session has no tick, so it settles when that session next writes.",
+        "tick settles it within 5 minutes. A writer with no loop (a cloud thread, a phone or desktop session) runs "
+        "`tick` whenever it touches the bus, so it beats as soon as it sees a claim waiting on it. There is no timeout: "
+        "a box that goes quiet holds the claim until it writes again.",
         "",
         "- Prepare the change locally (branch, edits, tests), but don't push, publish, post or mark it done.",
         "- `inbox` names the writer you're waiting on and when it last wrote. Ask it to beat: "
         "`switchboard.py say \"claim <id> waits on your next file\" --to member:<writer>`. "
         "If nothing comes within an hour, post on the Habitat and take other work.",
         "- If the claim is held as \"already claimed by\" someone earlier, drop your local change or offer it to them.",
-        "- Anything with outside effects (a merge, a post, a message to a person) happens once, by the settled owner.", "",
+        "- Anything with outside effects (a merge, a post, a message to a person) starts only on a settled claim and "
+        "records a `receipt` on the item; a retry checks for that receipt first.", "",
         "## Reading this on Drive", "",
         "Links between files may not open in Drive. Everything is also in ALL-IN-ONE.md, in this order: DERPY.md, "
         "START-HERE.md, PLAYBOOK.md, STATE.md (the work board, pull requests, time and tokens), AGENTS-TABLE.md, "

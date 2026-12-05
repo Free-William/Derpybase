@@ -125,6 +125,7 @@ function tween(A, B, u){
 // nodes swaps them (after() does it), and a piece that belongs to the other set is refused with the swap as its fix.
 const PIECES = {
   n_energy: {label: 'US energy', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Fossil fuels, Nuclear, Renewables, then the US total (EIA Table 1.3)'},
+  n_sectors: {label: 'US energy flow', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Electric power, then Residential, Commercial, Industrial, Transportation and the electricity losses (EIA Tables 2.2–2.6)'},
   n_plant: {label: 'Wood-to-gas plant', rail: 'nodes', teeth: ['node'], tip: 'Nodes: wood, drying, gasification, methanation, CO2 removal, gas; the steam network; losses and exits (PSI/EPFL published figures)'},
   l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each flow row joins its from node to its to node'},
   w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu (US energy); links become bands as wide as the energy they carry'},
@@ -141,12 +142,13 @@ const MODES = ['nodes', 'network', 'sankey', 'layered', 'loop'];
 const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey', loop: 'Sankey with loops'};
 const PLANT_CUES = ['c_flow', 'c_balance'], YEAR_CUES = ['c_ghost', 'c_trend', 'c_tint'];
 const on = (b, r) => ((b || {})[r] || []).length > 0;
-const sourceOf = b => ((b || {}).nodes || [])[0] === 'n_plant' ? 'plant' : 'energy';
+const sourceOf = b => { const n = ((b || {}).nodes || [])[0]; return n === 'n_plant' ? 'plant' : n === 'n_sectors' ? 'sectors' : 'energy'; };
+const kindOf = b => sourceOf(b) === 'plant' ? 'plant' : 'energy';
 function mode(b){
   if (!on(b, 'nodes')) return 'empty';
   const bands = on(b, 'links') && on(b, 'weight');
   if (bands && sourceOf(b) === 'plant' && on(b, 'loop')) return 'loop';
-  if (bands && sourceOf(b) === 'energy' && on(b, 'layer')) return 'layered';
+  if (bands && kindOf(b) === 'energy' && on(b, 'layer')) return 'layered';
   if (bands) return 'sankey';
   if (on(b, 'links')) return 'network';
   return 'nodes';
@@ -154,12 +156,13 @@ function mode(b){
 const cuesOf = b => { const m = mode(b), has = c => ((b || {}).cues || []).includes(c), pl = sourceOf(b) === 'plant' && (m === 'loop' || m === 'sankey');
   return {ghost: m === 'layered' && has('c_ghost'), trend: m === 'layered' && has('c_trend'), tint: m === 'layered' && has('c_tint'), flow: pl && has('c_flow'), balance: pl && has('c_balance')}; };
 const SWAP = {plant: s => { s.nodes = ['n_plant']; if (on(s, 'weight')) s.weight = ['w_mj']; s.layer = []; s.cues = (s.cues || []).filter(c => PLANT_CUES.includes(c)); },
-  energy: s => { s.nodes = ['n_energy']; if (on(s, 'weight')) s.weight = ['w_quads']; s.loop = []; s.cues = (s.cues || []).filter(c => YEAR_CUES.includes(c)); }};
+  energy: s => { if (s.nodes[0] !== 'n_sectors') s.nodes = ['n_energy']; if (on(s, 'weight')) s.weight = ['w_quads']; s.loop = []; s.cues = (s.cues || []).filter(c => YEAR_CUES.includes(c)); }};
 // Whether a piece fits, and if not, why and the one change that makes it fit (the board shows both).
 function fit(id, rail, st){
-  const P = PIECES[id], src = sourceOf(st), bands = s => { s.links = ['l_flow']; s.weight = [s.nodes[0] === 'n_plant' ? 'w_mj' : 'w_quads']; };
+  const P = PIECES[id], src = kindOf(st), bands = s => { s.links = ['l_flow']; s.weight = [s.nodes[0] === 'n_plant' ? 'w_mj' : 'w_quads']; };
   if (rail === 'nodes'){
     if (!on(st, 'nodes') || st.nodes[0] === id) return {ok: true, forecast: 'draws the nodes in their columns'};
+    if (id !== 'n_plant' && st.nodes[0] !== 'n_plant') return {ok: true, forecast: id === 'n_sectors' ? 'swaps to the US energy flow: sources into electric power and the four sectors, with the losses' : 'swaps to US primary energy by source and group'};
     return {ok: true, forecast: id === 'n_plant' ? 'swaps to the plant: Quads becomes MJ, and Year and its cues come off (one design point, no years)' : 'swaps to US energy: MJ becomes Quads, and Loops back and the plant cues come off (no flow goes back)'};
   }
   if (!on(st, 'nodes')){ const want = id === 'r_loop' || id === 'w_mj' || PLANT_CUES.includes(id) ? 'n_plant' : 'n_energy', nm = PIECES[want].label;
@@ -187,26 +190,26 @@ function fit(id, rail, st){
 // Taking a piece out takes out what depends on it; swapping the nodes swaps what belongs to them.
 function after(st){
   if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'loop', 'cues'].forEach(r => st[r] = []); return; }
-  SWAP[sourceOf(st)](st);
+  SWAP[kindOf(st)](st);
   if (!(on(st, 'links') && on(st, 'weight'))){ st.layer = []; st.loop = []; st.cues = (st.cues || []).filter(() => false); }
   if (!on(st, 'layer')) st.cues = (st.cues || []).filter(c => !YEAR_CUES.includes(c));
 }
 // Recipes in the gallery's shared format (semantic-layer/ux/hybrids/README.md), with the words it lacks listed.
-const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows) or 'plant' (the wood-to-gas plant's steps, hub, losses and exits)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads' or 'MJ'", "layers: {by: 'year'} (one Sankey per year, stacked)", "loops: true (flows that go back drawn as loops)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change) or ['flow', 'balance'] (the plant)"];
+const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows), 'sectors' (EIA sources, electric power, the four sectors and the losses) or 'plant' (the wood-to-gas plant's steps, hub, losses and exits)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads' or 'MJ'", "layers: {by: 'year'} (one Sankey per year, stacked)", "loops: true (flows that go back drawn as loops)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change) or ['flow', 'balance'] (the plant)"];
 const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint', flow: 'c_flow', balance: 'c_balance'};
 function toRecipe(b){
   const m = mode(b); if (m === 'empty') return null;
   const pl = sourceOf(b) === 'plant';
-  const r = {nodes: {by: pl ? 'plant' : 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'bar'}};
+  const r = {nodes: {by: sourceOf(b)}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'bar'}};
   if (on(b, 'weight')) r.size = pl ? 'MJ' : 'quads';
   if (m === 'layered'){ r.layers = {by: 'year'}; r.cues = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); }
   if (pl && (m === 'loop' || m === 'sankey')){ if (m === 'loop') r.loops = true; const c = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); if (c.length) r.cues = c; }
   return r;
 }
 function fromRecipe(r){
-  if (!r || !r.nodes || (r.nodes.by !== 'energy' && r.nodes.by !== 'plant')) return {why: 'Layered flows have node rows for US energy (EIA) and for a wood-to-gas plant.', fix: {path: 'nodes.by', value: 'energy'}};
+  if (!r || !r.nodes || !['energy', 'sectors', 'plant'].includes(r.nodes.by)) return {why: 'Layered flows have node rows for US energy (EIA, by source or by sector) and for a wood-to-gas plant.', fix: {path: 'nodes.by', value: 'sectors'}};
   const pl = r.nodes.by === 'plant', unit = pl ? 'MJ' : 'quads';
-  const b = {nodes: [pl ? 'n_plant' : 'n_energy'], links: [], weight: [], layer: [], loop: [], cues: []}, mark = (r.draw || {}).mark;
+  const b = {nodes: [pl ? 'n_plant' : r.nodes.by === 'sectors' ? 'n_sectors' : 'n_energy'], links: [], weight: [], layer: [], loop: [], cues: []}, mark = (r.draw || {}).mark;
   if (r.links){ if (r.links.via !== 'flow') return {why: pl ? 'Plant links are flow rows: from a step to the next, to a loss, to the steam network or back.' : 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
   if (r.size){ if (String(r.size).toLowerCase() !== unit.toLowerCase()) return {why: pl ? `The plant is sized in MJ per MJ of wood, not ${r.size}.` : `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: unit}}; b.weight = [pl ? 'w_mj' : 'w_quads']; }
   if ((mark === 'band' || r.layers || r.loops) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
@@ -280,9 +283,9 @@ function stageSVG(M, Fr, y, m, cues, o){
     }
   });
   out.push(`<g class="lx-labels">${lab.join('')}</g>`);
-  const heads = ['Sources', 'Groups', 'Total'];
+  const heads = M.data.heads || ['Sources', 'Groups', 'Total'];
   out.push(heads.map((h, i) => `<text class="lx-head" x="${Fr.X[i] + Fr.bw / 2}" y="16" text-anchor="middle">${h}</text>`).join(''));
-  return `<svg class="lx-svg lx-${m}" viewBox="0 0 ${Fr.W} ${Fr.H}" width="100%" role="img" aria-label="${esc(MODE_NAME[m])} of US primary energy${m === 'layered' ? ', ' + y + ' in front' : ''}">${out.join('')}</svg>`;
+  return `<svg class="lx-svg lx-${m}" viewBox="0 0 ${Fr.W} ${Fr.H}" width="100%" role="img" aria-label="${esc(MODE_NAME[m])} of ${esc(M.data.short || 'US primary energy')}${m === 'layered' ? ', ' + y + ' in front' : ''}">${out.join('')}</svg>`;
 }
 // The deck: every layer as a card. Behind the front year, a card's bands are tinted by change against it.
 function deckHTML(M, y, cues){
@@ -324,9 +327,9 @@ function view(el, data, o){
     const {W, H} = size(), m = mode(C.board), cues = cuesOf(C.board);
     C.Fr = frame(M, W, H, {X: [Math.round(W * (cues.trend ? .27 : .2)), Math.round(W * .55), Math.round(W * (cues.trend ? .79 : .8))]});
     if (m !== 'layered') C.year = M.years[M.years.length - 1];
-    const head = `<div class="lx-top"><div class="lx-title"><b>US primary energy</b> <span>by source, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
+    const head = `<div class="lx-top"><div class="lx-title"><b>${esc(data.short || 'US primary energy')}</b> <span>${esc(data.sub || 'by source')}, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
       (m === 'layered' ? `<p class="lx-say" aria-hidden="true">${esc(movers(M, C.year).text)}</p>` : '') + (m === 'layered' ? `<div class="lx-ctl"><button type="button" data-lx="prev" aria-label="Earlier year">◀</button><button type="button" data-lx="play" aria-pressed="${C.playing}">${C.playing ? '❚❚ Pause' : '▶ Play the years'}</button><button type="button" data-lx="next" aria-label="Later year">▶</button></div>` : '') + '</div>';
-    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)} Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)}${data.heads ? '' : ' Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).'}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
   }
@@ -396,7 +399,7 @@ function view(el, data, o){
   return C;
 }
 
-const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, sourceOf, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
+const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, sourceOf, kindOf, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowLayers;
 root.FlowLayers = FlowLayers;
 })(typeof window !== 'undefined' ? window : globalThis);

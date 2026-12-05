@@ -102,6 +102,29 @@ const rb = L.fromRecipe(full);
 check('recipe → board → recipe round trip', rb.board && JSON.stringify(L.toRecipe(rb.board)) === JSON.stringify(Object.assign({nodes: {by: 'energy'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads', layers: {by: 'year'}, cues: ['ghost', 'trend', 'tint']})), L.toRecipe(rb.board));
 check('recipe refusals carry a fix', (() => { try { return L.fromRecipe({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'patients'}).fix.value === 'quads' && L.fromRecipe({nodes: {by: 'energy'}, cues: ['ghost'], links: {via: 'flow'}}).fix.path === 'layers' && L.fromRecipe({nodes: {by: 'energy'}, layers: {by: 'month'}, links: {via: 'flow'}}).fix.value === 'year'; } catch (e) { return false; } })());
 
+// ---------------------------------------------------------------- the energy flow by sector (Tables 2.2–2.6)
+const S = require(path.join(__dirname, 'energy', 'sectors_rows.json'));
+const sv = {}; fs.readFileSync(path.join(__dirname, 'energy', 'eia-mer-sectors-annual.csv'), 'utf8').split(/\r?\n/).slice(1).forEach(line => { const c = line.match(/("([^"]*)"|[^,]*)(,|$)/g).map(x => x.replace(/,$/, '').replace(/^"|"$/g, '')); if (c.length > 3) sv[c[1] + '@' + c[2].slice(0, 4)] = +c[3] || 0; });
+const ev = (m, y) => m.split('+').reduce((t, part) => t + part.split('-').reduce((u, x, i) => u + (i ? -1 : 1) * (sv[x + '@' + y] || 0), 0), 0) / 1000;
+const badS = S.rows.filter(r => Math.abs(r.quads - Math.max(0, ev(r.msn, r.year))) > 2e-6);
+check('every sector band is its EIA series (or the industrial coal remainder), read from the CSV here', S.rows.length === 451 && !badS.length, badS.slice(0, 3));
+const balS = [];
+for (const y of S.years){
+  for (const [id, L] of [['res', 'R'], ['com', 'C'], ['ind', 'I'], ['tra', 'A']]){ const into = S.rows.filter(r => r.year === y && r.to === id).reduce((t, r) => t + r.quads, 0), lo = sv[`LO${L}CBUS@${y}`] / 1000;
+    if (Math.abs(into + lo - sv[`TE${L}CBUS@${y}`] / 1000) > .0006) balS.push([y, id, into + lo, sv[`TE${L}CBUS@${y}`] / 1000]); }
+  const pin = S.rows.filter(r => r.year === y && r.to === 'power').reduce((t, r) => t + r.quads, 0), pout = S.rows.filter(r => r.year === y && r.from === 'power').reduce((t, r) => t + r.quads, 0);
+  if (Math.abs(pin - pout) > .001 || Math.abs(pin - sv[`TXEIBUS@${y}`] / 1000) > .001) balS.push([y, 'power', pin, pout]);
+}
+check('each sector + its losses = EIA Total Energy, and electric power in = out = EIA Total Primary, every year', !balS.length, balS.slice(0, 3));
+const crossS = [];
+for (const y of [2015, 2020, 2025]) for (const id of ['solar', 'wind', 'hydro', 'geo', 'bio', 'nuclear', 'gas', 'coal', 'oil']){ const a = S.rows.filter(r => r.year === y && r.from === id).reduce((t, r) => t + r.quads, 0), b = rowOf(y, id).quads; if (Math.abs(a - b) > .03) crossS.push([y, id, a, b]); }
+check('each source summed over power and the sectors matches Table 1.3 within 0.03 quads (coal coke, supplemental gas)', !crossS.length, crossS);
+check('known-bad: a year of the sector rows read as the next year fails the CSV check', S.rows.some(r => r.year < 2025 && Math.abs(r.quads - Math.max(0, ev(r.msn, r.year + 1))) > .01));
+const MS = L.model(S), tS = L.trend(MS.nodeSeries.coal), lS = L.trend(MS.nodeSeries.lost);
+check('the sector flow says what EIA says: coal ▼ −44%, losses shrink, electric power is the middle column', L.badge(tS).text === '−44%' && lS.dir === 'down' && MS.node('power').col === 1 && S.heads[1] === 'Electric power', [L.badge(tS), lS]);
+const rs = L.fromRecipe({nodes: {by: 'sectors'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues: ['ghost']});
+check('a sectors recipe builds the layered board on the sector nodes and reads back', rs.board && rs.board.nodes[0] === 'n_sectors' && L.mode(rs.board) === 'layered' && L.toRecipe(rs.board).nodes.by === 'sectors');
+
 // ---------------------------------------------------------------- portable like FlowView
 const code = src.replace(/\/\/.*$/gm, '');
 check('layers.js assigns no innerHTML and uses no `arguments`', !/\.innerHTML\s*=|outerHTML\s*=|insertAdjacentHTML|document\.write/.test(code) && !/\barguments\b/.test(code));
@@ -117,6 +140,11 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { chromium
   await p.goto('file://' + path.resolve(PAGE) + '#layers'); await p.waitForFunction(() => window.FLOWS && FLOWS.layersLast && document.querySelector('#fllayers .lx-svg'));
   const s0 = await p.evaluate(() => ({m: FLOWS.layersLast.mode, cards: document.querySelectorAll('#fllayers .lx-card').length, on: document.querySelector('#fllayers .lx-card.on').dataset.year, tab: state.tab, deep: document.querySelector('#fllayers').getBoundingClientRect().top < 300}));
   check('#layers opens the Flows tab at a layered Sankey, 11 cards, 2025 in front', s0.m === 'layered' && s0.cards === 11 && s0.on === '2025' && s0.tab === 'flows' && s0.deep, s0);
+  const dft = await p.evaluate(async () => { const sec = document.querySelector('#fllayers'), r = {src: FLOWS.layersLast.source, title: sec.querySelector('.lx-title b').textContent, heads: [...sec.querySelectorAll('.lx-head')].map(t => t.textContent)};
+    sec.querySelector('[data-lpre="source"]').click(); r.src2 = FLOWS.layersLast.source; r.title2 = sec.querySelector('.lx-title b').textContent; r.m2 = FLOWS.layersLast.mode;
+    sec.querySelector('[data-lpre="energy"]').click(); r.src3 = FLOWS.layersLast.source; r.ai = PLANROUTES.hooks.flows('show US energy over time', {}).flows.recipe.nodes.by; r.ai2 = PLANROUTES.hooks.flows('US primary energy by source over time', {}).flows.recipe.nodes.by; return r; });
+  check('#layers opens on the US energy flow (sources, electric power, sectors); the by-source chip swaps the data and back', dft.src === 'sectors' && dft.title === 'US energy flow' && dft.heads.join() === 'Sources,Electric power,Sectors' && dft.src2 === 'energy' && dft.title2 === 'US primary energy' && dft.m2 === 'layered' && dft.src3 === 'sectors', dft);
+  check('the AI box draws energy over time as the sector flow, and "by source" as Table 1.3', dft.ai === 'sectors' && dft.ai2 === 'energy', dft);
   const pill = await p.evaluate(async () => { const t1 = document.querySelector('.draft').textContent; switchTab('dash'); await new Promise(r => setTimeout(r, 200)); const t2 = document.querySelector('.draft').textContent; switchTab('flows'); document.querySelector('#fllayers').scrollIntoView(); await new Promise(r => setTimeout(r, 300)); return {t1, t2, t3: document.querySelector('.draft').textContent}; });
   check('the header pill says Real data · US EIA on the layered board and Invented data elsewhere', pill.t1 === 'Real data · US EIA' && pill.t2 === 'Invented data' && pill.t3 === 'Real data · US EIA', pill);
   const same = await p.evaluate(() => { const K = FLOWS.layers().K, svg = document.querySelector('#fllayers .lx-svg'), want = FlowLayers.stageSVG(K.M, K.Fr, K.year, 'layered', FlowLayers.cuesOf(FLOWS.layersBoard));

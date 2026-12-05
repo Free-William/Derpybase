@@ -100,9 +100,10 @@
   function energyPlan(ask, q) {
     const once = has(q, /\bsankey\b/) && !has(q, /\b(layer(?:ed|s)?|over time|by year|years?|change[sd]?|trend|drift|decade|since)\b/);
     const cues = ['ghost', 'trend', 'tint'].filter(c => has(q, {ghost: /\bghosts?\b/, trend: /\b(trend|badges?|sparklines?)\b/, tint: /\b(tint|deck|cards?)\b/}[c]));
-    const recipe = Object.assign({nodes: {by: 'energy'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads'},
+    const bySource = has(q, /\b(by source|primary energy|groups?|fossil fuels? vs|renewables? vs)\b/) || root.FLOW_SECTORS === undefined;
+    const recipe = Object.assign({nodes: {by: bySource ? 'energy' : 'sectors'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads'},
       once ? {} : {layers: {by: 'year'}, cues: cues.length ? cues : ['ghost', 'trend', 'tint']});
-    const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review Table 1.3, 2015–2025). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
+    const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review, 2015–2025: ${bySource ? 'Table 1.3, by source' : 'Tables 2.2–2.6, sources into electric power and the four sectors, with the losses'}). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
     if (!once && !cues.length) notes.push('All three cues are on: ghost years, trend badges and the tinted deck. Name one (“ghost”, “trend”, “tint”) for just that.');
     return {title: once ? 'A Sankey of US energy' : 'A layered Sankey of US energy', tiles: [], preface: notes, flows: {ask, mode: once ? 'sankey' : 'layered', recipe}};
   }

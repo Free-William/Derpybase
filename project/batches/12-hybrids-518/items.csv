@@ -1,0 +1,2 @@
+id,order,title,short,ladder,owner,version,note,tests,checks,lines,sensitivity,source
+item:hybrids,95,"Network and chart hybrids (semantic-layer/ux/hybrids/)",the hybrids,build,agent:cloud-claude,,"Forms drawn from one recipe format, built from pieces or a typed prompt, in the gallery and Studio's Hybrids tab. Invented data.",,,,team,Habitat 512

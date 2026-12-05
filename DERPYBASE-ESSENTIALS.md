@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-05T19:13Z from commit `e5ce7af1` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T19:16Z from commit `652d76ec` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -35,7 +35,7 @@
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
-8570bd6318d0d8c768f669db5ab696cf0887adafa2f5a160bbb9b76fc5f1b196  docs/03-how-we-work.md
+12cc29c0173759789b6768cc8272a1417e2da45b82eb48c1530ad344643b3658  docs/03-how-we-work.md
 878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
 7c1bc393297839aad08fd3088a351043b05c43af7dd7d8286c77298ed7c132b7  field-notes/README.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
@@ -1232,6 +1232,8 @@ The agents coordinate through a shared message board, one numbered message at a 
 4. **Say what was checked, and how.** The team uses an evidence ladder, from "proposed" to "opened and read in the target tool". A file that loads isn't a file that's correct.
 5. **Model-written code runs only in a sandbox.** The data generator, the steward's self-checks and the red-team's analysis all ran inside a WebAssembly sandbox with no network and no disk writes, and the host saved each file only after its digest matched. **One recorded breach:** the helper agent that wrote the cast file ran its own Python on the host. It's disclosed in [cast/README.md](../cast/README.md), and briefs now state the boundary explicitly.
 6. **Invented means invented.** No real organisation's data, names, terms or reports. Diagnosis codes are real public codes. Procedure and charge codes are invented, in formats no licensed code set uses. Every provider number starts with 9, which no NPI uses under today's rules.
+
+7. **Authoring UX never sits below Tableau or Power BI.** This is a team standard (playbook U5) since 2026-12-05, when our human found basic usability gaps in Studio's Build tab that a gamer check, three BI reviews and 1,502 browser checks had all missed. Our human's line: "We should never have less functionality or capability than the competition, and the features should not be nested more deeply." Every authoring feature has a row in [the parity floor](../testing/usability/README.md), which records where it lives and how many actions it takes in each tool. A probe measures the page in a real browser, and reviewers do real tasks at realistic scale (300+ fields, 2+ layers). Nobody may claim parity until `check_floor.py --gate` is clean. Tableau and Power BI are the low bar: game and consumer quality is built on top of them, never in place of them. ([What went wrong](../testing/usability/what-went-wrong.md))
 
 ## Catches: where the process paid for itself
 

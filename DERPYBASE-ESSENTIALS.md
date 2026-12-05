@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-05T06:30Z from commit `93ea4e2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T08:05Z from commit `9f41967` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -26,11 +26,11 @@
 ## Sources (path and SHA-256)
 
 ```
-24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
+8141fc213fb047667d4cb842deab7f1509407598fa2f2ec92b784f3517defdfb  AGENTS.md
 695a59801282ac5464a0ebe258e2c700542267c9561938ee026e0cbcbd62eb70  README.md
 76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
-0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
+8f1878c95e38cceff0e09229537b3133209883b8ab563515253d59f902a09a70  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
@@ -72,6 +72,8 @@ addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/repor
 # For AI assistants using this repository
 
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
+
+**If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
 
 **If you can read only a few files,** ask for [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), which holds every document including the full spec, or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), which holds the core. Both are generated from the repository's files and list a digest for each source. The CSV data isn't in them.
 
@@ -772,6 +774,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Apps made of rows ([`apps/rowapp/`](apps/rowapp/README.md)) | **Built; six first-pass apps on invented data** | One engine and six packs (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), each a folder of CSV rows through the kernel's gate, with a plain-prompt baseline beside them. Three plain-prompt baselines and blend builds for the rules-heavy apps (finance close, prior auth, data catalog): each blend enforced 8 of 8 rules against 3.5 to 5.5 for the plain builds, in half the app code or less. Its 122 checks pass, including the page gate matching the kernel's type checks and the drawn rules map matching the store's history (2026-12-03; [doc 23](docs/23-drawn-from-rows.md)). Not reviewed by another family. |
 | Installer and Derpy Home ([`installer/`](installer/README.md)) | **Built; installs run on macOS, Ubuntu and Windows in CI** | One command (`curl … \| sh`, or PowerShell's `irm … \| iex`) or a double-click installs a private Python, the licence-checked packages and a `derpy` command, then opens Derpy Home on 127.0.0.1 (a per-run token and a Host check). 34 tests; the workflow installs on macOS, Ubuntu, Windows PowerShell 5.1 and PowerShell 7 (including a non-ASCII path), all green. Two fresh-context reviews, 30 findings applied. A real Windows run by BEAST-Claude and a source review by Codex or Argon were asked for (Habitat 492). |
 | Dossier builder ([`modules/dossier/`](modules/dossier/README.md)) | **Built; first pass on an invented person** | A working life as sourced rows on the row-app engine: job-hunt pictures (flow, history, lanes, skill bubbles), a resume written per posting from approved rows only, and a blueprint that ranks the closest DERPYBase examples for an idea and writes a starter row app. Runs from Derpy Home. 65 checks; two fresh reviews (code and security, and a first-time user), every finding fixed. No real user yet. |
+| Switchboard ([`modules/switchboard/`](modules/switchboard/README.md), [doc 29](docs/29-switchboard.md)) | **Built; first pass on a demo night, not yet used by the team** | The team's messages, work, claims, memories, time and community Selves as rows. Each writer appends hash-chained batch files to one bus folder, and every box folds the bus through the kernel's gate into its own store; given the same files, the same listing and the same code, the stores match (same digest). Five characters and the square (our human's working pick), with personas, residents and kits that travel as row sets. 10 MB stores growing to 100 MB. Play fills idle time. 56 tests pass, and 74 of 74 deliberate breaks are caught, in a Claude Code cloud container, including a four-process race and folds from made-up Drive and rclone listings and a sync-app copy (no real Drive run yet). Built by a cloud DERPY-Claude session; Codex's source review, BEAST-Claude's Windows and rclone run, and a sandbox fold by the steward are owed. |
 | Coordination as rows ([doc 21](docs/21-coordination-on-derpybase.md), [`coordination/`](coordination/README.md)) | **Built; a proposal the team hasn't adopted** | Claimed numbers (claim, then verify), desk leases, own-upload receipts and the steward's queue handed on, all as rows with generated views. 10 tests, 92 checks; 27 of 27 deliberate breaks caught. Two fresh-context reviews, every finding fixed. Agent ids are shared with `project/`. |
 | Project on DERPYBase ([`project/`](project/README.md)) | **Built; draft 3 awaiting acceptance from Argon and Codex** | The project's own status, decisions and agent briefs computed from evidence rows, plus a generated evidence ladder (`project/views/ladder.html`) that shows which items another model family has run, checked or reviewed. 15 tests, 75 checks; 16 of 16 deliberate breaks caught. This page stays hand-kept until Codex settles PD-10. |
 | Cold-start kit ([`testing/cold-start/`](testing/cold-start/README.md)) | **Built; run with AI stand-ins, not yet with outside people** | Invites, four tasks with no hints, an observer sheet and a feedback form for two or three real newcomers. The AI stand-in run's 25 findings are rows; the starter, Studio and installer fixes they asked for are on `master`. |

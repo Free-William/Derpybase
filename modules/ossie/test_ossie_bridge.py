@@ -383,8 +383,35 @@ class ApacheModels(unittest.TestCase):
                 back = ob.export_imported(c)
                 self.assertEqual(len(back), 1)
                 self.assertEqual(rt(back[0]), rt(doc))
+                self.assertEqual(ob.compare_docs(doc, back[0]), [])
                 if HAVE_JSONSCHEMA:
                     self.assertEqual(ob.check_schema(back[0]), [])
+
+    def test_two_part_key_keeps_its_column_pairs_in_order(self):   # Codex 1097
+        doc = {"version": ob.OSSIE_VERSION, "name": "pairs", "datasets": [
+            {"name": "lines", "source": "s.lines", "primary_key": ["line_id"], "fields": [
+                {"name": "line_id", "expression": {"sql": "line_id"}}, {"name": "order_no", "expression": {"sql": "order_no"}},
+                {"name": "region", "expression": {"sql": "region"}}]},
+            {"name": "orders", "source": "s.orders", "primary_key": ["order_no", "region"], "fields": [
+                {"name": "order_no", "expression": {"sql": "order_no"}}, {"name": "region", "expression": {"sql": "region"}}]}],
+            "relationships": [{"name": "line_order", "from": "lines", "to": "orders",
+                               "from_columns": ["order_no", "region"], "to_columns": ["order_no", "region"]}]}
+        rows, rec = ob.import_doc(doc)
+        self.assertFalse(rec.get("refused"))
+        c = fresh()
+        ob.admit(c, rows, "in", "2025-12-01T00:00:00Z")
+        back = ob.export_imported(c)[0]
+        self.assertEqual(ob.compare_docs(doc, back), [])
+        # negative control: swap only the target-side order; both copies pass check_doc, the comparison must not
+        swapped = json.loads(json.dumps(doc))
+        swapped["relationships"][0]["to_columns"] = ["region", "order_no"]
+        self.assertEqual(ob.check_doc(swapped), [])
+        diffs = ob.compare_docs(doc, swapped)
+        self.assertEqual(len(diffs), 1)
+        self.assertIn("line_order column pairs", diffs[0])
+        dropped = json.loads(json.dumps(doc))
+        dropped["datasets"][0]["fields"].pop()
+        self.assertIn("dataset lines field region only in first", ob.compare_docs(doc, dropped))
 
     def test_import_reads_source_columns_and_fields_apart(self):   # R7, R8
         doc = {"version": ob.OSSIE_VERSION, "name": "m", "datasets": [{"name": "o", "source": "s.o", "primary_key": ["id"], "fields": [

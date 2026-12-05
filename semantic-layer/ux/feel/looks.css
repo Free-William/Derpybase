@@ -73,3 +73,5 @@ body[data-feel-look] .skit .chip.skit-nofit,[data-feel-look] .skit .chip.skit-no
 /* the music toy: primary colours, a row of coloured keys along the top of every tile, and round pegs for buttons */
 body[data-feel-look=musictoy]{background-image:radial-gradient(circle at 20px 20px,rgba(21,101,192,.10) 0 4px,transparent 5px),radial-gradient(circle at 60px 60px,rgba(194,24,91,.09) 0 4px,transparent 5px);background-size:80px 80px}
 [data-feel-look=musictoy] .tile,.tile[data-feel-look=musictoy]{border-top-width:9px;border-image:repeating-linear-gradient(90deg,#e53935 0 12.5%,#fb8c00 12.5% 25%,#fdd835 25% 37.5%,#43a047 37.5% 50%,#00acc1 50% 62.5%,#1e88e5 62.5% 75%,#8e24aa 75% 87.5%,#d81b60 87.5% 100%) 9 3 3 3 / 9px 3px 3px 3px}
+/* the piece picker bar (picker.css) paints a near-white gradient: under a look it takes the panel colour */
+[data-feel-look] .pickhead{background:var(--f-panel)}

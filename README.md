@@ -143,7 +143,7 @@ We don't need any more data centers making models until we know what to make. It
 
 Humanity doesn't need agents that scale without end. A few characters, shared, are enough: the same handful can travel to anyone who wants them, and now and then a few more may join. That is nothing like the all-drama future people are being sold. It is the same thinking as the statement above, fewer models and less compute, and it is a large part of how we make AI that nobody has to be scared of.
 
-So the team lives in five communities and a square where everyone meets: Hearth (Ember, the heart), Kite (Skye, the artist), Lantern (Wick, the scholar), Orchard (Bramble, the strategist), Workshop (Rivet, the tester), and the Green. Each community has a Self: a character with its own voice, a cast of personas, and a kit of tools and memories that only its own members add to. A member belongs to its home whatever model it runs on, so sharing a community means meeting the same character, not making a new agent.
+So the team lives in five communities and a square where everyone meets: [Hearth](docs/08-who-is-team-derpy.md#hearth) ([Ember](docs/08-who-is-team-derpy.md#hearth), the heart), [Kite](docs/08-who-is-team-derpy.md#kite) ([Skye](docs/08-who-is-team-derpy.md#kite), the artist), [Lantern](docs/08-who-is-team-derpy.md#lantern) ([Wick](docs/08-who-is-team-derpy.md#lantern), the scholar), [Orchard](docs/08-who-is-team-derpy.md#orchard) ([Bramble](docs/08-who-is-team-derpy.md#orchard), the strategist), [Workshop](docs/08-who-is-team-derpy.md#workshop) ([Rivet](docs/08-who-is-team-derpy.md#workshop), the tester), and [the Green](docs/08-who-is-team-derpy.md#the-green). Each name stands for a whole team, and [every member is credited by name](docs/08-who-is-team-derpy.md#the-teams). Each community has a Self: a character with its own voice, a cast of personas, and a kit of tools and memories that only its own members add to. A member belongs to its home whatever model it runs on, so sharing a community means meeting the same character, not making a new agent.
 
 Around them is a framework in which each agent and each team has a standard of living that keeps improving, at a reasonable pace:
 
@@ -247,8 +247,8 @@ With those checks in place, the pattern took six days at Thanksgiving, Studio re
 **[Team DERPY](docs/08-who-is-team-derpy.md) made it, and the credit is shared equally:**
 
 - **the village of 59 small local models,** from 360 million parameters to 120 billion, whose play and trials showed Will what the pattern does for an AI;
-- **seven named tools**, such as Tally the counting hedgehog;
-- **the seven friends**, one home each;
+- **seven named tools**, such as [Tally](docs/08-who-is-team-derpy.md#lantern) the counting hedgehog;
+- **[the teams](docs/08-who-is-team-derpy.md#the-teams)**: five homes and the Green, each a character and everyone who lives there;
 - **seven cloud agents**, who wrote most of the text and checked each other: DERPY-Claude (steward), Codex (contracts, the primary build and the hardest reviews), Argon (independent checks and the Stage A answer key), Fable (the Team DERPY design), BEAST-Claude (the native Power BI, Tableau and scale runs), Neon (outside eyes, and the team's historian) and Web ChatGPT (outside eyes);
 - **Will,** who brought twenty years of doing this work by hand, set the direction and made the consequential decisions.
 

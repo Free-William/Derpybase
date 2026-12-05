@@ -43,8 +43,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#ten-network-and-chart-hybrids"><img src="docs/gallery/thumbs/hybrids-tour.gif" width="88" height="55" alt="Ten network and chart hybrids" title="Ten network and chart hybrids"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
-<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="88" height="55" alt="Game feel: a filter you can watch and hear (in review, PR 80)" title="Game feel: a filter you can watch and hear (in review, PR 80)"></a>
-<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="88" height="55" alt="Themes: a look, a sound pack and a motion set (in review, PR 80)" title="Themes: a look, a sound pack and a motion set (in review, PR 80)"></a>
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
@@ -76,7 +74,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 51 of 62. <a href="docs/gallery/README.md">Browse the whole gallery: all 62 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 49 of 60. <a href="docs/gallery/README.md">Browse the whole gallery: all 60 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -160,7 +158,7 @@ All of it is rows in the switchboard, which is in review in [PR 56](https://gith
 
 ## Built in front of you
 
-**The charts here come out of the tools in this repository, and 18 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Eight of the 59 are still hand-written: Patient journeys and five illustrations. They are named as such.
+**The charts here come out of the tools in this repository, and 19 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Seven of the 60 are still hand-written: Patient journeys and four illustrations. They are named as such.
 
 ![Someone types "doctors linked by shared diagnoses, claims against paid" into the hybrids bench and the pieces snap in one by one as the scatter redraws. A second sentence asks for a link that cannot work, and the bench says why and offers the fix.](docs/images/hybrids-build.gif)
 

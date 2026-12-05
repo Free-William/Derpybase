@@ -1,0 +1,20 @@
+id,area,feature,tableau_where,tableau_depth,powerbi_where,powerbi_depth,studio_where,studio_depth,probe,source
+W01,workspace,Field list is visible at full height while you build,"Data pane, left, from toolbar to status bar",0,"Data pane, right, full height",0,"Field tree, left, under sort tabs and the picker (55-67% of the window)",0,P3-field-pane-height,docs
+W02,workspace,Hide or collapse the field pane to give the view room,"Minimise arrow on the side bar, or Window > Show Side Bar",1,Collapse chevron on the pane header,1,none,missing,P4-field-pane-collapses,docs
+W03,workspace,Drop zones sit above or beside the view and stay small,"Columns and Rows shelves, thin strips above the view; Marks and Filters cards beside it",0,"Field wells in the Visualizations (Build) pane beside the canvas, or on-object",0,"Snap board above the view, 23-45% of the window height",0,P2-dropzones-above-canvas,docs
+W04,workspace,The whole view is on screen while you edit,View fills the rest of the window,0,Canvas fills the rest of the window,0,"Chart starts at 619-735 px, mostly below the fold",0,P1-canvas-at-rest,docs
+W05,workspace,"Drag a field to a drop zone and see the result, with no other scrolling",1 drag,1,1 drag or 1 tick,1,1 drag plus 1-2 scrolls of the centre pane,3,P6-drag-and-see-round-trip,docs
+W06,workspace,Search the field list,Search icon in the Data pane then type,1,Search box in the Data pane,0,Search box over the field tree,0,P8-field-search,docs
+W07,workspace,Fields grouped in folders you can nest and reorder,"Group by Folder, drag fields into folders",0,Display folders (set in Model view),0,"Curated nested folders, drag to reorder",0,,docs
+C01,menus,Right-click a field for its commands (rename / hide / new calculation / describe / default properties),Right-click a field in the Data pane,1,Right-click or ... on a field in the Data pane,1,none,missing,P5-context-menus,docs
+C02,menus,Right-click a piece on a drop zone for its commands (filter / sort / aggregation / format / remove),Right-click or the arrow on a pill,1,Drop-down arrow on the field in a well,1,"Hover card and x only",missing,P5-context-menus,docs
+C03,menus,"Right-click the chart or a mark for its commands (keep only, exclude, view data, sort, drill)",Right-click a mark,1,Right-click a data point,1,none,missing,P5-context-menus,docs
+C04,menus,Add a field to the view without dragging,Double-click the field,1,Tick the field's box,1,Double-click the field,1,,docs
+C05,menus,See the rows behind the view,Right-click a mark > View Data,2,Right-click > Show as a table,2,Data table button,1,,docs
+N01,navigation,Undo and redo,Ctrl+Z / Ctrl+Y or toolbar arrows,1,Ctrl+Z / Ctrl+Y,1,Toolbar arrows (keyboard not yet probed),1,,docs
+N02,navigation,The chart picker is in reach,Show Me (one click opens it),1,Visualizations gallery always visible,0,Chart gallery row always visible,0,,docs
+N03,navigation,Rename a field where it sits,Right-click > Rename (or F2),2,Right-click > Rename (or double-click),2,unmeasured,unmeasured,,docs
+N04,navigation,Hide a field from the list,Right-click > Hide,2,Right-click > Hide in report view,2,unmeasured,unmeasured,,docs
+N05,navigation,Start a new calculation from a field,Right-click > Create > Calculated Field,3,Right-click the table > New measure,2,Formula studio tab (path not yet probed),unmeasured,,docs
+S01,scale,Hundreds of fields from several sources in one workspace,"Several data sources listed in the Data pane, each collapsible",0,"Many tables, hundreds of columns, each table collapsible",0,"Tested only on one layer of 38 fields",0,P7-realistic-scale,docs
+S02,scale,Switch which source or layer you are browsing,Click the data source at the top of the Data pane,1,Expand the table in the Data pane,1,unmeasured,unmeasured,,docs

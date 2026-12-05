@@ -1,0 +1,307 @@
+{
+ "page": "semantic-layer/ux/studio.html",
+ "when": "2026-12-05T18:50:18.235Z",
+ "thresholds": {
+  "canvas_visible": 0.9,
+  "dropzone_share": 0.2,
+  "field_pane_share": 0.7,
+  "layer_fields": 300,
+  "layer_count": 2
+ },
+ "sizes": {
+  "1280x800": {
+   "vh": 800,
+   "canvas": {
+    "x": 326,
+    "y": 735.359375,
+    "w": 938,
+    "h": 619.484375
+   },
+   "tree": {
+    "x": 0,
+    "y": 359.65625,
+    "w": 309,
+    "h": 440.34375
+   },
+   "vis": 0.10434585214518123,
+   "zTop": 212.375,
+   "zBot": 571.375,
+   "zoneH": 359,
+   "rowH": 24.1875,
+   "treeRowsVisible": 18,
+   "fields": 38,
+   "layers": 1
+  },
+  "1440x900": {
+   "vh": 900,
+   "canvas": {
+    "x": 326,
+    "y": 645.359375,
+    "w": 1098,
+    "h": 618.578125
+   },
+   "tree": {
+    "x": 0,
+    "y": 359.65625,
+    "w": 309,
+    "h": 540.34375
+   },
+   "vis": 0.41165475258278816,
+   "zTop": 212.375,
+   "zBot": 481.375,
+   "zoneH": 269,
+   "rowH": 24.1875,
+   "treeRowsVisible": 22,
+   "fields": 38,
+   "layers": 1
+  },
+  "1920x1080": {
+   "vh": 1080,
+   "canvas": {
+    "x": 326,
+    "y": 619.359375,
+    "w": 1168,
+    "h": 618.578125
+   },
+   "tree": {
+    "x": 0,
+    "y": 359.65625,
+    "w": 309,
+    "h": 720.34375
+   },
+   "vis": 0.7446765515673546,
+   "zTop": 212.375,
+   "zBot": 455.375,
+   "zoneH": 243,
+   "rowH": 24.1875,
+   "treeRowsVisible": 29,
+   "fields": 38,
+   "layers": 1
+  }
+ },
+ "probes": {
+  "P1-canvas-at-rest": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "canvas_visible": 0.1,
+     "canvas_top": 735,
+     "window_h": 800
+    },
+    {
+     "size": "1440x900",
+     "canvas_visible": 0.41,
+     "canvas_top": 645,
+     "window_h": 900
+    },
+    {
+     "size": "1920x1080",
+     "canvas_visible": 0.74,
+     "canvas_top": 619,
+     "window_h": 1080
+    }
+   ]
+  },
+  "P2-dropzones-above-canvas": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "dropzone_height": 359,
+     "share": 0.45,
+     "above_canvas": true
+    },
+    {
+     "size": "1440x900",
+     "dropzone_height": 269,
+     "share": 0.3,
+     "above_canvas": true
+    },
+    {
+     "size": "1920x1080",
+     "dropzone_height": 243,
+     "share": 0.23,
+     "above_canvas": true
+    }
+   ]
+  },
+  "P3-field-pane-height": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "field_list_height": 440,
+     "share": 0.55,
+     "rows_visible": 18
+    },
+    {
+     "size": "1440x900",
+     "field_list_height": 540,
+     "share": 0.6,
+     "rows_visible": 22
+    },
+    {
+     "size": "1920x1080",
+     "field_list_height": 720,
+     "share": 0.67,
+     "rows_visible": 29
+    }
+   ]
+  },
+  "P4-field-pane-collapses": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "control": null,
+     "canvas_width_gained": 0
+    },
+    {
+     "size": "1440x900",
+     "control": null,
+     "canvas_width_gained": 0
+    },
+    {
+     "size": "1920x1080",
+     "control": null,
+     "canvas_width_gained": 0
+    }
+   ]
+  },
+  "P5-context-menus": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "field",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1280x800",
+     "on": "shelf piece",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1280x800",
+     "on": "chart",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1440x900",
+     "on": "field",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1440x900",
+     "on": "shelf piece",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1440x900",
+     "on": "chart",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1920x1080",
+     "on": "field",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1920x1080",
+     "on": "shelf piece",
+     "menu_at_pointer": false,
+     "items": 0
+    },
+    {
+     "size": "1920x1080",
+     "on": "chart",
+     "menu_at_pointer": false,
+     "items": 0
+    }
+   ]
+  },
+  "P6-drag-and-see-round-trip": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "lastField": "Medicare Advantage only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasTopInView": true,
+     "canvasFullyInView": false,
+     "forced_scrolls": 1
+    },
+    {
+     "size": "1440x900",
+     "lastField": "Medicare Advantage only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasTopInView": true,
+     "canvasFullyInView": false,
+     "forced_scrolls": 1
+    },
+    {
+     "size": "1920x1080",
+     "lastField": "Medicare Advantage only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasTopInView": true,
+     "canvasFullyInView": false,
+     "forced_scrolls": 1
+    }
+   ]
+  },
+  "P7-realistic-scale": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "fields_in_layer": 38,
+     "semantic_layers": 1,
+     "need": "300+ fields from 2+ layers"
+    },
+    {
+     "size": "1440x900",
+     "fields_in_layer": 38,
+     "semantic_layers": 1,
+     "need": "300+ fields from 2+ layers"
+    },
+    {
+     "size": "1920x1080",
+     "fields_in_layer": 38,
+     "semantic_layers": 1,
+     "need": "300+ fields from 2+ layers"
+    }
+   ]
+  },
+  "P8-field-search": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "found": true,
+     "placeholder": "Search fields, meanings, caveats…"
+    },
+    {
+     "size": "1440x900",
+     "found": true,
+     "placeholder": "Search fields, meanings, caveats…"
+    },
+    {
+     "size": "1920x1080",
+     "found": true,
+     "placeholder": "Search fields, meanings, caveats…"
+    }
+   ]
+  }
+ }
+}

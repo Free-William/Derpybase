@@ -1,0 +1,4 @@
+{
+ "note": "Known rows below the parity floor, measured on master fc609d43 on 2026-12-05. The ratchet lets these stay red but blocks any new one. Remove an id the moment its row MEETS; the list only shrinks. Owner of the list: the workshop's usability floor role (README.md).",
+ "below_floor": ["C01", "C02", "C03", "N03", "N04", "N05", "S01", "S02", "W01", "W02", "W03", "W04", "W05"]
+}

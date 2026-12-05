@@ -27,7 +27,7 @@ The [row apps](../apps/rowapp/README.md) already drew their business views from 
 
 Everything follows the as-of clock, which now has a replay button, so the dots walk through the workflow as the store learned things.
 
-**What the pictures showed that the tables didn't.** In prior authorization, the two held decisions sit on the two arcs with conditions, and both items later arrived at a different state than the one first attempted. In finance close, five of the eleven rules have never been used by the sample data, which is a gap in the sample, visible at a glance. In the service desk, `target_hours` changes exactly once after the first load: the SLA policy tightening.
+**What the pictures showed that the tables didn't.** In equipment loans, the two held decisions sit on the two arcs with conditions: a desk assistant's approval of an item worth over 1,000, and a return with no condition recorded. The next day a desk lead declined the first loan, and the second came back properly, with its condition. In finance close, five of the eleven rules have never been used by the sample data, which is a gap in the sample, visible at a glance. In the service desk, `target_hours` changes exactly once after the first load: the SLA policy tightening.
 
 **Checked.** `test_rowapp.py` recounts every change of a ruled field from the store rows in Python and compares it with what the page draws, for all six packs: each change is drawn once, on a rule; every held change of a ruled field is drawn; the dots in each state match the store. 111 checks pass (81 before).
 

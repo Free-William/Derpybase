@@ -1,0 +1,18 @@
+$ (cd semantic-layer/ux && node flow/mutations_mobile.js)
+# exit 0
+caught   the title row stays side by side on a phone care board: the lede gets the full width, not a column beside the title {"lede":58,"over":[],"svgW":620,"scrol
+caught   the care drawing shrinks to the screen again care board: the drawing keeps a readable size and scrolls sideways {"lede":356,"over":[],"svgW":342,"scrolls":
+caught   the care drawing cannot scroll sideways care board: the drawing keeps a readable size and scrolls sideways {"lede":356,"over":[],"svgW":620,"scrolls":
+caught   the energy board grows to its widest drawing energy board: the layered drawing keeps a readable size and scrolls sideways {"over":[],"main":356,"svgW":728,
+caught   the layered drawing shrinks to the screen again energy board: the layered drawing keeps a readable size and scrolls sideways {"over":[],"main":356,"svgW":354,
+caught   the plant drawing shrinks to the screen again plant board: the loop drawing keeps a readable size and scrolls sideways {"over":[],"svgW":354,"scrolls":false
+caught   the layered drawing cannot scroll sideways energy board: the layered drawing keeps a readable size and scrolls sideways {"over":[],"main":356,"svgW":640,
+caught   the views stack in rows again, pushing the chart down care board: the chart starts high on the first phone screen, at least 200 px of it showing (views sit in one s
+caught   the care chart has no swipe cue care board: the chart says it swipes sideways "none"
+caught   phone buttons go back to 29 px care board: every button is at least 40 px tall to tap ["⧉ Layered energy flo:29","📌 Pin to dashboard:29","▶ 
+caught   the deck lets the front year slide out of view energy board: stepping to the last year keeps its card in view in the scrolling deck {"year":"2025","scrolls":
+caught   the layered chart has no swipe cue energy board: the layered chart says it swipes sideways "none"
+caught   the plant board keeps the years' lede plant board: the lede describes the plant and its loop, not the years "One Sankey per year, stacked like cards
+caught   the years' lede never comes back energy board: the lede describes the layered years "One plant, drawn as a Sankey per MJ of wood from the publi
+14/14 phone mutations caught
+

@@ -386,13 +386,13 @@ Mocked-host suites (15 recipe-rows, 30 hybrids, 39 flows checks, plus plugin and
 
 - **Engine.** A pack is `app.csv`, `dictionary.csv`, `rules.csv` (transitions and requirements), `computed.csv` (expressions) and `views.csv`. Batches stage through the kernel; transitions failing a rule are held. Output is one self-contained page.
 - **Generic page shell:** 11 view kinds (board, table, tree, timeline, bars, trend, flow, history, lanes, bubbles, doc); detail drawer with per-value source, origin, approval and history; as-of clock with replay; held queue and receipts; "propose a change" and card drag running the same gate in the browser; self-description views (rules drawn as a map with live item dots, every change as a mark, field profiles).
-- **6 sample apps:** work tracking (Jira-like), service desk, data catalogue, CRM, prior authorisation, finance close. Each pack is 43–57 CSV lines, plus a sample-data generator.
-- **Comparison builds.** Three "blend" builds (finance close, prior auth, data catalogue) that pair the engine with custom screens.
+- **6 sample apps:** work tracking (Jira-like), service desk, data catalogue, CRM, equipment loans, finance close. Each pack is 43–57 CSV lines, plus a sample-data generator.
+- **Comparison builds.** Two "blend" builds (finance close, data catalogue) that pair the engine with custom screens.
 
 **Acceptance criteria**
 
 - 122 checks.
-- Browser and Python agree on 1,290 computed values and 15 tricky expressions.
+- Browser and Python agree on 1,242 computed values and 15 tricky expressions.
 - Every planted bad change is held for its own reason.
 - Script-injection and gate-bypass adversarial packs are blocked.
 
@@ -404,8 +404,8 @@ Mocked-host suites (15 recipe-rows, 30 hybrids, 39 flows checks, plus plugin and
 **Reference size:**
 
 - Engine: about 1,020 product lines and 230 test lines.
-- Pack generators: about 670 lines.
-- Blend builds: about 3,550 product lines and 690 test lines.
+- Pack generators: about 680 lines.
+- Blend builds: about 2,340 product lines and 480 test lines.
 - Pack definitions: about 300 lines of CSV.
 
 ---

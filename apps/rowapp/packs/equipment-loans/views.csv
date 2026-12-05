@@ -1,0 +1,9 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+desk,Loan desk,board,loan,status,item|borrower|loan_term|due_on|clock,status != 'Cancelled',,
+loans,All loans,table,loan,,borrower|item|loan_term|status|approved_by|wait_h|out_on|due_on|returned_on|days_out|clock|condition|decline_reason,,-days_out,
+late,Late by loan length,bars,loan,loan_term,,clock == 'late',,
+out,Items out over time,trend,loan,,,open != '',,
+outcomes,Outcomes,bars,loan,status,,,,
+returns,Condition on return,bars,loan,condition,,condition != '',,
+items,Items,table,item,,name|category|value|loans|damaged,,-loans,
+stewards,Stewards,table,steward,,name|role,,name,

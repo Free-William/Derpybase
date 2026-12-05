@@ -17,7 +17,7 @@ so no official artwork link or palette reaches any page built from these tables.
   python3 build.py            build and check
   python3 build.py --check    check only (fails if tables/ is stale)
 """
-import csv, gzip, hashlib, io, os, sys
+import csv, gzip, hashlib, io, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, 'raw')
@@ -51,8 +51,10 @@ def load(raw_dir=RAW):
             if line.strip():
                 digest, name = line.split()
                 sums[name] = digest
+    with open(os.path.join(raw_dir, 'MANIFEST.csv'), encoding='utf-8', newline='') as f:
+        manifest = [m['file'] for m in csv.DictReader(f)]
     return {
-        'sums': sums,
+        'sums': sums, 'manifest': manifest,
         'actual': {n: sha256(os.path.join(raw_dir, n)) for n in FILES},
         'pokemon': read_gz(os.path.join(raw_dir, FILES[0])),
         'species': read_gz(os.path.join(raw_dir, FILES[1])),
@@ -69,6 +71,8 @@ def form_kind(name, is_default):
     if is_default:
         return 'default'
     parts = name.split('-')
+    if name.startswith('pikachu-'):        # caps and costumes first: pikachu-alola-cap is a cap, not a regional form
+        return 'costume'
     if 'mega' in parts:
         return 'mega'
     if 'primal' in parts:
@@ -77,15 +81,17 @@ def form_kind(name, is_default):
         return 'totem'
     if 'alola' in parts:
         return 'regional'
-    if name.startswith('pikachu-'):
-        return 'costume'
     return 'alternate'
 
 
 # ---------------------------------------------------------------- checks (raw)
 def check_raw(raw):
-    """R1 hashes, R2 columns, R3 types, R4 stats in range, R5 ids unique, R6 species known, R7 efficacy complete."""
+    """R1 hashes (and MANIFEST lists every file), R2 columns, R3 types, R4 stats in range, R5 ids unique, R6 species known,
+    R7 efficacy complete with no repeats, R8 height and weight are positive numbers."""
+    listed = set(raw.get('manifest', FILES))
     for n in FILES:
+        if n not in listed:
+            raise CheckFailed(f'R1 {n}: not listed in MANIFEST.csv')
         if raw['sums'].get(n) != raw['actual'].get(n):
             raise CheckFailed(f'R1 {n}: sha256 {raw["actual"].get(n)} does not match SHA256SUMS')
     need = ['id', 'pokemon', 'species_id', 'height', 'weight', 'base_experience', 'type_1', 'type_2',
@@ -104,13 +110,16 @@ def check_raw(raw):
             raise CheckFailed(f'R3 row {i} {r["pokemon"]}: type_2 {r["type_2"]!r} is not a second type')
         for s in STATS:
             v = r[s]
-            if not v.isdigit() or not 1 <= int(v) <= 255:
+            if not re.fullmatch(r'[0-9]{1,3}', v) or not 1 <= int(v) <= 255:
                 raise CheckFailed(f'R4 row {i} {r["pokemon"]}: {s}={v!r} is not a whole number 1-255')
         if r['id'] in seen:
             raise CheckFailed(f'R5 row {i}: id {r["id"]} repeats')
         seen.add(r['id'])
         if r['species_id'] not in species_ids:
             raise CheckFailed(f'R6 row {i} {r["pokemon"]}: species_id {r["species_id"]} not in PokeAPI species')
+        for c in ('height', 'weight'):
+            if not re.fullmatch(r'[0-9]+(\.[0-9]+)?', r[c]) or float(r[c]) <= 0:
+                raise CheckFailed(f'R8 row {i} {r["pokemon"]}: {c}={r[c]!r} is not a positive number')
     tid = {t['id']: t['identifier'] for t in raw['types']}
     pairs = {}
     for e in raw['efficacy']:
@@ -118,6 +127,8 @@ def check_raw(raw):
         if a in TYPES18 and d in TYPES18:
             if e['damage_factor'] not in ('0', '50', '100', '200'):
                 raise CheckFailed(f'R7 {a}->{d}: factor {e["damage_factor"]!r} not 0/50/100/200')
+            if (a, d) in pairs:
+                raise CheckFailed(f'R7 {a}->{d}: listed twice')
             pairs[(a, d)] = int(e['damage_factor'])
     if len(pairs) != 324:
         raise CheckFailed(f'R7 type chart has {len(pairs)} of 324 attacker/defender pairs')
@@ -139,7 +150,8 @@ def transform(raw):
             # A form's generation is not its species' generation (a Mega of a Gen 1 species arrived in Gen 6).
             holds.append({'table': 'pokemon', 'key': r['id'], 'column': 'generation', 'given': r['generation_id'],
                           'reason': f'form "{r["pokemon"]}" has no generation in the source; its species is Gen '
-                                    f'{s["generation_id"]} but forms often arrived later, so not copied down',
+                                    f'{s["generation_id"]}, but forms often arrived later (a Mega of a Gen 1 species '
+                                    f'arrived in Gen 6), so the species generation is not copied down',
                           'source': f'raw/pokemon_df.csv row {i}'})
         used_species.add(r['species_id'])
         stats = [int(r[k]) for k in STATS]
@@ -193,7 +205,14 @@ def transform(raw):
 
 
 def check_tables(t):
-    """T1 total = sum of six stats, T2 species link resolves, T3 stage 1..3, T4 defaults one per species, T5 no image URL."""
+    """T1 total = sum of six stats, T2 species link resolves, T3 stage 1..3, T4 defaults one per species,
+    T5 no link or image path in any table."""
+    link = re.compile(r'https?:|//|www\.|\.(png|jpe?g|gif|webp|svg|bmp)\b', re.I)
+    for name, rows in t.items():
+        for r in rows:
+            for v in r.values():
+                if isinstance(v, str) and link.search(v):
+                    raise CheckFailed(f'T5 {name}: a link or image path reached tables/ ({v[:40]!r})')
     sids = {s['species_id'] for s in t['species']}
     defaults = {}
     for r in t['pokemon']:
@@ -203,9 +222,6 @@ def check_tables(t):
             raise CheckFailed(f'T2 {r["name"]}: species {r["species_id"]} missing from species table')
         if r['form_kind'] == 'default':
             defaults[r['species_id']] = defaults.get(r['species_id'], 0) + 1
-        for v in r.values():
-            if isinstance(v, str) and ('http' in v or '//' in v or '.png' in v):
-                raise CheckFailed(f'T5 {r["name"]}: a link or image path reached tables/')
     for s in t['species']:
         if not 1 <= s['stage'] <= 3:
             raise CheckFailed(f'T3 {s["name"]}: stage {s["stage"]} outside 1-3')
@@ -251,7 +267,7 @@ MEASURES = [
     ('M1', 'total', 'hp + attack + defense + special_attack + special_defense + speed', 'base stat total'),
     ('M2', 'percentile(stat, peers)', 'share of peers with a lower value + half the ties', 'where one value sits among a comparison group'),
     ('M3', 'defence(t1, t2, attacker)', 'factor(attacker, t1) x factor(attacker, t2 or 1)', 'damage multiplier a Pokémon takes from one attacking type'),
-    ('M4', 'shape_twin(a, b)', 'cosine of the six stats, each divided by its default-form mean', 'how alike two stat shapes are, regardless of total'),
+    ('M4', 'shape_twin(a, b)', 'Pearson correlation of the six stats, each divided by the default-form mean for that stat', 'how alike two stat shapes are, regardless of total'),
     ('M5', 'stage_gain(a -> b)', 'total(b) - total(a), and the stat with the biggest rise', 'what an evolution step adds'),
 ]
 HIERARCHIES = [
@@ -301,7 +317,7 @@ def main(argv):
     if '--check' in argv and stale:
         print('stale:', ', '.join(stale))
         return 1
-    print('checks R1-R7, S1-S2, T1-T5 pass' + ('' if '--check' in argv else f'; wrote {len(stale)} changed file(s)'))
+    print('checks R1-R8, S1-S2, T1-T5 pass' + ('' if '--check' in argv else f'; wrote {len(stale)} changed file(s)'))
     return 0
 
 

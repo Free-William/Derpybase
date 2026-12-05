@@ -14,7 +14,7 @@ const ok = (name, cond, why) => { results[name] = results[name] === false ? fals
   const errors = [];
   const page = async (hash, opts = {}) => {
     const ctx = await b.newContext({viewport: opts.vp || {width: 1440, height: 1000}, reducedMotion: opts.calm ? 'reduce' : 'no-preference', acceptDownloads: true});
-    const p = await ctx.newPage();
+    const p = await ctx.newPage(); if (opts.dark) await p.addInitScript(() => localStorage.setItem('fg-theme', 'dark'));
     p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await p.goto(URL + (hash ? '#' + hash : '')); await p.waitForTimeout(450);
     return p;
@@ -82,18 +82,35 @@ const ok = (name, cond, why) => { results[name] = results[name] === false ? fals
   ok('hash', (await p2.$eval('#card .name', e => e.textContent)) === (await selName()) && (await p2.evaluate(() => FG.S.pins)).includes(25), h);
   // F21 receipts: source row and licences; a held generation says held
   await p.evaluate(() => FG.open(10034)); await p.click('#receiptsBtn'); const rc = await p.$eval('#receipts', e => e.textContent);
-  ok('receipts', /row \d+/.test(rc) && rc.includes('BSD-3-Clause') && rc.includes('CC0') && /held/.test(rc) && /Not affiliated/.test(rc), 'receipts text');
+  ok('receipts', /line \d+/.test(rc) && rc.includes('BSD-3-Clause') && rc.includes('CC0') && /held/.test(rc) && /Not affiliated/.test(rc), 'receipts text');
   await p.keyboard.press('Escape');
   // F22 calm: reduced motion leaves no moving dashes or pulses
   const c = await page('eevee', {calm: true}); ok('calm', await c.$$eval('.anim, .pulse', n => n.length) === 0);
   const m = await page('eevee'); ok('calm', await m.$$eval('.anim', n => n.length) > 0, 'motion on by default');
   // F23 sound off until asked
   ok('sound_off', (await m.$eval('#soundBtn', e => e.getAttribute('aria-pressed'))) === 'false' && !(await m.evaluate(() => typeof AC !== 'undefined' && AC)));
-  // F24 contrast of type chips
-  const worst = await m.evaluate(() => { const L = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-    return Math.min(...[...document.querySelectorAll('#typeChips .tchip')].map(b => { const bg = getComputedStyle(b).backgroundColor.match(/\d+/g).map(Number), fg = getComputedStyle(b).color.match(/\d+/g).map(Number);
-      const hx = a => '#' + a.slice(0, 3).map(x => x.toString(16).padStart(2, '0')).join(''); const a = L(hx(bg)), z = L(hx(fg)); return (Math.max(a, z) + .05) / (Math.min(a, z) + .05); })); });
-  ok('contrast', worst >= 4.5, 'worst chip contrast ' + worst.toFixed(2));
+  // F24 contrast: type chips in every state (none picked, picked, not picked) and muted text, light and dark; opacity must stay 1
+  const contrast = q => q.evaluate(() => { const L = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(Number).map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const cr = (a, b) => (Math.max(L(a), L(b)) + .05) / (Math.min(L(a), L(b)) + .05), bgOf = e => { const see = c => /transparent/.test(c) || (/rgba|color\(/.test(c) && +(c.match(/[\d.]+/g)[3] ?? 1) < 1); while (e && see(getComputedStyle(e).backgroundColor)) e = e.parentElement; return e ? getComputedStyle(e).backgroundColor : 'rgb(255,255,255)'; };
+    const chips = () => [...document.querySelectorAll('#typeChips .tchip')].map(b => getComputedStyle(b).opacity === '1' ? cr(getComputedStyle(b).backgroundColor, getComputedStyle(b).color) : 0);
+    const wait = () => new Promise(r => setTimeout(r, 400)); const a = chips(); document.querySelector('#typeChips .tchip').click(); return wait().then(() => { const b = chips(); document.querySelector('#typeChips .tchip').click();
+    const muted = [...document.querySelectorAll('#list .sub, #count, footer')].map(e => cr(bgOf(e), getComputedStyle(e).color));
+    return Math.min(...a, ...b, ...muted); }); });
+  ok('contrast', (await contrast(m)) >= 4.5, 'light worst ' + (await contrast(m)).toFixed(2));
+  const dk = await page('eevee', {dark: true}); ok('contrast', (await contrast(dk)) >= 4.5, 'dark worst ' + (await contrast(dk)).toFixed(2));
+  // review fixes: bad hashes, hashchange resets, fully-evolved peers, line listing, drawer, menu focus, keys off
+  const badh = await page('%E0%A4%A'); ok('hash', (await badh.$eval('#card .name', e => e.textContent)).length > 0, 'malformed hash renders');
+  const odd = await page('pikachu?vs=pikachu,eevee,eevee&peers=foo'); ok('hash', JSON.stringify(await odd.evaluate(() => [FG.S.pins, FG.S.peers])) === '[[133],"all"]', 'dedupe + whitelist');
+  const hc = await page('gengar?vs=alakazam,machamp&peers=type'); await hc.evaluate(() => { location.hash = '#eevee?peers=gen'; }); await hc.waitForTimeout(300);
+  ok('hash', JSON.stringify(await hc.evaluate(() => [FG.S.pins.length, FG.S.peers, document.querySelector('#peers').value])) === '[0,"gen","gen"]' && /Gen 1/.test(await hc.$eval('#peerNote', e => e.textContent)), 'hashchange resets');
+  const fe = await page('primeape?peers=final'); ok('peer_group', /423 fully evolved/.test(await fe.$eval('#peerNote', e => e.textContent)), await fe.$eval('#peerNote', e => e.textContent));
+  await fe.click('#list li[data-id="56"]', {button: 'right'}); await fe.click('#ctx button:has-text("List its evolution line")'); ok('context_menu', (await fe.$$eval('#list li[data-id]', l => l.length)) === 2, 'line listed');
+  await fe.focus('#list'); await fe.keyboard.press('Shift+F10'); await fe.keyboard.press('Escape'); ok('context_menu', await fe.evaluate(() => document.activeElement.id) === 'list', 'focus returns');
+  const ph = await page('pikachu', {vp: {width: 390, height: 844}}); ok('layout_390', await ph.evaluate(() => document.querySelector('#browse').inert), 'closed drawer inert');
+  await ph.click('#browseBtn'); ok('layout_390', !(await ph.evaluate(() => document.querySelector('#browse').inert))); await ph.keyboard.press('Escape'); await ph.waitForTimeout(50);
+  ok('layout_390', await ph.evaluate(() => document.querySelector('#browse').inert && !document.querySelector('#browse').classList.contains('open')), 'Escape closes drawer');
+  await m.evaluate(() => { document.querySelector('#keysOn').click(); document.activeElement.blur(); }); const pinsBefore = await m.evaluate(() => FG.S.pins.length); await m.keyboard.press('p');
+  ok('keys_next', (await m.evaluate(() => FG.S.pins.length)) === pinsBefore, 'single keys can be turned off'); await m.evaluate(() => document.querySelector('#keysOn').click());
   // IP guard and layout at three widths
   const page_html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
   ok('ip_guard', !/bulbagarden|HybridShivam|\.png|<img/i.test(page_html), 'no image links');

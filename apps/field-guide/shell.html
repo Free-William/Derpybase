@@ -10,7 +10,7 @@
      Built by apps/field-guide/build.py from data/examples/pokemon/; edit shell.html, not index.html. -->
 <style>
 :root{
-  --paper:#f6f1e6; --panel:#fffdf7; --ink:#2b2620; --ink2:#5d5448; --muted:#8a8072; --rule:#e2d9c6; --rule2:#cfc3aa;
+  --paper:#f6f1e6; --panel:#fffdf7; --ink:#2b2620; --ink2:#5d5448; --muted:#6b6256; --rule:#e2d9c6; --rule2:#cfc3aa;
   --accent:#1f6f6b; --accent2:#b4572a; --hot:#c2410c; --cool:#1d6fa5; --band:#1f6f6b; --focus:#1f6f6b;
   --c0:#2b2620; --c1:#0072B2; --c2:#D55E00; --c3:#009E73; --c4:#CC79A7;
   --shadow:0 1px 0 rgba(43,38,32,.06),0 6px 18px -10px rgba(43,38,32,.25);
@@ -19,7 +19,7 @@
   color-scheme: light;
 }
 :root[data-theme="dark"]{
-  --paper:#16181b; --panel:#1f2226; --ink:#ece6da; --ink2:#c2baab; --muted:#948c7e; --rule:#2e3237; --rule2:#40454c;
+  --paper:#16181b; --panel:#1f2226; --ink:#ece6da; --ink2:#c2baab; --muted:#a39b8c; --rule:#2e3237; --rule2:#40454c;
   --accent:#5cc2b8; --accent2:#f08a55; --hot:#fb923c; --cool:#60a5fa; --band:#5cc2b8; --focus:#5cc2b8;
   --c0:#ece6da; --c1:#56B4E9; --c2:#F0884A; --c3:#3fcf9f; --c4:#e79ac6;
   --shadow:0 1px 0 rgba(0,0,0,.4),0 8px 20px -10px rgba(0,0,0,.7);
@@ -48,9 +48,10 @@ aside{border-right:1px solid var(--rule);background:var(--panel);display:flex;fl
 .filters{padding:10px 12px;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:8px}
 #q{width:100%;padding:8px 10px;border:1px solid var(--rule2);border-radius:9px;background:var(--paper)}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.tchip{border:0;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:600;letter-spacing:.2px;opacity:.38}
-.tchip[aria-pressed="true"]{opacity:1;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
-.chips.none-on .tchip{opacity:.9}
+.tchip{border:1.5px solid var(--ti);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;letter-spacing:.2px;background:var(--panel)!important;color:var(--ink)!important}
+.tchip[aria-pressed="true"]{background:var(--ti)!important;color:var(--tc)!important;box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
+.tchip[aria-pressed="true"]::before{content:'✓ '}
+.chips.none-on .tchip{background:var(--ti)!important;color:var(--tc)!important}
 .gchip{font-size:11.5px;padding:2px 8px;border-radius:999px}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
 .row select{padding:3px 6px;border-radius:7px;border:1px solid var(--rule2);background:var(--paper)}
@@ -236,7 +237,7 @@ footer a{color:var(--ink2)}
     <h2 id="h-atlas">Atlas <span class="sp"></span>
       <span class="ctl"><label for="ax">x</label> <select id="ax"></select> <label for="ay">y</label> <select id="ay"></select></span>
       <span class="ctl" id="atlasNote"></span></h2>
-    <svg id="atlasSvg" viewBox="0 0 900 380" role="img" aria-label="Scatter of the listed Pokémon"></svg>
+    <svg id="atlasSvg" viewBox="0 0 900 380" role="img" aria-label="Scatter of the listed Pokémon on the chosen axes; the same Pokémon are in the list, which takes the keyboard"></svg>
   </section>
 
   <footer>Unofficial fan-made explorer for learning about data. Not affiliated with, sponsored or endorsed by Nintendo, Game Freak, Creatures Inc. or The Pokémon Company; Pokémon and character names are trademarks of their owners. No official artwork, sprites or logos are used: every shape here is drawn from the numbers.
@@ -263,7 +264,8 @@ footer a{color:var(--ink2)}
     <tr><td>Shift-click</td><td>Pin instead of open</td></tr>
     <tr><td><kbd>?</kbd></td><td>This help</td></tr>
   </table>
-  <p style="font-size:12.5px;color:var(--muted)">The address bar keeps what you are looking at, so a link opens the same view.</p>
+  <p><label><input type="checkbox" id="keysOn" checked> Single-key shortcuts (turn off if they clash with your screen reader or voice control; arrows and Shift+F10 stay)</label></p>
+  <p style="font-size:12.5px;color:var(--muted)">The atlas is for the mouse; everything in it is also in the list, which takes the keyboard. The address bar keeps what you are looking at, so a link opens the same view.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 <script>
@@ -301,15 +303,16 @@ const BY = new Map(P.map(p => [p.id, p]));
 const FORMS = new Map(); P.forEach(p => { if (!FORMS.has(p.sid)) FORMS.set(p.sid, []); FORMS.get(p.sid).push(p); });
 const DEFAULTS = P.filter(p => p.kind === 'default');
 const MEAN = STAT_KEYS.map((_, k) => DEFAULTS.reduce((a, p) => a + p.s[k], 0) / DEFAULTS.length);
-const isFinal = p => !P.some(q => q.kind === 'default' && q.sp.from === p.sid);
-const FINAL = new Set(DEFAULTS.filter(isFinal).map(p => p.sid));
 const COVER = new Map(); D.C.forEach(([from, name, gen]) => { if (!COVER.has(from)) COVER.set(from, []); COVER.get(from).push({name, gen}); });
+// fully evolved = no child in this set and no later-generation child either (coverage.csv)
+const isFinal = p => !COVER.has(p.sid) && !P.some(q => q.kind === 'default' && q.sp.from === p.sid);
+const FINAL = new Set(DEFAULTS.filter(isFinal).map(p => p.sid));
 
 // ------------------------------------------------------------------ state (kept in the address bar)
-const S = {sel:6, pins:[], peers:'all', scale:'points', table:false, mm:'def', q:'', types:new Set(), gens:new Set(), forms:false,
+const S = {chain:0, sel:6, pins:[], peers:'all', scale:'points', table:false, mm:'def', q:'', types:new Set(), gens:new Set(), forms:false,
   sort:'id', dir:1, ax:'attack', ay:'special_attack'};
 const store = {get:k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set:(k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
-const FEEL = {sound:store.get('fg-sound') === 'on', less:store.get('fg-motion') === 'less', captions:true};
+const FEEL = {sound:store.get('fg-sound') === 'on', less:store.get('fg-motion') === 'less', captions:true, keys:store.get('fg-keys') !== 'off'};
 const calm = () => FEEL.less || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ------------------------------------------------------------------ helpers
@@ -324,7 +327,7 @@ const onInk = hex => { const l = lum(hex); return (l + .05) / (lum('#1d1a16') + 
 const typeChip = t => `<span class="typechip" style="background:${TYPE_INK[T[t]]};color:${onInk(TYPE_INK[T[t]])}">${cap(T[t])}</span>`;
 const num3 = n => '#' + String(n).padStart(3, '0');
 const COLORS = () => [css('--c0'), css('--c1'), css('--c2'), css('--c3'), css('--c4')];
-const fmtPct = p => p >= 50 ? 'top ' + Math.max(1, Math.round(100 - p)) + '%' : 'bottom ' + Math.max(1, Math.round(p)) + '%';
+const fmtPct = p => p >= 50 ? 'top ' + Math.max(1, Math.ceil(100 - p - 1e-9)) + '%' : 'bottom ' + Math.max(1, Math.ceil(p - 1e-9)) + '%';   // 'top 5%' exactly when the ✦ (p >= 95) shows
 const sel = () => BY.get(S.sel);
 
 // ------------------------------------------------------------------ peers and percentiles (measure M2)
@@ -455,7 +458,7 @@ function drawLegend(){
 // ------------------------------------------------------------------ card
 function drawCard(){
   const p = sel(), peers = peersOf(p), sp = p.sp;
-  const gen = p.gen ? `<b>Gen ${p.gen}</b>` : `<b class="held" title="Held, not guessed: ${esc(D.holdWhy)}. The species arrived in Gen ${p.sgen}.">Gen held</b>`;
+  const gen = p.gen ? `<b>Gen ${p.gen}</b>` : `<b class="held" title="Held, not guessed: the source gives no generation for this form, and forms often arrived later than their species (a Mega of a Gen 1 species arrived in Gen 6). The species arrived in Gen ${p.sgen}.">Gen held</b>`;
   const eggs = [p.eg1, p.eg2].filter(e => e >= 0).map(e => D.eggs[e]).join(', ') || 'none';
   const tags = [sp.leg ? 'legendary' : '', sp.myth ? 'mythical' : '', sp.baby ? 'baby' : '', p.kind !== 'default' ? p.kind + ' form' : ''].filter(Boolean).map(t => `<span class="badge">${t}</span>`).join('');
   html($('#card'), `<div class="stamp" title="Its stat shape">${glyph(p, 62)}</div>
@@ -621,10 +624,11 @@ function drawAtlas(){
   const svg = $('#atlasSvg'); svg.replaceChildren(); svg.setAttribute('viewBox', '0 0 ' + Math.max(340, Math.round(svg.clientWidth || 900)) + ' ' + (svg.clientWidth && svg.clientWidth < 600 ? Math.round(Math.max(340, svg.clientWidth) * .85) : 380));
   const W = Math.max(340, Math.round(svg.clientWidth || 900)), H = W < 600 ? Math.round(W * .85) : 380, m = {l:46, r:16, t:12, b:34}, X = axis(S.ax), Y = axis(S.ay), p = sel(), cols = COLORS();
   const pts = filtered().filter(q => X.v(q) > (X.log ? 0 : -1) && Y.v(q) > (Y.log ? 0 : -1));
-  const ext = a => { const v = pts.map(a.v).concat([a.v(p)]); return [Math.min(...v), Math.max(...v)]; };
+  const okv = (a, q) => a.v(q) > (a.log ? 0 : -1);
+  const ext = a => { const v = pts.map(a.v).concat(okv(a, p) ? [a.v(p)] : []); return v.length ? [Math.min(...v), Math.max(...v)] : [0, 1]; };
   const sc = (a, [lo, hi], r0, r1) => a.log ? v => r0 + (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo) || 1) * (r1 - r0) : v => r0 + (v - lo) / (hi - lo || 1) * (r1 - r0);
   const xe = ext(X), ye = ext(Y), sx = sc(X, xe, m.l, W - m.r), sy = sc(Y, ye, H - m.b, m.t), rule = css('--rule');
-  const ticks = (a, [lo, hi]) => a.log ? [.1, 1, 10, 100, 1000].filter(t => t >= lo && t <= hi) : (() => { const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw || 1))), st = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw) || raw, out = []; for (let t = Math.ceil(lo / st) * st; t <= hi + 1e-9; t += st) out.push(+t.toFixed(6)); return out; })();
+  const ticks = (a, [lo, hi]) => a.log ? (() => { const out = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const t = +(m * Math.pow(10, e)).toPrecision(3); if (t >= lo && t <= hi) out.push(t); } return out.length > 7 ? out.filter(t => /^1/.test(String(t))) : out; })() : (() => { const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw || 1))), st = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw) || raw, out = []; for (let t = Math.ceil(lo / st) * st; t <= hi + 1e-9; t += st) out.push(+t.toFixed(6)); return out; })();
   ticks(X, xe).forEach(t => { el('line', {x1:sx(t), x2:sx(t), y1:m.t, y2:H - m.b, stroke:rule}, svg); const tx = el('text', {x:sx(t), y:H - m.b + 14, 'text-anchor':'middle', 'font-size':11, fill:css('--muted')}, svg); tx.textContent = t; });
   ticks(Y, ye).forEach(t => { el('line', {x1:m.l, x2:W - m.r, y1:sy(t), y2:sy(t), stroke:rule}, svg); const tx = el('text', {x:m.l - 6, y:sy(t) + 4, 'text-anchor':'end', 'font-size':11, fill:css('--muted')}, svg); tx.textContent = t; });
   const xl = el('text', {x:W - m.r, y:H - 4, 'text-anchor':'end', 'font-size':12, 'font-weight':700, fill:css('--ink2')}, svg); xl.textContent = X.lbl + ' →';
@@ -634,7 +638,7 @@ function drawAtlas(){
   const g = el('g', {}, svg);
   pts.forEach(q => { const s = shares(q); el('circle', {cx:sx(X.v(q)).toFixed(1), cy:sy(Y.v(q)).toFixed(1), r:s ? 3.6 : 2.8, class:'dot', fill:s ? TYPE_INK[T[q.t1]] : css('--muted'), 'fill-opacity':s ? .75 : .28, 'data-id':q.id, 'data-tip':`${q.disp}: ${X.lbl.replace(/ \(.*/, '')} ${X.v(q)}, ${Y.lbl.replace(/ \(.*/, '')} ${Y.v(q)}`}, g); });
   const marks = [p, ...S.pins.filter(id => id !== p.id).map(id => BY.get(id))];
-  marks.forEach((q, j) => { const x = sx(X.v(q)), y = sy(Y.v(q));
+  marks.filter(q => okv(X, q) && okv(Y, q)).forEach((q, j) => { const x = sx(X.v(q)), y = sy(Y.v(q));
     el('circle', {cx:x, cy:y, r:7, fill:'none', stroke:cols[j], 'stroke-width':2.4}, svg);
     if (!calm() && j === 0) el('circle', {cx:x, cy:y, r:7, fill:'none', stroke:cols[0], 'stroke-width':2, class:'pulse'}, svg);
     const t = el('text', {x:x + 10, y:y - 8, 'font-size':12, 'font-weight':700, fill:cols[j], 'paint-order':'stroke', stroke:css('--panel'), 'stroke-width':3}, svg); t.textContent = q.disp; });
@@ -648,6 +652,7 @@ function filtered(){
   let rows = P.filter(p => (S.forms || p.kind === 'default') &&
     (!S.types.size || S.types.has(p.t1) || S.types.has(p.t2)) &&
     (!S.gens.size || S.gens.has(p.gen) || (p.gen === 0 && S.gens.has('held'))) &&
+    (!S.chain || p.sp.chain === S.chain) &&
     (!q || p.disp.toLowerCase().includes(q) || p.name.includes(q) || String(p.sid) === q.replace(/^0+/, '')));
   const k = S.sort, i = STAT_KEYS.indexOf(k);
   let key = k === 'id' ? p => p.sid * 100000 + p.id : k === 'name' ? null : k === 'total' ? p => p.total : i >= 0 ? p => p.s[i] : null;
@@ -665,7 +670,7 @@ function drawList(){
     <span class="tot">${S.sort === 'id' || S.sort === 'name' || S.sort === 'twin' ? p.total : (STAT_KEYS.indexOf(S.sort) >= 0 ? p.s[STAT_KEYS.indexOf(S.sort)] : p.total)}</span></li>`).join('') ||
     '<li class="empty" role="presentation">Nothing matches. <button id="clearF2">Clear filters</button></li>');
   ul.setAttribute('aria-activedescendant', 'o' + S.sel);
-  $('#count').textContent = `${LISTED.length} of ${S.forms ? P.length : DEFAULTS.length} listed`;
+  $('#count').textContent = `${LISTED.length} of ${S.forms ? P.length : DEFAULTS.length} listed` + (S.chain ? ' · one evolution line' : '');
   const c2 = $('#clearF2'); if (c2) c2.onclick = clearFilters;
 }
 function syncFilters(){
@@ -675,7 +680,7 @@ function syncFilters(){
   $('#forms').checked = S.forms; $('#sort').value = S.sort; $('#dir').textContent = S.dir > 0 ? '↓' : '↑'; $('#q').value = S.q;
   document.querySelectorAll('#genChips button[data-g="held"]').forEach(b => { b.hidden = !S.forms; });
 }
-function clearFilters(){ S.q = ''; S.types.clear(); S.gens.clear(); syncFilters(); drawList(); drawAtlas(); save(); }
+function clearFilters(){ S.chain = 0; S.q = ''; S.types.clear(); S.gens.clear(); syncFilters(); drawList(); drawAtlas(); save(); }
 
 // ------------------------------------------------------------------ actions
 function open(id, how){
@@ -715,7 +720,7 @@ function ctxFor(id, x, y){
   const p = BY.get(id), m = $('#ctx'); if (!p) return;
   const items = [['Open', 'Enter', () => open(id)], [S.pins.includes(id) ? 'Unpin' : 'Pin to compare', 'P', () => togglePin(id)],
     ['Compare with the open one only', '', () => { S.pins = [id]; open(S.sel === id ? id : S.sel); drawList(); }],
-    ['List its evolution line', '', () => { const chain = new Set(DEFAULTS.filter(q => q.sp.chain === p.sp.chain).map(q => q.sid)); S.q = ''; S.types.clear(); S.gens.clear(); syncFilters(); LISTED = []; drawList(); open(id); document.getElementById('evo').scrollIntoView({behavior:calm() ? 'auto' : 'smooth', block:'center'}); }],
+    ['List its evolution line', '', () => { S.q = ''; S.types.clear(); S.gens.clear(); S.chain = p.sp.chain; syncFilters(); drawList(); drawAtlas(); open(id); say('Listing ' + LISTED.length + ' in its line.'); }],
     ['Open its closest shape twin', 'T', () => open(twinsOf(p, 1)[0].q.id)],
     ['Copy row as CSV', '', () => copy(csvOf([p]), p.disp + ' row')],
     ['Show source row', '', () => { open(id); openReceipts(true); }]];
@@ -723,24 +728,24 @@ function ctxFor(id, x, y){
   m.querySelectorAll('button').forEach(b => b.onclick = () => { closeCtx(); items[+b.dataset.i][2](); });
   m.style.display = 'block'; const r = m.getBoundingClientRect();
   m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
-  m.querySelector('button').focus(); ctxFor.back = document.activeElement;
+  ctxFor.back = document.activeElement; m.querySelector('button').focus();
 }
-function closeCtx(){ $('#ctx').style.display = 'none'; }
+function closeCtx(back){ if ($('#ctx').style.display !== 'block') return; $('#ctx').style.display = 'none'; if (back && ctxFor.back && ctxFor.back.isConnected) ctxFor.back.focus(); }
 const idAt = t => { const n = t.closest && t.closest('[data-id]'); return n ? +n.dataset.id : null; };
 document.addEventListener('contextmenu', e => { const id = idAt(e.target) ?? (e.target.closest('#card,#radarPanel') ? S.sel : null); if (id == null) return; e.preventDefault(); ctxFor(id, e.clientX, e.clientY); });
 $('#ctx').addEventListener('keydown', e => { const bs = [...$('#ctx').querySelectorAll('button')], i = bs.indexOf(document.activeElement);
   if (e.key === 'ArrowDown'){ e.preventDefault(); bs[(i + 1) % bs.length].focus(); } else if (e.key === 'ArrowUp'){ e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
-  else if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); closeCtx(); } });
+  else if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); closeCtx(true); } });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#ctx')) closeCtx(); });
 
 // ------------------------------------------------------------------ receipts
 function openReceipts(focusRow){
   const p = sel(), dlg = $('#receipts');
-  const src = f => `raw/pokemon_df.csv row ${p.row}, column <code>${f}</code>`;
+  const src = f => `raw/pokemon_df.csv.gz line ${p.row}, column <code>${f}</code>`;
   const rows = [['name', p.name, src('pokemon')], ['types', T[p.t1] + (p.t2 >= 0 ? ' / ' + T[p.t2] : ''), src('type_1') + ', ' + src('type_2').replace(/^.*column /, '')],
     ...STAT_KEYS.map((k, i) => [k, p.s[i], src(k)]), ['total', p.total, 'derived: measure M1 (sum of the six)'],
     ['height / weight', p.h + ' m / ' + p.w + ' kg', src('height') + ', <code>weight</code>'],
-    ['generation', p.gen || 'held', p.gen ? src('generation_id') : 'held in data/examples/pokemon/holds.csv: ' + esc(D.holdWhy)],
+    ['generation', p.gen || 'held', p.gen ? src('generation_id') : 'held in data/examples/pokemon/holds.csv: the source gives no generation for this form, and forms often arrived later than their species'],
     ['species generation', p.sgen, 'PokeAPI pokemon_species.csv, species ' + p.sid],
     ['evolves from', p.sp.from ? niceName(SPEC[p.sp.from].name, p.sp.from) : '—', 'PokeAPI pokemon_species.csv <code>evolves_from_species_id</code>'],
     ['stage', p.sp.stage, 'derived: rule S2 (steps from the line root)'], ['form kind', p.kind, 'derived: rule F1 (from the name)']];
@@ -761,35 +766,39 @@ function save(){
   if (S.peers !== 'all') q.set('peers', S.peers); if (S.scale !== 'points') q.set('scale', S.scale);
   if (S.forms) q.set('forms', '1'); if (S.types.size) q.set('type', [...S.types].map(t => T[t]).join(','));
   if (S.ax !== 'attack' || S.ay !== 'special_attack') q.set('atlas', S.ax + ',' + S.ay);
-  const h = '#' + parts.join('') + (q.toString() ? '?' + q : '');
+  const h = '#' + parts.join('') + (q.toString() ? '?' + q.toString().replace(/%2C/g, ',') : '');
   if (location.hash !== h) history.replaceState(null, '', h);
 }
+const DEF = {pins:[], peers:'all', scale:'points', forms:false, types:[], ax:'attack', ay:'special_attack'};
+const PEERS = ['all', 'type', 'gen', 'stage', 'final', 'legend'];
 function load(){
-  const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+  S.pins = []; S.peers = DEF.peers; S.scale = DEF.scale; S.forms = DEF.forms; S.types = new Set(); S.ax = DEF.ax; S.ay = DEF.ay; S.chain = 0;
+  let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ''; }
+  if (!h) return;
   const [name, qs] = h.split('?'); const byName = n => P.find(p => p.name === n);
   const p = byName(name); if (p) S.sel = p.id;
   const q = new URLSearchParams(qs || '');
-  if (q.get('vs')) S.pins = q.get('vs').split(',').map(byName).filter(Boolean).map(p => p.id).slice(0, 4);
-  if (q.get('peers')) S.peers = q.get('peers'); if (q.get('scale') === 'pct') S.scale = 'pct';
+  if (q.get('vs')) S.pins = [...new Set(q.get('vs').split(',').map(byName).filter(Boolean).map(p => p.id))].filter(id => id !== S.sel).slice(0, 4);
+  if (PEERS.includes(q.get('peers'))) S.peers = q.get('peers'); if (q.get('scale') === 'pct') S.scale = 'pct';
   if (q.get('forms') === '1' || (p && p.kind !== 'default')) S.forms = true;
   if (q.get('type')) S.types = new Set(q.get('type').split(',').map(t => T.indexOf(t)).filter(i => i >= 0));
   if (q.get('atlas')){ const [x, y] = q.get('atlas').split(','); if (axis(x)) S.ax = x; if (axis(y)) S.ay = y; }
 }
 
 // ------------------------------------------------------------------ wiring
-function toggleBrowse(on){ const a = $('#browse'); on = on ?? !a.classList.contains('open'); a.classList.toggle('open', on); $('#browseBtn').setAttribute('aria-expanded', on); if (on) $('#q').focus(); }
+const narrow = () => matchMedia('(max-width: 820px)').matches;
+function toggleBrowse(on){ const a = $('#browse'); on = on ?? !a.classList.contains('open'); a.classList.toggle('open', on); a.inert = narrow() && !on; $('#browseBtn').setAttribute('aria-expanded', on); if (on) $('#q').focus(); else if (narrow()) $('#browseBtn').focus(); }
 function init(){
   const theme = store.get('fg-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
   document.documentElement.classList.toggle('calm', FEEL.less);
   $('#soundBtn').setAttribute('aria-pressed', FEEL.sound); $('#motionBtn').setAttribute('aria-pressed', FEEL.less);
-  html($('#typeChips'), T.map((t, i) => `<button class="tchip" data-t="${i}" aria-pressed="false" style="background:${TYPE_INK[t]};color:${onInk(TYPE_INK[t])}">${cap(t)}</button>`).join(''));
+  html($('#typeChips'), T.map((t, i) => `<button class="tchip" data-t="${i}" aria-pressed="false" style="--ti:${TYPE_INK[t]};--tc:${onInk(TYPE_INK[t])}">${cap(t)}</button>`).join(''));
   html($('#genChips'), [1, 2, 3, 4, 5, 6, 7].map(g => `<button class="gchip" data-g="${g}" aria-pressed="false">${g}</button>`).join('') + `<button class="gchip" data-g="held" aria-pressed="false" title="Forms whose generation is held">held</button>`);
   html($('#sort'), SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join(''));
   html($('#ax'), AX.map(a => `<option value="${a.k}">${a.lbl}</option>`).join('')); html($('#ay'), $('#ax').innerHTML);
   load();
-  $('#ax').value = S.ax; $('#ay').value = S.ay; $('#peers').value = S.peers;
-  document.querySelectorAll('[data-scale]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scale === S.scale));
+  syncControls();
   syncFilters(); drawList(); drawAll();
   // list
   $('#list').addEventListener('click', e => { const id = idAt(e.target); if (id == null) return; e.shiftKey ? togglePin(id) : open(id, 'list'); });
@@ -822,6 +831,8 @@ function init(){
   $('#themeBtn').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store.set('fg-theme', t); shown = null; drawAll(); });
   $('#receiptsBtn').addEventListener('click', () => openReceipts());
   $('#helpBtn').addEventListener('click', () => $('#help').showModal());
+  $('#keysOn').checked = FEEL.keys; $('#keysOn').addEventListener('change', e => { FEEL.keys = e.target.checked; store.set('fg-keys', FEEL.keys ? 'on' : 'off'); });
+  const syncDrawer = () => { $('#browse').inert = narrow() && !$('#browse').classList.contains('open'); }; syncDrawer(); matchMedia('(max-width: 820px)').addEventListener('change', syncDrawer);
   $('#browseBtn').addEventListener('click', () => toggleBrowse());
   // tooltips
   const tip = $('#tip');
@@ -829,9 +840,11 @@ function init(){
     tip.textContent = t.dataset.tip; tip.classList.add('on'); const r = tip.getBoundingClientRect(); tip.style.left = Math.min(e.clientX + 14, innerWidth - r.width - 6) + 'px'; tip.style.top = Math.max(6, e.clientY - r.height - 10) + 'px'; });
   // keys
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && narrow() && $('#browse').classList.contains('open')){ toggleBrowse(false); return; }
     if (e.target.closest('input,select,textarea,dialog')) return;
     if ($('#ctx').style.display === 'block') return;
     const k = e.key;
+    if (!FEEL.keys && k.length === 1) return;   // single-character shortcuts can be turned off (help dialog)
     if ((e.shiftKey && k === 'F10') || k === 'ContextMenu'){ e.preventDefault(); const id = idAt(document.activeElement) ?? S.sel; const r = (document.activeElement || document.body).getBoundingClientRect(); ctxFor(id, r.left + 20, r.top + 20); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === '/'){ e.preventDefault(); if (innerWidth <= 820) toggleBrowse(true); $('#q').focus(); $('#q').select(); }
@@ -845,8 +858,9 @@ function init(){
     else if (k === '?'){ $('#help').showModal(); }
   });
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawAtlas, 120); });
-  addEventListener('hashchange', () => { const before = S.sel; load(); syncFilters(); drawList(); if (S.sel !== before) open(S.sel); });
+  addEventListener('hashchange', () => { load(); syncControls(); syncFilters(); drawList(); open(S.sel); });
 }
+function syncControls(){ $('#ax').value = S.ax; $('#ay').value = S.ay; $('#peers').value = S.peers; document.querySelectorAll('[data-scale]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scale === S.scale)); }
 function move(d){ if (!LISTED.length) return; let i = LISTED.findIndex(p => p.id === S.sel); i = i < 0 ? 0 : Math.max(0, Math.min(LISTED.length - 1, i + d)); open(LISTED[i].id, 'key'); }
 window.FG = {S, P, BY, open, togglePin, twinsOf, peersOf, pct, eff, T, filtered, step};
 init();

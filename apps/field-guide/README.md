@@ -44,8 +44,10 @@ element: 29/29 pass, including no horizontal overflow at 390, 1280 and 1920 px a
   peers, `?` help. Right-click or Shift+F10 opens an actions menu on any Pokémon anywhere (list, twins, atlas,
   evolution).
 - **Access:** reduced-motion (system or the ◐ button) removes every moving thing; the radar has a table view and a
-  text description; selections are announced; type chips are at least 4.5:1 contrast and always carry their name;
-  light and dark themes; phone layout with a slide-out list.
+  text description; selections are announced; type chips are at least 4.5:1 contrast in every state (light and dark, picked or not) and always carry their name;
+  light and dark themes; phone layout with a slide-out list (inert while closed, Escape closes it). Single-key
+  shortcuts can be turned off in the help dialog. The atlas is mouse-first; everything in it is also in the list,
+  which takes the keyboard.
 - **Sharing:** the address bar keeps the view (`#gengar?vs=alakazam,machamp&peers=type`); CSV download of the list or
   the compared rows.
 

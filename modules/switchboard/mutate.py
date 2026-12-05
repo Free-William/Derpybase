@@ -25,7 +25,7 @@ M = [
     (S, '                if not seen or at - parse_time(seen) > stale:', '                if True:'),
     (S, '            return "you claim only for yourself"', '            return None'),
     (S, '        if attr == "verdict" and new.get("checker", cur.get("checker")) != me:', '        if False:'),
-    (S, '        if attr in ("result", "receipt", "blocked_on") and new.get("owner", cur.get("owner")) != me:', '        if False:'),
+    (S, '        if attr in ("result", "receipt", "blocked_on", "outcome") and new.get("owner", cur.get("owner")) != me:', '        if False:'),
     (S, '            if not belongs(mine, value, ents):', '            if False:'),
     (S, '        if not belongs(mine, "community:" + home, ents):', '        if False:'),
     (S, '    return community in (member.get("guilds") or "").split("|")', '    return True'),
@@ -84,10 +84,16 @@ M = [
     (S, "        return max(PLAY_FLOOR, float(app.get(\"play_floor\", PLAY_FLOOR)))", "        return float(app.get(\"play_floor\", PLAY_FLOOR))"),
     (S, "        if not resting and e.get(\"status\") == \"claimed\" and", "        if e.get(\"status\") == \"claimed\" and"),
     (S, "            and is_local(ents.get(e.get(\"owner\", \"\"), {}))]", "            ]"),
+    (S, "        if attr in (\"result\", \"receipt\", \"blocked_on\", \"outcome\") and", "        if attr in (\"result\", \"receipt\", \"blocked_on\") and"),
     # the rules
     ("pack/rules.csv", "owner,*,,status == 'open',an owner is cleared only by releasing the item,", "owner,*,*,,,"),
     ("pack/rules.csv", "status,done,checked,checker != '' and checker != owner and verdict == 'agrees'", "status,done,checked,checker != ''"),
     ("pack/rules.csv", ",guard\n", ",\n"),
+    # the game layer (page.html): every change answers back, and reduced motion keeps sound and captions
+    ("page.html", "s=sound(e.k,panOf(at),sounds*.07)", "s=false"),
+    ("page.html", "if(e.k!='batch'&&toasts<2){toast(e,s);toasts++}", ""),
+    ("page.html", "function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(RM||!p)return;", "function ripple(p,c,{r=44,dur=950,w=2.2}={}){if(!p)return;"),
+    ("page.html", "if(k=='m'||k=='M')setSound(!SND.on)", "if(k=='m'||k=='M')0"),
     ("pack/rules.csv", "status,claimed,done,result != ''", "status,claimed,done,"),
 ]
 def suite():

@@ -447,7 +447,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
             return "you check only as yourself"
         if attr == "verdict" and new.get("checker", cur.get("checker")) != me:
             return "only the item's checker gives a verdict"
-        if attr in ("result", "receipt", "blocked_on") and new.get("owner", cur.get("owner")) != me:
+        if attr in ("result", "receipt", "blocked_on", "outcome") and new.get("owner", cur.get("owner")) != me:
             return "only the item's owner reports on it"
         if not cur:   # a new item: its id is the poster's own, and the poster is whoever writes it
             if not ent.startswith("work:%s/" % writer):
@@ -456,7 +456,7 @@ def scope_problem(r, writer, root, ents, at, staged_by_ent, app):
                 return "the poster of a work item is whoever writes it"
             return None
         poster = cur.get("posted_by")
-        if attr in ("title", "needs_box", "needs", "community", "mode", "posted_by", "tier", "est_tokens"):
+        if attr in ("title", "needs_box", "needs", "community", "mode", "posted_by", "tier", "est_tokens", "fork_of"):
             return None if poster == me and (attr != "posted_by" or value == me) else \
                 "only the item's poster changes what it asks for"
         if attr in ("status", "release_note"):
@@ -931,14 +931,15 @@ def say(bus, writer, body, written_at=None, state_path=None, **kw):
 
 
 def post_work(bus, writer, title, needs_box="any", community="", needs="", written_at=None, state_path=None,
-              mode="work", tier="local-first", est_tokens=None):
+              mode="work", tier="local-first", est_tokens=None, fork_of=""):
     seq = last_of(bus.entries(), writer, state_path)[0] + 1
     wid = "work:%s/%d" % (writer, seq)
     rows = [(wid, "kind", "work", "supplied"), (wid, "title", title, "supplied"),
             (wid, "needs_box", needs_box, "supplied"), (wid, "status", "open", "supplied"),
             (wid, "posted_by", "member:" + writer, "supplied"), (wid, "mode", mode, "supplied")]
     rows += [(wid, a, v, "supplied") for a, v in (("community", community), ("needs", needs), ("tier", tier),
-                                                  ("est_tokens", est_tokens and str(est_tokens))) if v]
+                                                  ("est_tokens", est_tokens and str(est_tokens)),
+                                                  ("fork_of", fork_of)) if v]
     publish(bus, writer, rows, written_at=written_at, state_path=state_path)
     return wid
 
@@ -1010,7 +1011,8 @@ ACTIONS = {
     "claim": lambda me, a: [("owner", me), ("status", "claimed")],
     "start": lambda me, a: [("status", "running")],
     "block": lambda me, a: [("blocked_on", a.text), ("status", "blocked")],
-    "done": lambda me, a: [("result", a.text), ("status", "done")] + ([("receipt", a.receipt)] if a.receipt else []),
+    "done": lambda me, a: [("result", a.text), ("status", "done")] + ([("receipt", a.receipt)] if a.receipt else [])
+                          + ([("outcome", a.outcome)] if getattr(a, "outcome", "") else []),
     "check": lambda me, a: [("checker", me), ("verdict", a.verdict),
                             ("status", "checked" if a.verdict == "agrees" else "running")],
     "release": lambda me, a: [("owner", ""), ("release_note", a.text), ("status", "open")],
@@ -1393,12 +1395,14 @@ def main(argv=None):
     w.add_argument("--tier", default="local-first", choices=("local", "local-first", "premium"),
                    help="local-first (default): the box's local models get it first, so premium tokens go where they're needed")
     w.add_argument("--est-tokens", type=int, help="your guess at the premium tokens it would cost")
+    w.add_argument("--fork-of", default="", help="try a risky idea on its own, alongside this item; don't wait for permission")
     for name in ACTIONS:
         x = sub.add_parser(name, help="%s a work item" % name)
         x.add_argument("work")
         x.add_argument("--text", default="")
         x.add_argument("--receipt", default="")
         x.add_argument("--verdict", default="agrees", choices=("agrees", "disagrees"))
+        x.add_argument("--outcome", default="", choices=("", "kept", "data"), help="for a fork: kept, or data")
     m = sub.add_parser("remember", help="keep a memory in your own store")
     m.add_argument("key")
     m.add_argument("body")
@@ -1444,7 +1448,7 @@ def main(argv=None):
                   about=a.about, speaks_for=a.speaks_for, state_path=a.state))
     elif a.cmd == "work":
         print(post_work(bus, a.writer, a.title, a.box, a.community, a.needs, state_path=a.state, mode=a.mode,
-                        tier=a.tier, est_tokens=a.est_tokens))
+                        tier=a.tier, est_tokens=a.est_tokens, fork_of=a.fork_of))
     elif a.cmd == "learn":
         print(json.dumps(routing(fold(bus.entries())), indent=1))
         learn(bus, a.writer, state_path=a.state)

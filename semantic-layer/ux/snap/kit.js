@@ -146,6 +146,7 @@ function board(root, spec){
   }
   function closePop(restore){ const had = $$('.snappop'); had.forEach(p => p.remove()); $$('.chip.clash').forEach(c => c.classList.remove('clash')); if (restore && had.length && B.popFrom && document.contains(B.popFrom)) B.popFrom.focus(); }
   function tick(ok){
+    if (window.FEEL && FEEL.snapped) return FEEL.snapped(ok); // the feel layer owns sound when it is on the page
     if (!B.sound) return;
     try { const C = B.ac || (B.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = C.createOscillator(), g = C.createGain();
       o.frequency.value = ok ? 880 : 140; o.type = ok ? 'triangle' : 'sawtooth'; g.gain.setValueAtTime(.05, C.currentTime); g.gain.exponentialRampToValueAtTime(.0001, C.currentTime + (ok ? .07 : .2));
@@ -267,7 +268,8 @@ function board(root, spec){
       changed({type: 'snap', id}); tick(true); await sleep(spec.replayPause || 380);
     }
     if (B.stop){ B.state = target; changed({type: 'set'}); }
-    B.busy = false;   // the replay ends on the board it started from, so it adds no undo step root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
+    B.busy = false;   // the replay ends on the board it started from, so it adds no undo step
+    root.classList.remove('busy'); btn.textContent = '▶ Snap it together'; render();
     if (spec.onChange) spec.onChange(B.state, {type: 'replayed'});
     say('Snapped together.');
     return B.state;

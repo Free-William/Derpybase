@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node flow/test_core.js)
+# exit 0
+96/96 checks passed
+

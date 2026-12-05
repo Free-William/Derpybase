@@ -4,7 +4,7 @@
 // Needs Playwright with Chromium, and ffmpeg. Frames are lossless screencast PNGs (see capture.js).
 const { open } = require('./capture');
 const path = require('path');
-const U = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '?cursor=1';
+const U = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '?cursor=1#build';
 const W = 1220, H = 760;
 const TILES = `[
  {rows:['payer','month'], vals:['pmpm'], viz:'bars', t:'PMPM by payer (Finance layer)'},

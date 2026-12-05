@@ -1,0 +1,64 @@
+$ (cd semantic-layer/ux && node plan/mutations.js)
+# exit 0
+caught  map is tried before heat, so "heat map" is a map
+         caught by: "heat map claims by month and payer" routes to heat (got refusal)
+caught  "distribution of" is a box, not a histogram
+         caught by: "distribution of paid by payer" routes to hist (got box)
+caught  a hybrid is named by its score alone, with no cue word
+         caught by: "crosstab of paid by payer and specialty" routes to crosstab (got hybrid bramble-payer-exit)
+caught  the scripted dashboards' words no longer keep their plans
+         caught by: "cost and care network across both layers" does not route (got [])
+caught  an unmatched word no longer sends the ask back to agentPlan
+         caught by: "crosstab of premiums by payer" does not route (got ["crosstab"])
+caught  a time grain no longer sends the ask back to agentPlan
+         caught by: "weekly crosstab of paid by payer" does not route (got ["crosstab"])
+caught  the engine's refusal is ignored, so a ratio box plot is built
+         caught by: a box plot of a ratio is refused with the engine's reason
+caught  the map tile is drawn as bars, outside the suppression rule
+         caught by: "map of claims by zip" routes to map (got refusal)
+caught  dimensions come out in the resolver's order, not the order written
+         caught by: crosstab: payer down, specialty across, paid in the cells
+caught  a scorecard is one card
+         caught by: a scorecard is several KPI cards
+caught  a named dimension that a measure does not reach is no longer refused
+         caught by: a dimension that does not reach the measure is refused with the dictionary's reason (PMPM by specialty)
+caught  the map note about small cells is dropped
+         caught by: map: the plan says small cells are suppressed
+caught  the guard is gone: with no Flows tab the hook still returns a plan
+         caught by: guard: with window.FLOWS absent the hook returns null
+caught  a refusal from FLOWS.apply is not treated as one, so the log says it drew
+         caught by: a refusal: the log shows the why
+caught  a refusal is shown without its fix
+         caught by: a refusal: the log shows the fix
+caught  a refusal is shown without its why
+         caught by: a refusal: the log shows the why
+caught  an error inside FLOWS.apply is swallowed
+         caught by: an error inside FLOWS.apply is shown, not swallowed
+caught  the movement-or-setting rule is gone, so "sankey over time" is taken
+         caught by: "where are our members" routes to map (got refusal)
+caught  the skip words are gone, so a heatmap by care setting is taken
+         caught by: "crosstab of paid by care setting and payer" is not taken by Flows
+caught  the hook runs after the hybrids, so "network of care settings" is a hybrid
+         caught by: "network of care settings" routes to Flows as network (got hybrid)
+caught  the plan is built but FLOWS.apply is never called
+         caught by: typing "show patient flow as a sankey" calls FLOWS.apply once with a sankey recipe, no tile added (calls 
+caught  an alluvial ask draws a Sankey (no visit order)
+         caught by: typing "alluvial of care settings over time" calls FLOWS.apply once with a alluvial recipe, no tile added
+caught  bubbles lose their size
+         caught by: bubbles: sized by paid over care settings, with no links
+caught  a Sankey is drawn without weight bands
+         caught by: a specialty ask uses specialty nodes
+caught  moving dots lose the calendar
+         caught by: moving dots run on the calendar
+caught  specialty is ignored, so every flow is by care setting
+         caught by: a specialty ask uses specialty nodes
+caught  "dots" is read after "sankey"
+         caught by: when two views are named, dots win over a Sankey
+caught  a map "sized by" stays a map
+         caught by: a map "sized by" becomes bubbles, and says so
+caught  an ask with no view named is not narrated as a default
+         caught by: patient flow alone starts as a Sankey and says it chose that
+caught  the hook is never installed
+         caught by: "show patient flow as a sankey" routes to Flows as sankey (got null)
+30/30 mutations caught by a failing check
+

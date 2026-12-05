@@ -31,7 +31,7 @@ body.snap .chip.bad{border-color:#e7a79f}
 .teeth .t{fill:#f6f6f9;stroke:#55556a;stroke-width:1.4}
 .snapplate .pr.hl{color:var(--accent);font-weight:700}
 .snapplate .pr.hl .ln{stroke-width:3.4}
-.snapplate .pr .snapfix{margin-left:4px;border:1px solid var(--held);background:#fff;color:var(--held);border-radius:6px;font-size:10.5px;padding:0 5px;line-height:15px}
+.snapplate .pr .snapfix{margin-left:4px;border:1px solid var(--held);background:#fff;color:var(--held);border-radius:6px;font-size:11px;padding:0 5px;line-height:15px}
 body.snap #keyset > .hint{display:none}
 body.snap #keyset{padding:5px 10px}
 body.snap #keyset h4{margin:0}
@@ -50,8 +50,8 @@ body.snap .chip.clash{animation:snapShake .42s ease 2;border-color:var(--held)}
 
 /* the "by" plate between measures and dimensions: which facts the measures need, and whether every dimension reaches them */
 .snapplate{display:flex;flex-direction:column;justify-content:center;align-items:stretch;margin:0 6px 0 0;padding:3px 10px 3px 4px;border-right:1px dashed var(--line);min-width:112px}
-.snapplate .ph{font-size:10.5px;color:var(--muted);margin-bottom:2px;white-space:nowrap}
-.snapplate .pr{display:grid;grid-template-columns:30px auto;align-items:center;gap:5px;font-size:11.5px;line-height:14px;color:#8a8a96;white-space:nowrap}
+.snapplate .ph{font-size:11px;color:var(--muted);margin-bottom:2px;white-space:nowrap}
+.snapplate .pr{display:grid;grid-template-columns:30px auto;align-items:center;gap:5px;font-size:11.5px;line-height:14px;color:#6b6b74;white-space:nowrap}
 .snapplate .pr.fixable{grid-template-columns:30px auto auto}
 .snapplate .pr svg{width:30px;height:11px;overflow:visible}
 .snapplate .pr .ln{stroke:#d5d5df;stroke-width:1.5}
@@ -116,7 +116,7 @@ body.snap .chip.snapin::after{content:"";position:absolute;inset:-4px;border-rad
 .snappop p{margin:0 0 4px}
 .snappop details{color:var(--muted);font-size:11.5px}
 .snappop summary{cursor:pointer}
-.snaphelp{border:1px solid var(--line);background:#fff;border-radius:50%;width:16px;height:16px;padding:0;font-size:10px;line-height:14px;color:var(--muted);margin-left:3px}
+.snaphelp{border:1px solid var(--line);background:#fff;border-radius:50%;width:16px;height:16px;padding:0;font-size:11px;line-height:14px;color:var(--muted);margin-left:3px}
 .snaphelpbox{font-size:11px;line-height:1.35;color:var(--ink2);background:#faf9ff;border:1px solid var(--accent-soft);border-radius:7px;padding:6px 7px;margin:3px 0 5px;max-width:220px;white-space:normal}
 .snapas .vpiece.waiting{cursor:default;font-size:11.5px;max-width:260px;white-space:normal;line-height:1.2;height:auto;min-height:34px;padding:4px 10px}
 .snapboard.busy .shelf,.snapboard.busy .snapplate{pointer-events:none}

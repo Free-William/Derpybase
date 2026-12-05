@@ -1,0 +1,352 @@
+{
+ "page": "semantic-layer/ux/studio.html",
+ "page_sha256": "89418640a1f47fa339d46f7ce78226e5ed4a5726cdf393233f3e2bd9bdaf3bab",
+ "when": "2026-12-05T19:05:16.249Z",
+ "thresholds": {
+  "canvas_visible": 0.9,
+  "canvas_min_share": 0.4,
+  "dropzone_share": 0.2,
+  "field_pane_share": 0.7,
+  "layer_fields": 300,
+  "layer_count": 2
+ },
+ "sizes": {
+  "1280x800": {
+   "vh": 800,
+   "canvas": {
+    "x": 326,
+    "y": 735.359375,
+    "w": 938,
+    "h": 619.484375
+   },
+   "tree": {
+    "x": 0,
+    "y": 359.65625,
+    "w": 309,
+    "h": 440.34375
+   },
+   "core": true,
+   "shelves": 8,
+   "vis": 0.10434585214518123,
+   "canvasShare": 0.77435546875,
+   "treeShown": 440.34375,
+   "zTop": 212.375,
+   "zBot": 571.375,
+   "zoneH": 359,
+   "rowH": 24.1875,
+   "treeRowsVisible": 18,
+   "fields": 38,
+   "layers": 1
+  },
+  "1440x900": {
+   "vh": 900,
+   "canvas": {
+    "x": 326,
+    "y": 645.359375,
+    "w": 1098,
+    "h": 618.578125
+   },
+   "tree": {
+    "x": 0,
+    "y": 359.65625,
+    "w": 309,
+    "h": 540.34375
+   },
+   "core": true,
+   "shelves": 8,
+   "vis": 0.41165475258278816,
+   "canvasShare": 0.6873090277777778,
+   "treeShown": 540.34375,
+   "zTop": 212.375,
+   "zBot": 481.375,
+   "zoneH": 269,
+   "rowH": 24.1875,
+   "treeRowsVisible": 22,
+   "fields": 38,
+   "layers": 1
+  },
+  "1920x1080": {
+   "vh": 1080,
+   "canvas": {
+    "x": 326,
+    "y": 619.359375,
+    "w": 1168,
+    "h": 618.578125
+   },
+   "tree": {
+    "x": 0,
+    "y": 359.65625,
+    "w": 309,
+    "h": 720.34375
+   },
+   "core": true,
+   "shelves": 8,
+   "vis": 0.7446765515673546,
+   "canvasShare": 0.5727575231481481,
+   "treeShown": 720.34375,
+   "zTop": 212.375,
+   "zBot": 455.375,
+   "zoneH": 243,
+   "rowH": 24.1875,
+   "treeRowsVisible": 29,
+   "fields": 38,
+   "layers": 1
+  }
+ },
+ "probes": {
+  "P1-canvas-at-rest": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "canvas_visible": 0.1,
+     "canvas_top": 735,
+     "canvas_height_share": 0.77,
+     "window_h": 800
+    },
+    {
+     "size": "1440x900",
+     "canvas_visible": 0.41,
+     "canvas_top": 645,
+     "canvas_height_share": 0.69,
+     "window_h": 900
+    },
+    {
+     "size": "1920x1080",
+     "canvas_visible": 0.74,
+     "canvas_top": 619,
+     "canvas_height_share": 0.57,
+     "window_h": 1080
+    }
+   ]
+  },
+  "P2-dropzones-above-canvas": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "rows_and_values_zones_found": true,
+     "dropzone_height": 359,
+     "share": 0.45,
+     "above_canvas": true
+    },
+    {
+     "size": "1440x900",
+     "rows_and_values_zones_found": true,
+     "dropzone_height": 269,
+     "share": 0.3,
+     "above_canvas": true
+    },
+    {
+     "size": "1920x1080",
+     "rows_and_values_zones_found": true,
+     "dropzone_height": 243,
+     "share": 0.23,
+     "above_canvas": true
+    }
+   ]
+  },
+  "P3-field-pane-height": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "field_list_on_screen": 440,
+     "share": 0.55,
+     "rows_visible": 18
+    },
+    {
+     "size": "1440x900",
+     "field_list_on_screen": 540,
+     "share": 0.6,
+     "rows_visible": 22
+    },
+    {
+     "size": "1920x1080",
+     "field_list_on_screen": 720,
+     "share": 0.67,
+     "rows_visible": 29
+    }
+   ]
+  },
+  "P4-field-pane-collapses": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "control": null
+    },
+    {
+     "size": "1440x900",
+     "control": null
+    },
+    {
+     "size": "1920x1080",
+     "control": null
+    }
+   ]
+  },
+  "P5a-context-menu-field": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "field",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    },
+    {
+     "size": "1440x900",
+     "on": "field",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    },
+    {
+     "size": "1920x1080",
+     "on": "field",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    }
+   ]
+  },
+  "P5b-context-menu-shelf-piece": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "shelf piece",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    },
+    {
+     "size": "1440x900",
+     "on": "shelf piece",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    },
+    {
+     "size": "1920x1080",
+     "on": "shelf piece",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    }
+   ]
+  },
+  "P5c-context-menu-mark": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "on": "chart mark",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    },
+    {
+     "size": "1440x900",
+     "on": "chart mark",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    },
+    {
+     "size": "1920x1080",
+     "on": "chart mark",
+     "menu_at_pointer": false,
+     "items": 0,
+     "closes_on_command": false
+    }
+   ]
+  },
+  "P6-drag-and-see-round-trip": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "lastField": "Medicare Advantage only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasFullyInView": false,
+     "drop_answered": true,
+     "drag_error": null,
+     "forced_scrolls": 1
+    },
+    {
+     "size": "1440x900",
+     "lastField": "Medicare Advantage only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasFullyInView": false,
+     "drop_answered": true,
+     "drag_error": null,
+     "forced_scrolls": 1
+    },
+    {
+     "size": "1920x1080",
+     "lastField": "Medicare Advantage only",
+     "lastInView": true,
+     "shelfInView": true,
+     "canvasFullyInView": false,
+     "drop_answered": true,
+     "drag_error": null,
+     "forced_scrolls": 1
+    }
+   ]
+  },
+  "P7-realistic-scale": {
+   "pass": false,
+   "detail": [
+    {
+     "size": "1280x800",
+     "fields_counted_in_tree": 38,
+     "semantic_layers": 1,
+     "need": "300+ fields from 2+ layers"
+    },
+    {
+     "size": "1440x900",
+     "fields_counted_in_tree": 38,
+     "semantic_layers": 1,
+     "need": "300+ fields from 2+ layers"
+    },
+    {
+     "size": "1920x1080",
+     "fields_counted_in_tree": 38,
+     "semantic_layers": 1,
+     "need": "300+ fields from 2+ layers"
+    }
+   ]
+  },
+  "P8-field-search": {
+   "pass": true,
+   "detail": [
+    {
+     "size": "1280x800",
+     "found": true,
+     "query": "Claim status",
+     "rows_before": 44,
+     "rows_after": 1
+    },
+    {
+     "size": "1440x900",
+     "found": true,
+     "query": "Claim status",
+     "rows_before": 44,
+     "rows_after": 1
+    },
+    {
+     "size": "1920x1080",
+     "found": true,
+     "query": "Claim status",
+     "rows_before": 44,
+     "rows_after": 1
+    }
+   ]
+  }
+ }
+}

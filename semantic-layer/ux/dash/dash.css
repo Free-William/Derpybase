@@ -1,0 +1,148 @@
+/* Dashboard slicers and cross-filter (dash/dash.js). Uses the page's tokens: --line, --accent, --ink2, --muted. */
+#v-dash .dash{position:relative}
+#dashslicers{margin:0 0 12px}
+.dsl-bar{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:32px}
+.dsl-lab{flex:none;line-height:28px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+.dsl-chips{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.dsl-chip{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:7px;background:#fff;height:28px;box-sizing:border-box;max-width:320px}
+.dsl-chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.dsl-open{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0 4px 0 9px;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer;min-width:0;border-radius:7px 0 0 7px}
+.dsl-open .k{color:var(--muted);white-space:nowrap}
+.dsl-open .v{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.dsl-chip:not(.on) .dsl-open .v{font-weight:500;color:var(--ink2)}
+.dsl-chip.on .dsl-open .k{color:var(--accent)}
+.dsl-open .car{color:var(--muted);font-size:11px}
+.dsl-x{border:0;border-left:1px solid var(--line);background:none;color:var(--muted);padding:0 8px;font-size:14px;line-height:1;cursor:pointer;border-radius:0 7px 7px 0}
+.dsl-chip.on .dsl-x{border-left-color:#d6d1fb}
+.dsl-x:hover{color:var(--held)}
+.dsl-add{height:28px;box-sizing:border-box;border:1px dashed #cfccc4;background:#fafaf8;border-radius:7px;padding:0 10px;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer}
+.dsl-add:hover,.dsl-open:hover .k{color:var(--accent)}
+.dsl-add:hover{border-color:var(--accent)}
+.dsl-sum{flex:none;align-self:center;max-width:42%;font-size:11.5px;color:var(--muted);text-align:right;line-height:1.35}
+.dsl-sum b{color:var(--ink)}
+.dsl-cant{color:#8a5a00}
+.dsl-open:focus-visible,.dsl-x:focus-visible,.dsl-add:focus-visible,.dsl-lnk:focus-visible,.dsl-list:focus-visible,.dsl-q:focus-visible,.dsl-range select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* the popover */
+.dsl-pop{position:absolute;z-index:30;display:none;width:300px;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:10px;font-size:12.5px}
+.dsl-pop.on{display:block}
+.dsl-ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:600;font-size:12.5px;margin:0 0 8px}
+.dsl-ph .rc,.dsl-opt .rc{font-weight:400;font-size:11px;color:var(--muted)}
+.dsl-q{width:100%;box-sizing:border-box;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:#fbfbfa;font:inherit;font-size:12px}
+.dsl-acts{display:flex;align-items:center;gap:10px;margin:7px 0 5px;font-size:11.5px}
+.dsl-lnk{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-size:11.5px;cursor:pointer}
+.dsl-n{margin-left:auto;color:var(--muted)}
+.dsl-range .dsl-n,.dsl-acts .dsl-n:first-child{margin-left:0;margin-right:auto}
+.dsl-list{max-height:236px;overflow:auto;border:1px solid var(--line2);border-radius:7px;padding:2px}
+.dsl-opt{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:5px;cursor:pointer;color:var(--ink)}
+.dsl-opt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsl-opt.act{background:#f3f2ee}
+.dsl-list:focus .dsl-opt.act{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.dsl-opt .box{flex:none;width:12px;height:12px;border:1.5px solid #bdbab2;border-radius:3px;box-sizing:border-box;background:#fff}
+.dsl-opt[aria-selected="true"] .box{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px #fff}
+.dsl-opt[data-dslpick]{flex-direction:column;align-items:flex-start;gap:0}
+.dsl-empty{padding:8px;color:var(--muted);font-size:12px}
+.dsl-range{display:flex;gap:10px}
+.dsl-range label{display:flex;flex-direction:column;gap:3px;flex:1;font-size:11px;color:var(--muted)}
+.dsl-range select{border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+.dsl-track{display:flex;gap:2px;margin:10px 0 2px;height:14px}
+.dsl-track i{flex:1;background:#e7e5df;border-radius:2px;cursor:pointer}
+.dsl-track i.on{background:var(--accent)}
+.dsl-track i.inc{background:repeating-linear-gradient(135deg,#d8d8de 0 3px,#f2f2f5 3px 6px)}
+.dsl-track i.on.inc{background:repeating-linear-gradient(135deg,#4b3fd1 0 3px,#a99ff0 3px 6px)}
+
+/* per-tile badges: what the dashboard did to this tile, and what it couldn't do */
+.dsl-badges{display:flex;flex-wrap:nowrap;gap:4px;margin:-1px 0 6px;min-width:0;overflow:hidden}
+.dsl-badges .dsl-badge{flex:0 1 auto;min-width:0}
+.dsl-badges .dsl-badge>span[aria-hidden]{overflow:hidden;text-overflow:ellipsis}
+.dsl-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:18px;border-radius:5px;padding:0 6px;border:1px solid var(--line);background:#fafaf8;color:var(--ink2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsl-badge.yes,.dsl-badge.cf{border-color:#d6d1fb;background:var(--accent-soft);color:#3b2e95}
+.dsl-badge.no{border-color:#ecd9a8;background:#fdf6e3;color:#7a4b00;font-weight:600}
+.dsl-badge.part{border-color:#f0dcc0;background:#fdf0d8;color:#7a4b00}
+.dsl-badge.src{border-color:var(--accent);background:#fff;color:var(--accent)}
+.dsl-no{color:#7a4b00;font-weight:600}
+
+/* cross-filter: the source tile highlights its pick and dims the rest (it is not filtered by itself) */
+.tile.dsl-src{box-shadow:0 0 0 2px var(--accent-soft)}
+.tile.dsl-src svg .dsl-dim{opacity:.18;transition:opacity .15s}
+.tile.dsl-src svg .dsl-sel{stroke:#1c1c21;stroke-width:1.6px}
+.tile.dsl-src tr.dsl-dim td{opacity:.38}
+.tile.dsl-src td.dsl-sel{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent);font-weight:600}
+.tile td[data-cfd]:focus-visible,.tile svg [data-cfd]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tile td[data-cfd]:hover{background:#f6f5f2}
+.dsl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dsl-none{border:1px dashed #d6d4ce;border-radius:8px;padding:18px 14px;color:var(--ink2);font-size:12px;background:#fbfbfa;margin-top:4px}
+
+/* the calm first screen: one intro line with a compact layer legend; the rest sits behind "Two layers ⓘ" */
+#dashnote.dsl-introwrap{position:relative;margin:-4px 0 12px}
+.dsl-intro{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);line-height:1.5}
+.dsl-line{min-width:0}
+.dsl-leg{display:inline-flex;align-items:center;gap:12px;font-size:11.5px;color:#5f5f68}
+.dsl-leg>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dsl-leg .lyr{margin:0}
+.dsl-about{border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 9px;font:inherit;font-size:11.5px;color:var(--ink2);cursor:pointer;line-height:20px}
+.dsl-about:hover,.dsl-about[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.dsl-about .sw{display:none;margin-right:5px}.dsl-about .sw .lyr{margin:0 2px 0 0;width:8px;height:8px}
+@media (max-width:1400px){.dsl-leg{display:none}.dsl-about .sw{display:inline}}
+.dsl-about:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dsl-aboutpop{position:absolute;z-index:31;top:calc(100% + 6px);left:0;max-width:640px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:12px 14px;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.dsl-aboutpop[hidden]{display:none}
+.dsl-aboutpop p{margin:0 0 8px}
+.dsl-aboutpop .layerlegend{margin:4px 0 0;border:0;padding:0;gap:6px 14px}
+#dashlayers[hidden]{display:none}
+
+/* the provenance line under a tile's chips: one line, readable grey (6:1 on white), the full text on hover */
+.tile .meta.dsl-meta{color:#5f5f68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px;margin-bottom:4px}
+.tile .meta.dsl-meta .small{color:inherit;font-size:inherit}
+.tile .meta.dsl-meta{display:flex;align-items:center;gap:6px}
+.tile .meta.dsl-meta .rchip{flex:0 4 auto;min-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsl-mrest{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile h5{padding-right:150px}
+
+/* the cross-filter as one chip in the strip */
+.dsl-cfwrap{display:contents}
+.dsl-cfchip{display:inline-flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;border:1px solid var(--accent);background:var(--accent-soft);border-radius:7px;padding:0 0 0 9px;font-size:12px;max-width:360px;align-self:center}
+.dsl-cfchip .k{color:var(--accent);white-space:nowrap}
+.dsl-cfchip .v{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dsl-cfchip .dsl-x{align-self:stretch;border-left-color:#d6d1fb}
+
+@media (max-width:820px){body:not(.fields) .pane.left{box-shadow:none}}
+/* Studio is a laptop tool: below 700px a friendly panel says so, and nothing runs off the edge */
+.dsl-phone{display:none}
+@media (max-width:699px){
+  .dsl-phone{display:block;background:#fff;border-bottom:1px solid var(--line);padding:18px 18px 16px;font-size:14px;line-height:1.5;color:var(--ink2)}
+  .dsl-phone h2{margin:0 0 6px;font-size:18px;color:var(--ink)}
+  .dsl-phone p{margin:0 0 10px}
+  .dsl-phone .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .dsl-phone a,.dsl-phone button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:9px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+  .dsl-phone a{background:var(--accent);color:#fff;border:1px solid var(--accent)}
+  .dsl-phone button{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+  .dsl-phone a:focus-visible,.dsl-phone button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  header{max-width:100vw;box-sizing:border-box;overflow:hidden}
+  header .logo{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header .draft{white-space:nowrap;flex:none}
+  header>*{min-width:0}
+  #tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .dashhead{flex-wrap:wrap}
+  .dashhead h2{flex:none}
+  .ask{flex:1 1 100%;min-width:0;max-width:100%;flex-wrap:wrap}
+  .ask input{min-width:0;width:100%;flex:1 1 100%;box-sizing:border-box}
+  .ask .btn{flex:1 1 100%}
+  .dsl-intro{gap:8px}
+  .dsl-sum{max-width:none;text-align:left;flex:1 1 100%}
+  .dsl-bar{flex-wrap:wrap}
+  .tile h5{padding-right:0;margin-top:26px}
+}
+
+/* The first screen is charts. A tile's provenance line (receipt chip, cutoff, holds, export targets) waits for hover or
+   keyboard focus and then lies over the field chips, wrapped in full, so nothing below it moves. It stays in the tab
+   order: focusing the receipt chip shows it. The "Filtered by" and "Not cross-filtered" badges stay visible. */
+.tile .meta.dsl-meta{position:absolute;left:10px;right:10px;z-index:3;margin:0;padding:3px 8px;background:#fff;border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:normal;flex-wrap:wrap;row-gap:2px;line-height:18px;overflow:visible;opacity:0;transition:opacity .15s ease .15s}
+.tile .meta.dsl-meta .dsl-mrest{white-space:normal;overflow:visible}
+.tile .meta.dsl-meta .rchip{max-width:100%}
+.tile:hover>.meta.dsl-meta,.tile:focus-within>.meta.dsl-meta{opacity:1}
+.tile:not(:hover):not(:focus-within)>.meta.dsl-meta{pointer-events:none}
+.tile:not(:hover):not(:focus-within) .dsl-badge.part{display:none}
+@media (prefers-reduced-motion: reduce){.tile .meta.dsl-meta{transition:none}}
+

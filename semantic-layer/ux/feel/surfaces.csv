@@ -1,0 +1,11 @@
+surface,look,why
+tab:build,sky,Build is where a question is put together
+tab:dash,slate,The dashboard's page stays neutral so each chart's own colour shows
+tab:flows,mint,Flows
+tab:hybrids,lilac,Hybrids
+tab:formula,peach,Formula studio
+tab:*,sky,Every other tab
+tile:0,card-sky,The first chart on a dashboard
+tile:1,card-peach,The second
+tile:2,card-mint,The third
+tile:3,card-lilac,The fourth (then round again)

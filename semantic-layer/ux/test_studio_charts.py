@@ -9,7 +9,8 @@
 2. the data behind "belief over time": claim versions known per service month at every cutoff, from Studio's store,
    equal the counts the kernel's believed() gives the pipeline build (pipeline.json);
 3. the graph files Studio writes for Gephi (GEXF 1.3) and Cytoscape/yEd (GraphML) parse as XML and keep states;
-4. the built page in a real browser (viz/test_studio_page.js), when Playwright is installed; skipped otherwise.
+4. the built page in a real browser (viz/test_studio_page.js), and ZIP3 through the paths drawn outside the engine
+   (viz/test_restricted.js) with its mutation run (viz/mutations_restricted.js), when Playwright is installed; skipped otherwise.
 Needs node 18+; Python standard library only."""
 import json
 import os
@@ -98,6 +99,16 @@ class Page(unittest.TestCase):
         if "SKIP" in r.stdout:
             self.skipTest(r.stdout.strip())
         self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-2000:])
+
+    def test_restricted_paths(self):
+        page = os.path.join(HERE, "studio.html")
+        if not os.path.exists(page):
+            self.skipTest("studio.html not built")
+        for script in ("test_restricted.js", "mutations_restricted.js"):
+            r = node(script, page)
+            if "SKIP" in r.stdout:
+                self.skipTest(r.stdout.strip())
+            self.assertEqual(r.returncode, 0, script + ": " + r.stdout[-3000:] + r.stderr[-2000:])
 
     def test_page_embeds_engine_not_a_copy(self):
         app = open(os.path.join(HERE, "app.html")).read()

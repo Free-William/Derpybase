@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node snap/test_kit.js)
+# exit 0
+73/73 checks passed
+

@@ -6,8 +6,6 @@ One tall table, told several ways, and the shapes it turns into. 10 features, ea
 
 ## The tower, built from a sentence
 
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/build-tower.gif" width="720" alt="Someone types &quot;stack intake rows into tags coloured by source&quot; and the tower's sentence snaps to match; then &quot;same but drawn as baggage tags&quot; turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.">
 
 **Someone types "stack intake rows into tags coloured by source" and the tower's sentence snaps to match; then "same but drawn as baggage tags" turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.**
@@ -20,8 +18,6 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 ## The hourglass, built from a sentence
 
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/build-hourglass.gif" width="720" alt="A typed sentence draws the architecture hourglass from sources to reports with its width showing fields, and &quot;same but running top to bottom&quot; stands it upright with every stage labelled beside it.">
 
 **A typed sentence draws the architecture hourglass from sources to reports with its width showing fields, and "same but running top to bottom" stands it upright with every stage labelled beside it.**
@@ -33,8 +29,6 @@ Built with: The hybrids bench: pieces, or a typed sentence.
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## Pivot and unpivot, built from a sentence
-
-> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/build-pivot.gif" width="720" alt="&quot;Unpivot one row per claim version, every column&quot; draws three wide rows becoming 30 tall cells; &quot;same but turned sideways&quot; lays the same facts out with claim versions across.">
 

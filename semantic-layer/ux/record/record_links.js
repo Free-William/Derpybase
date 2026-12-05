@@ -9,7 +9,7 @@
 const path = require('path');
 const {open} = require('./capture');
 (async () => {
-  const url = 'file://' + path.resolve(__dirname, '..', 'studio.html');
+  const url = 'file://' + path.resolve(__dirname, '..', 'studio.html') + '#build';
   const cap = await open(url, {name: 'studio-links', W: 1280, H: 900, settle: 1200});
   const p = cap.page;
   await p.evaluate(() => {

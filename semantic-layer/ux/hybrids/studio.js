@@ -33,6 +33,13 @@
     'opus-bars-open': 'Show bars of {with.0.of}| by {with.0.by}| that open into {nodes.by}| linked by {links.via}| at least {links.min} in common|, from {window.from} on|, drawn as {draw.mark}',
     'skye-corona': 'Put {nodes.by} around a circle| as bars of {draw.of}| stacked by {draw.stack}|, with chords for {links.via}| at least {links.min} in common|, dots sized by {size}',
     'skye-loom': 'Lay out {nodes.by} as lanes|, follow {links.via:plain} from one to the next| with at least {links.min} threads between a pair|, draw {draw.ticks}|, side bars of {with.1.of}|, from {window.from} on',
+    'scene-tower': 'Stack up to {stage.upto}| coloured by {tag.by}|, showing {scale.per}|, drawn as {scene.as}',
+    'scene-hourglass': 'Draw the hourglass: {layers.show}|, its width showing {width.by}|, the gate showing {gate.show}|, running {orient.is}',
+    'scene-star': 'Fold the tall rows up to {fold.upto}|, centred on {centre.fact}|, with {split.out} split out|, joined as {shape.as}',
+    'scene-hybrid': 'Run the hybrid layer up to {run.upto}|, combining 65+ and heart failure with {keys.op}|, with the maturity guard {guard.is}|, PMPM by {view.by}',
+    'scene-same-total': 'Show the two counts up to {figure.upto}|, for {measures.show}|, with customers {layout.is}|, drilling into {drill.cell}',
+    'scene-reshape': 'Run {direction.is}|, one row per {grain.is}|, with columns {cols.set}|, {asof.is}|, with {motion.is}',
+    'scene-worlds': 'Show {worlds.which}| up to {beat.upto}|, with the shared shape as {core.shows}|, keeping {status.only}',
     'wick-code-twins': 'Show {nodes.by}| linked by {links.via}| at least {links.min} in common|, sized by {size}|, bars of {with.0.of} beside them|, stray spellings {nodes.merge}',
   };
   function sentenceOf(h) {
@@ -67,6 +74,7 @@
   const HUE = {dim: 'var(--accent, #4b3fd1)', meas: '#009E73', plain: '#9c9ca8'};
   // a tiny picture of each form for the picker, read off its recipe
   function glyph(h) {
+    if (h.glyph) return h.glyph;
     const r = h.recipe || {}, pl = r.place || {}, w = (r.with || [])[0] || {}, c = 'currentColor';
     if (pl.layout === 'radial') return `<circle cx="14" cy="10" r="7" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M9 6 Q14 11 19 6 M9 14 Q14 9 18 15" fill="none" stroke="${c}" stroke-width="1" opacity=".7"/>`;
     if (pl.layout === 'lanes') return [4, 9, 14].map(y => `<line x1="3" x2="25" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.2"/>`).join('') + `<path d="M8 4 C10 9 12 9 13 14 M17 4 C19 9 20 9 22 9" fill="none" stroke="${c}" opacity=".7"/>`;
@@ -129,7 +137,7 @@
       $('.hs-title').textContent = h.title;
       { let ex = ''; const sl = (h.slots || []).find(x => x.path === 'links.via') || (h.slots || [])[0];
         if (sl && P && P.askFor) { const alt = sl.options.find(o => !same(o, K.get(h.recipe, sl.path))); if (alt != null) ex = ` or “same but ${P.askFor(sl, alt, K)}”`; }
-        $('.hs-hint').textContent = `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
+        $('.hs-hint').textContent = h.hint ? `Try ${h.hint} Planned in the page from your words, with no language model.` : `Try “doctors linked by shared diagnoses, claims against paid”${ex}. Planned in the page from your words, with no language model.`; }
       $$('.hs-tab').forEach(t => { const on = t.dataset.form === h.id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
       });
       if (!h.slots || !h.slots.length) {
@@ -166,11 +174,14 @@
       const before = S.recipe; S.recipe = r; hideRefusal();
       renderSentence([path].concat(fl.map(x => x.path)));
       if (!same(before, r) && !f) draw();
+      feel('snap', sentence.querySelector(`.hs-piece[data-path="${cssq(path)}"]`));
       if (!o.quiet) say(`${s.label} is now ${phrase(value, path)}${fl.filter(x => x.path !== path).map(x => `, and ${(slotOf(x.path) || {label: x.path}).label} is ${phrase(x.value, x.path)}`).join('')}. The drawing is updated.`);
       if (!o.keepFocus && !S.busy) { const c = sentence.querySelector(`.hs-piece[data-path="${cssq(path)}"]`); c && c.focus(); }
       if (opts.onChange) opts.onChange({form: S.h.id, recipe: clone(S.recipe)});
       return {ok: true};
     }
+    // Studio's feel rows (game-feel thread): a sound cue when the person has sound on; silent otherwise or outside Studio.
+    const feel = (cue, el) => { try { root.FEEL && FEEL.play && FEEL.play(cue, {el}); } catch (e) {} };
     const cssq = s => (root.CSS && CSS.escape) ? CSS.escape(s) : s.replace(/"/g, '\\"');
     // plain words for one change, for a fix button: "put paid across", "move links up", "set linked by to shared patients"
     function changeWords(path, value, first) {
@@ -190,7 +201,7 @@
     function refuse(path, value, f) {
       const s = slotOf(path), rf = realFix(path, value, f), fixLabel = rf ? rf.label : '';
       K.mount(refuseEl, `<b>${esc(s.label)}: ${esc(phrase(value, path))} won’t fit.</b><p>${esc(f.why)}</p><div class="hs-acts">${rf ? `<button type="button" class="hs-btn hs-fix">${esc(fixLabel)}</button>` : ''}<button type="button" class="hs-btn hs-leave">${rf ? 'Leave it' : 'Got it'}</button></div>`);
-      refuseEl.hidden = false;
+      refuseEl.hidden = false; feel('refuse', refuseEl);
       refuseEl._fix = rf ? {path, value, list: rf.list} : null; refuseEl._from = path;
       renderSentence(null, [path].concat(rf ? rf.list.map(x => x.path) : []));
       refuseEl.hidden = false;
@@ -325,7 +336,7 @@
           say(st.say);
         }
         i++;
-        await sleep(STEP_MS);
+        await sleep(o.ms || STEP_MS);
       }
       const skipped = S.skip; sayEl.classList.remove('on');
       S.ghost.clear();
@@ -354,7 +365,7 @@
     }
     function showHow() {
       if (!P) return Promise.resolve();
-      return run(P.explain(S.h, S.recipe, K), `How ${S.h.title} is built`, {ghost: true, end: 'Done. That is the view you had, built piece by piece.'});
+      return run(P.explain(S.h, S.recipe, K), `How ${S.h.title} is built`, {ghost: true, ms: 190, end: 'Done. That is the view you had, built piece by piece.'});
     }
     $('.hs-ask').addEventListener('submit', e => { e.preventDefault(); ask(); });
 

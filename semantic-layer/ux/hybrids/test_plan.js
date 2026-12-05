@@ -8,6 +8,8 @@ const fs = require('fs'), path = require('path');
 global.window = global; global.DOMParser = class {};
 require('./kit.js'); require('./plan.js');
 const K = HK.init(JSON.parse(fs.readFileSync(path.join(__dirname, 'rows.json'), 'utf8')));
+// scene-worlds' refusals read the six worlds, which build.py inlines as K.WORLDS: get them the same way
+K.WORLDS = JSON.parse(require('child_process').execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps(build.worlds_data()))`], {maxBuffer: 1 << 26}).toString());
 const order = JSON.parse(fs.readFileSync(path.join(__dirname, 'order.json'), 'utf8'));
 const files = fs.readdirSync(path.join(__dirname, 'entries')).filter(f => f.endsWith('.js')).sort((a, b) => {
   const ia = order.indexOf(a.slice(0, -3)), ib = order.indexOf(b.slice(0, -3)); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
@@ -77,6 +79,34 @@ const P = [
   ['same but stacked by bill kind', 'skye-corona', {'draw.stack': 'kind'}, 'skye-corona'],
   ['same but follow diagnoses, from Jul 2024', 'skye-loom', {'links.via': 'dx', 'window.from': 6}, 'skye-loom'],
   ['same but bars of claims', 'wick-code-twins', {'with.0.of': 'claims'}, 'wick-code-twins'],
+  // the scene forms (data: 'pipeline')
+  ['Show the tall table tower', 'scene-tower'],
+  ['Stack intake rows into tags coloured by source', 'scene-tower', {'stage.upto': 'tags', 'tag.by': 'source'}],
+  ['The hourglass from sources to reports', 'scene-hourglass', {'layers.show': 'whole'}],
+  ['same but drawn as baggage tags', 'scene-tower', {'scene.as': 'bags', 'scale.per': 100}, 'scene-tower'],
+  ['same but coloured by gate result, one block per 1000 rows', 'scene-tower', {'tag.by': 'approval', 'scale.per': 1000}, 'scene-tower'],
+  ['same but stacked up to the tall table, coloured by kind of file', 'scene-tower', {'stage.upto': 'table', 'tag.by': 'origin'}, 'scene-tower'],
+  ['Stack the tall table tower up to intake rows, coloured by date learned', 'scene-tower', {'stage.upto': 'tags', 'tag.by': 'time'}],
+  ['Hourglass with the width showing fields, top to bottom, hiding the held rows', 'scene-hourglass', {'width.by': 'fields', 'orient.is': 'vertical', 'gate.show': 'hide'}],
+  ['same but only the output half', 'scene-hourglass', {'layers.show': 'out', 'gate.show': 'hide'}, 'scene-hourglass'],
+  ['same but the neck with the width showing rows', 'scene-hourglass', {'layers.show': 'neck', 'width.by': 'rows'}, 'scene-hourglass'],
+  // the second round of scene forms (data: 'hybrid', 'two-meanings', 'explain')
+  ['Fold the tall rows into a star with a member dimension and facts', 'scene-star'],
+  ['Tall to star, centred on claims, with payer split out', 'scene-star', {'centre.fact': 'claim_event', 'split.out': 'payer'}],
+  ['same but folded up to the member table', 'scene-star', {'fold.upto': 'wide'}, 'scene-star'],
+  ['same but joined as one big table, centred on member months', 'scene-star', {'shape.as': 'one-big-table', 'centre.fact': 'member_month'}, 'scene-star'],
+  ['The hybrid layer: 65+ and heart failure into the star facts with pmpm by payer', 'scene-hybrid'],
+  ['same but 65+ or heart failure, with no maturity guard', 'scene-hybrid', {'keys.op': 'or', 'guard.is': 'off'}, 'scene-hybrid'],
+  ['same but run up to the semi-join', 'scene-hybrid', {'run.upto': 'semijoin'}, 'scene-hybrid'],
+  ['Two active customer counts that both say 3, as a crosstab with a drill into the rows behind', 'scene-same-total'],
+  ['same but drill into Birch under Sales, customers across', 'scene-same-total', {'drill.cell': 'birch:sales', 'layout.is': 'across'}, 'scene-same-total'],
+  ['same but with Support only, shown up to the drill', 'scene-same-total', {'measures.show': 'support', 'figure.upto': 'drill'}, 'scene-same-total'],
+  ['Pivot one member tall rows into a wide table, one row per claim version', 'scene-reshape', {'grain.is': 'version'}],
+  ['Unpivot the wide table back to tall rows, one row per claim version, every column, as of everything ever recorded', 'scene-reshape', {'direction.is': 'unpivot', 'cols.set': 'all', 'asof.is': 'ever', 'grain.is': 'version'}],
+  ['Show all six worlds as one shared table of about word value and status', 'scene-worlds'],
+  ['Many worlds, one row shape, but only the held rows', 'scene-worlds', {'status.only': 'held'}],
+  ['same but for the family reunion, shown up to the rows', 'scene-worlds', {'worlds.which': 'family-reunion', 'beat.upto': 'rows'}, 'scene-worlds'],
+  ['same but as a table for each world', 'scene-worlds', {'core.shows': 'perworld'}, 'scene-worlds'],
 ];
 const rows2 = [];
 for (const [ask, want, pieces, ctxForm] of P) {
@@ -100,6 +130,15 @@ console.log('\n3. Refusals get their fix');
 const R = [
   ['scatter of providers linked by shared providers', S, 'links.via', 'member'],
   ['plot paid against paid', S, 'place.y', 'links'],
+  ['show the tall table tower as index cards with no colour', 'scene-tower', 'tag.by', 'source'],
+  ['the whole hourglass with the width showing rows', 'scene-hourglass', 'layers.show', 'in'],
+  ['same but one big table centred on member months and claims', 'scene-star', 'centre.fact', 'claim_event'],
+  ['tall to star centred on claims, folded up to the tall rows', 'scene-star', 'fold.upto', 'star'],
+  ['the hybrid layer with pmpm for everyone together, run up to the key set', 'scene-hybrid', 'run.upto', 'measure'],
+  ['two counts shown up to the tiles, drill into Dune under Support', 'scene-same-total', 'figure.upto', 'drill'],
+  ['pivot at one row per member with service date and paid total columns', 'scene-reshape', 'grain.is', 'version'],
+  ['many worlds as the four columns only, up to the raw lines', 'scene-worlds', 'beat.upto', 'rows'],
+  ['many worlds: just cool critters, keeping held rows only', 'scene-worlds', 'status.only', 'all'],
 ];
 for (const [ask, form, fixPath, fixVal] of R) {
   const h = byId(form); if (!h.slots) { console.log(`  skipped "${ask}": ${form} has no pieces`); continue; }

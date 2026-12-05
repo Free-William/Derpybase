@@ -1,8 +1,22 @@
 # DERPYBase features: Modules
 
-Starters and modules: doorways in, and where DERPYBase runs. 8 features, each with its full clip. [Back to the whole gallery](README.md#modules).
+Starters and modules: doorways in, and where DERPYBase runs. 9 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Typed: same total](#same-total-different-people-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+
+## Same total, different people, built from a sentence
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/build-same-total.gif" width="720" alt="&quot;Crosstab of the five customers, drill into Birch under Sales&quot; opens the rows behind one cell of the five-row starter; &quot;same but customers across&quot; turns the table and keeps the drill.">
+
+**"Crosstab of the five customers, drill into Birch under Sales" opens the rows behind one cell of the five-row starter; "same but customers across" turns the table and keeps the drill.**
+
+Two teams each count 3 active customers and mean different people. The decision card, the crosstab and the drill into the rule behind a cell are pieces, built on the starter's own five rows.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## Starters: many worlds, one row shape
 

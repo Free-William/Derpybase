@@ -136,6 +136,20 @@ source → electricity → sector → useful/lost picture. eia.gov is blocked fr
 tables are being fetched separately. Layering the care flows by quarter is also not done yet: their quarterly moves are 1
 to 7 per link, too few to show a steady drift.
 
+## Energy flow with loops: a wood-to-gas plant
+
+![Energy flow with loops](../../../docs/images/flow-loops.gif)
+
+The same board draws a second set of nodes: a wood-to-synthetic-natural-gas plant, from the published PSI/EPFL energy-flow diagram (`energy/wood_to_gas.json`, per MJ of wood). Wood runs along one line through drying, gasification, methanation and CO2 removal; heat lost at each step rises off the line; the steam network under the line collects recovered heat and sends heat and electricity back to earlier steps, and out to district heating and the grid.
+
+- **Loops back** draws the steam network once, with the flows that go back running under the line as loops. The lanes are stacked so the nearest target takes the shallowest lane and a deeper lane rises farther out, so no two lanes cross.
+- Without Loops back the board draws a plain Sankey, which can only run forward, so the steam network shows twice: collecting on the right and supplying on the left.
+- **Moving flow** runs dashes along every band in the direction the energy goes (off under less motion). **Balance check** shows energy in = energy out under every step; every step balances within the published rounding (0.01 MJ, electricity 0.005), and a step that doesn't shows ✗.
+- Bands are coloured by what they carry (wood, gas, heat, electricity) and are on one scale. Tab to a step: its bands light up and its balance is read out. ← and → move along the line.
+- Swapping the nodes swaps what belongs to them. The plant takes MJ, Loops back, Moving flow and Balance check. US energy takes Quads, Year and the three year cues. A piece from the other set is refused, and its fix does the swap.
+- The prompt hook takes `{nodes: {by: 'plant'}, links: {via: 'flow'}, size: 'MJ', loops: true, cues: ['flow', 'balance']}`. In the AI box, an ask about loops, steam, gasification or heat recovery goes to this board ("without loops" draws the plain Sankey).
+- `loops.js` (`FlowLoops`) is portable like FlowLayers: pure model, balance and layout functions, and markup strings mounted with DOMParser.
+
 ## How it hooks in
 
 `core.js` is pure: rows and node rows go in, and visits, moves, steps, member sets and positions come out. It runs in the page and in node. `flow.js` is the tab. Like `dash.js`, it runs after the page script and wraps globals instead of editing them: `atomSet` and `lab` (the three flow attributes), `tileBody` (a pinned flow), and `renderAll` and `switchTab` (the tab). The board is a `SnapKit` board (`snap/kit.js`), so its pieces, teeth, refusals with fixes, undo and "Snap it together" replay match the rest of Studio. Refusals: Visit order needs links, a date needs a member, and visit order and dots both set the order, so the board offers a choice between them. Taking a piece out takes out what depends on it. `embed.py` puts `kit.css` + `flow.css` and `kit.js` + `core.js` + `flow.js` into `studio.html`.
@@ -173,6 +187,7 @@ In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through t
 
 ## Tests
 
+- `test_loops.js` (37 checks: the published figures balance, one scale, loops and lanes that never cross, unrolling, the grammar and recipes, the board in Studio, keyboard, sound hook) and `mutations_loops.js` (23/23 caught).
 - `test_layers.js` (50 checks: rows against the EIA CSV, one scale, cues against the data, board, prompt hook, keyboard, pulses, sound hook) and `mutations_layers.js` (26/26 caught).
 
 - `node test_core.js`: 67 checks on the real draft store, in node, each with a known-bad case. They cover:

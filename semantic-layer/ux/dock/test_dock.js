@@ -329,6 +329,19 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const ub2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
   check('an add that turns the chart into a table is still one undo step', ub1 !== ub0 && ub2 === ub0, {ub0, ub1, ub2});
   await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); }); await p.waitForTimeout(200);
+  // one press on the chart bar's sort button sorts (largest, smallest, natural); a time axis refuses with a reason
+  const so = await p.evaluate(async () => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; state.vz = Object.assign({}, state.vz, {sort: ''}); renderAll(); await new Promise(r => setTimeout(r, 200));
+    const order = () => [...document.querySelectorAll('#vizbox svg text')].map(e => e.textContent.trim()).filter(t => /[A-Za-z]/.test(t)).join('|');
+    const b = () => document.querySelector('#vizbox [data-dsort]'); const r = {has: !!b(), o0: order()};
+    b().click(); await new Promise(r => setTimeout(r, 150)); r.s1 = state.vz.sort; r.o1 = order();
+    const bars = () => [...document.querySelectorAll('#vizbox svg rect[data-dv]')].map(e => e.getBBox()).sort((a, b) => a.y - b.y || a.x - b.x).map(b => Math.max(b.width, b.height));
+    const w = bars(); r.w = w.map(Math.round); r.desc = r.o1 !== r.o0 && w.length >= 3 && w.every((x, i) => !i || w[i - 1] >= x - .5);
+    b().click(); await new Promise(r => setTimeout(r, 150)); r.s2 = state.vz.sort; b().click(); await new Promise(r => setTimeout(r, 150)); r.s3 = state.vz.sort;
+    state.rows = ['month']; renderAll(); await new Promise(r => setTimeout(r, 150)); b().click(); await new Promise(r => setTimeout(r, 150));
+    r.timed = state.vz.sort; r.off = b().getAttribute('aria-disabled'); r.toast = document.getElementById('toast').textContent;
+    state.rows = ['payer']; renderAll(); return r; });
+  check('one press on Sort sorts largest first, then smallest, then natural', so.has && so.s1 === 'desc' && so.desc && so.s2 === 'asc' && so.s3 === '', so);
+  check('known-bad: a time axis refuses Sort and says why', so.timed === '' && so.off === 'true' && /time order/.test(so.toast), so);
   // the chart bar's buttons survive a redraw, so one press and a second press work on the same button
   await p.evaluate(() => { state.rows = ['payer', 'month']; renderAll(); }); const sb = await p.$('#vizbox [data-dswap]'); await p.evaluate(() => { state.viz = 'line'; renderAll(); });
   const sbs = await p.$('#vizbox [data-dswap]'); const same = sb && sbs ? await p.evaluate(([x, y]) => x === y, [sb, sbs]) : false;

@@ -40,6 +40,8 @@ const M = [
   ['the average is a sum', "if (AGG[id]==='avg' && sums[id])", 'if (false)'],
   ['a ratio\'s parts get averaged with the measure', 'const RS = (Q, a) => (Q.rsums && Q.rsums[a]) || Q.sums[a] || {};', 'const RS = (Q, a) => Q.sums[a] || {};'],
   ['the table fallback becomes its own undo step', "if (state.viz !== v0 && typeof HIST !== 'undefined'", "if (false && typeof HIST !== 'undefined'"],
+  ['Sort cycles nowhere', "const nx = ({'': 'desc', desc: 'asc', asc: ''})", "const nx = ({'': '', desc: '', asc: ''})"],
+  ['a time axis gets sorted anyway', "if (!Q || !SORT_VIEWS(Q, state.viz)) return toast('A time axis", "if (!Q) return toast('A time axis"],
   ['one action takes two undo steps', 'if (top && HIST.i > 0 && same && now - (HIST.t || 0) < 600){', 'if (false){'],
   ['the Swap button is rebuilt on every redraw', "const vbtn = (k, attr, title, text, on) => { let b = VB[k]; if (!b){", "const vbtn = (k, attr, title, text, on) => { let b = null; if (!b){"],
   ['a ratio offers an aggregation it can\'t have', "  if (m && m.ratio) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation'", "  if (false) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation'"],

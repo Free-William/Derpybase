@@ -236,3 +236,5 @@ body.dfull .dsheets{display:none}
 body.dfull .main>.center{grid-column:1 / -1!important}
 body.dfull .main>.right{display:none!important}
 .ctxmenu button .ic::before{content:attr(data-ic)}
+.vctl .vchip[data-dsort].off{opacity:.55;cursor:not-allowed}
+.vctl .vchip[data-dsort][aria-pressed="true"]{color:var(--ink);box-shadow:0 0 0 1px var(--line)}

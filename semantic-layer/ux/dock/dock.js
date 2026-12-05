@@ -614,6 +614,18 @@ function paintVbar(){
   const tip = vbtn('tip', 'dtipbtn', 'Choose what the hover card shows', 'Tooltip…', () => $('#dtip') ? closeTipPanel() : tipPanel(VB.tip));
   if (state.rows.length >= 2) vr.prepend(vbtn('swap', 'dswap', 'Swap the first two dimensions (Ctrl+W)', '⇄ Swap', swap)); else if (VB.swap) VB.swap.remove();
   vr.prepend(tip);
+  // one press sorts, as Tableau's sort icon: largest first, smallest first, then the natural order again
+  if (['bars', 'treemap'].includes(state.viz)){
+    const Q = (FIT.args || [])[0], timed = !Q || !SORT_VIEWS(Q, state.viz), so = (state.vz || {}).sort || '';
+    const b = vbtn('sort', 'dsort', '', '', sortStep); b.textContent = timed ? '⇅ Sort' : ({'': '⇅ Sort', desc: '↓ Largest first', asc: '↑ Smallest first'})[so] || '⇅ Sort';
+    b.title = timed ? 'A time axis keeps time order, so it is not sorted' : ({'': 'Sort largest first', desc: 'Sort smallest first', asc: 'Back to the natural order'})[so];
+    b.setAttribute('aria-disabled', String(timed)); b.setAttribute('aria-pressed', String(!timed && !!so)); b.classList.toggle('off', timed); vr.prepend(b);
+  } else if (VB.sort) VB.sort.remove();
+}
+function sortStep(){
+  const Q = (FIT.args || [])[0]; if (!Q || !SORT_VIEWS(Q, state.viz)) return toast('A time axis keeps time order, so it is not sorted. Take the time field off to sort.');
+  const nx = ({'': 'desc', desc: 'asc', asc: ''})[(state.vz || {}).sort || ''];
+  state.vz = Object.assign({}, state.vz, {sort: nx}); renderAll(); toast(({desc: 'Sorted largest first', asc: 'Sorted smallest first', '': 'Natural order'})[nx]);
 }
 function swap(){ if (state.rows.length < 2) return toast('Swap needs two dimensions on by'); [state.rows[0], state.rows[1]] = [state.rows[1], state.rows[0]]; renderAll(); toast(`Swapped: ${nameOf(state.rows[0])} first`); }
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'w' || e.key === 'W') && state.tab === 'build' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); swap(); } });

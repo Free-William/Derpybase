@@ -1,0 +1,26 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file:///home/user/score4/service-desk/Z/app/out/app.html');
+const C=(rows,who)=>p.evaluate(([rows,who])=>{const S=window.deskline;const r=S.core.commit(rows,{source:'probe',me:who||'person:jonah'});S.setTime&&S.setTime(null);return {held:r.held.map(h=>h.why),refused:r.refused}},[rows,who]);
+const st=(id,a)=>p.evaluate(([id,a])=>(window.rowappState().ents[id]||{})[a],[id,a]);
+const R=(id,o)=>Object.entries(o).map(([attr,value])=>({entity:id,attr,value}));
+const show=async(n,f)=>{try{console.log(n,JSON.stringify(await f()))}catch(e){console.log(n,'ERR',e.message)}};
+await show('D4 New->Closed',()=>C(R('incident:INC0010408',{status:'Closed',closed_by:'person:jonah'})));
+await show('D4 closed->In progress',()=>C(R('incident:INC0010401',{status:'In progress'})));
+await show('D4 resolved->inprog no reason',()=>C(R('incident:INC0010420',{status:'In progress'})));
+await show('D2 resolve no notes',()=>C(R('incident:INC0010407',{status:'Resolved',resolution_code:'Fixed'})));
+await show('D2 close by employee',()=>C(R('incident:INC0010420',{status:'Closed',closed_by:'person:declan'})));
+await show('D2 close by any staff (not caller)',()=>C(R('incident:INC0010420',{status:'Closed',closed_by:'person:jonah'})));
+console.log(' st',await st('incident:INC0010420','status'));
+await show('D5 set priority P1',()=>C(R('incident:INC0010408',{priority:'P1'})));
+console.log(' prio',await st('incident:INC0010408','priority'));
+await show('D5 hold no reason',()=>C(R('incident:INC0010411',{status:'On hold'})));
+await show('D5 hold bogus reason',()=>C(R('incident:INC0010415',{status:'On hold',hold_reason:'Lunch'})));
+await show('D5 hold from New',()=>C(R('incident:INC0010410',{status:'On hold',hold_reason:'Awaiting customer'})));
+await show('D1 CHG105 approve by requester',async()=>{const rq=await st('change:CHG0030105','requester');return [rq,await C(R('change:CHG0030105',{approved_by:rq,status:'Scheduled'}))]});
+await show('D3 CHG102 Scheduled->Impl w/o window/ past window',()=>C(R('change:CHG0030102',{implementer:'person:noor',planned_start:'2026-10-01',planned_end:'2026-10-02',status:'Implementing'})));
+console.log(' ',await st('change:CHG0030102','status'),await st('change:CHG0030102','planned_start'),await st('change:CHG0030102','planned_end'));
+await show('D3 draft CHG106 submit',()=>C(R('change:CHG0030106',{status:'Awaiting approval'})));
+await show('D6 REQ104 awaiting->In progress',()=>C(R('request:REQ0020104',{status:'In progress'})));
+await show('D6 REQ106 rejected->In progress',()=>C(R('request:REQ0020106',{status:'In progress'})));
+await show('D6 REQ110 New->In progress (approval_required?)',async()=>[await st('request:REQ0020110','approval_required'),await C(R('request:REQ0020110',{status:'In progress',assigned_to:'person:jonah',assignment_group:'group:service-desk'}))]);
+await b.close()})()

@@ -1,0 +1,61 @@
+calendar,date,name
+Business days (UK),2026-01-01,New Year's Day
+UK,2026-01-01,New Year's Day
+Business days (UK),2026-04-03,Good Friday
+UK,2026-04-03,Good Friday
+Business days (UK),2026-04-06,Easter Monday
+UK,2026-04-06,Easter Monday
+Business days (UK),2026-05-04,Early May bank holiday
+UK,2026-05-04,Early May bank holiday
+Business days (UK),2026-05-25,Spring bank holiday
+UK,2026-05-25,Spring bank holiday
+Business days (UK),2026-08-31,Summer bank holiday
+UK,2026-08-31,Summer bank holiday
+Business days (UK),2026-12-25,Christmas Day
+UK,2026-12-25,Christmas Day
+Business days (UK),2026-12-28,Boxing Day (substitute)
+UK,2026-12-28,Boxing Day (substitute)
+Business days (UK),2027-01-01,New Year's Day
+UK,2027-01-01,New Year's Day
+Business days (UK),2027-03-26,Good Friday
+UK,2027-03-26,Good Friday
+Business days (UK),2027-03-29,Easter Monday
+UK,2027-03-29,Easter Monday
+Business days (UK),2027-05-03,Early May bank holiday
+UK,2027-05-03,Early May bank holiday
+Business days (UK),2027-05-31,Spring bank holiday
+UK,2027-05-31,Spring bank holiday
+Business days (UK),2027-08-30,Summer bank holiday
+UK,2027-08-30,Summer bank holiday
+Business days (UK),2027-12-27,Christmas Day (substitute)
+UK,2027-12-27,Christmas Day (substitute)
+Business days (UK),2027-12-28,Boxing Day (substitute)
+UK,2027-12-28,Boxing Day (substitute)
+Germany,2026-01-01,Neujahr
+Germany,2026-04-03,Karfreitag
+Germany,2026-04-06,Ostermontag
+Germany,2026-05-01,Tag der Arbeit
+Germany,2026-05-14,Christi Himmelfahrt
+Germany,2026-05-25,Pfingstmontag
+Germany,2026-10-03,Tag der Deutschen Einheit
+Germany,2026-12-25,1. Weihnachtstag
+Germany,2026-12-26,2. Weihnachtstag
+Germany,2027-01-01,Neujahr
+Germany,2027-03-26,Karfreitag
+Germany,2027-03-29,Ostermontag
+Germany,2027-05-01,Tag der Arbeit
+Germany,2027-05-06,Christi Himmelfahrt
+Germany,2027-05-17,Pfingstmontag
+Germany,2027-10-03,Tag der Deutschen Einheit
+Germany,2027-12-25,1. Weihnachtstag
+Germany,2027-12-26,2. Weihnachtstag
+Singapore,2026-01-01,New Year's Day
+Singapore,2026-04-03,Good Friday
+Singapore,2026-05-01,Labour Day
+Singapore,2026-08-10,National Day (observed)
+Singapore,2026-12-25,Christmas Day
+Singapore,2027-01-01,New Year's Day
+Singapore,2027-03-26,Good Friday
+Singapore,2027-05-01,Labour Day
+Singapore,2027-08-09,National Day
+Singapore,2027-12-25,Christmas Day

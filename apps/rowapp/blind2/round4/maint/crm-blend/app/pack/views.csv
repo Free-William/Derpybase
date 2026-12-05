@@ -1,0 +1,7 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All opportunities,table,opportunity,,,,name,
+mine,My deals,table,opportunity,,,owner == me(),amount,
+open,Open pipeline,table,opportunity,,,stage != 'Closed Won' and stage != 'Closed Lost',amount,
+won,Closed won,table,opportunity,,,stage == 'Closed Won',close_date,
+restated,Restated after sign-off,table,opportunity,,,restated == 'restated',name,
+overdue,Close date passed,table,opportunity,,,overdue == 'overdue',close_date,

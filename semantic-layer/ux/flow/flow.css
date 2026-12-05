@@ -111,6 +111,11 @@
 /* phones (400 px pass): the title row stacks so the lede gets the full width, and the drawing keeps a readable size and
    scrolls sideways inside its card instead of shrinking its labels to a few pixels */
 @media (max-width:640px){.fl-top{flex-direction:column;gap:8px}.fl-top>div:last-child{display:flex;flex-wrap:wrap;gap:6px}.fl-canvas{overflow-x:auto;-webkit-overflow-scrolling:touch}.fl-canvas>.fl-svg{min-width:620px}}
+/* phones, after the gamer check: the views sit in one swipeable strip so the chart starts higher; each sideways
+   scroller says so in a small chip pinned to its left edge; buttons are at least 40 px tall to tap */
+@media (max-width:640px){.fl-modes{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:132px;overflow-x:auto;gap:6px;padding-bottom:4px;scroll-snap-type:x proximity}.fl-modes>.fl-mode{grid-row:1;scroll-snap-align:start}.fl-modes>.fl-sent{grid-row:2;grid-column:1/span 7;position:sticky;left:0;width:calc(100vw - 60px)}
+  .fl-canvas::before{content:'⇆ swipe the chart';position:sticky;left:6px;display:inline-block;margin:4px 0 0 6px;padding:2px 8px;border-radius:999px;background:rgba(14,159,154,.12);color:#0b6f6b;font-size:11px;font-weight:600;z-index:2}}
+@media (max-width:640px) and (pointer:coarse){.fl-wrap button,.fl-layers button,.fl-layers .lx-ctl button{min-height:40px;height:auto}.fl-wrap .chip>.x,.fl-layers .chip>.x{width:40px;height:40px;min-height:40px;margin:-9px -10px -9px -4px}.fl-wrap .fl-modes>.fl-mode{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.fl-svg .fl-labels.now{opacity:1}
 .fl-svg .fl-labels.in{animation:none;opacity:1}.fl-mode{transition:none}}
 .fl-board .skit{padding-bottom:6px}

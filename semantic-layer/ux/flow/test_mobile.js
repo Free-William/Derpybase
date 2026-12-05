@@ -39,6 +39,14 @@ const OVER = root => [...document.querySelectorAll(root + ' *')].filter(e => {
   check('care board: nothing sticks out past the screen', care.over && care.over.length === 0, care.over);
   check('care board: the drawing keeps a readable size and scrolls sideways', care.svgW >= 600 && care.scrolls, care);
   check('care board: Sankey labels read at phone size (median at least 9 px tall)', care.medLabel >= 9, care.medLabel);
+  const fold = await safe(() => p.evaluate(() => {
+    const cv = document.querySelector('.fl-canvas'), chip = cv ? getComputedStyle(cv, '::before').content : '';
+    const btns = [...document.querySelectorAll('.fl-wrap button')].filter(x => x.offsetParent && x.getBoundingClientRect().width > 0);
+    return {top: cv ? Math.round(cv.getBoundingClientRect().top + scrollY) : 9999, chip, small: btns.filter(x => x.getBoundingClientRect().height < 39.5).slice(0, 5).map(x => x.textContent.trim().slice(0, 20) + ':' + Math.round(x.getBoundingClientRect().height))};
+  }), {});
+  check('care board: the chart starts high on the first phone screen, at least 200 px of it showing (views sit in one swipe strip)', fold.top < 620, fold);
+  check('care board: the chart says it swipes sideways', /swipe/.test(fold.chip || ''), fold.chip);
+  check('care board: every button is at least 40 px tall to tap', fold.small && fold.small.length === 0, fold.small);
 
   // 2. the layered energy board
   await safe(() => p.locator('button', {hasText: 'Layered energy flows'}).first().click()); await p.waitForTimeout(2200);
@@ -51,6 +59,14 @@ const OVER = root => [...document.querySelectorAll(root + ' *')].filter(e => {
   check('energy board: nothing sticks out past the screen', lay.over && lay.over.length === 0, lay.over);
   check('energy board: the layered drawing keeps a readable size and scrolls sideways', lay.svgW >= 640 && lay.scrolls, lay);
   check('energy board: the lede describes the layered years', /^One Sankey per year/.test(lay.lede.trim()), lay.lede.slice(0, 60));
+  const deck = await safe(async () => {
+    for (let k = 0; k < 12; k++) { await p.locator('.fl-layers [data-lx="next"]').first().click(); await p.waitForTimeout(120); }
+    await p.waitForTimeout(900);
+    return p.evaluate(() => { const dk = document.querySelector('.fl-layers .lx-deck'), oc = dk.querySelector('.lx-card.on'), r = oc.getBoundingClientRect(), d = dk.getBoundingClientRect();
+      return {year: oc.dataset.year, scrolls: dk.scrollWidth > dk.clientWidth + 1, inView: r.left >= d.left - 1 && r.right <= d.right + 1, chip: getComputedStyle(document.querySelector('.fl-layers .lx-stage'), '::before').content}; });
+  }, {});
+  check('energy board: stepping to the last year keeps its card in view in the scrolling deck', deck.scrolls && deck.inView && deck.year === '2025', deck);
+  check('energy board: the layered chart says it swipes sideways', /swipe/.test(deck.chip || ''), deck.chip);
 
   // 3. the plant with its loop, then back
   await safe(() => p.locator('[data-lpre="plant"]').first().click()); await p.waitForTimeout(2200);

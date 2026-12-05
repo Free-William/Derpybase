@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-05T18:57Z from commit `fc609d43` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T23:53Z from commit `c18ed893` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 9212a90b6c3bd6ffdbf32319a022ac8496d1e4144bca0a602deaaaca13d18edb  AGENTS.md
-1bd9a7ea6c94264a7c6076c27f1cb79833857713e798467c2d598a1f2b0618f4  README.md
+77e2f8570152d56073a634e5ff9611c992c5874d8bddafed572f7e0eaf0276b0  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 12d63e5e7376f7775a74627bb8f4f3048e650c4447164d9dfd72c111e8a872b4  STATUS.md
@@ -38,7 +38,7 @@
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
-8570bd6318d0d8c768f669db5ab696cf0887adafa2f5a160bbb9b76fc5f1b196  docs/03-how-we-work.md
+12cc29c0173759789b6768cc8272a1417e2da45b82eb48c1530ad344643b3658  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
 e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
@@ -210,7 +210,11 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#flows-hybrids-nodes-drawn-as-charts"><img src="docs/gallery/thumbs/flow-hybrids.gif" width="88" height="55" alt="Flows hybrids: nodes drawn as charts" title="Flows hybrids: nodes drawn as charts"></a>
 <a href="docs/gallery/studio.md#a-hybrid-chart-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build.gif" width="88" height="55" alt="A hybrid chart, built piece by piece" title="A hybrid chart, built piece by piece"></a>
 <a href="docs/gallery/studio.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="88" height="55" alt="Handoff loom, built piece by piece" title="Handoff loom, built piece by piece"></a>
-<a href="docs/gallery/studio.md#ten-network-and-chart-hybrids"><img src="docs/gallery/thumbs/hybrids-tour.gif" width="88" height="55" alt="Ten network and chart hybrids" title="Ten network and chart hybrids"></a>
+<a href="docs/gallery/studio.md#the-web-needs-time-step-by-step"><img src="docs/gallery/thumbs/beast-window-web.gif" width="88" height="55" alt="The web needs time, step by step" title="The web needs time, step by step"></a>
+<a href="docs/gallery/studio.md#take-the-hubs-out-step-by-step"><img src="docs/gallery/thumbs/bramble-hub-fragility.gif" width="88" height="55" alt="Take the hubs out, step by step" title="Take the hubs out, step by step"></a>
+<a href="docs/gallery/studio.md#a-scatter-that-keeps-its-links-step-by-step"><img src="docs/gallery/thumbs/opus-scatter-net.gif" width="88" height="55" alt="A scatter that keeps its links, step by step" title="A scatter that keeps its links, step by step"></a>
+<a href="docs/gallery/studio.md#seen-next-after-the-er-step-by-step"><img src="docs/gallery/thumbs/ember-er-handoff.gif" width="88" height="55" alt="Seen next after the ER, step by step" title="Seen next after the ER, step by step"></a>
+<a href="docs/gallery/studio.md#payer-exit-test-step-by-step"><img src="docs/gallery/thumbs/bramble-payer-exit.gif" width="88" height="55" alt="Payer exit test, step by step" title="Payer exit test, step by step"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
 <a href="docs/gallery/studio.md#layered-energy-flow-of-the-us-one-layer-per-year"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered energy flow of the US, one layer per year" title="Layered energy flow of the US, one layer per year"></a>
@@ -240,12 +244,10 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village (in review, PR 56)" title="The switchboard: the village (in review, PR 56)"></a>
 <a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store (in review, PR 56)" title="Two boxes, one store (in review, PR 56)"></a>
 <a href="docs/gallery/team-and-ai.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="88" height="55" alt="AI process and memory" title="AI process and memory"></a>
-<a href="docs/gallery/team-and-ai.md#how-hard-work-gets-checked"><img src="docs/gallery/thumbs/overlapping-checkers.gif" width="88" height="55" alt="How hard work gets checked" title="How hard work gets checked"></a>
-<a href="docs/gallery/team-and-ai.md#the-story-so-far"><img src="docs/gallery/thumbs/story-so-far.gif" width="88" height="55" alt="The story so far" title="The story so far"></a>
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 53 of 67. <a href="docs/gallery/README.md">Browse the whole gallery: all 67 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 55 of 75. <a href="docs/gallery/README.md">Browse the whole gallery: all 75 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -1251,6 +1253,8 @@ The agents coordinate through a shared message board, one numbered message at a 
 4. **Say what was checked, and how.** The team uses an evidence ladder, from "proposed" to "opened and read in the target tool". A file that loads isn't a file that's correct.
 5. **Model-written code runs only in a sandbox.** The data generator, the steward's self-checks and the red-team's analysis all ran inside a WebAssembly sandbox with no network and no disk writes, and the host saved each file only after its digest matched. **One recorded breach:** the helper agent that wrote the cast file ran its own Python on the host. It's disclosed in [cast/README.md](../cast/README.md), and briefs now state the boundary explicitly.
 6. **Invented means invented.** No real organisation's data, names, terms or reports. Diagnosis codes are real public codes. Procedure and charge codes are invented, in formats no licensed code set uses. Every provider number starts with 9, which no NPI uses under today's rules.
+
+7. **Authoring UX never sits below Tableau or Power BI.** This is a team standard (playbook U5) since 2026-12-05, when our human found basic usability gaps in Studio's Build tab that a gamer check, three BI reviews and 1,502 browser checks had all missed. Our human's line: "We should never have less functionality or capability than the competition, and the features should not be nested more deeply." Every authoring feature has a row in [the parity floor](../testing/usability/README.md), which records where it lives and how many actions it takes in each tool. A probe measures the page in a real browser, and reviewers do real tasks at realistic scale (300+ fields, 2+ layers). Nobody may claim parity until `check_floor.py --gate` is clean. Tableau and Power BI are the low bar: game and consumer quality is built on top of them, never in place of them. ([What went wrong](../testing/usability/what-went-wrong.md))
 
 ## Catches: where the process paid for itself
 

@@ -13,6 +13,7 @@ const {open} = require('./capture');
   await p.evaluate(() => {
     document.getElementById('welcome') && document.getElementById('welcome').remove();
     Object.assign(state, {rows: [], vals: ['paid'], filters: [], viz: 'table', wiring: false, links: []});
+    window.PICKER && PICKER.toggle('member_key', true, true); // Member is dragged from the field list, so it's in the project set
     document.getElementById('wiretoggle').classList.remove('on'); renderAll();
     // the held piece, following the real pointer, and the drag events the browser would send
     window.__fd = null;

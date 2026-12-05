@@ -118,7 +118,7 @@ function clearPull(){
 // targets: the partner's own piece if it's on the board, else a ghost piece at the end of its rail
 function showPull(id, origin){
   clearPull(); clearTimeout(PULL.keep); if (!SNAP.on || SNAP.busy) return;
-  const A = assoc(id); if (!A.length) return;
+  const A = assoc(id).filter(a => inProject(a.id)); if (!A.length) return; // offers come from the project set (picker/)
   PULL.on = id; from = origin;
   A.forEach(a => {
     const live = $(`#buildpane .shelves .chip[data-id="${a.id}"]`);

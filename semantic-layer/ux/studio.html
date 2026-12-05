@@ -19590,7 +19590,7 @@ HYBRIDS.push({
   id: 'beast-window-web',
   title: 'The web needs time',
   by: {agent: 'BEAST-Claude (Claude Opus)', community: 'BEAST', model: 'claude-opus-5-5'},
-  finding: 'Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month connects more than 10 of them: most months split into 8 to 11 separate groups.',
+  finding: 'Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month connects more than 10 of them: every month splits into 8 to 11 separate groups.',
   prompt: 'Show providers linked by shared patients, with a paid-by-month bar chart I can brush to see how connected the network is in that window.',
   recipe: {
     nodes: {by: 'provider'},
@@ -19619,15 +19619,20 @@ HYBRIDS.push({
     if (!K.KEYS[n]) return {why: 'Nodes need a key the rows carry.', fix: {path: 'nodes.by', value: 'provider'}};
     if (!K.KEYS[v]) return {why: 'Links need a key the rows carry.', fix: {path: 'links.via', value: 'member'}};
     if (n === v) return {why: 'Nodes and links can’t use the same key: a node can’t share a value with itself.', fix: {path: 'links.via', value: n === 'member' ? 'provider' : 'member'}};
-    const f = K.get(recipe, 'window.from'), t = K.get(recipe, 'window.to');
-    if (f != null && t != null && f > t) return {why: 'The window starts after it ends.', fix: {path: 'window.from', value: t}};
+    const m = K.get(recipe, 'links.min');
+    if (m != null && ![1, 2, 3].includes(+m)) return {why: 'Links need at least 1, 2 or 3 shared values.', fix: {path: 'links.min', value: 1}};
+    const f = K.get(recipe, 'window.from'), t = K.get(recipe, 'window.to'), last = K.NM - 1, ok = v => v == null || (Number.isInteger(+v) && +v >= 0 && +v <= last);
+    if (!ok(t)) return {why: `The window has to end on one of the ${K.NM} months.`, fix: {path: 'window.to', value: last}};
+    if (!ok(f)) return {why: `The window has to start on one of the ${K.NM} months.`, fix: {path: 'window.from', value: t == null ? 0 : +t}};
+    if (f != null && t != null && +f > +t) return {why: 'The window starts after it ends.', fix: {path: 'window.from', value: +t}};
     return null;
   },
   height: 560,
   render(el, K, recipe) {
     const rc = recipe || this.recipe, g = p => { const v = K.get(rc, p); return v == null ? K.get(this.recipe, p) : v; };
     const node = g('nodes.by'), via = g('links.via'), minW = +g('links.min') || 1, NM = K.NM, KN = K.KEYS[node], KV = K.KEYS[via];
-    let to = Math.max(0, Math.min(NM - 1, +g('window.to'))), from = Math.max(0, Math.min(to, +g('window.from')));
+    const num = (v, d) => Number.isFinite(+v) && v !== '' && v != null ? Math.round(+v) : d;
+    let to = Math.max(0, Math.min(NM - 1, num(g('window.to'), NM - 1))), from = Math.max(0, Math.min(to, num(g('window.from'), 0)));
     const mShort = i => K.mLab(i).replace(/ 20(\d\d)$/, ' ’$1');
     const winLab = () => from === to ? K.mLab(from) : mShort(from) + ' – ' + mShort(to);
 
@@ -19657,7 +19662,7 @@ HYBRIDS.push({
         <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4.5" fill="var(--ink2)"/></svg> other group</span>
         <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.5"/></svg> alone</span>
         <span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="var(--line)"/></svg> not in the window</span>
-        <span>Line: shared ${K.esc(KV.many)} (thicker is more). Dot: paid in the window. Bars: paid by month, held chains excluded (tallest ${K.esc(K.usd(Math.max(1, ...monthPaid)))}); drag across them to set the window.</span>
+        <span>Line: shared ${K.esc(KV.many)} (thicker is more). Dot: paid in the window (same scale in every window). Bars: paid by month, held chains excluded (tallest ${K.esc(K.usd(Math.max(1, ...monthPaid)))}); drag across them to set the window.</span>
       </div>
     </div><div class="bw-stage" style="position:relative;flex:1 1 auto;min-height:0"></div>`);
     el.style.display = 'flex'; el.style.flexDirection = 'column';
@@ -19678,10 +19683,10 @@ HYBRIDS.push({
       // every node of the all-months web: a ghost when the window doesn't see it
       for (const n of full.nodes) {
         const p = lay.pos.get(n.key), w = byKey.get(n.key);
-        if (!w) { s += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2" fill="var(--line)" data-bwn="${K.esc(n.key)}"/>`; continue; }
+        if (!w) { s += `<g data-bwn="${K.esc(n.key)}"><title>${K.esc(n.name)}: not seen in this window</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="8" fill="transparent"/><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2" fill="var(--line)"/></g>`; continue; }
         const r = rOf(w.paid), solo = w.deg === 0, big = G.of(w.key) === G.big && G.bigN > 1;
-        s += solo ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.5" data-bwn="${K.esc(n.key)}"/>`
-                  : `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${big ? 'var(--accent)' : 'var(--ink2)'}" stroke="var(--panel)" stroke-width="1.5" data-bwn="${K.esc(n.key)}"/>`;
+        s += solo ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--panel)" stroke="var(--muted)" stroke-width="1.5" data-bwn="${K.esc(n.key)}"><title>${K.esc(w.name)}: ${K.esc(K.usd(w.paid))} paid, linked to ${w.deg}</title></circle>`
+                  : `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${big ? 'var(--accent)' : 'var(--ink2)'}" stroke="var(--panel)" stroke-width="1.5" data-bwn="${K.esc(n.key)}"><title>${K.esc(w.name)}: ${K.esc(K.usd(w.paid))} paid, linked to ${w.deg}</title></circle>`;
       }
       // paid by month, held chains excluded; the window is the brushed band
       const y0 = H - BH, bx0 = lay.bx0, bx1 = W - 10, bw = (bx1 - bx0) / NM, mx = Math.max(1, ...monthPaid), top = y0 + 10, base = H - 20;
@@ -19693,7 +19698,7 @@ HYBRIDS.push({
       }
       const step = Math.max(1, Math.ceil(54 / bw));
       for (let i = 0; i < NM; i += step) s += `<text x="${Math.min(bx1 - 22, Math.max(bx0 + 22, bx0 + i * bw + bw / 2)).toFixed(1)}" y="${H - 6}" text-anchor="middle" style="font-size:11px">${K.esc(mShort(i))}</text>`;
-      s += `<rect data-bw="brush" x="${bx0}" y="${y0}" width="${bx1 - bx0}" height="${BH}" fill="transparent" tabindex="0" role="slider" aria-label="Window of months; arrow keys move it, shift and arrow keys widen or narrow it" aria-valuetext="${K.esc(winLab())}" style="cursor:ew-resize;outline:none"/>`;
+      s += `<rect data-bw="brush" x="${bx0}" y="${y0}" width="${bx1 - bx0}" height="${BH}" fill="transparent" tabindex="0" role="slider" aria-label="Window of months; arrow keys move it, shift and arrow keys move its end, alt and arrow keys move its start" aria-valuemin="0" aria-valuemax="${NM - 1}" aria-valuenow="${from}" aria-valuetext="${K.esc(winLab())}" style="cursor:ew-resize;outline:none"/>`;
       K.mount(svg, s);
       q('[data-bw="lab"]').textContent = winLab();
       const share = winPaid > 0 ? Math.round(100 * G.bigPaid / winPaid) : 0;
@@ -19712,6 +19717,7 @@ HYBRIDS.push({
       paint();
     };
     svg = K.stage(stageEl, draw);
+    // K.stage redraws on width changes; this one catches height-only changes (the card's legend wrapping), and it lives as long as the card
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (lay && svg.clientHeight && Math.abs(svg.clientHeight - lay.H) > 1) svg.redraw(); }).observe(stageEl);
 
     // brush: press, drag, release over the bars sets the window
@@ -19726,12 +19732,12 @@ HYBRIDS.push({
       K.tip(e, w ? `<b>${K.esc(w.name)}</b>${K.esc(winLab())}: ${K.esc(K.usd(w.paid))} paid, ${K.int(w.mem.size)} ${w.mem.size === 1 ? 'patient' : 'patients'}, linked to ${K.int(w.deg)} ${w.deg === 1 ? KN.one : KN.many}${w.held ? `, ${K.int(w.held)} held (not in paid)` : ''}.<br>All ${NM} months: linked to ${K.int(f.deg)}.`
                  : `<b>${K.esc(f.name)}</b>Not seen in ${K.esc(winLab())}. All ${NM} months: ${K.esc(K.usd(f.paid))} paid, linked to ${K.int(f.deg)}.`);
     });
-    const end = () => { drag = null; };
+    const end = () => { if (drag == null) return; drag = null; const b = svg.querySelector('[data-bw="brush"]'); b && b.focus({preventScroll: true}); };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('pointerleave', () => K.hideTip());
     svg.addEventListener('keydown', e => {
       if (!e.target.closest || !e.target.closest('[data-bw="brush"]')) return;
       const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!d) return; e.preventDefault();
-      if (e.shiftKey) to = Math.max(from, Math.min(NM - 1, to + d)); else if (from + d >= 0 && to + d <= NM - 1) { from += d; to += d; }
+      if (e.shiftKey) to = Math.max(from, Math.min(NM - 1, to + d)); else if (e.altKey) from = Math.max(0, Math.min(to, from + d)); else if (from + d >= 0 && to + d <= NM - 1) { from += d; to += d; }
       paint(); const b = svg.querySelector('[data-bw="brush"]'); b && b.focus();
     });
     el.addEventListener('click', e => {

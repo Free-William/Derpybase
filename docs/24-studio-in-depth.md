@@ -4,7 +4,7 @@
 
 - [The road in three pictures](#the-road-in-three-pictures): one run of the reference kernel, from intake to wiki
 - [Where files arrive, and where holds get decided](#where-files-arrive-and-where-holds-get-decided): the Staging and Curate tabs
-- [Studio in depth](#studio-in-depth): hover links, the AI building a dashboard, the time-layered Sankey and field tooltips
+- [Studio in depth](#studio-in-depth): hover links, the AI building a dashboard and field tooltips
 - [The hybrid semantic layer, animated](#the-hybrid-semantic-layer-animated): the tall side finds who, the star counts how much
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
@@ -93,10 +93,6 @@ Studio's **Staging** and **Curate** tabs cover the start and middle of the road:
 
 **The AI builds the dashboard in front of you.** Type a question in plain words and the AI works the same field list, shelves and view buttons you use. A purple AI pointer travels to each field and button before it clicks, and the log narrates each step in plain English, with **Ops** showing the exact operation behind it. In the clip at the top of the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), it builds "Cost and care network across both layers" in 26 steps and pins four tiles. Each tile remembers its steps, so **Replay** plays the build again. That showcase plan is written ahead of time. Anything else you type is planned in the page, word by word, from the dictionary, with no language model: it reads “cost” as Paid amount and “zip code” as ZIP3, says which words it couldn't match (it won't swap cost in for “revenue”), and stops rather than build something you didn't ask for. The numbers are live. A first visit opens the Dashboard with the showcase's four tiles already pinned, so hovering a field shows its wires straight away.
 
-**Scroll through time, then let it settle.** Neither Power BI nor Tableau has a built-in Sankey, let alone one you can scroll through time. Here the cost Sankey (payer → kind of bill → specialty) is drawn once per month. Click it and the mouse wheel lifts the stack into depth one month at a time; the arrow keys and a swipe on a phone work too. When you stop, it settles back into **sheets of translucent paper**, earliest at the back, so the trend shows without touching anything. The payer bars on the left edge of each sheet line up into a staircase, and the September 2024 inpatient stay stands out. Until you click, the wheel scrolls the page as usual.
-
-![A time-layered Sankey of paid cost from payer to kind of bill to specialty. At rest the months are stacked like translucent sheets, earliest at the back left. After a click, each turn of the mouse wheel brings one month to the front in depth, the wheel then steps back a few months, and the stack settles into sheets again with the month it stopped on outlined.](images/semantic-motion-sankey-sheets.gif)
-
 **Every field knows what it means, and the tooltip shows it.** Point at a field and the tooltip is a small visualization, not a line of text. PMPM (cost per member per month) shows:
 
 - its definition, approval and sources;
@@ -154,7 +150,7 @@ Power BI’s held states matched too. One wrinkle remains: in one run, the Studi
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](images/semantic-bi-roundtrip.png)
 
-**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its time-layered one with each tool's own parts, with no custom visual or extension:
+**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its month-by-month Sankey with each tool's own parts, with no custom visual or extension:
 
 - **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move. The values are live, but the months and nodes are fixed when you export.
 - **Tableau:** native polygons from a geometry file, with the month on the Pages shelf.

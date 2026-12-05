@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 33 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 32 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
 
 ## Game feel: a filter you can watch and hear
 
@@ -177,18 +177,6 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 Hovering a field shows what it means and how far to trust it, drawn as small charts rather than a paragraph. All values opens a page with every value, its share and its cost per claim.
 
 Built with: Studio: the Fields tab.
-
-Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
-
-## Time-layered Sankey
-
-<img src="../images/semantic-motion-sankey-sheets.gif" width="720" alt="Paid cost flows from payer to kind of bill to specialty, one month per translucent sheet, and each turn of the mouse wheel brings a month to the front.">
-
-**Paid cost flows from payer to kind of bill to specialty, one month per translucent sheet, and each turn of the mouse wheel brings a month to the front.**
-
-A Sankey usually shows one period. Here every month is a layer in depth, so you scroll through time and watch the flows change, and at rest the months settle back into a stack with the one you stopped on outlined.
-
-Built with: Studio: the Build tab, drawn as a Sankey.
 
 Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
 

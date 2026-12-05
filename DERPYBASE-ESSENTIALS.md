@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-05T06:30Z from commit `93ea4e2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T09:15Z from commit `53ba435` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,8 +27,8 @@
 
 ```
 24a9731a722a648c3aca609163370467ef99b7997b51aeacfa1784a85a6b190c  AGENTS.md
-695a59801282ac5464a0ebe258e2c700542267c9561938ee026e0cbcbd62eb70  README.md
-76bd0395641d14ca63aaf3b243fe89e246e7919ebd140e607e0363d28d7840aa  docs/24-studio-in-depth.md
+be6e7ab4fcc26437b4935963c580f2750d544249ae7f876d03a124c5b6e2344c  README.md
+0b39cabf14de9128261529fa22b2f8794df1d6bc731d3f7ece24c5cbb583464d  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 0ef99005f0d7027b5b1ec6e926d309f74300886a238ab3ed631a4fb59bb0b492  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
@@ -180,7 +180,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#parameters-and-hierarchy-stacks"><img src="docs/gallery/thumbs/parameters-and-stacks.gif" width="88" height="55" alt="Parameters and hierarchy stacks" title="Parameters and hierarchy stacks"></a>
 <a href="docs/gallery/studio.md#pull-lines-and-members-attributes"><img src="docs/gallery/thumbs/pull-lines.gif" width="88" height="55" alt="Pull lines and Member's attributes" title="Pull lines and Member's attributes"></a>
 <a href="docs/gallery/studio.md#hover-links"><img src="docs/gallery/thumbs/hover-links.gif" width="88" height="55" alt="Hover links" title="Hover links"></a>
-<a href="docs/gallery/studio.md#time-layered-sankey"><img src="docs/gallery/thumbs/time-layered-sankey.gif" width="88" height="55" alt="Time-layered Sankey" title="Time-layered Sankey"></a>
 <a href="docs/gallery/studio.md#tall-rows-to-a-star-transposed"><img src="docs/gallery/thumbs/tall-to-star.gif" width="88" height="55" alt="Tall rows to a star, transposed" title="Tall rows to a star, transposed"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-who-then-how-much"><img src="docs/gallery/thumbs/hybrid-layer.gif" width="88" height="55" alt="The hybrid layer: who, then how much" title="The hybrid layer: who, then how much"></a>
 <a href="docs/gallery/studio.md#patient-journeys"><img src="docs/gallery/thumbs/patient-journeys.gif" width="88" height="55" alt="Patient journeys" title="Patient journeys"></a>
@@ -225,7 +224,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 54 of 68. <a href="docs/gallery/README.md">Browse the whole gallery: all 68 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 53 of 67. <a href="docs/gallery/README.md">Browse the whole gallery: all 67 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -446,7 +445,7 @@ project/                   the project itself as rows: a generated status page, 
 
 - [The road in three pictures](#the-road-in-three-pictures): one run of the reference kernel, from intake to wiki
 - [Where files arrive, and where holds get decided](#where-files-arrive-and-where-holds-get-decided): the Staging and Curate tabs
-- [Studio in depth](#studio-in-depth): hover links, the AI building a dashboard, the time-layered Sankey and field tooltips
+- [Studio in depth](#studio-in-depth): hover links, the AI building a dashboard and field tooltips
 - [The hybrid semantic layer, animated](#the-hybrid-semantic-layer-animated): the tall side finds who, the star counts how much
 - [Make your Power BI and Tableau files from it](#make-your-power-bi-and-tableau-files-from-it): export, import and the native evidence so far
 - [Same foundation, another world](#same-foundation-another-world): Campaign Studio
@@ -535,10 +534,6 @@ Studio's **Staging** and **Curate** tabs cover the start and middle of the road:
 
 **The AI builds the dashboard in front of you.** Type a question in plain words and the AI works the same field list, shelves and view buttons you use. A purple AI pointer travels to each field and button before it clicks, and the log narrates each step in plain English, with **Ops** showing the exact operation behind it. In the clip at the top of the [README](../README.md#2-derpybase-studio-one-semantic-layer-for-every-tool), it builds "Cost and care network across both layers" in 26 steps and pins four tiles. Each tile remembers its steps, so **Replay** plays the build again. That showcase plan is written ahead of time. Anything else you type is planned in the page, word by word, from the dictionary, with no language model: it reads “cost” as Paid amount and “zip code” as ZIP3, says which words it couldn't match (it won't swap cost in for “revenue”), and stops rather than build something you didn't ask for. The numbers are live. A first visit opens the Dashboard with the showcase's four tiles already pinned, so hovering a field shows its wires straight away.
 
-**Scroll through time, then let it settle.** Neither Power BI nor Tableau has a built-in Sankey, let alone one you can scroll through time. Here the cost Sankey (payer → kind of bill → specialty) is drawn once per month. Click it and the mouse wheel lifts the stack into depth one month at a time; the arrow keys and a swipe on a phone work too. When you stop, it settles back into **sheets of translucent paper**, earliest at the back, so the trend shows without touching anything. The payer bars on the left edge of each sheet line up into a staircase, and the September 2024 inpatient stay stands out. Until you click, the wheel scrolls the page as usual.
-
-![A time-layered Sankey of paid cost from payer to kind of bill to specialty. At rest the months are stacked like translucent sheets, earliest at the back left. After a click, each turn of the mouse wheel brings one month to the front in depth, the wheel then steps back a few months, and the stack settles into sheets again with the month it stopped on outlined.](images/semantic-motion-sankey-sheets.gif)
-
 **Every field knows what it means, and the tooltip shows it.** Point at a field and the tooltip is a small visualization, not a line of text. PMPM (cost per member per month) shows:
 
 - its definition, approval and sources;
@@ -596,7 +591,7 @@ Power BI’s held states matched too. One wrinkle remains: in one run, the Studi
 
 ![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](images/semantic-bi-roundtrip.png)
 
-**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its time-layered one with each tool's own parts, with no custom visual or extension:
+**The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its month-by-month Sankey with each tool's own parts, with no custom visual or extension:
 
 - **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move. The values are live, but the months and nodes are fixed when you export.
 - **Tableau:** native polygons from a geometry file, with the month on the Pages shelf.

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYBase Studio · semantic layer (draft)</title>
+<title>DERPYBase Studio</title>
 <style>
 :root{
-  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#76767f; --line:#e4e2dc; --line2:#efede8;
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#686871; --line:#e4e2dc; --line2:#efede8;
   --accent:#4b3fd1; --accent-soft:#eeecff;
   --BB:#0072B2; --HW:#009E73; --EC:#D08C00; --RF:#CC79A7; --NONE:#9a9aa3;
   --BBs:#e3eff8; --HWs:#e0f4ee; --ECs:#fbf0db; --RFs:#f8e9f1;
@@ -21,7 +21,7 @@ input,select,textarea{font:inherit}
 .app{display:grid;grid-template-rows:auto 1fr;height:100vh}
 header{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#16161c;color:#f2f2f5;border-bottom:1px solid #000}
 header .logo{font-weight:700;letter-spacing:.2px}
-header .logo small{font-weight:500;color:#a8a8b8;margin-left:6px}
+header .logo small{font-weight:500;font-size:11px;color:#a8a8b8;margin-left:6px}
 header .draft{background:#f3c94b;color:#3a2b00;font-weight:700;font-size:11px;padding:2px 7px;border-radius:4px}
 header nav{display:flex;gap:2px;margin-left:10px}
 header nav button{background:none;border:0;color:#bdbdc9;padding:6px 10px;border-radius:6px}
@@ -63,28 +63,34 @@ header{white-space:nowrap}
 .obj.sel{background:var(--accent-soft);border-left-color:var(--accent)}
 .obj .sb{width:5px;height:18px;border-radius:2px;flex:none;display:flex;flex-direction:column;overflow:hidden;background:#ddd}
 .obj .sb i{display:block;width:100%}
-.role{flex:none;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff}
-.r-dimension{background:#3d6cb3}.r-attribute{background:#8aa4c8}.r-measure{background:#2f8f5b}.r-filter{background:#9a6b2f}
+.role{flex:none;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.r-dimension{background:#3d6cb3}.r-attribute{background:#56739e}.r-measure{background:#267a4d}.r-filter{background:#9a6b2f}
 .obj .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .enc-weight .obj.w3 .nm{font-weight:700}
 .enc-weight .obj.w2 .nm{font-weight:560}
 .enc-weight .obj.w1 .nm{font-weight:400}
 .enc-weight .obj.w0 .nm{font-weight:350;color:var(--ink2)}
 .obj.st-proposed .nm{font-style:italic}
-.obj.st-proposed .nm::after{content:" ·p";font-style:normal;color:var(--prop);font-size:10px}
+.obj.st-proposed .nm::after{content:" ·p";font-style:normal;color:var(--prop);font-size:11px}
 .obj.st-deprecated .nm{text-decoration:line-through;color:var(--muted)}
-.obj.st-not_built{opacity:.55}
-.obj.st-not_built .nm::after{content:" (not built)";color:var(--muted);font-size:10.5px}
+.obj.st-not_built .nm{color:var(--muted)}
+.obj.st-not_built .role{background:#6b6b74}
+.obj.st-not_built .sb,.obj.st-not_built .mix,.obj.st-not_built .use{filter:grayscale(1);opacity:.6}
+.obj.st-not_built .nm::after{content:" (not built)";color:var(--muted);font-size:11px}
 .obj.st-exploration .nm{color:#7a4a00}
 .obj.st-exploration .role{background:repeating-linear-gradient(45deg,#c58a2a,#c58a2a 3px,#e3b45d 3px,#e3b45d 6px)}
-.badge{font-size:10px;border-radius:9px;padding:0 5px;line-height:15px;flex:none}
+.badge{font-size:11px;border-radius:9px;padding:0 5px;line-height:15px;flex:none}
 .b-held{background:var(--held-soft);color:var(--held);border:1px solid #f0c4be}
 .enc-holds .obj.has-holds{background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(180,55,43,.06) 6px 9px)}
 .b-lock{color:#6b4e9b}
 .use{width:30px;height:4px;background:#efeee9;border-radius:2px;flex:none;overflow:hidden}
 .use i{display:block;height:100%;background:#9c9ca8}
-.enc-fade .obj.faded{opacity:.28}
-.enc-fade .obj.faded:hover{opacity:.7}
+/* faded = can't combine with what's on the shelves: grey, but still readable (4.5:1) */
+.enc-fade .obj.faded{opacity:1}
+.enc-fade .obj.faded .nm,.enc-fade .obj.faded .vtog,.enc-fade .obj.faded .hier{color:#65656e}
+.enc-fade .obj.faded .role{background:#6b6b74}
+.enc-fade .obj.faded .sb,.enc-fade .obj.faded .mix,.enc-fade .obj.faded .use,.enc-fade .obj.faded .badge{filter:grayscale(1);opacity:.5}
+.enc-fade .obj.faded:hover .nm{color:var(--ink)}
 .obj.pair{box-shadow:inset 0 0 0 1.5px #2f8f5b}
 .obj.clash{box-shadow:inset 0 0 0 1.5px var(--held)}
 .legendbtn{font-size:11.5px;color:var(--accent);background:none;border:0;padding:0;text-align:left}
@@ -118,10 +124,10 @@ header{white-space:nowrap}
 .lane .nodes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:42px 0 26px}
 .lane:not(.on) .nodes{display:none}
 .enode{background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px 6px 12px;font-size:12px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.04);min-width:110px}
-.enode .g{color:var(--muted);font-size:10.5px}
+.enode .g{color:var(--muted);font-size:11px}
 .enode .stripe{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:9px 0 0 9px;display:flex;flex-direction:column;overflow:hidden}
 .enode .stripe i{flex:1}
-.enode .form{display:block;font-size:9.5px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-top:1px}
+.enode .form{display:block;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px;margin-top:1px}
 .enode.src{border-style:dashed}
 svg.wires{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .warns{display:flex;flex-direction:column;gap:6px;margin:10px 0}
@@ -140,7 +146,7 @@ table.res tr.inc td{color:#9a9aa3;font-style:italic}
 table.res tr.tot td{font-weight:700;background:#fafaf8;border-top:1px solid var(--line)}
 table.res tr.heldrow td{background:repeating-linear-gradient(135deg,#fff 0 7px,#fdf1ef 7px 10px);color:var(--held)}
 td.na{color:#c3c3ca;text-align:center!important}
-.tag{display:inline-block;font-size:10px;border-radius:4px;padding:0 4px;margin-left:5px;font-style:normal;background:#efefef;color:#777}
+.tag{display:inline-block;font-size:11px;border-radius:4px;padding:0 4px;margin-left:5px;font-style:normal;background:#efefef;color:#777}
 .payer{display:inline-flex;align-items:center;gap:5px}
 .foot{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.5}
 .resultwrap{max-height:56vh;overflow:auto;border-radius:10px}
@@ -174,7 +180,7 @@ td.na{color:#c3c3ca;text-align:center!important}
 .ctx.demo,.ctx.template{border-color:var(--accent)}
 .prs{display:flex;flex-direction:column;gap:4px}
 .pr{display:flex;gap:6px;align-items:baseline;font-size:12.5px}
-.pr .k{font-size:10.5px;border-radius:4px;padding:0 5px;flex:none}
+.pr .k{font-size:11px;border-radius:4px;padding:0 5px;flex:none}
 .k-use_with{background:#e8f5ee;color:var(--ok)}.k-needs{background:#eef3fb;color:#1f3a63}.k-avoid_with{background:var(--held-soft);color:var(--held)}
 .link{color:var(--accent);cursor:pointer;text-decoration:none}
 .link:hover{text-decoration:underline}
@@ -197,7 +203,7 @@ td.na{color:#c3c3ca;text-align:center!important}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
-.gnode .gg{font-size:10px;fill:var(--muted)}
+.gnode .gg{font-size:11px;fill:var(--muted)}
 .edge{transition:opacity .15s}
 .dim .edge:not(.hi){opacity:.12}
 .dim .gnode:not(.hi){opacity:.35}
@@ -246,7 +252,7 @@ textarea#expr{font-family:var(--mono);font-size:13px;min-height:96px;line-height
 pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;max-height:200px;overflow:auto}
 
 /* ---------- raising the bar ---------- */
-.barpage{padding:26px 30px 60px;max-width:1280px;margin:0 auto}
+.barpage{padding:26px 30px 60px;max-width:1200px;margin:0 auto;margin-inline:auto;box-sizing:border-box}
 .barpage h1{font-size:30px;margin:0 0 4px;letter-spacing:-.4px}
 .barpage .lede{font-size:15px;color:var(--ink2);max-width:860px}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:22px;align-items:start}
@@ -272,16 +278,16 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .dotm.full{background:#2a2a33;border-color:#2a2a33}
 .dotm.half{background:linear-gradient(90deg,#2a2a33 50%,#fff 50%);border-color:#2a2a33}
 .dotm.ours{background:var(--accent);border-color:var(--accent)}
-.ladder .src{font-size:10.5px;color:var(--muted)}
+.ladder .src{font-size:11px;color:var(--muted)}
 .slope{margin-top:22px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}
 .slope p{font-size:14px;color:var(--ink2)}
 .small{font-size:11.5px;color:var(--muted)}
 /* Power BI · Tableau round trip (bi_roundtrip, draft) */
-.trip .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 22px}
+.trip .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin:16px 0 22px}
 .trip .flow div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative}
 .trip .flow div b{display:block;font-size:13px;margin-bottom:2px}
 .trip .flow div span{font-size:11.5px;color:var(--muted)}
-.trip .flow div:not(:last-child):after{content:"\2192";position:absolute;right:-12px;top:38%;color:var(--muted);font-size:14px}
+.trip .flow div:not(:last-child):after{content:"\2192";position:absolute;right:-18px;width:18px;text-align:center;top:38%;color:var(--muted);font-size:14px;z-index:1}
 .trip .flow .here{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .trip .targets{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .trip .tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -352,14 +358,14 @@ body.wide #fieldsbtn{display:none}
 .distr i{display:block;flex:1;background:#9c9ca8;border-radius:1px 1px 0 0}
 .spark{flex:none;margin-right:14px}
 .relg rect.bg{fill:#fff;stroke:#d6d6de}
-.relg text{font-size:9.5px;fill:var(--ink2)}
-.vtog{border:0;background:none;color:var(--muted);font-size:10px;padding:0 2px;flex:none}
+.relg text{font-size:11px;fill:var(--ink2)}
+.vtog{border:0;background:none;color:var(--muted);font-size:11px;padding:0 2px;flex:none}
 .vlist{padding:2px 10px 6px calc(48px + var(--d)*14px)}
 .vrow{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:1px 0;cursor:default}
 .vrow .vb{flex:none;width:70px;height:8px;background:#f1f0ec;border-radius:2px;overflow:hidden}
 .vrow .vb i{display:block;height:100%}
 .vrow .vn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vrow .vc{color:var(--muted);font-variant-numeric:tabular-nums;font-size:10.5px}
+.vrow .vc{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px}
 .vrow.rare{opacity:.5}
 .vrow.top .vn{font-weight:650}
 .preview{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:3px 8px;font-size:12px}
@@ -383,13 +389,13 @@ td .stv{display:inline-block;padding:0 5px;border-radius:4px;background:repeatin
 .vizbox svg{width:100%;height:auto;display:block}
 .vizbox text{font-family:var(--sans)}
 .vlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ink2);margin-top:6px}
-.hier{font-size:10px;color:#3b2e95;background:#eee9ff;border-radius:4px;padding:0 4px;flex:none}
+.hier{font-size:11px;color:#3b2e95;background:#eee9ff;border-radius:4px;padding:0 4px;flex:none}
 
 .heat{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.08)}
 td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
 .stakes{font-size:11px;color:var(--ink2);margin:2px 0 4px}
 
-.kbd{font-family:var(--mono);font-size:10.5px;border:1px solid #3a3a48;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cfcfe0}
+.kbd{font-family:var(--mono);font-size:11px;border:1px solid #3a3a48;border-bottom-width:2px;border-radius:4px;padding:0 4px;color:#cfcfe0}
 .cmdk{position:fixed;inset:0;background:rgba(18,18,26,.45);backdrop-filter:blur(2px);display:none;z-index:100;align-items:flex-start;justify-content:center;padding-top:12vh}
 .cmdk.on{display:flex}
 .cmdk .box{width:640px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:pop .14s ease-out}
@@ -399,7 +405,7 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
 .cmdk .list{max-height:52vh;overflow:auto;padding:6px}
 .cmdk .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
 .cmdk .it.on{background:var(--accent-soft)}
-.cmdk .it .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;width:64px;flex:none}
+.cmdk .it .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;width:64px;flex:none}
 .cmdk .it .d{margin-left:auto;color:var(--muted);font-size:12px}
 .cmdk .foot{border-top:1px solid var(--line);padding:7px 14px;font-size:11.5px;color:var(--muted);display:flex;gap:14px}
 .undo{display:flex;gap:2px}
@@ -407,7 +413,7 @@ td .heatbar{display:inline-block;width:4px;height:14px;border-radius:2px;vertica
 .undo button:disabled{opacity:.35}
 table.res td.n{cursor:zoom-in}
 table.res td.n:hover{background:#f4f3ff}
-.delta{display:block;font-size:10.5px;color:var(--ink2)}
+.delta{display:block;font-size:11px;color:var(--ink2)}
 .delta.up::before{content:"▲ "}.delta.down::before{content:"▼ "}.delta.same{color:#bbb}
 .cmpsel{border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff;font-size:12px}
 .drill table{width:100%;table-layout:auto;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -431,7 +437,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .tip h6{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:6px}
 .tip .m{color:var(--ink2);margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tip .row2{display:flex;gap:10px;align-items:center;margin:6px 0}
-.tip .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+.tip .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
 .tip .vr{display:grid;grid-template-columns:12px 1fr 90px 40px;gap:6px;align-items:center;margin:2px 0}
 .tip .vr .b{height:9px;border-radius:2px}
 .tip .vr .c{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -449,7 +455,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 /* key set */
 .keyset{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:10px}
 .keyset h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;display:flex;gap:8px;align-items:center}
-.keyset h4 .tall{font-size:10px;text-transform:none;letter-spacing:0;background:#eee9ff;color:#3b2e95;border-radius:4px;padding:0 5px}
+.keyset h4 .tall{font-size:11px;text-transform:none;letter-spacing:0;background:#eee9ff;color:#3b2e95;border-radius:4px;padding:0 5px}
 .kcond{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
 .kcond select{border:1px solid var(--line);border-radius:6px;padding:3px 5px;font-size:12px;background:#fafaf8}
 .kcond .op{font-weight:700;color:#3b2e95;width:72px}
@@ -478,7 +484,9 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .agentlog.on{display:block}
 .agentlog .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .agentlog .hd b{font-size:12.5px}
-.agentlog .hd button{margin-left:auto;background:#2c2c38;border:1px solid #3a3a48;color:#ddd;border-radius:6px;font-size:11px;padding:1px 7px}
+.agentlog .hd b{flex:1;min-width:0}
+.agentlog .hd .small{white-space:nowrap}
+.agentlog .hd button{white-space:nowrap;flex:none;margin-left:auto;background:#2c2c38;border:1px solid #3a3a48;color:#ddd;border-radius:6px;font-size:11px;padding:1px 7px}
 .agentlog .st{padding:3px 0;border-top:1px solid #2a2a35;display:flex;gap:8px}
 .agentlog .st .n{color:#8a8aa0;width:22px;flex:none}
 .agentlog .st code{color:#b9a8ff;font-size:11px}
@@ -504,7 +512,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .s3l:not(.front) .lbl3{display:none}
 .s3l:not(.front) path{opacity:.55}
 .s3t{display:flex;gap:2px;align-items:flex-end;height:46px;margin:0 70px 4px}
-.s3t span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:9.5px;text-align:center;color:var(--muted);cursor:pointer}
+.s3t span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:11px;text-align:center;color:var(--muted);cursor:pointer}
 .s3t i{display:block;height:calc(var(--h) * .62);min-height:2px;background:#cfcfe6;border-radius:2px 2px 0 0;margin-bottom:2px}
 .s3t span.on i{background:#4b3fd1}
 .s3t span.on{color:#4b3fd1;font-weight:700}
@@ -523,8 +531,17 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .lenses button{flex:1;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:5px 6px;font-size:12px;white-space:nowrap}
 .lenses button.on{background:#16161c;color:#fff;border-color:#16161c}
 .lensnote{font-size:11px;color:var(--muted);margin:2px 0 4px}
-.stakesel{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0}
-.stakesel select{flex:1;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;background:#fff}
+/* the lens row, its note and Stakes sit behind one disclosure, so the first screen is the field list */
+.viewopts{font-size:12px}
+.viewopts>summary{cursor:pointer;color:var(--ink2);list-style:none;display:inline-flex;align-items:center;gap:5px;padding:2px 0;border-radius:5px}
+.viewopts>summary::-webkit-details-marker{display:none}
+.viewopts>summary::before{content:"\25B8";font-size:11px;color:var(--muted);transition:transform .12s}
+.viewopts[open]>summary::before{transform:rotate(90deg)}
+.viewopts>summary .vo-cur{color:var(--muted)}
+.viewopts>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.viewopts[open]{padding-bottom:2px}
+.stakesel{display:flex;gap:6px;align-items:center;font-size:12px;margin:4px 0;min-width:0}
+.stakesel select{flex:1;width:100%;min-width:0;max-width:100%;text-overflow:ellipsis;border:1px solid var(--line);border-radius:7px;padding:3px 6px;font-size:12px;background:#fff}
 #encs{display:none}
 body.lens-custom #encs{display:flex}
 /* live key set */
@@ -532,9 +549,11 @@ body.lens-custom #encs{display:flex}
 .krun{font-size:11.5px;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
 .krun i{display:inline-block;height:8px;border-radius:4px;background:#6b4fd8;min-width:2px}
 /* result states (Codex 929) */
-.st0{font-size:10px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
+.st0{font-size:11px;color:#2f6f3e;background:#e8f4ec;border-radius:4px;padding:0 4px;margin-left:4px}
 .stnone{font-size:11px;color:#8a8478;font-style:italic}
-.stpart{font-size:10px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
+.stsup{font-size:11px;color:#6a6458;background:repeating-linear-gradient(135deg,#eceae4 0 4px,#f6f5f1 4px 8px);border-radius:4px;padding:0 5px}
+td:has(>.stpart){white-space:nowrap}
+.stpart{white-space:nowrap;display:inline-block;font-size:11px;color:#7a4b00;background:#fdf0d8;border-radius:4px;padding:0 4px;margin-left:4px}
 /* routing receipt */
 .rchip{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:0 6px;font-size:11px;color:var(--ink2);cursor:pointer;font-family:inherit}
 .rchip:hover{border-color:var(--accent);color:var(--accent)}
@@ -545,7 +564,7 @@ body.lens-custom #encs{display:flex}
 .rcpt dt{color:var(--muted)}
 .rcpt dd{margin:0}
 .tgt{display:grid;grid-template-columns:86px 92px 1fr;gap:3px 8px;align-items:start;margin:4px 0}
-.tg{font-size:10.5px;border-radius:5px;padding:1px 6px;text-align:center;font-weight:600}
+.tg{font-size:11px;border-radius:5px;padding:1px 6px;text-align:center;font-weight:600}
 .tg.native{background:#e3f3e8;color:#1f6b38}.tg.fallback{background:#fdf0d8;color:#7a4b00}.tg.blocked{background:#fbe3e1;color:#8f1d16}
 .tmeter{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
 /* phone */
@@ -577,7 +596,7 @@ body.lens-custom #encs{display:flex}
   .tile{padding:8px}
   .s3t span:nth-child(3n+2) {font-size:0}
   .s3t span:nth-child(3n+3) {font-size:0}
-  .s3t span.on{font-size:9.5px}
+  .s3t span.on{font-size:11px}
   .s3bar .small{display:none}
   .tiles{grid-template-columns:1fr}
   .s3stage{margin:12px 22px 8px;height:280px}
@@ -624,18 +643,34 @@ body.lens-custom #encs{display:flex}
 @keyframes aiclk{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
 .aitarget{outline:2px solid #4b3fd1!important;outline-offset:2px;border-radius:6px}
 #agentlog code.op{display:none}#agentlog.ops code.op{display:block;margin-top:2px}
+/* while the AI builds or a tile replays, its step list docks to the right edge and the canvas makes room, so it never covers the chart */
+@media (min-width:900px){body.agent-dock .agentlog{top:var(--hdr,84px);bottom:0;right:0!important;left:auto!important;width:340px;max-height:none;border-radius:0;box-shadow:-8px 0 24px rgba(0,0,0,.16)}
+  body.agent-dock .pane.center{padding-right:340px}}
+/* the switch between Dashboard and Build during a replay is a short crossfade, not a cut */
+.view.xfade{animation:xfade .28s ease-out}
+@keyframes xfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.view.xfade{animation:none}}
 #fcursor{position:fixed;z-index:9999;width:18px;height:18px;pointer-events:none;left:-40px;top:-40px;transform:translate(-2px,-2px)}
+/*VIZCSS*/
+/*SNAPCSS*/
+/*DASHCSS*/
+/*FLOWCSS*/
+/*PICKERCSS*/
+/*HYBCSS*/
+/*FEELCSS*/
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <div class="logo">DERPYBase Studio<small>semantic layer · Pinwheel stage A</small></div>
-  <span class="draft">DRAFT</span>
+  <span class="draft" title="Every payer, member, provider and claim here is invented. The numbers are computed live from that invented store; no real data is in this page.">Invented data</span>
   <nav id="tabs">
     <button data-tab="build" class="on">Build</button>
     <button data-tab="map">Model map</button>
-    <button data-tab="dash">Dashboard <b id="dashn" style="font-size:10.5px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
+    <button data-tab="dash">Dashboard <b id="dashn" style="font-size:11px;background:#3a3a48;border-radius:8px;padding:0 5px;margin-left:3px">0</b></button>
+    <button data-tab="flows" title="Flow charts built from nodes: edit the nodes, snap on fields, and the same rows become a map, bubbles, a network, a Sankey, an alluvial chart or moving dots">Flows</button>
+    <button data-tab="hybrids" title="Network and chart hybrids: pick a form, change its pieces or describe it, and the pieces snap in">Hybrids</button>
     <button data-tab="studio">Formula studio</button>
     <button data-tab="bar">Raising the bar</button>
     <button data-tab="trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau</button>
@@ -666,6 +701,7 @@ body.lens-custom #encs{display:flex}
         <button data-s="refs">Most referenced</button>
         <button data-s="az">A–Z</button>
       </div>
+      <details class="viewopts" id="viewopts"><summary>View options <span class="vo-cur" id="vocur">· Build lens</span></summary>
       <div class="lenses" id="lenses">
         <button data-lens="build" class="on" title="Source shade, fading, reference bars, value heat">Build</button>
         <button data-lens="trust" title="Trust weight, holds, proposals, fading">Trust &amp; audit</button>
@@ -690,6 +726,7 @@ body.lens-custom #encs{display:flex}
         <label><input type="checkbox" data-e="use" checked>Reference bars</label>
         <label title="Colour each dimension value by its stakes, from store data"><input type="checkbox" data-e="stakes" checked>Value heat</label>
       </div>
+      </details>
       <button class="legendbtn" id="legendbtn">How to read this list ▾</button>
       <div class="legend" id="legend"></div>
     </div>
@@ -700,7 +737,7 @@ body.lens-custom #encs{display:flex}
     <!-- BUILD -->
     <div class="view on" id="v-build">
       <div class="build" id="buildpane">
-        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>New here?</b> This is Studio, a semantic layer over an invented health plan's data (three payers, their members and claims). The fields on the left are the dictionary: drag one onto the shelves to build a view, and hover it to see what it means. <b>Dashboard</b> has a starter dashboard and an AI box that plans from your words. <b>Power BI · Tableau</b> exports native files, and reads your own model file. Everything runs in this page; nothing is uploaded.</div><button class="btn" id="welcomex" style="opacity:.8">Got it</button></div>
+        <div class="note" id="welcome" style="display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:10px"><div><b>Build a view as a sentence.</b> Drag a field from the dictionary on the left into Show … by … only … as …; it snaps in only where its teeth fit, and a piece that can't combine says why and offers the fix. Hover any field to see what it means.</div><button class="btn" id="welcomex" style="white-space:nowrap;flex:none">Got it</button></div>
         <div class="bar">
           <div class="undo"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷</button></div>
           <button class="chipbtn on" id="wiretoggle">Wiring lines</button>
@@ -717,9 +754,9 @@ body.lens-custom #encs{display:flex}
           <button class="chipbtn" id="clear">Clear</button>
         </div>
         <div class="shelves">
-          <div class="shelf" data-shelf="rows"><h4>Rows · dimensions</h4><div class="chips" id="sh-rows"></div></div>
-          <div class="shelf" data-shelf="vals"><h4>Values · measures</h4><div class="chips" id="sh-vals"></div></div>
-          <div class="shelf" data-shelf="filters"><h4>Filters · predefined conditions</h4><div class="chips" id="sh-filters"></div></div>
+          <div class="shelf" data-shelf="rows"><h4><span class="kw">by</span><span class="cl">Rows · dimensions</span></h4><div class="chips" id="sh-rows"></div></div>
+          <div class="shelf" data-shelf="vals"><h4><span class="kw">Show</span><span class="cl">Values · measures</span></h4><div class="chips" id="sh-vals"></div></div>
+          <div class="shelf" data-shelf="filters"><h4><span class="kw">only</span><span class="cl">Filters · predefined conditions</span></h4><div class="chips" id="sh-filters"></div></div>
         </div>
         <div class="keyset" id="keyset"></div>
         <div class="lane on" id="lane"><div class="nodes" id="nodes"></div></div>
@@ -795,6 +832,8 @@ body.lens-custom #encs{display:flex}
     <div class="view" id="v-bar"><div class="barpage" id="barpage"></div></div>
     <div class="view" id="v-trip"><div class="barpage trip" id="trip"></div></div>
     <div class="view" id="v-flow"><div id="flowmount"></div></div>
+    <div class="view" id="v-flows"><div id="flowsmount"></div></div>
+    <div class="view" id="v-hybrids"><div id="hybmount"></div></div>
   </section>
 
   <aside class="pane right"><button class="drawerx" id="drawerx" title="Close">×</button><div id="wiki"></div></aside>
@@ -810,6 +849,9 @@ body.lens-custom #encs{display:flex}
 <svg id="fcursor" viewBox="0 0 18 18" style="display:none"><path d="M2 1 L2 15 L6 11.5 L8.6 17 L11 16 L8.5 10.6 L13.5 10.6 Z" fill="#111" stroke="#fff" stroke-width="1.2"/></svg>
 <div class="rpop" id="rpop"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
+<script id="known" type="application/json">/*KNOWN*/</script>
+<script>/*VIZJS*/</script>
+<script>/*CYTOSCAPE*/</script>
 <script id="bi-export" type="application/json">/*BIEXPORT*/</script>
 <script>
 'use strict';
@@ -824,6 +866,9 @@ const PAYERS = ['BB','HW','EC'];
 // ------------------------------------------------------------ dictionary
 const FIELDS = M.sem_fields.map(f => ({...f}));
 const FB = Object.fromEntries(FIELDS.map(f => [f.id, f]));
+// The project set (picker/picker.js): the pieces this project uses, chosen from the whole layer. Until the picker loads,
+// and on a page built without it, every field is in.
+const inProject = id => !window.PICKER || PICKER.shows(id);
 const BYNAME = () => Object.fromEntries(FIELDS.map(f => [f.name.toLowerCase(), f]));
 const PATHS = {}; M.sem_display_paths.forEach(p => (PATHS[p.field] = PATHS[p.field] || []).push(p.path));
 const CTX = {}; M.sem_context.forEach(c => (CTX[c.target] = CTX[c.target] || []).push(c));
@@ -836,12 +881,35 @@ const state = {
   lens:'folders', sort:'curated', q:'',
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
-  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{}
+  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
+  vz:{calc:'', ref:[], target:'', layout:'color', topN:0, sort:'', scale:'shared', tool:'advanced'}, vzTable:false, vzReplay:false
 };
 
 // ------------------------------------------------------------ dimension getters per fact (the join graph, executable)
 const mmIndex = {}; M.facts.member_month.forEach(r => { mmIndex[r.member_key+'|'+r.month] = mmIndex[r.member_key+'|'+r.month] || r; mmIndex[r.member_key+'|'+r.payer+'|'+r.month] = r; });
 const memSex = {}; M.facts.member_month.forEach(r => memSex[r.member_key] = r.sex);
+const ZIP3 = M.member_zip3 || {};
+// Restricted fields that may be released as suppressed aggregates. ZIP3: the crosstab and the map read it with cells
+// under k members suppressed (k = 11, the CMS cell-size rule); the table masks its labels and suppresses the same
+// cells, the drill refuses it, and every other view refuses it.
+const RELEASE = {zip3:{k:11, unit:'members', geo:'zip3'}};
+// The paths drawn outside DViz (the Build table, a tile's table, the receipts, held counts and the drill) read a
+// restricted dimension through the same small-cell rule as the crosstab: DViz.suppress with no complementary cells, so
+// any total that holds a suppressed cell is withheld. supOf(Q) is null for a question with no restricted dimension.
+// This is presentation-level: the whole store ships in the page, and a real deployment enforces it in the server's read layer.
+function supOf(Q){
+  if (!Q || Q.synthetic || !(Q.dims || []).some(d => RELEASE[d])) return null;
+  if (!Q.__sup){ const F = DViz.suppress(frameOf(Q), {complementary:false}), byK = new Map(), S = F.suppression || {k:RELEASE[Q.dims.find(d => RELEASE[d])].k, primary:0, complementary:0};
+    F.cells.forEach(c => byK.set((c.__orig || c).k, c));
+    Object.defineProperty(Q, '__sup', {value: {F, byK, k: S.k, info: S, hid: (S.primary + S.complementary) > 0, dims: Q.dims.filter(d => RELEASE[d])}, enumerable: false}); }
+  return Q.__sup;
+}
+const supCell = (Q, k) => { const S = supOf(Q), c = S && S.byK.get(k); return c && c.sup ? c : null; };
+const supHTML = (Q, c) => `<span class="stsup" data-sup="${c.sup}" title="${c.sup==='complementary' ? 'Hidden to protect a smaller area' : `Suppressed: fewer than ${c.supK} members, so the value is not shown (small-cell rule)`}">suppressed · &lt;${c.supK}</span>`;
+const supTotWhy = Q => { const S = supOf(Q); return S && S.hid ? `Withheld: ${S.dims.map(d => FB[d].name).join(', ')} is restricted and ${S.info.primary} cell${S.info.primary === 1 ? ' is' : 's are'} suppressed, so a total would give ${S.info.primary === 1 ? 'it' : 'them'} away by subtraction` : ''; };
+const restrictedDrill = Q => { const d = (Q && Q.dims || []).find(x => FB[x] && FB[x].sensitivity==='restricted'); return d ? `${FB[d].name} is restricted: no drill to member rows` : ''; };
+// What a viewer may read about held chains: their count, or why it is withheld (Q.heldWithheld)
+const heldLine = (Q, n) => Q.heldWithheld ? `Held chains kept out of totals (count withheld: ${Q.heldWithheld}).` : n ? `${n} held chain(s) kept out of totals; affected cells are marked partial.` : 'No held chains in scope.';
 const maturityOf = m => (M.cutoffs[state.cutoff].maturity[m] || 'incomplete');
 // how: native = column of the fact; via = reached through a conformed key (member, month); role = role-playing date
 const DIM = {
@@ -861,6 +929,7 @@ const DIM = {
   bill_kind:{claim_event:['native', r=>r.bill_kind], claim_held:['native', r=>r.bill_kind]},
   claim_status:{claim_event:['native', r=>r.status]},
   settle_rule:{claim_event:['native', r=>r.rule], claim_held:['native', r=>r.rule]},
+  zip3:    {member_month:['via', r=>ZIP3[r.member_key]||'(not recorded)'], claim_event:['via', r=>r.member_key ? ZIP3[r.member_key]||'(not recorded)' : '(unmatched)'], claim_held:['via', r=>r.member_key ? ZIP3[r.member_key]||'(not recorded)' : '(unmatched)']},
 };
 const MEAS = {
   mm_any:{fact:'member_month', f:r=>r.mm_any, fmt:'int'},
@@ -881,7 +950,25 @@ const FILT = {
   f_paid_only:{applies:['claim_event'], test:(fact,r)=>r.status==='paid'},
   f_hw:{applies:['member_month','claim_event','claim_held','intake'], test:(fact,r)=>r.payer==='HW'},
 };
-function factsOf(id){ const m = MEAS[id]; if(!m) return []; return m.ratio ? [...new Set(m.ratio.flatMap(factsOf))] : [m.fact]; }
+// The all-member denominator: a ratio of sums whose denominator is NOT split by the dimensions it doesn't carry
+// (REMOVEFILTERS in DAX, a FIXED level of detail in Tableau). PMPM by specialty is refused as a chasm trap; this is
+// the explicit, separately named measure a health-plan analyst means instead: each group's paid over ALL member
+// months in scope for the same period and filters. It is a contribution to the overall PMPM, never a rate for the
+// group's own members, and the contributions add up to the overall PMPM. Defined in the page, not in the store.
+const ALLDEN = {pmpm:'pmpm_allmm', per_1000:'per_1000_allmm'};
+[['pmpm','pmpm_allmm','PMPM contribution (all-member denominator)','USD per member month, all members in scope'],
+ ['per_1000','per_1000_allmm','Claims per 1,000 contribution (all-member denominator)','claims per 1,000 member-years, all members in scope']].forEach(([base, id, name, unit]) => {
+  const b = FB[base]; if (!b || !MEAS[base]) return;
+  MEAS[id] = Object.assign({}, MEAS[base], {allDen:true, of:base});
+  FB[id] = Object.assign({}, b, {id, name, caption:name, unit, origin:'derived', approval:'proposed', owner:'DERPYBase Studio (page-defined)', entity:'derived',
+    additivity:'non-additive across dimensions member months carry; adds up across the ones they don\'t (its parts sum to the overall figure)',
+    meaning:`${b.name.replace(/ \(.*\)$/, '')} with ALL member months in scope as the denominator: each group's numerator divided by the member months of every member for the same period, payer and filters. The denominator is not split by a dimension member months don't carry (such as Specialty), so this is the group's contribution to the overall figure, not a rate for the group's own members. The contributions add up to the overall figure.`,
+    formula:`SUM(numerator) / SUM([Member months (any day)]) over every member in scope (REMOVEFILTERS on claim-only dimensions; Tableau: {FIXED [shared dimensions]: SUM(member months)})`,
+    came_from:'Studio: the second fix offered when ' + b.name + ' is refused by a claim-only dimension', status:'built'});
+  PATHS[id] = PATHS[base] ? PATHS[base].map(x => x.slice()) : [['Finance']];
+});
+function allDenFor(m, dims){ const id = ALLDEN[m]; if (!id || !MEAS[id]) return null; const num = MEAS[m].ratio[0]; return (dims || []).every(d => !DIM[d] || dimOK(d, num)) ? id : null; }
+function factsOf(id){ const m = MEAS[id]; if(!m) return []; if (m.allDen) return factsOf(m.ratio[0]); return m.ratio ? [...new Set(m.ratio.flatMap(factsOf))] : [m.fact]; }
 function factRows(fact){
   const c = M.cutoffs[state.cutoff], [lo,hi] = c.window;
   if (fact==='member_month') return M.facts.member_month.filter(r => r.month>=lo && r.month<=hi);
@@ -896,19 +983,21 @@ function whyNot(dimId, measId){
   const missing = factsOf(measId).filter(x => !(DIM[dimId]||{})[x]);
   const ent = {member_month:'member months', claim_event:'settled claims', claim_held:'held chains', intake:'intake rows'};
   const extra = (CTX[dimId]||[]).find(c => c.kind==='caveat' && /refused|attribution|no paid month/i.test(c.text));
-  return `${f.name} draws on ${missing.map(x=>ent[x]).join(' and ')}, which ${missing.length>1?'have':'has'} no ${d.name.toLowerCase()}. It is refused rather than repeating values (a chasm trap).` + (extra ? ' ' + extra.text : '');
+  const alt = allDenFor(measId, [dimId]);
+  return `${f.name} draws on ${missing.map(x=>ent[x]).join(' and ')}, which ${missing.length>1?'have':'has'} no ${d.name.toLowerCase()}. It is refused rather than repeating values (a chasm trap).` + (extra ? ' ' + extra.text : '')
+    + (alt ? ` Or use all member months as the denominator: ${FB[alt].name} divides each ${d.name.toLowerCase()}'s ${FB[MEAS[measId].ratio[0]].name.toLowerCase()} by every member's member months, so it is a contribution to the overall ${f.caption || f.name.split(' (')[0]}, not a rate for that ${d.name.toLowerCase()}'s members.` : '');
 }
 
 // ------------------------------------------------------------ query engine (Q steps mirror plan())
 function runQuery(){
   const dims = state.rows.filter(id => DIM[id]);
   const meas = state.vals.filter(id => MEAS[id] && !['deprecated','not_built'].includes(FB[id].status));
-  const base = [...new Set(meas.flatMap(id => MEAS[id].ratio ? MEAS[id].ratio : [id]))];
+  const base = [...new Set(meas.flatMap(id => MEAS[id].ratio ? (MEAS[id].allDen ? [MEAS[id].ratio[0]] : MEAS[id].ratio) : [id]))];
   const facts = [...new Set(base.map(id => MEAS[id].fact))];
-  const steps = [], sums = {}, keys = new Map(), heldBy = {};
+  const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
-  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${KS.size} member keys, semi-joined into every fact that carries member_key`);
+  if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
   steps.push(`Knowledge clock: loads learned by ${M.cutoffs[state.cutoff].as_of_utc.slice(0,10)} (${state.cutoff}), service window ${M.cutoffs[state.cutoff].window.join(' to ')}`);
   for (const fact of facts){
     let rows = factRows(fact), n0 = rows.length;
@@ -920,6 +1009,7 @@ function runQuery(){
       const kv = dims.map(d => DIM[d][fact] ? DIM[d][fact][1](r) : null);
       const k = JSON.stringify(kv);
       if (!keys.has(k)) keys.set(k, kv);
+      if (popSets && r.member_key) (popSets[k] = popSets[k] || new Set()).add(r.member_key);
       for (const id of base.filter(b => MEAS[b].fact === fact)){
         sums[id] = sums[id] || {}; sums[id][k] = (sums[id][k]||0) + MEAS[id].f(r);
         sums[id].__tot = (sums[id].__tot||0) + MEAS[id].f(r);
@@ -927,6 +1017,21 @@ function runQuery(){
     }
   }
   if (facts.length > 1) steps.push(`Stitch ${facts.length} fact queries on the dimensions they share (drill-across), never one SQL join`);
+  let allDen = null, denNote = '';
+  const adm = meas.filter(id => MEAS[id].allDen);
+  if (adm.length){
+    const b = MEAS[adm[0]].ratio[1], fact = MEAS[b].fact;
+    let rows = factRows(fact), n0 = rows.length;
+    for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
+    if (KS) rows = rows.filter(r => KS.has(r.member_key));
+    const keep = dims.map((d, i) => DIM[d][fact] ? i : -1).filter(i => i >= 0), drop = dims.filter(d => !DIM[d][fact]);
+    const g = {}; let tot = 0;
+    for (const r of rows){ const sk = JSON.stringify(keep.map(i => DIM[dims[i]][fact][1](r))), v = MEAS[b].f(r); g[sk] = (g[sk]||0) + v; tot += v; }
+    const denKey = k => JSON.stringify(keep.map(i => JSON.parse(k)[i]));
+    allDen = {__tot: tot, __key: denKey}; for (const k of keys.keys()) allDen[k] = g[denKey(k)] ?? null;
+    denNote = `Denominator scope for ${adm.map(id => FB[id].name).join(' and ')}: ${FB[b].name} of every member in scope (${rows.length} of ${n0} ${fact.replace('_',' ')} rows after filters${keep.length ? ', split by ' + keep.map(i => FB[dims[i]].name).join(', ') : ''}), NOT split by ${drop.length ? drop.map(d => FB[d].name).join(', ') : 'anything else'}${drop.length ? ', which member months don\'t carry' : ''}. Each value is a contribution to the overall figure, not a rate for that group's own members; the contributions add up to the overall figure.`;
+    steps.push(denNote);
+  }
   // holds that touch the requested claim measures
   const claimMeas = meas.filter(id => factsOf(id).includes('claim_event'));
   let held = [];
@@ -950,16 +1055,36 @@ function runQuery(){
     merged.set(kk, r);
   }
   steps.push(`Return ${merged.size} rows with a receipt`);
-  return {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps};
+  if (popSets) steps.push(`Count distinct members per cell for the small-cell rule (${dims.filter(d => RELEASE[d]).map(d => FB[d].name).join(', ')} is restricted)`);
+  const pop = popSets ? Object.fromEntries(Object.entries(popSets).map(([k, s]) => [k, s.size])) : null;
+  const Q = {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps, pop, allDen, denNote};
+  // a suppressed cell's held chains must not be recoverable as the held total minus the visible cells' held counts
+  // (and the row counts after filters must not give a suppressed cell's size away when it is the only cell)
+  if (popSets && supOf(Q) && supOf(Q).hid){
+    steps.forEach((x, i) => { steps[i] = x.replace(/^(\w+): (\d+) rows, \d+ after filters/, '$1: $2 rows, filtered (the count after filters is withheld, because small cells are suppressed)').replace(/give <?\d+ member keys/, 'give a set of member keys (its size is withheld here, because small cells are suppressed)'); });
+    if (claimMeas.length){ Q.heldWithheld = 'small cells are suppressed';
+      const i = steps.findIndex(x => /^Holds: /.test(x)); if (i >= 0) steps[i] = 'Holds: held chains excluded from totals (F-A4); their count is withheld, because small cells are suppressed'; } }
+  return Q;
 }
+// The total row: additive measures sum; a ratio re-divides its summed numerator by its summed denominator, and the
+// all-member denominator's total is every member's member months in scope (Q.allDen.__tot), never a missing sum.
+function totalOf(Q, id){
+  const m = MEAS[id]; if (!m.ratio) return (Q.sums[id]||{}).__tot;
+  const [a, b] = m.ratio, A = (Q.sums[a]||{}).__tot, B = m.allDen ? (Q.allDen||{}).__tot : (Q.sums[b]||{}).__tot;
+  return B ? m.k * (A || 0) / B : null;
+}
+function ratioAB(Q, id, k){ const m = MEAS[id], [a, b] = m.ratio; return [(Q.sums[a]||{})[k], m.allDen ? (Q.allDen||{})[k] : (Q.sums[b]||{})[k]]; }
 function val(Q, id, k){
   const m = MEAS[id];
-  if (m.ratio){ const [a,b] = m.ratio; const A = (Q.sums[a]||{})[k], B = (Q.sums[b]||{})[k]; if (A==null || !B) return null; return (m.k * A) / B; }
+  // a ratio with a denominator and no numerator rows (enrolled members, no claims) is a real 0; with no denominator
+  // there is no eligible result. A cell with no fact at all has no key, so it never reaches here (hollow, not zero).
+  if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (!B) return null; return (m.k * (A || 0)) / B; }
   const v = (Q.sums[id]||{})[k]; return v == null ? null : v;
 }
 const fmtN = new Intl.NumberFormat('en-US');
 let fmt = function(id, v){
   if (v == null) return '';
+  if (v < 0 && MEAS[id] && /^usd/.test(MEAS[id].fmt)) return '−' + fmt(id, -v);
   const f = MEAS[id] ? MEAS[id].fmt : 'int';
   if (f==='usd') return '$' + fmtN.format(Math.round(v/100));
   if (f==='usd2') return '$' + (v/100).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
@@ -1159,6 +1284,11 @@ function atomSet(c){
   if (c.value==='*lacks*'){ const h = has(); return new Set([...all].filter(k => !h.has(k))); }
   return (idx[c.attr]||{})[c.value] || new Set();
 }
+// A count of members under the small-cell threshold reads "<11" wherever the key set prints one (its size, each step,
+// each value's count): with a restricted dimension on the view (ZIP3) a small key set's size would be a suppressed
+// cell's size, and small counts of members are what suppression is about, so it is masked always. Zero stays zero.
+const SUPPRESS_K = (window.DViz && DViz.SUPPRESS_K) || 11;
+function kCount(n){ return n > 0 && n < SUPPRESS_K ? '<' + SUPPRESS_K : String(n); }
 function ksSteps(){ const out = []; const save = state.keyset; for (let i = 0; i < save.length; i++){ state.keyset = save.slice(0, i+1); out.push({atom: atomSet(save[i]).size, run: evalKeyset().size}); } state.keyset = save; return out; }
 function evalKeyset(){
   if (!state.keyset.length) return null;
@@ -1181,15 +1311,15 @@ function renderKeyset(){
       <select data-f="op" class="op">${(i===0 ? ['WHERE','WHERE NOT'] : ['AND','OR','AND NOT']).map(o => `<option${(i===0 ? (c.op==='AND NOT'?'WHERE NOT':'WHERE') : c.op)===o?' selected':''}>${o}</option>`).join('')}</select>
       <select data-f="attr">${Object.entries(KEY_ATTRS).map(([a,l]) => `<option value="${a}"${c.attr===a?' selected':''}>${l}</option>`).join('')}</select>
       <span class="small">has value</span>
-      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${n}</option>`).join('')}</select>
-      <span class="katom" title="Members matching this term on its own">[${ST[i].atom}]</span>
-      <span class="krun" title="Members left after this step">→ <b>${ST[i].run}</b><i style="width:${Math.round(80*ST[i].run/all.size)}px"></i></span>
+      <select data-f="value"><option value="*any*"${c.value==='*any*'?' selected':''}>(has any value)</option><option value="*lacks*"${c.value==='*lacks*'?' selected':''}>(lacks a value)</option>${valsFor(c.attr).slice(0,60).map(([v,n]) => `<option value="${esc(v)}"${c.value===v?' selected':''}>${esc(c.attr==='payer'?SRC_NAME[v]:v)} · ${esc(kCount(n))}</option>`).join('')}</select>
+      <span class="katom" title="Members matching this term on its own">[${esc(kCount(ST[i].atom))}]</span>
+      <span class="krun" title="Members left after this step">→ <b>${esc(kCount(ST[i].run))}</b><i style="width:${Math.round(80*Math.max(ST[i].run && ST[i].run < SUPPRESS_K ? SUPPRESS_K : ST[i].run, 0)/all.size)}px"></i></span>
       <button class="x" data-krm="${i}" title="Remove">×</button></div>`).join('');
   const n = set ? set.size : all.size;
   $('#keyset').innerHTML = `<h4>Key set <span class="tall">tall side · Boolean over attribute values</span>${ksExploration(state.keyset) ? '<span class="pill pr" title="Uses a derived attribute (cost band); PR 1 refuses this in governed answers" style="text-transform:none;letter-spacing:0">exploration</span>' : ''}<span style="flex:1"></span><button class="chipbtn" id="kadd" style="text-transform:none;letter-spacing:0">+ condition</button>${state.keyset.length?'<button class="chipbtn" id="kclear" style="text-transform:none;letter-spacing:0">Clear</button>':''}</h4>
     ${h || '<div class="hint">No key filter. Add a condition to pick members by any attribute value (for example, cost band = top 10% AND coverage overlap = multiple payers). The key set then filters every fact on the star side.</div>'}
     ${state.keyset.length ? `<div class="ksexpr" title="The same expression in key_filter's text grammar (PR 1)">key_filter(member, "${esc(ksText())}")</div>` : ''}
-    ${set ? `<div class="kres"><b>${n}</b> of ${all.size} members<span class="kb"><i style="width:${100*n/all.size}%"></i></span><span class="keys">${[...set].sort().slice(0,14).join(' ')}${n>14?' …':''}</span></div>` : ''}`;
+    ${set ? `<div class="kres"><b>${esc(kCount(n))}</b> of ${all.size} members<span class="kb"><i style="width:${100*(n && n < SUPPRESS_K ? SUPPRESS_K : n)/all.size}%"></i></span><span class="keys">${n && n < SUPPRESS_K ? `fewer than ${SUPPRESS_K} members: keys not listed (small-cell rule)` : [...set].sort().slice(0,14).join(' ') + (n>14?' …':'')}</span></div>` : ''}`;
 }
 
 const PHONE = () => window.matchMedia('(max-width: 820px)').matches;
@@ -1272,6 +1402,7 @@ function setLens(k){
   $$('#lenses button').forEach(b => b.classList.toggle('on', b.dataset.lens===k));
   $$('#encs input').forEach(i => i.checked = !!state.enc[i.dataset.e]);
   $('#lensnote').textContent = L.note; $('#stakesel').style.display = state.enc.stakes ? '' : 'none';
+  const vc = $('#vocur'); if (vc) vc.textContent = '· ' + ({build:'Build', trust:'Trust & audit', stakes:'Stakes', custom:'Custom'})[k] + ' lens';
 }
 
 // ------------------------------------------------------------ result states (Codex 929): confirmed zero, no eligible result, partial
@@ -1279,7 +1410,7 @@ function cellHTML(Q, m, k, hb){
   const v = val(Q, m, k);
   if (v == null) return `<span class="stnone" title="No eligible fact for this cell. Not a zero.">no eligible result</span>`;
   let h = fmt(m, v);
-  if (v === 0 && !MEAS[m].ratio) h += `<span class="st0" title="Approved facts exist and sum to zero">confirmed 0</span>`;
+  if (v === 0) h += `<span class="st0" title="${MEAS[m].ratio ? 'The denominator exists (members enrolled) and nothing eligible in the numerator: a real zero' : 'Approved facts exist and sum to zero'}">confirmed 0</span>`;
   if (hb) h += `<span class="stpart" title="${hb} held chain(s) are not in this figure, so it is a partial subtotal">partial · ⏸${hb}</span>`;
   return h;
 }
@@ -1294,18 +1425,32 @@ function targetsFor(spec, Q){
     tree:['fallback','fallback','Power BI: matrix with drill or decomposition tree; Tableau: treemap'],
     graph:['fallback','fallback','No native network view: adjacency matrix or a custom visual'],
     sankey: timeLayer ? ['fallback','fallback','Time-layered Sankey: small multiples by period, or a custom visual with a play axis'] : ['fallback','fallback','No native Sankey: a custom visual (Power BI) or extension (Tableau), else stacked bars'],
-  })[viz] || ['native','native',''];
+  })[viz] || (() => { const n = typeof DViz!=='undefined' && DViz.NATIVE.view[VIZ_DV[viz] || viz]; if (!n) return ['native','native',''];
+    const lv = t => n[t]==='native' ? 'native' : 'fallback'; return [lv('powerbi'), lv('tableau'), `Power BI: ${n.note.powerbi}; Tableau: ${n.note.tableau}`]; })();
   const rows = [['View', vizRow[0], vizRow[1], vizRow[2]]];
-  if (Q.meas.some(m => MEAS[m] && MEAS[m].ratio)) rows.push(['Ratio of sums', 'native', 'native', 'DIVIDE(SUM, SUM) / SUM()/SUM(); never AVG of row ratios']);
-  if ((spec.keyset||[]).length) rows.push(['Key set', 'native', 'native', 'Exported as a key table filter (TREATAS / a set). Must re-resolve on refresh, or ship as a snapshot']);
-  if (Q.held.length) rows.push(['Holds', 'fallback', 'fallback', 'Held chains go to a separate audit table; totals stay partial with a caveat']);
-  rows.push(['Result states', 'fallback', 'fallback', '“No eligible result” vs “confirmed 0” vs “partial” need a state column; a blank cell would merge them']);
+  // What Studio's own export does (kernel/bi_roundtrip.py, docs/14): Power BI gets one star, so a ratio across claims
+  // and member months is DIVIDE(SUM, SUM), BLANK and "refused" if a table reaching one fact only filters it. Tableau
+  // gets one data source per fact, so a ratio across two facts is left out of that export: Tableau needs both facts
+  // in one data source (2024.2.1 and later; the T1c module does it), and its SUM()/SUM() would then work.
+  for (const m of Q.meas.filter(m => MEAS[m] && MEAS[m].ratio)){
+    const nf = new Set(MEAS[m].ratio.flatMap(factsOf)).size, nm = FB[m].caption || FB[m].name;
+    if (MEAS[m].allDen) rows.push([nm, 'native', 'blocked', 'Power BI: DIVIDE(SUM(numerator), CALCULATE(SUM(member months), REMOVEFILTERS on claim-only tables)), as Studio computes it. Tableau: needs the facts in one data source and a FIXED denominator (the T1c module, modules/bi-blend); not in the plain export']);
+    else if (nf > 1) rows.push([nm, 'native', 'blocked', 'Power BI: DIVIDE(SUM, SUM) across the star, refused (BLANK) where a table reaches one fact only. Tableau: needs both facts in one data source (Tableau 2024.2.1+), which the T1c module (modules/bi-blend) builds; the plain export writes one data source per fact, so it is left out']);
+    else rows.push([nm, 'native', 'native', 'DIVIDE(SUM, SUM) / SUM()/SUM(); never AVG of row ratios']);
+  }
+  if ((spec.keyset||[]).length) rows.push(['Key set', 'fallback', 'fallback', 'Not in the export: rebuild it as a member-key filter (TREATAS / a set) that re-resolves on refresh, or ship it as a snapshot']);
+  if (Q.held.length) rows.push(['Holds', 'native', 'fallback', 'Power BI: a held-candidates table and a “<measure> state” measure say partial. Tableau: “partial” is in the field description only']);
+  rows.push(['Result states', 'native', Q.held.length ? 'fallback' : 'native', Q.held.length ? 'No eligible result vs confirmed 0: native in both (BLANK/NULL vs 0). Partial: a state measure in Power BI, description text only in Tableau' : 'No eligible result vs confirmed 0: native in both (BLANK/NULL vs 0); nothing is held here']);
   if (Q.dims.includes('month')) rows.push(['Incomplete months', 'native', 'native', 'Maturity column drives grey styling']);
   const used = [...Q.dims, ...Q.meas, ...(spec.filters||[])].map(id => FB[id]).filter(Boolean);
   if (used.some(f => f.sensitivity==='restricted')) rows.push(['Restricted field', 'blocked', 'blocked', 'An audience restriction cannot be guaranteed inside an exported file']);
   const worst = i => rows.some(r => r[i]==='blocked') ? 'blocked' : rows.some(r => r[i]==='fallback') ? 'fallback' : 'native';
   return {rows, pbi:worst(1), tab:worst(2)};
 }
+// The tile's meta line in plain words: an estimate of whether its view and measures have a direct equivalent in each tool.
+const TGT_WORD = {native:'direct equivalent', fallback:'close equivalent', blocked:'can\u2019t be built from the export', extension:'needs an add-on visual', drawn:'drawn only by DERPYBase'};
+const TGT_TIP = 'An estimate from rules of thumb, not tested in the tool: whether this tile\u2019s view and measures have a direct equivalent in Studio\u2019s Power BI and Tableau exports. Open the receipt for the reason behind each.';
+function tgtWords(T){ return `Power BI: ${TGT_WORD[T.pbi]} · Tableau: ${TGT_WORD[T.tab]}`; }
 function receiptHTML(spec, Q, P){
   const used = [...Q.dims, ...Q.meas, ...(spec.filters||[])].map(id => FB[id]).filter(Boolean);
   const T = targetsFor(spec, Q);
@@ -1318,13 +1463,14 @@ function receiptHTML(spec, Q, P){
       <dt>Definitions</dt><dd>${used.map(f => `${esc(f.caption||f.name)} <span class="small">(${f.approval}${f.status!=='built'?', '+f.status.replace('_',' '):''})</span>`).join(', ') || '—'}</dd>
       ${(spec.keyset||[]).length ? `<dt>Key set</dt><dd><code>${esc(ksTextOf(spec.keyset))}</code>${ksExploration(spec.keyset) ? ' <span class="pill pr" style="display:inline-block">exploration</span><div class="small">Cost band is derived in this draft, not an approved attribute. PR 1 refuses such a key set in governed answers.</div>' : ''}${ksReceipt(spec.keyset)}</dd>` : ''}
       <dt>Versions</dt><dd class="small">data cutoff ${esc(spec.cutoff)} · data rev ${DATA_REV} · definition rev ${DEF_REV} · holds as of ${esc(spec.cutoff)} · audience internal</dd>
-      <dt>Holds scope</dt><dd>${Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
-      <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned (Codex 928 #1).</dd>
+      ${Q.denNote ? `<dt>Denominator</dt><dd>${esc(Q.denNote)}</dd>` : ''}
+      <dt>Holds scope</dt><dd>${Q.heldWithheld ? `held chains inside this question's scope are kept out of totals (count withheld: ${esc(Q.heldWithheld)})` : Q.held.length ? `${Q.held.length} held chain(s) inside this question's kind, filters, key set and window, kept out of totals; affected cells say “partial”` : 'none inside this question’s scope'}</dd>
+      <dt>Mode</dt><dd>Live answer path. Synthetic previews cannot be pinned.</dd>
       <dt>Witness</dt><dd>Not run in this draft. PR 1's equivalence witness would compare this surface with the reference on anchor dates.</dd>
     </dl>
     <b>Alternatives</b>${P.alternatives.map(a=>`<div class="alt"><span class="e">${a.eligible?'✓':'·'}</span><span><b>${esc(a.surface)}</b> · ${esc(a.reason)}</span></div>`).join('')}
-    <div style="margin-top:8px"><b>Target compatibility</b> <span class="small">estimate from rules of thumb; no target tested (Codex 929 contract)</span></div>
-    <div class="tmeter">Power BI ${tg(T.pbi)} · Tableau ${tg(T.tab)}</div>
+    <div style="margin-top:8px"><b>Target compatibility</b> <span class="small">estimate from rules of thumb; not opened in either tool</span></div>
+    <div class="tmeter">Power BI ${tg(T.pbi)} · Tableau ${tg(T.tab)} <span class="small">${esc(tgtWords(T))}</span></div>
     ${T.rows.map(r => `<div class="tgt"><span>${esc(r[0])}</span><span>${tg(r[1])} ${tg(r[2])}</span><span class="small">${esc(r[3])}</span></div>`).join('')}`;
 }
 function hash8(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0'); }
@@ -1338,9 +1484,9 @@ function ksReceipt(ks){
   try {
     const {all} = keyIndex(), ST = ksSteps();
     return `<ol class="small" style="margin:2px 0 0 16px;padding:0">
-      <li>K1 universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
-      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${ST[i].atom}]`).join(', ')}</li>
-      <li>K3 combine left to right: ${ST.map(x => x.run).join(' → ')}</li>
+      <li>Member universe: ${all.size} members with any coverage row at ${state.cutoff}</li>
+      <li>K2 atoms: ${ks.map((c,i) => `${esc(ksTextOf([{...c, op:'AND'}]))} [${esc(kCount(ST[i].atom))}]`).join(', ')}</li>
+      <li>K3 combine left to right: ${ST.map(x => esc(kCount(x.run))).join(' → ')}</li>
       <li>K4 semi-join on member_key into every fact that carries it</li></ol>`;
   } finally { state.keyset = save; }
 }
@@ -1428,6 +1574,7 @@ function renderTree(){
   const q = state.q.trim().toLowerCase();
   const root = {children:new Map(), items:[]};
   for (const f of FIELDS){
+    if (!inProject(f.id)) continue;
     if (q && !(f.name+' '+f.meaning+' '+(CTX[f.id]||[]).map(c=>c.text).join(' ')).toLowerCase().includes(q)) continue;
     for (const p of lensPaths(f)){
       let node = root;
@@ -1528,7 +1675,7 @@ function addToCanvas(id){
 }
 // ------------------------------------------------------------ undo / redo: every canvas change is a snapshot
 const HIST = {stack:[], i:-1, restoring:false};
-const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset'];
+const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset','vz'];
 function snapshot(){
   if (HIST.restoring) return;
   const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]])));
@@ -1568,19 +1715,25 @@ function renderBuild(){
   for (const m of state.vals){ const f = FB[m];
     if (f.status==='deprecated') W.push(['refuse', `${f.name} is retired. ${(CTX[m]||[])[0]?.text||''}`, `swap:${m}:${f.deprecated_by}`, `Use ${FB[f.deprecated_by].name}`]);
     if (f.status==='not_built') W.push(['refuse', `${f.name} is designed but not built in this draft (${f.came_from}).`]);
-    for (const d of state.rows) if (DIM[d] && MEAS[m] && !dimOK(d, m)) W.push(['refuse', whyNot(d, m), `rm:rows:${d}`, `Remove ${FB[d].name}`]);
+    for (const d of state.rows) if (DIM[d] && MEAS[m] && !dimOK(d, m)){ const alt = allDenFor(m, state.rows); W.push(['refuse', whyNot(d, m), `rm:rows:${d}`, `Remove ${FB[d].name}`, ...(alt ? [`swap:${m}:${alt}`, 'Use all member months as the denominator'] : [])]); }
   }
   for (const a of [...state.vals, ...state.rows]) for (const p of PAIRS) if (p.from===a && p.kind==='avoid_with' && [...state.vals,...state.rows].includes(p.to) && !(MEAS[a] && DIM[p.to] && !dimOK(p.to, a))) W.push(['caution', `${FB[a].name} with ${FB[p.to].name}: ${p.reason}`]);
-  for (const a of state.vals) for (const p of PAIRS) if (p.from===a && p.kind==='needs' && !state.rows.includes(p.to) && !(p.to==='month' && state.rows.includes('year'))) W.push(['caution', `${FB[a].name} needs ${FB[p.to].name}: ${p.reason}`, `add:${p.to}`, `Add ${FB[p.to].name}`]);
+  // A ratio over the whole window is a valid period figure (summed numerator over summed denominator, never a sum of
+  // monthly ratios), so "needs Month" doesn't warn on it; service months still filling get their own line below.
+  if (toolOf(state.vz)==='tableau' && tableauCrossFact(Q)) W.push(['caution', T1C_WHY(tableauCrossFact(Q)) + '. Switch to Power BI native or Advanced to chart it.']);
+  const periodOK = (a, p) => p.to==='month' && MEAS[a] && MEAS[a].ratio;
+  for (const a of state.vals) for (const p of PAIRS) if (p.from===a && p.kind==='needs' && !state.rows.includes(p.to) && !(p.to==='month' && state.rows.includes('year')) && !periodOK(a, p)) W.push(['caution', `${FB[a].name} needs ${FB[p.to].name}: ${p.reason}`, `add:${p.to}`, `Add ${FB[p.to].name}`]);
   if (Q.facts.includes('intake')) W.push(['caution', 'Raw intake rows are versions and deltas. Use them to reconcile against the settled amount, never to report.']);
   for (const fid of state.filters){ const fl = FILT[fid]; const skip = Q.facts.filter(x => !fl.applies.includes(x)); if (skip.length) W.push(['info', `${FB[fid].name} doesn't apply to ${skip.join(', ')}; it was applied to the other facts only.`]); }
-  for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted') W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]);
+  for (const id of [...state.rows, ...state.vals]) if (FB[id].sensitivity==='restricted'){
+    if (RELEASE[id]) W.push(['caution', `${FB[id].name} is restricted. The Table, the Crosstab and the Map read it with one rule: cells under ${RELEASE[id].k} ${RELEASE[id].unit} are suppressed and any total that holds one is withheld. Other charts refuse it, and no cell drills to member rows.`, state.viz==='map' ? '' : 'viz:map', 'Show as map']);
+    else W.push(['refuse', `${FB[id].name} is restricted. The read layer refuses it without authorization; use Age band instead.`]); }
   const inc = Object.entries(M.cutoffs[state.cutoff].maturity).filter(([m,v]) => v==='incomplete' && m>=M.cutoffs[state.cutoff].window[0] && m<=M.cutoffs[state.cutoff].window[1]).map(([m])=>m);
   if (state.keyset.length && Q.facts.includes('intake')) W.push(['info', 'Raw intake rows have no member key yet, so the key set does not filter them.']);
   if (state.keyset.length && synth) W.push(['info', 'The synthetic preview ignores the key set; switch to Live to apply it.']);
   if (Q2) W.push(['info', `Comparing knowledge clocks: each number now, at ${state.cutoff}, and what we knew at ${state.compare}. Late claims, settlements and new holds all show up as changes.${M.cutoffs[state.compare].window.join()!==M.cutoffs[state.cutoff].window.join()?` The service windows differ too (${M.cutoffs[state.compare].window.join(' to ')} against ${M.cutoffs[state.cutoff].window.join(' to ')}), so add Month to separate late-learned claims from newly covered months.`:''} Click any number to see the rows behind it.`]);
   if (inc.length && !state.filters.includes('f_mature') && Q.facts.some(f=>f!=='member_month')) W.push(['info', `${inc.length} service months are incomplete at ${state.cutoff} (${inc[0]} to ${inc[inc.length-1]}; R-LAG-90). They're shown greyed.`, 'add:f_mature', 'Mature months only']);
-  $('#warns').innerHTML = W.map(([k,t,act,lab]) => `<div class="warn ${k}"><span class="ic">${k==='refuse'?'⛔':k==='caution'?'⚠':'ℹ'}</span><span>${esc(t)}</span>${act?`<button data-act="${act}">${esc(lab)}</button>`:''}</div>`).join('');
+  $('#warns').innerHTML = W.map(([k,t,act,lab,act2,lab2]) => `<div class="warn ${k}"><span class="ic">${k==='refuse'?'⛔':k==='caution'?'⚠':'ℹ'}</span><span>${esc(t)}</span>${act?`<button data-act="${act}">${esc(lab)}</button>`:''}${act2?`<button data-act="${act2}">${esc(lab2)}</button>`:''}</div>`).join('');
   // result table
   const meas = Q.meas.filter(m => !['deprecated','not_built'].includes(FB[m].status));
   const restricted = id => FB[id].sensitivity==='restricted';
@@ -1592,114 +1745,343 @@ function renderBuild(){
     const isInc = monthIdx>=0 && maturityOf(r.kv[monthIdx])==='incomplete';
     h += `<tr class="${isInc?'inc':''}">` + r.kv.map((v,i) => {
       const d = Q.dims[i];
-      if (restricted(d)) return '<td>•••</td>';
+      // one rule with the Crosstab and the Map: a restricted area's label is shown (the map places it anyway); its
+      // small cells are suppressed and any total holding one is withheld. It is never a cross-filter or drill source.
+      if (restricted(d)) return `<td class="rx" title="Restricted: shown as the Crosstab and the Map show it; small cells are suppressed">${esc(v)}</td>`;
       if (state.enc.stakes && STAKE_DIMS[d] && !restricted(d) && v!=null){ const S = stakes(d); if (S && S.rate[v]!=null) return `<td title="${esc(stakeLabel(S, v))}"><span class="heatbar" style="background:${heatCol(S.pct[v])}"></span>${esc(v)}</td>`; }
       if (d==='payer') return `<td><span class="payer"><span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v]||v)}</span></td>`;
       return `<td>${v==null?'<span class="small">—</span>':/^\(.*\)$/.test(v)?`<span class="stv" title="A state, not a value: shown, never hidden">${esc(v)}</span>`:esc(v)}${i===monthIdx && isInc?'<span class="tag">incomplete</span>':''}</td>`;
     }).join('') + meas.map(m => {
       if (Q.dims.some(d => DIM[d] && MEAS[m] && !dimOK(d, m))) return `<td class="na" title="${esc(whyNot(Q.dims.find(d=>!dimOK(d,m)), m))}">refused</td>`;
+      const sc = supCell(Q, r.k); if (sc) return `<td class="n sup">${supHTML(Q, sc)}</td>`;
       const v = val(Q, m, r.k);
       const hb = factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0;
       let dl = '';
-      if (Q2){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
+      if (Q2 && !supOf(Q)){ const v2 = val(Q2, m, r.k); const d = (v ?? 0) - (v2 ?? 0); const cls = Math.abs(d) < 1e-9 ? 'same' : d > 0 ? 'up' : 'down'; dl = `<span class="delta ${cls}" title="At ${state.compare}: ${fmt(m, v2) || 'nothing'}">${cls==='same' ? 'no change' : fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; }
       return `<td class="n" data-k="${esc(r.k)}" data-m="${m}">${cellHTML(Q, m, r.k, hb)}${dl}</td>`;
     }).join('') + '</tr>';
   }
   if (meas.length && Q.rows.length){
+    const totWhy = supTotWhy(Q);
     h += '<tr class="tot">' + Q.dims.map((d,i) => `<td>${i===0?'Total':''}</td>`).join('') + meas.map(m => {
-      const M2 = MEAS[m]; let v;
-      if (M2.ratio){ const [a,b] = M2.ratio; v = (Q.sums[b]||{}).__tot ? M2.k*(Q.sums[a]||{}).__tot/(Q.sums[b]||{}).__tot : null; }
-      else v = (Q.sums[m]||{}).__tot;
+      if (totWhy) return `<td class="n na" title="${esc(totWhy)}" aria-label="${esc(totWhy)}">withheld</td>`;
+      const M2 = MEAS[m], v = totalOf(Q, m);
       let dl = '';
-      if (Q2){ let v2; if (M2.ratio){ const [a,b] = M2.ratio; v2 = (Q2.sums[b]||{}).__tot ? M2.k*(Q2.sums[a]||{}).__tot/(Q2.sums[b]||{}).__tot : null; } else v2 = (Q2.sums[m]||{}).__tot; if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
+      if (Q2){ const v2 = totalOf(Q2, m); if (v!=null && v2!=null){ const d = v - v2; dl = `<span class="delta ${Math.abs(d)<1e-9?'same':d>0?'up':'down'}">${Math.abs(d)<1e-9?'no change':fmt(m, Math.abs(d))} vs ${state.compare.replace('CUT-','')}</span>`; } }
       return `<td class="n" data-k="__tot" data-m="${m}" title="${M2.ratio?'Ratio of the summed numerator to the summed denominator, not the average of rows':''}">${fmt(m, v)}${dl}</td>`;
     }).join('') + '</tr>';
-    if (Q.held.length){
+    if (Q.held.length && Q.heldWithheld) h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (count withheld: ${esc(Q.heldWithheld)})`:''}</td>`).join('') + meas.map(() => '<td></td>').join('') + '</tr>';
+    else if (Q.held.length){
       const amt = Q.held.reduce((a,h)=>a+(h.held_source_amount||0),0);
       h += '<tr class="heldrow">' + Q.dims.map((d,i)=>`<td>${i===0?`Held, not in totals (${Q.held.length} chains)`:''}</td>`).join('') + meas.map(m => `<td class="n">${m==='paid'?'diag. '+fmt('paid', amt):m==='claim_events'?Q.held.length:''}</td>`).join('') + '</tr>';
     }
   }
   if (!Q.dims.length && !meas.length) h += '<tr><td class="hint">Add fields to see real numbers from the store.</td></tr>';
   $('#res').innerHTML = h + '</tbody>';
-  const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1);
-  $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
-    Numbers are computed live in your browser from the draft store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
+  const codes = {}; Q.held.forEach(x => codes[x.hold] = (codes[x.hold]||0)+1); const totWhy0 = supTotWhy(Q);
+  $('#foot').innerHTML = `${Q.rows.length > 400 ? `Showing 400 of ${Q.rows.length} rows. ` : ''}${totWhy0 ? esc(totWhy0) + '. ' : ''}${Q.held.length && Q.heldWithheld ? `Held chains at ${state.cutoff} are kept out of totals; their count and codes are withheld, because small cells are suppressed. ` : Q.held.length ? `Held chains at ${state.cutoff}: ${Object.entries(codes).map(([c,n])=>`<span class="link" data-hold="${c}" title="${esc(M.hold_code_meanings[c]||'')}">${c} ×${n}</span>`).join(', ')}. The held amount is a diagnostic (R-HOLD-AMOUNT v2), never the chain's settled position. ` : ''}
+    Numbers are computed live in your browser from the store built from the stage-A files (${M.members} members). <b>${esc(M.build.status)}</b>`;
   renderLane(Q);
-  renderViz(Q);
+  renderViz(Q, Q2);
   renderKeyset();
 }
 
-// ------------------------------------------------------------ one query, many views: table, bars, pie, tree, Sankey, graph
+// ------------------------------------------------------------ one query, many views. Charts are drawn by viz/viz.js (DViz) from a FRAME:
+// cells with values AND states (no eligible result, confirmed 0, partial because chains are held), so no chart can
+// turn a missing value into a zero. Pie, tree, Sankey and node graph keep their own renderers (the pipeline page reuses
+// the Sankey by name); their data now goes through the same state checks.
 const CAT = ['#4b3fd1','#56B4E9','#E69F00','#009E73','#CC79A7','#0072B2','#D55E00','#8f8f9c','#F0E442','#6b4e9b','#2f8f5b','#b4372b'];
-function vizOptions(Q){
-  const m = Q.meas.filter(x => !['deprecated','not_built'].includes(FB[x].status));
-  const add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast);
-  const nd = Q.dims.length;
-  const autoTree = nd===1 && parentOf(Q.dims[0]);
-  return [
-    ['table','▦ Table', true, ''],
-    ['bars','▇ Stacked bars', nd>=1 && nd<=2 && m.length>0, nd<1||nd>2 ? 'needs one or two dimensions' : 'needs a measure'],
-    ['pie','◔ Donut', nd===1 && !!add, nd!==1 ? 'needs exactly one dimension' : 'needs an additive measure (ratios do not make slices)'],
-    ['tree','⑂ Tree', (nd>=2 || autoTree) && !!add, !add ? 'needs an additive measure' : 'needs two dimensions, or one tree-capable dimension'],
-    ['sankey','⇶ Sankey', (nd>=2 || autoTree) && !!add, !add ? 'ratios do not flow; add an additive measure' : 'needs two or more dimensions to flow between'],
-    ['graph','⬡ Node graph', nd===2 && !!add, 'needs exactly two dimensions (two kinds of node) and an additive measure'],
-  ];
+const VIZ_DV = {crosstab:'crosstab', map:'map', bars:'bar', line:'line', area:'area', combo:'combo', scatter:'point', heat:'heat', kpi:'kpi', box:'box', hist:'hist', treemap:'treemap', waterfall:'waterfall'};
+const VIZ_META = {
+  table:['Table','Tables'], crosstab:['Crosstab','Tables'], map:['Map','Geography'], line:['Line','Time and trend'], area:['Area','Time and trend'], belief:['Belief over time','Time and trend'],
+  bars:['Bars','Compare'], combo:['Combo','Compare'], heat:['Heatmap','Compare'], kpi:['KPI cards','Compare'],
+  scatter:['Scatter','Relationships'], box:['Box and strip','Distribution'], hist:['Histogram','Distribution'],
+  pie:['Donut','Part to whole'], treemap:['Treemap','Part to whole'], waterfall:['Waterfall','Part to whole'],
+  tree:['Tree','Hierarchy and flow'], sankey:['Sankey','Hierarchy and flow'], graph:['Network','Hierarchy and flow'],
+};
+const VIZ_ORDER = ['table','crosstab','line','area','belief','bars','combo','heat','kpi','scatter','box','hist','pie','treemap','waterfall','tree','sankey','graph','map'];
+const ROW_GRAIN = {claim_event:'settled claim chain', member_month:'member-month row', claim_held:'held chain', intake:'intake row'};
+const NO_CF = ['dx','cost_band','hold'];
+const usableMeas = Q => Q.meas.filter(m => MEAS[m] && !['deprecated','not_built'].includes(FB[m].status) && Q.dims.every(d => !DIM[d] || dimOK(d, m)));
+function filteredFactRows(fact){
+  let rows = factRows(fact); const KS = evalKeyset();
+  for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
+  if (KS && fact!=='intake') rows = rows.filter(r => KS.has(r.member_key));
+  return rows;
+}
+function inWin(mo){ const w = M.cutoffs[state.cutoff].window; return mo >= w[0] && mo <= w[1]; }
+// Export units: what a CSV writes for a measure. Money is stored in integer cents and leaves in dollars to the cent; counts leave as integers.
+function expOf(id){ const f = MEAS[id] ? MEAS[id].fmt : 'int', u = (FB[id] && FB[id].unit) || '';
+  if (/^usd/.test(f)) return {div:100, dp:2, unit: MEAS[id].ratio ? (u || 'USD') : 'USD'};
+  if (f==='int') return {dp:0, unit: u};
+  return {dp:2, unit: u}; }
+function frameOf(Q){
+  const meas = usableMeas(Q), fields = {};
+  Q.dims.forEach(d => fields[d] = {name:FB[d].caption || FB[d].name, kind:'dim', label: v => lab(d, v), time: TIME_DIMS.includes(d) ? 'valid' : null, order: ['month','paid_month'].includes(d) ? M.months : null, parent: parentOf(d) || null,
+    ...(FB[d].sensitivity==='restricted' ? {restricted:true, suppress: RELEASE[d] ? {k:RELEASE[d].k, unit:RELEASE[d].unit} : null, geo: RELEASE[d] && RELEASE[d].geo || null} : {})});
+  meas.forEach(m => { const ratio = !!MEAS[m].ratio, ast = !!MEAS[m].ast;
+    fields[m] = {name:FB[m].caption || FB[m].name, kind:'measure', ratio, scale: ratio ? MEAS[m].k : undefined, additive: !ratio && !ast && !/non-additive|do not add/i.test(FB[m].additivity || ''), unit:FB[m].unit || MEAS[m].fmt || '', fmt: v => fmt(m, v), exp: expOf(m), partsOf: ratio ? MEAS[m].ratio.map((id, i) => ({name: (i && MEAS[m].allDen ? 'all members\' ' : '') + (FB[id].caption || FB[id].name), exp: expOf(id), fmt: v => fmt(id, v)})) : undefined, rowLevel: !!MEAS[m].fact && !Q.synthetic,
+      axisFmt: /^usd/.test(MEAS[m].fmt) ? v => DViz.compact(v/100, '$') : MEAS[m].fmt==='dec1' ? v => DViz.compact(v) : v => DViz.compact(v),
+      lowerIsBetter: /^(paid|allowed|billed|pmpm|per_1000|held_)/.test(m) || undefined}; });
+  const cells = Q.rows.map(r => {
+    const kv = {}; Q.dims.forEach((d, i) => kv[d] = r.kv[i] ?? '(not on this fact)');
+    const c = {k:r.k, kv, v:{}, st:{}, held:{}, parts:{}, pop: Q.pop ? Q.pop[r.k] || 0 : undefined};
+    meas.forEach(m => {
+      const v = val(Q, m, r.k), hb = factsOf(m).includes('claim_event') ? (Q.heldBy[r.k] || 0) : 0;
+      c.v[m] = v; c.held[m] = hb;
+      c.st[m] = v == null ? 'none' : hb ? 'partial' : v === 0 ? 'zero' : 'ok';
+      if (MEAS[m].ratio){ const [a, b] = MEAS[m].ratio, [A, B] = ratioAB(Q, m, r.k), all = MEAS[m].allDen;
+        c.parts[m] = [A ?? null, B ?? null, `${FB[a].name} ${A == null ? 'none' : fmt(a, A)}`, `${all ? 'all members\' ' : ''}${FB[b].name} ${B == null ? 'none' : fmt(b, B)}`, all && Q.allDen ? Q.allDen.__key(r.k) : undefined]; }
+    });
+    return c;
+  });
+  const F = DViz.frame({fields, dims:Q.dims.slice(), meas, cells, meta:{synthetic:!!Q.synthetic}});
+  F.maturity = (d, v) => (d==='month' && maturityOf(v)==='incomplete') || (d==='year' && M.months.some(mo => mo.startsWith(v) && inWin(mo) && maturityOf(mo)==='incomplete')) ? 'incomplete' : null;
+  // 'Period complete' for a figure over several months (no Month on rows): partial when any service month in its scope
+  // is still filling (the page warns about the same months), no when every one is; mature-only keeps only complete months.
+  // Member months alone don't lag, so a member-month-only question keeps the cell's own answer.
+  F.periodOf = (c, own) => {
+    if (Q.synthetic || Q.dims.includes('month') || !Q.facts.some(f => f!=='member_month')) return own;
+    if (state.filters.includes('f_mature')) return 'yes';
+    const y = Q.dims.includes('year') ? String(c.kv.year) : null, ms = M.months.filter(mo => inWin(mo) && (!y || mo.startsWith(y)));
+    const n = ms.filter(mo => maturityOf(mo)==='incomplete').length;
+    return !n ? own : n === ms.length ? 'no' : 'partial';
+  };
+  if (!Q.synthetic){
+    const fact0 = m => MEAS[m] && MEAS[m].fact;
+    F.rowsOf = (m, v) => { const fact = fact0(m); if (!fact) return []; let rows = filteredFactRows(fact); const d = Q.dims[0];
+      if (v != null && d && DIM[d][fact]) rows = rows.filter(r => DIM[d][fact][1](r) === v); return rows.map(r => MEAS[m].f(r)); };
+    F.rowGrain = ROW_GRAIN[fact0(meas[0])] || 'row';
+  }
+  return F;
+}
+const CUTS = () => Object.keys(M.cutoffs).sort((a, b) => M.cutoffs[a].as_of_utc.localeCompare(M.cutoffs[b].as_of_utc));
+function cutColor(c){ const cs = CUTS(), t = cs.length > 1 ? cs.indexOf(c) / (cs.length - 1) : 1; const a = [190,184,240], b = [43,31,143]; return `rgb(${a.map((x, i) => Math.round(x + (b[i]-x)*t)).join(',')})`; }
+function cutLabel(c){ return `known at ${c.replace('CUT-','')} (${(M.cutoffs[c].as_of_utc||'').slice(0,10)})`; }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function shortLab(d, v){ if (d==='payer') return SRC_NAME[v] ? SRC_NAME[v].split(' ')[0] : v; return /^\d{4}-\d{2}$/.test(String(v)) ? MON[+String(v).slice(5)-1] + ' ’' + String(v).slice(2,4) : d==='__cut' ? String(v).replace('CUT-','') : lab(d, v); }
+// What we believed about each service month at every knowledge cutoff: the same question, asked of each clock.
+function beliefFrame(){
+  const cuts = CUTS(), save = state.cutoff, cells = []; let F0 = null;
+  try {
+    for (const c of cuts){ state.cutoff = c; const Q = runQuery(), F = frameOf(Q); F0 = F0 || F;
+      F.cells.forEach(x => cells.push(Object.assign({}, x, {k: c + '§' + x.k, kv: Object.assign({}, x.kv, {__cut:c}), inc: !!(x.kv.month && maturityOf(x.kv.month)==='incomplete')}))); }
+  } finally { state.cutoff = save; }
+  const fields = Object.assign({}, F0.fields, {__cut:{name:'Known at', kind:'dim', time:'knowledge', order:cuts, seriesStyle: v => v===cuts[cuts.length-1] ? {width:3.2} : {width:1.8}}});
+  const F = DViz.frame({fields, dims:[...F0.dims, '__cut'], meas:F0.meas, cells, meta:{belief:true}});
+  F.maturity = null; return F;
+}
+// The kernel cross-check for "belief over time": claim versions known per service month at each cutoff, from this page's
+// facts, against the counts the kernel's own believed() gave the pipeline build (embedded at build time).
+const KNOWN = (() => { try { return JSON.parse(document.getElementById('known').textContent); } catch (e) { return null; } })();
+function beliefWitness(){
+  if (!KNOWN) return {ok:null, text:'kernel counts not embedded in this build'};
+  const bad = [];
+  for (const c of CUTS()){ const per = {}; [...M.facts.claim_event[c], ...M.facts.claim_held[c]].forEach(r => per[r.svc_month] = (per[r.svc_month]||0) + (r.versions||1));
+    const k = KNOWN[c] || {}; new Set([...Object.keys(per), ...Object.keys(k)]).forEach(mo => { if ((per[mo]||0) !== (k[mo]||0)) bad.push(`${c} ${mo}`); }); }
+  const tot = CUTS().map(c => Object.values(KNOWN[c]||{}).reduce((a, b) => a + b, 0));
+  return bad.length ? {ok:false, text:`differs from the kernel's believed() at ${bad.length} cutoff-months (${bad.slice(0,3).join(', ')})`} : {ok:true, text:`claim versions known per service month match the kernel's believed() at all ${tot.length} cutoffs (${tot.join(' · ')})`};
 }
 function vizData(Q){
-  const m = Q.meas.filter(x => !['deprecated','not_built'].includes(FB[x].status));
-  const add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast) || m[0];
-  let dims = Q.dims.slice(), rows = Q.rows.map(r => ({kv:r.kv.slice(), v: val(Q, add, r.k) || 0}));
+  // data for the four views drawn outside DViz. States are kept: a cell with no eligible result is left out of the shape
+  // and counted in the caption, never drawn as zero; held cells are counted; a child with two parents is held, not drawn.
+  const m = usableMeas(Q), add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast) || m[0];
+  let dims = Q.dims.slice(), none = 0, partial = 0, twoParents = [];
+  let rows = Q.rows.map(r => { const v = val(Q, add, r.k); if (v == null) none++; else if (factsOf(add).includes('claim_event') && Q.heldBy[r.k]) partial++; return {kv:r.kv.map(x => x ?? '(not on this fact)'), v, k:r.k}; }).filter(r => r.v != null);
   const p = dims.length===1 && parentOf(dims[0]);
-  if (p){ // climb the declared hierarchy for a one-dimension tree
+  if (p){ // climb the declared hierarchy for a one-dimension tree; a child seen under two parents is held (as the kernel's Q2 does)
     const map = {}; const fact = factsOf(add)[0];
-    factRows(fact).forEach(r => { if (DIM[p][fact] && DIM[dims[0]][fact]) map[DIM[dims[0]][fact][1](r)] = DIM[p][fact][1](r); });
-    rows = rows.map(r => ({kv:[map[r.kv[0]] ?? '(none)', r.kv[0]], v:r.v})); dims = [p, dims[0]];
+    filteredFactRows(fact).forEach(r => { if (DIM[p][fact] && DIM[dims[0]][fact]){ const c = DIM[dims[0]][fact][1](r); (map[c] = map[c] || new Set()).add(DIM[p][fact][1](r)); } });
+    twoParents = Object.entries(map).filter(([, s]) => s.size > 1).map(([c]) => c);
+    rows = rows.filter(r => !twoParents.includes(r.kv[0])).map(r => ({kv:[map[r.kv[0]] ? [...map[r.kv[0]]][0] : '(none)', r.kv[0]], v:r.v, k:r.k})); dims = [p, dims[0]];
   }
-  rows = rows.filter(r => r.kv.every(v => v!=null));
-  return {dims, rows, meas:add, ratio: !!MEAS[add]?.ratio};
+  return {dims, rows, meas:add, ratio: !!MEAS[add]?.ratio, none, partial, twoParents};
 }
 let lab = (d, v) => d==='payer' ? (SRC_NAME[v]||v) : String(v);
 let colorFor = (d, v, i) => d==='payer' ? SRC_COL[v] : CAT[i % CAT.length];
-function renderViz(Q){
+// Tableau native: a ratio across two facts (PMPM: claims over member months) isn't in the plain Tableau export, which
+// writes one data source per fact; it needs the T1c module (modules/bi-blend), which puts both facts in one source.
+function tableauCrossFact(Q){ return (Q.meas || []).find(m => MEAS[m] && MEAS[m].ratio && (MEAS[m].allDen || new Set(MEAS[m].ratio.flatMap(factsOf)).size > 1)) || null; }
+const T1C_WHY = m => `${FB[m].caption || FB[m].name} reads two facts (claims and member months). In Tableau that needs both in one data source, which the T1c module (modules/bi-blend) builds; the plain Tableau export leaves it out, so Tableau native can't draw it`;
+function isHierPath(dims){ return dims.length >= 2 && dims.every((d, i) => i===0 || parentOf(d)===dims[i-1]); }
+function vizOptions(Q){
+  // [id, label, ok, why, group]: legacy views checked here, DViz views by the engine's own rules
+  const m = usableMeas(Q), nd = Q.dims.length, add = m.find(x => !MEAS[x].ratio && !MEAS[x].ast);
+  const restricted = [...Q.dims, ...Q.meas].find(id => FB[id] && FB[id].sensitivity==='restricted');
+  const neg = add && Q.rows.some(r => (val(Q, add, r.k) ?? 0) < 0);
+  const autoTree = nd===1 && parentOf(Q.dims[0]);
+  const F = frameOf(Q), out = [['table', 'Table', true, '', 'Tables']], tool = toolOf(state.vz);
+  const dvo = Object.fromEntries(DViz.options(F, {}, {target: tool}).map(o => [o.id, o]));
+  for (const id of VIZ_ORDER.slice(1)){
+    let ok = false, why = '';
+    if (restricted && !(RELEASE[restricted] && ['crosstab','map'].includes(id))) why = `${FB[restricted].name} is restricted; charts would expose it. ${RELEASE[restricted] ? 'The Table, the Crosstab and the Map read it with small cells suppressed and totals that hold one withheld' : 'The table masks it'}`;
+    else if (VIZ_DV[id]){ const o = dvo[VIZ_DV[id]]; ok = o.ok; why = o.why; if (ok && id==='scatter' && Q.synthetic){} }
+    else if (id==='belief'){ ok = !!m.length && Q.dims.includes('month') && nd <= 2 && !Q.synthetic; why = !m.length ? 'needs a measure' : Q.synthetic ? 'needs live numbers at every cutoff' : !Q.dims.includes('month') ? 'needs Month on rows: it shows each service month as we knew it at every cutoff' : 'needs Month and at most one other dimension'; }
+    else if (id==='pie'){ ok = nd===1 && !!add && !neg; why = nd!==1 ? 'needs exactly one dimension' : !add ? 'needs an additive measure (ratios do not make slices)' : 'has negative values, and a slice can\'t be negative; bars draw them below the axis'; }
+    else if (id==='tree'){ ok = !!add && !neg && (autoTree || isHierPath(Q.dims)); why = !add ? 'needs an additive measure' : neg ? 'has negative values, which a block can\'t size' : 'needs dimensions along a declared hierarchy (each one the parent of the next), or one dimension that has a parent'; }
+    else if (id==='sankey'){ ok = (nd>=2 || autoTree) && !!add && !neg; why = !add ? 'ratios do not flow; add an additive measure' : neg ? 'has negative values, and a flow can\'t be negative' : 'needs two or more dimensions to flow between'; }
+    else if (id==='graph'){ ok = nd===2 && !!add && !neg; why = neg ? 'has negative values, which can\'t weight an edge' : 'needs exactly two dimensions (two kinds of node) and an additive measure'; }
+    if (ok && !VIZ_DV[id] && !DViz.allowed('view', id, tool)){ ok = false; why = DViz.notNative('view', id, tool, VIZ_META[id][0]); }
+    if (ok && tool==='tableau' && tableauCrossFact(Q)){ ok = false; why = T1C_WHY(tableauCrossFact(Q)); }
+    out.push([id, VIZ_META[id][0], ok, why, VIZ_META[id][1]]);
+  }
+  return out;
+}
+// The chart's spec, from the canvas and the analytics strip. Saved with every tile.
+const toolOf = vz => (vz && vz.tool) || 'advanced';
+const TOOLS = [['advanced','Advanced','every view and feature; the ones the tools lack are drawn by DERPYBase'], ['tableau','Tableau native','only what Tableau draws itself'], ['powerbi','Power BI native','only what Power BI draws itself']];
+const CALC_VIEWS = v => !['kpi','box','hist','belief','crosstab','map'].includes(v);
+const REF_VIEWS = v => ['bars','line','area','combo','waterfall'].includes(v);
+const TOPN_VIEWS = (Q, v) => ['bars','treemap','heat','scatter','line'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+const SORT_VIEWS = (Q, v) => ['bars','treemap'].includes(v) && !Q.dims.some(d => TIME_DIMS.includes(d) || d==='paid_month');
+function vizSpec(Q, viz, vz){
+  vz = vz || {};
+  const tool = toolOf(vz);
+  const S = {mark: VIZ_DV[viz] || (viz==='belief' ? 'line' : viz), view: VIZ_DV[viz] || viz, calc: vz.calc && CALC_VIEWS(viz) && DViz.allowed('calc', vz.calc, tool) ? {op:vz.calc} : null, topN: TOPN_VIEWS(Q, viz) ? +vz.topN || 0 : 0, sort: SORT_VIEWS(Q, viz) ? vz.sort || '' : '', scale: vz.scale || 'shared', ref: []};
+  if (REF_VIEWS(viz)) (vz.ref || []).filter(t => DViz.allowed('feature', 'ref_' + t, tool)).forEach(t => { if (t==='target'){ const n = parseFloat(vz.target); if (isFinite(n)){ const m = usableMeas(Q)[0], f = m && MEAS[m] && MEAS[m].fmt; S.ref.push({type:'target', value: f==='usd' || f==='usd2' ? n*100 : n}); } } else S.ref.push({type:t}); });
+  const dims = Q.dims.slice(), x = dims.find(d => TIME_DIMS.includes(d)) || dims[0], other = dims.filter(d => d !== x);
+  if (viz==='belief'){ S.x = 'month'; S.color = '__cut'; S.facet = dims.find(d => d!=='month') || null; return S; }
+  if (viz==='crosstab'){ S.heat = !!vz.heat; S.xtSort = vz.xtSort || null; if (vz.xtCols==='-') S.cols = []; else if (dims.includes(vz.xtCols)) S.cols = [vz.xtCols]; return S; }
+  if (['bars','line','area','combo'].includes(viz) && dims.length){
+    const lay = vz.layout || 'color';
+    if (lay==='nest' && viz==='bars' && other.length){ S.x = [other[0], x]; S.color = other[1] || null; S.axisTitle = true; }
+    else if (lay==='facet' && other.length){ S.x = x; S.facet = other[0]; S.color = other[1] || null; }
+    else { S.x = x; S.color = other[0] || null; S.facet = other[1] || null; }
+  }
+  return S;
+}
+function dvCtx(extra){
+  return Object.assign({color: (d, v, i) => d==null ? CAT[i % CAT.length] : d==='__cut' ? cutColor(v) : colorFor(d, v, i), lab: (d, v) => d==='__cut' ? cutLabel(v) : lab(d, v), short: shortLab, endLab: (d, v) => d==='__cut' ? 'known at ' + String(v).replace('CUT-','') : lab(d, v),
+    cf: (c, d) => extra && extra.tile && d && KEY_ATTRS[d] && !NO_CF.includes(d) && c.kv && c.kv[d]!=null ? [d, c.kv[d]] : null, smallCell: 0}, extra || {});
+}
+// Draw any view of a query: one function for the canvas, tiles, thumbnails and exports.
+function drawViz(Q, viz, vz, o = {}){
+  if (VIZ_DV[viz] || viz==='belief'){
+    const F = viz==='belief' ? beliefFrame() : frameOf(Q);
+    const S = vizSpec(Q, viz, vz);
+    const Q2 = o.Q2, ghost = Q2 && viz!=='belief' && !o.mini ? frameOf(Q2) : null;
+    const res = DViz.render(F, S, dvCtx({target: toolOf(vz), tile:o.tile, labels:o.labels, mini:o.mini, width:o.width, height:o.height, anim:o.anim, replay:o.replay, ghost, ghostName: ghost ? `at ${state.compare.replace('CUT-','')}` : '', seriesDelay: viz==='belief' && o.replay ? 900 : 0, smallCell: viz==='heat' && Q.dims.includes('member_key') ? 11 : 0}));
+    res.spec = S; res.viz = viz;
+    return res;
+  }
+  const D = vizData(Q), fn = {pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:o.cy ? vizGraphCy : vizGraph}[viz];
+  if (!fn) return {refused:`Unknown view "${viz}".`, marks:[]};
+  const notes = [D.none ? `${D.none} cell(s) with no eligible result are left out of the shape, not drawn as zero` : '', D.partial ? `${D.partial} cell(s) are partial: held chains are not in them (⏸)` : '', D.twoParents.length ? `held, not drawn: ${D.twoParents.slice(0,4).join(', ')}${D.twoParents.length>4?'…':''} sit under two parents in the data (the kernel's Q2 holds them too)` : ''].filter(Boolean);
+  return {html: fn(D) + (o.mini ? '' : `<div class="small" style="margin-top:6px">${esc(FB[D.meas].name)}${Q.synthetic?' · SYNTHETIC':''} · ${D.dims.map(d=>FB[d].name).join(' › ')}${D.dims.length>Q.dims.length?' (hierarchy from the metadata rows)':''}${notes.length ? ' · ' + esc(notes.join('; ')) : ''}</div>`), marks:[], legacy:true, D, viz};
+}
+// thumbnails for the view picker: the real data, drawn small, so the choice is made by looking
+const GLYPH = {
+  table:'<svg viewBox="0 0 64 40"><rect x="6" y="6" width="52" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 15h52M6 24h52M24 6v28" stroke="currentColor" stroke-width="1.2"/></svg>',
+  crosstab:'<svg viewBox="0 0 64 40"><rect x="6" y="5" width="52" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 12h52M20 5v30" stroke="currentColor" stroke-width="1.2"/><rect x="20" y="28" width="38" height="7" fill="currentColor" opacity=".25"/><rect x="48" y="12" width="10" height="23" fill="currentColor" opacity=".25"/></svg>',
+  map:'<svg viewBox="0 0 64 40"><path d="M8 9l18-3 22 4 8 9-6 14-22 2-16-6z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/><g fill="currentColor"><path d="M24 14l4 2.3v4.6L24 23l-4-2.1v-4.6z" opacity=".85"/><path d="M33 19l4 2.3v4.6L33 28l-4-2.1v-4.6z" opacity=".5"/><path d="M42 14l4 2.3v4.6L42 23l-4-2.1v-4.6z" opacity=".3"/></g></svg>',
+  pie:'<svg viewBox="0 0 64 40"><circle cx="32" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="40 48" opacity=".9"/><circle cx="32" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="20 68" stroke-dashoffset="-42" opacity=".45"/></svg>',
+  tree:'<svg viewBox="0 0 64 40"><rect x="6" y="5" width="14" height="30" rx="2" fill="currentColor" opacity=".85"/><rect x="24" y="5" width="14" height="18" rx="2" fill="currentColor" opacity=".6"/><rect x="24" y="25" width="14" height="10" rx="2" fill="currentColor" opacity=".6"/><rect x="42" y="5" width="14" height="9" rx="2" fill="currentColor" opacity=".4"/><rect x="42" y="16" width="14" height="7" rx="2" fill="currentColor" opacity=".4"/><rect x="42" y="25" width="14" height="10" rx="2" fill="currentColor" opacity=".4"/></svg>',
+  sankey:'<svg viewBox="0 0 64 40"><path d="M10 10C32 10 32 26 54 26" stroke="currentColor" stroke-width="7" fill="none" opacity=".4"/><path d="M10 28C32 28 32 12 54 12" stroke="currentColor" stroke-width="4" fill="none" opacity=".4"/><rect x="6" y="5" width="4" height="28" fill="currentColor"/><rect x="54" y="8" width="4" height="24" fill="currentColor"/></svg>',
+  graph:'<svg viewBox="0 0 64 40"><path d="M18 20L40 9M18 20L44 30M40 9L50 22M44 30L50 22" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle cx="18" cy="20" r="6" fill="currentColor"/><circle cx="40" cy="9" r="4" fill="currentColor" opacity=".7"/><circle cx="44" cy="30" r="5" fill="currentColor" opacity=".7"/><circle cx="50" cy="22" r="3" fill="currentColor" opacity=".7"/></svg>',
+};
+function vizThumb(Q, id, ok){
+  if (!ok || !(VIZ_DV[id] || id==='belief') || id==='kpi') return GLYPH[id] || (id==='kpi' ? '<svg viewBox="0 0 64 40"><text x="8" y="24" font-size="16" font-weight="700" fill="currentColor">12.4k</text><path d="M8 32l10-3 10 2 10-5 10 1 8-4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>' : thumbFallback(id));
+  try { const r = drawViz(Q, id, Object.assign({}, state.vz, {calc:'', topN:id==='bars'||id==='treemap' ? 8 : 0, ref:[]}), {mini:true, width:64, height:40}); return r.refused ? thumbFallback(id) : r.html; } catch (e) { return thumbFallback(id); }
+}
+function thumbFallback(id){ return `<svg viewBox="0 0 64 40"><text x="32" y="25" font-size="10" text-anchor="middle" fill="currentColor">${esc((VIZ_META[id]||[id])[0])}</text></svg>`; }
+function renderViz(Q, Q2){
   const opts = vizOptions(Q);
   if (!opts.find(o => o[0]===state.viz && o[2])) state.viz = 'table';
-  $('#vizbar').innerHTML = opts.map(([k,l,ok,why]) => `<button data-viz="${k}" class="${state.viz===k?'on':''}" ${ok?'':'disabled'} title="${esc(ok?'':why)}">${l}</button>`).join('') +
-    `<span class="why">${state.viz==='table'?'Same query, any shape: the engine already knows grain, additivity and hierarchy.':''}</span>`;
+  const F = frameOf(Q), sug = DViz.suggest(F, {});
+  const sugId = Object.keys(VIZ_DV).find(k => VIZ_DV[k]===sug);
+  const groups = []; opts.forEach(o => { const g = groups.find(x => x.g===o[4]); if (g) g.o.push(o); else groups.push({g:o[4], o:[o]}); });
+  const ptool = toolOf(state.vz), natTag = k => { const id = VIZ_DV[k] || k; return ['tableau','powerbi'].map(t => { const n = DViz.native('view', id, t); return `<i class="vn vn-${n.level}" title="${esc(DViz.TOOLS[t] + ': ' + n.level + ' (' + n.note + ')')}">${t==='tableau' ? 'T' : 'PBI'}</i>`; }).join(''); };
+  $('#vizbar').innerHTML = `<div class="vtool" role="radiogroup" aria-label="Target">${TOOLS.map(([k, l, d]) => `<button role="radio" aria-checked="${ptool===k}" class="vtb${ptool===k?' on':''}" data-vztool="${k}" title="${esc(d)}">${esc(l)}</button>`).join('')}<span class="vtoolwhy">${ptool==='advanced' ? 'Every view. <i class="vn vn-native">T</i><i class="vn vn-native">PBI</i> built in, <i class="vn vn-extension">T</i> extension, <i class="vn vn-drawn">T</i> drawn by DERPYBase.' : `Only what ${esc(DViz.TOOLS[ptool])} draws itself. Result states are still shown.`}</span><span style="flex:1"></span>${state.viz!=='table' ? `<button class="vtb" data-vzgallery aria-pressed="${!!state.vzGallery}" title="Show or hide the picture on each view card">${state.vzGallery ? 'Hide pictures' : 'Show pictures'}</button>` : ''}</div><div class="vpick${state.viz!=='table' && !state.vzGallery ? ' compact' : ''}" role="radiogroup" aria-label="Views of this question">${groups.map(G => `<div class="vgroup"><span class="vg">${esc(G.g)}</span><div class="vrow">${G.o.map(([k,l,ok,why,g]) => {
+    return `<button data-viz="${k}" role="radio" aria-checked="${state.viz===k}" class="vcard${state.viz===k?' on':''}${k===sugId && ok ? ' sug' : ''}" ${ok?'':'aria-disabled="true"'} title="${esc(ok ? l + (k===sugId ? ' (suggested from what the fields mean)' : '') : l + ': ' + why)}"><span class="th">${vizThumb(Q, k, ok)}</span><span class="vl">${esc(l)}</span><span class="vns">${k==='table' ? '' : natTag(k)}</span>${k===sugId && ok ? '<span class="sb">suggested</span>' : ''}</button>`; }).join('')}</div></div>`).join('')}</div>` +
+    `<div class="why">${state.viz==='table' ? 'Same query, any shape. Thumbnails are this question\'s real numbers; greyed views say why they would mislead.' : ''}${!opts.find(o => o[0]===state.viz)[2] ? '' : ''}</div>`;
   $('#vizbox').classList.toggle('on', state.viz!=='table');
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
-  if (state.viz==='table') return;
-  const D = vizData(Q);
-  const fn = {bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph}[state.viz];
-  $('#vizbox').innerHTML = fn(D) + `<div class="small" style="margin-top:6px">${esc(FB[D.meas].name)}${Q.synthetic?' · SYNTHETIC':''} · ${D.dims.map(d=>FB[d].name).join(' › ')}${D.dims.length>Q.dims.length?' (hierarchy from the metadata rows)':''}</div>`;
+  if (state.viz==='table'){ $('#vizbox').innerHTML = ''; return; }
+  const boxW = Math.max(560, Math.min(1400, ($('#vizbox').clientWidth || $('#reswrap').clientWidth || 900) - 28));
+  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: Math.round(Math.min(420, Math.max(300, boxW * .4))), labels: !!vz.labels});
+  state.vzReplay = false;
+  window.__lastViz = res;
+  const dvView = !!VIZ_DV[state.viz] || state.viz==='belief';
+  const multi = Q.dims.length >= 2 && ['bars','line','area','combo'].includes(state.viz);
+  const dimsLay = [['color','Colour'], ...(state.viz==='bars' ? [['nest','Nested axis']] : []), ['facet','Panels']];
+  const tool = toolOf(vz), okF = id => DViz.allowed('feature', id, tool);
+  const sel = (k, list, cur) => `<select data-vz="${k}">${list.map(([v, l]) => `<option value="${v}"${String(cur||'')===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const refChip = (t, l) => `<button class="vchip${(vz.ref||[]).includes(t)?' on':''}" data-vzref="${t}" aria-pressed="${(vz.ref||[]).includes(t)}">${l}</button>`;
+  const cuts = CUTS(), prevCut = cuts[cuts.indexOf(state.cutoff) - 1];
+  const ctl = dvView && CALC_VIEWS(state.viz) ? `
+    <label>Calculation ${sel('calc', [['','None'], ['pct_total','% of total'], ['running','Running total'], ['pop','Change vs previous'], ['pop_pct','% change vs previous'], ['sply','Change vs same period last year'], ['ytd','Year to date'], ['rolling3','Rolling 3 months'], ['rolling12','Rolling 12 months'], ['rank','Rank']].filter(([v]) => !v || DViz.allowed('calc', v, tool)), vz.calc)}</label>
+    ${REF_VIEWS(state.viz) ? `<span class="vgrp">Reference ${refChip('avg','Average')}${refChip('median','Median')}${okF('ref_iqr') ? refChip('iqr','Middle half') : ''}${refChip('target','Target')}${(vz.ref||[]).includes('target') ? `<input data-vz="target" type="number" step="any" value="${esc(vz.target||'')}" placeholder="value" aria-label="Target value">` : ''}${(prevCut || state.compare) && okF('ghost') ? `<button class="vchip${state.compare?' on':''}" data-vzprior="${prevCut||''}" aria-pressed="${!!state.compare}" title="The same chart at an earlier knowledge cutoff, drawn as a ghost">Prior cutoff${state.compare ? ': ' + esc(state.compare.replace('CUT-','')) : ''}</button>` : ''}</span>` : ''}
+    ${multi ? `<label>Second dimension ${sel('layout', dimsLay, vz.layout || 'color')}</label>` : ''}
+    ${multi && (vz.layout==='facet' || Q.dims.length>=3) ? `<label>Scale ${sel('scale', [['shared','Shared'], ['independent','Each panel']], vz.scale)}</label>` : ''}
+    ${TOPN_VIEWS(Q, state.viz) ? `<label>Show ${sel('topN', [['0','All'], ...[...new Set([5, 10, 20, +vz.topN || 0])].filter(Boolean).sort((a, b) => a - b).map(n => [String(n), 'Top ' + n])], vz.topN||0)}</label>` : ''}
+    ${['bars','line','combo'].includes(state.viz) ? `<button class="vchip${vz.labels?' on':''}" data-vzlabels aria-pressed="${!!vz.labels}" title="Write the values on the marks">Data labels</button>` : ''}
+    ${SORT_VIEWS(Q, state.viz) ? `<label>Sort ${sel('sort', [['','Natural'], ['desc','Largest first'], ['asc','Smallest first']], vz.sort)}</label>` : ''}` : state.viz==='crosstab' ? `
+    ${Q.dims.length ? `<label>Across ${sel('xtCols', [['','Automatic'], ...Q.dims.map(d => [d, FB[d].caption || FB[d].name]), ['-','Nothing (all on rows)']], vz.xtCols)}</label>` : ''}
+    <label>Shading ${sel('heat', [['','None'], ['1','Heat, per measure']], vz.heat)}</label><span class="small">Click a column header to sort.</span>` : '';
+  const expItems = [...(dvView ? [['csv','CSV','every cell with its state, held count, numerator and denominator'], ...(state.viz==='crosstab' ? [] : [['svg','SVG','the picture, with the receipt as a footer'], ['png','PNG','the picture at 2.5×, with the receipt']])] : []), ...(['graph','sankey','tree'].includes(state.viz) ? [['gexf','GEXF','opens in Gephi'], ['graphml','GraphML','opens in Cytoscape desktop or yEd']] : [])];
+  const exp = expItems.length ? `<details class="vexp"><summary class="vchip" aria-label="Download this chart">Download ▾</summary><div class="vmenu" role="menu">${expItems.map(([k, l, d]) => `<button role="menuitem" data-vzexp="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div></details>` : '';
+  const bw = state.viz==='belief' ? beliefWitness() : null;
+  $('#vizbox').innerHTML = `<div class="vctl">${ctl}<span style="flex:1"></span><span class="vright">${dvView && okF('replay') ? `<button class="vchip" data-vzreplay title="Draw it again from an empty picture, in recorded time">▶ Build it in front of me</button>` : ''}${dvView && state.viz!=='crosstab' ? `<button class="vchip${state.vzTable?' on':''}" data-vztable aria-pressed="${!!state.vzTable}">Data table</button>` : ''}${exp}</span></div>` +
+    (res.refused ? `<div class="vrefuse" role="note"><div class="ghostchart" aria-hidden="true">${GLYPH.table}</div><div><b>Refused, with a reason</b><p>${esc(res.refused)}</p>${vz.calc ? '<button class="chipbtn" data-vzcalcoff>Remove the calculation</button>' : ''}</div></div>` :
+      `<div class="vchart">${res.html}</div>${state.viz==='belief' ? `<div class="vbelief">Each line is the same service months as the store knew them at one cutoff; the darkest is what we know now. Months still filling at a cutoff are dashed. <span class="kw ${bw.ok ? 'ok' : bw.ok===false ? 'bad' : ''}">${bw.ok ? '✓' : bw.ok===false ? '✗' : '·'} Kernel check: ${esc(bw.text)}</span> Definitions are read as current at every cutoff (until K6).</div>` : ''}${dvView && state.vzTable ? `<div class="vtable">${res.table}</div>` : ''}<div class="small vfoot">${Q.synthetic ? '<b>SYNTHETIC</b> · ' : ''}<span class="vinfo" tabindex="0" aria-label="About this chart: checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.">ⓘ<span class="vtip">Checked by Studio's browser planner, not yet the kernel's plan() (K1). Arrow keys walk the marks once the chart has focus; Enter opens the rows behind one.</span></span></div>`);
+  if (!res.refused && dvView) DViz.wire($('#vizbox .vchart'), res, {onDrill: vizDrill, lab: v => v, onSort: s => { state.vz.xtSort = s; }});
   $$('#vizbox .s3d').forEach(s3dLayout);
+  if (state.viz==='graph') cyMount($('#vizbox .cyhost'));
+}
+function vizDrill(k, m){
+  if (k && k.includes('§')){ const [c, kk] = k.split('§'), sv = state.cutoff; state.cutoff = c; try { window.__lastQ = runQuery(); drill(kk, m); } finally { state.cutoff = sv; window.__lastQ = runQuery(); } }
+  else drill(k, m);
+  openDrawer(true);
 }
 function uniq(a){ return [...new Set(a)]; }
-function vizBars(D){
-  if (D.dims.length===2 && D.dims[1]==='month') D = {...D, dims:[D.dims[1], D.dims[0]], rows:D.rows.map(r => ({kv:[r.kv[1], r.kv[0]], v:r.v}))};
-  const W = 800, H = 300, L = 60, B = 40;
-  const xs = uniq(D.rows.map(r => r.kv[0])).sort(), ss = D.dims.length>1 ? uniq(D.rows.map(r => r.kv[1])).sort() : [null];
-  const tot = {}; D.rows.forEach(r => tot[r.kv[0]] = (tot[r.kv[0]]||0) + (D.ratio ? 0 : r.v));
-  const stacked = !D.ratio;
-  const max = stacked ? Math.max(...Object.values(tot), 1) : Math.max(...D.rows.map(r=>r.v), 1);
-  const bw = (W-L-10)/xs.length, f = v => MEAS[D.meas].fmt;
-  let g = `<svg viewBox="0 0 ${W} ${H}">`;
-  [0,.25,.5,.75,1].forEach(t => { const y = H-B-(H-B-10)*t; g += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+4}" font-size="10" text-anchor="end" fill="#888">${fmt(D.meas, max*t)}</text>`; });
-  xs.forEach((x, i) => {
-    let y0 = H-B;
-    ss.forEach((sv, j) => {
-      const r = D.rows.find(r => r.kv[0]===x && (sv==null || r.kv[1]===sv)); if (!r) return;
-      const h = (H-B-10) * r.v / max;
-      const xx = stacked ? L + i*bw + 2 : L + i*bw + 2 + j*(bw-4)/ss.length, ww = stacked ? bw-4 : (bw-4)/ss.length;
-      const yy = stacked ? y0 - h : H-B-h;
-      const inc = D.dims[0]==='month' && maturityOf(x)==='incomplete';
-      g += `<rect x="${xx}" y="${yy}" width="${Math.max(1,ww)}" height="${h}" fill="${sv==null?'#4b3fd1':colorFor(D.dims[1], sv, j)}" opacity="${inc?.35:.92}"><title>${esc(lab(D.dims[0],x))}${sv!=null?' · '+esc(lab(D.dims[1],sv)):''}: ${fmt(D.meas, r.v)}${inc?' (incomplete month)':''}</title></rect>`;
-      if (stacked) y0 -= h;
-    });
-    if (xs.length <= 24 || i % Math.ceil(xs.length/18) === 0) g += `<text x="${L+i*bw+bw/2}" y="${H-B+14}" font-size="10" text-anchor="middle" fill="#666">${esc(lab(D.dims[0],x).slice(0,10))}</text>`;
-  });
-  g += '</svg>';
-  if (ss[0]!=null) g += `<div class="vlegend">${ss.slice(0,14).map((sv,j)=>`<span><span class="sw" style="background:${colorFor(D.dims[1],sv,j)}"></span>${esc(lab(D.dims[1],sv))}</span>`).join('')}${!stacked?'<span>Ratios are grouped side by side; they never stack.</span>':''}</div>`;
-  return g;
+function chartTitle(){ const v = state.vals.map(x => FB[x] ? (FB[x].caption || FB[x].name) : x).join(', '), d = state.rows.map(x => FB[x] ? (FB[x].caption || FB[x].name) : x).join(' and '); return (VIZ_META[state.viz]||[state.viz])[0] + ': ' + (d ? `${v} by ${d}` : v); }
+function receiptLines(){
+  const P = window.__lastPlan || {served_by:{}}, Q = window.__lastQ || {held:[]};
+  return [chartTitle(), `Served by ${P.served_by.surface || ''} · ${P.served_by.tier || ''} · as of ${state.cutoff} · data rev ${DATA_REV} · definition rev ${DEF_REV}${state.keyset.length ? ' · key set ' + ksText() : ''}`,
+    ...(Q.denNote ? [Q.denNote] : []), `${heldLine(Q, Q.held.length)} Checked by Studio's browser planner; not yet compared with the reference build. DERPYBase Studio; invented data.`];
+}
+function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+function graphOfView(){
+  const Q = window.__lastQ, D = vizData(Q), nodes = new Map(), edges = new Map();
+  D.dims.forEach((d, i) => D.rows.forEach(r => { const id = d + '=' + r.kv[i]; const n = nodes.get(id) || {id, label: lab(d, r.kv[i]), kind: FB[d].name, weight:0, held:0, color: colorFor(d, r.kv[i], 0)}; n.weight += r.v; n.held += (factsOf(D.meas).includes('claim_event') ? (Q.heldBy[r.k]||0) : 0); nodes.set(id, n); }));
+  D.rows.forEach(r => { for (let i = 1; i < D.dims.length; i++){ const s = D.dims[i-1] + '=' + r.kv[i-1], t = D.dims[i] + '=' + r.kv[i], k = s + '→' + t; const e = edges.get(k) || {source:s, target:t, weight:0, held:0}; e.weight += r.v; e.held += factsOf(D.meas).includes('claim_event') ? (Q.heldBy[r.k]||0) : 0; edges.set(k, e); } });
+  [...nodes.values()].forEach(n => { n.state = n.held ? 'partial' : 'ok'; n.weight = Math.round(n.weight); }); [...edges.values()].forEach(e => { e.state = e.held ? 'partial' : 'ok'; e.weight = Math.round(e.weight); });
+  return {nodes:[...nodes.values()], edges:[...edges.values()], directed: true};
+}
+function vizExport(kind){
+  const res = window.__lastViz, name = 'derpybase-' + slug(chartTitle()) + '-' + state.cutoff.toLowerCase();
+  if (kind==='csv') return download(name + '.csv', DViz.csv(res.frame, res.resolved, {receipt: receiptLines().join(' | ')}), 'text/csv');
+  if (kind==='gexf' || kind==='graphml'){ const g = graphOfView(); return download(name + '.' + kind, kind==='gexf' ? DViz.gexf(g, {date: new Date().toISOString().slice(0,10), description: receiptLines().join(' | ')}) : DViz.graphml(g), 'application/xml'); }
+  const svgEl = $('#vizbox .vchart svg.dv-svg'); if (!svgEl) return toast('This view has no picture to export');
+  const file = DViz.svgFile(new XMLSerializer().serializeToString(svgEl), receiptLines());
+  if (kind==='svg') return download(name + '.svg', file, 'image/svg+xml');
+  const img = new Image(), vb = svgEl.viewBox.baseVal;
+  img.onload = () => { const c = document.createElement('canvas'), s = 2.5, fh = 16 + 13*3; c.width = vb.width*s; c.height = (vb.height + fh)*s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => download(name + '.png', b), 'image/png'); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(file);
+}
+// Network view: Cytoscape.js (MIT) lays out and draws the same governed nodes and edges; the SVG ring stays for tiles.
+function vizGraphCy(D){
+  if (typeof cytoscape==='undefined') return vizGraph(D);
+  window.__cyD = D;
+  return `<div class="cyhost" role="img" aria-label="Network of ${esc(FB[D.dims[0]].name)} and ${esc(FB[D.dims[1]].name)}, edges weighted by ${esc(FB[D.meas].name)}"></div><div class="vlegend"><span><span class="sw" style="background:#4b3fd1;border-radius:50%"></span>${esc(FB[D.dims[0]].name)}</span><span><span class="sw" style="background:#fff;border:1.5px solid #555"></span>${esc(FB[D.dims[1]].name)}</span><span>Edge width: ${esc(FB[D.meas].name)}. Drag nodes, scroll to zoom, click a node to see its neighbourhood. Laid out by Cytoscape.js (fcose-style force layout, built in).</span></div>`;
+}
+function cyMount(host){
+  const D = window.__cyD; if (!host || !D || typeof cytoscape==='undefined') return;
+  const g = graphOfView(), mx = Math.max(...g.nodes.map(n => n.weight), 1), ex = Math.max(...g.edges.map(e => e.weight), 1);
+  const els = g.nodes.map((n, i) => ({data:{id:n.id, label:n.label, w:n.weight, kind:n.id.startsWith(D.dims[0] + '=') ? 'a' : 'b', col: n.id.startsWith(D.dims[0] + '=') ? colorFor(D.dims[0], n.id.split('=').slice(1).join('='), i) : '#ffffff', held:n.held}}))
+    .concat(g.edges.map((e, i) => ({data:{id:'e'+i, source:e.source, target:e.target, w:e.weight, held:e.held}})));
+  const cy = cytoscape({container: host, elements: els, wheelSensitivity: .25, style: [
+    {selector:'node', style:{'background-color':'data(col)', 'label':'data(label)', 'font-size':12, 'min-zoomed-font-size':6, 'font-family':'Inter, system-ui, sans-serif', color:'#1c1c21', 'text-valign':'bottom', 'text-margin-y':3, width: e => 10 + 34*Math.sqrt(e.data('w')/mx), height: e => 10 + 34*Math.sqrt(e.data('w')/mx), 'border-width':1.5, 'border-color':'#fff', 'text-max-width':90, 'text-wrap':'ellipsis'}},
+    {selector:'node[kind="b"]', style:{shape:'round-rectangle', 'border-color':'#555', 'background-color':'#fff'}},
+    {selector:'node[held > 0]', style:{'border-style':'dashed', 'border-color':'#8a5a00', 'border-width':2}},
+    {selector:'edge', style:{width: e => .6 + 7*e.data('w')/ex, 'line-color':'#9a96c8', opacity:.55, 'curve-style':'bezier'}},
+    {selector:'edge[held > 0]', style:{'line-style':'dashed'}},
+    {selector:'.faded', style:{opacity:.08}}, {selector:'node:selected', style:{'border-color':'#4b3fd1', 'border-width':3}},
+  ], layout:{name:'cose', animate:true, animationDuration:900, nodeDimensionsIncludeLabels:true, nodeRepulsion: () => 60000, idealEdgeLength: () => 90, nodeOverlap: 24, componentSpacing: 60, gravity: .6, numIter: 2500, padding: 22, randomize: false}});
+  cy.on('tap', 'node', ev => { const n = ev.target, hood = n.closedNeighborhood(); cy.elements().addClass('faded'); hood.removeClass('faded'); toast(`${n.data('label')}: ${fmt(D.meas, n.data('w'))}${n.data('held') ? ' · ⏸ ' + n.data('held') + ' held' : ''} · ${n.degree()} links`); });
+  cy.on('tap', ev => { if (ev.target===cy) cy.elements().removeClass('faded'); });
+  window.__cy = cy;
 }
 function vizPie(D){
   const W = 800, H = 300, cx = 160, cy = 150, R = 120, r0 = 70;
@@ -1884,13 +2266,16 @@ function hideTip(){ clearTimeout(TIP.t); setTimeout(() => { if (!TIP.over) $('#t
 // ------------------------------------------------------------ drill: the rows behind any number
 function drill(k, m){
   const Q = window.__lastQ; if (!Q || Q.synthetic){ toast('Synthetic values have no rows behind them'); return; }
+  const rd = restrictedDrill(Q);
+  if (rd){ $('#wiki').innerHTML = `<div class="wiki drill" data-drill-refused><div class="small">The rows behind this number</div><h2>${esc(FB[m] ? FB[m].name : m)}</h2><div class="sub">${Q.dims.map(d => `${esc(FB[d].name)} = <b>${FB[d].sensitivity==='restricted' ? '•••' : '…'}</b>`).join(' · ')}</div><div class="ctx caveat">Refused: ${esc(rd)}. The rows behind any area would name its members; the Crosstab and the Map show it only as aggregates with small cells suppressed.</div></div>`; toast(rd); return; }
   const kv = k==='__tot' ? null : JSON.parse(k);
   const bases = MEAS[m].ratio ? MEAS[m].ratio : (MEAS[m].bases || [m]);
   const facts = [...new Set(bases.map(b => MEAS[b].fact))];
   const match = (fact, r) => !kv || Q.dims.every((d,i) => !DIM[d][fact] || DIM[d][fact][1](r) === kv[i]);
   const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return rows; };
   let h = `<div class="wiki drill"><div class="small">The rows behind this number · answers show their working</div><h2>${esc(FB[m].name)}</h2><div class="sub">${kv ? Q.dims.map((d,i)=>`${esc(FB[d].name)} = <b>${esc(d==='payer'?SRC_NAME[kv[i]]:kv[i])}</b>`).join(' · ') : 'Total'} · ${state.cutoff}</div>`;
-  if (MEAS[m].ratio) h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(MEAS[m].ratio[0], val(Q, MEAS[m].ratio[0], k==='__tot'?null:k) ?? (Q.sums[MEAS[m].ratio[0]]||{}).__tot)} ÷ ${fmt(MEAS[m].ratio[1], val(Q, MEAS[m].ratio[1], k==='__tot'?null:k) ?? (Q.sums[MEAS[m].ratio[1]]||{}).__tot)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`;
+  if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [(Q.sums[ra]||{}).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : (Q.sums[rb]||{}).__tot] : ratioAB(Q, m, k);
+    h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(ra, A ?? 0)} ÷ ${MEAS[m].allDen ? 'all members\' ' : ''}${fmt(rb, B)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`; }
   for (const fact of facts){
     const rows = filt(fact, factRows(fact)).filter(r => match(fact, r));
     if (fact==='claim_event'){
@@ -1913,7 +2298,7 @@ function drill(k, m){
 }
 
 // ------------------------------------------------------------ dashboards: tiles are saved canvas specs, rendered by the same engine
-function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
+function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
 function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
   if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
 function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
@@ -1927,24 +2312,27 @@ function tileBody(spec){
     const Q = runQuery(), P = plan(Q);
     let body = '';
     const opts = vizOptions(Q); const ok = opts.find(o => o[0]===spec.viz && o[2]);
-    if (spec.viz!=='table' && ok){ const D = vizData(Q); body = ({bars:vizBars, pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:vizGraph})[spec.viz](D); }
+    let res = null;
+    if (spec.viz!=='table' && ok){ res = drawViz(Q, spec.viz, spec.vz || {}, {width: 640, height: 260, tile: true}); body = res.refused ? `<div class="vrefuse small">${esc(res.refused)}</div>` : res.html; }
     else {
-      const meas = Q.meas;
-      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>`<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>`<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}`;
+      const meas = Q.meas, rx = d => FB[d] && FB[d].sensitivity==='restricted', S = supOf(Q);
+      body = `<table><tr>${Q.dims.map(d=>`<th>${esc(FB[d].caption||FB[d].name)}</th>`).join('')}${meas.map(m=>`<th>${esc(FB[m].caption||FB[m].name)}</th>`).join('')}</tr>${Q.rows.slice(0,12).map(r=>`<tr>${r.kv.map((v,i)=>rx(Q.dims[i]) ? `<td class="rx" title="Restricted: no cross-filter; small cells are suppressed">${esc(v)}</td>` : `<td${KEY_ATTRS[Q.dims[i]] && !['dx','cost_band','hold'].includes(Q.dims[i]) ? ` data-cfd="${Q.dims[i]}" data-cfv="${esc(v)}" title="Click to cross-filter every tile"` : ''}>${Q.dims[i]==='payer'?`<span class="sw" style="background:${SRC_COL[v]}"></span>${esc(SRC_NAME[v])}`:esc(v)}</td>`).join('')}${meas.map(m=>{ const sc = supCell(Q, r.k); return `<td>${Q.dims.some(d=>DIM[d]&&MEAS[m]&&!dimOK(d,m))?'refused':sc?supHTML(Q, sc):cellHTML(Q, m, r.k, factsOf(m).includes('claim_event') ? Q.heldBy[r.k] : 0)}</td>`; }).join('')}</tr>`).join('')}</table>${Q.rows.length>12?`<div class="small">${Q.rows.length-12} more rows</div>`:''}${S ? `<div class="small" data-sup-note>${esc(S.dims.map(d => FB[d].name).join(', '))} is restricted: areas are named as in the Crosstab and the Map${S.info.primary ? `, ${S.info.primary} cell${S.info.primary === 1 ? '' : 's'} with fewer than ${S.k} members ${S.info.primary === 1 ? 'is' : 'are'} suppressed` : ''}, and no cell can be drilled.</div>` : ''}`;
     }
-    const held = Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
-    return {body, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
+    const held = Q.heldWithheld ? ` · ⏸ held count withheld (${Q.heldWithheld})` : Q.held.length ? ` · ⏸ ${Q.held.length} held, not in totals` : '';
+    return {body, res, meta:`${spec.cutoff}${spec.keyset.length?' · key set':''}${held}`, surface:P.served_by.surface, receipt:receiptHTML(spec, Q, P), tgt:targetsFor(spec, Q)};
   });
 }
 function renderDash(){
   const F = state.dashFocus;
-  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px">A starter dashboard: the four tiles the AI builds for <b>“Cost and care network across both layers”</b>. Hover a field on the left to see which tiles it feeds, press ▶ Replay on a tile to watch it being built, or × to clear it and build your own.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
+  $('#dashfocus').innerHTML = !F && state.dash.some(t => t.seeded) ? `<div class="note" style="margin-bottom:10px"><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These four tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</div>` : F ? `<div class="note" style="display:flex;gap:10px;align-items:center;margin-bottom:10px">Cross-filter: every tile now keeps only members with <b>${esc(KEY_ATTRS[F.attr])} = ${esc(F.attr==='payer'?SRC_NAME[F.value]:F.value)}</b>. It is one more key-set term on the tall side, so tiles at different grains stay consistent. <button class="chipbtn" data-cfclear>Clear</button></div>` : '';
   const used = [...new Set(state.dash.flatMap(specLayers))]; clearLinks();
   $('#dashlayers').innerHTML = used.length > 1 ? `<div class="layerlegend"><b>This dashboard draws on two semantic layers</b>${Object.entries(LAYERS).map(([k,L]) => `<span><span class="lyr" style="background:${L.col}"></span>${esc(L.name)} <span class="small">(${esc(L.note)}; owner: ${esc(L.owner)})</span></span>`).join('')}<span><span class="lyr key" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>ring = a key both layers share (Payer, Month)</span><span><span class="lyr both" style="--la:${LAYERS.fin.col};--lb:${LAYERS.care.col}"></span>stripes = a field or tile that combines both</span><span class="small">Hover a field on the left to see every tile it feeds.</span></div>` : '';
-  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t), TL = specLayers(t); const lc = specCombined(t) ? 'l-both' : 'l-' + TL[0];
+  const tileRes = [];
+  $('#tiles').innerHTML = state.dash.map((t, i) => { const b = tileBody(t), TL = specLayers(t); tileRes[i] = b.res; const lc = specCombined(t) ? 'l-both' : 'l-' + TL[0];
     const uses = [...t.rows, ...t.vals, ...(t.filters||[])].map(id => `<span class="uchip" data-fid="${id}">${lyrHTML(id)}${esc(FB[id].caption || FB[id].name)}</span>`).join('');
-    return `<div class="tile ${lc}${t.fresh?' new':''}" data-ti="${i}"><div class="tb">${t.steps ? `<button data-treplay="${i}" title="Watch how this tile was built, step by step">▶ Replay</button>` : ''}<button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="uses">${uses}</div><div class="meta"><button class="rchip" data-rt="${i}" title="Routing receipt and export compatibility">⛁ ${esc(b.surface)} ▾</button> ${esc(b.meta)} · <span class="small">PBI ${b.tgt.pbi} · Tableau ${b.tgt.tab}</span></div>${b.body}</div>`; }).join('') || '<div class="hint">No tiles yet.</div>';
+    return `<div class="tile ${lc}${t.fresh?' new':''}" data-ti="${i}"><div class="tb">${t.steps ? `<button data-treplay="${i}" title="Watch how this tile was built, step by step">▶ Replay</button>` : ''}<button data-tedit="${i}">Edit</button><button data-tdel="${i}">×</button></div><h5>${esc(t.title)}</h5><div class="uses">${uses}</div><div class="meta"><button class="rchip" data-rt="${i}" title="Routing receipt and export compatibility">⛁ ${esc(b.surface)} ▾</button> ${esc(b.meta)} · <span class="small tgtw" title="${esc(TGT_TIP)}">${tgtWords(b.tgt)}</span></div>${b.body}</div>`; }).join('') || '<div class="hint">No tiles yet.</div>';
   state.dash.forEach(t => t.fresh = false);
+  $$('#tiles .tile').forEach((el, i) => { const r = tileRes[i]; if (r && r.marks && r.marks.length) DViz.wire(el, r, {}); });
   $$('#tiles .s3d').forEach(s3dLayout); s3armPaint();
 }
 
@@ -1976,7 +2364,22 @@ const AG_SYN = {
 };
 const AG_STOP = new Set('a an the of for by and or with in on to from per vs versus across me my our us we i please show give build make create chart charts graph graphs table tables report reports view views dashboard dashboards tile tiles overview breakdown split broken down compare comparison what which how is are was were do does it its this that these those all each every total totals sum count number numbers amount amounts last latest past previous recent current year-to-date ytd only just'.split(' '));
 // Words the scripted showcase plans act on, so they count as understood.
-const AG_INTENT = /^(high|high-cost|top|expensive|risk|risky|quality|trust|reconcile|reconciliation|network|care|flow|flows|sankey|layers|layer|both|two|medicare|advantage|heronwood|medicaid|east|calder|commercial|bluebonnet)$/;
+const AG_INTENT = /^(high|high-cost|expensive|risk|risky|quality|trust|reconcile|reconciliation|network|care|flow|flows|sankey|layers|layer|both|two)$/;
+// Phrases for predefined filters: the filter's name, and for a filter that keeps one member ([Payer] = "HW"), that
+// member's display name, its first word, and the payer's line of business ("Medicare Advantage"). Payers with no
+// predefined filter are recognised too, so the plan can name them instead of dropping them.
+function agMemberPhrases(){
+  const filt = [], payers = [];
+  const forPayer = code => { const n = (SRC_NAME[code] || '').toLowerCase(), k = ((M.sources || {})[code] || {}).kind; return [n, n.split(' ')[0], k && k.toLowerCase()].filter(x => x && x.length > 3); };
+  const kept = {};
+  for (const f of FIELDS.filter(f => f.role==='filter' && FILT[f.id])){
+    filt.push([f.name.toLowerCase(), f.id]);
+    const m = /^\[(.+?)\] = "(.+)"$/.exec(f.formula || ''), dim = m && FIELDS.find(x => x.name===m[1]);
+    if (dim && dim.id==='payer'){ kept[m[2]] = f.id; forPayer(m[2]).forEach(p => filt.push([p, f.id])); }
+  }
+  ['BB','HW','EC'].filter(c => !kept[c] && SRC_NAME[c]).forEach(c => forPayer(c).forEach(p => payers.push([p, c])));
+  return {filt, payers};
+}
 const AG_TRAPS = {revenue:'premiums', revenues:'premiums', premium:'premiums', premiums:'premiums', income:'premiums', profit:'premiums', profits:'premiums', margin:'premiums', margins:'premiums', sales:'premiums'};
 function agentWords(ask){
   let q = ' ' + ask.toLowerCase().replace(/[“”"?!.;:()]/g,' ').replace(/,(?!\d)/g,' ').replace(/\s+/g,' ') + ' ';
@@ -1984,22 +2387,37 @@ function agentWords(ask){
   const phrases = [];
   for (const [id, list] of Object.entries(AG_SYN)) for (const p of list) phrases.push([p, id]);
   for (const f of FIELDS) phrases.push([f.name.toLowerCase(), f.id]);
+  const MP = agMemberPhrases(); MP.filt.forEach(x => phrases.push(x));
   phrases.sort((a, b) => b[0].length - a[0].length);
   for (const [p, id] of phrases){
     const re = new RegExp(' ' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' ', 'g');
     if (FB[id] && re.test(q)){ add(id, p); q = q.replace(re, ' · '); }
   }
+  // a payer named that no predefined filter keeps: named in the plan, never silently dropped
+  const payers = [];
+  for (const [p, code] of MP.payers.sort((a, b) => b[0].length - a[0].length)){
+    const re = new RegExp(' ' + p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' ', 'g');
+    if (re.test(q)){ if (!payers.some(x => x.code===code)) payers.push({code, phrase:p}); q = q.replace(re, ' · '); }
+  }
+  // top N (or bottom N): the engine's Top N
+  let top = null; const topRe = / (top|bottom|largest|biggest|highest) (?:(\d{1,3}) )?/;
+  const tm = topRe.exec(q); if (tm){ top = {word: tm[1], n: tm[2] ? +tm[2] : 0, phrase: (tm[1] + (tm[2] ? ' ' + tm[2] : ''))}; q = q.replace(topRe, ' · '); }
+  // calendar years and service months: a dashboard Year or Month slicer
+  const years = [], months = [];
+  q = q.replace(/ (\d{4})-(\d{2})(?= )/g, (x, y, mo) => { months.push(y + '-' + mo); return ' ·'; });
+  q = q.replace(/ ((?:19|20)\d{2})(?= )/g, (x, y) => { years.push(y); return ' ·'; });
   const time = [];
   const tre = / (?:(?:last|this|past|previous|next) )?(week|weeks|weekly|day|days|daily|yesterday|today|quarter|quarters|quarterly|q[1-4]) /g;
   let m; while ((m = tre.exec(q))) time.push(m[1]);
   q = q.replace(tre, ' · ');
-  const unmatched = q.split(' ').filter(w => w && w!=='·' && !AG_STOP.has(w) && !AG_INTENT.test(w) && !/^\d{2,4}(-\d{2})?$/.test(w));
+  const words = q.split(' ').filter(w => w && w!=='·' && !AG_STOP.has(w));
+  const intent = words.filter(w => AG_INTENT.test(w)), unmatched = words.filter(w => !AG_INTENT.test(w));
   const role = id => FB[id].role;
   return {
     meas: hits.filter(h => role(h.id)==='measure').map(h => h.id),
     dims: hits.filter(h => role(h.id)==='dimension' || role(h.id)==='attribute').map(h => h.id),
     filters: hits.filter(h => role(h.id)==='filter').map(h => h.id),
-    hits, time, unmatched,
+    hits, time, unmatched, intent, payers, top, years, months,
   };
 }
 function agentWordPlan(ask, W){
@@ -2014,6 +2432,8 @@ function agentWordPlan(ask, W){
       : `The finest time grain in the dictionary is Month (service month): there is no ${t.replace(/ly$|s$/,'')} here, so this uses Month. The latest month in this window is ${latest}.`);
     if (!dims.includes('month') && !dims.includes('year')) dims.unshift('month');
   }
+  W.payers.forEach(p => notes.push(`“${p.phrase}” is a payer, ${SRC_NAME[p.code]}, but the dictionary has no predefined filter that keeps only it, so every payer is shown. Add a Payer slicer on the dashboard to keep only it.`));
+  W.intent.forEach(w => notes.push(`“${w}” is a word the scripted dashboards act on (high-cost members, data quality, the two-layer network), not a dictionary term, so this plan from your words doesn't use it.`));
   W.unmatched.forEach(w => notes.push(AG_TRAPS[w]
     ? `“${w}” isn't a term in this dictionary: premiums and revenue aren't recorded in this store. Paid amount is cost, a different meaning, so it isn't swapped in.`
     : `“${w}” doesn't match any term in the dictionary, so nothing was guessed for it. If it should exist, add it as a proposed term on the Dictionary tab.`));
@@ -2030,28 +2450,73 @@ function agentWordPlan(ask, W){
       + ' It has measures such as Paid amount, PMPM, Claims and Member months, and dimensions such as Payer, Month, Age band, Specialty and Diagnosis. Try “cost by payer and month”.']};
   }
   meas = meas.slice(0, 3);
-  for (const d of [...dims]) for (const mm of meas) if (dims.includes(d) && !dimOK(d, mm)){ notes.push(whyNot(d, mm) || `${name(d)} doesn't reach ${name(mm)}.`); dims = dims.filter(x => x!==d); }
+  // a ratio refused by a dimension its denominator lacks (PMPM by Specialty): use the contribution measure Build
+  // offers for that refusal, and say so; only when there is none is the dimension dropped
+  for (const d of [...dims]) for (const mm of [...meas]) if (dims.includes(d) && meas.includes(mm) && !dimOK(d, mm)){
+    const alt = allDenFor(mm, dims.filter(x => DIM[x]));
+    if (alt && !meas.includes(alt) && dimOK(d, alt)){
+      meas = meas.map(x => x===mm ? alt : x);
+      notes.push(`${name(mm)} can't be split by ${name(d)}: member months have no ${name(d).toLowerCase()}, so a ${name(d).toLowerCase()}'s ${name(mm)} would divide by members it can't count (a chasm trap). This uses ${name(alt)} instead, the measure Build offers when ${name(mm)} is refused: each ${name(d).toLowerCase()}'s ${name(MEAS[mm].ratio[0]).toLowerCase()} over every member's member months. It is that ${name(d).toLowerCase()}'s contribution to the overall figure, not a rate for its own members.`);
+    } else { notes.push(whyNot(d, mm) || `${name(d)} doesn't reach ${name(mm)}.`); dims = dims.filter(x => x!==d); }
+  }
   dims.sort((a, b) => (['month','year'].includes(b)?1:0) - (['month','year'].includes(a)?1:0));
   if (dims.length > 2){ notes.push(`Kept the first two dimensions; drag ${dims.slice(2).map(name).join(' and ')} on yourself to go deeper.`); dims = dims.slice(0, 2); }
   const timeFirst = dims.length && ['month','year'].includes(dims[0]);
   const viz = timeFirst || dims.length===1 ? 'bars' : 'table';
-  const title = meas.map(name).join(', ') + (dims.length ? ' by ' + dims.map(name).join(' and ') : '');
-  return {title, tiles:[{title, rows:dims, vals:meas, viz, why:'Planned from your words and the dictionary.', filtersExtra:W.filters}], preface:notes};
+  const tile = {title: meas.map(name).join(', ') + (dims.length ? ' by ' + dims.map(name).join(' and ') : ''), rows:dims, vals:meas, viz, why:'Planned from your words and the dictionary.', filtersExtra:W.filters};
+  agTop(W, tile, notes);
+  if (tile.topN) tile.title = `${name(dims[0])}: top ${tile.topN} by ${meas.map(name).join(', ')}`;
+  if (W.filters.length) tile.title += ` (${W.filters.map(name).join(', ')})`;
+  return Object.assign({title: tile.title, tiles:[tile], preface:notes}, agYears(W, notes));
+}
+// "top N": the engine's Top N on the tile, where the view allows it (no time axis); otherwise named, never dropped.
+function agTop(W, t, notes){
+  if (!W.top) return;
+  const d = t.rows[0], ph = W.top.phrase, onTime = t.rows.some(x => TIME_DIMS.includes(x) || x==='paid_month');
+  if (!d || t.rows.length > 1 || onTime || !TOPN_VIEWS({dims:t.rows}, t.viz)){
+    notes.push(`“${ph}” was not applied: Top N works on one dimension with no time axis${onTime ? ', and dropping periods would hide the gaps' : ''}, so every ${d ? FB[d].name.toLowerCase() : 'value'} is shown.`); return; }
+  if (W.top.word==='bottom'){ t.sort = 'asc'; notes.push(`“${ph}” has no bottom-N setting in the engine, so every ${FB[d].name.toLowerCase()} is shown, smallest first.`); return; }
+  if (!W.top.n){ t.sort = 'desc'; notes.push(`“${ph}” has no number, so nothing was cut: every ${FB[d].name.toLowerCase()} is shown, largest first.`); return; }
+  t.topN = W.top.n;
+}
+// Years and months: the dashboard's Year (or Month) slicer, which filters every tile that can use it. A year outside
+// this cutoff's window is named, not filtered.
+function agYears(W, notes){
+  const out = {after: []}; notes = notes || [];
+  const win = M.cutoffs[state.cutoff].window, inW = (d, v) => d==='year' ? M.months.some(mo => mo.startsWith(v) && mo >= win[0] && mo <= win[1]) : v >= win[0] && v <= win[1];
+  for (const [d, vs] of [['year', W.years || []], ['month', W.months || []]]){
+    if (!vs.length) continue;
+    const ok = vs.filter(v => inW(d, v)).sort(), bad = vs.filter(v => !inW(d, v));
+    bad.forEach(v => notes.push(`“${v}” is outside this cutoff's window (${win[0]} to ${win[1]}), so nothing was filtered for it.`));
+    if (!ok.length) continue;
+    if (!window.DASH || !DASH.addSlicer){ ok.forEach(v => notes.push(`“${v}” was not applied: this page has no ${d} slicer.`)); continue; }
+    const lo = ok[0], hi = ok[ok.length-1], txt = lo===hi ? lo : `${lo} to ${hi}`;
+    out.after.push({op:'set_slicer', dim:d, lo, hi, say:`Set the dashboard's ${FB[d].name} slicer to ${txt}. It filters this tile and every other tile on the dashboard that can use ${FB[d].name}; remove it with × to see every ${d}.`});
+  }
+  if (!out.after.length) delete out.after;
+  return out;
+}
+// What a bar chart of these fields actually draws: stacked only when a second dimension colours additive measures.
+function barsWord(t){
+  if (t.rows.length < 2) return 'bars';
+  const ratio = t.vals.filter(m => MEAS[m] && (MEAS[m].ratio || /non-additive|do not add/i.test((FB[m] || {}).additivity || '')));
+  return ratio.length ? `grouped bars, side by side: ${ratio.map(m => FB[m].name).join(' and ')} ${ratio.length > 1 ? 'are ratios' : 'is a ratio'}, and a ratio's parts don't add up to the whole` : 'stacked bars';
 }
 function agentPlan(ask){
+  { const R = window.PLANROUTES && PLANROUTES.route(ask); if (R) return R; }   // plan/routes.js: crosstab, map, KPI, heat, box, hist, hybrids; otherwise fall through
   const q = ask.toLowerCase(), plan = {title:'', tiles:[]};
   const W = agentWords(ask);
   const showcase = (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) || (/sankey|flow/.test(q) && /time|year|month|over/.test(q));
-  if (!showcase && (W.dims.length || W.time.length || W.unmatched.length || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
+  if (!showcase && (W.dims.length || W.time.length || W.unmatched.length || (W.top && W.top.n) || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
   if (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) return {title:'cost and care network, across two semantic layers', tiles:[
     {title:'PMPM by payer (Finance layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},
     {title:'Claims by specialty and provider (Care layer)', rows:['specialty','provider'], vals:['claim_events'], viz:'tree', why:'Care layer: where the work lands, as a tree from the declared hierarchy.'},
     {title:'Claims per 1,000 by payer (combines both)', rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', why:'Claims come from the Care layer and member months from the Finance layer, so this tile is striped: it combines both. Payer only has a ring: both layers share it.'},
     {title:'Claims from payer to status (Care layer)', rows:['payer','claim_status'], vals:['claim_events'], viz:'sankey', why:'Care layer: where volume ends up.'}]};
   if (/sankey|flow/.test(q) && /time|year|month|over/.test(q)) return {title:'cost by category, flowing through time', tiles:[{special:'s3d', title:'Cost by category over time', rows:['payer','bill_kind','specialty'], vals:['paid'], viz:'sankey', why:'A three-step flow: payer, then category of service, then specialty.'}]};
-  const payerF = /medicare|advantage|heronwood/.test(q) ? 'HW' : /medicaid|east calder/.test(q) ? 'EC' : /commercial|bluebonnet/.test(q) ? 'BB' : null;
+  const payerF = W.filters.includes('f_hw') ? 'HW' : null;
   const T = (title, rows, vals, viz, why, extra={}) => plan.tiles.push({title, rows, vals, viz, why, ...extra});
-  const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /\bmember|\benrol|population|\bage\b/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q);
+  const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /\bmember|\benrol|population|\bage\b/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q) || !!W.top;
   const any = wantCost || wantUtil || wantMem || wantQ || wantHigh;
   plan.title = (payerF ? SRC_NAME[payerF] + ': ' : '') + (any ? [wantCost&&'cost', wantUtil&&'utilization', wantMem&&'membership', wantQ&&'data quality', wantHigh&&'high-cost members'].filter(Boolean).join(', ') : 'cost and utilization overview');
   if (wantCost || !any){ T('PMPM trend by payer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Paid and member months by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
@@ -2059,9 +2524,10 @@ function agentPlan(ask){
   if (wantMem || !any){ T('Cost by age band', ['age_band'], ['pmpm','mm_any'], 'table', 'Age band carries cost heat, so the costly bands stand out.'); }
   if (wantHigh){ T('High-cost members by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Key set on the tall side: cost band = top 10%.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); T('Where high-cost members get care', ['specialty','provider'], ['paid'], 'tree', 'Same key set, as a tree from the declared hierarchy.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); }
   if (wantQ){ T('What settlement changed', ['payer'], ['raw_paid','paid'], 'table', 'Raw rows against settled positions, for reconciliation.'); T('Held chains by payer', ['payer'], ['held_chains','held_amount'], 'table', 'Held is a real answer; show it.'); }
-  if (payerF) plan.tiles.forEach(t => t.filtersExtra = payerF==='HW' ? ['f_hw'] : []);
+  if (W.filters.length) plan.tiles.forEach(t => t.filtersExtra = W.filters.slice());
+  plan.preface = W.payers.map(p => `“${p.phrase}” is a payer, ${SRC_NAME[p.code]}, but the dictionary has no predefined filter that keeps only it, so every tile shows every payer. Add a Payer slicer on the dashboard to keep only it.`);
   if (/provider/.test(q)) plan.refusals = ['PMPM by provider was not built: member months have no provider, and attribution is stage C.'];
-  return plan;
+  return Object.assign(plan, agYears(W, plan.preface));
 }
 function agentSteps(plan){
   const steps = (plan.preface||[]).map(say => ({op:'note', say}));
@@ -2095,9 +2561,12 @@ function agentSteps(plan){
       PAIRS.filter(p => p.from===m && p.kind==='avoid_with').forEach(p => { if (t.rows.includes(p.to)) steps.push({op:'note', say:`Skipping ${FB[p.to].name}: ${p.reason}`}); });
     }
     (t.filtersExtra||[]).forEach(fid => steps.push({op:'set_filter', id:fid, say:`Filter: ${FB[fid].name}.`}));
-    steps.push({op:'set_viz', viz:t.viz, say:`Show it as ${({bars:'stacked bars',table:'a table',sankey:'a Sankey',tree:'a tree',pie:'a donut',graph:'a node graph'})[t.viz]}.`});
+    steps.push({op:'set_viz', viz:t.viz, say:`Show it as ${t.viz==='bars' ? barsWord(t) : ({table:'a table',sankey:'a Sankey',tree:'a tree',pie:'a donut',graph:'a node graph'})[t.viz]}.`});
+    if (t.topN) steps.push({op:'set_topn', n:t.topN, say:`Keep the top ${t.topN}: the ${t.topN} values of ${FB[t.rows[0]].name} with the largest ${FB[t.vals[0]].name}, with the chart's Top N. The chart says what happens to the rest.`});
+    if (t.sort) steps.push({op:'set_sort', sort:t.sort, say:`Sort ${t.sort==='desc' ? 'largest' : 'smallest'} first.`});
     steps.push({op:'pin', title:t.title, say:'Pin to the dashboard.'});
   }
+  (plan.after||[]).forEach(a => steps.push(a));
   (plan.refusals||[]).forEach(r => steps.push({op:'note', say:r}));
   return steps;
 }
@@ -2126,14 +2595,20 @@ async function runAgent(ask, replay){
   const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
   let rec = [];
   const log = $('#agentlog'); log.classList.add('on');
-  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page from your words and the dictionary, with no language model: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+  document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
+  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
   $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
-  switchTab('build');
+  xfadeTo('build');
+  // The pieces this build uses come from the project set: the picker shows them searched for and ticked first, adding any
+  // the project doesn't have yet (a replay only borrows them until it ends).
+  if (window.PICKER){ const ids = [...new Set(steps.filter(s => (s.op==='add_field' || s.op==='set_filter') && FB[s.id]).map(s => s.id))]; if (ids.length) await PICKER.rehearse(ids, {wait: sleep, keep: !replay, stopped: () => AG.stop}); }
   const add = (st, i) => { if (st.quiet) return; $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st now" id="ags${i}"><span class="n">${i+1}</span><span>${esc(st.say)}<code class="op">${esc(JSON.stringify(Object.fromEntries(Object.entries(st).filter(([k]) => k!=='say'))))}</code></span></div>`); log.scrollTop = log.scrollHeight; };
   for (let i = 0; i < steps.length && !AG.stop; i++){
     const st = steps[i]; add(st, i);
     if (st.op==='clear') rec = []; rec.push(st);
-    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; renderBuild(); await sleep(350); }
+    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
+    else if (st.op==='set_topn' || st.op==='set_sort'){ state.vz = Object.assign({}, state.vz, st.op==='set_topn' ? {topN:st.n} : {sort:st.sort}); renderBuild(); const c = document.querySelector(`#vizbox [data-vz="${st.op==='set_topn' ? 'topN' : 'sort'}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(500); }
+    else if (st.op==='set_slicer'){ if (!replay && window.DASH && DASH.addSlicer){ switchTab('dash'); DASH.addSlicer(st.dim, {lo:st.lo, hi:st.hi}); await sleep(700); } else await sleep(300); }
     else if (st.op==='set_keyset'){ await aiPoint($('#keyset')); $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
     else if (st.op==='add_field' || st.op==='set_filter'){
       const f = FB[st.id]; const shelf = f.role==='measure' ? 'vals' : f.role==='filter' ? 'filters' : 'rows';
@@ -2160,7 +2635,9 @@ async function runAgent(ask, replay){
   $('#agsteps').insertAdjacentHTML('beforeend', `<div class="st"><span class="n">✓</span><span>${AG.stop ? 'Stopped. Everything built so far is on the canvas and the dashboard; edit any tile.' : !steps.some(x => x.op==='pin') && !replay ? 'Nothing was built: see the notes above.' : 'Done. Every tile is editable: open one to see exactly how it was built.'}</span></div>`);
   log.scrollTop = log.scrollHeight;
   if (saved){ Object.assign(state, saved); renderBuild(); }
-  switchTab('dash');
+  window.PICKER && PICKER.release(); // pieces a replay borrowed leave the field list again, unless they're on the shelves
+  document.body.classList.remove('agent-dock');
+  xfadeTo('dash');
   setTimeout(() => log.classList.toggle('on', false), 6000 / AG.speed);
 }
 
@@ -2184,9 +2661,11 @@ function commands(){
   out.push({k:'Preset', t:'High-cost members with coverage overlap (key set)', run:() => { Object.assign(state, {rows:['payer'], vals:['paid','mm_any','pmpm'], filters:[], viz:'table', keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}, {op:'OR', attr:'dual', value:'multiple payers'}]}); switchTab('build'); }});
   out.push({k:'Go', t:'Open Dashboard', run:() => switchTab('dash')});
   PRESETS.forEach(p => out.push({k:'Preset', t:p.n, run:() => { Object.assign(state, {rows:p.rows.slice(), vals:p.vals.slice(), filters:p.filters.slice(), viz:p.viz, compare:p.compare||'', preview:'live'}); if (p.cutoff){ state.cutoff = p.cutoff; $('#cutoff').value = p.cutoff; } $('#compare').value = state.compare; switchTab('build'); }}));
-  FIELDS.forEach(f => out.push({k:'Add', t:f.name, d:`${f.role}${f.status!=='built'?' · '+f.status:''}`, run:() => { addToCanvas(f.id); switchTab('build'); }}));
-  FIELDS.forEach(f => out.push({k:'Open', t:`${f.name}: field page`, run:() => { state.sel = f.id; renderTree(); renderWiki(); }}));
-  [['table','Table'],['bars','Stacked bars'],['pie','Donut'],['tree','Tree'],['sankey','Sankey'],['graph','Node graph']].forEach(([v,l]) => out.push({k:'View', t:`Show as ${l}`, run:() => { state.viz = v; switchTab('build'); }}));
+  FIELDS.filter(f => inProject(f.id)).forEach(f => out.push({k:'Add', t:f.name, d:`${f.role}${f.status!=='built'?' · '+f.status:''}`, run:() => { addToCanvas(f.id); switchTab('build'); }}));
+  FIELDS.filter(f => inProject(f.id)).forEach(f => out.push({k:'Open', t:`${f.name}: field page`, run:() => { state.sel = f.id; renderTree(); renderWiki(); }}));
+  if (window.PICKER) out.push(...PICKER.commands()); // the rest of the layer: add a field to the project, or choose pieces
+  VIZ_ORDER.forEach(v => out.push({k:'View', t:`Show as ${VIZ_META[v][0]}`, d:VIZ_META[v][1], run:() => { state.viz = v; state.vzReplay = true; switchTab('build'); }}));
+  [['pct_total','% of total'],['running','Running total'],['pop','Change vs previous period'],['rank','Rank']].forEach(([c,l]) => out.push({k:'Calc', t:l, run:() => { state.vz = Object.assign({}, state.vz, {calc:c}); if (state.viz==='table') state.viz = 'bars'; switchTab('build'); }}));
   Object.keys(M.cutoffs).forEach(c => { out.push({k:'Clock', t:`As of ${c}`, d:M.cutoffs[c].meaning, run:() => { state.cutoff = c; $('#cutoff').value = c; renderAll(); }}); out.push({k:'Clock', t:`Compare with ${c}`, run:() => { state.compare = c; $('#compare').value = c; switchTab('build'); }}); });
   [['build','Build'],['map','Model map'],['studio','Formula studio'],['bar','Raising the bar']].forEach(([t,l]) => out.push({k:'Go', t:`Open ${l}`, run:() => switchTab(t)}));
   out.push({k:'Toggle', t:'Synthetic preview on or off', run:() => { state.preview = state.preview==='live' ? 'synth' : 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p===state.preview)); $('#effort').disabled = state.preview==='live'; switchTab('build'); }});
@@ -2687,9 +3166,11 @@ function tripTarget(key, title, color, letter){
   const icon = {native:'●', fallback:'◐', blocked:'○'}, col = {native:'#1d7a4f', fallback:'#d39a1c', blocked:'#b4372b'};
   const items = r.items.filter(i => f==='all' || i.status===f);
   const file = key==='powerbi' ? 'powerbi.zip' : 'tableau.zip';
-  const what = key==='powerbi'
-    ? `A Power BI Project (.pbip): semantic model in TMDL, a report page with four visuals, model.bim for Tabular Editor, and the data as CSV.`
-    : `A packaged workbook (.twbx, opens with data anywhere) with one sheet per expected result, the loose .twb, and ${BIX.tableau_parts.length} data sources (.tds and packaged .tdsx), one per fact table, with the data as CSV.`;
+  // counted from the files the export actually wrote (kernel/bi_demo.py contents()), never a fixed sentence
+  const C = (BIX.contents || {})[key], n = (k, one, many) => `${C[k]} ${C[k] === 1 ? one : many}`;
+  const what = !C ? (key==='powerbi' ? 'A Power BI Project (.pbip) and model.bim.' : 'A packaged Tableau workbook and its data sources.') : key==='powerbi'
+    ? `A Power BI Project (.pbip): semantic model in TMDL, a report with ${n('visuals', 'visual', 'visuals')} on ${n('pages', 'page', 'pages')}, and model.bim for Tabular Editor. ${C.csv ? `The data as ${n('csv', 'CSV file', 'CSV files')}.` : 'The rows are embedded in the model (no CSV files).'}`
+    : `A packaged workbook (.twbx, opens with data anywhere) with ${n('sheets', 'sheet', 'sheets')}, one per expected result that fits one data source, the loose .twb, and ${n('data_sources', 'data source', 'data sources')} (.tds and packaged .tdsx), one per fact table, with the data as ${n('csv', 'CSV file', 'CSV files')}. No ratio across facts (PMPM) is in it: that needs the T1c module (modules/bi-blend).`;
   return `<div class="tcard"><h3><span class="logo" style="background:${color}">${letter}</span>${title}</h3>
     <div class="small">${what}</div>
     <div class="meter" title="${c.native} native · ${c.fallback} fallback · ${c.blocked} blocked">${['native','fallback','blocked'].map(s => `<i class="m-${s}" style="width:${100*c[s]/tot}%"></i>`).join('')}</div>
@@ -2807,7 +3288,7 @@ function xrParse(name, text){
   return out;
 }
 function xrCard(x){
-  return `<div class="tcard"><h3><span class="logo" style="background:${x.tool==='Power BI'?'#d9a400':'#1f4e79'}">${x.tool[0]}</span>${esc(x.file)} <span class="small">(yours, read in this browser)</span></h3>
+  return `<div class="tcard"><h3><span class="logo" style="background:${x.tool==='Power BI'?'#866400':'#1f4e79'}">${x.tool[0]}</span>${esc(x.file)} <span class="small">(yours, read in this browser)</span></h3>
     <div class="small">${x.tables.map(t => `${esc(t.name)} (${t.columns} columns, ${t.measures} measures)`).join(' · ')}</div>
     <div class="xray"><span class="rec"><b>${x.recognized.length}</b>recognized</span><span class="opq"><b>${x.opaque.length}</b>opaque, kept</span><span class="unr"><b>${x.unresolved.length}</b>unresolved</span></div>
     <div class="items">${x.opaque.concat(x.unresolved).slice(0, 40).map(o => `<div><span class="dot" style="background:${o.why.startsWith('unresolved')||o.why.includes('not found')?'#b4372b':'#d39a1c'};margin-top:4px"></span><span><b>${esc(o.item)}</b> <span class="why">${esc(o.why)}</span>${o.kept?`<br><code>${esc(o.kept.slice(0,90))}</code>`:''}</span></div>`).join('') || '<div class="small">Nothing opaque or unresolved: every item maps.</div>'}</div>
@@ -2837,7 +3318,7 @@ function renderTrip(){
   const w = BIX.witness.checks.filter(c => c.by==='Payer.payer');
   const payers = Object.keys(w[0].results);
   el.innerHTML = `<h1>Author here. Open it in the tool your team already uses.</h1>
-  <p class="lede">Studio compiles its model to native Power BI and Tableau files, carrying as much of the context as each tool can hold: descriptions with caveats and how-to-use notes, nested folders, formats, value meanings, hierarchies, and Codex's result states. Each target gets a receipt that says, item by item, what travels natively, what falls back to a plainer form, and what can't go at all. This tab is a draft for the team's review.</p>
+  <p class="lede">Studio compiles its model to native Power BI and Tableau files, carrying as much of the context as each tool can hold: descriptions with caveats and how-to-use notes, nested folders, formats, value meanings, hierarchies, and the result states (confirmed zero, no eligible result, partial). Each target gets a receipt that says, item by item, what travels natively, what falls back to a plainer form, and what can't go at all. Every number on this tab comes from invented data.</p>
   <div class="flow">
     <div><b>1 · Connect or import</b><span>Read a .pbip/TMDL, .bim, .tds, .twb or .tdsx. Opaque formulas are kept verbatim, never rewritten. <a href="#xrpick" onclick="document.getElementById('xrpick').scrollIntoView({behavior:'smooth'});return false">Try your own file ↓</a></span></div>
     <div><b>2 · Gather</b><span>No direct access? A read-only pack (DAX, SQL, Tableau Metadata API) collects metadata and profiles.</span></div>
@@ -2846,21 +3327,21 @@ function renderTrip(){
     <div class="here"><b>5 · Export</b><span>Native files plus a compatibility receipt and the expected results to check them against.</span></div>
   </div>
   ${tripSurvival()}
-  <div class="targets">${tripTarget('powerbi', 'Power BI', '#d9a400', 'P')}${tripTarget('tableau', 'Tableau', '#1f4e79', 'T')}</div>
+  <div class="targets">${tripTarget('powerbi', 'Power BI', '#866400', 'P')}${tripTarget('tableau', 'Tableau', '#1f4e79', 'T')}</div>
   <h2>Your edits in this session</h2>
   <div class="edits">${E.renamed.length || E.moved.length
       ? `<b>${E.renamed.length} renamed, ${E.moved.length} moved.</b> The downloads above were compiled when this page was built, so they don't include these yet. Download the model with your edits and compile it: <code>python kernel/bi_demo.py export-studio out --model studio-model.json</code> <button class="btn" id="tripmodel" style="margin-left:8px">Download studio-model.json</button>`
       : `No edits yet. Rename or move fields on the Build tab (drag to a folder, or Customize), and they'll be listed here with a model file to compile. <button class="btn" id="tripmodel" style="margin-left:8px;opacity:.85">Download studio-model.json</button>`}
     <div class="small" style="margin-top:6px">Compiling in the page itself is a follow-up: the compiler is Python today (kernel/bi_roundtrip.py), tested against Microsoft's and Tableau's validators.</div></div>
   <h2>Check it once it's open: expected results</h2>
-  <p class="small" style="margin-top:-4px">From the same typed formulas over the exported rows. A correct workbook shows these values and states; Power BI shows the state through each measure's companion “state” measure. On the previous export, Power BI Desktop matched every value here and, once a table name was quoted, the paid states; Tableau Desktop matched the fixture and the provider sheet to the cent. This export's two fixes aren't re-opened yet.</p>
+  <p class="small" style="margin-top:-4px">From the same typed formulas over the exported rows. A correct workbook shows these values and states; Power BI shows the state through each measure's companion “state” measure. ${esc(BIX.opened || 'Not yet opened in Power BI or Tableau Desktop.')}</p>
   <table class="wit"><tr><th>Measure</th>${payers.map(p => `<th>${esc((M.sources[p]||{}).name || p)}</th>`).join('')}</tr>
     ${w.map(c => `<tr><td><b>${esc((FB[c.measure]||{}).name || c.measure)}</b></td>${payers.map(p => `<td>${fmtv(c.measure, c.results[p].value)} ${st(c.results[p].state)}</td>`).join('')}</tr>`).join('')}</table>
   <h2>Bring an existing model in: X-ray on import</h2>
   <p class="small" style="margin-top:-4px">Two invented models, one per tool, run through the importer. Recognized items become Studio fields and typed formulas; opaque ones (CALCULATE, level-of-detail, table calcs) are kept verbatim and listed; unresolved references are flagged instead of guessed.</p>
   <div class="xrpick" id="xrpick"><label class="btn">Pick your own .bim, .tmdl, .tds or .twb<input type="file" id="xrfile" accept=".bim,.tmdl,.tds,.twb,.json" hidden></label><span class="small">It's read in this browser and never uploaded. You get the same X-ray, and its terms as proposed dictionary rows you can download.</span></div>
   <div class="imports" id="xrout"></div>
-  <div class="imports">${BIX.imports.map(im => `<div class="tcard"><h3><span class="logo" style="background:${im.tool==='Power BI'?'#d9a400':'#1f4e79'}">${im.tool[0]}</span>${esc(im.file)}</h3>
+  <div class="imports">${BIX.imports.map(im => `<div class="tcard"><h3><span class="logo" style="background:${im.tool==='Power BI'?'#866400':'#1f4e79'}">${im.tool[0]}</span>${esc(im.file)}</h3>
     <div class="small">${im.tables.map(t => `${esc(t.name)} (${t.columns} columns, ${t.measures} measures)`).join(' · ')}</div>
     <div class="xray"><span class="rec"><b>${im.inventory.recognized.length}</b>recognized</span><span class="opq"><b>${im.inventory.opaque.length}</b>opaque, kept</span><span class="unr"><b>${im.inventory.unresolved.length}</b>unresolved</span></div>
     <div class="items">${im.inventory.opaque.concat(im.inventory.unresolved).map(o => `<div><span class="dot" style="background:${o.why.startsWith('unresolved')||o.why.includes('not found')?'#b4372b':'#d39a1c'};margin-top:4px"></span><span><b>${esc(o.item)}</b> <span class="why">${esc(o.why)}</span>${o.kept?`<br><code>${esc(o.kept.replace(/\s+/g,' ').slice(0,90))}</code>`:''}</span></div>`).join('')}</div>
@@ -2880,7 +3361,9 @@ function renderTrip(){
 }
 
 // ------------------------------------------------------------ events
-function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip' || t==='flow'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
+// switch tabs with a short fade-in of the new view (used by the AI build and Replay, where the jump is not the user's click)
+function xfadeTo(t){ switchTab(t); const v = document.getElementById('v-' + t); if (!v) return; v.classList.remove('xfade'); void v.offsetWidth; v.classList.add('xfade'); setTimeout(() => v.classList.remove('xfade'), 320); }
+function switchTab(t){ drawLinks.hold = 0; clearLinks(); state.tab = t; document.body.classList.toggle('wide', t==='bar' || t==='trip' || t==='flow' || t==='hybrids'); $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===t)); $$('.view').forEach(v => v.classList.toggle('on', v.id==='v-'+t)); renderAll(); location.hash = t; }
 // ------------------------------------------------------------ flex: patient journeys, a DotFlow viz (DRAFT, synthetic data)
 // The engine (journeys/dotflow.js), its healthcare config (journeys/triage.js) and the data are embedded by embed.py.
 let FLOWV = null;
@@ -2899,6 +3382,7 @@ function renderAll(){
   if (state.tab==='dash') renderDash();
   if (state.tab==='trip') renderTrip();
   if (state.tab==='flow') renderFlow();
+  if (state.tab==='hybrids' && window.HYBTAB) HYBTAB.mount();
 }
 function init(){
   $('#cutoff').innerHTML = Object.values(M.cutoffs).map(c => `<option value="${c.cutoff_id}"${c.cutoff_id===state.cutoff?' selected':''}>${c.cutoff_id} · ${c.as_of_utc.slice(0,10)}</option>`).join('');
@@ -2923,9 +3407,10 @@ function init(){
     PAIRS.filter(p => p.from===o.dataset.id).forEach(p => $$(`.obj[data-id="${p.to}"]`).forEach(x => x.classList.add(p.kind==='avoid_with'?'clash':'pair')));
   });
   $$('.shelf').forEach(sh => {
-    sh.addEventListener('dragover', e => { e.preventDefault(); sh.classList.add('drop'); });
+    // with snap pieces on (snap/snap.js), the board handles its own drops: pieces snap only where their teeth fit
+    sh.addEventListener('dragover', e => { if (window.SNAP && SNAP.on) return; e.preventDefault(); sh.classList.add('drop'); });
     sh.addEventListener('dragleave', () => sh.classList.remove('drop'));
-    sh.addEventListener('drop', e => { e.preventDefault(); sh.classList.remove('drop'); addToCanvas(e.dataTransfer.getData('text/plain')); });
+    sh.addEventListener('drop', e => { if (window.SNAP && SNAP.on) return; e.preventDefault(); sh.classList.remove('drop'); addToCanvas(e.dataTransfer.getData('text/plain')); });
   });
   $('#buildpane').addEventListener('click', e => {
     const rm = e.target.closest('[data-rm]'); if (rm){ state[rm.dataset.shelf] = state[rm.dataset.shelf].filter(x => x!==rm.dataset.rm); renderAll(); return; }
@@ -2933,6 +3418,7 @@ function init(){
       if (k==='swap'){ state.vals = state.vals.map(v => v===a ? b : v); }
       if (k==='rm'){ state[a] = state[a].filter(x => x!==b); }
       if (k==='add'){ addToCanvas(a); return; }
+      if (k==='viz'){ state.viz = a; }
       renderAll(); return; }
     const ch = e.target.closest('.chip'); if (ch){ state.sel = ch.dataset.id; renderTree(); renderWiki(); openDrawer(true); return; }
     const hl = e.target.closest('[data-hold]'); if (hl){ alertless(hl.dataset.hold); }
@@ -3063,7 +3549,19 @@ function init(){
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z'){ e.preventDefault(); restore(e.shiftKey ? 1 : -1); }
     if (!typing && (e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='y'){ e.preventDefault(); restore(1); }
   });
-  $('#vizbar').addEventListener('click', e => { const b = e.target.closest('[data-viz]'); if (b && !b.disabled){ state.viz = b.dataset.viz; renderBuild(); } });
+  $('#vizbar').addEventListener('click', e => { const tb = e.target.closest('[data-vztool]'); if (tb){ state.vz.tool = tb.dataset.vztool; renderBuild(); return; } if (e.target.closest('[data-vzgallery]')){ state.vzGallery = !state.vzGallery; renderBuild(); return; } const b = e.target.closest('[data-viz]'); if (!b) return; if (b.getAttribute('aria-disabled')==='true'){ toast(b.title); return; } state.viz = b.dataset.viz; state.vzReplay = true; renderBuild(); });
+  $('#vizbar').addEventListener('keydown', e => { const b = e.target.closest('[data-viz]'); if (!b || !['ArrowRight','ArrowLeft'].includes(e.key)) return; const all = $$('#vizbar [data-viz]'); const i = all.indexOf(b); const n = all[(i + (e.key==='ArrowRight' ? 1 : -1) + all.length) % all.length]; n.focus(); e.preventDefault(); });
+  // the analytics strip: calculations, reference lines, layout, top N, sort, replay, data table, downloads
+  $('#vizbox').addEventListener('change', e => { const k = e.target.dataset.vz; if (!k) return; state.vz = Object.assign({}, state.vz, {[k]: e.target.value}); renderBuild(); });
+  $('#vizbox').addEventListener('click', e => {
+    const r = e.target.closest('[data-vzref]'); if (r){ const t = r.dataset.vzref, cur = state.vz.ref || []; state.vz = Object.assign({}, state.vz, {ref: cur.includes(t) ? cur.filter(x => x!==t) : [...cur, t]}); renderBuild(); if (t==='target' && !cur.includes(t)) setTimeout(() => { const i = $('#vizbox [data-vz="target"]'); i && i.focus(); }, 0); return; }
+    const pr = e.target.closest('[data-vzprior]'); if (pr){ state.compare = state.compare ? '' : pr.dataset.vzprior; $('#compare').value = state.compare; renderBuild(); return; }
+    if (e.target.closest('[data-vzreplay]')){ state.vzReplay = true; renderBuild(); return; }
+    if (e.target.closest('[data-vztable]')){ state.vzTable = !state.vzTable; renderBuild(); return; }
+    if (e.target.closest('[data-vzcalcoff]')){ state.vz = Object.assign({}, state.vz, {calc:''}); renderBuild(); return; }
+    const x = e.target.closest('[data-vzexp]'); if (x){ const d = x.closest('details'); if (d) d.open = false; vizExport(x.dataset.vzexp); return; }
+    if (e.target.closest('[data-vzlabels]')){ state.vz.labels = !state.vz.labels; renderBuild(); return; }
+  });
   $('#wiretoggle').onclick = () => { state.wiring = !state.wiring; $('#wiretoggle').classList.toggle('on', state.wiring); renderBuild(); };
   $('#srctoggle').onclick = () => { state.showSrc = !state.showSrc; $('#srctoggle').classList.toggle('on', state.showSrc); renderBuild(); };
   const effLbl = () => $('#effortlbl').textContent = state.preview==='live' ? 'real numbers from the store' : ['Effort 0 · even split','Effort 1 · real value shares','Effort 2 · real pair frequencies'][state.effort];
@@ -3088,7 +3586,7 @@ function init(){
   $('#fcanvas').onclick = () => proposeFormula(true);
   setupAutocomplete();
   window.addEventListener('resize', () => state.tab==='build' && renderBuild());
-  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip'].includes(h)) state.tab = h;
+  const h = location.hash.slice(1); if (['build','map','studio','bar','dash','trip','flows','hybrids'].includes(h)) state.tab = h;
   renderStudio();
   switchTab(state.tab);
 }
@@ -3133,13 +3631,64 @@ function seedDash(){
   Object.assign(state, keep);
   $('#dashn').textContent = state.dash.length;
 }
+const LANDING_HASH = location.hash; // read before init() writes the tab into it
 init();
 seedDash();
 try { if (localStorage.getItem('derpy-studio-welcome')==='seen') $('#welcome').remove(); } catch (e) {}
 $('#welcomex') && ($('#welcomex').onclick = () => { $('#welcome').remove(); renderBuild(); try { localStorage.setItem('derpy-studio-welcome', 'seen'); } catch (e) {} });
 // a plain #name opens that tab, so a page that embeds Studio can point at one view
-if (/^#(map|dash|studio|bar|trip|flow)$/.test(location.hash)) switchTab(location.hash.slice(1));
+if (/^#(map|dash|studio|bar|trip|flow|flows|hybrids)$/.test(location.hash)) switchTab(location.hash.slice(1));
+// A first visit with no tab in the link opens on the starter dashboard, so the first screen is charts; Build's tip waits there.
+else if (!LANDING_HASH && $('#welcome')) switchTab('dash');
+
+// ------------------------------------------------------------ chart labels never render under 11px
+// A chart drawn in a viewBox shrinks with its box, and its labels shrink with it. A label that would render under 11px
+// is set to 11px if it still fits (inside its block, clear of the other labels); otherwise it is hidden, never shrunk.
+// Its words stay in the DOM and in the mark's tooltip. Runs after any redraw, on resize and on a tab switch.
+const LABEL_MIN_PX = 11;
+function fitSvgLabels(root){
+  root.querySelectorAll('svg').forEach(svg => {
+    if (!svg.clientWidth || svg.closest('[hidden]')) return;
+    const texts = [...svg.querySelectorAll('text')]; if (!texts.length) return;
+    const scaleOf = t => { const m = t.getCTM && t.getCTM(); return m ? Math.hypot(m.a, m.b) : 1; };
+    const small = [], kept = [];
+    texts.forEach(t => {
+      if (t.dataset.fs0 === undefined){ t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; t.dataset.fsInline = t.style.fontSize || ''; }
+      const k = scaleOf(t), fs0 = +t.dataset.fs0;
+      if (!fs0 || !k) return;
+      if (fs0 * k >= LABEL_MIN_PX - .05){ t.style.fontSize = t.dataset.fsInline; t.removeAttribute('visibility'); delete t.dataset.fitDrop; if (t.textContent.trim()) kept.push(t.getBoundingClientRect()); }
+      else small.push([t, k]);
+    });
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    const sb = svg.getBoundingClientRect();
+    small.forEach(([t, k]) => {
+      t.removeAttribute('visibility'); t.style.fontSize = t.dataset.fsInline;
+      const before = t.getBoundingClientRect();
+      t.style.fontSize = (LABEL_MIN_PX / k).toFixed(3) + 'px';
+      const r = t.getBoundingClientRect(), box = t.previousElementSibling;
+      let fits = r.width > 0 && r.left >= sb.left - 1 && r.right <= sb.right + 1 && r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1 && !kept.some(q => over(r, q));
+      if (fits && box && box.tagName === 'rect'){ const bb = box.getBoundingClientRect(), cx = (before.left + before.right) / 2, cy = (before.top + before.bottom) / 2;
+        if (cx >= bb.left && cx <= bb.right && cy >= bb.top && cy <= bb.bottom) fits = r.height <= bb.height + 1 && r.width <= bb.width + 2 && r.top >= bb.top - 2 && r.bottom <= bb.bottom + 2; }
+      if (fits){ kept.push(r); delete t.dataset.fitDrop; }
+      else { t.style.fontSize = t.dataset.fsInline; t.setAttribute('visibility', 'hidden'); t.dataset.fitDrop = '1'; }
+    });
+  });
+}
+{
+  const pane = document.querySelector('.pane.center'); let tm = 0;
+  const run = () => { clearTimeout(tm); tm = setTimeout(() => { const v = pane.querySelector('.view.on'); if (v) fitSvgLabels(v); }, 120); };
+  new MutationObserver(run).observe(pane, {childList: true, subtree: true});
+  pane.querySelectorAll('.view').forEach(v => new MutationObserver(run).observe(v, {attributes: true, attributeFilter: ['class']}));
+  addEventListener('resize', run); run();
+}
 </script>
+<script>/*SNAPJS*/</script>
+<script>/*DASHJS*/</script>
+<script>/*FLOWJS*/</script>
+<script>/*PICKERJS*/</script>
+<script>/*HYBJS*/</script>
+<script>/*ROUTESJS*/</script>
+<script>/*FEELJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

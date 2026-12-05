@@ -1,0 +1,50 @@
+/* Links: parameter pieces with their wires, and hierarchy stacks (snap/links.js). Parameters are amber diamonds, so a
+   value you pick never reads as a field; stacks keep each level's own sockets so reach can be seen narrowing. */
+.snapboard{position:relative}
+#snapwires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
+#snapwires path{fill:none;stroke:#c98a1b;stroke-width:1.6;stroke-dasharray:3 4;opacity:.28;transition:opacity .15s}
+.snapboard.wirehot #snapwires path{opacity:.95;stroke-width:2}
+#snapwires path.flow{stroke-dasharray:14 100;stroke-width:3.2;opacity:1;animation:lflow .9s ease-out 2}
+@keyframes lflow{from{stroke-dashoffset:114}to{stroke-dashoffset:0}}
+.snapwith{order:6;padding:4px 6px 6px;display:flex;flex-direction:column;border-radius:10px}
+.snapwith[hidden]{display:none!important}
+.snapwith h4{display:flex;align-items:baseline;gap:6px;font-size:12px;margin:0 0 5px;font-weight:600;color:var(--muted)}
+.snapwith h4 .kw{font-size:15px;font-weight:700;color:var(--ink)}
+.snapwith h4 .cl{font-weight:500}
+.snapwith .chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:36px}
+.snapwith.classic{order:6;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.snapwith.classic h4{text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+.snapwith.classic h4 .small{text-transform:none;letter-spacing:0;font-weight:400}
+.pctl{font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.ppiece{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 6px 0 4px;position:relative;background:#fff6e2;border:1.5px solid #d9a441;border-radius:20px 8px 8px 20px;white-space:nowrap;box-shadow:0 1px 0 #ecd29a}
+.ppiece .dia{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#c98a1b;color:#fff;font-size:15px;line-height:1}
+.ppiece .pn{font-weight:600;font-size:13px}
+.ppiece select,.dashparam select{font:inherit;font-size:12.5px;border:1px solid #d9a441;border-radius:6px;background:#fff;padding:3px 4px;cursor:pointer}
+.ppiece .drv{font-size:11px;color:#8a6420}
+.ppiece .nat,.snapctl .nat{display:inline-flex;gap:2px}
+.ppiece .x{min-width:22px;min-height:22px}
+.ppiece:focus-visible{outline:2px solid #c98a1b;outline-offset:2px}
+.ppiece.snapin{animation:snapIn .38s cubic-bezier(.3,1.6,.5,1)}
+body.snap .chip.linked{border-color:#d9a441}
+.chip .psock{display:inline-grid;place-items:center;width:18px;height:18px;margin:0 2px 0 4px;border-radius:50%;border:1.5px dashed #d9a441;color:#d9a441;font-size:11px;line-height:1}
+.chip .psock.on{background:#c98a1b;border:1.5px solid #c98a1b;color:#fff}
+body.snap .chip.lpulse{animation:lpulse .9s ease-out 2}
+@keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(201,138,27,.55)}100%{box-shadow:0 0 0 10px rgba(201,138,27,0)}}
+.dashparam{display:flex;gap:8px;align-items:center;margin-bottom:10px;background:#fff6e2;border-color:#ecd29a}
+.dashparam .dia{color:#c98a1b;font-size:15px}
+/* stacks: a child sits under its parent; each level keeps its own sockets */
+.snapstack{display:inline-flex;flex-direction:column;gap:6px;padding:6px 8px 6px 6px;border-radius:12px;background:#f7f6ff;border:1px solid #e3e0fa}
+.snapstack:not(.multi){flex-direction:row;align-items:center;gap:6px;padding:0;background:none;border:0}
+.snapstack .lvrow{display:flex;align-items:center;gap:5px;margin-left:calc(var(--lv,0) * 18px)}
+.snapstack .elbow{width:14px;height:24px;flex:none;margin-top:-18px;fill:none;stroke:#8f86df;stroke-width:1.8}
+.snapstack .elbow.proposed{stroke-dasharray:3 2.5}
+.snapstack .narrow{font-size:11px;color:#8a6420;background:#fff6e2;border-radius:6px;padding:1px 5px;white-space:nowrap}
+.snapstack .proptag{font-size:11px;color:#7a4a00;border:1px dashed #e3b45d;border-radius:6px;padding:0 4px}
+.snapctl{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.snapstack.multi .snapctl{margin-left:calc(var(--depth,1) * 18px)}
+.snapctl button{height:26px;border:1px dashed #a9a2ea;background:#fff;border-radius:8px;font-size:11.5px;padding:0 8px;color:#3b2e95;cursor:pointer;white-space:nowrap}
+.snapctl button:hover,.snapctl button:focus-visible{border-style:solid;background:var(--accent-soft)}
+.snapctl button.locked{border-color:#e7a79f;color:var(--held)}
+.chip .cdrill{border:1px solid var(--line);background:#fff;border-radius:4px;width:18px;height:18px;line-height:14px;padding:0;margin-left:4px;font-size:13px;cursor:pointer}
+body:not(.snap) .snapstack .snapctl,body:not(.snap) #snapwires{display:none}
+@media (prefers-reduced-motion: reduce){#snapwires path.flow,body.snap .chip.lpulse,.ppiece.snapin{animation:none!important}}

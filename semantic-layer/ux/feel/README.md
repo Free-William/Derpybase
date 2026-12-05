@@ -21,8 +21,14 @@ themes, sound packs and which interactions run.
 
 ## Sound
 
-Every sound is synthesised in the page with the Web Audio API: oscillators, filtered noise and, for the Starship
-pack, a small formant voice. There are no samples and no audio files, and nothing is borrowed from a show or a game.
+Every sound is synthesised in the page with the Web Audio API: oscillators, filtered noise and, for the 8-bit
+theme's pack, a small formant voice. There are no samples and no audio files, nothing is borrowed from a show or a game, and
+that voice is not anyone's recorded or cloned voice: it is a buzz through three moving filters.
+
+**Calm by default.** After the first listen the default was turned down: the volume starts at 30%, a filter is one
+soft sound (not a note per tile), and presses, tabs, menus and switches are silent. Press ripples and snap rings are
+off, and flow bands stream under the pointer and on a pick instead of after every redraw. Each of these is a tick
+under "Choose each interaction" for anyone who wants more, and the fun themes keep the per-tile notes.
 
 - Off by default. The header button turns it on, and the choice, the volume and the theme are remembered in the
   browser.
@@ -45,11 +51,30 @@ A theme is a row in `themes.csv` that names a **look**, a **sound pack** and a *
 | `motion_sets.csv` | one interaction switched on or off in one set |
 | `tricks.csv` | the name of an interaction, as the menu shows it |
 | `cues.csv` | a cue's caption and when it plays |
+| `surfaces.csv` | which look an area of Studio or a chart on a dashboard takes when the theme has none of its own |
 
-Fourteen themes ship. Professional: **Studio** (the default), **Boardroom**, **Paper**, **Night shift**, **High
-contrast**, and **Quiet** (no sound, nothing moves). Fun: **Amber** (amber phosphor, all rectangles, relay clicks),
-**Starship** (a console whose sounds are an AI doing them with its mouth: "wooo-eeee-ooo", "dooblydo", "nuh-uh"),
-**Mycelium**, **Greenhouse**, **Meat**, **Fuzzy**, **Arcade** and **Blueprint**.
+Fifteen themes ship. Professional: **Studio** (the default: the one pack of soft round notes), **Boardroom**
+(clicks only), **Paper** (woody knocks), **Night shift** (the same notes, lower and softer), **High contrast** (clicks
+only), and **Quiet** (no sound, nothing moves). Fun: **Amber** (amber phosphor, all rectangles, relay clicks),
+**8-bit** (a dark console where a small synthesised voice does every noise itself: "pew", "zoooom", "vwoo",
+"whee!", "ta-da", "uh-oh"; it began as a Starship theme and Will renamed it for how it sounds), **Music toy** (below), **Mycelium**, **Greenhouse**, **Meat**, **Fuzzy**, **Arcade** and
+**Blueprint**. The first voice made for it ("doo", "dooblydo", "wooo-eee-ooo") is still there as the Derp sound pack.
+
+**Music toy.** In Flows' dots mode every dot that reaches a node rings that node's bell, about three a second while
+the calendar plays. Each thing you select (a slicer value, a picked node) plays a jingle one bell longer than the
+last and adds a bell an octave step up to every dot's note, up to two. All of it is one pentatonic scale, so any
+notes that meet sound right together. It follows mute, and Less motion keeps the bells and drops the flashes.
+
+**Varied colours.** Themes that name no look of their own (Studio, Quiet) used to leave every area
+the same off-white. Now each area has its own tint (Build sky, Dashboard slate, Flows mint, Hybrids lilac, Formula
+peach) and the charts on a dashboard take four card colours in turn. Those are rows in `surfaces.csv` that point at
+rows in `looks.csv`, so changing a colour is a row edit. A theme with its own look (Amber, 8-bit, Night shift and so
+on) wins, and so does a tile's own theme. "Varied colours" in the Feel menu switches it off and the page is the
+plain default again. Every tint passes `FEEL.audit()` and the chart palette is unchanged, so it stays safe for
+colour-blind readers.
+
+**Opening in a theme.** `studio.html?feel=<theme>` opens the page in that theme without saving it, which is how the
+recorders and the gallery clips pick one.
 
 To add one, add a row to `themes.csv` (and rows for a new look or pack if it needs them) and run `embed.py`.
 
@@ -59,7 +84,7 @@ fuzzy one. The tile's choice is a field on its spec (`feelTheme`).
 
 **For other pages, the hybrids and the plugins.** Any element with `data-feel="<theme>"` takes that theme for
 everything inside it: sounds, tricks and, with `data-feel-look`, the look. `FEEL.play(cue, {el})` plays a cue in
-whatever theme is in force at `el`. `window.FEEL_ROWS` is the six tables. On a page without Studio's globals,
+whatever theme is in force at `el`. `window.FEEL_ROWS` is the seven tables. On a page without Studio's globals,
 `feel.js` still gives sound, ripples and the header controls.
 
 ### How a look reaches every surface
@@ -79,7 +104,7 @@ Chart marks keep their data colours in every theme. A theme changes the room, no
   modules' reduced-motion question, so snap pieces, charts and the flow morph go still too.
 - **Contrast.** `FEEL.audit()` measures the visible HTML text against what is behind it, with each element's
   opacity counted and solid gradients measured at their worst colour. The tests run it on Dashboard, Build and Flows
-  in all fourteen themes and require WCAG AA (4.5:1, 3:1 for large text). Writing it also found five places where
+  in all fifteen themes and require WCAG AA (4.5:1, 3:1 for large text). Writing it also found five places where
   the default look was under 4.5:1; those are fixed here. What it does not cover: text inside charts (SVG), disabled
   controls, and things dimmed below 60% on purpose, such as a faded field or tiles that step back while you hover a
   field (it lists those in `FEEL.audit.dimmed`). For chart text this layer does two things by rule instead: labels
@@ -105,7 +130,9 @@ Checked against the interface habits of these games (from how they are known to 
 | State at a glance | Mini Metro: the whole network's state is in one look | badges per tile; the Feel button names the theme and motion state | done |
 | Sound is optional, with captions | The Last of Us Part II: captions for sounds, separate switches | mute, volume, captions for every cue | done |
 | Motion is optional | Celeste's assist menu: turn things down without shame or loss | Less motion, per-interaction ticks, the Quiet theme | done |
-| Themes | Tetris Effect and Baba Is You: one set of rules, many skins | fourteen themes as rows | done |
+| Themes | Tetris Effect and Baba Is You: one set of rules, many skins | fifteen themes as rows | done |
+| It doesn't nag | Hades and Celeste: constant actions are quiet, rare ones are heard | calm default: one sound per filter, silent presses | done after Will's first listen |
+| Play | Electroplankton, Tetris Effect: the system is an instrument | Music toy: dots ring gates, selections add bells, one scale | done |
 | Controller and haptics | console games | none | not done |
 | Per-cue volume | most games' audio menus | one master volume | not done |
 
@@ -119,7 +146,7 @@ nothing. What they found and what was done:
 |---|---|
 | In the Meat pack a successful filter played the refusal sound | fixed; a test now forbids it in every pack |
 | Refusals silent or identical in four packs; one voice for five actions in three packs | packs rewritten; held by the same test |
-| Starship's "woo" ran 0.85 s on every filter | 0.3 s on a filter; the long one is kept for a chart changing shape |
+| The console theme's "woo" ran 0.85 s on every filter | 0.3 s on a filter; the long one is kept for a chart changing shape |
 | Loudness differed up to 16 times between packs | quiet voices raised; packs now peak within about 2 times of each other |
 | Tab left the open menu; focus was lost after "Back to the theme's own" | Tab wraps inside; focus is restored |
 | Header wrapped to a third row at 1,280 px; menu ran off a phone screen | icons only below 1,400 px; one column and scrolling on a phone |
@@ -127,6 +154,9 @@ nothing. What they found and what was done:
 | Flow bands nearly invisible on High contrast and other dark looks | bands lifted on dark looks |
 | Mycelium, Greenhouse and Meat were recolours | each now has its shape in the tiles (cap and gills, leaf and midrib, marbling) |
 | The sound button's name changed with its state; four tile buttons shared one name | fixed name plus pressed state; the tile's title is in the name |
+
+After the reviews Will listened and asked for four changes, all made: calmer by default; only one pack of "bink"
+notes (smoother), one lower and one of clicks only; the console theme's voice as a happy little girl (then renamed 8-bit); and the Music toy.
 
 Not done, and why: one reviewer asked to drop the Meat theme as a risk beside health data. It stays because an
 organic theme was asked for by name; it is a fun theme nobody gets unless they pick it. Layout is the same in every

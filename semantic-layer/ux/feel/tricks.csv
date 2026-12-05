@@ -11,3 +11,7 @@ tab_slide,Sliding tab marker,The tab marker slides to the tab you open
 view_fade,View fade,A tab's view fades in
 pop_in,Pop-in,Menus and toasts pop in
 mark_tones,Mark tones,With sound on a mark plays a note as high as its value when you point at it
+stream_auto,Streams after a redraw,Flow bands stream once every time the chart redraws (they always stream under the pointer and on a pick)
+ui_sounds,Button and menu sounds,With sound on presses and tabs and menus and switches each make a small sound
+tile_notes,A note per tile,With sound on each tile a filter reaches plays its own rising note
+dot_notes,Dot notes,With sound on a dot that reaches a node in Flows rings that node's note and each thing you select adds bells

@@ -26,7 +26,13 @@ const M = [
   ['"Hear this chart" leaves sound switched on', "FEEL.hearing = false; FEEL.sound = was; return marks.length;", "FEEL.hearing = false; return marks.length;"],
   ['the wave marks the page’s own elements with classes', "const a = anim(el, frames, Object.assign({delay: delay || 0, fill: 'none'}, o));", "el.classList.add(name); const a = anim(el, frames, Object.assign({delay: delay || 0, fill: 'none'}, o));"],
   ['unticking a trick does nothing', "if (!own(el) && trick in FEEL.tricks) return !!FEEL.tricks[trick];", ""],
-  ['Starship uses the mallets', '"sound_pack": "mouth"', '"sound_pack": "mallets"'],
+  ['the default plays a note per tile again', "if (filterChanged && FEEL.on('tile_notes', w.el)) FEEL.play('note',", "if (filterChanged) FEEL.play('note',"],
+  ['presses and menus make sound by default', "if (UI_CUE[name] && !(p && p.force) && !FEEL.on('ui_sounds', p && p.el)) return false;", ""],
+  ['taking a selection away jingles', "if (n > TOY.lastN && FEEL.on('dot_notes', el || document.body))", "if (n !== TOY.lastN && FEEL.on('dot_notes', el || document.body))"],
+  ['dots ring in every theme', "state.tab === 'flows' && svg.classList.contains('fl-dots') && FEEL.on('dot_notes', svg);", "state.tab === 'flows' && svg.classList.contains('fl-dots');"],
+  ['varied colours override a theme’s own', "const variedNow = () => FEEL.varied && !THEME[FEEL.theme].look;", "const variedNow = () => FEEL.varied;"],
+  ['every chart gets the same colour', "SURF['tile:' + (i % TILE_LOOKS)]", "SURF['tile:0']"],
+  ['8-bit uses the mallets', '"sound_pack": "mouth"', '"sound_pack": "mallets"'],
 ];
 const only = process.argv[3]; let caught = 0, n = 0; const out = [];
 for (const [name, a, b] of M){

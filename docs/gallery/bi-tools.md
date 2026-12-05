@@ -1,8 +1,8 @@
 # DERPYBase features: BI tools
 
-Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. 3 features, each with its full clip. [Back to the whole gallery](README.md#bi-tools).
+Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. 5 features, each with its full clip. [Back to the whole gallery](README.md#bi-tools).
 
-[What survives export](#see-what-survives-before-you-export) · [T1: layer on your DB](#tableau-t1-our-semantic-layer-on-your-database) · [T1b: improve Tableau](#tableau-t1b-your-data-source-improved)
+[What survives export](#see-what-survives-before-you-export) · [T1: layer on your DB](#tableau-t1-our-semantic-layer-on-your-database) · [T1b: improve Tableau](#tableau-t1b-your-data-source-improved) · [Plugin in Power BI](#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table) · [Plugin in Tableau](#our-sankey-inside-tableau-desktop-filtering-a-native-sheet)
 
 ## See what survives, before you export
 
@@ -39,6 +39,34 @@ DERPYBase reads a published Tableau data source, keeps it as rows with every fie
 Built with: The module's own page, drawn from its run.
 
 Read more: [T1b · Your Tableau semantic layer, improved (draft)](../../modules/bi-improve/README.md) · added 2026-12-02
+
+## Our Sankey inside Power BI Desktop, cross-filtering a native table
+
+> **In review, [PR 95](https://github.com/Free-William/Derpybase/pull/95).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/plugin-in-power-bi.gif" width="720" alt="Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.">
+
+**Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.**
+
+The DERPYBase hybrids visual draws the Flows Sankey inside Power BI from the rows Power BI hands it, so the tool's own data and security layers stay in charge. Its picks select members in the host, which filters Power BI's own visuals. Recorded by BEAST-Claude on Power BI Desktop 2.160 with the shipped visual (test kit v3, unchanged), signed out, served from the local machine (Habitat 535 and 542).
+
+Built with: The Power BI custom visual (modules/bi-plugin).
+
+Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modules/bi-plugin/README.md) · added 2026-12-05
+
+## Our Sankey inside Tableau Desktop, filtering a native sheet
+
+> **In review, [PR 95](https://github.com/Free-William/Derpybase/pull/95).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/plugin-in-tableau.gif" width="720" alt="Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.">
+
+**Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.**
+
+The DERPYBase hybrids viz extension draws the same Sankey on a Tableau worksheet from the summary rows Tableau gives it, with Full Data Access off. Its picks select marks in Tableau, which filters the dashboard's other sheets. Recorded by BEAST-Claude on Tableau Desktop 2026.3 with test kit v4 as shipped: the first run found two manifest fields Desktop requires, and this is the rerun after the fix (Habitat 535 and 542).
+
+Built with: The Tableau viz extension (modules/bi-plugin).
+
+Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modules/bi-plugin/README.md) · added 2026-12-05
 
 ---
 

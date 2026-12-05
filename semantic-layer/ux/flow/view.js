@@ -291,7 +291,10 @@ const under = f => function(ctx, ...rest){ const save = E; E = Object.assign({},
 // One flow from rows: the grammar's pieces, ready to lay out. rows are claim grain {member_key, svc, <attr>, paid, payer, status}.
 function compute(rows, nodeRows, board, o){
   o = o || {};
-  const F = C.fields(board), m = C.mode(board), attr = F.attr || 'bill_kind', kind = F.weight || 'members';
+  // A journeys board (clock, colour, size: the host's dots on each member's own path) draws here as its still frame: the
+  // dots at date T, coloured by payer. The moving, coloured-and-sized journeys are the Studio tab's (journeys/dotflow.js).
+  const F0 = C.fields(board), jr = C.mode(board) === 'journeys', F = jr ? Object.assign({}, F0, {member: true, date: true}) : F0, m = jr ? 'dots' : C.mode(board);
+  const attr = F.attr === 'triage' ? 'bill_kind' : F.attr || 'bill_kind', kind = F.weight || 'members';
   const V = C.visits(rows, nodeRows, attr), Vall = V;
   V.stayers = Object.values(V.byMember).filter(vs => vs.length < 2).length;
   if (o.movers){ for (const [mm, vs] of Object.entries(V.byMember)) if (vs.length < 2){ delete V.byMember[mm]; V.nVisits--; V.claims -= vs[0].claims; } }
@@ -322,7 +325,7 @@ function draw(el, rows, nodeRows, board, o){
   if (o.onPick && !el.__flPick){ el.__flPick = true; el.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-cfd]'); if (!t || !el.__flCtx) return;
     const attr = t.dataset.cfd, value = t.dataset.cfv; el.__flOnPick({attr, value, members: [...memberSetOf(el.__flCtx, attr, value)].sort(), additive: e.ctrlKey || e.metaKey}); }); }
   el.__flCtx = ctx; el.__flOnPick = o.onPick;
-  return {mode: ctx.m, hybrid: ctx.hy, members: Object.keys(ctx.V.byMember).length, visits: ctx.V.nVisits, moves: ctx.V.nMoves, span: C.span(ctx.V)};
+  return {mode: C.mode(board), hybrid: ctx.hy, members: Object.keys(ctx.V.byMember).length, visits: ctx.V.nVisits, moves: ctx.V.nMoves, span: C.span(ctx.V)};
 }
 function staticSVG(ctx, W, H){
   const L = layout(ctx, W, H);

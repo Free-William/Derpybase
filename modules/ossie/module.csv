@@ -14,4 +14,4 @@ command,"python modules/ossie/ossie_bridge.py --help"
 tests,"python modules/ossie/test_ossie_bridge.py"
 status_design,proposed
 status_source,"written by one Claude session; one fresh-context review (Sonnet), all findings fixed"
-status_run,"35 tests, 30/30 mutations and a planner witness in a cloud container; one fresh review applied; Apache's validator not yet run"
+status_run,"36 tests, 31/31 mutations and a planner witness in a cloud container; one fresh review applied; Apache's validator not yet run"

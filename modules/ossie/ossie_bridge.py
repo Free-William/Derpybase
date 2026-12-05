@@ -1104,6 +1104,58 @@ def check_doc(doc):
     return errs
 
 
+def compare_docs(a, b):
+    """Name what changed between two Ossie documents, by identity rather than by bytes: datasets, each dataset's set of
+    fields and its primary key (ordered), each relationship's ends and its ORDERED column pairs, and each metric's
+    expressions. A schema-valid document can still drop a field or swap a key's target columns (which changes the
+    join), so a validator pass is paired with this. Returns a list of differences; empty means the same identities."""
+    def ds(doc):
+        return {d.get("name"): d for d in doc.get("datasets") or []}
+
+    def rels(doc):
+        return {r.get("name"): r for r in doc.get("relationships") or []}
+
+    def mets(doc):
+        out = {("model", m.get("name")): m for m in doc.get("metrics") or []}
+        for d in doc.get("datasets") or []:
+            out.update({(d.get("name"), m.get("name")): m for m in d.get("metrics") or []})
+        return out
+
+    def exprs(o):
+        e = o.get("expression") or {}
+        return sorted((x.get("dialect"), x.get("expression")) for x in e.get("dialects") or []) or [e.get("sql")]
+
+    diffs = []
+    da, db = ds(a), ds(b)
+    for n in sorted(set(da) ^ set(db), key=str):
+        diffs.append("dataset %s only in %s" % (n, "first" if n in da else "second"))
+    for n in sorted(set(da) & set(db), key=str):
+        fa = {f.get("name") for f in da[n].get("fields") or []}
+        fb = {f.get("name") for f in db[n].get("fields") or []}
+        for f in sorted(fa ^ fb, key=str):
+            diffs.append("dataset %s field %s only in %s" % (n, f, "first" if f in fa else "second"))
+        if list(da[n].get("primary_key") or []) != list(db[n].get("primary_key") or []):
+            diffs.append("dataset %s primary key %s -> %s" % (n, da[n].get("primary_key"), db[n].get("primary_key")))
+    ra, rb = rels(a), rels(b)
+    for n in sorted(set(ra) ^ set(rb), key=str):
+        diffs.append("relationship %s only in %s" % (n, "first" if n in ra else "second"))
+    for n in sorted(set(ra) & set(rb), key=str):
+        x, y = ra[n], rb[n]
+        if (x.get("from"), x.get("to")) != (y.get("from"), y.get("to")):
+            diffs.append("relationship %s ends %s->%s became %s->%s" % (n, x.get("from"), x.get("to"), y.get("from"), y.get("to")))
+        px = list(zip(x.get("from_columns") or [], x.get("to_columns") or []))
+        py = list(zip(y.get("from_columns") or [], y.get("to_columns") or []))
+        if px != py:
+            diffs.append("relationship %s column pairs %s became %s" % (n, px, py))
+    ma, mb = mets(a), mets(b)
+    for k in sorted(set(ma) ^ set(mb), key=str):
+        diffs.append("metric %s.%s only in %s" % (k[0], k[1], "first" if k in ma else "second"))
+    for k in sorted(set(ma) & set(mb), key=str):
+        if exprs(ma[k]) != exprs(mb[k]):
+            diffs.append("metric %s.%s expression changed" % k)
+    return diffs
+
+
 def check_schema(doc, schema_path=None):
     """Validate against Apache Ossie's JSON schema (vendored copy, see schema/README.md). Needs jsonschema; returns None
     when it isn't installed, so callers can say the check didn't run instead of saying it passed."""

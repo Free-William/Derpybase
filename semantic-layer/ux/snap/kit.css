@@ -13,13 +13,13 @@
 .skit .skit-tools{display:flex;gap:6px;justify-content:flex-end;margin-top:2px}
 .skit .chip{max-width:100%}
 .skit .chip .skit-lab{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.skit .skit-note{font-size:10.5px;color:var(--muted);margin-left:-2px}
+.skit .skit-note{font-size:11px;color:var(--muted);margin-left:-2px}
 body.snap .skit .chip[data-kind="plain"]{min-width:0;padding-right:8px}
 body.snap .skit .chip[data-kind="meas"]{margin-bottom:11px}
 body.snap .skit .chip[data-kind="dim"]{margin-top:2px}
 body.snap .skit .chip.skit-in-tray{cursor:grab}
 body.snap .skit .chip.skit-nofit{opacity:.62;border-style:dashed}
-body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:10px}
+body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:11px}
 .skit .chip .teeth{left:26px}
 .skit .snapcast{top:-12px}
 .skit.busy .skit-tray,.skit.busy .skit-sentence{pointer-events:none}

@@ -17,7 +17,8 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const browser = await chromium.launch();
   const open = async (o = {}) => { const ctx = await browser.newContext(Object.assign({viewport: {width: 1600, height: 1000}}, o)); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.goto('file://' + path.resolve(PAGE) + '#dash'); await p.waitForFunction(() => window.FEEL && document.querySelectorAll('#tiles .tile').length > 0); await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); }); return p; };
-  const tileText = p => p.evaluate(() => [...document.querySelectorAll('#tiles .tile')].map(t => [...t.querySelectorAll('td')].map(x => x.textContent).join('|') + (t.querySelector('svg') ? t.querySelector('svg').outerHTML.length : '')));
+  const tileText = p => p.evaluate(() => [...document.querySelectorAll('#tiles .tile')].map(t => [...t.querySelectorAll('td')].map(x => x.textContent).join('|') + [...t.querySelectorAll('svg text')].map(x => x.textContent).join('|')));
+  const clickBlock = async p => { const e = await p.$('#tiles .tile[data-ti="1"] [data-cfd="specialty"]'), b = await e.boundingBox(); await p.mouse.click(b.x + b.width - 5, b.y + b.height / 2); }; // the right edge: clear of the block's label
   const hwBar = async p => { const bars = await p.$$('#tiles .tile[data-ti="0"] [data-dv][data-cfd="payer"][data-cfv="HW"]'); return bars[Math.floor(bars.length * .55)]; };
 
   // ---- 1. defaults: quiet, and the page is the page
@@ -25,7 +26,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => FEEL.sound === false && FEEL.log.length === 0), 'sound is off by default');
   ok(await p.evaluate(() => document.getElementById('feelsound').getAttribute('aria-pressed') === 'false' && /Sound off/.test(document.getElementById('feelsound').textContent)), 'the sound button says it is off');
   ok(await p.evaluate(() => FEEL.theme === 'studio' && !document.body.dataset.feelLook), 'the default theme is Studio and puts no look on the page');
-  const base = await tileText(p);
+  await p.waitForTimeout(700); const base = await tileText(p);
   await (await hwBar(p)).click(); await p.waitForTimeout(900);
   ok(await p.evaluate(() => FEEL.log.length === 0), 'with sound off a cross-filter logs and plays nothing');
   ok(await p.evaluate(() => typeof AudioContext === 'undefined' || !FEEL.log.length), 'no audio is started while sound is off');
@@ -44,7 +45,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
 
   // ---- 2. a refusal is felt: Specialty can't reach member months
   await p.evaluate(() => { FEEL.setSound(true); FEEL.log.length = 0; });
-  await (await p.$('#tiles .tile[data-ti="1"] [data-cfd="specialty"]')).click(); await p.waitForTimeout(200);
+  await clickBlock(p); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.querySelectorAll('#feelfx .feel-line.no').length) === 2, 'two grey lines stop short at the two tiles Specialty can’t reach');
   ok(await p.evaluate(() => document.querySelectorAll('#feelfx .feel-line:not(.no)').length) === 1, 'one line runs to the tile it reaches', await p.evaluate(() => [...document.querySelectorAll('#feelfx .feel-line')].map(e => e.getAttribute('class') + e.getAttribute('d'))));
   await p.waitForTimeout(900);

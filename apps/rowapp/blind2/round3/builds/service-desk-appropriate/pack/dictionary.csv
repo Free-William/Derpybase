@@ -1,0 +1,35 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of record this is,code,,incident|request|change|ci|kb|person|group|comment,,service desk
+name,Display name,text,,,,service desk
+number,Ticket or article number,text,,,,service desk
+short_description,One-line summary,text,,,,agent
+description,Longer description,text,,,no description,agent
+status,Where a record stands in its workflow,code,,New|In progress|On hold|Resolved|Closed|Fulfilled|Rejected|Draft|Submitted|Approved|Scheduled|Implementing|Completed|Failed,,service desk
+impact,How many people or services are affected,code,,High|Medium|Low,,agent
+urgency,How fast it must be fixed,code,,High|Medium|Low,,agent
+category,Ticket category,code,,Hardware|Software|Network|Access|Email|Database|Security,,agent
+caller,Person who reported it (a person id),text,,,,agent
+assignee,Agent working it (a person id),text,,,unassigned,service desk
+group,Assignment group (a group id),text,,,no group,service desk
+opened_at,When it was opened (YYYY-MM-DDTHH:MM),text,,,,service desk
+hold_reason,Why work is paused,text,,,not on hold,agent
+resolution_notes,What was done to resolve it,text,,,not resolved,agent
+cause,Root cause (required for P1 resolution),text,,,no cause recorded,agent
+item,Catalog item requested,text,,,,service desk
+cost,Cost of the requested item,decimal,USD,,no cost,service desk
+approver,Person who approved (a person id),text,,,not approved,service desk
+change_type,Kind of change,code,,Standard|Normal|Emergency,,change manager
+risk,Risk of a change,code,,High|Medium|Low,,change manager
+backout_plan,How to undo a change,text,,,no backout plan,agent
+window_start,Planned start of the change window,text,,,not scheduled,agent
+requested_by,Person who requested a change (a person id),text,,,,agent
+ci_class,Class of configuration item,code,,Server|Laptop|Application|Network|Database,,cmdb
+environment,Environment of the CI,code,,Production|Staging|Office,,cmdb
+owner,Person owning the CI (a person id),text,,,no owner,cmdb
+role,Person's role,code,,Requester|Service desk agent|Resolver|Change Manager|Manager,,hr
+email,Work email,text,,,,hr
+dept,Department,text,,,,hr
+title,Knowledge article title,text,,,,kb
+body,Comment or article text,text,,,,agent
+ticket,Ticket a comment belongs to,text,,,,agent
+author,Comment author (a person id),text,,,,agent

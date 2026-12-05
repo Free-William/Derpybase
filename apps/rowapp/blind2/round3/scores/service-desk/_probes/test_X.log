@@ -1,0 +1,12 @@
+ok dashboard counts
+ok list + filters
+ok priority sorted
+ok create ticket
+ok workflow rules
+ok reprioritise
+ok breach shown
+ok dashboard updates
+ok kb search
+ok cmdb
+ALL PASS
+exit 0

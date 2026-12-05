@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bastion GRC</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f8;--panel:#fff;--ink:#181b26;--soft:#5e6475;--rule:#dfe2ea;--chip:#eef0f5;--acc:#3b4fa0;--acc2:#e9ecf8;
+--bad:#b3261e;--badbg:#fbeceb;--amb:#9a6200;--ambbg:#fdf3e1;--ok:#1d7a46;--okbg:#e5f4ea;--blue:#285e9e;--bluebg:#e8f0fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand{display:flex;gap:10px;align-items:center}.brand small{display:block;color:var(--soft);font-size:12px}
+.sp{flex:1}.top label{font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center}
+select,input,textarea{padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--panel)}
+textarea{width:100%;min-height:54px}
+.clock{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--soft)}.clock input{width:200px;padding:0}
+.banner{display:none;background:var(--ambbg);color:var(--amb);padding:8px 18px;font-size:13px}.banner.on{display:block}
+.layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 52px)}
+nav{background:var(--panel);border-right:1px solid var(--rule);padding:10px}
+nav h4{margin:14px 8px 4px;font-size:11px;text-transform:uppercase;color:var(--soft);letter-spacing:.05em}
+nav button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px;cursor:pointer}
+nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+.cnt{background:var(--chip);border-radius:10px;padding:0 7px;font-size:12px}.cnt.bad{background:var(--badbg);color:var(--bad)}
+main{padding:18px 24px;overflow:auto}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px}.sub{color:var(--soft);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.g4{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--soft);font-size:12px}.kpi.bad b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;background:var(--panel)}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;color:var(--soft);font-weight:600;cursor:pointer;user-select:none}
+td:first-child{white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--acc2)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--chip);font-size:12px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-bad{background:var(--badbg);color:var(--bad)}.p-amb{background:var(--ambbg);color:var(--amb)}.p-blue{background:var(--bluebg);color:var(--blue)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--acc)}.btn.sm{padding:3px 9px;font-size:12px}.btn.warn{background:var(--bad);border-color:var(--bad)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--rule);background:var(--panel);padding:4px 10px;border-radius:14px;cursor:pointer;font-size:12px}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.heat{display:grid;grid-template-columns:24px repeat(5,1fr);gap:3px;font-size:12px}
+.heat div{aspect-ratio:1.6;display:grid;place-items:center;border-radius:4px;font-weight:600}
+.heat .ax{background:none;color:var(--soft);font-weight:400}
+.bar{height:10px;background:var(--chip);border-radius:5px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.ws{position:fixed;top:57px;right:0;bottom:0;width:min(640px,100vw);background:var(--panel);border-left:1px solid var(--rule);box-shadow:-8px 0 24px #0002;transform:translateX(105%);transition:transform .15s;z-index:20;overflow:auto}
+.ws.open{transform:none}.wsin{padding:18px}
+.fields{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center}
+.fields label{font-size:12px;color:var(--soft)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.hist td{font-size:12px}.old{color:var(--soft);text-decoration:line-through}
+.muted{color:var(--soft);font-size:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:40;max-width:90vw}
+.toast.bad{background:var(--bad);color:#fff}
+.empty{color:var(--soft);padding:16px;text-align:center}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto}nav h4{display:none}nav button{width:auto;flex:none}.g4,.g2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="brand"><div class="logo">B</div><div><b id="title">Bastion GRC</b><small id="entity"></small></div></div>
+ <span class="sp"></span>
+ <div class="clock"><span>What we knew on</span><input type="range" id="asof" aria-label="As-of recorded time"><b id="asofLabel"></b><button class="btn ghost sm" id="live">Live</button></div>
+ <label>Acting as <select id="me" aria-label="Acting as"></select></label>
+</div>
+<div class="banner" id="banner"></div>
+<div class="layout"><nav id="nav"></nav><main id="main"></main></div>
+<div class="ws" id="ws"><div class="wsin" id="wsin"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const DATA=/*DATA*/null;
+/*EXPR*/
+/*ROWCORE*/
+/*APP*/
+}
+</script>
+</body>
+</html>

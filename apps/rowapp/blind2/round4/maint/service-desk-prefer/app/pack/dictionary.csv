@@ -1,0 +1,96 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of record this is,code,,incident|request|change|problem|kb|ci|person|group|comment|slapause|dataconflict|subcategory|notice|approval_exception,,service desk
+name,Short description or display name,text,,,,service desk
+number,Ticket or article number,text,,,,service desk
+status,Where a record stands in its workflow,code,,New|In progress|On hold|Resolved|Closed|Cancelled|Awaiting approval|Approved|Rejected|Draft|Scheduled|Implementing|Review|Rolled back|Investigating|Known error|Published|Retired|In service|Maintenance|In stock|Awaiting CAB|Info requested,,service desk
+impact,"How many people or services are affected (1 high, 3 low)",code,,1|2|3,,service desk
+urgency,"How fast it must be fixed (1 high, 3 low)",code,,1|2|3,,service desk
+category,Area of IT the record belongs to,code,,Network|Hardware|Software|Access|Email|Security|Database|General|Other,,service desk
+description,Longer description,text,,,no description,requester
+requester,Person who raised or is affected by the record,text,,,internal record,service desk
+assigned_to,Staff member working on it,text,,,unassigned,resolver group
+assignment_group,Team that owns the work,text,,,unassigned,resolver group
+opened_at,"When the record was opened (local, YYYY-MM-DDTHH:MM)",text,,,,service desk
+resolved_at,When the work was finished,text,,,not resolved,resolver group
+hold_reason,Why the clock is paused,code,,Awaiting customer|Awaiting vendor|Awaiting change|Awaiting parts,not on hold,resolver group
+resolution_code,How it was resolved,code,,Fixed|Workaround|No fault found|Duplicate|User error|Fulfilled|Withdrawn,not resolved,resolver group
+resolution_notes,What was done,text,,,no notes yet,resolver group
+reopen_reason,Why a resolved record went back to work,text,,,never reopened,service desk
+closed_by,Staff member who closed the record,text,,,not closed,service desk
+approval_required,Whether a manager must approve before work starts,code,,yes|no,,service desk
+approved_by,Who approved it,text,,,not approved,approver
+due,Promised date,date,,,no due date,service desk
+contact_type,How the record arrived,code,,Phone|Email|Portal|Walk-up|Monitoring,,service desk
+change_type,"Standard, Normal or Emergency change",code,,Standard|Normal|Emergency,,change manager
+risk,Risk of making the change,code,,Low|Medium|High,,change manager
+plan,Implementation plan,text,,,no plan yet,change owner
+backout_plan,How to undo the change,text,,,no back-out plan yet,change owner
+planned_start,Start of the change window,date,,,not scheduled,change owner
+planned_end,End of the change window,date,,,not scheduled,change owner
+implementer,Who carries the change out,text,,,not named,change owner
+close_code,Outcome of the change,code,,Successful|Successful with issues|Failed,not closed,change owner
+close_notes,Notes on the outcome,text,,,none yet,change owner
+root_cause,Underlying cause of a problem,text,,,unknown,problem owner
+workaround,A way to avoid the problem meanwhile,text,,,none yet,problem owner
+permanent_fix,The change that removes the cause,text,,,none yet,problem owner
+body,Article text or comment text,text,,,empty,author
+author,Who wrote the article,text,,,,author
+reviewed_by,Second person who reviewed the article,text,,,not reviewed,author
+created_by,Who wrote the comment,text,,,,author
+visibility,Who may see a comment,code,,Public|Internal,,author
+role,Job role,code,,Employee|Service desk agent|Resolver|Manager|Change manager|Partner agent,,HR roster
+team,Assignment group the person belongs to,text,,,not in a team,HR roster
+email,Work e-mail,text,,,,HR roster
+location,Office or site,text,,,,HR roster
+ci_type,Kind of configuration item,code,,Server|Network|Application|Database|Printer|Laptop,,cmdb
+criticality,Business criticality of a configuration item,code,,Tier 1|Tier 2|Tier 3,,cmdb
+owner,Person accountable for the configuration item,text,,,,cmdb
+paused_from,When an SLA pause started (YYYY-MM-DDTHH:MM),text,,,,service desk
+paused_to,When an SLA pause ended,text,,,still paused,service desk
+pause_reason,Hold reason that paused the SLA clock,text,,,,service desk
+asset_tag,Procurement asset tag (e.g. A-10021),text,,,no asset tag,cmdb
+serial_number,Manufacturer serial number,text,,,not recorded,cmdb
+owner_email,"Owning team or person e-mail, as procurement records it",text,,,no owner recorded,cmdb
+conflict_attr,Field on which a feed and the stored record disagree,text,,,,cmdb
+stored_value,Value the record held when the disagreement was found,text,,,blank,cmdb
+stored_source,Where the stored value came from,text,,,unknown,cmdb
+feed_value,Value the feed proposed,text,,,blank,cmdb
+feed_source,Which feed proposed it,text,,,,cmdb
+conflict_status,Whether someone has decided the disagreement,code,,Open|Kept stored value|Took feed value,,cmdb
+decided_by,Who decided the disagreement,text,,,not decided,cmdb
+decided_at,When the disagreement was decided,text,,,not decided,cmdb
+subcategory,Second level under the category (see the subcategory records),text,,,,service desk
+category_legacy,The single-level category the record had before the two-level split,text,,,,service desk
+parent_category,Category a subcategory belongs to,text,,,,service desk
+catalog_item,Service catalogue item a request was raised from,code,,Application Access|Hardware|Software|Network|General,not a catalogue item,service desk
+requested_for,"Person who will receive what is requested, when raised on their behalf",text,,,the requester,service desk
+manager,Line manager (person record),text,,,no line manager recorded,HR roster
+rejected_by,Who rejected the request,text,,,not rejected,approver
+rejection_reason,Why the request was rejected,text,,,not rejected,approver
+notice_to,Person a notification was sent to,text,,,,service desk
+notice_type,What a notification is about,code,,Approval request|Approval reminder|Rejected|Approved,,service desk
+sent_at,When the notification was sent,text,,,,service desk
+approval_exception,Approval exception that applies (on a person: their exception; on a request: the one used),text,,,none,service desk
+exc_for,Person an approval exception is for,text,,,,service desk
+exc_scope,Catalogue item the exception covers,text,,,,service desk
+exc_from,First day the exception applies,date,,,,service desk
+exc_to,Last day the exception applies,date,,,,service desk
+exc_reason,Why the exception was granted,text,,,,service desk
+authorised_by,"Who authorised the exception, and how",text,,,,service desk
+country,Country whose business calendar applies to this person's tickets,code,,UK|DE|SG,not recorded (default calendar),HR roster
+resolution_method,How the incident was fixed,code,,Rebooted|Reinstalled software|Reconfigured|Replaced hardware|Applied patch|Workaround applied|Password reset|Access granted|User guidance|No fault found|Duplicate|Other,not recorded,resolver group
+root_cause_code,Underlying cause of the incident,code,,Faulty patch|Capacity|Hardware failure|Configuration error|Software defect|User error|Third-party outage|Network fault|Unknown,not recorded,problem owner
+close_code_review,Whether the old close code still needs sorting into method or cause,code,,Needs review|Reviewed,nothing to review,service desk
+close_code_reviewed_by,Team lead who sorted the old close code,text,,,not reviewed,service desk
+can_approve_emergency,On the on-call emergency change approver rota,code,,yes|no,not an emergency approver,change manager
+emergency_approved_by,On-call approver who authorised an emergency change (may be by phone),text,,,not authorised,change manager
+emergency_authorised_at,When and how the emergency approver authorised it,text,,,not authorised,change manager
+implemented_at,When implementation finished,text,,,not implemented,change owner
+pir_outcome,CAB post-implementation review: was the emergency justified,code,,Justified|Not justified,not reviewed,change manager
+pir_comment,CAB comment on the post-implementation review,text,,,not reviewed,change manager
+pir_by,CAB member who recorded the review,text,,,not reviewed,change manager
+pir_at,When the review was recorded,text,,,not reviewed,change manager
+cab_member,Sits on the Change Advisory Board,code,,yes|no,not on the CAB,change manager
+cab_decision,Latest CAB decision on a change,code,,Approved|Rejected|Questions,no CAB decision,change manager
+cab_by,CAB member who made the latest decision,text,,,no CAB decision,change manager
+cab_question,Question CAB sent back to the requester,text,,,no question,change manager

@@ -1,0 +1,29 @@
+Beacon Service Desk (BLEND experiment, service desk / ITSM): what changed where.
+Build: python3 build.py -> out/app.html.  Test: node test.js (rebuilds first).
+Started from the finance-close app (its engine changes 1 to 5 are kept as they were). Engine changes made for this app,
+all marked "SERVICEDESK" in the code:
+
+ENGINE
+- rowapp.py
+  1. Cross-batch conflicts. transition_gate() now holds a row as HOLD-CONFLICT when a different source gives a different
+     value for a (entity, attr) that already has a stored value. It never reaches the store; only that row is held (the
+     rest of the entity's change proceeds). Exempt: attrs with transition rules (the state machine decides), edges, and
+     attrs whose dictionary row says on_conflict=update. The template only held conflicts inside one batch.
+  2. transition_gate() returns a third list (conflicts); build() writes them as holds.
+  3. dictionary.csv gains an on_conflict column (hold | update; blank means hold). Read by build(), carried in the
+     page's dictionary so the browser gate applies the same rule.
+  4. Holds in store.json now carry id, source and origin (the template dropped source and origin).
+- rowcore.js (page gate)
+  5. gate(rows, me, meta): the same conflict hold as rowapp.py, using meta.source; conflicts hold only their own row.
+  6. Holds get ids; page holds keep source and origin.
+  7. resolveHold(id, 'keep'|'accept', ...): a person resolves a conflict. 'accept' stores the held value through the rest of
+     the gate with source "Conflict resolved by <person>"; 'keep' leaves the stored value. The decision (who, when) is kept
+     on the hold, persisted in localStorage next to page batches, and replayed on load.
+- expr.js, derpybase_mini.py: unchanged.
+
+PACK (pack/): app.csv (SLA hours, manager limit, today), dictionary.csv (48 fields, 19 lists), rules.csv (54 rows:
+  start states, paths and guards for incidents, requests and changes), computed.csv (priority matrix, SLA, amended-after-
+  sign-off flags, CI health), views.csv (15 saved filters), make_sample.py + rows.csv (invented data; planted holds).
+
+APP CODE (app/): page.html, app.js. Code-only logic: which fields each button stamps (resolved_by, closed_by, approved_by,
+  implementer = acting person), id allocation, signed-versus-now panel (reads the store's archived rows), screens.

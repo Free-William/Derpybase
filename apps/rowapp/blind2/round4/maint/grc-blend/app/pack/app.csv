@@ -1,0 +1,32 @@
+key,value
+title,Bastion GRC
+subtitle,"Risk, control, audit and policy management for Fenwick Harbor Mutual (invented insurer)"
+entity_name,Fenwick Harbor Mutual (invented insurer)
+accent,#2f4f8a
+today,2026-12-03
+high,10
+medium,5
+critical,20
+appetite,12
+signoff_attr,status
+signoff_states,Accepted|Reviewed|Closed|Published
+stamp.Accepted,approver
+stamp.Reviewed,reviewer
+stamp.Closed,validator
+stamp.Published,approver
+fields.risk,name|description|category|owner|likelihood|impact|treatment|residual_likelihood|residual_impact|acceptance_rationale
+fields.control,name|control_ref|description|owner|control_type|frequency|nature|sox|business_unit|in_scope|retire_reason
+fields.test,name|test_period|tester|result|evidence
+fields.issue,name|description|severity|owner|action_plan|due|closure_evidence|closure_type|committee_review|committee_comment
+fields.policy,name|description|framework|author|version|next_review|classification
+columns.risk,name|category|owner|inherent|rating|residual|controls|status
+columns.control,control_ref|name|owner|frequency|nature|effectiveness|open_issues|status|in_scope
+columns.test,name|control_name|test_period|tester|result|reviewer|status
+columns.issue,name|severity|owner|due|overdue|status|closure_type|closure_evidence|validator|decommission_review
+columns.policy,name|framework|version|author|next_review|status
+exception_max_days,365
+exception_max_days_new,183
+fields.exception,name|policy|justification|compensating_controls|expiry|requester|extended_scope|board_approval|approval_date|minutes_ref|conditions|rejection_reason
+columns.exception,name|policy|expiry|shown_status|extended|approver|board_approval|conditions
+stamp.Policy owner approved,policy_approver
+stamp.Approved,approver

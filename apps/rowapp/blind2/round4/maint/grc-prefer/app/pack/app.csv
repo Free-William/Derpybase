@@ -1,0 +1,13 @@
+key,value
+title,Bastion GRC
+subtitle,"Risk, control, issue and policy management for Calloway Ridge Financial (invented company)"
+entity_name,Calloway Ridge Financial Group
+today,2026-12-04
+appetite,12
+cro_limit,15
+high_score,10
+medium_score,5
+critical_score,20
+max_waiver_days,182
+extended_max_days,548
+pass_rate,95

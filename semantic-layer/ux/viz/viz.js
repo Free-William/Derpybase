@@ -292,7 +292,7 @@
     suppress: 'Small-cell suppression', slicer: 'Slicers', slicer_range: 'Range slicer on a date', cross_filter: 'Click a chart to cross-filter',
     cross_highlight: 'Cross-highlight', slicer_reach: "Says when a slicer can't reach a tile, and why",
     flow_map: 'Flows: nodes on a map', flow_bubbles: 'Flows: bubbles sized by a measure', flow_network: 'Flows: network of links',
-    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots',
+    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots', flow_journeys: 'Flows: journeys through zones on a clock',
     flow_nodes: 'Flows: merge nodes by dragging', flow_hy_payer: 'Flows: a chart inside each node', flow_hy_strip: 'Flows: journey strip beside the dots',
     states: 'Result states on every mark',
   };

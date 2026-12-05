@@ -1,8 +1,44 @@
 # DERPYBase features: Architecture
 
-One tall table, told several ways, and the shapes it turns into. 7 features, each with its full clip. [Back to the whole gallery](README.md#architecture).
+One tall table, told several ways, and the shapes it turns into. 10 features, each with its full clip. [Back to the whole gallery](README.md#architecture).
 
-[The tall table](#one-tall-table-the-tower) · [The hourglass](#the-whole-architecture-the-hourglass) · [Baggage tags](#the-tall-table-as-baggage-tags) · [Index cards](#the-tall-table-as-index-cards) · [Tall and wide](#tall-rows-and-wide-tables-are-the-same-facts) · [Star or one big table](#star-or-one-big-table-what-a-join-repeats) · [The core line](#the-core-line)
+[Typed: the tower](#the-tower-built-from-a-sentence) · [Typed: the hourglass](#the-hourglass-built-from-a-sentence) · [Typed: pivot](#pivot-and-unpivot-built-from-a-sentence) · [The tall table](#one-tall-table-the-tower) · [The hourglass](#the-whole-architecture-the-hourglass) · [Baggage tags](#the-tall-table-as-baggage-tags) · [Index cards](#the-tall-table-as-index-cards) · [Tall and wide](#tall-rows-and-wide-tables-are-the-same-facts) · [Star or one big table](#star-or-one-big-table-what-a-join-repeats) · [The core line](#the-core-line)
+
+## The tower, built from a sentence
+
+<img src="../images/build-tower.gif" width="720" alt="Someone types &quot;stack intake rows into tags coloured by source&quot; and the tower's sentence snaps to match; then &quot;same but drawn as baggage tags&quot; turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.">
+
+**Someone types "stack intake rows into tags coloured by source" and the tower's sentence snaps to match; then "same but drawn as baggage tags" turns the same 22,388 rows into bags that each hold up to 100 rows of one kind.**
+
+The tower, the baggage tags and the index cards are one form on the hybrids bench with a "drawn as" piece. The words are planned in the page, with no language model, and the step list says which word set which piece. The counts match the hand-written explainer.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## The hourglass, built from a sentence
+
+<img src="../images/build-hourglass.gif" width="720" alt="A typed sentence draws the architecture hourglass from sources to reports with its width showing fields, and &quot;same but running top to bottom&quot; stands it upright with every stage labelled beside it.">
+
+**A typed sentence draws the architecture hourglass from sources to reports with its width showing fields, and "same but running top to bottom" stands it upright with every stage labelled beside it.**
+
+The hourglass is a form on the hybrids bench: what to draw, what the width shows, what the gate shows and which way it runs are pieces. Its counts match the hand-written explainer.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## Pivot and unpivot, built from a sentence
+
+<img src="../images/build-pivot.gif" width="720" alt="&quot;Unpivot one row per claim version, every column&quot; draws three wide rows becoming 30 tall cells; &quot;same but turned sideways&quot; lays the same facts out with claim versions across.">
+
+**"Unpivot one row per claim version, every column" draws three wide rows becoming 30 tall cells; "same but turned sideways" lays the same facts out with claim versions across.**
+
+Tall rows and wide tables hold the same facts. On the bench the direction, the grain, the columns and the as-of date are pieces of one sentence.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## One tall table: the tower
 
@@ -12,7 +48,7 @@ One tall table, told several ways, and the shapes it turns into. 7 features, eac
 
 Every fact, definition, rule, link and decision is a row in one tall table, saying where it came from, when it was true, when it was learned and whether it's approved. One real row is followed through one run of the reference kernel, and every count comes from that run.
 
-Built with: An explainer page, drawn from a kernel run.
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -24,7 +60,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 Narrow where it must agree, wide where it can vary. Many formats come in, one gate checks every fact and holds odd ones for a person, one store keeps the single source of truth, and copies shaped for speed are rebuilt from it.
 
-Built with: An explainer page, drawn from a kernel run.
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -36,7 +72,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 The same story as the tower, told with a metaphor most people have lived: each fact gets tags in the dictionary's words, its batch, its approval and dates, and every report reads the tags without opening a bag.
 
-Built with: An explainer page, drawn from a kernel run.
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -48,7 +84,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 A telling for people who think in paper: one card per fact with who, what and value, and a footer saying where and when it came from. A table, a timeline, one pile per word and a trail home are all layouts of the same cards.
 
-Built with: An explainer page, drawn from a kernel run.
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -60,7 +96,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 Snapping a column in is a pivot and taking it out is an unpivot. A column's tabs say what its value really changes with, measured over every claim version in the store, so a column the board lets you snap never needs two values in one cell.
 
-Built with: Snap boards.
+Built with: Snap boards. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [How DERPYBase works, in pieces: Tall rows and wide tables are the same facts](../28-how-it-works-in-pieces.md#tall-rows-and-wide-tables-are-the-same-facts) · added 2026-12-03
 

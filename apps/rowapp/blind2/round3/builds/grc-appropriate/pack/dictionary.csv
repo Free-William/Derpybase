@@ -1,0 +1,41 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|unit|risk|control|test|issue|requirement|policy|exception|comment,,grc admin
+name,Display name or title,text,,,,grc admin
+description,Longer description,text,,,no description,risk owner
+role,Person's GRC role,code,,Risk owner|Control owner|Internal auditor|Compliance officer|Chief risk officer,,grc admin
+email,Work email,text,,,,grc admin
+unit,Business unit (a unit entity id),text,,,,grc admin
+owner,Accountable person (a person entity id),text,,,unassigned,grc admin
+category,Risk category,code,,Operational|Cyber|Compliance|Financial|Strategic|Third party,,risk owner
+likelihood,Inherent likelihood 1 (rare) to 5 (almost certain),integer,,,not assessed,risk owner
+impact,Inherent impact 1 (minor) to 5 (severe),integer,,,not assessed,risk owner
+res_likelihood,Residual likelihood after controls 1 to 5,integer,,,not assessed,risk owner
+res_impact,Residual impact after controls 1 to 5,integer,,,not assessed,risk owner
+treatment,How the risk is handled,code,,Mitigate|Accept|Transfer|Avoid,not decided,risk owner
+accepted_by,Person who accepted the residual risk (a person entity id),text,,,not accepted,chief risk officer
+status,Where a record stands in its workflow,code,,Identified|Assessed|Treated|Accepted|Closed|Draft|Active|Retired|Planned|In progress|Completed|Reviewed|Open|Remediation|Validation|In review|Approved|Requested|Rejected|Expired,,grc admin
+ref,External or internal reference code,text,,,,grc admin
+control_type,Control nature,code,,Preventive|Detective|Corrective,,control owner
+automation,How the control runs,code,,Manual|Automated|IT-dependent manual,,control owner
+frequency,How often the control operates,code,,Continuous|Daily|Weekly|Monthly|Quarterly|Annual,,control owner
+tester,Person testing (a person entity id),text,,,unassigned,internal auditor
+reviewer,Person reviewing the test (a person entity id),text,,,no reviewer yet,internal auditor
+result,Test conclusion,code,,Pass|Fail,not concluded,internal auditor
+sample_size,Items sampled in the test,integer,,,not sampled,internal auditor
+exceptions_found,Sampled items that failed,integer,,,not counted,internal auditor
+evidence,Evidence references (separated by semicolons),text,,,no evidence attached,internal auditor
+planned_for,Date the test is planned for,date,,,not scheduled,internal auditor
+severity,Issue severity,code,,Critical|High|Medium|Low,,internal auditor
+opened,Date the issue was raised,date,,,,internal auditor
+due,Due date,date,,,no due date,risk owner
+plan,Remediation plan,text,,,no plan yet,risk owner
+validator,Person validating remediation (a person entity id),text,,,not validated,internal auditor
+root_cause,Why the issue happened,text,,,not analysed,risk owner
+framework,Regulation or standard,code,,ISO 27001|SOC 2|NIST CSF|GDPR|Solvency II,,compliance officer
+version,Document version,text,,,,compliance officer
+author,Person who wrote the policy (a person entity id),text,,,,compliance officer
+approver,Person approving (a person entity id),text,,,not approved,compliance officer
+review_by,Date of next scheduled review,date,,,no review date,compliance officer
+expires,Date an exception expires,date,,,no expiry,compliance officer
+justification,Why an exception is needed,text,,,no justification,risk owner
+body,Comment text,text,,,,grc admin

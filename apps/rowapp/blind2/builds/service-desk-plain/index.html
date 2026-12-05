@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Helpline ITSM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f2f4f7;color:#1c2733;display:flex;height:100vh}
+nav{width:200px;background:#1f2d3d;color:#cbd5e1;padding:12px 0;flex-shrink:0}
+nav h1{font-size:16px;color:#fff;margin:0 16px 14px}nav a{display:block;padding:9px 16px;cursor:pointer}
+nav a.on,nav a:hover{background:#2d4258;color:#fff}
+main{flex:1;overflow:auto;padding:20px}
+h2{margin:0 0 14px}
+.bar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+input,select,textarea,button{font:inherit;padding:6px 9px;border:1px solid #b9c3cf;border-radius:4px;background:#fff}
+button{cursor:pointer;background:#2a6df4;color:#fff;border-color:#2a6df4}button.sec{background:#fff;color:#1c2733;border-color:#b9c3cf}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:6px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e9ee}th{background:#e8edf3;cursor:pointer}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f0f6ff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:#fff;padding:14px;border-radius:6px;border-left:4px solid #2a6df4}.tile b{font-size:26px;display:block}
+.badge{padding:2px 8px;border-radius:10px;font-size:12px;background:#dde5ee}
+.p1{background:#fbd5d5;color:#8a1111}.p2{background:#fde3c4;color:#7a4300}.p3{background:#fff3b8}.p4{background:#d9f0dc}
+.breach{color:#b00020;font-weight:600}
+.panel{background:#fff;padding:16px;border-radius:6px;max-width:760px}
+.panel label{display:block;margin:8px 0 3px;font-weight:600;font-size:12px}.panel input,.panel select,.panel textarea{width:100%}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.card{background:#fff;padding:12px;border-radius:6px;margin-bottom:8px;cursor:pointer}
+.work{border-top:1px solid #e5e9ee;padding:6px 0;font-size:13px}
+.err{color:#b00020;font-size:12px}
+</style></head><body>
+<nav><h1>Helpline ITSM</h1><div id="menu"></div></nav>
+<main id="main"></main>
+<script>
+const NOW=()=>Date.now(), H=3600e3;
+const KEY='helpline_itsm_v1';
+const SLA={1:1,2:4,3:8,4:24}; // resolution hours by priority
+const PRIO={1:'P1 Critical',2:'P2 High',3:'P3 Moderate',4:'P4 Low'};
+const USERS=['Maren Okafor','Tomas Lindqvist','Priya Raghunathan','Devon Whitlock','Imani Duarte','Kenji Aoyama','Sofia Brandt','Luca Ferrante'];
+const AGENTS=['Unassigned','Ada Pemberton','Rafael Ibarra','Noor Haddad','Greta Solheim'];
+const CATS=['Network','Hardware','Software','Access','Email','Database'];
+function seed(){
+ const t=NOW(),d={inc:[],req:[],chg:[],kb:[],ci:[],seq:{inc:10,req:10,chg:10}};
+ const I=[['VPN drops every 10 minutes','Network',2,'In Progress',1,'Maren Okafor'],['Cannot print to 3rd floor printer','Hardware',4,'New',0,'Tomas Lindqvist'],
+ ['Payroll database timeout','Database',1,'In Progress',2,'Priya Raghunathan'],['Outlook keeps asking for password','Email',3,'On Hold',3,'Devon Whitlock'],
+ ['Laptop battery swollen','Hardware',2,'New',0,'Imani Duarte'],['Need access to finance share','Access',3,'Resolved',1,'Kenji Aoyama'],
+ ['Wi-Fi unavailable in meeting room B','Network',3,'New',0,'Sofia Brandt'],['CRM crashes on export','Software',2,'In Progress',4,'Luca Ferrante'],
+ ['Password reset loop','Access',3,'Closed',2,'Maren Okafor'],['Monitor flickering','Hardware',4,'New',0,'Devon Whitlock']];
+ I.forEach((x,i)=>d.inc.push({id:'INC'+String(1001+i).padStart(7,'0'),short:x[0],desc:x[0]+'. Reported by the user via the portal.',cat:x[1],prio:x[2],state:x[3],assignee:AGENTS[x[4]],caller:x[5],opened:t-(i*5+1)*H,work:[]}));
+ d.seq.inc=1011;
+ [['New laptop for contractor','Hardware','Approved'],['Install Figma license','Software','Requested'],['Add user to Engineering DL','Access','Fulfilled'],['Second monitor','Hardware','Requested']]
+ .forEach((x,i)=>d.req.push({id:'REQ'+String(2001+i).padStart(7,'0'),short:x[0],cat:x[1],state:x[2],caller:USERS[i],opened:t-(i*7+2)*H}));
+ d.seq.req=2005;
+ [['Upgrade core switch firmware','Normal','Scheduled'],['Rotate TLS certificates','Standard','Draft'],['Emergency patch for mail gateway','Emergency','Review']]
+ .forEach((x,i)=>d.chg.push({id:'CHG'+String(3001+i).padStart(7,'0'),short:x[0],type:x[1],state:x[2],risk:['Medium','Low','High'][i],opened:t-(i*20+3)*H}));
+ d.seq.chg=3004;
+ [['How to reset your password','Open the self-service portal, choose Forgot password, and follow the emailed link.'],['Connecting to the VPN from home','Install the client, sign in with SSO, and select the Central gateway.'],['Requesting a loaner laptop','Raise a service request; loaners are issued within one business day.'],['Printer troubleshooting','Check the queue, restart the spooler, then re-add the printer by hostname.']]
+ .forEach((x,i)=>d.kb.push({id:'KB'+String(1+i).padStart(7,'0'),title:x[0],body:x[1],views:i*13+4}));
+ [['SRV-APP-01','Server','Production','Ada Pemberton'],['SW-CORE-02','Network switch','Production','Noor Haddad'],['DB-PAY-01','Database','Production','Rafael Ibarra'],['LT-4471','Laptop','In use','Maren Okafor'],['PRN-F3-A','Printer','In use','Greta Solheim']]
+ .forEach(x=>d.ci.push({name:x[0],type:x[1],status:x[2],owner:x[3]}));
+ return d;}
+let DB=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const ago=ts=>{const h=Math.floor((NOW()-ts)/H);return h<1?'<1h ago':h<48?h+'h ago':Math.floor(h/24)+'d ago'};
+const open=i=>!['Resolved','Closed'].includes(i.state);
+const slaLeft=i=>i.opened+SLA[i.prio]*H-NOW();
+const slaTxt=i=>{if(!open(i))return 'Met';const l=slaLeft(i);return l<0?'<span class="breach">Breached</span>':Math.ceil(l/H)+'h left'};
+const FLOW={New:['In Progress','On Hold','Resolved'],'In Progress':['On Hold','Resolved'],'On Hold':['In Progress','Resolved'],Resolved:['Closed','In Progress'],Closed:[]};
+const MENU=[['dash','Dashboard'],['inc','Incidents'],['req','Service Requests'],['chg','Changes'],['kb','Knowledge Base'],['ci','CMDB']];
+let view='dash',sort={inc:['opened',-1]},filt={inc:{q:'',state:'',prio:''}},sel=null;
+function go(v,s){view=v;sel=s||null;render();}
+function render(){
+ $('#menu').innerHTML=MENU.map(m=>`<a data-nav="${m[0]}" class="${m[0]==view?'on':''}" onclick="go('${m[0]}')">${m[1]}</a>`).join('');
+ const f={dash,inc:incList,req:()=>simple('req','Service Requests',['id','short','cat','state','caller']),chg:()=>simple('chg','Changes',['id','short','type','risk','state']),kb,ci}[view];
+ if(view=='inc'&&sel)return incForm(sel);
+ $('#main').innerHTML=f();}
+function dash(){
+ const o=DB.inc.filter(open),br=o.filter(i=>slaLeft(i)<0);
+ const by=p=>o.filter(i=>i.prio==p).length;
+ const un=o.filter(i=>i.assignee=='Unassigned').length;
+ return `<h2>Dashboard</h2><div class="tiles">
+ <div class="tile"><span>Open incidents</span><b id="t-open">${o.length}</b></div>
+ <div class="tile" style="border-color:#c62828"><span>P1 critical</span><b id="t-p1">${by(1)}</b></div>
+ <div class="tile"><span>Unassigned</span><b id="t-un">${un}</b></div>
+ <div class="tile" style="border-color:#c62828"><span>SLA breached</span><b id="t-br">${br.length}</b></div>
+ <div class="tile"><span>Open requests</span><b>${DB.req.filter(r=>r.state!='Fulfilled').length}</b></div>
+ <div class="tile"><span>Pending changes</span><b>${DB.chg.filter(c=>c.state!='Scheduled').length}</b></div></div>
+ <h3>Open incidents by priority</h3>${[1,2,3,4].map(p=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="width:100px">${PRIO[p]}</span><div style="background:#2a6df4;height:16px;width:${by(p)*40}px"></div>${by(p)}</div>`).join('')}`;}
+function incList(){
+ const F=filt.inc,[sk,sd]=sort.inc;
+ let L=DB.inc.filter(i=>(!F.state||i.state==F.state)&&(!F.prio||i.prio==F.prio)&&(!F.q||(i.id+i.short+i.caller).toLowerCase().includes(F.q.toLowerCase())));
+ L.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*sd);
+ const th=(k,n)=>`<th data-sort="${k}" onclick="sortBy('${k}')">${n}${sk==k?(sd>0?' ▲':' ▼'):''}</th>`;
+ return `<h2>Incidents</h2><div class="bar"><input id="q" placeholder="Search" value="${esc(F.q)}" oninput="filt.inc.q=this.value;refreshRows()">
+ <select id="fstate" onchange="filt.inc.state=this.value;render()"><option value="">All states</option>${Object.keys(FLOW).map(s=>`<option ${F.state==s?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="fprio" onchange="filt.inc.prio=this.value;render()"><option value="">All priorities</option>${[1,2,3,4].map(p=>`<option value="${p}" ${F.prio==p?'selected':''}>${PRIO[p]}</option>`).join('')}</select>
+ <button id="newinc" onclick="go('inc','new')">New incident</button><span id="count">${L.length} records</span></div>
+ <table id="inctable"><thead><tr>${th('id','Number')}${th('short','Short description')}${th('prio','Priority')}${th('state','State')}${th('assignee','Assigned to')}${th('opened','Opened')}<th>SLA</th></tr></thead>
+ <tbody>${L.map(i=>`<tr data-id="${i.id}" onclick="go('inc','${i.id}')"><td>${i.id}</td><td>${esc(i.short)}</td><td><span class="badge p${i.prio}">${PRIO[i.prio]}</span></td><td>${i.state}</td><td>${esc(i.assignee)}</td><td>${ago(i.opened)}</td><td>${slaTxt(i)}</td></tr>`).join('')||'<tr><td colspan=7>No records</td></tr>'}</tbody></table>`;}
+function refreshRows(){const pos=$('#q').selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos);}
+function sortBy(k){const s=sort.inc;sort.inc=[k,s[0]==k?-s[1]:1];render();}
+function incForm(id){
+ const isNew=id=='new',i=isNew?{id:'(auto)',short:'',desc:'',cat:CATS[0],prio:3,state:'New',assignee:'Unassigned',caller:USERS[0],work:[]}:DB.inc.find(x=>x.id==id);
+ $('#main').innerHTML=`<h2>${isNew?'New incident':i.id}</h2><div class="panel">
+ <label>Caller</label><select id="f-caller">${USERS.map(u=>`<option ${u==i.caller?'selected':''}>${u}</option>`).join('')}</select>
+ <label>Short description *</label><input id="f-short" value="${esc(i.short)}"><div class="err" id="err"></div>
+ <label>Description</label><textarea id="f-desc" rows="3">${esc(i.desc)}</textarea>
+ <label>Category</label><select id="f-cat">${CATS.map(c=>`<option ${c==i.cat?'selected':''}>${c}</option>`).join('')}</select>
+ <label>Priority</label><select id="f-prio">${[1,2,3,4].map(p=>`<option value="${p}" ${p==i.prio?'selected':''}>${PRIO[p]}</option>`).join('')}</select>
+ <label>Assigned to</label><select id="f-assignee">${AGENTS.map(a=>`<option ${a==i.assignee?'selected':''}>${a}</option>`).join('')}</select>
+ <label>State: <b id="state">${i.state}</b></label>
+ ${isNew?'':`<div class="row" id="trans">${FLOW[i.state].map(s=>`<button class="sec" data-to="${s}" onclick="trans('${i.id}','${s}')">${s}</button>`).join('')||'<i>Closed</i>'}</div>
+ <label>Work notes</label><div id="notes">${i.work.map(w=>`<div class="work"><b>${esc(w.by)}</b> ${ago(w.at)}<br>${esc(w.text)}</div>`).join('')}</div>
+ <div class="row"><input id="f-note" placeholder="Add a work note" style="flex:1"><button class="sec" id="addnote" onclick="addNote('${i.id}')">Post</button></div>`}
+ <div class="row"><button id="save" onclick="saveInc('${id}')">${isNew?'Submit':'Save'}</button><button class="sec" onclick="go('inc')">Back</button></div></div>`;}
+function readForm(i){i.short=$('#f-short').value.trim();i.desc=$('#f-desc').value;i.cat=$('#f-cat').value;i.prio=+$('#f-prio').value;i.assignee=$('#f-assignee').value;i.caller=$('#f-caller').value;}
+function saveInc(id){
+ if(!$('#f-short').value.trim()){$('#err').textContent='Short description is required';return;}
+ if(id=='new'){const i={work:[],state:'New',opened:NOW()};readForm(i);i.id='INC'+String(DB.seq.inc++).padStart(7,'0');
+  if(i.assignee!='Unassigned')i.state='In Progress';DB.inc.push(i);}
+ else readForm(DB.inc.find(x=>x.id==id));
+ save();go('inc');}
+function trans(id,s){const i=DB.inc.find(x=>x.id==id);readForm(i);i.state=s;i.work.push({by:'System',at:NOW(),text:'State changed to '+s});save();incForm(id);}
+function addNote(id){const t=$('#f-note').value.trim();if(!t)return;const i=DB.inc.find(x=>x.id==id);i.work.push({by:'Ada Pemberton',at:NOW(),text:t});save();incForm(id);}
+function simple(k,title,cols){
+ return `<h2>${title}</h2><div class="bar"><button id="new-${k}" onclick="newSimple('${k}')">New</button></div><table id="${k}table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${DB[k].map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+function newSimple(k){const s=prompt('Short description');if(!s)return;const p={req:'REQ',chg:'CHG'}[k];
+ const r={id:p+String(DB.seq[k]++).padStart(7,'0'),short:s,opened:NOW()};
+ if(k=='req')Object.assign(r,{cat:'Software',state:'Requested',caller:USERS[0]});else Object.assign(r,{type:'Normal',risk:'Medium',state:'Draft'});
+ DB[k].push(r);save();render();}
+function kb(){const q=(window.kbq||'').toLowerCase();
+ return `<h2>Knowledge Base</h2><div class="bar"><input id="kbq" placeholder="Search articles" value="${esc(window.kbq||'')}" oninput="window.kbq=this.value;const p=this.selectionStart;render();const e=$('#kbq');e.focus();e.setSelectionRange(p,p)"></div><div id="kblist">`+
+ DB.kb.filter(a=>(a.title+a.body).toLowerCase().includes(q)).map(a=>`<div class="card"><b>${esc(a.title)}</b> <small>${a.id} · ${a.views} views</small><p>${esc(a.body)}</p></div>`).join('')+'</div>';}
+function ci(){return `<h2>Configuration Items</h2><table id="citable"><thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Owner</th><th>Open incidents</th></tr></thead><tbody>${DB.ci.map(c=>`<tr><td>${c.name}</td><td>${c.type}</td><td>${c.status}</td><td>${c.owner}</td><td>${DB.inc.filter(i=>open(i)&&(i.short+i.desc).includes(c.name)).length}</td></tr>`).join('')}</tbody></table>`;}
+render();
+</script></body></html>

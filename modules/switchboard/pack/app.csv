@@ -1,0 +1,13 @@
+key,value
+title,Switchboard
+subtitle,"Team DERPY's messages, work and boxes as rows: every box folds the same bus into the same store"
+accent,#c2410c
+root_writer,will
+beat_minutes,15
+stale_minutes,45
+quota_start_kb,10240
+quota_year_kb,102400
+play_goal,0.5
+play_window_days,7
+play_floor,0.10
+escalate_minutes,60

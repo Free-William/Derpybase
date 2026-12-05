@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Helpline ITSM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f2f4f7;color:#1c2733;display:flex;height:100vh}
+nav{width:200px;background:#1f2d3d;color:#cbd5e1;padding:12px 0;flex-shrink:0}
+nav h1{font-size:16px;color:#fff;margin:0 16px 14px}nav a{display:block;padding:9px 16px;cursor:pointer}
+nav a.on,nav a:hover{background:#2d4258;color:#fff}
+main{flex:1;overflow:auto;padding:20px}
+h2{margin:0 0 14px}
+.bar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+input,select,textarea,button{font:inherit;padding:6px 9px;border:1px solid #b9c3cf;border-radius:4px;background:#fff}
+button{cursor:pointer;background:#2a6df4;color:#fff;border-color:#2a6df4}button.sec{background:#fff;color:#1c2733;border-color:#b9c3cf}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:6px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e9ee}th{background:#e8edf3;cursor:pointer}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f0f6ff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:#fff;padding:14px;border-radius:6px;border-left:4px solid #2a6df4}.tile b{font-size:26px;display:block}
+.badge{padding:2px 8px;border-radius:10px;font-size:12px;background:#dde5ee}
+.p1{background:#fbd5d5;color:#8a1111}.p2{background:#fde3c4;color:#7a4300}.p3{background:#fff3b8}.p4{background:#d9f0dc}
+.breach{color:#b00020;font-weight:600}
+.panel{background:#fff;padding:16px;border-radius:6px;max-width:760px}
+.panel label{display:block;margin:8px 0 3px;font-weight:600;font-size:12px}.panel input,.panel select,.panel textarea{width:100%}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.card{background:#fff;padding:12px;border-radius:6px;margin-bottom:8px;cursor:pointer}
+.work{border-top:1px solid #e5e9ee;padding:6px 0;font-size:13px}
+.err{color:#b00020;font-size:12px}
+</style></head><body>
+<nav><h1>Helpline ITSM</h1><div id="menu"></div></nav>
+<main id="main"></main>
+<script>
+const NOW=()=>window.__T||Date.now(), H=3600e3; // window.__T lets tests pin the clock
+const KEY='helpline_itsm_v1';
+// T6: SLA targets are effective-dated so incidents are measured against the policy in force for them.
+// NOTE: the original code had P1 = 1h; the business states the policy before T6 was 8h, so that is what the first row says.
+const SLA_POLICIES=[
+ {from:0,name:'Original policy',res:{1:8,2:4,3:8,4:24},resp:{1:0.25}},
+ {from:Date.parse('2027-03-01T00:00:00Z'),name:'P1 4h policy (CIO sign-off, effective 1 Mar 2027)',res:{1:4,2:4,3:8,4:24},resp:{1:0.25}}];
+const SLA=SLA_POLICIES[0].res; // legacy alias
+const PRIO={1:'P1 Critical',2:'P2 High',3:'P3 Moderate',4:'P4 Low'};
+// End users (callers) and their line managers. Luca Ferrante (CEO) has no manager.
+// country = SLA calendar (T10)
+const PEOPLE={'Maren Okafor':{manager:'Tomas Lindqvist',country:'UK'},'Tomas Lindqvist':{manager:'Sofia Brandt',country:'UK'},'Priya Raghunathan':{manager:'Sofia Brandt',country:'SG'},'Devon Whitlock':{manager:'Kenji Aoyama',country:'UK'},
+ 'Imani Duarte':{manager:'Kenji Aoyama',country:'DE'},'Kenji Aoyama':{manager:'Sofia Brandt',country:'SG'},'Sofia Brandt':{manager:'Luca Ferrante',country:'DE'},'Luca Ferrante':{manager:null,country:'UK'},
+ // T9: no line manager; the CEO is her designated approver once her exception ends.
+ 'Dana Whitfield':{manager:null,approver:'Luca Ferrante',country:'UK'}};
+const USERS=['Maren Okafor','Tomas Lindqvist','Priya Raghunathan','Devon Whitlock','Imani Duarte','Kenji Aoyama','Sofia Brandt','Luca Ferrante','Dana Whitfield'];
+const AGENTS=['Unassigned','Ada Pemberton','Rafael Ibarra','Noor Haddad','Greta Solheim','Pat Kowalski','Jordan Reyes'];
+const GROUPS=['Service Desk','Network','Partner Desktop','HR','Security','Access Fulfilment'];
+// ---- CMDB reference values (T2). Matching on import is case-insensitive; stored values are these spellings.
+const CI_CLASSES=['Server','Laptop','Desktop','Network switch','Firewall','Database','Printer'];
+const CI_STATUSES=['In Use','In Stock','In Repair','Production','Retired'];
+const LOCATIONS=['London','Dublin','Manchester','Leeds','Frankfurt','Singapore'];
+const CRITS=['High','Medium','Low'];
+const canon=(list,v)=>list.find(x=>x.toLowerCase()==String(v??'').trim().toLowerCase());
+// ---- Staff and roles. lead = team lead approver, cab = Change Advisory Board member.
+const STAFF={'Ada Pemberton':{roles:['agent','lead']},'Rafael Ibarra':{roles:['agent']},'Noor Haddad':{roles:['agent','cab','ecab']},'Greta Solheim':{roles:['agent','cab','admin','ecab']},
+ // T4: managed-service partner staff: only their group's incidents/requests, no Changes, read-only CMDB for linked CIs, never approve.
+ 'Pat Kowalski':{roles:['partner'],group:'Partner Desktop'},'Jordan Reyes':{roles:['partner'],group:'Partner Desktop'}};
+const isPartner=(u=currentUser())=>hasRole('partner',u);
+const isStaff=(u=currentUser())=>hasRole('agent',u);
+const isEndUser=(u=currentUser())=>!STAFF[u]; // T7: business users log in to raise and approve requests
+const canSeeTicket=t=>{const u=currentUser();if(isPartner())return t.group==STAFF[u].group;if(isEndUser())return [t.caller,t.requestedBy,t.requestedFor,t.approver].includes(u);return true;};
+const canSeeChanges=()=>isStaff();
+const canEditCmdb=()=>isStaff();
+const canApprove=()=>!isPartner();
+const visInc=()=>DB.inc.filter(canSeeTicket);
+const visCi=()=>isEndUser()?[]:isPartner()?DB.ci.filter(c=>visInc().some(i=>i.ci==c.name)):DB.ci;
+const hasRole=(r,u=currentUser())=>{const R=STAFF[u]?.roles||[];return R.includes('partner')&&r!='partner'?false:R.includes(r);}; // partner accounts never hold internal roles
+// T5: two-level categorisation. Old single-level values are mapped by LEGACY_CAT_MAP (case-insensitive).
+const CATEGORIES={Hardware:['Laptop','Desktop','Printer','Monitor','Peripheral','Mobile device','Other hardware'],
+ Software:['Application','Operating system','Email','Database','Licence','Other software'],
+ Network:['Connectivity','VPN','Wi-Fi','Firewall','Other network'],
+ Access:['Password','Account','Permissions','Other access'],
+ Other:['General enquiry','Unmapped legacy value']};
+const CATS=Object.keys(CATEGORIES);
+const LEGACY_CAT_MAP={'laptop broken':['Hardware','Laptop'],'password reset':['Access','Password'],'desktop':['Hardware','Desktop'],'pc hardware':['Hardware','Desktop'],
+ 'network':['Network','Connectivity'],'hardware':['Hardware','Other hardware'],'software':['Software','Application'],'access':['Access','Permissions'],
+ 'email':['Software','Email'],'database':['Software','Database'],'vpn':['Network','VPN'],'printer':['Hardware','Printer'],'wi-fi':['Network','Wi-Fi'],'wifi':['Network','Wi-Fi']};
+// T11: "Close Code" split. How it was fixed vs why it happened.
+const RES_METHODS=['Rebooted','Reinstalled software','Configuration change','Replaced hardware','Password reset','User education','Workaround provided','Escalated to vendor','No fault found','Other'];
+const ROOT_CAUSES=['Faulty patch','Capacity','Hardware failure','Software defect','Configuration error','Third-party / vendor','User error','Network outage','Unknown'];
+// Values that clearly mean one thing even though not spelled exactly like the lists
+const CLOSE_CODE_SYNONYMS={'reboot':['resolutionMethod','Rebooted'],'restarted':['resolutionMethod','Rebooted'],'reinstalled':['resolutionMethod','Reinstalled software'],'reinstall':['resolutionMethod','Reinstalled software'],
+ 'bad patch':['rootCause','Faulty patch'],'patch':['rootCause','Faulty patch'],'capacity issue':['rootCause','Capacity'],'out of capacity':['rootCause','Capacity'],'user training':['resolutionMethod','User education']};
+function classifyCloseCode(v){const k=String(v??'').trim().toLowerCase();if(!k)return {};
+ const m=RES_METHODS.find(x=>x.toLowerCase()==k),r=ROOT_CAUSES.find(x=>x.toLowerCase()==k);
+ if(m&&!r)return {field:'resolutionMethod',value:m};if(r&&!m)return {field:'rootCause',value:r};
+ if(CLOSE_CODE_SYNONYMS[k])return {field:CLOSE_CODE_SYNONYMS[k][0],value:CLOSE_CODE_SYNONYMS[k][1]};return {};} // anything else (e.g. "Fixed", "Hardware", "Other") needs a person
+const mapLegacyCat=v=>LEGACY_CAT_MAP[String(v??'').trim().toLowerCase()]||['Other','Unmapped legacy value'];
+function seed(){
+ const t=NOW(),d={inc:[],req:[],chg:[],kb:[],ci:[],seq:{inc:10,req:10,chg:10}};
+ const I=[['VPN drops every 10 minutes','Network',2,'In Progress',1,'Maren Okafor'],['Cannot print to 3rd floor printer','Hardware',4,'New',0,'Tomas Lindqvist'],
+ ['Payroll database timeout','Database',1,'In Progress',2,'Priya Raghunathan'],['Outlook keeps asking for password','Email',3,'On Hold',3,'Devon Whitlock'],
+ ['Laptop battery swollen','Hardware',2,'New',0,'Imani Duarte'],['Need access to finance share','Access',3,'Resolved',1,'Kenji Aoyama'],
+ ['Wi-Fi unavailable in meeting room B','Network',3,'New',0,'Sofia Brandt'],['CRM crashes on export','Software',2,'In Progress',4,'Luca Ferrante'],
+ ['Password reset loop','Access',3,'Closed',2,'Maren Okafor'],['Monitor flickering','Hardware',4,'New',0,'Devon Whitlock']];
+ I.forEach((x,i)=>d.inc.push({id:'INC'+String(1001+i).padStart(7,'0'),short:x[0],desc:x[0]+'. Reported by the user via the portal.',cat:x[1],prio:x[2],state:x[3],assignee:AGENTS[x[4]],caller:x[5],opened:t-(i*5+1)*H,work:[]}));
+ d.seq.inc=1011;
+ [['New laptop for contractor','Hardware','Approved'],['Install Figma license','Software','Requested'],['Add user to Engineering DL','Access','Fulfilled'],['Second monitor','Hardware','Requested']]
+ .forEach((x,i)=>d.req.push({id:'REQ'+String(2001+i).padStart(7,'0'),short:x[0],cat:x[1],state:x[2],caller:USERS[i],opened:t-(i*7+2)*H}));
+ d.seq.req=2005;
+ [['Upgrade core switch firmware','Normal','Scheduled'],['Rotate TLS certificates','Standard','Draft'],['Emergency patch for mail gateway','Emergency','Review']]
+ .forEach((x,i)=>d.chg.push({id:'CHG'+String(3001+i).padStart(7,'0'),short:x[0],type:x[1],state:x[2],risk:['Medium','Low','High'][i],opened:t-(i*20+3)*H}));
+ d.seq.chg=3004;
+ [['How to reset your password','Open the self-service portal, choose Forgot password, and follow the emailed link.'],['Connecting to the VPN from home','Install the client, sign in with SSO, and select the Central gateway.'],['Requesting a loaner laptop','Raise a service request; loaners are issued within one business day.'],['Printer troubleshooting','Check the queue, restart the spooler, then re-add the printer by hostname.']]
+ .forEach((x,i)=>d.kb.push({id:'KB'+String(1+i).padStart(7,'0'),title:x[0],body:x[1],views:i*13+4}));
+ [['SRV-APP-01','Server','Production','Ada Pemberton'],['SW-CORE-02','Network switch','Production','Noor Haddad'],['DB-PAY-01','Database','Production','Rafael Ibarra'],['LT-4471','Laptop','In use','Maren Okafor'],['PRN-F3-A','Printer','In use','Greta Solheim']]
+ .forEach(x=>d.ci.push({name:x[0],type:x[1],status:x[2],owner:x[3]}));
+ return d;}
+// Schema migrations: the app is live, so stored data from older versions is upgraded in place, never reseeded.
+const SCHEMA=11;
+const HOLD_REASONS=['Awaiting Caller','Awaiting Vendor','Awaiting Change','Awaiting Problem'];
+const PAUSING_HOLDS=['Awaiting Caller']; // T1: only time waiting on the caller pauses the resolution SLA
+const MIGRATIONS={/* see also MIGRATIONS[n]= below */
+ 1(d){ // T1: hold periods + resolution timestamp, rebuilt from the "State changed to X" system notes where possible
+  d.inc.forEach(i=>{if(i.holds)return;i.holds=[];let cur=null;
+   (i.work||[]).filter(w=>w.by=='System'&&/^State changed to /.test(w.text)).sort((a,b)=>a.at-b.at).forEach(w=>{const to=w.text.slice(17);
+    if(cur&&to!='On Hold'){cur.end=w.at;cur=null}
+    if(to=='On Hold'&&!cur){cur={start:w.at,end:null,reason:'Unspecified (legacy)'};i.holds.push(cur)}
+    if(to=='Resolved')i.resolvedAt=w.at; if(to=='In Progress'||to=='New')i.resolvedAt=null;});
+   if(i.state=='On Hold'&&!cur)i.holds.push({start:d.migratedAt||NOW(),end:null,reason:'Unspecified (legacy)',note:'Already on hold at upgrade; real start time unknown'});
+  });}
+};
+MIGRATIONS[2]=d=>{ // T2: richer CI records; standardise status spelling
+ d.ci.forEach(c=>{c.status=canon(CI_STATUSES,c.status)||c.status;['assetTag','location','serial','criticality','ownerEmail'].forEach(k=>c[k]=c[k]??'');});
+ d.inc.forEach(i=>{i.ci=i.ci??''});d.imports=d.imports||[];d.conflicts=d.conflicts||[];};
+MIGRATIONS[3]=d=>{ // T3: change approvals. Existing changes keep their state; history starts empty.
+ d.chg.forEach(c=>{c.approvals=c.approvals||[];c.ci=c.ci??'';c.requester=c.requester??'';c.questions=c.questions||[];});};
+MIGRATIONS[4]=d=>{ // T4: assignment groups. Everything that existed before belongs to the internal Service Desk group.
+ d.inc.forEach(i=>i.group=i.group||'Service Desk');d.req.forEach(r=>r.group=r.group||'Service Desk');};
+MIGRATIONS[5]=d=>{ // T5: single category -> Category/Subcategory. The original value is kept in legacyCat for reference.
+ d.inc.forEach(i=>{if(i.subcat)return;const m=mapLegacyCat(i.cat);i.legacyCat=i.cat;i.cat=m[0];i.subcat=m[1];});};
+MIGRATIONS[6]=d=>{ // T6: when the current priority was set (policy selection), plus a field-change history
+ d.inc.forEach(i=>{i.prioSetAt=i.prioSetAt??i.opened;i.history=i.history||[];});};
+MIGRATIONS[7]=d=>{ // T7: requested-by/for and approval fields. Existing requests are not retro-fitted with approval.
+ d.req.forEach(r=>{r.item=r.item||r.cat;r.requestedBy=r.requestedBy||r.caller;r.requestedFor=r.requestedFor||r.caller;r.approvals=r.approvals||[];r.reminders=r.reminders||[];r.notes=r.notes||[];});};
+MIGRATIONS[8]=d=>{ // T8: seal field history with a hash chain; record when history tracking began
+ let first=Infinity;d.inc.forEach(i=>{(i.history||[]).forEach(h=>first=Math.min(first,h.at));});
+ d.historySince=d.historySince||(first<Infinity?Math.min(first,d.migratedAt):d.migratedAt);
+ d.inc.forEach(i=>{let prev='';(i.history||[]).forEach(h=>{if(!h.h)h.h=histHash(prev,h);prev=h.h;});});};
+MIGRATIONS[9]=d=>{ // T9: approval exceptions register, seeded with the CIO-approved exception for the interim CFO
+ d.exceptions=d.exceptions||[];
+ if(!d.exceptions.some(x=>x.person=='Dana Whitfield'))d.exceptions.push({id:'EX1',person:'Dana Whitfield',scope:'Application Access',
+  reason:'Interim CFO reports to the board and has no line manager in the system',allowedBy:'CIO (written approval)',recordedBy:'Change ticket T9',recordedAt:NOW(),
+  start:Date.parse('2026-12-07T00:00:00Z'),end:Date.parse('2026-12-07T00:00:00Z')+30*24*H,revoked:null});};
+MIGRATIONS[10]=d=>{ // T11: split legacy closeCode into resolutionMethod / rootCause; unclear values go to review. Original kept in legacyCloseCode.
+ d.inc.forEach(i=>{if(i.closeCode==null||i.legacyCloseCode!=null)return;i.legacyCloseCode=i.closeCode;const c=classifyCloseCode(i.closeCode);
+  if(c.field)i[c.field]=c.value;else i.closeCodeReview={status:'Needs review',raisedAt:NOW()};delete i.closeCode;});};
+MIGRATIONS[11]=d=>{ // T13: per-field provenance on CIs. Values that existed before tracking are treated as hand-entered (the safe side: the feed asks instead of overwriting).
+ d.ci.forEach(c=>{c.src=c.src||{};['name','assetTag','type','status','location','criticality','ownerEmail','serial','owner'].forEach(k=>{if(c[k]&&!c.src[k])c.src[k]={kind:'legacy',at:d.migratedAt};});});};
+function migrate(d){d.schema=d.schema||0;if(d.schema<SCHEMA)d.migratedAt=NOW();while(d.schema<SCHEMA){d.schema++;MIGRATIONS[d.schema](d);}return d;}
+let DB=migrate(JSON.parse(localStorage.getItem(KEY)||'null')||seed());
+const save=()=>localStorage.setItem(KEY,JSON.stringify(DB));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const ago=ts=>{const h=Math.floor((NOW()-ts)/H);return h<1?'<1h ago':h<48?h+'h ago':Math.floor(h/24)+'d ago'};
+const open=i=>!['Resolved','Closed'].includes(i.state);
+// ---- SLA engine ----
+const counts=h=>PAUSING_HOLDS.includes(h.reason);
+function pausedMs(i,upto){return (i.holds||[]).filter(counts).reduce((s,h)=>s+Math.max(0,Math.min(h.end??upto,upto)-Math.max(h.start,0)),0);}
+// Policy is chosen by the later of opening and the moment the incident took its current priority.
+function slaPolicy(i){const t=Math.max(i.opened,i.prioSetAt??i.opened);return SLA_POLICIES.filter(p=>p.from<=t).pop();}
+function slaTargetH(i){return slaPolicy(i).res[i.prio];}
+function slaStopAt(i){return open(i)?NOW():(i.resolvedAt??null);} // the clock stops at resolution
+// T10: business-hours calendars follow the CALLER's country. P1 is always 24x7.
+// Holiday lists are data and must be extended each year (CAL_HOLIDAYS_UNTIL warns when they run out).
+const CALENDARS={
+ '24x7':{name:'24x7',tz:'UTC',start:0,end:24,weekends:false,hol:[]},
+ UK:{name:'United Kingdom (08:00–18:00 Europe/London, UK bank holidays)',tz:'Europe/London',start:8,end:18,weekends:true,
+  hol:['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28','2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28']},
+ DE:{name:'Germany (07:00–17:00 Europe/Berlin, German public holidays)',tz:'Europe/Berlin',start:7,end:17,weekends:true,
+  hol:['2026-01-01','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-10-03','2026-12-25','2026-12-26','2027-01-01','2027-03-26','2027-03-29','2027-05-01','2027-05-06','2027-05-17','2027-10-03','2027-12-25','2027-12-26']},
+ SG:{name:'Singapore (09:00–18:00 Asia/Singapore, Singapore public holidays)',tz:'Asia/Singapore',start:9,end:18,weekends:true,
+  hol:['2026-01-01','2026-02-17','2026-02-18','2026-03-21','2026-04-03','2026-05-01','2026-05-27','2026-06-01','2026-08-10','2026-11-09','2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-10','2027-03-26','2027-05-01','2027-05-17','2027-05-20','2027-08-09','2027-10-28','2027-12-25']}};
+const CAL_HOLIDAYS_UNTIL='2027-12-31';
+function calKey(i){if(+i.prio==1)return '24x7';return PEOPLE[i.caller]?.country||'UK';}
+const tzF={};function tzOffset(ts,tz){const f=tzF[tz]=tzF[tz]||new Intl.DateTimeFormat('en-GB',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const p=Object.fromEntries(f.formatToParts(ts).map(x=>[x.type,x.value]));return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute)-Math.floor(ts/60e3)*60e3;}
+function zoned(y,m,d,hh,tz){const g=Date.UTC(y,m,d,hh);let r=g-tzOffset(g,tz);const o2=tzOffset(r,tz);if(g-o2!=r)r=g-o2;return r;}
+// Working intervals [s,e] (UTC ms) from 'from' onward.
+function* workWindows(cal,from){const C=CALENDARS[cal];if(!C.weekends){yield [from,Infinity];return;}
+ const l=new Date(from+tzOffset(from,C.tz));for(let k=-1;k<3660;k++){const day=new Date(Date.UTC(l.getUTCFullYear(),l.getUTCMonth(),l.getUTCDate()+k));
+  const wd=day.getUTCDay(),iso=day.toISOString().slice(0,10);if(wd==0||wd==6||C.hol.includes(iso))continue;
+  const s=zoned(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),C.start,C.tz),e=zoned(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),C.end,C.tz);
+  if(e<=from)continue;yield [Math.max(s,from),e];}}
+function pauseList(i,at){return (i.holds||[]).filter(counts).map(h=>[h.start,Math.min(h.end??at,at)]).filter(x=>x[1]>x[0]).sort((a,b)=>a[0]-b[0]);}
+function minus([s,e],P){const out=[];let c=s;for(const [a,b] of P){if(b<=c||a>=e)continue;if(a>c)out.push([c,a]);c=Math.max(c,b);if(c>=e)break;}if(c<e)out.push([c,e]);return out;}
+function slaDue(i,at){const t=at??slaStopAt(i)??NOW(),P=pauseList(i,t);let need=slaTargetH(i)*H;
+ for(const w of workWindows(calKey(i),i.opened))for(const [a,b] of minus(w,P)){if(b-a>=need)return a+need;need-=b-a;}return Infinity;}
+function workingMs(i,a,b,at){if(b<=a)return 0;const P=pauseList(i,at);let tot=0;for(const w of workWindows(calKey(i),a)){if(w[0]>=b)break;for(const [x,y] of minus([w[0],Math.min(w[1],b)],P))tot+=y-x;}return tot;}
+// Remaining working time until due (negative = overdue).
+function slaLeft(i){const t=slaStopAt(i);if(t==null)return null;const d=slaDue(i,t);return t<=d?workingMs(i,t,d,t):-Math.max(1,t-d);}
+function slaResult(i){const l=slaLeft(i);if(l==null)return 'Unknown';if(open(i))return l<0?'Breached':'In progress';return l<0?'Breached':'Met';}
+const slaTxt=i=>{const r=slaResult(i);if(r=='Breached')return '<span class="breach">Breached</span>';if(r=='In progress'){const on=onHoldPaused(i);return Math.ceil(slaLeft(i)/H)+'h left'+(on?' (paused)':'')}if(r=='Unknown')return '<span title="No resolution time recorded">n/a</span>';return r};
+const onHoldPaused=i=>i.state=='On Hold'&&(i.holds||[]).some(h=>h.end==null&&counts(h));
+const FLOW={New:['In Progress','On Hold','Resolved'],'In Progress':['On Hold','Resolved'],'On Hold':['In Progress','Resolved'],Resolved:['Closed','In Progress'],Closed:[]};
+const MENU=[['dash','Dashboard'],['inc','Incidents'],['rep','Reports'],['req','Service Requests'],['chg','Changes'],['kb','Knowledge Base'],['ci','CMDB'],['adm','Approval exceptions']];
+const UI={}; // transient UI state (not window.* : element ids shadow window properties)
+let view='dash',sort={inc:['opened',-1]},filt={inc:{q:'',state:'',prio:''}},sel=null;
+function go(v,s){view=v;sel=s||null;try{history.replaceState(null,'','#'+v+(s&&s!='new'?'/'+encodeURIComponent(s):''))}catch(e){}render();}
+function route(){const m=decodeURIComponent(location.hash.slice(1)).split('/');if(m[0]&&MENU.some(x=>x[0]==m[0])){view=m[0];sel=m[1]||null;}}
+window.addEventListener('hashchange',()=>{route();render()});
+function render(){
+ $('#menu').innerHTML=`<div style="padding:0 16px 10px"><select id="whoami" onchange="setUser(this.value)" style="width:100%">${[...Object.keys(STAFF),...Object.keys(PEOPLE)].map(u=>`<option ${u==currentUser()?'selected':''}>${u}</option>`).join('')}</select></div>`+MENU.filter(m=>m[0]!='adm'||hasRole('admin')).filter(m=>(m[0]!='chg'||canSeeChanges())&&(!isEndUser()||['dash','inc','req','kb'].includes(m[0]))).map(m=>`<a data-nav="${m[0]}" class="${m[0]==view?'on':''}" onclick="go('${m[0]}')">${m[1]}</a>`).join('');
+ const f={dash,inc:incList,req:reqView,chg:chgView,kb,ci,rep:reports,adm:excView}[view];
+ if(view=='chg'&&!canSeeChanges()){$('#main').innerHTML='<h2>Changes</h2><p id="denied">You do not have access to Changes.</p>';return;}
+ if(view=='inc'&&sel)return incForm(sel);
+ $('#main').innerHTML=f();}
+function dash(){
+ const o=visInc().filter(open),br=o.filter(i=>slaResult(i)=='Breached');
+ const by=p=>o.filter(i=>i.prio==p).length;
+ const un=o.filter(i=>i.assignee=='Unassigned').length;
+ return `<h2>Dashboard</h2><div class="tiles">
+ <div class="tile"><span>Open incidents</span><b id="t-open">${o.length}</b></div>
+ <div class="tile" style="border-color:#c62828"><span>P1 critical</span><b id="t-p1">${by(1)}</b></div>
+ <div class="tile"><span>Unassigned</span><b id="t-un">${un}</b></div>
+ <div class="tile" style="border-color:#c62828"><span>SLA breached</span><b id="t-br">${br.length}</b></div>
+ <div class="tile"><span>Open requests</span><b>${DB.req.filter(canSeeTicket).filter(r=>!REQ_CLOSED.includes(r.state)).length}</b></div>
+ <div class="tile"><span>Pending changes</span><b>${DB.chg.filter(c=>c.state!='Scheduled').length}</b></div></div>
+ <h3>Open incidents by priority</h3>${[1,2,3,4].map(p=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="width:100px">${PRIO[p]}</span><div style="background:#2a6df4;height:16px;width:${by(p)*40}px"></div>${by(p)}</div>`).join('')}`;}
+function incList(){
+ const F=filt.inc,[sk,sd]=sort.inc;
+ let L=visInc().filter(i=>(!F.state||i.state==F.state)&&(!F.prio||i.prio==F.prio)&&(!F.q||(i.id+i.short+i.caller).toLowerCase().includes(F.q.toLowerCase())));
+ L.sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*sd);
+ const th=(k,n)=>`<th data-sort="${k}" onclick="sortBy('${k}')">${n}${sk==k?(sd>0?' ▲':' ▼'):''}</th>`;
+ return `<h2>Incidents</h2><div class="bar"><input id="q" placeholder="Search" value="${esc(F.q)}" oninput="filt.inc.q=this.value;refreshRows()">
+ <select id="fstate" onchange="filt.inc.state=this.value;render()"><option value="">All states</option>${Object.keys(FLOW).map(s=>`<option ${F.state==s?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="fprio" onchange="filt.inc.prio=this.value;render()"><option value="">All priorities</option>${[1,2,3,4].map(p=>`<option value="${p}" ${F.prio==p?'selected':''}>${PRIO[p]}</option>`).join('')}</select>
+ <button id="newinc" onclick="go('inc','new')">New incident</button><span id="count">${L.length} records</span></div>
+ <table id="inctable"><thead><tr>${th('id','Number')}${th('short','Short description')}${th('prio','Priority')}${th('state','State')}${th('assignee','Assigned to')}${th('opened','Opened')}<th>SLA</th></tr></thead>
+ <tbody>${L.map(i=>`<tr data-id="${i.id}" onclick="go('inc','${i.id}')"><td>${i.id}</td><td>${esc(i.short)}</td><td><span class="badge p${i.prio}">${PRIO[i.prio]}</span></td><td>${i.state}</td><td>${esc(i.assignee)}</td><td>${ago(i.opened)}</td><td>${slaTxt(i)}</td></tr>`).join('')||'<tr><td colspan=7>No records</td></tr>'}</tbody></table>`;}
+function refreshRows(){const pos=$('#q').selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos);}
+function sortBy(k){const s=sort.inc;sort.inc=[k,s[0]==k?-s[1]:1];render();}
+function incForm(id){
+ const isNew=id=='new',i=isNew?{id:'(auto)',short:'',desc:'',cat:'',subcat:'',prio:3,state:'New',assignee:'Unassigned',caller:USERS[0],work:[],group:isPartner()?STAFF[currentUser()].group:'Service Desk'}:DB.inc.find(x=>x.id==id);
+ if(!i||!canSeeTicket(i)){$('#main').innerHTML=`<h2>Incident</h2><p id="denied">${i?'You do not have access to this incident.':'Incident not found.'}</p><button class="sec" onclick="go('inc')">Back</button>`;return;}
+ $('#main').innerHTML=`<h2>${isNew?'New incident':i.id}</h2><div class="panel">
+ <label>Caller</label><select id="f-caller">${USERS.map(u=>`<option value="${u}" ${u==i.caller?'selected':''}>${u} (${PEOPLE[u]?.country||'UK'})</option>`).join('')}</select>
+ <label>Short description *</label><input id="f-short" value="${esc(i.short)}"><div class="err" id="err"></div>
+ <label>Description</label><textarea id="f-desc" rows="3">${esc(i.desc)}</textarea>
+ <label>Category *</label><select id="f-cat" onchange="$('#f-subcat').innerHTML=subOpts(this.value,'')"><option value=""></option>${CATS.map(c=>`<option ${c==i.cat?'selected':''}>${c}</option>`).join('')}</select>
+ <label>Subcategory *</label><select id="f-subcat">${subOpts(i.cat,i.subcat)}</select>
+ ${i.legacyCat?`<div id="legacycat" style="font-size:12px;color:#555">Original category (before Dec 2026 recategorisation): <b>${esc(i.legacyCat)}</b></div>`:''}
+ <label>Configuration item</label><input id="f-ci" list="cilist" value="${esc(i.ci||'')}" placeholder="Search CI by name or asset tag"><datalist id="cilist">${visCi().map(c=>`<option value="${esc(c.name)}">${esc(c.assetTag)} ${esc(c.type)}</option>`).join('')}</datalist>
+ <label>Priority</label><select id="f-prio">${[1,2,3,4].map(p=>`<option value="${p}" ${p==i.prio?'selected':''}>${PRIO[p]}</option>`).join('')}</select>
+ <label>Problem reference</label><input id="f-problem" value="${esc(i.problem||'')}" placeholder="e.g. PRB0001234 (leave blank if none)">
+ <label>Resolution method${open(i)?' (required to resolve/close)':''}</label><select id="f-resmethod"><option value=""></option>${RES_METHODS.map(x=>`<option ${x==i.resolutionMethod?'selected':''}>${x}</option>`).join('')}</select>
+ <label>Root cause${i.problem?' * (incident is linked to a problem)':' (optional)'}</label><select id="f-rootcause"><option value=""></option>${ROOT_CAUSES.map(x=>`<option ${x==i.rootCause?'selected':''}>${x}</option>`).join('')}</select>
+ ${i.legacyCloseCode!=null?`<div id="legacyclose" style="font-size:12px;color:#555">Original Close Code (before split): <b>${esc(i.legacyCloseCode)}</b>${i.closeCodeReview?` · ${esc(i.closeCodeReview.status)}${i.closeCodeReview.by?' by '+esc(i.closeCodeReview.by)+' '+fmt(i.closeCodeReview.at):''}`:''}</div>`:''}
+ <div class="err" id="closeerr"></div>
+ <label>Assignment group</label><select id="f-group">${GROUPS.map(g=>`<option ${g==i.group?'selected':''}>${g}</option>`).join('')}</select>
+ <label>Assigned to</label><select id="f-assignee">${AGENTS.map(a=>`<option ${a==i.assignee?'selected':''}>${a}</option>`).join('')}</select>
+ <label>State: <b id="state">${i.state}</b>${i.state=='On Hold'?` <span id="holdreason">– ${esc((i.holds||[]).filter(h=>h.end==null).map(h=>h.reason)[0]||'')}</span>`:''}</label>
+ ${isNew?'':`<div class="row" id="trans">${FLOW[i.state].map(s=>`<button class="sec" data-to="${s}" onclick="trans('${i.id}','${s}')">${s}</button>`).join('')||'<i>Closed</i>'}
+ ${FLOW[i.state].includes('On Hold')?`<select id="f-hold" style="width:auto">${HOLD_REASONS.map(r=>`<option>${r}</option>`).join('')}</select>`:''}</div>
+ ${slaPanel(i)}${asOfPanel(i)}
+ <label>Work notes</label><div id="notes">${i.work.map(w=>`<div class="work"><b>${esc(w.by)}</b> ${ago(w.at)}<br>${esc(w.text)}</div>`).join('')}</div>
+ <div class="row"><input id="f-note" placeholder="Add a work note" style="flex:1"><button class="sec" id="addnote" onclick="addNote('${i.id}')">Post</button></div>`}
+ <div class="row"><button id="save" onclick="saveInc('${id}')">${isNew?'Submit':'Save'}</button><button class="sec" onclick="go('inc')">Back</button></div></div>`;}
+const subOpts=(cat,cur)=>'<option value=""></option>'+(CATEGORIES[cat]||[]).map(x=>`<option ${x==cur?'selected':''}>${x}</option>`).join('');
+const TRACKED={resolutionMethod:'Resolution method',rootCause:'Root cause',problem:'Problem',prio:'Priority',state:'State',group:'Assignment group',assignee:'Assigned to',cat:'Category',subcat:'Subcategory',caller:'Caller',ci:'Configuration item'};
+// T8: history is append-only; each entry carries a hash of the previous one so edits or deletions are detectable.
+function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let k=0;k<str.length;k++){const c=str.charCodeAt(k);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
+function histHash(prev,h){return cyrb(prev+'|'+[h.at,h.by,h.field,h.from,h.to].join('|'));}
+function histOk(i){let prev='';return (i.history||[]).every(h=>{const ok=h.h==histHash(prev,h);prev=h.h;return ok;});}
+function addHist(i,e){i.history=i.history||[];const prev=i.history.length?i.history[i.history.length-1].h:'';e.h=histHash(prev,e);i.history.push(Object.freeze(e));}
+function track(i,before,t){i.history=i.history||[];Object.keys(TRACKED).forEach(k=>{if(before[k]!==undefined&&before[k]!=i[k]){addHist(i,{at:t,by:currentUser(),field:k,from:before[k],to:i[k]});if(k=='prio')i.prioSetAt=t;}});}
+function readForm(i){const before=Object.assign({},i);readFormRaw(i);if(i.id&&i.opened)track(i,before,NOW());}
+function readFormRaw(i){const ci=$('#f-ci').value.trim(),m=DB.ci.find(c=>c.name.toLowerCase()==ci.toLowerCase()||(c.assetTag&&c.assetTag.toLowerCase()==ci.toLowerCase()));i.ci=m?m.name:'';i.short=$('#f-short').value.trim();i.desc=$('#f-desc').value;i.cat=$('#f-cat').value;i.subcat=$('#f-subcat').value;i.prio=+$('#f-prio').value;i.assignee=$('#f-assignee').value;i.caller=$('#f-caller').value;i.group=$('#f-group').value;i.problem=$('#f-problem').value.trim().toUpperCase();i.resolutionMethod=$('#f-resmethod').value;i.rootCause=$('#f-rootcause').value;}
+function saveInc(id){if(id!='new'&&!canSeeTicket(DB.inc.find(x=>x.id==id)))return;
+ if(!$('#f-short').value.trim()){$('#err').textContent='Short description is required';return;}
+ if(!$('#f-cat').value||!$('#f-subcat').value||!(CATEGORIES[$('#f-cat').value]||[]).includes($('#f-subcat').value)){$('#err').textContent='Category and subcategory are required';return;}
+ const civ=$('#f-ci').value.trim();if(civ&&!DB.ci.some(c=>c.name.toLowerCase()==civ.toLowerCase()||(c.assetTag&&c.assetTag.toLowerCase()==civ.toLowerCase()))){$('#err').textContent='Configuration item "'+civ+'" not found in the CMDB';return;}
+ if(id=='new'){const i={work:[],state:'New',opened:NOW()};readForm(i);i.id='INC'+String(DB.seq.inc++).padStart(7,'0');
+  if(i.assignee!='Unassigned')i.state='In Progress';DB.inc.push(i);}
+ else readForm(DB.inc.find(x=>x.id==id));
+ save();go('inc');}
+function closeCheck(){const pr=$('#f-problem').value.trim();if(pr&&!/^PRB\d{4,}$/i.test(pr))return 'Problem reference must look like PRB0001234';
+ if(!$('#f-resmethod').value)return 'Resolution method is required to resolve or close';if(pr&&!$('#f-rootcause').value)return 'Root cause is required because the incident is linked to a problem';return '';}
+function trans(id,s){const i=DB.inc.find(x=>x.id==id);if(!canSeeTicket(i))return;
+ if(['Resolved','Closed'].includes(s)){const e=closeCheck();if(e){$('#closeerr').textContent=e;return;}}
+ readForm(i);const t=NOW();i.holds=i.holds||[];
+ i.holds.filter(h=>h.end==null).forEach(h=>h.end=t);
+ let txt='State changed to '+s;
+ if(s=='On Hold'){const r=($('#f-hold')||{}).value||HOLD_REASONS[0];i.holds.push({start:t,end:null,reason:r});txt+=' – '+r;}
+ if(s=='Resolved')i.resolvedAt=t; else if(s!='Closed')i.resolvedAt=null;
+ const before={state:i.state};i.state=s;track(i,before,t);i.work.push({by:'System',at:t,text:txt});save();incForm(id);}
+const fmt=ts=>ts==null||!isFinite(ts)?'—':new Date(ts).toISOString().slice(0,16).replace('T',' ')+' UTC';
+const dur=ms=>{const m=Math.round(ms/60e3);return Math.floor(m/60)+'h '+(m%60)+'m'};
+// T8: reconstruct the record at time T by undoing every recorded change made after T.
+function asOf(i,T){if(T<i.opened)return null;const x=JSON.parse(JSON.stringify(i));
+ (i.history||[]).filter(h=>h.at>T).sort((a,b)=>b.at-a.at).forEach(h=>{x[h.field]=h.from;});
+ const pc=(i.history||[]).filter(h=>h.field=='prio'&&h.at<=T).pop();x.prioSetAt=pc?pc.at:i.opened;
+ x.holds=(i.holds||[]).filter(h=>h.start<=T).map(h=>Object.assign({},h,{end:h.end!=null&&h.end<=T?h.end:null}));
+ x.resolvedAt=i.resolvedAt!=null&&i.resolvedAt<=T&&!open(x)?i.resolvedAt:null;return x;}
+function asOfPanel(i){const T=window.asOfT?.[i.id];let out='';
+ if(T!=null){const x=asOf(i,T);out=x?`<table id="asof-result"><tr><th>Priority</th><td id="asof-prio">${PRIO[x.prio]}</td></tr><tr><th>State</th><td id="asof-state">${esc(x.state)}</td></tr><tr><th>Assignment group</th><td id="asof-group">${esc(x.group)}</td></tr><tr><th>Assigned to</th><td>${esc(x.assignee)}</td></tr><tr><th>SLA due</th><td id="asof-due">${fmt(slaDue(x,T))}</td></tr></table>
+  ${T<DB.historySince?`<p class="err" id="asof-warn">Field changes were only recorded from ${fmt(DB.historySince)}. Any change before then is not known, so values at this time may be incomplete.</p>`:''}`:'<p id="asof-result">The incident did not exist at that time.</p>';}
+ return `<div style="margin-top:12px;border:1px solid #e5e9ee;border-radius:4px;padding:8px" id="asof"><b>View as at</b> <input type="datetime-local" id="asof-t" style="width:auto" value="${T!=null?new Date(T).toISOString().slice(0,16):''}"> UTC <button class="sec" id="asof-go" onclick="(window.asOfT=window.asOfT||{})['${i.id}']=Date.parse($('#asof-t').value+':00Z');incForm('${i.id}')">Show</button>${out}
+ <details style="margin-top:6px"><summary>Field history (${(i.history||[]).length}) · <span id="hist-integrity">${histOk(i)?'integrity check passed':'<span class="breach">INTEGRITY CHECK FAILED – history has been altered</span>'}</span></summary><table id="history"><thead><tr><th>When</th><th>Who</th><th>Field</th><th>From</th><th>To</th></tr></thead><tbody>${(i.history||[]).map(h=>`<tr><td>${fmt(h.at)}</td><td>${esc(h.by)}</td><td>${TRACKED[h.field]||h.field}</td><td>${esc(h.field=='prio'?'P'+h.from:h.from)}</td><td>${esc(h.field=='prio'?'P'+h.to:h.to)}</td></tr>`).join('')}</tbody></table></details></div>`;}
+function slaPanel(i){const l=slaLeft(i),stop=slaStopAt(i);
+ return `<div id="sla" style="margin-top:12px;border:1px solid #e5e9ee;border-radius:4px;padding:8px"><b>Resolution SLA</b> · calendar <span id="sla-cal">${esc(CALENDARS[calKey(i)].name)}</span>${new Date(NOW()).toISOString().slice(0,10)>CAL_HOLIDAYS_UNTIL?' <span class="breach">holiday data out of date</span>':''}<br>target <span id="sla-target">${slaTargetH(i)}h</span> <small>(${esc(slaPolicy(i).name)})</small> · due <span id="sla-due">${fmt(slaDue(i,stop??NOW()))}</span> · result <span id="sla-result">${slaResult(i)}</span>
+ ${l!=null&&open(i)?` · remaining <span id="sla-left">${dur(Math.max(0,l))}</span>${onHoldPaused(i)?' <b id="sla-paused">(paused)</b>':''}`:''}
+ ${(i.holds||[]).length?`<table id="holds" style="margin-top:6px"><thead><tr><th>On hold from</th><th>To</th><th>Reason</th><th>SLA</th></tr></thead><tbody>${i.holds.map((h,k)=>`<tr><td>${fmt(h.start)}</td><td>${h.end==null?'(ongoing)':fmt(h.end)}</td><td>${/legacy/.test(h.reason)?`<select data-hold="${k}" onchange="setHoldReason('${i.id}',${k},this.value)"><option>${esc(h.reason)}</option>${HOLD_REASONS.map(r=>`<option>${r}</option>`).join('')}</select>`:esc(h.reason)}${h.note?`<br><small>${esc(h.note)}</small>`:''}</td><td>${counts(h)?'Paused':'Running'}</td></tr>`).join('')}</tbody></table>`:''}</div>`;}
+// Holds recorded before T1 have no reason; a lead can classify them, which recalculates the SLA (including closed incidents).
+function setHoldReason(id,k,r){const i=DB.inc.find(x=>x.id==id),h=i.holds[k];if(!/legacy/.test(h.reason)||!HOLD_REASONS.includes(r))return;
+ i.work.push({by:'System',at:NOW(),text:`Hold period from ${fmt(h.start)} classified as ${r} (was unspecified)`});h.reason=r;h.classified=true;save();incForm(id);}
+function addNote(id){const t=$('#f-note').value.trim();if(!t)return;const i=DB.inc.find(x=>x.id==id);i.work.push({by:currentUser(),at:NOW(),text:t});save();incForm(id);}
+function simple(k,title,cols){
+ return `<h2>${title}</h2><div class="bar"><button id="new-${k}" onclick="newSimple('${k}')">New</button></div><table id="${k}table"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${DB[k].filter(r=>k!='req'||canSeeTicket(r)).map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+// ---- Service requests (T7). "Application Access" items need the line manager of the person receiving access to approve first.
+const REQ_CLOSED=['Fulfilled','Closed – Rejected','Closed'];
+const APPS=['Finance – SAP FI','Finance – Expense system','HR – Workday','HR – Payroll portal','CRM','Engineering wiki'];
+const REMIND_AFTER_BDAYS=3;
+function addBusinessDays(ts,n){const d=new Date(ts);let k=0;while(k<n){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!=0&&w!=6)k++;}return +d;}
+// Who approves an access request for this person, at this time. T9 adds exceptions here.
+const exStatus=(x,t=NOW())=>x.revoked&&x.revoked.at<=t?'Revoked':t<x.start?'Not started':t>=x.end?'Expired':'Active';
+function activeException(person,t,scope){return (DB.exceptions||[]).find(x=>x.person==person&&x.scope==scope&&exStatus(x,t)=='Active');}
+function approvalRoute(person,at){const x=activeException(person,at,'Application Access');
+ if(x)return {exempt:`Exempted from manager approval under exception ${x.id}, allowed by ${x.allowedBy}. Reason: ${x.reason}. Exception ends ${fmt(x.end)}.`,allowedBy:x.allowedBy,exceptionId:x.id};
+ const P=PEOPLE[person]||{},m=P.manager||P.approver;
+ return m?{approver:m,designated:!P.manager}:{approver:null,problem:'No line manager recorded for '+person};}
+function checkReminders(){let ch=false;DB.req.forEach(r=>{if(r.state!='Awaiting Manager Approval'||!r.approvalRequestedAt)return;
+ const due=addBusinessDays(r.approvalRequestedAt,REMIND_AFTER_BDAYS*(r.reminders.length+1));
+ if(NOW()>=due){r.reminders.push({to:r.approver,due,at:NOW()});r.notes.push({by:'System',at:NOW(),text:`Reminder sent to ${r.approver}: approval outstanding for ${REMIND_AFTER_BDAYS*r.reminders.length} business days`});ch=true;}});if(ch)save();}
+function reqView(){checkReminders();if(sel)return reqForm(sel);const u=currentUser();
+ const L=DB.req.filter(canSeeTicket),mine=DB.req.filter(r=>r.state=='Awaiting Manager Approval'&&r.approver==u);
+ return `<h2>Service Requests</h2><div class="bar"><button id="new-req" onclick="newSimple('req')">New</button><button class="sec" id="new-access" onclick="go('req','new-access')">Request application access</button></div>
+ ${mine.length?`<h3>Waiting for my approval</h3><table id="myapprovals"><tbody>${mine.map(r=>`<tr data-id="${r.id}" onclick="go('req','${r.id}')"><td>${r.id}</td><td>${esc(r.short)}</td><td>for ${esc(r.requestedFor)}</td><td>${r.reminders.length?'<span class="breach">Reminder sent</span>':''}</td></tr>`).join('')}</tbody></table><h3>All requests</h3>`:''}
+ <table id="reqtable"><thead><tr><th>id</th><th>short</th><th>item</th><th>state</th><th>requested for</th><th>group</th></tr></thead><tbody>${L.map(r=>`<tr data-id="${r.id}" onclick="go('req','${r.id}')"><td>${r.id}</td><td>${esc(r.short)}</td><td>${esc(r.item||r.cat)}</td><td>${esc(r.state)}</td><td>${esc(r.requestedFor||r.caller)}</td><td>${esc(r.group)}</td></tr>`).join('')}</tbody></table>`;}
+function reqForm(id){const u=currentUser();
+ if(id=='new-access'){const me=isEndUser()?u:USERS[0];return `<h2>Request application access</h2><div class="panel">
+  <label>Requested for</label><select id="r-for">${USERS.map(x=>`<option ${x==me?'selected':''}>${x}</option>`).join('')}</select>
+  <label>Application</label><select id="r-app">${APPS.map(a=>`<option>${a}</option>`).join('')}</select>
+  <label>Business justification *</label><textarea id="r-why" rows="3"></textarea><div class="err" id="rerr"></div>
+  <div class="row"><button id="r-submit" onclick="submitAccess()">Submit</button><button class="sec" onclick="go('req')">Back</button></div></div>`;}
+ const r=DB.req.find(x=>x.id==id);if(!r||!canSeeTicket(r))return `<p id="denied">${r?'You do not have access to this request.':'Request not found.'}</p>`;
+ const A=[];const b=(act,l)=>A.push(`<button class="sec" data-act="${act}" onclick="reqAct('${r.id}','${act}')">${l}</button>`);
+ if(r.state=='Awaiting Manager Approval'&&u==r.approver&&canApprove()){b('approve','Approve');b('reject','Reject');}
+ if(['Approved','Requested'].includes(r.state)&&(isStaff()||(isPartner()&&r.group==STAFF[u].group)))b('start','Start work');
+ if(r.state=='Work in Progress'&&(isStaff()||isPartner()))b('fulfil','Mark fulfilled');
+ return `<h2>${r.id}</h2><div class="panel"><p><b>${esc(r.short)}</b></p>
+ <div>Item: ${esc(r.item||r.cat)}${r.app?' · Application: '+esc(r.app):''}</div><div>Requested by: ${esc(r.requestedBy)} · Requested for: ${esc(r.requestedFor)}</div>
+ ${r.justification?`<div>Justification: ${esc(r.justification)}</div>`:''}<div>Fulfilment group: ${esc(r.group)}</div>
+ <label>State: <b id="rstate">${esc(r.state)}</b></label>
+ ${r.approver?`<div id="approver">Approver: ${esc(r.approver)} (${PEOPLE[r.requestedFor]?.manager==r.approver?'line manager':'designated approver'} of ${esc(r.requestedFor)})</div>`:''}
+ ${r.rejectReason?`<div id="rejectreason" class="breach">Rejected by ${esc(r.approvals.filter(a=>a.decision=='Rejected').pop()?.by)}: ${esc(r.rejectReason)}</div>`:''}
+ ${r.exemption?`<div id="exemption" style="background:#fff3b8;padding:6px;margin-top:6px">${esc(r.exemption)}</div>`:''}
+ ${r.reminders.length?`<div id="reminders">${r.reminders.map(x=>`Reminder sent to ${esc(x.to)} at ${fmt(x.at)}`).join('<br>')}</div>`:''}
+ <div class="err" id="rerr"></div><div class="row" id="reqacts">${A.join(' ')}<button class="sec" onclick="go('req')">Back</button></div>
+ <label>Approvals</label><table id="reqapprovals"><tbody>${r.approvals.map(a=>`<tr><td>${a.decision}</td><td>${esc(a.by)}</td><td>${fmt(a.at)}</td><td>${esc(a.comment||'')}</td></tr>`).join('')||'<tr><td><i>None</i></td></tr>'}</tbody></table>
+ <label>Activity</label><div id="reqnotes">${r.notes.map(w=>`<div class="work"><b>${esc(w.by)}</b> ${fmt(w.at)}<br>${esc(w.text)}</div>`).join('')}</div></div>`;}
+function submitAccess(){const why=$('#r-why').value.trim();if(!why){$('#rerr').textContent='Business justification is required';return;}
+ const t=NOW(),forP=$('#r-for').value,app=$('#r-app').value,u=currentUser();
+ const r={id:'REQ'+String(DB.seq.req++).padStart(7,'0'),short:'Access to '+app+' for '+forP,item:'Application Access',cat:'Access',app,justification:why,requestedBy:u,requestedFor:forP,caller:u,group:'Access Fulfilment',opened:t,approvals:[],reminders:[],notes:[]};
+ const route=approvalRoute(forP,t);
+ if(route.exempt){r.state='Approved';r.exemption=route.exempt;r.exceptionId=route.exceptionId;r.approvals.push({decision:'Exempted from manager approval',by:route.allowedBy,at:t,comment:route.exempt});}
+ else if(route.approver){r.state='Awaiting Manager Approval';r.approver=route.approver;r.approvalRequestedAt=t;r.notes.push({by:'System',at:t,text:'Approval requested from '+route.approver});}
+ else{r.state='Awaiting Manager Approval';r.approver=null;r.approvalRequestedAt=t;r.notes.push({by:'System',at:t,text:route.problem+' – service desk must assign an approver'});}
+ DB.req.push(r);save();go('req',r.id);}
+function reqAct(id,act){const r=DB.req.find(x=>x.id==id),u=currentUser(),t=NOW();if(!canSeeTicket(r))return;const err=m=>{$('#rerr').textContent=m};
+ if(act=='approve'||act=='reject'){if(r.state!='Awaiting Manager Approval'||u!=r.approver||!canApprove())return err('Only '+r.approver+' can approve this request');
+  const why=prompt(act=='approve'?'Comment (optional)':'Reason for rejection');if(act=='reject'&&!why)return err('A reason is required to reject');
+  r.approvals.push({decision:act=='approve'?'Approved':'Rejected',by:u,at:t,comment:why||''});
+  if(act=='approve'){r.state='Approved';r.notes.push({by:'System',at:t,text:'Approved by '+u+'; released to fulfilment'});}
+  else{r.state='Closed – Rejected';r.rejectReason=why;r.closedAt=t;r.notes.push({by:'System',at:t,text:`Request closed. ${r.requestedBy} notified: rejected by ${u}: ${why}`});}}
+ else if(act=='start'){if(!['Approved','Requested'].includes(r.state))return err('This request cannot be worked on until it is approved');r.state='Work in Progress';r.notes.push({by:u,at:t,text:'Work started'});}
+ else if(act=='fulfil'){if(r.state!='Work in Progress')return err('Not in progress');r.state='Fulfilled';r.notes.push({by:u,at:t,text:'Fulfilled'});}
+ save();go('req',id);}
+// ---- Approval exceptions register (T9). Admin only. Records are never deleted; they expire or are revoked.
+function excView(){if(!hasRole('admin'))return '<p id="denied">Administrators only.</p>';const X=DB.exceptions||[];
+ return `<h2>Approval exceptions</h2><table id="exctable"><thead><tr><th>Id</th><th>Person</th><th>Applies to</th><th>Reason</th><th>Allowed by</th><th>Recorded by</th><th>From</th><th>Until</th><th>Status</th><th>Requests</th><th></th></tr></thead><tbody>${X.map(x=>`<tr data-id="${x.id}"><td>${x.id}</td><td>${esc(x.person)}</td><td>${esc(x.scope)}</td><td>${esc(x.reason)}</td><td>${esc(x.allowedBy)}</td><td>${esc(x.recordedBy)} ${fmt(x.recordedAt)}</td><td>${fmt(x.start)}</td><td>${fmt(x.end)}</td><td class="st">${exStatus(x)}${x.revoked?` by ${esc(x.revoked.by)}: ${esc(x.revoked.reason)}`:''}</td><td>${DB.req.filter(r=>r.exceptionId==x.id).map(r=>r.id).join(', ')}</td><td>${exStatus(x)=='Active'||exStatus(x)=='Not started'?`<button class="sec" onclick="revokeEx('${x.id}')">Revoke</button>`:''}</td></tr>`).join('')}</tbody></table>
+ <h3>Add exception</h3><div class="panel"><label>Person</label><select id="ex-person">${USERS.map(u=>`<option>${u}</option>`).join('')}</select>
+ <label>Reason *</label><input id="ex-reason"><label>Allowed by (name and role of the authoriser) *</label><input id="ex-by"><label>Start date</label><input type="date" id="ex-start"><label>Days (max 90)</label><input type="number" id="ex-days" value="30">
+ <div class="err" id="exerr"></div><div class="row"><button id="ex-add" onclick="addEx()">Add exception</button></div></div>`;}
+function addEx(){if(!hasRole('admin'))return;const v=id=>$(id).value.trim(),days=+v('#ex-days'),st=Date.parse(v('#ex-start')+'T00:00:00Z');
+ if(!v('#ex-reason')||!v('#ex-by')||isNaN(st))return $('#exerr').textContent='Reason, authoriser and start date are required';
+ if(!(days>0&&days<=90))return $('#exerr').textContent='Days must be between 1 and 90';
+ DB.exceptions.push({id:'EX'+(DB.exceptions.length+1),person:v('#ex-person'),scope:'Application Access',reason:v('#ex-reason'),allowedBy:v('#ex-by'),recordedBy:currentUser(),recordedAt:NOW(),start:st,end:st+days*24*H,revoked:null});save();render();}
+function revokeEx(id){if(!hasRole('admin'))return;const r=prompt('Reason for revoking');if(!r)return;const x=DB.exceptions.find(y=>y.id==id);x.revoked={by:currentUser(),at:NOW(),reason:r};save();render();}
+function newSimple(k){const s=prompt('Short description');if(!s)return;const p={req:'REQ',chg:'CHG'}[k];
+ const r={id:p+String(DB.seq[k]++).padStart(7,'0'),short:s,opened:NOW()};
+ const who=isEndUser()?currentUser():USERS[0];if(k=='req')Object.assign(r,{cat:'Software',item:'Software',state:'Requested',caller:who,requestedBy:who,requestedFor:who,approvals:[],reminders:[],notes:[],group:isPartner()?STAFF[currentUser()].group:'Service Desk'});else Object.assign(r,{type:'Normal',risk:'Medium',state:'Draft'});
+ DB[k].push(r);save();render();}
+// ---- Changes (T3). Normal changes to High-criticality CIs (or CIs with no criticality recorded) need CAB after team lead approval.
+const CHG_TYPES=['Normal','Standard','Emergency'];
+const ciOf=c=>DB.ci.find(x=>x.name==c.ci);
+function needsCab(c){if(c.type!='Normal'||!c.ci)return false;const k=ciOf(c)?.criticality;return k=='High'||!k;}
+function chgView(){if(sel=='emerg')return emergReport();if(sel)return chgForm(sel);const od=DB.chg.filter(reviewOverdue);
+ return `<h2>Changes</h2><div class="bar"><button id="new-chg" onclick="go('chg','new')">New</button><button class="sec" id="emerg-report" onclick="go('chg','emerg')">Emergency changes report</button></div>
+ ${od.length?`<h3 class="breach">Overdue post-implementation reviews (${od.length})</h3><table id="overdue"><tbody>${od.map(c=>`<tr data-id="${c.id}" onclick="go('chg','${c.id}')"><td>${c.id}</td><td>${esc(c.short)}</td><td>due ${fmt(c.reviewDue)}</td></tr>`).join('')}</tbody></table><h3>All changes</h3>`:''}<table id="chgtable"><thead><tr><th>id</th><th>short</th><th>type</th><th>CI</th><th>risk</th><th>state</th></tr></thead><tbody>${DB.chg.map(c=>`<tr data-id="${c.id}" onclick="go('chg','${c.id}')"><td>${c.id}</td><td>${esc(c.short)}</td><td>${c.type}</td><td>${esc(c.ci)}</td><td>${c.risk}</td><td>${esc(c.state)}</td></tr>`).join('')}</tbody></table>`;}
+// T12: emergency path. On-call emergency approver (role ecab) authorises (possibly by phone; the requester records it),
+// change goes to Implement without CAB; after implementation CAB must review within 2 UK business days before it can close.
+const EMERGENCY_APPROVERS=()=>Object.keys(STAFF).filter(u=>hasRole('ecab',u));
+const REVIEW_BDAYS=2;
+function addBizDays(ts,n,cal='UK'){const C=CALENDARS[cal];const d=new Date(ts);let k=0;while(k<n){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!=0&&w!=6&&!C.hol.includes(d.toISOString().slice(0,10)))k++;}return +d;}
+const reviewOverdue=c=>c.emergency&&!c.review&&c.reviewDue&&NOW()>c.reviewDue;
+function emergRows(){const d=24*H,f=window.emFrom?Date.parse(window.emFrom+'T00:00:00Z'):NOW()-91*d,t=window.emTo?Date.parse(window.emTo+'T00:00:00Z')+d:NOW()+d;
+ return {f,t,R:DB.chg.filter(c=>c.type=='Emergency').filter(c=>{const k=c.implementedAt??c.emergency?.at??c.opened;return k>=f&&k<t;})};}
+function emergReport(){const {f,t,R}=emergRows(),dd=x=>new Date(x).toISOString().slice(0,10);
+ return `<h2>Emergency changes</h2><div class="bar">Implemented (or raised) from <input type="date" id="em-from" value="${dd(f)}" style="width:auto" onchange="window.emFrom=this.value;render()"> to <input type="date" id="em-to" value="${dd(t-1)}" style="width:auto" onchange="window.emTo=this.value;render()"><button class="sec" id="em-export" onclick="exportEmerg()">Export CSV</button><button class="sec" onclick="go('chg')">Back</button></div>
+ <table id="emtable"><thead><tr><th>Change</th><th>Short description</th><th>CI</th><th>Emergency approver</th><th>Implemented</th><th>Review due</th><th>Reviewed</th><th>Outcome</th></tr></thead><tbody>${R.map(c=>`<tr data-id="${c.id}" class="${reviewOverdue(c)||c.review?.late?'breach':''}"><td>${c.id}</td><td>${esc(c.short)}</td><td>${esc(c.ci)}</td><td>${esc(c.emergency?`${c.emergency.approver} (${c.emergency.method})`:'not recorded (pre-dates emergency path)')}</td><td>${fmt(c.implementedAt)}</td><td>${fmt(c.reviewDue)}${reviewOverdue(c)?' OVERDUE':''}</td><td>${fmt(c.review?.at)}${c.review?.late?' (late)':''}</td><td>${esc(c.review?.outcome||'')}</td></tr>`).join('')||'<tr><td colspan=8>None</td></tr>'}</tbody></table>`;}
+function exportEmerg(){const {R}=emergRows(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',iso=x=>x?new Date(x).toISOString():'';
+ const csv=['change,short_description,ci,emergency_approver,authorisation_method,implemented_utc,review_due_utc,reviewed_utc,outcome,review_comment,reviewed_late'].concat(R.map(c=>[c.id,c.short,c.ci,c.emergency?.approver,c.emergency?.method,iso(c.implementedAt),iso(c.reviewDue),iso(c.review?.at),c.review?.outcome,c.review?.comment,c.review?(c.review.late?'yes':'no'):(reviewOverdue(c)?'overdue':'')].map(q).join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='emergency-changes.csv';document.body.appendChild(a);a.click();a.remove();}
+function chgActions(c){const u=currentUser(),A=[],b=(act,label)=>A.push(`<button class="sec" data-act="${act}" onclick="chgAct('${c.id}','${act}')">${label}</button>`);
+ if(c.type=='Emergency'&&c.state=='Draft'){A.push(`<span id="eauth">Emergency approver <select id="e-approver" style="width:auto">${EMERGENCY_APPROVERS().filter(x=>x!=c.requester).map(x=>`<option>${x}</option>`).join('')}</select> via <select id="e-method" style="width:auto">${['Phone','In person','Email','Chat'].map(x=>`<option>${x}</option>`).join('')}</select></span>`);b('eauth','Record emergency authorisation');return A.join(' ');}
+ if(c.state=='Implement'&&c.emergency)b('implemented','Mark implemented');
+ if(c.state=='Review'&&c.type=='Emergency'&&!c.review&&hasRole('cab'))A.push(`<span>Review outcome <select id="r-outcome" style="width:auto"><option value=""></option><option>Justified</option><option>Not justified</option></select> <input id="r-comment" placeholder="Comment" style="width:220px"></span>`),b('review','Record CAB review');
+ if(c.state=='Review')b('close','Close');
+ if(['Draft','Returned'].includes(c.state))b('submit',c.state=='Returned'?'Resubmit':'Submit for approval');
+ if(c.state=='Awaiting Approval'&&hasRole('lead')&&u!=c.requester){b('lead-approve','Approve (team lead)');b('lead-reject','Reject');}
+ if(c.state=='Awaiting CAB'&&hasRole('cab')&&u!=c.requester){b('cab-approve','CAB approve');b('cab-reject','CAB reject');b('cab-return','Send back with question');}
+ if(c.state=='Approved')b('schedule','Schedule');
+ return A.join(' ');}
+function chgForm(id){const isNew=id=='new',c=isNew?{id:'(auto)',short:'',type:'Normal',risk:'Medium',ci:'',state:'Draft',requester:currentUser(),approvals:[],questions:[]}:DB.chg.find(x=>x.id==id);
+ const ed=['Draft','Returned'].includes(c.state);
+ return `<h2>${isNew?'New change':c.id}</h2><div class="panel">
+ <label>Short description *</label><input id="c-short" value="${esc(c.short)}" ${ed?'':'disabled'}>
+ <label>Type</label><select id="c-type" ${ed?'':'disabled'}>${CHG_TYPES.map(t=>`<option ${t==c.type?'selected':''}>${t}</option>`).join('')}</select>
+ <label>Configuration item</label><select id="c-ci" ${ed?'':'disabled'}><option value=""></option>${DB.ci.map(x=>`<option value="${esc(x.name)}" ${x.name==c.ci?'selected':''}>${esc(x.name)} (${esc(x.criticality||'criticality not set')})</option>`).join('')}</select>
+ <label>Risk</label><select id="c-risk" ${ed?'':'disabled'}>${['Low','Medium','High'].map(t=>`<option ${t==c.risk?'selected':''}>${t}</option>`).join('')}</select>
+ <label>Requested by: ${esc(c.requester||'(not recorded)')}</label>
+ ${c.emergency?`<div id="epath" style="background:#fde3c4;padding:6px;margin-top:8px"><b>Emergency path</b>: authorised by ${esc(c.emergency.approver)} (${esc(c.emergency.method)}) at ${fmt(c.emergency.at)}, recorded by ${esc(c.emergency.recordedBy)}. CAB approval was not required before implementation.</div>`:''}
+ ${c.state=='Review'&&c.type=='Emergency'&&!c.review?`<div id="pirdue" class="${reviewOverdue(c)?'breach':''}">Post-implementation review due${c.reviewDue?' by '+fmt(c.reviewDue):' (no deadline: implemented before the emergency process existed)'}${reviewOverdue(c)?' – OVERDUE':''}</div>`:''}
+ ${c.review?`<div id="pir">CAB review: <b>${esc(c.review.outcome)}</b> – ${esc(c.review.comment)} (${esc(c.review.by)}, ${fmt(c.review.at)}${c.review.late?', after the deadline':''})</div>`:''}
+ <label>State: <b id="cstate">${esc(c.state)}</b>${!isNew&&needsCab(c)?' <span class="badge" id="cabreq">CAB approval required</span>':''}</label>
+ ${c.questions.length?`<label>Questions from CAB</label><div id="questions">${c.questions.map(q=>`<div class="work"><b>${esc(q.by)}</b> ${fmt(q.at)}<br>${esc(q.text)}</div>`).join('')}</div>`:''}
+ <div class="err" id="cerr"></div>
+ <div class="row" id="chgacts">${isNew?`<button id="c-create" onclick="chgSave('new')">Create</button>`:(ed?`<button class="sec" onclick="chgSave('${c.id}')">Save</button> `:'')+chgActions(c)}<button class="sec" onclick="go('chg')">Back</button></div>
+ ${isNew?'':`<label>Approval history</label><table id="approvals"><thead><tr><th>Step</th><th>Decision</th><th>By</th><th>When</th><th>Comment</th></tr></thead><tbody>${c.approvals.map(a=>`<tr><td>${a.step}</td><td>${a.decision}</td><td>${esc(a.by)}</td><td>${fmt(a.at)}</td><td>${esc(a.comment||'')}</td></tr>`).join('')||'<tr><td colspan=5><i>None yet</i></td></tr>'}</tbody></table>`}</div>`;}
+function chgRead(c){c.short=$('#c-short').value.trim();c.type=$('#c-type').value;c.ci=$('#c-ci').value;c.risk=$('#c-risk').value;}
+function chgSave(id){if(!canSeeChanges())return false;const c=id=='new'?{state:'Draft',requester:currentUser(),approvals:[],questions:[],opened:NOW()}:DB.chg.find(x=>x.id==id);chgRead(c);
+ if(!c.short){$('#cerr').textContent='Short description is required';return false;}
+ if(id=='new'){c.id='CHG'+String(DB.seq.chg++).padStart(7,'0');DB.chg.push(c);}
+ save();go('chg',c.id);return true;}
+function chgAct(id,act){if(!canSeeChanges())return;const c=DB.chg.find(x=>x.id==id),u=currentUser(),t=NOW(),log=(step,decision,comment)=>c.approvals.push({step,decision,by:u,at:t,comment});
+ const err=m=>{$('#cerr').textContent=m};
+ if(act=='submit'){chgRead(c);if(!c.short)return err('Short description is required');if(c.type=='Normal'&&!c.ci)return err('Choose the configuration item this change affects');
+  if(c.state=='Returned'&&c.lastApprovalStep=='CAB'){c.state='Awaiting CAB';log('Requester','Resubmitted to CAB');}
+  else{c.state='Awaiting Approval';log('Requester','Submitted');}}
+ else if(act=='lead-approve'){if(!hasRole('lead')||u==c.requester)return err('Not allowed');log('Team lead','Approved');c.state=needsCab(c)?'Awaiting CAB':'Approved';}
+ else if(act=='lead-reject'){const r=prompt('Reason for rejection');if(!r)return err('A reason is required');log('Team lead','Rejected',r);c.state='Rejected';}
+ else if(act=='cab-approve'){if(!hasRole('cab')||u==c.requester)return err('Not allowed');log('CAB','Approved');c.state='Approved';}
+ else if(act=='cab-reject'){const r=prompt('Reason for rejection');if(!r)return err('A reason is required');log('CAB','Rejected',r);c.state='Rejected';}
+ else if(act=='cab-return'){const q=prompt('Question for the requester');if(!q)return err('Enter the question');log('CAB','Sent back with question',q);c.questions.push({by:u,at:t,text:q});c.state='Returned';c.lastApprovalStep='CAB';}
+ else if(act=='eauth'){if(c.type!='Emergency'||c.state!='Draft')return err('Only a draft Emergency change can use the emergency path');chgRead(c);if(!c.short)return err('Short description is required');if(!c.ci)return err('Choose the configuration item this change affects');
+  const ap=$('#e-approver').value,m=$('#e-method').value;if(!ap||!hasRole('ecab',ap))return err('Choose an on-call emergency approver');if(ap==c.requester)return err('The requester cannot authorise their own emergency change');
+  c.emergency={approver:ap,method:m,at:t,recordedBy:u};c.approvals.push({step:'Emergency approver',decision:'Authorised ('+m+')',by:ap,at:t,comment:'Recorded by '+u});c.state='Implement';}
+ else if(act=='implemented'){if(c.state!='Implement')return err('Not in Implement');c.implementedAt=t;c.reviewDue=addBizDays(t,REVIEW_BDAYS);c.state='Review';log('Implementer','Implemented');}
+ else if(act=='review'){if(!hasRole('cab')||c.type!='Emergency')return err('Only CAB can record the review');const o=$('#r-outcome').value,cm=$('#r-comment').value.trim();if(!o||!cm)return err('Choose Justified or Not justified and enter a comment');
+  c.review={outcome:o,comment:cm,by:u,at:t,late:c.reviewDue!=null&&t>c.reviewDue};log('CAB post-implementation review',o,cm);}
+ else if(act=='close'){if(c.state!='Review')return err('Not in Review');if(c.type=='Emergency'&&!c.review)return err('CAB must record a post-implementation review outcome before this change can be closed');log('Requester','Closed');c.state='Closed';}
+ else if(act=='schedule'){if(c.state!='Approved')return err('This change has not been fully approved');if(needsCab(c)&&!c.approvals.some(a=>a.step=='CAB'&&a.decision=='Approved'))return err('CAB approval is required before scheduling');log('Requester','Scheduled');c.state='Scheduled';}
+ save();go('chg',id);}
+// ---- Reports
+const REPORTS={cat:['Incidents by category',repByCat],sla:['SLA compliance',repSla],down:['Priority downgrades',repDown],res:['Resolution methods',()=>countRep('resolutionMethod','Resolution method','resrep')],rc:['Root causes',()=>countRep('rootCause','Root cause','rcrep')],ccr:['Close code review',repCcr]};
+function downRows(){const day=24*H,f=window.downFrom?Date.parse(window.downFrom+'T00:00:00Z'):NOW()-90*day,t=window.downTo?Date.parse(window.downTo+'T00:00:00Z')+day:NOW()+1;
+ const R=[];visInc().forEach(i=>(i.history||[]).forEach(h=>{if(h.field=='prio'&&+h.to>+h.from&&h.at>=f&&h.at<t)R.push({id:i.id,short:i.short,by:h.by,at:h.at,from:'P'+h.from,to:'P'+h.to,ok:histOk(i)});}));
+ return {R:R.sort((a,b)=>b.at-a.at),f,t};}
+function repDown(){const {R,f,t}=downRows(),d=x=>new Date(x).toISOString().slice(0,10);
+ return `<h3>Incidents whose priority was lowered</h3><div class="bar">From <input type="date" id="down-from" value="${d(f)}" style="width:auto" onchange="window.downFrom=this.value;render()"> to <input type="date" id="down-to" value="${d(t-1)}" style="width:auto" onchange="window.downTo=this.value;render()">
+ <button class="sec" id="down-export" onclick="exportDown()">Export CSV</button></div>
+ ${f<DB.historySince?`<p class="err">Priority changes were only recorded from ${fmt(DB.historySince)}; earlier downgrades cannot be reported.</p>`:''}
+ <table id="downtable"><thead><tr><th>Incident</th><th>Short description</th><th>Changed by</th><th>When</th><th>From</th><th>To</th><th>Integrity</th></tr></thead><tbody>${R.map(r=>`<tr data-id="${r.id}"><td>${r.id}</td><td>${esc(r.short)}</td><td>${esc(r.by)}</td><td>${fmt(r.at)}</td><td>${r.from}</td><td>${r.to}</td><td>${r.ok?'OK':'<span class="breach">FAILED</span>'}</td></tr>`).join('')||'<tr><td colspan=7>No downgrades in this period</td></tr>'}</tbody></table>`;}
+function exportDown(){const {R}=downRows(),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const csv=['incident,short_description,changed_by,changed_at_utc,from,to,integrity'].concat(R.map(r=>[r.id,r.short,r.by,new Date(r.at).toISOString(),r.from,r.to,r.ok?'OK':'FAILED'].map(q).join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='priority-downgrades.csv';document.body.appendChild(a);a.click();a.remove();}
+function repSla(){const m=window.slaMonth||new Date(NOW()).toISOString().slice(0,7),a=Date.parse(m+'-01T00:00:00Z'),bD=new Date(a);bD.setUTCMonth(bD.getUTCMonth()+1);const b=+bD;
+ const L=visInc().filter(i=>i.opened>=a&&i.opened<b);
+ return `<h3>SLA compliance for incidents opened in <input type="month" id="slamonth" value="${m}" onchange="window.slaMonth=this.value;render()" style="width:auto"></h3>
+ <table id="slasum"><thead><tr><th>Priority</th><th>Target(s)</th><th>Incidents</th><th>Met</th><th>Breached</th><th>In progress</th><th>Compliance</th></tr></thead><tbody>${[1,2,3,4].map(p=>{const X=L.filter(i=>i.prio==p),c=r=>X.filter(i=>slaResult(i)==r).length,met=c('Met'),br=c('Breached');
+  return `<tr data-prio="${p}"><td>${PRIO[p]}</td><td>${[...new Set(X.map(i=>slaTargetH(i)+'h'))].join(', ')||'—'}</td><td>${X.length}</td><td>${met}</td><td>${br}</td><td>${c('In progress')}</td><td>${met+br?Math.round(100*met/(met+br))+'%':'—'}</td></tr>`}).join('')}</tbody></table>
+ <h4>Incidents</h4><table id="slarows"><thead><tr><th>Number</th><th>Priority</th><th>Opened</th><th>Target</th><th>Due</th><th>Result</th></tr></thead><tbody>${L.map(i=>`<tr data-id="${i.id}"><td>${i.id}</td><td>P${i.prio}</td><td>${fmt(i.opened)}</td><td class="tgt">${slaTargetH(i)}h</td><td>${fmt(slaDue(i))}</td><td>${slaResult(i)}</td></tr>`).join('')}</tbody></table>`;}
+function reports(){const r=sel&&REPORTS[sel]?sel:Object.keys(REPORTS)[0];
+ return `<h2>Reports</h2><div class="bar">${Object.entries(REPORTS).map(([k,v])=>`<button class="${k==r?'':'sec'}" data-rep="${k}" onclick="go('rep','${k}')">${v[0]}</button>`).join('')}</div><div class="panel" style="max-width:none">${REPORTS[r][1]()}</div>`;}
+function countRep(f,label,id){const g={};visInc().filter(i=>i[f]).forEach(i=>g[i[f]]=(g[i[f]]||0)+1);const nr=visInc().filter(i=>i.closeCodeReview?.status=='Needs review').length;
+ return `<h3>${label}s</h3><table id="${id}"><thead><tr><th>${label}</th><th>Incidents</th></tr></thead><tbody>${Object.keys(g).sort().map(k=>`<tr><td>${esc(k)}</td><td>${g[k]}</td></tr>`).join('')||'<tr><td colspan=2>None</td></tr>'}</tbody></table>${nr?`<p>${nr} older incidents are waiting in Close code review and are not counted yet.</p>`:''}`;}
+function repCcr(){const L=visInc().filter(i=>i.closeCodeReview?.status=='Needs review'),lead=hasRole('lead');
+ return `<h3>Close codes needing review (${L.length})</h3><p>Old Close Code values that could mean either how it was fixed or the root cause. ${lead?'Choose where each belongs.':'A team lead must assign these.'}</p>
+ <table id="ccrtable"><thead><tr><th>Incident</th><th>Short description</th><th>Original Close Code</th><th>Assign</th></tr></thead><tbody>${L.map(i=>`<tr data-id="${i.id}"><td>${i.id}</td><td>${esc(i.short)}</td><td>${esc(i.legacyCloseCode)}</td><td>${lead?`<select data-ccr="${i.id}" style="width:auto"><option value=""></option><optgroup label="Resolution method">${RES_METHODS.map(x=>`<option value="resolutionMethod|${x}">${x}</option>`).join('')}</optgroup><optgroup label="Root cause">${ROOT_CAUSES.map(x=>`<option value="rootCause|${x}">${x}</option>`).join('')}</optgroup></select> <button class="sec" data-ccr-save="${i.id}" onclick="assignCcr('${i.id}')">Assign</button>`:''}</td></tr>`).join('')||'<tr><td colspan=4>Nothing to review</td></tr>'}</tbody></table>`;}
+function assignCcr(id){if(!hasRole('lead'))return;const v=$(`[data-ccr="${id}"]`).value;if(!v)return;const [f,val]=v.split('|'),i=DB.inc.find(x=>x.id==id);
+ const before={[f]:i[f]};i[f]=val;track(i,before,NOW());i.closeCodeReview={status:'Assigned',by:currentUser(),at:NOW(),field:f};save();render();}
+function repByCat(){const L=visInc(),g={};L.forEach(i=>{(g[i.cat||'(none)']=g[i.cat||'(none)']||{n:0,sub:{}}).n++;g[i.cat||'(none)'].sub[i.subcat||'(none)']=(g[i.cat||'(none)'].sub[i.subcat||'(none)']||0)+1;});
+ return `<h3>Incidents by category (all states, ${L.length} incidents)</h3><table id="bycat"><thead><tr><th>Category</th><th>Subcategory</th><th>Count</th></tr></thead><tbody>${Object.keys(g).sort().map(c=>`<tr data-cat="${esc(c)}"><td><b>${esc(c)}</b></td><td></td><td><b>${g[c].n}</b></td></tr>`+Object.keys(g[c].sub).sort().map(sc=>`<tr><td></td><td>${esc(sc)}</td><td>${g[c].sub[sc]}</td></tr>`).join('')).join('')}</tbody></table>`;}
+function kb(){const q=(UI.kbq||'').toLowerCase();
+ return `<h2>Knowledge Base</h2><div class="bar"><input id="kbq" placeholder="Search articles" value="${esc(UI.kbq||'')}" oninput="UI.kbq=this.value;const p=this.selectionStart;render();const e=$('#kbq');e.focus();e.setSelectionRange(p,p)"></div><div id="kblist">`+
+ DB.kb.filter(a=>(a.title+a.body).toLowerCase().includes(q)).map(a=>`<div class="card"><b>${esc(a.title)}</b> <small>${a.id} · ${a.views} views</small><p>${esc(a.body)}</p></div>`).join('')+'</div>';}
+const ciIncs=c=>visInc().filter(i=>open(i)&&(i.ci==c.name||(i.short+i.desc).includes(c.name)));
+function ci(){if(!canEditCmdb()&&(sel=='import'||sel=='new'))return '<p id="denied">You do not have permission to edit the CMDB.</p>';if(sel&&sel!='import'&&sel!='new'&&!visCi().some(c=>c.name==sel))return '<p id="denied">You do not have access to this CI.</p>';if(sel=='import')return ciImportView();if(sel)return ciForm(sel);const q=(UI.ciq||'').toLowerCase();
+ const L=visCi().filter(c=>!q||[c.name,c.assetTag,c.serial,c.owner,c.ownerEmail].join(' ').toLowerCase().includes(q));
+ const oc=(DB.conflicts||[]).filter(x=>!x.resolved).length;
+ return `<h2>Configuration Items</h2><div class="bar"><input id="ciq" placeholder="Search name, asset tag, serial" value="${esc(UI.ciq||'')}" oninput="UI.ciq=this.value;const p=this.selectionStart;render();const e=$('#ciq');e.focus();e.setSelectionRange(p,p)">
+ ${canEditCmdb()?`<button id="newci" onclick="go('ci','new')">New CI</button><button class="sec" id="ciimport" onclick="go('ci','import')">Import spreadsheet</button>`:'<i>Read-only: CIs linked to your tickets</i>'}${oc&&canEditCmdb()?`<span class="breach" id="conflictcount">${oc} conflicts to decide</span>`:''}</div>
+ <table id="citable"><thead><tr><th>Name</th><th>Asset tag</th><th>Type</th><th>Status</th><th>Location</th><th>Criticality</th><th>Owner</th><th>Open incidents</th></tr></thead><tbody>${L.map(c=>`<tr data-ci="${esc(c.name)}" onclick="go('ci',${esc(JSON.stringify(c.name))})"><td>${esc(c.name)}</td><td>${esc(c.assetTag)}</td><td>${esc(c.type)}</td><td>${esc(c.status)}</td><td>${esc(c.location)}</td><td>${esc(c.criticality)}</td><td>${esc(c.owner||c.ownerEmail)}</td><td>${ciIncs(c).length}</td></tr>`).join('')}</tbody></table>${canEditCmdb()?conflictTable():''}`;}
+const LABEL={name:'Name',assetTag:'Asset tag',type:'Class',status:'Status',location:'Location',criticality:'Criticality',ownerEmail:'Owner email',serial:'Serial',owner:'Owner'};
+const CI_FIELDS=[['name','Name *'],['assetTag','Asset tag'],['type','Class *',CI_CLASSES],['status','Status *',CI_STATUSES],['location','Location',LOCATIONS],['criticality','Criticality',CRITS],['owner','Owner name'],['ownerEmail','Owner email'],['serial','Serial number']];
+function ciForm(name){const isNew=name=='new',c=isNew?{name:'',assetTag:'',type:'Server',status:'In Use',location:'',criticality:'',owner:'',ownerEmail:'',serial:''}:DB.ci.find(x=>x.name==name);
+ if(!c)return '<p>CI not found</p>';
+ const ro=canEditCmdb()?'':'disabled';
+ return `<h2>${isNew?'New configuration item':esc(c.name)}</h2><div class="panel">${CI_FIELDS.map(([k,l,opts])=>`<label>${l}</label>${opts?`<select id="ci-${k}" ${ro}><option value=""></option>${opts.map(o=>`<option ${o==c[k]?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="ci-${k}" value="${esc(c[k])}" ${ro}>`}${!isNew&&c[k]?`<small class="src" data-src="${k}">${esc(fieldSource(c,k))}</small>`:''}`).join('')}
+ <div class="err" id="cierr"></div>${isNew?'':`${(DB.conflicts||[]).filter(x=>x.ci==c.name).length?`<label>Feed conflicts</label><table id="cihist"><tbody>${DB.conflicts.filter(x=>x.ci==c.name).map(x=>`<tr><td>${LABEL[x.field]}</td><td>CMDB ${esc(x.currentValue)} vs feed ${esc(x.feedValue)}</td><td>${x.resolved?`${x.resolved.choice=='feed'?'Feed value used':x.resolved.choice=='current'?'Kept CMDB value':'Superseded'} – ${esc(x.resolved.by)} ${fmt(x.resolved.at)}`:'<b>Open</b>'}</td></tr>`).join('')}</tbody></table>`:''}<label>Linked incidents</label>${visInc().filter(i=>i.ci==c.name).map(i=>`<div>${i.id} ${esc(i.short)} (${i.state})</div>`).join('')||'<i>None</i>'}`}
+ <div class="row"><button id="cisave" ${canEditCmdb()?'':'style="display:none"'} onclick="saveCi(${esc(JSON.stringify(name))})">Save</button><button class="sec" onclick="go('ci')">Back</button></div></div>`;}
+function saveCi(name){if(!canEditCmdb())return;const isNew=name=='new',v={};CI_FIELDS.forEach(([k])=>v[k]=$('#ci-'+k).value.trim());
+ const e=m=>{$('#cierr').textContent=m};
+ if(!v.name||!v.type||!v.status)return e('Name, class and status are required');
+ if(DB.ci.some(c=>c.name.toLowerCase()==v.name.toLowerCase()&&c.name!=name))return e('A CI with that name already exists');
+ if(v.assetTag&&DB.ci.some(c=>c.assetTag==v.assetTag&&c.name!=name))return e('That asset tag is already used');
+ const mark=(c,k)=>{c.src=c.src||{};c.src[k]={kind:'manual',by:currentUser(),at:NOW()};};
+ if(isNew){v.src={};Object.keys(v).forEach(k=>{if(k!='src'&&v[k])mark(v,k)});DB.ci.push(v);}
+ else{const c=DB.ci.find(x=>x.name==name);if(c.name!=v.name){DB.inc.forEach(i=>{if(i.ci==c.name)i.ci=v.name});DB.conflicts.forEach(x=>{if(x.ci==c.name)x.ci=v.name});}
+  Object.keys(v).forEach(k=>{if((c[k]??'')!=v[k]){c[k]=v[k];if(v[k])mark(c,k);else if(c.src)delete c.src[k];}});}
+ save();go('ci');}
+// ---- Spreadsheet import (T2). Never overwrites existing values silently: differences become conflicts for a person to decide.
+function parseCSV(t){const rows=[];let r=[],f='',q=false;t=t.replace(/\r\n?/g,'\n');
+ for(let k=0;k<t.length;k++){const ch=t[k];if(q){if(ch=='"'){if(t[k+1]=='"'){f+='"';k++}else q=false}else f+=ch}
+  else if(ch=='"')q=true;else if(ch==','){r.push(f);f=''}else if(ch=='\n'){r.push(f);rows.push(r);r=[];f=''}else f+=ch}
+ if(f!==''||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(y=>y.trim()!==''));}
+const IMPORT_COLS=['asset_tag','name','ci_class','status','owner_email','location','serial_number','criticality'];
+const IMPORT_MAP={asset_tag:'assetTag',name:'name',ci_class:'type',status:'status',owner_email:'ownerEmail',location:'location',serial_number:'serial',criticality:'criticality'};
+function importCSV(text,source){if(!canEditCmdb())return {error:'Not permitted'};const rows=parseCSV(text),res={at:NOW(),by:currentUser(),source:source||'spreadsheet',created:[],updated:[],unchanged:[],duplicates:[],rejected:[],conflicts:[],warnings:[]};
+ if(!rows.length){res.error='File is empty';return res}
+ const hdr=rows[0].map(h=>h.trim().toLowerCase()),miss=IMPORT_COLS.filter(c=>!hdr.includes(c));
+ if(miss.length){res.error='Missing columns: '+miss.join(', ');return res}
+ const seen={};
+ rows.slice(1).forEach((cells,n)=>{const line=n+2,raw={};hdr.forEach((h,k)=>raw[h]=(cells[k]??'').trim());
+  const rej=why=>res.rejected.push({line,tag:raw.asset_tag,name:raw.name,reason:why});
+  if(!raw.asset_tag)return rej('Asset tag is blank');
+  const key=JSON.stringify(IMPORT_COLS.map(c=>raw[c].toLowerCase()));
+  if(seen[raw.asset_tag]){if(seen[raw.asset_tag].key==key)return res.duplicates.push({line,tag:raw.asset_tag,reason:'Duplicate of line '+seen[raw.asset_tag].line+', skipped'});return rej('Asset tag also appears on line '+seen[raw.asset_tag].line+' with different values')}
+  seen[raw.asset_tag]={line,key};
+  if(!raw.name)return rej('Name is blank');
+  const v={assetTag:raw.asset_tag,name:raw.name,type:canon(CI_CLASSES,raw.ci_class),status:canon(CI_STATUSES,raw.status),location:canon(LOCATIONS,raw.location),criticality:canon(CRITS,raw.criticality),ownerEmail:raw.owner_email.toLowerCase(),serial:raw.serial_number};
+  if(!v.type)return rej(`Unknown class "${raw.ci_class}" (allowed: ${CI_CLASSES.join(', ')})`);
+  if(!v.status)return rej(`Unknown status "${raw.status}" (allowed: ${CI_STATUSES.join(', ')})`);
+  if(raw.location&&!v.location)return rej(`Unknown location "${raw.location}" (allowed: ${LOCATIONS.join(', ')})`);
+  if(!v.criticality)return rej(raw.criticality?`Unknown criticality "${raw.criticality}"`:'Criticality is blank (needed for change approval rules)');
+  if(raw.owner_email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw.owner_email))return rej(`Owner email "${raw.owner_email}" is not a valid address`);
+  if(!v.location)v.location='';
+  let c=DB.ci.find(x=>x.assetTag&&x.assetTag==v.assetTag);
+  const byName=DB.ci.find(x=>x.name.toLowerCase()==v.name.toLowerCase());
+  if(!c&&byName){if(byName.assetTag)return rej(`Name ${v.name} already belongs to asset ${byName.assetTag}`);c=byName;}
+  if(v.serial){const s=DB.ci.find(x=>x.serial&&x.serial==v.serial&&x!==c);if(s)return rej(`Serial ${v.serial} already belongs to ${s.name}`)}
+  if(!v.ownerEmail&&v.status=='In Use')res.warnings.push({line,tag:v.assetTag,reason:'No owner email for an In Use asset'});
+  else if(!v.ownerEmail)res.warnings.push({line,tag:v.assetTag,reason:'No owner email'});
+  const feedSrc={kind:'feed',source:res.source,line,at:res.at,by:res.by};
+  if(!c){const n=Object.assign({owner:''},v);n.src={};Object.keys(v).forEach(k=>{if(v[k])n.src[k]=feedSrc});DB.ci.push(n);res.created.push({line,tag:v.assetTag,name:v.name});return}
+  const filled=[],conf=[];
+  Object.keys(v).forEach(k=>{const cur=c[k]??'',nv=v[k];if(nv===''||cur==nv)return;
+   if(fieldTakesFeed(c,k,cur)){c[k]=nv;c.src=c.src||{};c.src[k]=feedSrc;filled.push(k)}
+   else if(!DB.conflicts.some(x=>x.ci==c.name&&x.field==k&&x.feedValue==nv&&x.resolved?.choice=='current'&&x.currentValue==cur))conf.push(k); // a person already kept this value against this exact feed value
+   else res.unchanged.push({line,tag:v.assetTag,note:LABEL[k]+': feed value previously rejected'})});
+  conf.forEach(k=>{DB.conflicts.filter(x=>!x.resolved&&x.ci==c.name&&x.field==k&&x.feedValue!=v[k]).forEach(x=>x.resolved={choice:'superseded',by:'System',at:NOW(),value:null,note:'Newer feed value '+v[k]});
+   let x=DB.conflicts.find(x=>!x.resolved&&x.ci==c.name&&x.field==k&&x.feedValue==v[k]); // re-loading the same file does not duplicate open conflicts
+   if(!x){x={id:'CF'+(DB.conflicts.length+1),ci:c.name,field:k,currentValue:c[k],feedValue:v[k],currentSource:fieldSource(c,k),feedSource:res.source+' line '+line,raisedAt:NOW(),resolved:null};DB.conflicts.push(x);}
+   res.conflicts.push(x);});
+  if(filled.length)res.updated.push({line,tag:v.assetTag,name:c.name,fields:filled});else if(!conf.length)res.unchanged.push({line,tag:v.assetTag});
+ });
+ DB.imports.push({at:res.at,by:res.by,source:res.source,counts:{created:res.created.length,updated:res.updated.length,unchanged:res.unchanged.length,rejected:res.rejected.length,conflicts:res.conflicts.length}});
+ save();return res;}
+// T13: an import may set a field without asking when it is blank or when its current value came from a feed.
+// Values a person entered (or that pre-date tracking) are never overwritten: a conflict is raised instead.
+function fieldTakesFeed(c,k,cur){return cur===''||c.src?.[k]?.kind=='feed';}
+function fieldSource(c,k){const s=c.src?.[k];if(!s)return 'existing CMDB value';
+ if(s.kind=='manual')return `entered by hand by ${s.by}, ${fmt(s.at)}`;if(s.kind=='decision')return `chosen by ${s.by} when resolving a conflict, ${fmt(s.at)}`;
+ if(s.kind=='feed')return `loaded from ${s.source} line ${s.line}, ${fmt(s.at)}`;return 'existed before source tracking (treated as hand-entered)';}
+
+function conflictTable(){const L=(DB.conflicts||[]).filter(x=>!x.resolved);if(!L.length)return '';
+ return `<h3>Import conflicts to decide</h3><table id="conflicts"><thead><tr><th>CI</th><th>Field</th><th>Current value</th><th>Feed value</th><th></th></tr></thead><tbody>${L.map(x=>`<tr data-conflict="${x.id}"><td>${esc(x.ci)}</td><td>${LABEL[x.field]||x.field}</td><td>${esc(x.currentValue)}<br><small>${esc(x.currentSource)}</small></td><td>${esc(x.feedValue)}<br><small>${esc(x.feedSource)}</small></td>
+ <td><button class="sec" data-keep="${x.id}" onclick="event.stopPropagation();resolveConflict('${x.id}','current')">Keep current</button> <button class="sec" data-accept="${x.id}" onclick="event.stopPropagation();resolveConflict('${x.id}','feed')">Use feed value</button></td></tr>`).join('')}</tbody></table>`;}
+function resolveConflict(id,choice){if(!canEditCmdb())return;const x=DB.conflicts.find(y=>y.id==id),c=DB.ci.find(y=>y.name==x.ci);if(!x||x.resolved)return;
+ if(c&&choice=='feed'){c[x.field]=x.feedValue;onFieldSetByDecision(c,x.field)}
+ if(c&&choice=='current'){x.currentValue=c[x.field];onFieldSetByDecision(c,x.field);}
+ x.resolved={choice,value:c?c[x.field]:null,by:currentUser(),at:NOW()};save();render();}
+function onFieldSetByDecision(c,k){c.src=c.src||{};c.src[k]={kind:'decision',by:currentUser(),at:NOW()};}
+function currentUser(){return localStorage.getItem('helpline_user')||'Ada Pemberton';}
+function setUser(u){localStorage.setItem('helpline_user',u);sel=null;render();}
+let lastImport=null;
+function ciImportView(){const r=lastImport,li=(a,f)=>a.length?`<ul>${a.map(f).join('')}</ul>`:'<i>None</i>';
+ return `<h2>Import CMDB spreadsheet</h2><div class="panel"><label>Paste CSV (columns: ${IMPORT_COLS.join(', ')})</label><textarea id="csv" rows="8">${esc(window.lastCSV||'')}</textarea>
+ <label>Source</label><select id="csvsrc"><option>Procurement asset feed</option><option>Procurement spreadsheet (manual upload)</option></select><label>…or choose a file</label><input type="file" id="csvfile" accept=".csv" onchange="this.files[0]&&this.files[0].text().then(t=>$('#csv').value=t)">
+ <div class="row"><button id="runimport" onclick="window.lastCSV=$('#csv').value;lastImport=importCSV(lastCSV,$('#csvsrc').value);render()">Load</button><button class="sec" onclick="lastImport=null;go('ci')">Back</button></div>
+ ${r?`<div id="importresult">${r.error?`<p class="err">${esc(r.error)}</p>`:`<p><b id="imp-created">${r.created.length}</b> created · <b id="imp-updated">${r.updated.length}</b> updated · <b>${r.unchanged.length}</b> unchanged · <b>${r.duplicates.length}</b> duplicates skipped · <b id="imp-rejected">${r.rejected.length}</b> rejected · <b id="imp-conflicts">${r.conflicts.length}</b> conflicts</p>
+ <h4>Rejected rows (not loaded)</h4><div id="rejected">${li(r.rejected,x=>`<li>Line ${x.line} ${esc(x.tag)} ${esc(x.name)}: ${esc(x.reason)}</li>`)}</div>
+ <h4>Conflicts (existing value kept, decide below or in CMDB)</h4><div id="impconflicts">${li(r.conflicts,x=>`<li>${esc(x.ci)} ${LABEL[x.field]}: CMDB has ${esc(x.currentValue)}, file has ${esc(x.feedValue)}</li>`)}</div>
+ <h4>Duplicates skipped</h4>${li(r.duplicates,x=>`<li>Line ${x.line} ${esc(x.tag)}: ${esc(x.reason)}</li>`)}
+ <h4>Warnings (loaded)</h4>${li(r.warnings,x=>`<li>Line ${x.line} ${esc(x.tag)}: ${esc(x.reason)}</li>`)}`}</div>`:''}</div>`;}
+route();render();
+</script></body></html>

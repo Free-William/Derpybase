@@ -1,0 +1,33 @@
+// T2: Retail Expo lead import: cleaning, rejects, duplicates, matching an existing contact at another company
+const fs = require('fs'), path = require('path');
+(async () => {
+  const h = await require('./h')('T2: import leads');
+  const { page } = h;
+  const csv = fs.readFileSync(path.join(__dirname, '..', 'pack', 'imports', 'retail_expo.csv'), 'utf8');
+  h.ok((await h.ents(`e.kind=='account'&&e.name=='Globex Ltd'`)).length === 1 && (await h.ents(`e.kind=='contact'&&e.name=='Grace Lee'&&e.account_name=='Globex Ltd'`)).length === 1, 'setup: Globex Ltd with contact Grace Lee exists');
+  const before = JSON.stringify(await h.ents(`e.name=='Grace Lee'`));
+  await h.go('import');
+  await page.click('[data-act=useimport]');
+  await page.click('[data-act=runimport]');
+  const main = await page.textContent('main');
+  const rej = await page.evaluate(() => window.crmState && 0);
+  h.ok(/Peter[\s\S]*last name is blank/.test(main) && /Aisha[\s\S]*company is blank/.test(main) && /Daniel[\s\S]*unknown lead source 'EVT-NRF'/.test(main), 'the three bad rows are in the rejected list with reasons');
+  h.ok(/Grace Lee[\s\S]*existing contact Grace Lee at Globex Ltd[\s\S]*different company/.test(main), 'Grace Lee is reported as matching a contact at a different company');
+  h.ok(JSON.stringify(await h.ents(`e.name=='Grace Lee'`)) === before, 'the existing Grace Lee contact is unchanged');
+  h.ok((await h.ents(`e.kind=='lead'&&e.first_name=='Grace'`)).length === 0, 'no lead was created for Grace Lee');
+  h.ok((await h.ents(`e.kind=='lead'&&e.email&&e.email.toLowerCase()=='hannah.brooks@northwind.example'`)).length === 1, 'Hannah Brooks is one lead only');
+  const leads = await h.ents(`e.kind=='lead'&&e.lead_source=='Retail Expo'`);
+  h.ok(leads.length === 7, 'seven leads loaded (Hannah, Omar, Lucia, Tom, Mei, Carlos, Ben): ' + leads.length);
+  const by = n => leads.find(l => l.first_name === n);
+  h.ok(by('Omar').country === 'United Kingdom' && by('Carlos').country === 'Spain', 'UK and España normalised');
+  h.ok(by('Lucia').annual_revenue === '4200000', 'Lucia revenue is 4200000');
+  h.ok(by('Omar').phone === '+44 20 7946 0012', 'UK national number becomes +44');
+  h.ok(by('Mei').region === 'APAC' && by('Hannah').region === 'EMEA', 'leads are assigned to the territory team');
+  h.ok(!by('Ben').phone, 'phone "n/a" is not loaded as a phone number');
+  const n1 = (await h.ents(`e.kind=='lead'`)).length;
+  await page.click('[data-act=runimport]');
+  h.ok((await h.ents(`e.kind=='lead'`)).length === n1, 're-running creates no new leads');
+  await page.reload();
+  h.ok((await h.ents(`e.kind=='lead'&&e.lead_source=='Retail Expo'`)).length === leads.length, 'imported leads survive a reload');
+  await h.done();
+})();

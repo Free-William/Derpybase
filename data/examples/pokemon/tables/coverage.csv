@@ -1,0 +1,18 @@
+chain_id,from_species_id,from_name,next_species_id,next_name,next_generation,note
+22,52,meowth,863,perrserker,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+24,57,primeape,979,annihilape,9,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+35,83,farfetchd,865,sirfetchd,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+57,122,mr-mime,866,mr-rime,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+58,123,scyther,900,kleavor,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+96,194,wooper,980,clodsire,9,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+101,203,girafarig,981,farigiraf,9,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+103,206,dunsparce,982,dudunsparce,9,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+106,211,qwilfish,904,overqwil,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+109,215,sneasel,903,sneasler,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+110,217,ursaring,901,ursaluna,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+113,222,corsola,864,cursola,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+120,234,stantler,899,wyrdeer,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+134,264,linoone,862,obstagoon,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+280,550,basculin,902,basculegion,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+287,562,yamask,867,runerigus,8,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues
+317,625,bisharp,983,kingambit,9,not in pokemon_df (dataset stops at Gen 7); shown as a line that continues

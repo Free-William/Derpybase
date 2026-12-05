@@ -500,6 +500,7 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .s3d .s3stage{cursor:pointer}.s3d.armed .s3stage{cursor:ns-resize}
 .s3d::after{content:'Click the chart, then scroll to move through time (or hold Shift)';position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) scale(.96);background:rgba(20,20,40,.86);color:#fff;font-size:12.5px;padding:7px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap}
 .s3d.needarm::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#tiles [data-s3data]{display:none}.s3sample{margin:0 0 6px;padding:5px 9px;border-left:3px solid #c2185b;background:rgba(194,24,91,.05);border-radius:4px}.s3d select[data-s3data]{font:inherit;font-size:12px}
 .s3d.armed{box-shadow:0 0 0 2px rgba(75,63,209,.25);border-radius:10px}
 .s3bar{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
 .s3bar button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 9px;font-size:12px}
@@ -626,13 +627,15 @@ td:has(>.stpart){white-space:nowrap}
 @keyframes drawl{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion: reduce){#links path{animation:none;stroke-dashoffset:0}}
 /* sheets of paper: the time-layered Sankey at rest */
-.s3d.sheets .s3l{background:rgba(255,255,255,.18);box-shadow:0 2px 8px rgba(30,30,60,.06);border-color:rgba(60,60,90,.16)}
-.s3d.sheets .s3l path{opacity:.55}
+.s3d.sheets .s3l{background:transparent;box-shadow:none;border-color:rgba(60,60,90,.10);filter:blur(.7px)}
+.s3d.sheets .s3l path{opacity:.07}
+.s3d.sheets .s3l rect{opacity:.14}
 .s3d.sheets .s3l svg>text{opacity:.0}
 .s3d.sheets .s3l .lbl3{display:none}
-.s3d.sheets .s3l.cur{border-color:#4b3fd1;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(75,63,209,.45)}
+.s3d.sheets .s3l.cur{border-color:rgba(75,63,209,.55);background:transparent;box-shadow:0 0 0 1px rgba(75,63,209,.25);filter:none}
 .s3d.sheets .s3l.cur svg>text{opacity:1}
-.s3d.sheets .s3l.cur path{opacity:.9}
+.s3d.sheets .s3l.cur path{opacity:.85}
+.s3d.sheets .s3l.cur rect{opacity:1}
 .s3d.sheets .s3l.cur .lbl3{display:block}
 .s3hint{font-size:11px;color:var(--muted)}
 /* fake cursor for recordings */
@@ -1964,6 +1967,7 @@ function drawViz(Q, viz, vz, o = {}){
     res.spec = S; res.viz = viz;
     return res;
   }
+  if (viz==='sankey' && state.s3data==='energy'){ const E = energyS3Rows(); if (E) return {html: vizSankeyEnergy(E), marks:[], legacy:true, D:E, viz}; }
   const D = vizData(Q), fn = {pie:vizPie, tree:vizTree, sankey:vizSankeyAny, graph:o.cy ? vizGraphCy : vizGraph}[viz];
   if (!fn) return {refused:`Unknown view "${viz}".`, marks:[]};
   const notes = [D.none ? `${D.none} cell(s) with no eligible result are left out of the shape, not drawn as zero` : '', D.partial ? `${D.partial} cell(s) are partial: held chains are not in them (⏸)` : '', D.twoParents.length ? `held, not drawn: ${D.twoParents.slice(0,4).join(', ')}${D.twoParents.length>4?'…':''} sit under two parents in the data (the kernel's Q2 holds them too)` : ''].filter(Boolean);
@@ -2134,10 +2138,41 @@ function vizSankey(D, opt={}){
     });
   }
   pos.forEach((m, i) => Object.values(m).forEach(p => { const pv = opt.prev ? (opt.prev[i+'|'+p.n.k]||0) : null; const dl = pv==null ? '' : ` · ${p.n.v>=pv?'+':'−'}${fmt(D.meas, Math.abs(p.n.v-pv))} vs previous`;
-    g += `<rect x="${colX(i)}" y="${p.y}" width="${nw}" height="${p.h}" fill="${colorFor(p.n.d, p.n.k, p.n.j)}" data-cfd="${p.n.d}" data-cfv="${esc(p.n.k)}"><title>${esc(lab(p.n.d,p.n.k))}: ${fmt(D.meas,p.n.v)}${dl}</title></rect>`; if (p.h > 9) g += `<text class="lbl3" x="${colX(i)+nw+5}" y="${p.y+p.h/2+4}" font-size="11">${esc(lab(p.n.d,p.n.k).slice(0,24))}</text>`; }));
+    g += `<rect x="${colX(i)}" y="${p.y}" width="${nw}" height="${p.h}" fill="${colorFor(p.n.d, p.n.k, p.n.j)}" data-cfd="${p.n.d}" data-cfv="${esc(p.n.k)}"><title>${esc(lab(p.n.d,p.n.k))}: ${fmt(D.meas,p.n.v)}${dl}</title></rect>`;
+    // nested node: a dashed outline of the same node in the first period, on this layer's scale, so the trend reads on one sheet
+    const bv = opt.base ? opt.base[i+'|'+p.n.k] : null;
+    if (bv){ const bh = Math.max(1, (H - gap*(nodes[i].length-1)) * bv / T); g += `<rect class="lbl3 base3" x="${colX(i)-3}" y="${(p.y + p.h/2 - bh/2).toFixed(1)}" width="${nw+6}" height="${bh.toFixed(1)}" fill="none" stroke="${colorFor(p.n.d, p.n.k, p.n.j)}" stroke-width="1.6" stroke-dasharray="3 2" data-base="${bv}"><title>${esc(lab(p.n.d,p.n.k))} in ${esc(opt.baseName)}: ${fmt(D.meas, bv)}</title></rect>`; } if (p.h > 9) g += `<text class="lbl3" x="${colX(i)+nw+5}" y="${p.y+p.h/2+4}" font-size="11">${esc(lab(p.n.d,p.n.k).slice(0,24))}</text>`; }));
   return g + '</g></svg>';
 }
 const TIME_DIMS = ['year','month','paid_month'];
+// Sample rows for the time-layered Sankey: US energy every other year, 2001-2025 (EIA Monthly Energy Review Tables 2.2-2.6,
+// which embed.py puts on the page as window.FLOW_SECTORS_LONG; flow/energy/build_sectors.py). A health plan's months wobble without trending; these years have a real
+// trend (coal through electric power shrinks, gas and solar grow), which is what the layers are for. Three steps: source,
+// route (burned directly or through electric power), end use. Every source total and every sector total is a published EIA
+// series; only the split of each source's power input across the sectors is drawn in proportion to electricity sales.
+function energyS3Rows(){
+  const E = window.FLOW_SECTORS_LONG || window.FLOW_SECTORS; if (!E || !E.rows) return null;
+  const N = Object.fromEntries(E.nodes.map(n => [n.id, n])), nm = id => N[id] ? N[id].label : id, rows = [];
+  E.years.forEach(y => {
+    const R = E.rows.filter(r => r.year===y), into = R.filter(r => r.to==='power'), out = R.filter(r => r.from==='power');
+    const P = into.reduce((a, r) => a + r.quads, 0) || 1;
+    R.filter(r => r.from!=='power' && r.to!=='power').forEach(r => rows.push({kv:[String(y), nm(r.from), 'Burned directly', nm(r.to)], v:r.quads}));
+    into.forEach(a => out.forEach(b => rows.push({kv:[String(y), nm(a.from), nm('power'), nm(b.to)], v:a.quads * b.quads / P})));
+  });
+  const col = Object.fromEntries(E.nodes.map(n => [n.label, n.color])); col['Burned directly'] = '#8d93a1';
+  return {dims:['year','e_source','e_route','e_use'], rows, meas:'e_quads', col, years:E.years, unit:E.unit, source:E.source, url:E.source_url};
+}
+function vizSankeyEnergy(E){
+  const sv = [lab, colorFor, fmt];
+  lab = (d, v) => String(v); colorFor = (d, v, i) => E.col[v] || CAT[i % CAT.length];
+  fmt = (id, v) => v==null ? '' : (Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' quads';
+  try {
+    const h = vizSankey3D(E, 0).replace(/ data-cfd="[^"]*" data-cfv="[^"]*"/g, '')
+      .replace(/Hatched periods are incomplete \(R-LAG-90\)\./, 'Coal burned for electric power falls from 20 quads to under 8 while natural gas, wind and solar grow: step through the years, or switch Scale to each period to compare the mix.');
+    return `<div class="s3sample small"><b>Sample rows: US energy flow, every other year ${E.years[0]}–${E.years[E.years.length-1]}</b> in ${esc(E.unit)}, from the ${esc(E.source)} (public domain). Your shelves are kept; set Data back to this model to see them.</div>` + h
+      + `<div class="small">Source → route → end use. Each source total and each sector total is an EIA series; each source's share of electric power is split across the sectors in proportion to electricity sales. <a href="${esc(E.url)}" target="_blank" rel="noopener">EIA data</a></div>`;
+  } finally { [lab, colorFor, fmt] = sv; }
+}
 function vizSankeyAny(D){ const ti = D.dims.findIndex(d => TIME_DIMS.includes(d)); return ti>=0 && D.dims.length>=3 ? vizSankey3D(D, ti) : vizSankey(D); }
 function vizSankey3D(D, ti){
   const tdim = D.dims[ti], per = uniq(D.rows.map(r => r.kv[ti])).sort();
@@ -2153,20 +2188,21 @@ function vizSankey3D(D, ti){
   return `<div class="s3d${state.s3rest===false ? '' : ' sheets'}" data-cur="${cur}" data-depth="${dep}" data-n="${per.length}" data-tmax="${Tmax}" data-tots="${tots.join(',')}" data-inc="${per.map(p => inc(p) ? 1 : 0).join('')}">
     <div class="s3bar"><button data-s3="-1" title="Earlier">◀</button><b class="s3now">${esc(per[cur])}</b><button data-s3="1" title="Later">▶</button>
       <span class="small">Click the chart, then scroll the wheel to move through time (or hold Shift). Arrow keys work too</span><span style="flex:1"></span>
-      <button data-s3scale title="Shared scale compares size; per-period scale compares the mix">Scale: ${own ? 'each period' : 'shared'}</button><label class="small">Depth <input type="range" min="0" max="2.5" step=".1" value="${dep}" data-s3depth></label><button data-s3play>▶ Play</button><button data-s3rest title="At rest, the layers settle into a stack of sheets so the trend shows">${state.s3rest===false ? 'Rest: off' : 'Rest: sheets'}</button></div>
-    <div class="s3stage">${per.map((p, j) => `<div class="s3l" data-p="${esc(p)}">${vizSankey({dims:fd, rows:byP[j], meas:D.meas}, {T: own ? null : Tmax, order, prev: j ? NT[j-1] : null, title: p + (inc(p) ? ' · incomplete' : ''), total: fmt(D.meas, tots[j])})}</div>`).join('')}</div>
+      <button data-s3scale title="Shared scale compares size; per-period scale compares the mix">Scale: ${own ? 'each period' : 'shared'}</button><label class="small">Depth <input type="range" min="0" max="2.5" step=".1" value="${dep}" data-s3depth></label><button data-s3play>▶ Play</button>${(window.FLOW_SECTORS_LONG || window.FLOW_SECTORS) ? `<select data-s3data title="Which rows the layers draw: this model's, or sample rows with a real trend"><option value="">Data: this model</option><option value="energy"${state.s3data==='energy' ? ' selected' : ''}>Data: US energy (EIA)</option></select>` : ''}<button data-s3rest title="At rest, the layers settle into a stack of sheets so the trend shows">${state.s3rest===false ? 'Rest: off' : 'Rest: sheets'}</button></div>
+    <div class="s3stage">${per.map((p, j) => `<div class="s3l" data-p="${esc(p)}">${vizSankey({dims:fd, rows:byP[j], meas:D.meas}, {T: own ? null : Tmax, order, prev: j ? NT[j-1] : null, base: j ? NT[0] : null, baseName: per[0], title: p + (inc(p) ? ' · incomplete' : ''), total: fmt(D.meas, tots[j])})}</div>`).join('')}</div>
     <div class="s3t">${per.map((p, j) => `<span data-s3go="${j}" style="--h:${(100*tots[j]/Tmax).toFixed(0)}%" class="${inc(p)?'inc':''}" title="${esc(p)}: ${fmt(D.meas, tots[j])}${inc(p)?' (incomplete)':''}"><i></i>${esc(tdim==='month' ? p.slice(2) : p)}</span>`).join('')}</div>
-    <div class="small">${esc(FB[tdim].name)} is a layer, not a column: each period is a translucent copy of the flow${own ? ', each on its own scale, so the mix is comparable (sizes are not)' : ' on one shared scale, so growth and shrinkage read as depth'}. Hover a node in the front layer for its change since the previous period. Hatched periods are incomplete (R-LAG-90).</div></div>`;
+    <div class="small">${esc(FB[tdim].name)} is a layer, not a column: each period is a translucent copy of the flow${own ? ', each on its own scale, so the mix is comparable (sizes are not)' : ' on one shared scale, so growth and shrinkage read as depth'}. Hover a node in the front layer for its change since the previous period; its dashed outline is the same node in ${esc(per[0])}. Hatched periods are incomplete (R-LAG-90).</div></div>`;
 }
 function s3dLayout(el){
   el.classList.toggle('armed', s3key(el)===S3ARM);
   const cur = +el.dataset.cur, dep = +el.dataset.depth, Ls = el.querySelectorAll('.s3l');
   if (el.classList.contains('sheets')){
-    // a stack of paper: earliest at the back left, latest at the front right; the time ruler under the stack carries each sheet's total
+    // a tight stack of tracing paper (Will, 2026-12-05: a tenth of the old spacing): earliest at the back, latest in front, every
+    // sheet faint and soft so the others always show through, and the chosen one simply sharp; the ruler carries each sheet's total
     const n = Ls.length, st = el.querySelector('.s3stage'), W = st.clientWidth || 900, H = st.clientHeight || 400;
-    const dx = Math.min(34, (W*.36)/Math.max(1,n-1)), dy = Math.min(14, (H*.30)/Math.max(1,n-1)), sc = .66;
+    const dx = Math.min(3.4, (W*.036)/Math.max(1,n-1)), dy = Math.min(1.4, (H*.030)/Math.max(1,n-1)), sc = .9;
     Ls.forEach((L, i) => { const k = i - (n-1)/2;
-      L.style.transform = `translate3d(${k*dx}px, ${-k*dy}px, ${-(n-1-i)*4}px) scale(${sc})`;
+      L.style.transform = `translate3d(${k*dx}px, ${-k*dy}px, ${i===cur ? 6 : -(n-1-i)*4}px) scale(${sc})`;   // the chosen sheet lifts to the top, so it is never under the soft ones
       L.style.opacity = 1; L.style.zIndex = i===cur ? 60 : 10 + i; L.classList.toggle('front', false); L.classList.toggle('cur', i===cur);});
     el.querySelectorAll('.s3t span').forEach((x, i) => x.classList.toggle('on', i===cur));
     el.querySelector('.s3now').textContent = Ls[cur] ? Ls[cur].dataset.p : '';
@@ -2184,10 +2220,10 @@ let S3ARM = null;
 function s3key(el){ const t = el.closest('.tile'); return t ? 'tile' + t.dataset.ti : 'build'; }
 function s3armPaint(){ $$('.s3d').forEach(x => { x.classList.toggle('armed', s3key(x)===S3ARM); x.classList.toggle('needarm', false); }); }
 function s3dWake(el){
-  // scrolling lifts the stack into depth; a moment of rest settles it back into sheets
-  if (state.s3rest===false) return;
-  el.classList.toggle('sheets', false); clearTimeout(el._rest);
-  el._rest = setTimeout(() => { if (!el._play && el.isConnected){ el.classList.add('sheets'); s3dLayout(el); } }, 1600);
+  // the stack stays a tight stack of sheets while it moves (Will, 2026-12-05): only the chosen sheet sharpens and lifts.
+  // "Rest: off" still spreads the layers into depth.
+  if (state.s3rest===false || el.classList.contains('sheets')) return;
+  el.classList.add('sheets'); s3dLayout(el);
 }
 function s3dStep(el, dir, abs){
   s3dWake(el);
@@ -2298,7 +2334,7 @@ function drill(k, m){
 }
 
 // ------------------------------------------------------------ dashboards: tiles are saved canvas specs, rendered by the same engine
-function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
+function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth, s3data:state.s3data||null}; }
 function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
   if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
 function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
@@ -2550,6 +2586,13 @@ function agentSteps(plan){
     for (let k = 0; k < 4; k++) steps.push({op:'scroll', dir:1, say: k===0 ? '…and forward again. Let go, and the months settle back into a stack of sheets.' : '', quiet:k>0});
     steps.push({op:'rest', say:''+'', quiet:true});
     steps.push({op:'pin', title:t.title, say:'Pin to the dashboard. The tile keeps the time layers and the wheel.'});
+    if (!energyS3Rows()) continue;
+    steps.push({op:'set_s3data', data:'energy', say:'A health plan’s months wobble; they don’t trend, and they shouldn’t. To see what the layers are for, switch Data to sample rows with a real trend: US energy from EIA, every other year 2001–2025.'});
+    for (let k = 0; k < 12; k++) steps.push({op:'scroll', dir:-1, say: k===0 ? 'Scroll back to 2001…' : '', quiet:k>0});
+    steps.push({op:'note', say:'2001: coal burned for electric power was about 20 quads, and wind and solar were barely a line.'});
+    for (let k = 0; k < 12; k++) steps.push({op:'scroll', dir:1, say: k===0 ? '…and forward to 2025: coal’s band thins layer by layer while natural gas, wind and solar grow.' : '', quiet:k>0});
+    steps.push({op:'rest', say:'', quiet:true});
+    steps.push({op:'pin', title:'US energy flow, a layer every other year', say:'Pin it too. The tile keeps the sample rows.'});
   }
   for (const t of plan.tiles.filter(t => !t.special)){
     steps.push({op:'clear', say:`New tile: ${t.title}. ${t.why}`});
@@ -2592,7 +2635,7 @@ async function runAgent(ask, replay){
   if (state.preview==='synth'){ state.preview = 'live'; $$('#pmode button').forEach(x => x.classList.toggle('on', x.dataset.p==='live')); }
   const plan = replay ? {title: replay.title} : agentPlan(ask || 'cost and utilization overview');
   const steps = replay ? [...replay.steps.filter(s => s.op!=='pin'), {op:'note', say:'Replay done. Your own canvas is back as it was, and nothing was pinned again.'}] : agentSteps(plan);
-  const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth})) : null;
+  const saved = replay ? JSON.parse(JSON.stringify({rows:state.rows, vals:state.vals, filters:state.filters, keyset:state.keyset, viz:state.viz, s3cur:state.s3cur, s3scale:state.s3scale, s3depth:state.s3depth, s3data:state.s3data||null})) : null;
   let rec = [];
   const log = $('#agentlog'); log.classList.add('on');
   document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
@@ -2606,7 +2649,7 @@ async function runAgent(ask, replay){
   for (let i = 0; i < steps.length && !AG.stop; i++){
     const st = steps[i]; add(st, i);
     if (st.op==='clear') rec = []; rec.push(st);
-    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
+    if (st.op==='clear'){ state.rows = []; state.vals = []; state.filters = []; state.keyset = []; state.s3data = null; state.vz = Object.assign({}, state.vz, {topN:0, sort:''}); renderBuild(); await sleep(350); }
     else if (st.op==='set_topn' || st.op==='set_sort'){ state.vz = Object.assign({}, state.vz, st.op==='set_topn' ? {topN:st.n} : {sort:st.sort}); renderBuild(); const c = document.querySelector(`#vizbox [data-vz="${st.op==='set_topn' ? 'topN' : 'sort'}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(500); }
     else if (st.op==='set_slicer'){ if (!replay && window.DASH && DASH.addSlicer){ switchTab('dash'); DASH.addSlicer(st.dim, {lo:st.lo, hi:st.hi}); await sleep(700); } else await sleep(300); }
     else if (st.op==='set_keyset'){ await aiPoint($('#keyset')); $('#keyset').classList.add('flash'); state.keyset.push(st.cond); renderBuild(); await sleep(500); $('#keyset').classList.toggle('flash', false); }
@@ -2621,6 +2664,7 @@ async function runAgent(ask, replay){
     else if (st.op==='remove_field'){ const c = document.querySelector(`.chip[data-id="${st.id}"]`); await aiPoint(c); c && c.classList.add('flash'); await sleep(400); ['rows','vals','filters'].forEach(k => state[k] = state[k].filter(x => x!==st.id)); state.s3cur = null; renderBuild(); await sleep(300); }
     else if (st.op==='set_depth'){ const el = $('#vizbox .s3d'); const from = state.s3depth ?? 1; for (let k = 1; k <= 6; k++){ state.s3depth = from + (st.depth-from)*k/6; if (el){ el.dataset.depth = state.s3depth; const r = el.querySelector('[data-s3depth]'); r && (r.value = state.s3depth); s3dLayout(el); } await sleep(70); } await sleep(300); }
     else if (st.op==='set_scale_silent'){ state.s3scale = st.scale; }
+    else if (st.op==='set_s3data'){ const sw = $('#vizbox [data-s3data]'); await aiPoint(sw); sw && sw.classList.add('flash'); await sleep(450); state.s3data = st.data; state.s3cur = null; renderBuild(); await sleep(700); }
     else if (st.op==='rest'){ await sleep(1900); }
     else if (st.op==='set_scale'){ const bt = $('#vizbox [data-s3scale]'); bt && bt.classList.add('flash'); await sleep(400); state.s3scale = st.scale; renderBuild(); await sleep(500); }
     else if (st.op==='scroll'){ const el = $('#vizbox .s3d'); if (el){ const sg = el.querySelector('.s3stage'); if (!$('#aicur').classList.contains('over')){ await aiPoint(sg); $('#aicur').classList.add('over'); } sg.classList.add('wheeling'); s3dStep(el, st.dir); await sleep(480); if (st.dir!==(steps[i+1]||{}).dir || steps[i+1].op!=='scroll') sg.classList.toggle('wheeling', false); } else await sleep(200); }
@@ -3464,6 +3508,7 @@ function init(){
     if (b) s3dStep(el, +b.dataset.s3); if (g) s3dStep(el, 0, +g.dataset.s3go);
     if (pl){ if (el._play){ clearInterval(el._play); el._play = null; pl.textContent = '▶ Play'; } else { pl.textContent = '❚❚ Pause'; if (+el.dataset.cur >= +el.dataset.n - 1) s3dStep(el, 0, 0);
       el._play = setInterval(() => { if (!el.isConnected){ clearInterval(el._play); return; } if (+el.dataset.cur >= +el.dataset.n - 1){ clearInterval(el._play); el._play = null; pl.textContent = '▶ Play'; return; } s3dStep(el, 1); }, 750); } } });
+  document.addEventListener('change', e => { if (!e.target.matches('#vizbox [data-s3data]')) return; state.s3data = e.target.value || null; state.s3cur = null; renderBuild(); });
   document.addEventListener('input', e => { if (!e.target.matches('[data-s3depth]')) return; const el = e.target.closest('.s3d'); el.dataset.depth = e.target.value; if (el.closest('#vizbox')) state.s3depth = +e.target.value; s3dLayout(el); });
   // drawer
   $('#drawerbtn').onclick = () => openDrawer(!state.drawer);

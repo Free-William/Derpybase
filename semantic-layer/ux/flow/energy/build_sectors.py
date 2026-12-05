@@ -7,10 +7,12 @@ system's losses, from EIA's Monthly Energy Review Tables 2.2-2.6 (consumption by
 Two steps, so the repository stays small and the build is reproducible:
 
   1. --raw DIR: reads the six EIA downloads (T02.02-T02.06, T07.06, as served, with MANIFEST.csv), checks each
-     file's sha256 against the manifest, and keeps only the annual rows (YYYYMM month 13) for 2015-2025 of the
+     file's sha256 against the manifest, and keeps only the annual rows (YYYYMM month 13) for 2001-2025 of the
      series used here, byte-for-byte values, in energy/eia-mer-sectors-annual.csv (with the manifest's hashes in
      energy/eia-mer-sectors-manifest.csv).
-  2. Always: reads that CSV and writes energy/sectors_rows.json, one row per band per year {year, from, to, quads, msn}.
+  2. Always: reads that CSV and writes energy/sectors_rows.json (2015-2025, the Flows tab's layered board) and
+     energy/sectors_long.json (every other year 2001-2025, the Build tab's time-layered Sankey sample), one row per
+     band per year {year, from, to, quads, msn}.
 
 Nothing is estimated: every band is a published EIA series. Checks that stop the build:
   - each sector's direct fuels add up to EIA's Total Primary Energy for that sector; plus electricity sales, its
@@ -28,6 +30,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TRIM = os.path.join(HERE, 'eia-mer-sectors-annual.csv')
 MAN = os.path.join(HERE, 'eia-mer-sectors-manifest.csv')
 YEARS = list(range(2015, 2026))
+LONG = list(range(2001, 2026, 2))   # every other year from 2001: the Build tab's time-layered Sankey sample (sectors_long.json)
+KEEP = range(min(LONG), max(YEARS) + 1)
 SECTORS = {  # sector -> (id, label, colour, letter in EIA's MSN, {source: msn})
     'res': ('Residential', '#4a4e69', 'R', {'solar': 'SORCBUS', 'geo': 'GERCBUS', 'bio': 'BMRCBUS', 'gas': 'NNRCBUS', 'oil': 'PARCBUS', 'coal': 'CLRCBUS'}),
     'com': ('Commercial', '#22577a', 'C', {'solar': 'SOCCBUS', 'wind': 'WYCCBUS', 'hydro': 'HVCCBUS', 'geo': 'GECCBUS', 'bio': 'BMCCBUS', 'gas': 'NNCCBUS', 'oil': 'PMCCBUS', 'coal': 'CLCCBUS'}),
@@ -59,7 +63,7 @@ def trim(raw):
         if hashlib.sha256(b).hexdigest() != f['sha256']:
             sys.exit(f"{f['file']}: sha256 does not match MANIFEST.csv")
         for r in csv.DictReader(b.decode('utf-8-sig').splitlines()):
-            if r['MSN'] in want and r['YYYYMM'].endswith('13') and int(r['YYYYMM'][:4]) in YEARS:
+            if r['MSN'] in want and r['YYYYMM'].endswith('13') and int(r['YYYYMM'][:4]) in KEEP:
                 out.append({'table': f['table_id'], 'MSN': r['MSN'], 'YYYYMM': r['YYYYMM'], 'Value': r['Value'], 'Description': r['Description'], 'Unit': r['Unit']})
     with open(TRIM, 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=['table', 'MSN', 'YYYYMM', 'Value', 'Description', 'Unit']); w.writeheader(); w.writerows(out)
@@ -83,7 +87,7 @@ def main():
     def ev(expr, y):  # 'A-B-C'
         p = expr.split('-'); return g(p[0], y) - sum(g(x, y) for x in p[1:])
     rows, checks, T = [], [], 0.5   # half a trillion Btu: EIA's values have one decimal
-    for y in YEARS:
+    for y in KEEP:
         for sid, (lab, col, L, src) in SECTORS.items():
             direct = {s: ev(m, y) for s, m in src.items()}
             if min(direct.values()) < -T:
@@ -123,8 +127,11 @@ def main():
         'note': "Fetched 2026-12-05; 2025 is EIA's first annual figure and may be revised. Every band is a published EIA series; electricity losses are EIA's electrical system energy losses. Industrial coal carries coal coke net trade.",
         'years': YEARS, 'nodes': nodes, 'rows': rows, 'checks': checks,
     }
-    json.dump(out, open(os.path.join(HERE, 'sectors_rows.json'), 'w'), indent=0)
-    print(f'wrote sectors_rows.json: {len(rows)} rows, {len(checks)} checks passed')
+    pick = lambda ys: {**out, 'years': ys, 'rows': [r for r in rows if r['year'] in ys], 'checks': [c for c in checks if c['year'] in ys]}
+    for name, ys, title in [('sectors_rows.json', YEARS, out['title']), ('sectors_long.json', LONG, f'US energy flow: sources, electric power, end-use sectors, every other year {LONG[0]}-{LONG[-1]}')]:
+        o = pick(ys); o['title'] = title
+        json.dump(o, open(os.path.join(HERE, name), 'w'), indent=0)
+        print(f"wrote {name}: {len(o['rows'])} rows, {len(o['checks'])} checks passed")
 
 
 if __name__ == '__main__':

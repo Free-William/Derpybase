@@ -1178,6 +1178,7 @@ details.coldet{margin-top:12px}
   <div class="sp"></div>
   <a class="out" href="studio.html" title="The semantic layer: build, dashboards, formula studio">Semantic layer ↗</a>
   <a class="out" href="studio.html#trip" title="Import from and export to Power BI and Tableau">Power BI · Tableau ↗</a>
+  <a class="out" href="explain.html" title="How DERPYBase works inside, in snap pieces: tall and wide, star or one table, the gate, two clocks">How it works ↗</a>
 </header>
 
 <!-- ======================================================================== the road -->
@@ -1691,13 +1692,14 @@ function go(t, sel){ SEL[t] = sel; switchTab(t); }
 // ------------------------------------------------------------ the road
 const TOT = (() => {
   const staged = LOG.reduce((a, l) => a + l.rows, 0), adm = LOG.filter(l => l.ok).length, ref = LOG.filter(l => !l.ok).length;
-  return {files:FILES.length, loaded:FILES.filter(f => f.loaded).length, srcRows:FILES.reduce((a,f)=>a+f.rows,0), staged, adm, ref,
+  const payer = FILES.filter(f => f.src !== 'ALL');
+  return {payerFiles:payer.length, payerRows:payer.reduce((a,f)=>a+f.rows,0), files:FILES.length, loaded:FILES.filter(f => f.loaded).length, srcRows:FILES.reduce((a,f)=>a+f.rows,0), staged, adm, ref,
           held:HOLDS.length, pre:D.pre_holds.length, rows:ROWS.length, ents:Object.keys(BYE).length, edges:EDGES.length,
           loads:new Set(ROWS.map(r => r.at)).size, terms:D.terms.length, pages:Object.keys(D.wiki).length};
 })();
 function stageCards(c){
   const st = [
-    ['intake', 'Intake', c ? c.files : TOT.files, `files from three payers · ${fmtN.format(TOT.srcRows)} source rows, column by column`, payerMix()],
+    ['intake', 'Intake', c ? c.files : TOT.files, `files: ${TOT.payerFiles} from three payers (${fmtN.format(TOT.payerRows)} rows) and ${TOT.files - TOT.payerFiles} shared reference files (${fmtN.format(TOT.srcRows - TOT.payerRows)} rows)`, payerMix()],
     ['gate', 'Gate', c ? c.units : TOT.adm, `units admitted · <b style="color:var(--held)">${c ? c.ref : TOT.ref} refused</b> · ${c ? c.held : TOT.held} held with a code`, outcomeMix(c)],
     ['store', 'Store', fmtN.format(c ? c.rows : TOT.rows), `rows, each with two clocks · ${TOT.edges} links as rows`, rowsByLoad(c)],
     ['store', 'Two clocks', c ? c.loads : TOT.loads, 'recorded times (loads learned) against service dates', miniTri(c)],

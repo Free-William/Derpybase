@@ -1,0 +1,11 @@
+key,value
+title,Deskline ITSM
+subtitle,IT service management for Quillbridge Logistics (invented company)
+entity_name,Quillbridge Logistics Ltd.
+accent,#2457a6
+today,2026-12-04
+sla_p1,4
+sla_p2,8
+sla_p3,24
+sla_p4,72
+approval_limit,2000

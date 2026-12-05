@@ -1,0 +1,145 @@
+
+== 936a63c Day 1: the app as built
+
+ .gitignore               |   6 +
+ CHANGES.txt              |  32 +++
+ NOTES.md                 |  66 +++++
+ app/app.js               | 241 ++++++++++++++++++
+ app/page.html            | 110 ++++++++
+ build.py                 |  30 +++
+ engine/derpybase_mini.py | 638 +++++++++++++++++++++++++++++++++++++++++++++++
+ engine/expr.js           |  44 ++++
+ engine/rowapp.py         | 410 ++++++++++++++++++++++++++++++
+ engine/rowcore.js        | 103 ++++++++
+ pack/app.csv             |   7 +
+ pack/computed.csv        |  15 ++
+ pack/dictionary.csv      |  27 ++
+ pack/make_sample.py      | 161 ++++++++++++
+ pack/rows.csv            | 393 +++++++++++++++++++++++++++++
+ pack/rules.csv           |  24 ++
+ pack/views.csv           |   7 +
+ test.js                  | 174 +++++++++++++
+ 18 files changed, 2488 insertions(+)
+
+== b51a3a4 T1: leads and lead conversion that carries every lead field to the contact and opportunity
+
+ app/app.js           | 67 +++++++++++++++++++++++++++++++++-----
+ app/domain.js        | 65 +++++++++++++++++++++++++++++++++++++
+ app/page.html        |  1 +
+ build.py             |  5 +++
+ engine/rowcore.js    | 12 ++++---
+ pack/aliases.csv     | 36 +++++++++++++++++++++
+ pack/dictionary.csv  | 14 ++++++--
+ pack/make_sample.py  | 22 +++++++++++--
+ pack/retail_expo.csv | 13 ++++++++
+ pack/rows.csv        | 52 ++++++++++++++++++++++++++++++
+ pack/rules.csv       |  2 ++
+ test.js              |  3 +-
+ test_maint.js        | 90 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 13 files changed, 362 insertions(+), 20 deletions(-)
+
+== 9016da0 T2: import leads from CSV with email matching, alias cleaning, review and rejected lists
+
+ test_maint.js | 38 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)
+
+== ae2625f T3: quotes with manager approval above 15% discount
+
+ app/app.js          | 58 +++++++++++++++++++++++++++++++++++++++++++------
+ app/domain.js       | 62 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ pack/dictionary.csv | 15 +++++++++++++
+ pack/policy.csv     |  3 +++
+ pack/rules.csv      |  6 ++++++
+ test_maint.js       | 55 +++++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 192 insertions(+), 7 deletions(-)
+
+== 319f01a T4: territory-based access for reps, managers, Sales Ops and Finance
+
+ app/app.js    | 30 +++++++++++++++++++-----------
+ app/domain.js | 26 ++++++++++++++++++++++++--
+ test.js       |  2 ++
+ test_maint.js | 51 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 96 insertions(+), 13 deletions(-)
+
+== b32a61e T5: seven opportunity stages with default probabilities and a dated migration
+
+ app/app.js          | 20 ++++++++++++--------
+ app/domain.js       |  1 +
+ build.py            |  2 +-
+ engine/rowapp.py    | 19 +++++++++++++++++++
+ pack/computed.csv   |  2 +-
+ pack/dictionary.csv |  3 ++-
+ pack/migrations.csv |  5 +++++
+ pack/rules.csv      | 11 +++++++++++
+ pack/stages.csv     |  9 +++++++++
+ test_maint.js       | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 10 files changed, 109 insertions(+), 11 deletions(-)
+
+== 77c0ef2 T6: Closed Won needs PO and accepted quote, Closed Lost needs a listed reason, Sales Ops reopen
+
+ app/app.js          | 18 ++++++++++-------
+ app/domain.js       | 21 +++++++++++++++++++-
+ pack/dictionary.csv |  4 ++++
+ pack/rules.csv      |  1 +
+ test.js             |  5 +++++
+ test_maint.js       | 57 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 98 insertions(+), 8 deletions(-)
+
+== aff93f7 T7: 10% manager threshold, VP above 25%, effective-dated policy, no self-approval
+
+ app/domain.js | 10 ++++++----
+ test_maint.js | 51 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 57 insertions(+), 4 deletions(-)
+
+== bd6bb1f T8: pipeline as of any date with comparison to today
+
+ app/app.js    | 23 ++++++++++++++++++++---
+ app/domain.js | 15 +++++++++++++++
+ test_maint.js | 54 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 89 insertions(+), 3 deletions(-)
+
+== 7d1124a T9: time-boxed pricing exceptions that waive the VP step, with a Finance list
+
+ app/app.js          | 13 +++++++++++--
+ app/domain.js       | 11 +++++++++--
+ pack/dictionary.csv |  6 ++++++
+ pack/make_sample.py | 10 ++++++++++
+ pack/rows.csv       | 28 ++++++++++++++++++++++++++++
+ test_maint.js       | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 109 insertions(+), 4 deletions(-)
+
+== 56dc641 T10: Public Sector business unit with award reference and legal review before Proposal
+
+ app/app.js          |  9 ++++++++-
+ app/domain.js       | 14 +++++++++++--
+ pack/dictionary.csv |  6 ++++++
+ test_maint.js       | 58 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 84 insertions(+), 3 deletions(-)
+
+== 2c41f5f T11: separate Sales Territory and Booking Entity, region review list, commission and revenue reports
+
+ app/app.js          | 22 ++++++++++++++++++++--
+ app/domain.js       | 19 ++++++++++++++++++-
+ pack/dictionary.csv |  1 +
+ test_maint.js       | 46 ++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 85 insertions(+), 3 deletions(-)
+
+== 9343780 T12: quarter-end CRO fast-track with Finance review list and per-quarter report
+
+ app/app.js          | 25 ++++++++++++++++++++++---
+ app/domain.js       | 27 ++++++++++++++++++++++++++-
+ pack/dictionary.csv |  9 +++++++++
+ test_maint.js       | 54 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 111 insertions(+), 4 deletions(-)
+
+== 6d98901 T13: enrichment feed loader that cannot override a person's correction, with resolved-conflict record
+
+ NOTES.md            | 10 +++++++++
+ app/app.js          | 31 +++++++++++++++++++++++++---
+ app/domain.js       |  6 ++++++
+ engine/rowapp.py    |  9 ++++++--
+ engine/rowcore.js   |  1 +
+ pack/dictionary.csv |  6 +++---
+ pack/enrichment.csv |  6 ++++++
+ test_maint.js       | 59 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 8 files changed, 120 insertions(+), 8 deletions(-)

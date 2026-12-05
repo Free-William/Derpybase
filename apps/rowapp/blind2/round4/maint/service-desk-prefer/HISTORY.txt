@@ -1,0 +1,162 @@
+
+== 7e135ba Day 1: the app as built
+
+ .gitignore               |    4 +
+ NOTES.md                 |   28 +
+ build.py                 |   30 +
+ engine/derpybase_mini.py |  638 +++++++++++++++++
+ engine/expr.js           |   44 ++
+ engine/rowapp.py         |  397 +++++++++++
+ engine/rowcore.js        |   99 +++
+ pack/app.csv             |   10 +
+ pack/computed.csv        |   42 ++
+ pack/dictionary.csv      |   47 ++
+ pack/make_pack.py        |  419 +++++++++++
+ pack/rows.csv            | 1774 ++++++++++++++++++++++++++++++++++++++++++++++
+ pack/rules.csv           |   76 ++
+ pack/views.csv           |   26 +
+ src/app.js               |  243 +++++++
+ src/page.html            |  110 +++
+ test.js                  |  269 +++++++
+ 17 files changed, 4256 insertions(+)
+
+== cd5f740 T1: pause SLA only while awaiting the caller; pause periods as records; migrate history
+
+ pack/computed.csv   |  6 +++++-
+ pack/dictionary.csv |  5 ++++-
+ pack/make_pack.py   | 42 ++++++++++++++++++++++++++++++++++++++++--
+ pack/rows.csv       |  8 ++++++++
+ src/app.js          | 24 ++++++++++++++++++++++--
+ test.js             | 31 +++++++++++++++++++++++++++++++
+ 6 files changed, 110 insertions(+), 6 deletions(-)
+
+== 7fa872a T2: asset spreadsheet import with validation, normalisation, idempotent matching and conflict records
+
+ pack/app.csv        |  1 +
+ pack/dictionary.csv | 15 +++++++--
+ pack/make_pack.py   | 20 +++++++++--
+ pack/rules.csv      |  3 ++
+ src/app.js          | 95 +++++++++++++++++++++++++++++++++++++++++++++--------
+ test.js             | 33 +++++++++++++++++++
+ 6 files changed, 149 insertions(+), 18 deletions(-)
+
+== a0a4693 T3: CAB approval step for Normal changes to Tier 1 CIs; effective-dated rules in the engine
+
+ engine/rowapp.py    |   9 +++
+ engine/rowcore.js   |  15 +++--
+ pack/computed.csv   |   3 +-
+ pack/dictionary.csv |   6 +-
+ pack/make_pack.py   |  31 +++++++++-
+ pack/rows.csv       |   2 +
+ pack/rules.csv      | 170 ++++++++++++++++++++++++++++------------------------
+ src/app.js          |  31 +++++++---
+ test.js             |  33 +++++++++-
+ 9 files changed, 201 insertions(+), 99 deletions(-)
+
+== 0f801cb T4: partner agent role limited to Partner Desktop tickets (screens and gate); record links
+
+ engine/rowapp.py    |  8 ++++++++
+ engine/rowcore.js   |  4 +++-
+ pack/dictionary.csv |  2 +-
+ pack/make_pack.py   | 23 ++++++++++++++++++++---
+ pack/rows.csv       |  8 ++++++++
+ pack/rules.csv      | 24 ++++++++++++++++++++++--
+ src/app.js          | 35 ++++++++++++++++++++++++++---------
+ test.js             | 29 +++++++++++++++++++++++++++++
+ 8 files changed, 117 insertions(+), 16 deletions(-)
+
+== aba92c7 T5: two-level category/subcategory with data-driven subcategories, migration keeping the original, by-category report
+
+ pack/app.csv        |   1 +
+ pack/dictionary.csv |   7 +-
+ pack/make_pack.py   |  48 ++++++++++++-
+ pack/rows.csv       | 204 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ pack/rules.csv      |   7 ++
+ src/app.js          |  36 +++++++---
+ test.js             |  27 ++++++-
+ 7 files changed, 315 insertions(+), 15 deletions(-)
+
+== 0e2e55d T6: effective-dated P1 target (8h before, 4h from sla_p1_from), cfg() setting function, SLA compliance report
+
+ engine/expr.js    |  2 +-
+ engine/rowapp.py  |  4 +++-
+ pack/app.csv      |  2 ++
+ pack/computed.csv |  4 +++-
+ pack/make_pack.py |  9 +++++++--
+ src/app.js        | 16 ++++++++++++++--
+ test.js           | 21 +++++++++++++++++++++
+ 7 files changed, 51 insertions(+), 7 deletions(-)
+
+== 2b23b40 T7: Application Access requests need the beneficiary's line manager; rejection reasons, notices and 3-business-day reminders
+
+ pack/computed.csv   |  2 ++
+ pack/dictionary.csv | 10 +++++++++-
+ pack/make_pack.py   | 23 +++++++++++++++++++++--
+ pack/rules.csv      |  7 ++++++-
+ src/app.js          | 46 ++++++++++++++++++++++++++++++++++++++--------
+ test.js             | 39 +++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 115 insertions(+), 12 deletions(-)
+
+== 8f326f5 T8: as-at view on incidents, resolution due time, priority downgrade report with filter and CSV export
+
+ engine/expr.js    |  2 +-
+ engine/rowapp.py  |  8 +++++++-
+ engine/rowcore.js |  6 +++---
+ pack/computed.csv |  1 +
+ pack/make_pack.py |  1 +
+ src/app.js        | 36 ++++++++++++++++++++++++++++++++----
+ test.js           | 26 ++++++++++++++++++++++++++
+ 7 files changed, 71 insertions(+), 9 deletions(-)
+
+== 8254f0c T9: approval exceptions as records; interim CFO exception with audit display and exceptions list
+
+ pack/computed.csv   |  3 +++
+ pack/dictionary.csv |  9 ++++++++-
+ pack/make_pack.py   | 30 ++++++++++++++++++++++++++++--
+ pack/rows.csv       | 22 ++++++++++++++++++++++
+ pack/rules.csv      |  2 +-
+ src/app.js          | 29 +++++++++++++++++++----------
+ test.js             | 27 +++++++++++++++++++++++++++
+ 7 files changed, 108 insertions(+), 14 deletions(-)
+
+== 855443f T10: per-country business calendars (hours, holidays, offset) for SLA time, pauses and due times; P1 stays 24x7
+
+ engine/expr.js      | 13 ++++++++++-
+ engine/rowapp.py    | 66 ++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ pack/app.csv        | 10 ++++++++
+ pack/computed.csv   |  7 +++---
+ pack/dictionary.csv |  1 +
+ pack/make_pack.py   | 21 +++++++++++++----
+ src/app.js          |  3 ++-
+ test.js             | 26 ++++++++++++++++++---
+ 8 files changed, 134 insertions(+), 13 deletions(-)
+
+== fff050d T11: Resolution Method and Root Cause replace Close Code on incidents; migration with review list; separate reports
+
+ pack/dictionary.csv |  4 ++++
+ pack/make_pack.py   | 36 ++++++++++++++++++++++++++++++++++--
+ pack/rows.csv       | 11 +++++++++++
+ pack/rules.csv      |  6 +++++-
+ pack/views.csv      |  1 +
+ src/app.js          | 23 +++++++++++++++++++----
+ test.js             | 35 ++++++++++++++++++++++++++++++++---
+ 7 files changed, 106 insertions(+), 10 deletions(-)
+
+== 35c0b35 T12: emergency change path with on-call approver, post-implementation CAB review with deadline, overdue view and audit report
+
+ pack/app.csv        |  1 +
+ pack/computed.csv   |  4 ++++
+ pack/dictionary.csv |  8 ++++++++
+ pack/make_pack.py   | 31 ++++++++++++++++++++++++++++++-
+ pack/rows.csv       |  2 ++
+ pack/rules.csv      | 11 +++++++++++
+ pack/views.csv      |  1 +
+ src/app.js          | 30 ++++++++++++++++++++++++++----
+ test.js             | 40 ++++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 123 insertions(+), 5 deletions(-)
+
+== 18d04ba T13: feed refreshes machine-written values but raises disagreements against hand-entered ones; keep/take decisions with who and when
+
+ src/app.js | 30 +++++++++++++++++++++---------
+ test.js    | 33 +++++++++++++++++++++++++++++++++
+ 2 files changed, 54 insertions(+), 9 deletions(-)

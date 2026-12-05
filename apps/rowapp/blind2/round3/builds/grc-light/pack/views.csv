@@ -1,0 +1,7 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All risks,table,risk,,,status != 'Closed',name,
+mine,Owned by me,table,risk,,,owner == me(),name,
+over,Over appetite,table,risk,,,over_appetite != '',name,
+high,High inherent,table,risk,,,inh_rating == 'High',name,
+review,Review overdue,table,risk,,,review_late != '',name,
+closed,Closed,table,risk,,,status == 'Closed',name,

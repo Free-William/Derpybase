@@ -1,0 +1,11 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+accounts,All accounts,table,account,,,,name,
+opps_open,Open opportunities,table,opportunity,,,is_open == 'yes',close_date,
+opps_won,Won,table,opportunity,,,stage == 'Closed Won',close_date,
+opps_overdue,Overdue,table,opportunity,,,overdue != '',close_date,
+opps_approval,Needs discount approval,table,opportunity,,,discount_flag != '',close_date,
+opps_all,All opportunities,table,opportunity,,,,close_date,
+leads_active,Active leads,table,lead,,,status == 'New' or status == 'Working' or status == 'Qualified',name,
+leads_all,All leads,table,lead,,,,name,
+cases_open,Open cases,table,case,,,is_open == 'yes',priority,
+acts_open,Open activities,table,activity,,,status == 'Open',due,

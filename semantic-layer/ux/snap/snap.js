@@ -149,7 +149,7 @@ function renderAs(fresh){
 // "fits next": a short, honest list of pieces that would snap in now, from the dictionary's own pairings and references
 function nextFor(sh){
   const on = new Set([...state.rows, ...state.vals, ...state.filters]);
-  const ok = id => !on.has(id) && FB[id] && FB[id].status==='built' && FB[id].approval==='approved' && FB[id].sensitivity!=='restricted' && home(id)===sh && fit(id).ok;
+  const ok = id => !on.has(id) && FB[id] && inProject(id) && FB[id].status==='built' && FB[id].approval==='approved' && FB[id].sensitivity!=='restricted' && home(id)===sh && fit(id).ok;
   const byRefs = (a, b) => (REFS[b]||0) - (REFS[a]||0);
   if (sh==='rows'){
     if (state.rows.length >= 3 || !state.vals.length) return [];
@@ -432,6 +432,9 @@ async function replay(){
   const X = SNAP.extras || [], xs = X.map(x => x.save()); // other piece kinds (parameters) replay after the sentence's rails
   board.classList.add('busy'); board.setAttribute('aria-busy', 'true'); HIST.restoring = true; // the replay is one step for undo, not one per piece
   try {
+    // the pieces come from the project set: show them found and ticked in the picker first (borrowed while the board is empty)
+    if (window.PICKER) await PICKER.rehearse([...saved.vals, ...saved.rows, ...saved.filters].filter(id => FB[id]), {wait, keep: false, stopped: () => SNAP.stop});
+    if (SNAP.stop) throw new Error('stopped');
     state.rows = []; state.vals = []; state.filters = []; state.viz = 'table'; X.forEach(x => x.clear()); renderAll(); say('Building the sentence from empty.');
     await wait(450);
     for (const [sh, ids] of [['vals', saved.vals], ['rows', saved.rows], ['filters', saved.filters]]){
@@ -444,6 +447,7 @@ async function replay(){
     say(`Done. ${sentence()}`);
   } catch (err) { Object.assign(state, saved); X.forEach((x, i) => x.restore(xs[i])); renderAll(); say(`Stopped. ${sentence()}`); }
   finally {
+    window.PICKER && PICKER.release();
     HIST.restoring = false; board.classList.remove('busy'); board.removeAttribute('aria-busy');
     SNAP.busy = false; SNAP.stop = false; btn && (btn.textContent = '\u25b6 Snap it together', btn.setAttribute('aria-pressed', 'false')); renderBuild();
   }

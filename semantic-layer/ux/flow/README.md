@@ -92,6 +92,50 @@ These are the `DViz.NATIVE` `flow_*` entries. The comparison table and the targe
 
 With the target set to Tableau native or Power BI native, each mode button shows its level, and the note says what the tool would need.
 
+## Layered flows: one Sankey per year, real US energy
+
+![The layered board snaps itself together, then the years play from 2015 to 2025](../../../docs/images/flow-layers.gif)
+
+A second board in the Flows tab (open `studio.html#layers`) draws real data: US primary energy consumption from the
+US Energy Information Administration's Monthly Energy Review, Table 1.3, for 2015 to 2025. Sources (solar, wind,
+hydro, geothermal, biomass, nuclear, natural gas, coal, petroleum) flow into EIA's three groups (renewables, nuclear,
+fossil fuels), and the groups flow into the US total. `energy/build_energy.py` reads the archived EIA CSV (its sha256 is
+checked), writes `energy/energy_rows.json` as flow rows `{year, from, to, quads, msn}`, and fails unless the
+renewable sources add to EIA's renewables total and every year's bands add to EIA's total. One band is a remainder (the
+total minus everything drawn), which EIA's footnotes say is net imports of electricity and coal coke. The data is a US
+government work and in the public domain. The 2025 figures are EIA's first annual numbers and may be revised.
+
+The sentence on the board reads: **Draw** US energy · **linked by** Flows into · **sized by** Quads · **layered by** Year ·
+**with cues** Ghost years, Trend badges, Change tint. Each piece adds one thing: the nodes alone, a network, a Sankey for
+one year, then a layer per year. Year is refused until there are bands, and a cue is refused until there are layers.
+Each refusal comes with a fix, and taking Year off takes the cues with it.
+
+The year in front is drawn in full. The layers behind it show the change on the same frame. Every layer uses one scale
+and node slots that never move, so widths can be compared across years.
+- **Ghost years**: every other year's bands as a faint shadow and an outline, dotted after the front year, with the
+  first year outlined bold. Where the years agree the shadows pile up; where a band has moved they spread out.
+- **Trend badges**: each node's eleven values as a sparkline, with a dot for the year in front, and its change over the
+  range as ▲ 7.3× / ▼ −44% / ≈ flat. The direction is a glyph as well as a colour.
+- **Change tint**: the deck of year cards under the chart. Behind the front year, each card tints its bands teal where
+  that year had more than the front year and orange where it had less. Teal and orange are used by no fuel.
+- A line over the chart names the biggest movers for the year in front ("Since 2015: Solar 7.3×, Wind 2.4×, Coal −44%,
+  Natural gas +23%.").
+- A step between years glides the bands and briefly pulses what grew and what shrank (not under reduced motion or Less
+  motion). With the game-feel layer, it plays `FEEL.play('morph')` and `note`/`drop` for the four biggest movers.
+
+Deck cards, ◀ ▶, ▶ Play the years, and ← → Home End (focus stays put through every redraw) change the year in front.
+`FlowLayers` (layers.js) is portable like FlowView: no innerHTML, no `arguments`, no Studio globals.
+
+**Prompt hook.** `FLOWS.apply({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues:
+['ghost', 'trend', 'tint']})` builds the board through the board, so the build can be undone and replayed. A recipe that
+can't be drawn returns `{why, fix}` and leaves the board alone. `FLOWS.layersRecipe()` reads the board back. The new
+words the shared recipe format lacks are in `FlowLayers.RECIPE_NEEDS`.
+
+**Not yet:** the EIA sector tables (2.2 to 2.6: electricity, homes, businesses, industry, transport) would give the full
+source → electricity → sector → useful/lost picture. eia.gov is blocked from the cloud box that built this, so those
+tables are being fetched separately. Layering the care flows by quarter is also not done yet: their quarterly moves are 1
+to 7 per link, too few to show a steady drift.
+
 ## How it hooks in
 
 `core.js` is pure: rows and node rows go in, and visits, moves, steps, member sets and positions come out. It runs in the page and in node. `flow.js` is the tab. Like `dash.js`, it runs after the page script and wraps globals instead of editing them: `atomSet` and `lab` (the three flow attributes), `tileBody` (a pinned flow), and `renderAll` and `switchTab` (the tab). The board is a `SnapKit` board (`snap/kit.js`), so its pieces, teeth, refusals with fixes, undo and "Snap it together" replay match the rest of Studio. Refusals: Visit order needs links, a date needs a member, and visit order and dots both set the order, so the board offers a choice between them. Taking a piece out takes out what depends on it. `embed.py` puts `kit.css` + `flow.css` and `kit.js` + `core.js` + `flow.js` into `studio.html`.
@@ -128,6 +172,8 @@ FlowView.draw(el, rows, FlowCore.preset('bill_kind'), board, {
 In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through the board, so the result can be undone and replayed, and returns `{board, mode, hybrid}` or `{why, fix}`. `FLOWS.recipe()` reads the current flow back as a recipe. `fromRecipe` refuses what the grammar can't draw with `{why, fix}`, the same shape as the gallery's `fits()`. The words the format lacked are listed in `FlowCore.RECIPE_NEEDS`.
 
 ## Tests
+
+- `test_layers.js` (50 checks: rows against the EIA CSV, one scale, cues against the data, board, prompt hook, keyboard, pulses, sound hook) and `mutations_layers.js` (26/26 caught).
 
 - `node test_core.js`: 67 checks on the real draft store, in node, each with a known-bad case. They cover:
   - void claims;

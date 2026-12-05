@@ -81,6 +81,7 @@ const svgG = L.stageSVG(M, Fr, 2018, 'layered', {ghost: true, trend: true}), svg
 const ghostPaths = (svgG.match(/<path class="lx-ghost/g) || []).length, fut = (svgG.match(/<path class="lx-ghost fut"/g) || []).length, perYear = L25.links.length;
 check('ghosts: every other year\'s bands, dotted after the front year', ghostPaths === perYear * 10 && fut === perYear * 7 && !/lx-ghost/.test(svgN), [ghostPaths, fut, perYear]);
 check('trend cue draws a badge and sparkline per node with a value', (svgG.match(/class="lx-badge/g) || []).length === M.nodes.length && !/lx-badge/.test(svgN));
+check('the line over the chart names the biggest movers since 2015', L.movers(M, 2025).text === 'Since 2015: Solar 7.3×, Wind 2.4×, Coal −44%, Natural gas +23%.' && /^From 2015 to 2025: Solar 7\.3×/.test(L.movers(M, 2015).text), [L.movers(M, 2025).text, L.movers(M, 2015).text]);
 check('badges never rely on colour alone (glyph ▲ ▼ ≈ in text)', /▲<\/tspan> 7\.3×/.test(svgG) && /▼<\/tspan> −44%/.test(svgG));
 
 // ---------------------------------------------------------------- grammar, fit, recipes
@@ -156,6 +157,9 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { chromium
   const fx = await p.evaluate(() => new Promise(res => { const log = []; window.FEEL = {play: (name, o) => log.push(name + (o && o.i != null ? o.i : '')), on: () => true};
     FLOWS.apply({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues: ['ghost', 'trend', 'tint']}); const K = FLOWS.layers().K; K.select(2015); log.length = 0; K.select(2016);
     setTimeout(() => { const grew = [...document.querySelectorAll('#fllayers .lx-band.lx-grew')].map(e => e.dataset.key), shrank = [...document.querySelectorAll('#fllayers .lx-band.lx-shrank')].map(e => e.dataset.key); delete window.FEEL; res({log, grew, shrank}); }, 900); }));
+  const sync = await p.evaluate(() => new Promise(res => { const K = FLOWS.layers().K; K.select(2015); setTimeout(() => { K.select(2016);   // read mid-glide
+    setTimeout(() => res({fy: [...document.querySelectorAll('#fllayers .lx-fy')].map(b => b.textContent), card: document.querySelector('#fllayers .lx-card.on').dataset.year, mark: document.querySelector('#fllayers .lx-yearmark').textContent, say: document.querySelector('#fllayers .lx-say').textContent}), 120); }, 900); }));
+  check('mid-glide, the caption, the deck, the watermark and the line all name the new year', sync.fy.every(t => t === '2016') && sync.fy.length >= 2 && sync.card === '2016' && sync.mark === '2016' && /^Since 2015: /.test(sync.say), sync);
   check('stepping 2015 → 2016: solar pulses as grown, coal as shrunk', fx.grew.includes('solar>renew') && fx.shrank.includes('coal>fossil') && !fx.grew.includes('coal>fossil'), fx);
   check('the game-feel layer gets one morph and at most four movers', fx.log[0] === 'morph' && fx.log.length >= 2 && fx.log.length <= 5, fx.log);
   const rp = await p.evaluate(async () => { const before = JSON.stringify(FLOWS.layersBoard); const btn = [...document.querySelectorAll('#fllayers button')].find(x => /Snap it together/.test(x.textContent)); btn.click();

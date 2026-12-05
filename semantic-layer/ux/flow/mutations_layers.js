@@ -15,8 +15,8 @@ const M = [
   ['bands arrive in any order', 'L.filter(l => l.b === n.id).sort((a, b) => Fr.slot[a.a].y0 - Fr.slot[b.a].y0)', 'L.filter(l => l.b === n.id)'],
   ['the deck tint is reversed', 'fill = tint ? (d > 0 ? DIV.up : d < 0 ? DIV.down', 'fill = tint ? (d < 0 ? DIV.up : d > 0 ? DIV.down'],
   ['the front card is tinted too', 'tint = cues.tint && !front;', 'tint = cues.tint;'],
-  ['ghosts after the front year are not dotted', 'fut = j > yi;', 'fut = j < yi;'],
-  ['the front year is drawn as its own ghost', "      if (yy === y) return;\n      const L = layoutYear(M, Fr, yy)", "      const L = layoutYear(M, Fr, yy)"],
+  ['ghosts after the front year are not dotted', 'fut = j > yi, ref', 'fut = j < yi, ref'],
+  ['the front year is drawn as its own ghost', "      if (yy === y) return;\n      // each other year", "      // each other year"],
   ['a ratio badge is off by one', "t.ratio >= 2 ? t.ratio.toFixed(1) + '×'", "t.ratio >= 2 ? (t.ratio - 1).toFixed(1) + '×'"],
   ['nothing ever reads as about the same', "dir = Math.abs(pct) < .03 ? 'flat'", "dir = Math.abs(pct) < 0 ? 'flat'"],
   ['steady counts any step', 'steady: n > 1 ? Math.max(up, down) / (n - 1) : 1', 'steady: 1'],
@@ -33,6 +33,8 @@ const M = [
   ['a deck card does not bring its year forward', "else if (c.dataset.year){ K.stop(); K.select(+c.dataset.year, 'click'); }", ''],
   ['an energy recipe goes to the care board', "if (!(recipe && recipe.nodes && recipe.nodes.by === 'energy')) return baseApply.apply(this, [recipe]);", 'return baseApply.apply(this, [recipe]);'],
   ['a refused recipe is applied anyway', "const r = L.fromRecipe(recipe); if (!r.board) return r;", "const r = L.fromRecipe(recipe); if (!r.board) r.board = {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: [], cues: ['c_trend']};"],
+  ['labels wait for the glide to end', "    labelsTo(y);\n", ''],
+  ['the line over the chart compares with the front year itself', 'const r = refYear(M, y), i = M.years.indexOf(y)', 'const r = y, i = M.years.indexOf(y)'],
   ['the announcement names no change', "say(`${y} in front. Biggest change from ${from}: ${top} quads.`);", 'say(`${y} in front.`);'],
 ];
 let caught = 0; const missed = [];

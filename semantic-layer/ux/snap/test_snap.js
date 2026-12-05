@@ -21,6 +21,9 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForFunction(() => window.SNAP && window.DViz);
   await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
+  // The field list shows the project set (picker/), which starts as the examples' pieces; these checks drag fields from
+  // across the whole layer (Plan, Sex, Allowed…), so they start from the whole layer.
+  await p.evaluate(() => window.PICKER && PICKER.all());
   const board = () => p.evaluate(() => ({rows: state.rows.slice(), vals: state.vals.slice(), filters: state.filters.slice(), viz: state.viz}));
   const setB = o => p.evaluate(o => { Object.assign(state, {rows: [], vals: [], filters: [], viz: 'table'}, o); renderAll(); }, o);
   const reveal = id => p.evaluate(id => { state.q = ''; state.open = {}; renderTree(); const el = document.querySelector(`#tree .obj[data-id="${id}"]`); el && el.scrollIntoView({block: 'center'}); return !!el; }, id);

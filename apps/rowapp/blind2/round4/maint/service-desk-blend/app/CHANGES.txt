@@ -1,0 +1,43 @@
+Beacon Service Desk (BLEND experiment, service desk / ITSM): what changed where.
+Build: python3 build.py -> out/app.html.  Test: node test.js (rebuilds first).
+Started from the finance-close app (its engine changes 1 to 5 are kept as they were). Engine changes made for this app,
+all marked "SERVICEDESK" in the code:
+
+ENGINE
+- rowapp.py
+  1. Cross-batch conflicts. transition_gate() now holds a row as HOLD-CONFLICT when a different source gives a different
+     value for a (entity, attr) that already has a stored value. It never reaches the store; only that row is held (the
+     rest of the entity's change proceeds). Exempt: attrs with transition rules (the state machine decides), edges, and
+     attrs whose dictionary row says on_conflict=update. The template only held conflicts inside one batch.
+  2. transition_gate() returns a third list (conflicts); build() writes them as holds.
+  3. dictionary.csv gains an on_conflict column (hold | update; blank means hold). Read by build(), carried in the
+     page's dictionary so the browser gate applies the same rule.
+  4. Holds in store.json now carry id, source and origin (the template dropped source and origin).
+- rowcore.js (page gate)
+  5. gate(rows, me, meta): the same conflict hold as rowapp.py, using meta.source; conflicts hold only their own row.
+  6. Holds get ids; page holds keep source and origin.
+  7. resolveHold(id, 'keep'|'accept', ...): a person resolves a conflict. 'accept' stores the held value through the rest of
+     the gate with source "Conflict resolved by <person>"; 'keep' leaves the stored value. The decision (who, when) is kept
+     on the hold, persisted in localStorage next to page batches, and replayed on load.
+- expr.js, derpybase_mini.py: unchanged.
+
+PACK (pack/): app.csv (SLA hours, manager limit, today), dictionary.csv (48 fields, 19 lists), rules.csv (54 rows:
+  start states, paths and guards for incidents, requests and changes), computed.csv (priority matrix, SLA, amended-after-
+  sign-off flags, CI health), views.csv (15 saved filters), make_sample.py + rows.csv (invented data; planted holds).
+
+APP CODE (app/): page.html, app.js. Code-only logic: which fields each button stamps (resolved_by, closed_by, approved_by,
+  implementer = acting person), id allocation, signed-versus-now panel (reads the store's archived rows), screens.
+
+MAINTENANCE (change tickets T1-T13; details and open questions in ../LOG.md)
+- Engine (both rowapp.py and expr.js/rowcore.js, kept in step; the parity check covers seeded values):
+  setting(), lookup() (pack/lookups.csv), bhours()/bh_add() over pack/calendars.csv + holidays.csv (local hours, UTC
+  offset, EU summer time), paused_hours() over paused periods derived from the store's history (app.csv pause_*).
+  rowcore commit/gate: holdAgainst option (a feed yields only to values of the listed origins, e.g. people's).
+  expr.js: fixed a parse bug with string literals ")" or "," inside function calls.
+- Pack: new fields and lists in dictionary.csv; new statuses CAB review, Awaiting manager approval, Closed (changes);
+  rules for CAB, line-manager approval, approval exceptions, emergency path and review, resolution method / problem.
+  rows.csv batch b14 (2026-12-03T16:45): configuration added by tickets (CAB members, partner agent, managers,
+  CEO/CIO/interim CFO, exception EXC0001, sample DE/SG callers, on-call rota). Regenerate with make_sample.py.
+- App: SLA clock card, as-at card, approval trail, CMDB new item + spreadsheet load, partner filtering, Reports
+  (category, SLA compliance, priority downgrades, resolution methods, root causes, emergency changes), Approval exceptions.
+- Known architectural limits: no server, no login (Acting as is a dropdown), history in localStorage, fixed "today".

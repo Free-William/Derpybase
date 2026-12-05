@@ -1,0 +1,82 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner,on_conflict
+kind,What sort of record this is,code,,person|incident|request|change|ci|comment|kb|exception,,service desk lead,hold
+name,Display name,text,,,,service desk lead,hold
+short_description,One-line summary of the ticket,text,,,,agent,update
+description,Longer detail,text,,,no further detail,agent,update
+status,Where a record stands in its workflow,code,,New|In progress|On hold|Resolved|Closed|Requested|Pending approval|Awaiting manager approval|Fulfilling|Fulfilled|Declined|Draft|Pending CAB|CAB review|CAB approved|Implementing|Completed|Rejected,,agent,update
+category,Kind of problem or item (new incidents: Hardware Software Network Access Other; Email and Security are kept only for records made before the split),code,,Hardware|Software|Network|Access|Email|Security|Other,,agent,update
+subcategory,Second level of the category (depends on category; see lookups.csv),code,,Laptop|Desktop|Printer|Peripheral|Server|General|Application|Email|Operating system|VPN|Wi-Fi|Connectivity|Password|Account|Permissions|Security,not set (category from before the split),agent,update
+channel,How the ticket arrived,code,,Phone|Portal|Email|Chat|Walk-up|Monitoring,,agent,hold
+impact,How many people or services are affected,code,,High|Medium|Low,,agent,hold
+urgency,How soon it must be fixed,code,,High|Medium|Low,,agent,hold
+caller,Person who reported it (a person id),text,,,,agent,update
+assigned_to,Person working it (a person id),text,,,unassigned,service desk lead,update
+assignment_group,Team that owns it,code,,Service Desk|Network|Infrastructure|Applications|Security|Partner Desktop,unassigned,service desk lead,update
+opened_at,When the ticket was opened (YYYY-MM-DDTHH:MM),text,,,,agent,hold
+resolved_at,When it was resolved,text,,,not resolved,agent,update
+resolved_by,Person who resolved it (a person id),text,,,not resolved,agent,update
+closed_by,Person who closed it (a person id),text,,,not closed,agent,update
+resolution_code,Close Code (until the split: used for both how it was fixed and root cause; kept for reference),code,,Fixed|Workaround|Duplicate|User error|No fault found|Cancelled by caller,not resolved,agent,update
+resolution_method,How the incident was fixed (service desk),code,,Rebooted|Reinstalled software|Replaced hardware|Configuration change|Password reset|Workaround applied|Duplicate|No fault found|Cancelled by caller|Other fix,no resolution method recorded,agent,update
+root_cause,Underlying root cause (problem management),code,,Faulty patch|Capacity|Hardware failure|Configuration error|User error|Third-party outage|Software defect|Unknown,no root cause recorded,agent,update
+problem,Problem record the incident is linked to (reference),text,,,not linked to a problem,agent,update
+resolution_notes,What was done,text,,,no resolution yet,agent,update
+cause,Root cause note,text,,,cause not recorded,agent,update
+hold_reason,Why work is paused,text,,,not on hold,agent,update
+hold_type,On-hold reason; only Awaiting Caller pauses the SLA clock,code,,Awaiting Caller|Awaiting Vendor|Awaiting Change|Other,not on hold,agent,update
+reopen_reason,Why a resolved ticket was reopened,text,,,not reopened,agent,update
+item,Catalog item requested,code,,New laptop|Software install|VPN access|Shared drive access|Mailbox access|Headset|Onboarding bundle|Application access,,agent,hold
+application,Application the access is for (Application Access catalogue),code,,Ledgerbook ERP (finance)|PeopleDesk (HR)|Dispatch Portal|Other application,not an application access request,agent,hold
+decision_note,Reason given with an approval decision,text,,,no reason given,manager,update
+requested_for,Person the request is for (a person id),text,,,,agent,hold
+cost,Cost of the request,decimal,USD,,no cost,agent,hold
+approved_by,Person who approved (a person id),text,,,not approved,manager,update
+fulfilled_by,Person who fulfilled the request (a person id),text,,,not fulfilled,agent,update
+change_type,Kind of change,code,,Standard|Normal|Emergency,,change manager,update
+risk,Assessed risk of the change,code,,High|Medium|Low,not assessed,change manager,update
+window_start,Start of the change window (YYYY-MM-DDTHH:MM),text,,,not scheduled,engineer,update
+window_end,End of the change window (YYYY-MM-DDTHH:MM),text,,,not scheduled,engineer,update
+implementation_plan,Steps to make the change,text,,,no plan yet,engineer,update
+backout_plan,Steps to undo the change,text,,,no plan yet,engineer,update
+requested_by,Person who asked for the change (a person id),text,,,,engineer,update
+cab_approved_by,CAB member who approved the change at CAB (a person id),text,,,no CAB approval,change manager,update
+cab_question,Question from CAB when it sends a change back,text,,,no open question,change manager,update
+emergency_approver,On-call approver who authorised an emergency change (a person id),text,,,no emergency approver,change manager,update
+emergency_auth,How and when the emergency approver authorised it (e.g. by phone 02:10),text,,,not recorded,change manager,update
+implemented_at,When implementation started (YYYY-MM-DDTHH:MM),text,,,not implemented,engineer,update
+review_outcome,CAB post-implementation review of an emergency change,code,,Justified|Not justified,not reviewed,change manager,update
+review_comment,CAB comment on the post-implementation review,text,,,no review comment,change manager,update
+reviewed_by,CAB member who recorded the review (a person id),text,,,not reviewed,change manager,update
+reviewed_at,When the review was recorded,text,,,not reviewed,change manager,update
+cab_secondary,Second approver for a high-risk change (a person id),text,,,no second approver,manager,update
+implementer,Engineer carrying out the change (a person id),text,,,not assigned,engineer,update
+outcome,How the change turned out,code,,Successful|Successful with issues|Failed|Rolled back,not completed,engineer,update
+ci_class,Class of configuration item,code,,Server|Laptop|Network device|Application|Database|Printer,,infrastructure,hold
+ci_status,Operational state of the item,code,,Operational|Degraded|Maintenance|Retired|In stock,,infrastructure,hold
+environment,Where the item runs,code,,Production|Staging|Development,,infrastructure,hold
+os,Operating system or version,text,,,unknown,infrastructure,hold
+ip_address,Network address,text,,,no address,infrastructure,hold
+support_group,Team that supports the item,code,,Service Desk|Network|Infrastructure|Applications|Security,,infrastructure,hold
+location,Where the item is,text,,,,infrastructure,hold
+asset_tag,Procurement asset tag (unique per item),text,,,no asset tag,infrastructure,hold
+serial_number,Manufacturer serial number,text,,,no serial recorded,infrastructure,hold
+owner_email,Owner of the item (email from the asset spreadsheet),text,,,no owner recorded,infrastructure,hold
+criticality,How critical the item is to the business,code,,High|Medium|Low,not assessed,infrastructure,hold
+role,Person's role,code,,Employee|Service agent|Engineer|Service desk lead|Change manager|Manager|Partner agent,,service desk lead,hold
+email,Work email,text,,,,service desk lead,hold
+department,Department,text,,,,service desk lead,hold
+country,Country the person works in; picks the SLA calendar for their incidents,code,,UK|Germany|Singapore,not recorded (UK calendar),service desk lead,hold
+manager,Line manager (a person id),text,,,no line manager recorded,service desk lead,hold
+designated_approver,Approves for someone with no line manager (a person id),text,,,no designated approver,service desk lead,hold
+exc_person,Person an approval exception is for (a person id),text,,,,service desk lead,hold
+exc_scope,What an approval exception covers,code,,Application Access,,service desk lead,hold
+exc_reason,Why the approval exception was granted,text,,,,service desk lead,hold
+granted_by,Who authorised the approval exception (a person id),text,,,,service desk lead,hold
+starts,First day an approval exception applies (YYYY-MM-DD),date,,,,service desk lead,hold
+ends,Last day an approval exception applies (YYYY-MM-DD),date,,,,service desk lead,hold
+exception,Approval exception applied to this request (an exception id),text,,,no exception applied,agent,hold
+emergency_approver_rota,On the on-call emergency change approver rota,code,,Yes|No,not on the rota,change manager,update
+cab_member,Sits on the Change Advisory Board,code,,Yes|No,not a CAB member,change manager,update
+body,Comment or article text,text,,,,agent,update
+created_by,Person who wrote it (a person id),text,,,,agent,update
+kb_status,Publication state of a knowledge article,code,,Draft|Published|Retired,,service desk lead,update

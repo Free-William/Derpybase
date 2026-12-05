@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bastion GRC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f4f6f9; --panel:#fff; --ink:#1d2533; --muted:#667085; --line:#e3e7ee; --brand:#1f4e79;
+          --low:#2e9e5b; --med:#e0a400; --high:#e06c00; --crit:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); display:flex; min-height:100vh; }
+  nav { width:210px; background:var(--brand); color:#fff; padding:16px 0; flex-shrink:0; }
+  nav h1 { font-size:18px; margin:0 18px 18px; letter-spacing:.5px; }
+  nav h1 small { display:block; font-weight:400; font-size:11px; opacity:.7; }
+  nav button { display:block; width:100%; text-align:left; background:none; border:0; color:#dce6f2; padding:10px 18px; font-size:14px; cursor:pointer; }
+  nav button:hover { background:rgba(255,255,255,.08); }
+  nav button[hidden] { display:none; }
+  nav button.active { background:rgba(255,255,255,.18); color:#fff; font-weight:600; }
+  main { flex:1; padding:22px 28px; min-width:0; }
+  h2 { margin:0 0 16px; font-size:20px; }
+  .toolbar { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+  .toolbar input, .toolbar select { padding:6px 8px; border:1px solid var(--line); border-radius:4px; font:inherit; }
+  .btn { background:var(--brand); color:#fff; border:0; padding:7px 12px; border-radius:4px; cursor:pointer; font:inherit; }
+  .btn.secondary { background:#fff; color:var(--brand); border:1px solid var(--brand); }
+  .btn.danger { background:var(--crit); }
+  .btn.small { padding:3px 8px; font-size:12px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; }
+  .card .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+  .card .v { font-size:28px; font-weight:700; margin-top:4px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:1000px){ .grid2 { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:14px; margin-bottom:16px; }
+  .panel h3 { margin:0 0 10px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef2f7; font-size:12px; text-transform:uppercase; color:#475467; cursor:pointer; user-select:none; white-space:nowrap; }
+  tbody tr:hover { background:#f7f9fc; }
+  tr.clickable { cursor:pointer; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; color:#fff; }
+  .pill.Low { background:var(--low); } .pill.Medium { background:var(--med); } .pill.High { background:var(--high); } .pill.Critical { background:var(--crit); }
+  .tag { display:inline-block; padding:1px 7px; border-radius:3px; font-size:12px; background:#eef2f7; color:#344054; }
+  .tag.overdue { background:#fde2e1; color:#a11; }
+  .heat { display:grid; grid-template-columns:28px repeat(5,1fr); gap:3px; }
+  .heat div { text-align:center; padding:10px 0; border-radius:3px; font-weight:700; }
+  .heat .lbl { background:none; color:var(--muted); font-weight:400; font-size:11px; padding:10px 0; }
+  .heat .cell { color:#fff; cursor:pointer; min-height:38px; }
+  .heat .cell.sel { outline:3px solid var(--ink); }
+  .bar { height:10px; background:#e6eaf0; border-radius:5px; overflow:hidden; }
+  .bar span { display:block; height:100%; background:var(--low); }
+  .fw { margin-bottom:12px; }
+  .fw .row { display:flex; justify-content:space-between; font-size:13px; margin-bottom:3px; }
+  dialog { border:0; border-radius:8px; padding:0; width:min(640px,95vw); box-shadow:0 10px 40px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(15,25,40,.45); }
+  dialog form { padding:18px 20px; }
+  dialog h3 { margin:0 0 12px; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+  .fields label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:3px; }
+  .fields label.full { grid-column:1/-1; }
+  .fields input, .fields select, .fields textarea { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:4px; color:var(--ink); }
+  .fields textarea { min-height:60px; }
+  .actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .err { color:var(--crit); font-size:13px; margin-top:8px; min-height:1em; }
+  .muted { color:var(--muted); }
+  .detail dt { font-size:12px; color:var(--muted); margin-top:8px; }
+  .detail dd { margin:0; }
+  .log { font-size:12px; max-height:260px; overflow:auto; }
+  .log div { padding:4px 0; border-bottom:1px dashed var(--line); }
+  .empty { padding:20px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav id="nav">
+  <h1>Bastion GRC<small>Integrated Risk Management</small></h1>
+  <button data-view="dashboard" class="active">Dashboard</button>
+  <button data-view="risks">Risk Register</button>
+  <button data-view="controls">Controls</button>
+  <button data-view="compliance">Compliance</button>
+  <button data-view="issues">Issues &amp; Findings</button>
+  <button data-view="policies">Policies</button>
+  <button data-view="exceptions">Exceptions</button>
+  <button data-view="asof">As-of Report</button>
+  <button data-view="vendors">Third Parties</button>
+  <button data-view="audit">Audit Trail</button>
+  <label style="display:block;padding:14px 18px 0;font-size:12px;color:#dce6f2">Signed in as<select id="meSelect" style="display:block;width:100%;margin-top:4px;font:inherit"></select></label>
+</nav>
+<main id="main"></main>
+
+<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+
+<script>
+"use strict";
+// ---------- Sample data (fictional) ----------
+const TODAY = new Date().toISOString().slice(0,10);
+function daysFromNow(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+
+function seed(){
+  return {
+    risks: [
+      {id:"RSK-001", title:"Ransomware encrypts core ERP servers", category:"Cyber", owner:"Priya Nandakumar", likelihood:4, impact:5, residualL:3, residualI:4, status:"Open", treatment:"Mitigate", controls:["CTL-001","CTL-004","CTL-007"], description:"Unpatched endpoints and flat network allow lateral movement to finance systems."},
+      {id:"RSK-002", title:"Key supplier insolvency (packaging)", category:"Third Party", owner:"Marcus Feldhaus", likelihood:3, impact:4, residualL:2, residualI:3, status:"Open", treatment:"Mitigate", controls:["CTL-010"], description:"Single-source packaging vendor Corvane Packaging shows deteriorating credit rating."},
+      {id:"RSK-003", title:"GDPR breach via marketing data export", category:"Privacy", owner:"Elena Vasquez-Hart", likelihood:3, impact:5, residualL:2, residualI:4, status:"Open", treatment:"Mitigate", controls:["CTL-003","CTL-008"], description:"Customer lists exported to unmanaged spreadsheets and shared externally."},
+      {id:"RSK-004", title:"Inaccurate revenue recognition", category:"Financial", owner:"Tobias Okonkwo", likelihood:2, impact:4, residualL:1, residualI:3, status:"Monitoring", treatment:"Mitigate", controls:["CTL-005","CTL-006"], description:"Manual journal entries for multi-element contracts."},
+      {id:"RSK-005", title:"Data centre outage (Halden Park site)", category:"Operational", owner:"Grace Whitlow", likelihood:2, impact:5, residualL:2, residualI:3, status:"Open", treatment:"Transfer", controls:["CTL-009"], description:"Single primary site with partial DR coverage."},
+      {id:"RSK-006", title:"Insider fraud in accounts payable", category:"Financial", owner:"Tobias Okonkwo", likelihood:2, impact:3, residualL:1, residualI:3, status:"Open", treatment:"Mitigate", controls:["CTL-002","CTL-006"], description:"Vendor master changes without segregation of duties."},
+      {id:"RSK-007", title:"Phishing compromise of executive mailboxes", category:"Cyber", owner:"Priya Nandakumar", likelihood:5, impact:4, residualL:3, residualI:3, status:"Open", treatment:"Mitigate", controls:["CTL-001","CTL-011"], description:"Targeted spear-phishing campaigns observed in Q3."},
+      {id:"RSK-008", title:"Non-compliance with new emissions reporting rule", category:"Regulatory", owner:"Hana Lindqvist", likelihood:3, impact:3, residualL:2, residualI:2, status:"Open", treatment:"Mitigate", controls:[], description:"Scope 3 data collection process not yet defined."},
+      {id:"RSK-009", title:"Loss of key engineering talent", category:"Strategic", owner:"Daniel Mbeki-Ross", likelihood:3, impact:3, residualL:3, residualI:2, status:"Accepted", treatment:"Accept", controls:[], description:"Competitive market for platform engineers."},
+      {id:"RSK-010", title:"Cloud storage bucket misconfiguration", category:"Cyber", owner:"Priya Nandakumar", likelihood:3, impact:4, residualL:1, residualI:4, status:"Closed", treatment:"Mitigate", controls:["CTL-012"], description:"Public-read buckets discovered in 2025 pen test; remediated."}
+    ],
+    controls: [
+      {id:"CTL-001", name:"Multi-factor authentication for all remote access", type:"Preventive", owner:"Priya Nandakumar", frequency:"Continuous", effectiveness:"Effective", lastTest:daysFromNow(-40)},
+      {id:"CTL-002", name:"Segregation of duties in vendor master maintenance", type:"Preventive", owner:"Tobias Okonkwo", frequency:"Quarterly", effectiveness:"Partially Effective", lastTest:daysFromNow(-120)},
+      {id:"CTL-003", name:"Data loss prevention on email & cloud storage", type:"Detective", owner:"Elena Vasquez-Hart", frequency:"Continuous", effectiveness:"Partially Effective", lastTest:daysFromNow(-75)},
+      {id:"CTL-004", name:"Monthly critical patch deployment", type:"Preventive", owner:"Grace Whitlow", frequency:"Monthly", effectiveness:"Ineffective", lastTest:daysFromNow(-20)},
+      {id:"CTL-005", name:"Revenue contract review by technical accounting", type:"Detective", owner:"Tobias Okonkwo", frequency:"Monthly", effectiveness:"Effective", lastTest:daysFromNow(-30)},
+      {id:"CTL-006", name:"Journal entry approval workflow", type:"Preventive", owner:"Tobias Okonkwo", frequency:"Continuous", effectiveness:"Effective", lastTest:daysFromNow(-60)},
+      {id:"CTL-007", name:"Immutable offline backups", type:"Corrective", owner:"Grace Whitlow", frequency:"Daily", effectiveness:"Effective", lastTest:daysFromNow(-15)},
+      {id:"CTL-008", name:"Annual privacy awareness training", type:"Preventive", owner:"Elena Vasquez-Hart", frequency:"Annual", effectiveness:"Not Tested", lastTest:""},
+      {id:"CTL-009", name:"Disaster recovery failover test", type:"Corrective", owner:"Grace Whitlow", frequency:"Semi-annual", effectiveness:"Partially Effective", lastTest:daysFromNow(-200)},
+      {id:"CTL-010", name:"Supplier financial health monitoring", type:"Detective", owner:"Marcus Feldhaus", frequency:"Quarterly", effectiveness:"Effective", lastTest:daysFromNow(-50)},
+      {id:"CTL-011", name:"Email sandboxing & link rewriting", type:"Preventive", owner:"Priya Nandakumar", frequency:"Continuous", effectiveness:"Effective", lastTest:daysFromNow(-35)},
+      {id:"CTL-012", name:"Cloud security posture scanning", type:"Detective", owner:"Priya Nandakumar", frequency:"Daily", effectiveness:"Effective", lastTest:daysFromNow(-5)}
+    ],
+    frameworks: [
+      {id:"ISO27001", name:"ISO/IEC 27001:2022", requirements:[
+        {ref:"A.5.15", text:"Access control", controls:["CTL-001"]},
+        {ref:"A.8.7", text:"Protection against malware", controls:["CTL-011"]},
+        {ref:"A.8.8", text:"Management of technical vulnerabilities", controls:["CTL-004"]},
+        {ref:"A.8.12", text:"Data leakage prevention", controls:["CTL-003"]},
+        {ref:"A.8.13", text:"Information backup", controls:["CTL-007"]},
+        {ref:"A.5.30", text:"ICT readiness for business continuity", controls:["CTL-009"]},
+        {ref:"A.6.3", text:"Information security awareness & training", controls:["CTL-008"]},
+        {ref:"A.5.23", text:"Information security for use of cloud services", controls:["CTL-012"]}
+      ]},
+      {id:"SOX", name:"SOX ITGC & Financial Controls", requirements:[
+        {ref:"FR-01", text:"Revenue recognition accuracy", controls:["CTL-005"]},
+        {ref:"FR-02", text:"Journal entry authorisation", controls:["CTL-006"]},
+        {ref:"FR-03", text:"Vendor master change control", controls:["CTL-002"]},
+        {ref:"ITGC-01", text:"Logical access to financial systems", controls:["CTL-001"]},
+        {ref:"ITGC-02", text:"Change management for financial systems", controls:[]}
+      ]},
+      {id:"GDPR", name:"GDPR", requirements:[
+        {ref:"Art.5", text:"Principles of processing", controls:["CTL-003"]},
+        {ref:"Art.32", text:"Security of processing", controls:["CTL-001","CTL-007"]},
+        {ref:"Art.33", text:"Breach notification within 72h", controls:[]},
+        {ref:"Art.39", text:"DPO tasks incl. training", controls:["CTL-008"]}
+      ]}
+    ],
+    issues: [
+      {id:"ISS-001", title:"Patch compliance below 80% on Windows servers", source:"Internal Audit", severity:"High", owner:"Grace Whitlow", due:daysFromNow(-6), status:"Open", risk:"RSK-001"},
+      {id:"ISS-002", title:"SoD conflict: 3 AP clerks can edit vendor bank details", source:"SOX Testing", severity:"Critical", owner:"Tobias Okonkwo", due:daysFromNow(14), status:"In Progress", risk:"RSK-006"},
+      {id:"ISS-003", title:"DR test exceeded RTO by 9 hours", source:"Self-Assessment", severity:"Medium", owner:"Grace Whitlow", due:daysFromNow(30), status:"Open", risk:"RSK-005"},
+      {id:"ISS-004", title:"Privacy training completion 61%", source:"Compliance Review", severity:"Medium", owner:"Elena Vasquez-Hart", due:daysFromNow(-2), status:"In Progress", risk:"RSK-003"},
+      {id:"ISS-005", title:"No documented breach notification runbook", source:"External Audit", severity:"High", owner:"Elena Vasquez-Hart", due:daysFromNow(21), status:"Open", risk:"RSK-003"},
+      {id:"ISS-006", title:"Public S3 bucket 'mkt-assets-old'", source:"Pen Test", severity:"High", owner:"Priya Nandakumar", due:daysFromNow(-45), status:"Closed", risk:"RSK-010"}
+    ],
+    policies: [
+      {id:"POL-001", name:"Information Security Policy", owner:"Priya Nandakumar", version:"4.2", status:"Published", nextReview:daysFromNow(120), attest:92, classification:"Critical"},
+      {id:"POL-002", name:"Acceptable Use Policy", owner:"Priya Nandakumar", version:"3.0", status:"Published", nextReview:daysFromNow(-10), attest:88},
+      {id:"POL-003", name:"Data Protection & Privacy Policy", owner:"Elena Vasquez-Hart", version:"2.1", status:"Published", nextReview:daysFromNow(45), attest:71},
+      {id:"POL-004", name:"Anti-Bribery & Corruption Policy", owner:"Hana Lindqvist", version:"1.4", status:"Under Review", nextReview:daysFromNow(5), attest:95},
+      {id:"POL-005", name:"Business Continuity Policy", owner:"Grace Whitlow", version:"2.0", status:"Draft", nextReview:daysFromNow(60), attest:0},
+      {id:"POL-007", name:"Encryption at Rest Standard", owner:"Priya Nandakumar", version:"1.0", status:"Published", nextReview:daysFromNow(200), attest:90, classification:"Critical"},
+      {id:"POL-006", name:"Third-Party Risk Management Standard", owner:"Marcus Feldhaus", version:"1.1", status:"Published", nextReview:daysFromNow(200), attest:79}
+    ],
+    vendors: [
+      {id:"VEN-001", name:"Corvane Packaging Ltd", service:"Primary packaging supply", tier:"Critical", dataAccess:"None", rating:"High", lastAssessed:daysFromNow(-90)},
+      {id:"VEN-002", name:"Nimbusly Cloud Hosting", service:"IaaS hosting", tier:"Critical", dataAccess:"Confidential", rating:"Medium", lastAssessed:daysFromNow(-30)},
+      {id:"VEN-003", name:"Quillstone Payroll Services", service:"Payroll processing", tier:"High", dataAccess:"Personal Data", rating:"Medium", lastAssessed:daysFromNow(-400)},
+      {id:"VEN-004", name:"Brightwater Facilities", service:"Office cleaning", tier:"Low", dataAccess:"None", rating:"Low", lastAssessed:daysFromNow(-500)},
+      {id:"VEN-005", name:"Tessaract Analytics", service:"Marketing analytics SaaS", tier:"High", dataAccess:"Personal Data", rating:"High", lastAssessed:daysFromNow(-200)}
+    ],
+    audit: [{ts:new Date().toISOString(), user:"system", msg:"Workspace initialised with sample data"}]
+  };
+}
+
+// ---------- State ----------
+const KEY = "bastion-grc-v1";
+// Pre-5x5 risks were rated High/Medium/Low. Convert each rating to L4xI4 / L3xI3 / L2xI2 and flag for re-assessment.
+// Critical (old band, score 15+) keeps its stored values. Returns true if anything changed.
+const LEGACY_BAND = s => s>=15?"Critical":s>=10?"High":s>=5?"Medium":"Low";
+const LEGACY_TO_5X5 = {High:4, Medium:3, Low:2};
+function migrateRisks(d){
+  let changed = false;
+  d.risks.forEach(r=>{
+    if(r.scale) return;
+    const legacy = {inherent: LEGACY_BAND(score(r.likelihood,r.impact)), residual: LEGACY_BAND(score(r.residualL,r.residualI))};
+    const from = `L${r.likelihood}xI${r.impact} / residual L${r.residualL}xI${r.residualI}`;
+    if(legacy.inherent!=="Critical"){ r.likelihood = r.impact = LEGACY_TO_5X5[legacy.inherent]; }
+    if(legacy.residual!=="Critical"){ r.residualL = r.residualI = LEGACY_TO_5X5[legacy.residual]; }
+    r.legacy = legacy; r.scale = "5x5"; r.needsReassess = true;
+    r.history = (r.history||[]).concat([{at:new Date().toISOString(), by:"system", change:`Converted from rating (inherent ${legacy.inherent}, residual ${legacy.residual}) to 5x5 (was ${from})`}]);
+    changed = true;
+  });
+  return changed;
+}
+
+let migratedNow = false;
+// "Inactive" meant two things. Retired by compliance -> Retired; set out of scope by internal audit -> Active, out of scope.
+// Anything else goes to a review list for a person to decide (lifecycle Draft, needsDecision).
+function migrateInactive(d){
+  let changed = false;
+  d.controls.forEach(c=>{
+    if(c.status !== "Inactive") return;
+    const team = (d.users.find(u=>sameName(u.name, c.lastChangedBy))||{}).team;
+    c.legacyStatus = "Inactive";
+    const H = d.history;
+    if(team === "Internal Audit"){ recordChange(c, "status", "Active", "migration", H); c.inScope = false; }
+    else if(team === "Compliance"){ recordChange(c, "status", "Retired", "migration", H); c.inScope = false; }
+    else { recordChange(c, "status", "Draft", "migration", H); c.inScope = false; c.needsDecision = true; }
+    changed = true;
+  });
+  return changed;
+}
+function decideInactive(id, life, inScope){
+  const c = db.controls.find(x=>x.id===id);
+  recordChange(c, "status", life, db.me); recordChange(c, "inScope", inScope, db.me);
+  c.needsDecision = false; log(`Decided lifecycle of ${c.id}: ${life}, ${inScope?"in":"out of"} audit scope`); save(); controls();
+}
+
+// Setup that must hold for every workspace: AC-01 was entered by hand at go-live, conflicts queue exists.
+function ensureSetup(d){
+  if(!d.controls.some(c=>c.id==="AC-01")) d.controls.push({id:"AC-01", name:"User access review", type:"Detective", owner:"it-security@corp.example", frequency:"Quarterly", effectiveness:"Not Tested", lastTest:"", status:"Active", frameworkRef:"ISO27001-A.5.18"});
+  d.controls.forEach(c=>{ if(!c.status) c.status="Active"; });
+  d.conflicts = d.conflicts || [];
+  d.exceptions = d.exceptions || [];
+  d.history = (d.history || []).map(h=>Object.freeze(h));
+  d.tasks = d.tasks || [];
+  d.controls.forEach(c=>{ if(!c.bu) c.bu = "Global"; c.tags = c.tags || []; if(c.inScope===undefined) c.inScope = true; });
+  // migrateInactive runs at the end of setup
+  d.policies.forEach(p=>{ if(!p.classification) p.classification = "Standard"; });
+  d.tests = d.tests || [];
+  d.me = d.me || "Grace Whitlow";
+  if(!d.users){
+    const names = [...new Set([...d.risks.map(r=>r.owner), ...d.controls.map(c=>c.owner), ...d.issues.map(i=>i.owner)].filter(n=>n && !n.includes("@")).map(n=>n.trim()))];
+    d.users = names.map(n=>({name:n, role:"internal"})).concat([{name:"External Auditor", role:"external", accessEnds:"2027-01-31"}]);
+  }
+  if(!d.users.some(u=>u.role==="ciso")) d.users.push({name:"Dana Reyes", role:"ciso"});
+  if(!d.users.some(u=>u.role==="reviewer")) d.users.push({name:"Sam Okafor", role:"reviewer"});
+  if(!d.users.some(u=>u.role==="compliance_lead")) d.users.push({name:"Olu Adeyemi", role:"compliance_lead"});
+  if(!d.users.some(u=>u.role==="committee")) d.users.push({name:"Risk Committee Chair", role:"committee"});
+  const TEAMS = {"Priya Nandakumar":"Compliance","Elena Vasquez-Hart":"Compliance","Hana Lindqvist":"Compliance","Daniel Mbeki-Ross":"Compliance","Grace Whitlow":"Internal Audit","Marcus Feldhaus":"Internal Audit","Tobias Okonkwo":"Internal Audit"};
+  d.users.forEach(u=>{ if(!u.team && TEAMS[u.name]) u.team = TEAMS[u.name]; });
+  if(migrateRisks(d)) migratedNow = true;
+  if(migrateInactive(d)) migratedNow = true;
+  return d;
+}
+let db;
+try { db = ensureSetup(JSON.parse(localStorage.getItem(KEY)) || seed()); } catch(e){ db = ensureSetup(seed()); }
+if(migratedNow) save();
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function log(msg){ db.audit.unshift({ts:new Date().toISOString(), user:"j.analyst", msg}); save(); }
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function score(l,i){ return l*i; }
+function rating(s){ return s>=20?"Critical":s>=10?"High":s>=5?"Medium":"Low"; }
+function pill(r){ return `<span class="pill ${r}">${r}</span>`; }
+function nextId(list, prefix){ const n = list.reduce((m,x)=>Math.max(m, +x.id.split("-")[1]||0),0)+1; return prefix+"-"+String(n).padStart(3,"0"); }
+function ctlName(id){ const c = db.controls.find(c=>c.id===id); return c? c.name : id; }
+const heatColor = s => s>=20?"var(--crit)":s>=10?"var(--high)":s>=5?"var(--med)":"var(--low)";
+const EFF_SCORE = {"Effective":1, "Partially Effective":0.5, "Ineffective":0, "Not Tested":0};
+function reqStatus(req){
+  if(!req.controls.length) return "Gap";
+  const s = Math.min(...req.controls.map(id => EFF_SCORE[(db.controls.find(c=>c.id===id)||{}).effectiveness] ?? 0));
+  return s===1?"Compliant":s>0?"Partial":"Non-Compliant";
+}
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fmtDate(iso){ if(!iso) return ""; const [y,m,d]=iso.split("-"); return +d+" "+MONTHS[+m-1]+" "+y; }
+function addDays(iso, n){ const d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+// ---------- Control change history (append-only) and as-of reporting ----------
+// Records a change to a control field. Entries are frozen, and no screen edits them.
+function recordChange(c, field, to, by, list){
+  const from = c[field];
+  if(from === to) return;
+  (list || db.history).push(Object.freeze({controlId:c.id, at:new Date().toISOString(), by, field, from: from ?? "", to}));
+  c[field] = to; c.lastChangedBy = by;
+}
+function changeOwner(id, value){
+  const c = db.controls.find(x=>x.id===id);
+  recordChange(c, "owner", value.trim(), db.me);
+  c.ownerSource = "manual"; c.ownerSetBy = db.me; c.ownerSetAt = new Date().toISOString();
+  log(`Changed owner of ${c.id} to ${c.owner}`); save(); controlDetail(id);
+}
+// Value of a control field as it stood at the end of asOf (YYYY-MM-DD).
+function valueAsOf(c, field, asOf){
+  const end = asOf + "T23:59:59.999Z";
+  const ch = db.history.filter(h=>h.controlId===c.id && h.field===field).sort((a,b)=>a.at.localeCompare(b.at));
+  if(!ch.length) return c[field];
+  const before = ch.filter(h=>h.at<=end);
+  return before.length ? before[before.length-1].to : ch[0].from;
+}
+// Latest test dated on or before asOf. Later tests are ignored.
+function lastTestAsOf(c, asOf){
+  return db.tests.filter(t=>t.controlId===c.id && t.date<=asOf).reduce((a,t)=>!a||t.date>=a.date?t:a, null);
+}
+// Issues open on asOf: raised on or before it, and not closed on or before it.
+function issuesOpenAsOf(c, asOf){
+  return db.issues.filter(i=>i.controlId===c.id && (i.createdAt||"0000-00-00")<=asOf && (i.closedAt ? i.closedAt>asOf : i.status!=="Closed"));
+}
+function asofRows(d){
+  return db.controls.map(c=>{ const t = lastTestAsOf(c,d);
+    return {c, owner: valueAsOf(c,"owner",d), status: valueAsOf(c,"status",d)||"Active", frequency: valueAsOf(c,"frequency",d), test: t, open: issuesOpenAsOf(c,d)}; });
+}
+function asof(){
+  const d = ui.asOf || TODAY, rows = asofRows(d);
+  $("#main").innerHTML = `<h2>Controls as of a date</h2>
+    <div class="toolbar"><label>As of <input type="date" id="asOfDate" value="${d}"></label><span style="flex:1"></span><button class="btn secondary" id="exportAsOf">Export CSV</button></div>
+    <table id="asofTable"><thead><tr><th>ID</th><th>Control</th><th>Owner</th><th>Lifecycle</th><th>Frequency</th><th>Last test (on or before)</th><th>Result</th><th>Open issues</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${r.c.id}</td><td>${esc(r.c.name)}</td><td>${esc(r.owner)}</td><td>${r.status}</td><td>${r.frequency}</td>
+      <td>${r.test? r.test.date : "<span class=muted>none recorded</span>"}</td><td>${r.test? r.test.result : ""}</td><td>${r.open.map(i=>i.id).join(", ")}</td></tr>`).join("")}
+    </tbody></table>`;
+  $("#asOfDate").addEventListener("change", e=>{ ui.asOf = e.target.value; asof(); });
+  $("#exportAsOf").onclick = () => {
+    const cols = ["as_of","id","name","owner","lifecycle","frequency","last_test_date","last_test_result","open_issues"];
+    const lines = rows.map(r=>[d, r.c.id, r.c.name, r.owner, r.status, r.frequency, r.test?r.test.date:"", r.test?r.test.result:"", r.open.map(i=>i.id).join(";")]
+      .map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([[cols.join(",")].concat(lines).join("\n")], {type:"text/csv"}));
+    a.download = `controls-as-of-${d}.csv`; a.click(); log(`Exported controls as of ${d}`);
+  };
+}
+
+// ---------- Policy exceptions ----------
+const ADD_MONTHS = (iso, n) => { const d=new Date(iso+'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10); };
+// Exceptions requested on or after this date are capped at 6 months; earlier requests keep the 12-month cap.
+const EXC_RULE_EFFECTIVE = "2026-07-01";
+const maxExcMonths = date => date >= EXC_RULE_EFFECTIVE ? 6 : 12;
+const EXTENDED_MAX = "2028-05-31";
+const policyClass = id => { const p=db.policies.find(x=>x.id===id); return p && p.classification || "Standard"; };
+const policyName = id => { const p=db.policies.find(x=>x.id===id); return p? p.name : id; };
+const policyOwner = e => { const p=db.policies.find(x=>x.id===e.policyId); return p? p.owner : ""; };
+const excStatus = e => (e.status==="Approved" && e.expiry<TODAY) ? "Expired" : e.status;
+function runReminders(){
+  let changed = false;
+  db.exceptions.forEach(e=>{
+    if(excStatus(e)==="Approved" && !e.reminder && e.expiry <= addDays(TODAY,30)){
+      e.reminder = {at:new Date().toISOString(), to:[e.requester, policyOwner(e)]};
+      log(`Reminder sent for ${e.id} (expires ${e.expiry}) to ${e.reminder.to.join(", ")}`); changed = true;
+    }
+  });
+  if(changed) save();
+}
+function canDecideExc(e){
+  return (e.status==="Pending policy owner" && sameName(policyOwner(e), db.me)) || (e.status==="Pending CISO" && curUser().role==="ciso");
+}
+function decideExc(id, approve, reason){
+  const e = db.exceptions.find(x=>x.id===id), step = e.status==="Pending policy owner" ? "Policy owner" : "CISO";
+  e.approvals.push({step, by:db.me, at:new Date().toISOString(), decision: approve?"Approved":"Rejected", reason:reason||""});
+  if(!approve){ e.status="Rejected"; e.rejectReason = `${step} rejected: ${reason}`; }
+  else e.status = step==="Policy owner" ? "Pending CISO" : "Approved";
+  log(`Exception ${e.id} ${approve?"approved":"rejected"} by ${step}${reason?": "+reason:""}`);
+  save(); render();
+}
+function exceptions(){
+  const f = ui.excFilter;
+  const rows = db.exceptions.filter(e=>{ const st=excStatus(e);
+    if(f.status==="active") return st==="Approved";
+    if(f.status==="pending") return st.startsWith("Pending");
+    if(f.status==="expired") return st==="Expired";
+    if(f.status==="rejected") return st==="Rejected";
+    return true; });
+  $("#main").innerHTML = `<h2>Policy Exceptions</h2>
+    <div class="toolbar"><select id="excStatus">${[["active","Active"],["pending","Awaiting approval"],["expired","Expired"],["rejected","Rejected"],["all","All"]].map(([v,l])=>`<option value="${v}" ${f.status===v?"selected":""}>${l}</option>`).join("")}</select>
+      <span style="flex:1"></span><button class="btn" id="newExc">+ Request exception</button></div>
+    <table id="excTable"><thead><tr><th>ID</th><th>Policy</th><th>Exception</th><th>Requester</th><th>Expiry</th><th>Status</th><th>Reminder</th></tr></thead><tbody>
+    ${rows.map(e=>`<tr class="clickable" data-id="${e.id}"><td>${e.id}</td><td>${esc(policyName(e.policyId))}</td><td>${esc(e.title)}</td><td>${esc(e.requester)}</td><td>${e.expiry}</td><td><span class="tag">${excStatus(e)}</span>${e.extended? ` <span class="tag overdue" title="Board-approved extended exception">EXTENDED</span>`:""}</td><td>${e.reminder? `<span class="tag">Reminder sent ${e.reminder.at.slice(0,10)}</span>`:""}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">No exceptions match.</td></tr>`}
+    </tbody></table>`;
+  $("#excStatus").addEventListener("change", e=>{ f.status=e.target.value; exceptions(); });
+  const ext = db.exceptions.filter(e=>e.extended);
+  $("#main").insertAdjacentHTML("beforeend", `
+    <div class="panel" id="extReport"><h3>Extended and overridden exceptions</h3>
+    ${ext.length? `<table><thead><tr><th>ID</th><th>Policy</th><th>System</th><th>Approver</th><th>Approval date</th><th>Minutes</th><th>Conditions</th><th>Expiry</th></tr></thead><tbody>
+      ${ext.map(e=>`<tr><td>${e.id}</td><td>${esc(policyName(e.policyId))}</td><td>${esc(e.extended.system)}</td><td>${esc(e.extended.approvedBy)}</td><td>${e.extended.approvalDate}</td><td>${esc(e.extended.minutesRef)}</td><td>${esc(e.extended.conditions)}</td><td>${e.expiry}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">None.</p>`}
+    <h3 style="margin-top:14px">Scheduled tasks</h3>
+    ${db.tasks.length? `<table><thead><tr><th>Task</th><th>Due</th></tr></thead><tbody>${db.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${t.due}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No scheduled tasks.</p>`}
+    </div>`);
+  $("#newExc").addEventListener("click", excForm);
+  document.querySelectorAll("#excTable tr[data-id]").forEach(tr=>tr.addEventListener("click",()=>excDetail(tr.dataset.id)));
+}
+function excForm(pre){
+  pre = pre || {};
+  const f = $("#dlgForm"), months = maxExcMonths(TODAY), max = ADD_MONTHS(TODAY, months);
+  f.innerHTML = `<h3>${pre.renewalOf? "Renew "+pre.renewalOf : "Request policy exception"}</h3><div class="fields">
+    <label class="full">Policy<select name="policy">${db.policies.map(p=>`<option value="${p.id}" ${p.id===pre.policyId?"selected":""}>${p.id} — ${esc(p.name)}</option>`).join("")}</select></label>
+    <label class="full">Exception<input name="title" value="${esc(pre.title||"")}"></label>
+    <label class="full">Business justification<textarea name="justification">${esc(pre.justification||"")}</textarea></label>
+    <label class="full">Compensating controls<textarea name="compensating">${esc(pre.compensating||"")}</textarea></label>
+    <label>Expiry date (max ${months} months: ${max})<input type="date" name="expiry"></label>
+    <label class="full"><span><input type="checkbox" name="extended"> Board-approved extended exception (legacy mainframe only, until 31 May 2028)</span></label>
+    <label>System (extended only)<input name="system"></label>
+    <label>Board approval date (extended only)<input type="date" name="boardDate"></label>
+    <label class="full">Board minutes reference (extended only)<input name="minutes"></label>
+  </div><div class="err" id="formErr"></div>
+  <div class="actions"><button type="button" class="btn secondary" id="cancelDlg">Cancel</button><button class="btn" type="submit" id="saveExc">Submit for approval</button></div>`;
+  $("#cancelDlg").onclick=()=>$("#dlg").close();
+  f.onsubmit = e=>{ e.preventDefault(); const fd=new FormData(f); const err = m => { $("#formErr").textContent=m; };
+    const d = {policyId:fd.get("policy"), title:fd.get("title").trim(), justification:fd.get("justification").trim(), compensating:fd.get("compensating").trim(), expiry:fd.get("expiry")};
+    const ext = fd.get("extended")==="on";
+    if(ext){
+      if(fd.get("system").trim()!=="Legacy mainframe") return err("Extended exceptions are only allowed for the Legacy mainframe.");
+      if(!fd.get("boardDate") || !fd.get("minutes").trim()) return err("Board approval date and minutes reference are required for an extended exception.");
+    }
+    if(!d.title) return err("Exception title is required.");
+    if(!d.justification) return err("A business justification is required.");
+    if(!d.compensating) return err("Compensating controls are required.");
+    if(!d.expiry) return err("An expiry date is required.");
+    if(d.expiry <= TODAY) return err("The expiry date must be in the future.");
+    if(ext){
+      if(d.expiry > EXTENDED_MAX) return err(`Extended exceptions cannot run beyond ${EXTENDED_MAX}.`);
+    } else if(d.expiry > max) return err(`The expiry date cannot be more than ${months} months away (latest ${max}).`);
+    d.id = nextId(db.exceptions,"EXC"); d.requester = db.me; d.approvals = []; d.reminder = null; d.requestedAt = new Date().toISOString();
+    // Critical policies skip the policy owner step: they go straight to the CISO
+    d.status = policyClass(d.policyId)==="Critical" ? "Pending CISO" : "Pending policy owner";
+    if(pre.renewalOf) d.renewalOf = pre.renewalOf;
+    if(ext){
+      const bd = fd.get("boardDate");
+      d.extended = {approvedBy:"Board Risk Committee", approvalDate:bd, minutesRef:fd.get("minutes").trim(), system:"Legacy mainframe", conditions:"Quarterly compensating-control checks until decommission"};
+      d.status = "Approved";
+      d.approvals = [{step:"Board Risk Committee", by:"Board Risk Committee", at:bd+"T00:00:00.000Z", decision:"Approved", reason:d.extended.minutesRef}];
+      for(let k=1; k<=6; k++){ const due = ADD_MONTHS(bd, 3*k); if(due<=d.expiry) db.tasks.push({id:nextId(db.tasks,"TSK"), exceptionId:d.id, title:`Quarterly compensating-control check (${d.id}, ${d.extended.system})`, due}); }
+      log(`Board-approved extended exception ${d.id} until ${d.expiry}, minutes ${d.extended.minutesRef}`);
+    }
+    db.exceptions.push(d); log(`Requested exception ${d.id} against ${d.policyId} expiring ${d.expiry}`);
+    $("#dlg").close(); f.onsubmit=null; render(); };
+  $("#dlg").showModal();
+}
+function excDetail(id){
+  const e = db.exceptions.find(x=>x.id===id), f = $("#dlgForm"), st = excStatus(e);
+  f.innerHTML = `<h3>${e.id} · ${esc(e.title)}</h3>
+    <dl class="detail">
+      <dt>Policy</dt><dd>${esc(policyName(e.policyId))} (owner ${esc(policyOwner(e))})</dd>
+      <dt>Requester</dt><dd>${esc(e.requester)}</dd>
+      <dt>Business justification</dt><dd>${esc(e.justification)}</dd>
+      <dt>Compensating controls</dt><dd>${esc(e.compensating)}</dd>
+      <dt>Expiry</dt><dd>${e.expiry}</dd>
+      <dt>Status</dt><dd><span class="tag">${st}</span> ${e.rejectReason? `<div class="err">${esc(e.rejectReason)}</div>`:""}</dd>
+      <dt>Approvals</dt><dd>${e.approvals.length? e.approvals.map(a=>`<div>${a.step}: ${a.decision} by ${esc(a.by)} on ${a.at.slice(0,10)}${a.reason? " — "+esc(a.reason):""}</div>`).join(""):"<span class=muted>None yet</span>"}</dd>
+      <dt>Reminder</dt><dd>${e.reminder? `Reminder sent ${e.reminder.at.slice(0,10)} to ${e.reminder.to.map(esc).join(" and ")}`:"<span class=muted>None</span>"}</dd>
+    </dl>
+    ${canDecideExc(e)? `<label class="full">Reason (required to reject)<textarea id="decReason"></textarea></label>
+      <div class="actions"><button type="button" class="btn danger" id="rejectExc">Reject</button><button type="button" class="btn" id="approveExc">Approve</button></div>`: ""}
+    <div class="actions"><button type="button" class="btn secondary" id="closeDlg">Close</button></div>`;
+  $("#closeDlg").onclick=()=>$("#dlg").close();
+  if(e.status==="Approved" || st==="Expired"){
+    f.querySelector(".actions").insertAdjacentHTML("afterbegin", `<button type="button" class="btn secondary" id="renewExc">Renew</button>`);
+    $("#renewExc").onclick=()=>excForm({renewalOf:e.id, policyId:e.policyId, title:e.title, justification:e.justification, compensating:e.compensating});
+  }
+  if(canDecideExc(e)){
+    $("#approveExc").onclick=()=>{ $("#dlg").close(); decideExc(id, true, ""); };
+    $("#rejectExc").onclick=()=>{ const r=$("#decReason").value.trim(); if(!r){ $("#decReason").focus(); return; } $("#dlg").close(); decideExc(id, false, r); };
+  }
+  if(!$("#dlg").open) $("#dlg").showModal();
+}
+
+function fwScore(fw){ const v={Compliant:1,Partial:.5,"Non-Compliant":0,Gap:0}; return Math.round(100*fw.requirements.reduce((a,r)=>a+v[reqStatus(r)],0)/fw.requirements.length); }
+
+// ---------- Routing ----------
+let view = "dashboard";
+const ui = { riskFilter:{q:"",cat:"",status:"",band:"",flag:"",cell:null}, sort:{key:"inh",dir:-1}, issueFilter:{q:"",status:"active"}, excFilter:{status:"active"}, ctlFilter:{life:"", scope:""}, importResult:null, hrResult:null };
+document.getElementById("nav").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-view]"); if(!b) return;
+  go(b.dataset.view);
+});
+function go(v){
+  if(isExternal() && v!=="controls") return;
+  view = v;
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active", b.dataset.view===v));
+  render();
+}
+const sameName = (a,b) => String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
+function renderMeSelect(){
+  const names = new Set([db.me, ...db.users.map(u=>u.name)]);
+  $("#meSelect").innerHTML = [...names].sort().map(n=>`<option ${n===db.me?"selected":""}>${esc(n)}</option>`).join("");
+}
+$("#meSelect").addEventListener("change", e=>{ db.me = e.target.value; save(); render(); });
+const curUser = () => db.users.find(u=>sameName(u.name, db.me)) || {name:db.me, role:"internal"};
+const isExternal = () => curUser().role === "external";
+const accessEnded = u => !!u.accessEnds && u.accessEnds < TODAY;
+function render(){ renderMeSelect(); runReminders(); const u = curUser(), ext = isExternal(), ended = ext && accessEnded(u);
+  document.querySelectorAll("#nav button[data-view]").forEach(b=>{ b.hidden = ended || (ext && b.dataset.view!=="controls"); });
+  if(ext && view!=="controls") view = "controls";
+  if(ended){ $("#main").innerHTML = `<h2>Access ended</h2><p class="muted">Access for ${esc(u.name)} ended on ${u.accessEnds}. No records can be opened. Ask the compliance team to extend access if needed.</p>`; return; }
+  ({dashboard,risks,controls,compliance,issues,policies,exceptions,asof,vendors,audit})[view](); }
+
+// ---------- Views ----------
+function heatmap(kind, selectable){
+  const counts = {};
+  db.risks.filter(r=>r.status!=="Closed").forEach(r=>{
+    const l = kind==="residual"?r.residualL:r.likelihood, i = kind==="residual"?r.residualI:r.impact;
+    counts[l+"-"+i]=(counts[l+"-"+i]||0)+1;
+  });
+  let h = `<div class="heat" data-heat="${kind}">`;
+  for(let l=5;l>=1;l--){
+    h += `<div class="lbl">L${l}</div>`;
+    for(let i=1;i<=5;i++){
+      const sel = selectable && ui.riskFilter.cell===l+"-"+i ? " sel":"";
+      h += `<div class="cell${sel}" data-cell="${l}-${i}" style="background:${heatColor(l*i)}" title="Likelihood ${l} x Impact ${i}">${counts[l+"-"+i]||""}</div>`;
+    }
+  }
+  h += `<div class="lbl"></div>` + [1,2,3,4,5].map(i=>`<div class="lbl">I${i}</div>`).join("") + `</div>`;
+  return h;
+}
+
+function dashboard(){
+  const open = db.risks.filter(r=>r.status!=="Closed");
+  const crit = open.filter(r=>rating(score(r.residualL,r.residualI))==="Critical"||rating(score(r.residualL,r.residualI))==="High").length;
+  const activeIssues = db.issues.filter(i=>i.status!=="Closed");
+  const overdue = activeIssues.filter(i=>i.due<TODAY).length;
+  const ineff = db.controls.filter(c=>c.effectiveness==="Ineffective"||c.effectiveness==="Partially Effective").length;
+  const mine = activeIssues.filter(i=>sameName(i.owner, db.me) && i.due<TODAY).sort((a,b)=>a.due.localeCompare(b.due));
+  const avgComp = Math.round(db.frameworks.reduce((a,f)=>a+fwScore(f),0)/db.frameworks.length);
+  $("#main").innerHTML = `
+    <h2>Enterprise Risk Dashboard</h2>
+    <div class="cards">
+      <div class="card"><div class="k">Open risks</div><div class="v" id="kpi-open-risks">${open.length}</div></div>
+      <div class="card"><div class="k">High/Critical residual</div><div class="v" id="kpi-high-risks" style="color:var(--high)">${crit}</div></div>
+      <div class="card"><div class="k">Active issues</div><div class="v" id="kpi-issues">${activeIssues.length}</div></div>
+      <div class="card"><div class="k">Overdue issues</div><div class="v" id="kpi-overdue" style="color:var(--crit)">${overdue}</div></div>
+      <div class="card"><div class="k">Controls needing attention</div><div class="v" id="kpi-controls">${ineff}</div></div>
+      <div class="card"><div class="k">Avg compliance</div><div class="v" id="kpi-compliance">${avgComp}%</div></div>
+    </div>
+    <div class="panel" id="myOverdue"><h3>My Overdue Issues (<span id="my-overdue-count">${mine.length}</span>)</h3>
+      ${mine.length? `<table><thead><tr><th>ID</th><th>Finding</th><th>Due</th></tr></thead><tbody>${mine.map(i=>`<tr><td>${i.id}</td><td>${esc(i.title)}</td><td>${i.due}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">None. You have no open issues past their due date.</p>`}
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Inherent risk heat map</h3>${heatmap("inherent")}</div>
+      <div class="panel"><h3>Residual risk heat map</h3>${heatmap("residual")}</div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Top residual risks</h3>
+        <table><thead><tr><th>ID</th><th>Risk</th><th>Residual</th></tr></thead><tbody>
+        ${open.slice().sort((a,b)=>score(b.residualL,b.residualI)-score(a.residualL,a.residualI)).slice(0,5).map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${pill(rating(score(r.residualL,r.residualI)))}</td></tr>`).join("")}
+        </tbody></table></div>
+      <div class="panel"><h3>Compliance posture</h3>
+        ${db.frameworks.map(f=>{const s=fwScore(f);return `<div class="fw"><div class="row"><span>${esc(f.name)}</span><b>${s}%</b></div><div class="bar"><span style="width:${s}%;background:${s>=80?"var(--low)":s>=50?"var(--med)":"var(--crit)"}"></span></div></div>`}).join("")}
+      </div>
+    </div>`;
+  document.querySelectorAll("[data-heat] .cell").forEach(c=>c.addEventListener("click",()=>{ ui.riskFilter.cell=c.dataset.cell; ui.riskFilter.kind=c.closest("[data-heat]").dataset.heat; go("risks"); }));
+}
+
+function risks(){
+  const f = ui.riskFilter;
+  const cats = [...new Set(db.risks.map(r=>r.category))].sort();
+  let rows = db.risks.filter(r=>{
+    if(f.q && !(r.title+" "+r.id+" "+r.owner).toLowerCase().includes(f.q.toLowerCase())) return false;
+    if(f.cat && r.category!==f.cat) return false;
+    if(f.status && r.status!==f.status) return false;
+    if(f.band && rating(score(r.likelihood,r.impact))!==f.band && rating(score(r.residualL,r.residualI))!==f.band) return false;
+    if(f.flag==="needs" && !r.needsReassess) return false;
+    if(f.cell){ const [l,i]=f.cell.split("-").map(Number); const res=f.kind==="residual";
+      if((res?r.residualL:r.likelihood)!==l || (res?r.residualI:r.impact)!==i || r.status==="Closed") return false; }
+    return true;
+  });
+  const k = ui.sort.key, d = ui.sort.dir;
+  const val = r => k==="inh"?score(r.likelihood,r.impact): k==="res"?score(r.residualL,r.residualI): String(r[k]).toLowerCase();
+  rows.sort((a,b)=> val(a)>val(b)?d: val(a)<val(b)?-d:0);
+  const arrow = key => ui.sort.key===key ? (d>0?" ▲":" ▼") : "";
+  $("#main").innerHTML = `
+    <h2>Risk Register</h2>
+    <div class="toolbar">
+      <input id="riskSearch" placeholder="Search risks…" value="${esc(f.q)}">
+      <select id="riskCat"><option value="">All categories</option>${cats.map(c=>`<option ${c===f.cat?"selected":""}>${esc(c)}</option>`).join("")}</select>
+      <select id="riskStatus"><option value="">All statuses</option>${["Open","Monitoring","Accepted","Closed"].map(s=>`<option ${s===f.status?"selected":""}>${s}</option>`).join("")}</select>
+      <select id="riskBand"><option value="">All bands</option>${["Critical","High","Medium","Low"].map(b=>`<option ${b===f.band?"selected":""}>${b}</option>`).join("")}</select>
+      <select id="riskFlag"><option value="">All risks</option><option value="needs" ${f.flag==="needs"?"selected":""}>Needs re-assessment</option></select>
+      ${f.cell?`<span class="tag" id="cellFilter">${f.kind} L×I = ${f.cell.replace("-","×")} <button class="btn small secondary" id="clearCell">clear</button></span>`:""}
+      <span style="flex:1"></span>
+      <button class="btn secondary" id="exportRisks">Export CSV</button>
+      <button class="btn" id="newRisk">+ New Risk</button>
+    </div>
+    <table id="riskTable"><thead><tr>
+      <th data-sort="id">ID${arrow("id")}</th><th data-sort="title">Title${arrow("title")}</th><th data-sort="category">Category${arrow("category")}</th>
+      <th data-sort="owner">Owner${arrow("owner")}</th><th data-sort="inh">Inherent${arrow("inh")}</th><th data-sort="res">Residual${arrow("res")}</th>
+      <th data-sort="treatment">Treatment${arrow("treatment")}</th><th data-sort="status">Status${arrow("status")}</th></tr></thead>
+      <tbody>${rows.map(r=>{const si=score(r.likelihood,r.impact), sr=score(r.residualL,r.residualI);
+        return `<tr class="clickable" data-id="${r.id}"><td>${r.id}</td><td>${esc(r.title)}${r.needsReassess?' <span class="tag overdue">Needs re-assessment</span>':""}</td><td>${esc(r.category)}</td><td>${esc(r.owner)}</td>
+        <td>${pill(rating(si))} <span class="muted">${si}</span></td><td>${pill(rating(sr))} <span class="muted">${sr}</span></td><td>${esc(r.treatment)}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`}).join("")
+        || `<tr><td colspan="8" class="empty">No risks match the current filters.</td></tr>`}</tbody></table>
+    <p class="muted" id="riskCount">${rows.length} of ${db.risks.length} risks</p>`;
+  $("#riskSearch").addEventListener("input", e=>{ f.q=e.target.value; risks(); const s=$("#riskSearch"); s.focus(); s.setSelectionRange(s.value.length,s.value.length); });
+  $("#riskCat").addEventListener("change", e=>{ f.cat=e.target.value; risks(); });
+  $("#riskStatus").addEventListener("change", e=>{ f.status=e.target.value; risks(); });
+  $("#riskBand").addEventListener("change", e=>{ f.band=e.target.value; risks(); });
+  $("#riskFlag").addEventListener("change", e=>{ f.flag=e.target.value; risks(); });
+  if(f.cell) $("#clearCell").addEventListener("click", ()=>{ f.cell=null; risks(); });
+  $("#newRisk").addEventListener("click", ()=>riskForm());
+  $("#exportRisks").addEventListener("click", exportRisks);
+  document.querySelectorAll("#riskTable th[data-sort]").forEach(th=>th.addEventListener("click",()=>{
+    const key=th.dataset.sort; ui.sort = {key, dir: ui.sort.key===key ? -ui.sort.dir : 1}; risks(); }));
+  document.querySelectorAll("#riskTable tr[data-id]").forEach(tr=>tr.addEventListener("click",()=>riskDetail(tr.dataset.id)));
+}
+
+function exportRisks(){
+  const cols=["id","title","category","owner","likelihood","impact","residualL","residualI","treatment","status"];
+  const csv=[cols.join(",")].concat(db.risks.map(r=>cols.map(c=>`"${String(r[c]).replace(/"/g,'""')}"`).join(","))).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download="risk-register.csv"; a.click();
+  log("Exported risk register CSV");
+}
+
+function riskDetail(id){
+  if(isExternal()) return;
+  const r = db.risks.find(x=>x.id===id);
+  const si=score(r.likelihood,r.impact), sr=score(r.residualL,r.residualI);
+  const linkedIssues = db.issues.filter(i=>i.risk===id);
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>${r.id} · ${esc(r.title)}</h3>
+    <dl class="detail">
+      <dt>Description</dt><dd>${esc(r.description)||"<span class=muted>—</span>"}</dd>
+      <dt>Category / Owner</dt><dd>${esc(r.category)} · ${esc(r.owner)}</dd>
+      <dt>Inherent</dt><dd>L${r.likelihood} × I${r.impact} = ${si} ${pill(rating(si))}</dd>
+      <dt>Residual</dt><dd>L${r.residualL} × I${r.residualI} = ${sr} ${pill(rating(sr))}</dd>
+      <dt>Treatment / Status</dt><dd>${esc(r.treatment)} · ${esc(r.status)}</dd>
+      <dt>Previous rating (before 5x5)</dt><dd>${r.legacy? `Inherent ${r.legacy.inherent} · Residual ${r.legacy.residual}` : "<span class=muted>n/a</span>"} ${r.needsReassess?'<span class="tag overdue">Needs re-assessment</span>':""}</dd>
+      <dt>History</dt><dd>${(r.history||[]).length? (r.history||[]).map(h=>`<div class="muted">${h.at.slice(0,16).replace("T"," ")} · ${esc(h.by)} · ${esc(h.change)}</div>`).join(""):"<span class=muted>None</span>"}</dd>
+      <dt>Mitigating controls</dt><dd>${r.controls.length? r.controls.map(c=>`<div>${c} — ${esc(ctlName(c))}</div>`).join(""):"<span class=muted>None linked</span>"}</dd>
+      <dt>Related issues</dt><dd>${linkedIssues.length? linkedIssues.map(i=>`<div>${i.id} — ${esc(i.title)} (${i.status})</div>`).join(""):"<span class=muted>None</span>"}</dd>
+    </dl>
+    <div class="actions">
+      <button type="button" class="btn danger" id="delRisk">Delete</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn secondary" id="closeDlg">Close</button>
+      <button type="button" class="btn" id="editRisk">Edit</button>
+    </div>`;
+  $("#closeDlg").onclick=()=>$("#dlg").close();
+  $("#editRisk").onclick=()=>riskForm(r);
+  $("#delRisk").onclick=()=>{ if(confirm(`Delete ${r.id}?`)){ db.risks=db.risks.filter(x=>x.id!==id); log(`Deleted risk ${id}`); $("#dlg").close(); render(); } };
+  if(!$("#dlg").open) $("#dlg").showModal();
+}
+
+function opts(list, sel, blank){ return (blank?`<option value="">— select —</option>`:"") + list.map(v=>`<option ${String(v)===String(sel)?"selected":""}>${esc(v)}</option>`).join(""); }
+
+function riskForm(r){
+  const isNew = !r;
+  r = r || {title:"",category:"Cyber",owner:"",likelihood:"",impact:"",residualL:2,residualI:2,status:"Open",treatment:"Mitigate",controls:[],description:""};
+  const f = $("#dlgForm");
+  f.innerHTML = `<h3>${isNew?"New risk":"Edit "+r.id}</h3>
+    <div class="fields">
+      <label class="full">Title<input name="title" value="${esc(r.title)}"></label>
+      <label>Category<select name="category">${opts(["Cyber","Financial","Operational","Privacy","Regulatory","Strategic","Third Party"],r.category)}</select></label>
+      <label>Owner<input name="owner" value="${esc(r.owner)}"></label>
+      <label>Inherent likelihood (1-5) <span id="inhHint" class="muted"></span><select name="likelihood">${opts([1,2,3,4,5],r.likelihood,true)}</select></label>
+      <label>Inherent impact (1-5)<select name="impact">${opts([1,2,3,4,5],r.impact,true)}</select></label>
+      <label>Residual likelihood<select name="residualL">${opts([1,2,3,4,5],r.residualL)}</select></label>
+      <label>Residual impact<select name="residualI">${opts([1,2,3,4,5],r.residualI)}</select></label>
+      <div class="full muted" id="scoreHint"></div>
+      <label>Treatment<select name="treatment">${opts(["Mitigate","Transfer","Accept","Avoid"],r.treatment)}</select></label>
+      <label>Status<select name="status">${opts(["Open","Monitoring","Accepted","Closed"],r.status)}</select></label>
+      <label class="full">Mitigating controls (Ctrl/Cmd-click for multiple)<select name="controls" multiple size="5">${db.controls.map(c=>`<option value="${c.id}" ${r.controls.includes(c.id)?"selected":""}>${c.id} — ${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="full">Description<textarea name="description">${esc(r.description)}</textarea></label>
+    </div>
+    <div class="err" id="formErr"></div>
+    <div class="actions"><button type="button" class="btn secondary" id="cancelDlg">Cancel</button><button type="submit" class="btn" id="saveRisk">Save</button></div>`;
+  $("#cancelDlg").onclick=()=>$("#dlg").close();
+  const hint = () => { const L=+f.likelihood.value, I=+f.impact.value, RL=+f.residualL.value, RI=+f.residualI.value;
+    $("#scoreHint").textContent = (L&&I?`Inherent score ${L*I} · ${rating(L*I)}`:"Inherent score: enter likelihood and impact") + (RL&&RI?` · Residual score ${RL*RI} · ${rating(RL*RI)}`:""); };
+  ["likelihood","impact","residualL","residualI"].forEach(n=>f[n].addEventListener("change",hint)); hint();
+  f.onsubmit = e=>{
+    e.preventDefault();
+    const fd = new FormData(f);
+    const data = {title:fd.get("title").trim(), category:fd.get("category"), owner:fd.get("owner").trim(),
+      likelihood:+fd.get("likelihood"), impact:+fd.get("impact"), residualL:+fd.get("residualL"), residualI:+fd.get("residualI"),
+      treatment:fd.get("treatment"), status:fd.get("status"), controls:fd.getAll("controls"), description:fd.get("description").trim()};
+    if(!data.title){ $("#formErr").textContent="Title is required."; return; }
+    if(!fd.get("likelihood")||!fd.get("impact")){ $("#formErr").textContent="Likelihood and impact are required (1-5)."; return; }
+    if(!data.owner){ $("#formErr").textContent="Owner is required."; return; }
+    if(score(data.residualL,data.residualI) > score(data.likelihood,data.impact)){ $("#formErr").textContent="Residual score cannot exceed inherent score."; return; }
+    if(isNew){ data.id=nextId(db.risks,"RSK"); data.scale="5x5"; data.needsReassess=false; data.history=[]; db.risks.push(data); log(`Created risk ${data.id}: ${data.title}`); }
+    else {
+      const before = `L${r.likelihood} x I${r.impact} (${rating(score(r.likelihood,r.impact))}), residual L${r.residualL} x I${r.residualI}`;
+      const wasFlagged = !!r.needsReassess;
+      Object.assign(r,data); r.needsReassess = false; r.scale = "5x5";
+      const after = `L${r.likelihood} x I${r.impact} (${rating(score(r.likelihood,r.impact))}), residual L${r.residualL} x I${r.residualI}`;
+      if(before!==after || wasFlagged){ r.history = (r.history||[]).concat([{at:new Date().toISOString(), by:"j.analyst", change: wasFlagged? `Re-assessed from ${before} to ${after}` : `Changed from ${before} to ${after}`}]); }
+      log(`Updated risk ${r.id}`);
+    }
+    save(); $("#dlg").close(); f.onsubmit=null; render();
+  };
+  if(!$("#dlg").open) $("#dlg").showModal();
+}
+
+const FREQS = ["Daily","Weekly","Monthly","Quarterly","Semi-annual","Annual"];
+const CTYPES = ["Preventive","Detective","Corrective"];
+const LIFECYCLE = ["Draft","Active","Retired"];
+
+// Minimal CSV parser: handles quoted fields, no embedded newlines.
+function parseCsv(text){
+  const parse = l => { const out=[]; let cur="", q=false; for(const ch of l){ if(ch==='"') q=!q; else if(ch===","&&!q){ out.push(cur.trim()); cur=""; } else cur+=ch; } out.push(cur.trim()); return out; };
+  const lines = text.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length) return [];
+  const head = parse(lines[0]);
+  return lines.slice(1).map((l,i)=>{ const v=parse(l); const o={_row:i+2}; head.forEach((h,j)=>o[h]=v[j]??""); return o; });
+}
+// Accepts ISO dates or dd/mm/yyyy. Returns "" for blank, null for invalid.
+function normDate(s){
+  if(!s) return "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+}
+// HR feed: control_id,owner_email. A value a person set by hand is never overwritten silently; a disagreement is queued for a decision.
+function importHrFeed(text){
+  const res = {loaded:0, unchanged:0, conflicts:0, skipped:[]};
+  parseCsv(text).forEach(r=>{
+    const c = db.controls.find(x=>x.id===r.control_id), v = (r.owner_email||r.owner||"").trim();
+    if(!c){ res.skipped.push(`${r.control_id||"(blank)"}: unknown control`); return; }
+    if(!v){ res.skipped.push(`${c.id}: blank owner in feed`); return; }
+    if(c.owner === v){ res.unchanged++; return; }
+    if(!c.owner || c.ownerSource !== "manual"){ recordChange(c, "owner", v, "HR feed"); c.ownerSource = "feed"; res.loaded++; return; }
+    if(db.conflicts.some(k=>!k.resolved && k.controlId===c.id && k.field==="owner" && k.incoming===v)){ res.unchanged++; return; }
+    db.conflicts.push({id:nextId(db.conflicts,"CNF"), controlId:c.id, field:"owner", stored:c.owner, incoming:v, source:"HR feed",
+      storedSource:`set by hand by ${c.ownerSetBy} on ${(c.ownerSetAt||"").slice(0,10)}`, resolved:null});
+    res.conflicts++;
+  });
+  save();
+  log(`HR feed loaded: ${res.loaded} updated, ${res.conflicts} conflicts, ${res.unchanged} unchanged`);
+  return res;
+}
+
+// Loads a control CSV. Creates new controls, rejects invalid rows, and queues conflicts with stored values for a person to decide.
+function importControls(text){
+  const res = {loaded:[], conflicts:0, unchanged:0, rejected:[]};
+  const seen = new Set();
+  for(const r of parseCsv(text)){
+    const id = r.control_id, reasons = [];
+    if(!id) reasons.push("control_id is blank");
+    if(!r.owner_email) reasons.push("owner_email is blank");
+    const freq = FREQS.find(f=>f.toLowerCase()===(r.frequency||"").toLowerCase());
+    if(!freq) reasons.push(`frequency "${r.frequency}" is not a recognised frequency code`);
+    const fwId = (r.framework_ref||"").split("-")[0];
+    if(!db.frameworks.some(f=>f.id===fwId)) reasons.push(`framework reference "${r.framework_ref}" is not set up in the tool`);
+    if(!CTYPES.includes(r.control_type)) reasons.push(`control_type "${r.control_type}" is not recognised`);
+    const life = LIFECYCLE.find(s=>s.toLowerCase()===(r.status||"").toLowerCase());
+    if(!life) reasons.push(`status "${r.status}" is not recognised`);
+    const lt = normDate(r.last_tested);
+    if(lt===null) reasons.push(`last_tested "${r.last_tested}" is not a valid date`);
+    if(reasons.length){ res.rejected.push({row:r._row, id:id||"(blank)", reasons}); continue; }
+    if(seen.has(id)){ res.unchanged++; continue; }
+    seen.add(id);
+    const ex = db.controls.find(c=>c.id===id);
+    if(ex){
+      const diffs = [["frequency",freq],["owner",r.owner_email]].filter(([f,v])=>ex[f]!==v);
+      if(!diffs.length){ res.unchanged++; continue; }
+      diffs.forEach(([f,v])=>{ if(db.conflicts.some(k=>!k.resolved&&k.controlId===id&&k.field===f)) return; db.conflicts.push({id:nextId(db.conflicts,"CNF"), controlId:id, field:f, stored:ex[f], incoming:v, source:"Control CSV import", resolved:null}); res.conflicts++; });
+      continue;
+    }
+    db.controls.push({id, name:r.control_name, type:r.control_type, owner:r.owner_email, frequency:freq, effectiveness:"Not Tested", lastTest:lt, status:life, frameworkRef:r.framework_ref});
+    res.loaded.push(id);
+  }
+  save();
+  log(`Imported controls CSV: ${res.loaded.length} loaded, ${res.conflicts} conflicts, ${res.rejected.length} rejected`);
+  return res;
+}
+function resolveConflict(id, useIncoming){
+  const k = db.conflicts.find(x=>x.id===id), c = db.controls.find(x=>x.id===k.controlId);
+  if(useIncoming && c){ recordChange(c, k.field, k.incoming, db.me); if(k.field==="owner") c.ownerSource = "feed"; }
+  k.resolved = {by:db.me, at:new Date().toISOString(), choice: useIncoming?"incoming":"stored"};
+  log(`Resolved ${k.id} on ${k.controlId} ${k.field}: kept ${useIncoming?"incoming":"stored"} value (${k.source} vs ${k.storedSource||"stored"})`);
+  save(); controls();
+}
+
+function controls(){
+  const linked = id => db.risks.filter(r=>r.controls.includes(id)).length;
+  const reqs = id => db.frameworks.reduce((a,f)=>a+f.requirements.filter(q=>q.controls.includes(id)).length,0);
+  const effTag = e => `<span class="pill ${({"Effective":"Low","Partially Effective":"Medium","Ineffective":"Critical","Not Tested":"High"})[e]}">${e}</span>`;
+  const open = db.conflicts.filter(k=>!k.resolved);
+  const res = ui.importResult, ro = isExternal(), cf = ui.ctlFilter;
+  const shown = db.controls.filter(c=>(!cf.life || c.status===cf.life) && (!cf.scope || (cf.scope==="in" ? c.inScope!==false : c.inScope===false)));
+  const pending = db.controls.filter(c=>c.needsDecision);
+  $("#main").innerHTML = `<h2>Control Library</h2>
+    <p class="muted">Record a test result to update a control's effectiveness. Compliance scores recalculate automatically.</p>
+    ${open.length && !ro? `<div class="panel"><h3>Conflicts to decide (${open.length})</h3><table><thead><tr><th>Control</th><th>Field</th><th>Stored value (where from)</th><th>Incoming value (where from)</th><th></th></tr></thead><tbody>
+      ${open.map(k=>`<tr><td>${k.controlId}</td><td>${k.field}</td><td>${esc(k.stored)}<div class="muted">${esc(k.storedSource||"stored")}</div></td><td>${esc(k.incoming)}<div class="muted">${esc(k.source)}</div></td>
+      <td><button class="btn small secondary" data-keep="${k.id}">Keep stored</button> <button class="btn small" data-use="${k.id}">Use incoming</button></td></tr>`).join("")}</tbody></table></div>`:""}
+    ${ro? "" : `<div class="panel"><h3>HR feed (control owners)</h3>
+      <textarea id="hrFeed" style="width:100%;min-height:60px;font:inherit" placeholder="control_id,owner_email"></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn" id="loadHr">Load HR feed</button></div>
+      <div id="hrResult">${ui.hrResult? `<p>${ui.hrResult.loaded} updated, ${ui.hrResult.conflicts} queued as conflicts for a person to decide, ${ui.hrResult.unchanged} unchanged.${ui.hrResult.skipped.length? " Skipped: "+ui.hrResult.skipped.map(esc).join("; "):""}</p>`:""}</div></div>`}
+    ${ro? "" : `<div class="panel"><h3>Import controls from CSV</h3>
+      <textarea id="importCsv" style="width:100%;min-height:80px;font:inherit" placeholder="control_id,control_name,framework_ref,owner_email,frequency,control_type,status,last_tested"></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn" id="loadCsv">Load CSV</button></div>
+      ${res? `<div id="importResult"><p><b>${res.loaded.length}</b> loaded${res.loaded.length? " ("+res.loaded.join(", ")+")":""}. ${res.unchanged} already present and unchanged. ${res.conflicts} conflict(s) queued above.</p>
+        ${res.rejected.length? `<table><thead><tr><th>File row</th><th>Control</th><th>Reason</th></tr></thead><tbody>${res.rejected.map(x=>`<tr><td>${x.row}</td><td>${esc(x.id)}</td><td>${x.reasons.map(esc).join("; ")}</td></tr>`).join("")}</tbody></table>`:"<p class=muted>No rows rejected.</p>"}</div>`:""}
+    </div>`}
+    ${pending.length && !ro? `<div class="panel"><h3>Inactive controls to decide (${pending.length})</h3><table><thead><tr><th>Control</th><th>Last changed by</th><th>Decide</th></tr></thead><tbody>
+      ${pending.map(c=>`<tr><td>${c.id} · ${esc(c.name)}</td><td>${esc(c.lastChangedBy||"unknown")}</td><td><button class="btn small secondary" data-life="${c.id}" data-val="Active|false">Active, out of scope</button> <button class="btn small secondary" data-life="${c.id}" data-val="Retired|false">Retired</button> <button class="btn small" data-life="${c.id}" data-val="Active|true">Active, in scope</button></td></tr>`).join("")}</tbody></table></div>`:""}
+    <div class="toolbar"><label>Lifecycle <select id="lifeFilter"><option value="">All</option>${LIFECYCLE.map(l=>`<option ${cf.life===l?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>Audit scope <select id="scopeFilter"><option value="">All</option><option value="in" ${cf.scope==="in"?"selected":""}>In audit scope this year</option><option value="out" ${cf.scope==="out"?"selected":""}>Out of scope</option></select></label></div>
+    <table id="controlTable"><thead><tr><th>ID</th><th>Control</th><th>Type</th><th>Owner</th><th>Frequency</th><th>Lifecycle</th><th>In audit scope</th><th>Last tested</th><th>Effectiveness</th><th>Risks</th><th>Reqs</th><th></th></tr></thead><tbody>
+    ${shown.map(c=>`<tr class="clickable" data-id="${c.id}"><td>${c.id}</td><td>${esc(c.name)}</td><td>${c.type}</td><td>${esc(c.owner)}</td><td>${c.frequency}</td><td><span class="tag">${c.status}</span>${c.needsDecision?' <span class="tag overdue">Decide</span>':""}</td><td>${c.inScope===false?"No":"Yes"}</td><td>${fmtDate(c.lastTest)||"<span class=muted>never</span>"}</td><td>${effTag(c.effectiveness)}</td><td>${linked(c.id)}</td><td>${reqs(c.id)}</td><td>${c.status==="Retired"||c.needsDecision||ro?"":`<button class="btn small" data-test="${c.id}">Test</button>`}</td></tr>`).join("")}
+    </tbody></table>`;
+  document.querySelectorAll("[data-test]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); testForm(b.dataset.test); }));
+  document.querySelectorAll("#controlTable tr[data-id]").forEach(tr=>tr.addEventListener("click",()=>controlDetail(tr.dataset.id)));
+  $("#lifeFilter").addEventListener("change", e=>{ cf.life=e.target.value; controls(); });
+  $("#scopeFilter").addEventListener("change", e=>{ cf.scope=e.target.value; controls(); });
+  document.querySelectorAll("[data-life]").forEach(b=>b.onclick=()=>{ const [life, inScope]=b.dataset.val.split("|"); decideInactive(b.dataset.life, life, inScope==="true"); });
+  if(!ro) $("#loadHr").onclick = () => { ui.hrResult = importHrFeed($("#hrFeed").value); controls(); };
+  if(!ro) $("#loadCsv").onclick = () => { ui.importResult = importControls($("#importCsv").value); controls(); };
+  document.querySelectorAll("[data-keep]").forEach(b=>b.onclick=()=>resolveConflict(b.dataset.keep,false));
+  document.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>resolveConflict(b.dataset.use,true));
+}
+
+function testForm(id){
+  if(isExternal()) return;
+  const c = db.controls.find(x=>x.id===id); const f=$("#dlgForm");
+  f.innerHTML = `<h3>Record test — ${c.id}</h3><p>${esc(c.name)} · owner ${esc(c.owner)} · ${esc(c.bu)}${needsReview(c)?" · SOX (US): needs reviewer sign-off":""}</p>
+    <div class="fields">
+      <label>Result<select name="eff">${opts(["Effective","Partially Effective","Ineffective"],c.effectiveness)}</select></label>
+      <label>Test date<input type="date" name="date" value="${TODAY}"></label>
+      <label class="full">Finding description (used for the issue raised when the result is Ineffective)<textarea name="finding"></textarea></label>
+      <label class="full">Tester notes<textarea name="notes"></textarea></label>
+      <label class="full"><span><input type="checkbox" name="internal"> Notes are internal (hidden from external auditors)</span></label>
+    </div>
+    <div class="actions"><button type="button" class="btn secondary" id="cancelDlg">Cancel</button><button class="btn" type="submit" id="saveTest">Save result</button></div>`;
+  $("#cancelDlg").onclick=()=>$("#dlg").close();
+  f.onsubmit=e=>{ e.preventDefault(); const fd=new FormData(f);
+    const t = {id:nextId(db.tests,"TST"), controlId:c.id, date:fd.get("date"), result:fd.get("eff"), finding:fd.get("finding").trim(), notes:fd.get("notes"), internal:fd.get("internal")==="on", by:db.me, history:[], issueId:null, status: needsReview(c)? "Pending review" : "Final"};
+    db.tests.push(t);
+    if(t.status==="Final") finalizeTest(t);
+    else log(`Test ${t.id} on ${c.id} recorded, pending reviewer sign-off`);
+    save(); $("#dlg").close(); f.onsubmit=null; render(); };
+  $("#dlg").showModal();
+}
+// A test counts once it is Final: it sets the control's effectiveness and raises an issue if Ineffective.
+function finalizeTest(t){
+  const c = db.controls.find(x=>x.id===t.controlId);
+  recordChange(c, "effectiveness", t.result, t.by); c.lastTest = t.date;
+  log(`Control ${c.id} tested: ${t.result}${t.notes?" — "+t.notes:""}`);
+  if(t.result==="Ineffective"){
+    const iss = {id:nextId(db.issues,"ISS"), title:t.finding||`Control ${c.id} (${c.name}) tested Ineffective`, source:"Control test", severity:"Medium", owner:c.owner, due:addDays(t.date,30), status:"Open", risk:"", controlId:c.id, testId:t.id, createdAt:TODAY};
+    db.issues.push(iss); t.issueId = iss.id; log(`Raised issue ${iss.id} from test ${t.id} on ${c.id}`);
+  }
+}
+function needsReview(c){ return c.bu==="US" && (c.tags||[]).includes("SOX"); }
+function canReviewTest(t){
+  const c = db.controls.find(x=>x.id===t.controlId);
+  return t.status==="Pending review" && curUser().role==="reviewer" && !sameName(t.by, db.me) && !sameName(c.owner, db.me);
+}
+function reviewTest(tid, approve, comment){
+  const t = db.tests.find(x=>x.id===tid);
+  if(approve){ t.status="Final"; t.signedOffBy=db.me; t.signedOffAt=new Date().toISOString(); finalizeTest(t); }
+  else { t.status="Returned"; t.reviewComment=comment; t.returnedBy=db.me; log(`Test ${t.id} returned to tester: ${comment}`); }
+  save(); controlDetail(t.controlId);
+}
+function saveScope(id, bu, sox, inScope){
+  const c = db.controls.find(x=>x.id===id);
+  recordChange(c, "bu", bu, db.me); recordChange(c, "inScope", inScope, db.me);
+  const tags = sox ? ["SOX"] : [];
+  if(tags.join()!==(c.tags||[]).join()) { db.history.push(Object.freeze({controlId:c.id, at:new Date().toISOString(), by:db.me, field:"tags", from:(c.tags||[]).join(", "), to:tags.join(", ")})); c.tags = tags; }
+  log(`Scope of ${c.id}: ${c.bu}${tags.length?", SOX":""}`); save(); controlDetail(id);
+}
+
+function correctTest(tid){
+  if(isExternal()) return;
+  const t = db.tests.find(x=>x.id===tid), f=$("#dlgForm");
+  f.innerHTML = `<h3>Correct test ${t.id}</h3><p>Currently <b>${t.result}</b>. The original result is kept in the history.</p>
+    <div class="fields"><label>New result<select name="eff">${opts(["Effective","Partially Effective","Ineffective"],t.result)}</select></label>
+    <label class="full">Reason for correction<textarea name="reason"></textarea></label></div>
+    <div class="actions"><button type="button" class="btn secondary" id="cancelDlg">Cancel</button><button class="btn" type="submit">Save correction</button></div>`;
+  $("#cancelDlg").onclick=()=>controlDetail(t.controlId);
+  f.onsubmit=e=>{ e.preventDefault(); const fd=new FormData(f); const to=fd.get("eff"), from=t.result;
+    if(to!==from){
+      t.history.push({at:new Date().toISOString(), by:"j.analyst", from, to, reason:fd.get("reason")});
+      t.result=to;
+      const iss = t.issueId && db.issues.find(i=>i.id===t.issueId);
+      if(iss && from==="Ineffective" && to!=="Ineffective") iss.reviewFlag = `Test ${t.id} corrected from Ineffective to ${to}; compliance to close or keep`;
+      const c = db.controls.find(x=>x.id===t.controlId);
+      const latest = db.tests.filter(x=>x.controlId===c.id).reduce((a,x)=>!a||x.date>=a.date?x:a, null);
+      if(latest && latest.id===t.id) c.effectiveness = to;
+      log(`Corrected test ${t.id} on ${c.id}: ${from} to ${to}`);
+      save();
+    }
+    controlDetail(t.controlId); };
+  $("#dlg").showModal();
+}
+
+function controlDetail(id){
+  const c = db.controls.find(x=>x.id===id), f=$("#dlgForm");
+  const ro = isExternal();
+  const tests = db.tests.filter(t=>t.controlId===id);
+  const issues = db.issues.filter(i=>i.controlId===id);
+  f.innerHTML = `<h3>${c.id} · ${esc(c.name)}</h3>
+    <p class="muted">Owner ${esc(c.owner)} · Lifecycle ${c.status} · Effectiveness ${c.effectiveness}</p>
+    <h4>Test history</h4>
+    ${tests.length? `<table><thead><tr><th>Date</th><th>Result</th><th>Finding / notes</th><th>Issue</th><th></th></tr></thead><tbody>
+      ${tests.map(t=>`<tr><td>${t.date}</td><td>${t.result}${t.history.length?' <span class="muted">(corrected)</span>':""}${t.status&&t.status!=="Final"?` <span class="tag overdue">${t.status}</span>`:""}${t.reviewComment?`<div class="muted">Reviewer: ${esc(t.reviewComment)}</div>`:""}${canReviewTest(t)?`<div><button type="button" class="btn small" data-signoff="${t.id}">Sign off</button> <button type="button" class="btn small danger" data-reject="${t.id}">Reject</button></div>`:""}</td><td>${esc(t.finding||"")}${(t.notes && !(ro && t.internal))? (t.finding?"<br>":"")+esc(t.notes):(ro && t.notes? (t.finding?"<br>":"")+'<span class="muted">Internal comment withheld</span>':"")}</td><td>${t.issueId||"—"}</td><td>${ro?"":`<button type="button" class="btn small secondary" data-correct="${t.id}">Correct</button>`}</td></tr>`).join("")}
+      </tbody></table>` : `<p class="muted">No tests recorded in the tool.</p>`}
+    <h4>Change history</h4>
+    ${db.history.some(h=>h.controlId===id)? `<table><thead><tr><th>When</th><th>Field</th><th>Old value</th><th>New value</th><th>User</th></tr></thead><tbody>
+      ${db.history.filter(h=>h.controlId===id).map(h=>`<tr><td>${h.at.slice(0,16).replace("T"," ")}</td><td>${h.field}</td><td>${esc(h.from)}</td><td>${esc(h.to)}</td><td>${esc(h.by)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No changes recorded since the tool started tracking history.</p>`}
+    ${ro? "" : `<h4>Scope</h4><div class="toolbar"><label>Business unit <select id="scopeBu">${opts(["US","EU","Global"],c.bu)}</select></label><label><input type="checkbox" id="scopeSox" ${(c.tags||[]).includes("SOX")?"checked":""}> SOX control</label><label><input type="checkbox" id="scopeIn" ${c.inScope===false?"":"checked"}> In audit scope this year</label><button type="button" class="btn small" id="saveScope">Save scope</button></div>
+      <h4>Change owner</h4><div class="toolbar"><input id="newOwner" value="${esc(c.owner)}"><button type="button" class="btn small" id="saveOwner">Save owner</button></div>`}
+    ${tests.some(t=>t.status==="Pending review")&&!ro? `<label class="full">Reviewer comment (required to reject)<textarea id="reviewComment"></textarea></label>`:""}
+    <h4>Issues raised from tests</h4>
+    ${issues.length? `<table><thead><tr><th>Issue</th><th>Finding</th><th>Owner</th><th>Due</th><th>Status</th><th>From test</th></tr></thead><tbody>
+      ${issues.map(i=>`<tr><td>${i.id}</td><td>${esc(i.title)}</td><td>${esc(i.owner)}</td><td>${i.due}</td><td><span class="tag">${i.status}${i.closeReason?" – "+esc(i.closeReason):""}</span>${i.reviewFlag?` <span class="tag overdue">Compliance review</span>`:""}</td><td>${i.testId||""}</td></tr>`).join("")}
+      </tbody></table>` : `<p class="muted">No issues raised from tests.</p>`}
+    <div class="actions"><button type="button" class="btn secondary" id="closeDlg">Close</button></div>`;
+  $("#closeDlg").onclick=()=>$("#dlg").close();
+  f.querySelectorAll("[data-correct]").forEach(b=>b.onclick=()=>correctTest(b.dataset.correct));
+  f.querySelectorAll("[data-signoff]").forEach(b=>b.onclick=()=>reviewTest(b.dataset.signoff, true, ""));
+  f.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>{ const r=$("#reviewComment").value.trim(); if(!r){ $("#reviewComment").focus(); return; } reviewTest(b.dataset.reject, false, r); });
+  if($("#saveScope")) $("#saveScope").onclick=()=>saveScope(id, $("#scopeBu").value, $("#scopeSox").checked, $("#scopeIn").checked);
+  if($("#saveOwner")) $("#saveOwner").onclick=()=>{ const v=$("#newOwner").value.trim(); if(v && v!==c.owner) changeOwner(id, v); };
+  if(!$("#dlg").open) $("#dlg").showModal();
+}
+
+function compliance(){
+  const cls = {Compliant:"Low", Partial:"Medium", "Non-Compliant":"Critical", Gap:"High"};
+  $("#main").innerHTML = `<h2>Compliance Management</h2>
+    ${db.frameworks.map(f=>{const s=fwScore(f); return `<div class="panel" data-fw="${f.id}">
+      <h3>${esc(f.name)} — <span class="fw-score">${s}%</span></h3>
+      <div class="bar" style="margin-bottom:10px"><span style="width:${s}%"></span></div>
+      <table><thead><tr><th>Ref</th><th>Requirement</th><th>Mapped controls</th><th>Status</th></tr></thead><tbody>
+      ${f.requirements.map(q=>{const st=reqStatus(q); return `<tr><td>${q.ref}</td><td>${esc(q.text)}</td><td>${q.controls.map(c=>`<span class="tag" title="${esc(ctlName(c))}">${c}</span>`).join(" ")||"<span class=muted>none</span>"}</td><td><span class="pill ${cls[st]}" data-req-status>${st}</span></td></tr>`}).join("")}
+      </tbody></table></div>`}).join("")}`;
+}
+
+function issues(){
+  const f = ui.issueFilter;
+  const rows = db.issues.filter(i=>{
+    if(f.status==="active" && i.status==="Closed") return false;
+    if(f.status==="overdue" && !(i.status!=="Closed" && i.due<TODAY)) return false;
+    if(f.mine && !sameName(i.owner, db.me)) return false;
+    if(f.q && !(i.id+" "+i.title+" "+i.owner).toLowerCase().includes(f.q.toLowerCase())) return false;
+    return true;
+  }).sort((a,b)=>a.due.localeCompare(b.due));
+  $("#main").innerHTML = `<h2>Issues &amp; Findings</h2>
+    <div class="toolbar">
+      <input id="issueSearch" placeholder="Search issues…" value="${esc(f.q)}">
+      <select id="issueStatus">${[["active","Active"],["overdue","Overdue"],["all","All"]].map(([v,l])=>`<option value="${v}" ${f.status===v?"selected":""}>${l}</option>`).join("")}</select>
+      <label class="muted"><input type="checkbox" id="issueMine" ${f.mine?"checked":""}> Only my issues</label>
+      <span style="flex:1"></span><button class="btn" id="newIssue">+ New Issue</button>
+    </div>
+    <table id="issueTable"><thead><tr><th>ID</th><th>Finding</th><th>Source</th><th>Severity</th><th>Owner</th><th>Due</th><th>Risk</th><th>Status</th><th></th></tr></thead><tbody>
+    ${rows.map(i=>{const od=i.status!=="Closed"&&i.due<TODAY; return `<tr data-id="${i.id}"><td>${i.id}</td><td>${esc(i.title)}</td><td>${esc(i.source)}</td><td>${pill(i.severity)}</td><td>${esc(i.owner)}</td>
+      <td>${i.due} ${od?'<span class="tag overdue">Overdue</span>':""}</td><td>${i.risk||i.controlId||""}</td><td><span class="tag">${i.status}${i.closeReason?" – "+esc(i.closeReason):""}</span>${i.reviewFlag?` <span class="tag overdue" title="${esc(i.reviewFlag)}">Compliance review</span>`:""}</td>
+      <td>${i.status!=="Closed"?`<button class="btn small" data-close="${i.id}">Close</button>`:""}</td></tr>`}).join("") || `<tr><td colspan="9" class="empty">No issues.</td></tr>`}
+    </tbody></table>`;
+  $("#issueSearch").addEventListener("input", e=>{ f.q=e.target.value; issues(); const s=$("#issueSearch"); s.focus(); s.setSelectionRange(s.value.length,s.value.length); });
+  $("#issueStatus").addEventListener("change", e=>{ f.status=e.target.value; issues(); });
+  $("#issueMine").addEventListener("change", e=>{ f.mine=e.target.checked; issues(); });
+  const review = db.issues.filter(i=>i.closeReason==="Asset Decommissioned" && !i.committee);
+  if(review.length) $("#main").insertAdjacentHTML("afterbegin", `<div class="panel" id="committeeReview"><h3>Decommission closures for quarterly risk committee review (${review.length})</h3>
+    <table><thead><tr><th>Issue</th><th>Finding</th><th>Evidence</th><th>Approver</th><th>Closed</th><th>Decision</th></tr></thead><tbody>
+    ${review.map(i=>`<tr><td>${i.id}</td><td>${esc(i.title)}</td><td>${esc(i.evidence)}</td><td>${esc(i.approver)}</td><td>${i.closedAt}</td>
+      <td>${curUser().role==="committee"? `<button class="btn small" data-accept="${i.id}">Accept</button> <button class="btn small danger" data-reopen="${i.id}">Reopen</button>` : "<span class=muted>Committee only</span>"}</td></tr>`).join("")}</tbody></table></div>`);
+  document.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>{ const i=db.issues.find(x=>x.id===b.dataset.accept); i.committee={decision:"Accepted", by:db.me, at:new Date().toISOString()}; log(`Committee accepted closure of ${i.id}`); save(); issues(); });
+  document.querySelectorAll("[data-reopen]").forEach(b=>b.onclick=()=>{ const i=db.issues.find(x=>x.id===b.dataset.reopen); const c=prompt("Reason for reopening (required)"); if(!c||!c.trim()) return;
+    i.status="Open"; i.closeReason=null; i.closedAt=null; i.evidence=null; i.approver=null; i.committee={decision:"Reopened", by:db.me, at:new Date().toISOString(), comment:c.trim()};
+    i.history=(i.history||[]).concat([{at:new Date().toISOString(), by:db.me, text:`Reopened by committee: ${c.trim()}`}]); log(`Committee reopened ${i.id}: ${c.trim()}`); save(); issues(); });
+  $("#newIssue").addEventListener("click", issueForm);
+  document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeIssueForm(b.dataset.close)));
+}
+
+// Closing: normally needs a passed validation test. A decommissioned asset needs evidence and the compliance lead's approval.
+function closeIssueForm(id){
+  const i = db.issues.find(x=>x.id===id), f = $("#dlgForm");
+  f.innerHTML = `<h3>Close ${i.id} · ${esc(i.title)}</h3>
+    <div class="fields">
+      <label>Validation test result<select name="validation">${opts(["Not recorded","Passed","Failed"],i.validation||"Not recorded")}</select></label>
+      <label>Closure reason<select name="reason"><option value="validated">Closed — validated by test</option><option value="decom">Closed – Asset Decommissioned</option></select></label>
+      <label class="full">Decommission evidence (reference or link; required for decommissioned closure)<input name="evidence" value="${esc(i.evidence||"")}"></label>
+    </div><div class="err" id="formErr"></div>
+    <div class="actions"><button type="button" class="btn secondary" id="cancelDlg">Cancel</button><button class="btn" type="submit" id="saveClose">Close issue</button></div>`;
+  $("#cancelDlg").onclick=()=>$("#dlg").close();
+  f.onsubmit=e=>{ e.preventDefault(); const fd=new FormData(f); const err=m=>{ $("#formErr").textContent=m; };
+    const validation = fd.get("validation"), decom = fd.get("reason")==="decom", evidence = fd.get("evidence").trim();
+    if(!decom){
+      if(validation!=="Passed") return err("Closing normally needs a passed validation test. Record it first, or close as Asset Decommissioned.");
+    } else {
+      if(!evidence) return err("Decommission evidence must be attached.");
+      if(curUser().role!=="compliance_lead") return err("Only the compliance lead can approve closing as Asset Decommissioned.");
+      i.evidence = evidence; i.approver = db.me; i.closeReason = "Asset Decommissioned";
+    }
+    i.validation = validation;
+    i.status = "Closed"; i.closedAt = TODAY;
+    log(`Closed issue ${i.id}${decom?" as Asset Decommissioned (approved by "+db.me+")":""}`);
+    save(); $("#dlg").close(); f.onsubmit=null; issues(); };
+  $("#dlg").showModal();
+}
+
+function issueForm(){
+  const f=$("#dlgForm");
+  f.innerHTML = `<h3>New issue</h3><div class="fields">
+    <label class="full">Finding<input name="title"></label>
+    <label>Source<select name="source">${opts(["Internal Audit","External Audit","SOX Testing","Self-Assessment","Compliance Review","Pen Test","Incident"],"")}</select></label>
+    <label>Severity<select name="severity">${opts(["Low","Medium","High","Critical"],"Medium")}</select></label>
+    <label>Owner<input name="owner"></label>
+    <label>Due date<input type="date" name="due" value="${daysFromNow(30)}"></label>
+    <label class="full">Related risk<select name="risk"><option value="">— none —</option>${db.risks.map(r=>`<option value="${r.id}">${r.id} — ${esc(r.title)}</option>`).join("")}</select></label>
+  </div><div class="err" id="formErr"></div>
+  <div class="actions"><button type="button" class="btn secondary" id="cancelDlg">Cancel</button><button class="btn" type="submit" id="saveIssue">Save</button></div>`;
+  $("#cancelDlg").onclick=()=>$("#dlg").close();
+  f.onsubmit=e=>{ e.preventDefault(); const fd=new FormData(f);
+    const d={title:fd.get("title").trim(), source:fd.get("source"), severity:fd.get("severity"), owner:fd.get("owner").trim(), due:fd.get("due"), risk:fd.get("risk"), status:"Open"};
+    if(!d.title||!d.owner||!d.due){ $("#formErr").textContent="Finding, owner and due date are required."; return; }
+    d.id=nextId(db.issues,"ISS"); d.createdAt=TODAY; db.issues.push(d); log(`Raised issue ${d.id}: ${d.title}`); $("#dlg").close(); f.onsubmit=null; render(); };
+  $("#dlg").showModal();
+}
+
+function policies(){
+  $("#main").innerHTML = `<h2>Policy Management</h2>
+    <table id="policyTable"><thead><tr><th>ID</th><th>Policy</th><th>Owner</th><th>Classification</th><th>Version</th><th>Status</th><th>Next review</th><th>Attestation</th></tr></thead><tbody>
+    ${db.policies.map(p=>{const od=p.nextReview<TODAY; const exts=db.exceptions.filter(e=>e.policyId===p.id && e.extended && excStatus(e)==="Approved"); return `<tr><td>${p.id}</td><td>${esc(p.name)}${exts.length?` <span class="tag overdue">Extended exception</span>`:""}</td><td>${esc(p.owner)}</td><td>${p.classification||"Standard"}</td><td>v${p.version}</td><td><span class="tag">${p.status}</span></td>
+    <td>${p.nextReview} ${od?'<span class="tag overdue">Review overdue</span>':""}</td>
+    <td style="min-width:140px"><div class="bar"><span style="width:${p.attest}%;background:${p.attest>=85?"var(--low)":p.attest>=70?"var(--med)":"var(--crit)"}"></span></div><small>${p.attest}%</small></td></tr>`}).join("")}
+    </tbody></table>`;
+}
+
+function vendors(){
+  $("#main").innerHTML = `<h2>Third-Party Risk</h2>
+    <table id="vendorTable"><thead><tr><th>ID</th><th>Vendor</th><th>Service</th><th>Tier</th><th>Data access</th><th>Risk rating</th><th>Last assessed</th></tr></thead><tbody>
+    ${db.vendors.map(v=>{const stale = v.lastAssessed < daysFromNow(v.tier==="Critical"||v.tier==="High"?-365:-730);
+      return `<tr><td>${v.id}</td><td>${esc(v.name)}</td><td>${esc(v.service)}</td><td>${v.tier}</td><td>${v.dataAccess}</td><td>${pill(v.rating)}</td><td>${v.lastAssessed} ${stale?'<span class="tag overdue">Reassessment due</span>':""}</td></tr>`}).join("")}
+    </tbody></table>`;
+}
+
+function audit(){
+  $("#main").innerHTML = `<h2>Audit Trail</h2>
+    <div class="toolbar"><span style="flex:1"></span><button class="btn danger" id="resetData">Reset sample data</button></div>
+    <div class="panel log" id="auditLog">${db.audit.map(a=>`<div><span class="muted">${a.ts.replace("T"," ").slice(0,19)}</span> · <b>${esc(a.user)}</b> · ${esc(a.msg)}</div>`).join("")}</div>`;
+  $("#resetData").onclick=()=>{ if(confirm("Reset all data to the sample workspace?")){ db=ensureSetup(seed()); save(); render(); } };
+}
+
+render();
+</script>
+</body>
+</html>

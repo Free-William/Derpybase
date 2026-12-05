@@ -15,3 +15,6 @@ amount,Journal amount (positive raises the ledger),decimal,USD,,,preparer
 memo,What a journal is for,text,,,,preparer
 due,Close calendar due date,date,,,no due date,controller
 role,Person's role,text,,,,controller
+company,Legal entity an account belongs to (synthetic depth),code,,Ledgerline US|Ledgerline UK|Ledgerline Canada,,controller
+risk,How closely an account is watched (synthetic depth),code,,High|Medium|Low,not rated yet,controller
+team,Team that owns an account's reconciliation (synthetic depth),code,,Treasury|Order to cash|Procure to pay|General ledger|Revenue,,controller

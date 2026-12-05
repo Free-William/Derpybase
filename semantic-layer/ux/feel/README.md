@@ -89,7 +89,8 @@ recorders and the gallery clips pick one.
 
 To add one, add a row to `themes.csv` (and rows for a new look or pack if it needs them) and run `embed.py`.
 
-**Choosing.** The Feel menu sets the theme for the whole of Studio, and lets you swap the sound pack or untick any
+**Choosing.** The Feel menu sets the theme for the whole of Studio. It opens on the six professional themes; the nine
+fun ones are one line ("Fun themes") until you open it, or until one of them is on. The menu also lets you swap the sound pack or untick any
 interaction on top of it. A tile's ♪ menu gives that tile its own theme, so one dashboard can hold an amber tile and a
 fuzzy one. The tile's choice is a field on its spec (`feelTheme`).
 

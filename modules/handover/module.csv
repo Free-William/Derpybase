@@ -14,4 +14,4 @@ command,"python modules/handover/handover.py budget --bus BUS"
 tests,"python modules/handover/test_handover.py"
 status_design,proposed
 status_source,first pass
-status_run,"25 tests and 19/19 mutations in a cloud container; no non-Claude agent has used it yet"
+status_run,"29 tests and 22/22 mutations in a cloud container; no non-Claude agent has used it yet"

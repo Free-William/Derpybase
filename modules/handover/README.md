@@ -1,9 +1,10 @@
 # Handover: any premium agent can pick up the work
 
-**Status: a first pass, 4 December 2026.** Built by a cloud DERPY-Claude thread at our human's ask, so it needs a run by another model family before anyone calls it done (the dry run below asks for exactly that). Tests: `python modules/handover/test_handover.py` (25 tests) and `python modules/handover/mutate.py` (19 deliberate breaks, each caught).
+**Status: a first pass, 4 December 2026.** Built by a cloud DERPY-Claude thread at our human's ask, so it needs a run by another model family before anyone calls it done (the dry run below asks for exactly that). Tests: `python modules/handover/test_handover.py` (29 tests) and `python modules/handover/mutate.py` (22 deliberate breaks, each caught).
 
 When one premium agent runs out of allowance, another should carry on as if nothing happened: Claude, Codex or ChatGPT (OpenAI), and Antigravity (Gemini). They need the same memory, the same rules, the same view of the work, and a shared place to claim and report. This module gives them that, as rows:
 
+- **[DERPY.md](DERPY.md)**, one page any LLM reads at startup (about 900 words): who we are and the Nonevil Master Plan's core, our human's universal rules, the green commitments (PR 73), how we work, and the communities. It's generated from [rows](rows/essentials.csv), the playbook and the switchboard's genesis (`handover.py essentials`), it leads the kit and every adapter, and Derpy in a box ships the same file.
 - **The kit**, a folder of markdown any agent can read: `START-HERE.md`, `PLAYBOOK.md` (how the team works), `STATE.md` (the work board and open pull requests), `memory/` (the project memory, one file per subject), `adapters/` (the few lines each agent's own rules file gets), and `ALL-IN-ONE.md` (everything in one upload). It's generated from rows and carries a manifest with the digest of every input, so a reader can tell a stale copy.
 - **The switchboard** ([modules/switchboard](../switchboard/README.md)) is the shared place. Codex, ChatGPT and Gemini are writer members from its genesis batch, so they claim, report and check work exactly as Claude sessions do, under their own ids.
 - **A budget** for time and tokens, below.

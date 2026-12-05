@@ -242,6 +242,35 @@ class Kit(unittest.TestCase):
         self.assertIn("memory/switchboard.md", files)
         self.assertEqual(json.loads(files["manifest.json"])["bus_digest"], "")
 
+    def test_essentials_is_short_and_carries_every_part(self):
+        text = ho.essentials()
+        self.assertLess(len(text.split()), 1500)          # cheap to keep in any model's context
+        for need in ("Universal Data Curation System", "Nonevil Master Plan", "You might be wrong", "Nobody is trapped",
+                     "Explore forks", "barrier", "never the bottleneck", "gamer check", "compute row", "Local first",
+                     "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
+            self.assertIn(need.lower(), text.lower(), need)
+        for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis
+            self.assertIn("**%s**" % home.capitalize(), text)
+        self.assertNotIn("On the switchboard: post the fork", text)   # the how-to detail stays in the playbook
+
+    def test_essentials_green_ids_match_the_green_module_when_present(self):
+        ids = [r["id"] for r in ho.read_csv(os.path.join(ho.ROWS, "essentials.csv")) if r["section"] == "Green commitments"]
+        self.assertEqual(ids, ["G1", "G2", "G3", "G4", "G5", "G6"])
+        green = os.path.join(ho.ROOT, "modules", "green", "rows", "commitments.csv")
+        if os.path.exists(green):
+            self.assertEqual(ids, [r["id"] for r in ho.read_csv(green)])
+
+    def test_committed_derpy_md_is_current(self):
+        # Derpy in a box and the repository's AGENTS.md ship this copy; rebuild it with `handover.py essentials --out`
+        self.assertEqual(ho.read_bytes(os.path.join(ho.HERE, "DERPY.md")).decode("utf-8"), ho.essentials())
+
+    def test_kit_and_adapters_lead_with_derpy_md(self):
+        files = ho.build(self.memcsv, self.d, self.out)
+        self.assertEqual(files["DERPY.md"], ho.essentials())
+        self.assertTrue(files["ALL-IN-ONE.md"].split("<!-- file: ")[1].startswith("DERPY.md"))
+        self.assertIn("DERPY.md", files["adapters/codex.md"])
+        self.assertIn("DERPY.md", files["START-HERE.md"])
+
     def test_inbox(self):
         v = ho.bus_view(sb.fold(self.bus.entries()))
         text = ho.inbox(v, "chatgpt")
@@ -259,13 +288,13 @@ class Kit(unittest.TestCase):
         self.assertEqual([h for h in f.data["holds"]], [])
 
     def test_public_rows_hold_no_private_details(self):
-        for name in ("playbook.csv", "agents.csv"):
+        for name in ("playbook.csv", "agents.csv", "essentials.csv"):
             text = ho.read_bytes(os.path.join(ho.ROWS, name)).decode("utf-8")
             for bad in ("@gmail", "learsfool", "Fable credits"):
                 self.assertNotIn(bad, text)
 
     def test_rows_are_well_formed(self):
-        for name, n in (("playbook.csv", 5), ("agents.csv", 12)):
+        for name, n in (("playbook.csv", 5), ("agents.csv", 12), ("essentials.csv", 3)):
             with open(os.path.join(ho.ROWS, name), newline="", encoding="utf-8") as f:
                 for row in csv.reader(f):
                     self.assertEqual(len(row), n, row[:2])

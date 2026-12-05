@@ -29,6 +29,9 @@ M = [
     (H, '        row["body"] = body.strip()', '        pass'),
     (H, '            elif k == "type":', '            elif k == "kind":'),
     (H, '               "bus": v["digest"]}', '               "bus": ""}'),
+    (H, '    files["DERPY.md"] = essentials(playbook)', '    pass'),
+    (H, '            for p in playbook if p["id"].startswith("U")] + [""]', '            for p in playbook if p["id"].startswith("P0")] + [""]'),
+    (H, '    for home, _colour, _plot in sb.HOMES:', '    for home, _colour, _plot in sb.HOMES[:3]:'),
 ]
 
 

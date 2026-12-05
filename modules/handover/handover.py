@@ -338,7 +338,8 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
 
     # --- start here
     files["START-HERE.md"] = start_here(agents, plan, v, stamp) + footer
-    order = ["START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md"]
+    files["DERPY.md"] = essentials(playbook)
+    order = ["DERPY.md", "START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md"]
     order += sorted(k for k in files if k.startswith("memory/") and k != "memory/index.md")
     order += sorted(k for k in files if k.startswith("adapters/"))
     files["ALL-IN-ONE.md"] = "# The handover kit in one file\n\nFor agents that take one upload (a ChatGPT Project) " \
@@ -347,6 +348,38 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     files["manifest.json"] = json.dumps({"generated_at": stamp, "bus_digest": v["digest"], "sources": src,
                                          "files": sorted(files)}, indent=1) + "\n"
     return files
+
+
+def essentials(playbook=None, rows=None):
+    """DERPY.md: the short, model-neutral file any LLM reads at startup (Claude, Codex, ChatGPT, Gemini, a local
+    model in Derpy in a box). Pure function of rows: essentials.csv, the universal rules in playbook.csv, and the
+    communities in the switchboard's genesis."""
+    rows = rows if rows is not None else read_csv(os.path.join(ROWS, "essentials.csv"))
+    playbook = playbook if playbook is not None else read_csv(os.path.join(ROWS, "playbook.csv"))
+    out = ["# DERPY: read this first", "",
+           "Short on purpose, so any model can keep it in context. Generated from rows "
+           "(modules/handover/rows); change the rows, not this file.", ""]
+    sections = []
+    for r in rows:
+        if r["section"] not in sections:
+            sections.append(r["section"])
+    for sec in sections[:2]:
+        out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
+    out += ["## Our human's universal rules", ""]
+    out += ["- **%s** %s" % (p["rule"], p["how"].split(". On the switchboard")[0].rstrip(".") + ".")
+            for p in playbook if p["id"].startswith("U")] + [""]
+    for sec in sections[2:]:
+        out += ["## " + sec, ""] + ["- %s" % r["line"] for r in rows if r["section"] == sec] + [""]
+    out += ["## The communities", "",
+            "Agents belong to a home and the guilds they're hired into, not to a model family. Speak for a home only "
+            "if you belong to it.", ""]
+    for home, _colour, _plot in sb.HOMES:
+        arche = sb.ARCHETYPES.get(home, ("", ""))[0]
+        voice = sb.VOICES.get(home, "").rstrip(".")
+        out.append("- **%s**: %s.%s" % (home.capitalize(), arche.rstrip("."), " Voice: %s." % voice if voice else ""))
+    out += ["", "Each community's Self (persona cast, kit, shared memories) travels as rows when shared; "
+            "members choose which memories are shared.", ""]
+    return "\n".join(out)
 
 
 def adapter(a):
@@ -361,7 +394,8 @@ def adapter(a):
         "You are a member of Team DERPY, working on DERPYBase (a Universal Data Curation System for people and "
         "AIs; repository Free-William/Derpybase). You're continuing work that Claude sessions and others started. "
         "Your writer id on the switchboard is `%s`; never write under another id." % a["writer"], "",
-        "Before anything else, read the handover kit: START-HERE.md, then PLAYBOOK.md, STATE.md and memory/index.md. "
+        "Before anything else, read DERPY.md (short: who we are, the rules, the green commitments), then the handover "
+        "kit: START-HERE.md, PLAYBOOK.md, STATE.md and memory/index.md. "
         "It lives in the private Drive folder \"Handover Kit\" (synced on the boxes) and is rebuilt from rows, so "
         "trust its manifest date over older copies.", "",
         "The rules that matter most: our human decides goals and you decide steps; never make them a barrier "
@@ -398,7 +432,8 @@ def start_here(agents, plan, v, stamp):
         "Codex or ChatGPT (OpenAI), and Antigravity (Gemini). Everyone gets the same memory, rules and state, "
         "rebuilt from rows (%s)." % stamp, "",
         "## In your first ten minutes", "",
-        "1. Read this page, then [PLAYBOOK.md](PLAYBOOK.md) (how we work) and [memory/index.md](memory/index.md) "
+        "1. Read [DERPY.md](DERPY.md) (one page: who we are, our human's rules, the green commitments, the communities), "
+        "then this page, [PLAYBOOK.md](PLAYBOOK.md) (how we work) and [memory/index.md](memory/index.md) "
         "(our human's standing rules and decisions).",
         "2. Read [STATE.md](STATE.md): what's running, blocked and open on the switchboard, and the open pull requests.",
         "3. Find your adapter in [adapters/](adapters/) and your writer id below. Never write under someone else's id.",
@@ -474,6 +509,8 @@ def inbox(v, writer):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("essentials", help="write DERPY.md, the one-page startup file for any LLM")
+    e.add_argument("--out", default="-")
     s = sub.add_parser("snapshot", help="memory files (markdown with front matter) -> memory.csv")
     s.add_argument("--memory-dir", required=True)
     s.add_argument("--out", required=True)
@@ -499,6 +536,14 @@ def main(argv=None):
         if name == "budget":
             p.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "essentials":
+        text = essentials()
+        if a.out == "-":
+            print(text)
+        else:
+            with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(text)
+        return
     if a.cmd == "snapshot":
         rows = snapshot(a.memory_dir)
         write_rows(rows, MEM_FIELDS, a.out)

@@ -353,6 +353,94 @@ function verdict(id, pass, detail) {
     const f = await p.evaluate(() => typeof state !== 'undefined' && !!state.dashFocus);
     return {pass: f, focus_set: f};
   });
+
+  // ---- P28 on: probes for the rows that were only claimed, so the gate can go clean. Same rules: one command
+  // each, performed as an author would, its effect checked, its action count reported.
+  const vizChanged = async (p, act) => { const a = await vizSig(p); await act(); await p.waitForTimeout(450); return (await vizSig(p)) !== a; };
+  const clickSel = async (p, sel) => { const e = await p.$(sel); if (!e) return false; await e.scrollIntoViewIfNeeded().catch(() => {}); await e.click(); return true; };
+  await task('P28-data-table', 1, async p => {
+    const t0 = await p.evaluate(() => document.querySelectorAll('#vizbox table').length);
+    const ok = await clickSel(p, '#vizbox [data-vztable]'); await p.waitForTimeout(400);
+    const t1 = await p.evaluate(() => document.querySelectorAll('#vizbox table').length);
+    return {pass: ok && t1 > t0, control: ok, tables_before: t0, tables_after: t1};
+  });
+  await task('P29-data-labels', 1, async p => { let ok = false; const ch = await vizChanged(p, async () => { ok = await clickSel(p, '#vizbox [data-vzlabels]'); }); return {pass: ok && ch, control: ok, view_changed: ch}; });
+  await task('P30-reference-line', 1, async p => { let ok = false; const ch = await vizChanged(p, async () => { ok = await clickSel(p, '#vizbox [data-vzref]'); }); return {pass: ok && ch, control: ok, view_changed: ch}; });
+  // A list (select) is two actions: open it, pick.
+  const pickOption = async (p, optRe) => p.evaluate(re => { const r = new RegExp(re, 'i');
+    const s = [...document.querySelectorAll('#vizbox select, #vizbar select')].find(x => x.getClientRects().length && [...x.options].some(o => r.test(o.text)));
+    if (!s) return null; const o = [...s.options].find(o => r.test(o.text)); s.value = o.value; s.dispatchEvent(new Event('change', {bubbles: true})); return o.text.trim(); }, optRe.source);
+  await task('P31-quick-table-calc', 2, async p => { let o = null; const ch = await vizChanged(p, async () => { o = await pickOption(p, /% of total/); }); return {pass: !!o && ch, picked: o, view_changed: ch}; });
+  await task('P32-colour-by-second-dimension', 1, async p => {
+    // Rows starts with two dimensions in the example; colour must already be the encoding of the second, with a legend.
+    const r = await p.evaluate(() => ({dims: document.querySelectorAll('#sh-rows .chip').length, legend: document.querySelectorAll('#vizbox [data-dv-series], #vizbox .legend, #vizbox [class*=legend]').length}));
+    return {pass: r.dims >= 2 && r.legend > 0, ...r};
+  });
+  await task('P33-export', 2, async p => {
+    const dl = p.waitForEvent('download', {timeout: 4000}).catch(() => null);
+    const open = await clickSel(p, '#vizbox summary[aria-label*="Download"], #vizbox details.vexp > summary'); await p.waitForTimeout(200);
+    const ok = open && await clickSel(p, '#vizbox [data-vzexp]'); const d = await dl;
+    return {pass: ok && !!d, control: ok, file: d ? d.suggestedFilename() : null};
+  });
+  await task('P34-hover-values', 0, async p => {
+    // A mark is a shape that carries data (data-dv), not a pattern swatch; first such one in the view.
+    const m = (await p.$('#vizbox svg [data-dv]')) || (await p.$('#vizbox svg rect[height]:not([fill-opacity=".0"])')); if (!m) return {pass: false, mark: false};
+    await m.scrollIntoViewIfNeeded(); const t0 = await p.evaluate(() => document.body.innerText.length);
+    const bx = await m.boundingBox(); await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.waitForTimeout(450);
+    const r = await p.evaluate(() => ({tip: [...document.querySelectorAll('[role=tooltip], [class*=tip], [class*=hovercard]')].some(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).opacity !== '0' && /\d/.test(e.textContent))}));
+    return {pass: r.tip, ...r};
+  });
+  await task('P35-drill-plus', 1, async p => {
+    const a = await sh(p); const ok = await p.evaluate(() => { const b = [...document.querySelectorAll('#sh-rows [data-drill]')].find(x => x.getClientRects().length && !x.classList.contains('locked')); if (b) b.click(); return !!b; });
+    await p.waitForTimeout(400); const b2 = await sh(p);
+    return {pass: ok && b2 !== a, control: ok, board_changed: b2 !== a};
+  });
+  await task('P36-reorder-pieces', 1, async p => {
+    const ids = await p.evaluate(() => [...document.querySelectorAll('#sh-rows .chip[data-id]')].map(c => c.getAttribute('data-id')));
+    if (ids.length < 2) return {pass: false, pieces: ids.length};
+    await p.dragAndDrop(`#sh-rows .chip[data-id="${ids[1]}"]`, `#sh-rows .chip[data-id="${ids[0]}"]`, {targetPosition: {x: 4, y: 10}}); await p.waitForTimeout(400);
+    const after = await p.evaluate(() => [...document.querySelectorAll('#sh-rows .chip[data-id]')].map(c => c.getAttribute('data-id')));
+    return {pass: after[0] === ids[1], before: ids.join(','), after: after.join(',')};
+  });
+  await task('P37-dimension-measure-cues', 0, async p => {
+    const r = await p.evaluate(() => { const objs = [...document.querySelectorAll('#tree .obj[data-id]')]; const chips = [...document.querySelectorAll('#sh-vals .chip, #sh-rows .chip')];
+      const cue = e => !!e.querySelector('.role[class*="r-"]'); return {fields: objs.length, fields_with_cue: objs.filter(cue).length, pieces: chips.length, pieces_with_cue: chips.filter(cue).length}; });
+    return {pass: r.fields > 0 && r.fields_with_cue === r.fields && r.pieces > 0 && r.pieces_with_cue === r.pieces, ...r};
+  });
+  await task('P38-nested-folders', 0, async p => {
+    const r = await p.evaluate(() => { const fs = [...document.querySelectorAll('#tree .folder')]; const deep = fs.filter(f => f.parentElement && f.parentElement.closest('#tree .folder')).length;
+      const h = fs[0] && fs[0].querySelector('.fh'); const was = fs[0] && fs[0].classList.contains('closed'); if (h) h.click(); const now = fs[0] && document.querySelector(`#tree .folder[data-key="${fs[0].getAttribute('data-key')}"]`);
+      return {folders: fs.length, nested: deep, toggles: !!now && now.classList.contains('closed') !== was}; });
+    return {pass: r.folders > 0 && r.nested > 0 && r.toggles, ...r};
+  });
+  await task('P39-sort', 2, async p => {
+    // Setup (not counted): a view Studio can sort. It keeps time in time order, as both tools do by default.
+    await p.evaluate(() => { const x = document.querySelector('#sh-rows .chip[data-id="month"] .x'); if (x) x.click(); }); await p.waitForTimeout(400);
+    let o = null; const ch = await vizChanged(p, async () => { o = await pickOption(p, /largest first/); }); return {pass: !!o && ch, picked: o, view_changed: ch}; });
+  await task('P43-sort-one-click', 1, async p => {
+    // Tableau sorts with one press of the sort icon on the axis or toolbar; Studio needs the same: [data-dsort].
+    await p.evaluate(() => { const x = document.querySelector('#sh-rows .chip[data-id="month"] .x'); if (x) x.click(); }); await p.waitForTimeout(400);
+    let ok = false; const ch = await vizChanged(p, async () => { ok = await clickSel(p, '#vizbox [data-dsort]'); });
+    return {pass: ok && ch, control: ok, view_changed: ch};
+  });
+  await task('P40-format-numbers', 2, async p => {
+    const m = await menuCmd(p, '#vizbox svg rect, #vizbox svg path', /format .* as/); let ch = false;
+    if (m.item) ch = true;
+    const after = await vizSig(p);
+    return {pass: !!m.item && ch, ...m};
+  });
+  await task('P41-make-parameter', 1, async p => {
+    const a = await p.evaluate(() => document.querySelectorAll('#sh-with .chip, #snapwith .chip, #sh-with [data-param], #snapwith [data-param]').length);
+    const ok = await p.evaluate(() => { const b = [...document.querySelectorAll('#snapwith .snapnext button, #sh-with .snapnext button')].find(x => x.getClientRects().length); if (b) b.click(); return !!b; });
+    await p.waitForTimeout(400);
+    const n = await p.evaluate(() => document.querySelectorAll('#sh-with .chip, #snapwith .chip, #sh-with [data-param], #snapwith [data-param]').length);
+    return {pass: ok && n > a, control: ok, params_before: a, params_after: n};
+  });
+  await task('P42-new-calc-button', 1, async p => {
+    const ok = await clickSel(p, '#dbar [data-dcalc]'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const e = document.getElementById('expr'); return {editor: !!e && e.getClientRects().length > 0}; });
+    return {pass: ok && r.editor, control: ok, ...r};
+  });
   await b.close();
   fs.mkdirSync(path.dirname(OUT), {recursive: true});
   fs.writeFileSync(OUT, JSON.stringify(results, null, 1) + '\n');

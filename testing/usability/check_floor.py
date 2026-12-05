@@ -59,6 +59,13 @@ def classify(row, probes):
         if not p["pass"]:
             worst = next((d for d in p["detail"]), {})
             return "FAILED", f"probe {one} failed, e.g. {json.dumps(worst)}"
+    measured = [d.get("actions") for one in ids for d in probes[one]["detail"] if isinstance(d.get("actions"), int)]
+    if measured and isinstance(s, int) and min(measured) > s:
+        return "DEEPER", f"the row claims {s} actions, but its probes took at least {min(measured)}"
+    if measured and min(measured) > floor:
+        return "DEEPER", f"probes took {min(measured)} actions, competitor {floor}"
+    if s == "unmeasured" and measured:
+        s = min(measured)
     if s == "unmeasured":
         return "OPEN", "Studio's depth not measured yet"
     if s is None:
@@ -107,6 +114,8 @@ def self_test():
     expect({**base, "probe": "P", "feature": "known-bad: probe never ran"}, {}, "OPEN")
     expect({**base, "probe": "P", "_mapped": ["Q"], "feature": "known-bad: own probe passes, mapped task probe fails"}, {"P": {"pass": True, "detail": [{}]}, "Q": {"pass": False, "detail": [{}]}}, "FAILED")
     expect({**base, "_mapped": ["Q"], "feature": "a mapped task probe alone can make a row MEET"}, {"Q": {"pass": True, "detail": [{}]}}, "MEETS")
+    expect({**base, "_mapped": ["Q"], "feature": "known-bad: row claims 1 action, probe needed 2"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}}, "DEEPER")
+    expect({**base, "studio_depth": "2", "powerbi_depth": "2", "tableau_depth": "2", "_mapped": ["Q", "R"], "feature": "the shallowest passing path counts"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}, "R": {"pass": True, "detail": [{"actions": 1}]}}, "MEETS")
     expect({**base, "powerbi_depth": "0", "studio_depth": "1", "feature": "known-bad: floor is the SHALLOWEST tool"}, {}, "DEEPER")
     expect({**base, "tableau_depth": "-", "powerbi_depth": "-", "studio_depth": "missing", "feature": "nobody has it: no floor"}, {}, "MEETS")
     print("self-test", "passed" if ok else "FAILED")

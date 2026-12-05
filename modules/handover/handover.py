@@ -123,8 +123,28 @@ def bus_view(f):
         m = re.fullmatch(r"mem:([a-z0-9-]+)/allowance", e["id"])
         if m:
             allow[m.group(1)] = parse_allowance(e.get("body", ""))
+    waits = {e["id"]: waiting_on(f, e) for e in work if e.get("status") == "claimed"}
     return {"ents": ents, "work": work, "members": members, "messages": msgs, "memories": mems,
-            "allowances": allow, "digest": f.digest, "now": f.now}
+            "allowances": allow, "digest": f.digest, "now": f.now, "waits": {k: w for k, w in waits.items() if w}}
+
+
+def waiting_on(f, ent):
+    """Which writers a claim still waits on, with when each last wrote: the same rule as switchboard.claim_state,
+    turned round so a waiting worker knows whom to ask. Empty once the claim has settled (a test checks the two
+    agree)."""
+    at, owner = ent.get("_since", {}).get("owner"), ent.get("owner") or ""
+    done = [r for r in f.ledger if r.get("state") == "admitted"]
+    claimant = owner.split(":", 1)[-1]
+    place = max([r["seen"] for r in done if r["admitted_at"] == at] or [0])
+    stale = float(f.app.get("stale_minutes", 45)) * 60
+    claimed = sb.parse_time(at)
+    out = []
+    for w in sorted({r["writer"] for r in done} - {claimant, f.app.get("root_writer", "will")}):
+        rs = [r for r in done if r["writer"] == w]
+        last = max(sb.parse_time(r["written_at"]) for r in rs)
+        if any(sb.parse_time(r["written_at"]) >= claimed - stale for r in rs) and max(r["seen"] for r in rs) <= place:
+            out.append((w, sb.utc(last)))
+    return out
 
 
 # ---------------------------------------------------------------- allowances and the budget
@@ -161,9 +181,11 @@ def advise(a, now):
     ku, kr = pct(a.get("week_used")), when(a.get("week_resets"))
     rep = when(a.get("reported_at"))
     hours = float(a.get("window_hours") or 5)
-    if rep is None or wu is None:
+    if rep is None or (wu is None and ku is None):
         return "UNKNOWN", "no usage reported yet: run `handover.py allowance` after checking %s" % (
             a.get("check_with") or "your usage")
+    if wu is None:
+        return advise_weekly_only(ku, kr, rep, now)
     if wr is not None and now >= wr:
         return "STALE", "the window reported at %s has reset since; report again" % a["reported_at"]
     if now - rep > hours * 3600:
@@ -185,11 +207,31 @@ def advise(a, now):
     return "STEADY", "window %.0f%% used" % wu
 
 
+def advise_weekly_only(ku, kr, rep, now):
+    """Some meters show only the weekly window. Budget from it alone: no verdict rests on a short window we never saw."""
+    if kr is not None and now >= kr:
+        return "STALE", "the week reported has reset since; report again"
+    if now - rep > 5 * 3600:
+        return "STALE", "last report is older than five hours"
+    if ku >= HANDOFF_WEEK:
+        return "HANDOFF", "week %.0f%% used: finish or release with a note, and let the agent with most headroom continue" % ku
+    if kr is not None:
+        elapsed = 100 * (1 - max(0.0, kr - now) / (7 * 86400))
+        over = ku - elapsed
+        if over < -PACE_SLACK:
+            return "SPEND", "week %.0f%% used against %.0f%% of the week gone (short window unavailable): under pace" % (
+                ku, elapsed)
+        if over > PACE_SLACK:
+            return "SLOW", "week %.0f%% used against %.0f%% of the week gone (short window unavailable): go local first" % (
+                ku, elapsed)
+    return "STEADY", "week %.0f%% used; short window unavailable" % ku
+
+
 def headroom(a, now):
     """A rough score of how much an agent could take on now (higher is more)."""
     wu, ku = pct(a.get("window_used")), pct(a.get("week_used"))
     if wu is None:
-        return -1
+        return -1 if ku is None else (100 - ku) / 2  # weekly only: counted at half, since the short window is unseen
     return (100 - wu) * (1 if ku is None else (100 - ku) / 100)
 
 
@@ -306,7 +348,8 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
             lines += ["## %s (%d)" % (st.capitalize(), len(es)), "", md_table(
                 [{"id": e["id"], "title": e.get("title", ""), "box": e.get("needs_box", ""),
                   "owner": e.get("owner", "").replace("member:", ""), "needs": e.get("needs", ""),
-                  "result": e.get("result", "") or e.get("blocked_on", "")} for e in es],
+                  "result": e.get("result", "") or e.get("blocked_on", "") or wait_note(v, e["id"]).strip(" []")}
+                 for e in es],
                 ["id", "title", "box", "owner", "needs", "result"]), ""]
     menu = sorted((e for e in v["work"] if e.get("mode") == "play"), key=lambda e: e["id"])
     if menu:
@@ -410,7 +453,10 @@ def adapter(a):
                  "%s claim WORK_ID                     # then start, done --text '<link>' --receipt <sha256>" % sw,
                  "%s allowance --bus \"$BUS\" --as %s --window-used 40 --window-resets <ISO time> --week-used 55 --week-resets <ISO time>" % (hv, a["writer"]),
                  "```", "",
-                 "Check your usage with: %s. Report it when you start and whenever it crosses a quarter." % a["check_usage"], ""]
+                 "Check your usage with: %s. Report it when you start and whenever it crosses a quarter. Name each window "
+                 "by its length and report only the windows your meter shows: if it shows only the week, leave out "
+                 "`--window-used` and `--window-resets` (they're recorded as unavailable) and the budget works from "
+                 "the week alone." % a["check_usage"], ""]
     else:
         body += ["You have no shell here, so you work through files: read the kit (uploaded to this Project or "
                  "through the Drive connector), do the thinking and writing, and hand anything that must run or be "
@@ -442,7 +488,22 @@ def start_here(agents, plan, v, stamp):
         "5. Claim one item as yourself, do it, and finish with a link and a receipt. Team work goes out as a draft "
         "PR plus a Habitat post.", "",
         "## Who's who", "", md_table(rows, ["agent", "writer", "how"]), "",
-        "## Open now", "", (", ".join("`%s`" % c for c in claimable) or "nothing open"), "",
+        "## Open now", "", open_now(v, claimable), "",
+        "## While your claim settles", "",
+        "A claim settles once every box that wrote to the bus in the 45 minutes before it has written a later file "
+        "(modules/switchboard/README.md). Until then it shows as claimed but isn't yours yet. Usually a box's next "
+        "tick settles it within 5 minutes; a cloud session has no tick, so it settles when that session next writes.",
+        "",
+        "- Prepare the change locally (branch, edits, tests), but don't push, publish, post or mark it done.",
+        "- `inbox` names the writer you're waiting on and when it last wrote. Ask it to beat: "
+        "`switchboard.py say \"claim <id> waits on your next file\" --to member:<writer>`. "
+        "If nothing comes within an hour, post on the Habitat and take other work.",
+        "- If the claim is held as \"already claimed by\" someone earlier, drop your local change or offer it to them.",
+        "- Anything with outside effects (a merge, a post, a message to a person) happens once, by the settled owner.", "",
+        "## Reading this on Drive", "",
+        "Links between files may not open in Drive. Everything is also in ALL-IN-ONE.md, in this order: DERPY.md, "
+        "START-HERE.md, PLAYBOOK.md, STATE.md (the work board, pull requests, time and tokens), AGENTS-TABLE.md, "
+        "memory/, adapters/ (one section per agent).", "",
         "## Where things live", "",
         "- Code and public docs: the repository Free-William/Derpybase (public). Start with AGENTS.md.",
         "- Work, claims, messages, memories, time: the switchboard bus, Drive folder \"Switchboard Bus\" "
@@ -454,9 +515,16 @@ def start_here(agents, plan, v, stamp):
     return "\n".join(lines)
 
 
+def open_now(v, claimable):
+    if v.get("unread"):
+        return ("Work status unavailable: this copy was built without the switchboard bus. Read the bus yourself "
+                "(`handover.py inbox --bus <Switchboard Bus folder> --as <writer>`) or use the copy BEAST rebuilds.")
+    return ", ".join("`%s`" % c for c in claimable) or "nothing open"
+
+
 def empty_view(now=None):
     return {"ents": {}, "work": [], "members": {}, "messages": [], "memories": [], "allowances": {}, "digest": "",
-            "now": now if now is not None else time.time()}
+            "now": now if now is not None else time.time(), "unread": True}
 
 
 def build(memory_csv, bus, out, listing=None, prs_json=None, generated_at=None):
@@ -487,6 +555,14 @@ def build(memory_csv, bus, out, listing=None, prs_json=None, generated_at=None):
     return files
 
 
+def wait_note(v, wid):
+    w = v.get("waits", {}).get(wid)
+    if not w:
+        return ""
+    return " [settling: waits on %s. Prepare locally, don't publish]" % ", ".join(
+        "%s (last wrote %s)" % (who, at) for who, at in w)
+
+
 def inbox(v, writer):
     me = "member:" + writer
     m = v["members"].get(me, {})
@@ -496,7 +572,8 @@ def inbox(v, writer):
     to_check = sorted((e for e in v["work"] if e.get("status") == "done" and e.get("owner") != me), key=lambda e: e["id"])
     msgs = [e for e in v["messages"] if e.get("to") == me or e.get("community") in (m.get("home"), "community:green")]
     out = ["Inbox for %s (%s), bus digest %s" % (writer, m.get("name", "not a member yet"), v["digest"][:12])]
-    out += ["", "Yours:"] + ["  %s [%s] %s" % (e["id"], e.get("status"), e.get("title", "")) for e in mine] or ["  none"]
+    out += ["", "Yours:"] + ["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
+                             for e in mine] or ["  none"]
     out += ["", "You may claim:"] + ["  %s %s" % (e["id"], e.get("title", "")) for e in work]
     out += ["", "Play menu:"] + ["  %s %s" % (e["id"], e.get("title", "")) for e in menu]
     out += ["", "Waiting for a checker who isn't the owner:"] + ["  %s %s (owner %s)" % (
@@ -528,7 +605,8 @@ def main(argv=None):
             p.add_argument("--state")
             p.add_argument("--plan", default="")
             p.add_argument("--window-hours", default="5")
-            p.add_argument("--window-used", required=True, help="percent of the current window used")
+            p.add_argument("--window-used", default="unavailable",
+                           help="percent of the short window used; leave out if your meter shows only the week")
             p.add_argument("--window-resets", default="", help="ISO time the window resets")
             p.add_argument("--week-used", default="")
             p.add_argument("--week-resets", default="")

@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-05T22:36Z from commit `b65fb74e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T23:52Z from commit `220cc30e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 9212a90b6c3bd6ffdbf32319a022ac8496d1e4144bca0a602deaaaca13d18edb  AGENTS.md
-353b6c58997fef61b15b260a1f600bc406315bbb2cd586d47d883c4c74ae15c1  README.md
+e0e82a9e083980dd45b5e6742ddfddbd5b1fc4885f7caf74ab6275af81d52942  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 75d98ffe1a46053ed74ea1772931bc1dd064cb201788bb9d3388554f4098c2bc  STATUS.md
@@ -191,7 +191,11 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#flows-hybrids-nodes-drawn-as-charts"><img src="docs/gallery/thumbs/flow-hybrids.gif" width="88" height="55" alt="Flows hybrids: nodes drawn as charts" title="Flows hybrids: nodes drawn as charts"></a>
 <a href="docs/gallery/studio.md#a-hybrid-chart-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build.gif" width="88" height="55" alt="A hybrid chart, built piece by piece" title="A hybrid chart, built piece by piece"></a>
 <a href="docs/gallery/studio.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="88" height="55" alt="Handoff loom, built piece by piece" title="Handoff loom, built piece by piece"></a>
-<a href="docs/gallery/studio.md#ten-network-and-chart-hybrids"><img src="docs/gallery/thumbs/hybrids-tour.gif" width="88" height="55" alt="Ten network and chart hybrids" title="Ten network and chart hybrids"></a>
+<a href="docs/gallery/studio.md#the-web-needs-time-step-by-step"><img src="docs/gallery/thumbs/beast-window-web.gif" width="88" height="55" alt="The web needs time, step by step" title="The web needs time, step by step"></a>
+<a href="docs/gallery/studio.md#take-the-hubs-out-step-by-step"><img src="docs/gallery/thumbs/bramble-hub-fragility.gif" width="88" height="55" alt="Take the hubs out, step by step" title="Take the hubs out, step by step"></a>
+<a href="docs/gallery/studio.md#a-scatter-that-keeps-its-links-step-by-step"><img src="docs/gallery/thumbs/opus-scatter-net.gif" width="88" height="55" alt="A scatter that keeps its links, step by step" title="A scatter that keeps its links, step by step"></a>
+<a href="docs/gallery/studio.md#seen-next-after-the-er-step-by-step"><img src="docs/gallery/thumbs/ember-er-handoff.gif" width="88" height="55" alt="Seen next after the ER, step by step" title="Seen next after the ER, step by step"></a>
+<a href="docs/gallery/studio.md#payer-exit-test-step-by-step"><img src="docs/gallery/thumbs/bramble-payer-exit.gif" width="88" height="55" alt="Payer exit test, step by step" title="Payer exit test, step by step"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
 <a href="docs/gallery/studio.md#layered-energy-flow-of-the-us-one-layer-per-year"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered energy flow of the US, one layer per year" title="Layered energy flow of the US, one layer per year"></a>
@@ -223,12 +227,9 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village (in review, PR 56)" title="The switchboard: the village (in review, PR 56)"></a>
 <a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store (in review, PR 56)" title="Two boxes, one store (in review, PR 56)"></a>
 <a href="docs/gallery/team-and-ai.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="88" height="55" alt="AI process and memory" title="AI process and memory"></a>
-<a href="docs/gallery/team-and-ai.md#how-hard-work-gets-checked"><img src="docs/gallery/thumbs/overlapping-checkers.gif" width="88" height="55" alt="How hard work gets checked" title="How hard work gets checked"></a>
-<a href="docs/gallery/team-and-ai.md#the-story-so-far"><img src="docs/gallery/thumbs/story-so-far.gif" width="88" height="55" alt="The story so far" title="The story so far"></a>
-<a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 55 of 69. <a href="docs/gallery/README.md">Browse the whole gallery: all 69 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 56 of 77. <a href="docs/gallery/README.md">Browse the whole gallery: all 77 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces

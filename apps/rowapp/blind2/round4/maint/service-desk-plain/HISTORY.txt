@@ -1,0 +1,98 @@
+
+== 4e6bce0 Day 1: the app as built
+
+ .gitignore |   4 ++
+ NOTES.md   |   5 +++
+ index.html | 134 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ test.js    |  40 ++++++++++++++++++
+ 4 files changed, 183 insertions(+)
+
+== 9938471 T1: Pause resolution SLA while On Hold - Awaiting Caller
+
+ index.html   | 55 +++++++++++++++++++++++++++++++++++++++++++++++--------
+ run_tests.sh |  6 ++++++
+ tests/h.js   | 15 +++++++++++++++
+ tests/t1.js  | 30 ++++++++++++++++++++++++++++++
+ 4 files changed, 98 insertions(+), 8 deletions(-)
+
+== a3c2385 T2: CMDB spreadsheet import with rejected rows and conflicts
+
+ index.html  | 101 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ tests/t2.js |  44 ++++++++++++++++++++++++++
+ 2 files changed, 142 insertions(+), 3 deletions(-)
+
+== e6057e2 T3: CAB approval for Normal changes to High-criticality CIs
+
+ index.html  | 58 +++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+ tests/t3.js | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 81 insertions(+), 5 deletions(-)
+
+== 562acd7 T4: Restrict partner users to Partner Desktop tickets
+
+ index.html  | 78 +++++++++++++++++++++++++++++++++++++------------------------
+ tests/t1.js |  2 +-
+ tests/t4.js | 22 +++++++++++++++++
+ 3 files changed, 71 insertions(+), 31 deletions(-)
+
+== 067f798 T5: Category and Subcategory with mapping of old values
+
+ index.html  | 36 +++++++++++++++++++++++++++++-------
+ test.js     |  2 +-
+ tests/t1.js |  2 +-
+ tests/t5.js | 30 ++++++++++++++++++++++++++++++
+ 4 files changed, 61 insertions(+), 9 deletions(-)
+
+== 4874f99 T6: Effective-dated SLA policy, P1 resolution 4h from 1 March
+
+ index.html  | 32 +++++++++++++++++++++++++-------
+ tests/t6.js | 21 +++++++++++++++++++++
+ 2 files changed, 46 insertions(+), 7 deletions(-)
+
+== 5acb979 T7: Line manager approval for Application Access requests
+
+ index.html  | 81 +++++++++++++++++++++++++++++++++++++++++++++++++++++--------
+ tests/t7.js | 29 ++++++++++++++++++++++
+ 2 files changed, 100 insertions(+), 10 deletions(-)
+
+== 45ebb6d T8: Point-in-time incident view and priority downgrade report
+
+ index.html  | 44 ++++++++++++++++++++++++++++++++++++++------
+ tests/t8.js | 26 ++++++++++++++++++++++++++
+ 2 files changed, 64 insertions(+), 6 deletions(-)
+
+== 05d23c2 T9: Approval exceptions register; interim CFO exemption
+
+ index.html  | 39 +++++++++++++++++++++++++++++++--------
+ tests/t9.js | 21 +++++++++++++++++++++
+ 2 files changed, 52 insertions(+), 8 deletions(-)
+
+== 9b10658 T10: Per-country business-hours SLA calendars
+
+ index.html   | 43 +++++++++++++++++++++++++++++++++++--------
+ tests/t10.js | 22 ++++++++++++++++++++++
+ 2 files changed, 57 insertions(+), 8 deletions(-)
+
+== f56f13b T11: Split Close Code into Resolution Method and Root Cause
+
+ index.html   | 39 ++++++++++++++++++++++++++++++++++-----
+ test.js      |  2 +-
+ tests/t11.js | 27 +++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+), 6 deletions(-)
+
+== f8ac0b1 T12: Emergency change path with post-implementation CAB review
+
+ index.html   | 35 ++++++++++++++++++++++++++++++++---
+ tests/t12.js | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 63 insertions(+), 3 deletions(-)
+
+== b7cd57d T13: Feed no longer overwrites hand-entered CI values; conflicts for a person to decide
+
+ NOTES.md                 |   6 +++
+ index.html               |  53 ++++++++++++-------
+ tests/fixtures/day1.html | 134 +++++++++++++++++++++++++++++++++++++++++++++++
+ tests/t0_upgrade.js      |  17 ++++++
+ tests/t1.js              |   4 +-
+ tests/t11.js             |   5 +-
+ tests/t13.js             |  33 ++++++++++++
+ tests/t5.js              |   3 +-
+ 8 files changed, 229 insertions(+), 26 deletions(-)

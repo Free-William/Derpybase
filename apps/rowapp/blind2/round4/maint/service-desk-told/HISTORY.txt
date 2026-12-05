@@ -1,0 +1,87 @@
+
+== 69de2c0 Day 1: the app as built
+
+ .gitignore |   4 ++
+ NOTES.md   |  15 +++++
+ index.html | 204 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ test.js    |  67 ++++++++++++++++++++
+ 4 files changed, 290 insertions(+)
+
+== aa85b8a T1: pause resolution SLA while incident is On Hold - Awaiting Caller
+
+ index.html      | 84 +++++++++++++++++++++++++++++++++++++++++++++++++++------
+ test-tickets.js | 41 ++++++++++++++++++++++++++++
+ 2 files changed, 117 insertions(+), 8 deletions(-)
+
+== c03ea93 T2: load hardware inventory spreadsheet into the CMDB
+
+ index.html      | 84 +++++++++++++++++++++++++++++++++++++++++++++++++--------
+ test-tickets.js | 41 ++++++++++++++++++++++++++++
+ 2 files changed, 114 insertions(+), 11 deletions(-)
+
+== c2d8e3a T3: CAB approval for Normal changes on High-criticality CIs
+
+ index.html      | 59 ++++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ test-tickets.js | 32 +++++++++++++++++++++++++++++++
+ 2 files changed, 88 insertions(+), 3 deletions(-)
+
+== a7186a6 T4: restrict partner contractors to Partner Desktop tickets
+
+ index.html      | 56 ++++++++++++++++++++++++++++++++++++++------------------
+ test-tickets.js | 26 ++++++++++++++++++++++++++
+ 2 files changed, 64 insertions(+), 18 deletions(-)
+
+== 4d1fea8 T5: two-level Category/Subcategory with mapping of old values
+
+ index.html      | 65 ++++++++++++++++++++++++++++++++++++++++++++-------------
+ test-tickets.js | 34 ++++++++++++++++++++++++++++--
+ 2 files changed, 82 insertions(+), 17 deletions(-)
+
+== 4b44895 T6: P1 resolution target 4h for incidents that became P1 on/after 1 Mar 2027
+
+ index.html      | 24 +++++++++++++++++++++---
+ test-tickets.js | 20 ++++++++++++++++++++
+ 2 files changed, 41 insertions(+), 3 deletions(-)
+
+== 04b2b34 T7: line manager approval for Application Access requests
+
+ index.html      | 78 +++++++++++++++++++++++++++++++++++++++++++++++++--------
+ test-tickets.js | 27 ++++++++++++++++++++
+ 2 files changed, 94 insertions(+), 11 deletions(-)
+
+== a33b703 T8: incident as-at view and priority downgrade report
+
+ index.html      | 32 ++++++++++++++++++++++++++++++--
+ test-tickets.js | 33 +++++++++++++++++++++++++++++++++
+ 2 files changed, 63 insertions(+), 2 deletions(-)
+
+== 95fc5e9 T9: time-boxed approval exceptions (interim CFO)
+
+ index.html      | 52 ++++++++++++++++++++++++++++++++++++++++------------
+ test-tickets.js | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+), 12 deletions(-)
+
+== d78816c T10: SLA calendars per caller country (UK, Germany, Singapore)
+
+ index.html      | 16 ++++++++++++----
+ test-tickets.js | 18 ++++++++++++++++++
+ 2 files changed, 30 insertions(+), 4 deletions(-)
+
+== 0d2e835 T11: split Close Code into Resolution Method and Root Cause
+
+ index.html      | 39 +++++++++++++++++++++++++++++++++------
+ test-tickets.js | 34 +++++++++++++++++++++++++++++++---
+ 2 files changed, 64 insertions(+), 9 deletions(-)
+
+== b9ed225 T12: emergency change path with CAB post-implementation review
+
+ index.html      | 55 ++++++++++++++++++++++++++++++++++++++++++++-----------
+ test-tickets.js | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 72 insertions(+), 11 deletions(-)
+
+== e65b46f T13: keep hand corrections when the asset feed disagrees, and ask a person
+
+ NOTES.md        |  6 +++++-
+ index.html      | 15 +++++++++++----
+ test-tickets.js | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 46 insertions(+), 5 deletions(-)

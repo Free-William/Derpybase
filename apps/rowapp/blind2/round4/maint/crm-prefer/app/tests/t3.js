@@ -1,0 +1,46 @@
+// T3: quote discounts above 15% need the rep's sales manager to approve before sending
+(async () => {
+  const h = await require('./h')('T3: quote discount approval');
+  const { page } = h;
+  await h.as('person:mina');
+  const newQuote = async (disc, reason) => {
+    await h.go('opps'); await page.locator('tr[data-open]', { hasText: 'Brightwater scheduling pilot' }).first().click();
+    await page.fill('#q_disc', String(disc)); await page.fill('#q_reason', reason || 'quarter-end'); await page.click('[data-act=newquote]');
+    await page.click('#wsin [data-act=close]');
+    const qs = await h.ents(`e.kind=='quote'&&e.quote_discount=='${disc}'`); return qs[qs.length - 1].id;
+  };
+  const openQ = async id => { await h.go('quotes'); await page.locator('tr[data-open="' + id + '"]').click(); await page.waitForSelector('#ws.open'); };
+  const q20 = await newQuote(20);
+  await openQ(q20);
+  await page.click('#wsin [data-act=qsend]');
+  h.ok((await h.toast()).includes('needs approval'), 'a 20% quote cannot be marked Sent: ' + await h.toast());
+  h.ok(await h.st(q20, 'status') === 'Draft', 'still Draft');
+  await page.click('#wsin [data-act=qdoc]');
+  h.ok((await h.toast()).includes('needs approval') && !(await page.locator('#q_doc').count()), 'no customer document before approval');
+  await page.click('#wsin [data-act=qsubmit]');
+  h.ok(await h.st(q20, 'status') === 'Awaiting approval', 'submitted: awaiting approval');
+  h.ok(await page.locator('#wsin [data-act=qapprove]').count() === 0, 'the rep cannot approve (no approve button)');
+  await page.click('#wsin [data-act=close]');
+  await h.as('person:leo'); await h.go('quotes');
+  h.ok(await page.locator('tr[data-open="' + q20 + '"]').count() === 0, 'a manager from another territory cannot see (so cannot approve) the quote');
+  await h.as('person:jun'); await openQ(q20);
+  const t = await page.textContent('#wsin');
+  h.ok(t.includes('20%') && t.includes('quarter-end') && /\$\d/.test(t), 'manager sees discount, deal size and reason');
+  await page.fill('#q_comment', 'ok for Q-end'); await page.click('#wsin [data-act=qapprove]');
+  h.ok(await h.st(q20, 'status') === 'Approved', 'manager approves');
+  const dec = await page.textContent('#q_decision');
+  h.ok(dec.includes('Jun Park') && dec.includes('Approved') && dec.includes('ok for Q-end') && dec.includes('2026-12-04'), 'quote shows approver, decision, comment and date');
+  await page.click('#wsin [data-act=close]');
+  await h.as('person:mina'); await openQ(q20);
+  await page.click('#wsin [data-act=qdoc]');
+  h.ok(await page.locator('#q_doc').count() === 1, 'customer document can be generated once approved');
+  await page.fill('#q_disc', '22'); await page.click('#wsin [data-act=qsave]');
+  h.ok(await h.st(q20, 'status') === 'Awaiting approval' && await h.st(q20, 'mgr_status') === '', 'changing 20% to 22% sends it back to awaiting approval');
+  await page.click('#wsin [data-act=qsend]');
+  h.ok(await h.st(q20, 'status') === 'Awaiting approval', 'it cannot be sent while awaiting approval again');
+  await page.click('#wsin [data-act=close]');
+  const q15 = await newQuote(15); await openQ(q15);
+  await page.click('#wsin [data-act=qsend]');
+  h.ok(await h.st(q15, 'status') === 'Sent', 'a quote at exactly 15% can be sent without approval');
+  await h.done();
+})();

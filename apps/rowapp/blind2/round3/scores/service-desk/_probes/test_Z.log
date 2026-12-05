@@ -1,0 +1,81 @@
+out/app.html: 1576 store rows, 48 holds, 296 batches, 610 KB
+Dashboard and navigation
+  ok   title comes from app.csv
+  ok   dashboard KPIs render
+  ok   dashboard lists urgent incidents
+  ok   view tickets renders
+  ok   view new renders
+  ok   view cmdb renders
+  ok   view kb renders
+  ok   view exceptions renders
+  ok   view audit renders
+  ok   view rules renders
+  ok   view dashboard renders
+  ok   browser and Python agree on all 752 computed values
+Tickets, views and computed fields
+  ok   open incidents view lists 18 tickets
+  ok   SLA breached/at risk view is a subset (11)
+  ok   SLA pills show
+  ok   unassigned view has tickets
+  ok   request list shows rows
+  ok   change list shows rows
+  ok   problem list shows rows
+  ok   incident list shows rows
+  ok   search filters by summary
+  ok   search with no match shows empty state
+  ok   priority is derived from impact and urgency for every incident
+Create an incident and walk it through the rules
+  ok   blank summary is held: Held (HOLD-BLANK): a blank 'short_desc' has no declared mean
+  ok   new incident INC0011001 is New, P1, 4 h target
+  ok   workspace opens on the new ticket
+  ok   cannot start without an assignee
+  ok   status unchanged after hold
+  ok   assignee outside the assignment group is held
+  ok   assignee unchanged after hold
+  ok   assignee and status accepted together
+  ok   on hold needs a reason
+  ok   on hold with reason pauses the SLA
+  ok   resumed
+  ok   resolve needs a code and notes
+  ok   P1 resolve needs a cause
+  ok   resolved with code, notes, cause and a time stamp
+  ok   SLA is computed on resolution: met
+  ok   close needs confirmation or the auto-close wait
+  ok   closed after the requester confirmed
+  ok   progress steps show
+  ok   history lists every row
+  ok   a closed ticket offers no further moves
+  ok   comment is added through the gate
+Requests, changes and problems
+  ok   a requester cannot approve their own request
+  ok   a Manager can approve a request of 1450
+  ok   a Group lead cannot approve a request of 1450
+  ok   a Manager approves the request
+  ok   approved request needs a fulfiller to start
+  ok   fulfilled stamps the time
+  ok   change approver cannot be its requester
+  ok   schedule end must not precede start
+  ok   change scheduled once the rules are met
+  ok   cannot implement before the planned start
+  ok   problem resolution checks root cause and linked incidents
+Planted holds, exceptions and time travel
+  ok   exceptions list shows the planted causes (22)
+  ok   HOLD-UNKNOWN-CODE appears
+  ok   HOLD-BLANK appears
+  ok   HOLD-TRANSITION appears
+  ok   hold filter works
+  ok   a held new record (unknown category) is not in the live state
+  ok   time travel shows the banner
+  ok   dashboard differs as of an earlier time
+  ok   no editing while time travelling
+  ok   back to live clears the banner
+Audit, rules, persistence
+  ok   audit trail filters by record
+  ok   rules page shows the rows that decide things
+  ok   page changes persist across reload (replayed through the gate)
+  ok   holds replayed too
+  ok   reset demo removes page changes
+  ok   no page errors
+
+71 passed, 0 failed
+exit 0

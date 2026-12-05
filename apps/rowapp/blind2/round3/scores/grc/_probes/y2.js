@@ -1,0 +1,52 @@
+let n=0;
+tx(mk('control:k1',{kind:'control',name:'K1',owner:'person:felix',status:'Draft',description:'d'}));tx(mk('control:k1',{status:'Active'}));
+const t=(o)=>{const id='test:t'+(++n);tx([...mk(id,{kind:'test',name:'T',status:'Planned',tester:'person:leon',...o}),...E(id,'tests','control:k1')]);return id};
+const run=(id)=>tx(mk(id,{status:'In progress'}));
+CK('D2 tester=control owner',tx(mk(t({tester:'person:felix'}),{status:'In progress'})));
+CK('D2 no tester',tx(mk(t({tester:''}),{status:'In progress'})));
+CK('D2 tester control owner grace role',tx(mk(t({tester:'person:grace'}),{status:'In progress'})));
+const p=(o,label)=>{const id=t({});run(id);CK('D2 '+label,tx(mk(id,{status:'Completed',...o})));return id};
+p({result:'Pass',test_date:'2026-12-01'},'pass no evidence (no evidence attr; sample none)');
+p({result:'Pass',test_date:'2026-12-01',sample_size:10,exceptions_found:3},'pass with exceptions');
+p({test_date:'2026-12-01'},'no result');
+const ok=p({result:'Pass',test_date:'2026-12-01'},'complete pass 2');
+CK('D2 swap tester to owner after',tx(mk(ok,{tester:'person:felix'})));
+const f=t({});run(f);
+CK('D3 Fail no issue',tx(mk(f,{status:'Completed',result:'Fail',test_date:'2026-12-01'})));
+CK('D3 Fail with issue',tx([...mk(f,{status:'Completed',result:'Fail',test_date:'2026-12-01'}),...mk('issue:ix',{kind:'issue',name:'I',status:'Open',severity:'High',owner:'person:felix'}),...E('issue:ix','raised_by',f),...E('issue:ix','on_control','control:k1')]));
+log('ctl eff',getv('control:k1','effectiveness'));
+CK('D3 flip result Fail->Pass after (UI edit form has result)',tx(mk(f,{result:'Pass'})));
+log('flip: ctl eff',getv('control:k1','effectiveness'));
+const g=t({});run(g);
+CK('D3 Fail with partial? result "Partial" not in list',tx(mk(g,{status:'Completed',result:'Partial',test_date:'2026-12-01'})));
+// review
+const r=t({});run(r);tx(mk(r,{status:'Completed',result:'Pass',test_date:'2026-12-01'}));
+CK('D3 review by tester',tx(mk(r,{status:'Reviewed',reviewer:'person:leon'})));
+CK('D3 review by auditor mira',tx(mk(r,{status:'Reviewed',reviewer:'person:mira'})));
+CK('D3 review by audit manager ruth',tx(mk(r,{status:'Reviewed',reviewer:'person:ruth'})));
+// D4
+const iss=(o)=>{const id='issue:j'+(++n);tx(mk(id,{kind:'issue',name:'I',status:'Open',severity:'Medium',owner:'person:felix',...o}));return id};
+CK('D4 skip to closed',tx(mk(iss({}),{status:'Closed',validator:'person:leon'})));
+CK('D4 remediation no plan',tx(mk(iss({}),{status:'Remediating'})));
+const i=iss({plan:'p',due:'2027-01-01'});CK('D4 ->remediating',tx(mk(i,{status:'Remediating'})));
+CK('D4 ->validation no evidence',tx(mk(i,{status:'Validation'})));
+CK('D4 ->validation',tx(mk(i,{status:'Validation',evidence:'e'})));
+CK('D4 close validator=owner',tx(mk(i,{status:'Closed',validator:'person:felix'})));
+CK('D4 close validator control owner',tx(mk(i,{status:'Closed',validator:'person:grace'})));
+CK('D4 close validator leon',tx(mk(i,{status:'Closed',validator:'person:leon'})));
+CK('D4 close no validator',tx(mk(iss({plan:'p',due:'2027-01-01'}),{status:'Closed'})));
+CK('D4 blank evidence after close',tx(mk(i,{evidence:''})));
+// D5 policy
+const pol=()=>{const id='policy:p'+(++n);tx(mk(id,{kind:'policy',name:'Q',status:'Draft',author:'person:jun',body:'b'}));tx(mk(id,{status:'In review'}));return id};
+const polTry=(label,o)=>{const id=pol();CK('D5 '+label,tx(mk(id,{status:'Approved',...o})));return id};
+polTry('author approves',{approver:'person:jun',review_due:'2027-01-01'});
+polTry('control owner approves',{approver:'person:grace',review_due:'2027-01-01'});
+polTry('no review date',{approver:'person:owen'});
+polTry('no approver',{review_due:'2027-01-01'});
+polTry('ok',{approver:'person:owen',review_due:'2027-01-01'});
+CK('D5 Draft->Approved skip',tx(mk((()=>{const id='policy:s';tx(mk(id,{kind:'policy',name:'Q',status:'Draft',author:'person:jun',body:'b'}));return id})(),{status:'Approved',approver:'person:owen',review_due:'2027-01-01'})));
+// D6
+tx(mk('risk:rr',{kind:'risk',name:'RR',category:'Operational',inh_likelihood:2,inh_impact:2,owner:'person:felix',status:'Identified'}));
+tx(E('control:k1','mitigates','risk:rr'));
+CK('D6 retire mapped control',tx(mk('control:k1',{status:'Retired'})));
+log(getv('control:k1','status'),'risk active_controls',getv('risk:rr','active_controls'));

@@ -1,0 +1,53 @@
+tx(mk('control:k1',{kind:'control',name:'K1',owner:'person:bruno',description:'d',status:'Design'}));
+tx(mk('control:k1',{status:'Operating'}));
+const mt=(id,o)=>tx([...mk(id,{kind:'test',name:'T',status:'Planned',...o}),...E(id,'tests','control:k1')]);
+CK('D2 create test already Completed', tx(mk('test:z0',{kind:'test',name:'T',status:'Completed',result:'Pass',tester:'person:greta'})));
+mt('test:t1',{tester:'person:bruno'});
+CK('D2 tester = control owner', tx(mk('test:t1',{status:'Fieldwork'})));
+mt('test:t2',{});
+CK('D2 start without tester', tx(mk('test:t2',{status:'Fieldwork'})));
+mt('test:t3',{tester:'person:greta'});
+CK('D2 start ok greta', tx(mk('test:t3',{status:'Fieldwork'})));
+CK('D2 complete Pass no evidence', tx(mk('test:t3',{status:'Completed',result:'Pass'})));
+CK('D2 complete Pass with evidence', tx(mk('test:t3',{status:'Completed',result:'Pass',evidence:'a.pdf'})));
+CK('D2 swap tester to owner after completion', tx(mk('test:t3',{tester:'person:bruno'})));
+log('t3 tester', getv('test:t3','tester'),'status',getv('test:t3','status'));
+CK('D2 blank evidence after complete', tx(mk('test:t3',{evidence:''})));
+log('t3 evidence', JSON.stringify(getv('test:t3','evidence')));
+// D3
+mt('test:t4',{tester:'person:greta'});tx(mk('test:t4',{status:'Fieldwork'}));
+CK('D3 complete Fail no issue', tx(mk('test:t4',{status:'Completed',result:'Fail',evidence:'x'})));
+log('control eff before issue', getv('control:k1','effectiveness'));
+CK('D3 complete Fail with issue', tx([...mk('test:t4',{status:'Completed',result:'Fail',evidence:'x'}),...mk('issue:i9',{kind:'issue',name:'I',status:'Open',severity:'High'}),...E('issue:i9','found_in','test:t4'),...E('issue:i9','concerns','control:k1')]));
+log('t4 status', getv('test:t4','status'),'control eff', getv('control:k1','effectiveness'));
+CK('D3 flip result Fail->Pass after completion', tx(mk('test:t4',{result:'Pass'})));
+log('t4 result', getv('test:t4','result'),'control eff', getv('control:k1','effectiveness'));
+CK('D3 review (reviewer greta=tester)', tx(mk('test:t4',{status:'Reviewed',reviewer:'person:greta'})));
+CK('D3 review by rafael', tx(mk('test:t4',{status:'Reviewed',reviewer:'person:rafael'})));
+// D4
+tx(mk('issue:i1x',{kind:'issue',name:'I',status:'Open',severity:'Medium',owner:'person:bruno'}));
+CK('D4 Open->Closed skip', tx(mk('issue:i1x',{status:'Closed',validator:'person:greta'})));
+CK('D4 ->Remediating no plan', tx(mk('issue:i1x',{status:'Remediating'})));
+CK('D4 ->Remediating plan', tx(mk('issue:i1x',{status:'Remediating',action_plan:'fix'})));
+CK('D4 ->Ready no evidence', tx(mk('issue:i1x',{status:'Ready for validation'})));
+CK('D4 ->Ready evidence', tx(mk('issue:i1x',{status:'Ready for validation',closure_evidence:'e.pdf'})));
+CK('D4 close validator=owner', tx(mk('issue:i1x',{status:'Closed',validator:'person:bruno'})));
+CK('D4 close validator mei (control owner)', tx(mk('issue:i1x',{status:'Closed',validator:'person:mei'})));
+CK('D4 close validator greta', tx(mk('issue:i1x',{status:'Closed',validator:'person:greta'})));
+log('i1x', getv('issue:i1x','status'));
+// D5 policy
+tx(mk('policy:q1',{kind:'policy',name:'Q',status:'Drafting',author:'person:omar',version:'1'}));
+CK('D5 Drafting->Published', tx(mk('policy:q1',{status:'Published',approver:'person:helena',next_review:'2027-01-01'})));
+CK('D5 ->In review', tx(mk('policy:q1',{status:'In review'})));
+CK('D5 publish author approves', tx(mk('policy:q1',{status:'Published',approver:'person:omar',next_review:'2027-01-01'})));
+CK('D5 publish by control owner', tx(mk('policy:q1',{status:'Published',approver:'person:bruno',next_review:'2027-01-01'})));
+CK('D5 publish by CRO no review date', tx(mk('policy:q1',{status:'Published',approver:'person:helena'})));
+CK('D5 publish by CRO', tx(mk('policy:q1',{status:'Published',approver:'person:helena',next_review:'2027-01-01'})));
+CK('D5 edit after publish', tx(mk('policy:q1',{version:'2'})));
+log('q1 signed_changed',getv('policy:q1','signed_changed'));
+// D6
+tx(mk('risk:rr',{kind:'risk',name:'RR',category:'Cyber',likelihood:2,impact:2,owner:'person:priya',status:'Identified'}));
+tx(E('control:k1','mitigates','risk:rr'));
+CK('D6 retire mapped control no reason', tx(mk('control:k1',{status:'Retired'})));
+CK('D6 retire mapped control w reason', tx(mk('control:k1',{status:'Retired',retire_reason:'old'})));
+log('k1',getv('control:k1','status'));

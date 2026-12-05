@@ -1,0 +1,18 @@
+kind,name,label,expr
+project,issues,Issues,"count_in('in_project', 'kind', 'issue')"
+project,active_sprints,Active sprints,"count_in('sprint_of', 'status', 'Active')"
+issue,project,Project,out('in_project')
+issue,sprint,Sprint,out('in_sprint')
+issue,epic,Epic,out('child_of')
+issue,sprint_closed,Sprint closed,"iff(get(sprint, 'status') == 'Closed', 'closed', '')"
+issue,children,Child issues,incoming('child_of')
+issue,children_open,Open child issues,"children - count_in('child_of', 'status', 'Done') - count_in('child_of', 'status', 'Cancelled')"
+issue,overdue,Overdue,"iff(status != 'Done' and status != 'Cancelled' and due != '' and days(due, today()) > 0, 'overdue', '')"
+issue,comments,Comments,incoming('on')
+issue,unsigned,Awaiting sign-off,"iff(status == 'Done' and signed_off_by == '', 'awaiting', '')"
+sprint,issue_count,Issues,"count_in('in_sprint', 'kind', 'issue')"
+sprint,done_count,Done,"count_in('in_sprint', 'status', 'Done') + count_in('in_sprint', 'status', 'Cancelled')"
+sprint,open_count,Open,issue_count - done_count
+sprint,points_total,Points,"sum_in('in_sprint', 'points')"
+sprint,points_done,Points done,"sum_in('in_sprint', 'points', 'status', 'Done')"
+sprint,project,Project,out('sprint_of')

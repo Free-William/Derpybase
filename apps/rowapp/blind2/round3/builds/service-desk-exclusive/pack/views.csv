@@ -1,0 +1,7 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+open,Open incidents,table,incident,,,open_flag == 'open',priority,
+mine,Assigned to me,table,incident,,,assignee == me() and open_flag == 'open',priority,
+breach,SLA breached or at risk,table,incident,,,(sla == 'breached' or sla == 'at risk') and open_flag == 'open',priority,
+unassigned,Unassigned,table,incident,,,assignee == '' and open_flag == 'open',priority,
+p1,P1 and P2,table,incident,,,(priority == 'P1' or priority == 'P2') and open_flag == 'open',priority,
+all,All incidents,table,incident,,,,priority,

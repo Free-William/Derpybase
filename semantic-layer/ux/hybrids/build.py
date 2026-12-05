@@ -125,7 +125,14 @@ def pipe_data():
                 'shared': a['layers']['shared'], 'fields': a['fields'], 'outputs': a['outputs']}
     except Exception as e:  # the tower still draws without the output half
         print('architecture_bridge unavailable, hourglass output half will say so:', e)
-    return {'generated': {'store_rows': p['generated']['store_rows']}, 'payers': p['payers'],
+    approvals = None
+    try:   # the store's approval split exactly as tall_table_bridge.py computes it (the report "Approved facts only")
+        sys.path.insert(0, str(HERE.parent))
+        import tall_table_bridge as tb
+        approvals = {k: int(v) for k, v in tb.build()['approvals'].items()}
+    except Exception as e:
+        print('tall_table_bridge unavailable, the approved-facts report will say so:', e)
+    return {'generated': {'store_rows': p['generated']['store_rows']}, 'approvals': approvals, 'payers': p['payers'],
             'log': [{k: x[k] for k in ('batch', 'at', 'ok', 'kind', 'src', 'rows', 'admitted', 'held')} for x in p['log']],
             'outcomes': p['outcomes'], 'intake_batches': p['intake_batches'],
             'files': [{'file': f['file'], 'src': f['src'], 'kind': f['kind'], 'batch': f['batch'], 'rows': f['rows'], 'cols': [c['name'] for c in f['cols']]}

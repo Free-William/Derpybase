@@ -31,6 +31,8 @@
       holdsGate: P.holds.length, holdsIntake: P.pre_holds.length,
       dictKeys: P.terms.length, wiki: P.wiki.length, nBatches: P.intake_batches.length,
       dictRows: log.filter(l => l.kind === 'dictionary').reduce((a, l) => a + l.admitted, 0),
+      factRows: log.filter(l => l.kind !== 'dictionary').reduce((a, l) => a + l.admitted, 0),   // facts admitted from the files (architecture_bridge's fact_rows), not the dictionary's rows
+      approvals: P.approvals || null,                                                             // the store's approval split, as tall_table_bridge.py counts it
       columns: new Set(files.flatMap(f => f.cols)).size,
       known: P.cutoffs.map(c => ({id: c.cutoff_id, asOf: c.as_of_utc.slice(0, 10), claims: Object.values(P.known[c.cutoff_id]).reduce((a, b) => a + b, 0)})),
       payers: ['BB', 'EC', 'HW', 'ALL'].map(code => { const fs = files.filter(f => f.src === code); return {code, name: code === 'ALL' ? 'Member list' : P.payers[code].replace(/ (Mutual|Medicaid|Advantage)$/, ''), files: fs.length, rows: fs.reduce((a, f) => a + f.rows, 0)}; }),
@@ -38,6 +40,11 @@
     F.sourceCount = F.payers.length;
     memo.set(P, F); return F;
   };
+
+  // the two lines the originals print, from the same counts: the tall-table page's "Approved facts only" report, and the architecture page's gate box
+  S.approvedLine = F => F.approvals ? `${S.int(F.approvals.approved)} approved · ${S.int(F.approvals.proposed || 0)} proposed rows left out` : 'the approved and proposed counts are missing from this build';
+  S.heldSplit = F => `${F.holdsGate} gate + ${F.holdsIntake} intake`;
+  S.heldLine = F => `${F.holdsGate + F.holdsIntake} held (${S.heldSplit(F)})`;
 
   // ------------------------------------------------------------ tags: how rows are coloured
   S.TAGS = ['none', 'source', 'origin', 'time', 'approval'];
@@ -65,20 +72,17 @@
     if (tag === 'time') key.sort((a, b) => months.indexOf(a.k) - months.indexOf(b.k));
     return {runs, key, total: runs.reduce((a, r) => a + r.n, 0)};
   };
-  // cut the runs into cells of `per` rows; each cell takes the colour of the run that fills most of it
+  // Cut the runs into cells of `per` rows. A cell never spans two categories: each run is cut into whole cells and a last, partial
+  // one of its own (n < per), so a short run (ten held rows, forty repeats) still shows. The count of cells can therefore
+  // run a little over N / per, and S.cellNote says so for the key.
   S.cells = function (R, per) {
-    const cells = []; let ri = 0, used = 0;
-    for (let at = 0; at < R.total; at += per) {
-      const take = Math.min(per, R.total - at), tally = new Map(); let need = take;
-      while (need > 0 && ri < R.runs.length) {
-        const room = R.runs[ri].n - used, n = Math.min(room, need);
-        tally.set(R.runs[ri].k, (tally.get(R.runs[ri].k) || 0) + n); need -= n; used += n;
-        if (used >= R.runs[ri].n) { ri++; used = 0; }
-      }
-      let best = null, bn = -1; for (const [k, n] of tally) if (n > bn) { best = k; bn = n; }
-      cells.push({k: best, n: take});
-    }
+    const cells = [];
+    for (const r of R.runs) { let left = r.n; while (left > 0) { const take = Math.min(per, left); cells.push({k: r.k, n: take}); left -= take; } }
     return cells;
+  };
+  S.cellNote = function (R, per, RT) {
+    const c = S.cells(R, per), ct = RT ? S.cells(RT, per) : null;
+    return `${S.int(c.length)} blocks${ct ? ` at intake, ${S.int(ct.length)} in the table` : ''}; a block never mixes two kinds of row, so short runs get part-full blocks and the counts run a little over ${S.int(R.total)} / ${S.int(per)}`;
   };
   // every row as one cell of a fine mosaic filling w x h: returns the rects (merged runs, one line at a time)
   S.mosaic = function (R, x0, y0, w, h, colorOf) {
@@ -163,6 +167,32 @@
     memo.set(T, F); return F;
   };
 
+  // "X counts for A but not for B": what a customer's drilled cell says when the two definitions disagree (null when they agree)
+  S.sameClause = function (c, k) {
+    if (c.sales === c.support) return null;
+    const N = {sales: 'Sales', support: 'Support'}, other = k === 'sales' ? 'support' : 'sales';
+    return c[k] ? `${c.short} counts for ${N[k]} but not for ${N[other]}` : `${c.short} counts for ${N[other]} but not for ${N[k]}`;
+  };
+
+  // ------------------------------------------------------------ the tall and wide board (K.EXPL = explain.html's data)
+  // Cells of the wide table and what fills them. A cell holds the claim's own row when the claim carries that attribute (payer rides on
+  // the claims too), else the member's row; at the member grain it holds the member's row. A repeat is a cell beyond the first that one tall row fills.
+  S.reshapeFacts = function (R, g, cols, d) {
+    const day = x => String(x).slice(0, 10), claimOf = e => e.split('#')[0], verNo = e => +(e.split('#v')[1] || 0);
+    const replacedBy = {}; R.replaces.forEach(([from, to]) => { replacedBy[to] = from; });
+    const known = new Set(R.versions.filter(v => !d || R.rows.some(x => x.entity === v && day(x.learned_at) <= d)));
+    const believed = new Set([...known].filter(v => !(replacedBy[v] && known.has(replacedBy[v]))));
+    const V = R.rows.filter(x => cols.includes(x.attr)).map(x => x.entity === R.member ? {r: x, on: !d || day(x.learned_at) <= d} : !known.has(x.entity) ? {r: x, on: false, why: 'not learned yet'} : d && !believed.has(x.entity) ? {r: x, on: false, why: 'replaced by v' + verNo(replacedBy[x.entity])} : {r: x, on: true});
+    const keyAt = e => e === R.member || g === 'member' ? 'm' : g === 'claim' ? claimOf(e) : e;
+    const keys = []; V.filter(x => x.on && x.r.entity !== R.member).forEach(({r: x}) => { const k = keyAt(x.entity); if (!keys.includes(k)) keys.push(k); });
+    const rows = g === 'member' ? ['m'] : keys;
+    const cell = (k, a) => { const on = V.filter(x => x.on && x.r.attr === a).map(x => x.r), mine = on.filter(x => x.entity === R.member), own = on.filter(x => x.entity !== R.member && keyAt(x.entity) === k);
+      return g === 'member' ? (mine.length ? mine : own) : own.length ? own : mine; };
+    const used = new Set(), rowOf = {}, fills = {}; rows.forEach(k => cols.forEach(a => cell(k, a).forEach(x => { used.add(x.stmt); rowOf[x.stmt] = rowOf[x.stmt] || k; fills[x.stmt] = (fills[x.stmt] || 0) + 1; })));
+    const nCells = rows.length * cols.length, filled = rows.reduce((a, k) => a + cols.filter(c => cell(k, c).length).length, 0);
+    return {V, rows, keyAt, cell, used, rowOf, nCells, filled, blanks: nCells - filled, copies: Object.values(fills).reduce((a, n) => a + n - 1, 0), replacedBy, known, believed};
+  };
+
   // ------------------------------------------------------------ the modules picture's six worlds (K.WORLDS, from build.py's worlds_data)
   S.STATUSES = ['approved', 'proposed', 'held'];
   S.worldFacts = function (D) {
@@ -170,7 +200,9 @@
     const worlds = D.worlds, rows = worlds.flatMap(w => w.rows.map(r => ({w: w.slug, about: r[0], word: r[1], value: r[2], status: r[3]})));
     const by = Object.fromEntries(S.STATUSES.map(s => [s, rows.filter(r => r.status === s).length]));
     const idx = D.index.filter(x => !/^Healthcare flagship|^Invent your own/.test(x.name));
-    const F = {worlds, rows, by, nRows: rows.length, nWorlds: worlds.length, starters: idx.length, also: D.also, sampleRows: D.sample_rows, claim: D.claim,
+    // "Also" lists the starters the picture names beyond the five it shows, and only those in the starters' index: Campaign Studio is a Studio worked example, not a starter
+    const named = new Set(D.index.map(x => x.name.toLowerCase())), also = D.also.filter(n => named.has(n.toLowerCase()));
+    const F = {worlds, rows, by, nRows: rows.length, nWorlds: worlds.length, starters: idx.length, also, sampleRows: D.sample_rows, claim: D.claim,
       shapes: new Set(worlds.flatMap(w => w.rows.map(r => r.length))).size};
     memo.set(D, F); return F;
   };

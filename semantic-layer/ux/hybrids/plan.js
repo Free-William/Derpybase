@@ -546,13 +546,11 @@
     recipe = recipe || h.recipe;
     const steps = [{op: 'form', value: h.id, say: `Start from ${h.title}.`}];
     if (!h.slots || !h.slots.length) { steps.push({op: 'note', say: `Pieces for ${h.title} are coming, so this is its view as drawn in the gallery.`}); return steps; }
-    const rest = [];
     for (const slot of h.slots) {
       const v = K.get(recipe, slot.path), d = K.get(h.recipe, slot.path);
-      if (JSON.stringify(v) === JSON.stringify(d)) { rest.push(slot); continue; }
-      steps.push({op: 'slot', path: slot.path, value: v, say: sayFor(slot, v, null, K).replace(/\.$/, '') + ', changed from how the view starts.'});
+      const usual = JSON.stringify(v) === JSON.stringify(d);
+      steps.push({op: 'slot', path: slot.path, value: v, say: sayFor(slot, v, null, K).replace(/\.$/, '') + (usual ? ', the usual start.' : ', changed from how the view starts.')});
     }
-    if (rest.length) steps.push({op: 'slots', items: rest.map(s => ({path: s.path, value: K.get(recipe, s.path)})), say: restLine(rest, recipe, K)});
     return steps;
   }
 

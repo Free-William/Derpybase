@@ -333,7 +333,7 @@
           say(st.say);
         }
         i++;
-        await sleep(STEP_MS);
+        await sleep(o.ms || STEP_MS);
       }
       const skipped = S.skip; sayEl.classList.remove('on');
       S.ghost.clear();
@@ -362,7 +362,7 @@
     }
     function showHow() {
       if (!P) return Promise.resolve();
-      return run(P.explain(S.h, S.recipe, K), `How ${S.h.title} is built`, {ghost: true, end: 'Done. That is the view you had, built piece by piece.'});
+      return run(P.explain(S.h, S.recipe, K), `How ${S.h.title} is built`, {ghost: true, ms: 190, end: 'Done. That is the view you had, built piece by piece.'});
     }
     $('.hs-ask').addEventListener('submit', e => { e.preventDefault(); ask(); });
 
